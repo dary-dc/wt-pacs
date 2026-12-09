@@ -106,7 +106,8 @@ retransmissions, black holes, MTU), a wall-clock `unix_ms` and a `dropped_since_
 congestive loss from exogenous ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md)).
 Its session ids are its own; joining path rows to frame rows needs both switches on.
 *Added 2026-12-09:* each session also leaves one row as it closes, `closed: true`, its counters the session's
-totals, so a session shorter than the interval is no longer missing; a loss classifier reads only the periodic
+totals but for the close packet the sampled side sends itself, which can leave after the row (one packet, *measured*
+in 9 of 30 test runs; corrected 2026-12-09 by its review), so a session shorter than the interval is no longer missing; a loss classifier reads only the periodic
 rows (`closed: false`). The lab host runs it with `lab/host/deploy.sh <commit> stats` and collects it with
 `path-stats.sh` ([`../design/lab-host.md`](../design/lab-host.md) §5).
 

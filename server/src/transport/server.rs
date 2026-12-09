@@ -1736,7 +1736,7 @@ mod tests {
     }
 
     /// The path sampler, on a session shorter than its interval: one row still, taken at the close, holding the
-    /// connection's final totals.
+    /// connection's final totals but for the close packet this side sends itself, which may leave after the row.
     #[cfg(feature = "telemetry")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_session_shorter_than_the_interval_leaves_its_totals() {
@@ -1744,8 +1744,10 @@ mod tests {
         assert_eq!(rows.len(), 1, "one row, the closing one: {rows:?}");
         let row = &rows[0];
         assert_eq!(row["closed"], true, "the row was not marked as the close: {row}");
-        assert_eq!(row["sent_bytes"].as_u64(), Some(last.udp_tx.bytes), "not the session's sent bytes: {row}");
-        assert_eq!(row["sent_packets"].as_u64(), Some(last.path.sent_packets), "not the session's packets: {row}");
+        let (bytes, packets) = (row["sent_bytes"].as_u64().expect("sent_bytes"), row["sent_packets"].as_u64().expect("sent_packets"));
+        let mtu = row["current_mtu"].as_u64().expect("current_mtu");
+        assert!(bytes <= last.udp_tx.bytes && last.udp_tx.bytes - bytes <= mtu, "not the session's sent bytes, {}: {row}", last.udp_tx.bytes);
+        assert!(packets <= last.path.sent_packets && last.path.sent_packets - packets <= 1, "not the session's packets, {}: {row}", last.path.sent_packets);
         assert!(row["rtt_us"].as_u64() > Some(0), "no round trip: {row}");
     }
 
