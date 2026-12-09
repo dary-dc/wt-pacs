@@ -1,0 +1,12 @@
+{"side":"fix","round":0,"run":0,"arm":"E","set":"ramp","n":24,"at":"2026-12-08T23:59:01.751Z","firstRafMs":133.51513671875,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":1,"arm":"E","set":"ramp","n":24,"at":"2026-12-08T23:59:13.740Z","firstRafMs":127.565185546875,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":0,"arm":"E","set":"ramp","n":24,"at":"2026-12-08T23:59:25.812Z","firstRafMs":132.369873046875,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":1,"arm":"E","set":"ramp","n":24,"at":"2026-12-08T23:59:37.750Z","firstRafMs":103.659912109375,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":0,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:00:37.510Z","firstRafMs":129.699951171875,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":1,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:00:49.512Z","firstRafMs":130.919921875,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":0,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:01:01.627Z","firstRafMs":115.264892578125,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":1,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:01:13.624Z","firstRafMs":138.78515625,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":0,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:02:13.702Z","firstRafMs":127.014892578125,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":1,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:02:25.688Z","firstRafMs":123.26513671875,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":0,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:02:37.786Z","firstRafMs":106.830078125,"firstShownMs":null,"error":null}
+{"side":"fix","round":0,"run":1,"arm":"E","set":"ramp","n":24,"at":"2026-12-09T00:02:49.727Z","firstRafMs":115.755126953125,"firstShownMs":null,"error":null}

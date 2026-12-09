@@ -1,0 +1,8 @@
+# bytecheck.py: the ingest at 56d5d12ec (base) against 9015766b7 (tip), same build (ingest/tools.sh), the sets of
+# ingest/coded-frames/lossy_test.py's source(): 20 frames of 64 x 48, 8-bit and 10-bit grey. Files: NNN.av1/.htj2k (+ .sha256).
+lossy8-g8: 20 payload/digest files, differing 0 []; metadata keys added/removed ['sequenceHeader'], changed []
+lossy10-g8: 20 payload/digest files, differing 0 []; metadata keys added/removed ['sequenceHeader'], changed []
+lossy8-g1: 20 payload/digest files, differing 0 []; metadata keys added/removed ['sequenceHeader'], changed []
+lossless8: 40 payload/digest files, differing 0 []; metadata keys added/removed [], changed []
+lossless8-420: 40 payload/digest files, differing 20 ['000.av1', '001.av1', '002.av1']; metadata keys added/removed [], changed []
+htj2k8: 40 payload/digest files, differing 0 []; metadata keys added/removed [], changed []

@@ -1,0 +1,2 @@
+tip n 12 median 123.2 min 80.8 max 131.0
+fix n 12 median 127.3 min 103.7 max 138.8
