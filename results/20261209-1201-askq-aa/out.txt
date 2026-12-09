@@ -1,0 +1,5 @@
+servers server; arms {"P": [], "PP": []}; 2 blocks of 60 s a slot
+slot 0 block 0 P 60000 ms
+slot 1 block 0 PP 60000 ms
+slot 2 block 1 PP 60000 ms
+slot 3 block 1 P 60000 ms
