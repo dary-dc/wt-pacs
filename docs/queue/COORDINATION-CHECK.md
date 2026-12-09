@@ -454,3 +454,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: API-V0-CANDIDATES-REVIEW (latest 12-10 20:00), API-V0-GATHER-EARLY-REVIEW (latest 18:00).
 * At risk: HOST-OUTAGE `blocked` since 10:55 (the egress helper not on the host, the coordinator's one-time change); HOST-ASK-QUEUE's form L and HOST-CC-POLICER's profile arm need it too. QUEUE-LEAN `blocked` for the owner. The two older queue files close 12-09 23:59.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-09 17:55 UTC
+* Done since 13:55: API-V0-D2-PROBE-REVIEW (no blocker), SINGLE-SERIES-PROBE-REVIEW (B1 fixed by it), API-V0-CANDIDATES-REVIEW (B1 fixed) and its fix review (B2 open, last round: API-V0-CANDIDATES `blocked` for the owner); API-V0-GATHER-EARLY-REVIEW (no blocker); HOST-CC-POLICER, its review (B1), fix and fix review (closed); ELEMENT-SCROLL-SEARCH; VIEWER-FLOW and its review (merged into `claude/release-v0`, now `5e818c787`); API-V0-D3-LEVERS (`claude/api-v0-d3` `8e56854ea`, on the release's tip).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. Only `claude/release-v0` moved, by the standing yes. PR 509 waits for the owner's word; PR 514 no longer open.
+* Ready for API-V0-GATHER (12-10 08:00): `claude/api-v0-d3` once its new review closes; `claude/api-v0-candidates` (PR 513) only on the owner's word on B2. For the owner: the probes `claude/api-v0-d2`, `claude/single-series-probe`; `claude/host-iw-real`, `-ask-queue`, `-cc-policer` reviewed, no gather queued.
+* Running: none; nothing stalled (LATER-PASS and PR-TIDY belong to a closed queue).
+* Due, unclaimed: API-V0-D3-LEVERS-REVIEW (appended now). The two older files hold only local or held rows.
+* At risk: HOST-OUTAGE `blocked` since 10:55 (the egress helper not on the host, the coordinator's one-time change), so HOST-OUTAGE-REVIEW (12-11 18:00) waits. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. The two older queue files close 12-09 23:59; no newer file names their local rows.
+* Changed: API-V0-D3-LEVERS-REVIEW appended (the row's merge resolved code conflicts after D3's review), and it moved with API-V0-D3-LEVERS above API-V0-GATHER, which takes the branch. Nothing held, nothing marked stalled, no status file removed.
