@@ -28,14 +28,14 @@ interleaved against its parent; `?window=v0` (keep-ahead) and `?fill=0` (on dema
 | V0-SIMPLIFY-SERVER-REVIEW | 12-09 02:40 | V0-SIMPLIFY-SERVER done | findings in its status file; fixes only for a blocker it states | 12-09 13:00 |
 | API-V0-D1 | 12-09 03:00 | — | `claude/api-v0-d1` from `claude/release-v0`: the two probes merged `--no-ff`; conflicts resolved; their reviews' minors; `ARCHITECTURE.md` §Messages; the gate whole; its status file; not merged | 12-09 20:00 |
 | API-V0-D1-REVIEW | 12-09 03:00 | API-V0-D1 done | findings in its status file; fixes only for a blocker it states | 12-10 08:00 |
-| API-V0-D3-CONFIG | 12-09 03:00 | API-V0-D1 done | `claude/api-v0-d3` from `claude/api-v0-d1`: the typed configuration (option C2); tests per refusal, mutated; the gate whole; its status file; not merged | 12-10 12:00 |
-| API-V0-D3-CONFIG-REVIEW | 12-09 03:00 | API-V0-D3-CONFIG done | the same | 12-10 20:00 |
-| API-V0-D2-PROBE | 12-09 03:00 | — | `claude/api-v0-d2` from `claude/release-v0`: `tick` out, then the lab door (option V2) and `valueAt`, one commit each; what broke and why; its status file; not merged: the owner reads it | 12-10 12:00 |
-| API-V0-D2-PROBE-REVIEW | 12-09 03:00 | API-V0-D2-PROBE done | the same | 12-10 20:00 |
 | VIEWER-REFUSALS | 12-09 03:00 | — | `claude/viewer-refusals` from `claude/release-v0`: the page's refusals in one place, `lab` no longer holding them; no behaviour change; its status file; not merged | 12-09 20:00 |
 | VIEWER-REFUSALS-REVIEW | 12-09 03:00 | VIEWER-REFUSALS done | the same | 12-10 08:00 |
 | CLIENT-DOC-POINTERS | 12-09 03:00 | — | `claude/client-doc-pointers` from `claude/release-v0`: every client comment pointing into `docs/adr/frame-path.md` repointed at its section's new home; its status file; not merged | 12-09 20:00 |
 | CLIENT-DOC-POINTERS-REVIEW | 12-09 03:00 | CLIENT-DOC-POINTERS done | the same | 12-10 08:00 |
+| API-V0-D3-CONFIG | 12-09 03:00 | API-V0-D1 done | `claude/api-v0-d3` from `claude/api-v0-d1`: the typed configuration (option C2); tests per refusal, mutated; the gate whole; its status file; not merged | 12-10 12:00 |
+| API-V0-D3-CONFIG-REVIEW | 12-09 03:00 | API-V0-D3-CONFIG done | the same | 12-10 20:00 |
+| API-V0-D2-PROBE | 12-09 03:00 | — | `claude/api-v0-d2` from `claude/release-v0`: `tick` out, then the lab door (option V2) and `valueAt`, one commit each; what broke and why; its status file; not merged: the owner reads it | 12-10 12:00 |
+| API-V0-D2-PROBE-REVIEW | 12-09 03:00 | API-V0-D2-PROBE done | the same | 12-10 20:00 |
 | SINGLE-SERIES-PROBE | 12-09 03:00 | — | `claude/single-series-probe` from `claude/release-v0`: the one-series host's path deleted, commit by commit; what broke and why; its status file; not merged: the owner decides | 12-10 12:00 |
 | SINGLE-SERIES-PROBE-REVIEW | 12-09 03:00 | SINGLE-SERIES-PROBE done | the same | 12-10 20:00 |
 | API-V0-CANDIDATES | 12-09 03:00 | — | `claude/api-v0-candidates` from `claude/release-v0`: four candidates from the reading added to `docs/design/api-v0.md`, options and what decides each, nothing built; its status file; not merged | 12-10 08:00 |
