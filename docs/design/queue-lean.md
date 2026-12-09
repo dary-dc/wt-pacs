@@ -1,6 +1,7 @@
 # A leaner queue: what a worker's firing reads, and how to read less
 
-A proposal (QUEUE-LEAN, 2026-12-08; its script corrected 2026-12-09 by QUEUE-LEAN-FIX after the review's two blockers).
+A proposal (QUEUE-LEAN, 2026-12-08; its script corrected 2026-12-09 by QUEUE-LEAN-FIX after the review's two blockers,
+and again by QUEUE-LEAN-FIX-2 after the second review's third).
 Nothing in the workers, their prompts or the procedure is changed by it.
 
 ## What a firing reads today
@@ -53,7 +54,7 @@ author, no work lost. They compose; the order is the recommended one.
 
 ### 1. A due-rows script run first, ending an idle firing at once
 
-A script on `claude/work-ledger` (sketch: `docs/queue/due.py`, 53 lines, below) reads the queue files listed in
+A script on `claude/work-ledger` (sketch: `docs/queue/due.py`, 57 lines, below; *corrected 12-09*: read 53) reads the queue files listed in
 `coordination.md` §Queue files that have not closed and the status files, and prints only the rows a worker could take:
 no status file, `started` with a heartbeat an hour old (stalled) or one it cannot read (listed as stalled, never
 dropped), and `check` for a status file it cannot parse; it skips held, local and the owner's. The prompt's first step
@@ -61,8 +62,10 @@ runs it:
 
 * **exit 0 and an empty list** ends the firing with "nothing due" before anything else is read;
 * **exit 0 and a list** is read with the rows' needs, and the worker opens only the briefs and amendments it needs;
-* **any other exit** (a `check` row, a file it could not read, a crash) means the worker reads the queue files as
-  today. The script fails open: it can save a read, never cause a row to be missed.
+* **any other exit** (a `check` row, a file it could not read, a listed queue file whose closing time it cannot read,
+  a crash) means the worker reads the queue files as today. The script fails open: it can save a read, never cause a
+  row of a listed queue file to be missed. *Qualified 12-09*: "listed" means a numbered line of §Queue files; a file
+  named only in prose there, or not at all, is read by neither the script nor the procedure.
 
 * **Removes**: on an idle firing, every read but `git fetch` and the script (output 2 224 bytes, 18 lines, 2.1 s,
   measured at `c93576f3e`, 2026-12-09 00:58 UTC; the page first read 1 334 bytes, 13 lines at 12-08 23:30). On a
@@ -149,6 +152,31 @@ The last two rows are a third failure of the same kind, found by this rerun: the
 reads §Rows to the next `## ` heading. The mutants were committed on a detached scratch worktree at `9c13d8d33` (the
 review's revision), never pushed.
 
+**Rerun 2026-12-09, after the second review's blocker** (QUEUE-LEAN-FIX-2, 02:43 to 02:46 UTC, measured; raw rows in
+[`docs/queue/QUEUE-LEAN-FIX-2/`](../queue/QUEUE-LEAN-FIX-2/)). The script read §Queue files only through lines spelled
+`` `docs/queue-<digits and dashes>.md`, closes YYYY-MM-DD HH:MM ``; any other line was skipped, exit 0. Now every
+numbered line of §Queue files that names a `` `docs/queue-….md` `` must yield a `closes YYYY-MM-DD HH:MM` (either date
+form), or the script prints `check` and exits 1. Probes on scratch commits of ledger `06d56efc8`, never pushed:
+
+| check | before | fixed |
+| --- | --- | --- |
+| the ledger as it is, at 12-09 03:00 (`docs/queue-client-2026-12-09.md` listed since 02:35) | **15 rows, its 21 rows missing, exit 0** | 36 rows, exit 0 |
+| the same at 12-10 12:00 | **8 rows, exit 0** | 29 rows, exit 0 |
+| a new file listed `, closes 12-12 23:59 UTC` (no year), at 12-09 03:00 | **its row not listed, exit 0** | `check`, exit 1 |
+| the same listed `(closes 2026-12-12 23:59 UTC)` | **not listed, exit 0** | listed, exit 0 |
+| the same listed with no closing time | **not listed, exit 0** | `check`, exit 1 |
+| the same listed `, closes 2026-12-12 23:59 UTC` | listed | listed |
+| the 12-09 file listed `closes 12-11 23:59 UTC` (no year), at 12-10 12:00 | **0 rows, exit 0** ("nothing due") | `check`, exit 1 |
+| every listed file closed, at 12-12 00:00 | 0 rows | 0 rows |
+| 285 claims, 12-06 00:00 to 12-09 02:41 | 285 listed | 285 listed; the 281 before 02:35 identical to before's |
+| 4 stall resumes | 4 listed, stalled | 4 listed, stalled |
+
+The first row is the blocker live, not a probe: the client queue file was listed at 02:35, and its name has letters,
+which the old path pattern did not accept; from then until this fix the page's script left its rows out with exit 0.
+The last four claims of the replay (02:36 to 02:41) are listed by both scripts because the row taken was in another
+file; their lists differ only by the client file's rows. The label before each listed row is now the file's whole stem
+(`client-2026-12-09`, not `client-202`).
+
 **Scope and limits.** Claims since 12-06 only, the two queue files of that span, and only claims committed with that
 message form; the script was written after the history it is checked on (not pre-registered); recall is the only
 thing checked, so a row the script lists but a worker must not take is caught by the worker, not by the script. Raw
@@ -164,7 +192,7 @@ while IFS='|' read h d s; do r=${s%%:*}; python3 due.py "$h^" "$d" | grep -q " $
 
 ## The script (sketch, not committed as a tool)
 
-As corrected 2026-12-09 (QUEUE-LEAN-FIX). The first sketch, 32 lines, is in this file's history at `9c13d8d33`.
+As corrected 2026-12-09 (QUEUE-LEAN-FIX, then QUEUE-LEAN-FIX-2: the listing's lines). The first sketch, 32 lines, is in this file's history at `9c13d8d33`.
 
 ```python
 #!/usr/bin/env python3
@@ -194,8 +222,12 @@ def state(name):
 out, failed = [], False
 try:
     listing = show("docs/lines/coordination.md").split("## Queue files")[1].split("\n## ")[0]
-    queues = [(m.group(1), stamp(m.group(2), m.group(3)))
-              for m in re.finditer(r"`(docs/queue-[\d-]+\.md)`, closes " + STAMP, listing)]
+    queues = []
+    for line in re.findall(r"^\d+\. .*`docs/queue-.*$", listing, re.M):  # every numbered line naming a queue file
+        m = re.search(r"`(docs/queue-[^`]+\.md)`.*?\bcloses " + STAMP, line)
+        if not m:
+            raise ValueError(f"no closing time read in: {line[:80]}")  # never skip a listed file
+        queues.append((m.group(1), stamp(m.group(2), m.group(3))))
     assert queues, "no queue file listed"
 except Exception as e:
     print(f"check    docs/lines/coordination.md §Queue files: {e!r}")
@@ -206,7 +238,7 @@ for q, closes in queues:
     try:
         rows = show(q).split("\n## Rows")[1].split("\n## ")[0]
     except Exception as e:
-        out.append(f"{q[11:21]} check    {q}: {e!r}"); failed = True; continue
+        out.append(f"{q[11:-3]} check    {q}: {e!r}"); failed = True; continue
     for line in rows.splitlines():
         m = re.match(r"\| ([A-Z][A-Z0-9-]+)(.*?)\|", line)
         if not m or m.group(1) == "row" or re.search(r"\*\*(held|local)\b|the owner's\)", m.group(2)):
@@ -217,7 +249,7 @@ for q, closes in queues:
             s, failed = "check", True
         if s in ("none", "stalled", "running", "check"):
             cells = [c.strip() for c in line.split("|")[2:6]]
-            out.append(f"{q[11:21]} {s:8} {m.group(1)} | not before {cells[0]} | needs {cells[1][:160]} | latest {cells[3]}")
+            out.append(f"{q[11:-3]} {s:8} {m.group(1)} | not before {cells[0]} | needs {cells[1][:160]} | latest {cells[3]}")
 print("\n".join(out))
 sys.exit(1 if failed else 0)
 ```
@@ -242,3 +274,10 @@ told every worker "nothing due". It also stopped working the moment the newest q
 is laid out a little differently. All three are fixed: the script now reads both date forms, lists any row it is
 unsure of rather than dropping it, and when anything at all goes wrong it says so, and the worker falls back to
 reading everything as today. Rechecked on the same 265 claims and the four resumed rows: none missed.
+
+*Added 12-09, later*: the second review found one more way the script could go quiet: it learns which queue files are
+open from one hand-written line each in the coordination page, and it ignored any line written a little differently.
+That had already happened, unnoticed, when the client's queue file was listed this morning: its name has letters, the
+script did not recognise it, and left its 21 rows out. Now every numbered line there that names a queue file must
+give a closing date the script can read, or it says "check" and the worker reads everything. Rechecked on 285 claims
+and the four resumed rows: none missed.
