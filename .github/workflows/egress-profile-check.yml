@@ -1,0 +1,39 @@
+# Temporary: lab/host/egress-profile_test.sh and its mutants on a GitHub-hosted runner, whose kernel has netem.
+name: egress-profile-check
+on:
+  push:
+    branches: [claude/host-link-profile]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -r; sudo bash lab/host/egress-profile_test.sh --can-run && echo can-run
+      - run: sudo bash lab/host/egress-profile_test.sh
+      - name: each mutant fails the test
+        run: |
+          set -u
+          mutate() {
+            rm -rf /tmp/m && cp -r lab/host /tmp/m && sed -i "$2" "/tmp/m/$1"
+            if diff -q "lab/host/$1" "/tmp/m/$1" >/dev/null; then echo "MUTANT NOT APPLIED: $3"; return 1; fi
+            if sudo bash /tmp/m/egress-profile_test.sh > /tmp/m.log 2>&1; then echo "SURVIVED: $3"; return 1; fi
+            echo "killed: $3: $(grep FAIL /tmp/m.log | head -1)"
+          }
+          rc=0
+          mutate egress-profile 's/^PORTS=(443 4433 4434)/PORTS=(443 4434)/' "4433 not matched" || rc=1
+          mutate egress-profile 's/^PORTS=(443 4433 4434)/PORTS=(4433 4434)/' "443 not matched" || rc=1
+          mutate egress-profile 's/match ip sport/match ip dport/' "matched by destination port" || rc=1
+          mutate egress-profile 's/^  setsid bash.*/  sleep 0 \&/' "no deadline" || rc=1
+          mutate egress-profile 's/|| kill -- "-$pid" 2>\/dev\/null //' "clear leaves the deadline running" || rc=1
+          mutate egress-profile 's/  if tc qdisc show dev "$dev" root | grep -q "^qdisc prio $ROOT "; then/  if true; then/' "clear removes any root qdisc" || rc=1
+          mutate egress-profile 's/    \*) return 1 ;;/    *) echo "loss 1%" ;;/' "any profile accepted" || rc=1
+          mutate egress-profile 's/(($2 >= 1 \&\& $2 <= MAX_DEADLINE_S))/true/' "any deadline accepted" || rc=1
+          mutate egress-profile 's/delay 19ms rate 40mbit/delay 1ms rate 40mbit/' "lte-40 without its delay" || rc=1
+          mutate link-profile.sh "s/^trap 'exit 143' TERM INT$//" "SIGTERM skips the removal" || rc=1
+          mutate link-profile.sh 's/^sleep "$hold" &$/sleep "$hold"/' "SIGTERM waits for the hold" || rc=1
+          mutate link-profile.sh 's/^  stamp cleared$/  :/' "no cleared row" || rc=1
+          mutate link-profile.sh 's/^trap release EXIT$//' "no removal at the job's end" || rc=1
+          exit $rc

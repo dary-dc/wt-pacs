@@ -253,6 +253,15 @@ run 1 python3 lab/net-client/scrub_test.py
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py
 
+step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
+as=()
+[[ $(id -u) == 0 ]] || as=(sudo -n)
+if "${as[@]}" bash lab/host/egress-profile_test.sh --can-run 2>/dev/null; then
+  run 1 "${as[@]}" bash lab/host/egress-profile_test.sh
+else
+  skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
+fi
+
 step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
