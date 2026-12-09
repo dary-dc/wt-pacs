@@ -445,3 +445,14 @@ and its `SIGTERM` remove the profile and log both. Each claim was mutated and th
 tested**: a `SIGKILL` of the job (the deadline it relies on is tested alone), a reboot, the `sudo` line, Docker's NAT and the
 host's MTU (the burst follows it) on the host, and the rate's and the queue's behaviour under load, which are netem's own and
 not measured here.
+
+**An outage during a fill.** `outage.sh lengths=<s>,<s>... [lead_ms=2500] [wait_s=300] [settle_s=200]` cuts each
+length with `link-profile.sh outage <s>` at a fixed time after a new view session opens, on the host's clock: it reads the
+`server` container's path rows as they are written (the `stats` deploy), takes the first session opened after it is
+ready (its first row's `unix_ms - t_ms`), and cuts at that start + `lead_ms`. After the link's return it waits until
+every session it has seen has closed, at most `settle_s`, so the hit visit's own re-dial never starts the next outage,
+then collects the rows into `outage-<n>-<s>s/` beside that cut's `profile.csv`. `outage.jsonl` holds a line a cut
+(the session, when it opened, the cut, the return, the settle). No session within `wait_s` ends the job: the client has
+stopped. The client's side is `lab/net-client/jump.mjs --cell O`: the fill alone, its waits raised to 600 s, and its
+longest silence between frames with both ends on the wall clock. Tested by `lab/host/outage_test.py` (fakes for `docker`
+and the helper; mutants in `claude/work-ledger:docs/queue/HOST-OUTAGE/`); not run on the host.
