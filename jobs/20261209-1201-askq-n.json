@@ -1,0 +1,1 @@
+{"commit": "5ae01d87eae7d702ece591850f4d968a2ce2c771", "script": "arms.sh", "args": ["slot_s=60", "blocks=9", "P", "R:stream-mode=per-frame-asks-first", "W:send-window-follows-cwnd"], "timeout_s": 3000}
