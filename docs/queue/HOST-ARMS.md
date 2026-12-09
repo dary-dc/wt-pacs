@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-09T06:36Z
-heartbeat: 2026-12-09T06:48Z
+heartbeat: 2026-12-09T06:52Z
 by: RiRXP151
-outputs: claude/host-arms (from claude/release-v0 1eb506963, claude/host-server-stats merged at ea2c08082): 091d9ffda, f501bfb89, 44e638d61, 6ae472f28
+outputs: claude/host-arms (from claude/release-v0 1eb506963, claude/host-server-stats merged at ea2c08082): 091d9ffda, f501bfb89, 44e638d61, 6ae472f28, 91b0b60fe
 ## Resume
 
 Claimed 2026-12-09T06:36Z. Next: read the brief, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program and its FIX, the lab host's job files
@@ -17,3 +17,5 @@ on `claude/release-v0` (`lab/host/`, the net-check side, the image workflow), th
 rounds.mjs `cell` and `minutes` with stamp lines, assign.py + assign_test.py, 5 mutants killed; jump.mjs smoke-run against a
 local server on a 24-frame series packed from client/contract/frames/grey-16.j2c), 6ae472f28 (docs). Next: scripts/gate.sh
 --quick on the tip (running), then the result and plain words here, HOST-ARMS-REVIEW is already in the table.
+
+2026-12-09T06:52Z: pushed 91b0b60fe (SIGTERM puts the deploy back, tested and mutated). The first gate stopped at a prerequisite (no WASM client in this container); toolchain installed, built, `scripts/gate.sh --quick` re-running on 91b0b60fe. Next: its verdict, then the Result.
