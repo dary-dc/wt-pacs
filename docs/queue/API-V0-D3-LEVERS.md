@@ -1,7 +1,7 @@
 state: started
 started: 2026-12-09 17:16 UTC
-heartbeat: 2026-12-09 17:16 UTC
+heartbeat: 2026-12-09 17:18 UTC
 by: qSHrvTTV
-outputs: claude/api-v0-d3 (pending)
+outputs: claude/api-v0-d3 at 8e56854ea (25f93a352 the merge, 8e56854ea the test)
 ## Resume
-Claimed 2026-12-09 17:16 UTC. Next: merge claude/release-v0 into claude/api-v0-d3 --no-ff, rename startOf's rest local, drop copyBuffer and pack, a test against the shadow (mutated), the gate.
+Done: 25f93a352 merges claude/release-v0 (5e818c787) --no-ff; conflicts in view.js (release pointer, D3 configOf), viewer.js (release reorganised file taken, D3 startOf re-applied with the rest named forDownloader), docs/lines/client.md; 8e56854ea client/viewer/viewer-names.test.mjs in the gate, three mutants killed. Next: scripts/gate.sh on the tip (worktree /tmp/claude-0/d3), then the Result.
