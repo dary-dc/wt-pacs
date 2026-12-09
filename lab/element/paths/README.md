@@ -108,5 +108,10 @@ builds `claude/release-v0`'s pushes only (a manual run needs the workflow on `ma
 (`deploy/nginx/wt-pacs.conf.template`) has no `media-src blob:`, which the video needs (§6 of the design page), so both element
 arms would be refused there. Either change is the owner's: the host is held by one measuring row at a time this week.
 
-The dry run of the three (`rows/demo-2026-12-09.jsonl`, read in `demo-2026-12-09-read.tsv`, arm D being `element-seek`): protocol
-C's harness, headless, this page's §The phone's limits.
+**The dry run of the three** (2026-12-09, `rows/demo-2026-12-09.jsonl`, read in `demo-2026-12-09-read.tsv`; arm D is
+`element-seek`): protocol C's harness, one round, each arm twice mirrored, on `uscine_crc1`–`3`, `ustrus_1` and `usb_cine_long`;
+headless Chromium on a 4-core cloud host, software decoders and SwiftShader, P 16.7 ms; every run completed, no move unseen, no
+page hidden. Function checks only (**measured**, this host; nothing about a phone): first picture O-sw8 174–292 ms, E 89–154, D
+90–138; on time, loops 2–3, O-sw8 100 %, E 85–100 % (M1's bounds; callbacks missing headless), D 91–100 % with frames dropped
+while a seek was in flight (`ustrus_1` 93–94 %, its 452² frames at G 8); paused steps forward, medians, O-sw8 17 ms (one P), E
+and D 33–34 ms (a seek, its callback, the canvas's copy). D's paused moves are E's by construction: only its play differs.
