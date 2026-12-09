@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 10:18 UTC
-heartbeat: 2026-12-09 11:09 UTC
+heartbeat: 2026-12-09 11:35 UTC
 by: 9LwxRZFd
 outputs: none yet
 ## Resume
@@ -8,6 +8,7 @@ outputs: none yet
 2026-12-09 10:22 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
 2026-12-09 10:28 UTC: heartbeat; the two earlier stamps corrected to the date command's clock (10:30 read 10:22). Waiting for HOST-LOCK (held by HOST-IW-REAL, heartbeat 10:24). Next as above.
 2026-12-09 11:09 UTC: protocol amended before any row (below): HOST-IW-REAL's run D on this series with `stats` lost its results (over 1 MiB). Still waiting for HOST-LOCK (HOST-IW-REAL's D2 to about 11:18, then maybe U2).
+2026-12-09 11:35 UTC: HOST-IW-REAL holds HOST-LOCK to about 11:55 (U2); HOST-ASK-QUEUE (earlier in the table, resumed by hUTtmrWs) takes it next for its pilot and form N. This row waits behind both, heartbeat every 20 min. Next: when the lock is free of both, take it and run N1 (`arms.sh slot_s=45 blocks=12 A AA B:congestion=bbr` at 5ae01d87e plus `lab/net-client/ask.json` `{"series": "dbts_b1-q8-g8", "cell": "F", "arms": ["ts"], "minutes": 36}` on claude/net-check), then N2, then P (blocks=3, stats).
 
 ## Protocol (written 2026-12-09 10:22 UTC, before any row, by this session)
 
