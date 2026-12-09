@@ -1,0 +1,1352 @@
+{
+ "env": {
+  "kind": "env",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+  "uaData": {
+   "brands": [
+    {
+     "brand": "Chromium",
+     "version": "158"
+    },
+    {
+     "brand": "Not.A/Brand",
+     "version": "24"
+    },
+    {
+     "brand": "Google Chrome",
+     "version": "158"
+    }
+   ],
+   "fullVersionList": [
+    {
+     "brand": "Chromium",
+     "version": "158.0.8127.107"
+    },
+    {
+     "brand": "Not.A/Brand",
+     "version": "24.0.0.0"
+    },
+    {
+     "brand": "Google Chrome",
+     "version": "158.0.8127.107"
+    }
+   ],
+   "mobile": true,
+   "model": "SM-S911B",
+   "platform": "Android",
+   "platformVersion": "16.0.0"
+  },
+  "cores": 8,
+  "mutate": null,
+  "hardwareArm": "prefer-hardware",
+  "readback": "own",
+  "rounds": 3,
+  "loops": 3,
+  "cell": "copies",
+  "seconds": 90,
+  "device": {
+   "model": "SM-S911B",
+   "chrome": [
+    "158.0.8127.107"
+   ]
+  }
+ },
+ "end": {
+  "kind": "end",
+  "wall": 1796775740759
+ },
+ "pages": 21,
+ "draws": {
+  "copy": {
+   "judged": 25,
+   "exact": 25,
+   "missing": 0,
+   "runs": 6,
+   "errors": 0,
+   "late": 6,
+   "fedLate": 1,
+   "paced": 17274,
+   "workMs": {
+    "median": 13.1,
+    "low": 4.5,
+    "high": 32.7,
+    "n": 17274
+   },
+   "copiedBytes": {
+    "median": 1161960.0,
+    "low": 1161960,
+    "high": 1161960,
+    "n": 17280
+   },
+   "cpuMsPerFrame": {
+    "browser/.android.chrome": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.1,
+     "n": 6
+    },
+    "browser/Chrome_IOThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/Chrome_ProcessL": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "browser/GoogleApiHandle": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "browser/MemoryInfra": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "browser/NetworkService": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/RenderThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "browser/ThreadPoolForeg": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.2,
+     "n": 6
+    },
+    "browser/binder:13687_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:14776_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:20475_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:26100_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:2907_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:32143_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/queued-work-loo": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 5
+    },
+    "gpu/Chrome_ChildIOT": {
+     "median": 0.8,
+     "low": 0.8,
+     "high": 0.8,
+     "n": 6
+    },
+    "gpu/CodecLooper": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.1,
+     "n": 6
+    },
+    "gpu/CompositorGpuTh": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "gpu/CrGpuMain": {
+     "median": 3.5,
+     "low": 3.5,
+     "high": 3.6,
+     "n": 6
+    },
+    "gpu/HwBinder:13779_": {
+     "median": 0.9,
+     "low": 0.9,
+     "high": 0.9,
+     "n": 1
+    },
+    "gpu/HwBinder:14848_": {
+     "median": 0.9,
+     "low": 0.9,
+     "high": 0.9,
+     "n": 1
+    },
+    "gpu/HwBinder:20579_": {
+     "median": 0.9,
+     "low": 0.9,
+     "high": 0.9,
+     "n": 1
+    },
+    "gpu/HwBinder:26182_": {
+     "median": 0.9,
+     "low": 0.9,
+     "high": 0.9,
+     "n": 1
+    },
+    "gpu/HwBinder:3033_": {
+     "median": 0.9,
+     "low": 0.9,
+     "high": 0.9,
+     "n": 1
+    },
+    "gpu/HwBinder:32267_": {
+     "median": 0.9,
+     "low": 0.9,
+     "high": 0.9,
+     "n": 1
+    },
+    "gpu/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/ThreadPoolForeg": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/ThreadPoolSingl": {
+     "median": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 6
+    },
+    "gpu/VizCompositorTh": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/binder:13779_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:14848_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:20579_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:26182_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:3033_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:32267_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/ileged_process": {
+     "median": 0.3,
+     "low": 0.3,
+     "high": 0.3,
+     "n": 6
+    },
+    "renderer/Chrome_ChildIOT": {
+     "median": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "n": 6
+    },
+    "renderer/Compositor": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "renderer/CrRendererMain": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "renderer/DedicatedWorker": {
+     "median": 8.3,
+     "low": 8.1,
+     "high": 8.3,
+     "n": 6
+    },
+    "renderer/Media": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 6
+    },
+    "renderer/ThreadPoolForeg": {
+     "median": 0.3,
+     "low": 0.3,
+     "high": 0.3,
+     "n": 6
+    },
+    "renderer/ThreadPoolServi": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 5
+    },
+    "renderer/binder:13771_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:14827_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:20553_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:26175_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:2995_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:32243_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "zygote/d.chrome_zygote": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    }
+   },
+   "pssPeakMiB": {
+    "median": 41.0,
+    "low": 31.6,
+    "high": 47.2,
+    "n": 6
+   },
+   "pssAfterMiB": {
+    "median": 10.4,
+    "low": 0.5,
+    "high": 14.2,
+    "n": 6
+   },
+   "pssPeakMiBByKind": {
+    "browser": {
+     "median": -29.0,
+     "low": -33.2,
+     "high": -25.8,
+     "n": 6
+    },
+    "codec": {
+     "median": -0.1,
+     "low": -0.6,
+     "high": -0.0,
+     "n": 6
+    },
+    "gpu": {
+     "median": 32.0,
+     "low": 28.2,
+     "high": 35.2,
+     "n": 6
+    },
+    "renderer": {
+     "median": 38.5,
+     "low": 34.3,
+     "high": 41.2,
+     "n": 6
+    },
+    "zygote": {
+     "median": 0.2,
+     "low": 0.0,
+     "high": 0.2,
+     "n": 6
+    }
+   },
+   "pssAfterMiBByKind": {
+    "browser": {
+     "median": -29.2,
+     "low": -33.9,
+     "high": -27.5,
+     "n": 6
+    },
+    "codec": {
+     "median": -0.1,
+     "low": -0.6,
+     "high": -0.0,
+     "n": 6
+    },
+    "gpu": {
+     "median": 22.0,
+     "low": 17.7,
+     "high": 24.7,
+     "n": 6
+    },
+    "renderer": {
+     "median": 17.1,
+     "low": 14.6,
+     "high": 19.4,
+     "n": 6
+    },
+    "zygote": {
+     "median": 0.2,
+     "low": 0.0,
+     "high": 0.2,
+     "n": 6
+    }
+   },
+   "collected": true,
+   "decoders": [
+    "c2.qti.av1.decoder",
+    "c2.qti.av1.decoder.low_latency",
+    "c2.qti.av1.decoder.secure"
+   ],
+   "accelerations": [
+    "prefer-hardware"
+   ]
+  },
+  "frame": {
+   "judged": 25,
+   "exact": 25,
+   "missing": 0,
+   "runs": 6,
+   "errors": 0,
+   "late": 0,
+   "fedLate": 0,
+   "paced": 17274,
+   "workMs": {
+    "median": 1.0,
+    "low": 0.2,
+    "high": 16,
+    "n": 17274
+   },
+   "copiedBytes": {
+    "median": 0.0,
+    "low": 0,
+    "high": 0,
+    "n": 17280
+   },
+   "cpuMsPerFrame": {
+    "browser/.android.chrome": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.1,
+     "n": 6
+    },
+    "browser/Chrome_IOThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/GoogleApiHandle": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "browser/NetworkService": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/RenderThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "browser/ThreadPoolForeg": {
+     "median": 0.2,
+     "low": 0.1,
+     "high": 0.2,
+     "n": 6
+    },
+    "browser/binder:15919_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:16822_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:17923_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:24045_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:28057_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:8702_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/queued-work-loo": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/Chrome_ChildIOT": {
+     "median": 0.9,
+     "low": 0.8,
+     "high": 0.9,
+     "n": 6
+    },
+    "gpu/CodecLooper": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.1,
+     "n": 6
+    },
+    "gpu/CompositorGpuTh": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "gpu/CrGpuMain": {
+     "median": 2.9,
+     "low": 2.7,
+     "high": 3.0,
+     "n": 6
+    },
+    "gpu/HwBinder:16005_": {
+     "median": 1.5,
+     "low": 1.5,
+     "high": 1.5,
+     "n": 1
+    },
+    "gpu/HwBinder:16909_": {
+     "median": 1.3,
+     "low": 1.3,
+     "high": 1.3,
+     "n": 1
+    },
+    "gpu/HwBinder:18000_": {
+     "median": 1.4,
+     "low": 1.4,
+     "high": 1.4,
+     "n": 1
+    },
+    "gpu/HwBinder:24203_": {
+     "median": 1.5,
+     "low": 1.5,
+     "high": 1.5,
+     "n": 1
+    },
+    "gpu/HwBinder:28150_": {
+     "median": 1.4,
+     "low": 1.4,
+     "high": 1.4,
+     "n": 1
+    },
+    "gpu/HwBinder:8852_": {
+     "median": 1.4,
+     "low": 1.4,
+     "high": 1.4,
+     "n": 1
+    },
+    "gpu/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/ThreadPoolForeg": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/ThreadPoolSingl": {
+     "median": 1.6,
+     "low": 1.4,
+     "high": 1.6,
+     "n": 6
+    },
+    "gpu/VizCompositorTh": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 5
+    },
+    "gpu/binder:16005_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:16909_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:18000_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:24203_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:28150_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:8852_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/ileged_process": {
+     "median": 0.4,
+     "low": 0.4,
+     "high": 0.4,
+     "n": 6
+    },
+    "renderer/Chrome_ChildIOT": {
+     "median": 1.3,
+     "low": 1.1,
+     "high": 1.3,
+     "n": 6
+    },
+    "renderer/Compositor": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "renderer/CrRendererMain": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "renderer/DedicatedWorker": {
+     "median": 1.4,
+     "low": 1.3,
+     "high": 1.4,
+     "n": 6
+    },
+    "renderer/Media": {
+     "median": 1.0,
+     "low": 0.8,
+     "high": 1.0,
+     "n": 6
+    },
+    "renderer/ThreadPoolForeg": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "renderer/binder:15976_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:16903_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:17977_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:24173_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:28146_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:8841_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    }
+   },
+   "pssPeakMiB": {
+    "median": 54.2,
+    "low": 43.7,
+    "high": 59.5,
+    "n": 6
+   },
+   "pssAfterMiB": {
+    "median": 2.6,
+    "low": -3.1,
+    "high": 8.4,
+    "n": 6
+   },
+   "pssPeakMiBByKind": {
+    "browser": {
+     "median": -30.2,
+     "low": -32.9,
+     "high": -27.8,
+     "n": 6
+    },
+    "codec": {
+     "median": -0.2,
+     "low": -0.6,
+     "high": -0.1,
+     "n": 6
+    },
+    "gpu": {
+     "median": 28.1,
+     "low": 22.9,
+     "high": 30.6,
+     "n": 6
+    },
+    "renderer": {
+     "median": 53.5,
+     "low": 46.6,
+     "high": 60.2,
+     "n": 6
+    },
+    "zygote": {
+     "median": 0.2,
+     "low": 0.0,
+     "high": 5.0,
+     "n": 6
+    }
+   },
+   "pssAfterMiBByKind": {
+    "browser": {
+     "median": -29.8,
+     "low": -35.3,
+     "high": -28.8,
+     "n": 6
+    },
+    "codec": {
+     "median": -0.2,
+     "low": -1.3,
+     "high": -0.1,
+     "n": 6
+    },
+    "gpu": {
+     "median": 18.7,
+     "low": 14.0,
+     "high": 21.1,
+     "n": 6
+    },
+    "renderer": {
+     "median": 13.4,
+     "low": 11.5,
+     "high": 14.9,
+     "n": 6
+    },
+    "zygote": {
+     "median": 0.2,
+     "low": -0.2,
+     "high": 5.0,
+     "n": 6
+    }
+   },
+   "collected": true,
+   "decoders": [
+    "c2.qti.av1.decoder",
+    "c2.qti.av1.decoder.low_latency",
+    "c2.qti.av1.decoder.secure"
+   ],
+   "accelerations": [
+    "prefer-hardware"
+   ]
+  },
+  "software": {
+   "judged": 25,
+   "exact": 25,
+   "missing": 0,
+   "runs": 6,
+   "errors": 0,
+   "late": 0,
+   "fedLate": 0,
+   "paced": 17274,
+   "workMs": {
+    "median": 1.2,
+    "low": 0.3,
+    "high": 7.1,
+    "n": 17274
+   },
+   "copiedBytes": {
+    "median": 581256.0,
+    "low": 581256,
+    "high": 581256,
+    "n": 17280
+   },
+   "cpuMsPerFrame": {
+    "browser/.android.chrome": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.1,
+     "n": 6
+    },
+    "browser/Chrome_IOThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/FinalizerDaemon": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "browser/GoogleApiHandle": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "browser/MemoryInfra": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "browser/NetworkService": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "browser/RenderThread": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "browser/ThreadPoolForeg": {
+     "median": 0.1,
+     "low": 0.1,
+     "high": 0.2,
+     "n": 6
+    },
+    "browser/binder:10969_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:19814_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:21893_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:22579_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/binder:30131_": {
+     "median": 0.5,
+     "low": 0.5,
+     "high": 0.5,
+     "n": 1
+    },
+    "browser/binder:6345_": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 1
+    },
+    "browser/queued-work-loo": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "codec/HwBinder:2696_": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "gpu/Chrome_ChildIOT": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 6
+    },
+    "gpu/CompositorGpuTh": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "gpu/CrGpuMain": {
+     "median": 0.7,
+     "low": 0.7,
+     "high": 0.7,
+     "n": 6
+    },
+    "gpu/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "gpu/VizCompositorTh": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 5
+    },
+    "gpu/binder:11055_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:19887_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:21983_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:22683_": {
+     "median": 0.3,
+     "low": 0.3,
+     "high": 0.3,
+     "n": 1
+    },
+    "gpu/binder:30207_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "gpu/binder:6436_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/Chrome_ChildIOT": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 6
+    },
+    "renderer/Compositor": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 2
+    },
+    "renderer/CrRendererMain": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 6
+    },
+    "renderer/DedicatedWorker": {
+     "median": 1.7,
+     "low": 1.7,
+     "high": 1.8,
+     "n": 6
+    },
+    "renderer/FinalizerDaemon": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 1
+    },
+    "renderer/Media": {
+     "median": 0.4,
+     "low": 0.4,
+     "high": 0.4,
+     "n": 6
+    },
+    "renderer/ReferenceQueueD": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.0,
+     "n": 3
+    },
+    "renderer/ThreadPoolForeg": {
+     "median": 0.6,
+     "low": 0.6,
+     "high": 0.6,
+     "n": 6
+    },
+    "renderer/binder:11031_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:19864_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:21978_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:22679_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:30186_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    },
+    "renderer/binder:6400_": {
+     "median": 0.2,
+     "low": 0.2,
+     "high": 0.2,
+     "n": 1
+    }
+   },
+   "pssPeakMiB": {
+    "median": 53.5,
+    "low": 47.2,
+    "high": 59.8,
+    "n": 6
+   },
+   "pssAfterMiB": {
+    "median": 4.2,
+    "low": -9.6,
+    "high": 9.6,
+    "n": 6
+   },
+   "pssPeakMiBByKind": {
+    "browser": {
+     "median": -33.5,
+     "low": -36.3,
+     "high": -31.0,
+     "n": 6
+    },
+    "codec": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.6,
+     "n": 6
+    },
+    "gpu": {
+     "median": 17.7,
+     "low": 13.8,
+     "high": 19.1,
+     "n": 6
+    },
+    "renderer": {
+     "median": 66.0,
+     "low": 65.2,
+     "high": 79.3,
+     "n": 6
+    },
+    "zygote": {
+     "median": 0.1,
+     "low": 0.0,
+     "high": 4.9,
+     "n": 6
+    }
+   },
+   "pssAfterMiBByKind": {
+    "browser": {
+     "median": -30.0,
+     "low": -33.9,
+     "high": -27.4,
+     "n": 6
+    },
+    "codec": {
+     "median": 0.0,
+     "low": 0.0,
+     "high": 0.3,
+     "n": 6
+    },
+    "gpu": {
+     "median": 12.3,
+     "low": 7.0,
+     "high": 14.2,
+     "n": 6
+    },
+    "renderer": {
+     "median": 20.4,
+     "low": 13.3,
+     "high": 21.2,
+     "n": 6
+    },
+    "zygote": {
+     "median": 0.2,
+     "low": 0.0,
+     "high": 5.0,
+     "n": 6
+    }
+   },
+   "collected": true,
+   "decoders": [],
+   "accelerations": [
+    "prefer-software"
+   ]
+  }
+ },
+ "paired": {
+  "copy - software": {
+   "renderer": {
+    "msPerFrame": {
+     "median": 7.257,
+     "low": 7.234,
+     "high": 7.369,
+     "n": 3
+    },
+    "aaSpread": 0.174,
+    "reading": "software lower"
+   },
+   "gpu": {
+    "msPerFrame": {
+     "median": 5.789,
+     "low": 5.756,
+     "high": 5.841,
+     "n": 3
+    },
+    "aaSpread": 0.089,
+    "reading": "software lower"
+   },
+   "codec": {
+    "msPerFrame": {
+     "median": 0,
+     "low": -0.004,
+     "high": 0,
+     "n": 3
+    },
+    "aaSpread": 0.007,
+    "reading": "a tie, inside the A/A spread"
+   },
+   "total": {
+    "msPerFrame": {
+     "median": 13.006,
+     "low": 12.984,
+     "high": 13.287,
+     "n": 3
+    },
+    "aaSpread": 0.233,
+    "reading": "software lower"
+   }
+  },
+  "frame - software": {
+   "renderer": {
+    "msPerFrame": {
+     "median": 0.756,
+     "low": 0.582,
+     "high": 0.76,
+     "n": 3
+    },
+    "aaSpread": 0.446,
+    "reading": "software lower"
+   },
+   "gpu": {
+    "msPerFrame": {
+     "median": 6.546,
+     "low": 6.2,
+     "high": 6.577,
+     "n": 3
+    },
+    "aaSpread": 0.882,
+    "reading": "software lower"
+   },
+   "codec": {
+    "msPerFrame": {
+     "median": 0,
+     "low": -0.004,
+     "high": 0,
+     "n": 3
+    },
+    "aaSpread": 0.007,
+    "reading": "a tie, inside the A/A spread"
+   },
+   "total": {
+    "msPerFrame": {
+     "median": 7.303,
+     "low": 6.806,
+     "high": 7.321,
+     "n": 3
+    },
+    "aaSpread": 1.313,
+    "reading": "software lower"
+   }
+  },
+  "frame - copy": {
+   "renderer": {
+    "msPerFrame": {
+     "median": -6.501,
+     "low": -6.786,
+     "high": -6.474,
+     "n": 3
+    },
+    "aaSpread": 0.446,
+    "reading": "frame lower"
+   },
+   "gpu": {
+    "msPerFrame": {
+     "median": 0.757,
+     "low": 0.36,
+     "high": 0.821,
+     "n": 3
+    },
+    "aaSpread": 0.882,
+    "reading": "a tie, inside the A/A spread"
+   },
+   "codec": {
+    "msPerFrame": {
+     "median": 0,
+     "low": 0,
+     "high": 0,
+     "n": 3
+    },
+    "aaSpread": 0,
+    "reading": "a tie, inside the A/A spread"
+   },
+   "total": {
+    "msPerFrame": {
+     "median": -5.685,
+     "low": -6.481,
+     "high": -5.681,
+     "n": 3
+    },
+    "aaSpread": 1.313,
+    "reading": "frame lower"
+   }
+  }
+ }
+}
