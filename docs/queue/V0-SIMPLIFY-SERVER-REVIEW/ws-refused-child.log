@@ -1,0 +1,16 @@
+2026-12-09T09:29:07.664689Z  WARN series_server::transport::server: [::] dual-stack bind failed; trying the next err=Address family not supported by protocol (os error 97)
+wt_url=https://127.0.0.1:4561/
+ws_url=wss://127.0.0.1:4561/
+cert_sha256=2f49cd1a05a7cd2734a164d3b9b7a97b0bf2483b181a2618520cc2f285a27136
+series=fixtures/us_cine_smoke/us_cine_smoke.sbnd
+frames=3
+read_fast_path=preadv2
+read_ring=available
+stream_mode=shared
+bind=0.0.0.0 (IPv4 fallback: no dual-stack)
+transport=congestion=cubic-restart
+telemetry=absent
+2026-12-09T09:29:07.665459Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4561/ series=fixtures/us_cine_smoke/us_cine_smoke.sbnd stream_mode=shared
+2026-12-09T09:29:09.679025Z  WARN series_server::transport::server: session refused: origin not allowed origin="https://evil.example" authority="127.0.0.1:4561"
+2026-12-09T09:29:09.679483Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-09T09:29:10.684822Z  INFO series_server: shutdown signal received

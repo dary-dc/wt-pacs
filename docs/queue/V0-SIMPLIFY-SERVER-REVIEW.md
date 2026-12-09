@@ -1,12 +1,10 @@
 state: started
 started: 2026-12-09 09:31 UTC
-heartbeat: 2026-12-09 09:45 UTC
+heartbeat: 2026-12-09 10:12 UTC
 by: E2kHXTnG
 outputs: (none yet)
 ## Resume
-Read so far (09:45): the diff 621caeaa5..edb069901 (S2 websocket.rs, S3 dev-server.py and its test, WIRE.md, the line doc);
-the WT path's origin refusal (server.rs:349-353, one WARN, Ok); deploy/check_equivalence.sh (renders VISIT_REPORT empty: no
-visit-report comparison); lab/visit-report/check.mjs runs on nginx, not the dev server; REPORT-FIRST-PICTURE-REVIEW B1 history.
-Next: worktree of claude/v0-simplify-server; `cargo test -p` the origin test; `python3 server/dev-server.test.py`; mutants
-(restore the flag arm; `[12]`, `[2]`, `2\d*` in the filter); the two-WARN log claim with curl; then `scripts/gate.sh --quick`
-with a venv holding xxhash (PYTHON=.venv/bin/python).
+Done (10:12): diff read; dev-server.test.py 16 OK; the origin test passes, and fails with the WebSocket's refusal disabled;
+S3 mutants in V0-SIMPLIFY-SERVER-REVIEW/s3-mutants.txt; the two-WARN claim reproduced, parent and child debug builds ABBA,
+logs in ws-refused-{parent,child}.log. Running: `CARGO_TARGET_DIR=/tmp/claude-0/target PYTHON=.venv/bin/python scripts/gate.sh --quick`
+in a worktree of edb069901 (venv from ingest/requirements.txt). Next: the gate's result, then the findings and done.

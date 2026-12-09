@@ -1,0 +1,14 @@
+fullmatch(r'\{"schema":[12],[^\
+mutant [12]: FAILED (failures=1)
+fullmatch(r'\{"schema":[2],[^\x
+mutant [2]: OK
+fullmatch(r'\{"schema":2\d*,[^\
+mutant 2\\d*: OK
+fullmatch(r'\{"schema":[0-2],[^
+mutant [0-2]: FAILED (failures=1)
+fullmatch(r'\{"schema":\d,[^\x0
+mutant \\d: FAILED (failures=1)
+fullmatch(r'\{"schema":[23],[^\
+mutant [23]: FAILED (failures=1)
+fullmatch(r'\{"schema":2\d?,[^\
+mutant 2\\d?: OK
