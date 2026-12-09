@@ -30,7 +30,7 @@ function watch() {
 }
 
 /** The first frame-0 paint, the jumped frame's paint after `t0`, or the fill's end; or the first failure. */
-const first = (page, want) => page.waitForFunction(({ kind, to, t0 }) => {
+const waitFor = (page, want) => page.waitForFunction(({ kind, to, t0 }) => {
   const e = globalThis.__events ?? [];
   const bad = e.find((x) => x.type === "failed");
   if (bad) return { error: `${bad.scope}: ${bad.reason}` };
@@ -45,7 +45,12 @@ const row = { cell: arg("--cell") };
 let jumpedAt = null;
 try {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  page.on("pageerror", (e) => (row.pageError ??= e.message));
+  // A page error ends the visit at once: a handshake refused during a server's recreate otherwise waits out the 180 s.
+  let refuse;
+  const pageFailed = new Promise((_, reject) => (refuse = reject));
+  pageFailed.catch(() => {});
+  page.on("pageerror", (e) => { row.pageError ??= e.message; refuse(new Error(`page error: ${e.message}`)); });
+  const first = (p, want) => Promise.race([waitFor(p, want), pageFailed]);
   await page.addInitScript(watch);
   await page.goto(arg("--url"), { waitUntil: "commit" });
   const shown = await first(page, { kind: "shown" });
