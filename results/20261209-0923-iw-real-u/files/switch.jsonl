@@ -1,0 +1,37 @@
+{"slot": 0, "block": 0, "arm": "A", "flags": [], "start": 1796808253470, "end": 1796808298470}
+{"slot": 1, "block": 0, "arm": "AA", "flags": [], "start": 1796808304551, "end": 1796808349551}
+{"slot": 2, "block": 0, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796808355186, "end": 1796808400186}
+{"slot": 3, "block": 1, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796808405676, "end": 1796808450676}
+{"slot": 4, "block": 1, "arm": "AA", "flags": [], "start": 1796808456269, "end": 1796808501269}
+{"slot": 5, "block": 1, "arm": "A", "flags": [], "start": 1796808507381, "end": 1796808552381}
+{"slot": 6, "block": 2, "arm": "AA", "flags": [], "start": 1796808558478, "end": 1796808603478}
+{"slot": 7, "block": 2, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796808609279, "end": 1796808654279}
+{"slot": 8, "block": 2, "arm": "A", "flags": [], "start": 1796808660367, "end": 1796808705367}
+{"slot": 9, "block": 3, "arm": "A", "flags": [], "start": 1796808710876, "end": 1796808755876}
+{"slot": 10, "block": 3, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796808761702, "end": 1796808806702}
+{"slot": 11, "block": 3, "arm": "AA", "flags": [], "start": 1796808812270, "end": 1796808857270}
+{"slot": 12, "block": 4, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796808863065, "end": 1796808908066}
+{"slot": 13, "block": 4, "arm": "A", "flags": [], "start": 1796808914096, "end": 1796808959096}
+{"slot": 14, "block": 4, "arm": "AA", "flags": [], "start": 1796808965160, "end": 1796809010160}
+{"slot": 15, "block": 5, "arm": "AA", "flags": [], "start": 1796809015980, "end": 1796809060980}
+{"slot": 16, "block": 5, "arm": "A", "flags": [], "start": 1796809066368, "end": 1796809111368}
+{"slot": 17, "block": 5, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796809116777, "end": 1796809161777}
+{"slot": 18, "block": 6, "arm": "A", "flags": [], "start": 1796809167480, "end": 1796809212481}
+{"slot": 19, "block": 6, "arm": "AA", "flags": [], "start": 1796809217972, "end": 1796809262972}
+{"slot": 20, "block": 6, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796809268472, "end": 1796809313472}
+{"slot": 21, "block": 7, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796809319080, "end": 1796809364080}
+{"slot": 22, "block": 7, "arm": "AA", "flags": [], "start": 1796809369964, "end": 1796809414964}
+{"slot": 23, "block": 7, "arm": "A", "flags": [], "start": 1796809420560, "end": 1796809465560}
+{"slot": 24, "block": 8, "arm": "AA", "flags": [], "start": 1796809471374, "end": 1796809516374}
+{"slot": 25, "block": 8, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796809522189, "end": 1796809567189}
+{"slot": 26, "block": 8, "arm": "A", "flags": [], "start": 1796809572586, "end": 1796809617586}
+{"slot": 27, "block": 9, "arm": "A", "flags": [], "start": 1796809623065, "end": 1796809668066}
+{"slot": 28, "block": 9, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796809673288, "end": 1796809718288}
+{"slot": 29, "block": 9, "arm": "AA", "flags": [], "start": 1796809723871, "end": 1796809768871}
+{"slot": 30, "block": 10, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796809774170, "end": 1796809819170}
+{"slot": 31, "block": 10, "arm": "A", "flags": [], "start": 1796809824364, "end": 1796809869364}
+{"slot": 32, "block": 10, "arm": "AA", "flags": [], "start": 1796809875058, "end": 1796809920058}
+{"slot": 33, "block": 11, "arm": "AA", "flags": [], "start": 1796809925864, "end": 1796809970864}
+{"slot": 34, "block": 11, "arm": "A", "flags": [], "start": 1796809976662, "end": 1796810021662}
+{"slot": 35, "block": 11, "arm": "B", "flags": ["--initial-window-bytes", "38400"], "start": 1796810027466, "end": 1796810072466}
+{"restored": 1796810078274}
