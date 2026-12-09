@@ -5,7 +5,7 @@ by: WYUMfvGh
 outputs: this file only (claude/work-ledger). claude/host-arms at 91b0b60fe read, not changed; no PR (none named); nothing run against the host, HOST-LOCK not held; nothing merged.
 ## Resume
 
-2026-12-09 07:26 UTC: claimed. 07:35 UTC: diff ea2c08082..91b0b60fe read (the five commits after the host-server-stats merge: server, image.yml, gate.sh,
+2026-12-09 07:26 UTC: claimed. 2026-12-09 07:28 UTC: diff ea2c08082..91b0b60fe read (the five commits after the host-server-stats merge: server, image.yml, gate.sh,
 lab/host/arms.*, lab/net-client/{jump.mjs,rounds.mjs,assign.py}, three docs), the runner's limits read in lab/host/runner.py.
 2026-12-09 07:32 UTC: done. Next: HOST-TOOLS-GATHER (this review clears claude/host-arms: no blocker open).
 
