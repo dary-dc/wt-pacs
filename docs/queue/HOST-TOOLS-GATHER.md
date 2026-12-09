@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 07:49 UTC
-heartbeat: 2026-12-09 08:10 UTC
+heartbeat: 2026-12-09 08:15 UTC
 by: u2PT6hdD
 outputs: (pending) claude/release-v0, merges of claude/host-arms 91b0b60fe (carries claude/host-server-stats), claude/host-link-profile f00b96679, claude/host-ceiling be772bb41, claude/transport-host-results bd42e5e59
 ## Resume
@@ -17,3 +17,4 @@ rounds.mjs: jump.mjs for a cell, exact.mjs for "check": "exact", check.mjs other
 gate on 621caeaa5; push only when green. If this session ends: redo the merges as above, resolving as described.
 2026-12-09 07:56 UTC: prerequisites in (wasm-pack 0.15.0, cargo-audit 0.23.0, .venv, meson 1.9.1, vendor, the WASM client, dockerd with mirror.gcr.io); the whole gate running on 621caeaa5 (not pushed).
 2026-12-09 08:10 UTC: the whole gate OK on 621caeaa5 (839 s; log HOST-TOOLS-GATHER/gate-621caeaa5.txt); claude/release-v0 pushed 1eb506963..621caeaa5. Next: the image workflow on 621caeaa5 green and the -stats tag present; then HOST-LOCK, a job deploy.sh 621caeaa5 stats, then health.sh.
+2026-12-09 08:15 UTC: the image workflow run 48258408225 on 621caeaa5 green (08:10:37 to 08:14:50Z), wt-pacs-server:621caeaa5...-stats present in the registry (manifest 200); HOST-LOCK taken. Next: job deploy.sh 621caeaa5 stats, then health.sh.
