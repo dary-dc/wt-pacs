@@ -18,7 +18,7 @@ every mutant and probe is a detached scratch commit, never pushed (`mutants.txt`
 
 * **B1 closed** (measured): ISO heartbeat, listed `stalled`; space form, `stalled`; no heartbeat line, `stalled`.
 * **B2 closed** (measured): no `state:` line, an empty file, and `state: \`started\`` each list the row as `check`, exit 1.
-* **Replay re-run whole** (measured, 2026-12-09 02:35 UTC, 102 s, 6 in parallel, `TZ=UTC`): the same 265 claim commits
+* **Replay re-run whole** (measured, 2026-12-09 02:17 UTC, 102 s, 6 in parallel, `TZ=UTC`): the same 265 claim commits
   (12-06 00:00 to 12-08 23:27) as QUEUE-LEAN-FIX's `claims.txt`: **265 of 265 listed**, every line identical to its
   `replay-new.txt` (status, position, list size); **4 of 4** stall resumes listed `stalled`.
 * **Independent check** (measured): at `cc5271a2b`, 02:30 UTC, the script's 13 rows equal those of a separate scan
