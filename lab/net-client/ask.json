@@ -1,1 +1,1 @@
-{"series": "usb_cine", "decoder": "htj2k", "arms": ["ts", "wasm", "ws"], "rounds": 6}
+{"series": "dbts_b1-q8-g8", "decoder": "av1-webcodecs", "arms": ["ts"], "rounds": 1}
