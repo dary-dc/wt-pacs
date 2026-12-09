@@ -1,0 +1,16 @@
+# page script (docs/design/queue-lean.md at cc5271a2b, identical to QUEUE-LEAN-FIX/due-after.py), python3 -I, run at 2026-12-09 03:00
+# mutants of docs/queue/WS-NGINX-443.md, each a detached scratch commit on 9c13d8d33, never pushed
+iso        (started, heartbeat 2026-12-09T00:30Z)      rc=0 stalled
+space      (started, heartbeat 2026-12-09 00:30 UTC)   rc=0 stalled
+nostate    (no state: line)                            rc=1 check
+nohb       (started, no heartbeat line)                rc=0 stalled
+empty-file                                             rc=1 check
+backtick   (state: `started`)                          rc=1 check
+paused     (state: paused)                             rc=0 not listed  (the procedure takes no row with a status file but a stalled one: consistent)
+resumed    (state: resumed)                            rc=0 not listed  (same)
+# probes of docs/lines/coordination.md §Queue files, scratch commits on cc5271a2b, never pushed
+new file docs/queue-2026-12-12.md with one row, listed `..., closes 12-12 23:59 UTC` (no year)   at 12-09 03:00: rc=0, PROBE-ROW not listed
+the same listed `..., closes 2026-12-12 23:59 UTC`                                                at 12-09 03:00: rc=0, PROBE-ROW listed
+the same listed `` (closes 2026-12-12 23:59 UTC)`` (parenthesis)                                 at 12-09 03:00: rc=0, PROBE-ROW not listed
+unchanged ledger                                                                                  at 12-10 12:00: rc=0, 8 rows (the 12-09 file)
+the 12-09 file listed `..., closes 12-11 23:59 UTC` (no year)                                     at 12-10 12:00: rc=0, 0 rows (empty list: "nothing due")
