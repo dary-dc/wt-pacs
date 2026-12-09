@@ -9,6 +9,7 @@ The workers read these in order, each until its closing time, and take the first
 
 1. `docs/queue-2026-11-30.md`, closes 2026-12-09 23:59 UTC (Amendments 1 to 24; the last is the newest word).
 2. `docs/queue-2026-12-05.md`, closes 2026-12-09 23:59 UTC; its rows are due from 2026-12-05 00:00, after Amendment 21's and before Amendment 5's.
+3. `docs/queue-2026-12-09.md`, closes 2026-12-11 23:59 UTC: transport on the lab host to Friday, one measuring row on the host at a time (its §The host is one at a time).
 
 A new queue file is added here, not to the workers' prompts.
 
