@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-09 09:16 UTC
-heartbeat: 2026-12-09 10:41 UTC
+heartbeat: 2026-12-09 10:42 UTC
 by: vLLDV2og
 outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix); lab-host/jobs 20261209-0923-iw-real-u, -1004-iw-real-d, -1041-iw-real-d2; rows in docs/queue/HOST-IW-REAL/
 ## Resume
@@ -58,4 +58,4 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
 
 * Run U: lab-host job `20261209-0923-iw-real-u` (arms.sh at release-v0 5ae01d87e) and net-check run at claude/net-check (usb_cine, F, 38 min), pushed 09:23 UTC. Host job 09:24:04-09:54:38Z exit 0 (36 slots); net-check run 48270172919 (us-west-2, TCP RTT 197 ms), 281 checks, 141 placed (A 49, AA 47, B 45). Rows: `HOST-IW-REAL/u-rows.txt` (read.sh), `u-host/` (the job's results: switch log, 36 slots' server path rows), `u-placed.jsonl` (assign.py), `analyze.py`, `paths.py`. **Flaw found**: 5 checks that began during a recreate waited 180 s on a refused handshake (jump.mjs ignored the page error), emptying 3-4 slots each: 4 of 12 blocks complete. Fixed for later runs: claude/net-check fd982e6fe (a page error ends the visit; tested on a local page throwing that error: 2 s against a hang).
 * Run D: lab-host job `20261209-1004-iw-real-d` and net-check at claude/net-check 0fe01b916 (dbts_b1-q8-g8, F, 36 min, the fixed jump.mjs), pushed 10:04 UTC. Host job 10:04:35-10:35:28Z exit 0 but **its results withheld**: `"scrubbed": false, "why": "$RESULTS holds more than 1 MiB"` (HOST-ARMS-REVIEW M1's risk: the dbts fills' path rows), so the switch log is lost and no check can be placed. The runner's rows are kept as `d-rows-unplaceable.txt` (net-check run 48277269273, westus3, TCP RTT 159 ms): 403 checks, 2 errors, each ended at once by the fixed jump.mjs (U: 5 hangs of 180 s in 281).
-* Run D2: the same without `stats` (switch log only; U carries the path rows): job `20261209-1041-iw-real-d2`, net-check pushed 10:41 UTC.
+* Run D2: the same without `stats` (switch log only; U carries the path rows): job `20261209-1041-iw-real-d2`, net-check run 48283729500 pushed 10:41 UTC; evidence branch claude/host-iw-real 60f9a79d3 (release-v0 + the jump.mjs fix).
