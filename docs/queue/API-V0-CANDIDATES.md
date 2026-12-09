@@ -1,10 +1,11 @@
-state: done
+state: blocked
 started: 2026-12-09 12:06 UTC
 heartbeat: 2026-12-09 12:09 UTC
 by: xpjv1P7C
 outputs: claude/api-v0-candidates d0b95fcbf from claude/release-v0 5ae01d87e (docs/design/api-v0.md §4 *Candidates from the owner's reading*, §8, the plain words; docs/lines/client.md); draft PR 513 into claude/release-v0 (the branch the gather merges into; the sibling rows opened none); not merged
 
 ## Resume
+2026-12-09 16:18 UTC: blocked by API-V0-CANDIDATES-FIX-REVIEW (the second review round): its B2 open, H2's "first" is taken by `decodeFirst` (the keep-ahead's decode part) though the page says it is free. The owner's: accept with one line naming it, or one more fix round.
 
 Done 2026-12-09 12:09 UTC. Next: API-V0-CANDIDATES-REVIEW (blind, a session other than xpjv1P7C), then API-V0-GATHER.
 

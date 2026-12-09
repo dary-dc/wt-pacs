@@ -9,6 +9,7 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-09 (API-V0-CANDIDATES-FIX-REVIEW, `docs/queue/API-V0-CANDIDATES-FIX-REVIEW.md`): the fix `3cd50677e` on `claude/api-v0-candidates` reviewed blind: H1's rejection holds; one blocker open, H2's `first` is taken by `decodeFirst` (the keep-ahead's decode part) though the page says it is free. Second round, so API-V0-CANDIDATES is blocked for the owner; the gather leaves it out until the owner's word.
 * 2026-12-09 (API-V0-D2-PROBE-REVIEW, `docs/queue/API-V0-D2-PROBE-REVIEW.md`): `claude/api-v0-d2` at `deb80c254` reviewed blind,
   no blocker: each commit's claim re-run, the quick gate OK on the tip, the lab run reproduced; m1 `clock.js`'s `posted` source dead,
   m2 `close`'s page half untested (pre-existing), n1 ARCHITECTURE's `View.close`. The probe waits for the owner's V1 or V2.
