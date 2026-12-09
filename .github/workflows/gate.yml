@@ -176,9 +176,9 @@ jobs:
           STUDIES="$S" SERIES=grey docker compose -f deploy/compose.yml up -d --wait
           npm i -g "playwright@$PLAYWRIGHT_VERSION"
           npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
-          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "http://127.0.0.1:8765/?series=grey" --decoder htj2k
           STUDIES="$S" SERIES=grey CLIENT=wasm docker compose -f deploy/compose.yml up -d --wait
-          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k --client wasm
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "http://127.0.0.1:8765/?series=grey" --decoder htj2k --client wasm
       - name: With a certificate, HSTS on 443 and plain HTTP closed outside the container
         run: |
           T="$RUNNER_TEMP/tls" && mkdir -p "$T"
