@@ -4,7 +4,7 @@ state: done
 started: 2026-12-09 04:47 UTC
 heartbeat: 2026-12-09 04:57 UTC
 by: EsiPQBg1
-outputs: this file; claude/host-server-stats c47ffceea (B1's fix, on top of badd75039); HOST-SERVER-STATS-FIX-REVIEW appended to docs/queue-2026-12-09.md; no PR (none named), nothing merged
+outputs: this file; claude/host-server-stats c47ffceea and a5d42aab1 (the line doc) (B1's fix, on top of badd75039); HOST-SERVER-STATS-FIX-REVIEW appended to docs/queue-2026-12-09.md; no PR (none named), nothing merged
 ## Resume
 2026-12-09 04:47 UTC: claimed. Next: read HOST-SERVER-STATS's status file and its branch's diff against claude/release-v0, run its tests and the gate.
 2026-12-09 04:48 UTC: diff read (badd75039 against claude/release-v0 1eb506963); runner_test.py passes (3 of its new and old tests shown ok). Running: the -stats server image built as image.yml builds it (dockerd started here; COMPOSE_BAKE=false BUILD_CA=<the proxy CA> REGISTRY=mirror.gcr.io/library SERVER_FEATURES=telemetry docker compose -f deploy/compose.yml build server). Next: the two telemetry tests, mutants, findings.
