@@ -1,0 +1,7 @@
+state: started
+started: 2026-12-09 12:27 UTC
+heartbeat: 2026-12-09 12:27 UTC
+by: oeVDwGEb
+outputs: this file
+## Resume
+2026-12-09 12:27 UTC: claimed (docs/queue-client-2026-12-09.md, first due row in table order: API-V0-D3-CONFIG done, claude/api-v0-d3 unmoved since 12:02). Next: read the brief and API-V0-D3-CONFIG's status file; check every key the downloader reads at 584924c02 against the type or the refusal; run the lab's unit tests and the gate's rigs; re-run the refusal tests' mutants.
