@@ -46,11 +46,35 @@ row (`claude/work-ledger:docs/queue/HOST-IW-REAL.md` §Protocol and §Protocol a
 
 ## Results (**measured**)
 
-RUNS_TABLE
+Medians of per-block medians; B−A and AA−A as a fraction of A, with their 95 % bootstrap intervals over blocks.
+
+| run | series | runner region, TCP RTT | blocks | checks placed (A, AA, B) | A first picture | B−A first picture | AA−A first picture | A fill | B−A fill | AA−A fill |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U | `usb_cine` | us-west-2, 197 ms | 4 of 12 | 49, 47, 45 | 3 043 ms | −9.5 % [−9.6, −8.9] | +0.4 % [−0.2, +0.7] | 2 989 ms | −11.4 % [−13.0, −8.7] | −0.1 % [−1.3, +1.1] |
+| D2 | `dbts_b1-q8-g8` | centralus, 143 ms | 12 of 12 | 106, 107, 108 | 3 036 ms | −8.4 % [−9.6, −6.5] | +0.5 % [−1.1, +1.0] | 2 914 ms | −6.6 % [−8.1, −6.3] | +1.7 % [+1.0, +2.6] |
+| U2 | `usb_cine` | us-west-2, 197 ms | 11 of 12 | 84, 95, 101 | 3 074 ms | −9.9 % [−10.2, −9.3] | −0.1 % [−0.8, +0.6] | 3 011 ms | −11.0 % [−12.0, −9.4] | −0.5 % [−0.9, +0.0] |
+
+* **In time** (**derived** from the all-check medians): B shows the first picture 223 ms sooner at 143 ms (D2) and 290 to
+  309 ms sooner at 197 ms (U, U2): **1.5 to 1.6 round trips**, near the theory's 1.7.
+* **No check failed inside a slot** in any arm (A, AA, B: 0 of 239, 249, 254 placed); the runner's `RcvbufErrors` never rose.
+* **The server's path rows** (run U only, `usb_cine`, every fill of more than 1 000 packets): A 63 fills, 0.02 % of packets
+  lost, congestion events in 5; AA 56, 0.03 %, 2; B 54, 0.01 %, 2; min RTT median 196 ms in each. The larger first window
+  raised no loss on this path.
+* **D2's fill A/A**: +1.7 %, its interval excluding 0, so on that reading the noise floor is about 2.6 %; B's −6.6 % clears it.
 
 ## Verdict
 
-VERDICT
+**Adopt 38 400 B** by the rule written before the rows: in both series B−A on the first picture is −8.4 to −9.9 %, each
+interval excludes 0 and clears the A/A floor (at most 1.1 %), and the fill is lower, not higher (−6.6 to −11.4 %). It met
+the rule in all three runs, U on 4 blocks only.
+
+The prediction was wrong in size: it said 0 to −5 % and never more than one RTT, from the relay; the host shows 1.5 to 1.6
+RTT, what slow start's arithmetic gives when the window, not the opening ask, is what the first picture waits on.
+
+**Scope**: a fresh session's first picture and fill, one viewer at a time, the opening ask on, on one path at 143 to 199 ms
+under a 53 Mbit/s cap with no loss at rest, two series, three runner runs in two regions. **Not decided here**: an ask behind
+a queue, where the relay measured +12 to +25 % for 38 400 B (T3's rig, HOST-ASK-QUEUE, can run B beside its arms); a
+cellular loaded RTT; a phone. The change of the server's default is a build, owed.
 
 ## What did not go as planned
 
