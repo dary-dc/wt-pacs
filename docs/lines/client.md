@@ -35,7 +35,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   `claude/work-ledger:docs/queue-client-2026-12-09.md`, nothing built yet. The owner: no structural change to the modules
   without a strong reason, and the opening's overlap kept.
 * **The one-series host, a deletion probe** (2026-12-09, `claude/single-series-probe` from `claude/release-v0` `5ae01d87e`, not
-  merged: the owner decides; review owed): a page opens a series only by `?series=`; the hosts no longer answer `/series/metadata`
+  merged: the owner decides; reviewed 12-09, one blocker fixed at `1a8e83814`): a page opens a series only by `?series=`; the hosts no longer answer `/series/metadata`
   and `/wt/dev-transport.json`, the one series served by its id. What it found the root still did, and what broke: the status
   file `claude/work-ledger:docs/queue/SINGLE-SERIES-PROBE.md`. The owner's Amendment 7 (12-03) had kept `/` for a one-series host.
 * **A view frame lost in an outage** (2026-12-06, `claude/outage-withheld` from `claude/release-2026-12-07` `972b5fe3b`, no PR yet,
