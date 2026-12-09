@@ -1,0 +1,12 @@
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /tmp/visit-report-qAol5V/default.conf:56
+nginx: [emerg] unknown directive "${WEBSOCKET}" in /tmp/visit-report-qAol5V/default.conf:128
+file://<scratch>/tt/lab/visit-report/check.mjs:82
+  throw new Error("nginx did not answer");
+        ^
+
+Error: nginx did not answer
+    at nginx (file://<scratch>/tt/lab/visit-report/check.mjs:82:9)
+    at async file://<scratch>/tt/lab/visit-report/check.mjs:112:1
+
+Node.js v22.23.5
+exit=1
