@@ -1,0 +1,42 @@
+crc1 copy - software total 12.976 spread 0.573 renderer 7.223
+crc1 frame - software total 7.149 spread 0.878 renderer 0.697
+crc1 frame - copy total -5.882 spread 0.878 renderer -6.525
+crc1 copy exact 21/21 late 6 pss growth 51.7
+crc1 frame exact 21/21 late 1 pss growth 58.0
+crc1 software exact 21/21 late 0 pss growth 50.6
+crc1 copy total 18.04 of 6 runs
+crc1 frame total 12.161 of 6 runs
+crc1 software total 5.04 of 6 runs
+crc2 copy - software total 13.006 spread 0.233 renderer 7.257
+crc2 frame - software total 7.303 spread 1.313 renderer 0.756
+crc2 frame - copy total -5.685 spread 1.313 renderer -6.501
+crc2 copy exact 25/25 late 6 pss growth 41.0
+crc2 frame exact 25/25 late 0 pss growth 54.2
+crc2 software exact 25/25 late 0 pss growth 53.5
+crc2 copy total 18.236 of 6 runs
+crc2 frame total 12.434 of 6 runs
+crc2 software total 5.122 of 6 runs
+crc3 copy - software total 13.191 spread 0.149 renderer 7.382
+crc3 frame - software total 7.304 spread 0.153 renderer 0.793
+crc3 frame - copy total -5.887 spread 0.153 renderer -6.551
+crc3 copy exact 28/28 late 12 pss growth 41.5
+crc3 frame exact 28/28 late 0 pss growth 52.4
+crc3 software exact 28/28 late 0 pss growth 45.9
+crc3 copy total 18.24 of 6 runs
+crc3 frame total 12.373 of 6 runs
+crc3 software total 5.045 of 6 runs
+cell M whole-Chrome peak MiB {'E': 366.4, 'W': 434.1, 'S': 415.1}
+full G 1 fill3 hw/sw [1.59, 1.97, 2.09, 1.94, 1.98, 1.95, 1.98, 1.95]
+full G 1 hw fill1/sw fill3 [2.16, 2.0, 2.06, 2.06, 1.93, 2.02, 1.91, 2.02]
+full G 8 fill3 hw/sw [2.53, 2.47, 2.66, 2.59, 2.5, 2.52, 2.55, 2.56]
+full prefer-hardware G 8 over G 1, after the first slice 4.78 to 5.36
+full prefer-hardware G 8 over G 1, every slice 4.8 to 5.35
+full prefer-software G 8 over G 1, after the first slice 4.21 to 5.04
+full prefer-software G 8 over G 1, every slice 4.07 to 4.92
+crop G 1 fill3 hw/sw [1.77, 1.75, 1.73, 1.72, 1.83, 1.68, 1.68, 1.74]
+crop G 1 hw fill1/sw fill3 [1.55, 1.47, 1.48, 1.62, 1.56, 1.55, 1.53, 1.56]
+crop G 8 fill3 hw/sw [2.19, 2.09, 2.18, 2.0, 2.24, 2.03, 2.14, 1.96]
+crop prefer-hardware G 8 over G 1, after the first slice 4.57 to 5.19
+crop prefer-hardware G 8 over G 1, every slice 4.67 to 5.25
+crop prefer-software G 8 over G 1, after the first slice 3.34 to 4.46
+crop prefer-software G 8 over G 1, every slice 3.27 to 4.35

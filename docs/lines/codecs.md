@@ -226,6 +226,7 @@ the cache are [`client.md`](client.md)'s table. The exact frame is HTJ2K in ever
 A against our path is protocol C's. DBT: the hardware view holds every registered prediction at G 1 and G 8 but G 1's rate (undecided).
 Reviewed 2026-12-08 (VIEW-DECISION-PAGE-REVIEW, no blocker): M's memory figures are growth over a run (peaks 366, 415, 434 MiB for E, S, W); G 8 over G 1 held round by round.
 Updated 2026-12-09 (VIEW-DECISION-UPDATE, at `92373f3d2`): cell 5 on `uscine_crc2` and `uscine_crc3` repeats the order (software 5.1, frame 12.4, copy 18.2 ms a frame, derived), so the cost verdict against W holds on three clips; the player (cell M) stays one clip; the review's F1-F4 folded in; colour cells C1-C3 out (the flag stays off).
+Reviewed 2026-12-09 (VIEW-DECISION-UPDATE-REVIEW, blind, no blocker): every new number re-read from the rows; `uscine_crc3`'s software total is 5.0, not 5.1; three more minor wording findings in its status file.
 
 `docs/av1/` (`payload-format.md`, `MAINBASE.md`, `queue.md`), `docs/decode/README.md`, `docs/FIXTURES.md`,
 `docs/transport/`, `docs/adr/disk-access.md`, `lab/`; branches `claude/av1-unified-mainbase`,
