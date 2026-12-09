@@ -1,5 +1,5 @@
 state: done
-started: 
+started: 2026-12-09 06:46 UTC
 heartbeat: 2026-12-09 07:14 UTC
 by: sMR4GYiQ
 outputs: claude/v0-simplify-client at 6add0b78d (from claude/release-v0 1eb506963); no PR, not merged (the row's output)
