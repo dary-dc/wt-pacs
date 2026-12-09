@@ -24,7 +24,8 @@ round, mirrored (`lab/order.mjs`), its two runs its A/A spread.
 1. *First picture*: the page's first rendering step once frame 0 is shown, from the view's connect (`issuedAt`). Both arms end
    on the view's `shown` event: ours when the view worker painted it, the element's when the canvas over the paused video was
    painted from the video's own frame 0 (`client/view/element-page.js`). The protocol's start, just before the first byte is
-   handed over, is the connect here: the same point for both arms.
+   handed over, is the connect here: the same point for both arms, E's `MediaSource`, its `sourceopen` and init segment made
+   after it as our decoder is (the build's review, 2026-12-08). The element's modules load before it, with the page: not timed.
 2. *On time*: per loop, frames 1 … n−1; presentation is ours the first rendering step at or after the paint's end, the
    element's the callback's `expectedDisplayTime`; on time by the loop's anchor plus i/fps plus P, the anchor the median of
    presentation minus i/fps over the loop (the protocol review's M3). Two of our paints before one step: the earlier is not

@@ -51,7 +51,7 @@ export class ElementSource {
   #media;
 
   /** `post(handle)` hands the page the handle to attach; `emit` as the controller's. */
-  constructor({ meta, fps, emit, post, issuedAt = now() }) {
+  constructor({ meta, fps, emit, post, issuedAt }) {
     this.#meta = meta;
     this.#ticks = frameTicks(fps);
     this.#emit = emit;
@@ -59,10 +59,6 @@ export class ElementSource {
     this.#media = new MediaSource();
     this.#media.addEventListener("sourceopen", () => this.#open(), { once: true });
     post(this.#media.handle);
-  }
-
-  set issuedAt(t) {
-    this.#issuedAt = t;
   }
 
   want() {

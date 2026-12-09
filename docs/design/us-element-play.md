@@ -200,3 +200,8 @@ first picture E 91–187 ms, our arms 143–265 ms (from the connect; E's paint 
 on time, loops 2–3: our arms 95–100 % a run, E 83–100 % as M1's bound on the three short clips (callbacks missing headless, as
 `us-element-exact.md` E3's cell L found) and 100 % on the two long ones; paused steps: ours a median of one P (16–17 ms), E's
 16–50 ms (a seek, a callback, then the canvas's copy and paint). Owed before the phone's cells count: the protocol's mutants.
+*Corrected 2026-12-08 by the build's review:* the dry run made E's `MediaSource` at the view worker's start, before the connect, so
+its `sourceopen` and init segment fell outside measure 1, where the protocol puts them; it is now made at the connect. Interleaved on
+`rules.mjs`'s synthetic ramp (160 × 120, 24 frames), this host, 12 runs a side: E's first picture 123 ms before, 127.5 ms after (medians,
+**measured**), inside one P here; the phone's cost is not known. E's back steps at one P are paints of slices the forward steps left
+in the store, not seeks: the review's status file.

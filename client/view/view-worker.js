@@ -21,7 +21,7 @@ let latest = null;
 let settle;
 let checks;
 let cine = null;
-/** `?play=element`'s source, which takes the coded frames in place of the store: element.js. */
+/** `?play=element`: makes the source that takes the coded frames in place of the store, at the connect: element.js. */
 let element = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
@@ -53,7 +53,7 @@ function paint(frame, display, { read = false } = {}) {
 function start({ canvas, meta, fillMode, keepAhead, size, element: asked, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size });
-  if (asked) element = import("./element.js").then(({ ElementSource }) => new ElementSource({ meta, fps: asked.fps, emit, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
+  if (asked) element = import("./element.js").then(({ ElementSource }) => (issuedAt) => new ElementSource({ meta, fps: asked.fps, emit, issuedAt, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -81,8 +81,8 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   downloader = port;
   controller.issuedAt = issuedAt;
   const { store } = controller;
-  const source = element && (await element);
-  if (source) source.issuedAt = issuedAt;
+  // The MediaSource is made here, after the connect, as our decoder is: protocol C's first picture, us-element.md §7.4.
+  const source = element && (await element)(issuedAt);
   const want = source ? source.want() : store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
