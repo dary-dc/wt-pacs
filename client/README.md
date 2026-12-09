@@ -615,8 +615,9 @@ how the contract suite drives the downloader: `client/contract/run_browser.sh do
 `downloader-wasm`, through the WASM client), run by the gate.
 `config.decoderWorker` is the same seam for the decoder: `client/contract/run_browser.sh dispatch`
 points it at a stalling stand-in to force the contention its ordering and dispatch-bound tests need.
-`opts.worker` is the downloader's own script: `lab/page-open/boot.mjs` boots it from a bundle or a
-blob (its relative URLs then resolve nothing, so the page names `transport` and `decoderWorker`).
+`opts.port` is the downloader itself, a `Worker` its caller makes and hands over (`View.dial` in the viewer):
+`lab/page-open/first-byte.html`'s boot rungs make it from a bundle or a blob (its relative URLs then resolve
+nothing, so the page names `transport` and `decoderWorker`).
 
 **Mutate it after any change to `decoder.js`.** Perturb one decoded sample and every `sha` line must
 read `MISMATCH`; drop every fifth frame and the fill must report fewer than it asked for. Both were
