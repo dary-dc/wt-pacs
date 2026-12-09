@@ -1,15 +1,16 @@
 // One visit of the deployed page and one jump during its fill, timed from the input to the jumped frame's paint on the
 // page's clock (from its navigation); then the fill's end. ASK-BOUND's cells (docs/client/evidence/ask-during-a-fill.md):
-// J1 to the last frame and J3 to frame 20, 300 ms after frame 0 is shown; F, the fill alone. Prints one `jump {…}` line.
+// J1 to the last frame and J3 to frame 20, 300 ms after frame 0 is shown; F, the fill alone; O, the fill through a host-side
+// outage (lab/host/outage.sh), with its longest silence between frames. Prints one `jump {…}` line.
 //
 //   NODE_PATH=$(npm root -g) node lab/net-client/jump.mjs --url 'https://host/?series=ID&client=ts' --cell J1
 import { createRequire } from "node:module";
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
-const CELLS = { J1: { last: true, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {} };
+const CELLS = { J1: { last: true, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, O: { silence: true, waitMs: 600_000 } };
 const cell = CELLS[arg("--cell")];
 if (!arg("--url") || !cell) {
-  console.log("jump.mjs --url URL --cell J1|J3|F");
+  console.log("jump.mjs --url URL --cell J1|J3|F|O");
   process.exit(2);
 }
 
@@ -22,7 +23,7 @@ function watch() {
     set(fn) {
       d.set.call(this, fn && function (e) {
         const m = e.data;
-        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, fillMs: m.fillMs, scope: m.scope, reason: m.reason });
+        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, fillMs: m.fillMs, have: m.have, total: m.total, scope: m.scope, reason: m.reason });
         return fn.call(this, e);
       });
     },
@@ -37,14 +38,29 @@ const waitFor = (page, want) => page.waitForFunction(({ kind, to, t0 }) => {
   const pick = { shown: (x) => x.type === "shown" && x.i === 0, jumped: (x) => x.type === "shown" && x.i === to && x.t >= t0,
     filled: (x) => x.type === "progress" && x.fillMs != null }[kind];
   return e.find(pick) ?? null;
-}, want, { timeout: 180_000, polling: 5 }).then((h) => h.jsonValue());
+}, want, { timeout: cell.waitMs ?? 180_000, polling: 5 }).then((h) => h.jsonValue());
+
+/** The longest wait between two progress events, its ends on the wall clock (UTC ms), and the frames held before it. */
+function longestSilence() {
+  const p = (globalThis.__events ?? []).filter((x) => x.type === "progress");
+  let best = null;
+  for (let k = 1; k < p.length; k++) {
+    if (!best || p[k].t - p[k - 1].t > best.gapMs) best = { gapMs: Math.round(p[k].t - p[k - 1].t), from: p[k - 1], to: p[k] };
+  }
+  const utc = (x) => Math.round(performance.timeOrigin + x.t);
+  const last = p.at(-1);
+  return best
+    ? { gapMs: best.gapMs, gapFromUtc: utc(best.from), gapToUtc: utc(best.to), haveBefore: best.from.have, have: last.have, total: last.total }
+    : { gapMs: null, have: last?.have ?? 0, total: last?.total ?? null };
+}
 
 const args = (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean);
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ args });
 const row = { cell: arg("--cell") };
 let jumpedAt = null;
+let page;
 try {
-  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   // A page error ends the visit at once: a handshake refused during a server's recreate otherwise waits out the 180 s.
   let refuse;
   const pageFailed = new Promise((_, reject) => (refuse = reject));
@@ -78,6 +94,7 @@ try {
 } catch (e) {
   row.error = e.message.split("\n")[0];
 } finally {
+  if (cell.silence && page) Object.assign(row, await page.evaluate(longestSilence).catch((e) => ({ silenceError: e.message })));
   await browser.close();
 }
 console.log(`jump ${JSON.stringify(row)}`);
