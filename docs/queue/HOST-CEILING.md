@@ -2,7 +2,7 @@
 
 state: started
 started: 2026-12-09 02:46 UTC
-heartbeat: 2026-12-09 02:58 UTC
+heartbeat: 2026-12-09 03:04 UTC
 by: Ghm7QhAZ
 outputs: claude/host-ceiling 65104f87d (lab/host/ceiling.py, ceiling.sh, ceiling_test.py, check.sh's ceiling check, lab-host.md §5)
 ## Resume
@@ -10,6 +10,7 @@ outputs: claude/host-ceiling 65104f87d (lab/host/ceiling.py, ceiling.sh, ceiling
 2026-12-09 02:51 UTC: tool built and pushed (claude/host-ceiling 65104f87d; ceiling_test.py 4 claims, 5 mutants killed). Host lock taken. Next: protocol below, then the host job and the net-check runs.
 2026-12-09 02:52 UTC: lab-host/jobs 20261209-0252-ceiling pushed (ceiling.sh 2400 at 65104f87d); claude/net-check b47bbd2f8 (65104f87d cherry-picked) and 965bf0b32 (ask, run 1), run 48216498361. Next: runs 2-4 in sequence (edit ask.json's block, push), each after the previous completes; rows from each run's job log (gh api .../actions/jobs/<id>/logs) into docs/queue/HOST-CEILING/; the host job answers on lab-host/results about 03:33.
 2026-12-09 02:58 UTC: run 1 (48216498361, westus3) success, 26 rows in HOST-CEILING/run1-48216498361.txt; run 2 pushed (a53915403, run 48217252658). Next: runs 2-4, then the host job's answer, then the verdict.
+2026-12-09 03:04 UTC: run 2 (48217252658, southcentralus) success, rows in HOST-CEILING/run2-48217252658.txt; read.py (the rule as code) added; run 3 pushed (9f9045ead, run 48218058133). Next: run 3, run 4, the host job's answer, the verdict.
 
 ## Protocol (written 2026-12-09 02:51 UTC, before any row, by this session)
 
