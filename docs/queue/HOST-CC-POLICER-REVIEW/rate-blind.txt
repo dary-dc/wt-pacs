@@ -1,0 +1,5 @@
+A n 20; send rate between the first and second rows, Mbit/s: median 56.0 min 39.6 max 57.1; first row t 1001 ms, second 2002 ms; 99.9% sent by row t median 2015 ms
+    A rtt ratio 1.020 lost 1 rate 39.6
+    A rtt ratio 1.242 lost 0 rate 55.4
+AA n 26; send rate between the first and second rows, Mbit/s: median 56.0 min 28.3 max 57.2; first row t 1001 ms, second 2002 ms; 99.9% sent by row t median 2002 ms
+B n 27; send rate between the first and second rows, Mbit/s: median 49.7 min 13.1 max 52.9; first row t 1000 ms, second 2002 ms; 99.9% sent by row t median 2002 ms
