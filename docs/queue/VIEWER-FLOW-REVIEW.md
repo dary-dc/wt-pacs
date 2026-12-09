@@ -2,7 +2,7 @@ state: done
 started: 2026-12-09 16:26 UTC
 heartbeat: 2026-12-09 16:58 UTC
 by: EMmc7fdz
-outputs: claude/release-v0 at a8156e2ae (claude/viewer-flow bf12a7195 merged --no-ff; tree 360d4c98f, the gated one); findings in this file; VIEWER-FLOW-REVIEW/order-trace-review.txt, mutant-builds.txt, gate-bf12a7195.txt, absence.txt; coordination §Decisions this week, one line
+outputs: claude/release-v0 at a8156e2ae, then 5e818c787 (docs/lines/client.md: merged; links and comment budget OK) (claude/viewer-flow bf12a7195 merged --no-ff; tree 360d4c98f, the gated one); findings in this file; VIEWER-FLOW-REVIEW/order-trace-review.txt, mutant-builds.txt, gate-bf12a7195.txt, absence.txt; coordination §Decisions this week, one line
 ## Resume
 Done 2026-12-09 16:58 UTC. No blocker; merged. Next: API-V0-D3-LEVERS (its need, this row, is met).
 ## Result
