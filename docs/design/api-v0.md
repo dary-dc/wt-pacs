@@ -104,6 +104,94 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 
 **Recommendation: V1 now, V2 by a probe** (the door built, the gate whole, the viewer check green, mutants on the door).
 
+### Candidates from the owner's reading (added 2026-12-09)
+
+Four more, found while the owner read the client. Code read at `claude/release-v0` `5ae01d87e`; **nothing built, nothing
+run**. The owner's rule for them: no structural change unless a strong reason, and the opening's overlap (decoder builds,
+the view worker's boot, the dial before the metadata, the pair fetched beside `connect`) is never traded away.
+
+**E · One way to start a downloader.** *Today* (read): the view's downloader is made, linked, started and dialled by the page,
+`View.dial` (`view.js` 64-74), static so a dialling link dials before the view exists; `refuseUnstartable` runs on the page.
+The exact one is made and linked by the page, `connectExact` (`view.js` 83-90), but started and dialled by the view worker:
+its `connectExact` calls `DownloaderClient.connect` without `dialled` (`view-worker.js` 100-102), which posts `start` and
+`dial` over the port (`consumer.js` 65) and runs `refuseUnstartable` there. The six lines that make the Worker, its
+`unstarted` promise and the `link` port are written twice (`view.js` 66-71, 84-88). The configs differ already
+(`viewer.js`): `startOf` (219-240) carries the lab's `?opts`, groups, levels, `keepAhead` and the first want; `connectExact`'s
+`opts` (295-303) one decoder, the pair's digests and cache, none of those. The page calls `connectExact` only after
+`view.connect` and the pair's check have settled (`viewer.js` 249-270).
+
+* **E0, keep.** Two paths a reader must learn to see that they end the same.
+* **E1, one private maker** in `View` for the Worker and its `link`, used by `dial` and `connectExact`. Removes the copy;
+  nothing moves in time (read).
+* **E2, one page-side start**: `connectExact` calls `View.dial` with the exact config and no first want, and the view
+  worker joins it with `dialled`, as it does the view's. The exact one's `start` and `dial` are then posted by the page at
+  the call, not one message later from the view worker, and its refusal is thrown on the page. *Theory*: a tie on the
+  first lossless press, one idle worker's message hop (well under a millisecond) against a handshake of at least one RTT.
+  Removes the view worker's second join path.
+
+*What decides*: E1, nothing (no order moves). E2 moves when the exact frame's dial is posted, so by the owner's rule it is
+timed: the visit's `firstExactMs` and the page's boot stamps, interleaved against its parent; the contract rig and the
+viewer check green. **Recommendation: E1 if any**; E2 only with that run.
+
+**F · The first want computed by the page.** *Today* (read): `viewer.js` imports `wantFrom` and `memoryWindow` from
+`controller.js` to compute the dial's first want (`startOf`, 238): the controller's policy outside it. At `connect` the
+view worker computes the controller's own want and `store.link` sends it again whenever it differs from what rode the dial
+(`store.js` 87-90). It differs in two of the four shapes: under `?window=v0` the page sends none (238); under
+`?delivery=level` the page's want names the level pictures alone, while the controller wants the level pictures and then
+the whole frames (keys `n + i`, `controller.js` 251-261), so a second want follows at once (read; not run).
+
+* **F0, keep.** The page knows the controller's policy, and a change to one can silently leave the other behind; `link`
+  corrects it, one message later.
+* **F1, the policy where it lives**: `View.dial` takes the series' metadata, the fill mode and `keepAhead`, and asks one
+  function exported by `controller.js` for the first want; the page imports neither `wantFrom` nor `memoryWindow`. Still
+  static, so a dialling link still dials on the link's fields alone (`dialEarly` already has its `meta`). The level case
+  either computed whole or left to `link` and said so.
+* **F2, the view computes it**: the `View` (or its controller) made before the dial. Trades the overlap away (the dial
+  would wait for the view): ruled out by the owner's rule.
+
+*What decides*: F1 moves no await (theory: a tie). A test that the dial's want equals the controller's first want for each
+delivery and mode would show the drift that today's level case has, and pin F1. **Recommendation: F1**, with that test.
+
+**G · The slice's wrap twice.** *Today* (read): `(i + n) % n` in `View.show` (`view.js` 121) and in `Controller.show`
+(`controller.js` 238, 240). Each has a caller the other does not: the page reads `view.current` at once after a step
+(`viewer.js` 317-318, the keys at 343-345), so the page's half wraps; the cine's clock counts frames without end,
+`Math.floor((t - t0) / period)` (`clock.js` 28), and only the controller's wrap loops it. Both wrap before the direction is
+read, so a step past the last slice to the first counts as a step back (one step: `toward` needs two in a row to agree).
+
+* **G0, keep**: two lines, each for its own caller.
+* **G1, one exported `wrap(i, n)`** used by both: the rule named once, two calls stay.
+* **G2, the cine wraps its own index** and `Controller.show` trusts its callers: moves a precondition onto every caller;
+  not recommended.
+
+*What decides*: nothing measurable; a reader's preference. **Recommendation: G0.**
+
+**H · "fill" names four things.** *Today* (read):
+
+| meaning | where | in the glossary |
+| --- | --- | --- |
+| the wire's fill: frames pushed in index order, `stream_frames` | `fillFrames`, `issueFill`, `addToFill`, `OpeningFill` (`downloader.js`, `ts/frame-session.ts`) | yes, its one entry (`glossary.md` 29) |
+| the page's mode: want every frame the memory window holds, not only the current one; `?fill=0` is on demand | `fillMode`, `fillMs`, `#fillSize`, the status line's "fill … ms", the visit report's `fill` and `fillMs` | only inside the status line's entry |
+| the downloader's second decode priority: a queued frame past the want's first `askDepth` (4) frames, decoded after those | `queue.fill`, a record's `priority: "fill"` (`downloader.js` 69, 413, 421) | no |
+| the `fill` command | `consumer.js` 175, `downloader.js` 917 | gone with D1 (`claude/api-v0-d1`) |
+
+The priority's other value, `"ask"`, also marks the frames asked on the wire (`owedAsks`, `downloader.js` 610), so the two
+priority names mix the wire's verb with a decode rank. The priority names do not leave the downloader (read: no caller in
+`client/` or `lab/` reads them; its tests say "ask priority").
+
+Options for the priority's names, none built:
+
+* **H0, keep**, and add a glossary row for the priority. Cheapest; one word still means two things.
+* **H1, `head` and `rest`**: both words are taken. `rest` is the glossary's level series' rest (`glossary.md` 76), which
+  the same file parks and joins (`downloader.js` 76, 280-286); `head` names a prefix's bytes in `joined` (287) and, in
+  `serveWant`, the one first frame on the wire (446), not the want's first `askDepth` frames. H1 gives each a second meaning.
+* **H2, `first` and `after`**, by order alone; neither names a concept in the glossary or the downloader (read).
+
+*What decides*: `CLAUDE.md` §Names (one concept, one name); the cost is the downloader's own lines and its tests' wording,
+no message or report changes. The page's mode keeps "fill" (its URL switch, `?fill=0`, and the report's field are
+public). **Recommendation: H2**, with the glossary's row for the mode. *Corrected 2026-12-09 (API-V0-CANDIDATES-REVIEW, B1):
+this read H1, "the want's head is what `serveWant` already calls the
+first frames it serves"; its two names collide as said there.*
+
 ## 5 · D3, the configuration
 
 **Today** (read): the downloader's `cfg` starts from `{decoders, decode, perDecoder, survival, askDepth}` and `start` copies
@@ -172,7 +260,7 @@ not closed.
 
 The three transport clients (TS, WebSocket and WASM, the owner's), the server's lab levers (compiled out of the default build,
 kept for the gate's performance counts), `recycleAtBytes` (an iPhone), the next deletions D1 exposed (`endStream`,
-`resume()`'s untested return), and the docs that describe the APIs (`ARCHITECTURE.md` §Messages lists 7 + 4 kinds against
+`resume()`'s untested return), the four candidates of §4 (E to H, the owner's), and the docs that describe the APIs (`ARCHITECTURE.md` §Messages lists 7 + 4 kinds against
 today's 12 + 12; the client docs' corrections are on their own branch).
 
 ## For the owner, in plain words
@@ -189,6 +277,12 @@ that refuses a typo, instead of an open bag. For the lossless frame, today's sep
 about twice as fast on clean simulated links but slower on a lossy one, and lossy wireless is the target. The native client's
 protocol should be off unless asked for. None of this was timed, because none of it changes what a reader's page does; each
 claim stands on the code read and the gate run on a cloud machine with headless Chromium.
+
+Four smaller things the reading found are in §4's last part, each with its options and nothing built: the two downloaders are
+started two different ways (one tidy-up is free, making them one way would need a timing); the page works out the first
+frames to ask for with the view's own rule, and for the level delivery gets it slightly wrong, which the view quietly
+corrects one message later; the slice number wraps around in two places, each for a reason; and the word "fill" means four
+things in the code, one of which (an internal priority) could take another name.
 
 **Your decisions**, one line each: (1) take D1's two deletions; (2) keep `recycleAtBytes` until an Apple device is checked;
 (3) a probe of D2's lab door; (4) the typed config of D3; (5) A for V0, C's trade-off after its mechanism is measured; (6) N2
