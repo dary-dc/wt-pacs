@@ -1,0 +1,9 @@
+# One mutant on the test the gather's resolution rewrote (client/decode/av1.test.mjs, d91713ad9), at d5ec80742.
+# client/decode/av1-webcodecs.js, picture(): keep the copy buffer across frames when large enough
+-  const buf = new ArrayBuffer(size);
++  const buf = (globalThis.__k && globalThis.__k.byteLength >= size) ? globalThis.__k : (globalThis.__k = new ArrayBuffer(size));
+$ node client/decode/av1.test.mjs
+FAIL the copy buffer new every frame (false,false,true,true,true)
+FAIL a picture still viewed keeps its samples, the next frame copied elsewhere
+FAIL a split frame's top and low are copied into buffers of their own
+3 of 720 failed   (exit 1; unmutated: 720 ok)

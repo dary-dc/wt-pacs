@@ -1,0 +1,45 @@
+# the gate's failed step (Docker Hub 429 on the pinned debian digest) re-run by hand, 2026-12-09:
+docker pull mirror.gcr.io/library/debian@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587   # the same digest pins.sh names
+sed -i '3s#^DEBIAN_IMAGE=debian:#DEBIAN_IMAGE=mirror.gcr.io/library/debian:#' client/decode/wasm/build/pins.sh   # local only, reverted after
+out=client/decode/wasm/build/.rebuilt && rm -rf "$out" && OUT="$PWD/$out" bash client/decode/wasm/build/build.sh && diff -r --exclude=.work "$out" client/decode/wasm/built && echo "rebuilt to the committed bytes"
+-> rebuilt to the committed bytes (exit 0)
+git checkout client/decode/wasm/build/pins.sh
+
+# the three absence checks after it:
+client/scripts/check_telemetry_absent.sh -> OK: no telemetry surface in default client artifacts
+server/scripts/check_telemetry_absent.sh -> OK: no telemetry symbols, no lab controller and no lab lever in default build
+scripts/check_lab_absent.sh -> OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+
+# build.sh's output:
+configure: cmake -S <worktree>/client/decode/wasm/build/.rebuilt/.work/openjph-src -B <worktree>/client/decode/wasm/build/.rebuilt/.work/openjph -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=<worktree>/client/decode/wasm/build/.rebuilt/.work=/build -ffile-prefix-map=<worktree>=/wt-pacs -ffile-prefix-map=<worktree>/client/decode/wasm/build/.cache=/src" "-DCMAKE_C_FLAGS=-ffile-prefix-map=<worktree>/client/decode/wasm/build/.rebuilt/.work=/build -ffile-prefix-map=<worktree>=/wt-pacs -ffile-prefix-map=<worktree>/client/decode/wasm/build/.cache=/src" -DCMAKE_TOOLCHAIN_FILE=/opt/emsdk/install/emscripten/cmake/Modules/Platform/Emscripten.cmake -DCMAKE_CROSSCOMPILING_EMULATOR=/opt/emsdk/node-v18.20.3-linux-x64/bin/node
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libembind-rtti.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libembind-rtti.a" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 1.01s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libstubs.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libstubs.a" for subsequent builds)
+system_libs:INFO: compiled 2 inputs in 0.16s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libc.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libc.a" for subsequent builds)
+system_libs:INFO: compiled 1041 inputs in 5.33s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libc++.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libc++.a" for subsequent builds)
+system_libs:INFO: compiled 55 inputs in 12.14s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libc++abi.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libc++abi.a" for subsequent builds)
+system_libs:INFO: compiled 16 inputs in 3.04s
+cache:INFO:  - ok
+cache:INFO: generating system asset: symbol_lists/1e7663f77aab43d63d39855893e8f365f11ea53b.json... (this will be cached in "/opt/emcache/symbol_lists/1e7663f77aab43d63d39855893e8f365f11ea53b.json" for subsequent builds)
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libc++abi-noexcept.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libc++abi-noexcept.a" for subsequent builds)
+system_libs:INFO: compiled 16 inputs in 2.24s
+cache:INFO:  - ok
+cache:INFO: generating system asset: symbol_lists/2dacd7eb046b905cbb71ce59a9d05845b1620f06.json... (this will be cached in "/opt/emcache/symbol_lists/2dacd7eb046b905cbb71ce59a9d05845b1620f06.json" for subsequent builds)
+cache:INFO:  - ok
+cache:INFO: generating system asset: sysroot/lib/wasm32-emscripten/crt1_reactor.o... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/crt1_reactor.o" for subsequent builds)
+system_libs:INFO: compiled 1 inputs in 0.11s
+cache:INFO:  - ok
+cache:INFO: generating system library: sysroot/lib/wasm32-emscripten/libstandalonewasm-nocatch.a... (this will be cached in "/opt/emcache/sysroot/lib/wasm32-emscripten/libstandalonewasm-nocatch.a" for subsequent builds)
+system_libs:INFO: compiled 16 inputs in 0.31s
+cache:INFO:  - ok
+cache:INFO: generating system asset: symbol_lists/72b4436cee1764467b2a970233300ee396bf3bf5.json... (this will be cached in "/opt/emcache/symbol_lists/72b4436cee1764467b2a970233300ee396bf3bf5.json" for subsequent builds)
+cache:INFO:  - ok
+decoder builds in <worktree>/client/decode/wasm/build/.rebuilt match manifest.sha256
