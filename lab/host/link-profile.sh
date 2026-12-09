@@ -17,7 +17,6 @@ release() {
 
 echo "event,utc_ms,profile" >"$log"
 trap release EXIT
-trap 'exit 143' TERM INT
 # The helper's own deadline outlives the runner's SIGKILL, which comes 30 s after its SIGTERM.
 "${helper[@]}" apply "$profile" $((hold + 60))
 stamp applied

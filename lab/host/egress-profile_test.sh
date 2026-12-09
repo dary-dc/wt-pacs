@@ -45,11 +45,15 @@ in_cli ip link set wtp-c up
 in_srv ip route add default via 10.77.0.2 dev wtp-s
 
 in_srv python3 -c '
-import socket, threading
+import socket, struct, threading
 def udp(port):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("0.0.0.0", port))
     while True:
-        data, peer = s.recvfrom(2048); s.sendto(data, peer)
+        data, peer = s.recvfrom(2048)
+    if data == b"gso":
+        s.sendmsg([b"y" * 10000], [(socket.SOL_UDP, 103, struct.pack("H", 1000))], peer)
+    else:
+        s.sendto(data, peer)
 def tcp(port):
     s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen()
     while True:
@@ -96,6 +100,15 @@ on=$(udp_ms 4433); off=$(udp_ms 5000)
 echo "  4433: $on ms, 5000: $off ms"
 at_least "$on" 19 || fail "4433 not delayed: $on"
 below "$off" 10 || fail "5000 delayed: $off"
+
+echo "a GSO send of 10 datagrams meets netem as 10 packets, so a loss takes one datagram, not the send"
+netem_pkts() { in_srv tc -s qdisc show dev wtp-s | awk '/^qdisc netem/ { n = 1; next } n && /Sent/ { print $4; exit }'; }
+before=$(netem_pkts)
+in_cli python3 -c 'import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b"gso", ("10.77.0.1", 4433))'
+sleep 0.5
+after=$(netem_pkts)
+echo "  netem's packets: $before before, $after after"
+((after - before >= 5)) || fail "the GSO send met netem as $((after - before)) packets"
 
 echo "outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone"
 in_srv "$helper" apply outage 60
