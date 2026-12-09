@@ -47,7 +47,7 @@ test("a view worker error after start is fatal and shown", async () => {
   assert.deepEqual(failures(), ["worker: the view worker failed: boom"]);
   assert.equal(worker.terminated, true);
   await assert.rejects(waiting, /the view worker failed: boom/);
-  await assert.rejects(view.valueAt(0, 0), /the view worker failed: boom/);
+  await assert.rejects(view.metrics(), /the view worker failed: boom/);
 });
 
 /** The view worker's fatal error also ends the downloader the page started, so no session outlives the view. */

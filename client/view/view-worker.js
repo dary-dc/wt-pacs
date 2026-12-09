@@ -128,7 +128,6 @@ const CALLS = {
   connect,
   connectExact,
   repaint: () => controller.repaint(),
-  valueAt: ({ x, y }) => controller.valueAt(x, y),
   ledger: async ({ flip }) => {
     const l = await controller.ledger({ flip });
     return { ...l, boot: { ...boot, ...l.boot } };

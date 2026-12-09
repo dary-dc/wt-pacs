@@ -136,10 +136,6 @@ export class View {
     this.#worker.postMessage({ kind: "size", size });
   }
 
-  valueAt(x, y) {
-    return this.#call("valueAt", { x, y });
-  }
-
   metrics() {
     return this.#call("metrics");
   }
@@ -148,10 +144,7 @@ export class View {
     return this.#call("strip");
   }
 
-  /**
-   * Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`
-   * and another tick `source`: client/view/clock.js.
-   */
+  /** Cine on the view worker's own timer, the next frame due one period from now; a lab's `t0` and `source`: client/view/clock.js. */
   play(fps, t0 = now() - this.current * (1000 / fps), source = "timeout") {
     this.#playing = true;
     this.#worker.postMessage({ kind: "play", fps, t0, source });
