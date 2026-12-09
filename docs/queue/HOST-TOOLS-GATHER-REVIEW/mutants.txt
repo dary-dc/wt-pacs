@@ -1,0 +1,7 @@
+lab/host/deploy.sh at 621caeaa5 (= 5ae01d87e), python3 lab/host/runner_test.py per mutant, mutants.py here (2026-12-09 ~09:10 UTC)
+M1 overlay only with host.yml KILLED (test_deploy_sh_takes_stats_after_any_mode)
+M2 stats only as the sole word KILLED (test_deploy_sh_takes_stats_after_any_mode)
+M3 -stats tag dropped KILLED (test_deploy_sh_runs_the_sampler_s_server_image_...)
+M4 count check off KILLED (..._only_when_asked, the three refused word lists)
+M5 pair takes 4 words, not 3 SURVIVED (no test refuses `pair <s> <e> <extra>`)
+M6 overlay dropped KILLED (..._only_when_asked)
