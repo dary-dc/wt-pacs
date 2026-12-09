@@ -205,3 +205,20 @@ its `sourceopen` and init segment fell outside measure 1, where the protocol put
 `rules.mjs`'s synthetic ramp (160 × 120, 24 frames), this host, 12 runs a side: E's first picture 123 ms before, 127.5 ms after (medians,
 **measured**), inside one P here; the phone's cost is not known. E's back steps at one P are paints of slices the forward steps left
 in the store, not seeks: the review's status file.
+
+## 7. The demo's third arm, `?play=element-seek` (2026-12-09)
+
+Built for showing the owner's team the difference between three arms on one clip (`lab/element/paths/README.md` §The demo),
+not as a candidate of its own: it is `us-element-exact.md` §4's option **D**, "play by seeks", built on the element path. The video
+never plays. `View.play` starts a clock on the page's rendering steps (`ElementPlayer`'s `seeks`): at each step the frame due by
+the clip's rate is sought, unless a seek is still in flight (that frame is then not shown, and the clock does not wait); the
+canvas leaves at the first frame the video presents and the label claims nothing, as under `?play=element`'s play. A slice shown
+exact is never sought (E1): the clock draws it on the canvas, which rises over the video until the next frame lands. A pause, a
+step or the lossless press stops the clock on the slice the video holds and settles it as a pause (E4). Paused, it is
+`?play=element`. What D costs is the seek a frame: the engine decodes from the group's key frame each time (§5.3 there).
+
+**Checked** (headless Chromium, software, `rules.mjs`'s ramp): named first on the status line; while the clock plays the video
+stays paused, a frame is sought each period, the canvas is down with the video's label; stopped, the canvas is up at a frame's
+middle; a whole loop seeks no slice shown exact and never plays the video; a step while playing stops the clock. Mutants: four
+killed (the video played, an exact slice sought, the canvas left up, the play button not told); one survives, a seek issued over
+one in flight (headless seeks land within a period, so nothing shows it). The three-arm dry run: §The demo of the harness's page.
