@@ -40,7 +40,7 @@ apply() {
   # tbf splits a GSO send into datagrams, so netem's loss and limit count datagrams: docs/design/lab-host.md §10.
   tc qdisc add dev "$dev" parent "${ROOT}4" handle 7a71: tbf rate 10gbit burst $(($(<"/sys/class/net/$dev/mtu") + 64)) limit 1mb
   # shellcheck disable=SC2086
-  tc qdisc add dev "$dev" parent 7a71:1 netem $args
+  tc qdisc add dev "$dev" parent 7a71:1 handle 7a72: netem $args
   for port in "${PORTS[@]}"; do
     tc filter add dev "$dev" parent "$ROOT" protocol ip u32 match ip sport "$port" 0xffff flowid "${ROOT}4"
   done

@@ -361,8 +361,8 @@ loss and `limit` count datagrams and TCP segments, as §4's forms assume.
 
 **Always removed**, three ways, each tested but the reboot:
 
-* the job's `EXIT` trap, at its end, on a failure and on the runner's `SIGTERM` (bash runs the trap on it; the hold is a
-  background `sleep` and a `wait`, so the trap runs at once, not when the hold would have ended);
+* the job's `EXIT` trap, at its end, on a failure and on the runner's `SIGTERM` (bash runs it at once on that signal, during
+  the hold's `sleep`: the test sends it);
 * the helper's own deadline, for a `SIGKILL` (the runner's, 30 s after its `SIGTERM`) or a crash: `apply` takes a deadline
   (the job passes `hold_s + 60`) and starts a root process in its own session that clears the profile then, which `labrun`
   cannot kill; `clear` or a later `apply` cancels it;
@@ -405,7 +405,8 @@ Undone by `sudo rm /etc/sudoers.d/wt-pacs-egress-profile /usr/local/sbin/wt-pacs
 and `u32` exist: a GitHub-hosted runner has them, a cloud session's container does not, so the gate skips it there and says
 so): two network namespaces joined by a veth pair, the helper on the server side's default route, echo servers on UDP 4433
 and 5000 and TCP 443 and 5000. Refusals change nothing; `lte-40` delays UDP 4433's echo by its 19 ms and leaves 5000's;
-a GSO send of 10 datagrams meets netem as 10 packets; `outage` drops UDP 4433 and TCP 443's handshake and leaves 5000's;
+under 50 % loss set on the helper's netem, GSO sends of 10 datagrams arrive in part, not all or none (netem's packet
+counter counts a GSO packet's segments, so it cannot show the split); `outage` drops UDP 4433 and TCP 443's handshake and leaves 5000's;
 `clear`, the deadline, a second `apply` cancelling the first's deadline, a foreign root qdisc left by `clear`; the job's end
 and its `SIGTERM` remove the profile and log both. Each claim was mutated and the test failed on each mutant. **Not
 tested**: a `SIGKILL` of the job (the deadline it relies on is tested alone), a reboot, the `sudo` line, Docker's NAT and the

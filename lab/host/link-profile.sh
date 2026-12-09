@@ -20,5 +20,4 @@ trap release EXIT
 # The helper's own deadline outlives the runner's SIGKILL, which comes 30 s after its SIGTERM.
 "${helper[@]}" apply "$profile" $((hold + 60))
 stamp applied
-sleep "$hold" &
-wait $!
+sleep "$hold"

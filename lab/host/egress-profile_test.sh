@@ -101,14 +101,21 @@ echo "  4433: $on ms, 5000: $off ms"
 at_least "$on" 19 || fail "4433 not delayed: $on"
 below "$off" 10 || fail "5000 delayed: $off"
 
-echo "a GSO send of 10 datagrams meets netem as 10 packets, so a loss takes one datagram, not the send"
-netem_pkts() { in_srv tc -s qdisc show dev wtp-s | awk '/^qdisc netem/ { n = 1; next } n && /Sent/ { print $4; exit }'; }
-before=$(netem_pkts)
-in_cli python3 -c 'import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b"gso", ("10.77.0.1", 4433))'
-sleep 0.5
-after=$(netem_pkts)
-echo "  netem's packets: $before before, $after after"
-((after - before >= 5)) || fail "the GSO send met netem as $((after - before)) packets"
+echo "a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none"
+in_srv tc qdisc change dev wtp-s handle 7a72: netem loss 50%
+parts=$(in_cli python3 -c '
+import socket
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(0.3)
+for _ in range(20):
+    s.sendto(b"gso", ("10.77.0.1", 4433)); n = 0
+    try:
+        while True:
+            s.recvfrom(2048); n += 1
+    except socket.timeout:
+        print(n)')
+echo "  datagrams of each send: $(echo $parts)"
+echo "$parts" | grep -qE "^[1-9]$" || fail "every send arrived whole or not at all"
+in_srv "$helper" apply lte-40 60
 
 echo "outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone"
 in_srv "$helper" apply outage 60

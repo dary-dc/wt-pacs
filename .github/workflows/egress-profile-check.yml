@@ -33,7 +33,7 @@ jobs:
           mutate egress-profile 's/    \*) return 1 ;;/    *) echo "loss 1%" ;;/' "any profile accepted" || rc=1
           mutate egress-profile 's/(($2 >= 1 \&\& $2 <= MAX_DEADLINE_S))/true/' "any deadline accepted" || rc=1
           mutate egress-profile 's/delay 19ms rate 40mbit/delay 1ms rate 40mbit/' "lte-40 without its delay" || rc=1
-          mutate link-profile.sh 's/^sleep "$hold" &$/sleep "$hold"/; s/^wait \$!$//' "SIGTERM waits for the hold" || rc=1
+          mutate link-profile.sh 's/^  "${helper\[@\]}" clear$/  :/' "the job's end does not clear" || rc=1
           mutate link-profile.sh 's/^  stamp cleared$/  :/' "no cleared row" || rc=1
           mutate link-profile.sh 's/^trap release EXIT$//' "no removal at the job's end" || rc=1
           exit $rc
