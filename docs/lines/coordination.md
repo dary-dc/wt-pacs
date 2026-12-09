@@ -48,6 +48,16 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-09, 15:25 UTC
+
+**Taken first until 18:00 UTC, before any due row of any file**: VIEWER-FLOW and ELEMENT-SCROLL-SEARCH of
+`docs/queue-client-2026-12-09.md` (the owner's word, 12-09 15:20: viewer.js read in data-flow order with every overlap kept,
+`docs/queue/VIEWER-FLOW-PLAN.md`; and the survey of scrolling a `<video>` without a seek per step). Then VIEWER-FLOW-REVIEW,
+which merges into `claude/release-v0`, and API-V0-D3-LEVERS (a shadowed `levers` in D3's `startOf`, missed by its review).
+API-V0-GATHER-EARLY merged at `d5ec80742`. The phone's ultrasound runs on the product pages (ours, `?play=element`,
+`?play=element-seek`) are local, with the phone session. The element's next questions, the owner's: measure the product, not
+the lab pages; the hardware DBT view's numbers belong in the release's account.
+
 ## Resume 2026-12-09, 02:45 UTC (goal 2, the owner's reading)
 
 **The session of 12-08 evening to 12-09 02:45** was the owner reading `client/viewer/viewer.js`, `client/view/view.js`,
