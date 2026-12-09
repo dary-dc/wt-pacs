@@ -86,23 +86,22 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 ## In flight
 
 * **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
-  `claude/host-server-stats` merged, not merged; review owed: HOST-ARMS-REVIEW): `lab/host/arms.sh` switches two or three
+  `claude/host-server-stats` merged; reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5` and deployed with `stats` on the lab host 2026-12-09): `lab/host/arms.sh` switches two or three
   server arms ABBA on the host's clock with a switch log; the `-stats` tag gains `lab-levers`; `--send-window-follows-cwnd`
   runs under `--root`; on the runner `jump.mjs` (J1, J3, F), rounds for a length stamped in UTC ms with `RcvbufErrors`, and
   `assign.py` placing each check in its arm ([`../design/lab-host.md`](../design/lab-host.md) §5). The tool the lab host's
   transport program needs first; nothing run against the host.
 
-* **The servers' path rows on the lab host** (2026-12-09, `claude/host-server-stats` from `claude/release-v0`, not merged;
+* **The servers' path rows on the lab host** (2026-12-09, `claude/host-server-stats` from `claude/release-v0`, merged into `claude/release-v0` at `621caeaa5`;
   reviewed 12-09, one flaky test fixed and re-reviewed (70 of 70 runs, mutants killed), `claude/work-ledger:docs/queue/HOST-SERVER-STATS-REVIEW.md`
   and `HOST-SERVER-STATS-FIX-REVIEW.md`; a
   measuring job collects no sooner than the 30 s idle timeout after its last client): the lab sampler of [`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling
   gains the UDP bytes sent, a wall clock and one closing row a session with its totals; the image workflow pushes a
   `-stats` server image; `lab/host/deploy.sh <commit> stats` runs it and `path-stats.sh` returns the rows
   ([`../design/lab-host.md`](../design/lab-host.md) §5). Answers the server's half of the gap below (RTT, cwnd, loss and sent
-  counts per session); the client's half stays open. Nothing run on the host: the `-stats` image exists only once the
-  workflow runs on `claude/release-v0` carrying this branch.
+  counts per session); the client's half stays open. The `-stats` image of `621caeaa5` is built and deployed on the lab host (2026-12-09); no session's rows read yet.
 
-* **The lab host's ceiling** (2026-12-09, `claude/host-ceiling`, HOST-CEILING; reviewed, B1 fixed by HOST-CEILING-FIX, its review due): `lab/host/ceiling.sh` and
+* **The lab host's ceiling** (2026-12-09, `claude/host-ceiling`, HOST-CEILING; reviewed, B1 fixed by HOST-CEILING-FIX, reviewed, no blocker; merged into `claude/release-v0` at `621caeaa5`): `lab/host/ceiling.sh` and
   `ceiling.py`; about 53 Mbit/s each way over UDP, 45–47 over TCP, RTT 114–161 ms from four runners, capped outside both
   kernels each way (corrected 12-09 from "at the host"; [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md)).
 * **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`; reviewed, its WebSocket column corrected, `claude/work-ledger:docs/queue/V0-FRONT-DOOR-LEAKS-REVIEW.md`):** DNS rebinding past
@@ -144,7 +143,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   the host): a job puts §4's LTE form capped at 40 Mbit/s, or a total outage, on the product's ports alone for its run, and
   removes it at its end, on SIGTERM, at a root-side deadline and on a reboot; one `sudo` line for a root-owned helper, the
   coordinator's commands in [`../design/lab-host.md`](../design/lab-host.md) §10. Its namespace test runs on a GitHub-hosted
-  runner (this container's kernel has no netem). PR 512 (draft); waits for its review, then the coordinator's install on the host.
+  runner (this container's kernel has no netem). PR 512 (draft); reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5`; waits for the coordinator's install on the host.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
   green with no host, with what it can never claim: [`docs/design/net-client-actions.md`](../design/net-client-actions.md).
