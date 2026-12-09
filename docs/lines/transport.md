@@ -85,6 +85,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Outages during a fill on the lab host** (T8's path part, 2026-12-09, `claude/host-outage` from `claude/release-v0`, not
+  merged): `lab/host/outage.sh` cuts the product's egress (`link-profile.sh outage`) a fixed time after a new view session
+  opens, and `jump.mjs` cell O reports the fill's longest silence ([`../design/lab-host.md`](../design/lab-host.md) §10). Its
+  protocol and rule: `claude/work-ledger:docs/queue/HOST-OUTAGE.md`. Nothing run: it waits for the egress helper's
+  install on the host (§10's one-time change) and for the host's hold.
+
 * **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
   `claude/host-server-stats` merged; reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5` and deployed with `stats` on the lab host 2026-12-09): `lab/host/arms.sh` switches two or three
   server arms ABBA on the host's clock with a switch log; the `-stats` tag gains `lab-levers`; `--send-window-follows-cwnd`
