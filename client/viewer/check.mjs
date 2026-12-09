@@ -489,7 +489,7 @@ function judge(name, r, requests, codec, decoder) {
   const want = onDemand ? r.asked : r.n;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
   say(r.exact === want, `not every frame exact: ${r.exact} exact, ${r.inexact} not, ${r.unchecked} unchecked of ${want}`);
-  // A step is a want, and a replaced want keeps what it asked. docs/adr/frame-path.md §3, *Built*
+  // A step is a want, and a replaced want keeps what it asked. docs/client/evidence/frame-store-owner.md §3, *Built*
   const [a, b] = [r.n >> 1, r.n - 1];
   if (onDemand) say(r.raced === "both kept", `a replaced want did not keep the frame it asked: ${r.raced}`);
   if (onDemand) say(r.twice === `want ${a}, want ${b}`, `steps to ${a}, ${a}, ${b} sent ${r.twice}, not one want each`);

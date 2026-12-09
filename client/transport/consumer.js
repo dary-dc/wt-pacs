@@ -61,14 +61,14 @@ export class DownloaderClient {
   #exact = {};
   /** Frames delivered since last filled: a failure of one is a decoder lost before the ack, dropped. docs/ARCHITECTURE.md §The downloader */
   #delivered = new Set();
-  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
+  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/client/evidence/frame-store-owner.md §3, *Built* */
   #heldAcks;
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
-    // The downloader is the page's, linked here by a port; the page sees its script fail. docs/adr/frame-path.md §3, *Built*
+    // The downloader is the page's, linked here by a port; the page sees its script fail. docs/client/evidence/frame-store-owner.md §3, *Built*
     this.#worker = opts.port;
     this.#worker.onmessage = (e) => this.#fromDownloader(e.data);
     this.#ready = new Promise((resolve, reject) => {
@@ -77,7 +77,7 @@ export class DownloaderClient {
     });
   }
 
-  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
+  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/client/evidence/frame-store-owner.md §3). */
   static async connect(url, certHash, opts) {
     const { onFrame, onError, port, heldAcks, dialled, ...rest } = opts;
     const config = configOf(rest);
@@ -187,7 +187,7 @@ export class DownloaderClient {
     return p;
   }
 
-  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
+  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/client/evidence/frame-store-owner.md §3, *Built* */
   want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
     this.#worker.postMessage({ kind: "want", indices, decodeFirst });

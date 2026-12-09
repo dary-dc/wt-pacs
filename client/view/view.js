@@ -1,4 +1,4 @@
-/** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/adr/frame-path.md §3, *Built* */
+/** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/client/evidence/frame-store-owner.md §3, *Built* */
 import { CLOSE_DEADLINE_MS, configOf, startAndDial, watchPage } from "../transport/consumer.js";
 import { now } from "./clock.js";
 
@@ -20,7 +20,7 @@ export class View {
   /** Why the view worker ended: after its error or an unreadable message, nothing more is sent to it. */
   #dead = null;
 
-  /** The worker, its script loading while the page fetches what `start` needs: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
+  /** The worker, its script loading while the page fetches what `start` needs: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
   static boot() {
     const worker = new Worker(SCRIPT, { type: "module" });
     worker.onerror = (e) => (worker.unloaded = e.message || "its script did not load");

@@ -65,7 +65,7 @@ they start with `../`.
 
 | choice | date | evidence |
 | --- | --- | --- |
-| An unsplit unsigned plane with no offset leaves the decoder by a native copy a row, then its range (the native pack), on WebCodecs and dav1d-WASM; the copy buffer stays fresh a decode; `{"pack":"loop"}` the lab's way back (*the rule*: no regression, A/A resolved) | 2026-12-05 | [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §3.5 |
+| An unsplit unsigned plane with no offset leaves the decoder by a native copy a row, then its range (the native pack), on WebCodecs and dav1d-WASM; the copy buffer stays fresh a decode (*the rule*: no regression, A/A resolved) | 2026-12-05 | [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §3.5 |
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
 | The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |

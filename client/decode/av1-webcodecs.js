@@ -8,13 +8,11 @@ import { codecString, continues, sequence } from "./av1-payload.js";
 import { PROBES } from "./av1-probe.js";
 
 let groupLength = 1;
-let keepCopyBuffer = false;
 const streams = {};
 const probed = {};
 
 export async function init(d) {
   groupLength = d.groupLength ?? 1;
-  keepCopyBuffer = d.copyBuffer === "kept";
 }
 
 /** Whether a tiny unit of `layout` comes back with the samples it was coded from, once per worker. */
@@ -66,13 +64,6 @@ function decoder(length) {
   let waiting = null;
   let sendable = Promise.resolve();
   let read = Promise.resolve(true);
-  // Never written while a picture views it: a read takes it, the picture's release() gives it back.
-  let kept = null;
-  const borrow = (size) => {
-    const buf = keepCopyBuffer && kept?.byteLength >= size ? kept : new ArrayBuffer(size);
-    kept = null;
-    return { buf, release: keepCopyBuffer ? () => void (kept = buf) : () => {} };
-  };
   const open = () => {
     // A frame of an earlier unit, flushed late, is not this unit's: only the stamp it was sent with is taken.
     const output = (f) => {
@@ -145,7 +136,7 @@ function decoder(length) {
             // The next unit's send is queued behind this frame's read unless the read waits a task for it.
             await new Promise((r) => setTimeout(r, 0));
           }
-          const pic = await readFrame(frame, seq, borrow);
+          const pic = await readFrame(frame, seq);
           if (!mid) {
             await vd.flush();
             held = false;
@@ -173,7 +164,7 @@ const FORMATS = { I420: [8, 1], I420P10: [10, 1], I444: [8, 3], I444P10: [10, 3]
 const RGB = { RGBX: [1, 2, 0], BGRX: [1, 0, 2] };
 
 /** The frame's planes as a picture, if it is grey (4:0:0, or 4:2:0 with mid-grey chroma) or 4:4:4 identity; `seq` its sequence header's fields. */
-async function readFrame(frame, seq, borrow) {
+async function readFrame(frame, seq) {
   const [bits, components] = FORMATS[frame.format] ?? [];
   if (!bits) throw new Error(`format ${frame.format}`);
   if (RGB[frame.format] && seq.ss[0]) return grey(frame, seq);
@@ -181,7 +172,7 @@ async function readFrame(frame, seq, borrow) {
   if (components === 3 && seq.mc !== 0) throw new Error(`4:4:4 with matrix ${seq.mc}`);
   if (RGB[frame.format]) return planar(frame, RGB[frame.format]);
   const size = frame.allocationSize();
-  const { buf, release } = borrow(size);
+  const buf = new ArrayBuffer(size);
   const layout = await frame.copyTo(buf);
   const shift = bits > 8 ? 1 : 0;
   const heap = new (bits > 8 ? Uint16Array : Uint8Array)(buf, 0, size >> shift);
@@ -193,7 +184,7 @@ async function readFrame(frame, seq, borrow) {
   if (components === 1 && !seq.mono && !neutral(planes.slice(1), (width + 1) >> 1, (height + 1) >> 1, 1 << (bits - 1))) {
     throw new Error("4:2:0 with chroma");
   }
-  return { width, height, bits, planes: planes.slice(0, components), release };
+  return { width, height, bits, planes: planes.slice(0, components) };
 }
 
 /** An 8-bit RGB frame as the G, B and R planes the stream was coded in. */

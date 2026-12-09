@@ -11,10 +11,10 @@ let TransportSession = null;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
-/** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
+/** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = { downloaderEvaluated: now() };
 let bootCarried = false;
-/** The page, or the view worker over the port the page links it to: docs/adr/frame-path.md §3, *Built*. */
+/** The page, or the view worker over the port the page links it to: docs/client/evidence/frame-store-owner.md §3, *Built*. */
 let consumer = null;
 const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m, transfer);
 
@@ -67,7 +67,7 @@ const records = new Map();
 const queue = { ask: [], fill: [] };
 /** Fill frames the consumer wants and the wire has not delivered; never one an ask carries, which the ask settles. */
 const wanted = new Set();
-/** The consumer's want, in its order, each frame until its bytes are here. docs/adr/frame-path.md §3, *Built* */
+/** The consumer's want, in its order, each frame until its bytes are here. docs/client/evidence/frame-store-owner.md §3, *Built* */
 let order = new Set();
 /** The want's decode part, whole and in its order: `order` loses each frame as it comes in hand, this does not. */
 let decodeOrder = [];
@@ -292,7 +292,7 @@ function joined(i, rest) {
 
 function landed(index, frame, since) {
   const rec = records.get(index);
-  // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/adr/frame-path.md §Experiment 2, *Run*;
+  // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
   if (rec?.state !== "wire") return;
   if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
@@ -445,7 +445,7 @@ function serveWant() {
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
   if (wanted.size) {
-    // The run's next frame is waited for: docs/adr/frame-path.md §3, *Experiment 2*.
+    // The run's next frame is waited for: docs/client/evidence/ask-order-during-fill.md §Experiment 2.
     if (head === Math.min(...wanted)) return;
     // The run no longer serves the head: the next ask ends it on the server.
     for (const i of wanted) ended.add(i);
@@ -456,7 +456,7 @@ function serveWant() {
   const unsent = wire.filter((i) => !records.has(i));
   let inRun = 1;
   runEnd(head, (i) => i === unsent[inRun] && ++inRun);
-  // Before the session opens, a want the run covers whole rides the dial however short: docs/adr/frame-path.md §3, *Proposed: the page dials*
+  // Before the session opens, a want the run covers whole rides the dial however short: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*
   const whole = !session && inRun === unsent.length;
   if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
     addToFill(unsent.slice(0, inRun), now());

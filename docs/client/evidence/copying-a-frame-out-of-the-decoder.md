@@ -247,6 +247,9 @@ The pack runs in `begin()`, which both routes share (`client/decode/av1.js`), so
 
 ## 4 · The phone's cell, ready (not run here)
 
+*Retired 2026-12-09*: both switches, B's (`copyBuffer`) and A's (`pack: "loop"`), are removed from the client; the cell
+below runs only at `1eb506963`, the last tree that holds them.
+
 What decides it on a phone: D's decode ÷ A and its footprint against A's, and whether C's `malloc` climbs there too. A cloud
 host cannot say of a phone: its memory bandwidth (copies 1 and 3 are memory-bound, *theory*), when its collector reaches
 24.4 MiB of garbage a decode, whether its decoders have the free cores this host had, and its private footprint under pressure.

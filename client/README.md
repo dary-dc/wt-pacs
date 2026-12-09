@@ -146,9 +146,7 @@ matched the encoder's reconstruction; no such digest exists).
   `refuseWebCodecs` (`?opts={"refuseWebCodecs":true}`, `demo-check.mjs --refuse-webcodecs`), which refuses WebCodecs on a
   ≤ 10-bit series by name.
 * **The copy out of the decoder**: an unsplit unsigned plane with no offset is placed by a native copy a row, then its
-  range, on both routes; `?opts={"pack":"loop"}` places it sample by sample as before, a lab switch kept for a measurement.
-  `?opts={"copyBuffer":"kept"}`, off by default, keeps one copy buffer a WebCodecs decoder, lent to a picture until it is
-  packed ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
+  range, on both routes; each decode copies into a fresh buffer ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
 * **Groups.** `lossy.g` reaches the downloader as `groupLength` (§An AV1 series in groups): a jump mid-group decodes
   from the group's keyframe on one decoder, and the whole group lands in the store, so a scroll through it asks and
   decodes nothing more.
@@ -832,10 +830,13 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   the wire, or any readback off;
 * with `--pair`, the same series in the other codec painting a different readback;
 * with `--cine`, a cine that did not move;
-* with `--phones`, at 320 and 412 CSS px (iPhone SE's width and a Pixel 7), the strip off and on, the folded bar with the series
-  link, the lossless and finger buttons and the send box shown by style: a control off the screen, a status line narrower than its
-  `frame N of M`, or the picture, the slider or the strip's line running under the bar, each still so after 5 s; and at 320 and 390 px
-  with the series link and `paired`, a picture whose height changes as the *lossless* button is shown and hidden, or a hidden button seen.
+* with `--phones`, on a touch screen at seven sizes (320, 360, 390, 412 and 430 CSS px wide, and two landscapes), the strip
+  off and on: the panel a tap shows, a control in it off the screen, under 40 px to touch or over the slider, `frame N of M`
+  cut, the picture's box changing as the panel shows and hides, the strip's line or the counts under the panel, a scroll or a
+  pinch showing or hiding it; the lossless button changing the picture's height or seen while hidden, with the series link and
+  `paired`; and full screen not entered and left by `f`, Escape and the browser's own way, or the slice changed by it;
+* with `--strip`, also on a Pixel 7's screen, the strip's line moving from its place along the bottom edge as the panel
+  shows or the counts unfold.
 
 Headless Firefox has no WebGL: on a host without a display, run the check under `xvfb-run` with a software GL
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and
