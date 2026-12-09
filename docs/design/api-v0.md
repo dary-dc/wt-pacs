@@ -178,12 +178,16 @@ priority names mix the wire's verb with a decode rank. The priority names do not
 Options for the priority's names, none built:
 
 * **H0, keep**, and add a glossary row for the priority. Cheapest; one word still means two things.
-* **H1, `head` and `rest`**: the want's head is what `serveWant` already calls the first frames it serves.
-* **H2, `first` and `after`**, by order alone.
+* **H1, `head` and `rest`**: both words are taken. `rest` is the glossary's level series' rest (`glossary.md` 76), which
+  the same file parks and joins (`downloader.js` 76, 280-286); `head` names a prefix's bytes in `joined` (287) and, in
+  `serveWant`, the one first frame on the wire (446), not the want's first `askDepth` frames. H1 gives each a second meaning.
+* **H2, `first` and `after`**, by order alone; neither names a concept in the glossary or the downloader (read).
 
 *What decides*: `CLAUDE.md` §Names (one concept, one name); the cost is the downloader's own lines and its tests' wording,
 no message or report changes. The page's mode keeps "fill" (its URL switch, `?fill=0`, and the report's field are
-public). **Recommendation: H1**, with the glossary's row for the mode.
+public). **Recommendation: H2**, with the glossary's row for the mode. *Corrected 2026-12-09 (API-V0-CANDIDATES-REVIEW, B1):
+this read H1, "the want's head is what `serveWant` already calls the
+first frames it serves"; its two names collide as said there.*
 
 ## 5 · D3, the configuration
 
