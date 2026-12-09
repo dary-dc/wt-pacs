@@ -59,6 +59,6 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 c
 * **The policer reading** comes from one short job **P** after N2, with `stats`: `blocks=3` (9 slots, one Williams square and its
   mirror and a square), the same arms and series, its own net-check run; its fills are reported beside N's, never pooled into the rule.
   If P's results are withheld too, the policer reading is reported as not obtained, with why.
-* The host's deploy mode is restored as the job leaves it: every job passes what the deploy is at the time (HOST-ARMS-REVIEW M2): if
-  HOST-IW-REAL leaves the host on `stats`, N1 and N2 pass `stats` to the restore only... *checked before N1*: arms.py's `stats` is both
-  the collection and the deploy's mode; the row reads `lab/host/arms.py` and HOST-IW-REAL's D2 job before writing N1's job and follows D2.
+* `stats` only sets the path sampler's two variables (`lab/host/compose.stats.yml`); the image and the servers' commands are the
+  same. N1 and N2 without it leave the host without the sampler (as HOST-IW-REAL's D2 does); P with it puts the host back as
+  HOST-TOOLS-GATHER left it (`stats` on), HOST-ARMS-REVIEW M2's state.
