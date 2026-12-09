@@ -1,0 +1,28 @@
+servers server; arms {"A": [], "AA": [], "B": ["--congestion", "bbr"]}; 3 blocks of 45 s a slot
+slot 0 block 0 A 45000 ms
+server: 98 rows, 0 sessions closed
+exact: not running
+slot 1 block 0 AA 45000 ms
+server: 346 rows, 5 sessions closed
+exact: not running
+slot 2 block 0 B 45000 ms
+server: 384 rows, 6 sessions closed
+exact: not running
+slot 3 block 1 B 45000 ms
+server: 401 rows, 7 sessions closed
+exact: not running
+slot 4 block 1 AA 45000 ms
+server: 346 rows, 5 sessions closed
+exact: not running
+slot 5 block 1 A 45000 ms
+server: 355 rows, 6 sessions closed
+exact: not running
+slot 6 block 2 AA 45000 ms
+server: 349 rows, 5 sessions closed
+exact: not running
+slot 7 block 2 B 45000 ms
+server: 387 rows, 6 sessions closed
+exact: not running
+slot 8 block 2 A 45000 ms
+server: 343 rows, 5 sessions closed
+exact: not running
