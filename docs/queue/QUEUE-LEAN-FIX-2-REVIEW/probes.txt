@@ -1,52 +1,68 @@
 A unchanged at 12-09 03:00
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=0 rows=35 probe-row=0 client-rows=21 
+  suggest rc=0 rows=35 probe-row=0 client-rows=21 
 B unchanged at 12-10 12:00
   before rc=0 rows=8 probe-row=0 client-rows=0 
   fixed  rc=0 rows=29 probe-row=0 client-rows=21 
+  suggest rc=0 rows=29 probe-row=0 client-rows=21 
 C 5. new file, closes 2026-12-12 23:59 UTC
   before rc=0 rows=15 probe-row=1 client-rows=0 
   fixed  rc=0 rows=36 probe-row=1 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
 D 5. no year
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5.
+  suggest rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['
 E 5. parenthesis
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=0 rows=36 probe-row=1 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
 F 5. no closing time
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5.
+  suggest rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['
 G 12-09 file no year, at 12-10 12:00
   before rc=0 rows=0 probe-row=0 client-rows=0 
   fixed  rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 3.
+  suggest rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['
 H all closed at 12-12 00:00
   before rc=0 rows=0 probe-row=0 client-rows=0 
   fixed  rc=0 rows=0 probe-row=0 client-rows=0 
---- new probes
+  suggest rc=0 rows=0 probe-row=0 client-rows=0 
 I bullet '* ' instead of a number
   before rc=0 rows=15 probe-row=1 client-rows=0 
   fixed  rc=0 rows=35 probe-row=0 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
 J '5)' numbering
   before rc=0 rows=15 probe-row=1 client-rows=0 
   fixed  rc=0 rows=35 probe-row=0 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
 K indented '   5. '
   before rc=0 rows=15 probe-row=1 client-rows=0 
   fixed  rc=0 rows=35 probe-row=0 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
 L no backticks
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=0 rows=35 probe-row=0 client-rows=21 
-M two files on one numbered line
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
+M two files on one numbered line, one closing time
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5.
-M2 two files, each closes
+  suggest rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['
+M2 two files on one line, each closes (the first does not exist)
   before rc=0 rows=15 probe-row=1 client-rows=0 
   fixed  rc=1 rows=35 probe-row=0 client-rows=21 
+  suggest rc=1 rows=36 probe-row=1 client-rows=21 
 N wrapped: closes on the next line
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5.
+  suggest rc=1 rows=0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['
 O link form [..](..)
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=0 rows=36 probe-row=1 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 
 P bold path
   before rc=0 rows=14 probe-row=0 client-rows=0 
   fixed  rc=0 rows=36 probe-row=1 client-rows=21 
+  suggest rc=0 rows=36 probe-row=1 client-rows=21 

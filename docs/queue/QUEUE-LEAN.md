@@ -1,11 +1,12 @@
 # QUEUE-LEAN
 
-state: done
+state: blocked
 started: 2026-12-08 23:26 UTC
 heartbeat: 2026-12-08 23:36 UTC
 by: aBtprPxs
 outputs: claude/work-ledger: docs/design/queue-lean.md (the proposal); docs/lines/coordination.md §The week toward V0 (one pointer). Nothing in the workers, prompts or procedure changed; no PR.
 ## Resume
+2026-12-09 03:26 UTC: blocked by QUEUE-LEAN-FIX-2-REVIEW (the last review round): its B4 open, the script skips a queue file listed as a bullet or indented, exit 0; its fix sketched and tested in docs/queue/QUEUE-LEAN-FIX-2-REVIEW/due-suggest.py. The owner's: accept with it, or one more fix round.
 Done. Nothing left to resume.
 ## Result
 * **Measured** (ledger `107c1d096`): a firing is asked to read ~700 KB before it knows a row is due (the 11-30 queue file

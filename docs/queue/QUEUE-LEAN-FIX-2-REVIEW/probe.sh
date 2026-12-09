@@ -14,7 +14,7 @@ PY
 fi
 [ -n "$SEDX" ] && sed -i "$SEDX" docs/lines/coordination.md
 git add -A; git -c user.name=x -c user.email=x@x commit -qm probe
-for s in before fixed; do
-  o=$(TZ=UTC python3 -I /tmp/claude-0/wl/docs/queue/QUEUE-LEAN-FIX-2/due-$s.py HEAD "$NOW" 2>&1); rc=$?
+for s in before fixed suggest; do
+  o=$(TZ=UTC python3 -I $( [ $s = suggest ] && echo /tmp/claude-0/rv/due-suggest.py || echo /tmp/claude-0/wl/docs/queue/QUEUE-LEAN-FIX-2/due-$s.py ) HEAD "$NOW" 2>&1); rc=$?
   printf '  %-6s rc=%d rows=%d probe-row=%d client-rows=%d %s\n' $s $rc "$(grep -c ' | not before' <<<"$o")" "$(grep -c PROBE-ROW <<<"$o")" "$(grep -c '^client-2026-12-09 ' <<<"$o")" "$(grep '^check' <<<"$o"|cut -c1-90)"
 done
