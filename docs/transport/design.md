@@ -108,8 +108,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3
   *A 32-packet initial window*, *A 100 ms initial RTT*.
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
-  ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
-  [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md).
+  ×0.32–0.90, at a fill cost up to +45 ms in one cell; on the lab host's path (form N only, one runner) ranked streams cut a
+  jump's wait 35–44 % and that send window 8–29 %, no fill cost above +3 %, a tie by its rule for want of form L. *Decides:* form L,
+  then the owner. [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md);
+  [`evidence/host-ask-queue.md`](evidence/host-ask-queue.md).
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
   browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace.
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).
