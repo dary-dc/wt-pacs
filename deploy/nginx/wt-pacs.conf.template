@@ -1,5 +1,5 @@
 # The static host for the viewer, answering as server/dev-server.py does in development: deploy/README.md.
-# SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
+# EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
 
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache;
 # nginx's ETag and Last-Modified make each revalidation a 304.
@@ -73,21 +73,13 @@ server {
         rewrite ^ /client/viewer/index.html last;
     }
     location /client/ { try_files $uri =404; }
-    location = /series/metadata {
-        alias /studies/${SERIES}.metadata.json;
-        default_type application/json;
-    }
-    location = /wt/dev-transport.json {
-        alias /srv/wt-pacs/wt/dev-transport.json;
-        default_type application/json;
-    }
     # An optimal-quality series' exact series, by the id its metadata names; with no EXACT_SERIES these match nothing.
     location = /series/${EXACT_SERIES}/metadata {
         alias /studies/${EXACT_SERIES}.metadata.json;
         default_type application/json;
     }
     location = /wt/${EXACT_SERIES}/dev-transport.json {
-        alias /srv/wt-pacs/exact-wt/dev-transport.json;
+        alias /srv/wt-pacs/exact-wt/${EXACT_SERIES}/dev-transport.json;
         default_type application/json;
     }
     # Several series, EVERY_SERIES: each by its id, as scripts/series-root.sh wrote them; with none written these answer 404.

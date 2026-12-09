@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal static host for the viewer at /, the harness, WASM pkg, series metadata, and dev-transport.json."""
+"""Minimal static host for the viewer at /, the harness, WASM pkg, and each series' metadata and dev-transport.json by its id."""
 
 import argparse
 import ipaddress
@@ -61,14 +61,14 @@ class Handler(SimpleHTTPRequestHandler):
             return super().translate_path(f"/client/viewer/{page}.html")
         if path in self.exact:
             return str(self.exact[path])
+        if path == f"/series/{self.series_name}/metadata":
+            return str(self.metadata or ROOT / "fixtures" / self.series_name / "metadata.json")
+        if path == f"/wt/{self.series_name}/dev-transport.json":
+            return str(self.transport or ROOT / "client" / "dev-transport.json")
         if self.series_dir and path == "/series/index.json":
             return str(self.series_dir / "index.json")
         if self.series_dir and (m := BY_ID.fullmatch(path)):
             return str(self.series_dir / (m[1] or m[2]) / ("metadata.json" if m[1] else "dev-transport.json"))
-        if path.startswith("/series/metadata"):
-            return str(self.metadata or ROOT / "fixtures" / self.series_name / "metadata.json")
-        if path.startswith("/wt/dev-transport.json"):
-            return str(self.transport or ROOT / "client" / "dev-transport.json")
         if path == "/harness" or path.startswith("/harness/"):
             rel = path[len("/harness") :].lstrip("/") or "index.html"
             return super().translate_path("/lab/harness/" + rel)
@@ -139,8 +139,8 @@ def main():
     parser.add_argument("--bind", type=ipaddress.IPv4Address, default=ipaddress.IPv4Address("127.0.0.1"),
                         help="the address to serve on, the laptop's toward a phone (README.md §Demo)")
     parser.add_argument("--series", default="us_cine_smoke")
-    parser.add_argument("--metadata", type=Path, help="serve this file as /series/metadata, in place of the series'")
-    parser.add_argument("--transport", type=Path, help="serve this file as /wt/dev-transport.json")
+    parser.add_argument("--metadata", type=Path, help="serve this file as /series/<--series>/metadata, in place of the series'")
+    parser.add_argument("--transport", type=Path, help="and this one as /wt/<--series>/dev-transport.json")
     parser.add_argument("--exact-metadata", type=Path, help="a lossy --metadata's exact series: its metadata")
     parser.add_argument("--exact-transport", type=Path, help="and the transport file of the server that serves it")
     parser.add_argument("--level-metadata", type=Path, help="and its level series' (client/README.md §Deliveries): its metadata")

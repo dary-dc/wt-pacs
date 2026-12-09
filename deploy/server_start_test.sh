@@ -14,14 +14,17 @@ printf '#!/bin/sh\nprintf "after %%s " "$1"\nshift\nexec "$@"\n' > "$T/bin/timeo
 chmod +x "$T/bin/series-server" "$T/bin/timeout"
 failed=0
 check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
-field() { sed -n "s/.*\"$1\": \"\([^\"]*\)\".*/\1/p" "$T/run/dev-transport.json"; }
+field() { sed -n "s/.*\"$1\": \"\([^\"]*\)\".*/\1/p" "$T/run/${2:-us_cine_smoke}/dev-transport.json"; }
 
+# The one series is served by its id, its metadata beside its transport file, as EVERY_SERIES serves each.
+mkdir -p "$T/studies" && echo '{"frameCount": 1}' >"$T/studies/us_cine_smoke.metadata.json"
+sed -i "s#cp \"/studies/#cp \"$T/studies/#" "$T/start.sh"
 args="$(PATH="$T/bin:$PATH" WT_URL=https://h:4435/ sh "$T/start.sh" --port 4435)"
 minted="$(openssl x509 -in "$T/certs/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $2}')"
 check "$(field cert_sha256)" "$minted" "no certificate supplied: the minted one's hash is named"
 check "$(field wt_url)" "https://h:4435/" "the transport file names the arm's URL"
 check "$(field client)" "ts" "no CLIENT: the transport file names the TypeScript client"
-check "$(grep -c ws_url "$T/run/dev-transport.json")" "0" "no WS_URL: no ws_url, so the WebSocket dials the transport's own host and port"
+check "$(grep -c ws_url "$T/run/us_cine_smoke/dev-transport.json")" "0" "no WS_URL: no ws_url, so the WebSocket dials the transport's own host and port"
 check "$args" "after 9d --series /studies/us_cine_smoke.sbnd --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem --port 4435" \
   "the server takes the minted certificate and the arm's flags, and restarts after RESTART_AFTER"
 check "$(readlink "$T/certs/serving.pem")" "$T/certs/cert.pem" "the probe's link names the minted certificate"
@@ -40,21 +43,21 @@ check "$(ls "$T/certs")" "serving.pem" "nothing minted"
 check "$(readlink "$T/certs/serving.pem")" "$T/supplied/cert.pem" "the probe's link names the supplied certificate"
 
 # EVERY_SERIES: one --root server over every series of /studies, the default transport file SERIES' own.
-rm -rf "$T/supplied" "$T/run"/* && mkdir -p "$T/studies"
+rm -rf "$T/supplied" "$T/run"/* "$T/studies"/* 
 for id in a1 b2; do echo BUNDLE >"$T/studies/$id.sbnd"; echo '{"frameCount": 1}' >"$T/studies/$id.metadata.json"; done
 mkdir -p "$T/run/gone" && sed -e "s# /studies # $T/studies #" "$T/start.sh" >"$T/every.sh"
 cp "$ROOT/scripts/series-root.sh" "$T/bin/series-root.sh"
 args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 SERIES=b2 WT_URL=https://h:4433/ WS_URL=wss://h sh "$T/every.sh")"
 check "$args" "after 9d --root $T/run/root --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem" "EVERY_SERIES: the server takes the root"
-check "$(field wt_url)" "https://h:4433/id/6232" "EVERY_SERIES: the page without ?series= dials SERIES"
-check "$(field ws_url)" "wss://h/id/6232" "EVERY_SERIES and WS_URL: each series' WebSocket by its own path"
+check "$(field wt_url b2)" "https://h:4433/id/6232" "EVERY_SERIES: each series dials its own path"
+check "$(field ws_url b2)" "wss://h/id/6232" "EVERY_SERIES and WS_URL: each series' WebSocket by its own path"
 check "$(cat "$T/run/index.json")" '["a1", "b2"]' "EVERY_SERIES: every series listed"
-check "$(ls "$T/run")" "$(printf 'a1\nb2\ndev-transport.json\nindex.json\nroot')" "EVERY_SERIES: what an earlier start left is gone"
-# nginx reads the volume as another user: deploy/README.md §Several series.
-check "$(stat -c %a "$T/run/dev-transport.json")" "644" "EVERY_SERIES: the default transport file is readable by the web container"
+check "$(ls "$T/run")" "$(printf 'a1\nb2\nindex.json\nroot')" "EVERY_SERIES: what an earlier start left is gone, nothing at the root"
 args="$(PATH="$T/bin:$PATH" SERIES=b2 sh "$T/every.sh")"
-check "$(ls "$T/run")" "dev-transport.json" "one series again: the earlier start's series are gone"
-check "$(stat -c %a "$T/run/dev-transport.json")" "644" "one series: the transport file is readable by the web container"
+check "$(ls "$T/run")" "b2" "one series again: the earlier start's series are gone"
+check "$(ls "$T/run/b2")" "$(printf 'dev-transport.json\nmetadata.json')" "one series: served by its id"
+# nginx reads the volume as another user: deploy/README.md §Several series.
+check "$(stat -c %a "$T/run/b2" "$T/run/b2/metadata.json" "$T/run/b2/dev-transport.json" | tr '\n' ' ')" "755 644 644 " "one series: readable by the web container"
 
 # REGISTRY's default and the `server` stage from its FROM down, comments dropped, each COPY's source cut to its last element.
 server_stage() {

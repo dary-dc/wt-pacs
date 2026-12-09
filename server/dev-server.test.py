@@ -64,7 +64,7 @@ class DevServer(unittest.TestCase):
 
     def test_what_the_pages_fetch_is_served(self):
         """The page trees and the aliased metadata still answer."""
-        for path in ["/client/page.html", "/client/module.js", "/lab/bench.html", "/series/metadata"]:
+        for path in ["/client/page.html", "/client/module.js", "/lab/bench.html", "/series/us_cine_smoke/metadata"]:
             with self.subTest(path=path):
                 self.assertEqual(self.get(path)[0], 200)
 
@@ -122,7 +122,7 @@ class DevServer(unittest.TestCase):
         self.assertEqual(headers.get("Cache-Control"), "no-cache")
 
     def test_metadata_and_transport_given_by_path(self):
-        """`--metadata` and `--transport` serve files from anywhere under their two names, and nothing beside them."""
+        """`--metadata` and `--transport` serve files from anywhere under the series' id, and nothing beside them: not at the root."""
         with tempfile.TemporaryDirectory() as other:
             meta, transport = Path(other) / "m.json", Path(other) / "t.json"
             meta.write_text('{"frameCount": 7}')
@@ -130,9 +130,11 @@ class DevServer(unittest.TestCase):
             (Path(other) / "secret.txt").write_text("SECRET")
             dev_server.Handler.metadata, dev_server.Handler.transport = meta, transport
             try:
-                self.assertEqual(self.get("/series/metadata")[2], b'{"frameCount": 7}')
-                self.assertEqual(self.get("/wt/dev-transport.json")[2], b'{"wt_url": "x"}')
+                self.assertEqual(self.get("/series/us_cine_smoke/metadata")[2], b'{"frameCount": 7}')
+                self.assertEqual(self.get("/wt/us_cine_smoke/dev-transport.json")[2], b'{"wt_url": "x"}')
                 self.assertEqual(self.get(f"/{other}/secret.txt")[0], 404)
+                self.assertEqual(self.get("/series/metadata")[0], 404)
+                self.assertEqual(self.get("/wt/dev-transport.json")[0], 404)
             finally:
                 dev_server.Handler.metadata = dev_server.Handler.transport = None
 
@@ -197,7 +199,7 @@ class DevServer(unittest.TestCase):
 
     def test_a_catalog_and_a_page_are_revalidated(self):
         """Metadata and pages carry `no-cache` beside their validator; a module keeps heuristic caching."""
-        for path, want in [("/series/metadata", "no-cache"), ("/client/page.html", "no-cache"), ("/client/module.js", None)]:
+        for path, want in [("/series/us_cine_smoke/metadata", "no-cache"), ("/client/page.html", "no-cache"), ("/client/module.js", None)]:
             with self.subTest(path=path):
                 _, headers, _ = self.get(path)
                 self.assertEqual(headers.get("Cache-Control"), want)
@@ -208,7 +210,7 @@ class DevServer(unittest.TestCase):
         module older than the tree served: docs/client/evidence/stale-client-code.md."""
         dev_server.Handler.revalidate = True
         try:
-            for path in ["/client/module.js", "/client/page.html", "/series/metadata", "/nowhere.js"]:
+            for path in ["/client/module.js", "/client/page.html", "/series/us_cine_smoke/metadata", "/nowhere.js"]:
                 with self.subTest(path=path):
                     self.assertEqual(self.get(path)[1].get("Cache-Control"), "no-cache")
         finally:

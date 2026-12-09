@@ -22,15 +22,14 @@ ln -sf "$cert" /certs/serving.pem
 if [ -n "$EVERY_SERIES" ]; then
   # Every series of /studies from one server, listed at `/`, each opened by `?series=<id>`: deploy/README.md §Several series.
   series-root.sh /studies /run/wt-pacs/ "$WT_URL" "$hash" "$CLIENT" "$WS_URL"
-  cp "/run/wt-pacs/$SERIES/dev-transport.json" /run/wt-pacs/.dev-transport.json
-  chmod 0644 /run/wt-pacs/.dev-transport.json
-  mv -f /run/wt-pacs/.dev-transport.json /run/wt-pacs/dev-transport.json
   exec timeout "$RESTART_AFTER" series-server --root /run/wt-pacs/root --cert-pem "$cert" --key-pem "$key" "$@"
 fi
 # One series answers on any path, so the WebSocket's is any under nginx's `location /id/`.
 ws=""; [ -z "$WS_URL" ] || ws=$(printf ', "ws_url": "%s/id/"' "${WS_URL%/}")
-printf '{"wt_url": "%s"%s, "cert_sha256": "%s", "client": "%s"}\n' "$WT_URL" "$ws" "$hash" "$CLIENT" > /run/wt-pacs/.dev-transport.json
-chmod 0644 /run/wt-pacs/.dev-transport.json
-mv -f /run/wt-pacs/.dev-transport.json /run/wt-pacs/dev-transport.json
+# Served by its id as EVERY_SERIES serves each, with no index.json and so no list.
+mkdir -m 0755 "/run/wt-pacs/$SERIES"
+cp "/studies/$SERIES.metadata.json" "/run/wt-pacs/$SERIES/metadata.json"
+printf '{"wt_url": "%s"%s, "cert_sha256": "%s", "client": "%s"}\n' "$WT_URL" "$ws" "$hash" "$CLIENT" > "/run/wt-pacs/$SERIES/dev-transport.json"
+chmod 0644 "/run/wt-pacs/$SERIES/metadata.json" "/run/wt-pacs/$SERIES/dev-transport.json"
 exec timeout "$RESTART_AFTER" series-server --series "/studies/$SERIES.sbnd" --cert-pem "$cert" \
   --key-pem "$key" "$@"
