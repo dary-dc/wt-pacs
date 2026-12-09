@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-const ROOT = "/home/user/wt-pacs/pc/"; const BUILD = ROOT + "ingest/.build"; const T = process.argv[2]; const [N, W, H, FPS] = [24, 160, 120, 10];
+const ROOT = new URL("../../../../../", import.meta.url).pathname; const BUILD = ROOT + "ingest/.build"; const T = process.argv[2]; const [N, W, H, FPS] = [24, 160, 120, 10];
 /** A moving ramp, each frame distinct, 8-bit grey. */
 const set = path.join(T, "set");
 mkdirSync(set);
