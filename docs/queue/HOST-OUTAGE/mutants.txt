@@ -1,0 +1,8 @@
+lab/host/outage_test.py against mutants of lab/host/outage.py at claude/host-outage 8eb464ac1, 2026-12-09 (one container, Python 3; fakes for docker and the egress helper)
+M1 no "opened after ready" filter (any session starts a cut): killed (an older session's late row started the second cut; caught after the test waited on outage.jsonl, not on path-stats's output file, which the shell creates before the rows are emptied: a first run let M1 survive by that race)
+M2 no settle wait: killed (the hit visit's re-dial, opened after the return, started the second cut)
+M3 the lead ignored (cut at the session's start): killed (cut 153 ms after the open, the test asks 400-600)
+M4 no killpg on SIGTERM (the profile's job left running): killed (no `clear` within 4 s of the runner's timeout)
+M5 no wait_s bound: killed (the no-session test hangs; 90 s timeout)
+M6 a length over 3600 taken: killed
+The unmutated test passed 5 of 5 runs after the fix.
