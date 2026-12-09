@@ -37,7 +37,7 @@ function askAgain() {
     for (let i = 0; i < FILL; i++) if (!have.has(i)) missing.push(i);
     if (missing.length) {
       log(`re-asking for ${missing.length} frames`);
-      client.fill(missing);
+      client.want(missing);
     }
   }, 0);
 }
@@ -91,5 +91,5 @@ if (ASKS) {
 } else {
   log(`variant ${variant}, filling ${FILL} frames`);
   issuedAt = at();
-  client.fill([...Array(FILL).keys()]);
+  client.want([...Array(FILL).keys()]);
 }

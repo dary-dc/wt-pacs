@@ -155,7 +155,7 @@ function runFill(fill, client, steps, stats) {
     fill.settle = () => {
       if (stats.delivered + stats.failed === last + 1) resolve(last + 1);
     };
-    client.fill(Array.from({ length: last + 1 }, (_, i) => i));
+    client.want(Array.from({ length: last + 1 }, (_, i) => i));
   });
 }
 

@@ -20,9 +20,6 @@ export class DownloaderClient {
   #resolveReady;
   #rejectReady;
   #started = false;
-  /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
-  #gen = 0;
-  #cancels = [];
   #metrics = [];
   #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
@@ -86,7 +83,6 @@ export class DownloaderClient {
       return;
     }
     if (m.kind === "frame") return void this.#deliver(m);
-    if (m.kind === "cancelled") return void this.#cancels.shift()?.();
     if (m.kind === "cached") return void this.#cache(m);
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
@@ -96,7 +92,8 @@ export class DownloaderClient {
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
-      if (m.gen !== this.#gen) return;
+      // Index -1 after the start is the last decoder lost: each frame it strands is failed by name.
+      if (m.index < 0) return;
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
     if (m.kind === "closed") return void this.#end(m.reason);
@@ -109,18 +106,15 @@ export class DownloaderClient {
   }
 
   #deliver(m) {
-    // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
-    if (m.gen !== this.#gen) return;
     const w = this.#waiters.get(m.index);
     const bytes = ArrayBuffer.isView(m.pixels) ? m.pixels : new Uint8Array(m.pixels);
     const frame = {
       frameIndex: m.index,
-      generation: m.gen,
       bytes,
       timing: { askMs: m.stamps?.ask ?? 0, lastChunkMs: m.stamps?.lastByte ?? 0 },
       info: m,
     };
-    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
+    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index });
     if (w || !this.#heldAcks) ack();
     else frame.ack = ack;
     this.#delivered.add(m.index);
@@ -140,7 +134,7 @@ export class DownloaderClient {
   #failOne(index, reason, lost) {
     const w = this.#waiters.get(index);
     // Nobody is waiting on it, so it is a fill frame: the refusal reaches the consumer here or nowhere.
-    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost, generation: this.#gen }));
+    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost }));
     this.#waiters.delete(index);
     w.reject(Object.assign(new Error(`frame ${index} unavailable: ${reason}`), { lost }));
   }
@@ -170,24 +164,10 @@ export class DownloaderClient {
     return p;
   }
 
-  fill(indices) {
-    for (const i of indices) this.#delivered.delete(i);
-    this.#worker.postMessage({ kind: "fill", indices });
-  }
-
   /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
   want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
     this.#worker.postMessage({ kind: "want", indices, decodeFirst });
-  }
-
-  /** Resolves once the downloader has ended the stream and dropped this request's work. */
-  cancel() {
-    this.#gen += 1;
-    this.#rejectAll("AbortError: the fill was cancelled");
-    const done = new Promise((r) => this.#cancels.push(r));
-    this.#worker.postMessage({ kind: "cancel" });
-    return done;
   }
 
   stats() {
@@ -218,7 +198,6 @@ export class DownloaderClient {
     clearTimeout(this.#ending);
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
-    for (const done of this.#cancels.splice(0)) done();
     for (const answer of this.#metrics.splice(0)) answer(this.#ended());
   }
 

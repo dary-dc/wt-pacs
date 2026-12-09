@@ -107,5 +107,5 @@ issuedAt = q.get("origin") === "navigation" ? performance.timeOrigin : at();
 for (const i of q.get("asks")?.split(",").map(Number) ?? []) {
   client.requestFrame(i).then(exact, (e) => failures.push({ i, reason: String(e?.message ?? e) })).then(() => settled(client));
 }
-if (FILL || q.get("asks")) client.fill(ENTRIES);
+if (FILL || q.get("asks")) client.want(ENTRIES);
 else finish(client);

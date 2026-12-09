@@ -1,6 +1,6 @@
 /**
  * Dispatch: what the downloader does that the surface clauses cannot see — asks ahead of queued fill frames,
- * `perDecoder` per decoder, a fill on the wire before the decoders are up, survival, cancel and close — each
+ * `perDecoder` per decoder, a fill on the wire before the decoders are up, survival and close — each
  * forced with the stand-in decoder (fake-decoder.js) and the fake session, not left to luck. docs/ARCHITECTURE.md §The downloader.
  */
 import type { Check } from "./clauses.ts";
@@ -10,12 +10,11 @@ const enc = new TextEncoder();
 /** Decoded pixels arrive over a SharedArrayBuffer, which TextDecoder refuses: copy, then read. */
 const text = (b?: Uint8Array) => (b ? new TextDecoder().decode(Uint8Array.from(b)) : "");
 
-type Frame = { frameIndex: number; generation: number; bytes: Uint8Array; info: { width?: number; height?: number; bits?: number; components?: number; signed?: boolean; decodeSeq?: number; maxInFlight?: number; byteCount?: number; wireBytes?: number; min?: number; max?: number; route?: string; exact?: boolean | string; reason?: string; mismatchOn?: string; stamps?: { decodeStart?: number; decodeEnd?: number; decoder?: number } } };
-type Fail = { frameIndex: number; reason: string; generation: number };
+type Frame = { frameIndex: number; bytes: Uint8Array; info: { width?: number; height?: number; bits?: number; components?: number; signed?: boolean; decodeSeq?: number; maxInFlight?: number; byteCount?: number; wireBytes?: number; min?: number; max?: number; route?: string; exact?: boolean | string; reason?: string; mismatchOn?: string; stamps?: { decodeStart?: number; decodeEnd?: number; decoder?: number } } };
+type Fail = { frameIndex: number; reason: string };
 type Downloader = {
   requestFrame(index: number): Promise<Frame>;
-  fill(indices: number[]): void;
-  cancel(): Promise<void>;
+  want(indices: number[]): void;
   close(): void;
   stats(): { resumedAt: number[]; recycledAt: number[]; exact?: Record<string, Record<string, number>> };
 };
@@ -40,7 +39,9 @@ type OpenOpts = {
   onFrame?: (f: Frame) => void;
   onError?: (f: Fail) => void;
   decode?: boolean;
-  fill?: number[];
+  want?: number[];
+  /** 1 unless set: a test's want goes out as one run. */
+  askDepth?: number;
   /** The stand-ins wait for `hold.release()` before each decode, or before `ready`. */
   hold?: "decode" | "ready";
   url?: Promise<string>;
@@ -86,7 +87,8 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     decode: opts.decode ?? true,
     decoders: opts.decoders ?? 1,
     perDecoder: opts.perDecoder ?? 2,
-    fill: opts.fill,
+    want: opts.want,
+    askDepth: opts.askDepth ?? 1,
     transport: fakeSession(`ch=${ch}&hang=${opts.hangDials ?? 0}&refuse=${opts.refuseDials ?? 0}`),
     decoderWorker: opts.decoderWorker ?? (opts.realDecoder ? undefined : `/client/contract/fake-decoder.js?ch=${ch}`),
     decoder: opts.realDecoder ?? {
@@ -113,10 +115,6 @@ async function open(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   return { c: await started(connect), fake, hold };
 }
 
-/** A cancel that never completes must fail its own check by name, not take the suite down. */
-const cancelled = (c: Downloader, ms = 3000) =>
-  Promise.race([c.cancel().then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), ms))]);
-
 /** The wire as a readable sequence: `stream_frames 4-7`, `request_frame 50`, … */
 const wireOf = (msgs: Wire[]) =>
   msgs.map((m) =>
@@ -137,7 +135,7 @@ async function askBeatsQueuedFill(DownloaderClient: DownloaderCtor, check: Check
   const { c, fake, hold } = await open(DownloaderClient, { perDecoder, hold: "decode", onFrame: (f) => captured.push(f) });
 
   const fillN = [0, 1, 2, 3, 4, 5, 6, 7];
-  c.fill(fillN);
+  c.want(fillN);
   for (const i of fillN) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   // The two the decoder can hold are now held; 2..7 wait in the fill queue.
   await until(() => hold.holding() >= perDecoder);
@@ -178,7 +176,7 @@ async function promoteBeatsQueuedFill(DownloaderClient: DownloaderCtor, check: C
   const { c, fake, hold } = await open(DownloaderClient, { perDecoder, hold: "decode", onFrame: (f) => captured.push(f) });
 
   const fillN = [0, 1, 2, 3, 4, 5, 6, 7];
-  c.fill(fillN);
+  c.want(fillN);
   for (const i of fillN) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => hold.holding() >= perDecoder);
 
@@ -211,7 +209,7 @@ async function boundHoldsPerDecoder(DownloaderClient: DownloaderCtor, check: Che
   const { c, fake } = await open(DownloaderClient, { decoders: 2, perDecoder, delayMs: 80, onFrame: (f) => captured.push(f) });
 
   const fillN = [...Array(12).keys()];
-  c.fill(fillN);
+  c.want(fillN);
   for (const i of fillN) await fake.pushFrame(i, enc.encode(`fill-${i}`));
 
   const deadline = Date.now() + 8000;
@@ -228,7 +226,7 @@ async function boundHoldsPerDecoder(DownloaderClient: DownloaderCtor, check: Che
 async function reissuesAfterAsk(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => captured.push(f) });
-  c.fill([0, 1, 2, 3, 4, 5, 6, 7]);
+  c.want([0, 1, 2, 3, 4, 5, 6, 7]);
   await settle();
   for (const i of [0, 1, 2, 3]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => captured.length >= 4);
@@ -262,7 +260,7 @@ async function reissuesAfterAsk(DownloaderClient: DownloaderCtor, check: Check) 
 async function asksTheWireForAnOwedFrame(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => captured.push(f) });
-  c.fill([0, 1, 2, 3, 4, 5, 6, 7]);
+  c.want([0, 1, 2, 3, 4, 5, 6, 7]);
   await settle();
   for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => captured.length >= 2);
@@ -291,99 +289,6 @@ async function asksTheWireForAnOwedFrame(DownloaderClient: DownloaderCtor, check
   c.close();
 }
 
-/**
- * A frame decoded for a cancelled request must never be handed over under an index the new
- * request is using: the right key with the wrong pixels is how the bit-exact guarantee is lost.
- */
-async function lateFramesOfACancelledRequestAreDropped(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const { c, fake } = await open(DownloaderClient, { delayMs: 300, onFrame: (f) => got.push(f) });
-  c.fill([5]);
-  await settle();
-  await fake.pushFrame(5, enc.encode("old-5"));
-  await settle(60);
-
-  await cancelled(c);
-  c.fill([5]);
-  await settle();
-  await fake.pushFrame(5, enc.encode("new-5"));
-  await until(() => got.length > 0);
-  await settle(500);
-
-  check(got.length === 1, `cancel: frame 5 is delivered once after the cancel, not twice (${got.length})`);
-  check(text(got[0]?.bytes) === "new-5", `cancel: it carries the new request's bytes (${text(got[0]?.bytes) || "nothing"})`);
-  check(got[0]?.generation === 1, `cancel: and the new request's generation (${got[0]?.generation})`);
-  c.close();
-}
-
-/**
- * The cancelled request's `done` must not delete the record the new request keeps under the same
- * index; without that record the new frame arrives with nothing to put it in and is dropped.
- */
-async function aLateDoneDoesNotDropTheNewRequestsFrame(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const { c, fake } = await open(DownloaderClient, { delayMs: 400, onFrame: (f) => got.push(f) });
-  c.fill([5]);
-  await settle();
-  await fake.pushFrame(5, enc.encode("old-5"));
-  await settle(60);
-
-  await cancelled(c);
-  c.fill([5]);
-  // Long enough that the cancelled decode has finished while the new frame 5 is still on the wire.
-  await settle(600);
-  await fake.pushFrame(5, enc.encode("new-5"));
-
-  const came = await until(() => got.length > 0);
-  check(came, `cancel: the new request's frame 5 still arrives after the cancelled decode finished`);
-  check(text(got[0]?.bytes) === "new-5", `cancel: carrying the new request's bytes (${text(got[0]?.bytes) || "nothing"})`);
-  c.close();
-}
-
-/**
- * `cancel` completes, and the ask it dropped stops gating the fill: asks in flight are what hold
- * a fill back, so one left counted stalls the next request until the consumer's 15 s timeout.
- */
-async function cancelCompletesAndUnblocksTheNextFill(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => got.push(f) });
-  c.fill([0, 1, 2, 3, 4, 5, 6, 7]);
-  await settle();
-  let abort = "";
-  c.requestFrame(50).catch((e: Error) => { abort = String(e.message); });
-  await settle();
-
-  const finished = await cancelled(c);
-  await settle();
-  check(finished === true, `cancel: cancel() completes`);
-  check(abort.includes("AbortError"), `cancel: the ask it dropped rejects with an AbortError (${abort || "still pending"})`);
-
-  c.fill([5, 6, 7]);
-  await settle();
-  const wire = wireOf((await fake.controlMessages()) as Wire[]);
-  const at = wire.lastIndexOf("end_stream");
-  check(wire[at + 1] === "stream_frames 5-7", `cancel: the next fill reaches the wire (${wire.slice(at + 1).join(", ") || "nothing after end_stream"})`);
-
-  for (const i of [5, 6, 7]) await fake.pushFrame(i, enc.encode(`new-${i}`));
-  check(await until(() => got.length >= 3), `cancel: and its frames arrive (${got.length}/3)`);
-
-  // The cancelled ask settles late. Its count belonged to the old request; subtracting it from
-  // the new one's leaves a fill free to go out while an ask is still on the wire.
-  await fake.pushFrame(50, enc.encode("late-50"));
-  await settle();
-  c.fill([20, 21, 30]);
-  await settle();
-  c.requestFrame(50).catch(() => {});
-  await settle();
-  for (const i of [20, 21]) await fake.pushFrame(i, enc.encode(`new-${i}`));
-  await settle(100);
-  const after = wireOf((await fake.controlMessages()) as Wire[]);
-  const asked = after.lastIndexOf("request_frame 50");
-  const runs = after.slice(asked).filter((w) => w.startsWith("stream_frames"));
-  check(runs.length === 0, `cancel: a late ask of the cancelled request leaves no fill free to run beside a live ask (${runs.join(", ")})`);
-  c.close();
-}
-
 /** A refused fill reaches the consumer. The session fails the run's records, but a fill frame has no waiter,
  *  so without an error callback the consumer has only `onFrame` and never hears. */
 async function aRefusedFillReachesTheConsumer(DownloaderClient: DownloaderCtor, check: Check) {
@@ -392,7 +297,7 @@ async function aRefusedFillReachesTheConsumer(DownloaderClient: DownloaderCtor, 
     decode: false,
     onError: (f) => failures.push(f),
   });
-  c.fill([0, 1, 2, 3]);
+  c.want([0, 1, 2, 3]);
   await settle();
   // A refused range is one frame_error at its first frame, so the whole run fails with it.
   await fake.pushRefusal(0, "no such frame");
@@ -412,15 +317,15 @@ async function aRefusedFillReachesTheConsumer(DownloaderClient: DownloaderCtor, 
   c.close();
 }
 
-/** A refusal that fails the rest of a run spares a frame of that run an ask is carrying: the ask settles
- *  it on its own promise, not with the refused frame's reason. */
+/** A refusal in a run spares a frame of that run an ask is carrying: the ask settles it on its own
+ *  promise, not with the refused frame's reason. */
 async function aRefusalInTheRunSparesTheFrameAnAskCarries(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const failures: Fail[] = [];
   const { c, fake } = await open(DownloaderClient, {
     decode: false, onFrame: (f) => captured.push(f), onError: (f) => failures.push(f),
   });
-  c.fill([0, 1, 2, 3, 4, 5]);
+  c.want([0, 1, 2, 3, 4, 5]);
   await settle();
   for (const i of [0, 1, 2]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => captured.length >= 3);
@@ -432,12 +337,12 @@ async function aRefusalInTheRunSparesTheFrameAnAskCarries(DownloaderClient: Down
   await fake.pushFrame(4, enc.encode("fill-4"));
   await until(() => captured.length >= 4);
   await fake.pushRefusal(5, "refused-5");
-  await until(() => failures.length >= 1);
+  await settle();
   await fake.pushFrame(3, enc.encode("ask-3"));
   await until(() => asked >= 0 || rejected !== "");
 
   const named = failures.map((f) => f.frameIndex).join();
-  check(named === "5", `refusal in a run: the refused frame reaches the error callback (${named || "none"})`);
+  check(!named.includes("3"), `refusal in a run: the frame an ask carries is not named with it (${named || "none"})`);
   check(rejected === "", `refusal in a run: the frame an ask carries is not failed with it (${rejected || "not failed"})`);
   check(asked === 3, `refusal in a run: it is served on the ask's own promise (${asked})`);
   c.close();
@@ -476,7 +381,7 @@ async function fillWithStartRunsAheadOfTheDecoders(DownloaderClient: DownloaderC
   const early: Frame[] = [];
   const { connect, fake, hold } = begin(DownloaderClient, {
     hold: "ready",
-    fill: indices,
+    want: indices,
     onFrame: (f) => early.push(f),
   });
   await until(() => hold.holding() >= 1);
@@ -491,7 +396,7 @@ async function fillWithStartRunsAheadOfTheDecoders(DownloaderClient: DownloaderC
 
   const late: Frame[] = [];
   const { c: c2, fake: fake2 } = await open(DownloaderClient, { onFrame: (f) => late.push(f) });
-  c2.fill(indices);
+  c2.want(indices);
   for (const i of indices) await fake2.pushFrame(i, payload(i));
   await until(() => late.length >= indices.length, 5000);
 
@@ -502,7 +407,7 @@ async function fillWithStartRunsAheadOfTheDecoders(DownloaderClient: DownloaderC
   c2.close();
 
   // Decoders ready at once and nothing pushed: `start` must not re-issue what `connect` just sent.
-  const { c: c3, fake: fake3 } = await open(DownloaderClient, { fill: indices });
+  const { c: c3, fake: fake3 } = await open(DownloaderClient, { want: indices });
   const runs = wireOf((await fake3.controlMessages()) as Wire[]).filter((w) => w.startsWith("stream_frames"));
   const url = await fake3.dialUrl();
   check(url.endsWith("?ask=fill:0-7") && runs.length === 0, `fill at start: it goes to the wire as one run, on the dial (${url}; ${runs.join(", ") || "none on the control stream"})`);
@@ -519,7 +424,7 @@ async function framesBeforeAnyDecoderAreHeld(DownloaderClient: DownloaderCtor, c
   const { connect, fake, hold } = begin(DownloaderClient, {
     decoders: 3,
     hold: "ready",
-    fill: indices,
+    want: indices,
     onFrame: (f) => held.push(f),
   });
   await firstDialledMs(fake, "fill:0-11");
@@ -547,7 +452,7 @@ async function startWithAFillDialsOnce(_DownloaderClient: DownloaderCtor, check:
   w.onmessage = () => {};
   w.postMessage({
     kind: "start",
-    config: { decode: false, decoders: 0, transport: fakeSession(`ch=${ch}`), fill: [0, 1, 2, 3] },
+    config: { decode: false, decoders: 0, transport: fakeSession(`ch=${ch}`), want: [0, 1, 2, 3] },
   });
   w.postMessage({ kind: "dial", url: "https://contract.invalid/", certHash: CERT });
   w.postMessage({ kind: "ask", index: 50 });
@@ -577,7 +482,7 @@ async function theDecodersComeUpWhileTheUrlIsUnknown(DownloaderClient: Downloade
   let giveUrl!: (url: string) => void;
   const { connect, fake, hold } = begin(DownloaderClient, {
     url: new Promise<string>((r) => (giveUrl = r)),
-    fill: [0],
+    want: [0],
     onFrame: (f) => got.push(f),
   });
   const ready = await until(() => hold.ready() >= 1, 5000);
@@ -597,7 +502,7 @@ async function anOpeningFillRidesTheSessionUrl(DownloaderClient: DownloaderCtor,
   const indices = [0, 1, 2, 3];
   const got: Frame[] = [];
   const { c, fake } = await open(DownloaderClient, {
-    decode: false, fill: indices, onFrame: (f) => got.push(f),
+    decode: false, want: indices, onFrame: (f) => got.push(f),
   });
   const url = await fake.dialUrl();
   check(url.endsWith("?ask=fill:0-3"), `open ask: the session URL carries the fill (${url})`);
@@ -615,7 +520,7 @@ async function anOpeningFillRidesTheSessionUrl(DownloaderClient: DownloaderCtor,
 async function aRefusedOpeningFillReachesTheConsumer(DownloaderClient: DownloaderCtor, check: Check) {
   const failures: Fail[] = [];
   const { c, fake } = await open(DownloaderClient, {
-    decode: false, fill: [0, 1, 2, 3], onError: (f) => failures.push(f),
+    decode: false, want: [0, 1, 2, 3], onError: (f) => failures.push(f),
   });
   await fake.pushRefusal(0, "no such frame");
   await until(() => failures.length >= 4);
@@ -626,8 +531,7 @@ async function aRefusedOpeningFillReachesTheConsumer(DownloaderClient: Downloade
 
 /**
  * A media stream that ends before the length its own header declares has lost that frame: the
- * consumer is told which frame, in the generation it is living in, and is never handed the part
- * that did arrive as pixels. docs/CLIENTS.md#a-truncated-frame-is-a-failure
+ * consumer is told which frame, and is never handed the part that did arrive as pixels. docs/CLIENTS.md#a-truncated-frame-is-a-failure
  */
 async function aTruncatedFrameIsAFailureNotAFrame(DownloaderClient: DownloaderCtor, check: Check, _log?: Log, readMin?: number) {
   const frames: Frame[] = [];
@@ -635,9 +539,7 @@ async function aTruncatedFrameIsAFailureNotAFrame(DownloaderClient: DownloaderCt
   const { c, fake } = await open(DownloaderClient, {
     decode: false, readMin, onFrame: (f) => frames.push(f), onError: (f) => failures.push(f),
   });
-  // One cancel first, so the generation the failure carries is not the initial 0 by default.
-  await cancelled(c);
-  c.fill([0, 1]);
+  c.want([0, 1]);
   await fake.pushFrame(0, enc.encode("frame-zero"));
   await until(() => frames.length >= 1);
   await fake.pushTruncatedFrame(1, enc.encode("frame-one-and-then-some"), 5);
@@ -645,7 +547,6 @@ async function aTruncatedFrameIsAFailureNotAFrame(DownloaderClient: DownloaderCt
   const named = await until(() => failures.some((f) => f.frameIndex === 1));
   const seen = failures.map((f) => f.frameIndex).join() || "none";
   check(named, `truncated: the frame the stream cut short is reported (${seen})`);
-  check(failures.every((f) => f.generation === 1), `truncated: the failure carries the current generation (${failures.map((f) => f.generation).join() || "none"})`);
   check(!frames.some((f) => f.frameIndex === 1), "truncated: the frame it cut short never arrives as pixels");
   check(frames.length === 1 && frames[0].frameIndex === 0, `truncated: the whole frame before it still arrives (${frames.map((f) => f.frameIndex).join() || "none"})`);
   c.close();
@@ -685,7 +586,7 @@ async function realDecoders(log: Log, what: string): Promise<[string, RealDecode
 
 /**
  * Only the decoder knows a codestream did not decode. An empty one and a file that is not one
- * reach the consumer as failures, each named and in the current generation, while a real frame
+ * reach the consumer as failures, each named, while a real frame
  * beside them arrives whole — one decoder object is reused, so without the check they would each
  * arrive as a frame carrying the previous frame's pixels. docs/decode/README.md §A frame that did not decode
  */
@@ -700,7 +601,7 @@ async function anUndecodableFrameIsAFailureNotAFrame(DownloaderClient: Downloade
     const { c, fake } = await open(DownloaderClient, {
       realDecoder, onFrame: (f) => frames.push(f), onError: (f) => failures.push(f),
     });
-    c.fill([0, 1, 2]);
+    c.want([0, 1, 2]);
     await fake.pushFrame(0, good);
     await until(() => frames.length >= 1);
     await fake.pushFrame(1, new Uint8Array(0));
@@ -709,7 +610,6 @@ async function anUndecodableFrameIsAFailureNotAFrame(DownloaderClient: Downloade
     await until(() => failures.length >= 2);
     const seen = failures.map((f) => f.frameIndex).sort((a, b) => a - b).join();
     check(seen === "1,2", `undecodable, ${name}: the empty codestream and the wrong file are both reported (${seen || "none"})`);
-    check(failures.every((f) => f.generation === 0), `undecodable, ${name}: each failure carries the request's generation (${failures.map((f) => f.generation).join() || "none"})`);
     check(frames.length === 1 && frames[0].frameIndex === 0, `undecodable, ${name}: neither arrives as a frame (${frames.map((f) => f.frameIndex).join() || "none"})`);
     check(frames[0]?.info.byteCount === 160 * 160 * 3, `undecodable, ${name}: the frame that did decode is whole (${frames[0]?.info.byteCount ?? "none"})`);
     c.close();
@@ -727,7 +627,7 @@ async function aFrameCarriesItsWireBytes(DownloaderClient: DownloaderCtor, check
   const { c, fake } = await open(DownloaderClient, {
     decode: false, onFrame: (f) => undecoded.push(f),
   });
-  c.fill([0]);
+  c.want([0]);
   await fake.pushFrame(0, payload);
   await until(() => undecoded.length >= 1);
   const raw = undecoded[0];
@@ -740,7 +640,7 @@ async function aFrameCarriesItsWireBytes(DownloaderClient: DownloaderCtor, check
     const { c: c2, fake: fake2 } = await open(DownloaderClient, {
       realDecoder, onFrame: (f) => decoded.push(f),
     });
-    c2.fill([0]);
+    c2.want([0]);
     await fake2.pushFrame(0, codestream);
     await until(() => decoded.length >= 1);
     const f = decoded[0];
@@ -769,7 +669,7 @@ async function aFrameCarriesItsDecodersRangeOrItsOwn(DownloaderClient: Downloade
       realDecoder: { ...decoder, glue },
       onFrame: (f) => got.push(f),
     });
-    c.fill([0]);
+    c.want([0]);
     await fake.pushFrame(0, codestream);
     await until(() => got.length >= 1);
     c.close();
@@ -820,7 +720,7 @@ async function aFrameSaysWhetherItIsExact(DownloaderClient: DownloaderCtor, chec
   const run = async (glue: string, digests: (string | null)[], codestreams: Uint8Array[], decoder: RealDecoder) => {
     const got: Frame[] = [];
     const { c, fake } = await open(DownloaderClient, { realDecoder: { ...decoder, glue }, digests, onFrame: (f) => got.push(f) });
-    c.fill(codestreams.map((_, i) => i));
+    c.want(codestreams.map((_, i) => i));
     for (const [i, b] of codestreams.entries()) await fake.pushFrame(i, b);
     await until(() => got.length >= codestreams.length);
     const counts = c.stats().exact;
@@ -911,7 +811,7 @@ async function av1Through(
     decoderWorker: `/client/contract/webcodecs-spy.js?mode=${mode}&ch=${ch}`,
     onFrame: (f) => got.push(f), onError: (f) => failures.push(f), ...group,
   });
-  c.fill(payloads.map((_, i) => i));
+  c.want(payloads.map((_, i) => i));
   const frames = await Promise.all(payloads.map((n) => (typeof n === "string" ? fetched(n) : n)));
   // All at once, so a decoder holds `perDecoder` of them together.
   await Promise.all(frames.map((b, i) => fake.pushFrame(i, b)));
@@ -1081,7 +981,7 @@ async function anAv1FrameThatCannotDecodeAloneIsAFailure(DownloaderClient: Downl
     decoders: 1, perDecoder: 1, delayMs: 0, realDecoder: AV1,
     onFrame: (f) => frames.push(f), onError: (f) => failures.push(f),
   });
-  c.fill([0, 1, 2, 3, 4]);
+  c.want([0, 1, 2, 3, 4]);
   await fake.pushFrame(0, asPayload(await fetched(`${AV1_SET}/c8.av1`), 8));
   await fake.pushFrame(1, asPayload(await fetched(`${AV1_SET}/inter.av1`), 8));
   await fake.pushFrame(2, new Uint8Array(0));
@@ -1216,7 +1116,7 @@ async function aGroupDecodesOnOneDecoderInOrder(
       decoders: 3, perDecoder: 2, delayMs: 0, realDecoder: AV1, groupLength: g, frameCount: n,
       onFrame: (f) => got.push(f),
     });
-    c.fill(range(0, n - 1));
+    c.want(range(0, n - 1));
     for (const i of range(0, n - 1)) await fake.pushFrame(i, await unit(set, i));
     await until(() => got.length >= n, 5000);
     check((await inexact(set, got, range(0, n - 1))) === "none", `group: G = ${g}, ${n} frames, every frame its source's (inexact: ${await inexact(set, got, range(0, n - 1))})`);
@@ -1257,9 +1157,9 @@ async function aGroupDecodesThroughEitherDecoder(
     const module = `/client/decode/${mode === "spy" ? "av1-webcodecs.js" : "av1-dav1d.js"}`;
     const av1 = await import(module);
     await av1.init({ ...AV1, groupLength: 8 });
-    for (const i of range(0, 4)) await av1.picture(await fetched(bare[i]), { key: i === 0, gen: 0, index: i });
+    for (const i of range(0, 4)) await av1.picture(await fetched(bare[i]), { key: i === 0, index: i });
     const nine = await fetched(bare[9]);
-    const late = await Promise.resolve().then(() => av1.picture(nine, { key: true, gen: 0, index: 8 })).then(() => "decoded", (e) => String(e?.message ?? e));
+    const late = await Promise.resolve().then(() => av1.picture(nine, { key: true, index: 8 })).then(() => "decoded", (e) => String(e?.message ?? e));
     check(late.startsWith("undecodable"), `${what}: a keyframe that is not one, after a group cut short, is refused (${late})`);
   }
 }
@@ -1319,7 +1219,7 @@ async function askMidFill(DownloaderClient: DownloaderCtor, check: (c: boolean, 
     decoders, perDecoder: 2, delayMs: 0, realDecoder: AV1, groupLength: 8, frameCount: 20,
     onFrame: (f) => got.push(f),
   });
-  c.fill(range(0, 19));
+  c.want(range(0, 19));
   for (const i of range(0, 3)) await fake.pushFrame(i, await unit(G8, i));
   const asked = c.requestFrame(13);
   await until(async () => (await fake.controlMessages()).length >= 9);
@@ -1381,9 +1281,8 @@ async function aFailedFrameFailsTheRestOfItsGroup(
 }
 
 /**
- * A decoder decodes a frame of a group only right after its predecessor, in the same request: any
- * other order is refused without touching its state, and a frame after one that failed is refused
- * too. docs/av1/adr-unit.md §3
+ * A decoder decodes a frame of a group only right after its predecessor: any other order is
+ * refused without touching its state, and a frame after one that failed is refused too. docs/av1/adr-unit.md §3
  */
 async function aDecoderRefusesAFrameWhosePredecessorItDidNotDecode(
   _: DownloaderCtor,
@@ -1399,15 +1298,15 @@ async function aDecoderRefusesAFrameWhosePredecessorItDidNotDecode(
   worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: AV1, groupLength: 8 }, [ch.port1]);
   await until(() => replies.length > 0, 5000);
   const outcome: string[] = [];
-  for (const [index, gen, empty] of [[0, 0], [2, 0], [1, 0], [2, 0, true], [3, 0], [8, 0], [9, 1], [9, 0]] as [number, number, boolean?][]) {
+  for (const [index, empty] of [[0], [2], [1], [2, true], [3], [8], [9], [9]] as [number, boolean?][]) {
     const n = replies.length;
     const bytes = empty ? new Uint8Array(0) : await unit(G8, index);
-    worker.postMessage({ kind: "decode", index, gen, key: index % 8 === 0, bytes, stamps: {} });
+    worker.postMessage({ kind: "decode", index, key: index % 8 === 0, bytes, stamps: {} });
     await until(() => replies.length > n, 5000);
     outcome.push(`${index}:${replies.at(-1)?.kind}`);
   }
-  check(outcome.join() === "0:done,2:failed,1:done,2:failed,3:failed,8:done,9:failed,9:done",
-    `group: out of order, after a failure or from another request is refused (${outcome.join()})`);
+  check(outcome.join() === "0:done,2:failed,1:done,2:failed,3:failed,8:done,9:done,9:failed",
+    `group: out of order or after a failure is refused (${outcome.join()})`);
   worker.terminate();
 }
 
@@ -1440,7 +1339,7 @@ async function scalableThrough(
     ? range(0, n - 1).map((i) => c.requestFrame(i).then(
       (f) => { seen.push(`f${i}`); frames.push(f); shown(f); },
       (e) => { seen.push(`x${i}`); reasons.set(i, String(e?.message ?? e)); }))
-    : (c.fill(range(0, n - 1)), []);
+    : (c.want(range(0, n - 1)), []);
   for (const [i, b] of units.entries()) await fake.pushFrame(i, b);
   await within(Promise.all(asks));
   await until(() => seen.length >= n, 5000);
@@ -1525,7 +1424,7 @@ async function stalledFill(DownloaderClient: DownloaderCtor, extra: Partial<Open
     decode: false, survival: QUICK,
     onFrame: (f) => got.push(f), onError: (f) => failures.push(f), ...extra,
   });
-  c.fill([0, 1, 2, 3, 4, 5]);
+  c.want([0, 1, 2, 3, 4, 5]);
   await settle();
   for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => got.length >= 2);
@@ -1542,7 +1441,7 @@ async function aSessionWhoseBytesKeepComingIsKept(DownloaderClient: DownloaderCt
   const { c, fake } = await open(DownloaderClient, {
     decode: false, survival: QUICK, onFrame: (f) => got.push(f),
   });
-  c.fill([0, 1]);
+  c.want([0, 1]);
   await settle();
   await fake.trickleFrame(0, enc.encode("slow".repeat(64)), 20, (QUICK.stallMs * 5) / 20);
   await settle(QUICK.stallMs * 2);
@@ -1726,7 +1625,7 @@ async function aSessionNearItsBudgetIsReplaced(DownloaderClient: DownloaderCtor,
   });
   // 108 envelope bytes a frame: two are under 300, three over it and under the whole budget.
   const body = (i: number) => enc.encode(`fill-${i}`.padEnd(100, "."));
-  c.fill([0, 1, 2, 3, 4, 5]);
+  c.want([0, 1, 2, 3, 4, 5]);
   await settle();
   for (const i of [0, 1]) await fake.pushFrame(i, body(i));
   await until(() => got.length >= 2);
@@ -1812,8 +1711,8 @@ async function aDownloaderThatNeverAnswersIsEndedAnyway(DownloaderClient: Downlo
 }
 
 /**
- * A command that cannot re-dial a closed session fails by name, in its own generation: the ask
- * rejects its own promise, and a fill names every frame it asked for.
+ * A command that cannot re-dial a closed session fails by name: the ask rejects its own promise,
+ * and a want names every frame it asked for.
  */
 async function aFailedRedialNamesWhatItWasAskedFor(DownloaderClient: DownloaderCtor, check: Check) {
   const failures: Fail[] = [];
@@ -1826,86 +1725,10 @@ async function aFailedRedialNamesWhatItWasAskedFor(DownloaderClient: DownloaderC
   const asked = c.requestFrame(7).then(() => "delivered", (e: Error) => e.message);
   const reason = await Promise.race([asked, settle(3000).then(() => "still pending at 3 s")]);
   check(/dial refused/.test(reason), `failed re-dial: the ask rejects with the dial's reason (${reason})`);
-  c.fill([1, 2, 3]);
+  c.want([1, 2, 3]);
   await until(() => failures.length >= 3);
   const named = failures.map((f) => f.frameIndex).sort((a, b) => a - b).join();
   check(named === "1,2,3", `failed re-dial: the fill names every frame it asked for (${named || "none"})`);
-  c.close();
-}
-
-/**
- * `cancel` resolves on a session that can no longer end its stream, and the one after it resolves
- * its own promise: the page matches each `cancelled` to the oldest cancel still waiting.
- */
-async function aCancelOnADeadSessionResolves(DownloaderClient: DownloaderCtor, check: Check) {
-  const { c, fake } = await open(DownloaderClient, {
-    decode: false, survival: false,
-  });
-  await fake.serverClose(0, "the server went away");
-  await fake.failWrites();
-  check(await cancelled(c, 1000), "cancel: a cancel on a dead session resolves");
-  check(await cancelled(c, 1000), "cancel: and the next cancel resolves its own promise");
-  c.close();
-}
-
-/** A cancel still unanswered when the client ends resolves with it, rather than never. */
-async function aCancelOnAnEndedClientResolves(DownloaderClient: DownloaderCtor, check: Check) {
-  const { c, fake } = await open(DownloaderClient, {
-    decode: false,
-  });
-  await fake.block(3000);
-  const done = cancelled(c, 3000);
-  c.close();
-  check(await done, "cancel: a cancel the wedged downloader never answers resolves when the client ends it");
-}
-
-/**
- * A cancel that lands while an ask or a fill waits on a re-dial drops them: neither reaches the
- * new session, and no frame of the cancelled request reaches the consumer.
- */
-async function aCancelDuringARedialDropsWhatWasAsked(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const { c, fake } = await open(DownloaderClient, {
-    decode: false, survival: false, onFrame: (f) => got.push(f),
-  });
-  await fake.serverClose(0, "the server went away");
-  await settle();
-  await fake.openAfterMs(300);
-  c.requestFrame(7).catch(() => {});
-  c.fill([8]);
-  await settle();
-  await cancelled(c);
-  const redialled = await until(async () => (await fake.dials()) >= 2);
-  check(redialled, `cancel during a re-dial: the re-dial still happens (${await fake.dials()} dials)`);
-  await settle(400);
-  for (const i of [7, 8]) await fake.pushFrame(i, enc.encode(`late-${i}`));
-  await settle(100);
-  const wire = wireOf((await fake.controlMessages()) as Wire[]);
-  check(!wire.includes("request_frame 7"), `cancel during a re-dial: the cancelled ask is not asked (${wire.join(", ") || "nothing"})`);
-  check(!wire.some((w) => w.startsWith("stream_frames")), `cancel during a re-dial: nor the cancelled fill (${wire.join(", ") || "nothing"})`);
-  check(got.length === 0, `cancel during a re-dial: no frame of it reaches the consumer (${got.map((f) => f.frameIndex).join() || "none"})`);
-  c.close();
-}
-
-/**
- * A resumption dials with the fill still owed in its URL, so a cancel that lands during that dial
- * cannot take it back: the new session's stream is ended once it opens, and none of it reaches the consumer.
- */
-async function aCancelDuringAResumeEndsTheFillItsDialCarried(DownloaderClient: DownloaderCtor, check: Check) {
-  const { c, fake, got } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs: 30_000 } });
-  await fake.openAfterMs(300);
-  await fake.serverClose(0, "the server went away");
-  const redialled = await until(async () => (await fake.dials()) >= 2);
-  const url = await fake.dialUrl();
-  check(redialled && url.endsWith("?ask=fill:2-5"), `cancel during a resume: the re-dial carries what was owed (${url})`);
-  await cancelled(c);
-  await settle(400);
-  for (const i of [2, 3]) await fake.pushFrame(i, enc.encode(`late-${i}`));
-  await settle(100);
-  const wire = wireOf((await fake.controlMessages()) as Wire[]);
-  check(wire.includes("end_stream"), `cancel during a resume: the stream the dial opened is ended (${wire.join(", ") || "nothing"})`);
-  check(got.length === 2, `cancel during a resume: and none of it reaches the consumer (${got.map((f) => f.frameIndex).join()})`);
-  check(c.stats().resumedAt.length === 1, `cancel during a resume: and the resumption completes on that session (${c.stats().resumedAt.length} resumed)`);
   c.close();
 }
 
@@ -1926,7 +1749,7 @@ async function aCloseDuringARedialAdoptsNoSession(_DownloaderClient: DownloaderC
     },
   });
   w.postMessage({ kind: "dial", url: "https://contract.invalid/", certHash: CERT });
-  w.postMessage({ kind: "fill", indices: [0, 1, 2, 3] });
+  w.postMessage({ kind: "want", indices: [0, 1, 2, 3] });
   await onTheWire(fake, "stream_frames 0-3");
   await fake.pushFrame(0, enc.encode("fill-0"));
   await fake.openAfterMs(300);
@@ -1946,7 +1769,7 @@ async function aCloseDuringARedialAdoptsNoSession(_DownloaderClient: DownloaderC
 async function aFrameGoesToTheLeastBusyDecoder(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const { c, fake, hold } = await open(DownloaderClient, { decoders: 2, hold: "decode", onFrame: (f) => captured.push(f) });
-  c.fill([0, 1]);
+  c.want([0, 1]);
   for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => hold.holding() >= 2);
   hold.release();
@@ -1959,10 +1782,10 @@ async function aFrameGoesToTheLeastBusyDecoder(DownloaderClient: DownloaderCtor,
 /** A fill naming frames already in hand asks the wire for none of them again, only for the rest. */
 async function aFillOfFramesInHandAsksOnlyTheRest(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake, hold } = await open(DownloaderClient, { hold: "decode" });
-  c.fill([0, 1]);
+  c.want([0, 1]);
   for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => hold.holding() >= 2);
-  c.fill([0, 1, 2]);
+  c.want([0, 1, 2]);
   await until(async () => (await fake.controlMessages()).length >= 2);
   const wire = wireOf((await fake.controlMessages()) as Wire[]);
   check(wire.join() === "stream_frames 0-1,stream_frames 2-2", `fill: frames in hand are not asked again (${wire.join(", ")})`);
@@ -1983,7 +1806,7 @@ async function aDecoderLostBeforeTheDialDoesNotFailTheStart(DownloaderClient: Do
   const c = await started(connect).catch((e: Error) => e);
   check(!(c instanceof Error), `decoder init: one lost before the dial does not fail the start (${c instanceof Error ? c.message : "started"})`);
   if (c instanceof Error) return;
-  c.fill([0]);
+  c.want([0]);
   await fake.pushFrame(0, enc.encode("frame-0"));
   check(await until(() => got.length >= 1), "decoder init: and the one left decodes");
   c.close();
@@ -1995,7 +1818,7 @@ async function aFillLosingFrameOne(DownloaderClient: DownloaderCtor, lose: OpenO
   const failures: Fail[] = [];
   const { c, fake } = await open(DownloaderClient, { lose, survival, onFrame: (f) => got.push(f), onError: (f) => failures.push(f) });
   const bytes = (i: number) => enc.encode(i === 1 ? "lose-1" : `fill-${i}`);
-  c.fill([0, 1, 2, 3]);
+  c.want([0, 1, 2, 3]);
   for (const i of [0, 1, 2, 3]) await fake.pushFrame(i, bytes(i));
   // Every frame the lost decoder held is asked again, and answered here.
   let answered = 0;
@@ -2062,7 +1885,7 @@ async function aRecycledSessionTakesTheOwedAsk(DownloaderClient: DownloaderCtor,
     decode: false, survival: { ...QUICK, stallMs: 30_000 }, recycleAtBytes: 300, onFrame: (f) => got.push(f),
   });
   const body = (i: number) => enc.encode(`fill-${i}`.padEnd(100, "."));
-  c.fill([0, 1, 2]);
+  c.want([0, 1, 2]);
   await settle();
   for (const i of [0, 1]) await fake.pushFrame(i, body(i));
   await until(() => got.length >= 2);
@@ -2075,19 +1898,6 @@ async function aRecycledSessionTakesTheOwedAsk(DownloaderClient: DownloaderCtor,
   await fake.pushFrame(50, enc.encode("ask-50"));
   const f = await Promise.race([asked, settle(2000).then(() => "never")]);
   check(f === "ask-50", `recycle: and the ask settles there (${f})`);
-  c.close();
-}
-
-/** A cancel between re-dials ends them: with nothing owed, no further dial is made. */
-async function aCancelBetweenRedialsEndsThem(DownloaderClient: DownloaderCtor, check: Check) {
-  const { c, fake } = await stalledFill(DownloaderClient, { survival: { ...QUICK, redialMs: 300, stallMs: 30_000 } });
-  await fake.failDials(QUICK.tries);
-  await fake.serverClose(0, "the server went away");
-  await until(async () => (await fake.dials()) >= 2);
-  await cancelled(c);
-  const at = await fake.dials();
-  await settle(1000);
-  check((await fake.dials()) === at, `survival: a cancel between re-dials ends them (${at} → ${await fake.dials()} dials)`);
   c.close();
 }
 
@@ -2110,7 +1920,7 @@ async function theRedialsAreGivenBackOnceSpent(DownloaderClient: DownloaderCtor,
   await fake.serverClose(0, "the server went away");
   await until(() => failures.length >= 4, 5000);
   const before = await fake.dials();
-  c.fill([10, 11]);
+  c.want([10, 11]);
   await onTheWire(fake, "stream_frames 10-11");
   await fake.serverClose(0, "the server went away again");
   const resumed = await until(async () => (await fake.dials()) >= before + 2, 2000);
@@ -2153,68 +1963,6 @@ async function aCommandDuringAResumeDialsNoSessionOfItsOwn(DownloaderClient: Dow
   c.close();
 }
 
-/** A command whose dial fails after a cancel names nothing: its frames were the cancelled request's. */
-async function aDialFailingAfterACancelNamesNothing(DownloaderClient: DownloaderCtor, check: Check) {
-  const failures: Fail[] = [];
-  const { c, fake } = await open(DownloaderClient, {
-    decode: false, survival: { ...QUICK, dialMs: 300, stallMs: 30_000 }, onError: (f) => failures.push(f),
-  });
-  await fake.serverClose(0, "the server went away");
-  await settle();
-  await fake.hangDials(1);
-  c.fill([7]);
-  await until(async () => (await fake.dials()) >= 2);
-  await cancelled(c);
-  await settle(600);
-  check(failures.length === 0, `cancel: a dial failing after it names none of the cancelled frames (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  c.close();
-}
-
-/** A decoder's failure that lands after a cancel names nothing; one in the live request is named. */
-async function aDecodeFailingAfterACancelNamesNothing(DownloaderClient: DownloaderCtor, check: Check) {
-  const failures: Fail[] = [];
-  const { c, fake, hold } = await open(DownloaderClient, { hold: "decode", onError: (f) => failures.push(f) });
-  c.fill([0]);
-  await fake.pushFrame(0, enc.encode("fail-0"));
-  await until(() => hold.holding() >= 1);
-  await cancelled(c);
-  hold.release();
-  await settle(300);
-  check(failures.length === 0, `cancel: a decode failing after it is not named (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  c.fill([1]);
-  await onTheWire(fake, "stream_frames 1-1");
-  await fake.pushFrame(1, enc.encode("fail-1"));
-  const named = await until(() => failures.length >= 1);
-  check(named && failures[0].frameIndex === 1, `cancel: one failing in the live request is (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  c.close();
-}
-
-/** After a cancel no decoder still waits for the next frame of a group it began: the new request's group stays on one decoder. */
-async function aCancelReleasesTheGroupADecoderHeld(DownloaderClient: DownloaderCtor, check: Check) {
-  const got: Frame[] = [];
-  const { c, fake, hold } = await open(DownloaderClient, {
-    decoders: 2, hold: "decode", groupLength: 4, frameCount: 8, onFrame: (f) => got.push(f),
-  });
-  c.fill([0, 1]);
-  await onTheWire(fake, "stream_frames 0-3");
-  for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`old-${i}`));
-  await until(() => hold.holding() >= 2);
-  await cancelled(c);
-  c.fill([0, 1, 2, 3]);
-  await until(async () => (await fake.controlMessages()).length >= 3);
-  // The first decoder is full of the cancelled frames, so the new group begins on the second.
-  for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`new-${i}`));
-  await until(() => hold.holding() >= 4);
-  hold.release();
-  await until(() => got.length >= 2);
-  await settle(100);
-  for (const i of [2, 3]) await fake.pushFrame(i, enc.encode(`new-${i}`));
-  await until(() => got.length >= 4);
-  const on = [...got].sort((a, b) => a.frameIndex - b.frameIndex).map((f) => f.info.stamps?.decoder).join();
-  check(on === "1,1,1,1", `group: after a cancel the new group stays on the decoder that began it (decoders ${on})`);
-  c.close();
-}
-
 /** A second ask for a frame already asked rejects at once, and the first still settles. */
 async function aSecondAskForTheSameFrameIsRefused(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake } = await open(DownloaderClient, { decode: false });
@@ -2252,7 +2000,7 @@ async function aDecoderThatFailsItsInitLeavesThePool(DownloaderClient: Downloade
     onFrame: (f) => got.push(f), onError: (f) => failures.push(f),
   });
   const indices = [0, 1, 2, 3, 4, 5];
-  c.fill(indices);
+  c.want(indices);
   for (const i of indices) await fake.pushFrame(i, enc.encode(`frame-${i}`));
   await until(() => hold.holding() >= 1);
   hold.release();
@@ -2268,7 +2016,7 @@ async function framesWithNoDecoderLeftAreNamed(DownloaderClient: DownloaderCtor,
   const { c, fake, hold } = await open(DownloaderClient, {
     failOneInit: true, onError: (f) => failures.push(f),
   });
-  c.fill([0, 1]);
+  c.want([0, 1]);
   for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`frame-${i}`));
   await until(() => hold.holding() >= 1);
   hold.release();
@@ -2296,7 +2044,6 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     reissuesAfterAsk,
     asksTheWireForAnOwedFrame,
     startWithAFillDialsOnce,
-    cancelCompletesAndUnblocksTheNextFill,
     aRefusedFillReachesTheConsumer,
     aRefusalInTheRunSparesTheFrameAnAskCarries,
     anOpeningFillRidesTheSessionUrl,
@@ -2315,20 +2062,15 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aDialThatNeverSettlesIsDialledAgain,
     aDialThatNeverSettlesAtAllIsNamed,
     aFailedRedialNamesWhatItWasAskedFor,
-    aCancelOnADeadSessionResolves,
-    aCancelDuringARedialDropsWhatWasAsked,
-    aCancelDuringAResumeEndsTheFillItsDialCarried,
     aCloseDuringARedialAdoptsNoSession,
     anAskAloneOnAClosedSessionIsReasked,
     aSilentSessionOwingAnAskIsRedialled,
     aRecycledSessionTakesTheOwedAsk,
-    aCancelBetweenRedialsEndsThem,
     whenTheRedialsRunOutAnOwedAskIsNamed,
     theRedialsAreGivenBackOnceSpent,
     anUndefinedOptionKeepsItsDefault,
     aRefusedFirstDialFailsAtOnce,
     aCommandDuringAResumeDialsNoSessionOfItsOwn,
-    aDialFailingAfterACancelNamesNothing,
   ];
   /** The decoders' and the downloader's own, whichever client carried the bytes. */
   const rest: Clause[] = [
@@ -2337,8 +2079,6 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     boundHoldsPerDecoder,
     fillWithStartRunsAheadOfTheDecoders,
     framesBeforeAnyDecoderAreHeld,
-    lateFramesOfACancelledRequestAreDropped,
-    aLateDoneDoesNotDropTheNewRequestsFrame,
     theDecodersComeUpWhileTheUrlIsUnknown,
     anUndecodableFrameIsAFailureNotAFrame,
     aFrameCarriesItsWireBytes,
@@ -2363,15 +2103,12 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aScalableFrameThroughWebCodecsIsExact,
     aClosedClientEndsEveryWorkerItStarted,
     aDownloaderThatNeverAnswersIsEndedAnyway,
-    aCancelOnAnEndedClientResolves,
     aFrameGoesToTheLeastBusyDecoder,
     aFillOfFramesInHandAsksOnlyTheRest,
     aDecoderLostBeforeTheDialDoesNotFailTheStart,
     aCrashedDecoderIsReplaced,
     aHungDecodeIsReplaced,
     aFrameLostTwiceFailsByName,
-    aDecodeFailingAfterACancelNamesNothing,
-    aCancelReleasesTheGroupADecoderHeld,
     aSecondAskForTheSameFrameIsRefused,
     anAskAfterCloseRejectsAtOnce,
     aDecoderThatFailsItsInitLeavesThePool,

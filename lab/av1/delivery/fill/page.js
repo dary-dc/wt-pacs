@@ -66,4 +66,4 @@ const client = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
   throw e;
 });
 issuedAt = at();
-client.fill([...Array(FILL).keys()]);
+client.want([...Array(FILL).keys()]);

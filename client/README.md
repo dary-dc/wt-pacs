@@ -10,7 +10,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | file | |
 | - | - |
 | `consumer.js` | the page side: one waiter per asked frame, so `stats` needs no round trip |
-| `downloader.js` | the worker: dial, per-frame records, the fill pushed one run at a time and re-issued after an ask, two-priority queue, dispatch, cancel |
+| `downloader.js` | the worker: dial, per-frame records, the fill pushed one run at a time and re-issued after an ask, two-priority queue, dispatch |
 | `downloader.test.mjs`, `consumer.test.mjs` | node: how many decoders a start makes; what `connect` refuses before a worker starts |
 | `ts/`, `wasm/` | the TypeScript transports and the WASM transport's crate ([`docs/CLIENTS.md`](../docs/CLIENTS.md)) |
 
@@ -461,12 +461,10 @@ connected without `wireBuffers` never retains, which is one buffer per frame —
 hands nothing back gets anyway. An undecoded frame (`decode: false`) is transferred to the page and
 never comes back, as before.
 
-**A request is a generation.** `cancel()` bumps it and returns a promise that resolves once the
-downloader has ended the stream and dropped that request's work; every frame and failure carries the
-generation it was made under, and anything older is dropped on the page rather than handed over
-under an index the new request is using. A refused *fill* frame has no waiter, so it reaches the
-consumer through `opts.onError({ frameIndex, reason, generation })` — a refused *asked* frame still
-rejects its own promise, and a refusal that fails the rest of a fill spares a frame an ask carries. [`ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The consumer.
+**A downloader serves one request for its life**, driven by `want` (the view) or `requestFrame` (the exact frame);
+nothing cancels it. A refused *wanted* frame has no waiter, so it reaches the
+consumer through `opts.onError({ frameIndex, reason, lost })` — a refused *asked* frame still
+rejects its own promise, and a refusal in a run spares a frame an ask carries. [`ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The consumer.
 
 **What a frame reports.** Beside the decoded `byteCount`, every frame message the decoder and the
 downloader post carries `wireBytes` — the codestream length the frame's envelope declared, which is
@@ -482,7 +480,7 @@ own envelope declares names the frame it lost and refuses it
 decoded buffer that is empty or shorter than the codestream's header declares is thrown, because one
 decoder object is reused and an undecodable frame otherwise comes back carrying the **previous**
 frame's pixels under the new index ([`docs/decode/README.md`](../docs/decode/README.md) §A frame
-that did not decode). Either way the consumer gets `onError({ frameIndex, reason, generation })` for
+that did not decode). Either way the consumer gets `onError({ frameIndex, reason, lost })` for
 a fill frame or a rejected promise for an asked one, so a fill that lost a frame cannot report
 itself complete. A session that **dies** mid-fill is the third way to lose a frame: the transport
 names every index the fill still owed, and — corrected 2026-09-22 — this worker resumes on that
@@ -518,8 +516,7 @@ platform trigger — `online`/`offline` and `navigator.connection` `change` in t
 clock: the last byte the transport delivered. **No byte for `stallMs` while frames are owed** and the
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
-nothing that arrived re-fetched and nothing re-decoded. The request's **generation does not move**:
-a resume is the same request, so the page's waiters and records stay valid and the only thing it is
+nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
 told is when each resume happened, as `stats().resumedAt`. `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`, where `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
@@ -578,15 +575,11 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
 | a recycled session is asked the owed asks | `aRecycledSessionTakesTheOwedAsk` | only the fill is re-issued |
-| a resume with nothing owed dials nothing | `aCancelBetweenRedialsEndsThem` | dials on |
 | spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
 | spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
-| a cancel forgets which decoder holds a group | `aCancelReleasesTheGroupADecoderHeld` | a stale decoder takes frame 2 |
-| a command's failure is named only in its request | `aDialFailingAfterACancelNamesNothing` | named after a cancel |
-| a decoder's failure is named only in its request | `aDecodeFailingAfterACancelNamesNothing` | named after a cancel |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
 | `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
 | `groupLength` a whole number ≥ 1; cross-origin isolation unless `decode: false` | `consumer.test.mjs` | not checked |
@@ -809,8 +802,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 **Its check**, `viewer/check.mjs`, takes a bundle (or `--url`, a host already running, whose `lab/` requests it answers
 from the checkout, in Chromium alone, since no image serves `lab/`). It serves the bundle, opens
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
-page itself runs the protocol after the fill: an ask of a delivered frame, a fill cancelled at once, then an ask
-after the cancel. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
+page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
 at once, then to the last twice. `--window v0` opens it with `?window=v0`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
