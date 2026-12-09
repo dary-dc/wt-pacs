@@ -23,8 +23,9 @@ rows in `lab/phone/` and `lab/scripts/`, and every claim of HOST-SERVER-STATS' R
   leave after the row. A gate step failing about one run in three would stop every later gate on `claude/release-v0`. Fix: the test
   now asserts the row within one packet and one MTU of the final counts (never above); the ADR's added clause says the same. After:
   **0 of 40** runs fail; mutants killed: `closed` never set, `sent_bytes` from datagrams, the close not awaited (the 10 s timeout),
-  `sent_bytes` 2 000 B short. On the server's own sessions the peer usually closes, and an endpoint that receives a close sends
-  nothing more (*theory*, RFC 9000 §10.2.2), so the product's rows are whole there.
+  `sent_bytes` 2 000 B short. On the server's own sessions the peer usually closes; RFC 9000 §10.2.2: "An endpoint that receives a
+  CONNECTION_CLOSE frame MAY send a single packet containing a CONNECTION_CLOSE frame before entering the draining state" and
+  "an endpoint in the draining state MUST NOT send any packets", so there too the row can miss one packet at most (*theory*).
 * **M1 (major, open; for HOST-ARMS, which writes the measuring job).** A client that exits without a clean close leaves its session
   open until the idle timeout: on loopback, **3 of 5** `native-fill` sessions wrote their closing row only at t = 30 s, with 30
   periodic rows of idle tail before it (*measured*, the `-stats` image here). `lab-host.md` §5 says "a measuring job collects after
