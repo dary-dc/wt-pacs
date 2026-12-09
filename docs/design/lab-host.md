@@ -191,6 +191,14 @@ The first jobs, each a script under `lab/host/`:
   sizes itself to each session's series, so it runs under the deploy's `--root`. On the runner, `lab/net-client/` checks for
   the job's length and `assign.py` places each check in a slot
   ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*).
+* `ceiling.sh <seconds>`: what the path carries before any transport claim. `ceiling.py`'s server, standard-library
+  Python (the host installs nothing), listens on TCP and UDP 4434 for that long; it refuses to start while 4434 is taken
+  (the pair's exact server). A GitHub-hosted runner's net check with `"check": "ceiling"` in its `ask.json` runs the client:
+  UDP echo at rest (RTT, loss), TCP each way, UDP each way at offered rates of 12.5 to 150 Mbit/s in 1 200-byte datagrams,
+  the tests rotated a round. Each row joins both sides' counts with each side's CPU busy share and `/proc/net/snmp`'s UDP
+  error deltas over the test, so a loss is told apart as link, host or runner. One test at a time; UDP is sent only to the
+  address of the test's TCP connection, after a datagram from it carrying the test's token. The rates are the tool's, a
+  Python loop, not the product's: the product's CPU at a rate is another measurement.
 
 The series are not in the repository: the owner copies them into `STUDIES` once, as `deploy/README.md` §From an empty host
 says; a job that fetches them is left for later. **1 GB** holds two servers and nginx only while the window budget and the
@@ -322,7 +330,8 @@ and `DOCKER` chains" (docs.docker.com, *Docker with iptables*).
 
 ## 8 · Fixtures and limits
 
-The host's uplink, about 50 Mbit/s (the provider's stated cap, measured 44–49 by the owner), bounds every throughput claim
+The host's path, about 53 Mbit/s each way over UDP and 45–47 over one TCP flow from GitHub-hosted runners, capped outside both
+machines' kernels each way (corrected 2026-12-09: not at the host itself; [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md), 2026-12-09), bounds every throughput claim
 made through it; its one vCPU bounds the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
 one provider's network: a measurement through it speaks for that path. The runner is tested by `lab/host/runner_test.py` (in
 the gate) against a local git repository standing for wt-pacs (`main`, `lab-host/jobs`, an orphan `lab-host/results`) and the

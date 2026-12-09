@@ -100,6 +100,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   counts per session); the client's half stays open. Nothing run on the host: the `-stats` image exists only once the
   workflow runs on `claude/release-v0` carrying this branch.
 
+* **The lab host's ceiling** (2026-12-09, `claude/host-ceiling`, HOST-CEILING; reviewed, B1 fixed by HOST-CEILING-FIX, its review due): `lab/host/ceiling.sh` and
+  `ceiling.py`; about 53 Mbit/s each way over UDP, 45–47 over TCP, RTT 114–161 ms from four runners, capped outside both
+  kernels each way (corrected 12-09 from "at the host"; [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md)).
 * **Two front-door limits, decided for V0 (2026-12-08, `claude/v0-front-door-leaks`; reviewed, its WebSocket column corrected, `claude/work-ledger:docs/queue/V0-FRONT-DOOR-LEAKS-REVIEW.md`):** DNS rebinding past
   the default origin rule under a hash-pinned certificate, and rootless podman's UDP forward making every reader one
   address; both documented, nothing built ([`../transport/design.md`](../transport/design.md) §Decided, the two 12-08 rows).
