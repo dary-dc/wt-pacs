@@ -1,0 +1,13 @@
+# node first-want.mjs <tree>: the page's first want against the controller's, five shapes (6 frames 4x4 12-bit; level 1; g 3)
+## at d0b95fcbf (= 5ae01d87e's client)
+plain      page [0,1,2,3,4,5] controller [0,1,2,3,4,5] same
+fill=0     page [0] controller [0] same
+window=v0  page [] controller [0,1,2,3,4,5] DIFFERS
+level      page [0,1,2,3,4,5] controller [0,1,2,3,4,5,6,7,8,9,10,11] DIFFERS
+group g=3  page [0,1,2,3,4,5] controller [0,1,2,3,4,5] same
+## at claude/release-v0 d5ec80742
+plain      page [0,1,2,3,4,5] controller [0,1,2,3,4,5] same
+fill=0     page [0] controller [0] same
+window=v0  page [] controller [0,1,2,3,4,5] DIFFERS
+level      page [0,1,2,3,4,5] controller [0,1,2,3,4,5,6,7,8,9,10,11] DIFFERS
+group g=3  page [0,1,2,3,4,5] controller [0,1,2,3,4,5] same
