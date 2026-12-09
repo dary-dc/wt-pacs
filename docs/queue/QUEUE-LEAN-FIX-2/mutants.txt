@@ -1,0 +1,25 @@
+# probes of docs/lines/coordination.md §Queue files, scratch commits on 06d56efc8a0425095634955e5ef08b8ce2ed6714 (ledger HEAD, 2026-12-09), never pushed; python3 -I, TZ=UTC
+new file listed `, closes 2026-12-12 23:59 UTC` at 12-09 03:00
+  before rc=0 rows=16 probe-row=1 client-file-rows=0 
+  fixed  rc=0 rows=37 probe-row=1 client-file-rows=21 
+new file listed `, closes 12-12 23:59 UTC` (no year) at 12-09 03:00
+  before rc=0 rows=15 probe-row=0 client-file-rows=0 
+  fixed  rc=1 rows=0 probe-row=0 client-file-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5. `docs/queue-2026-12
+new file listed `(closes 2026-12-12 23:59 UTC)` (parenthesis) at 12-09 03:00
+  before rc=0 rows=15 probe-row=0 client-file-rows=0 
+  fixed  rc=0 rows=37 probe-row=1 client-file-rows=21 
+new file listed with no closing time at 12-09 03:00
+  before rc=0 rows=15 probe-row=0 client-file-rows=0 
+  fixed  rc=1 rows=0 probe-row=0 client-file-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5. `docs/queue-2026-12
+unchanged ledger at 12-09 03:00
+  before rc=0 rows=15 probe-row=0 client-file-rows=0 
+  fixed  rc=0 rows=36 probe-row=0 client-file-rows=21 
+unchanged ledger at 12-10 12:00
+  before rc=0 rows=8 probe-row=0 client-file-rows=0 
+  fixed  rc=0 rows=29 probe-row=0 client-file-rows=21 
+the 12-09 file listed `, closes 12-11 23:59 UTC` (no year) at 12-10 12:00
+  before rc=0 rows=0 probe-row=0 client-file-rows=0 
+  fixed  rc=1 rows=0 probe-row=0 client-file-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 3. `docs/queue-2026-12
+at 2026-12-12 00:00 (every listed file closed)
+  before rc=0 rows=0 probe-row=0 client-file-rows=0 
+  fixed  rc=0 rows=0 probe-row=0 client-file-rows=0 
