@@ -29,8 +29,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
-* **viewer.js in data-flow order** (2026-12-09, `claude/viewer-flow` from `claude/release-v0` `d5ec80742`, not merged, its review
-  owed): the opening as its data arrives, its steps below it in call order; the order traced the same as the parent's on seven link
+* **viewer.js in data-flow order** (2026-12-09, `claude/viewer-flow` from `claude/release-v0` `d5ec80742`, merged at
+  `a8156e2ae` by VIEWER-FLOW-REVIEW, no blocker): the opening as its data arrives, its steps below it in call order; the order traced the same as the parent's on seven link
   forms, three mutants each seen ([`../client/evidence/opening-order.md`](../client/evidence/opening-order.md)); the timed open owed.
 * **Two lab switches removed, one override and one README paragraph** (2026-12-09, `claude/v0-simplify-client` from
   `claude/release-v0` `1eb506963`, not merged, its review owed): `copyBuffer: "kept"` (rejected by its evidence) and
