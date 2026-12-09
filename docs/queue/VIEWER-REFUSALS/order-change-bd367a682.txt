@@ -1,0 +1,7 @@
+ok   ?view=page refused as "refused: view "page" — the view worker is the one view"
+ok   ?window=v0&fill=0 refused as "refused: window v0 needs the fill"
+ok   ?port=4433 refused as "refused: a dialling link without n, size, bits, lossy, fp"
+ok   ?series=a+b&view=page refused as "refused: series "a b" — one name of letters, digits, _ and -"
+ok   ?view=page&window=v0&fill=0 refused as "refused: view "page" — the view worker is the one view"
+ok   ?window=v0&fill=0&port=4433 refused as "refused: window v0 needs the fill"
+crafted links: 1 failing
