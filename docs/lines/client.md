@@ -693,6 +693,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## Owed runs
 
+* **The cellular sitting** (2026-12-09, PHONE-HOST-CELLS): the mobile round's T, D and J, survival's H1 and H2, migration, then
+  O, O-press, L, I and H3, laid out in `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting; the kit
+  runs from this branch, the V0 client with the kit merged; its loopback check (O 60 s: 0 withheld) in
+  [`../phone-rows/raw/survival-loopback-2026-12-09/`](../phone-rows/raw/survival-loopback-2026-12-09/README.md). Local, the owner's.
 * **The next phone round**: its amendment written by a session that will not run it ([`../devices.md`](../devices.md)
   §7), recording the decoder route and per-frame arrivals and varying the decoder count; it decides which view is the
   target and what bounds a fill.
