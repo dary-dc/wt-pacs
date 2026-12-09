@@ -79,7 +79,7 @@ export function caught(rows, planted, clean = []) {
     let why = r.error ? `error: ${r.error}` : "";
     if (!r.error && planted === "slow") {
       const base = median(clean.filter((c) => !c.error && c.arm === r.arm && c.set === r.set).map(late));
-      ok = r.arm !== "E" && base !== null && late(r) <= base - SLOW_COST;
+      ok = r.arm.startsWith("O-") && base !== null && late(r) <= base - SLOW_COST;
       why = `loops 2-3 on time ${f(100 * late(r))} % against clean ${base === null ? "none" : `${f(100 * base)} %`}`;
     }
     if (!r.error && planted === "drop7") {
