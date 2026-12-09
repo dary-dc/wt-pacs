@@ -114,6 +114,18 @@ def test_a_switch_that_fails_still_puts_the_deploy_back():
     assert [row.get("arm") for row in rows] == ["A", None] and "restored" in rows[-1]
 
 
+def test_the_runner_s_timeout_still_puts_the_deploy_back():
+    """SIGTERM, as `timeout` sends it, during a slot: the servers are recreated as deployed and the log says so."""
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as results:
+        fake_docker(d)
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": results, "LAB_SRC": "/src"}
+        job = subprocess.Popen(["timeout", "2", "bash", HERE / "arms.sh", "slot_s=60", "blocks=1", "A", "B:congestion=bbr"], env=env)
+        assert job.wait(timeout=30) == 124
+        ups = [json.loads(line)["server"] for line in Path(d, "ups").read_text().splitlines()]
+        assert ups == [BASE["server"], BASE["server"]], ups
+        assert "restored" in json.loads(Path(results, "switch.jsonl").read_text().splitlines()[-1])
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

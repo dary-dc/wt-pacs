@@ -7,6 +7,7 @@ each arm served; the deploy is put back as deployed at the end, whatever happene
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -118,6 +119,8 @@ def main(args):
     deploy = Deploy(os.environ["LAB_SRC"], stats)
     log = Path(results, "switch.jsonl")
     print(f"servers {' '.join(deploy.servers)}; arms {json.dumps(arms)}; {blocks} blocks of {slot_s} s a slot", flush=True)
+    # The runner's timeout sends SIGTERM: leaving through `finally` puts the deploy back.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     with tempfile.TemporaryDirectory() as scratch, open(log, "a") as switches:
         try:
             for slot, (block, label) in enumerate(schedule(list(arms), blocks)):
