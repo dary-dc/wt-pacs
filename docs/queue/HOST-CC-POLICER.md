@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-09 10:18 UTC
-heartbeat: 2026-12-09 13:23 UTC
+heartbeat: 2026-12-09 13:31 UTC
 by: 9LwxRZFd
-outputs: lab-host/jobs 20261209-1252-ccp-n1; claude/net-check b4dbd441d (N1); rows in docs/queue/HOST-CC-POLICER/
+outputs: lab-host/jobs 20261209-1252-ccp-n1, 20261209-1331-ccp-n2; claude/net-check b4dbd441d (N1), c47033881 (N2); rows in docs/queue/HOST-CC-POLICER/
 ## Resume
 2026-12-09 10:18 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: HOST-TOOLS-GATHER done; HOST-IW-REAL and HOST-ASK-QUEUE running). HOST-LOCK is held by HOST-IW-REAL. Next: read `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3 and its corrections, write the protocol here before any row, build what the job needs on `claude/host-cc-policer` from `claude/release-v0`, then wait for HOST-LOCK.
 2026-12-09 10:22 UTC: protocol written (below), before any row. Nothing to build for form N: `bbr` is in the default build (`server/src/transport/tuning.rs` on `claude/release-v0`) and `arms.sh` takes `B:congestion=bbr` as it stands at 5ae01d87e. HOST-LOCK is held by HOST-IW-REAL (run D to about 10:40, a rerun U2 after); HOST-ASK-QUEUE (earlier in the table) is waiting for it too. Next: take HOST-LOCK when it is free and HOST-ASK-QUEUE has not taken it (or has freed it); then run N1 and N2 exactly as HOST-IW-REAL's runs (a lab-host/jobs file plus `lab/net-client/ask.json` on `claude/net-check`), read with HOST-IW-REAL's `read.sh`, `assign.py`, `analyze.py`.
@@ -10,6 +10,7 @@ outputs: lab-host/jobs 20261209-1252-ccp-n1; claude/net-check b4dbd441d (N1); ro
 2026-12-09 11:09 UTC: protocol amended before any row (below): HOST-IW-REAL's run D on this series with `stats` lost its results (over 1 MiB). Still waiting for HOST-LOCK (HOST-IW-REAL's D2 to about 11:18, then maybe U2).
 2026-12-09 11:35 UTC: HOST-IW-REAL holds HOST-LOCK to about 11:55 (U2); HOST-ASK-QUEUE (earlier in the table, resumed by hUTtmrWs) takes it next for its pilot and form N. This row waits behind both, heartbeat every 20 min. Next: when the lock is free of both, take it and run N1 (`arms.sh slot_s=45 blocks=12 A AA B:congestion=bbr` at 5ae01d87e plus `lab/net-client/ask.json` `{"series": "dbts_b1-q8-g8", "cell": "F", "arms": ["ts"], "minutes": 36}` on claude/net-check), then N2, then P (blocks=3, stats).
 2026-12-09 12:52 UTC: HOST-LOCK taken 12:52 (freed by HOST-ASK-QUEUE). Run N1 launched: lab-host job 20261209-1252-ccp-n1 (`slot_s=45 blocks=12 A AA B:congestion=bbr`, no stats) and net-check b4dbd441d (dbts_b1-q8-g8, F, 37 min). Next: when both end (~13:28), `lab/net-client/read.sh RUN_ID > docs/queue/HOST-CC-POLICER/n1-rows.txt`; copy `results/20261209-1252-ccp-n1` from origin/lab-host/results to n1-host/; `lab/net-client/assign.py n1-host/files/switch.jsonl n1-rows.txt > n1-placed.jsonl`; `analyze.py n1-placed.jsonl`; then N2 the same way, then P (blocks=3, stats); free HOST-LOCK.
+2026-12-09 13:31 UTC: N1 read (job 12:53:17-13:23:27Z exit 0; net-check 48306211190, westcentralus, TCP RTT 156 ms, 425 checks, 4 failed outside any slot, 268 placed: A 85, AA 90, B 93; no RcvbufErrors): fill B-A -6.9 % [-8.3, -5.5], AA-A -0.3 % [-2.1, +0.7] (`n1-analyze.txt`). N2 launched: job 20261209-1331-ccp-n2, net-check c47033881. Next: when both end (~14:10), the same reading with prefix n2-; then P (`slot_s=45 blocks=3 stats A AA B:congestion=bbr`, net-check 10 min); free HOST-LOCK; verdict.
 
 ## Protocol (written 2026-12-09 10:22 UTC, before any row, by this session)
 
@@ -64,3 +65,7 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 3, its m3 and M1 c
 * `stats` only sets the path sampler's two variables (`lab/host/compose.stats.yml`); the image and the servers' commands are the
   same. N1 and N2 without it leave the host without the sampler (as HOST-IW-REAL's D2 does); P with it puts the host back as
   HOST-TOOLS-GATHER left it (`stats` on), HOST-ARMS-REVIEW M2's state.
+
+## Runs
+
+* N1: lab-host job `20261209-1252-ccp-n1` (12:53:17-13:23:27Z, exit 0, 36 slots), net-check run 48306211190 (westcentralus, Azure, TCP RTT 156 ms, `rmem_max` 1 MiB), 425 checks, 4 failed (none in a slot), 268 placed (A 85, AA 90, B 93), RcvbufErrors 0 in every placed check. Fill medians A 3 434, AA 3 432, B 3 208 ms; **B-A -6.9 % [-8.3, -5.5], AA-A -0.3 % [-2.1, +0.7]**; first shown B-A -8.5 % [-9.2, -5.9]. Rows: `n1-rows.txt`, `n1-host/`, `n1-placed.jsonl`, `n1-analyze.txt`.
