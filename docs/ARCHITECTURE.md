@@ -84,7 +84,7 @@ flowchart LR
   viewobj -- "start {want: the first want}, dial (the page starts and dials it)" --> rec
   wctl --> wcons
   wctl --> wpaint
-  wcons -- "want, ack, metrics, check, close (a MessagePort the page linked)" --> rec
+  wcons -- "want, ack, telemetry, check, close (a MessagePort the page linked)" --> rec
   rec <-- "read before the wire, write once decoded, when quiet" --> cache
   rec --> sess
   rec -- "decode {coded bytes, transferred}" --> dec
@@ -488,7 +488,7 @@ none. Corrected 2026-12-06: this table listed 7 + 4 messages; the code has 12 + 
 | `ask` | one frame index | the controller, to the exact series' downloader only (`#fetchExact`) |
 | `ack` | index, generation: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
 | `check` | — : look at the session now | the view worker's client, on the page's `pageshow`, `freeze`, `resume` and visible `visibilitychange` |
-| `metrics` | — | the view worker's client, for `?metrics=1` and the visit report |
+| `telemetry` | — | the view worker's client, for `?telemetry=1` and the visit report |
 | `undelivered` | the decoder's id: a frame from it could not be read | the view worker's client, on the pixel port's `messageerror` |
 | `fill` | frame indices | none: `lab/viewer/check-view.js` and tests |
 | `cancel` | — | none: the lab and tests |
@@ -504,7 +504,7 @@ none. Corrected 2026-12-06: this table listed 7 + 4 messages; the code has 12 + 
 | `kept` | the indices the cache holds | once the cache is open, before the first want |
 | `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
 | `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
-| `metrics` | the session's counters (`link`), `arrivals` | the answer to `metrics` |
+| `telemetry` | the session's counters (`link`), `arrivals` | the answer to `telemetry` |
 | `resumed` | — | a re-dial after a lost session succeeded |
 | `recycled` | — | a session swapped for its replacement before a byte budget |
 | `cancelled` | generation | the answer to `cancel` |
@@ -513,7 +513,7 @@ none. Corrected 2026-12-06: this table listed 7 + 4 messages; the code has 12 + 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
 not answered, `start {canvas, meta, fillMode, keepAhead, size}`, `show {i}`, `exact`, `display`, `size`, `play {fps,
 t0, source}`, `pause`, `trigger` (forwarded to both downloaders as `check`), and a lab's `tick`; **calls**, answered
-by id, `connect`, `connectExact`, `repaint`, `valueAt`, `metrics`, `strip`, `close`, and a lab's `ledger`, `cine`,
+by id, `connect`, `connectExact`, `repaint`, `valueAt`, `telemetry`, `strip`, `close`, and a lab's `ledger`, `cine`,
 `check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
 
 Stamps are epoch milliseconds (`timeOrigin + now`; each context has its own `timeOrigin`), converted
