@@ -1,12 +1,12 @@
 state: started
 started: 2026-12-09 06:46 UTC
-heartbeat: 2026-12-09 06:46 UTC
+heartbeat: 2026-12-09 06:47 UTC
 by: sMR4GYiQ
 outputs: claude/v0-simplify-client (from claude/release-v0)
 
 ## Resume
 
-Claimed. Next: read docs/queue/V0-SIMPLIFY-SEARCH-CLIENT.md (S1, S2, S3, R7), branch claude/v0-simplify-client from
-origin/claude/release-v0, one commit each with its capability check, the gate whole.
+S1 pushed (`f0e2a7e07` on claude/v0-simplify-client): copyBuffer gone, test mutated (shared buffer: 3 fail).
+Next: S2 (pack loop), S3 (strip inline bottom), R7 (README --phones), then scripts/gate.sh whole.
 
 ## Result
