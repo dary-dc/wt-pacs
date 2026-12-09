@@ -174,7 +174,11 @@ brief), and **L-doze** (not in this sitting's list; it forces Doze, a battery st
 
 **No runner job against the host during the sitting.** A job the runner takes redeploys or loads the host mid-cell. From step a to
 the end line: no row posts to `lab-host/jobs`; the sitting's status file writes the start and the end, and the two heads
-printed below must match, or the rows between them are named suspect.
+printed below must match, or the rows between them are named suspect. *Added 2026-12-09 by PHONE-HOST-CELLS-REVIEW (B1)*: since
+12-09 the host is held by one measuring row at a time (`docs/queue-2026-12-09.md` §The host is one at a time), and its rows
+post jobs to Friday. So before step a the sitting's session **holds the host**: it writes the sitting's name, the UTC time and a
+heartbeat into `docs/queue/HOST-LOCK.md` on `claude/work-ledger` (pull, write, push; a rejected push or a live hold by a row
+means wait, re-read), keeps the heartbeat under 60 minutes through the rests, and frees the file after the end line.
 
 **Step a: the host** (the owner's SSH, or a local session's, with the lab host's private notes; `HOST` is the lab host's name
 here, **not** the laptop's Wi-Fi address that `$R/env` sets for cells 7 to 12):
