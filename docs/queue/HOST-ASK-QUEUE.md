@@ -1,12 +1,13 @@
 state: started
 started: 2026-12-09 09:47 UTC
-heartbeat: 2026-12-09 11:17 UTC
+heartbeat: 2026-12-09 11:18 UTC
 by: hUTtmrWs
-outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR
+outputs: claude/host-ask-queue b73116006 (from claude/release-v0 5ae01d87e: arms.sh profile=<name>, HOST-LINK-PROFILE-REVIEW M1; rounds.mjs a list of cells), not merged, no PR; merged into claude/net-check at a3c28b4c5
 ## Resume
 2026-12-09 09:47 UTC: claimed (docs/queue-2026-12-09.md, first due row: needs HOST-TOOLS-GATHER done, TRANSPORT-HOST-PROGRAM-FIX-REVIEW done). HOST-LOCK is held by HOST-IW-REAL (run U to about 10:00, then run D). Next: read the brief, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2 and its corrections, HOST-IW-REAL's protocol and probes; write this row's protocol and rule here before any row; check R and W are reachable on the `-stats` image and `HOST-LINK-PROFILE`'s LTE profile at 40 Mbit/s; take HOST-LOCK only when HOST-IW-REAL frees it.
 2026-12-09 09:54 UTC: built and pushed `claude/host-ask-queue` b73116006 (arms.py `profile=<name>`: the link profile on before the first slot and off after the deploy is put back, also on a failure and SIGTERM; 3 new tests in arms_test.py, 5 mutants each failing one: no profile_off, terminate instead of killpg, no wait for `applied`, any profile name, a fixed hold; rounds.mjs takes `cell` as a list, a check each in turn, checked with a stub jump.mjs; lab-host.md §10 one sentence). Protocol written below, before any row. Next: wait for HOST-LOCK (HOST-IW-REAL holds it, run U then run D); then take it, merge claude/host-ask-queue into claude/net-check, run the pilot, then the counted jobs as below.
 2026-12-09 11:17 UTC: resumed as a stalled row (heartbeat 09:55, by 4rXuqpsv) by hUTtmrWs. HOST-LOCK held by HOST-IW-REAL (run D2, then maybe U2). Next: check the L install and R/W on the `-stats` image; take HOST-LOCK when HOST-IW-REAL frees it (this row precedes HOST-CC-POLICER in the table); then as above.
+2026-12-09 11:18 UTC: claude/host-ask-queue merged into claude/net-check (a3c28b4c5; arms_test.py 9 passed; no ask.json change, so no run). Protocol amended (below) before any row. Next: take HOST-LOCK when HOST-IW-REAL frees it; then the pilot (two net-check runs, J1 x2 on each series), then the A/A job and the counted job, form N.
 
 ## Protocol (written 2026-12-09 09:54 UTC, before any row, by this session)
 
@@ -63,3 +64,18 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 2, its B1 and M1 c
   The Williams order continues across the jobs by starting each job's arms list rotated so that the blocks taken together are rows 0, 1,
   2, ... of the square (`arms.py` starts every job at row 0: block b of the form is row b mod 6, reached by passing the arms in that
   row's order with blocks=1 per job if needed).
+
+### Protocol amended (2026-12-09 11:19 UTC, before any row, by hUTtmrWs; nothing run)
+
+* **Form L is not run, blocked on the install**: the egress helper (`docs/design/lab-host.md` §10) is still not on the host
+  (`docs/lines/coordination.md` §Decisions this week: "not installed on the host (the coordinator's §10)"; HOST-OUTAGE blocked on it
+  at 10:55 UTC). So the verdict is form N's only and **provisional** (the rule asks both forms), and PR 473's "reproduced" (an L
+  reading) is not decided here; N's R/P fill ratio is reported as a reading.
+* **No `stats` on the counted jobs**: HOST-IW-REAL's run D, this series with `stats`, lost its whole result to the 1 MiB cap (its
+  switch log with it), so the counted jobs run without `stats`, as HOST-IW-REAL's D2 and HOST-CC-POLICER do. The per-slot path rows
+  (lost and sent packets, cwnd, RTT) are therefore **not obtained**; they were a reading, never part of the rule. Without `stats` a
+  job's result is the switch log and the job's own lines, so the 1 200 slot-second split above is dropped: one counted job of
+  whole blocks.
+* **Jobs**: `arms.sh` at `claude/release-v0` 5ae01d87e (no profile needed): the A/A job `slot_s=<S> blocks=2 P PP` (4 slots),
+  then the counted job `slot_s=<S> blocks=<B> P R:stream-mode=per-frame-asks-first W:send-window-follows-cwnd`; each beside one
+  net-check run (`"cell": ["J1", "J3", "F"]`, `minutes` covering the job, a `block` tag). S and B from the pilot as written above.
