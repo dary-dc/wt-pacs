@@ -2,12 +2,12 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--metrics] [--strip] [--phones]
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
-//   --visit-report keep|send: the host offers visit reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
+//   --telemetry-choice keep|send: the host offers reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
 //   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
@@ -20,7 +20,7 @@ const ROOT = new URL("../..", import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
-const METRICS = process.argv.includes("--metrics");
+const TELEMETRY = process.argv.includes("--telemetry");
 const STRIP = process.argv.includes("--strip");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
@@ -70,7 +70,7 @@ async function host(sbnd, name) {
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
   writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT }));
   const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/${name}.json`,
-    "--transport", `${T}/${name}-transport.json`, "--log-requests", ...(/keep|send/.test(arg("--visit-report")) ? ["--visit-reports", `${T}/visits.log`] : [])], { stdio: ["ignore", "pipe", "inherit"] });
+    "--transport", `${T}/${name}-transport.json`, "--log-requests", ...(/keep|send/.test(arg("--telemetry-choice")) ? ["--visit-reports", `${T}/visits.log`] : [])], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
   const requests = [];
@@ -88,7 +88,7 @@ async function host(sbnd, name) {
 const pageOf = (url) => {
   const page = new URL(url);
   for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
-    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(METRICS && { metrics: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
+    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
   return page.href;
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
@@ -99,8 +99,8 @@ async function chromium() {
   const args = (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean);
   const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
-  const visit = arg("--visit-report");
-  if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.visit-report", v), visit);
+  const visit = arg("--telemetry-choice");
+  if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.telemetry", v), visit);
   if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
   return { browser, context };
 }
@@ -194,7 +194,7 @@ async function stripOnAPhone(name, url) {
  * it can hold within the screen, 40 px or more to touch and clear of the slider; `frame N of M` reads whole; the slice's
  * number lies over the picture; the picture takes the whole screen but, with the strip, its 8 px line and the counts' lines,
  * and its box is the same before, during and after the panel, the strip's line never under it; the counts, spelled out and at
- * 999 too, lie between the line and the panel, and a long line of `?metrics=1` stays clear of the slider; a scroll and a pinch
+ * 999 too, lie between the line and the panel, and a long line of `?telemetry=1` stays clear of the slider; a scroll and a pinch
  * neither show nor hide it; full screen entered from it. docs/design/phone-screen.md
  * `--shots DIR` saves each screen, panel shown and hidden.
  */
@@ -207,7 +207,7 @@ async function barOnPhones(name, url) {
     for (const [width, height] of sizes) for (const strip of [false, true]) {
       const tab = await (await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage();
       const page = new URL(url);
-      if (strip) for (const k of ["strip", "metrics"]) page.searchParams.set(k, "1");
+      if (strip) for (const k of ["strip", "telemetry"]) page.searchParams.set(k, "1");
       await tab.goto(page.href);
       // The slider shows in the task that wires the touch screen; the status line can read a frame before it.
       await tab.waitForFunction(() => !document.getElementById("slice").hidden && /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 });
@@ -240,7 +240,7 @@ async function barOnPhones(name, url) {
         status.after(ruler);
         const need = ruler.getBoundingClientRect().width;
         ruler.remove();
-        const [bar, slice, number, counts, metrics] = ["bar", "slice", "number", "counts", "metrics"].map(box);
+        const [bar, slice, number, counts, telemetry] = ["bar", "slice", "number", "counts", "telemetry"].map(box);
         const shownKids = [...document.getElementById("bar").children].filter((e) => getComputedStyle(e).display !== "none");
         const off = shownKids.map((e) => [e.id, e.getBoundingClientRect()])
           .filter(([, b]) => b.left < 0 || b.right > innerWidth + 0.5 || b.top < bar.top - 0.5 || b.bottom > innerHeight + 0.5)
@@ -258,7 +258,7 @@ async function barOnPhones(name, url) {
           number: number.left >= 0 && number.top >= 0 && number.width > 0 && document.getElementById("number").textContent,
           strip: !line || (line.top >= bar.bottom - 0.5 && line.bottom <= innerHeight + 0.5),
           counts: !line || (counts.height > 0 && counts.top >= Math.max(bar.bottom, view.bottom) - 0.5 && counts.bottom <= line.top + 0.5),
-          metrics: !line || (metrics.left >= 0 && metrics.right <= slice.left + 0.5) };
+          telemetry: !line || (telemetry.left >= 0 && telemetry.right <= slice.left + 0.5) };
       });
       // A late glyph and the strip's counts still grow the panel: a check that fails retries for 3 s.
       let r = await measure();
@@ -272,7 +272,7 @@ async function barOnPhones(name, url) {
       say(at, /^\d+ \/ \d+/.test(r.number || ""), `the slice's number over the picture reads "${r.number}"`);
       say(at, r.strip, "the strip's line lies under the panel or off the screen");
       say(at, r.counts, "the strip's counts lie over the panel or the picture, or under the line");
-      say(at, r.metrics, "the live numbers leave the screen or lie over the slider");
+      say(at, r.telemetry, "the live numbers leave the screen or lie over the slider");
       if (strip) {
         // Spelled out, and with a series' three-digit counts, the counts wrap: the panel and the picture make room.
         await tab.tap("#counts");
@@ -281,9 +281,9 @@ async function barOnPhones(name, url) {
           await frames();
           for (const s of document.querySelectorAll("#counts span")) s.textContent = s.textContent.replace(/^\d+/, "999");
           // A line of the live numbers longer than the screen, read before the next poll rewrites it.
-          const metrics = document.getElementById("metrics");
-          metrics.textContent += `\n${"mean download 123.4 ms · decode 56.7 ms · paint 8.9 ms ".repeat(2)}`;
-          const [m, slice] = [metrics, document.getElementById("slice")].map((e) => e.getBoundingClientRect());
+          const telemetry = document.getElementById("telemetry");
+          telemetry.textContent += `\n${"mean download 123.4 ms · decode: exact 56.7 ms · paint 8.9 ms ".repeat(2)}`;
+          const [m, slice] = [telemetry, document.getElementById("slice")].map((e) => e.getBoundingClientRect());
           await frames();
           return m.left >= 0 && m.right <= slice.left + 0.5;
         });
@@ -520,8 +520,8 @@ function judge(name, r, requests, codec, decoder) {
   if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
     && r.strip.counts === `${want} memory 0 cache 0 coming ${r.n - want} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
   `the strip: ${JSON.stringify(r.strip)}`);
-  const held = r.metrics?.match(/^window: (\d+) ahead, (\d+) behind$/m);
-  if (METRICS) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.metrics) && /mean download \d+ ms · decode \d+ ms · paint \d+ ms/.test(r.metrics), `the metrics panel: ${JSON.stringify(r.metrics)}`);
+  const held = r.telemetry?.match(/^window: (\d+) ahead, (\d+) behind$/m);
+  if (TELEMETRY) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.telemetry) && /mean download \d+ ms · decode: exact \d+ ms · paint \d+ ms/.test(r.telemetry), `the telemetry panel: ${JSON.stringify(r.telemetry)}`);
 }
 
 const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +

@@ -926,7 +926,7 @@ async function command(e) {
       return void setWant(m.indices, m.decodeFirst);
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "metrics") return void toConsumer({ kind: "metrics", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (m.gen === generation && records.delete(m.index));
     if (m.kind === "undelivered") {

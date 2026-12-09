@@ -11,6 +11,9 @@ export const FIT = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: fal
 
 export const asPainted = (info) => ({ pixels: info.pixels, width: info.width, height: info.height, bits: info.bits, components: info.components, signed: info.signed, cutShift: info.cutShift });
 
+/** A decoded frame's kind, for its decode time: the AV1 view's, a resolution preview's level picture, or an exact series' whole frame. */
+const kindOf = (route) => (route?.startsWith("av1") ? "view" : route === "htj2k-level" ? "level" : "exact");
+
 /** What the developer overlay shows of a painted frame: its decode route and why WebCodecs refused it, the bytes that crossed the link, its decode time. */
 const about = ({ route, refusal, wireBytes, stamps }) => ({ route, refusal, wireBytes, decodeMs: stamps?.decodeEnd && stamps.decodeEnd - stamps.decodeStart });
 
@@ -72,6 +75,11 @@ export class Controller {
   issuedAt = 0;
   fillMs = null;
   firstShownMs = null;
+  /** ms from the dial's issue: every slice first viewable, by any picture; every slice exact, by a frame whose digest matched. */
+  allViewableMs = null;
+  allExactMs = null;
+  #viewable = new Set();
+  #exactOnce = new Set();
   paints = 0;
   lastPaint = null;
   #meta;
@@ -117,8 +125,8 @@ export class Controller {
   #failedChecks = new Set();
   /** Set while a want is due again for frames lost with the connection. */
   #rewant = null;
-  /** `?metrics=1`'s sums: [ms, frames] each; frames the downloader read from its cache. */
-  #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
+  /** The telemetry's sums: [ms, frames] each, decode by kind; frames the downloader read from its cache. */
+  #times = { wire: [0, 0], paint: [0, 0], view: [0, 0], level: [0, 0], exact: [0, 0] };
   #fromCache = 0;
 
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
@@ -160,13 +168,23 @@ export class Controller {
     const i = k % this.#n;
     if (k === this.#whole(i)) this.#wholes += 1;
     this.#count(info);
+    this.#delivered(i, info.exact === true);
     const have = this.#have();
     if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
     if (i === this.current) this.repaint();
     this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
   }
 
-  /** A frame decoded and delivered, stored or not: the status line's and `?metrics=1`'s counts. */
+  /** Slice `i` has a picture, exact or not: the delivery's clock. */
+  #delivered(i, exact) {
+    this.#viewable.add(i);
+    if (exact) this.#exactOnce.add(i);
+    const at = now() - this.issuedAt;
+    if (this.allViewableMs === null && this.#viewable.size === this.#n) this.allViewableMs = at;
+    if (this.allExactMs === null && this.#exactOnce.size === this.#n) this.allExactMs = at;
+  }
+
+  /** A frame decoded and delivered, stored or not: the status line's and the telemetry's counts. */
   #count(info) {
     this.received += 1;
     const e = info.exact;
@@ -175,7 +193,11 @@ export class Controller {
     const s = info.stamps ?? {};
     if (s.cacheRead) this.#fromCache += 1;
     else if (s.wireMs !== undefined) this.#time("wire", s.wireMs);
-    if (s.decodeEnd) this.#time("decode", s.decodeEnd - s.decodeStart);
+    this.#timeDecode(info);
+  }
+
+  #timeDecode({ route, stamps }) {
+    if (stamps?.decodeEnd) this.#time(kindOf(route), stamps.decodeEnd - stamps.decodeStart);
   }
 
   /** The frame's display: its own rescale and window where the metadata varies them, the user's window over both. */
@@ -276,9 +298,9 @@ export class Controller {
     this.#times[kind][1] += 1;
   }
 
-  /** What `?metrics=1` shows: the window, the frames decoded in a row ahead of the reader and behind, in the reading direction, the cache, mean times in ms, the link's counters. */
-  async metrics() {
-    const { link, arrivals, cached } = await this.client.metrics();
+  /** The telemetry: the window, the frames decoded in a row ahead of the reader and behind, in the reading direction, the cache, mean times in ms, the delivery's clock, the link's counters. */
+  async telemetry() {
+    const { link, arrivals, cached } = await this.client.telemetry();
     const step = this.#lastStep || 1;
     const held = (i) => i >= 0 && i < this.#n && (this.store.has(i) || this.store.has(this.#whole(i)));
     const inARow = (by) => {
@@ -289,7 +311,9 @@ export class Controller {
     const mean = ([ms, frames]) => (frames ? ms / frames : null);
     return {
       at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead: inARow(step), decodedBehind: inARow(-step), cached, fromCache: this.#fromCache,
-      wireMs: mean(this.#times.wire), decodeMs: mean(this.#times.decode), paintMs: mean(this.#times.paint), link, arrivals,
+      wireMs: mean(this.#times.wire), paintMs: mean(this.#times.paint), link, arrivals,
+      decodeMs: { view: mean(this.#times.view), level: mean(this.#times.level), exact: mean(this.#times.exact) },
+      allViewableMs: this.allViewableMs, allExactMs: this.allExactMs,
     };
   }
 
@@ -370,8 +394,12 @@ export class Controller {
     let failed;
     try {
       const { info } = await this.exactClient.requestFrame(i);
+      this.#timeDecode(info);
       if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
-      else if (this.#asked.get(i) === slice) this.#hold(i, { info, arrived: now() });
+      else if (this.#asked.get(i) === slice) {
+        this.#hold(i, { info, arrived: now() });
+        this.#delivered(i, true);
+      }
     } catch (err) {
       if (err.lost === true) return this.#wait(i, slice, err.message);
       failed = err.message;

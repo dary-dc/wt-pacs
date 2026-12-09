@@ -6,10 +6,10 @@ import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
+import { byAddress, choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/telemetry.js";
 
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
@@ -141,7 +141,7 @@ function makeRoom(name, element) {
 if (!tapMode) new ResizeObserver(() => barEl.classList.contains("unfolded") || makeRoom("--bar", barEl)).observe(barEl);
 // On a touch screen the counts' row, however many lines it wraps to, lies between the strip's line and the panel.
 else new ResizeObserver(() => !countsEl.clientHeight || makeRoom("--counts", countsEl)).observe(countsEl);
-const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, metrics: null, sending: false, asked: false, polled: false };
+const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 
 function fail(why) {
@@ -153,7 +153,12 @@ function fail(why) {
 /** What the view worker tells the page: never a frame. */
 const on = {
   renderer: ({ renderer, error }) => ((rendererName = renderer ?? error), status()),
-  progress: (p) => ((progress = p), status()),
+  progress: (p) => {
+    progress = p;
+    status();
+    visit.filled ||= p.fillMs !== null;
+    sendFilled();
+  },
   shown: (s) => {
     shown = s;
     shownAt(visit, s);
@@ -269,22 +274,29 @@ const pair = await pairing.catch((e) => {
 sliceEl.hidden = false;
 if (pair) connectExact();
 
-/** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
-async function pollMetrics(before = null) {
-  let m = before;
+const telemetryEl = document.getElementById("telemetry");
+/** The telemetry, polled once a second while it is on, the poll after the last one's answer: the panel's text, and the report's counts at a hide. */
+async function poll() {
+  const before = visit.telemetry;
   try {
-    m = await view.metrics();
-    metricsEl.textContent = metricsText(m, before);
-    metricsEl.title = cacheText(m);
+    visit.telemetry = await view.telemetry();
+    telemetryEl.textContent = telemetryText(visit.telemetry, before);
+    telemetryEl.title = cacheText(visit.telemetry);
   } catch (e) {
-    metricsEl.textContent = `metrics: ${e?.message ?? e}`;
+    telemetryEl.textContent = `telemetry: ${e?.message ?? e}`;
   }
-  setTimeout(() => pollMetrics(m), 1000);
+  if (visit.sending || !telemetryEl.hidden) setTimeout(poll, 1000);
+  else visit.polling = false;
 }
-const metricsEl = document.getElementById("metrics");
-if (q.get("metrics") === "1") {
-  metricsEl.hidden = false;
-  pollMetrics();
+function polled() {
+  if (visit.polling) return;
+  visit.polling = true;
+  poll();
+}
+// The address shows what it sends: docs/adr/telemetry-in-production.md §8.
+if (byAddress(q)) {
+  telemetryEl.hidden = false;
+  sending(true, "address");
 }
 
 // `?strip=1`: the window live; off, its module is not even loaded.
@@ -396,30 +408,38 @@ if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
-/** The visit report: sent on each hide once the user chose to, while the host keeps reports; the button saves it either way. */
-function visitReport() {
+/** The telemetry's report: sent at each hide and once at the fill while it is on; the button saves it either way. */
+function report() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, fill: fillMode,
-    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
+    window: keepAhead ? "v0" : "release", fillFrames: fillMode ? progress.total : null, by: visit.by, firstPictureMs: visit.firstPictureMs,
+    firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
-  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
+  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device });
 }
-function sending(on) {
-  choose(on);
+function sendNow() {
+  visit.sent += 1;
+  send(report());
+}
+/** Telemetry on or off, `by` the user, whose choice is kept on this device, or the address, which keeps nothing. */
+function sending(on, by = "user") {
+  if (by === "user") choose(on);
   visit.sending = on;
+  visit.by = on ? by : null;
   askEl.hidden = true;
   sendingEl.hidden = false;
   sendEl.checked = on;
-  if (on && !visit.polled) pollReport();
+  if (on) polled();
+  sendFilled();
 }
-/** The view's counts for a report sent at a hide, which cannot wait on the view worker: at most 5 s old. */
-async function pollReport() {
-  visit.polled = true;
-  visit.metrics = await view.metrics().catch(() => visit.metrics);
-  if (visit.sending) setTimeout(pollReport, 5000);
-  else visit.polled = false;
+/** Once a visit, when the fill has ended and telemetry is on, whichever came last: a tab killed while visible after it still leaves its delivery's times. */
+async function sendFilled() {
+  if (!visit.filled || !visit.sending || visit.fillSent) return;
+  visit.fillSent = true;
+  visit.telemetry = await view.telemetry().catch(() => visit.telemetry);
+  sendNow();
 }
 function askOnce() {
-  if (visit.asked) return;
+  if (visit.asked || visit.by === "address") return;
   visit.asked = true;
   offered().then((yes) => {
     if (!yes) return;
@@ -432,13 +452,11 @@ document.getElementById("ask-send").onclick = () => sending(true);
 document.getElementById("ask-keep").onclick = () => sending(false);
 sendEl.onchange = () => sending(sendEl.checked);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "hidden" || !visit.sending) return;
-  visit.sent += 1;
-  send(visitReport());
+  if (document.visibilityState === "hidden" && visit.sending) sendNow();
 });
 document.getElementById("report").onclick = async () => {
-  visit.metrics = await view.metrics().catch(() => visit.metrics);
-  download(visitReport());
+  visit.telemetry = await view.telemetry().catch(() => visit.telemetry);
+  download(report());
 };
 
 await hooks?.run({ n, fillMode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,

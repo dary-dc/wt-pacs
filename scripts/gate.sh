@@ -132,7 +132,7 @@ run 1 node client/viewer/screen.test.mjs
 run 1 node client/viewer/strip.test.mjs
 run 1 node client/viewer/slider.test.mjs
 run 1 node client/viewer/touch.test.mjs
-run 1 node client/viewer/visit-report.test.mjs
+run 1 node client/viewer/telemetry.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs

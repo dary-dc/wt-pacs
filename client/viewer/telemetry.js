@@ -1,9 +1,12 @@
-/** The visit report: what the page already computed of this visit, sent to the host only by the user's choice, and theirs to download. docs/adr/telemetry-in-production.md */
+/** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
-export const SCHEMA = 2;
-/** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. */
+export const SCHEMA = 3;
+/** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. The receiver's name: deploy/nginx/visit-report.conf */
 export const ENDPOINT = "/visit-report";
-const CHOICE = "wt-pacs.visit-report";
+const CHOICE = "wt-pacs.telemetry";
+
+/** `?telemetry=1`, for automation: on for this visit with no question, the kept choice untouched. */
+export const byAddress = (q) => q.get("telemetry") === "1";
 
 /** The user's choice on this device: true to send, false not to, null while unchosen or where the browser keeps no storage. */
 export function choice(storage = globalThis.localStorage) {
@@ -53,24 +56,25 @@ export function shownAt(visit, { drawnMs, exact }) {
 
 const ms = (x) => (x === null || x === undefined ? null : Math.round(x));
 
-/** This visit's report so far, from the page's own state `page` and the view's last `metrics()` (null before one): its fields, docs/adr/telemetry-in-production.md §8. */
-export function reportOf({ visit, openedAt, at, sent, page, metrics, device }) {
+/** This visit's report so far, from the page's own state `page` and the view's last `telemetry()` (null before one): its fields, docs/adr/telemetry-in-production.md §8. */
+export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device }) {
   const errors = {};
   for (const e of page.errors) errors[errorCode(e)] = (errors[errorCode(e)] ?? 0) + 1;
   const { seen } = page.progress;
   return {
-    schema: SCHEMA, visit, sent, openMs: ms(at - openedAt),
-    series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, fill: page.fill, window: page.window },
+    schema: SCHEMA, visit, sent, by: page.by, openMs: ms(at - openedAt),
+    series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, fill: page.fill, window: page.window, fillFrames: page.fillFrames },
     firstPictureMs: ms(page.firstPictureMs), firstExactMs: ms(page.firstExactMs), fillMs: ms(page.progress.fillMs),
+    allViewableMs: ms(t?.allViewableMs), allExactMs: ms(t?.allExactMs),
     frames: { received: page.progress.have, exact: seen.exact, inexact: seen.inexact, unchecked: seen.unchecked, routes: { ...seen.routes } },
     losslessPresses: page.losslessPresses,
     errors,
-    view: metrics && {
-      at: ms(metrics.at - openedAt), held: metrics.have, window: metrics.total, decodedAhead: metrics.decodedAhead,
-      cached: metrics.cached.ahead + metrics.cached.decoded, cachedAhead: metrics.cached.ahead, fromCache: metrics.fromCache,
-      downloadMs: metrics.wireMs, decodeMs: metrics.decodeMs, paintMs: metrics.paintMs,
-      bytes: metrics.arrivals?.bytes ?? null, rttMs: metrics.link?.rttMs ?? null,
-      packetsLost: metrics.link?.packetsLost ?? null, packetsSent: metrics.link?.packetsSent ?? null,
+    view: t && {
+      at: ms(t.at - openedAt), held: t.have, window: t.total, decodedAhead: t.decodedAhead,
+      cached: t.cached.ahead + t.cached.decoded, cachedAhead: t.cached.ahead, fromCache: t.fromCache,
+      downloadMs: t.wireMs, decodeMs: t.decodeMs, paintMs: t.paintMs,
+      bytes: t.arrivals?.bytes ?? null, rttMs: t.link?.rttMs ?? null,
+      packetsLost: t.link?.packetsLost ?? null, packetsSent: t.link?.packetsSent ?? null,
     },
     device,
   };
@@ -83,7 +87,7 @@ export const send = (report, beacon = (url, body) => navigator.sendBeacon(url, b
 export function download(report, doc = document) {
   const a = doc.createElement("a");
   a.href = URL.createObjectURL(new Blob([`${JSON.stringify(report, null, 2)}\n`], { type: "application/json" }));
-  a.download = `visit-report-${report.visit}.json`;
+  a.download = `telemetry-${report.visit}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

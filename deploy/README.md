@@ -700,13 +700,13 @@ server passes.
 ## Visit reports
 
 Off unless `VISIT_REPORTS=1` is set for the `web` service. Then `GET /visit-report` answers 204, so the page asks each user once
-whether to send their visit's report, and each report a user chose to send is one line of `/reports/visits.log` on the
+whether to send telemetry, and each report a user chose to send (or a page opened with `?telemetry=1` sent, a lab run's) is one line of `/reports/visits.log` on the
 `visit-reports` volume: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
 [`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
 
-What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
+What the receiver takes: a body of at most 4 KiB (a real report is about 1 KiB), with no `Origin` or the page's own host's, at
 most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
-`{"schema":1,` or `{"schema":2,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
+`{"schema":1,`, `{"schema":2,` or `{"schema":3,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
 **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
 (derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
 
