@@ -1,0 +1,4 @@
+== tip deb80c254
+{"posts":["hello","filled","result"],"fillMs":107.89013671875,"frames":3,"checked":{"htj2k":{"true":3,"false":0,"unchecked":0}},"boot":["connect","decodersReady","dial","dialReceived","downloaderEvaluated","downloaderStart","firstIn","metadata","sessionOpen","viewConnect","viewEvaluated","viewGl","viewStart","viewWorker"],"cine":{"ms":1000,"period":100,"draws":10},"pageErrors":["Failed to load resource: the server responded with a status of 404 (Not Found)"]}
+== tip with "cine" out of LAB_CALLS (mutant)
+{"posts":["hello","filled"],"error":"no result in 60 s","frames":0,"pageErrors":["Failed to load resource: the server responded with a status of 404 (Not Found)","no lab call \"cine\""]}

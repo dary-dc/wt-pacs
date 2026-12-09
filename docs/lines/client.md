@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-09 (API-V0-D1-REVIEW), 2026-12-08 (PHONE-KIT-FIX, PHONE-NEXT-VALUE-REVIEW, PHONE-NEXT-VALUE, V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE, PHONE-CARD-COMPLETE-REVIEW), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
+Last verified 2026-12-09 (API-V0-D2-PROBE-REVIEW, API-V0-D1-REVIEW), 2026-12-08 (PHONE-KIT-FIX, PHONE-NEXT-VALUE-REVIEW, PHONE-NEXT-VALUE, V0-SIMPLIFY-SEARCH-CLIENT, PHONE-CARD-COMPLETE, PHONE-CARD-COMPLETE-REVIEW), 2026-12-07 (§Candidates and discarded), 2026-12-04 (LIST-ON-SCREEN-FIX-2-REVIEW, FRAME-COPY-REVIEW, LIST-ON-SCREEN-FIX-2, LIST-ON-SCREEN-FIX-REVIEW, LIST-ON-SCREEN-FIX, EXACT-LEVERS-FIX-2-REVIEW, EXACT-LEVERS-FIX-REVIEW, LIST-ON-SCREEN-REVIEW, LIST-ON-SCREEN, OPEN-FROM-LIST; 2026-12-03 EXACT-PATH-OPTIONS, VISIT-REPORT-FIX-REVIEW, VISIT-REPORT-REVIEW, FRAME-RING-REVIEW; §Open 2, SCROLL-UX, WINDOW-TWO-DESIGNS, WINDOW-V1-TAIL, LARGE-PREVIEW-THEORY, WINDOW-V1-READER and WINDOW-V1-GROUPS; 2026-12-02 WINDOW-V1-COMMIT; §Open 4, CACHE-INV-DIGEST, CACHE-INV-DECODED and CACHE-INV-QUOTA; §Open 6, WS-VS-WT-CELLS), 2026-10-29 (the design state); branches and PRs 2026-11-09; the double decode 2026-11-10.
 
 ## Goal
 
@@ -9,6 +9,9 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-09 (API-V0-D2-PROBE-REVIEW, `docs/queue/API-V0-D2-PROBE-REVIEW.md`): `claude/api-v0-d2` at `deb80c254` reviewed blind,
+  no blocker: each commit's claim re-run, the quick gate OK on the tip, the lab run reproduced; m1 `clock.js`'s `posted` source dead,
+  m2 `close`'s page half untested (pre-existing), n1 ARCHITECTURE's `View.close`. The probe waits for the owner's V1 or V2.
 * 2026-12-09 (API-V0-D1-REVIEW, `docs/queue/API-V0-D1-REVIEW.md`): `claude/api-v0-d1` at `88d9dcf9d` reviewed blind, no blocker:
   the merges' resolutions keep both probes' tests and their kept checks; the whole gate OK (decoders rebuilt). M1, pre-existing: no
   test that `View.dial` refuses an unstartable config before making its Worker (for API-V0-D3-CONFIG). Next: API-V0-GATHER-EARLY.
