@@ -1,0 +1,18 @@
+placed 141 of 281; usable 141; failed in a slot A 0, AA 0, B 0
+rcvbuf_errors rising: A 0, AA 0, B 0
+
+firstShownMs: 4 complete blocks; all-check medians A 3043 (n 49), AA 3053 (n 47), B 2753 (n 45)
+  block  2: A 3032  AA 3048  B 2742
+  block  3: A 3044  AA 3056  B 2752
+  block  7: A 3048  AA 3069  B 2777
+  block 11: A 3042  AA 3035  B 2754
+  B-A: median -9.5 %, 95 % interval [-9.6, -8.9] %, excludes 0
+  AA-A: median +0.4 %, 95 % interval [-0.2, +0.7] %
+
+fillMs: 4 complete blocks; all-check medians A 2989 (n 49), AA 2991 (n 47), B 2661 (n 45)
+  block  2: A 2960  AA 2994  B 2702
+  block  3: A 2991  AA 3010  B 2692
+  block  7: A 2989  AA 2949  B 2600
+  block 11: A 2987  AA 2961  B 2606
+  B-A: median -11.4 %, 95 % interval [-13.0, -8.7] %, excludes 0
+  AA-A: median -0.1 %, 95 % interval [-1.3, +1.1] %

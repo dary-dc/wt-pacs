@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-09 09:16 UTC
-heartbeat: 2026-12-09 11:12 UTC
+heartbeat: 2026-12-09 11:19 UTC
 by: vLLDV2og
-outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix); lab-host/jobs 20261209-0923-iw-real-u, -1004-iw-real-d, -1041-iw-real-d2; rows in docs/queue/HOST-IW-REAL/
+outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix); lab-host/jobs 20261209-0923-iw-real-u, -1004-iw-real-d, -1041-iw-real-d2, -1118-iw-real-u2; rows in docs/queue/HOST-IW-REAL/
 ## Resume
 2026-12-09 09:16 UTC: claimed. Next: read the brief, the procedure, `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and HOST-TOOLS-GATHER's host notes; write the protocol and rule here before any row; take HOST-LOCK before the first job.
 2026-12-09 09:18 UTC: protocol written (below), before any row. Next: merge claude/release-v0 5ae01d87e into claude/net-check (arms-aware rounds, stamp lines, assign.py); a one-check probe of dbts_b1-q8-g8's decoder route; then run U (usb_cine) and run D (dbts_b1-q8-g8), each an arms.sh job plus one net-check run, HOST-LOCK held.
@@ -10,6 +10,7 @@ outputs: claude/net-check 48d832423 (release-v0 merged), fd982e6fe (jump.mjs fix
 2026-12-09 09:24 UTC: claude/net-check merged with release-v0 (48d832423), two probes run (see the amendment), HOST-LOCK held. Run U launched: job 20261209-0923-iw-real-u + net-check run (usb_cine, cell F, 38 min). Next: when both end (~10:02), read.sh RUN_ID > docs/queue/HOST-IW-REAL/u-rows.txt, copy results/20261209-0923-iw-real-u from origin/lab-host/results, assign.py switch.jsonl u-rows.txt; then run D the same way with series dbts_b1-q8-g8 (job ...-iw-real-d); then the analysis. If the session ends mid-run: wait for both, then continue from read.sh.
 2026-12-09 10:04 UTC: run U done and read (4 complete blocks, see Runs); run D launched 10:04. Next: when D ends (~10:40), read.sh + results + assign + analyze as for U (prefix d-); then a rerun U2 of usb_cine with the fixed tool for the blocks U lost (host time allows: the program's room for a rerun); then the analysis and evidence on claude/host-iw-real.
 2026-12-09 10:41 UTC: run D's results withheld (over 1 MiB); D2 launched without stats at 10:41. Next: when D2 ends (~11:18), d2- rows as for U; then decide U2 (a usb_cine rerun without stats) by host time; then evidence on claude/host-iw-real.
+2026-12-09 11:19 UTC: D2 read (12 blocks). U2 launched 11:18. Next: when U2 ends (~11:55), u2- rows as for D2, free HOST-LOCK, then the verdict and docs/transport/evidence/host-iw-real.md on claude/host-iw-real.
 ## Protocol (written 2026-12-09 09:18 UTC, before any row, by this session)
 
 Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 correction; tightened here, never loosened.
@@ -58,4 +59,5 @@ Source: `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1 and its M1 corre
 
 * Run U: lab-host job `20261209-0923-iw-real-u` (arms.sh at release-v0 5ae01d87e) and net-check run at claude/net-check (usb_cine, F, 38 min), pushed 09:23 UTC. Host job 09:24:04-09:54:38Z exit 0 (36 slots); net-check run 48270172919 (us-west-2, TCP RTT 197 ms), 281 checks, 141 placed (A 49, AA 47, B 45). Rows: `HOST-IW-REAL/u-rows.txt` (read.sh), `u-host/` (the job's results: switch log, 36 slots' server path rows), `u-placed.jsonl` (assign.py), `analyze.py`, `paths.py`. **Flaw found**: 5 checks that began during a recreate waited 180 s on a refused handshake (jump.mjs ignored the page error), emptying 3-4 slots each: 4 of 12 blocks complete. Fixed for later runs: claude/net-check fd982e6fe (a page error ends the visit; tested on a local page throwing that error: 2 s against a hang).
 * Run D: lab-host job `20261209-1004-iw-real-d` and net-check at claude/net-check 0fe01b916 (dbts_b1-q8-g8, F, 36 min, the fixed jump.mjs), pushed 10:04 UTC. Host job 10:04:35-10:35:28Z exit 0 but **its results withheld**: `"scrubbed": false, "why": "$RESULTS holds more than 1 MiB"` (HOST-ARMS-REVIEW M1's risk: the dbts fills' path rows), so the switch log is lost and no check can be placed. The runner's rows are kept as `d-rows-unplaceable.txt` (net-check run 48277269273, westus3, TCP RTT 159 ms): 403 checks, 2 errors, each ended at once by the fixed jump.mjs (U: 5 hangs of 180 s in 281).
-* Run D2: the same without `stats` (switch log only; U carries the path rows): job `20261209-1041-iw-real-d2`, net-check run 48283729500 pushed 10:41 UTC; evidence branch claude/host-iw-real 60f9a79d3 (release-v0 + the jump.mjs fix).
+* Run D2: the same without `stats` (switch log only; U carries the path rows): job `20261209-1041-iw-real-d2`, net-check run 48283729500 pushed 10:41 UTC. Host job 10:42:08-11:12:30Z exit 0, run centralus, TCP RTT 143 ms: 492 checks, 321 placed (A 106, AA 107, B 108), 0 failed in a slot, 12 of 12 blocks. Rows `d2-rows.txt`, `d2-host/`, `d2-placed.jsonl`, `d2-analysis.txt`.
+* Run U2: usb_cine again, no stats, the fixed check: job `20261209-1118-iw-real-u2`, net-check pushed 11:18 UTC. Evidence branch claude/host-iw-real 60f9a79d3 (release-v0 + the jump.mjs fix).

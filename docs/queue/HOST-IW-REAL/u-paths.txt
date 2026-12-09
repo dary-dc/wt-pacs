@@ -1,0 +1,3 @@
+A: 63 fills, 219435 packets sent, 41 lost (0.02 %), congestion events in 5 fills, min RTT median 196 ms
+AA: 56 fills, 194972 packets sent, 61 lost (0.03 %), congestion events in 2 fills, min RTT median 196 ms
+B: 54 fills, 189490 packets sent, 12 lost (0.01 %), congestion events in 2 fills, min RTT median 196 ms
