@@ -1,1 +1,1 @@
-{"series": "dbts_b1-q8-g8", "cell": "J1", "arms": ["ts"], "rounds": 2, "block": "askq-pilot-q8"}
+{"series": "dbts_b1", "cell": "J1", "arms": ["ts"], "rounds": 2, "block": "askq-pilot-b1"}
