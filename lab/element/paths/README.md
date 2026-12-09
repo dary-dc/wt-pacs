@@ -76,3 +76,37 @@ adb forward --remove tcp:9222; adb reverse --remove tcp:8765
 A plant missed, a hidden row or an O-hw row whose decoder is not hardware is reported as such, not read past. The dry run of this
 mode (`rows/phone-dry-2026-12-09/`, `read.txt`) ran it against a local headless Chromium through `local-chrome.sh` and `adb`
 replaced by `stub-adb`: it checks the harness's code, never a phone.
+
+## The demo: three arms on one clip
+
+Added 2026-12-09, for showing the difference, not for measuring it. One clip's view (`SET-e8`) opened three ways, each named
+first on the status line (the incumbent has no name there: its routes read `webcodecs`):
+
+| arm | link | what plays | what steps, scrolls and jumps | while playing, the label |
+| --- | --- | --- | --- | --- |
+| ours (the incumbent) | `/` | our decoder (WebCodecs, software), our clock, our painter | the same, from the frames held | *AV1 view* |
+| the element plays | `/?play=element` | the browser's video element, on its own clock | seeks of the paused video, the picture copied onto our canvas | *AV1 video · not checked* |
+| the element for everything | `/?play=element-seek` | the paused video, sought a frame a period by our clock (`us-element-exact.md` §4, D) | as `?play=element` | *AV1 video · not checked* |
+
+Paused, the two element arms are alike: the canvas over the video holds the paused frame, window and level apply, *lossless*
+fetches the exact frame. Playing, the element arms show the video as coded (no window, no check); a slice shown exact is
+never sought, and under `element-seek` it is drawn exact on the canvas when the clock reaches it.
+
+```bash
+# Once, in a worktree of this branch (§ the top of this page): coders, servers, the client's WASM, the clip's series.
+ingest/tools.sh && cargo build --release -p series-server -p pack-series && client/transport/wasm/build.sh
+client/decode/wasm/fetch_openjph.sh && client/decode/wasm/fetch_xxh3.sh
+lab/element/paths/series.sh "$SERIES" uscine_crc1                  # PYTHON a venv of ingest/requirements.txt
+# The laptop: open the three links on http://127.0.0.1:8765 in Chrome.
+scripts/demo-pair.sh "$SERIES" uscine_crc1-e8
+# The phone on USB, Chrome on it: the page over adb, the series over the Wi-Fi to this machine (4433-4434/udp open).
+adb reverse tcp:8765 tcp:8765 && DIAL=$HOST scripts/demo-pair.sh "$SERIES" uscine_crc1-e8   # HOST: this machine's Wi-Fi address
+```
+
+**Not on the lab host yet.** Its deploy (`lab/host/deploy.sh`) runs the image workflow's images of a commit, and that workflow
+builds `claude/release-v0`'s pushes only (a manual run needs the workflow on `main`, which has none); and the deploy's page policy
+(`deploy/nginx/wt-pacs.conf.template`) has no `media-src blob:`, which the video needs (§6 of the design page), so both element
+arms would be refused there. Either change is the owner's: the host is held by one measuring row at a time this week.
+
+The dry run of the three (`rows/demo-2026-12-09.jsonl`, read in `demo-2026-12-09-read.tsv`, arm D being `element-seek`): protocol
+C's harness, headless, this page's §The phone's limits.
