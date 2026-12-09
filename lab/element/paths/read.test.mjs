@@ -82,6 +82,20 @@ check(Math.abs(periodOf([0, P, 2 * P, 3 * P + 40, 4 * P + 40]) - P) < 1e-9, "P: 
   const elementOf = (lateEvery) => ({ arm: "E", set: "ramp", round: 0, run: 0, play: { timeOrigin: 1000, rafBefore: grid.slice(0, 61), n, fps,
     log: Array.from({ length: 3 * n }, (_, k) => ({ i: k % n, expected: (1000 * k) / fps + (lateEvery && k % lateEvery === lateEvery - 1 ? 40 : 0), paused: false })) } });
   check(!caught([elementOf(4)], "slow", [elementOf(0)]).all, "slow: the element's rows cannot carry it, late or not");
+  check(!caught([{ ...elementOf(4), arm: "D" }], "slow", [{ ...elementOf(0), arm: "D" }]).all, "slow: nor can the seek arm's");
+}
+
+/** A row whose page was ever hidden is void: never caught, and never a clean row's baseline. */
+{
+  const rowOf = (lateEvery, hidden = false) => {
+    const log = Array.from({ length: 3 * n }, (_, i) => ({ i, end: 1000 + (1000 * i) / fps + 2 + (lateEvery && i % lateEvery === lateEvery - 1 ? 40 : 0) }));
+    return { arm: "O-sw8", set: "ramp", round: 0, run: 0, hidden, play: { log, raf: grid, rafBefore: grid.slice(0, 61), n, fps } };
+  };
+  check(!caught([rowOf(4, true)], "slow", [rowOf(0)]).all, "hidden: a hidden planted row is not caught");
+  check(caught([rowOf(4)], "slow", [rowOf(0), rowOf(4, true), rowOf(4, true)]).all, "hidden: hidden clean rows are left out of the baseline");
+  const drop = { arm: "E", set: "ramp", round: 0, run: 0, hidden: true, play: { timeOrigin: 1000,
+    log: Array.from({ length: 3 * 8 }, (_, k) => ({ i: k % 8, expected: (1000 * k) / fps, paused: false })).filter((e) => e.i !== 7) } };
+  check(!caught([drop], "drop7").all, "hidden: a hidden drop7 row is not caught");
 }
 
 /** The planted frame 7: caught only when no loop of the element's presents it; an errored row is never caught. */

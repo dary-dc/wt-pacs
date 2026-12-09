@@ -69,20 +69,21 @@ const loopsOf = (set) => (set === "usb_cine_long" ? 2 : 3);
 export const SLOW_COST = 0.15;
 
 /** Whether each planted row reads its fault (slow: our loops 2-3 at least SLOW_COST fewer on time than the clean rows' median of
- * the same arm and set; drop7: frame 7 absent from every loop of the element's), with a line a row saying why. */
+ * the same arm and set; drop7: frame 7 absent from every loop of the element's), with a line a row saying why; a hidden row is void. */
 export function caught(rows, planted, clean = []) {
   const late = (r) => median(playback(r, loopsOf(r.set)).loops.slice(1).map((l) => l.low));
   const lines = [];
   let all = rows.length > 0;
   for (const r of rows) {
     let ok = false;
-    let why = r.error ? `error: ${r.error}` : "";
-    if (!r.error && planted === "slow") {
-      const base = median(clean.filter((c) => !c.error && c.arm === r.arm && c.set === r.set).map(late));
+    const voided = r.error ? `error: ${r.error}` : r.hidden ? "hidden: void" : "";
+    let why = voided;
+    if (!voided && planted === "slow") {
+      const base = median(clean.filter((c) => !c.error && !c.hidden && c.arm === r.arm && c.set === r.set).map(late));
       ok = r.arm.startsWith("O-") && base !== null && late(r) <= base - SLOW_COST;
       why = `loops 2-3 on time ${f(100 * late(r))} % against clean ${base === null ? "none" : `${f(100 * base)} %`}`;
     }
-    if (!r.error && planted === "drop7") {
+    if (!voided && planted === "drop7") {
       const ls = loops(elementPresented(r.play.log, r.play.timeOrigin)).slice(0, loopsOf(r.set));
       ok = r.arm === "E" && ls.length > 0 && ls.every((l) => !l.some((e) => e.i === 7));
       why = `frame 7 presented in ${ls.filter((l) => l.some((e) => e.i === 7)).length} of ${ls.length} loops`;
