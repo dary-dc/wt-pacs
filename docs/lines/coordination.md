@@ -66,7 +66,9 @@ week's goals; the host's values stay in the private notes, never here.
 **Next, in order**: tonight the owner runs cell 5 on `uscine_crc2` and `crc3` from a fresh local session
 (`docs/queue/PHONE-ROUND-RESUME.md`); the workers take VIEW-DECISION-UPDATE, TRANSPORT-HOST-RESULTS, RELEASE-V0-SUMMARY,
 PHONE-HOST-CELLS, US-ELEMENT-PHONE-CELL, the kit fix's review and the telemetry rebase, each with its review. The cellular
-sitting (PHONE-HOST-CELLS's card section) is the next phone sitting after 12-09; it decides T6 and T11. Open for the owner: the
+sitting (PHONE-HOST-CELLS's card section) is the next phone sitting after 12-09; it decides T6 and T11. *01:10*: `docs/queue-2026-12-09.md`
+opened, the owner's word: keep answering transport on the lab host to Friday (HOST-CEILING, HOST-SERVER-STATS, HOST-LINK-PROFILE,
+then TRANSPORT-HOST-PROGRAM appends the ranked measuring rows); the host is held by one measuring row at a time. Open for the owner: the
 release branch's word to `main` (RELEASE-V0-SUMMARY lays it out), the API page's six decisions, QUEUE-LEAN's proposal, the
 lab-host page's one clause about the image's firewall chain (RELEASE-V0-GATHER-3-REVIEW).
 
