@@ -1,0 +1,1 @@
+{"commit": "5ae01d87eae7d702ece591850f4d968a2ce2c771", "script": "arms.sh", "args": ["slot_s=45", "blocks=12", "stats", "A", "AA", "B:initial-window-bytes=38400"], "timeout_s": 3000}
