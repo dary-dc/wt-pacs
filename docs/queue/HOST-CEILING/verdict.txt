@@ -1,0 +1,121 @@
+== run1-48216498361.txt: Region: westus3; tcp_connect_ms=160.0 158.7 158.8 159.1 158.9
+   echo r0: 100/100 echoed, rtt min 158.48 median 158.59 p95 159.35 ms
+   echo r1: 100/100 echoed, rtt min 158.26 median 158.37 p95 203.44 ms
+   udp_down r0  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 17.2 %, client cpu 0.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 23.1 %, client cpu 1.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  50.0: rx 50.0 Mbit/s, loss 0.0 %, host cpu 24.6 %, client cpu 1.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0 100.0: rx 52.35 Mbit/s, loss 47.6 %, host cpu 42.0 %, client cpu 1.9 %, bound sender, host sndbuf 3361, client rcvbuf 0
+   udp_down r0 150.0: rx 52.34 Mbit/s, loss 62.4 %, host cpu 77.6 %, client cpu 1.4 %, bound sender, host sndbuf 21526, client rcvbuf 0
+   udp_down r1  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 17.3 %, client cpu 0.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  25.0: rx 24.95 Mbit/s, loss 0.2 %, host cpu 19.1 %, client cpu 0.8 %, bound sender, host sndbuf 43, client rcvbuf 0
+   udp_down r1  50.0: rx 49.79 Mbit/s, loss 0.4 %, host cpu 25.3 %, client cpu 1.5 %, bound sender, host sndbuf 175, client rcvbuf 0
+   udp_down r1 100.0: rx 52.28 Mbit/s, loss 47.7 %, host cpu 45.5 %, client cpu 1.0 %, bound sender, host sndbuf 5341, client rcvbuf 0
+   udp_down r1 150.0: rx 52.47 Mbit/s, loss 64.3 %, host cpu 67.5 %, client cpu 1.6 %, bound sender, host sndbuf 13769, client rcvbuf 0
+   UDP down: ceiling 52.47 Mbit/s (at offered 150.0, bound sender); highest carried at <=1 % loss both rounds: 50.0
+   tcp_down r0: steady median 39.85 (min 20.49, max 65.91), mean 39.51 Mbit/s, host cpu 17.4 %
+   tcp_down r1: steady median 49.97 (min 18.12, max 59.57), mean 45.82 Mbit/s, host cpu 12.0 %
+   udp_up r0  12.5: rx 12.51 Mbit/s, loss 0.0 %, host cpu 14.4 %, client cpu 0.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 23.8 %, client cpu 0.7 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  50.0: rx 49.39 Mbit/s, loss 1.2 %, host cpu 19.3 %, client cpu 0.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 100.0: rx 51.48 Mbit/s, loss 48.5 %, host cpu 19.3 %, client cpu 1.2 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 150.0: rx 50.68 Mbit/s, loss 66.2 %, host cpu 20.0 %, client cpu 3.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 14.2 %, client cpu 0.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 15.5 %, client cpu 0.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  50.0: rx 49.28 Mbit/s, loss 1.0 %, host cpu 17.5 %, client cpu 0.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 100.0: rx 52.15 Mbit/s, loss 47.9 %, host cpu 16.2 %, client cpu 1.2 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 150.0: rx 50.59 Mbit/s, loss 66.3 %, host cpu 21.6 %, client cpu 2.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   UDP up: ceiling 52.15 Mbit/s (at offered 100.0, bound link); highest carried at <=1 % loss both rounds: 25.0
+   tcp_up r0: steady median 46.45 (min 38.34, max 63.2), mean 41.71 Mbit/s, host cpu 19.8 %
+   tcp_up r1: steady median 49.07 (min 15.55, max 62.53), mean 40.81 Mbit/s, host cpu 9.6 %
+== run2-48217252658.txt: Region: southcentralus; tcp_connect_ms=147.5 146.7 146.2 146.9 144.5
+   echo r0: 100/100 echoed, rtt min 144.33 median 144.44 p95 187.38 ms
+   echo r1: 100/100 echoed, rtt min 142.46 median 142.57 p95 169.76 ms
+   udp_down r0  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 15.6 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  25.0: rx 25.01 Mbit/s, loss 0.0 %, host cpu 20.1 %, client cpu 0.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  50.0: rx 49.92 Mbit/s, loss 0.0 %, host cpu 21.9 %, client cpu 1.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0 100.0: rx 52.25 Mbit/s, loss 47.1 %, host cpu 41.2 %, client cpu 1.0 %, bound sender, host sndbuf 1960, client rcvbuf 0
+   udp_down r0 150.0: rx 51.76 Mbit/s, loss 63.3 %, host cpu 67.6 %, client cpu 0.8 %, bound sender, host sndbuf 12098, client rcvbuf 0
+   udp_down r1  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 16.0 %, client cpu 0.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 18.2 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  50.0: rx 49.58 Mbit/s, loss 0.8 %, host cpu 26.5 %, client cpu 0.9 %, bound sender, host sndbuf 348, client rcvbuf 0
+   udp_down r1 100.0: rx 52.25 Mbit/s, loss 47.8 %, host cpu 35.8 %, client cpu 0.7 %, bound sender, host sndbuf 2049, client rcvbuf 0
+   udp_down r1 150.0: rx 52.92 Mbit/s, loss 62.0 %, host cpu 67.4 %, client cpu 0.8 %, bound sender, host sndbuf 15508, client rcvbuf 0
+   UDP down: ceiling 52.92 Mbit/s (at offered 150.0, bound sender); highest carried at <=1 % loss both rounds: 50.0
+   tcp_down r0: steady median 45.9 (min 34.8, max 61.86), mean 45.64 Mbit/s, host cpu 11.9 %
+   tcp_down r1: steady median 39.39 (min 29.31, max 65.69), mean 41.64 Mbit/s, host cpu 12.9 %
+   udp_up r0  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 15.9 %, client cpu 1.1 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  25.0: rx 24.96 Mbit/s, loss 0.0 %, host cpu 17.3 %, client cpu 0.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  50.0: rx 49.37 Mbit/s, loss 1.8 %, host cpu 19.9 %, client cpu 2.1 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 100.0: rx 52.01 Mbit/s, loss 48.0 %, host cpu 14.6 %, client cpu 1.8 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 150.0: rx 52.88 Mbit/s, loss 64.7 %, host cpu 21.9 %, client cpu 1.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  12.5: rx 12.45 Mbit/s, loss 0.0 %, host cpu 15.1 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  25.0: rx 25.02 Mbit/s, loss 0.0 %, host cpu 16.7 %, client cpu 0.2 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  50.0: rx 49.12 Mbit/s, loss 1.8 %, host cpu 19.7 %, client cpu 3.1 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 100.0: rx 51.42 Mbit/s, loss 48.6 %, host cpu 17.6 %, client cpu 1.9 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 150.0: rx 52.8 Mbit/s, loss 64.6 %, host cpu 20.0 %, client cpu 2.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   UDP up: ceiling 52.88 Mbit/s (at offered 150.0, bound link); highest carried at <=1 % loss both rounds: 25.0
+   tcp_up r0: steady median 44.09 (min 25.79, max 79.23), mean 42.12 Mbit/s, host cpu 8.2 %
+   tcp_up r1: steady median 43.02 (min 14.16, max 73.67), mean 36.86 Mbit/s, host cpu 7.5 %
+== run3-48218058133.txt: Region: us-east-1; tcp_connect_ms=113.9 113.5 113.9 114.1 114.0
+   echo r0: 100/100 echoed, rtt min 113.4 median 113.65 p95 155.64 ms
+   echo r1: 100/100 echoed, rtt min 114.77 median 114.91 p95 115.87 ms
+   udp_down r0  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 18.0 %, client cpu 0.4 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  25.0: rx 24.99 Mbit/s, loss 0.1 %, host cpu 19.5 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  50.0: rx 49.68 Mbit/s, loss 0.6 %, host cpu 23.3 %, client cpu 0.8 %, bound sender, host sndbuf 264, client rcvbuf 0
+   udp_down r0 100.0: rx 52.39 Mbit/s, loss 47.6 %, host cpu 43.7 %, client cpu 0.7 %, bound sender, host sndbuf 3312, client rcvbuf 0
+   udp_down r0 150.0: rx 52.98 Mbit/s, loss 64.3 %, host cpu 67.0 %, client cpu 0.7 %, bound sender, host sndbuf 18037, client rcvbuf 0
+   udp_down r1  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 17.4 %, client cpu 0.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  25.0: rx 24.97 Mbit/s, loss 0.1 %, host cpu 21.5 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  50.0: rx 50.0 Mbit/s, loss 0.0 %, host cpu 25.8 %, client cpu 1.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1 100.0: rx 51.62 Mbit/s, loss 47.8 %, host cpu 40.3 %, client cpu 1.3 %, bound sender, host sndbuf 1443, client rcvbuf 0
+   udp_down r1 150.0: rx 51.94 Mbit/s, loss 63.1 %, host cpu 67.1 %, client cpu 1.0 %, bound sender, host sndbuf 15100, client rcvbuf 0
+   UDP down: ceiling 52.98 Mbit/s (at offered 150.0, bound sender); highest carried at <=1 % loss both rounds: 50.0
+   tcp_down r0: steady median 51.05 (min 31.62, max 56.41), mean 46.6 Mbit/s, host cpu 11.8 %
+   tcp_down r1: steady median 42.63 (min 36.07, max 69.5), mean 44.48 Mbit/s, host cpu 10.4 %
+   udp_up r0  12.5: rx 12.49 Mbit/s, loss 0.0 %, host cpu 13.3 %, client cpu 0.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  25.0: rx 24.96 Mbit/s, loss 0.0 %, host cpu 14.8 %, client cpu 1.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  50.0: rx 49.5 Mbit/s, loss 1.0 %, host cpu 19.9 %, client cpu 0.2 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 100.0: rx 51.72 Mbit/s, loss 48.3 %, host cpu 16.8 %, client cpu 0.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 150.0: rx 53.47 Mbit/s, loss 64.4 %, host cpu 15.9 %, client cpu 0.2 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  12.5: rx 12.47 Mbit/s, loss 0.2 %, host cpu 13.1 %, client cpu 0.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 16.9 %, client cpu 1.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  50.0: rx 49.51 Mbit/s, loss 0.8 %, host cpu 20.2 %, client cpu 0.5 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 100.0: rx 50.76 Mbit/s, loss 49.2 %, host cpu 17.8 %, client cpu 1.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 150.0: rx 53.28 Mbit/s, loss 64.5 %, host cpu 17.6 %, client cpu 0.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   UDP up: ceiling 53.47 Mbit/s (at offered 150.0, bound link); highest carried at <=1 % loss both rounds: 25.0
+   tcp_up r0: steady median 32.41 (min 13.74, max 89.87), mean 37.15 Mbit/s, host cpu 11.1 %
+   tcp_up r1: steady median 45.2 (min 31.69, max 65.94), mean 42.88 Mbit/s, host cpu 8.0 %
+== run4-48218860791.txt: Region: westus3; tcp_connect_ms=161.1 159.2 160.2 160.4 160.3
+   echo r0: 100/100 echoed, rtt min 160.83 median 160.9 p95 162.91 ms
+   echo r1: 100/100 echoed, rtt min 158.78 median 158.89 p95 200.72 ms
+   udp_down r0  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 16.1 %, client cpu 0.7 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 18.1 %, client cpu 0.9 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r0  50.0: rx 49.32 Mbit/s, loss 0.6 %, host cpu 23.7 %, client cpu 1.4 %, bound sender, host sndbuf 234, client rcvbuf 0
+   udp_down r0 100.0: rx 51.62 Mbit/s, loss 47.9 %, host cpu 43.2 %, client cpu 1.6 %, bound sender, host sndbuf 1258, client rcvbuf 0
+   udp_down r0 150.0: rx 51.93 Mbit/s, loss 62.7 %, host cpu 68.3 %, client cpu 1.0 %, bound sender, host sndbuf 13166, client rcvbuf 0
+   udp_down r1  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 15.8 %, client cpu 0.7 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  25.0: rx 25.01 Mbit/s, loss 0.0 %, host cpu 22.0 %, client cpu 1.1 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_down r1  50.0: rx 49.87 Mbit/s, loss 0.3 %, host cpu 25.0 %, client cpu 1.6 %, bound sender, host sndbuf 110, client rcvbuf 0
+   udp_down r1 100.0: rx 52.44 Mbit/s, loss 47.6 %, host cpu 37.4 %, client cpu 1.4 %, bound sender, host sndbuf 1867, client rcvbuf 0
+   udp_down r1 150.0: rx 53.16 Mbit/s, loss 63.7 %, host cpu 53.6 %, client cpu 1.8 %, bound sender, host sndbuf 7083, client rcvbuf 0
+   UDP down: ceiling 53.16 Mbit/s (at offered 150.0, bound sender); highest carried at <=1 % loss both rounds: 50.0
+   tcp_down r0: steady median 51.07 (min 30.11, max 55.95), mean 45.98 Mbit/s, host cpu 13.9 %
+   tcp_down r1: steady median 47.8 (min 29.5, max 58.12), mean 42.71 Mbit/s, host cpu 10.4 %
+   udp_up r0  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 31.5 %, client cpu 1.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 15.8 %, client cpu 0.7 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0  50.0: rx 49.22 Mbit/s, loss 1.1 %, host cpu 17.4 %, client cpu 2.1 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 100.0: rx 51.68 Mbit/s, loss 48.5 %, host cpu 17.4 %, client cpu 1.0 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r0 150.0: rx 52.93 Mbit/s, loss 64.6 %, host cpu 17.9 %, client cpu 1.9 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  12.5: rx 12.5 Mbit/s, loss 0.0 %, host cpu 14.5 %, client cpu 0.9 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  25.0: rx 25.0 Mbit/s, loss 0.0 %, host cpu 15.3 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1  50.0: rx 49.67 Mbit/s, loss 0.7 %, host cpu 17.6 %, client cpu 0.6 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 100.0: rx 51.52 Mbit/s, loss 48.0 %, host cpu 20.1 %, client cpu 0.8 %, bound link, host sndbuf 0, client rcvbuf 0
+   udp_up r1 150.0: rx 52.4 Mbit/s, loss 65.1 %, host cpu 18.3 %, client cpu 1.3 %, bound link, host sndbuf 0, client rcvbuf 0
+   UDP up: ceiling 52.93 Mbit/s (at offered 150.0, bound link); highest carried at <=1 % loss both rounds: 25.0
+   tcp_up r0: steady median 47.98 (min 34.31, max 80.3), mean 40.93 Mbit/s, host cpu 10.0 %
+   tcp_up r1: steady median 40.01 (min 23.42, max 72.2), mean 40.57 Mbit/s, host cpu 11.0 %
+== stated
+UDP down: median 52.95 Mbit/s, spread 52.47-53.16 over 4 runs; carried at <=1 %: [50.0, 50.0, 50.0, 50.0]
+TCP down: median 46.849999999999994 Mbit/s, spread 39.39-51.07 over 8 tests
+UDP up: median 52.905 Mbit/s, spread 52.15-53.47 over 4 runs; carried at <=1 %: [25.0, 25.0, 25.0, 25.0]
+TCP up: median 44.645 Mbit/s, spread 32.41-49.07 over 8 tests

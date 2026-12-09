@@ -2,7 +2,7 @@
 
 state: started
 started: 2026-12-09 02:46 UTC
-heartbeat: 2026-12-09 03:10 UTC
+heartbeat: 2026-12-09 03:17 UTC
 by: Ghm7QhAZ
 outputs: claude/host-ceiling 65104f87d (lab/host/ceiling.py, ceiling.sh, ceiling_test.py, check.sh's ceiling check, lab-host.md §5)
 ## Resume
@@ -12,6 +12,7 @@ outputs: claude/host-ceiling 65104f87d (lab/host/ceiling.py, ceiling.sh, ceiling
 2026-12-09 02:58 UTC: run 1 (48216498361, westus3) success, 26 rows in HOST-CEILING/run1-48216498361.txt; run 2 pushed (a53915403, run 48217252658). Next: runs 2-4, then the host job's answer, then the verdict.
 2026-12-09 03:04 UTC: run 2 (48217252658, southcentralus) success, rows in HOST-CEILING/run2-48217252658.txt; read.py (the rule as code) added; run 3 pushed (9f9045ead, run 48218058133). Next: run 3, run 4, the host job's answer, the verdict.
 2026-12-09 03:10 UTC: run 3 (48218058133, us-east-1) success, rows in HOST-CEILING/run3-48218058133.txt; run 4 pushed (44340edeb, run 48218860791). Next: run 4, the host job's answer (about 03:33), the verdict, free the lock.
+2026-12-09 03:17 UTC: run 4 (48218860791, westus3) success; read.py over the four runs in HOST-CEILING/verdict.txt; evidence docs/transport/evidence/host-ceiling.md and lab-host.md §8 on claude/host-ceiling 3c8274f48. Next: the host job's answer (lab-host/results results/20261209-0252-ceiling, about 03:33), copy it here, free HOST-LOCK, the result, done.
 
 ## Protocol (written 2026-12-09 02:51 UTC, before any row, by this session)
 
