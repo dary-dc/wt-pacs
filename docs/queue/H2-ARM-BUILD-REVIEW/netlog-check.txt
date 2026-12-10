@@ -1,0 +1,5 @@
+h2Windows (lab/net-client/netlog.mjs at claude/h2-arm-build 96cda9a97) on a real Chromium net log, 2026-12-10 23:37 UTC.
+Fixture: this container; Playwright 1.63.0's Chromium 158.0.8127.88, --disable-quic --ignore-certificate-errors --log-net-log;
+a Node 22 http2 server on localhost:8443 (self-signed), one page and one 1 200 B fetch; nextHopProtocol h2.
+{"settings":["[id:1 (SETTINGS_HEADER_TABLE_SIZE) value:65536]","[id:2 (SETTINGS_ENABLE_PUSH) value:0]","[id:4 (SETTINGS_INITIAL_WINDOW_SIZE) value:6291456]","[id:6 (SETTINGS_MAX_HEADER_LIST_SIZE) value:262144]"],"initialWindow":6291456,"recvWindow":15728640}
+Both above SC6's 2.6e6 B floor.

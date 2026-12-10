@@ -1,0 +1,15 @@
+killed    h2_read.py: SC2 H band widened to 0.5-2.5
+killed    h2_read.py: SC3 socket controller unchecked
+killed    h2_read.py: stall counts every gap
+killed    h2_read.py: placement margin dropped
+killed    h2_read.py: ssthresh 0 not voiding
+SURVIVED  h2_read.py: far-40 bound 0 ms
+SURVIVED  h2_read.py: SC5 passes with no reading
+SURVIVED  h2_read.py: floor's A/A H÷H
+killed    h2_read.py: S-stock base S
+killed    h2.py: tuned config not restored after stock
+killed    h2.py: always stock config
+SURVIVED  h2.py: qdisc not kept
+killed    h2.py: TLS version not logged
+killed    h3-cells.mjs: K3 in stock blocks
+killed    h3-cells.mjs: arrivals unsorted
