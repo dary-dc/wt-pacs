@@ -260,6 +260,7 @@ run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
 run 1 python3 lab/host/ceiling_test.py
 run 1 python3 lab/host/h3_test.py
+run 1 python3 lab/host/h2_test.py
 
 step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
 as=()
