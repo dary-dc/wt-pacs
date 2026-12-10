@@ -1,8 +1,9 @@
 state: started
 started: 2026-12-10 18:30 UTC
-heartbeat: 2026-12-10 18:30 UTC
-by: 7e7533938ef8
-outputs: claude/h3-ask-fill (to come)
+heartbeat: 2026-12-10 18:41 UTC
+by: wZSqn2Lp
+outputs: claude/h3-ask-fill e72268c13 (the protocol in §8.2)
 ## Resume
 2026-12-10 18:30 UTC: claimed (queue-2026-12-09.md: HOST-OUTAGE running, its dependants wait on it, this row first due at 18:30; RANKED-DEEP-CAUSE-FIX from 18:45). Next: branch claude/h3-ask-fill from claude/transfer-arms-plan (which holds §8.2's plan; it is claude/h3-host-build plus the plan) merged with claude/h3-host-build's tip; write the protocol and predictions into §8.2 before any code; then the cells in lab/net-client/h3.mjs, h3-cells.mjs and the page, tests mutated, a loopback check.
+2026-12-10 18:41 UTC: branch claude/h3-ask-fill (claude/transfer-arms-plan + claude/h3-host-build merged); protocol and predictions written into §8.2 *An ask during a fill, and the fill's own levers* (e72268c13), before any code; m6 corrected in place. Next: lab/net-client/h3/ask.js (S-abort, S-beside, K and g fills, testable with a fake fetch), the page's W ask-during-fill, h3.mjs and h3-cells.mjs cells C3, C4, C1s, h3_read.py's readings, tests and mutants.
 ## Result
