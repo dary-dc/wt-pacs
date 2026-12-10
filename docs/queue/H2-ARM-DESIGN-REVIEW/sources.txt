@@ -1,0 +1,92 @@
+# Sources read by H2-ARM-DESIGN-REVIEW, 2026-12-10 (raw.githubusercontent.com: torvalds/linux tag v6.8, nginx/nginx tag release-1.29.0; rfc-editor.org; man7.org)
+
+## nginx QUIC: a stream's buffered bytes become one STREAM frame at the tail of the send queue (ngx_event_quic_streams.c, ngx_quic_stream_flush)
+    }
+
+    limit = ngx_min(qc->streams.send_max_data - qc->streams.send_offset,
+    frame->type = NGX_QUIC_FT_STREAM;
+    frame->data = out;
+
+    frame->u.stream.off = 1;
+    frame->u.stream.len = 1;
+    frame->u.stream.fin = last;
+
+    frame->u.stream.stream_id = qs->id;
+    frame->u.stream.offset = qs->send_offset;
+    frame->u.stream.length = len;
+
+    ngx_quic_queue_frame(qc, frame);
+
+## nginx QUIC: how much one stream may buffer (ngx_quic_stream_send_chain)
+    flow = qs->acked + qc->conf->stream_buffer_size - qs->sent;
+
+## nginx QUIC: the queue is a tail-insert FIFO (ngx_event_quic_frames.c, ngx_quic_queue_frame)
+ngx_quic_queue_frame(ngx_quic_connection_t *qc, ngx_quic_frame_t *frame)
+{
+    ngx_quic_send_ctx_t  *ctx;
+
+    ctx = ngx_quic_get_send_ctx(qc, frame->level);
+
+    ngx_queue_insert_tail(&ctx->frames, &frame->queue);
+
+## nginx QUIC: a lost STREAM frame goes back to the tail (ngx_event_quic_ack.c, ngx_quic_resend_frames)
+        case NGX_QUIC_FT_STREAM:
+            qs = ngx_quic_find_stream(&qc->streams.tree, f->u.stream.stream_id);
+
+            if (qs == NULL
+                || qs->send_state == NGX_QUIC_STREAM_SEND_RESET_SENT
+                || qs->send_state == NGX_QUIC_STREAM_SEND_RESET_RECVD)
+            {
+                ngx_quic_free_frame(c, f);
+                break;
+            }
+
+            /* fall through */
+
+        default:
+            ngx_queue_insert_tail(&ctx->frames, &f->queue);
+
+## nginx HTTP/2: frames of equal rank and weight keep their order (ngx_http_v2.h, ngx_http_v2_queue_frame)
+ngx_http_v2_queue_frame(ngx_http_v2_connection_t *h2c,
+    ngx_http_v2_out_frame_t *frame)
+{
+    ngx_http_v2_out_frame_t  **out;
+
+    for (out = &h2c->last_out; *out; out = &(*out)->next) {
+
+        if ((*out)->blocked || (*out)->stream == NULL) {
+            break;
+        }
+
+        if ((*out)->stream->node->rank < frame->stream->node->rank
+            || ((*out)->stream->node->rank == frame->stream->node->rank
+                && (*out)->stream->node->rel_weight
+                   >= frame->stream->node->rel_weight))
+        {
+            break;
+        }
+    }
+
+    frame->next = *out;
+    *out = frame;
+}
+
+## Linux v6.8: netem orphans a delayed or rate-limited skb, so TSQ does not count it (sch_netem.c)
+	/* If a delay is expected, orphan the skb. (orphaning usually takes
+	 * place at TX completion time, so _before_ the link transit delay)
+	 */
+	if (q->latency || q->jitter || q->rate)
+		skb_orphan_partial(skb);
+
+## Linux v6.8 defaults (tcp_ipv4.c, tcp_ipv4_init_net-time sysctls)
+	net->ipv4.sysctl_tcp_no_ssthresh_metrics_save = 1;
+	net->ipv4.sysctl_tcp_slow_start_after_idle = 1; /* By default, RFC2861 behavior.  */
+	net->ipv4.sysctl_tcp_limit_output_bytes = 16 * 65536;
+	net->ipv4.sysctl_tcp_pacing_ss_ratio = 200;
+	net->ipv4.sysctl_tcp_pacing_ca_ratio = 120;
+
+## RFC 9000 §8.1 (anti-amplification)
+Prior to validating the client address, servers MUST NOT send more than three times as many bytes as the number of bytes they have received.
+
+## RFC 9114 §1.2 as published (the design's quote "reliable, in-order, per-stream delivery" is not in it)
+By providing reliability at the stream level and congestion control across the entire connection, QUIC has the capability to improve the performance of HTTP compared to a TCP mapping.
