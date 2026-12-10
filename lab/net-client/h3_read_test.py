@@ -101,6 +101,43 @@ def test_answer():
     assert h3_read.answer([worse_c2r, worse_c2r]) == "does worse"
 
 
+def ask_run(sa=1.0, sb=1.0, aa=1.0, sf=1.0, k1=1.0, k4=1.0):
+    """§8.2's cells: C3 with W at 1000 ms, WW at `aa` × W, Sa and Sb at their factors × W (ask, fill and frame 0); C4 with
+    W at 1000 ms, Sf at `sf` × W, K1 at `k1` × Sf, K4 at `k4` × Sf, g4 equal to Sf."""
+    lines = []
+    for r in ROUNDS:
+        w = 1000 * (1 + 0.003 * ((r % 5) - 2))
+        c3 = lambda k: {"C3ask": {"ms": w * k / 3}, "C3fill": {"ms": w * k, "frame0Ms": w * k / 4}}
+        lines += [{"round": r, "cell": "C3", "arm": a, **c3(k)} for a, k in (("W", 1), ("WW", aa), ("Sa", sa), ("Sb", sb))]
+        c4 = lambda k: {"C4": {"ms": w * k, "frame0Ms": w * k / 4}}
+        lines += [{"round": r, "cell": "C4", "arm": a, **c4(k)} for a, k in (("W", 1), ("Sf", sf), ("K1", sf * k1), ("K4", sf * k4), ("g4", sf))]
+    return h3_read.read_run(h3_read.rows([f"h3 {json.dumps(x)}" for x in lines]))
+
+
+def test_ask_cells_against_w():
+    """C3's S-abort and S-beside are each read against W of the same round, ask, fill and frame 0 apart."""
+    r = ask_run(sa=1.3, sb=0.9)
+    assert r["C3 ask Sa÷W"]["verdict"] == "S worse" and abs(r["C3 ask Sa÷W"]["median"] - 0.3) < 1e-9, r["C3 ask Sa÷W"]
+    assert r["C3 fill Sb÷W"]["verdict"] == "S better" and r["C3 frame 0 Sb÷W"]["verdict"] == "S better"
+    assert "C2r" not in r and "C0" not in r
+
+
+def test_levers_against_sf_in_the_round():
+    """M1: K1, K4 and g4 are read against Sf of the same round, not W: Sf 10 % under W leaves K4 = Sf a tie, K1 = 1.3 × Sf worse
+    by 30 %; Sf itself is read against the clean W."""
+    r = ask_run(sf=0.9, k1=1.3)
+    assert r["C4 fill K4÷Sf"]["verdict"] == "tie" and r["C4 fill g4÷Sf"]["verdict"] == "tie", r["C4 fill K4÷Sf"]
+    assert r["C4 fill K1÷Sf"]["verdict"] == "S worse" and abs(r["C4 fill K1÷Sf"]["median"] - 0.3) < 1e-9
+    assert r["C4 fill Sf÷W"]["verdict"] == "S better" and abs(r["C4 frame 0 K1÷W"]["median"] - (0.9 * 1.3 - 1)) < 1e-9
+
+
+def test_levers_floor_from_c3():
+    """C4 has no WW: its floor is C3's A/A of the same reading, so a 4 % A/A gap makes a 3 % lever difference a tie."""
+    r = ask_run(aa=1.04, k4=1.03)
+    assert r["C4 fill K4÷Sf"]["m"] > 0.039 and r["C4 fill K4÷Sf"]["verdict"] == "tie", r["C4 fill K4÷Sf"]
+    assert ask_run(k4=1.03)["C4 fill K4÷Sf"]["verdict"] == "S worse"
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
