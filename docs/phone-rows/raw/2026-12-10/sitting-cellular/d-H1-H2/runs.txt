@@ -1,0 +1,12 @@
+Each run's own fields as the driver wrote them (survival.py; survival-device.md §The record of each run). No verdict here.
+cell run owedAtT0 noticedMs backMs withheld fillCompleted fillMs failedOnce falseRedials resumesAfterT0 transports(sampled: None on every sample, the driver finds no WIFI or CELLULAR in this phone's "Active default network" line)
+H1 1 True 2149 2660 0 True 7507.385009765625 [] 0 [2149]
+H1 2 True 2113 2684 0 True 7808.525146484375 [] 0 [2113]
+H1 3 True 2170 2667 0 True 11625.849853515625 [] 0 [2170]
+H1 4 True 2121 2630 0 True 7842.14501953125 [] 0 [2121]
+H1 5 True 3821 4441 0 True 10206.824951171875 [] 0 [3821]
+H2 1 True None 237 0 True 6754.58984375 [] 0 []
+H2 2 True None 224 0 True 6313.56494140625 [] 0 []
+H2 3 True None 210 0 True 8124.94482421875 [] 0 []
+H2 4 True None 274 0 True 6463.77490234375 [] 0 []
+H2 5 True None 45 0 True 7093.83984375 [] 0 []

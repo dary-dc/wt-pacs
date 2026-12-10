@@ -1,14 +1,14 @@
 State: started
 started: 2026-12-10T20:06Z
-heartbeat: 2026-12-10T21:16Z
-outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J)
+heartbeat: 2026-12-10T21:32Z
+outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2)
 ## Resume
 The cellular sitting of `docs/phone-rows/run-card-2026-12.md` (§The cellular sitting, steps a to e, then f as time and data
 allow), started from `docs/queue/PHONE-ROUND-RESUME.md`. Data only: no decision, no row's state changed here. Named
 `-CELLULAR`, not `-4`: the card's sitting 4 (cells 7–12) is another sitting, not run.
 
-**Where it stands** (21:16): HOST-LOCK held since 20:40. Steps a, b and c done (b on its second try, after the host's origin
-check, below); the rest before d, Wi-Fi back on.
+**Where it stands** (21:32): HOST-LOCK held since 20:40. Steps a to d done (b on its second try, after the host's origin
+check, below); the rest before e.
 
 ## Setup
 
@@ -46,3 +46,5 @@ check, below); the rest before d, Wi-Fi back on.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | b: the mobile round, cells T then D, 6 pairs each, the warm-up (`round-3-mobile.md`) | 20:49:59 | 21:01:26 | `5c98c4978` (rows' `code` `5c98c49789`) | `docs/phone-rows/raw/2026-12-10/sitting-cellular/b-T-D/` (`mobile.jsonl` stripped by the kit, `mobile-read.txt` the kit's read, `round.log` with the host as HOST, `seed`, `watch.log`) | 33.0 / 36.4 (peak 36.4) | laptop load 0.08; charger (laptop USB), DND, power saving off, Wi-Fi off, data on, LTE (NR none) on every open; the host's server with the sitting's `--allow-origin` | no: 33 opens, 32 ok; the failed one is the first try's warm-up (20:47, the origin refusal). Data counted by the opens: 533 MB on the wire. The watcher silent of faults (link held, screen awake; the launcher in front for a second between opens, Chrome's restarts) |
 | c: the mobile round, cell J, 6 pairs (the same OUT, so its `mobile.jsonl` holds b's opens too) | 21:11:47 | 21:15:04 | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/c-J/` (`mobile-b-and-c.jsonl`, `mobile-read.txt` with T, D and J, `round.log`, `watch.log`) | 32.7 / 34.7 (peak 34.7) | the rest 21:01–21:11 (10 min); as b | no: 14 opens (2 warm-ups, 12 J), all ok; the whole OUT 47 opens, 46 ok, 636 MB on the wire; the watcher silent of faults |
+| rest, Wi-Fi back on | 21:15:04 | 21:25:19 | | | 34.7 / 30.9 | | Chrome on `about:blank` |
+| d: survival H1 (5 runs) and H2 (5 runs) (`survival-device.md`) | 21:25:20 | 21:29:39 | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/d-H1-H2/` (`rows.jsonl` stripped by the driver, `runs.txt` each run's own fields, `driver.log`, `watch.log`) | 30.9 / 34.2 (peak 34.2) | charger, DND, power saving off; the driver set the radios a run | no: 10 runs, every one ok and owed at t0, every fill completed, 0 withheld. The driver's `transport` sample is None on every sample (its parse of `dumpsys connectivity` finds no WIFI or CELLULAR on this phone): the radios' state is not in the rows, only the actions the driver took. Its 4 min against the card's ≤ 40 (each run ends at its fill) |

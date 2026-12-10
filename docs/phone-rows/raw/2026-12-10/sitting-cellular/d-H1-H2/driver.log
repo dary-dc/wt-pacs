@@ -1,0 +1,13 @@
+21:25:20 start H1,H2
+phone: 10 runs to go
+  H1 run 1: owed True, noticed 2149 ms, back 2660 ms, withheld 0, fill completed
+  H1 run 2: owed True, noticed 2113 ms, back 2684 ms, withheld 0, fill completed
+  H1 run 3: owed True, noticed 2170 ms, back 2667 ms, withheld 0, fill completed
+  H1 run 4: owed True, noticed 2121 ms, back 2630 ms, withheld 0, fill completed
+  H1 run 5: owed True, noticed 3821 ms, back 4441 ms, withheld 0, fill completed
+  H2 run 1: owed True, noticed None ms, back 237 ms, withheld 0, fill completed
+  H2 run 2: owed True, noticed None ms, back 224 ms, withheld 0, fill completed
+  H2 run 3: owed True, noticed None ms, back 210 ms, withheld 0, fill completed
+  H2 run 4: owed True, noticed None ms, back 274 ms, withheld 0, fill completed
+  H2 run 5: owed True, noticed None ms, back 45 ms, withheld 0, fill completed
+21:29:39 exit 0
