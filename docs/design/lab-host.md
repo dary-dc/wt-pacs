@@ -446,7 +446,7 @@ tested**: a `SIGKILL` of the job (the deadline it relies on is tested alone), a 
 host's MTU (the burst follows it) on the host, and the rate's and the queue's behaviour under load, which are netem's own and
 not measured here.
 
-**An outage during a fill.** `outage.sh lengths=<s>,<s>... [lead_ms=2500] [wait_s=300] [settle_s=200]` cuts each
+**An outage during a fill.** `outage.sh lengths=<s>:<s>... [lead_ms=2500] [wait_s=300] [settle_s=200]` cuts each
 length with `link-profile.sh outage <s>` at a fixed time after a new view session opens, on the host's clock: it reads the
 `server` container's path rows as they are written (the `stats` deploy), takes the first session opened after it is
 ready (its first row's `unix_ms - t_ms`), and cuts at that start + `lead_ms`. After the link's return it waits until

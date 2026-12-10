@@ -69,13 +69,20 @@ def env(d, results):
 
 
 def test_only_lengths_and_the_three_waits_are_taken():
-    assert outage.parsed(["lengths=3,300,5", "lead_ms=2500"])["lengths"] == [3, 300, 5]
-    for bad in (["lengths="], ["lengths=0"], ["lengths=3601"], ["lengths=3;5"], ["lengths=3", "lead_ms=-1"], ["lengths=3", "x=1"], []):
+    assert outage.parsed(["lengths=3:300:5", "lead_ms=2500"])["lengths"] == [3, 300, 5]
+    for bad in (["lengths="], ["lengths=0"], ["lengths=3601"], ["lengths=3;5"], ["lengths=3,5"], ["lengths=3", "lead_ms=-1"], ["lengths=3", "x=1"], []):
         try:
             outage.parsed(bad)
         except ValueError:
             continue
         raise AssertionError(f"{bad} was taken")
+
+
+def test_a_list_of_lengths_passes_the_runners_argument_check():
+    """The runner refuses a job whose argument holds a character outside runner.ARG, so the list's separator must be in it."""
+    import runner
+    word = "lengths=3:300:5:60"
+    assert runner.ARG.fullmatch(word) and outage.parsed([word])["lengths"] == [3, 300, 5, 60]
 
 
 def test_each_cut_follows_a_new_session_by_its_lead_and_neither_the_resume_nor_an_older_session_starts_the_next():
@@ -108,7 +115,7 @@ def test_each_cut_follows_a_new_session_by_its_lead_and_neither_the_resume_nor_a
 
         writer = threading.Thread(target=client)
         writer.start()
-        r = subprocess.run(["bash", HERE / "outage.sh", "lengths=1,1", "lead_ms=400", "wait_s=10", "settle_s=5"],
+        r = subprocess.run(["bash", HERE / "outage.sh", "lengths=1:1", "lead_ms=400", "wait_s=10", "settle_s=5"],
                            capture_output=True, text=True, env=env(d, results), timeout=60)
         writer.join()
         assert r.returncode == 0, r

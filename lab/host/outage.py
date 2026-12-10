@@ -2,7 +2,7 @@
 """A total loss on the product's egress during a fill: each outage cut a fixed time after a new view session opens,
 on the host's clock, through link-profile.sh. docs/design/lab-host.md §10.
 
-  outage.sh lengths=<s>,<s>... [lead_ms=<ms>] [wait_s=<s>] [settle_s=<s>]
+  outage.sh lengths=<s>:<s>... [lead_ms=<ms>] [wait_s=<s>] [settle_s=<s>]
 """
 import json
 import os
@@ -22,14 +22,14 @@ def parsed(args):
     out = {"lengths": None, "lead_ms": 2500, "wait_s": 300, "settle_s": 200}
     for word in args:
         key, _, value = word.partition("=")
-        if key == "lengths" and all(v.isdigit() and 1 <= int(v) <= 3600 for v in value.split(",")):
-            out["lengths"] = [int(v) for v in value.split(",")]
+        if key == "lengths" and all(v.isdigit() and 1 <= int(v) <= 3600 for v in value.split(":")):
+            out["lengths"] = [int(v) for v in value.split(":")]
         elif key in ("lead_ms", "wait_s", "settle_s") and value.isdigit():
             out[key] = int(value)
         else:
-            raise ValueError(f"{word}: lengths=<s>,<s>... (1 to 3600 each), lead_ms=, wait_s=, settle_s=")
+            raise ValueError(f"{word}: lengths=<s>:<s>... (1 to 3600 each), lead_ms=, wait_s=, settle_s=")
     if not out["lengths"]:
-        raise ValueError("lengths=<s>,<s>... is needed")
+        raise ValueError("lengths=<s>:<s>... is needed")
     return out
 
 
