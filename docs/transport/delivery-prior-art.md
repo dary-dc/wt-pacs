@@ -508,6 +508,45 @@ gain, and a server stack we do not have.
 * [T9] RFC 8831 (2021-01) §5 and §6.6, quoted above.
 * [T10] draft-ietf-moq-transport-23 (2026-11-02, datatracker), abstract, quoted above.
 
+**Built 2026-12-10** (H3-HOST-BUILD, `claude/h3-host-build`; nothing timed on the host). Where the build had to choose, and
+the fix review's three minors:
+
+* **S's binary** is nginx 1.29.8 from `wt-pacs-web`, built `FROM` the digest above and adding no module
+  (`deploy/Containerfile`), not a fresh pull of `nginx:1.29-alpine`: the registry refused the digest from the build's session
+  (HTTP 429), and the web image is already on the host. `nginx -V` lists `--with-http_v3_module` (measured, the image of
+  `71a3c6d7e`). `Timing-Allow-Origin *` is added beside the CORS headers: C0's S request is cross-origin, and Resource Timing
+  zeroes a cross-origin request's connection times without it (**theory**, Resource Timing's timing allow check).
+* **C0**: both arms run from a page Playwright serves itself at `https://<name>:4433/h3-cold/`, in a fresh context, so no
+  connection to either server is up; an `about:blank` page has an opaque origin, which the product's origin check refuses
+  (`server/src/transport/origin.rs`). W opens as the product does, frame 0 carried by the session URL.
+* **C1x on W** asks on a second session, to `usb_cine`, dialled and ready before C1f's ask: a session serves one series
+  ([`../WIRE.md`](../WIRE.md) §Naming the series), so one session cannot hold both. That session carried no byte before its
+  ask, where S's connection carried the MP4: named, not removed.
+* **The AV1 series** is `usb_cine` at Q 8 G 8 coded as 4:2:0 by `claude/us-element-play` `0110af423`'s ingest (the element
+  path's form; `claude/release-v0`'s ingest codes 4:0:0, which the element path refuses), its MP4 by that commit's `fmp4.js`:
+  64 frames, 466 786 B; the MP4 472 941 B, 7 563 B over the frames, `moov` at byte 28, codec string
+  `av01.0.01M.08.0.110.01.01.01.1` (measured). Both live on `claude/h3-host-data` (never merged), whose `h3.sh place` puts
+  the series in `STUDIES`; `usb_cine` is lossy-sourced ([`../FIXTURES.md`](../FIXTURES.md)).
+* **m-a**: a reused connection is `connectEnd` = `connectStart`. **m-b**: only `HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION` to
+  a QUIC session for `<name>:4434` counts as `h3`. **m-c**: each C1e media request's QUIC session must be the page's; a C1e
+  check whose net log cannot be read, or holds no media request, is void (so a browser that writes no log voids every C1e).
+* **C1e's last byte** is the latest body read of a request that reaches the file's end (a 206 ending at its size − 1, or a
+  whole 200), from the net log. `loadeddata` is recorded beside `requestVideoFrameCallback`, which never fired on the
+  headless page locally (measured, Chromium 158); neither has a verdict.
+* **In hand**: W's frame when the session has parsed its last byte (`FrameResult.timing.lastChunkMs`), S's when the
+  stream's running byte count passes its end; every hash after the clock, in both arms.
+* **Checked on loopback only** (2026-12-10; Chromium 158.0.8127.88; this tree's `series-server`; S's content and config in
+  the web image's nginx; a self-signed certificate passed by its SPKI; `--disable-features=LocalNetworkAccessChecks`, since
+  Chromium blocks a loopback target from the routed page): 3 rounds, 30 checks, none void, every frame on its hash, every S
+  request on `h3`, the C1e range one `bytes=0-` answered 206 whole, `h3_read.py` printing its table. A function check:
+  loopback numbers are no reading. The runners' Chromium 141 was not run; its `canPlayType` answer and its net log are read
+  by the run's settings line and the void rules.
+
+How H3-HOST-RUN runs it: HOST-LOCK; W deployed in `host` mode without `stats`; once, a job `h3.sh place` at
+`claude/h3-host-data`'s tip; then a job `h3.sh 1800 dbts_b1 usb_cine-q8-g8 usb_cine` at that tip and at once `ask.json`
+`{"check": "h3", "rounds": 17}` on `claude/net-check` (with this build merged); twice, on two runners; `read.sh` each run into
+its own file; `h3_read.py RUN1 RUN2`.
+
 ## What they do better, and the measurement that would test it
 
 | what others do | what the product does | the measurement here |
