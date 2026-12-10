@@ -117,13 +117,98 @@ are at the tolerance's edge with wide intervals, and are counted all the same, a
 send the same extra packets after a jump, 8 392 against P's 7 783 (J1) and 10 509 against 9 908 (J3), about 0.87 MB,
 near two of the view's frames: *measured*, not explained. One reading (*theory*, untested): fill frames already
 written to quinn are still sent after the ask, on their own streams, and then asked again by the client's re-ask;
-the send window does not change that count. DEEP103 voided 38 of 189 visits (the relay's 1 ms guard): this host's
+the send window does not change that count. *Corrected 2026-12-10 (RANKED-DEEP-CAUSE): the first half holds and the
+second does not; no frame is asked or sent twice. The stale frames are the opening fill's two written ahead that
+the shared stream's credit would have held back, sent though the jump left them unwanted
+([§Why ranked streams cost behind a deep queue](#why-ranked-streams-cost-behind-a-deep-queue-2026-12-10)); A6's
+equal count is still unexplained.* DEEP103 voided 38 of 189 visits (the relay's 1 ms guard): this host's
 relay is at its edge at 103 Mbit/s, and nothing past it is claimed. The F cell fills the view's window, about 7.5 MB
 (5 190–5 230 packets), not the 23.2 MB series.
 
 **Tests.** `link.rs`: every ask ranks above every fill frame. `server.rs`
 `an_ask_finishes_ahead_of_the_fill_queued_before_it`: with the fill written and the server's datagrams dropped while
 the ask comes, the asked frame finishes in the first half; asks at the fill's rank, or the ranks swapped, fail it.
+
+## Why ranked streams cost behind a deep queue (2026-12-10)
+
+*RANKED-DEEP-CAUSE: the cause of §Asks first's firm cost, DEEP18's fill after a jump ×1.06–1.12 with ~0.87 MB more
+sent. Theory and rule written before any row (`claude/work-ledger:docs/queue/RANKED-DEEP-CAUSE.md`).*
+
+**The cause: what the opening fill wrote before the jump is sent, wanted or not.** At a session's start the server
+hands the opening fill's frames to quinn as fast as quinn takes them, before any ask (all within ~5 ms). A jump ends
+the fill (`../WIRE.md` §An ask during a fill), but nothing takes back a frame already written: the server resets no
+stream and the client stops none. So every frame written ahead of the jump crosses the link, though the jump moved
+the view's window off it. What bounds the writer is what differs:
+
+```
+             opening fill written ahead of the jump        bound
+P  shared    frames 0-13   6.45 MB                         the one stream's flow-control credit (~6 MiB, Chromium)
+A  ranked    frames 0-15   7.38 MB   (+0.93 MB, 2 frames)  the client's own run (its 16-frame window, F's 7.5 MB)
+AW ranked    frames 0-8    4.13 MB                         quinn's send window held at cwnd + 2 frames
+```
+
+Ranked streams give each frame a stream of its own, so the shared stream's credit no longer holds the writer back,
+and two more stale frames cross. Behind an 800 ms FIFO, Cubic's slow start already overflows the queue in every arm;
+the extra bytes overflow it further, and their retransmissions add the rest.
+
+**Readings** (*measured*, 2026-12-10 17:13–18:15 UTC; DEEP18, J1 and J3; P = `claude/eval-release` `d5def12b7`, AA = P
+again, A = this branch, AB = A under `--congestion bbr`, AW = A under `--send-window-follows-cwnd`, each server built
+with [`../../lab/ranked-deep-cause/log.patch`](../../lab/ranked-deep-cause/log.patch); 5 arms Williams-ordered, 10
+rounds, 100 visits; rows `lab/ranked-deep-cause/rows-1210.jsonl`, `summary-1210.txt`; medians of 10, server
+counters):
+
+| J1 · J3 | written ahead | bytes on the wire | lost bytes | written twice | resets, STOP_SENDING |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| P | 6.447 · 6.447 MB | 13.674 · 16.793 MB | 2.473 · 2.514 MB | 0 | 0 |
+| A | 7.378 · 7.378 | 14.996 · 18.137 | 2.844 · 2.905 | 0 | 0 |
+| AB | 7.378 · 7.378 | 8.179 · 11.913 | 0 · 0 | 0 | 0 |
+| AW | 4.134 · 4.134 | 9.935 · 13.049 | 1.089 · 1.123 | 0 | 0 |
+
+A sends 1.32 · 1.34 MB more than P, of which 0.95 · 0.95 MB delivered and 0.37 · 0.39 MB lost; the 0.93 MB written
+ahead is **98 %** of the delivered extra in both cells, past the pre-registered 75 %: **(f) is the cause.**
+
+The candidates, each settled by a reading:
+
+* **(a) frames sent twice**, the brief's lead (the ended run's frames re-asked and re-sent): **ruled out**, no frame
+  index written twice in any of the 100 visits. The re-issued run never names a stale frame: the jump moved the
+  window past them (J1 to 40–49, J3 to 16–31).
+* **(b) bytes of reset streams**: none; quinn's `reset_stream` and `stop_sending` are 0 in every visit. The stale
+  frames are not abandoned on the wire; that is (f).
+* **(c) more, smaller packets**: **ruled out**, A's bytes a packet are 0.6 % *above* P's (1 447 against 1 439 J1).
+* **(d) retransmissions**: **a consequence of (f), not a cause of its own**: lost bytes follow the bytes written
+  ahead (P 6.45 MB ahead, 2.47 lost; A 7.38, 2.84; AW 4.13, 1.09), and with the writer held (AW) they fall below P's.
+* **(e) a cost beyond the bytes**: not needed. The extra 1.32 MB at 18 Mbit/s is ~0.59 s (*derived*), more than
+  12-02's +0.40 s.
+
+**The levers** (fill after a jump, kept visits only, × P with a bootstrap 95 % interval):
+
+| | J1 fill | J3 fill | J1 jump | J3 jump |
+| --- | --- | --- | --- | --- |
+| AA | ×0.977 [0.92–1.07] | ×0.968 [0.88–1.02] | ×0.985 | ×0.985 |
+| A | ×0.998 [0.96–1.06] | ×1.032 [0.92–1.10] | ×0.584 | ×0.854 |
+| AB, `bbr` | ×0.619 [0.59–0.65] | ×0.704 [0.64–0.78] | ×0.214 | ×0.330 |
+| AW, send window at cwnd | ×0.776 [0.74–0.82] | ×0.838 [0.75–1.02] | ×0.516 | ×0.557 |
+
+* **AW removes the cause**: 9 frames written ahead, not 16, 3.24 MB fewer than A; fill not worse than P (better).
+* **AB does not remove it** (16 frames ahead, as A) **but removes its cost**: BBR keeps the FIFO from overflowing, so
+  nothing is lost and the stale frames cost only their own link time; fill and jump the best of all arms. How much of
+  that is BBR's against Cubic's in any deep FIFO, ranked or shared, is not read: no P under `bbr` was run.
+* The fill cost itself did not reproduce firmly here: A ×0.998 and ×1.032 with intervals across 1, while AA/P spans
+  0.88–1.07. The bytes are exact to the frame in every visit; the timing is at this container's noise.
+
+**§1's earlier gaps do not share it** (*theory*, no reading): the misplaced `await` was a serial wait on `finish()`;
+equal-priority sharing (P ×0.75–0.90 of S) and the Q level were measured with `--mode saturate`, no jump, so no
+frame was ever stale; retransmit deferral was a loss mechanism, gone with ranks. None writes frames the client has
+stopped wanting.
+
+**Not explained**: why 12-02's A6 (a 6 MiB send window) sent the same extra as A. A fixed 6 MiB window should hold
+the writer near P's 14 frames; untested here (no A6 arm, no log in 12-02).
+
+**Fixtures and limits.** `dbts_b1-q8-g8` (23.2 MB) with `dbts_b1` (107.4 MB), one DBT volume, 50 frames of ~460 KB,
+no ultrasound clip; DEEP18 only (18 Mbit/s, 23 ms one way, an 800 ms FIFO, no random loss), not DEEP103; one 4-vCPU
+cloud container, headless Chromium, software decode; the rig's userspace relay. The relay's guard voided 42 of the
+100 visits (p99 lateness 1.1–9 ms against 12-02's none at DEEP18); bytes are read from every visit, timings from
+the 58 kept, as decided before the later rounds. No phone, no real link, no Firefox or Safari.
 
 ## Context
 
