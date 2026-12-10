@@ -1,0 +1,23 @@
+FAIL node lab/client-telemetry/test/run.mjs:  Node.js v22.23.5 
+FAIL node lab/client-telemetry/test/session.mjs:  Node.js v22.23.5 
+pass node lab/frame-clock/measure.test.mjs
+pass node lab/viewer/start-summary.test.mjs
+pass node lab/order.test.mjs
+pass node lab/viewer/levers.test.mjs
+pass node lab/phone/beacon.test.mjs
+pass node lab/viewer/trace.test.mjs
+pass python3 lab/net-client/scrub_test.py
+pass python3 lab/net-client/assign_test.py
+pass node lab/net-client/h3.test.mjs
+pass node lab/net-client/h3-ask.test.mjs
+pass python3 lab/net-client/h3_read_test.py
+pass python3 lab/net-client/h2_read_test.py
+pass python3 lab/host/runner_test.py
+pass python3 lab/host/arms_test.py
+pass python3 lab/host/ceiling_test.py
+pass python3 lab/host/h3_test.py
+pass python3 lab/host/h2_test.py
+pass node lab/devices/plan.test.mjs
+pass python3 lab/devices/collector_test.py
+pass python3 lab/av1/provenance_test.py
+pass python3 lab/scripts/exec_gap_summary_test.py
