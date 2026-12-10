@@ -447,4 +447,4 @@ host's MTU (the burst follows it) on the host, and the rate's and the queue's be
 not measured here. *Added 2026-12-10 (EGRESS-TEST-ONE-RUN, reviewed):* the test runs one at a time (a second run is refused by name, a
 `flock` on `/run/wt-pacs-egress-profile-test.lock`) and refuses to start while `/run/wt-pacs-egress-profile.pid` exists, a job's
 deadline pending; it does not stop a job that applies a profile after it started, so on the host it still runs only while
-`docs/queue/HOST-LOCK.md` is free.
+the work ledger's HOST-LOCK is free.
