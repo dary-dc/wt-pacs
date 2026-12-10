@@ -1,0 +1,31 @@
+{
+ "frameCount": 64,
+ "width": 512,
+ "height": 512,
+ "channels": 1,
+ "bitsStored": 8,
+ "signed": false,
+ "min": 4,
+ "max": 242,
+ "photometric": "MONOCHROME2",
+ "cineRate": 25.0,
+ "provenance": "lossy-sourced",
+ "sources": [
+  {
+   "export": "video"
+  }
+ ],
+ "collection": "BUVFM demo dataset",
+ "series": "videos_full/class_2/5ef7aad7b6994046ae8da4ce6c27dd2e.avi",
+ "licence": "CC BY 4.0",
+ "doi": "10.5281/zenodo.20901197",
+ "codec": "av1",
+ "lossy": {
+  "q": 8,
+  "g": 8,
+  "depth": 8
+ },
+ "exactSeries": "usb_cine",
+ "sourceFingerprint": "e9bf1bcf7e2de480",
+ "sequenceHeader": "0a0e0000000c47fffeed7cc808080c20"
+}
