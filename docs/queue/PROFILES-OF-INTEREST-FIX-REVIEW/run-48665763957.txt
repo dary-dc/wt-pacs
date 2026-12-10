@@ -1,0 +1,179 @@
+9Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {ef5a2cf6-f9c2-4d54-a254-b5ea56589245}
+Region: us-west-2
+Cloud: AWS
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Complete job name: check
+##[group]Run actions/checkout@v4
+with:
+  repository: dary-dc/wt-pacs
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: dary-dc/wt-pacs
+##[group]Getting Git version info
+Working directory is '/home/runner/work/wt-pacs/wt-pacs'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/d23fd237-0438-44ca-841f-d38d2517e747' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/wt-pacs/wt-pacs
+Deleting the contents of '/home/runner/work/wt-pacs/wt-pacs'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/wt-pacs/wt-pacs
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/wt-pacs/wt-pacs/.git/
+[command]/usr/bin/git remote add origin https://github.com/dary-dc/wt-pacs
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +700047d11b2ec6ca73cb2b879f934f6f4598e9e8:refs/remotes/origin/claude/profiles-of-interest-fix-review
+From https://github.com/dary-dc/wt-pacs
+ * [new ref]         700047d11b2ec6ca73cb2b879f934f6f4598e9e8 -> origin/claude/profiles-of-interest-fix-review
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B claude/profiles-of-interest-fix-review refs/remotes/origin/claude/profiles-of-interest-fix-review
+Switched to a new branch 'claude/profiles-of-interest-fix-review'
+branch 'claude/profiles-of-interest-fix-review' set up to track 'origin/claude/profiles-of-interest-fix-review'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+700047d11b2ec6ca73cb2b879f934f6f4598e9e8
+##[group]Run uname -r; tc -V; nproc
+[36;1muname -r; tc -V; nproc[0m
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+7.0.0-1018-aws
+tc utility, iproute2-6.1.0, libbpf 1.3.0
+4
+##[group]Run cp -r lab/host /tmp/q
+[36;1mcp -r lab/host /tmp/q[0m
+[36;1mn=$(grep -n '^echo "each profile of interest' /tmp/q/egress-profile_test.sh | cut -d: -f1)[0m
+[36;1mhead -n $((n - 1)) /tmp/q/egress-profile_test.sh > /tmp/q/t.sh[0m
+[36;1mcat /tmp/q/queue_probe.sh >> /tmp/q/t.sh[0m
+[36;1msudo bash /tmp/q/t.sh[0m
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+a profile, a deadline or a command outside the helper's list is refused and changes nothing
+lte-40 delays the product's port by its one-way 19 ms and leaves another port alone
+  4433: 19.5 ms, 5000: 0.0 ms
+a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none
+  datagrams of each send: 5 3 6 5 5 2 5 4 8 6 6 6 4 6 7 5 4 4 5 6
+outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone
+clear removes the profile and its deadline
+the deadline removes the profile on its own
+a second apply cancels the first's deadline
+clear leaves a root qdisc that is not the helper's
+apply over a root fq, as on a host whose default qdisc is fq
+== round 1
+-- 1500 1200 0 (n bytes Mbit/s; 0 = a burst from idle)
+   clean-40 667:            688 165.8 151.9 offered 2697.9 Mbit/s
+   far-40 1000 (as pushed): 1000 344.9 320.6 offered 2765.0 Mbit/s
+qdisc netem 7a73: parent 7a72:1 limit 667 rate 40Mbit;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child netem 667:  1500 469.4 432.4 offered 3673.1 Mbit/s
+qdisc tbf 7a73: parent 7a72:1 rate 40Mbit burst 1600b lat 200ms ;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child tbf 1 MB:   1500 468.7 432.0 offered 3613.2 Mbit/s
+-- 20000 1200 46 (n bytes Mbit/s; 0 = a burst from idle)
+   clean-40 667:            17461 166.1 164.7 offered 46.0 Mbit/s
+   far-40 1000 (as pushed): 17392 248.8 247.4 offered 46.0 Mbit/s
+qdisc netem 7a73: parent 7a72:1 limit 667 rate 40Mbit;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child netem 667:  20000 896.5 816.2 offered 46.0 Mbit/s
+qdisc tbf 7a73: parent 7a72:1 rate 40Mbit burst 1600b lat 200ms ;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child tbf 1 MB:   20000 896.2 815.9 offered 46.0 Mbit/s
+== round 2
+-- 1500 1200 0 (n bytes Mbit/s; 0 = a burst from idle)
+   clean-40 667:            688 166.0 151.9 offered 2736.7 Mbit/s
+   far-40 1000 (as pushed): 1000 346.1 321.4 offered 3649.5 Mbit/s
+qdisc netem 7a73: parent 7a72:1 limit 667 rate 40Mbit;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child netem 667:  1500 469.0 432.2 offered 3512.7 Mbit/s
+qdisc tbf 7a73: parent 7a72:1 rate 40Mbit burst 1600b lat 200ms ;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child tbf 1 MB:   1500 467.7 431.0 offered 2793.7 Mbit/s
+-- 20000 1200 46 (n bytes Mbit/s; 0 = a burst from idle)
+   clean-40 667:            17461 165.9 164.7 offered 46.0 Mbit/s
+   far-40 1000 (as pushed): 17392 248.7 247.5 offered 46.0 Mbit/s
+qdisc netem 7a73: parent 7a72:1 limit 667 rate 40Mbit;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child netem 667:  20000 896.4 816.2 offered 46.0 Mbit/s
+qdisc tbf 7a73: parent 7a72:1 rate 40Mbit burst 1600b lat 200ms ;qdisc netem 7a72: parent 7a71:1 limit 100000 delay 100ms rate 40Mbit;
+   split, child tbf 1 MB:   20000 896.2 815.9 offered 46.0 Mbit/s
+PASS
+Terminated
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/93f7bcaa-37e0-4284-9a07-ed28b1d74b75' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/wt-pacs/wt-pacs
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
