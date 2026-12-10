@@ -1,0 +1,11 @@
+killed       resourcesVoid ignores the expected protocol (H2 read as h3)
+killed       resourcesVoid's default protocol h2
+killed       T1 without W′
+killed       T0 without H2
+killed       T2 runs C1's shape
+killed       C2a5's floor from C2r alone
+killed       T1 C1f's floor from T2's C2r
+killed       TCP arms read against W′ not W
+killed       H2 not read
+killed       malformed (control)
+killed       only the first floor of a tuple counted

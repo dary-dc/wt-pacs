@@ -1,0 +1,41 @@
+# Loopback function check (no number): T0, T2, 3 rounds; Chromium 158.0.8127.88; series-server --websocket and a Node HTTP/2 stand-in for S; synthetic 48-frame series. docs/transport/delivery-prior-art.md §8.2 The TCP ways, Built.
+h3 settings {"chromium":"158.0.8127.88","playwright":"1.63.0","args":["…"],"series":{"dbt":"synth","av1":"synth","exact":"synth"},"canPlay":null,"h2Args":["--disable-quic","…"],"wsUrl":"ws_url","wsClient":"client/transport/ts/dist/ws-session.js","tcpRmem":"4096\t131072\t33554432","rmemMax":"4194304","cells":{"T0":["W","WS","H2"],"T2":["W","WW","WS","H2"]},"bytes":{"synth":224000}}
+h3 {"round":0,"cell":"T0","arm":"W","check":"0-T0-W-1796930225580","t0":1796930225581,"t1":1796930225716,"rcvbufErrors":0,"C0":{"ms":14.900146484375,"frame0Ms":14.900146484375},"readyMs":14.2001953125}
+h3 {"round":0,"cell":"T0","arm":"WS","check":"0-T0-WS-1796930225717","t0":1796930225717,"t1":1796930225833,"rcvbufErrors":0,"C0":{"ms":14.400146484375,"frame0Ms":14.400146484375},"readyMs":10.7001953125}
+h3 {"round":0,"cell":"T0","arm":"H2","check":"0-T0-H2-1796930225833","t0":1796930225833,"t1":1796930225936,"rcvbufErrors":0,"C0":{"ms":11.699951171875,"frame0Ms":11.699951171875}}
+h3 {"round":0,"cell":"T2","arm":"W","check":"0-T2-W-1796930225936","t0":1796930225936,"t1":1796930232067,"rcvbufErrors":60,"dialMs":{"fill":{"dialMs":5.099853515625}},"C2r":{"ms":16.89990234375,"frame0Ms":4.10009765625},"C2a":{"ms":3.39990234375,"frame0Ms":3.39990234375},"C2a5":{"ms":5.39990234375,"frame0Ms":5.39990234375}}
+h3 {"round":0,"cell":"T2","arm":"WW","check":"0-T2-WW-1796930232067","t0":1796930232067,"t1":1796930238179,"rcvbufErrors":142,"dialMs":{"fill":{"dialMs":5.10009765625}},"C2r":{"ms":14.5,"frame0Ms":2.2998046875},"C2a":{"ms":2.5,"frame0Ms":2.5},"C2a5":{"ms":2.300048828125,"frame0Ms":2.300048828125}}
+h3 {"round":0,"cell":"T2","arm":"H2","check":"0-T2-H2-1796930238179","t0":1796930238179,"t1":1796930244301,"rcvbufErrors":0,"C2r":{"ms":10.60009765625,"frame0Ms":6},"C2a":{"ms":5.900146484375,"frame0Ms":5.900146484375},"C2a5":{"ms":6,"frame0Ms":6}}
+h3 {"round":0,"cell":"T2","arm":"WS","check":"0-T2-WS-1796930244301","t0":1796930244301,"t1":1796930250455,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":3.2998046875}},"C2r":{"ms":37.5,"frame0Ms":2.800048828125},"C2a":{"ms":4,"frame0Ms":4},"C2a5":{"ms":4.599853515625,"frame0Ms":4.599853515625}}
+h3 {"round":1,"cell":"T0","arm":"H2","check":"1-T0-H2-1796930250455","t0":1796930250455,"t1":1796930250565,"rcvbufErrors":0,"C0":{"ms":9.89990234375,"frame0Ms":9.89990234375}}
+h3 {"round":1,"cell":"T0","arm":"WS","check":"1-T0-WS-1796930250565","t0":1796930250565,"t1":1796930250663,"rcvbufErrors":0,"C0":{"ms":6.699951171875,"frame0Ms":6.699951171875},"readyMs":4.10009765625}
+h3 {"round":1,"cell":"T0","arm":"W","check":"1-T0-W-1796930250663","t0":1796930250663,"t1":1796930250763,"rcvbufErrors":0,"C0":{"ms":5.400146484375,"frame0Ms":5.400146484375},"readyMs":5.10009765625}
+h3 {"round":1,"cell":"T2","arm":"WW","check":"1-T2-WW-1796930250764","t0":1796930250764,"t1":1796930256896,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":3.60009765625}},"C2r":{"ms":16.5,"frame0Ms":2.60009765625},"C2a":{"ms":3.199951171875,"frame0Ms":3.199951171875},"C2a5":{"ms":5.800048828125,"frame0Ms":5.800048828125}}
+h3 {"round":1,"cell":"T2","arm":"WS","check":"1-T2-WS-1796930256896","t0":1796930256896,"t1":1796930263060,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":4.199951171875}},"C2r":{"ms":28.199951171875,"frame0Ms":3.2998046875},"C2a":{"ms":2.89990234375,"frame0Ms":2.89990234375},"C2a5":{"ms":3.89990234375,"frame0Ms":3.89990234375}}
+h3 {"round":1,"cell":"T2","arm":"W","check":"1-T2-W-1796930263060","t0":1796930263060,"t1":1796930269180,"rcvbufErrors":90,"dialMs":{"fill":{"dialMs":3.89990234375}},"C2r":{"ms":15,"frame0Ms":2.199951171875},"C2a":{"ms":2.400146484375,"frame0Ms":2.400146484375},"C2a5":{"ms":1.7998046875,"frame0Ms":1.7998046875}}
+h3 {"round":1,"cell":"T2","arm":"H2","check":"1-T2-H2-1796930269180","t0":1796930269180,"t1":1796930275305,"rcvbufErrors":0,"C2r":{"ms":11.900146484375,"frame0Ms":6.300048828125},"C2a":{"ms":6.5,"frame0Ms":6.5},"C2a5":{"ms":6,"frame0Ms":6}}
+h3 {"round":2,"cell":"T0","arm":"WS","check":"2-T0-WS-1796930275305","t0":1796930275305,"t1":1796930275409,"rcvbufErrors":0,"C0":{"ms":6.900146484375,"frame0Ms":6.900146484375},"readyMs":4.400146484375}
+h3 {"round":2,"cell":"T0","arm":"H2","check":"2-T0-H2-1796930275409","t0":1796930275409,"t1":1796930275517,"rcvbufErrors":0,"C0":{"ms":13,"frame0Ms":13}}
+h3 {"round":2,"cell":"T0","arm":"W","check":"2-T0-W-1796930275517","t0":1796930275517,"t1":1796930275621,"rcvbufErrors":0,"C0":{"ms":6.400146484375,"frame0Ms":6.400146484375},"readyMs":6}
+h3 {"round":2,"cell":"T2","arm":"WS","check":"2-T2-WS-1796930275621","t0":1796930275621,"t1":1796930281766,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":5}},"C2r":{"ms":30,"frame0Ms":5.699951171875},"C2a":{"ms":3.2001953125,"frame0Ms":3.2001953125},"C2a5":{"ms":3.5,"frame0Ms":3.5}}
+h3 {"round":2,"cell":"T2","arm":"H2","check":"2-T2-H2-1796930281766","t0":1796930281766,"t1":1796930287888,"rcvbufErrors":0,"C2r":{"ms":10.599853515625,"frame0Ms":4.5},"C2a":{"ms":6.2001953125,"frame0Ms":6.2001953125},"C2a5":{"ms":12.89990234375,"frame0Ms":12.89990234375}}
+h3 {"round":2,"cell":"T2","arm":"WW","check":"2-T2-WW-1796930287888","t0":1796930287888,"t1":1796930294015,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":4.699951171875}},"C2r":{"ms":18.800048828125,"frame0Ms":2.300048828125},"C2a":{"ms":2.300048828125,"frame0Ms":2.300048828125},"C2a5":{"ms":1.89990234375,"frame0Ms":1.89990234375}}
+h3 {"round":2,"cell":"T2","arm":"W","check":"2-T2-W-1796930294016","t0":1796930294016,"t1":1796930300138,"rcvbufErrors":102,"dialMs":{"fill":{"dialMs":4.7998046875}},"C2r":{"ms":19,"frame0Ms":2.300048828125},"C2a":{"ms":1.900146484375,"frame0Ms":1.900146484375},"C2a5":{"ms":2.699951171875,"frame0Ms":2.699951171875}}
+# ws_url pointed at a closed port, T0, 1 round:
+h3 {"round":0,"cell":"T0","arm":"W","check":"0-T0-W-1796930315715","t0":1796930315715,"t1":1796930315823,"rcvbufErrors":0,"C0":{"ms":6.10009765625,"frame0Ms":6.10009765625},"readyMs":5.800048828125}
+h3 {"round":0,"cell":"T0","arm":"WS","check":"0-T0-WS-1796930315823","t0":1796930315823,"t1":1796930315909,"rcvbufErrors":0,"void":"page.evaluate: Error: the WebSocket dial failed (code 1006)"}
+h3 {"round":0,"cell":"T0","arm":"H2","check":"0-T0-H2-1796930315909","t0":1796930315909,"t1":1796930316001,"rcvbufErrors":0,"C0":{"ms":8,"frame0Ms":8}}
+# the gate's steps for the touched files:
+pass  bash scripts/comment_budget.sh
+pass  python3 scripts/check_links.py
+pass  python3 scripts/check_links_test.py
+pass  python3 lab/net-client/scrub_test.py
+pass  python3 lab/net-client/assign_test.py
+pass  node lab/net-client/h3.test.mjs
+pass  node lab/net-client/h3-ask.test.mjs
+pass  python3 lab/net-client/h3_read_test.py
+pass  python3 lab/host/runner_test.py
+pass  python3 lab/host/arms_test.py
+pass  python3 lab/host/ceiling_test.py
+pass  python3 lab/host/h3_test.py
+pass  bash -n lab/net-client/check.sh
