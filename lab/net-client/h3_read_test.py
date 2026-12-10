@@ -138,9 +138,9 @@ def test_levers_floor_from_c3():
     assert ask_run(k4=1.03)["C4 fill K4÷Sf"]["verdict"] == "S worse"
 
 
-def tcp_run(ws=1.0, h2=1.0, aa=1.0, aa_c2a=1.0):
-    """§8.2's TCP ways: T0, T1, T2 with W at 1000 ms, WW at `aa` × W (its C2a at `aa_c2a` × W), WS and H2 at their factors × W
-    on every reading, C2a5 included."""
+def tcp_run(ws=1.0, h2=1.0, aa=1.0, aa_c2a=1.0, aa_c1f=1.0):
+    """§8.2's TCP ways: T0, T1, T2 with W at 1000 ms, WW at `aa` × W (its C2a at `aa_c2a`, its C1f at `aa_c1f` × W), WS and H2
+    at their factors × W on every reading, C2a5 included."""
     keys = {"T0": ("C0",), "T1": ("C1f", "C1x"), "T2": ("C2r", "C2a", "C2a5")}
     lines = []
     for r in ROUNDS:
@@ -149,7 +149,7 @@ def tcp_run(ws=1.0, h2=1.0, aa=1.0, aa_c2a=1.0):
             for arm, k in (("W", 1), ("WW", aa), ("WS", ws), ("H2", h2)):
                 if arm == "WW" and cell == "T0":
                     continue
-                f = lambda x: aa_c2a if arm == "WW" and x == "C2a" else k
+                f = lambda x: {"C2a": aa_c2a, "C1f": aa_c1f}.get(x, k) if arm == "WW" else k
                 lines.append({"round": r, "cell": cell, "arm": arm, **{x: {"ms": w * f(x), "frame0Ms": w * f(x) / 4} for x in ks}})
     return h3_read.read_run(h3_read.rows([f"h3 {json.dumps(x)}" for x in lines]))
 
@@ -170,9 +170,11 @@ def test_tcp_ways_floors():
     r = tcp_run(ws=1.04, aa_c2a=1.05)
     assert r["T2 C2a5 WS÷W"]["m"] > 0.049 and r["T2 C2a5 WS÷W"]["verdict"] == "tie", r["T2 C2a5 WS÷W"]
     assert r["T2 C2r WS÷W"]["m"] == 0.02 and r["T2 C2r WS÷W"]["verdict"] == "S worse"
-    r = tcp_run(ws=1.03, aa=1.04)
+    r = tcp_run(ws=1.03, aa_c1f=1.04)
     assert r["T1 C1f WS÷W"]["m"] > 0.039 and r["T1 C1f WS÷W"]["verdict"] == "tie", r["T1 C1f WS÷W"]
-    assert r["T0 C0 WS÷W"]["m"] == r["T2 C2r WS÷W"]["m"]
+    assert r["T1 C1x WS÷W"]["m"] == 0.02 and r["T1 C1x WS÷W"]["verdict"] == "S worse"
+    r = tcp_run(ws=1.03, aa=1.04)
+    assert r["T0 C0 WS÷W"]["m"] == r["T2 C2r WS÷W"]["m"] > 0.039
 
 
 if __name__ == "__main__":
