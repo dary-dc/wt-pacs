@@ -39,8 +39,8 @@ d=$!
 wait_for profile_on || bad "no route: the run applied no profile"
 ip netns del wtp-test-cli
 wait "$d" && dstat=0 || dstat=$?
-if ((dstat != 0)) && grep -q "no default route in wtp-test-srv; ip netns" /tmp/d.log; then
-  ok "no route: printed ($(grep -A6 'no default route in wtp-test-srv' /tmp/d.log | tr '\n' ' '))"
+if ((dstat != 0)) && grep -q "failed; ip netns, then wtp-test-srv" /tmp/d.log; then
+  ok "no route: printed ($(grep -A8 'failed; ip netns' /tmp/d.log | tr '\n' ' '))"
 else
   bad "no route: exit $dstat, no printout: $(tail -n 4 /tmp/d.log | tr '\n' ' ')"
 fi

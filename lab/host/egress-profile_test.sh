@@ -21,10 +21,10 @@ if [[ ${1:-} == --can-run ]]; then
   exit $ok
 fi
 
-# One run at a time: the namespaces and the deadline's pkill pattern below are fixed names.
+# One run at a time: the namespaces and the deadline's pkill pattern below are fixed names. -o: no child keeps the lock.
 lock=/run/wt-pacs-egress-profile-test.lock
 if [[ ${EGRESS_PROFILE_TEST_LOCK:-} != "$lock" ]]; then
-  EGRESS_PROFILE_TEST_LOCK=$lock flock -n -E 75 "$lock" bash "$0" "$@" && exit 0 || rc=$?
+  EGRESS_PROFILE_TEST_LOCK=$lock flock -n -o -E 75 "$lock" bash "$0" "$@" && exit 0 || rc=$?
   ((rc != 75)) || echo "egress-profile_test.sh: another run holds $lock; not started" >&2
   exit "$rc"
 fi
@@ -36,8 +36,7 @@ fi
 
 work=
 diagnose() {
-  in_srv ip route show default 2>/dev/null | grep -q . && return
-  echo "no default route in $srv; ip netns, then $srv's links and routes:"
+  echo "failed; ip netns, then $srv's links and routes:"
   ip netns || true
   in_srv ip -br link || true
   in_srv ip route || true

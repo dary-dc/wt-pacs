@@ -25,6 +25,7 @@ jobs:
           }
           rc=0
           mutate 's/^if \[\[ ${EGRESS_PROFILE_TEST_LOCK:-} != "$lock" \]\]; then/if false; then/' "no lock" || rc=1
+          mutate 's/flock -n -o -E 75/flock -n -E 75/' "children keep the lock" || rc=1
           mutate 's/^if \[\[ -e \/run\/wt-pacs-egress-profile.pid \]\]; then/if false; then/' "no pid-file refusal" || rc=1
           mutate 's/((status == 0)) || diagnose; //' "no printout on a lost route" || rc=1
           exit $rc
