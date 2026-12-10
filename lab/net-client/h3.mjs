@@ -8,7 +8,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { order } from "../order.mjs";
-import { ARMS, C1X_FRAME, C2A_FRAME, C2_FRAMES, framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
+import { ARMS, ASK_AFTER_MS, C1X_FRAME, C2A_FRAME, C2_FRAMES, DEFAULT_CELLS, IN_FLIGHT, SEEK_FRAME, askVoid, fillRequests, framesVoid, hashes,
+  mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
 import { elementVoid, fileEnd, requests } from "./netlog.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -51,8 +52,9 @@ async function inContext(browser, cold, run) {
   const context = await browser.newContext();
   if (cold) {
     await context.route(`${COLD}**`, (route) => {
-      const file = new URL(route.request().url()).pathname.endsWith("session.js")
-        ? path.join(ROOT, "client/transport/ts/dist/session.js") : path.join(ROOT, "lab/net-client/h3/index.html");
+      const name = path.basename(new URL(route.request().url()).pathname);
+      const file = name === "session.js" ? path.join(ROOT, "client/transport/ts/dist/session.js")
+        : path.join(ROOT, "lab/net-client/h3", name.endsWith(".js") ? name : "index.html");
       route.fulfill({ path: file });
     });
   }
@@ -165,12 +167,82 @@ async function element(check) {
   }
 }
 
+/** C3's W or WW: a session ready first; the fill, the ask at ASK_AFTER_MS, the rest re-asked when the asked frame lands. */
+async function wAskCheck(page) {
+  await page.evaluate(([u]) => wOpen("fill", u), [wUrl[SERIES.dbt]]);
+  const r = await page.evaluate(([n, i, after]) => wAskFill("fill", 0, n, i, after, 120_000), [C2_FRAMES - 1, C2A_FRAME, ASK_AFTER_MS]);
+  await page.evaluate(() => wClose());
+  const why = askVoid(r) ?? framesVoid(r.frames, hashes(dbt, 0, C2_FRAMES - 1)) ?? framesVoid([r.asked], hashes(dbt, C2A_FRAME))
+    ?? (r.errors.length ? r.errors[0] : null);
+  return askRow(r, why);
+}
+
+function askRow(r, why) {
+  if (why) return { C3ask: { void: why }, C3fill: { void: why } };
+  return { C3ask: { ms: r.asked.at - r.ask }, C3fill: reading({ ask: r.fillAsk, frames: r.frames }), restFrom: r.rest };
+}
+
+/** C3's Sa or Sb: C2r's range GET, then frame 40's GET at ASK_AFTER_MS, aborting the range first (Sa) or beside it (Sb). */
+async function sAskCheck(page, arm, check) {
+  const parts = rangeParts(dbt, 0, C2_FRAMES - 1);
+  const fill = { url: at(SERIES.dbt, "all", check), from: 0, ends: parts.map((p) => p.end) };
+  const askUrl = at(SERIES.dbt, frameFile(C2A_FRAME), check);
+  const r = await page.evaluate(([a, f, p, q, after]) => sAsk(a, f, p, q, after), [arm, fill, parts, { url: askUrl, i: C2A_FRAME }, ASK_AFTER_MS]);
+  const why = askVoid(r) ?? framesVoid(r.frames, hashes(dbt, 0, C2_FRAMES - 1)) ?? framesVoid([r.asked], hashes(dbt, C2A_FRAME));
+  return sChecked(page, [fill.url, askUrl], askRow(r, why));
+}
+
+/** C4's W: C2r's clean fill on a ready session. */
+async function wFillCheck(page) {
+  await page.evaluate(([u]) => wOpen("fill", u), [wUrl[SERIES.dbt]]);
+  const fill = await page.evaluate(([n]) => wFill("fill", 0, n, 120_000), [C2_FRAMES - 1]);
+  await page.evaluate(() => wClose());
+  const why = framesVoid(fill.frames, hashes(dbt, 0, C2_FRAMES - 1)) ?? (fill.errors.length ? fill.errors[0] : null);
+  return { C4: why ? { void: why } : reading(fill) };
+}
+
+/** C4's Sf, K1, K4 and g4: frames 0-15 by IN_FLIGHT[arm] requests at a time. */
+async function sFillCheck(page, arm, check) {
+  const requests = fillRequests(arm, dbt, (i) => at(SERIES.dbt, frameFile(i), check), at(SERIES.dbt, "all", check));
+  const r = await page.evaluate(([q, k]) => sFill(q, k), [requests, IN_FLIGHT[arm]]);
+  const why = r.mostInFlight > IN_FLIGHT[arm] ? `${r.mostInFlight} requests in flight` : framesVoid(r.frames, hashes(dbt, 0, C2_FRAMES - 1));
+  return { ...await sChecked(page, [...new Set(requests.map((q) => q.url))], { C4: why ?? reading(r) }), mostInFlight: r.mostInFlight };
+}
+
+/** C1s: the element's seek to frame SEEK_FRAME at `loadedmetadata`, in a browser of its own writing the net log. */
+async function seek(check) {
+  const dir = mkdtempSync(path.join(tmpdir(), "h3-netlog-"));
+  const log = path.join(dir, "net.json");
+  const browser = await chromium.launch({ args: [...args, `--log-net-log=${log}`] });
+  let row;
+  try {
+    row = await inContext(browser, false, (page) => page.evaluate(([u, share, ms]) => sSeek(u, share, ms),
+      [at(SERIES.av1, av1.mp4.file, check), SEEK_FRAME / av1.frameCount, ELEMENT_MS]));
+  } finally {
+    await browser.close();
+  }
+  try {
+    const net = JSON.parse(readFileSync(log, "utf8"));
+    const media = requests(net, (u) => u.includes(`check=${check}`), { host: name, port: 4434 });
+    const [page] = requests(net, (u) => u === S, { host: name, port: 4434 });
+    const lastByteAt = fileEnd(media, av1.mp4.bytes);
+    const why = row.void ?? row.error ?? elementVoid(media, page) ?? (row.seekedAt ? null : `no seeked in ${ELEMENT_MS} ms`);
+    const ranges = media.map((r) => ({ range: r.range, contentRange: r.contentRange, status: r.status, lastByteAt: r.lastByteAt }));
+    return { C1s: why ? { void: why } : { seekedMs: row.seekedAt - row.seekAt, firstFrameMs: row.firstFrameAt && row.firstFrameAt - row.seekAt,
+      seekAfterSrcMs: row.seekAt - row.ask, afterTheLoad: lastByteAt !== null && lastByteAt <= row.seekAt }, ranges };
+  } catch (e) {
+    return { C1s: { void: `net log unread: ${e.message}` } };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const browser = await chromium.launch({ args });
 const settings = await inContext(browser, false, async (page) => ({
   canPlay: av1.mp4?.codecs ? await page.evaluate(([t]) => canPlay(t), [`video/mp4; codecs="${av1.mp4.codecs}"`]) : null,
 }));
-const cells = (ask.cells ?? Object.keys(ARMS)).map((cell) => [cell, ARMS[cell].filter((arm) =>
-  arm !== "Se" || settings.canPlay === "probably")]);
+const cells = (ask.cells ?? DEFAULT_CELLS).map((cell) => [cell, ARMS[cell].filter((arm) =>
+  !["Se", "Sk"].includes(arm) || settings.canPlay === "probably")]);
 console.log(`h3 settings ${JSON.stringify({
   chromium: browser.version(), playwright: require("playwright/package.json").version, args, series: SERIES, canPlay: settings.canPlay,
   cells: Object.fromEntries(cells),
@@ -188,6 +260,9 @@ for (let round = 0; round < ask.rounds; round++) {
       let row;
       try {
         if (cell === "C0") row = await inContext(browser, true, (page) => cold(page, arm, check));
+        else if (cell === "C3") row = await inContext(browser, false, (page) => (arm.startsWith("W") ? wAskCheck(page) : sAskCheck(page, arm, check)));
+        else if (cell === "C4") row = await inContext(browser, false, (page) => (arm === "W" ? wFillCheck(page) : sFillCheck(page, arm, check)));
+        else if (cell === "C1s") row = await seek(check);
         else if (arm === "W" || arm === "WW") row = await inContext(browser, false, (page) => w(page, cell));
         else if (arm === "Se") row = await element(check);
         else if (cell === "C1") row = await inContext(browser, false, (page) => sMp4(page, check));
