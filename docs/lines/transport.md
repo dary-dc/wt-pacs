@@ -95,7 +95,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   §8.2, ten ways in one table (who orders the bytes, how an ask jumps a fill, dial, migration, TCP fallback, caching, server,
   shipping), one paragraph each, sources quoted. §8.1's cells already cover the four that differ on the wire, so no arm is
   added (theory). G stays named for a fill in the server's order. The WebSocket fallback on the host is named for later.
-  Review owed: TRANSFER-OPTIONS-REVIEW.
+  Reviewed 2026-12-10: no blocker; T1-T10 re-read and matching, no arm missing for §8.1; four minors (PR 510 is merged into
+  `claude/release-v0`, not under review; MSE's shipping cell names only the iPhone; `fetch()`'s `priority` option, shipped in all
+  three engines, is the page's lever on RFC 9218 urgency and needs no token on G; the 3.03 round trips are the dev dial's),
+  `claude/work-ledger:docs/queue/TRANSFER-OPTIONS-REVIEW.md`. Next: H3-HOST-BUILD.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
