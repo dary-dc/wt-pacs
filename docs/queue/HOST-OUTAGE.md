@@ -1,9 +1,10 @@
-state: blocked
+state: started
 started: 2026-12-09 10:26 UTC
 heartbeat: 2026-12-09 10:55 UTC
 by: i6Xt9A29
 outputs: claude/host-outage 7ab6869a5 (8eb464ac1 lab/host/outage.sh, .py, _test.py, in the gate, lab-host.md §10; 3915be94d jump.mjs cell O; 9092c9d06 net-check's fd982e6fe cherry-picked; 7ab6869a5 docs/lines/transport.md); docs/queue/HOST-OUTAGE/mutants.txt, gate-7ab6869a5.txt; not merged, no PR; nothing run against the host
 ## Resume
+2026-12-10 15:55 UTC (the coordinator): **unblocked.** The egress helper is installed on the host from `claude/egress-replace` `2641933f7` (the reviewed helper failed there: the host's default qdisc is `fq`, so `tc qdisc add ... root` refused; now `replace`, a test over a root fq added, the test passed twice on the host as root, the old helper failing it). Smoke on the host: `lte-40` applied and cleared, `fq` back at the root, no deadline left, an unknown profile refused, `labrun` has no other sudo. The heartbeat below is left old on purpose so the next worker resumes this row: run the protocol as written, holding HOST-LOCK.
 2026-12-09 10:26 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: HOST-TOOLS-GATHER done; HOST-IW-REAL, HOST-ASK-QUEUE, HOST-CC-POLICER running, all earlier in the table). HOST-LOCK is held by HOST-IW-REAL; HOST-ASK-QUEUE and HOST-CC-POLICER wait for it before this row. Next: read `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 4 and its corrections, write the protocol here before any row, build what the job needs on `claude/host-outage` from `claude/release-v0`, then wait for HOST-LOCK.
 2026-12-09 10:30 UTC: protocol written (below), before any build or row. HOST-LOCK held by HOST-IW-REAL; HOST-ASK-QUEUE and HOST-CC-POLICER wait for it first. **The egress helper is not installed on the host** (`docs/design/lab-host.md` §10's one-time change is the coordinator's; no result on `lab-host/results` shows it, and `docs/lines/coordination.md` line 400 says not installed): without it `link-profile.sh outage` cannot apply, so no row of this protocol can run until the coordinator installs it. Next: build `lab/host/outage.sh` and the client's cell O on `claude/host-outage` from `claude/release-v0`, tests mutated; then wait for the install and HOST-LOCK.
 
