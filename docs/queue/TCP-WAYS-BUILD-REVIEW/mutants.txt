@@ -1,0 +1,9 @@
+TCP-WAYS-BUILD-REVIEW, 2026-12-10: mutants of claude/tcp-ways 56282f589, each run against `node lab/net-client/h3.test.mjs` and
+`python3 lab/net-client/h3_read_test.py` (both pass unmutated); the build's own 11 (TCP-WAYS-BUILD/mutants.txt) not re-run.
+
+killed    resourcesVoid accepts h3 where H2 expects h2 (`!== "h3" && !== protocol`)
+killed    C2a5's floor from the first of its two A/A floors only (`floors[:1]`)
+SURVIVED  C2a5 read from the C2a field (`("T2", "C2a5", "C2a", ...)`): tcp_run gives every reading one factor (m1)
+killed    T2 C2a's A/A read from C2r
+SURVIVED  IDLE_ASK_MS = 1000: no test pins the 5 s ask (m2)
+killed    WS and H2 read against WW, not W
