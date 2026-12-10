@@ -1,13 +1,13 @@
 state: done
-started: 2026-12-10 22:48 UTC
-heartbeat: 2026-12-10 23:20 UTC
+started: 2026-12-10 22:45 UTC
+heartbeat: 2026-12-10 22:50 UTC
 by: hDn6ubZ6
 outputs: this file; docs/queue/RANKED-LEVERS-REVIEW/ (rederive.py, rederived.txt, rederive_with_void.py, rederived-with-void.txt, failures-and-loss.txt) on claude/work-ledger. Reviewed: claude/ranked-deep-cause e01d4b480 (eba62b178..e01d4b480) and docs/queue/RANKED-LEVERS.md. Nothing changed on the reviewed branch.
 ## Resume
-2026-12-10 23:20 UTC: done. Nothing to resume.
-2026-12-10 23:06 UTC: every pair re-derived (`rederived.txt`); the verdicts hold with void visits put back (`rederived-with-void.txt`); bytes and failures by arm read.
-2026-12-10 22:58 UTC: an independent script (`RANKED-LEVERS-REVIEW/rederive.py`, written before reading `levers.py`) reproduces every arm-against-P tally; `levers.py` re-run gives `levers-1210.txt` byte for byte.
-2026-12-10 22:48 UTC: claimed.
+2026-12-10 22:50 UTC: done. Nothing to resume (the times below corrected to the commits' clock: an earlier write had them ahead of `date -u`).
+2026-12-10 22:47 UTC: every pair re-derived (`rederived.txt`); the verdicts hold with void visits put back (`rederived-with-void.txt`); bytes and failures by arm read.
+2026-12-10 22:46 UTC: an independent script (`RANKED-LEVERS-REVIEW/rederive.py`, written before reading `levers.py`) reproduces every arm-against-P tally; `levers.py` re-run gives `levers-1210.txt` byte for byte.
+2026-12-10 22:45 UTC: claimed.
 
 ## Result
 
@@ -21,7 +21,7 @@ and 12 (*measured*, re-derived). Two majors and five minors change what the owne
    `levers.py`): ratio of medians, percentile bootstrap 95 %, floor max(5 %, 30 ms / median P, |AA/P - 1|), kept visits
    only, provisional under 4 kept. Every tally above equal. The one reading I first got wrong was K's fill: `levers.py`
    reads `refillMs` (the fill timed from the jump) for K, committed at 20:41:59 with the theory, before the first
-   counted row (21:02); with it, equal.
+   counted row (20:52:23, round 0); with it, equal.
 2. `python3 lab/ranked-deep-cause/levers.py lab/ranked-deep-cause/rows-levers-1210.jsonl` reproduces `levers-1210.txt`
    byte for byte.
 3. Interleaving: 75 blocks (5 forms x 3 cells x 5 rounds) of all 7 arms, 5 distinct Williams orders, forms and cells
