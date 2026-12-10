@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-10 17:50 UTC
-heartbeat: 2026-12-10 17:55 UTC
+heartbeat: 2026-12-10 17:54 UTC
 by: H1Da4MWW
-outputs: findings in this file; reviewed claude/transfer-arms-plan 132654c72 (667d496e2 docs/transport/delivery-prior-art.md §8.2 *The arms plan*). No blocker, so no fix row; the plan's first group appended to docs/queue-2026-12-09.md with M1 and the minors in their briefs. No PR, nothing merged, built or run against the host.
+outputs: findings in this file; reviewed claude/transfer-arms-plan 132654c72 (667d496e2, delivery-prior-art.md §8.2 *The arms plan*); claude/transfer-arms-plan f9a87ea1b (line doc only, docs/lines/transport.md); docs/queue-2026-12-09.md: the plan's first group appended (H3-ASK-FILL-BUILD, -BUILD-REVIEW, -RUN, -RUN-REVIEW; TCP-WAYS-BUILD, -BUILD-REVIEW, -RUN, -RUN-REVIEW), M1 and the minors in their briefs. No blocker, no fix row, no PR, nothing merged, built or run against the host.
 ## Resume
+2026-12-10 17:54 UTC: done. Nothing to resume. Next: H3-ASK-FILL-BUILD and TCP-WAYS-BUILD (from 12-10 18:30; they can run at once), then their reviews and runs.
 2026-12-10 17:55 UTC: findings written (below). Next: append the first group's eight rows to docs/queue-2026-12-09.md §Rows after this row; the transport line's entry on claude/transfer-arms-plan; state done, DONE.log.
 ## Findings
 
@@ -84,3 +85,31 @@ keeps its window through a silence (`stacks.md` §5.0, from `transport-conclusio
 predictions follow the record (TCP restarts after an RTO; W keeps its window) and are sound. C2a's measured ×0.91 and
 ×0.97 fit the record better than §8.1's line.
 ## Result
+1. **No blocker.** Every "ruled out" holds. Each quote was checked word for word against its source: RFC 9221's abstract and
+   §5.4, RFC 8831 §6.6, RFC 9218 §10, [T10] and §6's QUIC-FEC line. Every derived egress and message count reproduces. All
+   ten ways of the survey are placed, and the order is defensible.
+2. **M1**: item 1's K and g variations have no same-round reference. C2f (K = 16) and a clean W fill must join their
+   rounds, about 5.2 GB a run (**derived**).
+3. **Minors**: m1, K = 1's fill band is below its own mechanism (×1.27-1.40 derived, against ×1.05-1.30 written). m2, a
+   prediction names no baseline. m3, WS should be read through `ws-session.ts` in the harness, not `check.mjs`'s decoding
+   page. m4, quote RFC 9221 §5.4's congestion-control line. m5, four variations from §8.2's text are missing from the plan's
+   table. m6, C2r was "not decided" in run 1, not a tie, and ran at 41-42 Mbit/s. m7, G's carrier is the one whose abort
+   never took effect. m8, S-abort needs a test that its abort takes effect. Note: §8.1's line "W restarts from 12 000 B"
+   contradicts the record.
+4. **Queued**: the plan's first group, eight rows in `docs/queue-2026-12-09.md` from 12-10 18:30, with M1, m1-m3, m6 and m8
+   in the briefs. m4, m5 and m7 are left for the plan's next edit and for G's row.
+5. **Fixtures and limits**: this is a desk review, and nothing was built, timed or run. The measured numbers quoted are
+   H3-HOST-RUN's: two runs from Azure eastus2 and eastus3 runners (4 vCPU, Chromium 141), RTT 117-178 ms, against the lab
+   host (2 vCPU, a ceiling of about 53 Mbit/s); and the relay's (`stacks.md` §6: one 4-core container, ≤ 90 Mbit). Nothing
+   here is claimed past either.
+
+**For the owner, in plain words**: the plan to try every way a browser can receive our images holds up. The three ways it
+rules out are ruled out for the reasons its sources give, and I checked each quote against the original. QUIC datagrams
+carry no rate that our streams lack, because they share the same congestion control. DBT's whole file in one download has
+the same shape as a test we already ran. Media over QUIC runs on top of the same WebTransport wire. One thing needed fixing
+before anything runs. The plan wanted to compare "one frame at a time" and "four at a time" against a result from an
+earlier day. That kind of before/after has misled us here before. So the queued build now measures them side by side in
+the same rounds, which costs about 4 more minutes of host time a run. The other fixes are small: one predicted range was
+too optimistic for its own arithmetic, and the WebSocket must be read the same way as our transport, not through the full
+viewer page. The two first experiments are now queued. The first is a jump while a download is running. The second is the
+two TCP fallbacks. Each has a build, a review, a run and a review of the run. Nothing is for you to decide now.
