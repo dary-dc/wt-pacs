@@ -114,13 +114,15 @@
       v.muted = true;
       v.preload = "auto";
       let firstFrameAt = null;
+      let loadedDataAt = null;
       v.requestVideoFrameCallback?.((t) => (firstFrameAt = epoch(t)));
+      v.addEventListener("loadeddata", () => (loadedDataAt = now()), { once: true });
       document.body.append(v);
       const ask = now();
       v.src = url;
       const whole = () => v.duration > 0 && v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) >= v.duration - 1e-3;
       while (!whole() && !v.error && now() - ask < limitMs) await sleep(10);
-      const row = { ask, bufferedAt: whole() ? now() : null, firstFrameAt, duration: v.duration, error: v.error?.message ?? null };
+      const row = { ask, bufferedAt: whole() ? now() : null, firstFrameAt, loadedDataAt, duration: v.duration, error: v.error?.message ?? null };
       v.removeAttribute("src");
       v.load();
       return row;

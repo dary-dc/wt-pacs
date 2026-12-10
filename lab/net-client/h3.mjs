@@ -155,7 +155,8 @@ async function element(check) {
     const why = row.void ?? elementVoid(media, page) ?? (row.bufferedAt ? null : `not buffered whole in ${ELEMENT_MS} ms`)
       ?? (lastByteAt ? null : "no request reached the file's last byte");
     const ranges = media.map((r) => ({ range: r.range, contentRange: r.contentRange, status: r.status }));
-    return { C1e: why ? { void: why } : { ms: lastByteAt - row.ask, firstFrameMs: row.firstFrameAt && row.firstFrameAt - row.ask }, ranges };
+    return { C1e: why ? { void: why } : { ms: lastByteAt - row.ask, firstFrameMs: row.firstFrameAt && row.firstFrameAt - row.ask,
+      loadedDataMs: row.loadedDataAt && row.loadedDataAt - row.ask }, ranges };
   } catch (e) {
     return { C1e: { void: `net log unread: ${e.message}` } };
   } finally {
