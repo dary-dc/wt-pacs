@@ -36,7 +36,8 @@ apply() {
   [[ $2 =~ ^[0-9]{1,4}$ ]] && (($2 >= 1 && $2 <= MAX_DEADLINE_S)) ||
     { echo "deadline_s: 1 to $MAX_DEADLINE_S" >&2; exit 2; }
   clear_profile
-  tc qdisc add dev "$dev" root handle "$ROOT" prio bands 4
+  # replace, not add: a host whose default qdisc is fq has a root one already.
+  tc qdisc replace dev "$dev" root handle "$ROOT" prio bands 4
   # tbf splits a GSO send into datagrams, so netem's loss and limit count datagrams: docs/design/lab-host.md §10.
   tc qdisc add dev "$dev" parent "${ROOT}4" handle 7a71: tbf rate 10gbit burst $(($(<"/sys/class/net/$dev/mtu") + 64)) limit 1mb
   # shellcheck disable=SC2086
