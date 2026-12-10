@@ -1103,3 +1103,179 @@ fetching ahead always costs data and not fetching ahead always costs a wait, no 
 though, is already one mechanism with two numbers (how much to decode, how much to fetch ahead), so the two switches can
 become those numbers. Two things decide the rest: whether data used counts against on demand (your call), and a run of
 the window on the wire that lets a jump overtake the download (ranked streams), which has never been tried together.
+
+## 14 · D and K: the modes become two numbers (VIEW-DK-DESIGN, 2026-12-10)
+
+*Written 2026-12-10 by row VIEW-DK-DESIGN (`claude/work-ledger:docs/queue-client-2026-12-09.md`), at the owner's word of
+12-10: "the modes become D and K; O0 answered: a low-data option, a preset". **A design page: nothing built, nothing
+run** but one derivation from the code (`lab/view-dk/order-compare.mjs`, its output beside it). Labels as §13: (M)
+measured and cited, (D) derived from code or cited rows, (T) theory, (N) not measured. Code read at `claude/release-v0`
+`62a084283`; this page sits on `claude/modes-one-window` because it builds on §13, which is not yet in the release.*
+
+### 14.1 · In plain words, first
+
+Today the viewer has three behaviours chosen by two switches: the default (decode the frames around you that fit in
+memory), on demand (`?fill=0`: fetch only the frame you look at) and the window (`?window=v0`: also fetch further
+frames and keep them compressed). The proposal: the part that decides what to fetch, the view worker, stops knowing
+which behaviour it is in. It knows one order of frames around where you are, and two numbers: **D**, how many frames
+of that order to decode and hold, and **K**, how many more to fetch and keep compressed. A behaviour becomes a
+**preset**, a named pair of numbers, and the presets live in one small table that nothing else reads by name: the
+default is D = the memory window, K = 0; on demand and your *low data* option are D = 1, K = 0; the window is D = the
+memory window, K = the rest of the series, as far as ten seconds of the link. The messages to the downloader and to the
+server do not change. One honest catch, found by comparing the code's two orders: the default and the window do not
+order the frames around you the same way while you scroll in one direction, so "one order" today still needs one
+rule that picks the default's shape when K is 0. That rule can go once a run says which shape is better; until then
+nothing you see changes.
+
+### 14.2 · What the view worker knows
+
+**One order around the reader, cut twice** (§12.1): the first D frames decoded and held, the next K kept coded, the
+rest not asked. The store's budget stays the memory window (`memoryWindow`, 256 MiB) in every preset: D is how much
+a want *asks* to decode, not how much the store may hold, so on demand still keeps what it was shown, up to the
+budget, as today (D, `Controller` constructor and `FrameStore`).
+
+**The order is not yet one (D, by `lab/view-dk/order-compare.mjs`).** On 168 inputs (series of 50, 64 and 250 frames,
+groups of 1 and 8, windows of 1 to 120 frames, the reader at 4 places, still and moving either way, with and without
+a last-want group), today's default decode set (`wantFrom`, fill mode) equals the window's decode part
+(`windowOrder(...).decode`) in 131 and has the same order in 65. They differ where:
+
+* the reader moves (`toward` ±1) at g = 1 (10 of 48 such inputs): the default keeps both sides by distance, the
+  window its own frame and then ahead first (§12.1's ranking);
+* the series fits its window (w ≥ n) at g > 1 (24 of 24): the default asks all n, the window whole groups only (48
+  of 50); today the controller never runs the window there (`#keepAhead` needs `budget < n`);
+* w = 1 at g = 1 (3 of 24): the window's one decoded frame can be the last want's neighbour, not the reader's own,
+  since a `wanted` group ranks one frame nearer and ties go to the later frame;
+* at the same set, the default alternates ahead and behind frame by frame, the window ranks whole groups.
+
+And at D = 1 the default's group rule (`nearestGroups`' floor of two groups) asks two groups where on demand asks the
+reader's frame alone (`wantFrom(c, n, false)` is `[c]`, which the downloader widens to that frame's group from it on,
+`wholeGroups`).
+
+So **one function, exact for all three** is: `order(c, n, D, K, g, wanted, toward)` = `[c]` when D = 1; else
+`wantFrom`'s nearest set when K = 0; else `windowOrder`'s. The branch on K is the last trace of a mode, kept only so the
+refactor changes no byte; it goes when O5 (§14.7) says which shape a K = 0 preset should use. No other code reads
+`fillMode` or `keepAhead`.
+
+**K's unit.** Today the keep part runs "as far as G·T bytes" (`downloader.js` `serveKeep`: `goodput × KEEP_MS ÷ mean
+frame bytes`, T = 10 s, §12.3 *A*, assumed). K is therefore a frame count **capped by T of the link**: the keep part
+fetches at most K frames and at most what the measured goodput carries in T. The window's preset is K = n, which the
+cap turns into exactly today's G·T (D). Two consequences, both from the code (D):
+
+* the cap needs a timed run (`goodput` is measured only in `fillHandlers`, on fill runs). On demand at g = 1 asks
+  frame by frame (a run needs `askDepth`, 4, ascending), so **D = 1 with K > 0 at g = 1 keeps nothing**; at g = 8 the
+  widened group is a run and the cap is measured. A low-data preset with a small K needs goodput timed from asks
+  too, or the cap waived below some K; not designed further until that preset is chosen;
+* the lab's *fill to the series' end* (K = n with no cap) is the cap lifted, `T = ∞`: a lab setting (§13.4's key),
+  not a product preset.
+
+### 14.3 · The presets, in one place
+
+One module, `client/view/presets.js` (proposed), exports the table; the page resolves `?preset=` (or the user's choice)
+to `{ decode, keep }` and hands those to `View`; the view worker, the store and the downloader see only the numbers.
+
+| preset | D (decode) | K (keep coded) | today | capability it keeps |
+| --- | --- | --- | --- | --- |
+| `default` | the memory window | 0 | no switch | the nearest frames decoded, a turn or cine from memory (§13.2) |
+| `on-demand` | 1 | 0 | `?fill=0` | the least data: only what is shown (§13.2: ×0.38–0.65 on J cells) |
+| `low-data` | 1 | 0, or small (O6) | none: the owner's, a user's choice | as `on-demand` at K = 0, the same numbers under the user's name |
+| `window` | the memory window | n (capped by T) | `?window=v0` | a far jump into what is kept, while the link is busy (J3 ×0.73 LTE, ×0.57 LOSS) |
+| `fill` (lab) | the memory window | n, cap lifted | none | the series held whole, coded past the window: **new**, never run |
+
+`low-data` at K = 0 is `on-demand`: two names for one pair, kept apart only if the owner wants the product to say
+*low data* and the lab *on demand*; else one row. Of the window's two refusals, one stays on the numbers: K > 0 under a
+level series (`viewer.js` `delivered`, not built). The other goes: K > 0 with D = 1, refused today ("window v0 needs
+the fill"), is allowed, and keeps nothing at g = 1 (§14.2).
+
+### 14.4 · From the want to the wire
+
+Nothing new on either message set:
+
+* **view worker → downloader**: `want(indices, decodeFirst)` as today (`consumer.js` `want`, `downloader.js`
+  `setWant`). D is `decodeFirst`. The order is sent whole only when K > 0; at K = 0 it is cut at D, as today.
+* **K**: a start key, `keep` (frames) replacing `keepAhead` (boolean) in `consumer.js`'s `CONFIG` and `configOf`; T
+  stays `KEEP_MS`. A K changed mid-view (a low-data toggle) would need `keep` on the want message: one field, not built
+  until a control asks for it.
+* **downloader → server**: unchanged. The decode part's head goes out as a run (`fillFrames`, `stream_frames`) when it
+  ascends `askDepth` frames or more with nothing owed, else as up to `askDepth` asks (`requestFrame`); an ask during a
+  run ends it, the remainder re-issued on the head (`docs/WIRE.md` §An ask during a fill). The keep part goes out one
+  group a run once the decode part owes nothing (`serveKeep`).
+
+### 14.5 · Four sequences, read from the code
+
+```
+OPEN (every preset)                      page        View/worker(controller,store)   downloader          server
+ metadata, dial, decoders in parallel     |-- start(meta, D, K) -->|                       |                    |
+ the first want rides the start            |-- startAndDial(firstWant = order(0)[:D]) ---->| fillFrames 0..  -->|
+                                           |                       |-- link: want(misses, D) (if it differs) ->|
+ decode part held → fillMs; then K>0:      |                       |<-- frames (decoded) --|<-- stream_frames --|
+                                           |                       |                       |-- keep: one group a run -->|
+STEP (show(i), i near)
+                                           |-- show(i) ----------->| current = i; order(i) |                    |
+                                           |                       |-- want(misses, D) --->| head held? nothing  |
+                                           |                       |   painted from store or from the frame's arrival
+FAR JUMP (show(j), j far)
+                                           |-- show(j) ----------->| order(j); want(...) ->| head j not in run:  |
+                                           |                       |                       |-- requestFrame(j) ->| ends the run
+                                           |                       |                       |<- j behind what was written (K>0: the keep group too, §12.15)
+                                           |                       |                       |-- run re-issued on j's landing -->|
+THE EXACT FRAME (lossless press, a pair)
+                                           |-- press ------------->| exactClient.requestFrame(i) on the exact series' own session
+                                           |                       | the view's want unchanged; K>0's keep runs on: X ×3.75 CLEAN (§13.2)
+```
+
+D (decode) and K only change which frames are in the want and whether `serveKeep` runs; every arrow above exists today.
+
+### 14.6 · What moves, and what the switches become
+
+From §13.5's list (counted there at `71a3c6d7e`; the client is unchanged at `62a084283` for these files, D):
+
+| what | change | size (D, approximate) |
+| --- | --- | --- |
+| `client/view/presets.js` | new: the table above, one function from a name to `{ decode, keep }` | ~15 lines, one test file |
+| `controller.js` | `fillMode`, `keepAhead` → `decode`, `keep`; `#parts` the one `order` of §14.2; `#have`, `#fillSize`, the `fillMs` guard on D | ~25 lines edited |
+| `viewer.js` | `fillMode`, `keepAhead`, `show(0)`'s guard, the refusal, `firstWant`, the status line read the preset | ~15 lines edited |
+| `view.js`, `view-worker.js` | the two fields passed renamed | ~4 lines |
+| `consumer.js`, `downloader.js` | `keepAhead` key → `keep`; `serveKeep`'s slice `min(K, G·T)` | ~6 lines |
+| tests | `controller.test.mjs`'s 10 `fillMode` uses and the keep-ahead block, re-aimed at numbers; **one new trace test**: every preset's wants on a scripted session (open, steps both ways, a jump, a press) equal today's switch's, message for message, mutated | ~20 tests touched, one added |
+| `?fill=0`, `?window=v0` | kept one release as aliases of `?preset=on-demand` and `?preset=window` so the lab's 18 scripts and checks keep running; then the scripts take `?preset=` | 2 lines while aliased |
+| the report | `fill` and `window` fields → `preset`, `decode`, `keep`; `lab/proposals/p2_summary.py`, `r2_summary.py` read them | 2 lines and 2 summaries |
+| docs | `client/README.md`, `docs/defaults.md`, `docs/glossary.md` (*decode part*, *keep part*, *preset*, one entry each), `docs/ARCHITECTURE.md`'s worker `start` line, `api-v0.md` | 5 files |
+
+Two behaviours of the page that follow on-demand today and must still follow D = 1: `show(0)` on open (`viewer.js`,
+`if (!fillMode)`, there since the viewer's first commit `43b2bfb77`, its reason not written: kept under D = 1 until
+the trace test shows it redundant), and the status line's *on demand* where *filling* would be wrong. `fillMs`
+stays "the decode part held", so `on-demand`'s report gains a `fillMs` it lacked (D = one group): a lab field, said.
+
+### 14.7 · Owed before the default moves, each rule written first
+
+The refactor itself changes no behaviour, and its proof is the trace test above, not a timing. What is owed is for
+moving the **default's numbers or shape**:
+
+* **O1, the window on the adopted wire, after RANKED-LEVERS.** RANKED-LEVERS (`claude/ranked-deep-cause`
+  `docs/adr/stream-shape.md` §The levers after a jump) measured ranked streams under `bbr` (AB) against the release in
+  none of 30 readings worse, 18 better, and brought it to the owner, not adopted (BBR overfills a shallow lossy queue;
+  7 of 120 ranked visits failed a decode). So O1 runs §13.6's arms and cells **on AB and on today's wire**: `default`,
+  `window`, `on-demand` on each; the same rule (the window replaces the default on a cell only if no worse than the
+  better of the other two beyond the larger of 30 ms, 5 % and the A/A spread); X left out until the keep part pauses
+  on the press. If AB is not adopted, only the today's-wire half decides.
+* **O2, memory**, as §13.6.
+* **O3 retires.** It asked whether the window at on demand's setting ties on demand, to remove `?fill=0`; with O0
+  answered, `on-demand`/`low-data` is a preset by the owner's word and is exact by construction (§14.2), so no timing
+  can license or refuse it.
+* **O4** as written.
+* **O5 (new), one shape for K = 0.** `default` with `wantFrom`'s symmetric set against `default` with `windowOrder`'s
+  ahead-first decode part (K = 0 both): cells S (the scroll, both ways), `g1` R, T, and J3, on CLEAN, LTE, LOSS.
+  **Rule**: the window's shape replaces `wantFrom` (and §14.2's K branch goes) if no cell is worse beyond the larger of
+  30 ms, 5 % and the A/A spread; else the branch stays and the window takes `wantFrom`'s shape at K > 0 only if O1
+  passes with it.
+* **O6 (new, only if the owner wants K > 0 under `low-data`)**: goodput from asks or a fixed-frame K, then K ∈ {0, one
+  group, 2 s of the link} at D = 1 against `on-demand` on data and on a turn (`g1` T, `g8` T, LTE). **Rule**: the
+  smallest K whose turn is within tolerance of `default`'s becomes `low-data`'s, if its data stays under half of
+  `default`'s; else `low-data` keeps K = 0.
+
+### 14.8 · Where it holds
+
+Read from the code only; the one derivation runs the release's own `wantFrom` and `windowOrder` on synthetic inputs
+(n 50, 64, 250; g 1, 8; w 1, 16, 20, 50, 120), not on a session. Every number quoted is §13's, with its fixtures (two
+DBT volumes and two clips, one cloud container, software decode, the userspace relay; no phone, no radio, no
+Firefox). Nothing here was timed.

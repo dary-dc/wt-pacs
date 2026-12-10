@@ -1,0 +1,20 @@
+cases 168; P's decode set = window's decode part: 131; same order too: 65
+set differs {"n":50,"w":20,"g":1,"c":7,"toward":1,"wanted":"","p":20,"v":20,"sameSet":false,"sameOrder":false,"f":"7"}
+set differs {"n":50,"w":20,"g":1,"c":7,"toward":1,"wanted":"8","p":20,"v":20,"sameSet":false,"sameOrder":false,"f":"7"}
+set differs {"n":50,"w":20,"g":1,"c":25,"toward":1,"wanted":"","p":20,"v":20,"sameSet":false,"sameOrder":false,"f":"25"}
+set differs {"n":50,"w":20,"g":1,"c":25,"toward":1,"wanted":"26","p":20,"v":20,"sameSet":false,"sameOrder":false,"f":"25"}
+set differs {"n":50,"w":20,"g":1,"c":25,"toward":-1,"wanted":"","p":20,"v":20,"sameSet":false,"sameOrder":false,"f":"25"}
+set differs {"n":50,"w":20,"g":1,"c":25,"toward":-1,"wanted":"26","p":20,"v":20,"sameSet":false,"sameOrder":false,"f":"25"}
+set differs {"n":250,"w":120,"g":1,"c":7,"toward":1,"wanted":"","p":120,"v":120,"sameSet":false,"sameOrder":false,"f":"7"}
+set differs {"n":250,"w":120,"g":1,"c":7,"toward":1,"wanted":"8","p":120,"v":120,"sameSet":false,"sameOrder":false,"f":"7"}
+set differs {"n":250,"w":120,"g":1,"c":25,"toward":1,"wanted":"","p":120,"v":120,"sameSet":false,"sameOrder":false,"f":"25"}
+set differs {"n":250,"w":120,"g":1,"c":25,"toward":1,"wanted":"26","p":120,"v":120,"sameSet":false,"sameOrder":false,"f":"25"}
+set differs {"n":50,"w":50,"g":8,"c":0,"toward":0,"wanted":"","p":50,"v":48,"sameSet":false,"sameOrder":false,"f":"0"}
+set differs {"n":50,"w":50,"g":8,"c":0,"toward":0,"wanted":"1","p":50,"v":48,"sameSet":false,"sameOrder":false,"f":"0"}
+order differs {"n":50,"w":20,"g":1,"c":0,"toward":0,"wanted":"1","p":20,"v":20,"sameSet":true,"sameOrder":false,"f":"0"}
+order differs {"n":50,"w":20,"g":1,"c":7,"toward":0,"wanted":"8","p":20,"v":20,"sameSet":true,"sameOrder":false,"f":"7"}
+order differs {"n":50,"w":20,"g":1,"c":7,"toward":-1,"wanted":"","p":20,"v":20,"sameSet":true,"sameOrder":false,"f":"7"}
+order differs {"n":50,"w":20,"g":1,"c":7,"toward":-1,"wanted":"8","p":20,"v":20,"sameSet":true,"sameOrder":false,"f":"7"}
+order differs {"n":50,"w":20,"g":1,"c":25,"toward":0,"wanted":"26","p":20,"v":20,"sameSet":true,"sameOrder":false,"f":"25"}
+order differs {"n":50,"w":20,"g":8,"c":7,"toward":0,"wanted":"","p":16,"v":16,"sameSet":true,"sameOrder":false,"f":"7"}
+window's decode count at w = 1: g1 1 g8 16 (on demand asks [c]; the downloader widens it to c's group)
