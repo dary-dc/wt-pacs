@@ -1,7 +1,20 @@
-state: started
+state: done
 started: 2026-12-10 19:24 UTC
-heartbeat: 2026-12-10 19:24 UTC
+heartbeat: 2026-12-10 19:26 UTC
 by: jwRKtL1M
-outputs: findings here (pending)
+outputs: findings here; claude/messages-review a09f0fe3b (docs/lines/client.md, one clause); nothing merged, nothing built
 ## Resume
 2026-12-10 19:24 UTC: claimed (queue-2026-12-09.md: HOST-OUTAGE running (heartbeat 19:10); H3-ASK-FILL-RUN waits on HOST-LOCK, held by HOST-OUTAGE; TCP-WAYS-BUILD-REVIEW's input claude/tcp-ways moved at 19:21, under 20 minutes; queue-client-2026-12-09.md: this row first due, its input claude/messages-review unmoved since 18:24). Next: read claude/messages-review bb86803d9 against docs/queue/MESSAGES-REVIEW-REVIEW.md; re-run its jump.mjs; search every stats() reader; diff ffe73644c..bb86803d9 for anything else changed.
+2026-12-10 19:26 UTC: done. Nothing to resume. No blocker, so no fix row.
+## Result
+
+Read `claude/messages-review` `ffe73644c..bb86803d9` (MESSAGES-REVIEW-FIX) against `docs/queue/MESSAGES-REVIEW-REVIEW.md` and the code at `95c78e0e9` (no code file differs on the branch), by a session that wrote none of MESSAGES-REVIEW, its review or its fix.
+1. **B1 closed.** The corrected jump diagram matches `downloader.js` `serveWant` (438-470: the run's frames to `ended`, `wanted` cleared, the head asked, recorded frames not), `ask`'s release (478-486: `issueFill` finds no run), `landed` (300: `forgetEnded` on an ask's landing) and the run rule (461). The review's `jump.mjs` re-run on the tip (Node 22.23.5): **measured**, output byte for byte equal to `jump-out.txt` for `asc` and `alt`. M9's checked text agrees with that code. `docs/WIRE.md` §An ask during a fill backs the diagram's server side ("the asked frame is served next").
+2. **B2 closed.** My own search of `client/` and `lab/` for `stats()` on a `DownloaderClient` finds exactly the fix's list: `controller.js:474`, both delivery pages, `session-survival/page.js:48`, `check-view.js:97`, `harness/index.html:77`, `downloader-cost/page.js:95` (read at `reads.mjs:120-121`), `dispatch-rig.ts:730, 1515, 1651`, `downloader-rig.ts:39`; the route counts said moved.
+3. **m1-m5 closed**, each checked at its line: `spawn`'s `pixel-port` (`downloader.js:762`, from `start`), the painter's `setTimeout` (`view-worker.js:93`); `close` returns at once (`view-worker.js:140`, `consumer.js:212`); `metrics()` on a closed client answers `#ended`; the ten `endStream` stubs of `downloader.test.mjs`, `window.test.mjs:41`, `r3_arm.test.mjs:26`, `r3_arm.sh:24`, `wire.ts:6`, `common/fod`'s round-trip test, and none in `fake-transport.ts`/`worker-fake.ts`; `openingAskUrl` and `session.rs:436` build `fill:` only.
+4. **Nothing else changed**: the diff touches `docs/design/api-v0.md` §9 (lines 234-410) and `docs/lines/client.md` only; each change a dated correction, old text kept or quoted. `check_links.py` 0 unresolved, `check_personal_paths.sh` clean on `bb86803d9`.
+5. **Minor n1** (not a blocker): §9.2's correction says the alternating want sends "`ask 20` and then 37 more asks"; the probe sends 37 asks in all, so 36 after `ask 20` (**measured** here; the count came from the review's own wording). **Nit n2**: `controller.test.mjs:385, 400` stub `client.stats`; a test stub, not a reader, but M5 would touch it.
+
+**Fixtures and limits**: a reading of one commit's docs against the code; one Node probe with a fake transport (40 frames, G 1, `askDepth` 4, frames 0-2 held, `decode: false`, no decoders), so message order is measured and nothing about time or a real server; readers found by text search of `client/` and `lab/` (a reader reaching `stats` under another name would be missed); no gate beyond the two doc checks (docs only).
+
+**For the owner, in plain words**: the page that lists every message between the viewer's parts had two drawings and one cost wrong; the fix corrected them, and I checked each correction against the code myself, without trusting the fix or the first review. The jump is now drawn as the code really does it (ask for the frame you jumped to, and only when it arrives ask for the rest), and re-running the small test program gives exactly the same sequence. The list of lab tools that read the downloader's statistics is now complete. One count in a sentence is off by one (36 extra requests, not 37); it changes nothing. The page is ready for you to decide from. Nothing to decide here.
