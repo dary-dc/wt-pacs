@@ -158,19 +158,22 @@ ours && fail "profile left after clear over fq"
 # probe <n> <bytes> <gap_s>: n numbered datagrams to 4433, one every gap_s; prints "<received> <mean run of lost>".
 probe() {
   in_cli python3 -c '
-import socket, sys, time
+import socket, sys, threading, time
 n, size, gap = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
-s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 22)
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("10.77.0.1", 4433)); s.settimeout(1)
+got = set()
+def read():
+    try:
+        while True:
+            got.add(int.from_bytes(s.recv(2048)[:4], "big"))
+    except socket.timeout:
+        pass
+reader = threading.Thread(target=read); reader.start()
 for i in range(n):
-    s.sendto(i.to_bytes(4, "big") + b"x" * (size - 4), ("10.77.0.1", 4433))
+    s.send(i.to_bytes(4, "big") + b"x" * (size - 4))
     if gap:
         time.sleep(gap)
-s.settimeout(0.5); got = set()
-try:
-    while True:
-        got.add(int.from_bytes(s.recv(2048)[:4], "big"))
-except socket.timeout:
-    pass
+reader.join()
 runs, run = [], 0
 for i in range(n):
     if i in got:

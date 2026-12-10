@@ -377,6 +377,32 @@ interface name).
 | `lte-40` | `delay 19ms rate 40mbit limit 2640 loss 0.1%` | §4's 4G / LTE form, `delay 19ms rate 50mbit limit 3300 loss 0.1%`, its rate capped at 40 Mbit/s: the path's own cap is about 53 Mbit/s and outside the host (`claude/host-ceiling:docs/transport/evidence/host-ceiling.md`), so a profile is the bottleneck only below it (**derived**, `claude/work-ledger:docs/queue/TRANSPORT-HOST-PROGRAM.md`); `limit` keeps §4's queue in time, 3 300 × 12 000 bit ÷ 50 Mbit/s = 0.79 s, × 40 Mbit/s ÷ 12 000 bit = 2 640 packets (**derived**). §4's 40 ms outage every 30 s is **not applied**: a timed change, which nothing asks for yet |
 | `outage` | `loss 100%` | total loss; its length is the job's `hold_s` (the outage question's 3, 5, 60 and 300 s) |
 
+*Added 2026-12-10 (PROFILES-OF-INTEREST)*: seven more, each capped under the path's ~53 Mbit/s so the profile is the bottleneck,
+and each for a decision in front of us. Every one adds to the real path, whose RTT at rest is 114-161 ms from the runners
+(`claude/release-v0:docs/transport/evidence/host-ceiling.md`, *measured*): a delay below is added to it, never the whole RTT.
+The queue of the 40 Mbit/s forms is 667 packets, 200 ms at that rate (667 × 12 000 bit ÷ 40 Mbit/s, **derived**), a **pick**
+between the measured home Wi-Fi's tail drop at 22 / 40 / 96 ms ([`../transport/link-profiles.md`](../transport/link-profiles.md) §1)
+and `lte-40`'s 0.79 s; the same in all four so that only the loss differs between them.
+
+| profile | netem (and below it), one way on the server's egress | for which decision | from |
+| --- | --- | --- | --- |
+| `clean-40` | `rate 40mbit limit 667` | the control of every profile below: the same tree, cap and queue, no loss; the clean cell of the HTTP/2 and HTTP/3 arms (H2-ARM-DESIGN) | the cap and queue above; no loss, as the phone's measured Wi-Fi, where every loss "had its round trip rise first" (`docs/phone-rows/README.md`) |
+| `loss1-40` | `rate 40mbit limit 667 loss 1%` | the controller (T1: `bbr` against `cubic-restart` under random loss, so far measured on the relay only); HTTP/2's head-of-line blocking under loss against HTTP/3 (H2-ARM-DESIGN) | 5G mmWave's 99th percentile of loss: "low packet loss rates, with the 50%, 75%, and 99% percentiles being 0.01%, 0.1%, and 1.2%, respectively." (Narayanan et al., WWW 2020 §4, as quoted in [`../transport/link-profiles.md`](../transport/link-profiles.md) §1) |
+| `loss3-40` | `rate 40mbit limit 667 loss 3%` | the same, at the top of the relay's range: "In a browser under 1–3 % random loss BBR fills 12–19× faster" ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md), the controller's row) | that measured range; no phone source gives a random loss this high (*a pick*) |
+| `burst1-40` | `rate 40mbit limit 667 loss gemodel 0.26% 25.8%` | whether bursty loss changes the controller's and the head-of-line readings against `loss1-40` at the same average | Nielsen, Leyva-Mayorga and Popovski, arXiv 1909.03875v1 (read 2026-12-10, <https://arxiv.org/pdf/1909.03875v1>): "We use the simple Gilbert-Elliott model for burst errors and estimate its parameters based on experimental measurement traces from LTE and Wi-Fi packet transmissions collected over several days."; Table I, "Estimated Gilbert-Elliott model parameters given l = 38.25 ms": LTE p̂ 0.0178516, r̂ 0.257756. Kept: r, so a run of losses averages 1 ÷ 0.258 = 3.9 datagrams (**derived**); p set to 0.01 × r ÷ 0.99 = 0.26 % so the average is `loss1-40`'s 1 % (**derived**). **Assumed**: their errors are lateness, not loss ("the measurement traces did not reveal any actual packet losses"), and a run counts datagrams, so it lasts longer in time at a lower sending rate |
+| `deep-18` | `delay 23ms rate 18mbit limit 1200` | whether ranked streams (asks first) cost the rest of a download behind a deep queue on a real path (RANKED-LEVERS, MODES-ONE-WINDOW; `claude/ranked-deep-cause:docs/adr/stream-shape.md`) | the relay's DEEP18 ("23 ms, 18 Mbit/s, `--queue-ms 800`", the same file); `limit` keeps its 800 ms: 18 Mbit/s × 0.8 s ÷ 12 000 bit = 1 200 packets (**derived**). Not the relay's form whole: its 23 ms was each way on a 0 ms path, here it is added one way to 114-161 ms, so the queue is 5 times the path's BDP here (1.8 MB against ~0.36 MB at 160 ms, **derived**) where it was 20 times on the relay |
+| `far-40` | `delay 100ms rate 40mbit limit 667` | what is bound by round trips: an exact frame asked after a silence (5-8 round trips of slow start, [`../transport/link-profiles.md`](../transport/link-profiles.md) §2) and the initial window (T2), read against `clean-40` on the same path | a **pick**: it doubles the path's measured RTT to about 314-361 ms (**derived**), still below the loaded cellular RTT the sources give (world p10 405 ms, Ookla tiles, §1 there): a reader far from the server at rest, not a loaded radio |
+| `policer-10` | `limit 1000`, and below it `tbf rate 10mbit burst 32kb limit 3kb` | the controller under a policer (T1's path part: HOST-CC-POLICER never met one, the path's cap not being a tight policer, `claude/host-cc-policer:docs/transport/evidence/controller-real-path.md`) | Flach et al., *An Internet-Wide Analysis of Traffic Policing*, SIGCOMM 2016 (read 2026-12-10, <https://research.google/pubs/an-internet-wide-analysis-of-traffic-policing/>): "Traffic policing refers to the enforcement of a rate limit by dropping any packets that exceed the rate (with some allowance for bursts)."; "we find that, depending on region, up to 7% of lossy transfers are policed. Loss rates are on average 6× higher when a trace is policed"; the bucket: "90% of the traces tagged as policed temporarily sustain larger bursts of 30 kB or more"; the rate, one of their lab's ("policing rates to 0.5, 1.5, 3, and 10 Mbps"), and of the field's "often at throughput rates below what would be necessary for HD video delivery". `limit 3kb` is two datagrams of queue, so it drops rather than queues (a **pick**) |
+
+The policer is a `tbf` below netem (netem holds one child qdisc), after the splitter, so it counts datagrams. **Tested** as the
+two above, in the same namespaces (*measured* on a GitHub-hosted runner, PROFILES-OF-INTEREST): each profile's arguments as
+`tc` shows them; `clean-40` returns a burst of 200 datagrams of 1 200 B whole and adds under 10 ms; `policer-10` returns 20 to
+120 of the same burst; `far-40` adds 100 ms or more, `deep-18` 23 to 100; over 5 000 numbered echoes `loss1-40` loses 15 to 90
+in runs averaging under 1.5, `loss3-40` 100 to 220, and over 10 000 `burst1-40` 30 to 200 in runs averaging 2 or more. Each
+check was mutated and failed on its mutant, with and without the argument checks. **Not tested**: each form's effect on a
+transfer (rates, queues, a controller's response), which is the measuring rows'; the host's own drops under 53 Mbit/s add to
+every form's (0 to 0.8 % down at 50 offered, `host-ceiling.md`).
+
 **Only the product's ports.** The profile takes the packets whose source port is 443, 4433 or 4434 (`tc` `u32` on IPv4,
 at the fixed offset of a header without options); everything else leaves as before. So the host's control path, the
 runner's fetch over HTTPS and its push over SSH and the coordinator's SSH, keeps its link through an outage, and the job
@@ -406,7 +432,7 @@ loss and `limit` count datagrams and TCP segments, as §4's forms assume.
 
 **The privilege, and why this one.** A qdisc needs `CAP_NET_ADMIN`. `labrun` gets one `sudo` line for one root-owned file,
 `/usr/local/sbin/wt-pacs-egress-profile`, a copy of `lab/host/egress-profile` at a reviewed commit, installed by the
-coordinator. It takes `apply <profile> <deadline_s>` (the two names above, a deadline of 1 to 3 700 s), `clear` and `show`,
+coordinator. It takes `apply <profile> <deadline_s>` (the names above, a deadline of 1 to 3 700 s), `clear` and `show`,
 and changes only the root qdisc of the default route's device. A job cannot change what runs as root through it: the copy is
 root's, and a newer helper is installed again by hand. Not chosen: `CAP_NET_ADMIN` on `labrun` or a capability on `tc`
 (every interface and qdisc, and the rest of netlink); the docker group, which `labrun` is in and which is root already (§4),
