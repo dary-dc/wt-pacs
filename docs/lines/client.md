@@ -42,6 +42,14 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   with the old offsets, so J1 lands before the decode part's fill on every form and the keep part is never reached;
   the loop's second round, so blocked for the owner (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-FIX-REVIEW.md`).
 
+* **D and K: the modes as presets** (VIEW-DK-DESIGN, 2026-12-10, a design page, nothing built):
+  [`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §14. The view worker knows one order and two numbers
+  (D decoded, K kept coded, K capped by 10 s of the link as today); presets in one table (`default`, `on-demand`, `low-data`,
+  `window`, the lab's `fill`); no message changes, `keepAhead` → `keep`. Derived from the code (`lab/view-dk/order-compare.mjs`):
+  the default's and the window's decode sets differ on 37 of 168 inputs, so exactness needs one branch on K = 0 until O5
+  decides the shape; D = 1 with K > 0 keeps nothing at g = 1 (goodput timed on runs only). Owed: O1 on today's wire and
+  ranked streams under `bbr`, O2, O4, O5, O6 (only for K > 0 under low data); O3 retired. Review: VIEW-DK-DESIGN-REVIEW.
+
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
   gate green on the merged tree. Left out: `claude/api-v0-candidates` (its second review's B2, the name `first`, waits for the owner);

@@ -1257,7 +1257,10 @@ moving the **default's numbers or shape**:
   7 of 120 ranked visits failed a decode). So O1 runs §13.6's arms and cells **on AB and on today's wire**: `default`,
   `window`, `on-demand` on each; the same rule (the window replaces the default on a cell only if no worse than the
   better of the other two beyond the larger of 30 ms, 5 % and the A/A spread); X left out until the keep part pauses
-  on the press. If AB is not adopted, only the today's-wire half decides.
+  on the press. If AB is not adopted, only the today's-wire half decides. §13.6's clock carries an open blocker
+  (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-FIX-REVIEW.md`: timed from frame 0 shown with the old offsets, J1
+  lands before the decode part is held and the keep part is never reached), so O1 is not runnable as §13.6 writes it:
+  its J offsets must be set after the decode part's fill on each form, or J1 says it tests the opening only.
 * **O2, memory**, as §13.6.
 * **O3 retires.** It asked whether the window at on demand's setting ties on demand, to remove `?fill=0`; with O0
   answered, `on-demand`/`low-data` is a preset by the owner's word and is exact by construction (§14.2), so no timing
