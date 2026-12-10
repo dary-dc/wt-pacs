@@ -1,8 +1,18 @@
-state: started
+state: done
 started: 2026-12-10 23:27 UTC
-heartbeat: 2026-12-10 23:27 UTC
+heartbeat: 2026-12-10 23:29 UTC
 by: s8N5cYEM
-outputs: (none yet)
+outputs: claude/view-dk-design 6ddf942b0 (docs/client/evidence/ask-model.md §14 corrected in place; lab/view-dk/dk-exact.mjs and .txt), c5e46d0ae (docs/lines/client.md); docs/queue/VIEW-DK-DESIGN-REVIEW/exact-fix-run.txt (the review's exact.mjs run again, output identical to exact.txt); no PR (none named); nothing built, nothing run against a host
 ## Resume
-2026-12-10 23:27 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; HOST-ASK-QUEUE-L running and TCP-WAYS-RUN waiting on HOST-LOCK, held by the cellular sitting (live heartbeat); H3-ASK-FILL-RUN-REVIEW's need unmet (its row blocked); H2-ARM-BUILD-REVIEW's input claude/h2-arm-build moved 23:12, under 20 minutes; docs/queue-client-2026-12-09.md: this row first due, claude/view-dk-design unmoved since 23:06). Next: ask-model.md §14 corrected in place by docs/queue/VIEW-DK-DESIGN-REVIEW.md §Result (B1, M1, m1, m2, n1), exact.mjs run with the clause.
+2026-12-10 23:29 UTC: done. Nothing to resume. Next: VIEW-DK-DESIGN-FIX-REVIEW (a session that wrote none of VIEW-DK-DESIGN, its review or this fix).
+2026-12-10 23:27 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; HOST-ASK-QUEUE-L running and TCP-WAYS-RUN waiting on HOST-LOCK, held by the cellular sitting (live heartbeat); H3-ASK-FILL-RUN-REVIEW's need unmet (its row blocked); H2-ARM-BUILD-REVIEW's input claude/h2-arm-build moved 23:12, under 20 minutes; docs/queue-client-2026-12-09.md: this row first due, claude/view-dk-design unmoved since 23:06).
 ## Result
+Fixtures: none run; derivations only, the release's own `wantFrom` and `windowOrder` at `claude/release-v0` `62a084283` on the review's 5 472 synthetic inputs (n 1-250, g 1 and 8, w 1-300, four reader places, still and both ways, with and without a last-want group). Never a session, a browser, a phone or a link.
+1. **B1 closed** (derived): §14.2's `order` clamps K to n − D (K = 0 when D ≥ n, as `#keepAhead`'s `budget < n`); §14.1, §14.3's window row and §14.2 say it. The review's `exact.mjs` run again: output byte-identical to `exact.txt` ("with K clamped to n - D, w >= 2: mismatches 0"), kept as `exact-fix-run.txt`. `lab/view-dk/dk-exact.mjs` (the corrected rule, M1's branch included): **0 of 5 472 differ at a memory window of 2 frames or more**; its mutant, the unclamped form, differs on 365 (101 g 1, 264 g 8), the review's count.
+2. **M1 closed**: the D = 1 branch returns `[c]` and, when K > 0, the rest of `windowOrder(c, n, 1, ...)`'s order (decode 1). `dk-exact.txt`: `setWant`'s keep order at D 1, K n is 63 frames (n 64, g 1), 57 (n 64, g 8), 42 (n 50, g 8), where `[c]` left 0. At g = 1 it still keeps nothing until goodput is timed from asks (`goodput` starts at 0): said in §14.2 and §14.3, O6 unchanged.
+3. **m1 said**: at a memory window of one frame 215 inputs still differ (default and window at g 8: two groups against `[c]`; window at g 1: 11, the last want's neighbour). That needs a decoded frame over 128 MiB; no fixture (DBT 2457×1996×16 bit is 9.8 MB, window 27); "exact" now means a window of two frames or more, the trace test on such fixtures.
+4. **m2 closed**: "No other code reads fillMode or keepAhead" corrected; `lab/viewer/hooks.js` (`run({ fillMode })`, line 67's end condition) a row in §14.6.
+5. **n1 closed**: `#have`'s wholes count and `hooks.js`'s end condition key on D = 1, none on K (§14.6).
+Every correction dated in place, the old text quoted. The plain section (§14.1) says the window keeps nothing when the series fits. Comment budget ok; gate not run (docs and one lab script outside its scope).
+
+**For the owner, in plain prose.** The review found that the design's window preset would have changed how every ultrasound clip is fetched, because those clips fit in memory and today the window then quietly behaves like the default. The page now says the window keeps nothing extra when everything already fits, and a script that runs today's code beside the proposed rule on several thousand made-up cases finds no difference anywhere a view can hold at least two frames. The low-data option with a little fetching ahead now has the order it needs; it still fetches nothing ahead on one-frame groups until the link's speed is measured from single requests, which is the later question the page already lists. Nothing for you to decide.
