@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-10 17:05 UTC
-heartbeat: 2026-12-10 17:40 UTC
+heartbeat: 2026-12-10 18:15 UTC
 by: bALc2e4x
-outputs: none yet
+outputs: claude/ranked-deep-cause 4502d8eb0 (lab/ranked-deep-cause: run.mjs, session.mjs and its test, log.patch)
 ## Resume
+2026-12-10 18:15 UTC: the 12-02 rows re-read (§Readings 1: (c) ruled out, (d) not); `claude/ranked-deep-cause` `4502d8eb0` from `claude/release-asks-first`: `lab/ranked-deep-cause/run.mjs` (the asks-first rig, a log slice per visit, arms AB and AW), `session.mjs` and `session_test.mjs` (3 tests, 4 mutants each failing one), `log.patch` (a `debug!` line per frame written; `lost_bytes`, `udp_tx_bytes`, `reset_stream`, `stop_sending` added to the session's path report). Building: fixtures `dbts_b1` and `dbts_b1-q8-g8` (`scripts/demo-series.sh` cut to that set, Q and G, into `/home/user/demo-series`; `meson` had to be installed with pip); servers P = `d5def12b7` + patch, A = `83d56fb8c` + patch, AW = A with `--features lab-levers`, each its own `CARGO_TARGET_DIR`. Next: run `PARENT_BIN=… AF_BIN=… AFLAB_BIN=… TREE=/home/user/raf DIR=/home/user/demo-series FORMS=DEEP18 CELLS=J1,J3 ARMS=P,AA,A RUNS=5 OUT=lab/ranked-deep-cause/rows-1210-cause.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/ranked-deep-cause/run.mjs` (the client bundles built first, as `lab/asks-first` needs), push the rows as they land.
 2026-12-10 17:40 UTC: theory and rule written (below), before any reading. Next: the 12-02 rows re-read for (c) and (d); fixtures (`scripts/demo-series.sh`, dbts_b1 only) and the lab log on `claude/ranked-deep-cause` from `claude/release-asks-first`.
 2026-12-10 17:05 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; HOST-OUTAGE and EGRESS-REPLACE-REVIEW running; H3-HOST-RUN-FIX-REVIEW's input `claude/h3-host-build` moved at 17:01, under 20 minutes; this row the first due with its needs met, `claude/release-asks-first` unmoved since 12-03). Next: read RELEASE-ASKS-FIRST-FIX and its review, `docs/adr/stream-shape.md` on `claude/release-asks-first`, write the theory here before any row.
 ## Theory (written 2026-12-10 17:40 UTC, before any reading or row)
@@ -23,5 +24,17 @@ Candidates, each with its mechanism, its prediction and the reading that tells i
 **Whether §1's earlier gaps share it** (*theory*, argued now, read below only where a reading exists): the misplaced `await` (per-frame's 7.00 against 8.50 Mbps) was a serial wait on `finish()`, no ask, no second copy: not (a). Equal-priority sharing (P x0.75-0.90 of S) and the Q level were measured in `--mode saturate` with no ask during a fill, so no re-ask and nothing to send twice: not (a); Q's tie with S is what this theory predicts when no ask ends a fill. Retransmit deferral (FIFO per-frame under loss) is a loss mechanism, gone with ranks: not (a).
 
 **The rule, before any row.** Arms P (the release's server, `claude/eval-release` `d5def12b7` as in 12-02), AA (P again), A (`claude/release-asks-first`), each with the lab log added and nothing else changed; DEEP18, cells J1 and J3, Williams-ordered by `lab/order.mjs`, 5 rounds (fewer than 12-02's 9: this reads bytes, whose spread across rounds was under 1 % in 12-02's rows; the fill ratio is read again only as a check). (a) is **the cause** when A's duplicate bytes per jump are at least 75 % of A's median extra server-to-client bytes over P (per cell), and P's and AA's under 10 % of it; **a part** when 25-75 %; ruled out under 25 %. (b) ruled out when resets and STOP_SENDING are 0 in A. (c) ruled out when A's bytes per packet are within 1 % of P's. (d) ruled out when A's lost bytes exceed P's by under 10 % of the extra bytes. Then, if (a) holds: arms A, A+`bbr`, A+W (`--send-window-follows-cwnd`, a `lab-levers` build), P, on DEEP18 J1, 5 rounds: a lever **removes** the cause when its duplicate bytes per jump fall under 25 % of A's and its fill after a jump is not worse than P's by the noise rule (the larger of 30 ms, 5 % and |AA / P - 1|).
+
+## Readings
+
+**1. The 12-02 rows re-read** (*measured* 2026-12-02 by RELEASE-ASKS-FIRST-FIX, re-derived here 2026-12-10 from `claude/release-asks-first` `lab/asks-first/rows-1202-deep.jsonl` and `rows-1202-a6.jsonl`, DEEP18, medians of 9; the relay's own counters, server to client):
+
+| cell | arm | sent pkts | overflowed | delivered | bytes | B/pkt | fill ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| F | P / AA / A | 5 228 / 5 229 / 5 229 | 1 240 / 1 244 / 1 235 | 3 988 / 3 985 / 3 994 | 7.52 MB each | 1 437.9 / 1 437.6 / 1 437.7 | 4 301 / 4 313 / 4 315 |
+| J1 | P / AA / A | 7 783 / 7 785 / 8 392 | 1 710 / 1 710 / 1 953 | 6 073 / 6 075 / 6 439 | 11.200 / 11.200 / 12.151 MB | 1 439.1 / 1 438.7 / 1 448.0 | 5 672 / 5 691 / 6 074 |
+| J3 | P / AA / A | 9 908 / 9 908 / 10 509 | 1 727 / 1 728 / 1 960 | 8 181 / 8 180 / 8 549 | 14.278 / 14.278 / 15.231 MB | 1 441.1 / 1 441.1 / 1 449.4 | 7 038 / 7 049 / 7 436 |
+
+(delivered = sent − overflowed, *derived*.) What they say: **(c) ruled out by the rule**: A's bytes per packet are 0.6 % *above* P's (J1 1 448.0 against 1 439.1), not below: the extra packets are full-size. **(d) not ruled out**: the 800 ms FIFO overflows in every arm (Cubic's slow start fills it: ~1 240 drops on the fill alone, identical across arms), and after a jump A loses **243 (J1) and 233 (J3) packets more than P**, about 40 % of its 609 and 601 extra packets; the other ~366 and ~368 extra packets are delivered, about 0.53 MB, a little over one 465 KB frame (*derived*). The F cell (no jump) has the same drops and bytes in every arm, so ranked streams add nothing without a jump. The A6 file repeats it (J1 A6 1 944 overflowed against 1 712, 12.151 against 11.200 MB). The new rows must tell whether the extra drops are a consequence of (a) (bytes sent twice into a full FIFO) or a cause of their own.
 
 ## Result
