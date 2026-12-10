@@ -9,7 +9,7 @@ self=$(realpath "$0")
 dev=$(ip -o route show default | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
 [[ -n $dev ]] || { echo "no default route" >&2; exit 1; }
 
-# netem's arguments, one way on the server's egress, limit in packets: docs/design/lab-host.md §10's table and sources.
+# netem's arguments, one way on the server's egress; limit in packets, its delay line included: docs/design/lab-host.md §10.
 form() {
   case $1 in
     lte-40) echo "delay 19ms rate 40mbit limit 2640 loss 0.1%" ;;
@@ -18,8 +18,8 @@ form() {
     loss1-40) echo "rate 40mbit limit 667 loss 1%" ;;
     loss3-40) echo "rate 40mbit limit 667 loss 3%" ;;
     burst1-40) echo "rate 40mbit limit 667 loss gemodel 0.26% 25.8%" ;;
-    deep-18) echo "delay 23ms rate 18mbit limit 1200" ;;
-    far-40) echo "delay 100ms rate 40mbit limit 667" ;;
+    deep-18) echo "delay 23ms rate 18mbit limit 1235" ;;
+    far-40) echo "delay 100ms rate 40mbit limit 1000" ;;
     policer-10) echo "limit 1000" ;;
     *) return 1 ;;
   esac

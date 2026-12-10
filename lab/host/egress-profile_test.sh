@@ -46,8 +46,10 @@ in_srv ip route add default via 10.77.0.2 dev wtp-s
 
 in_srv python3 -c '
 import socket, struct, threading
+SO_RCVBUFFORCE = 33
 def udp(port):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("0.0.0.0", port))
+    s.setsockopt(socket.SOL_SOCKET, SO_RCVBUFFORCE, 8 << 20)
     while True:
         data, peer = s.recvfrom(2048)
         if data == b"gso":
@@ -190,7 +192,7 @@ shows() { in_srv "$helper" show | grep -qE "$1" || fail "$2's qdisc: $(in_srv "$
 echo "each profile of interest is on the product's port with its own arguments"
 for case in "clean-40|netem .*limit 667 .*rate 40Mbit" "loss1-40|netem .*limit 667 .*loss 1% .*rate 40Mbit" \
   "loss3-40|netem .*limit 667 .*loss 3% .*rate 40Mbit" "burst1-40|netem .*limit 667 .*loss gemodel p 0.26% r 25.8% .*rate 40Mbit" \
-  "deep-18|netem .*limit 1200 .*delay 23ms.*rate 18Mbit" "far-40|netem .*limit 667 .*delay 100ms.*rate 40Mbit" \
+  "deep-18|netem .*limit 1235 .*delay 23ms.*rate 18Mbit" "far-40|netem .*limit 1000 .*delay 100ms.*rate 40Mbit" \
   "policer-10|tbf 7a73: .*rate 10Mbit burst 32Kb"; do
   in_srv "$helper" apply "${case%%|*}" 60
   shows "${case#*|}" "${case%%|*}"
@@ -216,6 +218,14 @@ at_least "$(udp_ms 4433)" 100 || fail "far-40 not delayed"
 in_srv "$helper" apply deep-18 60
 on=$(udp_ms 4433)
 at_least "$on" 23 && below "$on" 100 || fail "deep-18's delay: $on"
+
+echo "far-40 and deep-18 hold a burst of 900 whole: their limit counts the delay line too"
+for name in far-40 deep-18; do
+  in_srv "$helper" apply "$name" 60
+  read -r got _ <<<"$(probe 900 1200 0)"
+  echo "  $name: 900 sent, $got back"
+  ((got >= 890)) || fail "$name dropped a burst its queue should hold: $got of 900"
+done
 
 echo "loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4"
 in_srv "$helper" apply loss1-40 60
