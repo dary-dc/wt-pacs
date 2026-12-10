@@ -1,0 +1,82 @@
+# Sources read by H2-ARM-DESIGN-FIX, 2026-12-10 (raw.githubusercontent.com: nginx/nginx tag release-1.29.0; nginx.org)
+
+## nginx.org ngx_http_core_module, limit_rate
+Limits the rate of response transmission to a client. The rate is specified in bytes per second. The zero value disables rate limiting.
+The limit is set per a request, and so if a client simultaneously opens two connections, the overall rate will be twice as much as the specified limit.
+
+## src/http/ngx_http_write_filter_module.c: the connection is the request's (an HTTP/2 stream's fake connection, a QUIC stream's own)
+    c = r->connection;
+
+## the budget is whole seconds (ngx_time), so a second's bytes go at once
+    if (r->limit_rate) {
+
+        if (!r->limit_rate_after_set) {
+            r->limit_rate_after = ngx_http_complex_value_size(r,
+                                                    clcf->limit_rate_after, 0);
+            r->limit_rate_after_set = 1;
+        }
+
+        limit = (off_t) r->limit_rate * (ngx_time() - r->start_sec + 1)
+                - (c->sent - r->limit_rate_after);
+
+        if (limit <= 0) {
+            c->write->delayed = 1;
+            delay = (ngx_msec_t) (- limit * 1000 / r->limit_rate + 1);
+            ngx_add_timer(c->write, delay);
+
+            c->buffered |= NGX_HTTP_WRITE_BUFFERED;
+
+            return NGX_AGAIN;
+        }
+
+        if (clcf->sendfile_max_chunk
+            && (off_t) clcf->sendfile_max_chunk < limit)
+        {
+            limit = clcf->sendfile_max_chunk;
+        }
+
+    } else {
+        limit = clcf->sendfile_max_chunk;
+    }
+
+## after a send, the delay for what went
+    if (r->limit_rate) {
+
+        nsent = c->sent;
+
+        if (r->limit_rate_after) {
+
+            sent -= r->limit_rate_after;
+            if (sent < 0) {
+                sent = 0;
+            }
+
+            nsent -= r->limit_rate_after;
+            if (nsent < 0) {
+                nsent = 0;
+            }
+        }
+
+        delay = (ngx_msec_t) ((nsent - sent) * 1000 / r->limit_rate);
+
+        if (delay > 0) {
+            c->write->delayed = 1;
+            ngx_add_timer(c->write, delay);
+        }
+    }
+
+## src/http/v2/ngx_http_v2.c: each stream gets a fake connection
+5:    ngx_connection_t          *fc;
+12:    fc = h2c->free_fake_connections;
+14:    if (fc) {
+15:        h2c->free_fake_connections = fc->data;
+17:        rev = fc->read;
+18:        wev = fc->write;
+19:        log = fc->log;
+23:        fc = ngx_palloc(h2c->pool, sizeof(ngx_connection_t));
+24:        if (fc == NULL) {
+
+## src/event/quic/ngx_event_quic_streams.c: each QUIC stream its own connection
+    qs->connection = sc;
+
+    sc->quic = qs;
