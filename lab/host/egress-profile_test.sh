@@ -295,6 +295,7 @@ echo "route-bbr puts one peer's accepted connections under BBR, leaves another p
 default=$(in_srv sysctl -n net.ipv4.tcp_congestion_control)
 [[ $(controller 10.78.0.2) == "$default" ]] || fail "before the route: not the default $default"
 in_srv "$helper" route-bbr 10.78.0.2 60
+in_srv "$helper" route-bbr 10.78.0.2 60 || fail "a second route-bbr refused"
 in_srv ip route show proto 122 | grep -q "^10.78.0.2 via 10.77.0.2 dev wtp-s .*congctl lock bbr" || fail "route: $(in_srv ip route show proto 122)"
 got=$(controller 10.78.0.2); echo "  10.78.0.2: $got"
 [[ $got == bbr ]] || fail "the routed peer's connection is $got"
