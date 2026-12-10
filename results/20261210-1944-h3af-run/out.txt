@@ -1,0 +1,1 @@
+h3.sh <seconds, 1 to 3000> <series>...  |  h3.sh place
