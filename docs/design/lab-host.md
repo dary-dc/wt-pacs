@@ -365,7 +365,7 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 
 ## 10 · A link profile on the egress
 
-*Built 2026-12-09 (`claude/host-link-profile`), nothing run on the host.* A measuring row puts one named profile of
+*Built 2026-12-09 (`claude/host-link-profile`), nothing run on the host.* *Corrected 2026-12-10*: installed on the host by the coordinator at `claude/egress-replace` `2641933f7`; the reviewed helper's `tc qdisc add ... root` was refused there, since the host's root qdisc is an `fq` with a handle of its own, so `apply` now uses `replace`. `add` is refused only over a root qdisc with a nonzero handle, one set by hand or a tool; a device's default root has handle `0:` and is replaced either way (`net/sched/sch_api.c`, `tc_modify_qdisc`, v6.8: "`/* It may be default qdisc, ignore it */ if (q && q->handle == 0) q = NULL;`", then "`NLM_F_REPLACE needed to override`"; **theory**, read from the source, not checked on the host). So `apply` replaces whatever root the device has, and `clear` leaves the device's default, not a root someone set before. A measuring row puts one named profile of
 [`../transport/link-profiles.md`](../transport/link-profiles.md) §4 on the host's egress for its own run, with a job
 `link-profile.sh <profile> <hold_s>`: the profile on, held `hold_s` seconds (1 to 3 600) while the clients run, then off.
 Its results are `profile.csv` (`applied` and `cleared`, UTC ms on the host's clock, so rows are assigned by the host's log,
@@ -440,7 +440,7 @@ so): two network namespaces joined by a veth pair, the helper on the server side
 and 5000 and TCP 443 and 5000. Refusals change nothing; `lte-40` delays UDP 4433's echo by its 19 ms and leaves 5000's;
 under 50 % loss set on the helper's netem, GSO sends of 10 datagrams arrive in part, not all or none (netem's packet
 counter counts a GSO packet's segments, so it cannot show the split); `outage` drops UDP 4433 and TCP 443's handshake and leaves 5000's;
-`clear`, the deadline, a second `apply` cancelling the first's deadline, a foreign root qdisc left by `clear`; the job's end
+`clear`, the deadline, a second `apply` cancelling the first's deadline, a foreign root qdisc left by `clear`, `apply` over a root `fq` with a handle (added 2026-12-10); the job's end
 and its `SIGTERM` remove the profile and log both. Each claim was mutated and the test failed on each mutant. **Not
 tested**: a `SIGKILL` of the job (the deadline it relies on is tested alone), a reboot, the `sudo` line, Docker's NAT and the
 host's MTU (the burst follows it) on the host, and the rate's and the queue's behaviour under load, which are netem's own and
