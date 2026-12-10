@@ -749,6 +749,8 @@ about 5.4 GB a run (17 × 9 × 34.3 MB plus 17 × 4 × 2.1 MB, **derived**). ask
 **Never claimed**: as §8.1's list, less "an ask during a running fill"; one ask a fill, at one moment (2 s), of one frame
 outside the fill; the server's other answer to an ask (row 249's one queue, not built) is not an arm.
 
+*Run 2026-12-10 (H3-ASK-FILL-RUN), **measured**:* C3 void in W and W′ every check (a harness bug: `askVoid` reads W's numeric `rest` as Sa's answer), no C3 verdict; C4 held K1's fill ×1.35-1.38 of Sf (in band) and K1's frame 0 ×0.77-0.78 of W's (band ×0.85-1.00, missed); K4, g4 and Sf ÷ W not held; C1s only after the load. [`evidence/h3-fetch.md`](evidence/h3-fetch.md) §An ask during a fill.
+
 **Built 2026-12-10** (H3-ASK-FILL-BUILD, `claude/h3-ask-fill`; nothing timed on the host). Where the build had to choose:
 
 * **S's arms live in `lab/net-client/h3/ask.js`**, imported by the harness page, so a fake `fetch` tests them in Node
