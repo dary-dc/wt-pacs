@@ -206,11 +206,11 @@ The first jobs, each a script under `lab/host/`:
   image already on the host (built `FROM` the protocol's `nginx:1.29-alpine` digest, adding no module: `deploy/Containerfile`),
   run with `--network host` on TCP and UDP 4434 for that long with the protocol's config, then removed, on a failure and on
   the runner's `SIGTERM` too; it refuses to start while 4434 is taken, as `ceiling.sh` does. It serves the harness page
-  (`lab/net-client/h3/`, with the product's `session.js`) and, for each series of `STUDIES` (or of `lab/host/h3-data/`),
+  (`lab/net-client/h3/`, with the product's `session.js`) and, for each series of `STUDIES` (or of `claude/h3-host-data:lab/host/h3-data/`),
   every frame as a file, every frame in order as one file and an MP4 beside the series if there is one, with a manifest of
   each frame's offset, length and SHA-256; it prints `nginx -V`, its config, the image's digest, W's server command and
   quinn's version, and returns the manifests and nginx's access log (each request's protocol, status and range). The
-  certificate is the deploy's (`TLS_DIR`), read-only. `h3.sh place` copies `lab/host/h3-data/`'s series into `STUDIES` as root
+  certificate is the deploy's (`TLS_DIR`), read-only. `h3.sh place` copies that directory's series into `STUDIES` as root
   through the same image (`labrun` cannot write there), refuses one that differs from a file already there, and restarts the
   product's server so it lists them. The runner's side is `"check": "h3"` ([`net-client-actions.md`](net-client-actions.md) §4).
 
