@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-10 17:03 UTC
-heartbeat: 2026-12-10 17:13 UTC
+heartbeat: 2026-12-10 17:20 UTC
 by: bALc2e4x
 outputs: claude/ranked-deep-cause 5714654e1 (lab/ranked-deep-cause: run.mjs, session.mjs and its test, log.patch)
 ## Resume
@@ -45,5 +45,7 @@ Candidates, each with its mechanism, its prediction and the reading that tells i
 
 * **(f) frames written ahead that the jump makes unwanted.** Mechanism above. Predicts: A's fill frames written before the first ask exceed P's by about two frames in J1 and J3; the extra bytes on the wire (`udp_tx_bytes` A − P) about those frames' bytes plus the extra losses they cause by entering a full FIFO; **W** (`--send-window-follows-cwnd`: quinn accepts no more than cwnd + a margin) holds the writer near the congestion window, so it writes few frames ahead and removes it; **`bbr`** leaves the writer where the client's window puts it and does not remove it; a 6 MiB send window would bound it only if the send window still held at the ask (12-02's A6 sent the same extra, so by then it did not: *measured*, unexplained here).
 * **Rule for (f)**, as for (a): the cause when A's extra bytes written ahead of the first ask (`aheadBytes` A − P, medians per cell) are at least 75 % of A's extra bytes on the wire net of its extra lost bytes (`udp_tx_bytes` − `lost_bytes`, A − P); a part at 25-75 %; ruled out under 25 %. (d) is then read as a consequence when A's extra lost bytes fall to P's level (within 10 % of the extra bytes) in the arm that removes (f). Levers as pre-registered: AB and AW interleaved with P, AA and A in one Williams order (5 arms, J1 and J3, 5 rounds), each counted by the rule above.
+
+**Voids, decided 2026-12-10 17:20 UTC after round 0 (10 visits, 7 void), before any further row:** the relay's guard (`lab/scripts/link_impair.py --self-timing`, void when its p99 lateness passes 1 ms) voids far more here than in 12-02's container (0 of 54 at DEEP18). The lateness seen is 1.1-9 ms at p99 against an 800 ms queue. So: **the byte readings** (frames written ahead, bytes sent, lost, written twice, resets) are server counters that a few ms of relay lateness cannot move by a frame, and are read from every visit, voids included, said so; **the timing readings** (fill, jump) are read from kept visits only, as `lab/asks-first/summary.mjs` reads them, with all visits beside them; the run is extended to 10 rounds (`FIRST=5 RUNS=5`), and a lever's fill verdict on fewer than 4 kept visits an arm is marked provisional.
 
 ## Result
