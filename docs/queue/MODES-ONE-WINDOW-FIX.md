@@ -1,8 +1,15 @@
-state: started
-started: 2026-12-10 17:58 UTC
-heartbeat: 2026-12-10 17:58 UTC
+state: done
+started: 2026-12-10 17:55 UTC
+heartbeat: 2026-12-10 17:57 UTC
 by: A7axCX1A
-outputs: claude/modes-one-window (to come)
+outputs: claude/modes-one-window 7c32d8529 (docs/client/evidence/ask-model.md §13 corrected in place, docs/lines/client.md); PR 515 (draft, into claude/release-v0) carries it; nothing merged, nothing built, nothing run
 ## Resume
-Claimed. Next: read docs/queue/MODES-ONE-WINDOW-REVIEW.md and ask-model.md §13 on claude/modes-one-window; correct §13 in place (B1, B2, m1, m2).
+2026-12-10 17:55 UTC: claimed (queue-2026-12-09.md: HOST-OUTAGE and RANKED-DEEP-CAUSE running, the rest not yet due or waiting on needs).
+2026-12-10 17:57 UTC: done. Sources re-read: claude/release-v0 lab/window-v0/jump-1202-summary.txt, ask-model.md §12.13-12.14, lab/window-v0/jump.mjs (the clocks, lines 34, 112), claude/modes-one docs/client/evidence/one-mode.md; the m1 places spot-checked by git grep at 71a3c6d7e. Checks on the tip: scripts/check_links.py (0 unresolved), check_personal_paths.sh, comment_budget.sh; the rest of the gate not run (docs only). Nothing to resume.
 ## Result
+* **B1 closed**: §13.1 no longer says V runs P's path on `dbts_c1-q8-g8-cut`; it says V does so only on `dbts_a1` and the clips (§12.13) and was slower on the held series, J1 ×1.57 LTE, ×2.14 LOSS, J2 ×1.89 LTE, ×1.08 LOSS (measured, §12.14). §13.2's J2 row gains `dbts_c1` and flags LTE's ×1.06 past ±5.4 %; the read-across, §13.4 (the fill as a setting is P's way, not V's) and §13.8 say V costs a jump even where the series is held whole.
+* **B2 closed**: O1 issues every arm's jump at the same time after frame 0 shown (`jump.mjs` started F there and P, V at the decode part's fill), adds `dbts_c1`, and leaves X out until the keep part's pause is built (V would fail it by construction), so its rule licenses only what it ran. O3 runs every cell where F beat P (`g1` LOSS R, T, B; `g1` CLEAN B; `g8` R LTE and CLEAN; J2 all three; J3 LTE and CLEAN; CLEAN's first picture; the long clip's cine on CLEAN); a regression on any keeps the switch.
+* **m1**: the deletion list gains the downloader's keep-ahead tests, `crafted.mjs`'s gate refusals, `check.mjs`'s flags, four lab viewer files, the report's fields and their summaries, three docs; counts: 20 product lines name `fillMode` by `git grep` in `client/` (the review counted 21, another scope), about 6 deleted; 3 `wantFrom` tests. **m2**: CLEAN J3's first picture (V ×0.93 better), F's `g8` T CLEAN ×1.23, V's LOSS scroll back ×1.09, the clock caveat in §13.1. n1 left as is (the review asks no change).
+* Every correction dated in place, the old text kept (the model of `docs/adr/disk-access.md` §2). The answer, no, unchanged.
+* **Fixtures and limits** (the cited runs', unchanged): `dbts_b1` q8 g1/g8 and exact, `dbts_c1-q8-g8-cut`, `usb_cine_long-q8-g8` (lossy-sourced), `uscine_crc1-q8-g8`; one 4-vCPU cloud container, software decode, headless Chromium, a userspace relay (CLEAN decode-bound); `dbts_c1` with fewer runs (8-9 a side) and P and V only. This fix ran nothing.
+* **For the owner, in plain words**: the page answering "can one window replace fill and on demand?" now says plainly that the window also slows a far jump on a volume small enough to be held whole (1.1 to 2.1 times, because it reads the frame back from its cache), instead of claiming it behaves like today's default there. The two follow-up measurements it proposes are now fair: the window is compared with on demand on the same clock, the lossless press waits until its missing pause is built, and dropping the on-demand switch would need a tie on every place on demand was better, not four of them. The answer stays no; nothing was built or run. Next: its review.
