@@ -124,6 +124,19 @@ of JPIP or JPEG 2000 streaming of medical images in a browser was found (**uncon
 rows 1 (FETCH).* Chromium's source is read at tag `141.0.7390.37` (`net/quic/`, `net/spdy/`), the lab's browser;
 Firefox's and Safari's HTTP/3 stacks were not read.
 
+*Re-read 2026-12-10 (H3-ARMS-DESIGN) at Chromium `158.0.8127.107`, the phone's engine, against the claims below: unchanged.*
+The 15 MB and 6 MB windows (`quic_context.cc`: `kQuicSessionMaxRecvWindowSize = 15 * 1024 * 1024`,
+`kQuicStreamMaxRecvWindowSize = 6 * 1024 * 1024`); `InitializeQuicConfig` used by `quic_session_pool.cc` and by
+`dedicated_web_transport_http3_client.cc`; the RFC 9218 `priority` header from `ConvertRequestPriorityToQuicPriority`
+(`spdy_http_utils.cc`); migration only in `quic_chromium_client_session.cc` (no "migrat" in the dedicated client at either
+tag); HTTPS records used by default (`features.cc`: `BASE_FEATURE(kUseDnsHttpsSvcb, base::FEATURE_ENABLED_BY_DEFAULT)`).
+The lab's runners still run `141.0.7390.37` (`playwright-core` 1.56.1's `browsers.json`, the CI pin). One rule this section
+missed (`http_stream_factory_job_controller.cc`, both tags): an `Alt-Svc` naming a port of 1024 or more is ignored on an
+origin below 1024 ("don't allow protocol upgrades to user-controllable ports"), so a page on 443 cannot send its
+`fetch()` to an HTTP/3 server on 4433 or 4434 by `Alt-Svc`. On the lab host's path the bound is not the browser's window:
+about 53 Mbit/s each way at 114-197 ms RTT ([`evidence/host-ceiling.md`](evidence/host-ceiling.md)) is a product of 0.75-1.3 MB
+(**derived**), under the 6 MB stream window.
+
 **What stays the same.**
 
 * **The QUIC stack and its receive bound.** In Chromium both paths are quiche, and both build their configuration
@@ -206,6 +219,122 @@ time to every 8th frame. Firefox as a second engine where its dial settles.
 an origin already up ≤ ×0.85. *Rejected* when any fill or warm ask is over ×1.05 at 4× in ≥ 8 of 10 rounds. Between
 the two, not conclusive in the container: migration and 0-RTT decide it on a phone, and the owner's criterion asks
 first how often a viewer changes network mid-series (field telemetry). *Proposed, not queued.*
+*Added 2026-12-10*: its relay form ran on 2026-11-18/19 as [`evidence/stacks.md`](evidence/stacks.md) (H3-frame and
+H3-fill on a lab GET path of our own quinn endpoint, Chromium 157, the TUN relay at ≤ 90 Mbit/s): fills tie on clean links,
+an ask during a fill is slower one GET a frame (×1.67-1.80). Its host form, against a stock server, is §8.1.
+
+### 8.1 · Against a stock HTTP/3 server on the lab host (protocol, 2026-12-10)
+
+*Pre-registered 2026-12-10 by the session that wrote it (H3-ARMS-DESIGN), which builds and runs none of it
+(H3-HOST-BUILD, H3-HOST-RUN). The owner's question, 2026-12-10: on the lab host's real path, does HTTP/3 delivery from a
+browser do as well as our WebTransport? Nothing here is measured; every prediction is **theory**.*
+
+**Arms**, each printing its full settings into its rows before its first check:
+
+| arm | server | client | settings printed |
+| --- | --- | --- | --- |
+| **W** | the product as deployed on the host (`host` mode, no `stats`, the commit HOST-TOOLS-GATHER deployed or a later release one, named), UDP 4433 | the product's transport client (`client/transport/ts`, the raw session the lab's stream-shape page drives), in the harness page below; no decode | the server's flags as `ps` shows them: controller (`cubic-restart`, the default), initial window (12 000 B), quinn's version |
+| **W′** | W again | W again | — (the A/A arm) |
+| **S** | **nginx 1.29**, the official `nginx:1.29-alpine` image at the digest the product's web stage is built `FROM` (`deploy/Containerfile`), so no new server software reaches the host; a host job starts it on TCP and UDP **4434** and removes it at its end | `fetch()` in the same page, and a `<video>` element where the cell says | `nginx -V` verbatim (it must list `--with-http_v3_module`, else the row stops), the config file verbatim |
+
+**Why nginx** (sources read at `release-1.29.8`, 2026-04-07): its QUIC controller is CUBIC since 1.27.5 ("Feature: CUBIC
+congestion control in QUIC connections", nginx.org `CHANGES`; `ngx_event_quic_ack.c`, `NGX_QUIC_CUBIC_BETA 7`), the
+product's controller family, and its initial window is `ngx_min(10 * NGX_QUIC_MIN_INITIAL_SIZE, ngx_max(2 *
+NGX_QUIC_MIN_INITIAL_SIZE, 14720))` = 12 000 B (`ngx_event_quic.c`), the product's: the two settings that moved fills here
+before are equal by construction. What differs is the stack: no pacer (no "pacing" or "pacer" in `src/event/quic/`, where
+quinn paces), a CUBIC that keeps its window through an idle (`ngx_quic_congestion_idle`, "RFC 9438, 5.8. Behavior for
+Application-Limited Flows", where the product restarts slow start after a silence), and no RFC 9218 priorities (no
+"priority" or "urgency" in `src/http/v3/` or `src/event/quic/`). Caddy (quic-go), h2o (quicly) and lsquic were not read
+and not chosen: none was needed to make the two settings equal, and each would add an image to the host.
+
+**S tuned**, each line with its reason (`deploy/` gets nothing; the job writes this file):
+
+* `http3_stream_buffer_size 4m;` the default 65 536 caps each stream's unacknowledged bytes: `flow = qs->acked +
+  qc->conf->stream_buffer_size - qs->sent;` (`ngx_event_quic_streams.c`), so one response would carry at most 64 KiB a round
+  trip, 2.7-4.6 Mbit/s at 114-197 ms (**derived**), a tenth of the path. 4 MiB is three times the path's largest product,
+  1.3 MB (**derived**), and under Chromium's 6 MB stream window.
+* `quic_gso on;` (off by default, `ngx_conf_merge_value(conf->quic.gso_enabled, prev->quic.gso_enabled, 0)`): the product
+  sends up to 24 datagrams a `sendmsg` ([`design.md`](design.md)), so S gets the same batching.
+* `listen 4434 quic reuseport; listen 4434 ssl; http2 on; worker_processes auto;` the host's two CPUs, TCP 4434 only for
+  the `Alt-Svc` a deployment would need.
+* `add_header Alt-Svc 'h3=":4434"; ma=86400' always; add_header Cache-Control no-store always;` and
+  `Access-Control-Allow-Origin *`, `Access-Control-Expose-Headers Content-Range` for the cold cell's opaque page.
+* The host's certificate and key from `TLS_DIR`, read-only; `ssl_early_data off` (no cell can use 0-RTT: every context is fresh).
+* `http3_max_concurrent_streams` left at 128: the most a cell opens at once is 16.
+
+**How the browser reaches HTTP/3.** The runner's Chromium is launched with `--origin-to-force-quic-on=<name>:4434`
+(`network_switch_list.h`, both tags), so S's first request is already HTTP/3: the wire alone is compared, not discovery.
+Every S resource's `PerformanceResourceTiming.nextHopProtocol` is recorded, and a check with one not `h3` is void.
+Discovery is not a cell: without the flag a first visit speaks HTTP/2 over TCP until an `Alt-Svc` or an HTTPS record
+(above). **Ports**: S has UDP and TCP 4434 (open on
+the host and at the provider, [`../design/lab-host.md`](../design/lab-host.md)); W keeps UDP 4433; UDP 443 is closed. The S
+job refuses to start while 4434 is taken (the `pair` deploy's exact server, `ceiling.sh`), as `ceiling.sh` does.
+
+**The harness page** is served by S (`https://<name>:4434/h3/`), so W's session passes the origin check as deployed
+(`Origins::SameHost`, any port, `server/src/transport/origin.rs`). Each check is a fresh browser context (its own QUIC
+pool and TLS cache), one cell and one arm a context. Readings on the client's clock only, as epoch ms
+(`performance.timeOrigin + performance.now()`, the product's `now()`), and at the **delivery boundary**: a frame counts when
+its last byte is in the page's JavaScript and its SHA-256 equals the manifest's. The manifest is made on the host by the
+job from the same `.sbnd` files W serves, one hash a frame and one a file.
+
+**Content**, the same bytes in every arm (not a lever): the frames' coded bytes as the server stores them. S serves them as
+files the job writes from the `.sbnd` with the repository's own reader: one file a frame, one file of every frame in
+order (a Range picks frames from it), and for the AV1 series one fragmented MP4 holding the same frames (written by the
+element path's writer, `claude/us-element-play:client/decode/fmp4.js`, whole groups in decode order); the MP4's bytes over the frames'
+are counted and stated.
+
+**Cells**, each prediction **theory**, written now:
+
+| cell | series | arms | reading | predicted S ÷ W | why |
+| --- | --- | --- | --- | --- | --- |
+| **C0** cold first frame | `dbts_b1`, frame 0 | W, S from an `about:blank` context (no connection up) | request issued (W: `new WebTransport`) → frame 0 in hand | ×0.70-0.95 | S: one handshake then a GET; W: handshake, SETTINGS and CONNECT before the opening ask (3.03 round trips to a ready session, [`../ARCHITECTURE.md`](../ARCHITECTURE.md)); 2.1 MB at 12 000 B in both, so slow start dominates |
+| **C1f** ultrasound fill | an optimal-quality AV1 coding of `usb_cine` (below) | W, W′, S-fetch (the MP4 as one GET) | first byte asked → every frame in hand | ×1.00-1.10 | equal controller and window; S's unpaced bursts meet the host's queue, which drops bursts below the cap ([`evidence/host-ceiling.md`](evidence/host-ceiling.md)) |
+| **C1e** ultrasound element | the same | S-element (`<video src>`, `preload="auto"`) beside C1f's W | `src` set → the file's last byte (Resource Timing's `responseEnd` of its last request; if Chromium 141 records none for media, `buffered` covering the duration, said so) | ×1.00-1.30 | the element's own ranges and read-ahead; first frame presented (`requestVideoFrameCallback`) recorded, no verdict: it includes a decode W's reading does not |
+| **C1x** exact frame | `usb_cine` (lossless HTJ2K), frame 37, on a warm connection 1 s idle | W ask, S one GET | ask → its last byte | ×0.90-1.05 | one round trip each; W restarts slow start after the silence, nginx keeps its window: S no slower |
+| **C2r** DBT fill, one range | `dbts_b1` HTJ2K, frames 0-15 (the view's memory window, 16 of 50; about 34 MB, **derived** from its 107 MB pack over 50 frames, read exactly by the build) | W, W′, S-range (one GET, `Range` over frames 0-15 of the whole file) | first byte asked → frame 15 in hand; frame 0 in hand | fill ×1.00-1.10, frame 0 ×0.85-1.00 | as C1f; frame 0 sooner by the dial S's page connection already paid (the page's origin up) |
+| **C2f** DBT fill, a GET a frame | the same | S-frames (16 GETs issued together) | as C2r | fill ×0.97-1.10, frame 0 ×1.5-8 | one controller; nginx serves the 16 streams without priorities, so frame 0 shares the path with 15 others (**theory**: round-robin) |
+| **C2a** warm ask | `dbts_b1` frame 40, 1 s after C2r's fill ends, in the same W and S-range checks | W ask, S one GET | ask → its last byte | ×0.85-1.00 | 2.1 MB after a silence: W restarts from 12 000 B, S keeps its CUBIC window |
+
+The AV1 ultrasound series does not exist on the host (its list: `dbts_b1-q8-g8`, `dbts_b1`, `usb_cine`, HOST-TOOLS-GATHER's
+health job, 2026-12-09). H3-HOST-BUILD codes `usb_cine` with the repository's AV1 path at the demo's optimal-quality setting,
+printed, and places it beside the others; if it cannot, C1f and C1e are dropped and said so, never moved to
+`dbts_b1-q8-g8` (10-bit, outside the element path's 8-bit 4:2:0). `usb_cine` is lossy-sourced
+([`../FIXTURES.md`](../FIXTURES.md)): its sizes say nothing of clinical ultrasound; the ratio is a transport reading on those
+bytes only.
+
+**Order and n.** On the runner, `lab/order.mjs`'s Williams order over each cell's arms, rotated a round; every cell in
+every round; both servers up for the whole run, one check at a time. **16 rounds a run, two runs** on two runners (two
+regions as GitHub places them), one warm-up round each discarded. A round is about 50 s (**derived**: C2's four fills of
+34 MB at about 47 Mbit/s, 23 s; twelve fresh contexts at about 1 s each), so a run is about 14 min and the host is held about
+40 min with set-up (HOST-LOCK, the run row's).
+
+**Rule**, fixed now. Per cell, arm X and round r: R = X_r ÷ W_r, and the A/A R′ = W′_r ÷ W_r where the cell has W′.
+Statistic: the median of R − 1 over the run's rounds and its 95 % bootstrap interval (10 000 resamples of rounds, seed 1).
+The noise floor m is 2 %, or the A/A interval's larger end in absolute value where larger (C0, C1x and C2a use C2r's).
+**S better** when the interval's upper end is below −m; **worse** when its lower end is above +m; **a tie** when the
+interval lies within ±m; else **not decided**. Each run is read alone, and a verdict holds only if both runs give it.
+**Void**: a check with a frame off its hash, an S resource not on `h3`, or a W session refused; an arm with more than 2 of 16
+rounds void has no verdict. A round whose `RcvbufErrors` rose is kept and counted; an arm with more such rounds than W's is
+called client-bound.
+
+**The answer to the owner's question**: HTTP/3 delivery from a browser **does as well** on this path when S ties or wins
+C1f, C2r (or C2f) and C1x and C2a in both runs; **does worse** when any of them is worse; otherwise not decided. C0, C1e and
+frame 0 are reported with their verdicts and inform the dial and the element, not the delivery.
+
+**What it decides.** Nothing is adopted: a GET path is a second wire, structural and the owner's (§8). As well or better:
+§8's *worth a design* gains its first real path, and the next question is the one the host has not asked, an ask during a
+fill. Worse: the product's delivery beats a stock stack at equal controller and window on this path, and the losing cell
+names how (pacing, the idle restart, the stream credit).
+
+**G** (a GET path on our own endpoint) **is not an arm here.** S alone cannot tell nginx's stack from the delivery's shape;
+the relay already did, with the controller and window held equal on our quinn endpoint ([`evidence/stacks.md`](evidence/stacks.md)
+§6: fills tie on clean links), and putting that lab server on the host is an image build this round's time does not hold.
+Named for later, needed only if S wins a fill cell.
+
+**Never claimed**: a phone, a radio or any loss but the path's own; migration and 0-RTT; Firefox or Safari; anything past
+about 53 Mbit/s or outside the runners' regions; an ask during a running fill; several viewers; a CDN or a cache; the element
+on a phone (its decode is the runner's software one). The runner is a GitHub-hosted `ubuntu-24.04` (4 vCPU, `rmem_max`
+1 MiB, software decode), Chromium `141.0.7390.37`; the host two vCPUs and about 1 GB, both servers on it at once.
 
 ## What they do better, and the measurement that would test it
 

@@ -85,6 +85,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Our transport against a stock HTTP/3 server, on the lab host** (2026-12-10, the owner's question; protocol only,
+  `claude/h3-arms-design` from `claude/release-v0` `71a3c6d7e`, not merged): [`../transport/delivery-prior-art.md`](../transport/delivery-prior-art.md)
+  §8.1, nginx 1.29 at the product's controller family and initial window, tuned (its 64 KiB stream credit raised), `fetch()`
+  and the element against the product's raw session, seven cells, 2 × 16 rounds, about 40 host minutes; §8 re-read at
+  Chromium 158, unchanged. Next: H3-ARMS-DESIGN-REVIEW, then H3-HOST-BUILD and H3-HOST-RUN (`claude/work-ledger:docs/queue-2026-12-09.md`).
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
