@@ -1,0 +1,11 @@
+--- /tmp/claude-0/-home-user-wt-pacs/39584dfa-b796-55cc-b052-be810c7ba187/scratchpad/new.py	2026-12-10 14:54:44.488426852 +0000
++++ /tmp/claude-0/-home-user-wt-pacs/39584dfa-b796-55cc-b052-be810c7ba187/scratchpad/hard.py	2026-12-10 14:55:38.429893663 +0000
+@@ -28,7 +28,7 @@
+     PATH = r"docs/queue-[\w.-]+?\.md"
+     items = "\n".join(re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+     queues = [(m.group(1), stamp(m.group(2), m.group(3))) for m in re.finditer(f"({PATH})[^\n]*?\\bcloses " + STAMP, items)]
+-    unread = set(re.findall(PATH, items)) - {q for q, _ in queues}
++    unread = set(re.findall(r"queue-[\w.-]+?\.md", items)) - {q[5:] for q, _ in queues}  # any spelling of a queue file
+     if unread:
+         raise ValueError(f"no closing time read for {sorted(unread)}")  # never skip a listed file
+     assert queues, "no queue file listed"

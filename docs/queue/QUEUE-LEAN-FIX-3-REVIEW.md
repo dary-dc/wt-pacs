@@ -1,8 +1,17 @@
-state: started
+state: done
 started: 2026-12-10 14:54 UTC
-heartbeat: 2026-12-10 14:54 UTC
+heartbeat: 2026-12-10 15:02 UTC
 by: pm7zZRV1
-outputs: this status file
+outputs: this status file; docs/queue/QUEUE-LEAN-FIX-3-REVIEW/ (probe.sh, probes.txt, hardening.diff); a clause in docs/lines/coordination.md; nothing else changed, no PR, nothing merged
 ## Resume
 2026-12-10 14:54 UTC: claimed (docs/queue-2026-12-09.md: HOST-OUTAGE-REVIEW's need not met, HOST-OUTAGE blocked; H3-HOST-BUILD running; this the first due row with its needs met). Next: read QUEUE-LEAN-FIX-2-REVIEW B4 and QUEUE-LEAN-FIX-3's outputs; reproduce B4 closed, re-run the replay and stall resumes, diff the installed due.py against FIX-2's script.
+2026-12-10 15:02 UTC: done. Nothing to resume. B4 closed and reproduced; replay equal; no blocker; one minor (m1), its one-line hardening tested, not applied.
 ## Result
+1. **B4 closed, reproduced** (measured, `QUEUE-LEAN-FIX-3-REVIEW/probes.txt`, 22 probes of my own written before reading FIX-3's): a queue file listed as `* `, `- `, `+ `, `5)`, indented by spaces or a tab, or without backticks is listed by `docs/queue/due.py`; FIX-2's script skipped each, exit 0. A wrapped item, `Closes`, `closing`, two files on one item: `check`, exit 1. Prose ignored; a sub-bullet naming an already-read file raises no false `check`. Three mutants of my own (indent dropped, unread check off, numbered markers only), each caught.
+2. **The sketch's failure reproduced**: `QUEUE-LEAN-FIX-2-REVIEW/due-suggest.py` on the ledger today prints `check`, exit 1 (`docs/queue-2026-11-24.md` named in prose), so FIX-3's departure from it is right.
+3. **Replay equal** (measured, 14:56-15:01 UTC, re-run here with FIX-3's `one.sh` pointed at a scratch worktree): the claim list re-derived independently from `git log` (353 `<ROW>: claim` commits, 12-06 00:00 to `45746873d`) equals `claims.txt` hash for hash; 353 of 353 and 5 of 5 stall resumes listed by both scripts, every output line byte-identical to FIX-3's recorded `replay-*` files and between the two scripts.
+4. **Nothing else changed**: `due.py` differs from FIX-2's page script only in the six lines of the listing block; the page's script equals `due.py`; FIX-3's commits touch only `due.py`, its evidence directory, its status file, `DONE.log` and `docs/design/queue-lean.md` (the script section, a rerun section, a plain-words paragraph: documentation of the change, *n1*, within the brief's spirit).
+5. **m1, minor, not live** (measured, p10, p11): a queue file named without the `docs/` prefix (`queue-2026-12-10.md`) or only through a relative link's target is still skipped, exit 0; FIX-3 names the relative link as a limit, not the bare name. `hardening.diff` (one line: the unread check matches any `queue-….md` spelling) turns both into `check`, leaves every other probe and today's list unchanged. Every listing so far uses the full backticked path, so no fix row; for the next edit of the script.
+6. **Fixtures and limits**: one ledger, claims 12-06 00:00 to 12-10 14:35; recall only; 22 spellings, not all; probes on scratch commits never pushed.
+
+**For the owner, in plain words**: I checked the fix to the queue's short "is anything waiting?" script without looking at how its author tested it first. A queue file written as a bullet point or indented is now seen, where the previous version missed it in silence; I tried 22 ways of writing the list, and replayed all 353 tasks taken since 12-06 plus the five resumed ones: none missed, every answer identical to before. The script stays installed. One small gap remains: a queue file written without its `docs/` folder in front would still be missed; no one writes it that way today, and a one-line change that closes it is attached for whoever edits the script next. Nothing to decide.

@@ -1,0 +1,36 @@
+Probes, 2026-12-10 14:55-15:05 UTC, by QUEUE-LEAN-FIX-3-REVIEW (pm7zZRV1), written before reading FIX-3's probes.txt.
+Each: a scratch commit of origin/claude/work-ledger 9dde2f499 (never pushed) adding docs/queue-2026-12-10.md with one row
+PROBE-ROW and the line below after item 4 of coordination.md §Queue files; scripts run at "2026-12-10 15:00".
+before = FIX-2's script (docs/design/queue-lean.md at 16274eba8^, §The script); new = docs/queue/due.py (16274eba8);
+hard = new with hardening.diff. "NOT-LISTED" = PROBE-ROW absent and exit 0 (the silent skip B4 is about).
+P = `docs/queue-2026-12-10.md`, closes 2026-12-11 23:59 UTC
+
+probe line                                      before       new          hard
+p01 "5. P"                                      listed       listed       listed
+p02 "* P"                                       NOT-LISTED   listed       listed
+p03 "- P"                                       NOT-LISTED   listed       -
+p04 "+ P"                                       NOT-LISTED   listed       -
+p05 "5) P"                                      NOT-LISTED   listed       -
+p06 "   5. P"                                   NOT-LISTED   listed       -
+p07 "<tab>5. P"                                 NOT-LISTED   listed       -
+p08 no backticks                                NOT-LISTED   listed       -
+p09 [`docs/queue-…`](../queue-…), closes …      listed       listed       listed
+p10 "5. `queue-2026-12-10.md`, closes …"         NOT-LISTED   NOT-LISTED   check rc=1
+p11 "5. [the 12-10 file](../queue-…md), closes"  NOT-LISTED   NOT-LISTED   check rc=1
+p12 closes 2026-12-11T23:59Z                    listed       listed       -
+p13 closes on a continuation line               check rc=1   check rc=1   -
+p14 prose naming the file with closes           NOT-LISTED   NOT-LISTED   NOT-LISTED (prose ignored: as intended)
+p15 "Closes" capitalised                        check rc=1   check rc=1   -
+p16 "closing" for "closes"                      check rc=1   check rc=1   -
+p17 "   * … after `docs/queue-2026-12-09.md`"   NOT-LISTED   NOT-LISTED   NOT-LISTED (a sub-bullet naming a read file: no false check, as intended)
+p18 bold around the path                        listed       listed       -
+p19 two files on one item, one closes           listed(1st)  check rc=1   -
+p20 "5.`P" (no space: not a markdown list)      NOT-LISTED   NOT-LISTED   -
+p21 "10. P"                                     listed       listed       -
+p22 closes 2026-12-09 23:59 (closed)            NOT-LISTED   NOT-LISTED   - (correct: closed)
+
+The ledger as it is (origin/claude/work-ledger 9dde2f499, 15:00): new and hard print the same list (md5 648dc303).
+The review's sketch (QUEUE-LEAN-FIX-2-REVIEW/due-suggest.py) on the same: check, rc=1, "no closing time read for
+['docs/queue-2026-11-24.md']" (FIX-3's reason for not taking it: reproduced).
+
+Mutants of new, each caught: indent dropped (p06 NOT-LISTED); unread check off (p13 NOT-LISTED); numbered markers only (p05 NOT-LISTED).
