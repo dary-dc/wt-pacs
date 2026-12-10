@@ -1,8 +1,16 @@
-state: started
+state: done
 started: 2026-12-10 17:00 UTC
-heartbeat: 2026-12-10 17:00 UTC
+heartbeat: 2026-12-10 17:02 UTC
 by: KKHZUkY1
-outputs: —
+outputs: claude/h3-host-build 8863ad451 (docs/transport/evidence/h3-fetch.md), e66df8bb6 (docs/transport/delivery-prior-art.md §8.1, docs/levers.md, docs/lines/transport.md); docs/queue/H3-HOST-RUN.md Result item 4 and plain words on claude/work-ledger; not merged, no PR; nothing run against the host
 ## Resume
-2026-12-10 17:00 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; HOST-OUTAGE and EGRESS-REPLACE-REVIEW running; this row the first due with its needs met, `claude/h3-host-build` unmoved since 16:40:41). Docs only on `claude/h3-host-build`, nothing run against the host. Next: B1 corrected in h3-fetch.md (§Reading, "So the run says", plain words), delivery-prior-art.md §8.1's measured paragraph, levers.md's row, docs/lines/transport.md; H3-HOST-RUN.md's Result item 4 and plain words here; m1, m2; a dated correction line each, the old text kept.
+2026-12-10 17:00 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; HOST-OUTAGE and EGRESS-REPLACE-REVIEW running; this row the first due with its needs met, `claude/h3-host-build` unmoved since 16:40:41).
+2026-12-10 17:02 UTC: done. Every correction a dated line beside the old text, struck (`~~ ~~`) where it named the starting window as the cause or pointed the owner at a setting. Nothing to resume.
 ## Result
+1. **B1 closed in place**, the verdict and every number unchanged: h3-fetch.md §Reading (its lead sentence, the C1f/frame-0 bullet, C2a and C0 bullets), "So the run says", *Against the predictions*' C1f clause and the plain words; §8.1's measured paragraph; the `levers.md` row "Plain HTTP/3 `fetch()`"; `docs/lines/transport.md`; H3-HOST-RUN's Result item 4 and plain words.
+2. **What they now say**: C1f's frame 0 (16 028 B, over W's 12 000 B initial window) ties, +0.8 % [+0.5, +1.3] and +0.2 % [−1.8, +1.2] (**measured**, the review's `frame0.py`), so a page-warmed start does not explain the gap; both arms start alike and S's lead builds during the transfer; the candidates, each **untested**: nginx unpaced where quinn paces (§8.1 *Why nginx*), ACK handling, the slow-start exit; the start window shown only in C1x, by construction (W's never-used session); C0's gap is W's dial, a protocol cost. No line points the owner at the initial window or the restart after a pause, or calls the gap settings of ours.
+3. **m1**: the 34 MB load "within a few per cent, not a tie by the rule" in the plain words, the Reading and "So the run says" (S's median ahead in all four readings, −1.7 to −4.0 %). **m2**: C1e across two clocks in §Fixtures and limits. n1 left for the next run of `h3.mjs`, as the review says.
+4. **Checks**: `scripts/check_links.py` 0 unresolved (410 files), `check_personal_paths.sh` clean; docs only, so the gate's code steps were not run.
+5. **Fixtures and limits**: unchanged from H3-HOST-RUN: two runs of 16 rounds, Azure eastus3 and eastus2 runners (4 vCPU, Chromium 141, software decode), the host's ~53 Mbit/s ceiling; `dbts_b1` frames 0-15 and 40, `usb_cine` frame 37 and its AV1 coding, lossy-sourced. Nothing re-run.
+
+**For the owner, in plain words**: the race between our image delivery and an ordinary HTTP/3 server stands as measured: the ordinary server is quicker on small transfers, the big load is within a few per cent, and the rule says "not decided". What changed is the explanation. You were told our connection starts each transfer too cautiously and that the starting window was a setting to look at. The run itself contradicts that: the first ultrasound frame, bigger than our starting window, arrived at the same moment from both servers, so the gap opens later in each transfer. Why is not known yet; the ordinary server not pacing its packets is one candidate, none tested. So this run is no reason to change the starting window or the restart after a pause.
