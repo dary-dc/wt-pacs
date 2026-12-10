@@ -1,0 +1,14 @@
+killed: a check across a switch kept: in test_placed_drops_checks_across_a_switch
+killed: every gap a stall: in test_stall_sums_only_gaps_over_the_threshold
+killed: H ÷ S over bbr blocks too: in test_clean_run_reads_h_over_s_in_cubic_blocks_only
+killed: H's connect band widened to one RTT: in test_sc2_reads_each_side_against_its_own_count
+killed: SC3 never fails on the sockets: in test_sc3_voids_a_segment_whose_bbr_blocks_showed_cubic
+killed: SC4 drop share never read: in test_sc4_drop_share_outside_its_band_voids_the_loss_segment
+killed: SC5's bound at 0.95: in test_sc5_voids_every_bbr_reading_of_the_run_and_nothing_else
+killed: SC5 voids nothing beyond its segment: in test_sc5_voids_every_bbr_reading_of_the_run_and_nothing_else
+killed: SC6 voids W's readings too: in test_sc6_a_short_window_voids_h_k1_to_k3_and_keeps_w
+killed: SC6's short window voids nothing: in test_sc6_a_short_window_voids_h_k1_to_k3_and_keeps_w
+killed: ssthresh saved ignored: in test_sc6_ssthresh_saved_voids_h_k0_to_k2
+killed: SC1's TLS never read: in test_sc1_an_h_request_off_tls13_voids_every_h_reading
+killed: one run's verdict held: in test_a_verdict_holds_only_when_every_run_gives_it
+killed: SC2 voids nothing: in test_sc2_voids_a_segment_whose_h_connect_is_one_round_trip

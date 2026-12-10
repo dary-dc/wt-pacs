@@ -1,0 +1,8 @@
+killed: K3 in a stock block: FAIL cellRuns: no K3 in a stock block
+killed: K3 in every profile: FAIL cellRuns: no K3 under loss or far
+killed: every cell gated like K3: FAIL cellRuns: other cells always; every cell with no job
+killed: K0 from connectEnd: FAIL coldReading: fetchStart to responseEnd, and the connect span
+killed: arrivals unsorted: FAIL arrivals: every stream's chunks, after the ask, in order, to 0.1 ms
+killed: no H′ arm: FAIL K cells: arm H in each, HH in K1 alone
+killed: the last window, not the largest: FAIL h2Windows: SETTINGS_INITIAL_WINDOW_SIZE and the largest window
+killed: the first setting, not the initial window: FAIL h2Windows: SETTINGS_INITIAL_WINDOW_SIZE and the largest window
