@@ -27,6 +27,12 @@ this branch (H3-HOST-BUILD, reviewed with no blocker). This file is the run: H3-
 Rows: [`../../../lab/net-client/rows/h3-2026-12-10-run1.txt`](../../../lab/net-client/rows/h3-2026-12-10-run1.txt),
 [`-run2.txt`](../../../lab/net-client/rows/h3-2026-12-10-run2.txt); the rule's reading of both,
 [`-read.txt`](../../../lab/net-client/rows/h3-2026-12-10-read.txt) (`h3_read.py`, unchanged from the reviewed build).
+The host job's answer (`lab-host/results`, `results/20261210-1543-h3-run/`): exit 0, 15:44:46 to 16:35:04 UTC, S serving
+from 15:45:01, the container removed at the end; `nginx version: nginx/1.29.8` with `--with-http_v3_module`, image
+`wt-pacs-web@sha256:c1b10971…`, the configuration printed verbatim as §8.1 sets it; W's server `wt-pacs-server [--bind <addr>
+--websocket]`, quinn 0.11.11. nginx's access log: 1 296 requests over `HTTP/3.0` (1 228 answered 200, 68 answered 206), and
+11 over TCP (`HTTP/1.1` 6, `HTTP/2.0` 5): the job's own five checks and the runners' manifest reads from Node before the
+browser starts, none timed.
 Every S request had a protocol reading of `h3` (Resource Timing; C1e's from the net log: one request a check,
 `bytes=0-`, answered whole), and every frame in both arms matched the host's SHA-256 manifest.
 
