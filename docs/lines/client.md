@@ -32,6 +32,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **One window for the fill and on demand** (MODES-ONE-WINDOW, 2026-12-10, a decision page, nothing built):
   [`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §13. No from the measured rows; the switches could
   become two numbers; owed: the owner's word on data used, then the window on ranked streams (O1), memory (O2), O3, O4.
+  Reviewed 2026-12-10: every number reproduced, the answer stands; two blockers: §13.1 says V runs P's path on `dbts_c1-q8-g8-cut`,
+  where §12.14 timed its keep part (J1 ×1.57-2.14, J2 ×1.89 LTE), and O1 and O3 cannot decide what they say (X without the pause, F on
+  another clock; O3 four of F's wins); the deletion list misses about a dozen places (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-REVIEW.md`).
+  Next: MODES-ONE-WINDOW-FIX.
 
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
