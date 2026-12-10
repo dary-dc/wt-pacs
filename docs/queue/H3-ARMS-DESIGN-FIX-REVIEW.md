@@ -1,7 +1,35 @@
 state: started
 started: 2026-12-10 14:16 UTC
-heartbeat: 2026-12-10 14:16 UTC
+heartbeat: 2026-12-10 14:19 UTC
 by: u73Fwgkj
-outputs: (in progress) findings in this file
+outputs: findings in this file; read claude/h3-arms-design 0ed646b34 (diff aec46747b..0ed646b34) against docs/queue/H3-ARMS-DESIGN-REVIEW.md. Nothing built, nothing run against the host, no PR, nothing merged.
 ## Resume
-2026-12-10 14:16 UTC: claimed. Reading claude/h3-arms-design 0ed646b34 (docs/transport/delivery-prior-art.md §8.1) against docs/queue/H3-ARMS-DESIGN-REVIEW.md. Next: B1, B2, m1-m5, n1, n2 one by one; diff aec46747b..0ed646b34 for anything else changed.
+2026-12-10 14:19 UTC: findings written. Next: one line in docs/lines/transport.md on claude/h3-arms-design, then state done.
+## Sources checked (2026-12-10, this session)
+
+* Chromium at tag `141.0.7390.37` (raw files from the public chromium/chromium mirror), verbatim:
+  * `services/network/public/cpp/network_switches.cc`: "// Enables saving net log events to a file. If a value is given, it used as the" / "const char kLogNetLog[] = \"log-net-log\";". Confirmed.
+  * `net/log/net_log_event_type_list.h`: "// Identifies the NetLogSource() for the QuicSession that handled the stream." / "EVENT_TYPE(HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION)"; "// Logs the protocol negotiated with the server." / "EVENT_TYPE(HTTP_STREAM_REQUEST_PROTO)". Confirmed.
+  * `net/quic/quic_http_stream.cc` lines 94-96: "stream_net_log.AddEventReferencingSource( NetLogEventType::HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION, quic_session()->net_log().source());", and `net/http/http_network_transaction.cc` line 1230: "stream_->InitializeStream(can_send_early_data_, priority_, net_log_," — so the event lands on the request's own net-log source, whichever pool made the session. Confirmed: the fix's net-log route works.
+  * `net/http/http_stream_factory_job.cc` lines 967-968: "negotiated_protocol_ = connection_->socket()->GetNegotiatedProtocol();" / "net_log_.AddEvent(NetLogEventType::HTTP_STREAM_REQUEST_PROTO, [&] {" — emitted on the Job's source, from a TCP/TLS socket's ALPN. See m-b.
+* Fetch Standard (fetch.spec.whatwg.org, read 2026-12-10), *clamp and coarsen connection timing info*: "If timingInfo's connection start time is less than defaultStartTime, then return a new connection timing info whose domain lookup start time is defaultStartTime, domain lookup end time is defaultStartTime, connection start time is defaultStartTime, connection end time is defaultStartTime, secure connection start time is defaultStartTime, ...". Resource Timing (w3c.github.io/resource-timing, read 2026-12-10): "connectStart getter steps are to convert fetch timestamp for this's timing info's final connection timing info's connection start time". See m-a.
+* `claude/us-element-play:client/decode/fmp4.js` run here (node, `initSegment` on each `client/contract/av1/*.av1` that carries a sequence header): `ftyp` 28 B, `moov` at byte 28 in every one; `moov` 603 B for `yuv420`, `yuv444`; 622 B for `c8`, `c10`, `c12`, `r8` (with `colr`, 19 B); 600 B for `g8`, `g10`, `g12` (**measured**, this writer at `origin/claude/us-element-play`). The fix's m1 holds; the size follows the sequence header, as it says ("the coded `usb_cine`'s own sizes printed by the build").
+* `scripts/check_links.py` on 0ed646b34: 0 unresolved; `scripts/check_personal_paths.sh`: no personal path.
+
+## Findings
+
+**B1 closed.** Every reading but C0's starts at the ask on a ready transport: W's clock after `ready`, the dial recorded beside with no verdict; S on the page's connection, a GET on a new connection void; the dial read only in C0, both arms cold. C2r's frame-0 prediction and reason rewritten (×0.90-1.05), the old text kept with its dated line, written before any row. The one inequality left (S's connection carried the page) is named. No reading left where one arm's clock holds a dial the other's does not, *by design*; m-a is about the detector. C2f's frame-0 band (×1.5-8) was not rewritten and need not be: with the dial out of W, W's frame 0 is about 1.1 s (2.1 MB from 12 000 B at about 0.15 s RTT, about 7 round trips, **derived**) against S's round-robin frame 0 near the 16-frame fill's end, about 6 s: ×5.5 (×4 with the dial in), inside the band either way (**derived**).
+
+**B2 closed.** Every S check names its expected requests (C2f sixteen, C1e every media request and at least one) and is void unless each has an `h3` reading; C1e's from the net log, each media request tied by `?check=<id>`. An empty set no longer passes. Verified above that `HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION` lands on the request's own source at 141.0.7390.37, so the route is real.
+
+**m-a (minor, new): the new-connection detector tests the wrong pair.** The fix voids "a check where the GET's `connectStart` differs from its `fetchStart`". By the Fetch text quoted above, a reused connection reports all four of domain lookup start/end and connection start/end equal to the default start time; but a *new* connection with its name already resolved (the page's) may report `connectStart` equal to `fetchStart` too after coarsening (100 µs outside cross-origin isolation), since nothing in the spec puts a gap between them. The handshake always puts one between `connectStart` and `connectEnd` (a round trip, 114-197 ms here). Fix, one clause for the build: void when `connectEnd > connectStart` (or `connectEnd ≠ fetchStart`). It fails toward S (S's clock would hold a dial), so no claim in W's favour slips through; minor.
+
+**m-b (minor, new): `HTTP_STREAM_REQUEST_PROTO` never reads `h3`.** At 141.0.7390.37 it is emitted only by `HttpStreamFactory::Job` from a TCP/TLS socket's negotiated ALPN, on the Job's source, not the URL request's (quoted above). As an "or" it can never let a TCP fallback pass as `h3`, so B2 stays closed, but the build should count `HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION` to a QUIC session for `<name>:4434` only, and treat the other as a TCP fallback's mark.
+
+**m-c (minor, new): C1e has no new-connection check.** Media requests may be missing from Resource Timing (the reason for B2's fix), so "an S GET on a new connection after C0 is void" cannot be read there. The net log can: each media request's `source_dependency` (the QUIC session) equal to the page's document request's. One clause; also confirm on the runner that the headless browser writes the net log at all before the run (**theory** that it does), else C1e is dropped, as m5's `canPlayType` drop.
+
+**m1-m5, n1, n2: closed** as `docs/queue/H3-ARMS-DESIGN-REVIEW.md` states them: m1 `moov` first at byte 28 (reproduced above); m2 ranges from the net log and a 30 s limit, void after it; m3 streamed reads with per-frame stamps, hashes after the clock in both arms; m4 C1x warmed by C1f, same session and connection; m5 `canPlayType` with the coding's own string, C1e dropped unless `probably`, C1f kept; n1 about 2.3 GB a run, 4.6 GB for two (re-derived: 17 × 4 × 34 MB = 2.31 GB); n2 up to 64 MiB in C2f (16 × 4 MiB), with the `max_frames` line.
+
+**Nothing else changed.** `git diff aec46747b 0ed646b34`: `docs/transport/delivery-prior-art.md` §8.1 (+41 −5, eleven dated correction lines, every replaced text kept beside its correction) and one line of `docs/lines/transport.md`. No other section of §8, no cell, arm, rule threshold or round count moved.
+
+Fixtures (unchanged from the protocol): `dbts_b1` (one DBT volume), `usb_cine` (64 frames, lossy-sourced), one path at about 53 Mbit/s, GitHub-hosted runners (4 vCPU, Chromium 141). This review read text and sources and ran the MP4 writer locally; nothing timed.
