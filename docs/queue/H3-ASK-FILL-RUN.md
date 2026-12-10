@@ -1,7 +1,8 @@
 state: started
 started: 2026-12-10 19:27 UTC
-heartbeat: 2026-12-10 19:27 UTC
+heartbeat: 2026-12-10 19:28 UTC
 by: UQ6BpG1X
-outputs: none yet
+outputs: claude/h3-ask-fill 6ee13aef9 (m1, §8.2 band); claude/h3-ask-fill-data 9295251c9 (claude/h3-host-data + claude/h3-ask-fill, the job's commit)
 ## Resume
+2026-12-10 19:28 UTC: prepared, nothing run against the host. m1 done before any row (§8.2 C4 Sf ÷ W band ×0.94-1.10, dated, old kept, 6ee13aef9). claude/h3-ask-fill-data 9295251c9 = claude/h3-host-data 030096fae merged with claude/h3-ask-fill (clean; h3_test, h3_read_test, h3.test, h3-ask.test pass). HOST-LOCK held by HOST-OUTAGE (run 4, net-check 97855852a, job -1916-outage-a4). **Plan when the lock is free**: (1) take HOST-LOCK; (2) job `deploy.sh 621caeaa51c0afa522737e9ac63001de90f5c0bd` (host, no stats, as §8.1) if the deploy is still stats; (3) job `h3.sh 3500 dbts_b1 usb_cine-q8-g8 usb_cine` at 9295251c9, timeout 3600; (4) merge claude/h3-ask-fill-data into claude/net-check, ask.json `{"check": "h3", "cells": ["C3", "C4", "C1s"], "rounds": 17, "run": 1}`; read round 0 for C3 W/WW and C1s void reasons (m4) early from the job log; (5) run 2 (`"run": 2`) on a second runner; (6) read.sh each, h3_read.py RUN1 RUN2, m2 (settings line cells.C4 names W and Sf), m3 (held verdicts by hand for C3/C4); evidence on claude/h3-ask-fill; free HOST-LOCK.
 2026-12-10 19:27 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; HOST-OUTAGE running, heartbeat 19:10, holding HOST-LOCK for its run 3; this row first due in table order, needs met: H3-ASK-FILL-BUILD-REVIEW done, no blocker; its input claude/h3-ask-fill unmoved since 19:05; TCP-WAYS-BUILD-REVIEW's input moved at 19:21). Next: read §8.2's protocol and the review's minors m1-m4, the run instructions (docs/design/lab-host.md, net-client-actions.md); prepare jobs; wait for HOST-LOCK before any job against the host.
