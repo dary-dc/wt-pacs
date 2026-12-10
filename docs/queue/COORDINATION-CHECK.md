@@ -490,3 +490,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: none until API-V0-GATHER at 08:00.
 * At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-10 05:55 UTC
+* Done since 03:55: none; no commit to the ledger or to any work branch after the last check.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. `claude/release-v0` still `5e818c787`. No new PR; PR 509 waits for the owner's word.
+* Ready for API-V0-GATHER (not before 12-10 08:00; every review above it done): `claude/api-v0-d3` `8e56854ea`, reviewed, no blocker, its base `5e818c787` unmoved. `claude/api-v0-candidates` (PR 513) only on the owner's word on B2. For the owner: the probes `claude/api-v0-d2`, `claude/single-series-probe`; `claude/host-iw-real`, `-ask-queue`, `-cc-policer`, `claude/element-codec-cpu` reviewed, no gather queued.
+* Running: none; nothing stalled (LATER-PASS and PR-TIDY belong to a closed queue).
+* Due, unclaimed: none until API-V0-GATHER at 08:00.
+* At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
