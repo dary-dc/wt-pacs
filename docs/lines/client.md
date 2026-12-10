@@ -38,7 +38,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   Fixed 2026-12-10 in place, the old text kept (MODES-ONE-WINDOW-FIX): §13.1, §13.2, §13.4 and §13.8 say V costs a jump on
   the held series too (×1.08-2.14 on `dbts_c1`); O1 times every arm's jump from frame 0 shown, adds `dbts_c1` and leaves X
   out until the keep part's pause is built; O3 runs every cell F won; the deletion list and four readings completed.
-  Next: MODES-ONE-WINDOW-FIX-REVIEW.
+  Fix reviewed 2026-12-10: B1, O3, X, m1, m2 closed; one blocker opened by the fix: O1 times every jump from frame 0 shown
+  with the old offsets, so J1 lands before the decode part's fill on every form and the keep part is never reached;
+  the loop's second round, so blocked for the owner (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-FIX-REVIEW.md`).
 
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
