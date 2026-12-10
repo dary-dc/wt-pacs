@@ -122,6 +122,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   predictions written into §8.2 first; S's arms in `lab/net-client/h3/ask.js`, tested on a fake link (m8: the abort takes
   effect), 18 mutants killed; checked in Chromium 158 against a local HTTP/2 server (no number); W's ask cell and the seek
   not exercised here. *Reviewed 2026-12-10 (H3-ASK-FILL-BUILD-REVIEW):* no blocker; the cells match §8.2's protocol, M1 (Sf and a clean W in C4's rounds, the levers against Sf) and m8 (the abort takes effect on a queue) closed, m1, m2, m6 done, the product untouched, 7 of 8 mutants re-run killed; four minors for the run (C4's Sf band excludes the ×0.96 it cites; C4's arm list untested; no held-across-runs line for C3 and C4; W's ask cell and C1s first exercised on the host), `claude/work-ledger:docs/queue/H3-ASK-FILL-BUILD-REVIEW.md`. Next: H3-ASK-FILL-RUN.
+  *Built 2026-12-10 (TCP-WAYS-BUILD, `claude/tcp-ways` from `claude/h3-ask-fill`, nothing timed on the host):* the plan's item 2
+  as cells T0, T1, T2 (§8.1's C0, C1 and C2, with a second ask of frame 40 5 s after the 1 s one): W, W′, WS (the product's
+  `ws-session.ts` in the same page, read where W is, m3) and H2 (S's `fetch()` from a `--disable-quic` Chromium, void unless
+  every request reads `h2`); protocol and predictions written into §8.2 first (fills ×0.95-1.10, C2a ×1.00-1.40, C2a5
+  ×1.8-2.8, re-derived for this path's RTT from the plan's relay bands); the host's TCP settings printed; 11 mutants killed;
+  checked on loopback (T0, T2; no number). The run needs the deploy in `published` mode, so WS crosses nginx's 443 and W is
+  published from Docker's bridge (named). Next: TCP-WAYS-BUILD-REVIEW.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
