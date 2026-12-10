@@ -11,3 +11,8 @@ KILLED  askVoid lets a few late bytes pass  (lab/net-client/h3-cells.mjs)  exit 
 KILLED  askVoid takes a 200 for the rest  (lab/net-client/h3-cells.mjs)  exit 1: FAIL askVoid: the rest not a 206
 KILLED  g4's range one byte long  (lab/net-client/h3-cells.mjs)  exit 1: FAIL g4: four ranges of four frames of the whole file
 KILLED  K1 with two in flight  (lab/net-client/h3-cells.mjs)  exit 1: FAIL the protocol's requests in flight
+KILLED  every reading against W (M1's base lost)  (lab/net-client/h3_read.py)  exit 1: AssertionError: {'n': 16, 'void': {'S': 0, 'W': 0}, 'm': 0.02, 'aa': (0.0, 0.0, 0.0), 'median': -0.09999999999999998, 'l
+KILLED  C4's floor not C3's A/A  (lab/net-client/h3_read.py)  exit 1: AssertionError: {'n': 16, 'void': {'S': 0, 'W': 0}, 'm': 0.02, 'aa': None, 'median': 0.030000000000000027, 'lo': 0.03000
+KILLED  no A/A of C3's fill  (lab/net-client/h3_read.py)  exit 1: AssertionError: {'n': 16, 'void': {'S': 0, 'W': 0}, 'm': 0.02, 'aa': None, 'median': 0.030000000000000027, 'lo': 0.03000
+KILLED  S-beside not read  (lab/net-client/h3_read.py)  exit 1: KeyError: 'C3 fill Sb÷W'
+KILLED  K1's frame 0 against Sf, not W (m2)  (lab/net-client/h3_read.py)  exit 1: AssertionError

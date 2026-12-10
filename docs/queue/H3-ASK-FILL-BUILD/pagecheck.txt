@@ -1,0 +1,98 @@
+{
+ "errors": [],
+ "Sa": {
+  "void": null,
+  "askMs": 204,
+  "fillMs": 4000,
+  "frame40BeforeFrame15": true,
+  "lateBytes": 0,
+  "rest": {
+   "from": 1605632,
+   "to": 3211639,
+   "status": 206,
+   "contentRange": "bytes 1605632-3211639/3211640"
+  },
+  "server": [
+   {
+    "p": "/h3/data/x/all",
+    "range": "bytes=0-3211639",
+    "sent": 1622016,
+    "closedEarly": true
+   },
+   {
+    "p": "/h3/data/x/f/040",
+    "range": null,
+    "sent": 150000,
+    "closedEarly": false
+   },
+   {
+    "p": "/h3/data/x/all",
+    "range": "bytes=1605632-3211639",
+    "sent": 1606008,
+    "closedEarly": false
+   }
+  ]
+ },
+ "Sb": {
+  "void": null,
+  "askMs": 202,
+  "fillMs": 3971,
+  "frame40BeforeFrame15": true,
+  "lateBytes": 0,
+  "server": [
+   {
+    "p": "/h3/data/x/all",
+    "range": "bytes=0-3211639",
+    "sent": 3211640,
+    "closedEarly": false
+   },
+   {
+    "p": "/h3/data/x/f/040",
+    "range": null,
+    "sent": 150000,
+    "closedEarly": false
+   }
+  ]
+ },
+ "K1": {
+  "void": null,
+  "fillMs": 4224,
+  "frame0Ms": 264,
+  "mostInFlight": 1,
+  "statuses": [
+   200
+  ],
+  "requests": 16
+ },
+ "K4": {
+  "void": null,
+  "fillMs": 1063,
+  "frame0Ms": 264,
+  "mostInFlight": 4,
+  "statuses": [
+   200
+  ],
+  "requests": 16
+ },
+ "Sf": {
+  "void": null,
+  "fillMs": 280,
+  "frame0Ms": 266,
+  "mostInFlight": 16,
+  "statuses": [
+   200
+  ],
+  "requests": 16
+ },
+ "g4": {
+  "void": null,
+  "fillMs": 1015,
+  "frame0Ms": 268,
+  "mostInFlight": 4,
+  "statuses": [
+   206
+  ],
+  "requests": 4
+ },
+ "protocol": "h2"
+}
