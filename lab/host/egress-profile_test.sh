@@ -148,6 +148,13 @@ in_srv "$helper" clear
 in_srv tc qdisc show dev wtp-s | grep -q "^qdisc prio 1: root" || fail "clear removed a foreign root qdisc"
 in_srv tc qdisc del dev wtp-s root
 
+echo "apply over a root fq, as on a host whose default qdisc is fq"
+in_srv tc qdisc add dev wtp-s root handle 8070: fq
+in_srv "$helper" apply lte-40 60
+ours || fail "no profile over a root fq"
+in_srv "$helper" clear
+ours && fail "profile left after clear over fq"
+
 echo "the job holds the profile for its time, then removes it, and logs both"
 mkdir "$work/end"
 in_srv env EGRESS_PROFILE="$helper" RESULTS="$work/end" bash "$here/link-profile.sh" lte-40 2
