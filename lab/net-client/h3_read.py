@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The HTTP/3 comparison's rule, fixed before any row (docs/transport/delivery-prior-art.md §8.1 §Rule), applied to h3.mjs's
-`h3 {…}` lines: one file a run, each run read alone, a verdict holding only if every run gives it.
+"""The HTTP/3 comparison's rule, fixed before any row (docs/transport/delivery-prior-art.md §8.1 §Rule; §8.2's C3, C4 and T0-T2 bases
+and floors), applied to h3.mjs's `h3 {…}` lines: one file a run, each run read alone, a verdict holding only if every run gives it.
 
   h3_read.py RUN [RUN ...]
 """
@@ -9,18 +9,35 @@ import random
 import statistics
 import sys
 
-# reading: (S's cell, arm, key, field), (W's cell, key, field), the reading whose A/A sets the floor
+# reading: (X's cell, arm, key, field), (its base's cell, arm, key, field), the A/A that sets its floor
 READINGS = {
-    "C0": (("C0", "S", "C0", "ms"), ("C0", "C0", "ms"), "C2r"),
-    "C1f": (("C1", "Sf", "C1f", "ms"), ("C1", "C1f", "ms"), "C1f"),
-    "C1e": (("C1", "Se", "C1e", "ms"), ("C1", "C1f", "ms"), "C1f"),
-    "C1x": (("C1", "Sf", "C1x", "ms"), ("C1", "C1x", "ms"), "C2r"),
-    "C2r": (("C2", "Sr", "C2r", "ms"), ("C2", "C2r", "ms"), "C2r"),
-    "C2r frame 0": (("C2", "Sr", "C2r", "frame0Ms"), ("C2", "C2r", "frame0Ms"), "C2r frame 0"),
-    "C2f": (("C2", "Sf", "C2f", "ms"), ("C2", "C2r", "ms"), "C2r"),
-    "C2f frame 0": (("C2", "Sf", "C2f", "frame0Ms"), ("C2", "C2r", "frame0Ms"), "C2r frame 0"),
-    "C2a": (("C2", "Sr", "C2a", "ms"), ("C2", "C2a", "ms"), "C2r"),
+    "C0": (("C0", "S", "C0", "ms"), ("C0", "W", "C0", "ms"), "C2r"),
+    "C1f": (("C1", "Sf", "C1f", "ms"), ("C1", "W", "C1f", "ms"), "C1f"),
+    "C1e": (("C1", "Se", "C1e", "ms"), ("C1", "W", "C1f", "ms"), "C1f"),
+    "C1x": (("C1", "Sf", "C1x", "ms"), ("C1", "W", "C1x", "ms"), "C2r"),
+    "C2r": (("C2", "Sr", "C2r", "ms"), ("C2", "W", "C2r", "ms"), "C2r"),
+    "C2r frame 0": (("C2", "Sr", "C2r", "frame0Ms"), ("C2", "W", "C2r", "frame0Ms"), "C2r frame 0"),
+    "C2f": (("C2", "Sf", "C2f", "ms"), ("C2", "W", "C2r", "ms"), "C2r"),
+    "C2f frame 0": (("C2", "Sf", "C2f", "frame0Ms"), ("C2", "W", "C2r", "frame0Ms"), "C2r frame 0"),
+    "C2a": (("C2", "Sr", "C2a", "ms"), ("C2", "W", "C2a", "ms"), "C2r"),
+    **{f"C3 {what} {arm}÷W": (("C3", arm, key, field), ("C3", "W", key, field), f"C3 {what}")
+       for arm in ("Sa", "Sb") for what, key, field in (("ask", "C3ask", "ms"), ("fill", "C3fill", "ms"),
+                                                        ("frame 0", "C3fill", "frame0Ms"))},
+    "C4 fill Sf÷W": (("C4", "Sf", "C4", "ms"), ("C4", "W", "C4", "ms"), "C3 fill"),
+    "C4 frame 0 K1÷W": (("C4", "K1", "C4", "frame0Ms"), ("C4", "W", "C4", "frame0Ms"), "C3 frame 0"),
+    **{f"C4 {what} {arm}÷Sf": (("C4", arm, "C4", field), ("C4", "Sf", "C4", field), f"C3 {what}")
+       for arm in ("K1", "K4", "g4") for what, field in (("fill", "ms"), ("frame 0", "frame0Ms"))},
+    **{f"{cell} {what} {arm}÷W": ((cell, arm, key, field), (cell, "W", key, field), floor)
+       for arm in ("WS", "H2") for cell, what, key, field, floor in (
+           ("T0", "C0", "C0", "ms", "T2 C2r"), ("T1", "C1f", "C1f", "ms", "T1 C1f"), ("T1", "C1x", "C1x", "ms", "T2 C2r"),
+           ("T2", "C2r", "C2r", "ms", "T2 C2r"), ("T2", "C2r frame 0", "C2r", "frame0Ms", "T2 C2r frame 0"),
+           ("T2", "C2a", "C2a", "ms", "T2 C2r"), ("T2", "C2a5", "C2a5", "ms", ("T2 C2r", "T2 C2a")))},
 }
+# the A/A: WW ÷ W of (cell, key, field)
+AA = {"C1f": ("C1", "C1f", "ms"), "C2r": ("C2", "C2r", "ms"), "C2r frame 0": ("C2", "C2r", "frame0Ms"),
+      "C3 ask": ("C3", "C3ask", "ms"), "C3 fill": ("C3", "C3fill", "ms"), "C3 frame 0": ("C3", "C3fill", "frame0Ms"),
+      "T1 C1f": ("T1", "C1f", "ms"), "T2 C2r": ("T2", "C2r", "ms"), "T2 C2r frame 0": ("T2", "C2r", "frame0Ms"),
+      "T2 C2a": ("T2", "C2a", "ms")}
 FLOOR = 0.02
 RESAMPLES = 10_000
 MAX_VOID = 2
@@ -69,19 +86,20 @@ def paired(x, w):
 def read_run(rs):
     """Each reading's n, median, interval, floor and verdict for one run."""
     out, aa = {}, {}
-    for name, ((cell, arm, key, field), (wcell, wkey, wfield), _) in READINGS.items():
-        w, _ = value(rs, wcell, "W", wkey, wfield)
-        ww, _ = value(rs, wcell, "WW", wkey, wfield)
+    for name, (cell, key, field) in AA.items():
+        w, _ = value(rs, cell, "W", key, field)
+        ww, _ = value(rs, cell, "WW", key, field)
         if paired(ww, w):
             aa[name] = interval(paired(ww, w))
-    for name, ((cell, arm, key, field), (wcell, wkey, wfield), floor_of) in READINGS.items():
+    for name, ((cell, arm, key, field), (wcell, warm, wkey, wfield), floor_of) in READINGS.items():
         x, x_drops = value(rs, cell, arm, key, field)
-        w, w_drops = value(rs, wcell, "W", wkey, wfield)
+        w, w_drops = value(rs, wcell, warm, wkey, wfield)
         if not x:
             continue
         voids = {"S": sum(v is None for v in x.values()), "W": sum(v is None for v in w.values())}
-        m = max(FLOOR, *(abs(e) for e in aa[floor_of][1:])) if floor_of in aa else FLOOR
-        row = {"n": len(paired(x, w)), "void": voids, "m": m, "aa": aa.get(name)}
+        floors = [f for f in (floor_of if isinstance(floor_of, tuple) else (floor_of,)) if f in aa]
+        m = max([FLOOR] + [abs(e) for f in floors for e in aa[f][1:]])
+        row = {"n": len(paired(x, w)), "void": voids, "m": m, "aa": aa.get(floors[0]) if floors else None}
         if max(voids.values()) > MAX_VOID or not row["n"]:
             row["verdict"] = "no verdict (void rounds)"
         else:
@@ -119,9 +137,10 @@ def main(paths):
         print(f"# {p}")
         for name, r in runs[-1].items():
             stat = f"{r['median']:+.1%} [{r['lo']:+.1%}, {r['hi']:+.1%}]" if "median" in r else "-"
-            print(f"{name:12} n {r['n']:2}  S÷W−1 {stat:26} m {r['m']:.1%}  void S {r['void']['S']} W {r['void']['W']}  "
+            print(f"{name:22} n {r['n']:2}  X÷base−1 {stat:26} m {r['m']:.1%}  void S {r['void']['S']} W {r['void']['W']}  "
                   f"{r['verdict']}{'  client-bound' if r.get('client_bound') else ''}")
-    print(f"HTTP/3 delivery from a browser {answer(runs)} on this path ({len(runs)} runs)")
+    if any("C2r" in r for r in runs):
+        print(f"HTTP/3 delivery from a browser {answer(runs)} on this path ({len(runs)} runs)")
 
 
 if __name__ == "__main__":

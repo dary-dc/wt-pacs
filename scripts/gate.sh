@@ -253,6 +253,7 @@ step "lab: the net check's scrub masks the lab host in every line, stderr includ
 run 1 python3 lab/net-client/scrub_test.py
 run 1 python3 lab/net-client/assign_test.py
 run 1 node lab/net-client/h3.test.mjs
+run 1 node lab/net-client/h3-ask.test.mjs
 run 1 python3 lab/net-client/h3_read_test.py
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py

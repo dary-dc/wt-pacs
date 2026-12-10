@@ -101,6 +101,82 @@ def test_answer():
     assert h3_read.answer([worse_c2r, worse_c2r]) == "does worse"
 
 
+def ask_run(sa=1.0, sb=1.0, aa=1.0, sf=1.0, k1=1.0, k4=1.0):
+    """§8.2's cells: C3 with W at 1000 ms, WW at `aa` × W, Sa and Sb at their factors × W (ask, fill and frame 0); C4 with
+    W at 1000 ms, Sf at `sf` × W, K1 at `k1` × Sf, K4 at `k4` × Sf, g4 equal to Sf."""
+    lines = []
+    for r in ROUNDS:
+        w = 1000 * (1 + 0.003 * ((r % 5) - 2))
+        c3 = lambda k: {"C3ask": {"ms": w * k / 3}, "C3fill": {"ms": w * k, "frame0Ms": w * k / 4}}
+        lines += [{"round": r, "cell": "C3", "arm": a, **c3(k)} for a, k in (("W", 1), ("WW", aa), ("Sa", sa), ("Sb", sb))]
+        c4 = lambda k: {"C4": {"ms": w * k, "frame0Ms": w * k / 4}}
+        lines += [{"round": r, "cell": "C4", "arm": a, **c4(k)} for a, k in (("W", 1), ("Sf", sf), ("K1", sf * k1), ("K4", sf * k4), ("g4", sf))]
+    return h3_read.read_run(h3_read.rows([f"h3 {json.dumps(x)}" for x in lines]))
+
+
+def test_ask_cells_against_w():
+    """C3's S-abort and S-beside are each read against W of the same round, ask, fill and frame 0 apart."""
+    r = ask_run(sa=1.3, sb=0.9)
+    assert r["C3 ask Sa÷W"]["verdict"] == "S worse" and abs(r["C3 ask Sa÷W"]["median"] - 0.3) < 1e-9, r["C3 ask Sa÷W"]
+    assert r["C3 fill Sb÷W"]["verdict"] == "S better" and r["C3 frame 0 Sb÷W"]["verdict"] == "S better"
+    assert "C2r" not in r and "C0" not in r
+
+
+def test_levers_against_sf_in_the_round():
+    """M1: K1, K4 and g4 are read against Sf of the same round, not W: Sf 10 % under W leaves K4 = Sf a tie, K1 = 1.3 × Sf worse
+    by 30 %; Sf itself is read against the clean W."""
+    r = ask_run(sf=0.9, k1=1.3)
+    assert r["C4 fill K4÷Sf"]["verdict"] == "tie" and r["C4 fill g4÷Sf"]["verdict"] == "tie", r["C4 fill K4÷Sf"]
+    assert r["C4 fill K1÷Sf"]["verdict"] == "S worse" and abs(r["C4 fill K1÷Sf"]["median"] - 0.3) < 1e-9
+    assert r["C4 fill Sf÷W"]["verdict"] == "S better" and abs(r["C4 frame 0 K1÷W"]["median"] - (0.9 * 1.3 - 1)) < 1e-9
+
+
+def test_levers_floor_from_c3():
+    """C4 has no WW: its floor is C3's A/A of the same reading, so a 4 % A/A gap makes a 3 % lever difference a tie."""
+    r = ask_run(aa=1.04, k4=1.03)
+    assert r["C4 fill K4÷Sf"]["m"] > 0.039 and r["C4 fill K4÷Sf"]["verdict"] == "tie", r["C4 fill K4÷Sf"]
+    assert ask_run(k4=1.03)["C4 fill K4÷Sf"]["verdict"] == "S worse"
+
+
+def tcp_run(ws=1.0, h2=1.0, aa=1.0, aa_c2a=1.0, aa_c1f=1.0):
+    """§8.2's TCP ways: T0, T1, T2 with W at 1000 ms, WW at `aa` × W (its C2a at `aa_c2a`, its C1f at `aa_c1f` × W), WS and H2
+    at their factors × W on every reading, C2a5 included."""
+    keys = {"T0": ("C0",), "T1": ("C1f", "C1x"), "T2": ("C2r", "C2a", "C2a5")}
+    lines = []
+    for r in ROUNDS:
+        w = 1000 * (1 + 0.003 * ((r % 5) - 2))
+        for cell, ks in keys.items():
+            for arm, k in (("W", 1), ("WW", aa), ("WS", ws), ("H2", h2)):
+                if arm == "WW" and cell == "T0":
+                    continue
+                f = lambda x: {"C2a": aa_c2a, "C1f": aa_c1f}.get(x, k) if arm == "WW" else k
+                lines.append({"round": r, "cell": cell, "arm": arm, **{x: {"ms": w * f(x), "frame0Ms": w * f(x) / 4} for x in ks}})
+    return h3_read.read_run(h3_read.rows([f"h3 {json.dumps(x)}" for x in lines]))
+
+
+def test_tcp_ways_against_w():
+    """WS and H2 are each read against W of the same round on every reading, the 5 s ask (C2a5) included; §8.1's names stay
+    unread, so no HTTP/3 answer is drawn from them."""
+    r = tcp_run(ws=1.0, h2=1.5)
+    for reading in ("T0 C0", "T1 C1f", "T1 C1x", "T2 C2r", "T2 C2r frame 0", "T2 C2a", "T2 C2a5"):
+        assert r[f"{reading} WS÷W"]["verdict"] == "tie", (reading, r[f"{reading} WS÷W"])
+        assert r[f"{reading} H2÷W"]["verdict"] == "S worse" and abs(r[f"{reading} H2÷W"]["median"] - 0.5) < 1e-9, reading
+    assert "C2r" not in r and "C0" not in r
+
+
+def test_tcp_ways_floors():
+    """C1f's floor is T1's own A/A; C2a5's the wider of T2's C2r and C2a A/A, so a 5 % C2a A/A gap makes a 4 % C2a5 difference a
+    tie while C2r keeps the 2 % floor."""
+    r = tcp_run(ws=1.04, aa_c2a=1.05)
+    assert r["T2 C2a5 WS÷W"]["m"] > 0.049 and r["T2 C2a5 WS÷W"]["verdict"] == "tie", r["T2 C2a5 WS÷W"]
+    assert r["T2 C2r WS÷W"]["m"] == 0.02 and r["T2 C2r WS÷W"]["verdict"] == "S worse"
+    r = tcp_run(ws=1.03, aa_c1f=1.04)
+    assert r["T1 C1f WS÷W"]["m"] > 0.039 and r["T1 C1f WS÷W"]["verdict"] == "tie", r["T1 C1f WS÷W"]
+    assert r["T1 C1x WS÷W"]["m"] == 0.02 and r["T1 C1x WS÷W"]["verdict"] == "S worse"
+    r = tcp_run(ws=1.03, aa=1.04)
+    assert r["T0 C0 WS÷W"]["m"] == r["T2 C2r WS÷W"]["m"] > 0.039
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

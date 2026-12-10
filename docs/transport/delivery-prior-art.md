@@ -326,6 +326,29 @@ if it is not `probably`; C1f needs no decode and stays.
 | **C2f** DBT fill, a GET a frame | the same | S-frames (16 GETs issued together) | as C2r | fill ×0.97-1.10, frame 0 ×1.5-8 | one controller; nginx serves the 16 streams without priorities, so frame 0 shares the path with 15 others (**theory**: round-robin) |
 | **C2a** warm ask | `dbts_b1` frame 40, 1 s after C2r's fill ends, in the same W and S-range checks | W ask, S one GET | ask → its last byte | ×0.85-1.00 | 2.1 MB after a silence: W restarts from 12 000 B, S keeps its CUBIC window |
 
+*Measured 2026-12-10, H3-HOST-RUN* ([`evidence/h3-fetch.md`](evidence/h3-fetch.md); two runs from Azure eastus3 and
+eastus2, 16 rounds each, none void), S ÷ W beside the prediction above, with the rule's verdict:
+
+| cell | predicted | measured, run 1 / run 2 | verdict |
+| --- | --- | --- | --- |
+| C0 | ×0.70-0.95 | ×0.83 / ×0.82 | S better |
+| C1f | ×1.00-1.10 | ×0.81 / ×0.79 | S better |
+| C1e | ×1.00-1.30 | ×0.81 / ×0.79 | S better |
+| C1x | ×0.90-1.05 | ×0.28 / ×0.28 | S better (W on a never-used session) |
+| C2r fill / frame 0 | ×1.00-1.10 / ×0.90-1.05 | ×0.97 / ×0.98; ×0.86 / ×0.87 | not held (not decided, tie) / S better |
+| C2f fill / frame 0 | ×0.97-1.10 / ×1.5-8 | ×0.96 / ×0.96; ×0.88 / ×0.85 | not held (not decided, tie) / S better |
+| C2a | ×0.85-1.00 | ×0.91 / ×0.97 | not decided |
+
+The answer to the owner's question is **not decided** by the rule (C2r, C2f and C2a short of a verdict in both runs); no
+cell is worse for S. Where S wins, the gap is one to three round trips on transfers under a megabyte~~, where the
+transfer's starting congestion window governs (**theory**, the evidence file's §Reading)~~.
+*Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* not the starting window: C1f's frame 0 (16 028 B,
+over the 12 000 B initial window) ties, S ÷ W − 1 +0.8 % [+0.5, +1.3] and +0.2 % [−1.8, +1.2] (**measured**,
+`claude/work-ledger:docs/queue/H3-HOST-RUN-REVIEW/frame0.py`), so both arms start the transfer alike and S's lead builds
+during it. Why is **untested**; the candidates are the stack differences *Why nginx* names (no pacer in nginx, where quinn
+paces), ACK handling and the slow-start exit. C1x's gap is W's never-used session, by construction; C0's is W's dial, a
+protocol cost, not a setting.
+
 The AV1 ultrasound series does not exist on the host (its list: `dbts_b1-q8-g8`, `dbts_b1`, `usb_cine`, HOST-TOOLS-GATHER's
 health job, 2026-12-09). H3-HOST-BUILD codes `usb_cine` with the repository's AV1 path at the demo's optimal-quality setting,
 printed, and places it beside the others; if it cannot, C1f and C1e are dropped and said so, never moved to
@@ -422,7 +445,9 @@ cut into frames by their offsets. Every engine ships this (**source** [T2]). Fro
 could write the shared stream's order, so the fill has the same shape as today's with an HTTP request in front of it. To jump
 it, an ask is a second GET on the same connection. With S that second GET shares the path with the running body (**theory**:
 no priorities in nginx). With G the server could put the ask ahead of the fill. That needs a token on both requests to tie
-them together, which is design work (**theory**). Otherwise the page aborts the fill and re-asks from where it stopped, which
+them together, which is design work (**theory**). *Corrected 2026-12-10 (TRANSFER-ARMS-PLAN, from TRANSFER-OPTIONS-REVIEW m3):*
+`fetch()`'s `priority` option ships in all three engines, so a G that honours RFC 9218 urgency could send an ask ahead of the
+fill with no token (**theory**); a token is needed only to change the fill's own contents. nginx honours none, so S is unchanged. Otherwise the page aborts the fill and re-asks from where it stopped, which
 is today's re-issue ([`../WIRE.md`](../WIRE.md) §An ask during a fill). The connection properties are those of the row above.
 This is C1f (the MP4 as one GET) and C2r (as one range) in §8.1.
 
@@ -455,7 +480,8 @@ came by GET (**theory**). It is a layer, not a wire, so it is not an arm. A repe
 better).
 
 **WebSocket.** One ordered byte stream over TCP and TLS, which our server already speaks behind `--websocket` (built and off;
-on TCP 443 behind nginx through PR 510, under review). The server orders it as today, so an ask jumps the fill. Any bytes TCP
+on TCP 443 behind nginx through PR 510, under review). *Corrected 2026-12-10 (TRANSFER-ARMS-PLAN, from TRANSFER-OPTIONS-REVIEW m1):* PR 510 was merged into
+`claude/release-v0` on 2026-12-08 (`30a70d337`), and the lab host deploys it (`WS_URL` through nginx's 443, `lab/host/deploy.sh`). The server orders it as today, so an ask jumps the fill. Any bytes TCP
 already holds, retransmissions included, still come first (**theory**: one byte stream). The page's `WebSocket` hands over
 each message as it arrives, with no read backpressure. `WebSocketStream` adds backpressure in Chrome 124 only (**source** [T3]).
 RFC 8441 runs one "over a single stream of an HTTP/2 connection" and RFC 9220 does the same for HTTP/3 (**source** [T8]).
@@ -484,6 +510,121 @@ and MoQ reach the wire only through `fetch()` or WebTransport, so a transport re
 on. The WebSocket's cost on the host is the product's own fallback. It wants a row of its own once PR 510 is deployed, with W
 against the WebSocket on the same cells, and is named for later. The WebRTC data channel is not worth an arm: no exact-delivery
 gain, and a server stack we do not have.
+
+**The arms plan** (TRANSFER-ARMS-PLAN, 2026-12-10, for the owner's word that day: try every way of receiving unless theory
+clearly rules it out, and their variations). *Nothing built or timed. Every prediction, build estimate and host estimate here
+is **theory** or **derived**; every measured number links its source.* Each way of the table above, and each variation of it,
+is either an **arm** (what it alone shows, what it needs built, the host minutes) or **ruled out** with its reason. A layer that
+leaves the bytes on the wire unchanged is placed where it would differ (the client's work, the cache), not as a transport arm.
+
+| way, variation | arm or ruled out | what it alone shows | needs built | host | group |
+| --- | --- | --- | --- | --- | --- |
+| WebTransport, the shared stream | **W**, the baseline | — | — | — | — |
+| WebTransport, its own shapes (per-frame, ranked streams, the send window, the controller) | arms of other rows | HOST-ASK-QUEUE, HOST-CC-POLICER, RANKED-DEEP-CAUSE | — | theirs | — |
+| WebTransport datagrams | **ruled out** | — | — | — | — |
+| `fetch()` one GET a frame, all 16 at once | **measured** (C2f) | — | — | — | — |
+| `fetch()` one GET a frame, K = 1 and K = 4 in flight; a GET of a group (a range of g = 4 frames) | **arm** (variation of C2f and C2r) | how a fetch design's own lever, frames in flight or frames a GET, moves frame 0 and the fill, between C2f (g = 1, K = 16) and C2r (g = 16, K = 1) | client cells only | ~6 min a run | 1 |
+| `fetch()` a byte range of frames 0-15 | **measured** (C2r) | — | — | — | — |
+| `fetch()` the whole file | ultrasound **measured** (C1f); DBT's 107 MB **ruled out** | — | — | — | — |
+| an ask during a running fill: abort the fill and re-GET the rest; a second GET beside the fill | **arm** | the case where the ways differ most and §8.1 never claims: how long an exact frame takes when asked mid-fill, against W, whose server puts it first | client cells only (S is built) | ~9 min a run | 1 |
+| the element's `src`, a seek during its load | **arm** (variation of C1e) | which ranges the browser fetches on a jump and how long the frame takes to present: the element's own ask during a fill | a client cell (C1e's net log) | ~2 min a run | 1 |
+| the WebSocket (built, deployed on TCP 443 behind nginx) | **arm** **WS** | TCP on the real path: the kernel's loss recovery and its restart after a silence (the relay's ×1.35-1.70 after 5 s, [`evidence/stacks.md`](evidence/stacks.md) §6.2), and T6's fallback cost | client cells only (`client/viewer/check.mjs` has the client) | ~15 min a run | 1 |
+| `fetch()` over HTTP/2 (every fetch way's TCP fallback) | **arm** **S-h2** | what a fetch design costs where UDP is blocked, beside WS | client cells; S already listens on TCP 4434 with `http2 on` (`lab/host/h3.py`) | in WS's run | 1 |
+| one GET whose body streams a fill in the server's order | **arm** **G** | the stack against the delivery's shape: G is quinn with W's controller and window behind a GET; with S it splits H3-HOST-RUN's untested lead | the server's lab GET path (below) | ~40 min a run | 2 |
+| `fetch()`'s `priority` (the ask `high`, the fill `low`) | **arm**, on G only | whether a priority hint lets an ask pass a fill with no token (TRANSFER-OPTIONS-REVIEW m3) | G honouring RFC 9218 urgency | in G's run | 2 |
+| Media Source Extensions fed by `fetch()` | a **client** cell, not a transport arm | the element's decode fed by our fetch: our order and our ask with the browser's decoder; the iPhone's `ManagedMediaSource` eviction | a goal-3 view cell, on a phone | none | 3 |
+| a service worker with the Cache API | a **cache** cell, not a transport arm | a repeat view from Cache Storage against `cache.js`'s OPFS files | a cache cell in a container | none | 3 |
+| a WebRTC data channel | **not built**: not ruled out by theory, last by return | SCTP's congestion control on the path | a server WebRTC stack and signalling | — | named |
+| Media over QUIC | **ruled out** as a transport arm | — | — | — | — |
+
+**What is ruled out, and why.**
+
+* **WebTransport datagrams.** RFC 9221's abstract: "This document defines an extension to the QUIC transport protocol to add
+  support for sending and receiving unreliable datagrams over a QUIC connection." (**source**, read 2026-12-10). An exact frame
+  over them needs the application's own retransmission or FEC, and §6 finds FEC costs a long transfer its completion time. Not
+  an exact path (**theory**).
+* **DBT's whole file as one GET.** Its shape is C2r's, longer: one response in file order on one stream. C2r's 34 MB already
+  runs ~~at about the cap for several seconds (C2r, a tie with W in both runs)~~ for several seconds, so 107 MB adds host egress, about 3.6 GB a run
+  (**derived**), and no mechanism C2r lacks (**theory**). *Corrected 2026-12-10, on review (TRANSFER-ARMS-PLAN-REVIEW m6;
+  H3-ASK-FILL-BUILD):* C2r was not decided in run 1 and a tie in run 2 (**measured**, [`evidence/h3-fetch.md`](evidence/h3-fetch.md)),
+  its fill at about 41-42 Mbit/s, not the cap; the ruling holds, neither changes the shape. Ultrasound's whole file is C1f, measured.
+* **Media over QUIC.** "A publish/subscribe protocol that runs over QUIC and WebTransport" (**source** [T10]): in a browser its
+  wire is W's streams. What it adds is relays, fan-out and stale objects dropped (§7); an exact frame cannot be dropped. It
+  would answer a many-viewer question, which nothing here asks (**theory**).
+
+**What is not ruled out but is not built.** The **WebRTC data channel** carries exact bytes, reliable and ordered per
+stream (RFC 8831 §5, **source** [T9]), so theory does not rule out its delivery. It is last by return: alone it would show
+SCTP's congestion control on this path, a controller no product decision waits on; it brings no migration, no TCP fallback and
+no cache (above); a 2.15 MB DBT frame is about 135 messages at RFC 8831 §6.6's 16 KB (**derived**); and the server needs ICE,
+DTLS, SCTP and a signalling exchange, days of build (**theory**). Named, so it can be raised if a cell shows QUIC's own
+controller is the bound.
+
+**Layers, placed where they differ.** **Media Source Extensions** move no byte differently: the page fetches, then appends
+to a `SourceBuffer`, so on the wire it is the `fetch()` row it rides on (**theory**). It differs in the client: the element
+decodes, but our order and our ask feed it. Its cell belongs to goal 3's view decision (element playback), on a phone: first
+frame presented and every frame presented after a jump, against `src` and WebCodecs, and on an iPhone whether
+`ManagedMediaSource` evicts (F126, [`../decode/browser.md`](../decode/browser.md)). The **service worker with the Cache API**
+differs at the cache: a repeat view from Cache Storage against `cache.js`'s OPFS files, in a container with no host. It can
+hold only whole responses ("If innerResponse's status is 206, return a promise rejected with a TypeError.", **source** [T4]),
+so it fits a GET-a-frame or GET-a-group design, not a `Range` one. Both wait until a GET way wins a transport cell: a cell
+built for a layer over a wire that may never ship returns nothing (**theory**).
+
+**The order, by expected return per build hour** (**theory**; build hours are estimates, host minutes derived from §8.1's
+50 s round and about 47 Mbit/s of fill).
+
+1. **An ask during a running fill** (group 1). It is the one cell where the ways split by who orders the bytes, and the one
+   §8.1 never claims; on the relay, one GET a frame was ×1.67-1.80 slower there, and the fill-shaped arm's abort never took
+   effect (**measured**, [`evidence/stacks.md`](evidence/stacks.md) §6.1, §6.3). If a fetch way loses here by far, no GET design
+   follows, whatever the fills say. Cell: C2r's fill of frames 0-15, an ask for frame 40 at the fill's 2nd second (frame 40
+   is outside the fill, so its bytes are new). Arms: W, W′; **S-abort** (abort the range GET, GET frame 40, GET the rest from
+   where the fill stopped, the downloader's re-issue); **S-beside** (GET frame 40 beside the running fill); the element's seek
+   on C1e's MP4 to its last group at the load's 2nd second (each request's `Range` from the net log; first frame presented
+   after the seek, no verdict, as C1e). Reading: the ask → frame 40 in hand, and the fill's end. Variations K and g: the
+   C2r/C2f fill by K = 1, K = 4 and a GET of g = 4 frames. Predictions, written now: S-beside ×1.3-2.0 of W's ask (two
+   responses share the path, nginx with no priorities; the relay's ×1.67-1.80), S-abort ×1.1-1.5 (one round trip for the
+   abort, the aborted bytes in flight spent); the fill's end ×1.00-1.10 for S-abort; K = 1 frame 0 ×0.85-1.00 and the fill
+   ×1.05-1.30 (a round trip of silence a frame at 114-197 ms, 16 frames); K = 4 and g = 4 a tie with C2f. Build: the cells in
+   `lab/net-client/h3.mjs` and `h3-cells.mjs` beside §8.1's, each tested and mutated, about half a day; nothing on the
+   server. Host: about 17 min a run (the ask cell 9, K and g 6, the seek 2), two runs and set-up about an hour; egress about
+   4.0 GB a run (**derived**: 17 rounds × seven 34 MB fills, the ask's 2.1 MB beside).
+2. **The TCP ways** (group 1): WS and S-h2 on C0, C1f, C2r and C2a, with C2a's ask at 1 s and at 5 s after the fill (the
+   kernel's restart after a silence halves its window once per RTO, `tcp_cwnd_restart()`, quoted in
+   [`evidence/stacks.md`](evidence/stacks.md) §6.2). It feeds T6 (the WebSocket as default, fallback or race), which today has
+   only a reading on the host, no comparison (`docs/lines/transport.md` T6). Predictions: fills ×0.95-1.10 of W (the cap
+   binds both; TCP's loss recovery differs only under the host's burst drops); C2a at 1 s ×0.95-1.05, at 5 s ×1.2-1.7 for
+   WS and S-h2 (the relay's AA cell); C0 ×0.9-1.1 (TCP and TLS 1.3 against QUIC's dial plus CONNECT; the relay's first frame
+   tied within one RTT). Build: about 3 h, both clients exist (`client/viewer/check.mjs`'s WebSocket, `fetch()` with the
+   force-QUIC switch left off and Chromium's `--disable-quic` switch, which the build checks at the runner's tag; every S-h2
+   request's `nextHopProtocol` must read `h2`, else void). Host: about 15 min a run, an hour with set-up; egress about
+   2.3 GB a run (**derived**, as §8.1).
+3. **G, and the priority hint on it** (group 2, after group 1's runs). H3-HOST-RUN found S faster on C1f (×0.81 and ×0.79)
+   with the cause untested (§8.1, *Corrected* line). G holds W's stack (quinn, its pacer, `cubic-restart`, 12 000 B) behind a
+   GET, so S against G against W splits the lead: G near W says the lead is nginx's stack, a lever on our server's sending
+   (pacing, ACK handling, the slow-start exit); G near S says it is the delivery's shape (**theory**; the relay predicts G near
+   W: its H3-fill tied W on CLEAN, ×1.000-1.002, [`evidence/stacks.md`](evidence/stacks.md) §6.1). G also carries the two
+   things S cannot: a fill in the server's order with an ask that jumps it inside the server, and RFC 9218 urgency, which
+   nginx lacks; RFC 9218 itself says "Expressing priority is only a suggestion." (§10, **source**, read 2026-12-10), so the cell
+   reads whether ours honours it. Build: the lab GET path (`claude/transport-arms:server/src/transport/lab_get.rs`, 303 lines,
+   and 67 in `server.rs`, 2026-11-19) carried onto `claude/release-v0` behind a lab feature, in the lab image's `-stats` tag
+   only; urgency read from the request's `priority` header; the fetch carrier exists (`claude/transport-arms:lab/transport-arms/fetch-session.ts`),
+   §8.1's harness reused. About a day and a half with its review (**theory**). **A port is needed first**: G is a quinn
+   endpoint of its own (stacks.md §5.7 item 1), and the host opens UDP 4433 (W) and 4434 (S) only; so G alternates with S on
+   4434 in ABBA blocks (`lab/host/arms.sh`, the host's clock) or a third UDP port is opened at the provider, which is the
+   owner's. Host: about 40 min a run.
+4. **The layers** (group 3), after a GET way wins a transport cell: the MSE cell (goal 3, a phone) and the cache cell (a
+   container).
+5. **Named**: the WebRTC data channel.
+
+**The first group** is rows 1 and 2: client cells on servers the host already runs, no server build. Its rows, to be appended
+with their reviews once this plan's review passes: H3-ASK-FILL-BUILD (row 1's cells, tested and mutated, nothing timed), its
+review, H3-ASK-FILL-RUN (holds HOST-LOCK; rows on `lab-host/results`, the verdict by §8.1's rule with the A/A floor) and its
+review; then TCP-WAYS-BUILD, its review, TCP-WAYS-RUN (holds HOST-LOCK) and its review. The two builds can run at once; the
+runs hold the host one at a time. Together about two host hours and 12.6 GB of egress (**derived**), inside the queue's host time
+to 12-11 18:00 only if both builds land by 12-11 morning; otherwise the second run waits for the next queue (said so, not
+squeezed).
+
+**Never claimed by this plan's arms**: a phone, a radio, migration and 0-RTT (no cell changes network), Firefox or Safari,
+anything past the host's about 53 Mbit/s, several viewers, a CDN.
 
 **Sources** (read 2026-12-10):
 
@@ -546,6 +687,201 @@ How H3-HOST-RUN runs it: HOST-LOCK; W deployed in `host` mode without `stats`; o
 `claude/h3-host-data`'s tip; then a job `h3.sh 1800 dbts_b1 usb_cine-q8-g8 usb_cine` at that tip and at once `ask.json`
 `{"check": "h3", "rounds": 17}` on `claude/net-check` (with this build merged); twice, on two runners; `read.sh` each run into
 its own file; `h3_read.py RUN1 RUN2`.
+
+**An ask during a fill, and the fill's own levers** (protocol, H3-ASK-FILL-BUILD, 2026-12-10; *pre-registered before any
+code of its cells, by the session that builds them and runs none of them (H3-ASK-FILL-RUN). Nothing here is measured; every
+prediction is **theory**, every host estimate **derived**.*) The plan's item 1, with TRANSFER-ARMS-PLAN-REVIEW's M1, m1, m2 and
+m8. The servers, the harness page, the fresh context a check, the ready transport before every clock, the delivery boundary,
+the content and the void rules are §8.1's, unchanged; what follows adds three cells.
+
+| cell | series | arms | readings |
+| --- | --- | --- | --- |
+| **C3** an ask during a fill | `dbts_b1`, the fill frames 0-15 (34.3 MB), the ask frame 40 (about 2.1 MB) at **T = the fill's ask + 2 000 ms** | **W**, **W′**: `stream_frames 0-15` on the ready session; at T `request_frame 40`; when frame 40 lands, `stream_frames` from the first frame of 0-15 not in hand to 15, as the product's downloader re-asks the rest (the server ends a fill at any message, [`../WIRE.md`](../WIRE.md) §An ask during a fill; the re-ask after the asked frame lands, measured by `claude/work-ledger:docs/queue/MESSAGES-REVIEW-REVIEW/jump-out.txt`); a frame of the old fill landing late counts. **S-abort** (`Sa`): C2r's range GET, read as a stream; at T its `AbortController` aborts it, then one GET of frame 40's file; when that response's headers arrive, one range GET of the rest, from the first byte of the fill not read to frame 15's end (the bytes already read are kept). **S-beside** (`Sb`): C2r's range GET; at T one GET of frame 40's file beside it, on the same connection | **ask**: T → frame 40 in hand; **fill**: the fill's ask → frames 0-15 all in hand; **fill frame 0** |
+| **C4** the fill by frames in flight and frames a GET | `dbts_b1`, frames 0-15, no ask | **W** (C2r's W, a clean fill), **Sf** (C2f: 16 GETs a frame at once, K = 16), **K1** (one GET a frame, the next issued when the last body ends), **K4** (four GETs a frame in flight, the next in frame order issued when one ends), **g4** (four range GETs of the whole file, frames 0-3, 4-7, 8-11, 12-15, issued together) | **fill**, **fill frame 0** |
+| **C1s** the element's seek during its load | `usb_cine-q8-g8`'s MP4 as C1e's `src` (`preload="auto"`, a browser of its own writing the net log) | **Sk** | **seek → `seeked`**; seek → first frame presented (`requestVideoFrameCallback`, where it fires); each media request's `Range`, `Content-Range` and status from the net log; whether the file's last byte was read before the seek |
+
+**C1s's moment, changed from the plan, with its reason.** The plan seeks "at the load's 2nd second"; C1e's load of the
+whole 472 941 B MP4 took 618-643 ms (**measured**, [`evidence/h3-fetch.md`](evidence/h3-fetch.md)), so at 2 s nothing is
+loading. The seek is set at `loadedmetadata` instead (the `moov` sits at byte 28, so metadata comes with the first bytes,
+§8.1's m1), to the last group's first frame: frame 56 of 64 at G 8, its time from the manifest's samples. A check whose
+net log shows the file's last byte read before the seek is labelled **after the load**, not void. C1s decides nothing.
+
+**C3's void rules, beside §8.1's.** A check is void when all 16 fill frames were in hand before T (the ask came after the
+fill); in Sa, when any byte of the aborted body is read after `abort()` returned (m8: the relay's fill-shaped arm never
+aborted, [`evidence/stacks.md`](evidence/stacks.md) §6.3), or when the rest's GET is answered other than 206 with the
+asked `Content-Range`; in every S arm, when a request expected is not on `h3` or not on the page's connection (§8.1).
+**m8's test**: on a fake link that delivers bytes in the order they were asked (a queue, the case where an abort matters),
+frame 40 lands before the aborted fill's frame 15, and the arm reads no fill byte after the abort; a mutant that skips the
+abort fails both.
+
+**The rule** is §8.1's, unchanged: per round R = X ÷ base, the median of R − 1, its 95 % bootstrap interval (10 000
+resamples, seed 1), the floor m = 2 % or the A/A interval's larger end where larger, each run alone, a verdict held only if
+both runs give it, an arm with more than 2 of 16 rounds void without a verdict. The base and the floor of each reading,
+named (m2):
+
+| reading | X ÷ base | floor from | predicted (theory) | why |
+| --- | --- | --- | --- | --- |
+| C3 ask | Sa ÷ W | C3 ask's W′ ÷ W | ×1.1-1.5 | one round trip for the abort and the new GET; the aborted bytes already in flight are spent, nginx still sends what it queued |
+| C3 ask | Sb ÷ W | C3 ask's W′ ÷ W | ×1.3-2.0 | two responses share the path and nginx has no priorities (§8.1 *Why nginx*); the relay measured ×1.67-1.80 ([`evidence/stacks.md`](evidence/stacks.md) §6.1). Against it: W's ask waits behind the fill already written to quinn, up to Chromium's 6 MiB of credit (§An ask during a fill in [`../WIRE.md`](../WIRE.md)), about 1.2 s at 41 Mbit/s (**derived**), so Sb may tie or win |
+| C3 fill | Sa ÷ W | C3 fill's W′ ÷ W | ×1.00-1.10 | both re-ask the rest; Sa's abort drops what nginx had queued, W's re-ask re-sends what quinn had written |
+| C3 fill | Sb ÷ W | C3 fill's W′ ÷ W | ×0.95-1.10 | the same 36.4 MB cross the path in both; Sb never idles the fill |
+| C3 fill frame 0 | Sa, Sb ÷ W | C3 frame 0's W′ ÷ W | ×0.85-0.90 | before T, so C2r's frame 0 again (×0.86 and ×0.87, measured) |
+| C4 fill | Sf ÷ W | C3 fill's W′ ÷ W | ×0.97-1.10 | C2f again (measured ×0.96, ×0.96) |
+| C4 fill | K1 ÷ Sf | C3 fill's W′ ÷ W | ×1.27-1.40 | one round trip of silence between frames, 15 gaps, at the measured 117-178 ms against the measured 6.5-6.7 s fill (**derived**, m1), if the window survives a gap far shorter than an RTO |
+| C4 fill | K4 ÷ Sf, g4 ÷ Sf | C3 fill's W′ ÷ W | a tie | four responses keep the path busy through each gap: a 2.1 MB frame is about 400 ms at 41 Mbit/s, two to three round trips (**derived**) |
+| C4 frame 0 | K1 ÷ Sf | C3 frame 0's W′ ÷ W | ×0.95-1.05 | frame 0 alone on the path, as Sr's; C2f's frame 0 already measured as Sr's (×0.88 and ×0.85 against ×0.86 and ×0.87), so sharing with 15 did not slow it |
+| C4 frame 0 | K1 ÷ W | C3 frame 0's W′ ÷ W | ×0.85-1.00 | as C2r's frame 0 (m2: this is the plan's band, its base W) |
+| C4 frame 0 | K4 ÷ Sf, g4 ÷ Sf | C3 frame 0's W′ ÷ W | a tie | as K1 |
+
+C3's W and W′ make the A/A of the ask, the fill and frame 0; C4 has no W′ of its own (M1 asks for C2f and a clean W in the
+rounds, not a second clean W), so its floor is C3's fill A/A, wider than a clean fill's would be: conservative.
+
+**What it decides.** Nothing is adopted (§8). If Sa or Sb is worse than W on C3's ask in both runs, no GET design
+follows on this path whatever the fills say (the plan's item 1); if both tie or win, the next question is G (item 3).
+K1, K4 and g4 say how a GET design must keep its fill busy; C1s says what the element asks for after a jump.
+
+**Order and host.** Every cell every round, `lab/order.mjs`'s order over each cell's arms; 17 rounds a run (one warm-up),
+two runs on two runners. A round is about 85 s (**derived**: nine fills of 34.3 MB at about 41 Mbit/s, 60 s, K1's gaps
+2 s more, and eleven fresh contexts at about 1 s, plus each ask's 2.1 MB), so a run is about 24 min; the host's egress
+about 5.4 GB a run (17 × 9 × 34.3 MB plus 17 × 4 × 2.1 MB, **derived**). ask.json:
+`{"check": "h3", "cells": ["C3", "C4", "C1s"], "rounds": 17}`.
+
+**Never claimed**: as §8.1's list, less "an ask during a running fill"; one ask a fill, at one moment (2 s), of one frame
+outside the fill; the server's other answer to an ask (row 249's one queue, not built) is not an arm.
+
+**Built 2026-12-10** (H3-ASK-FILL-BUILD, `claude/h3-ask-fill`; nothing timed on the host). Where the build had to choose:
+
+* **S's arms live in `lab/net-client/h3/ask.js`**, imported by the harness page, so a fake `fetch` tests them in Node
+  (`h3-ask.test.mjs`, in the gate): on a link that sends bytes in the order asked, Sa's frame 40 lands before the aborted
+  fill's frame 15 and no aborted byte is read after the abort; a browser that hands over aborted bytes late has them counted
+  (the check void) and never stitched into the fill (m8). `h3.sh`'s `page()` copies the whole page directory, so the host
+  serves `ask.js` with no change; C0's local route serves it too.
+* **C4's Sf is read through the same code as K1, K4 and g4** (`fillBy`, each frame stamped at its last byte as it streams),
+  not C2f's `sFrames` (stamped at the body's end), so the levers and their base differ only in requests in flight.
+* **W's re-ask comes when frame 40 lands**, as the product's downloader does it (above); frames of the old fill that land
+  after it count once, a second copy is dropped.
+* **C1s seeks to `duration × 56 ⁄ 64`**: the MP4's manifest carries no time, its writer a constant 25 frames a second
+  (`claude/h3-host-data:lab/host/h3-data/usb_cine-q8-g8.mp4.json`). Its `afterTheLoad` compares the net log's last byte
+  with the page's seek stamp, two clocks as C1e's (H3-HOST-RUN-REVIEW m2).
+* **Not exercised by Resource Timing**: whether Chromium records the aborted range GET; Sa's expected set names the file once,
+  and the rest's GET to the same URL answers it.
+* **Checked** (2026-12-10, Chromium 158.0.8127.88): Sa, Sb, K1, K4, Sf and g4 through the real page against a local HTTP/2
+  server pacing each response at about 6.5 Mbit/s, synthetic frames of about 200 kB: none void, every frame on its hash; Sa's
+  abort took effect (the server saw the range's stream closed at 1 622 016 B of 3 211 640, 16 384 B past what the page had
+  read; the rest asked from byte 1 605 632, answered 206 with that `Content-Range`), no byte after it; K1, K4 and Sf held
+  1, 4 and 16 requests. A function check: not HTTP/3, not the host, each response paced alone, so no number.
+  **Not checked here**: W's `wAskFill` against a server and C1s's seek (no series server, nginx or Docker daemon in the
+  build's container); the review or the run's first round is their first exercise.
+
+**The TCP ways: the WebSocket and `fetch()` over HTTP/2** (protocol, TCP-WAYS-BUILD, 2026-12-10; *pre-registered before any
+code of its cells, by the session that builds them and runs none of them (TCP-WAYS-RUN). Nothing here is measured; every
+prediction is **theory**, every host estimate **derived**.*) The plan's item 2, with TRANSFER-ARMS-PLAN-REVIEW's m3. The
+harness page, the fresh context a check, the ready transport before every clock but C0's, the delivery boundary, the content,
+the void rules and the rule are §8.1's, unchanged; what follows adds two arms and one reading.
+
+| arm | server | client | settings printed |
+| --- | --- | --- | --- |
+| **W**, **W′** | §8.1's | §8.1's | §8.1's |
+| **WS** | the product's WebSocket as deployed: the server's `--websocket` listener behind nginx's TCP 443 (`deploy/nginx/websocket.conf`), the transport file's `ws_url` | the product's WebSocket client, `client/transport/ts/ws-session.ts` (m3), in the same harness page, read at the same boundary as W (`FrameResult.timing.lastChunkMs`); no decode, not `client/viewer/check.mjs` | the `ws_url` form used (the transport file's, or the server's own TCP listener where the file names none: then the row is not nginx's 443, said so) |
+| **H2** (the plan's S-h2) | §8.1's S, the same nginx, over its `listen 4434 ssl; http2 on;` | `fetch()` in the same page, from a second Chromium launched with `--disable-quic` ("Disables the QUIC protocol.", `network_switch_list.h` at `141.0.7390.37`, **source**) and without §8.1's forcing flag | the browser's arguments; every request's `nextHopProtocol` |
+
+Both TCP arms send with the host's kernel TCP, so the build prints the host's `tcp_congestion_control`,
+`tcp_slow_start_after_idle`, `tcp_wmem` and `default_qdisc` beside §8.1's settings, and the runner's `tcp_rmem`.
+
+**Cells**, §8.1's three shapes with the TCP arms, under their own names so §8.1's cells stay as they ran:
+
+| cell | as §8.1's | arms | readings |
+| --- | --- | --- | --- |
+| **T0** | C0 (cold, frame 0 of `dbts_b1`, the dial inside the clock) | W, WS, H2 | C0 |
+| **T1** | C1 (the ultrasound fill, then 1 s after its end the exact frame) | W, W′, WS, H2 | C1f, C1x |
+| **T2** | C2 (frames 0-15 of `dbts_b1` as one fill, then 1 s after its end frame 40) and **5 s after that ask's end, frame 40 again** | W, W′, WS, H2 | C2r, C2r frame 0, C2a, **C2a5** |
+
+**The 5 s ask, placed with its reason.** The plan asks at 1 s and at 5 s after the fill. A second fill for the 5 s ask would
+add 17 × 4 × 34.3 MB, about 2.3 GB a run (**derived**), so it follows the 1 s ask on the same transport instead: the kernel's
+restart halves the window once per RTO elapsed, down to the initial window (`tcp_cwnd_restart()`, quoted in
+[`evidence/stacks.md`](evidence/stacks.md) §6.2), so after 5 s idle at an RTO of about 0.3-0.5 s (the relay's sockets read
+406-454 ms; **theory** for this path) the TCP arms start from the initial window whatever the 1 s ask left; W keeps its
+window through a silence (stacks.md §5.0). The same frame, 40, so C2a and C2a5 carry the same bytes; H2's second GET carries
+its own `?check=` value, so Resource Timing reads each.
+
+**Void rules, beside §8.1's.** An H2 check is void unless every request it expects has a `nextHopProtocol` of `h2` and,
+after T0, on the page's connection (`connectEnd` = `connectStart`); a WS check is void when the dial fails, the socket closes
+before the reading, or a frame is off its hash.
+
+**Named, not removed.** WS's T1 exact frame asks on a second WebSocket, to `usb_cine`, dialled first and never used (a session
+serves one series), as W's does; so C1x compares two never-used transports for WS, and a warm one for H2. WS's T2 frame 0
+leaves a connection that carried only its upgrade; H2's, the page's connection (a few tens of kB, as §8.1's B1 names for S).
+With `ws_url` through nginx's 443, W runs in the same deploy, `published` mode (`lab/host/deploy.sh`), so W's UDP 4433 is
+published from Docker's bridge, not the host's network as in H3-HOST-RUN: the ratios are within a round, the deploy is named.
+
+**The rule** is §8.1's: per round R = X ÷ W, the median of R − 1, its 95 % bootstrap interval (10 000 resamples, seed 1),
+the floor m = 2 % or the A/A interval's larger end where larger, each run alone, a verdict held only if both runs give it.
+The floors: C1f's from T1's W′ ÷ W; C2r frame 0's from its own; every other reading's from T2's C2r W′ ÷ W, as §8.1 does
+for C0, C1x and C2a; C2a5's from T2's C2a W′ ÷ W where that is wider. Predictions, for WS and H2 alike unless named (RTT 117-178 ms and fills of 6.5-6.8 s
+at about 41-42 Mbit/s, **measured** by H3-HOST-RUN, [`evidence/h3-fetch.md`](evidence/h3-fetch.md); the window at a fill's end
+at least the path's product, about 0.6-0.9 MB, **derived**):
+
+| reading | X ÷ W | predicted (theory) | why |
+| --- | --- | --- | --- |
+| T0 C0 | WS, H2 | ×0.9-1.1 | three round trips to the first byte in each (TCP, TLS 1.3, the upgrade or the GET; W's 3.03 to a ready session), then 2.1 MB from 10 segments (14.5 kB) against 12 000 B; the relay's TCP first frames tied W within one RTT (stacks.md §6.2) |
+| T1 C1f | WS, H2 | ×0.75-1.05 | the 467 kB transfer nginx's HTTP/3 led by ×0.79-0.81, its cause untested (§8.1); a kernel TCP sender is unpaced unless the host's qdisc paces it (printed), so it may share nginx's lead; a tie if pacing is not the cause |
+| T1 C1x | WS | ×0.9-1.1 | both ask on a never-used transport: 77.6 kB from 14.5 kB against 12 000 B, about three round trips each |
+| T1 C1x | H2 | ×0.25-0.45 | H2 asks on the connection that carried C1f; after 1 s (two or three RTOs) a quarter or an eighth of its window is left, still above 77.6 kB: one round trip, as S's ×0.28 |
+| T2 C2r | WS, H2 | ×0.95-1.10 | the cap binds both; TCP's loss recovery differs only under the host's burst drops ([`evidence/host-ceiling.md`](evidence/host-ceiling.md)) |
+| T2 C2r frame 0 | WS | ×0.9-1.1 | a connection that carried only its upgrade: slow start from about the same window |
+| T2 C2r frame 0 | H2 | ×0.80-1.00 | the page's connection, as S's frame 0 (×0.86, ×0.87, measured) |
+| T2 C2a | WS, H2 | ×1.00-1.40 | W keeps its window (measured C2a 491-540 ms); TCP halves it two or three times in about 1.1 s idle (the server's last send is about half an RTT before the fill's end on the client), leaving a quarter or an eighth of at least the path's product, so 2.15 MB (about 1 485 segments) takes zero to two more round trips. The plan's ×0.95-1.05 is the relay's, whose window (about 1 600 segments, read by `ss -tin`) left a quarter above the frame's need |
+| T2 C2a5 | WS, H2 | ×1.8-2.8 | TCP from the initial window: about seven round trips of slow start to reach the path's product and two more to finish, plus the ask's, about 1.0-1.5 s, against W's 1 RTT + 0.41 s at 41 Mbit/s, 0.53-0.59 s (**derived**); the plan's ×1.2-1.7 is the relay's, at 20-56 ms RTT, where each round trip costs less. If the host prints `tcp_slow_start_after_idle` 0, TCP keeps its window too and the prediction is a tie |
+
+**What it decides.** T6 (`docs/lines/transport.md`): the WebSocket as the default, the fallback or a race. WS tying W on T0,
+C1f and C2r in both runs says the fallback costs a viewer nothing on a fill on this path, and C2a and C2a5 then price its idle
+restarts, the one cost theory names; WS worse on a fill says where UDP passes, WebTransport stays the default. H2 prices a fetch
+design's own fallback beside it (§8.2's plan, item 2). Nothing is adopted: the transport's default is the owner's.
+
+**Order and host.** Every cell every round, `lab/order.mjs`'s order over each cell's arms; 17 rounds a run (one warm-up), two
+runs on two runners. A round is about 85 s (**derived**: T2's four fills of 34.3 MB at about 41 Mbit/s, 27 s, with each
+check's 1 s and 5 s silences and two 2.1 MB asks, about 8 s more a check; T1's four, about 3 s each; eleven fresh contexts at
+about 1 s), so a run is about 24 min, about an hour of the host with the redeploy to `published` and back; the host's egress
+about 2.6 GB a run (17 × 4 × 34.3 MB plus 17 × 4 × 2 × 2.15 MB, **derived**), more than the plan's 15 min and 2.3 GB by W′ and
+the 5 s ask. ask.json: `{"check": "h3", "cells": ["T0", "T1", "T2"], "rounds": 17}`.
+
+**Never claimed**: as §8.1's list; a network that blocks UDP (both arms ran beside a working W); the race between the two
+(T6's third option, not an arm); WebSocket over HTTP/2 or HTTP/3 (RFC 8441, 9220; Chromium's use unconfirmed, §8.2);
+`WebSocketStream`; the host's kernel settings other than the printed ones.
+
+**Built 2026-12-10** (TCP-WAYS-BUILD, `claude/tcp-ways`, from `claude/h3-ask-fill`, which carries `claude/h3-host-build`'s tree
+and the arms plan, so the two first-group builds share one harness; nothing timed on the host). Where the build had to choose:
+
+* **WS loads the product's `ws-session.ts` lazily** (`index.html`'s `client()`), so §8.1's cells and C3, C4, C1s load nothing
+  new. `dist/ws-session.js` is not committed (`client/transport/ts/build.sh`); `check.sh` builds it on the runner
+  (`build.sh --product`) when `ask.json` names a T cell, and the harness serves it to every page by Playwright's route, so the
+  host's `h3.sh` needs no change. Without the file, a WS check is void (its import fails), never silently W.
+* **WS dials the transport file's `ws_url`** (`deploy/README.md` §The WebSocket on 443); where the file names none, the
+  client's own default, the server's TCP listener on W's port. The settings line says which (`wsUrl`), so a row not through
+  nginx's 443 says so.
+* **H2 runs in a second Chromium**, `--disable-quic` and no forcing flag; its page, its GETs and its T0 page are over TCP.
+  Its checks reuse S's code (`sMp4`, `sRange`, the cold GET) with the expected protocol `h2` (`resourcesVoid`).
+* **The 5 s ask** is frame 40 again, timed from the 1 s ask's last byte; H2's carries `?check=<id>-idle`, so Resource Timing
+  reads it apart.
+* **Printed**: the host's `tcp_congestion_control`, `tcp_slow_start_after_idle`, `tcp_wmem` and `default_qdisc` (`h3.py`'s
+  settings, on the host); the runner's `tcp_rmem` and `rmem_max` (the harness's settings line). `H3_W`, the loopback's stand-in
+  for the transport files, now holds each series' file (`{"<id>": {"wt_url", "ws_url"}}`), not its `wt_url` alone.
+* **Tested**: `h3.test.mjs` (H2's protocol rule, the cells' arms and shapes) and `h3_read_test.py` (WS and H2 against W of the
+  round on every reading, C2a5's wider floor, T1's own C1f floor), in the gate; 11 mutants killed
+  (`claude/work-ledger:docs/queue/TCP-WAYS-BUILD/mutants.txt`); the gate's lab, budget and link steps pass, the whole gate not run here (no WASM toolchain).
+* **Checked on loopback** (2026-12-10; Chromium 158.0.8127.88, Playwright 1.63.0; this tree's `series-server --websocket` on
+  TCP and UDP 4433 over a synthetic 48-frame series, 150-244 kB a frame, random bytes; a Node HTTP/2 server standing in for
+  S's TCP 4434; a self-signed certificate passed by its SPKI): T0 and T2, 3 rounds, 21 checks, none void, every frame on its
+  hash, every H2 request on `h2`; with `ws_url` pointed at a closed port only WS failed ("the WebSocket dial failed"), so
+  the arm dials it. W and WS ran through a scratch copy of `h3.mjs` whose main-browser pages Playwright served, as C0's are,
+  since no HTTP/3 server could run here; H2 through the harness unchanged. A function check: loopback numbers are no
+  reading. **Not checked here**: T1 (no MP4 for the synthetic series), nginx's 443 tunnel and nginx's HTTP/2, the runners'
+  Chromium 141; the run's first round is their first exercise.
+
+How TCP-WAYS-RUN runs it: HOST-LOCK; the deploy moved to `published` mode (`lab/host/deploy.sh <commit> published`, the
+commit deployed, named) and back to `host` mode at the end; a job `h3.sh <seconds> dbts_b1 usb_cine-q8-g8 usb_cine` at
+`claude/h3-host-data`'s tip with this build merged; at once `ask.json` `{"check": "h3", "cells": ["T0", "T1", "T2"],
+"rounds": 17}` on `claude/net-check`; twice, on two runners; `read.sh` each run into its own file; `h3_read.py RUN1 RUN2`.
 
 ## What they do better, and the measurement that would test it
 

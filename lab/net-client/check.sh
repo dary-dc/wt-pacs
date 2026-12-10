@@ -12,6 +12,9 @@ cd "$(dirname "$0")"
     host=$(python3 -c 'import os, urllib.parse; print(urllib.parse.urlsplit(os.environ["LAB_HOST_URL"]).hostname)')
     python3 ../host/ceiling.py client --host "$host" --rounds "$(python3 -c 'import json; print(json.load(open("ask.json"))["rounds"])')"
   elif [[ "$kind" == h3 ]]; then
+    if python3 -c 'import json, sys; sys.exit(not {"T0", "T1", "T2"} & set(json.load(open("ask.json")).get("cells", [])))'; then
+      bash ../../client/transport/ts/build.sh --product  # the WS arm's client, dist/ws-session.js: §8.2 The TCP ways
+    fi
     NODE_PATH="$(npm root -g)" node h3.mjs
   else
     NODE_PATH="$(npm root -g)" node rounds.mjs
