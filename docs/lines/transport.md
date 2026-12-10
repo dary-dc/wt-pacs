@@ -116,6 +116,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   the survey dropped; one major (the K and g variations need C2f and a clean fill in their own rounds) and eight minors, carried
   into the briefs of the first group, now queued (H3-ASK-FILL-BUILD, TCP-WAYS-BUILD, each with its review, run and run review),
   `claude/work-ledger:docs/queue/TRANSFER-ARMS-PLAN-REVIEW.md`.
+  *Built 2026-12-10 (H3-ASK-FILL-BUILD, `claude/h3-ask-fill`, nothing timed on the host):* the plan's item 1 as cells C3 (an ask
+  for frame 40 at the fill's 2nd second: W, W′, S-abort, S-beside), C4 (the clean fill by W, Sf, K1, K4 and g4, the levers read
+  against Sf in the round, M1) and C1s (the element's seek, at `loadedmetadata`: the MP4 loads in about 0.6 s), protocol and
+  predictions written into §8.2 first; S's arms in `lab/net-client/h3/ask.js`, tested on a fake link (m8: the abort takes
+  effect), 18 mutants killed; checked in Chromium 158 against a local HTTP/2 server (no number); W's ask cell and the seek
+  not exercised here. Review owed: H3-ASK-FILL-BUILD-REVIEW, then H3-ASK-FILL-RUN.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`

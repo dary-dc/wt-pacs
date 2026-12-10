@@ -696,7 +696,7 @@ the content and the void rules are §8.1's, unchanged; what follows adds three c
 
 | cell | series | arms | readings |
 | --- | --- | --- | --- |
-| **C3** an ask during a fill | `dbts_b1`, the fill frames 0-15 (34.3 MB), the ask frame 40 (about 2.1 MB) at **T = the fill's ask + 2 000 ms** | **W**, **W′**: `stream_frames 0-15` on the ready session; at T `request_frame 40`; when frame 40 lands, `stream_frames` from the first frame of 0-15 not in hand to 15, as the product's downloader re-asks the rest (the server ends a fill at any message, [`../WIRE.md`](../WIRE.md) §An ask during a fill; the re-ask after the asked frame lands, measured by `docs/queue/MESSAGES-REVIEW-REVIEW/jump-out.txt` on `claude/work-ledger`); a frame of the old fill landing late counts. **S-abort** (`Sa`): C2r's range GET, read as a stream; at T its `AbortController` aborts it, then one GET of frame 40's file; when that response's headers arrive, one range GET of the rest, from the first byte of the fill not read to frame 15's end (the bytes already read are kept). **S-beside** (`Sb`): C2r's range GET; at T one GET of frame 40's file beside it, on the same connection | **ask**: T → frame 40 in hand; **fill**: the fill's ask → frames 0-15 all in hand; **fill frame 0** |
+| **C3** an ask during a fill | `dbts_b1`, the fill frames 0-15 (34.3 MB), the ask frame 40 (about 2.1 MB) at **T = the fill's ask + 2 000 ms** | **W**, **W′**: `stream_frames 0-15` on the ready session; at T `request_frame 40`; when frame 40 lands, `stream_frames` from the first frame of 0-15 not in hand to 15, as the product's downloader re-asks the rest (the server ends a fill at any message, [`../WIRE.md`](../WIRE.md) §An ask during a fill; the re-ask after the asked frame lands, measured by `claude/work-ledger:docs/queue/MESSAGES-REVIEW-REVIEW/jump-out.txt`); a frame of the old fill landing late counts. **S-abort** (`Sa`): C2r's range GET, read as a stream; at T its `AbortController` aborts it, then one GET of frame 40's file; when that response's headers arrive, one range GET of the rest, from the first byte of the fill not read to frame 15's end (the bytes already read are kept). **S-beside** (`Sb`): C2r's range GET; at T one GET of frame 40's file beside it, on the same connection | **ask**: T → frame 40 in hand; **fill**: the fill's ask → frames 0-15 all in hand; **fill frame 0** |
 | **C4** the fill by frames in flight and frames a GET | `dbts_b1`, frames 0-15, no ask | **W** (C2r's W, a clean fill), **Sf** (C2f: 16 GETs a frame at once, K = 16), **K1** (one GET a frame, the next issued when the last body ends), **K4** (four GETs a frame in flight, the next in frame order issued when one ends), **g4** (four range GETs of the whole file, frames 0-3, 4-7, 8-11, 12-15, issued together) | **fill**, **fill frame 0** |
 | **C1s** the element's seek during its load | `usb_cine-q8-g8`'s MP4 as C1e's `src` (`preload="auto"`, a browser of its own writing the net log) | **Sk** | **seek → `seeked`**; seek → first frame presented (`requestVideoFrameCallback`, where it fires); each media request's `Range`, `Content-Range` and status from the net log; whether the file's last byte was read before the seek |
 
@@ -748,6 +748,30 @@ about 5.4 GB a run (17 × 9 × 34.3 MB plus 17 × 4 × 2.1 MB, **derived**). ask
 
 **Never claimed**: as §8.1's list, less "an ask during a running fill"; one ask a fill, at one moment (2 s), of one frame
 outside the fill; the server's other answer to an ask (row 249's one queue, not built) is not an arm.
+
+**Built 2026-12-10** (H3-ASK-FILL-BUILD, `claude/h3-ask-fill`; nothing timed on the host). Where the build had to choose:
+
+* **S's arms live in `lab/net-client/h3/ask.js`**, imported by the harness page, so a fake `fetch` tests them in Node
+  (`h3-ask.test.mjs`, in the gate): on a link that sends bytes in the order asked, Sa's frame 40 lands before the aborted
+  fill's frame 15 and no aborted byte is read after the abort; a browser that hands over aborted bytes late has them counted
+  (the check void) and never stitched into the fill (m8). `h3.sh`'s `page()` copies the whole page directory, so the host
+  serves `ask.js` with no change; C0's local route serves it too.
+* **C4's Sf is read through the same code as K1, K4 and g4** (`fillBy`, each frame stamped at its last byte as it streams),
+  not C2f's `sFrames` (stamped at the body's end), so the levers and their base differ only in requests in flight.
+* **W's re-ask comes when frame 40 lands**, as the product's downloader does it (above); frames of the old fill that land
+  after it count once, a second copy is dropped.
+* **C1s seeks to `duration × 56 ⁄ 64`**: the MP4's manifest carries no time, its writer a constant 25 frames a second
+  (`claude/h3-host-data:lab/host/h3-data/usb_cine-q8-g8.mp4.json`). Its `afterTheLoad` compares the net log's last byte
+  with the page's seek stamp, two clocks as C1e's (H3-HOST-RUN-REVIEW m2).
+* **Not exercised by Resource Timing**: whether Chromium records the aborted range GET; Sa's expected set names the file once,
+  and the rest's GET to the same URL answers it.
+* **Checked** (2026-12-10, Chromium 158.0.8127.88): Sa, Sb, K1, K4, Sf and g4 through the real page against a local HTTP/2
+  server pacing each response at about 6.5 Mbit/s, synthetic frames of about 200 kB: none void, every frame on its hash; Sa's
+  abort took effect (the server saw the range's stream closed at 1 622 016 B of 3 211 640, 16 384 B past what the page had
+  read; the rest asked from byte 1 605 632, answered 206 with that `Content-Range`), no byte after it; K1, K4 and Sf held
+  1, 4 and 16 requests. A function check: not HTTP/3, not the host, each response paced alone, so no number.
+  **Not checked here**: W's `wAskFill` against a server and C1s's seek (no series server, nginx or Docker daemon in the
+  build's container); the review or the run's first round is their first exercise.
 
 ## What they do better, and the measurement that would test it
 

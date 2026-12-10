@@ -1,6 +1,5 @@
-// The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1.
-// WW is W again (the A/A arm); Sf, Sr and Se are S as one GET of the whole file or a GET a frame, one range, and the element.
-// C3, C4 and C1s are §8.2's (An ask during a fill): Sa aborts and re-asks, Sb asks beside; K1, K4, g4 the fill's levers; Sk the seek.
+// The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1, and
+// §8.2's C3, C4, C1s (An ask during a fill). WW is W again (the A/A arm); the S arms are named in those tables.
 
 export const ARMS = {
   C0: ["W", "S"], C1: ["W", "WW", "Sf", "Se"], C2: ["W", "WW", "Sr", "Sf"],
@@ -30,7 +29,6 @@ export function fillRequests(arm, manifest, frameUrl, allUrl) {
   });
 }
 
-/** Why a C3 check is void beyond its frames and Resource Timing, or null (§8.2, C3's void rules). */
 export function askVoid(r) {
   if (r.endedBeforeAsk) return "the fill ended before the ask";
   if (r.lateBytes > 0) return `${r.lateBytes} B of the aborted fill read after the abort`;
