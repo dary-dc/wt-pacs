@@ -340,8 +340,14 @@ eastus2, 16 rounds each, none void), S ÷ W beside the prediction above, with th
 | C2a | ×0.85-1.00 | ×0.91 / ×0.97 | not decided |
 
 The answer to the owner's question is **not decided** by the rule (C2r, C2f and C2a short of a verdict in both runs); no
-cell is worse for S. Where S wins, the gap is one to three round trips on transfers under a megabyte, where the
-transfer's starting congestion window governs (**theory**, the evidence file's §Reading).
+cell is worse for S. Where S wins, the gap is one to three round trips on transfers under a megabyte~~, where the
+transfer's starting congestion window governs (**theory**, the evidence file's §Reading)~~.
+*Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* not the starting window: C1f's frame 0 (16 028 B,
+over the 12 000 B initial window) ties, S ÷ W − 1 +0.8 % [+0.5, +1.3] and +0.2 % [−1.8, +1.2] (**measured**,
+`claude/work-ledger:docs/queue/H3-HOST-RUN-REVIEW/frame0.py`), so both arms start the transfer alike and S's lead builds
+during it. Why is **untested**; the candidates are the stack differences *Why nginx* names (no pacer in nginx, where quinn
+paces), ACK handling and the slow-start exit. C1x's gap is W's never-used session, by construction; C0's is W's dial, a
+protocol cost, not a setting.
 
 The AV1 ultrasound series does not exist on the host (its list: `dbts_b1-q8-g8`, `dbts_b1`, `usb_cine`, HOST-TOOLS-GATHER's
 health job, 2026-12-09). H3-HOST-BUILD codes `usb_cine` with the repository's AV1 path at the demo's optimal-quality setting,
