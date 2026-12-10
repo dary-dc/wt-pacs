@@ -21,6 +21,14 @@ test("an index written again is counted once as sent twice", () => {
   assert.deepEqual(r.twiceIdx, [1]);
 });
 
+/** The fill's frames written before the first ask are the ones written ahead; a fill frame after an ask is not. */
+test("the frames written ahead of the first ask", () => {
+  const r = readSession(log);
+  assert.deepEqual(r.ahead, [0, 1]);
+  assert.equal(r.aheadBytes, 300);
+  assert.deepEqual(r.written, [0, 1, "a49", 1]);
+});
+
 /** quinn's counters are read by name, `lost` not taken from `lost_bytes`, through the log's colour codes. */
 test("the session's counters are read by name", () => {
   const r = readSession(log);
