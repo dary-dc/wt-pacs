@@ -816,8 +816,8 @@ published from Docker's bridge, not the host's network as in H3-HOST-RUN: the ra
 
 **The rule** is §8.1's: per round R = X ÷ W, the median of R − 1, its 95 % bootstrap interval (10 000 resamples, seed 1),
 the floor m = 2 % or the A/A interval's larger end where larger, each run alone, a verdict held only if both runs give it.
-The floors: C1f's from T1's W′ ÷ W; every other reading's from T2's C2r W′ ÷ W, as §8.1 does for C0, C1x and C2a; C2a5's
-from T2's C2a W′ ÷ W where that is wider. Predictions, for WS and H2 alike unless named (RTT 117-178 ms and fills of 6.5-6.8 s
+The floors: C1f's from T1's W′ ÷ W; C2r frame 0's from its own; every other reading's from T2's C2r W′ ÷ W, as §8.1 does
+for C0, C1x and C2a; C2a5's from T2's C2a W′ ÷ W where that is wider. Predictions, for WS and H2 alike unless named (RTT 117-178 ms and fills of 6.5-6.8 s
 at about 41-42 Mbit/s, **measured** by H3-HOST-RUN, [`evidence/h3-fetch.md`](evidence/h3-fetch.md); the window at a fill's end
 at least the path's product, about 0.6-0.9 MB, **derived**):
 
@@ -848,6 +848,40 @@ the 5 s ask. ask.json: `{"check": "h3", "cells": ["T0", "T1", "T2"], "rounds": 1
 **Never claimed**: as §8.1's list; a network that blocks UDP (both arms ran beside a working W); the race between the two
 (T6's third option, not an arm); WebSocket over HTTP/2 or HTTP/3 (RFC 8441, 9220; Chromium's use unconfirmed, §8.2);
 `WebSocketStream`; the host's kernel settings other than the printed ones.
+
+**Built 2026-12-10** (TCP-WAYS-BUILD, `claude/tcp-ways`, from `claude/h3-ask-fill`, which carries `claude/h3-host-build`'s tree
+and the arms plan, so the two first-group builds share one harness; nothing timed on the host). Where the build had to choose:
+
+* **WS loads the product's `ws-session.ts` lazily** (`index.html`'s `client()`), so §8.1's cells and C3, C4, C1s load nothing
+  new. `dist/ws-session.js` is not committed (`client/transport/ts/build.sh`); `check.sh` builds it on the runner
+  (`build.sh --product`) when `ask.json` names a T cell, and the harness serves it to every page by Playwright's route, so the
+  host's `h3.sh` needs no change. Without the file, a WS check is void (its import fails), never silently W.
+* **WS dials the transport file's `ws_url`** (`deploy/README.md` §The WebSocket on 443); where the file names none, the
+  client's own default, the server's TCP listener on W's port. The settings line says which (`wsUrl`), so a row not through
+  nginx's 443 says so.
+* **H2 runs in a second Chromium**, `--disable-quic` and no forcing flag; its page, its GETs and its T0 page are over TCP.
+  Its checks reuse S's code (`sMp4`, `sRange`, the cold GET) with the expected protocol `h2` (`resourcesVoid`).
+* **The 5 s ask** is frame 40 again, timed from the 1 s ask's last byte; H2's carries `?check=<id>-idle`, so Resource Timing
+  reads it apart.
+* **Printed**: the host's `tcp_congestion_control`, `tcp_slow_start_after_idle`, `tcp_wmem` and `default_qdisc` (`h3.py`'s
+  settings, on the host); the runner's `tcp_rmem` and `rmem_max` (the harness's settings line). `H3_W`, the loopback's stand-in
+  for the transport files, now holds each series' file (`{"<id>": {"wt_url", "ws_url"}}`), not its `wt_url` alone.
+* **Tested**: `h3.test.mjs` (H2's protocol rule, the cells' arms and shapes) and `h3_read_test.py` (WS and H2 against W of the
+  round on every reading, C2a5's wider floor, T1's own C1f floor), in the gate; 11 mutants killed
+  (`claude/work-ledger:docs/queue/TCP-WAYS-BUILD/mutants.txt`).
+* **Checked on loopback** (2026-12-10; Chromium 158.0.8127.88, Playwright 1.63.0; this tree's `series-server --websocket` on
+  TCP and UDP 4433 over a synthetic 48-frame series, 150-244 kB a frame, random bytes; a Node HTTP/2 server standing in for
+  S's TCP 4434; a self-signed certificate passed by its SPKI): T0 and T2, 3 rounds, 21 checks, none void, every frame on its
+  hash, every H2 request on `h2`; with `ws_url` pointed at a closed port only WS failed ("the WebSocket dial failed"), so
+  the arm dials it. W and WS ran through a scratch copy of `h3.mjs` whose main-browser pages Playwright served, as C0's are,
+  since no HTTP/3 server could run here; H2 through the harness unchanged. A function check: loopback numbers are no
+  reading. **Not checked here**: T1 (no MP4 for the synthetic series), nginx's 443 tunnel and nginx's HTTP/2, the runners'
+  Chromium 141; the run's first round is their first exercise.
+
+How TCP-WAYS-RUN runs it: HOST-LOCK; the deploy moved to `published` mode (`lab/host/deploy.sh <commit> published`, the
+commit deployed, named) and back to `host` mode at the end; a job `h3.sh <seconds> dbts_b1 usb_cine-q8-g8 usb_cine` at
+`claude/h3-host-data`'s tip with this build merged; at once `ask.json` `{"check": "h3", "cells": ["T0", "T1", "T2"],
+"rounds": 17}` on `claude/net-check`; twice, on two runners; `read.sh` each run into its own file; `h3_read.py RUN1 RUN2`.
 
 ## What they do better, and the measurement that would test it
 
