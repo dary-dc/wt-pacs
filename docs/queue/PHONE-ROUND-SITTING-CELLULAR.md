@@ -1,14 +1,15 @@
 State: started
 started: 2026-12-10T20:06Z
-heartbeat: 2026-12-10T21:55Z
-outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration)
+heartbeat: 2026-12-10T22:35Z
+outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration, f-survival)
 ## Resume
 The cellular sitting of `docs/phone-rows/run-card-2026-12.md` (§The cellular sitting, steps a to e, then f as time and data
 allow), started from `docs/queue/PHONE-ROUND-RESUME.md`. Data only: no decision, no row's state changed here. Named
 `-CELLULAR`, not `-4`: the card's sitting 4 (cells 7–12) is another sitting, not run.
 
-**Where it stands** (21:54): HOST-LOCK held since 20:40. Steps a to e done (b and e each on a second try, below); the rest
-before f.
+**Where it stands** (22:35): HOST-LOCK held since 20:40. Steps a to e done; f under way: O whole, O-press
+running; then L (the owner unlocks by hand at each of its six wakes: the lock set to none would delete the phone's
+biometrics, the owner's choice 22:20), I, H3.
 
 ## Setup
 
@@ -51,3 +52,5 @@ before f.
 | rest | 21:29:39 | 21:39:47 | | | 34.2 / ≤ 33 | | Chrome restarted on `about:blank` |
 | e, first try | 21:39:48 | 21:40:02 | `265ba3a7b` | `e-migration/driver-try1.log` | ≤ 33 | | yes, run again at once: two harness faults, no round ran. (1) `handover.py run` opens its tab by DevTools `/json/new`, which Chrome 158 on this phone answers 500 "Could not create new page" (also for `about:blank`, checked by hand); (2) `server/dev-server.py` died at its start: it runs `gen_dev_cert.sh --if-needed`, which needs `openssl`, absent on the laptop. Fixed for the step, the tool's logic untouched: `handover_am.py` (committed beside the rows) runs `handover.py` with its `open_tab` replaced by `am start` and a wait for the URL in `/json/list`; the dev certificate made with the `rust` image's `openssl` (`OPENSSL=` as the resume says), and `client/dev-transport.json`, which that script rewrote, put back to the host's `wt_url` on 4434 |
 | e: migration (`claude/migration-official:docs/transport/evidence/connection-migration.md` §5), 8 rounds, `usb_cine` 64 frames at 937 ms, Wi-Fi off at 8 s, on at 20 s | 21:40:56 | 21:51:51 | `265ba3a7b` (series-server built from it with `--features telemetry`, on the host's UDP 4434 for the step only, the host's CA certificate) | `docs/phone-rows/raw/2026-12-10/sitting-cellular/e-migration/` (`handover.jsonl`, `path.jsonl` with every `remote` replaced by a label `remote-N` in order of first sight, 24 of them; `summary.txt`, `clocks.txt`, `driver.log`, `watch.log`, `handover_am.py`) | 30.8 / 31.0 | charger, DND, Wi-Fi on, data on at the start of each round; clocks phone − host −721 ms (within the 2 s) | no: 8 rounds, each `done` on Wi-Fi at its start, none void; the summary's outcome at every switch of every round is `died` (one re-dial a switch, 0 moved sessions, 0 unclaimed moves), longest wait at the switch to mobile 1 625–2 668 ms, back to Wi-Fi 251–647 ms (the summary's own lines) |
+| rest | 21:51:51 | 22:02:02 | | | 31.0 / ≤ 33 | | Chrome restarted on `about:blank` |
+| f: survival O, 6 runs (outages 60, 10, 300, 300, 10, 60 s) | 22:02:03 | ~22:31 | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/f-survival/` (`rows.jsonl` the whole OUT, H1 and H2 included; `runs.txt` each f run's own fields) | ≤ 33 / ~32 | charger, DND; the driver sets the radios a run | no: 6 runs, every one owed at t0, 0 withheld, every fill completed |
