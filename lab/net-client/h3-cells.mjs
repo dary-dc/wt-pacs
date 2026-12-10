@@ -1,11 +1,22 @@
 // The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1, §8.2's
-// C3, C4, C1s and T0-T2. WW is W again (the A/A arm); every other arm is named in those tables.
+// C3, C4, C1s and T0-T2, §8.1.1's K0-K3. WW is W again (the A/A arm); every other arm is named in those tables.
 
 export const ARMS = {
   C0: ["W", "S"], C1: ["W", "WW", "Sf", "Se"], C2: ["W", "WW", "Sr", "Sf"],
   C3: ["W", "WW", "Sa", "Sb"], C4: ["W", "Sf", "K1", "K4", "g4"], C1s: ["Sk"],
   T0: ["W", "WS", "H2"], T1: ["W", "WW", "WS", "H2"], T2: ["W", "WW", "WS", "H2"],
+  K0: ["S", "H", "W"], K1: ["W", "S", "H", "HH"], K2: ["W", "S", "H"], K3: ["W", "S", "H"],
 };
+export const H_ARMS = ["H", "HH"];
+export const K0_FILE = "k0.bin";
+export const K0_BYTES = 1200;
+export const K3_PROFILES = ["clean-40", "deep-18", "none"];
+
+/** Whether `cell` runs in lab/host/h2.sh's `segment` ({profile, kind}); H and HH are §8.1.1's H and H′, §8.2's QUIC-less browser. */
+export function cellRuns(cell, segment) {
+  if (cell !== "K3" || !segment) return true;
+  return K3_PROFILES.includes(segment.profile) && segment.kind !== "stock";
+}
 /** The shape of §8.1 each TCP-ways cell repeats. */
 export const SHAPE = { T0: "C0", T1: "C1", T2: "C2" };
 export const IDLE_ASK_MS = 5000;
@@ -71,6 +82,16 @@ export function resourcesVoid(entries, expected, { reuse, protocol = "h3" }) {
     if (reuse && e.connectEnd > e.connectStart) return `${name}: on a new connection`;
   }
   return null;
+}
+
+/** K0's reading from one Resource Timing entry: the GET's fetchStart to responseEnd, and its connect span. */
+export function coldReading(e) {
+  return { ms: e.responseEnd - e.fetchStart, connectMs: e.connectEnd - e.connectStart };
+}
+
+/** K2's arrivals across its sixteen bodies, as ms after the ask, in order: the reader's stall input. */
+export function arrivals(ask, streams) {
+  return streams.flatMap((s) => s.chunks).map((at) => Math.round((at - ask) * 10) / 10).sort((a, b) => a - b);
 }
 
 /** ms from the ask to the last frame in hand, and to the first. */

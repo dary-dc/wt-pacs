@@ -61,3 +61,12 @@ export function elementVoid(media, page) {
   if (media.some((r) => r.session !== page.session)) return "a media request on a new connection";
   return null;
 }
+
+/** An HTTP/2 session's flow control as the browser set it (§8.1.1 SC6): each SETTINGS it sent, and its largest receive window. */
+export function h2Windows(log) {
+  const events = named(log);
+  const settings = events.filter((e) => e.type === "HTTP2_SESSION_SEND_SETTINGS").flatMap((e) => e.params?.settings ?? []);
+  const windows = events.filter((e) => e.type === "HTTP2_SESSION_UPDATE_RECV_WINDOW").map((e) => Number(e.params?.window_size));
+  const initial = settings.map((s) => /SETTINGS_INITIAL_WINDOW_SIZE\) value:(\d+)/.exec(s)?.[1]).find(Boolean);
+  return { settings, initialWindow: initial ? Number(initial) : null, recvWindow: windows.length ? Math.max(...windows) : null };
+}

@@ -1,7 +1,8 @@
 // node lab/net-client/h3.test.mjs — the HTTP/3 comparison's void rules and readings (h3-cells.mjs) and its net-log reader
 // (netlog.mjs): docs/transport/delivery-prior-art.md §8.1, B2, m-a, m-b, m-c; §8.2's TCP ways (T0-T2).
-import { ARMS, SHAPE, framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
-import { elementVoid, fileEnd, requests } from "./netlog.mjs";
+import { ARMS, H_ARMS, K3_PROFILES, SHAPE, arrivals, cellRuns, coldReading, framesVoid, hashes, mp4Parts, rangeParts, reading,
+  resourcesVoid } from "./h3-cells.mjs";
+import { elementVoid, fileEnd, h2Windows, requests } from "./netlog.mjs";
 
 let failed = 0;
 const check = (ok, what) => {
@@ -88,6 +89,33 @@ check(/not on h3/.test(elementVoid(media(log({ protoOnly: true })), page(log()))
 check(!media(log({ mediaSession: 8, mediaHost: "elsewhere.test" }))[0].h3, "netlog: a QUIC session to another host is not the arm's");
 check(/new connection/.test(elementVoid(media(log({ mediaSession: 8 })), page(log()))), "netlog m-c: another QUIC session is a new connection");
 check(/no media request/.test(elementVoid([], page(log()))), "netlog B2: no media request never passes");
+
+// §8.1.1's cells: W, S and H (H′ as HH) as its table puts them; K3 only in its three profiles and never in a stock block.
+check(JSON.stringify(ARMS.K1) === JSON.stringify(["W", "S", "H", "HH"]) && ARMS.K0.includes("H") && ARMS.K2.includes("H") && ARMS.K3.includes("H"),
+  "K cells: arm H in each, HH in K1 alone");
+check(H_ARMS.every((a) => ARMS.K1.includes(a)), "K cells: HH is an H arm");
+check(cellRuns("K3", { profile: "clean-40", kind: "cubic" }) && cellRuns("K3", { profile: "none", kind: "bbr" }), "cellRuns: K3 in clean-40 and none");
+check(!cellRuns("K3", { profile: "loss1-40", kind: "cubic" }) && !cellRuns("K3", { profile: "far-40", kind: "bbr" }), "cellRuns: no K3 under loss or far");
+check(!cellRuns("K3", { profile: "clean-40", kind: "stock" }), "cellRuns: no K3 in a stock block");
+check(cellRuns("K2", { profile: "loss3-40", kind: "stock" }) && cellRuns("K3", null), "cellRuns: other cells always; every cell with no job");
+check(K3_PROFILES.length === 3, "K3's profiles: clean-40, deep-18, none");
+check(JSON.stringify(coldReading({ fetchStart: 100, responseEnd: 260, connectStart: 105, connectEnd: 215 })) === JSON.stringify({ ms: 160, connectMs: 110 }),
+  "coldReading: fetchStart to responseEnd, and the connect span");
+check(JSON.stringify(arrivals(1000, [{ chunks: [1030.04, 1010] }, { chunks: [1020.56] }])) === JSON.stringify([10, 20.6, 30]),
+  "arrivals: every stream's chunks, after the ask, in order, to 0.1 ms");
+
+// SC6: the HTTP/2 session's settings and largest receive window from the net log.
+const h2log = {
+  constants: { logEventTypes: { HTTP2_SESSION_SEND_SETTINGS: 1, HTTP2_SESSION_UPDATE_RECV_WINDOW: 2 }, logSourceType: { HTTP2_SESSION: 9 }, timeTickOffset: "0" },
+  events: [
+    { type: 1, time: "1", source: { type: 9, id: 1 }, params: { settings: ["[id:1 (SETTINGS_HEADER_TABLE_SIZE) value:65536]", "[id:4 (SETTINGS_INITIAL_WINDOW_SIZE) value:6291456]"] } },
+    { type: 2, time: "2", source: { type: 9, id: 1 }, params: { delta: 15663105, window_size: 15728640 } },
+    { type: 2, time: "3", source: { type: 9, id: 1 }, params: { delta: 10, window_size: 100 } },
+  ],
+};
+const w2 = h2Windows(h2log);
+check(w2.initialWindow === 6291456 && w2.recvWindow === 15728640 && w2.settings.length === 2, "h2Windows: SETTINGS_INITIAL_WINDOW_SIZE and the largest window");
+check(h2Windows({ ...h2log, events: [] }).initialWindow === null, "h2Windows: none sent reads null, never a default");
 
 console.log(failed ? `${failed} failing` : "h3 cells and net log: every claim holds");
 process.exit(failed ? 1 : 0);

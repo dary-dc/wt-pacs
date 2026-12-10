@@ -139,6 +139,12 @@ class Host:
     def helper_run(self, *args):
         return subprocess.run([*self.helper, *args], check=True, capture_output=True, text=True).stdout
 
+    def announce(self, segment, profile, kind):
+        """What runs now, served as /h3/segment.json for the client to skip what this block does not run (K3)."""
+        path = Path(self.conf).parent / "srv" / "h3" / "segment.json"
+        path.write_text(json.dumps({"segment": segment, "profile": profile, "kind": kind}))
+        path.chmod(0o644)
+
     def profile(self, name, deadline_s):
         if name != "none":
             self.helper_run("apply", name, str(deadline_s))
@@ -182,6 +188,7 @@ def segment(host, i, profile, slot_s, warm_s, log, switches):
     from any other address since then stops the run (§8.1.1)."""
     host.profile(profile, warm_s + len(blocks(profile)) * (slot_s + SWITCH_S) + 120)
     host.since = host.since or h3_ms()
+    host.announce(i, profile, "warm")
     time.sleep(warm_s)
     seen = peers(log, host.since)
     if host.runner is None and len(seen) == 1 and IPV4.fullmatch(next(iter(seen))):
@@ -192,6 +199,7 @@ def segment(host, i, profile, slot_s, warm_s, log, switches):
         state = host.block(kind, host.runner, slot_s + SWITCH_S + 60)
         if kind == "stock" or b and blocks(profile)[b - 1] == "stock":
             h3.reload(host.conf, config(kind == "stock"))
+        host.announce(i, profile, kind)
         start = h3_ms()
         time.sleep(slot_s)
         row = {"segment": i, "profile": profile, "block": b, "kind": kind, "start": start, "end": h3_ms(), **state}

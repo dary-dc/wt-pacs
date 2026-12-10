@@ -73,6 +73,9 @@ class FakeHost:
     def __init__(self):
         self.calls, self.runner, self.since, self.conf = [], None, None, "conf"
 
+    def announce(self, segment, profile, kind):
+        self.calls.append(("announce", kind))
+
     def profile(self, name, deadline_s):
         self.calls.append(("profile", name))
 
@@ -108,6 +111,9 @@ def test_segment_switches_in_order_bbr_route_only_in_bbr_blocks():
     assert all(r["end"] >= r["start"] for r in rows) and rows[0]["available"] == "reno cubic bbr"
     assert [c for c in host.calls if c[0] == "block"] == [("block", k, "203.0.113.7") for k in h2.blocks("clean-40")]
     assert reloads == ["stock", "stock", "tuned"]
+    announced = [c[1] for c in host.calls if c[0] == "announce"]
+    assert announced == ["warm", *h2.blocks("clean-40")], announced
+    assert host.calls.index(("announce", "stock")) > host.calls.index(("block", "stock", "203.0.113.7"))
     assert host.calls[0] == ("profile", "clean-40") and host.calls[-2:] == [("route-clear",), ("end_profile", "clean-40")]
 
 
@@ -152,6 +158,10 @@ def test_host_block_routes_bbr_to_the_runner_only_in_bbr_blocks():
             host.block(kind, "203.0.113.7", 200)
         assert calls.read_text().splitlines() == ["route-clear", "route-clear", "route-bbr 203.0.113.7 200", "route-clear"]
         assert served == [[], ["--congestion", "bbr"], []]
+        Path(d, "srv/h3").mkdir(parents=True)
+        host.conf = Path(d, "h3.conf")
+        host.announce(2, "loss1-40", "bbr")
+        assert json.loads(Path(d, "srv/h3/segment.json").read_text()) == {"segment": 2, "profile": "loss1-40", "kind": "bbr"}
 
 
 if __name__ == "__main__":
