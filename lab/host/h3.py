@@ -162,7 +162,7 @@ def serve(seconds, series, env):
     tls = deploy_env(env["LAB_SRC"])["TLS_DIR"]
     studies = Path(deploy_env(env["LAB_SRC"])["STUDIES"])
     settings(env["LAB_SRC"])
-    with tempfile.TemporaryDirectory() as scratch:
+    with tempfile.TemporaryDirectory(dir=env.get("HOME")) as scratch:
         out = Path(scratch, "srv")
         manifests = content(series, studies, out)
         page(out)
@@ -183,7 +183,9 @@ def serve(seconds, series, env):
                    "-v", f"{tls}:/tls:ro", "-v", f"{logs}:/results", "--entrypoint", "nginx", IMAGE,
                    "-c", "/etc/nginx/h3.conf", "-g", "daemon off;")
             print(f"serving {seconds} s from {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)
-            time.sleep(seconds)
+            time.sleep(1)
+            print(own_check(env, series), flush=True)
+            time.sleep(max(0, seconds - 1))
         finally:
             print(docker("logs", "--tail", "50", NAME, check=False).stderr.strip())
             docker("rm", "-f", NAME, check=False)
@@ -193,6 +195,17 @@ def serve(seconds, series, env):
                 (results / "access.log").write_bytes(data[-LOG_BYTES:])
             print(f"ended {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}; {NAME} removed", flush=True)
     return 0
+
+
+def own_check(env, series):
+    """The page and each manifest fetched over TCP at the host's own address, as health.sh dials it: status and bytes."""
+    name, addr = env.get("LAB_NAME", "localhost"), env.get("LAB_PRIVATE_ADDR", "127.0.0.1")
+    lines = []
+    for path in ["h3/", "h3/session.js", *(f"h3/data/{sid}/manifest.json" for sid in series)]:
+        r = subprocess.run(["curl", "-sS", "-m", "10", "-o", "/dev/null", "-w", "%{http_code} %{size_download} %{http_version}",
+                            "--resolve", f"{name}:{PORT}:{addr}", f"https://{name}:{PORT}/{path}"], capture_output=True, text=True)
+        lines.append(f"own check /{path}: {r.stdout or r.stderr.strip()}")
+    return "\n".join(lines)
 
 
 def place(env):
