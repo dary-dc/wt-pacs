@@ -1,6 +1,5 @@
-// The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1, and
-// §8.2's C3, C4, C1s (An ask during a fill) and T0-T2 (The TCP ways). WW is W again (the A/A arm); the S arms are named in
-// those tables.
+// The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1, §8.2's
+// C3, C4, C1s and T0-T2. WW is W again (the A/A arm); every other arm is named in those tables.
 
 export const ARMS = {
   C0: ["W", "S"], C1: ["W", "WW", "Sf", "Se"], C2: ["W", "WW", "Sr", "Sf"],
