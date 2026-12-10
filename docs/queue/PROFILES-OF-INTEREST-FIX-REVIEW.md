@@ -1,7 +1,8 @@
 state: started
 started: 2026-12-10 22:33 UTC
-heartbeat: 2026-12-10 22:35 UTC
+heartbeat: 2026-12-10 22:46 UTC
 by: W8QJdeWW
-outputs: claude/profiles-of-interest-fix-review 8662d00ff (from claude/profiles-of-interest 29d5356dd: a temporary workflow, lab/host/queue_probe.py and .sh)
+outputs: claude/profiles-of-interest-fix-review 700047d11 (temporary: a workflow, lab/host/queue_probe.py and .sh); run 48663904312 read; docs/queue/PROFILES-OF-INTEREST-FIX-REVIEW/ (its log, the probe, the workflow)
 ## Resume
 2026-12-10 22:35 UTC: the fix's diff (1f7207099..29d5356dd) read against the review: B1's limits 1 000 and 1 235 reproduced (40e6 x 0.3 / 12 000; 18e6 x 0.823 / 12 000 = 1 234.5), §10 corrected in place with the old text kept, M1 said, the plain words corrected, nothing else in lab/ changed but the echo server's receive buffer. Pushed 8662d00ff: its workflow runs the test, 12 mutants (6, with and without the argument checks) and one of the test's own change, and three interventions on netem's queue (A: does limit count the delay line, paced below the rate; B: steady overload, the late sojourn at 667 and 1 000; C: a burst from idle). Next: read the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/profiles-of-interest-fix-review), write the findings, remove the temporary files, done.
+2026-12-10 22:46 UTC: run 48663904312 read (log in the directory): the test passes; 12 mutants: 10 killed, far-40 at 899 and deep-18 at 1200 survive with the argument checks off; A: limit 50 at 10 Mbit/s keeps 1 380 of 3 000 with the delay, 3 000 without (the delay line is counted); B: standing overload, far-40 667's late sojourn 164.7 ms = clean-40's 164.7 (the delay hidden), far-40 1 000 247.4; C: a burst of 1 500 from idle, clean-40 keeps 684 (max 166 ms), far-40 1 000 keeps 1 000 (max 345 ms). Pushed 700047d11: a second run, the delay split from the rate and queue (a child netem or tbf). Next: read it, write the findings, remove the temporary files from the branch, done.
