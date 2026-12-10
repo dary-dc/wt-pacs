@@ -1,0 +1,38 @@
+# Sources read by H2-ARM-DESIGN-FIX-REVIEW, 2026-12-10 (raw.githubusercontent.com: nginx/nginx tag release-1.29.0)
+
+## src/event/quic/ngx_event_quic_ack.c, ngx_quic_resend_frames: a lost STREAM frame goes to the tail of the send queue
+
+        case NGX_QUIC_FT_STREAM:
+            qs = ngx_quic_find_stream(&qc->streams.tree, f->u.stream.stream_id);
+
+            if (qs == NULL
+                || qs->send_state == NGX_QUIC_STREAM_SEND_RESET_SENT
+                || qs->send_state == NGX_QUIC_STREAM_SEND_RESET_RECVD)
+            {
+                ngx_quic_free_frame(c, f);
+                break;
+            }
+
+            /* fall through */
+
+        default:
+            ngx_queue_insert_tail(&ctx->frames, &f->queue);
+        }
+
+## src/event/quic/ngx_event_quic_streams.c, ngx_quic_stream_flush: a stream's buffer is queued whole, limited only by the peer's flow control
+    limit = ngx_min(qc->streams.send_max_data - qc->streams.send_offset,
+                    qs->send_max_data - qs->send_offset);
+
+    ngx_log_debug2(NGX_LOG_DEBUG_EVENT, pc->log, 0,
+                   "quic stream id:0x%xL flush limit:%O", qs->id, limit);
+
+    len = qs->send.offset;
+
+    out = ngx_quic_read_buffer(pc, &qs->send, limit);
+    ngx_quic_queue_frame(qc, frame);
+
+## ngx_quic_stream_send_chain: the stream buffer (http3_stream_buffer_size)
+    flow = qs->acked + qc->conf->stream_buffer_size - qs->sent;
+
+## src/event/quic/ngx_event_quic_frames.c, ngx_quic_queue_frame
+    ngx_queue_insert_tail(&ctx->frames, &frame->queue);

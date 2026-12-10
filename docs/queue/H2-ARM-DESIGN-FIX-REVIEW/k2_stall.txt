@@ -1,0 +1,2 @@
+p=0.01 w=12.2 pkts/RTT  median stall H=10.0 RTT  S=15.3 RTT  H/S=0.65
+p=0.03 w=7.0 pkts/RTT  median stall H=26.2 RTT  S=60.5 RTT  H/S=0.43
