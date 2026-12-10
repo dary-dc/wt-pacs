@@ -1,0 +1,13 @@
+KILLED  S-abort skips the abort (m8)  (lab/net-client/h3/ask.js)  exit 1: FAIL S-abort: frame 40 (at 85) before the fill's frame 15 (at 81) | FAIL S-abort: the fill's bytes, stitched across the abort, are the file's
+KILLED  S-abort marks the abort but never aborts the GET  (lab/net-client/h3/ask.js)  exit 1: FAIL S-abort: 59120 B read after the abort | FAIL askVoid: a clean S-abort passes
+KILLED  the rest re-asked from byte 0  (lab/net-client/h3/ask.js)  exit 1: FAIL S-abort: the fill's bytes, stitched across the abort, are the file's | FAIL S-abort: the rest from where the fill stopped
+KILLED  late bytes of the aborted body kept and uncounted  (lab/net-client/h3/ask.js)  exit 1: FAIL S-abort: 0 B after the abort counted, not 2000 | FAIL S-abort: late bytes of the aborted body never enter the fill
+KILLED  fillBy ignores K  (lab/net-client/h3/ask.js)  exit 1: FAIL K1: 16 requests in flight, not 1 | FAIL K4: 16 requests in flight, not 4
+KILLED  a frame stamped a byte early  (lab/net-client/h3/ask.js)  exit 1: FAIL stamper: a frame is in hand at its last byte
+KILLED  S-beside asks at once  (lab/net-client/h3/ask.js)  exit 1: FAIL askVoid: the fill ended before the ask
+KILLED  the rest's bytes never stamped  (lab/net-client/h3/ask.js)  exit 1: FAIL S-abort: frame 40 (at 25) before the fill's frame 15 (at undefined) | FAIL S-abort: the fill's bytes, stitched across the abort, are the file's
+KILLED  askVoid misses a fill ended before the ask  (lab/net-client/h3-cells.mjs)  exit 1: FAIL askVoid: the fill ended before the ask
+KILLED  askVoid lets a few late bytes pass  (lab/net-client/h3-cells.mjs)  exit 1: FAIL askVoid: a byte after the abort is void
+KILLED  askVoid takes a 200 for the rest  (lab/net-client/h3-cells.mjs)  exit 1: FAIL askVoid: the rest not a 206
+KILLED  g4's range one byte long  (lab/net-client/h3-cells.mjs)  exit 1: FAIL g4: four ranges of four frames of the whole file
+KILLED  K1 with two in flight  (lab/net-client/h3-cells.mjs)  exit 1: FAIL the protocol's requests in flight
