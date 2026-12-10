@@ -46,4 +46,20 @@ else
 fi
 bash "$t" >/tmp/e.log 2>&1 && ok "a run right after a failed one with a deadline pending: PASS" ||
   bad "a run right after a failed one: $(tail -n 2 /tmp/e.log | tr '\n' ' ')"
+
+bash "$t" >/tmp/f.log 2>&1 &
+f=$!
+wait_for profile_on || bad "killed run: the run applied no profile"
+inner=$(pgrep -P "$(pgrep -P "$f")")
+kill -9 "$inner"
+wait "$f"
+bash "$t" >/tmp/g.log 2>&1
+if grep -q "deadline is pending" /tmp/g.log; then
+  ok "a run after one killed outright: refused for the pending deadline, not the lock ($(cat /tmp/g.log))"
+else
+  bad "a run after one killed outright: $(tail -n 2 /tmp/g.log | tr '\n' ' ')"
+fi
+ip netns pids wtp-test-srv 2>/dev/null | xargs -r kill
+ip netns del wtp-test-srv 2>/dev/null; ip netns del wtp-test-cli 2>/dev/null
+pkill -f "egress-profile' clear"; rm -f "$pidfile"; sleep 1
 exit $rc
