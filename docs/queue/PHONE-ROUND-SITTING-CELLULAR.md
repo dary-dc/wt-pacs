@@ -1,15 +1,15 @@
 State: started
 started: 2026-12-10T20:06Z
-heartbeat: 2026-12-10T22:24Z
+heartbeat: 2026-12-10T22:36Z
 outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration, f-survival)
 ## Resume
 The cellular sitting of `docs/phone-rows/run-card-2026-12.md` (§The cellular sitting, steps a to e, then f as time and data
 allow), started from `docs/queue/PHONE-ROUND-RESUME.md`. Data only: no decision, no row's state changed here. Named
 `-CELLULAR`, not `-4`: the card's sitting 4 (cells 7–12) is another sitting, not run.
 
-**Where it stands** (22:24): HOST-LOCK held since 20:40. Steps a to e done; f under way: O whole, O-press
-running; then L (the owner unlocks by hand at each of its six wakes: the lock set to none would delete the phone's
-biometrics, the owner's choice 22:20), I, H3.
+**Where it stands** (22:36): HOST-LOCK held since 20:40. Steps a to e done; f: O and O-press whole; L stopped
+after its first run (the owner had no time for the unlocks; L is not run, left whole to a later sitting); I and H3 wait
+for one unlock, then run by themselves.
 
 ## Setup
 
@@ -54,3 +54,5 @@ biometrics, the owner's choice 22:20), I, H3.
 | e: migration (`claude/migration-official:docs/transport/evidence/connection-migration.md` §5), 8 rounds, `usb_cine` 64 frames at 937 ms, Wi-Fi off at 8 s, on at 20 s | 21:40:56 | 21:51:51 | `265ba3a7b` (series-server built from it with `--features telemetry`, on the host's UDP 4434 for the step only, the host's CA certificate) | `docs/phone-rows/raw/2026-12-10/sitting-cellular/e-migration/` (`handover.jsonl`, `path.jsonl` with every `remote` replaced by a label `remote-N` in order of first sight, 24 of them; `summary.txt`, `clocks.txt`, `driver.log`, `watch.log`, `handover_am.py`) | 30.8 / 31.0 | charger, DND, Wi-Fi on, data on at the start of each round; clocks phone − host −721 ms (within the 2 s) | no: 8 rounds, each `done` on Wi-Fi at its start, none void; the summary's outcome at every switch of every round is `died` (one re-dial a switch, 0 moved sessions, 0 unclaimed moves), longest wait at the switch to mobile 1 625–2 668 ms, back to Wi-Fi 251–647 ms (the summary's own lines) |
 | rest | 21:51:51 | 22:02:02 | | | 31.0 / ≤ 33 | | Chrome restarted on `about:blank` |
 | f: survival O, 6 runs (outages 60, 10, 300, 300, 10, 60 s) | 22:02:03 | 22:18:15 (run 6's row) | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/f-survival/` (`rows.jsonl` the whole OUT, H1 and H2 included; `runs.txt` each f run's own fields) | ≤ 33 / 31.5 (22:05, the last watcher line before) | charger, DND; the driver sets the radios a run | no: 6 runs, every one owed at t0, 0 withheld, every fill completed |
+| f: survival O-press, 6 runs (the same outages, a press at 1 s) | 22:18:15 | 22:32:41 | `5c98c4978` | `f-survival/` (as O) | ≤ 33 / 32.2 | as O | no: 6 runs, every one owed at t0, 0 withheld, every fill completed (`fillMs` 1.6–1.7 s, before each outage began) |
+| f: survival L, stopped after run 1 of 6 | 22:32:47 | 22:34:30 | `5c98c4978` | `f-survival/` (`rows.jsonl`: L run 1 only; `L-lock-states.log`, `l-prompt.sh`: the phone's wakefulness and keyguard each second, and the owner's prompts) | ≤ 33 | as O; the owner to unlock at each wake (the secure lock kept: setting it to none deletes the phone's fingerprints and face, Samsung's own warning) | **yes, whole, in a later sitting**: run 1 (10 s) wrote its row with the keyguard still up (woken 22:33:10, not unlocked before its fill completed); run 2 locked again at 22:33:40 with no unlock between, so it opened under the keyguard, not as the cell registers; the owner then had no time, and the driver was stopped (SIGINT, 22:34:30) before run 2 wrote a row. Cell L is not run here; run 1's row is kept and named, not counted. A later L wants the owner free for ~30 min, an unlock within seconds of each wake (the next run starts ~15 s after a run's row) |

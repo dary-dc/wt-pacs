@@ -1,10 +1,15 @@
 Each run's own fields as the driver wrote them (survival.py; survival-device.md §The record of each run). No verdict here.
-cell run length_s owedAtT0 noticedMs backMs withheld fillCompleted fillMs losslessAfterHeldMs failedOnce falseRedials
-O 1 60 True 5892 93586 0 True 98037.68994140625 None [12, 13, 14] 0
-O 2 10 True 5984 15987 0 True 20995.60986328125 None [11, 12, 13, 14] 0
-O 3 300 True 5946 304719 0 True 309199.06005859375 None [12, 13, 14] 0
-O 4 300 True 5833 307913 0 True 313211.31005859375 None [13, 14] 0
-O 5 10 True 5883 13177 0 True 18316.974853515625 None [13, 14] 0
-O 6 60 True 8628 100287 0 True 105292.07983398438 None [11, 12, 13, 14] 0
-O-press 1 60 True None None 0 True 1514.655029296875 None [] 0
-O-press 2 10 True None None 0 True 1724.039794921875 None [] 0
+cell run length_s row_utc owedAtT0 noticedMs backMs withheld fillCompleted fillMs losslessAfterHeldMs failedOnce falseRedials
+O 1 60 22:03:59 True 5892 93586 0 True 98037.68994140625 None [12, 13, 14] 0
+O 2 10 22:04:38 True 5984 15987 0 True 20995.60986328125 None [11, 12, 13, 14] 0
+O 3 300 22:10:06 True 5946 304719 0 True 309199.06005859375 None [12, 13, 14] 0
+O 4 300 22:15:37 True 5833 307913 0 True 313211.31005859375 None [13, 14] 0
+O 5 10 22:16:13 True 5883 13177 0 True 18316.974853515625 None [13, 14] 0
+O 6 60 22:18:15 True 8628 100287 0 True 105292.07983398438 None [11, 12, 13, 14] 0
+O-press 1 60 22:19:36 True None None 0 True 1514.655029296875 None [] 0
+O-press 2 10 22:20:06 True None None 0 True 1724.039794921875 None [] 0
+O-press 3 300 22:25:29 True None None 0 True 1722.759765625 None [] 0
+O-press 4 300 22:30:50 True None None 0 True 1699.30517578125 None [] 0
+O-press 5 10 22:31:21 True None None 0 True 1727.940185546875 None [] 0
+O-press 6 60 22:32:41 True None None 0 True 1605.6552734375 None [] 0
+L 1 10 22:33:21 True None None 0 True 1365.26513671875 None [] 0
