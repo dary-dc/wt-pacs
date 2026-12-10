@@ -1170,7 +1170,7 @@ cap turns into exactly today's G·T (D). Two consequences, both from the code (D
 
 ### 14.3 · The presets, in one place
 
-One module, `client/view/presets.js` (proposed), exports the table; the page resolves `?preset=` (or the user's choice)
+One new module beside the controller, a presets file (not built), exports the table; the page resolves `?preset=` (or the user's choice)
 to `{ decode, keep }` and hands those to `View`; the view worker, the store and the downloader see only the numbers.
 
 | preset | D (decode) | K (keep coded) | today | capability it keeps |
@@ -1231,7 +1231,7 @@ From §13.5's list (counted there at `71a3c6d7e`; the client is unchanged at `62
 
 | what | change | size (D, approximate) |
 | --- | --- | --- |
-| `client/view/presets.js` | new: the table above, one function from a name to `{ decode, keep }` | ~15 lines, one test file |
+| the presets file, beside `controller.js` | new: the table above, one function from a name to `{ decode, keep }` | ~15 lines, one test file |
 | `controller.js` | `fillMode`, `keepAhead` → `decode`, `keep`; `#parts` the one `order` of §14.2; `#have`, `#fillSize`, the `fillMs` guard on D | ~25 lines edited |
 | `viewer.js` | `fillMode`, `keepAhead`, `show(0)`'s guard, the refusal, `firstWant`, the status line read the preset | ~15 lines edited |
 | `view.js`, `view-worker.js` | the two fields passed renamed | ~4 lines |
