@@ -1,7 +1,16 @@
-state: started
+state: done
 started: 2026-12-10 14:26 UTC
-heartbeat: 2026-12-10 14:26 UTC
+heartbeat: 2026-12-10 14:30 UTC
 by: CbVgM3A1
-outputs: (pending) claude/transfer-options from claude/release-v0
+outputs: claude/transfer-options 21084c85b, from claude/h3-arms-design 5f7f8eeb8 (docs/transport/delivery-prior-art.md §8.2; docs/lines/transport.md In flight). No PR (none named), nothing merged, built or run against the host.
 ## Resume
-2026-12-10 14:26 UTC: claimed. Next: read docs/transport/delivery-prior-art.md §8 on claude/h3-arms-design (the reviewed protocol), survey official sources, extend §8 with a §8.2 survey table and paragraphs.
+2026-12-10 14:30 UTC: done. Nothing to resume. Next: TRANSFER-OPTIONS-REVIEW (a session other than CbVgM3A1), then H3-HOST-BUILD.
+## Result
+1. **Ten ways surveyed** in one table, one paragraph each (§8.2): WebTransport (today), fetch one GET a frame, one streamed GET, Range, the media element's own loading, MSE fed by fetch, a service worker with the Cache API, WebSocket, a WebRTC data channel, Media over QUIC; left out with reasons: server-sent events (text only), WebRTC media (lossy); WebSocketStream noted (Chrome 124 only).
+2. **Sources quoted, read 2026-12-10** [T1-T10]: MDN browser-compat-data at 528db56d5 (WebTransport 97/114/26.4; Response.body; WebSocketStream; MediaSource "not on iPhone"; ServiceWorker, Cache, RTCDataChannel); the Service Workers draft (Cache.put rejects a 206); the HTML standard (the element's byte range "implementation-defined", preload "may be ignored", "may decide to not download more content at any time"; SSE "UTF-8 decode"); RFC 8441, 9220, 8831 (§6.6, the 16 KB monopolization limit); draft-ietf-moq-transport-23 (2026-11-02).
+3. **Who orders the bytes** splits them: the server (WebTransport, WebSocket, a data channel, G's streamed GET), the client (GETs, Range, MSE), or the browser (the element). Only a server-ordered way lets an ask jump a fill inside the server; with fetch it is a second request beside the fill or an abort (relay: x1.67-1.80 one GET a frame, measured, evidence/stacks.md).
+4. **Arms (theory)**: §8.1 needs no new arm: one GET a frame is C2f, one streamed GET C1f and C2r, Range C2r, the element C1e, all against S. MSE, the service worker and MoQ ride fetch or WebTransport, so a transport reading cannot tell them apart from the row they ride on. Not an arm: the WebRTC data channel (no exact-delivery gain, a server stack we lack). Named for later: G (a fill in the server's order, an ask jumping it), and W against our WebSocket on the host once PR 510 is deployed.
+5. **Unconfirmed, said so**: whether Chromium uses RFC 8441 for a new socket (a 2018 secondary source); whether the HTTP cache joins ranges; Safari's HTTP/3 default (not read).
+6. **Fixtures and limits**: none run; a desk survey of specs and compatibility data, not of how each engine behaves on a phone. check_links and check_personal_paths OK; gate not run (docs only).
+
+**For the owner, in plain words**: you asked to see every way a browser can receive our images before we build on one. There are about ten, and one question sorts them: who decides the order of the bytes. Today our server decides, so when you jump to a slice it sends that slice first. With plain web downloads (one request a frame, a byte range, or one long download), the browser decides by when it asks. Jumping means starting a second download beside the first or cancelling the first. On the lab relay that made a jump about 1.7 times slower. With a video element the browser decides everything, so it can play ultrasound but never give us the exact frame. In return, the web downloads get what browsers already do for websites: no separate connection setup, surviving a change of network, falling back to TCP, and caching. Media Source, service workers and Media over QUIC are layers on top of those same downloads or of WebTransport, not new wires. A WebRTC data channel would need a whole new server stack for no gain. The test already planned against nginx covers every way that differs on the wire, so nothing is added to it. Nothing to decide now; a review checks this next.
