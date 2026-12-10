@@ -194,6 +194,9 @@ async function visit(unit, form, cell) {
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
+    // Leaving the page closes its session through the relay, so the server logs the session's end without its idle timeout.
+    await browser.contexts()[0]?.pages()[0]?.goto("about:blank").catch(() => {});
+    await new Promise((ok) => setTimeout(ok, 300));
     await browser.close();
   }
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
