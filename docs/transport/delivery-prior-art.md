@@ -265,6 +265,15 @@ and not chosen: none was needed to make the two settings equal, and each would a
 **How the browser reaches HTTP/3.** The runner's Chromium is launched with `--origin-to-force-quic-on=<name>:4434`
 (`network_switch_list.h`, both tags), so S's first request is already HTTP/3: the wire alone is compared, not discovery.
 Every S resource's `PerformanceResourceTiming.nextHopProtocol` is recorded, and a check with one not `h3` is void.
+*Corrected 2026-12-10, on review (B2):* a check with one not `h3` passes when the set read is empty, and Resource Timing may record no media
+request (C1e). So every S check names the requests it expects (C0, C1f, C1x, C2r, C2a: one each; C2f: sixteen; C1e: every
+media request the element makes, at least one) and is **void unless each has a protocol reading that is `h3`**. C1e's come
+from the browser's net log, not Resource Timing: Chromium is launched with `--log-net-log=<file>` ("Enables saving net
+log events to a file", `network_switches.cc`) for its C1e checks, the MP4's URL carries the check's id as a query
+(`?check=<id>`, which nginx ignores for a static file), and each `URL_REQUEST` to it counts as `h3` only when its stream
+carries `HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION` ("Identifies the NetLogSource() for the QuicSession that handled the
+stream") to a QUIC session for `<name>:4434`, or `HTTP_STREAM_REQUEST_PROTO` with `"proto": "h3"`
+(`net/log/net_log_event_type_list.h`, both read at `141.0.7390.37`). A C1e check whose log holds no such request is void.
 Discovery is not a cell: without the flag a first visit speaks HTTP/2 over TCP until an `Alt-Svc` or an HTTPS record
 (above). **Ports**: S has UDP and TCP 4434 (open on
 the host and at the provider, [`../design/lab-host.md`](../design/lab-host.md)); W keeps UDP 4433; UDP 443 is closed. The S
@@ -277,11 +286,33 @@ pool and TLS cache), one cell and one arm a context. Readings on the client's cl
 its last byte is in the page's JavaScript and its SHA-256 equals the manifest's. The manifest is made on the host by the
 job from the same `.sbnd` files W serves, one hash a frame and one a file.
 
+*Corrected 2026-12-10, on review (B1):* the page is S's, so every S check after C0 asks on a connection already up, while W's session was dialled
+inside the check; at C2r that dial (3.03 round trips, 0.34-0.60 s at 114-197 ms, **derived**) is 6-10 % of the fill, over
+the 2 % floor. So **every reading but C0's starts at the ask on a ready transport in both arms**: W opens its session first
+and starts the clock only after `ready` resolves (the dial, `new WebTransport` → `ready`, recorded beside each check, no
+verdict); S asks on the page's connection, which loaded the page over HTTP/3 (the forcing flag) and is still up (its
+`nextHopProtocol` and `connectEnd` of the page recorded; a check where the GET's `connectStart` differs from its
+`fetchStart`, a new connection, is void). The dial is read only in C0, where both arms are cold. What remains unequal, and
+is named, not removed: S's connection has carried the page (a few tens of kB, **theory**: a few round trips of slow start
+and an RTT sample), W's carried only its CONNECT.
+
+*Corrected 2026-12-10, on review (m3):* "in hand" is stamped as the bytes arrive, not after the body ends: S's bodies are read as a stream
+(`response.body.getReader()`), each frame stamped when the running byte count passes its end offset in the manifest, as W's
+frames are stamped at their last byte; every SHA-256 is computed after the check's clock stops, in both arms.
+
 **Content**, the same bytes in every arm (not a lever): the frames' coded bytes as the server stores them. S serves them as
 files the job writes from the `.sbnd` with the repository's own reader: one file a frame, one file of every frame in
 order (a Range picks frames from it), and for the AV1 series one fragmented MP4 holding the same frames (written by the
 element path's writer, `claude/us-element-play:client/decode/fmp4.js`, whole groups in decode order); the MP4's bytes over the frames'
 are counted and stated.
+*Corrected 2026-12-10, on review (m1):* that writer puts `moov` first, at byte 28 after a 28-byte `ftyp`, the whole init segment before any
+`moof`: 603 B of `moov` for a limited-range stream, 622 B with the full-range `colr` box (**derived** by running the writer at
+`claude/us-element-play` on its two test streams, `client/contract/av1/`; the coded `usb_cine`'s own sizes printed by the
+build). The element needs no read past the start to begin.
+*Corrected 2026-12-10, on review (m5):* AV1 in MP4 on the runner's Chromium is assumed, not checked (**theory**: open-source Chromium carries dav1d
+and MP4 for open codecs). The build first asks `HTMLMediaElement.canPlayType('video/mp4; codecs="<the coding's own codec
+string>"')` on the runner (for example `av01.0.08M.08`, the string printed with the coding) and drops C1e with that answer
+if it is not `probably`; C1f needs no decode and stays.
 
 **Cells**, each prediction **theory**, written now:
 
@@ -289,9 +320,9 @@ are counted and stated.
 | --- | --- | --- | --- | --- | --- |
 | **C0** cold first frame | `dbts_b1`, frame 0 | W, S from an `about:blank` context (no connection up) | request issued (W: `new WebTransport`) → frame 0 in hand | ×0.70-0.95 | S: one handshake then a GET; W: handshake, SETTINGS and CONNECT before the opening ask (3.03 round trips to a ready session, [`../ARCHITECTURE.md`](../ARCHITECTURE.md)); 2.1 MB at 12 000 B in both, so slow start dominates |
 | **C1f** ultrasound fill | an optimal-quality AV1 coding of `usb_cine` (below) | W, W′, S-fetch (the MP4 as one GET) | first byte asked → every frame in hand | ×1.00-1.10 | equal controller and window; S's unpaced bursts meet the host's queue, which drops bursts below the cap ([`evidence/host-ceiling.md`](evidence/host-ceiling.md)) |
-| **C1e** ultrasound element | the same | S-element (`<video src>`, `preload="auto"`) beside C1f's W | `src` set → the file's last byte (Resource Timing's `responseEnd` of its last request; if Chromium 141 records none for media, `buffered` covering the duration, said so) | ×1.00-1.30 | the element's own ranges and read-ahead; first frame presented (`requestVideoFrameCallback`) recorded, no verdict: it includes a decode W's reading does not |
-| **C1x** exact frame | `usb_cine` (lossless HTJ2K), frame 37, on a warm connection 1 s idle | W ask, S one GET | ask → its last byte | ×0.90-1.05 | one round trip each; W restarts slow start after the silence, nginx keeps its window: S no slower |
-| **C2r** DBT fill, one range | `dbts_b1` HTJ2K, frames 0-15 (the view's memory window, 16 of 50; about 34 MB, **derived** from its 107 MB pack over 50 frames, read exactly by the build) | W, W′, S-range (one GET, `Range` over frames 0-15 of the whole file) | first byte asked → frame 15 in hand; frame 0 in hand | fill ×1.00-1.10, frame 0 ×0.85-1.00 | as C1f; frame 0 sooner by the dial S's page connection already paid (the page's origin up) |
+| **C1e** ultrasound element | the same | S-element (`<video src>`, `preload="auto"`) beside C1f's W | `src` set → the file's last byte (Resource Timing's `responseEnd` of its last request; if Chromium 141 records none for media, `buffered` covering the duration, said so). *Corrected 2026-12-10, on review (m2):* each media request's `Range` and `Content-Range` recorded from the net log; the read is given 30 s from `src` set, and a check whose element has not read the file's last byte by then is void with that reason (the loader's read-ahead is its own heuristic, **theory**). (B1): `src` is set on the page's connection, already up | ×1.00-1.30 | the element's own ranges and read-ahead; first frame presented (`requestVideoFrameCallback`) recorded, no verdict: it includes a decode W's reading does not |
+| **C1x** exact frame | `usb_cine` (lossless HTJ2K), frame 37, on a warm connection 1 s idle. *Corrected 2026-12-10, on review (m4):* warmed by C1f: 1 s after C1f's fill ends, in the same W and S-fetch checks (W on the same session, S on the same connection) | W ask, S one GET | ask → its last byte | ×0.90-1.05 | one round trip each; W restarts slow start after the silence, nginx keeps its window: S no slower |
+| **C2r** DBT fill, one range | `dbts_b1` HTJ2K, frames 0-15 (the view's memory window, 16 of 50; about 34 MB, **derived** from its 107 MB pack over 50 frames, read exactly by the build) | W, W′, S-range (one GET, `Range` over frames 0-15 of the whole file) | first byte asked → frame 15 in hand; frame 0 in hand | fill ×1.00-1.10, frame 0 ×0.85-1.00. *Corrected 2026-12-10, on review (B1):* frame 0 ×0.90-1.05 | as C1f; frame 0 sooner by the dial S's page connection already paid (the page's origin up). *Corrected 2026-12-10, on review (B1), written before any row:* both clocks start at the ask on a ready transport, so the dial no longer counts; frame 0 is about 2.1 MB in slow start from 12 000 B in both arms, and S's connection has carried the page (a few round trips' growth and an RTT sample) while W's has carried only its CONNECT, so S at most slightly sooner; nginx's unpaced bursts into the host's queue (as C1f) could cost it as much, so a tie is as likely (**theory**) |
 | **C2f** DBT fill, a GET a frame | the same | S-frames (16 GETs issued together) | as C2r | fill ×0.97-1.10, frame 0 ×1.5-8 | one controller; nginx serves the 16 streams without priorities, so frame 0 shares the path with 15 others (**theory**: round-robin) |
 | **C2a** warm ask | `dbts_b1` frame 40, 1 s after C2r's fill ends, in the same W and S-range checks | W ask, S one GET | ask → its last byte | ×0.85-1.00 | 2.1 MB after a silence: W restarts from 12 000 B, S keeps its CUBIC window |
 
@@ -307,13 +338,18 @@ every round; both servers up for the whole run, one check at a time. **16 rounds
 regions as GitHub places them), one warm-up round each discarded. A round is about 50 s (**derived**: C2's four fills of
 34 MB at about 47 Mbit/s, 23 s; twelve fresh contexts at about 1 s each), so a run is about 14 min and the host is held about
 40 min with set-up (HOST-LOCK, the run row's).
+*Corrected 2026-12-10, on review (n1):* the host's egress, beside its minutes: about 17 rounds (one warm-up) × C2's four fills × 34 MB ≈ 2.3 GB a
+run, 4.6 GB for the two (**derived**; C0, C1, C1x and C2a add a few per cent).
+*Corrected 2026-12-10, on review (n2):* S's buffer memory: at `http3_stream_buffer_size 4m`, C2f's 16 streams may hold up to 64 MiB unacknowledged in
+nginx (**derived** from the flow line above; `max_frames` scales with it, `ngx_event_quic.c`: `(max_concurrent_streams_uni +
+max_concurrent_streams_bidi) * conf->stream_buffer_size / 2000`); it fits the host's about 1 GB beside the product's server.
 
 **Rule**, fixed now. Per cell, arm X and round r: R = X_r ÷ W_r, and the A/A R′ = W′_r ÷ W_r where the cell has W′.
 Statistic: the median of R − 1 over the run's rounds and its 95 % bootstrap interval (10 000 resamples of rounds, seed 1).
 The noise floor m is 2 %, or the A/A interval's larger end in absolute value where larger (C0, C1x and C2a use C2r's).
 **S better** when the interval's upper end is below −m; **worse** when its lower end is above +m; **a tie** when the
 interval lies within ±m; else **not decided**. Each run is read alone, and a verdict holds only if both runs give it.
-**Void**: a check with a frame off its hash, an S resource not on `h3`, or a W session refused; an arm with more than 2 of 16
+**Void**: a check with a frame off its hash, an S resource not on `h3`, or a W session refused (*Corrected 2026-12-10, on review (B1, B2, m2):* also an S request expected with no protocol reading, an S GET on a new connection after C0, a C1e element short of the last byte at 30 s); an arm with more than 2 of 16
 rounds void has no verdict. A round whose `RcvbufErrors` rose is kept and counted; an arm with more such rounds than W's is
 called client-bound.
 
