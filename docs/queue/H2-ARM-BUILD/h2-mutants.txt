@@ -1,0 +1,11 @@
+killed: clean-40's blocks reordered:     assert h2.blocks("clean-40") == ["cubic", "bbr", "stock", "stock", "bbr", "cubic"]
+killed: BBR's route in stock blocks:     assert calls.read_text().splitlines() == ["route-clear", "route-clear", "route-bbr 203.0.113.7 200", "route-clear"]
+killed: S never reloaded back to tuned:     assert reloads == ["stock", "stock", "tuned"]
+killed: stock keeps the tuning:     assert line in tuned and line not in stock
+killed: a second peer allowed:     raise AssertionError("a later segment ran with a second peer")
+killed: the log keeps addresses:     assert "203.0.113" not in text and "10.0.0.9" not in text
+killed: the samples keep addresses:     assert "203.0.113" not in text and "10.0.0.9" not in text
+killed: the route not cleared between blocks:     assert calls.read_text().splitlines() == ["route-clear", "route-clear", "route-bbr 203.0.113.7 200", "route-clear"]
+killed: W not switched to bbr:     assert served == [[], ["--congestion", "bbr"], []]
+killed: peer and TLS not logged:     assert "$remote_addr $server_protocol $ssl_protocol" in tuned and h2.LOG_FORMAT not in tuned
+killed: an IPv6 runner taken:     raise AssertionError(f"ran with {lines}")
