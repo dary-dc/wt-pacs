@@ -508,3 +508,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: API-V0-GATHER from 08:00.
 * At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-10 09:55 UTC
+* Done since 07:55: API-V0-GATHER (08:43): `claude/api-v0-d3` `8e56854ea` merged `--no-ff` into `claude/release-v0` (`13e9682b3`, no conflict), plus `ca06f5d4d` (EARLY-REVIEW m1) and `71a3c6d7e` (line docs); gate green to step 61, the decoders' rebuild through a mirror by digest, bytes equal.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. `claude/release-v0` now `71a3c6d7e` (PR 509's head, waits for the owner's word). No new PR.
+* Ready for the next release: `claude/release-v0` at `71a3c6d7e` once API-V0-GATHER-REVIEW finds no blocker. For the owner: PR 513 (`claude/api-v0-candidates`, B2), the probes `claude/api-v0-d2`, `claude/single-series-probe`; `claude/host-iw-real`, `-ask-queue`, `-cc-policer`, `claude/element-codec-cpu` reviewed, no gather queued.
+* Running: none since 08:43; nothing stalled. HOST-LOCK free since 12-09 14:22.
+* Due, unclaimed: API-V0-GATHER-REVIEW (appended now).
+* At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. Both open queue files close 12-11 23:59.
+* Changed: API-V0-GATHER-REVIEW appended beside API-V0-GATHER in `docs/queue-client-2026-12-09.md`. Nothing held, nothing marked stalled, no row moved, no status file removed.
