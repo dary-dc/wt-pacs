@@ -234,7 +234,16 @@ out, as `ARCHITECTURE.md` §Messages lists them, plus the decoder's `frame` arri
 | `failed {index, reason, lost}` | → consumer | a frame refused or lost; −1 before `started` is the start failing | both | |
 | `kept {indices}`, `uncached {index}` | → consumer | the consumer's mirror of the cache, for `strip` | `?strip=1` | |
 | `cached {index, ahead, kept, waitingPeak}` | → consumer | adds to that mirror and counts writes for `metrics` | `?strip=1`, `?metrics=1` | |
-| `resumed`, `recycled` | → consumer | a time pushed onto `resumedAt`, `recycledAt` | none | `stats()`, read by `Controller.ledger` and `lab/av1/delivery/*/page.js` |
+| `resumed`, `recycled` | → consumer | a time pushed onto `resumedAt`, `recycledAt` | none | `stats()`: every reader is listed in the correction below the table |
+
+*Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, B2). Was*: "`stats()`, read by `Controller.ledger` and `lab/av1/delivery/*/page.js`". Found by searching `client/`
+and `lab/` for `stats()` called on a `DownloaderClient`, `stats()` has these readers: `Controller.ledger` (`client/view/controller.js:474`,
+the whole object), which `lab/viewer/hooks.js` hands to `lab/viewer/levers.js:66` (`resumedAt`, `exact`); `lab/av1/delivery/top-first/page.js:61`
+and `total-time/page.js:53` (`resumedAt`, `exact`); `lab/session-survival/page.js:48` (`resumedAt`, `recycledAt`: the survival lab, the
+only reader of `recycled`'s times); `lab/viewer/check-view.js:97` (`exact`, the viewer check); `lab/harness/index.html:77` (`inFlight`);
+`lab/downloader-cost/page.js:95` (the whole object into its rig, read at `reads.mjs:119-121`); and the contract rigs the gate runs,
+`client/contract/dispatch-rig.ts:730`, `1515`, `1651` (`exact`, `resumedAt`, `recycledAt`) and `downloader-rig.ts:39`, which hands it to
+`clauses.ts`'s `inFlight` checks. No product path reads it.
 
 **The downloader and the decoders** (`downloader.js` `spawn`, `client/decode/decoder.js`): `init {toConsumer, decoder,
 groupLength, digests, pixels}` and `decode {index, key, bytes, stamps}` in; `ready`, `init-failed {reason}`, `done {index, exact,
@@ -246,7 +255,8 @@ worker's own protocol (`start`, `paint` in; `ready`, `lost`, `painted` out) and 
 serve only `client/paint/check.html`, the painter's check, which also imports the module directly.
 
 **The wire** (`docs/WIRE.md`; `common/fod`, `client/transport/ts/frame-session.ts`, `server/src/transport/server.rs`
-`forward`, `planner.rs`): the opening ask in the session URL (`?ask=fill:A-B`, `?ask=frame:N`); on the control stream
+`forward`, `planner.rs`): the opening ask in the session URL (`?ask=fill:A-B`, `?ask=frame:N`; *Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, m5)*: the server
+takes both, but no client sends `frame:N`: `openingAskUrl` and the WASM session build `fill:` only); on the control stream
 `request_frame`, `stream_frames`, `end_stream`, `end_session` from the client and `frame_error` from the server; one envelope a frame
 on the media streams; the goodbye is a close, never a message.
 
@@ -267,19 +277,25 @@ Read from the code; the arrows are the messages above. The view's series opened 
 page                 view worker            view downloader          decoders            server
  │ View.boot ──────▶ (script loads)
  │ View.dial: link{port1} ─────────────────▶│
- │            start{config, want} ─────────▶│ init{port} ──────────▶│
- │            dial{url, hash} ─────────────▶│ pixel-port ×D (queued on port2)  ready ◀──│
+ │            start{config, want} ─────────▶│ init{port} ──────────▶│ (spawn, at start)
+ │                                           │ pixel-port ×D (queued on port2)  ready ◀──│
+ │            dial{url, hash} ─────────────▶│
  │                                           │ ═══ session, ?ask=fill:A-B ════════════════▶│
  │ new View: start{canvas, meta} ─▶│         │ started (queued on port2)
  │ connect{port2, sent} ──────────▶│ DownloaderClient hears pixel-port, started
  │ ◀─────────────────── reply{id} ─│ want{…} only if the store's misses differ from `sent`
- │ ◀────────────────── renderer ───│
+ │ ◀────────────────── renderer ───│ (renderer and the reply in either order)
  │                                  │         │ ◀══════ envelopes ═══════════════════════════│
  │                                  │         │ decode{index} ───────▶│
  │                                  │ ◀────────────── frame (pixel port) ──│  done ──▶│ (buffer to the ring)
  │                                  │ store.put; ack{index} ─▶│ (record forgotten)
  │ ◀─────── progress, shown ───────│         │ stream_frames{from,to} ════════════════════▶│ (the next run)
 ```
+
+*Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, m1). Was*: `dial{url, hash}` drawn on the line of `pixel-port ×D`, and `renderer` after `connect`'s reply.
+`spawn` posts each `pixel-port` when `start` boots the decoders (`downloader.js:762`), before the dial; and the view worker starts
+the painter in a `setTimeout` (`view-worker.js:93`) while `connect`'s reply waits for the port's queued `started`, so `renderer`
+and the reply have no fixed order.
 
 A jump outside what is held:
 
@@ -293,6 +309,33 @@ page            view worker                       view downloader               
  │              │                                    │ on the last ask's envelope head: stream_frames{rest} ═▶│
  │ ◀── shown{i} ── frame, ack as above (`waiting` is the exact path's alone)
 ```
+
+*Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, B1).* The diagram above is wrong after its second line: it was not read from `serveWant`. As the code
+sends it (`downloader.js` `serveWant`, `landed`, `ask`, `forgetEnded`; **measured** in order by
+`claude/work-ledger:docs/queue/MESSAGES-REVIEW-REVIEW/jump.mjs`, a fake transport, 40 frames, `askDepth` 4, a jump to 20 during the
+run 0-39: `jump-out.txt`):
+
+```
+page            view worker                       view downloader                         server
+ │ show{i} ───▶ │ controller.show → store.want
+ │              │ want{order from i, decodeFirst} ─▶│ setWant → serveWant: the run no longer serves the head:
+ │              │                                    │ its frames move to `ended`, `wanted` cleared
+ │              │                                    │ request_frame{i} ═══════════════════════▶│ the run ends at a frame
+ │              │                                    │ (only frames no record covers are asked, │ boundary; i served next
+ │              │                                    │  and the ended run's records still stand)│
+ │              │                                    │ ◀══ what was in flight, then i ══════════│
+ │              │                                    │ i's envelope head: ask's release → issueFill: `wanted` empty, nothing sent
+ │              │                                    │ i lands: forgetEnded (the ended run's late frames dropped), serveWant:
+ │              │                                    │  the unsent want ascends askDepth frames or more from its head:
+ │              │                                    │   stream_frames{that run} ════════════════════▶│
+ │              │                                    │  else request_frame, askDepth owed at a time,
+ │              │                                    │   one more on each landing, no run at all ═════▶│
+ │ ◀── shown{i} ── frame, ack as above (`waiting` is the exact path's alone)
+```
+
+The probe's two wants: ascending (keep-ahead's order toward +1), `ask 20 | head 20 | land 20 | run 21-39`; fill mode's alternating
+order (`wantFrom`, G 1), `ask 20` and then 37 more asks, never a run. `docs/ARCHITECTURE.md` §A jump says the same ("the remainder
+as a new run (or asks), once no ask is owed").
 
 The exact frame on *Lossless*:
 
@@ -317,6 +360,17 @@ page                    view worker               downloaders                   
  │ after CLOSE_DEADLINE_MS (1 s): the page terminates both downloader Workers
 ```
 
+*Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, m2).* `CALLS.close` returns at once (`DownloaderClient.close` posts `close` and returns nothing), so the
+reply is posted first and `closed` comes after it:
+
+```
+page                    view worker               downloaders                        server
+ │ close (call) ──────▶ │ client.close() ×2: close ──▶│ session.close() ═════════════════▶│ goodbye (INFO)
+ │ ◀──────── reply ─────│
+ │                      │ ◀──────────────── closed ────│ each consumer ends its port
+ │ after CLOSE_DEADLINE_MS (1 s): the page terminates both downloader Workers
+```
+
 ### 9.3 · Candidates
 
 What each deletes is read from the code at `95c78e0e9`; none is probed (no gate run on a deletion), so each count is **read**,
@@ -326,13 +380,13 @@ not a measured consequence. A capability the owner may not want kept is named, n
 | --- | --- | --- | --- | --- |
 | M1 | `tick` and the `posted` clock source | `View.tick`, the `tick` intent, `Cine`'s `posted` path and its tests | a page-driven cine, used by nothing | already D2's (§4), probed on `claude/api-v0-d2`; listed, not re-proposed |
 | M2 | `valueAt`, and the lab's calls behind one door | as §4 D2 V2 | none in the product | D2's, the owner reads the probe |
-| M3 | `end_stream` on the wire | `FodMsg::EndStream`, `Command::EndStream` and its planner arm, `forward`'s arm, the planner test `end_stream_stops_a_fill_before_the_next_frame` and `server.rs`'s `EndStream` test, `endStream()` in `frame-session.ts` (4 lines) and the WASM session (9 + 4), the contract's `cancellable` and `endStreamIsAPromise` clauses and `pushedFill`'s tail, `parse.ts`'s arm, `WIRE.md`'s row | ending a run without asking for anything: no product path does (the downloader ends a run only by its next ask or `stream_frames`); a client that sends it to a server without it would end its session | D1 named `endStream` as exposed (§3); a wire change, so the owner's; row 249's candidate 1 keeps `end_stream` as "still ends one", so it goes only if that design is not taken |
+| M3 | `end_stream` on the wire | `FodMsg::EndStream`, `Command::EndStream` and its planner arm, `forward`'s arm, the planner test `end_stream_stops_a_fill_before_the_next_frame` and `server.rs`'s `EndStream` test, `endStream()` in `frame-session.ts` (4 lines) and the WASM session (9 + 4), the contract's `cancellable` and `endStreamIsAPromise` clauses and `pushedFill`'s tail, `parse.ts`'s arm, `WIRE.md`'s row; *Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, m4)*: also the `endStream` stubs of the fakes, `client/view/window.test.mjs:41`, `lab/proposals/r3_arm.test.mjs:26` (and the `wake` line `r3_arm.sh` patches in), `client/transport/downloader.test.mjs` (ten), `wire.ts`'s `end_stream` op and `common/fod`'s round-trip test; `client/contract/fake-transport.ts` and `worker-fake.ts`, named by the review, have none (their `endStreams` is `serverClose`'s flag) | ending a run without asking for anything: no product path does (the downloader ends a run only by its next ask or `stream_frames`); a client that sends it to a server without it would end its session | D1 named `endStream` as exposed (§3); a wire change, so the owner's; row 249's candidate 1 keeps `end_stream` as "still ends one", so it goes only if that design is not taken |
 | M4 | `end_session` on the wire | `FodMsg::EndSession`, `Command::EndSession` and its arms; the window harness closes its connection instead; the server tests that end a loop with it rewritten to drop the sender | none: every shipped client ends by closing | a wire change, the owner's; `WIRE.md`'s "No client sends `end_session`" is true of the shipped clients only (the harness sends it) |
-| M5 | `resumed`, `recycled` and `stats()` | two kinds out, their consumer branches and arrays, `stats()` (its `closed`, `inFlight`, `exact` route counts and the two arrays): the downloader keeps the times and the route counts, and answers them in `metrics` | none in the product: only `Controller.ledger` and two `lab/av1/delivery` pages read `stats()`; they would await `metrics` | `recycled` lives as long as `recycleAtBytes` (§3: kept until an Apple device is checked) |
-| M6 | `cached` folded into `kept` | one kind out and `#cache`: a frame written and kept is `kept {indices: [i]}`, the write counts and `waitingPeak` ride the `metrics` answer | none | the mirror itself stays: `strip` is polled each animation frame, so a downloader round trip a poll would cost more than the messages it saves (**theory**) |
+| M5 | `resumed`, `recycled` and `stats()` | two kinds out, their consumer branches and arrays, `stats()` (its `closed`, `inFlight`, `exact` route counts and the two arrays): the downloader keeps the times and the route counts, and answers them in `metrics` | none in the product: only `Controller.ledger` and two `lab/av1/delivery` pages read `stats()`; they would await `metrics`. *Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, B2, m3)*: every reader §9.1's correction lists would await `metrics`: the ledger and `levers.js`, both delivery pages, the survival lab, the viewer check, the harness, the downloader-cost rig and the contract rigs. The route counts are **moved**, not kept: the consumer counts each frame's `route` and `exact` as it arrives on a pixel port, which never crosses the downloader, so the downloader would count them from the decoders' `done`. And `metrics()` on a closed client answers the consumer's own `cached` counts (`#ended`), which the visit report reads; moved into the downloader they would read zero once it has closed | `recycled` lives as long as `recycleAtBytes` (§3: kept until an Apple device is checked) |
+| M6 | `cached` folded into `kept` | one kind out and `#cache`: a frame written and kept is `kept {indices: [i]}`, the write counts and `waitingPeak` ride the `metrics` answer | none; *Corrected 2026-12-10 (MESSAGES-REVIEW-FIX, m3)*: the visit report's `cached` counts after a close, as M5's correction says, unless the consumer keeps the last answer | the mirror itself stays: `strip` is polled each animation frame, so a downloader round trip a poll would cost more than the messages it saves (**theory**) |
 | M7 | the controller's series branch | `refused`'s `i < 0` line: the consumer turns a −1 before `started` into `connect`'s rejection and drops one after it, and `onError` only ever names a frame (`#failOne`) | none: the series' failures reach the page through `connect`'s rejection and `View.#join`'s `unstarted` | one line and its comment; checked only by reading |
 | M8 | the paint worker's own protocol | `painter.js` (62 lines), the paint worker's `onmessage` (16 lines), the painter check rewritten to run the module in a worker of its own | the painter checked through the same message hop a page would use; the product has no such hop since the view worker | the check's channel, like D2's door: named, not recommended |
-| M9 | the wire's want (row 249, `WIRE.md` §Proposed) | in the client the run's rebuild: `asksInFlight`, the hold-and-release in `ask()`, `ended`, `forgetEnded`, the head callback through `requestFrame`; in the planner the end of a run on any message | **an ask that ends a run** goes, which is the capability the owner may not want kept; nothing a reader sees is lost | measured 2026-10-16 and 10-22 a trade-off (the gain was the send window's, `docs/client/evidence/ask-during-a-fill.md`); RANKED-DEEP-CAUSE and MODES-ONE-WINDOW are open on the same cost; a server change, the owner's |
+| M9 | the wire's want (row 249, `WIRE.md` §Proposed) | in the client the run's rebuild: `asksInFlight`, the hold-and-release in `ask()`, `ended`, `forgetEnded`, the head callback through `requestFrame`; in the planner the end of a run on any message. *Checked 2026-12-10 against §9.2's corrected jump (MESSAGES-REVIEW-FIX, B1)*: the list stands; on a jump the rebuild is `serveWant`'s `ended` and `forgetEnded`, the rest sent on the head's landing as one run or as asks; the hold-and-release and the head callback find `wanted` empty there and send nothing, and re-issue a run only for an ask that comes while a run's remainder stays wanted (`askFor`); which product path reaches that was not traced (**read**) | **an ask that ends a run** goes, which is the capability the owner may not want kept; nothing a reader sees is lost | measured 2026-10-16 and 10-22 a trade-off (the gain was the send window's, `docs/client/evidence/ask-during-a-fill.md`); RANKED-DEEP-CAUSE and MODES-ONE-WINDOW are open on the same cost; a server change, the owner's |
 | M10 | the fill's own messages | none of the wire's: `stream_frames` carries every run of the want, the head's included, so fill mode going (MODES-ONE-WINDOW) removes code in the controller's `wantFrom`, not a message | **fill mode** itself, the owner's question there | named so the two questions are not mixed |
 
 **Kept, with the reason the code shows.** `start` and `dial` as two messages (the decoders boot before the URL; measured a tie,
@@ -355,7 +409,8 @@ protocol, so it is yours, and `end_stream` stays if you take the one-queue desig
 `recycled`, `cached`) report things only the lab reads, and could ride the existing `metrics` answer. One line of the controller
 handles a case that can no longer arrive. The bigger question is not a message but a behaviour: today an ask for a slice ends the
 download in progress and the client rebuilds it; a server that kept one ordered queue would remove that rebuild from the client, and
-it was measured in October as a trade-off rather than a win. None of this was probed or timed: each count is from reading the code.
+it was measured in October as a trade-off rather than a win. *Corrected 2026-12-10 (MESSAGES-REVIEW-FIX)*: the rebuild waits for the
+asked slice to arrive, then asks for the rest, as one download if the rest runs upward from there, else a few slices at a time. None of this was probed or timed: each count is from reading the code.
 
 ## For the owner, in plain words
 
