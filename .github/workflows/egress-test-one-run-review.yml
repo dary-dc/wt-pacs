@@ -1,0 +1,31 @@
+# Temporary (EGRESS-TEST-ONE-RUN-REVIEW, a blind re-run): the test's new checks and their mutants on a GitHub-hosted runner, whose kernel has netem.
+name: egress-test-one-run
+on:
+  push:
+    branches: [claude/egress-test-one-run-review]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -r; flock --version; sudo bash lab/host/egress-profile_test.sh --can-run && echo can-run
+      - name: the fix passes every check, three times
+        run: for i in 1 2 3; do sudo bash lab/host/egress-test-one-run-check.sh lab/host || exit 1; done
+      - name: each mutant fails a check
+        run: |
+          set -u
+          mutate() {
+            rm -rf /tmp/m && cp -r lab/host /tmp/m && sed -i "$1" /tmp/m/egress-profile_test.sh
+            if diff -q lab/host/egress-profile_test.sh /tmp/m/egress-profile_test.sh >/dev/null; then echo "MUTANT NOT APPLIED: $2"; return 1; fi
+            if sudo bash lab/host/egress-test-one-run-check.sh /tmp/m > /tmp/m.log 2>&1; then echo "SURVIVED: $2"; cat /tmp/m.log; return 1; fi
+            echo "killed: $2: $(grep FAIL /tmp/m.log | cut -c1-300 | tr '\n' ' ')"
+          }
+          rc=0
+          mutate 's/^if \[\[ ${EGRESS_PROFILE_TEST_LOCK:-} != "$lock" \]\]; then/if false; then/' "no lock" || rc=1
+          mutate 's/flock -n -o -E 75/flock -n -E 75/' "children keep the lock" || rc=1
+          mutate 's/^if \[\[ -e \/run\/wt-pacs-egress-profile.pid \]\]; then/if false; then/' "no pid-file refusal" || rc=1
+          mutate 's/((status == 0)) || diagnose; //' "no printout on a lost route" || rc=1
+          exit $rc
