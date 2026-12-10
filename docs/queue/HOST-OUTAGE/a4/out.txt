@@ -1,0 +1,20 @@
+server: 0 rows, 0 sessions closed
+exact: not running
+server: 7 rows, 1 sessions closed
+exact: not running
+outage 0: 3 s, session 1051, profile exit 0, settled 395 ms after
+server: 42 rows, 2 sessions closed
+exact: not running
+outage 1: 300 s, session 1053, profile exit 0, settled 511 ms after
+server: 6 rows, 1 sessions closed
+exact: not running
+outage 2: 5 s, session 1054, profile exit 0, settled 433 ms after
+server: 41 rows, 2 sessions closed
+exact: not running
+outage 3: 60 s, session 1056, profile exit 0, settled 411 ms after
+server: 6 rows, 1 sessions closed
+exact: not running
+outage 4: 60 s, session 1057, profile exit 0, settled 607 ms after
+server: 6 rows, 1 sessions closed
+exact: not running
+outage 5: 5 s, session 1058, profile exit 0, settled 411 ms after

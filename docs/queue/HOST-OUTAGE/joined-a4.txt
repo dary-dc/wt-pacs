@@ -1,0 +1,12 @@
+n=0 L=3 applied=1796929874765 R=1796929877861 hit_session=1051 next_session_after_R=Nones
+   r0 visit [-8.4,6.3] rel R; fill 13033 err None gap 5708 [-3.2,2.5] have 5->15/15 counted=True resume-R(b)=2.5
+n=1 L=300 applied=1796929888567 R=1796930188661 hit_session=1053 next_session_after_R=Nones
+   r1 visit [-304.5,-246.8] rel R; fill None err frame: the session was lost and could not be re-dialled; asked again gap 625 [-300.9,-300.2] have 3->5/15 counted=True resume-R(b)=None
+n=2 L=5 applied=1796930214562 R=1796930219657 hit_session=1054 next_session_after_R=Nones
+   r4 visit [-9.6,5.8] rel R; fill 14036 err None gap 7782 [-5.1,2.7] have 5->15/15 counted=True resume-R(b)=2.7
+n=3 L=60 applied=1796930229848 R=1796930289956 hit_session=1056 next_session_after_R=Nones
+   r5 visit [-64.5,-7.0] rel R; fill None err frame: the session was lost and could not be re-dialled; asked again gap 596 [-61.0,-60.4] have 3->5/15 counted=True resume-R(b)=None
+n=4 L=60 applied=1796930298971 R=1796930359063 hit_session=1057 next_session_after_R=Nones
+   r6 visit [-76.1,-6.8] rel R; fill None err frame: the session was lost and could not be re-dialled; asked again gap 404 [-60.9,-60.5] have 3->5/15 counted=True resume-R(b)=None
+n=5 L=5 applied=1796930364485 R=1796930369656 hit_session=1058 next_session_after_R=Nones
+   r7 visit [-17.4,5.3] rel R; fill 13793 err None gap 8040 [-5.4,2.6] have 5->15/15 counted=True resume-R(b)=2.6
