@@ -115,8 +115,10 @@ def content(series, studies, out):
             data = mp4.read_bytes()
             (target / f"{sid}.mp4").write_bytes(data)
             samples = [{"end": end, "length": end - start, "sha256": sha(data[start:end])} for start, end in mp4_samples(data)]
+            described = Path(f"{mp4}.json")
             manifest["mp4"] = {"file": f"{sid}.mp4", "bytes": len(data), "sha256": sha(data), "samples": samples,
-                               "overFrames": len(data) - sum(s["length"] for s in samples)}
+                               "overFrames": len(data) - sum(s["length"] for s in samples),
+                               "codecs": json.loads(described.read_text())["codecs"] if described.exists() else None}
         (target / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
         manifests[sid] = manifest
     return manifests
