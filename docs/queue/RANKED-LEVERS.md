@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-10 20:38 UTC
-heartbeat: 2026-12-10 22:02 UTC
+heartbeat: 2026-12-10 22:04 UTC
 by: qHTyFV4j
-outputs: claude/ranked-deep-cause 4b072b903 (run.mjs: arms PB, AWB, cell K, the page left before the browser closes; levers.py); rows to lab/ranked-deep-cause/rows-levers-1210.jsonl
+outputs: claude/ranked-deep-cause e01d4b480 (docs/adr/stream-shape.md §The levers after a jump, on the five relay forms, and two dated corrections in §Why ranked streams cost; docs/lines/release.md; lab/ranked-deep-cause: run.mjs (arms PB, AWB, cell K, the page left before the browser closes), levers.py, rows-levers-1210.jsonl (525 visits), levers-1210.txt); no PR (none named), not merged; product code untouched; gate not run (lab and docs: check_links 0 unresolved, comment budget ok, session_test green)
 ## Resume
+2026-12-10 22:04 UTC: done. Nothing to resume.
 2026-12-10 22:02 UTC: 525 rows pushed (claude/ranked-deep-cause d9f49d082); the run continues.
 2026-12-10 21:52 UTC: 474 rows pushed (claude/ranked-deep-cause 9d91468a8); the run continues.
 2026-12-10 21:42 UTC: 395 rows pushed (claude/ranked-deep-cause cf89ad82e); the run continues.
@@ -67,3 +68,37 @@ arm reported beside it: frames begun ahead, tx, lost, relay overflow.
 
 **Never claimed here**: a real link, a phone, a radio, hardware decode, the lab host; one DBT volume; the container's
 userspace relay and its CPU.
+
+## Result
+
+1. **The rule that follows the link (*measured*, by the rule written before the rows)**: AB, ranked streams under `bbr`,
+   costs against P in none of 30 readings (5 forms x J1, J3, K x fill, jump) and helps in 18 (4 provisional): DEEP18 fill
+   x0.64, x0.71, x0.65, jump x0.22-0.38; LOSS fill x0.16-0.24; LTE x0.26-0.63. AW costs nowhere, helps 14; AWB helps 18,
+   costs once; A costs twice (DEEP18 fill x1.074, x1.081, §Asks first's cost now firm); PB costs once.
+2. **Prediction refuted**: `bbr` on the release alone (PB/P) barely moves DEEP18's fill (x0.978, x0.989) while on ranks
+   (AB/A) it gives x0.59-0.67: ranks skip the server's send buffer, `bbr` shortens the router's queue; they pay together.
+3. **W (send window at cwnd) is not the rule**: helps A only behind the 800 ms FIFO; costs under bursty loss (LOSS K fill
+   x1.27, jump x2.06) and on top of `bbr` in all three DEEP18 cells (predicted a tie: refuted, cause unread).
+4. **Trade-offs of AB**: on the shallow lossy queue `bbr` overflows it (LOSS J3 AB 25.9 MB sent, 11.1 lost; P 14.4, 0.16);
+   quinn marks its BBR "Experimental! Use at your own risk."; ranked arms alone failed 7 of 120 visits on LTE and LOSS
+   ("frame N of its group did not decode"; P, AA, PB 0 of 90), cause unread.
+5. CLEAN and DEEP103 tie everywhere: the container's client (software decode, ~30 Mbit/s fill) bounds them, not the link.
+6. A stream reset of frames that left the want: theory gives it a chance, not built (the server knows the want only as
+   ranges; a design of its own). Under Cubic on LTE/LOSS A and AW send less than P: DEEP18's "every byte crossed" is its own.
+7. Fixtures and limits: `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8); the userspace relay's
+   five forms; one 4-vCPU container, headless Chromium, software decode; 5 rounds Williams, 525 visits, 31 void (timings
+   from kept), 7 failed (left out); the rig change (page left before close) applied to every arm. No phone, no real link.
+8. **Owner** (a trade-off, so brought, not adopted): whether ranked streams under `bbr` go forward as the release's
+   candidate, given (4). Proposed rows for the next queue, not appended: the ranked-only decode failure's cause; AB
+   against P on the lab host over the PROFILES-OF-INTEREST profiles; a design for resetting streams that left the want.
+
+*For the owner:* when you jump, the frames you now want wait in two queues. The first is inside our server: it has
+already handed several megabytes of the old position's frames to the transport library. The second is in the network's
+router, which a default (Cubic) sender fills until it overflows. Giving each frame its own stream with a rank lets the
+jump's frames skip the server's queue; the BBR sender keeps the router's queue short. Measured on the relay, either alone
+helps little on a deep router queue (the release under BBR: fill x0.98), but together they cut the wait after a jump to
+a quarter or a third and the fill by a third, and never lose to the release on any of the five link shapes. Holding the
+server's queue to the congestion window (W) sounded like the gentler rule, but it hurts on lossy links and on top of
+BBR. Before adopting the pair: BBR sends a lot of lost data into a shallow lossy queue, quinn calls its BBR experimental,
+and seven visits with ranked streams failed to decode a frame on the lossy links, which the release never did. The
+fast links say nothing here: this container's decoding was the limit there.
