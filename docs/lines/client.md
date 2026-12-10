@@ -49,6 +49,9 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   the default's and the window's decode sets differ on 37 of 168 inputs, so exactness needs one branch on K = 0 until O5
   decides the shape; D = 1 with K > 0 keeps nothing at g = 1 (goodput timed on runs only). Owed: O1 on today's wire and
   ranked streams under `bbr`, O2, O4, O5, O6 (only for K > 0 under low data); O3 retired. Review: VIEW-DK-DESIGN-REVIEW.
+  *Reviewed 2026-12-10 (VIEW-DK-DESIGN-REVIEW, blind): one blocker, the `window` preset is not today's where the series fits
+  the memory window (`#keepAhead` needs `budget < n`; every ultrasound fixture), closed by K clamped to n − D; D = 1 returns [c]
+  whatever K, so §14.3's D = 1, K > 0 keeps nothing; the fix is VIEW-DK-DESIGN-FIX.*
 
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
