@@ -30,6 +30,6 @@ expecting HTTP/3 to stall less because each of its downloads is independent. The
 both protocols, so a lost packet holds up the page in both, and the test cannot show that difference. I looked at making the server
 send them side by side with its rate limit, but that limit works in whole seconds: all sixteen would burst together once a second and
 sit idle in between, which looks like a stall in both protocols. So the plan now says plainly that this part of HTTP/3's advantage is
-not tested here, and predicts the sixteen-frame cell from how the server really sends (about the same stalls in both). The other
+not tested here, and predicts the sixteen-frame cell from how the server really sends (about the same stalls in both). *Corrected 2026-12-10 22:57 UTC (H2-ARM-BUILD, by H2-ARM-DESIGN-FIX-REVIEW M1; the sentence kept): not the same: nginx re-sends a lost HTTP/3 packet only after what it has already queued, so HTTP/3 will likely stall longer in that cell, for nginx's reason, not the protocol's; §8.1.1 now predicts HTTP/2 ÷ HTTP/3 stall ×0.2-0.9.* The other
 corrections are small: each side's connection setup is checked on its own, a quote is fixed, and one kernel setting is printed.
 Nothing is measured yet; nothing for you to decide.
