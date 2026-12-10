@@ -4,7 +4,7 @@ heartbeat: 2026-12-10 18:02 UTC
 by: rn9LDM7G
 outputs: findings here; docs/queue/MESSAGES-REVIEW-REVIEW/jump.mjs and jump-out.txt (the probe of B1); fix rows MESSAGES-REVIEW-FIX and MESSAGES-REVIEW-FIX-REVIEW appended to docs/queue-client-2026-12-09.md; nothing pushed to claude/messages-review, nothing merged
 ## Resume
-2026-12-10 18:04 UTC: claimed (queue-client-2026-12-09.md; queue-2026-12-09.md: HOST-OUTAGE and RANKED-DEEP-CAUSE running, H3-/TCP- rows not before 18:30; MODES-ONE-WINDOW-FIX-REVIEW's input finished 17:57, under 20 minutes).
+2026-12-10 17:58 UTC: claimed (queue-client-2026-12-09.md; queue-2026-12-09.md: HOST-OUTAGE and RANKED-DEEP-CAUSE running, H3-/TCP- rows not before 18:30; MODES-ONE-WINDOW-FIX-REVIEW's input finished 17:57, under 20 minutes).
 2026-12-10 18:02 UTC: done. Read blind: every message set listed from the code first (view.js, view-worker.js, consumer.js, downloader.js command and toConsumer, decoder.js, paint-worker.js, painter.js, the TS session, server.rs forward), then §9 of claude/messages-review ffe73644c against it. Release tip 95c78e0e9 unchanged since the row read it. Nothing to resume; next: MESSAGES-REVIEW-FIX.
 ## Result
 
