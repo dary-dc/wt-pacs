@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-10 20:43 UTC
-heartbeat: 2026-12-10 20:41 UTC
-by: KogNZm9L
+heartbeat: 2026-12-10 21:45 UTC
+by: gnJkXWTV
 outputs: (none yet; the protocol below, written before any row)
 ## Resume
+2026-12-10 21:45 UTC: **resumed by gnJkXWTV** (stalled: heartbeat 20:41). HOST-LOCK still held by PHONE-ROUND-SITTING-CELLULAR, heartbeat 21:32 (live): waiting, nothing run against the host; the heartbeat kept here so the row reads running while it waits.
 2026-12-10 20:41 UTC: **waiting for HOST-LOCK**, held since 20:39 by PHONE-ROUND-SITTING-CELLULAR (the owner's local phone sitting; `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`). Nothing run against the host by this row. An error recorded: at 20:44 this row wrote its name over that hold (`2f19957d7`, the claim's rebase had brought the sitting's hold in after the lock was read); restored at `ab2aae738` within two minutes, before any job. Nothing ran in between.
 **Next, for whoever resumes (stalled when this heartbeat is 60 minutes old)**: re-read `docs/queue/HOST-LOCK.md` *after* `git pull --rebase`; take it only when it reads `(free)` or its heartbeat is 60 minutes old (said so in the file); never over a phone sitting with a live heartbeat. Then:
 1. Check the deploy (`origin/lab-host/results`, the newest `*deploy*` result's `out.txt`): R and W exist only in the `-stats` image (`lab-levers`). H3-ASK-FILL-RUN left `621caeaa5` host **without** stats (job `20261210-1943-h3af-deploy`). If the newest deploy is not `stats`, ask `lab-host/jobs` `jobs/<YYYYMMDD-HHMM>-askql-deploy.json` = `{"commit": "621caeaa51c0afa522737e9ac63001de90f5c0bd", "script": "deploy.sh", "args": ["621caeaa51c0afa522737e9ac63001de90f5c0bd", "host", "stats"], "timeout_s": 900}` and wait for its answer (exit 0, `-stats` digest).
