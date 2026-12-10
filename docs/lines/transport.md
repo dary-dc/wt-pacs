@@ -112,6 +112,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   ways, the WebSocket and `fetch()` over HTTP/2, for T6; (3) G, our quinn behind a GET, which splits H3-HOST-RUN's S lead into
   stack or shape and carries the `priority` hint (a UDP port for it is needed first). The first group, (1) and (2), needs no
   server build; its rows wait for the plan's review (TRANSFER-ARMS-PLAN-REVIEW).
+  *Reviewed 2026-12-10 (TRANSFER-ARMS-PLAN-REVIEW):* no blocker; every ruled-out quote checked against its source, no way of
+  the survey dropped; one major (the K and g variations need C2f and a clean fill in their own rounds) and eight minors, carried
+  into the briefs of the first group, now queued (H3-ASK-FILL-BUILD, TCP-WAYS-BUILD, each with its review, run and run review),
+  `claude/work-ledger:docs/queue/TRANSFER-ARMS-PLAN-REVIEW.md`.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
