@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, the two ultrasound paths' seam 2026-12-10, element scroll survey 2026-12-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, the two ultrasound paths' seam 2026-12-10 (reviewed), element scroll survey 2026-12-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -234,7 +234,9 @@ Reviewed 2026-12-09 (VIEW-DECISION-UPDATE-REVIEW, blind, no blocker): every new 
 
 **The two ultrasound paths' seam** (US-PATHS-SEAM, 2026-12-10, an inventory, nothing moved): [`docs/queue/US-PATHS-SEAM.md`](../queue/US-PATHS-SEAM.md).
 The element branch shares the server, the bytes, the page and the exact frame with our path and owns ≈ 415 lines; ours owns ≈ 500 lines of AV1 decode and the window;
-the element is carried inside our view's code (≈ 80 lines), and the three branches conflict with the release today. Review owed.
+the element is carried inside our view's code (≈ 80 lines), and the three branches conflict with the release today. Reviewed 2026-12-10
+([`docs/queue/US-PATHS-SEAM-REVIEW.md`](../queue/US-PATHS-SEAM-REVIEW.md)): sizes right, no blocker; three corrections: the page ↔ path seam must hold
+the dial before the metadata (the element forgoes it today), the WASM carrier was left out, and the metadata's `sequenceHeader` is written by a lab tool, read by the element only.
 
 `docs/av1/` (`payload-format.md`, `MAINBASE.md`, `queue.md`), `docs/decode/README.md`, `docs/FIXTURES.md`,
 `docs/transport/`, `docs/adr/disk-access.md`, `lab/`; branches `claude/av1-unified-mainbase`,
