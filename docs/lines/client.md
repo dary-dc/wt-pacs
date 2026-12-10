@@ -55,6 +55,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   *Fixed 2026-12-10 (VIEW-DK-DESIGN-FIX, in place): K clamped to n − D, so the window preset is the default where the
   series fits its window; at D = 1 the keep part follows `[c]`; `lab/view-dk/dk-exact.mjs`: 0 of 5 472 inputs differ from
   today at a window of two frames or more, 215 at one frame (no fixture); `hooks.js` in the move list. Review: VIEW-DK-DESIGN-FIX-REVIEW.*
+  *Re-reviewed 2026-12-10 (VIEW-DK-DESIGN-FIX-REVIEW, a session that wrote none of it): B1, M1, m1, m2 and n1 closed; both
+  scripts reproduced byte for byte on `62a084283`; the M1 branch's mutant keeps 0 frames at D = 1 and is caught; no blocker.*
 
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
