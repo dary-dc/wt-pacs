@@ -517,3 +517,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: API-V0-GATHER-REVIEW (appended now).
 * At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. Both open queue files close 12-11 23:59.
 * Changed: API-V0-GATHER-REVIEW appended beside API-V0-GATHER in `docs/queue-client-2026-12-09.md`. Nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-10 11:55 UTC
+* Done since 09:55: API-V0-GATHER-REVIEW (10:45, no blocker): the merge `13e9682b3` equal in tree to `claude/api-v0-d3` `8e56854ea`, `ca06f5d4d` and `71a3c6d7e` true against the code; gate steps 1-61 OK on `71a3c6d7e`, step 62 re-run through a mirror (docker.io 429), bytes equal.
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. `claude/release-v0` still `71a3c6d7e`. No new PR.
+* Ready for the next release: `claude/release-v0` at `71a3c6d7e`, reviewed, no blocker; PR 509 into `main` waits for the owner's word. For the owner: PR 513 (`claude/api-v0-candidates`, B2), the probes `claude/api-v0-d2`, `claude/single-series-probe`; `claude/host-iw-real`, `-ask-queue`, `-cc-policer`, `claude/element-codec-cpu` reviewed, no gather queued.
+* Running: none since 10:45; nothing stalled. HOST-LOCK free since 12-09 14:22.
+* Due, unclaimed: none; every row of both open queue files is done but HOST-OUTAGE and API-V0-CANDIDATES (both `blocked`).
+* At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. Both open queue files close 12-11 23:59.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
