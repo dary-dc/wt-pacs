@@ -1,0 +1,11 @@
+# run4.txt
+C0           n  2  S÷W−1 +108.3% [+55.6%, +161.0%]  m 68.1%  void S 0 W 0  not decided
+C1f          n  2  S÷W−1 +149.0% [+16.1%, +281.8%]  m 48.5%  void S 0 W 0  not decided
+C1e          n  2  S÷W−1 +514.0% [+485.5%, +542.5%] m 48.5%  void S 0 W 0  S worse
+C1x          n  2  S÷W−1 +105.2% [+66.7%, +143.7%]  m 68.1%  void S 0 W 0  not decided
+C2r          n  2  S÷W−1 +38.7% [+31.3%, +46.2%]    m 68.1%  void S 0 W 0  tie
+C2r frame 0  n  2  S÷W−1 +174.2% [+125.0%, +223.5%] m 25.0%  void S 0 W 0  S worse
+C2f          n  2  S÷W−1 +505.0% [+450.6%, +559.3%] m 68.1%  void S 0 W 0  S worse
+C2f frame 0  n  2  S÷W−1 +1177.3% [+1066.6%, +1288.1%] m 25.0%  void S 0 W 0  S worse
+C2a          n  2  S÷W−1 +167.2% [+89.5%, +245.0%]  m 68.1%  void S 0 W 0  S worse
+HTTP/3 delivery from a browser does worse on this path (1 runs)
