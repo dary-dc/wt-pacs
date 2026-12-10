@@ -421,8 +421,9 @@ before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-p
   it remembers the refusal; that first frame's decode time includes the attempt (not measured), and the overlay
   shows the same refusal on every frame after it.
 
-`DownloaderClient.connect(url, certHash, opts)` takes `opts.fill` — the first fill's indices, sent
-in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
+`DownloaderClient.connect(url, certHash, opts)` passes on only the keys `consumer.js` lists in `PRODUCT_KEYS` and
+`LAB_KEYS`, each with its unit, and refuses any other by name (`docs/design/api-v0.md` §5). `opts.want` is the first want's
+indices, sent in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides

@@ -271,8 +271,9 @@ async function dialEarly({ url, meta: m }) {
 }
 /** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
 async function startOf(m, url, file, levels) {
-  const decoder = options.decoder ?? (m.codec === "av1"
-    ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
+  const { refuseWebCodecs, ...forDownloader } = options;
+  const decoder = forDownloader.decoder ?? (m.codec === "av1"
+    ? { codec: "av1", refuseWebCodecs, ...(await builds.dav1d) }
     : { ...(await builds.openjph), levels });
   const n = m.frameCount;
   // By entry: a level series' level pictures have none, its wholes their frame's.
@@ -286,7 +287,7 @@ async function startOf(m, url, file, levels) {
     ...(levels && { levels }),
     cache: cacheOf(url, m),
     keepAhead,
-    ...options,
+    ...forDownloader,
     decoder,
     // What the page dials with: the view worker's first want, unless window v0 shapes it.
     firstWant: !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(m), m.lossy?.g) : undefined,
