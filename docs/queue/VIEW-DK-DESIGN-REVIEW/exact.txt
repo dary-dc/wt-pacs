@@ -1,0 +1,10 @@
+inputs 5472
+window w=1 g1 102 {"n":2,"w":1,"c":0,"toward":0,"today":[2,1],"proposed":[1,1]}
+window w>=n g1 101 {"n":2,"w":2,"c":0,"toward":0,"today":[2,2],"proposed":[2,2]}
+default w=1 g8 102 {"n":2,"w":1,"c":0,"toward":0,"today":[2,2],"proposed":[1,1]}
+window w=1 g8 102 {"n":2,"w":1,"c":0,"toward":0,"today":[2,2],"proposed":[1,1]}
+window w>=n g8 264 {"n":2,"w":2,"c":1,"toward":0,"today":[2,2],"proposed":[2,2]}
+window n64 w300 g1 c25 toward1: today decode 64 order 25,26,24,27,23,28,22,29... ; proposed decode 64 order 25,26,27,28,29,30,31,32...
+window n64 w300 g8 c25 toward0: today decode 64 order 25,26,24,27,23,28,22,29... ; proposed decode 64 order 24,25,26,27,28,29,30,31...
+window n50 w50 g8 c0 toward0: today decode 50 order 0,1,2,3,4,5,6,7... ; proposed decode 48 order 0,1,2,3,4,5,6,7...
+with K clamped to n - D, w >= 2: mismatches 0
