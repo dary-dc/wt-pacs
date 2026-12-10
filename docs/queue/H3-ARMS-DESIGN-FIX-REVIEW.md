@@ -8,7 +8,7 @@ outputs: findings in this file; docs/lines/transport.md on claude/h3-arms-design
 ## Sources checked (2026-12-10, this session)
 
 * Chromium at tag `141.0.7390.37` (raw files from the public chromium/chromium mirror), verbatim:
-  * `services/network/public/cpp/network_switches.cc`: "// Enables saving net log events to a file. If a value is given, it used as the" / "const char kLogNetLog[] = \"log-net-log\";". Confirmed.
+  * `services/network/public/cpp/network_switches.cc`: "// Enables saving net log events to a file. If a value is given, it used as the" / "const char kLogNetLog[] = "log-net-log";". Confirmed.
   * `net/log/net_log_event_type_list.h`: "// Identifies the NetLogSource() for the QuicSession that handled the stream." / "EVENT_TYPE(HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION)"; "// Logs the protocol negotiated with the server." / "EVENT_TYPE(HTTP_STREAM_REQUEST_PROTO)". Confirmed.
   * `net/quic/quic_http_stream.cc` lines 94-96: "stream_net_log.AddEventReferencingSource( NetLogEventType::HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION, quic_session()->net_log().source());", and `net/http/http_network_transaction.cc` line 1230: "stream_->InitializeStream(can_send_early_data_, priority_, net_log_," — so the event lands on the request's own net-log source, whichever pool made the session. Confirmed: the fix's net-log route works.
   * `net/http/http_stream_factory_job.cc` lines 967-968: "negotiated_protocol_ = connection_->socket()->GetNegotiatedProtocol();" / "net_log_.AddEvent(NetLogEventType::HTTP_STREAM_REQUEST_PROTO, [&] {" — emitted on the Job's source, from a TCP/TLS socket's ALPN. See m-b.
