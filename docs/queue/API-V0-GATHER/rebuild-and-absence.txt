@@ -1,0 +1,9 @@
+# the gate's failed step (docker.io pull of the pinned debian digest: 'unexpected stat') re-run by hand, 2026-12-10 08:41 UTC, as API-V0-GATHER-EARLY-REVIEW did:
+docker pull mirror.gcr.io/library/debian@sha256:7c7b2c96...  # the digest pins.sh names; pins.sh line 3 pointed at mirror.gcr.io locally, reverted after
+-> rebuilt to the committed bytes
+Updated 1 path from the index
+
+# the three absence checks after it:
+client/scripts/check_telemetry_absent.sh -> OK: no telemetry surface in default client artifacts (exit 0)
+server/scripts/check_telemetry_absent.sh -> OK: no telemetry symbols, no lab controller and no lab lever in default build (exit 0)
+scripts/check_lab_absent.sh -> OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate (exit 0)
