@@ -622,6 +622,49 @@ protocol's. *Corrected 2026-12-10 (H2-ARM-DESIGN-FIX, B1): K2's stall is each st
 nginx path is told an order here); an ask during a running fill under HTTP/2 (§8.2's H3-ASK-FILL has S's); BBRv3; TCP Fast
 Open or 0-RTT; a host-wide controller change; the profiles' realism past their sources (§10).
 
+**Built 2026-12-10 (H2-ARM-BUILD, `claude/h2-arm-build`; nothing timed, nothing run against the host).** What the run
+takes, and where it differs from the text above:
+
+* *The host's job*, `lab/host/h2.sh warm_s=<s> <profile>=<slot_s>... <series>...` (`h2.py`): S's nginx for the whole job
+  (§8.1's config, the log adding each request's peer and `$ssl_protocol` for SC1), and for each profile a segment: the
+  profile applied, a warm-up in which the runner's address is the one peer nginx logs (any other peer, an IPv6 one, or none
+  stops the run, exit 5), then the blocks in the order above, each switching W's servers (`arms.py`'s `Deploy`, `--congestion
+  bbr` in bbr blocks), H's route (the helper's new `route-bbr`, below) and, around the stock blocks, S's config (nginx
+  reloaded); a switch log (`switch.jsonl`: segment, profile, block, kind, start, end, W's command, the kernel's
+  `tcp_available_congestion_control`), H's sockets on 4434 every 200 ms (`ss.jsonl`: controller, `rtt`, `minrtt`, the peer
+  only "runner" or "other"), each segment's qdisc counters, and the access log with every peer written as runner or other.
+  It prints the host's TCP settings (`tcp_no_ssthresh_metrics_save` among them), the default device's root qdisc, and S's
+  first flight read once over TCP 4434 (the TLS 1.3 handshake's bytes up to the server's Finished, record headers included;
+  QUIC carries the same messages, so it is read against RFC 9000 §8.1's three times the client's Initial). A plan over
+  3 300 s (each block allowed 60 s for W's switch) is refused: the runner's timeout is 3 600 s, so the core is several jobs.
+  The job serves `/h3/segment.json` (segment, profile, block kind) for the client.
+* *The helper* gains `route-bbr <ipv4> <deadline_s>` and `route-clear` ([`../design/lab-host.md`](../design/lab-host.md)
+  §10): one route, `proto 122`, `congctl lock bbr`, only to an address the host reaches by its default route, removed by
+  its own deadline. Tested in two network namespaces on a GitHub-hosted runner (kernel's BBR loaded on first use: the runner
+  listed `reno cubic` before; the routed peer's accepted socket `bbr`, another peer's `cubic`), 5 of 6 mutants killed, the
+  survivor a loopback clause the route check already covers, dropped (`claude/work-ledger:docs/queue/H2-ARM-BUILD/`).
+* *The client*, `lab/net-client/h3.mjs` with `"cells": ["K0", "K1", "K2", "K3"]`: arms W, S, H and HH (H′), H and HH from
+  §8.2's QUIC-less browser. K0: S and H each a cold context and one GET of `/h3/k0.bin` (1 200 B), read from Resource Timing
+  (`fetchStart` → `responseEnd`, `connectStart` → `connectEnd`); W's `new WebTransport` → `ready` beside. K1 and K3 are
+  C1f's and C2r's readings, unchanged. K2: `usb_cine`'s frames 0-15, sixteen `fetch()`es together, every chunk's arrival kept
+  (`arrivals`, ms after the ask) for the reader's stall; W's K2 the same frames as one fill. K3 is skipped where the job's
+  `segment.json` names a profile other than `clean-40`, `deep-18` or none, or a stock block. SC6's HTTP/2 windows come from
+  one GET in a QUIC-less browser writing the net log, before the rounds (`h2Session` in the settings line). A page check of
+  K2's page function on loopback (HTTP/1.1, sixteen 77.6 kB bodies) returned every hash right and two chunks a body.
+* *The reader*, `lab/net-client/h2_read.py JOB_DIR,ROWS ...`: each check placed in the block that served it, 1 s clear of
+  its ends (the two clocks' offset), as `assign.py` does; K2's stall is the sum of the gaps between arrivals longer than half
+  the segment's RTT (the median `minrtt` of the runner's H sockets); SC1-SC6 as above, each voiding what it says (SC2, SC3,
+  SC4 the segment; SC5 every bbr reading of the run; SC6's windows H's K1-K3, its ssthresh H's K0-K2; SC1's TLS version every
+  H ÷ S); then H ÷ S in cubic blocks by round, its floor 2 % or K1's HH ÷ H interval; each arm's bbr ÷ cubic (each ÷ S of its
+  round, medians of the two sets, both resampled) beside S's own bbr ÷ cubic as its A/A; S-stock ÷ S (each ÷ W of its round).
+  A K2 stall of none has no ratio: a round whose S stall is 0 is left out of H ÷ S, and a bbr ÷ cubic whose base holds a 0 is
+  not read, so where both stalls are near 0, as predicted clean, the stall gives no verdict.
+* *Tests*: `lab/host/h2_test.py`, `lab/net-client/h2_read_test.py`, the K cases of `lab/net-client/h3.test.mjs`, in the
+  gate; 11, 14 and 8 mutants, all killed (`claude/work-ledger:docs/queue/H2-ARM-BUILD/`). The lab steps of the gate pass but
+  two client-telemetry ones whose files are not on this branch; the whole gate not run here (no WASM toolchain).
+* *For the run*: the coordinator reinstalls the helper from this branch's reviewed commit (its `route-bbr`), as §10 says. Not
+  built: W's K0 reads the dial only (no verdict, as the table says); SC4's `far-40` bound needs `clean-40` in the same run.
+
 ### 8.2 · Every way a page can receive a series and an exact frame (survey, 2026-12-10)
 
 *Survey by TRANSFER-OPTIONS, 2026-12-10, for the owner's ask that day: understand every way the browser can receive our data

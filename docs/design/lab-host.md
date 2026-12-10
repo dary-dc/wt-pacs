@@ -453,7 +453,12 @@ loss and `limit` count datagrams and TCP segments, as §4's forms assume.
 **The privilege, and why this one.** A qdisc needs `CAP_NET_ADMIN`. `labrun` gets one `sudo` line for one root-owned file,
 `/usr/local/sbin/wt-pacs-egress-profile`, a copy of `lab/host/egress-profile` at a reviewed commit, installed by the
 coordinator. It takes `apply <profile> <deadline_s>` (the names above, a deadline of 1 to 3 700 s), `clear` and `show`,
-and changes only the root qdisc of the default route's device. A job cannot change what runs as root through it: the copy is
+and changes only the root qdisc of the default route's device. *Added 2026-12-10 (H2-ARM-BUILD):* `route-bbr <ipv4>
+<deadline_s>` and `route-clear`, for [`../transport/delivery-prior-art.md`](../transport/delivery-prior-art.md) §8.1.1's
+BBR blocks: one route at a time to one IPv4 address that the host reaches by its default route (so no local, container or
+connected address is rerouted), `proto 122` and `congctl lock bbr`, so TCP to that peer alone uses BBR; removed by its own
+deadline as a profile is, by `route-clear`, and never by `clear`. The installed copy needs reinstalling from the reviewed
+commit before a job uses the verb. A job cannot change what runs as root through it: the copy is
 root's, and a newer helper is installed again by hand. Not chosen: `CAP_NET_ADMIN` on `labrun` or a capability on `tc`
 (every interface and qdisc, and the rest of netlink); the docker group, which `labrun` is in and which is root already (§4),
 so `docker run --network host --cap-add NET_ADMIN` would need no change on the host, but leans on the privilege the
