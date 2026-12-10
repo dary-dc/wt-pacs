@@ -372,6 +372,142 @@ about 53 Mbit/s or outside the runners' regions; an ask during a running fill; s
 on a phone (its decode is the runner's software one). The runner is a GitHub-hosted `ubuntu-24.04` (4 vCPU, `rmem_max`
 1 MiB, software decode), Chromium `141.0.7390.37`; the host two vCPUs and about 1 GB, both servers on it at once.
 
+### 8.2 · Every way a page can receive a series and an exact frame (survey, 2026-12-10)
+
+*Survey by TRANSFER-OPTIONS, 2026-12-10, for the owner's ask that day: understand every way the browser can receive our data
+before building on one. Nothing built or timed. Sources were read on 2026-12-10 and are quoted in the list below the table.
+Each claim is labelled **source** (quoted), **theory** (reasoned from the sources or the mechanism), **measured** (with a link)
+or **unconfirmed**.* Two columns name an arm: **S** is a stock HTTP/3 server (nginx, §8.1) serving files, and **G** is a GET
+path on our own QUIC endpoint (§8). A dash means that way needs neither.
+
+| way | who orders the bytes | how an ask jumps a running fill | dial, reconnect | migration | TCP fallback | caching | server | ships (BCD) | arm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **WebTransport** (today) | the server, one shared stream | the server puts the ask first | a dedicated connection every time, 3.03 round trips, never resumed | none in Chromium's client | ours, the WebSocket | ours (OPFS, `cache.js`) | ours | Chrome 97, Firefox 114, Safari 26.4 | — (W) |
+| **`fetch()`, one GET a frame** | the client, by when it asks; the server only through RFC 9218 urgency, which is advisory | a new GET shares the path with the GETs in flight, or the fill's GETs are aborted | the page's pooled connection; 0-RTT for a GET on a resumed one | Chromium's pooled session | automatic, HTTP/2 | the HTTP cache, a URL a frame | S (a file a frame) or G | `fetch` everywhere | S (C2f) |
+| **`fetch()`, one GET whose body streams a fill** | the server's response: the file's order from S, any order from G | abort and re-ask from where the fill stopped, or a second GET beside it | as above | as above | as above | one URL for the whole fill | S (one file) or G | `Response.body`: Chrome 43, Firefox 65, Safari 10.1 | S (C1f, C2r) |
+| **`Range` requests** | the client picks each byte span; each span arrives in file order | a new ranged GET, as one GET a frame | as above | as above | as above | 206 cannot enter the Cache API | S | everywhere | S (C2r) |
+| **The media element's own loading** (`src` set to a URL) | the browser: which ranges, when, and when it stops | the page has no say; a seek makes the browser pick a range | as above | as above | as above | the browser's media cache | S | everywhere; the codec decides | S (C1e) |
+| **Media Source Extensions fed by `fetch()`** | the client, which appends what it fetched | as one GET a frame | as above | as above | as above | as above | S or G | iPhone only through `ManagedMediaSource` (iOS 17.1) | none: the same wire as `fetch()` |
+| **A service worker with the Cache API**, over any `fetch()` way | the way it wraps | the way it wraps | the way it wraps | the way it wraps | the way it wraps | a disk copy the page controls; no 206 | the way it wraps | Chrome 40, Firefox 44, Safari 11.1 | none: a layer, not a wire |
+| **WebSocket** | the server, one ordered TCP byte stream | the server puts the ask first, behind what TCP already holds | a TCP and TLS dial | none | it is TCP | ours | ours (`--websocket`, built, off) | everywhere | none here; its own row |
+| **WebRTC data channel** | the server, per SCTP stream, ordered or not | another SCTP stream; large messages hold the association without interleaving | ICE, DTLS and SCTP set-up, with signalling | none (an ICE restart re-dials) | none (a TURN relay over TCP is the nearest) | none | a WebRTC stack on the server | Chrome 24, Firefox 22, Safari 11 | none |
+| **Media over QUIC** | the publisher and subscriber priorities | a higher-priority subscription | WebTransport's dial, in a browser | WebTransport's | none | relays | an MOQT server or relay | none: a protocol carried over WebTransport | none |
+
+**Left out**, each with its reason: server-sent events (`EventSource`) carry text only ("Streams must be decoded using the UTF-8
+decode algorithm", **source** [T7]), so a coded frame would grow by an encoding such as base64 (a third more, **theory**). WebRTC
+media tracks are lossy by design (**theory**), and the final image is exact. `WebSocketStream` is the WebSocket row with read
+backpressure. It is in Chrome 124 only (**source** [T3]).
+
+**WebTransport, today's way.** The page opens a dedicated session, and the server writes a series down one shared stream in an
+order it chooses. An ask from the page jumps the fill because the server writes the ask first ([`../WIRE.md`](../WIRE.md)).
+The dial takes 3.03 round trips to a ready session ([`../ARCHITECTURE.md`](../ARCHITECTURE.md)). Chromium never resumed one in
+216 dials (**measured**, [`transport-conclusions.md`](transport-conclusions.md)), and its dedicated client has no migration (§8,
+**source** read at both Chromium tags). Where UDP is blocked, our WebSocket takes over. The coded-frame cache is our own
+(`client/transport/cache.js`, OPFS). The three engines ship it: Chrome 97, Firefox 114, Safari 26.4 (**source** [T1]). On iOS a
+session stalls after 16 MB (WebKit bug 319818, [`../CLIENTS.md`](../CLIENTS.md)). Our client keeps everything it has; this is
+the baseline W.
+
+**`fetch()`, one GET a frame.** Each frame is a URL, and each GET is its own HTTP/3 request stream on the page's pooled
+connection. The client orders the series by when it asks. The server can reorder only by RFC 9218 urgency, which is advisory,
+and nginx has none (§8.1). To jump a fill, the page either sends the ask beside the GETs in flight, so the ask shares the path
+with them, or aborts them. An abort does not recover the bytes already in flight (§5). On the relay with our own endpoint, an
+ask during a fill was ×1.67-1.80 slower this way (**measured**, [`evidence/stacks.md`](evidence/stacks.md)). What it gains is
+everything the pooled connection gives (§8): no dial on an origin that is already up, TLS resumption with 0-RTT for a GET,
+Chromium's migration, HTTP/2 when UDP fails, and the HTTP cache. The server needs no code: S serves one file a frame. Our
+client would delete its wire (`session.ts`, `wire.ts`) and the server's ordering of asks, and keep the downloader's plan,
+which would then issue GETs. The cache, the exactness check and the view stay. This is C2f in §8.1.
+
+**One GET whose body streams a fill.** One request; the response body is read as a stream (`response.body.getReader()`) and
+cut into frames by their offsets. Every engine ships this (**source** [T2]). From S the order is the file's. From G our server
+could write the shared stream's order, so the fill has the same shape as today's with an HTTP request in front of it. To jump
+it, an ask is a second GET on the same connection. With S that second GET shares the path with the running body (**theory**:
+no priorities in nginx). With G the server could put the ask ahead of the fill. That needs a token on both requests to tie
+them together, which is design work (**theory**). Otherwise the page aborts the fill and re-asks from where it stopped, which
+is today's re-issue ([`../WIRE.md`](../WIRE.md) §An ask during a fill). The connection properties are those of the row above.
+This is C1f (the MP4 as one GET) and C2r (as one range) in §8.1.
+
+**`Range` requests.** A GET with one `bytes=a-b` range is CORS-safelisted (§5). The client picks the span, and the bytes in
+the span come in file order. It is the one-GET-a-frame row with frames chosen by offset into one file. A 206 response cannot
+enter the Cache API: "If innerResponse's status is 206, return a promise rejected with a TypeError" (**source** [T4]). Whether
+the browser's HTTP cache joins ranges is **unconfirmed** (§5). It needs only S. This is C2r.
+
+**The media element's own loading.** The page sets `src` and the browser does the rest. Which bytes it fetches is the
+browser's choice: "Let byteRange … be the byte range required to satisfy missing data in media data. This value is
+implementation-defined and may rely on codec, network conditions or other heuristics" (**source** [T5]). Preloading is only a
+hint: "The attribute may be ignored altogether, for example based on explicit user preferences or based on the available
+connectivity" (**source** [T5]). And "User agents may decide to not download more content at any time" (**source** [T5]). Nothing on the page
+orders the bytes, jumps a fill or checks a frame, and the element exposes no coded frame for an exactness check (**theory**).
+So it can only carry ultrasound playback (the element path, AV1 in MP4), never the exact frame. It needs S. It is C1e, where
+the owner asked for it (12-10); its reading is the file's last byte, not a frame.
+
+**Media Source Extensions fed by `fetch()`.** The page fetches the bytes and appends them to a `SourceBuffer`. On the wire it is
+one of the `fetch()` rows above. The difference is where the bytes go: to the element's decoder instead of our own. On iPhone
+it exists only as `ManagedMediaSource`, from iOS 17.1 (**source**, [`../decode/browser.md`](../decode/browser.md) F127, F128).
+The `MediaSource` entry reads "Exposed in Mobile Safari on iPad but not on iPhone." (**source** [T6]). There, "the user agent
+can evict content … from its" buffers (**source**, F126). It changes nothing that a transport reading can see (**theory**), so
+it is not an arm. It belongs to the element-playback question, the view decision of goal 3.
+
+**A service worker with the Cache API.** The worker sits between the page and any `fetch()` way, and the Cache API keeps a
+copy on disk that the page controls (Chrome 40, Firefox 44, Safari 11.1, **source** [T6]). It cannot store a 206 response (the
+quote above) and does not refill a cold fill (**theory**). A WebTransport session is not a `fetch()`, so the worker does not
+see it (**theory**, not read in the WebTransport spec). It would take the place of `cache.js`'s OPFS files only if the frames
+came by GET (**theory**). It is a layer, not a wire, so it is not an arm. A repeat view is a deployment property (§What they do
+better).
+
+**WebSocket.** One ordered byte stream over TCP and TLS, which our server already speaks behind `--websocket` (built and off;
+on TCP 443 behind nginx through PR 510, under review). The server orders it as today, so an ask jumps the fill. Any bytes TCP
+already holds, retransmissions included, still come first (**theory**: one byte stream). The page's `WebSocket` hands over
+each message as it arrives, with no read backpressure. `WebSocketStream` adds backpressure in Chrome 124 only (**source** [T3]).
+RFC 8441 runs one "over a single stream of an HTTP/2 connection" and RFC 9220 does the same for HTTP/3 (**source** [T8]).
+Whether Chromium uses either for a new socket is **unconfirmed**: a 2018 Chromium thread says it does so only on an HTTP/2
+connection that already exists. It is our fallback, and its cost on the host is a question of its own, not an HTTP/3 arm.
+
+**WebRTC data channel.** SCTP over DTLS over UDP. RFC 8831 §5 lists "ordered and out-of-order message delivery" and "reliable
+or partially reliable message transport". Its §6.6 warns: "sending a large user message can monopolize the SCTP association
+… As long as message interleaving is not supported, the sender SHOULD limit the maximum message size to 16 KB" (**source**
+[T9]). The server would need ICE, DTLS and an SCTP stack, a signalling exchange before the first byte, and a congestion
+controller other than QUIC's. A data channel has no HTTP fallback, no cache and no migration (**theory**). Every engine ships
+it (Chrome 24, Firefox 22, Safari 11, **source** [T6]). It offers exact bulk delivery nothing that QUIC streams lack, so it is
+not an arm.
+
+**Media over QUIC.** "A publish/subscribe protocol that runs over QUIC and WebTransport" (draft-ietf-moq-transport-23,
+2026-11-02, **source** [T10]). In a browser it is WebTransport carrying another application protocol. The wire is today's;
+what is new is relays and fan-out, and objects dropped when they go stale (§7). An exact frame cannot be dropped. No browser
+ships MOQT itself; a page would bring it as a library over WebTransport (**theory**). It is not an arm.
+
+**Worth an arm in §8.1's protocol** (**theory**). Four of these ways are already its cells. One GET a frame is C2f. One
+streamed GET is C1f and C2r. `Range` is C2r. The element is C1e. Each runs against S, so §8.1 needs **no new arm**. Two of
+its limits follow from this survey, and the build should keep both in its rows. First, S can send only the file's order. A
+fill in an order the server chooses, and an ask that jumps one inside the server, need G, which stays named for later (§8.1).
+Second, §8.1 never claims an ask during a fill, and the ways that differ most from today differ there. MSE, the service worker
+and MoQ reach the wire only through `fetch()` or WebTransport, so a transport reading cannot tell them from the row they ride
+on. The WebSocket's cost on the host is the product's own fallback. It wants a row of its own once PR 510 is deployed, with W
+against the WebSocket on the same cells, and is named for later. The WebRTC data channel is not worth an arm: no exact-delivery
+gain, and a server stack we do not have.
+
+**Sources** (read 2026-12-10):
+
+* [T1] MDN browser-compat-data `api/WebTransport.json` at `528db56d5`: `"chrome": {"version_added": "97"}`, `"firefox":
+  {"version_added": "114"}`, `"safari": {"version_added": "26.4"}`; Android and iOS `"mirror"`.
+* [T2] The same, `api/Response.json`, `body`: Chrome 43, Firefox 65, Safari 10.1.
+* [T3] The same, `api/WebSocketStream.json`: `"chrome": {"version_added": "124"}`, `"firefox": {"version_added": false}`,
+  `"safari": {"version_added": false}`.
+* [T4] Service Workers, W3C editor's draft (<https://w3c.github.io/ServiceWorker/>), `Cache.put`: "If innerResponse's status
+  is 206, return a promise rejected with a TypeError."; `addAll`: "If response's type is "error", or response's status is not
+  an ok status or is 206, reject responsePromise with a TypeError."
+* [T5] HTML Living Standard, media elements (<https://html.spec.whatwg.org/multipage/media.html>): the byte-range sentence quoted
+  above; "The preload attribute is intended to provide a hint to the user agent about what the author thinks will lead to the
+  best user experience. The attribute may be ignored altogether …"; "User agents may decide to not download more content at any time".
+* [T6] MDN browser-compat-data at `528db56d5`: `api/MediaSource.json` (`safari_ios` 13, `partial_implementation`, "Exposed in Mobile Safari on
+  iPad but not on iPhone."), `api/ServiceWorker.json` (40, 44, 11.1), `api/Cache.json` (40, 41, 11.1), `api/RTCDataChannel.json`
+  (24, 22, 11).
+* [T7] HTML Living Standard, server-sent events §9.2.6: "Streams must be decoded using the UTF-8 decode algorithm."
+* [T8] RFC 8441 (2018-09), abstract: "a mechanism for running the WebSocket Protocol (RFC 6455) over a single stream of an
+  HTTP/2 connection"; RFC 9220 (2022-06), abstract: "equally applicable to HTTP/3". For Chromium's use of RFC 8441, the 2018
+  blink-dev intent to ship is a secondary source and **unconfirmed**.
+* [T9] RFC 8831 (2021-01) §5 and §6.6, quoted above.
+* [T10] draft-ietf-moq-transport-23 (2026-11-02, datatracker), abstract, quoted above.
+
 ## What they do better, and the measurement that would test it
 
 | what others do | what the product does | the measurement here |
