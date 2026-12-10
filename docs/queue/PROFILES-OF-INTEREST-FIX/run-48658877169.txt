@@ -1,0 +1,198 @@
+﻿2026-12-10T22:07:08.4551291Z Current runner version: '2.338.2'
+2026-12-10T22:07:08.4586276Z ##[group]Runner Image Provisioner
+2026-12-10T22:07:08.4587838Z Hosted Compute Agent
+2026-12-10T22:07:08.4589119Z Version: 20261111.635
+2026-12-10T22:07:08.4590293Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T22:07:08.4591635Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T22:07:08.4592802Z Worker ID: {bb11e753-7aca-4876-911d-371938237927}
+2026-12-10T22:07:08.4594137Z Region: centralus
+2026-12-10T22:07:08.4595290Z Cloud: Azure
+2026-12-10T22:07:08.4596398Z ##[endgroup]
+2026-12-10T22:07:08.4598950Z ##[group]Operating System
+2026-12-10T22:07:08.4600038Z Ubuntu
+2026-12-10T22:07:08.4600971Z 24.04.5
+2026-12-10T22:07:08.4602111Z LTS
+2026-12-10T22:07:08.4603129Z ##[endgroup]
+2026-12-10T22:07:08.4604177Z ##[group]Runner Image
+2026-12-10T22:07:08.4605524Z Image: ubuntu-24.04
+2026-12-10T22:07:08.4606493Z Version: 20261129.29.1
+2026-12-10T22:07:08.4608949Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T22:07:08.4611662Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T22:07:08.4613490Z ##[endgroup]
+2026-12-10T22:07:08.4615571Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T22:07:08.4618802Z Contents: read
+2026-12-10T22:07:08.4620548Z Metadata: read
+2026-12-10T22:07:08.4621634Z ##[endgroup]
+2026-12-10T22:07:08.4624972Z Secret source: Actions
+2026-12-10T22:07:08.4626884Z Cache mode: write
+2026-12-10T22:07:08.4628337Z Prepare workflow directory
+2026-12-10T22:07:08.5002402Z Prepare all required actions
+2026-12-10T22:07:08.5075768Z Getting action download info
+2026-12-10T22:07:08.8631220Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-10T22:07:09.0796404Z Complete job name: check
+2026-12-10T22:07:09.1784992Z ##[group]Run actions/checkout@v4
+2026-12-10T22:07:09.1786493Z with:
+2026-12-10T22:07:09.1787513Z   repository: dary-dc/wt-pacs
+2026-12-10T22:07:09.1793042Z   token: ***
+2026-12-10T22:07:09.1793598Z   ssh-strict: true
+2026-12-10T22:07:09.1794094Z   ssh-user: git
+2026-12-10T22:07:09.1794728Z   persist-credentials: true
+2026-12-10T22:07:09.1795336Z   clean: true
+2026-12-10T22:07:09.1795839Z   sparse-checkout-cone-mode: true
+2026-12-10T22:07:09.1796420Z   fetch-depth: 1
+2026-12-10T22:07:09.1796901Z   fetch-tags: false
+2026-12-10T22:07:09.1797735Z   show-progress: true
+2026-12-10T22:07:09.1798247Z   lfs: false
+2026-12-10T22:07:09.1798720Z   submodules: false
+2026-12-10T22:07:09.1799216Z   set-safe-directory: true
+2026-12-10T22:07:09.1799777Z   allow-unsafe-pr-checkout: false
+2026-12-10T22:07:09.1800730Z ##[endgroup]
+2026-12-10T22:07:09.5079513Z Syncing repository: dary-dc/wt-pacs
+2026-12-10T22:07:09.5084764Z ##[group]Getting Git version info
+2026-12-10T22:07:09.5087772Z Working directory is '/home/runner/work/wt-pacs/wt-pacs'
+2026-12-10T22:07:09.5091028Z [command]/usr/bin/git version
+2026-12-10T22:07:09.5196804Z git version 2.56.1
+2026-12-10T22:07:09.5229456Z ##[endgroup]
+2026-12-10T22:07:09.5278173Z Temporarily overriding HOME='/home/runner/work/_temp/8d915c72-f01d-4e6f-b5c9-4bb2db7d2ce4' before making global git config changes
+2026-12-10T22:07:09.5283089Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T22:07:09.5286787Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/wt-pacs/wt-pacs
+2026-12-10T22:07:09.5348064Z Deleting the contents of '/home/runner/work/wt-pacs/wt-pacs'
+2026-12-10T22:07:09.5354808Z ##[group]Initializing the repository
+2026-12-10T22:07:09.5360639Z [command]/usr/bin/git init /home/runner/work/wt-pacs/wt-pacs
+2026-12-10T22:07:09.5542016Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T22:07:09.5546074Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T22:07:09.5550266Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T22:07:09.5553772Z hint: call:
+2026-12-10T22:07:09.5555971Z hint:
+2026-12-10T22:07:09.5558427Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T22:07:09.5561141Z hint:
+2026-12-10T22:07:09.5563684Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T22:07:09.5568557Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T22:07:09.5571889Z hint:
+2026-12-10T22:07:09.5573727Z hint: 	git branch -m <name>
+2026-12-10T22:07:09.5575802Z hint:
+2026-12-10T22:07:09.5579396Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T22:07:09.5591193Z Initialized empty Git repository in /home/runner/work/wt-pacs/wt-pacs/.git/
+2026-12-10T22:07:09.5606677Z [command]/usr/bin/git remote add origin https://github.com/dary-dc/wt-pacs
+2026-12-10T22:07:09.5700894Z ##[endgroup]
+2026-12-10T22:07:09.5703750Z ##[group]Disabling automatic garbage collection
+2026-12-10T22:07:09.5706158Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T22:07:09.5743478Z ##[endgroup]
+2026-12-10T22:07:09.5746378Z ##[group]Setting up auth
+2026-12-10T22:07:09.5753110Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T22:07:09.5803873Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T22:07:09.6239243Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T22:07:09.6289889Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T22:07:09.6534380Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T22:07:09.6585183Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T22:07:09.6841548Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T22:07:09.6889969Z ##[endgroup]
+2026-12-10T22:07:09.6891766Z ##[group]Fetching the repository
+2026-12-10T22:07:09.6904522Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +51914fff818de6a79454b6d28f8941eaa4b438fe:refs/remotes/origin/claude/profiles-of-interest
+2026-12-10T22:07:27.8670363Z From https://github.com/dary-dc/wt-pacs
+2026-12-10T22:07:27.8671174Z  * [new ref]         51914fff818de6a79454b6d28f8941eaa4b438fe -> origin/claude/profiles-of-interest
+2026-12-10T22:07:27.8681849Z ##[endgroup]
+2026-12-10T22:07:27.8682923Z ##[group]Determining the checkout info
+2026-12-10T22:07:27.8684877Z ##[endgroup]
+2026-12-10T22:07:27.8692893Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T22:07:27.8761484Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T22:07:27.8809067Z ##[group]Checking out the ref
+2026-12-10T22:07:27.8822143Z [command]/usr/bin/git checkout --progress --force -B claude/profiles-of-interest refs/remotes/origin/claude/profiles-of-interest
+2026-12-10T22:07:28.7313308Z Switched to a new branch 'claude/profiles-of-interest'
+2026-12-10T22:07:28.7317929Z branch 'claude/profiles-of-interest' set up to track 'origin/claude/profiles-of-interest'.
+2026-12-10T22:07:28.7369412Z ##[endgroup]
+2026-12-10T22:07:28.7430807Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T22:07:28.7469610Z 51914fff818de6a79454b6d28f8941eaa4b438fe
+2026-12-10T22:07:28.7712831Z ##[group]Run uname -r; tc -V
+2026-12-10T22:07:28.7713219Z [36;1muname -r; tc -V[0m
+2026-12-10T22:07:28.7761525Z shell: /usr/bin/bash -e {0}
+2026-12-10T22:07:28.7761828Z ##[endgroup]
+2026-12-10T22:07:28.7853797Z 7.0.0-1020-azure
+2026-12-10T22:07:28.8584211Z tc utility, iproute2-6.1.0, libbpf 1.3.0
+2026-12-10T22:07:28.8630386Z ##[group]Run cp -r lab/host /tmp/p
+2026-12-10T22:07:28.8630778Z [36;1mcp -r lab/host /tmp/p[0m
+2026-12-10T22:07:28.8631833Z [36;1msed -i 's/^at_least "$(udp_ms 4433)" 100 || fail "far-40 not delayed"$/f=$(udp_ms 4433); echo "  far-40 echo: $f ms"; at_least "$f" 100 || fail "far-40 not delayed"/' /tmp/p/egress-profile_test.sh[0m
+2026-12-10T22:07:28.8632685Z [36;1mgrep -c "far-40 echo" /tmp/p/egress-profile_test.sh[0m
+2026-12-10T22:07:28.8633074Z [36;1msudo bash /tmp/p/egress-profile_test.sh[0m
+2026-12-10T22:07:28.8679801Z shell: /usr/bin/bash -e {0}
+2026-12-10T22:07:28.8680084Z ##[endgroup]
+2026-12-10T22:07:28.8804495Z 1
+2026-12-10T22:07:29.9495108Z a profile, a deadline or a command outside the helper's list is refused and changes nothing
+2026-12-10T22:07:30.0164063Z lte-40 delays the product's port by its one-way 19 ms and leaves another port alone
+2026-12-10T22:07:30.3401630Z   4433: 19.1 ms, 5000: 0.0 ms
+2026-12-10T22:07:30.3442072Z a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none
+2026-12-10T22:07:36.4043654Z   datagrams of each send: 6 6 4 3 6 4 7 5 6 6 4 8 5 4 4 5 5 6 6 4
+2026-12-10T22:07:36.4281447Z outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone
+2026-12-10T22:07:42.1574706Z clear removes the profile and its deadline
+2026-12-10T22:07:42.2034883Z the deadline removes the profile on its own
+2026-12-10T22:07:46.2273230Z a second apply cancels the first's deadline
+2026-12-10T22:07:50.2842672Z clear leaves a root qdisc that is not the helper's
+2026-12-10T22:07:50.3013190Z apply over a root fq, as on a host whose default qdisc is fq
+2026-12-10T22:07:50.3506933Z each profile of interest is on the product's port with its own arguments
+2026-12-10T22:07:50.5613296Z clean-40 returns a burst of 200 full datagrams whole, at its 40 Mbit/s (48 ms), and adds no delay
+2026-12-10T22:07:51.6871407Z   200 sent, 200 back over 49 ms; echo 0.1 ms
+2026-12-10T22:07:51.7187836Z policer-10 lets its 32 kB bucket through and drops the rest of the same burst
+2026-12-10T22:07:52.7694954Z   200 sent, 29 back
+2026-12-10T22:07:52.7695447Z far-40 adds its 100 ms one way, deep-18 its 23 ms
+2026-12-10T22:07:53.7238577Z   far-40 echo: 100.3 ms
+2026-12-10T22:07:53.9908397Z far-40 and deep-18 hold a burst of 900 whole: their limit counts the delay line too
+2026-12-10T22:07:55.3616039Z   far-40: 900 sent, 900 back
+2026-12-10T22:07:56.9292183Z   deep-18: 900 sent, 900 back
+2026-12-10T22:07:56.9292967Z loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4
+2026-12-10T22:07:59.3296146Z   loss1-40: 47 of 5000 lost, mean run 1.02
+2026-12-10T22:08:01.7393229Z   loss3-40: 145 of 5000 lost
+2026-12-10T22:08:05.5090569Z   burst1-40: 122 of 10000 lost, mean run 4.21
+2026-12-10T22:08:05.5228105Z the job holds the profile for its time, then removes it, and logs both
+2026-12-10T22:08:07.5765851Z the job's SIGTERM (the runner's timeout) removes the profile at once
+2026-12-10T22:08:09.6989045Z PASS
+2026-12-10T22:08:09.7133651Z Terminated
+2026-12-10T22:08:09.7361424Z ##[group]Run set -u
+2026-12-10T22:08:09.7361738Z [36;1mset -u[0m
+2026-12-10T22:08:09.7361944Z [36;1mmutate() {[0m
+2026-12-10T22:08:09.7362439Z [36;1m  rm -rf /tmp/m && cp -r lab/host /tmp/m && sed -i "$1" /tmp/m/egress-profile && sed -i "$2" /tmp/m/egress-profile_test.sh[0m
+2026-12-10T22:08:09.7363290Z [36;1m  if diff -q lab/host/egress-profile /tmp/m/egress-profile >/dev/null; then echo "MUTANT NOT APPLIED: $3"; return 0; fi[0m
+2026-12-10T22:08:09.7364176Z [36;1m  if sudo bash /tmp/m/egress-profile_test.sh > /tmp/m.log 2>&1; then echo "SURVIVED: $3"; grep -E "sent|lost|echo" /tmp/m.log; return 0; fi[0m
+2026-12-10T22:08:09.7364934Z [36;1m  echo "killed: $3: $(grep -E "FAIL|900 sent" /tmp/m.log | cut -c1-300 | tr '\n' ' ')"[0m
+2026-12-10T22:08:09.7365346Z [36;1m}[0m
+2026-12-10T22:08:09.7365573Z [36;1mnoshow='s/^shows() { .*/shows() { :; }/'[0m
+2026-12-10T22:08:09.7365893Z [36;1mfor shows in "s/^$//" "$noshow"; do[0m
+2026-12-10T22:08:09.7438647Z [36;1m  [[ $shows == "$noshow" ]] && echo "-- argument checks off: the behaviour checks alone"[0m
+2026-12-10T22:08:09.7439551Z [36;1m  mutate 's/rate 40mbit limit 1000"/rate 40mbit limit 667"/' "$shows" "far-40 at the old limit 667"[0m
+2026-12-10T22:08:09.7440322Z [36;1m  mutate 's/rate 18mbit limit 1235/rate 18mbit limit 12/' "$shows" "deep-18 queue of 12"[0m
+2026-12-10T22:08:09.7441024Z [36;1m  mutate 's/rate 18mbit limit 1235/rate 18mbit limit 1200/' "$shows" "deep-18 at the old limit 1200"[0m
+2026-12-10T22:08:09.7441667Z [36;1m  mutate 's/far-40) echo "delay 100ms/far-40) echo "delay 50ms/' "$shows" "far-40 at 50 ms"[0m
+2026-12-10T22:08:09.7442107Z [36;1mdone[0m
+2026-12-10T22:08:09.7483240Z shell: /usr/bin/bash -e {0}
+2026-12-10T22:08:09.7483512Z ##[endgroup]
+2026-12-10T22:08:31.3451879Z killed: far-40 at the old limit 667: FAIL: far-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+2026-12-10T22:08:52.9071281Z killed: deep-18 queue of 12: FAIL: deep-18's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+2026-12-10T22:09:14.4689859Z killed: deep-18 at the old limit 1200: FAIL: deep-18's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+2026-12-10T22:09:36.0505293Z killed: far-40 at 50 ms: FAIL: far-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+2026-12-10T22:09:36.0505944Z -- argument checks off: the behaviour checks alone
+2026-12-10T22:10:02.3373938Z killed: far-40 at the old limit 667:   far-40: 900 sent, 667 back FAIL: far-40 dropped a burst its queue should hold: 667 of 900 
+2026-12-10T22:10:29.7635002Z killed: deep-18 queue of 12:   far-40: 900 sent, 900 back   deep-18: 900 sent, 12 back FAIL: deep-18 dropped a burst its queue should hold: 12 of 900 
+2026-12-10T22:11:10.4544706Z SURVIVED: deep-18 at the old limit 1200
+2026-12-10T22:11:10.4556528Z   200 sent, 200 back over 49 ms; echo 0.1 ms
+2026-12-10T22:11:10.4558792Z   200 sent, 30 back
+2026-12-10T22:11:10.4559410Z   far-40: 900 sent, 900 back
+2026-12-10T22:11:10.4560197Z   deep-18: 900 sent, 900 back
+2026-12-10T22:11:10.4560969Z   loss1-40: 55 of 5000 lost, mean run 1.02
+2026-12-10T22:11:10.4561462Z   loss3-40: 139 of 5000 lost
+2026-12-10T22:11:10.4561904Z   burst1-40: 37 of 10000 lost, mean run 2.31
+2026-12-10T22:11:34.7132540Z killed: far-40 at 50 ms: FAIL: far-40 not delayed 
+2026-12-10T22:11:34.7261767Z Post job cleanup.
+2026-12-10T22:11:34.8152823Z [command]/usr/bin/git version
+2026-12-10T22:11:34.8199862Z git version 2.56.1
+2026-12-10T22:11:34.8248373Z Temporarily overriding HOME='/home/runner/work/_temp/052a52f6-345e-480f-a278-4c87fa8ff77b' before making global git config changes
+2026-12-10T22:11:34.8250115Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T22:11:34.8252310Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/wt-pacs/wt-pacs
+2026-12-10T22:11:34.8296609Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T22:11:34.8333527Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T22:11:34.8608168Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T22:11:34.8640536Z http.https://github.com/.extraheader
+2026-12-10T22:11:34.8653831Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-10T22:11:34.8706035Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T22:11:34.9001575Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T22:11:34.9045013Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T22:11:34.9486004Z Cleaning up orphan processes
+2026-12-10T22:11:34.9862507Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
