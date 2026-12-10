@@ -102,6 +102,16 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   `claude/release-v0`, not under review; MSE's shipping cell names only the iPhone; `fetch()`'s `priority` option, shipped in all
   three engines, is the page's lever on RFC 9218 urgency and needs no token on G; the 3.03 round trips are the dev dial's),
   `claude/work-ledger:docs/queue/TRANSFER-OPTIONS-REVIEW.md`. Next: H3-HOST-BUILD.
+* **The arms plan for every way of receiving** (2026-12-10, the owner's word: try every way unless theory clearly rules it
+  out; a plan, nothing built or timed; `claude/transfer-arms-plan` from `claude/h3-host-build` `e66df8bb6`, not merged):
+  [`../transport/delivery-prior-art.md`](../transport/delivery-prior-art.md) §8.2 *The arms plan*. Each way and variation is an
+  arm or ruled out with its reason: datagrams (unreliable, RFC 9221), DBT's whole file (C2r's shape, longer) and Media over QUIC
+  (its wire is WebTransport's) ruled out; the WebRTC data channel not ruled out by theory, last by return; MSE and the service
+  worker placed at the client and the cache, after a GET way wins a transport cell. Order (theory): (1) an ask during a running
+  fill, S-abort and S-beside against W, with the frames-in-flight and group variations and the element's seek; (2) the TCP
+  ways, the WebSocket and `fetch()` over HTTP/2, for T6; (3) G, our quinn behind a GET, which splits H3-HOST-RUN's S lead into
+  stack or shape and carries the `priority` hint (a UDP port for it is needed first). The first group, (1) and (2), needs no
+  server build; its rows wait for the plan's review (TRANSFER-ARMS-PLAN-REVIEW).
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`

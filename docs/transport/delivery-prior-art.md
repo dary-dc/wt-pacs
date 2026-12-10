@@ -602,9 +602,9 @@ built for a layer over a wire that may never ship returns nothing (**theory**).
    W: its H3-fill tied W on CLEAN, ×1.000-1.002, [`evidence/stacks.md`](evidence/stacks.md) §6.1). G also carries the two
    things S cannot: a fill in the server's order with an ask that jumps it inside the server, and RFC 9218 urgency, which
    nginx lacks; RFC 9218 itself says "Expressing priority is only a suggestion." (§10, **source**, read 2026-12-10), so the cell
-   reads whether ours honours it. Build: `claude/transport-arms`'s lab GET path (`server/src/transport/lab_get.rs`, 303 lines,
+   reads whether ours honours it. Build: the lab GET path (`claude/transport-arms:server/src/transport/lab_get.rs`, 303 lines,
    and 67 in `server.rs`, 2026-11-19) carried onto `claude/release-v0` behind a lab feature, in the lab image's `-stats` tag
-   only; urgency read from the request's `priority` header; the fetch carrier exists (`lab/transport-arms/fetch-session.ts`),
+   only; urgency read from the request's `priority` header; the fetch carrier exists (`claude/transport-arms:lab/transport-arms/fetch-session.ts`),
    §8.1's harness reused. About a day and a half with its review (**theory**). **A port is needed first**: G is a quinn
    endpoint of its own (stacks.md §5.7 item 1), and the host opens UDP 4433 (W) and 4434 (S) only; so G alternates with S on
    4434 in ABBA blocks (`lab/host/arms.sh`, the host's clock) or a third UDP port is opened at the provider, which is the
