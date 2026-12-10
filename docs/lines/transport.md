@@ -154,7 +154,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   namespaces on a GitHub-hosted runner and its 16 mutants killed (*measured*, the form only, not its effect on a transfer).
   Waits for its review, then the coordinator's install on the host. Reviewed 2026-12-10: `far-40` adds 100 ms to the round trip
   (214-261 ms), not double, and netem's `limit` counts its delay line, so `far-40` and `deep-18` now hold 1 000 and 1 235 packets
-  to keep 200 and 800 ms of queue beyond their delay, with a burst check each (PROFILES-OF-INTEREST-FIX); waits for its re-review.
+  to keep 200 and 800 ms of queue beyond their delay, with a burst check each (PROFILES-OF-INTEREST-FIX); re-reviewed 2026-12-10 (PROFILES-OF-INTEREST-FIX-REVIEW): closed; the equal queue holds for a standing queue of 1 500 B packets, not for a burst from idle (`far-40` keeps 1 000 of 1 500, `clean-40` 684, *measured* in namespaces).
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
   green with no host, with what it can never claim: [`docs/design/net-client-actions.md`](../design/net-client-actions.md).
