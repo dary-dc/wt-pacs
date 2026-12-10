@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: H3-HOST-RUN
-since: 2026-12-10 15:43 UTC
-heartbeat: 2026-12-10 16:17 UTC
-last: H3-HOST-BUILD, 2026-12-10 15:19 to 15:22 UTC: jobs 20261210-1518-h3-place (usb_cine-q8-g8 copied into STUDIES, the server restarted healthy) and -h3-smoke (arm S served 60 s, no client, removed); nothing timed. The deploy is as found (host mode), with one more series listed.
+held by: (free)
+since: 2026-12-10 16:36 UTC
+heartbeat: 2026-12-10 16:36 UTC
+last: H3-HOST-RUN, 2026-12-10 15:43 to 16:36 UTC: job 20261210-1543-h3-run (arm S, nginx on TCP and UDP 4434, 15:45-16:35, removed at its end) beside net-check runs 48583967427 and 48587115979; the deploy left as found (host mode, no stats).
