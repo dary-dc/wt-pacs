@@ -526,3 +526,12 @@ The cloud check's log (`docs/queue-2026-11-30.md` Amendment 4): one dated entry 
 * Due, unclaimed: none; every row of both open queue files is done but HOST-OUTAGE and API-V0-CANDIDATES (both `blocked`).
 * At risk: HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper not on the host, the coordinator's one-time change); its latest is 12-11 16:00, HOST-OUTAGE-REVIEW's 12-11 18:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner. Both open queue files close 12-11 23:59.
 * Changed: nothing; nothing held, nothing marked stalled, no row moved, no status file removed.
+
+## 2026-12-10 13:55 UTC
+* Done since 11:55: H3-ARMS-DESIGN (12:45, the protocol in `claude/h3-arms-design:docs/transport/delivery-prior-art.md` §8.1); H3-ARMS-DESIGN-REVIEW (13:19, blockers B1 the dial in W's fill readings only, B2 the element's HTTP/3 check can pass empty; its fix rows appended); H3-ARMS-DESIGN-FIX (13:41, `0ed646b34`, on `claude/release-v0`'s tip). The owner queued TRANSFER-OPTIONS, QUEUE-LEAN-FIX-3, US-PATHS-SEAM and their reviews (not before 14:00).
+* `main` still `ab2cc0fb0`; `claude/release-2026-12-03` `1d02a7188`, `-12-04` `abc59e2c7`, `-12-07` `972b5fe3b`: nothing merged into any. `claude/release-v0` still `71a3c6d7e`. No new PR.
+* Ready for the next release: `claude/release-v0` at `71a3c6d7e`, reviewed, no blocker; PR 509 into `main` waits for the owner's word. For the owner: PR 513 (B2), the probes `claude/api-v0-d2`, `claude/single-series-probe`; `claude/host-iw-real`, `-ask-queue`, `-cc-policer`, `claude/element-codec-cpu` reviewed, no gather queued.
+* Running: none since 13:41; nothing stalled. HOST-LOCK free since 12-09 14:22.
+* Due, unclaimed: H3-ARMS-DESIGN-FIX-REVIEW (latest 12-10 21:00); from 14:00 TRANSFER-OPTIONS, QUEUE-LEAN-FIX-3, US-PATHS-SEAM.
+* At risk: the H3 chain (FIX-REVIEW, then BUILD by 12-11 08:00 after TRANSFER-OPTIONS-REVIEW by 06:00, then RUN by 20:00 holding the host): one more blocker anywhere leaves RUN little room before the files close 12-11 23:59. HOST-OUTAGE `blocked` since 12-09 10:55 (the egress helper, the coordinator's one-time change), latest 12-11 16:00. QUEUE-LEAN and API-V0-CANDIDATES `blocked` for the owner.
+* Changed: nothing; nothing held, nothing marked stalled, no row moved (TRANSFER-OPTIONS already precedes every row due before it), no status file removed.
