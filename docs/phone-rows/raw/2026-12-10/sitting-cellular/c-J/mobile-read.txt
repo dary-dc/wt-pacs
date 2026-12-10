@@ -1,0 +1,33 @@
+
+== docs/phone-rows/raw/round-3-mobile/mobile.jsonl: 47 opens, 1 open failed
+  warm-up pair 1 view: the downloader failed to start: Opening handshake failed.
+  network: LTE (NR None) 47
+
+T: webtransport, then websocket; 6 pairs
+  first picture, ms: 1445 and 1627; difference +198 [-304, +427]; ratio 1.14 [0.81, 1.30]; matters from 145: not decided
+  fill of the window, ms: 2225 and 3485; difference +1245 [+281, +1921]; ratio 1.56 [1.12, 1.84]; matters from 223: higher
+  scroll to the end, 9 frames a second: median wait, ms: 23 and 23; difference +0.4 [-0.1, +1.2]; ratio 1.02 [1.00, 1.05]; matters from 17: tie
+  scroll to the end, 9 frames a second: longest wait, ms: 39 and 45; difference +5.5 [-7.7, +19]; ratio 1.14 [0.82, 1.48]; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms: 0 and 0; difference +0 [+0, +0]; matters from 1: tie
+  scroll to the end, 9 frames a second: frames passed by unpainted: 0 and 0; difference +0 [+0, +0]; matters from 1: tie
+
+D: view, then exact; 6 pairs
+  first picture, ms: 1608 and 1729; difference +149 [-416, +412]; ratio 1.09 [0.81, 1.33]; matters from 161: not decided
+  fill of the window, ms: 2270 and 7276; difference +4992 [+4694, +5983]; ratio 3.25 [2.78, 3.59]; matters from 227: higher
+  scroll to the end, 9 frames a second: median wait, ms: 23 and 2772; difference +2750 [+2614, +2785]; ratio 121.06 [110.74, 127.86]; matters from 17: higher
+  scroll to the end, 9 frames a second: longest wait, ms: 41 and 5317; difference +5275 [+5144, +5310]; ratio 129.17 [116.07, 147.99]; matters from 17: higher
+  scroll to the end, 9 frames a second: steps over 100 ms: 0 and 34; difference +34 [+33, +35]; matters from 1: higher
+  scroll to the end, 9 frames a second: frames passed by unpainted: 0 and 33; difference +33 [+32, +34]; matters from 1: higher
+
+D: view, then level; 6 pairs
+  first picture, ms: 1608 and 1400; difference -119 [-1072, +183]; ratio 0.92 [0.50, 1.15]; matters from 161: not decided
+  fill of the window, ms: 2270 and 7193; difference +4843 [+4174, +5190]; ratio 2.89 [2.70, 3.60]; matters from 227: higher
+  scroll to the end, 9 frames a second: median wait, ms: 23 and 342; difference +319 [-0.7, +1171]; ratio 14.93 [0.97, 54.81]; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms: 41 and 2072; difference +2027 [+170, +3697]; ratio 46.73 [5.83, 94.11]; matters from 17: higher
+  scroll to the end, 9 frames a second: steps over 100 ms: 0 and 32; difference +32 [+2, +33]; matters from 1: higher
+  scroll to the end, 9 frames a second: frames passed by unpainted: 0 and 28; difference +28 [+1, +32]; matters from 1: not decided
+
+J: filled, then filling; 6 pairs
+  first picture, ms: 1723 and 3249; difference +1644 [+1340, +1778]; ratio 1.97 [1.72, 2.22]; matters from 172: higher
+  fill of the window, ms: 2538 and 2453; difference -31 [-249, +144]; ratio 0.99 [0.90, 1.06]; matters from 254: tie
+  Lossless on frame 0, ms: 809 and 850; difference +59 [-117, +130]; ratio 1.08 [0.86, 1.16]; matters from 81: not decided

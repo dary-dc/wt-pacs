@@ -1,0 +1,82 @@
+the warm-up: about 46 MB each time the round starts
+T: 6 pairs, about 278 MB (46 MB a pair, estimated from dbts_b1's sizes)
+D: 6 pairs, about 1428 MB (238 MB a pair, estimated from dbts_b1's sizes)
+in all about 1.71 GB of at most 2.0 GB; --gb changes it
+mobile: 12 of 12 pairs to run
+  warm-up view: FAILED: the downloader failed to start: Opening handshake failed.
+stopped: the warm-up failed. On the phone this is most often the firewall: run the one root command printed above, then this again
+the warm-up: about 46 MB each time the round starts
+T: 6 pairs, about 278 MB (46 MB a pair, estimated from dbts_b1's sizes)
+D: 6 pairs, about 1428 MB (238 MB a pair, estimated from dbts_b1's sizes)
+in all about 1.71 GB of at most 2.0 GB; --gb changes it
+mobile: 12 of 12 pairs to run
+  warm-up view: ok
+  warm-up websocket: ok
+[0/12] 0 min
+  T pair 1 websocket: first picture 1692 ms, fill 3541 ms, goodput 18.9 Mbit/s
+  T pair 1 webtransport: first picture 1451 ms, fill 2374 ms, goodput 31.1 Mbit/s
+[1/12] 1 min, about 7 min left at this pace
+  T pair 2 webtransport: first picture 1605 ms, fill 2338 ms, goodput 31.0 Mbit/s
+  T pair 2 websocket: first picture 1300 ms, fill 2619 ms, goodput 26.5 Mbit/s
+[2/12] 1 min, about 6 min left at this pace
+  T pair 3 webtransport: first picture 1476 ms, fill 2175 ms, goodput 33.2 Mbit/s
+  T pair 3 websocket: first picture 1632 ms, fill 3987 ms, goodput 16.7 Mbit/s
+[3/12] 2 min, about 5 min left at this pace
+  T pair 4 websocket: first picture 1621 ms, fill 3429 ms, goodput 19.4 Mbit/s
+  T pair 4 webtransport: first picture 1254 ms, fill 2105 ms, goodput 34.7 Mbit/s
+[4/12] 2 min, about 5 min left at this pace
+  T pair 5 webtransport: first picture 1440 ms, fill 2118 ms, goodput 34.7 Mbit/s
+  T pair 5 websocket: first picture 1468 ms, fill 2983 ms, goodput 22.9 Mbit/s
+[5/12] 3 min, about 4 min left at this pace
+  T pair 6 websocket: first picture 1857 ms, fill 4196 ms, goodput 15.6 Mbit/s
+  T pair 6 webtransport: first picture 1430 ms, fill 2275 ms, goodput 31.5 Mbit/s
+[6/12] 4 min, about 4 min left at this pace
+  D pair 1 view: first picture 2154 ms, fill 2812 ms, goodput 24.7 Mbit/s
+  D pair 1 exact: first picture 1738 ms, fill 8342 ms, goodput 32.5 Mbit/s
+  D pair 1 level: first picture 1082 ms, fill 7604 ms, goodput 35.7 Mbit/s
+[7/12] 5 min, about 3 min left at this pace
+  D pair 2 level: first picture 1165 ms, fill 6414 ms, goodput 43.0 Mbit/s
+  D pair 2 view: first picture 1648 ms, fill 2233 ms, goodput 32.3 Mbit/s
+  D pair 2 exact: first picture 1721 ms, fill 7225 ms, goodput 37.9 Mbit/s
+[8/12] 6 min, about 3 min left at this pace
+  D pair 3 exact: first picture 1918 ms, fill 7145 ms, goodput 39.3 Mbit/s
+  D pair 3 level: first picture 1552 ms, fill 6365 ms, goodput 43.5 Mbit/s
+  D pair 3 view: first picture 1585 ms, fill 2191 ms, goodput 33.5 Mbit/s
+[9/12] 7 min, about 2 min left at this pace
+  D pair 4 view: first picture 1632 ms, fill 2632 ms, goodput 27.1 Mbit/s
+  D pair 4 exact: first picture 1825 ms, fill 7327 ms, goodput 37.5 Mbit/s
+  D pair 4 level: first picture 1580 ms, fill 7590 ms, goodput 35.9 Mbit/s
+[10/12] 8 min, about 2 min left at this pace
+  D pair 5 level: first picture 1429 ms, fill 7184 ms, goodput 38.1 Mbit/s
+  D pair 5 view: first picture 1246 ms, fill 1994 ms, goodput 36.9 Mbit/s
+  D pair 5 exact: first picture 1658 ms, fill 6987 ms, goodput 39.4 Mbit/s
+[11/12] 10 min, about 1 min left at this pace
+  D pair 6 exact: first picture 1661 ms, fill 8290 ms, goodput 32.7 Mbit/s
+  D pair 6 level: first picture 1371 ms, fill 7201 ms, goodput 38.2 Mbit/s
+  D pair 6 view: first picture 1557 ms, fill 2307 ms, goodput 31.0 Mbit/s
+mobile: round done in 11 min
+the warm-up: about 46 MB each time the round starts
+J: 6 pairs, about 304 MB (51 MB a pair, estimated from dbts_b1's sizes)
+in all about 0.30 GB of at most 2.4 GB; --gb changes it
+mobile: 6 of 6 pairs to run
+  warm-up view: ok
+  warm-up websocket: ok
+[0/6] 0 min
+  J pair 1 filling: first picture 3417 ms, fill 2570 ms, goodput 27.2 Mbit/s
+  J pair 1 filled: first picture 1739 ms, fill 2545 ms, goodput 27.4 Mbit/s
+[1/6] 0 min, about 2 min left at this pace
+  J pair 2 filled: first picture 1721 ms, fill 2534 ms, goodput 28.2 Mbit/s
+  J pair 2 filling: first picture 3260 ms, fill 2381 ms, goodput 30.2 Mbit/s
+[2/6] 1 min, about 2 min left at this pace
+  J pair 3 filling: first picture 3398 ms, fill 2454 ms, goodput 28.9 Mbit/s
+  J pair 3 filled: first picture 1725 ms, fill 2542 ms, goodput 28.0 Mbit/s
+[3/6] 1 min, about 1 min left at this pace
+  J pair 4 filled: first picture 1460 ms, fill 2317 ms, goodput 30.8 Mbit/s
+  J pair 4 filling: first picture 3238 ms, fill 2461 ms, goodput 28.7 Mbit/s
+[4/6] 2 min, about 1 min left at this pace
+  J pair 5 filling: first picture 3193 ms, fill 2337 ms, goodput 30.9 Mbit/s
+  J pair 5 filled: first picture 1853 ms, fill 2586 ms, goodput 27.5 Mbit/s
+[5/6] 2 min, about 0 min left at this pace
+  J pair 6 filled: first picture 1584 ms, fill 2416 ms, goodput 29.2 Mbit/s
+  J pair 6 filling: first picture 3198 ms, fill 2452 ms, goodput 29.1 Mbit/s
+mobile: round done in 3 min
