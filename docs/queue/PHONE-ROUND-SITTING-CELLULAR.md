@@ -1,6 +1,6 @@
 State: started
 started: 2026-12-10T20:06Z
-heartbeat: 2026-12-10T22:36Z
+heartbeat: 2026-12-10T23:05Z
 outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration, f-survival)
 ## Resume
 The cellular sitting of `docs/phone-rows/run-card-2026-12.md` (§The cellular sitting, steps a to e, then f as time and data
