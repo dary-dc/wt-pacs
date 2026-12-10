@@ -1,10 +1,44 @@
 // The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1.
 // WW is W again (the A/A arm); Sf, Sr and Se are S as one GET of the whole file or a GET a frame, one range, and the element.
+// C3, C4 and C1s are §8.2's (An ask during a fill): Sa aborts and re-asks, Sb asks beside; K1, K4, g4 the fill's levers; Sk the seek.
 
-export const ARMS = { C0: ["W", "S"], C1: ["W", "WW", "Sf", "Se"], C2: ["W", "WW", "Sr", "Sf"] };
+export const ARMS = {
+  C0: ["W", "S"], C1: ["W", "WW", "Sf", "Se"], C2: ["W", "WW", "Sr", "Sf"],
+  C3: ["W", "WW", "Sa", "Sb"], C4: ["W", "Sf", "K1", "K4", "g4"], C1s: ["Sk"],
+};
+export const DEFAULT_CELLS = ["C0", "C1", "C2"];
 export const C1X_FRAME = 37;
 export const C2_FRAMES = 16;
 export const C2A_FRAME = 40;
+export const ASK_AFTER_MS = 2000;
+export const SEEK_FRAME = 56;
+export const IN_FLIGHT = { Sf: 16, K1: 1, K4: 4, g4: 4 };
+const GROUP = 4;
+
+/** C4's S requests, each with its frames' cumulative ends in its body: a GET a frame, or (g4) ranges of four frames of `all`. */
+export function fillRequests(arm, manifest, frameUrl, allUrl) {
+  if (arm !== "g4") {
+    return [...Array(C2_FRAMES).keys()].map((i) => {
+      const n = manifest.frames[i].length;
+      return { url: frameUrl(i), ends: [n], frames: [{ i, start: 0, end: n }] };
+    });
+  }
+  return [...Array(C2_FRAMES / GROUP).keys()].map((g) => {
+    const parts = rangeParts(manifest, g * GROUP, g * GROUP + GROUP - 1);
+    const base = manifest.frames[g * GROUP].offset;
+    return { url: allUrl, range: [base, base + parts.at(-1).end - 1], ends: parts.map((p) => p.end), frames: parts };
+  });
+}
+
+/** Why a C3 check is void beyond its frames and Resource Timing, or null (§8.2, C3's void rules). */
+export function askVoid(r) {
+  if (r.endedBeforeAsk) return "the fill ended before the ask";
+  if (r.lateBytes > 0) return `${r.lateBytes} B of the aborted fill read after the abort`;
+  if (r.rest && (r.rest.status !== 206 || !r.rest.contentRange?.startsWith(`bytes ${r.rest.from}-${r.rest.to}/`))) {
+    return `the rest answered ${r.rest.status} ${r.rest.contentRange}`;
+  }
+  return null;
+}
 
 /** Frames `from`..`to` of a manifest as parts of one body that starts at frame `from`'s offset. */
 export function rangeParts(manifest, from, to) {
