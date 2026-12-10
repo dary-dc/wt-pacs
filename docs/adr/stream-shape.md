@@ -138,7 +138,16 @@ sent. Theory and rule written before any row (`claude/work-ledger:docs/queue/RAN
 hands the opening fill's frames to quinn as fast as quinn takes them, before any ask (all within ~5 ms). A jump ends
 the fill (`../WIRE.md` §An ask during a fill), but nothing takes back a frame already written: the server resets no
 stream and the client stops none. So every frame written ahead of the jump crosses the link, though the jump moved
-the view's window off it. What bounds the writer is what differs:
+the view's window off it. *Corrected 2026-12-10 (RANKED-DEEP-CAUSE-FIX, finding B1 of
+`claude/work-ledger:docs/queue/RANKED-DEEP-CAUSE-REVIEW.md`): that holds under Cubic, in P, AA, A and AW, where every
+byte written crossed (delivered / written 1.019 in all 80 visits, *measured*), and not in general: under `bbr` (AB) the
+same 16 frames are begun and only part of them crosses inside the visit (the readings below). Whether a frame written
+ahead crosses depends on how much of it had already left quinn into the queue when the ask came, which Cubic's slow
+start fills and BBR keeps short: *theory*, read by no counter here. Nothing here shows that a stream reset would remove
+A's cost: under Cubic the stale bytes may already be in flight (not read).* What bounds the writer is what differs
+("written ahead" counts frames whose write began, logged before `write_all_chunks`, not bytes quinn accepted; the bound
+column is *theory*: P's 14 frames are 6.45 MB, above a 6 MiB credit, so if the credit is 6 MiB frame 13 was begun, not
+accepted):
 
 ```
              opening fill written ahead of the jump        bound
@@ -165,7 +174,21 @@ counters):
 | AW | 4.134 · 4.134 | 9.935 · 13.049 | 1.089 · 1.123 | 0 | 0 |
 
 A sends 1.32 · 1.34 MB more than P, of which 0.95 · 0.95 MB delivered and 0.37 · 0.39 MB lost; the 0.93 MB written
-ahead is **98 %** of the delivered extra in both cells, past the pre-registered 75 %: **(f) is the cause.**
+ahead is **98 %** of the delivered extra in both cells, past the pre-registered 75 %: **(f) is the cause.** (In P and A
+every byte written was delivered, delivered / written 1.019 in every visit, so this share is read where the stale frames
+all crossed.)
+
+**AB, what crossed** (*derived* from the same rows, delivered = `udp_tx_bytes` − `lost_bytes`, against the frame bytes
+the log says were written; added 2026-12-10, RANKED-DEEP-CAUSE-FIX):
+
+| AB | delivered / written, median [min–max] | written but not delivered, median [min–max] | frames ahead begun · crossed |
+| --- | --- | --- | --- |
+| J1 | 0.686 [0.649–0.964] | 3.75 MB [0.43–4.19] | 16 · about 8 |
+| J3 | 0.797 [0.716–0.943] | 3.04 MB [0.86–4.24] | 16 · about 9 |
+
+In all 20 AB visits part of what was written never crossed before the session ended; every fill completed, so the
+missing bytes are taken as the stale frames' ("crossed" = the 7.38 MB ahead less the bytes not delivered, over 461 KB a
+frame: 7.9 J1, 9.4 J3, *derived*). AB's 8.18 MB on the wire (J1) is less than AW's 9.93 MB, which began 7 frames fewer.
 
 The candidates, each settled by a reading:
 
@@ -177,8 +200,13 @@ The candidates, each settled by a reading:
 * **(c) more, smaller packets**: **ruled out**, A's bytes a packet are 0.6 % *above* P's (1 447 against 1 439 J1).
 * **(d) retransmissions**: **a consequence of (f), not a cause of its own**: lost bytes follow the bytes written
   ahead (P 6.45 MB ahead, 2.47 lost; A 7.38, 2.84; AW 4.13, 1.09), and with the writer held (AW) they fall below P's.
+  *Corrected 2026-12-10 (RANKED-DEEP-CAUSE-FIX, m2): read against the rule's spirit, not its letter. The rule asked A's
+  extra lost bytes to fall to P's level (within 10 %) in the arm that removes (f); AW's fall far below P's, because AW
+  also begins 5 frames fewer than P.*
 * **(e) a cost beyond the bytes**: not needed. The extra 1.32 MB at 18 Mbit/s is ~0.59 s (*derived*), more than
-  12-02's +0.40 s.
+  12-02's +0.40 s. *Corrected 2026-12-10 (RANKED-DEEP-CAUSE-FIX, m3): **not read**, rather than not needed. Its reading
+  was A − P's fill delay against the extra bytes' link time, and A's fill cost did not reproduce here (×0.998, ×1.032,
+  intervals across 1), so the reading can neither rule (e) in nor out; the sum above is arithmetic, not that reading.*
 
 **The levers** (fill after a jump, kept visits only, × P with a bootstrap 95 % interval):
 
@@ -193,6 +221,10 @@ The candidates, each settled by a reading:
 * **AB does not remove it** (16 frames ahead, as A) **but removes its cost**: BBR keeps the FIFO from overflowing, so
   nothing is lost and the stale frames cost only their own link time; fill and jump the best of all arms. How much of
   that is BBR's against Cubic's in any deep FIFO, ranked or shared, is not read: no P under `bbr` was run.
+  *Corrected 2026-12-10 (RANKED-DEEP-CAUSE-FIX, B1): AB begins the same 16 frames as A, but they do not cost "their own
+  link time": about 8 (J1) and 9 (J3) frames' bytes of them crossed (§AB, what crossed); the rest were not sent inside
+  the fill, the asked frames overtaking them and the visit ending first. AB's gain is that the stale frames mostly
+  stay out of the fill, not that they cross cheaply.*
 * The fill cost itself did not reproduce firmly here: A ×0.998 and ×1.032 with intervals across 1, while AA/P spans
   0.88–1.07. The bytes are exact to the frame in every visit; the timing is at this container's noise.
 
@@ -208,7 +240,8 @@ the writer near P's 14 frames; untested here (no A6 arm, no log in 12-02).
 no ultrasound clip; DEEP18 only (18 Mbit/s, 23 ms one way, an 800 ms FIFO, no random loss), not DEEP103; one 4-vCPU
 cloud container, headless Chromium, software decode; the rig's userspace relay. The relay's guard voided 42 of the
 100 visits (p99 lateness 1.1–9 ms against 12-02's none at DEEP18); bytes are read from every visit, timings from
-the 58 kept, as decided before the later rounds. No phone, no real link, no Firefox or Safari.
+the 58 kept, as decided before the later rounds (*corrected 2026-12-10, RANKED-DEEP-CAUSE-FIX, m3*: decided after
+round 0, which voided 7 of 10; it touches timings only and leaves the bytes untouched). No phone, no real link, no Firefox or Safari.
 
 ## Context
 
