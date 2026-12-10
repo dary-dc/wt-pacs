@@ -1,0 +1,7 @@
+node 22.23.5, this container, client/transport/downloader.test.mjs at claude/release-v0 95c78e0e9, the test
+aLateFrameOfAnEndedRunIsStillWanted instrumented with one console.error of w.asks and w.fills before its check:
+
+original: LATE asks 9,8,7,6,5,4,3,2,1 fills [[0,9]]   test passes (frame 1 dropped, asked again)
+mutant:   LATE asks 9,8,7,6,5,4,3,2 fills [[0,9]]     test passes (frame 1 kept, never asked again)
+
+The whole file passes on the mutant (exit 0): the test asserts only that all ten frames reach the consumer.

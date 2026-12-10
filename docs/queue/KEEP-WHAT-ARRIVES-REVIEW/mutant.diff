@@ -1,0 +1,6 @@
+--- a/client/transport/downloader.js (claude/release-v0 95c78e0e9)
++++ b/client/transport/downloader.js (mutant: a late frame of an ended run kept, not dropped)
+@@ landed @@
+   const rec = records.get(index);
++  if (!rec && order.has(index)) { record(index, "fill", now()); return landed(index, frame, since); }
+   if (rec?.state !== "wire") return;
