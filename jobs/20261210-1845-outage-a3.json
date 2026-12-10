@@ -1,0 +1,1 @@
+{"commit": "9adfcd6ca0902950a1113e2ff650b0e092acf04c", "script": "outage.sh", "args": ["lengths=3:300:5:60:60:5", "wait_s=600"], "timeout_s": 3600}
