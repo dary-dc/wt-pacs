@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-10 20:38 UTC
-heartbeat: 2026-12-10 20:52 UTC
+heartbeat: 2026-12-10 21:02 UTC
 by: qHTyFV4j
 outputs: claude/ranked-deep-cause 4b072b903 (run.mjs: arms PB, AWB, cell K, the page left before the browser closes; levers.py); rows to lab/ranked-deep-cause/rows-levers-1210.jsonl
 ## Resume
+2026-12-10 21:02 UTC: 71 rows pushed (claude/ranked-deep-cause 777620cbc); the run continues.
 2026-12-10 20:52 UTC: built (fixtures 2 min; P, A, AW servers); smoke of PB, AWB, A on CLEAN K and J1 (not counted, rows in /home/user/smoke only) found each visit waiting ~27 s for the server's idle timeout after the browser closed: the rig now leaves the page first (a visit ~5 s), every arm alike; the counters no longer include the idle tail's probes. Counted run started: `bash /home/user/run.sh` = `PARENT_BIN=/home/user/tgt-p/release/series-server AF_BIN=/home/user/tgt-a/release/series-server AFLAB_BIN=/home/user/tgt-aw/release/series-server TREE=/home/user/raf DIR=/home/user/demo-series NODE_PATH=$(npm root -g) FORMS=CLEAN,LTE,LOSS,DEEP103,DEEP18 CELLS=J1,J3,K ARMS=P,AA,PB,A,AB,AW,AWB RUNS=5 OUT=lab/ranked-deep-cause/rows-levers-1210.jsonl taskset -c 0-2 node lab/ranked-deep-cause/run.mjs` in /home/user/raf, rows pushed as they land; a resume rebuilds as the 20:41 entry and continues with FIRST= the next round. Then `python3 lab/ranked-deep-cause/levers.py lab/ranked-deep-cause/rows-levers-1210.jsonl`, the verdict by the rule, the ADR section.
 2026-12-10 20:41 UTC: theory and rule written below, before any row. Building: fixtures dbts_b1, dbts_b1-q8-g8 into /home/user/demo-series; servers P = d5def12b7 + log.patch, A = 83d56fb8c + log.patch, AW = A with --features lab-levers (each its own CARGO_TARGET_DIR), on worktree /home/user/raf = claude/ranked-deep-cause. Next: run.mjs extended (arms PB, AWB; cell K under ?window=v0; all five forms), a smoke, then the counted rows.
 Claimed. Next: read RANKED-DEEP-CAUSE's verdict and review on claude/ranked-deep-cause, write the theory and rule before any row.
