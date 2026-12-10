@@ -1,0 +1,316 @@
+== AA/P
+CLEAN   J1 fillMs  x1.087 [0.853,1.257] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.067 [0.863,1.643] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x1.080 [0.913,1.230] floor 0.080 n4/5 tie
+CLEAN   J3 jumpMs  x1.023 [0.820,1.376] floor 0.050 n4/5 tie
+CLEAN   K  fillMs  x1.009 [0.901,1.106] floor 0.050 n5/5 tie
+CLEAN   K  jumpMs  x0.957 [0.815,2.000] floor 0.061 n5/5 tie
+LTE     J1 fillMs  x1.100 [0.850,1.432] floor 0.100 n5/4 tie
+LTE     J1 jumpMs  x1.025 [0.898,1.306] floor 0.050 n5/4 tie
+LTE     J3 fillMs  x1.088 [0.964,1.963] floor 0.088 n4/5 tie
+LTE     J3 jumpMs  x1.003 [0.775,1.183] floor 0.050 n4/5 tie
+LTE     K  fillMs  x1.040 [0.773,1.152] floor 0.050 n5/5 tie
+LTE     K  jumpMs  x1.073 [0.688,1.278] floor 0.073 n5/5 tie
+LOSS    J1 fillMs  x0.981 [0.961,1.044] floor 0.050 n5/5 tie
+LOSS    J1 jumpMs  x0.964 [0.919,0.992] floor 0.050 n5/5 tie
+LOSS    J3 fillMs  x1.025 [1.001,1.933] floor 0.050 n5/5 tie
+LOSS    J3 jumpMs  x1.009 [0.993,2.905] floor 0.050 n5/5 tie
+LOSS    K  fillMs  x1.053 [0.578,1.306] floor 0.053 n5/5 tie
+LOSS    K  jumpMs  x1.111 [0.321,1.444] floor 0.111 n5/5 tie
+DEEP103 J1 fillMs  x1.084 [0.933,1.194] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x0.900 [0.822,1.143] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x1.039 [0.941,1.110] floor 0.050 n5/4 tie
+DEEP103 J3 jumpMs  x1.107 [0.816,1.568] floor 0.107 n5/4 tie
+DEEP103 K  fillMs  x1.099 [0.940,1.180] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x1.002 [0.927,1.179] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x1.017 [0.991,1.044] floor 0.050 n5/5 tie
+DEEP18  J1 jumpMs  x0.989 [0.947,1.024] floor 0.050 n5/5 tie
+DEEP18  J3 fillMs  x1.002 [1.000,1.002] floor 0.050 n5/5 tie
+DEEP18  J3 jumpMs  x0.986 [0.965,1.033] floor 0.050 n5/5 tie
+DEEP18  K  fillMs  x1.003 [0.961,1.093] floor 0.050 n5/5 tie
+DEEP18  K  jumpMs  x1.040 [0.998,1.085] floor 0.050 n5/5 tie
+== PB/P
+CLEAN   J1 fillMs  x1.023 [0.802,1.203] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.044 [0.844,1.337] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x0.989 [0.836,1.240] floor 0.080 n5/5 tie
+CLEAN   J3 jumpMs  x0.970 [0.771,1.131] floor 0.050 n5/5 tie
+CLEAN   K  fillMs  x1.096 [0.969,1.202] floor 0.050 n4/5 tie
+CLEAN   K  jumpMs  x1.096 [0.941,1.208] floor 0.061 n4/5 tie
+LTE     J1 fillMs  x0.765 [0.663,0.996] floor 0.100 n5/4 help
+LTE     J1 jumpMs  x0.834 [0.771,1.066] floor 0.050 n5/4 tie
+LTE     J3 fillMs  x0.558 [0.494,1.006] floor 0.088 n4/5 tie
+LTE     J3 jumpMs  x0.949 [0.734,1.160] floor 0.050 n4/5 tie
+LTE     K  fillMs  x0.275 [0.231,0.334] floor 0.050 n5/5 help
+LTE     K  jumpMs  x0.366 [0.267,0.467] floor 0.073 n5/5 help
+LOSS    J1 fillMs  x0.290 [0.281,0.306] floor 0.050 n5/5 help
+LOSS    J1 jumpMs  x0.260 [0.248,0.293] floor 0.050 n5/5 help
+LOSS    J3 fillMs  x0.282 [0.275,0.334] floor 0.050 n5/5 help
+LOSS    J3 jumpMs  x0.255 [0.243,0.294] floor 0.050 n5/5 help
+LOSS    K  fillMs  x0.247 [0.234,0.306] floor 0.053 n4/5 help
+LOSS    K  jumpMs  x0.310 [0.287,0.403] floor 0.111 n4/5 help
+DEEP103 J1 fillMs  x1.037 [0.892,1.188] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x0.993 [0.906,1.129] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.967 [0.878,1.037] floor 0.050 n5/4 tie
+DEEP103 J3 jumpMs  x0.975 [0.702,1.196] floor 0.107 n5/4 tie
+DEEP103 K  fillMs  x1.052 [0.982,1.159] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x1.092 [0.863,1.212] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x0.978 [0.968,0.984] floor 0.050 n5/5 tie
+DEEP18  J1 jumpMs  x0.782 [0.749,0.810] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x0.989 [0.985,0.989] floor 0.050 n5/5 tie
+DEEP18  J3 jumpMs  x0.895 [0.883,0.915] floor 0.050 n5/5 help
+DEEP18  K  fillMs  x1.060 [1.016,1.095] floor 0.050 n5/5 COST
+DEEP18  K  jumpMs  x0.866 [0.838,0.888] floor 0.050 n5/5 help
+== A/P
+CLEAN   J1 fillMs  x0.970 [0.761,1.102] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.000 [0.808,1.075] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x0.948 [0.801,1.202] floor 0.080 n5/5 tie
+CLEAN   J3 jumpMs  x1.046 [0.839,1.117] floor 0.050 n5/5 tie
+CLEAN   K  fillMs  x0.999 [0.883,1.096] floor 0.050 n5/5 tie
+CLEAN   K  jumpMs  x0.892 [0.796,1.079] floor 0.061 n5/5 tie
+LTE     J1 fillMs  x0.650 [0.577,0.846] floor 0.100 n4/4 help
+LTE     J1 jumpMs  x0.564 [0.494,0.842] floor 0.050 n4/4 help
+LTE     J3 fillMs  x0.633 [0.561,1.141] floor 0.088 n4/5 tie
+LTE     J3 jumpMs  x0.569 [0.465,0.817] floor 0.050 n4/5 help
+LTE     K  fillMs  x0.689 [0.595,0.743] floor 0.050 n4/5 help
+LTE     K  jumpMs  x0.344 [0.304,0.410] floor 0.073 n4/5 help
+LOSS    J1 fillMs  x0.451 [0.430,0.639] floor 0.050 n4/5 help
+LOSS    J1 jumpMs  x0.147 [0.134,0.149] floor 0.050 n4/5 help
+LOSS    J3 fillMs  x0.695 [0.616,1.367] floor 0.050 n4/5 tie
+LOSS    J3 jumpMs  x0.264 [0.238,0.278] floor 0.050 n4/5 help
+LOSS    K  fillMs  x0.514 [0.482,0.637] floor 0.053 n5/5 help
+LOSS    K  jumpMs  x0.224 [0.207,0.292] floor 0.111 n5/5 help
+DEEP103 J1 fillMs  x1.057 [0.910,1.181] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x0.913 [0.795,1.063] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x1.020 [0.917,1.072] floor 0.050 n4/4 tie
+DEEP103 J3 jumpMs  x1.022 [0.754,1.289] floor 0.107 n4/4 tie
+DEEP103 K  fillMs  x1.056 [0.986,1.114] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x1.001 [0.898,1.107] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x1.074 [1.062,1.094] floor 0.050 n5/5 COST
+DEEP18  J1 jumpMs  x0.641 [0.605,0.670] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x1.081 [1.057,1.094] floor 0.050 n5/5 COST
+DEEP18  J3 jumpMs  x0.968 [0.956,0.990] floor 0.050 n5/5 tie
+DEEP18  K  fillMs  x0.977 [0.936,1.029] floor 0.050 n5/5 tie
+DEEP18  K  jumpMs  x1.046 [1.004,1.072] floor 0.050 n5/5 tie
+== AB/P
+CLEAN   J1 fillMs  x0.976 [0.766,1.235] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.036 [0.837,1.263] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x0.981 [0.829,1.117] floor 0.080 n3/5 tie prov
+CLEAN   J3 jumpMs  x0.950 [0.715,1.025] floor 0.050 n3/5 tie prov
+CLEAN   K  fillMs  x0.999 [0.929,1.096] floor 0.050 n4/5 tie
+CLEAN   K  jumpMs  x0.959 [0.871,1.081] floor 0.061 n4/5 tie
+LTE     J1 fillMs  x0.631 [0.568,0.821] floor 0.100 n4/4 help
+LTE     J1 jumpMs  x0.688 [0.596,0.811] floor 0.050 n4/4 help
+LTE     J3 fillMs  x0.495 [0.439,0.893] floor 0.088 n3/5 help prov
+LTE     J3 jumpMs  x0.732 [0.623,0.858] floor 0.050 n3/5 help prov
+LTE     K  fillMs  x0.255 [0.224,0.290] floor 0.050 n5/5 help
+LTE     K  jumpMs  x0.220 [0.183,0.295] floor 0.073 n5/5 help
+LOSS    J1 fillMs  x0.191 [0.185,0.290] floor 0.050 n5/5 help
+LOSS    J1 jumpMs  x0.086 [0.079,0.151] floor 0.050 n5/5 help
+LOSS    J3 fillMs  x0.238 [0.203,0.291] floor 0.050 n4/5 help
+LOSS    J3 jumpMs  x0.118 [0.108,0.217] floor 0.050 n4/5 help
+LOSS    K  fillMs  x0.160 [0.149,0.247] floor 0.053 n4/5 help
+LOSS    K  jumpMs  x0.117 [0.092,0.168] floor 0.111 n4/5 help
+DEEP103 J1 fillMs  x1.037 [0.893,1.102] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x0.942 [0.831,1.146] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.952 [0.877,1.036] floor 0.050 n4/4 tie
+DEEP103 J3 jumpMs  x1.042 [0.769,1.315] floor 0.107 n4/4 tie
+DEEP103 K  fillMs  x0.993 [0.918,1.075] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x1.030 [0.948,1.160] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x0.637 [0.630,0.646] floor 0.050 n5/5 help
+DEEP18  J1 jumpMs  x0.221 [0.212,0.252] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x0.711 [0.708,0.730] floor 0.050 n4/5 help
+DEEP18  J3 jumpMs  x0.379 [0.374,0.410] floor 0.050 n4/5 help
+DEEP18  K  fillMs  x0.651 [0.624,0.677] floor 0.050 n5/5 help
+DEEP18  K  jumpMs  x0.284 [0.265,0.294] floor 0.050 n5/5 help
+== AW/P
+CLEAN   J1 fillMs  x0.951 [0.746,1.191] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.029 [0.832,1.566] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x1.010 [0.854,1.163] floor 0.080 n5/5 tie
+CLEAN   J3 jumpMs  x1.049 [0.759,1.148] floor 0.050 n5/5 tie
+CLEAN   K  fillMs  x1.056 [0.951,1.167] floor 0.050 n4/5 tie
+CLEAN   K  jumpMs  x1.056 [0.895,1.171] floor 0.061 n4/5 tie
+LTE     J1 fillMs  x0.717 [0.614,0.933] floor 0.100 n5/4 help
+LTE     J1 jumpMs  x0.587 [0.531,0.774] floor 0.050 n5/4 help
+LTE     J3 fillMs  x0.761 [0.612,1.387] floor 0.088 n5/5 tie
+LTE     J3 jumpMs  x0.683 [0.495,0.896] floor 0.050 n5/5 help
+LTE     K  fillMs  x0.724 [0.572,0.751] floor 0.050 n5/5 help
+LTE     K  jumpMs  x0.387 [0.280,0.461] floor 0.073 n5/5 help
+LOSS    J1 fillMs  x0.485 [0.440,0.505] floor 0.050 n4/5 help
+LOSS    J1 jumpMs  x0.181 [0.151,0.189] floor 0.050 n4/5 help
+LOSS    J3 fillMs  x0.630 [0.608,1.053] floor 0.050 n5/5 tie
+LOSS    J3 jumpMs  x0.284 [0.249,1.208] floor 0.050 n5/5 tie
+LOSS    K  fillMs  x0.651 [0.633,0.807] floor 0.053 n5/5 help
+LOSS    K  jumpMs  x0.461 [0.426,0.600] floor 0.111 n5/5 help
+DEEP103 J1 fillMs  x1.093 [0.941,1.143] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x0.955 [0.872,1.110] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x1.010 [0.888,1.074] floor 0.050 n4/4 tie
+DEEP103 J3 jumpMs  x1.036 [0.744,1.137] floor 0.107 n4/4 tie
+DEEP103 K  fillMs  x0.975 [0.896,1.103] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x0.872 [0.804,0.981] floor 0.062 n5/5 help
+DEEP18  J1 fillMs  x0.815 [0.807,0.821] floor 0.050 n5/5 help
+DEEP18  J1 jumpMs  x0.547 [0.523,0.570] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x0.853 [0.851,0.856] floor 0.050 n5/5 help
+DEEP18  J3 jumpMs  x0.624 [0.606,0.638] floor 0.050 n5/5 help
+DEEP18  K  fillMs  x0.976 [0.935,1.019] floor 0.050 n5/5 tie
+DEEP18  K  jumpMs  x1.042 [1.006,1.069] floor 0.050 n5/5 tie
+== AWB/P
+CLEAN   J1 fillMs  x0.990 [0.776,1.181] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.231 [0.882,1.321] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x0.958 [0.809,1.124] floor 0.080 n4/5 tie
+CLEAN   J3 jumpMs  x1.173 [0.810,1.384] floor 0.050 n4/5 tie
+CLEAN   K  fillMs  x1.081 [0.935,1.201] floor 0.050 n5/5 tie
+CLEAN   K  jumpMs  x1.109 [1.006,1.266] floor 0.061 n5/5 COST
+LTE     J1 fillMs  x0.677 [0.596,0.881] floor 0.100 n3/4 help prov
+LTE     J1 jumpMs  x0.757 [0.628,0.943] floor 0.050 n3/4 help prov
+LTE     J3 fillMs  x0.474 [0.420,0.856] floor 0.088 n3/5 help prov
+LTE     J3 jumpMs  x0.614 [0.573,0.832] floor 0.050 n3/5 help prov
+LTE     K  fillMs  x0.266 [0.232,0.285] floor 0.050 n5/5 help
+LTE     K  jumpMs  x0.352 [0.198,0.419] floor 0.073 n5/5 help
+LOSS    J1 fillMs  x0.210 [0.198,0.233] floor 0.050 n4/5 help
+LOSS    J1 jumpMs  x0.094 [0.089,0.100] floor 0.050 n4/5 help
+LOSS    J3 fillMs  x0.225 [0.218,0.267] floor 0.050 n3/5 help prov
+LOSS    J3 jumpMs  x0.141 [0.130,0.183] floor 0.050 n3/5 help prov
+LOSS    K  fillMs  x0.196 [0.175,0.471] floor 0.053 n4/5 help
+LOSS    K  jumpMs  x0.196 [0.131,0.297] floor 0.111 n4/5 help
+DEEP103 J1 fillMs  x1.067 [0.919,1.181] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x1.035 [0.945,1.227] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.947 [0.872,1.076] floor 0.050 n3/4 tie prov
+DEEP103 J3 jumpMs  x0.907 [0.669,1.313] floor 0.107 n3/4 tie prov
+DEEP103 K  fillMs  x0.999 [0.925,1.175] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x0.927 [0.859,1.128] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x0.684 [0.677,0.714] floor 0.050 n4/5 help
+DEEP18  J1 jumpMs  x0.302 [0.289,0.334] floor 0.050 n4/5 help
+DEEP18  J3 fillMs  x0.748 [0.742,0.776] floor 0.050 n5/5 help
+DEEP18  J3 jumpMs  x0.447 [0.436,0.504] floor 0.050 n5/5 help
+DEEP18  K  fillMs  x0.715 [0.685,0.818] floor 0.050 n5/5 help
+DEEP18  K  jumpMs  x0.369 [0.357,0.507] floor 0.050 n5/5 help
+== AB/A
+CLEAN   J1 fillMs  x1.007 [0.920,1.228] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.036 [0.944,1.276] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x1.034 [0.816,1.120] floor 0.080 n3/5 tie prov
+CLEAN   J3 jumpMs  x0.908 [0.764,0.989] floor 0.050 n3/5 help prov
+CLEAN   K  fillMs  x1.000 [0.973,1.089] floor 0.050 n4/5 tie
+CLEAN   K  jumpMs  x1.075 [0.889,1.212] floor 0.061 n4/5 tie
+LTE     J1 fillMs  x0.971 [0.893,1.089] floor 0.100 n4/4 tie
+LTE     J1 jumpMs  x1.220 [0.817,1.398] floor 0.050 n4/4 tie
+LTE     J3 fillMs  x0.782 [0.727,0.858] floor 0.088 n3/4 help prov
+LTE     J3 jumpMs  x1.287 [0.902,1.576] floor 0.050 n3/4 tie prov
+LTE     K  fillMs  x0.370 [0.328,0.428] floor 0.050 n5/4 help
+LTE     K  jumpMs  x0.638 [0.555,0.843] floor 0.073 n5/4 help
+LOSS    J1 fillMs  x0.424 [0.299,0.644] floor 0.050 n5/4 help
+LOSS    J1 jumpMs  x0.588 [0.537,1.033] floor 0.050 n5/4 tie
+LOSS    J3 fillMs  x0.342 [0.174,0.443] floor 0.050 n4/4 help
+LOSS    J3 jumpMs  x0.445 [0.410,0.823] floor 0.050 n4/4 help
+LOSS    K  fillMs  x0.311 [0.290,0.466] floor 0.053 n4/5 help
+LOSS    K  jumpMs  x0.520 [0.380,0.688] floor 0.111 n4/5 help
+DEEP103 J1 fillMs  x0.981 [0.878,1.043] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x1.032 [0.934,1.255] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.934 [0.912,1.040] floor 0.050 n4/4 tie
+DEEP103 J3 jumpMs  x1.020 [0.809,1.291] floor 0.107 n4/4 tie
+DEEP103 K  fillMs  x0.940 [0.900,1.000] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x1.029 [0.958,1.132] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x0.593 [0.582,0.602] floor 0.050 n5/5 help
+DEEP18  J1 jumpMs  x0.345 [0.334,0.393] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x0.658 [0.649,0.681] floor 0.050 n4/5 help
+DEEP18  J3 jumpMs  x0.392 [0.387,0.424] floor 0.050 n4/5 help
+DEEP18  K  fillMs  x0.667 [0.633,0.681] floor 0.050 n5/5 help
+DEEP18  K  jumpMs  x0.271 [0.254,0.282] floor 0.050 n5/5 help
+== AW/A
+CLEAN   J1 fillMs  x0.981 [0.845,1.183] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.030 [0.940,1.575] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x1.065 [0.840,1.160] floor 0.080 n5/5 tie
+CLEAN   J3 jumpMs  x1.003 [0.811,1.097] floor 0.050 n5/5 tie
+CLEAN   K  fillMs  x1.057 [0.972,1.205] floor 0.050 n4/5 tie
+CLEAN   K  jumpMs  x1.183 [0.951,1.343] floor 0.061 n4/5 tie
+LTE     J1 fillMs  x1.103 [0.993,1.293] floor 0.100 n5/4 tie
+LTE     J1 jumpMs  x1.040 [0.697,1.340] floor 0.050 n5/4 tie
+LTE     J3 fillMs  x1.203 [0.968,1.377] floor 0.088 n5/4 tie
+LTE     J3 jumpMs  x1.200 [0.743,1.576] floor 0.050 n5/4 tie
+LTE     K  fillMs  x1.050 [0.830,1.158] floor 0.050 n5/4 tie
+LTE     K  jumpMs  x1.124 [0.843,1.266] floor 0.073 n5/4 tie
+LOSS    J1 fillMs  x1.075 [0.759,1.162] floor 0.050 n4/4 tie
+LOSS    J1 jumpMs  x1.232 [1.027,1.351] floor 0.050 n4/4 COST
+LOSS    J3 fillMs  x0.908 [0.461,1.516] floor 0.050 n5/4 tie
+LOSS    J3 jumpMs  x1.074 [0.944,4.574] floor 0.050 n5/4 tie
+LOSS    K  fillMs  x1.267 [1.182,1.375] floor 0.053 n5/5 COST
+LOSS    K  jumpMs  x2.056 [1.824,2.202] floor 0.111 n5/5 COST
+DEEP103 J1 fillMs  x1.034 [0.913,1.117] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x1.046 [0.969,1.205] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.990 [0.886,1.082] floor 0.050 n4/4 tie
+DEEP103 J3 jumpMs  x1.014 [0.761,1.166] floor 0.107 n4/4 tie
+DEEP103 K  fillMs  x0.922 [0.879,1.044] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x0.872 [0.834,0.958] floor 0.062 n5/5 help
+DEEP18  J1 fillMs  x0.759 [0.745,0.766] floor 0.050 n5/5 help
+DEEP18  J1 jumpMs  x0.853 [0.824,0.898] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x0.789 [0.780,0.807] floor 0.050 n5/5 help
+DEEP18  J3 jumpMs  x0.644 [0.626,0.657] floor 0.050 n5/5 help
+DEEP18  K  fillMs  x0.999 [0.949,1.025] floor 0.050 n5/5 tie
+DEEP18  K  jumpMs  x0.997 [0.975,1.017] floor 0.050 n5/5 tie
+== AWB/AB
+CLEAN   J1 fillMs  x1.014 [0.832,1.202] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x1.189 [0.789,1.305] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x0.977 [0.906,1.091] floor 0.080 n4/3 tie prov
+CLEAN   J3 jumpMs  x1.235 [0.958,1.650] floor 0.050 n4/3 tie prov
+CLEAN   K  fillMs  x1.082 [0.977,1.198] floor 0.050 n5/4 tie
+CLEAN   K  jumpMs  x1.156 [1.055,1.320] floor 0.061 n5/4 COST
+LTE     J1 fillMs  x1.073 [0.948,1.166] floor 0.100 n3/4 tie prov
+LTE     J1 jumpMs  x1.100 [0.913,1.360] floor 0.050 n3/4 tie prov
+LTE     J3 fillMs  x0.958 [0.896,1.006] floor 0.088 n3/3 tie prov
+LTE     J3 jumpMs  x0.839 [0.823,1.109] floor 0.050 n3/3 tie prov
+LTE     K  fillMs  x1.046 [0.883,1.187] floor 0.050 n5/5 tie
+LTE     K  jumpMs  x1.604 [0.839,1.807] floor 0.073 n5/5 tie
+LOSS    J1 fillMs  x1.099 [0.725,1.219] floor 0.050 n4/5 tie
+LOSS    J1 jumpMs  x1.095 [0.625,1.215] floor 0.050 n4/5 tie
+LOSS    J3 fillMs  x0.946 [0.785,1.128] floor 0.050 n3/4 tie prov
+LOSS    J3 jumpMs  x1.201 [0.650,1.619] floor 0.050 n3/4 tie prov
+LOSS    K  fillMs  x1.227 [0.819,2.948] floor 0.053 n4/4 tie
+LOSS    K  jumpMs  x1.681 [1.022,2.753] floor 0.111 n4/4 COST
+DEEP103 J1 fillMs  x1.029 [0.968,1.138] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x1.099 [0.904,1.268] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.994 [0.915,1.117] floor 0.050 n3/4 tie prov
+DEEP103 J3 jumpMs  x0.870 [0.690,1.295] floor 0.107 n3/4 tie prov
+DEEP103 K  fillMs  x1.006 [0.949,1.170] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x0.900 [0.823,1.095] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x1.075 [1.059,1.121] floor 0.050 n4/5 COST
+DEEP18  J1 jumpMs  x1.366 [1.199,1.512] floor 0.050 n4/5 COST
+DEEP18  J3 fillMs  x1.052 [1.025,1.091] floor 0.050 n5/4 COST
+DEEP18  J3 jumpMs  x1.179 [1.091,1.329] floor 0.050 n5/4 COST
+DEEP18  K  fillMs  x1.099 [1.068,1.256] floor 0.050 n5/5 COST
+DEEP18  K  jumpMs  x1.301 [1.263,1.786] floor 0.050 n5/5 COST
+== AB/PB
+CLEAN   J1 fillMs  x0.954 [0.826,1.232] floor 0.087 n5/5 tie
+CLEAN   J1 jumpMs  x0.991 [0.754,1.239] floor 0.067 n5/5 tie
+CLEAN   J3 fillMs  x0.992 [0.842,1.035] floor 0.080 n3/5 tie prov
+CLEAN   J3 jumpMs  x0.979 [0.810,1.227] floor 0.050 n3/5 tie prov
+CLEAN   K  fillMs  x0.911 [0.878,1.030] floor 0.050 n4/4 tie
+CLEAN   K  jumpMs  x0.876 [0.802,1.016] floor 0.061 n4/4 tie
+LTE     J1 fillMs  x0.825 [0.758,0.944] floor 0.100 n4/5 help
+LTE     J1 jumpMs  x0.825 [0.624,0.888] floor 0.050 n4/5 help
+LTE     J3 fillMs  x0.888 [0.838,0.940] floor 0.088 n3/4 help prov
+LTE     J3 jumpMs  x0.772 [0.650,0.997] floor 0.050 n3/4 help prov
+LTE     K  fillMs  x0.925 [0.764,1.120] floor 0.050 n5/5 tie
+LTE     K  jumpMs  x0.599 [0.477,0.942] floor 0.073 n5/5 help
+LOSS    J1 fillMs  x0.659 [0.626,0.998] floor 0.050 n5/5 help
+LOSS    J1 jumpMs  x0.332 [0.289,0.582] floor 0.050 n5/5 help
+LOSS    J3 fillMs  x0.845 [0.694,1.019] floor 0.050 n4/5 tie
+LOSS    J3 jumpMs  x0.462 [0.388,0.854] floor 0.050 n4/5 help
+LOSS    K  fillMs  x0.647 [0.597,0.970] floor 0.053 n4/4 help
+LOSS    K  jumpMs  x0.377 [0.267,0.507] floor 0.111 n4/4 help
+DEEP103 J1 fillMs  x1.001 [0.873,1.071] floor 0.084 n5/5 tie
+DEEP103 J1 jumpMs  x0.949 [0.859,1.154] floor 0.100 n5/5 tie
+DEEP103 J3 fillMs  x0.985 [0.930,1.086] floor 0.050 n4/5 tie
+DEEP103 J3 jumpMs  x1.068 [0.872,1.420] floor 0.107 n4/5 tie
+DEEP103 K  fillMs  x0.944 [0.860,0.993] floor 0.099 n5/5 tie
+DEEP103 K  jumpMs  x0.943 [0.850,1.193] floor 0.062 n5/5 tie
+DEEP18  J1 fillMs  x0.651 [0.647,0.661] floor 0.050 n5/5 help
+DEEP18  J1 jumpMs  x0.282 [0.279,0.322] floor 0.050 n5/5 help
+DEEP18  J3 fillMs  x0.719 [0.716,0.739] floor 0.050 n4/5 help
+DEEP18  J3 jumpMs  x0.424 [0.421,0.458] floor 0.050 n4/5 help
+DEEP18  K  fillMs  x0.614 [0.609,0.621] floor 0.050 n5/5 help
+DEEP18  K  jumpMs  x0.327 [0.307,0.338] floor 0.050 n5/5 help
+AA {'tie': 30, 'prov': 0}
+PB {'tie': 17, 'prov': 0, 'help': 12, 'COST': 1}
+A {'tie': 17, 'prov': 0, 'help': 11, 'COST': 2}
+AB {'tie': 12, 'prov': 4, 'help': 18}
+AW {'tie': 16, 'prov': 0, 'help': 14}
+AWB {'tie': 11, 'prov': 8, 'COST': 1, 'help': 18}
