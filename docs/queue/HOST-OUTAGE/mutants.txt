@@ -6,3 +6,4 @@ M4 no killpg on SIGTERM (the profile's job left running): killed (no `clear` wit
 M5 no wait_s bound: killed (the no-session test hangs; 90 s timeout)
 M6 a length over 3600 taken: killed
 The unmutated test passed 5 of 5 runs after the fix.
+2026-12-10 17:38 UTC, 9adfcd6ca: parsed() with split(",") again (the refused jobs' form): test_a_list_of_lengths_passes_the_runners_argument_check and test_only_lengths_and_the_three_waits_are_taken fail (2 failed); restored, 5 of 5 pass
