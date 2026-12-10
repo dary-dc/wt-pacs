@@ -148,6 +148,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   removes it at its end, on SIGTERM, at a root-side deadline and on a reboot; one `sudo` line for a root-owned helper, the
   coordinator's commands in [`../design/lab-host.md`](../design/lab-host.md) §10. Its namespace test runs on a GitHub-hosted
   runner (this container's kernel has no netem). PR 512 (draft); reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5`; waits for the coordinator's install on the host. Installed 2026-12-10 at `claude/egress-replace` `2641933f7` (`replace` for the root qdisc: the host's root `fq` refused `add`), reviewed and merged into `claude/release-v0` (EGRESS-REPLACE-REVIEW).
+* **Profiles of interest on the egress** (2026-12-10, `claude/profiles-of-interest` from `claude/release-v0`, nothing run on
+  the host): `clean-40`, `loss1-40`, `loss3-40`, `burst1-40`, `deep-18`, `far-40`, `policer-10` added to `lab/host/egress-profile`,
+  each with the decision it serves and its source in [`../design/lab-host.md`](../design/lab-host.md) §10; each tested in two
+  namespaces on a GitHub-hosted runner and its 16 mutants killed (*measured*, the form only, not its effect on a transfer).
+  Waits for its review, then the coordinator's install on the host.
 * **A second client off the host** (2026-12-07, T7, part of T6): GitHub-hosted runners send QUIC on UDP 443 (**measured**,
   three jobs, AWS and Azure); the workflow against the lab host built on `claude/net-check` (NET-CHECK-BUILD), its dry run
   green with no host, with what it can never claim: [`docs/design/net-client-actions.md`](../design/net-client-actions.md).
