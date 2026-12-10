@@ -1,0 +1,20 @@
+== mut-no-unread
+32c32
+<     if unread:
+---
+>     if False:
+== mut-numbered-only
+29c29
+<     items = "\n".join(re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+---
+>     items = "\n".join(re.findall(r"^[ \t]*(?:\d+[.])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+== mut-no-indent
+29c29
+<     items = "\n".join(re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+---
+>     items = "\n".join(re.findall(r"^(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+== mut-prose-read
+29c29
+<     items = "\n".join(re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+---
+>     items = listing  # list items, any marker or indent; prose is not a listing

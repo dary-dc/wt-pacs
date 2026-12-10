@@ -1,0 +1,161 @@
+base 45746873d, scratch commits never pushed, python3 -I, TZ=UTC
+A unchanged  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+B unchanged at 12-11 12:00  (now 2026-12-11 12:00)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+C 5. new file  (now 2026-12-10 14:40)
+  before             rc=0 rows=11 probe-row=1 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+D 5. no year  (now 2026-12-10 14:40)
+  before             rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5. `docs/queu
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-indent      rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+E 5. parenthesis  (now 2026-12-10 14:40)
+  before             rc=0 rows=11 probe-row=1 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+F 5. no closing time  (now 2026-12-10 14:40)
+  before             rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5. `docs/queu
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-indent      rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+G 12-09 file no year, at 12-10 14:40  (now 2026-12-10 14:40)
+  before             rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 3. `docs/queu
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-unread      rc=0 rows= 2 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-indent      rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+H all closed at 12-12 00:00  (now 2026-12-12 00:00)
+  before             rc=0 rows= 0 probe-row=0 client-rows=0 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows= 0 probe-row=0 client-rows=0 
+  mut-no-unread      rc=0 rows= 0 probe-row=0 client-rows=0 
+  mut-numbered-only  rc=0 rows= 0 probe-row=0 client-rows=0 
+  mut-no-indent      rc=0 rows= 0 probe-row=0 client-rows=0 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+I bullet '* '  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+I2 bullet '- '  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+J '5)'  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+K indented '   5. '  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+L no backticks  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+M two files, one closing time  (now 2026-12-10 14:40)
+  before             rc=0 rows=11 probe-row=1 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-indent      rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+N wrapped: closes on the next line  (now 2026-12-10 14:40)
+  before             rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError('no closing time read in: 5. `docs/queu
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-no-indent      rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+O link form  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+P bold path  (now 2026-12-10 14:40)
+  before             rc=0 rows=11 probe-row=1 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+Q prose names an unlisted queue file, no closing time  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+R prose names a file and an unrelated closing time  (now 2026-12-10 14:40)
+  before             rc=0 rows=10 probe-row=0 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-unread      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-numbered-only  rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-no-indent      rc=0 rows=10 probe-row=0 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+S new file listed 5. and named again in prose  (now 2026-12-10 14:40)
+  before             rc=0 rows=11 probe-row=1 client-rows=2 
+  suggest            rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-
+  new                rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-unread      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-numbered-only  rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-no-indent      rc=0 rows=11 probe-row=1 client-rows=2 
+  mut-prose-read     rc=1 rows= 0 probe-row=0 client-rows=0 check    docs/lines/coordination.md §Queue files: ValueError("no closing time read for ['docs/queue-

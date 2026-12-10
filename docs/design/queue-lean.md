@@ -177,6 +177,32 @@ The last four claims of the replay (02:36 to 02:41) are listed by both scripts b
 file; their lists differ only by the client file's rows. The label before each listed row is now the file's whole stem
 (`client-2026-12-09`, not `client-202`).
 
+**Rerun 2026-12-10, after the third review's blocker** (QUEUE-LEAN-FIX-3, 14:40 to 15:20 UTC, measured; raw rows, the
+probe script and the mutants in [`docs/queue/QUEUE-LEAN-FIX-3/`](../queue/QUEUE-LEAN-FIX-3/)). B4: the script read only lines
+spelled `N. ` with a backticked path, so a file listed as a bullet, as `5)` or indented was skipped, exit 0. The review's
+sketch (read every path in the section) closes it but fails on the ledger as it is today: §Queue files' new paragraph names
+`docs/queue-2026-11-24.md` in prose, so the sketch prints `check`, exit 1, at every firing, and every worker reads
+everything. The installed script reads the section's list items only (`*`, `-`, `+`, `N.`, `N)`, any indent); every queue
+file an item names must yield a closing time, or `check`, exit 1; prose is not a listing. Probes on scratch commits of
+ledger `45746873d`, never pushed, at 12-10 14:40 unless said:
+
+| check | before (FIX-2) | review's sketch | installed |
+| --- | --- | --- | --- |
+| the ledger as it is; the same at 12-11 12:00 | 10 rows | **`check`, exit 1** | 10 rows, identical |
+| a new file listed as `* `, `- `, `5)` or `   5. ` | **its row not listed, exit 0** | `check`, exit 1 | listed |
+| listed `5. ` with no year, or no closing time, or closes on the next line | `check` | `check` | `check` |
+| two files on one item, one closing time | **the second not listed, exit 0** | `check` | `check` |
+| no backticks, a link, bold | not listed / listed / listed | `check` | listed |
+| a file named only in prose, with or without a later "closes" | ignored | `check` | ignored |
+| every listed file closed, at 12-12 00:00 | 0 rows | `check` | 0 rows |
+| 353 claims, 12-06 00:00 to 12-10 14:36 | 353 listed | (not run) | 353 listed; every list identical to before's |
+| 5 stall resumes | 5 listed, stalled | (not run) | 5 listed, stalled |
+
+Four mutants of the installed script, each caught by a probe: the unread check removed (no year, no closing time, two
+files, wrapped: listed silently), numbered items only (the bullets and `5)`), no indent (the indented item), prose read
+(the ledger as it is: `check`). Limit: a file named only in a link relative to the page (`../queue-….md`) is not matched
+by any of the three, so it is skipped, exit 0; the section links none today.
+
 **Scope and limits.** Claims since 12-06 only, the two queue files of that span, and only claims committed with that
 message form; the script was written after the history it is checked on (not pre-registered); recall is the only
 thing checked, so a row the script lists but a worker must not take is caught by the worker, not by the script. Raw
@@ -190,9 +216,12 @@ while IFS='|' read h d s; do r=${s%%:*}; python3 due.py "$h^" "$d" | grep -q " $
 # the stall resumes the same way, from: grep -E '\|[A-Z0-9-]+: resumed \(stall'
 ```
 
-## The script (sketch, not committed as a tool)
+## The script
 
 As corrected 2026-12-09 (QUEUE-LEAN-FIX, then QUEUE-LEAN-FIX-2: the listing's lines). The first sketch, 32 lines, is in this file's history at `9c13d8d33`.
+*Corrected 2026-12-10* (QUEUE-LEAN-FIX-3): installed as [`docs/queue/due.py`](../queue/due.py) on `claude/work-ledger`, which
+is the source from now on; the heading read "sketch, not committed as a tool". §Queue files is read through its list items
+(any marker, any indent), as §Rerun 2026-12-10 says.
 
 ```python
 #!/usr/bin/env python3
@@ -222,12 +251,12 @@ def state(name):
 out, failed = [], False
 try:
     listing = show("docs/lines/coordination.md").split("## Queue files")[1].split("\n## ")[0]
-    queues = []
-    for line in re.findall(r"^\d+\. .*`docs/queue-.*$", listing, re.M):  # every numbered line naming a queue file
-        m = re.search(r"`(docs/queue-[^`]+\.md)`.*?\bcloses " + STAMP, line)
-        if not m:
-            raise ValueError(f"no closing time read in: {line[:80]}")  # never skip a listed file
-        queues.append((m.group(1), stamp(m.group(2), m.group(3))))
+    PATH = r"docs/queue-[\w.-]+?\.md"
+    items = "\n".join(re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))  # list items, any marker or indent; prose is not a listing
+    queues = [(m.group(1), stamp(m.group(2), m.group(3))) for m in re.finditer(f"({PATH})[^\n]*?\\bcloses " + STAMP, items)]
+    unread = set(re.findall(PATH, items)) - {q for q, _ in queues}
+    if unread:
+        raise ValueError(f"no closing time read for {sorted(unread)}")  # never skip a listed file
     assert queues, "no queue file listed"
 except Exception as e:
     print(f"check    docs/lines/coordination.md §Queue files: {e!r}")
@@ -281,3 +310,10 @@ That had already happened, unnoticed, when the client's queue file was listed th
 script did not recognise it, and left its 21 rows out. Now every numbered line there that names a queue file must
 give a closing date the script can read, or it says "check" and the worker reads everything. Rechecked on 285 claims
 and the four resumed rows: none missed.
+
+*Added 12-10*: the third review found that the last fix had opened the same kind of hole: a queue file listed with a
+bullet point, or indented, would have been ignored. Its suggested fix would have tripped on today's page, which now
+mentions a queue file in a sentence, and sent every worker back to reading everything. The script now reads the
+listed items, however they are marked, insists on a closing date for every file they name, and ignores sentences.
+Rechecked on all 353 tasks taken since 12-06 and the five resumed rows: none missed, every list the same as before. It
+is now installed as `docs/queue/due.py`, so every worker runs it first, as you decided.
