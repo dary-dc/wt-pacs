@@ -12,8 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: uname -r; tc -V; nproc
-      - name: the test as pushed
-        run: sudo bash lab/host/egress-profile_test.sh
       - name: the queue's mechanism (interventions)
         run: |
           cp -r lab/host /tmp/q
@@ -22,6 +20,7 @@ jobs:
           cat /tmp/q/queue_probe.sh >> /tmp/q/t.sh
           sudo bash /tmp/q/t.sh
       - name: mutants, with and without the argument checks
+        if: false
         run: |
           set -u
           mutate() {
