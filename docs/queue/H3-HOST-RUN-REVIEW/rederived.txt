@@ -1,0 +1,61 @@
+# python3 -I rederive.py 48583967427.jsonl 48587115979.jsonl (rows cut from each run's log, step 'The check, scrubbed of the host', lines 'h3 {"round"...')
+48583967427.jsonl rows 170 void [] rcvbuf rises []
+  A/A C1    +0.0% [-1.4%, +4.3%]
+  A/A C2r   -2.1% [-5.0%, +3.0%]
+  A/A C2r0  +0.1% [-1.3%, +6.2%]
+  C0      n 16 -16.9% [-20.5%, -12.7%] m 5.0% S better
+  C1f     n 16 -18.8% [-19.3%, -15.4%] m 4.3% S better
+  C1e     n 16 -18.5% [-20.9%, -17.9%] m 4.3% S better
+  C1x     n 16 -72.3% [-72.5%, -72.2%] m 5.0% S better
+  C2r     n 16 -3.3% [-8.3%, +1.0%] m 5.0% not decided
+  C2r f0  n 16 -13.9% [-15.0%, -12.9%] m 6.2% S better
+  C2f     n 16 -4.0% [-6.5%, +2.7%] m 5.0% not decided
+  C2f f0  n 16 -12.4% [-14.4%, -10.3%] m 6.2% S better
+  C2a     n 16 -9.0% [-15.2%, +0.7%] m 5.0% not decided
+  median W  C2r      6757 ms  n 16
+  median Sr C2r      6525 ms  n 16
+  median Sf C2f      6517 ms  n 16
+  median W  C1f       782 ms  n 16
+  median Sf C1f       643 ms  n 16
+  median Se C1e       637 ms  n 16
+  median W  C1x       451 ms  n 16
+  median Sf C1x       125 ms  n 16
+  median W  C2a       540 ms  n 16
+  median Sr C2a       493 ms  n 16
+  median W  C0       1385 ms  n 16
+  median S  C0       1136 ms  n 16
+48587115979.jsonl rows 170 void [] rcvbuf rises []
+  A/A C1    -0.6% [-7.8%, +4.0%]
+  A/A C2r   -1.5% [-6.1%, -0.3%]
+  A/A C2r0  -2.5% [-5.9%, +0.8%]
+  C0      n 16 -18.1% [-21.0%, -16.2%] m 6.1% S better
+  C1f     n 16 -20.8% [-24.3%, -18.1%] m 7.8% S better
+  C1e     n 16 -21.2% [-24.7%, -18.2%] m 7.8% S better
+  C1x     n 16 -72.4% [-73.2%, -71.8%] m 6.1% S better
+  C2r     n 16 -1.7% [-4.2%, +5.6%] m 6.1% tie
+  C2r f0  n 16 -13.2% [-16.6%, -11.3%] m 5.9% S better
+  C2f     n 16 -4.0% [-5.2%, +1.1%] m 6.1% tie
+  C2f f0  n 16 -15.0% [-17.1%, -11.8%] m 5.9% S better
+  C2a     n 16 -3.0% [-7.2%, +0.9%] m 6.1% not decided
+  median W  C2r      6668 ms  n 16
+  median Sr C2r      6603 ms  n 16
+  median Sf C2f      6537 ms  n 16
+  median W  C1f       784 ms  n 16
+  median Sf C1f       621 ms  n 16
+  median Se C1e       618 ms  n 16
+  median W  C1x       437 ms  n 16
+  median Sf C1x       120 ms  n 16
+  median W  C2a       491 ms  n 16
+  median Sr C2a       476 ms  n 16
+  median W  C0       1329 ms  n 16
+  median S  C0       1087 ms  n 16
+
+# python3 -I frame0.py 48583967427.jsonl 48587115979.jsonl
+48583967427.jsonl C1f frame 0 (16 028 B) S/W-1 median +0.8% [+0.5, +1.3]
+48587115979.jsonl C1f frame 0 (16 028 B) S/W-1 median +0.2% [-1.8, +1.2]
+
+# access.log (lab-host/results results/20261210-1543-h3-run/files/access.log): protocol x status
+      6 HTTP/1.1 200
+      5 HTTP/2.0 200
+   1228 HTTP/3.0 200
+     68 HTTP/3.0 206
