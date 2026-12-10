@@ -219,7 +219,7 @@ at_least "$on" 23 && below "$on" 100 || fail "deep-18's delay: $on"
 
 echo "loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4"
 in_srv "$helper" apply loss1-40 60
-read -r got run1 <<<"$(probe 5000 100 0.0002)"
+read -r got run1 _ <<<"$(probe 5000 100 0.0002)"
 echo "  loss1-40: $((5000 - got)) of 5000 lost, mean run $run1"
 ((5000 - got >= 15 && 5000 - got <= 90)) || fail "loss1-40 lost $((5000 - got)) of 5000"
 below "$run1" 1.5 || fail "loss1-40's losses come in runs: $run1"
@@ -228,7 +228,7 @@ read -r got _ <<<"$(probe 5000 100 0.0002)"
 echo "  loss3-40: $((5000 - got)) of 5000 lost"
 ((5000 - got >= 100 && 5000 - got <= 220)) || fail "loss3-40 lost $((5000 - got)) of 5000"
 in_srv "$helper" apply burst1-40 60
-read -r got run <<<"$(probe 10000 100 0.0002)"
+read -r got run _ <<<"$(probe 10000 100 0.0002)"
 echo "  burst1-40: $((10000 - got)) of 10000 lost, mean run $run"
 ((10000 - got >= 30 && 10000 - got <= 200)) || fail "burst1-40 lost $((10000 - got)) of 10000"
 at_least "$run" 2 || fail "burst1-40's losses are not in runs: $run"
