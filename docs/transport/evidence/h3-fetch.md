@@ -67,33 +67,55 @@ either run. **No cell is worse for S.** C0, C1e and both frame-0 readings, which
 ## Reading (**theory**, not tested here)
 
 Where the byte count is small next to the path's bandwidth-delay product (about 0.7-0.9 MB at 42 Mbit/s and 130-160 ms),
-S is ahead by one to three round trips. Where a transfer lasts many round trips (34 MB, about 45 of them), the two tie. That is
+S is ahead by one to three round trips. Where a transfer lasts many round trips (34 MB, about 45 of them), the two ~~tie~~ are within a few per cent, not a tie by the rule (m1). ~~That is
 what a difference in the **congestion window at the start of the transfer** predicts, and the protocol named the causes before
-any row:
+any row:~~
+*Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* the starting window does not explain this. The run's own rows contradict it for C1f (its bullet
+below): both arms start the transfer alike and S's lead builds during it. What builds it is **not known**; the candidates,
+each **untested**: nginx sends unpaced where quinn paces (§8.1 *Why nginx*), ACK handling, the slow-start exit. The start
+window is shown only in C1x, by construction. The bullets, as first written:
 
 * **C1x**, the largest gap (326 / 317 ms, about 2.5 round trips): W asks on a second session that carried nothing yet
   (a session serves one series, `§8.1 Built`), so 77.6 kB leaves a 12 000 B window in slow start; S asks on the connection
   that has just carried the 467 kB fill, and nginx keeps its CUBIC window through the second of silence. This is the
   "never-used session" deviation H3-HOST-BUILD-REVIEW asked the verdict to name. It measures the product's cold window
   against a warm one, not HTTP/3 against WebTransport.
-* **C1f and both frame-0 readings** (140-170 ms, about one round trip): S's connection had already loaded the page (a few
-  tens of kB and an RTT sample) while W's session had carried only its CONNECT: the unequal start §8.1 named and kept.
+* ~~**C1f and both frame-0 readings** (140-170 ms, about one round trip): S's connection had already loaded the page (a few
+  tens of kB and an RTT sample) while W's session had carried only its CONNECT: the unequal start §8.1 named and kept.~~
   W's first ultrasound frame is no later than S's (243 / 246 ms); W falls behind over the rest of the fill.
+  *Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* C1f's frame 0 is 16 028 B, more than W's 12 000 B initial window. Had S's
+  connection started with a window grown by the page's ~21 kB (`/h3/` 6 805 B, `session.js` 14 005 B), that frame would
+  have left in one flight instead of two, about one round trip (115-180 ms) sooner. It ties: S ÷ W − 1 **+0.8 % [+0.5, +1.3]**
+  run 1, **+0.2 % [−1.8, +1.2]** run 2 (**measured**, `claude/work-ledger:docs/queue/H3-HOST-RUN-REVIEW/frame0.py`,
+  `rederived.txt`). So the two start the transfer alike, and S's 140-160 ms lead builds later in the fill; the frame-0
+  readings of C2 (2.1 MB each) are leads within one transfer of the same shape. The cause is one of the untested candidates
+  above, not the starting window.
 * **C2a** (2.1 MB after 1 s idle), where W's `cubic-restart` drops back to slow start and nginx does not, leans S's way
   (−9.0 %, −3.0 %) inside the floor: the transfer is long enough to grow the window back.
+  *Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* a candidate only: C2a decides nothing, and the idle restart is untested here.
 * **C0** (about 250 ms, two round trips): W's dial adds SETTINGS and CONNECT to the handshake (3.03 round trips,
   `ARCHITECTURE.md`); S's GET rides the handshake.
+  *Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* C0's gap is W's dial (372 / 354 ms against S's handshake), a cost of the protocol,
+  not a setting.
 
-So the run says nothing against the stack or the wire format: the fill of 34 MB is the same in both. It says that, on this
+So the run says nothing against the stack or the wire format: the fill of 34 MB is ~~the same~~ within a few per cent in both. ~~It says that, on this
 path, our delivery starts every transfer from a smaller window than a stock HTTP/3 server does, and that the price is about
 one to three round trips on anything under a megabyte. The levers already named for that are the initial window
 (HOST-IW-REAL, `docs/lines/transport.md` T2, the owner's), the restart after a silence and the keep-alive
-([`../../levers.md`](../../levers.md), rows "`cubic-restart` after a silence", held, and "Keep-alive", the owner's).
+([`../../levers.md`](../../levers.md), rows "`cubic-restart` after a silence", held, and "Keep-alive", the owner's).~~
+*Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW B1; H3-HOST-RUN-FIX):* it says that, on this path, a stock HTTP/3 server finishes transfers under a megabyte one
+to three round trips sooner, and the run does not say why. C1f's tied frame 0 rules out a page-warmed starting window
+as the cause there; pacing, ACK handling and the slow-start exit are the untested candidates; C1x's gap is its never-used
+session, by construction; C0's is W's dial, a protocol cost. No setting of ours is shown to close the gap, and the run is
+no evidence for the initial window (HOST-IW-REAL, `docs/lines/transport.md` T2, the owner's) or the restart after a
+silence. *Corrected the same day (m1):* "the same in both" struck for "within a few per cent": by the rule the 34 MB fill is
+not held (run 1 not decided, [−8.3, +1.0] %), S's median ahead in all four readings (−1.7 to −4.0 %).
 
 **Against the predictions** (§8.1, written before any row; S ÷ W, runs 1 / 2): C0 ×0.70-0.95, measured 0.83 / 0.82, in;
 C2a ×0.85-1.00, 0.91 / 0.97, in; C2r ×1.00-1.10, 0.97 / 0.98, just below; C2f ×0.97-1.10, 0.96 / 0.96, just below;
-C1f ×1.00-1.10, 0.81 / 0.79, and C1e ×1.00-1.30, 0.81 / 0.79, **S better than predicted** (the warm page connection weighed
-more on 467 kB than the prediction allowed); C1x ×0.90-1.05, 0.28 / 0.28, **far better**, for the never-used session above;
+C1f ×1.00-1.10, 0.81 / 0.79, and C1e ×1.00-1.30, 0.81 / 0.79, **S better than predicted** (~~the warm page connection weighed
+more on 467 kB than the prediction allowed~~; *corrected 2026-12-10, on review (B1):* why, untested, C1f's tied frame 0
+ruling out the warm start); C1x ×0.90-1.05, 0.28 / 0.28, **far better**, for the never-used session above;
 C2r frame 0 ×0.90-1.05, 0.86 / 0.87, below; C2f frame 0 ×1.5-8, 0.88 / 0.85, **the prediction wrong**: frame 0 did not
 wait behind the other fifteen streams (the round-robin of §8.1 not seen; why not, untested).
 
@@ -108,6 +130,8 @@ wait behind the other fifteen streams (the round-robin of §8.1 not seen; why no
   bound of each reading is the link or the windows, not the client (no `RcvbufErrors` rose in any of 340 checks).
 * **Never claimed**: a phone, a radio, loss beyond the path's own; migration, 0-RTT; Firefox or Safari; an ask during a
   running fill; several viewers; discovery of HTTP/3 (the browser was forced onto it); the element's decode on a phone.
+* *Corrected 2026-12-10, on review (H3-HOST-RUN-REVIEW m2; H3-HOST-RUN-FIX):* **C1e's time spans two clocks**: the net log's last byte against the page's
+  stamp at setting `src`. C1e decides nothing.
 * **C1e's first frame shown** was recorded in 1 of 32 checks: the harness stops waiting once the whole file is buffered,
   which comes before `loadeddata` in a muted element that is not playing. No verdict depended on it.
 * **Two runs, one evening, one region family.** A later run from another region, or at a different hour, may move the
@@ -118,12 +142,23 @@ wait behind the other fifteen streams (the round-robin of §8.1 not seen; why no
 We raced our own way of sending images (WebTransport, the product as deployed on the lab machine) against an ordinary web
 server speaking HTTP/3 (nginx, the same one the product ships for its pages), on the real internet path from GitHub's
 machines on the US east coast to the lab machine. Both sent exactly the same bytes, every image was checked byte for byte,
-and the rule for winning was written down before the first try. For the large breast-tomosynthesis load (34 MB), the two
-are equal: about 6.6 seconds either way, the line's speed. For everything small, the ordinary server is quicker by one to
+and the rule for winning was written down before the first try. ~~For the large breast-tomosynthesis load (34 MB), the two
+are equal: about 6.6 seconds either way, the line's speed.~~ For the large breast-tomosynthesis load (34 MB), the two are
+within a few per cent, about 6.6 seconds, the line's speed; that is not a tie by the rule, and the ordinary server's
+median was slightly ahead every time. For everything small, the ordinary server is quicker by one to
 three round trips: the ultrasound clip about 140 ms sooner (0.62-0.64 s against 0.78 s), a single exact ultrasound frame
 asked after a pause 0.12 s against 0.44 s, and the first frame of a study about 0.15-0.25 s sooner. By the rule this is
-"not decided" overall, because the big load ties and one warm ask is too close to call, but nothing was worse for the
-ordinary server. The likely reason is not HTTP/3 itself: our connection starts each transfer cautiously (a small starting
+"not decided" overall, because the big load ~~ties~~ is too close to call and so is one warm ask, but nothing was worse for the
+ordinary server. ~~The likely reason is not HTTP/3 itself: our connection starts each transfer cautiously (a small starting
 window, and it starts small again after a second of silence, and our single-frame ask used a fresh connection), while the
 ordinary server's connection is already warmed up. Those are settings of ours that can be changed, and two of them are
-already open questions for you (the starting window, and starting over after a pause). Nothing is adopted by this run.
+already open questions for you (the starting window, and starting over after a pause).~~ Nothing is adopted by this run.
+
+*Corrected 2026-12-10, on review:* the struck explanation was wrong. The first ultrasound frame, bigger than our starting
+window, arrived at the same moment from both servers; a warmer start on the ordinary server would have brought it a
+round trip sooner. So both start a transfer alike and the gap opens later in it. Why is not known: the ordinary server
+does not pace its packets where ours does, and there are other differences in how the two stacks acknowledge and leave
+their fast start; none is tested. The single exact frame was slower for us because our test asked it on a connection
+that had sent nothing yet, a choice of the test, and a study's first frame partly because our connection takes one more
+exchange to open, a cost of the protocol. This run gives no reason to change the starting window or the restart after a
+pause.
