@@ -177,7 +177,7 @@ The last four claims of the replay (02:36 to 02:41) are listed by both scripts b
 file; their lists differ only by the client file's rows. The label before each listed row is now the file's whole stem
 (`client-2026-12-09`, not `client-202`).
 
-**Rerun 2026-12-10, after the third review's blocker** (QUEUE-LEAN-FIX-3, 14:40 to 15:20 UTC, measured; raw rows, the
+**Rerun 2026-12-10, after the third review's blocker** (QUEUE-LEAN-FIX-3, 14:38 to 14:43 UTC, measured; raw rows, the
 probe script and the mutants in [`docs/queue/QUEUE-LEAN-FIX-3/`](../queue/QUEUE-LEAN-FIX-3/)). B4: the script read only lines
 spelled `N. ` with a backticked path, so a file listed as a bullet, as `5)` or indented was skipped, exit 0. The review's
 sketch (read every path in the section) closes it but fails on the ledger as it is today: §Queue files' new paragraph names
