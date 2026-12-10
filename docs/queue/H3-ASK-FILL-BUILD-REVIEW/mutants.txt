@@ -1,0 +1,10 @@
+# This review's own mutants on claude/h3-ask-fill 1085b138e, each applied alone, then
+# node lab/net-client/h3-ask.test.mjs; (cd lab/net-client && python3 h3_read_test.py)
+KILLED   Sa: the abort removed (m8)                 FAIL S-abort: 59120 B read after the abort
+KILLED   Sa: rest asked from byte 0                 FAIL S-abort: the fill's bytes, stitched across the abort, are the file's
+KILLED   fillBy ignores k                           FAIL K1: 16 requests in flight, not 1
+KILLED   Sb asks at once                            FAIL askVoid: the fill ended before the ask
+KILLED   askVoid accepts any status for the rest    FAIL askVoid: the rest not a 206
+SURVIVED M1: Sf dropped from ARMS.C4                (no test reads ARMS; h3_read then gives the K and g readings "no verdict (void rounds)")
+KILLED   M1: K and g read against W, not Sf         AssertionError (h3_read_test.py)
+KILLED   K1 with two in flight                      FAIL the protocol's requests in flight
