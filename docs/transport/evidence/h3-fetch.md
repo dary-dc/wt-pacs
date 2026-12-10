@@ -162,3 +162,67 @@ their fast start; none is tested. The single exact frame was slower for us becau
 that had sent nothing yet, a choice of the test, and a study's first frame partly because our connection takes one more
 exchange to open, a cost of the protocol. This run gives no reason to change the starting window or the restart after a
 pause.
+
+## An ask during a fill, and the fill's levers (H3-ASK-FILL-RUN, 2026-12-10)
+
+The run of [`../delivery-prior-art.md`](../delivery-prior-art.md) §8.2 *An ask during a fill, and the fill's own levers*
+(protocol and build H3-ASK-FILL-BUILD, reviewed with no blocker; this run `claude/work-ledger:docs/queue/H3-ASK-FILL-RUN.md`,
+by a session that wrote neither). Before any row, C4's Sf ÷ W band was widened to ×0.94-1.10 (the review's m1, dated in §8.2).
+
+**What ran.** W as §8.1 (host mode, no `stats`, deploy job `20261210-1943-h3af-deploy` of `621caeaa5`); S by host job
+`20261210-1948-h3af-run` (`h3.sh 3000 dbts_b1 usb_cine-q8-g8 usb_cine` at `claude/h3-ask-fill-data` `9295251c9`: the data
+branch with this build merged); the client `h3.mjs` from `claude/net-check` (this build merged), Chromium 141.0.7390.37.
+
+| run | net-check run | UTC | runner | TCP connect (5) | cells | checks | void | `RcvbufErrors` rising |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 48632563435 | 19:48-20:12 | Azure westus, `rmem_max` 1 MiB | 172-174 ms | C3, C4, C1s | 170 | 34: every C3 W and W′ | 0 |
+| 2 | 48637318787 | 20:13-20:27 | AWS us-west-2, `rmem_max` 4 MiB | 188-223 ms | C4, C1s | 102 | 0 | 0 |
+
+Rows: [`h3-ask-2026-12-10-run1.txt`](../../../lab/net-client/rows/h3-ask-2026-12-10-run1.txt),
+[`-run2.txt`](../../../lab/net-client/rows/h3-ask-2026-12-10-run2.txt), the rule's reading
+[`-read.txt`](../../../lab/net-client/rows/h3-ask-2026-12-10-read.txt) (`h3_read.py` unchanged). A first ask of run 1
+(48631668653) found no S and counted nothing: job `-1944-h3af-run` asked 3 500 s and `h3.sh` takes 1 to 3 000.
+
+**C3 has no verdict: a harness bug voids W.** Every C3 check of W and W′ (17 a run) is void with "the rest answered undefined
+undefined". W's `wAskFill` (`lab/net-client/h3/index.html`) returns `rest` as the first frame it re-asks, a number, and
+`askVoid` (`lab/net-client/h3-cells.mjs`) reads any truthy `rest` as S-abort's rest response (**measured**: `askVoid({rest: 1})`
+returns that string, `askVoid({rest: 0})` null). With no W, C3 has no base and no A/A, so run 2 left C3 out and kept S's time
+for C4 and C1s. Sa and Sb ran clean in run 1 (none void; Sa's rest every time 206 with the asked `Content-Range`); their
+medians, **measured**, deciding nothing without W: the ask 1 332 ms (Sa) and 934 ms (Sb), the fill 7 711 and 6 983 ms, frame 0
+1 246 and 1 248 ms. Fixing it is one line in either file (W's field renamed, or `askVoid` checking `rest` is an object) and a
+test whose W result holds a re-ask; then C3 again, two runs.
+
+**C4, by the rule** (16 rounds a run; X ÷ base − 1, its 95 % interval; the floor is 2 %, **not** C3's fill A/A the protocol
+names, which was void: a floor possibly too narrow, said here):
+
+| reading | run 1 | run 2 | held | predicted | against it |
+| --- | --- | --- | --- | --- | --- |
+| fill Sf ÷ W | −5.7 % [−10.3, −3.2], S better | −0.8 % [−2.7, −0.4], not decided | no | ×0.94-1.10 | in (×0.94, ×0.99) |
+| fill K1 ÷ Sf | +34.7 % [+29.7, +36.7], S worse | +37.8 % [+34.7, +41.5], S worse | **K1 worse** | ×1.27-1.40 | in |
+| fill K4 ÷ Sf | +2.4 % [−0.5, +5.2], not decided | +1.4 % [−1.3, +4.5], not decided | no | a tie | not shown a tie, not worse |
+| fill g4 ÷ Sf | −1.3 % [−2.9, +1.8], not decided | −1.4 % [−5.8, +2.7], not decided | no | a tie | as K4 |
+| frame 0 K1 ÷ W | −23.1 % [−24.5, −21.5], S better | −21.8 % [−25.6, −20.4], S better | **S better** | ×0.85-1.00 | **missed**: ×0.77-0.78, better for S |
+| frame 0 K1 ÷ Sf | −0.2 % [−2.1, +2.5], not decided | +0.5 % [−2.6, +1.5], not decided | no | ×0.95-1.05 | in |
+| frame 0 K4 ÷ Sf | −0.2 % [−2.6, +0.9], not decided | +0.0 % [−2.7, +2.7], not decided | no | a tie | not shown |
+| frame 0 g4 ÷ Sf | −0.6 % [−1.2, +0.5], tie | −0.8 % [−2.9, +1.4], not decided | no | a tie | not held |
+
+Medians (ms, run 1 / 2, **measured**): fill W 7 012 / 6 941, Sf 6 539 / 6 891, K1 8 766 / 9 537, K4 6 671 / 6 997, g4 6 599 /
+6 754; frame 0 W 1 614 / 1 768, Sf 1 247 / 1 386, K1 1 245 / 1 373. The settings line of both runs names W and Sf in C4 (the
+review's m2, checked by eye). Held verdicts across the two runs were applied by hand from the two tables (m3).
+
+**C1s** (decides nothing): in all 32 checks the MP4's one request (`bytes=0-`, 206 whole) had read its last byte before the
+seek, so every check is labelled **after the load**: `loadedmetadata` came 882 / 972 ms (median) after `src`, after the whole
+472 941 B had arrived, and the seek to frame 56 reached `seeked` in 9.2 / 6.7 ms and its first frame in 10.7 / 11.4 ms. The
+cell as built does not show what the element asks for after a jump during its load on this path: the file is smaller than
+what arrives before metadata is reported.
+
+**Reading** (**theory**, untested): K1's cost is the round trip of silence between frames the protocol predicted; four
+requests in flight (K4) or four range GETs (g4) keep the path as busy as sixteen, within the rule's resolution. W's frame 0
+inside a 16-frame fill comes 0.37-0.38 s after S's (any S arm), more than the one to three round trips §8.1 found on C2r's
+frame 0 (×0.86-0.87); W's fill sends frames in order on one stream, while S's frame 0 is a request of its own (K1, Sf) or the
+first bytes of a range (g4): why W's first frame lags, untested.
+
+**Limits.** Two runs, one evening, two US-west runners of two clouds; C3 unmeasured (above); C4's floor is the rule's 2 %, not
+an A/A; the host's ~53 Mbit/s cap holds every fill (34.3 MB in 6.5-7.0 s is 39-42 Mbit/s, under it; the link binds, not the
+host or the client, *derived*); `dbts_b1` is one DBT volume, `usb_cine-q8-g8` lossy-sourced (a function check); never a
+phone, a radio, Firefox or Safari.
