@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-# egress-profile apply <profile> <deadline_s> | clear | show, as root through sudo: docs/design/lab-host.md §10.
+# egress-profile apply <profile> <deadline_s> | clear | route-bbr <ipv4> <deadline_s> | route-clear | show, as root through
+# sudo: docs/design/lab-host.md §10.
 set -euo pipefail
 PORTS=(443 4433 4434)
 ROOT=7a70:
 PIDFILE=/run/wt-pacs-egress-profile.pid
 MAX_DEADLINE_S=3700
+ROUTE_PIDFILE=/run/wt-pacs-egress-route.pid
+ROUTE_PROTO=122
 self=$(realpath "$0")
 dev=$(ip -o route show default | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
+gw=$(ip -o route show default | awk '{ for (i = 1; i < NF; i++) if ($i == "via") { print $(i + 1); exit } }')
 [[ -n $dev ]] || { echo "no default route" >&2; exit 1; }
 
 # netem's arguments, one way on the server's egress; limit in packets, its delay line included: docs/design/lab-host.md §10.
@@ -48,8 +52,7 @@ clear_profile() {
 apply() {
   local args
   args=$(form "$1") || { echo "no profile '$1': docs/design/lab-host.md §10" >&2; exit 2; }
-  [[ $2 =~ ^[0-9]{1,4}$ ]] && (($2 >= 1 && $2 <= MAX_DEADLINE_S)) ||
-    { echo "deadline_s: 1 to $MAX_DEADLINE_S" >&2; exit 2; }
+  deadline_ok "$2"
   clear_profile
   # replace, not add: a host whose default qdisc is fq has a root one already.
   tc qdisc replace dev "$dev" root handle "$ROOT" prio bands 4
@@ -70,9 +73,42 @@ apply() {
   echo $! >"$PIDFILE"
 }
 
+deadline_ok() {
+  [[ $1 =~ ^[0-9]{1,4}$ ]] && (($1 >= 1 && $1 <= MAX_DEADLINE_S)) || { echo "deadline_s: 1 to $MAX_DEADLINE_S" >&2; exit 2; }
+}
+
+route_clear() {
+  ip route flush proto "$ROUTE_PROTO"
+  if [[ -f $ROUTE_PIDFILE ]]; then
+    local pid
+    pid=$(<"$ROUTE_PIDFILE")
+    rm -f "$ROUTE_PIDFILE"
+    [[ $pid == "$$" ]] || kill -- "-$pid" 2>/dev/null || true
+  fi
+}
+
+# TCP to one peer under BBR, nothing else: only an address the host reaches by its default route, so no local, container
+# or connected address is rerouted; accepted connections take the route's controller: docs/transport/delivery-prior-art.md §8.1.1.
+route_bbr() {
+  local addr=$1 a b c d
+  [[ $addr =~ ^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$ ]] || { echo "route-bbr: one IPv4 address" >&2; exit 2; }
+  read -r a b c d <<<"${BASH_REMATCH[*]:1}"
+  ((a >= 1 && a <= 223 && a != 127 && b <= 255 && c <= 255 && d <= 255)) && [[ $addr != "$gw" ]] ||
+    { echo "route-bbr: $addr is not a unicast peer" >&2; exit 2; }
+  deadline_ok "$2"
+  route_clear
+  [[ -n $gw ]] && ip -o route get "$addr" | grep -q "^$addr via $gw dev $dev " ||
+    { echo "route-bbr: $addr is not reached by the default route" >&2; exit 2; }
+  ip route add "$addr/32" via "$gw" dev "$dev" proto "$ROUTE_PROTO" congctl lock bbr
+  setsid bash -c "sleep $2; exec '$self' route-clear" </dev/null >/dev/null 2>&1 &
+  echo $! >"$ROUTE_PIDFILE"
+}
+
 case ${1:-} in
   apply) apply "${2:-}" "${3:-}" ;;
   clear) clear_profile ;;
-  show) tc -s qdisc show dev "$dev" ;;
-  *) echo "egress-profile apply <profile> <deadline_s> | clear | show" >&2; exit 2 ;;
+  route-bbr) route_bbr "${2:-}" "${3:-}" ;;
+  route-clear) route_clear ;;
+  show) tc -s qdisc show dev "$dev"; ip route show proto "$ROUTE_PROTO" ;;
+  *) echo "egress-profile apply <profile> <deadline_s> | clear | route-bbr <ipv4> <deadline_s> | route-clear | show" >&2; exit 2 ;;
 esac

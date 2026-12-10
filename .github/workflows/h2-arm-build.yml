@@ -1,0 +1,32 @@
+# Temporary (H2-ARM-BUILD): the egress helper's test and the route verb's mutants on a GitHub-hosted runner, whose kernel has netem and BBR.
+name: h2-arm-build
+on:
+  push:
+    branches: [claude/h2-arm-build]
+    paths: [lab/host/egress-profile, lab/host/egress-profile_test.sh, .github/workflows/h2-arm-build.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: uname -r; tc -V; sysctl net.ipv4.tcp_congestion_control net.ipv4.tcp_available_congestion_control
+      - name: the helper passes every check
+        run: sudo bash lab/host/egress-profile_test.sh
+      - name: each mutant of the route verb
+        run: |
+          set -u
+          mutate() {
+            rm -rf /tmp/m && cp -r lab/host /tmp/m && sed -i "$1" /tmp/m/egress-profile
+            if diff -q lab/host/egress-profile /tmp/m/egress-profile >/dev/null; then echo "MUTANT NOT APPLIED: $2"; return 0; fi
+            if sudo bash /tmp/m/egress-profile_test.sh > /tmp/m.log 2>&1; then echo "SURVIVED: $2"; return 0; fi
+            echo "killed: $2: $(grep -E "FAIL" /tmp/m.log | cut -c1-300 | tr '\n' ' ')"
+          }
+          mutate 's/ congctl lock bbr$//' "no congctl on the route"
+          mutate 's/ip -o route get "\$addr" | grep -q "^\$addr via \$gw dev \$dev " ||/true ||/' "no default-route check"
+          mutate 's/^  ip route flush proto "\$ROUTE_PROTO"$/  :/' "route-clear flushes nothing"
+          mutate 's/sleep \$2; exec .\$self. route-clear/sleep 600/' "no route deadline"
+          mutate 's/a != 127 \&\& //' "loopback allowed"
+          mutate 's/^  route_clear$/  :/' "a second route-bbr keeps the first"

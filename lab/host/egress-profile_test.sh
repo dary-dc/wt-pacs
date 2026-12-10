@@ -27,7 +27,8 @@ cleanup() {
   ip netns del "$srv" 2>/dev/null || true
   ip netns del "$cli" 2>/dev/null || true
   pkill -f "exec '$helper' clear" 2>/dev/null || true
-  rm -f /run/wt-pacs-egress-profile.pid
+  pkill -f "exec '$helper' route-clear" 2>/dev/null || true
+  rm -f /run/wt-pacs-egress-profile.pid /run/wt-pacs-egress-route.pid
   [[ -z $work ]] || rm -rf "$work"
 }
 cleanup
@@ -43,6 +44,7 @@ for ns in "$srv" "$cli"; do ip netns exec "$ns" ip link set lo up; done
 in_srv ip link set wtp-s up
 in_cli ip link set wtp-c up
 in_srv ip route add default via 10.77.0.2 dev wtp-s
+in_cli ip addr add 10.78.0.2/32 dev wtp-c
 
 in_srv python3 -c '
 import socket, struct, threading
@@ -60,6 +62,12 @@ def tcp(port):
     s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen()
     while True:
         s.accept()[0].close()
+def hold(port):
+    s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind(("0.0.0.0", port)); s.listen()
+    held = []
+    while True:
+        held.append(s.accept()[0])
+threading.Thread(target=hold, args=(5001,), daemon=True).start()
 for port in (4433, 5000):
     threading.Thread(target=udp, args=(port,), daemon=True).start()
 for port in (443, 5000):
@@ -264,5 +272,45 @@ sleep 2
 ours && fail "profile left 2 s after the job's SIGTERM"
 grep -q "^cleared," "$work/term/profile.csv" || fail "no cleared row after SIGTERM"
 wait "$job" && fail "the job exited 0 on SIGTERM"
+
+# controller <client address>: the controller of the server's accepted socket on 5001 for a connection from that address.
+controller() {
+  in_cli python3 -c '
+import socket, sys, time
+s = socket.socket(); s.bind((sys.argv[1], 0)); s.connect(("10.77.0.1", 5001)); s.send(b"x"); time.sleep(1.5)' "$1" &
+  sleep 0.7
+  in_srv ss -Htin state established "( sport = :5001 and dst $1 )" | grep -oE "\b(cubic|bbr|reno)\b" | head -1
+  wait
+}
+
+echo "route-bbr refuses what is not one unicast peer on the default route, and changes nothing"
+for args in "10.77.0.2 60" "10.77.0.3 60" "127.0.0.1 60" "224.0.0.1 60" "0.0.0.0 60" "10.78.0.02 60" "10.78.0.2/24 60" "10.78.0.2 0" \
+  "10.78.0.2 3701" "::1 60" "10.78.0.2"; do
+  # shellcheck disable=SC2086
+  if in_srv "$helper" route-bbr $args 2>/dev/null; then fail "route-bbr accepted: $args"; fi
+  [[ -z $(in_srv ip route show proto 122) ]] || fail "a route left after: route-bbr $args"
+done
+
+echo "route-bbr puts one peer's accepted connections under BBR, leaves another peer on the default, and route-clear ends it"
+default=$(in_srv sysctl -n net.ipv4.tcp_congestion_control)
+[[ $(controller 10.78.0.2) == "$default" ]] || fail "before the route: not the default $default"
+in_srv "$helper" route-bbr 10.78.0.2 60
+in_srv ip route show proto 122 | grep -q "^10.78.0.2 via 10.77.0.2 dev wtp-s .*congctl lock bbr" || fail "route: $(in_srv ip route show proto 122)"
+got=$(controller 10.78.0.2); echo "  10.78.0.2: $got"
+[[ $got == bbr ]] || fail "the routed peer's connection is $got"
+got=$(controller 10.77.0.2); echo "  10.77.0.2: $got"
+[[ $got == "$default" ]] || fail "another peer's connection is $got"
+[[ $(in_srv sysctl -n net.ipv4.tcp_congestion_control) == "$default" ]] || fail "the default controller changed"
+in_srv "$helper" route-clear
+[[ -z $(in_srv ip route show proto 122) ]] || fail "route left after route-clear"
+[[ -e /run/wt-pacs-egress-route.pid ]] && fail "route deadline left after route-clear"
+[[ $(controller 10.78.0.2) == "$default" ]] || fail "after route-clear: not the default"
+
+echo "the route's deadline removes it on its own, and clear (the profile's) leaves it"
+in_srv "$helper" route-bbr 10.78.0.2 2
+in_srv "$helper" clear
+[[ -n $(in_srv ip route show proto 122) ]] || fail "clear removed the route"
+sleep 4
+[[ -z $(in_srv ip route show proto 122) ]] || fail "route left past its deadline"
 
 echo "PASS"
