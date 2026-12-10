@@ -30,6 +30,7 @@ IMAGE = "wt-pacs-web"
 SERIES = re.compile(r"[A-Za-z0-9_-]{1,22}")
 MAX_SECONDS = 3000
 LOG_BYTES = 768 * 1024
+KERNEL_TCP = ("ipv4/tcp_congestion_control", "ipv4/tcp_slow_start_after_idle", "ipv4/tcp_wmem", "core/default_qdisc")  # the TCP ways' senders: §8.2
 
 CONFIG = """\
 worker_processes auto;
@@ -143,7 +144,8 @@ def docker(*args, check=True):
 
 
 def settings(src):
-    """What each arm runs, printed before any check: nginx -V and the image, W's server command and quinn's version."""
+    """What each arm runs, printed before any check: nginx -V and the image, W's server command and quinn's version, the
+    kernel's TCP settings the WebSocket and HTTP/2 arms send with."""
     print(f"S image {docker('image', 'inspect', '-f', '{{index .RepoDigests 0}}', IMAGE).stdout.strip()}")
     print(docker("run", "--rm", "--entrypoint", "nginx", IMAGE, "-V").stderr.strip())
     servers = docker("ps", "-q", "--filter", "label=com.docker.compose.project=wt-pacs",
@@ -152,6 +154,8 @@ def settings(src):
         print("W " + docker("inspect", "-f", "{{.Config.Image}} {{.Config.Cmd}} {{.State.Status}}", s).stdout.strip())
     lock = Path(src, "Cargo.lock").read_text()
     print("W quinn " + " ".join(re.findall(r'name = "quinn"\nversion = "([^"]+)"', lock)))
+    for key in KERNEL_TCP:
+        print(f"kernel net.{key.replace('/', '.')} {Path('/proc/sys/net', key).read_text().strip()}")
 
 
 def serve(seconds, series, env):
