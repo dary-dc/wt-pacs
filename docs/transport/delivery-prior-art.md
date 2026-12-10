@@ -726,7 +726,7 @@ named (m2):
 | C3 fill | Sa ÷ W | C3 fill's W′ ÷ W | ×1.00-1.10 | both re-ask the rest; Sa's abort drops what nginx had queued, W's re-ask re-sends what quinn had written |
 | C3 fill | Sb ÷ W | C3 fill's W′ ÷ W | ×0.95-1.10 | the same 36.4 MB cross the path in both; Sb never idles the fill |
 | C3 fill frame 0 | Sa, Sb ÷ W | C3 frame 0's W′ ÷ W | ×0.85-0.90 | before T, so C2r's frame 0 again (×0.86 and ×0.87, measured) |
-| C4 fill | Sf ÷ W | C3 fill's W′ ÷ W | ×0.97-1.10 | C2f again (measured ×0.96, ×0.96) |
+| C4 fill | Sf ÷ W | C3 fill's W′ ÷ W | ~~×0.97-1.10~~ ×0.94-1.10 (*corrected 2026-12-10, before any row, by H3-ASK-FILL-RUN on H3-ASK-FILL-BUILD-REVIEW's m1: the old band excluded the value it cites*) | C2f again (measured ×0.96, ×0.96) |
 | C4 fill | K1 ÷ Sf | C3 fill's W′ ÷ W | ×1.27-1.40 | one round trip of silence between frames, 15 gaps, at the measured 117-178 ms against the measured 6.5-6.7 s fill (**derived**, m1), if the window survives a gap far shorter than an RTO |
 | C4 fill | K4 ÷ Sf, g4 ÷ Sf | C3 fill's W′ ÷ W | a tie | four responses keep the path busy through each gap: a 2.1 MB frame is about 400 ms at 41 Mbit/s, two to three round trips (**derived**) |
 | C4 frame 0 | K1 ÷ Sf | C3 frame 0's W′ ÷ W | ×0.95-1.05 | frame 0 alone on the path, as Sr's; C2f's frame 0 already measured as Sr's (×0.88 and ×0.85 against ×0.86 and ×0.87), so sharing with 15 did not slow it |
