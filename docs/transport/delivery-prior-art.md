@@ -773,6 +773,82 @@ outside the fill; the server's other answer to an ask (row 249's one queue, not 
   **Not checked here**: W's `wAskFill` against a server and C1s's seek (no series server, nginx or Docker daemon in the
   build's container); the review or the run's first round is their first exercise.
 
+**The TCP ways: the WebSocket and `fetch()` over HTTP/2** (protocol, TCP-WAYS-BUILD, 2026-12-10; *pre-registered before any
+code of its cells, by the session that builds them and runs none of them (TCP-WAYS-RUN). Nothing here is measured; every
+prediction is **theory**, every host estimate **derived**.*) The plan's item 2, with TRANSFER-ARMS-PLAN-REVIEW's m3. The
+harness page, the fresh context a check, the ready transport before every clock but C0's, the delivery boundary, the content,
+the void rules and the rule are §8.1's, unchanged; what follows adds two arms and one reading.
+
+| arm | server | client | settings printed |
+| --- | --- | --- | --- |
+| **W**, **W′** | §8.1's | §8.1's | §8.1's |
+| **WS** | the product's WebSocket as deployed: the server's `--websocket` listener behind nginx's TCP 443 (`deploy/nginx/websocket.conf`), the transport file's `ws_url` | the product's WebSocket client, `client/transport/ts/ws-session.ts` (m3), in the same harness page, read at the same boundary as W (`FrameResult.timing.lastChunkMs`); no decode, not `client/viewer/check.mjs` | the `ws_url` form used (the transport file's, or the server's own TCP listener where the file names none: then the row is not nginx's 443, said so) |
+| **H2** (the plan's S-h2) | §8.1's S, the same nginx, over its `listen 4434 ssl; http2 on;` | `fetch()` in the same page, from a second Chromium launched with `--disable-quic` ("Disables the QUIC protocol.", `network_switch_list.h` at `141.0.7390.37`, **source**) and without §8.1's forcing flag | the browser's arguments; every request's `nextHopProtocol` |
+
+Both TCP arms send with the host's kernel TCP, so the build prints the host's `tcp_congestion_control`,
+`tcp_slow_start_after_idle`, `tcp_wmem` and `default_qdisc` beside §8.1's settings, and the runner's `tcp_rmem`.
+
+**Cells**, §8.1's three shapes with the TCP arms, under their own names so §8.1's cells stay as they ran:
+
+| cell | as §8.1's | arms | readings |
+| --- | --- | --- | --- |
+| **T0** | C0 (cold, frame 0 of `dbts_b1`, the dial inside the clock) | W, WS, H2 | C0 |
+| **T1** | C1 (the ultrasound fill, then 1 s after its end the exact frame) | W, W′, WS, H2 | C1f, C1x |
+| **T2** | C2 (frames 0-15 of `dbts_b1` as one fill, then 1 s after its end frame 40) and **5 s after that ask's end, frame 40 again** | W, W′, WS, H2 | C2r, C2r frame 0, C2a, **C2a5** |
+
+**The 5 s ask, placed with its reason.** The plan asks at 1 s and at 5 s after the fill. A second fill for the 5 s ask would
+add 17 × 4 × 34.3 MB, about 2.3 GB a run (**derived**), so it follows the 1 s ask on the same transport instead: the kernel's
+restart halves the window once per RTO elapsed, down to the initial window (`tcp_cwnd_restart()`, quoted in
+[`evidence/stacks.md`](evidence/stacks.md) §6.2), so after 5 s idle at an RTO of about 0.3-0.5 s (the relay's sockets read
+406-454 ms; **theory** for this path) the TCP arms start from the initial window whatever the 1 s ask left; W keeps its
+window through a silence (stacks.md §5.0). The same frame, 40, so C2a and C2a5 carry the same bytes; H2's second GET carries
+its own `?check=` value, so Resource Timing reads each.
+
+**Void rules, beside §8.1's.** An H2 check is void unless every request it expects has a `nextHopProtocol` of `h2` and,
+after T0, on the page's connection (`connectEnd` = `connectStart`); a WS check is void when the dial fails, the socket closes
+before the reading, or a frame is off its hash.
+
+**Named, not removed.** WS's T1 exact frame asks on a second WebSocket, to `usb_cine`, dialled first and never used (a session
+serves one series), as W's does; so C1x compares two never-used transports for WS, and a warm one for H2. WS's T2 frame 0
+leaves a connection that carried only its upgrade; H2's, the page's connection (a few tens of kB, as §8.1's B1 names for S).
+With `ws_url` through nginx's 443, W runs in the same deploy, `published` mode (`lab/host/deploy.sh`), so W's UDP 4433 is
+published from Docker's bridge, not the host's network as in H3-HOST-RUN: the ratios are within a round, the deploy is named.
+
+**The rule** is §8.1's: per round R = X ÷ W, the median of R − 1, its 95 % bootstrap interval (10 000 resamples, seed 1),
+the floor m = 2 % or the A/A interval's larger end where larger, each run alone, a verdict held only if both runs give it.
+The floors: C1f's from T1's W′ ÷ W; every other reading's from T2's C2r W′ ÷ W, as §8.1 does for C0, C1x and C2a; C2a5's
+from T2's C2a W′ ÷ W where that is wider. Predictions, for WS and H2 alike unless named (RTT 117-178 ms and fills of 6.5-6.8 s
+at about 41-42 Mbit/s, **measured** by H3-HOST-RUN, [`evidence/h3-fetch.md`](evidence/h3-fetch.md); the window at a fill's end
+at least the path's product, about 0.6-0.9 MB, **derived**):
+
+| reading | X ÷ W | predicted (theory) | why |
+| --- | --- | --- | --- |
+| T0 C0 | WS, H2 | ×0.9-1.1 | three round trips to the first byte in each (TCP, TLS 1.3, the upgrade or the GET; W's 3.03 to a ready session), then 2.1 MB from 10 segments (14.5 kB) against 12 000 B; the relay's TCP first frames tied W within one RTT (stacks.md §6.2) |
+| T1 C1f | WS, H2 | ×0.75-1.05 | the 467 kB transfer nginx's HTTP/3 led by ×0.79-0.81, its cause untested (§8.1); a kernel TCP sender is unpaced unless the host's qdisc paces it (printed), so it may share nginx's lead; a tie if pacing is not the cause |
+| T1 C1x | WS | ×0.9-1.1 | both ask on a never-used transport: 77.6 kB from 14.5 kB against 12 000 B, about three round trips each |
+| T1 C1x | H2 | ×0.25-0.45 | H2 asks on the connection that carried C1f; after 1 s (two or three RTOs) a quarter or an eighth of its window is left, still above 77.6 kB: one round trip, as S's ×0.28 |
+| T2 C2r | WS, H2 | ×0.95-1.10 | the cap binds both; TCP's loss recovery differs only under the host's burst drops ([`evidence/host-ceiling.md`](evidence/host-ceiling.md)) |
+| T2 C2r frame 0 | WS | ×0.9-1.1 | a connection that carried only its upgrade: slow start from about the same window |
+| T2 C2r frame 0 | H2 | ×0.80-1.00 | the page's connection, as S's frame 0 (×0.86, ×0.87, measured) |
+| T2 C2a | WS, H2 | ×1.00-1.40 | W keeps its window (measured C2a 491-540 ms); TCP halves it two or three times in about 1.1 s idle (the server's last send is about half an RTT before the fill's end on the client), leaving a quarter or an eighth of at least the path's product, so 2.15 MB (about 1 485 segments) takes zero to two more round trips. The plan's ×0.95-1.05 is the relay's, whose window (about 1 600 segments, read by `ss -tin`) left a quarter above the frame's need |
+| T2 C2a5 | WS, H2 | ×1.8-2.8 | TCP from the initial window: about seven round trips of slow start to reach the path's product and two more to finish, plus the ask's, about 1.0-1.5 s, against W's 1 RTT + 0.41 s at 41 Mbit/s, 0.53-0.59 s (**derived**); the plan's ×1.2-1.7 is the relay's, at 20-56 ms RTT, where each round trip costs less. If the host prints `tcp_slow_start_after_idle` 0, TCP keeps its window too and the prediction is a tie |
+
+**What it decides.** T6 (`docs/lines/transport.md`): the WebSocket as the default, the fallback or a race. WS tying W on T0,
+C1f and C2r in both runs says the fallback costs a viewer nothing on a fill on this path, and C2a and C2a5 then price its idle
+restarts, the one cost theory names; WS worse on a fill says where UDP passes, WebTransport stays the default. H2 prices a fetch
+design's own fallback beside it (§8.2's plan, item 2). Nothing is adopted: the transport's default is the owner's.
+
+**Order and host.** Every cell every round, `lab/order.mjs`'s order over each cell's arms; 17 rounds a run (one warm-up), two
+runs on two runners. A round is about 85 s (**derived**: T2's four fills of 34.3 MB at about 41 Mbit/s, 27 s, with each
+check's 1 s and 5 s silences and two 2.1 MB asks, about 8 s more a check; T1's four, about 3 s each; eleven fresh contexts at
+about 1 s), so a run is about 24 min, about an hour of the host with the redeploy to `published` and back; the host's egress
+about 2.6 GB a run (17 × 4 × 34.3 MB plus 17 × 4 × 2 × 2.15 MB, **derived**), more than the plan's 15 min and 2.3 GB by W′ and
+the 5 s ask. ask.json: `{"check": "h3", "cells": ["T0", "T1", "T2"], "rounds": 17}`.
+
+**Never claimed**: as §8.1's list; a network that blocks UDP (both arms ran beside a working W); the race between the two
+(T6's third option, not an arm); WebSocket over HTTP/2 or HTTP/3 (RFC 8441, 9220; Chromium's use unconfirmed, §8.2);
+`WebSocketStream`; the host's kernel settings other than the printed ones.
+
 ## What they do better, and the measurement that would test it
 
 | what others do | what the product does | the measurement here |
