@@ -21,7 +21,27 @@ if [[ ${1:-} == --can-run ]]; then
   exit $ok
 fi
 
+# One run at a time: the namespaces and the deadline's pkill pattern below are fixed names.
+lock=/run/wt-pacs-egress-profile-test.lock
+if [[ ${EGRESS_PROFILE_TEST_LOCK:-} != "$lock" ]]; then
+  EGRESS_PROFILE_TEST_LOCK=$lock flock -n -E 75 "$lock" bash "$0" "$@" && exit 0 || rc=$?
+  ((rc != 75)) || echo "egress-profile_test.sh: another run holds $lock; not started" >&2
+  exit "$rc"
+fi
+# The installed helper's pid file: cleanup would remove it and kill a job's deadline.
+if [[ -e /run/wt-pacs-egress-profile.pid ]]; then
+  echo "egress-profile_test.sh: /run/wt-pacs-egress-profile.pid exists, a profile's deadline is pending; not started" >&2
+  exit 1
+fi
+
 work=
+diagnose() {
+  in_srv ip route show default 2>/dev/null | grep -q . && return
+  echo "no default route in $srv; ip netns, then $srv's links and routes:"
+  ip netns || true
+  in_srv ip -br link || true
+  in_srv ip route || true
+}
 cleanup() {
   ip netns pids "$srv" 2>/dev/null | xargs -r kill 2>/dev/null || true
   ip netns del "$srv" 2>/dev/null || true
@@ -31,7 +51,7 @@ cleanup() {
   [[ -z $work ]] || rm -rf "$work"
 }
 cleanup
-trap cleanup EXIT
+trap 'status=$?; ((status == 0)) || diagnose; cleanup' EXIT
 work=$(mktemp -d)
 
 ip netns add "$srv"
