@@ -1,0 +1,123 @@
+# Our WebTransport against a stock HTTP/3 server, on the lab host's path (2026-12-10)
+
+The owner's question (2026-12-10): on the lab host's real path, does HTTP/3 delivery from a browser do as well as our
+WebTransport? The protocol, its predictions and its rule were fixed before any row in
+[`../delivery-prior-art.md`](../delivery-prior-art.md) §8.1 (H3-ARMS-DESIGN, its fix and two reviews); the arms were built on
+this branch (H3-HOST-BUILD, reviewed with no blocker). This file is the run: H3-HOST-RUN,
+`claude/work-ledger:docs/queue/H3-HOST-RUN.md`.
+
+## What ran
+
+* **W**, the product as deployed on the lab host (`host` mode, no `stats`; the commit HOST-TOOLS-GATHER deployed, as the
+  lab host's hold file records it), UDP 4433, `cubic-restart` and a 12 000 B initial window; W′ (`WW` in the rows) the same
+  again, the A/A arm. **S**, nginx 1.29.8 with `--with-http_v3_module` from the product's web image, on TCP and UDP 4434, the
+  protocol's configuration (`http3_stream_buffer_size 4m`, `quic_gso on`), started and removed by host job
+  `20261210-1543-h3-run` (`lab/host/h3.sh 3000 dbts_b1 usb_cine-q8-g8 usb_cine` at `claude/h3-host-data` `030096fae`, the
+  reviewed build `1f60ace28` with the AV1 series; its answer on `lab-host/results`).
+* **Client**: `lab/net-client/h3.mjs` from `claude/net-check` (`a7d69c202`, `8f3b2bb39`: this branch merged at `68c5dc6f8`),
+  Chromium 141.0.7390.37 (Playwright 1.56.1) launched with `--origin-to-force-quic-on=<host>:4434`; `canPlayType` of the
+  AV1 MP4 `probably`, so C1e ran.
+* **Two runs, 17 rounds each, round 0 dropped**, every cell every round, the arms in `lab/order.mjs`'s Williams order:
+
+| run | net-check run | UTC | runner | TCP connect to the host (5) | checks | void | rounds with `RcvbufErrors` rising |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 48583967427 | 15:46-15:58 | Azure eastus3, `rmem_max` 1 MiB | 128-178 ms | 170 | 0 | 0 |
+| 2 | 48587115979 | 16:02-16:14 | Azure eastus2, `rmem_max` 1 MiB | 117-156 ms | 170 | 0 | 0 |
+
+Rows: [`../../../lab/net-client/rows/h3-2026-12-10-run1.txt`](../../../lab/net-client/rows/h3-2026-12-10-run1.txt),
+[`-run2.txt`](../../../lab/net-client/rows/h3-2026-12-10-run2.txt); the rule's reading of both,
+[`-read.txt`](../../../lab/net-client/rows/h3-2026-12-10-read.txt) (`h3_read.py`, unchanged from the reviewed build).
+Every S request had a protocol reading of `h3` (Resource Timing; C1e's from the net log: one request a check,
+`bytes=0-`, answered whole), and every frame in both arms matched the host's SHA-256 manifest.
+
+## Results (**measured**)
+
+Medians over 16 rounds, ms on the client's clock from the ask on a ready transport (C0: from the dial). S ÷ W − 1 is the
+rule's statistic: the median over rounds of each round's ratio, its 95 % bootstrap interval, the noise floor m from the A/A.
+
+| cell | W run 1 / 2 | S run 1 / 2 | S ÷ W − 1, run 1 [95 %] | run 2 [95 %] | verdict |
+| --- | --- | --- | --- | --- | --- |
+| C0 cold first frame (`dbts_b1` frame 0, 2.1 MB) | 1 385 / 1 329 | 1 136 / 1 087 | −16.9 % [−20.5, −12.7] | −18.1 % [−21.0, −16.2] | **S better** |
+| C1f ultrasound fill (467 kB AV1, one GET of the MP4) | 782 / 784 | 643 / 621 | −18.8 % [−19.3, −15.4] | −20.8 % [−24.3, −18.1] | **S better** |
+| C1e the same through `<video src>` | 782 / 784 | 637 / 618 | −18.5 % [−20.9, −17.9] | −21.2 % [−24.7, −18.2] | **S better** |
+| C1x exact frame (77.6 kB, after 1 s idle) | 451 / 437 | 125 / 120 | −72.3 % [−72.5, −72.2] | −72.4 % [−73.2, −71.8] | **S better** |
+| C2r DBT fill (frames 0-15, 34.3 MB, one range) | 6 757 / 6 668 | 6 525 / 6 603 | −3.3 % [−8.3, +1.0] | −1.7 % [−4.2, +5.6] | not decided (run 1), tie (run 2): **not held** |
+| C2r frame 0 | 1 149 / 1 152 | 982 / 981 | −13.9 % [−15.0, −12.9] | −13.2 % [−16.6, −11.3] | **S better** |
+| C2f DBT fill, 16 GETs at once | 6 757 / 6 668 | 6 517 / 6 537 | −4.0 % [−6.5, +2.7] | −4.0 % [−5.2, +1.1] | not decided, tie: **not held** |
+| C2f frame 0 | 1 149 / 1 152 | 1 001 / 970 | −12.4 % [−14.4, −10.3] | −15.0 % [−17.1, −11.8] | **S better** |
+| C2a warm ask (`dbts_b1` frame 40, 2.1 MB, after 1 s idle) | 540 / 491 | 493 / 476 | −9.0 % [−15.2, +0.7] | −3.0 % [−7.2, +0.9] | **not decided** |
+
+The A/A (W′ against W): C1f 784 / 776, C1x 451 / 434, C2r 6 673 / 6 497, C2a 502 / 494 ms; floors m 4.3-7.8 %. W's dial
+(`new WebTransport` to `ready`) 372 / 354 ms, about three round trips. The DBT fills ran at about 41-42 Mbit/s in both arms
+(**derived**: 34.3 MB over 6.5-6.8 s), under the path's ceiling.
+
+## Verdict, by the rule
+
+**Not decided.** The answer needs S to tie or win C1f, C2r (or C2f), C1x and C2a in both runs. S wins C1f and C1x in both,
+but the large DBT fill ties in run 2 and is not decided in run 1, in both shapes, and the warm DBT ask is not decided in
+either run. **No cell is worse for S.** C0, C1e and both frame-0 readings, which inform without deciding, all favour S by
+12-21 %.
+
+## Reading (**theory**, not tested here)
+
+Where the byte count is small next to the path's bandwidth-delay product (about 0.7-0.9 MB at 42 Mbit/s and 130-160 ms),
+S is ahead by one to three round trips. Where a transfer lasts many round trips (34 MB, about 45 of them), the two tie. That is
+what a difference in the **congestion window at the start of the transfer** predicts, and the protocol named the causes before
+any row:
+
+* **C1x**, the largest gap (326 / 317 ms, about 2.5 round trips): W asks on a second session that carried nothing yet
+  (a session serves one series, `§8.1 Built`), so 77.6 kB leaves a 12 000 B window in slow start; S asks on the connection
+  that has just carried the 467 kB fill, and nginx keeps its CUBIC window through the second of silence. This is the
+  "never-used session" deviation H3-HOST-BUILD-REVIEW asked the verdict to name. It measures the product's cold window
+  against a warm one, not HTTP/3 against WebTransport.
+* **C1f and both frame-0 readings** (140-170 ms, about one round trip): S's connection had already loaded the page (a few
+  tens of kB and an RTT sample) while W's session had carried only its CONNECT: the unequal start §8.1 named and kept.
+  W's first ultrasound frame is no later than S's (243 / 246 ms); W falls behind over the rest of the fill.
+* **C2a** (2.1 MB after 1 s idle), where W's `cubic-restart` drops back to slow start and nginx does not, leans S's way
+  (−9.0 %, −3.0 %) inside the floor: the transfer is long enough to grow the window back.
+* **C0** (about 250 ms, two round trips): W's dial adds SETTINGS and CONNECT to the handshake (3.03 round trips,
+  `ARCHITECTURE.md`); S's GET rides the handshake.
+
+So the run says nothing against the stack or the wire format: the fill of 34 MB is the same in both. It says that, on this
+path, our delivery starts every transfer from a smaller window than a stock HTTP/3 server does, and that the price is about
+one to three round trips on anything under a megabyte. The levers already named for that are the initial window
+(HOST-IW-REAL, `docs/lines/transport.md` T2, the owner's), the restart after a silence and the keep-alive
+([`../../levers.md`](../../levers.md), rows "`cubic-restart` after a silence", held, and "Keep-alive", the owner's).
+
+**Against the predictions** (§8.1, written before any row; S ÷ W, runs 1 / 2): C0 ×0.70-0.95, measured 0.83 / 0.82, in;
+C2a ×0.85-1.00, 0.91 / 0.97, in; C2r ×1.00-1.10, 0.97 / 0.98, just below; C2f ×0.97-1.10, 0.96 / 0.96, just below;
+C1f ×1.00-1.10, 0.81 / 0.79, and C1e ×1.00-1.30, 0.81 / 0.79, **S better than predicted** (the warm page connection weighed
+more on 467 kB than the prediction allowed); C1x ×0.90-1.05, 0.28 / 0.28, **far better**, for the never-used session above;
+C2r frame 0 ×0.90-1.05, 0.86 / 0.87, below; C2f frame 0 ×1.5-8, 0.88 / 0.85, **the prediction wrong**: frame 0 did not
+wait behind the other fifteen streams (the round-robin of §8.1 not seen; why not, untested).
+
+## Fixtures and limits
+
+* **Bytes**: `dbts_b1` (HTJ2K lossless DBT, frames 0-15 34 277 351 B, frame 40 2 123 432 B); `usb_cine` (lossy-sourced
+  ultrasound, frame 37 77 593 B; [`../../FIXTURES.md`](../../FIXTURES.md)); its AV1 coding `usb_cine-q8-g8` (466 786 B of
+  frames, 472 941 B as MP4, 7 563 B over). The ratios are transport readings on these bytes only, not clinical sizes.
+* **Host**: the lab host, 2 vCPU, about 1 GB, both servers up at once; its path's ceiling about 53 Mbit/s UDP each way
+  ([`host-ceiling.md`](host-ceiling.md)); nothing here claims past it. **Clients**: two GitHub-hosted `ubuntu-24.04` runners
+  (4 vCPU, image 20261129.29.1), both Azure, eastus3 and eastus2: one region family, RTT 117-178 ms by TCP connect. The
+  bound of each reading is the link or the windows, not the client (no `RcvbufErrors` rose in any of 340 checks).
+* **Never claimed**: a phone, a radio, loss beyond the path's own; migration, 0-RTT; Firefox or Safari; an ask during a
+  running fill; several viewers; discovery of HTTP/3 (the browser was forced onto it); the element's decode on a phone.
+* **C1e's first frame shown** was recorded in 1 of 32 checks: the harness stops waiting once the whole file is buffered,
+  which comes before `loadeddata` in a muted element that is not playing. No verdict depended on it.
+* **Two runs, one evening, one region family.** A later run from another region, or at a different hour, may move the
+  undecided cells either way.
+
+## For the owner, in plain words
+
+We raced our own way of sending images (WebTransport, the product as deployed on the lab machine) against an ordinary web
+server speaking HTTP/3 (nginx, the same one the product ships for its pages), on the real internet path from GitHub's
+machines on the US east coast to the lab machine. Both sent exactly the same bytes, every image was checked byte for byte,
+and the rule for winning was written down before the first try. For the large breast-tomosynthesis load (34 MB), the two
+are equal: about 6.6 seconds either way, the line's speed. For everything small, the ordinary server is quicker by one to
+three round trips: the ultrasound clip about 140 ms sooner (0.62-0.64 s against 0.78 s), a single exact ultrasound frame
+asked after a pause 0.12 s against 0.44 s, and the first frame of a study about 0.15-0.25 s sooner. By the rule this is
+"not decided" overall, because the big load ties and one warm ask is too close to call, but nothing was worse for the
+ordinary server. The likely reason is not HTTP/3 itself: our connection starts each transfer cautiously (a small starting
+window, and it starts small again after a second of silence, and our single-frame ask used a fresh connection), while the
+ordinary server's connection is already warmed up. Those are settings of ours that can be changed, and two of them are
+already open questions for you (the starting window, and starting over after a pause). Nothing is adopted by this run.

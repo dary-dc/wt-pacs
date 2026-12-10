@@ -326,6 +326,23 @@ if it is not `probably`; C1f needs no decode and stays.
 | **C2f** DBT fill, a GET a frame | the same | S-frames (16 GETs issued together) | as C2r | fill ×0.97-1.10, frame 0 ×1.5-8 | one controller; nginx serves the 16 streams without priorities, so frame 0 shares the path with 15 others (**theory**: round-robin) |
 | **C2a** warm ask | `dbts_b1` frame 40, 1 s after C2r's fill ends, in the same W and S-range checks | W ask, S one GET | ask → its last byte | ×0.85-1.00 | 2.1 MB after a silence: W restarts from 12 000 B, S keeps its CUBIC window |
 
+*Measured 2026-12-10, H3-HOST-RUN* ([`evidence/h3-fetch.md`](evidence/h3-fetch.md); two runs from Azure eastus3 and
+eastus2, 16 rounds each, none void), S ÷ W beside the prediction above, with the rule's verdict:
+
+| cell | predicted | measured, run 1 / run 2 | verdict |
+| --- | --- | --- | --- |
+| C0 | ×0.70-0.95 | ×0.83 / ×0.82 | S better |
+| C1f | ×1.00-1.10 | ×0.81 / ×0.79 | S better |
+| C1e | ×1.00-1.30 | ×0.81 / ×0.79 | S better |
+| C1x | ×0.90-1.05 | ×0.28 / ×0.28 | S better (W on a never-used session) |
+| C2r fill / frame 0 | ×1.00-1.10 / ×0.90-1.05 | ×0.97 / ×0.98; ×0.86 / ×0.87 | not held (not decided, tie) / S better |
+| C2f fill / frame 0 | ×0.97-1.10 / ×1.5-8 | ×0.96 / ×0.96; ×0.88 / ×0.85 | not held (not decided, tie) / S better |
+| C2a | ×0.85-1.00 | ×0.91 / ×0.97 | not decided |
+
+The answer to the owner's question is **not decided** by the rule (C2r, C2f and C2a short of a verdict in both runs); no
+cell is worse for S. Where S wins, the gap is one to three round trips on transfers under a megabyte, where the
+transfer's starting congestion window governs (**theory**, the evidence file's §Reading).
+
 The AV1 ultrasound series does not exist on the host (its list: `dbts_b1-q8-g8`, `dbts_b1`, `usb_cine`, HOST-TOOLS-GATHER's
 health job, 2026-12-09). H3-HOST-BUILD codes `usb_cine` with the repository's AV1 path at the demo's optimal-quality setting,
 printed, and places it beside the others; if it cannot, C1f and C1e are dropped and said so, never moved to
