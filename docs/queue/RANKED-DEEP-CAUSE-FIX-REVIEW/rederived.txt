@@ -1,0 +1,15 @@
+('A', 'J1') 10 ratio med 1.019 [1.019-1.019] notdeliv med -0.22 [-0.23--0.22] ahead [16] aheadMB 7.378 tx med 14.996 ended True fill True written [11927163]
+('A', 'J3') 10 ratio med 1.019 [1.019-1.019] notdeliv med -0.28 [-0.28--0.28] ahead [16] aheadMB 7.378 tx med 18.137 ended True fill True written [14952051]
+('AA', 'J1') 10 ratio med 1.019 [1.019-1.019] notdeliv med -0.20 [-0.20--0.20] ahead [14] aheadMB 6.447 tx med 13.669 ended True fill True written [10996104]
+('AA', 'J3') 10 ratio med 1.018 [1.018-1.018] notdeliv med -0.26 [-0.26--0.26] ahead [14] aheadMB 6.447 tx med 16.783 ended True fill True written [14020992]
+('AB', 'J1') 10 ratio med 0.686 [0.649-0.964] notdeliv med 3.75 [0.43-4.19] ahead [16] aheadMB 7.378 tx med 8.179 ended True fill True written [11927163]
+('AB', 'J3') 10 ratio med 0.797 [0.716-0.943] notdeliv med 3.04 [0.86-4.24] ahead [16] aheadMB 7.378 tx med 11.913 ended True fill True written [14952051]
+('AW', 'J1') 10 ratio med 1.019 [1.019-1.019] notdeliv med -0.16 [-0.18--0.16] ahead [9, 11] aheadMB 4.134 tx med 9.935 ended True fill True written [8682897, 9604807]
+('AW', 'J3') 10 ratio med 1.019 [1.019-1.019] notdeliv med -0.22 [-0.22--0.22] ahead [9] aheadMB 4.134 tx med 13.049 ended True fill True written [11707785]
+('P', 'J1') 10 ratio med 1.019 [1.019-1.019] notdeliv med -0.20 [-0.20--0.20] ahead [14] aheadMB 6.447 tx med 13.674 ended True fill True written [10996104]
+('P', 'J3') 10 ratio med 1.018 [1.018-1.018] notdeliv med -0.26 [-0.26--0.26] ahead [14] aheadMB 6.447 tx med 16.793 ended True fill True written [14020992]
+J1 crossed frames 7.9
+J1 not delivered, overhead-corrected med 3.90 -> crossed 7.5
+J3 crossed frames 9.4
+J3 not delivered, overhead-corrected med 3.26 -> crossed 8.9
+6 MiB = 6.291456
