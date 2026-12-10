@@ -1,0 +1,13 @@
+7.0.0-1020-azure
+flock from util-linux 2.39.3
+can-run
+ok: alone: PASS
+ok: two at once: the second refused by name (egress-profile_test.sh: another run holds /run/wt-pacs-egress-profile-test.lock; not started), the first PASS
+ok: a pending deadline's pid file: refused (egress-profile_test.sh: /run/wt-pacs-egress-profile.pid exists, a profile's deadline is pending; not started), the file and its process kept
+ok: no route: printed (failed; ip netns, then wtp-test-srv's links and routes: wtp-test-srv lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>  wtp-s@if2        UP             c2:1a:37:6b:62:61 <BROADCAST,MULTICAST,UP,LOWER_UP>  Terminated )
+ok: a run right after a failed one with a deadline pending: PASS
+ok: a run after one killed outright: refused for the pending deadline, not the lock (egress-profile_test.sh: /run/wt-pacs-egress-profile.pid exists, a profile's deadline is pending; not started)
+killed: no lock: FAIL: two at once: first exit 1 (Cannot open network namespace "wtp-test-srv": No such file or directory), second exit 1 (10.77.0.0/24 dev wtp-s proto kernel scope link src 10.77.0.1  Terminated ) FAIL: a run after one killed outright: PASS Terminated  
+killed: children keep the lock: FAIL: a run after one killed outright: egress-profile_test.sh: another run holds /run/wt-pacs-egress-profile-test.lock; not started  
+killed: no pid-file refusal: FAIL: a pending deadline's pid file: exit 0, file removed, process alive: PASS Terminated  FAIL: a run after one killed outright: PASS Terminated  
+killed: no printout on a lost route: FAIL: no route: exit 255, no printout: a profile, a deadline or a command outside the helper's list is refused and changes nothing lte-40 delays the product's port by its one-way 19 ms and leaves another port alone Cannot open network namespace "wtp-test-cli": No such file or directory Terminated  
