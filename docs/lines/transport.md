@@ -85,11 +85,16 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
-* **Outages during a fill on the lab host** (T8's path part, 2026-12-09, `claude/host-outage` from `claude/release-v0`, not
-  merged): `lab/host/outage.sh` cuts the product's egress (`link-profile.sh outage`) a fixed time after a new view session
-  opens, and `jump.mjs` cell O reports the fill's longest silence ([`../design/lab-host.md`](../design/lab-host.md) §10). Its
-  protocol and rule: `claude/work-ledger:docs/queue/HOST-OUTAGE.md`. Nothing run: it waits for the egress helper's
-  install on the host (§10's one-time change) and for the host's hold.
+* **Outages during a fill on the lab host** (T8's path part, `claude/host-outage` from `claude/release-v0`, not
+  merged): `lab/host/outage.sh` cuts the product's egress (`link-profile.sh outage`) 2.5 s after a new view session opens,
+  and `jump.mjs` cell O reports the fill's longest silence ([`../design/lab-host.md`](../design/lab-host.md) §10). *Run
+  2026-12-10* (HOST-OUTAGE, the deploy of `621caeaa5` with `stats`, `dbts_b1`, three GitHub-hosted runners, TCP connect
+  115-121 ms; rows, joins and rule in `claude/work-ledger:docs/queue/HOST-OUTAGE.md`), 3 counted cuts a length,
+  **measured**: after 3 s and 5 s the fill came back 2.0-2.7 s after the link and completed, every time; after 60 s and
+  300 s the client spent its re-dials about 53 s into the cut and emitted `failed` "…could not be re-dialled; asked again",
+  where cell O ends the visit, so a resume after the link's return is **not observed**: by the protocol's rule those two
+  lengths fail, by the check's stop and not shown of the product. Owed: cell O waiting past "asked again", and a rest on the
+  host after each long cut so the next cut does not land on the hit visit's own resume.
 
 * **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
   `claude/host-server-stats` merged; reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5` and deployed with `stats` on the lab host 2026-12-09): `lab/host/arms.sh` switches two or three
