@@ -561,6 +561,18 @@ quoted in `claude/work-ledger:docs/queue/H2-ARM-DESIGN-REVIEW/sources.txt` and `
 * *What K2 is now.* A reading of each stack's recovery on sixteen responses sent in turn, not of HOL. A reading near ×1 says
   nothing about HTTP/3's per-stream delivery: no cell here makes responses interleave. Testing that needs a server that
   interleaves them (nginx would need prioritisation it is not told here; whether W's fill does is not read here); not queued.
+* *Corrected 2026-12-10 (H2-ARM-BUILD, by H2-ARM-DESIGN-FIX-REVIEW's M1; the two bullets above kept).* The stall H ÷ S
+  ×0.9-1.5 left out where nginx puts a resend: `ngx_quic_resend_frames` sends a lost STREAM frame to the tail of
+  `ctx->frames`, behind every response `ngx_quic_stream_flush` has already queued whole. So after a loss in response *k*, S's
+  page receives nothing until the sender has passed the rest of *k* (its later packets arrive and wait behind the hole) and
+  reached *k* + 1: a gap of (packets of *k* left) ÷ window, up to about 4.5 RTT at 1 % and 7.7 at 3 % (54 packets over
+  windows of 12 and 7, **derived**). H's kernel resends before new data, about one recovery, 1-1.25 RTT. A constant-window
+  model (sixteen responses × 54 packets, no CUBIC cut, no reordering; `claude/work-ledger:docs/queue/H2-ARM-DESIGN-FIX-REVIEW/k2_stall.txt`)
+  gives the median stall H ÷ S 0.65 at 1 % and 0.43 at 3 %, and a CUBIC cut lengthens S's gap further. **K2's stall
+  prediction, replacing ×0.9-1.5** (**theory**): H ÷ S ×0.3-0.9 in `loss1-40` and `burst1-40`, ×0.2-0.7 in `loss3-40`; the
+  last frame as before. S's longer stall is nginx's send order, not HTTP/3's: a reader must not take it for the protocol, as
+  the paragraph above says of a reading near ×1. *n1 extended*: K2's 1.24 MB is within slow start's reach as K1's is, so
+  `tcp_no_ssthresh_metrics_save` at 0 voids H's K2 readings too.
 
 Loss-bound times, for the host's budget: a loss-based sender's rate is about MSS ÷ RTT × 1.22 ÷ √p (Mathis et al., 1997;
 **theory**, Reno's, a floor for CUBIC), 0.94 Mbit/s at 1 % and 0.54 at 3 % at 150 ms (**derived**), so 34 MB would take 5-8
