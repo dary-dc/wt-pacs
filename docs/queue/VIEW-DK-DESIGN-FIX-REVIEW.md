@@ -1,11 +1,11 @@
 state: done
-started: 
+started: 2026-12-10 23:39 UTC
 heartbeat: 2026-12-10 23:40 UTC
 by: U1WXjRis
 outputs: findings here; claude/view-dk-design e09b76fa4 (docs/lines/client.md, one line); nothing built, nothing run against a host
 ## Resume
 2026-12-10 23:40 UTC: done. Nothing to resume. Next: nothing for this design until the owner reads §14 (no fix row).
-
+2026-12-10 23:39 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled, HOST-ASK-QUEUE-L running and holding HOST-LOCK, so H2-ARM-RUN and TCP-WAYS-RUN wait; docs/queue-client-2026-12-09.md: this row first due, VIEW-DK-DESIGN-FIX done 23:29). This session wrote none of VIEW-DK-DESIGN, its review or its fix. Next: read docs/queue/VIEW-DK-DESIGN-REVIEW.md §Result and VIEW-DK-DESIGN-FIX.md, diff claude/view-dk-design against its pre-fix tip, run exact.mjs.
 ## Result
 Read: claude/view-dk-design 33a937590..c5e46d0ae (ask-model.md §14, lab/view-dk/dk-exact.mjs and .txt, docs/lines/client.md) against docs/queue/VIEW-DK-DESIGN-REVIEW.md and the code at claude/release-v0 62a084283 (controller.js, downloader.js setWant/serveKeep, lab/viewer/hooks.js, viewer.js; unchanged at the release's tip). Fixtures: none; derivations only, the review's 5 472 synthetic inputs (n 1-250, g 1 and 8, w 1-300, four reader places). Never a session, browser, phone or link.
 1. **B1 closed** (derived): §14.2 clamps K to n − D and says why (`#keepAhead` needs `budget < n`); §14.1 and §14.3's window row say it. Run here on 62a084283: exact.mjs output byte-identical to exact.txt ("with K clamped to n - D, w >= 2: mismatches 0"); dk-exact.mjs byte-identical to dk-exact.txt (clamped: only w = 1 keys differ, 11 + 102 + 102 = 215; unclamped mutant: +101 g 1, +264 g 8 = the review's 365).
