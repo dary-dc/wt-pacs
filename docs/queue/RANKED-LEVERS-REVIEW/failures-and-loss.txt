@@ -1,0 +1,30 @@
+# rows: claude/ranked-deep-cause e01d4b480 lab/ranked-deep-cause/rows-levers-1210.jsonl (525 visits)
+## failed visits ('did not decode'), by arm, LTE and LOSS (15 visits an arm a form)
+P LTE 0 LOSS 0
+AA LTE 0 LOSS 0
+PB LTE 0 LOSS 0
+A LTE 1 LOSS 0
+AB LTE 2 LOSS 0
+AW LTE 0 LOSS 0
+AWB LTE 3 LOSS 1
+ranked under bbr (AB, AWB) 6/60 against ranked under Cubic (A, AW) 1/60: Fisher two-sided p 0.114 (derived)
+AB 2/30 against P, AA, PB 0/90: p 0.061; ranked 7/120 against unranked 0/90: p 0.021
+## LOSS: lost MB per visit (server lost_bytes), visits that did not fail
+P J1 [0.1, 0.1, 0.1, 0.1, 0.1]
+P J3 [0.2, 0.2, 0.2, 0.2, 0.1]
+P K [0.7, 0.4, 0.4, 0.2, 0.4]
+PB J1 [0.1, 0.1, 4.2, 0.1, 10.2]
+PB J3 [12.8, 0.2, 0.2, 0.1, 11.0]
+PB K [0.2, 6.3, 11.8, 0.2, 17.4]
+A J1 [0.1, 0.0, 0.0, 0.1, 0.1]
+A J3 [0.3, 0.1, 0.1, 0.6, 0.1]
+A K [0.3, 0.1, 0.3, 0.3, 0.3]
+AB J1 [0.1, 11.3, 7.6, 0.1, 0.1]
+AB J3 [16.2, 0.3, 0.1, 14.8, 11.1]
+AB K [4.2, 0.2, 9.7, 0.2, 0.2]
+AW J1 [0.0, 0.1, 0.1, 0.1, 0.1]
+AW J3 [0.1, 0.1, 0.1, 0.1, 0.2]
+AW K [0.1, 0.3, 0.3, 0.3, 0.3]
+AWB J1 [0.1, 0.1, 0.1, 0.1, 0.8]
+AWB J3 [0.1, 5.4, 0.1, 7.8]
+AWB K [0.2, 15.9, 0.1, 0.5, 0.0]
