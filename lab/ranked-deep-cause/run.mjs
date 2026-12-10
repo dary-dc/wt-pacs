@@ -1,6 +1,7 @@
 // RANKED-DEEP-CAUSE: lab/asks-first/run.mjs with each server built with `log.patch` (a line per frame written, the
 // session's quinn counters at its end), every visit's slice of the jump server's log read into its row, and two arms
-// more on ranked streams: AB under `--congestion bbr`, AW under `--send-window-follows-cwnd` (a `lab-levers` build).
+// more on ranked streams: AB under `--congestion bbr`, AW under `--send-window-follows-cwnd` (a `lab-levers` build);
+// RANKED-LEVERS adds PB (P under `bbr`), AWB (AW under `bbr`) and the cell K.
 // docs/adr/stream-shape.md §Why ranked streams cost behind a deep queue.
 //
 //   PARENT_BIN=… AF_BIN=… AFLAB_BIN=… TREE=… DIR=demo-series FORMS=DEEP18 CELLS=J1,J3 ARMS=P,AA,A RUNS=5 OUT=rows.jsonl \
@@ -29,15 +30,16 @@ const FORMS = {
   DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
 };
 // Units: [label, server]. AA is the parent again, the noise rule's A/A arm; A6 is A under a 6 MiB send window.
-const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], A: ["A", "af"], AB: ["AB", "afbbr"], AW: ["AW", "afw"] })[u]);
+const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], PB: ["PB", "parentbbr"], A: ["A", "af"], AB: ["AB", "afbbr"], AW: ["AW", "afw"], AWB: ["AWB", "afwbbr"] })[u]);
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
 const EXACT = meta.exactSeries, N = meta.frameCount;
 // J1, J3: a jump during the view's fill, `afterMs` after frame 0 is shown; F: the fill alone; X: the exact frame on
-// request (`l`) once the view is filled, timed to its paint.
-const CELLS = { J1: { to: N - 1, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, X: { exact: true, afterMs: 500 } };
+// request (`l`) once the view is filled, timed to its paint; K: under `?window=v0`, a jump to the last frame once the
+// decoded part is held and the keep part runs.
+const CELLS = { J1: { to: N - 1, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, X: { exact: true, afterMs: 500 }, K: { to: N - 1, afterMs: 0, keep: true } };
 const RUN = path.join(TREE, "target/asks-first-run");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
@@ -64,9 +66,10 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // Each arm's [lossy, exact] ports.
-const PORTS = { parent: [4433, 4434], af: [4443, 4444], afbbr: [4453, 4454], afw: [4463, 4464] };
-const BINS = { parent: env.PARENT_BIN, af: env.AF_BIN, afbbr: env.AF_BIN, afw: env.AFLAB_BIN };
-const ARGS = { parent: [], af: [], afbbr: ["--congestion", "bbr"], afw: ["--send-window-follows-cwnd"] };
+const PORTS = { parent: [4433, 4434], af: [4443, 4444], afbbr: [4453, 4454], afw: [4463, 4464], parentbbr: [4473, 4474], afwbbr: [4483, 4484] };
+const BINS = { parent: env.PARENT_BIN, af: env.AF_BIN, afbbr: env.AF_BIN, afw: env.AFLAB_BIN, parentbbr: env.PARENT_BIN, afwbbr: env.AFLAB_BIN };
+const BBR = ["--congestion", "bbr"], W = ["--send-window-follows-cwnd"];
+const ARGS = { parent: [], af: [], afbbr: BBR, afw: W, parentbbr: BBR, afwbbr: [...W, ...BBR] };
 const LOG = (arm) => path.join(RUN, `${arm}-${PORTS[arm][0]}.log`);
 const used = new Set(UNITS.map(([, arm]) => arm));
 const servers = Object.entries(PORTS).filter(([arm]) => used.has(arm)).flatMap(([arm, [lossy, exact]]) => [[lossy, ID], [exact, EXACT]].map(([port, id]) =>
@@ -87,7 +90,7 @@ function watch() {
     set(fn) {
       d.set.call(this, fn && function (e) {
         const m = e.data;
-        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, fillMs: m.fillMs, scope: m.scope, reason: m.reason });
+        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, total: m.total, fillMs: m.fillMs, scope: m.scope, reason: m.reason });
         return fn.call(this, e);
       });
     },
@@ -116,13 +119,13 @@ async function visit(unit, form, cell) {
   await ready(relay, /READY/);
   const browser = await chromium.launch();
   const row = { label, form, cell, id: ID };
-  const { to, afterMs, exact: wantExact } = CELLS[cell];
+  const { to, afterMs, exact: wantExact, keep } = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
-    await page.goto("http://127.0.0.1:9700/?view=worker", { waitUntil: "commit" });
+    await page.goto(`http://127.0.0.1:9700/?view=worker${keep ? "&window=v0" : ""}`, { waitUntil: "commit" });
     // The clock's start: frame 0 shown for a jump during the fill, the view filled (a progress event with fillMs) else.
-    const during = to != null;
+    const during = to != null && !keep;
     const waitFor = (during) => page.waitForFunction((during) => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
@@ -182,6 +185,11 @@ async function visit(unit, form, cell) {
     Object.assign(row, r);
     const filled = await waitFor(false);
     row.fillMs = filled.fillMs;
+    // The fill's clock runs once; under K the jump's own window is timed from the jump to its last frame held.
+    if (keep) row.refillMs = await page.waitForFunction((t0) => {
+      const s = globalThis.__events.find((x) => x.type === "progress" && x.t >= t0 && x.have === x.total);
+      return s && s.t - t0;
+    }, r.issuedAt, { timeout: 180000, polling: 20 }).then((h) => h.jsonValue());
     }
   } catch (e) {
     row.error = e.message.split("\n")[0];
