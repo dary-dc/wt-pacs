@@ -46,8 +46,10 @@ in_srv ip route add default via 10.77.0.2 dev wtp-s
 
 in_srv python3 -c '
 import socket, struct, threading
+SO_RCVBUFFORCE = 33
 def udp(port):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("0.0.0.0", port))
+    s.setsockopt(socket.SOL_SOCKET, SO_RCVBUFFORCE, 8 << 20)
     while True:
         data, peer = s.recvfrom(2048)
         if data == b"gso":
@@ -147,6 +149,100 @@ in_srv tc qdisc add dev wtp-s root handle 1: prio
 in_srv "$helper" clear
 in_srv tc qdisc show dev wtp-s | grep -q "^qdisc prio 1: root" || fail "clear removed a foreign root qdisc"
 in_srv tc qdisc del dev wtp-s root
+
+echo "apply over a root fq, as on a host whose default qdisc is fq"
+in_srv tc qdisc add dev wtp-s root handle 8070: fq
+in_srv "$helper" apply lte-40 60
+ours || fail "no profile over a root fq"
+in_srv "$helper" clear
+ours && fail "profile left after clear over fq"
+
+# probe <n> <bytes> <gap_s>: n numbered datagrams to 4433, one every gap_s; prints "<received> <mean run of lost>
+# <ms from the first reply to the last>".
+probe() {
+  in_cli python3 -c '
+import socket, sys, threading, time
+n, size, gap = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("10.77.0.1", 4433)); s.settimeout(1)
+got, at = set(), []
+def read():
+    try:
+        while True:
+            got.add(int.from_bytes(s.recv(2048)[:4], "big")); at.append(time.monotonic())
+    except socket.timeout:
+        pass
+reader = threading.Thread(target=read); reader.start()
+for i in range(n):
+    s.send(i.to_bytes(4, "big") + b"x" * (size - 4))
+    if gap:
+        time.sleep(gap)
+reader.join()
+runs, run = [], 0
+for i in range(n):
+    if i in got:
+        if run: runs.append(run)
+        run = 0
+    else:
+        run += 1
+if run: runs.append(run)
+print(len(got), round(sum(runs) / len(runs), 2) if runs else 0, round((at[-1] - at[0]) * 1000) if at else 0)' "$@"
+}
+shows() { in_srv "$helper" show | grep -qE "$1" || fail "$2's qdisc: $(in_srv "$helper" show)"; }
+
+echo "each profile of interest is on the product's port with its own arguments"
+for case in "clean-40|netem .*limit 667 .*rate 40Mbit" "loss1-40|netem .*limit 667 .*loss 1% .*rate 40Mbit" \
+  "loss3-40|netem .*limit 667 .*loss 3% .*rate 40Mbit" "burst1-40|netem .*limit 667 .*loss gemodel p 0.26% r 25.8% .*rate 40Mbit" \
+  "deep-18|netem .*limit 1235 .*delay 23ms.*rate 18Mbit" "far-40|netem .*limit 1000 .*delay 100ms.*rate 40Mbit" \
+  "policer-10|tbf 7a73: .*rate 10Mbit burst 32Kb"; do
+  in_srv "$helper" apply "${case%%|*}" 60
+  shows "${case#*|}" "${case%%|*}"
+done
+
+echo "clean-40 returns a burst of 200 full datagrams whole, at its 40 Mbit/s (48 ms), and adds no delay"
+in_srv "$helper" apply clean-40 60
+read -r got _ span <<<"$(probe 200 1200 0)"
+echo "  200 sent, $got back over $span ms; echo $(udp_ms 4433) ms"
+((got >= 198)) || fail "clean-40 lost a burst: $got of 200"
+((span >= 35)) || fail "clean-40 not capped: 200 datagrams back in $span ms"
+below "$(udp_ms 4433)" 10 || fail "clean-40 delayed"
+
+echo "policer-10 lets its 32 kB bucket through and drops the rest of the same burst"
+in_srv "$helper" apply policer-10 60
+read -r got _ <<<"$(probe 200 1200 0)"
+echo "  200 sent, $got back"
+((got >= 20 && got <= 120)) || fail "policer-10: $got of 200"
+
+echo "far-40 adds its 100 ms one way, deep-18 its 23 ms"
+in_srv "$helper" apply far-40 60
+at_least "$(udp_ms 4433)" 100 || fail "far-40 not delayed"
+in_srv "$helper" apply deep-18 60
+on=$(udp_ms 4433)
+at_least "$on" 23 && below "$on" 100 || fail "deep-18's delay: $on"
+
+echo "far-40 and deep-18 hold a burst of 900 whole: their limit counts the delay line too"
+for name in far-40 deep-18; do
+  in_srv "$helper" apply "$name" 60
+  read -r got _ <<<"$(probe 900 1200 0)"
+  echo "  $name: 900 sent, $got back"
+  ((got >= 890)) || fail "$name dropped a burst its queue should hold: $got of 900"
+done
+
+echo "loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4"
+in_srv "$helper" apply loss1-40 60
+read -r got run1 _ <<<"$(probe 5000 100 0.0002)"
+echo "  loss1-40: $((5000 - got)) of 5000 lost, mean run $run1"
+((5000 - got >= 15 && 5000 - got <= 90)) || fail "loss1-40 lost $((5000 - got)) of 5000"
+below "$run1" 1.5 || fail "loss1-40's losses come in runs: $run1"
+in_srv "$helper" apply loss3-40 60
+read -r got _ <<<"$(probe 5000 100 0.0002)"
+echo "  loss3-40: $((5000 - got)) of 5000 lost"
+((5000 - got >= 100 && 5000 - got <= 220)) || fail "loss3-40 lost $((5000 - got)) of 5000"
+in_srv "$helper" apply burst1-40 60
+read -r got run _ <<<"$(probe 10000 100 0.0002)"
+echo "  burst1-40: $((10000 - got)) of 10000 lost, mean run $run"
+((10000 - got >= 30 && 10000 - got <= 200)) || fail "burst1-40 lost $((10000 - got)) of 10000"
+at_least "$run" 2 || fail "burst1-40's losses are not in runs: $run"
+in_srv "$helper" clear
 
 echo "the job holds the profile for its time, then removes it, and logs both"
 mkdir "$work/end"
