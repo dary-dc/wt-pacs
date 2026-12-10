@@ -1,0 +1,27 @@
+  repository: dary-dc/wt-pacs
+7.0.0-1020-azure
+  4433: 19.1 ms, 5000: 0.0 ms
+  datagrams of each send: 7 8 6 4 6 7 5 3 4 4 7 2 0 7 4 5 2 4 9 5
+  200 sent, 200 back over 49 ms; echo 0.1 ms
+  200 sent, 30 back
+  loss1-40: 53 of 5000 lost, mean run 1.02
+  loss3-40: 163 of 5000 lost
+  burst1-40: 113 of 10000 lost, mean run 4.91
+PASS
+killed: clean-40 uncapped: FAIL: clean-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: loss1-40 at 3 %: FAIL: loss1-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: loss3-40 at 1 %: FAIL: loss3-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: burst1-40 random: FAIL: burst1-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: deep-18 at 3 ms: FAIL: deep-18's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: far-40 at 19 ms: FAIL: far-40's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: no policer: FAIL: policer-10's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+killed: policer with an 8 MB bucket: FAIL: policer-10's qdisc: qdisc prio 7a70: root refcnt 5 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 
+-- the same mutants with the argument checks off: the behaviour checks alone
+killed: clean-40 uncapped: FAIL: clean-40 not capped: 200 datagrams back in 1 ms 
+killed: loss1-40 at 3 %: FAIL: loss1-40 lost 144 of 5000 
+killed: loss3-40 at 1 %: FAIL: loss3-40 lost 60 of 5000 
+killed: burst1-40 random: FAIL: burst1-40's losses are not in runs: 1.0 
+killed: deep-18 at 3 ms: FAIL: deep-18's delay: 3.1 
+killed: far-40 at 19 ms: FAIL: far-40 not delayed 
+killed: no policer: FAIL: policer-10: 200 of 200 
+killed: policer with an 8 MB bucket: FAIL: policer-10: 200 of 200 
