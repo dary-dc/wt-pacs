@@ -1,0 +1,2 @@
+placed usb_cine-q8-g8.metadata.json usb_cine-q8-g8.sbnd
+server restarted: healthy
