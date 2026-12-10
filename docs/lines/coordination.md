@@ -14,6 +14,12 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
+**Workers start on events, since 2026-12-10 (the owner's word).** Worker D fires on a push to `claude/work-ledger` that
+changes a `docs/queue-*.md` file (rows added, a fix loop's rows included) or `docs/queue/DONE.log` (a row finished: the
+next one may be due), and as a fallback at 04:15; worker E only at 16:35, as a second fallback; B and C are off; the
+coordination check runs once a day, at 21:50. A row whose not-before is in the future waits for a fallback or the coordinator's
+`RemoteTrigger run`. Each firing runs `docs/queue/due.py` first (`docs/queue-2026-11-24.md` step 0).
+
 **The pause ended at the 2026-12-08 04:00 UTC reset**, but no worker fired after it: the routines had been disabled together
 at 12-07 18:40:59 UTC (all eight workers and the coordination check; the line written here then, "the routines stay
 enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 12-08 14:20 UTC, **four workers run**
