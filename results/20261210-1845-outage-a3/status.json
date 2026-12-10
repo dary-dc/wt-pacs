@@ -1,0 +1,10 @@
+{
+ "exit": 0,
+ "started": "2026-12-10T18:39:03Z",
+ "ended": "2026-12-10T18:47:35Z",
+ "commit": "9adfcd6ca0902950a1113e2ff650b0e092acf04c",
+ "script": "outage.sh",
+ "timed_out": false,
+ "scrubbed": false,
+ "why": "$RESULTS holds more than 1 MiB"
+}
