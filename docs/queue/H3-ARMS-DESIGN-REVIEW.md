@@ -2,7 +2,7 @@ state: done
 started: 2026-12-10 13:16 UTC
 heartbeat: 2026-12-10 13:19 UTC
 by: Wb574Yt8
-outputs: findings in this file; read claude/h3-arms-design aec46747b (docs/transport/delivery-prior-art.md §8 re-read, §8.1) against the row's brief; fix rows H3-ARMS-DESIGN-FIX and H3-ARMS-DESIGN-FIX-REVIEW appended to docs/queue-2026-12-09.md. Nothing built, nothing run against the host, no PR, nothing merged.
+outputs: findings in this file; docs/lines/transport.md on claude/h3-arms-design 33c60c4a4; read claude/h3-arms-design aec46747b (docs/transport/delivery-prior-art.md §8 re-read, §8.1) against the row's brief; fix rows H3-ARMS-DESIGN-FIX and H3-ARMS-DESIGN-FIX-REVIEW appended to docs/queue-2026-12-09.md. Nothing built, nothing run against the host, no PR, nothing merged.
 ## Resume
 2026-12-10 13:19 UTC: done. Next: H3-ARMS-DESIGN-FIX (a session other than a1o32ZZY and Wb574Yt8 for its review), then H3-HOST-BUILD once the fix's review has no blocker open.
 ## Sources checked (2026-12-10, this session)
