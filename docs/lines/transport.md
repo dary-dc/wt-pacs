@@ -85,6 +85,27 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Our transport against a stock HTTP/3 server, on the lab host** (2026-12-10, the owner's question; protocol only,
+  `claude/h3-arms-design` from `claude/release-v0` `71a3c6d7e`, not merged): [`../transport/delivery-prior-art.md`](../transport/delivery-prior-art.md)
+  §8.1, nginx 1.29 at the product's controller family and initial window, tuned (its 64 KiB stream credit raised), `fetch()`
+  and the element against the product's raw session, seven cells, 2 × 16 rounds, about 40 host minutes; §8 re-read at
+  Chromium 158, unchanged. Reviewed 2026-12-10: two blockers (a dial inside W's fill readings only; the element cell's HTTP/3 check can pass empty), `claude/work-ledger:docs/queue/H3-ARMS-DESIGN-REVIEW.md`. Fixed 2026-12-10 in place (§8.1, a dated line each): every reading but C0's starts at the ask on a ready transport in both arms; every S check names its expected requests and is void without an `h3` reading for each, C1e's from the net log; m1-m5, n1, n2 (`claude/work-ledger:docs/queue/H3-ARMS-DESIGN-FIX.md`). Fix reviewed 2026-12-10: both blockers closed, three minors for the build (a reused connection is told by `connectEnd` = `connectStart`, not `connectStart` = `fetchStart`; only `HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION` marks `h3`, `HTTP_STREAM_REQUEST_PROTO` being a TCP socket's ALPN; C1e's connection reuse read from the net log), `claude/work-ledger:docs/queue/H3-ARMS-DESIGN-FIX-REVIEW.md`. Next: H3-HOST-BUILD (after TRANSFER-OPTIONS-REVIEW) and H3-HOST-RUN (`claude/work-ledger:docs/queue-2026-12-09.md`). Built 2026-12-10 (`claude/h3-host-build`, with `claude/transfer-options` merged; nothing timed on the host): S as
+  `lab/host/h3.sh` (nginx 1.29.8 from the product's web image, on 4434), the cells as `lab/net-client/h3.mjs` with its net-log
+  reader and the rule as `h3_read.py`, each tested and mutated; the AV1 ultrasound series and its MP4 on `claude/h3-host-data`;
+  checked end to end on loopback only (§8.1 *Built*). Reviewed 2026-12-10: no blocker; the arms match §8.1, the product untouched, the build's mutants reproduced; four minors (the rule's `READINGS` and `ARMS` wiring, the bootstrap's upper end, S's `Timing-Allow-Origin` and its removal untested; the page's own protocol reading not printed; C1e across two clocks), `claude/work-ledger:docs/queue/H3-HOST-BUILD-REVIEW.md`. Next: H3-HOST-RUN.
+* **Every way a page can receive our data** (2026-12-10, the owner's ask; a survey, nothing built or timed; `claude/transfer-options`
+  from `claude/h3-arms-design` `5f7f8eeb8`, not merged): [`../transport/delivery-prior-art.md`](../transport/delivery-prior-art.md)
+  §8.2, ten ways in one table (who orders the bytes, how an ask jumps a fill, dial, migration, TCP fallback, caching, server,
+  shipping), one paragraph each, sources quoted. §8.1's cells already cover the four that differ on the wire, so no arm is
+  added (theory). G stays named for a fill in the server's order. The WebSocket fallback on the host is named for later.
+  Reviewed 2026-12-10: no blocker; T1-T10 re-read and matching, no arm missing for §8.1; four minors (PR 510 is merged into
+  `claude/release-v0`, not under review; MSE's shipping cell names only the iPhone; `fetch()`'s `priority` option, shipped in all
+  three engines, is the page's lever on RFC 9218 urgency and needs no token on G; the 3.03 round trips are the dev dial's),
+  `claude/work-ledger:docs/queue/TRANSFER-OPTIONS-REVIEW.md`. Next: H3-HOST-BUILD.
+* **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
+  review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
+  one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
+  keeps visit reports of schema 2 only, the deploy's nginx filter still keeping 1 and 2 (the deploy's call).
 * **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
   `claude/host-server-stats` merged; reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5` and deployed with `stats` on the lab host 2026-12-09): `lab/host/arms.sh` switches two or three
   server arms ABBA on the host's clock with a switch log; the `-stats` tag gains `lab-levers`; `--send-window-follows-cwnd`

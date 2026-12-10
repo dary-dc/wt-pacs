@@ -489,13 +489,12 @@ function judge(name, r, requests, codec, decoder) {
   const want = onDemand ? r.asked : r.n;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
   say(r.exact === want, `not every frame exact: ${r.exact} exact, ${r.inexact} not, ${r.unchecked} unchecked of ${want}`);
-  // A step is a want, and a replaced want keeps what it asked. docs/adr/frame-path.md §3, *Built*
+  // A step is a want, and a replaced want keeps what it asked. docs/client/evidence/frame-store-owner.md §3, *Built*
   const [a, b] = [r.n >> 1, r.n - 1];
   if (onDemand) say(r.raced === "both kept", `a replaced want did not keep the frame it asked: ${r.raced}`);
   if (onDemand) say(r.twice === `want ${a}, want ${b}`, `steps to ${a}, ${a}, ${b} sent ${r.twice}, not one want each`);
   say(r.askDelivered === true, `an ask of a delivered frame: ${JSON.stringify(r.askDelivered)}`);
-  say(r.cancelledFill === "cancelled", `a fill cancelled at once: ${JSON.stringify(r.cancelledFill)}`);
-  say(r.askAfterCancel === true, `an ask after the cancel: ${JSON.stringify(r.askAfterCancel)}`);
+  say(r.askLast === true, `an ask of the last frame: ${JSON.stringify(r.askLast)}`);
   const routes = Object.keys(r.routes);
   if (decoder) say(routes.length === 1 && routes[0] === decoder, `decoded by ${routes.join(", ") || "none"}, not ${decoder} alone`);
   if (codec === "av1") say(routes.length > 0 && routes.every((p) => p.startsWith("av1-")), `an AV1 page whose frames were decoded by ${routes.join(", ")}`);

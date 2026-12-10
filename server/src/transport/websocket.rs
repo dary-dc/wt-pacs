@@ -135,13 +135,12 @@ async fn accept(listener: &TcpListener) -> std::io::Result<(TcpStream, SocketAdd
 const SERIES_REFUSAL_BASE: u16 = 4000;
 
 pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions) -> Result<()> {
-    let (mut url, mut refused) = (String::new(), false);
+    let mut url = String::new();
     let read_url = |request: &Request, response: Response| {
         let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
         let (origin, host) = (header("origin"), header("host").unwrap_or_default());
         if !sessions.origins.admit(origin, host) {
             log_origin_refusal(origin, host);
-            refused = true;
             let mut forbidden = ErrorResponse::new(None);
             *forbidden.status_mut() = StatusCode::FORBIDDEN;
             return Err(forbidden);
@@ -158,11 +157,7 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
             .await
             .context("WebSocket upgrade")
     };
-    let upgraded = tokio::time::timeout(HANDSHAKE, handshake).await.context("WebSocket handshake deadline")?;
-    let socket = match upgraded {
-        Err(_) if refused => return Ok(()),
-        upgraded => upgraded?,
-    };
+    let socket = tokio::time::timeout(HANDSHAKE, handshake).await.context("WebSocket handshake deadline")??;
     let (mut sink, mut stream) = socket.split();
     let store = match sessions.store_for(&url).await {
         Ok(store) => store,

@@ -80,9 +80,10 @@ export function runStrip(line, counts, bar, view) {
     bar.classList.toggle("unfolded");
     if (last) render();
   };
-  // However the bar unfolds (here, or a tap on the status line), the line stays above it and the counts follow.
+  // However the bar unfolds (here, or a tap on the status line), the counts follow; off a touch screen the line stays above it.
+  const followsBar = !document.body.classList.contains("tap");
   new ResizeObserver(() => {
-    line.style.bottom = bar.classList.contains("unfolded") ? `calc(${bar.getBoundingClientRect().height}px + var(--bottom))` : "";
+    if (followsBar) line.style.bottom = bar.classList.contains("unfolded") ? `calc(${bar.getBoundingClientRect().height}px + var(--bottom))` : "";
     if (last) render();
   }).observe(bar);
   const tick = async () => {

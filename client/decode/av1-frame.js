@@ -6,9 +6,6 @@
  */
 import { frameBuffer } from "./frame-buffer.js";
 
-let nativePack = true;
-export const packNatively = (on) => void (nativePack = on);
-
 const refuse = (why) => {
   throw new Error(`undecodable: av1 payload: ${why}`);
 };
@@ -27,7 +24,7 @@ export function neutral(planes, width, height, mid) {
 export function begin(pic, payload) {
   const f = output(pic, payload);
   if (payload.rct) unrct(f, pic);
-  else if (nativePack && !payload.split && f.components === 1 && !f.offset && !f.signed && f.out.BYTES_PER_ELEMENT === pic.planes[0].heap.BYTES_PER_ELEMENT) copyRows(f, pic);
+  else if (!payload.split && f.components === 1 && !f.offset && !f.signed && f.out.BYTES_PER_ELEMENT === pic.planes[0].heap.BYTES_PER_ELEMENT) copyRows(f, pic);
   else place(f, pic, payload.split, !payload.split);
   return f;
 }

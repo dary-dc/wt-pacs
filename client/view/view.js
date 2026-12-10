@@ -1,5 +1,5 @@
-/** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/adr/frame-path.md §3, *Built* */
-import { CLOSE_DEADLINE_MS, refuseUnstartable, startAndDial, watchPage } from "../transport/consumer.js";
+/** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/client/evidence/frame-store-owner.md §3, *Built* */
+import { CLOSE_DEADLINE_MS, configOf, startAndDial, watchPage } from "../transport/consumer.js";
 import { now } from "./clock.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
@@ -20,7 +20,7 @@ export class View {
   /** Why the view worker ended: after its error or an unreadable message, nothing more is sent to it. */
   #dead = null;
 
-  /** The worker, its script loading while the page fetches what `start` needs: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
+  /** The worker, its script loading while the page fetches what `start` needs: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
   static boot() {
     const worker = new Worker(SCRIPT, { type: "module" });
     worker.onerror = (e) => (worker.unloaded = e.message || "its script did not load");
@@ -61,15 +61,15 @@ export class View {
    * The downloader is the page's worker, started and dialled here, `firstWant` riding the start; the view worker joins it
    * at `connect`. Before the view exists, so a dialling link dials before the metadata lands: viewer/dial-link.js.
    */
-  static dial(url, certHash, { worker, firstWant, ...config }) {
-    refuseUnstartable(config);
+  static dial(url, certHash, { worker, firstWant, ...opts }) {
+    const config = configOf(opts);
     const downloader = new Worker(worker ?? new URL("../transport/downloader.js", import.meta.url), { type: "module" });
     const unstarted = Promise.withResolvers();
     downloader.onerror = (e) => unstarted.reject(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
     unstarted.promise.catch(() => {});
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
-    startAndDial(downloader, url, certHash, { ...config, fill: undefined, want: firstWant });
+    startAndDial(downloader, url, certHash, { ...config, want: firstWant });
     return { downloader, port: port2, url, certHash, config, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 

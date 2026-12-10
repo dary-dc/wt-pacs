@@ -1,4 +1,4 @@
-/** The view's controller: the current frame, what it wants and in what order, and its paint. docs/adr/frame-path.md §3, *Built* */
+/** The view's controller: the current frame, what it wants and in what order, and its paint. docs/client/evidence/frame-store-owner.md §3, *Built* */
 import { now } from "./clock.js";
 import { FrameStore } from "./store.js";
 import { CUT_DEPTH, cutShift } from "../decode/depth-cut.js";

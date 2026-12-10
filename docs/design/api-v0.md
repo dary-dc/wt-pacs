@@ -72,6 +72,9 @@ the three probe branches start from `claude/release-2026-12-04` and share test f
 `client/README.md` lines on `opts.worker`, a `?tree=` arm booting two workers) are fixed in the same commits;
 `ARCHITECTURE.md` §Messages lists whichever set is taken.
 
+**Taken 2026-12-09 (the owner): P1 and the own-Worker deletion**, merged together on `claude/api-v0-d1` with their reviews'
+minors; `ARCHITECTURE.md` §Messages lists the 10 in and 11 out.
+
 ## 4 · D2, `View`'s surface
 
 **Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`,
@@ -127,6 +130,14 @@ The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, 
   the owner's (the deliveries' default and the three clients).
 
 **Recommendation: C2**, with the lab's keys listed beside the product's; the switches as they are.
+
+**Taken 2026-12-09 (the owner): C2**, built on `claude/api-v0-d3` from `claude/api-v0-d1`. `consumer.js` lists the 15 product keys
+and the 7 lab keys (`decode: false` among them) with their units, as code (`PRODUCT_KEYS`, `LAB_KEYS`), not a JSDoc type: nothing
+type-checks the client's JS, and a test holds the lists equal to the `cfg.<key>` reads in `downloader.js`. `configOf` grows from
+`refuseUnstartable` and refuses an unlisted key by name; `View.dial` and `connect` call it before anything starts, so every key
+the downloader copies into `cfg` is listed. The copy itself is unchanged: it skips an unset key, which direct starts rely on. The viewer's decoder levers (`refuseWebCodecs`, `copyBuffer`, `pack`) go to the
+decoder only. Keys a lab page sends are not refused by where they come from: the deployed host refuses `?opts`, and the lab's pages
+are not deployed.
 
 ## 6 · D4, the exact path: A or C
 

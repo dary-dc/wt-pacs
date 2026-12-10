@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>wt-pacs lab: HTTP/3 against WebTransport</title>
+</head>
+<body>
+  <p>Driven by <code>lab/net-client/h3.mjs</code>: docs/transport/delivery-prior-art.md §8.1. Every time is epoch ms on this
+  page's clock; a frame is in hand at its last byte, its SHA-256 taken after the check's clock stops.</p>
+  <script type="module">
+    import { TransportSession } from "./session.js";
+
+    const now = () => performance.timeOrigin + performance.now();
+    const epoch = (t) => performance.timeOrigin + t;
+    const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const sha256 = async (bytes) => hex(await crypto.subtle.digest("SHA-256", bytes));
+    const sessions = new Map();
+
+    /** W: a session dialled and ready before any clock starts; the dial recorded beside, no verdict. */
+    globalThis.wOpen = async (key, url) => {
+      const t0 = now();
+      sessions.set(key, await TransportSession.connect(url, ""));
+      return { dialMs: now() - t0 };
+    };
+
+    /** W: frames `from`..`to` asked as one fill on a ready session; each frame stamped as the session parses its last byte. */
+    globalThis.wFill = async (key, from, to, limitMs) => {
+      const s = sessions.get(key);
+      const got = new Map();
+      const errors = [];
+      const ask = now();
+      s.fillFrames(from, to, (f) => got.set(f.frameIndex, { at: epoch(f.timing.lastChunkMs), bytes: f.bytes }),
+        (i, reason) => errors.push(`${i}: ${reason}`));
+      while (got.size + errors.length < to - from + 1 && now() - ask < limitMs) await sleep(5);
+      const frames = [];
+      for (let i = from; i <= to; i++) frames.push(got.has(i) ? { i, at: got.get(i).at, sha256: await sha256(got.get(i).bytes) } : { i });
+      return { ask, frames, errors };
+    };
+
+    /** W: one frame asked on a ready session. */
+    globalThis.wAsk = async (key, i) => {
+      const ask = now();
+      const r = await sessions.get(key).requestFrame(i);
+      const at = epoch(r.timing.lastChunkMs);
+      return { ask, frames: [{ i, at, sha256: await sha256(r.bytes) }] };
+    };
+
+    /** W cold (C0): the product's opening, frame `i` carried by the session URL; the clock starts before `new WebTransport`. */
+    globalThis.wCold = async (url, i, limitMs) => {
+      let frame = null;
+      const ask = now();
+      const s = await TransportSession.connect(url, "", {
+        fill: { from: i, to: i, onFrame: (f) => (frame = { at: epoch(f.timing.lastChunkMs), bytes: f.bytes }), onError: () => {} },
+      });
+      const ready = now();
+      while (!frame && now() - ask < limitMs) await sleep(5);
+      s.close();
+      return { ask, readyAt: ready, frames: [frame ? { i, at: frame.at, sha256: await sha256(frame.bytes) } : { i }] };
+    };
+
+    globalThis.wClose = () => {
+      for (const s of sessions.values()) s.close();
+      sessions.clear();
+    };
+
+    /** S: one GET read as a stream; a frame is in hand when the running byte count passes its end offset in the body. */
+    async function streamed(url, ends, headers = {}) {
+      const ask = now();
+      const response = await fetch(url, { headers, cache: "no-store" });
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+      const reader = response.body.getReader();
+      const chunks = [];
+      const stamps = [];
+      let have = 0;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        have += value.byteLength;
+        while (stamps.length < ends.length && have >= ends[stamps.length]) stamps.push(now());
+      }
+      const body = new Uint8Array(have);
+      let at = 0;
+      for (const c of chunks) body.set(c, (at += c.byteLength) - c.byteLength);
+      return { ask, stamps, body, contentRange: response.headers.get("Content-Range") };
+    }
+
+    /** S: a byte range of one file; `parts` is [{start, end}] within the range's body, one a frame. */
+    globalThis.sGet = async (url, parts, range) => {
+      const r = await streamed(url, parts.map((p) => p.end), range ? { Range: `bytes=${range[0]}-${range[1]}` } : {});
+      const frames = [];
+      for (const [k, p] of parts.entries()) frames.push({ i: p.i, at: r.stamps[k], sha256: r.stamps[k] ? await sha256(r.body.subarray(p.start, p.end)) : undefined });
+      return { ask: r.ask, frames, bytes: r.body.byteLength, contentRange: r.contentRange };
+    };
+
+    /** S: one GET a frame, issued together; each frame in hand when its body ends. */
+    globalThis.sFrames = async (urls) => {
+      const ask = now();
+      const bodies = await Promise.all(urls.map(async (url) => {
+        const response = await fetch(url, { cache: "no-store" });
+        const body = new Uint8Array(await response.arrayBuffer());
+        return { at: now(), body, ok: response.ok };
+      }));
+      const frames = [];
+      for (const [i, b] of bodies.entries()) frames.push({ i, at: b.ok ? b.at : undefined, sha256: b.ok ? await sha256(b.body) : undefined });
+      return { ask, frames };
+    };
+
+    /** S element (C1e): `src` set on a muted, preloading `<video>`; waits until the whole duration is buffered or `limitMs`. */
+    globalThis.sElement = async (url, limitMs) => {
+      const v = document.createElement("video");
+      v.muted = true;
+      v.preload = "auto";
+      let firstFrameAt = null;
+      let loadedDataAt = null;
+      v.requestVideoFrameCallback?.((t) => (firstFrameAt = epoch(t)));
+      v.addEventListener("loadeddata", () => (loadedDataAt = now()), { once: true });
+      document.body.append(v);
+      const ask = now();
+      v.src = url;
+      const whole = () => v.duration > 0 && v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) >= v.duration - 1e-3;
+      while (!whole() && !v.error && now() - ask < limitMs) await sleep(10);
+      const row = { ask, bufferedAt: whole() ? now() : null, firstFrameAt, loadedDataAt, duration: v.duration, error: v.error?.message ?? null };
+      v.removeAttribute("src");
+      v.load();
+      return row;
+    };
+
+    /** Every resource this page fetched, and the page's own, as Resource Timing records them, times in epoch ms. */
+    globalThis.resources = () => [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")].map((e) => ({
+      name: e.name, nextHopProtocol: e.nextHopProtocol, fetchStart: epoch(e.fetchStart),
+      connectStart: epoch(e.connectStart), connectEnd: epoch(e.connectEnd), responseEnd: epoch(e.responseEnd),
+    }));
+
+    globalThis.canPlay = (type) => document.createElement("video").canPlayType(type);
+    globalThis.__ready = true;
+  </script>
+</body>
+</html>

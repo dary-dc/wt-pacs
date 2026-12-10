@@ -10,7 +10,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | file | |
 | - | - |
 | `consumer.js` | the page side: one waiter per asked frame, so `stats` needs no round trip |
-| `downloader.js` | the worker: dial, per-frame records, the fill pushed one run at a time and re-issued after an ask, two-priority queue, dispatch, cancel |
+| `downloader.js` | the worker: dial, per-frame records, the fill pushed one run at a time and re-issued after an ask, two-priority queue, dispatch |
 | `downloader.test.mjs`, `consumer.test.mjs` | node: how many decoders a start makes; what `connect` refuses before a worker starts |
 | `ts/`, `wasm/` | the TypeScript transports and the WASM transport's crate ([`docs/CLIENTS.md`](../docs/CLIENTS.md)) |
 
@@ -146,9 +146,7 @@ matched the encoder's reconstruction; no such digest exists).
   `refuseWebCodecs` (`?opts={"refuseWebCodecs":true}`, `demo-check.mjs --refuse-webcodecs`), which refuses WebCodecs on a
   ≤ 10-bit series by name.
 * **The copy out of the decoder**: an unsplit unsigned plane with no offset is placed by a native copy a row, then its
-  range, on both routes; `?opts={"pack":"loop"}` places it sample by sample as before, a lab switch kept for a measurement.
-  `?opts={"copyBuffer":"kept"}`, off by default, keeps one copy buffer a WebCodecs decoder, lent to a picture until it is
-  packed ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
+  range, on both routes; each decode copies into a fresh buffer ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
 * **Groups.** `lossy.g` reaches the downloader as `groupLength` (§An AV1 series in groups): a jump mid-group decodes
   from the group's keyframe on one decoder, and the whole group lands in the store, so a scroll through it asks and
   decodes nothing more.
@@ -423,8 +421,9 @@ before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-p
   it remembers the refusal; that first frame's decode time includes the attempt (not measured), and the overlay
   shows the same refusal on every frame after it.
 
-`DownloaderClient.connect(url, certHash, opts)` takes `opts.fill` — the first fill's indices, sent
-in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
+`DownloaderClient.connect(url, certHash, opts)` passes on only the keys `consumer.js` lists in `PRODUCT_KEYS` and
+`LAB_KEYS`, each with its unit, and refuses any other by name (`docs/design/api-v0.md` §5). `opts.want` is the first want's
+indices, sent in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
@@ -461,12 +460,10 @@ connected without `wireBuffers` never retains, which is one buffer per frame —
 hands nothing back gets anyway. An undecoded frame (`decode: false`) is transferred to the page and
 never comes back, as before.
 
-**A request is a generation.** `cancel()` bumps it and returns a promise that resolves once the
-downloader has ended the stream and dropped that request's work; every frame and failure carries the
-generation it was made under, and anything older is dropped on the page rather than handed over
-under an index the new request is using. A refused *fill* frame has no waiter, so it reaches the
-consumer through `opts.onError({ frameIndex, reason, generation })` — a refused *asked* frame still
-rejects its own promise, and a refusal that fails the rest of a fill spares a frame an ask carries. [`ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The consumer.
+**A downloader serves one request for its life**, driven by `want` (the view) or `requestFrame` (the exact frame);
+nothing cancels it. A refused *wanted* frame has no waiter, so it reaches the
+consumer through `opts.onError({ frameIndex, reason, lost })` — a refused *asked* frame still
+rejects its own promise, and a refusal in a run spares a frame an ask carries. [`ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The consumer.
 
 **What a frame reports.** Beside the decoded `byteCount`, every frame message the decoder and the
 downloader post carries `wireBytes` — the codestream length the frame's envelope declared, which is
@@ -482,7 +479,7 @@ own envelope declares names the frame it lost and refuses it
 decoded buffer that is empty or shorter than the codestream's header declares is thrown, because one
 decoder object is reused and an undecodable frame otherwise comes back carrying the **previous**
 frame's pixels under the new index ([`docs/decode/README.md`](../docs/decode/README.md) §A frame
-that did not decode). Either way the consumer gets `onError({ frameIndex, reason, generation })` for
+that did not decode). Either way the consumer gets `onError({ frameIndex, reason, lost })` for
 a fill frame or a rejected promise for an asked one, so a fill that lost a frame cannot report
 itself complete. A session that **dies** mid-fill is the third way to lose a frame: the transport
 names every index the fill still owed, and — corrected 2026-09-22 — this worker resumes on that
@@ -518,8 +515,7 @@ platform trigger — `online`/`offline` and `navigator.connection` `change` in t
 clock: the last byte the transport delivered. **No byte for `stallMs` while frames are owed** and the
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
-nothing that arrived re-fetched and nothing re-decoded. The request's **generation does not move**:
-a resume is the same request, so the page's waiters and records stay valid and the only thing it is
+nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
 told is when each resume happened, as `stats().resumedAt`. `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`, where `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
@@ -578,15 +574,11 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
 | a recycled session is asked the owed asks | `aRecycledSessionTakesTheOwedAsk` | only the fill is re-issued |
-| a resume with nothing owed dials nothing | `aCancelBetweenRedialsEndsThem` | dials on |
 | spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
 | spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
-| a cancel forgets which decoder holds a group | `aCancelReleasesTheGroupADecoderHeld` | a stale decoder takes frame 2 |
-| a command's failure is named only in its request | `aDialFailingAfterACancelNamesNothing` | named after a cancel |
-| a decoder's failure is named only in its request | `aDecodeFailingAfterACancelNamesNothing` | named after a cancel |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
 | `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
 | `groupLength` a whole number ≥ 1; cross-origin isolation unless `decode: false` | `consumer.test.mjs` | not checked |
@@ -622,8 +614,9 @@ how the contract suite drives the downloader: `client/contract/run_browser.sh do
 `downloader-wasm`, through the WASM client), run by the gate.
 `config.decoderWorker` is the same seam for the decoder: `client/contract/run_browser.sh dispatch`
 points it at a stalling stand-in to force the contention its ordering and dispatch-bound tests need.
-`opts.worker` is the downloader's own script: `lab/page-open/boot.mjs` boots it from a bundle or a
-blob (its relative URLs then resolve nothing, so the page names `transport` and `decoderWorker`).
+`opts.port` is the downloader itself, a `Worker` its caller makes and hands over (`View.dial` in the viewer):
+`lab/page-open/first-byte.html`'s boot rungs make it from a bundle or a blob (its relative URLs then resolve
+nothing, so the page names `transport` and `decoderWorker`).
 
 **Mutate it after any change to `decoder.js`.** Perturb one decoded sample and every `sha` line must
 read `MISMATCH`; drop every fifth frame and the fill must report fewer than it asked for. Both were
@@ -809,8 +802,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 **Its check**, `viewer/check.mjs`, takes a bundle (or `--url`, a host already running, whose `lab/` requests it answers
 from the checkout, in Chromium alone, since no image serves `lab/`). It serves the bundle, opens
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
-page itself runs the protocol after the fill: an ask of a delivered frame, a fill cancelled at once, then an ask
-after the cancel. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
+page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
 at once, then to the last twice. `--window v0` opens it with `?window=v0`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
@@ -838,10 +830,13 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   the wire, or any readback off;
 * with `--pair`, the same series in the other codec painting a different readback;
 * with `--cine`, a cine that did not move;
-* with `--phones`, at 320 and 412 CSS px (iPhone SE's width and a Pixel 7), the strip off and on, the folded bar with the series
-  link, the lossless and finger buttons and the send box shown by style: a control off the screen, a status line narrower than its
-  `frame N of M`, or the picture, the slider or the strip's line running under the bar, each still so after 5 s; and at 320 and 390 px
-  with the series link and `paired`, a picture whose height changes as the *lossless* button is shown and hidden, or a hidden button seen.
+* with `--phones`, on a touch screen at seven sizes (320, 360, 390, 412 and 430 CSS px wide, and two landscapes), the strip
+  off and on: the panel a tap shows, a control in it off the screen, under 40 px to touch or over the slider, `frame N of M`
+  cut, the picture's box changing as the panel shows and hides, the strip's line or the counts under the panel, a scroll or a
+  pinch showing or hiding it; the lossless button changing the picture's height or seen while hidden, with the series link and
+  `paired`; and full screen not entered and left by `f`, Escape and the browser's own way, or the slice changed by it;
+* with `--strip`, also on a Pixel 7's screen, the strip's line moving from its place along the bottom edge as the panel
+  shows or the counts unfold.
 
 Headless Firefox has no WebGL: on a host without a display, run the check under `xvfb-run` with a software GL
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and

@@ -49,6 +49,7 @@ async function finish(client) {
 }
 
 const client = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
+  port: new Worker("/client/transport/downloader.js", { type: "module" }),
   ...DECODER,
   onFrame: (f) => {
     const s = f.info.stamps;
@@ -66,4 +67,4 @@ const client = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
   throw e;
 });
 issuedAt = at();
-client.fill([...Array(FILL).keys()]);
+client.want([...Array(FILL).keys()]);

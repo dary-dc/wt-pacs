@@ -253,11 +253,10 @@ const { parsePayload } = await import("./av1-payload.js");
         } });
     }
   };
-  let gen = 0;
   for (const onePass of [false, true, undefined]) {
     const wc = await import(`./av1-webcodecs.js?chroma-${onePass}`);
     await wc.init({ onePass });
-    const read = (layout) => wc.picture(unit(layout), { key: true, gen: gen++, index: 0 }).then((p) => `grey ${p.planes[0].heap[w + 1]}`, (e) => e.message);
+    const read = (layout) => wc.picture(unit(layout), { key: true, index: 0 }).then((p) => `grey ${p.planes[0].heap[w + 1]}`, (e) => e.message);
     tint = 128;
     for (const layout of ["g8", "g8f"]) check((await read(layout)) === "grey 5", `chroma: onePass ${onePass}, ${layout} with mid-grey chroma decodes`);
     tint = 129;
@@ -415,7 +414,7 @@ const { parsePayload } = await import("./av1-payload.js");
   depth = 10;
   await refused.decodeFrame(golden("plain", "g10"));
   calls.length = 0;
-  const inGroup = await refused.decodeFrame(golden("plain", "g10"), { key: false, gen: 0, index: 1 });
+  const inGroup = await refused.decodeFrame(golden("plain", "g10"), { key: false, index: 1 });
   check(calls.join() === "probe g10,webcodecs" && inGroup.route === "av1-webcodecs" && inGroup.refusal === undefined,
     `route: a frame inside a group WebCodecs decodes never reaches dav1d (${calls.join()}; ${inGroup.route})`);
   wcFails = true;
@@ -563,31 +562,30 @@ else {
   const wc = await import("./av1-webcodecs.js?rgb");
   for (const f of ["BGRX", "RGBX"]) {
     format = f;
-    const pic = await wc.picture(unit("c8"), { key: true, gen: 0, index: 0 });
+    const pic = await wc.picture(unit("c8"), { key: true, index: 0 });
     const same = (p, want) => want.every((v, i) => p.heap[p.offset + Math.floor(i / w) * p.stride + (i % w)] === v);
     check(pic.bits === 8 && pic.planes.length === 3 && same(pic.planes[0], g) && same(pic.planes[1], b) && same(pic.planes[2], r),
       `rgb: ${f} read back as the G, B, R planes`);
   }
-  const got = await wc.picture(unit("g8"), { key: true, gen: 1, index: 0 }).then(() => "decoded", (e) => e.message);
+  const got = await wc.picture(unit("g8"), { key: true, index: 0 }).then(() => "decoded", (e) => e.message);
   check(/limited range/.test(got), `rgb: a limited-range grey stream returned as RGB is refused (${got})`);
   [b, r] = [g, g];
-  const grey = await wc.picture(unit("g8f"), { key: true, gen: 2, index: 0 });
+  const grey = await wc.picture(unit("g8f"), { key: true, index: 0 });
   check(grey.planes.length === 1 && g.every((v, i) => grey.planes[0].heap[i] === v), "rgb: full-range 4:2:0 grey with R = G = B read back as its grey");
   r = plane(2);
-  const tinted = await wc.picture(unit("g8f"), { key: true, gen: 3, index: 0 }).then(() => "decoded", (e) => e.message);
+  const tinted = await wc.picture(unit("g8f"), { key: true, index: 0 }).then(() => "decoded", (e) => e.message);
   check(/chroma/.test(tinted), `rgb: and refused where R, G and B differ (${tinted})`);
   delete globalThis.VideoDecoder;
   delete globalThis.EncodedVideoChunk;
 }
 
 /**
- * The native pack, the default (`init` with no `pack`; `"loop"` turns it off), places every unsplit frame as place() does, sample
- * for sample and its range, at 8 and 10 bits, a plane with a stride wider than the picture and an offset into its heap, and is the
- * branch taken there (a row a native copy); a signed, offset or split frame is placed by place(), with no native copy.
+ * The native pack places every unsplit unsigned frame with no offset, sample for sample and its range, at 8 and 10 bits, a plane
+ * with a stride wider than the picture and an offset into its heap, by a native copy a row; a signed, offset or split frame is
+ * placed sample by sample, with no native copy, to the same reference.
  */
 {
-  const { begin, end, packNatively } = await import("./av1-frame.js");
-  const av1 = await import("./av1.js?native-pack");
+  const { begin, end } = await import("./av1-frame.js");
   const cells = [];
   for (const [bits, signed, split, unsignedOffset] of [[8, false, 0, 0], [10, false, 0, 0], [10, true, 0, 0], [12, false, 2, 0], [10, false, 0, 4]]) {
     const [w, h, stride, at] = [7, 5, 9, 3];
@@ -595,28 +593,25 @@ else {
     const heap = new Heap(at + stride * h);
     for (let i = 0; i < heap.length; i++) heap[i] = (i * 37 + 11) % (1 << (bits - split));
     const low = new Uint8Array(w * h).map((_, i) => (i * 5) % (1 << split));
-    const payload = { bits, depth: bits - split, split, signed, rct: false, offset: signed ? 1 << (bits - 1) : unsignedOffset };
+    const offset = signed ? 1 << (bits - 1) : unsignedOffset;
+    const payload = { bits, depth: bits - split, split, signed, rct: false, offset };
     const pic = { width: w, height: h, bits: bits - split, planes: [{ heap, offset: at, stride }] };
     const lowPic = split ? { width: w, height: h, bits: 8, planes: [{ heap: low, offset: 0, stride: w }] } : null;
     let copies = 0;
     heap.subarray = (...a) => (copies++, Heap.prototype.subarray.apply(heap, a));
-    const run = async (on) => {
-      await av1.init(on ? {} : { pack: "loop" }, async () => ({}));
-      copies = 0;
-      const r = end(begin(pic, payload), lowPic);
-      return [JSON.stringify([Array.from(new Uint8Array(r.pixels)), r.range]), copies];
-    };
-    const [[native, rows], [loop, none]] = [await run(true), await run(false)];
-    cells.push(native === loop && rows === (signed || split || unsignedOffset ? 0 : h) && none === 0);
+    const r = end(begin(pic, payload), lowPic);
+    const want = Array.from({ length: w * h }, (_, i) => ((heap[at + Math.floor(i / w) * stride + (i % w)] << split) | low[i]) - offset);
+    const Out = bits > 8 ? (signed ? Int16Array : Uint16Array) : Uint8Array;
+    const got = Array.from(new Out(r.pixels));
+    const native = !signed && !split && !unsignedOffset;
+    cells.push(JSON.stringify(got) === JSON.stringify(want) && r.range.min === Math.min(...want) && r.range.max === Math.max(...want) && copies === (native ? h : 0));
   }
-  packNatively(true);
-  check(cells.every(Boolean), `native pack: every sample and the range as place() gives them (${cells})`);
+  check(cells.every(Boolean), `native pack: every sample and the range as the reference gives them, a native copy a row only where it applies (${cells})`);
 }
 
 /**
- * Every frame reads back its own samples through sizes and depths that change, its copy buffer new every frame by default
- * and, under the lab's `copyBuffer: "kept"`, kept from the largest frame released on; a buffer a picture still views is never
- * written, and a split frame's top and low never share one.
+ * Every frame reads back its own samples through sizes and depths that change, into a copy buffer new every frame; a buffer a
+ * picture still views is never written, and a split frame's top and low never share one.
  */
 {
   const { PROBES } = await import("./av1-probe.js");
@@ -650,38 +645,30 @@ else {
   const samples = (p) => Array.from({ length: p.width * p.height }, (_, i) => p.planes[0].heap[p.planes[0].offset + Math.floor(i / p.width) * p.planes[0].stride + (i % p.width)]);
   const want = ({ w, h, bits, seed }) => Array.from({ length: w * h }, (_, i) => (seed + i * 7) % (1 << bits));
   const shapes = [{ w: 6, h: 4, bits: 8, seed: 1 }, { w: 9, h: 7, bits: 8, seed: 2 }, { w: 5, h: 3, bits: 8, seed: 3 }, { w: 4, h: 2, bits: 10, seed: 4 }, { w: 6, h: 4, bits: 10, seed: 5 }];
-  for (const kept of [false, true]) {
-    const wc = await import(`./av1-webcodecs.js?kept-${kept}`);
-    await wc.init({ copyBuffer: kept ? "kept" : undefined });
-    into.length = 0;
-    let gen = 0;
-    const reads = [];
-    for (const s of shapes) {
-      shape = s;
-      const layout = s.bits > 8 ? "g10" : "g8";
-      const p = await wc.picture(unit(layout), { key: true, gen: gen++, index: 0 }).then((pic) => pic, (e) => e);
-      reads.push(p instanceof Error ? p.message : JSON.stringify(samples(p)) === JSON.stringify(want(s)) && p.bits === s.bits);
-      p.release?.();
-    }
-    check(reads.every((r) => r === true), `kept ${kept}: every frame reads back its own samples through a smaller, larger, odd-sized and 10-bit frame (${reads})`);
-    // Frame 1 is the largest (103 B, odd): the buffer grows there and is kept for every frame after it, 10-bit ones included.
-    const same = into.map((b, i) => i > 0 && b === into[i - 1]).join();
-    check(same === (kept ? "false,false,true,true,true" : "false,false,false,false,false"), `kept ${kept}: the copy buffer ${kept ? "kept from the largest frame on" : "new every frame"} (${same})`);
-    into.length = 0;
-    shape = shapes[0];
-    const held = await wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 });
-    shape = { ...shapes[0], seed: 9 };
-    const next = await wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 });
-    check(into[0] !== into[1] && JSON.stringify(samples(held)) === JSON.stringify(want(shapes[0])), `kept ${kept}: a picture not yet released keeps its samples, the next frame copied elsewhere`);
-    held.release();
-    next.release();
-    into.length = 0;
-    shape = shapes[0];
-    await Promise.all([wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }), wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }, "low")]).then((ps) => ps.forEach((p) => p.release()));
-    await Promise.all([wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }), wc.picture(unit("g8"), { key: true, gen: gen++, index: 0 }, "low")]).then((ps) => ps.forEach((p) => p.release()));
-    const [t1, l1, t2, l2] = into;
-    check(t1 !== l1 && t2 !== l2 && t1 !== l2 && l1 !== t2, `kept ${kept}: a split frame's top and low are copied into buffers of their own`);
+  const wc = await import("./av1-webcodecs.js?fresh");
+  await wc.init({});
+  const reads = [];
+  for (const s of shapes) {
+    shape = s;
+    const layout = s.bits > 8 ? "g10" : "g8";
+    const p = await wc.picture(unit(layout), { key: true, index: 0 }).then((pic) => pic, (e) => e);
+    reads.push(p instanceof Error ? p.message : JSON.stringify(samples(p)) === JSON.stringify(want(s)) && p.bits === s.bits);
   }
+  check(reads.every((r) => r === true), `every frame reads back its own samples through a smaller, larger, odd-sized and 10-bit frame (${reads})`);
+  const same = into.map((b, i) => i > 0 && b === into[i - 1]).join();
+  check(same === "false,false,false,false,false", `the copy buffer new every frame (${same})`);
+  into.length = 0;
+  shape = shapes[0];
+  const held = await wc.picture(unit("g8"), { key: true, index: 0 });
+  shape = { ...shapes[0], seed: 9 };
+  await wc.picture(unit("g8"), { key: true, index: 0 });
+  check(into[0] !== into[1] && JSON.stringify(samples(held)) === JSON.stringify(want(shapes[0])), "a picture still viewed keeps its samples, the next frame copied elsewhere");
+  into.length = 0;
+  shape = shapes[0];
+  await Promise.all([wc.picture(unit("g8"), { key: true, index: 0 }), wc.picture(unit("g8"), { key: true, index: 0 }, "low")]);
+  await Promise.all([wc.picture(unit("g8"), { key: true, index: 0 }), wc.picture(unit("g8"), { key: true, index: 0 }, "low")]);
+  const [t1, l1, t2, l2] = into;
+  check(t1 !== l1 && t2 !== l2 && t1 !== l2 && l1 !== t2, "a split frame's top and low are copied into buffers of their own");
   delete globalThis.VideoDecoder;
   delete globalThis.EncodedVideoChunk;
 }
@@ -735,7 +722,7 @@ const watchdog = setTimeout(() => {
   const ask = (i) => {
     let said;
     outs[i] = new Promise((r) => (said = r));
-    return wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, gen: 0, index: i }, "top", said).then((p) => p.planes[0].heap[0]);
+    return wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, index: i }, "top", said).then((p) => p.planes[0].heap[0]);
   };
   const p0 = ask(0);
   await outs[0];
@@ -760,7 +747,7 @@ const watchdog = setTimeout(() => {
   check(got.join() === "1,2,3,4" && world.decoded.length === 5, `overlap: frames 1-4 come back in order, each its own (${got})`);
   const p5 = ask(5);
   await outs[5];
-  const jump = wc.picture(world.key, { key: true, gen: 1, index: 16 }).then((p) => p.planes[0].heap[0]);
+  const jump = wc.picture(world.key, { key: true, index: 16 }).then((p) => p.planes[0].heap[0]);
   await settle();
   check(world.decoded.length === 6, `overlap: a keyframe after a unit inside a group waits for that unit's read (${world.decoded.length} sent)`);
   world.gates[5].open();
@@ -777,7 +764,7 @@ const watchdog = setTimeout(() => {
   const wc = await import("./av1-webcodecs.js?overlap-fail");
   await wc.init({ groupLength: 4 });
   world.tint.add(1);
-  const why = (i) => wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, gen: 0, index: i }).then((p) => `frame ${p.planes[0].heap[0]}`, (e) => e.message);
+  const why = (i) => wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, index: i }).then((p) => `frame ${p.planes[0].heap[0]}`, (e) => e.message);
   const got = [0, 1, 2, 3, 4].map(why);
   for (let k = 0; k < 6; k++) {
     await new Promise((r) => setTimeout(r, 10));
@@ -804,7 +791,7 @@ clearTimeout(watchdog);
   const av1 = await import("./av1.js?out");
   await av1.init({}, async (path) => (path === "./av1-webcodecs.js" ? stub : { init: async () => {} }));
   globalThis.VideoDecoder = class {};
-  await av1.decodeFrame(golden("plain", "g10"), { key: true, gen: 0, index: 0 }, undefined, () => {});
+  await av1.decodeFrame(golden("plain", "g10"), { key: true, index: 0 }, undefined, () => {});
   check(seen.join() === "top function", `out: the top unit's decoder is handed out() (${seen})`);
   delete globalThis.VideoDecoder;
 }
@@ -844,7 +831,7 @@ clearTimeout(watchdog);
     const routes = [];
     for (const i of [0, 1, 2, 8, 9]) {
       calls.length = 0;
-      await av1.decodeFrame(unit(i), { key: i % 8 === 0, gen: 0, index: i });
+      await av1.decodeFrame(unit(i), { key: i % 8 === 0, index: i });
       routes.push(calls.at(-1));
     }
     check(routes.every((r) => r === route), `group: an engine passing ${engine} alone takes every frame of a c8 group to ${route} (${routes})`);

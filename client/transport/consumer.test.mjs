@@ -1,5 +1,6 @@
-// node client/transport/consumer.test.mjs — what `connect` refuses before it starts a worker; acks and unreadable deliveries; a delivered frame not failed; a worker that does not load.
-import { DownloaderClient } from "./consumer.js";
+// node client/transport/consumer.test.mjs — what `connect` refuses before it starts the downloader; acks and unreadable deliveries; a delivered frame not failed.
+import { readFileSync } from "node:fs";
+import { DownloaderClient, LAB_KEYS, PRODUCT_KEYS } from "./consumer.js";
 
 let failed = 0;
 const check = (ok, what) => {
@@ -8,7 +9,9 @@ const check = (ok, what) => {
     console.error(`FAIL ${what}`);
   }
 };
-const refusal = (opts) => DownloaderClient.connect("https://x.invalid/", "ab", opts).then(() => "started", (e) => e.message);
+const refusal = (opts) => DownloaderClient.connect("https://x.invalid/", "ab", { port: refused, ...opts }).then(() => "started", (e) => e.message);
+/** A port whose first message fails: a start that reaches it gets as far as starting the downloader. */
+const refused = { postMessage: (m) => { if (m.kind === "start") throw new Error("start posted"); }, terminate() {} };
 
 globalThis.crossOriginIsolated = true;
 // A group length must be a whole number of at least one frame.
@@ -16,16 +19,27 @@ for (const g of [0, 2.5, -1]) check(/groupLength/.test(await refusal({ groupLeng
 // Above one, the series' frame count is needed to cut its last group.
 check(/frameCount/.test(await refusal({ groupLength: 4 })), "groupLength 4 without frameCount is refused");
 
+// A key neither list names, a mistyped one or a function a structured clone would refuse, is refused by name.
+for (const key of ["askdepth", "onPreview"]) check((await refusal({ [key]: 1 })) === `unknown option "${key}"`, `${key} is refused by name`);
+// Every listed key, product's or lab's, reaches the start.
+for (const key of Object.keys({ ...PRODUCT_KEYS, ...LAB_KEYS })) check((await refusal({ [key]: null })) === "start posted", `${key} is taken`);
+
+/** The lists hold every key the downloader reads, and only those. */
+function theListsAreTheKeysTheDownloaderReads() {
+  const read = new Set([...readFileSync(new URL("./downloader.js", import.meta.url), "utf8").matchAll(/\bcfg\.(\w+)/g)].map((m) => m[1]));
+  const listed = new Set(Object.keys({ ...PRODUCT_KEYS, ...LAB_KEYS }));
+  check([...read].every((k) => listed.has(k)), `every key read is listed (unlisted: ${[...read].filter((k) => !listed.has(k))})`);
+  check([...listed].every((k) => read.has(k)), `every key listed is read (never read: ${[...listed].filter((k) => !read.has(k))})`);
+  check(Object.keys(PRODUCT_KEYS).every((k) => !(k in LAB_KEYS)), "no key in both lists");
+}
+theListsAreTheKeysTheDownloaderReads();
+
 // The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
 globalThis.crossOriginIsolated = false;
 check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");
-// Undecoded bytes need no shared memory: that start gets as far as making its worker.
-globalThis.Worker = class {
-  constructor() {
-    throw new Error("worker made");
-  }
-};
-check(/worker made/.test(await refusal({ decode: false })), "decode: false is not refused for isolation");
+// Undecoded bytes need no shared memory: that start gets as far as starting the downloader.
+const isolated = await Promise.race([refusal({ decode: false }), new Promise((r) => setTimeout(() => r("no start in 1 s"), 1000))]);
+check(/start posted/.test(isolated), `decode: false is not refused for isolation (${isolated})`);
 
 /** The page acknowledges every frame it is handed, and reports an unreadable delivery with its decoder's id. */
 async function acksAndUnreadable() {
@@ -42,13 +56,13 @@ async function acksAndUnreadable() {
     terminate() {}
   };
   globalThis.crossOriginIsolated = true;
-  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 4 } });
-  port.onmessage({ data: { index: 7, gen: 0, pixels: new Uint8Array(1) } });
+  port.onmessage({ data: { index: 7, pixels: new Uint8Array(1) } });
   port.onmessageerror?.(new Event("messageerror"));
   const acks = sent.filter((m) => m.kind === "ack");
-  check(acks.length === 1 && acks[0].index === 7 && acks[0].gen === 0, `one ack, for the frame (${JSON.stringify(acks)})`);
+  check(acks.length === 1 && acks[0].index === 7, `one ack, for the frame (${JSON.stringify(acks)})`);
   check(sent.some((m) => m.kind === "undelivered" && m.decoder === 4), "an unreadable delivery is reported with its decoder");
   client.close();
 }
@@ -68,14 +82,14 @@ async function aDeliveredFrameIsNotFailed() {
   };
   globalThis.crossOriginIsolated = true;
   const failures = [];
-  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onError: (f) => failures.push(f.frameIndex) });
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker(), onError: (f) => failures.push(f.frameIndex) });
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 0 } });
-  port.onmessage({ data: { index: 3, gen: 0, pixels: new Uint8Array(1) } });
-  worker.onmessage({ data: { kind: "failed", index: 3, gen: 0, reason: "decoder 0 crashed (lost 2 times)" } });
+  port.onmessage({ data: { index: 3, pixels: new Uint8Array(1) } });
+  worker.onmessage({ data: { kind: "failed", index: 3, reason: "decoder 0 crashed (lost 2 times)" } });
   check(failures.length === 0, `a delivered frame's late failure is dropped (failed ${failures})`);
-  client.fill([3]);
-  worker.onmessage({ data: { kind: "failed", index: 3, gen: 0, reason: "refused" } });
+  client.want([3]);
+  worker.onmessage({ data: { kind: "failed", index: 3, reason: "refused" } });
   check(failures.join() === "3", `filled again, its failure reaches onError (failed ${failures})`);
   client.close();
 }
@@ -95,13 +109,13 @@ async function aLostFrameSaysSo() {
   };
   globalThis.crossOriginIsolated = true;
   const failures = [];
-  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onError: (f) => failures.push(f) });
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker(), onError: (f) => failures.push(f) });
   const reason = "the session was lost and could not be re-dialled";
-  worker.onmessage({ data: { kind: "failed", index: 2, gen: 0, reason, lost: true } });
-  worker.onmessage({ data: { kind: "failed", index: 4, gen: 0, reason: "refused" } });
+  worker.onmessage({ data: { kind: "failed", index: 2, reason, lost: true } });
+  worker.onmessage({ data: { kind: "failed", index: 4, reason: "refused" } });
   check(failures.map((f) => `${f.frameIndex}:${f.lost}`).join() === "2:true,4:false", `onError carries lost (${failures.map((f) => `${f.frameIndex}:${f.lost}`)})`);
   const asked = client.requestFrame(5).catch((e) => e);
-  worker.onmessage({ data: { kind: "failed", index: 5, gen: 0, reason, lost: true } });
+  worker.onmessage({ data: { kind: "failed", index: 5, reason, lost: true } });
   const e = await asked;
   check(e?.lost === true, `an ask's rejection carries lost (${e?.lost})`);
   client.close();
@@ -121,31 +135,15 @@ async function bytesOverEitherBuffer() {
     terminate() {}
   };
   const got = [];
-  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { onFrame: (f) => got.push(f.bytes) });
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker(), onFrame: (f) => got.push(f.bytes) });
   const port = {};
   worker.onmessage({ data: { kind: "pixel-port", port, decoder: 0 } });
   const buffers = [new SharedArrayBuffer(2), new ArrayBuffer(2)];
-  buffers.forEach((pixels, index) => port.onmessage({ data: { index, gen: 0, pixels } }));
+  buffers.forEach((pixels, index) => port.onmessage({ data: { index, pixels } }));
   check(got.length === 2 && got.every((b, k) => b instanceof Uint8Array && b.buffer === buffers[k]), `bytes over each buffer (${got.map((b) => b?.constructor.name)})`);
   client.close();
 }
 await bytesOverEitherBuffer();
-
-/** A downloader whose script does not load ends `connect` with the reason, where it used to wait for ever. */
-async function scriptThatDoesNotLoad() {
-  globalThis.Worker = class {
-    constructor() {
-      setTimeout(() => this.onerror?.(new Event("error")));
-    }
-    postMessage() {}
-    terminate() {}
-  };
-  globalThis.crossOriginIsolated = true;
-  const waiting = new Promise((r) => setTimeout(() => r("still waiting after 1 s"), 1000));
-  const got = await Promise.race([refusal({}), waiting]);
-  check(/did not start: its script did not load/.test(got), `a worker that does not load ends connect (${got})`);
-}
-await scriptThatDoesNotLoad();
 
 /** `metrics` is answered by the downloader's reply, in order, with the frames its cache took; a client that ends answers what is still waiting, and every later ask at once, with no link counters. */
 async function metricsAreAnswered() {
@@ -161,7 +159,7 @@ async function metricsAreAnswered() {
     terminate() {}
   };
   globalThis.crossOriginIsolated = true;
-  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
   worker.onmessage({ data: { kind: "cached", index: 3, ahead: true, waitingPeak: 0 } });
   const m = await client.metrics();
   check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
@@ -188,7 +186,7 @@ async function keptFollowsTheCache() {
     terminate() {}
   };
   globalThis.crossOriginIsolated = true;
-  const client = await DownloaderClient.connect("https://x.invalid/", "ab", {});
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
   worker.onmessage({ data: { kind: "kept", indices: [0, 1] } });
   worker.onmessage({ data: { kind: "cached", index: 5, ahead: true, kept: true, waitingPeak: 0 } });
   worker.onmessage({ data: { kind: "cached", index: 6, ahead: false, kept: false, waitingPeak: 0 } });
@@ -197,5 +195,5 @@ async function keptFollowsTheCache() {
 }
 await keptFollowsTheCache();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, a worker that does not load, metrics answered, kept follows the cache: ok");
+console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, metrics answered, kept follows the cache: ok");
 process.exit(failed ? 1 : 0);
