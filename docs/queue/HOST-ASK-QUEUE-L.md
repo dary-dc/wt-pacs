@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-10 20:43 UTC
-heartbeat: 2026-12-10 23:15 UTC
+heartbeat: 2026-12-10 23:32 UTC
 by: gnJkXWTV
 outputs: (none yet; the protocol below, written before any row)
 ## Resume
+2026-12-10 23:32 UTC: HOST-LOCK taken (freed 23:31 by the sitting, which left the deploy in host mode without stats). Next: step 1, the stats deploy.
 2026-12-10 21:45 UTC: **resumed by gnJkXWTV** (stalled: heartbeat 20:41). HOST-LOCK still held by PHONE-ROUND-SITTING-CELLULAR, heartbeat 21:32 (live): waiting, nothing run against the host; the heartbeat kept here so the row reads running while it waits.
 2026-12-10 20:41 UTC: **waiting for HOST-LOCK**, held since 20:39 by PHONE-ROUND-SITTING-CELLULAR (the owner's local phone sitting; `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`). Nothing run against the host by this row. An error recorded: at 20:44 this row wrote its name over that hold (`2f19957d7`, the claim's rebase had brought the sitting's hold in after the lock was read); restored at `ab2aae738` within two minutes, before any job. Nothing ran in between.
 **Next, for whoever resumes (stalled when this heartbeat is 60 minutes old)**: re-read `docs/queue/HOST-LOCK.md` *after* `git pull --rebase`; take it only when it reads `(free)` or its heartbeat is 60 minutes old (said so in the file); never over a phone sitting with a live heartbeat. Then:
