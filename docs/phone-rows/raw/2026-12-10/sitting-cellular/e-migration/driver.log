@@ -1,0 +1,23 @@
+21:40:56 host server starting
+21:40:57 host server ready
+8792
+clocks: phone 1796938864845 host 1796938865566 diff -721 ms
+21:41:05 handover run
+round 0 built: network wifi, done
+round 1 built: network wifi, done
+round 2 built: network wifi, done
+round 3 built: network wifi, done
+round 4 built: network wifi, done
+round 5 built: network wifi, done
+round 6 built: network wifi, done
+round 7 built: network wifi, done
+21:51:45 handover exit 0
+{"round": 0, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 102, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 1625}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 251}]}
+{"round": 1, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 84, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 1684}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 468}]}
+{"round": 2, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 100, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 1945}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 503}]}
+{"round": 3, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 86, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 1710}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 466}]}
+{"round": 4, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 76, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 2048}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 444}]}
+{"round": 5, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 76, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 1670}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 452}]}
+{"round": 6, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 84, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 1636}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 440}]}
+{"round": 7, "arm": "built", "outcomes": ["died", "died"], "sessions": 3, "failed": 0, "wait_before_ms": 78, "unclaimed_moves": [], "switches": [{"to": "mobile", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 2668}, {"to": "wifi", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 647}]}
+21:51:51 done

@@ -1,0 +1,40 @@
+21:39:48 host server starting
+21:39:49 host server ready
+8792
+clocks: phone 1796938797553 host 1796938798184 diff -631 ms
+21:39:58 handover run
+Traceback (most recent call last):
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 147, in <module>
+    main()
+    ~~~~^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 143, in main
+    run(a) if a.cmd == "run" else summary(a)
+    ~~~^^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 65, in run
+    row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 33, in one_round
+    tab = devtools.open_tab(port, url)
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/../phone/devtools.py", line 152, in open_tab
+    with urllib.request.urlopen(req, timeout=10) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.15/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/usr/lib64/python3.15/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib64/python3.15/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib64/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/lib64/python3.15/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 500: Internal Server Error
+21:39:58 handover exit 0
+scp: /tmp/path.jsonl: No such file or directory
+cat: /home/dardev/phone-round-2026-12/rows/migration/summary.txt: No such file or directory
+/home/dardev/phone-round-2026-12/cell-e.sh: line 20: kill: (459443) - No such process
+21:40:02 done
