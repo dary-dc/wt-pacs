@@ -4,7 +4,7 @@ harness page and each series' frames as files beside their SHA-256 manifest; rem
 docs/transport/delivery-prior-art.md §8.1.
 
   h3.sh <seconds> <series>...    each series STUDIES/<id>.sbnd, or lab/host/h3-data/<id>.sbnd; an MP4 beside it is served too
-  h3.sh place                     lab/host/h3-data/'s series copied into STUDIES, the product's server restarted to list them
+  h3.sh place                     lab/host/h3-data/'s series copied into STUDIES (never over another), the server restarted
 """
 import hashlib
 import json
@@ -110,8 +110,8 @@ def content(series, studies, out):
                 at += length
         manifest = {"series": sid, "codec": meta.get("codec", "htj2k"), "frameCount": len(table), "frames": frames,
                     "bytes": at, "allSha256": sha((target / "all").read_bytes())}
-        mp4 = source.with_suffix(".mp4")
-        if mp4.exists():
+        mp4 = next((p for p in (source.with_suffix(".mp4"), DATA / f"{sid}.mp4") if p.exists()), None)
+        if mp4:
             data = mp4.read_bytes()
             (target / f"{sid}.mp4").write_bytes(data)
             samples = [{"end": end, "length": end - start, "sha256": sha(data[start:end])} for start, end in mp4_samples(data)]
@@ -202,8 +202,12 @@ def place(env):
     if not files:
         print("h3.sh place: nothing in lab/host/h3-data")
         return 2
-    docker("run", "--rm", "-v", f"{DATA}:/from:ro", "-v", f"{studies}:/studies", "--entrypoint", "sh", IMAGE, "-c",
-           'cd /from && for f in "$@"; do cp "$f" /studies/ && chmod a+r "/studies/$f"; done', "sh", *files)
+    copy = docker("run", "--rm", "-v", f"{DATA}:/from:ro", "-v", f"{studies}:/studies", "--entrypoint", "sh", IMAGE, "-c",
+                  'cd /from && for f in "$@"; do if [ -e "/studies/$f" ]; then cmp -s "$f" "/studies/$f" || { echo "$f differs"; exit 4; };'
+                  ' else cp "$f" /studies/ && chmod a+r "/studies/$f"; fi; done', "sh", *files, check=False)
+    if copy.returncode:
+        print(f"h3.sh place: nothing restarted; STUDIES holds another {copy.stdout.strip()}")
+        return 4
     print("placed " + " ".join(files))
     for s in docker("ps", "-q", "--filter", "label=com.docker.compose.project=wt-pacs",
                     "--filter", "label=com.docker.compose.service=server").stdout.split():

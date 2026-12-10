@@ -63,6 +63,20 @@ def test_mp4_samples_are_each_mdat_payload():
         assert m["overFrames"] == len(mp4) - sum(map(len, samples)) and m["codecs"] == "av01.0.08M.08"
 
 
+def test_mp4_from_the_data_directory():
+    """A series placed in STUDIES takes its MP4 from lab/host/h3-data, where the build left it."""
+    with tempfile.TemporaryDirectory() as d:
+        studies, data, out = Path(d, "studies"), Path(d, "data"), Path(d, "out")
+        studies.mkdir(), data.mkdir()
+        sbnd(studies / "v.sbnd", [b"a"], {"frameCount": 1, "codec": "av1"})
+        (data / "v.mp4").write_bytes(box(b"moof", b"m") + box(b"mdat", b"a"))
+        saved, h3.DATA = h3.DATA, data
+        try:
+            assert h3.content(["v"], studies, out)["v"]["mp4"]["samples"][0]["length"] == 1
+        finally:
+            h3.DATA = saved
+
+
 def test_a_box_overrunning_the_file_is_refused():
     """A truncated MP4 is an error, never a short sample list."""
     try:

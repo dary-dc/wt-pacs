@@ -23,6 +23,7 @@ const S = `https://${name}:4434/h3/`;
 const COLD = `https://${name}:4433/h3-cold/`;
 const args = [`--origin-to-force-quic-on=${name}:4434`, ...(process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean)];
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const deadline = (ms) => new Promise((ok) => setTimeout(ok, ms).unref());
 
 /** UDP datagrams the kernel dropped for a full receive buffer, IPv4 and IPv6 together (rounds.mjs's count). */
 function rcvbufErrors() {
@@ -61,7 +62,7 @@ async function inContext(browser, cold, run) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(cold ? COLD : S);
     await page.waitForFunction(() => globalThis.__ready, null, { timeout: 30_000 });
-    const row = await Promise.race([run(page), sleep(CHECK_MS).then(() => ({ void: `no answer in ${CHECK_MS} ms` }))]);
+    const row = await Promise.race([run(page), deadline(CHECK_MS).then(() => ({ void: `no answer in ${CHECK_MS} ms` }))]);
     return errors.length ? { ...row, pageErrors: errors } : row;
   } finally {
     await context.close();
