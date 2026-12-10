@@ -1,0 +1,6 @@
+# the gate's step 62 (docker.io HEAD of the pinned debian digest: 429 Too Many Requests) re-run by hand 2026-12-10 10:42 UTC, on 71a3c6d7e, pins.sh line 3 pointed at mirror.gcr.io with the same digest, reverted after
+-> rebuilt to the committed bytes
+# the three absence checks after it:
+client/scripts/check_telemetry_absent.sh -> OK: no telemetry surface in default client artifacts (exit 0)
+server/scripts/check_telemetry_absent.sh -> OK: no telemetry symbols, no lab controller and no lab lever in default build (exit 0)
+scripts/check_lab_absent.sh -> OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate (exit 0)
