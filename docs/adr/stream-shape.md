@@ -144,7 +144,8 @@ byte written crossed (delivered / written 1.019 in all 80 visits, *measured*), a
 same 16 frames are begun and only part of them crosses inside the visit (the readings below). Whether a frame written
 ahead crosses depends on how much of it had already left quinn into the queue when the ask came, which Cubic's slow
 start fills and BBR keeps short: *theory*, read by no counter here. Nothing here shows that a stream reset would remove
-A's cost: under Cubic the stale bytes may already be in flight (not read).* What bounds the writer is what differs
+A's cost: under Cubic the stale bytes may already be in flight (not read). *Corrected again 2026-12-10 (RANKED-LEVERS): DEEP18's alone; on LTE and LOSS A and AW send less than P,
+the stale frames staying below the asks' ranks until the visit ends (§The levers after a jump).* What bounds the writer is what differs
 ("written ahead" counts frames whose write began, logged before `write_all_chunks`, not bytes quinn accepted; the bound
 column is *theory*: P's 14 frames are 6.45 MB, above a 6 MiB credit, so if the credit is 6 MiB frame 13 was begun, not
 accepted):
@@ -227,6 +228,8 @@ The candidates, each settled by a reading:
   stay out of the fill, not that they cross cheaply.*
 * The fill cost itself did not reproduce firmly here: A ×0.998 and ×1.032 with intervals across 1, while AA/P spans
   0.88–1.07. The bytes are exact to the frame in every visit; the timing is at this container's noise.
+  *Corrected 2026-12-10 (RANKED-LEVERS): reproduced firmly there, A / P ×1.074 [1.062–1.094] (J1), ×1.081
+  [1.057–1.094] (J3), 5 rounds, no visit of A or P voided (§The levers after a jump).*
 
 **§1's earlier gaps do not share it** (*theory*, no reading): the misplaced `await` was a serial wait on `finish()`;
 equal-priority sharing (P ×0.75–0.90 of S) and the Q level were measured with `--mode saturate`, no jump, so no
@@ -242,6 +245,73 @@ cloud container, headless Chromium, software decode; the rig's userspace relay. 
 100 visits (p99 lateness 1.1–9 ms against 12-02's none at DEEP18); bytes are read from every visit, timings from
 the 58 kept, as decided before the later rounds (*corrected 2026-12-10, RANKED-DEEP-CAUSE-FIX, m3*: decided after
 round 0, which voided 7 of 10; it touches timings only and leaves the bytes untouched). No phone, no real link, no Firefox or Safari.
+
+## The levers after a jump, on the five relay forms (2026-12-10)
+
+*RANKED-LEVERS: §Why ranked streams cost's proposal tested on every form, P under `bbr` added. Theory, predictions and
+rule written before any row (`claude/work-ledger:docs/queue/RANKED-LEVERS.md` §Theory); rows
+`../../lab/ranked-deep-cause/rows-levers-1210.jsonl`, read by `../../lab/ranked-deep-cause/levers.py` into
+`levers-1210.txt`.*
+
+**Two queues decide a jump's wait** (*theory*, consistent with every reading below). The server's own send buffer:
+quinn takes what the writer begins until its send window (default `8 * STREAM_RWND`, 10 MB, *derived* from quinn-proto
+0.11.18's `TransportConfig::default`) or the client's credit stops it. The router's queue: Cubic grows its window until
+the queue overflows; BBR paces to the bottleneck rate and keeps it short (quinn-proto: "Aims for reduced buffer bloat
+and improved performance over high bandwidth-delay product networks", marked "Experimental! Use at your own risk.").
+**Ranks let the jump's frames skip the first queue; `bbr` shortens the second; W shortens the first.** With one
+shared stream (P) the jump's frames wait behind everything already written to it, so shortening the router's queue
+alone does little: **PB / P on DEEP18 fill ×0.978 and ×0.989 (tie), while AB / A is ×0.593 and ×0.658** (*measured*).
+The prediction written before the rows, PB / P near AB / A, is refuted: the two levers pay together, not apart.
+
+Each lever from its own pair, ratio of medians and verdict by the rule (fill after the jump / the jump; K is the
+window's own case, `?window=v0`, a jump to the last frame while the keep part runs, its fill timed from the jump):
+
+| form | cell | ranks A/P | `bbr` on P, PB/P | `bbr` on A, AB/A | W, AW/A | W under `bbr`, AWB/AB | AB/P |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LTE | J1 | 0.65 / 0.56 helps | 0.77 helps / tie | tie / tie | tie / tie | tie? / tie? | 0.63 / 0.69 helps |
+| LTE | J3 | tie / 0.57 helps | tie / tie | 0.78? / tie? | tie / tie | tie? / tie? | 0.50? / 0.73? helps |
+| LTE | K | 0.69 / 0.34 helps | 0.28 / 0.37 helps | 0.37 / 0.64 helps | tie / tie | tie / tie | 0.26 / 0.22 helps |
+| LOSS | J1 | 0.45 / 0.15 helps | 0.29 / 0.26 helps | 0.42 helps / tie | tie / **1.23 costs** | tie / tie | 0.19 / 0.09 helps |
+| LOSS | J3 | tie / 0.26 helps | 0.28 / 0.26 helps | 0.34 / 0.45 helps | tie / tie | tie? / tie? | 0.24 / 0.12 helps |
+| LOSS | K | 0.51 / 0.22 helps | 0.25 / 0.31 helps | 0.31 / 0.52 helps | **1.27 / 2.06 costs** | tie / **1.68 costs** | 0.16 / 0.12 helps |
+| DEEP18 | J1 | **1.074 costs** / 0.64 helps | tie / 0.78 helps | 0.59 / 0.35 helps | 0.76 / 0.85 helps | **1.075 / 1.37 costs** | 0.64 / 0.22 helps |
+| DEEP18 | J3 | **1.081 costs** / tie | tie / 0.90 helps | 0.66 / 0.39 helps | 0.79 / 0.64 helps | **1.052 / 1.18 costs** | 0.71 / 0.38 helps |
+| DEEP18 | K | tie / tie | **1.060 costs** / 0.87 helps | 0.67 / 0.27 helps | tie / tie | **1.099 / 1.30 costs** | 0.65 / 0.28 helps |
+| CLEAN, DEEP103 | all | tie | tie | tie but one (CLEAN J3 jump 0.91?) | tie but one (DEEP103 K jump 0.87) | tie but one (CLEAN K jump **1.16 costs**) | tie |
+
+(`?`: fewer than 4 kept visits in an arm, provisional. Intervals and the bytes in `levers-1210.txt`.)
+
+* **The rule that follows the link** (against P, fill and jump, 30 readings an arm): **AB, ranked streams under `bbr`,
+  costs nowhere and helps in 18** (4 of its readings provisional); AW costs nowhere, helps in 14; AWB helps in 18 but
+  costs once; A costs twice (DEEP18's fill, §Asks first's cost, now firm: ×1.074 [1.062–1.094], ×1.081 [1.057–1.094]);
+  PB costs once (DEEP18 K's fill).
+* **W, the send window held at the congestion window, is not the rule that follows the link**: it helps A only behind
+  the 800 ms FIFO (DEEP18 J1, J3), costs under bursty loss (LOSS K ×1.27 fill, ×2.06 jump; LOSS J1 jump ×1.23: each
+  loss shrinks cwnd and with it what the writer may begin, *theory*), and costs on top of `bbr` in all three DEEP18
+  cells (predicted a tie: refuted; why is unread, a held writer starving BBR's bandwidth probe is a *theory*).
+* **Bytes**: `bbr` loses nothing behind the deep FIFOs and sheds most stale frames (AB DEEP18 J1 7.72 MB on the wire
+  against P's 13.69), but **overflows the shallow lossy queue**: LOSS J3 AB 25.9 MB sent, 11.1 MB lost (P 14.4, 0.16);
+  LOSS K PB 6.3 MB lost (*measured*, medians). What that costs other flows on a shared link is not read. On LTE and LOSS,
+  under Cubic, the ranked arms A and AW send less than P in every cell (LOSS J1 A 5.64 MB, P 11.31): P's stale frames on
+  its one stream must cross before the jump's, A's stay below the asks' ranks and the visit ends first; so §Why ranked streams cost's "under Cubic every
+  byte written crossed" is DEEP18's alone. Bytes count to the session's end, which comes when the jump's fill is held:
+  what a longer session sends later is not read.
+* **A failure only ranked streams show**: 7 visits failed "frame N of its group did not decode", all on LTE or LOSS
+  (random loss) and all in ranked arms (A 1, AB 2, AWB 4 of the 120 ranked visits there; P, AA, PB 0 of 90). Left out
+  of the medians; the cause is not read here.
+* **Where the container saturates**: CLEAN (90 Mbit/s) and DEEP103 (103 Mbit/s) give the same fills within noise
+  (J1 3.2–4.0 s for 12–13 MB, about 30 Mbit/s, *derived*) and every lever ties there: the client (software decode, three
+  CPUs) bounds them, not the link. Nothing is claimed for fast links.
+* **A stream reset** of frames that left the want: not built. Theory gives it a chance under Cubic behind a deep FIFO
+  (the stale frames rank lowest, so most are still in quinn at the ask), but the server learns the want only as
+  `StreamFrames` ranges and `RequestFrame`s, so which streams to reset is a design of its own.
+
+**Fixtures and limits.** `dbts_b1-q8-g8` (23.2 MB, 50 frames in groups of 8; a memory window of 15 frames, held as two groups, 16 frames) with
+`dbts_b1`, one DBT volume; the rig's userspace relay on five forms (`run.mjs` FORMS); one 4-vCPU cloud container,
+headless Chromium, software decode; 5 rounds, Williams order, 525 visits, 31 voided by the relay's guard (timings from
+the kept, bytes from all), 7 failed (above). The rig now leaves the page before closing the browser, so a session ends at
+once and not at the idle timeout (every arm alike; its counters no longer carry the idle tail's probes). No phone, no
+real link, no radio, no hardware decode, not the lab host.
 
 ## Context
 
