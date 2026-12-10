@@ -155,17 +155,18 @@ ours || fail "no profile over a root fq"
 in_srv "$helper" clear
 ours && fail "profile left after clear over fq"
 
-# probe <n> <bytes> <gap_s>: n numbered datagrams to 4433, one every gap_s; prints "<received> <mean run of lost>".
+# probe <n> <bytes> <gap_s>: n numbered datagrams to 4433, one every gap_s; prints "<received> <mean run of lost>
+# <ms from the first reply to the last>".
 probe() {
   in_cli python3 -c '
 import socket, sys, threading, time
 n, size, gap = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("10.77.0.1", 4433)); s.settimeout(1)
-got = set()
+got, at = set(), []
 def read():
     try:
         while True:
-            got.add(int.from_bytes(s.recv(2048)[:4], "big"))
+            got.add(int.from_bytes(s.recv(2048)[:4], "big")); at.append(time.monotonic())
     except socket.timeout:
         pass
 reader = threading.Thread(target=read); reader.start()
@@ -182,7 +183,7 @@ for i in range(n):
     else:
         run += 1
 if run: runs.append(run)
-print(len(got), round(sum(runs) / len(runs), 2) if runs else 0)' "$@"
+print(len(got), round(sum(runs) / len(runs), 2) if runs else 0, round((at[-1] - at[0]) * 1000) if at else 0)' "$@"
 }
 shows() { in_srv "$helper" show | grep -qE "$1" || fail "$2's qdisc: $(in_srv "$helper" show)"; }
 
@@ -195,11 +196,12 @@ for case in "clean-40|netem .*limit 667 .*rate 40Mbit" "loss1-40|netem .*limit 6
   shows "${case#*|}" "${case%%|*}"
 done
 
-echo "clean-40 returns a burst of 200 full datagrams whole and adds no delay"
+echo "clean-40 returns a burst of 200 full datagrams whole, at its 40 Mbit/s (48 ms), and adds no delay"
 in_srv "$helper" apply clean-40 60
-read -r got _ <<<"$(probe 200 1200 0)"
-echo "  200 sent, $got back; echo $(udp_ms 4433) ms"
+read -r got _ span <<<"$(probe 200 1200 0)"
+echo "  200 sent, $got back over $span ms; echo $(udp_ms 4433) ms"
 ((got >= 198)) || fail "clean-40 lost a burst: $got of 200"
+((span >= 35)) || fail "clean-40 not capped: 200 datagrams back in $span ms"
 below "$(udp_ms 4433)" 10 || fail "clean-40 delayed"
 
 echo "policer-10 lets its 32 kB bucket through and drops the rest of the same burst"

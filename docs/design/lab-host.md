@@ -396,7 +396,7 @@ and `lte-40`'s 0.79 s; the same in all four so that only the loss differs betwee
 
 The policer is a `tbf` below netem (netem holds one child qdisc), after the splitter, so it counts datagrams. **Tested** as the
 two above, in the same namespaces (*measured* on a GitHub-hosted runner, PROFILES-OF-INTEREST): each profile's arguments as
-`tc` shows them; `clean-40` returns a burst of 200 datagrams of 1 200 B whole and adds under 10 ms; `policer-10` returns 20 to
+`tc` shows them; `clean-40` returns a burst of 200 datagrams of 1 200 B whole, spread over 35 ms or more (48 ms at 40 Mbit/s, **derived**), and adds under 10 ms; `policer-10` returns 20 to
 120 of the same burst; `far-40` adds 100 ms or more, `deep-18` 23 to 100; over 5 000 numbered echoes `loss1-40` loses 15 to 90
 in runs averaging under 1.5, `loss3-40` 100 to 220, and over 10 000 `burst1-40` 30 to 200 in runs averaging 2 or more. Each
 check was mutated and failed on its mutant, with and without the argument checks. **Not tested**: each form's effect on a
