@@ -192,6 +192,14 @@ medians, **measured**, deciding nothing without W: the ask 1 332 ms (Sa) and 934
 1 246 and 1 248 ms. Fixing it is one line in either file (W's field renamed, or `askVoid` checking `rest` is an object) and a
 test whose W result holds a re-ask; then C3 again, two runs.
 
+**Sa's abort reached nginx** (the review's m4; S's job answered exit 0, serving 19:47:44 to 20:37:46 UTC, nginx 1.29.8, 2 709
+requests on `HTTP/3.0` and 11 on TCP, the job's own checks and the runners' manifest reads). For each of run 1's 16 counted
+Sa checks, nginx's access log closes the aborted `bytes=0-34277350` request after 2.0 s (median) with 13.4 MB logged as sent
+(median), against 7.5 MB the page had read when it aborted: 5.9 MB (4.8-6.5) logged past the page's read point, about 1.1 s
+at the fill's rate (**measured** from the log and the rows; **theory**: nginx counts what it handed to its QUIC stream, so
+that is what was queued or in flight when the stream was reset, not what crossed the path; Chromium's 6 MiB of credit, §An
+ask during a fill in [`../WIRE.md`](../WIRE.md), is the same size).
+
 **C4, by the rule** (16 rounds a run; X ÷ base − 1, its 95 % interval; the floor is 2 %, **not** C3's fill A/A the protocol
 names, which was void: a floor possibly too narrow, said here):
 
