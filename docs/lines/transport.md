@@ -128,7 +128,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   every request reads `h2`); protocol and predictions written into §8.2 first (fills ×0.95-1.10, C2a ×1.00-1.40, C2a5
   ×1.8-2.8, re-derived for this path's RTT from the plan's relay bands); the host's TCP settings printed; 11 mutants killed;
   checked on loopback (T0, T2; no number). The run needs the deploy in `published` mode, so WS crosses nginx's 443 and W is
-  published from Docker's bridge (named). Next: TCP-WAYS-BUILD-REVIEW.
+  published from Docker's bridge (named). *Reviewed 2026-12-10 (TCP-WAYS-BUILD-REVIEW):* no blocker; the arms and cells match §8.2's protocol, m3 closed (WS is the product's `ws-session.ts` read at W's `lastChunkMs`), the product untouched, the published deploy's `ws_url` through nginx's 443 and the origin check traced, 4 of 6 new mutants killed; two minors (C2a5's reading and the 5 s constant unpinned by a test) and two notes for the run, `claude/work-ledger:docs/queue/TCP-WAYS-BUILD-REVIEW.md`. Next: TCP-WAYS-RUN, after H3-ASK-FILL-RUN.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
