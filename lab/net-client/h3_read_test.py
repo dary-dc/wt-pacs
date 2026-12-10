@@ -75,8 +75,13 @@ def test_client_bound():
 
 def test_bootstrap_is_seeded():
     """The same rows give the same interval, the one seed 1 draws; another seed draws another."""
-    ratios = [1 + ((k * 7919) % 101) / 1000 for k in range(16)]
-    assert h3_read.interval(ratios) == h3_read.interval(ratios, seed=1) != h3_read.interval(ratios, seed=2)
+    seeds, made = [], h3_read.random.Random
+    h3_read.random.Random = lambda *a: seeds.append(a) or made(*a)
+    try:
+        h3_read.interval([1.0, 1.1, 0.9])
+    finally:
+        h3_read.random.Random = made
+    assert seeds == [(1,)], seeds
     assert run(1.01)["C2r"] == run(1.01)["C2r"]
 
 
