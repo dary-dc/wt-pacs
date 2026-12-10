@@ -19,10 +19,14 @@
     const sha256 = async (bytes) => hex(await crypto.subtle.digest("SHA-256", bytes));
     const sessions = new Map();
 
-    /** W: a session dialled and ready before any clock starts; the dial recorded beside, no verdict. */
-    globalThis.wOpen = async (key, url) => {
+    /** WebTransport, or with `ws` ({ wsUrl }) the product's WebSocket client, loaded only by the WS arm (TCP ways, §8.2). */
+    const client = async (ws) => (ws ? (await import("./ws-session.js")).TransportSession : TransportSession);
+
+    /** W or WS: a session dialled and ready before any clock starts; the dial recorded beside, no verdict. */
+    globalThis.wOpen = async (key, url, ws) => {
+      const Session = await client(ws);
       const t0 = now();
-      sessions.set(key, await TransportSession.connect(url, ""));
+      sessions.set(key, await Session.connect(url, "", ws ?? {}));
       return { dialMs: now() - t0 };
     };
 
@@ -48,11 +52,13 @@
       return { ask, frames: [{ i, at, sha256: await sha256(r.bytes) }] };
     };
 
-    /** W cold (C0): the product's opening, frame `i` carried by the session URL; the clock starts before `new WebTransport`. */
-    globalThis.wCold = async (url, i, limitMs) => {
+    /** W or WS cold (C0, T0): the product's opening, frame `i` carried by the session URL; the clock starts before the dial. */
+    globalThis.wCold = async (url, i, limitMs, ws) => {
+      const Session = await client(ws);
       let frame = null;
       const ask = now();
-      const s = await TransportSession.connect(url, "", {
+      const s = await Session.connect(url, "", {
+        ...ws,
         fill: { from: i, to: i, onFrame: (f) => (frame = { at: epoch(f.timing.lastChunkMs), bytes: f.bytes }), onError: () => {} },
       });
       const ready = now();

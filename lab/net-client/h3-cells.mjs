@@ -1,10 +1,15 @@
 // The HTTP/3 comparison's cells, arms and void rules, apart from the browser: docs/transport/delivery-prior-art.md §8.1, and
-// §8.2's C3, C4, C1s (An ask during a fill). WW is W again (the A/A arm); the S arms are named in those tables.
+// §8.2's C3, C4, C1s (An ask during a fill) and T0-T2 (The TCP ways). WW is W again (the A/A arm); the S arms are named in
+// those tables.
 
 export const ARMS = {
   C0: ["W", "S"], C1: ["W", "WW", "Sf", "Se"], C2: ["W", "WW", "Sr", "Sf"],
   C3: ["W", "WW", "Sa", "Sb"], C4: ["W", "Sf", "K1", "K4", "g4"], C1s: ["Sk"],
+  T0: ["W", "WS", "H2"], T1: ["W", "WW", "WS", "H2"], T2: ["W", "WW", "WS", "H2"],
 };
+/** The shape of §8.1 each TCP-ways cell repeats. */
+export const SHAPE = { T0: "C0", T1: "C1", T2: "C2" };
+export const IDLE_ASK_MS = 5000;
 export const DEFAULT_CELLS = ["C0", "C1", "C2"];
 export const C1X_FRAME = 37;
 export const C2_FRAMES = 16;
@@ -57,13 +62,13 @@ export function framesVoid(frames, hashes) {
   return null;
 }
 
-/** Why an S check is void by Resource Timing, or null: every expected request read on `h3`, and after C0 on the page's
- *  connection (a new one shows a handshake between connectStart and connectEnd: §8.1 m-a). */
-export function resourcesVoid(entries, expected, { reuse }) {
+/** Why an S check is void by Resource Timing, or null: every expected request read on `protocol` (H2's `h2`, else `h3`), and
+ *  after C0 on the page's connection (a new one shows a handshake between connectStart and connectEnd: §8.1 m-a). */
+export function resourcesVoid(entries, expected, { reuse, protocol = "h3" }) {
   for (const name of expected) {
     const e = entries.find((x) => x.name === name);
     if (!e) return `${name}: no Resource Timing entry`;
-    if (e.nextHopProtocol !== "h3") return `${name}: on ${e.nextHopProtocol || "an unknown protocol"}, not h3`;
+    if (e.nextHopProtocol !== protocol) return `${name}: on ${e.nextHopProtocol || "an unknown protocol"}, not ${protocol}`;
     if (reuse && e.connectEnd > e.connectStart) return `${name}: on a new connection`;
   }
   return null;

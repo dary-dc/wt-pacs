@@ -1,6 +1,6 @@
 // node lab/net-client/h3.test.mjs — the HTTP/3 comparison's void rules and readings (h3-cells.mjs) and its net-log reader
-// (netlog.mjs): docs/transport/delivery-prior-art.md §8.1, B2, m-a, m-b, m-c.
-import { framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
+// (netlog.mjs): docs/transport/delivery-prior-art.md §8.1, B2, m-a, m-b, m-c; §8.2's TCP ways (T0-T2).
+import { ARMS, SHAPE, framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
 import { elementVoid, fileEnd, requests } from "./netlog.mjs";
 
 let failed = 0;
@@ -35,6 +35,16 @@ check(/no Resource Timing entry/.test(resourcesVoid([], ["u"], { reuse: true }))
 check(/no Resource Timing entry/.test(resourcesVoid([entry("u", "h3", 5, 5)], ["u", "v"], { reuse: true })), "resourcesVoid: each expected request");
 check(/new connection/.test(resourcesVoid([entry("u", "h3", 5, 150)], ["u"], { reuse: true })), "resourcesVoid: a handshake is a new connection");
 check(resourcesVoid([entry("u", "h3", 5, 150)], ["u"], { reuse: false }) === null, "resourcesVoid: C0 dials inside its clock");
+
+// The TCP ways (§8.2): H2's requests must read h2, and an h3 one voids it, as an h2 one voids an S check.
+check(resourcesVoid([entry("u", "h2", 5, 5)], ["u"], { reuse: true, protocol: "h2" }) === null, "resourcesVoid: h2 where H2 expects it");
+check(/not h2/.test(resourcesVoid([entry("u", "h3", 5, 5)], ["u"], { reuse: true, protocol: "h2" })), "resourcesVoid: h3 voids an H2 check");
+check(/not h2/.test(resourcesVoid([entry("u", "", 5, 5)], ["u"], { reuse: true, protocol: "h2" })), "resourcesVoid: no protocol voids an H2 check");
+check(/new connection/.test(resourcesVoid([entry("u", "h2", 5, 150)], ["u"], { reuse: true, protocol: "h2" })), "resourcesVoid: an H2 GET on a new connection");
+// Each TCP-ways cell repeats one of §8.1's shapes with W beside WS and H2, and W′ wherever an A/A sets a floor.
+check(JSON.stringify(SHAPE) === JSON.stringify({ T0: "C0", T1: "C1", T2: "C2" }), "the TCP ways: each cell's shape");
+check(JSON.stringify(ARMS.T0) === JSON.stringify(["W", "WS", "H2"]), "the TCP ways: T0's arms, cold, no A/A");
+check(["T1", "T2"].every((c) => JSON.stringify(ARMS[c]) === JSON.stringify(["W", "WW", "WS", "H2"])), "the TCP ways: T1 and T2 carry W′");
 
 // The net log: types and sources by number, times as ticks after timeTickOffset.
 const T = { REQUEST_ALIVE: 1, HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION: 2, HTTP_STREAM_REQUEST_PROTO: 3, QUIC_SESSION: 4,
