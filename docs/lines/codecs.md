@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, element scroll survey 2026-12-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, the two ultrasound paths' seam 2026-12-10, element scroll survey 2026-12-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -231,6 +231,10 @@ A against our path is protocol C's. DBT: the hardware view holds every registere
 Reviewed 2026-12-08 (VIEW-DECISION-PAGE-REVIEW, no blocker): M's memory figures are growth over a run (peaks 366, 415, 434 MiB for E, S, W); G 8 over G 1 held round by round.
 Updated 2026-12-09 (VIEW-DECISION-UPDATE, at `92373f3d2`): cell 5 on `uscine_crc2` and `uscine_crc3` repeats the order (software 5.1, frame 12.4, copy 18.2 ms a frame, derived), so the cost verdict against W holds on three clips; the player (cell M) stays one clip; the review's F1-F4 folded in; colour cells C1-C3 out (the flag stays off).
 Reviewed 2026-12-09 (VIEW-DECISION-UPDATE-REVIEW, blind, no blocker): every new number re-read from the rows; `uscine_crc3`'s software total is 5.0, not 5.1; three more minor wording findings in its status file.
+
+**The two ultrasound paths' seam** (US-PATHS-SEAM, 2026-12-10, an inventory, nothing moved): [`docs/queue/US-PATHS-SEAM.md`](../queue/US-PATHS-SEAM.md).
+The element branch shares the server, the bytes, the page and the exact frame with our path and owns ≈ 415 lines; ours owns ≈ 500 lines of AV1 decode and the window;
+the element is carried inside our view's code (≈ 80 lines), and the three branches conflict with the release today. Review owed.
 
 `docs/av1/` (`payload-format.md`, `MAINBASE.md`, `queue.md`), `docs/decode/README.md`, `docs/FIXTURES.md`,
 `docs/transport/`, `docs/adr/disk-access.md`, `lab/`; branches `claude/av1-unified-mainbase`,
