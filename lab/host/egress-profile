@@ -9,11 +9,26 @@ self=$(realpath "$0")
 dev=$(ip -o route show default | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
 [[ -n $dev ]] || { echo "no default route" >&2; exit 1; }
 
-# netem's arguments, one way on the server's egress: docs/transport/link-profiles.md §4, capped as §10 says.
+# netem's arguments, one way on the server's egress, limit in packets: docs/design/lab-host.md §10's table and sources.
 form() {
   case $1 in
     lte-40) echo "delay 19ms rate 40mbit limit 2640 loss 0.1%" ;;
     outage) echo "loss 100%" ;;
+    clean-40) echo "rate 40mbit limit 667" ;;
+    loss1-40) echo "rate 40mbit limit 667 loss 1%" ;;
+    loss3-40) echo "rate 40mbit limit 667 loss 3%" ;;
+    burst1-40) echo "rate 40mbit limit 667 loss gemodel 0.26% 25.8%" ;;
+    deep-18) echo "delay 23ms rate 18mbit limit 1200" ;;
+    far-40) echo "delay 100ms rate 40mbit limit 667" ;;
+    policer-10) echo "limit 1000" ;;
+    *) return 1 ;;
+  esac
+}
+
+# A token bucket below netem that drops what exceeds it, with no queue to speak of: a policer.
+policer() {
+  case $1 in
+    policer-10) echo "rate 10mbit burst 32kb limit 3kb" ;;
     *) return 1 ;;
   esac
 }
@@ -32,7 +47,7 @@ clear_profile() {
 
 apply() {
   local args
-  args=$(form "$1") || { echo "no profile '$1': lte-40, outage" >&2; exit 2; }
+  args=$(form "$1") || { echo "no profile '$1': docs/design/lab-host.md §10" >&2; exit 2; }
   [[ $2 =~ ^[0-9]{1,4}$ ]] && (($2 >= 1 && $2 <= MAX_DEADLINE_S)) ||
     { echo "deadline_s: 1 to $MAX_DEADLINE_S" >&2; exit 2; }
   clear_profile
@@ -42,6 +57,11 @@ apply() {
   tc qdisc add dev "$dev" parent "${ROOT}4" handle 7a71: tbf rate 10gbit burst $(($(<"/sys/class/net/$dev/mtu") + 64)) limit 1mb
   # shellcheck disable=SC2086
   tc qdisc add dev "$dev" parent 7a71:1 handle 7a72: netem $args
+  local police
+  if police=$(policer "$1"); then
+    # shellcheck disable=SC2086
+    tc qdisc add dev "$dev" parent 7a72:1 handle 7a73: tbf $police
+  fi
   for port in "${PORTS[@]}"; do
     tc filter add dev "$dev" parent "$ROOT" protocol ip u32 match ip sport "$port" 0xffff flowid "${ROOT}4"
   done

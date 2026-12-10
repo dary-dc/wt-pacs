@@ -155,6 +155,80 @@ ours || fail "no profile over a root fq"
 in_srv "$helper" clear
 ours && fail "profile left after clear over fq"
 
+# probe <n> <bytes> <gap_s>: n numbered datagrams to 4433, one every gap_s; prints "<received> <mean run of lost>".
+probe() {
+  in_cli python3 -c '
+import socket, sys, time
+n, size, gap = int(sys.argv[1]), int(sys.argv[2]), float(sys.argv[3])
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 22)
+for i in range(n):
+    s.sendto(i.to_bytes(4, "big") + b"x" * (size - 4), ("10.77.0.1", 4433))
+    if gap:
+        time.sleep(gap)
+s.settimeout(0.5); got = set()
+try:
+    while True:
+        got.add(int.from_bytes(s.recv(2048)[:4], "big"))
+except socket.timeout:
+    pass
+runs, run = [], 0
+for i in range(n):
+    if i in got:
+        if run: runs.append(run)
+        run = 0
+    else:
+        run += 1
+if run: runs.append(run)
+print(len(got), round(sum(runs) / len(runs), 2) if runs else 0)' "$@"
+}
+shows() { in_srv "$helper" show | grep -qE "$1" || fail "$2's qdisc: $(in_srv "$helper" show)"; }
+
+echo "each profile of interest is on the product's port with its own arguments"
+for case in "clean-40|netem .*limit 667 .*rate 40Mbit" "loss1-40|netem .*limit 667 .*loss 1% .*rate 40Mbit" \
+  "loss3-40|netem .*limit 667 .*loss 3% .*rate 40Mbit" "burst1-40|netem .*limit 667 .*loss gemodel p 0.26% r 25.8% .*rate 40Mbit" \
+  "deep-18|netem .*limit 1200 .*delay 23ms.*rate 18Mbit" "far-40|netem .*limit 667 .*delay 100ms.*rate 40Mbit" \
+  "policer-10|tbf 7a73: .*rate 10Mbit burst 32Kb"; do
+  in_srv "$helper" apply "${case%%|*}" 60
+  shows "${case#*|}" "${case%%|*}"
+done
+
+echo "clean-40 returns a burst of 200 full datagrams whole and adds no delay"
+in_srv "$helper" apply clean-40 60
+read -r got _ <<<"$(probe 200 1200 0)"
+echo "  200 sent, $got back; echo $(udp_ms 4433) ms"
+((got >= 198)) || fail "clean-40 lost a burst: $got of 200"
+below "$(udp_ms 4433)" 10 || fail "clean-40 delayed"
+
+echo "policer-10 lets its 32 kB bucket through and drops the rest of the same burst"
+in_srv "$helper" apply policer-10 60
+read -r got _ <<<"$(probe 200 1200 0)"
+echo "  200 sent, $got back"
+((got >= 20 && got <= 120)) || fail "policer-10: $got of 200"
+
+echo "far-40 adds its 100 ms one way, deep-18 its 23 ms"
+in_srv "$helper" apply far-40 60
+at_least "$(udp_ms 4433)" 100 || fail "far-40 not delayed"
+in_srv "$helper" apply deep-18 60
+on=$(udp_ms 4433)
+at_least "$on" 23 && below "$on" 100 || fail "deep-18's delay: $on"
+
+echo "loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4"
+in_srv "$helper" apply loss1-40 60
+read -r got run1 <<<"$(probe 5000 100 0.0002)"
+echo "  loss1-40: $((5000 - got)) of 5000 lost, mean run $run1"
+((5000 - got >= 15 && 5000 - got <= 90)) || fail "loss1-40 lost $((5000 - got)) of 5000"
+below "$run1" 1.5 || fail "loss1-40's losses come in runs: $run1"
+in_srv "$helper" apply loss3-40 60
+read -r got _ <<<"$(probe 5000 100 0.0002)"
+echo "  loss3-40: $((5000 - got)) of 5000 lost"
+((5000 - got >= 100 && 5000 - got <= 220)) || fail "loss3-40 lost $((5000 - got)) of 5000"
+in_srv "$helper" apply burst1-40 60
+read -r got run <<<"$(probe 10000 100 0.0002)"
+echo "  burst1-40: $((10000 - got)) of 10000 lost, mean run $run"
+((10000 - got >= 30 && 10000 - got <= 200)) || fail "burst1-40 lost $((10000 - got)) of 10000"
+at_least "$run" 2 || fail "burst1-40's losses are not in runs: $run"
+in_srv "$helper" clear
+
 echo "the job holds the profile for its time, then removes it, and logs both"
 mkdir "$work/end"
 in_srv env EGRESS_PROFILE="$helper" RESULTS="$work/end" bash "$here/link-profile.sh" lte-40 2
