@@ -34,6 +34,7 @@ def test_verdicts_by_the_floor():
     assert run(1.00)["C2r"]["verdict"] == "tie"
     assert run(0.95)["C2r"]["verdict"] == "S better"
     assert run(1.05)["C2r"]["verdict"] == "S worse"
+    assert run(0.99)["C2r"]["verdict"] == "tie" and run(1.01)["C2r"]["verdict"] == "tie"
     r = run(1.05)["C2r"]
     assert abs(r["median"] - 0.05) < 1e-9 and r["lo"] <= r["median"] <= r["hi"], r
 
@@ -73,7 +74,9 @@ def test_client_bound():
 
 
 def test_bootstrap_is_seeded():
-    """The same rows give the same interval."""
+    """The same rows give the same interval, the one seed 1 draws; another seed draws another."""
+    ratios = [1 + ((k * 7919) % 101) / 1000 for k in range(16)]
+    assert h3_read.interval(ratios) == h3_read.interval(ratios, seed=1) != h3_read.interval(ratios, seed=2)
     assert run(1.01)["C2r"] == run(1.01)["C2r"]
 
 
@@ -88,6 +91,8 @@ def test_answer():
     worse_c2r["C2r"]["verdict"] = "S worse"
     assert h3_read.answer([worse_c2r, worse_c2r]) == "does as well"
     worse_c2r["C2f"]["verdict"] = "S worse"
+    assert h3_read.answer([worse_c2r, worse_c2r]) == "does worse"
+    worse_c2r["C2r"]["verdict"] = "not decided"
     assert h3_read.answer([worse_c2r, worse_c2r]) == "does worse"
 
 
