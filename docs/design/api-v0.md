@@ -5,6 +5,7 @@ frame's path and the native protocol's place. **Options and recommendations; not
 Written 2026-12-06. Code read at `claude/release-2026-12-07` `972b5fe3b` (the newest gathered release; `main` is
 `ab2cc0fb0`), the deletion probes at their branches' tips. Labels: **read** (from the code), **measured** (a run, named),
 **derived**, **theory**. Each probe is evidence about why a thing exists, never the decision.
+§9, every message set end to end, added 2026-12-10 from `claude/release-v0` `95c78e0e9`.
 
 ## 1 · What it is
 
@@ -182,6 +183,179 @@ The three transport clients (TS, WebSocket and WASM, the owner's), the server's 
 kept for the gate's performance counts), `recycleAtBytes` (an iPhone), the next deletions D1 exposed (`endStream`,
 `resume()`'s untested return), and the docs that describe the APIs (`ARCHITECTURE.md` §Messages lists 7 + 4 kinds against
 today's 12 + 12; the client docs' corrections are on their own branch).
+
+## 9 · The messages, end to end (2026-12-10)
+
+Every message set of `claude/release-v0` at `95c78e0e9`, read from the code (MESSAGES-REVIEW, the owner: "the messages are as
+much the design as the classes"). Labels as above: **read** unless marked. Nothing built.
+
+### 9.1 · The sets
+
+**The page and `View`** (`client/viewer/viewer.js`, `client/view/view.js`): calls on one object, and an `emit(type, event)`
+callback. The page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`, `setDisplay`,
+`resize`, `play`, `pause`, `playing`, `metrics`, `strip` and reads `current` (§4). It hears the six events below.
+
+**`View` and the view worker** (`view.js`, `view-worker.js` `INTENTS`, `CALLS`, `emit`): three kinds on one `postMessage`.
+
+| kind | message | the capability | product sender | lab or test only |
+| --- | --- | --- | --- | --- |
+| intent | `start {canvas, meta, fillMode, keepAhead, size, lab}` | the canvas and the series to the thread that paints | constructor | `lab.settle`, `lab.check` |
+| intent | `show {i}` | a step or a jump | `show` | |
+| intent | `exact` | the current slice lossless, from now on | `exact` | |
+| intent | `display {display}`, `size {size}` | window, level, pose; the canvas's size | `setDisplay`, `resize` | |
+| intent | `play {fps, t0, source}`, `pause` | the cine on the worker's clock | `play`, `pause` | `source` other than `timeout` |
+| intent | `trigger` | the page's lifecycle a worker cannot see, forwarded as `check` to both downloaders | `watchPage` in `connect` | |
+| intent | `tick {t, vsync}` | a cine driven by the page's ticks (`source: "posted"`) | none | no caller at all (§4: D2 takes it out) |
+| call | `connect`, `connectExact` | join a downloader the page started | `connect`, `connectExact` | |
+| call | `metrics`, `strip` | `?metrics=1` and the visit report; `?strip=1`, polled each animation frame (`strip.js`) | the page | |
+| call | `repaint`, `ledger`, `cine`, `check`, `close` | the viewer check's channel | none | `lab/viewer/hooks.js`, `levers.js` (§4 D2) |
+| call | `valueAt` | a sample under the pointer | none | its own test only (§4) |
+| event | `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}` | what the page shows; `progress` at most every 100 ms | the view worker | |
+| reply | `{id, value \| error}` | a call's answer | the view worker | |
+
+**The view worker and the downloaders** (`consumer.js` `DownloaderClient`, `downloader.js` `command`, `toConsumer`): 10 in, 11
+out, as `ARCHITECTURE.md` §Messages lists them, plus the decoder's `frame` arriving on a pixel port. Who uses each:
+
+| message | direction | the capability | used by the product | read only by the lab |
+| --- | --- | --- | --- | --- |
+| `link {port}` | page → downloader | the consumer moves off the page | `View.dial`, `connectExact` | |
+| `start {config}`, `dial {url, certHash}` | consumer → | decoders boot and the first want is set before the URL is known | the page for the view's series, the view worker's client for the exact one | |
+| `want {indices, decodeFirst}` | consumer → | the view's whole intent, in order; replaces the last | `FrameStore.want`, `link` | |
+| `ask {index}` | consumer → | one frame by name | `Controller.#fetchExact`, the exact downloader only | |
+| `ack {index}` | consumer → | the record forgotten once the store holds the frame (a decoder lost before it re-asks) | both clients | |
+| `check` | consumer → | look at the session now | `trigger` | |
+| `metrics` / `metrics {link, arrivals}` | both | the session's counters | `?metrics=1`, the visit report, view series only | |
+| `undelivered {decoder}` | consumer → | a pixel port's `messageerror` names no frame, so the decoder is replaced | `consumer.js` | |
+| `close` / `closed {reason}` | both | an orderly end | none: the product page never closes its view | `View.close` (lab) |
+| `started` | → consumer | `connect` resolves | both | |
+| `pixel-port {port, decoder}` | → consumer | each decoder's frames on a port of their own, never through the downloader | both | |
+| `frame` (decoder, pixel port) | → consumer | a decoded frame, checked against its digest | both | |
+| `frame {decoded: false}` | → consumer | coded bytes | none | `decode: false`, a lab key |
+| `failed {index, reason, lost}` | → consumer | a frame refused or lost; −1 before `started` is the start failing | both | |
+| `kept {indices}`, `uncached {index}` | → consumer | the consumer's mirror of the cache, for `strip` | `?strip=1` | |
+| `cached {index, ahead, kept, waitingPeak}` | → consumer | adds to that mirror and counts writes for `metrics` | `?strip=1`, `?metrics=1` | |
+| `resumed`, `recycled` | → consumer | a time pushed onto `resumedAt`, `recycledAt` | none | `stats()`, read by `Controller.ledger` and `lab/av1/delivery/*/page.js` |
+
+**The downloader and the decoders** (`downloader.js` `spawn`, `client/decode/decoder.js`): `init {toConsumer, decoder,
+groupLength, digests, pixels}` and `decode {index, key, bytes, stamps}` in; `ready`, `init-failed {reason}`, `done {index, exact,
+byteCount, buffer}` and `failed {index, reason, buffer}` back, each returning the wire buffer to the transport's ring; the
+picture goes to the consumer on the port `init` carried. Every one is used.
+
+**The painter**: in the product, function calls inside the view worker (`painter.start`, `painter.paint`), no message. The paint
+worker's own protocol (`start`, `paint` in; `ready`, `lost`, `painted` out) and its page half `client/paint/painter.js` (62 lines)
+serve only `client/paint/check.html`, the painter's check, which also imports the module directly.
+
+**The wire** (`docs/WIRE.md`; `common/fod`, `client/transport/ts/frame-session.ts`, `server/src/transport/server.rs`
+`forward`, `planner.rs`): the opening ask in the session URL (`?ask=fill:A-B`, `?ask=frame:N`); on the control stream
+`request_frame`, `stream_frames`, `end_stream`, `end_session` from the client and `frame_error` from the server; one envelope a frame
+on the media streams; the goodbye is a close, never a message.
+
+| message | the capability | product sender | otherwise |
+| --- | --- | --- | --- |
+| `?ask=` | the first run rides the dial, served behind the accept | `openSession` when a want's run is known before the dial | |
+| `request_frame` | one frame by name, served next | `ask()` in `downloader.js`: the want's head outside a run, up to `askDepth`, and every exact ask | |
+| `stream_frames` | a contiguous run, recited until any other message ends it | `issueFill()`: every run of the want, not only fill mode's | |
+| `end_stream` | end a run, keep the session | none | `endStream()` in the TS and WASM sessions, called only by `client/contract/clauses.ts` (three clauses); `lab/client-telemetry/parse.ts` |
+| `end_session` | end the session | none (WIRE: "No client sends `end_session`") | `lab/window-harness/src/client.rs:232` sends it before closing; server tests use it to end a loop |
+| `frame_error` | a refusal | the server | one sent by a client is read and ignored (`forward`) |
+
+### 9.2 · Four paths through all of them
+
+Read from the code; the arrows are the messages above. The view's series opened from a dialling link:
+
+```
+page                 view worker            view downloader          decoders            server
+ │ View.boot ──────▶ (script loads)
+ │ View.dial: link{port1} ─────────────────▶│
+ │            start{config, want} ─────────▶│ init{port} ──────────▶│
+ │            dial{url, hash} ─────────────▶│ pixel-port ×D (queued on port2)  ready ◀──│
+ │                                           │ ═══ session, ?ask=fill:A-B ════════════════▶│
+ │ new View: start{canvas, meta} ─▶│         │ started (queued on port2)
+ │ connect{port2, sent} ──────────▶│ DownloaderClient hears pixel-port, started
+ │ ◀─────────────────── reply{id} ─│ want{…} only if the store's misses differ from `sent`
+ │ ◀────────────────── renderer ───│
+ │                                  │         │ ◀══════ envelopes ═══════════════════════════│
+ │                                  │         │ decode{index} ───────▶│
+ │                                  │ ◀────────────── frame (pixel port) ──│  done ──▶│ (buffer to the ring)
+ │                                  │ store.put; ack{index} ─▶│ (record forgotten)
+ │ ◀─────── progress, shown ───────│         │ stream_frames{from,to} ════════════════════▶│ (the next run)
+```
+
+A jump outside what is held:
+
+```
+page            view worker                       view downloader                         server
+ │ show{i} ───▶ │ controller.show → store.want
+ │              │ want{order from i, decodeFirst} ─▶│ setWant; the run in flight no longer serves the head:
+ │              │                                    │ its frames marked ended
+ │              │                                    │ request_frame{i}, … up to askDepth ═══▶│ the run ends at a frame
+ │              │                                    │ ◀══ what was in flight, then i ═══════════│ boundary; i served next
+ │              │                                    │ on the last ask's envelope head: stream_frames{rest} ═▶│
+ │ ◀── shown{i} ── frame, ack as above (`waiting` is the exact path's alone)
+```
+
+The exact frame on *Lossless*:
+
+```
+page          view worker                         exact downloader                         server (exact series)
+ │ exact ───▶ │ showExact → exactClient.requestFrame(i)
+ │            │ ask{i} ────────────────────────────▶│ wholeGroups([i]) → request_frame{i} ════▶│
+ │            │                                      │ ◀════ envelope ═════════════════════════│
+ │            │ ◀── frame{exact: true} (pixel port); ack{i} at once (a waiter holds it)
+ │ ◀── shown{quality: "lossless"} ── store.hold(i): the slice's view frame replaced
+ │            │ failed{i, reason, lost} instead: lost → waiting, asked again after a pause; else failed{scope: frame}
+```
+
+A close, the lab's only (`View.close`); the product page never closes its view, and unloading the page ends every worker and the
+server reads the session's close as a goodbye:
+
+```
+page                    view worker               downloaders                        server
+ │ close (call) ──────▶ │ client.close() ×2: close ──▶│ session.close() ═════════════════▶│ goodbye (INFO)
+ │                      │ ◀──────────────── closed ────│
+ │ ◀──────── reply ─────│ each consumer ends its port
+ │ after CLOSE_DEADLINE_MS (1 s): the page terminates both downloader Workers
+```
+
+### 9.3 · Candidates
+
+What each deletes is read from the code at `95c78e0e9`; none is probed (no gate run on a deletion), so each count is **read**,
+not a measured consequence. A capability the owner may not want kept is named, not decided.
+
+| # | candidate | what it deletes | the capability it costs | note |
+| --- | --- | --- | --- | --- |
+| M1 | `tick` and the `posted` clock source | `View.tick`, the `tick` intent, `Cine`'s `posted` path and its tests | a page-driven cine, used by nothing | already D2's (§4), probed on `claude/api-v0-d2`; listed, not re-proposed |
+| M2 | `valueAt`, and the lab's calls behind one door | as §4 D2 V2 | none in the product | D2's, the owner reads the probe |
+| M3 | `end_stream` on the wire | `FodMsg::EndStream`, `Command::EndStream` and its planner arm, `forward`'s arm, the planner test `end_stream_stops_a_fill_before_the_next_frame` and `server.rs`'s `EndStream` test, `endStream()` in `frame-session.ts` (4 lines) and the WASM session (9 + 4), the contract's `cancellable` and `endStreamIsAPromise` clauses and `pushedFill`'s tail, `parse.ts`'s arm, `WIRE.md`'s row | ending a run without asking for anything: no product path does (the downloader ends a run only by its next ask or `stream_frames`); a client that sends it to a server without it would end its session | D1 named `endStream` as exposed (§3); a wire change, so the owner's; row 249's candidate 1 keeps `end_stream` as "still ends one", so it goes only if that design is not taken |
+| M4 | `end_session` on the wire | `FodMsg::EndSession`, `Command::EndSession` and its arms; the window harness closes its connection instead; the server tests that end a loop with it rewritten to drop the sender | none: every shipped client ends by closing | a wire change, the owner's; `WIRE.md`'s "No client sends `end_session`" is true of the shipped clients only (the harness sends it) |
+| M5 | `resumed`, `recycled` and `stats()` | two kinds out, their consumer branches and arrays, `stats()` (its `closed`, `inFlight`, `exact` route counts and the two arrays): the downloader keeps the times and the route counts, and answers them in `metrics` | none in the product: only `Controller.ledger` and two `lab/av1/delivery` pages read `stats()`; they would await `metrics` | `recycled` lives as long as `recycleAtBytes` (§3: kept until an Apple device is checked) |
+| M6 | `cached` folded into `kept` | one kind out and `#cache`: a frame written and kept is `kept {indices: [i]}`, the write counts and `waitingPeak` ride the `metrics` answer | none | the mirror itself stays: `strip` is polled each animation frame, so a downloader round trip a poll would cost more than the messages it saves (**theory**) |
+| M7 | the controller's series branch | `refused`'s `i < 0` line: the consumer turns a −1 before `started` into `connect`'s rejection and drops one after it, and `onError` only ever names a frame (`#failOne`) | none: the series' failures reach the page through `connect`'s rejection and `View.#join`'s `unstarted` | one line and its comment; checked only by reading |
+| M8 | the paint worker's own protocol | `painter.js` (62 lines), the paint worker's `onmessage` (16 lines), the painter check rewritten to run the module in a worker of its own | the painter checked through the same message hop a page would use; the product has no such hop since the view worker | the check's channel, like D2's door: named, not recommended |
+| M9 | the wire's want (row 249, `WIRE.md` §Proposed) | in the client the run's rebuild: `asksInFlight`, the hold-and-release in `ask()`, `ended`, `forgetEnded`, the head callback through `requestFrame`; in the planner the end of a run on any message | **an ask that ends a run** goes, which is the capability the owner may not want kept; nothing a reader sees is lost | measured 2026-10-16 and 10-22 a trade-off (the gain was the send window's, `docs/client/evidence/ask-during-a-fill.md`); RANKED-DEEP-CAUSE and MODES-ONE-WINDOW are open on the same cost; a server change, the owner's |
+| M10 | the fill's own messages | none of the wire's: `stream_frames` carries every run of the want, the head's included, so fill mode going (MODES-ONE-WINDOW) removes code in the controller's `wantFrom`, not a message | **fill mode** itself, the owner's question there | named so the two questions are not mixed |
+
+**Kept, with the reason the code shows.** `start` and `dial` as two messages (the decoders boot before the URL; measured a tie,
+`ARCHITECTURE.md` §Messages); `want` beside `ask` (a `want` replaces a set, an `ask` adds one frame; §3 P3); `ack` (a decoder lost
+after delivering re-asks only what the store does not hold); `check` and `trigger` (a worker sees no page lifecycle); `undelivered` (a
+port's `messageerror` names no frame); `pixel-port` (pixels never cross the downloader); `metrics` (the browser's counters live in
+the downloader's session); `kept` and `uncached` (the strip's mirror, above); the client's `frame_error` ignored rather than a second
+enum.
+
+**Fixtures and limits.** A reading of one commit's code, the page, the view worker, the consumer, the downloader, the decoders, the
+painter, the TypeScript and WASM sessions and the server's FoD reader and planner; no probe, no gate on a deletion, nothing timed.
+The WebSocket and the raw QUIC mappings carry the same FoD messages (`WIRE.md`), so M3 and M4 reach them too. Lab callers were
+found by searching `client/` and `lab/`; a caller outside both (another repository, a script not in the tree) would not be.
+
+**For the owner, in plain words.** Five conversations run inside the viewer: the page with its view, the view's thread with the two
+downloaders, each downloader with its decoders, the painter, and the client with the server. Reading every message in each, most
+earn their place: each one carries something the receiver cannot learn any other way. What is left over is small. Two words on the
+wire, `end_stream` and `end_session`, are sent by no shipped client, only by tests and a lab harness; deleting them is a change to the
+protocol, so it is yours, and `end_stream` stays if you take the one-queue design of row 249. Three downloader replies (`resumed`,
+`recycled`, `cached`) report things only the lab reads, and could ride the existing `metrics` answer. One line of the controller
+handles a case that can no longer arrive. The bigger question is not a message but a behaviour: today an ask for a slice ends the
+download in progress and the client rebuilds it; a server that kept one ordered queue would remove that rebuild from the client, and
+it was measured in October as a trade-off rather than a win. None of this was probed or timed: each count is from reading the code.
 
 ## For the owner, in plain words
 

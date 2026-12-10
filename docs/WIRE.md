@@ -21,7 +21,7 @@ each message is `[4B LE len][JSON]` — little-endian, unlike the envelope — t
 (`MAX_FOD_LEN`) before allocating it; a message it cannot read ends the session. A client's longest message
 is 56 B, `stream_frames` with both ends at `u32::MAX`. *Corrected 2026-10-16:* the cap was 4 MiB.
 
-**A goodbye is not an error.** No client sends `end_session`: a session ends with the client closing
+**A goodbye is not an error.** No client sends `end_session` (*corrected 2026-12-10*: no shipped client; the lab's window harness, `lab/window-harness/src/client.rs`, sends it before closing): a session ends with the client closing
 it, stopping a stream the server is writing (`STOP_SENDING`, as dropping its receive half does), a FIN
 on the control stream between messages, or a WebSocket Close. Each is a normal end, logged
 `session closed by peer` at INFO, and a send it interrupts is part of it; a malformed message, a
