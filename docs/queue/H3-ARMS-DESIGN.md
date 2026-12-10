@@ -1,8 +1,17 @@
-state: started
+state: done
 started: 2026-12-10 12:36 UTC
-heartbeat: 2026-12-10 12:36 UTC
+heartbeat: 2026-12-10 12:45 UTC
 by: a1o32ZZY
-outputs: (pending) claude/h3-arms-design from claude/release-v0
+outputs: claude/h3-arms-design aec46747b from claude/release-v0 71a3c6d7e (docs/transport/delivery-prior-art.md §8 re-read and §8.1 the protocol; docs/lines/transport.md In flight). No PR (none named), nothing merged, nothing built, nothing run against the host.
 ## Resume
-Claimed. Next: read docs/transport/delivery-prior-art.md §8 and claude/host-ceiling's evidence on claude/release-v0, write the protocol.
+2026-12-10 12:45 UTC: done. Nothing to resume. Next: H3-ARMS-DESIGN-REVIEW (a session other than a1o32ZZY), then H3-HOST-BUILD from §8.1.
 ## Result
+1. **§8 re-read at Chromium 158.0.8127.107** (sources quoted in §8): the 15 MB and 6 MB windows, `InitializeQuicConfig` on both paths, the RFC 9218 header, migration only in the pooled session, HTTPS records on by default: unchanged. One rule added: an `Alt-Svc` to a port of 1024 or more is ignored on an origin below 1024, so a page on 443 cannot reach an HTTP/3 server on 4433/4434 by `Alt-Svc`. The runners still run Chromium 141.0.7390.37 (playwright-core 1.56.1's browsers.json).
+2. **S is nginx 1.29**, the image the product's web stage is built FROM (no new software on the host): CUBIC and a 12 000 B initial window, both the product's (read at release-1.29.8, quoted); it differs in having no pacer, keeping its window through an idle, and no priorities. Tuned: `http3_stream_buffer_size 4m` (the 64 KiB default caps a response at 2.7-4.6 Mbit/s on this path, **derived** from the quoted flow line), `quic_gso on`, Alt-Svc, no-store, CORS for the cold cell.
+3. **Seven cells** (C0 cold first frame; C1f/C1e/C1x ultrasound AV1 fill, element, exact frame; C2r/C2f/C2a DBT fill as one range and a GET a frame, warm ask), the same bytes from the same .sbnd with a per-frame SHA-256 manifest, read at the delivery boundary on the client's epoch clock; the browser on HTTP/3 by --origin-to-force-quic-on, every resource's nextHopProtocol checked; S on UDP+TCP 4434 beside W's 4433.
+4. **Predictions (theory)** per cell, before any row: fills S ÷ W ×1.00-1.10 (unpaced bursts into the host's queue), warm ask ×0.85-1.00 (W restarts slow start after a silence), cold first frame ×0.70-0.95, a GET a frame's frame 0 ×1.5-8.
+5. **Rule**: per-round S ÷ W, median and 95 % bootstrap interval, noise floor max(2 %, the A/A W′ interval); better/worse/tie/not decided, both runs must agree; 2 × 16 rounds, about 40 host minutes under HOST-LOCK.
+6. **G not an arm**: the relay already split stack from shape on our own endpoint (evidence/stacks.md §6); named for later, needed only if S wins a fill.
+7. **Limits named**: the AV1 ultrasound series is not on the host (the build codes usb_cine, else drops C1f/C1e); usb_cine is lossy-sourced; one path at about 53 Mbit/s, two runner regions, 4 vCPU runners, Chromium 141, no phone, radio, migration, 0-RTT, other engines, or ask during a fill. check_links and check_personal_paths OK; gate not run (docs only).
+
+**For the owner, in plain words**: you asked whether plain HTTP/3 downloads from the browser, the way most sites deliver files, would do as well as our WebTransport on the lab host's real internet path. I wrote the test, nothing more. The opponent is nginx, the same web server that already serves the viewer's page, because its HTTP/3 uses the same kind of congestion control and the same small first burst as ours, so those two do not decide the race. I turned up one nginx setting that would otherwise cripple it on this path: by default it keeps only 64 KB in flight per download, which on a 0.15-second round trip caps one file near 4 Mbit/s. A test machine will then load the same frames both ways, alternating, sixteen times on each of two machines: an ultrasound clip as one video file, one exact ultrasound frame, the first 16 tomosynthesis slices as one download or sixteen, and a single slice after a pause. Every frame is checked byte for byte. I expect nginx to tie or lose slightly on full loads (it sends in bursts, ours paces) and to win a slice asked after a pause (ours restarts its ramp-up). Nothing to decide now; a review reads this before anything is built.
