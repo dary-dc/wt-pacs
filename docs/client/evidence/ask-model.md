@@ -1110,7 +1110,10 @@ the window on the wire that lets a jump overtake the download (ranked streams), 
 12-10: "the modes become D and K; O0 answered: a low-data option, a preset". **A design page: nothing built, nothing
 run** but one derivation from the code (`lab/view-dk/order-compare.mjs`, its output beside it). Labels as §13: (M)
 measured and cited, (D) derived from code or cited rows, (T) theory, (N) not measured. Code read at `claude/release-v0`
-`62a084283`; this page sits on `claude/modes-one-window` because it builds on §13, which is not yet in the release.*
+`62a084283`; this page sits on `claude/modes-one-window` because it builds on §13, which is not yet in the release.
+Corrected in place 2026-12-10 by VIEW-DK-DESIGN-FIX on `claude/work-ledger:docs/queue/VIEW-DK-DESIGN-REVIEW.md`'s B1, M1,
+m1, m2 and n1; each correction is dated where it stands and keeps the old text. Its derivation: `lab/view-dk/dk-exact.mjs`,
+its output beside it.*
 
 ### 14.1 · In plain words, first
 
@@ -1121,8 +1124,12 @@ which behaviour it is in. It knows one order of frames around where you are, and
 of that order to decode and hold, and **K**, how many more to fetch and keep compressed. A behaviour becomes a
 **preset**, a named pair of numbers, and the presets live in one small table that nothing else reads by name: the
 default is D = the memory window, K = 0; on demand and your *low data* option are D = 1, K = 0; the window is D = the
-memory window, K = the rest of the series, as far as ten seconds of the link. The messages to the downloader and to the
-server do not change. One honest catch, found by comparing the code's two orders: the default and the window do not
+memory window, K = the rest of the series, as far as ten seconds of the link, and **nothing** when the memory window
+already holds the whole series, which is every ultrasound clip: today the window quietly behaves as the default there,
+and the presets keep it so. The messages to the downloader and to the server do not change. With that, every preset asks
+exactly what today's switch asks, wherever the memory window holds two frames or more. *Corrected 2026-12-10, VIEW-DK-DESIGN-FIX (B1)*: this
+said "K = the rest of the series, as far as ten seconds of the link. The messages to the downloader and to the server do
+not change.", which reordered the frames and decoded two fewer wherever the series fits its memory window. One honest catch, found by comparing the code's two orders: the default and the window do not
 order the frames around you the same way while you scroll in one direction, so "one order" today still needs one
 rule that picks the default's shape when K is 0. That rule can go once a run says which shape is better; until then
 nothing you see changes.
@@ -1151,10 +1158,22 @@ And at D = 1 the default's group rule (`nearestGroups`' floor of two groups) ask
 reader's frame alone (`wantFrom(c, n, false)` is `[c]`, which the downloader widens to that frame's group from it on,
 `wholeGroups`).
 
-So **one function, exact for all three** is: `order(c, n, D, K, g, wanted, toward)` = `[c]` when D = 1; else
-`wantFrom`'s nearest set when K = 0; else `windowOrder`'s. The branch on K is the last trace of a mode, kept only so the
-refactor changes no byte; it goes when O5 (§14.7) says which shape a K = 0 preset should use. No other code reads
-`fillMode` or `keepAhead`.
+So **one function, exact for all three** is: `order(c, n, D, K, g, wanted, toward)`, with K first clamped to
+n − D (K = 0 when D ≥ n, as today's `#keepAhead` needs `budget < n`) = `[c]` when D = 1, followed when K > 0 by the
+rest of `windowOrder(c, n, 1, ...)`'s order (decode 1, so `setWant`'s `keepOrder` is that rest); else `wantFrom`'s
+nearest set when K = 0; else `windowOrder`'s. The branch on K is the last trace of a mode, kept only so the refactor
+changes no byte; it goes when O5 (§14.7) says which shape a K = 0 preset should use. `lab/view-dk/dk-exact.mjs` runs it
+against today's `#parts` on the review's 5 472 inputs (D): **0 differ wherever the memory window holds two frames or
+more**; the unclamped form, its mutant, differs on 365 (101 at g 1 and 264 at g 8, all with the series inside its window).
+At a memory window of one frame 215 still differ: today's default at g 8 asks two groups (`nearestGroups`' floor of two)
+where D = 1 asks `[c]`, and the window's one decoded frame can be the last want's neighbour. That needs one decoded frame
+over 128 MiB (`memoryWindow`'s 256 MiB ÷ 2); no fixture comes near (DBT's 2457×1996 at 16 bit is 9.8 MB, a window of
+27), so the design accepts it, the trace test of §14.6 runs on fixtures whose window is two frames or more, and "exact"
+means that (m1). Outside the controller, `viewer.js` and `lab/viewer/hooks.js` (`run()`'s end condition
+`!fillMode && progress().have`, `fillMode` passed by `viewer.js`) read `fillMode`; both move (§14.6). *Corrected 2026-12-10, VIEW-DK-DESIGN-FIX
+(B1, M1, m1, m2)*: this said "`[c]` when D = 1; else `wantFrom`'s nearest set when K = 0; else `windowOrder`'s" and "No
+other code reads `fillMode` or `keepAhead`."; unclamped, the window preset reordered and cut the decode part wherever
+the series fits its window, and `[c]` left no keep part whatever K.
 
 **K's unit.** Today the keep part runs "as far as G·T bytes" (`downloader.js` `serveKeep`: `goodput × KEEP_MS ÷ mean
 frame bytes`, T = 10 s, §12.3 *A*, assumed). K is therefore a frame count **capped by T of the link**: the keep part
@@ -1162,8 +1181,10 @@ fetches at most K frames and at most what the measured goodput carries in T. The
 cap turns into exactly today's G·T (D). Two consequences, both from the code (D):
 
 * the cap needs a timed run (`goodput` is measured only in `fillHandlers`, on fill runs). On demand at g = 1 asks
-  frame by frame (a run needs `askDepth`, 4, ascending), so **D = 1 with K > 0 at g = 1 keeps nothing**; at g = 8 the
-  widened group is a run and the cap is measured. A low-data preset with a small K needs goodput timed from asks
+  frame by frame (a run needs `askDepth`, 4, ascending), so **D = 1 with K > 0 at g = 1 keeps nothing**: the keep
+  order is there (63 frames of `n` 64, `dk-exact.txt`), but `goodput` starts at 0 and the cap's slice is empty; at
+  g = 8 the widened group is a run and the cap is measured (57 frames kept in order at `n` 64). *Corrected 2026-12-10, VIEW-DK-DESIGN-FIX (M1)*:
+  the keep order was empty at D = 1 before the branch of §14.2 carried it; this sentence said only "keeps nothing". A low-data preset with a small K needs goodput timed from asks
   too, or the cap waived below some K; not designed further until that preset is chosen;
 * the lab's *fill to the series' end* (K = n with no cap) is the cap lifted, `T = ∞`: a lab setting (§13.4's key),
   not a product preset.
@@ -1178,13 +1199,15 @@ to `{ decode, keep }` and hands those to `View`; the view worker, the store and 
 | `default` | the memory window | 0 | no switch | the nearest frames decoded, a turn or cine from memory (§13.2) |
 | `on-demand` | 1 | 0 | `?fill=0` | the least data: only what is shown (§13.2: ×0.38–0.65 on J cells) |
 | `low-data` | 1 | 0, or small (O6) | none: the owner's, a user's choice | as `on-demand` at K = 0, the same numbers under the user's name |
-| `window` | the memory window | n (capped by T) | `?window=v0` | a far jump into what is kept, while the link is busy (J3 ×0.73 LTE, ×0.57 LOSS) |
+| `window` | the memory window | n − D, 0 when the window holds the series (capped by T) | `?window=v0` | a far jump into what is kept, while the link is busy (J3 ×0.73 LTE, ×0.57 LOSS) |
 | `fill` (lab) | the memory window | n, cap lifted | none | the series held whole, coded past the window: **new**, never run |
 
 `low-data` at K = 0 is `on-demand`: two names for one pair, kept apart only if the owner wants the product to say
 *low data* and the lab *on demand*; else one row. Of the window's two refusals, one stays on the numbers: K > 0 under a
 level series (`viewer.js` `delivered`, not built). The other goes: K > 0 with D = 1, refused today ("window v0 needs
-the fill"), is allowed, and keeps nothing at g = 1 (§14.2).
+the fill"), is allowed: the order carries the keep part after `[c]` (§14.2), which keeps nothing at g = 1 until
+goodput is timed from asks (O6). *Corrected 2026-12-10, VIEW-DK-DESIGN-FIX (B1, M1)*: the window's K read "n (capped by T)", unclamped; and
+this said "is allowed, and keeps nothing at g = 1 (§14.2)", while `[c]` left no keep part at any g.
 
 ### 14.4 · From the want to the wire
 
@@ -1232,7 +1255,8 @@ From §13.5's list (counted there at `71a3c6d7e`; the client is unchanged at `62
 | what | change | size (D, approximate) |
 | --- | --- | --- |
 | the presets file, beside `controller.js` | new: the table above, one function from a name to `{ decode, keep }` | ~15 lines, one test file |
-| `controller.js` | `fillMode`, `keepAhead` → `decode`, `keep`; `#parts` the one `order` of §14.2; `#have`, `#fillSize`, the `fillMs` guard on D | ~25 lines edited |
+| `controller.js` | `fillMode`, `keepAhead` → `decode`, `keep`; `#parts` the one `order` of §14.2, K clamped to n − D; `#have`, `#fillSize`, the `fillMs` guard on D; `#have`'s `!fillMode` → wholes keyed on D = 1 | ~25 lines edited |
+| `lab/viewer/hooks.js` | `run({ fillMode })` takes `decode`; its end condition `!fillMode && progress().have` keyed on D = 1 | ~2 lines |
 | `viewer.js` | `fillMode`, `keepAhead`, `show(0)`'s guard, the refusal, `firstWant`, the status line read the preset | ~15 lines edited |
 | `view.js`, `view-worker.js` | the two fields passed renamed | ~4 lines |
 | `consumer.js`, `downloader.js` | `keepAhead` key → `keep`; `serveKeep`'s slice `min(K, G·T)` | ~6 lines |
@@ -1245,6 +1269,10 @@ Two behaviours of the page that follow on-demand today and must still follow D =
 `if (!fillMode)`, there since the viewer's first commit `43b2bfb77`, its reason not written: kept under D = 1 until
 the trace test shows it redundant), and the status line's *on demand* where *filling* would be wrong. `fillMs`
 stays "the decode part held", so `on-demand`'s report gains a `fillMs` it lacked (D = one group): a lab field, said.
+**Which guard keys on D = 1** (n1): `#have`'s count of wholes, which the status line and `progress` show, and
+`hooks.js`'s end condition with it, so the status line and the lab's end stay exact; `show(0)` and the status line's
+*on demand* as above. None keys on K. *Corrected 2026-12-10, VIEW-DK-DESIGN-FIX (m2, n1)*: the table had no `hooks.js` row and named
+`#have` without its D = 1 branch.
 
 ### 14.7 · Owed before the default moves, each rule written first
 
@@ -1279,6 +1307,7 @@ moving the **default's numbers or shape**:
 ### 14.8 · Where it holds
 
 Read from the code only; the one derivation runs the release's own `wantFrom` and `windowOrder` on synthetic inputs
-(n 50, 64, 250; g 1, 8; w 1, 16, 20, 50, 120), not on a session. Every number quoted is §13's, with its fixtures (two
+(n 50, 64, 250; g 1, 8; w 1, 16, 20, 50, 120), not on a session; the fix's, `dk-exact.mjs`, the review's 5 472 (n 1 to
+250, w 1 to 300, four reader places, still and both ways, with and without a last-want group), not on a session either. Every number quoted is §13's, with its fixtures (two
 DBT volumes and two clips, one cloud container, software decode, the userspace relay; no phone, no radio, no
 Firefox). Nothing here was timed.
