@@ -949,7 +949,9 @@ can be put on a faster lane than the download-ahead traffic. This release's view
 
 *Written 2026-12-10 by row MODES-ONE-WINDOW (`claude/work-ledger:docs/queue-client-2026-12-09.md`), at the owner's ask
 of 12-10: "one window approach in place of fill mode and on demand, if it is no worse on every metric we care about".
-**A decision page: nothing built, nothing run.** Labels as §1: (M) measured and cited, (D) derived from cited rows,
+**A decision page: nothing built, nothing run.** Corrected in place 2026-12-10 by MODES-ONE-WINDOW-FIX on
+MODES-ONE-WINDOW-REVIEW's two blockers and two minors (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-REVIEW.md`); each
+correction is dated where it stands and keeps the old text. The answer, no, did not change. Labels as §1: (M) measured and cited, (D) derived from cited rows,
 (T) theory, (N) not measured. Code read at `claude/release-v0` `71a3c6d7e`. The three are named as in code: **P** the
 default (the fill of the memory window, `wantFrom`), **F** on demand (`?fill=0`), **V** the window (`?window=v0`,
 keep-ahead, §12).*
@@ -957,15 +959,22 @@ keep-ahead, §12).*
 ### 13.1 · The answer, short
 
 **No: not as built, and not as one setting.** V is worse than P past tolerance on a far jump during the download
-(×3.51 LTE, ×4.59 LOSS), on single-frame reading and on the exact press (M, below); F is worse than P on a turn and in
-cine but better on single-frame reading under loss, on later jumps and on data (M). No one of the three is no worse on
+(×3.51 LTE, ×4.59 LOSS), on a far jump into a series it holds whole (`dbts_c1-q8-g8-cut`: J1 and J2, ×1.08–2.14), on single-frame
+reading and on the exact press (M, below); F is worse than P on a turn and in cine but better on single-frame reading
+under loss, on later jumps (timed on another clock than P's, §13.2) and on data (M). *Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B1, m2)*: this
+did not name the held series' jump, and said "on later jumps" without the clock caveat. No one of the three is no worse on
 every metric, and no single setting can be: every byte fetched ahead is a byte on demand saves, and every frame not
 fetched ahead is a round trip when the reader turns (D, from §13.3's two data rows and MODES-ONE-RUN's turn).
 
 **What can be one is the mechanism.** In code the three are already one order cut twice (§12.1): a decode count D and
 a keep budget K. P is D = the memory window, K = 0; V is the same D with K = G·T; F is D = the reader's frame, K = 0;
-"the fill" is any setting whose cut reaches the series' end, which for every series that fits its memory window
-(`dbts_a1`, both clips, `dbts_c1-q8-g8-cut`) P already does, V runs P's path there (§12.13). So the switches can go
+"the fill" is any setting whose cut reaches the series' end, which P already does for every series that fits its
+memory window (`dbts_a1`, both clips, `dbts_c1-q8-g8-cut`). V runs P's path only on `dbts_a1` and the clips (§12.13).
+On `dbts_c1-q8-g8-cut` V's keep part runs, the frame jumped to is read from the cache, and V was slower with the series
+held by both arms: J1 ×1.57 LTE, ×2.14 LOSS; J2 ×1.89 LTE, ×1.08 LOSS (M, §12.14). So holding the series whole does not
+make V into P. *Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B1)*: this said "which for every series that fits its memory window (`dbts_a1`, both
+clips, `dbts_c1-q8-g8-cut`) P already does, V runs P's path there (§12.13)"; §12.13 names only `dbts_a1` and the
+clips, and §12.14 timed V's keep part on `dbts_c1`. So the switches can go
 and the behaviours stay as two numbers (T); which numbers are the product's default is the decision, and it waits on
 the wire (§13.4) and on the measurements of §13.6.
 
@@ -981,22 +990,24 @@ frame 0 shown, P's and V's at the decode part's fill**, so F's jumps there are n
 
 | metric | V (the window) against P | F (on demand) against P | source |
 | --- | --- | --- | --- |
-| first picture | tie, every cell, LTE and LOSS ×0.98–1.05 | tie; CLEAN better in two cells (×0.92 J1; `g1` RT −77 ms) | M: §12.14; one-mode.md §Results |
+| first picture | tie on LTE and LOSS, ×0.98–1.05; CLEAN J3 ×0.93 better (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m2)*: this said "tie, every cell") | tie; CLEAN better in two cells (×0.92 J1; `g1` RT −77 ms) | M: §12.14; one-mode.md §Results |
 | far jump during the download (J1, frame 49 at 0.5 s) | **×3.51** LTE, **×4.59** LOSS, CLEAN ×0.89; `dbts_c1` ×1.57 LTE, ×2.14 LOSS | LTE ×0.95 tie, **×3.00** LOSS, CLEAN ×1.10 | M: summary J1 |
 | jump into what V keeps (J3, frame 20 at 2 s) | **×0.73** LTE, **×0.57** LOSS, CLEAN ×1.09 | ×0.82 LTE, **×1.59** LOSS, ×0.72 CLEAN | M: summary J3 |
-| far jump later (J2, at 15 s) | ×1.06 LTE, ×1.41 LOSS, CLEAN ×0.92 | ×0.74 LTE, ×0.72 LOSS, ×0.66 CLEAN | M: summary J2 |
+| far jump later (J2, at 15 s) | **×1.06** LTE (worse past its ±5.4 % tolerance), **×1.41** LOSS, CLEAN ×0.92; `dbts_c1`, the series held, **×1.89** LTE, **×1.08** LOSS (worse past ±7.7 %) (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B1)*: this gave `dbts_b1` only, LTE unflagged) | ×0.74 LTE, ×0.72 LOSS, ×0.66 CLEAN | M: summary J2 |
 | reading through, turning, bursts (`g1`) | worse: R +388 ms LTE, B ×1.30 LTE, ×1.29 CLEAN, T ×1.17 CLEAN | LTE: T ×2.95, R 8 more slices passed; LOSS: R ×0.84, T ×0.89, B ×0.63 (better) | M: one-mode.md |
-| the same (`g8`) | tie, every cell | T ×2.62 LTE (re-run: +615 ms, unresolved); R better, ×0.88 LTE, ×0.92 CLEAN | M: one-mode.md, §HEAD-FIRST |
+| the same (`g8`) | tie, every cell | T ×2.62 LTE (re-run: +615 ms, unresolved), T ×1.23 CLEAN worse (+316 ms); R better, ×0.88 LTE, ×0.92 CLEAN (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m2)*: CLEAN's T was left out) | M: one-mode.md, §HEAD-FIRST |
 | cine (long clip) | tie (CLEAN, the only form run) | 30–35 of 250 frames skipped on LTE and LOSS (P 0–1) | M: one-mode.md |
-| the scroll, one step a frame | ×1.13–1.19 slower on CLEAN and LTE; LOSS forward ×0.92 | not run | M: §12.14 S |
+| the scroll, one step a frame | ×1.13–1.19 slower on CLEAN and LTE; LOSS forward ×0.92, back ×1.09 worse (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m2)*: LOSS back was left out); `dbts_c1` LTE a tie | not run | M: §12.14 S |
 | the whole series' time | the decode part's fill ties on LTE and LOSS, ×1.08–1.16 slower on CLEAN; the time to hold the whole of `dbts_b1`'s view **not read** | the series is never fetched unless read through | M (fill); N (whole) |
 | memory | the same 256 MiB decoded cap (`VIEW_MEMORY`); plus the coded cache, on disk (OPFS) or at most 256 MiB in memory where OPFS refuses (`cache.js` `MEMORY_BYTES`) | at most the same cap, holding what was asked | T, from code; **N**: no run read a heap |
 | data used (relay packets, a proxy) | ×1.01–1.94 on `dbts_b1` J cells; ×0.98–1.25 on reading; ×1.09–3.14 on the exact press | ×0.38–0.65 on J cells; ×0.63–1.02 on reading; ×0.50 on the exact press (LTE, CLEAN) | M |
 | the exact frame (X, the lossless press, `g8`) | ×1.08 LTE, **×3.75** CLEAN, LOSS unresolved (the keep part has no pause) | tie on all three forms | M: one-mode.md |
 
-Read across (D): V regresses past tolerance on the far jump, the later jump on LOSS, single-frame reading, the scroll,
-CLEAN's fill and the exact press, and gains only where it holds the frame jumped to
-while the link is still busy (J3 on LTE and LOSS). F trades: worse on a turn and cine on slow links, better on data and
+Read across (D): V regresses past tolerance on the far jump, the later jump (LTE and LOSS, both series),
+single-frame reading, the scroll, CLEAN's fill and the exact press, and gains only where it holds the frame jumped to
+while the link is still busy (J3 on LTE and LOSS). Where the series is held whole by both arms (`dbts_c1`), V still
+costs every jump it was timed on, ×1.08–2.14: the frame read back from the cache was the slower way (§12.14, measured,
+not diagnosed). *Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B1)*: this named "the later jump on LOSS" only, and said nothing of the held series. F trades: worse on a turn and cine on slow links, better on data and
 on lossy single-frame reading. The MODES-ONE-RUN verdict stands as written: "removal not proposed" for F, "stays off"
 for V.
 
@@ -1023,7 +1034,9 @@ the first owed cell (§13.6, O1).
 The lab reads "the fill" as a time (`fillMs`, the series held). In the window it is the case where the cut reaches
 the series' end, series bytes ≤ G·T (§12.3), or D ≥ n. So the lab's fill is a setting of D or K (a `?opts` key under
 the typed configuration, the lab's alone), not a mode, and `fillMs` stays defined as the time the decode part is held,
-which is what the status line and `progress` report today (T). The browser checks that use F as a lever, one frame asked
+which is what the status line and `progress` report today (T). That setting is P's way of holding the series (K = 0,
+the frame jumped to asked of the wire), not V's: with the series held, V's cache read cost the jump on `dbts_c1` (§13.1).
+*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B1)*: this did not say which way the setting holds the series. The browser checks that use F as a lever, one frame asked
 and nothing else (the restart checks, the strip's reopen), would take D = one group, K = 0 from the same key (T).
 
 ### 13.5 · What goes if both modes go
@@ -1033,13 +1046,13 @@ stays**: keep-ahead's ~95 product lines and ~260 test lines (MODES-ONE's count, 
 
 | what | where | size |
 | --- | --- | --- |
-| `?fill=0` and `fillMode` | `viewer.js` (`fillMode`, `show(0)` on open, the report's `fill`, the hooks' `fillMode`, the refusal with `?window=v0`, `firstWant`, the status line's *filling* / *on demand*); `controller.js` (`#fillMode`, `wantFrom`'s first line, the `fillMs` guard, `#have`'s branch); `view.js`, `view-worker.js` (the field passed) | 19 lines name it; ~8 deleted, the rest edited |
+| `?fill=0` and `fillMode` | `viewer.js` (`fillMode`, `show(0)` on open, the report's `fill`, the hooks' `fillMode`, the refusal with `?window=v0`, `firstWant`, the status line's *filling* / *on demand*); `controller.js` (`#fillMode`, `wantFrom`'s first line, the `fillMs` guard, `#have`'s branch); `view.js`, `view-worker.js` (the field passed) | 20 product lines name it (`git grep` in `client/` at `71a3c6d7e`; the review counted 21 with another scope); about 6 deleted, the rest edited (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m1)*: this said 19 and ~8) |
 | the fill's own order | `controller.js` `wantFrom` and `nearestGroups`, replaced by `windowOrder`; `#parts`' branch, `#fillSize` | ~25 lines |
 | `?window=v0` and `keepAhead` as a switch | `viewer.js` (the switch, its two refusals, the report's `window`, `startOf`'s `keepAhead` and `firstWant` branch); `controller.js` `#keepAhead`; `consumer.js`'s `keepAhead` key; `downloader.js`'s two `cfg.keepAhead` guards | ~15 lines |
-| unit tests | `controller.test.mjs` (10 `fillMode` uses: 5 tests run on demand to test other things and are rewritten, not deleted; 4 fill-window tests re-aimed at `windowOrder`); `view.test.mjs` 4, `view-worker`, `window`, `depth-cut` tests 1 each | ~20 tests touched |
-| browser checks | `check.mjs` (the reopen on demand under `?strip=1`, the restart on demand), `demo-check.mjs` (its on-demand pass, `ON_DEMAND`), `series-check.mjs` (the restart), `level-check.mjs` (`&window=v0`), `run_check.sh` (the strip under the three) | 5 files; the lever they need moves to §13.4's key |
-| docs | `client/README.md` (16 lines), `docs/defaults.md` (`?fill`, `?window` rows), `docs/glossary.md` (*keep-ahead*, the status line's *on demand*), `docs/ARCHITECTURE.md` §An open page follows a server restart, `docs/design/api-v0.md` (the switch list, D3), this page's §12 status | 6 files |
-| lab cells | `lab/window-v0` (arms F and V), `lab/modes` (on `claude/modes-one`), `lab/viewer/*.sh`, `lab/demo-metrics/fill.sh`, `lab/window-strip/time.mjs`, `lab/page-open/order-trace.mjs`, `lab/av1/delivery/*`, `lab/proposals/*`, `lab/cert-swap/swap.sh`, `lab/decode-bench/netrules/run.sh` | 18 files pass a switch; their rows stay as history, their scripts take the key |
+| unit tests | `controller.test.mjs` (10 `fillMode` uses: 5 tests run on demand to test other things and are rewritten, not deleted; 3 `wantFrom` tests re-aimed at `windowOrder`); `view.test.mjs` 4, `view-worker`, `window`, `depth-cut` tests 1 each; `client/transport/downloader.test.mjs`'s keep-ahead block (11 `keepAhead` uses, `keepAheadWorld`) | ~20 tests touched, plus the keep-ahead block (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m1)*: this said 4 fill-window tests and left out the downloader's block) |
+| browser checks | `check.mjs` (the reopen on demand under `?strip=1`, the restart on demand), `demo-check.mjs` (its on-demand pass, `ON_DEMAND`), `series-check.mjs` (the restart), `level-check.mjs` (`&window=v0`), `run_check.sh` (the strip under the three); `check.mjs`'s own `--fill` and `--window` flags; `crafted.mjs` 143 and 147 (the "window v0 needs the fill" refusal rows, run by `scripts/gate.sh`) and 81 (`fill: "0"`) | 6 files; the lever they need moves to §13.4's key (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m1)*: this said 5 files and left out `crafted.mjs` and `check.mjs`'s flags) |
+| docs | `client/README.md` (16 lines), `docs/defaults.md` (`?fill`, `?window` rows), `docs/glossary.md` (*keep-ahead*, the status line's *on demand*), `docs/ARCHITECTURE.md` §An open page follows a server restart, `docs/design/api-v0.md` (the switch list, D3, `startOf`'s keys), this page's §12 status; `README.md` (3 places), `docs/design/client.md` §Window v0, `docs/ARCHITECTURE.md`'s worker `start {…, fillMode, keepAhead, …}` | 8 files (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m1)*: this said 6 and left out the README, `client.md` and the worker's `start` line) |
+| lab cells | `lab/window-v0` (arms F and V), `lab/modes` (on `claude/modes-one`), `lab/viewer/*.sh`, `lab/demo-metrics/fill.sh`, `lab/window-strip/time.mjs`, `lab/page-open/order-trace.mjs`, `lab/av1/delivery/*`, `lab/proposals/*`, `lab/cert-swap/swap.sh`, `lab/decode-bench/netrules/run.sh`; `lab/viewer/levers.js`, `levers.test.mjs` (run by the gate), `hooks.js` (`fillMode`), `check-page.js` (`onDemand`); the report's `fill` and `window` fields (`viewer.js` 204–205) and the summaries that read them (`lab/proposals/p2_summary.py`, `r2_summary.py`) | 18 files pass a switch, 4 more read it, 2 summaries read the report's fields; their rows stay as history, their scripts take the key (*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (m1)*: the last three groups were left out) |
 | **to build** | keep-ahead under a level series (refused today, `viewer.js` `delivered`); a pause of the keep part on the exact press (X ×3.75 CLEAN) | not sized |
 
 The server changes for neither mode: the downloader never branches on `fillMode`, and the keep part is ordinary
@@ -1050,14 +1063,24 @@ The server changes for neither mode: the downloader never branches on `fillMode`
 * **O0, the owner's: does data used count against F?** If yes, no window setting with K > 0 can pass against F (§13.1),
   and the question becomes whether F's default use (a metered link) is a product setting or a lab one.
 * **O1, V on ranked streams.** Arms P (today's wire), AA, V on PR 473's wire, P on PR 473's wire, F; cells J1, J2, J3, S
-  and MODES-ONE-RUN's R, T, B, C, X; `dbts_b1-q8-g1`, `-g8`, the long clip; relay CLEAN, LTE, LOSS, DEEP18, and the lab
-  host's forms N and L. **Rule**: V replaces P and F only if, on every cell and form, its median is no worse than the
-  better of P and F beyond the larger of 30 ms, 5 % and the A/A spread (data excepted if O0 says so); else nothing moves.
+  and MODES-ONE-RUN's R, T, B, C; `dbts_b1-q8-g1`, `-g8`, `dbts_c1-q8-g8-cut` (the held series), the long clip; relay
+  CLEAN, LTE, LOSS, DEEP18, and the lab host's forms N and L. **Every arm's jump is issued at the same time after frame 0
+  is shown** (the one event all three arms have; §12.14 started F's clock there and P's and V's at the decode part's
+  fill), so the J cells compare like for like. **X is left out**: the keep part has no pause on the exact press (§13.5,
+  *to build*), so V would fail X by construction, as MODES-ONE-RUN's ×3.75 on CLEAN did; X joins O1 as its own cell once
+  that pause is built, under the same rule. **Rule**: V replaces P and F on the cells and forms O1 ran, X apart, only if
+  on each its median is no worse than the better of P and F beyond the larger of 30 ms, 5 % and the A/A spread (data
+  excepted if O0 says so); else nothing moves. Until X passes, `?fill=0` and P's way stay for the exact press.
+  *Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B2)*: this listed X among O1's cells, did not align F's clock, and left out `dbts_c1`.
 * **O2, memory.** The same arms on `dbts_b1` exact, the heap (`performance.measureUserAgentSpecificMemory`) and the
   cache's bytes read at the end of each cell. **Rule**: V's decoded bytes ≤ P's; its coded bytes ≤ G·T + one group;
   either broken refuses V.
-* **O3, the window at F's setting.** D = one group, K = 0, against F on the cells F won (`g1` LOSS R, T, B; `g1` CLEAN
-  B). **Rule**: a tie within tolerance on each lets `?fill=0` go as a switch and stay as a setting; a regression keeps it.
+* **O3, the window at F's setting.** D = one group, K = 0, against F on every cell where F beat P in §13.2: `g1` LOSS
+  R, T, B; `g1` CLEAN B; `g8` R on LTE and CLEAN; J2 on LTE, LOSS and CLEAN; J3 on LTE and CLEAN; CLEAN's first picture
+  (J1, `g1` RT); and the long clip's cine on CLEAN (one-mode.md: 2 frames better). The J cells on O1's aligned clock.
+  **Rule**: a tie within tolerance on every one of these lets `?fill=0` go as a switch and stay as a setting; a
+  regression on any keeps the switch. *Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B2)*: this listed four of F's wins (`g1` LOSS R, T, B; `g1` CLEAN B),
+  so a pass would have licensed the removal on cells it never ran.
 * **O4, HEAD-FIRST-AGAINST-P's owed cell** (the long clip's cine on CLEAN, `claude/modes-one` `6de386331` `lab/modes/run.mjs`'s header) as written.
 
 ### 13.7 · Where it holds
@@ -1072,7 +1095,9 @@ timed older trees (`d15ef333c`, `972b5fe3b`) than the release read here; the pat
 
 You asked whether one window could replace "fill" and "on demand" without being worse anywhere. On what we have
 measured, no. The download-ahead window makes a far jump three to five times slower on mobile-like links while it is
-still downloading, because the frames sent ahead sit in front of the one you asked for. On demand is slower when you
+still downloading, because the frames sent ahead sit in front of the one you asked for. Even on a volume small enough
+to be held whole, the window made a far jump 1.1 to 2.1 times slower, because it read the frame back from its own cache.
+*Corrected 2026-12-10, MODES-ONE-WINDOW-FIX (B1): the last sentence added; this paragraph did not say it.* On demand is slower when you
 turn back or play a clip, but it uses half the data and is faster on lossy links for single-slice volumes. Since
 fetching ahead always costs data and not fetching ahead always costs a wait, no single behaviour wins on both. The code,
 though, is already one mechanism with two numbers (how much to decode, how much to fetch ahead), so the two switches can
