@@ -533,7 +533,7 @@ the sources give, before any row:
 
 **Correction, K2 (2026-12-10, H2-ARM-DESIGN-FIX, B1; the cell, its predictions and the text above kept).** The stall
 predictions assumed the sixteen responses on the wire side by side. In this nginx they are not, in either protocol (sources
-quoted in `docs/queue/H2-ARM-DESIGN-REVIEW/sources.txt` and `docs/queue/H2-ARM-DESIGN-FIX/sources.txt`, nginx release-1.29.0):
+quoted in `claude/work-ledger:docs/queue/H2-ARM-DESIGN-REVIEW/sources.txt` and `claude/work-ledger:docs/queue/H2-ARM-DESIGN-FIX/sources.txt`, nginx release-1.29.0):
 
 * *HTTP/3 (S).* A stream's buffered body becomes one STREAM frame put at the tail of the send queue (`ngx_quic_stream_flush`
   → `ngx_quic_queue_frame`: `ngx_queue_insert_tail(&ctx->frames, &frame->queue);`), up to `http3_stream_buffer_size` (4m in
