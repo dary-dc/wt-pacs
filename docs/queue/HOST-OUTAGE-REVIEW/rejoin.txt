@@ -1,0 +1,12 @@
+b2 0 300 s applied-cut_at=181 R-applied=300.1s round 8 exit 1 haveBefore 3 have 4 gap 1796924923421..1796924923923 rel applied -0.45..0.06 covers resume-R=None visit end - applied=53.3s err
+b2 1 3 s applied-cut_at=104 R-applied=3.1s round 11 exit 0 haveBefore 5 have 15 gap 1796925250807..1796925256696 rel applied -0.25..5.64 covers resume-R=2.539 visit end - applied=8.5s fill=11727
+b2 2 5 s applied-cut_at=78 R-applied=5.1s round 12 exit 0 haveBefore 4 have 15 gap 1796925264276..1796925271975 rel applied 0.02..7.72 covers resume-R=2.595 visit end - applied=11.7s fill=14851
+b2 3 3 s applied-cut_at=106 R-applied=3.1s round 34 exit 0 haveBefore 5 have 15 gap 1796925473988..1796925478958 rel applied 0.12..5.09 covers resume-R=1.999 visit end - applied=8.3s fill=11414
+b2 4 60 s applied-cut_at=96 R-applied=60.1s round 57 exit 1 haveBefore 3 have 4 gap 1796925682924..1796925683465 rel applied -0.64..-0.10 covers resume-R=None visit end - applied=53.2s err
+b2 5 300 s applied-cut_at=166 R-applied=300.1s round 58 exit 1 haveBefore 4 have 5 gap 1796925752474..1796925753163 rel applied -0.57..0.12 covers resume-R=None visit end - applied=53.2s err
+a4 0 3 s applied-cut_at=614 R-applied=3.1s round 0 exit 0 haveBefore 5 have 15 gap 1796929874655..1796929880362 rel applied -0.11..5.60 covers resume-R=2.501 visit end - applied=9.4s fill=13033
+a4 1 300 s applied-cut_at=84 R-applied=300.1s round 1 exit 1 haveBefore 3 have 5 gap 1796929887808..1796929888433 rel applied -0.76..-0.13 covers resume-R=None visit end - applied=53.3s err
+a4 2 5 s applied-cut_at=87 R-applied=5.1s round 4 exit 0 haveBefore 5 have 15 gap 1796930214578..1796930222360 rel applied 0.02..7.80 covers resume-R=2.703 visit end - applied=10.9s fill=14036
+a4 3 60 s applied-cut_at=168 R-applied=60.1s round 5 exit 1 haveBefore 3 have 5 gap 1796930228984..1796930229579 rel applied -0.86..-0.27 covers resume-R=None visit end - applied=53.1s err
+a4 4 60 s applied-cut_at=90 R-applied=60.1s round 6 exit 1 haveBefore 3 have 5 gap 1796930298153..1796930298557 rel applied -0.82..-0.41 covers resume-R=None visit end - applied=53.3s err
+a4 5 5 s applied-cut_at=219 R-applied=5.2s round 7 exit 0 haveBefore 5 have 15 gap 1796930364256..1796930372297 rel applied -0.23..7.81 covers resume-R=2.641 visit end - applied=10.5s fill=13793
