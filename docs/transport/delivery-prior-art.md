@@ -868,7 +868,7 @@ and the arms plan, so the two first-group builds share one harness; nothing time
   for the transport files, now holds each series' file (`{"<id>": {"wt_url", "ws_url"}}`), not its `wt_url` alone.
 * **Tested**: `h3.test.mjs` (H2's protocol rule, the cells' arms and shapes) and `h3_read_test.py` (WS and H2 against W of the
   round on every reading, C2a5's wider floor, T1's own C1f floor), in the gate; 11 mutants killed
-  (`claude/work-ledger:docs/queue/TCP-WAYS-BUILD/mutants.txt`).
+  (`claude/work-ledger:docs/queue/TCP-WAYS-BUILD/mutants.txt`); the gate's lab, budget and link steps pass, the whole gate not run here (no WASM toolchain).
 * **Checked on loopback** (2026-12-10; Chromium 158.0.8127.88, Playwright 1.63.0; this tree's `series-server --websocket` on
   TCP and UDP 4433 over a synthetic 48-frame series, 150-244 kB a frame, random bytes; a Node HTTP/2 server standing in for
   S's TCP 4434; a self-signed certificate passed by its SPKI): T0 and T2, 3 rounds, 21 checks, none void, every frame on its
