@@ -395,6 +395,174 @@ about 53 Mbit/s or outside the runners' regions; an ask during a running fill; s
 on a phone (its decode is the runner's software one). The runner is a GitHub-hosted `ubuntu-24.04` (4 vCPU, `rmem_max`
 1 MiB, software decode), Chromium `141.0.7390.37`; the host two vCPUs and about 1 GB, both servers on it at once.
 
+#### 8.1.1 · Arm H: the same nginx over HTTP/2 on TCP, under two controllers (protocol, 2026-12-10)
+
+*Pre-registered 2026-12-10 by the session that wrote it (H2-ARM-DESIGN), which builds and runs none of it (H2-ARM-BUILD,
+H2-ARM-RUN). The owner, 2026-12-10: an HTTP/2 control beside HTTP/3, which also checks the setup; every arm's controller
+stated from its source; each stack run at its best as well as its default. Nothing here is measured; every prediction is
+**theory**, every host estimate **derived**.* The harness page, the fresh context a check, the ready transport before every
+clock but the cold cell's, the delivery boundary, the content and the void rules are §8.1's, unchanged. Arm H's client is
+§8.2's H2 (TCP-WAYS-BUILD, `claude/tcp-ways`: a second Chromium with `--disable-quic`, every request's `nextHopProtocol`
+`h2` or void); this protocol adds the controller it sends with, the link profiles it runs under and the readings that tell
+HTTP/2 from HTTP/3.
+
+**The arms and their controllers**, each from its source:
+
+| arm | stack | controller, default | at its best | pacing |
+| --- | --- | --- | --- | --- |
+| **W** | the product, quinn-proto 0.11.19 over UDP 4433 | `cubic-restart`: quinn's Cubic that "restarts slow start after a silence instead of halving" (`server/src/transport/tuning.rs`, `restart.rs`) | `bbr`: "quinn's BBR is a port of quiche's BBRv1, not BBRv3." (`tuning.rs`), the product's own flag `--congestion bbr`, which the relay found 12-19× faster under 1-3 % loss ([`transport-conclusions.md`](transport-conclusions.md)) | quinn paces (§8.1 *Why nginx*) |
+| **S** | nginx 1.29 QUIC, UDP 4434, §8.1's tuned config | CUBIC, its only one ("Feature: CUBIC congestion control in QUIC connections", §8.1); no directive chooses another | §8.1's tuned config (`http3_stream_buffer_size 4m`, `quic_gso on`); its default is **S-stock**, the same server with neither line | none (§8.1) |
+| **H** | the same nginx, the same files and certificate, over its `listen 4434 ssl; http2 on;` (§8.1's config, nothing added), kernel TCP | the host's `net.ipv4.tcp_congestion_control`, read by the job (`lab/host/h3.py`'s `KERNEL_TCP`); **cubic expected** (Linux's `tcp_cubic.c`, whose HyStart is on by default: `static int hystart __read_mostly = 1;`, v6.8), not read here; nginx sets none: its `listen` takes `fastopen`, `backlog`, `rcvbuf`, `sndbuf`, `so_keepalive` and others, no controller (nginx.org `ngx_http_core_module`, read 2026-12-10) | **BBR** for the runner's address only, by a route (below) | cubic: only if the root qdisc is `fq`, which paces each flow at the rate TCP sets ("200 % of current rate" in slow start, "120 %" after, `tcp_input.c` `tcp_update_pacing_rate`, v6.8); under any profile the helper's tree is the root, so none. BBR: always, "with the fq qdisc ... otherwise TCP stack falls back to an internal pacing using one high resolution timer per TCP socket" (`tcp_bbr.c`, v6.8) |
+| **H′** | H again | the block's | — | — (the A/A arm) |
+
+*Like for like.* H's handshake is TCP and TLS 1.3, S's is QUIC's, by protocol; everything a setting can hold equal is: one
+server process and config, the same bytes, the same name and certificate, the same page connection warmed the same way. What
+cannot be held equal is named: H's initial window is 10 segments (`#define TCP_INIT_CWND 10`, `include/net/tcp.h`), about
+14.5 kB, against S's and W's 12 000 B; H's sender is the kernel (TSO, SACK, RACK) where S's is nginx in user space with GSO.
+
+**BBR for one route, never host-wide.** `ip route` "congctl lock NAME (Linux 3.20+ only) Sets a specific TCP congestion
+control algorithm only for a given destination. ... If the modifier lock is used, then an application is not allowed to
+overwrite the specified congestion control algorithm for that destination, thus it will be enforced/guaranteed to use the
+proposed algorithm." (`ip-route(8)`, man7.org, read 2026-12-10). A server's accepted connection takes it from the route to
+its peer: `u32 ca_key = dst_metric(dst, RTAX_CC_ALGO);` then `icsk->icsk_ca_ops = ca;`, "If no valid choice made yet,
+assign current system default ca." (`tcp_ca_openreq_child`, `net/ipv4/tcp_minisocks.c`, v6.8). So the job adds
+`<runner's IPv4>/32 via <the default gateway> dev <its device> congctl lock bbr` for the bbr blocks and removes it for the
+cubic blocks; W and S are UDP and untouched, the coordinator's SSH and every other peer keep the host's default. The module
+loads on first use only for a privileged caller (`if (!ca && capable(CAP_NET_ADMIN)) { ... request_module("tcp_%s", name);`,
+`tcp_cong.c`), and a route needs `CAP_NET_ADMIN` too, so the build adds one verb to the root-owned helper of
+[`../design/lab-host.md`](../design/lab-host.md) §10 (a route to one public unicast IPv4, `bbr` only, removed by the helper's
+deadline as a profile is), reinstalled by the coordinator from the reviewed commit; no new grant to `labrun`. The runner's
+address is the one nginx logs (`$remote_addr`) for the warm-up round; a run whose S and H requests come from more than one
+address stops, said so.
+
+**Blocks.** A controller is the host's state, so it switches on the host's clock in ABBA blocks, as HOST-ARMS switches
+server arms (`lab/host/arms.sh`: a switch log, the reader assigning each check to its block by the log and dropping any
+that overlap a switch). One switch moves both arms that have a choice: **cubic blocks** (W `cubic-restart`, H the host's
+default) and **bbr blocks** (W `--congestion bbr`, H the route); S is the same in every block, so S anchors every comparison
+across blocks. In `clean-40` two **stock blocks** add the defaults not otherwise run: nginx reloaded with S-stock's config
+(W `cubic-restart`, H the default, which is also H's default config).
+
+**Profiles**, PROFILES-OF-INTEREST's (`claude/profiles-of-interest`, [`../design/lab-host.md`](../design/lab-host.md) §10, its
+limits as PROFILES-OF-INTEREST-FIX leaves them), one a segment, applied by `link-profile.sh` for the segment's length; the
+filter takes source ports 443, 4433 and 4434, so every arm's server traffic, and H's TCP 4434 among it. **Core**, in this
+order: `clean-40`, `loss1-40`, `loss3-40`, `far-40`. **Extension**, in this order, while the host's time allows:
+`burst1-40`, `policer-10`, `deep-18`, none (the host's own path and qdisc). A segment is whole or not run.
+
+**Cells**, on `usb_cine` and `dbts_b1` as §8.1 places them; each reading on the client's clock:
+
+| cell | what | arms | readings |
+| --- | --- | --- | --- |
+| **K0** cold | a fresh context from `about:blank`, one GET of a 1 200 B file the job writes (`/h3/k0.bin`); W's dial | S, H; W's `new WebTransport` → `ready` beside, no verdict | the GET's `startTime` → `responseEnd` (Resource Timing), and its `connectStart` → `connectEnd` |
+| **K1** one response | C1f's: the 467 kB AV1 MP4 of `usb_cine` as one GET on the page's connection; W's fill of the same frames on a ready session | W, S, H, H′ | the ask → every frame in hand |
+| **K2** sixteen responses | `usb_cine`'s lossless frames 0-15 (about 77.6 kB each, 1.24 MB), sixteen GETs issued together on the page's connection, each body read as a stream and stamped per chunk; W's fill of the same frames | W, S, H | the ask → the last frame in hand; the **stall**: the summed time, inside the transfer, in which no byte of any of the sixteen reached the page for longer than half the segment's RTT |
+| **K3** the DBT fill | C2r's: `dbts_b1` frames 0-15, about 34 MB, one `Range` GET; W's fill | W, S, H | the ask → frame 15 in hand; frame 0 in hand |
+
+K3 runs in `clean-40`, `deep-18` and none only: a 34 MB fill under a loss-based controller at 1-3 % takes minutes (below).
+A check past 90 s is void, with that reason.
+
+**Setup checks**, the differences theory makes firm. A segment's readings count only when all of its checks pass; a check
+that fails voids the segment (or, for SC5, the run's bbr blocks), says which and why, and the run goes on.
+
+* **SC1, the protocol and the handshake's version.** §8.1's and §8.2's void rules (every S request `h3`, every H request
+  `h2`, on the page's connection after K0), and every H request logged by nginx with `$ssl_protocol` `TLSv1.3`.
+* **SC2, a cold connection one round trip longer for H.** QUIC: "A full 1-RTT handshake, in which the client is able to
+  send application data after one round trip" (RFC 9001 §2.1, **source**), so S's GET leaves after one round trip; H's after
+  two, TCP's SYN exchange then TLS 1.3's full handshake (RFC 8446 Figure 1, the client's Finished and first data in its
+  second flight), with neither TCP Fast Open (not set in the config) nor 0-RTT (§8.1). So K0's median of H − S over the
+  segment lies within 0.5-1.5 of the segment's RTT, the median `minrtt` of H's sockets (`ss -tin` on the host, sampled
+  every 200 ms by the job). Below 0.5: a connection reused or a round trip saved where none should be; above 1.5: a
+  handshake lost in most rounds; either voids the segment.
+* **SC3, the controller.** Every H socket on 4434 from the runner's address shows the block's controller in that sampling
+  (`cubic` or `bbr`); W's server shows the block's flag (the switch log's `ps`); `tcp_available_congestion_control` lists
+  `bbr` once the route is set.
+* **SC4, the profile binds.** The helper's `qdisc.txt` drop share over the segment within 0.5-2 % for `loss1-40` and
+  `burst1-40`, 2-4.5 % for `loss3-40`; H's `minrtt` at least 90 ms above `clean-40`'s in `far-40`; K3's H fill at 30-40
+  Mbit/s in `clean-40` (the profile, not the path's ~53 Mbit/s, is the bottleneck); K1's goodput at most 10 Mbit/s in
+  `policer-10`.
+* **SC5, BBR does not back off on random loss.** "The core algorithm does not react directly to packet losses or delays"
+  (`tcp_bbr.c`, v6.8), where CUBIC cuts its window on each loss event (RFC 9438 §4.6): in `loss3-40`, K1's H, bbr blocks
+  against cubic blocks (each ÷ S of its round), ×0.7 or lower. Otherwise the route did not take and the run's bbr blocks
+  are void.
+* **SC6, flow control does not bind H.** The H session's `SETTINGS_INITIAL_WINDOW_SIZE` and its connection window (the
+  runner's net log, `HTTP2_SESSION_SEND_SETTINGS` and `HTTP2_SESSION_UPDATE_RECV_WINDOW`), the host's `tcp_wmem` maximum and
+  the runner's `tcp_rmem` maximum each at least 2.6 MB, twice the largest product, 40 Mbit/s × 0.26 s (`far-40`, **derived**);
+  S's 4 MiB is (§8.1). If one is short, H's K1-K3 verdicts are void and the limit named.
+
+**HTTP/2 against HTTP/3, by profile.** The owner's expectation was "HTTP/3 slightly better clean, better under loss". What
+the sources give, before any row:
+
+* **Where the protocols differ.** The handshake (SC2): one round trip more for HTTP/2 on every new connection, 114-178 ms on
+  this path at rest, 214-261 ms in `far-40` (**derived**: the measured RTT plus the profile's 100 ms one way). And head-of-line
+  blocking across responses: "because the parallel nature of HTTP/2's multiplexing is not visible to TCP's loss recovery
+  mechanisms, a lost or reordered packet causes all active transactions to experience a stall regardless of whether that
+  transaction was directly impacted by the lost packet." (RFC 9114 §1.1); QUIC provides "reliable, in-order, per-stream
+  delivery" (§1.2). Within one response both are in order: HTTP/3 buys nothing there.
+* **Where they do not.** How fast a transfer goes, once open, is its controller's, and the controller is a setting of each
+  stack, not of either protocol: H takes CUBIC or BBR by a route, W either by a flag, S has CUBIC only. Under random loss
+  CUBIC cuts on every loss event and BBR does not (SC5's sources), so a comparison across controllers measures the
+  controller. The protocol comparison is H against S in cubic blocks; the controller's is each arm's bbr blocks against its
+  cubic blocks.
+* **So the expectation is corrected.** Clean: HTTP/3 is better by one round trip on a cold connection (firm) and by no
+  protocol reason on a warm one; the stacks differ (S's measured lead over W on transfers under a megabyte, cause
+  untested, §8.1), so H against S is a reading, not a prediction from protocol. Under loss: HTTP/3 is better only where
+  several responses share a connection, and there as **stalls** (K2's), whose cost to the whole transfer is about one round
+  trip per loss event that reaches the page, small beside a loss-bound transfer (below); for one response (K1, K3) the
+  protocol gives no difference. H under BBR can beat S under loss by its controller, which a reader must not take for the
+  protocol. Where UDP is blocked or throttled HTTP/2 is the only one: "Measurement studies have shown between 3% [Trammell16]
+  and 5% [Swett16] of networks block all UDP traffic, though there is little evidence of other forms of systematic
+  disadvantage to UDP traffic compared to TCP [Edeline16]." (RFC 9308 §2); this path passes UDP (§8.1's runs), so never
+  claimed here.
+* **Kernel TCP against user-space QUIC.** At these rates the stacks' CPU does not bind: the host's tool used 16-27 % of
+  its two CPUs sending up to 50 Mbit/s ([`evidence/host-ceiling.md`](evidence/host-ceiling.md), **measured**); the stacks'
+  loss recovery and slow start differ (the kernel's RACK and HyStart, nginx's own and not read), **untested**.
+
+Loss-bound times, for the host's budget: a loss-based sender's rate is about MSS ÷ RTT × 1.22 ÷ √p (Mathis et al., 1997;
+**theory**, Reno's, a floor for CUBIC), 0.94 Mbit/s at 1 % and 0.54 at 3 % at 150 ms (**derived**), so 34 MB would take 5-8
+minutes, 467 kB 4-7 s and 1.24 MB 10-18 s; slow start before the first loss shortens the small ones.
+
+**Predictions**, written now. H ÷ S is in cubic blocks; "bbr ÷ cubic" is an arm's bbr blocks against its cubic blocks,
+each check ÷ the S of its round:
+
+| profile | K0 H ÷ S | K1 H ÷ S | K2 H ÷ S: last frame; stall | K3 H ÷ S | H: bbr ÷ cubic (K1) | why |
+| --- | --- | --- | --- | --- | --- | --- |
+| `clean-40` | ×1.4-1.6 (SC2) | ×0.90-1.20 | ×0.90-1.15; both near 0 | ×0.95-1.10 | ×0.85-1.10 | one extra round trip over about two in K0; a warm transfer has no protocol difference, and 10 segments against 12 000 B is under a round trip; the cap binds K3 in both. **S-stock ÷ S** (stock blocks, each ÷ W of its round): K1 ×1.1-1.6, K2 ×0.95-1.15 (one stream credited 64 KiB a round trip, 3.5 Mbit/s at 150 ms, §8.1's derivation; sixteen streams 1 MiB a round trip) |
+| `loss1-40` | ×1.3-1.7 | ×0.80-1.25 | ×0.85-1.20; H's ×3 or more of S's | — | ×0.3-0.8 | both CUBIC, one response: their loss recovery alone; K2's stall is HOL, about one RTT a loss event for H, none for S while another stream is delivering |
+| `loss3-40` | ×1.3-1.8 | ×0.80-1.30 | ×0.85-1.25; H's ×3 or more of S's | — | ×0.15-0.6 (SC5: ×0.7 or lower) | as `loss1-40`, more loss events; a lost handshake packet costs either one a timeout |
+| `far-40` | ×1.3-1.5 | ×0.90-1.20 | ×0.90-1.15; both near 0 | — | ×0.85-1.10 | the extra round trip is 214-261 ms; slow start from 14.5 kB and from 12 000 B needs the same six round trips to 467 kB (**derived**) |
+| `burst1-40` | ×1.3-1.7 | ×0.80-1.25 | ×0.85-1.20; H's ×2 or more of S's | — | ×0.4-0.9 | `loss1-40`'s average in runs of about 3.9: a quarter of the loss events, so CUBIC cuts less and the stalls are fewer (**theory**) |
+| `policer-10` | ×1.3-1.6 | ×0.80-1.30 | ×0.85-1.25; not predicted | — | ×0.8-1.3 | a 32 kB bucket drops bursts: nginx's unpaced sends against the kernel's; BBR "may ... adjust the sending rate if it estimates there is a traffic policer" (`tcp_bbr.c`), its long-term sampling, where CUBIC cuts; not decided expected |
+| `deep-18` | ×1.4-1.6 | ×0.90-1.20 | ×0.90-1.15; both near 0 | ×0.95-1.10 | K3 ×0.95-1.05 | the 18 Mbit/s cap binds every arm; the 800 ms queue costs a second transfer, not one (H's `srtt` under cubic rising toward a second and under bbr staying near `minrtt` is recorded, no verdict) |
+| none | ×1.4-1.6 | ×0.85-1.20 | ×0.90-1.15; both near 0 | ×0.95-1.10 | ×0.85-1.10 | the path's own cap and burst drops (`host-ceiling.md`); H-cubic paced by `fq` only if the host's root is `fq` (printed) |
+
+W's readings (W ÷ S, W ÷ H, W bbr ÷ cubic) are reported with the rule's verdicts and no prediction beyond §8.1's; the
+relay predicts W bbr ÷ cubic well below 1 under loss.
+
+**Order, n and the rule.** In a segment: one warm-up round (discarded), then blocks cubic, bbr, bbr, cubic of four rounds
+each (in `clean-40`: cubic, bbr, stock, stock, bbr, cubic; the stock blocks run K0-K2 only); every cell every round,
+`lab/order.mjs`'s order over each cell's arms; 8 rounds an arm and controller a run, two runs on two runners. The rule is
+§8.1's (the median of R − 1, its 95 % bootstrap interval, 10 000 resamples of rounds, seed 1; the floor m = 2 % or the A/A
+interval's larger end, here K1's H′ ÷ H, which K0, K2 and K3 also use; each run alone, a verdict held only if both runs give
+it), with R = H ÷ S of the round. Across blocks, R = (X ÷ S of its round) in one block type against the same in the other,
+the statistic the ratio of their medians − 1 with both resampled; S ÷ S across the block types is its A/A and floor.
+
+**Host time and egress** (**derived**, from H3-HOST-RUN's 643-784 ms C1f and 6.5-6.7 s C2r, **measured**, the loss-bound
+times above and about 1 s a fresh context; each switch of W's server about 30 s): rounds of about 45 s (`clean-40`), 48 and
+22 s (`loss1-40`, cubic and bbr), 78 and 22 s (`loss3-40`), 21 s (`far-40`); the core is about 55 min a run, 65 with the
+deploy and set-up, **about 2 h 10 min for two runs**. The extension adds about 55 min a run (`deep-18` 21, none 15,
+`burst1-40` 10, `policer-10` 8). Egress about 2.2 GB a run for the core (K3's 17 × 3 × 34.3 MB in `clean-40`, the small
+cells' 0.4 GB), 1.75 GB more for each of `deep-18` and none. H2-ARM-RUN runs the core, then the extension in its order
+while HOST-LOCK and its latest allow, and names what it left.
+
+**What it decides.** Nothing is adopted. It answers the owner's question, HTTP/2 against HTTP/3 from the same server on
+this path, profile by profile, with the controller held equal (cubic blocks) and then let go (bbr blocks); it checks the
+setup by SC1-SC6, the first readings whose answer theory fixes; and it prices a fetch design's TCP fallback beside §8.2's
+WS. A stall in K2 under loss is HOL's measured cost on several responses; a K1 or K3 difference is the stacks', never the
+protocol's.
+
+**Never claimed**: §8.1's list; a network that blocks or throttles UDP; HTTP/2 or HTTP/3 with prioritisation (neither
+nginx path is told an order here); an ask during a running fill under HTTP/2 (§8.2's H3-ASK-FILL has S's); BBRv3; TCP Fast
+Open or 0-RTT; a host-wide controller change; the profiles' realism past their sources (§10).
+
 ### 8.2 · Every way a page can receive a series and an exact frame (survey, 2026-12-10)
 
 *Survey by TRANSFER-OPTIONS, 2026-12-10, for the owner's ask that day: understand every way the browser can receive our data
