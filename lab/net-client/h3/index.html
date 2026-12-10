@@ -10,6 +10,7 @@
   page's clock; a frame is in hand at its last byte, its SHA-256 taken after the check's clock stops.</p>
   <script type="module">
     import { TransportSession } from "./session.js";
+    import { askAbort, askBeside, fillBy } from "./ask.js";
 
     const now = () => performance.timeOrigin + performance.now();
     const epoch = (t) => performance.timeOrigin + t;
@@ -58,6 +59,29 @@
       while (!frame && now() - ask < limitMs) await sleep(5);
       s.close();
       return { ask, readyAt: ready, frames: [frame ? { i, at: frame.at, sha256: await sha256(frame.bytes) } : { i }] };
+    };
+
+    /** W in C3: a fill; `afterMs` after its ask, one frame asked; when it lands, the rest of the fill asked again from its
+     *  first frame not in hand (the server ended the fill at the ask: WIRE.md §An ask during a fill). */
+    globalThis.wAskFill = async (key, from, to, i, afterMs, limitMs) => {
+      const s = sessions.get(key);
+      const got = new Map();
+      const errors = [];
+      const onFrame = (f) => got.has(f.frameIndex) || got.set(f.frameIndex, { at: epoch(f.timing.lastChunkMs), bytes: f.bytes });
+      const onError = (j, reason) => errors.push(`${j}: ${reason}`);
+      const fillAsk = now();
+      s.fillFrames(from, to, onFrame, onError);
+      await sleep(afterMs);
+      const endedBeforeAsk = got.size === to - from + 1;
+      const ask = now();
+      const r = await s.requestFrame(i);
+      let rest = from;
+      while (got.has(rest)) rest++;
+      if (rest <= to) s.fillFrames(rest, to, onFrame, onError);
+      while (got.size + errors.length < to - from + 1 && now() - fillAsk < limitMs) await sleep(5);
+      const frames = [];
+      for (let j = from; j <= to; j++) frames.push(got.has(j) ? { i: j, at: got.get(j).at, sha256: await sha256(got.get(j).bytes) } : { i: j });
+      return { fillAsk, ask, endedBeforeAsk, rest, frames, errors, asked: { i, at: epoch(r.timing.lastChunkMs), sha256: await sha256(r.bytes) } };
     };
 
     globalThis.wClose = () => {
@@ -123,6 +147,56 @@
       const whole = () => v.duration > 0 && v.buffered.length > 0 && v.buffered.end(v.buffered.length - 1) >= v.duration - 1e-3;
       while (!whole() && !v.error && now() - ask < limitMs) await sleep(10);
       const row = { ask, bufferedAt: whole() ? now() : null, firstFrameAt, loadedDataAt, duration: v.duration, error: v.error?.message ?? null };
+      v.removeAttribute("src");
+      v.load();
+      return row;
+    };
+
+    const io = { fetch: (url, init) => fetch(url, init), now, sleep };
+    const framesOf = async (stamps, body, parts) => {
+      const frames = [];
+      for (const [k, p] of parts.entries()) frames.push({ i: p.i, at: stamps[k], sha256: stamps[k] ? await sha256(body.subarray(p.start, p.end)) : undefined });
+      return frames;
+    };
+
+    /** Sa or Sb in C3: `fill` = { url, from, ends }, `parts` its frames in the body; `ask` = { url, i }. */
+    globalThis.sAsk = async (arm, fill, parts, ask, afterMs) => {
+      const r = await (arm === "Sa" ? askAbort : askBeside)(io, fill, ask.url, afterMs);
+      return {
+        fillAsk: r.fillAsk, ask: r.ask, endedBeforeAsk: r.endedBeforeAsk, lateBytes: r.lateBytes, rest: r.rest,
+        frames: await framesOf(r.stamps, r.body, parts),
+        asked: { i: ask.i, at: r.asked.at, sha256: await sha256(r.asked.body) },
+      };
+    };
+
+    /** C4's S arms: `requests` = [{ url, range?, ends, frames }] `k` at a time. */
+    globalThis.sFill = async (requests, k) => {
+      const r = await fillBy(io, requests, k);
+      const frames = [];
+      for (const [j, q] of requests.entries()) frames.push(...await framesOf(r.out[j].stamps, r.out[j].body, q.frames));
+      return { ask: r.ask, frames, mostInFlight: r.mostInFlight, statuses: r.out.map((o) => o.status) };
+    };
+
+    /** C1s: `src` as C1e's; at `loadedmetadata` a seek to `share` of its duration (a constant frame rate); waits for `seeked` (or `limitMs`), then 1 s for a frame presented. */
+    globalThis.sSeek = async (url, share, limitMs) => {
+      const v = document.createElement("video");
+      v.muted = true;
+      v.preload = "auto";
+      let seekAt = null;
+      let seekedAt = null;
+      let firstFrameAt = null;
+      v.addEventListener("loadedmetadata", () => {
+        seekAt = now();
+        v.currentTime = v.duration * share;
+        v.requestVideoFrameCallback?.((t) => (firstFrameAt = epoch(t)));
+      }, { once: true });
+      v.addEventListener("seeked", () => (seekedAt = now()), { once: true });
+      document.body.append(v);
+      const ask = now();
+      v.src = url;
+      while (!seekedAt && !v.error && now() - ask < limitMs) await sleep(10);
+      for (const until = now() + 1000; seekedAt && !firstFrameAt && now() < until;) await sleep(10);
+      const row = { ask, seekAt, seekedAt, firstFrameAt, error: v.error?.message ?? null };
       v.removeAttribute("src");
       v.load();
       return row;
