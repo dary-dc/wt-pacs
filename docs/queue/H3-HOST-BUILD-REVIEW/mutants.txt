@@ -1,0 +1,33 @@
+H3-HOST-BUILD-REVIEW, 2026-12-10, on claude/h3-host-build 1f60ace28 (tests: node lab/net-client/h3.test.mjs,
+python3 lab/net-client/h3_read_test.py, python3 lab/host/h3_test.py; each mutant applied alone, its file restored after).
+
+Seven of the build's own 29 mutants re-run (mutants.py with its list swapped):
+killed  lab/host/h3.py | if size < 8 or at + size > len(data): -> if size < 8:
+killed  lab/host/h3.py | http3_stream_buffer_size 4m; -> http3_stream_buffer_size 64k;
+killed  lab/net-client/h3-cells.mjs | if (reuse && e.connectEnd > e.connectStart) -> if (reuse && e.connectStart > e.fetchStart)
+killed  lab/net-client/netlog.mjs | s.host === host && Number(s.port) === port -> Number(s.port) === port
+killed  lab/net-client/netlog.mjs | if (media.some((r) => r.session !== page.session)) return "a media req... -> (deleted)
+killed  lab/net-client/h3_read.py | return [r for r in found if r["round"] > 0] -> return found
+killed  lab/net-client/h3_read.py | rng = random.Random(seed) -> rng = random.Random()
+
+Twenty of the review's own (mutants.py as committed):
+SURVIVED h3_read.py  READINGS "C1x" floor from "C2r" -> "C1x" (no A/A: the floor falls to 2 %)          m1
+killed   h3_read.py  if lo > m: -> if lo > 0:
+killed   h3_read.py  x[r] / w[r] -> w[r] / x[r]
+SURVIVED h3_read.py  value(): 'and "void" not in r' dropped                                             equivalent (a row-level void carries no reading key)
+SURVIVED h3_read.py  READINGS "C2f" W reference C2r -> C2a                                               m1
+killed   h3_read.py  answer(): either of (C2r, C2f) -> C2r only
+SURVIVED h3_read.py  interval's upper end meds[9749] -> the median                                       m1
+killed   h3-cells    frame0Ms from frames[0] -> the last frame
+killed   h3-cells    rangeParts end - 1
+SURVIVED h3-cells    ARMS C2 without WW (C2r's A/A, and with it C0/C1x/C2a/C2f's floor, silently 2 %)    m1
+SURVIVED netlog      elementVoid: '!page?.h3' check deleted                                              near-equivalent (the session-equality check catches every case found)
+SURVIVED netlog      fileEnd: a 200's status test dropped (length alone)                                 nit
+killed   netlog      lastByteAt kept at the first body read
+killed   netlog      Range header not read
+killed   h3.py       quic_gso on -> off
+killed   h3.py       reuseport dropped
+killed   h3.py       a frame's manifest hash off by one byte
+SURVIVED h3.py       '#add_header Alt-Svc' (the test reads substrings, so a commented line passes)       nit (Alt-Svc is not load-bearing: QUIC is forced)
+SURVIVED h3.py       'add_header Timing-Allow-Origin * always;' deleted                                  m2
+SURVIVED h3.py       the finally block's 'docker rm -f' deleted (S left running after the job)           m2
