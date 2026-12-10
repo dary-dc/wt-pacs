@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: PHONE-ROUND-SITTING-CELLULAR (the cellular sitting, a local session; docs/queue/PHONE-ROUND-SITTING-CELLULAR.md)
-since: 2026-12-10 20:39 UTC
-heartbeat: 2026-12-10 23:05 UTC
-last: H3-ASK-FILL-RUN, 2026-12-10 19:42 to 20:39 UTC: jobs 20261210-1943-h3af-deploy (621caeaa5, host, no stats: the server recreated), -1944-h3af-run (refused, 3 500 s over h3.sh's limit), -1948-h3af-run (S on TCP and UDP 4434, 19:47:44-20:37:46, removed at its end) beside net-check runs 48631668653 (no S yet, nothing counted), 48632563435, 48637318787; the deploy left in host mode without stats.
+held by: (free)
+since: 2026-12-10 23:31 UTC
+heartbeat: 2026-12-10 23:31 UTC
+last: PHONE-ROUND-SITTING-CELLULAR, 2026-12-10 20:40 to 23:31 UTC: the cellular sitting (docs/queue/PHONE-ROUND-SITTING-CELLULAR.md), no runner job (lab-host/jobs 50a8d428d at start and end); dbts_b1-level installed in the studies and kept; the server run with the sitting's --allow-origin from 20:53 and put back as the deploy at 23:31 (host mode, no stats); a series-server on UDP 4434 for step e only (21:39-21:52), removed with its /tmp files.

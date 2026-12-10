@@ -1,15 +1,17 @@
-State: started
+State: done
 started: 2026-12-10T20:06Z
-heartbeat: 2026-12-10T23:05Z
-outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration, f-survival)
+heartbeat: 2026-12-10T23:40Z
+outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration, f-survival); the sitting's tools in docs/phone-rows/raw/2026-12-10/tools/
 ## Resume
 The cellular sitting of `docs/phone-rows/run-card-2026-12.md` (§The cellular sitting, steps a to e, then f as time and data
 allow), started from `docs/queue/PHONE-ROUND-RESUME.md`. Data only: no decision, no row's state changed here. Named
 `-CELLULAR`, not `-4`: the card's sitting 4 (cells 7–12) is another sitting, not run.
 
-**Where it stands** (22:36): HOST-LOCK held since 20:40. Steps a to e done; f: O and O-press whole; L stopped
-after its first run (the owner had no time for the unlocks; L is not run, left whole to a later sitting); I and H3 wait
-for one unlock, then run by themselves.
+**Where it stands**: **done**, 23:40. Steps a to e whole (b and e each on a second try, named below); f: O and O-press
+whole; L stopped after its first run and left whole; I and H3 not run (the phone stayed locked to 23:30, the owner
+busy). The host's server put back as its deploy has it, the sitting's `/tmp` files removed, `lab-host/jobs` the same head
+at the end as at the start (`50a8d428d`, no runner job during the sitting); HOST-LOCK freed. The phone's settings put back
+from the before file, `adb` port maps removed. Nothing decided here: the data only.
 
 ## Setup
 
@@ -50,9 +52,30 @@ for one unlock, then run by themselves.
 | rest, Wi-Fi back on | 21:15:04 | 21:25:19 | | | 34.7 / 30.9 | | Chrome on `about:blank` |
 | d: survival H1 (5 runs) and H2 (5 runs) (`survival-device.md`) | 21:25:20 | 21:29:39 | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/d-H1-H2/` (`rows.jsonl` stripped by the driver, `runs.txt` each run's own fields, `driver.log`, `watch.log`) | 30.9 / 34.2 (peak 34.2) | charger, DND, power saving off; the driver set the radios a run | no: 10 runs, every one ok and owed at t0, every fill completed, 0 withheld. The driver's `transport` sample is None on every sample (its parse of `dumpsys connectivity` finds no WIFI or CELLULAR on this phone): the radios' state is not in the rows, only the actions the driver took. Its 4 min against the card's ≤ 40 (each run ends at its fill) |
 | rest | 21:29:39 | 21:39:47 | | | 34.2 / ≤ 33 | | Chrome restarted on `about:blank` |
-| e, first try | 21:39:48 | 21:40:02 | `265ba3a7b` | `e-migration/driver-try1.log` | ≤ 33 | | yes, run again at once: two harness faults, no round ran. (1) `handover.py run` opens its tab by DevTools `/json/new`, which Chrome 158 on this phone answers 500 "Could not create new page" (also for `about:blank`, checked by hand); (2) `server/dev-server.py` died at its start: it runs `gen_dev_cert.sh --if-needed`, which needs `openssl`, absent on the laptop. Fixed for the step, the tool's logic untouched: `handover_am.py` (committed beside the rows) runs `handover.py` with its `open_tab` replaced by `am start` and a wait for the URL in `/json/list`; the dev certificate made with the `rust` image's `openssl` (`OPENSSL=` as the resume says), and `client/dev-transport.json`, which that script rewrote, put back to the host's `wt_url` on 4434 |
-| e: migration (`claude/migration-official:docs/transport/evidence/connection-migration.md` §5), 8 rounds, `usb_cine` 64 frames at 937 ms, Wi-Fi off at 8 s, on at 20 s | 21:40:56 | 21:51:51 | `265ba3a7b` (series-server built from it with `--features telemetry`, on the host's UDP 4434 for the step only, the host's CA certificate) | `docs/phone-rows/raw/2026-12-10/sitting-cellular/e-migration/` (`handover.jsonl`, `path.jsonl` with every `remote` replaced by a label `remote-N` in order of first sight, 24 of them; `summary.txt`, `clocks.txt`, `driver.log`, `watch.log`, `handover_am.py`) | 30.8 / 31.0 | charger, DND, Wi-Fi on, data on at the start of each round; clocks phone − host −721 ms (within the 2 s) | no: 8 rounds, each `done` on Wi-Fi at its start, none void; the summary's outcome at every switch of every round is `died` (one re-dial a switch, 0 moved sessions, 0 unclaimed moves), longest wait at the switch to mobile 1 625–2 668 ms, back to Wi-Fi 251–647 ms (the summary's own lines) |
+| e, first try | 21:39:48 | 21:40:02 | `265ba3a7b` | `e-migration/driver-try1.log` | ≤ 33 | | yes, run again at once: two harness faults, no round ran. (1) `handover.py run` opens its tab by DevTools `/json/new`, which Chrome 158 on this phone answers 500 "Could not create new page" (also for `about:blank`, checked by hand); (2) `server/dev-server.py` died at its start: it runs `gen_dev_cert.sh --if-needed`, which needs `openssl`, absent on the laptop. Fixed for the step, the tool's logic untouched: `handover_am.py` (in `docs/phone-rows/raw/2026-12-10/tools/`) runs `handover.py` with its `open_tab` replaced by `am start` and a wait for the URL in `/json/list`; the dev certificate made with the `rust` image's `openssl` (`OPENSSL=` as the resume says), and `client/dev-transport.json`, which that script rewrote, put back to the host's `wt_url` on 4434 |
+| e: migration (`claude/migration-official:docs/transport/evidence/connection-migration.md` §5), 8 rounds, `usb_cine` 64 frames at 937 ms, Wi-Fi off at 8 s, on at 20 s | 21:40:56 | 21:51:51 | `265ba3a7b` (series-server built from it with `--features telemetry`, on the host's UDP 4434 for the step only, the host's CA certificate) | `docs/phone-rows/raw/2026-12-10/sitting-cellular/e-migration/` (`handover.jsonl`, `path.jsonl` with every `remote` replaced by a label `remote-N` in order of first sight, 24 of them; `summary.txt`, `clocks.txt`, `driver.log`, `watch.log`; `handover_am.py` in `docs/phone-rows/raw/2026-12-10/tools/`) | 30.8 / 31.0 | charger, DND, Wi-Fi on, data on at the start of each round; clocks phone − host −721 ms (within the 2 s) | no: 8 rounds, each `done` on Wi-Fi at its start, none void; the summary's outcome at every switch of every round is `died` (one re-dial a switch, 0 moved sessions, 0 unclaimed moves), longest wait at the switch to mobile 1 625–2 668 ms, back to Wi-Fi 251–647 ms (the summary's own lines) |
 | rest | 21:51:51 | 22:02:02 | | | 31.0 / ≤ 33 | | Chrome restarted on `about:blank` |
 | f: survival O, 6 runs (outages 60, 10, 300, 300, 10, 60 s) | 22:02:03 | 22:18:15 (run 6's row) | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/f-survival/` (`rows.jsonl` the whole OUT, H1 and H2 included; `runs.txt` each f run's own fields) | ≤ 33 / 31.5 (22:05, the last watcher line before) | charger, DND; the driver sets the radios a run | no: 6 runs, every one owed at t0, 0 withheld, every fill completed |
 | f: survival O-press, 6 runs (the same outages, a press at 1 s) | 22:18:15 | 22:32:41 | `5c98c4978` | `f-survival/` (as O) | ≤ 33 / 32.2 | as O | no: 6 runs, every one owed at t0, 0 withheld, every fill completed (`fillMs` 1.6–1.7 s, before each outage began) |
-| f: survival L, stopped after run 1 of 6 | 22:32:47 | 22:34:30 | `5c98c4978` | `f-survival/` (`rows.jsonl`: L run 1 only; `L-lock-states.log`, `l-prompt.sh`: the phone's wakefulness and keyguard each second, and the owner's prompts) | ≤ 33 | as O; the owner to unlock at each wake (the secure lock kept: setting it to none deletes the phone's fingerprints and face, Samsung's own warning) | **yes, whole, in a later sitting**: run 1 (10 s) wrote its row with the keyguard still up (woken 22:33:10, not unlocked before its fill completed); run 2 locked again at 22:33:40 with no unlock between, so it opened under the keyguard, not as the cell registers; the owner then had no time, and the driver was stopped (SIGINT, 22:34:30) before run 2 wrote a row. Cell L is not run here; run 1's row is kept and named, not counted. A later L wants the owner free for ~30 min, an unlock within seconds of each wake (the next run starts ~15 s after a run's row) |
+| f: survival L, stopped after run 1 of 6 | 22:32:47 | 22:34:30 | `5c98c4978` | `f-survival/` (`rows.jsonl`: L run 1 only; `L-lock-states.log`, with `tools/l-prompt.sh`: the phone's wakefulness and keyguard each second, and the owner's prompts) | ≤ 33 | as O; the owner to unlock at each wake (the secure lock kept: setting it to none deletes the phone's fingerprints and face, Samsung's own warning) | **yes, whole, in a later sitting**: run 1 (10 s) wrote its row with the keyguard still up (woken 22:33:10, not unlocked before its fill completed); run 2 locked again at 22:33:40 with no unlock between, so it opened under the keyguard, not as the cell registers; the owner then had no time, and the driver was stopped (SIGINT, 22:34:30) before run 2 wrote a row. Cell L is not run here; run 1's row is kept and named, not counted. A later L wants the owner free for ~30 min, an unlock within seconds of each wake (the next run starts ~15 s after a run's row) |
+| I and H3 | — | — | | | | | **not run**: armed at 22:36 to start at one unlock; the phone stayed locked to 23:30 (the owner busy), so the sitting ended; left whole to a later sitting |
+| the end | 23:30 | 23:40 | | | 30.3 (23:05) | | the host: server recreated as the deploy (`--bind`, `--websocket`, no `--allow-origin`), healthy, the three series' metadata 200; `/tmp/series-server-telemetry`, `path.jsonl`, `dbts_b1-level.*`, `compose.sitting.yml` removed; `dbts_b1-level` stays installed in the studies (the kit's drivers need it). `lab-host/jobs` `50a8d428d` at start and end. The phone: brightness auto (152), `stay_on` 0, timeout 30000, `low_power` 1, DND off, data 1, Wi-Fi 1, checked after |
+
+## For the next sitting (what this one learned; the data's reading is not here)
+
+* **Left on the cellular card**: L (6 runs, the owner free ~30 min to unlock within seconds of each wake; the secure lock
+  is kept: Samsung deletes fingerprints and face with it), I (9 runs) and H3 (3 runs), which need one unlock at the start
+  and nothing after.
+* **The host's origin check** (`621caeaa5`): the kit's pages come from `http://127.0.0.1:8765`–`8767`, which the deploy
+  refuses; a sitting against the host needs `--allow-origin` for them beside the host's own `https://` name, as here
+  (a compose override in the host's `/tmp`, removed at the end), until the kit or the deploy carries it.
+* **The migration tool on this phone**: DevTools `/json/new` answers 500 in Chrome 158 here (`tools/handover_am.py`
+  opens by `am start` instead); `server/dev-server.py` needs `OPENSSL=` set (the laptop has no `openssl`).
+* **The survival driver's `transport` sample is None on this phone** (its parse of `dumpsys connectivity`), so the rows
+  hold the actions taken, not the radios' state.
+* **Counted time**: b 11 min, c 3 min, d 4 min, e 11 min, O 16 min, O-press 14 min: far under the card's upper bounds.
+  **Data**: b and c 636 MB on the wire by the opens' own count; d, e and f not counted by their drivers.
+* **Fixtures and limits**: one phone (S23, Android 16, Chrome 158.0.8127.107) on the laptop's USB charge, brightness 1;
+  one carrier at one place, LTE (NR none) on every open of b and c; one host (the lab host, host mode, no stats, its
+  ceiling as HOST-CEILING states it; nothing here measures it); `dbts_b1`'s three series (view `q8-g8`, exact, level) and
+  `usb_cine` (64 frames) only; 6 pairs a mobile cell, 5 runs a handover cell, 8 migration rounds, 6 outage runs a cell.
