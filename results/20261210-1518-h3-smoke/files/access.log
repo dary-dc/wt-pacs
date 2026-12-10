@@ -1,0 +1,5 @@
+1796916056.669 HTTP/2.0 200 6805 0.000 "GET /h3/" "-"
+1796916056.771 HTTP/2.0 200 14005 0.000 "GET /h3/session.js" "-"
+1796916056.880 HTTP/2.0 200 6874 0.000 "GET /h3/data/dbts_b1/manifest.json" "-"
+1796916056.992 HTTP/2.0 200 17050 0.000 "GET /h3/data/usb_cine-q8-g8/manifest.json" "-"
+1796916057.154 HTTP/2.0 200 8546 0.000 "GET /h3/data/usb_cine/manifest.json" "-"
