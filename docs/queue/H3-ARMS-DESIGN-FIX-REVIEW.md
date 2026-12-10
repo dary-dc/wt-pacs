@@ -1,10 +1,10 @@
-state: started
+state: done
 started: 2026-12-10 14:16 UTC
 heartbeat: 2026-12-10 14:19 UTC
 by: u73Fwgkj
-outputs: findings in this file; read claude/h3-arms-design 0ed646b34 (diff aec46747b..0ed646b34) against docs/queue/H3-ARMS-DESIGN-REVIEW.md. Nothing built, nothing run against the host, no PR, nothing merged.
+outputs: findings in this file; docs/lines/transport.md on claude/h3-arms-design 5f7f8eeb8; read claude/h3-arms-design 0ed646b34 (diff aec46747b..0ed646b34) against docs/queue/H3-ARMS-DESIGN-REVIEW.md. Nothing built, nothing run against the host, no PR, nothing merged.
 ## Resume
-2026-12-10 14:19 UTC: findings written. Next: one line in docs/lines/transport.md on claude/h3-arms-design, then state done.
+2026-12-10 14:19 UTC: done. Nothing to resume. Next: H3-HOST-BUILD once TRANSFER-OPTIONS-REVIEW is done (no blocker open here); it takes m-a, m-b, m-c below into the build.
 ## Sources checked (2026-12-10, this session)
 
 * Chromium at tag `141.0.7390.37` (raw files from the public chromium/chromium mirror), verbatim:
@@ -33,3 +33,12 @@ outputs: findings in this file; read claude/h3-arms-design 0ed646b34 (diff aec46
 **Nothing else changed.** `git diff aec46747b 0ed646b34`: `docs/transport/delivery-prior-art.md` §8.1 (+41 −5, eleven dated correction lines, every replaced text kept beside its correction) and one line of `docs/lines/transport.md`. No other section of §8, no cell, arm, rule threshold or round count moved.
 
 Fixtures (unchanged from the protocol): `dbts_b1` (one DBT volume), `usb_cine` (64 frames, lossy-sourced), one path at about 53 Mbit/s, GitHub-hosted runners (4 vCPU, Chromium 141). This review read text and sources and ran the MP4 writer locally; nothing timed.
+
+## Result
+1. B1 closed: every reading but C0's starts at the ask on a ready transport in both arms; the dial only in C0, both cold; C2r's frame-0 band rewritten before any row, old text kept. C2f's frame-0 band (x1.5-8) still holds with the dial out (x5.5, derived).
+2. B2 closed: every S check is void without an h3 reading for each expected request; C1e's from the net log. Verified at Chromium 141.0.7390.37 that HTTP_STREAM_REQUEST_BOUND_TO_QUIC_SESSION lands on the request's own net-log source.
+3. m1-m5, n1, n2 closed as the review states them; m1's moov at byte 28 reproduced by running the writer (600-622 B by stream, measured).
+4. Three new minors, none a blocker, for H3-HOST-BUILD: m-a reuse told by connectEnd = connectStart, not connectStart = fetchStart (Fetch's clamp quoted); m-b HTTP_STREAM_REQUEST_PROTO is a TCP socket's ALPN on the Job's source, never h3: count only BOUND_TO_QUIC_SESSION; m-c C1e's connection reuse read from the net log, and the headless browser's net log confirmed written before the run.
+5. Nothing else changed (diff aec46747b..0ed646b34: section 8.1 and one line doc line). No fix row: no blocker open, so H3-HOST-BUILD's review condition is met; it still waits for TRANSFER-OPTIONS-REVIEW.
+
+**For the owner, in plain words**: the HTTP/3 test plan had two holes, and a second session patched them; I checked the patches without having written any of it. Both hold. Each side's timer now starts only when its connection is already open, so neither gets a head start from connecting, and no HTTP/3 measurement can count unless the browser's own records show every request really went over HTTP/3. I checked those browser records against Chromium's source code: the event the plan relies on does exist and is attached to each request, so the check is real. I found three small things for whoever builds it: the way the plan spots an accidental new connection compares the wrong two timestamps (use the connect start and end instead); one of the two log events it names is only written for ordinary TCP connections, so only the other should count; and the video-element cell needs the same new-connection check, read from the log. None changes the plan's fairness. Nothing for you to decide; the build waits only for the review of the survey of ways to deliver data.
