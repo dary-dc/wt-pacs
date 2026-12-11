@@ -26,13 +26,25 @@ Headers are left out: a 1 200 B datagram counts as 1 200 B of payload. That only
   (max_datagram_size), while limiting the window to the larger of 14,720 bytes or twice the maximum datagram size." (RFC 9002
   §7.2). "While a sender is in slow start, the congestion window increases by the number of bytes acknowledged when each
   acknowledgment is processed. This results in exponential growth of the congestion window." (§7.3.1).
-  * quinn's initial window is 12 000 B ([`link-profiles.md`](link-profiles.md) §2).
+  * The initial window is the sender's own. The release before ranked streams runs quinn's Cubic (`cubic-restart`) at
+    12 000 B; the release since RANKED-ADOPT runs quinn's BBR (`bbr`) at 240 000 B: "The default, BBR, starts at quinn's
+    240 000 bytes, Cubic at its 12 000" (`server/src/transport/tuning.rs`, the test
+    `the_initial_window_is_each_controller_s_unless_the_flag_sets_it`, `assert_eq!(start(TransportTuning::default()),
+    240_000);`). quinn-proto 0.11.19: "`initial_window: K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE,`", the first
+    200, the second 1 200 (`src/congestion/bbr/mod.rs`, `src/congestion.rs`, as LINK-CEILING-REVIEW quotes them). Each
+    measured column takes its own sender's window (`floor.py`'s `SENDER`); a TCP cell takes Linux's below.
+    *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's B1)*: this line said "quinn's initial window is 12 000 B
+    ([`link-profiles.md`](link-profiles.md) §2)" and the floors applied it to both columns, so every new-window floor
+    after ranked streams was Cubic's and a measured X (DEEP103, 417 ms) sat under its floor (430).
+  * BBR's start is paced, at 2.885 × window ÷ round trip (quinn's `K_DEFAULT_HIGH_GAIN`), about 47 Mbit/s at 117 ms, near
+    the path's 53 (**theory**, LINK-CEILING-REVIEW). The model sends at the link's rate, which only lowers the floor.
   * The model doubles the window each round trip until it holds the bandwidth-delay product, then sends at the rate.
-  * For TCP, "min (10*MSS, max (2*MSS, 14600))" (RFC 6928, (1)). The model takes Linux's 10 × 1 448 B, though no cell here
-    opens a TCP window.
+  * For TCP, "min (10*MSS, max (2*MSS, 14600))" (RFC 6928, (1)). The model takes Linux's 10 × 1 448 B = 14 480 B for the
+    WebSocket and HTTP/2 cells' restarted figure (`if_restarted_ms`). *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's m2)*: it said "though no cell here opens a
+    TCP window", and those cells' restarted figure used QUIC's 12 000 B.
 * **A handshake, when the dial is inside the clock.**
   * TLS gives QUIC "A full 1-RTT handshake, in which the client is able to send application data after one round trip"
-    (RFC 9001 §1).
+    (RFC 9001 §2.1; *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's n1)*: cited as §1).
   * The WebTransport session costs no further round trip: "The client MAY optimistically open unidirectional and
     bidirectional streams, as well as send datagrams, on a session for which it has sent the CONNECT request, even if it
     has not yet received the server's response to the request." (draft-ietf-webtrans-http3-14 §4).
@@ -90,20 +102,29 @@ transfers of `dbts_b1`:
 * an exact frame, 2 148 203 B;
 * the whole view, 23 208 339 B.
 
-For each it gives four floors: the link's; a warm sender's; a new window's; a cold one's, dial included. A sample, in ms:
+For each it gives six floors: the link's; a warm sender's; a new window's and a cold one's (dial included), each under
+`cubic-restart` (12 000 B) and under `bbr` (240 000 B). A sample, in ms, link / new window under Cubic / under BBR:
 
-| transfer | `clean-40`@114: link / new window | `loss3-40`@114 | `far-40`@161 | LTE (relay) | DEEP18 (relay) |
+| transfer | `clean-40`@114 | `loss3-40`@114 | `far-40`@161 | LTE (relay) | DEEP18 (relay) |
 | --- | --- | --- | --- | --- | --- |
-| jump group | 300 / 832 | 305 / 994 | 447 / 1 861 | 187 / 324 | 459 / 563 |
-| exact frame | 544 / 1 076 | 557 / 1 245 | 691 / 2 213 | 382 / 519 | 1 001 / 1 105 |
-| window | 1 590 / 2 122 | 1 635 / 2 324 | 1 737 / 3 259 | 1 220 / 1 357 | 3 325 / 3 429 |
+| jump group | 300 / 832 / 384 | 305 / 994 / 545 | 447 / 1 861 / 825 | 187 / 324 / 194 | 459 / 563 / 459 |
+| exact frame | 544 / 1 076 / 628 | 557 / 1 245 / 797 | 691 / 2 213 / 1 138 | 382 / 519 / 389 | 1 001 / 1 105 / 1 001 |
+| window | 1 590 / 2 122 / 1 674 | 1 635 / 2 324 / 1 875 | 1 737 / 3 259 / 2 184 | 1 220 / 1 357 / 1 227 | 3 325 / 3 429 / 3 325 |
+
+*Corrected 2026-12-11 (LINK-CEILING-FIX, its review's B1)*: the grid had one new-window and one cold column, Cubic's, while H2-ARM-RUN runs W under both
+`bbr` and `cubic-restart`; the old sample's second figure is the Cubic one above. *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's m3)*: `burst1-40` and
+`policer-10` (`claude/h2-arm-build:docs/design/lab-host.md` §10) were left out unsaid; they are in the grid now, each by
+the one parameter the model takes (`burst1-40` its mean loss, 1 %, so its floors sit near `loss1-40`'s; `policer-10` its
+10 Mbit/s rate, not its 32 kB bucket's drops), so their real sender's floors are lower bounds.
 
 No measured row has run under a host profile yet. H2-ARM-RUN, running now, is the first, and the grid is there to read it
 against.
 
 ## 3 · Measured ÷ floor, and where the opportunity is
 
-The full table is `cells-1211.tsv`: 49 cells, every median with its source line. "Before" is the release with one shared
+The full table is `cells-1211.tsv`: 54 cells, every median with its source line, each column against its own sender's
+floor (before `cubic-restart`, after `bbr`; the TCP cells Linux's). *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's M2)*: it said 49 cells, and
+left out READ-AHEAD-O1's read-ahead arm and its window arm's X on CLEAN and LTE without saying; they are the six added. "Before" is the release with one shared
 stream and `cubic-restart`. "After" is the release with ranked streams and `bbr`, today's (RANKED-ADOPT). What each clock
 spans is from the harness code:
 
@@ -123,20 +144,36 @@ Each jump's bytes are its target's coded group from the key frame (groups of 8).
 | J1 jump, CLEAN | 85 | 85 | 603 | 589 | 7.1 | 7.0 |
 | J3 jump, LOSS | 978 | 1 001 | 12 890 | 1 732 | 12.9 | 1.7 |
 | J3 jump, DEEP18 | 1 077 | 1 077 | 3 406 | 1 389 | 3.2 | 1.3 |
-| X exact after the fill, LOSS / DEEP18 (new window) | 908 / 1 001 | 1 019 / 1 105 | 1 153 / 1 318 | 1 091 / 1 199 | 1.1 / 1.2 | 1.1 / 1.1 |
-| X exact **during** the window's fill, LOSS / DEEP18 (READ-AHEAD-O1, window) | 908 / 1 001 | 1 019 / 1 105 | | 2 624 / 2 318 | | **2.6 / 2.1** |
-| the same, on demand (no fill running) | | | | 1 175 / 1 451 | | 1.2 / 1.3 |
+| X exact after the fill, LOSS / DEEP18 / DEEP103 / LTE (new window) | 908 / 1 001 / 213 / 382 | Cubic 1 019 / 1 105 / 430 / 519; BBR 931 / 1 001 / 249 / 389 | 1 153 / 1 318 / 595 / 693 | 1 091 / 1 199 / 417 / 574 | 1.1 / 1.2 / 1.4 / 1.3 | 1.2 / 1.2 / **1.7** / 1.5 |
+| X exact **during** the window's fill, LOSS / DEEP18 (READ-AHEAD-O1, window) | 908 / 1 001 | BBR 931 / 1 001 | | 2 624 / 2 318 | | **2.8 / 2.3** |
+| the same, CLEAN / LTE | 193 / 382 | BBR 193 / 389 | | 363 / 638 | | 1.9 / 1.6 |
+| the same under read-ahead, CLEAN / LTE / LOSS / DEEP18 (READ-AHEAD-O1, read-ahead) | 193 / 382 / 908 / 1 001 | BBR 193 / 389 / 931 / 1 001 | | 935 / 1 284 / 2 674 / 2 177 | | **4.8 / 3.3 / 2.9 / 2.2** |
+| the same, on demand (no fill running), LOSS / DEEP18 | | BBR 931 / 1 001 | | 1 175 / 1 451 | | 1.3 / 1.45 |
 | J1 jump `dbts_b_max` (619 KB frames), LOSS / LONG (FRAME-SIZE-SCALE) | 540 / 498 | 563 / 692 | 14 308 / 12 640 | 2 513 / 2 303 | 25.4 / 18.3 | **4.5 / 3.3** |
-| C1x, W: exact ultrasound frame (77 593 B) on a never-used session, host path | 129 | 357 (new window) | 451 | | 1.3 (3.5 against the warm floor) | |
-| C1x, nginx HTTP/3: the same frame on the page's warm connection | 129 | 129 | 125 | | 1.0 | |
-| C0 cold first frame (2.1 MB), W / nginx HTTP/3 | 434 | 1 140 (dial and new window) | 1 385 / 1 136 | | 1.2 / 1.0 | |
+| C1x, W: exact ultrasound frame (77 593 B) on a never-used session, host path (run 1) | 129 | 357 (new window, Cubic) | 451 | | 1.3 (3.5 against the warm floor) | |
+| C1x, nginx HTTP/3: the same frame on the page's warm connection (run 1) | 129 | 129 | 125 | | 1.0 | |
+| C0 cold first frame (2.1 MB), W / nginx HTTP/3 (run 1) | 434 | 1 140 (dial and new window, Cubic) | 1 385 / 1 136 | | 1.2 / 1.0 | |
 | C2a5 frame 40 after 5 s, W / WebSocket / HTTP/2 (TCP-WAYS-RUN run 2) | 467 | 467 | 506 / 969 / 1 106 | | 1.1 / **2.1 / 2.4** | |
-| C2r DBT fill, frames 0-15 (34.3 MB), W / nginx | 5 291 | 5 291 | 6 757 / 6 525 | | 1.3 / 1.2 | |
+| C2r DBT fill, frames 0-15 (34.3 MB), W (new window) / nginx (run 1) | 5 291 | 5 880 (Cubic) / 5 291 | 6 757 / 6 525 | | 1.15 / 1.2 | |
 
-**Where the opportunity is**, after ranked streams, largest first (sizes **derived**, measured − floor):
+* **X after the fill is ×1.2-1.7 of the release's floor**, not ×1.1: DEEP103 ×1.7, LTE ×1.5, LOSS and DEEP18 ×1.2.
+  *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's B1)*: §3 said "X exact after the fill ×1.1"; that was against Cubic's floor, which DEEP103's 417 ms sat
+  under (430, printed ×1.0).
+* **C2r's W fill is timed on a new window** ("W, or WW: sessions dialled and ready first; then a fill",
+  `claude/h3-host-build:lab/net-client/h3.mjs`), so its floor is 5 880 ms under Cubic and it is ×1.15. *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's M1)*: it
+  was labelled idle and set against 5 291 ms, ×1.3.
+* **The host-path cells are H3-HOST-RUN's run 1** (`h3-fetch.md`; the TCP cells are TCP-WAYS-RUN's run 2). Run 2's nginx C0,
+  1 087 ms, is under the 1 140 ms Cubic floor at 117 ms: run 2's own round trip was not read, and nginx's own initial window
+  is taken as quinn Cubic's 12 000 B, not read (a floor a measurement beats, said so). *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's m4)*: run 1 was unsaid.
 
-1. **An exact frame asked while the window fills: 1.2-1.6 s, ×2.1-2.6.** On LOSS and DEEP18 the exact ask waits 2.3-2.6 s
-   when the window's fill is under way. The same ask with no fill running waits 1.2-1.5 s, ×1.2-1.3 of its floor.
+**Where the opportunity is**, after ranked streams, largest first (sizes **derived**, measured − the release's floor, `bbr`):
+
+1. **An exact frame asked while the view's bytes flow: 1.3-1.7 s, ×2.3-2.8 under the window, up to ×4.8 under
+   read-ahead.** On LOSS and DEEP18 the exact ask waits 2.3-2.6 s when the window's fill is under way; under read-ahead it
+   waits 0.9-2.7 s on every form, ×2.2-4.8 of its floor, the largest ratios on the ledger after ranked streams (CLEAN's
+   part is partly decode, §4's ~200 ms). The same ask with no fill running waits 1.2-1.5 s, ×1.3-1.45 of its floor.
+   *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's B1, M2)*: this said "1.2-1.6 s, ×2.1-2.6" and "on demand ×1.2-1.3", against Cubic's floor, and left
+   read-ahead out.
    * The floor keeps the queue empty. Here the view's bytes stand in the one bottleneck queue ahead of the exact session's
      ask and its answer (the relay's queue is shared, §2).
    * Ranking streams inside the view's session cannot reach this, because the exact frame comes from another session.
@@ -147,20 +184,31 @@ Each jump's bytes are its target's coded group from the key frame (groups of 8).
    * The part that is the client's is unknown: no CLEAN cell of `dbts_b_max` gives its decode time. So this is an upper
      bound on the link's opportunity.
    * `dbts_b1` on LONG is at ×1.3.
+**Measured on the release before ranked streams** (items 3-6: H3-HOST-RUN and TCP-WAYS-RUN, 12-10, W under
+`cubic-restart`; not measured on today's release). *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's B1)*: they were listed as left "after ranked
+streams".
+
 3. **A fresh session for a small ask: ~320 ms a frame, ×3.5 of the warm floor** (C1x, W against nginx).
-   * The floor says a new window accounts for 228 ms of it (357 − 129, theory), since 77 593 B take three rounds from
-     12 000 B.
+   * Under Cubic the floor says a new window accounts for 228 ms of it (357 − 129, theory), since 77 593 B take three
+     rounds from 12 000 B. Under the release's `bbr` the frame fits in the first 240 000 B window, so that term is 0
+     (**theory**, not measured on the release).
    * H3-HOST-RUN-REVIEW: "C1x's gap is W's never-used session, by construction".
    * **The lever**: ask on a session whose window is open.
    * The C1f fill's smaller lead for nginx is not this. Its cause is untested (the review's B1 withdrew the initial window
      as the explanation).
 4. **The TCP ways after a silence: 0.5-0.64 s, ×2.1-2.4** (C2a5), where W is at ×1.1. The theory is the kernel's restart
    after idle. TCP-IDLE-CHECK checks it by intervention.
-5. **W's dial: ~250 ms** (C0, W ×1.2 against nginx ×1.0). W's dial was measured at 354-372 ms, about three round trips
-   against the one that QUIC with an optimistic CONNECT needs (derived). Its cause is not read here.
-6. **The 34 MB fill: ~1.2-1.5 s, ×1.2-1.3.** Both servers fill at ~41-42 Mbit/s against the ~53 the path carries over UDP,
-   and one TCP flow carries ~47. The path's own ceiling was read with a Python loop, so this gap is smaller than its
-   uncertainty allows a claim on.
+5. **W's dial: ~250 ms** (C0, W ×1.2 against nginx ×1.0). W's dial was measured at 354-372 ms, timed to `ready`
+   ("W's dial (`new WebTransport` to `ready`) 372 / 354 ms", `h3-fetch.md`). `ready` waits for the server's SETTINGS
+   ("Clients MUST NOT attempt to establish WebTransport sessions until they have received the setting indicating
+   WebTransport support from the server.", draft-ietf-webtrans-http3-14 §3.1) and resolves on the CONNECT's response: two
+   round trips at least (**theory**). C0's gap against nginx stands: its ask rides the session URL. Its cause is not read
+   here. *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's m1)*: it said "about three round trips against the one that QUIC with an optimistic CONNECT
+   needs".
+6. **The 34 MB fill: ~0.9 s for W against its new-window floor (×1.15), ~1.2 s for nginx (×1.2).** Both servers fill
+   at ~41-42 Mbit/s against the ~53 the path carries over UDP, and one TCP flow carries ~47. The path's own ceiling was
+   read with a Python loop, so this gap is smaller than its uncertainty allows a claim on. *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's M1)*: it said
+   "~1.2-1.5 s, ×1.2-1.3", W against the open window's floor.
 
 **What ranked streams with `bbr` already took.** The jump on LOSS went from ×22 to ×1.8, LTE from ×5.9 to ×2.8, and DEEP18
 from ×6.9 to ×1.6. The largest gaps on the ledger are the release before ranked streams.
@@ -229,6 +277,8 @@ The floor is every byte once, ×1.0 (**measured**, RANKED-ADOPT's rows, and FRAM
 * The round trip of a host-path cell is the lowest TCP connect its run reports: 117 ms for H3-HOST-RUN, 146 for TCP-WAYS
   run 2.
 * X's pressed frame is taken as frame 0 by reading `run.mjs`, which does not name it.
+* The initial window is the controller's from the release's test and quinn's source, not read from a run; BBR's paced start
+  is modelled at the link's rate. nginx's own HTTP/3 window is not read: its cells take quinn Cubic's 12 000 B.
 * Whether the view's window counts as warm or idle for the page's nginx connection is not known. C1f nginx lies between its
   two floors, 188 and 717 ms.
 
@@ -247,14 +297,15 @@ however clever it is.
 
 **What a real server pays on top:**
 
-* **Learning the link.** It cannot know the speed in advance. It starts small and doubles every round trip, which costs
-  a few round trips on a far or fast link.
+* **Learning the link.** It cannot know the speed in advance. It starts with a first window and doubles it every round
+  trip, which costs a few round trips on a far or fast link. How big the first window is depends on the controller: the
+  old one (Cubic) started at 12 kB, today's (BBR) starts at 240 kB, so today a small frame needs no doubling at all.
 * **A handshake.** It shakes hands once when the connection opens.
 * **Repairs.** A lost packet costs one more round trip to repair when it is among the last ones.
 
 **Why the queue matters after a jump.** A real server that sends faster than the link drains fills the queue. Everything
 asked afterwards waits behind those bytes. A jump or an exact frame is an ask made while the queue is full, so it pays for
-the whole queue. That is the difference between ×1.2 and ×2.6 for an exact frame asked with or without the window's fill
+the whole queue. That is the difference between ×1.3 and ×2.8 for an exact frame asked with or without the window's fill
 running.
 
 **What this shows today:**
@@ -262,9 +313,14 @@ running.
 * Ranked streams with BBR brought the jumps from up to 22 times the floor down to within the container's own decoding time.
   On those cells the link has little left to give.
 * **What is left, largest first:**
-  1. an exact frame asked while the window still fills, which waits 1.2-1.6 s behind the window's bytes;
-  2. very large frames on a lossy or far link, up to ~2 s, part of it perhaps decoding;
-  3. a fresh connection for a small ultrasound frame, ~0.3 s;
-  4. the WebSocket and HTTP/2 fallbacks after a silence, ~0.5 s;
-  5. our dial, ~0.25 s.
+  1. an exact frame asked while the view's bytes still flow, which waits 1.3-1.7 s behind them, and up to about five
+     times its floor under read-ahead;
+  2. very large frames on a lossy or far link, up to ~2 s, part of it perhaps decoding.
+* **Measured on the old release only** (Cubic, before ranked streams), so not yet known for today's:
+  1. a fresh connection for a small ultrasound frame, ~0.3 s; BBR's larger first window may already remove most of it
+     (theory);
+  2. the WebSocket and HTTP/2 fallbacks after a silence, ~0.5 s;
+  3. our dial, ~0.25 s.
+* *Corrected 2026-12-11 (LINK-CEILING-FIX, its review's B1 and M2)*: this list said the exact frame waits "1.2-1.6 s", left read-ahead out, and listed the fresh connection,
+  the fallbacks and the dial among what is left today; they were measured on the release before it.
 * BBR also sends up to twice the bytes on the lossy relay form. The time is good; the data is not.
