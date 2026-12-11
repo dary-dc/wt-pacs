@@ -23,7 +23,7 @@ Chrome was restarted on `about:blank` and checked to one tab before each cell. P
 
 `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md` (named so, not `-4`: the card's sitting 4 is cells 7–12). Whole: b (T, D), c
 (J), d (H1, H2), e (migration), f's O, O-press, I and H3 (I and H3 in the second part). **Left whole**: L (the owner unlocks at each of six wakes: the secure
-lock stays, Samsung deletes the biometrics with it), I and H3 (one unlock at the start). Its §For the next sitting holds
+lock stays, Samsung deletes the biometrics with it). Its §For the next sitting holds
 what a run against the host needs that the card does not say: the deploy's origin check (`--allow-origin` for the kit's
 `127.0.0.1:8765`–`8767`), the migration tool's `/json/new` 500 on this Chrome (`tools/handover_am.py`), `OPENSSL=` for
 `dev-server.py`. The sitting's scripts take `HOST` from the environment (`docs/phone-rows/raw/2026-12-10/tools/`).
