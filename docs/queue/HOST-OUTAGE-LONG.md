@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-11 04:36 UTC
-heartbeat: 2026-12-11 06:29 UTC
+heartbeat: 2026-12-11 06:50 UTC
 by: JtQvwG3b
-outputs: claude/host-outage-long 22f54af48 (276666cdb outage.sh rest_s and its test; 22f54af48 jump.mjs cell O through "asked again"); docs/queue/HOST-OUTAGE-LONG/ (mutants.txt; check.mjs and check.txt, cell O's predicate and silence on synthetic events)
+outputs: claude/host-outage-long 61ca350b6 (276666cdb outage.sh rest_s and its test; 22f54af48 jump.mjs cell O through "asked again"; 7286d0d0d, 61ca350b6 docs/lines/transport.md), not merged, no PR; claude/net-check b8c8fa74b (cell O), 73ba6e3d3 and c56208839 (runs 1, 2); lab-host/jobs 20261211-0436-hol-clear to -0509-hol-c6; docs/queue/HOST-OUTAGE-LONG/ (b/, c1/-c4/, net-check-run1/2, join.py, joined-b.txt, joined-c.txt, mutants.txt, check.mjs/txt, gate-22f54af48.txt)
 ## Resume
+2026-12-11 06:50 UTC: done. c5 and c6 answered exit 1 ("no session opened in 900 s"), nothing cut; HOST-LOCK freed 06:50. Result below.
 2026-12-11 06:29 UTC: run 2 (48720816182, westus3, 152 visits) read into `net-check-run2-48720816182.txt`; c1-c4 answered whole, copied to `HOST-OUTAGE-LONG/c1/`-`c4/`, joined (`joined-c.txt`): four counted cuts, all complete. Result written below. c5 and c6 (queued 05:04, one cut each) still sit in the runner's queue with no client left: each waits 900 s for a session and exits 1, cutting nothing, but would cut another row's session if one opened, so HOST-LOCK is held until both answer (about 06:50). Next: on both answering, free HOST-LOCK, set done, DONE.log.
 2026-12-11 05:32 UTC: **job b answered whole** (`results/20261211-0438-hol-b`, 05:03:14-05:32:06, exit 0; copied to `HOST-OUTAGE-LONG/b/`), joined with run 1 (`join.py`, `joined-b.txt`): 300 s, 60 s, 300 s, all three counted, all 15 of 15 with a `fillMs`, `resume - R` (b) 34.0, 9.0, 14.0 s. Each `settled` came 350 s after R: the rest (150 s) plus `settle_s` (200 s) ran out, since back-to-back visits never leave every session closed; that, not the cuts, made a over 1 MiB. Next: c1-c6 with run 2, as before.
 2026-12-11 05:27 UTC: net-check run 1 (48714536213, northcentralus, 172 visits) read into `HOST-OUTAGE-LONG/net-check-run1-48714536213.txt`: six visits hit by a/b's cuts (the 300 s ones by their ~314-334 s longest gaps, the 60 s ones by ~69 s), **every one ended with 15 of 15 and a `fillMs`, no failure but "asked again"** (1 to 11 of them a visit). R is the host's, withheld for a and not yet answered for b: these are not counted, reported apart. Pushed claude/net-check `c56208839`, run 2 (50 minutes), for c1-c6. Next: as before.

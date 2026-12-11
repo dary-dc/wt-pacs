@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: HOST-OUTAGE-LONG (JtQvwG3b)
-since: 2026-12-11 04:36 UTC
-heartbeat: 2026-12-11 06:29 UTC
-last: H3-ASK-FILL-RERUN, 2026-12-11 03:32 to 04:25 UTC: deploy 621caeaa5 host without stats (job -0345-h3ar-deploy), S nginx 1.29.8 on 4434 03:34-04:24 (job -0346-h3ar-run, exit 0), two net-check runs; the deploy put back to host mode with stats, as found (job -0400-h3ar-back, exit 0, server image a8918316f).
+held by: (free)
+since: 2026-12-11 06:50 UTC
+heartbeat: 2026-12-11 06:50 UTC
+last: HOST-OUTAGE-LONG, 2026-12-11 04:36 to 06:50 UTC: no deploy (621caeaa5 host with stats, as found, left so); jobs -0436-hol-clear, -0437-hol-a (withheld, over 1 MiB), -0438-hol-b, -0504-hol-c1 to -0507-hol-c4 (exit 0), -0508-hol-c5 and -0509-hol-c6 (exit 1, no session, nothing cut); every profile cleared.
