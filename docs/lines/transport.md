@@ -99,7 +99,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   (×2.1-2.4)" as gaps left after ranked streams, against Cubic's window.
 * **The whole-series fill's gap, split** (2026-12-11, FILL-GAP-SPLIT, `claude/link-ceiling`, theory and the ledger's rows,
   nothing run; FILL-GAP-SPLIT-REVIEW, 12-11: one blocker, B1, "nothing is left unexplained" holds by construction and the page's model
-  leaves 22-600 ms of W; M1, TCP-WAYS-RUN's W left out; FILL-GAP-SPLIT-FIX, 12-11: both corrected in place, m1-m4 taken):
+  leaves 22-600 ms of W; M1, TCP-WAYS-RUN's W left out; FILL-GAP-SPLIT-FIX, 12-11: both corrected in place, m1-m4 taken; FILL-GAP-SPLIT-FIX-REVIEW, 12-11: both closed, no blocker, three minors in its status file):
   [`../transport/link-ceiling.md`](../transport/link-ceiling.md) §7 and `lab/link-ceiling/fill_gap.py`.
   W's 1.4-1.6 s over its floor (four runs) is the headers (93-183 ms), the slow start from 12 000 B (585-1 078 ms, theory)
   and a residual of 338-665 ms, 5-10 % of the fill (**derived** by subtraction, so nothing "left unexplained" is shown). The
