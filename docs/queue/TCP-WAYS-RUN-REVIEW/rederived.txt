@@ -1,0 +1,42 @@
+== lab/net-client/rows/tcp-ways-2026-12-11-run1.txt  rcvbufErrors per check: {0: 187}
+C0           WS  n=16 median   -2.8 % [  -8.3,   +0.1]  m  3.2 %  not decided
+C0           H2  n=16 median   -5.1 % [  -7.6,   -2.9]  m  3.2 %  not decided
+C1f          WS  n=16 median   -5.1 % [  -6.7,   -0.2]  m  3.0 %  not decided
+C1f          H2  n=16 median  -22.6 % [ -25.9,  -20.2]  m  3.0 %  better
+C1f          WW  A/A median   +0.1 % [  -1.9,   +3.0]
+C1x          WS  n=16 median  -16.0 % [ -18.9,  -15.0]  m  3.2 %  better
+C1x          H2  n=16 median  -69.9 % [ -70.8,  -69.2]  m  3.2 %  better
+C1x          WW  A/A median   +0.1 % [  -2.3,   +2.1]
+C2r          WS  n=16 median   -1.8 % [  -3.7,   +1.1]  m  3.2 %  not decided
+C2r          H2  n=16 median   -5.6 % [  -8.4,   -2.2]  m  3.2 %  not decided
+C2r          WW  A/A median   +1.1 % [  -0.9,   +3.2]
+C2r frame 0  WS  n=16 median   -3.8 % [  -6.8,   -1.1]  m  4.6 %  not decided
+C2r frame 0  H2  n=16 median  -20.8 % [ -22.2,  -17.9]  m  4.6 %  better
+C2r frame 0  WW  A/A median   +2.0 % [  -4.5,   +4.6]
+C2a          WS  n=16 median  +35.8 % [ +26.3,  +46.8]  m  3.2 %  worse
+C2a          H2  n=16 median  +81.1 % [ +59.7,  +96.2]  m  3.2 %  worse
+C2a          WW  A/A median   +0.7 % [ -10.6,  +20.7]
+C2a5         WS  n=16 median +157.8 % [+120.7, +180.5]  m 20.7 %  worse
+C2a5         H2  n=16 median +193.7 % [+126.8, +224.2]  m 20.7 %  worse
+C2a5         WW  A/A median   -1.2 % [ -14.2,  +10.0]
+== lab/net-client/rows/tcp-ways-2026-12-11-run2.txt  rcvbufErrors per check: {0: 187}
+C0           WS  n=16 median   -9.4 % [ -11.9,   -8.5]  m  5.5 %  better
+C0           H2  n=16 median   -7.7 % [  -9.2,   -2.0]  m  5.5 %  not decided
+C1f          WS  n=16 median   -7.2 % [ -10.0,   -6.2]  m  4.2 %  better
+C1f          H2  n=16 median  -30.8 % [ -32.6,  -24.5]  m  4.2 %  better
+C1f          WW  A/A median   -0.4 % [  -4.2,   +1.1]
+C1x          WS  n=16 median  -19.4 % [ -20.2,  -19.0]  m  5.5 %  better
+C1x          H2  n=16 median  -44.0 % [ -44.5,  -43.7]  m  5.5 %  better
+C1x          WW  A/A median   -0.1 % [  -3.8,   +0.4]
+C2r          WS  n=16 median   -2.9 % [  -7.4,   +4.0]  m  5.5 %  not decided
+C2r          H2  n=16 median   -9.3 % [ -12.2,   -6.8]  m  5.5 %  better
+C2r          WW  A/A median   -1.8 % [  -5.5,   +2.0]
+C2r frame 0  WS  n=16 median  -12.9 % [ -15.4,   +5.4]  m  8.2 %  not decided
+C2r frame 0  H2  n=16 median  -29.0 % [ -31.0,  -27.0]  m  8.2 %  better
+C2r frame 0  WW  A/A median   +1.6 % [  -3.5,   +8.2]
+C2a          WS  n=16 median  +37.3 % [ +30.7,  +43.7]  m  5.5 %  worse
+C2a          H2  n=16 median  +61.2 % [ +51.8,  +68.1]  m  5.5 %  worse
+C2a          WW  A/A median   -1.2 % [  -7.1,   +8.8]
+C2a5         WS  n=16 median  +94.4 % [ +71.2, +111.4]  m  8.8 %  worse
+C2a5         H2  n=16 median +109.0 % [ +98.0, +136.8]  m  8.8 %  worse
+C2a5         WW  A/A median   -2.6 % [  -7.1,   +7.8]
