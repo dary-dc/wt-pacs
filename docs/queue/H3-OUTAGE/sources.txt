@@ -774,3 +774,11 @@ Syntax: quic_bpf on | off ; Default: quic_bpf off; Context: main Enables routing
 ...If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result o...
 ...Otherwise, if stream is readable, error stream with a TypeError. ...
 ...If connection is failure, then return a network error. ...
+
+=== quiche quic/core/quic_constants.h  lines 288-289  sha256 ca0b8f820241
+// Default initial rtt used before any samples are received.
+inline constexpr int kInitialRttMs = 100;
+
+=== chromium net/quic/quic_session_pool.cc  lines 2524-2525  sha256 1ea765b9c160
+  ConfigureInitialRttEstimate(server_id,
+                              key.session_key().network_anonymization_key(),
