@@ -287,3 +287,94 @@ band §8.2 predicted from C2r, and why is untested (§An ask during a fill's Rea
 **Limits.** Two runs, one night, two runners of two clouds and coasts (115-196 ms); one ask a fill at 2 s, one frame; the
 floor is W's own A/A, which is wide for the ask; the host's ~53 Mbit/s cap holds every fill (34.3 MB in 6.8-8.2 s, 33-40
 Mbit/s, under it: the link binds, *derived*); `dbts_b1` is one DBT volume; never a phone, a radio, Firefox or Safari.
+
+## Why the stock server leads on small transfers: theory and the rule (SMALL-XFER-CAUSE, 2026-12-11)
+
+The owner's question (12-11): why nginx over HTTP/3 (§Results above) and over HTTP/2 (§The TCP ways, on `claude/tcp-ways`)
+finishes small transfers and first frames sooner than our WebTransport, ×0.78-0.88 of W's time, and whether that still holds
+on the release. Run by `claude/work-ledger:docs/queue/SMALL-XFER-CAUSE.md`. **This section is the theory and the rule, written
+and committed before any row**; nothing below is measured unless it cites a row already in this file.
+
+**What is measured already** (S ÷ W, runs 1 / 2; H2 from §The TCP ways): C1f, the 467 kB fill, S 0.81 / 0.79, H2 0.77 / 0.69;
+C2r frame 0 (2.1 MB inside a fill) S 0.86 / 0.87, H2 0.79 / 0.71; C2f frame 0 S 0.88 / 0.85; **C1f's frame 0 (16 028 B) ties**,
++0.8 % and +0.2 % (H3-HOST-RUN-FIX). So the transfers start alike and the lead builds over the first few hundred kB; on the
+34.3 MB fill it is a few per cent. C1x (×0.28) is W's never-used session and C0 W's dial, both named above: not this question.
+W then was `cubic-restart` with quinn's 12 000 B initial window; **the release now runs `bbr`**, whose default initial
+window is 240 000 B, with ranked streams (`docs/adr/stream-shape.md` §Adopted).
+
+### What differs at the sender (sources quoted verbatim in `claude/work-ledger:docs/queue/SMALL-XFER-CAUSE/sources.txt`)
+
+| sender | initial window | pacing | slow-start exit |
+| --- | --- | --- | --- |
+| W, quinn-proto 0.11.18 | cubic `14720.clamp(2 * BASE_DATAGRAM_SIZE, 10 * BASE_DATAGRAM_SIZE)` = 12 000 B; bbr `K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE`, 200 × 1 200 = 240 000 B | a token bucket fed the controller's window: refill `window as f64 * 1.25 * elapsed_rtts`, burst `window × 2 ms / srtt` clamped to 10-256 packets | cubic: on loss only (no HyStart in the crate); bbr: its startup's bandwidth plateau |
+| S, nginx 1.29.8 QUIC | `ngx_min(10 * NGX_QUIC_MIN_INITIAL_SIZE, ngx_max(2 * NGX_QUIC_MIN_INITIAL_SIZE, 14720))` = 12 000 B | none in `src/event/quic` (no match for pacing); `quic_gso on` sends the window in bursts | CUBIC on loss only; slow start `cg->window += f->plen` per packet acknowledged |
+| H2, Linux TCP on the host | 10 segments | the host's `default_qdisc` is `fq` (§The TCP ways) and fq enforces the rate TCP sets, `tcp_pacing_ss_ratio` 200 % of cwnd/srtt in slow start, 120 % after (**theory**: which qdisc sat on the sending interface was not printed) | HyStart (Linux CUBIC's default) or loss |
+
+RFC 9002 §7.7: "Using a value for "N" that is small, but at least 1 (for example, 1.25) ensures that variations in RTT do not
+result in underutilization of the congestion window." Linux's `ip-sysctl.rst` gives slow start its own ratio, "to let TCP probe
+for bigger speeds, assuming cwnd can be doubled every other RTT. Default: 200". The receiver of W and S is the same Chromium
+QUIC stack; quinn sends no ACK_FREQUENCY frame by default (`ack_frequency_config: None`).
+
+### The candidates and the shape each predicts (**theory**; the model's figures **derived**)
+
+A packet model of slow start (`claude/work-ledger:docs/queue/SMALL-XFER-CAUSE/ss_model.py`, its output `model.txt`; 50 Mbit/s,
+no loss, an ACK per packet, an unbounded queue, the window grown by every ACK; quinn's pacer as quoted) gives, at a 140 ms round
+trip, the last byte after (ms): 77.6 kB S 357, W-cubic 428, paced at 2.0 399, W-bbr 101; 467 kB 786, 812, 797, 283; 2.1 MB 1 147,
+1 161, 1 147, 585; 34.3 MB 6 292, 6 306, 6 292, 5 729 (120 and 190 ms in the file). Its limits: no loss, no ACK decimation, no
+BBR gains (bbr is only a 240 000 B start there), no request leg, no per-frame work.
+
+1. **The pacer's ratio** (W 1.25 × cwnd/srtt in slow start; S unpaced; H2 2.0). Shape: a lag that peaks for transfers of a few
+   flights and shrinks to nothing past slow start. The model puts it at 26 ms on C1f and 14 ms on 2.1 MB, a fifth or less of
+   the measured 140-160 ms and 150-170 ms: **too small by the model**, unless losses or the client's ACK timing stretch it.
+   H2, paced too, leads W by more than S does, which also argues against pacing alone.
+2. **The pacer's first flight** (quinn's burst: 10 packets, then the bucket). Shape: equal for cubic at 12 000 B (the burst is
+   the window), so no lag in the run of 12-10; with bbr's 240 000 B, the first round trip's bytes leave over about 0.8 of it
+   instead of at once: a lag of tens of ms on transfers under 240 kB, none after.
+3. **The initial window** (12 000 B for both then; 240 000 B for W now). Shape: a lag of whole round trips on every cold
+   transfer, set from the first flight. **Ruled out for 12-10's C1f** by its tied frame 0 (measured). For the release the
+   model predicts the reverse: W ahead of S on everything under about 1 MB (C1f 283 against 786 ms). If the re-check below
+   still shows S ahead, W is held by something that is not its window.
+4. **ACK frequency**. Same receiver, no ACK_FREQUENCY from quinn: no W-S difference predicted. A lever on W can act only if
+   Chromium negotiates the extension (its transport parameters in a net log show it; not known).
+5. **The slow-start exit** (HyStart on H2; loss on S and W-cubic; bbr's plateau). Shape: only transfers past the path's
+   bandwidth-delay product (about 0.9 MB at 50 Mbit/s and 140 ms): the large fill, not C1f. Not this question's cause.
+6. **Per-frame work and the fill's credit in our server and client** (the store read and framing per frame; the client's
+   want/ack window; reading each stream in the page). Shape: a lag that grows with the **number of frames**, not with bytes,
+   and that a capture shows as gaps in the sender's flights while its window is not full. C1f is many small frames; S's C1f is
+   one GET of the MP4.
+7. **Flow control** (added here; not in the brief): the credit Chromium grants a WebTransport stream and session against an
+   HTTP/3 request. Shape: W's flights capped at a fixed number of bytes per round trip whatever its window; a net log shows
+   the credit frames.
+8. **The session dial** decides C0 only (named above), so it is outside this question.
+
+Expected, before any row: candidates 6 and 7 are the ones whose shape fits a lead that builds over a few hundred kB and that the
+release's larger window would not close; 1-3 cannot reach the measured size by the model. This is a lean, not a finding.
+
+### The rule (fixed before any row)
+
+**Checks by intervention first**, each before its cell counts: (i) W's arm is the release's tip as deployed, its controller and
+window printed by the server's `describe()`; (ii) a lever changes what it must: the initial window shows as the first round
+trip's bytes in the host's capture (about 12 000 against up to 240 000 B); (iii) the capture's clock agrees with the page's,
+the first packet of a reply within 5 ms of the request's arrival.
+
+* **A. Re-check on the release** (on the host, holding HOST-LOCK): W at the release's tip in host mode (ranked, `bbr`), W′ the
+  same, S as §What ran; cells C1f, C1x, C2r and C2f (frame 0 kept), C0; two runs of 17 rounds, round 0 dropped, Williams order,
+  `h3_read.py` unchanged. **Predicted** from the model (theory): S ÷ W ≥ ×1.3 on C1f (W ahead) if W's window was the limit;
+  S ÷ W ≤ ×0.95 on C1f in both runs means the gap **still holds** on the release and is not W's window. A tie or W ahead on C1f
+  and both frame-0 readings in both runs: the gap **no longer holds**, B and C run for the cause on `--congestion cubic` only if
+  the owner asks.
+* **B. The relay, where it can answer** (a cloud container, `lab/scripts/link_impair.py` at 50 Mbit/s and 140 ms, W local):
+  W's C1f with a Chromium net log and the server's per-stream send times, for `bbr` 240 000 B and `cubic` 12 000 B. It answers
+  candidates 6 and 7: bytes in flight against the window each round trip (window-limited, credit-limited or idle between
+  frames), and the credit frames. It cannot rank W against S (no S on the relay).
+* **C. One lever at a time on W, on the host**, each pair interleaved with W′, the capture of the first 300 ms of a C1f
+  transfer for W, S and H2 (`tcpdump` on the host, addresses scrubbed): L1 the initial window (`--initial-window-bytes 12000`
+  against the default); L2 the pacer's first flight (a lab build that lifts quinn's burst clamp: structural, proposed before it
+  is built, and not run until reviewed); L3 ACK frequency, only if B's net log shows Chromium negotiating it. **A lever
+  explains the gap** when it moves W's C1f median by at least half of S's lead, its interval clear of zero in both runs, and its
+  firm difference shows in the capture; otherwise **not shown**.
+
+**Fixtures and limits, set now**: `usb_cine-q8-g8` (466 786 B, lossy-sourced), `usb_cine` frame 37 (77 593 B), `dbts_b1` frames
+0-15 and 40; the host's ceiling about 53 Mbit/s ([`host-ceiling.md`](host-ceiling.md)), nothing claimed past it; GitHub-hosted
+runners (4 vCPU, software GL, a region GitHub picks); never a phone, a radio, Firefox or Safari. The relay is not a real path
+(`docs/rig-limits.md` §3).
