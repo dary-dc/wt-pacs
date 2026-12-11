@@ -32,7 +32,7 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 * **Read-ahead against window and on demand, timed on ranked streams** (2026-12-11, READ-AHEAD-O1, `lab/read-ahead/` on
   `claude/read-ahead-o1` from `claude/release-v0` `54d92c0b6`; rule, rows and verdict in
   `claude/work-ledger:docs/queue/READ-AHEAD-O1.md`): every preset's clock at frame 0 shown (§13.6's clock blocker); read-ahead is
-  **not** made the default. A far jump while its keep part runs (K1) ×1.11–1.27 against window on CLEAN, LTE and DEEP18 (with the
+  **not** made the default. A far jump while its keep part runs (K1) ×1.14–1.27 against window on CLEAN, LTE and DEEP18 (with the
   ask at a fill's rank, ×1.85 on LTE: the ranking holds the cost down, does not remove it), the lossless press ×2.0–2.6 on CLEAN and
   LTE (the keep part has no pause there); the scroll and reading a tie but CLEAN's reading ×1.06; `dbts_b1-q8-g8` only, the
   container's relay, headless Chromium, *measured*.
