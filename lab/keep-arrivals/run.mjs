@@ -27,6 +27,7 @@ const ARMS = (env.ARMS || "on-demand,window,read-ahead,whole-series").split(",")
 const TREES = Object.fromEntries((env.TREES || "").split(",").filter(Boolean).map((t) => t.split("=")));
 TREES.AA ??= TREES.P;
 const portOf = Object.fromEntries(Object.keys(TREES).map((u, k) => [u, 8766 + k]));
+portOf.AA = portOf.P;
 const QUERY = { "on-demand": "&fill=0", window: "", "read-ahead": "&window=v0", "whole-series": "&preset=whole-series" };
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
