@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-11 16:33 UTC
-heartbeat: 2026-12-11 17:17 UTC
+heartbeat: 2026-12-11 17:29 UTC
 by: FEY6wyos
-outputs: claude/bbr-filter-fix (from claude/bbr-cost a22d0bf4a): 82b5c2e05 (the patch, the flag, the trace), ace607af4 (the rig)
+outputs: claude/bbr-filter-fix 2e159fb5d (from claude/bbr-cost a22d0bf4a): the carried patch, the lab flag --bbr-every-sample, the trace's estimate and sample halves, lab/bbr-filter/ (rig, rows-1211.jsonl, verdict-1211.txt, rises-1211.txt, mutants.txt), docs/transport/bbr-cost.md §7, docs/lines/transport.md; no PR (none named), nothing merged or adopted
 ## Resume
+2026-12-11 17:29 UTC: done. Gate --quick OK in 699 s on 2e159fb5d (skipped: the decoders' rebuild and absence checks, the audit, the DICOM ingest and native checks, the namespace test, Firefox, nginx: each named by the gate). Nothing to resume.
 2026-12-11 17:17 UTC: bbr-cost.md §7 and the line doc pushed (claude/bbr-filter-fix 2e159fb5d); the Result written; the gate --quick running (first two tries stopped on the container: the WASM client not built, then python xxhash missing). Next: the gate's outcome, state done, DONE.log.
 2026-12-11 17:08 UTC: run done, 180 rows (claude/bbr-filter-fix 8e43de0bf); verdict-1211.txt: void by the rule (AF's estimate never fell in 18 visits). Next: the gate, bbr-cost.md §7, the line doc, the Result.
 2026-12-11 16:46 UTC: smoke (3 visits, LOSS J1, not counted) showed the trace and both banners; counted run started 16:44 UTC (`bash /home/user/bf/run.sh`), rows on claude/bbr-filter-fix 85a5d79ac as they land; verdict by `python3 lab/bbr-filter/verdict.py lab/bbr-filter/rows-1211.jsonl`.
