@@ -162,3 +162,102 @@ their fast start; none is tested. The single exact frame was slower for us becau
 that had sent nothing yet, a choice of the test, and a study's first frame partly because our connection takes one more
 exchange to open, a cost of the protocol. This run gives no reason to change the starting window or the restart after a
 pause.
+
+## HTTP/2 beside HTTP/3, under two controllers (H2-ARM-RUN, 2026-12-11; **incomplete, blocked**)
+
+The protocol is [`../delivery-prior-art.md`](../delivery-prior-art.md) §8.1.1 (H2-ARM-DESIGN, its fix and reviews; built by
+H2-ARM-BUILD, reviewed with no blocker). The run's record is `claude/work-ledger:docs/queue/H2-ARM-RUN.md`. **Not finished**: the
+lab host's job runner stopped answering during the fourth job (below), so `clean-40` and `far-40` have one run, not two, and
+`clean-40`'s one run is void by SC3. Only `loss1-40` and `loss3-40` were run as written, twice.
+
+### What ran
+
+* **W** the release as `claude/release-v0` `54d92c0b6` carries it (ranked streams, `bbr` the default since RANKED-ADOPT), deployed
+  `host` without `stats` (job `20261211-1223-h2r-deploy`); its cubic and stock blocks run `--congestion cubic-restart`, its bbr
+  blocks `--congestion bbr`. **S** nginx 1.29.8 (QUIC, CUBIC only), **H** the same nginx over HTTP/2 on TCP 4434, **H′** (HH) H again.
+  The host: `tcp_congestion_control cubic`, `tcp_wmem` max 4 194 304 B, `tcp_no_ssthresh_metrics_save 1`, root qdisc `fq`, BBR
+  available; S's first flight 3 817-3 818 B. H's bbr blocks by the helper's `route-bbr` (installed from `aa24a713a`).
+* **Jobs**: `lab/host/h2.sh` at `claude/h2-arm-data` (`claude/h3-host-data`'s AV1 MP4 with this branch merged), group A
+  `warm_s=240 clean-40=260 far-40=150`, group B `warm_s=240 loss1-40=200 loss3-40=320`, series `dbts_b1 usb_cine-q8-g8 usb_cine`.
+  **Client**: `h3.mjs` cells K0-K3 from `claude/net-check`, Chromium 141.0.7390.37, the runner's `tcp_rmem` max 33 554 432 B, H's
+  HTTP/2 windows 6 291 456 B (stream) and 15 728 640 B (connection): SC6's floor of 2.6 MB holds on every side.
+
+| job | group, run | net-check run | runner | checks | read |
+| --- | --- | --- | --- | --- | --- |
+| `20261211-1226-h2r-a1` | A, — | 48782481337 | AWS us-west-2 | 642 | **lost**: results withheld (over 1 MiB); K1 void (the MP4 absent) |
+| `20261211-1305-h2r-a1b` | A, 1 | 48788775150 | Azure westus | 660 | `far-40` passes SC1-SC6; `clean-40` **fails SC3** (below) |
+| `20261211-1359-h2r-b1b` | B, 1 | 48797678229 | Azure centralus | 475 | both segments pass SC1-SC6 |
+| `20261211-1445-h2r-a2` | A, 2 | 48805942816 | — | 814 | **lost**: results withheld ("a global address") |
+| `20261211-1533-h2r-b2` | B, 2 | 48815091336 | AWS us-east-1 | 586 | both segments pass SC1-SC6 |
+| `20261211-1619-h2r-a2b` | A, 2 | 48823773041 | Azure centralus | 1 176 | **no answer**: the job stopped announcing its blocks at 16:47 and the runner had not answered by 18:05 |
+
+Each loss was a harness fault, fixed on this branch with a test that fails on its mutant before the next job: the results over
+1 MiB (H's sockets sampled every 1 s, the runner's only, and the access log's first six fields), the MP4 (the jobs moved to the data
+branch), the address (nginx's error-log tail written with `<addr>`). **SC3 in A1's `clean-40`**: 10 samples in its first bbr block's
+first 10 s showed a runner socket on `cubic`. It was not an H check's: none ran then (S and W did). It was `h3.mjs`'s own Node
+`fetch` of `segment.json`, kept alive from the cubic block across the switch. By the rule the segment is void. Since then each poll
+has its own connection (`freshJson`, a test counting connections). Rows and job files:
+[`../../../lab/net-client/rows/h2-2026-12-11/`](../../../lab/net-client/rows/h2-2026-12-11/).
+
+### Results (**measured**; medians in ms, cubic blocks, then bbr)
+
+| profile, run | H minrtt | K0 S / H | K1 S / H / H′ / W | K2 last S / H / W | K2 stall S / H | K1 bbr: S / H / W |
+| --- | --- | --- | --- | --- | --- | --- |
+| `loss1-40`, 1 | 139 | 298 / 429 | 1 567 / 997 / 1 661 / 1 104 | 2 883 / 2 008 / 5 867 | 1 896 / 1 136 | 1 187 / 901 / 554 |
+| `loss1-40`, 2 | 113 | 235 / 348 | 1 219 / 992 / 932 / 1 017 | 5 720 / 3 986 / 3 468 | 3 871 / 3 492 | 1 912 / 742 / 558 |
+| `loss3-40`, 1 | 142 | 291 / 441 | 8 105 / 1 783 / 1 334 / 4 219 | 16 847 / 10 665 / 9 742 | 15 962 / 10 227 | 7 032 / 1 054 / 534 |
+| `loss3-40`, 2 | 113 | 237 / 370 | 6 164 / 1 944 / 1 809 / 1 961 | 15 419 / 10 555 / 11 781 | 13 929 / 10 227 | 5 766 / 865 / 514 |
+| `far-40`, 1 only | 273 | 557 / 828 | 1 420 / 1 137 / 1 138 / 1 794 | 1 968 / 1 499 / 2 211 | 1 336 / 943 | 1 418 / 1 467 / 1 140 |
+| `clean-40`, 1 only, **void (SC3)** | 173 | 355 / 532 | 918 / 735 / 738 / 1 164 | 1 267 / 1 028 / 1 416 | 727 / 541 | 941 / 882 / 877 |
+
+n is 5-9 rounds an arm in cubic blocks and 5-14 in bbr blocks: the loss rounds ran longer than the protocol's estimate (48-78 s),
+so fewer than its 8 rounds landed in some blocks. The full table, every kind and n: `claude/work-ledger:docs/queue/H2-ARM-RUN/medians.txt`.
+
+### By the rule
+
+* **Setup checks** (§8.1.1): every segment of B1, B2 and A1's `far-40` passes SC1-SC6. SC2: H's cold GET is one round trip
+  longer than S's, as theory fixes (K0's median H − S 113-271 ms, within each segment's H `minrtt` of 113-273 ms). SC5: H's K1 under bbr is ×0.45-0.59 of
+  cubic in `loss3-40`. SC4's drop shares are in their bands.
+* **Verdicts held in both runs** (`read-group-b.json`; W ÷ S and W ÷ H by `w_ratios.py`, the review's m1): none says better or
+  worse. In `loss1-40` K0 H ÷ S, K2 H ÷ S (last frame and stall), K1 and K2 W bbr ÷ cubic and K1 W ÷ S are **tie**; everything
+  else is **not decided**. **The floor makes "tie" here an artefact.** The rule's floor m is the larger end of K1's H′ ÷ H interval.
+  Under loss that interval is wide: m = 1.54 and 2.05 in `loss1-40`, 0.53 and 1.36 in `loss3-40` (`far-40`: 0.02). So a reading
+  within ×2-3 of S is a "tie", even K0's firm ×1.45. The rule as written cannot decide anything under loss on 5-9 rounds.
+* `far-40`, one run, no verdict held: K0 H ÷ S +49 % (prediction ×1.3-1.5), K1 H ÷ S −20 % (prediction ×0.90-1.20), H's K1 bbr ÷
+  cubic +29 % (prediction ×0.85-1.10), W's −37 %.
+
+### Reading (**theory**, not tested here)
+
+* **What is firm**: HTTP/2's extra round trip on a cold connection, in every profile, as predicted.
+* **Under random loss S is the slow one.** It is nginx's QUIC CUBIC, the only controller it has, slower than the kernel's CUBIC by
+  ×1.2-4.5 on K1 and ×1.4-1.6 on K2 in cubic blocks. In bbr blocks S keeps CUBIC while H and W take BBR, so S falls further behind.
+  This is the stacks' loss recovery, not the protocol: §8.1.1 says so before any row, and nothing here tests why nginx's recovery is
+  slower (its unpaced sends and the resend order of §*Correction, K2* are candidates).
+* **BBR is the larger lever.** In `loss3-40` it takes H's K1 from 1.8-1.9 s to 0.87-1.05 s and W's from 2.0-4.2 s to 0.51-0.53 s.
+  W under `bbr` is the fastest arm under loss in every block that has it. That agrees with the relay's 12-19× (W) and the release's
+  default since RANKED-ADOPT.
+* **K2's stall is slow start as well as recovery** (H2-ARM-BUILD-REVIEW's M2): `clean-40` (void) has 541-727 ms of stall at no
+  loss, so the loss profiles' H ÷ S includes it. H's stall under bbr is near 0 clean and 0.3-0.9 s under loss.
+
+### Fixtures and limits
+
+`usb_cine` (64 lossless frames, **lossy-sourced**: a function check, not a measurement of ultrasound bytes), its AV1 MP4
+`usb_cine-q8-g8`, and `dbts_b1` (K3, ran only in the void `clean-40`); one lab host of about 53 Mbit/s with two CPUs, each profile
+under its cap; three GitHub-hosted runners (Azure centralus, AWS us-east-1, Azure westus; 4 vCPU, headless Chromium 141, software
+decode); netem, not a radio; one afternoon. Not run: `clean-40` and `far-40`'s second run, the extension (`burst1-40`, `policer-10`,
+`deep-18`, none), and K3 outside `clean-40`. Never claimed: §8.1.1's list.
+
+### For the owner, in plain words
+
+We raced HTTP/2 against HTTP/3 from the same ordinary web server on the lab machine, and our own WebTransport beside both, over
+two simulated lossy links (1 % and 3 % random loss at 40 Mbit/s), each twice. Then we switched each server's sending method between
+CUBIC and BBR. Only part of the plan ran. The lab machine's job runner stopped responding in the afternoon, so the clean link and
+the long-delay link have one usable run instead of two. Someone with access to the machine has to restart it.
+
+What we can say: HTTP/2 always pays one extra round trip to open a connection, exactly as theory says. Under loss, HTTP/3 from
+this server was the slowest of the three, sometimes four times slower than HTTP/2 on the same files. That is not HTTP/3 itself: this
+server's HTTP/3 has only one sending method (CUBIC), and it recovers from losses worse than the operating system's TCP. The biggest
+effect by far was the sending method. With BBR, both HTTP/2 and our WebTransport got about two times faster on one file and seven to over ten times faster on sixteen files under 3 % loss, and
+our WebTransport with BBR, which the release now uses by default, was the fastest of all. The pre-agreed statistical rule calls
+nothing better or worse, because the same server measured twice varied too much under loss to tell differences of less than about
+two to three times. Nothing is adopted and nothing needs your decision. The machine does need someone with SSH access.
