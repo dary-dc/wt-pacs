@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-10 20:43 UTC
-heartbeat: 2026-12-11 00:28 UTC
+heartbeat: 2026-12-11 00:29 UTC
 by: gnJkXWTV
-outputs: lab-host/jobs 20261210-2332-askql-deploy (621caeaa5 host stats, exit 0, -stats image), 20261210-2333-askql-aa and -askql-l (b73116006); claude/net-check 168f0d31b, run 48673559374
+outputs: claude/host-ask-queue 756382bed (docs/transport/evidence/host-ask-queue.md: form L, verdict; docs/lines/transport.md T3; docs/transport/design.md); docs/queue/HOST-ASK-QUEUE-L/ (rows, host files, placed checks, analyses); lab-host/jobs 20261210-2332-askql-deploy, -2333-askql-aa, -askql-l; claude/net-check 168f0d31b, run 48673559374; no PR. Gate not run: documents only
 ## Resume
+2026-12-11 00:29 UTC: done; HOST-LOCK freed 00:31 (the deploy left in host mode with stats). Nothing to resume.
 2026-12-11 00:28 UTC: job -askql-l exit 0 (23:43:39-00:13:10; applied, cleared, netem dropped 1 090: valid); run 48673559374 ended 00:27 (exit 1 = 4 of 296 checks failed). Rows, host files, placed checks and analyses in `docs/queue/HOST-ASK-QUEUE-L/`. Next: free HOST-LOCK, the verdict, the evidence on claude/host-ask-queue, transport.md T3, Result.
 2026-12-11 00:00 UTC: job -askql-aa exit 0 (23:34:33-23:43:25), profile applied and cleared, netem dropped 210: valid. Waiting for -askql-l and run 48673559374.
 2026-12-10 23:34 UTC: steps 1-3 done: deploy 20261210-2332-askql-deploy exit 0 (`...-stats` image); jobs 20261210-2333-askql-aa, -askql-l asked; net-check run 48673559374 (ask.json at 168f0d31b) started 23:33:47. Next: step 4 when both jobs and the run end (~00:30).
@@ -16,6 +17,15 @@ outputs: lab-host/jobs 20261210-2332-askql-deploy (621caeaa5 host stats, exit 0,
 3. Right after: `claude/net-check` `lab/net-client/ask.json` = `{"series": "dbts_b1-q8-g8", "cell": ["J1", "J3", "F"], "arms": ["ts"], "minutes": 52, "block": "askql-l"}` (commit message names the jobs), `git pull --rebase`, push; the run: `gh api "repos/dary-dc/wt-pacs/actions/runs?branch=claude/net-check&per_page=3"`.
 4. When both jobs and the run end: `lab/net-client/read.sh RUN_ID > docs/queue/HOST-ASK-QUEUE-L/l-rows.txt`; copy `results/<id>-askql-{aa,l}` (switch.jsonl, profile.csv, qdisc.txt) into `docs/queue/HOST-ASK-QUEUE-L/`; `lab/net-client/assign.py` per job; `docs/queue/HOST-ASK-QUEUE/analyze.py` on `P R W` and `P PP`; free HOST-LOCK; the verdict by the rule below with form N's rows (`docs/queue/HOST-ASK-QUEUE/n-analysis.txt`); evidence `docs/transport/evidence/host-ask-queue.md` on `claude/host-ask-queue` corrected in place (dated line, old text kept), review m1-m3, n1 folded in; `docs/lines/transport.md` T3; Result with the owner's paragraph; DONE.log.
 ## Result
+1. Form L ran valid: jobs -askql-aa and -askql-l exit 0 under `lte-40` (applied, cleared, netem dropped 210 and 1 090); run 48673559374, 296 checks, 126 placed (L: P 28, R 40, W 35; A/A P 11, PP 12).
+2. **Verdict by the rule: a tie, P kept; no longer provisional for want of L.** R refused first: 2 failed checks against P's 0, both "frame N of its group did not decode" (blocks 7, 8; never on N). On magnitude L's A/A spread (J1 344.3 %, J3 64.9 %) is above R's J1 −70.4 % [−94.9, −42.6] and J3 −58.4 % [−79.7, −42.8] and W's J1 −60.6 %; W's J3 +0.8 % ties.
+3. PR 473's fill ×1.06–1.10 not reproduced on L (R's J1 fill ≥ ×1.04 in 2 of 8 blocks; the rule asks 7 of 9). The fill clause cannot see a cost below ~+180 % on L (A/A F +96.7 % [+13.0, +180.4]).
+4. L is noisy: one arm's block medians vary up to ×10 (P's J1 jump 1.3–14.7 s) against ×1.3 on N; cause not shown (theory: loss recovery behind a ~0.79 s standing queue).
+5. Review m1–m3 and n1 folded into the evidence (dated, old text kept).
+6. Fixtures and limits: the lab host (~53 Mbit/s each way, `lte-40`'s 40 Mbit/s binds, *derived*), the -stats image 621caeaa5; one series `dbts_b1-q8-g8`; one GitHub-hosted runner, us-west-2 (AWS, 4 vCPU, software GL and decode, rmem_max 4 MiB), another region and cloud than N's westus2; 60 s slots, 9 blocks, 4 A/A blocks; one way, IPv4; no phone, no radio, no real LTE queue.
+7. For the coordinator: R's decode failures want a row (a cause, then a run that shows none) before any wire change; an L A/A that bounds the noise needs longer slots or more blocks.
+
+**For the owner, in plain words**: we repeated the jump test with the host pretending to be a busy mobile link (40 Mbit/s, a deep queue, a little loss). The ranked-streams change again made jumps arrive much sooner, about two to three times faster in the typical case. But twice it delivered a frame the decoder could not decode, which never happened with today's design, and on this simulated link even two runs of the identical server differed so much that the rule cannot call any gain real. So today's design stays; the decode failure is the first thing to understand before ranked streams could be considered again. Nothing needs your decision now.
 
 ## Protocol for form L (written 2026-12-10 20:41 UTC, before any row, by KogNZm9L)
 
