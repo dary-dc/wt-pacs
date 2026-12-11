@@ -158,7 +158,9 @@ three rules:
 2. **No message ends a run.** A run ends when its count is served, when it is refused, or with the session. A frame a
    higher run served is skipped by a lower one (the planner's `Fill.served` today, `planner.rs:44`).
 3. **A frame's stream carries its run's rank.** quinn's priority is rank first, then the order within the run, so a
-   higher run's frames go before a lower run's bytes not yet sent.
+   higher run's frames go before a lower run's bytes not yet sent. (*corrected 2026-12-11 after DK-ONE-KIND-REVIEW n2: quinn's priority is one `i32`,
+   so rank and order share it by a stated packing, e.g. rank × the series' frame count + the frame's place in its run,
+   bounded by the jumps a session can make before the packing overflows; neither is chosen here, T*)
 
 An **ask is a run of one** at a rank above the want's; a **jump is a new run ranked above every run in hand**: the
 planner serves it next, and the run it overtook resumes behind it with no message from the client.
@@ -189,18 +191,28 @@ rest of the old run. Under one kind the discard is bounded by `C` instead (§7.4
   end of the fill on any message (`:97-99`) goes; `fill_resumes` and its lab flag `--fill-resumes-after-asks` (in
   `main.rs`, `lab_levers.rs`, `server.rs`, ~14 lines) go, since resuming becomes the behaviour; `Next::Tiles` names the
   next frames the planner will serve, not the asks behind this one. About even in lines (N: not counted closely).
+  (*corrected 2026-12-11 after DK-ONE-KIND-REVIEW m4: that flag is candidate 1, the planner half of one kind, already in the fixture tree:
+  `planner.rs:57`, `:70-73`, `:97`, `lab_levers.rs:37`, `:70`, `:100`; with it on, an ask no longer ends a fill and is
+  served before its remainder. So the server arm of §7.7's measurement needs no build: a release arm with the flag on,
+  the downloader re-asking the remainder as today, T*)
 * **Ranking** (`link.rs`): `fill_priority`, `take_priority`, `take_ask_priority` (~14 lines) become one priority from
   (rank, order) (~6). A jump's rank above every earlier one inverts today's "earlier asks above later ones" between
   jumps; within a jump, order is kept.
 * **Readers**: a run longer than the tile reader's slots keeps the sequential reader (`FillReader`, the kernel told
   the next 4 MiB); a short one keeps the ring (`adr/disk-access.md` §1). Both stay; what changes is that the run's
-  length, not the message's kind, picks.
+  length, not the message's kind, picks. (*corrected 2026-12-11 after DK-ONE-KIND-REVIEW n1: `WIRE.md` §Proposed's cost, "After each ask the
+  fill's reader starts its read-ahead again; that cost is not measured", applies to every outranked run that resumes:
+  a cell of §7.7's measurement, T*)
 
 ### 7.4 · The downloader and the session
 
 **Keeps**: the want order, the decode and keep parts, `wholeGroups`, the records, the cache, the decoders, the
 survival path (owed = records on the wire), goodput timed on a run's first to last frame (now on every run of two or
-more), and the opening run riding the dial.
+more), and the opening run riding the dial. (*corrected 2026-12-11 after DK-ONE-KIND-REVIEW m2: the goodput sample changes meaning. `fillHandlers`
+(`downloader.js:555-579`) times a run's own bytes from its first frame to its `to`; today a run a jump ends never reaches
+`to` and gives no sample, while under one kind it resumes behind the jump and does, its interval holding the jump's
+frames but not their bytes: a sample biased low, which `serveKeep`'s cap (`:356`, goodput × `keepMs`) reads. The sample
+has to skip, or subtract, a run outranked while it ran, T*)
 
 **Loses** (D, `downloader.js` on `7c5d22c4a`): `ask` (29 non-blank lines) with its hold-and-release on the envelope
 head; `requestOnce` and `onWire` (11); `asksInFlight` and its gates (`:38`, `:352`, `:582`, `:621`); the ended-run
@@ -212,8 +224,24 @@ bookkeeping, `ended`, `forgetEnded`, `waitedOn` and their lines in `serveWant` a
 In the TypeScript session (`frame-session.ts`): the per-frame waiters, `armWaiter`, `failWaiter`, `takeWaiter`, the
 `onHead` plumbing and `requestFrame` (51), become a map from frame to its run's handlers grown from `armFill` (~12),
 `requestFrame` kept as a three-line run of one for the lab and the contract suite: about **−36**.
+(*corrected 2026-12-11 after DK-ONE-KIND-REVIEW m1: two capabilities go with those 51 lines and are named in neither "Loses" nor §7.7.
+`armWaiter`'s timer (`frame-session.ts:129-145`, `FRAME_TIMEOUT_MS` 15 000, late when the session goes quiet) and its refusal
+of a second ask for the same frame (`:131`). With `survival: false` (`consumer.js:34`, a documented config) `watch()` and
+`lost()` are off (`downloader.js:598`, `:608`), and the timer is the only thing that turns a silent ask into
+`fail(index, …)` (`:506`); a fill has no per-frame timer. Under one kind every ask is a run, so with survival off an ask on a
+dead path would wait forever (T) unless a run carries a timer of its own. Two tests use it (`downloader.test.mjs:51`,
+`:79`); §7.7 adds both.*)
+
+(*corrected 2026-12-11 after DK-ONE-KIND-REVIEW m3: branches, which the brief asked counted, by hand on `7c5d22c4a` (D, ±3): about 19
+conditionals go from the downloader (`ask` 4, `requestOnce` 1, `waitedOn` 2, `forgetEnded` 2, `serveWant`'s ended and owed
+tests 5, `landed` 1, the `runs === issued` guards 2, the `asksInFlight` gates 2), against about 3 in (the rank counter, the
+next run of `C` before the last runs dry, the keep run's rank).*)
 
 Together, product code about **−95, +35**, so **−60 to −80 net** with the server's ±10 (D, ±15 %); 6b's was −95 +15.
+(*corrected 2026-12-11 after DK-ONE-KIND-REVIEW B2: those totals are not the sum of their parts. Summed from §7.4 and §7.3 (D, ±15 %): downloader
+−78 +16, session −51 +15, ranking −14 +6, the lab flag ~−14, the planner about even: **−157 +37, net about −120** (−100 to
+−140) across client and server; the client alone **−129 +31, net about −98**. Like for like with 6b: 6b's ~95 / ~15 is the
+downloader alone, against one kind's downloader −78 +16; across client and server one kind removes more than 6b's figure.*)
 
 **What it removes that matters more than lines**: the class of bug DECODE-FAIL-RANKED found. `ended` exists because a
 run ended by an ask may still be writing frames the client cannot name; with ranked streams an ask's landing no longer
@@ -235,6 +263,16 @@ the shared stream: "Candidate 1 alone moved the ask ×0.988–1.267 (a tie, or w
 window it was ×0.320–0.900, better in 25 of 28 cells, at a fill +45 ms (strict +54) at 103 Mbit/s / 92 ms FIFO 20 and
 +14 ms at 103/46 CoDel" (`WIRE.md` §Proposed, M, 2026-10-16 and 10-22). Ranked streams now do what the send window
 did there, keep unsent fill bytes behind the ask (T); candidate 1 on ranked streams has not been measured.
+
+(*corrected 2026-12-11 after DK-ONE-KIND-REVIEW B1: the quote above stops before the clause that decides how it reads. `WIRE.md` §Proposed goes on,
+verbatim: "both at 50 %; the window alone gave the same asks, so the gain is the window's. A rerun beside an ask stream
+of its own kept the queue with the window as the candidate, its one fill cost +31 ms at 103/92 CoDel, the strict reading
+undecided on that host." So the nearest measurement (M) credits the jump gain to the window, whose role ranked streams
+now play and which the release already has, and charges the queue (candidate 1, one kind's server half) a fill cost:
++45 ms, +14 ms, and +31 ms in the rerun. By the same analogy (T) one kind ties today's release on jumps and may cost the
+fill; it does not predict a faster jump. One kind's case is therefore the code and the bug class (§7.4); the jump is a
+tie to be checked and the fill cost a cell, both in §7.7's measurement, whose server arm already exists as a lab flag
+(§7.3, m4).*)
 
 ### 7.6 · Round trips and request bytes
 
@@ -264,6 +302,9 @@ the client to know the bandwidth-delay product, which it does not measure today 
 * `downloader.test.mjs`'s 137 checks, 33 of them naming a fill or run, re-aimed; `client/contract`; the native
   client and harnesses on the old messages unchanged.
 * The decode-failure intervention (`lab/decode-fail-ranked/run.sh`): 0 failed of 30.
+* (*corrected 2026-12-11 after DK-ONE-KIND-REVIEW m1.*) With `survival: false`, a run on a path gone silent fails its frames within
+  `FRAME_TIMEOUT_MS`, as `armWaiter`'s timer does today (`downloader.test.mjs:51`, `:79` re-aimed), and a second ask for a
+  frame already asked is refused as `:131` refuses it; each mutated.
 * **The measurement, rule first** (the form of §4's): one kind replaces today's two only if no cell is worse than
   the release beyond the larger of 30 ms, 5 % and the A/A spread, on the five relay forms (CLEAN, LTE, LOSS, DEEP103,
   DEEP18); cells: the decode part's fill (last frame), the first picture, J1, J3, a read-ahead visit's bytes, **and the
@@ -274,7 +315,9 @@ the client to know the bandwidth-delay product, which it does not measure today 
 
 Medium-high, and **a wire change, so the owner's**: a new message, a planner whose order is rank then arrival, and a
 priority that inverts between jumps. 6b removes about as much and changes no message: everything rides
-`request_frame`, which the server already serves. One kind keeps what 6b gives up: the opening run on the dial, the
+`request_frame`, which the server already serves. (*corrected 2026-12-11 after DK-ONE-KIND-REVIEW B2: not about as much. In the downloader alone
+6b removes ~95 and one kind ~78 (+15 and +16); across client and server one kind removes about −157 +37, net about −120
+(§7.4), more than 6b's figure, which counts the downloader only.*) One kind keeps what 6b gives up: the opening run on the dial, the
 server's sequential reader for the product, one message for many frames, and a jump that never waits for a run to be
 asked again. Which is better is the measurement's, not this page's. Order: after the owner's word on the wire, with
 §5's step 3.
@@ -292,3 +335,13 @@ short (a few frames, enough to keep the line busy) and sends the next before the
 idea it changes the messages on the wire, which is yours to decide, and like it, it needs one measurement first; the
 closest one taken, in October on the old shared stream, was a tie for jumps until the server also stopped writing far
 ahead, which today's ranked streams now do by themselves.
+
+(*corrected 2026-12-11 after DK-ONE-KIND-REVIEW B1 and B2; the two claims above are wrong.*) It deletes more than that: about 120 lines across the
+browser and the server (about 100 in the browser alone), more than the every-frame-a-request idea, whose ~95 counts the
+browser's downloader only; the earlier total was not the sum of its own parts. And the October test says the opposite
+of how the paragraph read it: jumps got faster there because of a send limit on the server, not because the old batch
+kept running; keeping it added nothing to jumps and cost the batch 45 ms in one cell (14 and 31 ms in others). Today's
+release already has the equivalent of that send limit (ranked streams), so the honest expectation is jumps about the
+same, fewer lines, one class of bug gone, and the batch's time to be checked; not faster jumps. The server half can be
+measured without building anything (a lab switch already does it). The decision is still yours, and still needs that
+one measurement.
