@@ -1,0 +1,8 @@
+# The four base images deploy/Containerfile pins (claude/release-v0 7c5d22c4a), their digests fetched from Docker Hub's registry
+# API anonymously, 2026-12-11 15:02 UTC, with Accept: OCI index and Docker manifest list; the linux platforms each index lists.
+# Command per image: token from auth.docker.io (scope repository:library/<name>:pull), then
+#   GET registry-1.docker.io/v2/library/<name>/manifests/sha256:<digest>
+rust:1.97-bookworm   sha256:0e2bcaef...4a97  application/vnd.oci.image.index.v1+json  ['386/', 'amd64/', 'arm/v7', 'arm64/v8', 'ppc64le/']
+debian:bookworm-slim sha256:7c7b2c96...c587  application/vnd.oci.image.index.v1+json  ['386/', 'amd64/', 'arm/v7', 'arm64/v8', 'ppc64le/']
+node:22.22.0-bookworm-slim sha256:dd9d2197...d94  application/vnd.oci.image.index.v1+json  ['amd64/', 'arm/v7', 'arm64/v8', 'ppc64le/', 's390x/']
+nginx:1.29-alpine    sha256:56168782...30de  application/vnd.oci.image.index.v1+json  ['386/', 'amd64/', 'arm/v6', 'arm/v7', 'arm64/v8', 'ppc64le/', 'riscv64/', 's390x/']

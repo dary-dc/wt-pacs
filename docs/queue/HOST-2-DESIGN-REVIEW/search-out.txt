@@ -1,0 +1,140 @@
+
+## branch, environment and secret names (code and workflows)
+origin/claude/release-v0:.github/workflows/net-check.yml:7:    branches: [claude/net-check]
+origin/claude/release-v0:.github/workflows/net-check.yml:14:  group: net-check
+origin/claude/release-v0:.github/workflows/net-check.yml:24:    environment: lab-host
+origin/claude/release-v0:.github/workflows/net-check.yml:39:          LAB_HOST_URL: ${{ secrets.LAB_HOST_URL }}
+origin/claude/release-v0:lab/av1/bytes/av2.py:30:JOBS = int(os.environ.get("AV2_JOBS", "4"))
+origin/claude/release-v0:lab/host/runner.py:2:"""The lab host's pull runner: jobs from wt-pacs's `lab-host/jobs`, one at a time, answered on its `lab-host/results` with
+origin/claude/release-v0:lab/host/runner.py:21:JOBS = "origin/lab-host/jobs"
+origin/claude/release-v0:lab/host/runner.py:22:RESULTS_BRANCH = "lab-host/results"
+origin/claude/release-v0:lab/host/runner.py:232:    git(lab["results"], "push", "--quiet", "origin", f"HEAD:refs/heads/{RESULTS_BRANCH}")
+origin/claude/release-v0:lab/host/runner.py:237:    git(lab["results"], *IDENTITY, "pull", "--rebase", "--quiet", "origin", RESULTS_BRANCH)
+origin/claude/release-v0:lab/host/runner_test.py:106:    """A wt-pacs origin with `scripts` in lab/host/ on main, `jobs` on lab-host/jobs and an orphan lab-host/results,
+origin/claude/release-v0:lab/host/runner_test.py:118:    sh("git", "-C", work, "checkout", "-q", "--orphan", "lab-host/jobs")
+origin/claude/release-v0:lab/host/runner_test.py:121:    sh("git", "-C", work, "checkout", "-q", "--orphan", runner.RESULTS_BRANCH)
+origin/claude/release-v0:lab/host/runner_test.py:125:    sh("git", "clone", "-q", "--single-branch", "--branch", runner.RESULTS_BRANCH, work, root / "results-clone")
+origin/claude/release-v0:lab/host/runner_test.py:134:    origin, branch = lab["origin"], runner.RESULTS_BRANCH
+origin/claude/release-v0:lab/host/runner_test.py:172:    author = sh("git", "-C", lab["origin"], "log", "-1", "--format=%an %ae %cn %ce", runner.RESULTS_BRANCH)
+origin/claude/release-v0:lab/host/runner_test.py:183:    assert [line.split()[0] for line in changed] == [f"refs/heads/{runner.RESULTS_BRANCH}"] * 2, changed
+origin/claude/release-v0:lab/host/runner_test.py:184:    answer = sh("git", "-C", lab["origin"], "rev-parse", runner.RESULTS_BRANCH)
+origin/claude/release-v0:lab/host/runner_test.py:255:    log = sh("git", "-C", lab["origin"], "log", "--format=%s", runner.RESULTS_BRANCH).splitlines()
+origin/claude/release-v0:lab/host/runner_test.py:269:    sh("git", "clone", "-q", "--branch", runner.RESULTS_BRANCH, lab["origin"], elsewhere / "c")
+origin/claude/release-v0:lab/host/runner_test.py:271:    sh("git", "-C", elsewhere / "c", "push", "-q", "origin", runner.RESULTS_BRANCH)
+origin/claude/release-v0:lab/host/runner_test.py:273:    who = sh("git", "-C", lab["origin"], "log", "-1", "--format=%s %cn %ce", runner.RESULTS_BRANCH)
+origin/claude/release-v0:lab/net-client/check.sh:8:  if [[ -z "${LAB_HOST_URL:-}" ]]; then echo "no host"; exit 0; fi
+origin/claude/release-v0:lab/net-client/check.sh:10:    host=$(python3 -c 'import os, urllib.parse; print(urllib.parse.urlsplit(os.environ["LAB_HOST_URL"]).hostname)')
+origin/claude/release-v0:lab/net-client/read.sh:19:done | LAB_HOST_URL="" python3 "$here/scrub.py"
+origin/claude/release-v0:lab/net-client/rounds.mjs:1:// The viewer's check against LAB_HOST_URL, once per arm a round, the arms in lab/order.mjs's order: docs/design/net-client-actions.md §4.
+origin/claude/release-v0:lab/net-client/rounds.mjs:26:    const url = new URL(process.env.LAB_HOST_URL);
+origin/claude/release-v0:lab/net-client/rows/2026-12-07.txt:28:# net-check run 47933669641, 2026-12-07T22:24:14Z, claude/net-check 420e19da2, success
+origin/claude/release-v0:lab/net-client/scrub.py:2:"""stdin to stdout with the lab host masked: LAB_HOST_URL whole, its host name and every parent domain, and any global IP address.
+origin/claude/release-v0:lab/net-client/scrub.py:3:Without LAB_HOST_URL only the addresses are masked; a LAB_HOST_URL with no host name is refused. docs/design/net-client-actions.md §4"""
+origin/claude/release-v0:lab/net-client/scrub.py:18:        raise ValueError("LAB_HOST_URL names no host")
+origin/claude/release-v0:lab/net-client/scrub.py:40:    url = os.environ.get("LAB_HOST_URL", "")
+origin/claude/release-v0:lab/net-client/scrub_test.py:52:                       env={**os.environ, "LAB_HOST_URL": "lab.example-owner.net"})
+origin/claude/release-v0:lab/net-client/scrub_test.py:63:            "node": 'echo "page.goto: net::ERR_TIMED_OUT at $LAB_HOST_URL" >&2; exit 1',
+origin/claude/release-v0:lab/net-client/scrub_test.py:69:        env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "LAB_HOST_URL": URL}
+origin/claude/release-v0:lab/net-client/scrub_test.py:78:    env = {k: v for k, v in os.environ.items() if k != "LAB_HOST_URL"}
+origin/claude/release-v0:lab/net-client/where.sh:3:# LAB_HOST_URL the TCP round trip to the host, five connects. Prints no address: docs/design/net-client-actions.md §4.
+origin/claude/release-v0:lab/net-client/where.sh:7:[ -n "${LAB_HOST_URL:-}" ] || exit 0
+origin/claude/release-v0:lab/net-client/where.sh:11:  rtt+=("$(curl -sk -o /dev/null --connect-timeout 5 -m 10 -w '%{time_namelookup} %{time_connect}' "$LAB_HOST_URL" | awk '{ if ($2 > 0) printf "%.1f", ($2 - $1) * 1000; else printf "-" }')")
+
+## per-host values read from the host's env file
+origin/claude/release-v0:lab/host/arms.py:118:    deploy = Deploy(os.environ["LAB_SRC"], stats)
+origin/claude/release-v0:lab/host/deploy.sh:17:  export EXACT_WT_URL="https://$LAB_NAME:4434/"
+origin/claude/release-v0:lab/host/deploy.sh:27:git -C "$LAB_SRC" checkout -q --detach "$commit"
+origin/claude/release-v0:lab/host/deploy.sh:28:compose=(docker compose -p wt-pacs -f "$LAB_SRC/deploy/compose.yml")
+origin/claude/release-v0:lab/host/deploy.sh:30:  export WS_URL="wss://$LAB_NAME/"  # published, the WebSocket goes through nginx's 443: deploy/README.md §The WebSocket on 443
+origin/claude/release-v0:lab/host/deploy.sh:32:  compose+=(-f "$LAB_SRC/deploy/compose.host.yml")
+origin/claude/release-v0:lab/host/deploy.sh:34:[[ -z "$stats" ]] || compose+=(-f "$LAB_SRC/lab/host/compose.stats.yml")
+origin/claude/release-v0:lab/host/health.sh:5:series=$(sed -n 's/^SERIES=//p' "$LAB_SRC/deploy/.env")
+origin/claude/release-v0:lab/host/health.sh:6:get() { curl -sS -m 10 --resolve "$LAB_NAME:443:$LAB_PRIVATE_ADDR" "$@"; }
+origin/claude/release-v0:lab/host/health.sh:7:get -I "https://$LAB_NAME/" | grep -iE '^(HTTP/|cross-origin-embedder-policy|strict-transport-security|server):'
+origin/claude/release-v0:lab/host/health.sh:8:get "https://$LAB_NAME/series/index.json"; echo
+origin/claude/release-v0:lab/host/health.sh:9:get "https://$LAB_NAME/wt/$series/dev-transport.json"; echo
+origin/claude/release-v0:lab/host/runner.py:31:    "LAB_PUBLIC_ADDR": "<addr>",
+origin/claude/release-v0:lab/host/runner.py:32:    "LAB_PRIVATE_ADDR": "<addr>",
+origin/claude/release-v0:lab/host/runner.py:33:    "LAB_NAME": "<name>",
+origin/claude/release-v0:lab/host/runner.py:34:    "LAB_PROVIDER": "<provider>",
+origin/claude/release-v0:lab/host/runner.py:67:    name = env.get("LAB_NAME", "")
+origin/claude/release-v0:lab/host/runner.py:252:    return {"src": Path(env["LAB_SRC"]), "results": Path(env["LAB_RESULTS"]), "state": Path(env["HOME"]), "env": env}
+
+## architecture: build, images, seccomp, server
+origin/claude/release-v0:.github/workflows/gate.yml:31:    runs-on: ubuntu-24.04
+origin/claude/release-v0:.github/workflows/gate.yml:134:    runs-on: ubuntu-24.04
+origin/claude/release-v0:.github/workflows/image.yml:19:    runs-on: ubuntu-24.04
+origin/claude/release-v0:.github/workflows/net-check.yml:22:    runs-on: ubuntu-24.04
+origin/claude/release-v0:.github/workflows/perf-nightly.yml:39:    runs-on: ubuntu-24.04
+origin/claude/release-v0:client/transport/wasm/build.sh:8:case "$(uname -m)" in
+origin/claude/release-v0:client/transport/wasm/build.sh:9:  x86_64) ARCH=x86_64 BINARYEN_SHA256=3dc677006555b355ea2da5e82602065a161d5e83eaefd3f759afa00b96e83212 ;;
+origin/claude/release-v0:client/transport/wasm/build.sh:10:  aarch64) ARCH=aarch64 BINARYEN_SHA256=ad560204426015a815faa45693c83bef7d58677d38a39422c272a30ba4b6da2a ;;
+origin/claude/release-v0:client/transport/wasm/build.sh:11:  *) echo "binaryen $BINARYEN: no Linux build for $(uname -m)" >&2; exit 2 ;;
+origin/claude/release-v0:deploy/README.md:97:* **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
+origin/claude/release-v0:deploy/README.md:100:  §A server compiled outside the image, and `build-arm64.sh`.
+origin/claude/release-v0:deploy/build-arm64.sh:2:# series-server for aarch64 Linux, cross-built on any host in Containerfile's pinned rust image, then checked there:
+origin/claude/release-v0:deploy/build-arm64.sh:4:# Writes series-server, series-probe and COPYRIGHT-library.html to target/aarch64-unknown-linux-gnu/release/. RUNTIME, REGISTRY and BUILD_CA as for compose.
+origin/claude/release-v0:deploy/build-arm64.sh:19:apt-get install -y -q --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user-static >/dev/null
+origin/claude/release-v0:deploy/build-arm64.sh:20:rustup target add aarch64-unknown-linux-gnu
+origin/claude/release-v0:deploy/build-arm64.sh:21:export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+origin/claude/release-v0:deploy/build-arm64.sh:22:cargo build --release --locked -p series-server --target aarch64-unknown-linux-gnu
+origin/claude/release-v0:deploy/build-arm64.sh:23:B=target/aarch64-unknown-linux-gnu/release/series-server
+origin/claude/release-v0:deploy/build-arm64.sh:26:glibc="$(aarch64-linux-gnu-objdump -T "$B" | grep -o "GLIBC_[0-9.]*" | sort -uV | tail -1)"
+origin/claude/release-v0:deploy/build-arm64.sh:34:qemu-aarch64-static -L /usr/aarch64-linux-gnu "$B" --series fixtures/us_cine_smoke/us_cine_smoke.sbnd \
+(no architecture-specific Rust)
+
+## docs that speak of one host
+origin/claude/release-v0:.github/workflows/image.yml:1:# The deploy's two images, built here because the lab host cannot (1 GB), pushed to the registry tagged with the commit;
+origin/claude/release-v0:.github/workflows/net-check.yml:1:# The viewer checked against the lab host from a GitHub-hosted runner, a real internet path: docs/design/net-client-actions.md §4.
+origin/claude/release-v0:deploy/README.md:3:The product run unattended on one host: nginx serves the viewer, and the transport server runs beside it.
+origin/claude/release-v0:deploy/README.md:55:  and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).
+origin/claude/release-v0:deploy/README.md:70:  Docker starts instead, as the lab host does (`docs/design/lab-host.md` §6).
+origin/claude/release-v0:deploy/README.md:220:## Run it, on one host
+origin/claude/release-v0:deploy/README.md:589:    container's first ring failed (`ENOMEM`), and a uid-10002 container got 1 024. Two servers on one host share one
+origin/claude/release-v0:deploy/README.md:637:built. **One uid per server:** the `memlock` counter is the uid's, host-wide, so two of these servers on one host share
+origin/claude/release-v0:deploy/README.md:740:**A measurement flag.** Page-load timing is part of the page clock. A comparison spanning a switch from one host
+origin/claude/release-v0:docs/design/net-client-actions.md:4:headless, against the lab host (`lab-host.md` on `claude/lab-host`) across a real internet path, and for
+origin/claude/release-v0:docs/design/net-client-actions.md:92:* **Load**: one job at a time, one fill of one series a check; the host's 50 Mbit/s is the ceiling of every throughput
+origin/claude/release-v0:docs/design/net-client-actions.md:108:| it can show (the host's 50 Mbit/s the ceiling) | it can never show |
+
+## queue rules and the scheduler (work ledger)
+origin/claude/work-ledger:docs/queue-2026-12-09.md:11:## The host is one at a time
+origin/claude/work-ledger:docs/queue-2026-12-09.md:16:* **A row that measures on the host holds it**: before its first job it writes its row name, the UTC time and a heartbeat into
+origin/claude/work-ledger:docs/queue-2026-12-09.md:17:  `docs/queue/HOST-LOCK.md` on `claude/work-ledger` (pull, write, push; a rejected push means someone else won: re-read). It
+origin/claude/work-ledger:docs/queue-2026-12-09.md:19:* **A phone sitting against the host holds it the same way**, written by its local session.
+origin/claude/work-ledger:docs/queue-2026-12-09.md:20:* **Building, reading and writing never hold it**: only jobs that run against the host or time something through it.
+origin/claude/work-ledger:docs/queue-2026-12-09.md:21:* **Every result names the host's ceiling** (HOST-CEILING's rows) and claims nothing past it; the client's limits too (a
+origin/claude/work-ledger:docs/queue-2026-12-09.md:29:| HOST-CEILING | 12-09 01:00 | — | what the path can carry before any transport claim: from GitHub-hosted runners in the regions they land in, UDP and TCP throughput each way and RTT a
+origin/claude/work-ledger:docs/queue-2026-12-09.md:30:| TRANSPORT-HOST-PROGRAM | 12-09 01:00 | — | the program to Friday: every open transport question of `docs/lines/transport.md` §Open and `docs/queue/V0-INVENTORY.md` (T1 to T11), and 
+origin/claude/work-ledger:docs/queue-2026-12-09.md:31:| TRANSPORT-HOST-PROGRAM-REVIEW | 12-09 01:00 | TRANSPORT-HOST-PROGRAM done | the ranking and each protocol read blind: does each row decide something, is its prediction stated before it
+origin/claude/work-ledger:docs/queue-2026-12-09.md:32:| TRANSPORT-HOST-PROGRAM-FIX (appended by TRANSPORT-HOST-PROGRAM-REVIEW, 12-09: blocker B1; M1, m1-m4) | 12-09 05:40 | — | `docs/queue/TRANSPORT-HOST-PROGRAM.md` corrected in place, a 
+origin/claude/work-ledger:docs/queue-2026-12-09.md:35:| HOST-CEILING-FIX (appended by HOST-CEILING-REVIEW, 12-09: blocker B1; m2, n1, n2) | 12-09 04:30 | — | on `claude/host-ceiling`: B1 corrected in place (the ~53 Mbit/s cap is outside b
+origin/claude/work-ledger:docs/queue-2026-12-09.md:40:| HOST-LINK-PROFILE | 12-09 01:00 | — | a runner job that puts one named link profile of `claude/cell-profiles:docs/transport/link-profiles.md` on the host's egress for its own run and
+origin/claude/work-ledger:docs/queue-2026-12-09.md:42:| HOST-ARMS (appended by TRANSPORT-HOST-PROGRAM, 12-09: the program's tools; `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program) | 12-09 05:00 | — | on `claude/host-arms` from `claude/re
+origin/claude/work-ledger:docs/queue-2026-12-09.md:45:| HOST-TOOLS-GATHER-REVIEW (appended by HOST-TOOLS-GATHER, 12-09: its merge resolved a code conflict) | 12-09 08:30 | HOST-TOOLS-GATHER done | a session that wrote none of it: the four m
+origin/claude/work-ledger:docs/queue-2026-12-09.md:46:| HOST-IW-REAL (rank 1: T2) | 12-09 05:00 | HOST-TOOLS-GATHER done | the protocol and rule of `docs/queue/TRANSPORT-HOST-PROGRAM.md` §Program rank 1, written into its status file before
+origin/claude/work-ledger:docs/queue-2026-12-09.md:48:| HOST-IW-REAL-FIX (appended by HOST-IW-REAL-REVIEW, 12-09: blocker B1; m1, m2, n1, n2) | 12-09 12:30 | — | on `claude/host-iw-real`: B1, the verdict kept as the rule's within its cell
+origin/claude/work-ledger:docs/queue-2026-12-09.md:50:| HOST-ASK-QUEUE (rank 2: T3) | 12-09 05:00 | HOST-TOOLS-GATHER done; TRANSPORT-HOST-PROGRAM-FIX-REVIEW done, no blocker open (appended by TRANSPORT-HOST-PROGRAM-REVIEW, 12-09) | rank 2'
+origin/claude/work-ledger:docs/queue-2026-12-09.md:52:| HOST-CC-POLICER (rank 3: T1's path part) | 12-09 05:00 | HOST-TOOLS-GATHER done | rank 3's protocol and rule the same way: `cubic-restart` against `bbr`, no profile and the LTE profile
+origin/claude/work-ledger:docs/queue-2026-12-09.md:54:| HOST-CC-POLICER-FIX (appended by HOST-CC-POLICER-REVIEW, 12-09: blocker B1; m1, m2, n1) | 12-09 14:50 | — | on `claude/host-cc-policer`: B1, the verdict kept, the explanation correct
+origin/claude/work-ledger:docs/queue-2026-12-09.md:56:| HOST-OUTAGE (rank 4: T8's path part) | 12-09 05:00 | HOST-TOOLS-GATHER done | rank 4's protocol and rule the same way: 3, 5, 60 and 300 s of total loss on the host's egress during a fi
+origin/claude/work-ledger:docs/queue-2026-12-09.md:58:| H3-ARMS-DESIGN (the owner, 12-10: compare our transport with HTTP/3 `fetch()`; a model that creates options) | 12-10 12:30 | — | the protocol for one question: on the lab host's real
+origin/claude/work-ledger:docs/queue-2026-12-09.md:59:| H3-ARMS-DESIGN-REVIEW | 12-10 12:30 | H3-ARMS-DESIGN done | blind: is the comparison like for like (same bytes, each arm at its best, the browser on HTTP/3 where the cell says so), doe
+origin/claude/work-ledger:docs/queue-2026-12-09.md:60:| H3-ARMS-DESIGN-FIX (appended by H3-ARMS-DESIGN-REVIEW, 12-10: blockers B1, B2; m1-m5, n1, n2) | 12-10 13:30 | — | on `claude/h3-arms-design`: `docs/transport/delivery-prior-art.md` �
+origin/claude/work-ledger:docs/queue-2026-12-09.md:62:| H3-HOST-BUILD | 12-10 12:30 | H3-ARMS-DESIGN-REVIEW done, no blocker open (or its fix loop's); TRANSFER-OPTIONS-REVIEW done (an arm it adds to the protocol is built here too) | the arm
+origin/claude/work-ledger:docs/queue-2026-12-09.md:64:| H3-HOST-RUN | 12-10 12:30 | H3-HOST-BUILD-REVIEW done, no blocker open; holds HOST-LOCK | the protocol run as written; rows and logs on `lab-host/results`; the verdict by the rule in `
+origin/claude/work-ledger:docs/queue-2026-12-09.md:66:| H3-HOST-RUN-FIX (appended by H3-HOST-RUN-REVIEW, 12-10: blocker B1; m1, m2) | 12-10 16:45 | — | on `claude/h3-host-build`: B1, the verdict and every number kept, the explanation corr
+origin/claude/work-ledger:docs/queue-2026-12-09.md:72:| EGRESS-REPLACE-REVIEW (appended by the coordinator, 12-10) | 12-10 16:00 | — | a session that wrote none of it: `claude/egress-replace` `2641933f7` (one line of `lab/host/egress-prof
+origin/claude/work-ledger:docs/queue-2026-12-09.md:73:| HOST-ASK-QUEUE-L (appended by the coordinator, 12-10: the egress helper is installed) | 12-10 16:30 | HOST-OUTAGE done; holds HOST-LOCK | HOST-ASK-QUEUE's form L as its protocol wrote 
+origin/claude/work-ledger:docs/queue-2026-12-09.md:79:| TRANSFER-ARMS-PLAN (the owner, 12-10: try every way of receiving unless theory clearly rules it out, and their variations) | 12-10 17:00 | TRANSFER-OPTIONS-REVIEW done | the plan that 
+origin/claude/work-ledger:docs/queue-2026-12-09.md:81:| H3-ASK-FILL-BUILD (appended by TRANSFER-ARMS-PLAN-REVIEW, 12-10: the plan's first group, item 1; M1, m1, m2, m6, m8) | 12-10 18:30 | — | on a branch from `claude/h3-host-build`: `doc
+origin/claude/work-ledger:docs/queue-2026-12-09.md:83:| H3-ASK-FILL-RUN | 12-10 18:30 | H3-ASK-FILL-BUILD-REVIEW done, no blocker open; holds HOST-LOCK | a session that wrote neither the protocol nor the build: the protocol run as written, 
+origin/claude/work-ledger:docs/queue-2026-12-09.md:85:| TCP-WAYS-BUILD (appended by TRANSFER-ARMS-PLAN-REVIEW, 12-10: the plan's first group, item 2; m3) | 12-10 18:30 | — | on a branch from `claude/h3-host-build`: `docs/transport/deliver
+origin/claude/work-ledger:docs/queue-2026-12-09.md:87:| TCP-WAYS-RUN | 12-10 18:30 | TCP-WAYS-BUILD-REVIEW done, no blocker open; H3-ASK-FILL-RUN done or blocked (the host one run at a time); holds HOST-LOCK | a session that wrote neither t
+origin/claude/work-ledger:docs/queue-2026-12-09.md:89:| TCP-WAYS-RUN-FIX (appended by TCP-WAYS-RUN-REVIEW, 12-11: blocker B1; M1, m1, m2) | 12-11 02:45 | — | on `claude/tcp-ways`, by `docs/queue/TCP-WAYS-RUN-REVIEW.md` §Findings: B1, the
+origin/claude/work-ledger:docs/queue-2026-12-09.md:90:| TCP-WAYS-RUN-FIX-REVIEW (appended by TCP-WAYS-RUN-REVIEW, 12-11) | 12-11 02:45 | TCP-WAYS-RUN-FIX done | a session that wrote none of TCP-WAYS-RUN, its review or its fix: B1 closed (no
+origin/claude/work-ledger:docs/queue-2026-12-09.md:91:| EGRESS-TEST-ONE-RUN (appended by EGRESS-REPLACE-REVIEW, 12-10: m1, m2) | 12-10 17:30 | — | on a branch from `claude/release-v0`, `lab/host/egress-profile_test.sh` only, nothing run a
+origin/claude/work-ledger:docs/queue-2026-12-09.md:92:| EGRESS-TEST-ONE-RUN-REVIEW (appended by the coordination check, 12-10: done, no row reviewed it) | 12-10 22:00 | EGRESS-TEST-ONE-RUN done | a session that wrote none of it: `claude/egr
+origin/claude/work-ledger:docs/queue-2026-12-09.md:93:| PROFILES-OF-INTEREST (the owner, 12-10: build the link profiles we care about) | 12-10 19:00 | — | the profiles the host's egress should offer beyond `lte-40` and `outage`, each with
+origin/claude/work-ledger:docs/queue-2026-12-09.md:95:| PROFILES-OF-INTEREST-FIX (appended by PROFILES-OF-INTEREST-REVIEW, 12-10: blocker B1; M1, m1) | 12-10 21:45 | — | on `claude/profiles-of-interest`, by `docs/queue/PROFILES-OF-INTERES
+origin/claude/work-ledger:docs/queue-2026-12-09.md:97:| H2-ARM-DESIGN (the owner, 12-10: an HTTP/2 control beside HTTP/3, which also checks the setup) | 12-10 19:00 | H3-HOST-RUN-FIX-REVIEW done | arm **H**: the same nginx and files as S ov
