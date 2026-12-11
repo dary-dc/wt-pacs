@@ -1,0 +1,64 @@
+== the page's regexes, product code
+ 1123 occurrences in  70 files : \b[Ff]ill(s|ed|ing|Frames|To|_frames|_range|_resumes|_priority|Reader|Handlers|_step)?\b|issueFill|addToFill|armFill|arm_fill|OpeningFill|resuming_fill|queue\.fill
+   32 occurrences in   6 files : \b(fillMs|fillSize|fill_ms)\b
+   22 occurrences in   5 files : keepAhead|keptAhead|keep-ahead
+   17 occurrences in   6 files : memoryWindow|memory window
+   45 occurrences in  13 files : "on-demand"|on demand|onDemand|ON_DEMAND|on_demand
+   43 occurrences in  22 files : "window"|window: ?\{|\?window=|"window", ?"v0"|"read-ahead"
+   54 occurrences in  13 files : [Ww]indow(Width|Center|_grey16|_rgb8|Table|_table|Mode|Pass|Step)
+   71 occurrences in  10 files : send_window|initial_window|stream_window|connection_window|send-window|initial-window
+  584 occurrences in  40 files : [Dd]ownloader
+    6 occurrences in   5 files : downloadMs|mean download
+== every identifier holding fill, product code (top 25)
+    729 fill
+     88 fills
+     82 filled
+     51 Fill
+     44 onFill
+     38 fillFrames
+     28 fillMs
+     26 fill_resumes
+     21 FillReader
+     16 fillN
+     13 fillTo
+     12 stalledFill
+     11 OpeningFill
+     10 filling
+      8 issueFill
+      7 armFill
+      6 resuming_fill
+      6 fill_resumes_after_asks
+      6 fill_range
+      5 fill_advice
+      4 fill_priority
+      4 fillSize
+      4 aFillLosingFrameOne
+      3 refill
+      3 path_rows_of_a_fill
+   36 occurrences in  17 files : \.fill\(
+ 1339 occurrences in  75 files : [Ff]ill
+== bare window, product code
+  333 occurrences in  58 files : \bwindow\b
+   22 occurrences in  10 files : \bwindow\.
+== readers of the status line's 'fill N ms' (client, lab, scripts)
+client/viewer/check.mjs
+client/viewer/demo-check.mjs
+client/viewer/finger-check.mjs
+client/viewer/level-check.mjs
+client/viewer/series-check.mjs
+lab/net-client/exact.mjs
+lab/proposals/link_cells.mjs
+lab/proposals/r5_cells.mjs
+lab/resolution-preview/time.mjs
+lab/viewer/frame-copy.mjs
+lab/viewer/memory-churn.mjs
+lab/viewer/navigation-memory.mjs
+== saved or reported fields naming a preset or a mode
+client/viewer/visit-report.js:63:    series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, preset: page.preset },
+lab/client-telemetry/report.ts:134:  const report_mode = hasFill ? "fill" : "ondemand";
+lab/client-telemetry/report.ts:180:      report_mode,
+lab/client-telemetry/test/run.ts:452:  assertEq(report.summary.report_mode, "fill", "fill rows → fill mode");
+lab/client-telemetry/types.ts:150:    report_mode: "fill" | "ondemand";
+== the glossary's entries that define keep part and decode part
+98:| data usage preset | a named pair of numbers the view worker takes in place of a mode: **D**, the first frames of th
+100:| keep-ahead | the **read-ahead** and **whole series** presets' keep part; until 2026-12-11 `?window=v0`, a setting 
