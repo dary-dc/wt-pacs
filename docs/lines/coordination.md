@@ -1,6 +1,6 @@
 # Coordination
 
-Last verified 2026-12-09 02:45 UTC (§Queue files, goal 2, §Resume 2026-12-09, 02:45 UTC); 00:45 UTC (§The week toward V0). The sections from §Goal down are older
+Last verified 2026-12-11 03:45 UTC (§Queue files, §Resume 2026-12-11); 2026-12-09 02:45 UTC (§The week toward V0). The sections from §Goal down are older
 (2026-11-09 to 11-15) and kept for their decisions; §Resume and §How the coordinator works supersede them.
 
 ## Queue files
@@ -9,8 +9,8 @@ The workers read these in order, each until its closing time, and take the first
 
 1. `docs/queue-2026-11-30.md`, closes 2026-12-09 23:59 UTC (Amendments 1 to 24; the last is the newest word).
 2. `docs/queue-2026-12-05.md`, closes 2026-12-09 23:59 UTC; its rows are due from 2026-12-05 00:00, after Amendment 21's and before Amendment 5's.
-3. `docs/queue-2026-12-09.md`, closes 2026-12-11 23:59 UTC: transport on the lab host to Friday, one measuring row on the host at a time (its §The host is one at a time).
-4. `docs/queue-client-2026-12-09.md`, closes 2026-12-11 23:59 UTC: the client's two APIs from the owner's reading (goal 2); nothing on the lab host.
+3. `docs/queue-2026-12-09.md`, closes 2026-12-13 23:59 UTC (extended 12-11 03:45 for the night's rows): transport on the lab host to Friday, one measuring row on the host at a time (its §The host is one at a time).
+4. `docs/queue-client-2026-12-09.md`, closes 2026-12-13 23:59 UTC (extended 12-11 03:45): the client's two APIs from the owner's reading (goal 2); nothing on the lab host.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -53,6 +53,44 @@ who may push what); and make the queue lighter to read: every firing re-reads `C
 and the procedure before it knows whether anything is due. The proposal is `docs/design/queue-lean.md` (QUEUE-LEAN, 12-08: a due-rows script run first, its replay listing all 265 claims since 12-06; its review QUEUE-LEAN-REVIEW, 12-09: counts and recall reproduced, two blockers in the script's stall path; QUEUE-LEAN-FIX, 12-09 01:02: both closed and a third crash of the same kind fixed (the 12-09 file has no `## Briefs`), the script fails open on status files, replay 265 of 265 and 4 of 4 stall resumes; QUEUE-LEAN-FIX-REVIEW, 12-09 02:21: both closed and reproduced, one new blocker of the same kind (a queue file listed in another spelling is skipped silently), QUEUE-LEAN-FIX-2, 12-09 02:47: closed (a numbered line naming a queue file without a readable closing time is `check`, exit 1); it was live: the script had left out the client queue file's 21 rows since 02:35; replay 285 of 285, 4 of 4; QUEUE-LEAN-FIX-2-REVIEW, 12-09 03:25: B3 closed and reproduced, replay 285 of 285, 4 of 4; one new blocker, B4, opened by the fix (a queue file listed as a bullet or indented is skipped silently), its four-line fix sketched and tested; the last round, so QUEUE-LEAN is `blocked` for the owner). *12-10*: QUEUE-LEAN-FIX-3 (the owner's word to proceed) closed B4 by reading §Queue files' list items, installed `docs/queue/due.py`; QUEUE-LEAN-FIX-3-REVIEW: closed and reproduced, replay 353 of 353 and 5 of 5 equal, no blocker, one minor (a file named without `docs/` still skipped; a one-line hardening in its directory).
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
+
+## Resume 2026-12-11, 03:45 UTC
+
+**The session of 12-10 12:00 to 12-11 03:45** (the owner, a learning exchange; decisions binding, each recorded where it lives):
+
+* **Ultrasound direction** (the owner's word after an outside talk, kept out of the repository's prose): element playback and
+  HTTP/3 delivery are explored as candidates; the worker-decoder path stays as the baseline to bench against; no product carries
+  both. **Where candidates live**, **checks by intervention**, **the WASM client stays in prod**, **everything lands in
+  `claude/release-v0`**: §How the coordinator works.
+* **Workers start on events** (§Queue files): verified from local and cloud pushes; B and C off. Lesson: a row pushed before its
+  own not-before is not taken until the next event or fallback; date rows due at the push.
+* **Modes become D and K** (VIEW-DK-DESIGN, reviewed): presets *on demand*, *window* (today's default, stays the default),
+  *read-ahead* (today's `?window=v0`), *whole series*; a *Data usage* setting on the page; no low-data preset (on demand covers
+  it). Amended 12-11: **one order only**, not today's behaviour kept exact (VIEW-DK-BUILD's brief).
+* **Transport, measured 12-10** (each row's status file has its limits): HTTP/3 from stock nginx never worse than ours, faster on
+  small transfers (H3-HOST-RUN, its cause still open); the TCP fallbacks no slower on fills, slower after idle (TCP-WAYS-RUN,
+  `tcp_slow_start_after_idle` the theory, unchecked); ranked streams' deep-queue cost is frames written ahead (RANKED-DEEP-CAUSE);
+  ranked streams with BBR never lost to the release on five relay forms (RANKED-LEVERS) **but three rows saw a frame of a coded
+  group fail to decode** with them (DECODE-FAIL-RANKED, running); short outages recover in ~2.5 s, long ones unknown
+  (HOST-OUTAGE-LONG queued); a jump throws away arrivals after the asked frame (KEEP-WHAT-ARRIVES).
+* **The cellular phone sitting ran** (PHONE-ROUND-SITTING-CELLULAR, local session `phn-rl-lnk`, data only), done 03:32.
+* **The egress helper is installed** on the lab host from `claude/egress-replace` `2641933f7` (`add` became `replace`; reviewed,
+  merged). PROFILES-OF-INTEREST's new profiles are reviewed but **not installed** (below).
+
+**Running at 03:45**: DECODE-FAIL-RANKED, VIEW-DK-BUILD, H3-ASK-FILL-RERUN (holds the host). **Next, chained by DONE.log**: their
+reviews; KEEP-ARRIVALS-BUILD (measures first, may stop at today's behaviour); HOST-OUTAGE-LONG; RANKED-ADOPT after the decode
+fix; READ-AHEAD-O1 after it and VIEW-DK; H2-ARM-RUN after RANKED-ADOPT and the profiles' install.
+
+**For the next local session (needs SSH to the lab host, sudo allowed there; values in the private notes)**, when no row holds
+`docs/queue/HOST-LOCK.md`: (1) install the helper from PROFILES-OF-INTEREST's reviewed commit (its status file, then
+PROFILES-OF-INTEREST-FIX's) as `docs/design/lab-host.md` §10 says, smoke each new profile, note it in HOST-LOCK.md; (2) the
+idle check by intervention for TCP-WAYS-RUN: `sysctl net.ipv4.tcp_slow_start_after_idle=0` for one run of its C2a and C2a5
+cells, then back to 1, as a row with its rule first.
+
+**Open for the owner**: API-V0-CANDIDATES B2 (accept with one line naming the `first`/`decodeFirst` clash, recommended, or one
+more round); the D2 lab door (V1 or V2, V2 recommended); the single-series probe (adopt after its list-page port fix,
+recommended); ACCESS-OPTIONS (signed, expiring links; with the workflow's securing after the week's goals); PR 509 when the
+release is called done.
 
 ## Resume 2026-12-09, 18:00 UTC
 
