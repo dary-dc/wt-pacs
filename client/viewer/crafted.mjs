@@ -38,12 +38,12 @@ const honestTcp = createTcpServer((s) => {
 });
 await new Promise((r) => honestTcp.listen(honest.address().port, "127.0.0.1", r));
 
-/** The web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
+/** The prod web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
 function deployPolicy() {
   const origin = readFileSync(path.join(ROOT, "deploy/nginx/entrypoint.sh"), "utf8").match(/^origin\(\) \{.*\}$/m)[0];
   const origins = execFileSync("sh", ["-c", `${origin}; origin "$1"`, "sh", `https://127.0.0.1:${honest.address().port}/`], { encoding: "utf8" });
   const template = readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8");
-  return template.match(/Content-Security-Policy "([^"]*)"/)[1].replace("${WT_ORIGINS}", origins);
+  return template.match(/Content-Security-Policy "([^"]*)"/)[1].replace("${WT_ORIGINS}", origins).replace("${MEDIA_SRC}", "");
 }
 
 /** The image's shape: the page, client/, the metadata and the transport file; lab/ only when `serveLab`, the deploy's policy when `policy`. */
