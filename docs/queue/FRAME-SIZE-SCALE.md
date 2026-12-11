@@ -110,18 +110,31 @@ decodes in software and bounds fills near 30 Mbit/s (RANKED-LEVERS), so LONG's 5
 3. **Prediction refuted**: the gain does not grow with frame size (jump x0.08-0.16 `dbts_b1`, x0.11-0.18 `dbts_b_max`).
    Most of it is likely the controller (*derived*, no PB arm): the release's cwnd at the ask stays 44 KB (LOSS) and
    331 KB (LONG), ~8 Mbit/s on both paths, AB's 0.34-0.77 MB and 1.3-2.6 MB. The US fill gain (predicted a tie) fits that.
+   *Corrected 2026-12-11 (FRAME-SIZE-SCALE-FIX, B1 of `FRAME-SIZE-SCALE-REVIEW.md`): the release's window does not stay
+   there; 44 and 331 KB are one early slow-start reading at the first ask. At the session's end its cwnd is 87-112 KB on
+   LONG (2.3-3.0 Mbit/s at 302 ms) after 11.5-15.5 congestion events, and 23-37 KB on DBT LOSS after 52-75
+   (`FRAME-SIZE-SCALE-REVIEW/path-end.txt`, *measured*): Cubic backing off at each random loss over a long round trip
+   (*theory*), not a held or capped window. The controller's share is *measured* on LOSS only (RANKED-LEVERS' PB / P),
+   *theory* on LONG (no PB arm).*
 4. **Frames in flight** (cwnd at the first ask / mean frame): release US 2.7 / 8.5, `dbts_b1` 0.10 / 0.72, `dbts_b_max`
    0.07 / 0.54 (LOSS / LONG); AB DBT 0.6-1.3 / 2.8-4.2. Order as predicted; above one only for AB's DBT on LONG.
 5. **Setup checks**: RTT 42-44 / 301-315 ms; written ahead P 14 and 11 frames (6.45, 6.64 MB), AB the 16-frame want.
    **Failed check**: AB's lost bytes on LONG are 0.7-3.1 MB, not near zero (P 0.02), and 11-15 MB in three of four DBT
-   LOSS cells; the arm's `bbr` is shown by its cwnd instead.
+   LOSS cells; the arm's `bbr` is shown by its cwnd instead. *Corrected 2026-12-11 (FRAME-SIZE-SCALE-FIX, m3): that
+   check was chosen after the rows; the arm is `bbr` by its launch arguments (`lab/ranked-deep-cause/run.mjs`
+   `ARGS.afbbr`), and the failed check's premise (`bbr` loses nothing behind a deep queue) is refuted under LONG's
+   0.1 % random loss.*
 6. **Derived, not measured**: the memory window's two-group floor overrides the 256 MiB budget for large frames
    (`dbts_b_max`: 16 decoded frames, 436 MB); the ask depth and W's margin are frame counts a byte or time form would fit
    better (ADR table).
 7. Fixtures and limits: the three `-q8-g8` view series with their exact series; the largest fixture's view frames are
    only 1.3x `dbts_b1`'s, and the product's largest frames (exact, 3.9 MB) are in no cell; the userspace relay, one
    4-vCPU container, headless Chromium, software decode; 5 rounds, 180 visits, 6 void, 5 failed; bytes from each visit's
-   first session. No phone, no real link, not the lab host.
+   first session. No phone, no real link, not the lab host. *Corrected 2026-12-11 (FRAME-SIZE-SCALE-FIX, m1, n1, n2):
+   2 void (both P, `usb_cine` LOSS J1 round 3 and LONG J1 round 2), not 6; frames in flight divide by the mean frame
+   written, twice-sent frames included, where §Theory said the median (immaterial for near-uniform frames); the 5
+   rounds use 5 of the 6 orders of three arms (`AA, P, AB` never), so positions are not balanced (AB first twice, last
+   twice).*
 8. **Owner**: nothing new to decide; for AB's adoption (already yours) this adds that the ranked decode failure is the
    blocker, not frame size. Proposed rows, not appended: the failure's cause (it reproduces at 5 of 10 on `dbts_b1` over
    LONG, a cell to debug on); PB against AB on LONG, to split the controller from the stream shape; the memory window's
@@ -135,3 +148,16 @@ today's release keeps its sending window at about 8 Mbit/s on both paths, whatev
 failed outright in half its visits of one DBT volume on the long path, with a frame that would not decode, which the
 release never did. So frame size is not what holds the candidate back; that decode failure is, and it should be found
 before the candidate goes further.
+
+*Corrected 2026-12-11 (FRAME-SIZE-SCALE-FIX, B1, M1, m2), the paragraph above kept as written:* "never slower" should
+read "never measurably slower": on the ultrasound clip over the long path the fill was 10 % slower at its point, inside
+the noise. And the reason given for today's release being slow was wrong. Its sending window was read once, early,
+while the connection was still speeding up, and that reading looked like a steady 8 Mbit/s. By the end of each visit
+the window is smaller still (about 2-3 Mbit/s on the long path), because both test paths drop a few packets at random
+and the release's sender (Cubic) cuts its speed at each loss and, over a 300 ms round trip, takes a long time to climb
+back; BBR does not react to such losses that way. So nothing caps the release; it keeps backing off. How much of the
+candidate's speed is BBR rather than the streams is measured only on the lossy path, in an earlier run. And that speed
+has a price on the lossy path: in three of its four DBT cells the candidate put 1.5 to 2 times the frame bytes on the
+wire and about 40-48 % of what it sent was lost (11-15 MB a visit, against the release's 0.1-0.2 MB:
+`FRAME-SIZE-SCALE-FIX/loss-bytes.txt`, *derived* from the rows). On a link shared with other traffic, or paid by the
+byte, that would cost (*not read* here).

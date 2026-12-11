@@ -1,0 +1,8 @@
+dbts_b1-q8 J1 P  n 5  sent  11.3 MB  written  11.0 MB  lost   0.1 MB  sent/written 1.03  lost/sent 0.01
+dbts_b1-q8 J1 AB n 5  sent   8.0 MB  written  11.9 MB  lost   0.1 MB  sent/written 0.67  lost/sent 0.02
+dbts_b1-q8 J3 P  n 5  sent  14.4 MB  written  14.0 MB  lost   0.1 MB  sent/written 1.03  lost/sent 0.01
+dbts_b1-q8 J3 AB n 5  sent  29.4 MB  written  15.0 MB  lost  14.2 MB  sent/written 1.97  lost/sent 0.48
+dbts_b_max J1 P  n 5  sent  15.3 MB  written  14.8 MB  lost   0.2 MB  sent/written 1.03  lost/sent 0.01
+dbts_b_max J1 AB n 5  sent  30.6 MB  written  17.9 MB  lost  14.7 MB  sent/written 1.71  lost/sent 0.48
+dbts_b_max J3 P  n 5  sent  17.1 MB  written  16.6 MB  lost   0.2 MB  sent/written 1.03  lost/sent 0.01
+dbts_b_max J3 AB n 5  sent  28.5 MB  written  19.6 MB  lost  11.4 MB  sent/written 1.45  lost/sent 0.40
