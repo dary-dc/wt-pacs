@@ -1,0 +1,11 @@
+dbts_b_max LOSS J1 P  round 0  sent   0.7 MB  written  15.4 MB  reset 0  stop 0  fill  36.4 s
+dbts_b_max LOSS J3 P  round 0  sent   2.7 MB  written  19.1 MB  reset 0  stop 0  fill  39.9 s
+dbts_b1-q8 LOSS J3 AB round 1  sent  13.0 MB  written  15.0 MB  reset 0  stop 0  fill   4.8 s
+dbts_b_max LOSS J1 AB round 1  sent  11.9 MB  written  17.9 MB  reset 0  stop 0  fill   4.9 s
+dbts_b1-q8 LOSS J1 AB round 2  sent   7.6 MB  written  11.9 MB  reset 0  stop 0  fill   3.2 s
+dbts_b1-q8 LOSS J1 AB round 3  sent   8.0 MB  written  11.9 MB  reset 0  stop 0  fill   3.3 s
+dbts_b_max LOSS J1 AA round 3  sent   8.9 MB  written  14.8 MB  reset 0  stop 0  fill  19.5 s
+dbts_b1-q8 LOSS J1 AB round 4  sent   7.5 MB  written  11.9 MB  reset 0  stop 0  fill   3.5 s
+dbts_b_max LOSS J1 AB round 4  sent  11.7 MB  written  17.9 MB  reset 0  stop 0  fill   4.9 s
+dbts_b_max LOSS J3 AB round 4  sent  13.9 MB  written  19.6 MB  reset 0  stop 0  fill   5.6 s
+10 of 173 kept visits
