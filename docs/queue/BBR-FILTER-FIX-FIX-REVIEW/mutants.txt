@@ -1,0 +1,6 @@
+Run by BBR-FILTER-FIX-FIX-REVIEW on claude/bbr-filter-fix 0bb86f594, each mutant reverted after its run.
+tip: verdict_test OK; trace_test pass 3 fail 0; quinn-proto 0.11.19 patched (scripts/patch_crate.sh quinn-proto DIR), cargo test --lib every_sample: 4 passed
+Q1 bw_estimation.rs:74 `true => bandwidth > 0,` (every app-limited sample offered): a_low_app_limited_sample_is_not_offered FAILED; 3 passed, 1 failed
+Q2 bw_estimation.rs:74 `<` to `<=` (n1, the draft's >=): test result: ok. 4 passed (untested, as the fix's §7 line says)
+V1 verdict.py reading(): `if len(a) < 2 or len(b) < 2:` (M1's silent drop): FAILED (errors=1)
+T1 trace.mjs windowFirst from rows.at(-1): # fail 1
