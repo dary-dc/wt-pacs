@@ -1,0 +1,103 @@
+== RANKED-LEVERS rows-levers-1210.jsonl: form LOSS
+ AB: visits 15 with server counters 15 void 2 error 0 | blown(>1MB lost) 7
+   blown lost MB 4.20-16.18 over 3038.00-10898.00 rand 135.00-327.00 cwnd kB 847.84-2562.75
+   calm lost MB 0.07-0.25 over 0.00-161.00 rand 51.00-115.00 cwnd kB 329.45-493.25
+   J1 calm n 3 fill s 3.30-3.40 sent/written x 0.65-0.68
+   J1 blown n 2 fill s 4.04-5.16 sent/written x 1.49-1.96
+   J3 calm n 2 fill s 4.52-4.67 sent/written x 0.72-0.77
+   J3 blown n 3 fill s 5.93-6.86 sent/written x 1.73-2.10
+   K calm n 3 fill s 3.61-3.66 sent/written x 0.70-0.73
+   K blown n 2 fill s 3.60-3.74 sent/written x 1.01-1.44
+   max lost in any visit 16.18 MB
+ PB: visits 15 with server counters 15 void 1 error 0 | blown(>1MB lost) 7
+   blown lost MB 4.23-17.44 over 2822.00-12079.00 rand 116.00-310.00 cwnd kB 875.56-3681.35
+   calm lost MB 0.09-0.20 over 0.00-21.00 rand 62.00-151.00 cwnd kB 327.04-379.52
+   J1 calm n 3 fill s 5.01-5.17 sent/written x 1.03-1.03
+   J1 blown n 2 fill s 5.23-5.44 sent/written x 1.40-1.95
+   J3 calm n 3 fill s 6.25-6.27 sent/written x 1.03-1.03
+   J3 blown n 2 fill s 6.62-6.68 sent/written x 1.81-1.93
+   K calm n 2 fill s 3.70-3.77 sent/written x 0.87-0.88
+   K blown n 3 fill s 3.67-4.13 sent/written x 1.23-1.82
+   max lost in any visit 17.44 MB
+ A: visits 15 with server counters 15 void 2 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.03-0.64 over 0.00-392.00 rand 24.00-101.00 cwnd kB 10.62-518.07
+   J1 calm n 5 fill s 7.67-11.37 sent/written x 0.47-0.50
+   J3 calm n 5 fill s 13.74-30.44 sent/written x 0.11-0.60
+   K calm n 5 fill s 6.44-11.99 sent/written x 0.65-0.65
+   max lost in any visit 0.64 MB
+ P: visits 15 with server counters 15 void 0 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.11-0.73 over 0.00-364.00 rand 78.00-171.00 cwnd kB 18.61-41.32
+   J1 calm n 5 fill s 17.76-18.00 sent/written x 1.03-1.03
+   J3 calm n 5 fill s 18.76-22.78 sent/written x 1.03-1.03
+   K calm n 5 fill s 6.27-12.54 sent/written x 0.84-0.87
+   max lost in any visit 0.73 MB
+ AW: visits 15 with server counters 15 void 1 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.05-0.32 over 0.00-118.00 rand 33.00-105.00 cwnd kB 14.68-41.33
+   J1 calm n 5 fill s 7.82-8.99 sent/written x 0.91-0.92
+   J3 calm n 5 fill s 13.62-23.45 sent/written x 0.80-0.95
+   K calm n 5 fill s 6.79-11.70 sent/written x 0.94-0.95
+   max lost in any visit 0.32 MB
+ AWB: visits 15 with server counters 15 void 3 error 1 | blown(>1MB lost) 3
+   blown lost MB 5.35-15.93 over 3587.00-11083.00 rand 140.00-243.00 cwnd kB 22.55-850.87
+   calm lost MB 0.01-0.81 over 0.00-9012.00 rand 40.00-283.00 cwnd kB 19.48-1285.51
+   J1 calm n 5 fill s 3.53-4.15 sent/written x 1.03-1.12
+   J3 calm n 2 fill s 4.84-4.87 sent/written x 1.03-1.03
+   J3 blown n 2 fill s 5.01-5.19 sent/written x 1.54-1.74
+   K calm n 4 fill s 3.65-4.12 sent/written x 0.07-1.00
+   K blown n 1 fill s 3.93-3.93 sent/written x 1.86-1.86
+   max lost in any visit 15.93 MB
+ AA: visits 15 with server counters 15 void 0 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.08-0.84 over 0.00-425.00 rand 57.00-159.00 cwnd kB 15.48-57.38
+   J1 calm n 5 fill s 17.10-18.58 sent/written x 1.03-1.03
+   J3 calm n 5 fill s 22.43-43.04 sent/written x 0.35-1.03
+   K calm n 5 fill s 5.02-11.73 sent/written x 0.84-0.89
+   max lost in any visit 0.84 MB
+labels in adopt ['A', 'AA', 'P'] ['CLEAN', 'DEEP103', 'DEEP18', 'LOSS', 'LTE']
+== RANKED-ADOPT rows.jsonl: form LOSS
+ A: visits 20 with server counters 20 void 0 error 0 | blown(>1MB lost) 7
+   blown lost MB 6.60-19.84 over 4717.00-14945.00 rand 138.00-318.00 cwnd kB 413.82-2668.78
+   calm lost MB 0.06-0.28 over 0.00-129.00 rand 49.00-93.00 cwnd kB 327.30-567.31
+   J1 calm n 4 fill s 3.29-3.54 sent/written x 0.63-0.69
+   J1 blown n 1 fill s 4.01-4.01 sent/written x 1.38-1.38
+   J3 calm n 2 fill s 4.51-4.54 sent/written x 0.73-0.73
+   J3 blown n 3 fill s 6.56-6.67 sent/written x 1.93-2.09
+   K calm n 2 fill s 3.70-3.71 sent/written x 0.70-0.70
+   K blown n 3 fill s 3.70-4.14 sent/written x 1.30-2.01
+   max lost in any visit 19.84 MB
+ AA: visits 20 with server counters 20 void 0 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.05-0.64 over 0.00-387.00 rand 45.00-162.00 cwnd kB 18.95-464.76
+   J1 calm n 5 fill s 16.94-19.24 sent/written x 1.03-1.05
+   J3 calm n 5 fill s 19.17-23.00 sent/written x 0.60-1.03
+   K calm n 5 fill s 11.38-29.66 sent/written x 0.11-0.84
+   max lost in any visit 0.64 MB
+ P: visits 20 with server counters 20 void 0 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.05-0.62 over 0.00-503.00 rand 36.00-159.00 cwnd kB 15.98-66.83
+   J1 calm n 5 fill s 16.92-20.89 sent/written x 1.02-1.03
+   J3 calm n 5 fill s 22.47-34.37 sent/written x 0.49-1.03
+   K calm n 5 fill s 7.00-12.02 sent/written x 0.22-0.85
+   max lost in any visit 0.62 MB
+== RANKED-LEVERS: form DEEP18
+ A: visits 15 with server counters 15 void 0 error 0 | blown(>1MB lost) 15
+   blown lost MB 2.79-2.99 over 1924.00-2057.00 rand 0.00-0.00 cwnd kB 1395.48-1471.58
+   J1 blown n 5 fill s 6.05-6.20 sent/written x 1.25-1.27
+   J3 blown n 5 fill s 7.43-7.68 sent/written x 1.21-1.21
+   K blown n 5 fill s 4.33-4.50 sent/written x 1.03-1.08
+   max lost in any visit 2.99 MB
+ P: visits 15 with server counters 15 void 0 error 0 | blown(>1MB lost) 15
+   blown lost MB 2.47-2.98 over 1699.00-2053.00 rand 0.00-0.00 cwnd kB 1461.67-1986.19
+   J1 blown n 5 fill s 5.64-5.73 sent/written x 1.24-1.25
+   J3 blown n 5 fill s 7.02-7.04 sent/written x 1.19-1.20
+   K blown n 5 fill s 4.30-4.48 sent/written x 1.04-1.10
+   max lost in any visit 2.98 MB
+ AB: visits 15 with server counters 15 void 1 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.00-0.00 over 0.00-0.00 rand 0.00-0.00 cwnd kB 258.21-657.82
+   J1 calm n 5 fill s 3.59-3.66 sent/written x 0.64-0.67
+   J3 calm n 5 fill s 4.97-5.13 sent/written x 0.71-0.76
+   K calm n 5 fill s 3.99-4.04 sent/written x 0.69-0.71
+   max lost in any visit 0.00 MB
+ PB: visits 15 with server counters 15 void 0 error 0 | blown(>1MB lost) 0
+   calm lost MB 0.00-0.00 over 0.00-0.00 rand 0.00-0.00 cwnd kB 266.16-519.66
+   J1 calm n 5 fill s 5.54-5.58 sent/written x 1.02-1.02
+   J3 calm n 5 fill s 6.91-6.95 sent/written x 1.02-1.02
+   K calm n 5 fill s 3.97-4.07 sent/written x 0.85-0.86
+   max lost in any visit 0.00 MB
