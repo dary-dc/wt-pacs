@@ -1,0 +1,10 @@
+{
+ "exit": 0,
+ "started": "2026-12-11T12:26:37Z",
+ "ended": "2026-12-11T13:02:57Z",
+ "commit": "e6ce742c6ffe655228667a6a3b5f4d2cd13e1bd0",
+ "script": "h2.sh",
+ "timed_out": false,
+ "scrubbed": false,
+ "why": "$RESULTS holds more than 1 MiB"
+}
