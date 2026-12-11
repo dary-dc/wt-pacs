@@ -1,0 +1,120 @@
+### run 1 (B1) loss1-40
+loss1-40: checks in blocks 197; H minrtt median 138.7 ms
+  rounds in bbr blocks: {'K0': 12, 'K1': 13, 'K2': 13, 'K3': 0}
+  rounds in cubic blocks: {'K0': 7, 'K1': 7, 'K2': 8, 'K3': 0}
+  floor: K1 H'/H cubic n=7 med  -22.6 [ -40.4, +153.7] -> m 153.7 %
+  K0 H/S cubic                       n=7        +43.1 [ +41.5,  +49.7] m 153.7  tie
+  K0 H bbr/cubic (/S)                n=12/7      +0.1 [ -17.6,   +3.4] m 18.0  tie
+      (K0 S bbr/cubic raw A/A   +0.7 [  -2.0,  +18.0])
+  K1 H/S cubic                       n=7        -36.4 [ -61.4,  +14.4] m 153.7  tie
+  K1 W/S cubic                       n=7        -26.6 [ -33.3,  +12.0] m 153.7  tie
+  K1 W/H cubic                       n=7         -2.1 [ -36.3,  +86.9] m 153.7  tie
+  K1 H bbr/cubic (/S)                n=13/7     +22.9 [ -62.5, +148.0] m 97.7  not decided
+  K1 W bbr/cubic (/S)                n=13/7     -35.2 [ -71.9,   -7.7] m 97.7  tie
+      (K1 S bbr/cubic raw A/A  -24.8 [ -76.8,  +97.7])
+  K2 H/S cubic                       n=8         +0.4 [ -89.9,  +88.2] m 153.7  tie
+  K2 W/S cubic                       n=7        +16.9 [ -10.0, +378.9] m 153.7  not decided
+  K2 W/H cubic                       n=7       +215.0 [ +27.9, +265.0] m 153.7  not decided
+  K2 H bbr/cubic (/S)                n=11/8     -21.8 [ -71.8, +423.3] m 84.9  not decided
+  K2 W bbr/cubic (/S)                n=11/7     -62.9 [ -92.4,  -32.8] m 84.9  not decided
+      (K2 S bbr/cubic raw A/A  -42.4 [ -84.9,  +81.0])
+  K2 stall medians ms cubic: H 1136 S 1896
+  K2 stall medians ms bbr: H 484 S 1162
+  K2 stall H bbr/cubic (raw)         n=13/8     -57.4 [ -85.5,  -25.0] m 99.1  tie
+      (stall S bbr/cubic raw A/A  -38.7 [ -85.9,  +99.1])
+  median ms K0: bb:S 300  bb:H 435  bb:W 431  cu:S 298  cu:H 429  cu:W 435
+  median ms K1: bb:S 1178  bb:H 901  bb:W 554  cu:S 1567  cu:H 997  cu:W 1104
+  median ms K2: bb:S 1661  bb:H 1306  bb:W 878  cu:S 2883  cu:H 2008  cu:W 7179
+  SC2 K0 S connect median 154 ms = 1.11 RTT (band 0.5-1.5)
+  SC2 K0 H connect median 289 ms = 2.08 RTT (band 1.5-2.5)
+  SC2 K0 H-S median 132 ms = 0.95 RTT (band 0.5-1.5)
+### run 2 (B2) loss1-40
+loss1-40: checks in blocks 214; H minrtt median 113.0 ms
+  rounds in bbr blocks: {'K0': 14, 'K1': 14, 'K2': 13, 'K3': 0}
+  rounds in cubic blocks: {'K0': 8, 'K1': 8, 'K2': 9, 'K3': 0}
+  floor: K1 H'/H cubic n=8 med  +19.5 [ -70.5, +204.5] -> m 204.5 %
+  K0 H/S cubic                       n=8        +48.0 [ +44.0,  +71.2] m 204.5  tie
+  K0 H bbr/cubic (/S)                n=14/8      -0.1 [ -13.6,   +6.1] m  2.4  not decided
+      (K0 S bbr/cubic raw A/A   -0.0 [  -2.4,   +0.2])
+  K1 H/S cubic                       n=8        -26.2 [ -69.9, +204.6] m 204.5  not decided
+  K1 W/S cubic                       n=8        -21.7 [ -72.0,  +59.5] m 204.5  tie
+  K1 W/H cubic                       n=8        +18.0 [ -54.3,  +99.4] m 204.5  tie
+  K1 H bbr/cubic (/S)                n=11/8     -46.0 [ -85.5, +113.0] m 241.4  tie
+  K1 W bbr/cubic (/S)                n=12/8     -63.0 [ -84.6,  +26.3] m 241.4  tie
+      (K1 S bbr/cubic raw A/A  +56.8 [ -55.9, +241.4])
+  K2 H/S cubic                       n=8        -30.6 [ -81.8,  +64.2] m 204.5  tie
+  K2 W/S cubic                       n=8        -32.2 [ -78.7, +105.5] m 204.5  tie
+  K2 W/H cubic                       n=9        +26.9 [ -77.3, +186.6] m 204.5  tie
+  K2 H bbr/cubic (/S)                n=13/8     -23.9 [ -87.7, +197.1] m 86.8  not decided
+  K2 W bbr/cubic (/S)                n=13/8     -40.3 [ -91.6, +155.5] m 86.8  not decided
+      (K2 S bbr/cubic raw A/A  -64.8 [ -86.8,  +65.6])
+  K2 stall medians ms cubic: H 3492 S 4054
+  K2 stall medians ms bbr: H 335 S 942
+  K2 stall H bbr/cubic (raw)         n=13/9     -90.4 [ -95.5,  -65.7] m 103.8  tie
+      (stall S bbr/cubic raw A/A  -76.7 [ -91.0, +103.8])
+  median ms K0: bb:S 235  bb:H 347  bb:W 346  cu:S 235  cu:H 348  cu:W 346
+  median ms K1: bb:S 1912  bb:H 742  bb:W 558  cu:S 1219  cu:H 992  cu:W 1017
+  median ms K2: bb:S 2027  bb:H 1070  bb:W 801  cu:S 5761  cu:H 3986  cu:W 3468
+  SC2 K0 S connect median 119 ms = 1.05 RTT (band 0.5-1.5)
+  SC2 K0 H connect median 231 ms = 2.05 RTT (band 1.5-2.5)
+  SC2 K0 H-S median 112 ms = 0.99 RTT (band 0.5-1.5)
+### run 1 (B1) loss3-40
+loss3-40: checks in blocks 182; H minrtt median 142.0 ms
+  rounds in bbr blocks: {'K0': 12, 'K1': 12, 'K2': 13, 'K3': 0}
+  rounds in cubic blocks: {'K0': 7, 'K1': 7, 'K2': 7, 'K3': 0}
+  floor: K1 H'/H cubic n=6 med   +6.4 [ -53.1,  +25.7] -> m 53.1 %
+  K0 H/S cubic                       n=7        +51.1 [ +50.2,  +92.4] m 53.1  not decided
+  K0 H bbr/cubic (/S)                n=11/7      +1.3 [ -22.6,  +16.1] m  2.0  not decided
+      (K0 S bbr/cubic raw A/A   -0.4 [  -1.6,   +1.6])
+  K1 H/S cubic                       n=6        -72.0 [ -90.0,  +15.9] m 53.1  not decided
+  K1 W/S cubic                       n=6        -47.6 [ -67.2,  +25.8] m 53.1  not decided
+  K1 W/H cubic                       n=6       +133.4 [ -13.6, +427.1] m 53.1  not decided
+  K1 H bbr/cubic (/S)                n=12/6     -45.0 [ -87.6,  +98.9] m 72.2  not decided
+  K1 W bbr/cubic (/S)                n=10/6     -85.9 [ -94.1,  -18.1] m 72.2  not decided
+      (K1 S bbr/cubic raw A/A  -13.2 [ -54.4,  +72.2])
+  K2 H/S cubic                       n=5        -29.1 [ -80.1,  -16.3] m 53.1  not decided
+  K2 W/S cubic                       n=5        -52.9 [ -83.0,  +11.5] m 53.1  not decided
+  K2 W/H cubic                       n=6         -6.4 [ -65.9, +314.3] m 53.1  not decided
+  K2 H bbr/cubic (/S)                n=12/5     -82.2 [ -88.4,  -35.9] m 59.0  not decided
+  K2 W bbr/cubic (/S)                n=12/5     -85.9 [ -95.0,  -60.5] m 59.0  better
+      (K2 S bbr/cubic raw A/A  -17.7 [ -41.1,  +59.0])
+  K2 stall medians ms cubic: H 10227 S 15962
+  K2 stall medians ms bbr: H 870 S 12544
+  K2 stall H bbr/cubic (raw)         n=13/6     -91.5 [ -94.0,  -78.4] m 66.1  better
+      (stall S bbr/cubic raw A/A  -21.4 [ -44.5,  +66.1])
+  median ms K0: bb:S 290  bb:H 443  bb:W 426  cu:S 291  cu:H 441  cu:W 427
+  median ms K1: bb:S 7032  bb:H 1054  bb:W 534  cu:S 8105  cu:H 1783  cu:W 4219
+  median ms K2: bb:S 13866  bb:H 1535  bb:W 847  cu:S 16847  cu:H 10665  cu:W 9742
+  SC2 K0 S connect median 147 ms = 1.03 RTT (band 0.5-1.5)
+  SC2 K0 H connect median 293 ms = 2.06 RTT (band 1.5-2.5)
+  SC2 K0 H-S median 151 ms = 1.06 RTT (band 0.5-1.5)
+### run 2 (B2) loss3-40
+loss3-40: checks in blocks 209; H minrtt median 113.0 ms
+  rounds in bbr blocks: {'K0': 14, 'K1': 14, 'K2': 14, 'K3': 0}
+  rounds in cubic blocks: {'K0': 8, 'K1': 8, 'K2': 6, 'K3': 0}
+  floor: K1 H'/H cubic n=8 med  +24.2 [ -68.5, +135.6] -> m 135.6 %
+  K0 H/S cubic                       n=8        +47.5 [  -0.8, +156.2] m 135.6  not decided
+  K0 H bbr/cubic (/S)                n=13/8      +0.1 [ -42.4,  +48.0] m 32.5  not decided
+      (K0 S bbr/cubic raw A/A   -0.3 [ -32.5,   +9.8])
+  K1 H/S cubic                       n=8        -55.0 [ -84.9,  -44.7] m 135.6  tie
+  K1 W/S cubic                       n=8        -61.0 [ -78.3,  -25.8] m 135.6  tie
+  K1 W/H cubic                       n=8        +34.5 [ -60.8, +162.4] m 135.6  not decided
+  K1 H bbr/cubic (/S)                n=13/8     -65.7 [ -75.7,  +13.1] m 183.2  tie
+  K1 W bbr/cubic (/S)                n=13/8     -78.3 [ -88.7,  -56.7] m 183.2  tie
+      (K1 S bbr/cubic raw A/A   -6.5 [ -26.4, +183.2])
+  K2 H/S cubic                       n=6        -23.9 [ -71.7, +251.1] m 135.6  not decided
+  K2 W/S cubic                       n=5        -19.6 [ -64.8, +781.9] m 135.6  not decided
+  K2 W/H cubic                       n=5        +46.4 [ -64.7, +700.1] m 135.6  not decided
+  K2 H bbr/cubic (/S)                n=12/6     -88.3 [ -97.5,  -68.8] m 114.5  tie
+  K2 W bbr/cubic (/S)                n=13/5     -93.5 [ -99.4,  -85.2] m 114.5  tie
+      (K2 S bbr/cubic raw A/A   -6.0 [ -22.6, +114.5])
+  K2 stall medians ms cubic: H 10227 S 13929
+  K2 stall medians ms bbr: H 760 S 13138
+  K2 stall H bbr/cubic (raw)         n=13/6     -92.6 [ -94.8,  -77.4] m 137.4  tie
+      (stall S bbr/cubic raw A/A   -5.7 [ -23.9, +137.4])
+  median ms K0: bb:S 236  bb:H 348  bb:W 346  cu:S 237  cu:H 370  cu:W 368
+  median ms K1: bb:S 5766  bb:H 865  bb:W 514  cu:S 6164  cu:H 1944  cu:W 1961
+  median ms K2: bb:S 14499  bb:H 1273  bb:W 721  cu:S 15419  cu:H 10555  cu:W 11781
+  SC2 K0 S connect median 119 ms = 1.06 RTT (band 0.5-1.5)
+  SC2 K0 H connect median 232 ms = 2.05 RTT (band 1.5-2.5)
+  SC2 K0 H-S median 112 ms = 0.99 RTT (band 0.5-1.5)
