@@ -1,14 +1,17 @@
 state: started
 started: 2026-12-11 05:07 UTC
-heartbeat: 2026-12-11 05:52 UTC
+heartbeat: 2026-12-11 06:05 UTC
 by: E2VB3RSp
-outputs: claude/ranked-adopt 979546f78 (from claude/release-v0 62a084283)
+outputs: claude/ranked-adopt 0a4a18015 (from claude/release-v0 62a084283); no PR yet
 ## Resume
-Done: `claude/ranked-adopt` from `claude/release-v0`: merged `claude/release-asks-first` (PR 473, arm A, conflicts resolved: stream mode and
-`--ask-stream-priority` gone, lab/host arms allowlist without `stream-mode`), the downloader fix and its tests (mutants fail), `bbr` the
-default controller (`tuning.rs`, tests); then merged `claude/decode-fail-ranked` (ADR sections, lab rows). Server builds with lab-levers.
-Next: ADR §Adopted + status line, docs/defaults.md congestion row, docs/transport, lines/release; `scripts/gate.sh --quick`; then the
-relay check: P = release-v0 62a084283 server, R = this branch, five forms (lab/ranked-deep-cause/run.mjs), every frame decoded and exact.
+Done: `claude/ranked-adopt` (merges of `claude/release-asks-first` and `claude/decode-fail-ranked`, `bbr` default, lab/host arms
+without `stream-mode`, ADR §Adopted, defaults, transport-conclusions and WIRE corrected) at `0a4a18015`; the downloader's tests
+pass and fail on two mutants. Running: the WASM client build for the gate; the rig (`R=/home/user/rig A=979546f78 bash
+lab/ranked-adopt/build-rig.sh`: P and A servers with log.patch, the client, fixtures). Next: `scripts/gate.sh --quick`;
+the check: `TREE=$R/client PARENT_BIN=$R/p/target/release/series-server AF_BIN=$R/a/target/release/series-server
+DIR=$R/demo-series FORMS=CLEAN,LTE,LOSS,DEEP103,DEEP18 CELLS=J1,J3,K,X ARMS=P,AA,A RUNS=5 OUT=lab/ranked-adopt/rows.jsonl
+NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/ranked-deep-cause/run.mjs`; then `levers.py`-style verdict A/P, the ADR's
+§Adopted check paragraph, lines/release, draft PR into `claude/release-v0`.
 ## The check's rule (written 05:52 UTC, before any row)
 * **Arms**: P the release's server (`claude/release-v0` `62a084283`: one shared stream, `cubic-restart`), AA P again (the noise
   rule's A/A), A this branch's server with no flag (ranked streams, `bbr` by default). Both built `--release` with
