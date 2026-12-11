@@ -1,1 +1,1 @@
-{"series": "dbts_b1-q8-g8", "cell": ["J1", "J3", "F"], "arms": ["ts"], "minutes": 52, "block": "askql-l"}
+{"check": "h3", "cells": ["T0", "T1", "T2"], "rounds": 17, "run": 1}
