@@ -29,6 +29,13 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **What arrives is kept: shelved** (2026-12-11, KEEP-ARRIVALS-SHELVE, the owner's word): KEEP-ARRIVALS-BUILD (PR 518,
+  `claude/keep-arrivals-build` `c71759784`) kept a late frame of an ended run that the want still names instead of fetching it
+  again; on the relay it saved 2.37 MB a far jump under read-ahead and whole series on DEEP18 and LOSS, nothing elsewhere, time
+  tied (`dbts_b1-q8-g8` alone, 3 rounds; no real link, no phone). Review: no blocker; M1 (a timing rule overridden on a bimodal
+  cell, unsettled), m2 (the lab's telemetry counts unowed frames). Not adopted: small or no benefit, the presets it helps are not the
+  default, a cost in the code, other costs not yet found. Merged `--no-ff` into `claude/release-v0` at `a5284f2b1` and reverted by
+  the next commit; revert the revert to bring it back. `docs/client/evidence/cache-plan.md` §11.1, its shelved entry.
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
   gate green on the merged tree. Left out: `claude/api-v0-candidates` (its second review's B2, the name `first`, waits for the owner);
