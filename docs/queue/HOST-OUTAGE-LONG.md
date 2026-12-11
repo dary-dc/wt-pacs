@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-11 04:36 UTC
-heartbeat: 2026-12-11 05:32 UTC
+heartbeat: 2026-12-11 05:52 UTC
 by: JtQvwG3b
 outputs: claude/host-outage-long 22f54af48 (276666cdb outage.sh rest_s and its test; 22f54af48 jump.mjs cell O through "asked again"); docs/queue/HOST-OUTAGE-LONG/ (mutants.txt; check.mjs and check.txt, cell O's predicate and silence on synthetic events)
 ## Resume
