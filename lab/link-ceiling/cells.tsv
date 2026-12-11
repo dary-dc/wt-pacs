@@ -1,0 +1,52 @@
+# row	cell	form	bytes	start	before_ms	after_ms	source
+# start: warm = an open, busy session; idle = an open session after a silence; new = a dialled session that has sent nothing; cold = the dial inside the clock
+# form: a relay form, or path@<rtt ms> for the lab host's path (53 Mbit/s); before = the release before ranked streams, after = with them (bbr)
+# bytes: what must cross; a jump needs its frame's coded group from the key frame, at the mean view frame (464 166 B, derived)
+RANKED-ADOPT	J1 jump	CLEAN	928332	warm	603	589	RV:lab/ranked-adopt/verdict.txt:1-5
+RANKED-ADOPT	J1 jump	LTE	928332	warm	1133	541	RV:lab/ranked-adopt/verdict.txt:28-32
+RANKED-ADOPT	J1 jump	LOSS	928332	warm	9779	772	RV:lab/ranked-adopt/verdict.txt:55-59
+RANKED-ADOPT	J1 jump	DEEP103	928332	warm	517	585	RV:lab/ranked-adopt/verdict.txt:82-86
+RANKED-ADOPT	J1 jump	DEEP18	928332	warm	3179	729	RV:lab/ranked-adopt/verdict.txt:109-113
+RANKED-ADOPT	J3 jump	CLEAN	2320830	warm	1072	1025	RV:lab/ranked-adopt/verdict.txt:10-14
+RANKED-ADOPT	J3 jump	LTE	2320830	warm	2750	945	RV:lab/ranked-adopt/verdict.txt:37-41
+RANKED-ADOPT	J3 jump	LOSS	2320830	warm	12890	1732	RV:lab/ranked-adopt/verdict.txt:64-68
+RANKED-ADOPT	J3 jump	DEEP103	2320830	warm	1036	1112	RV:lab/ranked-adopt/verdict.txt:91-95
+RANKED-ADOPT	J3 jump	DEEP18	2320830	warm	3406	1389	RV:lab/ranked-adopt/verdict.txt:118-122
+RANKED-ADOPT	K refill	CLEAN	8250000	warm	922	890	RV:lab/ranked-adopt/verdict.txt:19-23
+RANKED-ADOPT	K refill	LTE	8250000	warm	7492	1206	RV:lab/ranked-adopt/verdict.txt:46-50
+RANKED-ADOPT	K refill	LOSS	8250000	warm	15520	3149	RV:lab/ranked-adopt/verdict.txt:73-77
+RANKED-ADOPT	K refill	DEEP103	8250000	warm	979	920	RV:lab/ranked-adopt/verdict.txt:100-104
+RANKED-ADOPT	K refill	DEEP18	8250000	warm	3782	2293	RV:lab/ranked-adopt/verdict.txt:127-131
+RANKED-ADOPT	X exact	CLEAN	2148203	new	337	401	RV:lab/ranked-adopt/check.txt:6-10
+RANKED-ADOPT	X exact	LTE	2148203	new	693	574	RV:lab/ranked-adopt/check.txt:6-10
+RANKED-ADOPT	X exact	LOSS	2148203	new	1153	1091	RV:lab/ranked-adopt/check.txt:6-10
+RANKED-ADOPT	X exact	DEEP103	2148203	new	595	417	RV:lab/ranked-adopt/check.txt:6-10
+RANKED-ADOPT	X exact	DEEP18	2148203	new	1318	1199	RV:lab/ranked-adopt/check.txt:6-10
+READ-AHEAD-O1	J1 jump, window	CLEAN	928332	warm	-	541	WL:docs/queue/READ-AHEAD-O1/summary.txt:58-61
+READ-AHEAD-O1	J1 jump, window	LTE	928332	warm	-	768	WL:docs/queue/READ-AHEAD-O1/summary.txt:58-61
+READ-AHEAD-O1	J1 jump, window	LOSS	928332	warm	-	660	WL:docs/queue/READ-AHEAD-O1/summary.txt:58-61
+READ-AHEAD-O1	J1 jump, window	DEEP18	928332	warm	-	746	WL:docs/queue/READ-AHEAD-O1/summary.txt:58-61
+READ-AHEAD-O1	X exact, on demand	CLEAN	2148203	new	-	380	WL:docs/queue/READ-AHEAD-O1/summary.txt:74-77
+READ-AHEAD-O1	X exact, on demand	LTE	2148203	new	-	569	WL:docs/queue/READ-AHEAD-O1/summary.txt:74-77
+READ-AHEAD-O1	X exact, on demand	LOSS	2148203	new	-	1175	WL:docs/queue/READ-AHEAD-O1/summary.txt:74-77
+READ-AHEAD-O1	X exact, on demand	DEEP18	2148203	new	-	1451	WL:docs/queue/READ-AHEAD-O1/summary.txt:74-77
+READ-AHEAD-O1	X exact, window	LOSS	2148203	new	-	2624	WL:docs/queue/READ-AHEAD-O1/summary.txt:74-77
+READ-AHEAD-O1	X exact, window	DEEP18	2148203	new	-	2318	WL:docs/queue/READ-AHEAD-O1/summary.txt:74-77
+FRAME-SIZE-SCALE	J1 jump dbts_b_max	LOSS	1238000	warm	14308	2513	FSS:lab/frame-size-scale/scale-1211.txt:59-61
+FRAME-SIZE-SCALE	J1 jump dbts_b1	LONG	928332	warm	6766	809	FSS:lab/frame-size-scale/scale-1211.txt:45-47
+FRAME-SIZE-SCALE	J1 jump dbts_b_max	LONG	1238000	warm	12640	2303	FSS:lab/frame-size-scale/scale-1211.txt:73-75
+H3-HOST-RUN	C0 cold first frame, W	path@117	2100000	cold	1385	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C0 cold first frame, nginx H3	path@117	2100000	cold	1136	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C1f ultrasound fill, W	path@117	466786	new	782	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C1f ultrasound fill, nginx H3	path@117	472941	idle	643	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C1x exact frame after 1 s, W	path@117	77593	new	451	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C1x exact frame after 1 s, nginx H3	path@117	77593	idle	125	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C2r DBT fill 0-15, W	path@117	34277351	idle	6757	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C2r DBT fill 0-15, nginx H3	path@117	34277351	idle	6525	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C2a frame 40 after 1 s, W	path@117	2123432	idle	540	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+H3-HOST-RUN	C2a frame 40 after 1 s, nginx H3	path@117	2123432	idle	493	-	H3B:docs/transport/evidence/h3-fetch.md:46-56
+TCP-WAYS-RUN	C2a frame 40 after 1 s, WS (run 2)	path@146	2123432	idle	702	-	WL:docs/queue/TCP-WAYS-RUN-REVIEW/medians.txt:1-16
+TCP-WAYS-RUN	C2a5 frame 40 after 5 s, WS (run 2)	path@146	2123432	idle	969	-	WL:docs/queue/TCP-WAYS-RUN-REVIEW/medians.txt:1-16
+TCP-WAYS-RUN	C2a5 frame 40 after 5 s, H2 (run 2)	path@146	2123432	idle	1106	-	WL:docs/queue/TCP-WAYS-RUN-REVIEW/medians.txt:1-16
+TCP-WAYS-RUN	C2a5 frame 40 after 5 s, W (run 2)	path@146	2123432	idle	506	-	WL:docs/queue/TCP-WAYS-RUN-REVIEW/medians.txt:1-16
+TCP-WAYS-RUN	C1x exact frame after 1 s, H2 (run 2)	path@146	77593	idle	241	-	WL:docs/queue/TCP-WAYS-RUN-REVIEW/medians.txt:1-16
