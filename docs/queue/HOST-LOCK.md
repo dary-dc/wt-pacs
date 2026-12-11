@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: H2-ARM-RUN (vyUVATxY), the stalled resume: deploy 54d92c0b6, group A twice, the deploy back
-since: 2026-12-11 19:59 UTC
-heartbeat: 2026-12-11 21:17 UTC
-last: TCP-IDLE-CHECK, 2026-12-11 19:01 to 19:57 UTC: jobs 20261211-1901-idle-deploy (621caeaa5 published), -1901-idle-h3 (8840604d9, h3.sh 3000) and -1941-idle-back (621caeaa5 host stats), all exit 0; tcp_slow_start_after_idle switched 0/1 in the host's and the containers' namespaces 19:03-19:41 (a transient unit), back at 1 and read back; the host ends at 621caeaa5 host mode with stats, the default fq root, /tmp/idle removed.
+held by: (free)
+since: 2026-12-11 21:31 UTC
+heartbeat: 2026-12-11 21:31 UTC
+last: H2-ARM-RUN (the stalled resume), 2026-12-11 19:59 to 21:31 UTC: jobs 20261211-2000-h2r-deploy and -2056-h2r-deploy (54d92c0b6, host), -2001-h2r-a2c (exit 0), -2048-h2r-a1c (exit 5, its client early, nothing measured), -2057-h2r-a1d (exit 5 at segment 1: a second peer address, an outside scanner on TCP 4434 at 21:26 after clean-40 ended), -2134-h2r-back (621caeaa5 host stats, exit 0 21:30); the host ends at 621caeaa5 host mode with stats, as found.
