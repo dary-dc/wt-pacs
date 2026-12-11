@@ -108,6 +108,14 @@ def test_config_is_the_protocols():
         assert line in h3.CONFIG, line
 
 
+def test_unaddressed_hides_global_addresses_only():
+    """A peer named by nginx's error log, IPv4 or IPv6, becomes <addr>; a private address, a time and a version stay."""
+    line = "2026/12/11 13:19:47 [info] 9#9: *5 SSL_do_handshake() failed, client: 8.8.8.8, 2001:4860:4860::8888, 10.0.0.5, nginx/1.29.8"
+    out = h3.unaddressed(line)
+    assert "8.8.8.8" not in out and "2001:4860" not in out and out.count("<addr>") == 2
+    assert "10.0.0.5" in out and "13:19:47" in out and "1.29.8" in out
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):
