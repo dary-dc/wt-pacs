@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-10 20:43 UTC
-heartbeat: 2026-12-10 23:34 UTC
+heartbeat: 2026-12-11 00:00 UTC
 by: gnJkXWTV
 outputs: lab-host/jobs 20261210-2332-askql-deploy (621caeaa5 host stats, exit 0, -stats image), 20261210-2333-askql-aa and -askql-l (b73116006); claude/net-check 168f0d31b, run 48673559374
 ## Resume
+2026-12-11 00:00 UTC: job -askql-aa exit 0 (23:34:33-23:43:25), profile applied and cleared, netem dropped 210: valid. Waiting for -askql-l and run 48673559374.
 2026-12-10 23:34 UTC: steps 1-3 done: deploy 20261210-2332-askql-deploy exit 0 (`...-stats` image); jobs 20261210-2333-askql-aa, -askql-l asked; net-check run 48673559374 (ask.json at 168f0d31b) started 23:33:47. Next: step 4 when both jobs and the run end (~00:30).
 2026-12-10 23:32 UTC: HOST-LOCK taken (freed 23:31 by the sitting, which left the deploy in host mode without stats). Next: step 1, the stats deploy.
 2026-12-10 21:45 UTC: **resumed by gnJkXWTV** (stalled: heartbeat 20:41). HOST-LOCK still held by PHONE-ROUND-SITTING-CELLULAR, heartbeat 21:32 (live): waiting, nothing run against the host; the heartbeat kept here so the row reads running while it waits.
