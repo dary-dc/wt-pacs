@@ -138,6 +138,8 @@ const fill = { url: "/all", from: 0, ends: parts.map((p) => p.end) };
 check(/read after the abort/.test(askVoid({ lateBytes: 3 })), "askVoid: a byte after the abort is void");
 check(/answered 200/.test(askVoid({ lateBytes: 0, rest: { status: 200, from: 5, to: 9, contentRange: "bytes 5-9/10" } })), "askVoid: the rest not a 206");
 check(/answered 206/.test(askVoid({ lateBytes: 0, rest: { status: 206, from: 5, to: 9, contentRange: "bytes 4-9/10" } })), "askVoid: the rest from another byte");
+// W's `rest` is the first frame it re-asks, a number, never a response: H3-ASK-FILL-RUN voided every W check on it.
+check([0, 1, 16, null].every((rest) => askVoid({ endedBeforeAsk: false, rest }) === null), "askVoid: W's re-asked frame, or S with nothing left, is no rest answer");
 
 check(JSON.stringify(IN_FLIGHT) === JSON.stringify({ Sf: 16, K1: 1, K4: 4, g4: 4 }), "the protocol's requests in flight");
 

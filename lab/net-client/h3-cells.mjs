@@ -32,7 +32,7 @@ export function fillRequests(arm, manifest, frameUrl, allUrl) {
 export function askVoid(r) {
   if (r.endedBeforeAsk) return "the fill ended before the ask";
   if (r.lateBytes > 0) return `${r.lateBytes} B of the aborted fill read after the abort`;
-  if (r.rest && (r.rest.status !== 206 || !r.rest.contentRange?.startsWith(`bytes ${r.rest.from}-${r.rest.to}/`))) {
+  if (r.rest instanceof Object && (r.rest.status !== 206 || !r.rest.contentRange?.startsWith(`bytes ${r.rest.from}-${r.rest.to}/`))) {
     return `the rest answered ${r.rest.status} ${r.rest.contentRange}`;
   }
   return null;
