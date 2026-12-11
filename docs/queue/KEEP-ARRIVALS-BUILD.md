@@ -4,6 +4,7 @@ heartbeat: 2026-12-11 07:50 UTC
 by: YsUR7cK2
 outputs: claude/keep-arrivals-build b3104a55f (lab/keep-arrivals: count.patch, run.mjs, summary.mjs and its test, README)
 ## Resume
+2026-12-11 07:50 UTC: the first setup stopped at ingest/tools.sh (meson missing: lab/av1/requirements.txt is hash-pinned, so meson cannot ride the same pip line); meson installed apart, `scripts/demo-series.sh /home/user/demo-series dbts_b1` re-running (/tmp/claude-0/kab/setup2.sh). Next as below.
 2026-12-11 07:50 UTC: pushed claude/keep-arrivals-build b3104a55f (the counters as a lab patch, the runner, the summary with its test, two mutants each killed). The rig still building (/tmp/claude-0/kab/setup.sh: aom, then `dbts_b1`). Next: the counted tree C = a copy of /home/user/t/R with `git apply lab/keep-arrivals/count.patch`; a pilot; then `TREE=C DIR=/home/user/demo-series ID=dbts_b1-q8-g8 FORMS=CLEAN,LTE,LOSS,DEEP18 RUNS=3 OUT=<ledger>/docs/queue/KEEP-ARRIVALS-BUILD/rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/keep-arrivals/run.mjs`.
 2026-12-11 07:48 UTC: the rig building (dev cert, series-server and pack-series in release, ingest tools, `dbts_b1` by scripts/demo-series.sh) in /home/user/t/R (claude/release-v0 54d92c0b6). The rule below written before any row. Next: the counting patch (lab only) and its runner; a pilot; the reading.
 
