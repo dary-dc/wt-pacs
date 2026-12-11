@@ -1690,3 +1690,61 @@ whole series and the extra that G 1 costs over G 8; the round trip is left out, 
    reported as one.
 
 Encodes run one at a time on one thread, so the host is not saturated; encode time is this host's alone.
+
+### Measured (2026-12-11)
+
+*Rows: `lab/av1/group-one/rows/timed.jsonl` (Q 8, three interleaved repeats) and `ladder.jsonl` (Q 4, 12); every table
+below is `lab/av1/group-one/report.py`'s output (`rows/report.md`). Host: one 4-vCPU cloud container, one encode at a
+time on one thread, the load average at most 1.08 during the timed cells: encode times are this host's and nothing past
+it is claimed.*
+
+**Checks.** All four hold. (1) Keyframes at exactly the multiples of G in all 175 cells, every other frame INTER.
+(2) Bytes identical across the three repeats of all 35 timed cells. (3) `usb_cine` O G 16 Q 8 is 403 348 B, byte-equal
+to this file's shard-1 row; G 1 is 1 451 820 B against 1 452 140 (−0.02 %, a group a run against a series a run).
+(4) The model fitted on each set's G 1 and G 8 predicts G 2, 4 and 16 within −4.6 % to +3.0 % (the column *model*);
+no miss over 5 %. Each check failed on a mutant (`lab/av1/group-one/mutants.txt`).
+
+**Bytes at Q 8 (measured)**, ÷ the release's G 8:
+
+| set | frames | G 1 | G 2 | G 4 | G 8 | G 16 | keyframe · inter, mean B (G 8) |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| `usb_cine` | 64 × 512² | 1 451 820 · ×3.12 | ×1.88 | ×1.24 | 465 244 | ×0.87 | 21 872 · 5 183 |
+| `usb_cine_long` | 515 × 512² | 10 953 210 · ×2.78 | ×1.74 | ×1.21 | 3 944 586 | ×0.90 | 20 932 · 5 742 |
+| `uscine_crc1` | 21 × 552 × 421 | 596 733 · ×2.07 | ×1.47 | ×1.19 | 287 819 | ×0.96 | 28 520 · 11 237 |
+| `uscine_crc2` | 25 × 552 × 421 | 722 931 · ×2.10 | ×1.45 | ×1.12 | 344 852 | ×0.87 | 29 184 · 10 863 |
+| `uscine_crc3` | 28 × 552 × 421 | 793 595 · ×1.96 | ×1.39 | ×1.10 | 404 700 | ×0.94 | 28 612 · 12 094 |
+| `ustrus_1` (sweep) | 280 × 452² | 7 156 926 · ×1.28 | ×1.10 | ×1.04 | 5 610 365 | ×0.98 | 25 557 · 19 248 |
+| `ustrus_2` (sweep) | 280 × 452² | 7 587 654 · ×1.27 | ×1.10 | ×1.04 | 5 969 658 | ×0.98 | 27 154 · 20 487 |
+
+A G 1 frame is the keyframe size: 21–29 kB on every set. The shape is the rule's: the cost is (K − P) per keyframe added,
+so it rides on P/K, 0.23–0.27 on the breast cines, 0.37–0.42 on the liver clips, 0.75 on the sweeps (*derived* from the
+means above). The rule's prediction for `usb_cine` (×3.1 of G 8, from November's rows) is measured ×3.12.
+
+**Equal Q is not equal quality, and G 1 is the better one.** At Q 8 the mean PSNR falls as G grows: `usb_cine` 51.22 dB at
+G 1, 50.57 at G 8 (−0.65); the liver clips −0.13 to −0.17; the sweeps −0.11 to −0.13. SSIM moves in the fourth decimal (0.9963 to
+0.9959 on `usb_cine`). At **equal PSNR** (G 1's at Q 8, each G read off its Q 4–8–12 curve, *derived*), G 8 costs ÷ G 1:
+`usb_cine` 0.35, `usb_cine_long` 0.38, `uscine_crc1`…`3` 0.48–0.52, the sweeps 0.80. So G 1 is ×2.0–2.9 the bytes of G 8 at
+the same fidelity on the cines, ×1.25 on the sweeps: a little less than at equal Q on `usb_cine`, about the same elsewhere.
+
+**Encode CPU per frame (measured, median of three)**: G 1 132–154 ms, G 2 84–106, G 4 57–80, G 8 46–67, G 16 37–62. G 1 runs
+one `aomenc` a frame, as the ingest does, so part of its ×2.3–3.3 over G 8 is a process and its setup per frame (*unverified*
+which part).
+
+**Seconds of download** of the whole series at Q 8, G 1 · G 8 (bytes ÷ ((1 − loss) × rate); *derived* from the
+measured bytes and LINK-CEILING's rates, the round trip and any sender's ramp left out):
+
+| set | CLEAN 90 | LTE 50 | LOSS 20, 1 % | DEEP18 | clean-40 | loss3-40 | policer-10 |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| `usb_cine` | 0.13 · 0.04 | 0.23 · 0.07 | 0.59 · 0.19 | 0.65 · 0.21 | 0.29 · 0.09 | 0.30 · 0.10 | 1.16 · 0.37 |
+| `usb_cine_long` | 0.97 · 0.35 | 1.75 · 0.63 | 4.43 · 1.59 | 4.87 · 1.75 | 2.19 · 0.79 | 2.26 · 0.81 | 8.76 · 3.16 |
+| `uscine_crc3` | 0.07 · 0.04 | 0.13 · 0.06 | 0.32 · 0.16 | 0.35 · 0.18 | 0.16 · 0.08 | 0.16 · 0.08 | 0.63 · 0.32 |
+| `ustrus_2` | 0.67 · 0.53 | 1.22 · 0.96 | 3.07 · 2.41 | 3.37 · 2.65 | 1.52 · 1.19 | 1.56 · 1.23 | 6.07 · 4.78 |
+
+`rows/report.md` has every set. A G 1 frame costs 21–29 kB, 2–23 ms on these links (*derived*), which is what one step
+fetches once frames are asked one by one.
+
+**Scope and limits.** Seven grey 8-bit ultrasound series, all from FIXTURES.md: the breast cines (`usb_cine`,
+`usb_cine_long`: one clip, **lossy-sourced**, so their inter gain may carry the source codec's structure), three short
+liver clips of one series (sound), two prostate sweeps (sound, not a time series). No colour clip (the view is grey
+only), no 10- or 12-bit series, no phone, no decode timed. Only the release's settings (lag 0, speed 6, q pinned): a
+lookahead or alt-ref arm would lower G > 1's bytes further and widen the gap (*derived*, §2.4 above).
