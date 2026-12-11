@@ -22,10 +22,12 @@ const FORMS = {
   LTE: ["--delay-ms", "19", "--rate-kbit", "50000", "--queue-pkts", "3300", "--loss", "0.1"],
   LOSS: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "200", ...ge(1)],
 };
-// Units: [label, tree, query]. AA is the parent again, the noise rule's A/A arm.
+// Units: [label, tree, query]. AA is the parent again, the noise rule's A/A arm; N the head under its default preset.
+// METRICS=1 adds ?metrics=1 and records, after each step of S's forward pass, the panel's frames decoded ahead.
+const METRICS = env.METRICS === "1" ? "&metrics=1" : "";
 const UNITS = (env.ARMS || "P,V").split(",").map((u) => ({
-  P: ["P", "parent", ""], AA: ["AA", "parent", ""], V: ["V", "v0", "&window=v0"], F: ["F", "parent", "&fill=0"],
-})[u]);
+  P: ["P", "parent", ""], AA: ["AA", "parent", ""], V: ["V", "v0", "&window=v0"], F: ["F", "parent", "&fill=0"], N: ["N", "v0", ""],
+})[u]).map(([label, tree, query]) => [label, tree, query + METRICS]);
 const { order } = await import(path.join(V0, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -136,13 +138,16 @@ async function visit(unit, form, cell) {
       };
       if (path.length === 1) return go(path[0]);
       const steps = [];
-      for (const to of path) {
+      const ahead = [];
+      const panel = document.getElementById("metrics");
+      for (const [k, to] of path.entries()) {
         const s = await go(to);
         if (s.error) return s;
         steps.push(Math.round(s.jumpMs));
         await new Promise((ok) => setTimeout(ok, dwell));
+        if (!panel.hidden && k < path.length / 2) ahead.push(Number(panel.textContent.match(/window: (\d+) ahead/)?.[1] ?? NaN));
       }
-      return { steps };
+      return { steps, ahead };
     }, { start: started.t, afterMs, path, dwell: DWELL_MS });
     if (r.error) throw new Error(r.error);
     Object.assign(row, r);
