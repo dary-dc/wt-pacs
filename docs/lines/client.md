@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **What one want order makes redundant** (2026-12-11, DK-SIMPLIFY, [`../design/dk-simplify.md`](../design/dk-simplify.md)):
+  options counted, nothing changed. Client-only, about a dozen lines: read-ahead's opening without the dial's run, the
+  keep condition said once (closing a latent edge where a partial last group is never asked), on demand's own branches
+  (the status line changes: the owner's), the aliases after TERMS-DK's renames. One request kind (every frame an ask at
+  a depth from the link, ~80 lines and the ended-run bookkeeping out) waits for G1's owed measurement; the keep part as
+  asks is ruled out by theory. Its review: DK-SIMPLIFY-REVIEW.
 * **What arrives is kept: shelved** (2026-12-11, KEEP-ARRIVALS-SHELVE, the owner's word): KEEP-ARRIVALS-BUILD (PR 518,
   `claude/keep-arrivals-build` `c71759784`) kept a late frame of an ended run that the want still names instead of fetching it
   again; on the relay it saved 2.37 MB a far jump under read-ahead and whole series on DEEP18 and LOSS, nothing elsewhere, time
