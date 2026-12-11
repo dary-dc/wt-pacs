@@ -59,6 +59,10 @@ def cells():
     c["lte-good"] = (25, lte("TMobile-LTE-short") + ge(0.01) + ["--queue-ms", "500"], "lte")
     c["lte-loaded"] = (30, lte("Verizon-LTE-short") + ge(0.1) + ["--queue-ms", "1000"], "lte")
     c["lte-moving"] = (35, lte("TMobile-LTE-driving") + ge(0.3) + ["--queue-ms", "500"], "lte")
+    # BBR-CUBIC-RANDOM: lab/ranked-deep-cause/run.mjs's LOSS and DEEP18, controller_browser_cells.sh's jitter20.
+    c["loss"] = (20, fixed + ["--queue-pkts", "200"] + ge(1), "mixed")
+    c["deep18"] = (23, ["--rate-kbit", "18000", "--queue-ms", "800"], "overflow-deep")
+    c["j20"] = (40, fixed + ["--queue-pkts", "200", "--jitter-ms", "20", "--jitter-mode", "ordered"], "jitter")
     return c
 
 
@@ -268,7 +272,7 @@ def main():
         rows = [json.loads(l) for l in open(args.out) if l.strip()]
         print(summary(mutate(rows, args.mutate)))
         return
-    for f, sha in LTE.items():
+    for f, sha in LTE.items() if "lte" in args.cells else ():
         got = subprocess.run(["sha256sum", os.path.join(TRACES, f + ".down")], capture_output=True, text=True).stdout.split()
         if not got or got[0] != sha:
             raise SystemExit("%s/%s.down: missing or not the pinned trace (README)" % (TRACES, f))
