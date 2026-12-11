@@ -1,0 +1,4 @@
+job-A1d clean-40 K1 S-stock÷S: mine +0.607 [+0.526, +0.714] floor 0.042 worse        | h2_read +0.607 [+0.525, +0.717] floor 0.042 S-stock worse
+job-A1d clean-40 K2 last S-stock÷S: mine +0.050 [+0.003, +0.096] floor 0.058 not decided  | h2_read +0.050 [+0.006, +0.096] floor 0.061 not decided
+job-A2c clean-40 K1 S-stock÷S: mine +0.703 [+0.672, +0.804] floor 0.063 worse        | h2_read +0.703 [+0.670, +0.803] floor 0.063 S-stock worse
+job-A2c clean-40 K2 last S-stock÷S: mine +0.066 [+0.016, +0.117] floor 0.061 not decided  | h2_read +0.066 [+0.016, +0.118] floor 0.063 not decided
