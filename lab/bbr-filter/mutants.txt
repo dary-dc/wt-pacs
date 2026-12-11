@@ -1,6 +1,4 @@
- 1 file changed, 1 insertion(+), 1 deletion(-)
 M1 trace.mjs: a fall counted on an equal estimate: # fail 1
- 1 file changed, 1 insertion(+), 1 deletion(-)
 M2 trace.mjs: time above 2x read from the later row: # fail 1
 M3 trace.mjs: connections joined: fail 1 (above)
 M4 verdict.py: the tail from 1, not 0: FAILED (above)
