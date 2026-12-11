@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-11 12:19 UTC
-heartbeat: 2026-12-11 15:59 UTC
+heartbeat: 2026-12-11 16:19 UTC
 by: faM15hFC
 outputs: claude/h2-arm-build e6ce742c6 (W's cubic-restart named, SC3 by name), b3b3bd009 (results under 1 MiB), a83a73fe9 (segment.json on a fresh connection); claude/h2-arm-data cadb99307, 16c5efa42 (the data branch claude/h3-host-data with the build merged: the jobs' commit); claude/net-check 46b22691c, a92856f47 (the build merged); lab-host jobs 20261211-1223-h2r-deploy, -1226-h2r-a1 (lost, below)
 
 ## Resume
 
+2026-12-11 16:19 UTC: B2 (job 20261211-1533-h2r-b2, run 48815091336, 586 checks) answered with its files; group B read over B1 and B2 (claude/h2-arm-build 97c9a7286, `rows/h2-2026-12-11/read-group-b.json`): both runs pass SC1-SC6 in loss1-40 and loss3-40; 5-8 rounds an arm and block kind, so most verdicts not decided. A2 again (job 20261211-1619-h2r-a2b) pushed 16:19; then group A for run 1, then the extension (burst1-40 + policer-10) if time allows, the deploy back.
 2026-12-11 15:33 UTC: A2 (job 20261211-1445-h2r-a2, run 48805942816, 814 checks) ran to its end but its results were **withheld: "a global address"**. The one text in $RESULTS an outside peer can put an address in is nginx's error-log tail (`error_log stderr notice`, printed by h3.py at the end; a stray TCP 4434 peer's handshake error names its client). Fixed on claude/h2-arm-build (h3.py `unaddressed`, the runner's own IPV4/IPV6/is_global, a test, 3 mutants killed), jobs now at claude/h2-arm-data 16c5efa42. A2's client rows kept as record (`rows/h2-2026-12-11/a2-withheld.txt`), not read. B2 (run 2, group B) pushed 15:33 UTC; then group A again for run 2 and for run 1, the deploy back.
 2026-12-11 14:45 UTC: B1 (job 20261211-1359-h2r-b1b, run 48797678229) answered 14:44, 475 checks, 12 void; read alone, loss1-40 and loss3-40 pass SC1-SC6 (SC5 read). Rows and job files pushed to claude/h2-arm-build e8117ff7b (`lab/net-client/rows/h2-2026-12-11/`). A2 job 20261211-1445-h2r-a2 pushed 14:45 (run 2, group A); ends about 15:40. Then B2, then group A again for run 1.
 2026-12-11 14:25 UTC: B1 again, job 20261211-1359-h2r-b1b (pushed 13:59), ask 9f6b98a39 (the fixed client), workflow 48797678229; ends about 14:52. If this session dies: wait for its result, cancel the workflow, read.sh its rows, then A2.
