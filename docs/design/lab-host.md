@@ -178,6 +178,10 @@ The first jobs, each a script under `lab/host/`:
   each container's `/tmp`. `path-stats.sh` renames each server's file and returns it as `$RESULTS/server.jsonl` and
   `exact.jsonl`; a measuring job collects after its run, inside the results' 1 MiB (about 3 000 rows, **derived** from
   ~330 B a row). The renamed copies stay in the container until it is recreated.
+  *Corrected 2026-12-11 by IMAGES-DEV-PROD-BUILD:* `stats` now pulls the dev pair, `wt-pacs-server:<commit>-dev` (built with
+  `telemetry lab-levers lab-classify lab-frame-cache`, also pushed as `-stats` for an older `deploy.sh`) and `wt-pacs-web:<commit>-dev`,
+  which serves the page's lab modules at `/lab/` ([`../../deploy/README.md`](../../deploy/README.md) §Dev and prod images). A commit
+  whose `image.yml` predates the dev pair has no `-dev` tag: `deploy.sh` stops with exit 3.
 * `arms.sh slot_s=<s> blocks=<n> [stats] <arm>...` (added 2026-12-09): two or three server arms inside one job, so they
   share one runner run, one region and one path. An arm is a label (`A`, `AA` for the incumbent again) and the flags it adds
   to the deployed servers, one token each, from an allowlist: `--congestion`, `--initial-window-bytes`,

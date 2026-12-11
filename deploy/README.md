@@ -284,6 +284,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
+| `SERVER_FEATURES`, `WEB_SET`, `VIEWS` | prod's | build arguments: §Dev and prod images |
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
@@ -334,6 +335,36 @@ docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the
 
 A flag on `Containerfile` to skip its compile stage would not do: only BuildKit skips an unused stage, and a daemon on
 the legacy builder would compile anyway, unpinned. The binary links glibc, so it must come from that bookworm image.
+A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`;
+`build-arm64.sh` passes `SERVER_FEATURES` to its `cargo build`.
+
+## Dev and prod images
+
+One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
+to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
+runs the dev pair.
+
+| argument | prod (the default) | dev |
+| --- | --- | --- |
+| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
+| `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
+| `VIEWS` | `view` | `view` |
+
+`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
+worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
+(`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
+([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
+
+A prod page asked for a lab parameter refuses it by name, as before: `/lab/` answers 404 there. A dev page honours
+`?opts`, `?busy`, `?cine`, `?check`, `?deadline`, `?mutate`, `?trace`, and `?wt`, `?hash`, `?metadata`, `?post` only within
+the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab code, compiled in and switched off, has
+**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
+server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
+
+The checks: `deploy/web-files_test.sh` (both sets: every module named is carried; dev's `client/` equals prod's and adds only
+`lab/`, each file let through both ignore files), `scripts/check_lab_absent.sh` (prod's recipe and files), and in
+`image.yml` a `find` inside the built prod web image for any `lab/` or `check*.js` file. The gate's `lab_lever` test
+compiles the server with the dev features read from `image.yml`.
 
 ## The ten fixes, and why
 
