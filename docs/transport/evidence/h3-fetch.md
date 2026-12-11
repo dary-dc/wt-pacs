@@ -162,3 +162,60 @@ their fast start; none is tested. The single exact frame was slower for us becau
 that had sent nothing yet, a choice of the test, and a study's first frame partly because our connection takes one more
 exchange to open, a cost of the protocol. This run gives no reason to change the starting window or the restart after a
 pause.
+
+## The TCP ways: the WebSocket and HTTP/2 against W (TCP-WAYS-RUN, 2026-12-11)
+
+The protocol, predictions and rule are [`../delivery-prior-art.md`](../delivery-prior-art.md) §8.2 *The TCP ways*, fixed before
+any row (TCP-WAYS-BUILD, reviewed with no blocker); run by a session that wrote neither, `claude/work-ledger:docs/queue/TCP-WAYS-RUN.md`.
+
+**What ran.** W, W′: `621caeaa5` deployed in `published` mode, no `stats` (job `20261211-0030-tcpw-deploy`), so W's UDP 4433 is
+published from Docker's bridge and **WS** dials the transport file's `ws_url`, nginx's TCP 443 to the server's WebSocket;
+**H2**: nginx 1.29.8 on TCP 4434 (`h3.sh` at `claude/tcp-ways-data` `8840604d9`), `fetch()` from a second Chromium with
+`--disable-quic`. Chromium 141.0.7390.37 headless, Playwright 1.56.1. The host's kernel (job `-0031-tcpw-run1`'s `out.txt`):
+`cubic`, `tcp_slow_start_after_idle` 1, `tcp_wmem` 4096 16384 4194304, `default_qdisc` `fq`. Two runs of 17 rounds (round 0
+a warm-up), 187 checks each, **none void**: every WS dial through 443 held, every H2 request on `h2`, every frame on its hash,
+no `RcvbufErrors` rise. Rows: `lab/net-client/rows/tcp-ways-2026-12-11-run{1,2}.txt`.
+
+| run | net-check | runner | TCP connect | runner `rmem_max` |
+| --- | --- | --- | --- | --- |
+| 1 | 48682437276 | AWS us-west-2 | 188-198 ms | 4 MiB |
+| 2 | 48689019617 | Azure eastus | 146-180 ms | 1 MiB |
+
+**Results** (**measured**; medians of 16 rounds in ms, W first; X ÷ W − 1 by `h3_read.py`, its 95 % interval and floor m):
+
+| reading | W (run 1 / 2) | WS | WS ÷ W − 1 (run 1; run 2) | H2 | H2 ÷ W − 1 (run 1; run 2) | predicted |
+| --- | --- | --- | --- | --- | --- | --- |
+| T0 C0, cold frame 0 | 2 166 / 1 295 | 2 169 / 1 172 | −2.8 % [−8.3, +0.1] m 3.2; −9.4 % [−11.9, −8.5] m 5.5 | 2 079 / 1 207 | −5.1 % [−7.6, −2.9]; −7.7 % [−9.2, −2.0] | ×0.9-1.1 both: in |
+| T1 C1f, the AV1 fill | 1 250 / 751 | 1 180 / 691 | −5.1 % [−6.7, −0.2] m 3.0; −7.2 % [−10.0, −6.2] m 4.2 | 977 / 518 | −22.6 % [−25.9, −20.2]; −30.8 % [−32.6, −24.5] | ×0.75-1.05: WS in; H2 in, then below |
+| T1 C1x, the exact frame 1 s after | 700 / 431 | 585 / 347 | −16.0 % [−18.9, −15.0]; −19.4 % [−20.2, −19.0] | 211 / 241 | −69.9 % [−70.8, −69.2]; −44.0 % [−44.5, −43.7] | WS ×0.9-1.1: **missed**, better; H2 ×0.25-0.45: in, then above |
+| T2 C2r, 34.3 MB fill | 6 979 / 6 717 | 6 764 / 6 384 | −1.8 % [−3.7, +1.1]; −2.9 % [−7.4, +4.0] | 6 587 / 6 051 | −5.6 % [−8.4, −2.2]; −9.3 % [−12.2, −6.8] | ×0.95-1.10: WS in; H2 just below, then below |
+| T2 C2r frame 0 | 1 794 / 1 093 | 1 750 / 938 | −3.8 % [−6.8, −1.1] m 4.6; −12.9 % [−15.4, +5.4] m 8.2 | 1 427 / 772 | −20.8 % [−22.2, −17.9]; −29.0 % [−31.0, −27.0] | WS ×0.9-1.1: in, then below; H2 ×0.80-1.00: below |
+| T2 C2a, frame 40 1 s after | 589 / 513 | 801 / 702 | **+35.8 %** [+26.3, +46.8]; **+37.3 %** [+30.7, +43.7] | 1 138 / 812 | **+81.1 %** [+59.7, +96.2]; **+61.2 %** [+51.8, +68.1] | ×1.00-1.40: WS in; H2 **missed**, worse |
+| T2 C2a5, frame 40 again 5 s after | 605 / 506 | 1 570 / 969 | **+157.8 %** [+120.7, +180.5] m 20.7; **+94.4 %** [+71.2, +111.4] m 8.8 | 1 654 / 1 106 | **+193.7 %** [+126.8, +224.2]; **+109.0 %** [+98.0, +136.8] | ×1.8-2.8: WS in; H2 above, then in |
+
+W′ ÷ W gave the floors (`h3_read.py`'s m); W's C2a5 equals its C2a (605 against 589 ms, 506 against 513): W keeps its window
+through 5 s of silence, as predicted.
+
+**Verdict, by the rule** (held only where both runs give it):
+
+* **WS**: **worse** on C2a (+36 %, +37 %) and C2a5 (+158 %, +94 %); **better** on C1x (−16 %, −19 %); C0 and C1f better in run 2
+  only, not decided in run 1; the 34.3 MB fill C2r and its frame 0 **not decided** in both (−1.8 %, −2.9 %; intervals across 0).
+* **H2**: **worse** on C2a (+81 %, +61 %) and C2a5 (+194 %, +109 %); **better** on C1f (−23 %, −31 %), C1x (−70 %, −44 %) and
+  C2r frame 0 (−21 %, −29 %); C2r better in run 2 only; C0 not decided in both.
+
+**What it decides** (T6): on this path the WebSocket through nginx's 443 is **never worse on a fill** (C0, C1f, C2r: tie or
+better), and **worse on every ask after a silence**: about +0.2 s at 1 s idle, +0.5-1.0 s at 5 s, the cost theory named
+(`tcp_slow_start_after_idle` 1 on the host). So, where UDP passes, WebTransport stays the better default for a viewer that
+scrolls after a pause; the fallback costs a fill nothing here. The default stays the owner's; nothing is adopted.
+
+**Reading** (**theory**, not tested here): C2a5's cost is the host's `tcp_slow_start_after_idle` 1 (the protocol predicted a
+tie at 0); setting it to 0 on a deployment would be the lever to test for WS, a kernel setting of the host, not of the product.
+WS's C1x lead is the frame's 77.6 kB from a 10-segment window over a fresh TCP connection against W's 12 000 B; H2's C1x
+and C1f leads are §8.1's S lead again, now over TCP: nginx's own sending, not HTTP/3, carries it (that S and H2 share it is
+**measured**; why is not). Run 1's longer RTT and 5 s idle (several RTOs, more halvings) widen C2a5 against run 2.
+
+**Fixtures and limits**: `dbts_b1` frames 0-15 (34 277 351 B) and frame 40 (2 123 432 B); `usb_cine` frame 37 (77 593 B,
+lossy-sourced); `usb_cine-q8-g8` 466 786 B ([`../../FIXTURES.md`](../../FIXTURES.md)). The host's ~53 Mbit/s cap binds every
+fill (C2r 34.3 MB in 6.0-7.0 s, 39-45 Mbit/s); two runners in two clouds and regions, one night; 4 vCPU, software GL; the
+host 2 vCPU. **Never claimed**: a network that blocks UDP (both TCP arms ran beside a working W), the race (T6's third
+option), a phone or a radio, WebSocket over HTTP/2 or HTTP/3, Firefox or Safari, any host kernel setting but those printed.

@@ -883,6 +883,9 @@ commit deployed, named) and back to `host` mode at the end; a job `h3.sh <second
 `claude/h3-host-data`'s tip with this build merged; at once `ask.json` `{"check": "h3", "cells": ["T0", "T1", "T2"],
 "rounds": 17}` on `claude/net-check`; twice, on two runners; `read.sh` each run into its own file; `h3_read.py RUN1 RUN2`.
 
+*Ran 2026-12-11 (TCP-WAYS-RUN)*: 2 × 187 checks, none void; WS and H2 worse than W on C2a and C2a5 in both runs, WS not decided on
+the fill, H2 better on C1f, C1x and C2r frame 0: [`evidence/h3-fetch.md`](evidence/h3-fetch.md) §The TCP ways.
+
 ## What they do better, and the measurement that would test it
 
 | what others do | what the product does | the measurement here |
