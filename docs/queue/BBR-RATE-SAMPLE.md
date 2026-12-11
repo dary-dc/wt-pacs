@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-11 19:03 UTC
-heartbeat: 2026-12-11 19:14 UTC
+heartbeat: 2026-12-11 19:39 UTC
 by: vXXVyXph
 outputs: claude/bbr-rate-sample (from claude/bbr-cost a22d0bf4a, with claude/bbr-filter-fix and claude/bbr-cubic-random merged --no-ff for the rig and the arms): the carried patch at 619f48cb7; the run, verdict and bbr-cost.md §9 to come
 ## Resume
