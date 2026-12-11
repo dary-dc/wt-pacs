@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-11 17:42 UTC
-heartbeat: 2026-12-11 18:03 UTC
+heartbeat: 2026-12-11 18:13 UTC
 by: 646bBL9q
 outputs: claude/us-group-one-bytes c615ba0c9 (the rule in docs/av1/groups.md, before any encode)
 
