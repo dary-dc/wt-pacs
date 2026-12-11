@@ -1,274 +1,118 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
 import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
-import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
+import { FIT, memoryWindow, openingWant } from "/client/view/controller.js";
+import { choosePreset, PRESETS, presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
+import { fullScreenOn } from "/client/viewer/fullscreen.js";
+import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
 import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
-import { labelOf, losslessAskable, lastError, markOf, metricsText, overlayText, unfoldOnTap } from "/client/viewer/screen.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, metricsText, numberOf, overlayText, panelOn, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { choice, choose, deviceOf, download, offered, reportOf, send, softwareRenderer } from "/client/viewer/visit-report.js";
+import { choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/visit-report.js";
 
+// The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
 const canvas = document.getElementById("view");
 const statusEl = document.getElementById("status");
+const numberEl = document.getElementById("number");
 const markEl = document.getElementById("mark");
 const qualityEl = document.getElementById("quality");
 const losslessEl = document.getElementById("lossless");
-/** Set once the exact series is connected: the lossless button shows only then. */
-let exactConnected = false;
 const overlayEl = document.getElementById("overlay");
 const barEl = document.getElementById("bar");
 const sliceEl = document.getElementById("slice");
+const metricsEl = document.getElementById("metrics");
 const askEl = document.getElementById("ask");
 const sendingEl = document.getElementById("sending");
 const sendEl = sendingEl.querySelector("input");
 statusEl.onclick = qualityEl.onclick = (e) => unfoldOnTap(barEl, e);
+overlayEl.hidden = q.get("overlay") !== "1";
 // The strip's line takes its room from the picture before the view is sized.
 document.body.classList.toggle("strip", q.get("strip") === "1");
+/** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
+const tapMode = matchMedia("(pointer: coarse)").matches;
+document.body.classList.toggle("tap", tapMode);
+// Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
+const countsEl = document.getElementById("counts");
+if (tapMode) document.body.append(countsEl);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
-// Beside the metadata, not after it, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
+document.getElementById("list").href = withExtras("/", q);
+
+// Started before the first await, beside the metadata, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
 for (const b of Object.values(builds)) b.catch(() => {});
 
-const lab = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport])
-  .then(([levers, transport]) => ({ ...levers, pinned: Boolean(levers.transport), transport }), (e) => ({ refused: e.message }));
-// The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
-if (!lab.refused && q.has("view") && q.get("view") !== "worker") lab.refused = `refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`;
-/** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
-const keepAhead = q.get("window") === "v0";
-if (!lab.refused && keepAhead && q.get("fill") === "0") lab.refused = "refused: window v0 needs the fill";
+// The opening, in the order its data arrives. head.js's refusals (the series' name, a lab parameter, the client) come first, then the page's own.
+const [levers, headTransport] = await Promise.all([globalThis.viewerLab, globalThis.viewerTransport]).catch((e) => refuse(e.message));
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
-const hooks = lab.hooks;
-if (lab.refused) {
-  statusEl.textContent = `error: ${lab.refused}`;
-  hooks?.report({ error: lab.refused });
-  throw new Error(lab.refused);
+const hooks = levers.hooks;
+const options = levers.opts;
+let dial, preset;
+try {
+  ({ preset, dial } = dialChecked(headTransport));
+} catch (e) {
+  refuse(e.message, hooks);
 }
 const booted = View.boot();
+/** Epoch ms of the page's start, for the lab's ledger: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
+const boot = {};
+let issuedAt = 0;
+const dialled = dial && await dialEarly(dial).catch((e) => ({ refused: `connect: ${e.message}` }));
 const served = await globalThis.viewerMetadata;
-/** Epoch ms of the page's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
-const boot = { metadata: now() };
-const delivery = await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
+boot.metadata = now();
+const delivery = dialled?.refused ? dialled : await delivered(q.get("delivery") ?? "view").catch((e) => ({ refused: e.message }));
 if (delivery.refused) {
-  statusEl.textContent = `error: ${delivery.refused}`;
-  hooks?.report({ error: delivery.refused });
-  throw new Error(delivery.refused);
+  dialled?.downloader?.terminate();
+  refuse(delivery.refused, hooks);
 }
 const meta = delivery.meta;
+const n = meta.frameCount;
 /** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
 const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
+const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
+const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module } : headTransport;
+const pairing = pairFetched(meta);
+// Handled here too: a refusal usually settles while the session dials, and is reported after it.
+pairing.catch(() => {});
+// From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
+document.body.classList.toggle("paired", meta.lossy !== undefined);
 
-/** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
-async function delivered(name, fellBack) {
-  const at = deliveryOf(served, name);
-  if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
-  const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
-    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
-    return r.json();
-  })));
-  checkPair(served, m);
-  if (name !== "level") return { name, meta: m, transport, transportFile: at.transport, fellBack };
-  const level = m.resolutionPreview?.level;
-  if (!Number.isInteger(level) || level < 1) throw new Error(`refused: level series ${at.id} has resolutionPreview ${JSON.stringify(m.resolutionPreview)} — a whole level ≥ 1`);
-  const dpr = self.devicePixelRatio || 1;
-  const screen = { width: canvas.clientWidth * dpr, height: canvas.clientHeight * dpr };
-  if (!levelOn(m, screen, level)) return delivered("exact", `the frame shrinks by under 2^${level} onto ${screen.width}×${screen.height}`);
-  if (keepAhead) throw new Error("refused: window v0 under delivery level — window v0 is not built for a level series");
-  return { name, meta: m, transport, transportFile: at.transport };
-}
-const n = meta.frameCount;
-// An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series; fetched while
-// the session dials, nothing painted before its check passes.
-const pairing = (async () => {
-  const p = pairOf(meta);
-  if (!p) return null;
-  const [exactMeta, exactTransport] = await Promise.all([p.metadata, p.transport].map((u) => fetch(u).then((r) => {
-    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
-    return r.json();
-  })));
-  checkPair(meta, exactMeta);
-  return { ...p, meta: exactMeta, transport: exactTransport };
-})();
-// A failed check holds every paint for good.
-// Before the first paint, so the phone's bar takes its paired shape before any picture.
-const paintAfter = pairing.then((p) => {
-  boot.pair = now();
-  document.body.classList.toggle("paired", Boolean(p));
-}, () => new Promise(() => {}));
-const fillMode = q.get("fill") !== "0";
-const transport = delivery.transport ? { ...delivery.transport, client: lab.transport.client, module: lab.transport.module } : lab.transport;
-// Absolute: the downloader's worker would resolve a relative URL against its own script.
-const transportFile = new URL(delivery.transportFile, location).href;
-
-hooks?.arm(() => ({ received: progress.have, errors }));
+// What the view's events write: declared before the view, which emits while it connects.
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
 let shown = null;
 const errors = [];
-let issuedAt = 0;
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
 let invert = false;
 let view = null;
-// The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
-new ResizeObserver(() => {
-  if (barEl.classList.contains("unfolded")) return;
-  const before = canvas.clientHeight;
-  document.body.style.setProperty("--bar", `${barEl.getBoundingClientRect().height}px`);
-  if (canvas.clientHeight !== before) view?.resize(size());
-}).observe(barEl);
-const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, metrics: null, sending: false, asked: false, polled: false };
+/** Set once the exact series is connected: the lossless button shows only then. */
+let exactConnected = false;
+const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, metrics: null, sending: false, asked: false, polled: false };
+hooks?.arm(() => ({ received: progress.have, errors }));
+watchRoom();
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
-
-function fail(why) {
-  errors.push(why);
-  askOnce();
-  status();
-}
-
-/** What the view worker tells the page: never a frame. */
-const on = {
-  renderer: ({ renderer, error }) => ((rendererName = renderer ?? error), status()),
-  progress: (p) => ((progress = p), status()),
-  shown: (s) => {
-    shown = s;
-    visit.firstPictureMs ??= s.firstShownMs;
-    const mark = markOf(s);
-    markEl.className = mark.className;
-    markEl.textContent = mark.text;
-    showQuality(s);
-    follow(view.current);
-    askOnce();
-    status();
-  },
-  withheld: ({ i }) => {
-    shown = null;
-    markEl.className = markEl.textContent = "";
-    showQuality({ quality: null });
-    follow(view.current);
-    status();
-  },
-  failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
-};
-const emit = (type, event) => on[type](event);
-const size = () => ({ width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 });
+const on = viewEvents();
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit, paintAfterPair: true, lab: { watch: hooks?.watch, settle: lab.settle, check: hooks?.check } });
-paintAfter.then(() => view.paired());
-
-/** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
-function showQuality({ quality, about }) {
-  qualityEl.hidden = !quality;
-  const label = labelOf(quality);
-  qualityEl.className = label.className;
-  qualityEl.textContent = label.text;
-  losslessEl.hidden = !exactConnected || !losslessAskable(quality);
-  if (!overlayEl.hidden) overlayEl.textContent = about ? overlayText(about, quality, meta.lossy) : "";
-}
-overlayEl.hidden = q.get("overlay") !== "1";
-
-function status() {
-  const soft = softwareRenderer(rendererName) ? " (software)" : "";
-  const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
-  statusEl.textContent = [
-    `frame ${(view?.current ?? 0) + 1} of ${n}`,
-    `client ${transport.client}`,
-    `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
-    `received ${progress.have}, exact ${progress.seen.exact}, not exact ${progress.seen.inexact}, no digest ${progress.seen.unchecked}`,
-    `routes: ${routes}`,
-    `codec ${meta.codec ?? "htj2k"}`,
-    `renderer ${rendererName}${soft}`,
-    ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
-    progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : fillMode ? "filling" : "on demand",
-    ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
-  ].join(" · ");
-}
-
-const options = lab.opts;
-const decoder = options.decoder ?? (meta.codec === "av1"
-  ? { codec: "av1", refuseWebCodecs: options.refuseWebCodecs, ...(await builds.dav1d) }
-  : { ...(await builds.openjph), levels });
-// By entry: a level series' level pictures have none, its wholes their frame's.
-const digests = meta.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...meta.digests.frames] : meta.digests.frames;
-const groups = meta.lossy?.g > 1 ? { groupLength: meta.lossy.g, frameCount: n } : {};
-/** The downloader's cache of the series at `url`; a series re-ingested under other metadata keeps nothing. client/transport/cache.js */
-const cacheOf = (url, m) => ({ key: url, identity: JSON.stringify([m.frameCount, m.digests ?? m.lossy, m.sourceFingerprint]) });
-// A lab harness slows the CPU from here: lab/viewer/levers.js.
-await lab.started?.();
-issuedAt = now();
-boot.connect = issuedAt;
-const connectOpts = {
-  transport: transport.module,
-  // The file follows a restarted server; a pair the lab named stays pinned.
-  transportFile: lab.pinned ? undefined : transportFile,
-  digests,
-  ...groups,
-  ...(levels && { levels }),
-  cache: cacheOf(transport.wt_url, meta),
-  keepAhead,
-  ...options,
-  decoder,
-};
-try {
-  // What the page dials with: the view worker's first want, unless window v0 shapes it.
-  const firstWant = !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(meta), meta.lossy?.g) : undefined;
-  await view.connect(transport.wt_url, transport.cert_sha256, { ...connectOpts, firstWant }, issuedAt);
-} catch (e) {
-  fail(`connect: ${e.message}`);
-  hooks?.failed(String(e.message));
-  throw e;
-}
-
+view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+await connectView();
+// A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
   fail(e.message);
   hooks?.report({ error: e.message });
-  view.close();
-  throw e;
+  return null;
 });
 sliceEl.hidden = false;
-if (pair) connectExact();
+if (pair) connectExact(pair);
+panelsOn();
+if (preset.decode === 1) show(0);
 
-/** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
-async function pollMetrics(before = null) {
-  let m = before;
-  try {
-    m = await view.metrics();
-    metricsEl.textContent = metricsText(m, before);
-  } catch (e) {
-    metricsEl.textContent = `metrics: ${e?.message ?? e}`;
-  }
-  setTimeout(() => pollMetrics(m), 1000);
-}
-const metricsEl = document.getElementById("metrics");
-if (q.get("metrics") === "1") {
-  metricsEl.hidden = false;
-  pollMetrics();
-}
-
-// `?strip=1`: the window live; off, its module is not even loaded.
-if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), document.getElementById("counts"), barEl, view));
-
-/** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
-async function connectExact() {
-  const opts = {
-    transport: transport.module,
-    transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
-    digests: pair.meta.digests.frames,
-    cache: cacheOf(pair.transport.wt_url, pair.meta),
-    decoders: 1,
-    decoder: await builds.openjph,
-  };
-  try {
-    await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
-    exactConnected = true;
-    losslessEl.hidden = !losslessAskable(qualityEl.className);
-  } catch (e) {
-    fail(`lossless: ${e.message}`);
-  }
-}
+// The reader's controls.
+dataUsageOn();
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;
   view.exact();
@@ -279,14 +123,13 @@ function show(i) {
   status();
   return step;
 }
-if (!fillMode) show(0);
 
+const toggleFull = fullScreenOn(document.getElementById("full"));
 const cineEl = document.getElementById("cine");
-const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
 function toggleCine() {
   if (view.playing) view.pause();
   else view.play(cineFps);
-  cineEl.textContent = view.playing ? "❚❚ cine" : "▶ cine";
+  cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;
 
@@ -307,10 +150,13 @@ const KEYS = {
   v: () => ((pose = { ...pose, flipV: !pose.flipV }), display()),
   i: () => ((invert = !invert), display()),
   l: () => losslessEl.hidden || losslessEl.click(),
+  f: toggleFull,
   0: reset, Escape: reset,
 };
 addEventListener("keydown", (e) => {
   const k = KEYS[e.key];
+  // In full screen Escape is the browser's way out, not the reset.
+  if (e.key === "Escape" && document.fullscreenElement) return;
   if (!k || e.target === cineEl || e.target === losslessEl || (e.target === sliceEl && RANGE_KEYS.has(e.key))) return;
   e.preventDefault();
   k();
@@ -345,14 +191,16 @@ canvas.addEventListener("pointercancel", () => (drag = null));
 touchOn(canvas, document.getElementById("finger"), {
   slices: n, current: () => view.current, show, pause: () => view.playing && toggleCine(),
   level: { from: (x, y) => dragFrom(x, y, false), to: dragTo }, pose: () => pose, setPose: (p) => ((pose = p), display()),
+  tapped: tapMode ? panelOn(barEl) : undefined,
 });
+// A tap's own click would press the control it brings up under the finger: client/README.md §The viewer, *A touch screen*.
+if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 addEventListener("resize", () => view.resize(size()));
 
 /** The visit report: sent on each hide once the user chose to, while the host keeps reports; the button saves it either way. */
 function visitReport() {
-  const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, fill: fillMode,
-    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, progress, errors, losslessPresses: visit.losslessPresses };
+  const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, preset: preset.name, firstPictureMs: visit.firstPictureMs, firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
 }
@@ -394,5 +242,232 @@ document.getElementById("report").onclick = async () => {
   download(visitReport());
 };
 
-await hooks?.run({ n, fillMode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
+await hooks?.run({ n, decode: preset.decode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
   rendererName: () => rendererName, boot, issuedAt });
+
+// The opening's steps, in call order.
+
+/** Shows why the page does not open, tells a lab harness, and stops the page. */
+function refuse(why, hooks) {
+  statusEl.textContent = `error: ${why}`;
+  hooks?.report({ error: why });
+  throw new Error(why);
+}
+/** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
+function dialChecked(transport) {
+  // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
+  if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
+  return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
+}
+/** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
+async function dialEarly({ url, meta: m }) {
+  const opts = await startOf(m, url, globalThis.viewerSeries.transport);
+  await levers.started?.();
+  issuedAt = boot.connect = now();
+  return View.dial(url, "", opts);
+}
+/** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
+async function startOf(m, url, file, levels) {
+  const { refuseWebCodecs, ...forDownloader } = options;
+  const decoder = forDownloader.decoder ?? (m.codec === "av1"
+    ? { codec: "av1", refuseWebCodecs, ...(await builds.dav1d) }
+    : { ...(await builds.openjph), levels });
+  const n = m.frameCount;
+  // By entry: a level series' level pictures have none, its wholes their frame's.
+  const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
+  return {
+    transport: headTransport.module,
+    // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
+    transportFile: levers.transport ? undefined : new URL(file, location).href,
+    digests,
+    ...(m.lossy?.g > 1 && { groupLength: m.lossy.g, frameCount: n }),
+    ...(levels && { levels }),
+    cache: cacheOf(url, m),
+    keepMs: preset.keepMs,
+    ...forDownloader,
+    decoder,
+    firstWant: openingWant(n, preset, memoryWindow(m), m.lossy?.g),
+  };
+}
+/** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
+async function delivered(name, fellBack) {
+  if (dial) checkDial(dial, served, await globalThis.viewerTransportFile, headTransport.client);
+  const at = deliveryOf(served, name);
+  if (!at) return { name, meta: served, transportFile: globalThis.viewerSeries.transport };
+  const [m, transport] = await Promise.all([at.metadata, at.transport].map((u) => fetch(u).then((r) => {
+    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
+    return r.json();
+  })));
+  checkPair(served, m);
+  if (name !== "level") return { name, meta: m, transport, transportFile: at.transport, fellBack };
+  const level = m.resolutionPreview?.level;
+  if (!Number.isInteger(level) || level < 1) throw new Error(`refused: level series ${at.id} has resolutionPreview ${JSON.stringify(m.resolutionPreview)} — a whole level ≥ 1`);
+  const dpr = self.devicePixelRatio || 1;
+  const screen = { width: canvas.clientWidth * dpr, height: canvas.clientHeight * dpr };
+  if (!levelOn(m, screen, level)) return delivered("exact", `the frame shrinks by under 2^${level} onto ${screen.width}×${screen.height}`);
+  if (preset.keepMs) throw new Error(`refused: ${preset.name} under delivery level — a keep part is not built for a level series`);
+  return { name, meta: m, transport, transportFile: at.transport };
+}
+/**
+ * An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series, fetched and
+ * checked while the session dials; the lossless button waits for the check, the first picture does not:
+ * docs/client/evidence/pair-check-place.md.
+ */
+async function pairFetched(meta) {
+  const p = pairOf(meta);
+  if (!p) return null;
+  const [exactMeta, exactTransport] = await Promise.all([p.metadata, p.transport].map((u) => fetch(u).then((r) => {
+    if (!r.ok) throw new Error(`refused: ${u} answered ${r.status}`);
+    return r.json();
+  })));
+  checkPair(meta, exactMeta);
+  boot.pair = now();
+  return { ...p, meta: exactMeta, transport: exactTransport };
+}
+/** The view joins the early dial, or starts its downloader and dials now; a failure is shown and stops the page. */
+async function connectView() {
+  try {
+    if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
+    else {
+      const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
+      // A lab harness slows the CPU from here: lab/viewer/levers.js.
+      await levers.started?.();
+      issuedAt = boot.connect = now();
+      await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
+    }
+  } catch (e) {
+    fail(`connect: ${e.message}`);
+    hooks?.failed(String(e.message));
+    throw e;
+  }
+}
+/** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
+async function connectExact(pair) {
+  const opts = {
+    transport: transport.module,
+    transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
+    digests: pair.meta.digests.frames,
+    cache: cacheOf(pair.transport.wt_url, pair.meta),
+    wsUrl: pair.transport.ws_url,
+    decoders: 1,
+    decoder: await builds.openjph,
+  };
+  try {
+    await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
+    exactConnected = true;
+    losslessEl.hidden = !losslessAskable(qualityEl.className);
+  } catch (e) {
+    fail(`lossless: ${e.message}`);
+  }
+}
+/** `?metrics=1`, the live panel, and `?strip=1`, the window live; off, the strip's module is not even loaded. */
+function panelsOn() {
+  if (q.get("metrics") === "1") {
+    metricsEl.hidden = false;
+    pollMetrics();
+  }
+  if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
+}
+
+// What the view tells the page.
+
+/** What the view worker tells the page: never a frame. */
+function viewEvents() {
+  return {
+    renderer: ({ renderer, error }) => ((rendererName = renderer ?? error), status()),
+    progress: (p) => ((progress = p), status()),
+    shown: (s) => {
+      shown = s;
+      shownAt(visit, s);
+      const mark = markOf(s);
+      markEl.className = mark.className;
+      markEl.textContent = mark.text;
+      showQuality(s);
+      follow(view.current);
+      askOnce();
+      status();
+    },
+    withheld: (w) => unshown(null, w.exact === false ? markOf(w) : undefined),
+    waiting: () => unshown("waiting"),
+    failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i}: ${reason}` : `${scope}: ${reason}`),
+  };
+}
+function fail(why) {
+  errors.push(why);
+  askOnce();
+  status();
+}
+/** The slice under the hand has no picture: the label says why, and `mark` a check that failed. */
+function unshown(quality, mark = { className: "", text: "" }) {
+  shown = null;
+  markEl.className = mark.className;
+  markEl.textContent = mark.text;
+  showQuality({ quality });
+  follow(view.current);
+  status();
+}
+/** The quality label says what is painted, as the controller judged it; the overlay, `?overlay=1`, how it got here. */
+function showQuality({ quality, about }) {
+  qualityEl.hidden = !quality;
+  const label = labelOf(quality);
+  qualityEl.className = label.className;
+  qualityEl.textContent = label.text;
+  losslessEl.hidden = !exactConnected || !losslessAskable(quality);
+  if (!overlayEl.hidden) overlayEl.textContent = about ? overlayText(about, quality, meta.lossy) : "";
+}
+function status() {
+  numberEl.textContent = numberOf(view?.current ?? 0, n, shown);
+  const soft = softwareRenderer(rendererName) ? " (software)" : "";
+  const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
+  statusEl.textContent = [
+    `frame ${(view?.current ?? 0) + 1} of ${n}`,
+    `client ${transport.client}`,
+    `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
+    `received ${progress.have}, exact ${progress.seen.exact}, not exact ${progress.seen.inexact}, no digest ${progress.seen.unchecked}`,
+    `routes: ${routes}`,
+    `codec ${meta.codec ?? "htj2k"}`,
+    `renderer ${rendererName}${soft}`,
+    ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
+    progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : preset.decode === 1 ? "on demand" : "filling",
+    ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
+  ].join(" · ");
+}
+/** The *Data usage* setting: a choice kept by this browser, which reopens the page under it, the link's own preset dropped. */
+function dataUsageOn() {
+  const select = document.querySelector("#usage select");
+  select.append(...Object.entries(PRESETS).map(([name, { says }]) => new Option(says, name, false, name === preset.name)));
+  select.onchange = () => {
+    choosePreset(select.value);
+    const url = new URL(location.href);
+    for (const k of ["preset", "fill", "window"]) url.searchParams.delete(k);
+    location.assign(url);
+  };
+}
+function size() {
+  return { width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 };
+}
+/** Sets a height index.html's layout takes from the picture, and resizes the view if the picture's room changed. */
+function makeRoom(name, element) {
+  const before = canvas.clientHeight;
+  document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`);
+  if (canvas.clientHeight !== before) view?.resize(size());
+}
+/** The bar's or the counts' height followed, once `delivered` has measured the canvas. */
+function watchRoom() {
+  // The folded bar's height, for index.html's phone layout; unfolded, the bar lies over the picture.
+  if (!tapMode) new ResizeObserver(() => barEl.classList.contains("unfolded") || makeRoom("--bar", barEl)).observe(barEl);
+  // On a touch screen the counts' row, however many lines it wraps to, lies between the strip's line and the panel.
+  else new ResizeObserver(() => !countsEl.clientHeight || makeRoom("--counts", countsEl)).observe(countsEl);
+}
+/** `?metrics=1`: the live panel, polled once a second, the poll after the last one's answer; a failed poll is shown and the next one tried. */
+async function pollMetrics(before = null) {
+  let m = before;
+  try {
+    m = await view.metrics();
+    metricsEl.textContent = metricsText(m, before);
+    metricsEl.title = cacheText(m);
+  } catch (e) {
+    metricsEl.textContent = `metrics: ${e?.message ?? e}`;
+  }
+  setTimeout(() => pollMetrics(m), 1000);
+}

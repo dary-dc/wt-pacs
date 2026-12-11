@@ -1,6 +1,6 @@
 /**
  * The view worker: the controller, the frame store and the paint module on one thread. The page sends intents and
- * hears events; decoded frames arrive here from the decoders and never reach it. docs/adr/frame-path.md §3, *Built*
+ * hears events; decoded frames arrive here from the decoders and never reach it. docs/client/evidence/frame-store-owner.md §3, *Built*
  */
 import { DownloaderClient } from "../transport/consumer.js";
 import * as painter from "../paint/paint-worker.js";
@@ -9,7 +9,7 @@ import { asPainted, Controller } from "./controller.js";
 
 /** ms: progress reaches the page at most this often, and at once when the last frame arrives. */
 const PROGRESS_MS = 100;
-/** Epoch ms of this worker's start, for the lab's ledger: docs/adr/frame-path.md §7, *The view worker's start, timed*. */
+/** Epoch ms of this worker's start, for the lab's ledger: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
 const boot = { viewEvaluated: now() };
 
 let controller = null;
@@ -21,10 +21,8 @@ let latest = null;
 let settle;
 let checks;
 let cine = null;
-/** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/adr/frame-path.md §3, *Proposed: the page dials*. */
+/** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
-/** Resolved by the page once the pair's check has passed: the controller paints nothing before it. */
-const paired = Promise.withResolvers();
 /** Steps on each play and pause, so a play whose clock is still loading starts no cine once overtaken. */
 let cues = 0;
 
@@ -50,9 +48,9 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, keepAhead, size, paintAfterPair = false, lab = {} }) {
+function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size, paintAfter: paintAfterPair ? paired.promise : null });
+  controller = new Controller({ meta, decode, keepMs, paint, emit, size });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -71,7 +69,7 @@ function startPainter(canvas) {
 }
 
 /**
- * The first want rides the start in place of the fill. The page started and dialled the downloader already, `sent`
+ * The first want rides the start. The page started and dialled the downloader already, `sent`
  * riding its start, and the store sends its want once linked if it differs. The store acks each frame the consumer
  * hands it.
  */
@@ -83,7 +81,6 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   const want = store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
     ...opts,
-    fill: undefined,
     want,
     decodeFirst: store.askedDecoded,
     port,
@@ -120,7 +117,6 @@ const INTENTS = {
   play,
   tick: ({ t, vsync }) => cine?.tick(t, vsync),
   pause,
-  paired: () => paired.resolve(),
   show: ({ i }) => controller.show(i),
   exact: () => controller.showExact(),
   display: ({ display }) => controller.setDisplay(display),

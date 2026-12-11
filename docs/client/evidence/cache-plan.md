@@ -969,6 +969,18 @@ Every path at `claude/eval-release` by which bytes that already reached the tab 
 
 The four backward waits at 31, 23, 15, 7 are not a refetch; they and path 3 are WINDOW-REFETCH-DIAGNOSIS's.
 
+*Shelved 2026-12-11 (KEEP-ARRIVALS-SHELVE; the line above kept, path 3 stays open in the product):* KEEP-ARRIVALS-BUILD closed
+path 3 on `claude/keep-arrivals-build` `c71759784` (PR 518): the session handed a frame outside its fill to the fill's callback,
+`owed` false (TS and WASM, `frame-session.ts` `deliver`), and the downloader kept a frame whose record was forgotten coded when the
+want still named it (`keepLate`). Measured on the relay (`claude/work-ledger:docs/queue/KEEP-ARRIVALS-BUILD/`, `dbts_b1-q8-g8`
+alone, cells J1 and J3, 3 rounds, presets interleaved; no real link, no phone): a far jump under read-ahead or whole series threw 5
+frames (2.37 MB) away on DEEP18 and LOSS and fetched them again, none after; on demand and window nothing was savable; the jump's
+time tied. Its review (KEEP-ARRIVALS-BUILD-REVIEW) found no blocker, but M1 (the timing rule fired on LOSS J1 window, x1.47, and
+was overridden by an A/A-armed rerun; the cell is bimodal, so unsettled) and m2 (the lab's telemetry counts unowed frames as
+delivered). Not adopted, the owner's word: not for the product; small or no benefit (read-ahead and whole series are not the
+default); a cost in the implementation; other costs not yet found. Merged `--no-ff` into `claude/release-v0` at `a5284f2b1` and
+reverted by the next commit, so the code is in the history only: revert the revert to bring it back.
+
 ### 11.2 · The reasons for a cache, tested
 
 Numbers for `dbts_b1`'s view (`dbts_b1-q8-g8`, 50 frames of 2560 × 3328, 16-bit samples) unless named: coded

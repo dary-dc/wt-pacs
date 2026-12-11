@@ -1,10 +1,15 @@
 /** What the page writes of a shown frame: its mark, the overlay's line and the status line's error. client/README.md §The page */
 
-/** The mark beside a frame `s` as the controller's `shown` event gives it, `{ className, text }`; a labelled frame unchecked has none. */
+export function withExtras(href, q) {
+  const on = ["strip", "metrics", "overlay"].filter((k) => q.get(k) === "1").map((k) => `${k}=1`).join("&");
+  return on ? `${href}${href.includes("?") ? "&" : "?"}${on}` : href;
+}
+
+/** The mark beside a frame `s` as the controller's `shown` or `withheld` event gives it, `{ className, text }`; a labelled frame unchecked has none, a failed check is never shown. */
 export const markOf = (s) =>
   s.level ? { className: "level", text: `resolution preview · level ${s.level}` }
   : s.exact === true || (s.quality && s.exact !== false) ? { className: "", text: "" }
-  : s.exact === false ? { className: "inexact", text: `NOT EXACT — ${s.reason ?? ""}` }
+  : s.exact === false ? { className: "inexact", text: `NOT EXACT — ${s.reason ?? ""}, not shown` }
   : { className: "unchecked", text: "no digest" };
 
 /** The overlay's line: the route, the wire bytes and the decode time of `about`, then, on its own frames, the optimal-quality series `lossy`'s parameters. */
@@ -27,6 +32,7 @@ const LABELS = {
   asking: `${VIEW} · fetching lossless…`,
   lossless: "✓ Lossless",
   failed: `Lossless check failed · ${VIEW} shown`,
+  waiting: "Not ready · lossless asked again when connected",
 };
 /** The quality label of what is painted, `{ className, text }`: the class gives its colour, the text says the same. */
 export const labelOf = (quality) => ({ className: quality ?? "", text: LABELS[quality] ?? "" });
@@ -37,18 +43,36 @@ export const losslessAskable = (quality) => quality === "optimal" || quality ===
 /** A tap on the label or the status line unfolds the status bar to its whole line, wrapped; the next folds it. */
 export const unfoldOnTap = (bar, e) => e.pointerType === "touch" && bar.classList.toggle("unfolded");
 
+/** A touch screen's controls, `panel`: `toggle()` (a tap on the picture) shows or hides it; shown, it goes `ms` after it came or was last touched, folded. */
+export function panelOn(panel, ms = 5000, { later = setTimeout, cancel = clearTimeout } = {}) {
+  let timer = null;
+  const set = (shown) => {
+    cancel(timer);
+    panel.classList.toggle("shown", shown);
+    if (!shown) panel.classList.remove("unfolded");
+    timer = shown ? later(() => set(false), ms) : null;
+  };
+  panel.addEventListener("pointerdown", () => panel.classList.contains("shown") && set(true));
+  return () => set(!panel.classList.contains("shown"));
+}
+
+/** The slice's number over the picture, `48 / 96`, marked ` · …` while the slice under the hand, `current`, is not the one painted, `shown`. */
+export const numberOf = (current, n, shown) => `${current + 1} / ${n}${shown?.i === current ? "" : " · …"}`;
+
 /** The `?metrics=1` panel's text from a poll of `view.metrics()` and the one before it: bandwidth is the frames' coded bytes in between the two. */
 export function metricsText(m, before) {
   const ms = (x) => (x === null || x === undefined ? "–" : `${Math.round(x)} ms`);
   const bytes = (p) => p?.arrivals?.bytes;
   const mbits = bytes(m) !== undefined && bytes(before) !== undefined && m.at > before.at ? (8 * (bytes(m) - bytes(before))) / ((m.at - before.at) * 1000) : null;
   const link = m.link ?? {};
-  const rtt = link.rttMs !== undefined ? `round trip ${ms(link.rttMs)}` : "round trip not counted by this browser";
-  const lost = link.packetsLost !== undefined ? `lost ${link.packetsLost} of ${link.packetsSent} sent` : "nor loss";
   return [
-    `window ${m.have} of ${m.total}, ${m.decodedAhead} decoded ahead`,
-    `cached ${m.cached.ahead + m.cached.decoded}, ${m.cached.ahead} of them kept ahead; read from the cache ${m.fromCache}`,
+    `window: ${m.decodedAhead} ahead, ${m.decodedBehind} behind`,
     `mean download ${ms(m.wireMs)} · decode ${ms(m.decodeMs)} · paint ${ms(m.paintMs)}`,
-    `in ${mbits === null ? "–" : mbits.toFixed(1)} Mbit/s · ${rtt} · ${lost}`,
+    [`network: ${mbits === null ? "–" : mbits === 0 ? "idle" : `${mbits.toFixed(1)} Mbit/s`}`,
+      ...(bytes(m) === undefined ? [] : [`${(bytes(m) / 1e6).toFixed(1)} MB received`]),
+      ...(link.rttMs === undefined ? [] : [`round trip ${ms(link.rttMs)}`]),
+      ...(link.packetsLost === undefined ? [] : [`lost ${link.packetsLost} of ${link.packetsSent} sent`])].join(" · "),
   ].join("\n");
 }
+
+export const cacheText = (m) => `cached ${m.cached.ahead + m.cached.decoded}; read from the cache ${m.fromCache}`;

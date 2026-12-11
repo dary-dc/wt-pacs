@@ -70,7 +70,7 @@ EVICT="$ROOT/target/release/evict"
   echo "HEAD $(git rev-parse HEAD)"
   echo "base $BASE ($(git rev-parse "$BASE"))"
   echo "series $TILE"
-  echo "stream_mode shared"
+  echo "stream_mode per-frame"
   if command -v check-fastpath >/dev/null 2>&1 || [[ -x "$ROOT/target/release/check-fastpath" ]]; then
     echo "check-fastpath"
     "$ROOT/target/release/check-fastpath" "$TILE" || cargo run -q -p check-fastpath -- "$TILE" || true
@@ -82,7 +82,7 @@ EVICT="$ROOT/target/release/evict"
 start_server() {
   local bin="$1" port="$2" log="$3"
   NO_COLOR=1 RUST_LOG=series_server=info "$bin" \
-    --port "$port" --series "$TILE" --stream-mode shared --bind 127.0.0.1 \
+    --port "$port" --series "$TILE" --bind 127.0.0.1 \
     --cert-pem "$CERT" --key-pem "$KEY" >"$log" 2>&1 &
   echo $!
 }
@@ -229,7 +229,7 @@ for ((r = 0; r < RSS_ROUNDS; r++)); do
     port=$((PORT_BEFORE + 100 + r * 2 + ${#variant}))
     log="$LOGDIR/rss_${variant}_$r.log" ; : >"$log"
     NO_COLOR=1 RUST_LOG=series_server=info "${VARIANT_BIN[$variant]}" \
-      --port "$port" --series "$TILE" --stream-mode shared --bind 127.0.0.1 \
+      --port "$port" --series "$TILE" --bind 127.0.0.1 \
       --cert-pem "$CERT" --key-pem "$KEY" >"$log" 2>&1 &
     pid=$!
     wait_banner "$log"

@@ -106,7 +106,7 @@ run() {  # round prev profile cc qdisc: one row of $OUT
   local t1
   timeout 150 nice -n 10 "$BIN/window-harness" --url "https://10.77.0.2:$srv/" --bind 0.0.0.0 \
     --mode saturate --fill-dwell-ms "$DWELL_MS" --frame-count "$FRAMES" --depth 8 --read-bps 0 \
-    --stream-mode shared --timeout-ms 120000 --json > "$T/fill.json" 2>/dev/null || true
+    --stream-mode per-frame --timeout-ms 120000 --json > "$T/fill.json" 2>/dev/null || true
   t1=$(python3 -c 'import time; print(time.monotonic())')
   kill "$recv" 2>/dev/null || true
   kill -TERM "$relay"; wait "$relay" 2>/dev/null || true

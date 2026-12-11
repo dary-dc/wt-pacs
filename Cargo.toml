@@ -19,14 +19,14 @@ members = [
     "lab/server-telemetry",
     "lab/noise-ingest",
 ]
-# A bare `cargo build` or `cargo test`: from-parser links ingest/tools.sh's build, the WASM client is wasm-pack's.
+# A bare `cargo build` or `cargo test`: from-parser links ingest/tools.sh's build, the WASM client is wasm-pack's,
+# the paused native client is `-p native-client`'s (docs/native/README.md).
 default-members = [
     "common/fod",
     "common/frame-envelope",
     "common/series-bundle",
     "common/from-disk",
     "server",
-    "client/native",
     "carrier",
     "carrier/sender",
     "tools/pack-series",

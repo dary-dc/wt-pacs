@@ -23,7 +23,8 @@ cp -L /etc/letsencrypt/live/$DOMAIN/fullchain.pem "$TLS/cert.pem"  # or wherever
 cp -L /etc/letsencrypt/live/$DOMAIN/privkey.pem "$TLS/key.pem"
 chown 10001 "$TLS/key.pem" && chmod 0600 "$TLS/key.pem"           # the server's user reads it; nginx starts as root
 rsync -a <from>/ "$STUDIES"/ && chmod -R a+rX "$STUDIES"           # the series, coded elsewhere (§Several series)
-ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport, and the WebSocket on the same port
+ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport and the WebSocket; iptables instead: §Why each step
+ln -s "$PWD/deploy/renew.sh" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs   # each renewal copied in and taken up (§Renewal)
 
 cat > deploy/.env <<EOF             # every later compose command reads it, from any shell: update and roll back keep it
 PUBLISH_ADDR=$ADDR
@@ -49,18 +50,50 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
+* **8765 answers inside the container alone when 443 is served.** With a certificate in `TLS_DIR`, nginx listens on
+  `127.0.0.1:8765` in its container, for the healthcheck and the visit report's hop, so a published 8765 reaches nothing
+  and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).
+* **HSTS on 443, one year, this name only.** `Strict-Transport-Security: max-age=31536000`, sent over TLS alone: "An HSTS
+  Host MUST NOT include the STS header field in HTTP responses conveyed over non-secure transport" (RFC 6797 §7.2). The
+  value is the RFC's own example, "the HSTS Policy is to remain in effect for one year … and the policy applies only to the
+  domain of the HSTS Host issuing it" (§6.2): no `includeSubDomains`, since the domain's other names are not this host's.
+  It binds every port of the name, "These steps ensure that the HSTS Policy applies to HTTP over any TCP port of an HSTS
+  Host" (§8.3), so nothing on `DOMAIN` may be served over plain HTTP for that year, and a browser that saw it cannot be
+  sent back to HTTP sooner. A host reached by its address is never noted: "the UA MUST NOT note this host as a Known HSTS
+  Host" when the host "syntactically matches the IP-literal or IPv4address productions" (§8.1.1).
 * **Open UDP 4433 and TCP 4433; 443 opens itself.** A published port goes around ufw, docker's documentation says:
   "When you publish a container's ports using Docker, traffic to and from that container gets diverted before it goes
   through the ufw firewall settings" (docs.docker.com, *Packet filtering and firewalls*, 2026-12-03). The host-network
   server is not published, so the firewall governs it. Nothing can stand in front of the transport: it is QUIC on UDP and
-  nginx has no QUIC upstream (below), so the browser dials `DOMAIN:4433` itself.
+  nginx has no QUIC upstream (below), so the browser dials `DOMAIN:4433` itself. Docker also warns that it and ufw "use
+  firewall rules in ways that make them incompatible with each other": a host can use plain iptables rules saved before
+  Docker starts instead, as the lab host does (`docs/design/lab-host.md` §6).
 * **One certificate for the page and the sessions.** `TLS_DIR` is mounted into `web` and, at `/supplied`, into each
   server, which then pins no hash: the browser verifies the chain, as it must for a WebSocket. It must come from an
   authority the browser knows: Chromium refuses an unknown root on QUIC (`ERR_QUIC_CERT_ROOT_NOT_KNOWN`, below) where it
-  accepts one on TCP. **Renewal**: copy the renewed files in as above and `$D restart server web`; `RESTART_AFTER` restarts
-  only the server, and nginx keeps the old file until its own restart (a renew hook does both). The development certificate
-  (a 10-day self-signed one, pinned by hash, minted at each start when `TLS_DIR` holds none) is for a host without a name
-  and its loopback: no WebSocket can use it.
+  accepts one on TCP. The development certificate (a 10-day self-signed one, pinned by hash, minted at each start when
+  `TLS_DIR` holds none) is for a host without a name and its loopback: no WebSocket can use it.
+* <a id="renewal"></a>**Renewal: one restart of the servers, nginx reloaded** (`deploy/renew.sh`, certbot's deploy hook, or
+  `deploy/renew.sh <dir>` by hand with `fullchain.pem` and `privkey.pem` in it). The server reads its certificate once, at
+  start, so the hook copies the pair into `TLS_DIR` whole, restarts each running server and reloads nginx. certbot runs it
+  "once for each successfully issued certificate, including on subsequent renewals", with "the shell variable
+  $RENEWED_LINEAGE" pointing "to the config live subdirectory … containing the new certificates and keys"
+  (eff-certbot.readthedocs.io, *User Guide*, `--deploy-hook`, 2026-12-06); an executable in
+  `/etc/letsencrypt/renewal-hooks/deploy` runs as one. That folder's hooks run for every certificate the host renews ("any
+  executable files found in … /etc/letsencrypt/renewal-hooks/deploy … will be run as … deploy … hooks"), so the hook does
+  nothing unless "$RENEWED_DOMAINS", "a space-delimited list of renewed certificate domains", names `WT_URL`'s host: another
+  site's renewal leaves wt-pacs' pair alone. Binding the hook to one certificate instead (`certbot reconfigure
+  --deploy-hook`) needs "Certbot v2.3.0 and newer", and Debian 12 ships 2.1.0 (packages.debian.org, `certbot (2.1.0-4)`,
+  2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down or stopped, the
+  pair is copied, nothing is started, and the reload fails in certbot's log; the next `up` reads the new pair. A step that
+  fails (a copy, or the key's `chown` run by hand without root) stops the hook before either file moves, the old pair whole. A reload drops no page: "Old worker processes, receiving a command
+  to shut down, stop accepting new connections and continue to service current requests until all such requests are
+  serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). The restart drops every session, and each open page re-dials:
+  the new server answered TLS 108–128 ms after the stop began, and the page's next frame arrived exact on the new
+  certificate, 10 of 10 ([run](#renewal-run)). That is one re-dial inside the downloader's budget (5 tries, 1 s apart), so a
+  reload inside the server, new code for an event every 60 days or so, is not built. A supplied certificate has no timed
+  restart (`RESTART_AFTER` is the development certificate's): renewal is the hook's alone, so a host without one serves
+  its certificate until it expires.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
   build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
   build of the web image was started here and not run to its end). A server compiled off the host:
@@ -73,13 +106,18 @@ Each is one command and the answer expected.
 
 | check | command | expected | if not |
 | --- | --- | --- | --- |
-| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain |
+| the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `strict-transport-security: max-age=31536000`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain; no `strict-transport-security`: no certificate reached web |
+| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(52)` or `(56)`: refused, or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
-| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$FIRST" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
-| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$FIRST&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
+| the WebSocket, published (§The WebSocket on 443) | the same `curl` to `https://$DOMAIN/id/`, and `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `101`; `"ws_url": "wss://$DOMAIN/id/…"` | `404`: web started without `WS_UPSTREAM`; `403`: the `Host` nginx sends is not the page's (the server logs `origin not allowed`); `502`: the server's listener is off (no `--websocket`); no `ws_url`: `WS_URL` empty |
+| a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$WHOLE" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
+| the same over the WebSocket | `… --url "https://$DOMAIN/?series=$WHOLE&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
 
+`$WHOLE` is a series whose decoded frames all fit the view's 256 MiB memory window (`client/view/controller.js`
+`memoryWindow`: one byte a sample at 8 bits or in colour, else two), such as `usb_cine` (64 × 512², 8-bit, 16 MiB): the check
+wants every frame, and on a larger series the page stops at its window by design (`dbts_b1`: 15 of 50 frames, 17 MB each).
 `--decoder` names the series' codec: `htj2k`, or `av1` for a coded view. The check compares every frame's XXH3 with the
 digest its metadata carries, so *exact* is a byte check, not a look.
 
@@ -92,7 +130,11 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   a private address there and the public one only in DNS: bind the private one, or `0.0.0.0`.
 * **The page loads, no picture**: the browser's console names the refusal; most often UDP 4433 closed on the path (a
   network that drops UDP), which `?client=ws` works around over TCP.
-* **The old certificate after a renewal**: one service not restarted (above).
+* **The old certificate after a renewal**: the hook did not run (`ls -l /etc/letsencrypt/renewal-hooks/deploy`), or
+  ran without `deploy/.env`'s `TLS_DIR`, or the certificate does not name `WT_URL`'s host (its log line says so); run `deploy/renew.sh /etc/letsencrypt/live/$DOMAIN` by hand.
+* **The page loads, no picture, and `$D logs server` shows `session refused: origin not allowed`**: the page was opened
+  under another name than `WT_URL`'s host (an address for the name, or the reverse). Open it under `WT_URL`'s host;
+  the rule is [`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial.
 * **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
   exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
 
@@ -113,16 +155,29 @@ fails (1006); with the check's old URL join, `?series=` is lost and no result co
 *Not run here*: a public name and a real authority's renewal; the host's firewall (no ufw in the container); the ARM64
 build to its end (above, *ARM64*); rootless podman with `compose.host.yml`.
 
+<a id="renewal-run"></a>*Renewal, run 2026-12-06 in a cloud container* (x86-64, 4 cores, no docker daemon), `lab/cert-swap/swap.sh`: the
+release `series-server` with `--websocket` on a leaf of a test authority trusted in Chromium's NSS store, the page on
+`server/dev-server.py`, the gate's 3-frame grey series on demand; `check.mjs --restart` read frame 1, then the second
+leaf was moved into the certificate's place as the hook does, the server stopped with SIGTERM and started again, and
+the page stepped. 10 of 10: the serial on TCP changed to the second leaf's, frame 2 arrived exact, the new server
+answered TLS 108–128 ms after the stop began (`lab/cert-swap/rows/2026-12-06.tsv`). Its mutant, a self-signed second
+leaf, failed 2 of 2 with `Opening handshake failed`. *Measured* is the bare process on loopback; a container's stop
+and start add to the gap (*not run*: no daemon here). `renew_test.sh`, in the gate, runs the hook against a stub
+docker (four mutants killed); `server_start_test.sh` checks the timer (one killed). *Not run*: certbot itself, nginx's
+reload of a new certificate, and a reader on a real link across the restart.
+
 ## The shape
 
 ```text
                  ┌──────────── web (nginx 1.29) ────────────┐
  browser ─ HTTPS 443 / HTTP 8765 ─▶ /  /client/**  /series/metadata  /wt/dev-transport.json
+    │                              │  /id/ ─▶ the server's TCP 4433 (the WebSocket, published mode)
     │                              │         ▲ /studies (ro)          ▲ volume `transport` (ro)
     │                              └─────────┼────────────────────────┼─┘
     │                                        │                        │
     └─ WebTransport, UDP 4433 ─▶ ┌── server (series-server, uid 10001) ─┐
-       (WebSocket, TCP 4433)     │ start: a new certificate (10 days),   │
+       (WebSocket, TCP 4433,     │ start: a new certificate (10 days),   │
+        compose.host.yml)        │                                      │
                                  │ the transport file written whole,    │
                                  │ then `timeout $RESTART_AFTER` server  │
                                  └─ /studies (ro) ─ /certs ─ /run/wt-pacs ┘
@@ -130,10 +185,37 @@ build to its end (above, *ARM64*); rootless podman with `compose.host.yml`.
 
 **nginx is not in the transport's path and cannot be.** The server speaks WebTransport over QUIC on UDP 4433
 and nginx has no QUIC upstream, so the browser dials it directly, as in development. No data-path number can
-move because of anything here. TCP 4433 carries the WebSocket fallback, which `compose.host.yml` turns on (`--websocket`); without that
-override `server-start.sh` passes no `--websocket`, so nothing answers there unless the `server` service is given `command: ["--websocket"]`. A page
-chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
-certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client).
+move because of anything here. The WebSocket fallback is on in both modes (`--websocket`): published, nginx tunnels it on
+443; with `compose.host.yml` the browser dials the server's own TCP 4433 (§The WebSocket on 443). A page
+chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well, and keeps its
+own TCP 4434), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
+certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). UDP 4433 offers `h3` alone: the paused native client's
+`wt-pacs/1` needs `--raw-quic`, which nothing here passes ([`../docs/WIRE.md`](../docs/WIRE.md) §The raw QUIC mapping).
+
+### The WebSocket on 443
+
+The networks that drop UDP are the fallback's whole audience, and a firewall that passes only the usual web ports passes TCP 443
+and not 4433 (*derived*, `claude/work-ledger:docs/queue/UDP-PORT-REACH.md` §Correction). So with `compose.yml` alone the server's TCP 4433 is not published: nginx's `location /id/`
+(`nginx/websocket.conf`, added when `WS_UPSTREAM` is set) tunnels the upgrade to `server:4433` on the compose network, and the
+transport file names the WebSocket apart from the transport, `"ws_url": "wss://$DOMAIN/id/<the id in hex>"` (`/id/` for one
+series, which answers on any path), from `WS_URL`. The page's `ws` client dials `ws_url` when the file names one, else
+`wt_url`'s host and port ([`../docs/WIRE.md`](../docs/WIRE.md) §The WebSocket mapping). The UDP port does not move.
+
+* **A certificate in `TLS_DIR`**, or nothing listens on 443 (`entrypoint.sh`); `WS_URL` defaults to `wss://127.0.0.1/`.
+* **`Host` forwarded**: the server admits a page whose host is the one it was dialled on; nginx would send `server:4433`.
+* **Resolved at each upgrade** (Docker's resolver, 127.0.0.11): a restarted server container may come back on another address.
+* **`proxy_read_timeout 1h`**: nginx closes a tunnel when "the proxied server does not transmit any data within 60 seconds"
+  (nginx.org, *WebSocket proxying*); the server sends nothing while the page reads. Past an hour of reading the tunnel
+  closes and the next ask re-dials ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §A closed session is noticed at once), one
+  handshake. The hour is a choice, not measured.
+* **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
+  (64, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
+  client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
+  nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
+* **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
+  and `WS_URL` and `WS_UPSTREAM` are emptied. web, published from Docker's bridge, cannot reach a server bound on the host's
+  `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
+  is built (H2 and H3 of that §Correction). The gate's deploy job runs published mode only.
 
 ## Run it, on one host
 
@@ -155,7 +237,7 @@ images is served, whose frames are placeholders that do not decode. Open `http:/
 the page needs TLS, and its certificate serves the sessions too, so it names `WT_URL`'s host (§From an empty host):
 
 ```bash
-PUBLISH_ADDR=203.0.113.7 WT_URL=https://203.0.113.7:4433/ TLS_DIR=/etc/wt-pacs/tls \
+PUBLISH_ADDR=203.0.113.7 WT_URL=https://203.0.113.7:4433/ WS_URL=wss://203.0.113.7/ TLS_DIR=/etc/wt-pacs/tls \
   STUDIES=... SERIES=... docker compose -f deploy/compose.yml up -d     # https://203.0.113.7/
 ```
 
@@ -172,7 +254,7 @@ Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
 `<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
 ([`../client/README.md`](../client/README.md) §The viewer, *Several series*). `SERIES` still names the series of
-`/series/metadata` and `/wt/dev-transport.json`, which the page preloads. At each start, with `EVERY_SERIES` or without,
+`/series/metadata` and `/wt/dev-transport.json`, which a page opened at `/` with no `?series=` reads. At each start, with `EVERY_SERIES` or without,
 `server-start.sh` empties the `transport` volume, so an earlier start's series are neither listed nor served; then
 `scripts/series-root.sh` writes into it the server's root
 (`root/id/<the id's bytes in hex>.sbnd`, links into `/studies`, an id over 22 characters skipped by name), each id's
@@ -192,15 +274,17 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | --- | --- | --- |
 | `STUDIES` | `../fixtures/us_cine_smoke` | the host directory mounted read-only at `/studies` in both containers |
 | `SERIES` | `us_cine_smoke` | the series served: `$STUDIES/$SERIES.sbnd` and `$SERIES.metadata.json` |
-| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
+| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, UDP 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
+| `WS_URL` | `wss://127.0.0.1/` | published mode: the WebSocket's base, through nginx's 443, written as each transport file's `ws_url` (§The WebSocket on 443); emptied by `compose.host.yml` |
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
 | `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
-| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own |
+| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own; present, 8765 answers inside web's container alone |
 | `TLS_PORT` | `443` | the host port published for web's 443 |
-| `RESTART_AFTER` | `9d` | the server exits after this and is restarted with a new certificate |
+| `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
+| `SERVER_FEATURES`, `WEB_SET`, `VIEWS` | prod's | build arguments: §Dev and prod images |
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
@@ -224,6 +308,9 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (64) becomes the
+  server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
+  ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
 Checked 2026-11-09 on Fedora 45 (SELinux enforcing), podman 6.1.3, podman-compose 1.6.0: the decoder build matched
 its manifest, `check_equivalence.sh` passed, and `client/viewer/check.mjs --url` drew three exact frames with each
@@ -242,12 +329,43 @@ docker run --rm --cpuset-cpus 0 --memory 8g -v "$PWD":/src -v "$HOME/.cache/wt-p
   docker.io/library/rust:1.97-bookworm@sha256:0e2bcaef56d041a486784e54104a81aebe0da44bd03019bd70bc0401e42e4a97 \
   cargo build --release --locked -p series-server
 STAGE=$(mktemp -d)
-cp target/release/series-server deploy/server-start.sh scripts/series-root.sh "$STAGE"/ && cp -r fixtures/us_cine_smoke "$STAGE"/
+cp target/release/series-server target/release/series-probe deploy/server-start.sh scripts/series-root.sh "$STAGE"/ && cp -r fixtures/us_cine_smoke "$STAGE"/
 docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the image `compose up` runs, given no `--build`
 ```
 
 A flag on `Containerfile` to skip its compile stage would not do: only BuildKit skips an unused stage, and a daemon on
 the legacy builder would compile anyway, unpinned. The binary links glibc, so it must come from that bookworm image.
+A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`;
+`build-arm64.sh` passes `SERVER_FEATURES` to its `cargo build`.
+
+## Dev and prod images
+
+One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
+to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
+runs the dev pair.
+
+| argument | prod (the default) | dev |
+| --- | --- | --- |
+| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
+| `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
+| `VIEWS` | `view` | `view` |
+
+`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
+worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
+(`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
+([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
+
+A prod page asked for a lab parameter refuses it by name, as before: `/lab/` answers 404 there. A dev page honours
+`?opts`, `?busy`, `?cine`, `?check`, `?deadline`, `?mutate`, `?trace`, and `?wt`, `?hash`, `?metadata`, `?post` only within
+the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab code, compiled in and switched off, has
+**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
+server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
+
+The checks: `deploy/web-files_test.sh` (both sets: every module named is carried; prod has no `lab/`; dev's `client/` equals
+prod's and its `lab/` is exactly `head.js`'s seven, each let through both ignore files), `scripts/check_lab_absent.sh` (prod's
+recipe, and its whole file set, not only `client/`), and in
+`image.yml` a `find` inside the built prod web image for any `lab/` or `check*.js` file. The gate's `lab_lever` test
+compiles the server with the dev features read from `image.yml`.
 
 ## The ten fixes, and why
 
@@ -287,7 +405,9 @@ A container test of a deployment of this shape found each one (the deployment te
 3. **The certificate's lifetime.** A certificate pinned by hash (`serverCertificateHashes`) must be valid for at
    most 14 days. So `server-start.sh` makes a new one (ECDSA P-256, 10 days) at every start, and runs the server
    under `timeout $RESTART_AFTER` (9 days). The exit restarts the container, with a new certificate, before
-   the browser refuses the old one. `server_start_test.sh`, in the gate, runs its two starts against a stub server.
+   the browser refuses the old one. A supplied certificate pins no hash and so runs under `timeout 0`, "A duration of 0
+   disables the associated timeout" (`timeout --help`, GNU coreutils): it is renewed by the hook (§Why each step, *Renewal*).
+   `server_start_test.sh`, in the gate, runs its two starts against a stub server.
 4. **gzip** on every compressible type the page fetches, the series' metadata included: `check_equivalence.sh`
    asserts it on a module, on the WASM, and on metadata over nginx's 1 KiB floor. Nothing is proxied, so there is
    no `gzip_proxied`.
@@ -305,7 +425,8 @@ A container test of a deployment of this shape found each one (the deployment te
 7. **The start order.**
    * The start script removes the previous transport file (the volume outlives the container) and writes the
      new one whole, through a temporary file and a rename.
-   * The server is healthy once the file exists, and web once `/` answers 200.
+   * The server is healthy once it answers `series-probe`'s handshake (§Health; the file is written before the server
+     starts), and web once `/` answers 200.
    * Web waits on `service_healthy`, so it never serves a transport file that names a dead certificate.
 8. **Non-root.** The server runs as uid 10001 and owns `/certs` (0700) and `/run/wt-pacs`. Both are made in the
    image, as is web's mount point for the same volume. A fresh named volume takes its owner from whichever
@@ -352,8 +473,9 @@ connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ance
 ```
 
 `WT_ORIGINS` is `WT_URL`'s scheme, host and port, which the page dials over WebTransport, and `EXACT_WT_URL`'s when
-`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials: Chromium (Playwright's 1.63 build, 2026-12-02)
-refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured).
+`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials on the server's own port: Chromium (Playwright's 1.63 build, 2026-12-02)
+refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured). Through nginx, published,
+the WebSocket is the page's own host and port, which `'self'` admits (the gate's deploy job, 2026-12-07).
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share
@@ -577,8 +699,38 @@ server's (with no `ulimits` set they are the daemon's). **Proposed, not built:**
   made it once per process instead.
 * the same probe in `check-fastpath`, shipped in the server image, so `docker compose exec server check-fastpath
   /studies` gates a rollout: 0 with both fast paths, 1 with either lost.
-* compose's health check stays the transport file. A slow path is not an unhealthy one, and failing it would hold
-  `web` from starting.
+* compose's health check stays blind to the fast paths. A slow path is not an unhealthy one, and failing it would hold
+  `web` from starting. *Corrected 2026-12-06:* it read "stays the transport file"; it is now §Health's handshake.
+
+## Health
+
+compose's healthcheck runs `series-probe` in the server's container every 2 s: a QUIC handshake to the server's own
+address on the ALPN `wt-pacs-probe`, trusting only the certificate `server-start.sh` links at `/certs/serving.pem`
+(minted or supplied, so a 90-day certificate passes too), 1.5 s to finish. An unspecified address (`PUBLISH_ADDR=0.0.0.0`) is
+dialled at the loopback of its family, since no packet can be sent to it. The server answers it by completing the
+handshake and closing, with no log line. Before 2026-12-06 the check was `test -s` on the transport file, which a hung
+server passes.
+
+* **What it proves**: the UDP socket takes datagrams, quinn's endpoint and the accept loop run, a spawned task runs,
+  and TLS signs with the served key. `server/tests/probe.rs` stops a real server (SIGSTOP): the probe fails within its
+  timeout and passes once the server resumes (*measured*, one cloud container). In the image (`compose up server`,
+  Docker 29.9.3, 2026-12-06): healthy 4 s after start, with the minted certificate and with a supplied 90-day one;
+  the server stopped by SIGSTOP from the host, unhealthy after 53 s and never restarted; resumed, healthy in 3 s; the
+  server's log unchanged across the probes.
+* **What it misses**: the frame path (store reads, `io_uring`, a session stuck mid-serve), WebTransport's HTTP/3 layer,
+  the WebSocket listener, and the port as seen from outside (the published port, a firewall): §The checks from outside.
+* **What it costs** (*derived*): one handshake, a few kB on loopback, and a process start every 2 s; nothing logged.
+* **What restarts an unhealthy server: nothing, today.** Docker's restart policies key on the container's exit:
+  "on-failure[:max-retries] Restart the container if it exits due to an error, which manifests as a non-zero exit code"
+  and unless-stopped is "Similar to always , except that when the container is stopped (manually or otherwise), it isn't
+  restarted even after Docker daemon restarts" (docs.docker.com, *Start containers automatically*, read 2026-12-06); no
+  policy names health. Health is "initially starting. Whenever a health check passes, it becomes healthy (whatever
+  state it was previously in). After a certain number of consecutive failures, it becomes unhealthy" (*Dockerfile
+  reference*, HEALTHCHECK, same date): here 15 failures, each 2 s after the last one's 1.5 s timeout, 53 s measured. Unhealthy shows in `docker compose ps` and holds `web`'s
+  first start, and that is all. A restart needs a watcher; the options, none built: (a) the start script runs the probe
+  beside the server and kills it after N failures, so `restart: unless-stopped` brings the container back (no socket,
+  a few lines of shell); (b) a host timer that restarts what `docker ps --filter health=unhealthy` lists; (c) a
+  watcher container holding the Docker socket, which is root on the host. (a) is the smallest.
 
 ## Visit reports
 
@@ -589,7 +741,7 @@ whether to send their visit's report, and each report a user chose to send is on
 
 What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
 most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
-`{"schema":1,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
+`{"schema":1,` or `{"schema":2,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
 **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
 (derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
 

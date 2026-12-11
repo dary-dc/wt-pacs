@@ -228,7 +228,7 @@ pub(crate) mod tests {
     }
 
     /// The server on `series`, on a loopback port, with a fresh certificate; its URL and pin.
-    pub(crate) async fn serve(dir: &Path, series: &Path, mode: &str) -> (String, [u8; 32]) {
+    pub(crate) async fn serve(dir: &Path, series: &Path) -> (String, [u8; 32]) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         let identity = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).expect("certificate");
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
@@ -237,8 +237,8 @@ pub(crate) mod tests {
         let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).expect("free port").port();
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
-        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1"];
-        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key, "--stream-mode", mode]].concat();
+        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
+        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key]].concat();
         let config = Server::parse_from(args).serve;
         tokio::spawn(series_server::run_server(config, std::future::pending()));
         let hash = *identity.certificate_chain().as_slice()[0].hash().as_ref();
@@ -341,25 +341,23 @@ pub(crate) mod tests {
         panic!("the server never answered");
     }
 
-    /// **The two ALPNs get the same bytes.** On the committed fixture, in both stream modes, a
-    /// fill and out-of-order asks reach the native client over raw QUIC exactly as they reach a
+    /// **The two ALPNs get the same bytes.** On the committed fixture, a fill and out-of-order
+    /// asks reach the native client over raw QUIC exactly as they reach a
     /// WebTransport client from the same server, each frame byte-identical to the bundle's; an
     /// out-of-range ask is refused by name. `docs/native/README.md` §8.5.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_native_client_gets_webtransports_bytes() {
         let bundle = bundle_frames();
-        for mode in ["shared", "per-frame"] {
-            let dir = temp_dir(mode);
-            let (url, hash) = serve(&dir, Path::new(FIXTURE), mode).await;
-            let native = native_frames(&url, hash).await;
-            let webtransport = webtransport_frames(&url, hash).await;
-            std::fs::remove_dir_all(&dir).ok();
-            assert_eq!(native, webtransport, "{mode}: the native client got other bytes than WebTransport");
-            let order: Vec<u32> = native.iter().map(|(index, _)| *index).collect();
-            assert_eq!(order, [0, 1, 2, 2, 0, 1], "{mode}: not the frames asked");
-            for (index, body) in &native {
-                assert_eq!(body, &bundle[*index as usize], "{mode}: frame {index} is not the bundle's");
-            }
+        let dir = temp_dir("alpns");
+        let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
+        let native = native_frames(&url, hash).await;
+        let webtransport = webtransport_frames(&url, hash).await;
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(native, webtransport, "the native client got other bytes than WebTransport");
+        let order: Vec<u32> = native.iter().map(|(index, _)| *index).collect();
+        assert_eq!(order, [0, 1, 2, 2, 0, 1], "not the frames asked");
+        for (index, body) in &native {
+            assert_eq!(body, &bundle[*index as usize], "frame {index} is not the bundle's");
         }
     }
 
@@ -368,7 +366,7 @@ pub(crate) mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_unknown_alpn_is_refused_in_the_handshake() {
         let dir = temp_dir("alpn");
-        let (url, hash) = serve(&dir, Path::new(FIXTURE), "shared").await;
+        let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
         let windows = Windows::default();
         until_up(|| dial(&url, hash, &windows)).await.close();
         let refused = connect(&url, hash, &windows, b"wt-pacs/0", 1).await.err().expect("an unknown ALPN was served");

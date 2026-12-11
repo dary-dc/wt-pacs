@@ -5,12 +5,22 @@ import { Cine, now } from "./clock.js";
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Equal to within `now()`'s rounding: its epoch milliseconds keep about 0.25 µs. */
+const near = (a, b, why) => assert.ok(Math.abs(a - b) < 0.01, `${why}: ${a}, not ${b}`);
 
 /** A cine whose paints are recorded, on `source`. */
 function rig(source, { fps = 50, lead = 30 } = {}) {
   const shown = [];
   const c = new Cine({ fps, t0: now() + lead, source, show: async (i) => void shown.push(i) });
   return { c, shown };
+}
+
+/** `performance.now` set by hand, `clock.at` ms, until `clock.restore()`: a busy host cannot move it between two reads. */
+function manual(at = 1000) {
+  const real = performance.now;
+  const clock = { at, restore: () => (performance.now = real) };
+  performance.now = () => clock.at;
+  return clock;
 }
 
 /** A `MessageChannel` the test pumps by hand, one task a call to `task()`: Node's loop starves timers under a self-posting port. */
@@ -75,37 +85,44 @@ test("raf ticks at the callback's time, and stops", async () => {
 
 /** worker-timeout: each timer is set for the next frame's due time from now, so lateness does not add up. */
 test("timeout waits until the next frame is due", async () => {
+  const clock = manual();
   const timer = globalThis.setTimeout;
   const set = [];
   globalThis.setTimeout = (f, ms) => set.push([f, ms]);
-  const { c, shown } = rig("timeout", { fps: 50, lead: 30 });
-  globalThis.setTimeout = timer;
-  assert.equal(set.length, 1);
-  assert.ok(set[0][1] > 25 && set[0][1] <= 30, `first wait ${set[0][1]} ms`);
-  while (now() < c.t0 + 7);
-  globalThis.setTimeout = (f, ms) => set.push([f, ms]);
-  set[0][0]();
-  globalThis.setTimeout = timer;
-  await sleep(0);
-  assert.deepEqual(shown, [0]);
-  assert.ok(Math.abs(set[1][1] - (c.period - 7)) < 2, `second wait ${set[1][1]} ms, for a tick 7 ms late`);
-  c.stop();
+  try {
+    const { c, shown } = rig("timeout", { fps: 50, lead: 30 });
+    assert.equal(set.length, 1);
+    near(set[0][1], 30, "the first wait");
+    clock.at += 30 + 7;
+    set[0][0]();
+    globalThis.setTimeout = timer;
+    await sleep(0);
+    assert.deepEqual(shown, [0]);
+    near(set[1][1], c.period - 7, "the second wait, for a tick 7 ms late");
+    c.stop();
+  } finally {
+    globalThis.setTimeout = timer;
+    clock.restore();
+  }
 });
 
 /** worker-channel: each task posts to itself again, and paints the frame once it is due, never before. */
 test("channel paints each frame once due", async () => {
+  const clock = manual();
   const pump = pumped();
-  const { c, shown } = rig("channel", { fps: 100, lead: 20 });
-  const until = now() + 80;
-  for (let task = 1; now() < until; task++) {
-    assert.equal(pump.posted.length, task, "one post a task");
-    await pump.task();
+  try {
+    const { c, shown } = rig("channel", { fps: 100, lead: 20 });
+    for (let task = 1; task <= 80; task++, clock.at++) {
+      assert.equal(pump.posted.length, task, "one post a task");
+      await pump.task();
+    }
+    c.stop();
+    assert.deepEqual(shown, [0, 1, 2, 3, 4, 5]);
+    for (const e of c.log) near(e.tick, c.t0 + e.i * c.period, `frame ${e.i}'s tick`);
+  } finally {
+    pump.restore();
+    clock.restore();
   }
-  c.stop();
-  pump.restore();
-  assert.ok(shown.length >= 5, `painted ${shown.length}`);
-  assert.deepEqual(shown, shown.map((_, k) => k));
-  for (const e of c.log) assert.ok(e.tick >= c.t0 + e.i * c.period, `frame ${e.i} ticked early`);
 });
 
 /** worker-wait: each task blocks at most one period, then posts to itself, so the event loop runs between slices. */

@@ -69,7 +69,7 @@ async function aTimedOutAskIsResumed() {
 }
 await aTimedOutAskIsResumed();
 
-/** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view may ask it once more. */
+/** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
 async function aRedialThatFailsIsLost() {
   let dials = 0;
   globalThis.fakeTransport = {
@@ -97,8 +97,8 @@ async function aRedialThatFailsIsLost() {
 }
 await aRedialThatFailsIsLost();
 
-/** Fill frames still owed when the re-dials run out are failed as lost, as an owed ask is. */
-async function aFillOwedWhenRedialsRunOutIsLost() {
+/** Wanted frames still owed when the re-dials run out are failed as lost, as an owed ask is. */
+async function aWantOwedWhenRedialsRunOutIsLost() {
   let dials = 0;
   globalThis.fakeTransport = {
     connect: async () => {
@@ -117,12 +117,12 @@ async function aFillOwedWhenRedialsRunOutIsLost() {
   await import("./downloader.js?fill-redial-fails");
   await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 20, redialMs: 1, tries: 2 } } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  await onmessage({ data: { kind: "fill", indices: [1, 2] } });
+  await onmessage({ data: { kind: "want", indices: [1, 2] } });
   for (let n = 0; n < 100 && posted.filter((m) => m.kind === "failed").length < 2; n++) await new Promise((r) => setTimeout(r, 10));
   const fs = [1, 2].map((i) => posted.find((m) => m.kind === "failed" && m.index === i));
-  check(fs.every((f) => f?.lost === true), `fill frames failed by re-dials run out are marked lost (${JSON.stringify(fs)})`);
+  check(fs.every((f) => f?.lost === true), `wanted frames failed by re-dials run out are marked lost (${JSON.stringify(fs)})`);
 }
-await aFillOwedWhenRedialsRunOutIsLost();
+await aWantOwedWhenRedialsRunOutIsLost();
 
 /** An ask and a want sent after the session closed re-dial; a dial that fails fails their frames as lost, not refused. */
 async function aCommandsOwnRedialThatFailsIsLost() {
@@ -154,6 +154,80 @@ async function aCommandsOwnRedialThatFailsIsLost() {
   }
 }
 await aCommandsOwnRedialThatFailsIsLost();
+
+/**
+ * A browser holds a dial back after failed ones, longer each time: a deadline that ends each dial unchanged never lets one
+ * start, so a server back is never reached. The deadline doubles with each dial it ends, and is its own again once one opens.
+ */
+async function aDialHeldBackPastItsDeadlineIsWaitedOut() {
+  const deadlines = [];
+  let open = null;
+  let hold = 0;
+  globalThis.fakeTransport = {
+    connect: (url, hash, { dialMs }) => {
+      deadlines.push(dialMs);
+      if (hold > dialMs) return new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error("held"), { name: "DialTimeoutError" })), dialMs));
+      open = { closed: null };
+      const s = open;
+      return Promise.resolve({
+        requestFrame: (i) => (s.closed ? Promise.reject(new Error("session closed")) : Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} })),
+        stats: () => ({ closed: s.closed, lastByteAt: 0 }),
+        fillFrames() {},
+        endStream: async () => {},
+        close() { s.closed = "closed"; },
+      });
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // held-back`;
+  posted.length = 0;
+  await import("./downloader.js?held-back");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2, dialMs: 5 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  open.closed = "the server went";
+  hold = 30;
+  posted.length = 0;
+  // The view's retry: each lost ask asked again, as a slice shown lossless is (client/view/controller.js).
+  for (let n = 0; n < 12 && !posted.some((m) => m.kind === "frame"); n++) {
+    await onmessage({ data: { kind: "ask", index: 3 } });
+    for (let t = 0; t < 20 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); t++) await new Promise((r) => setTimeout(r, 5));
+    posted.splice(0, posted.length, ...posted.filter((m) => m.kind !== "failed"));
+  }
+  check(posted.some((m) => m.kind === "frame" && m.index === 3), `a dial held back 30 ms past a 5 ms deadline is waited out (deadlines ${deadlines})`);
+  open.closed = "the server went again";
+  hold = 0;
+  deadlines.length = 0;
+  await onmessage({ data: { kind: "ask", index: 4 } });
+  check(deadlines[0] === 5, `the deadline is its own again once a dial opens (${deadlines})`);
+}
+await aDialHeldBackPastItsDeadlineIsWaitedOut();
+
+/** Only a dial the deadline ended lengthens the next one, up to 120 s: a refused dial leaves it as it was. */
+async function onlyATimedOutDialLengthensTheNextUpToItsCap() {
+  const deadlines = [];
+  let error = "WebTransportError";
+  globalThis.fakeTransport = {
+    connect: (url, hash, { dialMs }) => {
+      deadlines.push(dialMs);
+      if (deadlines.length === 1) return Promise.resolve({ requestFrame: () => new Promise(() => {}), stats: () => ({ closed: "the server went", lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} });
+      return Promise.reject(Object.assign(new Error("no dial"), { name: error }));
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // dial-cap`;
+  await import("./downloader.js?dial-cap");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2, dialMs: 5000 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const ask = async (n) => {
+    for (let k = 0; k < n; k++) await onmessage({ data: { kind: "ask", index: k } });
+  };
+  await ask(3);
+  check(deadlines.slice(1).every((d) => d === 5000), `refused dials leave the deadline at 5000 ms (${deadlines})`);
+  deadlines.length = 0;
+  error = "DialTimeoutError";
+  await ask(8);
+  check([...new Set(deadlines)].join() === "5000,10000,20000,40000,80000,120000", `each timed-out dial doubles the next deadline (${deadlines})`);
+  check(Math.max(...deadlines) === 120_000 && deadlines.at(-1) === 120_000, `the deadline stops at 120 000 ms (${deadlines})`);
+}
+await onlyATimedOutDialLengthensTheNextUpToItsCap();
 
 /** A transport whose fill and asks the test feeds by hand. */
 function handFed() {
@@ -188,8 +262,8 @@ function handDecoders() {
     }
     finish() {
       const m = this.decoding.shift();
-      this.toConsumer.postMessage({ kind: "frame", index: m.index, gen: m.gen, pixels: new Uint8Array(1), stamps: m.stamps });
-      this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
+      this.toConsumer.postMessage({ kind: "frame", index: m.index, pixels: new Uint8Array(1), stamps: m.stamps });
+      this.onmessage({ data: { kind: "done", index: m.index } });
       return m;
     }
     crash() {
@@ -217,7 +291,7 @@ async function startOnNeed() {
   await onmessage({ data: { kind: "start", config: { startOnNeed: true, decoders: 3, perDecoder: 2, transport, decoderWorker: "x", survival: false } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
   check(made.length === 1, `it starts ${made.length} decoders, not 1`);
-  await onmessage({ data: { kind: "fill", indices: [...Array(16).keys()] } });
+  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
   const busy = () => made.map((w) => w.decoding.length);
   fed.fill(frame(0));
   fed.fill(frame(1));
@@ -262,7 +336,7 @@ async function lossWorld(name, survival = false) {
   await import(`./downloader.js?${name}`);
   await onmessage({ data: { kind: "start", config: { decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   posted.length = 0;
   return { fed, made, failed: () => posted.filter((m) => m.kind === "failed") };
 }
@@ -293,7 +367,7 @@ async function anUnreadDeliveryIsRecovered() {
   await settle();
   const first = made[0].finish();
   const second = made[0].finish();
-  await onmessage({ data: { kind: "ack", index: first.index, gen: first.gen } });
+  await onmessage({ data: { kind: "ack", index: first.index } });
   await onmessage({ data: { kind: "undelivered", decoder: 0 } });
   await settle();
   check(made[0].terminated && made.length === 2, `the decoder is replaced (${made.length} made)`);
@@ -398,10 +472,10 @@ async function aDeliveredFrameIsNotFailed() {
   const got = [];
   const failures = [];
   const c = await DownloaderClient.connect("https://x.invalid/", "ab", {
-    worker: "downloader", decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival: false,
+    port: new Worker("downloader"), decoders: 1, perDecoder: 2, askDepth: 1, transport, decoderWorker: "x", survival: false,
     onFrame: (f) => got.push(f.frameIndex), onError: (f) => failures.push(f),
   });
-  c.fill([0, 1]);
+  c.want([0, 1]);
   await settle();
   fed.fill(frame(0));
   fed.fill(frame(1));
@@ -422,36 +496,6 @@ async function aDeliveredFrameIsNotFailed() {
   globalThis.postMessage = (m) => posted.push(m);
 }
 await aDeliveredFrameIsNotFailed();
-
-/** A frame asked, cancelled before it arrives and asked again reaches the new ask: the session still owes the first, and refuses a second. */
-async function anAskAgainAfterACancelIsServed() {
-  const owed = new Map();
-  globalThis.fakeTransport = {
-    connect: async () => ({
-      requestFrame: async (i) => {
-        if (owed.has(i)) throw new Error(`frame ${i} already requested`);
-        return new Promise((resolve) => owed.set(i, (f) => (owed.delete(i), resolve(f))));
-      },
-      stats: () => ({ closed: null, lastByteAt: performance.now() }),
-      fillFrames() {},
-      endStream: async () => {},
-      close() {},
-    }),
-  };
-  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // again`;
-  await import("./downloader.js?again");
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: false } } });
-  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  posted.length = 0;
-  await onmessage({ data: { kind: "ask", index: 5 } });
-  await onmessage({ data: { kind: "cancel" } });
-  await onmessage({ data: { kind: "ask", index: 5 } });
-  owed.get(5)?.(frame(5));
-  await settle();
-  check(!posted.some((m) => m.kind === "failed"), `asked again after a cancel, it is not refused (${posted.find((m) => m.kind === "failed")?.reason})`);
-  check(posted.some((m) => m.kind === "frame" && m.index === 5 && m.gen === 1), `the new generation gets frame 5 (${posted.map((m) => `${m.kind} ${m.index ?? ""} ${m.gen}`).join(", ")})`);
-}
-await anAskAgainAfterACancelIsServed();
 
 /** After an ask during a fill, the remainder is re-issued exactly once, on the asked frame's head: not before it, not again when the ask lands. */
 async function theRemainderIsReissuedOnce() {
@@ -477,7 +521,7 @@ async function theRemainderIsReissuedOnce() {
     const config = { decode: false, decoders: 0, transport, survival: false };
     await onmessage({ data: { kind: "start", config } });
     await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-    await onmessage({ data: { kind: "fill", indices: [...Array(8).keys()] } });
+    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
     for (const i of [0, 1, 2]) onFrame(frame(i));
     await onmessage({ data: { kind: "ask", index: 7 } });
     await settle();
@@ -576,8 +620,8 @@ async function aWantArrivesInItsOrder() {
 await aWantArrivesInItsOrder();
 
 /**
- * A want replaced while its run is decoding and in flight: no index is dispatched to a decoder twice or in a new
- * generation, no frame the run delivered is asked again, and nothing is cancelled or failed.
+ * A want replaced while its run is decoding and in flight: no index is dispatched to a decoder twice, no frame the run
+ * delivered is asked again, and nothing fails.
  */
 async function aReplacedWantKeepsWhatIsOwed() {
   const dispatched = new Map();
@@ -591,7 +635,7 @@ async function aReplacedWantKeepsWhatIsOwed() {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
       if (m.kind === "decode") {
         this.decoding.push(m);
-        dispatched.set(m.index, [...(dispatched.get(m.index) ?? []), m.gen]);
+        dispatched.set(m.index, (dispatched.get(m.index) ?? 0) + 1);
       }
     }
     terminate() {}
@@ -617,15 +661,15 @@ async function aReplacedWantKeepsWhatIsOwed() {
       const m = d.decoding.shift();
       if (!m) continue;
       busy = true;
-      d.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
-      await onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } });
+      d.onmessage({ data: { kind: "done", index: m.index } });
+      await onmessage({ data: { kind: "ack", index: m.index } });
     }
     await settle();
   }
-  const once = [...ten, 10].every((i) => dispatched.get(i)?.join() === "0");
-  check(once, `each index dispatched once, in generation 0 (${JSON.stringify(Object.fromEntries(dispatched))})`);
+  const once = [...ten, 10].every((i) => dispatched.get(i) === 1);
+  check(once, `each index dispatched once (${JSON.stringify(Object.fromEntries(dispatched))})`);
   check(JSON.stringify(w.fills) === "[[0,9]]" && w.asks.every((i) => i > 5), `the run once, and no frame it delivered asked again (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
-  check(!posted.some((m) => m.kind === "cancelled" || m.kind === "failed"), `nothing cancelled or failed (${posted.map((m) => m.kind)})`);
+  check(!posted.some((m) => m.kind === "failed"), `nothing failed (${posted.map((m) => m.kind)})`);
 }
 await aReplacedWantKeepsWhatIsOwed();
 
@@ -805,7 +849,7 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
     terminate() {}
   };
   const w = await wantWorld("ask-in-fill", { decoders: 2, perDecoder: 8, decoderWorker: "x" });
-  await onmessage({ data: { kind: "fill", indices: [...Array(10).keys()] } });
+  await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
   const run = w.onFill;
   for (const i of [0, 1, 2]) run(frame(i));
   await onmessage({ data: { kind: "ask", index: 5 } });
@@ -824,7 +868,6 @@ await aFrameAskedDuringAFillIsDecodedOnce();
  */
 async function aRestIsJoinedToItsPrefix() {
   const decoded = new Map();
-  let gen;
   globalThis.Worker = class {
     postMessage(sent, transfer) {
       // As a worker's port does: the bytes move, the sender's copy detached.
@@ -832,14 +875,13 @@ async function aRestIsJoinedToItsPrefix() {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
       if (m.kind === "decode") {
         decoded.set(m.index, [...m.bytes].join());
-        gen = m.gen;
-        queueMicrotask(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+        queueMicrotask(() => this.onmessage({ data: { kind: "done", index: m.index } }));
       }
     }
     terminate() {}
   };
   const w = await wantWorld("levels", { decoders: 1, perDecoder: 8, decoderWorker: "x", levels: { frames: 3, level: 1 } });
-  await onmessage({ data: { kind: "fill", indices: [...Array(6).keys()] } });
+  await onmessage({ data: { kind: "want", indices: [...Array(6).keys()] } });
   const piece = (i, ...bytes) => ({ frameIndex: i, bytes: Uint8Array.from(bytes), timing: {} });
   // Frame 1's rest lands before its prefix, as a re-ask after a loss can make it.
   for (const f of [piece(0, 10, 11), piece(2, 30), piece(3, 12, 13), piece(4, 22), piece(1, 20, 21), piece(5, 31, 32)]) w.onFill(f);
@@ -847,13 +889,133 @@ async function aRestIsJoinedToItsPrefix() {
   const got = [0, 1, 2, 3, 4, 5].map((i) => decoded.get(i)).join(" | ");
   check(got === "10,11 | 20,21 | 30 | 10,11,12,13 | 20,21,22 | 30,31,32", `prefixes alone, each rest after its prefix (${got})`);
   decoded.clear();
-  await onmessage({ data: { kind: "ack", index: 4, gen } });
+  await onmessage({ data: { kind: "ack", index: 4 } });
   await onmessage({ data: { kind: "ask", index: 4 } });
-  w.owed.shift()?.();
+  while (w.owed.length) w.owed.shift()();
   for (let k = 0; k < 4; k++) await settle();
   check(decoded.get(4) === "20,21,0,0,0,0", `a rest asked again is joined to the kept prefix (${decoded.get(4)})`);
 }
 await aRestIsJoinedToItsPrefix();
+
+/**
+ * Ranked streams let a fill frame overtake the one before it: frame 3 is in hand while frame 2 is still on the wire
+ * when a jump's ask ends the run. Frame 2 still lands, as the server finishes every stream it wrote; neither frame fails,
+ * and the group reaches the decoder in order. On one stream (2 before 3) nothing fails either way.
+ */
+async function aFrameOvertakenWhenTheRunEndsStillDecodes() {
+  for (const order of [[0, 1, 3], [0, 1, 2, 3]]) {
+    const dispatched = [];
+    globalThis.Worker = class {
+      postMessage(m) {
+        if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+        if (m.kind === "decode") {
+          dispatched.push(m.index);
+          setTimeout(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+        }
+      }
+      terminate() {}
+    };
+    const w = await wantWorld(`overtaken-${order.length}`, { decoders: 1, perDecoder: 8, decoderWorker: "x", groupLength: 8, frameCount: 64 });
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    const run = w.onFill;
+    for (const i of order) run(frame(i));
+    await settle();
+    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+    await w.serveOne();
+    if (!order.includes(2)) run(frame(2));
+    for (let k = 0; k < 10; k++) await settle();
+    const failed = posted.filter((m) => m.kind === "failed");
+    check(failed.length === 0, `${order}: no frame fails when the run ends (${failed.map((m) => `${m.index}: ${m.reason}`)})`);
+    check(dispatched.slice(0, 4).join() === "0,1,2,3", `${order}: frames 0-3 reach the decoder in order (${dispatched})`);
+  }
+}
+await aFrameOvertakenWhenTheRunEndsStillDecodes();
+
+/**
+ * The session is lost while frame 2, kept for frame 3 in hand, is still on the wire: the resumed session asks it again,
+ * so 2 and 3 decode, and a scroll back over 0-15 leaves every frame decoded, even on one decoder. docs/queue/DECODE-FAIL-RANKED-REVIEW.md §B1
+ */
+async function aFrameKeptForItsSuccessorIsAskedAfterAResume() {
+  for (const decoders of [1, 3]) {
+    const dispatched = [];
+    globalThis.Worker = class {
+      postMessage(m) {
+        if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+        if (m.kind === "decode") {
+          dispatched.push(m.index);
+          setTimeout(() => {
+            this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
+            onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } });
+          });
+        }
+      }
+      terminate() {}
+    };
+    const sessions = [];
+    globalThis.fakeTransport = {
+      connect: async () => {
+        const s = { closed: null, asks: [], owed: new Map(), onFill: null };
+        sessions.push(s);
+        return {
+          requestFrame: (i) => new Promise((resolve, reject) => (s.asks.push(i), s.owed.set(i, { resolve, reject }))),
+          stats: () => ({ closed: s.closed, lastByteAt: performance.now() }),
+          fillFrames: (from, to, onFrame) => (s.fills = [...(s.fills ?? []), [from, to]], (s.onFill = onFrame)),
+          endStream: async () => {},
+          releaseWireBuffer() {},
+          close() {},
+        };
+      },
+    };
+    const name = `kept-resumed-${decoders}`;
+    const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+    await import(`./downloader.js?${name}`);
+    const survival = { stallMs: 60_000, redialMs: 1, tries: 2 };
+    await onmessage({ data: { kind: "start", config: { transport, survival, decoders, perDecoder: 8, decoderWorker: "x", groupLength: 8, frameCount: 64 } } });
+    await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+    posted.length = 0;
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    const [first] = sessions;
+    for (const i of [0, 1, 3]) first.onFill(frame(i));
+    await settle();
+    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+    first.owed.get(48).resolve(frame(48));
+    await settle();
+    first.closed = { reason: "the peer went away" };
+    first.owed.get(49).reject(new Error("the session closed"));
+    for (let k = 0; k < 10 && sessions.length < 2; k++) await settle();
+    const second = sessions[1];
+    check(second?.asks.includes(2), `${decoders} decoders: the resumed session asks frame 2 again (${second?.asks})`);
+    const serve = async () => {
+      for (let k = 0; k < 40; k++) {
+        for (const s of sessions.slice(1)) for (const [i, o] of s.owed) (s.owed.delete(i), o.resolve(frame(i)));
+        const s = sessions.at(-1);
+        for (const [from, to] of s.fills?.splice(0) ?? []) for (let i = from; i <= to; i++) s.onFill(frame(i));
+        await settle();
+      }
+    };
+    await serve();
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    await serve();
+    const failed = posted.filter((m) => m.kind === "failed");
+    const decoded = new Set(dispatched);
+    const missing = [...Array(16).keys()].filter((i) => !decoded.has(i));
+    check(failed.length === 0, `${decoders} decoders: no frame fails (${failed.map((m) => `${m.index}: ${m.reason}`)})`);
+    check(missing.length === 0, `${decoders} decoders: every frame of 0-15 is decoded after the scroll back (missing ${missing})`);
+  }
+}
+await aFrameKeptForItsSuccessorIsAskedAfterAResume();
+
+/** A frame of an ended run that no later frame in hand waits on is forgotten: a later want into its group runs it again, from the keyframe. */
+async function anEndedFrameNothingWaitsOnIsAskedAgain() {
+  const w = await wantWorld("ended-forgotten", { decode: false, decoders: 0, groupLength: 8, frameCount: 64 });
+  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+  for (const i of [0, 1]) w.onFill(frame(i));
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+  while (w.owed.length) await w.serveOne();
+  await onmessage({ data: { kind: "want", indices: [...Array(14).keys()].map((k) => 2 + k) } });
+  check(JSON.stringify(w.fills) === "[[0,15],[0,15]]", `the ended frames 2-15 are in a second run (${JSON.stringify(w.fills)}, asks ${w.asks})`);
+}
+await anEndedFrameNothingWaitsOnIsAskedAgain();
 
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
@@ -887,12 +1049,12 @@ function keepingDecoders() {
     }
     finish(exact = true) {
       const m = this.decoding.shift();
-      this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen, exact } });
+      this.onmessage({ data: { kind: "done", index: m.index, exact } });
       return m;
     }
     fail() {
       const m = this.decoding.shift();
-      this.onmessage({ data: { kind: "failed", index: m.index, gen: m.gen, reason: "the stand-in's decode failed" } });
+      this.onmessage({ data: { kind: "failed", index: m.index, reason: "the stand-in's decode failed" } });
     }
     crash() {
       this.onerror({ message: "the stand-in crashed", preventDefault() {} });
@@ -918,7 +1080,7 @@ async function cacheWorld(name, root, config = {}) {
   await started;
   const atOpen = posted.splice(0).filter((m) => m.kind === "kept");
   const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
-  const ack = (m) => onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } });
+  const ack = (m) => onmessage({ data: { kind: "ack", index: m.index } });
   return { w, made, dispatched, ack, atOpen, failed: () => posted.filter((m) => m.kind === "failed") };
 }
 
@@ -955,10 +1117,10 @@ async function aKeptKeyframeIsNotAskedAgain() {
 }
 if (built) await aKeptKeyframeIsNotAskedAgain();
 
-/** A `fill` of kept frames asks nothing and dispatches each. Mutant: `addToFill` ignores the cache. */
-async function aFillOfKeptFramesAsksNothing() {
+/** A want of kept frames asks nothing and dispatches each. Mutant: `serveKept` ignores the cache. */
+async function aWantOfKeptFramesAsksNothing() {
   const { w, made, dispatched, ack } = await cacheWorld("fill", await storeHolding([0, 1, 2, 3]));
-  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   const seen = [];
   for (let k = 0; k < 4; k++) {
     await tick();
@@ -968,23 +1130,49 @@ async function aFillOfKeptFramesAsksNothing() {
   check(w.fills.length === 0 && w.asks.length === 0, `nothing asked (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
   check(seen.join() === "0,1,2,3", `each kept frame dispatched (${seen})`);
 }
-if (built) await aFillOfKeptFramesAsksNothing();
+if (built) await aWantOfKeptFramesAsksNothing();
+
+/**
+ * At G = 8, a want from frame 3 that a decoder had taken on, run only after that decoder is lost, restarts the group
+ * from its keyframe: frames 0-2, kept, are read from the cache and the run asks 3-7 alone. Mutant: `addToFill` ignores
+ * the cache.
+ */
+async function aGroupRestartedReadsItsKeptFrames() {
+  const { w, made, ack } = await cacheWorld("restart", standInRoot(), { groupLength: 8, frameCount: 16, decoders: 2, perDecoder: 8, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await tick();
+  for (const i of [0, 1, 2]) w.onFill(frame(i));
+  await tick();
+  for (let k = 0; k < 3; k++) await ack(made[0].finish());
+  await onmessage({ data: { kind: "want", indices: [8] } });
+  await tick();
+  // Frame 8's ask stays owed, so the want from 3, taken on by decoder 0, is not run yet.
+  await onmessage({ data: { kind: "want", indices: [3] } });
+  await tick();
+  made[0].crash();
+  await tick();
+  await w.serveOne();
+  await tick();
+  check(JSON.stringify(w.fills) === "[[0,7],[3,7]]", `the run after the loss asks 3-7 alone (runs ${JSON.stringify(w.fills)})`);
+  check(made[1].decoding.map((m) => m.index).join() === "0,1,2", `0-2 read from the cache and dispatched (${made[1].decoding.map((m) => m.index)})`);
+}
+if (built) await aGroupRestartedReadsItsKeptFrames();
 
 /**
  * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
  * predecessor was acknowledged fails by name and is not asked. Mutant: `again()` always asks.
  */
 async function aLostDecoderRedispatchesItsCopy() {
-  const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2 });
-  await onmessage({ data: { kind: "fill", indices: [0, 1] } });
+  const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
   one.w.onFill(frame(0));
   one.w.onFill(frame(1));
   await tick();
   one.made[0].crash();
   await tick();
   check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
-  const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8 });
-  await onmessage({ data: { kind: "fill", indices: [0] } });
+  const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0] } });
   g.w.onFill(frame(0));
   g.w.onFill(frame(1));
   await tick();
@@ -1003,7 +1191,7 @@ if (built) await aLostDecoderRedispatchesItsCopy();
 async function whatIsKept() {
   const root = standInRoot();
   const { w, made, ack } = await cacheWorld("kept", root, { perDecoder: 4 });
-  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   for (const i of [0, 1, 2, 3]) w.onFill(frame(i));
   await tick();
   await ack(made[0].finish(true));
@@ -1030,7 +1218,7 @@ if (built) await whatIsKept();
 async function writesWaitForTheFill() {
   const root = standInRoot();
   const { w, made, ack } = await cacheWorld("quiet", root);
-  await onmessage({ data: { kind: "fill", indices: [0, 1, 2, 3] } });
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   w.onFill(frame(0));
   w.onFill(frame(1));
   await tick();
@@ -1072,8 +1260,8 @@ async function aSecondAskOfAKeptFrameAsksNothing() {
 if (built) await aSecondAskOfAKeptFrameAsksNothing();
 
 /**
- * Test 11: a want repeated while a read is in flight asks nothing, and a read that resolves after a `cancel` queues
- * nothing. Mutant: no `reading` state (the record made when the read resolves).
+ * Test 11: a want repeated while a read is in flight asks nothing. Mutant: no `reading` state (the record made when
+ * the read resolves).
  */
 async function aReadInFlightIsOwned() {
   const root = await storeHolding([0]);
@@ -1086,10 +1274,9 @@ async function aReadInFlightIsOwned() {
   await onmessage({ data: { kind: "want", indices: [0] } });
   await tick();
   check(w.asks.length === 0 && w.fills.length === 0, `frame 0, being read, is not asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
-  await onmessage({ data: { kind: "cancel" } });
   gate.resolve();
   await tick();
-  check(dispatched().length === 0, `the read resolved after the cancel queues nothing (${dispatched()})`);
+  check(dispatched().join() === "0", `the read, resolved, is dispatched once (${dispatched()})`);
 }
 if (built) await aReadInFlightIsOwned();
 
@@ -1112,8 +1299,8 @@ if (built) await theOpeningRunAsksNothingKept();
 async function theConsumerHearsWhatIsKept() {
   const reopen = await cacheWorld("strip-open", await storeHolding([0, 2]));
   check(reopen.atOpen.length === 1 && reopen.atOpen[0].indices.sort().join() === "0,2", `kept at the open (${JSON.stringify(reopen.atOpen)})`);
-  const { w, made, ack } = await cacheWorld("strip-write", standInRoot());
-  await onmessage({ data: { kind: "fill", indices: [7] } });
+  const { w, made, ack } = await cacheWorld("strip-write", standInRoot(), { askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [7] } });
   w.onFill(frame(7));
   await tick();
   ack(made[0].finish());
@@ -1137,7 +1324,7 @@ const cachedAhead = () => posted.filter((m) => m.kind === "cached" && m.ahead).m
 
 /** A series of 40 single frames wanted from 0, its first 10 decoded, the opening run's 10 frames 2 s apart: G·T is five frames. */
 async function keepAheadWorld(name, root = standInRoot(), { decodeFirst = 10, ...config } = {}) {
-  const world = await cacheWorld(name, root, { keepAhead: true, perDecoder: 10, ...config });
+  const world = await cacheWorld(name, root, { keepMs: 10_000, perDecoder: 10, ...config });
   performance.now = () => clock;
   await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst } });
   for (let i = 0; i < decodeFirst; i++) {
@@ -1167,6 +1354,21 @@ async function theKeepPartIsKeptAGroupARun() {
   performance.now = realNow;
 }
 if (built) await theKeepPartIsKeptAGroupARun();
+
+/** Test K7: under `keepMs` Infinity, the whole series preset, the keep part runs past G·T to the series' end, still one frame a run and kept. Mutant: the G·T bound kept. */
+async function theWholeSeriesKeepsToTheEnd() {
+  const { w, dispatched } = await keepAheadWorld("keep-whole", standInRoot(), { keepMs: Infinity });
+  for (let i = 10; i < 40; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(w.fills.length === 31 && w.fills.at(-1).join() === "39,39", `one run a frame to frame 39 (${ranges(w.fills)})`);
+  check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
+  check(cachedAhead().length === 30, `frames 10-39 kept (${cachedAhead()})`);
+  performance.now = realNow;
+}
+if (built) await theWholeSeriesKeepsToTheEnd();
 
 /** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
 async function theKeepPartAsksAWholeGroupARun() {
@@ -1258,7 +1460,7 @@ async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
   const MiB = 2 ** 20;
   const sized = (i) => ({ frameIndex: i, bytes: new Uint8Array(i === 21 ? 40 * MiB : 20 * MiB), timing: {} });
   const refused = { getDirectoryHandle: async () => { throw new DOMException("refused", "SecurityError"); } };
-  const { w } = await cacheWorld("keep-full", refused, { keepAhead: true, perDecoder: 10 });
+  const { w } = await cacheWorld("keep-full", refused, { keepMs: 10_000, perDecoder: 10 });
   performance.now = () => clock;
   await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
   for (let i = 0; i < 22; i++) {
@@ -1349,8 +1551,8 @@ async function aPrefixFromTheCacheJoinsItsRest() {
   for (const restFirst of [true, false]) {
     const root = standInRoot();
     await (await openCache(series, { root: async () => root })).write(0, Uint8Array.from([10, 11]));
-    const { w, made } = await cacheWorld(`level-${restFirst}`, root, { perDecoder: 4, levels: { frames: 1, level: 1 } });
-    await onmessage({ data: { kind: "fill", indices: [0, 1] } });
+    const { w, made } = await cacheWorld(`level-${restFirst}`, root, { perDecoder: 4, askDepth: 1, levels: { frames: 1, level: 1 } });
+    await onmessage({ data: { kind: "want", indices: [0, 1] } });
     const rest = { frameIndex: 1, bytes: Uint8Array.from([12, 13]), timing: {} };
     if (restFirst) w.onFill(rest);
     await tick();
@@ -1545,5 +1747,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, start on need, lost decodes, an ask again after a cancel, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and fill not asked, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
 process.exit(failed ? 1 : 0);

@@ -114,6 +114,10 @@ transport origin as `wss:` too: Chromium refused `wss://h:p/` under `connect-src
 1.63 build). `crafted.mjs` holds it: under the web image's own policy, `?client=ws` opens one WebSocket to the
 transport file's URL and dials no QUIC, and a plain link fetches no WebSocket bundle; `?client=rust` is refused by
 name; four mutants killed there, a fifth by `product_test.sh` (`--product` without the WebSocket bundle), and `dev-server.test.py` fails the dev host's policy without `wss:`. The race (`race-session.js`) stays the contract's and the lab's.
+Where a proxy fronts the WebSocket, the transport file's **`ws_url`** names it apart, and the `ws` client dials that instead,
+on the first dial and on each re-dial that reads the file again (row WS-NGINX-443, 2026-12-07: the published deploy's nginx on
+443, [`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443); the dispatch rig's restart check and the gate's deploy
+job hold it, each mutated.
 
 *Decided since, not on this branch (noted 2026-11-14):* the owner judged on 2026-10-19 that which code the page runs
 is a fact about the page, decided when it is rendered, not by the transport server at runtime. So the page's HTML
@@ -339,8 +343,7 @@ short length and passes; only its pixels would say, and the per-frame hash is wh
 stream cut inside the 4 bytes of the index cannot name a frame and is not reported.
 
 Contract: `aTruncatedFrameIsAFailure` — every implementation and the downloader rig — and
-`aTruncatedFrameIsAFailureNotAFrame` in `dispatch-rig.ts`, which adds the generation the consumer
-sees.
+`aTruncatedFrameIsAFailureNotAFrame` in `dispatch-rig.ts`, which adds what the consumer sees.
 
 ## What a browser can receive
 

@@ -32,8 +32,15 @@ globalThis.fetch = async (input, init) => {
 };
 
 const WASM = new URL("../../transport/wasm/session-adapter.js", import.meta.url).href;
-export const TransportSession =
-  query.get("client") === "wasm" ? (await import(WASM)).TransportSession : OverTs;
+const Session: typeof OverTs = query.get("client") === "wasm" ? (await import(WASM)).TransportSession : OverTs;
+/** The latest dial's `wsUrl` option, which only the WebSocket client reads. */
+let wsUrl: string | undefined;
+export const TransportSession = {
+  connect: (url: string, hash: string, options: Parameters<typeof OverTs.connect>[2]) => {
+    wsUrl = options?.wsUrl;
+    return Session.connect(url, hash, options);
+  },
+};
 
 type Command = { id: number; cmd: string; args: unknown[] };
 
@@ -46,6 +53,7 @@ function run(cmd: string, args: unknown[]): unknown {
   if (cmd === "hangDials") return void (FakeTransport.hangNext = args[0] as number);
   if (cmd === "openAfterMs") return void (FakeTransport.openAfterMs = args[0] as number);
   if (cmd === "pin") return void (FakeTransport.pin = args[0] as string);
+  if (cmd === "dialWsUrl") return wsUrl ?? null;
   if (cmd === "setTransportFile")
     return void (transportFile = { url: args[0] as string, body: args[1], missing: (args[2] as number) ?? 0 });
   if (!t) throw new Error(`${cmd}: nothing has dialled yet`);

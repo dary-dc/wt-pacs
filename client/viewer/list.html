@@ -9,9 +9,28 @@
   body { margin: 1em; background: #000; color: #ddd; font: 15px/1.6 system-ui, sans-serif; }
   a { color: #8cf; }
   td { padding: 0.2em 1em 0.2em 0; }
+  #extras { margin: 0 0 1em; color: #999; }
+  #extras label { display: inline-block; margin: 0 1em 4px 0; padding: 8px 0; color: #ddd; }
+  #extras input { width: 1.2em; height: 1.2em; margin: 0 0.4em 0 0; vertical-align: -0.2em; }
+  @media (max-width: 40em) {
+    body { margin: 0.75em; }
+    tbody, tr { display: block; }
+    tr { padding: 0.75em 0; border-top: 1px solid #333; }
+    tr:first-child { border-top: 0; }
+    td { display: inline; padding-right: 0.75em; color: #999; overflow-wrap: anywhere; }
+    td:first-child { display: block; color: #fff; font-weight: 600; }
+    td:first-child a { display: inline-block; padding: 0.7em 0; }
+    td:has(a + a) { display: block; padding: 0; font-size: 0; /* hides the dots between the links */ }
+    td:empty { display: none; }
+    td:has(a + a) a { display: inline-block; margin: 6px 8px 2px 0; padding: 9px 0.7em; border: 1px solid #468; border-radius: 0.4em; font-size: 14px; text-decoration: none; }
+  }
 </style>
 </head>
 <body>
+<form id="extras" autocomplete="off" hidden>Show over the picture:<br>
+<label><input type="checkbox" name="strip" value="1">what is loaded</label>
+<label><input type="checkbox" name="metrics" value="1">live numbers</label>
+<label><input type="checkbox" name="overlay" value="1">about the slice</label></form>
 <table><tbody id="series"><tr><td>loading…</td></tr></tbody></table>
 <script type="module" src="/client/viewer/list.js"></script>
 </body>

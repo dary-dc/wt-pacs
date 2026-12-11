@@ -1,6 +1,9 @@
 // node client/viewer/list.test.mjs — the list at `/` of a host of several series: one row a study, a link for each way it opens.
 import assert from "node:assert/strict";
-import { rowsOf } from "./list.js";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { codeOf, rowsOf, dialPort } from "./list.js";
 
 const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
   digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
@@ -52,5 +55,72 @@ assert.deepEqual(rows({ b1: { ...exact, sourceFingerprint: "aaaaaaaaaaaaaaaa" },
 
 /** A row without width, height or modality leaves those cells empty. */
 assert.deepEqual(rows({ s: { frameCount: 3 } })[0].about, ["", "3 frames", ""]);
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
+const read = (u) => fs.readFileSync(path.join(ROOT, u), "utf8");
+
+/** Every file of the viewer's code: from the page's scripts, each static import, dynamic import and worker or asset URL, transitively. */
+function viewerGraph() {
+  const found = new Set();
+  const next = ["/client/viewer/head.js", "/client/viewer/viewer.js"];
+  const refs = [/\bfrom\s+"([^"]+)"/g, /\bimport\(\s*"([^"]+)"/g, /new URL\(\s*"([^"]+)",\s*import\.meta\.url/g, /importer\(\s*"([^"]+)"/g, /\? "(\.\/[\w-]+\.js)" : "(\.\/[\w-]+\.js)"/g];
+  while (next.length) {
+    const f = next.shift();
+    if (!f.startsWith("/client/")) continue;
+    if (found.has(f) || !f.endsWith(".js")) found.add(f);
+    else {
+      found.add(f);
+      for (const rx of refs) for (const m of read(f).matchAll(rx)) for (const u of m.slice(1)) next.push(u.startsWith("/") ? u : path.posix.join(path.posix.dirname(f), u));
+    }
+  }
+  return found;
+}
+
+/** What head.js links for one series' metadata, run as the page runs it. */
+function headLinks(meta) {
+  const links = [];
+  const document = { head: { append: (l) => links.push(l.href) }, createElement: () => ({}) };
+  const fetch = async (u) => ({ ok: true, json: async () => (u.endsWith("metadata") ? meta : {}) });
+  vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URLSearchParams, Promise });
+  return new Promise((r) => setTimeout(() => r(links), 10));
+}
+
+/** The list fetches every file of the viewer's code but the strip's (opened by a lab setting) and the probe's reference (on a request), and nothing it does not serve. */
+const code = new Set(codeOf([exact, view(8)]));
+const graph = [...viewerGraph()].filter((f) => !["/client/viewer/strip.js", "/client/paint/reference.js"].includes(f));
+assert.deepEqual(graph.filter((f) => !code.has(f)), []);
+for (const f of code) assert.ok(fs.existsSync(path.join(ROOT, f)) || f.includes("/ts/dist/"), f);
+
+/** The page's own preloads, the TS client among them, are in the list's; none names a series' JSON, which head.js fetches by the page's id. */
+const preloads = [...read("client/viewer/index.html").matchAll(/<link rel="(?:module)?preload" href="([^"]+)"/g)].map((m) => m[1]);
+assert.deepEqual(preloads.filter((f) => !code.has(f)), []);
+
+/** The decoder manifest is preloaded as the page's `fetch()` asks it, with `crossorigin`, else that fetch asks again: docs/client/evidence/manifest-preload.md */
+assert.match(read("client/viewer/index.html"), /<link rel="preload" href="\/client\/decode\/wasm\/build\/manifest\.sha256" as="fetch" crossorigin>/);
+
+/** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not. */
+for (const meta of [view(8), exact, undigested]) {
+  const linked = (await headLinks(meta)).filter((f) => f.startsWith("/client/decode/"));
+  assert.deepEqual(linked.filter((f) => !codeOf([meta]).includes(f)), []);
+  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f)), []);
+}
+
+/** Where the host's transport is trusted, each AV1 view's link dials at once (viewer/dial-link.js); the exact series' and the preview's never do. */
+const dialling = "port=4433&n=50&size=2560x3328&bits=10&lossy=8.8.10&fp=0123456789abcdef";
+assert.deepEqual(rowsOf(["b1", "b1-level", "b1-q8-g8"], [exact, level, view(8)], 4433)[0].ways.map((w) => w.href), [
+  `/?series=b1-q8-g8&${dialling}`, "/?series=b1-q8-g8&delivery=exact", "/?series=b1-q8-g8&delivery=level",
+]);
+assert.deepEqual(rowsOf(["b1-q8-g8", "s"], [view(8, 8, "gone"), exact], 4433).map((r) => r.href), [`/?series=b1-q8-g8&${dialling}`, "/?series=s"]);
+
+/** The port is the transport's only where it is the page's own host and no certificate is pinned: the development host's, pinned, gives none. */
+assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "" }, "h.example"), 4433);
+assert.equal(dialPort({ wt_url: "https://h.example/id/6231" }, "h.example"), 443);
+assert.equal(dialPort({ wt_url: "https://127.0.0.1:4433/", cert_sha256: "ab".repeat(32) }, "127.0.0.1"), undefined);
+assert.equal(dialPort({ wt_url: "https://other.example:4433/", cert_sha256: "" }, "h.example"), undefined);
+assert.equal(dialPort({ wt_url: "not a url" }, "h.example"), undefined);
+
+/** A transport naming any client but the TypeScript one gives no port: a dialling page loads that client before the file lands (viewer/head.js). */
+assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "", client: "ts" }, "h.example"), 4433);
+for (const client of ["wasm", "ws", ""]) assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "", client }, "h.example"), undefined, client);
 
 console.log("list: ok");

@@ -80,6 +80,13 @@ run 1 bash deploy/seccomp-uring.sh --check
 step "deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed"
 run 1 "$PYTHON" deploy/server_notices.py --check
 
+step "deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks"
+if cargo audit --version >/dev/null 2>&1; then
+  run 40 "$PYTHON" scripts/dep_audit.py
+else
+  skip "the dependency audit (cargo install cargo-audit --locked)"
+fi
+
 step "deploy: every module the web image's files name is in it"
 run 1 sh deploy/web-files_test.sh
 
@@ -116,16 +123,21 @@ run 1 node client/paint/voi.test.mjs
 run 1 node client/view/controller.test.mjs
 run 1 node client/view/window.test.mjs
 run 1 node client/viewer/list.test.mjs
+run 1 node client/viewer/dial-link.test.mjs
 run 1 node client/viewer/pair.test.mjs
 run 1 node client/viewer/pair-source.test.mjs
+run 1 node client/viewer/fullscreen.test.mjs
+run 1 node scripts/pair-check.test.mjs
 run 1 node client/viewer/screen.test.mjs
 run 1 node client/viewer/strip.test.mjs
 run 1 node client/viewer/slider.test.mjs
 run 1 node client/viewer/touch.test.mjs
 run 1 node client/viewer/visit-report.test.mjs
+run 1 node client/viewer/viewer-names.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs
+run 1 node client/view/presets.test.mjs
 run 1 node client/view/clock.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs
@@ -150,6 +162,8 @@ if [[ $browser -eq 1 ]]; then
   run 1 bash scripts/av1-webcodecs-check_test.sh
   step "client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)"
   run 1 node client/viewer/crafted.mjs
+  step "client: a dialling link whose port went stale refused by name once the transport file lands (headless Chromium)"
+  run 2 node lab/page-open/stale-port.mjs
   step "client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)"
   run 6 node client/paint/settle-check.mjs
   step "client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)"
@@ -236,16 +250,41 @@ run 1 "$PYTHON" lab/phone/link_test.py
 run 1 "$PYTHON" lab/phone/fill_test.py
 run 1 node lab/viewer/trace.test.mjs
 
-step "lab: the device kit's plan, bundle reader, collector and server start; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check"
+run 1 python3 lab/net-client/scrub_test.py
+run 1 python3 lab/net-client/assign_test.py
+step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
+run 1 python3 lab/host/runner_test.py
+run 1 python3 lab/host/arms_test.py
+run 1 python3 lab/host/ceiling_test.py
+
+step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
+as=()
+[[ $(id -u) == 0 ]] || as=(sudo -n)
+if "${as[@]}" bash lab/host/egress-profile_test.sh --can-run 2>/dev/null; then
+  run 1 "${as[@]}" bash lab/host/egress-profile_test.sh
+else
+  skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
+fi
+
+step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
+run 1 sh deploy/renew_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
 run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
 
 step "lab: the AV1 fetch refuses a lossy source its set does not mark"
 run 1 python3 lab/av1/provenance_test.py
+
+step "lab: the AV1 fetch writes the frame rate its source states"
+if "$PYTHON" -c "import pydicom, numpy" 2>/dev/null && command -v ffmpeg >/dev/null; then
+  run 1 "$PYTHON" lab/av1/fetch_data_test.py
+else
+  skip "the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg"
+fi
 
 step "lab: row 258's verdict rule"
 run 1 python3 lab/scripts/exec_gap_summary_test.py
@@ -299,6 +338,8 @@ step "lab: the server's lab features — the frame cache compiles, cubic-classif
 run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
 run 1 cargo test -p series-server --features lab-classify --quiet -- classify
 run 1 cargo test -p series-server --features lab-levers --quiet
+# The image workflow's lab tag, its features read from image.yml: lab/host/arms.sh's flags parse on that server.
+run 1 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever
 
 step "perf: counts, not clocks — the client's asks, the server's disk reads and the bytes, against scripts/perf_counts.baseline"
 if command -v strace >/dev/null; then

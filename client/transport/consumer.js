@@ -10,6 +10,35 @@ export const CLOSE_DEADLINE_MS = 1_000;
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
 const CODECS = ["htj2k", "av1"];
 
+/** Every key the downloader's start reads, with its unit; `configOf` refuses any other by name. docs/design/api-v0.md §5 */
+export const PRODUCT_KEYS = {
+  transport: "URL of the TransportSession module",
+  transportFile: "absolute URL of the series' transport file, re-read before a re-dial",
+  wsUrl: "URL of the WebSocket fallback",
+  decoder: "the decoder's own options, handed to each decoder whole",
+  decoders: "decoder workers",
+  perDecoder: "frames outstanding on one decoder",
+  askDepth: "frames of a want asked at once",
+  digests: "xxh3-64 hex per frame index, null where a frame has none",
+  groupLength: "frames per coded group",
+  frameCount: "frames in the series",
+  levels: "a level series' layout, `frames` its level pictures",
+  cache: "the series' cache key and identity, or false",
+  keepMs: "ms of the link's goodput kept coded past the decoded frames; Infinity to the series' end",
+  want: "frame indices, the first want",
+  decodeFirst: "frames of `want` decoded, the rest kept coded",
+};
+/** The lab's, from its pages and the viewer's `?opts` (lab/viewer/levers.js), which the deployed host refuses. */
+export const LAB_KEYS = {
+  decode: "false: frames delivered coded",
+  survival: "false, or deadlines in ms and a re-dial count",
+  readMin: "bytes",
+  startOnNeed: "boolean",
+  recycleAtBytes: "bytes",
+  decoderWorker: "URL of a worker in place of decode/decoder.js",
+  pixels: '"shared"',
+};
+
 export class DownloaderClient {
   #worker;
   #waiters = new Map();
@@ -20,9 +49,6 @@ export class DownloaderClient {
   #resolveReady;
   #rejectReady;
   #started = false;
-  /** The page's copy of the downloader's generation: both step on `cancel`, and messages are ordered. */
-  #gen = 0;
-  #cancels = [];
   #metrics = [];
   #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
@@ -30,43 +56,37 @@ export class DownloaderClient {
   #recycledAt = [];
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
-  #triggers = new AbortController();
   #ending = null;
   /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
   #exact = {};
   /** Frames delivered since last filled: a failure of one is a decoder lost before the ack, dropped. docs/ARCHITECTURE.md §The downloader */
   #delivered = new Set();
-  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/adr/frame-path.md §3, *Built* */
+  /** Set under the view worker: a fill frame is acked by its receiver, through `frame.ack`. docs/client/evidence/frame-store-owner.md §3, *Built* */
   #heldAcks;
 
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
-    // The worker's script is a seam: a page may boot it from a bundle or a blob. docs/ARCHITECTURE.md §The session open
-    // Given a port, the downloader is a page's own, linked to the view worker: docs/adr/frame-path.md §3, *Built*.
-    this.#worker = opts.port ?? new Worker(opts.worker ?? new URL("./downloader.js", import.meta.url), { type: "module" });
+    // The downloader is the page's, linked here by a port; the page sees its script fail. docs/client/evidence/frame-store-owner.md §3, *Built*
+    this.#worker = opts.port;
     this.#worker.onmessage = (e) => this.#fromDownloader(e.data);
-    // After `started` this rejects a settled promise, so a worker's later error changes nothing.
-    this.#worker.onerror = (e) => this.#rejectReady(new Error(`the downloader did not start: ${e.message || "its script did not load"}`));
-    this.#watchPage();
     this.#ready = new Promise((resolve, reject) => {
       this.#resolveReady = resolve;
       this.#rejectReady = reject;
     });
   }
 
-  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/adr/frame-path.md §3). */
-  static async connect(url, certHash, opts = {}) {
-    refuseUnstartable(opts);
-    const { onFrame, onError, worker, port, heldAcks, dialled, ...config } = opts;
-    const c = new DownloaderClient({ onFrame, onError, worker, port, heldAcks });
+  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/client/evidence/frame-store-owner.md §3). */
+  static async connect(url, certHash, opts) {
+    const { onFrame, onError, port, heldAcks, dialled, ...rest } = opts;
+    const config = configOf(rest);
+    const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
     } catch (e) {
       // No client comes back to close, so what it started ends here.
-      c.#triggers.abort();
       c.#end(String(e?.message ?? e));
       throw e;
     }
@@ -86,7 +106,6 @@ export class DownloaderClient {
       return;
     }
     if (m.kind === "frame") return void this.#deliver(m);
-    if (m.kind === "cancelled") return void this.#cancels.shift()?.();
     if (m.kind === "cached") return void this.#cache(m);
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
@@ -96,7 +115,8 @@ export class DownloaderClient {
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
-      if (m.gen !== this.#gen) return;
+      // Index -1 after the start is the last decoder lost: each frame it strands is failed by name.
+      if (m.index < 0) return;
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
     if (m.kind === "closed") return void this.#end(m.reason);
@@ -109,18 +129,15 @@ export class DownloaderClient {
   }
 
   #deliver(m) {
-    // A frame of a cancelled request under the index a new one is using: wrong pixels, right key.
-    if (m.gen !== this.#gen) return;
     const w = this.#waiters.get(m.index);
     const bytes = ArrayBuffer.isView(m.pixels) ? m.pixels : new Uint8Array(m.pixels);
     const frame = {
       frameIndex: m.index,
-      generation: m.gen,
       bytes,
       timing: { askMs: m.stamps?.ask ?? 0, lastChunkMs: m.stamps?.lastByte ?? 0 },
       info: m,
     };
-    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index, gen: m.gen });
+    const ack = () => this.#worker.postMessage({ kind: "ack", index: m.index });
     if (w || !this.#heldAcks) ack();
     else frame.ack = ack;
     this.#delivered.add(m.index);
@@ -140,7 +157,7 @@ export class DownloaderClient {
   #failOne(index, reason, lost) {
     const w = this.#waiters.get(index);
     // Nobody is waiting on it, so it is a fill frame: the refusal reaches the consumer here or nowhere.
-    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost, generation: this.#gen }));
+    if (!w) return void (this.#delivered.has(index) || this.#onError({ frameIndex: index, reason, lost }));
     this.#waiters.delete(index);
     w.reject(Object.assign(new Error(`frame ${index} unavailable: ${reason}`), { lost }));
   }
@@ -170,24 +187,10 @@ export class DownloaderClient {
     return p;
   }
 
-  fill(indices) {
-    for (const i of indices) this.#delivered.delete(i);
-    this.#worker.postMessage({ kind: "fill", indices });
-  }
-
-  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/adr/frame-path.md §3, *Built* */
+  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/client/evidence/frame-store-owner.md §3, *Built* */
   want(indices, decodeFirst = indices.length) {
     for (const i of indices) this.#delivered.delete(i);
     this.#worker.postMessage({ kind: "want", indices, decodeFirst });
-  }
-
-  /** Resolves once the downloader has ended the stream and dropped this request's work. */
-  cancel() {
-    this.#gen += 1;
-    this.#rejectAll("AbortError: the fill was cancelled");
-    const done = new Promise((r) => this.#cancels.push(r));
-    this.#worker.postMessage({ kind: "cancel" });
-    return done;
   }
 
   stats() {
@@ -208,7 +211,6 @@ export class DownloaderClient {
 
   close() {
     this.#closedReason ??= "closed by the consumer";
-    this.#triggers.abort();
     this.#worker.postMessage({ kind: "close" });
     this.#ending ??= setTimeout(() => this.#end("closed by the consumer"), CLOSE_DEADLINE_MS);
   }
@@ -218,21 +220,18 @@ export class DownloaderClient {
     clearTimeout(this.#ending);
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
-    for (const done of this.#cancels.splice(0)) done();
     for (const answer of this.#metrics.splice(0)) answer(this.#ended());
   }
 
   check() {
     this.#worker.postMessage({ kind: "check" });
   }
-
-  #watchPage() {
-    watchPage(() => this.check(), this.#triggers.signal);
-  }
 }
 
-/** Throws what no downloader can start with, before anything starts. */
-export function refuseUnstartable(opts) {
+/** `opts` as the downloader's configuration; throws what no downloader can start with, before anything starts. */
+export function configOf(opts) {
+  const unknown = Object.keys(opts).find((k) => !(k in PRODUCT_KEYS) && !(k in LAB_KEYS));
+  if (unknown !== undefined) throw new Error(`unknown option "${unknown}"`);
   // A frame handed to the wrong decoder can decode to something.
   const codec = opts.decoder?.codec ?? "htj2k";
   if (!CODECS.includes(codec)) throw new Error(`unknown codec "${codec}"`);
@@ -244,6 +243,7 @@ export function refuseUnstartable(opts) {
   if (!globalThis.crossOriginIsolated && opts.decode !== false) {
     throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
   }
+  return opts;
 }
 
 /** Only the dial needs the URL, so the worker graph boots before it: `url` and `certHash` may be promises. docs/ARCHITECTURE.md */

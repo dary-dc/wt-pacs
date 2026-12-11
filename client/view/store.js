@@ -1,4 +1,4 @@
-/** The frames here, by index, and the downloader for the misses. docs/adr/frame-path.md §3, *Built* */
+/** The frames here, by index, and the downloader for the misses. docs/client/evidence/frame-store-owner.md §3, *Built* */
 
 const same = (a, b) => a.length === b.length && a.every((i, k) => i === b[k]);
 
@@ -17,7 +17,7 @@ export class FrameStore {
   /** Of those, the ones not yet arrived or withheld: a want whose misses equal these is not sent again. */
   #owed = [];
   #owedDecoded = 0;
-  /** Frames not delivered or refused, by index, with why: never asked again (a lost ask is first asked once more). */
+  /** Frames refused or failed, by index, with why: never asked again (a lost frame is not withheld: it is owed again). */
   withheld = new Map();
   /** The index the memory window is centred on; past the budget, the frame farthest from it goes first. */
   near = 0;

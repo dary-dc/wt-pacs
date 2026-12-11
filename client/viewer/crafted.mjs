@@ -4,6 +4,7 @@
  * serves lab/ the same parameters are honoured, which shows the test would see them. A transport file or a `?client=`
  * naming a client the page does not know is refused by name, before the WASM client's code is fetched or anything
  * dialled; `?client=ws` dials the transport file's URL over a WebSocket, and no QUIC, under the deploy's policy.
+ * The page's own refusals keep their words and their order.
  * client/README.md §The viewer
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/crafted.mjs
@@ -136,6 +137,22 @@ client = undefined;
   if (!ok) failures.push(`?client=rust was not refused by name with nothing loaded`);
 }
 
+/** The page's own refusals, each by its words, and in their order: the series' name, the view, the data usage preset, the dialling link. */
+const ORDER = [
+  [{ view: "page" }, `refused: view "page" — the view worker is the one view`],
+  [{ window: "v0", fill: "0" }, "refused: on-demand and read-ahead — one data usage preset at a time"],
+  [{ port: "4433" }, "refused: a dialling link without n, size, bits, lossy, fp"],
+  [{ series: "a b", view: "page" }, `refused: series "a b" — one name of letters, digits, _ and -`],
+  [{ view: "page", window: "v0", fill: "0" }, `refused: view "page" — the view worker is the one view`],
+  [{ window: "v0", fill: "0", port: "4433" }, "refused: on-demand and read-ahead — one data usage preset at a time"],
+];
+for (const [query, want] of ORDER) {
+  const r = await open(query);
+  const ok = r.status === `error: ${want}` && !r.honest && !r.crafted && !r.tcp;
+  console.log(`${ok ? "ok  " : "FAIL"} ?${new URLSearchParams(query)} refused as "${want}": ${JSON.stringify(r)}`);
+  if (!ok) failures.push(`?${new URLSearchParams(query)} was not refused as "${want}"`);
+}
+
 serveLab = true;
 for (const name of ["wt", "metadata"]) {
   const r = await open(LINKS[name]);
@@ -150,5 +167,5 @@ honest.close();
 honestTcp.close();
 crafted.close();
 for (const f of failures) console.log(`FAIL: ${f}`);
-console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ?client=ws over a WebSocket`);
+console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; ${ORDER.length} page refusals in their order; ?client=ws over a WebSocket`);
 process.exit(failures.length ? 1 : 0);

@@ -84,7 +84,7 @@ class Handler(SimpleHTTPRequestHandler):
         if size > 4 * 1024:
             return self.send_error(413)
         body = self.rfile.read(size).decode("utf-8", "replace")
-        if re.fullmatch(r'\{"schema":1,[^\x00-\x1f]*\}', body):
+        if re.fullmatch(r'\{"schema":2,[^\x00-\x1f]*\}', body):
             line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": body})
             with self.visit_lock, self.visit_reports.open("a") as f:
                 f.write(line + "\n")

@@ -36,6 +36,8 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * The want's order is the client's; the server serves asks in order and never reorders by a rule of its own.
 * An ask ends a running fill; the asked frame is served next and the client asks again for the rest.
 * The server bounds every message before allocating it: FoD ≤ 64 KiB, an envelope ≤ 64 MiB.
+* A dial past the admission bound (sessions in all, per client address) is refused before its handshake.
+* Past half of either bound, a dial whose address is not proved is asked to retry before it takes a place.
 * A client's goodbye (close, stop, FIN, WebSocket Close) is a normal end, never a WARN.
 * One endpoint serves WebTransport and raw QUIC from the same code below the first FoD message.
 * Every option still under investigation is a flag whose default is the tip's behaviour, until its rule decides it.
@@ -55,6 +57,8 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | One endpoint on the multi-thread runtime; per-core endpoints parked (they drop rebinds) | 2026-09 | measured | [`transport-conclusions.md`](transport-conclusions.md) §6 |
 | Raw QUIC (`wt-pacs/1`) for the native client, beside WebTransport on the same endpoint | 2026-10-26 | the owner | [`../native/quic.md`](../native/quic.md) §5; [`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md) (a tie) |
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
+| The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
+| The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
 
 ## Open
 
@@ -96,7 +100,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   *Theory, not measured in a forwarded mode:* rootless publish walks the host stack once a datagram (~16 600 a fill
   against 750–1 200 sendmsg calls) through a 726 kB tap ring whose drops read as congestion; the proposal is an
   override with `network_mode: host`, the default unchanged until a check from a client off the host, arms
-  interleaved, tap drops counted. *Evidence:* `claude/hostnet-theory:docs/transport/network-mode.md` §1, §2, §5, §6.
+  interleaved, tap drops counted. *Measured 2026-12-08, from off the host:* rootful publish ties host networking at one
+  region and 114 ms on a small series; rootless publish unmeasured (the lab host runs rootful only). *Evidence:*
+  [`network-mode.md`](network-mode.md) §1, §2, §5, §6, §7.
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3
@@ -115,6 +121,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
 * **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried), so every handover
   is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
-* **Named only:** the stream shape under BBR; a thousand stalled sessions and admission at accept; a PING after a
+* **The admission bound's numbers:** 1024 in all and 64 an address are guesses; the bound costs an admitted session
+  nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
+* **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).
