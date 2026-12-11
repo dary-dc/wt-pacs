@@ -16,7 +16,7 @@ case $kind in
   mobile)
     $ADB shell svc wifi disable; $ADB shell svc data enable; sleep 6
     python3 -u lab/devices/release_round.py mobile "$out" --dial "${HOST:?HOST, from the private notes}" \
-      --code "server-$arm-${SERVER[$arm]}+client-$(git rev-parse --short=9 HEAD)" --cells "${cells:?CELLS: J, D or T}" --pairs 3 --gb 1.2 </dev/null 2>&1 | tee -a "$out/round.log" ;;
+      --code "server-$arm-${SERVER[$arm]}+client-$(git rev-parse --short=9 HEAD)" --cells "${cells:?CELLS: J, D or T}" --pairs "$([[ $cells == D ]] && echo 3 || echo 4)" --gb 1.2 </dev/null 2>&1 | tee -a "$out/round.log" ;;
   survival)
     python3 -u lab/devices/survival.py phone "$out" --dial "${HOST:?HOST, from the private notes}" --cells O,O-press --runs 2 </dev/null 2>&1 | tee -a "$out/driver.log" ;;
 esac

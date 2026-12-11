@@ -49,7 +49,9 @@ B, A, A, B (`--cells <cell> --pairs 3`, a warm-up pair after each switch, as bef
 (the phone's `rmnet_data*` received bytes) is told to the owner after each block, and the cellular part stops between
 blocks at the owner's word, a cell left whole or not begun. Survival (O, O-press) starts and ends on Wi-Fi, spends no mobile
 data, and runs after the mobile cells as before. The reading and the noise are unchanged; each cell's pairs come from its own
-four blocks.
+four blocks. *Amended 2026-12-11 17:00 UTC, before any counted row (the kit's arithmetic, found at the setup
+check)*: `release_round.py` gives a cell only whole blocks of its arms (`allot`: `n - n % len(arms)`), so `--pairs 3` is 2
+pairs for J and T (two arms) and 3 for D (three). J and T run `--pairs 4` a block (8 pairs an arm), D `--pairs 3` (6).
 
 **Bytes on the wire per visit**, per arm:
 * the server's: each QUIC session's `closed: true` path row (UDP bytes sent with retransmissions, lost bytes and packets),
