@@ -34,6 +34,11 @@ data on cellular (T10); closing the PRs into `main` this branch carries; one cla
 the host checks' branches (`host-first-run-fix`, `host-t7-publish`, `host-exact-4434`), `paint-edge-row` and `snapped-quad` (two link-check
 failures first); a failed dial keeps an idle downloader worker (V0-TEST-GAPS-CLIENT-2-REVIEW m2, no row); the host rows of 12-09 to 12-11.
 
+**Ranked streams under `bbr`, 2026-12-11 (RANKED-ADOPT, `claude/ranked-adopt`, under review).** Every frame on its own
+stream, asks ranked first, `bbr` the default, the downloader's decode fix: against this branch on the relay's five forms
+it costs in none of 30 readings, helps in 18, and 0 of 300 visits failed ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted).
+Not re-measured under `bbr`: the blink `cubic-restart` was chosen for, the clean and jitter cells where `bbr` cost 2-13 %.
+
 **The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
 gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
 
@@ -88,6 +93,45 @@ small enough that every open item has an owner and a next step.
   into `main`), merge commits, after FREEZE-E2E. `main` is an ancestor of the tip and `claude/core` is too, so neither
   word resolves anything and `main` ends with the demo commit's tree. The order, the checks before each word, what
   the two carry in full (76 branches, 63 open PRs) and what not (221, 176) with why: [`../reviews/merge-plan.md`](../reviews/merge-plan.md).
+* **RELEASE-ASKS-FIRST (2026-12-02)**, `claude/release-asks-first` into `claude/eval-release`: the server sends every
+  frame on its own stream, asks ranked above the fill, the one shape; `--stream-mode` and the lab's
+  `--ask-stream-priority` removed. Timed against the parent on `dbts_b1` (one container, relay links): a jump during
+  a fill ×0.49–0.57 on LTE, ×0.15–0.26 on LOSS, nothing worse
+  ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Asks first). Reviewed (PR 473, two blockers).
+  **RELEASE-ASKS-FIRST-FIX (2026-12-02): not in the 2026-12-04 release.** Two loss-free deep queues timed, pre-registered
+  (103 Mbit/s behind 360 ms, 18 Mbit/s behind 800 ms): the fill after a jump ×1.06–1.07 slower; with a 6 MiB send
+  window (page-runs' arm) on all five links, slower again in seven cells (fill ×1.06–1.12, jump ×1.07–1.10). The shared
+  stream ships; the branch waits for next week, its open question the ~0.87 MB more sent after a jump at 18/800.
+  The five stale doc passages corrected on the branch.
+  **RELEASE-ASKS-FIRST-FIX-REVIEW (2026-12-03): no blocker; not merged, by the rule.** Pre-registration before the
+  rows, no cell re-picked, the summaries reproduce byte for byte; DEEP18's fill after a jump worse in both arms with
+  intervals clear of 1. Full gate green on the branch with the tip merged. PR 473 stays a draft for a later queue.
+  **RANKED-DEEP-CAUSE (2026-12-10): the cause found**, on `claude/ranked-deep-cause` from this branch: the opening
+  fill's frames written into quinn before a jump are all sent, wanted or not; one stream per frame lifts the shared
+  stream's credit that held the writer at 14 frames, so 16 are written and two stale frames (0.93 MB) cross, 98 % of the
+  extra delivered bytes, with the losses they add in the full FIFO; nothing is sent twice. The send window held at cwnd
+  (`--send-window-follows-cwnd`) removes it (9 frames ahead); `bbr` leaves it but removes its cost (no loss). One DBT
+  volume, DEEP18 on the relay; [`../adr/stream-shape.md`](../adr/stream-shape.md) §Why ranked streams cost behind a deep queue.
+  *Corrected 2026-12-10 (RANKED-DEEP-CAUSE-FIX): "all sent, wanted or not" holds under Cubic (P, A, AW: every byte
+  written delivered) and not under `bbr`, where of the 16 frames begun only about 8 (J1) and 9 (J3) frames' bytes crossed
+  (delivered / written 0.686 and 0.797, *derived*): the asked frames overtook the rest and the visit ended first. So
+  `bbr` does not leave the stale frames to cost their link time; it keeps most of them out of the fill. Whether frames
+  begun cross depends on how much had left quinn when the ask came (*theory*); nothing shows a stream reset would
+  remove A's cost. The verdict on A against P (98 %) stands.*
+  **RANKED-LEVERS (2026-12-10): ranked streams under `bbr` are the arm that follows the link**, on
+  `claude/ranked-deep-cause`: seven arms on all five relay forms, cells J1, J3 and K (`?window=v0`), 525 visits. Against
+  P, AB (ranks, `bbr`) costs in none of 30 readings and helps in 18 (DEEP18 fill ×0.64, jump ×0.22; LOSS fill ×0.19); `bbr`
+  on the release alone barely moves DEEP18's fill (×0.98): ranks skip the server's queue, `bbr` shortens the router's,
+  and they pay together. W (send window at cwnd) costs under bursty loss and on top of `bbr`. Ranked arms alone failed 7
+  of 120 visits on the lossy forms ("did not decode"), cause unread. CLEAN and DEEP103 are client-bound here: all ties.
+  [`../adr/stream-shape.md`](../adr/stream-shape.md) §The levers after a jump.
+  **DECODE-FAIL-RANKED (2026-12-11): the ranked-only failure is a client bug**, fixed on `claude/decode-fail-ranked`
+  (from `claude/frame-size-scale`): a jump's ask forgot the ended fill's frames still on the wire, and with ranked streams
+  a later frame of the same group could already be in hand, so it failed. The record is now kept while a later frame of
+  its group waits on it. On the relay (AB, LONG, J1 and J3) 5 of 30 visits failed before the fix, 0 of 30 after.
+  *Fix, 12-11 (DECODE-FAIL-RANKED-FIX)*: the kept record is owed as an ask, so a resumed or recycled session asks it
+  again; before, its group was silently never shown (the review's B1).
+  [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
 ## Open (ordered)
 
 1. The owner decides the inventory's proposed actions (merge, keep, archive, delete, close).

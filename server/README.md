@@ -35,8 +35,8 @@ QUIC: handle_incoming                            WebSocket: websocket::session
                    ── store_for(URL) before accept     ── the URL kept
    accept; a refusal closes with its code here      store_for(URL); a refusal is a Close with 4000 + its code
    ?ask= read against the store's frame count       ?ask= read the same; split the socket: sink → WsWriter
-   Link::quic: open the shared uni now,             Link::WebSocket(WsWriter)
-     or one uni per frame later (--stream-mode)
+   Link::quic: one uni a frame, as each is sent,    Link::WebSocket(WsWriter)
+     asks ranked above the fill
    control stream: accepted now, or — when an
      opening ask is being served first — later,
      handed to the Link through a oneshot
@@ -139,17 +139,17 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 | `TransportTuning` | `server/src/transport/tuning.rs` | QUIC knobs | flags → quinn's transport config |
 
 `server/src/transport/wire.rs` reads and writes the length-prefixed FoD messages on QUIC streams, and
-`server/src/transport/stream_mode.rs` is the `shared` / `per-frame` choice.
+`server/src/transport/link.rs` puts each frame on a stream of its own, asks ranked above the fill.
 
 ## Lab only
 
 Off in a deployment, and documented where they are measured: the `lab-frame-cache` feature
-(`LAB_FRAME_CACHE_BYTES`). Ten flags exist only in a build with the `lab-levers` feature
+(`LAB_FRAME_CACHE_BYTES`). Eight flags exist only in a build with the `lab-levers` feature
 (`cargo build -p series-server --features lab-levers`, as every rig that passes one does), and a default build
 refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dial that never settles),
 `--stall-after-bytes` (a session that stops sending), `--segmentation-offload false` (netem drops datagrams,
-not GSO batches), `--send-window-follows-cwnd`, `--reply-repeated-initial`, `--stream-mode per-frame-asks-first`,
-`--advise-tile-names` (row 259's arm T1, not adopted), `--fill-resumes-after-asks` and `--ask-stream-priority N` (an
+not GSO batches), `--send-window-follows-cwnd`, `--reply-repeated-initial`,
+`--advise-tile-names` (row 259's arm T1, not adopted) and `--fill-resumes-after-asks` (an
 ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)). Their wiring is `transport/lab_levers.rs`. `--congestion cubic-classify` is not in a default build at all:
 its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature
 compiles in, and the server holds only the flag's wiring. The `telemetry` feature compiles in the lab's crate `lab/server-telemetry` (the Tap and its report, path sampling,

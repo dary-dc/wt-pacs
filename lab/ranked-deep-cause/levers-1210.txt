@@ -1,0 +1,337 @@
+== CLEAN J1  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/5, AB 5/5, AW 5/5, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        3394      771        16   12.80     0.66       453
+AA       3690      823        16   12.79     0.65       447
+PB       3471      805        16   12.14     0.00         0
+A        3291      771        16   12.80     0.66       453
+AB       3313      798        16   12.15     0.00         0
+AW       3228      794        16   12.81     0.66       454
+AWB      3359      949        16   12.37     0.23       156
+floor: fill 0.087, jump 0.067
+  ranks            A/P: fill 0.970 [0.761-1.102] tie; jump 1.000 [0.808-1.075] tie
+  bbr on P         PB/P: fill 1.023 [0.802-1.203] tie; jump 1.044 [0.844-1.337] tie
+  bbr on A         AB/A: fill 1.007 [0.920-1.228] tie; jump 1.036 [0.944-1.276] tie
+  W                AW/A: fill 0.981 [0.845-1.183] tie; jump 1.030 [0.940-1.575] tie
+  W under bbr      AWB/AB: fill 1.014 [0.832-1.202] tie; jump 1.189 [0.789-1.305] tie
+  ranks under bbr  AB/PB: fill 0.954 [0.826-1.232] tie; jump 0.991 [0.754-1.239] tie
+  PB / P           PB/P: fill 1.023 [0.802-1.203] tie; jump 1.044 [0.844-1.337] tie
+  A / P            A/P: fill 0.970 [0.761-1.102] tie; jump 1.000 [0.808-1.075] tie
+  AB / P           AB/P: fill 0.976 [0.766-1.235] tie; jump 1.036 [0.837-1.263] tie
+  AW / P           AW/P: fill 0.951 [0.746-1.191] tie; jump 1.029 [0.832-1.566] tie
+  AWB / P          AWB/P: fill 0.990 [0.776-1.181] tie; jump 1.231 [0.882-1.321] tie
+
+== CLEAN J3  visits/kept: P 5/5, AA 5/4, PB 5/5, A 5/5, AB 5/3, AW 5/5, AWB 5/4
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        4097     1849        32   15.88     0.66       456
+AA       4425     1891        32   15.88     0.66       455
+PB       4053     1793        16   15.22     0.00         0
+A        3886     1934        16   15.88     0.65       446
+AB       4018     1756        32   15.23     0.00         0
+AW       4139     1940        32   15.88     0.66       452
+AWB      3924     2169        32   15.22     0.00         0
+floor: fill 0.080, jump 0.050
+  ranks            A/P: fill 0.948 [0.801-1.202] tie; jump 1.046 [0.839-1.117] tie
+  bbr on P         PB/P: fill 0.989 [0.836-1.240] tie; jump 0.970 [0.771-1.131] tie
+  bbr on A         AB/A: fill 1.034 [0.816-1.120] tie?; jump 0.908 [0.764-0.989] helps?
+  W                AW/A: fill 1.065 [0.840-1.160] tie; jump 1.003 [0.811-1.097] tie
+  W under bbr      AWB/AB: fill 0.977 [0.906-1.091] tie?; jump 1.235 [0.958-1.650] tie?
+  ranks under bbr  AB/PB: fill 0.992 [0.842-1.035] tie?; jump 0.979 [0.810-1.227] tie?
+  PB / P           PB/P: fill 0.989 [0.836-1.240] tie; jump 0.970 [0.771-1.131] tie
+  A / P            A/P: fill 0.948 [0.801-1.202] tie; jump 1.046 [0.839-1.117] tie
+  AB / P           AB/P: fill 0.981 [0.829-1.117] tie?; jump 0.950 [0.715-1.025] tie?
+  AW / P           AW/P: fill 1.010 [0.854-1.163] tie; jump 1.049 [0.759-1.148] tie
+  AWB / P          AWB/P: fill 0.958 [0.807-1.124] tie; jump 1.173 [0.810-1.384] tie
+
+== CLEAN K  visits/kept: P 5/5, AA 5/5, PB 5/4, A 5/5, AB 5/4, AW 5/4, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        1223      489        50   24.28     0.65       451
+AA       1234      468        50   24.28     0.66       454
+PB       1341      535        50   23.62     0.00         0
+A        1222      436        50   24.29     0.66       456
+AB       1222      469        50   23.63     0.00         0
+AW       1292      516        50   24.30     0.66       457
+AWB      1322      542        50   23.63     0.00         0
+floor: fill 0.050, jump 0.061
+  ranks            A/P: fill 0.999 [0.883-1.096] tie; jump 0.892 [0.796-1.079] tie
+  bbr on P         PB/P: fill 1.096 [0.969-1.202] tie; jump 1.096 [0.937-1.208] tie
+  bbr on A         AB/A: fill 1.000 [0.972-1.089] tie; jump 1.075 [0.889-1.212] tie
+  W                AW/A: fill 1.057 [0.972-1.222] tie; jump 1.183 [0.951-1.343] tie
+  W under bbr      AWB/AB: fill 1.082 [0.975-1.200] tie; jump 1.156 [1.055-1.320] costs
+  ranks under bbr  AB/PB: fill 0.911 [0.877-1.030] tie; jump 0.876 [0.802-1.024] tie
+  PB / P           PB/P: fill 1.096 [0.969-1.202] tie; jump 1.096 [0.937-1.208] tie
+  A / P            A/P: fill 0.999 [0.883-1.096] tie; jump 0.892 [0.796-1.079] tie
+  AB / P           AB/P: fill 0.999 [0.927-1.096] tie; jump 0.959 [0.871-1.051] tie
+  AW / P           AW/P: fill 1.056 [0.951-1.167] tie; jump 1.056 [0.895-1.171] tie
+  AWB / P          AWB/P: fill 1.081 [0.935-1.201] tie; jump 1.109 [1.006-1.266] costs
+
+== LTE J1  visits/kept: P 5/4, AA 5/5, PB 5/5, A 4/4, AB 4/4, AW 5/5, AWB 3/3
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        5069     1615        16   12.16     0.02         0
+AA       5576     1656        16   12.16     0.02         0
+PB       3876     1347        16   12.16     0.02         0
+A        3293      911        16   10.19     0.01         0
+AB       3196     1111        16   12.16     0.02         0
+AW       3633      948        13   10.45     0.01         0
+AWB      3429     1222        13   10.74     0.01         0
+floor: fill 0.100, jump 0.050
+  ranks            A/P: fill 0.650 [0.577-0.846] helps; jump 0.564 [0.492-0.842] helps
+  bbr on P         PB/P: fill 0.765 [0.668-0.996] helps; jump 0.834 [0.771-1.066] tie
+  bbr on A         AB/A: fill 0.971 [0.893-1.089] tie; jump 1.220 [0.813-1.398] tie
+  W                AW/A: fill 1.103 [0.993-1.271] tie; jump 1.040 [0.697-1.340] tie
+  W under bbr      AWB/AB: fill 1.073 [0.948-1.166] tie?; jump 1.100 [0.913-1.360] tie?
+  ranks under bbr  AB/PB: fill 0.825 [0.758-0.944] helps; jump 0.825 [0.624-0.889] helps
+  PB / P           PB/P: fill 0.765 [0.668-0.996] helps; jump 0.834 [0.771-1.066] tie
+  A / P            A/P: fill 0.650 [0.577-0.846] helps; jump 0.564 [0.492-0.842] helps
+  AB / P           AB/P: fill 0.631 [0.568-0.821] helps; jump 0.688 [0.596-0.811] helps
+  AW / P           AW/P: fill 0.717 [0.614-0.933] helps; jump 0.587 [0.531-0.778] helps
+  AWB / P          AWB/P: fill 0.677 [0.596-0.881] helps?; jump 0.757 [0.628-0.943] helps?
+
+== LTE J3  visits/kept: P 5/5, AA 5/4, PB 5/4, A 5/4, AB 4/3, AW 5/5, AWB 4/3
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        8126     2703        16   15.24     0.02         0
+AA       8839     2710        16   15.24     0.02         0
+PB       4531     2564        16   15.24     0.02         0
+A        5140     1538        16   12.66     0.02         0
+AB       4022     1979        16   15.25     0.02         0
+AW       6184     1846        13   13.25     0.02         0
+AWB      3854     1661        12   13.59     0.02         0
+floor: fill 0.088, jump 0.050
+  ranks            A/P: fill 0.633 [0.557-1.141] tie; jump 0.569 [0.465-0.836] helps
+  bbr on P         PB/P: fill 0.558 [0.494-1.006] tie; jump 0.949 [0.734-1.160] tie
+  bbr on A         AB/A: fill 0.782 [0.727-0.858] helps?; jump 1.287 [0.902-1.576] tie?
+  W                AW/A: fill 1.203 [0.956-1.385] tie; jump 1.200 [0.743-1.576] tie
+  W under bbr      AWB/AB: fill 0.958 [0.896-1.006] tie?; jump 0.839 [0.823-1.109] tie?
+  ranks under bbr  AB/PB: fill 0.888 [0.838-0.940] helps?; jump 0.772 [0.650-0.997] helps?
+  PB / P           PB/P: fill 0.558 [0.494-1.006] tie; jump 0.949 [0.734-1.160] tie
+  A / P            A/P: fill 0.633 [0.557-1.141] tie; jump 0.569 [0.465-0.836] helps
+  AB / P           AB/P: fill 0.495 [0.439-0.893] helps?; jump 0.732 [0.623-0.858] helps?
+  AW / P           AW/P: fill 0.761 [0.612-1.387] tie; jump 0.683 [0.495-0.896] helps
+  AWB / P          AWB/P: fill 0.474 [0.420-0.856] helps?; jump 0.614 [0.573-0.832] helps?
+
+== LTE K  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/4, AB 5/5, AW 5/5, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        6684     2670        24   16.15     0.03         0
+AA       6953     2866        24   16.18     0.03         0
+PB       1840      978        32   23.65     0.03         0
+A        4605      919        24   13.87     0.02         0
+AB       1703      587        33   24.62     0.03         0
+AW       4838     1034        22   14.48     0.02         0
+AWB      1781      940        34   25.53     0.03         0
+floor: fill 0.050, jump 0.073
+  ranks            A/P: fill 0.689 [0.593-0.743] helps; jump 0.344 [0.304-0.410] helps
+  bbr on P         PB/P: fill 0.275 [0.231-0.334] helps; jump 0.366 [0.267-0.467] helps
+  bbr on A         AB/A: fill 0.370 [0.328-0.428] helps; jump 0.638 [0.555-0.843] helps
+  W                AW/A: fill 1.050 [0.830-1.158] tie; jump 1.124 [0.843-1.263] tie
+  W under bbr      AWB/AB: fill 1.046 [0.883-1.187] tie; jump 1.604 [0.839-1.807] tie
+  ranks under bbr  AB/PB: fill 0.925 [0.764-1.120] tie; jump 0.599 [0.477-0.942] helps
+  PB / P           PB/P: fill 0.275 [0.231-0.334] helps; jump 0.366 [0.267-0.467] helps
+  A / P            A/P: fill 0.689 [0.593-0.743] helps; jump 0.344 [0.304-0.410] helps
+  AB / P           AB/P: fill 0.255 [0.224-0.290] helps; jump 0.220 [0.183-0.295] helps
+  AW / P           AW/P: fill 0.724 [0.572-0.751] helps; jump 0.387 [0.280-0.461] helps
+  AWB / P          AWB/P: fill 0.266 [0.232-0.285] helps; jump 0.352 [0.198-0.419] helps
+
+== LOSS J1  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/4, AB 5/5, AW 5/4, AWB 5/4
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P       17794     9933        14   11.31     0.12         0
+AA      17449     9580        14   11.29     0.10         0
+PB       5168     2580        14   11.30     0.11         0
+A        8023     1457        16    5.64     0.05         0
+AB       3404      857        16    8.12     0.07         0
+AW       8628     1795         4    5.86     0.05         0
+AWB      3740      938         7    7.99     0.10         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.451 [0.430-0.639] helps; jump 0.147 [0.134-0.150] helps
+  bbr on P         PB/P: fill 0.290 [0.281-0.306] helps; jump 0.260 [0.248-0.293] helps
+  bbr on A         AB/A: fill 0.424 [0.299-0.643] helps; jump 0.588 [0.536-1.030] tie
+  W                AW/A: fill 1.075 [0.738-1.162] tie; jump 1.232 [1.027-1.351] costs
+  W under bbr      AWB/AB: fill 1.099 [0.725-1.219] tie; jump 1.095 [0.625-1.215] tie
+  ranks under bbr  AB/PB: fill 0.659 [0.626-0.998] helps; jump 0.332 [0.289-0.582] helps
+  PB / P           PB/P: fill 0.290 [0.281-0.306] helps; jump 0.260 [0.248-0.293] helps
+  A / P            A/P: fill 0.451 [0.430-0.639] helps; jump 0.147 [0.134-0.150] helps
+  AB / P           AB/P: fill 0.191 [0.185-0.290] helps; jump 0.086 [0.079-0.151] helps
+  AW / P           AW/P: fill 0.485 [0.440-0.505] helps; jump 0.181 [0.151-0.189] helps
+  AWB / P          AWB/P: fill 0.210 [0.198-0.233] helps; jump 0.094 [0.089-0.100] helps
+
+== LOSS J3  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/4, AB 5/4, AW 5/5, AWB 4/3
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P       22271    12421        14   14.42     0.16         0
+AA      22834    12529        14   14.41     0.15         0
+PB       6270     3162        14   14.44     0.16        21
+A       15470     3280        16    8.75     0.09         0
+AB       5298     1461        16   25.92    11.14      7742
+AW      14041     3522         4    8.94     0.10         0
+AWB      5014     1755         7   13.48     2.73      1796
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.695 [0.616-1.367] tie; jump 0.264 [0.238-0.278] helps
+  bbr on P         PB/P: fill 0.282 [0.275-0.334] helps; jump 0.255 [0.243-0.294] helps
+  bbr on A         AB/A: fill 0.342 [0.174-0.443] helps; jump 0.445 [0.410-0.823] helps
+  W                AW/A: fill 0.908 [0.461-1.516] tie; jump 1.074 [0.943-4.589] tie
+  W under bbr      AWB/AB: fill 0.946 [0.785-1.128] tie?; jump 1.201 [0.650-1.619] tie?
+  ranks under bbr  AB/PB: fill 0.845 [0.694-1.019] tie; jump 0.462 [0.385-0.854] helps
+  PB / P           PB/P: fill 0.282 [0.275-0.334] helps; jump 0.255 [0.243-0.294] helps
+  A / P            A/P: fill 0.695 [0.616-1.367] tie; jump 0.264 [0.238-0.278] helps
+  AB / P           AB/P: fill 0.238 [0.203-0.291] helps; jump 0.118 [0.108-0.217] helps
+  AW / P           AW/P: fill 0.630 [0.607-1.053] tie; jump 0.284 [0.249-1.208] tie
+  AWB / P          AWB/P: fill 0.225 [0.218-0.267] helps?; jump 0.141 [0.130-0.183] helps?
+
+== LOSS K  visits/kept: P 5/5, AA 5/5, PB 5/4, A 5/5, AB 5/4, AW 5/5, AWB 5/4
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P       14090     6804        24   16.43     0.36       120
+AA      14830     7557        24   16.42     0.38       123
+PB       3479     2110        24   23.93     6.27      4519
+A        7237     1527        24   12.61     0.29       118
+AB       2251      794        24   14.16     0.17        47
+AW       9168     3139        19   13.59     0.30       114
+AWB      2762     1335        19   14.53     0.16       234
+floor: fill 0.053, jump 0.111
+  ranks            A/P: fill 0.514 [0.482-0.637] helps; jump 0.224 [0.207-0.292] helps
+  bbr on P         PB/P: fill 0.247 [0.234-0.306] helps; jump 0.310 [0.287-0.403] helps
+  bbr on A         AB/A: fill 0.311 [0.289-0.466] helps; jump 0.520 [0.380-0.688] helps
+  W                AW/A: fill 1.267 [1.155-1.375] costs; jump 2.056 [1.824-2.202] costs
+  W under bbr      AWB/AB: fill 1.227 [0.819-2.948] tie; jump 1.681 [1.022-2.753] costs
+  ranks under bbr  AB/PB: fill 0.647 [0.597-0.970] helps; jump 0.377 [0.267-0.507] helps
+  PB / P           PB/P: fill 0.247 [0.234-0.306] helps; jump 0.310 [0.287-0.403] helps
+  A / P            A/P: fill 0.514 [0.482-0.637] helps; jump 0.224 [0.207-0.292] helps
+  AB / P           AB/P: fill 0.160 [0.149-0.247] helps; jump 0.117 [0.092-0.168] helps
+  AW / P           AW/P: fill 0.651 [0.633-0.807] helps; jump 0.461 [0.426-0.600] helps
+  AWB / P          AWB/P: fill 0.196 [0.175-0.471] helps; jump 0.196 [0.131-0.311] helps
+
+== DEEP103 J1  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/5, AB 5/5, AW 5/5, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        3634      915        16   12.14     0.00         0
+AA       3940      824        16   12.14     0.00         0
+PB       3767      909        16   12.15     0.00         0
+A        3841      836        16   12.15     0.00         0
+AB       3769      863        16   12.15     0.00         0
+AW       3971      875        16   12.15     0.00         0
+AWB      3878      948        16   12.15     0.00         0
+floor: fill 0.084, jump 0.100
+  ranks            A/P: fill 1.057 [0.910-1.181] tie; jump 0.913 [0.795-1.063] tie
+  bbr on P         PB/P: fill 1.037 [0.892-1.188] tie; jump 0.993 [0.906-1.129] tie
+  bbr on A         AB/A: fill 0.981 [0.878-1.043] tie; jump 1.032 [0.934-1.255] tie
+  W                AW/A: fill 1.034 [0.913-1.117] tie; jump 1.046 [0.969-1.205] tie
+  W under bbr      AWB/AB: fill 1.029 [0.968-1.138] tie; jump 1.099 [0.904-1.268] tie
+  ranks under bbr  AB/PB: fill 1.001 [0.873-1.071] tie; jump 0.949 [0.859-1.154] tie
+  PB / P           PB/P: fill 1.037 [0.892-1.188] tie; jump 0.993 [0.906-1.129] tie
+  A / P            A/P: fill 1.057 [0.910-1.181] tie; jump 0.913 [0.795-1.063] tie
+  AB / P           AB/P: fill 1.037 [0.893-1.102] tie; jump 0.942 [0.831-1.146] tie
+  AW / P           AW/P: fill 1.093 [0.941-1.143] tie; jump 0.955 [0.872-1.110] tie
+  AWB / P          AWB/P: fill 1.067 [0.919-1.181] tie; jump 1.035 [0.945-1.227] tie
+
+== DEEP103 J3  visits/kept: P 5/4, AA 5/5, PB 5/5, A 5/4, AB 5/4, AW 5/4, AWB 5/3
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        4630     1915        32   15.22     0.00         0
+AA       4813     2119        32   15.22     0.00         0
+PB       4477     1867        32   15.22     0.00         0
+A        4722     1956        32   15.73     0.51       349
+AB       4410     1995        16   15.23     0.00         0
+AW       4675     1983        32   15.73     0.51       350
+AWB      4383     1736        32   15.23     0.00         0
+floor: fill 0.050, jump 0.107
+  ranks            A/P: fill 1.020 [0.902-1.072] tie; jump 1.022 [0.751-1.289] tie
+  bbr on P         PB/P: fill 0.967 [0.865-1.037] tie; jump 0.975 [0.700-1.199] tie
+  bbr on A         AB/A: fill 0.934 [0.912-1.040] tie; jump 1.020 [0.797-1.291] tie
+  W                AW/A: fill 0.990 [0.886-1.082] tie; jump 1.014 [0.761-1.166] tie
+  W under bbr      AWB/AB: fill 0.994 [0.915-1.117] tie?; jump 0.870 [0.690-1.295] tie?
+  ranks under bbr  AB/PB: fill 0.985 [0.930-1.101] tie; jump 1.068 [0.872-1.446] tie
+  PB / P           PB/P: fill 0.967 [0.865-1.037] tie; jump 0.975 [0.700-1.199] tie
+  A / P            A/P: fill 1.020 [0.902-1.072] tie; jump 1.022 [0.751-1.289] tie
+  AB / P           AB/P: fill 0.952 [0.877-1.051] tie; jump 1.042 [0.757-1.315] tie
+  AW / P           AW/P: fill 1.010 [0.887-1.074] tie; jump 1.036 [0.744-1.131] tie
+  AWB / P          AWB/P: fill 0.947 [0.872-1.076] tie?; jump 0.907 [0.669-1.313] tie?
+
+== DEEP103 K  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/5, AB 5/5, AW 5/5, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        1190      481        50   23.62     0.00         0
+AA       1308      483        50   23.62     0.00         0
+PB       1251      526        50   23.62     0.00         0
+A        1257      482        50   23.63     0.00         0
+AB       1182      496        50   23.63     0.00         0
+AW       1160      420        50   23.63     0.00         0
+AWB      1188      446        50   23.63     0.00         0
+floor: fill 0.099, jump 0.062
+  ranks            A/P: fill 1.056 [0.986-1.114] tie; jump 1.001 [0.898-1.107] tie
+  bbr on P         PB/P: fill 1.052 [0.982-1.159] tie; jump 1.092 [0.863-1.212] tie
+  bbr on A         AB/A: fill 0.940 [0.900-1.000] tie; jump 1.029 [0.958-1.132] tie
+  W                AW/A: fill 0.922 [0.879-1.044] tie; jump 0.872 [0.834-0.958] helps
+  W under bbr      AWB/AB: fill 1.006 [0.949-1.170] tie; jump 0.900 [0.823-1.095] tie
+  ranks under bbr  AB/PB: fill 0.944 [0.860-0.993] tie; jump 0.943 [0.850-1.193] tie
+  PB / P           PB/P: fill 1.052 [0.982-1.159] tie; jump 1.092 [0.863-1.212] tie
+  A / P            A/P: fill 1.056 [0.986-1.114] tie; jump 1.001 [0.898-1.107] tie
+  AB / P           AB/P: fill 0.993 [0.918-1.075] tie; jump 1.030 [0.948-1.160] tie
+  AW / P           AW/P: fill 0.975 [0.896-1.103] tie; jump 0.872 [0.804-0.981] helps
+  AWB / P          AWB/P: fill 0.999 [0.925-1.175] tie; jump 0.927 [0.859-1.128] tie
+
+== DEEP18 J1  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/5, AB 5/5, AW 5/5, AWB 5/4
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        5671     3453        14   13.69     2.49      1712
+AA       5768     3414        14   13.68     2.48      1707
+PB       5546     2701        14   11.20     0.00         0
+A        6089     2212        16   14.99     2.84      1953
+AB       3610      763        16    7.72     0.00         0
+AW       4621     1887         9    9.94     1.09       754
+AWB      3880     1042         7    7.90     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 1.074 [1.062-1.094] costs; jump 0.641 [0.605-0.670] helps
+  bbr on P         PB/P: fill 0.978 [0.968-0.984] tie; jump 0.782 [0.749-0.810] helps
+  bbr on A         AB/A: fill 0.593 [0.582-0.602] helps; jump 0.345 [0.334-0.393] helps
+  W                AW/A: fill 0.759 [0.745-0.766] helps; jump 0.853 [0.824-0.898] helps
+  W under bbr      AWB/AB: fill 1.075 [1.059-1.121] costs; jump 1.366 [1.199-1.512] costs
+  ranks under bbr  AB/PB: fill 0.651 [0.647-0.661] helps; jump 0.282 [0.279-0.322] helps
+  PB / P           PB/P: fill 0.978 [0.968-0.984] tie; jump 0.782 [0.749-0.810] helps
+  A / P            A/P: fill 1.074 [1.062-1.094] costs; jump 0.641 [0.605-0.670] helps
+  AB / P           AB/P: fill 0.637 [0.630-0.646] helps; jump 0.221 [0.212-0.252] helps
+  AW / P           AW/P: fill 0.815 [0.807-0.821] helps; jump 0.547 [0.523-0.570] helps
+  AWB / P          AWB/P: fill 0.684 [0.677-0.714] helps; jump 0.302 [0.289-0.334] helps
+
+== DEEP18 J3  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/5, AB 5/4, AW 5/5, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        7023     3785        14   16.78     2.51      1726
+AA       7035     3733        14   16.80     2.52      1737
+PB       6944     3386        14   14.28     0.00         0
+A        7594     3665        16   18.12     2.89      1990
+AB       4994     1436        16   10.76     0.00         0
+AW       5991     2360         9   13.07     1.14       785
+AWB      5255     1694         7   10.98     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 1.081 [1.057-1.094] costs; jump 0.968 [0.956-0.990] tie
+  bbr on P         PB/P: fill 0.989 [0.985-0.990] tie; jump 0.895 [0.883-0.915] helps
+  bbr on A         AB/A: fill 0.658 [0.649-0.680] helps; jump 0.392 [0.387-0.424] helps
+  W                AW/A: fill 0.789 [0.780-0.807] helps; jump 0.644 [0.626-0.657] helps
+  W under bbr      AWB/AB: fill 1.052 [1.025-1.091] costs; jump 1.179 [1.091-1.329] costs
+  ranks under bbr  AB/PB: fill 0.719 [0.716-0.739] helps; jump 0.424 [0.420-0.458] helps
+  PB / P           PB/P: fill 0.989 [0.985-0.990] tie; jump 0.895 [0.883-0.915] helps
+  A / P            A/P: fill 1.081 [1.057-1.094] costs; jump 0.968 [0.956-0.990] tie
+  AB / P           AB/P: fill 0.711 [0.708-0.730] helps; jump 0.379 [0.374-0.410] helps
+  AW / P           AW/P: fill 0.853 [0.851-0.856] helps; jump 0.624 [0.606-0.638] helps
+  AWB / P          AWB/P: fill 0.748 [0.742-0.776] helps; jump 0.447 [0.437-0.504] helps
+
+== DEEP18 K  visits/kept: P 5/5, AA 5/5, PB 5/5, A 5/5, AB 5/5, AW 5/5, AWB 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        3584     2500        24   20.83     2.97      2048
+AA       3595     2600        24   20.58     2.97      2046
+PB       3800     2166        24   16.63     0.00         0
+A        3500     2615        24   20.51     2.99      2056
+AB       2333      709        24   13.48     0.00         0
+AW       3498     2606        24   20.50     2.98      2050
+AWB      2563      923        19   13.96     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.977 [0.936-1.029] tie; jump 1.046 [1.004-1.072] tie
+  bbr on P         PB/P: fill 1.060 [1.016-1.095] costs; jump 0.866 [0.838-0.888] helps
+  bbr on A         AB/A: fill 0.667 [0.633-0.681] helps; jump 0.271 [0.254-0.282] helps
+  W                AW/A: fill 0.999 [0.946-1.025] tie; jump 0.997 [0.975-1.017] tie
+  W under bbr      AWB/AB: fill 1.099 [1.068-1.256] costs; jump 1.301 [1.263-1.786] costs
+  ranks under bbr  AB/PB: fill 0.614 [0.609-0.621] helps; jump 0.327 [0.307-0.338] helps
+  PB / P           PB/P: fill 1.060 [1.016-1.095] costs; jump 0.866 [0.838-0.888] helps
+  A / P            A/P: fill 0.977 [0.936-1.029] tie; jump 1.046 [1.004-1.072] tie
+  AB / P           AB/P: fill 0.651 [0.624-0.677] helps; jump 0.284 [0.265-0.294] helps
+  AW / P           AW/P: fill 0.976 [0.935-1.019] tie; jump 1.042 [1.006-1.069] tie
+  AWB / P          AWB/P: fill 0.715 [0.685-0.818] helps; jump 0.369 [0.357-0.507] helps
+
+== the rule that follows the link: every arm against P, fill and jump, every form and cell
+PB   costs  1  helps 12  ties 17  provisional  0  of 30
+A    costs  2  helps 11  ties 17  provisional  0  of 30
+AB   costs  0  helps 18  ties 12  provisional  4  of 30
+AW   costs  0  helps 14  ties 16  provisional  0  of 30
+AWB  costs  1  helps 18  ties 11  provisional  8  of 30
+left out: 7 errors, 0 without the session's end

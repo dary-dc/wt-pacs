@@ -57,11 +57,11 @@ mod tests {
         Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flags].concat()).expect("parses").serve
     }
 
-    /// The restart after a silence is the default controller: it won every dropped blink and tied
-    /// everywhere else. docs/transport/transport-conclusions.md §3.
+    /// BBR is the default controller; the restart after a silence stays a flag. docs/adr/stream-shape.md §Adopted.
     #[test]
-    fn the_default_controller_is_cubic_restart() {
-        assert_eq!(parse(&[]).tuning.congestion, Congestion::CubicRestart);
+    fn the_default_controller_is_bbr() {
+        assert_eq!(parse(&[]).tuning.congestion, Congestion::Bbr);
+        assert_eq!(parse(&["--congestion", "cubic-restart"]).tuning.congestion, Congestion::CubicRestart);
         assert_eq!(parse(&["--congestion", "cubic"]).tuning.congestion, Congestion::Cubic);
         assert_eq!(parse(&["--congestion", "bbr-bound"]).tuning.congestion, Congestion::BbrBound);
     }
@@ -136,8 +136,8 @@ mod tests {
     fn the_default_build_refuses_every_lab_lever() {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
-            &["--send-window-follows-cwnd"], &["--reply-repeated-initial"], &["--stream-mode", "per-frame-asks-first"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--ask-stream-priority", "1"],
+            &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
+            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -148,10 +148,8 @@ mod tests {
     #[cfg(feature = "lab-levers")]
     #[test]
     fn lab_lever_arms_parse_under_root() {
-        let flags = ["--stream-mode", "per-frame-asks-first", "--send-window-follows-cwnd", "--congestion", "bbr",
-            "--initial-window-bytes", "38400"];
+        let flags = ["--send-window-follows-cwnd", "--congestion", "bbr", "--initial-window-bytes", "38400"];
         let serve = Args::try_parse_from([&["series-server", "--root", "r"][..], &flags].concat()).expect("parses").serve;
-        assert_eq!(serve.mode, series_server::StreamMode::PerFrameAsksFirst);
         assert!(serve.lab.send_window_follows_cwnd);
         assert_eq!((serve.tuning.congestion, serve.tuning.initial_window), (Congestion::Bbr, Some(38400)));
     }
@@ -164,8 +162,8 @@ mod tests {
         assert_eq!(parse(&[]).lab, LabLevers::default());
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
-            "--send-window-follows-cwnd", "--reply-repeated-initial", "--stream-mode", "per-frame-asks-first",
-            "--advise-tile-names", "--fill-resumes-after-asks", "--ask-stream-priority", "-3",
+            "--send-window-follows-cwnd", "--reply-repeated-initial",
+            "--advise-tile-names", "--fill-resumes-after-asks",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -176,10 +174,8 @@ mod tests {
             reply_repeated_initial: true,
             advise_tile_names: true,
             fill_resumes_after_asks: true,
-            ask_stream_priority: Some(-3),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
-        assert_eq!(args.mode, series_server::StreamMode::PerFrameAsksFirst);
     }
 }

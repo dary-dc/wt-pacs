@@ -469,8 +469,20 @@ function serveWant() {
   }
 }
 
+/** A later frame of its group in hand waits on it, and the server finishes every stream it wrote: docs/adr/stream-shape.md §Decode failures */
+const waitedOn = (index) => {
+  for (let j = index + 1; !isKey(j); j++) if (held(j)) return true;
+  return false;
+};
+
+/** A frame waited on stays, owed as an ask, so a resumed or recycled session asks it again. */
 function forgetEnded() {
-  for (const i of ended) if (records.get(i)?.state === "wire") records.delete(i);
+  for (const i of ended) {
+    const rec = records.get(i);
+    if (rec?.state !== "wire") continue;
+    if (waitedOn(i)) rec.priority = "ask";
+    else records.delete(i);
+  }
   ended.clear();
 }
 

@@ -897,6 +897,126 @@ async function aRestIsJoinedToItsPrefix() {
 }
 await aRestIsJoinedToItsPrefix();
 
+/**
+ * Ranked streams let a fill frame overtake the one before it: frame 3 is in hand while frame 2 is still on the wire
+ * when a jump's ask ends the run. Frame 2 still lands, as the server finishes every stream it wrote; neither frame fails,
+ * and the group reaches the decoder in order. On one stream (2 before 3) nothing fails either way.
+ */
+async function aFrameOvertakenWhenTheRunEndsStillDecodes() {
+  for (const order of [[0, 1, 3], [0, 1, 2, 3]]) {
+    const dispatched = [];
+    globalThis.Worker = class {
+      postMessage(m) {
+        if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+        if (m.kind === "decode") {
+          dispatched.push(m.index);
+          setTimeout(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+        }
+      }
+      terminate() {}
+    };
+    const w = await wantWorld(`overtaken-${order.length}`, { decoders: 1, perDecoder: 8, decoderWorker: "x", groupLength: 8, frameCount: 64 });
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    const run = w.onFill;
+    for (const i of order) run(frame(i));
+    await settle();
+    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+    await w.serveOne();
+    if (!order.includes(2)) run(frame(2));
+    for (let k = 0; k < 10; k++) await settle();
+    const failed = posted.filter((m) => m.kind === "failed");
+    check(failed.length === 0, `${order}: no frame fails when the run ends (${failed.map((m) => `${m.index}: ${m.reason}`)})`);
+    check(dispatched.slice(0, 4).join() === "0,1,2,3", `${order}: frames 0-3 reach the decoder in order (${dispatched})`);
+  }
+}
+await aFrameOvertakenWhenTheRunEndsStillDecodes();
+
+/**
+ * The session is lost while frame 2, kept for frame 3 in hand, is still on the wire: the resumed session asks it again,
+ * so 2 and 3 decode, and a scroll back over 0-15 leaves every frame decoded, even on one decoder. docs/queue/DECODE-FAIL-RANKED-REVIEW.md §B1
+ */
+async function aFrameKeptForItsSuccessorIsAskedAfterAResume() {
+  for (const decoders of [1, 3]) {
+    const dispatched = [];
+    globalThis.Worker = class {
+      postMessage(m) {
+        if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+        if (m.kind === "decode") {
+          dispatched.push(m.index);
+          setTimeout(() => {
+            this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } });
+            onmessage({ data: { kind: "ack", index: m.index, gen: m.gen } });
+          });
+        }
+      }
+      terminate() {}
+    };
+    const sessions = [];
+    globalThis.fakeTransport = {
+      connect: async () => {
+        const s = { closed: null, asks: [], owed: new Map(), onFill: null };
+        sessions.push(s);
+        return {
+          requestFrame: (i) => new Promise((resolve, reject) => (s.asks.push(i), s.owed.set(i, { resolve, reject }))),
+          stats: () => ({ closed: s.closed, lastByteAt: performance.now() }),
+          fillFrames: (from, to, onFrame) => (s.fills = [...(s.fills ?? []), [from, to]], (s.onFill = onFrame)),
+          endStream: async () => {},
+          releaseWireBuffer() {},
+          close() {},
+        };
+      },
+    };
+    const name = `kept-resumed-${decoders}`;
+    const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+    await import(`./downloader.js?${name}`);
+    const survival = { stallMs: 60_000, redialMs: 1, tries: 2 };
+    await onmessage({ data: { kind: "start", config: { transport, survival, decoders, perDecoder: 8, decoderWorker: "x", groupLength: 8, frameCount: 64 } } });
+    await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+    posted.length = 0;
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    const [first] = sessions;
+    for (const i of [0, 1, 3]) first.onFill(frame(i));
+    await settle();
+    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+    first.owed.get(48).resolve(frame(48));
+    await settle();
+    first.closed = { reason: "the peer went away" };
+    first.owed.get(49).reject(new Error("the session closed"));
+    for (let k = 0; k < 10 && sessions.length < 2; k++) await settle();
+    const second = sessions[1];
+    check(second?.asks.includes(2), `${decoders} decoders: the resumed session asks frame 2 again (${second?.asks})`);
+    const serve = async () => {
+      for (let k = 0; k < 40; k++) {
+        for (const s of sessions.slice(1)) for (const [i, o] of s.owed) (s.owed.delete(i), o.resolve(frame(i)));
+        const s = sessions.at(-1);
+        for (const [from, to] of s.fills?.splice(0) ?? []) for (let i = from; i <= to; i++) s.onFill(frame(i));
+        await settle();
+      }
+    };
+    await serve();
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    await serve();
+    const failed = posted.filter((m) => m.kind === "failed");
+    const decoded = new Set(dispatched);
+    const missing = [...Array(16).keys()].filter((i) => !decoded.has(i));
+    check(failed.length === 0, `${decoders} decoders: no frame fails (${failed.map((m) => `${m.index}: ${m.reason}`)})`);
+    check(missing.length === 0, `${decoders} decoders: every frame of 0-15 is decoded after the scroll back (missing ${missing})`);
+  }
+}
+await aFrameKeptForItsSuccessorIsAskedAfterAResume();
+
+/** A frame of an ended run that no later frame in hand waits on is forgotten: a later want into its group runs it again, from the keyframe. */
+async function anEndedFrameNothingWaitsOnIsAskedAgain() {
+  const w = await wantWorld("ended-forgotten", { decode: false, decoders: 0, groupLength: 8, frameCount: 64 });
+  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+  for (const i of [0, 1]) w.onFill(frame(i));
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+  while (w.owed.length) await w.serveOne();
+  await onmessage({ data: { kind: "want", indices: [...Array(14).keys()].map((k) => 2 + k) } });
+  check(JSON.stringify(w.fills) === "[[0,15],[0,15]]", `the ended frames 2-15 are in a second run (${JSON.stringify(w.fills)}, asks ${w.asks})`);
+}
+await anEndedFrameNothingWaitsOnIsAskedAgain();
+
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
 const { existsSync, readFileSync } = await import("node:fs");
@@ -1612,5 +1732,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
 process.exit(failed ? 1 : 0);

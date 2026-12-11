@@ -7,8 +7,8 @@ raw QUIC, for the native client, the same streams (§The raw QUIC mapping).
 
 **Media-complete:** a frame is complete when its envelope's last byte arrives; there is no
 acknowledgement message. The server's banner prints what a client dials: `wt_url=`,
-`cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), `stream_mode=`, and
-`ws_url=` with `--websocket`.
+`cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), and `ws_url=` with
+`--websocket`; `stream_mode=` went with the shared stream (the release, 2026-12-11).
 
 The series on disk is SBND, [`FIXTURES.md`](FIXTURES.md). What each client does with these bytes is
 [`CLIENTS.md`](CLIENTS.md).
@@ -86,20 +86,16 @@ Rust clients and the harness; `wire.ts` holds the TypeScript copy), and a series
 fails to open ([`FIXTURES.md`](FIXTURES.md#sbnd-series-bundle)). Clients name a frame whose stream ends
 before `envelope_len` bytes ([`CLIENTS.md`](CLIENTS.md#a-truncated-frame-is-a-failure)).
 
-## Stream modes
+## Media streams
 
-`series-server --stream-mode`, process-wide, never told to the client — nothing in the handshake or
-the envelope says which is in force. Clients read every uni stream the server opens as a sequence
-of envelopes, so both are read by the same code.
+One uni stream a frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends,
+however it ends. Every frame asked by name ranks above every frame a fill recites, each kind in ask order, so an
+ask during a fill is not queued behind the fill and a lost frame's retransmit goes before newer frames' data.
+Clients read every uni stream the server opens as a sequence of envelopes, so a client that reads one stream of
+many frames (the shapes before 2026-12-02) reads these too.
 
-| Mode | Media streams | Priority |
-| --- | --- | --- |
-| `shared` (default) | one uni, opened at session start, for the whole session; frames arrive strictly in ask order | none set |
-| `per-frame` | one uni per frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends, however it ends | each stream ranks by ask order: an earlier ask outranks a later one, so a lost frame's retransmit goes before newer frames' data |
-| `per-frame-asks-first` (lab only) | as `per-frame` | every frame asked by name ranks above every frame a fill recites, each kind in ask order: [`native/quic-compared.md`](native/quic-compared.md) §9.5 |
-
-Why `shared` is the default, and what `per-frame` (and the retired `pool:k`, in history at `6e9c126`)
-cost under loss: [`adr/stream-shape.md`](adr/stream-shape.md).
+Why, and the shared stream it replaced (the release's default to 2026-12-11, `--stream-mode`, its last commit `5d0d454cc`):
+[`adr/stream-shape.md`](adr/stream-shape.md) §Asks first.
 
 ## The send path
 
@@ -137,11 +133,12 @@ client                                   server: planner                   media
   │ stream_frames 46..199 ───────────────►  a new fill, if the client still wants the rest
 ```
 
-So a fill and an ask never share the connection, and there is nothing for a stream priority to
-order: the fill's stream has stopped being fed. What the ask waits behind is **what of the fill is
-already in flight** — written into the send window and not yet delivered. Ask-order priority
-(`per-frame`) does not shorten that: the fill frames already written were asked first,
-so they outrank the ask's frame.
+*The shared stream's, to 2026-12-11 in the release; since then the asked frame's stream outranks every fill stream (§Media
+streams), so it no longer waits behind the fill already written.* So a fill and an ask never share the connection,
+and there is nothing for a stream priority to order: the fill's stream has stopped being fed. What the ask waits
+behind is **what of the fill is already in flight** — written into the send window and not yet delivered. Ask-order
+priority (`per-frame`) does not shorten that: the fill frames already written were asked first, so they outrank the
+ask's frame.
 
 **What it costs.** `lab/window-harness/src/bin/ask_during_fill.rs`, browser-free, against
 `series-server` in `shared` mode over a synthetic 200-frame series of 250 KB frames, measured in
@@ -207,7 +204,8 @@ its own, does not apply.
   of `shared` in all nine cells, the fill within `shared`'s spread in each (§9.7). In row 180 its fill was +5.0 % at
   103 Mbit/s behind 20 ms (§9.5).
 
-**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only). Row 211:
+**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only; *the
+product's one shape since 2026-12-02*, §Media streams). Row 211:
 the ask ×0.10–0.92 of `shared` (row 180: ×1.05 at 103 Mbit/s behind 360 ms), but the fill above `shared`'s spread at
 103/360 (+11 %) and 18/800, and +2–44 % under a 6 MiB send window (§9.5, §9.7). It keeps the end of the fill on an ask, so the re-ask and its client
 code stay.
@@ -393,9 +391,9 @@ frame path, the store and the planner are the QUIC path's; one process serves bo
 | TLS | QUIC's | rustls, the same certificate, ALPN `http/1.1`, `TCP_NODELAY` |
 | certificate | pinned by hash | the browser's trust store: a real certificate in deployment; a test certificate through Chromium's `--ignore-certificate-errors-spki-list` |
 | FoD, both ways | the control stream, `[4B LE len][JSON]` | one text message per FoD message, the JSON alone |
-| media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the `shared` uni stream's: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
+| media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the frames' envelopes in send order: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
 | refusals | the control stream | a text message, through the same writer as the frames |
-| stream mode | `--stream-mode` | always one ordered stream |
+| media streams | one uni a frame, asks ranked first | one ordered stream |
 | opening ask | `?ask=` with `--opening-ask` | the same `?ask=` on the upgrade's URL, with the same flag: served right behind the 101 |
 
 A binary message from the client, or any message or frame over 64 KiB (`MAX_FOD_LEN`), ends the

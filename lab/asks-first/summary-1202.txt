@@ -1,0 +1,69 @@
+
+dbts_b1-q8-g8 CLEAN J1: 27 visits, 25 kept (2 void, 0 errors)
+  jumpMs     P 798 (n 9) | AA 804 x1.007 [0.87-1.15] tie | A 780 x0.977 [0.86-1.10] tie | tolerance ±5.0 %
+  fillMs     P 2978 (n 9) | AA 3014 x1.012 [0.96-1.05] tie | A 2839 x0.953 [0.90-1.07] tie | tolerance ±5.0 %
+  firstShown P 453 (n 9) | AA 444 x0.979 [0.82-1.19] tie | A 464 x1.024 [0.79-1.27] tie | tolerance ±6.6 %
+  packets    P 8376 (n 9) | AA 8376 x1.000 [1.00-1.00] | A 8377 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 CLEAN J3: 27 visits, 26 kept (1 void, 0 errors)
+  jumpMs     P 1740 (n 8) | AA 1705 x0.980 [0.85-1.29] tie | A 1567 x0.900 [0.81-1.05] BETTER | tolerance ±5.0 %
+  fillMs     P 3467 (n 8) | AA 3543 x1.022 [0.99-1.11] tie | A 3452 x0.996 [0.90-1.05] tie | tolerance ±5.0 %
+  firstShown P 417 (n 8) | AA 444 x1.063 [1.01-1.19] tie | A 421 x1.009 [0.92-1.21] tie | tolerance ±7.2 %
+  packets    P 10495 (n 8) | AA 10497 x1.000 [1.00-1.00] | A 10499 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 CLEAN F: 27 visits, 27 kept (0 void, 0 errors)
+  fillMs     P 1973 (n 9) | AA 1936 x0.981 [0.91-1.06] tie | A 1912 x0.969 [0.89-1.09] tie | tolerance ±5.0 %
+  firstShown P 418 (n 9) | AA 407 x0.973 [0.78-1.15] tie | A 408 x0.976 [0.81-1.09] tie | tolerance ±7.2 %
+  packets    P 5187 (n 9) | AA 5188 x1.000 [1.00-1.00] | A 5187 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 CLEAN X: 27 visits, 27 kept (0 void, 0 errors)
+  fillMs     P 1957 (n 9) | AA 1996 x1.020 [0.97-1.11] tie | A 1952 x0.998 [0.93-1.10] tie | tolerance ±5.0 %
+  firstShown P 415 (n 9) | AA 440 x1.061 [0.95-1.45] tie | A 395 x0.951 [0.73-1.01] tie | tolerance ±7.2 %
+  exactMs    P 307 (n 9) | AA 319 x1.037 [1.01-1.06] tie | A 320 x1.040 [0.94-1.07] tie | tolerance ±9.8 %
+  packets    P 5188 (n 9) | AA 5187 x1.000 [1.00-1.00] | A 5188 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LTE J1: 27 visits, 27 kept (0 void, 0 errors)
+  jumpMs     P 1599 (n 9) | AA 1598 x0.999 [0.88-1.05] tie | A 914 x0.571 [0.44-0.62] BETTER | tolerance ±5.0 %
+  fillMs     P 5540 (n 9) | AA 4525 x0.817 [0.75-1.09] tie | A 2837 x0.512 [0.50-0.58] BETTER | tolerance ±18.3 %
+  firstShown P 1390 (n 9) | AA 1398 x1.006 [0.97-1.03] tie | A 1397 x1.005 [0.96-1.03] tie | tolerance ±5.0 %
+  packets    P 8371 (n 9) | AA 8371 x1.000 [1.00-1.00] | A 6822 x0.815 [0.75-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LTE J3: 27 visits, 27 kept (0 void, 0 errors)
+  jumpMs     P 2374 (n 9) | AA 2773 x1.168 [0.81-1.47] tie | A 1169 x0.493 [0.42-0.62] BETTER | tolerance ±16.8 %
+  fillMs     P 8532 (n 9) | AA 8551 x1.002 [0.94-1.69] tie | A 4573 x0.536 [0.50-0.90] BETTER | tolerance ±5.0 %
+  firstShown P 1410 (n 9) | AA 1398 x0.992 [0.95-1.01] tie | A 1388 x0.984 [0.94-1.09] tie | tolerance ±5.0 %
+  packets    P 10490 (n 9) | AA 10490 x1.000 [1.00-1.00] | A 8312 x0.792 [0.77-0.83] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LTE F: 27 visits, 27 kept (0 void, 0 errors)
+  fillMs     P 2542 (n 9) | AA 2641 x1.039 [0.97-1.07] tie | A 2617 x1.029 [0.96-1.07] tie | tolerance ±5.0 %
+  firstShown P 1414 (n 9) | AA 1406 x0.994 [0.97-1.02] tie | A 1392 x0.985 [0.97-1.01] tie | tolerance ±5.0 %
+  packets    P 5185 (n 9) | AA 5186 x1.000 [1.00-1.00] | A 5186 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LTE X: 27 visits, 27 kept (0 void, 0 errors)
+  fillMs     P 2584 (n 9) | AA 2532 x0.980 [0.90-1.02] tie | A 2583 x1.000 [0.93-1.10] tie | tolerance ±5.0 %
+  firstShown P 1439 (n 9) | AA 1392 x0.967 [0.92-1.03] tie | A 1406 x0.977 [0.94-1.02] tie | tolerance ±5.0 %
+  exactMs    P 654 (n 9) | AA 657 x1.004 [0.98-1.04] tie | A 661 x1.011 [0.98-1.04] tie | tolerance ±5.0 %
+  packets    P 5185 (n 9) | AA 5186 x1.000 [1.00-1.00] | A 5186 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LOSS J1: 27 visits, 26 kept (1 void, 0 errors)
+  jumpMs     P 9972 (n 9) | AA 11889 x1.192 [1.02-1.48] tie | A 1463 x0.147 [0.14-0.15] BETTER | tolerance ±19.2 %
+  fillMs     P 17496 (n 9) | AA 18703 x1.069 [1.02-1.17] tie | A 8347 x0.477 [0.47-0.49] BETTER | tolerance ±6.9 %
+  firstShown P 2298 (n 9) | AA 2299 x1.000 [0.97-1.01] tie | A 2344 x1.020 [0.98-1.03] tie | tolerance ±5.0 %
+  packets    P 7716 (n 9) | AA 7716 x1.000 [1.00-1.00] | A 3807 x0.493 [0.49-0.49] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LOSS J3: 27 visits, 27 kept (0 void, 0 errors)
+  jumpMs     P 12419 (n 9) | AA 12443 x1.002 [0.89-1.06] tie | A 3213 x0.259 [0.25-0.27] BETTER | tolerance ±5.0 %
+  fillMs     P 22667 (n 9) | AA 22814 x1.007 [0.93-1.03] tie | A 13512 x0.596 [0.57-0.61] BETTER | tolerance ±5.0 %
+  firstShown P 2285 (n 9) | AA 2288 x1.001 [0.97-1.02] tie | A 2348 x1.028 [0.99-1.04] tie | tolerance ±5.0 %
+  packets    P 9833 (n 9) | AA 9833 x1.000 [1.00-1.00] | A 5947 x0.605 [0.60-0.61] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LOSS F: 27 visits, 26 kept (1 void, 0 errors)
+  fillMs     P 11667 (n 9) | AA 11976 x1.027 [1.00-1.06] tie | A 11353 x0.973 [0.96-1.04] tie | tolerance ±5.0 %
+  firstShown P 2286 (n 9) | AA 2301 x1.006 [0.99-1.03] tie | A 2336 x1.022 [1.00-1.03] tie | tolerance ±5.0 %
+  packets    P 5180 (n 9) | AA 5180 x1.000 [1.00-1.00] | A 5181 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 LOSS X: 27 visits, 27 kept (0 void, 0 errors)
+  fillMs     P 11957 (n 9) | AA 11945 x0.999 [0.97-1.05] tie | A 11587 x0.969 [0.94-1.03] tie | tolerance ±5.0 %
+  firstShown P 2314 (n 9) | AA 2301 x0.994 [0.98-1.01] tie | A 2323 x1.004 [0.99-1.03] tie | tolerance ±5.0 %
+  exactMs    P 2707 (n 9) | AA 2689 x0.994 [0.36-2.66] tie | A 2538 x0.938 [0.77-2.53] BETTER | tolerance ±5.0 %
+  packets    P 5180 (n 9) | AA 5181 x1.000 [1.00-1.00] | A 5180 x1.000 [1.00-1.00] | tolerance ±5.0 %

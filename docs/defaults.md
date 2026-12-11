@@ -29,10 +29,9 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--port` | 4433 (UDP; TCP too with `--websocket`) | `server/src/transport/server.rs:36` | chosen by no measurement; **harmless**: the client reads the server's URL from the transport file and the deploy publishes the port it maps, so the number is a convention, not a tuning | none |
 | `--bind` | `[::]` dual-stack, else `0.0.0.0` | `server.rs:54`, fallback `:253–256` | chosen by no measurement; **code**: every address of the host, IPv6 and IPv4, so the default serves whatever the host has; exposure is narrowed by the deploy's `PUBLISH_ADDR`, not here | none |
 | `--cert-pem`, `--key-pem` | `server/dev-cert/{cert,key}.pem`, relative to the working directory | `server.rs:44`, `:46` | the dev certificate; the container always passes its own (`deploy/server-start.sh:31–32`) | none |
-| `--stream-mode` | `shared` | `server.rs:49` | `docs/adr/stream-shape.md` §Decision: "**One shared uni stream per session is the default** (`--stream-mode shared`)." | measured |
 | `--opening-ask` | on | `server.rs:58` | `docs/ARCHITECTURE.md` §The opening ask: "**On by default** since 2026-10-02 (a measured win with no cell against it)" | measured |
 | `--websocket` | off | `server.rs:61` | `docs/WIRE.md` §The WebSocket mapping: "Off by default"; **harmless**: QUIC is the product's link and "one process serves both", so off only leaves the TCP port closed until a deploy asks for it; no measurement chose off | none |
-| `--congestion` | `cubic-restart` | `server/src/transport/tuning.rs:17–18` | `docs/transport/transport-conclusions.md` §3 *The restart sized*: "**The restart keeps its whole win under loss and costs nothing without a blink**"; `bbr` stays an option, real links later (the owner, 2026-12-01, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2) | measured |
+| `--congestion` | `bbr` | `server/src/transport/tuning.rs:15–17` | `docs/adr/stream-shape.md` §Adopted: ranked streams under `bbr` cost in none of 30 readings on the five relay forms and help in 18; `cubic-restart`, the default from 2026-10-02 (`docs/transport/transport-conclusions.md` §3 *After a blink*), stays a flag | measured |
 | `--send-window-bytes` | quinn's default | `tuning.rs:60–61` | `transport-conclusions.md` §3 *Flow-control windows*: "Windows stay at quinn's defaults." | measured |
 | stream receive windows | quinn's default (not set in `server/`) | — | `docs/adr/transport-quic-stream-receive-window-defaults.md`: "**Ship and measure with quinn / wtransport stack defaults for stream flow control.**" | measured |
 | `--max-idle-timeout-ms` | quinn's default (30 s by the ADR; quinn's source not read) | `tuning.rs:63–64` | `docs/adr/transport-idle-sessions.md` (proposed): "The current default is the library's 30 s, which is below the browser's own and leaves no margin." It proposes 60 s, not accepted | none |
@@ -44,8 +43,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--reply-repeated-initial`, `--stream-mode per-frame-asks-first`, `--advise-tile-names`, `--fill-resumes-after-asks`,
-`--ask-stream-priority`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
+`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
 
 ## Server: environment, build and constants
 
@@ -63,7 +61,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `SILENCE_RTTS` (the restart) | 4 round trips | `server/src/transport/restart.rs:15` | the code's reason, two probe timeouts at quinn's RTT variance; the controller is measured, this threshold was not swept | theory |
 | `bbr-bound`'s constants (opt-in) | loss 0.02, β 0.7, headroom 0.85, 10 rounds, 4 packets | `server/src/transport/loss_bound.rs:12–19` | BBRv3's values (`transport-conclusions.md` §1) | theory |
 | shutdown drain | 250 ms | `server.rs:132` | `deploy/README.md`: "the bound stays at 250 ms" (row 270, 500 → 250) | measured |
-| per-frame finish grace | 2 s | `server/src/transport/link.rs:137` | stated in `docs/WIRE.md`; **code**: only `--stream-mode per-frame` (not the default) waits for its streams' acks at a session's end, and the bound keeps a dead peer from holding the task; **untested** | none |
+| per-frame finish grace | 2 s | `server/src/transport/link.rs`, `finish` | stated in `docs/WIRE.md`; **code**: a session waits for its frames' streams' acks at its end, and the bound keeps a dead peer from holding the task; **untested** | none |
 | connection migration | on | `server.rs:262` | `ARCHITECTURE.md`: "at 40 ms the session survived **16 of 16**" | measured |
 | WebSocket chunk | 64 KiB a message | `server/src/transport/websocket.rs:34` | `WIRE.md`: "the grain at which a browser, which hands a message over only whole, sees a frame's bytes move" | theory |
 | WebSocket handshake bound | 10 s | `websocket.rs:37` | no document; **code**: "a peer silent past this holds a task and a descriptor for nothing"; applies only with `--websocket`, off by default (`transport/server.rs:61–62`, `:84`); **untested**: 10 s against a slow link's TLS handshake | none |

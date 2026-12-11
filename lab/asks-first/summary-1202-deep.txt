@@ -1,0 +1,34 @@
+
+dbts_b1-q8-g8 DEEP103 J1: 27 visits, 24 kept (3 void, 0 errors)
+  jumpMs     P 835 (n 9) | AA 839 x1.005 [0.88-1.25] tie | A 837 x1.002 [0.84-1.16] tie | tolerance ±5.0 %
+  fillMs     P 3858 (n 9) | AA 3838 x0.995 [0.94-1.10] tie | A 4096 x1.062 [0.98-1.11] WORSE | tolerance ±5.0 %
+  firstShown P 1720 (n 9) | AA 1719 x1.000 [0.98-1.02] tie | A 1721 x1.001 [0.98-1.02] tie | tolerance ±5.0 %
+  packets    P 8393 (n 9) | AA 8394 x1.000 [1.00-1.00] | A 8401 x1.001 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 DEEP103 J3: 27 visits, 15 kept (12 void, 0 errors)
+  jumpMs     P 2056 (n 5) | AA 1940 x0.943 [0.80-1.21] tie | A 1832 x0.891 [0.74-1.13] BETTER | tolerance ±5.7 %
+  fillMs     P 4579 (n 5) | AA 4505 x0.984 [0.94-1.06] tie | A 4450 x0.972 [0.92-1.07] tie | tolerance ±5.0 %
+  firstShown P 1715 (n 5) | AA 1733 x1.011 [0.98-1.02] tie | A 1742 x1.016 [0.98-1.03] tie | tolerance ±5.0 %
+  packets    P 10514 (n 5) | AA 10515 x1.000 [1.00-1.00] | A 10518 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 DEEP103 F: 27 visits, 20 kept (7 void, 0 errors)
+  fillMs     P 2739 (n 6) | AA 2758 x1.007 [0.94-1.06] tie | A 2669 x0.974 [0.91-1.13] tie | tolerance ±5.0 %
+  firstShown P 1715 (n 6) | AA 1714 x0.999 [0.98-1.01] tie | A 1729 x1.008 [0.99-1.02] tie | tolerance ±5.0 %
+  packets    P 5194 (n 6) | AA 5193 x1.000 [1.00-1.00] | A 5193 x1.000 [1.00-1.00] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 DEEP18 J1: 27 visits, 27 kept (0 void, 0 errors)
+  jumpMs     P 3385 (n 9) | AA 3389 x1.001 [0.99-1.01] tie | A 2183 x0.645 [0.64-0.66] BETTER | tolerance ±5.0 %
+  fillMs     P 5672 (n 9) | AA 5691 x1.003 [0.99-1.04] tie | A 6074 x1.071 [1.07-1.07] WORSE | tolerance ±5.0 %
+  firstShown P 1740 (n 9) | AA 1723 x0.990 [0.98-1.01] tie | A 1729 x0.994 [0.98-1.01] tie | tolerance ±5.0 %
+  packets    P 7783 (n 9) | AA 7785 x1.000 [1.00-1.00] | A 8392 x1.078 [1.08-1.08] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 DEEP18 J3: 27 visits, 27 kept (0 void, 0 errors)
+  jumpMs     P 3722 (n 9) | AA 3741 x1.005 [0.99-1.01] tie | A 3655 x0.982 [0.96-0.99] tie | tolerance ±5.0 %
+  fillMs     P 7038 (n 9) | AA 7049 x1.002 [1.00-1.01] tie | A 7436 x1.057 [1.05-1.06] WORSE | tolerance ±5.0 %
+  firstShown P 1737 (n 9) | AA 1763 x1.015 [0.99-1.03] tie | A 1745 x1.005 [1.00-1.02] tie | tolerance ±5.0 %
+  packets    P 9908 (n 9) | AA 9908 x1.000 [1.00-1.00] | A 10509 x1.061 [1.06-1.06] | tolerance ±5.0 %
+
+dbts_b1-q8-g8 DEEP18 F: 27 visits, 23 kept (4 void, 0 errors)
+  fillMs     P 4301 (n 9) | AA 4323 x1.005 [0.98-1.01] tie | A 4317 x1.004 [0.99-1.01] tie | tolerance ±5.0 %
+  firstShown P 1734 (n 9) | AA 1725 x0.995 [0.98-1.00] tie | A 1751 x1.010 [1.00-1.02] tie | tolerance ±5.0 %
+  packets    P 5228 (n 9) | AA 5230 x1.000 [1.00-1.00] | A 5230 x1.000 [1.00-1.00] | tolerance ±5.0 %
