@@ -1777,9 +1777,9 @@ mod tests {
         let quic = connection.quic_connection().clone();
         let path = rows_path.to_string_lossy().into_owned();
         let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), interval, &path).await });
-        let mut media = connection.accept_uni().await.expect("accept media uni");
+        let mut frames = Frames(connection.clone());
         for _ in 0..3 {
-            tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media)).await.expect("frame never arrived");
+            tokio::time::timeout(Duration::from_secs(10), frames.next()).await.expect("frame never arrived");
         }
         tokio::time::sleep(Duration::from_millis(300)).await;
         connection.close(0u32.into(), b"done");
