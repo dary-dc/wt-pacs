@@ -1,0 +1,11 @@
+median responseEnd (ms, page clock), 15 rounds, review-j3.jsonl
+  AA  head.js     n 15 median 360
+  AA  metadata    n 15 median 441
+  N   head.js     n 15 median 357
+  N   metadata    n 15 median 439
+  N   presets.js  n 15 median 430
+  P   head.js     n 15 median 357
+  P   metadata    n 15 median 439
+  P   head.js's place among resource entries: [18]
+  AA  head.js's place among resource entries: [18]
+  N   head.js's place among resource entries: [18]
