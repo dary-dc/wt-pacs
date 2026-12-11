@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 06:40 UTC
-heartbeat: 2026-12-11 06:50 UTC
+heartbeat: 2026-12-11 07:00 UTC
 by: KsKwXr4y
 outputs: (none yet)
 ## Resume
+2026-12-11 07:00 UTC: the fix's cause, remedy and fixed summaries reproduce byte for byte from their jsonl (lab/window-v0/jump-summary.mjs); `head.js`'s end in fixed-j3.jsonl P 358, AA 359, N 361 ms (medians, 15 each). The 12-visit requests read the fix cites for the cause (the four waves) has no rows pushed: this run's REQUESTS=1 rows stand in for it. The rig still building (setup at /tmp/claude-0/s/setup.sh). Next: the J3 run as the rule says.
 2026-12-11 06:50 UTC: read the fix (11f18a5e0: index.html's `presets.js` modulepreload moved after `head.js`'s script, one pointer comment; client/README.md §The viewer, *Opening*), 61cbd81f3 and 5c8ba561a (lab/window-v0/jump.mjs TREES= and REQUESTS=1, jump-summary.mjs any arm), 0eac28ad4 (docs/lines/client.md). Nothing in client/ changed but index.html (3 lines) and the README. Worktrees /home/user/t/P (claude/release-v0 62a084283) and /home/user/t/N (claude/view-dk-build 0eac28ad4). Building the rig (dev cert, series-server and pack-series in release, the transport WASM, ingest tools, dbts_b1). Next: the run below, then the gate on the merged tree, then the merge.
 
 **The rule, written before any run.** Cell J3 of lab/window-v0/jump.mjs (the page opened, frame 20 asked 2 s after the decode part fills), arms P (claude/release-v0 62a084283), AA (P again) and N (claude/view-dk-build 0eac28ad4, its default preset, window), interleaved by lab/order.mjs, 15 rounds, the relay's LTE form, `dbts_b1-q8-g1`, with nothing else loading this container (the gate runs after). The metric is firstShown, median and bootstrap 95 % interval of the ratio to P, the tolerance the summary's noise rule (the larger of 30 ms, 5 % and |AA/P - 1|). N inside the band: B2 closed, independently repeated. N outside it on the worse side: B2 open, a blocker, not merged. REQUESTS=1 kept, so `head.js`'s end in P and N is read as the cause check (equal within a round trip, or the cause named is not what moved). fillMs and jumpMs read as secondary: worse outside the band is a finding.
