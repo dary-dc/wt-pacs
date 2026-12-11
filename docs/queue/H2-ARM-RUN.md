@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-11 12:19 UTC
-heartbeat: 2026-12-11 18:07 UTC
-by: faM15hFC
+heartbeat: 2026-12-11 19:58 UTC
+by: vyUVATxY
 outputs: claude/h2-arm-build e6ce742c6 (W's cubic-restart named, SC3 by name), b3b3bd009 (results under 1 MiB), a83a73fe9 (segment.json on a fresh connection); claude/h2-arm-data cadb99307, 16c5efa42 (the data branch claude/h3-host-data with the build merged: the jobs' commit); claude/net-check 46b22691c, a92856f47 (the build merged); lab-host jobs 20261211-1223-h2r-deploy, -1226-h2r-a1 (lost, below); claude/h2-arm-build 4b77e1e27 (evidence/h3-fetch.md §HTTP/2 beside HTTP/3, docs/lines/transport.md, rows under lab/net-client/rows/h2-2026-12-11/); jobs -1305-h2r-a1b, -1353-h2r-b1 (stopped at its warm-up, no client), -1359-h2r-b1b, -1445-h2r-a2 (withheld), -1533-h2r-b2, -1619-h2r-a2b (no answer), -1805-h2r-back (queued); docs/queue/H2-ARM-RUN/ (medians.py, medians.txt, w_ratios.py); no PR (none named), nothing merged
 
 ## Resume
+2026-12-11 19:58 UTC: **claimed, the stalled resume** (by vyUVATxY). Next: take HOST-LOCK, check the host is at 621caeaa5 host stats and the runner answers, then A2 again (run 2, group A), then A1 again (run 1, group A), each with its ask and read as 12:27 says, then the deploy back and HOST-LOCK freed.
 2026-12-11 19:57 UTC (the coordinator): **re-queued, a stalled resume.** HOST-LOCK free since 19:56 (TCP-IDLE-CHECK done with the host; the host at 621caeaa5 host mode with stats, clean, HOST-LOCK.md). Take HOST-LOCK, redo A2, then group A for run 1, as the 16:19 plan; the heartbeat left at 18:07 so this row reads stalled. The extension stays H2-ARM-EXT.
 2026-12-11 19:02 UTC (the coordinator): **not a hang: a preemption at the owner's word.** At 16:46 the local session t-wrk took HOST-LOCK for the owner's phone sitting (`docs/queue-2026-12-09.md`, this row's amendment of 16:45, written while this session waited on the job and so never re-read), stopped the host's runner and cut job 20261211-1619-h2r-a2b: void, answered as crashed when the runner restarted at 18:58, which then ran this row's own -1805-h2r-back (621caeaa5 host with stats, exit 0). The host is clean (HOST-LOCK.md, the sitting's last line). Nothing for a local session to look at. **Resume after TCP-IDLE-CHECK frees the host** (the coordinator re-queues this file then): redo A2, then group A for run 1, as the 16:19 plan; the extension is H2-ARM-EXT.
 
