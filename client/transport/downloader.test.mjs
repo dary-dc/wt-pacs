@@ -858,6 +858,40 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
 
+/**
+ * Ranked streams let a fill frame overtake the one before it: frame 3 is in hand while frame 2 is still on the wire
+ * when a jump's ask ends the run. Frame 2 still lands, as the server finishes every stream it wrote; neither frame fails,
+ * and the group reaches the decoder in order. On one stream (2 before 3) nothing fails either way.
+ */
+async function aFrameOvertakenWhenTheRunEndsStillDecodes() {
+  for (const order of [[0, 1, 3], [0, 1, 2, 3]]) {
+    const dispatched = [];
+    globalThis.Worker = class {
+      postMessage(m) {
+        if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+        if (m.kind === "decode") {
+          dispatched.push(m.index);
+          setTimeout(() => this.onmessage({ data: { kind: "done", index: m.index, gen: m.gen } }));
+        }
+      }
+      terminate() {}
+    };
+    const w = await wantWorld(`overtaken-${order.length}`, { decoders: 1, perDecoder: 8, decoderWorker: "x", groupLength: 8, frameCount: 64 });
+    await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+    const run = w.onFill;
+    for (const i of order) run(frame(i));
+    await settle();
+    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 48 + k) } });
+    await w.serveOne();
+    if (!order.includes(2)) run(frame(2));
+    for (let k = 0; k < 10; k++) await settle();
+    const failed = posted.filter((m) => m.kind === "failed");
+    check(failed.length === 0, `${order}: no frame fails when the run ends (${failed.map((m) => `${m.index}: ${m.reason}`)})`);
+    check(dispatched.slice(0, 4).join() === "0,1,2,3", `${order}: frames 0-3 reach the decoder in order (${dispatched})`);
+  }
+}
+await aFrameOvertakenWhenTheRunEndsStillDecodes();
+
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
 const { existsSync, readFileSync } = await import("node:fs");

@@ -389,8 +389,14 @@ function serveWant() {
   }
 }
 
+/** A later frame of its group in hand waits on it, and the server finishes every stream it wrote: docs/adr/stream-shape.md §Decode failures */
+const waitedOn = (index) => {
+  for (let j = index + 1; !isKey(j); j++) if (held(j)) return true;
+  return false;
+};
+
 function forgetEnded() {
-  for (const i of ended) if (records.get(i)?.state === "wire") records.delete(i);
+  for (const i of ended) if (records.get(i)?.state === "wire" && !waitedOn(i)) records.delete(i);
   ended.clear();
 }
 
