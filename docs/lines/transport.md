@@ -97,6 +97,14 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   for H2-ARM-RUN. *Corrected 2026-12-11 (LINK-CEILING-FIX)*: this line said "an exact frame asked during the window's fill
   (1.2-1.6 s, ×2.1-2.6, the shared queue), ... W's fresh session for a small ask (~320 ms) and the TCP ways after a silence
   (×2.1-2.4)" as gaps left after ranked streams, against Cubic's window.
+* **The whole-series fill's gap, split** (2026-12-11, FILL-GAP-SPLIT, `claude/link-ceiling`, theory and the ledger's rows,
+  nothing run; review due): [`../transport/link-ceiling.md`](../transport/link-ceiling.md) §7 and `lab/link-ceiling/fill_gap.py`.
+  C2r's ~1.2-1.5 s over its floor is the headers (93-183 ms) and the slow start from 12 000 B (585-662 ms). The rest,
+  ~0.6-0.7 s, is a loss-based Cubic running at ~0.9 of the cap after its start: W's post-start rate (46.7-47.4 Mbit/s,
+  derived) equals one Linux TCP flow's steady rate (46.85, HOST-CEILING). Both quinn and nginx run Cubic at 0.7 with no
+  HyStart (read in their source). Nothing is left unexplained within the cap's ±50 ms. Under the release's `bbr` (theory)
+  the start falls to ~125-150 ms and the rest is not measured: H2-ARM-RUN has no bare-path fill yet. What decides it: C2r,
+  `bbr` against `cubic-restart`, with `stats` on.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
