@@ -29,15 +29,23 @@ def fisher_fewer(k_a, n_a, k_b, n_b):
     return sum(p(x) for x in range(0, k_a + 1))
 
 
-def reading(af, ab, aa, key):
+def reading(test, ab, aa, key):
+    """The rule's reading of `test` against AB; with no kept visit in either arm, the two counts alone (unreadable)."""
     kept = lambda v: [x[key] for x in v if not x.get("void") and x.get(key) is not None]
-    a, b, c = kept(af), kept(ab), kept(aa)
-    if len(a) < 2 or len(b) < 2:
-        return None
+    a, b, c = kept(test), kept(ab), kept(aa)
+    if not a or not b:
+        return {"unreadable": (len(a), len(b))}
     r, lo, hi = ratio_ci(a, b)
     floor = max(30 / med(b), 0.05, abs(med(c) / med(b) - 1) if len(c) >= 2 else 0)
     word = "helps" if r < 1 - floor and hi < 1 else "costs" if r > 1 + floor and lo > 1 else "tie"
-    return r, lo, hi, floor, word, min(len(a), len(b)) < 4
+    return {"r": r, "lo": lo, "hi": hi, "floor": floor, "word": word, "n": (len(a), len(b)), "ab": med(b)}
+
+
+def fisher_more(k_a, n_a, k_b, n_b):
+    """One-sided p that arm a's rate is this far above b's by chance: the hypergeometric upper tail."""
+    total, k = n_a + n_b, k_a + k_b
+    p = lambda x: math.comb(k, x) * math.comb(total - k, n_a - x) / math.comb(total, n_a)
+    return sum(p(x) for x in range(k_a, min(k, n_a) + 1))
 
 
 def main(path):
@@ -79,23 +87,33 @@ def main(path):
                       f"  tx MB med {med(r['server']['udp_tx_bytes'] for r in v) / MB:6.2f}  overflow med {med(map(overflow, v)):6.0f}"
                       f"  est max/link med {med(t['estMax'] for t in ts) / LINK[form]:5.1f} max {max(t['estMax'] for t in ts) / LINK[form]:5.1f}"
                       f"  ms over 2x med {med(t['over2xMs'] for t in ts):6.0f}  window max kB med {med(t['windowMax'] for t in ts) / 1000:6.0f}")
-    print("\n== time, AF / AB per form and cell (kept visits); floor = max(30 ms, 5 %, |AA/AB - 1|)")
-    costs = 0
-    for form in LINK:
-        for cell, keys in TIMES.items():
-            by = {a: [r for r in rows if r["form"] == form and r["cell"] == cell and r["label"] == a] for a in ("AB", "AA", "AF")}
-            if not by["AF"]:
-                continue
-            for key in keys:
-                got = reading(by["AF"], by["AB"], by["AA"], key)
-                if not got:
-                    continue
-                r, lo, hi, floor, word, prov = got
-                costs += word == "costs"
-                abm = med(x[key] for x in by["AB"] if not x.get("void") and x.get(key) is not None)
-                print(f"{form:6} {cell:2} {key:8} AB {abm:7.0f} ms  AF/AB {r:.3f} [{lo:.3f}-{hi:.3f}] floor {floor:.3f}  {word}{' (provisional)' if prov else ''}")
-    print(f"\nAF costs in {costs} readings")
+    print_times(rows, ("AF",), TIMES)
 
+
+def print_times(rows, tests, times):
+    """Every reading the rule defines, per test arm, form and cell: the unreadable and the provisional named."""
+    counts = {}
+    for arm in tests:
+        print(f"\n== time, {arm} / AB per form and cell (kept visits); floor = max(30 ms, 5 %, |AA/AB - 1|); "
+              "provisional under 4 kept visits, unreadable with none")
+        for form in LINK:
+            for cell, keys in times.items():
+                by = {a: [r for r in rows if r["form"] == form and r["cell"] == cell and r["label"] == a] for a in ("AB", "AA", arm)}
+                if not by[arm]:
+                    continue
+                for key in keys:
+                    g = reading(by[arm], by["AB"], by["AA"], key)
+                    if "unreadable" in g:
+                        word = "unreadable"
+                        print(f"{form:6} {cell:2} {key:11} unreadable: kept visits {arm} {g['unreadable'][0]}, AB {g['unreadable'][1]}")
+                    else:
+                        n = min(g["n"])
+                        word = g["word"] + (" (one visit)" if n == 1 else " (provisional)" if n < 4 else "")
+                        print(f"{form:6} {cell:2} {key:11} AB {g['ab']:7.0f} ms  {arm}/AB {g['r']:.3f} [{g['lo']:.3f}-{g['hi']:.3f}] "
+                              f"floor {g['floor']:.3f}  {word}  (kept {arm} {g['n'][0]}, AB {g['n'][1]})")
+                    counts[(arm, word)] = counts.get((arm, word), 0) + 1
+        got = {w: n for (a, w), n in counts.items() if a == arm}
+        print(f"\n{arm}: {sum(got.values())} readings: " + ", ".join(f"{n} {w}" for w, n in sorted(got.items())))
 
 if __name__ == "__main__":
     main(sys.argv[1])

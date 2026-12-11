@@ -1,5 +1,5 @@
 import math, unittest
-from verdict import fisher_fewer
+from verdict import fisher_fewer, fisher_more, reading
 
 
 class FisherTest(unittest.TestCase):
@@ -12,6 +12,25 @@ class FisherTest(unittest.TestCase):
     def test_equal_rates_are_not_fewer(self):
         """7 of 20 against 14 of 40 is the same rate: p well above 0.05."""
         self.assertGreater(fisher_fewer(7, 20, 14, 40), 0.5)
+
+
+    def test_the_upper_tail_mirrors_the_lower(self):
+        """More blown visits is fewer calm ones: 14 of 20 against 0 of 40 has the p of 6 calm of 20 against 40 of 40, C(46,6)/C(60,20)."""
+        self.assertAlmostEqual(fisher_more(14, 20, 0, 40), math.comb(46, 6) / math.comb(60, 20), places=15)
+        self.assertAlmostEqual(fisher_more(14, 20, 0, 40), fisher_fewer(6, 20, 40, 40), places=15)
+
+
+class ReadingTest(unittest.TestCase):
+    def test_a_reading_with_no_kept_visit_is_named_not_dropped(self):
+        """No kept AB visit: the reading says unreadable with both counts, where it used to vanish."""
+        test = [{"fillMs": 100.0}, {"fillMs": 110.0}]
+        ab = [{"fillMs": 90.0, "void": True}]
+        self.assertEqual(reading(test, ab, [], "fillMs"), {"unreadable": (2, 0)})
+
+    def test_one_visit_each_is_read(self):
+        """One kept visit an arm is still a reading (the caller marks it), not a silent gap."""
+        g = reading([{"fillMs": 200.0}], [{"fillMs": 100.0}], [], "fillMs")
+        self.assertEqual((g["r"], g["n"]), (2.0, (1, 1)))
 
 
 if __name__ == "__main__":

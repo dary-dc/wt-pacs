@@ -1,10 +1,11 @@
 // One visit's slice of a server's controller trace (lab/server-telemetry cc_trace.rs), as a row. BBR-FILTER-FIX.
 
-/** BBR's estimate over the visit against `linkBps` (bytes/s): its peak, how long it sat above twice the link, whether it ever fell. */
+/** BBR's estimate over the visit against `linkBps` (bytes/s): its peak, how long it sat above twice the link, whether it ever fell;
+ * the window at the first acknowledgement batch, which an initial-window arm bounds. */
 export function readTrace(text, linkBps) {
   const rows = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const out = { rows: rows.length, conns: new Set(rows.map((r) => r.conn)).size, estMax: 0, estEnd: null, decreases: 0,
-    over2xMs: 0, firstOver2xMs: null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, series: [] };
+    over2xMs: 0, firstOver2xMs: null, windowFirst: rows[0]?.window ?? null, lostFirst: rows[0]?.lost ?? null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, series: [] };
   let prev = null;
   for (const r of rows) {
     const est = r.estimate ?? 0;

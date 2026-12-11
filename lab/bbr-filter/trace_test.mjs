@@ -22,3 +22,10 @@ test("connections are not joined", () => {
   assert.equal(t.decreases, 0);
   assert.equal(t.conns, 2);
 });
+
+/** The first row's window and loss are the visit's first batch's, read before any later row overwrites them. */
+test("the first batch's window", () => {
+  const t = readTrace([row(0, 1, 0, { window: 24000 }), row(10, 2, 1200, { window: 30000 })].join("\n"), 2.5);
+  assert.equal(t.windowFirst, 24000);
+  assert.equal(t.lostFirst, 0);
+});
