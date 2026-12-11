@@ -1,0 +1,10 @@
+# claude/link-ceiling 96de83897, 2026-12-11 13:40 UTC
+floor.py cells.tsv == cells-1211.tsv
+floor.py --grid == grid-1211.tsv
+Ran 10 tests in 0.001s
+
+OK
+# cells with a ratio under 1.0:
+RANKED-ADOPT	K refill	LTE	warm	1359	cubic-restart	1366	-	bbr	1366	7492	1206	5.5	0.9
+RANKED-ADOPT	K refill	LOSS	warm	3373	cubic-restart	3396	-	bbr	3396	15520	3149	4.6	0.9
+RANKED-ADOPT	K refill	DEEP18	warm	3713	cubic-restart	3713	-	bbr	3713	3782	2293	1.0	0.6

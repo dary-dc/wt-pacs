@@ -1,0 +1,5 @@
+after column on Cubic => FAILED (failures=1)
+BBR's window 12 000 => FAILED (failures=1)
+one window for every column => FAILED (failures=2)
+TCP's window 12 000 => FAILED (failures=1)
+restart ignores the sender's window => FAILED (failures=1)
