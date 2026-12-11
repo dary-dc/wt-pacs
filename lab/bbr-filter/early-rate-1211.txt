@@ -1,0 +1,11 @@
+BBR-RATE-SAMPLE, derived from rows-rate-1211.jsonl: BBR's estimate over the link at 250, 500 and 1000 ms into the visit's first connection
+(the trace's estimate series, last change at or before t; median over the arm's 20 visits a form); the median first picture beside it.
+LOSS   AB: 250 ms  1.67  500 ms  1.70  1000 ms  1.71  first shown med   1352 ms
+LOSS   AA: 250 ms  1.53  500 ms  1.53  1000 ms  1.53  first shown med   1350 ms
+LOSS   AR: 250 ms  0.66  500 ms  1.00  1000 ms  1.02  first shown med   1452 ms
+DEEP18 AB: 250 ms  1.70  500 ms  1.70  1000 ms  1.70  first shown med   1494 ms
+DEEP18 AA: 250 ms  1.67  500 ms  1.68  1000 ms  1.68  first shown med   1496 ms
+DEEP18 AR: 250 ms  0.66  500 ms  0.99  1000 ms  1.01  first shown med   1615 ms
+JIT    AB: 250 ms  0.33  500 ms  0.85  1000 ms  1.42  first shown med   2562 ms
+JIT    AA: 250 ms  0.54  500 ms  0.63  1000 ms  1.27  first shown med   2537 ms
+JIT    AR: 250 ms  0.22  500 ms  0.45  1000 ms  1.09  first shown med   2603 ms

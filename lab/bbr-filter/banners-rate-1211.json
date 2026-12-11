@@ -1,0 +1,7 @@
+{
+ "AB": "transport=congestion=bbr",
+ "AA": "transport=congestion=bbr",
+ "AR": "transport=congestion=bbr,bbr_delivery_rate",
+ "R": "transport=congestion=cubic-restart",
+ "C": "transport=congestion=cubic-classify"
+}
