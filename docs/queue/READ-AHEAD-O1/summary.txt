@@ -1,4 +1,4 @@
-visits 320, kept 274, void 46, failed 0
+visits 384, kept 332, void 52, failed 0
 
 == setup check c1, on K1: keep frames (index 16 or more, not asks) written before frame 49, and 49 written as an ask
 CLEAN   V   4 of 4
@@ -13,10 +13,10 @@ LOSS    V   4 of 4
 LOSS    AA  3 of 3
 LOSS    P   0 of 4
 LOSS    F   0 of 3
-DEEP18  V   2 of 2
-DEEP18  AA  4 of 4
-DEEP18  P   0 of 2
-DEEP18  F   0 of 2
+DEEP18  V   5 of 5
+DEEP18  AA  7 of 7
+DEEP18  P   0 of 6
+DEEP18  F   0 of 6
 
 == setup check c2: frames written by the lossy server per visit (median), J1 and X
 CLEAN   J1  V 42, AA 42, P 26, F 10
@@ -49,10 +49,10 @@ LOSS    RT  V 34.9, AA 27.4, P 43.5, F 20.0
 LOSS    S   V 36.7, AA 32.5, P 53.1, F 25.4
 LOSS    X   V 11.2, AA 11.7, P 12.2, F 3.8
 DEEP18  J1  V 4.3, AA 4.4, P 4.4, F 4.2
-DEEP18  K1  V 10.9, AA 11.0, P 9.4, F 4.7
-DEEP18  RT  V 20.5, AA 20.7, P 20.4, F 19.0
+DEEP18  K1  V 11.0, AA 11.0, P 9.4, F 4.7
+DEEP18  RT  V 20.5, AA 20.3, P 20.7, F 19.0
 DEEP18  S   V 23.6, AA 23.6, P 23.6, F 23.6
-DEEP18  X   V 6.3, AA 6.5, P 6.4, F 3.7
+DEEP18  X   V 6.4, AA 6.5, P 6.7, F 3.7
 
 == the cells: medians (ms), V / P and V / F with 95 % intervals, the band, the verdict
 J1  CLEAN   V 508 (n 4), AA 672 (n 4), P 541 (n 4), F 354 (n 4); V/P x0.940 [0.79-1.57], V/F x1.436 [1.09-2.40]; AA/V 0.322, band 0.322; vs P no worse, vs better (F) WORSE
@@ -62,25 +62,25 @@ J1  DEEP18  V 738 (n 3), AA 745 (n 3), P 746 (n 3), F 719 (n 3); V/P x0.989 [0.8
 K1  CLEAN   V 338 (n 4), AA 387 (n 4), P 294 (n 4), F 282 (n 4); V/P x1.150 [1.02-1.23], V/F x1.197 [1.04-1.36]; AA/V 0.146, band 0.146; vs P WORSE, vs better (F) WORSE
 K1  LTE     V 559 (n 4), AA 671 (n 4), P 441 (n 4), F 373 (n 4); V/P x1.269 [1.10-1.60], V/F x1.500 [1.42-1.63]; AA/V 0.199, band 0.199; vs P WORSE, vs better (F) WORSE
 K1  LOSS    V 1189 (n 4), AA 667 (n 3), P 989 (n 4), F 592 (n 3); V/P x1.202 [0.65-2.27], V/F x2.008 [1.09-3.06]; AA/V 0.439, band 0.439; vs P no worse, vs better (F) WORSE
-K1  DEEP18  V 685 (n 2), AA 701 (n 4), P 618 (n 2), F 607 (n 2); V/P x1.108 [1.08-1.14], V/F x1.128 [1.11-1.14]; AA/V 0.025, band 0.050; vs P WORSE, vs better (F) WORSE
+K1  DEEP18  V 692 (n 5), AA 721 (n 7), P 609 (n 6), F 608 (n 6); V/P x1.135 [1.10-1.22], V/F x1.138 [1.10-1.22]; AA/V 0.043, band 0.050; vs P WORSE, vs better (F) WORSE
 RT  CLEAN   V 4257 (n 4), AA 4033 (n 4), P 4034 (n 4), F 3801 (n 4); V/P x1.055 [1.00-1.13], V/F x1.120 [1.07-1.18]; AA/V 0.053, band 0.053; vs P WORSE, vs better (F) WORSE
 RT  LTE     V 4132 (n 4), AA 4244 (n 4), P 4110 (n 4), F 4014 (n 4); V/P x1.005 [0.91-1.13], V/F x1.029 [0.93-1.07]; AA/V 0.027, band 0.050; vs P no worse, vs better (F) no worse
 RT  LOSS    V 5248 (n 4), AA 5373 (n 3), P 5228 (n 3), F 5222 (n 4); V/P x1.004 [0.88-1.11], V/F x1.005 [0.95-1.09]; AA/V 0.024, band 0.050; vs P no worse, vs better (F) no worse
-RT  DEEP18  V 5368 (n 3), AA 5246 (n 2), P 5388 (n 2), F 5395 (n 4); V/P x0.996 [0.98-1.00], V/F x0.995 [0.97-1.02]; AA/V 0.023, band 0.050; vs P no worse, vs better (P) no worse
+RT  DEEP18  V 5345 (n 7), AA 5310 (n 5), P 5384 (n 6), F 5356 (n 8); V/P x0.993 [0.97-1.00], V/F x0.998 [0.98-1.01]; AA/V 0.007, band 0.050; vs P no worse, vs better (F) no worse
 S   CLEAN   V 2820 (n 4), AA 2906 (n 4), P 2980 (n 4), F 6897 (n 4); V/P x0.946 [0.91-1.00], V/F x0.409 [0.39-0.42]; AA/V 0.030, band 0.050; vs P no worse, vs better (P) no worse
 S   LTE     V 2822 (n 4), AA 2856 (n 4), P 2808 (n 4), F 7320 (n 4); V/P x1.005 [0.92-1.08], V/F x0.386 [0.35-0.40]; AA/V 0.012, band 0.050; vs P no worse, vs better (P) no worse
 S   LOSS    V 2805 (n 3), AA 2714 (n 3), P 2926 (n 3), F 8281 (n 3); V/P x0.959 [0.92-1.03], V/F x0.339 [0.30-0.35]; AA/V 0.032, band 0.050; vs P no worse, vs better (P) no worse
-S   DEEP18  V 2841 (n 2), AA 2955 (n 1), P 2834 (n 2), F 8189 (n 1); V/P x1.003 [0.98-1.03], V/F x0.347 [0.35-0.35]; AA/V 0.040, band 0.050; vs P no worse, vs better (P) no worse
+S   DEEP18  V 2801 (n 6), AA 2817 (n 5), P 2774 (n 6), F 8165 (n 5); V/P x1.010 [0.98-1.02], V/F x0.343 [0.34-0.35]; AA/V 0.006, band 0.050; vs P no worse, vs better (P) no worse
 X   CLEAN   V 935 (n 4), AA 835 (n 4), P 363 (n 4), F 380 (n 4); V/P x2.578 [1.89-3.29], V/F x2.460 [1.49-3.30]; AA/V 0.107, band 0.107; vs P WORSE, vs better (P) WORSE
 X   LTE     V 1284 (n 4), AA 1231 (n 4), P 638 (n 4), F 569 (n 3); V/P x2.012 [1.76-2.34], V/F x2.256 [1.86-2.58]; AA/V 0.041, band 0.050; vs P WORSE, vs better (F) WORSE
 X   LOSS    V 2674 (n 3), AA 2625 (n 3), P 2624 (n 4), F 1175 (n 4); V/P x1.019 [0.90-2.28], V/F x2.276 [2.20-5.35]; AA/V 0.018, band 0.050; vs P no worse, vs better (F) WORSE
-X   DEEP18  V 2158 (n 1), AA 2182 (n 4), P 2212 (n 3), F 1402 (n 1); V/P x0.975 [0.89-1.03], V/F x1.539 [1.54-1.54]; AA/V 0.011, band 0.050; vs P no worse, vs better (F) WORSE
+X   DEEP18  V 2177 (n 4), AA 2187 (n 8), P 2318 (n 6), F 1451 (n 4); V/P x0.939 [0.74-1.05], V/F x1.500 [1.43-1.57]; AA/V 0.005, band 0.050; vs P no worse, vs better (F) WORSE
 
 == RT's turn (tMs) and frames passed, medians
 CLEAN   V t 2213 ms, passed r 34 t 13; AA t 1704 ms, passed r 34 t 10; P t 1516 ms, passed r 30 t 10; F t 2100 ms, passed r 31 t 9
 LTE     V t 1692 ms, passed r 32 t 12; AA t 1687 ms, passed r 33 t 10; P t 1756 ms, passed r 32 t 12; F t 2026 ms, passed r 32 t 8
 LOSS    V t 1526 ms, passed r 32 t 10; AA t 1436 ms, passed r 32 t 9; P t 1458 ms, passed r 33 t 9; F t 1234 ms, passed r 33 t 7
-DEEP18  V t 1509 ms, passed r 33 t 9; AA t 1645 ms, passed r 31 t 8; P t 1569 ms, passed r 34 t 10; F t 1491 ms, passed r 34 t 10
+DEEP18  V t 1541 ms, passed r 33 t 9; AA t 1457 ms, passed r 33 t 9; P t 1731 ms, passed r 33 t 10; F t 1513 ms, passed r 33 t 9
 
 R1 (read-ahead as the default, no worse than window everywhere, X included): FAIL on K1 CLEAN, K1 LTE, K1 DEEP18, RT CLEAN, X CLEAN, X LTE
 R2 (O1: no worse than the better of window and on demand, X apart): FAIL on J1 CLEAN, J1 LTE, K1 CLEAN, K1 LTE, K1 LOSS, K1 DEEP18, RT CLEAN
