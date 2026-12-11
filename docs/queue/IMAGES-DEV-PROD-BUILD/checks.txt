@@ -1,0 +1,83 @@
+# web: base-web (claude/release-v0 7c5d22c4a) against new-web (7742e8f00), prod; files under /srv /etc/nginx /usr/local/bin /studies with mode, owner, sha256, and the image config
+106c106
+< a5294ab3e860db4a78384f286dcb297d6f02079aa73065124e9eb6fb308f8e49  /etc/nginx/templates/wt-pacs.conf.template
+---
+> a1d15df7573f5daa1808d5d76a9f25f1c179573171acc8e5fa2b13110d7bb946  /etc/nginx/templates/wt-pacs.conf.template
+# server: base-server against new-server: SAME
+== drop trace.js from dev: exit 1: the dev web image misses a file its pages load (deploy/web-files.sh): ./lab/viewer/levers.js names ./trace.js 
+== a client file only in dev: exit 1: dev's client/ differs from prod's 
+== an ignore line missing: exit 1: .containerignore does not let lab/frame-clock/phase.js into the build 
+== unknown WEB_SET taken: exit 1: web-files.sh took WEB_SET=lab 
+== unknown view taken: exit 1: web-files.sh took VIEWS=element 
+== empty VIEWS taken: exit 1: web-files.sh took VIEWS= 
+== dev serves a stray top dir: exit 1: dev carries more than client/ and lab/: ./deploy 
+# runner_test.py mutant (deploy.sh web tag left plain): AssertionError, killed
+# image.yml find run on dev-web: 9 paths (7 files, 2 dirs), step fails: killed
+# /lab/viewer/levers.js: base 404, prod 404 (response identical bar Date), dev 200; /lab/viewer/rows: 404 on all
+# dev-server --congestion values: cubic bbr cubic-restart bbr-bound cubic-classify (base -stats: the first four)
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+== repo: comment budget
+== repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+== repo: no personal path in a tracked file
+== quinn: the GSO patch of the default build still applies to crates.io quinn
+== lab: each closed arm's patch still applies to server/
+== deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else
+== deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed
+== deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks
+== deploy: every module the web image's files name is in it
+== scripts: README §Demo's pair starter serves the pair whole and stops with it
+== scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name
+== client: build bundles + unit tests
+== client: worker-safe (no artifact reaches for window)
+== client: the page's HTML preloads the TS client, ahead of the transport file (docs/CLIENTS.md §Choosing the client)
+== client: transport contract (every implementation, and the race)
+== client: the downloader in headless Chromium, over each client — the clauses through it, and its dispatch order and per-decoder bound
+== client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)
+== client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)
+== scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)
+== client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)
+== client: a dialling link whose port went stale refused by name once the transport file lands (headless Chromium)
+== client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)
+== client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)
+== client: type-check (product, the lab's recorder and its tests, contract and transport-ts tests)
+== ingest: the split and its merge, every depth, sign and k
+== ingest: the DICOM reader — order, planes, sign, functional groups, refusals
+== ingest: the Rust ingest against the Python one — every layout byte-identical at --jobs 1, 2 and 4
+== ingest: a synthetic DICOM series to .sbnd, every frame out of the bundle as written, HTJ2K and AV1
+== ingest to page: a breast ultrasound clip, its colour form and a DBT volume through the DICOM ingest, served, every frame exact in the page and the view worker (headless Chromium)
+== ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16; the product's value matrix and pair, known gaps named
+== client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over
+== lab: the variant order and its predecessor split
+== perf: each arm of the nightly's campaign, and the value a round it judges
+== lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+== lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check
+== lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host
+== lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM
+== lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's
+== lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
+== lab: the AV1 fetch refuses a lossy source its set does not mark
+== lab: the AV1 fetch writes the frame rate its source states
+== lab: row 258's verdict rule
+== server: tests, default features
+== server: tests, telemetry feature
+== client: the native core over raw QUIC, against the server and a WebTransport client
+== client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+== client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
+== server: compiles without io_uring (the pool path alone)
+== server: compiles with cert-compression
+== carrier: the resumable upload, mutual TLS, refusals, and the PCS's script through a proxy that cuts and stalls
+== sender: the package build from an exam tree, and the sender through the carrier and the PCS's script
+== common, ingest and tools: wire, envelope, reads from disk, series bundle, study DB, pack-series, check-fastpath and pacs-verify
+== ingest: the PACS receiver — every step, refusal and crash point (docs/adr/pacs-receiver.md)
+== tools: pack-series packs the smoke bundle again to the same bytes
+== lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+== lab: the Go and h3 clients compile
+== lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+== perf: counts, not clocks — the client's asks, the server's disk reads and the bytes, against scripts/perf_counts.baseline
+== client: against the real server, over QUIC and the WebSocket — refusals, an ask during a fill (headless Chromium)
+== deploy: the web host's nginx answers as dev-server.py, and serves the page's files alone
+== client: the decoders rebuilt from their pins are the committed bytes (docker, ~3 min)
+GATE FAILED: bash -c out=client/decode/wasm/build/.rebuilt && rm -rf "$out" && OUT="$PWD/$out" bash client/decode/wasm/build/build.sh \
+exit=1
+# step 62 by hand through mirror.gcr.io: rebuilt to the committed bytes; the three absence checks OK
+# check_equivalence.sh, IMAGE=new-web: equivalent on 19 paths, 27 hidden
