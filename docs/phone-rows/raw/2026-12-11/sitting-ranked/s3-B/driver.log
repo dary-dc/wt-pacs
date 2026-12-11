@@ -1,0 +1,5 @@
+phone: 4 runs to go
+  O run 1 60 s: owed True, noticed 5853 ms, back 92374 ms, withheld 0, fill completed
+  O run 2 10 s: owed True, noticed 5766 ms, back 26331 ms, withheld 0, fill completed
+  O-press run 1 60 s: owed True, noticed None ms, back None ms, withheld 0, fill completed
+  O-press run 2 10 s: owed True, noticed None ms, back None ms, withheld 0, fill completed
