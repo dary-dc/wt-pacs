@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 04:36 UTC
-heartbeat: 2026-12-11 04:36 UTC
+heartbeat: 2026-12-11 04:49 UTC
 by: JtQvwG3b
 outputs: claude/host-outage-long 22f54af48 (276666cdb outage.sh rest_s and its test; 22f54af48 jump.mjs cell O through "asked again"); docs/queue/HOST-OUTAGE-LONG/ (mutants.txt; check.mjs and check.txt, cell O's predicate and silence on synthetic events)
 ## Resume
+2026-12-11 04:49 UTC: `scripts/gate.sh --quick --no-browser` green on `claude/host-outage-long` `22f54af48` in 536 s (`HOST-OUTAGE-LONG/gate-22f54af48.txt`; skipped: the dependency audit, the frame hasher, the ingest and DICOM steps, the link profile's namespace test, no root; the WASM client built first). Job `-0436-hol-clear` exit 0; `-0437-hol-a` running; net-check run 48714536213 in progress.
 2026-12-11 04:36 UTC: HOST-LOCK taken 04:36. Pushed: lab-host/jobs 93526630c (`20261211-0436-hol-clear`, `-0437-hol-a`, `-0438-hol-b`, all at `22f54af48`); claude/net-check 73ba6e3d3 (cell O cherry-picked as b8c8fa74b; ask.json run 1, 45 minutes). Next: wait for results/20261211-0437-hol-a and -0438-hol-b on lab-host/results and the net-check run (`gh api 'repos/dary-dc/wt-pacs/actions/runs?branch=claude/net-check&per_page=3'`), then `lab/net-client/read.sh RUN_ID`, join each cut (outage.jsonl, profile.csv applied/cleared, server.jsonl) to the visit whose t0..t1 holds it, judge by the rule, write the Result, free HOST-LOCK.
 2026-12-11 04:36 UTC: tools built and pushed, protocol written below before any row. Next: take HOST-LOCK; cherry-pick 22f54af48 onto claude/net-check; jobs on lab-host/jobs at 22f54af48: -clear (path-stats.sh), -a (outage.sh lengths=60:300:60 rest_s=150 wait_s=600), -b (lengths=300:60:300 rest_s=150 wait_s=600), timeout_s 3600; ask.json {"series": "dbts_b1", "arms": ["ts"], "cell": "O", "minutes": 45, "run": 1}. Then read results/<job>/ on lab-host/results and lab/net-client/read.sh RUN_ID, join, judge, free HOST-LOCK.
 2026-12-11 04:36 UTC: claimed (docs/queue-2026-12-09.md, first due row with its needs met: H3-ASK-FILL-RERUN done 04:26; H2-ARM-RUN, earlier in the table, still waits on RANKED-ADOPT-REVIEW's merge and the profiles' install).
