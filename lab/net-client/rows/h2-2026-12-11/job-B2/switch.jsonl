@@ -1,0 +1,8 @@
+{"segment": 0, "profile": "loss1-40", "block": 0, "kind": "cubic", "start": 1797003524147, "end": 1797003724147, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "loss1-40", "block": 1, "kind": "bbr", "start": 1797003729581, "end": 1797003929581, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "loss1-40", "block": 2, "kind": "bbr", "start": 1797003934985, "end": 1797004134985, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "loss1-40", "block": 3, "kind": "cubic", "start": 1797004140071, "end": 1797004340072, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "loss3-40", "block": 0, "kind": "cubic", "start": 1797004585678, "end": 1797004905678, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "loss3-40", "block": 1, "kind": "bbr", "start": 1797004911275, "end": 1797005231275, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "loss3-40", "block": 2, "kind": "bbr", "start": 1797005236452, "end": 1797005556452, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "loss3-40", "block": 3, "kind": "cubic", "start": 1797005561668, "end": 1797005881669, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
