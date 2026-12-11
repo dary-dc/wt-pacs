@@ -18,7 +18,7 @@ export type ConformantSession = {
   fillFrames(
     from: number,
     to: number,
-    onFrame: (f: ConformantFrame) => void,
+    onFrame: (f: ConformantFrame, owed: boolean) => void,
     onError?: (frameIndex: number, reason: string) => void,
   ): number;
   /** Absent on the downloader, which ends no stream of its own. */
@@ -36,7 +36,7 @@ export type ConnectOptions = {
   fill?: {
     from: number;
     to: number;
-    onFrame: (f: ConformantFrame) => void;
+    onFrame: (f: ConformantFrame, owed: boolean) => void;
     onError: (frameIndex: number, reason: string) => void;
   };
 };
@@ -329,24 +329,27 @@ async function oneDialServesLaterAsks(rig: Rig, check: Check) {
 
 /**
  * A fill pushed as it lands: every frame reaches the callback once and in order, none variants a
- * waiter, in both stream modes; an ask during it keeps its own promise; endStream() drops the rest.
+ * waiter, in both stream modes; a frame outside it reaches the callback not owed; an ask during it
+ * keeps its own promise; endStream() drops the rest.
  */
 async function pushedFill(rig: Rig, check: Check) {
   for (const mode of streamModes(rig, "a pushed fill lands once, in order")) {
     const s = await rig.open();
     const t = rig.fake();
     const got: ConformantFrame[] = [];
-    s.fillFrames(0, 2, (f) => got.push(f));
+    const outside: number[] = [];
+    s.fillFrames(0, 2, (f, owed) => (owed ? got.push(f) : outside.push(f.frameIndex)));
     await settle();
     check(s.stats().inFlight === 0, `${rig.name}: a pushed ${mode} fill variants no waiter`);
-    // Frame 9 is outside the fill: it must be dropped, not pushed.
+    // Frame 9 is outside the fill: it reaches the callback as not owed, the downloader's to keep or drop.
     const frames = [0, 1, 2, 9].map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]);
     if (mode === "shared") await t.pushOnOneStream(frames);
     else for (const [i, c] of frames) await t.pushFrame(i, c);
-    await until(() => got.length >= 3, 1000);
+    await until(() => got.length >= 3 && outside.length >= 1, 1000);
     await settle();
     const order = got.map((f) => f.frameIndex).join();
     check(order === "0,1,2", `${rig.name}: every frame of a pushed ${mode} fill lands once, in order (got ${order})`);
+    check(outside.join() === "9", `${rig.name}: a frame outside a pushed ${mode} fill reaches it not owed (got ${outside})`);
     check(got.every((f) => text(f) === `frame-${f.frameIndex}`), `${rig.name}: pushed ${mode} frames carry their bytes`);
     check(
       got.every((f) => f.timing.askMs > 0 && f.timing.lastChunkMs >= f.timing.askMs),

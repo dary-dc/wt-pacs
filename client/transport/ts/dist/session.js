@@ -97,15 +97,13 @@ var FrameSession = class {
       this.waiters.set(frameIndex, w);
     });
   }
-  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback. */
+  /** An asked frame settles its waiter; any other goes to the fill's callback, `owed` false for one outside the fill. */
   deliver(frameIndex, bytes, receivedMs) {
     const fill = this.fill;
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
     if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
-      fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
-    }
+    fill?.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs), owed);
   }
   failWaiter(frameIndex, reason) {
     const w = this.takeWaiter(frameIndex);
