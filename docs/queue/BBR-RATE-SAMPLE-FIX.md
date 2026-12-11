@@ -1,9 +1,12 @@
 state: started
 started: 2026-12-11 20:20 UTC
-heartbeat: 2026-12-11 20:26 UTC
+heartbeat: 2026-12-11 20:30 UTC
 by: wjXGbiBP
 outputs: claude/bbr-rate-sample 1673d111b (departures (4), (5) named, the claims scoped, m2, m3; run.mjs AR2, trace.mjs takenFirst250, verdict.py --rate2 and tests), feee47343 (AR2: the patch with `<`, three tests, lab/bbr-filter/mutants-rate2.txt); docs/queue/BBR-RATE-SAMPLE.md M1 and B1 corrected in place
 ## Resume
+2026-12-11 20:30 UTC: both servers built (AR2's at feee47343); smoke (3 visits LOSS X, not counted): banners right, AR2 71 new
+samples in the first 250 ms against AR's 34. Counted run started (the command below), rows to
+lab/bbr-filter/rows-rate2-1211.jsonl on claude/bbr-rate-sample, pushed as they land.
 2026-12-11 20:26 UTC: pushed claude/bbr-rate-sample 1673d111b, feee47343; BBR-RATE-SAMPLE.md's M1 and B1 corrected. Building AR2's server
 (/home/user/rs/srv2 at feee47343 with log.patch, CARGO_TARGET_DIR=/home/user/rs/tgt2) and the rig (/home/user/rs, AB and AR at
 436801597). `takenFirst250` counts the trace's `taken` changes (a sample equal to the last is not seen). Next: banners and
