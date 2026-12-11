@@ -602,6 +602,11 @@ each (in `clean-40`: cubic, bbr, stock, stock, bbr, cubic; the stock blocks run 
 interval's larger end, here K1's H′ ÷ H, which K0, K2 and K3 also use; each run alone, a verdict held only if both runs give
 it), with R = H ÷ S of the round. Across blocks, R = (X ÷ S of its round) in one block type against the same in the other,
 the statistic the ratio of their medians − 1 with both resampled; S ÷ S across the block types is its A/A and floor.
+*Corrected 2026-12-11 (H2-ARM-RUN-FIX, B1; the text above kept):* `h2_read.py` had judged every bbr ÷ cubic with K1's
+H′ ÷ H floor; it now takes each reading's floor from S's own bbr ÷ cubic of the same reading, max(2 %, the larger end of
+its interval in absolute value), as this paragraph says. S-stock ÷ S, which the paragraph does not name, is read as
+(S ÷ W of its round) in stock blocks against cubic blocks, so W is its anchor: its floor is W's own stock ÷ cubic of the same
+reading, by the same logic.
 
 **Host time and egress** (**derived**, from H3-HOST-RUN's 643-784 ms C1f and 6.5-6.7 s C2r, **measured**, the loss-bound
 times above and about 1 s a fresh context; each switch of W's server about 30 s): rounds of about 45 s (`clean-40`), 48 and

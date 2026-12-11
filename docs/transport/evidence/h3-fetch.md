@@ -226,11 +226,22 @@ so fewer than its 8 rounds landed in some blocks. The full table, every kind and
 * **Setup checks** (§8.1.1): every segment of B1, B2 and A1's `far-40` passes SC1-SC6. SC2: H's cold GET is one round trip
   longer than S's, as theory fixes (K0's median H − S 113-271 ms, within each segment's H `minrtt` of 113-273 ms). SC5: H's K1 under bbr is ×0.45-0.59 of
   cubic in `loss3-40`. SC4's drop shares are in their bands.
+  *Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, m1, n1, M1; the text above kept):* every segment that counts passes SC1-SC6: B1's and B2's, A1b's `far-40`,
+  A1d's `clean-40` and both of A2c's. SC5 by §8.1.1's statistic (each ÷ S of its round, the ratio of the medians) is ×0.55 (B1) and
+  ×0.34 (B2); the ×0.45-0.59 above is the raw medians' ratio. Both pass ×0.7. netem's drop share in every segment (**derived**, the
+  helper's `show` counters, `job-*/seg-*-qdisc.txt`): `loss1-40` 1.13 and 0.83 %, `loss3-40` 2.35 and 2.41 %, `far-40` 0 and 0 %,
+  and **`clean-40` 13.69 % (A1b, void), 12.28 % (A1d), 12.09 % (A2c)**. `clean-40` has no random loss, so these are drops at
+  netem's 667-packet queue (`limit 667`; `far-40`'s is 1 000). Which checks took them is not read: a 467 kB K1 is about 320 packets,
+  under the queue, so K3's 34 MB fills are the likelier source (**theory**). No setup check reads `clean-40`'s drops, so nothing voids.
 * **Verdicts held in both runs** (`read-group-b.json`; W ÷ S and W ÷ H by `w_ratios.py`, the review's m1): none says better or
   worse. In `loss1-40` K0 H ÷ S, K2 H ÷ S (last frame and stall), K1 and K2 W bbr ÷ cubic and K1 W ÷ S are **tie**; everything
   else is **not decided**. **The floor makes "tie" here an artefact.** The rule's floor m is the larger end of K1's H′ ÷ H interval.
   Under loss that interval is wide: m = 1.54 and 2.05 in `loss1-40`, 0.53 and 1.36 in `loss3-40` (`far-40`: 0.02). So a reading
   within ×2-3 of S is a "tie", even K0's firm ×1.45. The rule as written cannot decide anything under loss on 5-9 rounds.
+  *Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, B1; the text above kept):* `h2_read.py` judged each bbr ÷ cubic with that K1 H′ ÷ H floor; §8.1.1 makes S's own
+  bbr ÷ cubic of the same reading its floor. Read again with it (`read-group-b.json`, `w_ratios.py` unchanged): `loss1-40` K2 last
+  W bbr ÷ cubic falls from tie to **not decided**, and so do `loss1-40` K0 and K1 H bbr ÷ cubic and `loss3-40` K0 H bbr ÷ cubic,
+  ties held before. `loss1-40` K1 W bbr ÷ cubic stays a tie (S's floor 1.15 and 2.41). Still nothing better or worse.
 * **Group A, held in both runs** (`read-clean-40.json`, `read-far-40.json`; W by `w_ratios.py`, `read-*-w.txt`). The floor is
   small here (m 0.22-0.41 clean, 0.02-0.04 far), so the rule decides. `far-40`: K0 H ÷ S **H worse** (+47-49 %, prediction
   ×1.3-1.5); K1 H ÷ S **H better** (−20 %, prediction ×0.90-1.20: past its lower end); K1 H bbr ÷ cubic **H bbr worse** (+24-29 %,
@@ -238,6 +249,15 @@ so fewer than its 8 rounds landed in some blocks. The full table, every kind and
   **W worse** on K1 (+24-26 %) and K2 last (+11-12 %), W ÷ H **W worse** on K1 (+55-57 %). `clean-40`: K0 H ÷ S **H worse** (+46 %);
   K1 S-stock ÷ S **S-stock worse** (+61-70 %); K2 stall H bbr ÷ cubic **H bbr better**; K2 last, K3 and K3's first frame H ÷ S and
   W ÷ S **tie**; K1 W bbr ÷ cubic better in run 2 only (−48 %; run 1 −39 % under a floor of 0.41), so not decided.
+  *Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, B1; the text above kept):* the bbr ÷ cubic readings above were judged with K1's H′ ÷ H floor (0.22-0.41 clean),
+  not the floor §8.1.1 names, S's own bbr ÷ cubic of the same reading (0.02-0.09 clean, up to 0.95 far). Read again with it
+  (`read-clean-40.json`, `read-far-40.json`; W ÷ S and W ÷ H unchanged): `clean-40` K1 W bbr ÷ cubic **W bbr better** in both runs
+  (−39 % [−49, −16], floor 0.09; −49 % [−55, −45], floor 0.04); `clean-40` K3 H bbr ÷ cubic **H bbr worse** in both (+6.4 % [+2.3,
+  +7.6], floor 0.02; +4.5 % [+2.8, +8.0], floor 0.024): BBR's 34 MB fill a few percent slower for HTTP/2 at the cap; `far-40` K2 stall
+  H bbr ÷ cubic **not decided** (run 1 −88 % [−100, −84] against S's own [−4, +95]); `clean-40`'s stall verdict stands (H bbr better).
+  Held ties that fall to not decided: `clean-40` K0, K2 last and K3 frame 0 H bbr ÷ cubic, K3 W bbr ÷ cubic, and K2 last S-stock ÷ S
+  (floored now by W's own stock ÷ cubic, 0.06; §8.1.1's correction). `far-40` K1 H bbr worse and W bbr better, and `clean-40` K1
+  S-stock worse, stand.
 
 ### Reading (**theory**, not tested here)
 
@@ -246,8 +266,12 @@ so fewer than its 8 rounds landed in some blocks. The full table, every kind and
   `far-40`), and under `bbr` the fastest (K1 431/393 ms clean, 567 ms far, against H's 603-1 155). Theory, not tested here: the
   release defaults to `bbr`, so the cubic blocks measure a configuration the product no longer ships; why W's CUBIC is slower than
   nginx's and the kernel's on a clean link is SMALL-XFER-CAUSE's question.
+  *Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, M1; the text above kept):* "without loss" holds for `far-40` only: `clean-40` dropped 12-14 % of its packets at
+  netem's queue (§By the rule). The `far-40` reading stands; on `clean-40` the arms ran through those queue drops.
 * **BBR made HTTP/2 slower on `far-40`'s K1** (+24-29 %) while it removed K2's stall: theory, unchecked, is BBR's startup probing
   on a 215-273 ms path where CUBIC's initial window already fills the 1 MB file in fewer round trips.
+  *Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, B1; the text above kept):* "while it removed K2's stall" is not decided on `far-40` by the rule (run 1's S moved
+  up to +95 % on its own); on `clean-40` it holds.
 * **Under random loss S is the slow one.** It is nginx's QUIC CUBIC, the only controller it has, slower than the kernel's CUBIC by
   ×1.2-4.5 on K1 and ×1.4-1.6 on K2 in cubic blocks. In bbr blocks S keeps CUBIC while H and W take BBR, so S falls further behind.
   This is the stacks' loss recovery, not the protocol: §8.1.1 says so before any row, and nothing here tests why nginx's recovery is
@@ -257,6 +281,8 @@ so fewer than its 8 rounds landed in some blocks. The full table, every kind and
   default since RANKED-ADOPT.
 * **K2's stall is slow start as well as recovery** (H2-ARM-BUILD-REVIEW's M2): `clean-40` (void) has 541-727 ms of stall at no
   loss, so the loss profiles' H ÷ S includes it. H's stall under bbr is near 0 clean and 0.3-0.9 s under loss.
+  *Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, m1; the text above kept):* 541-727 ms is the void segment's (A1b); the two runs that count have S 396-399 ms and
+  H 263-268 ms of stall in `clean-40`, whose 12-14 % queue drops (§By the rule) are not "no loss".
 
 ### Fixtures and limits
 
@@ -266,6 +292,9 @@ under its cap; three GitHub-hosted runners (Azure centralus, AWS us-east-1, Azur
 decode); netem, not a radio; one afternoon and evening. Not run: the extension (`burst1-40`, `policer-10`,
 `deep-18`, none: H2-ARM-EXT), and K3 outside `clean-40`. Group A's two runs both landed on Azure eastus
 (A1d, A2c) or westus (A1b): one cloud's paths. Never claimed: §8.1.1's list.
+*Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX, m1; the text above kept): `dbts_b1` ran K3 in A1d's and A2c's `clean-40` (as well as the void A1b's); the runners
+were four: Azure westus (A1b), Azure eastus (A1d, A2c), Azure centralus (B1), AWS us-east-1 (B2); `clean-40` dropped 12-14 % of its
+packets at netem's queue.*
 
 ### For the owner, in plain words
 
@@ -284,3 +313,13 @@ nothing better or worse, because the same server measured twice varied too much 
 two to three times. Without loss the rule does decide: HTTP/2 is about 20 % faster than this server's HTTP/3 on one file over the
 long-delay link, and our WebTransport is the slowest arm when it runs CUBIC (about 25 % slower than HTTP/3, 55 % slower than
 HTTP/2) but the fastest when it runs BBR, which is what the release ships. Nothing is adopted and nothing needs your decision.
+
+*Corrected 2026-12-11 22:03 (H2-ARM-RUN-FIX; the paragraphs above kept):* one part of the scoring was not done the way we agreed in advance. When we compare a server
+running BBR against the same server running CUBIC, the agreed yardstick for "is this difference real" is how much the untouched
+HTTP/3 server drifted between those same two periods; the reading program used another, wider one. With the agreed yardstick:
+our WebTransport with BBR is clearly faster than with CUBIC on the clean link too (39-49 % on one file), not only on the long-delay
+one; HTTP/2 with BBR is a few percent slower than with CUBIC on the big 34 MB download (+4.5 to +6.4 %); and "BBR removes HTTP/2's
+pauses on the long-delay link" is no longer proven, because in one run the HTTP/3 server's own pauses varied by up to 95 %. Several
+results called "no difference" become "can't tell". Also, the "clean" simulated link was not lossless: its queue overflowed and
+dropped about one packet in eight, most likely during the big download; only the long-delay link was truly loss-free. Nothing is
+adopted and nothing needs your decision.
