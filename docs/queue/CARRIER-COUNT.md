@@ -5,7 +5,8 @@ by: FveDbYHE
 outputs: claude/bbr-cost a22d0bf4a (docs/transport/bbr-cost.md §6, §2's dated correction, Fixtures and limits; docs/lines/transport.md, a dated line); this file; docs/queue/CARRIER-COUNT/quotes.txt (each quote's source lines and URLs)
 ## Resume
 2026-12-11 14:49 UTC: done. Nothing left. scripts/gate.sh not run (a docs-only change on claude/bbr-cost); scripts/check_links.py (0 unresolved) and scripts/check_personal_paths.sh (clean) run instead.
-
+2026-12-11 14:46 UTC: sources read (3GPP TS 32.255, 32.251, 23.501, 23.502, 29.244, 37.340, 38.323, Release 19 ETSI copies; Peng et al. MobiCom 2012; Go et al. NDSS 2014; Winstein et al. NSDI 2013; RFC 9000, 9001).
+2026-12-11 14:44 UTC: claimed.
 
 ## Result
 
