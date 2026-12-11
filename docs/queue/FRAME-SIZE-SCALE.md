@@ -1,9 +1,11 @@
 state: started
 started: 2026-12-10 23:59 UTC
-heartbeat: 2026-12-11 00:16 UTC
+heartbeat: 2026-12-11 00:37 UTC
 by: YrQKkp7i
 outputs: claude/frame-size-scale b2374dfe8 (run.mjs LONG form, session.mjs reads the first ask's cwnd and rtt, its test mutated, lab/frame-size-scale/scale.py)
 ## Resume
+
+2026-12-11 00:37 UTC: the counted run continues (rounds pushed to claude/frame-size-scale as they land). Seen so far: P's slow DBT fills on LOSS and LONG come with a second server session in the visit (a stall-resume, by the server logs); the bytes of such visits are the first session's only: read again from the logs by time after the run.
 
 2026-12-11 00:16 UTC: built (fixtures in 3.6 min: usb_cine-q8-g8 64 x 512x512 8-bit, 468 KB, 7.3 KB a frame; dbts_b1-q8-g8 50 x 2560x3328 10-bit, 23.2 MB, 464 KB; dbts_b_max-q8-g8 53 x 3328x4096 10-bit, 32.8 MB, 619 KB; servers P, A). Smoke (not counted, /home/user/fss/smoke.jsonl only): RTT read 301 ms LONG, 41 ms LOSS; cwnd at the first ask P 331 KB, AB 3.9 MB on LONG with dbts_b_max, so frames in flight differ by controller. Counted run started: `bash /home/user/fss/run.sh` (the driver: per round, the three fixtures in turn, run.mjs FORMS=LOSS,LONG CELLS=J1,J3 ARMS=P,AA,AB RUNS=1 FIRST=k, OUT=lab/frame-size-scale/rows-1211.jsonl, rows pushed after each round). A resume rebuilds as above and runs it with FIRST= the next round. Then `python3 lab/frame-size-scale/scale.py lab/frame-size-scale/rows-1211.jsonl`, the verdict, the ADR section.
 2026-12-11 00:03 UTC: tools built; rig pushed (b2374dfe8). Fixtures being fetched and ingested (/home/user/fss/fixtures.sh), servers building (/home/user/src-p, src-a; targets /home/user/tgt-p, tgt-a). A resume reruns those two and continues.
