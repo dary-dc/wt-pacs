@@ -464,6 +464,8 @@ not repeated here.
   goal of every exchange.
 * **Checks by intervention, not only by theory** (the owner, 2026-12-10): every measuring row states the differences theory makes firm for its setup (a cold HTTP/2 connection one round trip longer, a profile's delay on the wire, a lever that must change a counter) and checks them first by a reading or an intervention; a result that does not show them counts for nothing. When a result is unexpected, and when an expected one matters, it is checked by an intervention (switch the cause off and on), not by "as predicted" alone.
 * **Where candidates live** (the owner, 2026-12-10): a product candidate lives in the product tree, beside the path it competes with, in a directory named by its role (`client/view/` and `client/view-element/`, never `approach1`); code shared stays where it is and moves only when a second candidate uses it; `lab/` holds experiments and harness, never a product candidate. Which candidate an image carries is a build setting of the dev and prod images (IMAGES-DEV-PROD).
+* **The WASM client stays in prod** (the owner, 2026-12-11, confirming 10-16): images choose what they carry by build flags; "one candidate per seam" never drops a product client the owner kept.
+* **Everything discussed lands in `claude/release-v0`** (the owner, 2026-12-11): the release keeps growing; PR 509 into `main` waits for the owner's word when they call it done.
 * A choice that is cheap to undo is decided on today's evidence and revisited only when a measurement shows a cost.
 
 * Adopt when no regression: a measured winner with no trade-off becomes the default without asking. Bring the owner
