@@ -1,0 +1,25 @@
+OK   ts32255 | The amount of data counted shall be the user plane payload at the UPF separated between UL and DL.
+OK   ts32251 | The amount of data counted in P-GW shall be based on: - in case of GTP based tunnelling and interworking with 
+OK   ts23501 | The SMF Pause of Charging functionality is supported with the purpose that the charging and usage monitoring d
+OK   ts23502 | NOTE 2: In this release of the specification, pause of charging procedure does not address the issue of packet
+OK   ts23502 | packets/bytes dropped at UPF in downlink since last time the N3 tunnel towards the AN was released
+OK   ts29244 | the Dropped DL Traffic Threshold IE, to request the UP function to generate a usage report when the downlink t
+OK   ts37340 | Downlink data volume is counted in bytes of PDCP SDUs successfully delivered to the UE over NR (for RLC AM) or
+OK   ts32255 | Volumes for the secondary RAT are reported to the CHF in addition to, and uncorrelated from volumes of reporte
+OK   ts38323 | When the discardTimer [...] expires for a PDCP SDU, the transmitting PDCP entity shall: [...] discard the PDCP
+OK   sprout | Most (in fact, all, to our knowledge) deployed cellular   wireless networks enqueue each user's traffic in a s
+OK   sprout | bufferbloated
+MISS  |  * **Measured once, on 3G**: Peng, Tu, Li and Lu, *Can We Pay for What We Get in 3G Data Access?*, MobiCom 201
+MISS  | . In their Table 1, at   800 kbit/s for one minute in the weakest zone, the phone received 1.46 MB of the 6.0 
+MISS  |  * **What follows, theory**: when the radio is a phone's slowest hop, which it is for a phone on cellular data
+MISS  | ); the relay's LOSS form, whose loss reaches the sender,   is a model of neither case alone.  ### 6.3 What a r
+OK   go14 | The remaining 3
+OK   go14 | The alternative approach is to remove retransmitted packets from the usage amount for billing
+OK   rfc9000 | QUIC packets that are determined to be lost are not retransmitted whole. [...] Instead, the information that m
+OK   rfc9000 | A QUIC endpoint MUST NOT reuse a packet number within the same packet number space in one connection
+OK   rfc9001 | Parts of QUIC packet headers, in particular the Packet Number field, are protected using a key that is derived
+OK   rfc9001 |  label is used to provide confidentiality protection for those fields that are not exposed to on-path elements
+OK   ts23501,ts32251,ts32255 | sent and received
+MISS  | rule committed, nothing run
+OK   ts32255 | the user plane payload at the UPF
+OK   ts23502 | does not address the issue of packets dropped by the NG-RAN
