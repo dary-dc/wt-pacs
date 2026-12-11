@@ -1,0 +1,53 @@
+60 rows; 2 void
+LOSS   AB  n10 est 250:1.51  500:1.51  1000:1.51  taken250 19.5  peak med 3.63 max 10.97  blown 4/10
+LOSS   AR  n10 est 250:1.00  500:1.00  1000:1.02  taken250 28.0  peak med 1.03 max 1.05  blown 0/10
+LOSS   AR2 n10 est 250:0.65  500:1.01  1000:1.02  taken250 69.0  peak med 1.02 max 1.05  blown 0/10
+DEEP18 AB  n10 est 250:1.76  500:1.86  1000:1.97  taken250 14.5  peak med 1.97 max 2.47  blown 0/10
+DEEP18 AR  n10 est 250:0.83  500:1.00  1000:1.02  taken250 25.5  peak med 1.02 max 1.04  blown 0/10
+DEEP18 AR2 n10 est 250:0.90  500:1.00  1000:1.01  taken250 65.5  peak med 1.01 max 1.04  blown 0/10
+
+AR/AB
+  LOSS   J1 firstShown 1.049 [1.009-1.081] tie (n 5,5)
+  LOSS   J1 fillMs     0.939 [0.673-1.024] tie (n 5,5)
+  LOSS   J1 jumpMs     0.900 [0.621-1.230] tie (n 5,5)
+  LOSS   X firstShown 1.079 [1.008-1.130] costs (n 4,5)
+  LOSS   X fillMs     1.000 [0.916-1.031] tie (n 4,5)
+  LOSS   X exactMs    1.143 [1.098-1.225] costs (n 4,5)
+  DEEP18 J1 firstShown 1.079 [1.042-1.113] costs (n 5,5)
+  DEEP18 J1 fillMs     1.017 [0.968-1.032] tie (n 5,5)
+  DEEP18 J1 jumpMs     0.951 [0.747-1.012] tie (n 5,5)
+  DEEP18 X firstShown 1.078 [1.041-1.133] costs (n 5,5)
+  DEEP18 X fillMs     1.029 [1.020-1.048] tie (n 5,5)
+  DEEP18 X exactMs    1.075 [1.014-1.112] costs (n 5,5)
+
+AR2/AB
+  LOSS   J1 firstShown 1.069 [1.014-1.135] costs (n 5,5)
+  LOSS   J1 fillMs     0.954 [0.669-1.041] tie (n 5,5)
+  LOSS   J1 jumpMs     0.894 [0.639-1.118] tie (n 5,5)
+  LOSS   X firstShown 1.092 [1.021-1.112] costs (n 4,5)
+  LOSS   X fillMs     1.013 [0.928-1.039] tie (n 4,5)
+  LOSS   X exactMs    1.127 [1.096-1.140] costs (n 4,5)
+  DEEP18 J1 firstShown 1.085 [1.046-1.119] costs (n 5,5)
+  DEEP18 J1 fillMs     1.013 [0.964-1.028] tie (n 5,5)
+  DEEP18 J1 jumpMs     0.930 [0.739-1.003] tie (n 5,5)
+  DEEP18 X firstShown 1.082 [1.028-1.125] costs (n 5,5)
+  DEEP18 X fillMs     1.026 [1.014-1.048] tie (n 5,5)
+  DEEP18 X exactMs    1.065 [1.005-1.102] costs (n 5,5)
+
+AR2/AR
+  LOSS   J1 firstShown 1.019 [0.978-1.075] tie (n 5,5)
+  LOSS   J1 fillMs     1.016 [0.975-1.044] tie (n 5,5)
+  LOSS   J1 jumpMs     0.994 [0.727-1.242] tie (n 5,5)
+  LOSS   X firstShown 1.012 [0.966-1.043] tie (n 4,4)
+  LOSS   X fillMs     1.013 [0.991-1.023] tie (n 4,4)
+  LOSS   X exactMs    0.986 [0.920-1.017] tie (n 4,4)
+  DEEP18 J1 firstShown 1.005 [0.970-1.040] tie (n 5,5)
+  DEEP18 J1 fillMs     0.996 [0.990-1.012] tie (n 5,5)
+  DEEP18 J1 jumpMs     0.979 [0.911-1.077] tie (n 5,5)
+  DEEP18 X firstShown 1.003 [0.955-1.034] tie (n 5,5)
+  DEEP18 X fillMs     0.997 [0.978-1.019] tie (n 5,5)
+  DEEP18 X exactMs    0.991 [0.963-1.005] tie (n 5,5)
+
+AR costs on 5 start readings; AR2 on 6
+verdict: stays
+AR2/AR start words: ['tie', 'tie', 'tie', 'tie', 'tie', 'tie']
