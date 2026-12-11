@@ -1,0 +1,1 @@
+draft-cardwell-iccrg-bbr-congestion-control-00.txt fetched 2026-12-11 from www.ietf.org/archive/id/, sha256 prefix fd10fe9a811a94ec; §4.1.1.5 line 623: "if (rs.delivery_rate >= BBR.BtlBw || ! rs.is_app_limited)"

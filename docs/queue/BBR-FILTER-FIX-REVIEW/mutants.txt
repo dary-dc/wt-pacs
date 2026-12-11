@@ -1,0 +1,5 @@
+Patch mutants run by BBR-FILTER-FIX-REVIEW on quinn-proto 0.11.19 with patches/quinn-proto-0.11.19-bbr-every-sample.patch
+(claude/bbr-filter-fix 2e159fb5d), outside the repository's workspace: cargo test --lib every_sample.
+unmutated: test result: ok. 3 passed; 0 failed
+Q1 `true => bandwidth > 0` (every app-limited sample offered too): test result: ok. 3 passed; 0 failed  -> SURVIVED
+Q2 `self.max_filter.get() <= bandwidth` in the app-limited half (draft-00's >=): test result: ok. 3 passed; 0 failed -> survived (near-equivalent)

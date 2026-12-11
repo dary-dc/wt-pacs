@@ -1,0 +1,72 @@
+180 visits; void 81
+
+-- check 1 (AB+AA), est = max over the visit's first trace
+LOSS blown 27 over2x 27 | calm 13 over2x 3
+DEEP18 blown 0 over2x 0 | calm 40 over2x 8
+JIT blown 34 over2x 33 | calm 6 over2x 3
+
+-- falls (decreases field, and recounted from series)
+LOSS AB decreases sum 0 series-falls sum 1 visits with none 20
+LOSS AA decreases sum 0 series-falls sum 0 visits with none 20
+LOSS AF decreases sum 25 series-falls sum 25 visits with none 7
+DEEP18 AB decreases sum 0 series-falls sum 0 visits with none 20
+DEEP18 AA decreases sum 0 series-falls sum 0 visits with none 20
+DEEP18 AF decreases sum 52 series-falls sum 52 visits with none 0
+JIT AB decreases sum 0 series-falls sum 0 visits with none 20
+JIT AA decreases sum 0 series-falls sum 0 visits with none 20
+JIT AF decreases sum 14 series-falls sum 14 visits with none 11
+
+-- firm difference: AF, fill > 1500 ms, no fall
+18 {'LOSS': 7, 'DEEP18': 0, 'JIT': 11}
+  LOSS   X  r0 fill  3882 rises 11 last rise 2557 longest gap 1033 rtt_us 101797 gap/10srtt 1.01 est/link 5.3
+  JIT    J1 r0 fill  4319 rises  7 last rise 2266 longest gap 1014 rtt_us 217399 gap/10srtt 0.47 est/link 8.7
+  JIT    X  r0 fill  4609 rises  7 last rise 1083 longest gap 398 rtt_us 186969 gap/10srtt 0.21 est/link 7.6
+  LOSS   J1 r1 fill  5386 rises 12 last rise 3683 longest gap 1243 rtt_us 91881 gap/10srtt 1.35 est/link 17.0
+  LOSS   X  r1 fill  3631 rises  7 last rise 2054 longest gap 1482 rtt_us 121750 gap/10srtt 1.22 est/link 1.7
+  JIT    J1 r1 fill  6181 rises 15 last rise 5058 longest gap 1600 rtt_us 142286 gap/10srtt 1.12 est/link 6.7
+  JIT    X  r1 fill  4607 rises 12 last rise 2849 longest gap 836 rtt_us 196668 gap/10srtt 0.43 est/link 1.8
+  LOSS   J1 r2 fill  4937 rises 11 last rise 4005 longest gap 1544 rtt_us 157196 gap/10srtt 0.98 est/link 13.3
+  JIT    J1 r2 fill  4394 rises 11 last rise 3715 longest gap 2036 rtt_us 208243 gap/10srtt 0.98 est/link 2.6
+  JIT    J3 r2 fill  6073 rises 11 last rise 4740 longest gap 2300 rtt_us 220771 gap/10srtt 1.04 est/link 5.9
+  JIT    X  r2 fill  4425 rises  8 last rise 1631 longest gap 891 rtt_us 187624 gap/10srtt 0.47 est/link 1.5
+  LOSS   J1 r3 fill  4536 rises 10 last rise 2718 longest gap 690 rtt_us 154165 gap/10srtt 0.45 est/link 16.2
+  LOSS   X  r3 fill  3801 rises  8 last rise 2723 longest gap 1263 rtt_us 95703 gap/10srtt 1.32 est/link 13.6
+  JIT    J1 r3 fill  4243 rises  8 last rise 1689 longest gap 676 rtt_us 224082 gap/10srtt 0.30 est/link 8.7
+  JIT    X  r3 fill  4423 rises 11 last rise 2328 longest gap 1472 rtt_us 171047 gap/10srtt 0.86 est/link 1.4
+  LOSS   X  r4 fill  3968 rises 11 last rise 2520 longest gap 907 rtt_us 106832 gap/10srtt 0.85 est/link 12.9
+  JIT    J1 r4 fill  5871 rises 11 last rise 2921 longest gap 926 rtt_us 219429 gap/10srtt 0.42 est/link 2.9
+  JIT    X  r4 fill  4689 rises  9 last rise 1473 longest gap 736 rtt_us 141529 gap/10srtt 0.52 est/link 5.3
+
+-- wire, per form
+LOSS blown {'AB': 13, 'AA': 14, 'AF': 16} one-sided p(AF fewer) 0.9085 lost MB med {'AB': 4.27, 'AA': 6.14, 'AF': 10.48} tx MB med {'AB': 15.66, 'AA': 16.13, 'AF': 22.88}
+DEEP18 blown {'AB': 0, 'AA': 0, 'AF': 3} one-sided p(AF fewer) 1.0000 lost MB med {'AB': 0.0, 'AA': 0.0, 'AF': 0.0} tx MB med {'AB': 9.0, 'AA': 9.47, 'AF': 9.2}
+JIT blown {'AB': 16, 'AA': 18, 'AF': 16} one-sided p(AF fewer) 0.4405 lost MB med {'AB': 4.68, 'AA': 5.55, 'AF': 4.06} tx MB med {'AB': 16.59, 'AA': 19.88, 'AF': 16.14}
+
+-- time, AF/AB of medians, kept visits, bootstrap 95% (seed 7, 4000)
+LOSS   J1 fillMs   kept [3, 2, 4] AB   3920 AF/AB 1.241 [0.750-1.561] floor 0.132 tie (provisional)
+LOSS   J1 jumpMs   kept [3, 2, 4] AB    754 AF/AB 1.814 [0.517-2.006] floor 0.235 tie (provisional)
+LOSS   J3 fillMs   kept [3, 3, 4] AB   5668 AF/AB 1.184 [0.901-1.317] floor 0.051 tie (provisional)
+LOSS   J3 jumpMs   kept [3, 3, 4] AB   1382 AF/AB 1.512 [0.601-2.255] floor 0.050 tie (provisional)
+LOSS   K  fillMs   kept [2, 3, 3] AB   3902 AF/AB 0.989 [0.962-1.043] floor 0.050 tie (provisional)
+LOSS   K  jumpMs   kept [2, 3, 3] AB   1171 AF/AB 1.075 [0.503-1.787] floor 0.104 tie (provisional)
+LOSS   K  refillMs kept [2, 3, 3] AB   2819 AF/AB 1.111 [0.632-1.453] floor 0.134 tie (provisional)
+LOSS X fillMs kept {'AB': 0, 'AA': 2, 'AF': 3} no reading
+LOSS X exactMs kept {'AB': 0, 'AA': 2, 'AF': 3} no reading
+DEEP18 J1 fillMs   kept [3, 3, 1] AB   3642 AF/AB 0.985 [0.976-0.988] floor 0.050 tie (provisional)
+DEEP18 J1 jumpMs   kept [3, 3, 1] AB    734 AF/AB 0.990 [0.987-0.998] floor 0.050 tie (provisional)
+DEEP18 J3 fillMs   kept [3, 2, 3] AB   5155 AF/AB 0.988 [0.938-1.038] floor 0.050 tie (provisional)
+DEEP18 J3 jumpMs   kept [3, 2, 3] AB   1553 AF/AB 0.903 [0.814-1.192] floor 0.050 tie (provisional)
+DEEP18 K  fillMs   kept [4, 4, 3] AB   4061 AF/AB 0.996 [0.989-1.005] floor 0.050 tie (provisional)
+DEEP18 K  jumpMs   kept [4, 4, 3] AB    707 AF/AB 1.500 [1.245-2.643] floor 0.050 costs (provisional)
+DEEP18 K  refillMs kept [4, 4, 3] AB   2327 AF/AB 1.631 [1.620-1.646] floor 0.050 costs (provisional)
+DEEP18 X  fillMs   kept [3, 4, 5] AB   3993 AF/AB 1.003 [0.995-1.014] floor 0.050 tie (provisional)
+DEEP18 X  exactMs  kept [3, 4, 5] AB   1220 AF/AB 0.994 [0.964-1.081] floor 0.050 tie (provisional)
+JIT    J1 fillMs   kept [2, 1, 4] AB   5569 AF/AB 0.915 [0.693-1.214] floor 0.060 tie (provisional)
+JIT    J1 jumpMs   kept [2, 1, 4] AB   1390 AF/AB 0.706 [0.489-1.272] floor 0.058 tie (provisional)
+JIT    J3 fillMs   kept [3, 2, 3] AB   6257 AF/AB 1.193 [0.832-1.432] floor 0.147 tie (provisional)
+JIT    J3 jumpMs   kept [3, 2, 3] AB   1471 AF/AB 1.624 [0.977-2.015] floor 0.404 tie (provisional)
+JIT    K  fillMs   kept [1, 3, 3] AB   4379 AF/AB 1.050 [0.993-1.069] floor 0.060 tie (provisional)
+JIT    K  jumpMs   kept [1, 3, 3] AB    624 AF/AB 2.526 [1.218-3.068] floor 0.490 costs (provisional)
+JIT    K  refillMs kept [1, 3, 3] AB   2244 AF/AB 1.449 [0.944-1.549] floor 0.329 tie (provisional)
+JIT    X  fillMs   kept [3, 2, 2] AB   4613 AF/AB 1.008 [0.979-1.073] floor 0.050 tie (provisional)
+JIT    X  exactMs  kept [3, 2, 2] AB   1301 AF/AB 1.032 [0.848-1.101] floor 0.050 tie (provisional)
