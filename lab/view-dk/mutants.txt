@@ -24,12 +24,6 @@ client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
 client/view/presets.test.mjs: not ok 5 - every preset cuts the one order
 == mutant (the shown frame not first in its group): client/view/controller.js: 'return [c, ...[own, ...groups].flatMap(frames)];' -> 'return [...[own, ...groups].flatMap((j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k))];'
 client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
- M docs/client/evidence/a-slice-asked-exact.md
- M docs/client/evidence/what-a-view-asks-for.md
- M docs/design/client.md
- M docs/glossary.md
-
-[exited with code 0]
 
 Kept from VIEW-DK-BUILD (code this fix did not touch):
 == mutant: client/transport/downloader.js: 'goodput && Math.floor((goodput * cfg.keepMs) / frameBytes)' -> 'goodput && Math.floor((goodput * Math.min(cfg.keepMs, 10_000)) / frameBytes)'
