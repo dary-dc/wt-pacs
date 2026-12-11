@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-10 23:59 UTC
-heartbeat: 2026-12-11 00:37 UTC
+heartbeat: 2026-12-11 00:48 UTC
 by: YrQKkp7i
 outputs: claude/frame-size-scale b2374dfe8 (run.mjs LONG form, session.mjs reads the first ask's cwnd and rtt, its test mutated, lab/frame-size-scale/scale.py)
 ## Resume
