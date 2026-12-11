@@ -43,7 +43,13 @@ verdict here; a blind review reads it from this rule.
 so 6 pairs of each cell per arm. Then a rest with Wi-Fi back on. Then survival in blocks A, B, B, A: each block
 `survival.py phone --cells O,O-press --runs 2` into an OUT of its own; so 4 runs of each cell per arm (two of each length).
 If the clock runs out, a whole pair of blocks (one of each arm) is left, never one arm's block alone; survival first. *Amended 2026-12-11 13:05 UTC, before any row (the coordinator)*: if the owner limits the data, O and
-O-press go first, then T (the kit's `--cells D,J` for the mobile blocks), and J is kept.
+O-press go first, then T (the kit's `--cells D,J` for the mobile blocks), and J is kept. *Amended 2026-12-11 13:57 UTC, before any row (the owner: the data left
+on the plan is not known, so the important things first)*: the mobile cells run **one cell at a time**, each in its own blocks
+B, A, A, B (`--cells <cell> --pairs 3`, a warm-up pair after each switch, as before), in the order **J, D, T**; the data spent
+(the phone's `rmnet_data*` received bytes) is told to the owner after each block, and the cellular part stops between
+blocks at the owner's word, a cell left whole or not begun. Survival (O, O-press) starts and ends on Wi-Fi, spends no mobile
+data, and runs after the mobile cells as before. The reading and the noise are unchanged; each cell's pairs come from its own
+four blocks.
 
 **Bytes on the wire per visit**, per arm:
 * the server's: each QUIC session's `closed: true` path row (UDP bytes sent with retransmissions, lost bytes and packets),
