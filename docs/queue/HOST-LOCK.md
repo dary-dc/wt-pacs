@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: HOST-ASK-QUEUE-L (gnJkXWTV; docs/queue/HOST-ASK-QUEUE-L.md)
-since: 2026-12-10 23:32 UTC
-heartbeat: 2026-12-11 00:25 UTC
-last: PHONE-ROUND-SITTING-CELLULAR, 2026-12-10 20:40 to 23:31 UTC: the cellular sitting (docs/queue/PHONE-ROUND-SITTING-CELLULAR.md), no runner job (lab-host/jobs 50a8d428d at start and end); dbts_b1-level installed in the studies and kept; the server run with the sitting's --allow-origin from 20:53 and put back as the deploy at 23:31 (host mode, no stats); a series-server on UDP 4434 for step e only (21:39-21:52), removed with its /tmp files.
+held by: (free)
+since: 2026-12-11 00:28 UTC
+heartbeat: 2026-12-11 00:28 UTC
+last: HOST-ASK-QUEUE-L, 2026-12-10 23:32 to 2026-12-11 00:31 UTC: jobs 20261210-2332-askql-deploy (621caeaa5, host, stats), -2333-askql-aa and -askql-l (b73116006, profile lte-40 applied and cleared by arms.sh) beside net-check run 48673559374 (ended 00:27); the deploy left in host mode with stats.
