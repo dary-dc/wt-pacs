@@ -170,12 +170,13 @@ mod tests {
         TransportTuning { congestion: Congestion::Cubic, ..TransportTuning::default() }
     }
 
-    /// The default controller starts at quinn's 12 000 bytes, and the flag's 38 400 reaches every
-    /// controller: the wider window measured behind deep buffers is opt-in.
+    /// The default, BBR, starts at quinn's 240 000 bytes, Cubic at its 12 000, and the flag's 38 400 reaches every
+    /// controller.
     #[test]
-    fn the_wider_initial_window_is_opt_in() {
+    fn the_initial_window_is_each_controller_s_unless_the_flag_sets_it() {
         let start = |t: TransportTuning| t.congestion.factory(t.initial_window).build(std::time::Instant::now(), 1200).initial_window();
-        assert_eq!(start(TransportTuning::default()), 12_000);
+        assert_eq!(start(TransportTuning::default()), 240_000);
+        assert_eq!(start(stock()), 12_000);
         for congestion in [Congestion::Cubic, Congestion::Bbr, Congestion::CubicRestart, Congestion::BbrBound] {
             assert_eq!(start(TransportTuning { congestion, initial_window: Some(38_400), ..TransportTuning::default() }), 38_400);
         }

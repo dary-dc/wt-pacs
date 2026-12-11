@@ -450,6 +450,9 @@ the check's rule in `claude/work-ledger:docs/queue/RANKED-ADOPT.md`, written bef
 default `--congestion` (`server/src/transport/tuning.rs`), `cubic-restart` kept as a flag; the downloader keeps a frame its
 successor waits on and owes it as an ask (§Decode failures). The send window held at the congestion window
 (`--send-window-follows-cwnd`) stays a lab lever: its rows do not favour it (§The levers after a jump, W).
+With `bbr` the first round trip may carry quinn's BBR initial window, 240 000 bytes (`BbrConfig::default`, 200 x 1 200;
+`../transport/transport-conclusions.md` §1), where `cubic-restart` started at 12 000: every arm under `bbr` measured so far
+carried it.
 
 **Why, the chain.** §Asks first: ranked streams cut LTE and LOSS jumps to 0.15-0.57 of the shared stream's, but cost
 DEEP18's fill after a jump +6 to +12 %. §Why ranked streams cost: what the opening fill wrote ahead crosses the link
@@ -466,7 +469,20 @@ re-measured, 13 of 30 failed visits before the fix, 0 of 30 after (DECODE-FAIL-R
   Cubic, `../transport/transport-conclusions.md` §3 *After a blink*), and the +2 to +13 % `bbr` cost on some clean and jitter
   cells (§1 *Through the whole product, on a lossy link*). Neither cell is in the relay's five forms.
 
-**The check against the release** (pending, the rule above).
+**The check against the release** (*measured*, 2026-12-11 05:23-06:00 UTC, the rule committed before the rows;
+`../../lab/ranked-adopt/`: `build-rig.sh`, `rows.jsonl`, `verdict.txt` from `../../lab/ranked-deep-cause/levers.py`,
+`check.txt` from `check.py`). Arms: **P** the release's server (`62a084283`: shared stream, `cubic-restart`), **AA** P
+again, **A** this branch's server with no flag; both with `log.patch`, one client tree (this branch's). The five relay
+forms, cells J1, J3, K and X, 5 Williams rounds, 300 visits, 4 void. The firm differences read first: P's banner
+`stream_mode=shared`, `congestion=cubic-restart`, A's `congestion=bbr` and no mode; on DEEP18 P lost 2.5 MB a visit
+in ~1 100 congestion events, A none (median). **The rule passes**: A costs in none of 30 readings and helps in 18 (LTE,
+LOSS, DEEP18; jump ×0.08-0.48, fill ×0.16-0.70); CLEAN and DEEP103 tie, as predicted; **0 of 300 visits failed** (P, AA
+and A 0 of 100 each); the exact frame on request painted in 25 of 25 X visits of A. Read beside the rule, not in it:
+X on CLEAN ×1.19 [0.91-1.37], a tie by the floor but 3 of A's 5 above every P visit (401-458 against 321-350 ms), and
+LOSS K, where A sent 28.8 MB and lost 13.6 MB against P's 14.4 and 0.16 (median), as RANKED-LEVERS-REVIEW M2 found.
+Fixtures and limits: `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames); the rig's userspace relay, five forms;
+one 4-vCPU cloud container, headless Chromium, software decode (it binds CLEAN and DEEP103); n = 5 a cell; no phone, no
+real link, not the lab host, no blink and no jitter cell.
 
 ## Context
 
