@@ -7,3 +7,8 @@ M4 verdict.py: the tail from 1, not 0: FAILED (above)
 P1 patch: the flag's branch is upstream's condition: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.12s
 P2 patch: zero samples offered: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.09s
 P3 patch: new() ignores the flag: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.09s
+R1 cc_trace.rs: the estimate read from the first value after max_bandwidth (survived: the test string had no neighbour): test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+R2 cc_trace.rs: a batch keeps its last sample, not its highest: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.11s
+R3 cc_trace.rs: the ack half over a fixed gap: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.11s
+R4 tuning.rs: the flag never reaches BbrConfig: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.11s
+R1 again, the test given a neighbouring filter before max_filter: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.11s

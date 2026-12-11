@@ -373,8 +373,8 @@ mod tests {
     fn the_estimate_is_the_filters_best_value() {
         let bbr = format!("{:?}", Arc::new(BbrConfig::default()).build(Instant::now(), 1200).into_any().downcast::<Bbr>().unwrap());
         assert_eq!(estimate(&bbr), Some(0));
-        let debug = "Bbr { max_bandwidth: BandwidthEstimation { total_acked: 9, max_filter: MinMax { window: 10, \
-                     samples: [MinMaxSample { time: 3, value: 2500000 }, MinMaxSample { time: 2, value: 7 }] } } }";
+        let debug = "Bbr { max_bandwidth: BandwidthEstimation { other: MinMax { samples: [MinMaxSample { value: 5 }] }, \
+                     max_filter: MinMax { window: 10, samples: [MinMaxSample { time: 3, value: 2500000 }] } } }";
         assert_eq!(estimate(debug), Some(2_500_000));
     }
 
