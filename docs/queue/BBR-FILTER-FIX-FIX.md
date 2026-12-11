@@ -1,14 +1,15 @@
 state: started
 started: 2026-12-11 17:55 UTC
-heartbeat: 2026-12-11 18:05 UTC
+heartbeat: 2026-12-11 18:03 UTC
 by: WmWDJSyZ
 outputs: claude/bbr-filter-fix 79498f021 (M3 de7a4fe8b, M1 79498f021), in progress
 ## Resume
+2026-12-11 18:03 UTC: the arms' rule committed (`50406d4fb`, 18:02:04 UTC), its scripts at `claude/bbr-filter-fix` `b1f2ded2d`; §7 corrected (M1, M2, m1, m2, n1, n2) there. Waiting on the rig's build (fixtures: aom, the ingest). Next: read frame 0's size from the fixture, then the run: `cd /home/user/bff && BIN=/home/user/bf/tgt/release/series-server TREE=/home/user/bf/client DIR=/home/user/bf/demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,I12,I38 RUNS=5 OUT=/home/user/bff/lab/bbr-filter/rows-iw-1211.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/bbr-filter/run.mjs`; a resume adds FIRST=<next round>.
 2026-12-11 17:59 UTC: M3 pushed (de7a4fe8b: `a_low_app_limited_sample_is_not_offered` in the carried patch, failing on Q1); M1 pushed (79498f021: `verdict.py` prints all 27 readings, `verdict-1211.txt` re-read: 2 unreadable, 5 on one visit; the trace's `windowFirst`). The rig building in /home/user/bf (`R=/home/user/bf A=<commit> bash lab/bbr-filter/build-rig.sh`). Next: the arms in `run.mjs`, the arms' theory and rule here, pushed before any row; then the run.
 2026-12-11 17:55 UTC: claimed. Next: build the rig (`lab/bbr-filter/build-rig.sh`), write the arms' theory and rule into this file and push before any row, then M3's failing test, the run, M1, M2, m1, m2, n1, n2.
 ## Result
 
-## The initial-window arms: theory and rule (B1; written 2026-12-11 18:05 UTC, before any row)
+## The initial-window arms: theory and rule (B1; written 2026-12-11 18:02 UTC, before any row)
 
 **The question** (the owner, 12-11 17:00): since `bbr` became the release's default, a fresh connection starts at quinn's BBR
 initial window, `K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE` = 200 × 1 200 = **240 000 B** (*source*, quinn-proto
