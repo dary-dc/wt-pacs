@@ -224,9 +224,22 @@ def read_run(job, lines, margin_ms):
     return out
 
 
+def own_across(rows, cell, arm, key, field, kind):
+    """The anchor arm's own `kind` ÷ cubic across blocks: the A/A of every reading across those block types."""
+    return across(list(values(rows, cell, arm, key, field, (kind,)).values()), list(values(rows, cell, arm, key, field, ("cubic",)).values()))
+
+
+def judged(r, aa, who):
+    """An across-block reading judged against its anchor's A/A: floor max(2 %, the A/A interval's larger end in absolute value)."""
+    if not aa:
+        return {"median": r[0], "lo": r[1], "hi": r[2], "verdict": "not decided (no A/A)"}
+    floor = max(FLOOR, abs(aa[1]), abs(aa[2]))
+    return {"median": r[0], "lo": r[1], "hi": r[2], "floor": floor, "verdict": verdict(r[1], r[2], floor, who)}
+
+
 def readings(rows, voids):
-    """H ÷ S in cubic blocks, its floor from K1's HH ÷ H; each arm's bbr ÷ cubic (each ÷ S of its round), S's own as its A/A;
-    S-stock ÷ S (each ÷ W of its round)."""
+    """H ÷ S in cubic blocks, its floor from K1's HH ÷ H; each arm's bbr ÷ cubic (each ÷ S of its round), floored by S's own
+    bbr ÷ cubic; S-stock ÷ S (each ÷ W of its round), floored by W's own stock ÷ cubic (§8.1.1, its 12-11 correction)."""
     aa = paired(values(rows, "K1", "HH", "K1", "ms", ("cubic",)), values(rows, "K1", "H", "K1", "ms", ("cubic",)))
     m = max([FLOOR] + ([abs(e) for e in interval(aa)[1:]] if aa else []))
     out = {"floor": m}
@@ -237,19 +250,20 @@ def readings(rows, voids):
         elif ratios:
             med, lo, hi = interval(ratios)
             out[f"{name} H÷S"] = {"n": len(ratios), "median": med, "lo": lo, "hi": hi, "verdict": verdict(lo, hi, m, "H")}
+        s_aa = own_across(rows, cell, "S", key, field, "bbr")
+        if s_aa:
+            out[f"{name} S bbr÷cubic (A/A)"] = {"median": s_aa[0], "lo": s_aa[1], "hi": s_aa[2]}
         for arm in ("H", "W"):
             if "bbr" in voids or (arm == "H" and name in voids):
                 continue
             r = across(over_s(rows, cell, arm, key, field, ("bbr",)), over_s(rows, cell, arm, key, field, ("cubic",)))
             if r:
-                out[f"{name} {arm} bbr÷cubic"] = {"median": r[0], "lo": r[1], "hi": r[2], "verdict": verdict(r[1], r[2], m, f"{arm} bbr")}
-        s_aa = across(list(values(rows, cell, "S", key, field, ("bbr",)).values()), list(values(rows, cell, "S", key, field, ("cubic",)).values()))
-        if s_aa:
-            out[f"{name} S bbr÷cubic (A/A)"] = {"median": s_aa[0], "lo": s_aa[1], "hi": s_aa[2]}
+                out[f"{name} {arm} bbr÷cubic"] = judged(r, s_aa, f"{arm} bbr")
+        w_aa = own_across(rows, cell, "W", key, field, "stock")
         stock = across(paired(values(rows, cell, "S", key, field, ("stock",)), values(rows, cell, "W", key, field, ("stock",))),
                        paired(values(rows, cell, "S", key, field, ("cubic",)), values(rows, cell, "W", key, field, ("cubic",))))
         if stock:
-            out[f"{name} S-stock÷S"] = {"median": stock[0], "lo": stock[1], "hi": stock[2], "verdict": verdict(stock[1], stock[2], m, "S-stock")}
+            out[f"{name} S-stock÷S"] = judged(stock, w_aa, "S-stock")
     return out
 
 

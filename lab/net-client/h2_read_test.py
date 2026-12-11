@@ -27,14 +27,16 @@ def blocks(profiles, w_cubic="[--congestion cubic-restart]"):
     return out
 
 
-def times(kind, arm, cell, profile, h_bbr=0.5):
-    """A reading in ms: S 1 000, H 1.2 × S in cubic blocks and `h_bbr` × that in bbr blocks; W 0.9 × S; HH as H."""
-    s = 1000.0
-    h = s * 1.2 * (h_bbr if kind == "bbr" else 1)
-    return {"S": s, "H": h, "HH": h, "W": s * 0.9}[arm]
+def times(kind, arm, cell, profile, h_bbr=0.5, drift=None, w_bbr=1.0, s_stock=1.0):
+    """A reading in ms: S 1 000, H 1.2 × S in cubic blocks and `h_bbr` × that in bbr blocks; W 0.9 × S, `w_bbr` × that in bbr
+    blocks; S `s_stock` × itself in stock blocks; HH as H; every arm × `drift[kind]`, the link moving between block types."""
+    s = 1000.0 * (s_stock if kind == "stock" else 1)
+    h = 1000.0 * 1.2 * (h_bbr if kind == "bbr" else 1)
+    w = 1000.0 * 0.9 * (w_bbr if kind == "bbr" else 1)
+    return {"S": s, "H": h, "HH": h, "W": w}[arm] * (drift or {}).get(kind, 1)
 
 
-def rows(block_list, h_bbr=0.5, h_connect=2.0, h_gap=1.0):
+def rows(block_list, h_bbr=0.5, h_connect=2.0, h_gap=1.0, drift=None, w_bbr=1.0, s_stock=1.0):
     """Two rounds a block, every K cell and arm, each check inside its block."""
     out, rnd = [], 1
     for b in block_list:
@@ -42,7 +44,7 @@ def rows(block_list, h_bbr=0.5, h_connect=2.0, h_gap=1.0):
             t0 = b["start"] + 5_000 + k * 40_000
             for cell, arms in (("K0", ["S", "H", "W"]), ("K1", ["W", "S", "H", "HH"]), ("K2", ["W", "S", "H"]), ("K3", ["W", "S", "H"])):
                 for arm in arms:
-                    ms = times(b["kind"], arm, cell, b["profile"], h_bbr)
+                    ms = times(b["kind"], arm, cell, b["profile"], h_bbr, drift, w_bbr, s_stock)
                     if cell == "K0":
                         reading = {"K0dial": {"ms": 300}} if arm == "W" else {
                             "K0": {"ms": 200 + h_gap * RTT * (arm == "H"), "connectMs": RTT * (h_connect if arm == "H" else 1)}}
@@ -119,6 +121,25 @@ def test_clean_run_reads_h_over_s_in_cubic_blocks_only():
     assert abs(r["K1 S-stock÷S"]["median"]) < 1e-9
     assert r["K2 stall H÷S"]["median"] == -1 and r["K2 stall H÷S"]["verdict"] == "H better"
     assert abs(r["K0 H÷S"]["median"] - 0.5) < 1e-9
+
+
+def test_bbr_over_cubic_takes_its_floor_from_s_own_bbr_over_cubic():
+    """The link 30 % slower in bbr blocks for every arm: S's own bbr ÷ cubic is +0.30, so W's −10 % is a tie, not "better" under
+    K1's H′ ÷ H floor of 2 %; with no drift the same −10 % is better."""
+    r = run(drift={"bbr": 1.3}, w_bbr=0.9)["segments"]["clean-40"]["readings"]
+    assert abs(r["K1 S bbr÷cubic (A/A)"]["median"] - 0.3) < 1e-9 and r["floor"] == h2_read.FLOOR
+    assert abs(r["K1 W bbr÷cubic"]["median"] + 0.1) < 1e-9
+    assert abs(r["K1 W bbr÷cubic"]["floor"] - 0.3) < 1e-9 and r["K1 W bbr÷cubic"]["verdict"] == "tie"
+    assert run(w_bbr=0.9)["segments"]["clean-40"]["readings"]["K1 W bbr÷cubic"]["verdict"] == "W bbr better"
+
+
+def test_stock_over_s_takes_its_floor_from_w_own_stock_over_cubic():
+    """The link 30 % slower in stock blocks for every arm: W's own stock ÷ cubic is +0.30, so S-stock's +10 % against W is a tie;
+    with no drift the same +10 % is worse."""
+    r = run(drift={"stock": 1.3}, s_stock=1.1)["segments"]["clean-40"]["readings"]
+    assert abs(r["K1 S-stock÷S"]["median"] - 0.1) < 1e-9
+    assert abs(r["K1 S-stock÷S"]["floor"] - 0.3) < 1e-9 and r["K1 S-stock÷S"]["verdict"] == "tie"
+    assert run(s_stock=1.1)["segments"]["clean-40"]["readings"]["K1 S-stock÷S"]["verdict"] == "S-stock worse"
 
 
 def test_sc2_voids_a_segment_whose_h_connect_is_one_round_trip():
