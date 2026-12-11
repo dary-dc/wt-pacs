@@ -19,13 +19,19 @@ PREDICTED_NEAR = {"C2a": 0.25, "C2a5": 0.45}
 
 
 def blocks(log_lines):
-    """[(start_ms, end_ms, setting)] from toggle.sh's log: a block runs from one switch to the next (or the end line)."""
-    marks = []
+    """[(start_ms, end_ms, setting)] from toggle.sh's log: a block runs from one switch to the next (or the end line), and
+    is kept only when every namespace read back its setting at both ends; and the blocks dropped for a read-back."""
+    marks, reads = [], {}
     for line in log_lines:
-        at, k, v, *_ = line.strip().split(",")
-        if k != "restore":
-            marks.append((int(at), v, k))
-    return [(a[0], b[0], a[1]) for a, b in zip(marks, marks[1:]) if a[2] != "end"]
+        at, k, v, values = line.strip().split(",", 3)
+        held = all(part.split("=")[1] == v for part in values.split())
+        if k.endswith("-read"):
+            reads[k[:-5]] = held
+        elif k != "restore":
+            marks.append((int(at), v, k, held))
+    spans = [(a, b) for a, b in zip(marks, marks[1:]) if a[2] != "end"]
+    kept = [(a[0], b[0], a[1]) for a, b in spans if a[3] and reads.get(a[2], False)]
+    return kept, len(spans) - len(kept)
 
 
 def rounds(row_lines, spans):
@@ -86,10 +92,10 @@ def verdict(lo, hi, m, words=("lower", "higher")):
 
 
 def main(rows_path, log_path):
-    spans = blocks(open(log_path))
+    spans, unread = blocks(open(log_path))
     kept, dropped = rounds(open(rows_path), spans)
     per = {s: sum(1 for v, _ in kept.values() if v == s) for s in ("0", "1")}
-    print(f"rounds kept: at 0 {per['0']}, at 1 {per['1']}; dropped for a switch: {dropped}")
+    print(f"blocks dropped for a read-back: {unread}; rounds kept: at 0 {per['0']}, at 1 {per['1']}; outside a kept block: {dropped}")
     for key in READINGS:
         rng = random.Random(1)
         p0, p1 = ratios(kept, "0", "WW", key), ratios(kept, "1", "WW", key)

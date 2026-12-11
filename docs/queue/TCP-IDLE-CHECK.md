@@ -1,10 +1,12 @@
 state: rule committed, nothing run
-started: 2026-12-11 12:40 UTC
-heartbeat: 2026-12-11 12:40 UTC
+started: 2026-12-11 12:15 UTC
+heartbeat: 2026-12-11 12:18 UTC
 by: local session t-wrk (the coordinator's brief, item 2 of docs/lines/coordination.md §Resume 2026-12-11, 03:45 UTC)
 outputs: this file; docs/queue/TCP-IDLE-CHECK/ (toggle.sh, idle_read.py; the rows, the switch log and the reading once run)
 ## Resume
-2026-12-11 12:40 UTC: the rule below committed before any row. Next: H2-ARM-RUN holds the host first (its deadline); when
+2026-12-11 12:18 UTC: amended before any row: a read-back at each block's start and end, a block dropped on a mismatch
+(the coordinator's review of the design: "the design is good"). Next unchanged.
+2026-12-11 12:15 UTC: the rule below committed before any row. Next: H2-ARM-RUN holds the host first (its deadline); when
 HOST-LOCK is free, the procedure below.
 ## Rule (committed before any row; not to be changed after the first row)
 
@@ -29,7 +31,10 @@ again, 5 s after C2a's end). Harness `claude/net-check` as it is (h3.mjs, T2 of 
 host's clock in the order 0, 1, 1, 0, 0, 1, 1, 0, ...; at its end (or a stop) every namespace back to 1, read back. A block runs
 from one logged switch to the next. A round is kept when its first check's `t0` and last check's `t1` (the runner's clock) lie
 inside one block with 5 s to spare at each end; round 0 is the warm-up, dropped; the rest are dropped and counted. The runner's
-and the host's clocks are both NTP-disciplined; the 5 s margin is the allowance (the host's offset read at start and end).
+and the host's clocks are both NTP-disciplined; the 5 s margin is the allowance (the host's offset read at start and end). *Amended 2026-12-11 12:18 UTC, before any row (the coordinator's review of the design)*: every namespace is read back at
+the start and the end of each block, logged with the host's time (`toggle.sh`'s `<k>` and `<k>-read` lines); a block whose
+read-back differs from its setting anywhere, or finds a container absent, is dropped whole (a container recreated mid-run
+comes back in a new namespace at 1 and would silently void a 0 block), and so is a block the stop cuts short.
 
 **Reading** (`TCP-IDLE-CHECK/idle_read.py ROWS LOG`). For arm X in {WS, H2} and reading c in {C2a, C2a5} (C2r the control):
 R = X ÷ W in the same round. E = median(R at 0) ÷ median(R at 1) − 1, percentile bootstrap 95 % (10 000 resamples within each
@@ -65,7 +70,8 @@ UDP-blocked network, Firefox or Safari. Data only: nothing here sets a default; 
 
 **Procedure.** (1) HOST-LOCK taken. (2) Jobs `deploy.sh 621caeaa5… published` (900 s), then `h3.sh 3000 …` at `8840604d9`
 (3 300 s). (3) When the `h3` container is up: host offset read, `toggle.sh run 300 12` started (a transient root unit), the ask
-pushed on `claude/net-check`. (4) When the workflow ends: `toggle.sh restore` (or the unit's stop), each namespace read back
-at 1. (5) `lab/net-client/read.sh <run>` into `TCP-IDLE-CHECK/rows.txt`, the switch log beside it, `idle_read.py` into
-`TCP-IDLE-CHECK/reading.txt`. (6) Job `deploy.sh 621caeaa5… host stats` (as found), its answer read, the host's value read at 1.
+pushed on `claude/net-check`. (4) When the workflow ends: the unit stopped (its trap restores 1), `toggle.sh read`: each
+namespace read back at 1. (5) `lab/net-client/read.sh <run>` into `TCP-IDLE-CHECK/rows.txt`, the switch log beside it, `idle_read.py` into
+`TCP-IDLE-CHECK/reading.txt`. (6) Job `deploy.sh 621caeaa5… host stats` (as found), its answer read, `toggle.sh read` again: 1 in the host's namespace
+and in each container that persists, said so in HOST-LOCK.md.
 (7) HOST-LOCK freed; the Result here; the coordinator told. No host value in any file.
