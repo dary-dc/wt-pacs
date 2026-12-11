@@ -3,8 +3,9 @@
 docs/transport/bbr-cost.md §BBR-CUBIC-RANDOM: the firm checks first, then each form and cell. Bytes from every visit,
 timings from the visits the relay kept (every visit where an arm has none kept).
 
-    python3 lab/bbr-cubic-random/arms.py rows.jsonl
+    python3 lab/bbr-cubic-random/arms.py rows/arms-1211.jsonl.gz
 """
+import gzip
 import json
 import random
 import re
@@ -54,7 +55,7 @@ def ratio_ci(a, b, n=2000):
 
 
 def main(path):
-    every = [json.loads(l) for l in open(path) if l.strip()]
+    every = [json.loads(l) for l in (gzip.open if path.endswith(".gz") else open)(path, "rt") if l.strip()]
     rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
     print(f"left out: {sum(1 for r in every if r.get('error'))} errors, "
           f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end; "
