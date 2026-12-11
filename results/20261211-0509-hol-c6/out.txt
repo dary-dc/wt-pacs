@@ -1,0 +1,3 @@
+server: 446 rows, 1 sessions closed
+exact: not running
+outage 0: no session opened in 900 s; the client has stopped
