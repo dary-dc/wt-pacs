@@ -1,13 +1,14 @@
 // One visit of the deployed page and one jump during its fill, timed from the input to the jumped frame's paint on the
 // page's clock (from its navigation); then the fill's end. ASK-BOUND's cells (docs/client/evidence/ask-during-a-fill.md):
 // J1 to the last frame and J3 to frame 20, 300 ms after frame 0 is shown; F, the fill alone; O, the fill through a host-side
-// outage (lab/host/outage.sh), with its longest silence between frames. Prints one `jump {…}` line.
+// outage (lab/host/outage.sh), with its longest silence between frames, watched through the client's "asked again" (a frame
+// lost and wanted again, not given up) to the fill's end. Prints one `jump {…}` line.
 //
 //   NODE_PATH=$(npm root -g) node lab/net-client/jump.mjs --url 'https://host/?series=ID&client=ts' --cell J1
 import { createRequire } from "node:module";
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
-const CELLS = { J1: { last: true, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, O: { silence: true, waitMs: 600_000 } };
+const CELLS = { J1: { last: true, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, O: { silence: true, waitMs: 600_000, through: "asked again" } };
 const cell = CELLS[arg("--cell")];
 if (!arg("--url") || !cell) {
   console.log("jump.mjs --url URL --cell J1|J3|F|O");
@@ -30,28 +31,32 @@ function watch() {
   });
 }
 
-/** The first frame-0 paint, the jumped frame's paint after `t0`, or the fill's end; or the first failure. */
-const waitFor = (page, want) => page.waitForFunction(({ kind, to, t0 }) => {
+/** The first frame-0 paint, the jumped frame's paint after `t0`, or the fill's end; or the first failure not `through`. */
+const waitFor = (page, want) => page.waitForFunction(({ kind, to, t0, through }) => {
   const e = globalThis.__events ?? [];
-  const bad = e.find((x) => x.type === "failed");
+  const bad = e.find((x) => x.type === "failed" && !(through && x.reason?.includes(through)));
   if (bad) return { error: `${bad.scope}: ${bad.reason}` };
   const pick = { shown: (x) => x.type === "shown" && x.i === 0, jumped: (x) => x.type === "shown" && x.i === to && x.t >= t0,
     filled: (x) => x.type === "progress" && x.fillMs != null }[kind];
   return e.find(pick) ?? null;
-}, want, { timeout: cell.waitMs ?? 180_000, polling: 5 }).then((h) => h.jsonValue());
+}, { through: cell.through ?? null, ...want }, { timeout: cell.waitMs ?? 180_000, polling: 5 }).then((h) => h.jsonValue());
 
-/** The longest wait between two progress events, its ends on the wall clock (UTC ms), and the frames held before it. */
+/** The longest wait between two progress events or the last and the visit's end, its ends on the wall clock (UTC ms), the
+ * frames held before it, and each failure's UTC ms. */
 function longestSilence() {
-  const p = (globalThis.__events ?? []).filter((x) => x.type === "progress");
+  const e = globalThis.__events ?? [];
+  const p = e.filter((x) => x.type === "progress");
+  if (p.length) p.push({ t: performance.now(), have: p.at(-1).have, total: p.at(-1).total, end: true });
   let best = null;
   for (let k = 1; k < p.length; k++) {
     if (!best || p[k].t - p[k - 1].t > best.gapMs) best = { gapMs: Math.round(p[k].t - p[k - 1].t), from: p[k - 1], to: p[k] };
   }
   const utc = (x) => Math.round(performance.timeOrigin + x.t);
   const last = p.at(-1);
+  const failedUtc = e.filter((x) => x.type === "failed").map(utc);
   return best
-    ? { gapMs: best.gapMs, gapFromUtc: utc(best.from), gapToUtc: utc(best.to), haveBefore: best.from.have, have: last.have, total: last.total }
-    : { gapMs: null, have: last?.have ?? 0, total: last?.total ?? null };
+    ? { gapMs: best.gapMs, gapFromUtc: utc(best.from), gapToUtc: utc(best.to), gapToEnd: !!best.to.end, haveBefore: best.from.have, have: last.have, total: last.total, failedUtc }
+    : { gapMs: null, have: last?.have ?? 0, total: last?.total ?? null, failedUtc };
 }
 
 const args = (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean);
