@@ -2,7 +2,7 @@
 # deploy.sh <commit> [host|published|pair <series> <exact series>] [stats]: the image workflow's images of <commit>, run by the
 # clone's deploy at <commit> and its deploy/.env; `published` leaves out compose.host.yml, the transport's ports published
 # from Docker's bridge; `pair` adds the exact server on 4434 for an optimal-quality series (deploy/README.md §Run it);
-# `stats` runs the server image built with the path sampler, its rows collected by path-stats.sh.
+# `stats` runs the dev images (the server with the path sampler, the page with its lab modules), the rows collected by path-stats.sh.
 set -euo pipefail
 usage="deploy.sh <commit> [host|published|pair <series> <exact series>] [stats]"
 commit=${1:?$usage}
@@ -18,7 +18,7 @@ if [[ "$mode" == pair ]]; then
 fi
 [[ ${#words[@]} -le $([[ "$mode" == pair ]] && echo 3 || echo 1) ]] || { echo "deploy.sh: a mode is host, published or pair, then only stats"; exit 2; }
 registry=ghcr.io/dary-dc
-declare -A tag=([wt-pacs-server]="$commit${stats:+-stats}" [wt-pacs-web]="$commit")
+declare -A tag=([wt-pacs-server]="$commit${stats:+-dev}" [wt-pacs-web]="$commit${stats:+-dev}")
 for image in wt-pacs-server wt-pacs-web; do
   docker pull -q "$registry/$image:${tag[$image]}" ||
     { echo "no $image:${tag[$image]}: .github/workflows/image.yml has not built this commit"; exit 3; }

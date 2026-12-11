@@ -1,7 +1,8 @@
 #!/bin/sh
 # series-server for aarch64 Linux, cross-built on any host in Containerfile's pinned rust image, then checked there:
 # it needs no glibc past bookworm's, and it starts on the smoke series under user-mode emulation. deploy/README.md
-# Writes series-server, series-probe and COPYRIGHT-library.html to target/aarch64-unknown-linux-gnu/release/. RUNTIME, REGISTRY and BUILD_CA as for compose.
+# Writes series-server, series-probe and COPYRIGHT-library.html to target/aarch64-unknown-linux-gnu/release/. RUNTIME, REGISTRY,
+# BUILD_CA and SERVER_FEATURES (a dev server's: deploy/README.md §Dev and prod images) as for compose.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNTIME="${RUNTIME:-docker}"
@@ -12,14 +13,14 @@ ca=""
 [ -n "${BUILD_CA:-}" ] && ca="-v $BUILD_CA:/run/secrets/build_ca:ro"
 mkdir -p "$HOME/.cache/wt-pacs-cargo"
 
-"$RUNTIME" run --rm $ca -v "$ROOT":/src -v "$HOME/.cache/wt-pacs-cargo":/usr/local/cargo/registry -w /src \
+"$RUNTIME" run --rm $ca -e SERVER_FEATURES="${SERVER_FEATURES:-}" -v "$ROOT":/src -v "$HOME/.cache/wt-pacs-cargo":/usr/local/cargo/registry -w /src \
   "$REGISTRY/$image" sh -euc '
 if [ -s /run/secrets/build_ca ]; then export CARGO_HTTP_CAINFO=/run/secrets/build_ca CURL_CA_BUNDLE=/run/secrets/build_ca SSL_CERT_FILE=/run/secrets/build_ca; fi
 apt-get update -q >/dev/null
 apt-get install -y -q --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user-static >/dev/null
 rustup target add aarch64-unknown-linux-gnu
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
-cargo build --release --locked -p series-server --target aarch64-unknown-linux-gnu
+cargo build --release --locked -p series-server --target aarch64-unknown-linux-gnu ${SERVER_FEATURES:+--features "$SERVER_FEATURES"}
 B=target/aarch64-unknown-linux-gnu/release/series-server
 cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$(dirname "$B")/"
 

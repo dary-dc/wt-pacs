@@ -320,7 +320,7 @@ def fake_tools(d, *tools):
 
 
 def test_deploy_sh_runs_the_sampler_s_server_image_and_its_overlay_only_when_asked():
-    """`stats` pulls the server's `-stats` tag (web's stays the commit's) and adds compose.stats.yml; any other word is refused."""
+    """`stats` pulls both images' `-dev` tags and adds compose.stats.yml; any other word is refused."""
     commit = "a" * 40
     with tempfile.TemporaryDirectory() as d:
         env = fake_tools(d, "docker", "git")
@@ -333,8 +333,8 @@ def test_deploy_sh_runs_the_sampler_s_server_image_and_its_overlay_only_when_ask
             seen[tuple(args)] = ([c.split()[-1] for c in calls if c.startswith("docker pull")],
                                  any("compose.stats.yml" in c for c in calls if " up -d" in c))
         assert seen[()] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}", f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], False), seen
-        assert seen[("stats",)] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}-stats",
-                                     f"ghcr.io/dary-dc/wt-pacs-web:{commit}"], True), seen
+        assert seen[("stats",)] == ([f"ghcr.io/dary-dc/wt-pacs-server:{commit}-dev",
+                                     f"ghcr.io/dary-dc/wt-pacs-web:{commit}-dev"], True), seen
         for words in (["telemetry"], ["stats", "host"], ["host", "extra"]):
             r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
             assert r.returncode == 2 and "only stats" in r.stdout, (words, r)
@@ -363,7 +363,7 @@ def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_fir
 
 
 def test_the_image_workflow_s_lab_tag_carries_the_lab_levers_arms_sh_switches():
-    """The `-stats` server is built with `telemetry` and `lab-levers`: `--send-window-follows-cwnd` exists only there."""
+    """The `-dev` server is built with `telemetry` and `lab-levers`: `--send-window-follows-cwnd` exists only there."""
     workflow = (HERE.parent.parent / ".github/workflows/image.yml").read_text()
     builds = [line for line in workflow.splitlines() if "SERVER_FEATURES=" in line]
     assert len(builds) == 1, builds
@@ -420,7 +420,7 @@ def test_deploy_sh_pairs_an_exact_server_only_when_asked():
 
 
 def test_deploy_sh_takes_stats_after_any_mode():
-    """`stats` last, after `published` or a `pair`, still pulls the `-stats` server and adds compose.stats.yml to that mode's files."""
+    """`stats` last, after `published` or a `pair`, still pulls the `-dev` server and adds compose.stats.yml to that mode's files."""
     commit = "a" * 40
     with tempfile.TemporaryDirectory() as d:
         env = {**fake_tools(d, "docker", "git"), "LAB_NAME": "lab.example"}
@@ -430,7 +430,7 @@ def test_deploy_sh_takes_stats_after_any_mode():
             assert r.returncode == 0, r
             calls = Path(d, "calls").read_text().splitlines()
             up = next(c for c in calls if " up -d" in c)
-            assert f"docker pull -q ghcr.io/dary-dc/wt-pacs-server:{commit}-stats" in calls, calls
+            assert f"docker pull -q ghcr.io/dary-dc/wt-pacs-server:{commit}-dev" in calls, calls
             assert ("compose.stats.yml" in up, "compose.host.yml" in up, "--profile pair" in up) == (True, host_yml, pair), up
 
 

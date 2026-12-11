@@ -22,7 +22,7 @@ sources=$(tr ' ' '\n' <"$target_dir/release/series-server.d" | grep / | xargs re
 
 web="$(mktemp -d)"
 trap 'rm -rf "$web"' EXIT
-deploy/web-files.sh "$web" >/dev/null
+WEB_SET=product deploy/web-files.sh "$web" >/dev/null
 shipped=$(cd "$web" && find client -type f \( -name 'check*.js' -o -path '*/lab/*' \) | sort)
 [[ -z "$shipped" ]] || breach "the web image ships check or lab modules: $(echo $shipped)"
 named=$(cd "$web" && grep -rlE "[\"'\`]([./]*)/?lab/[A-Za-z0-9_./-]+\.m?js[\"'\`]" client | grep -vx client/viewer/head.js | sort || true)
