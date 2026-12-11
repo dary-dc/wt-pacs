@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -30,7 +31,8 @@ IMAGE = "wt-pacs-web"
 SERIES = re.compile(r"[A-Za-z0-9_-]{1,22}")
 MAX_SECONDS = 3000
 LOG_BYTES = 768 * 1024
-KERNEL_TCP = ("ipv4/tcp_congestion_control", "ipv4/tcp_slow_start_after_idle", "ipv4/tcp_wmem", "core/default_qdisc")  # the TCP ways' senders: §8.2
+KERNEL_TCP = ("ipv4/tcp_congestion_control", "ipv4/tcp_slow_start_after_idle", "ipv4/tcp_wmem", "core/default_qdisc",
+              "ipv4/tcp_no_ssthresh_metrics_save", "ipv4/tcp_available_congestion_control")  # the TCP ways' senders: §8.2
 
 CONFIG = """\
 worker_processes auto;
@@ -126,9 +128,10 @@ def content(series, studies, out):
 
 
 def page(out):
-    """The harness page and the product's transport client, as S serves them at /h3/."""
+    """The harness page, the product's transport client and the cold cell's 1 200 B file, as S serves them at /h3/."""
     shutil.copytree(PAGE, out / "h3", dirs_exist_ok=True)
     shutil.copy(SESSION_JS, out / "h3" / "session.js")
+    (out / "h3" / "k0.bin").write_bytes(bytes(range(256)) * 4 + bytes(176))
 
 
 def port_taken(run=subprocess.run):
@@ -158,10 +161,11 @@ def settings(src):
         print(f"kernel net.{key.replace('/', '.')} {Path('/proc/sys/net', key).read_text().strip()}")
 
 
-def serve(seconds, series, env):
-    if port_taken():
-        print(f"h3.sh: {PORT} is taken (the pair's exact server, or ceiling.sh?)")
-        return 3
+@contextmanager
+def nginx(series, env, config, kept=lambda data: data):
+    """S's nginx on 4434 under `config`, the content and page in place; yields the config's path (rewritten and reloaded by
+    `reload`) and the access log's; the container removed and the log's tail, through `kept`, left in $RESULTS at the end,
+    whatever happened."""
     results = Path(env["RESULTS"])
     tls = deploy_env(env["LAB_SRC"])["TLS_DIR"]
     studies = Path(deploy_env(env["LAB_SRC"])["STUDIES"])
@@ -175,8 +179,8 @@ def serve(seconds, series, env):
             os.chmod(d, 0o755 if d.is_dir() else 0o644)
         (results / "manifests.json").write_text(json.dumps(manifests, indent=1) + "\n")
         conf = Path(scratch, "h3.conf")
-        conf.write_text(CONFIG)
-        print(f"S config\n{CONFIG}")
+        conf.write_text(config)
+        print(f"S config\n{config}")
         logs = Path(scratch, "logs")
         logs.mkdir(mode=0o777)
         os.chmod(logs, 0o777)
@@ -186,18 +190,32 @@ def serve(seconds, series, env):
             docker("run", "-d", "--name", NAME, "--network", "host", "-v", f"{out}:/srv/h3:ro", "-v", f"{conf}:/etc/nginx/h3.conf:ro",
                    "-v", f"{tls}:/tls:ro", "-v", f"{logs}:/results", "--entrypoint", "nginx", IMAGE,
                    "-c", "/etc/nginx/h3.conf", "-g", "daemon off;")
-            print(f"serving {seconds} s from {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)
+            print(f"serving from {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)
             time.sleep(1)
             print(own_check(env, series), flush=True)
-            time.sleep(max(0, seconds - 1))
+            yield conf, Path(logs, "access.log")
         finally:
             print(docker("logs", "--tail", "50", NAME, check=False).stderr.strip())
             docker("rm", "-f", NAME, check=False)
             log = Path(logs, "access.log")
             if log.exists():
                 data = log.read_bytes()
-                (results / "access.log").write_bytes(data[-LOG_BYTES:])
+                (results / "access.log").write_bytes(kept(data)[-LOG_BYTES:])
             print(f"ended {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}; {NAME} removed", flush=True)
+
+
+def reload(conf, config):
+    """S's config replaced in place (the bind mount keeps the file) and nginx told to reload it."""
+    conf.write_text(config)
+    docker("exec", NAME, "nginx", "-c", "/etc/nginx/h3.conf", "-s", "reload")
+
+
+def serve(seconds, series, env):
+    if port_taken():
+        print(f"h3.sh: {PORT} is taken (the pair's exact server, or ceiling.sh?)")
+        return 3
+    with nginx(series, env, CONFIG):
+        time.sleep(max(0, seconds - 1))
     return 0
 
 

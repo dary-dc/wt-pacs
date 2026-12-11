@@ -8,9 +8,9 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { order } from "../order.mjs";
-import { ARMS, ASK_AFTER_MS, C1X_FRAME, C2A_FRAME, C2_FRAMES, DEFAULT_CELLS, IDLE_ASK_MS, IN_FLIGHT, SEEK_FRAME, SHAPE, askVoid, fillRequests,
-  framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
-import { elementVoid, fileEnd, requests } from "./netlog.mjs";
+import { ARMS, ASK_AFTER_MS, C1X_FRAME, C2A_FRAME, C2_FRAMES, DEFAULT_CELLS, H_ARMS, IDLE_ASK_MS, IN_FLIGHT, K0_BYTES, K0_FILE, SEEK_FRAME, SHAPE,
+  arrivals, askVoid, cellRuns, coldReading, fillRequests, framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
+import { elementVoid, fileEnd, h2Windows, requests } from "./netlog.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const require = createRequire(import.meta.url);
@@ -168,6 +168,73 @@ function tcpWay(cell, arm, check) {
   return inContext(browser, false, (page) => w(page, shape, arm === "WS", shape === "C2"));
 }
 
+/** K0 by S or H: from a context with no connection up, one GET of the 1 200 B file, read from its Resource Timing entry. */
+async function kCold(page, check, protocol) {
+  const url = `${S}${K0_FILE}?check=${check}`;
+  const r = await page.evaluate(([u, n]) => sGet(u, [{ i: 0, start: 0, end: n }]), [url, K0_BYTES]);
+  const entry = (await page.evaluate(() => resources())).find((e) => e.name === url);
+  const why = r.bytes !== K0_BYTES ? `${r.bytes} B, not ${K0_BYTES}` : resourcesVoid(entry ? [entry] : [], [url], { reuse: false, protocol });
+  return { K0: why ? { void: why } : coldReading(entry) };
+}
+
+/** K2 by S or H: the exact series' frames 0-15, sixteen GETs together, every chunk's arrival kept for the reader's stall. */
+async function kStreams(page, check, protocol) {
+  const urls = [...Array(C2_FRAMES).keys()].map((i) => at(SERIES.exact, frameFile(i), check));
+  const r = await page.evaluate(([u]) => sStreams(u), [urls]);
+  const row = await sChecked(page, urls, { K2: framesVoid(r.frames, hashes(exact, 0, C2_FRAMES - 1)) ?? reading(r) }, { protocol });
+  return row.K2.void ? row : { K2: { ...row.K2, arrivals: arrivals(r.ask, r.streams) } };
+}
+
+/** K2 by W: the same frames as one fill on a ready session. */
+async function wStreams(page) {
+  await page.evaluate(([u]) => wOpen("fill", u), [wUrl[SERIES.exact]]);
+  const fill = await page.evaluate(([n]) => wFill("fill", 0, n, 120_000), [C2_FRAMES - 1]);
+  await page.evaluate(() => wClose());
+  const why = framesVoid(fill.frames, hashes(exact, 0, C2_FRAMES - 1)) ?? (fill.errors.length ? fill.errors[0] : null);
+  return { K2: why ? { void: why } : reading(fill) };
+}
+
+/** §8.1.1's cells: K0 cold, K1 the MP4 (C1f), K2 sixteen responses, K3 the DBT range (C2r); H and HH from the QUIC-less browser. */
+async function kCell(cell, arm, check) {
+  const isH = H_ARMS.includes(arm);
+  const protocol = isH ? "h2" : "h3";
+  const on = isH ? h2Browser : browser;
+  if (cell === "K0" && arm === "W") {
+    return inContext(browser, true, async (page) => {
+      const r = await page.evaluate(([u]) => wCold(u, 0, 60_000, null), [wUrl[SERIES.dbt]]);
+      return { K0dial: { ms: r.readyAt - r.ask } };
+    });
+  }
+  if (cell === "K0") return inContext(on, true, (page) => kCold(page, check, protocol));
+  if (cell === "K2") return inContext(on, false, (page) => (arm === "W" ? wStreams(page) : kStreams(page, check, protocol)));
+  const shape = cell === "K1" ? "C1" : "C2";
+  const row = await inContext(on, false, (page) => (arm === "W" ? w(page, shape)
+    : shape === "C1" ? sMp4(page, check, protocol) : sRange(page, check, protocol)));
+  return { [cell]: row[shape === "C1" ? "C1f" : "C2r"] ?? { void: row.void ?? "no reading" }, ...(row.pageErrors && { pageErrors: row.pageErrors }) };
+}
+
+/** SC6: the QUIC-less browser's HTTP/2 flow control, from one GET's net log. */
+async function h2Probe() {
+  const dir = mkdtempSync(path.join(tmpdir(), "h2-netlog-"));
+  const log = path.join(dir, "net.json");
+  const probe = await chromium.launch({ args: [...h2Args, `--log-net-log=${log}`] });
+  try {
+    await inContext(probe, false, (page) => page.evaluate(([u, n]) => sGet(u, [{ i: 0, start: 0, end: n }]), [`${S}${K0_FILE}?check=probe`, K0_BYTES]));
+  } finally {
+    await probe.close();
+  }
+  try {
+    return h2Windows(JSON.parse(readFileSync(log, "utf8")));
+  } catch (e) {
+    return { void: `net log unread: ${e.message}` };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** What lab/host/h2.sh says it is running now ({segment, profile, kind}), or null when no job writes it. */
+const segmentNow = () => fetch(`${S}segment.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null), () => null);
+
 /** Se: the MP4 as the element's `src` in a browser of its own writing the net log, every media request read from it. */
 async function element(check) {
   const dir = mkdtempSync(path.join(tmpdir(), "h3-netlog-"));
@@ -272,11 +339,13 @@ const settings = await inContext(browser, false, async (page) => ({
 }));
 const cells = (ask.cells ?? DEFAULT_CELLS).map((cell) => [cell, ARMS[cell].filter((arm) =>
   !["Se", "Sk"].includes(arm) || settings.canPlay === "probably")]);
-const h2Browser = cells.some(([, arms]) => arms.includes("H2")) ? await chromium.launch({ args: h2Args }) : null;
+const usesH = cells.some(([, arms]) => arms.some((a) => a === "H2" || H_ARMS.includes(a)));
+const h2Browser = usesH ? await chromium.launch({ args: h2Args }) : null;
 const kernel = (k) => (existsSync(`/proc/sys/net/${k}`) ? readFileSync(`/proc/sys/net/${k}`, "utf8").trim() : null);
 console.log(`h3 settings ${JSON.stringify({
   chromium: browser.version(), playwright: require("playwright/package.json").version, args, series: SERIES, canPlay: settings.canPlay,
   ...(h2Browser && { h2Args }),
+  ...(cells.some(([cell]) => cell.startsWith("K")) && { h2Session: await h2Probe() }),
   ...(cells.some(([, arms]) => arms.includes("WS")) && {
     wsUrl: Object.values(SERIES).some((id) => !transport[id].ws_url) ? "the server's own TCP listener (no ws_url)" : "ws_url",
     wsClient: existsSync(LOCAL["ws-session.js"]) ? "client/transport/ts/dist/ws-session.js" : "none: client/transport/ts/build.sh --product first",
@@ -292,11 +361,14 @@ for (let round = 0; round < ask.rounds; round++) {
   for (const [cell, arms] of cells) {
     for (const arm of order(arms, round)) {
       const check = `${round}-${cell}-${arm}-${Date.now()}`;
+      const segment = cell.startsWith("K") ? await segmentNow() : null;
+      if (!cellRuns(cell, segment)) continue;
       const drops = rcvbufErrors();
       const t0 = Date.now();
       let row;
       try {
-        if (cell in SHAPE) row = await tcpWay(cell, arm, check);
+        if (cell.startsWith("K")) row = await kCell(cell, arm, check);
+        else if (cell in SHAPE) row = await tcpWay(cell, arm, check);
         else if (cell === "C0") row = await inContext(browser, true, (page) => cold(page, arm, check));
         else if (cell === "C3") row = await inContext(browser, false, (page) => (arm.startsWith("W") ? wAskCheck(page) : sAskCheck(page, arm, check)));
         else if (cell === "C4") row = await inContext(browser, false, (page) => (arm === "W" ? wFillCheck(page) : sFillCheck(page, arm, check)));
@@ -308,7 +380,7 @@ for (let round = 0; round < ask.rounds; round++) {
       } catch (e) {
         row = { void: e.message.split("\n")[0] };
       }
-      console.log(`h3 ${JSON.stringify({ round, cell, arm, check, t0, t1: Date.now(), rcvbufErrors: rcvbufErrors() - drops, ...row })}`);
+      console.log(`h3 ${JSON.stringify({ round, cell, arm, check, t0, t1: Date.now(), rcvbufErrors: rcvbufErrors() - drops, ...(segment && { segment }), ...row })}`);
       checks++;
     }
   }
