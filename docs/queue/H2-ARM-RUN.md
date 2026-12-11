@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-11 12:19 UTC
-heartbeat: 2026-12-11 14:25 UTC
+heartbeat: 2026-12-11 14:45 UTC
 by: faM15hFC
 outputs: claude/h2-arm-build e6ce742c6 (W's cubic-restart named, SC3 by name), b3b3bd009 (results under 1 MiB), a83a73fe9 (segment.json on a fresh connection); claude/h2-arm-data cadb99307 (the data branch claude/h3-host-data with the build merged: the jobs' commit); claude/net-check 46b22691c, a92856f47 (the build merged); lab-host jobs 20261211-1223-h2r-deploy, -1226-h2r-a1 (lost, below)
 
 ## Resume
 
+2026-12-11 14:45 UTC: B1 (job 20261211-1359-h2r-b1b, run 48797678229) answered 14:44, 475 checks, 12 void; read alone, loss1-40 and loss3-40 pass SC1-SC6 (SC5 read). Rows and job files pushed to claude/h2-arm-build e8117ff7b (`lab/net-client/rows/h2-2026-12-11/`). A2 job 20261211-1445-h2r-a2 pushed 14:45 (run 2, group A); ends about 15:40. Then B2, then group A again for run 1.
 2026-12-11 14:25 UTC: B1 again, job 20261211-1359-h2r-b1b (pushed 13:59), ask 9f6b98a39 (the fixed client), workflow 48797678229; ends about 14:52. If this session dies: wait for its result, cancel the workflow, read.sh its rows, then A2.
 2026-12-11 13:55 UTC: A1 again (job 20261211-1305-h2r-a1b, run 48788775150, us-? runner; 660 checks, 17 void) answered with its files (exit 0, 13:51). Read alone: far-40 passes SC1-SC6; **clean-40 fails SC3**: 10 samples in its first bbr block's first 10 s showed a runner socket on `cubic`. Cause, read from ss.jsonl and the rows: no H check ran then (S and W did); the socket (minrtt 172.5 ms) lived from before the switch to +10 s, which is h3.mjs's own Node `fetch` of `segment.json` before every K check, kept alive across the switch while polls kept coming. By the written rule A1's clean-40 is void. Fixed on claude/h2-arm-build a83a73fe9 (each poll its own connection, closed after; a test counting connections, 2 mutants killed), merged into claude/net-check a92856f47; the host side unchanged, so jobs stay at cadb99307. B1 (job 20261211-1353-h2r-b1) was pushed at 13:53 with the old client: its driver was stopped before the ask, so the job stops itself at its warm-up (exit 5, no peer). Next: B1 again, A2, B2, then group A again for run 1 (A1's clean-40 void; the redo is run 1's group A, A1b kept as record), the extension if time allows, the deploy back.
 2026-12-11 13:15 UTC: A1 again as job 20261211-1305-h2r-a1b at cadb99307 (pushed 13:05), its ask 13:06 (the first ask attempt was byte-identical to A1's and committed nothing; asks now carry the job id), workflow 48788775150; past its warm-up. Ends about 14:00. If this session dies: wait for results/20261211-1305-h2r-a1b, cancel the workflow if running, `lab/net-client/read.sh 48788775150` for its rows, then B1.
