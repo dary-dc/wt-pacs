@@ -443,7 +443,7 @@ not the lab host. The rate here (1 in 6) is below FRAME-SIZE-SCALE's 5 of 10 in 
 ## Adopted: ranked streams under BBR (2026-12-11)
 
 *RANKED-ADOPT, `claude/ranked-adopt` from `claude/release-v0`: the brief is `claude/work-ledger:docs/queue-2026-12-09.md`,
-the check's rule `docs/queue/RANKED-ADOPT.md` there, written before its rows.*
+the check's rule in `claude/work-ledger:docs/queue/RANKED-ADOPT.md`, written before its rows.*
 
 **What the release now does.** Every frame on a uni stream of its own, every ask ranked above the fill (§Asks first,
 `claude/release-asks-first` merged whole: `--stream-mode` and the lab's `--ask-stream-priority` are gone); `bbr` the
