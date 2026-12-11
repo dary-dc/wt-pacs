@@ -1,0 +1,188 @@
+{
+ "runs": [
+  {
+   "run": {},
+   "segments": {
+    "clean-40": {
+     "profile": "clean-40",
+     "rtt_ms": 114.594,
+     "checks": 433,
+     "setup": {},
+     "readings": {
+      "floor": 0.4065736836917716,
+      "K0 H\u00f7S": {
+       "n": 8,
+       "median": 0.4638565230657148,
+       "lo": 0.4617281941229423,
+       "hi": 0.4801499327159593,
+       "verdict": "H worse"
+      },
+      "K0 H bbr\u00f7cubic": {
+       "median": 0.004474514286550324,
+       "lo": -0.01279725806912746,
+       "hi": 0.035891034041637404,
+       "verdict": "tie"
+      },
+      "K0 S bbr\u00f7cubic (A/A)": {
+       "median": -0.0049569300211165235,
+       "lo": -0.010485891654653745,
+       "hi": 0.007873609445903096
+      },
+      "K1 H\u00f7S": {
+       "n": 9,
+       "median": -0.2033055578865426,
+       "lo": -0.2819884022649496,
+       "hi": 0.2926935823264518,
+       "verdict": "tie"
+      },
+      "K1 H bbr\u00f7cubic": {
+       "median": 0.22664427788570785,
+       "lo": -0.206707634552323,
+       "hi": 0.43889087418221373,
+       "verdict": "not decided"
+      },
+      "K1 W bbr\u00f7cubic": {
+       "median": -0.39175079251588585,
+       "lo": -0.4877743193939573,
+       "hi": -0.16048341438490055,
+       "verdict": "not decided"
+      },
+      "K1 S bbr\u00f7cubic (A/A)": {
+       "median": -0.05957984994950427,
+       "lo": -0.08912100228521258,
+       "hi": 0.02646465673163556
+      },
+      "K1 S-stock\u00f7S": {
+       "median": 0.6070201236890582,
+       "lo": 0.5254297992030188,
+       "hi": 0.7168266222952504,
+       "verdict": "S-stock worse"
+      },
+      "K2 last H\u00f7S": {
+       "n": 10,
+       "median": -0.16266199171724505,
+       "lo": -0.18650915165692084,
+       "hi": 0.01730811814210087,
+       "verdict": "tie"
+      },
+      "K2 last H bbr\u00f7cubic": {
+       "median": 0.1599294131390514,
+       "lo": -0.008315676992032395,
+       "hi": 0.24624715822666032,
+       "verdict": "tie"
+      },
+      "K2 last W bbr\u00f7cubic": {
+       "median": -0.11402651974062161,
+       "lo": -0.3565191582516063,
+       "hi": -0.006743107196243825,
+       "verdict": "tie"
+      },
+      "K2 last S bbr\u00f7cubic (A/A)": {
+       "median": -0.007051750302988213,
+       "lo": -0.04665136607902953,
+       "hi": 0.03421528237066429
+      },
+      "K2 last S-stock\u00f7S": {
+       "median": 0.04986011981113947,
+       "lo": 0.005896461570602751,
+       "hi": 0.09594899138590174,
+       "verdict": "tie"
+      },
+      "K2 stall H\u00f7S": {
+       "n": 10,
+       "median": -0.3378351335051264,
+       "lo": -0.40592051905920523,
+       "hi": 0.14775007439980614,
+       "verdict": "tie"
+      },
+      "K2 stall H bbr\u00f7cubic": {
+       "median": -0.734684643548998,
+       "lo": -1.0,
+       "hi": -0.6678917204507453,
+       "verdict": "H bbr better"
+      },
+      "K2 stall S bbr\u00f7cubic (A/A)": {
+       "median": -0.05491730842065401,
+       "lo": -0.2018825860787714,
+       "hi": 0.0193919679719754
+      },
+      "K3 H\u00f7S": {
+       "n": 9,
+       "median": -0.0373284035946162,
+       "lo": -0.04252038842084638,
+       "hi": 0.0025814474808945054,
+       "verdict": "tie"
+      },
+      "K3 H bbr\u00f7cubic": {
+       "median": 0.0636755917588474,
+       "lo": 0.023428935002821838,
+       "hi": 0.0755968567758436,
+       "verdict": "tie"
+      },
+      "K3 W bbr\u00f7cubic": {
+       "median": -0.04899228943242662,
+       "lo": -0.07814986608428787,
+       "hi": -0.02535132264888862,
+       "verdict": "tie"
+      },
+      "K3 S bbr\u00f7cubic (A/A)": {
+       "median": 0.007513027819579632,
+       "lo": -0.0041287158190373985,
+       "hi": 0.012846198670813491
+      },
+      "K3 frame 0 H\u00f7S": {
+       "n": 9,
+       "median": -0.10942081024786166,
+       "lo": -0.15058910420331661,
+       "hi": 0.017315222595452262,
+       "verdict": "tie"
+      },
+      "K3 frame 0 H bbr\u00f7cubic": {
+       "median": 0.05572560264268889,
+       "lo": -0.05252814474121259,
+       "hi": 0.12930291265447846,
+       "verdict": "tie"
+      },
+      "K3 frame 0 W bbr\u00f7cubic": {
+       "median": -0.3128925395443315,
+       "lo": -0.36031074611349934,
+       "hi": -0.23717449259259626,
+       "verdict": "tie"
+      },
+      "K3 frame 0 S bbr\u00f7cubic (A/A)": {
+       "median": 0.02673796791443861,
+       "lo": -0.01993772718768605,
+       "hi": 0.03859985529594079
+      }
+     }
+    }
+   }
+  }
+ ],
+ "held": {
+  "clean-40 K0 H bbr\u00f7cubic": "tie",
+  "clean-40 K0 H\u00f7S": "H worse",
+  "clean-40 K0 S bbr\u00f7cubic (A/A)": "not decided",
+  "clean-40 K1 H bbr\u00f7cubic": "not decided",
+  "clean-40 K1 H\u00f7S": "tie",
+  "clean-40 K1 S bbr\u00f7cubic (A/A)": "not decided",
+  "clean-40 K1 S-stock\u00f7S": "S-stock worse",
+  "clean-40 K1 W bbr\u00f7cubic": "not decided",
+  "clean-40 K2 last H bbr\u00f7cubic": "tie",
+  "clean-40 K2 last H\u00f7S": "tie",
+  "clean-40 K2 last S bbr\u00f7cubic (A/A)": "not decided",
+  "clean-40 K2 last S-stock\u00f7S": "tie",
+  "clean-40 K2 last W bbr\u00f7cubic": "tie",
+  "clean-40 K2 stall H bbr\u00f7cubic": "H bbr better",
+  "clean-40 K2 stall H\u00f7S": "tie",
+  "clean-40 K2 stall S bbr\u00f7cubic (A/A)": "not decided",
+  "clean-40 K3 H bbr\u00f7cubic": "tie",
+  "clean-40 K3 H\u00f7S": "tie",
+  "clean-40 K3 S bbr\u00f7cubic (A/A)": "not decided",
+  "clean-40 K3 W bbr\u00f7cubic": "tie",
+  "clean-40 K3 frame 0 H bbr\u00f7cubic": "tie",
+  "clean-40 K3 frame 0 H\u00f7S": "tie",
+  "clean-40 K3 frame 0 S bbr\u00f7cubic (A/A)": "not decided",
+  "clean-40 K3 frame 0 W bbr\u00f7cubic": "tie"
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "clean-40 K1 W\u00f7H": "not decided",
+ "clean-40 K1 W\u00f7S": "not decided",
+ "clean-40 K2 last W\u00f7H": "not decided",
+ "clean-40 K2 last W\u00f7S": "tie",
+ "clean-40 K3 W\u00f7H": "tie",
+ "clean-40 K3 W\u00f7S": "tie",
+ "clean-40 K3 frame 0 W\u00f7H": "not decided",
+ "clean-40 K3 frame 0 W\u00f7S": "tie",
+ "far-40 K1 W\u00f7H": "not decided",
+ "far-40 K1 W\u00f7S": "not decided",
+ "far-40 K2 last W\u00f7H": "not decided",
+ "far-40 K2 last W\u00f7S": "not decided"
+}
+run 1 clean-40 K1 W÷S: +0.141 [+0.078, +0.206] n 9 tie
+run 1 clean-40 K1 W÷H: +0.494 [-0.092, +0.526] n 9 not decided
+run 1 clean-40 K2 last W÷S: +0.118 [+0.064, +0.160] n 9 tie
+run 1 clean-40 K2 last W÷H: +0.330 [-0.018, +0.395] n 9 tie
+run 1 clean-40 K3 W÷S: +0.007 [-0.002, +0.033] n 9 tie
+run 1 clean-40 K3 W÷H: +0.037 [+0.030, +0.067] n 9 tie
+run 1 clean-40 K3 frame 0 W÷S: +0.119 [+0.092, +0.212] n 9 tie
+run 1 clean-40 K3 frame 0 W÷H: +0.284 [+0.100, +0.361] n 9 tie
+run 2 clean-40 K1 W÷S: +0.217 [+0.206, +0.286] n 9 not decided
+run 2 clean-40 K1 W÷H: +0.492 [+0.260, +0.600] n 9 W worse
+run 2 clean-40 K2 last W÷S: +0.130 [+0.105, +0.175] n 10 tie
+run 2 clean-40 K2 last W÷H: +0.376 [+0.306, +0.432] n 10 W worse
+run 2 clean-40 K3 W÷S: +0.010 [-0.006, +0.039] n 8 tie
+run 2 clean-40 K3 W÷H: +0.037 [+0.033, +0.065] n 8 tie
+run 2 clean-40 K3 frame 0 W÷S: +0.109 [+0.064, +0.162] n 8 tie
+run 2 clean-40 K3 frame 0 W÷H: +0.281 [+0.180, +0.378] n 8 not decided
+run 2 far-40 K1 W÷S: +0.239 [+0.223, +0.242] n 7 W worse
+run 2 far-40 K1 W÷H: +0.554 [+0.541, +0.566] n 7 W worse
+run 2 far-40 K2 last W÷S: +0.119 [+0.081, +0.177] n 8 W worse
+run 2 far-40 K2 last W÷H: +0.420 [-0.085, +0.497] n 8 not decided
