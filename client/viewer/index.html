@@ -16,14 +16,15 @@
 <link rel="modulepreload" href="/client/viewer/visit-report.js">
 <link rel="modulepreload" href="/client/transport/consumer.js">
 <link rel="modulepreload" href="/client/view/controller.js">
-<link rel="modulepreload" href="/client/view/presets.js">
 <link rel="modulepreload" href="/client/view/store.js">
 <link rel="modulepreload" href="/client/view/view.js">
 <link rel="preload" href="/client/transport/downloader.js" as="script" crossorigin>
 <link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>
 <link rel="preload" href="/client/decode/decoder.js" as="script" crossorigin>
 <link rel="preload" href="/client/paint/paint-worker.js" as="script" crossorigin>
+<!-- A preload added before head.js delays the opening on an HTTP/1.1 host: client/README.md §The viewer, *Opening*. -->
 <script src="/client/viewer/head.js"></script>
+<link rel="modulepreload" href="/client/view/presets.js">
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
   /* The screen's cut-out and home bar, under `viewport-fit=cover`; `--bar` is the folded bar's height (viewer.js), `--base` the bar's top. */

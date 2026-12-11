@@ -637,7 +637,10 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `viewer.js` runs (a round trip off a direct open whose code is not cached, *measured* 2026-12-06:
   [`docs/client/evidence/manifest-preload.md`](../docs/client/evidence/manifest-preload.md)); an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
-  for the pair's two fetches and then the manifest, one round trip each).
+  for the pair's two fetches and then the manifest, one round trip each). On an HTTP/1.1 host, six requests at a time,
+  `head.js` is the 18th: a preload placed before it moves it, and the metadata after it, a round trip later, so a new
+  preload goes after it (*measured* 2026-12-11, VIEW-DK-BUILD-FIX-2: `view/presets.js` before it cost the first picture
+  x1.056, +74 ms, on the relay's LTE form; after it, a tie; `lab/view-dk/opening/`).
 * **Data usage.** A setting in the bar, *data usage*, chooses one of four presets in order of data used: *on demand*
   (only the frame looked at), *window* (the default: the frames around the reader that fit in memory), *read-ahead*
   (also ten seconds of the link further on, kept coded on the device) and *whole series* (every frame kept coded). The
