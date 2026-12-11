@@ -1,0 +1,60 @@
+60 visits; left out: 0 errors, 0 without the session's end; void (kept for bytes) 2
+
+== firm differences
+none broken
+
+== the start: estimate over the link at 250, 500, 1000 ms (median), new samples in the first 250 ms (median)
+LOSS   AB : 250 ms  1.51  500 ms  1.51  1000 ms  1.51  new samples  19.5  (visits 10)
+LOSS   AR : 250 ms  1.00  500 ms  1.00  1000 ms  1.02  new samples  28.0  (visits 10)
+LOSS   AR2: 250 ms  0.65  500 ms  1.01  1000 ms  1.02  new samples  69.0  (visits 10)
+DEEP18 AB : 250 ms  1.76  500 ms  1.86  1000 ms  1.97  new samples  14.5  (visits 10)
+DEEP18 AR : 250 ms  0.83  500 ms  1.00  1000 ms  1.02  new samples  25.5  (visits 10)
+DEEP18 AR2: 250 ms  0.90  500 ms  1.00  1000 ms  1.01  new samples  65.5  (visits 10)
+
+== readings against the link and the wire, per arm and form (not ruled)
+LOSS   AB : estimate peak med  3.63 max 10.97  blown 4/10  lost MB med  0.11  tx MB med  8.30
+LOSS   AR : estimate peak med  1.03 max  1.05  blown 0/10  lost MB med  0.07  tx MB med  7.58
+LOSS   AR2: estimate peak med  1.02 max  1.05  blown 0/10  lost MB med  0.07  tx MB med  7.59
+DEEP18 AB : estimate peak med  1.97 max  2.47  blown 0/10  lost MB med  0.00  tx MB med  7.52
+DEEP18 AR : estimate peak med  1.02 max  1.04  blown 0/10  lost MB med  0.00  tx MB med  7.52
+DEEP18 AR2: estimate peak med  1.01 max  1.04  blown 0/10  lost MB med  0.00  tx MB med  7.51
+
+== time, AR / AB (kept visits); floor = max(30 ms, 5 %), no AA arm in this run
+LOSS   J1 firstShown  AB    1395 ms  AR/AB 1.049 [1.009-1.081] floor 0.050  tie  (kept 5, 5)
+LOSS   J1 fillMs      AB    3621 ms  AR/AB 0.939 [0.673-1.024] floor 0.050  tie  (kept 5, 5)
+LOSS   J1 jumpMs      AB     779 ms  AR/AB 0.900 [0.621-1.230] floor 0.050  tie  (kept 5, 5)
+LOSS   X  firstShown  AB    1386 ms  AR/AB 1.079 [1.008-1.130] floor 0.050  costs  (kept 4, 5)
+LOSS   X  fillMs      AB    3697 ms  AR/AB 1.000 [0.916-1.031] floor 0.050  tie  (kept 4, 5)
+LOSS   X  exactMs     AB    1077 ms  AR/AB 1.143 [1.098-1.225] floor 0.050  costs  (kept 4, 5)
+DEEP18 J1 firstShown  AB    1523 ms  AR/AB 1.079 [1.042-1.113] floor 0.050  costs  (kept 5, 5)
+DEEP18 J1 fillMs      AB    3666 ms  AR/AB 1.017 [0.968-1.032] floor 0.050  tie  (kept 5, 5)
+DEEP18 J1 jumpMs      AB     742 ms  AR/AB 0.951 [0.747-1.012] floor 0.050  tie  (kept 5, 5)
+DEEP18 X  firstShown  AB    1522 ms  AR/AB 1.078 [1.041-1.133] floor 0.050  costs  (kept 5, 5)
+DEEP18 X  fillMs      AB    3991 ms  AR/AB 1.029 [1.020-1.048] floor 0.050  tie  (kept 5, 5)
+DEEP18 X  exactMs     AB    1228 ms  AR/AB 1.075 [1.014-1.112] floor 0.050  costs  (kept 5, 5)
+
+== time, AR2 / AB (kept visits); floor = max(30 ms, 5 %), no AA arm in this run
+LOSS   J1 firstShown  AB    1395 ms  AR2/AB 1.069 [1.014-1.135] floor 0.050  costs  (kept 5, 5)
+LOSS   J1 fillMs      AB    3621 ms  AR2/AB 0.954 [0.669-1.041] floor 0.050  tie  (kept 5, 5)
+LOSS   J1 jumpMs      AB     779 ms  AR2/AB 0.894 [0.639-1.118] floor 0.050  tie  (kept 5, 5)
+LOSS   X  firstShown  AB    1386 ms  AR2/AB 1.092 [1.021-1.112] floor 0.050  costs  (kept 4, 5)
+LOSS   X  fillMs      AB    3697 ms  AR2/AB 1.013 [0.928-1.039] floor 0.050  tie  (kept 4, 5)
+LOSS   X  exactMs     AB    1077 ms  AR2/AB 1.127 [1.096-1.140] floor 0.050  costs  (kept 4, 5)
+DEEP18 J1 firstShown  AB    1523 ms  AR2/AB 1.085 [1.046-1.119] floor 0.050  costs  (kept 5, 5)
+DEEP18 J1 fillMs      AB    3666 ms  AR2/AB 1.013 [0.964-1.028] floor 0.050  tie  (kept 5, 5)
+DEEP18 J1 jumpMs      AB     742 ms  AR2/AB 0.930 [0.739-1.003] floor 0.050  tie  (kept 5, 5)
+DEEP18 X  firstShown  AB    1522 ms  AR2/AB 1.082 [1.028-1.125] floor 0.050  costs  (kept 5, 5)
+DEEP18 X  fillMs      AB    3991 ms  AR2/AB 1.026 [1.014-1.048] floor 0.050  tie  (kept 5, 5)
+DEEP18 X  exactMs     AB    1228 ms  AR2/AB 1.065 [1.005-1.102] floor 0.050  costs  (kept 5, 5)
+
+== the start readings, AR2 / AR (kept visits); floor = max(30 ms, 5 %)
+LOSS   J1 firstShown  AR    1464 ms  AR2/AR 1.019 [0.978-1.080] floor 0.050  tie  (kept 5, 5)
+LOSS   X  firstShown  AR    1495 ms  AR2/AR 1.012 [0.966-1.043] floor 0.050  tie  (kept 4, 4)
+DEEP18 J1 firstShown  AR    1643 ms  AR2/AR 1.005 [0.970-1.040] floor 0.050  tie  (kept 5, 5)
+DEEP18 X  firstShown  AR    1641 ms  AR2/AR 1.003 [0.955-1.034] floor 0.050  tie  (kept 5, 5)
+LOSS   X  exactMs     AR    1231 ms  AR2/AR 0.986 [0.918-1.017] floor 0.050  tie  (kept 4, 4)
+DEEP18 X  exactMs     AR    1320 ms  AR2/AR 0.991 [0.963-1.005] floor 0.050  tie  (kept 5, 5)
+
+== verdict
+the start cost stays
+AR2 is not the sample fix to carry: it costs on LOSS J1 firstShown, LOSS X firstShown, LOSS X exactMs, DEEP18 J1 firstShown, DEEP18 X firstShown, DEEP18 X exactMs
