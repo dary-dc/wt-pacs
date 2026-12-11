@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-11T05:51:46Z",
+ "ended": "2026-12-11T06:07:57Z",
+ "commit": "22f54af48f3ee29885f19bf102590c05e435cfed",
+ "script": "outage.sh",
+ "timed_out": false
+}

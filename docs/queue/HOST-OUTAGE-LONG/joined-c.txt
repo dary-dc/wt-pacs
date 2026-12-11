@@ -1,0 +1,8 @@
+n=0 L=60 applied=1796967215076 R=1796967275164 R-applied=60.088s settled-R=350.208s server sessions opened after R: [0.99, 20.84, 30.94, 40.01]
+   r31 visit [-65.32, 18.4] s from R; fillMs 82025 error None; gap 70184 ms [-60.48, 9.71] toEnd=False; have 3->15/15; failed at s after applied [53.2]; counted=True; resume-R (b) 9.71 s
+n=0 L=300 applied=1796967642154 R=1796967942258 R-applied=300.104s settled-R=350.312s server sessions opened after R: [12.25, 20.99, 31.02, 41.39]
+   r67 visit [-305.22, 18.34] s from R; fillMs 321801 error None; gap 314993 ms [-300.47, 14.52] toEnd=False; have 3->15/15; failed at s after applied [53.0, 63.2, 73.5, 84.3, 95.3, 109.2, 123.0, 139.0, 165.0, 202.2, 248.2]; counted=True; resume-R (b) 14.52 s
+n=0 L=60 applied=1796968866489 R=1796968926555 R-applied=60.066s settled-R=350.224s server sessions opened after R: [0.79, 20.86, 30.25, 39.43]
+   r99 visit [-65.18, 18.35] s from R; fillMs 81786 error None; gap 69917 ms [-60.38, 9.53] toEnd=False; have 3->15/15; failed at s after applied [53.1]; counted=True; resume-R (b) 9.53 s
+n=0 L=300 applied=1796969303451 R=1796969603768 R-applied=300.317s settled-R=350.397s server sessions opened after R: [22.14, 32.8, 46.08, 60.98]
+   r136 visit [-305.47, 30.19] s from R; fillMs 333929 error None; gap 325792 ms [-300.17, 25.62] toEnd=False; have 4->15/15; failed at s after applied [53.2, 63.5, 73.8, 84.4, 95.4, 107.5, 121.5, 137.5, 163.5, 206.3, 281.7]; counted=True; resume-R (b) 25.62 s
