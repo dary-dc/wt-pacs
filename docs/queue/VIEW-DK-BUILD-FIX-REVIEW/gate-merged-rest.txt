@@ -1,0 +1,6 @@
+# after the gate's registry 429: the decoders' rebuild retried by hand (try 2: rebuilt to the committed bytes), then the three absence checks, each OK
+system_libs:INFO: compiled 16 inputs in 0.26s
+cache:INFO:  - ok
+cache:INFO: generating system asset: symbol_lists/72b4436cee1764467b2a970233300ee396bf3bf5.json... (this will be cached in "/opt/emcache/symbol_lists/72b4436cee1764467b2a970233300ee396bf3bf5.json" for subsequent builds)
+cache:INFO:  - ok
+decoder builds in /tmp/claude-0/merged/client/decode/wasm/build/.rebuilt match manifest.sha256
