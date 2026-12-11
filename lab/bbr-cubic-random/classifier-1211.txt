@@ -1,0 +1,17 @@
+== strict: 36 of 36 visits; drop log disagrees with the relay's tally in 0
+cell    cc              visits  Mbit p50   cong  radio      C->R      R->C bar
+deep18  cubic-classify       6      17.3     18      0   0/18 0%         - ok
+deep18  cubic-restart        6      17.3     18      0   0/18 0%         - ok
+j20     cubic-classify       6      18.8     22      0   0/22 0%         - ok
+j20     cubic-restart        6      18.8     21      0   0/21 0%         - ok
+loss    cubic-classify       6      17.6      2    284    0/2 0% 46/284 16% -
+loss    cubic-restart        6       7.2      8    120    0/8 0% 13/120 11% -
+== all visits: 36 of 36 visits; drop log disagrees with the relay's tally in 0
+cell    cc              visits  Mbit p50   cong  radio      C->R      R->C bar
+deep18  cubic-classify       6      17.3     18      0   0/18 0%         - ok
+deep18  cubic-restart        6      17.3     18      0   0/18 0%         - ok
+j20     cubic-classify       6      18.8     22      0   0/22 0%         - ok
+j20     cubic-restart        6      18.8     21      0   0/21 0%         - ok
+loss    cubic-classify       6      17.6      2    284    0/2 0% 46/284 16% -
+loss    cubic-restart        6       7.2      8    120    0/8 0% 13/120 11% -
+bar (C->R <= 5 % where >= 10 congestive events, strict): 4 judged, misses none
