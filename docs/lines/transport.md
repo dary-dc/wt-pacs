@@ -68,6 +68,10 @@ One line each; the document holds the reasons and numbers.
   *Corrected 2026-12-11, BBR-RATE-SAMPLE-FIX (the review's B1)*: "the sample made as the delivery-rate draft specifies … costs"
   read for **this patch** (436801597), which departs from the draft where the cost sits (a later ACK frame acking more of a send
   instant already sampled made no sample); the cost is the patch's, its cause **theory**, two candidates in §9.
+  *Added 2026-12-11, BBR-RATE-SAMPLE-FIX*: that departure undone (AR2: every ACK frame samples, 2.5× the early samples) leaves the
+  start cost where it was: AR2 ties AR on all six first-picture and exact-frame readings and costs ×1.07-1.13 against the release
+  (**measured**, relay, one volume, LOSS and DEEP18 × J1 and X, 60 visits); the release's first over-reading sizing its first
+  bursts is the candidate left, **theory**: [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §9.1.
 * Initial window quinn's 12 000 B (*corrected 2026-12-11, BBR-FILTER-FIX-FIX*: Cubic's; under the release's `bbr` it is quinn's
   BBR start, 200 × 1 200 = 240 000 B, **source**; measured against 12 000 and 38 400 B in `bbr-cost.md` §8); flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is

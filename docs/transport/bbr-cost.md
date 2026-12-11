@@ -502,7 +502,8 @@ the release's estimate never falling).
   connection, §8); AR's first samples include the round trip of a flight that started from nothing, as the draft intends, so
   Startup grows from a true rate. Not checked by intervention. *The second candidate (theory, BBR-RATE-SAMPLE-REVIEW's B1)*:
   departure (4) above drops the samples of a burst's later ACK frames, those whose `delivered` grows toward the true rate,
-  which could hold AR's estimate low early. Checked by intervention in §9.1.
+  which could hold AR's estimate low early. Checked by intervention in §9.1: **not this one** (AR2 ties AR on all six start
+  readings).
 
 **Verdict by the rule: not "the sample fix worth carrying" as it stands, because **this patch** (*scoped 2026-12-11,
 BBR-RATE-SAMPLE-FIX*) costs the first picture and the exact frame (6-11 %, ~100 ms); it removes the blow-ups on LOSS and JIT and never reads above 1.15× the link.** Misses named: the
@@ -517,6 +518,48 @@ on each fresh connection's first frame.
 CPUs 0-2, the relay on 3), 10 of 300 visits voided by its timing guard (timings from kept visits, bytes from all); 5 rounds, 4-5 kept
 visits a reading; the `telemetry` build in every arm; the patch's departures from the draft (the three named under Built, and
 (4) and (5) added there 2026-12-11 by BBR-RATE-SAMPLE-FIX, the review's m3); BBR's other parts unchanged; no host, phone or
+real link.
+
+### 9.1 · AR2: the departure undone, the start cost stays (2026-12-11, BBR-RATE-SAMPLE-FIX)
+
+**The intervention.** AR2 is AR with `s.sent_time < p.sent_time` for `<=` in `DeliveryRate::end_acks`: a send instant's snapshot
+is kept until a newer instant is acked, so every ACK frame acking a packet of it makes a sample, as the draft's per-packet
+state does (departure (4) undone; `claude/bbr-rate-sample` feee47343). Three new crate tests (a later frame of a shared instant
+samples; a flight emptied by a loss restarts the interval; an app-limited sample is not offered), each failing on its mutant,
+the last two closing BBR-RATE-SAMPLE-REVIEW's m1 (`lab/bbr-filter/mutants-rate2.txt`).
+
+**Run** (rule in `claude/work-ledger:docs/queue/BBR-RATE-SAMPLE-FIX.md`, committed 20:24 UTC before any row; 60 visits
+20:30-20:37, 0 errors, 2 `VOID` kept for bytes; AB and AR on one binary at 436801597, AR2 on its own at feee47343, sha256 in
+`lab/bbr-filter/banners-rate2-1211.json`; LOSS, DEEP18 × J1, X × 5 rounds; `lab/bbr-filter/verdict-rate2-1211.txt`). Firm
+differences all held.
+
+* **The mechanism moved (measured).** New samples in a visit's first 250 ms, median: AR2 69 and 65.5 (LOSS, DEEP18) against
+  AR's 28 and 25.5. The estimate at 250 ms did not move with them: AR2 0.65× and 0.90× the link, AR 1.00× and 0.83× (medians
+  of 10 visits; BBR-RATE-SAMPLE's run had AR at 0.66× on both, so this reading is noisy at 10 visits). By 500 ms all three
+  delivery-rate readings sit at 1.00-1.01×.
+* **Time (measured).** AR2 against AR on the six start readings (the first picture in LOSS J1, LOSS X, DEEP18 J1, DEEP18 X;
+  the exact frame in LOSS X, DEEP18 X): **a tie on all six**, ratios 0.986-1.019. Against AB, AR2 costs on all six
+  (first picture ×1.07-1.09, exact frame ×1.07-1.13); AR on five (LOSS J1's first picture a tie here, ×1.05). Fills and
+  jumps: ties for both.
+* **Wire (measured, not ruled).** Estimate peak AR2 1.01-1.02× the link at the median visit (max 1.05), AR's the same; AB's
+  3.6× and 2.0×. Blown visits LOSS AB 4/10, AR 0/10, AR2 0/10; DEEP18 none.
+
+**Verdict by the rule: the start cost stays.** AR2 costs on every start reading AR costs on, so departure (4) does not carry
+the first-picture and exact-frame cost; AR2 is not the sample fix to carry either (it costs on all six). Predictions: *H-B1*
+(the review's) held on the samples (more under AR2) and failed on the first picture (a cost, not a tie); *H-§9*, the one
+expected, held on the cost; its estimate band (0.6-0.8× at 250 ms) held on LOSS and missed on DEEP18 (0.90×). So §9's
+candidate gains weight: the release's start is faster because its first over-reading sizes the first bursts, and a correct
+reading, made from every ACK frame or not, does not. That candidate is still **theory**, not checked by intervention;
+the next check is a start that does not wait on the estimate (§9's next candidate), not built. How it serves the value
+statement: it rules out the patch's bookkeeping as the price of a correct reading, so the ~0.1 s a fresh connection pays is
+the start's, which is where a fix would go.
+
+**Limits.** LOSS and DEEP18 only, J1 and X only (JIT, J3, K not run); 5 rounds, 4-5 kept visits a reading; no AA arm, so the
+floor is 30 ms or 5 % without the A/A term (BBR-RATE-SAMPLE's AA/AB first picture on these four cells was 0.985-1.021,
+*derived* from `rows-rate-1211.jsonl`, inside the 5 %); two
+binaries (the patch alone differs, off under AB); one DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one
+4-vCPU container (servers and browser on CPUs 0-2, the relay on 3), headless Chromium, software decode; the `telemetry` build;
+`takenFirst250` counts changes of the trace's last sample, so a sample equal to the previous is not seen; no host, phone or
 real link.
 
 ## Fixtures and limits
