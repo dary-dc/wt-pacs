@@ -5,7 +5,7 @@
 """
 import json, random, statistics as st, sys
 
-METRIC = {"J1": "jumpMs", "RT": "rMs", "S": "sMs", "X": "xMs"}
+METRIC = {"J1": "jumpMs", "K1": "jumpMs", "RT": "rMs", "S": "sMs", "X": "xMs"}
 ARMS = ("V", "AA", "P", "F")
 
 
@@ -32,18 +32,21 @@ def main(path):
             print(f"  failed: r{r['round']} {r['form']} {r['cell']} {r['label']}: {r['error']}")
     forms = sorted({r["form"] for r in rows}, key=["CLEAN", "LTE", "LOSS", "DEEP18"].index)
     cells = [c for c in METRIC if any(r["cell"] == c for r in rows)]
-    print("\n== setup check c1: V's J1, frame 49 written as an ask while fill frames were still written after it")
+    print("\n== setup check c1, on K1: keep frames (index 16 or more, not asks) written before frame 49, and 49 written as an ask")
     for form in forms:
-        v = [r for r in kept if r["form"] == form and r["cell"] == "J1" and r["label"] in ("V", "AA")]
-        ok = 0
-        for r in v:
-            w = r["server"].get("written") or []
-            k = next((i for i, x in enumerate(w) if x == "a49"), None)
-            ok += k is not None and any(isinstance(x, int) for x in w[k + 1:]) and any(isinstance(x, int) for x in w[:k])
-        print(f"{form:7} {ok} of {len(v)} read-ahead visits")
+        for a in ARMS:
+            v = [r for r in kept if r["form"] == form and r["cell"] == "K1" and r["label"] == a]
+            if not v:
+                continue
+            ok = 0
+            for r in v:
+                w = r["server"].get("written") or []
+                k = w.index("a49") if "a49" in w else None
+                ok += k is not None and any(isinstance(x, int) and x >= 16 for x in w[:k])
+            print(f"{form:7} {a:3} {ok} of {len(v)}")
     print("\n== setup check c2: frames written by the lossy server per visit (median), J1 and X")
     for form in forms:
-        for cell in ("J1", "X"):
+        for cell in ("J1", "K1", "X"):
             out = [f"{a} {st.median(r['server']['frames'] for r in kept if r['form'] == form and r['cell'] == cell and r['label'] == a):.0f}"
                    for a in ARMS if any(r["form"] == form and r["cell"] == cell and r["label"] == a for r in kept)]
             print(f"{form:7} {cell:3} " + ", ".join(out))

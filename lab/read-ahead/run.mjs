@@ -3,7 +3,8 @@
 //
 //   TREE=tree DIR=demo-series ID=dbts_b1-q8-g8 FORMS=LTE CELLS=J1,RT,S,X RUNS=5 OUT=rows.jsonl \
 //     NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
-// TREE's server is built with lab/ranked-deep-cause/log.patch, so each visit's frames written are read into its row.
+// TREE's server is built with lab/ranked-deep-cause/log.patch, so each visit's frames written are read into its row;
+// SERVER_BIN replaces it (the intervention: an ask at a fill's rank).
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -35,7 +36,9 @@ const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
 const EXACT = meta.exactSeries, N = meta.frameCount;
 // Pace of lab/modes/run.mjs (claude/modes-one) for RT, of lab/window-v0/jump.mjs for S. Times in ms after frame 0 shown.
 const STEP_MS = 106, CAP_MS = 5000, DWELL_MS = 300;
-const CELLS = { J1: { afterMs: 500 }, RT: { afterMs: 500 }, S: { afterMs: 500 }, X: { afterMs: 1000 } };
+// K1: the far jump at KAFTER's ms for the form ("LTE:2000,..."), set past window's decode part so read-ahead's keep part runs.
+const KAFTER = Object.fromEntries((env.KAFTER || "").split(",").filter(Boolean).map((p) => p.split(":")).map(([f, ms]) => [f, Number(ms)]));
+const CELLS = { J1: { afterMs: 500 }, K1: { afterMs: KAFTER }, RT: { afterMs: 500 }, S: { afterMs: 500 }, X: { afterMs: 1000 }, FILL: {} };
 const RUN = path.join(TREE, "target/read-ahead");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
@@ -62,7 +65,7 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 const LOG = { lossy: path.join(RUN, "lossy.log"), exact: path.join(RUN, "exact.log") };
 const servers = [[4433, ID, "lossy"], [4434, EXACT, "exact"]].map(([port, id, name]) =>
-  run("taskset", ["-c", "0-2", path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs],
+  run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs],
     TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug" }));
 const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
@@ -161,15 +164,23 @@ async function visit(label, form, cell) {
     }, null, { timeout: 180000, polling: 10 }).then((h) => h.jsonValue());
     if (first.error) throw new Error(first.error);
     row.firstShown = Math.round(first.t);
-    const start = first.t + CELLS[cell].afterMs;
-    if (cell === "J1" || cell === "S") {
-      const plan = cell === "J1" ? [{ to: N - 1, at: start, hold: true }]
+    const after = CELLS[cell].afterMs;
+    const start = first.t + (typeof after === "object" ? after[form] : after ?? 0);
+    if (cell === "FILL") {
+      // The decode part held: the first progress event carrying fillMs.
+      row.fillAfterFirst = await page.waitForFunction((t0) => {
+        const s = globalThis.__events.find((x) => x.fillMs != null);
+        return s && s.t - t0;
+      }, first.t, { timeout: 120000, polling: 10 }).then((h) => h.jsonValue());
+    } else if (cell === "J1" || cell === "K1" || cell === "S") {
+      if (Number.isNaN(start)) throw new Error(`no KAFTER for ${form}`);
+      const plan = cell !== "S" ? [{ to: N - 1, at: start, hold: true }]
         : [...[...Array(N).keys()].slice(1), ...[...Array(N - 1).keys()].reverse()].map((to, k) => ({ to, at: k ? 0 : start }));
       const steps = await page.evaluate(drive, { plan, cap: 60000, dwell: cell === "S" ? DWELL_MS : null });
       const events = await page.evaluate(() => globalThis.__events);
       const ms = steps.map((s) => events.find((x) => x.type === "shown" && x.i === s.to && x.t >= s.at)?.t - s.at);
       if (ms.some((m) => !(m >= 0))) throw new Error(`no paint for ${steps.find((_, k) => !(ms[k] >= 0)).to}`);
-      if (cell === "J1") row.jumpMs = ms[0];
+      if (cell !== "S") row.jumpMs = ms[0];
       else Object.assign(row, { steps: ms.map(Math.round), sMs: Math.round(ms.reduce((a, m) => a + m, 0)) });
     } else if (cell === "RT") {
       const plan = readingPlan(start);
@@ -209,7 +220,7 @@ async function visit(label, form, cell) {
   }
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   const { written, ...server } = await sessionOf(LOG.lossy, from.lossy);
-  row.server = { ...server, written: cell === "J1" ? written : undefined };
+  row.server = { ...server, written: cell === "J1" || cell === "K1" ? written : undefined };
   row.void = /VOID/.test(tally);
   row.udp = tally.match(/udp :\d+ [^\n]*/g);
   return row;
@@ -221,7 +232,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
     for (const label of order(ARMS, k)) {
       const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(label, form, cell)) };
       appendFileSync(OUT, JSON.stringify(row) + "\n");
-      const m = row.jumpMs ?? row.sMs ?? row.rMs ?? row.xMs;
+      const m = row.jumpMs ?? row.sMs ?? row.rMs ?? row.xMs ?? row.fillAfterFirst;
       process.stderr.write(`${k} ${form} ${cell} ${label}: ${m?.toFixed?.(0)} ms ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
       prev = label;
     }

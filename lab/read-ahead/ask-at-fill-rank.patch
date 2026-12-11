@@ -1,0 +1,38 @@
+# lab/ranked-deep-cause/log.patch plus one line: every frame, an ask too, takes the next fill rank (the intervention on check c1).
+diff --git a/server/src/transport/link.rs b/server/src/transport/link.rs
+index 9df20f1f8..deb2e41e4 100644
+--- a/server/src/transport/link.rs
++++ b/server/src/transport/link.rs
+@@ -69,6 +69,7 @@ impl Link {
+         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
+         match self {
+             Self::Quic { media, connection, stall_left, cwnd_ahead, .. } => {
++                debug!(frame = idx, bytes = body.len(), ask, "frame written");
+                 if ask && tracing::enabled!(Level::DEBUG) {
+                     let path = connection.quic().stats().path;
+                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
+@@ -130,7 +131,7 @@ impl Media {
+     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
+     async fn send(&mut self, connection: &QuicSession, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
+         let mut uni = connection.open_uni().await?;
+-        let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
++        let priority = take_priority(&mut self.fills);
+         let _ = uni.quic().set_priority(priority);
+         write_frame(uni.quic(), head, body).await?;
+         // A dropped stream is finished, so a cut one is held open instead.
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 367896e22..98477d435 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -484,6 +484,11 @@ fn report_path(connection: &quinn::Connection) {
+         cwnd = s.path.cwnd,
+         sent = s.path.sent_packets,
+         lost = s.path.lost_packets,
++        lost_bytes = s.path.lost_bytes,
++        udp_tx_bytes = s.udp_tx.bytes,
++        stream_frames_tx = s.frame_tx.stream,
++        reset_stream_tx = s.frame_tx.reset_stream,
++        stop_sending_rx = s.frame_rx.stop_sending,
+         congestion_events = s.path.congestion_events,
+         datagrams_tx = s.udp_tx.datagrams,
+         sendmsg = s.udp_tx.ios,
