@@ -1,0 +1,5 @@
+server: 47 rows, 1 sessions closed
+exact: not running
+server: 1256 rows, 35 sessions closed
+exact: not running
+outage 0: 300 s, session 247, profile exit 0, settled 350311 ms after the link
