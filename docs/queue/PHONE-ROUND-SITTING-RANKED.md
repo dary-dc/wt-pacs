@@ -1,10 +1,10 @@
 State: rule committed, nothing run
-started: 2026-12-11T13:10Z
-heartbeat: 2026-12-11T13:10Z
+started: 2026-12-11T12:50Z
+heartbeat: 2026-12-11T12:50Z
 by: local session t-wrk (the coordinator's brief of 12-11 ~12:40)
 outputs: this file; docs/phone-rows/raw/2026-12-11/sitting-ranked/ (rows, setup checks, the sitting's record, its tools) as each cell lands
 ## Resume
-2026-12-11 13:10 UTC: the rule below committed before any row. The kit's tree built and dry-run on the laptop
+2026-12-11 12:50 UTC: the rule below committed before any row. The kit's tree built and dry-run on the laptop
 (§Setup). Next: HOST-LOCK the moment H2-ARM-RUN frees it (about 14:45 UTC), then §Procedure with the owner.
 
 ## Rule (committed before any row; not changed after the first row)
