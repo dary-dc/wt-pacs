@@ -1,0 +1,26 @@
+// One visit's slice of a server's controller trace (lab/server-telemetry cc_trace.rs), as a row. BBR-FILTER-FIX.
+
+/** BBR's estimate over the visit against `linkBps` (bytes/s): its peak, how long it sat above twice the link, whether it ever fell. */
+export function readTrace(text, linkBps) {
+  const rows = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const out = { rows: rows.length, conns: new Set(rows.map((r) => r.conn)).size, estMax: 0, estEnd: null, decreases: 0,
+    over2xMs: 0, firstOver2xMs: null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, series: [] };
+  let prev = null;
+  for (const r of rows) {
+    const est = r.estimate ?? 0;
+    if (prev && prev.conn === r.conn) {
+      if (est < (prev.estimate ?? 0)) out.decreases++;
+      if ((prev.estimate ?? 0) > 2 * linkBps) out.over2xMs += (r.t_us - prev.t_us) / 1000;
+    }
+    if (est > 2 * linkBps && out.firstOver2xMs == null) out.firstOver2xMs = r.t_us / 1000;
+    if (r.lost > 0 && out.firstLossMs == null) out.firstLossMs = r.t_us / 1000;
+    if (est !== out.estEnd && out.series.length < 600) out.series.push([Math.round(r.t_us / 1000), est]);
+    out.estMax = Math.max(out.estMax, est);
+    out.estEnd = est;
+    out.lostEnd = r.lost;
+    out.windowMax = Math.max(out.windowMax, r.window);
+    if (r.sample && (!out.sampleMax || r.sample.bw > out.sampleMax.bw)) out.sampleMax = r.sample;
+    prev = r;
+  }
+  return out;
+}
