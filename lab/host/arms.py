@@ -19,7 +19,6 @@ FLAGS = {
     "congestion": re.compile(r"[a-z-]+"),
     "initial-window-bytes": re.compile(r"[0-9]{1,9}"),
     "send-window-follows-cwnd": None,
-    "stream-mode": re.compile(r"[a-z-]+"),
 }
 LABEL = re.compile(r"[A-Z]{1,3}")
 SERVERS = ("server", "exact")

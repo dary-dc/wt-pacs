@@ -43,7 +43,7 @@ flowchart LR
     conn["a task a QUIC connection, ALPN h3, or wt-pacs/1 under --raw-quic"] --> asks["ask reader task (control stream)"]
     asks --> plan["planner: up to 8 asks in hand;<br/>any message ends a running fill"]
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
-    read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on one shared uni stream"]
+    read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on a uni stream of its own, asks ranked first"]
   end
   srvx["series-server :4434, the exact HTJ2K series (a second process)"]
   disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd")] --> read
@@ -177,7 +177,7 @@ sequenceDiagram
   D->>D: serveWant: a kept frame is read from the cache, never asked
   D->>D: head first, a run while the want ascends ≥ askDepth (4) and nothing is owed
   D->>V: stream_frames {from, to}  (or up to 4 request_frame asks)
-  loop each frame of the run, in order, on the one shared uni stream
+  loop each frame of the run, in order, a uni stream each
     V-->>D: [len][index][codestream]
     D->>K: decode (≤ 2 outstanding a decoder, a group's frames to the decoder that took its keyframe)
     K-->>C: frame {ArrayBuffer, transferred, exact} (pixel port)
@@ -1123,7 +1123,7 @@ the downloader against a stalling fake decoder so contention is forced; both are
 
 | capability | the harness's path | the downloader |
 | --- | --- | --- |
-| connect, single ask, fill; shared and per-frame stream modes | contract `workerSafe`, `cancellable`, `bothStreamModes`; server `stream_frames_range_arrives_in_order` (`a_batch_arrives_whole_and_in_ask_order` was removed with `request_frames`, `202644d`) | the same clauses plus `pushedFill`; `downloader.html` against the real server, byte-identical |
+| connect, single ask, fill; shared and per-frame stream modes | contract `workerSafe`, `cancellable`, `bothStreamModes`; server `stream_frames_range_arrives_whole_and_alone` (`a_batch_arrives_whole_and_in_ask_order` was removed with `request_frames`, `202644d`) | the same clauses plus `pushedFill`; `downloader.html` against the real server, byte-identical |
 | a fill cancelled mid-way, the session still serving | `cancellable`; server `end_stream_stops_a_fill_on_the_wire` | `cancellable`; dispatch `lateFramesOfACancelledRequestAreDropped`, `aLateDoneDoesNotDropTheNewRequestsFrame`, `cancelCompletesAndUnblocksTheNextFill` |
 | a closed session noticed at once, waiters failed; a live one's frame owed its full wait | `noticesClose` | the same — an in-flight ask is woken at once; an ask after the closure re-dials and is served |
 | refusals delivered, none lost | `refusals.html` headless against a real server (`run_wire.sh`), both clients | a refused ask arrives with the server's reason; a refused fill through `onError` — dispatch `aRefusedFillReachesTheConsumer` |

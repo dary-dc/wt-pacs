@@ -363,7 +363,7 @@ def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_fir
 
 
 def test_the_image_workflow_s_lab_tag_carries_the_lab_levers_arms_sh_switches():
-    """The `-stats` server is built with `telemetry` and `lab-levers`: `--stream-mode per-frame-asks-first` exists only there."""
+    """The `-stats` server is built with `telemetry` and `lab-levers`: `--send-window-follows-cwnd` exists only there."""
     workflow = (HERE.parent.parent / ".github/workflows/image.yml").read_text()
     builds = [line for line in workflow.splitlines() if "SERVER_FEATURES=" in line]
     assert len(builds) == 1, builds

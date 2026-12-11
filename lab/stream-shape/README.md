@@ -3,7 +3,8 @@
 HOL1 (queue row 78): `series-server --stream-mode shared | per-frame` behind
 `lab/scripts/link_impair.py` at 20 Mbit / 80 ms, the raw TS client in headless Chromium. Each run
 is a fresh server and relay; a fill, timed per frame, then a run of asks at a fixed depth, each
-timed from its own send. Variants rotate inside every round.
+timed from its own send. Variants rotate inside every round. Since 2026-12-02 the server has one shape and
+no `--stream-mode`: this rig runs against `5d0d454cc`'s server or earlier ([`../../docs/adr/stream-shape.md`](../../docs/adr/stream-shape.md) §Asks first).
 
 ```bash
 export NODE_PATH=$(npm root -g)

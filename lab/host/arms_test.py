@@ -54,10 +54,10 @@ def job(args, fail_on_up=0):
 def test_only_the_allowlisted_flags_with_well_formed_values_are_taken():
     assert arms.parsed(["slot_s=60", "blocks=2", "A", "B:initial-window-bytes=38400", "B:congestion=bbr"]) == (
         60, 2, False, {"A": [], "B": ["--initial-window-bytes", "38400", "--congestion", "bbr"]})
-    assert arms.parsed(["stats", "blocks=1", "slot_s=5", "P", "R:stream-mode=per-frame-asks-first", "W:send-window-follows-cwnd"])[2:] == (
-        True, {"P": [], "R": ["--stream-mode", "per-frame-asks-first"], "W": ["--send-window-follows-cwnd"]})
+    assert arms.parsed(["stats", "blocks=1", "slot_s=5", "P", "C:congestion=cubic-restart", "W:send-window-follows-cwnd"])[2:] == (
+        True, {"P": [], "C": ["--congestion", "cubic-restart"], "W": ["--send-window-follows-cwnd"]})
     bad = [
-        ["A", "B:root=/etc"], ["A", "B:force-pool-reads"], ["A", "B:send-window-follows-cwnd=1"], ["A", "B:congestion"],
+        ["A", "B:root=/etc"], ["A", "B:stream-mode=shared"], ["A", "B:force-pool-reads"], ["A", "B:send-window-follows-cwnd=1"], ["A", "B:congestion"],
         ["A", "B:initial-window-bytes=1e6"], ["A", "B:congestion=bbr;id"], ["a", "B"], ["A"], ["A", "B", "C", "D"],
         ["A", "AAAA"], ["A", "B:--congestion=bbr"],
     ]

@@ -181,7 +181,7 @@ The first jobs, each a script under `lab/host/`:
 * `arms.sh slot_s=<s> blocks=<n> [stats] <arm>...` (added 2026-12-09): two or three server arms inside one job, so they
   share one runner run, one region and one path. An arm is a label (`A`, `AA` for the incumbent again) and the flags it adds
   to the deployed servers, one token each, from an allowlist: `--congestion`, `--initial-window-bytes`,
-  `--send-window-follows-cwnd`, `--stream-mode` (`B:initial-window-bytes=38400`). Slots run ABBA for two arms, a Williams
+  `--send-window-follows-cwnd` (`B:initial-window-bytes=38400`). Slots run ABBA for two arms, a Williams
   square and its mirrors for three (`lab/order.mjs`'s order); for each, every running server (`server`, `exact`) is
   recreated with its deployed command plus the arm's flags, and the slot is timed from both healthy for `slot_s` on the
   host's clock. `$RESULTS/switch.jsonl` holds a row a slot (arm, flags, `start` and `end` in UTC ms) and a `restored` row:

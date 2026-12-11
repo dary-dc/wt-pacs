@@ -4,7 +4,8 @@ What the transport measured and chose, why each change exists, and what is still
 per decision, not per commit; the code carries a one-line pointer here and this file carries the
 reason.
 
-**The tree as it builds.** `--stream-mode` defaults to `shared`, the controller to Cubic with
+**The tree as it builds.** Every frame on its own stream, asks ranked above the fill (no `--stream-mode` since
+2026-12-02, [`../adr/stream-shape.md`](../adr/stream-shape.md) §Asks first), the controller to Cubic with
 slow start restarted after a silence (`cubic-restart`, §3), the opening ask to on (§3 *The bytes the viewer needs anyway, pushed at session open*), and
 every flow-control window to quinn's default. A frame goes to quinn as the reader's own buffer
 (`media/frame_pool.rs`), the only send path. The release profile is `lto = "fat"`, one codegen unit.
@@ -57,7 +58,7 @@ at `6e9c126`.
 | **Flow-control windows** | **quinn's defaults.** A client that asks for 25 MB and stops reading costs the server **180 kB** on this send path (§3) |
 | **Runtime shape** | **One endpoint on the multi-thread runtime.** One endpoint per core won every single-session cell and most saturation cells, and **12 of 16 NAT rebinds kill the session** on it. Parked at `d9ebe32` (§6) |
 
-`--stream-mode per-frame`, `--congestion cubic | bbr`, `--initial-window-bytes`, `--initial-rtt-ms`
+`--congestion cubic | bbr`, `--initial-window-bytes`, `--initial-rtt-ms`
 and `--opening-ask false` are flags, each for the cell named where it is measured below.
 `--packet-threshold`, `--persistent-congestion-threshold` and `--ack-frequency-max-delay-ms` were
 removed with their variants once closed (§3, [`../CLIENTS.md`](../CLIENTS.md) §ACK frequency, by browser);

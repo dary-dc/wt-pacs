@@ -3,9 +3,12 @@
 **Status:** accepted · **Date:** 2026-09-26 — default set 2026-09-11, confirmed natively 2026-09-15
 and in Chromium 2026-09-25 (HOL1) · **Closes:** §6 of
 [`frame-framing-and-loop-shape.md`](frame-framing-and-loop-shape.md) · **Tags:** transport,
-wire
+wire · **Superseded 2026-12-02** by [§Asks first](#asks-first-2026-12-02): one stream a frame, every ask
+ranked above the fill, is the only shape; `--stream-mode` is removed (the shared stream's last commit:
+`5d0d454cc`). *Held out of the 2026-12-04 release by the deep-FIFO timing in §Asks first; until a later release
+adopts it, the shared stream above is what ships.*
 
-## Decision
+## Decision (2026-09-26 to 2026-12-02)
 
 * **One shared uni stream per session is the default** (`--stream-mode shared`).
 * **`pool:k` is closed.** No cell on either rig recommends it, and it costs where the others tie.
@@ -20,6 +23,107 @@ wire
 
 All three shapes carry the same length-prefixed envelope ([`WIRE.md`](../WIRE.md)); they differ only in
 how long a stream lives: one per session, `k` per session dealt round-robin, or one per frame.
+
+## Asks first (2026-12-02)
+
+*Not adopted for the 2026-12-04 release: the deep-FIFO timing below found its fill after a jump slower, with and
+without a 6 MiB send window (RELEASE-ASKS-FIRST-FIX). The decision stands as this branch's, for next week's queue.*
+
+**Decision.** The server sends every frame on a uni stream of its own; an ask's stream ranks above every fill
+stream, earlier asks above later ones, and fill streams rank by fill order (`server/src/transport/link.rs`). There
+is no other shape and no setting. The WebSocket path is unchanged. The lab's `--ask-stream-priority` (asks on a second stream beside the shared one, the QS arm of
+[`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)) went with the shared stream.
+
+**Why.** It was #39's lever, `--stream-mode per-frame-asks-first`, a `lab-levers` arm. Measured against the shared
+default on one 4-core container, headless Chromium, `dbts_b1` HTJ2K behind the rig's relay
+(`claude/page-runs:docs/reviews/page-runs.md` §Transport: results, 14 rounds): "WT-AF is ≤ ×0.8 on both AD forms
+(×0.780, ×0.535) with a CR fill of ×0.676 ≤ ×1.05: asks first under a 6 MiB send window is the owner's to adopt; it is
+a `lab-levers` flag, so a product build row follows". That row
+(`claude/work-ledger:docs/queue-2026-11-30.md`) also times the product page against the parent.
+
+**The timing, pre-registered before the counted rows** (`lab/asks-first/run.mjs`, `summary.mjs`). Arms: **P** the
+parent's server (`5d0d454cc`), **AA** the parent again (the noise rule's A/A), **A** this change; the same static
+host, page and fixtures, the worker view; Williams-ordered by `lab/order.mjs`, 9 rounds. Links through
+`lab/scripts/link_impair.py`, both planes: CLEAN (1 ms, 90 Mbit/s), LTE (19 ms, 50 Mbit/s, 0.1 % loss), LOSS (20 ms,
+20 Mbit/s, Gilbert-Elliott 1 %), WINDOW-V0-TIMED's forms. Fixture `dbts_b1-q8-g8` (23.2 MB) with its exact series
+`dbts_b1` (107.4 MB). Cells: **J1** a jump to the last frame 300 ms after frame 0 is shown, during the view's fill;
+**J3** the same to frame 20; **F** the fill alone; **X** the exact frame on request (`l`) 500 ms after the view
+filled, to its paint. Measures: jump, fill, first picture, exact frame (ms). A measure is better or worse past the
+noise rule's tolerance, the larger of 30 ms, 5 % and |AA ÷ P − 1|
+([`../client/evidence/measurement-noise-floor.md`](../client/evidence/measurement-noise-floor.md)); **any measure worse
+on any cell blocks the change** (`claude/work-ledger:docs/queue-2026-11-30.md` §Standing rules). Predictions (*theory*): J1 and J3
+better on LTE and LOSS, the ask no longer behind the fill already queued; a tie on CLEAN, where this host's decode
+binds; F, first picture and X a tie (one stream or many, the same bytes in the same order). One uncounted pilot
+round (LTE, LOSS) read F ×1.09 and ×1.05: the counted rows decide it.
+
+**Results** (*measured*, 2026-12-02, 324 visits, 318 kept, 6 `VOID` by the relay's guard, no error; rows
+`lab/asks-first/rows-1202.jsonl`, `summary-1202.txt`). Medians, A ÷ P with a bootstrap 95 % interval; nothing worse
+on any cell, so the rule passes.
+
+| link | J1 jump | J3 jump | J1, J3 fill | F fill | first picture | X exact frame |
+| --- | --- | --- | --- | --- | --- | --- |
+| CLEAN | 798 → 780 ms, ×0.98 tie | 1 740 → 1 567 ms, ×0.90 better | ×0.95, ×1.00 tie | ×0.97 tie | ×0.95–1.02 tie | 307 → 320 ms, ×1.04 tie |
+| LTE | 1 599 → 914 ms, **×0.57** | 2 374 → 1 169 ms, **×0.49** | ×0.51, ×0.54 better | ×1.03 tie | ×0.98–1.01 tie | 654 → 661 ms, ×1.01 tie |
+| LOSS | 9 972 → 1 463 ms, **×0.15** | 12 419 → 3 213 ms, **×0.26** | ×0.48, ×0.60 better | ×0.97 tie | ×1.00–1.03 tie | 2 707 → 2 538 ms, ×0.94 (interval 0.77–2.53) |
+
+The jump during a fill is where the change acts, as predicted: on LTE and LOSS the asked frame no longer waits
+behind the fill already written. On CLEAN this host's decode binds, so the link's order shows only on J3. The fill
+alone, the first picture and the exact frame tie, as predicted; the pilot's F ×1.09 did not repeat (×1.03, ×0.97).
+The server sent fewer packets on the jump cells (LTE ×0.79–0.82, LOSS ×0.49–0.61; *measured*, not explained: the
+rows do not say which bytes the parent sent that this change did not). LOSS's exact frame spreads 0.36–2.66 even
+between P and AA, so its ×0.94 is read as a tie.
+
+**Fixtures and limits.** `dbts_b1-q8-g8` and `dbts_b1` only (one DBT volume, 50 frames 2560 × 3328, 10-bit; no
+ultrasound clip); one 4-vCPU cloud container, headless Chromium, software decode, decode-bound on CLEAN; the rig's
+userspace relay, its three link models *assumed*, not a radio; 9 rounds a cell. No phone, Firefox, Safari or real
+link; the WebSocket path is not touched and not timed.
+
+**The deep-FIFO timing, pre-registered before its rows** (2026-12-02, RELEASE-ASKS-FIRST-FIX; the review's B1). The
+three forms above have no loss-free deep queue at 100 Mbit/s or more, the cell where the repository has measured the
+uncapped shape's fill above `shared`'s: row 211 (`../native/quic-compared.md` §9.7 *Measured*, another rig, Chromium
+141, `dbt10_ea1141`, decoding off) read fill 1 589 against 1 432 ms at 103 Mbit/s behind a 360 ms FIFO (+11 %) and
+6 493 against 6 386 ms at 18 Mbit/s behind 800 ms (+1.7 %), and row 180 (§9.5) the ask ×1.05 at 103/360. Two more
+forms, both planes, no random loss: **DEEP103** (23 ms one way, 103 Mbit/s, `--queue-ms 360`) and **DEEP18** (23 ms,
+18 Mbit/s, `--queue-ms 800`). Arms: **P** the release's server (`claude/eval-release` `d5def12b7`), **AA** P again,
+**A** this branch merged with it; the page, fixtures, cells J1, J3 and F, measures, 9 Williams rounds and the noise
+rule as above. Predictions (*theory*, §9.7: Cubic fills the FIFO in both arms, 4.6 MB at 103/360 and 1.8 MB at
+18/800, under Chromium's 6 MiB stream credit that bounds `shared`): F a tie on both forms, though row 211's +11 % at
+103/360 is the measured cost this timing looks for; J1 and J3 better or a tie (the ask waits behind the FIFO in both
+arms, behind the fill written but unsent only in P); first picture a tie. **Rule:** nothing worse on any cell, then
+asks first ships uncapped. Something worse: **A6**, A with `--send-window-bytes 6291456` (page-runs' WT-AF), is timed
+against P on every cell of all five forms; nothing worse, and A6 is the change with that window as the default;
+anything worse, and asks first stays out of this release. §9.7's side rows measured that cap costing asks first's
+fill 31–42 % on shallow queues, so A6 is predicted to fail CLEAN or LOSS's F.
+
+**The deep-FIFO results** (*measured*, 2026-12-02 21:03–22:24 UTC; rows `lab/asks-first/rows-1202-deep.jsonl` and
+`rows-1202-a6.jsonl`, summaries beside them; medians of 9 rounds, ratio to P, bootstrap 95 % interval).
+
+| cell | A ÷ P | A6 ÷ P |
+| --- | --- | --- |
+| DEEP103 J1: jump · fill | ×1.00 tie · **×1.062** [0.98–1.11] worse | ×1.02 tie · ×1.03 tie |
+| DEEP103 J3: jump · fill | ×0.89 better · ×0.97 tie | **×1.066** [0.81–1.53] worse · ×0.97 tie |
+| DEEP103 F: fill | ×0.97 tie | **×1.100** [1.00–1.21] worse |
+| DEEP18 J1: jump · fill | ×0.645 better · **×1.071** [1.07–1.07] worse | ×0.628 better · **×1.120** [1.07–1.12] worse |
+| DEEP18 J3: jump · fill | ×0.98 tie · **×1.057** [1.05–1.06] worse | ×0.97 tie · **×1.064** [1.06–1.07] worse |
+| DEEP18 F: fill | ×1.00 tie | ×1.00 tie |
+| CLEAN J1, J3: jump | (first timing: ×0.98, ×0.90) | **×1.097** [0.93–1.24], **×1.067** [0.89–1.15] worse |
+| LTE X: fill | (first timing: tie) | **×1.080** [1.01–1.12] worse |
+
+Every other cell ties or is better for A6, as the first timing found for A (LTE and LOSS jumps ×0.18–0.58, their fills
+after a jump ×0.51–0.61). First picture ties everywhere. **By the rule, both fail: asks first stays out of the
+2026-12-04 release**; the shared stream stays the product's shape there, and this branch is kept for next week's
+queue. The firmest cost is DEEP18's fill after a jump, +6 to +12 % with intervals clear of 1 in both arms; the others
+are at the tolerance's edge with wide intervals, and are counted all the same, as pre-registered. At DEEP18 both arms
+send the same extra packets after a jump, 8 392 against P's 7 783 (J1) and 10 509 against 9 908 (J3), about 0.87 MB,
+near two of the view's frames: *measured*, not explained. One reading (*theory*, untested): fill frames already
+written to quinn are still sent after the ask, on their own streams, and then asked again by the client's re-ask;
+the send window does not change that count. DEEP103 voided 38 of 189 visits (the relay's 1 ms guard): this host's
+relay is at its edge at 103 Mbit/s, and nothing past it is claimed. The F cell fills the view's window, about 7.5 MB
+(5 190–5 230 packets), not the 23.2 MB series.
+
+**Tests.** `link.rs`: every ask ranks above every fill frame. `server.rs`
+`an_ask_finishes_ahead_of_the_fill_queued_before_it`: with the fill written and the server's datagrams dropped while
+the ask comes, the asked frame finishes in the first half; asks at the fill's rank, or the ranks swapped, fail it.
 
 ## Context
 
@@ -243,13 +347,15 @@ What the corrections above cost to learn, and what the cell drivers enforced (re
 
 ## Consequences
 
-* **The server.** `server/src/transport/link.rs`: `Shared` opens one uni at session start;
-  `PerFrame` opens a uni per frame at `ask_priority`, finishes it off the loop and reaps finished
-  acks as it sends (before 2026-09-06 they were held to session end: RSS 30.8 MB after 35 k frames,
+* **The server.** `server/src/transport/link.rs`: `Media` opens a uni per frame, an ask's above every
+  fill's, finishes it off the loop and reaps finished acks as it sends. *Corrected 2026-12-02:* this
+  named `Shared`, one uni opened at session start, and `PerFrame` beside it, until §Asks first made
+  one shape. The acks were held to session end before 2026-09-06 (RSS 30.8 MB after 35 k frames,
   12.5 MB flat after). **Corrected 2026-10-04:** this said `Pool` stays so the recorded cells
   reproduce; it was retired with `pool:k` (§Decision).
 * **Priority under `shared`** cannot raise a new ask above frames already committed to the stream.
-  The planner does it instead: an ask ends a fill and is served next ([`WIRE.md`](../WIRE.md)).
+  The planner does it instead: an ask ends a fill and is served next ([`WIRE.md`](../WIRE.md)). Since
+  §Asks first the ask's stream also outranks the fill frames already written.
 * **A truncated frame is reported the same in both modes**; the client cannot tell them apart, and
   narrowing per-frame's report would need a wire field for a mode the default does not use
   ([`CLIENTS.md`](../CLIENTS.md)).

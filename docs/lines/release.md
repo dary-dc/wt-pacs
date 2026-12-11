@@ -88,6 +88,19 @@ small enough that every open item has an owner and a next step.
   into `main`), merge commits, after FREEZE-E2E. `main` is an ancestor of the tip and `claude/core` is too, so neither
   word resolves anything and `main` ends with the demo commit's tree. The order, the checks before each word, what
   the two carry in full (76 branches, 63 open PRs) and what not (221, 176) with why: [`../reviews/merge-plan.md`](../reviews/merge-plan.md).
+* **RELEASE-ASKS-FIRST (2026-12-02)**, `claude/release-asks-first` into `claude/eval-release`: the server sends every
+  frame on its own stream, asks ranked above the fill, the one shape; `--stream-mode` and the lab's
+  `--ask-stream-priority` removed. Timed against the parent on `dbts_b1` (one container, relay links): a jump during
+  a fill ×0.49–0.57 on LTE, ×0.15–0.26 on LOSS, nothing worse
+  ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Asks first). Reviewed (PR 473, two blockers).
+  **RELEASE-ASKS-FIRST-FIX (2026-12-02): not in the 2026-12-04 release.** Two loss-free deep queues timed, pre-registered
+  (103 Mbit/s behind 360 ms, 18 Mbit/s behind 800 ms): the fill after a jump ×1.06–1.07 slower; with a 6 MiB send
+  window (page-runs' arm) on all five links, slower again in seven cells (fill ×1.06–1.12, jump ×1.07–1.10). The shared
+  stream ships; the branch waits for next week, its open question the ~0.87 MB more sent after a jump at 18/800.
+  The five stale doc passages corrected on the branch.
+  **RELEASE-ASKS-FIRST-FIX-REVIEW (2026-12-03): no blocker; not merged, by the rule.** Pre-registration before the
+  rows, no cell re-picked, the summaries reproduce byte for byte; DEEP18's fill after a jump worse in both arms with
+  intervals clear of 1. Full gate green on the branch with the tip merged. PR 473 stays a draft for a later queue.
 ## Open (ordered)
 
 1. The owner decides the inventory's proposed actions (merge, keep, archive, delete, close).

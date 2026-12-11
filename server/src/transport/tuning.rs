@@ -12,9 +12,10 @@ use wtransport::quinn::{IdleTimeout, TransportConfig};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, clap::ValueEnum)]
 pub enum Congestion {
     Cubic,
+    /// The default: with ranked streams it never lost to the shared stream under Cubic. `docs/adr/stream-shape.md` §Adopted.
+    #[default]
     Bbr,
     /// Cubic that restarts slow start after a silence instead of halving. `restart.rs`.
-    #[default]
     CubicRestart,
     /// BBR under BBRv3's loss bound. `loss_bound.rs`.
     BbrBound,
@@ -226,13 +227,12 @@ mod tests {
         assert!(t.to_transport_config().is_err());
     }
 
-    /// The default controller is the restart after a silence, which quinn's stock stack lacks, and
-    /// a run must say it carries it.
+    /// The default controller is BBR, not quinn's stock Cubic, and a run must say it carries it.
     #[test]
-    fn the_default_controller_is_cubic_restart() {
+    fn the_default_controller_is_bbr() {
         let t = TransportTuning::default();
-        assert_eq!(t.congestion, Congestion::CubicRestart);
-        assert!(t.describe().contains("congestion=cubic-restart"));
+        assert_eq!(t.congestion, Congestion::Bbr);
+        assert!(t.describe().contains("congestion=bbr"));
     }
 
     /// The loss bound is opt-in under its own name, a run on it says so, and the name builds it.

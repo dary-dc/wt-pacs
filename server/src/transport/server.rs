@@ -8,7 +8,6 @@ use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
 use crate::transport::pipeline::{FramePipeline, ProductPipeline};
 use crate::transport::planner::{fill_range, frame_in_range, Command, Planner, Step, ASKS_AHEAD};
-use crate::transport::stream_mode::StreamMode;
 use crate::transport::tuning::TransportTuning;
 use crate::transport::origin::{parse_origin, Origins};
 use crate::transport::{banner, websocket};
@@ -47,9 +46,6 @@ pub struct ServeConfig {
     pub cert_pem: PathBuf,
     #[arg(long, default_value = "server/dev-cert/key.pem")]
     pub key_pem: PathBuf,
-    /// How frames reach the client: `shared` or `per-frame`; a `lab-levers` build adds a third, `transport/stream_mode.rs`.
-    #[arg(long = "stream-mode", value_name = "STREAM_MODE", value_enum, default_value_t = StreamMode::Shared)]
-    pub mode: StreamMode,
     /// Bind address for the QUIC endpoint. Default: dual-stack `[::]`, falling back to `0.0.0.0`
     /// when the host has no IPv6.
     #[arg(long)]
@@ -107,7 +103,6 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
             let store = config.lab.forcing_misses(store);
             #[cfg(feature = "telemetry")]
             crate::record::set_run_meta(crate::record::RunMeta {
-                stream_mode: config.mode.to_string(),
                 series: path.display().to_string(),
                 series_frames: store.frame_count(),
             });
@@ -174,7 +169,6 @@ pub(super) struct Sessions {
     pub(super) series: Series,
     pub(super) admission: Admission,
     read_mode: ReadMode,
-    mode: StreamMode,
     pub(super) opening_ask: bool,
     pub(super) origins: Origins,
     // Lab levers, all off unless `lab_levers.rs` sets them.
@@ -182,7 +176,6 @@ pub(super) struct Sessions {
     pub(super) stall: Option<u64>,
     pub(super) cwnd_follows: bool,
     pub(super) fill_resumes: bool,
-    pub(super) ask_stream: Option<i32>,
     #[cfg(feature = "telemetry")]
     taps: Arc<dyn Fn() -> Option<Tap> + Send + Sync>,
 }
@@ -198,14 +191,12 @@ impl Sessions {
             series,
             admission: Admission::new(config.admission),
             read_mode,
-            mode: config.mode,
             opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
             advise_tile_names: false,
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            ask_stream: None,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(Tap::for_session),
         };
@@ -371,12 +362,12 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
 
     let session = || QuicSession::WebTransport(connection.clone());
     let ahead = sessions.cwnd_ahead(&store);
-    let link = |control| Link::quic(sessions.mode, session(), control, sessions.stall, ahead, sessions.ask_stream);
+    let link = |control| Link::quic(session(), control, sessions.stall, ahead);
     let result = async {
         match opening {
             Some(ask) => {
                 let (ctl_tx, ctl_rx) = oneshot::channel();
-                let link = link(ControlStream::Coming(ctl_rx)).await?;
+                let link = link(ControlStream::Coming(ctl_rx));
                 let control = connection.clone();
                 let read = |tx| async move {
                     let Ok((send, mut recv)) = control.accept_bi().await else { return };
@@ -387,7 +378,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
-                let link = link(ControlStream::Open(QuicSend::WebTransport(send))).await?;
+                let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
                 let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
                 sessions.serve(sessions.pipeline(store, link), None, read).await
             }
@@ -412,7 +403,7 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
     let ahead = sessions.cwnd_ahead(&store);
-    let link = Link::quic(sessions.mode, session, control, sessions.stall, ahead, sessions.ask_stream).await?;
+    let link = Link::quic(session, control, sessions.stall, ahead);
     let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
     sessions.serve(sessions.pipeline(store, link), None, read).await
 }
@@ -605,7 +596,6 @@ mod tests {
                 root: None,
                 cert_pem: self.cert_pem.clone(),
                 key_pem: self.key_pem.clone(),
-                mode: StreamMode::Shared,
                 bind: Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)),
                 tuning: TransportTuning::default(),
                 admission: AdmissionLimits::default(),
@@ -804,13 +794,11 @@ mod tests {
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
-            mode: StreamMode::Shared,
             opening_ask: false,
             origins: Origins::SameHost,
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            ask_stream: None,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(|| None),
         }
@@ -837,25 +825,26 @@ mod tests {
         assert!(ended.is_ok(), "a client's close ended its session as {ended:?}");
     }
 
-    /// **A client that stops reading has said goodbye too.** Dropping the media stream stops it;
-    /// the server's next write then fails as stopped, before any close reaches it, and that is
-    /// the client walking away from a fill, not a failure. `docs/WIRE.md` §FoD messages.
+    /// **A client that stops a frame's stream has not ended its session.** The stream is that
+    /// frame's alone, so the next ask is still served, and the close after it is a goodbye.
+    /// `docs/WIRE.md` §FoD messages.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_client_that_stops_its_media_stream_ends_its_session_cleanly() {
+    async fn a_client_that_stops_a_frames_stream_is_still_served() {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
             let ask = |frame| fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap();
             control.write_all(&ask(0)).await.expect("ask");
-            let mut media = connection.accept_uni().await.expect("accept media uni");
-            tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
-                .await
-                .expect("frame never arrived");
+            let media = connection.accept_uni().await.expect("accept frame 0's uni");
             drop(media);
             tokio::time::sleep(Duration::from_millis(200)).await;
             control.write_all(&ask(1)).await.expect("ask");
+            let (idx, _) = tokio::time::timeout(Duration::from_secs(10), Frames(connection.clone()).next())
+                .await
+                .expect("the ask after a stopped stream was not served");
+            assert_eq!(idx, 1);
         })
         .await;
-        assert!(ended.is_ok(), "a stopped media stream ended the session as {ended:?}");
+        assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
     }
 
     /// A message the server cannot read still ends the session in error, a goodbye or not.
@@ -1514,7 +1503,7 @@ mod tests {
     /// Pipelined `RequestFrame`s reach the loop as `current` + `upcoming`, not one-at-a-time.
     /// `docs/adr/frame-framing-and-loop-shape.md` §6d.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn pipelined_single_asks_arrive_whole_and_in_ask_order() {
+    async fn pipelined_single_asks_arrive_whole() {
         let frames = 6u32;
         wire_test(frames, |mut control, mut media| async move {
             let asked: Vec<u32> = (0..frames).collect();
@@ -1524,14 +1513,7 @@ mod tests {
                     .await
                     .expect("ask");
             }
-            for want in asked {
-                let (idx, codestream) =
-                    tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
-                        .await
-                        .expect("frame never arrived");
-                assert_eq!(idx, want, "frames arrived out of ask order");
-                assert_eq!(codestream, pattern(want), "frame {want} came back wrong");
-            }
+            assert_eq!(media.whole(frames).await, asked, "an ask went unanswered");
         })
         .await;
     }
@@ -1700,13 +1682,11 @@ mod tests {
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
-            mode: StreamMode::Shared,
             opening_ask: true,
             origins: Origins::SameHost,
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            ask_stream: None,
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
         };
         let config = fx.config();
@@ -1718,13 +1698,7 @@ mod tests {
             handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await
         });
         let connection = dial(fx.port, fx.cert_hash, "?ask=fill:0-2").await;
-        let mut media = connection.accept_uni().await.expect("accept media uni");
-        for want in 0..3 {
-            let (idx, _) = tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
-                .await
-                .expect("frame never arrived");
-            assert_eq!(idx, want, "the opening fill served the wrong frame");
-        }
+        assert_eq!(Frames(connection.clone()).whole(3).await, [0, 1, 2], "the opening fill served the wrong frames");
         connection.close(0u32.into(), b"done");
         tokio::time::timeout(Duration::from_secs(10), server)
             .await
@@ -1788,13 +1762,11 @@ mod tests {
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
-            mode: StreamMode::Shared,
             opening_ask: true,
             origins: Origins::SameHost,
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            ask_stream: None,
             taps: Arc::new(|| None),
         };
         let config = fx.config();
@@ -1844,15 +1816,16 @@ mod tests {
         server.abort();
     }
 
-    /// With `stall_after_bytes` a session's media stream carries exactly that many bytes — the
-    /// last frame cut inside its envelope — and then nothing, not even a FIN: WebKit bug 319818's
-    /// stall. `docs/ARCHITECTURE.md` §Recycling before the stall.
+    /// With `stall_after_bytes` a session's frames carry exactly that many bytes — the last frame
+    /// cut inside its envelope, its stream left open with no FIN — and then nothing: WebKit bug
+    /// 319818's stall. `docs/ARCHITECTURE.md` §Recycling before the stall.
     #[cfg(feature = "lab-levers")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_stalled_session_sends_its_budget_and_then_nothing() {
         let frames = 4u32;
         let fx = Fixture::new(frames);
-        let budget = (8 + pattern(0).len() + 8 + pattern(1).len() / 2) as u64;
+        let whole = (8 + pattern(0).len()) as u64;
+        let budget = whole + (8 + pattern(1).len() / 2) as u64;
         let lab = LabLevers { stall_after_bytes: Some(budget), ..LabLevers::default() };
         let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
         let connection = dial(fx.port, fx.cert_hash, "").await;
@@ -1861,22 +1834,27 @@ mod tests {
         write_fod_msg(&mut send, &FodMsg::StreamFrames { from: Some(0), to: Some(frames - 1) })
             .await
             .expect("ask the fill");
-        let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
-            .await
-            .expect("no media uni")
-            .expect("accept media uni");
-
-        let mut got = 0u64;
-        let mut buf = vec![0u8; 64 * 1024];
-        let ended = loop {
-            match tokio::time::timeout(Duration::from_millis(1500), media.read(&mut buf)).await {
-                Ok(Ok(Some(n))) => got += n as u64,
-                Ok(_) => break true,
-                Err(_) => break false,
-            }
-        };
-        assert_eq!(got, budget, "the stream carried {got} bytes, not its budget of {budget}");
-        assert!(!ended, "the stalled stream was ended; the bug leaves it open");
+        let mut streams = Vec::new();
+        for _ in 0..2 {
+            let mut uni = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
+                .await
+                .expect("no frame's uni")
+                .expect("accept a frame's uni");
+            let mut got = 0u64;
+            let mut buf = vec![0u8; 64 * 1024];
+            let ended = loop {
+                match tokio::time::timeout(Duration::from_millis(1500), uni.read(&mut buf)).await {
+                    Ok(Ok(Some(n))) => got += n as u64,
+                    Ok(_) => break true,
+                    Err(_) => break false,
+                }
+            };
+            streams.push((got, ended));
+        }
+        streams.sort_unstable_by_key(|&(_, ended)| !ended);
+        assert_eq!(streams, [(whole, true), (budget - whole, false)], "not one whole frame and one cut, left open");
+        let more = tokio::time::timeout(Duration::from_millis(500), connection.accept_uni()).await;
+        assert!(more.is_err(), "a frame came past the budget");
         server.abort();
     }
 
@@ -1983,13 +1961,10 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(300)).await;
         dark.store(false, std::sync::atomic::Ordering::Relaxed);
 
-        let mut media = tokio::time::timeout(Duration::from_secs(10), connection.accept_uni())
-            .await
-            .expect("no media uni")
-            .expect("accept media uni");
+        let mut media = Frames(connection.clone());
         let mut ahead = 0;
         loop {
-            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
+            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), media.next())
                 .await
                 .expect("the ask never arrived");
             if idx == frames - 1 {
@@ -2421,25 +2396,49 @@ mod tests {
         false
     }
 
+    /// A session's frames, one a stream, as their streams are accepted: not always the order
+    /// the server opened them, whose ranks `link.rs`'s tests check.
+    struct Frames(wtransport::Connection);
+
+    impl Frames {
+        async fn next(&mut self) -> (u32, Vec<u8>) {
+            let mut uni = self.0.accept_uni().await.expect("accept a frame's uni");
+            read_envelope(&mut uni).await
+        }
+
+        /// The indices of the next `n` frames, sorted, each checked whole.
+        async fn whole(&mut self, n: u32) -> Vec<u32> {
+            let mut got = Vec::new();
+            for _ in 0..n {
+                let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), self.next())
+                    .await
+                    .expect("frame never arrived");
+                assert_eq!(codestream, pattern(idx), "frame {idx} came back wrong");
+                got.push(idx);
+            }
+            got.sort_unstable();
+            got
+        }
+    }
+
     /// A server on a series of `frames` frames, and one session on it: `body` gets its control
-    /// stream and its shared media stream.
+    /// stream and its frames.
     async fn wire_test<F, Fut>(frames: u32, body: F)
     where
-        F: FnOnce(SendStream, RecvStream) -> Fut,
+        F: FnOnce(SendStream, Frames) -> Fut,
         Fut: Future<Output = ()>,
     {
         let fx = Fixture::new(frames);
         let server = tokio::spawn(run_server(fx.config()));
         let connection = dial(fx.port, fx.cert_hash, "").await;
         let (control, _control_recv) = open_control(&connection).await;
-        let media = connection.accept_uni().await.expect("accept media uni");
-        body(control, media).await;
+        body(control, Frames(connection.clone())).await;
         server.abort();
     }
 
     /// `StreamFrames { from, to }` recites that range, nothing outside it.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn stream_frames_range_arrives_in_order() {
+    async fn stream_frames_range_arrives_whole_and_alone() {
         wire_test(6, |mut control, mut media| async move {
             control
                 .write_all(
@@ -2451,22 +2450,15 @@ mod tests {
                 )
                 .await
                 .expect("ask");
-            for want in 1..=3 {
-                let (idx, codestream) =
-                    tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
-                        .await
-                        .expect("frame never arrived");
-                assert_eq!(idx, want, "frames arrived out of fill order");
-                assert_eq!(codestream, pattern(want), "frame {want} came back wrong");
-            }
+            assert_eq!(media.whole(3).await, [1, 2, 3], "the fill sent other frames than its range");
             let extra =
-                tokio::time::timeout(Duration::from_millis(200), read_envelope(&mut media)).await;
+                tokio::time::timeout(Duration::from_millis(200), media.next()).await;
             assert!(extra.is_err(), "fill sent a frame past `to`");
         })
         .await;
     }
 
-    /// `StreamFrames {}` recites the whole series, in order, and nothing past it.
+    /// `StreamFrames {}` recites the whole series and nothing past it.
     /// `docs/adr/disk-access.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn empty_stream_frames_is_the_whole_series() {
@@ -2482,16 +2474,9 @@ mod tests {
                 )
                 .await
                 .expect("ask");
-            for want in 0..frames {
-                let (idx, codestream) =
-                    tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
-                        .await
-                        .expect("frame never arrived");
-                assert_eq!(idx, want, "frames arrived out of fill order");
-                assert_eq!(codestream, pattern(want), "frame {want} came back wrong");
-            }
+            assert_eq!(media.whole(frames).await, Vec::from_iter(0..frames), "the fill missed a frame");
             let extra =
-                tokio::time::timeout(Duration::from_millis(200), read_envelope(&mut media)).await;
+                tokio::time::timeout(Duration::from_millis(200), media.next()).await;
             assert!(extra.is_err(), "fill sent a frame past the series");
         })
         .await;
@@ -2501,7 +2486,8 @@ mod tests {
     /// Does not pin the last frame delivered — QUIC may already hold one.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn end_stream_stops_a_fill_on_the_wire() {
-        let frames = 64u32;
+        // Past the client's 100 concurrent streams, so the fill cannot be all written before `EndStream`.
+        let frames = 160u32;
         wire_test(frames, |mut control, mut media| async move {
             control
                 .write_all(
@@ -2513,7 +2499,7 @@ mod tests {
                 )
                 .await
                 .expect("ask");
-            tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
+            tokio::time::timeout(Duration::from_secs(10), media.next())
                 .await
                 .expect("at least one frame arrived");
             control
@@ -2521,7 +2507,7 @@ mod tests {
                 .await
                 .expect("end");
             let mut got = 1u32;
-            while tokio::time::timeout(Duration::from_millis(400), read_envelope(&mut media))
+            while tokio::time::timeout(Duration::from_millis(400), media.next())
                 .await
                 .is_ok()
             {
@@ -2533,6 +2519,70 @@ mod tests {
             );
         })
         .await;
+    }
+
+    /// **An ask is not queued behind the fill.** With the whole fill written and the server's
+    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame finishes before
+    /// most of the fill, that frame's own copy among them. `docs/adr/stream-shape.md` §Asks first.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
+        let (frames, asked) = (64u32, 63u32);
+        let fx = Fixture::new(frames);
+        let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
+        let server = tokio::spawn(run_server(ServeConfig { tuning, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+
+        // The server's datagrams are dropped while `dark`; the client's always pass.
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        dark.store(false, std::sync::atomic::Ordering::Relaxed);
+
+        let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
+        let accepting = tokio::spawn(async move {
+            while let Ok(mut uni) = connection.accept_uni().await {
+                let done = done.clone();
+                tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
+            }
+        });
+        let mut order = Vec::new();
+        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
+            order.push(idx);
+        }
+        let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
+        assert!(order.len() > frames as usize / 2, "the fill was not queued when the ask came: {order:?}");
+        assert!(at < order.len() / 2, "frame {asked} first finished {at}th of {}: {order:?}", order.len());
+        accepting.abort();
+        relaying.abort();
+        server.abort();
     }
 
     /// A data request during a fill ends the fill and is then served.
@@ -2548,7 +2598,7 @@ mod tests {
             control.write_all(&bytes).await.expect("fill+switch");
 
             let (first, _) =
-                tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
+                tokio::time::timeout(Duration::from_secs(10), media.next())
                     .await
                     .expect("a frame");
             assert!(
@@ -2557,7 +2607,7 @@ mod tests {
             );
             if first == 0 {
                 let (second, body) =
-                    tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
+                    tokio::time::timeout(Duration::from_secs(10), media.next())
                         .await
                         .expect("on-demand frame");
                 assert_eq!(second, 5, "fill kept reciting after the mode switch");
@@ -2570,70 +2620,37 @@ mod tests {
     }
 
     /// With `--fill-resumes-after-asks`, an ask during a fill goes before the fill's remainder, and the
-    /// fill then delivers every other frame in order, once: none lost to the ask, none sent twice.
+    /// fill then delivers every other frame once: none lost to the ask, none sent twice.
     #[cfg(feature = "lab-levers")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn with_fill_resumes_an_ask_goes_first_and_the_fill_still_completes() {
-        let frames = 48u32;
+        let frames = 160u32;
         let asked = frames - 1;
         let fx = Fixture::new(frames);
         let lab = LabLevers { fill_resumes_after_asks: true, ..LabLevers::default() };
         let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
         let connection = dial(fx.port, fx.cert_hash, "").await;
         let (mut control, _control_recv) = open_control(&connection).await;
-        let mut media = connection.accept_uni().await.expect("accept media uni");
+        let mut media = Frames(connection.clone());
         write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
-        // Unread, the media stream's credit holds the fill well short of the asked frame.
+        // Unaccepted, the client's 100 concurrent streams hold the fill well short of the asked frame.
         tokio::time::sleep(Duration::from_millis(200)).await;
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
 
         let mut order = Vec::new();
         while order.len() < frames as usize {
-            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), read_envelope(&mut media))
+            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), media.next())
                 .await
                 .expect("the fill never completed");
             assert_eq!(codestream, pattern(idx), "frame {idx} came back wrong");
             order.push(idx);
         }
-        let extra = tokio::time::timeout(Duration::from_millis(200), read_envelope(&mut media)).await;
+        let extra = tokio::time::timeout(Duration::from_millis(200), media.next()).await;
         assert!(extra.is_err(), "a frame was sent twice: {order:?}");
         let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
         assert!(at < asked as usize, "the ask waited for the whole fill: {order:?}");
-        let fill: Vec<u32> = order.into_iter().filter(|&f| f != asked).collect();
-        assert_eq!(fill, (0..asked).collect::<Vec<_>>(), "the fill did not resume in order");
-        server.abort();
-    }
-
-    /// With `--ask-stream-priority`, an ask comes on a second uni, readable while every fill byte
-    /// written before it lies unread on the first; later fill frames stay on the first.
-    #[cfg(feature = "lab-levers")]
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn with_an_ask_stream_an_ask_is_read_past_the_unread_fill() {
-        let (frames, asked) = (48u32, 47u32);
-        let fx = Fixture::new(frames);
-        let lab = LabLevers { ask_stream_priority: Some(1), ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
-        let connection = dial(fx.port, fx.cert_hash, "").await;
-        let (mut control, _control_recv) = open_control(&connection).await;
-        let mut fill = connection.accept_uni().await.expect("accept fill uni");
-        // Ten frames fit the client's stream credit, so the one writer is done with them when the ask comes.
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: Some(0), to: Some(9) }).await.expect("fill");
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
-        let mut asks = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
-            .await
-            .expect("no second stream: the ask is behind the fill")
-            .expect("accept ask uni");
-        let (idx, codestream) = read_envelope(&mut asks).await;
-        assert_eq!((idx, codestream == pattern(asked)), (asked, true), "the ask stream carried the wrong frame");
-
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: Some(10), to: Some(12) }).await.expect("fill");
-        for want in 0..=12 {
-            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut fill))
-                .await
-                .expect("the fill stream ran dry");
-            assert_eq!((idx, codestream == pattern(want)), (want, true), "the fill stream carried the wrong frame");
-        }
+        order.sort_unstable();
+        assert_eq!(order, (0..frames).collect::<Vec<_>>(), "the fill lost a frame to the ask");
         server.abort();
     }
 

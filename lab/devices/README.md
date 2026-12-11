@@ -28,7 +28,7 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `dry_run.mjs` | the page through a deployed kit in headless Chromium, quick mode: exits 0 when every visit is exact |
 
 **Quick and full.** Quick is 3 rounds of D1 on `dbt10_ea1141` alone (the largest frames, all three decoders) and
-D2's `shared`, `asksfirst` and `iw38400`; the reading prints on the phone as soon as each run ends, marked
+D2's `shared` and `iw38400` (`shared` names the default server, which since 2026-12-02 sends every frame on its own stream, asks first: `docs/adr/stream-shape.md`); the reading prints on the phone as soon as each run ends, marked
 provisional. Full is 10 rounds, D1's three sets and D2's four arms (`iw12000` is today's default again: an A/A pair
 for the spread). A reading is the median of in-round ratios against the reference arm with their range and n; a pair
 either of whose visits is not exact, or failed, is void and dropped (*strict*); the rows keep everything for the

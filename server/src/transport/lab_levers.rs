@@ -35,9 +35,6 @@ pub struct LabLevers {
     /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
     #[arg(long, default_value_t = false)]
     pub fill_resumes_after_asks: bool,
-    /// Lab only: under `shared`, asks go on a second uni of this priority, the fill's being 0. docs/client/evidence/ask-during-a-fill.md
-    #[arg(long, value_name = "PRIORITY", allow_negative_numbers = true)]
-    pub ask_stream_priority: Option<i32>,
 }
 
 impl Default for LabLevers {
@@ -51,7 +48,6 @@ impl Default for LabLevers {
             reply_repeated_initial: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
-            ask_stream_priority: None,
         }
     }
 }
@@ -72,7 +68,6 @@ impl LabLevers {
         sessions.advise_tile_names = self.advise_tile_names;
         sessions.stall = self.stall_after_bytes;
         sessions.fill_resumes = self.fill_resumes_after_asks;
-        sessions.ask_stream = self.ask_stream_priority;
         sessions
     }
 
@@ -104,9 +99,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.fill_resumes_after_asks {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
-    }
-    if let Some(priority) = lab.ask_stream_priority {
-        warn!(priority, "--ask-stream-priority: asks on a stream of their own; a lab flag, not a deployment one");
     }
     config.tuning.segmentation_offload = lab.segmentation_offload;
     config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;

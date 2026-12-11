@@ -24,7 +24,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | FoD | the control messages on the session's bidirectional stream: the client's asks, the server's refusals ([`WIRE.md`](WIRE.md) §FoD messages) |
 | envelope | `[4B display_index][coded frame]`, one frame, sent behind its 4-byte length on a media stream |
 | Media-complete | a frame is complete when its envelope's last byte arrives; no acknowledgement message ([`WIRE.md`](WIRE.md)) |
-| stream mode | how the server lays frames on its media streams: `shared` or `per-frame`, process-wide ([`WIRE.md`](WIRE.md) §Stream modes) |
+| media streams | how the server lays frames on QUIC: one uni stream a frame, asks ranked above the fill ([`WIRE.md`](WIRE.md) §Media streams); *stream mode* named the choice while there was one, to 2026-12-02 |
 | ask | a request for one frame, `request_frame`, served next |
 | fill | frames the server pushes in index order, `stream_frames`; on the wire one contiguous **run** at a time |
 | the opening ask | an ask or a fill carried in the session URL, served behind the accept |
