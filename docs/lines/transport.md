@@ -127,7 +127,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   §Why the stock server leads; the senders' windows and pacing quoted from quinn-proto 0.11.18, nginx 1.29.8, RFC 9002 and Linux;
   a slow-start model (**derived**) puts pacing's cost at a fifth of C1f's measured lead or less, and the release's `bbr` window
   ahead of S on everything under ~1 MB. Nothing run: the re-check on the release and the levers need the host after H2-ARM-RUN,
-  H2-ARM-EXT and TCP-IDLE-CHECK (blocked there, 12-11 17:2x); the relay step not set up.
+  H2-ARM-EXT and TCP-IDLE-CHECK (blocked there, 12-11 17:14 UTC); the relay step not set up.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
