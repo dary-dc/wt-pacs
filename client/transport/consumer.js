@@ -24,7 +24,7 @@ export const PRODUCT_KEYS = {
   frameCount: "frames in the series",
   levels: "a level series' layout, `frames` its level pictures",
   cache: "the series' cache key and identity, or false",
-  keepAhead: "boolean: past the memory window, kept coded",
+  keepMs: "ms of the link's goodput kept coded past the decoded frames; Infinity to the series' end",
   want: "frame indices, the first want",
   decodeFirst: "frames of `want` decoded, the rest kept coded",
 };

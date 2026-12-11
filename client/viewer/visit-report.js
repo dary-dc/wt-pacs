@@ -60,7 +60,7 @@ export function reportOf({ visit, openedAt, at, sent, page, metrics, device }) {
   const { seen } = page.progress;
   return {
     schema: SCHEMA, visit, sent, openMs: ms(at - openedAt),
-    series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, fill: page.fill, window: page.window },
+    series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, preset: page.preset },
     firstPictureMs: ms(page.firstPictureMs), firstExactMs: ms(page.firstExactMs), fillMs: ms(page.progress.fillMs),
     frames: { received: page.progress.have, exact: seen.exact, inexact: seen.inexact, unchecked: seen.unchecked, routes: { ...seen.routes } },
     losslessPresses: page.losslessPresses,

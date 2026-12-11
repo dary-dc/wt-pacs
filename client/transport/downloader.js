@@ -85,7 +85,7 @@ let opened = null;
 const copies = new Map();
 /** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
 let quietNow = null;
-/** `cfg.keepAhead` (`?window=v0`): the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
+/** Under `cfg.keepMs`: the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
 let keepOrder = [];
 /** Frames the keep part asks no more: refused by the wire, or asked once already. */
 const unkept = new Set();
@@ -95,8 +95,6 @@ const refetched = new Set();
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
-/** ms of goodput the keep part holds ahead of the decode part: T, assumed (ask-model.md §12.3). */
-const KEEP_MS = 10_000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -345,17 +343,17 @@ async function read(index, rec) {
 function setWant(indices, decodeFirst = indices.length) {
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
   decodeOrder = [...order];
-  keepOrder = cfg.keepAhead && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
+  keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
 }
 
-/** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as G·T bytes. */
+/** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as goodput × `cfg.keepMs` bytes. */
 function serveKeep() {
   if (keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
   const frameBytes = arrivals.bytes / arrivals.frames;
   if (cache.room() < groupLength() * frameBytes) return;
   const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
-  const next = keepOrder.slice(0, Math.floor((goodput * KEEP_MS) / frameBytes)).find(askable);
+  const next = keepOrder.slice(0, goodput && Math.floor((goodput * cfg.keepMs) / frameBytes)).find(askable);
   if (next === undefined) return;
   for (const i of wholeGroups([next]).filter(askable)) {
     record(i, "keep", now());
@@ -716,7 +714,7 @@ function keep({ index, exact }) {
 /** Under keep-ahead, a kept keyframe whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
 function uncached(index) {
   const rec = records.get(index);
-  if (!cfg.keepAhead || !rec?.stamps.cacheRead || !isKey(index) || refetched.has(index)) return false;
+  if (!cfg.keepMs || !rec?.stamps.cacheRead || !isKey(index) || refetched.has(index)) return false;
   refetched.add(index);
   cache.drop(index);
   toConsumer({ kind: "uncached", index });

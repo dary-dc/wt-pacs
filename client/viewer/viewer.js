@@ -1,7 +1,8 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
 import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
-import { FIT, memoryWindow, wantFrom } from "/client/view/controller.js";
+import { FIT, memoryWindow, openingWant } from "/client/view/controller.js";
+import { choosePreset, PRESETS, presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
@@ -39,9 +40,6 @@ if (tapMode) document.body.append(countsEl);
 // Only a host of several series opens one by `?series=`, and its `/` is their list.
 document.getElementById("list").hidden = !q.has("series");
 document.getElementById("list").href = withExtras("/", q);
-const fillMode = q.get("fill") !== "0";
-/** `?window=v0`: frames past the memory window fetched ahead and kept coded, not decoded. docs/client/evidence/ask-model.md §12 */
-const keepAhead = q.get("window") === "v0";
 
 // Started before the first await, beside the metadata, since the downloader's start carries the decoder: client/README.md §The viewer, *Opening*.
 const builds = { dav1d: built("dav1d"), openjph: built("openjph") };
@@ -52,8 +50,9 @@ const [levers, headTransport] = await Promise.all([globalThis.viewerLab, globalT
 /** The viewer check's and a lab harness's: none in the product. lab/viewer/hooks.js */
 const hooks = levers.hooks;
 const options = levers.opts;
-let dial;
+let dial, preset;
 try {
+  preset = presetOf(q);
   dial = dialChecked(headTransport);
 } catch (e) {
   refuse(e.message, hooks);
@@ -100,7 +99,7 @@ const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && togg
 const on = viewEvents();
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, fillMode, keepAhead, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
 await connectView();
 // A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
@@ -111,9 +110,10 @@ const pair = await pairing.catch((e) => {
 sliceEl.hidden = false;
 if (pair) connectExact(pair);
 panelsOn();
-if (!fillMode) show(0);
+if (preset.decode === 1) show(0);
 
 // The reader's controls.
+dataUsageOn();
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;
   view.exact();
@@ -201,8 +201,7 @@ addEventListener("resize", () => view.resize(size()));
 
 /** The visit report: sent on each hide once the user chose to, while the host keeps reports; the button saves it either way. */
 function visitReport() {
-  const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, fill: fillMode,
-    window: keepAhead ? "v0" : "release", firstPictureMs: visit.firstPictureMs, firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
+  const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, preset: preset.name, firstPictureMs: visit.firstPictureMs, firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, metrics: visit.metrics, device });
 }
@@ -244,7 +243,7 @@ document.getElementById("report").onclick = async () => {
   download(visitReport());
 };
 
-await hooks?.run({ n, fillMode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
+await hooks?.run({ n, decode: preset.decode, view, progress: () => progress, errors, shown: () => shown, show, toggleCine, cineFps,
   rendererName: () => rendererName, boot, issuedAt });
 
 // The opening's steps, in call order.
@@ -259,7 +258,6 @@ function refuse(why, hooks) {
 function dialChecked(transport) {
   // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
   if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
-  if (keepAhead && q.get("fill") === "0") throw new Error("refused: window v0 needs the fill");
   return transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null;
 }
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
@@ -286,11 +284,10 @@ async function startOf(m, url, file, levels) {
     ...(m.lossy?.g > 1 && { groupLength: m.lossy.g, frameCount: n }),
     ...(levels && { levels }),
     cache: cacheOf(url, m),
-    keepAhead,
+    keepMs: preset.keepMs,
     ...forDownloader,
     decoder,
-    // What the page dials with: the view worker's first want, unless window v0 shapes it.
-    firstWant: !keepAhead ? wantFrom(0, n, fillMode, memoryWindow(m), m.lossy?.g) : undefined,
+    firstWant: openingWant(n, preset, memoryWindow(m), m.lossy?.g),
   };
 }
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
@@ -309,7 +306,7 @@ async function delivered(name, fellBack) {
   const dpr = self.devicePixelRatio || 1;
   const screen = { width: canvas.clientWidth * dpr, height: canvas.clientHeight * dpr };
   if (!levelOn(m, screen, level)) return delivered("exact", `the frame shrinks by under 2^${level} onto ${screen.width}×${screen.height}`);
-  if (keepAhead) throw new Error("refused: window v0 under delivery level — window v0 is not built for a level series");
+  if (preset.keepMs) throw new Error(`refused: ${preset.name} under delivery level — a keep part is not built for a level series`);
   return { name, meta: m, transport, transportFile: at.transport };
 }
 /**
@@ -432,9 +429,20 @@ function status() {
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
-    progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : fillMode ? "filling" : "on demand",
+    progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : preset.decode === 1 ? "on demand" : "filling",
     ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
+}
+/** The *Data usage* setting: a choice kept by this browser, which reopens the page under it, the link's own preset dropped. */
+function dataUsageOn() {
+  const select = document.querySelector("#usage select");
+  select.append(...Object.entries(PRESETS).map(([name, { says }]) => new Option(says, name, false, name === preset.name)));
+  select.onchange = () => {
+    choosePreset(select.value);
+    const url = new URL(location.href);
+    for (const k of ["preset", "fill", "window"]) url.searchParams.delete(k);
+    location.assign(url);
+  };
 }
 function size() {
   return { width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 };

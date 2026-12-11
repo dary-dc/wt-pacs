@@ -13,13 +13,13 @@ const frame = (i, bits = 16) => ({
 });
 
 /** A controller on a series of `frames`, its paints and the client's calls recorded; `held` frames already here; `wants`, the misses the store sends its downloader. */
-function rig({ frames = 4, held = [], fillMode = true, budget, wants, paint, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, retryMs } = {}) {
+function rig({ frames = 4, held = [], decode = Infinity, budget, wants, paint, lossy, level, bitsStored, channels, bits, width = 3, height = 2, window = { center: [3], width: [6] }, retryMs } = {}) {
   const painted = [];
   const calls = [];
   const events = [];
   const c = new Controller({
     meta: { frameCount: frames, width, height, bitsStored, channels, ...(window && { window }), ...(lossy && { codec: "av1", lossy, exactSeries: "s" }), ...(level && { resolutionPreview: { level } }) },
-    fillMode,
+    decode,
     size: { width: 2, height: 3, dpr: 1 },
     emit: (type, e) => events.push([type, e]),
     paint: paint ?? ((f, display) => (painted.push({ f, display }), { uploaded: painted.at(-2)?.f !== f })),
@@ -132,7 +132,7 @@ test("the memory window counts a colour frame's three samples", () => {
 
 /** Metadata without the frame's size bounds nothing: the whole series is wanted and held. */
 test("the memory window without the frame's size is the whole series", () => {
-  const c = new Controller({ meta: { frameCount: 5 }, fillMode: true, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  const c = new Controller({ meta: { frameCount: 5 }, decode: Infinity, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
   assert.deepEqual(c.want(), [0, 1, 2, 3, 4]);
 });
 
@@ -182,14 +182,14 @@ test("the fill of a series over the window ends with the window", () => {
 
 /** In groups past the window, the want is whole groups, at least two: the frame's own and the neighbour on the side it is nearer, nearest first; keyframe-only series keep the frame window. */
 test("in groups, the window is the frame's group and its nearer neighbour", () => {
-  const groups = (c) => [...new Set(wantFrom(c, 50, true, 15, 8).map((i) => i >> 3))].sort((a, b) => a - b).join();
+  const groups = (c) => [...new Set(wantFrom(c, 50, 15, 8).map((i) => i >> 3))].sort((a, b) => a - b).join();
   assert.deepEqual([3, 4, 0, 49].map(groups), ["0,1", "0,1", "0,1", "5,6"]);
   assert.deepEqual([19, 20].map(groups), ["1,2", "2,3"]);
-  const odd = [...new Set(wantFrom(4, 12, true, 3, 3).map((i) => Math.floor(i / 3)))].sort().join();
+  const odd = [...new Set(wantFrom(4, 12, 3, 3).map((i) => Math.floor(i / 3)))].sort().join();
   assert.equal(odd, "1,2", "at equal distance, the later group");
-  assert.deepEqual(wantFrom(20, 50, true, 15, 8).slice(0, 3), [20, 21, 19]);
-  assert.equal(wantFrom(20, 50, true, 40, 8).length, 40);
-  assert.deepEqual(wantFrom(20, 50, true, 4, 1), [20, 21, 19, 22]);
+  assert.deepEqual(wantFrom(20, 50, 15, 8).slice(0, 3), [20, 21, 19]);
+  assert.equal(wantFrom(20, 50, 40, 8).length, 40);
+  assert.deepEqual(wantFrom(20, 50, 4, 1), [20, 21, 19, 22]);
 });
 
 /** At equal distance from the current frame the earlier one goes, as the want ranks it last; the frame the want ranks first stays. */
@@ -219,9 +219,9 @@ test("a frame let go past the budget is asked again", async () => {
 
 /** A step to a held frame paints it and sends the downloader nothing, on demand and filling. */
 test("a held frame is painted with no downloader message", async () => {
-  for (const fillMode of [false, true]) {
+  for (const decode of [1, Infinity]) {
     const wants = [];
-    const { c, painted, calls } = rig({ held: [0, 1, 2, 3], fillMode, wants });
+    const { c, painted, calls } = rig({ held: [0, 1, 2, 3], decode, wants });
     await c.repaint();
     const before = painted.length;
     await c.show(2);
@@ -245,7 +245,7 @@ test("the misses go to the downloader in the want's order, once", async () => {
 /** A frame of a replaced want that arrives is kept, and only the current frame is painted; on demand the want is that frame alone. */
 test("a frame of a replaced want is kept", async () => {
   const wants = [];
-  const { c, painted } = rig({ held: [0], fillMode: false, wants });
+  const { c, painted } = rig({ held: [0], decode: 1, wants });
   await c.repaint();
   const before = painted.length;
   const first = c.show(1);
@@ -264,7 +264,7 @@ test("a frame of a replaced want is kept", async () => {
 /** Each failure reaches the page as `failed` with its scope by name: a frame, the series (index -1), the paint as the worker's. */
 test("each failure is said with its scope", async () => {
   const wants = [];
-  const { c, events } = rig({ held: [0], fillMode: false, wants, paint: () => Promise.reject(new Error("context lost")) });
+  const { c, events } = rig({ held: [0], decode: 1, wants, paint: () => Promise.reject(new Error("context lost")) });
   c.show(3);
   c.refused(2, "refused by the server");
   c.refused(-1, "no decoder");
@@ -334,7 +334,7 @@ test("a refused frame is withheld at once", async () => {
 
 /** The current frame withheld clears the view: the previous slice's picture is never left under the new slice. */
 test("a withheld current frame paints nothing in its place", async () => {
-  const { c, painted, events } = rig({ held: [0], fillMode: false, wants: [] });
+  const { c, painted, events } = rig({ held: [0], decode: 1, wants: [] });
   await c.repaint();
   c.show(1);
   c.refused(1, "a depth cut's frame decoded at 16 bits");
@@ -965,7 +965,7 @@ test("an optimal-quality frame is painted on arrival, whatever its pair", async 
 test("a scroll through a group after a jump into it asks nothing", async () => {
   for (const g of [1, 8, 16]) {
     const wants = [];
-    const { c } = rig({ frames: 40, fillMode: false });
+    const { c } = rig({ frames: 40, decode: 1 });
     // The downloader's answer to a want mid-group: the wanted frame and the rest of its group.
     c.store.downloader = {
       want: (misses) => {
@@ -1002,7 +1002,7 @@ test("keep-ahead ranks the groups ahead of a moving reader first, and decodes th
  */
 test("keep-ahead sends the series with its decode count, and the store holds the decode part", () => {
   const sent = [];
-  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, fillMode: true, keepAhead: true, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, decode: Infinity, keepMs: 10_000, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
   c.store.downloader = { want: (misses, decodeFirst) => sent.push([misses.length, decodeFirst]) };
   c.show(5);
   assert.deepEqual(sent.at(-1), [12, 3]);

@@ -21,16 +21,18 @@ export function samplesOf(info) {
 }
 
 /** What frame `c` of `n` wants, `c` first, at most `w`; in groups of `g`, whole groups, the last want's `wanted` groups kept a frame longer, the reader `toward` -1, 0 or +1: docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
-export function wantFrom(c, n, fillMode, w = n, g = 1, wanted = new Set(), toward = 0) {
-  if (!fillMode) return [c];
+export function wantFrom(c, n, w = n, g = 1, wanted = new Set(), toward = 0) {
   if (g > 1 && w < n) {
     const kept = new Set(nearestGroups(c, n, w, g, wanted, toward).flatMap((j) => Array.from({ length: g }, (_, k) => j * g + k)));
-    return wantFrom(c, n, true).filter((i) => kept.has(i));
+    return wantFrom(c, n).filter((i) => kept.has(i));
   }
   const order = [c];
   for (let d = 1; order.length < Math.min(n, w); d++) for (const i of [c + d, c - d]) if (i >= 0 && i < n && order.length < w) order.push(i);
   return order;
 }
+
+/** The want the page dials with, frame 0's under preset `{ decode, keepMs }`; none where a keep part shapes it. */
+export const openingWant = (n, { decode, keepMs }, w, g) => (keepMs > 0 ? undefined : decode === 1 ? [0] : wantFrom(0, n, w, g));
 
 /** The groups of `g` frames nearest frame `c`, as many as `w` frames hold and at least two; a `wanted` group ranks one frame nearer, so no one-frame step back and forth changes the set, and the neighbour the reader moves `toward` a group nearer; at equal rank the later. */
 function nearestGroups(c, n, w, g, wanted, toward) {
@@ -89,8 +91,9 @@ export class Controller {
   #level;
   /** Whole frames received: under a level series, its level pictures not counted. */
   #wholes = 0;
-  #fillMode;
-  /** `?window=v0`, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. */
+  /** D = 1: the reader's frame alone is asked. */
+  #oneFrame;
+  /** A keep part, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
   #keepAhead;
   decodeFirst = Infinity;
   #emit;
@@ -121,8 +124,11 @@ export class Controller {
   #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
   #fromCache = 0;
 
-  /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames. */
-  constructor({ meta, fillMode, keepAhead = false, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
+  /**
+   * `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's
+   * CSS size and DPR; `budget` in frames; `decode` and `keepMs` a preset's, client/view/presets.js.
+   */
+  constructor({ meta, decode, keepMs = 0, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
     this.#retryMs = retryMs;
     this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
@@ -131,8 +137,8 @@ export class Controller {
     this.#n = meta.frameCount;
     this.#level = meta.resolutionPreview?.level ?? 0;
     this.#cutShift = cutShift(meta);
-    this.#fillMode = fillMode;
-    this.#keepAhead = keepAhead && fillMode && budget < this.#n;
+    this.#oneFrame = decode === 1;
+    this.#keepAhead = keepMs > 0 && !this.#oneFrame && budget < this.#n;
     this.paint = paint;
     this.#emit = emit;
     this.size = size;
@@ -161,7 +167,7 @@ export class Controller {
     if (k === this.#whole(i)) this.#wholes += 1;
     this.#count(info);
     const have = this.#have();
-    if (this.#fillMode && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
+    if (!this.#oneFrame && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
     if (i === this.current) this.repaint();
     this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
   }
@@ -266,8 +272,9 @@ export class Controller {
   }
 
   #parts() {
+    if (this.#oneFrame) return { order: [this.current], decode: 1 };
     if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
-    const order = wantFrom(this.current, this.#n, this.#fillMode, this.#window, this.#group, this.#wantedGroups, this.#toward);
+    const order = wantFrom(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
     return { order, decode: order.length };
   }
 
@@ -308,13 +315,13 @@ export class Controller {
 
   /** The fill's frames here: the window's held. */
   #have() {
-    if (!this.#fillMode) return this.#wholes;
+    if (this.#oneFrame) return this.#wholes;
     return this.want().slice(0, this.decodeFirst).filter((k) => k === this.#whole(k % this.#n) && this.store.has(k)).length;
   }
 
   #fillSize() {
     if (this.#keepAhead) return this.#parts().decode;
-    return wantFrom(this.current, this.#n, true, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
+    return wantFrom(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
   }
 
   /** Held, or withheld and so painted as nothing. */
