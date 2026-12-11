@@ -40,6 +40,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   theory, nothing changed. Every request a run (first frame, count, rank), an ask a run of one, a jump a run ranked above
   the rest; no message ends a run, the count bounds what is committed. About 60 to 80 lines out, the ended-run
   bookkeeping with them; a wire change, so the owner's, and measured first (rule in §7.7). Its review: DK-ONE-KIND-REVIEW.
+  *Corrected 2026-12-11, DK-ONE-KIND-FIX after the review's B1 and B2:* about 120 lines out across client and server
+  (about 98 in the client), not 60 to 80; the October measurement credits the jump gain to the send window, which ranked
+  streams now play, and charges the queue a fill cost, so the expectation is a jump tie and a fill cell to check, not a
+  faster jump; the server arm exists as the lab flag `--fill-resumes-after-asks`. Its re-review: DK-ONE-KIND-FIX-REVIEW.
 * **What arrives is kept: shelved** (2026-12-11, KEEP-ARRIVALS-SHELVE, the owner's word): KEEP-ARRIVALS-BUILD (PR 518,
   `claude/keep-arrivals-build` `c71759784`) kept a late frame of an ended run that the want still names instead of fetching it
   again; on the relay it saved 2.37 MB a far jump under read-ahead and whole series on DEEP18 and LOSS, nothing elsewhere, time
