@@ -1,11 +1,11 @@
 state: done
-started: 2026-12-11 03:17 UTC
+started: 2026-12-11 03:13 UTC
 heartbeat: 2026-12-11 03:15 UTC
 by: 3zv6xGDv
 outputs: claude/tcp-ways 99ce86a44 (docs/lines/transport.md T6; docs/transport/evidence/h3-fetch.md §The TCP ways: the W 5 s line, What it decides, Reading, Fixtures and limits; docs/transport/delivery-prior-art.md §8.2 The TCP ways); docs/queue/TCP-WAYS-RUN.md Result item 4 and plain words on claude/work-ledger; no PR (none asked), nothing merged, nothing re-run, nothing run against the host
 ## Resume
 2026-12-11 03:15 UTC: done. Nothing to resume. Next: TCP-WAYS-RUN-FIX-REVIEW.
-2026-12-11 03:17 UTC: claimed.
+2026-12-11 03:13 UTC: claimed.
 ## Result
 1. **B1 closed**: every place that put WS's idle cost on the host's setting, or labelled it measured, corrected in place with a dated line, the old text struck and kept: T6 in `docs/lines/transport.md` (the clause out of the measured part, labelled *theory*); `h3-fetch.md` §The TCP ways' *What it decides* and *Reading*; `delivery-prior-art.md` §8.2's "Both TCP arms send with the host's kernel TCP"; TCP-WAYS-RUN's Result item 4 and plain words. Each now says: `tcp_slow_start_after_idle` is per network namespace and starts at 1 in a new one (Linux `tcp_sk_init()`, `TCP-WAYS-RUN-REVIEW/netns-source.txt`, *source*); WS's sender, nginx in the `web` container, ran at that default, unprinted; H2's, `--network host`, under the host's printed 1; the lever is per sender (the `web` container's `sysctls` for WS, the host's for H2), *theory*. No line points the owner at the host's setting for WS.
 2. **M1**: "tie or better" struck; now "no fill reading worse in either run, none decided in both" (C1f, C2r not decided in run 1; C1f better, C2r not decided in run 2), C0 named the cold first frame, not a fill.
