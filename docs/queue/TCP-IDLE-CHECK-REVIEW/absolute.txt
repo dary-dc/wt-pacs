@@ -1,0 +1,13 @@
+median ms of each arm, rounds kept at 0 against at 1 (no ratio to W)
+C2r   W   at 0  7075.4  at 1  6873.0  +2.9%
+C2r   WW  at 0  7062.3  at 1  6867.7  +2.8%
+C2r   WS  at 0  6837.2  at 1  6798.1  +0.6%
+C2r   H2  at 0  6715.9  at 1  6897.4  -2.6%
+C2a   W   at 0   590.5  at 1   648.2  -8.9%
+C2a   WW  at 0   665.8  at 1   614.7  +8.3%
+C2a   WS  at 0   579.0  at 1   800.1  -27.6%
+C2a   H2  at 0   631.5  at 1  1025.2  -38.4%
+C2a5  W   at 0   608.0  at 1   654.6  -7.1%
+C2a5  WW  at 0   646.6  at 1   578.6  +11.8%
+C2a5  WS  at 0   582.3  at 1  1540.5  -62.2%
+C2a5  H2  at 0   595.4  at 1  1631.8  -63.5%
