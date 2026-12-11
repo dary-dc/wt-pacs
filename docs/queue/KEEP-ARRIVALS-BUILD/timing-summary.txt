@@ -1,0 +1,9 @@
+rows 140, kept 140
+DEEP18 J1 read-ahead | P 665 ms (7) AA x1.048 | N x0.979 [0.91-1.11] (7) | band ±5.0 % | tie
+DEEP18 J1 window | P 574 ms (7) | N x1.011 [0.98-1.04] (7) | band ±5.2 % | tie
+DEEP18 J3 read-ahead | P 454 ms (7) AA x0.961 | N x0.972 [0.88-1.12] (7) | band ±6.6 % | tie
+DEEP18 J3 window | P 1251 ms (7) | N x0.997 [0.99-1.01] (7) | band ±5.0 % | tie
+LOSS J1 read-ahead | P 652 ms (7) AA x0.993 | N x1.226 [0.94-1.75] (7) | band ±5.0 % | WORSE
+LOSS J1 window | P 714 ms (7) | N x1.286 [0.70-1.73] (7) | band ±5.0 % | WORSE
+LOSS J3 read-ahead | P 449 ms (7) AA x0.969 | N x0.945 [0.85-1.15] (7) | band ±6.7 % | tie
+LOSS J3 window | P 1276 ms (7) | N x1.144 [0.73-1.28] (7) | band ±5.0 % | WORSE
