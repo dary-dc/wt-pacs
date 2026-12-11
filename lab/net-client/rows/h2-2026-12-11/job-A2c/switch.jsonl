@@ -1,0 +1,10 @@
+{"segment": 0, "profile": "clean-40", "block": 0, "kind": "cubic", "start": 1797019583083, "end": 1797019843083, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "clean-40", "block": 1, "kind": "bbr", "start": 1797019849049, "end": 1797020109049, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "clean-40", "block": 2, "kind": "stock", "start": 1797020115451, "end": 1797020375452, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "clean-40", "block": 3, "kind": "stock", "start": 1797020381671, "end": 1797020641671, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "clean-40", "block": 4, "kind": "bbr", "start": 1797020647565, "end": 1797020907565, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "clean-40", "block": 5, "kind": "cubic", "start": 1797020913368, "end": 1797021173368, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "far-40", "block": 0, "kind": "cubic", "start": 1797021419281, "end": 1797021569281, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "far-40", "block": 1, "kind": "bbr", "start": 1797021574279, "end": 1797021724279, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "far-40", "block": 2, "kind": "bbr", "start": 1797021729690, "end": 1797021879690, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "far-40", "block": 3, "kind": "cubic", "start": 1797021884978, "end": 1797022034978, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
