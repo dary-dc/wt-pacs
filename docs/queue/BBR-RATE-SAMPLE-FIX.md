@@ -1,9 +1,12 @@
-state: started
+state: done
 started: 2026-12-11 20:20 UTC
-heartbeat: 2026-12-11 20:37 UTC
+heartbeat: 2026-12-11 20:52 UTC
 by: wjXGbiBP
-outputs: claude/bbr-rate-sample 1673d111b (departures (4), (5) named, the claims scoped, m2, m3; run.mjs AR2, trace.mjs takenFirst250, verdict.py --rate2 and tests), feee47343 (AR2: the patch with `<`, three tests, lab/bbr-filter/mutants-rate2.txt); docs/queue/BBR-RATE-SAMPLE.md M1 and B1 corrected in place
+outputs: claude/bbr-rate-sample 1673d111b (departures (4), (5) named in bbr-cost.md §9, the claims scoped to the patch, its cause labelled; m2, m3; run.mjs AR2, trace.mjs takenFirst250, verdict.py --rate2, their tests), feee47343 (AR2: the patch with `<`, three crate tests; mutants-rate2.txt), 781610c5d and d776e18c2 (rows-rate2-1211.jsonl, banners-rate2-1211.json, verdict-rate2-1211.txt), 72beb0d84 (bbr-cost.md §9.1, docs/lines/transport.md); claude/work-ledger docs/queue/BBR-RATE-SAMPLE.md (M1, B1 corrected in place); no PR (none named), nothing merged or adopted
 ## Resume
+2026-12-11 20:52 UTC: done. `scripts/gate.sh --quick` GATE OK (871 s) on 72beb0d84 (skipped, each named by the gate: the DICOM
+ingest and its checks, the decoders' rebuild and absence checks, the audit, the fetch's rate test, the namespace test, the native
+decode, painter and window, the stacks end to end, Firefox and the cross-codec arm, nginx). Nothing to resume.
 2026-12-11 20:37 UTC: run done (60 visits, 0 errors, 2 VOID), verdict "the start cost stays"; pushed d776e18c2 (rows, verdict),
 72beb0d84 (bbr-cost.md §9.1, the transport line). `scripts/gate.sh --quick` running on /home/user/brs (after
 client/transport/wasm/build.sh, fetch_openjph.sh, fetch_xxh3.sh, pip install xxhash). Next: the gate's outcome, the Result,
@@ -25,6 +28,36 @@ Next: push the corrections and AR2 to claude/bbr-rate-sample; build AR2's server
 (`git worktree add /home/user/rs/srv2 <head>; git -C /home/user/rs/srv2 apply lab/ranked-deep-cause/log.patch;
 CARGO_TARGET_DIR=/home/user/rs/tgt2 cargo build --release -p series-server --features lab-levers,telemetry,lab-classify`);
 then the run (command in §The rule).
+
+## Result
+
+1. **Corrected in place, dated** (`claude/bbr-rate-sample` 1673d111b; `BBR-RATE-SAMPLE.md`): B1, departure (4) named in bbr-cost.md
+   §9 (the shared snapshot dropped at the first ACK frame), the measured cost scoped to the patch (436801597) in §9, the line doc
+   and the status file, its "because" labelled theory and one of two candidates; M1 (JIT J1's jump AR 1.13× C); m2 (AR's blown JIT
+   visit void, no over-reading; JIT's 1 MB bar at its floor); m3 (the limits' list closes with (4), (5)); n1 (departure (5)).
+2. **m1**: tests for the review's R3 and R7 survivors (a loss's restart; app-limited not offered), each failing on its mutant.
+3. **AR2 built** (feee47343): `<` for `<=` in `end_acks`, a test that a later frame of a shared instant samples, failing on `<=`.
+4. **Run** (rule committed 20:24 UTC, before the first row 20:30; 60 visits, 0 errors, 2 `VOID`; firm differences held): AR2 made
+   69 and 65.5 new samples in the first 250 ms (LOSS, DEEP18) against AR's 28 and 25.5 (**measured**), the mechanism moved.
+5. **Verdict by the rule: the start cost stays.** AR2 ties AR on all six start readings (ratios 0.986-1.019) and costs on all six
+   against the release (first picture ×1.07-1.09, exact frame ×1.07-1.13; AR on five). Departure (4) does not carry the cost;
+   AR2 is not the sample fix to carry. Both keep the estimate at 1.01-1.03× the link at the median visit, none blown (AB 4/10 on LOSS).
+   Predictions: H-§9 (expected) held on the cost, its 250 ms band missed on DEEP18 (0.90×); H-B1 held on the samples, failed on time.
+6. **Fixtures and limits**: `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume); the userspace relay's LOSS and DEEP18, cells J1 and X
+   only (JIT, J3, K not run); 5 rounds, 4-5 kept visits a reading; no AA arm (floor 30 ms or 5 %; the earlier run's AA/AB first
+   picture 0.985-1.021 on these cells, derived); two binaries differing in the off-by-default patch; one 4-vCPU container
+   (servers and browser on 0-2, relay on 3), headless Chromium, software decode, the `telemetry` build; no host, phone or real link.
+7. Owner decision: none. Next candidate (theory, not queued): a start that does not wait on the estimate (§9).
+
+**For the owner, in plain words**: the review found the patch skipped some speed readings: quinn sends packets in bunches with one
+timestamp, and when a bunch's acknowledgements came back in several messages, the patch read only the first. I fixed that (one
+comparison) and timed it against the release and the old patch on the lossy and the deep-queue links. The fix works as intended,
+it now takes about two and a half times as many readings in a connection's first quarter second, but the first picture and the
+lossless frame are still 7-13 % (about 0.1 s) slower than the release, exactly as slow as with the old patch. So the skipped
+readings were not the reason. The remaining explanation is the original one: the release's wrong, too-high early reading happens
+to let a fresh connection send a bigger first burst, and a correct reading, however many it takes, does not. That is still a
+theory. Both patches keep the speed reading within a few percent of the real link and stop the data floods; neither is ready to
+adopt, and the next thing to try is a start that does not wait for the reading.
 
 ## The rule (written 2026-12-11 20:24 UTC, before any row)
 
