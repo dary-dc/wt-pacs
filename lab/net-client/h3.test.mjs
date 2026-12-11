@@ -1,6 +1,7 @@
 // node lab/net-client/h3.test.mjs — the HTTP/3 comparison's void rules and readings (h3-cells.mjs) and its net-log reader
 // (netlog.mjs): docs/transport/delivery-prior-art.md §8.1, B2, m-a, m-b, m-c; §8.2's TCP ways (T0-T2).
-import { ARMS, H_ARMS, K3_PROFILES, SHAPE, arrivals, cellRuns, coldReading, framesVoid, hashes, mp4Parts, rangeParts, reading,
+import http from "node:http";
+import { ARMS, H_ARMS, K3_PROFILES, SHAPE, arrivals, cellRuns, coldReading, framesVoid, freshJson, hashes, mp4Parts, rangeParts, reading,
   resourcesVoid } from "./h3-cells.mjs";
 import { elementVoid, fileEnd, h2Windows, requests } from "./netlog.mjs";
 
@@ -116,6 +117,22 @@ const h2log = {
 const w2 = h2Windows(h2log);
 check(w2.initialWindow === 6291456 && w2.recvWindow === 15728640 && w2.settings.length === 2, "h2Windows: SETTINGS_INITIAL_WINDOW_SIZE and the largest window");
 check(h2Windows({ ...h2log, events: [] }).initialWindow === null, "h2Windows: none sent reads null, never a default");
+
+// SC3: segment.json polled on a connection of its own each time, so no harness socket outlives a controller switch.
+{
+  let connections = 0;
+  const server = http.createServer((req, res) => res.writeHead(req.url === "/s" ? 200 : 404).end(req.url === "/s" ? '{"kind":"bbr"}' : '{"kind":"stale"}'));
+  server.on("connection", () => connections++);
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const at = (p) => `http://127.0.0.1:${server.address().port}${p}`;
+  const first = await freshJson(at("/s"), http.get);
+  const second = await freshJson(at("/s"), http.get);
+  const missing = await freshJson(at("/none"), http.get);
+  server.closeAllConnections();
+  server.close();
+  check(first?.kind === "bbr" && second?.kind === "bbr" && missing === null, "freshJson: the body parsed, null on a 404");
+  check(connections === 3, `freshJson: one connection a request, never kept alive (${connections})`);
+}
 
 console.log(failed ? `${failed} failing` : "h3 cells and net log: every claim holds");
 process.exit(failed ? 1 : 0);
