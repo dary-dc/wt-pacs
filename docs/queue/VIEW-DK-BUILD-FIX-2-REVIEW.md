@@ -1,7 +1,10 @@
 state: started
 started: 2026-12-11 06:40 UTC
-heartbeat: 2026-12-11 06:40 UTC
+heartbeat: 2026-12-11 06:50 UTC
 by: KsKwXr4y
 outputs: (none yet)
 ## Resume
+2026-12-11 06:50 UTC: read the fix (11f18a5e0: index.html's `presets.js` modulepreload moved after `head.js`'s script, one pointer comment; client/README.md §The viewer, *Opening*), 61cbd81f3 and 5c8ba561a (lab/window-v0/jump.mjs TREES= and REQUESTS=1, jump-summary.mjs any arm), 0eac28ad4 (docs/lines/client.md). Nothing in client/ changed but index.html (3 lines) and the README. Worktrees /home/user/t/P (claude/release-v0 62a084283) and /home/user/t/N (claude/view-dk-build 0eac28ad4). Building the rig (dev cert, series-server and pack-series in release, the transport WASM, ingest tools, dbts_b1). Next: the run below, then the gate on the merged tree, then the merge.
+
+**The rule, written before any run.** Cell J3 of lab/window-v0/jump.mjs (the page opened, frame 20 asked 2 s after the decode part fills), arms P (claude/release-v0 62a084283), AA (P again) and N (claude/view-dk-build 0eac28ad4, its default preset, window), interleaved by lab/order.mjs, 15 rounds, the relay's LTE form, `dbts_b1-q8-g1`, with nothing else loading this container (the gate runs after). The metric is firstShown, median and bootstrap 95 % interval of the ratio to P, the tolerance the summary's noise rule (the larger of 30 ms, 5 % and |AA/P - 1|). N inside the band: B2 closed, independently repeated. N outside it on the worse side: B2 open, a blocker, not merged. REQUESTS=1 kept, so `head.js`'s end in P and N is read as the cause check (equal within a round trip, or the cause named is not what moved). fillMs and jumpMs read as secondary: worse outside the band is a finding.
 2026-12-11 06:40 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; H2-ARM-RUN's needs not met (RANKED-LEVERS' adoption, the profiles not installed, HOST-LOCK held by HOST-OUTAGE-LONG); HOST-OUTAGE-LONG-REVIEW waits on a running row. docs/queue-client-2026-12-09.md: this row first due; this session wrote none of VIEW-DK-BUILD, its reviews or its fixes). Next: read docs/queue/VIEW-DK-BUILD-FIX-2.md and its folder, the fix 11f18a5e0 and claude/view-dk-build since 33a8fe67e; write the rule; re-run J3 interleaved (release, A/A, the branch); the gate on the merged tree; merge into claude/release-v0 if no blocker.
