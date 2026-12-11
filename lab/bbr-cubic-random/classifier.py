@@ -2,8 +2,9 @@
 """BBR-CUBIC-RANDOM step 1: the classifier's errors on LOSS, DEEP18 and JIT20 at RFC 9406's q*, by the rule in
 docs/transport/bbr-cost.md §BBR-CUBIC-RANDOM. Rows from lab/loss-class/run.py; its attribution and unit, unchanged.
 
-    python3 lab/bbr-cubic-random/classifier.py rows.jsonl [--mutate truth]
+    python3 lab/bbr-cubic-random/classifier.py rows/classifier-1211.jsonl.gz [--mutate truth]
 """
+import gzip
 import json
 import os
 import statistics
@@ -45,5 +46,5 @@ def read(rows):
 
 
 if __name__ == "__main__":
-    rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+    rows = [json.loads(l) for l in (gzip.open if sys.argv[1].endswith(".gz") else open)(sys.argv[1], "rt") if l.strip()]
     print(read(mutate(rows, "truth") if "--mutate" in sys.argv else rows))
