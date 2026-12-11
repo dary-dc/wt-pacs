@@ -1,6 +1,6 @@
 State: rule committed, nothing run
 started: 2026-12-11T12:50Z
-heartbeat: 2026-12-11T12:50Z
+heartbeat: 2026-12-11T13:04Z
 by: local session t-wrk (the coordinator's brief of 12-11 ~12:40)
 outputs: this file; docs/phone-rows/raw/2026-12-11/sitting-ranked/ (rows, setup checks, the sitting's record, its tools) as each cell lands
 ## Resume
@@ -107,6 +107,22 @@ page from the laptop over USB (`adb reverse`), so only the sessions cross the ca
    with one line; the coordinator told.
 
 ## Setup
+
+* **The kit's tree** (12:46-12:48): `$R/wt-ranked-sitting`, `54d92c0b6` with `claude/device-round-mobile` `d4a2bc21d` merged
+  (`aa8510d3d`; one conflict, `docs/lines/client.md`, taken as 54d92c0b6's; nothing of `client/`, `server/`, `common/`
+  changed). The kit's tests pass there: `release_round_test`, `survival_test`, `release_read_test` (Python), 18 Node tests.
+* **The dry run** (`release_round.sh dry mobile`, 12:53-13:04; its stand-in server built from this tree, so arm A's, behind
+  the kit's LTE-like relay, headless Chromium in Playwright's image): both warm-ups and 7 of 7 pairs ok (D 3, T 2, J 2), no
+  failed open. B's server against this client is first met at step 4. The first try (12:48) stopped silently at the dev
+  certificate: the stand-in path does not set `OPENSSL=` as the real path does, and the laptop has no `openssl`; run again with
+  it set. The kit runs its cells in its own priority order (D, T, J), whatever `--cells` lists.
+* **The reader** (`tools/ranked_read.py`) run on the dry run's rows copied into all four blocks: every measure a tie, as
+  identical rows must give.
+* **Images**: `ghcr.io/dary-dc/wt-pacs-server:<commit>-stats` exists for both arms (the registry answered 200 for both).
+* **Banners**: both commits print `transport=congestion=<…>` at start when the controller is not plain cubic (B
+  `cubic-restart`, A `bbr`, their defaults); neither prints its stream mode, which is the commit's (B one shared stream, A
+  ranked streams only).
+* **The owner's part**, plain text: `/home/dardev/phone-round-2026-12/ranked-sitting-owner.txt` (not in the repository).
 
 ## Cells
 
