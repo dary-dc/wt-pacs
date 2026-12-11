@@ -100,6 +100,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   completed, 15 of 15 frames, no failure but "asked again", the fill back 9.0-9.7 s after the link at 60 s and 14.0-34.0 s
   at 300 s; by the protocol's rule both lengths **hold**. Seen beside it, not judged: 2 of 148 uncut visits of the westus3
   run never ended in 600 s, their server sessions at about 37 kB/s with a congestion window near 7.5 KB from the start.
+  *Reviewed 2026-12-11* (HOST-OUTAGE-LONG-REVIEW, blind): rows and verdict reproduced, no blocker. *Derived*: the 60 s
+  resume opened 0.8-1.0 s after the link with 7 packets lost in its first second and a 15.6 KB window, the same sign as the
+  two crawling sessions; of 226 sessions seen from their first second only these five lost 5 or more there.
 
 * **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
   `claude/host-server-stats` merged; reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5` and deployed with `stats` on the lab host 2026-12-09): `lab/host/arms.sh` switches two or three
