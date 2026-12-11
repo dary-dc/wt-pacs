@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 from statistics import median
 
-# block order: B1, A1, A2, B2 for the mobile cells; A1, B1, B2, A2 for survival
-MOBILE = ["m1-B", "m2-A", "m3-A", "m4-B"]
+# blocks: a mobile cell's <cell><k>-<arm> (B, A, A, B), survival's s<k>-<arm> (A, B, B, A)
+MOBILE = [f"{c}{k}-{arm}" for c in "JDT" for k, arm in zip("1234", "BAAB")]
 SURVIVAL = ["s1-A", "s2-B", "s3-B", "s4-A"]
 # last night's spread (cellular sitting, six opens): the larger of 1 - min/median and max/median - 1
 NOISE = {("T", "webtransport", "fill of the window, ms"): 0.07, ("T", "webtransport", "first picture, ms"): 0.13,
