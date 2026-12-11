@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-11 02:22 UTC
 heartbeat: 2026-12-11 02:25 UTC
 by: PrhhbT3J
-outputs: this file; docs/queue/TCP-WAYS-RUN-REVIEW/ (rederive.py, rederived.txt, medians.txt, netns-source.txt) on claude/work-ledger; fix rows TCP-WAYS-RUN-FIX and -FIX-REVIEW appended to docs/queue-2026-12-09.md. Reviewed: claude/tcp-ways 7bb556e13 (its last three commits), docs/queue/TCP-WAYS-RUN.md, lab-host/results 20261211-0030-tcpw-deploy, -0031-tcpw-run1, -0101-tcpw-run2, -0142-tcpw-back, net-check runs 48682437276 and 48689019617. Nothing changed on the reviewed branch, nothing run against the host.
+outputs: this file; claude/tcp-ways 426558a30 (docs/lines/transport.md T6, one clause); docs/queue/TCP-WAYS-RUN-REVIEW/ (rederive.py, rederived.txt, medians.txt, netns-source.txt) on claude/work-ledger; fix rows TCP-WAYS-RUN-FIX and -FIX-REVIEW appended to docs/queue-2026-12-09.md. Reviewed: claude/tcp-ways 7bb556e13 (its last three commits), docs/queue/TCP-WAYS-RUN.md, lab-host/results 20261211-0030-tcpw-deploy, -0031-tcpw-run1, -0101-tcpw-run2, -0142-tcpw-back, net-check runs 48682437276 and 48689019617. Nothing changed on the reviewed branch, nothing run against the host.
 ## Resume
+2026-12-11 02:25 UTC: done. Nothing to resume. Next: TCP-WAYS-RUN-FIX, then its review.
 2026-12-11 02:25 UTC: findings written, fix rows appended. Next: one line on claude/tcp-ways docs/lines/transport.md, state done, DONE.log.
 2026-12-11 02:27 UTC: verdicts re-derived blind (rederive.py, written from §8.1's rule): every median, interval, floor and verdict equal to the run's Result item 2 and h3_read.py's output. Next: rows against the workflow logs, host settings from the job results, the evidence text and predictions table.
 2026-12-11 02:22 UTC: claimed.
