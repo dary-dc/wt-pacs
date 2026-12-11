@@ -29,6 +29,12 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **What arrives is kept** (2026-12-11, KEEP-ARRIVALS-BUILD, `claude/keep-arrivals-build` from `claude/release-v0` `54d92c0b6`, not
+  merged; its review next): a frame outside the session's fill now reaches the fill's callback with `owed` false (TS and WASM,
+  `docs/CLIENTS.md` §Fills are pushed) and the downloader keeps a late frame of an ended run coded when the want still names it
+  (`keepLate`). Measured on the relay before and after (`dbts_b1-q8-g8`, 3 rounds, presets interleaved;
+  `claude/work-ledger:docs/queue/KEEP-ARRIVALS-BUILD/`): a far jump under read-ahead or whole series threw away 5 frames, 2.37 MB,
+  on DEEP18 and LOSS and fetched them again; after, none. `docs/client/evidence/cache-plan.md` §11.1 path 3 closed.
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
   gate green on the merged tree. Left out: `claude/api-v0-candidates` (its second review's B2, the name `first`, waits for the owner);

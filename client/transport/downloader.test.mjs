@@ -1447,11 +1447,11 @@ async function aLateFrameTheWantNamesIsReadNotAsked() {
 if (built) await aLateFrameTheWantNamesIsReadNotAsked();
 
 /**
- * Test L2: a frame the session owes no fill, the keep part's run ended under it, still reaches the downloader and is
+ * Test L2: under read-ahead, a frame the session owes no fill, the keep part's run ended under it, still reaches the downloader and is
  * kept ahead, so the keep part does not ask it again. Mutant: the fill's callback ignores a frame not owed.
  */
-async function aFrameNoFillOwesIsStillKept() {
-  const { w } = await keepAheadWorld("late-unowed");
+async function aFrameNoFillOwesIsStillKept(keepMs = 10_000) {
+  const { w } = await keepAheadWorld(`late-unowed-${keepMs}`, standInRoot(), { keepMs });
   clock += 100;
   w.onFill(frame(10), false);
   await tick();
@@ -1460,6 +1460,8 @@ async function aFrameNoFillOwesIsStillKept() {
   performance.now = realNow;
 }
 if (built) await aFrameNoFillOwesIsStillKept();
+/** Test L3: the same under the whole series preset. */
+if (built) await aFrameNoFillOwesIsStillKept(Infinity);
 
 /**
  * Test K4: a kept frame whose decode fails leaves the cache and is asked of the wire once; failing again, it fails by

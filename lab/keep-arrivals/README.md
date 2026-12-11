@@ -1,8 +1,8 @@
 # Keep arrivals: the reading
 
-KEEP-ARRIVALS-BUILD's first step (`docs/queue-client-2026-12-09.md`): how often a jump throws arrivals away, and how many
+KEEP-ARRIVALS-BUILD's first step (`claude/work-ledger:docs/queue-client-2026-12-09.md`): how often a jump throws arrivals away, and how many
 bytes are asked again, per data usage preset and relay form. The rule and the result are in the row's status file on
-`claude/work-ledger` (`docs/queue/KEEP-ARRIVALS-BUILD.md`).
+`claude/work-ledger` (`claude/work-ledger:docs/queue/KEEP-ARRIVALS-BUILD.md`).
 
 * `count.patch`: counters only, for a scratch copy of the tree, never the product: every frame the session delivers (to a
   waiter, the fill owing it or not, or no one) and what the downloader's `landed` does with it, into the worker's
