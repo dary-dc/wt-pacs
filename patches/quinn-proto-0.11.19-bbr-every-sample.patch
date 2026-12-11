@@ -31,7 +31,7 @@
              self.max_filter.update_max(round, bandwidth);
          }
      }
-@@ -99,3 +111,54 @@ impl Display for BandwidthEstimation {
+@@ -99,3 +111,60 @@ impl Display for BandwidthEstimation {
          )
      }
  }
@@ -41,22 +41,22 @@
 +    use super::*;
 +
 +    /// One sample of `bytes / gap` for both halves, in `round`; returns the instant after it.
-+    fn sample(e: &mut BandwidthEstimation, at: Instant, gap_us: u64, bytes: u64, round: u64) -> Instant {
++    fn sample(e: &mut BandwidthEstimation, at: Instant, gap_us: u64, bytes: u64, round: u64, app_limited: bool) -> Instant {
 +        let gap = Duration::from_micros(gap_us);
 +        e.on_sent(at, bytes);
 +        e.on_sent(at + gap, bytes);
-+        e.on_ack(at + 2 * gap, at, bytes, round, false);
-+        e.on_ack(at + 3 * gap, at + gap, bytes, round, false);
-+        e.end_acks(round, false);
++        e.on_ack(at + 2 * gap, at, bytes, round, app_limited);
++        e.on_ack(at + 3 * gap, at + gap, bytes, round, app_limited);
++        e.end_acks(round, app_limited);
 +        at + 4 * gap
 +    }
 +
-+    fn high_then_twelve_low_rounds(every_sample: bool) -> u64 {
++    fn high_then_twelve_low_rounds(every_sample: bool, app_limited: bool) -> u64 {
 +        let mut e = BandwidthEstimation::new(every_sample);
-+        let mut at = sample(&mut e, Instant::now(), 100, 10_000, 0);
++        let mut at = sample(&mut e, Instant::now(), 100, 10_000, 0, false);
 +        assert_eq!(e.get_estimate(), 100_000_000);
 +        for round in 1..=12 {
-+            at = sample(&mut e, at, 1_000, 2_500, round);
++            at = sample(&mut e, at, 1_000, 2_500, round, app_limited);
 +        }
 +        e.get_estimate()
 +    }
@@ -64,13 +64,19 @@
 +    /// The claim of the patch: a sample above the link leaves the filter once its ten rounds pass.
 +    #[test]
 +    fn a_high_sample_expires_after_its_window_when_every_sample_is_offered() {
-+        assert_eq!(high_then_twelve_low_rounds(true), 2_500_000);
++        assert_eq!(high_then_twelve_low_rounds(true, false), 2_500_000);
++    }
++
++    /// BBRv1's other half: a low app-limited sample says nothing of the path, so it never displaces a higher one.
++    #[test]
++    fn a_low_app_limited_sample_is_not_offered() {
++        assert_eq!(high_then_twelve_low_rounds(true, true), 100_000_000);
 +    }
 +
 +    /// Upstream's behaviour, kept by default: a sample is offered only above the maximum, so none expires.
 +    #[test]
 +    fn by_default_a_high_sample_never_expires() {
-+        assert_eq!(high_then_twelve_low_rounds(false), 100_000_000);
++        assert_eq!(high_then_twelve_low_rounds(false, false), 100_000_000);
 +    }
 +
 +    /// The acknowledgements after an ACK frame's first share its instant and make no sample: offering
@@ -78,7 +84,7 @@
 +    #[test]
 +    fn a_zero_sample_is_not_offered() {
 +        let mut e = BandwidthEstimation::new(true);
-+        let at = sample(&mut e, Instant::now(), 1_000, 2_500, 0);
++        let at = sample(&mut e, Instant::now(), 1_000, 2_500, 0, false);
 +        for round in 1..=12 {
 +            e.on_ack(at, at, 1_200, round, false);
 +            e.on_ack(at, at, 1_200, round, false);
