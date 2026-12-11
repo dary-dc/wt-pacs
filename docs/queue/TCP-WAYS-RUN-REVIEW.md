@@ -6,7 +6,7 @@ outputs: this file; claude/tcp-ways 426558a30 (docs/lines/transport.md T6, one c
 ## Resume
 2026-12-11 02:25 UTC: done. Nothing to resume. Next: TCP-WAYS-RUN-FIX, then its review.
 2026-12-11 02:25 UTC: findings written, fix rows appended. Next: one line on claude/tcp-ways docs/lines/transport.md, state done, DONE.log.
-2026-12-11 02:27 UTC: verdicts re-derived blind (rederive.py, written from §8.1's rule): every median, interval, floor and verdict equal to the run's Result item 2 and h3_read.py's output. Next: rows against the workflow logs, host settings from the job results, the evidence text and predictions table.
+2026-12-11 02:23 UTC: verdicts re-derived blind (rederive.py, written from §8.1's rule): every median, interval, floor and verdict equal to the run's Result item 2 and h3_read.py's output. Next: rows against the workflow logs, host settings from the job results, the evidence text and predictions table.
 2026-12-11 02:22 UTC: claimed.
 ## Findings
 
