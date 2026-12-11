@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 03:14 UTC
-heartbeat: 2026-12-11 03:20 UTC
+heartbeat: 2026-12-11 03:25 UTC
 by: XrmdXA5J
-outputs: claude/decode-fail-ranked ff24583fe (from claude/frame-size-scale f4590fb47)
+outputs: claude/decode-fail-ranked 62db037ba (fix, test, docs/adr/stream-shape.md §Decode failures under ranked streams, docs/lines/release.md) (from claude/frame-size-scale f4590fb47)
 ## Resume
+2026-12-11 03:25 UTC: rig built (servers, ingest tools, fixtures dbts_b1 and dbts_b1-q8-g8 in /home/user/demo-series, dev cert in rdc and copied to rdc0). Running `RUNS=5 bash /home/user/dfr/run.sh` (driver: arm AB, LONG, J1+J3, rdc0 = cause on and rdc = cause off, alternating first; rows to /home/user/rdc/lab/decode-fail-ranked/rows-{on,off}.jsonl). A resume rebuilds by the earlier line and reruns with FIRST= the next round. Then: count failures per tree, commit rows and the driver to claude/decode-fail-ranked, the ADR's intervention paragraph, state done.
 2026-12-11 03:20 UTC: rows read (C1 fits all 14: below, §Readings); reproduced in `client/transport/downloader.test.mjs` (`aFrameOvertakenWhenTheRunEndsStillDecodes`), fixed in `forgetEnded` (`waitedOn`), three mutants fail it; pushed `claude/decode-fail-ranked` ff24583fe. Now building the relay rig for the browser intervention: worktrees /home/user/rdc (the fix) and /home/user/rdc0 (f4590fb47, no fix), servers A = 83d56fb8c + log.patch in /home/user/tgt-a and P = d5def12b7 + log.patch in /home/user/tgt-p, ingest tools in /home/user/rdc/ingest/.build (`bash /home/user/dfr/build.sh`); then fixtures dbts_b1 and dbts_b1-q8-g8 into /home/user/demo-series (scripts/demo-series.sh's ingest()), dev cert, then arm AB on LONG J1,J3 with TREE=rdc0 (cause on) against TREE=rdc (cause off), interleaved. A resume re-runs the build script (cargo is incremental) and continues.
 2026-12-11 03:15 UTC: theory written (below), before any row was read but one failing row of rows-1211.jsonl (its error text and written list, seen while locating the rows). Next: every failing visit read against it; then a deterministic reproduction in client/transport/downloader.test.mjs (ranked order on the stand-in transport), the intervention, the fix on claude/decode-fail-ranked from claude/frame-size-scale (release-asks-first line).
 2026-12-11 03:14 UTC: claimed. Next: the failing visits' rows and logs (RANKED-LEVERS-REVIEW, HOST-ASK-QUEUE-L, FRAME-SIZE-SCALE), theory written first.
