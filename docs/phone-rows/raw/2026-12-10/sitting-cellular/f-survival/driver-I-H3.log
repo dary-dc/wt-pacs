@@ -1,0 +1,15 @@
+02:21:05 start I,H3
+phone: 12 runs to go
+  I run 1 10 s: owed True, noticed None ms, back 15725 ms, withheld 0, fill completed
+  I run 2 60 s: owed True, noticed None ms, back 65769 ms, withheld 0, fill completed
+  I run 3 300 s: owed True, noticed None ms, back 305262 ms, withheld 0, fill completed
+  I run 4 10 s: owed True, noticed None ms, back 15672 ms, withheld 0, fill completed
+  I run 5 60 s: owed True, noticed None ms, back 65895 ms, withheld 0, fill completed
+  I run 6 300 s: owed True, noticed None ms, back 306437 ms, withheld 0, fill completed
+  I run 7 10 s: owed True, noticed None ms, back 15655 ms, withheld 0, fill completed
+  I run 8 60 s: owed True, noticed None ms, back 65831 ms, withheld 0, fill completed
+  I run 9 300 s: owed True, noticed None ms, back 305576 ms, withheld 0, fill completed
+  H3 run 1: owed True, noticed 2296 ms, back None ms, withheld 0, fill completed
+  H3 run 2: owed True, noticed 2095 ms, back None ms, withheld 0, fill completed
+  H3 run 3: owed True, noticed 2151 ms, back None ms, withheld 0, fill completed
+02:47:27 exit 0

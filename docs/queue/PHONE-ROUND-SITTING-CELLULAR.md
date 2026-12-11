@@ -1,15 +1,15 @@
 State: done
 started: 2026-12-10T20:06Z
-heartbeat: 2026-12-10T23:40Z
+heartbeat: 2026-12-11T02:52Z
 outputs: claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/ (b-T-D, c-J, d-H1-H2, e-migration, f-survival); the sitting's tools in docs/phone-rows/raw/2026-12-10/tools/
 ## Resume
 The cellular sitting of `docs/phone-rows/run-card-2026-12.md` (§The cellular sitting, steps a to e, then f as time and data
 allow), started from `docs/queue/PHONE-ROUND-RESUME.md`. Data only: no decision, no row's state changed here. Named
 `-CELLULAR`, not `-4`: the card's sitting 4 (cells 7–12) is another sitting, not run.
 
-**Where it stands**: **done**, 23:40. Steps a to e whole (b and e each on a second try, named below); f: O and O-press
-whole; L stopped after its first run and left whole; I and H3 not run (the phone stayed locked to 23:30, the owner
-busy). The host's server put back as its deploy has it, the sitting's `/tmp` files removed, `lab-host/jobs` the same head
+**Where it stands**: **done**, 12-11 02:52. Steps a to e whole (b and e each on a second try, named below); f: O,
+O-press, I and H3 whole (I and H3 in a second part, 12-11 02:20–02:52); L stopped after its first run and left whole.
+First part ended 23:40 (the phone stayed locked to 23:30, the owner busy). The host's server put back as its deploy has it, the sitting's `/tmp` files removed, `lab-host/jobs` the same head
 at the end as at the start (`50a8d428d`, no runner job during the sitting); HOST-LOCK freed. The phone's settings put back
 from the before file, `adb` port maps removed. Nothing decided here: the data only.
 
@@ -58,14 +58,17 @@ from the before file, `adb` port maps removed. Nothing decided here: the data on
 | f: survival O, 6 runs (outages 60, 10, 300, 300, 10, 60 s) | 22:02:03 | 22:18:15 (run 6's row) | `5c98c4978` | `docs/phone-rows/raw/2026-12-10/sitting-cellular/f-survival/` (`rows.jsonl` the whole OUT, H1 and H2 included; `runs.txt` each f run's own fields) | ≤ 33 / 31.5 (22:05, the last watcher line before) | charger, DND; the driver sets the radios a run | no: 6 runs, every one owed at t0, 0 withheld, every fill completed |
 | f: survival O-press, 6 runs (the same outages, a press at 1 s) | 22:18:15 | 22:32:41 | `5c98c4978` | `f-survival/` (as O) | ≤ 33 / 32.2 | as O | no: 6 runs, every one owed at t0, 0 withheld, every fill completed (`fillMs` 1.6–1.7 s, before each outage began) |
 | f: survival L, stopped after run 1 of 6 | 22:32:47 | 22:34:30 | `5c98c4978` | `f-survival/` (`rows.jsonl`: L run 1 only; `L-lock-states.log`, with `tools/l-prompt.sh`: the phone's wakefulness and keyguard each second, and the owner's prompts) | ≤ 33 | as O; the owner to unlock at each wake (the secure lock kept: setting it to none deletes the phone's fingerprints and face, Samsung's own warning) | **yes, whole, in a later sitting**: run 1 (10 s) wrote its row with the keyguard still up (woken 22:33:10, not unlocked before its fill completed); run 2 locked again at 22:33:40 with no unlock between, so it opened under the keyguard, not as the cell registers; the owner then had no time, and the driver was stopped (SIGINT, 22:34:30) before run 2 wrote a row. Cell L is not run here; run 1's row is kept and named, not counted. A later L wants the owner free for ~30 min, an unlock within seconds of each wake (the next run starts ~15 s after a run's row) |
-| I and H3 | — | — | | | | | **not run**: armed at 22:36 to start at one unlock; the phone stayed locked to 23:30 (the owner busy), so the sitting ended; left whole to a later sitting |
+| I and H3, first part | — | — | | | | | not run then: armed at 22:36 to start at one unlock; the phone stayed locked to 23:30 (the owner busy), so the first part ended; run in the second part, below |
 | the end | 23:30 | 23:40 | | | 30.3 (23:05) | | the host: server recreated as the deploy (`--bind`, `--websocket`, no `--allow-origin`), healthy, the three series' metadata 200; `/tmp/series-server-telemetry`, `path.jsonl`, `dbts_b1-level.*`, `compose.sitting.yml` removed; `dbts_b1-level` stays installed in the studies (the kit's drivers need it). `lab-host/jobs` `50a8d428d` at start and end. The phone: brightness auto (152), `stay_on` 0, timeout 30000, `low_power` 1, DND off, data 1, Wi-Fi 1, checked after |
+| I and H3, second part: the host held again 02:20 (freed by TCP-WAYS-RUN at 02:01), the same `--allow-origin` override (the server's image now `a8918316f…`, as TCP-WAYS-RUN left it; only the arguments changed), the phone unlocked by the owner on plugging in and kept awake | 02:20 | 02:21 | | | | | settings before in `$R/phone-settings-before-cellular-2.txt`; `lab-host/jobs` `0ede18b06` at start and end |
+| f: survival I, 9 runs (idle 10, 60, 300 s × 3, then a press and a far jump) | 02:21:05 | 02:43:23 | `5c98c4978` | `f-survival/` (`rows.jsonl` the whole OUT; `runs.txt`; `driver-I-H3.log`, `watch-I-H3.log`) | 31.0 / ~33 | charger, DND, power saving off; start on cellular (the driver) | no: 9 runs, every one owed at t0, 0 withheld, every fill completed (`fillMs` 1.6–2.0 s, before each idle ended) |
+| f: survival H3, 3 runs (four handovers at 0, 20, 40, 60 s) | 02:43:23 | 02:47:27 | `5c98c4978` | as I | ~33 / 34.1 (peak 34.2) | as I | no: 3 runs, every one owed at t0, noticed 2 095–2 296 ms, 0 withheld, every fill completed. The watcher saw the front app empty once (02:35:56) and `com.wssyncmldm` (the phone's device-management service) in front at 02:47:19, after run 3's fill |
+| the end, second part | 02:47 | 02:52 | | | | | the host's server put back as its deploy (`--bind`, `--websocket`), healthy, the override file removed; the phone's settings put back and checked; HOST-LOCK freed |
 
 ## For the next sitting (what this one learned; the data's reading is not here)
 
-* **Left on the cellular card**: L (6 runs, about 15 min: 740 s of locks and six short opens, *corrected 2026-12-10 23:50, was "the owner free ~30 min"*; the owner unlocks within seconds of each of the six wakes; the secure lock
-  is kept: Samsung deletes fingerprints and face with it), I (9 runs) and H3 (3 runs), which need one unlock at the start
-  and nothing after.
+* **Left on the cellular card**: only L (6 runs, about 15 min: 740 s of locks and six short opens, *corrected 2026-12-10 23:50, was "the owner free ~30 min"*; the owner unlocks within seconds of each of the six wakes; the secure lock
+  is kept: Samsung deletes fingerprints and face with it). I and H3 ran in the second part.
 * **The host's origin check** (`621caeaa5`): the kit's pages come from `http://127.0.0.1:8765`–`8767`, which the deploy
   refuses; a sitting against the host needs `--allow-origin` for them beside the host's own `https://` name, as here
   (a compose override in the host's `/tmp`, removed at the end), until the kit or the deploy carries it.
