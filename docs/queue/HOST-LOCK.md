@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: PROFILES-INSTALL (local session t-wrk)
-since: 2026-12-11 12:08 UTC
-heartbeat: 2026-12-11 12:08 UTC
-last: HOST-OUTAGE-LONG, 2026-12-11 04:36 to 06:50 UTC: no deploy (621caeaa5 host with stats, as found, left so); jobs -0436-hol-clear, -0437-hol-a (withheld, over 1 MiB), -0438-hol-b, -0504-hol-c1 to -0507-hol-c4 (exit 0), -0508-hol-c5 and -0509-hol-c6 (exit 1, no session, nothing cut); every profile cleared.
+held by: (free)
+since: 2026-12-11 12:09 UTC
+heartbeat: 2026-12-11 12:09 UTC
+last: PROFILES-INSTALL, 2026-12-11 12:08 to 12:09 UTC: profiles installed at claude/profiles-of-interest 29d5356dd, 2026-12-11 12:09 UTC, smoke (link-profile.sh, hold 4 s, as labrun outside the runner; each applied as §10 lists, shown by tc -s qdisc show, cleared to the default root, no deadline left): clean-40 ok, loss1-40 ok, loss3-40 ok, burst1-40 ok, deep-18 ok (limit 1235), far-40 ok (limit 1000), policer-10 ok (tbf below netem), lte-40 ok, outage ok; no deploy (621caeaa5 host with stats, as found, left so).
