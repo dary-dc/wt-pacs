@@ -1,0 +1,323 @@
+--- a/src/congestion/bbr/bw_estimation.rs
++++ b/src/congestion/bbr/bw_estimation.rs
+@@ -1,3 +1,4 @@
++use std::collections::VecDeque;
+ use std::fmt::{Debug, Display, Formatter};
+ 
+ use super::min_max::MinMax;
+@@ -16,12 +17,90 @@ pub(crate) struct BandwidthEstimation {
+     max_filter: MinMax,
+     acked_at_last_window: u64,
+     every_sample: bool,
++    delivery_rate: Option<DeliveryRate>,
++    last_sample: u64,
++}
++
++/// draft-cheng-iccrg-delivery-rate-estimation-02 §3: the connection's delivery state (its `C.`) and,
++/// per send instant, that state as the send saw it (its `P.`).
++#[derive(Clone, Default)]
++struct DeliveryRate {
++    delivered: u64,
++    delivered_time: Option<Instant>,
++    first_sent_time: Option<Instant>,
++    in_flight: u64,
++    sends: VecDeque<SendState>,
++    newest_acked: Option<SendState>,
++}
++
++#[derive(Clone, Copy, Debug)]
++struct SendState {
++    sent_time: Instant,
++    delivered: u64,
++    delivered_time: Instant,
++    first_sent_time: Instant,
++}
++
++impl Debug for DeliveryRate {
++    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("DeliveryRate").field("delivered", &self.delivered).field("sends", &self.sends.len()).finish()
++    }
++}
++
++impl DeliveryRate {
++    fn on_sent(&mut self, now: Instant, bytes: u64) {
++        if self.in_flight == 0 {
++            self.first_sent_time = Some(now);
++            self.delivered_time = Some(now);
++        }
++        self.in_flight += bytes;
++        if self.sends.back().is_none_or(|s| s.sent_time != now) {
++            self.sends.push_back(SendState {
++                sent_time: now,
++                delivered: self.delivered,
++                delivered_time: self.delivered_time.unwrap_or(now),
++                first_sent_time: self.first_sent_time.unwrap_or(now),
++            });
++        }
++    }
++
++    fn on_ack(&mut self, now: Instant, sent: Instant, bytes: u64) {
++        self.delivered += bytes;
++        self.delivered_time = Some(now);
++        self.in_flight = self.in_flight.saturating_sub(bytes);
++        let Ok(i) = self.sends.binary_search_by(|s| s.sent_time.cmp(&sent)) else {
++            return;
++        };
++        let send = self.sends[i];
++        if self.newest_acked.is_none_or(|n| send.sent_time > n.sent_time) {
++            self.newest_acked = Some(send);
++            self.first_sent_time = Some(send.sent_time);
++        }
++    }
++
++    /// The batch's sample, bytes per second: none when nothing was newly acked or its interval is
++    /// under `min_rtt` (the draft's GenerateRateSample).
++    fn end_acks(&mut self, now: Instant, in_flight: u64, min_rtt: Duration) -> Option<u64> {
++        self.in_flight = in_flight;
++        let p = self.newest_acked.take()?;
++        while self.sends.front().is_some_and(|s| s.sent_time <= p.sent_time) {
++            self.sends.pop_front();
++        }
++        let send_elapsed = p.sent_time - p.first_sent_time;
++        let ack_elapsed = now - p.delivered_time;
++        let interval = send_elapsed.max(ack_elapsed);
++        if interval < min_rtt {
++            return None;
++        }
++        BandwidthEstimation::bw_from_delta(self.delivered - p.delivered, interval)
++    }
+ }
+ 
+ impl BandwidthEstimation {
+-    pub(crate) fn new(every_sample: bool) -> Self {
++    pub(crate) fn new(every_sample: bool, delivery_rate: bool) -> Self {
+         Self {
+             every_sample,
++            delivery_rate: delivery_rate.then(DeliveryRate::default),
+             ..Self::default()
+         }
+     }
+@@ -31,12 +110,15 @@ impl BandwidthEstimation {
+         self.total_sent += bytes;
+         self.prev_sent_time = self.sent_time;
+         self.sent_time = Some(now);
++        if let Some(d) = &mut self.delivery_rate {
++            d.on_sent(now, bytes);
++        }
+     }
+ 
+     pub(crate) fn on_ack(
+         &mut self,
+         now: Instant,
+-        _sent: Instant,
++        sent: Instant,
+         bytes: u64,
+         round: u64,
+         app_limited: bool,
+@@ -45,6 +127,10 @@ impl BandwidthEstimation {
+         self.total_acked += bytes;
+         self.prev_acked_time = self.acked_time;
+         self.acked_time = Some(now);
++        if let Some(d) = &mut self.delivery_rate {
++            d.on_ack(now, sent, bytes);
++            return;
++        }
+ 
+         let prev_sent_time = match self.prev_sent_time {
+             Some(prev_sent_time) => prev_sent_time,
+@@ -69,7 +155,11 @@ impl BandwidthEstimation {
+             None => 0,
+         };
+ 
+-        let bandwidth = send_rate.min(ack_rate);
++        self.offer(send_rate.min(ack_rate), round, app_limited);
++    }
++
++    fn offer(&mut self, bandwidth: u64, round: u64, app_limited: bool) {
++        self.last_sample = bandwidth;
+         let offered = match self.every_sample {
+             true => bandwidth > 0 && (!app_limited || self.max_filter.get() < bandwidth),
+             false => !app_limited && self.max_filter.get() < bandwidth,
+@@ -83,8 +173,11 @@ impl BandwidthEstimation {
+         self.total_acked - self.acked_at_last_window
+     }
+ 
+-    pub(crate) fn end_acks(&mut self, _current_round: u64, _app_limited: bool) {
++    pub(crate) fn end_acks(&mut self, now: Instant, in_flight: u64, min_rtt: Duration, round: u64, app_limited: bool) {
+         self.acked_at_last_window = self.total_acked;
++        if let Some(sample) = self.delivery_rate.as_mut().and_then(|d| d.end_acks(now, in_flight, min_rtt)) {
++            self.offer(sample, round, app_limited);
++        }
+     }
+ 
+     pub(crate) fn get_estimate(&self) -> u64 {
+@@ -123,12 +216,12 @@ mod every_sample {
+         e.on_sent(at + gap, bytes);
+         e.on_ack(at + 2 * gap, at, bytes, round, app_limited);
+         e.on_ack(at + 3 * gap, at + gap, bytes, round, app_limited);
+-        e.end_acks(round, app_limited);
++        e.end_acks(at + 3 * gap, 0, Duration::ZERO, round, app_limited);
+         at + 4 * gap
+     }
+ 
+     fn high_then_twelve_low_rounds(every_sample: bool, app_limited: bool) -> u64 {
+-        let mut e = BandwidthEstimation::new(every_sample);
++        let mut e = BandwidthEstimation::new(every_sample, false);
+         let mut at = sample(&mut e, Instant::now(), 100, 10_000, 0, false);
+         assert_eq!(e.get_estimate(), 100_000_000);
+         for round in 1..=12 {
+@@ -159,7 +252,7 @@ mod every_sample {
+     /// them would let a window of them empty the filter.
+     #[test]
+     fn a_zero_sample_is_not_offered() {
+-        let mut e = BandwidthEstimation::new(true);
++        let mut e = BandwidthEstimation::new(true, false);
+         let at = sample(&mut e, Instant::now(), 1_000, 2_500, 0, false);
+         for round in 1..=12 {
+             e.on_ack(at, at, 1_200, round, false);
+@@ -168,3 +261,93 @@ mod every_sample {
+         assert_eq!(e.get_estimate(), 2_500_000);
+     }
+ }
++
++#[cfg(test)]
++mod delivery_rate {
++    use super::*;
++
++    const MTU: u64 = 1_200;
++    const LINK: u64 = 1_200_000;
++
++    /// 200 packets through a link of one packet a millisecond, 20 ms round trip, 20 in flight, every tenth
++    /// ACK frame held until 10 µs before the next: the filter's estimate and the last sample, bytes per second.
++    fn compressed_acks(delivery_rate: bool) -> (u64, u64) {
++        let (ms, us) = (Duration::from_millis, Duration::from_micros);
++        let t0 = Instant::now();
++        let (mut sends, mut delivered_at, mut acks) = (Vec::new(), Vec::new(), Vec::new());
++        for n in 0..200usize {
++            sends.push(if n < 20 { t0 } else { acks[n - 20] });
++            delivered_at.push(match n {
++                0 => sends[0] + ms(10),
++                _ => (sends[n] + ms(10)).max(delivered_at[n - 1] + ms(1)),
++            });
++            acks.push(delivered_at[n] + ms(10));
++            if n % 10 == 9 {
++                acks[n - 1] = acks[n] - us(10);
++            }
++        }
++        let mut events: Vec<(Instant, bool, usize)> = (0..200).flat_map(|n| [(sends[n], true, n), (acks[n], false, n)]).collect();
++        events.sort();
++        let (mut e, mut in_flight) = (BandwidthEstimation::new(false, delivery_rate), 0);
++        for (at, is_send, n) in events {
++            let round = n as u64 / 20;
++            if is_send {
++                e.on_sent(at, MTU);
++                in_flight += MTU;
++            } else {
++                e.on_ack(at, sends[n], MTU, round, false);
++                in_flight -= MTU;
++                e.end_acks(at, in_flight, ms(20), round, false);
++            }
++        }
++        assert!(e.delivery_rate.as_ref().is_none_or(|d| d.sends.is_empty()), "every acked send is dropped");
++        (e.get_estimate(), e.last_sample)
++    }
++
++    /// The claim of the patch: two ACK frames close together make no reading above the link.
++    #[test]
++    fn compressed_acks_make_no_reading_above_the_link() {
++        let (estimate, last) = compressed_acks(true);
++        for rate in [estimate, last] {
++            assert!(rate <= LINK * 5 / 4 && rate >= LINK * 3 / 4, "{rate}");
++        }
++    }
++
++    /// Upstream's reading, kept by default: one packet over the gap between two ACK frames.
++    #[test]
++    fn by_default_compressed_acks_read_far_above_the_link() {
++        assert!(compressed_acks(false).0 > 10 * LINK);
++    }
++
++    /// The draft's interval is the longer of a packet's send and ack intervals, so a slow flight acked
++    /// quickly reads at its send rate.
++    #[test]
++    fn the_interval_is_the_longer_of_send_and_ack() {
++        let ms = Duration::from_millis;
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        e.on_sent(t0, MTU);
++        e.on_sent(t0 + ms(30), MTU);
++        e.on_ack(t0 + ms(40), t0, MTU, 0, false);
++        e.end_acks(t0 + ms(40), MTU, Duration::ZERO, 0, false);
++        e.on_sent(t0 + ms(45), MTU);
++        e.on_ack(t0 + ms(50), t0 + ms(30), MTU, 1, false);
++        e.on_ack(t0 + ms(50), t0 + ms(45), MTU, 1, false);
++        e.end_acks(t0 + ms(50), 0, Duration::ZERO, 1, false);
++        assert_eq!(e.last_sample, 2 * MTU * 1_000 / 45);
++    }
++
++    /// A sample whose interval is under the minimum round trip is no sample.
++    #[test]
++    fn an_interval_under_min_rtt_makes_no_sample() {
++        let ms = Duration::from_millis;
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        e.on_sent(t0, MTU);
++        e.on_ack(t0 + ms(10), t0, MTU, 0, false);
++        e.end_acks(t0 + ms(10), 0, ms(11), 0, false);
++        assert_eq!(e.get_estimate(), 0);
++        e.on_sent(t0 + ms(20), MTU);
++        e.on_ack(t0 + ms(30), t0 + ms(20), MTU, 0, false);
++        e.end_acks(t0 + ms(30), 0, ms(10), 0, false);
++        assert_eq!(e.get_estimate(), MTU * 100);
++    }
++}
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -65,7 +65,7 @@ impl Bbr {
+     pub fn new(config: Arc<BbrConfig>, current_mtu: u16) -> Self {
+         let initial_window = config.initial_window;
+         Self {
+-            max_bandwidth: BandwidthEstimation::new(config.every_sample),
++            max_bandwidth: BandwidthEstimation::new(config.every_sample, config.delivery_rate),
+             config,
+             current_mtu: current_mtu as u64,
+             acked_bytes: 0,
+@@ -427,7 +427,8 @@ impl Controller for Bbr {
+             self.round_count,
+             self.max_bandwidth.get_estimate(),
+         );
+-        self.max_bandwidth.end_acks(self.round_count, app_limited);
++        self.max_bandwidth
++            .end_acks(now, in_flight, self.min_rtt, self.round_count, app_limited);
+         if let Some(largest_acked_packet) = largest_packet_num_acked {
+             self.max_acked_packet_number = largest_acked_packet;
+         }
+@@ -517,6 +518,7 @@ impl Controller for Bbr {
+ pub struct BbrConfig {
+     initial_window: u64,
+     every_sample: bool,
++    delivery_rate: bool,
+ }
+ 
+ impl BbrConfig {
+@@ -535,6 +537,14 @@ impl BbrConfig {
+         self.every_sample = value;
+         self
+     }
++
++    /// Whether each bandwidth sample is a delivery rate over a packet's whole send and ack intervals,
++    /// as draft-cheng-iccrg-delivery-rate-estimation specifies, instead of the rate between the last
++    /// two sends and the last two acknowledgements. Off by default.
++    pub fn delivery_rate(&mut self, value: bool) -> &mut Self {
++        self.delivery_rate = value;
++        self
++    }
+ }
+ 
+ impl Default for BbrConfig {
+@@ -542,6 +552,7 @@ impl Default for BbrConfig {
+         Self {
+             initial_window: K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE,
+             every_sample: false,
++            delivery_rate: false,
+         }
+     }
+ }

@@ -29,3 +29,10 @@ test("the first batch's window", () => {
   assert.equal(t.windowFirst, 24000);
   assert.equal(t.lostFirst, 0);
 });
+
+/** The estimator's own samples: their peak, and how many sat above twice the link. */
+test("the taken samples", () => {
+  const t = readTrace([row(0, 1, 0, { taken: 2 }), row(10, 1, 0, { taken: 6 }), row(20, 1, 0, { taken: 4 })].join("\n"), 2.5);
+  assert.equal(t.takenMax, 6);
+  assert.equal(t.takenOver2x, 1);
+});

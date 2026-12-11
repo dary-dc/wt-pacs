@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# BBR-FILTER-FIX's rig: one server (this branch, log.patch, telemetry + lab-levers), this branch's client and fixtures.
+# BBR-FILTER-FIX's rig: one server (this branch, log.patch, telemetry + lab-levers + lab-classify), this branch's client and fixtures.
 #   R=<scratch> A=<commit> bash lab/bbr-filter/build-rig.sh     then lab/bbr-filter/run.mjs with BIN=$R/tgt/release/series-server
 set -euxo pipefail
 R=${R:?a scratch directory}; A=${A:?this branch at its commit}; REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$REPO"
 [[ -d $R/srv ]] || { git worktree add -f --detach "$R/srv" "$A"; git -C "$R/srv" apply lab/ranked-deep-cause/log.patch; }
-(cd "$R/srv" && CARGO_TARGET_DIR=$R/tgt cargo build --release --quiet -p series-server --features lab-levers,telemetry)
+(cd "$R/srv" && CARGO_TARGET_DIR=$R/tgt cargo build --release --quiet -p series-server --features lab-levers,telemetry,lab-classify)
 rustup target add wasm32-unknown-unknown
 command -v wasm-pack || cargo install --quiet wasm-pack
 command -v meson || pip install -q meson

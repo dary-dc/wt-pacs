@@ -38,6 +38,9 @@ pub struct LabLevers {
     /// Lab only: quinn's BBR offers its bandwidth filter every sample, so a high one expires. docs/transport/bbr-cost.md §7
     #[arg(long, default_value_t = false)]
     pub bbr_every_sample: bool,
+    /// Lab only: quinn's BBR samples a delivery rate over each packet's flight. docs/transport/bbr-cost.md §9
+    #[arg(long, default_value_t = false)]
+    pub bbr_delivery_rate: bool,
 }
 
 impl Default for LabLevers {
@@ -52,6 +55,7 @@ impl Default for LabLevers {
             advise_tile_names: false,
             fill_resumes_after_asks: false,
             bbr_every_sample: false,
+            bbr_delivery_rate: false,
         }
     }
 }
@@ -110,6 +114,10 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;
     config.tuning.bbr_every_sample |= lab.bbr_every_sample;
+    if lab.bbr_delivery_rate {
+        warn!("--bbr-delivery-rate: BBR samples a delivery rate per packet's flight; a lab flag, not a deployment one");
+    }
+    config.tuning.bbr_delivery_rate |= lab.bbr_delivery_rate;
     config
 }
 

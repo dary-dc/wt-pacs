@@ -1,9 +1,10 @@
 // BBR-FILTER-FIX: lab/ranked-deep-cause/run.mjs with one telemetry + lab-levers build (log.patch applied) for every arm: AB and
 // AA the release (`bbr`), AF the same with `--bbr-every-sample`; each server's controller trace sliced per visit by
-// trace.mjs. docs/transport/bbr-cost.md §7.
+// trace.mjs. docs/transport/bbr-cost.md §7. BBR-RATE-SAMPLE adds AR (`--bbr-delivery-rate`), R (`cubic-restart`) and
+// C (`cubic-classify`), the build with `lab-classify` too (§9).
 //
 //   BIN=… TREE=… DIR=demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,AF RUNS=5 OUT=rows.jsonl \
-//     (ARMS=AB,AA,I12,I38 for the initial-window arms)
+//     (ARMS=AB,AA,I12,I38 for the initial-window arms; ARMS=AB,AA,AR,R,C for BBR-RATE-SAMPLE)
 //     NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -36,7 +37,8 @@ const FORMS = {
 const LINK_BPS = { LOSS: 2_500_000, DEEP18: 2_250_000, JIT: 2_500_000 };
 // Units: [label, server]. AA is the parent again, the noise rule's A/A arm; I12 and I38 the release's `bbr` from 12 000 and
 // 38 400 B instead of quinn's 240 000 (BBR-FILTER-FIX-FIX).
-const UNITS = (env.ARMS || "AB,AA,AF").split(",").map((u) => ({ AB: ["AB", "bbr"], AA: ["AA", "bbr"], AF: ["AF", "every"], I12: ["I12", "iw12"], I38: ["I38", "iw38"] })[u]);
+const UNITS = (env.ARMS || "AB,AA,AF").split(",").map((u) => ({ AB: ["AB", "bbr"], AA: ["AA", "bbr"], AF: ["AF", "every"], I12: ["I12", "iw12"], I38: ["I38", "iw38"],
+  AR: ["AR", "rate"], R: ["R", "restart"], C: ["C", "classify"] })[u]);
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -72,9 +74,10 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // Each arm's [lossy, exact] ports.
-const PORTS = { bbr: [4453, 4454], every: [4493, 4494], iw12: [4463, 4464], iw38: [4473, 4474] };
+const PORTS = { bbr: [4453, 4454], every: [4493, 4494], iw12: [4463, 4464], iw38: [4473, 4474], rate: [4503, 4504], restart: [4513, 4514], classify: [4523, 4524] };
 const BBR = ["--congestion", "bbr"];
-const ARGS = { bbr: BBR, every: [...BBR, "--bbr-every-sample"], iw12: [...BBR, "--initial-window-bytes", "12000"], iw38: [...BBR, "--initial-window-bytes", "38400"] };
+const ARGS = { bbr: BBR, every: [...BBR, "--bbr-every-sample"], iw12: [...BBR, "--initial-window-bytes", "12000"], iw38: [...BBR, "--initial-window-bytes", "38400"],
+  rate: [...BBR, "--bbr-delivery-rate"], restart: ["--congestion", "cubic-restart"], classify: ["--congestion", "cubic-classify"] };
 const LOG = (arm) => path.join(RUN, `${arm}-${PORTS[arm][0]}.log`);
 const TRACE = (arm, port) => path.join(RUN, `${arm}-${port}.cc.jsonl`);
 const used = new Set(UNITS.map(([, arm]) => arm));

@@ -30,6 +30,9 @@ struct Row<'a> {
     estimate: Option<u64>,
     /// The batch's highest sample, bytes per second, and its two halves, as quinn's BBR computes them.
     sample: Option<Sample>,
+    /// The last sample BBR's own estimator made, bytes per second (its `last_sample`): under
+    /// `--bbr-delivery-rate`, the delivery rate the filter was offered.
+    taken: Option<u64>,
 }
 
 #[derive(Clone, Copy, Default, Serialize)]
@@ -81,6 +84,10 @@ fn rate(bytes: u64, over: Duration) -> u64 {
 fn estimate(bbr_debug: &str) -> Option<u64> {
     let filter = bbr_debug.split("max_filter: ").nth(1)?;
     filter.split("value: ").nth(1)?.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
+}
+
+fn last_sample(bbr_debug: &str) -> Option<u64> {
+    bbr_debug.split("last_sample: ").nth(1)?.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
 }
 
 #[derive(Serialize)]
@@ -159,6 +166,7 @@ impl Traced {
             mode,
             estimate: bbr.as_deref().and_then(estimate),
             sample,
+            taken: bbr.as_deref().and_then(last_sample),
         };
         append(out, &row);
     }
@@ -376,6 +384,16 @@ mod tests {
         let debug = "Bbr { max_bandwidth: BandwidthEstimation { other: MinMax { samples: [MinMaxSample { value: 5 }] }, \
                      max_filter: MinMax { window: 10, samples: [MinMaxSample { time: 3, value: 2500000 }] } } }";
         assert_eq!(estimate(debug), Some(2_500_000));
+    }
+
+    /// The estimator's own last sample is read from its field, not from the filter's values.
+    #[test]
+    fn the_taken_sample_is_the_estimators_last() {
+        let bbr = format!("{:?}", Arc::new(BbrConfig::default()).build(Instant::now(), 1200).into_any().downcast::<Bbr>().unwrap());
+        assert_eq!(last_sample(&bbr), Some(0));
+        let debug = "max_filter: MinMax { samples: [MinMaxSample { time: 3, value: 2500000 }] }, every_sample: false, \
+                     delivery_rate: Some(DeliveryRate { delivered: 7, sends: 2 }), last_sample: 1250000 }";
+        assert_eq!(last_sample(debug), Some(1_250_000));
     }
 
     /// A sample is the lower of the rate between the last two sends and that between the last two

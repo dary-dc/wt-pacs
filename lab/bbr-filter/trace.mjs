@@ -5,7 +5,7 @@
 export function readTrace(text, linkBps) {
   const rows = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const out = { rows: rows.length, conns: new Set(rows.map((r) => r.conn)).size, estMax: 0, estEnd: null, decreases: 0,
-    over2xMs: 0, firstOver2xMs: null, windowFirst: rows[0]?.window ?? null, lostFirst: rows[0]?.lost ?? null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, series: [] };
+    over2xMs: 0, firstOver2xMs: null, windowFirst: rows[0]?.window ?? null, lostFirst: rows[0]?.lost ?? null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, takenMax: null, takenOver2x: 0, series: [] };
   let prev = null;
   for (const r of rows) {
     const est = r.estimate ?? 0;
@@ -21,6 +21,10 @@ export function readTrace(text, linkBps) {
     out.lostEnd = r.lost;
     out.windowMax = Math.max(out.windowMax, r.window);
     if (r.sample && (!out.sampleMax || r.sample.bw > out.sampleMax.bw)) out.sampleMax = r.sample;
+    if (r.taken != null) {
+      out.takenMax = Math.max(out.takenMax ?? 0, r.taken);
+      if (r.taken > 2 * linkBps) out.takenOver2x++;
+    }
     prev = r;
   }
   return out;
