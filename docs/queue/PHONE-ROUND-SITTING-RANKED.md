@@ -1,0 +1,114 @@
+State: rule committed, nothing run
+started: 2026-12-11T13:10Z
+heartbeat: 2026-12-11T13:10Z
+by: local session t-wrk (the coordinator's brief of 12-11 ~12:40)
+outputs: this file; docs/phone-rows/raw/2026-12-11/sitting-ranked/ (rows, setup checks, the sitting's record, its tools) as each cell lands
+## Resume
+2026-12-11 13:10 UTC: the rule below committed before any row. The kit's tree built and dry-run on the laptop
+(§Setup). Next: HOST-LOCK the moment H2-ARM-RUN frees it (about 14:45 UTC), then §Procedure with the owner.
+
+## Rule (committed before any row; not changed after the first row)
+
+**Question.** Does the release with ranked streams and BBR (RANKED-ADOPT, merged into `claude/release-v0` at `6bb646a06`)
+help or cost on a phone's real mobile link, where it was only measured on the cloud container's relay? Data only: no
+verdict here; a blind review reads it from this rule.
+
+**Arms**, interleaved within the sitting, never one block before the other:
+* **B**: the server of `claude/release-v0` `62a084283`, the release before the merge (one shared stream, `cubic-restart`).
+* **A**: the server of `54d92c0b6`, the release's head (a stream per frame, ranked; `bbr`).
+* Both are the image workflow's `-stats` images of those commits (`ghcr.io/dary-dc/wt-pacs-server:<commit>-stats`: the path
+  sampler on, so each session leaves its sent and lost bytes), run by the deploy at `621caeaa5` in host mode with the
+  sitting's `--allow-origin` for the kit's pages (as the cellular sitting did); the same `web`. One arm on the host at a time,
+  on the same ports, so the kit and its transport files do not change between arms. A switch is the `server` container
+  recreated from the other image (about 20 s, healthy before the next block).
+* **One client tree for both**: `54d92c0b6` with `claude/device-round-mobile` (`d4a2bc21d`) merged for the kit, locally
+  (`aa8510d3d`, `$R/wt-ranked-sitting`): the merge changes no file of `client/`, `server/` or `common/`
+  (`git diff --stat 54d92c0b6 HEAD -- client server common` empty), only the kit's hooks in `lab/viewer/levers.js`.
+* **Setup check (a block counts for nothing without it)**: each arm's server banner, read after its start
+  (`docker logs`): A `congestion=bbr` and a stream per frame, B `congestion=cubic-restart` and one shared stream; and a first
+  open of each arm opening a session and filling (B's against the 54d92c0b6 client first).
+
+**Cells** (the card's §The cellular sitting, only those ranked + BBR can move):
+* **J** (step c; the jump wait): `filled` and `filling`, the Lossless press on frame 0 after or during the fill. The kit has
+  no separate exact-frame-on-request cell: J's press *is* the exact frame on request (`release_round.py`'s `p0`).
+* **T, D** (step b; the fill): T `webtransport` and `websocket`, D `view`, `exact`, `level`. T's `websocket` reaches the
+  server's TCP 4433, which neither ranked streams nor the QUIC controller touch: **the in-sitting control** (expected a tie).
+* **O, O-press** (step f; the short dropout, the case `cubic-restart` was chosen for), `--runs 2` a block: the outages of
+  60 s and 10 s, never 300 s. Survival's O starts and ends on **Wi-Fi** (`survival.py`: start `wifi`, `off`, back to `wifi`):
+  it reads recovery on the home Wi-Fi, not the mobile network.
+* Left out: e (migration), I, H3, L, d (H1, H2), as the brief says.
+
+**Order** (pre-registered): the mobile cells first, in blocks B, A, A, B: each block one invocation of
+`release_round.py mobile` with `--cells J,T,D --pairs 3` into an OUT of its own (its own two warm-ups after each switch);
+so 6 pairs of each cell per arm. Then a rest with Wi-Fi back on. Then survival in blocks A, B, B, A: each block
+`survival.py phone --cells O,O-press --runs 2` into an OUT of its own; so 4 runs of each cell per arm (two of each length).
+If the clock runs out, a whole pair of blocks (one of each arm) is left, never one arm's block alone; survival first.
+
+**Bytes on the wire per visit**, per arm:
+* the server's: each QUIC session's `closed: true` path row (UDP bytes sent with retransmissions, lost bytes and packets),
+  copied out of the container before each switch, joined to the opens by time;
+* the host's: its default interface's transmitted bytes, sampled each second (times and counts only; no interface name),
+  summed over each open's span: what the host put on the wire for that open, the WebSocket's included;
+* the phone's, if `adb shell cat /proc/net/dev` is readable at the start: its mobile interfaces' received bytes each second,
+  summed over each open's span (what the carrier counted towards the phone); else said so and left out.
+
+**Reading** (the kit's own rule, `release_read.py`, applied across arms instead of within a cell): for each cell, each of
+its arms and each measure the kit reads (first picture, fill of the window, the scroll's waits, Lossless on frame 0) and
+each byte count, the k-th open of A paired with the k-th open of B in block order; the paired difference A − B, its
+median's interval from order statistics (at least 95 %, needs six pairs, else "not decided"). The floor `matters` is the
+larger of the kit's (a tenth of B's median, or its fixed floor for waits and counts) and **last night's spread** of that
+arm and measure (the cellular sitting's rows, `docs/phone-rows/raw/2026-12-10/sitting-cellular/c-J/mobile-b-and-c.jsonl`,
+six opens each: the larger of 1 − min ÷ median and max ÷ median − 1, × B's median), listed in §Noise below.
+* **a help**: the interval wholly below −matters (A lower: sooner, fewer bytes);
+* **a cost**: the interval wholly above +matters;
+* **a tie**: the interval inside ±matters; anything else not decided.
+* Survival (4 runs an arm, no interval): each run's own readings (`noticed`, `back`, withheld, the fill completed, `fillMs`)
+  listed by arm, the medians beside; **a cost** is any withheld frame or incomplete fill in A's runs, or A's every `back`
+  above B's every `back`; **a help** the reverse; otherwise not decided at this count.
+* Opens that fail are counted per arm and listed; a pair with a failed open leaves the comparison for that pair; **any
+  failure of A where B had none in the same block is a cost by itself** ("did not decode", an error).
+
+**Noise** (last night's spread, the cellular sitting's six opens a measure; B's own spread tonight is beside it in the read):
+T webtransport fill 0.95-1.07 (7 %), first picture 0.87-1.11 (13 %); T websocket fill 0.75-1.20 (25 %), first picture
+0.80-1.14 (20 %); D view fill 0.88-1.24 (24 %), first picture 0.77-1.34 (34 %); D exact fill 0.96-1.15 (15 %); D level fill
+0.88-1.06 (12 %); J filled Lossless 0.96-1.06 (10 %), fill 0.91-1.02 (10 %); J filling Lossless 0.87-1.11 (13 %), first
+picture 0.98-1.05 (10 %). Scroll waits: the kit's fixed floors (a refresh, 17 ms; one step).
+
+**Predicted** (*theory*, from RANKED-ADOPT's relay rows, `claude/ranked-adopt:lab/ranked-adopt/verdict.txt`; the relay is not
+this link, and which of its forms this carrier resembles is not known): on a lossy or deep-queue link, the jump ×0.08-0.48
+(here J's `filling` Lossless) and the fill ×0.16-0.70 (T `webtransport`, D's fills, J's fills); on a clean link, ties;
+T `websocket` a tie on every link (the control); bytes sent up to ×2 under random loss, about half of them lost (LOSS K:
+28.8 MB sent, 13.6 lost, against 14.4 and 0.16), near ×1 where the link loses little. Survival: no relay row measured a
+dropout under `bbr` (RANKED-ADOPT §Result 3, 6): no sourced prediction; recorded.
+
+**Never claimed**: one phone (Galaxy S23, Android 16, Chrome 158), one carrier at one place and hour (LTE last night; the
+radio's own state per open in the rows), one host (the lab host: 2 vCPU, its path's cap about 53 Mbit/s each way,
+`docs/transport/evidence/host-ceiling.md`; nothing here past it), the `-stats` builds (the path sampler on in both), one
+DBT series family (`dbts_b1`: view `q8-g8`, exact, level), 6 pairs a mobile cell and 4 runs a survival cell an arm; the
+page from the laptop over USB (`adb reverse`), so only the sessions cross the carrier.
+
+## Procedure
+
+1. **HOST-LOCK** taken when H2-ARM-RUN frees it; `lab-host/jobs`' head printed (again at the end; no runner job between).
+2. **The host**: the state found written (image, mode, stats); `dbts_b1-level` present and served; both arms' images pulled;
+   the override files in the host's `/tmp/sitting-ranked/` (an arm's image and the sitting's `--allow-origin`); the transmit
+   sampler started; B up, its banner read.
+3. **The phone** (the owner plugs it in and unlocks it once): settings written before, then: screen timeout maximum,
+   `stay_on` 7, power saving off, DND on, brightness 1; Chrome restarted on `about:blank`, one tab; the watcher on; the
+   phone's counter sampler on if readable.
+4. **Setup check**: one open of B, then of A, against the 54d92c0b6 client (`release_round.py mobile --cells T --pairs 1`
+   into a check OUT, not counted), each arm's banner read.
+5. **Mobile blocks** B, A, A, B (Wi-Fi off, data on), a switch between each; each block's rows, the path rows and the
+   samplers' lines copied and pushed after it.
+6. **Rest** ≤ 33 °C, Wi-Fi on.
+7. **Survival blocks** A, B, B, A; the same copying.
+8. **The end**: the host put back as found (the server recreated as the deploy has it, the override removed, the sampler
+   stopped, `/tmp/sitting-ranked` removed), the phone's settings put back from the before file and checked, HOST-LOCK freed
+   with one line; the coordinator told.
+
+## Setup
+
+## Cells
+
+| block | arm | cell(s) | start UTC | end UTC | rows | battery °C start/end | notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
