@@ -5,7 +5,7 @@ by: wzSxxaxV
 outputs: claude/h2-arm-build 3ce63fcec (h2_read.py floors, two tests), 50e2f6bd3 (read-clean-40.json, read-far-40.json, read-group-b.json read again), 7c1e78354 (§8.1.1 correction in docs/transport/delivery-prior-art.md, evidence/h3-fetch.md B1/M1/m1/n1, docs/lines/transport.md); docs/queue/H2-ARM-RUN.md Result corrected on claude/work-ledger. No PR (none named). Nothing run against the host.
 ## Resume
 2026-12-11 22:04 UTC: **done.** Nothing to resume. Next: H2-ARM-RUN-FIX-REVIEW.
-2026-12-11 22:12 UTC: h2_read fixed and mutated; groups A and B re-read.
+2026-12-11 22:02 UTC: h2_read fixed and mutated; groups A and B re-read.
 2026-12-11 22:00 UTC: claimed.
 ## Result
 1. **B1 closed**: `h2_read.py`'s `readings()` now judges each arm's bbr ÷ cubic against S's own bbr ÷ cubic of the same reading, floor max(2 %, the larger end of its interval in absolute value), and S-stock ÷ S against W's own stock ÷ cubic (its anchor), each verdict carrying its `floor`; with no A/A the verdict is "not decided (no A/A)". §8.1.1 says so in a dated correction (**source** for bbr: "S ÷ S across the block types is its A/A and floor"; the stock floor **derived** by the same logic).
