@@ -1,0 +1,225 @@
+{
+ "runs": [
+  {
+   "run": {},
+   "segments": {
+    "loss1-40": {
+     "profile": "loss1-40",
+     "rtt_ms": 138.71,
+     "checks": 192,
+     "setup": {},
+     "readings": {
+      "floor": 1.5373987328818552,
+      "K0 H\u00f7S": {
+       "n": 7,
+       "median": 0.4307238092648673,
+       "lo": 0.41537921722527416,
+       "hi": 0.496687637164158,
+       "verdict": "tie"
+      },
+      "K0 H bbr\u00f7cubic": {
+       "median": 0.0014421936513071554,
+       "lo": -0.17647959199211127,
+       "hi": 0.034212005506579546,
+       "verdict": "tie"
+      },
+      "K0 S bbr\u00f7cubic (A/A)": {
+       "median": 0.007219281367515151,
+       "lo": -0.02001961527244467,
+       "hi": 0.18037158946700504
+      },
+      "K1 H\u00f7S": {
+       "n": 7,
+       "median": -0.364326676671187,
+       "lo": -0.6135780926585973,
+       "hi": 0.14388973303930008,
+       "verdict": "tie"
+      },
+      "K1 H bbr\u00f7cubic": {
+       "median": 0.19901628862408582,
+       "lo": -0.6253708554489172,
+       "hi": 1.4795912024285602,
+       "verdict": "tie"
+      },
+      "K1 W bbr\u00f7cubic": {
+       "median": -0.3791604230967176,
+       "lo": -0.7461885460406448,
+       "hi": -0.04379013889112293,
+       "verdict": "tie"
+      },
+      "K1 S bbr\u00f7cubic (A/A)": {
+       "median": -0.2427888150875479,
+       "lo": -0.7649090977999013,
+       "hi": 1.145644979274019
+      },
+      "K2 last H\u00f7S": {
+       "n": 6,
+       "median": -0.3515892652813195,
+       "lo": -0.9026187606051653,
+       "hi": 1.0085548863574223,
+       "verdict": "tie"
+      },
+      "K2 last H bbr\u00f7cubic": {
+       "median": 0.21087753022715794,
+       "lo": -0.7157672789782052,
+       "hi": 7.145768076797667,
+       "verdict": "not decided"
+      },
+      "K2 last W bbr\u00f7cubic": {
+       "median": -0.6359588657763184,
+       "lo": -0.9350647132238586,
+       "hi": 0.1722666990848618,
+       "verdict": "tie"
+      },
+      "K2 last S bbr\u00f7cubic (A/A)": {
+       "median": -0.4237840789329871,
+       "lo": -0.8642312446465443,
+       "hi": 0.8070372438677513
+      },
+      "K2 stall H\u00f7S": {
+       "n": 6,
+       "median": -0.23982025192884904,
+       "lo": -0.9160186606786072,
+       "hi": 0.988663348645159,
+       "verdict": "tie"
+      },
+      "K2 stall H bbr\u00f7cubic": {
+       "median": -0.49708874247348633,
+       "lo": -0.8316055926654142,
+       "hi": 3.663145414232428,
+       "verdict": "not decided"
+      },
+      "K2 stall S bbr\u00f7cubic (A/A)": {
+       "median": -0.38705764463899583,
+       "lo": -0.8901350263167108,
+       "hi": 1.0688458434221149
+      }
+     }
+    },
+    "loss3-40": {
+     "profile": "loss3-40",
+     "rtt_ms": 142.0,
+     "checks": 183,
+     "setup": {},
+     "readings": {
+      "floor": 0.5308515343953832,
+      "K0 H\u00f7S": {
+       "n": 7,
+       "median": 0.5108955423027748,
+       "lo": 0.5020641889678048,
+       "hi": 0.9238386437523607,
+       "verdict": "not decided"
+      },
+      "K0 H bbr\u00f7cubic": {
+       "median": 0.012564218861107701,
+       "lo": -0.22574622879965844,
+       "hi": 0.16240846069990833,
+       "verdict": "tie"
+      },
+      "K0 S bbr\u00f7cubic (A/A)": {
+       "median": -0.0037856066296003688,
+       "lo": -0.015710713419143874,
+       "hi": 0.01637042693556423
+      },
+      "K1 H\u00f7S": {
+       "n": 6,
+       "median": -0.720383695252416,
+       "lo": -0.9004120639371267,
+       "hi": 0.15886130869986737,
+       "verdict": "not decided"
+      },
+      "K1 H bbr\u00f7cubic": {
+       "median": -0.4498985369487527,
+       "lo": -0.8784650728751894,
+       "hi": 1.06024670209522,
+       "verdict": "not decided"
+      },
+      "K1 W bbr\u00f7cubic": {
+       "median": -0.8588742022373392,
+       "lo": -0.9401115347569009,
+       "hi": -0.183835140141259,
+       "verdict": "not decided"
+      },
+      "K1 S bbr\u00f7cubic (A/A)": {
+       "median": -0.132299777469857,
+       "lo": -0.5545798328213145,
+       "hi": 0.7219937117302881
+      },
+      "K2 last H\u00f7S": {
+       "n": 5,
+       "median": -0.29112699551515175,
+       "lo": -0.8009380429381399,
+       "hi": -0.16318995876266562,
+       "verdict": "not decided"
+      },
+      "K2 last H bbr\u00f7cubic": {
+       "median": -0.8201156839505144,
+       "lo": -0.8801588471290229,
+       "hi": -0.3594198637458661,
+       "verdict": "not decided"
+      },
+      "K2 last W bbr\u00f7cubic": {
+       "median": -0.8585138806992398,
+       "lo": -0.9501014581964279,
+       "hi": -0.6080762234395334,
+       "verdict": "W bbr better"
+      },
+      "K2 last S bbr\u00f7cubic (A/A)": {
+       "median": -0.17691699541849026,
+       "lo": -0.4063278867049457,
+       "hi": 0.5862437824645728
+      },
+      "K2 stall H\u00f7S": {
+       "n": 5,
+       "median": -0.26477719097111274,
+       "lo": -0.8180505232219322,
+       "hi": -0.013600382510758013,
+       "verdict": "not decided"
+      },
+      "K2 stall H bbr\u00f7cubic": {
+       "median": -0.8904395418183398,
+       "lo": -0.9336114276597587,
+       "hi": -0.5572872796932284,
+       "verdict": "H bbr better"
+      },
+      "K2 stall S bbr\u00f7cubic (A/A)": {
+       "median": -0.21414162296940875,
+       "lo": -0.4182526223227184,
+       "hi": 0.627370769802901
+      }
+     }
+    }
+   }
+  }
+ ],
+ "held": {
+  "loss1-40 K0 H bbr\u00f7cubic": "tie",
+  "loss1-40 K0 H\u00f7S": "tie",
+  "loss1-40 K0 S bbr\u00f7cubic (A/A)": "not decided",
+  "loss1-40 K1 H bbr\u00f7cubic": "tie",
+  "loss1-40 K1 H\u00f7S": "tie",
+  "loss1-40 K1 S bbr\u00f7cubic (A/A)": "not decided",
+  "loss1-40 K1 W bbr\u00f7cubic": "tie",
+  "loss1-40 K2 last H bbr\u00f7cubic": "not decided",
+  "loss1-40 K2 last H\u00f7S": "tie",
+  "loss1-40 K2 last S bbr\u00f7cubic (A/A)": "not decided",
+  "loss1-40 K2 last W bbr\u00f7cubic": "tie",
+  "loss1-40 K2 stall H bbr\u00f7cubic": "not decided",
+  "loss1-40 K2 stall H\u00f7S": "tie",
+  "loss1-40 K2 stall S bbr\u00f7cubic (A/A)": "not decided",
+  "loss3-40 K0 H bbr\u00f7cubic": "tie",
+  "loss3-40 K0 H\u00f7S": "not decided",
+  "loss3-40 K0 S bbr\u00f7cubic (A/A)": "not decided",
+  "loss3-40 K1 H bbr\u00f7cubic": "not decided",
+  "loss3-40 K1 H\u00f7S": "not decided",
+  "loss3-40 K1 S bbr\u00f7cubic (A/A)": "not decided",
+  "loss3-40 K1 W bbr\u00f7cubic": "not decided",
+  "loss3-40 K2 last H bbr\u00f7cubic": "not decided",
+  "loss3-40 K2 last H\u00f7S": "not decided",
+  "loss3-40 K2 last S bbr\u00f7cubic (A/A)": "not decided",
+  "loss3-40 K2 last W bbr\u00f7cubic": "W bbr better",
+  "loss3-40 K2 stall H bbr\u00f7cubic": "H bbr better",
+  "loss3-40 K2 stall H\u00f7S": "not decided",
+  "loss3-40 K2 stall S bbr\u00f7cubic (A/A)": "not decided"
+ }
+}

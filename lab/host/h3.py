@@ -20,6 +20,9 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "net-client"))
+from scrub import IPV4, IPV6, is_global  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 DATA = HERE / "h3-data"
@@ -195,13 +198,21 @@ def nginx(series, env, config, kept=lambda data: data):
             print(own_check(env, series), flush=True)
             yield conf, Path(logs, "access.log")
         finally:
-            print(docker("logs", "--tail", "50", NAME, check=False).stderr.strip())
+            print(unaddressed(docker("logs", "--tail", "50", NAME, check=False).stderr.strip()))
             docker("rm", "-f", NAME, check=False)
             log = Path(logs, "access.log")
             if log.exists():
                 data = log.read_bytes()
                 (results / "access.log").write_bytes(kept(data)[-LOG_BYTES:])
             print(f"ended {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}; {NAME} removed", flush=True)
+
+
+def unaddressed(text):
+    """`text` with every global address written <addr>: nginx's error log names its peers, and the runner withholds a result
+    that holds one (docs/design/lab-host.md §3)."""
+    for form in (IPV4, IPV6):
+        text = form.sub(lambda m: "<addr>" if is_global(m.group()) else m.group(), text)
+    return text
 
 
 def reload(conf, config):
