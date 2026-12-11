@@ -1,0 +1,39 @@
+Containerfile:2
+--------------------
+   1 |     ARG DEBIAN_IMAGE
+   2 | >>> FROM ${DEBIAN_IMAGE}
+   3 |     ARG DEBIAN_SNAPSHOT
+   4 |     RUN rm -f /etc/apt/sources.list.d/* \
+--------------------
+ERROR: failed to build: failed to solve: debian:bookworm-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587: failed to resolve source metadata for docker.io/library/debian:bookworm-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587: unexpected status from HEAD request to https://registry-1.docker.io/v2/library/debian/manifests/sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587: 429 Too Many Requests
+rebuild exit 1
+== client/scripts/check_telemetry_absent.sh
+OK: default session.js does not patch WebTransport
+OK: default ws-session.js does not patch WebTransport
+OK: default race-session.js does not patch WebTransport
+OK: no telemetry surface in default client artifacts
+exit 0
+== server/scripts/check_telemetry_absent.sh
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.16s
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+exit 0
+== scripts/check_lab_absent.sh
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+exit 0
