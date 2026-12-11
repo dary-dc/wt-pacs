@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# A stand-in for adb in the dry run: the battery's temperature, and a device log naming a hardware AV1 decoder every 0.5 s.
+case "$*" in
+  "shell dumpsys battery") echo "  temperature: 312" ;;
+  "logcat -c") ;;
+  "logcat -v epoch") while :; do printf '%s.000  1  2 I CCodec: c2.qti.av1.decoder configured\n' "$(date +%s)"; sleep 0.5; done ;;
+  *) echo "stub adb: $*" >&2 ;;
+esac

@@ -58,7 +58,10 @@ def main():
         lossy = dict(q=q, g=g, depth=ingest.lossy_header(s, q, g)["depth"])
         if ingest.cut(s):
             lossy["bitsStored"] = s.stored
-        meta.update(codec="av1", lossy=lossy, exactSeries=a.exact_series, sourceFingerprint=ingest.source_fingerprint(s, n))
+        first = payloads[0][1]
+        unit = first[20:20 + int.from_bytes(first[16:20], "little")]
+        meta.update(codec="av1", lossy=lossy, exactSeries=a.exact_series, sourceFingerprint=ingest.source_fingerprint(s, n),
+                    sequenceHeader=ingest.sequence_obu(unit).hex())
     else:
         d = ingest.digests(s, n, a.codec, a.representation, a.split, a.grey8)
         meta.update(digests=d, sourceFingerprint=ingest.source_fingerprint(s, n, d["frames"] if a.codec == "htj2k" else None))

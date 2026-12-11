@@ -16,6 +16,31 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Element playback in the product, designed** (US-ELEMENT-DESIGN, 2026-12-08, `claude/us-element-play` from `claude/release-v0`,
+  docs only, nothing built): [`../design/us-element-play.md`](../design/us-element-play.md). The element behind `?play=element`,
+  per series (an ultrasound pair's 8-bit 4:2:0 AV1 view whose sequence header the metadata carries); the downloader undecoded, the
+  fragments written and the `MediaSource` held in the view worker; the canvas over the video under E1 to E7. Owed:
+  US-ELEMENT-DESIGN-REVIEW, then US-ELEMENT-BUILD.
+  Reviewed 2026-12-08: one blocker fixed in place (a dialling link opens without its early dial when the switch is asked, §2.1);
+  four points for the build in the review's status file.
+  **Built 2026-12-08** (US-ELEMENT-BUILD, same branch, no PR, nothing merged): §6 of the page; the rules' check in the gate
+  (`lab/element/paths/rules.mjs`); protocol C's harness, `lab/element/paths/` (series, runner, reader with the protocol review's
+  M1 to M3), its headless dry run's rows in `lab/element/paths/rows/`. Reviewed 2026-12-09 (US-ELEMENT-BUILD-REVIEW): the gate
+  green from a fresh clone; the switch off leaves the default ingest's payloads byte-identical (metadata gains `sequenceHeader`);
+  one blocker fixed in place (E's `MediaSource` now made at the connect, inside measure 1, §6); before cell S2 counts, its reader
+  splits E's first visits from revisits (a revisit is a paint from the store). Owed: the phone's cells (measures 4 and 5, cell T,
+  the protocol's mutants before their cells count). It enters the release only if the comparison says so and the owner agrees.
+  **The demo's three arms** (US-ELEMENT-DEMO-MODES, 2026-12-09, same branch, nothing merged): `?play=element-seek`, option D on
+  the element path (the video never plays, our clock seeks it frame by frame; the page's §7), beside the incumbent and
+  `?play=element`; `lab/element/paths/README.md` §The demo says how to open the three on the laptop and the phone, and why not on the
+  lab host yet (its images built for `claude/release-v0` only; the deploy's page policy refuses the video's `blob:`). A headless
+  dry run of the three (function checks only). Reviewed 2026-12-09, no blocker (`claude/work-ledger:docs/queue/US-ELEMENT-DEMO-MODES-REVIEW.md`):
+  the three arms opened and stepped headless, the switch off by default; one minor finding (a play of the video itself under
+  `element-seek` needs two stops).
+  **The phone's cell written** 2026-12-09 (US-ELEMENT-PHONE-CELL, same branch): P2 and S2 on the phone over DevTools, the two P2
+  mutants planted by the harness and caught by the reader in its dry run; its commands and time in `lab/element/paths/README.md`
+  §The phone. Reviewed 2026-12-09 (US-ELEMENT-PHONE-CELL-REVIEW): one blocker fixed in place (a hidden row is void in the planted
+  check too), no blocker open. Owed: the card, then the sitting; S2's mutant, cell T, measures 4 and 5 not built.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no

@@ -33,6 +33,10 @@
   body.strip { --edge: calc(var(--base) + 8px); }
   #view { position: absolute; top: var(--top); left: var(--left); display: block; width: calc(100% - var(--left) - var(--right));
     height: calc(100% - var(--top) - var(--edge)); touch-action: none; }
+  /* `?play=element`: the video in the view's box; the canvas over it, up while paused, transparent while playing and still taking the hand. */
+  #element { position: absolute; top: var(--top); left: var(--left); width: calc(100% - var(--left) - var(--right));
+    height: calc(100% - var(--top) - var(--edge)); object-fit: contain; pointer-events: none; }
+  body.element:not(.covered) #view { opacity: 0; }
   #bar { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); height: 2.2em; display: flex; gap: 0.8em; align-items: center;
     padding: 0 0.6em; background: #111; white-space: nowrap; overflow: hidden; }
   #bar button { font: inherit; }
@@ -48,6 +52,7 @@
   #quality { position: absolute; top: calc(0.6em + var(--top)); right: calc(0.6em + var(--right)); padding: 0.2em 0.5em; border-radius: 3px; background: #333; color: #fff; }
   #quality.optimal, #quality.asking { background: #1a5e2a; }
   #quality.lossless { background: #1f4fa0; }
+  #quality.element { background: #6a4a10; }
   #quality.failed { background: #b00; }
   #metrics { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); width: fit-content; margin: 0; white-space: pre-wrap; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
   #report { margin-left: auto; }

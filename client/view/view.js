@@ -19,6 +19,8 @@ export class View {
   #started = false;
   /** Why the view worker ended: after its error or an unreadable message, nothing more is sent to it. */
   #dead = null;
+  /** `?play=element`'s page half, which plays and steps the clip in place of the view worker's cine: element-page.js. */
+  #element;
 
   /** The worker, its script loading while the page fetches what `start` needs: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
   static boot() {
@@ -31,8 +33,9 @@ export class View {
    * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}` and failed `{scope: frame | series | cache | worker, reason}`.
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
-  constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
+  constructor(booted, canvas, { meta, decode, keepMs, size, emit, element, lab = {} }) {
     const { watch, settle, check } = lab;
+    this.#element = element;
     this.#n = meta.frameCount;
     this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
@@ -40,6 +43,14 @@ export class View {
     this.#worker.onmessage = ({ data }) => {
       this.#started = true;
       watch?.(data, "view");
+      if (data.kind === "handle") return void element.attach(data.handle);
+      if (data.kind === "event" && element) {
+        element.heard(data);
+        // Playing, the canvas is down: what the worker paints is not what the reader sees.
+        if (element.playing && ["shown", "withheld", "waiting"].includes(data.type)) return;
+        this.current = element.current;
+        return void emit(data.type, data);
+      }
       if (data.kind === "event") {
         // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.
         if (this.#playing && ["shown", "withheld", "waiting"].includes(data.type)) this.current = data.i;
@@ -51,8 +62,12 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, element: element && { fps: element.fps }, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
+    element?.bind((type, event) => ((this.current = element.current), emit(type, event)), now(), {
+      cover: (i, frame) => this.#call("cover", { i, frame }, frame ? [frame] : []),
+      exact: () => this.#worker.postMessage({ kind: "exact" }),
+    });
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
   }
@@ -119,11 +134,13 @@ export class View {
 
   show(i) {
     this.current = (i + this.#n) % this.#n;
+    if (this.#element) return void this.#element.show(this.current);
     this.#worker.postMessage({ kind: "show", i: this.current });
   }
 
   /** The current slice from the optimal-quality series' exact series, from now on. */
   exact() {
+    if (this.#element) return void this.#element.press();
     this.#worker.postMessage({ kind: "exact" });
   }
 
@@ -160,6 +177,7 @@ export class View {
    * and another tick `source`, or `posted` for the page's `tick`s: client/view/clock.js.
    */
   play(fps, t0 = now() - this.current * (1000 / fps), source = "timeout") {
+    if (this.#element) return void this.#element.play();
     this.#playing = true;
     this.#worker.postMessage({ kind: "play", fps, t0, source });
   }
@@ -169,17 +187,18 @@ export class View {
   }
 
   pause() {
+    if (this.#element) return void (this.#element.pause(), (this.current = this.#element.current));
     this.#playing = false;
     this.#worker.postMessage({ kind: "pause" });
   }
 
   get playing() {
-    return this.#playing;
+    return this.#element?.playing ?? this.#playing;
   }
 
-  /** Each paint of the cine since `play`: client/view/clock.js. */
+  /** Each paint of the cine since `play`: client/view/clock.js; under the element, each of the video's frame callbacks. */
   cine() {
-    return this.#call("cine");
+    return this.#element ? Promise.resolve(this.#element.log) : this.#call("cine");
   }
 
   /** The viewer check's in-worker half, phase by phase, from the module `lab.check` named. */

@@ -117,6 +117,7 @@ run 1 node client/transport/downloader.test.mjs
 run 1 node client/transport/consumer.test.mjs
 run 1 node client/transport/cache.test.mjs
 run 2 node client/decode/av1.test.mjs
+run 1 node client/decode/fmp4.test.mjs
 run 1 python3 server/dev-server.test.py
 run 1 bash server/scripts/gen_dev_cert_test.sh
 run 1 node client/paint/voi.test.mjs
@@ -229,6 +230,15 @@ else
   skip "optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
 
+step "client: ?play=element on a synthetic 4:2:0 view — the canvas up while paused and down while playing, its labels, no seek onto a slice shown exact, every pause and seek settled, the canvas's picture the video's own, nothing loaded with the switch off (headless Chromium)"
+if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] \
+  && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
+  run 1 cargo build --release --quiet -p series-server -p pack-series
+  run 1 env PYTHON="$PYTHON" NODE_PATH="$(npm root -g)" node lab/element/paths/rules.mjs
+else
+  skip "the element's rules need ingest/tools.sh's build and the browser"
+fi
+
 step "client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" ]]; then
   run 1 cargo test -p native-client --features decode --quiet -- decode:: view::
@@ -267,8 +277,9 @@ else
   skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
 fi
 
-step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's; protocol C's reader"
 run 1 node lab/devices/plan.test.mjs
+run 1 node lab/element/paths/read.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
 run 1 sh deploy/renew_test.sh

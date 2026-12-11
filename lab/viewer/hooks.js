@@ -60,6 +60,7 @@ export function pageHooks(q, lab) {
         // On demand a frame the reader left may never be asked, so the trace ends on its last step's frame.
         await until(() => shown()?.i === stepped.at(-1)?.i || errors.length);
       })();
+      if (lab.paths) return void (globalThis.__paths = { n, view, show, toggleCine, shown, progress, errors, cineFps, issuedAt });
       if (!checking && !lab.finished) return;
 
       const giveUp = checking ? performance.now() + 60000 : Infinity;
