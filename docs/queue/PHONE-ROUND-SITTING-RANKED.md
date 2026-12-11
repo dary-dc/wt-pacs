@@ -151,3 +151,11 @@ page from the laptop over USB (`adb reverse`), so only the sessions cross the ca
 | J3-A | A | J, 4 pairs | 17:31:05 | 17:33:34 | `J3-A/` | 36.7 / 37.9 | no failed open; then held 17:33-17:37 to 36.0 °C (`tools/host-arm.sh`'s hold) |
 | J4-B | B | J, 4 pairs | 17:37:17 | 17:40:11 | `J4-B/` | 36.0 / 38.2 | **reached 38.0 °C at 17:39:32, the card's stop, with one pair left: run to its end so that B keeps its 8 pairs** (peak 38.2 at 17:40:14, after its last open); no failed open. The cell J whole: 579 MB on the phone's mobile counter since 16:59 (both setup checks' 140 MB included) |
 | the data | | | 17:59 | 18:09 | | | D1-B spent 625 MB, D2-A 640 MB (1 844 MB since 16:59); D3 held at the host before it started and the owner asked: **"u may continue without worrying for the data up to 10GB"** (18:09). D whole, then T, then survival |
+| D1-B | B | D, 3 pairs | 17:50:16 | 17:54:42 | `D1-B/` | 33.4 / — | held from 17:40 to 33.4 °C first (`tools/cool.sh`); no failed open; 625 MB |
+| D2-A | A | D, 3 pairs | 17:54:53 | 17:59:07 | `D2-A/` | 35.3 / — | no failed open; 640 MB. The hold to ask the owner about the data was set a few seconds after this block began, so it held D3 |
+| D3-A | A | D, 3 pairs | 18:10:04 | 18:14:13 | `D3-A/` | 31.5 / 34.1 | no failed open; 635 MB |
+| D4-B | B | D, 3 pairs | 18:14:25 | 18:18:53 | `D4-B/` | 34.1 / — | no failed open; 610 MB. Cell D whole: 3 089 MB since 16:59 |
+| T1-B | B | T, 4 pairs | 18:21:39 | 18:24:52 | `T1-B/` | 33.2 / 35.1 | no failed open; 222 MB |
+| T2-A | A | T, 4 pairs | 18:25:03 | 18:28:12 | `T2-A/` | 35.1 / 35.4 | no failed open; 225 MB |
+| T3-A | A | T, 4 pairs | 18:28:23 | 18:31:34 | `T3-A/` | 35.4 / 35.6 | no failed open; 221 MB |
+| T4-B | B | T, 4 pairs | 18:31:45 | 18:34:55 | `T4-B/` | 35.6 / — | started 0.1 °C over the 35.5 hold (the switch reached the host a moment before the hold was set); no failed open; 223 MB. The mobile cells whole: **3 980 MB** on the phone's mobile counter since 16:59. Wi-Fi back on at 18:35 |
