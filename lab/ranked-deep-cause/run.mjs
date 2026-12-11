@@ -28,6 +28,8 @@ const FORMS = {
   // Loss-free deep FIFOs, 46 ms idle round trip: where row 211 measured uncapped asks first's fill above shared's.
   DEEP103: ["--delay-ms", "23", "--rate-kbit", "103000", "--queue-ms", "360"],
   DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
+  // FRAME-SIZE-SCALE: a long fat path, ~1.9 MB a round trip, so frames in flight pass one for a DBT view.
+  LONG: ["--delay-ms", "150", "--rate-kbit", "50000", "--queue-ms", "300", "--loss", "0.1"],
 };
 // Units: [label, server]. AA is the parent again, the noise rule's A/A arm; A6 is A under a 6 MiB send window.
 const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], PB: ["PB", "parentbbr"], A: ["A", "af"], AB: ["AB", "afbbr"], AW: ["AW", "afw"], AWB: ["AWB", "afwbbr"] })[u]);

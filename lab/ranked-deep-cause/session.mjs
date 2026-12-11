@@ -18,6 +18,8 @@ export function readSession(text) {
       seen.set(i, (seen.get(i) ?? 0) + 1);
       continue;
     }
+    const a = line.match(/ask written frame=\d+ cwnd=(\d+) rtt_us=(\d+)/);
+    if (a && row.askCwnd === undefined) [row.askCwnd, row.askRttUs] = [Number(a[1]), Number(a[2])];
     if (/session path/.test(line)) {
       for (const k of ["sent", "lost", "lost_bytes", "udp_tx_bytes", "stream_frames_tx", "reset_stream_tx", "stop_sending_rx", "congestion_events", "cwnd", "rtt_us"]) {
         const m = line.match(new RegExp(`\\b${k}=(\\d+)`));
