@@ -1,15 +1,40 @@
-state: started
+state: done
 started: 2026-12-11 17:55 UTC
-heartbeat: 2026-12-11 18:48 UTC
+heartbeat: 2026-12-11 18:53 UTC
 by: WmWDJSyZ
-outputs: claude/bbr-filter-fix 79498f021 (M3 de7a4fe8b, M1 79498f021), in progress
+outputs: claude/bbr-filter-fix 0bb86f594 (from 2e159fb5d): M3 de7a4fe8b (the patch's app-limited test); M1 79498f021 (verdict.py prints every reading, verdict-1211.txt re-read, the trace's windowFirst); §7 corrected b1f2ded2d; the arms' rows, verdict-iw-1211.txt, banners-iw-1211.txt, bbr-cost.md §8, docs/lines/transport.md 50a392624; no PR (none named), nothing merged or adopted
 ## Resume
+2026-12-11 18:53 UTC: done. `scripts/gate.sh --quick` OK in 877 s on `0bb86f594` (skipped, each named by the gate: the decoders' rebuild and absence checks, the audit, the DICOM ingest and native checks, the namespace test, Firefox, nginx); the patch's 4 tests run in the patched crate (`cargo test --lib every_sample`, 4 passed). Nothing to resume.
 2026-12-11 18:45 UTC: run done (240 visits, 0 errors, 31 void), the verdict and §8 pushed (`claude/bbr-filter-fix` `50a392624`). Next: `scripts/gate.sh --quick` on the branch, then the Result, state done, DONE.log.
 2026-12-11 18:08 UTC: rig built; frame 0 of `dbts_b1-q8-g8` read from its bundle's index: **467 835 B** (the rule's ~470 kB holds; median frame 462 928 B, 50 frames, 23.2 MB). Smoke (3 visits, DEEP18 J1, I12, I38, AB, not counted): banners `transport=initial_window=12000,congestion=bbr`, `...=38400...`, `transport=congestion=bbr`; first windows 12 134, 39 466, 241 066 B. Counted run started 18:07 UTC (the command above), rows to `lab/bbr-filter/rows-iw-1211.jsonl`, pushed as they land.
 2026-12-11 18:03 UTC: the arms' rule committed (`50406d4fb`, 18:02:04 UTC), its scripts at `claude/bbr-filter-fix` `b1f2ded2d`; §7 corrected (M1, M2, m1, m2, n1, n2) there. Waiting on the rig's build (fixtures: aom, the ingest). Next: read frame 0's size from the fixture, then the run: `cd /home/user/bff && BIN=/home/user/bf/tgt/release/series-server TREE=/home/user/bf/client DIR=/home/user/bf/demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,I12,I38 RUNS=5 OUT=/home/user/bff/lab/bbr-filter/rows-iw-1211.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/bbr-filter/run.mjs`; a resume adds FIRST=<next round>.
 2026-12-11 17:59 UTC: M3 pushed (de7a4fe8b: `a_low_app_limited_sample_is_not_offered` in the carried patch, failing on Q1); M1 pushed (79498f021: `verdict.py` prints all 27 readings, `verdict-1211.txt` re-read: 2 unreadable, 5 on one visit; the trace's `windowFirst`). The rig building in /home/user/bf (`R=/home/user/bf A=<commit> bash lab/bbr-filter/build-rig.sh`). Next: the arms in `run.mjs`, the arms' theory and rule here, pushed before any row; then the run.
 2026-12-11 17:55 UTC: claimed. Next: build the rig (`lab/bbr-filter/build-rig.sh`), write the arms' theory and rule into this file and push before any row, then M3's failing test, the run, M1, M2, m1, m2, n1, n2.
 ## Result
+
+1. **B1, the owner's initial-window arms, run** (rule `50406d4fb` before the first row; 240 visits, 0 errors, 31 void): the
+   release's `bbr` starts at quinn's 240 000 B (*source*); against 12 000 B (I12) and 38 400 B (I38) under the same `bbr`,
+   **neither smaller start helps in any of its 39 readings or has fewer blown visits on any form** (Fisher p ≥ 0.20). Both
+   **cost the first picture**: I12 9 of 12 readings, I38 11 of 12, pooled +87 to +462 ms (*measured*); I12 the exact frame
+   too (×1.20-1.39). Verdict by the rule: **the 240 000 B start costs nothing measured here**. Firm differences held (banners;
+   every first window within [W0, 2 W0]). Misses named: I38's first picture (predicted a tie), I12 on JIT (twice the
+   prediction), the exact frame's cost (not predicted; *derived* after: its own quiet connection starts from W0 too).
+2. **M1**: `verdict.py` prints every reading (27 for BBR-FILTER-FIX: 2 unreadable, 5 on one visit, a third cost JIT K jump
+   ×2.53 on one AB visit), tested and mutated. **M2**: §7's cause labelled theory, its two alternatives named. **M3**: the
+   patch's app-limited half tested, failing on Q1. m1 (JIT's own rises: 7-15 a void visit), m2 (the condition), n1 (`<` vs
+   `>=`), n2 (the two-connection visit): `bbr-cost.md` §7 corrected in place, dated; §8 new; the transport line corrected.
+3. **Fixtures and limits**: `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume; frame 0 467 835 B, exact frames ~2.15 MB);
+   the userspace relay's LOSS, DEEP18, JIT on one 4-vCPU container (servers and browser on CPUs 0-2, relay on 3), headless
+   Chromium, software decode; 5 rounds, 3-5 kept visits a reading; the `telemetry` build in every arm; no host, phone or radio.
+4. Owner decision: none asked; the default stays unset under `bbr` (240 000 B), which this run supports.
+
+**For the owner, in plain words**: you asked whether the bigger first burst our server now sends (240 kB since BBR became the
+default, against 12 kB before) costs anything. It does not, on these test links: the burst is spread out by quinn's pacing, so
+it never overflows the link's queue by itself, and the lost bytes we have been chasing come later, from BBR's speed estimate,
+not from the start. Starting smaller only made things slower: the first picture came 0.1 to 0.5 s later, and the exact
+(lossless) frame later too, because each start has to grow its window round trip by round trip, and nothing was saved in
+return. The three review fixes are also in: every timing the old rule defined is now printed (27, not 20), the explanation of
+why the filter patch failed is called a theory until the log records round trips, and the patch's second half has a test.
 
 ## The initial-window arms: theory and rule (B1; written 2026-12-11 18:02 UTC, before any row)
 
