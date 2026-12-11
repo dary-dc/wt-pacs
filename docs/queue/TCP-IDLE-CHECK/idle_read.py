@@ -24,6 +24,8 @@ def blocks(log_lines):
     marks, reads = [], {}
     for line in log_lines:
         at, k, v, values = line.strip().split(",", 3)
+        if not at.isdigit():
+            continue  # a stop's trap can write before `date` answers: a line without its time places nothing
         held = all(part.split("=")[1] == v for part in values.split())
         if k.endswith("-read"):
             reads[k[:-5]] = held

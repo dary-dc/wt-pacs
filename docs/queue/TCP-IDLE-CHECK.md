@@ -1,9 +1,15 @@
 state: started
 started: 2026-12-11 12:15 UTC
-heartbeat: 2026-12-11 19:04 UTC
+heartbeat: 2026-12-11 19:45 UTC
 by: local session t-wrk (the coordinator's brief, item 2 of docs/lines/coordination.md §Resume 2026-12-11, 03:45 UTC)
 outputs: this file; docs/queue/TCP-IDLE-CHECK/ (toggle.sh, idle_read.py; the rows, the switch log and the reading once run)
 ## Resume
+2026-12-11 19:45 UTC: the run ended 19:41 (48854076755, success). The switcher stopped 19:41:25 (its trap: 1 in every namespace,
+read back after by `toggle.sh read`: host, `web`, `server`, `h3` all 1). Blocks 0-6 whole and read back at both ends
+(`TCP-IDLE-CHECK/switch.log`); block 7 cut by the stop, dropped by the rule. The trap wrote its `end` line twice on the stop,
+the first with no time (its `date` killed with the unit, *theory*); `idle_read.py` now skips a line without a time (a parse fix,
+the rule unchanged). The back job `20261211-1941-idle-back` (`621caeaa5 host stats`) queued behind the h3 job (to ~19:53).
+Next: the rows (job logs need an authenticated read: `gh` is not on this laptop; asked of the coordinator and the owner).
 2026-12-11 19:04 UTC: running. HOST-LOCK 19:01 (the host found at 621caeaa5 host with stats, after the ranked sitting). Jobs
 `20261211-1901-idle-deploy` (`621caeaa5 published`, exit 0, 19:02) and `-1901-idle-h3` (8840604d9, `h3.sh 3000`, its nginx up
 19:03:00, so to about 19:53). `toggle.sh run 300 12` as the transient unit `wt-pacs-idle-toggle` from 19:03:18 (block 0 at 0 in
