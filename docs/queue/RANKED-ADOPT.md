@@ -1,17 +1,14 @@
 state: started
 started: 2026-12-11 05:07 UTC
-heartbeat: 2026-12-11 05:45 UTC
+heartbeat: 2026-12-11 06:16 UTC
 by: E2VB3RSp
-outputs: claude/ranked-adopt 0a4a18015 (from claude/release-v0 62a084283); no PR yet
+outputs: claude/ranked-adopt (from claude/release-v0 62a084283); no PR yet
 ## Resume
-Done: `claude/ranked-adopt` (merges of `claude/release-asks-first` and `claude/decode-fail-ranked`, `bbr` default, lab/host arms
-without `stream-mode`, ADR §Adopted, defaults, transport-conclusions and WIRE corrected) at `0a4a18015`; the downloader's tests
-pass and fail on two mutants. Rig built; the check runs since 05:23 UTC (rows to `lab/ranked-adopt/rows.jsonl` on the branch, pushed after it). The gate, after the check: it failed so far on a missing `xxhash` module (installed) after the link and personal-path fixes; was: the rig (`R=/home/user/rig A=979546f78 bash
-lab/ranked-adopt/build-rig.sh`: P and A servers with log.patch, the client, fixtures). Next: `scripts/gate.sh --quick`;
-the check: `TREE=$R/client PARENT_BIN=$R/p/target/release/series-server AF_BIN=$R/a/target/release/series-server
-DIR=$R/demo-series FORMS=CLEAN,LTE,LOSS,DEEP103,DEEP18 CELLS=J1,J3,K,X ARMS=P,AA,A RUNS=5 OUT=lab/ranked-adopt/rows.jsonl
-NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/ranked-deep-cause/run.mjs`; then `levers.py`-style verdict A/P, the ADR's
-§Adopted check paragraph, lines/release, draft PR into `claude/release-v0`.
+Done: the branch (merges, `bbr` default, docs, ADR §Adopted with the check), the check run 05:23-06:00 UTC: **passes its
+rule** (A costs 0 of 30, helps 18; 0 of 300 visits failed; X exact 25 of 25), rows and verdict in `lab/ranked-adopt/`.
+Gate fixes on the way: link, personal path in `lab/frame-size-scale/run.sh`, the initial-window test (bbr starts at
+240 000 B), two telemetry tests reading one stream. Next: `scripts/gate.sh --quick` green, then the draft PR into
+`claude/release-v0`, the Result, DONE.log.
 ## The check's rule (committed 05:12:16 UTC, `87ffa2754`, before any row; the stamp first written here, 05:52, was ahead of the clock, corrected)
 * **Arms**: P the release's server (`claude/release-v0` `62a084283`: one shared stream, `cubic-restart`), AA P again (the noise
   rule's A/A), A this branch's server with no flag (ranked streams, `bbr` by default). Both built `--release` with
