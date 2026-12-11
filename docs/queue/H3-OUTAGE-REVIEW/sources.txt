@@ -1,0 +1,237 @@
+H3-OUTAGE-REVIEW: the lines read beyond H3-OUTAGE's sources.txt, fetched 2026-12-11 by this review. Verbatim; each block names the file, its revision and the sha256 prefix of the fetched text.
+quiche: quiche.googlesource.com at ac027f3065b8 (Chromium 159.0.8154.59's DEPS quiche_revision, re-read). Chromium: tag 159.0.8154.59. nginx: github.com/nginx/nginx tag release-1.29.8 (5eaf45f11e85).
+
+=== quiche quic/core/quic_idle_network_detector.h  lines 81-84  sha256 035ecced3c85
+  QuicTime last_network_activity_time() const {
+    return std::max(time_of_last_received_packet_,
+                    time_of_first_packet_sent_after_receiving_);
+  }
+
+=== quiche quic/core/quic_idle_network_detector.cc OnPacketSent, OnPacketReceived  lines 68-88  sha256 daf771baf4d2
+void QuicIdleNetworkDetector::OnPacketSent(QuicTime now,
+                                           QuicTime::Delta pto_delay) {
+  if (time_of_first_packet_sent_after_receiving_ >
+      time_of_last_received_packet_) {
+    return;
+  }
+  time_of_first_packet_sent_after_receiving_ =
+      std::max(time_of_first_packet_sent_after_receiving_, now);
+  if (shorter_idle_timeout_on_sent_packet_) {
+    MaybeSetAlarmOnSentPacket(pto_delay);
+    return;
+  }
+
+  SetAlarm();
+}
+
+void QuicIdleNetworkDetector::OnPacketReceived(QuicTime now) {
+  time_of_last_received_packet_ = std::max(time_of_last_received_packet_, now);
+
+  SetAlarm();
+}
+
+=== quiche quic/core/quic_connection.cc (idle detector told of retransmittable sends only)  lines 3819-3836  sha256 9213166acd44
+  if (IsRetransmittable(*packet) == HAS_RETRANSMITTABLE_DATA &&
+      !is_termination_packet) {
+    // Start blackhole/path degrading detections if the sent packet is not
+    // termination packet and contains retransmittable data.
+    // Do not restart detection if detection is in progress indicating no
+    // forward progress has been made since last event (i.e., packet was sent
+    // or new packets were acknowledged).
+    if (!blackhole_detector_.IsDetectionInProgress()) {
+      // Try to start detections if no detection in progress. This could
+      // because either both detections are inactive when sending last packet
+      // or this connection just gets out of quiescence.
+      blackhole_detector_.RestartDetection(GetPathDegradingDeadline(),
+                                           GetNetworkBlackholeDeadline(),
+                                           GetPathMtuReductionDeadline());
+    }
+    idle_network_detector_.OnPacketSent(packet_send_time,
+                                        sent_packet_manager_.GetPtoDelay());
+  }
+
+=== quiche common/quiche_feature_flags_list.h  lines 31-31  sha256 c359f8f5ce90
+QUICHE_FLAG(bool, quiche_reloadable_flag_quic_default_enable_5rto_blackhole_detection2, true, true, "If true, default-enable 5RTO blachole detection.")
+
+=== quiche quic/core/quic_connection.cc ShouldDetectBlackhole  lines 7021-7033  sha256 9213166acd44
+bool QuicConnection::ShouldDetectBlackhole() const {
+  if (!connected_ || blackhole_detection_disabled_) {
+    return false;
+  }
+  if (SupportsMultiplePacketNumberSpaces() && !IsHandshakeConfirmed()) {
+    return false;
+  }
+  // No blackhole detection before handshake completes.
+  if (default_enable_5rto_blackhole_detection_) {
+    QUIC_RELOADABLE_FLAG_COUNT_N(quic_default_enable_5rto_blackhole_detection2,
+                                 3, 3);
+    return IsHandshakeComplete();
+  }
+
+=== quiche quic/core/quic_connection.cc GetNetworkBlackholeDeadline, CalculateNetworkBlackholeDelay  lines 6975-7002  sha256 9213166acd44
+QuicTime QuicConnection::GetNetworkBlackholeDeadline() const {
+  if (!ShouldDetectBlackhole()) {
+    return QuicTime::Zero();
+  }
+  QUICHE_DCHECK_LT(0u, num_rtos_for_blackhole_detection_);
+
+  const QuicTime::Delta blackhole_delay =
+      sent_packet_manager_.GetNetworkBlackholeDelay(
+          num_rtos_for_blackhole_detection_);
+  if (!ShouldDetectPathDegrading()) {
+    return clock_->ApproximateNow() + blackhole_delay;
+  }
+  return clock_->ApproximateNow() +
+         CalculateNetworkBlackholeDelay(
+             blackhole_delay, sent_packet_manager_.GetPathDegradingDelay(),
+             sent_packet_manager_.GetPtoDelay());
+}
+
+// static
+QuicTime::Delta QuicConnection::CalculateNetworkBlackholeDelay(
+    QuicTime::Delta blackhole_delay, QuicTime::Delta path_degrading_delay,
+    QuicTime::Delta pto_delay) {
+  const QuicTime::Delta min_delay = path_degrading_delay + pto_delay * 2;
+  if (blackhole_delay < min_delay) {
+    QUIC_CODE_COUNT(quic_extending_short_blackhole_delay);
+  }
+  return std::max(min_delay, blackhole_delay);
+}
+
+=== quiche quic/core/quic_sent_packet_manager.cc constants  lines 51-74  sha256 e4851541651b
+static const int64_t kMinHandshakeTimeoutMs = 10;
+
+// Sends up to two tail loss probes before firing an RTO,
+// per draft RFC draft-dukkipati-tcpm-tcp-loss-probe.
+static const size_t kDefaultMaxTailLossProbes = 2;
+
+// The multiplier for calculating PTO timeout before any RTT sample is
+// available.
+static const float kPtoMultiplierWithoutRttSamples = 3;
+
+// Returns true of retransmissions of the specified type should retransmit
+// the frames directly (as opposed to resulting in a loss notification).
+inline bool ShouldForceRetransmission(TransmissionType transmission_type) {
+  return transmission_type == HANDSHAKE_RETRANSMISSION ||
+         transmission_type == PTO_RETRANSMISSION;
+}
+
+// If pacing rate is accurate, > 2 burst token is not likely to help first ACK
+// to arrive earlier, and overly large burst token could cause incast packet
+// losses.
+static const uint32_t kConservativeUnpacedBurst = 2;
+
+// The default number of PTOs to trigger path degrading.
+static const uint32_t kNumProbeTimeoutsForPathDegradingDelay = 4;
+
+=== quiche quic/core/quic_sent_packet_manager.cc GetNetworkBlackholeDelay  lines 1203-1207  sha256 e4851541651b
+const QuicTime::Delta QuicSentPacketManager::GetNetworkBlackholeDelay(
+    int8_t num_rtos_for_blackhole_detection) const {
+  return GetNConsecutiveRetransmissionTimeoutDelay(
+      kDefaultMaxTailLossProbes + num_rtos_for_blackhole_detection);
+}
+
+=== quiche quic/core/quic_sent_packet_manager.cc GetNConsecutiveRetransmissionTimeoutDelay  lines 1653-1682  sha256 e4851541651b
+QuicSentPacketManager::GetNConsecutiveRetransmissionTimeoutDelay(
+    int num_timeouts) const {
+  QuicTime::Delta total_delay = QuicTime::Delta::Zero();
+  const QuicTime::Delta srtt = rtt_stats_.SmoothedOrInitialRtt();
+  int num_tlps =
+      std::min(num_timeouts, static_cast<int>(kDefaultMaxTailLossProbes));
+  num_timeouts -= num_tlps;
+  if (num_tlps > 0) {
+    const QuicTime::Delta tlp_delay = std::max(
+        2 * srtt,
+        unacked_packets_.HasMultipleInFlightPackets()
+            ? QuicTime::Delta::FromMilliseconds(kMinTailLossProbeTimeoutMs)
+            : (1.5 * srtt +
+               (QuicTime::Delta::FromMilliseconds(kMinRetransmissionTimeMs) *
+                0.5)));
+    total_delay = total_delay + num_tlps * tlp_delay;
+  }
+  if (num_timeouts == 0) {
+    return total_delay;
+  }
+
+  const QuicTime::Delta retransmission_delay =
+      rtt_stats_.smoothed_rtt().IsZero()
+          ? QuicTime::Delta::FromMilliseconds(kDefaultRetransmissionTimeMs)
+          : std::max(
+                srtt + 4 * rtt_stats_.mean_deviation(),
+                QuicTime::Delta::FromMilliseconds(kMinRetransmissionTimeMs));
+  total_delay = total_delay + ((1 << num_timeouts) - 1) * retransmission_delay;
+  return total_delay;
+}
+
+=== quiche quic/core/quic_ping_manager.cc UpdateDeadlines (client keep-alive)  lines 75-100  sha256 b7c2dd82e9a0
+void QuicPingManager::UpdateDeadlines(QuicTime now, bool should_keep_alive,
+                                      bool has_in_flight_packets,
+                                      QuicTime::Delta pto_delay) {
+  // Reset keep-alive deadline given it will be set later (with left edge
+  // |now|).
+  keep_alive_deadline_ = QuicTime::Zero();
+  if (perspective_ == Perspective::IS_SERVER &&
+      initial_retransmittable_on_wire_timeout_.IsInfinite()) {
+    // The PING alarm exists to support two features:
+    // 1) clients send PINGs every 15s to prevent NAT timeouts,
+    // 2) both clients and servers can send retransmittable on the wire PINGs
+    // (ROWP) while ShouldKeepConnectionAlive is true and there is no packets in
+    // flight.
+    QUICHE_DCHECK(!retransmittable_on_wire_deadline_.IsInitialized());
+    return;
+  }
+  if (!should_keep_alive) {
+    // Don't send a ping unless the application (ie: HTTP/3) says to, usually
+    // because it is expecting a response from the peer.
+    retransmittable_on_wire_deadline_ = QuicTime::Zero();
+    return;
+  }
+  if (perspective_ == Perspective::IS_CLIENT) {
+    // Clients send 15s PINGs to avoid NATs from timing out.
+    keep_alive_deadline_ = now + keep_alive_timeout_;
+  }
+
+=== chromium net/quic/quic_chromium_client_session.cc MaybeStartProbing (an idle session on migrate-back)  lines 3538-3565  sha256 829f8af76ce4
+void QuicChromiumClientSession::MaybeStartProbing(
+    QuicMigrationAttemptCause migration_cause,
+    handles::NetworkHandle network,
+    const quic::QuicSocketAddress& peer_address,
+    ProbingCallback probing_callback) {
+  if (!session_pool_) {
+    task_runner_->PostTask(
+        FROM_HERE, base::BindOnce(std::move(probing_callback),
+                                  ProbingResult::DISABLED_WITH_IDLE_SESSION));
+    return;
+  }
+
+  CHECK_NE(handles::kInvalidNetworkHandle, network);
+
+  if (!migrate_idle_session_ && !HasActiveRequestStreams()) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        migration_cause, QuicMigrationAttemptIneligibleReason::kIdleSession);
+    LogMigrationFailure(connection_id(), "No active streams");
+    CloseSessionOnErrorLater(
+        ERR_NETWORK_CHANGED,
+        quic::QUIC_CONNECTION_MIGRATION_NO_MIGRATABLE_STREAMS,
+        quic::ConnectionCloseBehavior::SEND_CONNECTION_CLOSE_PACKET);
+    task_runner_->PostTask(
+        FROM_HERE, base::BindOnce(std::move(probing_callback),
+                                  ProbingResult::DISABLED_WITH_IDLE_SESSION));
+    return;
+  }
+
+
+=== chromium net/quic/quic_session_key.h  lines 104-107  sha256 23a9f776ce7e
+ private:
+  quic::QuicServerId server_id_;
+  PrivacyMode privacy_mode_ = PRIVACY_MODE_DISABLED;
+  ProxyChain proxy_chain_;
+
+=== nginx release-1.29.8: disable_active_migration (grep over src/, the only assignments)
+src/event/quic/ngx_event_quic_transport.c:1635:        dst->disable_active_migration = 1;
+src/event/quic/ngx_event_quic_transport.c:1797:                   tp->disable_active_migration);
+src/event/quic/ngx_event_quic_transport.c:1995:     *     tp->disable_active_migration = 0;
+src/event/quic/ngx_event_quic_transport.c:2023:    tp->disable_active_migration = qcf->disable_active_migration;
+src/event/quic/ngx_event_quic_transport.c:2083:    if (tp->disable_active_migration) {
+src/event/quic/ngx_event_quic_transport.c:2143:    if (tp->disable_active_migration) {
+src/http/v3/ngx_http_v3_module.c:194:     *     h3scf->quic.disable_active_migration = 0;
