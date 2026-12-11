@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 03:18 UTC
-heartbeat: 2026-12-11 03:34 UTC
+heartbeat: 2026-12-11 03:46 UTC
 by: g7iBM1qB
-outputs: claude/view-dk-build 104c85af3..b322a0524 (from claude/release-v0 62a084283); no PR yet
+outputs: claude/view-dk-build 104c85af3..afdba3dbf (from claude/release-v0 62a084283); no PR yet
 ## Resume
+2026-12-11 03:46 UTC: gate runs 2-4 found three omissions, each fixed and pushed: presets.js in the web image (b322a0524), in list.js's fetched-ahead code (ca7e45057), and the setting check read too early (afdba3dbf); run 4 stopped at stale-port.mjs, playwright 1.56.1 wanting its Chromium 1194 (not code: the container's 1243 linked at the 1194 paths, as API-V0-GATHER did). Gate run 5 running. Next: the draft PR, the result.
 2026-12-11 03:34 UTC: prerequisites installed; the first full gate failed at deploy/web-files_test.sh (presets.js not in the web image), fixed in b322a0524; the whole gate re-running. Next: draft PR into claude/release-v0, the result.
 2026-12-11 03:27 UTC: 725d1668a pushed (check.mjs --phones also checks the Data usage setting at 360x740). The first gate run stopped at its prerequisites (no WASM client build); installing them as README.md §Prerequisites says (scratchpad prep.sh: wasm32 target, wasm-pack 0.15.0, cargo-audit 0.23.0, playwright 1.56.1, fetch_openjph/xxh3, .venv, meson, client/transport/wasm/build.sh, ingest/tools.sh, dockerd). Next: `PATH=$HOME/.cargo/bin:$PATH CHROME_PATH=/opt/pw-browsers/chromium NODE_PATH=$(npm root -g) PYTHON=.venv/bin/python scripts/gate.sh`, then the draft PR into claude/release-v0 and the result.
 2026-12-11 03:26 UTC: pushed the presets test (each preset's trace digest equal to the release's, lab/view-dk/trace.mjs, trace-release.txt and trace-presets.txt byte-equal for the three; mutants in lab/view-dk/mutants.txt), the downloader's K7 (whole series past G·T), refusal words in crafted.mjs and level-check.mjs, docs. Running scripts/gate.sh. Next: fix what the gate finds, the phone-width check of the setting, the draft PR into claude/release-v0, the result.
