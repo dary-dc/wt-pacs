@@ -1,0 +1,72 @@
+180 visits; left out: 0 errors, 0 without the session's end
+
+== check 1: under AB and AA, a blown visit's estimate above 2x the link, a calm one's not
+LOSS   blown 27: 27 over 2x (a) holds; calm 13: 3 over 2x (b) FAILS
+DEEP18 blown  0: 0 over 2x (a) holds; calm 40: 8 over 2x (b) FAILS
+JIT    blown 34: 33 over 2x (a) holds; calm  6: 3 over 2x (b) FAILS
+
+== firm differences
+VOID: AF LOSS X round 0: a 3882 ms fill and the estimate never fell
+VOID: AF JIT J1 round 0: a 4319 ms fill and the estimate never fell
+VOID: AF JIT X round 0: a 4609 ms fill and the estimate never fell
+VOID: AF LOSS J1 round 1: a 5386 ms fill and the estimate never fell
+VOID: AF LOSS X round 1: a 3631 ms fill and the estimate never fell
+VOID: AF JIT J1 round 1: a 6181 ms fill and the estimate never fell
+VOID: AF JIT X round 1: a 4607 ms fill and the estimate never fell
+VOID: AF LOSS J1 round 2: a 4937 ms fill and the estimate never fell
+VOID: AF JIT J1 round 2: a 4394 ms fill and the estimate never fell
+VOID: AF JIT J3 round 2: a 6073 ms fill and the estimate never fell
+VOID: AF JIT X round 2: a 4425 ms fill and the estimate never fell
+VOID: AF LOSS J1 round 3: a 4536 ms fill and the estimate never fell
+VOID: AF LOSS X round 3: a 3801 ms fill and the estimate never fell
+VOID: AF JIT J1 round 3: a 4243 ms fill and the estimate never fell
+VOID: AF JIT X round 3: a 4423 ms fill and the estimate never fell
+VOID: AF LOSS X round 4: a 3968 ms fill and the estimate never fell
+VOID: AF JIT J1 round 4: a 5871 ms fill and the estimate never fell
+VOID: AF JIT X round 4: a 4689 ms fill and the estimate never fell
+the run is void by its rule
+
+== wire, per form, every visit (blown: lost_bytes > 1 MB)
+LOSS   blown AB 13/20  AA 14/20  AF 16/20  one-sided Fisher p 0.9085 -> not fewer
+   AB: lost MB med   4.27 max  18.01  tx MB med  15.66  overflow med   3077  est max/link med   9.0 max  20.4  ms over 2x med   2115  window max kB med   1092
+   AA: lost MB med   6.14 max  20.14  tx MB med  16.13  overflow med   4188  est max/link med  10.1 max  15.2  ms over 2x med   2641  window max kB med   1138
+   AF: lost MB med  10.48 max  18.75  tx MB med  22.88  overflow med   7476  est max/link med  13.1 max  26.5  ms over 2x med   4285  window max kB med   1152
+DEEP18 blown AB 0/20  AA 0/20  AF 3/20  one-sided Fisher p 1.0000 -> not fewer
+   AB: lost MB med   0.00 max   0.00  tx MB med   9.00  overflow med      0  est max/link med   1.8 max   4.6  ms over 2x med      0  window max kB med    428
+   AA: lost MB med   0.00 max   0.00  tx MB med   9.47  overflow med      0  est max/link med   1.8 max   4.2  ms over 2x med      0  window max kB med    416
+   AF: lost MB med   0.00 max   2.76  tx MB med   9.20  overflow med      0  est max/link med   1.8 max   4.9  ms over 2x med      0  window max kB med    733
+JIT    blown AB 16/20  AA 18/20  AF 16/20  one-sided Fisher p 0.4405 -> not fewer
+   AB: lost MB med   4.68 max  17.09  tx MB med  16.59  overflow med   3378  est max/link med   3.3 max  13.0  ms over 2x med   2561  window max kB med   1437
+   AA: lost MB med   5.55 max  12.13  tx MB med  19.88  overflow med   4006  est max/link med   3.3 max  14.1  ms over 2x med   3339  window max kB med   1409
+   AF: lost MB med   4.06 max  12.36  tx MB med  16.14  overflow med   3128  est max/link med   4.2 max  12.1  ms over 2x med   2671  window max kB med   1551
+
+== time, AF / AB per form and cell (kept visits); floor = max(30 ms, 5 %, |AA/AB - 1|); provisional under 4 kept visits, unreadable with none
+LOSS   J1 fillMs      AB    3920 ms  AF/AB 1.241 [0.750-1.561] floor 0.132  tie (provisional)  (kept AF 4, AB 3)
+LOSS   J1 jumpMs      AB     754 ms  AF/AB 1.814 [0.517-2.006] floor 0.235  tie (provisional)  (kept AF 4, AB 3)
+LOSS   J3 fillMs      AB    5668 ms  AF/AB 1.184 [0.901-1.317] floor 0.051  tie (provisional)  (kept AF 4, AB 3)
+LOSS   J3 jumpMs      AB    1382 ms  AF/AB 1.512 [0.601-2.255] floor 0.050  tie (provisional)  (kept AF 4, AB 3)
+LOSS   K  fillMs      AB    3902 ms  AF/AB 0.989 [0.962-1.043] floor 0.050  tie (provisional)  (kept AF 3, AB 2)
+LOSS   K  jumpMs      AB    1171 ms  AF/AB 1.075 [0.503-1.787] floor 0.104  tie (provisional)  (kept AF 3, AB 2)
+LOSS   K  refillMs    AB    2819 ms  AF/AB 1.111 [0.632-1.453] floor 0.134  tie (provisional)  (kept AF 3, AB 2)
+LOSS   X  fillMs      unreadable: kept visits AF 3, AB 0
+LOSS   X  exactMs     unreadable: kept visits AF 3, AB 0
+DEEP18 J1 fillMs      AB    3642 ms  AF/AB 0.985 [0.976-0.988] floor 0.050  tie (one visit)  (kept AF 1, AB 3)
+DEEP18 J1 jumpMs      AB     734 ms  AF/AB 0.990 [0.987-0.998] floor 0.050  tie (one visit)  (kept AF 1, AB 3)
+DEEP18 J3 fillMs      AB    5155 ms  AF/AB 0.988 [0.938-1.038] floor 0.050  tie (provisional)  (kept AF 3, AB 3)
+DEEP18 J3 jumpMs      AB    1553 ms  AF/AB 0.903 [0.814-1.192] floor 0.050  tie (provisional)  (kept AF 3, AB 3)
+DEEP18 K  fillMs      AB    4061 ms  AF/AB 0.996 [0.989-1.005] floor 0.050  tie (provisional)  (kept AF 3, AB 4)
+DEEP18 K  jumpMs      AB     707 ms  AF/AB 1.500 [1.245-2.643] floor 0.050  costs (provisional)  (kept AF 3, AB 4)
+DEEP18 K  refillMs    AB    2327 ms  AF/AB 1.631 [1.620-1.646] floor 0.050  costs (provisional)  (kept AF 3, AB 4)
+DEEP18 X  fillMs      AB    3993 ms  AF/AB 1.003 [0.995-1.014] floor 0.050  tie (provisional)  (kept AF 5, AB 3)
+DEEP18 X  exactMs     AB    1220 ms  AF/AB 0.994 [0.964-1.081] floor 0.050  tie (provisional)  (kept AF 5, AB 3)
+JIT    J1 fillMs      AB    5569 ms  AF/AB 0.915 [0.693-1.214] floor 0.050  tie (provisional)  (kept AF 4, AB 2)
+JIT    J1 jumpMs      AB    1390 ms  AF/AB 0.706 [0.489-1.272] floor 0.050  tie (provisional)  (kept AF 4, AB 2)
+JIT    J3 fillMs      AB    6257 ms  AF/AB 1.193 [0.832-1.432] floor 0.147  tie (provisional)  (kept AF 3, AB 3)
+JIT    J3 jumpMs      AB    1471 ms  AF/AB 1.624 [0.977-2.015] floor 0.404  tie (provisional)  (kept AF 3, AB 3)
+JIT    K  fillMs      AB    4379 ms  AF/AB 1.050 [0.993-1.069] floor 0.060  tie (one visit)  (kept AF 3, AB 1)
+JIT    K  jumpMs      AB     624 ms  AF/AB 2.526 [1.218-3.068] floor 0.490  costs (one visit)  (kept AF 3, AB 1)
+JIT    K  refillMs    AB    2244 ms  AF/AB 1.449 [0.944-1.549] floor 0.329  tie (one visit)  (kept AF 3, AB 1)
+JIT    X  fillMs      AB    4613 ms  AF/AB 1.008 [0.979-1.073] floor 0.050  tie (provisional)  (kept AF 2, AB 3)
+JIT    X  exactMs     AB    1301 ms  AF/AB 1.032 [0.848-1.101] floor 0.050  tie (provisional)  (kept AF 2, AB 3)
+
+AF: 27 readings: 1 costs (one visit), 2 costs (provisional), 4 tie (one visit), 18 tie (provisional), 2 unreadable

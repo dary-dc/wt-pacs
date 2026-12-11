@@ -26,6 +26,61 @@ struct Row<'a> {
     min_rtt_us: u128,
     /// BBR's state machine; absent under any other controller.
     mode: Option<&'a str>,
+    /// BBR's bandwidth filter, bytes per second; absent under any other controller.
+    estimate: Option<u64>,
+    /// The batch's highest sample, bytes per second, and its two halves, as quinn's BBR computes them.
+    sample: Option<Sample>,
+}
+
+#[derive(Clone, Copy, Default, Serialize)]
+struct Sample {
+    bw: u64,
+    send_rate: u64,
+    ack_rate: u64,
+}
+
+/// `bw_estimation.rs`'s two instants, repeated from the calls this wrapper forwards.
+#[derive(Clone, Copy, Default)]
+struct Halves {
+    sent: [(u64, Option<Instant>); 2],
+    acked: [(u64, Option<Instant>); 2],
+    best: Option<Sample>,
+}
+
+impl Halves {
+    fn on_sent(&mut self, now: Instant, bytes: u64) {
+        self.sent = [self.sent[1], (self.sent[1].0 + bytes, Some(now))];
+    }
+
+    fn on_ack(&mut self, now: Instant, bytes: u64) {
+        self.acked = [self.acked[1], (self.acked[1].0 + bytes, Some(now))];
+        let [(prev_sent, Some(prev_sent_at)), (sent, sent_at)] = self.sent else { return };
+        let send_rate = match sent_at {
+            Some(at) if at > prev_sent_at => rate(sent - prev_sent, at - prev_sent_at),
+            _ => u64::MAX,
+        };
+        let ack_rate = match self.acked[0] {
+            (prev_acked, Some(at)) => rate(self.acked[1].0 - prev_acked, now - at),
+            _ => 0,
+        };
+        let sample = Sample { bw: send_rate.min(ack_rate), send_rate, ack_rate };
+        if self.best.is_none_or(|b| sample.bw > b.bw) {
+            self.best = Some(sample);
+        }
+    }
+}
+
+fn rate(bytes: u64, over: Duration) -> u64 {
+    match over.as_nanos() {
+        0 => 0,
+        ns => (bytes as u128 * 1_000_000_000 / ns) as u64,
+    }
+}
+
+/// The filter's best value, from quinn's `Debug` of its BBR: the type keeps it private.
+fn estimate(bbr_debug: &str) -> Option<u64> {
+    let filter = bbr_debug.split("max_filter: ").nth(1)?;
+    filter.split("value: ").nth(1)?.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
 }
 
 #[derive(Serialize)]
@@ -81,10 +136,12 @@ struct Traced {
     srtt: Duration,
     min_rtt: Duration,
     rtt_latest: Duration,
+    halves: Halves,
 }
 
 impl Traced {
-    fn write(&self, now: Instant, in_flight: u64) {
+    fn write(&mut self, now: Instant, in_flight: u64) {
+        let sample = self.halves.best.take();
         let Some(out) = &self.out else { return };
         let bbr = self.inner.clone_box().into_any().downcast::<Bbr>().ok().map(|b| format!("{b:?}"));
         let mode = bbr.as_deref().and_then(|d| d.split("mode: ").nth(1)?.split(',').next());
@@ -100,6 +157,8 @@ impl Traced {
             srtt_us: self.srtt.as_micros(),
             min_rtt_us: self.min_rtt.as_micros(),
             mode,
+            estimate: bbr.as_deref().and_then(estimate),
+            sample,
         };
         append(out, &row);
     }
@@ -112,6 +171,7 @@ impl Traced {
         self.srtt = srtt;
         self.min_rtt = min_rtt;
         self.rtt_latest = now.saturating_duration_since(sent);
+        self.halves.on_ack(now, bytes);
     }
 }
 
@@ -123,6 +183,7 @@ fn append<T: Serialize>(sink: &Sink, row: &T) {
 
 impl Controller for Traced {
     fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+        self.halves.on_sent(now, bytes);
         self.inner.on_sent(now, bytes, last_packet_number);
     }
 
@@ -182,6 +243,7 @@ impl Controller for Traced {
             srtt: self.srtt,
             min_rtt: self.min_rtt,
             rtt_latest: self.rtt_latest,
+            halves: self.halves,
         })
     }
 
@@ -216,6 +278,7 @@ impl ControllerFactory for TracedConfig {
             srtt: Duration::ZERO,
             min_rtt: Duration::ZERO,
             rtt_latest: Duration::ZERO,
+            halves: Halves::default(),
         })
     }
 }
@@ -303,6 +366,33 @@ mod tests {
         assert_eq!(row["window_after"], traced.window());
         assert!(traced.window() < before);
         std::fs::remove_file(&path).unwrap();
+    }
+
+    /// The filter's value is read from quinn's `Debug` of its BBR, not from a neighbouring field.
+    #[test]
+    fn the_estimate_is_the_filters_best_value() {
+        let bbr = format!("{:?}", Arc::new(BbrConfig::default()).build(Instant::now(), 1200).into_any().downcast::<Bbr>().unwrap());
+        assert_eq!(estimate(&bbr), Some(0));
+        let debug = "Bbr { max_bandwidth: BandwidthEstimation { other: MinMax { samples: [MinMaxSample { value: 5 }] }, \
+                     max_filter: MinMax { window: 10, samples: [MinMaxSample { time: 3, value: 2500000 }] } } }";
+        assert_eq!(estimate(debug), Some(2_500_000));
+    }
+
+    /// A sample is the lower of the rate between the last two sends and that between the last two
+    /// acknowledgements, as quinn's `bw_estimation.rs` computes it; a batch keeps its highest.
+    #[test]
+    fn a_batch_keeps_its_highest_sample_and_both_halves() {
+        let (t0, us) = (Instant::now(), Duration::from_micros);
+        let mut h = Halves::default();
+        h.on_sent(t0, 1_000);
+        h.on_sent(t0 + us(100), 1_000);
+        h.on_ack(t0 + us(1_000), 1_000);
+        assert_eq!(h.best.map(|s| s.bw), Some(0));
+        h.on_ack(t0 + us(1_500), 1_000);
+        let s = h.best.unwrap();
+        assert_eq!((s.send_rate, s.ack_rate, s.bw), (10_000_000, 2_000_000, 2_000_000));
+        h.on_ack(t0 + us(1_500), 1_000);
+        assert_eq!(h.best.unwrap().bw, 2_000_000);
     }
 
     /// The clock pair maps an `Instant` onto CLOCK_MONOTONIC within a millisecond of a second pair

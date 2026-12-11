@@ -337,6 +337,121 @@ phone the way they do on the relay, the phone's plan pays for them: a visit that
 43 MB. That "if" is the open part: whether real cellular links make BBR overshoot like the relay does is what the phone's byte
 counter will tell us, and no carrier we could find says any of this in its own terms.
 
+## 7 · Option 3 measured: the filter alone does not bound the estimate (2026-12-11, BBR-FILTER-FIX)
+
+*Queue row BBR-FILTER-FIX: the rule committed before any row (`docs/queue/BBR-FILTER-FIX.md` on `claude/work-ledger`
+`4dbc978f2`), 180 visits on the relay, `lab/bbr-filter/` (rows `rows-1211.jsonl`, the rule's reading `verdict-1211.txt`,
+`rises-1211.txt`, the mutants). Nothing adopted.*
+
+**The intervention.** A carried patch, `patches/quinn-proto-0.11.19-bbr-every-sample.patch`, off by default and switched on by
+the lab flag `--bbr-every-sample` (`lab-levers`), offers quinn's 10-round max filter every non-zero sample that is not
+app-limited, and an app-limited one only above its maximum. That is BBRv1's rule, **source**,
+`draft-cardwell-iccrg-bbr-congestion-control-00` §4.1.1.5: "if (rs.delivery_rate >= BBR.BtlBw || ! rs.is_app_limited)", where
+quinn's is `if !app_limited && self.max_filter.get() < bandwidth` (§2, item 1). The `> 0` guard is ours: after an ACK frame's
+first packet quinn's sample is 0 (§2, m2), and a window of zeros would empty the filter. Its upstream form is the one-line
+condition, with the guard, and no flag. *Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW n1; BBR-FILTER-FIX-FIX):* not quite BBRv1's rule: the patch's app-limited half is
+`max < bandwidth` where the draft's is `>=`, so an app-limited sample equal to the maximum does not refresh the maximum's round
+(untested either way; review's Q2). Its app-limited half is now tested (`a_low_app_limited_sample_is_not_offered`, failing on
+the review's mutant Q1, `lab/bbr-filter/mutants.txt`). The controller trace of the `telemetry` build (`lab/server-telemetry` `cc_trace.rs`)
+now logs the filter's value (`estimate`) and each acknowledgement batch's highest sample with its two halves.
+
+**Check 1 (measured, 120 AB and AA visits).** (a) holds: every blown visit but one showed an estimate above 2× the link (LOSS
+27 of 27, JIT 33 of 34; DEEP18 had none blown). (b) fails: calm visits reach it too (LOSS 3 of 13, DEEP18 8 of 40, JIT 3 of 6).
+So an estimate above 2× the link is in every blow-up but does not make one by itself; where a deep queue absorbs the window
+(DEEP18, 800 ms) it overflows nothing. Under the release the estimate never fell in any of the 120 visits (**measured**: §2's
+"only ever rises" checked by its trace).
+
+**The firm difference theory made did not show, so the run is void by its rule.** The prediction was that under AF the
+estimate falls at least once in every visit whose fill lasts over 1.5 s. It did not fall in 18 such visits (LOSS 7, JIT 11).
+**Why, measured from the same traces** (`rises-1211.txt`): the estimate keeps setting new maxima. On LOSS an AF visit's
+estimate rose a median 5 times after passing 2× the link, a median 422 ms apart (p90 1.7 s), reaching 13× the link at the
+median and 26.5× at most; each new maximum restarts the filter's 10-round window, so a high sample is replaced by a higher
+one before it can expire. *Theory*: the samples themselves are above the link (§2 item 2, two close ACK frames or a send
+burst), and a blown visit makes them every few hundred milliseconds; a filter that forgets them in 10 rounds cannot keep up.
+The filter alone bounds a sample's life only where high samples are rare.
+*Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW M2, m1, m2; BBR-FILTER-FIX-FIX):* **the rises are measured; that they are the whole cause is theory.** The trace logs
+neither quinn's round count nor whether a sample was app-limited, so "each new maximum restarts the filter's 10-round window"
+is not visible in it. Taking each visit's last srtt as its round, the longest gap between rises exceeds ten rounds in 6 of the
+18 void visits (1.01 to 1.35 times ten rounds, *derived*, `claude/work-ledger:docs/queue/BBR-FILTER-FIX-REVIEW/rederive-out.txt`), where a fall was due
+if samples were offered. Two alternatives fit as well (*theory*): app-limited stretches offer no sample, so nothing expires
+in them; and rounds run longer than the last srtt while the queue fills. Telling them apart needs `round` and `app_limited`
+in the trace. **JIT's own numbers**, beside LOSS's above: AF's estimate rose above 2× the link a median 0 times a visit on JIT
+(at most 7; gaps a median 380 ms, p90 2.6 s, `rises-1211.txt`); counting every rise, JIT's 11 void visits rose 7 to 15 times
+(median 11), LOSS's 7 rose 7 to 12 (median 11) (*measured*, the same traces): on JIT the estimate stays fresh by rises below
+2×, not above. **The firm difference was conditional**: theory makes a fall certain only after ten rounds with samples
+offered and no new maximum; the rule asked for a fall in every fill over 1.5 s without that condition. The void stands by the
+rule as written; a next rule states the condition.
+
+**What the void run still shows (measured, not a verdict).** AF did not lower the blow-ups: LOSS blown 16 of 20 against AB 13
+and AA 14 of 20 (one-sided Fisher p 0.91), median lost 10.5 MB against 4.3 and 6.1; JIT 16 of 20 against 16 and 18; DEEP18 3 of
+20 against none. AF's time is a tie in 18 of 20 readings, two costs on DEEP18 K (jump ×1.50, refill ×1.63), every reading
+provisional for want of kept visits (81 of 180 visits voided by the relay's timing guard).
+*Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW M1; BBR-FILTER-FIX-FIX):* the rule defines **27** time readings, not 20: `verdict.py` dropped the 7 with fewer than two kept
+visits an arm without a word. Re-read (`verdict-1211.txt`, every reading printed): 2 unreadable (LOSS X fill and exact, no
+kept AB visit), 5 on one visit (DEEP18 J1 fill and jump, one AF visit; JIT K fill, jump and refill, one AB visit), 20 provisional.
+The one-visit readings hold a third cost: **JIT K jump AF/AB 2.53 [1.22-3.07]**, on one AB visit. So: 22 ties, 3 costs (DEEP18
+K jump and refill, JIT K jump), 2 unreadable; none firm.
+
+**Re-ranked, provisional.** Option 3 as a filter patch is measured not to be enough on LOSS and JIT; it is the sample's making
+that has to change: a delivery rate over a packet's flight (option 3's second half, quinn's per-packet delivered-at-send,
+~100+ lines, theory), or option 10, which builds no estimate. Option 2 at g = 2 is still unmeasured on the jitter cell.
+How it serves the value statement: it tells which fix can keep a phone's fill fast without spending the lost bytes; this
+one cannot.
+
+**Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser
+on CPUs 0-2, the relay on 3), 81 of 180 visits voided by its timing guard (timings from kept visits only, bytes from all);
+5 rounds; the `telemetry` build in every arm (its per-batch trace, the same cost in each); each visit's estimate series capped
+at 600 changes; no host, no phone, no real link; one visit (AB LOSS X round 4, void, 5 kB lost) has two connections in its trace slice
+(*added 2026-12-11, BBR-FILTER-FIX-REVIEW n2*: harmless here, its first connection read); the bandwidth estimate read from quinn's `Debug` text, since the type keeps
+it private.
+
+## 8 · The release's 240 000 B start against 12 000 and 38 400 B (2026-12-11, BBR-FILTER-FIX-FIX)
+
+*Queue row BBR-FILTER-FIX-FIX (the owner, 12-11 17:00: "an initial-window arm too"): the rule committed before any row
+(`docs/queue/BBR-FILTER-FIX-FIX.md` on `claude/work-ledger` `50406d4fb`, 18:02:04 UTC; first counted row 18:07), 240 visits on
+the relay, `lab/bbr-filter/` (rows `rows-iw-1211.jsonl`, the rule's reading `verdict-iw-1211.txt`, the servers' banners
+`banners-iw-1211.txt`). Nothing adopted: the default is the owner's.*
+
+**The question.** Since `bbr` became the release's default, a fresh connection starts at quinn's BBR window, 200 × 1 200 =
+**240 000 B** (**source**, quinn-proto 0.11.19 `congestion/bbr/mod.rs`, `const K_MAX_INITIAL_CONGESTION_WINDOW: u64 = 200;`),
+not the 12 000 B of quinn's Cubic the release ran before. Arms, one binary, all `--congestion bbr`: AB the release, AA the
+release again, I12 and I38 with `--initial-window-bytes` 12 000 and 38 400; LOSS, DEEP18, JIT; J1, J3, K, X; 5 rounds.
+
+**Theory first (written before the rows).** quinn paces any window at 1.25 × window per srtt (`connection/pacing.rs`), so the
+240 000 B first flight fills a 200-packet queue at 20 Mbit/s to about 133 packets at LOSS's RTT and 67 at JIT's (*derived*):
+it overflows nothing by itself. In STARTUP the window doubles a round (`calculate_cwnd`), so a smaller start delays frame 0
+(467 835 B, read from the bundle) by the rounds it needs to pass the path's BDP: predicted I12 +90 / +100 / +250 ms (LOSS /
+DEEP18 / JIT), a cost; I38 +40 / +50 / +120 ms, a tie; everything else a tie; blown visits neither fewer nor more.
+
+**Measured.** The firm differences hold: banners `initial_window=12000`, `=38400` and none; every visit's first window within
+[W0, 2 W0] (AB, AA 241 065-241 066 B; I12 12 135-13 066; I38 39 465-39 466). 0 errors; 31 of 240 visits voided by the relay's
+timing guard (timings from kept visits only).
+* **The first picture costs under both smaller starts**: I12 costs in 9 of its 12 readings (JIT ×1.16-1.20, LOSS ×1.06-1.11,
+  DEEP18 ×1.06), I38 in 11 of 12 (×1.07-1.15), the rest ties; pooled medians, kept visits: AB 1 408 / 1 550 / 2 617 ms, I12
+  +110 / +87 / +462 ms, I38 +194 / +173 / +272 ms. **Misses**: I38 was predicted a tie and costs; I12 on JIT costs about twice
+  the prediction; I38 slower than I12 on LOSS and DEEP18 is unexplained (*not read*: the extra rounds' cause, the client's
+  delayed acknowledgements a candidate, *theory*).
+* **The exact frame costs under I12** (×1.20-1.39 on every form, I38 ×1.09-1.27 on DEEP18 and JIT), which the theory did not
+  predict. *Derived, after the rows*: the exact series has its own connection, quiet until the ask, and starts its ~2.15 MB
+  HTJ2K frame (the bundle's median) from W0 too, so it pays the same extra rounds.
+* **The fill**: I12 costs on JIT J3, K and X (×1.07-1.16), I38 on LOSS X (×1.09); the other 44 fill, jump and refill readings of the two arms tie.
+* **The wire: no difference.** Blown visits (lost > 1 MB) LOSS AB 10, AA 8, I12 6, I38 11 of 20; DEEP18 0, 0, 0, 1; JIT 15, 17,
+  15, 16; every one-sided Fisher p ≥ 0.20, neither fewer nor more. Median lost bytes swing with the A/A arm (LOSS AB 3.45 MB,
+  AA 0.16 MB), so they decide nothing here. JIT's first loss came later under I12 (median 1.72 s) and I38 (1.48 s) than under
+  AB and AA (1.16, 1.12 s): no arm's first flight overflowed.
+
+**Verdict by the rule: the 240 000 B start costs nothing measured here.** No smaller start helps in any of its 39 readings or
+has fewer blown visits on any form; both cost the first picture (pooled, 90-460 ms) and the exact frame, and leave the blow-ups as they
+are: the bytes lost come from the estimate (§2, §7), not from the start. How it serves the value statement: the release's
+`bbr` start is the one that gives the fastest first picture and exact frame on these links; lowering it would cost the reader
+time and save no bytes. `--initial-window-bytes` stays as it is (unset under `bbr`); the default is the owner's.
+
+**Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser on
+CPUs 0-2, the relay on 3); 5 rounds, 3-5 kept visits a reading (several provisional, each named in `verdict-iw-1211.txt`); the
+`telemetry` build in every arm; the first picture's clock from the page's navigation (page, handshake and decode included,
+the same in every arm); a real path's queue, a phone's radio and the lab host not tested: a 240 000 B first flight into a
+queue shallower than 133 packets at 20 Mbit/s would overflow (*derived*, untested).
+
 ## Fixtures and limits
 
 `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8) in every row read; the userspace relay's LOSS, DEEP18

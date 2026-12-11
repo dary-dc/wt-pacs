@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""BBR-FILTER-FIX's rule, as its status file wrote it before any row: check 1, the firm differences, AF against AB per form and cell;
+with --arms I12,I38, BBR-FILTER-FIX-FIX's rule for the initial-window arms, as its status file wrote it before any row."""
+import json, math, random, re, statistics as st, sys
+
+MB = 1_000_000
+LINK = {"LOSS": 2_500_000, "DEEP18": 2_250_000, "JIT": 2_500_000}
+TIMES = {"J1": ["fillMs", "jumpMs"], "J3": ["fillMs", "jumpMs"], "K": ["fillMs", "jumpMs", "refillMs"], "X": ["fillMs", "exactMs"]}
+med = st.median
+
+
+def blown(r):
+    return r["server"].get("lost_bytes", 0) > MB
+
+
+def overflow(r):
+    return int(re.search(r"server->client sent \d+ lost \d+ overflowed (\d+)", r["udp"][0]).group(1))
+
+
+def ratio_ci(a, b, n=2000):
+    rnd = random.Random(1)
+    rs = sorted(med(rnd.choices(a, k=len(a))) / med(rnd.choices(b, k=len(b))) for _ in range(n))
+    return med(a) / med(b), rs[int(0.025 * n)], rs[int(0.975 * n) - 1]
+
+
+def fisher_fewer(k_a, n_a, k_b, n_b):
+    """One-sided p that arm a's rate (k_a of n_a) is this far below b's by chance: the hypergeometric lower tail."""
+    total, k = n_a + n_b, k_a + k_b
+    p = lambda x: math.comb(k, x) * math.comb(total - k, n_a - x) / math.comb(total, n_a)
+    return sum(p(x) for x in range(0, k_a + 1))
+
+
+def reading(test, ab, aa, key):
+    """The rule's reading of `test` against AB; with no kept visit in either arm, the two counts alone (unreadable)."""
+    kept = lambda v: [x[key] for x in v if not x.get("void") and x.get(key) is not None]
+    a, b, c = kept(test), kept(ab), kept(aa)
+    if not a or not b:
+        return {"unreadable": (len(a), len(b))}
+    r, lo, hi = ratio_ci(a, b)
+    floor = max(30 / med(b), 0.05, abs(med(c) / med(b) - 1) if len(c) >= 2 else 0)
+    word = "helps" if r < 1 - floor and hi < 1 else "costs" if r > 1 + floor and lo > 1 else "tie"
+    return {"r": r, "lo": lo, "hi": hi, "floor": floor, "word": word, "n": (len(a), len(b)), "ab": med(b)}
+
+
+def fisher_more(k_a, n_a, k_b, n_b):
+    """One-sided p that arm a's rate is this far above b's by chance: the hypergeometric upper tail."""
+    total, k = n_a + n_b, k_a + k_b
+    p = lambda x: math.comb(k, x) * math.comb(total - k, n_a - x) / math.comb(total, n_a)
+    return sum(p(x) for x in range(k_a, min(k, n_a) + 1))
+
+
+def main(path):
+    every = [json.loads(l) for l in open(path)]
+    rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
+    print(f"{len(every)} visits; left out: {sum(1 for r in every if r.get('error'))} errors, "
+          f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end")
+    void = False
+    print("\n== check 1: under AB and AA, a blown visit's estimate above 2x the link, a calm one's not")
+    for form in LINK:
+        base = [r for r in rows if r["form"] == form and r["label"] in ("AB", "AA")]
+        over = lambda r: r["trace"][0]["estMax"] > 2 * LINK[form]
+        b = [r for r in base if blown(r)]
+        c = [r for r in base if not blown(r)]
+        miss_b, miss_c = sum(not over(r) for r in b), sum(over(r) for r in c)
+        print(f"{form:6} blown {len(b):2}: {len(b) - miss_b} over 2x (a) {'holds' if miss_b <= 1 else 'FAILS'}; "
+              f"calm {len(c):2}: {miss_c} over 2x (b) {'holds' if miss_c == 0 else 'FAILS'}")
+    print("\n== firm differences")
+    for r in rows:
+        t, arm = r["trace"][0], r["label"]
+        if arm in ("AB", "AA") and t["decreases"]:
+            void = True
+            print(f"VOID: {arm} {r['form']} {r['cell']} round {r['round']}: the estimate fell {t['decreases']} times")
+        if arm == "AF" and r.get("fillMs", 0) > 1500 and not t["decreases"]:
+            void = True
+            print(f"VOID: AF {r['form']} {r['cell']} round {r['round']}: a {r['fillMs']:.0f} ms fill and the estimate never fell")
+    print("none broken" if not void else "the run is void by its rule")
+    print("\n== wire, per form, every visit (blown: lost_bytes > 1 MB)")
+    for form in LINK:
+        by = {a: [r for r in rows if r["form"] == form and r["label"] == a] for a in ("AB", "AA", "AF")}
+        nb = {a: sum(map(blown, v)) for a, v in by.items()}
+        p = fisher_fewer(nb["AF"], len(by["AF"]), nb["AB"] + nb["AA"], len(by["AB"]) + len(by["AA"]))
+        print(f"{form:6} blown AB {nb['AB']}/{len(by['AB'])}  AA {nb['AA']}/{len(by['AA'])}  AF {nb['AF']}/{len(by['AF'])}  "
+              f"one-sided Fisher p {p:.4f} -> {'fewer blown visits' if p < 0.05 else 'not fewer'}")
+        for a, v in by.items():
+            if v:
+                ts = [r["trace"][0] for r in v]
+                print(f"   {a}: lost MB med {med(r['server']['lost_bytes'] for r in v) / MB:6.2f} max {max(r['server']['lost_bytes'] for r in v) / MB:6.2f}"
+                      f"  tx MB med {med(r['server']['udp_tx_bytes'] for r in v) / MB:6.2f}  overflow med {med(map(overflow, v)):6.0f}"
+                      f"  est max/link med {med(t['estMax'] for t in ts) / LINK[form]:5.1f} max {max(t['estMax'] for t in ts) / LINK[form]:5.1f}"
+                      f"  ms over 2x med {med(t['over2xMs'] for t in ts):6.0f}  window max kB med {med(t['windowMax'] for t in ts) / 1000:6.0f}")
+    print_times(rows, ("AF",), TIMES)
+
+
+def print_times(rows, tests, times):
+    """Every reading the rule defines, per test arm, form and cell: the unreadable and the provisional named."""
+    counts = {}
+    for arm in tests:
+        print(f"\n== time, {arm} / AB per form and cell (kept visits); floor = max(30 ms, 5 %, |AA/AB - 1|); "
+              "provisional under 4 kept visits, unreadable with none")
+        for form in LINK:
+            for cell, keys in times.items():
+                by = {a: [r for r in rows if r["form"] == form and r["cell"] == cell and r["label"] == a] for a in ("AB", "AA", arm)}
+                if not by[arm]:
+                    continue
+                for key in keys:
+                    g = reading(by[arm], by["AB"], by["AA"], key)
+                    if "unreadable" in g:
+                        word = "unreadable"
+                        print(f"{form:6} {cell:2} {key:11} unreadable: kept visits {arm} {g['unreadable'][0]}, AB {g['unreadable'][1]}")
+                    else:
+                        n = min(g["n"])
+                        word = g["word"] + (" (one visit)" if n == 1 else " (provisional)" if n < 4 else "")
+                        print(f"{form:6} {cell:2} {key:11} AB {g['ab']:7.0f} ms  {arm}/AB {g['r']:.3f} [{g['lo']:.3f}-{g['hi']:.3f}] "
+                              f"floor {g['floor']:.3f}  {word}  (kept {arm} {g['n'][0]}, AB {g['n'][1]})")
+                    counts[(arm, word)] = counts.get((arm, word), 0) + 1
+        got = {w: n for (a, w), n in counts.items() if a == arm}
+        print(f"\n{arm}: {sum(got.values())} readings: " + ", ".join(f"{n} {w}" for w, n in sorted(got.items())))
+
+IW = {"AB": 240_000, "AA": 240_000, "I12": 12_000, "I38": 38_400}
+
+
+def main_iw(path, tests):
+    every = [json.loads(l) for l in open(path)]
+    rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
+    print(f"{len(every)} visits; left out: {sum(1 for r in every if r.get('error'))} errors, "
+          f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end")
+    print("\n== firm difference: the first batch's window within [W0, 2 W0] where that batch lost nothing")
+    broken = 0
+    for arm in ("AB", "AA", *tests):
+        v = [r["trace"][0] for r in rows if r["label"] == arm and r["trace"][0]["lostFirst"] == 0]
+        out = [t["windowFirst"] for t in v if not IW[arm] <= t["windowFirst"] <= 2 * IW[arm]]
+        broken += len(out)
+        print(f"{arm:3} W0 {IW[arm]:7}: {len(v)} visits read, {len(out)} outside{': ' + str(sorted(out)[:8]) if out else ''}; "
+              f"first windows {min(t['windowFirst'] for t in v) if v else '-'}-{max(t['windowFirst'] for t in v) if v else '-'}")
+    print("none broken" if not broken else "the run is void by its rule")
+    print("\n== wire, per form, every visit (blown: lost_bytes > 1 MB)")
+    for form in LINK:
+        by = {a: [r for r in rows if r["form"] == form and r["label"] == a] for a in ("AB", "AA", *tests)}
+        nb = {a: sum(map(blown, v)) for a, v in by.items()}
+        base_k, base_n = nb["AB"] + nb["AA"], len(by["AB"]) + len(by["AA"])
+        print(f"{form:6} blown " + "  ".join(f"{a} {nb[a]}/{len(by[a])}" for a in by))
+        for a in tests:
+            fewer, more = fisher_fewer(nb[a], len(by[a]), base_k, base_n), fisher_more(nb[a], len(by[a]), base_k, base_n)
+            word = "fewer blown visits" if fewer < 0.05 else "more blown visits" if more < 0.05 else "neither"
+            print(f"   {a} against AB+AA: one-sided Fisher p fewer {fewer:.4f}, more {more:.4f} -> {word}")
+        for a, v in by.items():
+            if v:
+                print(f"   {a:3}: lost MB med {med(r['server']['lost_bytes'] for r in v) / MB:6.2f}  tx MB med {med(r['server']['udp_tx_bytes'] for r in v) / MB:6.2f}"
+                      f"  overflow med {med(map(overflow, v)):6.0f}  first loss ms med "
+                      f"{med([r['trace'][0]['firstLossMs'] for r in v if r['trace'][0]['firstLossMs'] is not None] or [float('nan')]):7.0f}")
+    print_times(rows, tests, {cell: ["firstShown", *keys] for cell, keys in TIMES.items()})
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 3 and sys.argv[2] == "--arms":
+        main_iw(sys.argv[1], sys.argv[3].split(","))
+    else:
+        main(sys.argv[1])

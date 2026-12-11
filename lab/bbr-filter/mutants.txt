@@ -1,0 +1,16 @@
+M1 trace.mjs: a fall counted on an equal estimate: # fail 1
+M2 trace.mjs: time above 2x read from the later row: # fail 1
+M3 trace.mjs: connections joined: fail 1 (above)
+M4 verdict.py: the tail from 1, not 0: FAILED (above)
+P1 patch: the flag's branch is upstream's condition: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.12s
+P2 patch: zero samples offered: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.09s
+P3 patch: new() ignores the flag: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.09s
+R1 cc_trace.rs: the estimate read from the first value after max_bandwidth (survived: the test string had no neighbour): test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+R2 cc_trace.rs: a batch keeps its last sample, not its highest: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.11s
+R3 cc_trace.rs: the ack half over a fixed gap: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.11s
+R4 tuning.rs: the flag never reaches BbrConfig: test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.11s
+R1 again, the test given a neighbouring filter before max_filter: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.11s
+Q1 patch: every app-limited sample offered (`true => bandwidth > 0`), BBR-FILTER-FIX-REVIEW's surviving mutant, against the new a_low_app_limited_sample_is_not_offered (BBR-FILTER-FIX-FIX, M3): test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.16s
+V1 verdict.py: the reading dropped under 2 kept visits again (M1's silent drop, `len(a) < 2 or len(b) < 2`): FAILED (errors=1)
+V2 verdict.py: fisher_more's tail from k_a + 1: FAILED (failures=1)
+T1 trace.mjs: windowFirst read from the last row: # fail 1
