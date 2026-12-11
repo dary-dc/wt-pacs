@@ -30,6 +30,8 @@ COPY lab/server-telemetry/Cargo.toml ./lab/server-telemetry/
 COPY lab/server-telemetry/src ./lab/server-telemetry/src
 COPY lab/noise-ingest/Cargo.toml ./lab/noise-ingest/
 COPY lab/noise-ingest/src ./lab/noise-ingest/src
+# The one lab source `lab-frame-cache` compiles in, by path (server/src/media/lab_frame_cache.rs).
+COPY lab/disk-access-bench/src/frame_cache.rs ./lab/disk-access-bench/src/
 COPY patched ./patched
 COPY patches ./patches
 COPY scripts/patch_crate.sh ./scripts/
