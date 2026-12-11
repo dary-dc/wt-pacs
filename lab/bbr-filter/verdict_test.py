@@ -1,5 +1,5 @@
 import math, unittest
-from verdict import fisher_fewer, fisher_more, reading
+from verdict import BANNER, fisher_fewer, fisher_more, rate_firm, reading
 
 
 class FisherTest(unittest.TestCase):
@@ -31,6 +31,27 @@ class ReadingTest(unittest.TestCase):
         """One kept visit an arm is still a reading (the caller marks it), not a silent gap."""
         g = reading([{"fillMs": 200.0}], [{"fillMs": 100.0}], [], "fillMs")
         self.assertEqual((g["r"], g["n"]), (2.0, (1, 1)))
+
+
+class RateFirmTest(unittest.TestCase):
+    BANNERS = {a: f"transport={w}" for a, w in BANNER.items()} | {"AR": "transport=congestion=bbr,bbr_delivery_rate"}
+
+    def visit(self, label, form="LOSS", taken=2_500_000, decreases=0):
+        return {"label": label, "form": form, "cell": "J1", "round": 0, "trace": [{"decreases": decreases, "takenMax": taken}]}
+
+    def test_a_clean_run_breaks_nothing(self):
+        """Banners naming each arm, AR's samples within 3x, AB's estimate never falling: no firm difference broken."""
+        self.assertEqual(rate_firm([self.visit("AR"), self.visit("AB")], self.BANNERS), [])
+
+    def test_a_sample_over_three_times_the_link_breaks_it_on_loss_not_on_jit(self):
+        """AR's bound is derived for the forms without jitter only."""
+        self.assertEqual(len(rate_firm([self.visit("AR", taken=7_600_000)], self.BANNERS)), 1)
+        self.assertEqual(rate_firm([self.visit("AR", form="JIT", taken=7_600_000)], self.BANNERS), [])
+
+    def test_a_wrong_banner_and_a_falling_release_estimate_are_named(self):
+        """AB's banner carrying AR's flag, and AB's estimate falling, each break the rule."""
+        banners = self.BANNERS | {"AB": "transport=congestion=bbr,bbr_delivery_rate"}
+        self.assertEqual(len(rate_firm([self.visit("AB", decreases=1)], banners)), 2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,20 @@
+BBR-RATE-SAMPLE, 2026-12-11: patches/quinn-proto-0.11.19-bbr-delivery-rate.patch's tests against its mutants.
+Run in the patched crate (quinn-proto 0.11.19 with the four carried patches): cargo test --lib congestion::bbr (9 tests).
+Each mutant edits bw_estimation.rs once; the first pass killed D1-D5 and D7, D6 and D8 survived, and the compressed-ACK test
+was sharpened (the last sample as well as the estimate; every acked send dropped); the second pass:
+
+unmutated                                   9 passed; 0 failed
+D1 the interval is ack_elapsed only         8 passed; 1 failed
+D2 the interval is send_elapsed only        8 passed; 1 failed
+D3 no min-RTT guard                         8 passed; 1 failed
+D4 the oldest acked send, not the newest    8 passed; 1 failed
+D5 no reset when nothing is in flight       8 passed; 1 failed
+D6 C.first_sent_time not moved on an ack    8 passed; 1 failed
+D7 upstream's sample still offered          8 passed; 1 failed
+D8 acked sends never dropped                8 passed; 1 failed
+
+verdict.py's rate_firm against its tests (python3 -m unittest verdict_test, 8 tests):
+V1 the bound at 4x, not 3x                  FAILED (failures=1)
+V2 the bound on JIT too                     FAILED (failures=1)
+V3 any banner passes                        FAILED (failures=1)
+V4 a falling release estimate passes        FAILED (failures=1)

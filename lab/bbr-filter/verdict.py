@@ -151,8 +151,78 @@ def main_iw(path, tests):
     print_times(rows, tests, {cell: ["firstShown", *keys] for cell, keys in TIMES.items()})
 
 
+BANNER = {"AB": "congestion=bbr", "AA": "congestion=bbr", "AR": "bbr_delivery_rate", "R": "congestion=cubic-restart",
+          "C": "congestion=cubic-classify"}
+
+
+def rate_firm(rows, banners):
+    """Every firm difference of BBR-RATE-SAMPLE's rule that the banners or the rows break."""
+    broken = []
+    for arm, want in BANNER.items():
+        got = banners.get(arm, "")
+        if not (want in got and (arm == "AR" or "bbr_delivery_rate" not in got)):
+            broken.append(f"banner {arm}: {got!r} lacks {want!r}")
+    for r in rows:
+        t, arm, form = r["trace"][0], r["label"], r["form"]
+        where = f"{arm} {form} {r['cell']} round {r['round']}"
+        if arm in ("AB", "AA") and t["decreases"]:
+            broken.append(f"{where}: the estimate fell {t['decreases']} times")
+        if arm == "AR" and t.get("takenMax") is None:
+            broken.append(f"{where}: no taken sample in the trace")
+        if arm == "AR" and form in ("LOSS", "DEEP18") and (t.get("takenMax") or 0) > 3 * LINK[form]:
+            broken.append(f"{where}: a taken sample {t['takenMax'] / LINK[form]:.2f}x the link")
+    return broken
+
+
+def main_rate(path, banners):
+    """BBR-RATE-SAMPLE's rule, as its status file wrote it before any row: AR, R and C against AB."""
+    tests = ("AR", "R", "C")
+    every = [json.loads(l) for l in open(path)]
+    rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
+    print(f"{len(every)} visits; left out: {sum(1 for r in every if r.get('error'))} errors, "
+          f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end")
+    print("\n== firm differences")
+    broken = rate_firm(rows, banners)
+    print("\n".join(broken) or "none broken")
+    print("the run is void by its rule" if broken else "")
+    print("== readings against the link (bytes/s over the form's link), per arm and form")
+    for form in LINK:
+        for a in ("AB", "AA", "AR"):
+            ts = [r["trace"][0] for r in rows if r["form"] == form and r["label"] == a]
+            if ts:
+                tk = [t["takenMax"] for t in ts if t.get("takenMax") is not None]
+                print(f"{form:6} {a}: estimate peak med {med(t['estMax'] for t in ts) / LINK[form]:5.2f} max {max(t['estMax'] for t in ts) / LINK[form]:5.2f}"
+                      f"  ms over 2x med {med(t['over2xMs'] for t in ts):6.0f}"
+                      + (f"  taken peak med {med(tk) / LINK[form]:5.2f} max {max(tk) / LINK[form]:5.2f}  taken over 2x, visits {sum(t['takenOver2x'] > 0 for t in ts)}/{len(ts)}" if a == "AR" and tk else ""))
+    print("\n== wire, per form, every visit (blown: lost_bytes > 1 MB)")
+    for form in LINK:
+        by = {a: [r for r in rows if r["form"] == form and r["label"] == a] for a in ("AB", "AA", *tests)}
+        nb = {a: sum(map(blown, v)) for a, v in by.items()}
+        base_k, base_n = nb["AB"] + nb["AA"], len(by["AB"]) + len(by["AA"])
+        print(f"{form:6} blown " + "  ".join(f"{a} {nb[a]}/{len(by[a])}" for a in by))
+        for a in tests:
+            fewer, more = fisher_fewer(nb[a], len(by[a]), base_k, base_n), fisher_more(nb[a], len(by[a]), base_k, base_n)
+            word = "fewer blown visits" if fewer < 0.05 else "more blown visits" if more < 0.05 else "neither"
+            print(f"   {a} against AB+AA: one-sided Fisher p fewer {fewer:.4f}, more {more:.4f} -> {word}")
+        for a, v in by.items():
+            if v:
+                print(f"   {a:2}: lost MB med {med(r['server']['lost_bytes'] for r in v) / MB:6.2f} max {max(r['server']['lost_bytes'] for r in v) / MB:6.2f}"
+                      f"  tx MB med {med(r['server']['udp_tx_bytes'] for r in v) / MB:6.2f}  overflow med {med(map(overflow, v)):6.0f}")
+    times = {cell: ["firstShown", *keys] for cell, keys in TIMES.items()}
+    print_times(rows, tests, times)
+    print("\n== AR beside C (reported, not ruled): median ms of kept visits, AR / C")
+    for form in LINK:
+        for cell, keys in times.items():
+            for key in keys:
+                v = {a: [r[key] for r in rows if r["form"] == form and r["cell"] == cell and r["label"] == a and not r.get("void") and r.get(key) is not None] for a in ("AR", "C")}
+                if v["AR"] and v["C"]:
+                    print(f"{form:6} {cell:2} {key:11} AR {med(v['AR']):7.0f}  C {med(v['C']):7.0f}  AR/C {med(v['AR']) / med(v['C']):.3f}  (kept {len(v['AR'])}, {len(v['C'])})")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 3 and sys.argv[2] == "--arms":
+    if len(sys.argv) > 2 and sys.argv[2] == "--rate":
+        main_rate(sys.argv[1], json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {})
+    elif len(sys.argv) > 3 and sys.argv[2] == "--arms":
         main_iw(sys.argv[1], sys.argv[3].split(","))
     else:
         main(sys.argv[1])
