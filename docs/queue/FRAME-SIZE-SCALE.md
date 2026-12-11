@@ -1,13 +1,14 @@
-state: started
+state: done
 started: 2026-12-10 23:59 UTC
-heartbeat: 2026-12-11 01:08 UTC
+heartbeat: 2026-12-11 01:16 UTC
 by: YrQKkp7i
-outputs: claude/frame-size-scale b2374dfe8 (run.mjs LONG form, session.mjs reads the first ask's cwnd and rtt, its test mutated, lab/frame-size-scale/scale.py)
+outputs: claude/frame-size-scale 0c56f791c (from claude/ranked-deep-cause e01d4b480): docs/adr/stream-shape.md §Frame size and ranked streams (2026-12-11); docs/lines/release.md; lab/ranked-deep-cause run.mjs (LONG form), session.mjs (+ test, mutated); lab/frame-size-scale/ (run.sh, scale.py, sessions.py, rows-1211.jsonl 180 visits, scale-1211.txt, rows-sessions-1211.jsonl). No PR (none named), nothing merged, product code untouched; gate not run (lab and docs: check_links 0 unresolved, comment budget ok, session_test green)
 ## Resume
 
+2026-12-11 01:16 UTC: done. Nothing to resume.
 2026-12-11 00:58 UTC: a container restart cut round 3 in its dbts_b_max block; rounds 0-2 and round 3's usb_cine and dbts_b1 kept, the cut block's 2 rows dropped; round 3 dbts_b_max then round 4 running (FIRST=3 RUNS=1 FIXTURES=dbts_b_max-q8-g8 run.sh; FIRST=4 RUNS=1 run.sh).
 
-2026-12-11 00:37 UTC: the counted run continues (rounds pushed to claude/frame-size-scale as they land). Seen so far: P's slow DBT fills on LOSS and LONG come with a second server session in the visit (a stall-resume, by the server logs); the bytes of such visits are the first session's only: read again from the logs by time after the run.
+2026-12-11 00:37 UTC: the counted run continues (rounds pushed to claude/frame-size-scale as they land). Seen so far: P's slow DBT fills on LOSS and LONG come with a second server session in the visit (a stall-resume, by the server logs); the bytes of such visits are the first session's only: read again from the logs by time after the run. *Corrected 2026-12-11 01:16 UTC: not the general cause; read by time over all 180 visits, a session the client left shows in 8 of 120 release visits and 2 of 60 AB visits; the release's slow DBT fills come with its cwnd held near 8 Mbit/s (Result item 3).*
 
 2026-12-11 00:16 UTC: built (fixtures in 3.6 min: usb_cine-q8-g8 64 x 512x512 8-bit, 468 KB, 7.3 KB a frame; dbts_b1-q8-g8 50 x 2560x3328 10-bit, 23.2 MB, 464 KB; dbts_b_max-q8-g8 53 x 3328x4096 10-bit, 32.8 MB, 619 KB; servers P, A). Smoke (not counted, /home/user/fss/smoke.jsonl only): RTT read 301 ms LONG, 41 ms LOSS; cwnd at the first ask P 331 KB, AB 3.9 MB on LONG with dbts_b_max, so frames in flight differ by controller. Counted run started: `bash /home/user/fss/run.sh` (the driver: per round, the three fixtures in turn, run.mjs FORMS=LOSS,LONG CELLS=J1,J3 ARMS=P,AA,AB RUNS=1 FIRST=k, OUT=lab/frame-size-scale/rows-1211.jsonl, rows pushed after each round). A resume rebuilds as above and runs it with FIRST= the next round. Then `python3 lab/frame-size-scale/scale.py lab/frame-size-scale/rows-1211.jsonl`, the verdict, the ADR section.
 2026-12-11 00:03 UTC: tools built; rig pushed (b2374dfe8). Fixtures being fetched and ingested (/home/user/fss/fixtures.sh), servers building (/home/user/src-p, src-a; targets /home/user/tgt-p, tgt-a). A resume reruns those two and continues.
@@ -97,3 +98,40 @@ Mbit/s, 20 ms one way, 200 packets, Gilbert-Elliott 1 %) and **LONG** (new: 50 M
 
 **Never claimed here**: a real link, a phone, hardware decode, the lab host, Firefox or Safari; the container's client
 decodes in software and bounds fills near 30 Mbit/s (RANKED-LEVERS), so LONG's 50 Mbit/s is partly client-bound.
+
+## Result
+
+1. **Timings (*measured*, by the rule written before the rows)**: AB (ranked streams under `bbr`) against the release P
+   costs in none of 24 readings and helps in 23 (4 provisional), from a 7 KB frame (`usb_cine`) to a 615 KB one
+   (`dbts_b_max`), on LOSS and LONG: DBT fill x0.19-0.32, jump x0.08-0.18; US LOSS fill x0.43, jump x0.002-0.03; US LONG
+   J1 fill a tie.
+2. **Failures**: on `dbts_b1` over LONG 5 of 10 AB visits failed "frame 2 of its group did not decode"; 0 of the 50
+   other AB visits, 0 of 120 release visits. Not monotone in frame size (`dbts_b_max` 0 of 10); cause unread.
+3. **Prediction refuted**: the gain does not grow with frame size (jump x0.08-0.16 `dbts_b1`, x0.11-0.18 `dbts_b_max`).
+   Most of it is likely the controller (*derived*, no PB arm): the release's cwnd at the ask stays 44 KB (LOSS) and
+   331 KB (LONG), ~8 Mbit/s on both paths, AB's 0.34-0.77 MB and 1.3-2.6 MB. The US fill gain (predicted a tie) fits that.
+4. **Frames in flight** (cwnd at the first ask / mean frame): release US 2.7 / 8.5, `dbts_b1` 0.10 / 0.72, `dbts_b_max`
+   0.07 / 0.54 (LOSS / LONG); AB DBT 0.6-1.3 / 2.8-4.2. Order as predicted; above one only for AB's DBT on LONG.
+5. **Setup checks**: RTT 42-44 / 301-315 ms; written ahead P 14 and 11 frames (6.45, 6.64 MB), AB the 16-frame want.
+   **Failed check**: AB's lost bytes on LONG are 0.7-3.1 MB, not near zero (P 0.02), and 11-15 MB in three of four DBT
+   LOSS cells; the arm's `bbr` is shown by its cwnd instead.
+6. **Derived, not measured**: the memory window's two-group floor overrides the 256 MiB budget for large frames
+   (`dbts_b_max`: 16 decoded frames, 436 MB); the ask depth and W's margin are frame counts a byte or time form would fit
+   better (ADR table).
+7. Fixtures and limits: the three `-q8-g8` view series with their exact series; the largest fixture's view frames are
+   only 1.3x `dbts_b1`'s, and the product's largest frames (exact, 3.9 MB) are in no cell; the userspace relay, one
+   4-vCPU container, headless Chromium, software decode; 5 rounds, 180 visits, 6 void, 5 failed; bytes from each visit's
+   first session. No phone, no real link, not the lab host.
+8. **Owner**: nothing new to decide; for AB's adoption (already yours) this adds that the ranked decode failure is the
+   blocker, not frame size. Proposed rows, not appended: the failure's cause (it reproduces at 5 of 10 on `dbts_b1` over
+   LONG, a cell to debug on); PB against AB on LONG, to split the controller from the stream shape; the memory window's
+   floor in bytes.
+
+*For the owner:* the question was whether giving every frame its own prioritised stream still works when frames are
+big, not only for small ultrasound frames. On the timings it does: from a 7 KB ultrasound frame to a 615 KB DBT frame,
+on a lossy 20 Mbit/s path and a long 300 ms path, the candidate was never slower than today's release and was usually
+four to ten times faster after a jump. But most of that speed seems to come from the BBR sender, not from the streams:
+today's release keeps its sending window at about 8 Mbit/s on both paths, whatever the link offers. And the candidate
+failed outright in half its visits of one DBT volume on the long path, with a frame that would not decode, which the
+release never did. So frame size is not what holds the candidate back; that decode failure is, and it should be found
+before the candidate goes further.
