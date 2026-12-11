@@ -34,7 +34,7 @@ what a run against the host needs that the card does not say: the deploy's origi
 | --- | --- | --- | --- |
 | 3 | **done** 12-09 01:35: 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 out (the flag stays off, the owner 12-08) | — | — |
 | 4 | 7, 8, 9–10, 11, 12 | the UDP firewall rule (`sudo`, the owner runs it: the card's §Before the day `firewall-cmd ... --add-port=4433-4444/udp --timeout=12h`); for 10, the phone carried to the far room | yes: the four builds and dev certificates are done (certificates expire about 2026-12-18; `gen_dev_cert.sh` remakes them, see below) |
-| cellular | L, I, H3 (§The cellular sitting of the card) | for L, ~30 min free to unlock six times; for I and H3, one unlock | yes: the kit's worktrees, the migration server built; the host holds `dbts_b1-level` |
+| cellular | L, I, H3 (§The cellular sitting of the card) | for L, about 15 min near the phone to unlock six times (*was* ~30 min); for I and H3, one unlock (scheduled 12-11 01:00 UTC) | yes: the kit's worktrees, the migration server built; the host holds `dbts_b1-level` |
 | outside | the energy cell (`hardware.md` §24, on battery throughout): its review closed with no blocker (PHONE-CARD-COMPLETE-REVIEW finding 4), not yet on the card | a card amendment by a row first | no |
 
 ## The laptop

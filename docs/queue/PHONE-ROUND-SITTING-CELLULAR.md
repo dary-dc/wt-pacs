@@ -63,7 +63,7 @@ from the before file, `adb` port maps removed. Nothing decided here: the data on
 
 ## For the next sitting (what this one learned; the data's reading is not here)
 
-* **Left on the cellular card**: L (6 runs, the owner free ~30 min to unlock within seconds of each wake; the secure lock
+* **Left on the cellular card**: L (6 runs, about 15 min: 740 s of locks and six short opens, *corrected 2026-12-10 23:50, was "the owner free ~30 min"*; the owner unlocks within seconds of each of the six wakes; the secure lock
   is kept: Samsung deletes fingerprints and face with it), I (9 runs) and H3 (3 runs), which need one unlock at the start
   and nothing after.
 * **The host's origin check** (`621caeaa5`): the kit's pages come from `http://127.0.0.1:8765`–`8767`, which the deploy
