@@ -1,11 +1,12 @@
-state: started
+state: done
 started: 2026-12-11 14:23 UTC
-heartbeat: 2026-12-11 14:49 UTC
+heartbeat: 2026-12-11 14:57 UTC
 by: 7fAq7Jna
-outputs: (pending)
+outputs: claude/release-v0 a5284f2b1 (PR 518's branch at c71759784 merged --no-ff), 0862497d0 (its revert; the tree equals 54d92c0b6), 7c5d22c4a (dated entries in docs/client/evidence/cache-plan.md §11.1 and docs/lines/client.md); PR 518 closed (GitHub marked it merged by a5284f2b1 at the push); docs/queue/KEEP-ARRIVALS-SHELVE/gate-7c5d22c4a.txt; claude/keep-arrivals-build NOT deleted (this worker's standing order: never delete a branch), left for the owner
 
 ## Resume
 
+2026-12-11 14:57 UTC: done. Gate run 3 passed every step to the decoders' rebuild, which docker.io refused (429 Too Many Requests on the pinned base image); the three absence checks after it passed by hand. Pushed claude/release-v0 54d92c0b6..7c5d22c4a. dockerd stopped.
 2026-12-11 14:49 UTC: the second run passed every step to the decoders' rebuild, which failed for want of a Docker daemon (none started in the container); dockerd started as the README says, the gate's third run going.
 2026-12-11 14:35 UTC: the gate's first run stopped at `ingest/coded-frames/merge_test.py` with "No module named 'xxhash'" (the container's python3 has numpy but not xxhash: the environment, not the change, whose code tree equals 54d92c0b6). The README's venv made (`ingest/requirements.txt`, hashes required); the gate re-running with PYTHON=.venv/bin/python.
 2026-12-11 14:28 UTC: the gate's tools built (wasm-pack 0.15.0, the WASM client, OpenJPH and xxh3 vendored, playwright 1.56.1); scripts/gate.sh running on 7c5d22c4a (no docker daemon: the decoders' rebuild skipped by name).
@@ -13,3 +14,13 @@ outputs: (pending)
 2026-12-11 14:23 UTC: claimed (due.py listed it; KEEP-ARRIVALS-BUILD-REVIEW done 12:02, no blocker). BBR-COST-FIX-REVIEW and TERMS-DK-REVIEW, earlier or beside it, wait for the 20-minute rule on their inputs (pushed 14:17, 14:22; a row waits 20 minutes after its inputs moved). Next: merge PR 518's branch at c71759784 into claude/release-v0 --no-ff, revert it, the doc entries, gate, close PR 518.
 
 ## Result
+
+Fixtures and limits: nothing measured or timed by this row; the numbers quoted are KEEP-ARRIVALS-BUILD's (*measured* there: `dbts_b1-q8-g8` alone, cells J1 and J3, the container's relay forms CLEAN, LTE, LOSS, DEEP18, headless Chromium, no real link, no phone) and its review's (*derived* there).
+1. `claude/release-v0`: `a5284f2b1` merges `claude/keep-arrivals-build` `c71759784` `--no-ff`; `0862497d0` reverts it (`git diff 54d92c0b6 0862497d0` empty, *checked*); `7c5d22c4a` adds the dated entries: `docs/client/evidence/cache-plan.md` §11.1 (path 3 stays open in the product) and `docs/lines/client.md` §In flight, each naming what it did, what it measured (2.37 MB a far jump on DEEP18 and LOSS under read-ahead and whole series, nothing elsewhere, time tied), the review's M1 and m2, the owner's reasons, and `a5284f2b1` as what to revert the revert from.
+2. `docs/client/evidence/ask-order-during-fill.md` unchanged: the code it describes is the release's again.
+3. PR 518: closed; GitHub marked it merged by `a5284f2b1` when the push reached the release (its head is an ancestor). No comment added.
+4. Gate on `7c5d22c4a` (`gate-7c5d22c4a.txt`): every step passed but one, the decoders' rebuild from their pins, which could not run: docker.io's rate limit (429) on the base image. The committed decoders were checked against their manifests and the tree's decoder bytes are the release's. Eleven skips by name as the file lists (no nginx, no ingest build, no cargo-audit, no Firefox, no namespace root, no lavapipe).
+5. Not done, said: `claude/keep-arrivals-build` is not deleted. The brief asks it; this worker's standing order is never to delete a branch. The owner's to delete, or to keep: the code is in the release's history either way.
+
+**For the owner.** The "keep what arrives" change is now in the release branch's history but not in its code. I merged it and immediately undid it in the next commit, so the files are exactly what they were before, and anyone who wants it back can undo the undo (commit `0862497d0`, from the merge `a5284f2b1`). The cache plan and the client's line page each have a dated note: what it did (frames already on their way for an old scroll position were kept instead of downloaded again), what it saved (about 2.4 MB a far jump, only on the slow lossy links and only in read-ahead and whole series, never in the default), what its review left open, and your three reasons for not adopting it. PR 518 shows as merged because GitHub sees its commit in the release; it is closed. The full test gate passed except one step, the decoders' rebuild, which Docker Hub refused for its rate limit; nothing about the decoders changed. I did not delete the branch `claude/keep-arrivals-build`, as the brief asked, because my standing order forbids deleting branches. It is yours to delete.
+Owner decision: delete `claude/keep-arrivals-build`, or keep it (optional; the code is in the release's history).
