@@ -1,0 +1,32 @@
+placed 23 of 296; dropped outside every slot 264, within a slot's margin or across a switch 9
+failed (error or no jump line): P 0, PP 0
+rcvbuf_errors rising: P 0, PP 0
+
+J1 jumpMs: 3 complete blocks; afterFill out P 0, PP 0; all-check medians P 2337 (n 4), PP 4278 (n 4)
+  block  0: P 1615  PP 7176
+  block  1: P 3472  PP 1970
+  block  3: P 2337  PP 6392
+  PP-P: median +173.5 %, 95 % interval [-43.3, +344.3] %; ratio >= 1.04 in 2 of 3 blocks
+
+J3 jumpMs: 3 complete blocks; afterFill out P 0, PP 0; all-check medians P 4382 (n 3), PP 2673 (n 5)
+  block  0: P 4382  PP 4618
+  block  1: P 6316  PP 2218
+  block  3: P 2091  PP 2673
+  PP-P: median +5.4 %, 95 % interval [-64.9, +27.8] %; ratio >= 1.04 in 2 of 3 blocks
+
+J1 fillMs: 3 complete blocks; afterFill out P 0, PP 0; all-check medians P 8190 (n 4), PP 11963 (n 4)
+  block  0: P 6283  PP 18907
+  block  1: P 10170  PP 7145
+  block  3: P 8190  PP 16172
+  PP-P: median +97.5 %, 95 % interval [-29.7, +200.9] %; ratio >= 1.04 in 2 of 3 blocks
+
+J3 fillMs: 3 complete blocks; afterFill out P 0, PP 0; all-check medians P 16739 (n 3), PP 9402 (n 5)
+  block  0: P 16739  PP 17395
+  block  1: P 21249  PP 6718
+  block  3: P 10243  PP 9402
+  PP-P: median -8.2 %, 95 % interval [-68.4, +3.9] %; ratio >= 1.04 in 0 of 3 blocks
+
+F fillMs: 2 complete blocks; afterFill out P 0, PP 0; all-check medians P 5598 (n 4), PP 6773 (n 3)
+  block  1: P 5280  PP 14802
+  block  2: P 5905  PP 6671
+  PP-P: median +96.7 %, 95 % interval [+13.0, +180.4] %, excludes 0; ratio >= 1.04 in 2 of 2 blocks

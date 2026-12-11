@@ -1,0 +1,29 @@
+servers server; arms {"P": [], "R": ["--stream-mode", "per-frame-asks-first"], "W": ["--send-window-follows-cwnd"]}; 9 blocks of 60 s a slot; profile lte-40
+slot 0 block 0 P 60001 ms
+slot 1 block 0 R 60000 ms
+slot 2 block 0 W 60001 ms
+slot 3 block 1 W 60000 ms
+slot 4 block 1 R 60000 ms
+slot 5 block 1 P 60006 ms
+slot 6 block 2 R 60000 ms
+slot 7 block 2 W 60000 ms
+slot 8 block 2 P 60000 ms
+slot 9 block 3 P 60001 ms
+slot 10 block 3 W 60000 ms
+slot 11 block 3 R 60000 ms
+slot 12 block 4 W 60000 ms
+slot 13 block 4 P 60000 ms
+slot 14 block 4 R 60000 ms
+slot 15 block 5 R 60000 ms
+slot 16 block 5 P 60000 ms
+slot 17 block 5 W 60001 ms
+slot 18 block 6 P 60000 ms
+slot 19 block 6 R 60000 ms
+slot 20 block 6 W 60001 ms
+slot 21 block 7 W 60001 ms
+slot 22 block 7 R 60000 ms
+slot 23 block 7 P 60000 ms
+slot 24 block 8 R 60000 ms
+slot 25 block 8 W 60000 ms
+slot 26 block 8 P 60000 ms
+Terminated

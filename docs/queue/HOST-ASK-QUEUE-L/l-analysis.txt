@@ -1,0 +1,62 @@
+placed 103 of 296; dropped outside every slot 155, within a slot's margin or across a switch 38
+failed (error or no jump line): P 0, R 2, W 0
+rcvbuf_errors rising: P 0, R 0, W 0
+
+J1 jumpMs: 8 complete blocks; afterFill out P 0, R 0, W 0; all-check medians P 2360 (n 8), R 746 (n 12), W 1164 (n 12)
+  block  0: P 2338  R 693  W 4000
+  block  1: P 6307  R 972  W 1444
+  block  2: P 1980  R 1136  W 750
+  block  3: P 2382  R 702  W 975
+  block  4: P 1348  R 522  W 977
+  block  5: P 14721  R 757  W 2192
+  block  6: P 10656  R 517  W 1243
+  block  8: P 2337  R 2694  W 1447
+  R-P: median -70.4 %, 95 % interval [-94.9, -42.6] %, excludes 0; ratio >= 1.04 in 1 of 8 blocks
+  W-P: median -60.6 %, 95 % interval [-85.1, -27.5] %, excludes 0; ratio >= 1.04 in 1 of 8 blocks
+
+J3 jumpMs: 8 complete blocks; afterFill out P 0, R 0, W 0; all-check medians P 3345 (n 11), R 1847 (n 12), W 2400 (n 9)
+  block  0: P 10102  R 2299  W 1641
+  block  1: P 2097  R 1199  W 2400
+  block  2: P 3172  R 1555  W 1383
+  block  3: P 4860  R 1664  W 4240
+  block  4: P 12257  R 2488  W 1409
+  block  5: P 4660  R 810  W 8809
+  block  6: P 1641  R 1522  W 2600
+  block  8: P 2612  R 1364  W 8794
+  R-P: median -58.4 %, 95 % interval [-79.7, -42.8] %, excludes 0; ratio >= 1.04 in 0 of 8 blocks
+  W-P: median +0.8 %, 95 % interval [-83.8, +89.0] %; ratio >= 1.04 in 4 of 8 blocks
+
+J1 fillMs: 8 complete blocks; afterFill out P 0, R 0, W 0; all-check medians P 8246 (n 8), R 6414 (n 12), W 7163 (n 12)
+  block  0: P 7878  R 7126  W 12613
+  block  1: P 18978  R 9180  W 7580
+  block  2: P 6890  R 9542  W 6928
+  block  3: P 8615  R 6381  W 6712
+  block  4: P 5836  R 5945  W 6071
+  block  5: P 24783  R 4969  W 13612
+  block  6: P 21937  R 5217  W 7398
+  block  8: P 7587  R 16963  W 7787
+  R-P: median -17.7 %, 95 % interval [-76.2, +38.5] %; ratio >= 1.04 in 2 of 8 blocks
+  W-P: median -10.8 %, 95 % interval [-60.1, +4.0] %; ratio >= 1.04 in 2 of 8 blocks
+
+J3 fillMs: 8 complete blocks; afterFill out P 0, R 0, W 0; all-check medians P 13619 (n 11), R 9054 (n 12), W 10038 (n 9)
+  block  0: P 22522  R 11708  W 10038
+  block  1: P 7799  R 6209  W 9118
+  block  2: P 12418  R 8264  W 6132
+  block  3: P 12654  R 8315  W 16274
+  block  4: P 31909  R 12619  W 9121
+  block  5: P 15838  R 5605  W 25309
+  block  6: P 6447  R 10041  W 10243
+  block  8: P 10942  R 7106  W 23064
+  R-P: median -34.7 %, 95 % interval [-60.5, -20.4] %, excludes 0; ratio >= 1.04 in 1 of 8 blocks
+  W-P: median +22.8 %, 95 % interval [-55.4, +59.8] %; ratio >= 1.04 in 5 of 8 blocks
+
+F fillMs: 7 complete blocks; afterFill out P 0, R 0, W 0; all-check medians P 5305 (n 9), R 6382 (n 14), W 5768 (n 14)
+  block  0: P 4766  R 6317  W 6734
+  block  1: P 16666  R 5878  W 5582
+  block  2: P 5832  R 7872  W 14578
+  block  3: P 5020  R 8716  W 5040
+  block  5: P 5251  R 28616  W 5893
+  block  6: P 8492  R 5905  W 5204
+  block  8: P 6164  R 6447  W 4960
+  R-P: median +32.5 %, 95 % interval [-30.5, +73.6] %; ratio >= 1.04 in 5 of 7 blocks
+  W-P: median +0.4 %, 95 % interval [-38.7, +41.3] %; ratio >= 1.04 in 3 of 7 blocks
