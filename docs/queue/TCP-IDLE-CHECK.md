@@ -1,9 +1,11 @@
-state: started
+state: done
 started: 2026-12-11 12:15 UTC
 heartbeat: 2026-12-11 19:45 UTC
 by: local session t-wrk (the coordinator's brief, item 2 of docs/lines/coordination.md §Resume 2026-12-11, 03:45 UTC)
-outputs: this file; docs/queue/TCP-IDLE-CHECK/ (toggle.sh, idle_read.py; the rows, the switch log and the reading once run)
+outputs: this file; docs/queue/TCP-IDLE-CHECK/ (toggle.sh, idle_read.py, switch.log, rows.txt by TCP-IDLE-CHECK-ROWS, reading.txt); claude/net-check 4f7148eda (the ask); lab-host/jobs 20261211-1901-idle-deploy, -1901-idle-h3, -1941-idle-back (all exit 0); workflow run 48854076755
 ## Resume
+2026-12-11 19:58 UTC: done. HOST-LOCK freed 19:57 (the host at `621caeaa5` host mode with stats, the setting 1 everywhere).
+`reading.txt` is `idle_read.py rows.txt switch.log` as committed. Next: its blind review (the coordinator queues it).
 2026-12-11 19:45 UTC: the run ended 19:41 (48854076755, success). The switcher stopped 19:41:25 (its trap: 1 in every namespace,
 read back after by `toggle.sh read`: host, `web`, `server`, `h3` all 1). Blocks 0-6 whole and read back at both ends
 (`TCP-IDLE-CHECK/switch.log`); block 7 cut by the stop, dropped by the rule. The trap wrote its `end` line twice on the stop,
@@ -87,3 +89,36 @@ namespace read back at 1. (5) `lab/net-client/read.sh <run>` into `TCP-IDLE-CHEC
 `TCP-IDLE-CHECK/reading.txt`. (6) Job `deploy.sh 621caeaa5… host stats` (as found), its answer read, `toggle.sh read` again: 1 in the host's namespace
 and in each container that persists, said so in HOST-LOCK.md.
 (7) HOST-LOCK freed; the Result here; the coordinator told. No host value in any file.
+
+## Result
+
+1. **Ran** by the rule as amended before any row: workflow run 48854076755 (AWS us-west-2, TCP connect 189-192 ms, Chromium
+   141.0.7390.37, Playwright 1.56.1), cell T2, 32 rounds, 128 checks, **none void**; deploy `621caeaa5` published, the h3 job at
+   `8840604d9`. `tcp_slow_start_after_idle` switched on the host's clock in the host's, `web`'s, `server`'s and `h3`'s
+   namespaces, blocks of 300 s: 0, 1, 1, 0, 0, 1, 1 kept (each read back at both ends, all four matching), block 7 cut by the
+   stop and dropped. Rounds kept: **10 at 0, 13 at 1**; 8 outside a kept block (round 0, the straddles, block 7). Back at 1 in
+   every namespace after, read back.
+2. **By the rule** (`reading.txt`), E = median(X ÷ W at 0) ÷ median(X ÷ W at 1) − 1, the floor m from WW ÷ W's same E:
+   * **C2a5 (5 s of silence): the idle cost goes away for both TCP ways.** WS E −61.3 % [−72.0, −54.4], H2 −58.4 % [−67.6,
+     −51.0], m 30.2 %: lower; X ÷ W at 0 not worse (WS −9.3 % [−33.3, +4.2], H2 +2.9 % [−12.2, +18.8], not decided), at 1 worse
+     (WS +134.4 % [+125.7, +141.9], H2 +147.4 % [+137.2, +193.8]). Inside the prediction (−45 to −70 %).
+   * **C2a (1 s): not decided.** WS E −38.1 % [−52.0, −16.4], H2 −32.2 % [−46.3, −17.6], against m 34.7 % (the placebo's
+     interval [−11.4, +34.7]): both intervals wholly below 0 but not below −m. At 1 both worse (WS +35.8 %, H2 +58.4 %), at 0
+     neither (WS −15.9 % [−31.0, +3.0], H2 +7.4 % [−11.8, +21.5]). The point estimates sit inside the prediction (−25 to −55 %).
+   * **C2r (the fill, the control)**: E WS −2.0 % [−8.3, +3.7], H2 −5.9 % [−18.5, +5.3], m 4.4 %: not decided, no shift past
+     the noise either way.
+3. **Beside the rule**: the placebo WW ÷ W on C2a5 moved +17.3 % [+0.1, +30.2] between the settings although the setting does
+   not reach QUIC (*theory*): noise with 10 and 13 rounds, or a drift the blocks did not balance; it sets C2a5's floor at 30 %,
+   which the TCP ways' E still clears. TCP-WAYS-RUN's idle cost is reproduced at 1 (WS C2a5 +134 % here against +94-158 %).
+4. **Fixtures and limits**: `dbts_b1` frames 0-15 (34 277 351 B, the fill) and 40 (2 123 432 B, the asks); one GitHub-hosted
+   runner (4 vCPU, software GL, AWS us-west-2), one path, one evening; the host 2 vCPU, its path's cap about 53 Mbit/s each way
+   (binds C2r; the asks under a second); WS through nginx 443 in the `web` container (published deploy), H2 `h3.sh`'s nginx on
+   the host's network. **One run**: TCP-WAYS-RUN asked two runs to agree; this verdict is one run's. Never a phone, a radio, a
+   UDP-blocked network, Firefox or Safari. Nothing set as a default.
+
+**For the owner, in plain words**: we turned off TCP's "slow down again after a silence" setting in every place the two TCP
+fallbacks send from, every other five minutes, while the same browser asked for an image after 1 and after 5 seconds of
+quiet. With the setting off, the 5-second penalty disappeared for both fallbacks: they came back level with our WebTransport,
+from more than twice as slow. The 1-second penalty also shrank by about a third, but the run's own noise is too large to call
+that one. So the theory holds for the long pause on this path. Whether to change the setting on a deployment is a separate
+decision; nothing was changed.
