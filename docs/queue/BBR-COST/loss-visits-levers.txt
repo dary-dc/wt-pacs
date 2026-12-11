@@ -1,0 +1,30 @@
+0 J1 AB   fill 3298 jump 783 tx 7.81 lost 0.07 MB ce 29 cwnd 335k rtt 129ms relay sent 5361 rand 59 over 0
+1 J1 AB   fill 5157 jump 1501 tx 23.44 lost 11.28 MB ce 5100 cwnd 1019k rtt 152ms relay sent 8441 rand 209 over 7577
+2 J1 AB   fill 4041 jump 915 tx 17.76 lost 7.65 MB ce 2475 cwnd 867k rtt 157ms relay sent 6691 rand 135 over 5459
+3 J1 AB   fill 3380 jump 857 tx 8.00 lost 0.07 MB ce 30 cwnd 329k rtt 122ms relay sent 5502 rand 54 over 0
+4 J1 AB   fill 3404 jump 817 tx 8.12 lost 0.07 MB ce 33 cwnd 368k rtt 140ms relay sent 5585 rand 51 over 0
+0 J1 PB   fill 5038 jump 2559 tx 11.29 lost 0.09 MB ce 48 cwnd 362k rtt 139ms relay sent 7756 rand 66 over 0
+1 J1 PB   fill 5168 jump 2580 tx 11.29 lost 0.09 MB ce 45 cwnd 332k rtt 119ms relay sent 7754 rand 62 over 0
+2 J1 PB   fill 5234 jump 2709 tx 15.43 lost 4.23 MB ce 1343 cwnd 2025k rtt 99ms relay sent 7834 rand 116 over 2822
+3 J1 PB   fill 5011 jump 2516 tx 11.30 lost 0.11 MB ce 51 cwnd 358k rtt 132ms relay sent 7760 rand 74 over 0
+4 J1 PB   fill 5440 jump 2910 tx 21.42 lost 10.19 MB ce 4231 cwnd 1983k rtt 53ms relay sent 8572 rand 198 over 7567
+0 J3 AB void  fill 6857 jump 2598 tx 31.42 lost 16.18 MB ce 5763 cwnd 2563k rtt 103ms relay sent 10590 rand 257 over 10898
+1 J3 AB   fill 4670 jump 1345 tx 11.58 lost 0.25 MB ce 136 cwnd 493k rtt 155ms relay sent 7782 rand 81 over 161
+2 J3 AB   fill 4522 jump 1396 tx 10.84 lost 0.11 MB ce 49 cwnd 330k rtt 131ms relay sent 7434 rand 75 over 0
+3 J3 AB   fill 6390 jump 2700 tx 30.07 lost 14.83 MB ce 6745 cwnd 1063k rtt 151ms relay sent 10575 rand 327 over 9898
+4 J3 AB   fill 5926 jump 1526 tx 25.92 lost 11.14 MB ce 4097 cwnd 859k rtt 158ms relay sent 9929 rand 233 over 7742
+0 J3 PB   fill 6620 jump 3536 tx 27.05 lost 12.77 MB ce 4386 cwnd 1889k rtt 101ms relay sent 10008 rand 279 over 8558
+1 J3 PB   fill 6245 jump 3162 tx 14.43 lost 0.16 MB ce 85 cwnd 327k rtt 127ms relay sent 9877 rand 89 over 21
+2 J3 PB   fill 6270 jump 3047 tx 14.44 lost 0.16 MB ce 77 cwnd 335k rtt 133ms relay sent 9875 rand 99 over 12
+3 J3 PB   fill 6254 jump 3017 tx 14.42 lost 0.14 MB ce 67 cwnd 376k rtt 141ms relay sent 9879 rand 99 over 0
+4 J3 PB   fill 6682 jump 3557 tx 25.33 lost 11.04 MB ce 3493 cwnd 3681k rtt 81ms relay sent 9976 rand 236 over 7403
+0 K AB void  fill 3604 jump 645 tx 19.63 lost 4.20 MB ce 1509 cwnd 848k rtt 157ms relay sent 10343 rand 173 over 3038
+1 K AB   fill 3657 jump 630 tx 13.65 lost 0.16 MB ce 72 cwnd 352k rtt 113ms relay sent 9321 rand 115 over 0
+2 K AB   fill 3739 jump 1051 tx 27.90 lost 9.72 MB ce 3280 cwnd 1890k rtt 155ms relay sent 11691 rand 286 over 7312
+3 K AB   fill 3636 jump 959 tx 14.16 lost 0.15 MB ce 71 cwnd 367k rtt 142ms relay sent 9679 rand 107 over 0
+4 K AB   fill 3611 jump 626 tx 14.14 lost 0.17 MB ce 86 cwnd 414k rtt 152ms relay sent 9636 rand 88 over 47
+0 K PB   fill 3701 jump 1988 tx 16.98 lost 0.20 MB ce 89 cwnd 328k rtt 89ms relay sent 11576 rand 151 over 0
+1 K PB   fill 3698 jump 2479 tx 23.93 lost 6.27 MB ce 1868 cwnd 929k rtt 151ms relay sent 11911 rand 180 over 4519
+2 K PB void  fill 3674 jump 2693 tx 29.77 lost 11.76 MB ce 2263 cwnd 958k rtt 154ms relay sent 12114 rand 273 over 8233
+3 K PB   fill 3775 jump 1975 tx 17.09 lost 0.19 MB ce 85 cwnd 380k rtt 106ms relay sent 11651 rand 146 over 0
+4 K PB   fill 4127 jump 2232 tx 35.32 lost 17.44 MB ce 5777 cwnd 876k rtt 156ms relay sent 12132 rand 310 over 12079
