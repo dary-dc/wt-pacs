@@ -361,8 +361,9 @@ the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab
 **not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
 server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
 
-The checks: `deploy/web-files_test.sh` (both sets: every module named is carried; dev's `client/` equals prod's and adds only
-`lab/`, each file let through both ignore files), `scripts/check_lab_absent.sh` (prod's recipe and files), and in
+The checks: `deploy/web-files_test.sh` (both sets: every module named is carried; prod has no `lab/`; dev's `client/` equals
+prod's and its `lab/` is exactly `head.js`'s seven, each let through both ignore files), `scripts/check_lab_absent.sh` (prod's
+recipe, and its whole file set, not only `client/`), and in
 `image.yml` a `find` inside the built prod web image for any `lab/` or `check*.js` file. The gate's `lab_lever` test
 compiles the server with the dev features read from `image.yml`.
 
