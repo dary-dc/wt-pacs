@@ -1,0 +1,776 @@
+H3-OUTAGE sources, fetched 2026-12-11 by H3-OUTAGE. Verbatim excerpts; each block names the file, its revision and the sha256 prefix of the fetched text.
+Chromium: chromium.googlesource.com chromium/src tag 159.0.8154.59 (?format=TEXT). quiche: quiche.googlesource.com at ac027f3065b8 (that tag's DEPS quiche_revision). nginx: github.com/nginx/nginx tag release-1.29.8 (the S arm's version). Docs: nginx.org (current), fetch.spec.whatwg.org (current).
+
+=== chromium net/base/features.cc  lines 443-454  sha256 5e6e0b2664c8
+// Network-change migration requires NetworkHandle support, which are currently
+// only supported on Android (see
+// NetworkChangeNotifier::AreNetworkHandlesSupported).
+#if BUILDFLAG(IS_ANDROID)
+inline constexpr auto kMigrateSessionsOnNetworkChangeV2Default =
+    base::FEATURE_ENABLED_BY_DEFAULT;
+#else   // !BUILDFLAG(IS_ANDROID)
+inline constexpr auto kMigrateSessionsOnNetworkChangeV2Default =
+    base::FEATURE_DISABLED_BY_DEFAULT;
+#endif  // BUILDFLAG(IS_ANDROID)
+BASE_FEATURE(kMigrateSessionsOnNetworkChangeV2,
+             kMigrateSessionsOnNetworkChangeV2Default);
+
+=== chromium net/base/features.cc  lines 913-914  sha256 5e6e0b2664c8
+BASE_FEATURE(kQuicLongerIdleConnectionTimeout,
+             base::FEATURE_DISABLED_BY_DEFAULT);
+
+=== chromium net/base/features.cc  lines 921-926  sha256 5e6e0b2664c8
+BASE_FEATURE(kQuicWaitForNewNetworkTimeout, base::FEATURE_ENABLED_BY_DEFAULT);
+BASE_FEATURE_PARAM(base::TimeDelta,
+                   kQuicWaitForNewNetworkTimeoutParam,
+                   &kQuicWaitForNewNetworkTimeout,
+                   "timeout",
+                   base::Seconds(10));
+
+=== chromium net/quic/quic_context.h  lines 66-98  sha256 a6efb8f6292c
+// The idle connection timeout. Defaults to 30 seconds, but can be overridden
+// by a field trial.
+inline base::TimeDelta GetIdleConnectionTimeout() {
+  if (base::FeatureList::IsEnabled(
+          net::features::kQuicLongerIdleConnectionTimeout)) {
+    return base::Seconds(300);
+  }
+  return base::Seconds(30);
+}
+
+// Sessions can migrate if they have been idle for less than this period.
+constexpr base::TimeDelta kDefaultIdleSessionMigrationPeriod =
+    base::Seconds(30);
+
+// The default maximum time allowed to have no retransmittable packets on the
+// wire (after sending the first retransmittable packet) if
+// |migrate_session_early_v2_| is true. PING frames will be sent as needed to
+// enforce this.
+constexpr base::TimeDelta kDefaultRetransmittableOnWireTimeout =
+    base::Milliseconds(200);
+
+// The default maximum time QUIC session could be on non-default network before
+// migrate back to default network.
+inline constexpr base::TimeDelta kMaxTimeOnNonDefaultNetwork =
+    base::Seconds(128);
+
+// The default maximum number of migrations to non default network on write
+// error per network.
+const int64_t kMaxMigrationsToNonDefaultNetworkOnWriteError = 5;
+
+// The default maximum number of migrations to non default network on path
+// degrading per network.
+const int64_t kMaxMigrationsToNonDefaultNetworkOnPathDegrading = 5;
+
+=== chromium net/quic/quic_context.h  lines 147-213  sha256 a6efb8f6292c
+
+  // Retry requests which fail with QUIC_PROTOCOL_ERROR, and mark QUIC
+  // broken if the retry succeeds.
+  bool retry_without_alt_svc_on_quic_errors = true;
+  // If true, all QUIC sessions are closed when any local IP address changes.
+  bool close_sessions_on_ip_change = false;
+  // If true, all QUIC sessions are marked as goaway when any local IP address
+  // changes.
+  bool goaway_sessions_on_ip_change = false;
+  // Specifies QUIC idle connection state lifetime.
+  base::TimeDelta idle_connection_timeout = GetIdleConnectionTimeout();
+  // Specifies the reduced ping timeout subsequent connections should use when
+  // a connection was timed out with open streams.
+  base::TimeDelta reduced_ping_timeout = base::Seconds(quic::kPingTimeoutSecs);
+  // Maximum time that a session can have no retransmittable packets on the
+  // wire. Set to zero if not specified and no retransmittable PING will be
+  // sent to peer when the wire has no retransmittable packets.
+  base::TimeDelta retransmittable_on_wire_timeout;
+  // Maximum time the session can be alive before crypto handshake is
+  // finished.
+  base::TimeDelta max_time_before_crypto_handshake =
+      base::Seconds(quic::kMaxTimeForCryptoHandshakeSecs);
+  // Maximum idle time before the crypto handshake has completed.
+  base::TimeDelta max_idle_time_before_crypto_handshake =
+      base::Seconds(quic::kInitialIdleTimeoutSecs);
+  // If true, connection migration v2 will be used to migrate existing
+  // sessions to network when the platform indicates that the default network
+  // is changing.
+  // Use the value of the flag as the default value. This is needed because unit
+  // tests does not go through network_session_configuration which causes
+  // discrepancy.
+  bool migrate_sessions_on_network_change_v2 =
+      base::FeatureList::IsEnabled(features::kMigrateSessionsOnNetworkChangeV2);
+  // If true, connection migration v2 may be used to migrate active QUIC
+  // sessions to alternative network if current network connectivity is poor.
+  bool migrate_sessions_early_v2 = false;
+  // If true, a new connection may be kicked off on an alternate network when
+  // a connection fails on the default network before handshake is confirmed.
+  bool retry_on_alternate_network_before_handshake = false;
+  // If true, an idle session will be migrated within the idle migration
+  // period.
+  bool migrate_idle_sessions = false;
+  // If true, sessions with open streams will attempt to migrate to a different
+  // port when the current path is poor.
+  bool allow_port_migration = true;
+  // A session can be migrated if its idle time is within this period.
+  base::TimeDelta idle_session_migration_period =
+      kDefaultIdleSessionMigrationPeriod;
+  // Probing frequency for the multi-port alt path, represented in the number of
+  // seconds. When this param is 0, quiche will ignore it and use its own
+  // default.
+  int multi_port_probing_interval = 0;
+  // Maximum time the session could be on the non-default network before
+  // migrates back to default network. Defaults to
+  // kMaxTimeOnNonDefaultNetwork.
+  base::TimeDelta max_time_on_non_default_network = kMaxTimeOnNonDefaultNetwork;
+  // Maximum number of migrations to the non-default network on write error
+  // per network for each session.
+  int max_migrations_to_non_default_network_on_write_error =
+      kMaxMigrationsToNonDefaultNetworkOnWriteError;
+  // Maximum number of migrations to the non-default network on path
+  // degrading per network for each session.
+  int max_migrations_to_non_default_network_on_path_degrading =
+      kMaxMigrationsToNonDefaultNetworkOnPathDegrading;
+  // If true, allows migration of QUIC connections to a server-specified
+  // alternate server address.
+  bool allow_server_migration = true;
+
+=== chromium net/quic/quic_chromium_client_session.cc OnNoNewNetwork  lines 2552-2579  sha256 829f8af76ce4
+void QuicChromiumClientSession::OnNoNewNetwork(
+    QuicMigrationAttemptCause migration_cause) {
+  DCHECK(OneRttKeysAvailable());
+  net_log_.AddEvent(
+      NetLogEventType::QUIC_CONNECTION_MIGRATION_WAITING_FOR_NEW_NETWORK);
+
+  DVLOG(1) << "Force blocking the packet writer";
+  // Force blocking the packet writer to avoid any writes since there is no
+  // alternate network available.
+  static_cast<QuicChromiumPacketWriter*>(connection()->writer())
+      ->set_force_write_blocked(true);
+
+  // If a previous migration attempt is already waiting for a new network, the
+  // cause is updated to the most recent signal (matching historical behavior),
+  // while keeping its start time and timer to measure the true total wait time.
+  wait_for_new_network_cause_ = migration_cause;
+  if (!wait_for_new_network_timer_.IsRunning()) {
+    CHECK(wait_for_new_network_start_time_.is_null());
+    wait_for_new_network_start_time_ = tick_clock_->NowTicks();
+    base::TimeDelta timeout =
+        features::kQuicWaitForNewNetworkTimeoutParam.Get();
+
+    // Start a timer to maybe close the session if the alarm fires.
+    wait_for_new_network_timer_.Start(
+        FROM_HERE, timeout,
+        base::BindOnce(&QuicChromiumClientSession::OnMigrationTimeout,
+                       weak_factory_.GetWeakPtr()));
+  }
+
+=== chromium net/quic/quic_chromium_client_session.cc OnMigrationTimeout  lines 2606-2632  sha256 829f8af76ce4
+void QuicChromiumClientSession::OnMigrationTimeout() {
+  // `wait_for_new_network_timer_` is only started in `OnNoNewNetwork()` (which
+  // sets `wait_for_new_network_cause_`) and is always stopped in
+  // `ResetWaitForNewNetworkState()` whenever `wait_for_new_network_cause_` is
+  // cleared.
+  CHECK(wait_for_new_network_cause_.has_value());
+
+  QuicMigrationAttemptCause migration_cause = *wait_for_new_network_cause_;
+  ResetWaitForNewNetworkState(/*superseded_by_cause=*/std::nullopt);
+
+  net_log_.AddEvent(
+      NetLogEventType::QUIC_CONNECTION_MIGRATION_FAILURE_WAITING_FOR_NETWORK);
+
+  QuicMigrationAttemptContext::RecordIneligible(
+      migration_cause,
+      QuicMigrationAttemptIneligibleReason::kNoAlternateNetwork);
+
+  int net_error = migration_cause ==
+                          QuicMigrationAttemptCause::
+                              kWaitForNewNetworkPostNetworkDisconnected
+                      ? ERR_INTERNET_DISCONNECTED
+                      : ERR_NETWORK_CHANGED;
+
+  current_migration_cause_ = QuicMigrationAttemptCause::kUnknown;
+
+  CloseSessionOnError(net_error, quic::QUIC_CONNECTION_MIGRATION_NO_NEW_NETWORK,
+                      quic::ConnectionCloseBehavior::SILENT_CLOSE);
+
+=== chromium net/quic/quic_chromium_client_session.cc OnNetworkDisconnectedV2  lines 2953-3027  sha256 829f8af76ce4
+void QuicChromiumClientSession::OnNetworkDisconnectedV2(
+    handles::NetworkHandle disconnected_network) {
+  migration_info_.event_count.network_disconnected_num =
+      base::CheckAdd(migration_info_.event_count.network_disconnected_num, 1)
+          .ValueOrDefault(std::numeric_limits<uint32_t>::max());
+  LogMetricsOnNetworkDisconnected();
+  net_log_.AddEventWithInt64Params(
+      NetLogEventType::QUIC_SESSION_NETWORK_DISCONNECTED,
+      "disconnected_network", disconnected_network);
+  if (!migrate_session_on_network_change_v2_) {
+    return;
+  }
+  net_log_.AddEventWithInt64Params(
+      NetLogEventType::QUIC_CONNECTION_MIGRATION_ON_NETWORK_DISCONNECTED,
+      "disconnected_network", disconnected_network);
+
+  MaybeCancelSpecificInFlightProbe(
+      disconnected_network, peer_address(),
+      ProbingCancellationReason::kNetworkDisconnected,
+      /*superseded_cause=*/std::nullopt);
+
+  if (disconnected_network == default_network_) {
+    DVLOG(1) << "Default network: " << default_network_ << " is disconnected.";
+    default_network_ = handles::kInvalidNetworkHandle;
+    current_migrations_to_non_default_network_on_write_error_ = 0;
+  }
+
+  // Ignore the signal if the current active network is not affected.
+  if (GetCurrentNetwork() != disconnected_network) {
+    DVLOG(1) << "Client's current default network is not affected by the "
+             << "disconnected one.";
+    return;
+  }
+
+  if (base::FeatureList::IsEnabled(
+          features::kQuicMigrationIgnoreDisconnectSignalDuringProbing) &&
+      current_migration_cause_ ==
+          QuicMigrationAttemptCause::kOnNetworkMadeDefault) {
+    DVLOG(1) << "Ignoring a network disconnection signal because a "
+                "connection migration is happening on the default network.";
+    return;
+  }
+
+  current_migration_cause_ = QuicMigrationAttemptCause::kOnNetworkDisconnected;
+  if (!OneRttKeysAvailable()) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        QuicMigrationAttemptCause::kOnNetworkDisconnected,
+        QuicMigrationAttemptIneligibleReason::kHandshakeNotConfirmed);
+    // Close the connection if handshake is not confirmed. Migration before
+    // handshake is not allowed.
+    CloseSessionOnErrorLater(
+        ERR_NETWORK_CHANGED,
+        quic::QUIC_CONNECTION_MIGRATION_HANDSHAKE_UNCONFIRMED,
+        quic::ConnectionCloseBehavior::SILENT_CLOSE);
+    return;
+  }
+
+  // Attempt to find alternative network.
+  handles::NetworkHandle new_network =
+      session_pool_->FindAlternateNetwork(disconnected_network);
+
+  if (new_network == handles::kInvalidNetworkHandle) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        QuicMigrationAttemptCause::kOnNetworkDisconnected,
+        QuicMigrationAttemptIneligibleReason::kNoAlternateNetwork);
+    OnNoNewNetwork(
+        QuicMigrationAttemptCause::kWaitForNewNetworkPostNetworkDisconnected);
+    return;
+  }
+
+  // Current network is being disconnected, migrate immediately to the
+  // alternative network.
+  MigrateNetworkImmediately(QuicMigrationAttemptCause::kOnNetworkDisconnected,
+                            new_network);
+}
+
+=== chromium net/quic/quic_chromium_client_session.cc MigrateNetworkImmediately  lines 3079-3125  sha256 829f8af76ce4
+void QuicChromiumClientSession::MigrateNetworkImmediately(
+    QuicMigrationAttemptCause migration_cause,
+    handles::NetworkHandle network) {
+  // There is no choice but to migrate to |network|. If any error encountered,
+  // close the session. When migration succeeds:
+  // - if no longer on the default network, start timer to migrate back;
+  // - otherwise, it's brought to default network, cancel the running timer to
+  //   migrate back.
+
+  DCHECK(migrate_session_on_network_change_v2_);
+
+  // If `MigrateNetworkImmediately` is triggered while already waiting for a new
+  // network (e.g. `OnNetworkDisconnectedV2` found an alternate network while
+  // waiting after a write error), the waiting attempt is superseded by
+  // `migration_cause`. (If called from `OnNetworkConnected`, the waiting state
+  // was already cleared above, making this a no-op.)
+  ResetWaitForNewNetworkState(migration_cause);
+
+  if (!migrate_idle_session_ && !HasActiveRequestStreams()) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        migration_cause, QuicMigrationAttemptIneligibleReason::kIdleSession);
+    LogMigrationFailure(connection_id(), "No active streams");
+    CloseSessionOnErrorLater(
+        ERR_NETWORK_CHANGED,
+        quic::QUIC_CONNECTION_MIGRATION_NO_MIGRATABLE_STREAMS,
+        quic::ConnectionCloseBehavior::SILENT_CLOSE);
+    return;
+  }
+
+  if (migrate_idle_session_ && CheckIdleTimeExceedsIdleMigrationPeriod()) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        migration_cause,
+        QuicMigrationAttemptIneligibleReason::kIdleMigrationPeriodExceeded);
+    return;
+  }
+
+  // Do not migrate if connection migration is disabled.
+  if (connection_migration_disabled_) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        migration_cause,
+        QuicMigrationAttemptIneligibleReason::kDisabledByServer);
+    LogMigrationFailure(connection_id(), "Migration disabled by config");
+    CloseSessionOnErrorLater(ERR_NETWORK_CHANGED,
+                             quic::QUIC_CONNECTION_MIGRATION_DISABLED_BY_CONFIG,
+                             quic::ConnectionCloseBehavior::SILENT_CLOSE);
+    return;
+  }
+
+=== chromium net/quic/quic_chromium_client_session.cc OnPathDegrading  lines 3210-3240  sha256 829f8af76ce4
+void QuicChromiumClientSession::OnPathDegrading() {
+  migration_info_.event_count.path_degrading_num =
+      base::CheckAdd(migration_info_.event_count.path_degrading_num, 1)
+          .ValueOrDefault(std::numeric_limits<uint32_t>::max());
+  if (most_recent_path_degrading_timestamp_ == base::TimeTicks()) {
+    most_recent_path_degrading_timestamp_ = tick_clock_->NowTicks();
+  }
+
+  handles::NetworkHandle current_network = GetCurrentNetwork();
+  for (auto& observer : connectivity_observer_list_) {
+    observer.OnSessionPathDegrading(this, current_network);
+  }
+
+  // Proxied sessions should not attempt migration when the path degrades, as
+  // there is nowhere for such a session to migrate to. If the degradation is
+  // due to degradation of the underlying session, then that session may attempt
+  // migration.
+  if (!session_key_.proxy_chain().is_direct()) {
+    QuicMigrationAttemptContext::RecordIneligible(
+        QuicMigrationAttemptCause::kChangeNetworkOnPathDegrading,
+        QuicMigrationAttemptIneligibleReason::kProxiedSession);
+    return;
+  }
+
+  if (!session_pool_ || connection()->multi_port_stats()) {
+    return;
+  }
+
+  if (allow_port_migration_ && !migrate_session_early_v2_) {
+    MaybeMigrateToDifferentPortOnPathDegrading();
+    return;
+
+=== chromium net/quic/quic_http_stream.cc ComputeResponseStatus  lines 715-741  sha256 ddf090775d66
+int QuicHttpStream::ComputeResponseStatus() const {
+  DCHECK(!has_response_status_);
+
+  // If the handshake has failed this will be handled by the QuicSessionPool
+  // and HttpStreamFactory to mark QUIC as broken if TCP is actually working.
+  if (!quic_session()->OneRttKeysAvailable()) {
+    return ERR_QUIC_HANDSHAKE_FAILED;
+  }
+
+  // If the session was aborted by a higher layer, simply use that error code.
+  if (session_error_ != ERR_UNEXPECTED) {
+    return session_error_;
+  }
+
+  // If |response_info_| is null then the request has not been sent, so
+  // return ERR_CONNECTION_CLOSED to permit HttpNetworkTransaction to
+  // retry the request.
+  if (!response_info_) {
+    return ERR_CONNECTION_CLOSED;
+  }
+
+  base::UmaHistogramEnumeration("Net.QuicHttpStream.ResponseStatus",
+                                stream_->stream_error(),
+                                quic::QUIC_STREAM_LAST_ERROR);
+
+  return ERR_QUIC_PROTOCOL_ERROR;
+}
+
+=== chromium net/http/http_network_transaction.cc  lines 105-118  sha256 c553005a1bfc
+namespace {
+
+// Max number of |retry_attempts| (excluding the initial request) after which
+// we give up and show an error page.
+const size_t kMaxRetryAttempts = 2;
+
+// Max number of `retry_attempts_on_connection_errors_` for connection errors,
+// after which we give up and crash early.
+const size_t kMaxRetryAttemptsOnConnectionErrors = 50;
+
+// The threshold of connection error retry attempts at which we switch to
+// asynchronous retry.
+const size_t kAsyncRetryThresholdOnConnectionErrors =
+    kMaxRetryAttemptsOnConnectionErrors / 2;
+
+=== chromium net/http/http_network_transaction.cc DoReadBodyComplete  lines 1856-1890  sha256 c553005a1bfc
+int HttpNetworkTransaction::DoReadBodyComplete(int result) {
+  // We are done with the Read call.
+  bool done = false;
+  if (result <= 0) {
+    DCHECK_NE(ERR_IO_PENDING, result);
+    done = true;
+  } else {
+    received_body_bytes_ += base::ByteSize(base::as_unsigned(result));
+  }
+
+  TRACE_EVENT("net", "HttpNetworkTransaction::ReadBodyComplete",
+              NetLogWithSourceToFlow(net_log_), "result", result,
+              "received_body_bytes", received_body_bytes_.InBytes());
+
+  // Clean up connection if we are done.
+  if (done) {
+    // Note: Just because IsResponseBodyComplete is true, we're not
+    // necessarily "done".  We're only "done" when it is the last
+    // read on this HttpNetworkTransaction, which will be signified
+    // by a zero-length read.
+    // TODO(mbelshe): The keep-alive property is really a property of
+    //    the stream.  No need to compute it here just to pass back
+    //    to the stream's Close function.
+    bool keep_alive =
+        stream_->IsResponseBodyComplete() && stream_->CanReuseConnection();
+
+    stream_->Close(!keep_alive);
+    // Note: we don't reset the stream here.  We've closed it, but we still
+    // need it around so that callers can call methods such as
+    // GetUploadProgress() and have them be meaningful.
+    // TODO(mbelshe): This means we closed the stream here, and we close it
+    // again in ~HttpNetworkTransaction.  Clean that up.
+
+    // The next Read call will return 0 (EOF).
+
+
+=== chromium net/http/http_network_transaction.cc GetRetryReasonForIOError  lines 2170-2198  sha256 c553005a1bfc
+HttpNetworkTransaction::GetRetryReasonForIOError(int error) {
+  switch (error) {
+    case ERR_CONNECTION_RESET:
+      return RetryReason::kConnectionReset;
+    case ERR_CONNECTION_CLOSED:
+      return RetryReason::kConnectionClosed;
+    case ERR_CONNECTION_ABORTED:
+      return RetryReason::kConnectionAborted;
+    case ERR_SOCKET_NOT_CONNECTED:
+      return RetryReason::kSocketNotConnected;
+    case ERR_EMPTY_RESPONSE:
+      return RetryReason::kEmptyResponse;
+    case ERR_EARLY_DATA_REJECTED:
+      return RetryReason::kEarlyDataRejected;
+    case ERR_WRONG_VERSION_ON_EARLY_DATA:
+      return RetryReason::kWrongVersionOnEarlyData;
+    case ERR_HTTP2_PING_FAILED:
+      return RetryReason::kHttp2PingFailed;
+    case ERR_HTTP2_SERVER_REFUSED_STREAM:
+      return RetryReason::kHttp2ServerRefusedStream;
+    case ERR_QUIC_HANDSHAKE_FAILED:
+      return RetryReason::kQuicHandshakeFailed;
+    case ERR_QUIC_GOAWAY_REQUEST_CAN_BE_RETRIED:
+      return RetryReason::kQuicGoawayRequestCanBeRetried;
+    case ERR_QUIC_PROTOCOL_ERROR:
+      return RetryReason::kQuicProtocolError;
+  }
+  return std::nullopt;
+}
+
+=== chromium net/http/http_network_transaction.cc HandleIOError (head)  lines 2205-2240  sha256 c553005a1bfc
+int HttpNetworkTransaction::HandleIOError(int error) {
+  // Because the peer may request renegotiation with client authentication at
+  // any time, check and handle client authentication errors.
+  error = HandleSSLClientAuthError(error);
+
+#if BUILDFLAG(ENABLE_REPORTING)
+  GenerateNetworkErrorLoggingReportIfError(error);
+#endif  // BUILDFLAG(ENABLE_REPORTING)
+
+  std::optional<HttpNetworkTransaction::RetryReason> retry_reason =
+      GetRetryReasonForIOError(error);
+  if (!retry_reason) {
+    return error;
+  }
+  switch (*retry_reason) {
+    // If we try to reuse a connection that the server is in the process of
+    // closing, we may end up successfully writing out our request (or a
+    // portion of our request) only to find a connection error when we try to
+    // read from (or finish writing to) the socket.
+    case RetryReason::kConnectionReset:
+    case RetryReason::kConnectionClosed:
+    case RetryReason::kConnectionAborted:
+    // There can be a race between the socket pool checking checking whether a
+    // socket is still connected, receiving the FIN, and sending/reading data
+    // on a reused socket.  If we receive the FIN between the connectedness
+    // check and writing/reading from the socket, we may first learn the socket
+    // is disconnected when we get a ERR_SOCKET_NOT_CONNECTED.  This will most
+    // likely happen when trying to retrieve its IP address.
+    // See http://crbug.com/105824 for more details.
+    case RetryReason::kSocketNotConnected:
+    // If a socket is closed on its initial request, HttpStreamParser returns
+    // ERR_EMPTY_RESPONSE. This may still be close/reuse race if the socket was
+    // preconnected but failed to be used before the server timed it out.
+    case RetryReason::kEmptyResponse:
+      if (ShouldResendRequest()) {
+        if (retry_attempts_on_connection_errors_ >=
+
+=== chromium net/http/http_network_transaction.cc HandleIOError (QUIC cases)  lines 2336-2382  sha256 c553005a1bfc
+    case RetryReason::kHttp2ServerRefusedStream:
+    case RetryReason::kQuicHandshakeFailed:
+    case RetryReason::kQuicGoawayRequestCanBeRetried:
+      if (HasExceededMaxRetries()) {
+        return error;
+      }
+      net_log_.AddEventWithNetErrorCode(
+          NetLogEventType::HTTP_TRANSACTION_RESTART_AFTER_ERROR, error);
+      retry_attempts_++;
+      ResetConnectionAndRequestForResend(*retry_reason);
+      return OK;
+    case RetryReason::kQuicProtocolError:
+      if (HasExceededMaxRetries() || HasReceivedResponse() ||
+          !stream_->GetAlternativeService(&retried_alternative_service_)) {
+        // If any response headers (including informational ones) have already
+        // been received and passed up then the request can not be retried.
+        // Also, if there was no alternative service used for this request,
+        // then there is no alternative service to be disabled.
+        return error;
+      }
+
+      if (session_->http_server_properties()->IsAlternativeServiceBroken(
+              retried_alternative_service_, network_anonymization_key_)) {
+        // If the alternative service was marked as broken while the request
+        // was in flight, retry the request which will not use the broken
+        // alternative service.
+        net_log_.AddEventWithNetErrorCode(
+            NetLogEventType::HTTP_TRANSACTION_RESTART_AFTER_ERROR, error);
+        retry_attempts_++;
+        ResetConnectionAndRequestForResend(*retry_reason);
+        return OK;
+      } else if (session_->context()
+                     .quic_context->params()
+                     ->retry_without_alt_svc_on_quic_errors) {
+        // Disable alternative services for this request and retry it. If the
+        // retry succeeds, then the alternative service will be marked as
+        // broken then.
+        enable_alternative_services_ = false;
+        net_log_.AddEventWithNetErrorCode(
+            NetLogEventType::HTTP_TRANSACTION_RESTART_AFTER_ERROR, error);
+        retry_attempts_++;
+        ResetConnectionAndRequestForResend(*retry_reason);
+        return OK;
+      }
+      return error;
+
+    // The following reasons are not covered here.
+
+=== chromium net/http/http_network_transaction.cc ShouldResendRequest  lines 2438-2449  sha256 c553005a1bfc
+bool HttpNetworkTransaction::ShouldResendRequest() const {
+  bool connection_is_proven = stream_->IsConnectionReused();
+
+  // NOTE: we resend a request only if we reused a keep-alive connection.
+  // This automatically prevents an infinite resend loop because we'll run
+  // out of the cached keep-alive connections eventually.
+  return connection_is_proven && !HasReceivedResponse();
+}
+
+bool HttpNetworkTransaction::HasExceededMaxRetries() const {
+  return (retry_attempts_ >= kMaxRetryAttempts);
+}
+
+=== chromium net/http/broken_alternative_services.cc  lines 22-65  sha256 7cbb6a8447cb
+// Default broken alternative services, which is used when
+// exponential_backoff_on_initial_delay is false.
+constexpr base::TimeDelta kDefaultBrokenAlternativeProtocolDelay =
+    base::Seconds(300);
+// Subsequent failures result in exponential (base 2) backoff.
+// Given the shortest broken delay is 1s, limit binary shift to limit delay to
+// approximately 2 days.
+const int kBrokenDelayMaxShift = 18;
+// Lower limit of broken alternative service delay.
+constexpr base::TimeDelta kMinBrokenAlternativeProtocolDelay = base::Seconds(1);
+
+base::TimeDelta ComputeBrokenAlternativeServiceExpirationDelay(
+    int broken_count,
+    base::TimeDelta initial_delay,
+    base::TimeDelta max_delay,
+    bool exponential_backoff_on_initial_delay) {
+  DCHECK_GE(broken_count, 0);
+
+  if (initial_delay < kMinBrokenAlternativeProtocolDelay) {
+    initial_delay = kMinBrokenAlternativeProtocolDelay;
+  }
+  if (initial_delay > kDefaultBrokenAlternativeProtocolDelay) {
+    initial_delay = kDefaultBrokenAlternativeProtocolDelay;
+  }
+  if (broken_count == 0) {
+    return initial_delay;
+  }
+  // Limit broken_count to avoid overflow.
+  if (broken_count > kBrokenDelayMaxShift) {
+    broken_count = kBrokenDelayMaxShift;
+  }
+  base::TimeDelta delay;
+  // If the initialDelay flag is on then the first codepath will
+  // always be taken as the other codepath will be deleted if the experiment is
+  // successful.
+  if (exponential_backoff_on_initial_delay ||
+      base::FeatureList::IsEnabled(
+          features::kInitialDelayForBrokenAlternativeService)) {
+    delay = initial_delay * (1 << broken_count);
+  } else {
+    delay = kDefaultBrokenAlternativeProtocolDelay * (1 << (broken_count - 1));
+  }
+  return std::min(delay, max_delay);
+}
+
+=== quiche quic/core/quic_constants.h  lines 164-177  sha256 ca0b8f820241
+
+// The timeout before the handshake succeeds.
+inline constexpr int64_t kInitialIdleTimeoutSecs = 5;
+// The maximum idle timeout that can be negotiated.
+inline constexpr int64_t kMaximumIdleTimeoutSecs = 60 * 10;  // 10 minutes.
+// The default timeout for a connection until the crypto handshake succeeds.
+inline constexpr int64_t kMaxTimeForCryptoHandshakeSecs = 10;  // 10 secs.
+
+// Default limit on the number of undecryptable packets the connection buffers
+// before the CHLO/SHLO arrive.
+inline constexpr size_t kDefaultMaxUndecryptablePackets = 10;
+
+// Default ping timeout.
+inline constexpr int64_t kPingTimeoutSecs = 15;  // 15 secs.
+
+=== quiche quic/core/quic_connection.cc  lines 270-280  sha256 9213166acd44
+  // and the server connection is created with the right version.
+  if (perspective_ == Perspective::IS_SERVER) {
+    version_negotiated_ = true;
+  }
+  if (default_enable_5rto_blackhole_detection_) {
+    num_rtos_for_blackhole_detection_ = 5;
+    if (GetQuicReloadableFlag(quic_disable_server_blackhole_detection) &&
+        perspective_ == Perspective::IS_SERVER) {
+      QUIC_RELOADABLE_FLAG_COUNT(quic_disable_server_blackhole_detection);
+      blackhole_detection_disabled_ = true;
+    }
+
+=== quiche quic/core/quic_connection.cc  lines 528-537  sha256 9213166acd44
+  if (default_enable_5rto_blackhole_detection_) {
+    if (config.HasClientRequestedIndependentOption(kCBHD, perspective_)) {
+      QUIC_CODE_COUNT(quic_client_only_blackhole_detection);
+      blackhole_detection_disabled_ = true;
+    }
+    if (config.HasClientSentConnectionOption(kNBHD, perspective_)) {
+      QUIC_CODE_COUNT(quic_no_blackhole_detection);
+      blackhole_detection_disabled_ = true;
+    }
+  }
+
+=== nginx src/http/v3/ngx_http_v3_request.c  lines 69-76  sha256 cfd10766721d
+    clcf = ngx_http_get_module_loc_conf(hc->conf_ctx, ngx_http_core_module);
+
+    if (c->quic == NULL) {
+        h3scf = ngx_http_get_module_srv_conf(hc->conf_ctx, ngx_http_v3_module);
+        h3scf->quic.idle_timeout = clcf->keepalive_timeout;
+
+        ngx_quic_run(c, &h3scf->quic);
+        return;
+
+=== nginx src/event/quic/ngx_event_quic.c  lines 185-189  sha256 e0e07ef165ce
+    if (ctp->max_idle_timeout > 0
+        && ctp->max_idle_timeout < qc->tp.max_idle_timeout)
+    {
+        qc->tp.max_idle_timeout = ctp->max_idle_timeout;
+    }
+
+=== nginx src/http/v3/ngx_http_v3_module.c  lines 189-197  sha256 75c7780c49c4
+    /*
+     * set by ngx_pcalloc():
+     *
+     *     h3scf->quic.host_key = { 0, NULL }
+     *     h3scf->quic.stream_reject_code_uni = 0;
+     *     h3scf->quic.disable_active_migration = 0;
+     *     h3scf->quic.idle_timeout = 0;
+     *     h3scf->max_blocked_streams = 0;
+     */
+
+=== nginx src/event/quic/ngx_event_quic_ack.c (PTO backoff)  lines 1023-1030  sha256 256b238edb0b
+        q = ngx_queue_last(&ctx->sent);
+        f = ngx_queue_data(q, ngx_quic_frame_t, queue);
+        w = (ngx_msec_int_t)
+                (f->send_time + (ngx_quic_pto(c, ctx) << qc->pto_count) - now);
+
+        if (w < 0) {
+            w = 0;
+        }
+
+=== nginx src/event/quic/ngx_event_quic_migration.c ngx_quic_handle_migration  lines 452-525  sha256 42202370d84c
+ngx_quic_handle_migration(ngx_connection_t *c, ngx_quic_header_t *pkt)
+{
+    ngx_quic_path_t        *next, *bkp;
+    ngx_quic_send_ctx_t    *ctx;
+    ngx_quic_connection_t  *qc;
+
+    /* got non-probing packet via non-active path */
+
+    qc = ngx_quic_get_connection(c);
+
+    ctx = ngx_quic_get_send_ctx(qc, pkt->level);
+
+    /*
+     * RFC 9000, 9.3.  Responding to Connection Migration
+     *
+     * An endpoint only changes the address to which it sends packets in
+     * response to the highest-numbered non-probing packet.
+     */
+    if (pkt->pn != ctx->largest_pn) {
+        return NGX_OK;
+    }
+
+    next = pkt->path;
+
+    /*
+     * RFC 9000, 9.3.3:
+     *
+     * In response to an apparent migration, endpoints MUST validate the
+     * previously active path using a PATH_CHALLENGE frame.
+     */
+    if (pkt->rebound) {
+
+        /* NAT rebinding: client uses new path with old SID */
+        if (ngx_quic_validate_path(c, qc->path) != NGX_OK) {
+            return NGX_ERROR;
+        }
+    }
+
+    if (qc->path->validated) {
+
+        if (next->tag != NGX_QUIC_PATH_BACKUP) {
+            /* can delete backup path, if any */
+            bkp = ngx_quic_get_path(c, NGX_QUIC_PATH_BACKUP);
+
+            if (bkp && ngx_quic_free_path(c, bkp) != NGX_OK) {
+                return NGX_ERROR;
+            }
+        }
+
+        qc->path->tag = NGX_QUIC_PATH_BACKUP;
+        ngx_quic_path_dbg(c, "is now backup", qc->path);
+
+    } else {
+        if (ngx_quic_free_path(c, qc->path) != NGX_OK) {
+            return NGX_ERROR;
+        }
+    }
+
+    /* switch active path to migrated */
+    qc->path = next;
+    qc->path->tag = NGX_QUIC_PATH_ACTIVE;
+
+    ngx_quic_set_connection_path(c, next);
+
+    if (!next->validated && next->state != NGX_QUIC_PATH_VALIDATING) {
+        if (ngx_quic_validate_path(c, next) != NGX_OK) {
+            return NGX_ERROR;
+        }
+    }
+
+    ngx_log_error(NGX_LOG_INFO, c->log, 0,
+                  "quic migrated to path seq:%uL addr:%V",
+                  qc->path->seqnum, &qc->path->addr_text);
+
+
+=== nginx.org docs/http/ngx_http_core_module.html (text, tags stripped) sha256 2cd0a578846c
+Syntax: keepalive_timeout timeout [ header_timeout ]; Default: keepalive_timeout 75s; Context: http , server , location The first parameter sets a timeout during which a keep-alive client connection will stay open on the server side. The zero value disables keep-alive client connections. The optional second parameter sets a valu
+
+=== nginx.org docs/http/ngx_http_v3_module.html (text, tags stripped) sha256 eb5de930d912
+Syntax: quic_bpf on | off ; Default: quic_bpf off; Context: main Enables routing of QUIC packets using eBPF . When enabled, this allows supporting QUIC connection migration. Since 1.31.7, this also allows established QUIC connections to be preserved 
+
+=== fetch.spec.whatwg.org (text, tags stripped) sha256 56b72e24743d
+...If response is a network error, then reject p with a TypeError and abort these steps. Set responseObject to the result o...
+...Otherwise, if stream is readable, error stream with a TypeError. ...
+...If connection is failure, then return a network error. ...
