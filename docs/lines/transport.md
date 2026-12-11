@@ -86,7 +86,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 ## In flight
 
 * **What each link allows** (2026-12-11, LINK-CEILING, `claude/link-ceiling`, theory, nothing run; LINK-CEILING-REVIEW's
-  blocker B1 fixed by LINK-CEILING-FIX, its review owed: LINK-CEILING-FIX-REVIEW):
+  blocker B1 fixed by LINK-CEILING-FIX; LINK-CEILING-FIX-REVIEW, 12-11: B1 closed, no blocker, one minor on BBR's paced start):
   [`../transport/link-ceiling.md`](../transport/link-ceiling.md) puts the link's and a real sender's floor beside the
   ledger's medians (`lab/link-ceiling/floor.py`), each column against its own controller's initial window (before ranked
   streams Cubic's 12 000 B, after them BBR's 240 000 B). After ranked streams the `dbts_b1` jumps sit within the container's
