@@ -1921,7 +1921,10 @@ mod tests {
         const CWND_ALLOWANCE: usize = 64 * 1024;
         let frames = 32u32;
         let fx = Fixture::new(frames);
-        let server = tokio::spawn(run_server(ServeConfig { lab: LabLevers { send_window_follows_cwnd: true, ..LabLevers::default() }, ..fx.config() }));
+        // The allowance is sized for Cubic's 12 000-byte start; BBR, the default, starts at 240 000.
+        let tuning = TransportTuning { congestion: crate::transport::tuning::Congestion::CubicRestart, ..TransportTuning::default() };
+        let lab = LabLevers { send_window_follows_cwnd: true, ..LabLevers::default() };
+        let server = tokio::spawn(run_server(ServeConfig { lab, tuning, ..fx.config() }));
         until_bound(fx.port, Duration::from_secs(5)).await;
 
         // The server's datagrams are dropped while `dark`; the client's always pass.
