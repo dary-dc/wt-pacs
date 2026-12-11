@@ -313,6 +313,69 @@ the kept, bytes from all), 7 failed (above). The rig now leaves the page before 
 once and not at the idle timeout (every arm alike; its counters no longer carry the idle tail's probes). No phone, no
 real link, no radio, no hardware decode, not the lab host.
 
+## Frame size and ranked streams (2026-12-11)
+
+*FRAME-SIZE-SCALE: does a stream a frame with priority fit large frames as well as small? Theory, setup checks and rule
+written before any row (`claude/work-ledger:docs/queue/FRAME-SIZE-SCALE.md` §Theory); rows
+`../../lab/frame-size-scale/rows-1211.jsonl`, read by `../../lab/frame-size-scale/scale.py` into `scale-1211.txt`. The
+arm is RANKED-LEVERS' candidate AB (ranked streams under `bbr`), adopted by no one yet; P the release, AA P again.*
+
+**What is counted in frames** (*read* in the code; what large frames do to it *derived*):
+
+| quantity | in frames | as frames grow | a byte or time form |
+| --- | --- | --- | --- |
+| the memory window (`controller.js` `memoryWindow`, `nearestGroups`; the store's `max(budget, 2g)`) | 256 MiB of decoded frames, at least two groups | the two-group floor overrides the budget: `dbts_b_max` (27.3 MB a decoded frame) holds 16 frames, 436 MB | the floor in bytes (smaller groups, or one) |
+| the ask depth (`downloader.js` `askDepth: 4`) | 4 frames asked above the fill | 4 × 7 KB is under a round trip's bytes on any path; 4 × 600 KB is several | asks until one cwnd of bytes, at least one frame |
+| W's margin (lab, `lab_levers.rs`) | cwnd + 2 largest frames | ~1.2 MB over cwnd: no hold on a slow path | cwnd + rate × one RTT |
+| what the writer begins before a jump | P: ~6.5 MB (the stream's credit, bytes); AB: the want (16 frames here) up to the 10 MB send window (bytes) | measured: P 64, 14, 11 frames; AB 64, 16, 16 | already bytes |
+| the keep part's horizon (`serveKeep`) | goodput × 10 s / frame bytes | already time | — |
+
+**Readings** (*measured*, 2026-12-11 00:15–01:15 UTC; 3 fixtures × 2 forms × J1, J3 × P, AA, AB, Williams order, 5 rounds,
+180 visits; AB / P, ratio of medians, bootstrap 95 %, the rule of RANKED-LEVERS):
+
+| fixture (view frame) | LOSS fill / jump | LONG fill / jump |
+| --- | --- | --- |
+| `usb_cine-q8-g8` (7 KB) J1 · J3 | 0.44 / 0.002 · 0.43 / 0.03 helps | tie (1.10 [0.75–1.13]) / 0.74 helps · 0.86 / 0.003 helps |
+| `dbts_b1-q8-g8` (460 KB) J1 · J3 | 0.19 / 0.08 · 0.29 / 0.15 helps | 0.32 / 0.12? · 0.20 / 0.16? helps, **5 of 10 AB visits failed** |
+| `dbts_b_max-q8-g8` (615 KB) J1 · J3 | 0.25 / 0.18 · 0.24 / 0.11 helps | 0.22 / 0.18 · 0.19 / 0.16 helps |
+
+LOSS is `run.mjs`'s (20 Mbit/s, 20 ms one way, 200 packets, Gilbert-Elliott 1 %); **LONG** is new (50 Mbit/s, 150 ms
+one way, a 300 ms queue, 0.1 % random loss). `?`: under 4 kept visits.
+
+* **AB costs in none of 24 readings and helps in 23**; by the timings it fits large frames as small ones. **But on
+  `dbts_b1` over LONG, 5 of its 10 visits failed** "frame 2 of its group did not decode" (J1 2, J3 3), against 0 of the
+  50 other AB visits and 0 of the 120 of the release: the ranked-only failure RANKED-LEVERS saw (7 of 120, on LTE and
+  LOSS) is here at half the visits of one cell. It does not follow frame size (`dbts_b_max` 0 of 10); its cause is
+  unread. A failed view is worse than any delay, so this, not the timings, is what holds AB back.
+* **The gain does not grow with frame size**, against the prediction (§Theory items 1, 2): AB / P on the jump is
+  ×0.08–0.16 on `dbts_b1` and ×0.11–0.18 on `dbts_b_max`; the release's jump waits 6.8–14.3 s on both, behind the 6.5 MB
+  its one stream holds, whatever the frame. On the US clip the jump is a different event: under AB the whole 0.47 MB
+  clip is across before the jump (no ask written in 3 of 4 cells, the jump 1–2 ms); under P it is still crossing.
+* **Most of the gain is the controller here, not the frame's stream** (*derived*, no PB arm run): the release's cwnd at
+  the first ask stays at 44 KB on LOSS and 331 KB on LONG (about 8 Mbit/s on both, against 20 and 50) with almost no
+  loss on LONG (0.02 MB), while AB's is 340–770 KB and 1.3–2.6 MB. RANKED-LEVERS' PB / P on LOSS (fill ×0.25–0.29) is of
+  the same size as AB / P here. The US fill's gain (×0.43 LOSS), predicted a tie, is likely that: one 0.47 MB clip at
+  P's ~8 Mbit/s.
+* **Frames in flight** (cwnd at the first ask / mean frame, read from the server): the release US 2.7 · 8.5, `dbts_b1`
+  0.10 · 0.72, `dbts_b_max` 0.07 · 0.54 (LOSS · LONG); AB `dbts_b1` 0.9 · 2.9, `dbts_b_max` 0.6–1.3 · 4.1. The order
+  holds (US > `dbts_b1` > `dbts_b_max`, LONG > LOSS), and "above and below one" holds for AB's DBT cells only: the
+  release never reaches one DBT frame in flight on either form, because its cwnd never reaches the path's BDP
+  (~1.9 MB on LONG, *derived*).
+* **Setup checks**: round trips read 42–44 ms (LOSS) and 301–315 ms (LONG) ✓; written ahead P 6.45 · 6.64 MB (14, 11
+  frames), AB the want, 16 frames, 7.38 · 9.71 MB ✓; the check "AB's lost bytes near zero on LONG" **failed**: AB loses
+  0.7–3.1 MB on LONG (P 0.02) and 11–15 MB in three of four DBT LOSS cells (P 0.1–0.2), the arm shown as `bbr` by its
+  cwnd instead. BBR's loss into a shallow queue (RANKED-LEVERS-REVIEW M2) holds on every fixture with large frames.
+* **Bytes** are each visit's first session's (`run.mjs` reads one): a session the client left after a stall shows in
+  the servers' logs in 8 of 120 release visits and 2 of 60 AB visits (`../../lab/frame-size-scale/sessions.py`, by
+  time, so approximate); those visits undercount.
+
+**Fixtures and limits.** `usb_cine-q8-g8` (breast US cine, 64 × 512×512, 8-bit, 0.47 MB), `dbts_b1-q8-g8` (50 ×
+2560×3328, 10-bit, 23.2 MB), `dbts_b_max-q8-g8` (53 × 3328×4096, 10-bit, 32.8 MB), each with its exact series; the
+largest fixture's view frames are only 1.3× `dbts_b1`'s; the product's largest frames are the exact ones (3.9 MB a
+frame for `dbts_b_max`), which no cell here asks. The rig's userspace relay; one 4-vCPU cloud container, headless
+Chromium, software decode (LONG's 50 Mbit/s partly bound by it); 5 rounds, the round-3 `dbts_b_max` block run again
+after a container restart; no PB arm, no K cell (the US clip fits its window). No phone, no real link, not the lab host.
+
 ## Context
 
 The textbook argument is that one stream holds every later frame behind one lost packet, and one
