@@ -372,7 +372,7 @@ The filter alone bounds a sample's life only where high samples are rare.
 *Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW M2, m1, m2; BBR-FILTER-FIX-FIX):* **the rises are measured; that they are the whole cause is theory.** The trace logs
 neither quinn's round count nor whether a sample was app-limited, so "each new maximum restarts the filter's 10-round window"
 is not visible in it. Taking each visit's last srtt as its round, the longest gap between rises exceeds ten rounds in 6 of the
-18 void visits (1.01 to 1.35 times ten rounds, *derived*, `docs/queue/BBR-FILTER-FIX-REVIEW/rederive-out.txt`), where a fall was due
+18 void visits (1.01 to 1.35 times ten rounds, *derived*, `claude/work-ledger:docs/queue/BBR-FILTER-FIX-REVIEW/rederive-out.txt`), where a fall was due
 if samples were offered. Two alternatives fit as well (*theory*): app-limited stretches offer no sample, so nothing expires
 in them; and rounds run longer than the last srtt while the queue fills. Telling them apart needs `round` and `app_limited`
 in the trace. **JIT's own numbers**, beside LOSS's above: AF's estimate rose above 2× the link a median 0 times a visit on JIT
