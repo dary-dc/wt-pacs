@@ -1,8 +1,18 @@
-state: started
+state: done
 started: 2026-12-11 12:44 UTC
-heartbeat: 2026-12-11 12:46 UTC
+heartbeat: 2026-12-11 12:55 UTC
 by: eMLiD9Vd
-outputs: (none yet)
+outputs: claude/link-ceiling a2e8e167a (docs/transport/link-ceiling.md; lab/link-ceiling/floor.py, floor_test.py, cells.tsv, cells-1211.tsv, grid-1211.tsv; docs/lines/transport.md), draft PR 519 into claude/release-v0
 ## Resume
+2026-12-11 12:55 UTC: done. Nothing to resume.
 2026-12-11 12:46 UTC: line branch claude/link-ceiling off claude/release-v0 54d92c0b6 (nothing pushed yet). Read: relay forms (run.mjs; link_impair.py: delay one way, each direction, so RTT = 2 x delay), host profiles (lab/host/egress-profile on claude/h2-arm-build: one way on the server egress only, path RTT 114-161 ms, cap ~53 Mbit/s UDP), host-ceiling.md; sources fetched verbatim: RFC 9002 §7.2, §7.3.1, §6.1.1, §7.7; RFC 9001 §1 (1-RTT); RFC 5681 §3.1, §4.1; RFC 6928 (1); RFC 9293 §3.5; draft-ietf-webtrans-http3-14 (optimistic streams). A subagent gathers the measured medians into /tmp (not durable). Next: lab/link-ceiling/floor.py (+ test), the page docs/transport/link-ceiling.md.
 2026-12-11 12:44 UTC: claimed (due 12:45, needs none). Next: read the relay forms (lab/ranked-deep-cause/run.mjs), the host profiles (docs/transport/link-profiles.md §4, docs/design/lab-host.md §10), the measured rows' status files; compute the floors by a script; page in docs/transport/ on a line branch off claude/release-v0.
+## Result
+1. **Floors (theory)**: the link's (one round trip + bytes at (1-p) x rate, empty queue) and a real sender's (+ a new window's slow start from 12 000 B, the handshake when the dial is in the clock, one round trip a repair; RFC 9002 §7.2, §7.3.1, §6.1.1, RFC 9001 §1, RFC 5681 §4.1, RFC 6928, RFC 9293 §3.5, draft-ietf-webtrans-http3-14 §4, verbatim). A restart after silence is not counted: W's measured asks after 1 s beat the restarted figure (540 against 1 026 ms).
+2. **Measured / floor, after ranked streams (derived, 49 cells)**: dbts_b1 jumps x1.3-2.8 of the link but at or under link + the container's decode (CLEAN's 504 ms J1, 817 J3): client-bound, not counted. Before ranked streams they were x3.2-22.
+3. **Opportunities left, largest first**: (1) an exact frame asked during the window's fill, 1.2-1.6 s, x2.1-2.6 (on demand x1.2-1.3; the shared bottleneck queue); (2) dbts_b_max jumps on LOSS/LONG, up to 1.6-2.0 s, x3.3-4.5, decode share unknown; (3) W's fresh session for a small ask, ~320 ms (228 of it a new window, theory); (4) WS/H2 after 5 s, x2.1-2.4 (TCP-IDLE-CHECK); (5) W's dial, ~250 ms; (6) the 34 MB fill x1.2-1.3, inside the path ceiling's uncertainty.
+4. **Wire**: bbr on LOSS sends up to x1.9 the bytes written (13.55 MB lost in J3).
+5. **Not compared**: K (bytes needed not logged; ratios under 1 prove it), the phone (no per-open rate), the host profiles (no row yet; the grid waits for H2-ARM-RUN).
+6. **Fixtures and limits**: dbts_b1 (view 23.2 MB, exact 107.4 MB), dbts_b_max view, usb_cine frame 37; relay rows one 4-vCPU container, software decode; host-path rows GitHub runners, ~53 Mbit/s ceiling; no phone; mean frame bytes for a group's. Gate: --quick --no-browser stops at its prerequisites (no WASM build here); comment budget ok, floor_test ok (7 mutants killed).
+
+**For the owner, in plain words**: a link's speed, distance and loss set the least time any server could take. After ranked streams with BBR, jumps are as fast as the link and the test machine's decoding allow. What is left: an exact frame asked while the window still loads waits 1.2-1.6 s behind the window's bytes in the network's queue; very large frames on a bad link (up to 2 s, part maybe decoding); a fresh connection for a small frame (~0.3 s); the fallbacks after a pause (~0.5 s). BBR also spends up to twice the data on a lossy link.
