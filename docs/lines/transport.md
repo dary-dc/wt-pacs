@@ -98,7 +98,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   (1.2-1.6 s, ×2.1-2.6, the shared queue), ... W's fresh session for a small ask (~320 ms) and the TCP ways after a silence
   (×2.1-2.4)" as gaps left after ranked streams, against Cubic's window.
 * **The whole-series fill's gap, split** (2026-12-11, FILL-GAP-SPLIT, `claude/link-ceiling`, theory and the ledger's rows,
-  nothing run; review due): [`../transport/link-ceiling.md`](../transport/link-ceiling.md) §7 and `lab/link-ceiling/fill_gap.py`.
+  nothing run; FILL-GAP-SPLIT-REVIEW, 12-11: one blocker, B1, "nothing is left unexplained" holds by construction and the page's model
+  leaves 22-600 ms of W; M1, TCP-WAYS-RUN's W left out; fix row FILL-GAP-SPLIT-FIX):
+  [`../transport/link-ceiling.md`](../transport/link-ceiling.md) §7 and `lab/link-ceiling/fill_gap.py`.
   C2r's ~1.2-1.5 s over its floor is the headers (93-183 ms) and the slow start from 12 000 B (585-662 ms). The rest,
   ~0.6-0.7 s, is a loss-based Cubic running at ~0.9 of the cap after its start: W's post-start rate (46.7-47.4 Mbit/s,
   derived) equals one Linux TCP flow's steady rate (46.85, HOST-CEILING). Both quinn and nginx run Cubic at 0.7 with no
