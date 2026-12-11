@@ -5,7 +5,8 @@ bytes are asked again, per data usage preset and relay form. The rule and the re
 `claude/work-ledger` (`docs/queue/KEEP-ARRIVALS-BUILD.md`).
 
 * `count.patch`: counters only, for a scratch copy of the tree, never the product: every frame the session delivers (to a
-  waiter, the fill, or no one) and what the downloader's `landed` does with it, into the worker's `__arrivals`.
+  waiter, the fill owing it or not, or no one) and what the downloader's `landed` does with it, into the worker's
+  `__arrivals`. It applies to this branch's code; the release's reading used its first form, `git show b3104a55f:lab/keep-arrivals/count.patch`.
 * `run.mjs`: cells J1 and J3 of `lab/window-v0/jump.mjs`, the presets as interleaved arms, forms CLEAN, LTE, LOSS, DEEP18.
 * `summary.mjs`: per jump, thrown (unread), asked again, savable (asked again after a copy was thrown); the rule's verdict.
 
