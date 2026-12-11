@@ -1,0 +1,35 @@
+TCP-WAYS-RUN-REVIEW, B1's source. Linux v6.12 (torvalds/linux tag v6.12), fetched 2026-12-11 02:23 UTC; the lab host's
+kernel version is not read here, so this applies to it as theory unless its tcp_sk_init differs.
+
+net/ipv4/sysctl_net_ipv4.c (ipv4_net_table: per network namespace):
+		.procname	= "tcp_slow_start_after_idle",
+		.data		= &init_net.ipv4.sysctl_tcp_slow_start_after_idle,
+
+net/ipv4/tcp_ipv4.c, tcp_sk_init(), run for every new network namespace:
+	net->ipv4.sysctl_tcp_slow_start_after_idle = 1; /* By default, RFC2861 behavior.  */
+	...
+	if (net != &init_net) {
+		memcpy(net->ipv4.sysctl_tcp_rmem,
+		       init_net.ipv4.sysctl_tcp_rmem,
+		       sizeof(init_net.ipv4.sysctl_tcp_rmem));
+		memcpy(net->ipv4.sysctl_tcp_wmem,
+		       init_net.ipv4.sysctl_tcp_wmem,
+		       sizeof(init_net.ipv4.sysctl_tcp_wmem));
+	}
+	...
+	/* Reno is always built in */
+	if (!net_eq(net, &init_net) &&
+	    bpf_try_module_get(init_net.ipv4.tcp_congestion_control,
+			       init_net.ipv4.tcp_congestion_control->owner))
+		net->ipv4.tcp_congestion_control = init_net.ipv4.tcp_congestion_control;
+	else
+		net->ipv4.tcp_congestion_control = &tcp_reno;
+
+So a container's namespace copies the host's tcp_wmem and congestion control when it is created, and always starts
+with tcp_slow_start_after_idle 1, whatever the host's value (derived from the source above).
+
+Where each TCP arm's sender runs (claude/tcp-ways 7bb556e13):
+  H2: lab/host/h3.py:186  docker("run", "-d", "--name", NAME, "--network", "host", ...)  -> the host's namespace
+  WS: lab/host/deploy.sh `published` leaves out deploy/compose.host.yml; deploy/compose.yml's `web` (nginx, TCP 443)
+      has no network_mode and no sysctls -> its own namespace on Docker's bridge; WS's client-facing socket is nginx's there.
+  Printed: lab/host/h3.py:157-158 reads Path('/proc/sys/net', key) in the job's process -> the host's namespace only.

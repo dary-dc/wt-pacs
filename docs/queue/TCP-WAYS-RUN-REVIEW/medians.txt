@@ -1,0 +1,16 @@
+run 1: medians of rounds 1-16, ms (TCP-WAYS-RUN-REVIEW)
+  C0           W    2166  WW    -  WS    2169  H2    2079
+  C1f          W    1250  WW    1259  WS    1180  H2     977
+  C1x          W     700  WW     701  WS     585  H2     211
+  C2r          W    6979  WW    7075  WS    6764  H2    6587
+  C2r frame 0  W    1794  WW    1799  WS    1750  H2    1427
+  C2a          W     589  WW     612  WS     801  H2    1138
+  C2a5         W     605  WW     574  WS    1570  H2    1654
+run 2: medians of rounds 1-16, ms (TCP-WAYS-RUN-REVIEW)
+  C0           W    1295  WW    -  WS    1172  H2    1207
+  C1f          W     751  WW     746  WS     691  H2     518
+  C1x          W     431  WW     430  WS     347  H2     241
+  C2r          W    6717  WW    6444  WS    6384  H2    6051
+  C2r frame 0  W    1093  WW    1093  WS     938  H2     772
+  C2a          W     513  WW     502  WS     702  H2     812
+  C2a5         W     506  WW     481  WS     969  H2    1106
