@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-11T13:06:25Z",
+ "ended": "2026-12-11T13:51:57Z",
+ "commit": "cadb99307f793083150de4ce51e9ac7fa931a0f5",
+ "script": "h2.sh",
+ "timed_out": false
+}
