@@ -29,6 +29,7 @@ case ${1:-} in
     echo "found: $(tr ',' '\n' <"$D/found-files" | xargs -n1 basename | tr '\n' ' ')"; state ;;
   A|B)
     arm=$1 label=${2:?label}
+    while [[ -f $D/hold ]]; do sleep 5; done  # the sitting paused between blocks, to cool the phone
     image=ghcr.io/dary-dc/wt-pacs-server:${SHA[$arm]}-stats
     docker pull -q "$image" >/dev/null
     cat >"$D/arm-$arm.yml" <<YML
