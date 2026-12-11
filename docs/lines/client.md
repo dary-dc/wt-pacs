@@ -29,6 +29,10 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The old words against the presets** (2026-12-11, TERMS-DK, [`../design/terms-dk.md`](../design/terms-dk.md)): *fill*,
+  *window*, *keep-ahead*, *on demand* and *download* sorted into eight concepts on `54d92c0b6`; client *fill* names both the server's push
+  and a view measure (`fillMs`, the decode part held). Proposed, nothing renamed: presets `window` → `nearby`, `read-ahead` →
+  `kept-ahead`; *keep part* for keep-ahead; `fillMs` → `heldMs` with readers taking both. Its review: TERMS-DK-REVIEW.
 * **The typed configuration in the release** (2026-12-10, API-V0-GATHER): `claude/api-v0-d3` at `8e56854ea` (D3's `configOf`, the
   product's keys typed and an unknown one refused by name, and `startOf`'s names) merged `--no-ff` into `claude/release-v0`, the whole
   gate green on the merged tree. Left out: `claude/api-v0-candidates` (its second review's B2, the name `first`, waits for the owner);
@@ -746,6 +750,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   in its evidence file; none is queued.
 
 ## Waits for the owner
+
+The names TERMS-DK proposes (2026-12-11, [`../design/terms-dk.md`](../design/terms-dk.md) §For the owner).
 
 Whether the product's modules are revalidated on every open (`no-cache`, one line) or served under a build key, now
 that a browser can run older client code than the server serves for a tenth of the build's age (2026-11-23,
