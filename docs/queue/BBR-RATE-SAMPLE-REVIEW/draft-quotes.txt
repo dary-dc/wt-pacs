@@ -1,0 +1,21 @@
+draft-cheng-iccrg-delivery-rate-estimation-02, fetched 2026-12-11 from www.ietf.org/archive/id/ (952 lines). Each quote of
+BBR-RATE-SAMPLE's status file and bbr-cost.md §9 found verbatim (line-wrap joined): ack_elapsed, send_elapsed, delivery_elapsed,
+delivery_rate, data_acked, "drastic over- estimates ..." (217-219), "ACK arrivals can temporarily ..." (251-252),
+"if (rs.interval <  MinRTT(tp))", "return false  /* no reliable sample */", "the most recently sent packet, i.e., the
+packet with the highest \"P.delivered\" value" (525-526).
+
+Lines the review relies on (verbatim):
+  509  SendPacket(Packet P):
+  510    if (SND.NXT == SND.UNA)  /* no packets in flight yet? */
+  511      C.first_sent_time  = C.delivered_time = Now()
+       UpdateRateSample(Packet P, RateSample rs):
+         if P.delivered_time == 0
+           return /* P already SACKed */
+         ...
+         /* Update info using the newest packet: */
+         if (P.delivered > rs.prior_delivered)
+           rs.prior_delivered  = P.delivered
+         ...
+         P.delivered_time = 0
+So the draft makes a sample on every ACK that newly acks any packet, from that ACK's newest packet; a packet's snapshot is
+dropped only when that packet itself is acked, not when another packet sent at the same instant is.

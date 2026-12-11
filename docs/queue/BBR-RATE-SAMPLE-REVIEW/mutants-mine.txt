@@ -1,0 +1,16 @@
+BBR-RATE-SAMPLE-REVIEW, 2026-12-11: own mutants of patches/quinn-proto-0.11.19-bbr-delivery-rate.patch (bw_estimation.rs),
+in quinn-proto 0.11.19 (crates.io, checksum as scripts/patch_crate.sh) with the four carried patches; cargo test -q --lib congestion::bbr.
+unmutated: 9 passed.
+R1 ack_elapsed from P.first_sent_time, not P.delivered_time      7 passed; 2 failed  (killed)
+R2 C.delivered_time not moved on an ack                          7 passed; 2 failed  (killed)
+R3 in_flight not synced to quinn's at end_acks                   9 passed            (survives: the reset after a loss untested)
+R4 newest by >= sent_time, not >                                 9 passed            (equivalent: one state per instant)
+R5 the guard interval <= min_rtt                                 8 passed; 1 failed  (killed)
+R6 sends popped strictly older (<), not <=                       8 passed; 1 failed  (killed only by the "every acked send is dropped" bookkeeping assert)
+R7 app_limited dropped on the delivery-rate path                 9 passed            (survives: the delivery path's app-limited offer untested)
+R8 no dedupe of a shared send instant                            9 passed            (near-equivalent in these tests)
+
+Probe (not committed to the branch): two sends at t0 (one instant, as quinn's GSO batch), the first acked at t0+20 ms
+(its own ACK frame), the second at t0+40 ms (the next frame); min_rtt 10 ms.
+  as patched: first frame's sample 60000 B/s, second frame's sample 0 (none: the instant's state was popped by the first frame)
+  with R6 (<):  second frame's sample 60000 B/s (2 400 B over 40 ms), the draft's reading

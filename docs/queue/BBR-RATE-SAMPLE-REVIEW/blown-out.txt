@@ -1,0 +1,125 @@
+300 rows; void 10 errors 0
+LOSS {'AB': '10/20', 'AA': '6/20', 'AR': '0/20', 'R': '0/20', 'C': '0/20'} AR fewer p=0.0004
+DEEP18 {'AB': '1/20', 'AA': '0/20', 'AR': '0/20', 'R': '20/20', 'C': '20/20'} AR fewer p=0.6667
+JIT {'AB': '20/20', 'AA': '18/20', 'AR': '1/20', 'R': '6/20', 'C': '4/20'} AR fewer p=0.0000
+
+== every blown visit and every visit whose estimate topped 2x link (all arms)
+AB LOSS   J3 rd0 void=False lostMB= 16.32 est/link=11.95 over2xMs=6109.795999999985 first2x=85.713 taken/link=11.95 decr=0 conns=2
+AA LOSS   J3 rd0 void=False lostMB=  4.67 est/link= 7.10 over2xMs=2249.9419999999996 first2x=2572.872 taken/link= 7.10 decr=0 conns=2
+AB LOSS   K  rd0 void=False lostMB=  0.39 est/link= 3.97 over2xMs=461.46200000000016 first2x=5180.285 taken/link= 3.97 decr=0 conns=2
+AB LOSS   X  rd0 void=False lostMB=  6.84 est/link= 8.79 over2xMs=5908.329999999991 first2x=86.398 taken/link= 8.79 decr=0 conns=2
+AA LOSS   X  rd0 void=False lostMB=  0.77 est/link= 8.61 over2xMs=460.038 first2x=2643.063 taken/link= 9.96 decr=0 conns=2
+C  DEEP18 J1 rd0 void=False lostMB=  2.87 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 J1 rd0 void=False lostMB=  2.97 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 J3 rd0 void=False lostMB=  0.00 est/link= 3.12 over2xMs=4715.891000000002 first2x=132.708 taken/link= 3.12 decr=0 conns=2
+C  DEEP18 J3 rd0 void=False lostMB=  2.94 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 J3 rd0 void=False lostMB=  2.96 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 K  rd0 void=False lostMB=  3.04 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 K  rd0 void=False lostMB=  3.06 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 X  rd0 void=False lostMB=  0.00 est/link= 2.15 over2xMs=3311.5010000000016 first2x=138.713 taken/link= 2.15 decr=0 conns=2
+C  DEEP18 X  rd0 void=False lostMB=  1.80 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 X  rd0 void=False lostMB=  1.79 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB JIT    J1 rd0 void=False lostMB=  6.66 est/link= 5.76 over2xMs=2980.432999999998 first2x=2006.603 taken/link=11.06 decr=0 conns=2
+AA JIT    J1 rd0 void=False lostMB=  4.02 est/link= 2.43 over2xMs=2361.293000000001 first2x=1801.993 taken/link= 2.43 decr=0 conns=2
+C  JIT    J1 rd0 void=False lostMB=  1.01 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB JIT    J3 rd0 void=False lostMB= 11.06 est/link= 3.22 over2xMs=5690.425000000009 first2x=940.882 taken/link= 4.72 decr=0 conns=2
+AA JIT    J3 rd0 void=False lostMB= 10.72 est/link= 3.69 over2xMs=4866.344999999996 first2x=1750.739 taken/link= 3.69 decr=0 conns=2
+AB JIT    K  rd0 void=False lostMB= 11.53 est/link= 5.03 over2xMs=6020.115999999996 first2x=1310.515 taken/link=14.05 decr=0 conns=2
+AA JIT    K  rd0 void=False lostMB=  1.94 est/link= 2.10 over2xMs=3129.458000000002 first2x=2923.888 taken/link= 1.77 decr=0 conns=2
+C  JIT    K  rd0 void=False lostMB=  1.01 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  JIT    K  rd0 void=False lostMB=  1.00 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB JIT    X  rd0 void=False lostMB=  4.56 est/link= 4.51 over2xMs=2724.235999999998 first2x=699.351 taken/link= 4.52 decr=0 conns=2
+AA JIT    X  rd0 void=False lostMB=  1.27 est/link= 2.04 over2xMs=1773.4740000000004 first2x=1738.362 taken/link= 2.04 decr=0 conns=2
+AB LOSS   J3 rd1 void=False lostMB= 15.69 est/link=12.60 over2xMs=6103.63199999998 first2x=89.06 taken/link=12.60 decr=0 conns=2
+AA LOSS   K  rd1 void=False lostMB=  9.92 est/link=14.31 over2xMs=4660.342000000002 first2x=2280.479 taken/link=14.31 decr=0 conns=2
+AB LOSS   K  rd1 void=False lostMB=  9.09 est/link= 8.67 over2xMs=3406.163000000003 first2x=3234.449 taken/link= 8.67 decr=0 conns=2
+AA LOSS   X  rd1 void=False lostMB=  6.87 est/link= 8.62 over2xMs=3356.1289999999813 first2x=84.472 taken/link= 8.80 decr=0 conns=2
+AB LOSS   X  rd1 void=False lostMB=  6.38 est/link=13.82 over2xMs=3285.934999999998 first2x=83.495 taken/link=13.82 decr=0 conns=2
+R  DEEP18 J1 rd1 void=False lostMB=  2.92 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 J1 rd1 void=False lostMB=  2.83 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 J3 rd1 void=False lostMB=  2.88 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 J3 rd1 void=False lostMB=  2.94 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 J3 rd1 void=False lostMB=  0.00 est/link= 2.32 over2xMs=4637.116999999996 first2x=103.989 taken/link= 1.32 decr=0 conns=2
+R  DEEP18 K  rd1 void=False lostMB=  3.06 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 K  rd1 void=False lostMB=  3.03 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 K  rd1 void=False lostMB=  0.00 est/link= 2.30 over2xMs=5770.833000000001 first2x=212.3 taken/link= 2.30 decr=0 conns=2
+R  DEEP18 X  rd1 void=False lostMB=  1.81 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 X  rd1 void=True  lostMB=  1.79 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA DEEP18 X  rd1 void=False lostMB=  0.00 est/link= 2.09 over2xMs=3321.524 first2x=129.576 taken/link= 2.09 decr=0 conns=2
+AB JIT    J1 rd1 void=False lostMB=  3.27 est/link=10.70 over2xMs=2050.1560000000013 first2x=2208.091 taken/link= 5.56 decr=0 conns=2
+AA JIT    J3 rd1 void=False lostMB=  7.37 est/link= 4.17 over2xMs=4915.603 first2x=1206.559 taken/link= 4.17 decr=0 conns=2
+AB JIT    J3 rd1 void=False lostMB=  4.17 est/link= 6.39 over2xMs=2087.853999999999 first2x=3423.582 taken/link= 6.39 decr=0 conns=2
+R  JIT    K  rd1 void=False lostMB=  1.04 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA JIT    K  rd1 void=False lostMB= 11.21 est/link= 3.61 over2xMs=5610.083999999994 first2x=1807.327 taken/link= 3.61 decr=0 conns=2
+AB JIT    K  rd1 void=False lostMB=  7.66 est/link= 2.87 over2xMs=6224.212000000001 first2x=1050.573 taken/link= 2.87 decr=0 conns=2
+R  JIT    X  rd1 void=False lostMB=  1.01 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  JIT    X  rd1 void=False lostMB=  1.02 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA JIT    X  rd1 void=False lostMB=  4.36 est/link= 3.12 over2xMs=1758.7709999999993 first2x=1686.201 taken/link= 3.12 decr=0 conns=2
+AB JIT    X  rd1 void=False lostMB=  4.93 est/link= 6.95 over2xMs=3475.5969999999998 first2x=768.492 taken/link= 3.03 decr=0 conns=2
+AB LOSS   J1 rd2 void=False lostMB=  5.38 est/link= 9.25 over2xMs=1218.9690000000007 first2x=2320.168 taken/link= 9.25 decr=0 conns=2
+AB LOSS   K  rd2 void=False lostMB=  1.56 est/link= 6.92 over2xMs=1537.6350000000025 first2x=4389.389 taken/link= 6.92 decr=0 conns=2
+R  DEEP18 J1 rd2 void=False lostMB=  2.89 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 J1 rd2 void=False lostMB=  2.91 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 J3 rd2 void=False lostMB=  2.91 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 J3 rd2 void=False lostMB=  2.92 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 K  rd2 void=False lostMB=  3.05 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 K  rd2 void=False lostMB=  3.06 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 X  rd2 void=False lostMB=  1.81 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 X  rd2 void=False lostMB=  1.81 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA JIT    J1 rd2 void=False lostMB=  8.08 est/link= 2.83 over2xMs=2988.749 first2x=2056.082 taken/link= 2.83 decr=0 conns=2
+AB JIT    J1 rd2 void=False lostMB=  6.26 est/link= 5.08 over2xMs=3054.1659999999974 first2x=1526.394 taken/link= 5.08 decr=0 conns=2
+AA JIT    J3 rd2 void=False lostMB= 11.21 est/link= 4.64 over2xMs=5321.035000000003 first2x=1254.092 taken/link= 4.64 decr=0 conns=2
+AB JIT    J3 rd2 void=False lostMB=  9.57 est/link= 4.14 over2xMs=4983.313000000002 first2x=1521.534 taken/link=12.52 decr=0 conns=2
+R  JIT    J3 rd2 void=False lostMB=  1.00 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  JIT    J3 rd2 void=False lostMB=  1.01 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB JIT    K  rd2 void=False lostMB=  8.57 est/link= 8.25 over2xMs=5200.688999999998 first2x=2034.637 taken/link= 8.25 decr=0 conns=2
+R  JIT    K  rd2 void=False lostMB=  1.02 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA JIT    X  rd2 void=False lostMB=  1.53 est/link= 3.53 over2xMs=1890.4399999999998 first2x=1634.172 taken/link= 3.53 decr=0 conns=2
+AB JIT    X  rd2 void=False lostMB=  7.63 est/link= 4.48 over2xMs=2213.9459999999976 first2x=1289.134 taken/link= 4.87 decr=0 conns=2
+R  JIT    X  rd2 void=False lostMB=  1.04 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB LOSS   J1 rd3 void=False lostMB= 11.54 est/link=13.93 over2xMs=2549.848000000005 first2x=1832.168 taken/link=13.93 decr=0 conns=2
+AA LOSS   J1 rd3 void=False lostMB= 12.59 est/link=13.26 over2xMs=4710.691999999997 first2x=87.967 taken/link=13.26 decr=0 conns=2
+AA LOSS   J3 rd3 void=False lostMB=  9.63 est/link=10.47 over2xMs=3571.723000000006 first2x=2053.337 taken/link=10.47 decr=0 conns=2
+AB LOSS   X  rd3 void=False lostMB=  6.52 est/link= 7.83 over2xMs=3041.9069999999906 first2x=100.17 taken/link= 7.83 decr=0 conns=2
+AA LOSS   X  rd3 void=False lostMB=  6.25 est/link= 7.44 over2xMs=3302.7869999999975 first2x=86.089 taken/link= 7.44 decr=0 conns=2
+C  DEEP18 J1 rd3 void=False lostMB=  2.93 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 J1 rd3 void=False lostMB=  2.93 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 J3 rd3 void=False lostMB=  3.00 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 J3 rd3 void=False lostMB=  2.91 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA DEEP18 J3 rd3 void=False lostMB=  0.00 est/link= 2.94 over2xMs=4297.843000000003 first2x=454.19 taken/link= 2.94 decr=0 conns=2
+C  DEEP18 K  rd3 void=True  lostMB=  3.04 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 K  rd3 void=True  lostMB=  3.06 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 K  rd3 void=True  lostMB=  0.00 est/link= 9.70 over2xMs=708.9349999999997 first2x=5293.965 taken/link= 1.86 decr=0 conns=2
+C  DEEP18 X  rd3 void=False lostMB=  1.79 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 X  rd3 void=False lostMB=  1.81 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA DEEP18 X  rd3 void=False lostMB=  0.00 est/link= 2.78 over2xMs=3058.243999999999 first2x=390.491 taken/link= 2.78 decr=0 conns=2
+AB JIT    J1 rd3 void=False lostMB= 10.46 est/link= 3.71 over2xMs=4645.552000000001 first2x=663.185 taken/link= 3.71 decr=0 conns=2
+AA JIT    J1 rd3 void=False lostMB=  8.35 est/link= 6.07 over2xMs=3003.893 first2x=2379.677 taken/link= 6.07 decr=0 conns=2
+AB JIT    J3 rd3 void=False lostMB= 11.49 est/link= 2.91 over2xMs=4782.955 first2x=1739.088 taken/link= 4.09 decr=0 conns=2
+AA JIT    J3 rd3 void=False lostMB= 12.34 est/link= 8.20 over2xMs=5871.585000000001 first2x=749.024 taken/link= 8.20 decr=0 conns=2
+AB JIT    K  rd3 void=False lostMB= 10.35 est/link= 5.77 over2xMs=5641.065000000007 first2x=1904.927 taken/link= 5.77 decr=0 conns=2
+AA JIT    K  rd3 void=False lostMB=  5.66 est/link= 3.12 over2xMs=4312.760999999997 first2x=2187.499 taken/link= 3.05 decr=0 conns=2
+AB JIT    X  rd3 void=False lostMB=  3.05 est/link= 2.36 over2xMs=1769.148 first2x=1780.323 taken/link= 2.36 decr=0 conns=2
+AA JIT    X  rd3 void=False lostMB=  4.85 est/link= 3.24 over2xMs=2399.2780000000002 first2x=1861.96 taken/link= 3.24 decr=0 conns=2
+AA LOSS   J1 rd4 void=False lostMB=  0.22 est/link= 2.38 over2xMs=0.176 first2x=3309.134 taken/link= 2.38 decr=0 conns=2
+AB LOSS   K  rd4 void=False lostMB=  7.59 est/link= 6.49 over2xMs=1794.8369999999998 first2x=4739.897 taken/link= 6.49 decr=0 conns=2
+R  DEEP18 J1 rd4 void=False lostMB=  2.92 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 J1 rd4 void=False lostMB=  2.89 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 J1 rd4 void=False lostMB=  2.49 est/link= 8.76 over2xMs=5390.77899999999 first2x=132.565 taken/link= 4.00 decr=0 conns=2
+R  DEEP18 J3 rd4 void=False lostMB=  2.95 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA DEEP18 J3 rd4 void=False lostMB=  0.00 est/link= 2.57 over2xMs=4665.848000000002 first2x=102.72 taken/link= 1.19 decr=0 conns=2
+C  DEEP18 J3 rd4 void=False lostMB=  2.92 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+R  DEEP18 K  rd4 void=False lostMB=  3.05 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 K  rd4 void=False lostMB=  3.04 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AB DEEP18 K  rd4 void=False lostMB=  0.00 est/link= 2.22 over2xMs=5775.912000000002 first2x=196.964 taken/link= 2.22 decr=0 conns=2
+R  DEEP18 X  rd4 void=False lostMB=  1.81 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+C  DEEP18 X  rd4 void=False lostMB=  1.81 est/link= 0.00 over2xMs=0 first2x=None taken/link= 0.00 decr=0 conns=2
+AA JIT    J1 rd4 void=False lostMB=  8.18 est/link=16.48 over2xMs=4243.951999999996 first2x=998.6 taken/link= 5.77 decr=0 conns=2
+AB JIT    J1 rd4 void=False lostMB= 10.95 est/link= 4.81 over2xMs=4373.820000000003 first2x=910.145 taken/link= 4.81 decr=0 conns=2
+AA JIT    J3 rd4 void=False lostMB=  9.79 est/link= 2.77 over2xMs=5013.602999999998 first2x=1644.339 taken/link= 2.77 decr=0 conns=2
+AB JIT    J3 rd4 void=True  lostMB=  8.83 est/link=21.17 over2xMs=3858.669999999998 first2x=2598.339 taken/link=21.17 decr=0 conns=2
+AR JIT    K  rd4 void=True  lostMB=  1.24 est/link= 1.11 over2xMs=0 first2x=None taken/link= 1.11 decr=0 conns=2
+AA JIT    K  rd4 void=False lostMB= 10.14 est/link= 4.03 over2xMs=5930.9140000000025 first2x=1449.219 taken/link= 3.40 decr=0 conns=2
+AB JIT    K  rd4 void=False lostMB= 13.28 est/link=15.17 over2xMs=5503.791000000004 first2x=1889.44 taken/link=15.17 decr=0 conns=2
+AA JIT    X  rd4 void=False lostMB=  2.95 est/link= 3.46 over2xMs=2483.524 first2x=1642.823 taken/link= 3.46 decr=0 conns=2
+AB JIT    X  rd4 void=False lostMB=  4.82 est/link=10.24 over2xMs=2399.476999999999 first2x=1139.338 taken/link=10.24 decr=0 conns=2
