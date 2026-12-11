@@ -1,0 +1,7 @@
+H3-HOST-RUN 1: floor 5302 gap 1455 x1.274 residual 595-664 = 8.8%-9.8% of the fill; under bbr gap 922-947 x1.174-1.179
+H3-HOST-RUN 2: floor 5291 gap 1377 x1.260 residual 591-660 = 8.9%-9.9% of the fill; under bbr gap 918-943 x1.174-1.178
+TCP-WAYS-RUN 1: floor 5362 gap 1617 x1.302 residual 337-406 = 4.8%-5.8% of the fill; under bbr gap 664-689 x1.124-1.129
+TCP-WAYS-RUN 2: floor 5320 gap 1397 x1.263 residual 411-480 = 6.1%-7.1% of the fill; under bbr gap 738-763 x1.139-1.143
+residual over four W runs: 337-664 ms
+gap under bbr, per run: 664-947 ms, x1.124-1.179
+the fix's sum of independent bands (93-183 + 338-665 + 125-150): 556-998 ms
