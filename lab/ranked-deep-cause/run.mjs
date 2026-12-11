@@ -1,7 +1,9 @@
 // RANKED-DEEP-CAUSE: lab/asks-first/run.mjs with each server built with `log.patch` (a line per frame written, the
 // session's quinn counters at its end), every visit's slice of the jump server's log read into its row, and two arms
 // more on ranked streams: AB under `--congestion bbr`, AW under `--send-window-follows-cwnd` (a `lab-levers` build);
-// RANKED-LEVERS adds PB (P under `bbr`), AWB (AW under `bbr`) and the cell K.
+// RANKED-LEVERS adds PB (P under `bbr`), AWB (AW under `bbr`) and the cell K; BBR-CUBIC-RANDOM adds B, R, C (one
+// `lab-classify,telemetry` build, CLS_BIN, under `bbr`, `cubic-restart`, `cubic-classify`, each lossy server's congestion
+// events read into its row) and the form JIT20.
 // docs/adr/stream-shape.md §Why ranked streams cost behind a deep queue.
 //
 //   PARENT_BIN=… AF_BIN=… AFLAB_BIN=… TREE=… DIR=demo-series FORMS=DEEP18 CELLS=J1,J3 ARMS=P,AA,A RUNS=5 OUT=rows.jsonl \
@@ -28,11 +30,13 @@ const FORMS = {
   // Loss-free deep FIFOs, 46 ms idle round trip: where row 211 measured uncapped asks first's fill above shared's.
   DEEP103: ["--delay-ms", "23", "--rate-kbit", "103000", "--queue-ms", "360"],
   DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
+  // lab/scripts/controller_browser_cells.sh jitter20: the October jitter form.
+  JIT20: ["--delay-ms", "40", "--rate-kbit", "20000", "--queue-pkts", "200", "--jitter-ms", "20", "--jitter-mode", "ordered"],
   // FRAME-SIZE-SCALE: a long fat path, ~1.9 MB a round trip, so frames in flight pass one for a DBT view.
   LONG: ["--delay-ms", "150", "--rate-kbit", "50000", "--queue-ms", "300", "--loss", "0.1"],
 };
 // Units: [label, server]. AA is the parent again, the noise rule's A/A arm; A6 is A under a 6 MiB send window.
-const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], PB: ["PB", "parentbbr"], A: ["A", "af"], AB: ["AB", "afbbr"], AW: ["AW", "afw"], AWB: ["AWB", "afwbbr"] })[u]);
+const UNITS = (env.ARMS || "P,AA,A").split(",").map((u) => ({ P: ["P", "parent"], AA: ["AA", "parent"], PB: ["PB", "parentbbr"], A: ["A", "af"], AB: ["AB", "afbbr"], AW: ["AW", "afw"], AWB: ["AWB", "afwbbr"], B: ["B", "clsbbr"], R: ["R", "clsrestart"], C: ["C", "clsclassify"] })[u]);
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -68,15 +72,17 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // Each arm's [lossy, exact] ports.
-const PORTS = { parent: [4433, 4434], af: [4443, 4444], afbbr: [4453, 4454], afw: [4463, 4464], parentbbr: [4473, 4474], afwbbr: [4483, 4484] };
-const BINS = { parent: env.PARENT_BIN, af: env.AF_BIN, afbbr: env.AF_BIN, afw: env.AFLAB_BIN, parentbbr: env.PARENT_BIN, afwbbr: env.AFLAB_BIN };
+const PORTS = { parent: [4433, 4434], af: [4443, 4444], afbbr: [4453, 4454], afw: [4463, 4464], parentbbr: [4473, 4474], afwbbr: [4483, 4484], clsbbr: [4493, 4494], clsrestart: [4503, 4504], clsclassify: [4513, 4514] };
+const BINS = { parent: env.PARENT_BIN, af: env.AF_BIN, afbbr: env.AF_BIN, afw: env.AFLAB_BIN, parentbbr: env.PARENT_BIN, afwbbr: env.AFLAB_BIN, clsbbr: env.CLS_BIN, clsrestart: env.CLS_BIN, clsclassify: env.CLS_BIN };
 const BBR = ["--congestion", "bbr"], W = ["--send-window-follows-cwnd"];
-const ARGS = { parent: [], af: [], afbbr: BBR, afw: W, parentbbr: BBR, afwbbr: [...W, ...BBR] };
+const ARGS = { parent: [], af: [], afbbr: BBR, afw: W, parentbbr: BBR, afwbbr: [...W, ...BBR],
+  clsbbr: BBR, clsrestart: ["--congestion", "cubic-restart"], clsclassify: ["--congestion", "cubic-classify"] };
+const LOSSES = (arm) => path.join(RUN, `${arm}-losses.jsonl`);
 const LOG = (arm) => path.join(RUN, `${arm}-${PORTS[arm][0]}.log`);
 const used = new Set(UNITS.map(([, arm]) => arm));
 const servers = Object.entries(PORTS).filter(([arm]) => used.has(arm)).flatMap(([arm, [lossy, exact]]) => [[lossy, ID], [exact, EXACT]].map(([port, id]) =>
   run("taskset", ["-c", "0-2", BINS[arm], "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...ARGS[arm], ...certArgs], TREE,
-    path.join(RUN, `${arm}-${port}.log`), { RUST_LOG: "series_server::transport::link=debug" })));
+    path.join(RUN, `${arm}-${port}.log`), { RUST_LOG: "series_server::transport::link=debug", ...(arm.startsWith("cls") && port === lossy ? { WTPACS_LOSS_TRACE: LOSSES(arm) } : {}) })));
 const hosts = [run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
@@ -112,7 +118,7 @@ async function sessionOf(log, from) {
 async function visit(unit, form, cell) {
   const [label, arm] = unit;
   const [lossy, exact] = PORTS[arm];
-  const logFrom = size(LOG(arm));
+  const logFrom = size(LOG(arm)), lossesFrom = size(LOSSES(arm));
   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
     "--udp", `5433:${lossy}`, "--udp", `5434:${exact}`, "--tcp", "9700:8765", ...FORMS[form]], TREE);
   let tally = "";
@@ -203,6 +209,7 @@ async function visit(unit, form, cell) {
   }
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   row.server = await sessionOf(LOG(arm), logFrom);
+  if (arm.startsWith("cls")) row.losses = readFileSync(LOSSES(arm)).subarray(lossesFrom).toString().split("\n").filter(Boolean).map((l) => JSON.parse(l));
   row.void = /VOID/.test(tally);
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   row.udp = tally.match(/udp :\d+ [^\n]*/g);

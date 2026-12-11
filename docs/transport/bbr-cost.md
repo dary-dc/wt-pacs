@@ -463,3 +463,139 @@ and quinn-proto 0.11.19 again (for the correction's quotes) fetched 2026-12-11 b
 §6 (CARRIER-COUNT) reads standards and papers only: Release 19 of the 3GPP texts, which say what the system may do, not
 what any operator deploys; one 3G measurement (2012) and one survey of 12 operators' TCP accounting (2013-14); no carrier's
 terms, no 4G or 5G measurement of dropped bytes billed, no phone.
+
+## BBR-CUBIC-RANDOM, 2026-12-11: Cubic that skips the cut on a loss classed random (option 10)
+
+*Queue row BBR-CUBIC-RANDOM (`docs/queue-2026-12-09.md` on `claude/work-ledger`), on `claude/bbr-cubic-random` from
+`claude/bbr-cost` `cfe3acf7a`.*
+
+**Option 10 is already built.** It is `--congestion cubic-classify`, the lab crate [`lab/cc-classify`](../../lab/cc-classify/README.md)
+over quinn's public `Controller` trait, wrapping `cubic-restart`, in a server built with `--features lab-classify`; a
+default build refuses the flag. It skips a congestion event's cut when the last acknowledged packet's round trip was
+under min RTT + q\*, q\* = max(4 ms, min RTT ÷ 8) (RFC 9406's threshold without its 16 ms ceiling, which binds only above
+a 128 ms minimum); a CE mark and persistent congestion always cut. Measured in October (**measured**,
+`transport-conclusions.md` §1 *R2 LOSSCLASS* and *Measured: CLASSIFY*): under `cubic-restart` the classifier met both
+bars on shallow FIFOs (C→R 0 %, R→C 1–2 %), every congestive loss behind a 500-packet FIFO was classed congestive (30 of
+30), and on 20 Mbit with 1–2 % iid loss it filled in 0.17–0.30 of `cubic-restart`'s time; it failed its default rule at
+5 Mbit (a deep queue classes random loss congestive) and on a neighbour's share. None of that ran on ranked streams,
+on Gilbert–Elliott bursts behind LOSS's 200-packet FIFO, on DEEP18 or against `bbr` as the release now ships it. This
+row builds nothing new: it re-checks the crate's tests by mutation and measures the classifier and the arm on those forms.
+
+### The rule, committed before any row
+
+**The forms** (`lab/ranked-deep-cause/run.mjs` `FORMS`, the userspace relay `lab/scripts/link_impair.py`):
+LOSS (20 Mbit/s, 20 ms each way, a 200-packet FIFO, Gilbert–Elliott loss of mean 1 % in bursts of mean 3.5);
+DEEP18 (18 Mbit/s, 23 ms each way, an 800 ms FIFO, no loss); JIT20, the October jitter form
+(`lab/scripts/controller_browser_cells.sh jitter20`: 20 Mbit/s, 40 ms each way, a 200-packet FIFO, ±20 ms each way in
+order, no loss).
+
+**Step 1, the classifier alone.** `lab/loss-class/run.py` (LOSSCLASS's instrument: the relay's drop log is the truth,
+the server's `WTPACS_LOSS_TRACE` the signal, its attribution and its epoch-opening unit unchanged) on cells `loss`,
+`deep18` and `j20` as above, a `window-harness` saturating fill of 12 s at depth 48 (3 MiB asked ahead, so DEEP18's
+~1.9 MB of path and queue overflows), controllers `cubic-restart` (what option 10 wraps) and `cubic-classify` (its own
+queue), 6 rounds in a Williams order. The classifier's verdict is recomputed from each event's `rtt_latest_us` and
+`min_rtt_us` at RFC 9406's q\*, exactly as the crate decides.
+
+| prediction (theory) | why |
+| --- | --- |
+| C→R (a congestive loss classed random) ≤ 5 % on every cell, under both controllers | a FIFO drops only when full: LOSS's 200 packets hold ~116 ms, DEEP18's 800 ms, JIT20's 116 ms against ±20 ms of wobble, all far above q\* (5–6 ms at these minimums) |
+| on `loss`, R→C (random classed congestive) ≤ 20 % under `cubic-restart` | Cubic's window collapses under 1 % loss (LOSSCLASS: 2.9 Mbit/s on its Gilbert–Elliott cells), so random losses meet an empty queue |
+| on `loss`, R→C > 30 % under `cubic-classify` | skipping the cut lets Cubic hold a queue; a random loss that meets more than q\* of it is classed congestive and cut, CLASSIFY's 5 Mbit/s mechanism |
+
+**Bar**: C→R ≤ 5 % on every (cell, controller) with ≥ 10 congestive epoch-opening events. A judged miss says option 10
+lets an overflow through as random on that form; the arms run either way, since they decide time and bytes, and the
+verdict names the miss first. R→C is the gain given back, not a safety term: it is reported against the prediction.
+
+**Step 2, the build's checks.** The crate's tests (`cargo test -p cc-classify`) and the server's under its feature
+(`cargo test -p series-server --features lab-classify -- classify`) pass, and each test fails under a mutation of the
+clause it states (the README's list), re-run here.
+
+**Step 3, the arms, on ranked streams in the browser.** `lab/ranked-deep-cause/run.mjs` (headless Chromium, the
+product's client, `dbts_b1-q8-g8` with its exact series `dbts_b1`), one server binary from this branch with `log.patch`
+and `--features lab-classify,telemetry`, three arms on it differing in `--congestion` alone: **B** `bbr` (the release's
+default), **R** `cubic-restart`, **C** `cubic-classify`; each arm's lossy server writes `WTPACS_LOSS_TRACE`. Forms LOSS,
+DEEP18, JIT20; cells J1, J3, K, X (BBR-FILTER-FIX's); 5 rounds, arms in a Williams order inside each (form, cell).
+Read per visit: fill, jump (J1, J3, K) or exact (X) time; bytes sent (`udp_tx_bytes`), lost (`lost_bytes`), the relay's
+overflow; for C, the events skipped (window after = before). A visit with an error or no session end is left out and
+counted; `VOID` visits (the relay's p99 lateness over 1 ms) are kept and counted, both readings given where they differ.
+
+*Firm differences, checked first; a run that does not show them is void:* (a) each server's banner names its controller;
+(b) on LOSS, C skips at least one event in most visits and R none (R has no skip by construction: its trace's windows
+fall at every opening event); (c) on DEEP18 and JIT20, which have no random loss, C skips ≤ 5 % of its opening events;
+(d) B on DEEP18 loses under 0.1 MB a visit (AB, RANKED-LEVERS: 0.000 MB).
+
+| prediction (theory) | from |
+| --- | --- |
+| LOSS: C's fill ≤ 0.5 × R's (median ratio, its 95 % interval under 1); C loses no visit over 1 MB; C's fill within 0.9–1.5 × B's calm visits | CLASSIFY: 0.30 of `cubic-restart` at 20 Mbit/s and 1 %, 1.16–1.29 × `bbr`; the classifier holds the queue near q\*, so no overflow beyond Cubic's |
+| DEEP18 and JIT20: C ties R (fill and jump ratio within 0.9–1.1, interval including 1) | no random loss, so C's code path is R's |
+| DEEP18: B faster than R and C | AB: 0.62 of P's fill (RANKED-LEVERS) |
+
+**Verdict rule.** Option 10 is **worth a host or phone run** if on LOSS C's fill is ≤ 0.75 × R's with its interval under
+1 and no C visit loses over 1 MB, and on DEEP18 and JIT20 C's fill and jump are ≤ 1.10 × R's. Otherwise it is **not**,
+and the verdict says which term failed. Against B the time and bytes are reported, not ruled: the trade (a slower fill
+against bytes not lost) is the owner's. **Nothing is adopted** by this row.
+
+### The result, 2026-12-11
+
+*Run after the rule's commit (`4b6ff239f`); rows, readings and commands in [`lab/bbr-cubic-random`](../../lab/bbr-cubic-random/README.md).
+All **measured** unless labelled.*
+
+**Firm checks, all held.** Each server's banner named its controller (`banners-1211.txt`). On LOSS, C skipped the cut in
+20 of 20 visits (218 of 329 opening events, 66 %), R in none (0 of 308). On DEEP18 and JIT20, which have no random loss,
+C skipped 0 of 50 and 0 of 60. B on DEEP18 lost 0.000 MB a visit, as AB did. No visit errored, none was `VOID`.
+
+**Step 1, the classifier** (36 visits, `classifier-1211.txt`), C→R (congestive loss classed random) and R→C at RFC 9406's q\*:
+
+| cell | `cubic-restart`: Mbit/s, congestive / random events, C→R, R→C | `cubic-classify`: the same |
+| --- | --- | --- |
+| `loss` | 7.2; 8 / 120; 0 %; 11 % | 17.6; 2 / 284; 0 %; 16 % |
+| `deep18` | 17.3; 18 / 0; 0 % | 17.3; 18 / 0; 0 % |
+| `j20` | 18.8; 21 / 0; 0 % | 18.8; 22 / 0; 0 % |
+
+The bar (C→R ≤ 5 % on ≥ 10 congestive events) held on the four judged cells; `loss` had too few congestive events to be
+judged under either controller (2 and 8). Mutating the truth (`--mutate truth`) fails both `loss` cells. Predictions 1
+and 2 held; **prediction 3 failed**: under `cubic-classify` only 16 % of LOSS's random losses were classed congestive, not
+over 30 %. *Theory, after the fact*: a cut on a random loss that met a queue brings the window back toward BDP + q\*, so
+the queue stays near q\* rather than standing, and most random losses meet none.
+
+**Step 2.** The crate's seven tests and the server's flag tests pass; all six mutations of the README's list fail the
+crate's tests (`mutants-1211.txt`).
+
+**Step 3, the arms on ranked streams** (180 visits, 5 per arm, form and cell; `arms-1211.txt`), fill and the cell's
+second time (jump, or the exact frame for X), median ratio [95 % bootstrap interval]:
+
+| form | cell | C ÷ R, fill · second | C ÷ B, fill · second | lost MB a visit, median (max): B · R · C |
+| --- | --- | --- | --- | --- |
+| LOSS | J1 | 0.44 [0.39–0.46] · 0.45 | 1.07 [1.06–1.09] · 0.99 | 0.06 (0.07) · 0.04 (0.07) · 0.24 (0.25) |
+| LOSS | J3 | 0.37 [0.36–0.43] · 0.38 | 0.85 [0.74–1.18] · 0.81 | **7.65 (14.62)**, 3 of 5 over 1 MB · 0.08 · 0.29 (0.31) |
+| LOSS | K | 0.31 [0.30–0.49] · 0.33 | 1.08 [0.82–1.70] · 0.95 | 0.16 (**4.04**) · 0.14 (0.33) · 0.31 (0.33) |
+| LOSS | X | 0.34 [0.25–0.35] · 0.60 | 1.07 [1.02–1.08] · 1.03 | 0.07 (**5.32**) · 0.07 (0.63) · 0.25 (0.29) |
+| DEEP18 | J1, J3, K, X | 1.00 (0.98–1.00) | fill 1.03–1.76, second 1.09–2.92 | 0.00 · 1.83–3.05 · 1.83–3.06 |
+| JIT20 | J1, J3, K, X | 1.00 (0.99–1.00) | fill 0.63–0.98, second 0.36–1.09 | **4.15–12.40** · 0.94–1.03 · 0.94–1.01 |
+
+**Verdict, by the rule: option 10 is worth a host or phone run.** On LOSS C fills in 0.31–0.44 of R's time, every interval
+under 1, and no C visit lost over 1 MB (at most 0.33); on DEEP18 and JIT20 C equals R to within 2 %. Nothing is adopted.
+
+**Against the release (B), reported, not ruled:**
+
+* **LOSS**: C is 7–8 % slower to fill than B in the cells where B stayed calm (J1, X; K's interval is wide) and faster in
+  J3, where B blew up in 3 of 5 visits (7.65 MB lost, median). C loses 0.24–0.33 MB every visit (about 125 overflowed
+  packets: Cubic probing the 200-packet FIFO), four times B's calm visits and never B's 4–15 MB.
+* **DEEP18**: B is faster (C's fill 1.03–1.76 × B's) and loses nothing; C and R overflow the 800 ms queue, 1.8–3.1 MB a
+  visit, as RANKED-LEVERS measured for `cubic-restart`.
+* **JIT20, new**: **B blew up in every visit**, 4.2–12.4 MB lost (2 870–9 666 packets overflowed), and was slower than R and
+  C in J1, J3 and K (C's fill 0.63–0.73 × B's). `bbr`'s jitter cost was measured in October only for the retired bound; the
+  release's `bbr` on this form is measured here for the first time. *Theory*: ±20 ms in order sets a trough minimum RTT
+  and high samples, §2's mechanism; BBR-FILTER-FIX's estimate log is where it is checked.
+
+**What it means.** On a lossy shallow queue, option 10 keeps most of BBR's time (within 8 %) at a fixed, small loss
+instead of BBR's occasional 4–15 MB; behind a deep queue it is Cubic and pays Cubic's overflow; under jitter it is Cubic and
+beats the release. Which wins on a phone depends on which of those a real path looks like, so the next step is a run on the
+host's profiles (`loss1-40`, `burst1-40`, `policer-10`, `deep-18`, `clean-40`) or the phone, with the same three arms.
+
+*Fixtures and limits.* `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8); the userspace relay on one
+4-vCPU cloud container, headless Chromium, software decode; 5 visits per arm, form and cell, so an interval rests on five
+samples each side; step 1's client is `window-harness` (12 s saturating fills of random 64 KB frames at depth 48), not the
+browser, and its `loss` cell had too few congestive events to judge; C's q\* lacks RFC 9406's 16 ms ceiling, which no form
+here reaches (minimum RTT ≤ 80 ms). No phone, no real link, nothing on the host; the bound is the relay's emulated link,
+not the container (no `VOID`).

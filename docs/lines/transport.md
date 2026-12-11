@@ -103,6 +103,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **Cubic that skips the cut on a loss classed random, against the release's `bbr`** (2026-12-11, BBR-CUBIC-RANDOM,
+  `claude/bbr-cubic-random` from `claude/bbr-cost`; review owed: BBR-CUBIC-RANDOM-REVIEW): the existing lab flag
+  `cubic-classify` on ranked streams, relay only. On LOSS it fills in 0.31–0.44 of `cubic-restart`'s time and within 8 % of
+  calm `bbr`, losing 0.24–0.33 MB a visit against `bbr`'s 4–15 MB in its blown ones; on DEEP18 it is `cubic-restart`;
+  on the ±20 ms jitter form the release's `bbr` lost 4.2–12.4 MB in every visit. Worth a host or phone run by its rule;
+  nothing adopted ([`../transport/bbr-cost.md`](../transport/bbr-cost.md) §BBR-CUBIC-RANDOM).
+
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`

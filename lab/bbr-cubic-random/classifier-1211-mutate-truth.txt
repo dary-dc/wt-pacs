@@ -1,0 +1,17 @@
+== strict: 36 of 36 visits; drop log disagrees with the relay's tally in 36
+cell    cc              visits  Mbit p50   cong  radio      C->R      R->C bar
+deep18  cubic-classify       6      17.3      0     18         - 18/18 100% -
+deep18  cubic-restart        6      17.3      0     18         - 18/18 100% -
+j20     cubic-classify       6      18.8      0     22         - 22/22 100% -
+j20     cubic-restart        6      18.8      0     21         - 21/21 100% -
+loss    cubic-classify       6      17.6    284      2 238/284 84%  2/2 100% MISS
+loss    cubic-restart        6       7.2    120      8 107/120 89%  8/8 100% MISS
+== all visits: 36 of 36 visits; drop log disagrees with the relay's tally in 36
+cell    cc              visits  Mbit p50   cong  radio      C->R      R->C bar
+deep18  cubic-classify       6      17.3      0     18         - 18/18 100% -
+deep18  cubic-restart        6      17.3      0     18         - 18/18 100% -
+j20     cubic-classify       6      18.8      0     22         - 22/22 100% -
+j20     cubic-restart        6      18.8      0     21         - 21/21 100% -
+loss    cubic-classify       6      17.6    284      2 238/284 84%  2/2 100% MISS
+loss    cubic-restart        6       7.2    120      8 107/120 89%  8/8 100% MISS
+bar (C->R <= 5 % where >= 10 congestive events, strict): 2 judged, misses [('loss', 'cubic-classify'), ('loss', 'cubic-restart')]
