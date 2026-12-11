@@ -1,0 +1,138 @@
+== CLEAN J1  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        2002      603        16   12.81     0.66       456
+AA       1964      637        16   12.78     0.64       439
+A        1977      589        16   12.15     0.00         0
+floor: fill 0.050, jump 0.056
+  ranks            A/P: fill 0.987 [0.876-1.104] tie; jump 0.976 [0.835-1.106] tie
+  A / P            A/P: fill 0.987 [0.876-1.104] tie; jump 0.976 [0.835-1.106] tie
+
+== CLEAN J3  visits/kept: P 5/5, AA 5/4, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        2130     1072        16   15.89     0.67       459
+AA       2125     1106        16   15.86     0.64       443
+A        2122     1025        16   15.23     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.996 [0.926-1.057] tie; jump 0.956 [0.848-1.121] tie
+  A / P            A/P: fill 0.996 [0.926-1.057] tie; jump 0.956 [0.848-1.121] tie
+
+== CLEAN K  visits/kept: P 5/5, AA 5/5, A 5/4
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P         922      366        32   24.28     0.66       454
+AA        947      429        32   24.27     0.65       449
+A         890      309        32   24.65     0.00         0
+floor: fill 0.050, jump 0.171
+  ranks            A/P: fill 0.966 [0.850-1.056] tie; jump 0.844 [0.754-1.217] tie
+  A / P            A/P: fill 0.966 [0.850-1.056] tie; jump 0.844 [0.754-1.217] tie
+
+== LTE J1  visits/kept: P 5/4, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        4372     1133        16   12.15     0.01         0
+AA       5630     1545        16   12.16     0.02         0
+A        2171      541        16   11.75     0.01         0
+floor: fill 0.288, jump 0.364
+  ranks            A/P: fill 0.497 [0.391-0.771] helps; jump 0.478 [0.350-0.643] helps
+  A / P            A/P: fill 0.497 [0.391-0.771] helps; jump 0.478 [0.350-0.643] helps
+
+== LTE J3  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        8713     2750        16   15.24     0.02         0
+AA       8676     2389        16   15.24     0.02         0
+A        2932      945        16   15.25     0.02         0
+floor: fill 0.050, jump 0.131
+  ranks            A/P: fill 0.337 [0.316-0.377] helps; jump 0.343 [0.316-0.434] helps
+  A / P            A/P: fill 0.337 [0.316-0.377] helps; jump 0.343 [0.316-0.434] helps
+
+== LTE K  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        7492     2948        24   16.14     0.02         0
+AA       7888     3539        24   16.14     0.03         0
+A        1206      592        25   18.43     0.03         0
+floor: fill 0.053, jump 0.200
+  ranks            A/P: fill 0.161 [0.144-0.368] helps; jump 0.201 [0.145-0.888] helps
+  A / P            A/P: fill 0.161 [0.144-0.368] helps; jump 0.201 [0.145-0.888] helps
+
+== LOSS J1  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P       17988     9779        14   11.28     0.09         0
+AA      17974    10239        14   11.30     0.11         0
+A        3309      772        16    7.72     0.08         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.184 [0.158-0.223] helps; jump 0.079 [0.059-0.102] helps
+  A / P            A/P: fill 0.184 [0.158-0.223] helps; jump 0.079 [0.059-0.102] helps
+
+== LOSS J3  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P       23168    12890        14   14.42     0.16         0
+AA      22786    12449        14   14.42     0.17         0
+A        6564     1732        16   28.79    13.55      9064
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.283 [0.181-0.292] helps; jump 0.134 [0.074-0.164] helps
+  A / P            A/P: fill 0.283 [0.181-0.292] helps; jump 0.134 [0.074-0.164] helps
+
+== LOSS K  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P       15520     7682        24   16.25     0.40       127
+AA      15783     7155        24    5.16     0.23         0
+A        3149      924        24   25.21     8.51      5700
+floor: fill 0.050, jump 0.069
+  ranks            A/P: fill 0.203 [0.120-0.217] helps; jump 0.120 [0.079-0.181] helps
+  A / P            A/P: fill 0.203 [0.120-0.217] helps; jump 0.120 [0.079-0.181] helps
+
+== DEEP103 J1  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        2532      517        16   12.14     0.00         0
+AA       2619      591        16   12.14     0.00         0
+A        2408      585        16   12.15     0.00         0
+floor: fill 0.050, jump 0.144
+  ranks            A/P: fill 0.951 [0.905-1.029] tie; jump 1.133 [0.902-1.346] tie
+  A / P            A/P: fill 0.951 [0.905-1.029] tie; jump 1.133 [0.902-1.346] tie
+
+== DEEP103 J3  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        2773     1036        16   15.22     0.00         0
+AA       2764     1196        16   15.22     0.00         0
+A        2655     1112        16   15.23     0.00         0
+floor: fill 0.050, jump 0.154
+  ranks            A/P: fill 0.958 [0.907-1.095] tie; jump 1.072 [0.932-1.179] tie
+  A / P            A/P: fill 0.958 [0.907-1.095] tie; jump 1.072 [0.932-1.179] tie
+
+== DEEP103 K  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P         979      384        32   23.62     0.00         0
+AA       1100      538        40   23.62     0.00         0
+A         920      358        32   23.63     0.00         0
+floor: fill 0.123, jump 0.400
+  ranks            A/P: fill 0.939 [0.861-1.083] tie; jump 0.932 [0.694-1.472] tie
+  A / P            A/P: fill 0.939 [0.861-1.083] tie; jump 0.932 [0.694-1.472] tie
+
+== DEEP18 J1  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        5720     3179        14   13.68     2.48      1706
+AA       5735     3196        14   13.68     2.48      1707
+A        3583      729        16    7.39     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.626 [0.623-0.646] helps; jump 0.229 [0.224-0.258] helps
+  A / P            A/P: fill 0.626 [0.623-0.646] helps; jump 0.229 [0.224-0.258] helps
+
+== DEEP18 J3  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        7108     3406        14   16.78     2.50      1725
+AA       7087     3429        14   16.79     2.51      1728
+A        4956     1389        16   10.50     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.697 [0.694-0.701] helps; jump 0.408 [0.401-0.412] helps
+  A / P            A/P: fill 0.697 [0.694-0.701] helps; jump 0.408 [0.401-0.412] helps
+
+== DEEP18 K  visits/kept: P 5/5, AA 5/5, A 5/5
+arm   fill ms  jump ms  ahead fr  tx MB   lost MB  overflow
+P        3782     2642        24   19.90     2.98      2052
+AA       3802     2639        24   20.03     2.98      2049
+A        2293      667        24   13.37     0.00         0
+floor: fill 0.050, jump 0.050
+  ranks            A/P: fill 0.606 [0.596-0.608] helps; jump 0.252 [0.251-0.259] helps
+  A / P            A/P: fill 0.606 [0.596-0.608] helps; jump 0.252 [0.251-0.259] helps
+
+== the rule that follows the link: every arm against P, fill and jump, every form and cell
+A    costs  0  helps 18  ties 12  provisional  0  of 30
+left out: 0 errors, 0 without the session's end
