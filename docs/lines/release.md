@@ -88,7 +88,8 @@ small enough that every open item has an owner and a next step.
   **DECODE-FAIL-RANKED (2026-12-11): the ranked-only failure is a client bug**, fixed on `claude/decode-fail-ranked`
   (from `claude/frame-size-scale`): a jump's ask forgot the ended fill's frames still on the wire, and with ranked streams
   a later frame of the same group could already be in hand, so it failed. The record is now kept while a later frame of
-  its group waits on it. [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
+  its group waits on it. On the relay (AB, LONG, J1 and J3) 5 of 30 visits failed before the fix, 0 of 30 after.
+  [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
 ## Open (ordered)
 
 1. The owner decides the inventory's proposed actions (merge, keep, archive, delete, close).
