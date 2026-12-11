@@ -1,0 +1,15 @@
+# python3 -I remeasure.py aomenc-3.15.1 DATA SET G..., 2026-12-11, 4-vCPU cloud container; DATA from lab/av1/fetch_data.sh (digests checked)
+{"set": "uscine_crc2", "g": 8, "q": 8, "bytes": 344852, "keys_ok": true, "key_bytes": 116734}
+{"set": "uscine_crc2", "g": 1, "q": 8, "bytes": 722931, "keys_ok": true, "key_bytes": 722931}
+{"set": "uscine_crc2", "g": 16, "q": 8, "bytes": 298754, "keys_ok": true, "key_bytes": 58827}
+{"set": "uscine_crc2", "g": 4, "q": 8, "bytes": 387476, "keys_ok": true, "key_bytes": 202546}
+{"set": "uscine_crc2", "g": 2, "q": 8, "bytes": 498740, "keys_ok": true, "key_bytes": 376456}
+{"set": "usb_cine", "g": 8, "q": 8, "bytes": 465244, "keys_ok": true, "key_bytes": 174972}
+{"set": "usb_cine", "g": 1, "q": 8, "bytes": 1451820, "keys_ok": true, "key_bytes": 1451820}
+{"set": "usb_cine", "g": 2, "q": 8, "bytes": 872418, "keys_ok": true, "key_bytes": 720687}
+{"set": "usb_cine", "g": 16, "q": 8, "bytes": 403348, "keys_ok": true, "key_bytes": 83331}
+{"set": "usb_cine", "g": 4, "q": 8, "bytes": 578019, "keys_ok": true, "key_bytes": 354432}
+# branch rows (claude/us-group-one-bytes 9edba0065 lab/av1/group-one/rows/timed.jsonl, repeat 0): every cell above byte-equal, keyframes at multiples of G
+# mutants of remeasure.py on uscine_crc2 G 8 (the comparison has power):
+--cpu-used=5: 343565 B (-1287)
+no --monochrome: 344869 B (+17)
