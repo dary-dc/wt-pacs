@@ -1,0 +1,3 @@
+rows 126, kept 126
+LOSS J1 window | P 545 ms (21) AA x1.008 | N x1.010 [0.94-1.33] (21) | band ±5.5 % | tie
+LOSS J3 window | P 1343 ms (21) AA x0.939 | N x0.941 [0.77-1.17] (21) | band ±6.1 % | tie
