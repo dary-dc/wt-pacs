@@ -105,8 +105,8 @@ on the default window (`?window=v0` off). Read with the code at `abc59e2c7`; not
 1. `client/viewer/viewer.js` `show(i)` (a key, the wheel, the slider, a finger) → `client/view/view.js` `View.show`
    posts `{kind: "show", i}` to the view worker.
 2. `client/view/view-worker.js` `INTENTS.show` → `client/view/controller.js` `Controller.show`: the current frame, the
-   reading direction, the store's centre; `Controller.want` ranks whole groups nearest the reader within the memory
-   window (`wantFrom`).
+   reading direction, the store's centre; `Controller.want` cuts the one order (`wantOrder`: the frame, its group,
+   then nearest first each side, the reader's side first while moving) at the preset's decoded part (`decodedCount`).
 3. `client/view/store.js` `FrameStore.want`: the want's misses (not held, not withheld, not a slice shown exact); if
    they differ from what is owed, `client/transport/consumer.js` `DownloaderClient.want` posts `{kind: "want",
    indices, decodeFirst}` to the downloader over its port.

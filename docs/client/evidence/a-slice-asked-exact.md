@@ -18,6 +18,7 @@ phone, so no band is claimed for it.*
 | an exact `dbts_b1` frame's decode on the phone | 70–144 ms (122 ÷ 1.74 to 178 ÷ 1.24) | derived | the two rows above |
 | the memory window on `dbts_b1` (2560×3328, two bytes a sample) | 15 frames: 256 MiB ÷ 17.0 MB | derived | `controller.js` `memoryWindow` |
 | how far ahead the want reaches | about half the window, 7.5 frames: it alternates ahead and behind | derived | `controller.js` `wantFrom` |
+| *corrected 2026-12-11 (VIEW-DK-BUILD-FIX)*: how far ahead the want reaches | at rest, as above; while the reader moves, the window less one, 14 frames: every frame ahead before any behind | derived | `controller.js` `wantOrder` |
 
 ## 2 · The bound
 

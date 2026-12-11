@@ -1,18 +1,41 @@
-== mutant: client/view/controller.js: '!this.#oneFrame && budget < this.#n' -> '!this.#oneFrame'
-not ok 5 - every preset asks what today's switch asked
-# fail 1
-== mutant: client/view/controller.js: 'if (this.#oneFrame) return { order: [this.current], decode: 1 };' -> ''
-not ok 5 - every preset asks what today's switch asked
-# fail 1
-== mutant: client/view/controller.js: 'openingWant = (n, { decode, keepMs }, w, g) => (keepMs > 0 ?' -> 'openingWant = (n, { decode, keepMs }, w, g) => (keepMs > 0 && decode > 1e9 ?'  (an equivalent mutant: Infinity > 1e9; replaced by the next)
-# fail 0
+VIEW-DK-BUILD-FIX, 2026-12-11: the one order (wantOrder, decodedCount, #parts); each run against controller.test.mjs, presets.test.mjs and window.test.mjs (node 22). Every mutant caught.
+== mutant (no side term): client/view/controller.js: 'behind(a) - behind(b) || ' -> ''
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+client/view/window.test.mjs: not ok 1 - client/view/window.test.mjs
+== mutant (ties to the earlier): client/view/controller.js: 'distance(a) - distance(b) || b - a' -> 'distance(a) - distance(b) || a - b'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+== mutant (no floor of two groups): client/view/controller.js: 'const most = Math.max(2, Math.floor(d / g));' -> 'const most = Math.max(1, Math.floor(d / g));'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+client/view/window.test.mjs: not ok 1 - client/view/window.test.mjs
+== mutant (no held group a frame nearer): client/view/controller.js: ' - (toward === 0 && held.has(j))' -> ''
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+client/view/window.test.mjs: not ok 1 - client/view/window.test.mjs
+== mutant (on demand in groups decodes two groups): client/view/controller.js: 'if (g === 1 || d === 1) return' -> 'if (g === 1) return'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+== mutant (no keep part sent): client/view/controller.js: 'return { order: this.#keepAhead ? order : order.slice(0, decode), decode };' -> 'return { order: order.slice(0, decode), decode };'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+client/view/presets.test.mjs: not ok 5 - every preset cuts the one order
+== mutant (the whole order sent without a keep part): client/view/controller.js: 'return { order: this.#keepAhead ? order : order.slice(0, decode), decode };' -> 'return { order, decode };'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+client/view/presets.test.mjs: not ok 5 - every preset cuts the one order
+client/view/window.test.mjs: not ok 1 - client/view/window.test.mjs
+== mutant (the preset's decode ignored): client/view/controller.js: 'this.#decode = Math.min(decode, budget);' -> 'this.#decode = budget;'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+client/view/presets.test.mjs: not ok 5 - every preset cuts the one order
+== mutant (the shown frame not first in its group): client/view/controller.js: 'return [c, ...[own, ...groups].flatMap(frames)];' -> 'return [...[own, ...groups].flatMap((j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k))];'
+client/view/controller.test.mjs: not ok 1 - client/view/controller.test.mjs
+ M docs/client/evidence/a-slice-asked-exact.md
+ M docs/client/evidence/what-a-view-asks-for.md
+ M docs/design/client.md
+ M docs/glossary.md
+
+[exited with code 0]
+
+Kept from VIEW-DK-BUILD (code this fix did not touch):
 == mutant: client/transport/downloader.js: 'goodput && Math.floor((goodput * cfg.keepMs) / frameBytes)' -> 'goodput && Math.floor((goodput * Math.min(cfg.keepMs, 10_000)) / frameBytes)'
 FAIL one run a frame to frame 39 (0-9,10,11,12,13,14)
 FAIL frames 10-39 kept (10,11,12,13,14)
 2 failed
-== mutant: openingWant 'keepMs > 0' -> 'keepMs > 1e9' (read-ahead dials with a first want)
-not ok 5 - every preset asks what today's switch asked
-# fail 1
 
 == mutant (browser): presets.js choosePreset stores nothing; client/viewer/check.mjs --phones
 FAIL: the data usage setting: on demand chosen, the page reads ... "chosen":"window"
