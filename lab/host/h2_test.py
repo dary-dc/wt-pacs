@@ -60,11 +60,25 @@ def test_sockets_read_with_controller_and_rtt_peer_named_only():
     assert "203.0.113" not in json.dumps(rows)
 
 
+def test_sample_writes_only_the_runners_sockets_and_skips_a_sample_without_one():
+    """One line a sample holding the runner's sockets only; a sample with none of the runner's writes nothing."""
+    outputs = iter([SS, SS.split("\n", 2)[2], ""])
+    stop = type("Stop", (), {"n": 0, "wait": lambda self, s: (setattr(self, "n", self.n + 1), self.n > 3)[1]})()
+    run, h2.subprocess.run = h2.subprocess.run, lambda *a, **k: type("R", (), {"stdout": next(outputs)})()
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            h2.sample(stop, Path(d, "ss.jsonl"), type("H", (), {"runner": "203.0.113.7"})())
+            rows = [json.loads(line) for line in Path(d, "ss.jsonl").read_text().splitlines()]
+    finally:
+        h2.subprocess.run = run
+    assert [[s["peer"] for s in r["sockets"]] for r in rows] == [["runner"]]
+
+
 def test_scrubbed_log_names_no_address():
     data = b'1765400000.123 203.0.113.7 HTTP/2.0 TLSv1.3 200 1200 0.010 "GET /h3/k0.bin"\n1765400000.200 10.0.0.9 HTTP/1.1 TLSv1.3 200 5 0.001 "GET /h3/"\n'
     text = h2.scrubbed(data, "203.0.113.7").decode()
     assert "203.0.113" not in text and "10.0.0.9" not in text
-    assert text.splitlines()[0].startswith("1765400000.123 runner HTTP/2.0 TLSv1.3") and " other " in text.splitlines()[1]
+    assert text.splitlines()[0] == "1765400000.123 runner HTTP/2.0 TLSv1.3 200 1200" and " other " in text.splitlines()[1]
 
 
 class FakeHost:

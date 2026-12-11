@@ -4,12 +4,13 @@
 //
 //   LAB_HOST_URL=https://<name>/ NODE_PATH=$(npm root -g) node lab/net-client/h3.mjs    ask.json: {"check": "h3", "rounds": 17}
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import https from "node:https";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { order } from "../order.mjs";
 import { ARMS, ASK_AFTER_MS, C1X_FRAME, C2A_FRAME, C2_FRAMES, DEFAULT_CELLS, H_ARMS, IDLE_ASK_MS, IN_FLIGHT, K0_BYTES, K0_FILE, SEEK_FRAME, SHAPE,
-  arrivals, askVoid, cellRuns, coldReading, fillRequests, framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
+  arrivals, askVoid, cellRuns, coldReading, fillRequests, freshJson, framesVoid, hashes, mp4Parts, rangeParts, reading, resourcesVoid } from "./h3-cells.mjs";
 import { elementVoid, fileEnd, h2Windows, requests } from "./netlog.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
@@ -233,7 +234,7 @@ async function h2Probe() {
 }
 
 /** What lab/host/h2.sh says it is running now ({segment, profile, kind}), or null when no job writes it. */
-const segmentNow = () => fetch(`${S}segment.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null), () => null);
+const segmentNow = () => freshJson(`${S}segment.json`, https.get);
 
 /** Se: the MP4 as the element's `src` in a browser of its own writing the net log, every media request read from it. */
 async function element(check) {

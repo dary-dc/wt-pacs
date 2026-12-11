@@ -12,6 +12,27 @@ export const K0_FILE = "k0.bin";
 export const K0_BYTES = 1200;
 export const K3_PROFILES = ["clean-40", "deep-18", "none"];
 
+/** A JSON GET on a connection of its own, closed after (null on any failure): a kept-alive harness socket would carry one
+ *  block's controller into the next and fail §8.1.1's SC3. `get` is node's http(s).get. */
+export function freshJson(url, get) {
+  return new Promise((ok) => {
+    const req = get(url, { agent: false, headers: { connection: "close" } }, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (c) => (body += c));
+      res.on("end", () => {
+        try {
+          ok(res.statusCode === 200 ? JSON.parse(body) : null);
+        } catch {
+          ok(null);
+        }
+      });
+    });
+    req.on("error", () => ok(null));
+    req.setTimeout(10_000, () => req.destroy());
+  });
+}
+
 /** Whether `cell` runs in lab/host/h2.sh's `segment` ({profile, kind}); H and HH are §8.1.1's H and H′, §8.2's QUIC-less browser. */
 export function cellRuns(cell, segment) {
   if (cell !== "K3" || !segment) return true;

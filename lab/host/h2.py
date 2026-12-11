@@ -25,7 +25,7 @@ PROFILES = ("none", "clean-40", "loss1-40", "loss3-40", "far-40", "burst1-40", "
 W_FLAGS = {"cubic": ["--congestion", "cubic-restart"], "bbr": ["--congestion", "bbr"], "stock": ["--congestion", "cubic-restart"]}  # named: the release defaults to bbr
 SWITCH_S = 60  # a block's allowance for recreating W's servers, in the job's budget
 MAX_S = 3300  # under the runner's 3 600 s timeout and its 30 s kill
-SAMPLE_S = 0.2
+SAMPLE_S = 1.0  # seconds; at 0.2 the samples alone passed $RESULTS' 1 MiB (H2-ARM-RUN's first job)
 LOG_FORMAT = """log_format h3 '$msec $server_protocol $status $body_bytes_sent $request_time "$request_method $request_uri" "$http_range"';"""
 LOG_FORMAT_H2 = """log_format h3 '$msec $remote_addr $server_protocol $ssl_protocol $status $body_bytes_sent $request_time "$request_method $request_uri"';"""
 STOCK_LINES = ("    http3_stream_buffer_size 4m;\n", "    quic_gso on;\n")
@@ -94,11 +94,13 @@ def sockets(text, runner):
 
 
 def sample(stop, out, host):
-    """H's sockets every SAMPLE_S into `out`, one line a sample, until `stop` is set."""
+    """The runner's H sockets every SAMPLE_S into `out`, one line a sample that has any, until `stop` is set."""
     with open(out, "a") as f:
         while not stop.wait(SAMPLE_S):
             text = subprocess.run(["ss", "-Htin", "state", "established", "( sport = :4434 )"], capture_output=True, text=True).stdout
-            f.write(json.dumps({"utc_ms": h3_ms(), "sockets": sockets(text, host.runner)}) + "\n")
+            mine = [s for s in sockets(text, host.runner) if s["peer"] == "runner"]
+            if mine:
+                f.write(json.dumps({"utc_ms": h3_ms(), "sockets": mine}) + "\n")
 
 
 def first_flight(name, addr):
@@ -174,12 +176,13 @@ class Host:
 
 
 def scrubbed(data, runner):
-    """The access log's bytes with each peer written as runner or other: no address leaves the host."""
+    """The access log's time, peer (runner or other: no address leaves the host), protocol, TLS version, status and bytes;
+    the request is left out to keep $RESULTS under 1 MiB."""
     out = []
     for line in data.decode("utf-8", "replace").splitlines():
         at, _, rest = line.partition(" ")
         peer, _, tail = rest.partition(" ")
-        out.append(f"{at} {'runner' if peer == runner else 'other'} {tail}")
+        out.append(" ".join([at, "runner" if peer == runner else "other", *tail.split()[:4]]))
     return ("\n".join(out) + "\n").encode()
 
 
