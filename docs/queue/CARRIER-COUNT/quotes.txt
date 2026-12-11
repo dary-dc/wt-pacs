@@ -1,0 +1,169 @@
+# Where each quote in bbr-cost.md §6 was read (fetched 2026-12-11 UTC; ETSI deliver/ copies of the 3GPP TSs, pdftotext -layout)
+# Sources: https://www.etsi.org/deliver/etsi_ts/ 132200_132299/132255/19.07.00_60, 132200_132299/132251/19.00.00_60,
+#   123500_123599/123501/19.09.00_60, 123500_123599/123502/19.09.00_60, 129200_129299/129244/19.06.00_60,
+#   137300_137399/137340/19.03.00_60, 138300_138399/138323/19.01.00_60; https://www.rfc-editor.org/rfc/rfc9000.txt, rfc9001.txt;
+#   peng12 = https://www.cs.purdue.edu/homes/chunyi/pubs/mobicom12-peng-accounting.pdf;
+#   go14 = https://www.ndss-symposium.org/wp-content/uploads/2017/09/01_3_0.pdf;
+#   sprout = https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final113.pdf
+
+== ts32255.txt lines 2484,2484
+The amount of data counted shall be the user plane payload at the UPF separated between UL and DL.
+
+== ts32255.txt lines 1988,2012
+
+
+5.1.10        Data Volume Reporting for Secondary RAT usage
+Volume reporting for Secondary RAT usage is an optional capability in the SMF that provides usage reporting
+functionality when a Secondary RAT is used by NG-RAN. Use of Secondary RAT refers to options supported by NG-
+RAN with dual radio accesses, per NG-RAN definition in TS 23.501 [200]. This is valid for both HPLMN and
+VPLMN.
+
+The following principles are used:
+
+    - The reporting of Secondary RAT Data Volume is controlled by the NG-RAN.
+
+    - The uplink and downlink data volumes for the Secondary RAT are reported (from NG-RAN to 5G Core) on a
+      per QoS Flow basis and per time interval (controlled by NG-RAN). The report contains Secondary RAT (e.g. E-
+      UTRA) resources used for transport of user data and indicated separately for uplink and downlink per QoS Flow
+      and per time interval. The time interval used for the measurements reported (from NG-RAN) may be partitioned
+      to indicate usage that occurred before respectively after an absolute time (that occurs while measurement for
+      secondary RAT usage report is ongoing).
+
+    - The reporting (performed by NG-RAN) in association with UE-related control signaling and via standalone
+      reporting is internally triggered by NG-RAN.
+
+   NOTE: Volumes for the secondary RAT are reported to the CHF in addition to, and uncorrelated from volumes of
+           reported usage, which are undifferentiated between primary and secondary RAT. Considering both
+           volumes would imply the same traffic to be counted twice.
+
+== ts32251.txt lines 2442,2445
+The amount of data counted in P-GW shall be based on:
+
+   -   in case of GTP based tunnelling and interworking with external IP networks; the inner IP packets in the GTP-U
+       packet (T-PDU, see TS 29.281 [217])
+
+== ts23501.txt lines 15957,15962
+5.8.2.20         SMF Pause of Charging
+The SMF Pause of Charging functionality is supported with the purpose that the charging and usage monitoring data in
+the core network more accurately reflects the downlink traffic actually sent to the (R)AN. When the amount of
+downlink data incoming at the UPF for a PDU Session that is in deactivated state goes above a pre-configured
+threshold, the pause of charging functionality ensures that data that dropped in the core network is not included in
+charging and usage monitoring records.
+
+== ts23502.txt lines 15290,15315
+4.4.4         SMF Pause of Charging procedure
+The SMF Pause of Charging procedure aims for the SMF charging and usage monitoring data to more accurately reflect
+the downlink traffic actually sent to the AN.
+
+The following are example triggers for the SMF to enable the pause of charging
+
+   -   Operator specified criteria/threshold (e.g. number/fraction of packets/bytes dropped at UPF in downlink since
+       last time the N3 tunnel towards the AN was released). The SMF requests the UPF to notify the SMF whenever
+       the criteria/threshold is met.
+
+   -   Indication of "Radio Link Failure" (see clause 4.2.6).
+
+Based on operator policies, if the trigger for the SMF to enable the pause of charging is met, the SMF shall pause the
+charging. When the SMF pauses charging the following applies:
+
+   -   Towards the UPF(s) where the Usage Reporting is configured, the SMF shall modify the Usage Reporting Rules
+       for the PDU Session so that the usage collection for charging is stopped.
+
+   -   The SMF may request the UPF to limit the rate of downlink traffic sent to the downstream UPF or the AN.
+
+   NOTE 1: A consequence of using this procedure is that SMF charging data does not correspond to the volume that
+           traversed the UPF and it is therefore not possible to count the downlink packets dropped between the
+           PDU Session Anchor (PSA) UPF and the downstream UPF.
+
+   NOTE 2: In this release of the specification, pause of charging procedure does not address the issue of packets
+           dropped by the NG-RAN.
+
+== ts29244.txt lines 2231,2236
+   -   the Dropped DL Traffic Threshold IE, to request the UP function to generate a usage report when the downlink
+       traffic that is being dropped reaches the threshold; and/or
+
+   NOTE 1: For EPC, the Dropped DL Traffic Threshold can be armed in a SGW-U for triggering the PGW Pause of
+           Charging feature (see TS 23.401 [14]). For 5GC, the Dropped DL Traffic Threshold can be armed in a
+           UPF for triggering the SMF Pause of Charging feature (see TS 23.502 [29]).
+
+== ts37340.txt lines 6414,6424
+10.11        Secondary RAT data volume reporting
+10.11.1 EN-DC
+The secondary RAT data volume reporting function is used to report the data volume of secondary RAT to CN. In EN-
+DC, if configured, the MN reports the uplink and downlink data volumes of used NR resources to the EPC on a per EPS
+bearer basis as specified in TS 36.300 [2]. Periodic reporting is performed by periodically sending the Secondary RAT
+Data Usage Report messages to the MME.
+
+The data volume is counted by the node hosting PDCP. Downlink data volume is counted in bytes of PDCP SDUs
+successfully delivered to the UE over NR (for RLC AM) or transmitted to the UE over NR (for RLC UM). Uplink data
+volume is counted in bytes of PDCP SDUs received by the node hosting PDCP over NR. Forwarded packets shall not
+be counted when PDCP entity is relocated. When PDCP duplication is activated, packets shall be counted only once.
+
+== ts38323.txt lines 1474,1491
+5.3            SDU discard
+When the successful delivery of a PDCP SDU is confirmed by PDCP status report, the transmitting PDCP entity shall
+discard the PDCP SDU along with the corresponding PDCP Data PDU.
+
+When the discardTimer or discardTimerForLowImportance expires for a PDCP SDU, the transmitting PDCP entity
+shall:
+
+   -   if pdu-SetDiscard is configured:
+
+       -   discard all PDCP SDUs belonging to the PDU Set to which the PDCP SDU belongs along with the
+           corresponding PDCP Data PDUs;
+
+   NOTE 1: PDCP SDUs subsequently received from upper layers are also discarded if they belong to the PDU Set.
+
+   -   else:
+
+       -   discard the PDCP SDU along with the corresponding PDCP Data PDU.
+
+
+== rfc9000.txt lines 3827,3828
+   A QUIC endpoint MUST NOT reuse a packet number within the same packet
+   number space in one connection.  If the packet number for sending
+
+== rfc9000.txt lines 4313,4317
+13.3.  Retransmission of Information
+
+   QUIC packets that are determined to be lost are not retransmitted
+   whole.  The same applies to the frames that are contained within lost
+   packets.  Instead, the information that might be carried in frames is
+
+== rfc9001.txt lines 1158,1162
+   Parts of QUIC packet headers, in particular the Packet Number field,
+   are protected using a key that is derived separately from the packet
+   protection key and IV.  The key derived using the "quic hp" label is
+   used to provide confidentiality protection for those fields that are
+   not exposed to on-path elements.
+
+== peng12.txt lines 113,119
+and results in 450MB or more in the charged volume! We also
+identify its root cause. It turns out that, current cellular accounting
+standards do not explicitly take feedback from end devices. Charging action is taken at the core components (e.g., GGSN/SGSN in
+3G UMTS) inside the cellular infrastructure. The core components
+simply record the data volume traversing them to/from the given
+user for charging purpose. Consequently, whenever packet drops
+occur after traversing these components in the no-signal scenario,
+
+== peng12.txt lines 921,925
+almost all data packets (i.e., VOP ≈ VSR ). The charging gap is
+still caused by the unsuccessful packet delivery from RAN to UE.
+Second, packets are dropped in RAN because the incoming source
+rate is much higher than the effective rate r of the wireless link to
+the phone (see Figure 9). The effective rate depends on wireless
+
+== go14.txt lines 170,173
+In this paper, we explore possible attacks on cellular
+accounting systems with TCP retransmissions. We first investigate the accounting policies of 12 cellular ISPs around the
+world. We find that 9 cellular ISPs blindly account for every IP
+packet, but none of them defend against the “usage-inflation”
+
+== go14.txt lines 94,95
+The alternative approach is to remove retransmitted packets
+from the usage amount for billing. The rationale behind this
+
+== sprout.txt lines 249,251
+Most (in fact, all, to our knowledge) deployed cellular wireless networks enqueue each user’s traffic in a
+separate queue. The base station schedules data transmissions taking both per-user (proportional) fairness and
+channel quality into consideration [3]. Typically, each
