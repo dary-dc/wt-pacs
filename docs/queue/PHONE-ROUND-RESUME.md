@@ -19,11 +19,12 @@ Cell 5 ran on `uscine_crc2` and `uscine_crc3` (`docs/queue/PHONE-ROUND-SITTING-3
 out (the owner, 12-08: the Chrome command-line flag stays off). `tools/sitting2.sh` takes `CLIP=`. PHONE-KIT-FIX had not landed:
 Chrome was restarted on `about:blank` and checked to one tab before each cell. PHONE-NEXT-VALUE ranks what is left.
 
-## The cellular sitting (12-10 20:06 – 23:40, and 12-11 02:20 – 02:52): all done but L
+## The cellular sitting (12-10 20:06 – 23:40, 12-11 02:20 – 02:52 and 03:12 – 03:32): all done but L to its procedure
 
 `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md` (named so, not `-4`: the card's sitting 4 is cells 7–12). Whole: b (T, D), c
-(J), d (H1, H2), e (migration), f's O, O-press, I and H3 (I and H3 in the second part). **Left whole**: L (the owner unlocks at each of six wakes: the secure
-lock stays, Samsung deletes the biometrics with it). Its §For the next sitting holds
+(J), d (H1, H2), e (migration), f's O, O-press, I and H3 (I and H3 in the second part). **L** ran in part (12-11 03:13–03:27: runs 2 and 3 to its procedure, the
+others named in the sitting file); a later L into a fresh OUT runs all six, the owner unlocking within seconds of every
+wake (the secure lock stays: Samsung deletes the biometrics with it). Its §For the next sitting holds
 what a run against the host needs that the card does not say: the deploy's origin check (`--allow-origin` for the kit's
 `127.0.0.1:8765`–`8767`), the migration tool's `/json/new` 500 on this Chrome (`tools/handover_am.py`), `OPENSSL=` for
 `dev-server.py`. The sitting's scripts take `HOST` from the environment (`docs/phone-rows/raw/2026-12-10/tools/`).
@@ -34,7 +35,7 @@ what a run against the host needs that the card does not say: the deploy's origi
 | --- | --- | --- | --- |
 | 3 | **done** 12-09 01:35: 5 on `uscine_crc2` and `uscine_crc3`; C1–C3 out (the flag stays off, the owner 12-08) | — | — |
 | 4 | 7, 8, 9–10, 11, 12 | the UDP firewall rule (`sudo`, the owner runs it: the card's §Before the day `firewall-cmd ... --add-port=4433-4444/udp --timeout=12h`); for 10, the phone carried to the far room | yes: the four builds and dev certificates are done (certificates expire about 2026-12-18; `gen_dev_cert.sh` remakes them, see below) |
-| cellular | L (§The cellular sitting of the card; I and H3 ran 12-11 02:21–02:47) | for L, about 15 min near the phone to unlock six times (*was* ~30 min) | yes: the kit's worktrees, the migration server built; the host holds `dbts_b1-level` |
+| cellular | L to its procedure (§The cellular sitting of the card; I and H3 ran 12-11 02:21–02:47; L in part 03:13–03:27) | for L, about 15 min near the phone to unlock six times (*was* ~30 min) | yes: the kit's worktrees, the migration server built; the host holds `dbts_b1-level` |
 | outside | the energy cell (`hardware.md` §24, on battery throughout): its review closed with no blocker (PHONE-CARD-COMPLETE-REVIEW finding 4), not yet on the card | a card amendment by a row first | no |
 
 ## The laptop

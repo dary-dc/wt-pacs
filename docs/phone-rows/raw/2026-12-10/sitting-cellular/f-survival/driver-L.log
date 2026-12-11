@@ -1,0 +1,8 @@
+03:13:12 start L
+phone: 5 runs to go
+  L run 2 60 s: owed True, noticed None ms, back None ms, withheld 0, fill completed
+  L run 3 300 s: owed True, noticed None ms, back None ms, withheld 0, fill completed
+  L run 4 10 s: owed True, noticed None ms, back None ms, withheld 0, fill completed
+  L run 5 60 s: owed True, noticed None ms, back None ms, withheld 0, fill completed
+stopped; the same command goes on from here
+03:27:08 exit 0

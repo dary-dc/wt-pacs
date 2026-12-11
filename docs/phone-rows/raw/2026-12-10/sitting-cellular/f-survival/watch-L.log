@@ -1,0 +1,16 @@
+03:13:13 link=device mWakefulness=Awake top=com.android.chrome usb=true temp=30.2
+03:13:23 link=device mWakefulness=Awake top=com.android.chrome usb=true temp=31.6
+03:13:33 link=device mWakefulness=Dozing top= usb=true temp=31.7
+03:14:04 link=device mWakefulness=Dozing top= usb=true temp=32.1
+03:14:35 link=device mWakefulness=Awake top=com.android.chrome usb=true temp=31.8
+03:14:45 link=device mWakefulness=Awake top=com.wssyncmldm usb=true temp=31.8
+03:14:55 link=device mWakefulness=Dozing top= usb=true temp=32.1
+03:17:20 link=device mWakefulness=Dozing top= usb=true temp=31.8
+03:19:54 link=device mWakefulness=Awake top= usb=true temp=31.5
+03:20:04 link=device mWakefulness=Awake top=com.android.chrome usb=true temp=31.5
+03:20:14 link=device mWakefulness=Dozing top= usb=true temp=32
+03:20:25 link=device mWakefulness=Awake top= usb=true temp=32.5
+03:20:55 link=device mWakefulness=Dozing top= usb=true temp=32.7
+03:21:57 link=device mWakefulness=Awake top= usb=true temp=32.6
+03:22:38 link=device mWakefulness=Dozing top= usb=true temp=32.7
+03:26:04 link=device mWakefulness=Awake top=com.android.chrome usb=true temp=32.1

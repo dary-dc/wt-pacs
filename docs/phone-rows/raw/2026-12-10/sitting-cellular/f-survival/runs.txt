@@ -25,3 +25,7 @@ I 9 300 02:43:23 True None 305576 0 True 1818.78466796875 -3218 [] 0
 H3 1 None 02:44:44 True 2296 None 0 True 7973.68505859375 None [] 0
 H3 2 None 02:46:03 True 2095 None 0 True 8319.22509765625 None [] 0
 H3 3 None 02:47:27 True 2151 None 0 True 8467.384765625 None [] 0
+L 2 60 03:14:36 True None None 0 True 1636.625244140625 None [] 0
+L 3 300 03:19:57 True None None 0 True 1635.875 None [] 0
+L 4 10 03:20:31 True None None 0 True 1870.14013671875 None [] 0
+L 5 60 03:22:13 True None None 0 True 8693.3349609375 None [] 0
