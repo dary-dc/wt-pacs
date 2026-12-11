@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 17:55 UTC
-heartbeat: 2026-12-11 18:03 UTC
+heartbeat: 2026-12-11 18:08 UTC
 by: WmWDJSyZ
 outputs: claude/bbr-filter-fix 79498f021 (M3 de7a4fe8b, M1 79498f021), in progress
 ## Resume
+2026-12-11 18:08 UTC: rig built; frame 0 of `dbts_b1-q8-g8` read from its bundle's index: **467 835 B** (the rule's ~470 kB holds; median frame 462 928 B, 50 frames, 23.2 MB). Smoke (3 visits, DEEP18 J1, I12, I38, AB, not counted): banners `transport=initial_window=12000,congestion=bbr`, `...=38400...`, `transport=congestion=bbr`; first windows 12 134, 39 466, 241 066 B. Counted run started 18:07 UTC (the command above), rows to `lab/bbr-filter/rows-iw-1211.jsonl`, pushed as they land.
 2026-12-11 18:03 UTC: the arms' rule committed (`50406d4fb`, 18:02:04 UTC), its scripts at `claude/bbr-filter-fix` `b1f2ded2d`; §7 corrected (M1, M2, m1, m2, n1, n2) there. Waiting on the rig's build (fixtures: aom, the ingest). Next: read frame 0's size from the fixture, then the run: `cd /home/user/bff && BIN=/home/user/bf/tgt/release/series-server TREE=/home/user/bf/client DIR=/home/user/bf/demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,I12,I38 RUNS=5 OUT=/home/user/bff/lab/bbr-filter/rows-iw-1211.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/bbr-filter/run.mjs`; a resume adds FIRST=<next round>.
 2026-12-11 17:59 UTC: M3 pushed (de7a4fe8b: `a_low_app_limited_sample_is_not_offered` in the carried patch, failing on Q1); M1 pushed (79498f021: `verdict.py` prints all 27 readings, `verdict-1211.txt` re-read: 2 unreadable, 5 on one visit; the trace's `windowFirst`). The rig building in /home/user/bf (`R=/home/user/bf A=<commit> bash lab/bbr-filter/build-rig.sh`). Next: the arms in `run.mjs`, the arms' theory and rule here, pushed before any row; then the run.
 2026-12-11 17:55 UTC: claimed. Next: build the rig (`lab/bbr-filter/build-rig.sh`), write the arms' theory and rule into this file and push before any row, then M3's failing test, the run, M1, M2, m1, m2, n1, n2.
