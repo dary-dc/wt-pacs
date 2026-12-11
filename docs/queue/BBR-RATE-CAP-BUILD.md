@@ -1,12 +1,12 @@
 state: blocked
-started: 2026-12-11 15:03 UTC
-heartbeat: 2026-12-11 15:06 UTC
+started: 2026-12-11 14:59 UTC
+heartbeat: 2026-12-11 14:59 UTC
 by: 7CAPbA8M
 outputs: this file; nothing built, nothing run, no branch made
 ## Resume
-2026-12-11 15:06 UTC: blocked before any work, for the coordinator to re-aim the brief (below). Nothing to resume: a
+2026-12-11 14:59 UTC: blocked before any work, for the coordinator to re-aim the brief (below). Nothing to resume: a
 re-aimed row starts fresh from `claude/bbr-cost` `cfe3acf7a` or later.
-2026-12-11 15:03 UTC: claimed. Read BBR-COST-FIX-REVIEW's note for the coordinator against this row's brief.
+2026-12-11 14:59 UTC: claimed. Read BBR-COST-FIX-REVIEW's note for the coordinator against this row's brief.
 
 ## Result
 
