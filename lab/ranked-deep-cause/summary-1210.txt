@@ -1,0 +1,16 @@
+== DEEP18 J1  (visits, kept: A 10, 7, AA 10, 6, AB 10, 7, AW 10, 4, P 10, 6)
+arm  fill ms  x P [95%] (kept)               jump ms  x P [95%]            ahead fr  ahead MB  tx MB   lost MB  twice  resets  relay sent/overflow  (f) share
+P       6309  1.000 [0.932-1.071] all 1.000     3750  1.000 [0.961-1.042] all 1.000        14     6.447  13.674    2.473      0       0     7783/ 1704  nan
+AA      6163  0.977 [0.923-1.074] all 0.974     3693  0.985 [0.949-1.056] all 0.990        14     6.447  13.669    2.468      0       0     7784/ 1700  nan
+A       6299  0.998 [0.955-1.062] all 0.978     2189  0.584 [0.566-0.677] all 0.603        16     7.378  14.996    2.844      0       0     8396/ 1958  0.98
+AB      3909  0.619 [0.588-0.652] all 0.605      803  0.214 [0.201-0.307] all 0.217        16     7.378   8.179    0.000      0       0     5482/    0  -0.31
+AW      4895  0.776 [0.742-0.824] all 0.760     1934  0.516 [0.506-0.567] all 0.533         9     4.134   9.935    1.089      0       0     6170/  750  0.98
+timings from kept visits ('all': every visit); left out of everything: 0 errors, 0 without the session's end
+== DEEP18 J3  (visits, kept: A 10, 6, AA 10, 5, AB 10, 7, AW 10, 4, P 10, 6)
+arm  fill ms  x P [95%] (kept)               jump ms  x P [95%]            ahead fr  ahead MB  tx MB   lost MB  twice  resets  relay sent/overflow  (f) share
+P       7368  1.000 [0.891-1.128] all 1.000     4399  1.000 [0.901-1.110] all 1.000        14     6.447  16.793    2.514      0       0     9908/ 1732  nan
+AA      7134  0.968 [0.880-1.024] all 1.008     4332  0.985 [0.899-1.051] all 1.029        14     6.447  16.783    2.505      0       0     9908/ 1725  nan
+A       7605  1.032 [0.924-1.097] all 1.068     3758  0.854 [0.783-0.912] all 0.870        16     7.378  18.137    2.905      0       0    10513/ 2001  0.98
+AB      5185  0.704 [0.639-0.777] all 0.750     1450  0.330 [0.303-0.359] all 0.339        16     7.378  11.913    0.000      0       0     7853/    0  -0.39
+AW      6176  0.838 [0.754-1.017] all 0.855     2452  0.557 [0.511-0.631] all 0.564         9     4.134  13.049    1.123      0       0     8295/  774  0.98
+timings from kept visits ('all': every visit); left out of everything: 0 errors, 0 without the session's end
