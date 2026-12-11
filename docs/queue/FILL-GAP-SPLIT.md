@@ -8,7 +8,7 @@ outputs: claude/link-ceiling 5dfb44924 (lab/link-ceiling/fill_gap.py, fill_gap_t
 
 2026-12-11 17:09 UTC: done. Nothing to resume. `scripts/gate.sh --quick --no-browser` stopped at its prerequisites ("missing client/transport/wasm/pkg/transport_wasm_bg.wasm"); the change is docs and a lab script outside the gate; `python3 lab/link-ceiling/fill_gap_test.py` 4 pass, `floor_test.py` untouched.
 2026-12-11 17:07 UTC: the model pushed (claude/link-ceiling 5dfb44924: fill_gap.py, fill_gap_test.py 4 pass, 5 mutants killed, fill-gap-1211.txt). Sources read: quinn-proto 0.11.19 cubic.rs, pacing.rs, config/transport.rs (MTU discovery to 1452); nginx 1.29.8 ngx_event_quic.c and _ack.c (Cubic 0.7, 12 000 B, no pacing, no HyStart); quiche main ack decimation.
-2026-12-11 17:01 UTC (written 17:05): claimed (docs/queue-2026-12-09.md: nothing stalled; SMALL-XFER-CAUSE claimed 17:03 by CNym4qZE; this row next in table order, needs met: LINK-CEILING-FIX-REVIEW done 13:41, no blocker; claude/link-ceiling unmoved since 13:41).
+2026-12-11 17:05 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; SMALL-XFER-CAUSE claimed 17:03 by CNym4qZE; this row next in table order, needs met: LINK-CEILING-FIX-REVIEW done 13:41, no blocker; claude/link-ceiling unmoved since 13:41).
 
 ## Mutants (fill_gap_test.py, each run against the test file, the file restored after)
 
