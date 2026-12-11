@@ -1,0 +1,6 @@
+asked-again, filled, through: null
+asked-again, filled, no through: {"error":"frame: the session was lost and could not be re-dialled; asked again"}
+other failure, through: {"error":"frame: decode: broken"}
+resumed, filled: {"t":140000,"type":"progress","have":15,"total":15,"fillMs":139900}
+silence: {"gapMs":129800,"gapFromUtc":1000200,"gapToUtc":1130000,"gapToEnd":false,"haveBefore":4,"have":15,"total":15,"failedUtc":[1053000]}
+silence to the end: {"gapMs":60000,"gapFromUtc":1000300,"gapToUtc":1060300,"gapToEnd":true,"haveBefore":5,"have":5,"total":15,"failedUtc":[]}

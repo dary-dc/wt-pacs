@@ -1,0 +1,6 @@
+outage_test.py test_a_session_opened_during_the_rest_neither_starts_the_next_cut_nor_leaves_the_cut_s_rows, mutants of lab/host/outage.py:
+M1 rested = back (the rest ignored): killed (session 2, opened in the rest, starts the second cut)
+M2 the loop waits on all_closed only: killed (the same)
+M3 rest_s refused by parsed(): killed (outage.sh exits 2; the writer's join bounded at 10 s)
+M4 the last read after collect, not before: survives, equivalent here (the read only feeds the next trigger, reset after)
+unmutated: passes; the whole file: 6 of 6 pass
