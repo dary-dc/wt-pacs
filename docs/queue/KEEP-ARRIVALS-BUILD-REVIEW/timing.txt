@@ -1,0 +1,18 @@
+KEEP-ARRIVALS-BUILD-REVIEW: the LOSS window cells re-read from claude/work-ledger:docs/queue/KEEP-ARRIVALS-BUILD/
+(timing.jsonl, timing-window.jsonl, fixed-rows.jsonl). Derived here, nothing re-run.
+
+LOSS J1 window, jump ms sorted, 21 visits an arm:
+ timing.jsonl        P  525 536 537 540 542 543 550 565 570 571 612 615 639 | 714 840 866 882 975 985 999 1047
+                     N  527 531 537 540 541 585 643 | 836 858 884 902 918 942 974 987 997 1046 1076 1083 1094 1097
+ timing-window.jsonl P  517 517 520 526 526 532 534 534 536 538 545 546 550 555 584 | 713 833 834 982 1076 1103
+                     AA 517 522 527 528 538 539 539 544 544 547 550 550 574 585 624 | 871 889 980 1042 1084 1090
+                     N  516 517 521 521 522 525 529 530 537 550 551 619 639 669 | 712 900 994 1083 1094 1147 1202
+Two modes (about 520-670 ms and 700-1200 ms); the median falls in whichever mode holds 11 visits, so the arm's median
+compares how often each arm lands in the slow mode. Visits over 700 ms:
+ run 1: N 14/21, P 8/21, Fisher exact two-sided p = 0.12
+ run 2: N 7/21, P 6/21, AA 6/21, p = 1.0
+ both:  N 21/42, P 14/42, p = 0.18
+The counted reading of the fix (fixed-rows.jsonl, LOSS J1 window, 3 rounds): 550, 733, 1019 ms, and no frame reached the
+downloader unowed in any of the three: the slow mode occurs with the changed path idle.
+Where the changed path ran in window cells (fixed-rows.jsonl): LOSS J3 round 0 (frame 14 handed on unowed, dropped as
+forgotten), LTE window (6 unowed deliveries, 3 forgotten, 3 in hand).

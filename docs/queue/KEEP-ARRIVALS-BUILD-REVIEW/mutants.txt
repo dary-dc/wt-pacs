@@ -1,0 +1,17 @@
+KEEP-ARRIVALS-BUILD-REVIEW: mutants of claude/keep-arrivals-build c71759784, client/transport/downloader.js,
+each run with `node client/transport/downloader.test.mjs` (the cache's tests built: client/decode/wasm/built/xxh3/xxh3.wasm present).
+
+M1 landed: `if (!rec) return void keepLate(...)` -> `if (!rec) return;`            killed (L1: frame 1 asked again)
+M2 fillHandlers: `if (!owed) return void arrived(...)` -> `if (!owed) return;`      killed (L2, L3: frame 10 not kept)
+M3 keepLate: the want check `!(order.has || keepOrder.includes)` -> `false`          killed (L1: frame 30 kept)
+M4 keepLate: `toCache(index, bytes, !order.has(index))` -> `toCache(..., true)`       SURVIVES (the `ahead` flag, a metric)
+M5 keepLate: `toCache(index, bytes, !order.has(index))` -> `toCache(..., false)`      SURVIVES (the same)
+M6 keepLate: `cache.has(index) ||` removed                                             SURVIVES (cache.write already ignores a held index: near-equivalent; a second `cached` message)
+M7 keepLate: want check -> `!keepOrder.includes(index)` (decode part's branch gone)  killed (L1)
+M8 keepLate: want check -> `!order.has(index)` (keep part's branch gone)             SURVIVES (no test reaches keepLate with a frame named by the keep order only)
+
+The sessions, with `node client/contract/run.mjs` after client/transport/ts/build.sh (and client/transport/wasm/build.sh):
+S1 frame-session.ts deliver: `fill?.onFrame(..., owed)` -> `if (fill && owed) fill.onFrame(..., owed)`  killed:
+   246/249, transport-ts shared and per-frame, transport-ws shared ("a frame outside a pushed ... fill reaches it not owed")
+S2 session.rs deliver: `s.fill.as_ref().map(..)` -> `s.fill.as_ref().filter(|_| owed).map(..)`          killed:
+   247/249, transport-wasm shared and per-frame
