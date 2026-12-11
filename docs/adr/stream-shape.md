@@ -423,6 +423,15 @@ session lost on the way fails the wire records as lost, as for any owed frame. N
 later frame is in hand. The test fails on three mutants (the check removed; only a frame being decoded counted; the next
 frame skipped) and its in-order control passes either way.
 
+**The intervention on the relay** (*measured*, `../../lab/decode-fail-ranked/`: `run.sh`, `rows-on.jsonl`,
+`rows-off.jsonl`): arm AB (ranked streams, `bbr`; A = `83d56fb8c` with `log.patch`) on `dbts_b1-q8-g8` over LONG, J1
+and J3, 15 rounds, the client before the fix (`f4590fb47`, cause on) and after it (cause off) alternating first each
+round. Cause on: **5 of 30 visits failed**, each "frame 2 of its group did not decode", frame 2 written before the jump's
+first ask; cause off: **0 of 30** (one-sided Fisher p 0.026). The kept visits' medians differ by 2 % or less (J1 jump 1000
+against 1012 ms, J3 1562 against 1549 ms), read, not a timing verdict. Fixtures and limits: one DBT volume, one form, one
+arm; the rig's userspace relay, one 4-vCPU cloud container, headless Chromium, software decode; no phone, no real link,
+not the lab host. The rate here (1 in 6) is below FRAME-SIZE-SCALE's 5 of 10 in the same cell, another container.
+
 ## Context
 
 The textbook argument is that one stream holds every later frame behind one lost packet, and one
