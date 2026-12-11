@@ -16,13 +16,13 @@ RTT = 100.0
 BLOCK_MS = 100_000
 
 
-def blocks(profiles):
+def blocks(profiles, w_cubic="[--congestion cubic-restart]"):
     out, t = [], 1_000_000
     for i, profile in enumerate(profiles):
         kinds = ["cubic", "bbr", "stock", "stock", "bbr", "cubic"] if profile == "clean-40" else ["cubic", "bbr", "bbr", "cubic"]
         for b, kind in enumerate(kinds):
             out.append({"segment": i, "profile": profile, "block": b, "kind": kind, "start": t, "end": t + BLOCK_MS,
-                        "w": ["[--congestion bbr]" if kind == "bbr" else "[]"], "available": "reno cubic bbr"})
+                        "w": ["[--congestion bbr]" if kind == "bbr" else w_cubic], "available": "reno cubic bbr"})
             t += BLOCK_MS + 30_000
     return out
 
@@ -80,7 +80,7 @@ def job(block_list, cc_bbr="bbr", wmem=4194304, ssthresh=1, tls="TLSv1.3", drop=
 
 
 def run(profiles=("clean-40", "loss3-40"), settings=SETTINGS, **kw):
-    b = blocks(profiles)
+    b = blocks(profiles, **{k: kw.pop(k) for k in ("w_cubic",) if k in kw})
     job_kw = {k: kw.pop(k) for k in ("cc_bbr", "wmem", "ssthresh", "tls", "drop") if k in kw}
     return h2_read.read_run(job(b, **job_kw), lines(rows(b, **kw), settings), 1000)
 
@@ -137,6 +137,12 @@ def test_sc2_reads_each_side_against_its_own_count():
 def test_sc3_voids_a_segment_whose_bbr_blocks_showed_cubic():
     out = run(cc_bbr="cubic")
     assert "SC3" in out["segments"]["clean-40"]["setup"] and "readings" not in out["segments"]["clean-40"]
+
+
+def test_sc3_voids_a_segment_whose_cubic_block_ran_w_without_its_flag():
+    """A cubic block whose W ran the bare command (the release's default, bbr) fails SC3: W's flag is named in every block."""
+    out = run(w_cubic="[]")
+    assert "W's flag" in out["segments"]["clean-40"]["setup"]["SC3"] and "readings" not in out["segments"]["clean-40"]
 
 
 def test_sc4_drop_share_outside_its_band_voids_the_loss_segment():

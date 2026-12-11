@@ -137,7 +137,7 @@ def setup(rows, seg, job, settings):
         if shown and shown != {want}:
             failed["SC3"] = f"{kind} blocks showed {sorted(shown)}"
         flags = [w for b in seg["blocks"] if b["kind"] == kind for w in b.get("w", [])]
-        if any(("bbr" in w) != (kind == "bbr") for w in flags):
+        if any(f"--congestion {'bbr' if kind == 'bbr' else 'cubic-restart'}" not in w for w in flags):
             failed["SC3"] = f"W's flag in a {kind} block"
     share = drop_share(job["qdisc"].get(seg["segment"], ""))
     if profile in DROP_SHARE and (share is None or not DROP_SHARE[profile][0] <= share <= DROP_SHARE[profile][1]):

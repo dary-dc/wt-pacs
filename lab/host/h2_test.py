@@ -137,7 +137,8 @@ def test_second_peer_or_none_stops_the_run():
 
 
 def test_host_block_routes_bbr_to_the_runner_only_in_bbr_blocks():
-    """Every block clears the route first; only a bbr block adds BBR's route, to the runner, and gives W `--congestion bbr`."""
+    """Every block clears the route first; only a bbr block adds BBR's route, to the runner, and gives W `--congestion bbr`;
+    the others name `cubic-restart`, since the release's default is bbr."""
     with tempfile.TemporaryDirectory() as d:
         calls = Path(d, "calls")
         helper = Path(d, "helper")
@@ -157,7 +158,8 @@ def test_host_block_routes_bbr_to_the_runner_only_in_bbr_blocks():
         for kind in ("cubic", "bbr", "stock"):
             host.block(kind, "203.0.113.7", 200)
         assert calls.read_text().splitlines() == ["route-clear", "route-clear", "route-bbr 203.0.113.7 200", "route-clear"]
-        assert served == [[], ["--congestion", "bbr"], []]
+        restart = ["--congestion", "cubic-restart"]
+        assert served == [restart, ["--congestion", "bbr"], restart]
         Path(d, "srv/h3").mkdir(parents=True)
         host.conf = Path(d, "h3.conf")
         host.announce(2, "loss1-40", "bbr")

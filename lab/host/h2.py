@@ -22,7 +22,7 @@ import h3  # noqa: E402
 from arms import Deploy  # noqa: E402
 
 PROFILES = ("none", "clean-40", "loss1-40", "loss3-40", "far-40", "burst1-40", "policer-10", "deep-18")
-W_FLAGS = {"cubic": [], "bbr": ["--congestion", "bbr"], "stock": []}
+W_FLAGS = {"cubic": ["--congestion", "cubic-restart"], "bbr": ["--congestion", "bbr"], "stock": ["--congestion", "cubic-restart"]}  # named: the release defaults to bbr
 SWITCH_S = 60  # a block's allowance for recreating W's servers, in the job's budget
 MAX_S = 3300  # under the runner's 3 600 s timeout and its 30 s kill
 SAMPLE_S = 0.2
