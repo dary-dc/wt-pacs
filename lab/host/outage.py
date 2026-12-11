@@ -2,7 +2,7 @@
 """A total loss on the product's egress during a fill: each outage cut a fixed time after a new view session opens,
 on the host's clock, through link-profile.sh. docs/design/lab-host.md §10.
 
-  outage.sh lengths=<s>:<s>... [lead_ms=<ms>] [wait_s=<s>] [settle_s=<s>]
+  outage.sh lengths=<s>:<s>... [lead_ms=<ms>] [wait_s=<s>] [rest_s=<s>] [settle_s=<s>]
 """
 import json
 import os
@@ -18,16 +18,16 @@ POLL_S = 0.2
 
 
 def parsed(args):
-    """{lengths, lead_ms, wait_s, settle_s}, or a ValueError naming the bad word."""
-    out = {"lengths": None, "lead_ms": 2500, "wait_s": 300, "settle_s": 200}
+    """{lengths, lead_ms, wait_s, rest_s, settle_s}, or a ValueError naming the bad word."""
+    out = {"lengths": None, "lead_ms": 2500, "wait_s": 300, "rest_s": 0, "settle_s": 200}
     for word in args:
         key, _, value = word.partition("=")
         if key == "lengths" and all(v.isdigit() and 1 <= int(v) <= 3600 for v in value.split(":")):
             out["lengths"] = [int(v) for v in value.split(":")]
-        elif key in ("lead_ms", "wait_s", "settle_s") and value.isdigit():
+        elif key in ("lead_ms", "wait_s", "rest_s", "settle_s") and value.isdigit():
             out[key] = int(value)
         else:
-            raise ValueError(f"{word}: lengths=<s>:<s>... (1 to 3600 each), lead_ms=, wait_s=, settle_s=")
+            raise ValueError(f"{word}: lengths=<s>:<s>... (1 to 3600 each), lead_ms=, wait_s=, rest_s=, settle_s=")
     if not out["lengths"]:
         raise ValueError("lengths=<s>:<s>... is needed")
     return out
@@ -137,7 +137,9 @@ def main(args):
         out = results / f"outage-{n:02d}-{length}s"
         row["profile_exit"] = cut(length, out)
         row["back"] = now_ms()
-        while not sessions.all_closed() and now_ms() - row["back"] < plan["settle_s"] * 1000:
+        # The rest holds the hit visit's own resume, which may open long after the link is back, out of the next trigger.
+        rested = row["back"] + plan["rest_s"] * 1000
+        while (now_ms() < rested or not sessions.all_closed()) and now_ms() - rested < plan["settle_s"] * 1000:
             time.sleep(POLL_S)
             sessions.read(server.lines())
         row["settled"] = now_ms()
@@ -146,7 +148,7 @@ def main(args):
         sessions = Sessions()
         log.write(json.dumps(row) + "\n")
         log.flush()
-        print(f"outage {n}: {length} s, session {sid}, profile exit {row['profile_exit']}, settled {row['settled'] - row['back']} ms after", flush=True)
+        print(f"outage {n}: {length} s, session {sid}, profile exit {row['profile_exit']}, settled {row['settled'] - row['back']} ms after the link", flush=True)
         if row["profile_exit"] != 0:
             return 1
         ready = now_ms()

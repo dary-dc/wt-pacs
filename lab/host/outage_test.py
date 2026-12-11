@@ -131,6 +131,46 @@ def test_each_cut_follows_a_new_session_by_its_lead_and_neither_the_resume_nor_a
         assert [p.split(",")[0] for p in profile] == ["event", "applied", "cleared"], profile
 
 
+def test_a_session_opened_during_the_rest_neither_starts_the_next_cut_nor_leaves_the_cut_s_rows():
+    """After a long cut the hit visit resumes on a new session well after the link is back: with rest_s, sessions opened
+    in the rest are collected with that cut, and only one opened after it starts the next."""
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as results:
+        rows = fake_docker(d)
+        fake_helper(d)
+
+        def write(text):
+            with rows.open("a") as f:
+                f.write(text)
+
+        def client():
+            time.sleep(0.5)
+            write(row(1))
+            wait_for(d, "clear", 1)
+            time.sleep(0.3)
+            write(row(1, closed=True))
+            time.sleep(0.5)
+            write(row(2))  # the resume, opened when every earlier session has closed
+            time.sleep(0.3)
+            write(row(2, closed=True))
+            while not Path(results, "outage.jsonl").exists() or not Path(results, "outage.jsonl").read_text():
+                time.sleep(0.02)
+            write(row(3))
+            wait_for(d, "clear", 2)
+            write(row(3, closed=True))
+
+        writer = threading.Thread(target=client, daemon=True)
+        writer.start()
+        r = subprocess.run(["bash", HERE / "outage.sh", "lengths=1:1", "lead_ms=0", "wait_s=10", "rest_s=2", "settle_s=5"],
+                           capture_output=True, text=True, env=env(d, results), timeout=60)
+        writer.join(timeout=10)
+        assert r.returncode == 0, r
+        log = [json.loads(line) for line in Path(results, "outage.jsonl").read_text().splitlines()]
+        assert [x["session"] for x in log] == [1, 3], log
+        assert log[0]["settled"] - log[0]["back"] >= 2000, log[0]
+        collected = {json.loads(line)["session_id"] for line in Path(results, "outage-00-1s", "server.jsonl").read_text().splitlines()}
+        assert collected == {1, 2}, collected
+
+
 def test_the_runner_s_timeout_during_a_cut_still_clears_the_profile():
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as results:
         rows = fake_docker(d)
