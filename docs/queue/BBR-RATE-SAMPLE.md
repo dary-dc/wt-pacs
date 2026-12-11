@@ -22,8 +22,10 @@ outputs: claude/bbr-rate-sample 436801597 (from claude/bbr-cost a22d0bf4a, claud
 4. **Time**: AR 10 help (JIT fills x0.73-0.94, jumps to x0.41, K refill x0.65; LOSS J3 jump, K refill), 18 tie, **11 cost**: the
    first picture (x1.06-1.11 on LOSS and DEEP18, JIT J1) and the exact frame (LOSS x1.11, DEEP18 x1.08). R 26 costs, C 19;
    cubic-restart and cubic-classify blew every DEEP18 visit (2.9 MB). AR beside C: within 10 % on LOSS and JIT; on DEEP18
-   AR's jumps 0.35-0.46x C's.
-5. **Verdict by the rule**: not the sample fix to carry as it stands (it costs the first picture and the exact frame, ~100 ms);
+   AR's jumps 0.35-0.46x C's. *Corrected 2026-12-11, BBR-RATE-SAMPLE-FIX (the review's M1)*: within 10 % on LOSS and JIT but
+   JIT J1's jump, AR 1.13x C (`verdict-rate-1211.txt`), as bbr-cost.md §9 says.
+5. **Verdict by the rule** (*scoped 2026-12-11, BBR-RATE-SAMPLE-FIX, the review's B1*: of this patch, 436801597, which departs
+   from the draft where the cost sits, bbr-cost.md §9 departure (4)): not the sample fix to carry as it stands (it costs the first picture and the exact frame, ~100 ms);
    it ends the blow-ups. Why the start costs: at 250 ms the release's estimate is already 1.7x the link, AR's 0.66x (derived);
    that this sizes frame 0's window is theory. Misses: first-picture and exact costs (predicted ties), DEEP18 jumps (tie).
 6. **Fixtures and limits**: `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume); the userspace relay's LOSS, DEEP18, JIT on one
@@ -38,7 +40,9 @@ a whole round trip, behind a lab switch. On the test links it never believed the
 and the floods stopped: on the lossy link no visit lost over 1 MB (16 of 40 did before), on the jittery one 1 of 20 (38 of 40
 before), and the jittery link's fills got 6-27 % faster. The price: the first picture and the lossless frame come 6-11 %
 (about 0.1 s) later, because the release's early over-guess happened to give a fresh connection a bigger first burst. So it
-is not ready to adopt as is; the next step would be keeping that fast start while measuring correctly afterwards.
+is not ready to adopt as is; *corrected 2026-12-11, BBR-RATE-SAMPLE-FIX (the review's B1)*: that "because" is **theory**, not
+checked by intervention, and the cost is this patch's, not shown to be the draft method's: the patch ignored the later
+acknowledgements of a bunch of packets sent at one instant, a second candidate cause, checked by BBR-RATE-SAMPLE-FIX; the next step would be keeping that fast start while measuring correctly afterwards.
 
 ## Theory and rule (written 2026-12-11 19:10 UTC, before any row)
 

@@ -1,9 +1,16 @@
 state: started
 started: 2026-12-11 20:20 UTC
-heartbeat: 2026-12-11 20:24 UTC
+heartbeat: 2026-12-11 20:26 UTC
 by: wjXGbiBP
-outputs: (none pushed yet) on claude/bbr-rate-sample
+outputs: claude/bbr-rate-sample 1673d111b (departures (4), (5) named, the claims scoped, m2, m3; run.mjs AR2, trace.mjs takenFirst250, verdict.py --rate2 and tests), feee47343 (AR2: the patch with `<`, three tests, lab/bbr-filter/mutants-rate2.txt); docs/queue/BBR-RATE-SAMPLE.md M1 and B1 corrected in place
 ## Resume
+2026-12-11 20:26 UTC: pushed claude/bbr-rate-sample 1673d111b, feee47343; BBR-RATE-SAMPLE.md's M1 and B1 corrected. Building AR2's server
+(/home/user/rs/srv2 at feee47343 with log.patch, CARGO_TARGET_DIR=/home/user/rs/tgt2) and the rig (/home/user/rs, AB and AR at
+436801597). `takenFirst250` counts the trace's `taken` changes (a sample equal to the last is not seen). Next: banners and
+sha256 into lab/bbr-filter/banners-rate2-1211.json, then the run: `cd /home/user/brs && BIN=/home/user/rs/tgt/release/series-server
+BIN_AR2=/home/user/rs/tgt2/release/series-server TREE=/home/user/rs/client DIR=/home/user/rs/demo-series FORMS=LOSS,DEEP18
+CELLS=J1,X ARMS=AB,AR,AR2 RUNS=5 OUT=/home/user/brs/lab/bbr-filter/rows-rate2-1211.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2
+node lab/bbr-filter/run.mjs` (a resume adds FIRST=<next round>); read by `python3 lab/bbr-filter/verdict.py <rows> --rate2 <banners>`.
 2026-12-11 20:24 UTC: the rule below committed before any row. Built in a scratch copy of the patched crate (/home/user/qp): AR2 (`<` in
 `end_acks`), 12 tests pass, mutants S1-S3 each fail one new test; the patch regenerated in /home/user/brs (not pushed yet).
 The rig building: `R=/home/user/rs A=436801597 bash lab/bbr-filter/build-rig.sh` (AB's and AR's server at 436801597).
