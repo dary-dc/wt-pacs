@@ -1,8 +1,93 @@
 state: started
 started: 2026-12-10 23:59 UTC
-heartbeat: 2026-12-10 23:59 UTC
+heartbeat: 2026-12-11 00:01 UTC
 by: YrQKkp7i
-outputs: (none yet)
+outputs: claude/frame-size-scale (from claude/ranked-deep-cause e01d4b480), nothing pushed yet
 ## Resume
 
-Claimed. Next: read the brief (docs/queue-2026-12-09.md row FRAME-SIZE-SCALE), RANKED-LEVERS and its review, docs/adr/stream-shape.md on claude/ranked-deep-cause; write the theory first.
+2026-12-11 00:01 UTC: theory and rule written below, before any row. Building in /home/user/rdc (worktree of claude/frame-size-scale):
+ingest/tools.sh, then fixtures usb_cine, dbts_b1, dbts_b_max (exact + -q8-g8) into /home/user/demo-series with the
+ingest() of scripts/demo-series.sh; servers P = d5def12b7 + log.patch, A = 83d56fb8c + log.patch (AB is A under
+--congestion bbr), each in its own CARGO_TARGET_DIR, as RANKED-LEVERS' Resume 20:41. Next: a smoke, then the counted rows
+(run.mjs with the LONG form added), rows pushed as they land.
+
+Claimed 2026-12-10 23:59 UTC.
+
+## Theory (written 2026-12-11 00:01 UTC, before any row)
+
+**The arm.** RANKED-LEVERS adopted nothing: its rule picked **AB** (a stream a frame, asks ranked above the fill, under
+`--congestion bbr`) and left the adoption to the owner (its Result item 8). This row measures AB against the release P,
+so it reads "the candidate" where the brief says "the adopted arm"; AA (P again) is the noise floor.
+
+**Every quantity counted in frames** (read in the code; P = `claude/eval-release` `d5def12b7`, A = `83d56fb8c`):
+
+| quantity | where | in frames | what it becomes as frames grow (*derived*) | a byte or time form, where theory favours one |
+| --- | --- | --- | --- | --- |
+| the memory window | `client/view/controller.js` `memoryWindow`, `nearestGroups` | 256 MiB of decoded frames, but **at least two groups** (`Math.max(2, floor(w/g))`), and the store's budget `max(budget, 2g)` | bytes while w >= 2g; past that the two-group floor overrides the 256 MiB: 16 decoded frames of a 3328x4096 10-bit frame (27.3 MB) are 436 MB | the floor in bytes: smaller groups for big frames, or one group, so the budget holds |
+| the client's ask depth | `client/transport/downloader.js` `askDepth: 4` | the first 4 frames of a want go as asks, ranked above the fill | 4 small frames (US, ~10-20 KB) are below one BDP, so the asks alone cannot fill the path; 4 large ones (~2 MB) are several BDPs, so the 4th ask waits behind 3 whole frames | asks until one BDP of bytes (cwnd), at least one frame |
+| decoders' outstanding | `perDecoder: 2` x up to 3 decoders | 6 frames handed to decode | bounded by decode time, not the link; it scales with frame work, so it is a fair unit | none |
+| the keep part's horizon | `serveKeep` | goodput x 10 s / mean frame bytes | already a time form | none |
+| W's margin (lab only, `--send-window-follows-cwnd`) | `server/src/transport/lab_levers.rs` | cwnd + 2 x the largest frame | 2 x ~2 MB = ~4 MB above cwnd, many BDPs on a 20 Mbit/s path: W stops holding anything back for large frames | cwnd + rate x a time (one RTT), not frames |
+| what the writer begins before a jump | P: one stream's credit (~6 MiB, bytes); A/AB: the run, the whole want, held only by quinn's 10 MB send window (bytes) | P ~6 MiB / frame; A the want | small frames: the whole want is begun at once (US: the series); large: ~3 frames P, ~5 A (*derived*, frame sizes read once built) | already bytes |
+| a frame's stream (A) | one uni stream a frame | 1 | the unit of priority and of abandonment | none: this is what the row asks about |
+
+**Frames in flight.** F = BDP / frame bytes, BDP = path rate x round trip. On the forms below, *derived* with the frame
+sizes to be read from the built fixtures: usb_cine (~10-20 KB a frame, guessed) F >> 1 on both; dbts_b1-q8-g8
+(~460 KB, RANKED-LEVERS) F ~ 0.2 on LOSS and ~4 on LONG; dbts_b_max-q8-g8 (~1.5-2.5 MB, guessed) F < 0.1 on LOSS and
+~1 on LONG. The setup check reads F from the server: `cwnd` at each ask (log.patch's "ask written") over the
+fixture's median frame bytes.
+
+**What a stream per frame gains or loses as F falls toward one and below** (*theory*):
+
+1. **A jump overtaking buffered bytes.** With one stream (P) the asked frame waits behind everything already written to
+   it: at the jump that is up to the stream's credit (~6 MiB), i.e. ~6 MiB / rate (2.5 s at 20 Mbit/s) regardless of
+   frame size, *but* with small frames the opening fill is often already across by the jump (US: the series is ~1 MB),
+   so there is little to wait behind. With ranked streams (A, AB) the asked frame waits only behind the packets already
+   in flight (one cwnd, ~one BDP). So **AB's gain on the jump grows with the bytes still buffered at the jump**, which
+   grows with frame size: a tie or a small gain on the US clip, the largest gain on the largest fixture.
+2. **A stale frame's tail.** When F < 1 a frame takes more than a round trip to send; a jump in the middle of one
+   leaves its tail. P must send that tail before the ask (it is on the same stream); A/AB preempt it (quinn sends the
+   highest-priority stream's data first) and leave it pending; only a stream of its own could be abandoned (a reset,
+   not built). The tail is up to one frame: ~0 on US, ~460 KB on dbts_b1 (0.18 s at 20 Mbit/s), ~2 MB on the largest
+   (~0.8 s). Predicts the same order as item 1.
+3. **Retransmit ordering** (`docs/adr/stream-shape.md` §1: quinn re-queues a lost stream behind every stream already
+   queued). With ranks, a lost packet of the asked frame is retransmitted ahead of the fill (its rank), so a large
+   asked frame under loss recovers sooner than on the shared stream, where its retransmissions are in order but behind
+   nothing either. With small frames and many streams, loss on low-ranked fill frames waits behind the ranked ones:
+   the fill's tail can be later. Predicts a possible small fill cost on US under LOSS, none on large frames.
+4. **Under `bbr`** the router's queue stays short, so fewer stale bytes have left quinn when the jump comes; this
+   helps in proportion to stale bytes, so again more on large frames.
+
+**Predictions** (AB / P, fill after the jump and the jump, each fixture x form x cell):
+
+| fixture | LOSS (F < 1 but US) | LONG (F > 1 but the largest ~1) |
+| --- | --- | --- |
+| usb_cine | fill tie (or a small cost, item 3); jump tie or helps (little buffered) | fill tie; jump tie or helps |
+| dbts_b1 | helps both (RANKED-LEVERS: fill x0.19-0.24, jump x0.09-0.12) | helps both, less than LOSS (the client's decode, ~30 Mbit/s, bounds part of it) |
+| dbts_b_max | helps both, the most of the three on the jump | helps both |
+
+The question "does it fit large frames as well as small" is answered **yes** if AB costs in no reading on any fixture;
+**no** where it costs.
+
+**Setup checks, by a reading, before the verdict** (the owner's 12-10 rule):
+
+* LONG's round trip, read from the server's `rtt_us` at the ask, is near 300 ms and LOSS's near 40 ms, plus queueing;
+  if not, the forms are not what they say and every row is void.
+* F read from the server (cwnd at the ask / median frame bytes) orders usb_cine > dbts_b1 > dbts_b_max on each form,
+  and LONG > LOSS for each fixture; the brief's "above and below one" is said per fixture from these readings.
+* P's frames written ahead of the jump are bounded near 6 MiB (bytes), AB's by the want or 10 MB: the written-ahead
+  frames fall as frames grow, in both arms (P: ~6 MiB / frame).
+* AB is under BBR: its lost bytes on LONG fall to near zero against P's (as RANKED-LEVERS read on DEEP18), or the arm
+  is not what it says.
+
+**The rule, before any row.** As RANKED-LEVERS: Williams order (`lab/order.mjs`) over P, AA, AB per fixture, form and
+cell; 5 rounds; ratio of medians of `fillMs` (the fill after the jump) and `jumpMs`, percentile bootstrap 95 %;
+floor max(5 %, 30 ms / median P, |AA / P - 1|); **helps** below 1 - floor with the interval's top under 1, **costs**
+above 1 + floor with its bottom over 1, else a **tie**; fewer than 4 kept visits: **provisional**. Timings from kept
+visits (the relay's guard), bytes from all; failed visits counted and named beside the verdict (RANKED-LEVERS-REVIEW
+M1). Cells J1 (to the last frame) and J3 (to frame 20), 300 ms after frame 0 is shown. Forms: LOSS (`run.mjs`, 20
+Mbit/s, 20 ms one way, 200 packets, Gilbert-Elliott 1 %) and **LONG** (new: 50 Mbit/s, 150 ms one way, a 300 ms queue,
+0.1 % random loss; BDP ~1.9 MB, *derived*).
+
+**Never claimed here**: a real link, a phone, hardware decode, the lab host, Firefox or Safari; the container's client
+decodes in software and bounds fills near 30 Mbit/s (RANKED-LEVERS), so LONG's 50 Mbit/s is partly client-bound.
