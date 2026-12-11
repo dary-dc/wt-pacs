@@ -137,14 +137,14 @@ client = undefined;
   if (!ok) failures.push(`?client=rust was not refused by name with nothing loaded`);
 }
 
-/** The page's own refusals, each by its words, and in their order: the series' name, the view, the window, the dialling link. */
+/** The page's own refusals, each by its words, and in their order: the series' name, the view, the data usage preset, the dialling link. */
 const ORDER = [
   [{ view: "page" }, `refused: view "page" — the view worker is the one view`],
-  [{ window: "v0", fill: "0" }, "refused: window v0 needs the fill"],
+  [{ window: "v0", fill: "0" }, "refused: on-demand and read-ahead — one data usage preset at a time"],
   [{ port: "4433" }, "refused: a dialling link without n, size, bits, lossy, fp"],
   [{ series: "a b", view: "page" }, `refused: series "a b" — one name of letters, digits, _ and -`],
   [{ view: "page", window: "v0", fill: "0" }, `refused: view "page" — the view worker is the one view`],
-  [{ window: "v0", fill: "0", port: "4433" }, "refused: window v0 needs the fill"],
+  [{ window: "v0", fill: "0", port: "4433" }, "refused: on-demand and read-ahead — one data usage preset at a time"],
 ];
 for (const [query, want] of ORDER) {
   const r = await open(query);

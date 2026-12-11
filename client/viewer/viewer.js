@@ -52,8 +52,7 @@ const hooks = levers.hooks;
 const options = levers.opts;
 let dial, preset;
 try {
-  preset = presetOf(q);
-  dial = dialChecked(headTransport);
+  ({ preset, dial } = dialChecked(headTransport));
 } catch (e) {
   refuse(e.message, hooks);
 }
@@ -254,11 +253,11 @@ function refuse(why, hooks) {
   hooks?.report({ error: why });
   throw new Error(why);
 }
-/** The link's dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
+/** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
 function dialChecked(transport) {
   // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
   if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
-  return transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null;
+  return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
 }
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
 async function dialEarly({ url, meta: m }) {
