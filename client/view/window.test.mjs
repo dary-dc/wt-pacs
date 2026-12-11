@@ -63,7 +63,7 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   };
   globalThis.postMessage = (m) => m.kind === "failed" && failed.push(m);
   await import(`../transport/downloader.js?${tag}`);
-  c = new Controller({ meta: { frameCount: n, width: 1, height: 1, lossy: { g } }, fillMode: true, size: { width: 1, height: 1, dpr: 1 }, emit() {}, paint: async () => ({}), budget });
+  c = new Controller({ meta: { frameCount: n, width: 1, height: 1, lossy: { g } }, decode: Infinity, size: { width: 1, height: 1, dpr: 1 }, emit() {}, paint: async () => ({}), budget });
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${tag}`;
   const sent = c.want();
   await downloader({ kind: "start", config: { transport, decoderWorker: "x", survival: false, decoders, groupLength: g, frameCount: n, want: sent } });

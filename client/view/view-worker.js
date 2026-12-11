@@ -48,9 +48,9 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, fillMode, keepAhead, size, lab = {} }) {
+function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, fillMode, keepAhead, paint, emit, size });
+  controller = new Controller({ meta, decode, keepMs, paint, emit, size });
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;

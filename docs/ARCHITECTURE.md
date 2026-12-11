@@ -509,7 +509,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `closed` | reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
-not answered, `start {canvas, meta, fillMode, keepAhead, size}`, `show {i}`, `exact`, `display`, `size`, `play {fps,
+not answered, `start {canvas, meta, decode, keepMs, size}` (a data usage preset's two numbers, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
 t0, source}`, `pause`, `trigger` (forwarded to both downloaders as `check`), and a lab's `tick`; **calls**, answered
 by id, `connect`, `connectExact`, `repaint`, `valueAt`, `metrics`, `strip`, `close`, and a lab's `ledger`, `cine`,
 `check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.

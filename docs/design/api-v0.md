@@ -108,11 +108,11 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 
 **Today** (read): the downloader's `cfg` starts from `{decoders, decode, perDecoder, survival, askDepth}` and `start` copies
 **every** key the page sends into it (`downloader.js` `start`); 22 keys are read. The page builds that object in `startOf`
-(`viewer.js`): `transport`, `transportFile`, `digests`, `groupLength`, `frameCount`, `levels`, `cache`, `keepAhead`, the lab's
+(`viewer.js`): `transport`, `transportFile`, `digests`, `groupLength`, `frameCount`, `levels`, `cache`, `keepAhead` (since 2026-12-11 `keepMs`, VIEW-DK-BUILD), the lab's
 `?opts` spread in, `decoder`, `firstWant`. `refuseUnstartable` checks three things (codec, group length, isolation). A
 mistyped key is copied and ignored, silently. `?opts` is already the lab's alone: the deployed host refuses it (above).
 
-The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, `?window=v0`, `?client=ts|ws|wasm`,
+The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, `?window=v0` (since 2026-12-11 `?preset=`, the two its aliases, VIEW-DK-BUILD), `?client=ts|ws|wasm`,
 `?strip=1`, `?metrics=1`, `?port` (a dialling link).
 
 **Options.**

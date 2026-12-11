@@ -22,7 +22,9 @@
 <link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>
 <link rel="preload" href="/client/decode/decoder.js" as="script" crossorigin>
 <link rel="preload" href="/client/paint/paint-worker.js" as="script" crossorigin>
+<!-- A preload added before head.js delays the opening on an HTTP/1.1 host: client/README.md §The viewer, *Opening*. -->
 <script src="/client/viewer/head.js"></script>
+<link rel="modulepreload" href="/client/view/presets.js">
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
   /* The screen's cut-out and home bar, under `viewport-fit=cover`; `--bar` is the folded bar's height (viewer.js), `--base` the bar's top. */
@@ -49,6 +51,7 @@
   #quality.failed { background: #b00; }
   #metrics { position: absolute; top: calc(2.4em + var(--top)); left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); width: fit-content; margin: 0; white-space: pre-wrap; padding: 0.2em 0.5em; background: #000a; font: 12px/1.4 ui-monospace, monospace; }
   #report { margin-left: auto; }
+  #usage select { max-width: 11em; font: inherit; }
   #ask { position: absolute; left: 50%; bottom: calc(var(--base) + 0.6em); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2em);
     padding: 0.5em 0.7em; border-radius: 3px; background: #222; color: #ddd; }
   #ask button { font: inherit; margin: 0.4em 0.4em 0 0; }
@@ -80,6 +83,8 @@
   body.tap #bar svg { width: 16px; height: 16px; }
   body.tap #bar :is(#report, #sending) { margin-left: 0; border-color: transparent; background: none; color: #aaa; font-size: 12px; }
   body.tap #sending:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+  body.tap #usage { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #aaa; font-size: 12px; }
+  body.tap #usage select { max-width: 60vw; min-height: 44px; font-size: 16px; }
   body.tap #status { order: -2; flex: 1 1 100%; color: #aaa; font-size: 12px; }
   body.tap.strip { --edge: calc(var(--base) + 8px + var(--counts, 20px)); }
   body.tap #counts { position: absolute; left: calc(0.6em + var(--left)); right: calc(2.8em + var(--right)); bottom: calc(var(--base) + 8px); background: #000a; font: 12px/20px system-ui, sans-serif; }
@@ -118,7 +123,7 @@
 <pre id="metrics" hidden></pre>
 <canvas id="strip" hidden></canvas>
 <input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice" hidden>
-<div id="bar"><a id="list" href="/" aria-label="Series list" title="Series list" hidden>←<span>&nbsp;series</span></a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="slices" d="M8 1v14M4 5l4-4 4 4M4 11l4 4 4-4"/><g class="window"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/></g></svg></button><output id="counts" hidden></output><span id="status">loading…</span><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
+<div id="bar"><a id="list" href="/" aria-label="Series list" title="Series list" hidden>←<span>&nbsp;series</span></a><button id="cine" type="button" aria-label="Cine" title="Cine">▶</button><button id="lossless" type="button" hidden>lossless</button><button id="full" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="finger" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path class="slices" d="M8 1v14M4 5l4-4 4 4M4 11l4 4 4-4"/><g class="window"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/></g></svg></button><output id="counts" hidden></output><span id="status">loading…</span><label id="usage" title="Data usage: what this device fetches ahead of you">data usage <select></select></label><button id="report" type="button" title="Save this visit's report">report ⤓</button><label id="sending" hidden><input type="checkbox"> send</label></div>
 <div id="ask" hidden>Send this visit's report to this server when you leave the page? It holds times, counts and the browser's kind: no picture,
 patient, study, name or address.<br><button id="ask-send" type="button">Send</button><button id="ask-keep" type="button">Don't send</button></div>
 <script type="module" src="/client/viewer/viewer.js"></script>

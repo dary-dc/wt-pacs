@@ -18,7 +18,7 @@ const painted = [];
 const events = [];
 const c = new Controller({
   meta: { frameCount: 2, bitsStored: 12, codec: "av1", lossy: { q: 8, g: 1, depth: 10, bitsStored: 12 }, exactSeries: "s" },
-  fillMode: true,
+  decode: Infinity,
   size: { width: 2, height: 1, dpr: 1 },
   emit: (type, e) => events.push([type, e]),
   paint: (f) => painted.push(f),

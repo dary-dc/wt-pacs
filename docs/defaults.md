@@ -160,11 +160,10 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | --- | --- | --- | --- | --- |
 | `?view` | removed 2026-12-02: the view worker is the one view; `?view=` anything but `worker` refused by name | `client/viewer/viewer.js:29` | `docs/lines/client.md` §One view; round 2's read, row VIEW-DECISION | measured |
 | `?client` | the transport file's `client`, else `ts` (`wasm` and `ws` allowed; anything else refused) | `client/viewer/head.js:34–35` | the owner, 2026-12-01 (queue of 11-30, Amendment 2): the WebSocket "selectable from the URL for comparison, off by default" | owner |
-| `?fill` | on; only `0` turns it off (refused with `?window=v0`, `viewer.js:32`) | `viewer.js:87` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
+| `?preset` | the device's *Data usage* choice, else `window`; `on-demand`, `read-ahead`, `whole-series` allowed, anything else refused; `?fill=0` and `?window=v0` its aliases, two at once refused; a keep part refused under `?delivery=level` | `client/view/presets.js`; `viewer.js` `dialChecked`, `delivered` | the owner, 2026-12-11 (VIEW-DK-BUILD): four presets, the default the window; `?fill` was DEFAULTS-FIND item 8's "an asking pattern of the product", not a lever; read-ahead's swap refused by WINDOW-V0-SWAP's rule, a far jump ×3.51 later on LTE (`client/evidence/ask-model.md` §12.14) | owner |
 | `?overlay` | off; only `1` turns it on | `viewer.js:147` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | `?series` | absent: the host's one series (`/series/metadata`); `?series=<id>` opens one of several, an id of letters, digits, `_` and `-`, else refused; with several configured, `/` is their list | `client/viewer/head.js:7–11`; `viewer.js:21`; `deploy/nginx/wt-pacs.conf.template:47–51` | the owner, 2026-12-03 (queue of 11-30, Amendment 7): a host of several series opens on its list | owner |
 | `?delivery` | `view` (`exact` and `level` allowed, anything else refused); `level` falls back to `exact` where the frame shrinks by under 2 onto the canvas | `viewer.js:44`, `:68`; `client/viewer/pair.js:41`, `:44–51` | the owner, 2026-12-01 (Amendments 2 and 3): the AV1 view first stays the default until a measurement says otherwise; PREVIEW-RUN times the three | owner |
-| `?window` | today's window; `v0` keeps ahead, off, refused with `?fill=0` and under `?delivery=level` | `viewer.js:31–32`, `:69` | WINDOW-V0-SWAP: its pre-registered rule refused the swap, a far jump ×3.51 later on LTE (`client/evidence/ask-model.md` §12.14) | measured |
 | `?metrics` | off; `1` shows the live panel, read every 1 000 ms | `viewer.js:219`, `:222` | the owner, 2026-11-30 (Amendment 1): live metrics for the demo, beside the report; **harmless**: a display | owner |
 | exact re-ask | one re-ask of a lost exact ask, after 1 000 ms | `client/view/controller.js:9` | PR 463 (PR 378's port), the owner's yes of Amendment 1; 1 000 ms **untested** | owner |
 | cache in memory | 256 MiB where OPFS refuses | `client/transport/cache.js:5` | **derived**: the decoded window's 256 MiB (`VIEW_MEMORY`) | none |
@@ -206,7 +205,7 @@ phone. The decoder count's phone value waits on cell 1 on a second phone (`docs/
 stays derived until a second phone runs cell 1"); the view was chosen on one phone and one laptop: round 2
 (2026-12-01) picked the view worker for both (`claude/phone-run-2:docs/phone-rows/round-2.md`), the one view by
 decision (built by PR 466). `?fill`: the owner, 2026-12-01, a small series fills whole and a large one uses the
-scroll window, whose v0 is built behind `?window=v0`, off, its swap refused (`client/evidence/ask-model.md` §12).
+scroll window, whose v0 is built as the read-ahead preset (`?window=v0`), off by default, its swap refused (`client/evidence/ask-model.md` §12).
 
 ## What this table finds
 

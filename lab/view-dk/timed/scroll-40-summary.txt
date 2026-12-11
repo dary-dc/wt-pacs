@@ -1,0 +1,12 @@
+
+dbts_b1-q8-g1 LTE S: 21 visits, 21 kept (0 void, 0 errors)
+  fillMs     P 2074 (n 7) | AA 2070 x0.998 [0.99-1.01] tie | N 2070 x0.998 [0.99-1.00] tie | tolerance ±5.0 %
+  firstShown P 1251 (n 7) | AA 1263 x1.009 [0.98-1.04] tie | N 1326 x1.060 [1.04-1.10] WORSE | tolerance ±5.0 %
+  packets    P 16461 (n 7) | AA 16462 x1.000 [1.00-1.00] | N 16463 x1.000 [1.00-1.00] | tolerance ±5.0 %
+  forwardMs  P 12259 (n 7) | AA 11903 x0.971 [0.90-1.10] tie | N 11347 x0.926 [0.87-1.04] BETTER | tolerance ±5.0 %
+  backMs     P 3717 (n 7) | AA 4123 x1.109 [0.92-1.14] tie | N 3823 x1.029 [0.88-1.07] tie | tolerance ±10.9 %
+  forwardOver100 P 31 (n 7) | AA 31 x1.000 [0.94-1.03] tie | N 27 x0.871 [0.84-0.93] tie | tolerance ±96.8 %
+  backOver100 P 0 (n 7) | AA 2 xInfinity [NaN-NaN] tie | N 0 xNaN [Infinity-NaN] tie | tolerance ±Infinity %
+  stepMedian P 81 (n 7) | AA 91 x1.124 [0.90-1.20] tie | N 80 x0.994 [0.86-1.08] tie | tolerance ±37.3 %
+  stepP90    P 412 (n 7) | AA 404 x0.981 [0.88-1.11] tie | N 409 x0.993 [0.96-1.12] tie | tolerance ±7.3 %
+  aheadMedian P 0 (n 7) | AA 0 xNaN [NaN-NaN] tie | N 0 xNaN [NaN-NaN] tie | tolerance ±NaN %

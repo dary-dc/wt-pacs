@@ -64,7 +64,7 @@ export function rowsOf(ids, metas, port) {
 /** What the viewer loads before its first picture, its decoders' apart: fetched while the list is read, so a first visit's click finds it cached. docs/client/evidence/list-preload.md */
 const VIEWER_CODE = [
   "viewer/head.js", "viewer/viewer.js", "viewer/fullscreen.js", "viewer/pair.js", "viewer/dial-link.js", "viewer/screen.js", "viewer/slider.js", "viewer/touch.js", "viewer/visit-report.js",
-  "view/view.js", "view/view-worker.js", "view/controller.js", "view/store.js", "view/clock.js",
+  "view/view.js", "view/view-worker.js", "view/controller.js", "view/presets.js", "view/store.js", "view/clock.js",
   "transport/consumer.js", "transport/downloader.js", "transport/cache.js", "transport/ts/dist/session.js",
   "decode/decoder.js", "decode/frame-buffer.js", "decode/xxh3.js", "decode/depth-cut.js", "decode/wasm-glue.js", "decode/wasm/build/manifest.sha256",
   "paint/paint-worker.js", "paint/settle.js", "paint/voi.js",

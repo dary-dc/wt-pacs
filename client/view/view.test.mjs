@@ -26,7 +26,7 @@ globalThis.crossOriginIsolated = true;
 function rig() {
   made.length = 0;
   const events = [];
-  const view = new View(View.boot(), canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: (type, e) => events.push([type, e]) });
+  const view = new View(View.boot(), canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: (type, e) => events.push([type, e]) });
   return { view, worker: made[0], events, failures: () => events.filter(([t]) => t === "failed").map(([, e]) => `${e.scope}: ${e.reason}`) };
 }
 
@@ -127,7 +127,7 @@ test("a downloader dialled before the view is the one joined", async () => {
   await new Promise((r) => setTimeout(r));
   assert.deepEqual(downloader().sent.map((m) => m.kind), ["link", "start", "dial"]);
   const booted = View.boot();
-  const view = new View(booted, canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: () => {} });
+  const view = new View(booted, canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: () => {} });
   view.connect("https://x.invalid/id/61", "", {}, 0, dialled);
   assert.equal(made.filter((w) => /downloader/.test(w.url)).length, 1);
   const connect = booted.sent.find((m) => m.kind === "connect");
@@ -148,7 +148,7 @@ test("an unstartable config makes no Worker", () => {
 test("the booted view worker is the one started", () => {
   made.length = 0;
   const booted = View.boot();
-  new View(booted, canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: () => {} });
+  new View(booted, canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: () => {} });
   assert.equal(made.length, 1);
   assert.equal(booted.sent[0].kind, "start");
 });
@@ -200,7 +200,7 @@ test("a booted view worker that did not load is said", () => {
   const booted = View.boot();
   booted.onerror({ message: "" });
   const events = [];
-  new View(booted, canvas, { meta: { frameCount: 3 }, fillMode: true, size: {}, emit: (type, e) => events.push(`${type} ${e.scope}: ${e.reason}`) });
+  new View(booted, canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: (type, e) => events.push(`${type} ${e.scope}: ${e.reason}`) });
   assert.deepEqual(events, ["failed worker: the view worker did not start: its script did not load"]);
   assert.equal(booted.terminated, true);
 });
