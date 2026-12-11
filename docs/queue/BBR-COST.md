@@ -36,3 +36,13 @@ must throw away: on the simulated lossy link about half the sessions lost 4 to 2
 not slow it down, which is also why it crowds out other traffic on a shallow queue. The cheapest fix keeps BBR's good side
 (it shrugs off random radio loss) and caps its window by what the link actually delivered in the last ten round trips; the
 server already measures that. It is a theory until a run logs the estimate and switches the cap on and off.
+
+*Corrected 2026-12-11, BBR-COST-FIX (by `docs/queue/BBR-COST-REVIEW.md` §Findings; the text above kept)*: item 1's window
+ranges are AB's and PB's; a visit is classed by bytes lost or overflow, not its end window (M1). Item 2's "loss never shrinks
+it": loss holds the effective window to what is in flight through quinn's recovery window; it never shrinks `cwnd` or the
+estimate (m1). Item 4's recommendation is withdrawn: the rate cap is the bound built and retired in October
+(`transport-conclusions.md` §1 *A bounded BBR, retired*: kept BBR's fill on loss, collapsed on ±20 ms jitter, 79.9 s), and
+on LOSS it binds every calm visit (B1); the ranking is now provisional: quinn's filter fixed, then a Cubic that skips the cut
+on a loss classed random, then the cap at g = 2 only beside a jitter cell. In the plain words, "Loss does not slow it down"
+reads "loss holds it back only until a round passes without loss", and "the cheapest fix" is the one already tried and
+retired. `claude/bbr-cost` `cfe3acf7a`.
