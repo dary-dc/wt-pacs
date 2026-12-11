@@ -224,6 +224,7 @@ queues and loss responses, never fill times.
 | 5G sub-6 | `delay 13ms rate 300mbit limit 7500 loss 0.01%` | Fezeu (shared rate), the ITU target; loss a pick |
 | 5G mmWave | `delay 28ms rate 1400mbit limit 6000 loss 0.01%`, dropping to `rate 167mbit` for 2 s every 16 s | Narayanan (rate, RTT, loss, handoffs) |
 
+The forms the lab host's egress offers, capped under its path, are [`../design/lab-host.md`](../design/lab-host.md) §10 (2026-12-10).
 `limit` is in packets of 1 500 B (rate × queue ÷ 12 000 bits). netem's `loss` is independent; `loss gemodel` gives
 bursts where a row needs them.
 
