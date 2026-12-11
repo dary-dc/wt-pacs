@@ -405,6 +405,53 @@ at 600 changes; no host, no phone, no real link; one visit (AB LOSS X round 4, v
 (*added 2026-12-11, BBR-FILTER-FIX-REVIEW n2*: harmless here, its first connection read); the bandwidth estimate read from quinn's `Debug` text, since the type keeps
 it private.
 
+## 8 · The release's 240 000 B start against 12 000 and 38 400 B (2026-12-11, BBR-FILTER-FIX-FIX)
+
+*Queue row BBR-FILTER-FIX-FIX (the owner, 12-11 17:00: "an initial-window arm too"): the rule committed before any row
+(`docs/queue/BBR-FILTER-FIX-FIX.md` on `claude/work-ledger` `50406d4fb`, 18:02:04 UTC; first counted row 18:07), 240 visits on
+the relay, `lab/bbr-filter/` (rows `rows-iw-1211.jsonl`, the rule's reading `verdict-iw-1211.txt`, the servers' banners
+`banners-iw-1211.txt`). Nothing adopted: the default is the owner's.*
+
+**The question.** Since `bbr` became the release's default, a fresh connection starts at quinn's BBR window, 200 × 1 200 =
+**240 000 B** (**source**, quinn-proto 0.11.19 `congestion/bbr/mod.rs`, `const K_MAX_INITIAL_CONGESTION_WINDOW: u64 = 200;`),
+not the 12 000 B of quinn's Cubic the release ran before. Arms, one binary, all `--congestion bbr`: AB the release, AA the
+release again, I12 and I38 with `--initial-window-bytes` 12 000 and 38 400; LOSS, DEEP18, JIT; J1, J3, K, X; 5 rounds.
+
+**Theory first (written before the rows).** quinn paces any window at 1.25 × window per srtt (`connection/pacing.rs`), so the
+240 000 B first flight fills a 200-packet queue at 20 Mbit/s to about 133 packets at LOSS's RTT and 67 at JIT's (*derived*):
+it overflows nothing by itself. In STARTUP the window doubles a round (`calculate_cwnd`), so a smaller start delays frame 0
+(467 835 B, read from the bundle) by the rounds it needs to pass the path's BDP: predicted I12 +90 / +100 / +250 ms (LOSS /
+DEEP18 / JIT), a cost; I38 +40 / +50 / +120 ms, a tie; everything else a tie; blown visits neither fewer nor more.
+
+**Measured.** The firm differences hold: banners `initial_window=12000`, `=38400` and none; every visit's first window within
+[W0, 2 W0] (AB, AA 241 065-241 066 B; I12 12 135-13 066; I38 39 465-39 466). 0 errors; 31 of 240 visits voided by the relay's
+timing guard (timings from kept visits only).
+* **The first picture costs under both smaller starts**: I12 costs in 9 of its 12 readings (JIT ×1.16-1.20, LOSS ×1.06-1.11,
+  DEEP18 ×1.06), I38 in 11 of 12 (×1.07-1.15), the rest ties; pooled medians, kept visits: AB 1 408 / 1 550 / 2 617 ms, I12
+  +110 / +87 / +462 ms, I38 +194 / +173 / +272 ms. **Misses**: I38 was predicted a tie and costs; I12 on JIT costs about twice
+  the prediction; I38 slower than I12 on LOSS and DEEP18 is unexplained (*not read*: the extra rounds' cause, the client's
+  delayed acknowledgements a candidate, *theory*).
+* **The exact frame costs under I12** (×1.20-1.39 on every form, I38 ×1.09-1.27 on DEEP18 and JIT), which the theory did not
+  predict. *Derived, after the rows*: the exact series has its own connection, quiet until the ask, and starts its ~2.15 MB
+  HTJ2K frame (the bundle's median) from W0 too, so it pays the same extra rounds.
+* **The fill**: I12 costs on JIT J3, K and X (×1.07-1.16), I38 on LOSS X (×1.09); the other 44 fill, jump and refill readings of the two arms tie.
+* **The wire: no difference.** Blown visits (lost > 1 MB) LOSS AB 10, AA 8, I12 6, I38 11 of 20; DEEP18 0, 0, 0, 1; JIT 15, 17,
+  15, 16; every one-sided Fisher p ≥ 0.20, neither fewer nor more. Median lost bytes swing with the A/A arm (LOSS AB 3.45 MB,
+  AA 0.16 MB), so they decide nothing here. JIT's first loss came later under I12 (median 1.72 s) and I38 (1.48 s) than under
+  AB and AA (1.16, 1.12 s): no arm's first flight overflowed.
+
+**Verdict by the rule: the 240 000 B start costs nothing measured here.** No smaller start helps in any of its 39 readings or
+has fewer blown visits on any form; both cost the first picture (pooled, 90-460 ms) and the exact frame, and leave the blow-ups as they
+are: the bytes lost come from the estimate (§2, §7), not from the start. How it serves the value statement: the release's
+`bbr` start is the one that gives the fastest first picture and exact frame on these links; lowering it would cost the reader
+time and save no bytes. `--initial-window-bytes` stays as it is (unset under `bbr`); the default is the owner's.
+
+**Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser on
+CPUs 0-2, the relay on 3); 5 rounds, 3-5 kept visits a reading (several provisional, each named in `verdict-iw-1211.txt`); the
+`telemetry` build in every arm; the first picture's clock from the page's navigation (page, handshake and decode included,
+the same in every arm); a real path's queue, a phone's radio and the lab host not tested: a 240 000 B first flight into a
+queue shallower than 133 packets at 20 Mbit/s would overflow (*derived*, untested).
+
 ## Fixtures and limits
 
 `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8) in every row read; the userspace relay's LOSS, DEEP18

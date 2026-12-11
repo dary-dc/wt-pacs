@@ -58,6 +58,9 @@ One line each; the document holds the reasons and numbers.
   run void by its rule, no fewer blow-ups (**measured**, relay, one volume): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §7.
   *Corrected 2026-12-11, BBR-FILTER-FIX-FIX (review M2)*: the new maxima are measured; that they restart the window and are the
   whole cause is **theory** (the trace logs no round and no app-limited flag; two alternatives named in §7).
+  *Added 2026-12-11, BBR-FILTER-FIX-FIX*: the release's `bbr` start, 240 000 B, against 12 000 and 38 400 B: neither smaller start
+  helps anywhere or blows up fewer visits; both cost the first picture (90-460 ms) and the exact frame (**measured**, relay, one
+  volume, 240 visits): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §8.
 * Initial window quinn's 12 000 B (*corrected 2026-12-11, BBR-FILTER-FIX-FIX*: Cubic's; under the release's `bbr` it is quinn's
   BBR start, 200 × 1 200 = 240 000 B, **source**; measured against 12 000 and 38 400 B in `bbr-cost.md` §8); flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is
