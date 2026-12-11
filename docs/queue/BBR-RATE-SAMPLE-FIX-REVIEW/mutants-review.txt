@@ -1,0 +1,7 @@
+S1 <= in end_acks (AR) |     congestion::bbr::bw_estimation::delivery_rate::a_later_frame_of_a_shared_instant_makes_a_sample test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.07s 
+S2 in_flight not synced |     congestion::bbr::bw_estimation::delivery_rate::a_flight_emptied_by_a_loss_restarts_the_interval test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.07s 
+S3 app_limited dropped on delivery path |     congestion::bbr::bw_estimation::delivery_rate::an_app_limited_sample_is_not_offered test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.07s 
+V2 every send its own state | test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+V3 newest by >=  | test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+V4 in_flight restart check off |     congestion::bbr::bw_estimation::delivery_rate::a_flight_emptied_by_a_loss_restarts_the_interval     congestion::bbr::bw_estimation::delivery_rate::an_interval_under_min_rtt_makes_no_sample test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.07s 
+V1 sends never popped |     congestion::bbr::bw_estimation::delivery_rate::compressed_acks_make_no_reading_above_the_link test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.07s 
