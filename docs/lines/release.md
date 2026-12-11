@@ -85,6 +85,10 @@ small enough that every open item has an owner and a next step.
   and they pay together. W (send window at cwnd) costs under bursty loss and on top of `bbr`. Ranked arms alone failed 7
   of 120 visits on the lossy forms ("did not decode"), cause unread. CLEAN and DEEP103 are client-bound here: all ties.
   [`../adr/stream-shape.md`](../adr/stream-shape.md) §The levers after a jump.
+  **DECODE-FAIL-RANKED (2026-12-11): the ranked-only failure is a client bug**, fixed on `claude/decode-fail-ranked`
+  (from `claude/frame-size-scale`): a jump's ask forgot the ended fill's frames still on the wire, and with ranked streams
+  a later frame of the same group could already be in hand, so it failed. The record is now kept while a later frame of
+  its group waits on it. [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
 ## Open (ordered)
 
 1. The owner decides the inventory's proposed actions (merge, keep, archive, delete, close).
