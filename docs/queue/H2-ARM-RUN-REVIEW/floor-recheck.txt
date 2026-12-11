@@ -1,0 +1,90 @@
+read-clean-40.json run 1 clean-40 K0 H bbr÷cubic: +0.004 [-0.013, +0.036]  h2_read m 0.407 tie          | S A/A m 0.02 not decided
+read-clean-40.json run 1 clean-40 K1 H bbr÷cubic: +0.227 [-0.207, +0.439]  h2_read m 0.407 not decided  | S A/A m 0.089 not decided
+read-clean-40.json run 1 clean-40 K1 W bbr÷cubic: -0.392 [-0.488, -0.160]  h2_read m 0.407 not decided  | S A/A m 0.089 better
+read-clean-40.json run 1 clean-40 K2 last H bbr÷cubic: +0.160 [-0.008, +0.246]  h2_read m 0.407 tie          | S A/A m 0.047 not decided
+read-clean-40.json run 1 clean-40 K2 last W bbr÷cubic: -0.114 [-0.357, -0.007]  h2_read m 0.407 tie          | S A/A m 0.047 not decided
+read-clean-40.json run 1 clean-40 K2 stall H bbr÷cubic: -0.735 [-1.000, -0.668]  h2_read m 0.407 better       | S A/A m 0.202 better
+read-clean-40.json run 1 clean-40 K3 H bbr÷cubic: +0.064 [+0.023, +0.076]  h2_read m 0.407 tie          | S A/A m 0.02 worse
+read-clean-40.json run 1 clean-40 K3 W bbr÷cubic: -0.049 [-0.078, -0.025]  h2_read m 0.407 tie          | S A/A m 0.02 better
+read-clean-40.json run 1 clean-40 K3 frame 0 H bbr÷cubic: +0.056 [-0.053, +0.129]  h2_read m 0.407 tie          | S A/A m 0.039 not decided
+read-clean-40.json run 1 clean-40 K3 frame 0 W bbr÷cubic: -0.313 [-0.360, -0.237]  h2_read m 0.407 tie          | S A/A m 0.039 better
+read-clean-40.json run 2 clean-40 K0 H bbr÷cubic: -0.015 [-0.084, +0.036]  h2_read m 0.225 tie          | S A/A m 0.085 tie
+read-clean-40.json run 2 clean-40 K1 H bbr÷cubic: +0.191 [-0.036, +0.268]  h2_read m 0.225 not decided  | S A/A m 0.036 not decided
+read-clean-40.json run 2 clean-40 K1 W bbr÷cubic: -0.485 [-0.553, -0.450]  h2_read m 0.225 better       | S A/A m 0.036 better
+read-clean-40.json run 2 clean-40 K2 last H bbr÷cubic: +0.126 [+0.081, +0.171]  h2_read m 0.225 tie          | S A/A m 0.053 worse
+read-clean-40.json run 2 clean-40 K2 last W bbr÷cubic: -0.349 [-0.391, -0.264]  h2_read m 0.225 better       | S A/A m 0.053 better
+read-clean-40.json run 2 clean-40 K2 stall H bbr÷cubic: -1.000 [-1.000, -0.762]  h2_read m 0.225 better       | S A/A m 0.206 better
+read-clean-40.json run 2 clean-40 K3 H bbr÷cubic: +0.045 [+0.028, +0.080]  h2_read m 0.225 tie          | S A/A m 0.024 worse
+read-clean-40.json run 2 clean-40 K3 W bbr÷cubic: -0.032 [-0.053, -0.000]  h2_read m 0.225 tie          | S A/A m 0.024 not decided
+read-clean-40.json run 2 clean-40 K3 frame 0 H bbr÷cubic: +0.062 [-0.011, +0.182]  h2_read m 0.225 tie          | S A/A m 0.034 not decided
+read-clean-40.json run 2 clean-40 K3 frame 0 W bbr÷cubic: -0.149 [-0.305, +0.012]  h2_read m 0.225 not decided  | S A/A m 0.034 not decided
+read-clean-40.json run 2 far-40 K0 H bbr÷cubic: +0.024 [-0.002, +0.079]  h2_read m 0.038 not decided  | S A/A m 0.067 not decided
+read-clean-40.json run 2 far-40 K1 H bbr÷cubic: +0.244 [+0.187, +0.290]  h2_read m 0.038 worse        | S A/A m 0.038 worse
+read-clean-40.json run 2 far-40 K1 W bbr÷cubic: -0.605 [-0.625, -0.586]  h2_read m 0.038 better       | S A/A m 0.038 better
+read-clean-40.json run 2 far-40 K2 last H bbr÷cubic: +0.211 [-0.156, +0.253]  h2_read m 0.038 not decided  | S A/A m 0.035 not decided
+read-clean-40.json run 2 far-40 K2 last W bbr÷cubic: -0.412 [-0.515, -0.361]  h2_read m 0.038 better       | S A/A m 0.035 better
+read-clean-40.json run 2 far-40 K2 stall H bbr÷cubic: -0.919 [-1.000, -0.796]  h2_read m 0.038 better       | S A/A m 0.133 better
+held over the runs (read-clean-40.json):
+    clean-40 K0 H bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+    clean-40 K1 W bbr÷cubic: h2_read not decided | §8.1.1's floor better   <- differs
+    clean-40 K2 last H bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+    clean-40 K2 stall H bbr÷cubic: h2_read better | §8.1.1's floor better
+    clean-40 K3 H bbr÷cubic: h2_read tie | §8.1.1's floor worse   <- differs
+    clean-40 K3 W bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+    clean-40 K3 frame 0 H bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+read-far-40.json run 1 far-40 K0 H bbr÷cubic: -0.001 [-0.017, +0.069]  h2_read m 0.020 not decided  | S A/A m 0.06 not decided
+read-far-40.json run 1 far-40 K1 H bbr÷cubic: +0.287 [+0.230, +0.304]  h2_read m 0.020 worse        | S A/A m 0.02 worse
+read-far-40.json run 1 far-40 K1 W bbr÷cubic: -0.371 [-0.554, -0.356]  h2_read m 0.020 better       | S A/A m 0.02 better
+read-far-40.json run 1 far-40 K2 last H bbr÷cubic: +0.246 [-0.481, +0.294]  h2_read m 0.020 not decided  | S A/A m 1.731 tie
+read-far-40.json run 1 far-40 K2 last W bbr÷cubic: -0.329 [-0.652, +0.036]  h2_read m 0.020 not decided  | S A/A m 1.731 tie
+read-far-40.json run 1 far-40 K2 stall H bbr÷cubic: -0.880 [-1.000, -0.838]  h2_read m 0.020 better       | S A/A m 0.952 not decided
+read-far-40.json run 2 clean-40 K0 H bbr÷cubic: -0.015 [-0.084, +0.036]  h2_read m 0.225 tie          | S A/A m 0.085 tie
+read-far-40.json run 2 clean-40 K1 H bbr÷cubic: +0.191 [-0.036, +0.268]  h2_read m 0.225 not decided  | S A/A m 0.036 not decided
+read-far-40.json run 2 clean-40 K1 W bbr÷cubic: -0.485 [-0.553, -0.450]  h2_read m 0.225 better       | S A/A m 0.036 better
+read-far-40.json run 2 clean-40 K2 last H bbr÷cubic: +0.126 [+0.081, +0.171]  h2_read m 0.225 tie          | S A/A m 0.053 worse
+read-far-40.json run 2 clean-40 K2 last W bbr÷cubic: -0.349 [-0.391, -0.264]  h2_read m 0.225 better       | S A/A m 0.053 better
+read-far-40.json run 2 clean-40 K2 stall H bbr÷cubic: -1.000 [-1.000, -0.762]  h2_read m 0.225 better       | S A/A m 0.206 better
+read-far-40.json run 2 clean-40 K3 H bbr÷cubic: +0.045 [+0.028, +0.080]  h2_read m 0.225 tie          | S A/A m 0.024 worse
+read-far-40.json run 2 clean-40 K3 W bbr÷cubic: -0.032 [-0.053, -0.000]  h2_read m 0.225 tie          | S A/A m 0.024 not decided
+read-far-40.json run 2 clean-40 K3 frame 0 H bbr÷cubic: +0.062 [-0.011, +0.182]  h2_read m 0.225 tie          | S A/A m 0.034 not decided
+read-far-40.json run 2 clean-40 K3 frame 0 W bbr÷cubic: -0.149 [-0.305, +0.012]  h2_read m 0.225 not decided  | S A/A m 0.034 not decided
+read-far-40.json run 2 far-40 K0 H bbr÷cubic: +0.024 [-0.002, +0.079]  h2_read m 0.038 not decided  | S A/A m 0.067 not decided
+read-far-40.json run 2 far-40 K1 H bbr÷cubic: +0.244 [+0.187, +0.290]  h2_read m 0.038 worse        | S A/A m 0.038 worse
+read-far-40.json run 2 far-40 K1 W bbr÷cubic: -0.605 [-0.625, -0.586]  h2_read m 0.038 better       | S A/A m 0.038 better
+read-far-40.json run 2 far-40 K2 last H bbr÷cubic: +0.211 [-0.156, +0.253]  h2_read m 0.038 not decided  | S A/A m 0.035 not decided
+read-far-40.json run 2 far-40 K2 last W bbr÷cubic: -0.412 [-0.515, -0.361]  h2_read m 0.038 better       | S A/A m 0.035 better
+read-far-40.json run 2 far-40 K2 stall H bbr÷cubic: -0.919 [-1.000, -0.796]  h2_read m 0.038 better       | S A/A m 0.133 better
+held over the runs (read-far-40.json):
+    far-40 K1 H bbr÷cubic: h2_read worse | §8.1.1's floor worse
+    far-40 K1 W bbr÷cubic: h2_read better | §8.1.1's floor better
+    far-40 K2 stall H bbr÷cubic: h2_read better | §8.1.1's floor not decided   <- differs
+read-group-b.json run 1 loss1-40 K0 H bbr÷cubic: +0.001 [-0.176, +0.034]  h2_read m 1.537 tie          | S A/A m 0.18 tie
+read-group-b.json run 1 loss1-40 K1 H bbr÷cubic: +0.199 [-0.625, +1.480]  h2_read m 1.537 tie          | S A/A m 1.146 not decided
+read-group-b.json run 1 loss1-40 K1 W bbr÷cubic: -0.379 [-0.746, -0.044]  h2_read m 1.537 tie          | S A/A m 1.146 tie
+read-group-b.json run 1 loss1-40 K2 last H bbr÷cubic: +0.211 [-0.716, +7.146]  h2_read m 1.537 not decided  | S A/A m 0.864 not decided
+read-group-b.json run 1 loss1-40 K2 last W bbr÷cubic: -0.636 [-0.935, +0.172]  h2_read m 1.537 tie          | S A/A m 0.864 not decided
+read-group-b.json run 1 loss1-40 K2 stall H bbr÷cubic: -0.497 [-0.832, +3.663]  h2_read m 1.537 not decided  | S A/A m 1.069 not decided
+read-group-b.json run 1 loss3-40 K0 H bbr÷cubic: +0.013 [-0.226, +0.162]  h2_read m 0.531 tie          | S A/A m 0.02 not decided
+read-group-b.json run 1 loss3-40 K1 H bbr÷cubic: -0.450 [-0.878, +1.060]  h2_read m 0.531 not decided  | S A/A m 0.722 not decided
+read-group-b.json run 1 loss3-40 K1 W bbr÷cubic: -0.859 [-0.940, -0.184]  h2_read m 0.531 not decided  | S A/A m 0.722 not decided
+read-group-b.json run 1 loss3-40 K2 last H bbr÷cubic: -0.820 [-0.880, -0.359]  h2_read m 0.531 not decided  | S A/A m 0.586 not decided
+read-group-b.json run 1 loss3-40 K2 last W bbr÷cubic: -0.859 [-0.950, -0.608]  h2_read m 0.531 better       | S A/A m 0.586 better
+read-group-b.json run 1 loss3-40 K2 stall H bbr÷cubic: -0.890 [-0.934, -0.557]  h2_read m 0.531 better       | S A/A m 0.627 not decided
+read-group-b.json run 2 loss1-40 K0 H bbr÷cubic: -0.001 [-0.136, +0.066]  h2_read m 2.045 tie          | S A/A m 0.024 not decided
+read-group-b.json run 2 loss1-40 K1 H bbr÷cubic: -0.460 [-0.855, +1.130]  h2_read m 2.045 tie          | S A/A m 2.414 tie
+read-group-b.json run 2 loss1-40 K1 W bbr÷cubic: -0.630 [-0.847, +0.294]  h2_read m 2.045 tie          | S A/A m 2.414 tie
+read-group-b.json run 2 loss1-40 K2 last H bbr÷cubic: -0.443 [-0.906, +1.082]  h2_read m 2.045 tie          | S A/A m 1.207 tie
+read-group-b.json run 2 loss1-40 K2 last W bbr÷cubic: -0.614 [-0.933, +1.750]  h2_read m 2.045 tie          | S A/A m 1.207 not decided
+read-group-b.json run 2 loss1-40 K2 stall H bbr÷cubic: -0.874 [-0.974, -0.008]  h2_read m 2.045 tie          | S A/A m 4.122 tie
+read-group-b.json run 2 loss3-40 K0 H bbr÷cubic: +0.001 [-0.424, +0.480]  h2_read m 1.356 tie          | S A/A m 0.325 not decided
+read-group-b.json run 2 loss3-40 K1 H bbr÷cubic: -0.657 [-0.757, +0.131]  h2_read m 1.356 tie          | S A/A m 1.828 tie
+read-group-b.json run 2 loss3-40 K1 W bbr÷cubic: -0.783 [-0.887, -0.560]  h2_read m 1.356 tie          | S A/A m 1.828 tie
+read-group-b.json run 2 loss3-40 K2 last H bbr÷cubic: -0.883 [-0.975, -0.686]  h2_read m 1.356 tie          | S A/A m 1.145 tie
+read-group-b.json run 2 loss3-40 K2 last W bbr÷cubic: -0.936 [-0.994, -0.853]  h2_read m 1.356 tie          | S A/A m 1.145 tie
+read-group-b.json run 2 loss3-40 K2 stall H bbr÷cubic: -0.928 [-0.987, -0.805]  h2_read m 1.356 tie          | S A/A m 1.375 tie
+held over the runs (read-group-b.json):
+    loss1-40 K0 H bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+    loss1-40 K1 H bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+    loss1-40 K1 W bbr÷cubic: h2_read tie | §8.1.1's floor tie
+    loss1-40 K2 last W bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs
+    loss3-40 K0 H bbr÷cubic: h2_read tie | §8.1.1's floor not decided   <- differs

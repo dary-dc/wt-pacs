@@ -1,0 +1,187 @@
+### 2057-h2r-a1d
+SC1 access log (segment, peer, protocol, TLS):
+    ('clean-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 504
+    ('clean-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 1277
+    ('clean-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 1351
+    ('outside', 'other', 'HTTP/1.1', 'TLSv1.3') 16
+    ('outside', 'other', 'HTTP/2.0', 'TLSv1.3') 5
+    ('outside', 'runner', 'HTTP/1.1', 'TLSv1.3') 141
+    ('outside', 'runner', 'HTTP/2.0', 'TLSv1.3') 307
+    ('outside', 'runner', 'HTTP/3.0', 'TLSv1.3') 353
+SC3 runner sockets' cc by block (samples):
+    ('clean-40', 0, 'cubic') {'cubic': 87} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 1, 'bbr') {'bbr': 87} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('clean-40', 2, 'stock') {'cubic': 85} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 3, 'stock') {'cubic': 78} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 4, 'bbr') {'bbr': 70} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('clean-40', 5, 'cubic') {'cubic': 77} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+SC4 seg-0-clean-40-qdisc.txt: netem '7a71:1 limit 667 rate 40Mbit' dropped 262619 of 2139321 = 12.28 %
+SC6 h2Session 6291456 15728640 tcpRmem '4096\t131072\t33554432' rmemMax 1048576
+SC4 K3 bbr H: median 8156 ms, 33.6 Mbit/s (n 8)
+SC4 K3 bbr S: median 7992 ms, 34.3 Mbit/s (n 9)
+SC4 K3 bbr W: median 7633 ms, 35.9 Mbit/s (n 8)
+SC4 K3 cubic H: median 7657 ms, 35.8 Mbit/s (n 9)
+SC4 K3 cubic S: median 7933 ms, 34.6 Mbit/s (n 9)
+SC4 K3 cubic W: median 8000 ms, 34.3 Mbit/s (n 10)
+    root qdisc fq
+    W wt-pacs-server [--bind <addr> --websocket] running
+    W quinn 0.11.11
+    kernel net.ipv4.tcp_congestion_control cubic
+    kernel net.ipv4.tcp_slow_start_after_idle 1
+    kernel net.ipv4.tcp_wmem 4096	16384	4194304
+    kernel net.core.default_qdisc fq
+    kernel net.ipv4.tcp_no_ssthresh_metrics_save 1
+    kernel net.ipv4.tcp_available_congestion_control reno cubic bbr
+    S first flight 3819 B (TLS 1.3 over TCP, record headers included)
+### 1305-h2r-a1b
+SC1 access log (segment, peer, protocol, TLS):
+    ('clean-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 445
+    ('clean-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 1108
+    ('clean-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 1190
+    ('far-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 189
+    ('far-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 430
+    ('far-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 436
+    ('outside', 'other', 'HTTP/2.0', 'TLSv1.3') 5
+    ('outside', 'runner', 'HTTP/1.1', 'TLSv1.3') 130
+    ('outside', 'runner', 'HTTP/2.0', 'TLSv1.3') 317
+    ('outside', 'runner', 'HTTP/3.0', 'TLSv1.3') 344
+SC3 runner sockets' cc by block (samples):
+    ('clean-40', 0, 'cubic') {'cubic': 242} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 1, 'bbr') {'bbr': 228, 'cubic': 10} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('clean-40', 2, 'stock') {'cubic': 354} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 3, 'stock') {'cubic': 358} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 4, 'bbr') {'bbr': 200} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('clean-40', 5, 'cubic') {'cubic': 247} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('far-40', 0, 'cubic') {'cubic': 223} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('far-40', 1, 'bbr') {'bbr': 200} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('far-40', 2, 'bbr') {'bbr': 249} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('far-40', 3, 'cubic') {'cubic': 247} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+SC4 seg-0-clean-40-qdisc.txt: netem '7a71:1 limit 667 rate 40Mbit' dropped 268184 of 1959433 = 13.69 %
+SC4 seg-1-far-40-qdisc.txt: netem '7a71:1 limit 1000 delay 100ms rate 40Mbit' dropped 0 of 145891 = 0.00 %
+SC6 h2Session 6291456 15728640 tcpRmem '4096\t131072\t33554432' rmemMax 1048576
+SC4 K3 bbr H: median 8488 ms, 32.3 Mbit/s (n 7)
+SC4 K3 bbr S: median 8386 ms, 32.7 Mbit/s (n 7)
+SC4 K3 bbr W: median 8109 ms, 33.8 Mbit/s (n 7)
+SC4 K3 cubic H: median 7959 ms, 34.5 Mbit/s (n 8)
+SC4 K3 cubic S: median 8378 ms, 32.7 Mbit/s (n 9)
+SC4 K3 cubic W: median 8732 ms, 31.4 Mbit/s (n 7)
+    root qdisc fq
+    W wt-pacs-server [--bind <addr> --websocket] running
+    W quinn 0.11.11
+    kernel net.ipv4.tcp_congestion_control cubic
+    kernel net.ipv4.tcp_slow_start_after_idle 1
+    kernel net.ipv4.tcp_wmem 4096	16384	4194304
+    kernel net.core.default_qdisc fq
+    kernel net.ipv4.tcp_no_ssthresh_metrics_save 1
+    kernel net.ipv4.tcp_available_congestion_control reno cubic bbr
+    S first flight 3817 B (TLS 1.3 over TCP, record headers included)
+### 2001-h2r-a2c
+SC1 access log (segment, peer, protocol, TLS):
+    ('clean-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 524
+    ('clean-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 1313
+    ('clean-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 1423
+    ('far-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 209
+    ('far-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 504
+    ('far-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 503
+    ('outside', 'other', 'HTTP/2.0', 'TLSv1.3') 5
+    ('outside', 'runner', 'HTTP/1.1', 'TLSv1.3') 170
+    ('outside', 'runner', 'HTTP/2.0', 'TLSv1.3') 378
+    ('outside', 'runner', 'HTTP/3.0', 'TLSv1.3') 404
+SC3 runner sockets' cc by block (samples):
+    ('clean-40', 0, 'cubic') {'cubic': 89} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 1, 'bbr') {'bbr': 91} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('clean-40', 2, 'stock') {'cubic': 81} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 3, 'stock') {'cubic': 77} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('clean-40', 4, 'bbr') {'bbr': 88} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('clean-40', 5, 'cubic') {'cubic': 83} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('far-40', 0, 'cubic') {'cubic': 47} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('far-40', 1, 'bbr') {'bbr': 58} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('far-40', 2, 'bbr') {'bbr': 53} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('far-40', 3, 'cubic') {'cubic': 49} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+SC4 seg-0-clean-40-qdisc.txt: netem '7a71:1 limit 667 rate 40Mbit' dropped 283011 of 2340671 = 12.09 %
+SC4 seg-1-far-40-qdisc.txt: netem '7a71:1 limit 1000 delay 100ms rate 40Mbit' dropped 0 of 158983 = 0.00 %
+SC6 h2Session 6291456 15728640 tcpRmem '4096\t131072\t33554432' rmemMax 1048576
+SC4 K3 bbr H: median 8097 ms, 33.9 Mbit/s (n 10)
+SC4 K3 bbr S: median 7936 ms, 34.6 Mbit/s (n 9)
+SC4 K3 bbr W: median 7858 ms, 34.9 Mbit/s (n 8)
+SC4 K3 cubic H: median 7663 ms, 35.8 Mbit/s (n 9)
+SC4 K3 cubic S: median 7917 ms, 34.6 Mbit/s (n 9)
+SC4 K3 cubic W: median 7984 ms, 34.3 Mbit/s (n 9)
+    root qdisc fq
+    W wt-pacs-server [--bind <addr> --websocket] running
+    W quinn 0.11.11
+    kernel net.ipv4.tcp_congestion_control cubic
+    kernel net.ipv4.tcp_slow_start_after_idle 1
+    kernel net.ipv4.tcp_wmem 4096	16384	4194304
+    kernel net.core.default_qdisc fq
+    kernel net.ipv4.tcp_no_ssthresh_metrics_save 1
+    kernel net.ipv4.tcp_available_congestion_control reno cubic bbr
+    S first flight 3818 B (TLS 1.3 over TCP, record headers included)
+### 1359-h2r-b1b
+SC1 access log (segment, peer, protocol, TLS):
+    ('loss1-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 255
+    ('loss1-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 619
+    ('loss1-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 601
+    ('loss3-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 245
+    ('loss3-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 563
+    ('loss3-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 584
+    ('outside', 'other', 'HTTP/2.0', 'TLSv1.3') 5
+    ('outside', 'runner', 'HTTP/1.1', 'TLSv1.3') 111
+    ('outside', 'runner', 'HTTP/2.0', 'TLSv1.3') 232
+    ('outside', 'runner', 'HTTP/3.0', 'TLSv1.3') 247
+SC3 runner sockets' cc by block (samples):
+    ('loss1-40', 0, 'cubic') {'cubic': 49} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('loss1-40', 1, 'bbr') {'bbr': 68} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss1-40', 2, 'bbr') {'bbr': 53} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss1-40', 3, 'cubic') {'cubic': 49} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('loss3-40', 0, 'cubic') {'cubic': 60} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('loss3-40', 1, 'bbr') {'bbr': 59} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss3-40', 2, 'bbr') {'bbr': 71} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss3-40', 3, 'cubic') {'cubic': 80} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+SC4 seg-0-loss1-40-qdisc.txt: netem '7a71:1 limit 667 loss 1% rate 40Mbit' dropped 1928 of 170153 = 1.13 %
+SC4 seg-1-loss3-40-qdisc.txt: netem '7a71:1 limit 667 loss 3% rate 40Mbit' dropped 3138 of 133472 = 2.35 %
+SC6 h2Session 6291456 15728640 tcpRmem '4096\t131072\t33554432' rmemMax 1048576
+    root qdisc fq
+    W wt-pacs-server [--bind <addr> --websocket] running
+    W quinn 0.11.11
+    kernel net.ipv4.tcp_congestion_control cubic
+    kernel net.ipv4.tcp_slow_start_after_idle 1
+    kernel net.ipv4.tcp_wmem 4096	16384	4194304
+    kernel net.core.default_qdisc fq
+    kernel net.ipv4.tcp_no_ssthresh_metrics_save 1
+    kernel net.ipv4.tcp_available_congestion_control reno cubic bbr
+    S first flight 3819 B (TLS 1.3 over TCP, record headers included)
+### 1533-h2r-b2
+SC1 access log (segment, peer, protocol, TLS):
+    ('loss1-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 288
+    ('loss1-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 654
+    ('loss1-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 672
+    ('loss3-40', 'runner', 'HTTP/1.1', 'TLSv1.3') 281
+    ('loss3-40', 'runner', 'HTTP/2.0', 'TLSv1.3') 646
+    ('loss3-40', 'runner', 'HTTP/3.0', 'TLSv1.3') 629
+    ('outside', 'other', 'HTTP/2.0', 'TLSv1.3') 5
+    ('outside', 'runner', 'HTTP/1.1', 'TLSv1.3') 119
+    ('outside', 'runner', 'HTTP/2.0', 'TLSv1.3') 294
+    ('outside', 'runner', 'HTTP/3.0', 'TLSv1.3') 309
+SC3 runner sockets' cc by block (samples):
+    ('loss1-40', 0, 'cubic') {'cubic': 57} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('loss1-40', 1, 'bbr') {'bbr': 59} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss1-40', 2, 'bbr') {'bbr': 61} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss1-40', 3, 'cubic') {'cubic': 53} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('loss3-40', 0, 'cubic') {'cubic': 75} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+    ('loss3-40', 1, 'bbr') {'bbr': 58} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss3-40', 2, 'bbr') {'bbr': 71} W ['[--bind <addr> --websocket --congestion bbr]'] available 'reno cubic bbr'
+    ('loss3-40', 3, 'cubic') {'cubic': 95} W ['[--bind <addr> --websocket --congestion cubic-restart]'] available 'reno cubic bbr'
+SC4 seg-0-loss1-40-qdisc.txt: netem '7a71:1 limit 667 loss 1% rate 40Mbit' dropped 1448 of 174544 = 0.83 %
+SC4 seg-1-loss3-40-qdisc.txt: netem '7a71:1 limit 667 loss 3% rate 40Mbit' dropped 3668 of 151965 = 2.41 %
+SC6 h2Session 6291456 15728640 tcpRmem '4096\t131072\t33554432' rmemMax 4194304
+    root qdisc fq
+    W wt-pacs-server [--bind <addr> --websocket] running
+    W quinn 0.11.11
+    kernel net.ipv4.tcp_congestion_control cubic
+    kernel net.ipv4.tcp_slow_start_after_idle 1
+    kernel net.ipv4.tcp_wmem 4096	16384	4194304
+    kernel net.core.default_qdisc fq
+    kernel net.ipv4.tcp_no_ssthresh_metrics_save 1
+    kernel net.ipv4.tcp_available_congestion_control reno cubic bbr
+    S first flight 3818 B (TLS 1.3 over TCP, record headers included)
