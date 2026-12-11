@@ -1,0 +1,611 @@
+{"utc_ms": 1797030246692, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 197.347, "minrtt_ms": 193.949}]}
+{"utc_ms": 1797030247695, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.969, "minrtt_ms": 193.949}]}
+{"utc_ms": 1797030248698, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.221, "minrtt_ms": 193.949}]}
+{"utc_ms": 1797030249701, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 203.711, "minrtt_ms": 193.0}]}
+{"utc_ms": 1797030275856, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.631, "minrtt_ms": 189.631}]}
+{"utc_ms": 1797030276859, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030277862, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030278865, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030279868, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030280871, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030281874, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030282877, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030283880, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030284884, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030285887, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030286890, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030287893, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030288896, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030289898, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030290901, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030291904, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030292907, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030293910, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030294922, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030295949, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030296953, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030297956, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030298960, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030299964, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030300968, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030301971, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030302974, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030303977, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030304980, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030305995, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.593, "minrtt_ms": 194.593}]}
+{"utc_ms": 1797030307050, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.591, "minrtt_ms": 188.591}]}
+{"utc_ms": 1797030308053, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.53, "minrtt_ms": 188.435}]}
+{"utc_ms": 1797030309056, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.11, "minrtt_ms": 188.435}]}
+{"utc_ms": 1797030311062, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.688, "minrtt_ms": 190.563}]}
+{"utc_ms": 1797030312065, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 197.453, "minrtt_ms": 190.23}]}
+{"utc_ms": 1797030317153, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.026, "minrtt_ms": 191.026}]}
+{"utc_ms": 1797030324174, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 186.937, "minrtt_ms": 186.937}]}
+{"utc_ms": 1797030335250, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.229, "minrtt_ms": 195.229}]}
+{"utc_ms": 1797030336253, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 207.793, "minrtt_ms": 194.961}]}
+{"utc_ms": 1797030337256, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 201.206, "minrtt_ms": 194.961}]}
+{"utc_ms": 1797030345279, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 201.099, "minrtt_ms": 195.786}]}
+{"utc_ms": 1797030346282, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 199.678, "minrtt_ms": 195.786}]}
+{"utc_ms": 1797030347365, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 220.877, "minrtt_ms": 195.786}]}
+{"utc_ms": 1797030357550, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.839, "minrtt_ms": 191.72}]}
+{"utc_ms": 1797030358553, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.49, "minrtt_ms": 191.72}]}
+{"utc_ms": 1797030359557, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.05, "minrtt_ms": 191.72}]}
+{"utc_ms": 1797030360568, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 203.632, "minrtt_ms": 191.72}]}
+{"utc_ms": 1797030362577, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.532, "minrtt_ms": 200.532}]}
+{"utc_ms": 1797030368594, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.086, "minrtt_ms": 188.086}]}
+{"utc_ms": 1797030369597, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 199.305, "minrtt_ms": 193.552}]}
+{"utc_ms": 1797030370600, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.56, "minrtt_ms": 193.552}]}
+{"utc_ms": 1797030371603, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 199.741, "minrtt_ms": 193.0}]}
+{"utc_ms": 1797030372606, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 192.448, "minrtt_ms": 192.448}]}
+{"utc_ms": 1797030373609, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.375, "minrtt_ms": 190.659}]}
+{"utc_ms": 1797030374612, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 193.889, "minrtt_ms": 190.659}]}
+{"utc_ms": 1797030375614, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.398, "minrtt_ms": 190.659}]}
+{"utc_ms": 1797030376617, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.398, "minrtt_ms": 190.659}]}
+{"utc_ms": 1797030394687, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 193.457, "minrtt_ms": 193.457}]}
+{"utc_ms": 1797030395691, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.188, "minrtt_ms": 198.173}]}
+{"utc_ms": 1797030396694, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 201.065, "minrtt_ms": 198.173}]}
+{"utc_ms": 1797030397697, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.503, "minrtt_ms": 190.503}]}
+{"utc_ms": 1797030414800, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 186.168, "minrtt_ms": 186.168}]}
+{"utc_ms": 1797030415803, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.53, "minrtt_ms": 195.53}]}
+{"utc_ms": 1797030416806, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.026, "minrtt_ms": 197.058}]}
+{"utc_ms": 1797030417809, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 201.613, "minrtt_ms": 197.058}]}
+{"utc_ms": 1797030418812, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 219.293, "minrtt_ms": 197.058}]}
+{"utc_ms": 1797030420852, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.0, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030427879, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 187.53, "minrtt_ms": 187.53}]}
+{"utc_ms": 1797030428882, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 197.397, "minrtt_ms": 187.371}]}
+{"utc_ms": 1797030429885, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 202.859, "minrtt_ms": 187.371}]}
+{"utc_ms": 1797030430887, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.315, "minrtt_ms": 195.315}]}
+{"utc_ms": 1797030436905, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.543, "minrtt_ms": 196.543}]}
+{"utc_ms": 1797030437908, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.365, "minrtt_ms": 188.368}]}
+{"utc_ms": 1797030438911, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.618, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030446960, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.589, "minrtt_ms": 190.589}]}
+{"utc_ms": 1797030449968, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.824, "minrtt_ms": 188.824}]}
+{"utc_ms": 1797030467077, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.967, "minrtt_ms": 190.967}]}
+{"utc_ms": 1797030469082, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.623, "minrtt_ms": 192.324}]}
+{"utc_ms": 1797030470085, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.0, "minrtt_ms": 192.324}]}
+{"utc_ms": 1797030471088, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.0, "minrtt_ms": 192.324}]}
+{"utc_ms": 1797030472091, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.759, "minrtt_ms": 195.759}]}
+{"utc_ms": 1797030473097, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.582, "minrtt_ms": 195.4}]}
+{"utc_ms": 1797030474100, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.309, "minrtt_ms": 195.4}]}
+{"utc_ms": 1797030479153, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.928, "minrtt_ms": 212.928}]}
+{"utc_ms": 1797030480156, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.393, "minrtt_ms": 199.568}]}
+{"utc_ms": 1797030481159, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.033, "minrtt_ms": 199.568}]}
+{"utc_ms": 1797030489181, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.233, "minrtt_ms": 189.233}]}
+{"utc_ms": 1797030499252, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 205.528, "minrtt_ms": 205.528}]}
+{"utc_ms": 1797030500255, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.559, "minrtt_ms": 192.899}]}
+{"utc_ms": 1797030501258, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.562, "minrtt_ms": 192.899}]}
+{"utc_ms": 1797030502262, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 208.271, "minrtt_ms": 192.899}]}
+{"utc_ms": 1797030510287, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.06, "minrtt_ms": 190.934}]}
+{"utc_ms": 1797030511290, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 215.476, "minrtt_ms": 190.934}]}
+{"utc_ms": 1797030512292, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 207.843, "minrtt_ms": 190.934}]}
+{"utc_ms": 1797030517306, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.18, "minrtt_ms": 188.18}]}
+{"utc_ms": 1797030518309, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.251, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030519312, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.331, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030520315, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 193.988, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030521352, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 197.371, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030522355, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.286, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030523358, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 201.942, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030524362, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.955, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030525365, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.111, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030526369, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.56, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030527372, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.78, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030528375, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.046, "minrtt_ms": 187.982}]}
+{"utc_ms": 1797030538403, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.216, "minrtt_ms": 190.216}]}
+{"utc_ms": 1797030540458, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.002, "minrtt_ms": 194.108}]}
+{"utc_ms": 1797030541462, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.96, "minrtt_ms": 194.108}]}
+{"utc_ms": 1797030542465, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.508, "minrtt_ms": 194.108}]}
+{"utc_ms": 1797030543468, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.472, "minrtt_ms": 194.108}]}
+{"utc_ms": 1797030544471, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.752, "minrtt_ms": 187.752}]}
+{"utc_ms": 1797030545474, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.554, "minrtt_ms": 187.752}]}
+{"utc_ms": 1797030546478, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.376, "minrtt_ms": 187.752}]}
+{"utc_ms": 1797030552504, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.29, "minrtt_ms": 197.29}]}
+{"utc_ms": 1797030558520, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 195.161, "minrtt_ms": 194.457}]}
+{"utc_ms": 1797030559550, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 210.07, "minrtt_ms": 194.457}]}
+{"utc_ms": 1797030568576, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.176, "minrtt_ms": 188.176}]}
+{"utc_ms": 1797030574650, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.475, "minrtt_ms": 188.475}]}
+{"utc_ms": 1797030575654, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.106, "minrtt_ms": 188.186}]}
+{"utc_ms": 1797030576657, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.592, "minrtt_ms": 188.186}]}
+{"utc_ms": 1797030582673, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.177, "minrtt_ms": 189.177}]}
+{"utc_ms": 1797030583676, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.705, "minrtt_ms": 192.811}]}
+{"utc_ms": 1797030584679, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.186, "minrtt_ms": 192.811}]}
+{"utc_ms": 1797030585682, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.275, "minrtt_ms": 192.811}]}
+{"utc_ms": 1797030586685, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 198.216, "minrtt_ms": 198.216}]}
+{"utc_ms": 1797030597780, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.603, "minrtt_ms": 190.603}]}
+{"utc_ms": 1797030598783, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.584, "minrtt_ms": 190.27}]}
+{"utc_ms": 1797030599786, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.346, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797030600789, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.626, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797030601792, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.992, "minrtt_ms": 192.992}]}
+{"utc_ms": 1797030604800, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.867, "minrtt_ms": 191.786}]}
+{"utc_ms": 1797030607849, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.525, "minrtt_ms": 192.525}]}
+{"utc_ms": 1797030612864, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.882, "minrtt_ms": 188.882}]}
+{"utc_ms": 1797030616878, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.416, "minrtt_ms": 196.416}]}
+{"utc_ms": 1797030617881, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.34, "minrtt_ms": 187.055}]}
+{"utc_ms": 1797030618884, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.69, "minrtt_ms": 187.055}]}
+{"utc_ms": 1797030619887, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 211.442, "minrtt_ms": 187.055}]}
+{"utc_ms": 1797030621893, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.294, "minrtt_ms": 193.224}]}
+{"utc_ms": 1797030622896, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.982, "minrtt_ms": 193.224}]}
+{"utc_ms": 1797030623962, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.753, "minrtt_ms": 193.224}]}
+{"utc_ms": 1797030624965, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.231, "minrtt_ms": 192.231}]}
+{"utc_ms": 1797030633991, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.058, "minrtt_ms": 197.058}]}
+{"utc_ms": 1797030634994, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.633, "minrtt_ms": 197.043}]}
+{"utc_ms": 1797030635997, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 198.746, "minrtt_ms": 197.043}]}
+{"utc_ms": 1797030648078, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.123, "minrtt_ms": 194.123}]}
+{"utc_ms": 1797030649089, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.521, "minrtt_ms": 193.992}]}
+{"utc_ms": 1797030650092, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.239, "minrtt_ms": 193.676}]}
+{"utc_ms": 1797030651151, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.263, "minrtt_ms": 193.676}]}
+{"utc_ms": 1797030652155, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.356, "minrtt_ms": 194.356}]}
+{"utc_ms": 1797030658174, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.912, "minrtt_ms": 193.08}]}
+{"utc_ms": 1797030659176, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.45, "minrtt_ms": 193.08}]}
+{"utc_ms": 1797030660179, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.33, "minrtt_ms": 193.08}]}
+{"utc_ms": 1797030662185, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.506, "minrtt_ms": 186.622}]}
+{"utc_ms": 1797030663188, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 186.988, "minrtt_ms": 186.622}]}
+{"utc_ms": 1797030672215, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.978, "minrtt_ms": 202.978}]}
+{"utc_ms": 1797030676258, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.283, "minrtt_ms": 196.283}]}
+{"utc_ms": 1797030677261, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.699, "minrtt_ms": 190.699}]}
+{"utc_ms": 1797030678264, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.714, "minrtt_ms": 188.441}]}
+{"utc_ms": 1797030679267, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.947, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030680271, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.028, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030682277, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 186.536, "minrtt_ms": 186.381}]}
+{"utc_ms": 1797030683280, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.127, "minrtt_ms": 186.286}]}
+{"utc_ms": 1797030684283, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 186.689, "minrtt_ms": 186.0}]}
+{"utc_ms": 1797030700375, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 209.942, "minrtt_ms": 209.942}]}
+{"utc_ms": 1797030704386, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 209.452, "minrtt_ms": 205.044}]}
+{"utc_ms": 1797030705389, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.973, "minrtt_ms": 205.021}]}
+{"utc_ms": 1797030706392, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 206.291, "minrtt_ms": 205.0}]}
+{"utc_ms": 1797030707394, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.874, "minrtt_ms": 193.874}]}
+{"utc_ms": 1797030712408, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 186.768, "minrtt_ms": 186.768}]}
+{"utc_ms": 1797030717471, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.652, "minrtt_ms": 204.652}]}
+{"utc_ms": 1797030719476, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.309, "minrtt_ms": 202.58}]}
+{"utc_ms": 1797030720480, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.02, "minrtt_ms": 202.58}]}
+{"utc_ms": 1797030721483, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 228.707, "minrtt_ms": 202.58}]}
+{"utc_ms": 1797030728502, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.651, "minrtt_ms": 204.295}]}
+{"utc_ms": 1797030729554, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 218.9, "minrtt_ms": 204.0}]}
+{"utc_ms": 1797030730557, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.718, "minrtt_ms": 204.0}]}
+{"utc_ms": 1797030738580, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.071, "minrtt_ms": 189.071}]}
+{"utc_ms": 1797030739583, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.326, "minrtt_ms": 188.195}]}
+{"utc_ms": 1797030740586, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.527, "minrtt_ms": 188.195}]}
+{"utc_ms": 1797030741589, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 206.214, "minrtt_ms": 206.214}]}
+{"utc_ms": 1797030744597, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.014, "minrtt_ms": 204.014}]}
+{"utc_ms": 1797030751662, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.791, "minrtt_ms": 203.791}]}
+{"utc_ms": 1797030761692, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.044, "minrtt_ms": 188.174}]}
+{"utc_ms": 1797030762695, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.76, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030763751, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.674, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030765757, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.689, "minrtt_ms": 190.718}]}
+{"utc_ms": 1797030766760, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.99, "minrtt_ms": 190.718}]}
+{"utc_ms": 1797030767763, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.002, "minrtt_ms": 190.718}]}
+{"utc_ms": 1797030768766, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.724, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797030769769, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 195.654, "minrtt_ms": 195.654}]}
+{"utc_ms": 1797030770784, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.654, "minrtt_ms": 203.687}]}
+{"utc_ms": 1797030771787, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.948, "minrtt_ms": 203.687}]}
+{"utc_ms": 1797030784824, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.65, "minrtt_ms": 190.65}]}
+{"utc_ms": 1797030787869, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.549, "minrtt_ms": 190.532}]}
+{"utc_ms": 1797030798899, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.936, "minrtt_ms": 187.82}]}
+{"utc_ms": 1797030799902, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.172, "minrtt_ms": 187.82}]}
+{"utc_ms": 1797030800905, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.265, "minrtt_ms": 187.82}]}
+{"utc_ms": 1797030801908, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.666, "minrtt_ms": 202.666}]}
+{"utc_ms": 1797030807925, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.623, "minrtt_ms": 205.606}]}
+{"utc_ms": 1797030808928, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.477, "minrtt_ms": 205.0}]}
+{"utc_ms": 1797030809931, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 206.344, "minrtt_ms": 205.0}]}
+{"utc_ms": 1797030810933, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 213.037, "minrtt_ms": 205.0}]}
+{"utc_ms": 1797030819961, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.511, "minrtt_ms": 187.297}]}
+{"utc_ms": 1797030820964, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.825, "minrtt_ms": 187.297}]}
+{"utc_ms": 1797030828988, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 210.735, "minrtt_ms": 210.735}]}
+{"utc_ms": 1797030833000, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 206.627, "minrtt_ms": 202.514}]}
+{"utc_ms": 1797030834002, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.525, "minrtt_ms": 202.514}]}
+{"utc_ms": 1797030835005, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.336, "minrtt_ms": 202.514}]}
+{"utc_ms": 1797030837051, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 214.695, "minrtt_ms": 206.376}]}
+{"utc_ms": 1797030838055, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.388, "minrtt_ms": 206.376}]}
+{"utc_ms": 1797030839058, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.621, "minrtt_ms": 206.376}]}
+{"utc_ms": 1797030840061, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 211.621, "minrtt_ms": 211.621}]}
+{"utc_ms": 1797030855171, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.301, "minrtt_ms": 188.342}]}
+{"utc_ms": 1797030856175, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.51, "minrtt_ms": 188.342}]}
+{"utc_ms": 1797030858181, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.922, "minrtt_ms": 204.922}]}
+{"utc_ms": 1797030862192, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.983, "minrtt_ms": 189.846}]}
+{"utc_ms": 1797030864198, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.558, "minrtt_ms": 204.558}]}
+{"utc_ms": 1797030865201, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.298, "minrtt_ms": 204.546}]}
+{"utc_ms": 1797030866204, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.732, "minrtt_ms": 204.546}]}
+{"utc_ms": 1797030867207, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.561, "minrtt_ms": 204.546}]}
+{"utc_ms": 1797030873263, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.119, "minrtt_ms": 202.94}]}
+{"utc_ms": 1797030874266, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.806, "minrtt_ms": 202.94}]}
+{"utc_ms": 1797030875269, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 211.401, "minrtt_ms": 202.94}]}
+{"utc_ms": 1797030876272, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.757, "minrtt_ms": 202.94}]}
+{"utc_ms": 1797030882289, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.45, "minrtt_ms": 202.543}]}
+{"utc_ms": 1797030883292, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.393, "minrtt_ms": 202.543}]}
+{"utc_ms": 1797030884295, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 206.126, "minrtt_ms": 206.126}]}
+{"utc_ms": 1797030891365, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.195, "minrtt_ms": 190.195}]}
+{"utc_ms": 1797030902465, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.69, "minrtt_ms": 203.69}]}
+{"utc_ms": 1797030907552, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.465, "minrtt_ms": 189.331}]}
+{"utc_ms": 1797030908556, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.75, "minrtt_ms": 189.331}]}
+{"utc_ms": 1797030909559, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.615, "minrtt_ms": 189.331}]}
+{"utc_ms": 1797030910563, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.658, "minrtt_ms": 196.658}]}
+{"utc_ms": 1797030911566, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.589, "minrtt_ms": 188.269}]}
+{"utc_ms": 1797030912569, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.623, "minrtt_ms": 188.269}]}
+{"utc_ms": 1797030913572, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.107, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030914575, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.645, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030915578, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.645, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797030920594, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.59, "minrtt_ms": 207.699}]}
+{"utc_ms": 1797030921597, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.838, "minrtt_ms": 207.699}]}
+{"utc_ms": 1797030922599, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 217.91, "minrtt_ms": 217.91}]}
+{"utc_ms": 1797030932679, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.268, "minrtt_ms": 194.139}]}
+{"utc_ms": 1797030938696, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.927, "minrtt_ms": 194.192}]}
+{"utc_ms": 1797030939699, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.714, "minrtt_ms": 194.192}]}
+{"utc_ms": 1797030940702, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.507, "minrtt_ms": 194.192}]}
+{"utc_ms": 1797030941705, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.507, "minrtt_ms": 194.192}]}
+{"utc_ms": 1797030942708, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.507, "minrtt_ms": 194.192}]}
+{"utc_ms": 1797030943710, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.867, "minrtt_ms": 194.0}]}
+{"utc_ms": 1797030944750, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.363, "minrtt_ms": 194.0}]}
+{"utc_ms": 1797030951771, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.197, "minrtt_ms": 203.337}]}
+{"utc_ms": 1797030952774, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.858, "minrtt_ms": 203.337}]}
+{"utc_ms": 1797030953777, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.895, "minrtt_ms": 203.337}]}
+{"utc_ms": 1797030958855, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 211.924, "minrtt_ms": 211.924}]}
+{"utc_ms": 1797030959858, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 212.568, "minrtt_ms": 211.924}]}
+{"utc_ms": 1797030960861, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 214.244, "minrtt_ms": 211.924}]}
+{"utc_ms": 1797030966882, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.705, "minrtt_ms": 194.705}]}
+{"utc_ms": 1797030974968, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.461, "minrtt_ms": 195.107}]}
+{"utc_ms": 1797030975987, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.378, "minrtt_ms": 195.107}]}
+{"utc_ms": 1797030976990, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 200.702, "minrtt_ms": 195.107}]}
+{"utc_ms": 1797030978995, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.561, "minrtt_ms": 186.48}]}
+{"utc_ms": 1797030980048, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.748, "minrtt_ms": 186.48}]}
+{"utc_ms": 1797030981051, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.448, "minrtt_ms": 186.48}]}
+{"utc_ms": 1797030982054, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 210.271, "minrtt_ms": 210.271}]}
+{"utc_ms": 1797030993085, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.923, "minrtt_ms": 204.1}]}
+{"utc_ms": 1797030994088, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.676, "minrtt_ms": 204.1}]}
+{"utc_ms": 1797030995091, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 210.081, "minrtt_ms": 210.081}]}
+{"utc_ms": 1797031002111, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.587, "minrtt_ms": 192.587}]}
+{"utc_ms": 1797031004118, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.091, "minrtt_ms": 188.006}]}
+{"utc_ms": 1797031009132, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.826, "minrtt_ms": 192.826}]}
+{"utc_ms": 1797031010135, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.0, "minrtt_ms": 190.606}]}
+{"utc_ms": 1797031011138, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.145, "minrtt_ms": 190.606}]}
+{"utc_ms": 1797031012141, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.571, "minrtt_ms": 190.606}]}
+{"utc_ms": 1797031013144, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.36, "minrtt_ms": 188.36}]}
+{"utc_ms": 1797031019169, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.695, "minrtt_ms": 186.743}]}
+{"utc_ms": 1797031020172, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.211, "minrtt_ms": 186.743}]}
+{"utc_ms": 1797031021175, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 223.171, "minrtt_ms": 186.743}]}
+{"utc_ms": 1797031029260, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.642, "minrtt_ms": 194.642}]}
+{"utc_ms": 1797031034276, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.435, "minrtt_ms": 188.52}]}
+{"utc_ms": 1797031035280, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.23, "minrtt_ms": 188.52}]}
+{"utc_ms": 1797031036283, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.593, "minrtt_ms": 202.593}]}
+{"utc_ms": 1797031037286, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.616, "minrtt_ms": 188.616}]}
+{"utc_ms": 1797031040294, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.558, "minrtt_ms": 203.558}]}
+{"utc_ms": 1797031052348, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.534, "minrtt_ms": 203.534}]}
+{"utc_ms": 1797031053351, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.002, "minrtt_ms": 203.189}]}
+{"utc_ms": 1797031054355, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.697, "minrtt_ms": 203.189}]}
+{"utc_ms": 1797031055358, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 208.697, "minrtt_ms": 203.189}]}
+{"utc_ms": 1797031057363, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.49, "minrtt_ms": 192.671}]}
+{"utc_ms": 1797031058367, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 193.211, "minrtt_ms": 192.671}]}
+{"utc_ms": 1797031059370, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 198.193, "minrtt_ms": 192.671}]}
+{"utc_ms": 1797031063384, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.809, "minrtt_ms": 188.809}]}
+{"utc_ms": 1797031067454, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 211.739, "minrtt_ms": 211.739}]}
+{"utc_ms": 1797031068458, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 212.442, "minrtt_ms": 211.695}]}
+{"utc_ms": 1797031069461, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 212.847, "minrtt_ms": 211.695}]}
+{"utc_ms": 1797031097670, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.229, "minrtt_ms": 205.049}]}
+{"utc_ms": 1797031109704, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 206.228, "minrtt_ms": 196.222}]}
+{"utc_ms": 1797031110707, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.787, "minrtt_ms": 196.222}]}
+{"utc_ms": 1797031111752, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 201.677, "minrtt_ms": 196.222}]}
+{"utc_ms": 1797031112757, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.633, "minrtt_ms": 187.633}]}
+{"utc_ms": 1797031118774, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.753, "minrtt_ms": 193.888}]}
+{"utc_ms": 1797031119777, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 194.787, "minrtt_ms": 193.888}]}
+{"utc_ms": 1797031120782, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 199.31, "minrtt_ms": 193.888}]}
+{"utc_ms": 1797031122788, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.769, "minrtt_ms": 188.436}]}
+{"utc_ms": 1797031123791, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.879, "minrtt_ms": 188.436}]}
+{"utc_ms": 1797031130855, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.049, "minrtt_ms": 190.049}]}
+{"utc_ms": 1797031133863, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.503, "minrtt_ms": 196.503}]}
+{"utc_ms": 1797031138877, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.521, "minrtt_ms": 196.912}]}
+{"utc_ms": 1797031139880, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.792, "minrtt_ms": 196.912}]}
+{"utc_ms": 1797031140886, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.414, "minrtt_ms": 196.912}]}
+{"utc_ms": 1797031142893, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 204.763, "minrtt_ms": 203.366}]}
+{"utc_ms": 1797031143896, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 203.679, "minrtt_ms": 203.366}]}
+{"utc_ms": 1797031144899, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 209.231, "minrtt_ms": 203.366}]}
+{"utc_ms": 1797031157989, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 206.035, "minrtt_ms": 202.505}]}
+{"utc_ms": 1797031158992, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 220.241, "minrtt_ms": 202.505}]}
+{"utc_ms": 1797031164006, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 203.544, "minrtt_ms": 203.544}]}
+{"utc_ms": 1797031173066, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 202.747, "minrtt_ms": 202.747}]}
+{"utc_ms": 1797031174069, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 194.272, "minrtt_ms": 188.569}]}
+{"utc_ms": 1797031175072, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.264, "minrtt_ms": 188.569}]}
+{"utc_ms": 1797031176075, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.596, "minrtt_ms": 188.569}]}
+{"utc_ms": 1797031184156, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.42, "minrtt_ms": 206.37}]}
+{"utc_ms": 1797031185159, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 208.896, "minrtt_ms": 206.37}]}
+{"utc_ms": 1797031186162, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 226.901, "minrtt_ms": 206.37}]}
+{"utc_ms": 1797031198196, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.11, "minrtt_ms": 195.126}]}
+{"utc_ms": 1797031199199, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 221.361, "minrtt_ms": 195.126}]}
+{"utc_ms": 1797031204257, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 202.079, "minrtt_ms": 202.079}]}
+{"utc_ms": 1797031209271, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.746, "minrtt_ms": 190.746}]}
+{"utc_ms": 1797031228367, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.19, "minrtt_ms": 204.19}]}
+{"utc_ms": 1797031229369, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 216.28, "minrtt_ms": 210.652}]}
+{"utc_ms": 1797031230372, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 216.899, "minrtt_ms": 210.652}]}
+{"utc_ms": 1797031231375, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 248.526, "minrtt_ms": 210.652}]}
+{"utc_ms": 1797031232378, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 187.537, "minrtt_ms": 187.537}]}
+{"utc_ms": 1797031233381, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 207.238, "minrtt_ms": 188.996}]}
+{"utc_ms": 1797031234384, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.775, "minrtt_ms": 188.996}]}
+{"utc_ms": 1797031235387, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.329, "minrtt_ms": 188.996}]}
+{"utc_ms": 1797031237393, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.407, "minrtt_ms": 204.406}]}
+{"utc_ms": 1797031238395, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 232.199, "minrtt_ms": 204.406}]}
+{"utc_ms": 1797031239454, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.143, "minrtt_ms": 190.143}]}
+{"utc_ms": 1797031248481, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.396, "minrtt_ms": 204.396}]}
+{"utc_ms": 1797031250487, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.831, "minrtt_ms": 204.831}]}
+{"utc_ms": 1797031251489, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 205.353, "minrtt_ms": 205.353}]}
+{"utc_ms": 1797031260559, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 187.625, "minrtt_ms": 187.625}]}
+{"utc_ms": 1797031261561, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.99, "minrtt_ms": 190.899}]}
+{"utc_ms": 1797031262565, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.613, "minrtt_ms": 190.521}]}
+{"utc_ms": 1797031263568, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.613, "minrtt_ms": 190.521}]}
+{"utc_ms": 1797031264570, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.041, "minrtt_ms": 213.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 195.18, "minrtt_ms": 190.521}]}
+{"utc_ms": 1797031265575, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.074, "minrtt_ms": 213.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 195.296, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797031266578, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.074, "minrtt_ms": 213.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 200.963, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797031267581, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.074, "minrtt_ms": 213.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 193.256, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797031268584, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.074, "minrtt_ms": 213.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 191.674, "minrtt_ms": 190.0}]}
+{"utc_ms": 1797031277663, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.872, "minrtt_ms": 205.521}]}
+{"utc_ms": 1797031278666, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 217.564, "minrtt_ms": 205.0}]}
+{"utc_ms": 1797031279669, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 217.564, "minrtt_ms": 205.0}]}
+{"utc_ms": 1797031301856, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.693, "minrtt_ms": 203.806}]}
+{"utc_ms": 1797031302859, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.58, "minrtt_ms": 203.806}]}
+{"utc_ms": 1797031303876, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.083, "minrtt_ms": 203.806}]}
+{"utc_ms": 1797031304879, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.846, "minrtt_ms": 196.185}]}
+{"utc_ms": 1797031305882, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.284, "minrtt_ms": 196.18}]}
+{"utc_ms": 1797031306884, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.406, "minrtt_ms": 196.18}]}
+{"utc_ms": 1797031307887, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.641, "minrtt_ms": 196.18}]}
+{"utc_ms": 1797031319967, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 208.062, "minrtt_ms": 204.295}]}
+{"utc_ms": 1797031320970, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 219.085, "minrtt_ms": 204.295}]}
+{"utc_ms": 1797031321973, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 219.085, "minrtt_ms": 204.295}]}
+{"utc_ms": 1797031322976, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 209.607, "minrtt_ms": 209.607}]}
+{"utc_ms": 1797031323980, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.099, "minrtt_ms": 209.475}]}
+{"utc_ms": 1797031324983, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 236.853, "minrtt_ms": 209.475}]}
+{"utc_ms": 1797031325985, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 236.853, "minrtt_ms": 209.475}]}
+{"utc_ms": 1797031352163, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.645, "minrtt_ms": 188.645}]}
+{"utc_ms": 1797031353166, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 199.467, "minrtt_ms": 193.731}]}
+{"utc_ms": 1797031354169, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 198.945, "minrtt_ms": 193.731}]}
+{"utc_ms": 1797031355172, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 202.11, "minrtt_ms": 202.11}]}
+{"utc_ms": 1797031360186, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 205.826, "minrtt_ms": 205.826}]}
+{"utc_ms": 1797031363195, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 206.166, "minrtt_ms": 206.166}]}
+{"utc_ms": 1797031364198, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.928, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031365201, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 206.977, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031366203, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 209.631, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031367206, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 230.104, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031368209, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 209.519, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031369264, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 230.053, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031370267, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 214.636, "minrtt_ms": 206.0}]}
+{"utc_ms": 1797031371270, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.005, "minrtt_ms": 190.005}]}
+{"utc_ms": 1797031378291, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 221.104, "minrtt_ms": 210.338}]}
+{"utc_ms": 1797031379294, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.972, "minrtt_ms": 210.338}]}
+{"utc_ms": 1797031380297, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 220.227, "minrtt_ms": 210.338}]}
+{"utc_ms": 1797031391372, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 188.123, "minrtt_ms": 188.123}]}
+{"utc_ms": 1797031392375, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.959, "minrtt_ms": 209.504}]}
+{"utc_ms": 1797031393378, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 216.282, "minrtt_ms": 209.103}]}
+{"utc_ms": 1797031402403, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031403406, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031404409, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031405412, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031406415, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031407454, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031408457, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031409460, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031410463, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031411466, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031412469, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031413472, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031414475, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031415478, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031416481, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031417484, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031418487, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031419490, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031420553, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031421555, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.694, "minrtt_ms": 189.694}]}
+{"utc_ms": 1797031422560, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 209.71, "minrtt_ms": 209.71}]}
+{"utc_ms": 1797031423563, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 216.007, "minrtt_ms": 209.71}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031424566, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 223.211, "minrtt_ms": 209.71}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031425569, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.621, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031426572, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.803, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031427576, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 214.491, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031428578, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.319, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031429581, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.793, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031430584, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.043, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031431650, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 234.048, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031432653, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.198, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031433656, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.114, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031434659, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.72, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031435662, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.794, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031436665, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.472, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031437674, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.124, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031438677, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.032, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031439680, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 215.585, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031440683, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 214.894, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031441685, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.775, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031442689, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 214.235, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031443692, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.923, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031444695, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.027, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031445749, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 215.728, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031446752, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 215.273, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031447755, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.385, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031448759, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.363, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031449762, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.171, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031450765, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.342, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031451768, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.332, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031452771, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.671, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031453774, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.697, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031454780, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.716, "minrtt_ms": 209.0}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031455783, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 184.128, "minrtt_ms": 126.915}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031456786, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 181.147, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031457789, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 172.829, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031458792, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 171.96, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031459795, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 170.389, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031460798, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 181.678, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031461801, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 173.208, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031462804, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 179.484, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031463808, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 178.007, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031464851, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.885, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031465854, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 187.266, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031466857, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 179.378, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031467860, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 197.236, "minrtt_ms": 108.786}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031468863, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 183.703, "minrtt_ms": 107.866}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031469866, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 182.685, "minrtt_ms": 107.866}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031470868, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 184.235, "minrtt_ms": 107.866}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031471872, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 178.27, "minrtt_ms": 103.776}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031472875, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 173.328, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031473878, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 159.864, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031474881, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.852, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031475884, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.957, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031476887, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.314, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031477889, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.866, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031478893, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 204.506, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031479895, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 207.475, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031480898, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 184.114, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031481952, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 185.571, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031482955, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 182.489, "minrtt_ms": 78.677}, {"peer": "runner", "cc": "cubic", "rtt_ms": 196.743, "minrtt_ms": 194.052}]}
+{"utc_ms": 1797031483958, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 185.876, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031484961, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 174.591, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031485964, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 180.107, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031486968, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 187.282, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031487971, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 168.806, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031488973, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 176.917, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031489976, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 184.574, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031490979, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 164.589, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031491982, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 146.95, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031492985, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 153.951, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031493988, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 140.972, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031494991, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 152.675, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031495993, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 165.813, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031496996, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 159.146, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031498048, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 168.077, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031499052, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 161.479, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031500055, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 161.48, "minrtt_ms": 78.677}]}
+{"utc_ms": 1797031501057, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 169.125, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031502060, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 174.037, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031503063, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 152.972, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031504066, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 152.667, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031505069, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 173.561, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031506072, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 179.097, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031507076, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 159.866, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031508079, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 162.696, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031509082, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 156.87, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031510085, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 164.426, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031511088, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 174.489, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031512091, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 172.69, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031513094, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 171.297, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031514097, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 173.747, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031515100, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 173.434, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031516148, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 185.294, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031517151, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 192.545, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031518154, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 191.882, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031519157, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 179.978, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031520161, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 178.577, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031521164, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 160.607, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031522167, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 137.618, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031523170, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 172.277, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031524173, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 181.227, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031525176, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 186.868, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031526179, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 176.65, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031527182, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 172.45, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031528185, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 183.505, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031529188, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 181.383, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031530190, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 161.028, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031531193, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 180.513, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031532196, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 181.371, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031533199, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 161.634, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031534203, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 150.569, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031535206, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 159.823, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031536209, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 163.018, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031537211, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 164.956, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031538214, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 174.495, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031539217, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 142.552, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031540220, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 130.697, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031541223, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 143.646, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031542226, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 152.825, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031543247, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 168.401, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031544250, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 155.7, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031545253, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 160.953, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031546256, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 167.015, "minrtt_ms": 77.367}]}
+{"utc_ms": 1797031547259, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 206.307, "minrtt_ms": 206.307}]}
+{"utc_ms": 1797031549267, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 201.856, "minrtt_ms": 201.856}]}
+{"utc_ms": 1797031673953, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 215.075, "minrtt_ms": 215.075}]}
+{"utc_ms": 1797031684987, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.168, "minrtt_ms": 211.671}]}
+{"utc_ms": 1797031685990, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.91, "minrtt_ms": 211.0}]}
+{"utc_ms": 1797031686993, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 214.92, "minrtt_ms": 211.0}]}
+{"utc_ms": 1797031687995, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 231.566, "minrtt_ms": 211.0}]}
+{"utc_ms": 1797031688998, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 221.846, "minrtt_ms": 211.0}]}
+{"utc_ms": 1797031690005, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.496, "minrtt_ms": 211.0}]}
+{"utc_ms": 1797031692054, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.416, "minrtt_ms": 187.19}]}
+{"utc_ms": 1797031693057, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 187.805, "minrtt_ms": 187.0}]}
+{"utc_ms": 1797031694077, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.608, "minrtt_ms": 187.0}]}
+{"utc_ms": 1797031695080, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.364, "minrtt_ms": 187.0}]}
+{"utc_ms": 1797031696152, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 200.005, "minrtt_ms": 187.0}]}
+{"utc_ms": 1797031731300, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 207.282, "minrtt_ms": 204.832}]}
+{"utc_ms": 1797031732302, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 206.712, "minrtt_ms": 204.766}]}
+{"utc_ms": 1797031733306, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 218.104, "minrtt_ms": 204.715}]}
+{"utc_ms": 1797031734308, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 208.862, "minrtt_ms": 204.715}]}
+{"utc_ms": 1797031735311, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 209.263, "minrtt_ms": 204.715}]}
+{"utc_ms": 1797031736315, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 208.025, "minrtt_ms": 204.715}]}
+{"utc_ms": 1797031737317, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 205.695, "minrtt_ms": 204.715}]}
+{"utc_ms": 1797031738320, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 213.972, "minrtt_ms": 204.711}]}
+{"utc_ms": 1797031926195, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 193.765, "minrtt_ms": 193.765}]}
+{"utc_ms": 1797031938281, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.295, "minrtt_ms": 210.006}]}
+{"utc_ms": 1797031939284, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 210.547, "minrtt_ms": 210.006}]}
+{"utc_ms": 1797031940287, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 212.97, "minrtt_ms": 210.0}]}
+{"utc_ms": 1797031941353, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 238.514, "minrtt_ms": 210.0}]}
+{"utc_ms": 1797031942356, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 219.958, "minrtt_ms": 209.959}]}
+{"utc_ms": 1797031943360, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 211.368, "minrtt_ms": 209.959}]}
+{"utc_ms": 1797031961475, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 186.205, "minrtt_ms": 185.828}]}
+{"utc_ms": 1797031962479, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 186.211, "minrtt_ms": 185.828}]}
+{"utc_ms": 1797031963482, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.032, "minrtt_ms": 185.828}]}
+{"utc_ms": 1797031964485, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.032, "minrtt_ms": 185.828}]}
+{"utc_ms": 1797032001669, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.301, "minrtt_ms": 188.301}]}
+{"utc_ms": 1797032002672, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.169, "minrtt_ms": 187.745}]}
+{"utc_ms": 1797032003675, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.215, "minrtt_ms": 187.732}]}
+{"utc_ms": 1797032039824, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 205.527, "minrtt_ms": 205.527}]}
+{"utc_ms": 1797032104091, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.859, "minrtt_ms": 206.808}]}
+{"utc_ms": 1797032105094, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.08, "minrtt_ms": 206.808}]}
+{"utc_ms": 1797032106097, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 212.188, "minrtt_ms": 206.808}]}
+{"utc_ms": 1797032107100, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 229.733, "minrtt_ms": 206.808}]}
+{"utc_ms": 1797032108103, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.521, "minrtt_ms": 202.521}]}
+{"utc_ms": 1797032109106, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 202.423, "minrtt_ms": 202.106}]}
+{"utc_ms": 1797032110109, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.278, "minrtt_ms": 202.0}]}
+{"utc_ms": 1797032111112, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 207.278, "minrtt_ms": 202.0}]}
+{"utc_ms": 1797032141249, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.319, "minrtt_ms": 196.644}]}
+{"utc_ms": 1797032142253, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 197.486, "minrtt_ms": 196.623}]}
+{"utc_ms": 1797032143256, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 196.863, "minrtt_ms": 196.0}]}
+{"utc_ms": 1797032201502, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.546, "minrtt_ms": 187.546}]}
+{"utc_ms": 1797032202505, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 188.535, "minrtt_ms": 188.535}]}
+{"utc_ms": 1797032266901, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 195.091, "minrtt_ms": 186.976}]}
+{"utc_ms": 1797032267904, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.313, "minrtt_ms": 186.947}]}
+{"utc_ms": 1797032268907, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.257, "minrtt_ms": 186.941}]}
+{"utc_ms": 1797032269910, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 187.846, "minrtt_ms": 186.924}]}
+{"utc_ms": 1797032306056, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 195.032, "minrtt_ms": 194.523}]}
+{"utc_ms": 1797032307059, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 200.307, "minrtt_ms": 194.523}]}
+{"utc_ms": 1797032308062, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 200.307, "minrtt_ms": 194.523}]}
+{"utc_ms": 1797032389475, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 191.889, "minrtt_ms": 191.889}]}
+{"utc_ms": 1797032390478, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 189.245, "minrtt_ms": 188.365}]}
+{"utc_ms": 1797032391485, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.714, "minrtt_ms": 188.365}]}
+{"utc_ms": 1797032392488, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.679, "minrtt_ms": 188.0}]}
+{"utc_ms": 1797032393491, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 190.054, "minrtt_ms": 190.054}]}
+{"utc_ms": 1797032396499, "sockets": [{"peer": "runner", "cc": "bbr", "rtt_ms": 192.491, "minrtt_ms": 192.077}]}
+{"utc_ms": 1797032523252, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 196.194, "minrtt_ms": 196.194}]}
+{"utc_ms": 1797032535288, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.365, "minrtt_ms": 189.365}]}
+{"utc_ms": 1797032536291, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.682, "minrtt_ms": 189.356}]}
+{"utc_ms": 1797032537294, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.251, "minrtt_ms": 189.356}]}
+{"utc_ms": 1797032538297, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.397, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032539300, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.047, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032540303, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.047, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032541306, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 195.969, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032543312, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 189.622, "minrtt_ms": 189.187}]}
+{"utc_ms": 1797032544349, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 192.19, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032545353, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 202.957, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032546356, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 199.546, "minrtt_ms": 189.0}]}
+{"utc_ms": 1797032547358, "sockets": [{"peer": "runner", "cc": "cubic", "rtt_ms": 190.101, "minrtt_ms": 189.0}]}
