@@ -44,6 +44,9 @@ One line each; the document holds the reasons and numbers.
 * The client orders; an ask ends the running fill ([`../design/wire.md`](../design/wire.md) §2; [`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * The opening ask rides the session URL, on by default ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The opening ask).
 * `cubic-restart` the default controller; `bbr`, `bbr-bound` opt-in ([`../transport/design.md`](../transport/design.md) §Decided).
+  *Corrected 2026-12-11*: `bbr` is the default since RANKED-ADOPT ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted); on the
+  relay's lossy form about half its visits overflow the queue, 4–17 MB lost, from quinn's bandwidth estimate that only rises
+  (**measured**, the cause **theory**); the ways out and their plan: [`../transport/bbr-cost.md`](../transport/bbr-cost.md).
 * Initial window quinn's 12 000 B; flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is
   a cold re-dial ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival).
