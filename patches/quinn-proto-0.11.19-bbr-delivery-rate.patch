@@ -5,7 +5,7 @@
  use std::fmt::{Debug, Display, Formatter};
  
  use super::min_max::MinMax;
-@@ -16,12 +17,90 @@ pub(crate) struct BandwidthEstimation {
+@@ -16,12 +17,91 @@ pub(crate) struct BandwidthEstimation {
      max_filter: MinMax,
      acked_at_last_window: u64,
      every_sample: bool,
@@ -14,7 +14,8 @@
 +}
 +
 +/// draft-cheng-iccrg-delivery-rate-estimation-02 §3: the connection's delivery state (its `C.`) and,
-+/// per send instant, that state as the send saw it (its `P.`).
++/// per send instant, that state as the send saw it (its `P.`). Sends at one instant (a GSO batch) share
++/// one `P.`, kept until a newer instant is acked, so every ACK frame acking one of them makes a sample.
 +#[derive(Clone, Default)]
 +struct DeliveryRate {
 +    delivered: u64,
@@ -75,7 +76,7 @@
 +    fn end_acks(&mut self, now: Instant, in_flight: u64, min_rtt: Duration) -> Option<u64> {
 +        self.in_flight = in_flight;
 +        let p = self.newest_acked.take()?;
-+        while self.sends.front().is_some_and(|s| s.sent_time <= p.sent_time) {
++        while self.sends.front().is_some_and(|s| s.sent_time < p.sent_time) {
 +            self.sends.pop_front();
 +        }
 +        let send_elapsed = p.sent_time - p.first_sent_time;
@@ -97,7 +98,7 @@
              ..Self::default()
          }
      }
-@@ -31,12 +110,15 @@ impl BandwidthEstimation {
+@@ -31,12 +111,15 @@ impl BandwidthEstimation {
          self.total_sent += bytes;
          self.prev_sent_time = self.sent_time;
          self.sent_time = Some(now);
@@ -114,7 +115,7 @@
          bytes: u64,
          round: u64,
          app_limited: bool,
-@@ -45,6 +127,10 @@ impl BandwidthEstimation {
+@@ -45,6 +128,10 @@ impl BandwidthEstimation {
          self.total_acked += bytes;
          self.prev_acked_time = self.acked_time;
          self.acked_time = Some(now);
@@ -125,7 +126,7 @@
  
          let prev_sent_time = match self.prev_sent_time {
              Some(prev_sent_time) => prev_sent_time,
-@@ -69,7 +155,11 @@ impl BandwidthEstimation {
+@@ -69,7 +156,11 @@ impl BandwidthEstimation {
              None => 0,
          };
  
@@ -138,7 +139,7 @@
          let offered = match self.every_sample {
              true => bandwidth > 0 && (!app_limited || self.max_filter.get() < bandwidth),
              false => !app_limited && self.max_filter.get() < bandwidth,
-@@ -83,8 +173,11 @@ impl BandwidthEstimation {
+@@ -83,8 +174,11 @@ impl BandwidthEstimation {
          self.total_acked - self.acked_at_last_window
      }
  
@@ -151,7 +152,7 @@
      }
  
      pub(crate) fn get_estimate(&self) -> u64 {
-@@ -123,12 +216,12 @@ mod every_sample {
+@@ -123,12 +217,12 @@ mod every_sample {
          e.on_sent(at + gap, bytes);
          e.on_ack(at + 2 * gap, at, bytes, round, app_limited);
          e.on_ack(at + 3 * gap, at + gap, bytes, round, app_limited);
@@ -166,7 +167,7 @@
          let mut at = sample(&mut e, Instant::now(), 100, 10_000, 0, false);
          assert_eq!(e.get_estimate(), 100_000_000);
          for round in 1..=12 {
-@@ -159,7 +252,7 @@ mod every_sample {
+@@ -159,7 +253,7 @@ mod every_sample {
      /// them would let a window of them empty the filter.
      #[test]
      fn a_zero_sample_is_not_offered() {
@@ -175,7 +176,7 @@
          let at = sample(&mut e, Instant::now(), 1_000, 2_500, 0, false);
          for round in 1..=12 {
              e.on_ack(at, at, 1_200, round, false);
-@@ -168,3 +261,93 @@ mod every_sample {
+@@ -168,3 +262,136 @@ mod every_sample {
          assert_eq!(e.get_estimate(), 2_500_000);
      }
  }
@@ -218,7 +219,7 @@
 +                e.end_acks(at, in_flight, ms(20), round, false);
 +            }
 +        }
-+        assert!(e.delivery_rate.as_ref().is_none_or(|d| d.sends.is_empty()), "every acked send is dropped");
++        assert!(e.delivery_rate.as_ref().is_none_or(|d| d.sends.len() <= 1), "every acked send but the newest is dropped");
 +        (e.get_estimate(), e.last_sample)
 +    }
 +
@@ -267,6 +268,49 @@
 +        e.on_ack(t0 + ms(30), t0 + ms(20), MTU, 0, false);
 +        e.end_acks(t0 + ms(30), 0, ms(10), 0, false);
 +        assert_eq!(e.get_estimate(), MTU * 100);
++    }
++
++    /// A later ACK frame acking more packets of a send instant an earlier frame already sampled makes
++    /// its own sample, as the draft's per-packet state does.
++    #[test]
++    fn a_later_frame_of_a_shared_instant_makes_a_sample() {
++        let ms = Duration::from_millis;
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        e.on_sent(t0, MTU);
++        e.on_sent(t0, MTU);
++        e.on_ack(t0 + ms(20), t0, MTU, 0, false);
++        e.end_acks(t0 + ms(20), MTU, ms(10), 0, false);
++        assert_eq!(e.last_sample, MTU * 1_000 / 20);
++        e.on_ack(t0 + ms(30), t0, MTU, 0, false);
++        e.end_acks(t0 + ms(30), 0, ms(10), 0, false);
++        assert_eq!(e.last_sample, 2 * MTU * 1_000 / 30);
++    }
++
++    /// Bytes declared lost leave flight: once quinn's count reaches zero, the next send starts a new
++    /// interval instead of spanning the idle time.
++    #[test]
++    fn a_flight_emptied_by_a_loss_restarts_the_interval() {
++        let ms = Duration::from_millis;
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        e.on_sent(t0, MTU);
++        e.on_sent(t0 + ms(1), MTU);
++        e.on_ack(t0 + ms(20), t0, MTU, 0, false);
++        e.end_acks(t0 + ms(20), 0, Duration::ZERO, 0, false);
++        e.on_sent(t0 + ms(100), MTU);
++        e.on_ack(t0 + ms(120), t0 + ms(100), MTU, 1, false);
++        e.end_acks(t0 + ms(120), 0, Duration::ZERO, 1, false);
++        assert_eq!(e.last_sample, MTU * 1_000 / 20);
++    }
++
++    /// An app-limited sample is made but not offered to an empty filter, as upstream's rule says.
++    #[test]
++    fn an_app_limited_sample_is_not_offered() {
++        let ms = Duration::from_millis;
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        e.on_sent(t0, MTU);
++        e.on_ack(t0 + ms(20), t0, MTU, 0, true);
++        e.end_acks(t0 + ms(20), 0, Duration::ZERO, 0, true);
++        assert_eq!((e.last_sample, e.get_estimate()), (MTU * 1_000 / 20, 0));
 +    }
 +}
 --- a/src/congestion/bbr/mod.rs
