@@ -1,0 +1,18 @@
+# derived from the medians and round trips above; parts 1 and 2 theory
+row	run	arm	median	rtt	link floor	gap	×	part1 (30-45 B)	part2	residual	residual rate Mbit/s	÷ goodput cap
+H3-HOST-RUN	1	W	6757	128	5302	1455	1.27	133-202	658	596-665	45.9	0.898
+H3-HOST-RUN	2	W	6668	117	5291	1377	1.26	133-202	584	592-661	46.0	0.899
+H3-HOST-RUN	1	S	6525	128	5302	1223	1.23	133-202	658	364-433	47.8	0.934
+H3-HOST-RUN	2	S	6603	117	5291	1312	1.25	133-202	584	527-596	46.5	0.908
+TCP-WAYS-RUN	1	W	6979	188	5362	1617	1.30	133-202	1078	338-407	48.0	0.938
+TCP-WAYS-RUN	2	W	6717	146	5320	1397	1.26	133-202	784	412-481	47.4	0.926
+TCP-WAYS-RUN	1	H2	6587	188	5362	1225	1.23	0-0	1078	147-147	51.5	1.008
+TCP-WAYS-RUN	2	H2	6051	146	5320	731	1.14	0-0	784	-53--53	53.5	1.047
+TCP-WAYS-RUN	1	WS	6764	188	5362	1402	1.26	0-0	1078	324-324	49.9	0.975
+TCP-WAYS-RUN	2	WS	6384	146	5320	1064	1.20	0-0	784	280-280	50.3	0.983
+
+# the model's sum at a queue of 0.25-1 BDP (fill-gap-1211.txt) against W's and S's medians: what it leaves
+run 1 W: measured 6757, model 6226-6735, left 22-531 ms
+run 2 W: measured 6668, model 6068-6545, left 123-600 ms
+run 1 S: measured 6525, model 6226-6735, left -210-299 ms
+run 2 S: measured 6603, model 6068-6545, left 58-535 ms
