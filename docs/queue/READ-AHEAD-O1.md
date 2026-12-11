@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-11 10:02 UTC
-heartbeat: 2026-12-11 10:04 UTC
+heartbeat: 2026-12-11 10:05 UTC
 by: xSU92hB5
-outputs: (none yet)
+outputs: claude/read-ahead-o1 a1cb5d7c3 (lab/read-ahead: run.mjs, summary.py, README.md); rows to come in docs/queue/READ-AHEAD-O1/
 ## Resume
 2026-12-11 10:04 UTC: the rule written (below). The rig building in /home/user/t/R (release 54d92c0b6 + log.patch; /tmp/claude-0/ra/setup.sh, log /tmp/claude-0/ra/setup.log); the runner lab/read-ahead/run.mjs on claude/read-ahead-o1. Next: a one-round pilot, then `TREE=/home/user/t/R DIR=/home/user/t/rig/demo-series ID=dbts_b1-q8-g8 FORMS=CLEAN,LTE,LOSS,DEEP18 CELLS=J1,RT,S,X RUNS=4 OUT=<ledger>/docs/queue/READ-AHEAD-O1/rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node /home/user/t/B/lab/read-ahead/run.mjs`.
 2026-12-11 10:02 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; H2-ARM-RUN's needs not met (the profiles not installed: HOST-LOCK.md says nothing of it); H2-ARM-RUN-REVIEW waits on it. docs/queue-client-2026-12-09.md: KEEP-ARRIVALS-BUILD-REVIEW's input, claude/keep-arrivals-build, moved at 10:00:12 (under the procedure's 20 minutes); this row next: RANKED-ADOPT-REVIEW done 07:00 (merged 6bb646a06), VIEW-DK-BUILD-FIX-2-REVIEW done 07:45 (merged a3ba3ac78), claude/release-v0 unmoved since 07:45). Next: read MODES-ONE-WINDOW §13 (O1, §13.6's clock blocker), VIEW-DK-DESIGN §14, RANKED-ADOPT and its review, lab/window-v0/jump.mjs; write the rule first.
