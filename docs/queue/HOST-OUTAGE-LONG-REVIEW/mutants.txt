@@ -1,0 +1,8 @@
+Mutants run by HOST-OUTAGE-LONG-REVIEW on claude/host-outage-long 61ca350b6 (python3 lab/host/outage_test.py, 6 tests; unmutated: 6 of 6 pass, 21 s)
+X1 settle cap counted from R, not from the rest's end (now_ms() - row["back"] < settle_s): SURVIVES (no test pins the cap's origin; the runs settled at R + rest + settle = 350 s)
+X2 default rest_s 1 instead of 0: SURVIVES (no test pins the default)
+X3 rest_s read in tenths of a second: killed
+X4 the loop's "or" made "and" (rest and all-closed): killed
+jump.mjs (no test in the gate; the row's check.mjs, run here against 22f54af48: output equal to its check.txt):
+J1 the "through" filter dropped (x.reason?.includes(through) -> false): check.mjs's first line turns to the error
+J2 the silence to the visit's end dropped: check.mjs's last line turns to gapMs 100, gapToEnd false

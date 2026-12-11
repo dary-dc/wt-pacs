@@ -1,0 +1,25 @@
+sessions in the rows of jobs 20261211-0438-hol-b, -0504-hol-c1 to -0509-hol-c6: 230
+first 1 s row of each session, sorted by congestion window; the 12 smallest:
+cwnd_B session lost_packets t_ms sent_bytes
+6967 334 6 1040 50325
+7447 279 5 1000 73575
+15564 143 7 1001 95036
+15564 211 7 1001 77596
+15564 281 7 1000 77588
+82219 319 0 1000 106264
+110992 250 0 1066 148113
+125025 251 0 1001 201354
+131160 331 0 1002 153754
+132917 321 0 1012 170034
+139545 252 0 1002 186831
+141438 329 0 1001 222120
+sessions with lost_packets>0 in their first row: [105, 106, 107, 108, 114, 136, 143, 211, 279, 281, 334]
+sessions seen from their first second (first row t_ms <= 1100): 226
+  session 143 lost 7 cwnd 15564
+  session 211 lost 7 cwnd 15564
+  session 281 lost 7 cwnd 15564
+  session 334 lost 6 cwnd 6967
+  session 279 lost 5 cwnd 7447
+  session 136 lost 3 cwnd 180761
+  session 114 lost 2 cwnd 169118
+  every other one: lost 0, cwnd >= 82219

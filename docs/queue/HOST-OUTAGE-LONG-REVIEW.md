@@ -1,7 +1,32 @@
-state: started
+state: done
 started: 2026-12-11 06:51 UTC
-heartbeat: 2026-12-11 06:51 UTC
+heartbeat: 2026-12-11 06:56 UTC
 by: WkSWAdcT
-outputs: (none yet)
+outputs: findings here; docs/queue/HOST-OUTAGE-LONG-REVIEW/ (myjoin.py, joined.txt, first-second.txt, mutants.txt); claude/host-outage-long 2291ad64e (docs/lines/transport.md, three lines); no fix rows (no blocker), nothing merged, no PR, nothing run against the host
 ## Resume
-2026-12-11 06:51 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; H2-ARM-RUN's needs not met (RANKED-ADOPT's merge owed, the profiles not installed per HOST-LOCK.md); this row next: HOST-OUTAGE-LONG done 06:50, claude/host-outage-long unmoved since 06:28). This session wrote none of HOST-OUTAGE-LONG (by: JtQvwG3b). Next: re-read the rows blind from lab-host/results (20261211-0436 to -0509) and the net-check runs, re-derive the verdict by HOST-OUTAGE's rule; read claude/host-outage-long's code changes and tests; mutate; findings here.
+2026-12-11 06:56 UTC: done. Nothing to resume.
+2026-12-11 06:51 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; H2-ARM-RUN's needs not met (RANKED-ADOPT's merge owed, the profiles not installed per HOST-LOCK.md); this row next: HOST-OUTAGE-LONG done 06:50, claude/host-outage-long unmoved since 06:28). This session wrote none of HOST-OUTAGE-LONG (by: JtQvwG3b).
+
+## Findings (blind: rows re-read from `lab-host/results` jobs `20261211-0438-hol-b`, `-0504-hol-c1` to `-0509-hol-c6` and from net-check runs 48714536213 and 48720816182 fetched again here with `lab/net-client/read.sh`, joined by this review's own `myjoin.py` before the row's Result was read)
+
+**No blocker. The verdict reproduces: 60 s holds, 300 s holds.** The run logs fetched here equal the row's copies byte for byte. Seven counted cuts (60 s: b n1, c1, c3; 300 s: b n0, n2, c2, c4), each covered by its visit's longest gap within 0.4 s, frames held before it (3-6), every visit ending with a `fillMs` and 15 of 15, no failure that ends cell O. The client emits "asked again" only for a lost ask (`client/view/controller.js` 395, 413 at `621caeaa5`), so the filter lets nothing else through. Resume, both readings (*measured*):
+
+| length | (a) first server session after R that sends bytes | (b) first progress after the gap, runner clock | rule (<= 91 s + 2 RTT) |
+| --- | --- | --- | --- |
+| 60 s | 0.80, 0.99, 0.79 s | 9.02, 9.71, 9.53 s | holds by either |
+| 300 s | 32.4, 12.2, 12.2, 22.1 s | 34.0, 14.0, 14.5, 25.6 s | holds by either |
+
+* **M1 (major, not a blocker): reading (a) at 60 s is left out, and with it why the 60 s fill comes back 8-9 s after its session.** The protocol names (a) first; the Result's table gives (b) and says (a) "agrees where it is the hit visit's ... about 2 s before the first frame", true only at 300 s. At 60 s the hit visit's resume session opens 0.8-1.0 s after R (one runner, no other visit then: it is the hit visit's) and its first second shows **7 packets lost and a 15.6 KB congestion window** (sessions 143, 211, 281), growing to about 1 MB only some 13 s later; the 300 s resumes start at 82-341 KB with none lost (`first-second.txt`). *Derived*: the dial was in flight at R, so its first server flights went out into the cut. **The same sign marks the two uncut sessions that crawled for 600 s** (279, 334: 5 and 6 lost in the first second, 7.0-7.4 KB): of 226 sessions seen from their first second in these jobs' rows, only these five lost 5 or more packets there, and only they started under 16 KB (two others lost 2-3 and started at 169-181 KB; every other lost none and started at 82 KB or more). So the plain words' "unrelated to outages" is not shown: *theory*, unchecked, a new session whose first flights are lost starts its congestion window near the floor, and climbs back (the 60 s resumes) or does not (279, 334). Not checked by intervention here. Owed (for the coordinator): a row that cuts a new session's first second on purpose and reads its window, and that names the deploy's congestion controller.
+* **m1: the theory's cycle count missed, not called a miss.** The protocol predicted "about five cycles of 'asked again'" in 300 s; each 300 s visit had 11, the first at 53.0-53.2 s, then 10-11 s apart growing to 40-75 s (`joined.txt`). The Result reports the numbers but not the miss. *Code reading* (`client/transport/downloader.js` `resume()` at `621caeaa5`): `redials` is reset after a spent cycle, so the shorter later cycles are not the downloader's five re-dials; the cause is not named here.
+* **m2: `outage.py`'s cap on the wait is not pinned.** Mutants X1 (the settle cap counted from R, not from the rest's end) and X2 (default `rest_s` 1) survive `outage_test.py` (`mutants.txt`); the runs used the code as written (350 s after R). X3, X4 killed; 6 of 6 pass unmutated.
+* **m3: cell O's change has no test in the gate.** The row's `check.mjs` reproduces its `check.txt` here and flips on both mutants tried (J1, J2); it lives in the ledger only.
+* **n1**: run 1 has 173 visits (rounds 0-172), not 172 as the Resume says; 167 uncut stands. Run 1 round 2 (job a's first cut, withheld) shows the gap rule's blind spot: the cut came before the first frame (first shown at 74.6 s), so its longest silence between progress events reads 1.9 s; it is uncounted, rightly.
+* *What the reader sees meanwhile* is a code reading, not observed (said so in the Result); the brief asked for it, and this stays open.
+
+## Result
+
+Fixtures and limits: as HOST-OUTAGE-LONG's (deploy `621caeaa5` host mode with `stats`; `dbts_b1`, 15 frames HTJ2K lossless; headless Chromium on two GitHub-hosted runners, northcentralus and westus3, 4 vCPU, software GL, TCP connect 129-212 ms; the host's ~53 Mbit/s path, HOST-CEILING; the cut one way, server to client, ports 443, 4433, 4434). R on the host's clock, (b) on the runner's (NTP, offset not measured). This review ran `lab/host/outage_test.py` and the row's `check.mjs` on `claude/host-outage-long`, not the whole gate; nothing against the host.
+
+Verdict reproduced: 60 s and 300 s outages **hold** (7 counted cuts, all fills complete). No blocker, so no fix rows. M1 and the owed row are for the coordinator.
+
+**For the owner, in plain words**: I re-checked the outage test from the raw logs without looking at the first session's answer, and got the same result: after a one-minute or five-minute cut, the viewer reconnects by itself and finishes loading every image. One thing the first write-up missed. After a one-minute cut the viewer actually reconnects within a second of the link returning. It still takes about nine seconds to show the next image, because that new connection starts out very slowly: its first packets were sent while the link was still down and were lost, so the connection began with a very small sending window. The two ordinary loads that crawled for ten minutes show the same thing: packets lost in their first second, and a tiny window from the start. No other connection in these runs looks like that. So those two slow loads may well be linked to connection setup after all. That is a theory that has not been tested yet. A short test that cuts a new connection's first second on purpose would settle it.

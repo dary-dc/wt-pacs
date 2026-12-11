@@ -1,0 +1,29 @@
+visits 325 not complete: [('48720816182', 98, 'round=98 arm=ts spawnSync node ETIMEDOUT'), ('48720816182', 151, 'round=151 arm=ts spawnSync node ETIMEDOUT')]
+
+20261211-0438-hol-b n0 L=300 applied=1796965399265 R=1796965699361 (R-A 300.1s) first server session after R: 32.386s sid=111
+  visit run 48714536213 round 107 t0..t1 342.6s exit 0 fillMs 340479 have 15/15 haveBefore 6 gapMs 334012 gapFrom-A 0.12 gapTo-R 34.04s covers True gapToEnd False
+    failed n=11 first-A [53.16] last-A [268.723] spread [53.2, 63.3, 73.8, 84.3, 95.3, 108.9, 124.0, 140.0, 166.0, 208.3, 268.7]  
+
+20261211-0438-hol-b n1 L=60 applied=1796966057559 R=1796966117752 (R-A 60.2s) first server session after R: 0.799s sid=143
+  visit run 48714536213 round 138 t0..t1 82.2s exit 0 fillMs 80607 have 15/15 haveBefore 4 gapMs 69344 gapFrom-A -0.14 gapTo-R 9.02s covers True gapToEnd False
+    failed n=1 first-A [53.237] last-A [53.237] spread [53.2]  
+
+20261211-0438-hol-b n2 L=300 applied=1796966475547 R=1796966775663 (R-A 300.1s) first server session after R: 12.168s sid=178
+  visit run 48714536213 round 172 t0..t1 322.4s exit 0 fillMs 320901 have 15/15 haveBefore 5 gapMs 314152 gapFrom-A -0.02 gapTo-R 14.01s covers True gapToEnd False
+    failed n=11 first-A [53.064] last-A [235.313] spread [53.1, 63.4, 73.6, 84.1, 95.1, 107.1, 123.1, 145.1, 167.6, 189.3, 235.3]  
+
+20261211-0504-hol-c1 n0 L=60 applied=1796967215076 R=1796967275164 (R-A 60.1s) first server session after R: 0.987s sid=211
+  visit run 48720816182 round 31 t0..t1 83.7s exit 0 fillMs 82025 have 15/15 haveBefore 3 gapMs 70184 gapFrom-A -0.39 gapTo-R 9.71s covers True gapToEnd False
+    failed n=1 first-A [53.169] last-A [53.169] spread [53.2]  
+
+20261211-0505-hol-c2 n0 L=300 applied=1796967642154 R=1796967942258 (R-A 300.1s) first server session after R: 12.248s sid=248
+  visit run 48720816182 round 67 t0..t1 323.6s exit 0 fillMs 321801 have 15/15 haveBefore 3 gapMs 314993 gapFrom-A -0.37 gapTo-R 14.52s covers True gapToEnd False
+    failed n=11 first-A [53.009] last-A [248.211] spread [53.0, 63.2, 73.5, 84.3, 95.3, 109.2, 123.0, 139.0, 165.0, 202.2, 248.2]  
+
+20261211-0506-hol-c3 n0 L=60 applied=1796968866489 R=1796968926555 (R-A 60.1s) first server session after R: 0.792s sid=281
+  visit run 48720816182 round 99 t0..t1 83.5s exit 0 fillMs 81786 have 15/15 haveBefore 3 gapMs 69917 gapFrom-A -0.32 gapTo-R 9.53s covers True gapToEnd False
+    failed n=1 first-A [53.051] last-A [53.051] spread [53.1]  
+
+20261211-0507-hol-c4 n0 L=300 applied=1796969303451 R=1796969603768 (R-A 300.3s) first server session after R: 22.141s sid=319
+  visit run 48720816182 round 136 t0..t1 335.7s exit 0 fillMs 333929 have 15/15 haveBefore 4 gapMs 325792 gapFrom-A 0.15 gapTo-R 25.62s covers True gapToEnd False
+    failed n=11 first-A [53.168] last-A [281.713] spread [53.2, 63.5, 73.8, 84.4, 95.4, 107.5, 121.5, 137.5, 163.5, 206.3, 281.7]  
