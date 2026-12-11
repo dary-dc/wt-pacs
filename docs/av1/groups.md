@@ -1650,7 +1650,8 @@ unless given) and 16 on the ultrasound cines of [`../FIXTURES.md`](../FIXTURES.m
 
 **Settings.** `ingest/coded-frames/ingest.py`'s `lossy_args(q, g, depth)` unchanged, every flag as
 [`encoder-settings.md`](encoder-settings.md) §2 lists it, and the ingest's own loop (`lossy`: one `aomenc` run a group,
-4:0:0 input); `aomenc` 3.15.1 from `ingest/tools.sh`. **Equal quality** is the settings doc's: equal Q, the quantizer
+grey written as 4:2:0 with neutral chroma, which `--monochrome` drops; *corrected 2026-12-11 17:47, before any encode: this
+line first said 4:0:0 input*); `aomenc` 3.15.1 from `ingest/tools.sh`. **Equal quality** is the settings doc's: equal Q, the quantizer
 pinned (`--min-q = --max-q = Q`), at the release's Q 8. Equal Q is not equal PSNR across G (this file's `usb_cine` rows:
 O G 1 Q 8 50.78 dB, O G 16 Q 8 50.03 dB), so PSNR and SSIM are reported beside every cell, and Q 4 and Q 12 are coded too
 so that bytes at G 1's Q 8 PSNR can be read off each G's curve (*derived*, log-bytes linear in PSNR between rungs).
@@ -1682,8 +1683,9 @@ whole series and the extra that G 1 costs over G 8; the round trip is left out, 
    multiples of G, and nowhere else.
 2. Bytes repeat: three repeats a cell, interleaved (the order of G shuffled within each repeat), give identical bytes
    (`--threads=1`).
-3. The rows reproduce: `usb_cine` at O G 1 Q 8 and O G 16 Q 8 within 0.5 % of this file's 1 452 140 and 403 348 B (those
-   rows fed 4:2:0 grey, the ingest 4:0:0; [`encoder-settings.md`](encoder-settings.md) puts that at about 0.2 %).
+3. The rows reproduce: `usb_cine` at O G 1 Q 8 and O G 16 Q 8 within 0.5 % of this file's 1 452 140 and 403 348 B (both
+   feed 4:2:0 grey under `--monochrome`; this file's rows code a series in one run, the ingest a group a run, which
+   [`encoder-settings.md`](encoder-settings.md) §2b expects to give the same bytes, *derived*).
 4. The model is tested, not assumed: G 2 and G 4 predicted from each fixture's G 1 and G 8 bytes; a miss over 5 % is
    reported as one.
 
