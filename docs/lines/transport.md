@@ -204,6 +204,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   controller reads as congestion, carries no ECN and splits every GSO send; unmeasured, its §6 check owed to a host,
   written by a session that will not run it. *2026-12-08*: rootful publish against host networking from off the host, a
   tie in the one matched pair (above); rootless publish still unmeasured, the lab host runs rootful Docker only.
+* **A second lab host, the fast host** (2026-12-11, HOST-2-DESIGN, design only, nothing built):
+  [`../design/lab-host.md`](../design/lab-host.md) §11: a jobs and results branch pair a host, a lock a host, a client
+  branch a host; arm64 images from GitHub's free `ubuntu-24.04-arm` runner joined under the tag `deploy.sh` pulls; no
+  comparison spans hosts; its ceiling measured first. Same day: §1 and §8's "1 vCPU" corrected to two (`kernel.sh`).
 
 ## PRs
 

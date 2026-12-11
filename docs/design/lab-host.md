@@ -8,7 +8,7 @@ are quoted as found; a line marked **theory** is not checked here.
 
 ## 1 · What it is
 
-The lab host is a small Linux VM the owner rents: 1 vCPU, 1 GB of memory, one public IPv4 behind one-to-one NAT, no IPv6,
+The lab host is a small Linux VM the owner rents: 2 vCPUs, 1 GB of memory, one public IPv4 behind one-to-one NAT, no IPv6,
 an uplink of about 50 Mbit/s. Its address, its name and its provider are never written in the repository; they live on the
 host and, for a client that must reach it, in a repository secret. Cloud sessions reach the internet only through an
 HTTP(S) proxy, so they can neither SSH to the host nor send it UDP. So the host **pulls** its work and pushes results back,
@@ -334,7 +334,7 @@ and `DOCKER` chains" (docs.docker.com, *Docker with iptables*).
 
 The host's path, about 53 Mbit/s each way over UDP and 45–47 over one TCP flow from GitHub-hosted runners, capped outside both
 machines' kernels each way (corrected 2026-12-09: not at the host itself; [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md), 2026-12-09), bounds every throughput claim
-made through it; its one vCPU bounds the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
+made through it; its two vCPUs bound the server's CPU-heavy cells (a fill's pacing, many sessions). One host, one region,
 one provider's network: a measurement through it speaks for that path. The runner is tested by `lab/host/runner_test.py` (in
 the gate) against a local git repository standing for wt-pacs (`main`, `lab-host/jobs`, an orphan `lab-host/results`) and the
 host's two clones of it, stub job scripts and made-up host values, with every check and every claim of §2 mutated but `--kill-after` (a test of it
@@ -362,6 +362,7 @@ the setup runs. Open: whether 1 GB runs the two servers with the release's serie
 | `read -rs TOKEN` in a pasted block (§6) | `read -rsp`, the block run as a file (the fix's review, m1). |
 | A fine-grained token on a second repository, `wt-pacs-lab`, alone; results on its default branch; "whoever holds the host cannot write wt-pacs at all" (§1, §2, §4, §6) | A write deploy key on wt-pacs born on the host, results on wt-pacs's `lab-host/results` (the owner, 2026-12-08 15:10 UTC). The token's steps, file and check are gone; the key reaches every branch of wt-pacs no ruleset protects (§4). |
 | Step 2 writes `rules.v4` whole (§6) | It keeps every chain and table the image ships, replacing `INPUT` and `FORWARD` alone, and saves the image's file first as `rules.v4.image`: the first host's image had an outbound chain of its own, which the whole file would have removed (`claude/work-ledger:docs/queue/VM-SETUP.md`, 2026-12-08). |
+| "1 vCPU" (§1), "its one vCPU" (§8) | Two: `kernel.sh` read `nproc=2` and `MemTotal: 977100 kB` on the host (`lab-host/results`, job `20261208-1832-kernel`; corrected 2026-12-11 by HOST-2-DESIGN). |
 
 ## 10 · A link profile on the egress
 
@@ -448,3 +449,85 @@ not measured here. *Added 2026-12-10 (EGRESS-TEST-ONE-RUN, reviewed):* the test 
 `flock` on `/run/wt-pacs-egress-profile-test.lock`) and refuses to start while `/run/wt-pacs-egress-profile.pid` exists, a job's
 deadline pending; it does not stop a job that applies a profile after it started, so on the host it still runs only while
 the work ledger's HOST-LOCK is free.
+
+## 11 · A second host
+
+*Design, 2026-12-11 (HOST-2-DESIGN); nothing built, nothing rented by an agent.* The owner, 2026-12-11: a second lab host,
+so measuring rows stop waiting on one; offered with 4 arm64 cores and about 1 Gbit/s a core (the offer's figure, **not
+measured**). Every rule of §1 to §10 holds for it unless this section says otherwise; no value of it is ever committed.
+
+**Names.** The first host keeps every name it has (`lab-host`, its branches, `HOST-LOCK.md`, the `lab-host` environment), so
+nothing running moves. The second is the **fast host**, `lab-host-fast` wherever a name is needed; its role is the ceiling
+(the first host's path is capped near 53 Mbit/s, §8), not its processor. Never "the ARM host": "arm" is the lab's word for
+a variant ([`../glossary.md`](../glossary.md), *delivery*). Both rows go into the glossary with the build.
+
+### 11.1 · What two hosts change
+
+| where | today, one host | with two |
+| --- | --- | --- |
+| jobs and results (§2) | `runner.py` reads `origin/lab-host/jobs`, pushes `lab-host/results` (its `JOBS`, `RESULTS_BRANCH`) | **a branch pair a host**: the runner takes its prefix from the host's env file, `LAB_BRANCHES=lab-host-fast`, default `lab-host`; jobs on `lab-host-fast/jobs`, results on `lab-host-fast/results`. A job is addressed by the branch it is pushed to, so the job file keeps its four keys and nothing can run on the wrong host. Not chosen: one jobs branch with a `"host"` key (both runners push one results branch, so pushes race and one is refused; a key mistyped runs nowhere, or, read loosely, on both) |
+| the lock (`claude/work-ledger:docs/queue-2026-12-09.md` §The host is one at a time) | `claude/work-ledger:docs/queue/HOST-LOCK.md`, one holder | **a lock a host**: `HOST-LOCK.md` stays the first host's, `HOST-LOCK-FAST.md` the fast host's, same form. A row writes the host it measures in its brief and holds that lock only. A row that measures on both (none should: below) takes the first host's lock, then the fast host's, so two such rows never wait on each other |
+| a row's brief | "the host" | **names its host**; a measuring row without one is the first host's, as every row queued before this section |
+| the clients (`.github/workflows/net-check.yml`) | pushes to `claude/net-check` run one check at a time (`concurrency: net-check`), against the `lab-host` environment's `LAB_HOST_URL` | **a client branch a host**: `claude/net-check-fast` beside `claude/net-check`, the environment's branch rule admitting both, the secret chosen by the branch (`LAB_HOST_FAST_URL` on the new one), `concurrency: net-check-${{ github.ref_name }}`, so the two hosts' checks run at once and each host's stay one at a time. `scrub.py` masks the URL it is given, and every global address whatever the URL (its docstring), so the fast host's check leaks neither host |
+| the scrub (§3) | the host's five values from its own env file | unchanged: each runner masks its own values, and the second pass withholds any global address, the other host's included |
+| the trust (§4) | one write deploy key, born on the host | **one key a host**, each born on its host and added by the owner; removing one leaves the other host working. The trade of §4 holds for each: no new writer, a second place the write lives |
+| link profiles (§10) | the helper installed on the host by the coordinator | installed on each host by hand, the same reviewed commit, smoked on each (the fast host's cloud kernel may need its own modules package: §10's `modprobe` fallback) |
+
+### 11.2 · arm64 images
+
+`image.yml` builds on `ubuntu-24.04`, an x64 runner, so it pushes amd64 images only, and the fast host cannot run them
+natively. Three ways:
+
+| way | cost | verdict |
+| --- | --- | --- |
+| **a native arm64 GitHub-hosted runner**: the job twice, on `ubuntu-24.04` and `ubuntu-24.04-arm`, each pushing `<commit>-amd64` and `<commit>-arm64` (and their `-stats`), then one step joining each pair under the tag `deploy.sh` already pulls, `<commit>`, as a multi-platform image (`docker buildx imagetools create`, **theory**: its behaviour not opened here) | free: GitHub's docs, *Standard GitHub-hosted runners for public repositories*: "Use of the standard GitHub-hosted runners is free and unlimited on public repositories", its table listing Linux, 4 processors, 16 GB, "arm64", labels "`ubuntu-24.04-arm`, `ubuntu-22.04-arm`, `ubuntu-26.04-arm`" (`github/docs`, `data/reusables/actions/supported-github-runners.md`, read 2026-12-11; the product name is a template variable there). Time: the amd64 job's 3 min 3 s build (§5, **measured**), the arm64 one not measured | **chosen**: no change to `deploy.sh`, no emulation, the host never builds (§5's rule), and the gate's runner family |
+| a build on the fast host | the host's 4 cores for minutes a commit, while a measurement cannot hold it; a Rust toolchain and the build's secrets on a machine any pusher already runs code on | not chosen: it spends the host this section exists to free |
+| an x64 runner building arm64 under emulation (`buildx --platform linux/arm64` with QEMU), or `deploy/build-arm64.sh`'s cross-compile | emulated Rust builds are many times slower (**theory**); the cross-compile builds the server binary only, not the `web` image | not chosen; `build-arm64.sh` stays what it is, a check that the server builds for aarch64 and starts under emulation |
+
+Open until the first arm64 run, each answered by it: the pinned base images' digests in `deploy/Containerfile` must name
+multi-platform indexes with an arm64 entry (not checked here: the registry refused anonymous reads at the rate limit);
+`cargo install wasm-pack` and `client/transport/wasm/build.sh` must find their tools for aarch64 (**theory**: they fetch
+prebuilt binaries); `deploy/seccomp-uring.json` already maps `SCMP_ARCH_AARCH64` (read). If the wasm stages fail on arm64,
+the fallback is to run the architecture-free stages (`wasm`, `bundles`) on the build machine's platform and only the final
+`server` and `web` stages per platform, **theory**, not tried.
+
+### 11.3 · The owner's, then an agent's
+
+**The owner's** (an account, money or a secret is involved): the account and the VM; the first SSH key; a DNS name, needed
+by §6's certificate; §6's setup run on the new host, its env file carrying `LAB_BRANCHES=lab-host-fast`; the new deploy key
+added to wt-pacs; the secret `LAB_HOST_FAST_URL` and the `lab-host` environment's branch rule widened to
+`claude/net-check-fast`; the runner pinned at the commit that reads `LAB_BRANCHES`.
+
+**An agent's, after**: the build row (`runner.py`'s prefix with its test mutated, the matrix in `image.yml`, the client
+branch and concurrency in `net-check.yml`, `HOST-LOCK-FAST.md`, the queue rule's text, the glossary rows), reviewed; then on
+the host, in order, `kernel.sh`, `deploy.sh`, `health.sh`, the ceiling (§11.5), the link helper's install by the coordinator.
+
+### 11.4 · Rules for results
+
+* **No comparison spans hosts.** Arms are compared inside one job on one host (§5's `arms.sh`, interleaved), never one arm
+  on each host: the hosts differ in path, ceiling, processor architecture and the server's build, so a cross-host
+  difference has no single cause. A finding on both hosts is two results, each with its own ceiling, never a ratio.
+* **Every result names its host and that host's measured ceiling**, the client's limits, and which bound it met (link,
+  host or client), as §8 and the queue's rule ask; nothing is claimed past the ceiling of the host it ran on.
+* **The fast host's ceiling is measured first** (§11.5) and no transport row runs on it before.
+
+### 11.5 · The first questions the fast host answers
+
+1. **Its ceiling, and who binds it.** `ceiling.sh` as HOST-CEILING ran it, with offered rates past 150 Mbit/s. A Python
+   loop sending 1 Gbit/s in 1 200-byte datagrams must send about 104 000 a second (**derived**: 10⁹ ÷ 9 600 bit); whether
+   `ceiling.py` or the 4-vCPU runner can is not known, so the result will likely name the client as the bound (its CPU
+   share and buffer errors are already in each row). That bound is the answer: it sets what any later row can claim.
+2. **Where our transport saturates past the first host's ~53 Mbit/s.** A fill of a DBT volume (`dbts_b1`) on the release,
+   HTTP/3 from nginx and the TCP fallback as arms in one job, the server's path counters (`stats`) beside the clients'
+   telemetry, so a plateau is named as the link, the server's CPU or the client (the runner's software decode).
+3. **The phone on home Wi-Fi against a host that is not the bound**: the sittings so far could not tell the phone and its
+   Wi-Fi from the first host's cap; against the fast host the phone's own limits show (a phone sitting holds the lock
+   like a row, as today).
+4. **Later**: the server's CPU-heavy cells (many sessions, a fill's pacing) on four cores against the first host's two.
+
+### 11.6 · Fixtures and limits
+
+Nothing was built, rented or measured. Read: this file, `lab/host/runner.py`, `.github/workflows/image.yml` and
+`net-check.yml`, `lab/net-client/check.sh` and `scrub.py`, `deploy/Containerfile`, `deploy/build-arm64.sh`,
+`deploy/seccomp-uring.json`, the first host's `kernel.sh` result, `docs/transport/evidence/host-ceiling.md`, GitHub's
+runner table. The fast host's cores and bandwidth are the offer's; the arm64 build's time and success are not known.
