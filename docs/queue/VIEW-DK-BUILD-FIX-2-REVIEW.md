@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 06:40 UTC
-heartbeat: 2026-12-11 07:00 UTC
+heartbeat: 2026-12-11 07:25 UTC
 by: KsKwXr4y
 outputs: (none yet)
 ## Resume
+2026-12-11 07:25 UTC: the rig up (dev cert; series-server and pack-series release; the transport WASM built in N and copied to P; the decoder vendor fetched; meson and ninja pip-installed for ingest/tools.sh; /home/user/demo-series from scripts/demo-series.sh dbts_b1 with PYTHON=lab/av1/.venv/bin/python). A pilot round of P, AA, N ran clean. The run started 07:25 UTC: `PARENT=/home/user/t/P V0=/home/user/t/N ARMS=P,AA,N DIR=/home/user/demo-series ID=dbts_b1-q8-g1 FORMS=LTE CELLS=J3 RUNS=15 REQUESTS=1 OUT=<ledger>/docs/queue/VIEW-DK-BUILD-FIX-2-REVIEW/review-j3.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/window-v0/jump.mjs`. Next: its summary, then the gate on the merged tree.
 2026-12-11 07:00 UTC: the fix's cause, remedy and fixed summaries reproduce byte for byte from their jsonl (lab/window-v0/jump-summary.mjs); `head.js`'s end in fixed-j3.jsonl P 358, AA 359, N 361 ms (medians, 15 each). The 12-visit requests read the fix cites for the cause (the four waves) has no rows pushed: this run's REQUESTS=1 rows stand in for it. The rig still building (setup at /tmp/claude-0/s/setup.sh). Next: the J3 run as the rule says.
 2026-12-11 06:50 UTC: read the fix (11f18a5e0: index.html's `presets.js` modulepreload moved after `head.js`'s script, one pointer comment; client/README.md §The viewer, *Opening*), 61cbd81f3 and 5c8ba561a (lab/window-v0/jump.mjs TREES= and REQUESTS=1, jump-summary.mjs any arm), 0eac28ad4 (docs/lines/client.md). Nothing in client/ changed but index.html (3 lines) and the README. Worktrees /home/user/t/P (claude/release-v0 62a084283) and /home/user/t/N (claude/view-dk-build 0eac28ad4). Building the rig (dev cert, series-server and pack-series in release, the transport WASM, ingest tools, dbts_b1). Next: the run below, then the gate on the merged tree, then the merge.
 
