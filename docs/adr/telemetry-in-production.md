@@ -262,7 +262,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `sent` | count | which send of the visit this is (0 in a download) |
 | `openMs` | ms since the page's module ran | how long the visit had lasted |
 | `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID, but on a host of several series these and `delivery` can tell which one a visit opened |
-| `series.delivery`, `.client`, `.fill`, `.window` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, boolean, `release`/`v0` | which path the visit took |
+| `series.delivery`, `.client`, `.preset` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, `on-demand`/`window`/`read-ahead`/`whole-series` | which path the visit took; `.preset` replaced `.fill` (boolean) and `.window` (`release`/`v0`) on 2026-12-11 under the same schema 2 (VIEW-DK-BUILD) |
 | `firstPictureMs` | ms from the dial's issue | how fast the first picture came, whatever it is: the view, a resolution preview or an exact frame |
 | `firstExactMs` | ms from the dial's issue | how fast the first exact frame came: on the view's delivery, the first *Lossless* press's, null without one; on the exact and level deliveries, the first whole exact frame (the status line's is the first exact or resolution preview) |
 | `fillMs` | ms from the dial's issue | how fast the series filled, null on demand or unfinished |

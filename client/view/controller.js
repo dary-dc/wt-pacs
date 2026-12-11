@@ -91,7 +91,6 @@ export class Controller {
   #level;
   /** Whole frames received: under a level series, its level pictures not counted. */
   #wholes = 0;
-  /** D = 1: the reader's frame alone is asked. */
   #oneFrame;
   /** A keep part, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
   #keepAhead;
@@ -124,10 +123,7 @@ export class Controller {
   #times = { wire: [0, 0], decode: [0, 0], paint: [0, 0] };
   #fromCache = 0;
 
-  /**
-   * `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's
-   * CSS size and DPR; `budget` in frames; `decode` and `keepMs` a preset's, client/view/presets.js.
-   */
+  /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames; `decode`, `keepMs`: view/presets.js. */
   constructor({ meta, decode, keepMs = 0, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
     this.#retryMs = retryMs;
     this.#window = budget;

@@ -262,9 +262,9 @@ series has a directory of its own, and it keeps entries as it keeps any frame, o
 entry F + *i*, the whole codestream after the join, its digest checked. A revisit reads both and asks nothing; a
 prefix read from the cache is kept for the session as one from the wire, so a rest the wire still owes joins it. Each
 prefix is on disk twice, alone and inside its whole: about 27 % more than the exact series' coded bytes (*derived*
-from the prefix share above). `?window=v0` under a level series is refused by name: its keep part, which stores
+from the prefix share above). A preset with a keep part (read-ahead, whole series; §The viewer, *Data usage*) under a level series is refused by name: its keep part, which stores
 frames ahead coded and undecoded, is not built for a series of two parts; where the level does not apply, the exact
-series runs under `?window=v0` as any series does.
+series runs under it as any series does.
 
 *Deliveries, timed* (2026-12-02, *measured*; rows `claude/work-ledger:docs/queue/FIT-SWITCH/time-rows.jsonl`, by
 `lab/resolution-preview/time.mjs`). `view` (Q 8 G 8, depth cut on `dbts_a1` and `dbts_c1`) against `level`, six rounds
@@ -638,6 +638,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   [`docs/client/evidence/manifest-preload.md`](../docs/client/evidence/manifest-preload.md)); an optimal-quality series'
   pair is fetched and checked while the session dials (*built 2026-11-24*, DIAL-BEFORE-PAIR; before it the dial waited
   for the pair's two fetches and then the manifest, one round trip each).
+* **Data usage.** A setting in the bar, *data usage*, chooses one of four presets in order of data used: *on demand*
+  (only the frame looked at), *window* (the default: the frames around the reader that fit in memory), *read-ahead*
+  (also ten seconds of the link further on, kept coded on the device) and *whole series* (every frame kept coded). The
+  choice is kept by the browser and reopens the page under it; `?preset=<name>` overrides it, and `?fill=0` and
+  `?window=v0` are the lab scripts' aliases of on demand and read-ahead. The view worker sees only the preset's two
+  numbers, frames decoded and ms of the link kept ahead (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
+  *built 2026-12-11*, VIEW-DK-BUILD; `view/presets.test.mjs` holds each preset's asks to the release's under its old switch).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
   `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, so a page without
   `?series=` opens as before (*built 2026-12-03*, SEVERAL-SERIES). An id other
