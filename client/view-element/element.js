@@ -1,7 +1,7 @@
 /** The element path's view-worker half: coded frames to fragments in a worker `MediaSource` the page's video plays. docs/design/us-element-play.md §2.2 */
 import { codecString, parsePayload, sequence } from "../decode/av1-payload.js";
-import { fragment, frameTicks, initSegment } from "../decode/fmp4.js";
-import { now } from "./clock.js";
+import { fragment, frameTicks, initSegment } from "./fmp4.js";
+import { now } from "../view/clock.js";
 
 export const headerOf = (meta) => Uint8Array.from(meta.sequenceHeader?.match(/../g) ?? [], (b) => parseInt(b, 16));
 
@@ -38,6 +38,14 @@ export async function lumaOf(frame) {
 }
 
 /** Frames arrive in any order; a group is appended only whole, key frame first, each fragment placed by its own time. */
+/** `?play=element`, paused: slice `i` painted by the view worker's `controller`, from `frame` (the paused video's, transferred) unless its exact frame is held. */
+export async function cover(controller, { i, frame }) {
+  if (frame) controller.holdView(i, await lumaOf(frame).finally(() => frame.close()));
+  controller.show(i);
+  await controller.repaint();
+  return { held: controller.store.has(i) };
+}
+
 export class ElementSource {
   have = 0;
   fillMs = null;

@@ -2,7 +2,7 @@
  * Fragmented MP4 for one AV1 track, for the video element's `SourceBuffer`: an init segment from the series' sequence header,
  * one moof + mdat a frame. docs/design/us-element-play.md §2.2
  */
-import { sequence } from "./av1-payload.js";
+import { sequence } from "../decode/av1-payload.js";
 
 const OBU_SEQUENCE_HEADER = 1;
 const OBU_TEMPORAL_DELIMITER = 2;

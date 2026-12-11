@@ -1,8 +1,8 @@
-// node client/decode/fmp4.test.mjs — the fMP4 writer the element path appends: the init segment's description of the
+// node client/view-element/fmp4.test.mjs — the fMP4 writer the element path appends: the init segment's description of the
 // stream, a full-range stream's colour box, each fragment's placement and its sample without temporal delimiters.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { sequence } from "./av1-payload.js";
+import { sequence } from "../decode/av1-payload.js";
 import { TIMESCALE, fragment, frameTicks, initSegment, sample } from "./fmp4.js";
 
 const AV1 = fileURLToPath(new URL("../contract/av1/", import.meta.url));

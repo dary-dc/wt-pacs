@@ -21,7 +21,7 @@ let latest = null;
 let settle;
 let checks;
 let cine = null;
-/** `?play=element`: makes the source that takes the coded frames in place of the store, at the connect: element.js. */
+/** `?play=element`: makes the source that takes the coded frames in place of the store, at the connect: client/view-element/element.js. */
 let element = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
@@ -53,7 +53,7 @@ function paint(frame, display, { read = false } = {}) {
 function start({ canvas, meta, decode, keepMs, size, element: asked, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, decode, keepMs, paint, emit, size });
-  if (asked) element = import("./element.js").then(({ ElementSource }) => (issuedAt) => new ElementSource({ meta, fps: asked.fps, emit, issuedAt, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
+  if (asked) element = import("../view-element/element.js").then(({ ElementSource }) => (issuedAt) => new ElementSource({ meta, fps: asked.fps, emit, issuedAt, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
@@ -129,21 +129,10 @@ const INTENTS = {
   trigger: () => [controller.client, controller.exactClient].forEach((c) => c?.check()),
 };
 
-/** `?play=element`, paused: slice `i` painted, from `frame` (the paused video's, transferred) unless its exact frame is held. */
-async function cover({ i, frame }) {
-  if (frame) {
-    const { lumaOf } = await import("./element.js");
-    controller.holdView(i, await lumaOf(frame).finally(() => frame.close()));
-  }
-  controller.show(i);
-  await controller.repaint();
-  return { held: controller.store.has(i) };
-}
-
 const CALLS = {
   connect,
   connectExact,
-  cover,
+  cover: async (c) => (await import("../view-element/element.js")).cover(controller, c),
   repaint: () => controller.repaint(),
   valueAt: ({ x, y }) => controller.valueAt(x, y),
   ledger: async ({ flip }) => {

@@ -38,7 +38,7 @@ const PLANT = arg("--plant", null);
 /** Protocol C's P2 mutants, served in place of the product's module: none is ever in the product. */
 const PLANTS = {
   slow: ["client/view/clock.js", "const start = now();", "const start = now();\n    if (i % 4 === 3) for (const u = now() + 40; now() < u; );"],
-  drop7: ["client/view/element.js", "k++) this.#queue.push(", "k++) if (k !== 7) this.#queue.push("],
+  drop7: ["client/view-element/element.js", "k++) this.#queue.push(", "k++) if (k !== 7) this.#queue.push("],
 };
 
 function serve(id) {

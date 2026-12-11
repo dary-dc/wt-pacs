@@ -117,7 +117,7 @@ run 1 node client/transport/downloader.test.mjs
 run 1 node client/transport/consumer.test.mjs
 run 1 node client/transport/cache.test.mjs
 run 2 node client/decode/av1.test.mjs
-run 1 node client/decode/fmp4.test.mjs
+run 1 node client/view-element/fmp4.test.mjs
 run 1 python3 server/dev-server.test.py
 run 1 bash server/scripts/gen_dev_cert_test.sh
 run 1 node client/paint/voi.test.mjs

@@ -23,7 +23,7 @@ round, mirrored (`lab/order.mjs`), its two runs its A/A spread.
 
 1. *First picture*: the page's first rendering step once frame 0 is shown, from the view's connect (`issuedAt`). Both arms end
    on the view's `shown` event: ours when the view worker painted it, the element's when the canvas over the paused video was
-   painted from the video's own frame 0 (`client/view/element-page.js`). The protocol's start, just before the first byte is
+   painted from the video's own frame 0 (`client/view-element/element-page.js`). The protocol's start, just before the first byte is
    handed over, is the connect here: the same point for both arms, E's `MediaSource`, its `sourceopen` and init segment made
    after it as our decoder is (the build's review, 2026-12-08). The element's modules load before it, with the page: not timed.
 2. *On time*: per loop, frames 1 … n−1; presentation is ours the first rendering step at or after the paint's end, the
@@ -51,7 +51,7 @@ from the log (hardware only if no software decoder was named in its span) and ma
 **Planted faults, before the cell counts** (protocol C's P2 mutants), served by the harness's request routing in place of the
 product's module, never in the product: `--plant slow`, a 40 ms wait before every fourth paint of ours (`client/view/clock.js`),
 must cost our loops 2–3 at least 15 points of frames on time against the cell's clean rows of the same arm and set; `--plant drop7`,
-the element without frame 7's fragment (`client/view/element.js`; at G 8 the last of its group), must show frame 7 in no loop.
+the element without frame 7's fragment (`client/view-element/element.js`; at G 8 the last of its group), must show frame 7 in no loop.
 `read.mjs --planted` exits 1 unless every planted row reads its fault; a plant never served voids its row. Not built: S2's mutant
 (our window at 2 frames: the run waits for the clip held, which it never is) and cell T's (the screen's own record); measures 4
 (CPU, PSS) and 5 (energy) are read by the device kit, not here.

@@ -18,8 +18,9 @@ FILES=(
 [[ -n "${VIEWS// }" ]] || { echo "web-files.sh: VIEWS names no view candidate" >&2; exit 2; }
 for view in $VIEWS; do
   case "$view" in
-    view) FILES+=(client/view/clock.js client/view/controller.js client/view/presets.js client/view/store.js client/view/view.js client/view/view-worker.js client/view/element.js client/view/element-page.js) ;;
-    *) echo "web-files.sh: no view candidate \"$view\"; one of: view" >&2; exit 2 ;;
+    view) FILES+=(client/view/clock.js client/view/controller.js client/view/presets.js client/view/store.js client/view/view.js client/view/view-worker.js) ;;
+    view-element) FILES+=(client/view-element/element.js client/view-element/element-page.js client/view-element/fmp4.js) ;;
+    *) echo "web-files.sh: no view candidate \"$view\"; one of: view, view-element" >&2; exit 2 ;;
   esac
 done
 # What head.js's lab gate imports; each is also let through both ignore files (.containerignore).

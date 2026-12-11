@@ -77,11 +77,11 @@ const n = meta.frameCount;
 const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
 const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
 const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module } : headTransport;
-let elementNote = null;
-const element = playElement ? await elementFor(meta) : null;
 const pairing = pairFetched(meta);
 // Handled here too: a refusal usually settles while the session dials, and is reported after it.
 pairing.catch(() => {});
+let elementNote = null;
+const element = playElement ? await elementFor(meta) : null;
 // From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
 document.body.classList.toggle("paired", meta.lossy !== undefined);
 
@@ -315,19 +315,12 @@ async function delivered(name, fellBack) {
   if (preset.keepMs) throw new Error(`refused: ${preset.name} under delivery level — a keep part is not built for a level series`);
   return { name, meta: m, transport, transportFile: at.transport };
 }
-/** The element's page half, or null with why on the status line: the series' form, then the engine's MSE in a worker. */
+/** The element's page half, or null with why on the status line; refused where the image carries no element view: deploy/README.md §Dev and prod images. */
 async function elementFor(m) {
-  const { unplayable } = await import("/client/view/element.js");
-  const why = unplayable(m);
-  if (why) return void (elementNote = `element not used: ${why}`);
-  const { ElementPlayer } = await import("/client/view/element-page.js");
-  const video = document.createElement("video");
-  video.id = "element";
-  canvas.before(video);
-  document.body.classList.add("element");
-  const seeks = q.get("play") === "element-seek";
-  elementNote = seeks ? "play element by seeks" : "play element";
-  return new ElementPlayer(video, { n, fps: cineFps, seeks });
+  const { elementOf } = await import("/client/view-element/element-page.js").catch(() => refuse(`refused: play ${q.get("play")} — this host's image carries no element view`, hooks));
+  const { player = null, note } = elementOf(m, canvas, { fps: cineFps, seeks: q.get("play") === "element-seek" });
+  elementNote = note;
+  return player;
 }
 /**
  * An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series, fetched and

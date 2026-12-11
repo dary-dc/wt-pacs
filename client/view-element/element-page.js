@@ -4,8 +4,9 @@
  * frame, so every exact claim is the view worker's, as on our path. With `seeks`, the video never plays: our clock seeks it
  * frame by frame, the canvas down but on a slice shown exact (us-element-exact.md §4, D). docs/design/us-element-play.md §2.3
  */
-import { TIMESCALE, frameTicks } from "../decode/fmp4.js";
-import { now } from "./clock.js";
+import { TIMESCALE, frameTicks } from "./fmp4.js";
+import { unplayable } from "./element.js";
+import { now } from "../view/clock.js";
 
 /** The frame whose interval holds media time `t` (s, read to 0.1 ms: engines round it), a time past the last naming the last: us-element-exact.md E3. */
 export const frameAt = (t, n, fps) => Math.min(n - 1, Math.max(0, Math.floor((t + 1e-4) * fps)));
@@ -13,6 +14,17 @@ export const frameAt = (t, n, fps) => Math.min(n - 1, Math.max(0, Math.floor((t 
 /** Each video frame callback's fields, kept for the lab's reading: protocol C, us-element.md §7.4. */
 const LOG_CAP = 20000;
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+
+/** The page half under `canvas` for series `meta`, or only a `note` saying why not: the series' form, then the engine's MSE in a worker. */
+export function elementOf(meta, canvas, { fps, seeks }) {
+  const why = unplayable(meta);
+  if (why) return { note: `element not used: ${why}` };
+  const video = document.createElement("video");
+  video.id = "element";
+  canvas.before(video);
+  document.body.classList.add("element");
+  return { player: new ElementPlayer(video, { n: meta.frameCount, fps, seeks }), note: seeks ? "play element by seeks" : "play element" };
+}
 
 export class ElementPlayer {
   current = 0;
