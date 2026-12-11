@@ -1,0 +1,10 @@
+READ-AHEAD-O1, check c1 by intervention: LTE, cell K1 (frame 49 asked 2 000 ms after frame 0 shown), arms P (window) and V (read-ahead).
+Release server: the main run's K1 LTE rows (rows.jsonl). Ask at a fill's rank: lab/read-ahead/ask-at-fill-rank.patch, its own run (intervention.jsonl),
+6 rounds, P and V interleaved. The two servers were not interleaved with each other: each is read as V / P inside its own run.
+Bootstrap 95 % intervals, resampling visits, 2 000 draws, seed 1.
+
+release server (main run): V 559 (n 4), P 441 (n 4), V/P x1.269 [1.10-1.60], void 0 of 16;  V's c1: 4 of 4
+ask at fill rank:          V 931 (n 6), P 503 (n 6), V/P x1.852 [1.54-2.18], void 0 of 12;  V's c1: 6 of 6
+
+Read: with the ask ranked like a fill frame, read-ahead's far jump during its keep part costs x1.85 against window; with the release's
+ask rank, x1.27. The ranking is what holds V's K1 cost down; it does not remove it (x1.27 is past the band, 0.199).
