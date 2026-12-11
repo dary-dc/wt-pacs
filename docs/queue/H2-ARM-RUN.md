@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-11 12:19 UTC
-heartbeat: 2026-12-11 14:45 UTC
+heartbeat: 2026-12-11 15:11 UTC
 by: faM15hFC
 outputs: claude/h2-arm-build e6ce742c6 (W's cubic-restart named, SC3 by name), b3b3bd009 (results under 1 MiB), a83a73fe9 (segment.json on a fresh connection); claude/h2-arm-data cadb99307 (the data branch claude/h3-host-data with the build merged: the jobs' commit); claude/net-check 46b22691c, a92856f47 (the build merged); lab-host jobs 20261211-1223-h2r-deploy, -1226-h2r-a1 (lost, below)
 
