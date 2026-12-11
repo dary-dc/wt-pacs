@@ -1235,6 +1235,21 @@ async function theKeepPartIsKeptAGroupARun() {
 }
 if (built) await theKeepPartIsKeptAGroupARun();
 
+/** Test K7: under `keepMs` Infinity, the whole series preset, the keep part runs past G·T to the series' end, still one frame a run and kept. Mutant: the G·T bound kept. */
+async function theWholeSeriesKeepsToTheEnd() {
+  const { w, dispatched } = await keepAheadWorld("keep-whole", standInRoot(), { keepMs: Infinity });
+  for (let i = 10; i < 40; i++) {
+    clock += 100;
+    w.onFill(frame(i));
+    await tick();
+  }
+  check(w.fills.length === 31 && w.fills.at(-1).join() === "39,39", `one run a frame to frame 39 (${ranges(w.fills)})`);
+  check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
+  check(cachedAhead().length === 30, `frames 10-39 kept (${cachedAhead()})`);
+  performance.now = realNow;
+}
+if (built) await theWholeSeriesKeepsToTheEnd();
+
 /** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
 async function theKeepPartAsksAWholeGroupARun() {
   const { w } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });

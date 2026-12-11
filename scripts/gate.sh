@@ -137,6 +137,7 @@ run 1 node client/viewer/viewer-names.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs
+run 1 node client/view/presets.test.mjs
 run 1 node client/view/clock.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs

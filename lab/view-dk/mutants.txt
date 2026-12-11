@@ -1,0 +1,15 @@
+== mutant: client/view/controller.js: '!this.#oneFrame && budget < this.#n' -> '!this.#oneFrame'
+not ok 5 - every preset asks what today's switch asked
+# fail 1
+== mutant: client/view/controller.js: 'if (this.#oneFrame) return { order: [this.current], decode: 1 };' -> ''
+not ok 5 - every preset asks what today's switch asked
+# fail 1
+== mutant: client/view/controller.js: 'openingWant = (n, { decode, keepMs }, w, g) => (keepMs > 0 ?' -> 'openingWant = (n, { decode, keepMs }, w, g) => (keepMs > 0 && decode > 1e9 ?'  (an equivalent mutant: Infinity > 1e9; replaced by the next)
+# fail 0
+== mutant: client/transport/downloader.js: 'goodput && Math.floor((goodput * cfg.keepMs) / frameBytes)' -> 'goodput && Math.floor((goodput * Math.min(cfg.keepMs, 10_000)) / frameBytes)'
+FAIL one run a frame to frame 39 (0-9,10,11,12,13,14)
+FAIL frames 10-39 kept (10,11,12,13,14)
+2 failed
+== mutant: openingWant 'keepMs > 0' -> 'keepMs > 1e9' (read-ahead dials with a first want)
+not ok 5 - every preset asks what today's switch asked
+# fail 1
