@@ -1,0 +1,34 @@
+form cell preset | visits kept | jump ms | thrown n, KB | asked again KB | savable n, KB [per round] | in hand n, KB | savable ms at the rate | over 30 ms in rounds
+CLEAN J1 on-demand | 3 3 | 222 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J1 read-ahead | 3 3 | 263 | 3, 1378 | 1378 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J1 whole-series | 3 3 | 254 | 4, 1834 | 1834 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J1 window | 3 3 | 253 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J3 on-demand | 3 3 | 422 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J3 read-ahead | 3 3 | 459 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J3 whole-series | 3 3 | 462 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+CLEAN J3 window | 3 3 | 454 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J1 on-demand | 3 3 | 717 | 3, 1382 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J1 read-ahead | 3 3 | 666 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J1 whole-series | 3 3 | 650 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J1 window | 3 3 | 581 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J3 on-demand | 3 3 | 1233 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J3 read-ahead | 3 3 | 404 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J3 whole-series | 3 3 | 438 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+DEEP18 J3 window | 3 3 | 1249 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J1 on-demand | 3 3 | 655 | 3, 1382 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J1 read-ahead | 3 3 | 740 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J1 whole-series | 3 3 | 651 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J1 window | 3 3 | 733 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J3 on-demand | 3 3 | 1144 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J3 read-ahead | 3 3 | 416 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J3 whole-series | 3 3 | 421 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LOSS J3 window | 3 3 | 1274 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J1 on-demand | 3 3 | 324 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J1 read-ahead | 3 3 | 419 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J1 whole-series | 3 3 | 399 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J1 window | 3 3 | 527 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J3 on-demand | 3 3 | 749 | 1, 471 | 475 | 0, 0 [0 0 0] | 1, 470 | 0.0 | 0
+LTE J3 read-ahead | 3 3 | 518 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J3 whole-series | 3 3 | 499 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+LTE J3 window | 3 3 | 684 | 0, 0 | 0 | 0, 0 [0 0 0] | 0, 0 | 0.0 | 0
+verdict: stop, today's behaviour kept (no cell's savable bytes reach 30 ms at its rate)
