@@ -785,8 +785,13 @@ the void rules and the rule are §8.1's, unchanged; what follows adds two arms a
 | **WS** | the product's WebSocket as deployed: the server's `--websocket` listener behind nginx's TCP 443 (`deploy/nginx/websocket.conf`), the transport file's `ws_url` | the product's WebSocket client, `client/transport/ts/ws-session.ts` (m3), in the same harness page, read at the same boundary as W (`FrameResult.timing.lastChunkMs`); no decode, not `client/viewer/check.mjs` | the `ws_url` form used (the transport file's, or the server's own TCP listener where the file names none: then the row is not nginx's 443, said so) |
 | **H2** (the plan's S-h2) | §8.1's S, the same nginx, over its `listen 4434 ssl; http2 on;` | `fetch()` in the same page, from a second Chromium launched with `--disable-quic` ("Disables the QUIC protocol.", `network_switch_list.h` at `141.0.7390.37`, **source**) and without §8.1's forcing flag | the browser's arguments; every request's `nextHopProtocol` |
 
-Both TCP arms send with the host's kernel TCP, so the build prints the host's `tcp_congestion_control`,
+~~Both TCP arms send with the host's kernel TCP~~, so the build prints the host's `tcp_congestion_control`,
 `tcp_slow_start_after_idle`, `tcp_wmem` and `default_qdisc` beside §8.1's settings, and the runner's `tcp_rmem`.
+*Corrected 2026-12-11, on review (TCP-WAYS-RUN-REVIEW B1; TCP-WAYS-RUN-FIX):* both TCP arms send with the host's kernel, but not
+under one set of its settings: they are per network namespace. H2's nginx runs on the host's network (`--network host`), so
+the printed values are its own; WS's sender, nginx in the `web` container on Docker's bridge, has its own namespace, which
+copies the host's `tcp_wmem` and controller when created but starts `tcp_slow_start_after_idle` at 1 whatever the host's
+(Linux `tcp_sk_init()`, `claude/work-ledger:docs/queue/TCP-WAYS-RUN-REVIEW/netns-source.txt`), and its values were not printed.
 
 **Cells**, §8.1's three shapes with the TCP arms, under their own names so §8.1's cells stay as they ran:
 
