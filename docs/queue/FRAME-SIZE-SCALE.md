@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-10 23:59 UTC
-heartbeat: 2026-12-11 00:01 UTC
+heartbeat: 2026-12-11 00:03 UTC
 by: YrQKkp7i
-outputs: claude/frame-size-scale (from claude/ranked-deep-cause e01d4b480), nothing pushed yet
+outputs: claude/frame-size-scale b2374dfe8 (run.mjs LONG form, session.mjs reads the first ask's cwnd and rtt, its test mutated, lab/frame-size-scale/scale.py)
 ## Resume
 
+2026-12-11 00:03 UTC: tools built; rig pushed (b2374dfe8). Fixtures being fetched and ingested (/home/user/fss/fixtures.sh), servers building (/home/user/src-p, src-a; targets /home/user/tgt-p, tgt-a). A resume reruns those two and continues.
 2026-12-11 00:01 UTC: theory and rule written below, before any row. Building in /home/user/rdc (worktree of claude/frame-size-scale):
 ingest/tools.sh, then fixtures usb_cine, dbts_b1, dbts_b_max (exact + -q8-g8) into /home/user/demo-series with the
 ingest() of scripts/demo-series.sh; servers P = d5def12b7 + log.patch, A = 83d56fb8c + log.patch (AB is A under
