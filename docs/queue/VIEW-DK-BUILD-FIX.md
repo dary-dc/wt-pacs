@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 04:16 UTC
-heartbeat: 2026-12-11 04:33 UTC
+heartbeat: 2026-12-11 04:50 UTC
 by: khXaPXtD
 outputs: claude/view-dk-build 81d82f74c..f54a4feea+ (the one order, tests, nine mutants caught, docs)
 ## Resume
+2026-12-11 04:50 UTC: the scroll at 300 ms pushed (lab/view-dk/timed/scroll-300.jsonl, -summary.txt: forward waits x0.59, back and packets a tie). Running the scroll at 40 ms (same command, DWELL_MS=40, OUT scroll-40.jsonl). Next: its summary, scripts/gate.sh, the draft PR's update, the result.
 2026-12-11 04:33 UTC: f54a4feea pushed (docs, lab/view-dk/mutants.txt: nine mutants, each caught). Building for the relay run: series-server, ingest tools, wasm-pack done; wasm client, dev cert, demo-series dbts_b1 building. lab/window-v0/jump.mjs gains arm N (the head, default preset) and METRICS=1 (decodedAhead on S's forward pass). Next: PARENT=/tmp release worktree, V0=this tree, ID=dbts_b1-q8-g8, CELLS=S, ARMS=P,N,AA, FORMS=LTE, DWELL_MS 300 then 40, METRICS=1.
 2026-12-11 04:24 UTC: 81d82f74c pushed: wantOrder and decodedCount replace wantFrom and windowOrder; unit suites green. Next: mutants, the relay timing of the changed cells (rule below, written first), docs, scripts/gate.sh.
 2026-12-11 04:16 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled or due, DECODE-FAIL-RANKED-FIX and H3-ASK-FILL-RERUN running; docs/queue-client-2026-12-09.md: this row first due). Next: read claude/view-dk-build and ask-model.md §1, §3.1; choose the one order in this file first.
