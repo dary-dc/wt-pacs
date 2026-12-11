@@ -150,3 +150,4 @@ page from the laptop over USB (`adb reverse`), so only the sessions cross the ca
 | J2-A | A | J, 4 pairs | 17:28:26 | 17:30:54 | `J2-A/` | 34.1 / 36.7 | no failed open |
 | J3-A | A | J, 4 pairs | 17:31:05 | 17:33:34 | `J3-A/` | 36.7 / 37.9 | no failed open; then held 17:33-17:37 to 36.0 °C (`tools/host-arm.sh`'s hold) |
 | J4-B | B | J, 4 pairs | 17:37:17 | 17:40:11 | `J4-B/` | 36.0 / 38.2 | **reached 38.0 °C at 17:39:32, the card's stop, with one pair left: run to its end so that B keeps its 8 pairs** (peak 38.2 at 17:40:14, after its last open); no failed open. The cell J whole: 579 MB on the phone's mobile counter since 16:59 (both setup checks' 140 MB included) |
+| the data | | | 17:59 | 18:09 | | | D1-B spent 625 MB, D2-A 640 MB (1 844 MB since 16:59); D3 held at the host before it started and the owner asked: **"u may continue without worrying for the data up to 10GB"** (18:09). D whole, then T, then survival |
