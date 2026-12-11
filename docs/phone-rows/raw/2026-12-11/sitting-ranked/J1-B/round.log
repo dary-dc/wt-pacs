@@ -1,0 +1,20 @@
+the warm-up: about 46 MB each time the round starts
+J: 4 pairs, about 202 MB (51 MB a pair, estimated from dbts_b1's sizes)
+in all about 0.20 GB of at most 1.2 GB; --gb changes it
+mobile: 4 of 4 pairs to run
+adb lost the phone: plug it in again; the round goes on by itself
+  warm-up view: ok
+  warm-up websocket: ok
+[0/4] 0 min
+  J pair 1 filling: first picture 3097 ms, fill 2222 ms, goodput 33.0 Mbit/s
+  J pair 1 filled: first picture 1547 ms, fill 2241 ms, goodput 32.3 Mbit/s
+[1/4] 0 min, about 1 min left at this pace
+  J pair 2 filled: first picture 1560 ms, fill 2156 ms, goodput 33.9 Mbit/s
+  J pair 2 filling: first picture 3008 ms, fill 2349 ms, goodput 30.3 Mbit/s
+[2/4] 1 min, about 1 min left at this pace
+  J pair 3 filling: first picture 2609 ms, fill 1961 ms, goodput 37.7 Mbit/s
+  J pair 3 filled: first picture 1531 ms, fill 2302 ms, goodput 31.6 Mbit/s
+[3/4] 1 min, about 0 min left at this pace
+  J pair 4 filled: first picture 1467 ms, fill 2251 ms, goodput 31.6 Mbit/s
+  J pair 4 filling: first picture 2896 ms, fill 2051 ms, goodput 36.2 Mbit/s
+mobile: round done in 2 min
