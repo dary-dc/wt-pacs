@@ -90,6 +90,9 @@ small enough that every open item has an owner and a next step.
   a later frame of the same group could already be in hand, so it failed. The record is now kept while a later frame of
   its group waits on it. On the relay (AB, LONG, J1 and J3) 5 of 30 visits failed before the fix, 0 of 30 after.
   [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
+  *Review (2026-12-11, DECODE-FAIL-RANKED-REVIEW): cause and intervention reproduced (3 of 30 before, 0 of 30 after;
+  pooled with the row's, 8 of 60 against 0 of 60), but one blocker: a frame kept for its successor is never re-asked
+  when the session is resumed, so the group is lost silently and pins its decoder. Fix queued (DECODE-FAIL-RANKED-FIX).*
 ## Open (ordered)
 
 1. The owner decides the inventory's proposed actions (merge, keep, archive, delete, close).
