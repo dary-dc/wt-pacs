@@ -73,6 +73,8 @@ server {
         rewrite ^ /client/viewer/index.html last;
     }
     location /client/ { try_files $uri =404; }
+    # A dev image's lab modules (deploy/web-files.sh); a prod image has none, so 404.
+    location /lab/ { try_files $uri =404; }
     location = /series/metadata {
         alias /studies/${SERIES}.metadata.json;
         default_type application/json;

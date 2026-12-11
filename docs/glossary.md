@@ -90,6 +90,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | status line | the bar's line: the frame, the client, frames received and their checks, the routes, the codec, the renderer, the fill's time (or *on demand*, the on demand preset: no fill, every frame asked) and the last error |
 | view | the viewer's frames held and painted, and the page's API to them (`View`, `client/view/view.js`); one since 2026-12-02, the view worker ([`lines/client.md`](lines/client.md) §One view) |
 | view worker | the worker that holds the controller, the frame store and the paint module; the page sends it intents and hears events, never a frame |
+| view candidate | one implementation of the view a page can carry, by its directory under `client/` (today one, `client/view/`); an image carries those its `VIEWS` names |
 | cursor | the frame the viewer shows, moved by each step ([`client/evidence/what-a-scroll-ahead-asks.md`](client/evidence/what-a-scroll-ahead-asks.md)) |
 | controller | the view's current frame, what it wants and in what order, and its paint (`client/view/controller.js`) |
 | frame store | the frames held, by index: has, get, put, a memory window; where a frame comes from: it sends the downloader the misses of each want (`client/view/store.js`) |
@@ -125,6 +126,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | study DB | one SQLite file per study at the PACS, a table per level holding its group files, and an audit table; never served to a client |
 | receiver | the PACS's program that takes a package from `incoming/` to the serving tree and writes its status ([`adr/pacs-receiver.md`](adr/pacs-receiver.md) §3) |
 | status | the receiver's one-line answer for the carrier: `stored`, `refused <why>` or `quarantined <why>` |
+| prod image, dev image | the pair of deploy images (server and web) a build makes with the defaults, and the pair built with the lab's server features and the page's lab modules; one `Containerfile`, chosen by build arguments, tagged `<commit>` and `<commit>-dev` ([`../deploy/README.md`](../deploy/README.md) §Dev and prod images) |
 | quarantine | where a package goes that failed twice with the same content, or conflicts with a stored revision: an operator's, never resent |
 
 ## Testing and measuring

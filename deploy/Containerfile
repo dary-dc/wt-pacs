@@ -30,12 +30,14 @@ COPY lab/server-telemetry/Cargo.toml ./lab/server-telemetry/
 COPY lab/server-telemetry/src ./lab/server-telemetry/src
 COPY lab/noise-ingest/Cargo.toml ./lab/noise-ingest/
 COPY lab/noise-ingest/src ./lab/noise-ingest/src
+# The one lab source `lab-frame-cache` compiles in, by path (server/src/media/lab_frame_cache.rs).
+COPY lab/disk-access-bench/src/frame_cache.rs ./lab/disk-access-bench/src/
 COPY patched ./patched
 COPY patches ./patches
 COPY scripts/patch_crate.sh ./scripts/
 
 FROM workspace AS build
-# Empty for the product; `telemetry` for the lab host's `-stats` image (lab/host/deploy.sh).
+# Empty for prod; the dev image's list is .github/workflows/image.yml's (deploy/README.md §Dev and prod images).
 ARG SERVER_FEATURES=
 # build_ca: the CA of a TLS-inspecting proxy between this host and the registries, empty where there is none.
 # The touch: `target` is every checkout's on this daemon and cargo trusts mtimes, so this tree's sources must be newest.
@@ -80,14 +82,18 @@ RUN --mount=type=secret,id=build_ca if [ -s /run/secrets/build_ca ]; then export
     npm ci --no-audit --no-fund
 WORKDIR /src
 COPY client ./client
+COPY lab/viewer ./lab/viewer
+COPY lab/frame-clock ./lab/frame-clock
 COPY deploy/web-files.sh ./deploy/
+ARG WEB_SET=product
+ARG VIEWS=view
 RUN client/transport/ts/build.sh --product && deploy/web-files.sh /web
 
 # ---------------------------------------------------------------- web
 FROM ${REGISTRY}/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS web
 COPY deploy/nginx/wt-pacs.conf.template deploy/nginx/visit-report.conf deploy/nginx/websocket.conf /etc/nginx/templates/
 COPY deploy/nginx/entrypoint.sh /usr/local/bin/entrypoint.sh
-COPY --from=bundles /web/client /srv/wt-pacs/client
+COPY --from=bundles /web/ /srv/wt-pacs/
 COPY --from=bundles /src/client/transport/ts/dist /srv/wt-pacs/client/transport/ts/dist
 COPY --from=wasm /src/client/transport/wasm/pkg/transport_wasm.js /src/client/transport/wasm/pkg/transport_wasm_bg.wasm \
      /srv/wt-pacs/client/transport/wasm/pkg/

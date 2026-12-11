@@ -1,5 +1,5 @@
-# The deploy's two images, built here because the lab host cannot (1 GB), pushed to the registry tagged with the commit;
-# lab/host/deploy.sh pulls them. docs/design/lab-host.md §5.
+# The deploy's two images, prod and dev (deploy/README.md §Dev and prod images), built here because the lab host cannot
+# (1 GB), pushed to the registry tagged with the commit; lab/host/deploy.sh pulls them. docs/design/lab-host.md §5.
 name: image
 
 on:
@@ -33,7 +33,11 @@ jobs:
           node-version: 22.22.0
       - run: bash client/decode/wasm/fetch_xxh3.sh
       - run: docker compose -f deploy/compose.yml build
-      - name: Push both, tagged with the commit
+      # The prod web image itself, not only its recipe, carries no lab or check module (scripts/check_lab_absent.sh).
+      - run: |
+          found=$(docker run --rm --entrypoint find wt-pacs-web /srv/wt-pacs \( -path '*/lab/*' -o -name 'check*.js' \) -print)
+          [ -z "$found" ] || { echo "the prod web image carries lab or check modules:"; echo "$found"; exit 1; }
+      - name: Push prod, tagged with the commit
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -42,9 +46,13 @@ jobs:
             docker tag "$image" "ghcr.io/dary-dc/$image:$GITHUB_SHA"
             docker push -q "ghcr.io/dary-dc/$image:$GITHUB_SHA"
           done
-      # The server again with the path sampler and the lab levers compiled in, for lab/host/deploy.sh `stats` and arms.sh;
-      # the product's tag stays without them.
-      - run: SERVER_FEATURES="telemetry lab-levers" docker compose -f deploy/compose.yml build server
+      # Dev: the lab's server features and the page's lab modules, for lab/host/deploy.sh `stats` and arms.sh.
+      # `-stats` names the same server for a host whose deploy.sh predates `-dev`.
+      - run: SERVER_FEATURES="telemetry lab-levers lab-classify lab-frame-cache" WEB_SET=dev docker compose -f deploy/compose.yml build
       - run: |
+          for image in wt-pacs-server wt-pacs-web; do
+            docker tag "$image" "ghcr.io/dary-dc/$image:$GITHUB_SHA-dev"
+            docker push -q "ghcr.io/dary-dc/$image:$GITHUB_SHA-dev"
+          done
           docker tag wt-pacs-server "ghcr.io/dary-dc/wt-pacs-server:$GITHUB_SHA-stats"
           docker push -q "ghcr.io/dary-dc/wt-pacs-server:$GITHUB_SHA-stats"
