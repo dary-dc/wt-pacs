@@ -1,0 +1,8 @@
+GATE OK in 572 s; skipped:
+  SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
+  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+  SKIPPED: the stacks end to end need the fetched usb_cine, usb_cine_rgb and dbts_a1 (OUT=$DATA lab/av1/fetch_data.sh, docs/FIXTURES.md §Stacks end to end), ingest/tools.sh's build and the browser
+  SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+  SKIPPED: the web host's check (deploy/check_equivalence.sh --local) — no nginx
+gate exit 0
