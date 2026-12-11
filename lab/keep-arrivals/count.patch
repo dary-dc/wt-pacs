@@ -1,0 +1,30 @@
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index 903321f44..110063a3a 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -290,10 +290,12 @@ function joined(i, rest) {
+ 
+ function landed(index, frame, since) {
+   const rec = records.get(index);
++  const ahead = rec?.state === "wire" && keptAhead(rec, index);
++  (globalThis.__arrivals ??= []).push({ t: performance.timeOrigin + performance.now(), i: index, l: !rec ? "forgotten" : rec.state !== "wire" ? "in-hand" : ahead ? "kept-ahead" : "used" });
+   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
+   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
+   if (rec?.state !== "wire") return;
+-  if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
++  if (ahead) return void keepAhead(index, frame.bytes);
+   order.delete(index);
+   if (rec.priority === "ask") forgetEnded();
+   rec.stamps.lastByte = lastByteAt;
+diff --git a/client/transport/ts/dist/session.js b/client/transport/ts/dist/session.js
+index fab24f17e..d177357d8 100644
+--- a/client/transport/ts/dist/session.js
++++ b/client/transport/ts/dist/session.js
+@@ -102,6 +102,7 @@ var FrameSession = class {
+     const fill = this.fill;
+     const owed = fill?.pending.delete(frameIndex) ?? false;
+     const w = this.takeWaiter(frameIndex);
++    (globalThis.__arrivals ??= []).push({ t: performance.timeOrigin + performance.now(), i: frameIndex, b: bytes.length, to: w ? "waiter" : fill && owed ? "fill" : "none" });
+     if (w) return void w.resolve({ bytes, receivedMs });
+     if (fill && owed) {
+       fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
