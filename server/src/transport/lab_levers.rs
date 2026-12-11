@@ -35,6 +35,9 @@ pub struct LabLevers {
     /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
     #[arg(long, default_value_t = false)]
     pub fill_resumes_after_asks: bool,
+    /// Lab only: quinn's BBR offers its bandwidth filter every sample, so a high one expires. docs/transport/bbr-cost.md §7
+    #[arg(long, default_value_t = false)]
+    pub bbr_every_sample: bool,
 }
 
 impl Default for LabLevers {
@@ -48,6 +51,7 @@ impl Default for LabLevers {
             reply_repeated_initial: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
+            bbr_every_sample: false,
         }
     }
 }
@@ -101,7 +105,11 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
     }
     config.tuning.segmentation_offload = lab.segmentation_offload;
+    if lab.bbr_every_sample {
+        warn!("--bbr-every-sample: BBR's bandwidth filter takes every sample; a lab flag, not a deployment one");
+    }
     config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;
+    config.tuning.bbr_every_sample |= lab.bbr_every_sample;
     config
 }
 
