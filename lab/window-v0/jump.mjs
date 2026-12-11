@@ -25,9 +25,11 @@ const FORMS = {
 // Units: [label, tree, query]. AA is the parent again, the noise rule's A/A arm; N the head under its default preset.
 // METRICS=1 adds ?metrics=1 and records, after each step of S's forward pass, the panel's frames decoded ahead.
 const METRICS = env.METRICS === "1" ? "&metrics=1" : "";
+// TREES="X=tree,...": arm X, another tree under its default, served by its own static host.
+const TREES = Object.fromEntries((env.TREES || "").split(",").filter(Boolean).map((t) => t.split("=")));
 const UNITS = (env.ARMS || "P,V").split(",").map((u) => ({
   P: ["P", "parent", ""], AA: ["AA", "parent", ""], V: ["V", "v0", "&window=v0"], F: ["F", "parent", "&fill=0"], N: ["N", "v0", ""],
-})[u]).map(([label, tree, query]) => [label, tree, query + METRICS]);
+})[u] ?? (TREES[u] && [u, u, ""])).map(([label, tree, query]) => [label, tree, query + METRICS]);
 const { order } = await import(path.join(V0, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -67,7 +69,7 @@ const servers = [
   run("taskset", ["-c", "0-2", SERVER, "--port", "4433", "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], V0, path.join(RUN, "lossy.log")),
   run("taskset", ["-c", "0-2", SERVER, "--port", "4434", "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], V0, path.join(RUN, "exact.log")),
 ];
-const HOSTS = { parent: [PARENT, 8765], v0: [V0, 8766] };
+const HOSTS = { parent: [PARENT, 8765], v0: [V0, 8766], ...Object.fromEntries(Object.entries(TREES).map(([u, root], k) => [u, [root, 8767 + k]])) };
 const hosts = Object.entries(HOSTS).map(([name, [root, port]]) => run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", String(port),
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
@@ -116,6 +118,8 @@ async function visit(unit, form, cell) {
     }, onDemand, { timeout: 180000, polling: 20 }).then((h) => h.jsonValue());
     if (started.error) throw new Error(started.error);
     row.firstShown = await page.evaluate(() => globalThis.__events.find((x) => x.type === "shown")?.t);
+    // REQUESTS=1: each static fetch's start and end on the page's clock, to see where an opening waits.
+    if (env.REQUESTS === "1") row.res = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => [r.name.replace(/^https?:..[^/]+/, ""), Math.round(r.startTime), Math.round(r.responseEnd)]));
     row.fillMs = started.fillMs;
     row.decodePartAt = started.t;
     const path = CELLS[cell].scroll ? [...Array(N).keys()].slice(1).concat([...Array(N - 1).keys()].reverse()) : [to];
