@@ -418,9 +418,16 @@ a long path put more frames in flight and more retransmits behind the ask (*theo
 
 **The fix** (`claude/decode-fail-ranked`): `forgetEnded()` keeps an ended frame's record while a later frame of its
 group is in hand (`waitedOn`). It lands: `Media::send` (`server/src/transport/link.rs`) writes a fill's frames in index
-order, each whole before the next stream opens, and finishes every stream it wrote, never resetting one (*read*); a
-session lost on the way fails the wire records as lost, as for any owed frame. Nothing changes on one stream: there no
-later frame is in hand. The test fails on three mutants (the check removed; only a frame being decoded counted; the next
+order, each whole before the next stream opens, and finishes every stream it wrote, never resetting one (*read*).
+~~A session lost on the way fails the wire records as lost, as for any owed frame.~~ *Corrected 2026-12-11
+(DECODE-FAIL-RANKED-REVIEW B1, DECODE-FAIL-RANKED-FIX)*: that held only once the re-dials ran out. A session resumed or
+recycled re-asks only owed asks, and the kept record was a fill frame, neither owed nor wanted, so its group was neither
+shown nor failed and held its decoder. The kept record is now owed as an ask: a resumed or recycled session asks it
+again, the stall watch counts it, and re-dials that run out fail it as lost. The price (*theory*, not measured): while
+it is on the wire it counts against the ask depth and defers the next run, for the time one frame already written takes
+to land. Tests: `aFrameKeptForItsSuccessorIsAskedAfterAResume` (the review's probe; one and three decoders),
+`anEndedFrameNothingWaitsOnIsAskedAgain` (the forgetting branch). Nothing changes on one stream: there no later frame is
+in hand. The test fails on three mutants (the check removed; only a frame being decoded counted; the next
 frame skipped) and its in-order control passes either way.
 
 **The intervention on the relay** (*measured*, `../../lab/decode-fail-ranked/`: `run.sh`, `rows-on.jsonl`,

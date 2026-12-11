@@ -395,8 +395,14 @@ const waitedOn = (index) => {
   return false;
 };
 
+/** A frame waited on stays, owed as an ask, so a resumed or recycled session asks it again. */
 function forgetEnded() {
-  for (const i of ended) if (records.get(i)?.state === "wire" && !waitedOn(i)) records.delete(i);
+  for (const i of ended) {
+    const rec = records.get(i);
+    if (rec?.state !== "wire") continue;
+    if (waitedOn(i)) rec.priority = "ask";
+    else records.delete(i);
+  }
   ended.clear();
 }
 

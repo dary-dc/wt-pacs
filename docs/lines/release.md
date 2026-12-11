@@ -89,6 +89,8 @@ small enough that every open item has an owner and a next step.
   (from `claude/frame-size-scale`): a jump's ask forgot the ended fill's frames still on the wire, and with ranked streams
   a later frame of the same group could already be in hand, so it failed. The record is now kept while a later frame of
   its group waits on it. On the relay (AB, LONG, J1 and J3) 5 of 30 visits failed before the fix, 0 of 30 after.
+  *Fix, 12-11 (DECODE-FAIL-RANKED-FIX)*: the kept record is owed as an ask, so a resumed or recycled session asks it
+  again; before, its group was silently never shown (the review's B1).
   [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
 ## Open (ordered)
 
