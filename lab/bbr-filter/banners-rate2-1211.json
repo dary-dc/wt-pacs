@@ -1,0 +1,20 @@
+{
+ "AB": {
+  "banner": "transport=congestion=bbr",
+  "sha256": "37195d1dfa463f6733570b090d2dad22ef51fdfad32ff4d980d1178db5ecd0c1",
+  "source": "436801597"
+ },
+ "AR": {
+  "banner": "transport=congestion=bbr,bbr_delivery_rate",
+  "sha256": "37195d1dfa463f6733570b090d2dad22ef51fdfad32ff4d980d1178db5ecd0c1",
+  "source": "436801597",
+  "strict": false,
+  "le_in_source": true
+ },
+ "AR2": {
+  "banner": "transport=congestion=bbr,bbr_delivery_rate",
+  "sha256": "9886bcb877ed811a9c91159524aa14cd3c9169aa5a17c8581d0b401fa55b59db",
+  "source": "feee47343",
+  "strict": true
+ }
+}
