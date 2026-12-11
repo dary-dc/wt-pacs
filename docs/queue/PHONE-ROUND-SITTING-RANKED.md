@@ -42,7 +42,7 @@ verdict here; a blind review reads it from this rule.
 `release_round.py mobile` with `--cells J,T,D --pairs 3` into an OUT of its own (its own two warm-ups after each switch);
 so 6 pairs of each cell per arm. Then a rest with Wi-Fi back on. Then survival in blocks A, B, B, A: each block
 `survival.py phone --cells O,O-press --runs 2` into an OUT of its own; so 4 runs of each cell per arm (two of each length).
-If the clock runs out, a whole pair of blocks (one of each arm) is left, never one arm's block alone; survival first. *Amended 2026-12-11 13:10 UTC, before any row (the coordinator)*: if the owner limits the data, O and
+If the clock runs out, a whole pair of blocks (one of each arm) is left, never one arm's block alone; survival first. *Amended 2026-12-11 13:05 UTC, before any row (the coordinator)*: if the owner limits the data, O and
 O-press go first, then T (the kit's `--cells D,J` for the mobile blocks), and J is kept.
 
 **Bytes on the wire per visit**, per arm:
