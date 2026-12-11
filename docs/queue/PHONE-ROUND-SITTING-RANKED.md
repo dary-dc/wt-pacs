@@ -1,4 +1,4 @@
-State: rule committed, nothing run
+State: done
 started: 2026-12-11T12:50Z
 heartbeat: 2026-12-11T13:04Z
 by: local session t-wrk (the coordinator's brief of 12-11 ~12:40)
@@ -159,3 +159,40 @@ page from the laptop over USB (`adb reverse`), so only the sessions cross the ca
 | T2-A | A | T, 4 pairs | 18:25:03 | 18:28:12 | `T2-A/` | 35.1 / 35.4 | no failed open; 225 MB |
 | T3-A | A | T, 4 pairs | 18:28:23 | 18:31:34 | `T3-A/` | 35.4 / 35.6 | no failed open; 221 MB |
 | T4-B | B | T, 4 pairs | 18:31:45 | 18:34:55 | `T4-B/` | 35.6 / — | started 0.1 °C over the 35.5 hold (the switch reached the host a moment before the hold was set); no failed open; 223 MB. The mobile cells whole: **3 980 MB** on the phone's mobile counter since 16:59. Wi-Fi back on at 18:35 |
+| s1-A | A | O, O-press, 2 runs each (60 s, 10 s) | 18:38:05 | 18:42:33 | `s1-A/` | 33.4 / — | Wi-Fi; every run owed at t0, 0 withheld, every fill completed; O `noticed` 5 825 and 5 791 ms, `back` 95 474 and 15 740 ms |
+| s2-B | B | O, O-press | 18:42:50 | 18:47:42 | `s2-B/` | 33.3 / — | as s1-A; O `noticed` 5 815 and 5 861 ms, `back` 100 286 and 35 051 ms |
+| s3-B | B | O, O-press | 18:47:55 | 18:52:31 | `s3-B/` | 32.3 / — | as s1-A; O `noticed` 5 853 and 5 766 ms, `back` 92 374 and 26 331 ms |
+| s4-A | A | O, O-press | 18:52:43 | 18:57:18 | `s4-A/` | 32.4 / 32.1 | as s1-A; O `noticed` 5 817 and 5 845 ms, `back` 102 552 and 15 372 ms. O-press: the fill done before each outage in every run (`noticed`, `back` empty), as the cellular sitting's. No mobile data spent by survival (the counter unchanged at 3 980 MB) |
+| the end | | | 18:57 | 18:59 | `host-tx.log`, `phone-bytes.log`, `check-B/`, `check-A/` | 32.1 | the phone: settings put back from the before file and checked (brightness auto, read 152 where it was 156: auto mode's own); round tabs closed, the owner's tab untouched; `adb` port maps removed; the phone sampler stopped (6 218 samples). The host: the last path rows kept; the server recreated as H2-ARM-RUN's deploy had it (`54d92c0b6`, `compose.yml` + `compose.host.yml`, its own command, no stats, healthy; the cut job's override not put back); the transmit sampler stopped (7 721 samples: `utc_ms bytes`, nothing else); `/tmp/sitting-ranked` removed; the runner service started 18:58. `lab-host/jobs` moved during the sitting (`e9a0773b4` → `0f53d11a9`): H2-ARM-RUN's worker posted `20261211-1805-h2r-back` at 18:05 (`deploy.sh 621caeaa5 host stats`), unrun while the runner was stopped; at its start the runner answered `20261211-1619-h2r-a2b` `crashed` (void) and ran `-1805-h2r-back` (18:58:19-18:58:40, exit 0): **the host ends at `621caeaa5` host mode with stats**, the state before H2-ARM-RUN. No runner job ran during the cells |
+
+## Result (data only: the verdict is a blind review's, by §Rule)
+
+1. **Ran** 16:46-18:57 UTC, the host held throughout (taken from H2-ARM-RUN at the owner's word, its job void). Arms by their
+   banners: B `congestion=cubic-restart` (`62a084283-stats`), A `congestion=bbr` (`54d92c0b6-stats`); one client tree
+   (`aa8510d3d`: `54d92c0b6` and the kit). Setup checks passed for both before any counted row.
+2. **Counted**: J 4 blocks (B, A, A, B) × 4 pairs, D 4 × 3, T 4 × 4: 8 pairs of J and T an arm, 6 of D, each with two warm-ups
+   a block; survival 4 blocks (A, B, B, A) × O and O-press × 2 runs (60 s, 10 s): 4 runs of each an arm. **No open failed in
+   any block** (100 counted opens and 24 warm-ups; `tools/ranked_read.py` reads 50 an arm in whole pairs). Survival: every run
+   owed at t0, 0 withheld, every fill completed.
+3. **Bytes**: the phone's mobile counter 3 980 MB for the mobile cells and both checks (J 440, D 2 510, T 890, checks 140, by
+   block); the server's path rows per block (`<block>/path.jsonl`: each QUIC session's `sent_bytes` and `lost_bytes` at its
+   close), the host's transmit counter each second (`host-tx.log`), the phone's each second (`phone-bytes.log`: mobile
+   `rmnet_data*`, Wi-Fi `wlan*`).
+4. **Departures from the card, each said in its row**: J1 started at 33.6 °C (the card's start is 33); J4 reached 38.0 °C, the
+   card's stop, with one pair left and ran to its end (peak 38.2); T4 started 0.1 °C over the 35.5 hold. Holds between blocks
+   (`tools/cool.sh`) kept the rest under 38. adb dropped once (J1's start; the round waited ~10 min and went on by itself).
+   The data question held D3 for 10 min (17:59-18:10), the owner's word then up to 10 GB.
+5. **The reading**: `python3 docs/phone-rows/raw/2026-12-11/sitting-ranked/tools/ranked_read.py <the kit's tree> docs/phone-rows/raw/2026-12-11/sitting-ranked`
+   (the kit's tree: `54d92c0b6` with `claude/device-round-mobile` merged, for `lab/devices/release_read.py`); not run into
+   this file, not judged here.
+6. **Fixtures and limits**: one phone (Galaxy S23, Android 16, Chrome 158.0.8127.107) on the laptop's USB charge, brightness
+   1; one carrier at one place, 16:59-18:35 UTC, LTE as the rows' `device` fields say per open; one host (2 vCPU, the path's
+   cap about 53 Mbit/s each way; nothing here past it), the `-stats` builds of both arms; `dbts_b1`'s view `q8-g8`, exact and
+   level series only; 8 or 6 pairs a mobile cell an arm, 4 survival runs a cell an arm, n too small for an interval there;
+   survival on the home Wi-Fi only; the phone warm (31.5-38.2 °C) through the mobile cells.
+
+**For the owner, in plain words**: the phone ran the release from before this morning and the release now, taking turns on
+the lab machine, through about two hours: the jump to the exact frame, the three ways of filling, the WebSocket against our
+transport, and two dropouts on Wi-Fi. Nothing failed in either version, and no frame was ever held back after a dropout. It
+spent about 4 GB of mobile data. Which version was faster, and what BBR costs in data, is read by a separate review from the
+rule written before the start.
