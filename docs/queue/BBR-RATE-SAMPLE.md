@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 19:03 UTC
-heartbeat: 2026-12-11 19:10 UTC
+heartbeat: 2026-12-11 19:11 UTC
 by: vXXVyXph
 outputs: claude/bbr-rate-sample (from claude/bbr-cost a22d0bf4a, with claude/bbr-filter-fix and claude/bbr-cubic-random merged --no-ff for the rig and the arms): the carried patch at 619f48cb7; the run, verdict and bbr-cost.md §9 to come
 ## Resume
+2026-12-11 19:11 UTC: pushed to claude/bbr-rate-sample 3a6fd313e: `lab/bbr-filter/mutants-rate.txt` (D1-D8 killed), `verdict.py --rate` (the rule above; its tests, V1-V4 killed). The rig server rebuilding at 3a6fd313e in /home/user/rs/srv (stash, checkout, stash pop of log.patch; `CARGO_TARGET_DIR=/home/user/rs/tgt cargo build --release -p series-server --features lab-levers,telemetry,lab-classify`); the server tests running. Next: smoke, then the counted run (command below).
 2026-12-11 19:10 UTC: the rule below committed before any row. Built: `patches/quinn-proto-0.11.19-bbr-delivery-rate.patch` (9 tests of `congestion::bbr` pass in the patched crate; 8 mutants D1-D8 each fail one, the log to be committed as `lab/bbr-filter/mutants-rate.txt`), `--bbr-delivery-rate` (lab-levers), the trace's `taken`, arms AR, R, C in `lab/bbr-filter/run.mjs`, the rig built with `lab-classify` too. Rig building in /home/user/rs (`R=/home/user/rs A=<commit> bash lab/bbr-filter/build-rig.sh`). Next: rebuild the server at the branch's head, the server's tests, a smoke (not counted), then the counted run: `cd /home/user/brs && BIN=/home/user/rs/tgt/release/series-server TREE=/home/user/rs/client DIR=/home/user/rs/demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,AR,R,C RUNS=5 OUT=/home/user/brs/lab/bbr-filter/rows-rate-1211.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/bbr-filter/run.mjs`; a resume adds FIRST=<next round>; read by `python3 lab/bbr-filter/verdict.py <rows> --rate`.
 ## Result
 (pending)
