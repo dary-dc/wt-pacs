@@ -99,6 +99,8 @@ check(cellRuns("K3", { profile: "clean-40", kind: "cubic" }) && cellRuns("K3", {
 check(!cellRuns("K3", { profile: "loss1-40", kind: "cubic" }) && !cellRuns("K3", { profile: "far-40", kind: "bbr" }), "cellRuns: no K3 under loss or far");
 check(!cellRuns("K3", { profile: "clean-40", kind: "stock" }), "cellRuns: no K3 in a stock block");
 check(cellRuns("K2", { profile: "loss3-40", kind: "stock" }) && cellRuns("K3", null), "cellRuns: other cells always; every cell with no job");
+// A poll that fails under loss is not "no job": H2-ARM-EXT's C2 ran two 34 MB K3 fills in burst1-40 that way.
+check(!cellRuns("K3", null, true) && cellRuns("K2", null, true), "cellRuns: no K3 once a job has announced a segment and this poll is unread");
 check(K3_PROFILES.length === 3, "K3's profiles: clean-40, deep-18, none");
 check(JSON.stringify(coldReading({ fetchStart: 100, responseEnd: 260, connectStart: 105, connectEnd: 215 })) === JSON.stringify({ ms: 160, connectMs: 110 }),
   "coldReading: fetchStart to responseEnd, and the connect span");

@@ -33,9 +33,11 @@ export function freshJson(url, get) {
   });
 }
 
-/** Whether `cell` runs in lab/host/h2.sh's `segment` ({profile, kind}); H and HH are §8.1.1's H and H′, §8.2's QUIC-less browser. */
-export function cellRuns(cell, segment) {
-  if (cell !== "K3" || !segment) return true;
+/** Whether `cell` runs in lab/host/h2.sh's `segment` ({profile, kind}), null when unread; once the job has `announced` one, an
+ * unread segment runs no K3. H and HH are §8.1.1's H and H′, §8.2's QUIC-less browser. */
+export function cellRuns(cell, segment, announced = false) {
+  if (cell !== "K3") return true;
+  if (!segment) return !announced;
   return K3_PROFILES.includes(segment.profile) && segment.kind !== "stock";
 }
 /** The shape of §8.1 each TCP-ways cell repeats. */

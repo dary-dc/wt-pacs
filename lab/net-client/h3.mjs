@@ -358,12 +358,14 @@ console.log(`h3 settings ${JSON.stringify({
 })}`);
 
 let checks = 0;
+let announced = false;
 for (let round = 0; round < ask.rounds; round++) {
   for (const [cell, arms] of cells) {
     for (const arm of order(arms, round)) {
       const check = `${round}-${cell}-${arm}-${Date.now()}`;
       const segment = cell.startsWith("K") ? await segmentNow() : null;
-      if (!cellRuns(cell, segment)) continue;
+      announced ||= Boolean(segment);
+      if (!cellRuns(cell, segment, announced)) continue;
       const drops = rcvbufErrors();
       const t0 = Date.now();
       let row;
