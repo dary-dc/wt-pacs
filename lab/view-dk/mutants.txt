@@ -13,3 +13,8 @@ FAIL frames 10-39 kept (10,11,12,13,14)
 == mutant: openingWant 'keepMs > 0' -> 'keepMs > 1e9' (read-ahead dials with a first want)
 not ok 5 - every preset asks what today's switch asked
 # fail 1
+
+== mutant (browser): presets.js choosePreset stores nothing; client/viewer/check.mjs --phones
+FAIL: the data usage setting: on demand chosen, the page reads ... "chosen":"window"
+FAIL: the data usage setting: the browser did not keep the choice for the next open
+viewer check: 2 failing (chromium, ts)

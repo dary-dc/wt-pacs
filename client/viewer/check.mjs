@@ -374,7 +374,7 @@ async function dataUsage(name, url) {
   const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   try {
     const tab = await (await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })).newPage();
-    const opened = (page) => tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 }).then(() => tab.evaluate(() => ({
+    const opened = (page) => tab.waitForFunction(() => document.querySelectorAll("#usage option").length === 4, null, { timeout: 30000 }).then(() => tab.evaluate(() => ({
       options: [...document.querySelectorAll("#usage option")].map((o) => o.value), chosen: document.querySelector("#usage select").value,
       status: document.getElementById("status").textContent, url: location.search,
     })));
