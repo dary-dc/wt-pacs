@@ -1,0 +1,71 @@
+root qdisc fq
+planned 3120 s: [('burst1-40', 300), ('policer-10', 240)]
+S image wt-pacs-web@sha256:8a3b1f14b14f23f378a2b8dd837ca636e554db17ebc2804ff3dcb80d8de1426e
+nginx version: nginx/1.29.8
+built by gcc 15.2.0 (Alpine 15.2.0) 
+built with OpenSSL 3.5.5 27 Jan 2026 (running with OpenSSL 3.5.6 7 Apr 2026)
+TLS SNI support enabled
+configure arguments: --prefix=/etc/nginx --sbin-path=/usr/sbin/nginx --modules-path=/usr/lib/nginx/modules --conf-path=/etc/nginx/nginx.conf --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log --pid-path=/run/nginx.pid --lock-path=/run/nginx.lock --http-client-body-temp-path=/var/cache/nginx/client_temp --http-proxy-temp-path=/var/cache/nginx/proxy_temp --http-fastcgi-temp-path=/var/cache/nginx/fastcgi_temp --http-uwsgi-temp-path=/var/cache/nginx/uwsgi_temp --http-scgi-temp-path=/var/cache/nginx/scgi_temp --with-perl_modules_path=/usr/lib/perl5/vendor_perl --user=nginx --group=nginx --with-compat --with-file-aio --with-threads --with-http_addition_module --with-http_auth_request_module --with-http_dav_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_realip_module --with-http_secure_link_module --with-http_slice_module --with-http_ssl_module --with-http_stub_status_module --with-http_sub_module --with-http_v2_module --with-http_v3_module --with-mail --with-mail_ssl_module --with-stream --with-stream_realip_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-cc-opt='-Os -fstack-clash-protection -Wformat -Werror=format-security -fno-plt -g' --with-ld-opt='-Wl,--as-needed,-O1,--sort-common -Wl,-z,pack-relative-relocs'
+W wt-pacs-server [--bind <addr> --websocket] running
+W quinn 0.11.11
+kernel net.ipv4.tcp_congestion_control cubic
+kernel net.ipv4.tcp_slow_start_after_idle 1
+kernel net.ipv4.tcp_wmem 4096	16384	4194304
+kernel net.core.default_qdisc fq
+kernel net.ipv4.tcp_no_ssthresh_metrics_save 1
+kernel net.ipv4.tcp_available_congestion_control reno cubic bbr
+S config
+worker_processes auto;
+pid /tmp/h3.pid;
+error_log stderr notice;
+events { worker_connections 1024; }
+http {
+    types { text/html html; text/javascript js; application/json json; video/mp4 mp4; }
+    default_type application/octet-stream;
+    log_format h3 '$msec $remote_addr $server_protocol $ssl_protocol $status $body_bytes_sent $request_time "$request_method $request_uri"';
+    access_log /results/access.log h3;
+    http3_stream_buffer_size 4m;
+    quic_gso on;
+    ssl_early_data off;
+    server {
+        listen 4434 quic reuseport;
+        listen 4434 ssl;
+        http2 on;
+        ssl_certificate /tls/cert.pem;
+        ssl_certificate_key /tls/key.pem;
+        root /srv/h3;
+        location / {
+            add_header Alt-Svc 'h3=":4434"; ma=86400' always;
+            add_header Cache-Control no-store always;
+            add_header Access-Control-Allow-Origin * always;
+            add_header Access-Control-Expose-Headers Content-Range always;
+            add_header Timing-Allow-Origin * always;
+        }
+    }
+}
+
+serving from 2026-12-11T22:59:48Z
+own check /h3/: 200 12020 2
+own check /h3/session.js: 200 14005 2
+own check /h3/data/dbts_b1/manifest.json: 200 6874 2
+own check /h3/data/usb_cine-q8-g8/manifest.json: 200 17050 2
+own check /h3/data/usb_cine/manifest.json: 200 8546 2
+S first flight 3818 B (TLS 1.3 over TCP, record headers included)
+segment 0 burst1-40 block 0 cubic 300000 ms
+segment 0 burst1-40 block 1 bbr 300067 ms
+segment 0 burst1-40 block 2 bbr 300000 ms
+segment 0 burst1-40 block 3 cubic 300000 ms
+segment 1 policer-10 block 0 cubic 240000 ms
+segment 1 policer-10 block 1 bbr 240009 ms
+segment 1 policer-10 block 2 bbr 240000 ms
+segment 1 policer-10 block 3 cubic 240000 ms
+restored 1797032681384
+2026/12/11 22:59:48 [notice] 1#1: using the "epoll" event method
+2026/12/11 22:59:48 [notice] 1#1: nginx/1.29.8
+2026/12/11 22:59:48 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+2026/12/11 22:59:48 [notice] 1#1: OS: Linux 6.17.0-1011-<provider>
+2026/12/11 22:59:48 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1024:524288
+2026/12/11 22:59:48 [notice] 1#1: start worker processes
+2026/12/11 22:59:48 [notice] 1#1: start worker process 7
+2026/12/11 22:59:48 [notice] 1#1: start worker process 8
+ended 2026-12-11T23:44:41Z; wt-pacs-h3 removed

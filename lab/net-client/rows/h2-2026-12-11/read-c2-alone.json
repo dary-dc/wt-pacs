@@ -1,0 +1,80 @@
+{
+ "runs": [
+  {
+   "run": {},
+   "segments": {
+    "burst1-40": {
+     "profile": "burst1-40",
+     "rtt_ms": 194.123,
+     "checks": 274,
+     "setup": {
+      "SC4": "drop share 0.06226292533100235"
+     }
+    },
+    "policer-10": {
+     "profile": "policer-10",
+     "rtt_ms": 192.921,
+     "checks": 36,
+     "setup": {},
+     "readings": {
+      "floor": 0.23304097357371822,
+      "K0 H\u00f7S": {
+       "n": 1,
+       "median": 0.4905890365280179,
+       "lo": 0.4905890365280179,
+       "hi": 0.4905890365280179,
+       "verdict": "H worse"
+      },
+      "K0 S bbr\u00f7cubic (A/A)": {
+       "median": -0.06032819954494628,
+       "lo": -0.07721950627495755,
+       "hi": -0.047055995645058135
+      },
+      "K0 H bbr\u00f7cubic": {
+       "median": 0.02420797793848717,
+       "lo": -0.006090393243663117,
+       "hi": 0.05430651602328873,
+       "floor": 0.07721950627495755,
+       "verdict": "tie"
+      },
+      "K1 H\u00f7S": {
+       "n": 1,
+       "median": -0.6668014105717126,
+       "lo": -0.6668014105717126,
+       "hi": -0.6668014105717126,
+       "verdict": "H better"
+      },
+      "K1 S bbr\u00f7cubic (A/A)": {
+       "median": -0.15155466995502476,
+       "lo": -0.38341000553764426,
+       "hi": 0.14748874138471169
+      },
+      "K1 H bbr\u00f7cubic": {
+       "median": -0.23687262980376333,
+       "lo": -0.3673597819043466,
+       "hi": -0.10638547770317996,
+       "floor": 0.38341000553764426,
+       "verdict": "tie"
+      },
+      "K1 W bbr\u00f7cubic": {
+       "median": -0.8018602805776631,
+       "lo": -0.8018602805776631,
+       "hi": -0.8018602805776631,
+       "floor": 0.38341000553764426,
+       "verdict": "W bbr better"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "held": {
+  "policer-10 K0 H bbr\u00f7cubic": "tie",
+  "policer-10 K0 H\u00f7S": "H worse",
+  "policer-10 K0 S bbr\u00f7cubic (A/A)": "not decided",
+  "policer-10 K1 H bbr\u00f7cubic": "tie",
+  "policer-10 K1 H\u00f7S": "H better",
+  "policer-10 K1 S bbr\u00f7cubic (A/A)": "not decided",
+  "policer-10 K1 W bbr\u00f7cubic": "W bbr better"
+ }
+}
