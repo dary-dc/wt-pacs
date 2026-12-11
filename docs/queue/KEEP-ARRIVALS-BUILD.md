@@ -1,7 +1,14 @@
 state: started
 started: 2026-12-11 07:46 UTC
-heartbeat: 2026-12-11 07:46 UTC
+heartbeat: 2026-12-11 07:48 UTC
 by: YsUR7cK2
 outputs: (none yet)
 ## Resume
+2026-12-11 07:48 UTC: the rig building (dev cert, series-server and pack-series in release, ingest tools, `dbts_b1` by scripts/demo-series.sh) in /home/user/t/R (claude/release-v0 54d92c0b6). The rule below written before any row. Next: the counting patch (lab only) and its runner; a pilot; the reading.
+
+**The rule, written before any row (the brief's first step: the reading).**
+*What is read.* On `claude/release-v0` `54d92c0b6` (ranked streams under bbr, the four presets), a copy of the tree with counters only (a lab patch, `lab/keep-arrivals/count.patch`, nothing else changed): every frame the session delivers (`deliver`: to a waiter, to the fill, or to no one) and what the downloader's `landed` does with it (used, kept ahead coded, dropped as a late frame whose record was forgotten, dropped as a second copy of a frame in hand), each with its index, bytes and wall clock. The page records when the jump is issued.
+*Per jump* (the copies landing after the jump is issued): **thrown** = frames thrown away unread (dropped by the session to no one, or dropped by `landed` as forgotten), count and bytes; **asked again** = copies of an index already delivered once in the visit, bytes; **savable** = the asked-again copies whose earlier copy was thrown unread (what keeping every arrival would have saved; a second copy of a frame in hand is counted apart, keeping would not save it).
+*Cells.* Presets on demand (`?fill=0`), window (default), read-ahead (`?window=v0`), whole series (`?preset=whole-series`) as interleaved arms (lab/order.mjs); cells J1 (the last frame 0.5 s after the decode part fills) and J3 (frame 20 at 2 s) of `lab/window-v0/jump.mjs`; the relay's forms CLEAN, LTE, LOSS and DEEP18 (18 Mbit/s, 800 ms FIFO, as `lab/ranked-deep-cause/run.mjs`); `dbts_b1-q8-g8`; 3 rounds.
+*Decision.* Keeping is built only if, in some preset, form and cell, the median savable bytes per jump take at least 30 ms of the form's rate (the noise rule's floor: CLEAN 338 KB, LTE 188 KB, LOSS 75 KB, DEEP18 68 KB, *derived* from the relay's rates) in at least 2 of the 3 rounds. Else the row stops with the reading and today's behaviour is kept. Thrown bytes that are never asked again are reported (link time spent) but do not count toward building: keeping them saves no crossing in these cells.
 2026-12-11 07:46 UTC: claimed (docs/queue-2026-12-09.md: nothing stalled; H2-ARM-RUN's needs not met (the profiles not installed: HOST-LOCK.md says nothing of it). docs/queue-client-2026-12-09.md: this row first due, VIEW-DK-BUILD-FIX-2-REVIEW done 07:45 with no blocker, merged a3ba3ac78). Next: read KEEP-WHAT-ARRIVES and its fix and review, the downloader on claude/release-v0's tip; write the reading's rule first; the relay reading of arrivals thrown away and bytes asked again per jump, per preset and form.
