@@ -9,3 +9,12 @@ median responseEnd (ms, page clock), 15 rounds, review-j3.jsonl
   P   head.js's place among resource entries: [18]
   AA  head.js's place among resource entries: [18]
   N   head.js's place among resource entries: [18]
+
+merged-j3.jsonl (P, AA claude/release-v0 6bb646a06; N its merge with claude/view-dk-build), median responseEnd ms
+  AA  head.js     n 15 median 357
+  AA  metadata    n 30 median 519.0
+  N   head.js     n 15 median 356
+  N   metadata    n 30 median 541.5
+  N   presets.js  n 15 median 428
+  P   head.js     n 15 median 356
+  P   metadata    n 30 median 518.0
