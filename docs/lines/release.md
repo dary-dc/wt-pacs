@@ -91,6 +91,9 @@ small enough that every open item has an owner and a next step.
   its group waits on it. On the relay (AB, LONG, J1 and J3) 5 of 30 visits failed before the fix, 0 of 30 after.
   *Fix, 12-11 (DECODE-FAIL-RANKED-FIX)*: the kept record is owed as an ask, so a resumed or recycled session asks it
   again; before, its group was silently never shown (the review's B1).
+  *Fix reviewed, 12-11 (DECODE-FAIL-RANKED-FIX-REVIEW)*: no blocker; the relay intervention once more, 13 of 30 visits
+  failed without any fix and 0 of 30 with this one; a recycle and a silent stall with only the kept frame owed are
+  untested in the suite (probes in `lab/decode-fail-ranked/probe.mjs`).
   [`../adr/stream-shape.md`](../adr/stream-shape.md) §Decode failures under ranked streams.
 ## Open (ordered)
 
