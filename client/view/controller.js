@@ -20,41 +20,34 @@ export function samplesOf(info) {
   return new View(info.pixels);
 }
 
-/** What frame `c` of `n` wants, `c` first, at most `w`; in groups of `g`, whole groups, the last want's `wanted` groups kept a frame longer, the reader `toward` -1, 0 or +1: docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
-export function wantFrom(c, n, w = n, g = 1, wanted = new Set(), toward = 0) {
-  if (g > 1 && w < n) {
-    const kept = new Set(nearestGroups(c, n, w, g, wanted, toward).flatMap((j) => Array.from({ length: g }, (_, k) => j * g + k)));
-    return wantFrom(c, n).filter((i) => kept.has(i));
-  }
-  const order = [c];
-  for (let d = 1; order.length < Math.min(n, w); d++) for (const i of [c + d, c - d]) if (i >= 0 && i < n && order.length < w) order.push(i);
-  return order;
-}
-
-/** The want the page dials with, frame 0's under preset `{ decode, keepMs }`; none where a keep part shapes it. */
-export const openingWant = (n, { decode, keepMs }, w, g) => (keepMs > 0 ? undefined : decode === 1 ? [0] : wantFrom(0, n, w, g));
-
-/** The groups of `g` frames nearest frame `c`, as many as `w` frames hold and at least two; a `wanted` group ranks one frame nearer, so no one-frame step back and forth changes the set, and the neighbour the reader moves `toward` a group nearer; at equal rank the later. */
-function nearestGroups(c, n, w, g, wanted, toward) {
-  const ahead = Math.floor(c / g) + toward;
-  const rank = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0) - wanted.has(j) - g * (toward !== 0 && j === ahead);
-  return [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a).slice(0, Math.max(2, Math.floor(w / g)));
-}
-
 /**
- * Keep-ahead's want: every frame of `n` in whole groups of `g`, the reader moving `toward` ±1 its own group first, then
- * the groups ahead, then behind, each by distance; still, nearest first, a `wanted` group a frame nearer. `decode`, the
- * first frames of the order the store holds: as many groups as `w` frames hold, at least two. ask-model.md §12.1
+ * The one order every preset cuts: frame `c` of `n` first, then its group of `g`, then the groups nearest first on each
+ * side; the reader moving `toward` ±1, every group ahead before any behind; still, the two sides in turn, a `held` group
+ * a frame nearer, the later first. docs/client/evidence/ask-model.md §1, §3.1, §4 (hold)
  */
-export function windowOrder(c, n, w, g, wanted = new Set(), toward = 0) {
+export function wantOrder(c, n, g = 1, toward = 0, held = new Set()) {
   const own = Math.floor(c / g);
-  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0);
-  const side = (j) => (j === own ? 0 : Math.sign(j - own) === toward ? 1 : 2);
-  const rank = toward ? (j) => side(j) * n + distance(j) : (j) => distance(j) - wanted.has(j);
-  const groups = [...Array(Math.ceil(n / g)).keys()].sort((a, b) => rank(a) - rank(b) || b - a);
-  const order = groups.flatMap((j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k));
-  const held = groups.slice(0, g > 1 ? Math.max(2, Math.floor(w / g)) : w);
-  return { order, decode: held.reduce((sum, j) => sum + Math.min(g, n - j * g), 0) };
+  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0) - (toward === 0 && held.has(j));
+  const behind = (j) => toward !== 0 && Math.sign(j - own) === -toward;
+  const groups = [...Array(Math.ceil(n / g)).keys()].filter((j) => j !== own).sort((a, b) => behind(a) - behind(b) || distance(a) - distance(b) || b - a);
+  const frames = (j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k).filter((i) => i !== c);
+  return [c, ...[own, ...groups].flatMap(frames)];
+}
+
+/** How many of the order's first frames are decoded: `d`; past one frame, whole groups of `g`, as many as `d` frames fill and at least two. */
+export function decodedCount(order, d, g) {
+  if (g === 1 || d === 1) return Math.min(d, order.length);
+  const most = Math.max(2, Math.floor(d / g));
+  const groups = new Set();
+  const past = order.findIndex((i) => groups.add(Math.floor(i / g)).size > most);
+  return past < 0 ? order.length : past;
+}
+
+/** The want the page dials with, frame 0's under preset `{ decode, keepMs }` and memory window `w`; none where a keep part shapes it. */
+export function openingWant(n, { decode, keepMs }, w, g = 1) {
+  if (keepMs > 0) return undefined;
+  const order = wantOrder(0, n, g);
+  return order.slice(0, decodedCount(order, Math.min(decode, w), g));
 }
 
 /** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
@@ -78,13 +71,11 @@ export class Controller {
   lastPaint = null;
   #meta;
   #n;
-  /** The frames the store keeps, and the most the fill asks: a frame let go is read from the downloader's cache. */
-  #window;
   /** Frames per group: a series in groups is held and let go a whole group at a time. */
   #group;
-  /** The groups the last want named: wantFrom's `wanted`. */
-  #wantedGroups = new Set();
-  /** The last step's sign, and wantFrom's `toward`: that sign once two steps in a row agree, else 0, so a rock sets no direction. */
+  /** The groups the last want decoded: wantOrder's `held`. */
+  #heldGroups = new Set();
+  /** The last step's sign, and wantOrder's `toward`: that sign once two steps in a row agree, else 0, so a rock sets no direction. */
   #lastStep = 0;
   #toward = 0;
   /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. client/README.md §Deliveries */
@@ -92,7 +83,9 @@ export class Controller {
   /** Whole frames received: under a level series, its level pictures not counted. */
   #wholes = 0;
   #oneFrame;
-  /** A keep part, where the memory window holds less than the series: the want is the whole series, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
+  /** Frames of the order decoded and held: the preset's, at most the memory window. */
+  #decode;
+  /** A keep part, where the memory window holds less than the series: the want is the whole order, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
   #keepAhead;
   decodeFirst = Infinity;
   #emit;
@@ -126,7 +119,6 @@ export class Controller {
   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames; `decode`, `keepMs`: view/presets.js. */
   constructor({ meta, decode, keepMs = 0, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
     this.#retryMs = retryMs;
-    this.#window = budget;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
     this.#meta = meta;
@@ -134,7 +126,8 @@ export class Controller {
     this.#level = meta.resolutionPreview?.level ?? 0;
     this.#cutShift = cutShift(meta);
     this.#oneFrame = decode === 1;
-    this.#keepAhead = keepMs > 0 && !this.#oneFrame && budget < this.#n;
+    this.#decode = Math.min(decode, budget);
+    this.#keepAhead = keepMs > 0 && budget < this.#n;
     this.paint = paint;
     this.#emit = emit;
     this.size = size;
@@ -252,7 +245,7 @@ export class Controller {
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
     const { order, decode } = this.#parts();
-    this.#wantedGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
+    this.#heldGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
     if (!this.#level) {
       this.decodeFirst = decode;
       return order;
@@ -267,11 +260,11 @@ export class Controller {
     return this.#level ? this.#n + i : i;
   }
 
+  /** The one order, and how many of it are decoded: all of it sent under a keep part, else the decoded part alone. */
   #parts() {
-    if (this.#oneFrame) return { order: [this.current], decode: 1 };
-    if (this.#keepAhead) return windowOrder(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
-    const order = wantFrom(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward);
-    return { order, decode: order.length };
+    const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#heldGroups);
+    const decode = decodedCount(order, this.#decode, this.#group);
+    return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
   }
 
   #time(kind, ms) {
@@ -316,8 +309,7 @@ export class Controller {
   }
 
   #fillSize() {
-    if (this.#keepAhead) return this.#parts().decode;
-    return wantFrom(this.current, this.#n, this.#window, this.#group, this.#wantedGroups, this.#toward).length;
+    return this.#parts().decode;
   }
 
   /** Held, or withheld and so painted as nothing. */

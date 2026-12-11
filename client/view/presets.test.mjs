@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { Controller, openingWant } from "./controller.js";
+import { Controller, decodedCount, openingWant, wantOrder } from "./controller.js";
 import { DEFAULT_PRESET, PRESETS, choosePreset, presetOf } from "./presets.js";
 import { SERIES, trace } from "../../lab/view-dk/trace.mjs";
 
@@ -44,33 +43,35 @@ test("the presets in order of data used", () => {
 });
 
 /**
- * Today's three behaviours unchanged: each preset's trace (the opening want, every want the store is sent and every
- * progress event, lab/view-dk/trace.mjs) digests to the one the release recorded under `?fill=0`, no switch and
- * `?window=v0` (claude/release-v0 62a084283, `trace.mjs <its client/view> --old`); the whole series asks what read-ahead
- * asks, its difference being the downloader's. Mutants: the keep part not clamped to a series the window holds; D = 1 as the nearest set.
+ * One order, every preset a cut of it: at each step of the scripted session (lab/view-dk/trace.mjs) the want the store is
+ * sent is wantOrder's from the frame shown, the reader's direction (two steps agreeing) and the groups last decoded; its
+ * first decodedCount frames are decoded, and the rest is sent only where a keep part runs. Mutants: lab/view-dk/mutants.txt.
  */
-test("every preset asks what today's switch asked", async () => {
-  const released = {
-    "on-demand · fits n64 g1": "7f20366bf4ccd041",
-    "on-demand · n64 g1 w16": "41ff1a818561f382",
-    "on-demand · n50 g8 w16": "fe7d9cf552e190f9",
-    "on-demand · n120 g1 w27": "9df82ca76cd25cfb",
-    "window · fits n64 g1": "98bea22de4314d60",
-    "window · n64 g1 w16": "bddb20f570554938",
-    "window · n50 g8 w16": "c0149b7f3639bd67",
-    "window · n120 g1 w27": "fe427024a6b7a41f",
-    "read-ahead · fits n64 g1": "d322d022e80b40b1",
-    "read-ahead · n64 g1 w16": "e1f5ff6bdea3574f",
-    "read-ahead · n50 g8 w16": "b6d8cee410dcede2",
-    "read-ahead · n120 g1 w27": "400a288af6ee4476",
-  };
-  const digest = (log) => createHash("sha256").update(log.join("\n")).digest("hex").slice(0, 16);
+test("every preset cuts the one order", async () => {
   for (const [name, preset] of Object.entries(PRESETS)) {
     const make = (meta, budget, emit) => new Controller({ meta, ...preset, budget, emit, size: { width: 1, height: 1, dpr: 1 }, paint: async () => ({}) });
-    const opening = (n, w, g) => openingWant(n, preset, w, g);
     for (const s of SERIES) {
-      const got = digest(await trace({ make, opening }, s));
-      assert.equal(got, released[`${name === "whole-series" ? "read-ahead" : name} · ${s.name}`], `${name} · ${s.name}`);
+      const at = `${name} · ${s.name}`;
+      const keeps = preset.keepMs > 0 && s.budget < s.n;
+      const cut = (order) => decodedCount(order, Math.min(preset.decode, s.budget), s.g);
+      const log = await trace({ make, opening: (n, w, g) => openingWant(n, preset, w, g) }, s);
+      const first = wantOrder(0, s.n, s.g);
+      assert.equal(log[0], `open ${preset.keepMs > 0 ? "none" : first.slice(0, cut(first)).join()}`, at);
+      let [current, last, toward, held] = [0, 0, 0, new Set()];
+      for (const line of log.slice(1)) {
+        const [kind, rest] = [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)];
+        if (kind === "show") {
+          const sign = Math.sign(Number(rest) - current);
+          if (sign) [toward, last] = [sign === last ? sign : 0, sign];
+          current = Number(rest);
+        }
+        if (kind !== "want") continue;
+        const [sent, d] = rest.split(" | ");
+        const order = wantOrder(current, s.n, s.g, toward, held);
+        assert.equal(Number(d), cut(order), `${at} at ${current}: decoded`);
+        assert.equal(sent, (keeps ? order : order.slice(0, cut(order))).join(), `${at} at ${current}`);
+        held = new Set(order.slice(0, cut(order)).map((i) => Math.floor(i / s.g)));
+      }
     }
   }
 });

@@ -14,7 +14,7 @@ const info = { width: 1, height: 1, bits: 8, components: 1, signed: false, min: 
 
 /**
  * One preset's trace on series `s`: the opening want, then for each step of an open, steps both ways, two far jumps and
- * frames arriving, the want the store is sent (order | decodeFirst) and each progress event (have/total, fill timed).
+ * frames arriving, the frame shown, the want the store is sent (order | decodeFirst) and each progress event (have/total, fill timed).
  * `make(meta, budget)` builds the controller, `opening(n, w, g)` the page's first want.
  */
 export async function trace({ make, opening }, s) {
@@ -27,6 +27,7 @@ export async function trace({ make, opening }, s) {
   const arrive = (i) => c.take({ frameIndex: i, info: { ...info, pixels: new Uint8Array(1).buffer } });
   const steps = [0, 1, 2, 3, 4, 5, 4, 3, 2, s.n - 10, s.n - 9, s.n - 8, 3];
   for (const [k, i] of steps.entries()) {
+    log.push(`show ${i}`);
     c.show(i);
     if (k === 0 || k === 9) for (const j of [i, i + 1, i + 2, i - 1].filter((j) => j >= 0 && j < s.n)) arrive(j);
   }

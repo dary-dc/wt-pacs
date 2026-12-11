@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, wantFrom, windowOrder } from "./controller.js";
+import { asPainted, Controller, decodedCount, wantOrder } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -136,16 +136,16 @@ test("the memory window without the frame's size is the whole series", () => {
   assert.deepEqual(c.want(), [0, 1, 2, 3, 4]);
 });
 
-/** A series over its window: the fill wants the window alone, nearest first. */
+/** A series over its window: the fill wants the window alone, nearest first, a frame held ranked one nearer. */
 test("the fill of a series over the window wants the window alone", () => {
   const { c } = rig({ frames: 10, budget: 4 });
   assert.deepEqual(c.want(), [0, 1, 2, 3]);
   c.current = 5;
-  assert.deepEqual(c.want(), [5, 6, 4, 7]);
+  assert.deepEqual(c.want(), [5, 6, 4, 3]);
   assert.deepEqual(rig({ frames: 4, budget: 4 }).c.want(), [0, 1, 2, 3]);
 });
 
-/** A series over its window: each step asks only the frame entering the window, and every frame asked is kept on arrival. */
+/** A series over its window: once two steps agree, the window runs ahead of the reader, each step asking the frame entering it, and every frame asked is kept on arrival. */
 test("a step past the window asks only what the window keeps", async () => {
   const wants = [];
   const { c } = rig({ frames: 10, budget: 4, wants });
@@ -157,7 +157,7 @@ test("a step past the window asks only what the window keeps", async () => {
     c.show(s);
     if (wants.length > sent) deliver();
   }
-  assert.deepEqual(wants, ["0,1,2,3", "4", "5", "6", "7"]);
+  assert.deepEqual(wants, ["0,1,2,3", "4,5", "6", "7", "8"]);
 });
 
 /** A frame asked outside the window does not count toward the fill: its time waits for the window's frames, and progress counts those held. */
@@ -180,16 +180,33 @@ test("the fill of a series over the window ends with the window", () => {
   assert.deepEqual(events.filter(([t]) => t === "progress").at(-1)[1].total, 4);
 });
 
-/** In groups past the window, the want is whole groups, at least two: the frame's own and the neighbour on the side it is nearer, nearest first; keyframe-only series keep the frame window. */
-test("in groups, the window is the frame's group and its nearer neighbour", () => {
-  const groups = (c) => [...new Set(wantFrom(c, 50, 15, 8).map((i) => i >> 3))].sort((a, b) => a - b).join();
-  assert.deepEqual([3, 4, 0, 49].map(groups), ["0,1", "0,1", "0,1", "5,6"]);
-  assert.deepEqual([19, 20].map(groups), ["1,2", "2,3"]);
-  const odd = [...new Set(wantFrom(4, 12, 3, 3).map((i) => Math.floor(i / 3)))].sort().join();
-  assert.equal(odd, "1,2", "at equal distance, the later group");
-  assert.deepEqual(wantFrom(20, 50, 15, 8).slice(0, 3), [20, 21, 19]);
-  assert.equal(wantFrom(20, 50, 40, 8).length, 40);
-  assert.deepEqual(wantFrom(20, 50, 4, 1), [20, 21, 19, 22]);
+/**
+ * The one order: the current frame, its group, then nearest first on each side; still, the two sides in turn, the later
+ * first, a held group a frame nearer; moving, every group ahead before any behind. Mutants: no side term; ties to the earlier.
+ */
+test("one order: nearest first on each side, the reader's side first while moving", () => {
+  const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
+  assert.deepEqual(wantOrder(20, 50, 1).slice(0, 5), [20, 21, 19, 22, 18]);
+  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(0, 5), [20, 21, 22, 23, 24]);
+  assert.deepEqual(wantOrder(20, 50, 1, -1).slice(0, 4), [20, 19, 18, 17]);
+  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(30), [19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+  assert.deepEqual(wantOrder(20, 50, 8).slice(0, 3), [20, 16, 17]);
+  assert.equal(groupsOf(wantOrder(20, 50, 8)), "2,3,1,4,0,5,6");
+  assert.equal(groupsOf(wantOrder(20, 50, 8, 1)), "2,3,4,5,6,1,0");
+  assert.equal(groupsOf(wantOrder(20, 50, 8, -1)), "2,1,0,3,4,5,6");
+  assert.equal(groupsOf(wantOrder(15, 50, 8, 0, new Set([1, 2, 3]))), "1,2,3,0,4,5,6", "a held group a frame nearer");
+  assert.equal([...new Set(wantOrder(4, 12, 3).map((i) => Math.floor(i / 3)))].join(), "1,2,0,3", "at equal distance, the later group");
+  for (const [c, g, t] of [[0, 1, 0], [49, 8, 1], [33, 8, -1]]) assert.deepEqual([...wantOrder(c, 50, g, t)].sort((a, b) => a - b), [...Array(50).keys()]);
+});
+
+/** The decoded part: d frames; in groups, past one frame, whole groups, as many as d fill and at least two. Mutant: no floor of two groups. */
+test("the decoded part is d frames, in whole groups past one", () => {
+  assert.equal(decodedCount(wantOrder(20, 50, 1), 4, 1), 4);
+  assert.equal(decodedCount(wantOrder(20, 50, 8), 1, 8), 1);
+  assert.equal(decodedCount(wantOrder(20, 50, 8), 4, 8), 16);
+  assert.equal(decodedCount(wantOrder(20, 50, 8), 27, 8), 24);
+  assert.equal(decodedCount(wantOrder(44, 50, 8, 1), 16, 8), 10, "the last group is short");
+  assert.equal(decodedCount(wantOrder(20, 50, 1), Infinity, 1), 50);
 });
 
 /** At equal distance from the current frame the earlier one goes, as the want ranks it last; the frame the want ranks first stays. */
@@ -706,7 +723,7 @@ test("the slice under the hand is asked at once, whatever far exact ask is in fl
  * stays, the slice is named not ready, and it is asked again until the connection is back, then shown lossless.
  */
 test("an exact slice whose ask is lost on the way back keeps the last picture and is asked again until it comes", async () => {
-  const r = walkRig({ retryMs: 5 });
+  const r = walkRig({ retryMs: 5, budget: 2 });
   await r.step(1);
   await r.c.showExact();
   await r.walk(1, 12);
@@ -856,7 +873,7 @@ test("an exact slice whose ask is refused on the way back shows its view, failed
 
 /** A failed slice pressed again while its unpressed ask was the last one does not hold back the slice under the hand. */
 test("a re-press on a slice whose unpressed ask failed leaves the hand's slice asked beside it", async () => {
-  const r = walkRig();
+  const r = walkRig({ budget: 2 });
   for (const i of [2, 5]) {
     await r.step(i);
     await r.c.showExact();
@@ -888,7 +905,7 @@ test("every held slice exact stays within the memory window", async () => {
   }
   const exactHeld = () => [...r.c.store.keys()].filter((i) => new Uint16Array(r.c.store.get(i).info.pixels)[0] === 9);
   assert.equal([...r.c.store.keys()].length, 4);
-  assert.deepEqual(exactHeld().sort(), [2, 3]);
+  assert.deepEqual(exactHeld().sort(), [3]);
   for (const i of [4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]) {
     await r.step(i);
     assert.ok([...r.c.store.keys()].length <= 4, `${[...r.c.store.keys()]} at ${i}`);
@@ -977,23 +994,6 @@ test("a scroll through a group after a jump into it asks nothing", async () => {
     for (let i = 22; i < 21 - (21 % g) + g; i++) await c.show(i);
     assert.deepEqual(wants, ["21"], `G = ${g}`);
   }
-});
-
-/**
- * Keep-ahead's order: moving, the reader's group, then the groups ahead by distance, then behind; still, nearest first.
- * Its decode part is the groups the window holds, at least two. Mutants: no side term; no floor of two groups.
- */
-test("keep-ahead ranks the groups ahead of a moving reader first, and decodes the window's groups", () => {
-  const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
-  const forward = windowOrder(20, 50, 16, 8, new Set(), 1);
-  assert.equal(groupsOf(forward.order), "2,3,4,5,6,1,0");
-  assert.equal(forward.decode, 16);
-  assert.equal(forward.order.length, 50);
-  assert.equal(groupsOf(windowOrder(20, 50, 16, 8, new Set(), -1).order), "2,1,0,3,4,5,6");
-  assert.equal(groupsOf(windowOrder(20, 50, 16, 8).order), "2,3,1,4,0,5,6");
-  assert.equal(windowOrder(20, 50, 4, 8).decode, 16);
-  assert.deepEqual(windowOrder(5, 12, 3, 1, new Set(), 1).order.slice(0, 5), [5, 6, 7, 8, 9]);
-  assert.equal(windowOrder(5, 12, 3, 1).decode, 3);
 });
 
 /**
