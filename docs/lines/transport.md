@@ -53,6 +53,9 @@ One line each; the document holds the reasons and numbers.
   *Added 2026-12-11, CARRIER-COUNT*: on a phone, those lost bytes are billed if the overflow is in the base station's queue
   for that phone: 3GPP counts usage at the core gateway, before the radio, and a QUIC resend is a new packet to it
   (**source**; where the overflow sits **theory**): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §6.
+  *Added 2026-12-11, BBR-FILTER-FIX*: quinn's filter offered every sample (option 3's patch, lab flag `--bbr-every-sample`,
+  `claude/bbr-filter-fix`, not merged) does not bound the estimate: new maxima arrive every ~0.4 s and restart its window, the
+  run void by its rule, no fewer blow-ups (**measured**, relay, one volume): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §7.
 * Initial window quinn's 12 000 B; flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is
   a cold re-dial ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival).

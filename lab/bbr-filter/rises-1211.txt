@@ -1,0 +1,9 @@
+LOSS   AB: rises above 2x per visit med 4 max 12; gap between rises ms med 224 p90 743 (n 72); falls per visit med 0 max 0
+LOSS   AA: rises above 2x per visit med 5 max 9; gap between rises ms med 209 p90 826 (n 87); falls per visit med 0 max 0
+LOSS   AF: rises above 2x per visit med 5 max 9; gap between rises ms med 422 p90 1696 (n 87); falls per visit med 1 max 3
+DEEP18 AB: rises above 2x per visit med 0 max 1; gap between rises ms med 22 p90 22 (n 1); falls per visit med 0 max 0
+DEEP18 AA: rises above 2x per visit med 0 max 2; gap between rises ms med 147 p90 292 (n 2); falls per visit med 0 max 0
+DEEP18 AF: rises above 2x per visit med 0 max 2; gap between rises ms med 369 p90 2388 (n 7); falls per visit med 3 max 4
+JIT    AB: rises above 2x per visit med 1 max 6; gap between rises ms med 334 p90 2263 (n 26); falls per visit med 0 max 0
+JIT    AA: rises above 2x per visit med 1 max 4; gap between rises ms med 384 p90 2239 (n 30); falls per visit med 0 max 0
+JIT    AF: rises above 2x per visit med 0 max 7; gap between rises ms med 380 p90 2596 (n 27); falls per visit med 0 max 3

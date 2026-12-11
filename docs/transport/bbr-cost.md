@@ -337,6 +337,53 @@ phone the way they do on the relay, the phone's plan pays for them: a visit that
 43 MB. That "if" is the open part: whether real cellular links make BBR overshoot like the relay does is what the phone's byte
 counter will tell us, and no carrier we could find says any of this in its own terms.
 
+## 7 · Option 3 measured: the filter alone does not bound the estimate (2026-12-11, BBR-FILTER-FIX)
+
+*Queue row BBR-FILTER-FIX: the rule committed before any row (`docs/queue/BBR-FILTER-FIX.md` on `claude/work-ledger`
+`4dbc978f2`), 180 visits on the relay, `lab/bbr-filter/` (rows `rows-1211.jsonl`, the rule's reading `verdict-1211.txt`,
+`rises-1211.txt`, the mutants). Nothing adopted.*
+
+**The intervention.** A carried patch, `patches/quinn-proto-0.11.19-bbr-every-sample.patch`, off by default and switched on by
+the lab flag `--bbr-every-sample` (`lab-levers`), offers quinn's 10-round max filter every non-zero sample that is not
+app-limited, and an app-limited one only above its maximum. That is BBRv1's rule, **source**,
+`draft-cardwell-iccrg-bbr-congestion-control-00` §4.1.1.5: "if (rs.delivery_rate >= BBR.BtlBw || ! rs.is_app_limited)", where
+quinn's is `if !app_limited && self.max_filter.get() < bandwidth` (§2, item 1). The `> 0` guard is ours: after an ACK frame's
+first packet quinn's sample is 0 (§2, m2), and a window of zeros would empty the filter. Its upstream form is the one-line
+condition, with the guard, and no flag. The controller trace of the `telemetry` build (`lab/server-telemetry` `cc_trace.rs`)
+now logs the filter's value (`estimate`) and each acknowledgement batch's highest sample with its two halves.
+
+**Check 1 (measured, 120 AB and AA visits).** (a) holds: every blown visit but one showed an estimate above 2× the link (LOSS
+27 of 27, JIT 33 of 34; DEEP18 had none blown). (b) fails: calm visits reach it too (LOSS 3 of 13, DEEP18 8 of 40, JIT 3 of 6).
+So an estimate above 2× the link is in every blow-up but does not make one by itself; where a deep queue absorbs the window
+(DEEP18, 800 ms) it overflows nothing. Under the release the estimate never fell in any of the 120 visits (**measured**: §2's
+"only ever rises" checked by its trace).
+
+**The firm difference theory made did not show, so the run is void by its rule.** The prediction was that under AF the
+estimate falls at least once in every visit whose fill lasts over 1.5 s. It did not fall in 18 such visits (LOSS 7, JIT 11).
+**Why, measured from the same traces** (`rises-1211.txt`): the estimate keeps setting new maxima. On LOSS an AF visit's
+estimate rose a median 5 times after passing 2× the link, a median 422 ms apart (p90 1.7 s), reaching 13× the link at the
+median and 26.5× at most; each new maximum restarts the filter's 10-round window, so a high sample is replaced by a higher
+one before it can expire. *Theory*: the samples themselves are above the link (§2 item 2, two close ACK frames or a send
+burst), and a blown visit makes them every few hundred milliseconds; a filter that forgets them in 10 rounds cannot keep up.
+The filter alone bounds a sample's life only where high samples are rare.
+
+**What the void run still shows (measured, not a verdict).** AF did not lower the blow-ups: LOSS blown 16 of 20 against AB 13
+and AA 14 of 20 (one-sided Fisher p 0.91), median lost 10.5 MB against 4.3 and 6.1; JIT 16 of 20 against 16 and 18; DEEP18 3 of
+20 against none. AF's time is a tie in 18 of 20 readings, two costs on DEEP18 K (jump ×1.50, refill ×1.63), every reading
+provisional for want of kept visits (81 of 180 visits voided by the relay's timing guard).
+
+**Re-ranked, provisional.** Option 3 as a filter patch is measured not to be enough on LOSS and JIT; it is the sample's making
+that has to change: a delivery rate over a packet's flight (option 3's second half, quinn's per-packet delivered-at-send,
+~100+ lines, theory), or option 10, which builds no estimate. Option 2 at g = 2 is still unmeasured on the jitter cell.
+How it serves the value statement: it tells which fix can keep a phone's fill fast without spending the lost bytes; this
+one cannot.
+
+**Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser
+on CPUs 0-2, the relay on 3), 81 of 180 visits voided by its timing guard (timings from kept visits only, bytes from all);
+5 rounds; the `telemetry` build in every arm (its per-batch trace, the same cost in each); each visit's estimate series capped
+at 600 changes; no host, no phone, no real link; the bandwidth estimate read from quinn's `Debug` text, since the type keeps
+it private.
+
 ## Fixtures and limits
 
 `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8) in every row read; the userspace relay's LOSS, DEEP18
