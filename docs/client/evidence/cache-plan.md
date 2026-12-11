@@ -969,15 +969,6 @@ Every path at `claude/eval-release` by which bytes that already reached the tab 
 
 The four backward waits at 31, 23, 15, 7 are not a refetch; they and path 3 are WINDOW-REFETCH-DIAGNOSIS's.
 
-*Corrected 2026-12-11 (KEEP-ARRIVALS-BUILD; the line above kept):* path 3 had two halves, and both are closed. A late frame
-reached the downloader only while the session's fill still owed it; once a later fill replaced it, the session dropped the frame
-before the downloader saw it (`frame-session.ts` `deliver`). Measured on the relay (`claude/work-ledger:docs/queue/KEEP-ARRIVALS-BUILD/`,
-`dbts_b1-q8-g8`, 3 rounds): a far jump under read-ahead or whole series threw 5 frames (2.37 MB) away unread on DEEP18 and on
-LOSS, every round, and the keep part fetched all 5 again. Now the session hands a frame outside its fill to the fill's callback,
-`owed` false, and `landed` writes a frame whose record was forgotten to the cache coded when the want still names it (decode part
-or keep part; `keepLate`), so it is read, not asked again. A frame the want does not name is still dropped: outside the budget of
-D and K, the eviction order would let it go first.
-
 ### 11.2 · The reasons for a cache, tested
 
 Numbers for `dbts_b1`'s view (`dbts_b1-q8-g8`, 50 frames of 2560 × 3328, 16-bit samples) unless named: coded

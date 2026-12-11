@@ -294,8 +294,8 @@ async fn pump_framed_stream(
     let _ = JsFuture::from(reader.cancel()).await;
 }
 
-/// An asked frame settles its waiter; any other goes to the fill's callback, `owed` false for one
-/// outside the fill, called after the borrow is released — it is JS and may re-enter the session.
+/// An asked frame settles its waiter; a fill frame goes straight to the fill's callback, which
+/// is called after the borrow is released — it is JS and may re-enter the session.
 fn deliver(st: &Rc<RefCell<SessionState>>, index: u32, view: Uint8Array, now: f64) {
     let push = {
         let mut s = st.borrow_mut();
@@ -304,11 +304,14 @@ fn deliver(st: &Rc<RefCell<SessionState>>, index: u32, view: Uint8Array, now: f6
             let _ = w.tx.send((view, now));
             return;
         }
-        s.fill.as_ref().map(|f| (f.ask_ms, f.on_frame.clone(), owed))
+        match s.fill.as_ref() {
+            Some(f) if owed => Some((f.ask_ms, f.on_frame.clone())),
+            _ => None,
+        }
     };
-    if let Some((ask_ms, on_frame, owed)) = push {
+    if let Some((ask_ms, on_frame)) = push {
         if let Ok(result) = result_to_js(index, ask_ms, view, now) {
-            let _ = on_frame.call2(&JsValue::NULL, &result, &JsValue::from_bool(owed));
+            let _ = on_frame.call1(&JsValue::NULL, &result);
         }
     }
 }

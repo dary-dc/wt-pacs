@@ -1419,51 +1419,6 @@ async function aKeptFrameIsWrittenDuringTheKeepPart() {
 if (built) await aKeptFrameIsWrittenDuringTheKeepPart();
 
 /**
- * Test L1: a frame of an ended run landing after the jump's ask, which the new want still names, is kept and read from
- * the cache, never asked again. Mutant: `landed` drops a frame whose record was forgotten.
- */
-async function aLateFrameTheWantNamesIsReadNotAsked() {
-  const { w, made, ack } = await cacheWorld("late-kept", standInRoot(), { perDecoder: 10 });
-  const decoded = [];
-  await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
-  const run = w.onFill;
-  run(frame(0));
-  await tick();
-  await onmessage({ data: { kind: "want", indices: [9, 8, 7, 6, 5, 4, 3, 2, 1] } });
-  await w.serveOne();
-  run(frame(1));
-  await tick();
-  run(frame(30));
-  while (w.owed.length) await w.serveOne();
-  for (let k = 0; k < 20 && made[0].decoding.length; k++) {
-    decoded.push(made[0].decoding[0].index);
-    await ack(made[0].finish());
-    await tick();
-  }
-  check(!w.asks.includes(1), `frame 1, late from the ended run, is not asked again (asks ${w.asks})`);
-  check(decoded.includes(1), `frame 1 is read from the cache and decoded (${decoded})`);
-  check(!posted.some((m) => m.kind === "cached" && m.index === 30), "a late frame the want does not name is not kept");
-}
-if (built) await aLateFrameTheWantNamesIsReadNotAsked();
-
-/**
- * Test L2: under read-ahead, a frame the session owes no fill, the keep part's run ended under it, still reaches the downloader and is
- * kept ahead, so the keep part does not ask it again. Mutant: the fill's callback ignores a frame not owed.
- */
-async function aFrameNoFillOwesIsStillKept(keepMs = 10_000) {
-  const { w } = await keepAheadWorld(`late-unowed-${keepMs}`, standInRoot(), { keepMs });
-  clock += 100;
-  w.onFill(frame(10), false);
-  await tick();
-  check(cachedAhead().join() === "10", `frame 10 kept ahead though no fill owed it (${cachedAhead()})`);
-  check(w.fills.filter(([a, b]) => a <= 10 && 10 <= b).length === 1, `frame 10 not asked again (runs ${ranges(w.fills)})`);
-  performance.now = realNow;
-}
-if (built) await aFrameNoFillOwesIsStillKept();
-/** Test L3: the same under the whole series preset. */
-if (built) await aFrameNoFillOwesIsStillKept(Infinity);
-
-/**
  * Test K4: a kept frame whose decode fails leaves the cache and is asked of the wire once; failing again, it fails by
  * name. Mutant: the failure is final at once.
  */

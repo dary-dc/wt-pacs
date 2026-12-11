@@ -22,7 +22,7 @@ type DownloaderCtor = {
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
 
 type Route = {
-  onFrame: (f: ConformantFrame, owed: boolean) => void;
+  onFrame: (f: ConformantFrame) => void;
   onError: (frameIndex: number, reason: string) => void;
 };
 
@@ -59,7 +59,7 @@ function downloaderRig(DownloaderClient: DownloaderCtor, name: string, client: s
         // dispatch-rig.ts owns it — with it on, a dead session is resumed instead of reported.
         survival: false,
         transport: `/client/contract/dist/fake-session.js?ch=${ch}&client=${client}`,
-        onFrame: (f: ConformantFrame) => route.onFrame(f, true),
+        onFrame: (f: ConformantFrame) => route.onFrame(f),
         onError: (f: { frameIndex: number; reason: string }) => route.onError(f.frameIndex, f.reason),
       });
       return adapt(await started(connect), route);

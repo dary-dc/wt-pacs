@@ -41,9 +41,9 @@ function wrapOpening(options: ConnectOptions): ConnectOptions {
     ...options,
     fill: {
       ...fill,
-      onFrame: (f, owed) => {
+      onFrame: (f) => {
         tap.onDelivered(f.frameIndex);
-        fill.onFrame(f, owed);
+        fill.onFrame(f);
       },
       onError: (i, reason) => {
         tap.onAskFailed(i, reason);

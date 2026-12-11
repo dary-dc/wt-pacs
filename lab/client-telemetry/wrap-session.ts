@@ -9,7 +9,7 @@ type SessionLike = {
   fillFrames?(
     from: number,
     to: number,
-    onFrame: (f: Frame, owed: boolean) => void,
+    onFrame: (f: Frame) => void,
     onError?: (frameIndex: number, reason: string) => void,
   ): number;
 };
@@ -41,16 +41,16 @@ export function wrapSession<T extends object & SessionLike>(session: T): T {
         return (
           from: number,
           to: number,
-          onFrame: (f: Frame, owed: boolean) => void,
+          onFrame: (f: Frame) => void,
           onError: (frameIndex: number, reason: string) => void = () => {},
         ) => {
           getTap()?.gesture();
           return target.fillFrames!(
             from,
             to,
-            (f, owed) => {
+            (f) => {
               getTap()?.onDelivered(f.frameIndex);
-              onFrame(f, owed);
+              onFrame(f);
             },
             (i, reason) => {
               getTap()?.onAskFailed(i, reason);

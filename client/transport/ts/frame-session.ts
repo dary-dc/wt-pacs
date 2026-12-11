@@ -26,7 +26,7 @@ export type ConnectOptions = {
 export type OpeningFill = {
   from: number;
   to: number;
-  onFrame: (f: FrameResult, owed: boolean) => void;
+  onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
 };
 
@@ -68,7 +68,7 @@ type Waiter = {
 type Fill = {
   pending: Set<number>;
   askMs: number;
-  onFrame: (f: FrameResult, owed: boolean) => void;
+  onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
 };
 
@@ -144,13 +144,15 @@ export abstract class FrameSession {
     });
   }
 
-  /** An asked frame settles its waiter; any other goes to the fill's callback, `owed` false for one outside the fill. */
+  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback. */
   private deliver(frameIndex: number, bytes: Uint8Array, receivedMs: number) {
     const fill = this.fill;
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
     if (w) return void w.resolve({ bytes, receivedMs });
-    fill?.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs), owed);
+    if (fill && owed) {
+      fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
+    }
   }
 
   protected failWaiter(frameIndex: number, reason: string) {
@@ -241,7 +243,7 @@ export abstract class FrameSession {
   fillFrames(
     from: number,
     to: number,
-    onFrame: (f: FrameResult, owed: boolean) => void,
+    onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void = () => {},
   ): number {
     if (to < from) throw new Error("fillFrames: to < from");
@@ -255,7 +257,7 @@ export abstract class FrameSession {
   protected armFill(
     from: number,
     to: number,
-    onFrame: (f: FrameResult, owed: boolean) => void,
+    onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void,
   ): number {
     const askMs = performance.now();
