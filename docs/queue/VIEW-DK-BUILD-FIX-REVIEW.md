@@ -1,9 +1,12 @@
 state: started
 started: 2026-12-11 05:19 UTC
-heartbeat: 2026-12-11 05:22 UTC
+heartbeat: 2026-12-11 05:33 UTC
 by: VEvPAEa7
 outputs: (none yet)
 ## Resume
+2026-12-11 05:33 UTC: B1 read closed (below, findings to follow); the fix's three timed summaries reproduce byte for byte from their jsonl (lab/window-v0/jump-summary.mjs); seven mutants of my own, five killed, two survivors judged equivalent or near it. Open: the first picture, x1.060 [1.04-1.10] worse in the fix's 40 ms run and x1.018 tie in its 300 ms run, never timed by VIEW-DK-BUILD against its parent (the client file's binding rule on the opening). Building the relay run for it (ingest tools, dbts_b1 demo series, the WASM client in both trees, dev cert); the gate still running on the merged tree. Next: the run below, then findings, then the merge if no blocker.
+
+**The opening's rule, written before any run.** Cell J3 of lab/window-v0/jump.mjs (the page opened, frame 20 asked 2 s after the decode part fills), arms P (claude/release-v0 62a084283), AA (P again) and N (claude/view-dk-build 46aa19c10, its default preset, window), interleaved, 15 rounds, the relay's LTE form, `dbts_b1-q8-g1`, run only once the gate has ended (no other load). The metric is firstShown, the page's clock from navigation to frame 0 shown, its median and bootstrap 95 % interval of the ratio to P; the tolerance the summary's noise rule (the larger of 30 ms, 5 % and |AA/P - 1|). N outside the band on the worse side is a regression of the opening, reported, and a blocker under the client file's rule that the opening is never traded away; inside it, a tie, and the fix's 40 ms reading is named as not repeated. jumpMs and packets read as secondary.
 2026-12-11 05:22 UTC: the merge of claude/view-dk-build 46aa19c10 onto claude/release-v0 62a084283 made locally (4e89025f0, not pushed; its tree 525e3e57c equals the branch tip's: release-v0 has not moved since the base). scripts/gate.sh running on it (PATH with ~/.cargo/bin, CHROME_PATH=/opt/pw-browsers/chromium, NODE_PATH=$(npm root -g), PYTHON a venv with ingest/requirements.txt, dockerd started; wasm-pack installed, client/transport/wasm/build.sh, the decoder vendor fetched). Reading the fix meanwhile. Next: B1 against the amended brief, mutants, the timed summaries re-derived from their jsonl; then push the merge only with the gate green and no blocker.
 2026-12-11 05:19 UTC: claimed. Next: read docs/queue/VIEW-DK-BUILD-REVIEW.md and docs/queue/VIEW-DK-BUILD-FIX.md, the fix's commits on claude/view-dk-build, re-read the timed cells, run the gate, then merge into claude/release-v0 if no blocker.
 ## Result
