@@ -4,7 +4,7 @@ heartbeat: 2026-12-11 00:29 UTC
 by: gnJkXWTV
 outputs: claude/host-ask-queue 756382bed (docs/transport/evidence/host-ask-queue.md: form L, verdict; docs/lines/transport.md T3; docs/transport/design.md); docs/queue/HOST-ASK-QUEUE-L/ (rows, host files, placed checks, analyses); lab-host/jobs 20261210-2332-askql-deploy, -2333-askql-aa, -askql-l; claude/net-check 168f0d31b, run 48673559374; no PR. Gate not run: documents only
 ## Resume
-2026-12-11 00:29 UTC: done; HOST-LOCK freed 00:31 (the deploy left in host mode with stats). Nothing to resume.
+2026-12-11 00:29 UTC: done; HOST-LOCK freed 00:28 (the deploy left in host mode with stats). Nothing to resume.
 2026-12-11 00:28 UTC: job -askql-l exit 0 (23:43:39-00:13:10; applied, cleared, netem dropped 1 090: valid); run 48673559374 ended 00:27 (exit 1 = 4 of 296 checks failed). Rows, host files, placed checks and analyses in `docs/queue/HOST-ASK-QUEUE-L/`. Next: free HOST-LOCK, the verdict, the evidence on claude/host-ask-queue, transport.md T3, Result.
 2026-12-11 00:00 UTC: job -askql-aa exit 0 (23:34:33-23:43:25), profile applied and cleared, netem dropped 210: valid. Waiting for -askql-l and run 48673559374.
 2026-12-10 23:34 UTC: steps 1-3 done: deploy 20261210-2332-askql-deploy exit 0 (`...-stats` image); jobs 20261210-2333-askql-aa, -askql-l asked; net-check run 48673559374 (ask.json at 168f0d31b) started 23:33:47. Next: step 4 when both jobs and the run end (~00:30).
