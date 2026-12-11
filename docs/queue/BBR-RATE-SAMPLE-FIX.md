@@ -1,9 +1,13 @@
 state: started
 started: 2026-12-11 20:20 UTC
-heartbeat: 2026-12-11 20:30 UTC
+heartbeat: 2026-12-11 20:37 UTC
 by: wjXGbiBP
 outputs: claude/bbr-rate-sample 1673d111b (departures (4), (5) named, the claims scoped, m2, m3; run.mjs AR2, trace.mjs takenFirst250, verdict.py --rate2 and tests), feee47343 (AR2: the patch with `<`, three tests, lab/bbr-filter/mutants-rate2.txt); docs/queue/BBR-RATE-SAMPLE.md M1 and B1 corrected in place
 ## Resume
+2026-12-11 20:37 UTC: run done (60 visits, 0 errors, 2 VOID), verdict "the start cost stays"; pushed d776e18c2 (rows, verdict),
+72beb0d84 (bbr-cost.md §9.1, the transport line). `scripts/gate.sh --quick` running on /home/user/brs (after
+client/transport/wasm/build.sh, fetch_openjph.sh, fetch_xxh3.sh, pip install xxhash). Next: the gate's outcome, the Result,
+state done, DONE.log.
 2026-12-11 20:30 UTC: both servers built (AR2's at feee47343); smoke (3 visits LOSS X, not counted): banners right, AR2 71 new
 samples in the first 250 ms against AR's 34. Counted run started (the command below), rows to
 lab/bbr-filter/rows-rate2-1211.jsonl on claude/bbr-rate-sample, pushed as they land.
