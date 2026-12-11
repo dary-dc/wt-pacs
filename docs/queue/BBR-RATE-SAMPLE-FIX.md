@@ -1,8 +1,61 @@
 state: started
 started: 2026-12-11 20:20 UTC
-heartbeat: 2026-12-11 20:20 UTC
+heartbeat: 2026-12-11 20:24 UTC
 by: wjXGbiBP
-outputs: (none yet) on claude/bbr-rate-sample
+outputs: (none pushed yet) on claude/bbr-rate-sample
 ## Resume
-2026-12-11 20:20 UTC: claimed. Next: the corrections B1, M1, m1-m3, n1 on claude/bbr-rate-sample; the rule for AR2 committed before any row;
-the rig (lab/bbr-filter/build-rig.sh) with two servers, AR's at 436801597 and AR2's at the new head.
+2026-12-11 20:24 UTC: the rule below committed before any row. Built in a scratch copy of the patched crate (/home/user/qp): AR2 (`<` in
+`end_acks`), 12 tests pass, mutants S1-S3 each fail one new test; the patch regenerated in /home/user/brs (not pushed yet).
+The rig building: `R=/home/user/rs A=436801597 bash lab/bbr-filter/build-rig.sh` (AB's and AR's server at 436801597).
+Next: push the corrections and AR2 to claude/bbr-rate-sample; build AR2's server at that head
+(`git worktree add /home/user/rs/srv2 <head>; git -C /home/user/rs/srv2 apply lab/ranked-deep-cause/log.patch;
+CARGO_TARGET_DIR=/home/user/rs/tgt2 cargo build --release -p series-server --features lab-levers,telemetry,lab-classify`);
+then the run (command in §The rule).
+
+## The rule (written 2026-12-11 20:24 UTC, before any row)
+
+**Question.** BBR-RATE-SAMPLE-REVIEW's B1: AR (the patch at `claude/bbr-rate-sample` 436801597) drops a send instant's
+snapshot at the first ACK frame that samples it, so a later frame acking more packets of that instant makes no sample;
+the draft makes one. Does the first-picture and exact-frame cost AR showed (×1.06-1.11, `verdict-rate-1211.txt`) go with
+that departure? Checked by intervention: **AR2** = AR with `s.sent_time < p.sent_time` for `<=` in `DeliveryRate::end_acks`
+(the instant's snapshot kept until a newer instant is acked), nothing else changed.
+
+**Arms** (Williams order per form and cell, `lab/order.mjs`): **AB** the release (`--congestion bbr`) and **AR**
+(`--bbr-delivery-rate`), one server binary built at 436801597 with log.patch and `telemetry,lab-levers,lab-classify`
+(`build-rig.sh`); **AR2** (`--bbr-delivery-rate`) from a second binary built the same way at the branch's commit that
+carries the `<` patch, run by `BIN_AR2`. The rest of the binaries is the same source. No AA arm (the brief's three
+arms): the rule's `|AA/AB − 1|` floor term is left out here and named. **Forms** LOSS, DEEP18; **cells** J1, X;
+**5 rounds**: 60 visits. Fixture `dbts_b1-q8-g8` with its exact series `dbts_b1`. Servers and browser on CPUs 0-2, the
+relay on 3, as BBR-RATE-SAMPLE.
+
+**Firm differences, checked before any verdict** (a run that breaks one is void): banners `congestion=bbr` for AB without
+`bbr_delivery_rate`, with it for AR and AR2; AR2's binary's sha256 differs from AB's and AR's, and its source commit
+carries `<` (both recorded beside the banners); AR's and AR2's traces have `taken` rows in every visit; under AR2, no
+taken sample above 3× the link in any visit (BBR-RATE-SAMPLE's derived bound: the interval is still at least the min RTT).
+
+**Readings.** Per test arm (AR, AR2) against AB, per form and cell: `firstShown` (both cells), `fillMs` (both),
+`jumpMs` (J1), `exactMs` (X): the ratio of medians of kept visits with a bootstrap 95 % interval; floor = the larger of
+30 ms over AB's median and 5 %; **helps** under 1 − floor with the interval's top under 1, **costs** over 1 + floor with
+its bottom over 1, else **tie**; under 4 kept visits **provisional**, none **unreadable**; every reading printed. AR2
+against AR directly on the six **start readings** (`firstShown` in LOSS J1, LOSS X, DEEP18 J1, DEEP18 X; `exactMs` in
+LOSS X, DEEP18 X), the same words with AR as the base. Per arm and form: BBR's estimate over the link at 250, 500 and
+1000 ms into the visit's first connection (the trace's series, last change at or before t; median over visits, as
+`early-rate-1211.txt`), and the count of taken samples in the first connection's first 250 ms (median). Blown visits
+(> 1 MB lost) and median lost and sent bytes reported per arm and form, not ruled (10 visits an arm a form).
+
+**Verdict.** If AR costs on fewer than two of the six start readings in this run, the run did not reproduce the cost and
+nothing is said of its cause. Otherwise: **the start cost goes with the departure** if AR2 costs on none of the six;
+**the start cost stays** if AR2 costs on every start reading AR costs on; **partly** else, each reading named. AR2 is
+**the sample fix worth carrying to the host plan** only if it costs on no reading of this run (two forms and two cells;
+JIT, J3 and K not run here: named). Nothing is adopted.
+
+**Predictions (theory, two, written before the rows).** *H-B1* (the review's): under AR2 more taken samples in the first
+250 ms than under AR, the estimate at 250 ms at 0.8× the link or more (AR's 0.66× on LOSS and DEEP18), and the first
+picture a tie against AB. *H-§9* (`bbr-cost.md` §9's): the estimate at 250 ms within 0.6-0.8× under AR2 as under AR, and
+the cost stays. **Expected: H-§9**, because AR's own trace already changes its estimate on nearly every ACK row of the
+first flight (`rows-rate-1211.jsonl`, an AR LOSS J1 visit: 11 estimate changes between 85 and 98 ms), so the sends of
+that flight are not one shared instant, and a frame skipped by B1 can only lose the delivered bytes of one send instant
+(*derived*, one GSO send of 24 segments ≈ 29 kB, ~12 ms at the 2.5 MB/s link) against an interval of a round trip and more.
+
+**Never claimed here**: JIT, J3, K; a real link, a phone, the lab host; one DBT volume; the userspace relay on a 4-vCPU
+container; the `telemetry` build; the patch's other named departures (§9).
