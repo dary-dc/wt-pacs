@@ -1,0 +1,8 @@
+{"segment": 0, "profile": "burst1-40", "block": 0, "kind": "cubic", "start": 1797027450291, "end": 1797027750291, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "burst1-40", "block": 1, "kind": "bbr", "start": 1797027755677, "end": 1797028055677, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "burst1-40", "block": 2, "kind": "bbr", "start": 1797028061062, "end": 1797028361062, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "burst1-40", "block": 3, "kind": "cubic", "start": 1797028366150, "end": 1797028666151, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "policer-10", "block": 0, "kind": "cubic", "start": 1797028911571, "end": 1797029151576, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "policer-10", "block": 1, "kind": "bbr", "start": 1797029156980, "end": 1797029396980, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "policer-10", "block": 2, "kind": "bbr", "start": 1797029402346, "end": 1797029642346, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 1, "profile": "policer-10", "block": 3, "kind": "cubic", "start": 1797029647676, "end": 1797029887676, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
