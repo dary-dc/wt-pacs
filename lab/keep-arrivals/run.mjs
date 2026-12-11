@@ -22,7 +22,11 @@ const FORMS = {
   LOSS: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "200", ...ge(1)],
   DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
 };
+// ARMS: presets, or with TREES="P=tree,N=tree" arms "P:read-ahead,AA:read-ahead,N:read-ahead" (AA: P again, the A/A arm).
 const ARMS = (env.ARMS || "on-demand,window,read-ahead,whole-series").split(",");
+const TREES = Object.fromEntries((env.TREES || "").split(",").filter(Boolean).map((t) => t.split("=")));
+TREES.AA ??= TREES.P;
+const portOf = Object.fromEntries(Object.keys(TREES).map((u, k) => [u, 8766 + k]));
 const QUERY = { "on-demand": "&fill=0", window: "", "read-ahead": "&window=v0", "whole-series": "&preset=whole-series" };
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -59,11 +63,12 @@ const servers = [
   run("taskset", ["-c", "0-2", SERVER, "--port", "4433", "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], TREE, path.join(RUN, "lossy.log")),
   run("taskset", ["-c", "0-2", SERVER, "--port", "4434", "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], TREE, path.join(RUN, "exact.log")),
 ];
-const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
+const serve = (root, port) => run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", String(port),
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
-  TREE, path.join(RUN, "host.log"));
-await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/)]);
+  root, path.join(RUN, `host-${port}.log`));
+const hosts = [serve(TREE, 8765), ...Object.entries(TREES).filter(([u]) => u !== "AA").map(([u, root]) => serve(root, portOf[u]))];
+await Promise.all([...servers.map((s) => ready(s, /transport=/)), ...hosts.map((h) => ready(h, /port=87/))]);
 
 /** The view worker's events as the page hears them, on the page's clock. */
 function watch() {
@@ -81,15 +86,16 @@ function watch() {
   });
 }
 
-async function visit(arm, form, cell) {
+async function visit(unit, form, cell) {
+  const [tree, arm] = unit.includes(":") ? unit.split(":") : [null, unit];
   const relay = run("taskset", ["-c", "3", "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
-    "--udp", "5433:4433", "--udp", "5434:4434", "--tcp", "9700:8765", ...FORMS[form]], TREE);
+    "--udp", "5433:4433", "--udp", "5434:4434", "--tcp", `9700:${portOf[tree] ?? 8765}`, ...FORMS[form]], TREE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
   const browser = await chromium.launch();
-  const row = { arm, form, cell, id: ID };
+  const row = { arm: unit, form, cell, id: ID };
   const { to, afterMs } = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
