@@ -348,10 +348,13 @@ runs the dev pair.
 | --- | --- | --- |
 | `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
-| `VIEWS` | `view` | `view` |
+| `VIEWS` | `view` | `view view-element` |
 
-`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
-worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
+`VIEWS` names the view candidates an image carries, by their directory under `client/`: `client/view/`, the worker decoders,
+and `client/view-element/`, the browser's video element (`?play=element`, `docs/design/us-element-play.md`); `web-files.sh`
+refuses a name it has no file list for. The element is the dev image's alone: a page whose image lacks it refuses
+`?play=element` by name, and `entrypoint.sh` adds `media-src blob:` to the policy, which its video needs, only when the image
+carries `client/view-element/`, so prod's policy is the one it had (`check_equivalence.sh` checks the pairing). Both images carry every transport client
 (`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
 ([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
 
@@ -479,7 +482,8 @@ the WebSocket is the page's own host and port, which `'self'` admits (the gate's
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share
 the viewer's workers and run inline scripts, carry none. It also allows `media-src blob:`, which `?play=element`'s video
-needs to play the view worker's media source (`docs/design/us-element-play.md` §3); the deploy does not, until the element wins. The page's lab parameters are not served here at all:
+needs to play the view worker's media source (`docs/design/us-element-play.md` §3); the deploy does in the dev image
+alone, which carries the element (§Dev and prod images). The page's lab parameters are not served here at all:
 `client/README.md` §The viewer.
 
 ## The checks

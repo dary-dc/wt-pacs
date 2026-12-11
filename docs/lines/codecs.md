@@ -30,6 +30,10 @@ measured, and every result names its fixtures.
   one blocker fixed in place (E's `MediaSource` now made at the connect, inside measure 1, §6); before cell S2 counts, its reader
   splits E's first visits from revisits (a revisit is a paint from the store). Owed: the phone's cells (measures 4 and 5, cell T,
   the protocol's mutants before their cells count). It enters the release only if the comparison says so and the owner agrees.
+  **Moved into the release 2026-12-11** (ELEMENT-LAYOUT-BUILD, `claude/element-layout-build` from `claude/release-v0`):
+  `claude/us-element-play` `0110af423` merged `--no-ff`, its three modules moved to `client/view-element/`, the dev image alone
+  carrying them (`VIEWS`, `deploy/README.md` §Dev and prod images); the worker path unchanged (order trace equal on seven link
+  forms); `rules.mjs` green on the moved tree. `claude/work-ledger:docs/queue/ELEMENT-LAYOUT-BUILD.md`.
   **The demo's three arms** (US-ELEMENT-DEMO-MODES, 2026-12-09, same branch, nothing merged): `?play=element-seek`, option D on
   the element path (the video never plays, our clock seeks it frame by frame; the page's §7), beside the incumbent and
   `?play=element`; `lab/element/paths/README.md` §The demo says how to open the three on the laptop and the phone, and why not on the

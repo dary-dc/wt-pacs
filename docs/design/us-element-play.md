@@ -170,12 +170,17 @@ Amendment 22), E1 to E7 (`us-element-exact.md`, reviewed), and form M (`fmp4-wt.
 
 ## 6. Built (2026-12-08)
 
-`client/decode/fmp4.js` (the writer, a `colr` box for a full-range stream), `client/view/element.js` (the worker's `MediaSource`,
-whole groups in decode order, the luma copy), `client/view/element-page.js` (the video, the canvas's rules), and a few lines in
+`fmp4.js` (the writer, a `colr` box for a full-range stream), `element.js` (the worker's `MediaSource`,
+whole groups in decode order, the luma copy), `element-page.js` (the video, the canvas's rules), and a few lines in
 `view.js`, `view-worker.js`, `controller.js` and `viewer.js`; the ingest's `--lossy Q G --grey8 420` (from `claude/us-element`) and
 the metadata's `sequenceHeader`, the hex of the series' sequence header OBU. `server/dev-server.py`'s policy allows
 `media-src blob:`, which the video needs to play a worker's `MediaSource` (Chromium refused it under `default-src 'self'`,
 **measured**); the deploy's does not, until the element wins.
+
+*Moved 2026-12-11 (ELEMENT-LAYOUT-BUILD)*: the three modules were `client/decode/fmp4.js` and `client/view/element*.js` at
+`0110af423`; they are now [`client/view-element/`](../../client/view-element/), beside `client/view/`, with the element's own glue
+(the page's `elementOf`, the view worker's `cover`). The dev image carries them and its policy names `media-src blob:`; prod carries
+neither and refuses `?play=element` by name ([`deploy/README.md`](../../deploy/README.md) §Dev and prod images).
 
 **Checked** (headless Chromium, software, a synthetic 160 × 120 ramp of 24 frames at Q 8 G 8, `lab/element/paths/rules.mjs`, in
 the gate): with the switch off no element module is fetched and no video made; the canvas up while paused and down while playing;
