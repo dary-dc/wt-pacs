@@ -1,9 +1,11 @@
 state: started
 started: 2026-12-10 23:59 UTC
-heartbeat: 2026-12-11 00:48 UTC
+heartbeat: 2026-12-11 00:58 UTC
 by: YrQKkp7i
 outputs: claude/frame-size-scale b2374dfe8 (run.mjs LONG form, session.mjs reads the first ask's cwnd and rtt, its test mutated, lab/frame-size-scale/scale.py)
 ## Resume
+
+2026-12-11 00:58 UTC: a container restart cut round 3 in its dbts_b_max block; rounds 0-2 and round 3's usb_cine and dbts_b1 kept, the cut block's 2 rows dropped; round 3 dbts_b_max then round 4 running (FIRST=3 RUNS=1 FIXTURES=dbts_b_max-q8-g8 run.sh; FIRST=4 RUNS=1 run.sh).
 
 2026-12-11 00:37 UTC: the counted run continues (rounds pushed to claude/frame-size-scale as they land). Seen so far: P's slow DBT fills on LOSS and LONG come with a second server session in the visit (a stall-resume, by the server logs); the bytes of such visits are the first session's only: read again from the logs by time after the run.
 
