@@ -1,11 +1,24 @@
-state: started
+state: done
 started: 2026-12-11 16:33 UTC
-heartbeat: 2026-12-11 16:55 UTC
+heartbeat: 2026-12-11 17:30 UTC
 by: kSDhzJFM
-outputs: claude/bbr-cubic-random 4b6ff239f (the rule), e108595a6 (step 1 rows, mutants), and the arms commit after it
+outputs: claude/bbr-cubic-random 9f530ee2d (rule 4b6ff239f before any row; step 1 rows e108595a6; arms, verdict and line doc 9f530ee2d); no PR (none named; BBR-COST precedent)
+
+## Result
+
+1. **Option 10 already existed**: `--congestion cubic-classify` (`lab/cc-classify`, feature `lab-classify`, over quinn's `Controller` trait, wrapping `cubic-restart`). Nothing new built; its 7 tests pass and all 6 mutations fail them (`lab/bbr-cubic-random/mutants-1211.txt`).
+2. **Classifier alone** (measured, 36 visits, `lab/loss-class` instrument, the relay's drop log as truth): no congestive loss classed random on any judged cell (DEEP18 0/18 and 0/18, JIT20 0/21 and 0/22); LOSS had too few congestive events to judge (2, 8). Random classed congestive on LOSS: 11 % under `cubic-restart`, 16 % under `cubic-classify` (predicted > 30 %: failed, a good failure for the option).
+3. **Arms on ranked streams** (measured, 180 visits, 5 per arm/form/cell, none void): firm checks all held. LOSS: C ÷ R fill 0.31-0.44, intervals under 1; no C visit lost over 1 MB (max 0.33). DEEP18 and JIT20: C = R within 2 %.
+4. **Verdict by the rule: worth a host or phone run. Nothing adopted.**
+5. Against `bbr` (reported): LOSS, C 7-8 % slower than calm `bbr`, faster where `bbr` blew up (J3: 3 of 5 visits, 7.65 MB lost median); C loses 0.24-0.33 MB every visit. DEEP18: `bbr` faster (C 1.03-1.76x) and loses nothing; C and R lose 1.8-3.1 MB. **JIT20: the release's `bbr` lost 4.2-12.4 MB in every visit** and was slower than C (C 0.63-0.73x on J1, J3, K): new.
+6. Fixtures and limits: `dbts_b1-q8-g8` / `dbts_b1` only; userspace relay on one 4-vCPU container, headless Chromium, software decode; 5 visits a cell; step 1's client is `window-harness`, not the browser. No phone, no real link, nothing on the host (HOST-LOCK not taken). Gate `--quick --no-browser` green with its listed skips (after `pip install xxhash` in this container).
+
+**For the owner, in plain words.** BBR sometimes believes the link is much faster than it is and floods the queue, losing many megabytes in one visit. The alternative tested here keeps Cubic (which never floods like that) but stops it from slowing down when a loss looks like radio noise rather than a full queue: it looks at how long the last packet took, and if no queue had built, it does not cut. On the lossy test link this made Cubic two to three times faster, nearly as fast as BBR on BBR's good visits, while losing a small, steady quarter megabyte instead of BBR's occasional 4 to 15. On a deep-buffered link it is plain Cubic, slower than BBR. On the jittery link the release's BBR flooded in every visit and lost to it. Nothing changes in the product; the next step, if you want it, is the same three-way comparison on the lab host's profiles or the phone, because which one is better depends on what a real phone's path looks like.
 
 ## Resume
 
+
+2026-12-11 17:30 UTC: done. Verdict in bbr-cost.md section BBR-CUBIC-RANDOM on claude/bbr-cubic-random 9f530ee2d; review next (BBR-CUBIC-RANDOM-REVIEW).
 2026-12-11 16:55 UTC: step 1 done (36 visits, no C->R miss on any judged cell; lab/bbr-cubic-random/classifier-1211.txt); the crate's six mutants killed (mutants-1211.txt). Step 3 running since 16:57: rig at /home/user/rig (lab/bbr-cubic-random/build-rig.sh, R=/home/user/rig A=e108595a6), `cd lab/ranked-deep-cause && CLS_BIN=$R/cls/target/release/series-server TREE=$R/client DIR=$R/demo-series FORMS=LOSS,DEEP18,JIT20 CELLS=J1,J3,K,X ARMS=B,R,C RUNS=5 OUT=../bbr-cubic-random/rows/arms-1211.jsonl NODE_PATH=$(npm root -g) node run.mjs`, ~180 visits, ~1 h. If this session dies: rebuild the rig, rerun the rounds not complete in the pushed rows with FIRST=k, read with lab/bbr-cubic-random/arms.py, write the verdict in bbr-cost.md §BBR-CUBIC-RANDOM.
 2026-12-11 16:41 UTC: step 1 running (lab/loss-class/run.py rounds 0-5, rows to lab/bbr-cubic-random/rows/classifier-1211.jsonl, read by lab/bbr-cubic-random/classifier.py); 18 of 36 visits in, no C->R miss so far. If this session dies: rerun the missing rounds with --first-round, read, commit the rows. Next: mutants.sh, then the rig (lab/ranked-adopt/build-rig.sh, plus this branch with log.patch built --features lab-classify,telemetry as CLS_BIN), run.mjs ARMS=B,R,C FORMS=LOSS,DEEP18,JIT20 CELLS=J1,J3,K,X RUNS=5, read by lab/bbr-cubic-random/arms.py.
 2026-12-11 16:36 UTC: option 10 is already built (`--congestion cubic-classify`, lab/cc-classify, feature lab-classify); the rule committed at claude/bbr-cubic-random 4b6ff239f (bbr-cost.md, dated section). Next: step 1, lab/loss-class/run.py with cells loss, deep18, j20 (added), depth 48, cubic-restart and cubic-classify, 6 rounds; then the crate's mutants; then run.mjs arms B, R, C.
