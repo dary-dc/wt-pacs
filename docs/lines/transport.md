@@ -93,8 +93,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   **measured**: after 3 s and 5 s the fill came back 2.0-2.7 s after the link and completed, every time; after 60 s and
   300 s the client spent its re-dials about 53 s into the cut and emitted `failed` "…could not be re-dialled; asked again",
   where cell O ends the visit, so a resume after the link's return is **not observed**: by the protocol's rule those two
-  lengths fail, by the check's stop and not shown of the product. Owed: cell O waiting past "asked again", and a rest on the
-  host after each long cut so the next cut does not land on the hit visit's own resume.
+  lengths fail, by the check's stop and not shown of the product. *Run 2026-12-11* (HOST-OUTAGE-LONG,
+  `claude/host-outage-long`: cell O watches through "asked again" to the fill's end, `outage.sh rest_s=150`; the same deploy
+  and series, two GitHub-hosted runners, northcentralus and westus3, TCP connect 129-212 ms; rows and joins in
+  `claude/work-ledger:docs/queue/HOST-OUTAGE-LONG.md`), **measured**: after 60 s (3 counted cuts) and 300 s (4) every fill
+  completed, 15 of 15 frames, no failure but "asked again", the fill back 9.0-9.7 s after the link at 60 s and 14.0-34.0 s
+  at 300 s; by the protocol's rule both lengths **hold**. Seen beside it, not judged: 2 of 146 uncut visits of the westus3
+  run never ended in 600 s, their server sessions at about 37 kB/s with a congestion window near 7.5 KB from the start.
 
 * **Server arms inside one runner run on the lab host** (2026-12-09, `claude/host-arms` from `claude/release-v0` with
   `claude/host-server-stats` merged; reviewed, no blocker, merged into `claude/release-v0` at `621caeaa5` and deployed with `stats` on the lab host 2026-12-09): `lab/host/arms.sh` switches two or three
