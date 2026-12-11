@@ -1,9 +1,15 @@
-state: rule committed, nothing run
+state: started
 started: 2026-12-11 12:15 UTC
-heartbeat: 2026-12-11 12:18 UTC
+heartbeat: 2026-12-11 19:04 UTC
 by: local session t-wrk (the coordinator's brief, item 2 of docs/lines/coordination.md §Resume 2026-12-11, 03:45 UTC)
 outputs: this file; docs/queue/TCP-IDLE-CHECK/ (toggle.sh, idle_read.py; the rows, the switch log and the reading once run)
 ## Resume
+2026-12-11 19:04 UTC: running. HOST-LOCK 19:01 (the host found at 621caeaa5 host with stats, after the ranked sitting). Jobs
+`20261211-1901-idle-deploy` (`621caeaa5 published`, exit 0, 19:02) and `-1901-idle-h3` (8840604d9, `h3.sh 3000`, its nginx up
+19:03:00, so to about 19:53). `toggle.sh run 300 12` as the transient unit `wt-pacs-idle-toggle` from 19:03:18 (block 0 at 0 in
+the host's, `web`'s, `server`'s and `h3`'s namespaces, read back); the host NTP-synchronized. Ask `claude/net-check` `4f7148eda`,
+workflow run 48854076755 from 19:03:34. Next: when the run ends, stop the unit (1 everywhere, read back), the rows
+(`read.sh 48854076755`), the switch log, the reading, the deploy back to `621caeaa5 host stats`, HOST-LOCK freed.
 2026-12-11 12:18 UTC: amended before any row: a read-back at each block's start and end, a block dropped on a mismatch
 (the coordinator's review of the design: "the design is good"). Next unchanged.
 2026-12-11 12:15 UTC: the rule below committed before any row. Next: H2-ARM-RUN holds the host first (its deadline); when
