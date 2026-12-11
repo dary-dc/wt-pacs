@@ -1,0 +1,1 @@
+every module the prod and dev web images' files name is in them; dev adds only lab/

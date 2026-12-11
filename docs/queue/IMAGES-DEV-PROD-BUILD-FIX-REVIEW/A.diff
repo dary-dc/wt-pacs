@@ -1,0 +1,13 @@
+diff --git a/deploy/web-files.sh b/deploy/web-files.sh
+index 425f2fc39..7fc37a8b0 100755
+--- a/deploy/web-files.sh
++++ b/deploy/web-files.sh
+@@ -24,7 +24,7 @@ for view in $VIEWS; do
+ done
+ # What head.js's lab gate imports; each is also let through both ignore files (.containerignore).
+ case "$WEB_SET" in
+-  product) ;;
++  product) FILES+=(lab/viewer/levers.js lab/viewer/hooks.js lab/viewer/trace.js lab/viewer/check-page.js lab/viewer/check-view.js lab/frame-clock/busy.js lab/frame-clock/phase.js) ;;
+   dev) FILES+=(lab/viewer/levers.js lab/viewer/hooks.js lab/viewer/trace.js lab/viewer/check-page.js lab/viewer/check-view.js lab/frame-clock/busy.js lab/frame-clock/phase.js) ;;
+   *) echo "web-files.sh: WEB_SET is product or dev, not \"$WEB_SET\"" >&2; exit 2 ;;
+ esac

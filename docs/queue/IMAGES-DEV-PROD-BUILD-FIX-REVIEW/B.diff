@@ -1,0 +1,37 @@
+diff --git a/.containerignore b/.containerignore
+index 24cc2efef..7980592e0 100644
+--- a/.containerignore
++++ b/.containerignore
+@@ -18,6 +18,7 @@ lab/
+ !lab/viewer/check-view.js
+ !lab/frame-clock/busy.js
+ !lab/frame-clock/phase.js
++!lab/frame-clock/measure.js
+ !lab/noise-ingest/Cargo.toml
+ !lab/noise-ingest/src
+ !lab/disk-access-bench/src/frame_cache.rs
+diff --git a/deploy/Containerfile.dockerignore b/deploy/Containerfile.dockerignore
+index 24cc2efef..7980592e0 100644
+--- a/deploy/Containerfile.dockerignore
++++ b/deploy/Containerfile.dockerignore
+@@ -18,6 +18,7 @@ lab/
+ !lab/viewer/check-view.js
+ !lab/frame-clock/busy.js
+ !lab/frame-clock/phase.js
++!lab/frame-clock/measure.js
+ !lab/noise-ingest/Cargo.toml
+ !lab/noise-ingest/src
+ !lab/disk-access-bench/src/frame_cache.rs
+diff --git a/deploy/web-files.sh b/deploy/web-files.sh
+index 425f2fc39..611929303 100755
+--- a/deploy/web-files.sh
++++ b/deploy/web-files.sh
+@@ -25,7 +25,7 @@ done
+ # What head.js's lab gate imports; each is also let through both ignore files (.containerignore).
+ case "$WEB_SET" in
+   product) ;;
+-  dev) FILES+=(lab/viewer/levers.js lab/viewer/hooks.js lab/viewer/trace.js lab/viewer/check-page.js lab/viewer/check-view.js lab/frame-clock/busy.js lab/frame-clock/phase.js) ;;
++  dev) FILES+=(lab/viewer/levers.js lab/viewer/hooks.js lab/viewer/trace.js lab/viewer/check-page.js lab/viewer/check-view.js lab/frame-clock/busy.js lab/frame-clock/phase.js lab/frame-clock/measure.js) ;;
+   *) echo "web-files.sh: WEB_SET is product or dev, not \"$WEB_SET\"" >&2; exit 2 ;;
+ esac
+ for f in "${FILES[@]}"; do
