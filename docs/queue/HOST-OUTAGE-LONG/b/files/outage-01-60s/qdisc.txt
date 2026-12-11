@@ -1,0 +1,9 @@
+qdisc prio 7a70: root refcnt 2 bands 4 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+ Sent 163932 bytes 104 pkt (dropped 214, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc tbf 7a71: parent 7a70:4 rate 10Gbit burst 9040b lat 831us 
+ Sent 0 bytes 0 pkt (dropped 814, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 7a72: parent 7a71:1 limit 1000 loss 100%
+ Sent 0 bytes 0 pkt (dropped 814, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0

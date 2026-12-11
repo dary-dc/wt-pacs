@@ -1,0 +1,6 @@
+n=0 L=300 applied=1796965399265 R=1796965699361 R-applied=300.096s settled-R=350.005s server sessions opened after R: [32.39, 39.42, 49.09, 57.89]
+   r107 visit [-305.46, 37.13] s from R; fillMs 340479 error None; gap 334012 ms [-299.97, 34.04] toEnd=False; have 6->15/15; failed at s after applied [53.2, 63.3, 73.8, 84.3, 95.3, 108.9, 124.0, 140.0, 166.0, 208.3, 268.7]; counted=True; resume-R (b) 34.04 s
+n=1 L=60 applied=1796966057559 R=1796966117752 R-applied=60.193s settled-R=350.223s server sessions opened after R: [0.8, 19.4, 30.3, 39.34]
+   r138 visit [-65.01, 17.16] s from R; fillMs 80607 error None; gap 69344 ms [-60.33, 9.02] toEnd=False; have 4->15/15; failed at s after applied [53.2]; counted=True; resume-R (b) 9.02 s
+n=2 L=300 applied=1796966475547 R=1796966775663 R-applied=300.116s settled-R=350.195s server sessions opened after R: [12.17, 137.69, 147.24, 156.75]
+   r172 visit [-305.03, 17.41] s from R; fillMs 320901 error None; gap 314152 ms [-300.14, 14.01] toEnd=False; have 5->15/15; failed at s after applied [53.1, 63.4, 73.6, 84.1, 95.1, 107.1, 123.1, 145.1, 167.6, 189.3, 235.3]; counted=True; resume-R (b) 14.01 s
