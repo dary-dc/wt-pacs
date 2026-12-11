@@ -378,3 +378,178 @@ the first packet of a reply within 5 ms of the request's arrival.
 0-15 and 40; the host's ceiling about 53 Mbit/s ([`host-ceiling.md`](host-ceiling.md)), nothing claimed past it; GitHub-hosted
 runners (4 vCPU, software GL, a region GitHub picks); never a phone, a radio, Firefox or Safari. The relay is not a real path
 (`docs/rig-limits.md` §3).
+
+## Outages and network changes: HTTP/3 fetch beside our WebTransport (H3-OUTAGE, 2026-12-11)
+
+The owner's question (2026-12-11): what do outages and network changes do to an HTTP/3 `fetch()`, beside what HOST-OUTAGE,
+HOST-OUTAGE-LONG and the phone measured for our WebTransport? **Written, not run**: the theory from sources, then a protocol for
+cell O with S's arm on the host and for the phone's handover and migration cells with S, each rule fixed before any row. Sources
+are quoted verbatim in `claude/work-ledger:docs/queue/H3-OUTAGE/sources.txt` (Chromium tag `159.0.8154.59` and the quiche
+revision its `DEPS` pins, `ac027f3065b8`; nginx `release-1.29.8`, S's version; nginx.org; the WHATWG Fetch standard; each file's
+sha256 prefix there). Labels: **source** (code or a standard, read), **measured** (a row timed it), **derived**, **theory**.
+
+**The answer in theory.** A cut that leaves the phone's network as it was gives Chromium no signal: S's pooled HTTP/3
+connection just goes quiet and, if the cut ends before about 15 to 30 s, carries on at the server's next retransmission, with
+no new connection and no error the page sees; W re-dials after its 3 s stall. A longer cut ends S's connection inside the cut,
+the `fetch()` fails, and the page must ask for the rest itself, as W's downloader does. A network change is different: on
+Android, Chromium moves a pooled HTTP/3 connection to the new network, **but only one with a request in flight**, and only
+if the server routes the moved packets to the connection, which S's nginx, as the lab runs it, does about half the time. W's
+session never moves (§5 of `connection-migration.md`, measured on the phone: every switch `died`).
+
+### A cut, the client's network unchanged (cell O)
+
+Cell O cuts the host's sending side (server to client, ports 443, 4433, 4434) for L seconds during a fill
+([`../../design/lab-host.md`](../../design/lab-host.md) §10).
+
+* **W, measured** (HOST-OUTAGE, HOST-OUTAGE-LONG: `dbts_b1`, GitHub-hosted runners, the deploy `621caeaa5`): the downloader's
+  3 s stall re-dials; after a 3 or 5 s cut the fill resumed 2.0-2.7 s after the link's return (R) and completed, 6 of 6; after
+  60 s, 9.0-9.7 s (3 of 3), after 300 s, 14.0-34.0 s (4 of 4), each after the re-dials ran out at about 53 s and the frames were
+  "asked again" (`client/transport/downloader.js` `resume()`, five dials 1 s apart; the controller's `RETRY_MS` 1 000).
+* **S, no signal** (*source*): migration on a network change needs one (`OnNetworkDisconnectedV2`, `OnNetworkMadeDefault`);
+  a one-way cut raises neither. On a poor path Chromium tries another port: "If true, sessions with open streams will attempt
+  to migrate to a different port when the current path is poor." (`allow_port_migration = true`, `quic_context.h`); on a
+  server-to-client cut the probe's answer is dropped too, so that cannot succeed (*theory*).
+* **S, how long the connection lives** (*source*): Chromium's idle timeout "Defaults to 30 seconds" (`quic_context.h`); nginx
+  sets its own from `keepalive_timeout` (`h3scf->quic.idle_timeout = clcf->keepalive_timeout;`), "Default: keepalive_timeout
+  75s", which S's configuration leaves; each end takes the lower of the two (`ngx_event_quic.c`: `if (ctp->max_idle_timeout > 0
+  && ctp->max_idle_timeout < qc->tp.max_idle_timeout)`), so 30 s. quiche's keep-alive is `kPingTimeoutSecs = 15`, and its
+  connection counts 5 unanswered timeouts as a black hole when `default_enable_5rto_blackhole_detection_` is set (that flag's
+  default not read). *Theory*: during a cut the client receives nothing and has nothing unanswered until its 15 s PING, so it
+  closes between about 15 s (the PING's five timeouts) and 30 s (idle) into the cut. W's dedicated session closes in 6.55 s with
+  data owed ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival, loopback, n = 7); why the two differ is not read.
+* **S, a short cut** (*derived*, from nginx's backoff `ngx_quic_pto(c, ctx) << qc->pto_count`, `ngx_event_quic_ack.c`): the server
+  re-sends at one PTO, then two, four, ...; at the path's ~140 ms (TCP connect 115-212 ms, the runs above) a PTO is about 0.2 s
+  (srtt + 4 rttvar + max_ack_delay, rttvar not measured), so its probes fall about 0.2, 0.6, 1.4, 3.0, 6.2, 12.6 s after its last
+  answered packet. The first probe after R restarts the fill: after a 3 s cut, 0 to about 3.2 s after R. The window collapses
+  after so many timeouts, so the rest of the fill starts slow again (both arms).
+* **S, a long cut: what `fetch()` does** (*source*). With the response's headers in, the stream's error is
+  `ERR_QUIC_PROTOCOL_ERROR` (`QuicHttpStream::ComputeResponseStatus`), the body's read is not retried (`DoReadBodyComplete`), and
+  "If any response headers (including informational ones) have already been received and passed up then the request can not be
+  retried." (`HttpNetworkTransaction::HandleIOError`). The page sees the Fetch standard's "Otherwise, if stream is readable, error
+  stream with a TypeError.": the body's reader rejects. A request still waiting for its headers is retried by Chromium itself:
+  "Disable alternative services for this request and retry it. If the retry succeeds, then the alternative service will be
+  marked as broken then.", i.e. once over HTTP/2 and TCP, and HTTP/3 is then skipped for 300 s, doubling on each repeat
+  (`kDefaultBrokenAlternativeProtocolDelay`, `broken_alternative_services.cc`). That path needs HTTP/3 reached by `Alt-Svc`: the
+  runners force it with `--origin-to-force-quic-on`, which leaves no alternative service, so there the error reaches the page.
+  A new connection during the cut fails its handshake within `kInitialIdleTimeoutSecs = 5` (`kMaxTimeForCryptoHandshakeSecs =
+  10` at most), `ERR_QUIC_HANDSHAKE_FAILED`, retried by Chromium up to `kMaxRetryAttempts = 2` times, then `fetch()` rejects:
+  "If response is a network error, then reject p with a TypeError".
+* **What the page must retry**: the rest of the range from its first byte not read (`Range: bytes=<have>-`), on a rejected
+  `fetch()` or an errored body, the 206's `Content-Range` checked. Nothing else: Chromium already retries a request that has no
+  response. **A page cannot open a new HTTP/3 connection**: an aborted and re-asked `fetch()` rides the same pooled connection
+  until Chromium declares it dead (*theory*, from the pool's reuse; no API names a connection), so a stall timer like W's
+  buys S nothing; S notices a dead path at 15-30 s where W notices at 3 s, and neither can fetch during the cut.
+
+### A network change (the phone)
+
+* **W, measured** (PHONE-ROUND-SITTING-CELLULAR, one S23, Chrome 158, its carrier, the host, 2026-12-10): the migration cell
+  (`usb_cine` at 937 ms a frame, Wi-Fi off at 8 s and on at 20 s, 8 rounds): every switch `died`, one re-dial each, 0 moved; the
+  reader's longest wait 1 625-2 668 ms at the switch to mobile data, 251-647 ms back to Wi-Fi. Survival H1 and H2 (5 runs each), O
+  (6), I (9), H3 (3): every fill completed, 0 withheld; H3 noticed in 2 095-2 296 ms.
+* **S on Android** (*source*): `kMigrateSessionsOnNetworkChangeV2` is `FEATURE_ENABLED_BY_DEFAULT` on Android and disabled
+  elsewhere ("Network-change migration requires NetworkHandle support, which are currently only supported on Android"). On the
+  current network's loss Chromium looks for another (`FindAlternateNetwork`) and migrates at once
+  (`MigrateNetworkImmediately`), but `if (!migrate_idle_session_ && !HasActiveRequestStreams())` it closes the connection
+  instead, `ERR_NETWORK_CHANGED`, and `migrate_idle_sessions = false` by default. With no other network it waits
+  `kQuicWaitForNewNetworkTimeoutParam`, 10 s, then closes with `ERR_INTERNET_DISCONNECTED`. A desktop runner never migrates.
+* **The server must follow** (*source*): nginx's `quic_bpf` "Default: quic_bpf off" and "When enabled, this allows supporting QUIC
+  connection migration."; S runs `worker_processes auto` with `listen 4434 quic reuseport` on the host's two CPUs. *Theory*: a
+  moved connection's packets are steered by their new address, to the other worker about half the time, where the connection is
+  unknown: the `(W−1)/W` the per-core endpoints measured for our server
+  ([`../transport-conclusions.md`](../transport-conclusions.md), the parked per-core section). With one worker nginx validates
+  the new path and logs it at `info`: "quic migrated to path seq:%uL addr:%V" (`ngx_event_quic_migration.c`).
+* **So, predicted** (*theory*): S moves under a fill (a request in flight) and dies between frames at a reading pace, where a
+  GET is in flight only for a round trip and a frame's transfer (`usb_cine` frame 37: 77 593 B): about 0.1-0.3 of a 937 ms
+  pace (*derived*, at 50-150 ms and 5-20 Mbit/s, neither measured on this phone). A death costs S a new connection, one round
+  trip fewer than W's re-dial (no CONNECT; `ssl_early_data off` in S, so no 0-RTT).
+
+### The rule for cell O with S (on the host; fixed before any row)
+
+**Arms**: W, the release as deployed at the run (host mode with `stats`, its commit and `describe()` printed); S, nginx as §What
+ran on UDP and TCP 4434. Both rerun here; HOST-OUTAGE's rows are cited, never pooled. **Lengths** 3, 60 and 300 s, **3 counted
+cuts an arm a length** (18), one cut a job (the results' 1 MiB limit holds one: HOST-OUTAGE-LONG), the arms alternating cut by
+cut (W S S W ...), the lengths in a fixed shuffled order written in the jobs before the first. Series `dbts_b1` (15 frames,
+HTJ2K lossless), each frame against the host's SHA-256 manifest. A cut counts when it lands inside a fill (`lead_ms` 2 500 after
+the visit's first byte, as HOST-OUTAGE).
+
+**Built first, reviewed before the run** (lab only, tests failing on their mutants): `outage.py trigger=access`, which cuts at
+`lead_ms` after S's marker GET (`/mark?visit=<n>`, a 1-byte file the S page asks at its visit's start) appears in nginx's
+access log, since S writes no path rows; `h3.mjs` cell O: the fill as one GET `bytes=0-` with the retry above, waits raised to
+600 s, its longest silence on the wall clock (`jump.mjs`'s `longestSilence`), each retry with its error's name, and the net log
+(`netlog.mjs`): each QUIC session to the host's 4434, its open, its close and the close's QUIC error.
+
+**Checks by intervention, each before its cut counts**: (i) the cut reached the arm: its longest silence is at least L − 0.5 s,
+else the cut is void; (ii) at 3 s, S's net log shows one QUIC session across the cut (a second one refutes "no signal, the
+connection is kept": said, the cut still counts); (iii) at 60 and 300 s, S's session closes inside the cut with
+`QUIC_NETWORK_IDLE_TIMEOUT` near 30 s or `QUIC_TOO_MANY_RTOS` earlier, read from the net log (neither refutes the timeout theory:
+said). Uncut visits between cuts give each arm's reference fill.
+
+**Predicted** (*theory*; W's column is its measured range):
+
+| L | W (HOST-OUTAGE, -LONG) | S |
+| --- | --- | --- |
+| 3 s | re-dial; resume − R 2.0-2.5 s; 3 of 3 complete | one connection kept; no error the page sees; resume − R 0-3.5 s; 3 of 3 complete |
+| 60 s | "asked again" once; 9.0-9.7 s; 3 of 3 | closed 15-31 s into the cut; the body errors; retries fail to R; resume − R ≤ 7 s; 3 of 3 |
+| 300 s | "asked again" 11 times; 14.0-34.0 s; 4 of 4 | as 60 s |
+
+S's ≤ 7 s is *derived*: the page's 1 s wait, plus a handshake started before R that completes at its next Initial
+retransmission after R (≤ about 2.5 s at quiche's backoff from its initial RTT, `kInitialRttMs = 100` or the round trip Chromium cached for the
+server, `ConfigureInitialRttEstimate`; *theory*) or fails at 5 s and is retried
+at once by Chromium. **At 60 and 300 s the arms differ in their retry schedules as much as in their transports** (W's five
+dials with a doubling timeout, then a re-want; S's flat 1 s): a gap there is named as the schedule's unless (iii) shows it is the
+connection's.
+
+**Verdict a length**: S **recovers no worse** when its 3 fills complete and each resume − R is at most W's longest in the same
+run; **worse** when a fill does not complete in 600 s or a resume − R exceeds W's longest by more than 2 s; otherwise **not
+decided**. It feeds one decision: whether survival argues for or against a GET path beside WebTransport
+([`../delivery-prior-art.md`](../delivery-prior-art.md) §8, "migration and 0-RTT decide it on a phone").
+
+**Host time** (*derived*): about 3, 4 and 8 min a cut at 3, 60 and 300 s (the lead, the cut, `rest_s` 150 and the settle), 18 cuts
+about 1 h 45 min, two deploys and the checks about 2 h in all, holding HOST-LOCK, after the host rows already queued.
+
+### The rule for the phone's cells with S (local, the owner's sitting; fixed before any row)
+
+**Cells**: the migration cell (`connection-migration.md` §5's instrument and pace, 8 rounds an arm) and survival H1, H2 (5 runs an
+arm each) and H3 (3), each with S beside W, in blocks of 2 rounds or runs, W S S W, the host's one free UDP port (4434) given to
+the block's server (W's migration server or S, swapped between blocks, each start logged). **S**: nginx as §What ran but
+`worker_processes 1` and `error_log ... info`, printed by its start; a fetch arm of `lab/session-survival/index.html`
+(`?arm=fetch`: one GET a frame at the pace, or the fill as one ranged GET, with the retry above; each GET's
+`nextHopProtocol`) — a build, reviewed before the sitting. Chrome on the phone without flags (the owner's word, 12-08): a first
+GET over TCP brings `Alt-Svc`; three warm GETs; **a round counts only if every GET before its first switch reports `h3`**.
+
+**Outcome a switch for S**: `moved`, nginx logs "quic migrated to path" between this switch and the next; `died`, a GET is
+answered on a new connection (a new client address with no such line, or a retried GET); `kept`, neither; `fell back`, a GET over
+`h2` after the switch. Addresses are replaced by labels before any file is written, as §5 does.
+
+**Checks by intervention**: (i) one block of S with `worker_processes 2` (H3-HOST-RUN's setting) in the migration cell, 4 rounds,
+predicted to lose about half its moves (the steering theory above); (ii) each S round's GETs before the switch all `h3` (above).
+
+**Predicted** (*theory*): the migration cell at the 937 ms pace: S `died` at most switches, `moved` at about 0.1-0.3 of them; its
+longest wait at the switch to mobile data no longer than W's 1 625-2 668 ms. H1, H2, H3 (a fill in flight at each switch): S
+`moved` at most switches with one worker, the fill completes with no fetch error, its longest silence at the switch below W's
+H3 noticed 2 095-2 296 ms. **Verdict a cell**: S **survives better** when at least 6 of 8 rounds (4 of 5 runs, 2 of 3 for H3)
+move with no error the page sees and its median wait at the switch is at most W's; **the same** when its switches die as W's do;
+otherwise **not decided**. Nothing is claimed past this phone, its Chrome, its carrier at that place, the host.
+
+### Fixtures and limits, set now
+
+`dbts_b1` (15 frames, HTJ2K lossless) for cell O; `usb_cine` (64 frames, **lossy-sourced**, a function check) for the phone
+cells; the host's ceiling about 53 Mbit/s ([`host-ceiling.md`](host-ceiling.md)), nothing claimed past it; the cut one way on the
+host's ports; GitHub-hosted runners (4 vCPU, software GL, a region GitHub picks, Chromium with `--origin-to-force-quic-on`, so
+cell O cannot show the TCP fallback or the 300 s "broken" state); one phone. The sources are Chromium 159 and nginx 1.29.8; the
+phone ran Chrome 158 and the runners Chromium 141, and field trials can change Chromium's defaults (not read). Never Safari or
+Firefox (Firefox opens a new connection after a network change: `connection-migration.md` §3).
+
+### For the owner, in plain words
+
+You asked what happens to an ordinary HTTP/3 download when the connection drops or the phone changes network, next to our
+WebTransport. I read Chrome's and nginx's code rather than guess, and wrote the tests; nothing has run yet. For a short drop
+(a few seconds), the ordinary download should simply carry on by itself once the line is back, with no reconnection, because
+the browser does not even notice; ours notices after 3 seconds and reconnects, which we measured at about 2.5 s after the line
+returns. For a long drop (a minute or more), the browser gives the ordinary connection up after 15 to 30 seconds and the page
+must ask again for the rest, which is what our viewer already does for itself, so there the two should be close and the test
+mostly compares how often each one retries. Changing network on the phone is where they really differ: Chrome on Android can
+carry an ordinary HTTP/3 connection over from Wi-Fi to mobile data, but only while a download is under way, and only if the
+server is set up to follow it (the nginx we use, as configured, would lose about half of those). Our WebTransport session never
+moves; on your phone it reconnected every time, the viewer waiting 1.6 to 2.7 s. The two tests say whether that carrying-over
+is real on your phone, and so whether it is a reason to add an ordinary-download path beside ours.

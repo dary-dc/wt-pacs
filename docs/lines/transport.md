@@ -128,6 +128,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   a slow-start model (**derived**) puts pacing's cost at a fifth of C1f's measured lead or less, and the release's `bbr` window
   ahead of S on everything under ~1 MB. Nothing run: the re-check on the release and the levers need the host after H2-ARM-RUN,
   H2-ARM-EXT and TCP-IDLE-CHECK (blocked there, 12-11 17:14 UTC); the relay step not set up.
+* **Outages and network changes, HTTP/3 fetch beside WebTransport** (2026-12-11, H3-OUTAGE, `claude/h3-outage` from
+  `claude/small-xfer-cause`): theory and two rules, written, not run, in [`../transport/evidence/h3-fetch.md`](../transport/evidence/h3-fetch.md)
+  §Outages and network changes; sources quoted from Chromium 159, its quiche and nginx 1.29.8. **Theory**: a cut gives Chromium no
+  signal, so S's connection survives one shorter than 15-30 s with no error and dies inside a longer one, the page retrying the
+  rest; on Android a pooled connection moves to the new network only with a request in flight, and S's nginx (two workers,
+  `reuseport`, no `quic_bpf`) would lose about half the moves. Owed: cell O with S on the host (about 2 h, a marker trigger and
+  `h3.mjs` cell O built and reviewed first) and the phone's migration and H1-H3 cells with S (a local sitting).
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
