@@ -61,6 +61,10 @@ One line each; the document holds the reasons and numbers.
   *Added 2026-12-11, BBR-FILTER-FIX-FIX*: the release's `bbr` start, 240 000 B, against 12 000 and 38 400 B: neither smaller start
   helps anywhere or blows up fewer visits; both cost the first picture (90-460 ms) and the exact frame (**measured**, relay, one
   volume, 240 visits): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §8.
+  *Added 2026-12-11, BBR-RATE-SAMPLE*: the sample made as the delivery-rate draft specifies (lab flag `--bbr-delivery-rate`,
+  `claude/bbr-rate-sample`, not merged) reads at most 1.15× the link and ends the blow-ups (LOSS 0 of 20 blown, JIT 1 of 20,
+  against 16 and 38 of 40), faster on JIT, but costs the first picture and the exact frame 6-11 % (**measured**, relay, one
+  volume, 300 visits; why, **theory**): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §9.
 * Initial window quinn's 12 000 B (*corrected 2026-12-11, BBR-FILTER-FIX-FIX*: Cubic's; under the release's `bbr` it is quinn's
   BBR start, 200 × 1 200 = 240 000 B, **source**; measured against 12 000 and 38 400 B in `bbr-cost.md` §8); flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is

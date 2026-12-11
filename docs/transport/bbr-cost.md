@@ -452,6 +452,59 @@ CPUs 0-2, the relay on 3); 5 rounds, 3-5 kept visits a reading (several provisio
 the same in every arm); a real path's queue, a phone's radio and the lab host not tested: a 240 000 B first flight into a
 queue shallower than 133 packets at 20 Mbit/s would overflow (*derived*, untested).
 
+## 9 · The sample's making: a delivery rate per packet's flight (2026-12-11, BBR-RATE-SAMPLE)
+
+**Why quinn's reading runs far above the link (source, then derived).** quinn-proto 0.11.19 `bw_estimation.rs`: `send_rate`
+is the last datagram's bytes over the gap between the connection's last two sends (`self.prev_sent_time = self.sent_time;`),
+not the acknowledged packet's, and `u64::MAX` (a skip) when they share an instant; `ack_rate` is the one packet just acked over
+the gap since the previous `on_ack`; the acked packet's send time is passed and unused (`_sent: Instant`). So a frame's first
+packet reads 1 200 B over the gap between two ACK frames: 100 µs apart is 12 MB/s, 4.8× a 2.5 MB/s link (*derived*). The
+authors' estimator, draft-cheng-iccrg-delivery-rate-estimation-02 (**source**): "ack_elapsed = C.delivered_time -
+P.delivered_time", "send_elapsed = (P.sent_time - P.first_sent_time)", "delivery_elapsed = max(ack_elapsed, send_elapsed)",
+"delivery_rate = data_acked / delivery_elapsed", and "if (rs.interval <  MinRTT(tp))" … "return false  /* no reliable
+sample */". Its interval spans a packet's flight, at least a round trip, so a close pair of ACK frames moves it by a fraction.
+
+**Built** (`patches/quinn-proto-0.11.19-bbr-delivery-rate.patch`, off by default, lab flag `--bbr-delivery-rate`): that estimator
+per ACK frame, the filter's rule unchanged (only rising). Departures, named: app-limited is quinn's connection flag at the ACK;
+bytes in flight are quinn's at each batch's end; sends sharing an instant share one snapshot. 9 tests in the patched crate, 8
+mutants each failing one (`lab/bbr-filter/mutants-rate.txt`).
+
+**Run** (rule in `claude/work-ledger:docs/queue/BBR-RATE-SAMPLE.md`, committed 19:10 UTC before any row; 300 visits 19:16-19:51,
+0 errors; AB, AA the release, AR with the patch, R `cubic-restart`, C `cubic-classify`; LOSS, DEEP18, JIT × J1, J3, K, X × 5;
+`lab/bbr-filter/verdict-rate-1211.txt`). Firm differences all held (banners, AR's samples under 3× the link on LOSS and DEEP18,
+the release's estimate never falling).
+
+* **Readings (measured).** AR's estimate peaked at 1.02× the link at the median visit on LOSS and DEEP18 (max 1.04, 1.05) and
+  1.11× on JIT (max 1.15); no AR sample above 2× in any of 60 visits. The release's: 5.2× / 1.7× / 5.1× at the median, up to
+  13.9× / 9.7× / 21.2×.
+* **Wire (measured).** Blown visits (> 1 MB lost): LOSS AR 0/20 against AB+AA 16/40, JIT 1/20 against 38/40 (Fisher p 0.0004
+  and < 0.0001: **fewer**); DEEP18 0/20 against 1/40. Median lost per visit LOSS 0.10 MB against 0.98 and 0.15; JIT 0.25 against
+  8.1 and 6.5; sent 9.0 MB against 14.2 on LOSS, 9.9 against 22.9 on JIT. R and C: none blown on LOSS, 6 and 4 on JIT, and
+  **every** DEEP18 visit blown (2.9 MB, the Cubic window overflowing the 800 ms FIFO).
+* **Time (measured, every reading printed, 39 an arm).** AR: 10 help, 18 tie, **11 cost**. The help: JIT's fills ×0.73-0.94,
+  its jumps ×0.41-0.94, K's refill ×0.65; LOSS's J3 jump ×0.88 and K refill ×0.82. The costs: **the first picture** on LOSS and
+  DEEP18 in every cell (×1.06-1.11) and JIT J1 (×1.06); **the exact frame** on LOSS (×1.11) and DEEP18 (×1.08). R: 26 costs; C: 19.
+  AR beside C (reported, not ruled): within ±10 % on LOSS and JIT but JIT J1 jump (AR 1.13× C); on DEEP18 AR's jumps 0.35-0.46× C's and fills 0.59-0.67×.
+* **Why the start costs (derived, then theory).** At 250 ms into a connection the release's estimate already sits at 1.7× the
+  link on LOSS and DEEP18, AR's at 0.66× (it reaches 1.00 at 500 ms; `lab/bbr-filter/early-rate-1211.txt`). *Theory*: the
+  release's first over-reading is what sizes its window for frame 0 (~470 kB) and the exact frame (each its own fresh
+  connection, §8); AR's first samples include the round trip of a flight that started from nothing, as the draft intends, so
+  Startup grows from a true rate. Not checked by intervention.
+
+**Verdict by the rule: not "the sample fix worth carrying" as it stands, because it costs the first picture and the exact
+frame (6-11 %, ~100 ms); it removes the blow-ups on LOSS and JIT and never reads above 1.15× the link.** Misses named: the
+first-picture and exact-frame costs (predicted a tie), DEEP18's jumps (predicted to help, a tie), LOSS's lost bytes (predicted
+C's 0.24-0.33 MB, fell to 0.10). *Theory, for the next row*: the costs sit in a connection's first few hundred milliseconds,
+so AR with a start that does not wait on the estimate (Startup's first rounds on the initial window alone) might keep the
+first picture and the blow-ups' end; not built or measured. How it serves the value statement: it shows the lost megabytes
+come from quinn's reading, and that a correct reading keeps a phone's fill fast on the lossy and jittery links at ~100 ms
+on each fresh connection's first frame.
+
+**Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser on
+CPUs 0-2, the relay on 3), 10 of 300 visits voided by its timing guard (timings from kept visits, bytes from all); 5 rounds, 4-5 kept
+visits a reading; the `telemetry` build in every arm; the patch's departures from the draft; BBR's other parts unchanged; no
+host, phone or real link.
+
 ## Fixtures and limits
 
 `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8) in every row read; the userspace relay's LOSS, DEEP18
