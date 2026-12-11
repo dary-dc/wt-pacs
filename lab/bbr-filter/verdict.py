@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""BBR-FILTER-FIX's rule, as its status file wrote it before any row: check 1, the firm differences, AF against AB per form and cell."""
+"""BBR-FILTER-FIX's rule, as its status file wrote it before any row: check 1, the firm differences, AF against AB per form and cell;
+with --arms I12,I38, BBR-FILTER-FIX-FIX's rule for the initial-window arms, as its status file wrote it before any row."""
 import json, math, random, re, statistics as st, sys
 
 MB = 1_000_000
@@ -115,5 +116,43 @@ def print_times(rows, tests, times):
         got = {w: n for (a, w), n in counts.items() if a == arm}
         print(f"\n{arm}: {sum(got.values())} readings: " + ", ".join(f"{n} {w}" for w, n in sorted(got.items())))
 
+IW = {"AB": 240_000, "AA": 240_000, "I12": 12_000, "I38": 38_400}
+
+
+def main_iw(path, tests):
+    every = [json.loads(l) for l in open(path)]
+    rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
+    print(f"{len(every)} visits; left out: {sum(1 for r in every if r.get('error'))} errors, "
+          f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end")
+    print("\n== firm difference: the first batch's window within [W0, 2 W0] where that batch lost nothing")
+    broken = 0
+    for arm in ("AB", "AA", *tests):
+        v = [r["trace"][0] for r in rows if r["label"] == arm and r["trace"][0]["lostFirst"] == 0]
+        out = [t["windowFirst"] for t in v if not IW[arm] <= t["windowFirst"] <= 2 * IW[arm]]
+        broken += len(out)
+        print(f"{arm:3} W0 {IW[arm]:7}: {len(v)} visits read, {len(out)} outside{': ' + str(sorted(out)[:8]) if out else ''}; "
+              f"first windows {min(t['windowFirst'] for t in v) if v else '-'}-{max(t['windowFirst'] for t in v) if v else '-'}")
+    print("none broken" if not broken else "the run is void by its rule")
+    print("\n== wire, per form, every visit (blown: lost_bytes > 1 MB)")
+    for form in LINK:
+        by = {a: [r for r in rows if r["form"] == form and r["label"] == a] for a in ("AB", "AA", *tests)}
+        nb = {a: sum(map(blown, v)) for a, v in by.items()}
+        base_k, base_n = nb["AB"] + nb["AA"], len(by["AB"]) + len(by["AA"])
+        print(f"{form:6} blown " + "  ".join(f"{a} {nb[a]}/{len(by[a])}" for a in by))
+        for a in tests:
+            fewer, more = fisher_fewer(nb[a], len(by[a]), base_k, base_n), fisher_more(nb[a], len(by[a]), base_k, base_n)
+            word = "fewer blown visits" if fewer < 0.05 else "more blown visits" if more < 0.05 else "neither"
+            print(f"   {a} against AB+AA: one-sided Fisher p fewer {fewer:.4f}, more {more:.4f} -> {word}")
+        for a, v in by.items():
+            if v:
+                print(f"   {a:3}: lost MB med {med(r['server']['lost_bytes'] for r in v) / MB:6.2f}  tx MB med {med(r['server']['udp_tx_bytes'] for r in v) / MB:6.2f}"
+                      f"  overflow med {med(map(overflow, v)):6.0f}  first loss ms med "
+                      f"{med([r['trace'][0]['firstLossMs'] for r in v if r['trace'][0]['firstLossMs'] is not None] or [float('nan')]):7.0f}")
+    print_times(rows, tests, {cell: ["firstShown", *keys] for cell, keys in TIMES.items()})
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if len(sys.argv) > 3 and sys.argv[2] == "--arms":
+        main_iw(sys.argv[1], sys.argv[3].split(","))
+    else:
+        main(sys.argv[1])

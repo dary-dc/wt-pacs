@@ -349,7 +349,10 @@ app-limited, and an app-limited one only above its maximum. That is BBRv1's rule
 `draft-cardwell-iccrg-bbr-congestion-control-00` §4.1.1.5: "if (rs.delivery_rate >= BBR.BtlBw || ! rs.is_app_limited)", where
 quinn's is `if !app_limited && self.max_filter.get() < bandwidth` (§2, item 1). The `> 0` guard is ours: after an ACK frame's
 first packet quinn's sample is 0 (§2, m2), and a window of zeros would empty the filter. Its upstream form is the one-line
-condition, with the guard, and no flag. The controller trace of the `telemetry` build (`lab/server-telemetry` `cc_trace.rs`)
+condition, with the guard, and no flag. *Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW n1; BBR-FILTER-FIX-FIX):* not quite BBRv1's rule: the patch's app-limited half is
+`max < bandwidth` where the draft's is `>=`, so an app-limited sample equal to the maximum does not refresh the maximum's round
+(untested either way; review's Q2). Its app-limited half is now tested (`a_low_app_limited_sample_is_not_offered`, failing on
+the review's mutant Q1, `lab/bbr-filter/mutants.txt`). The controller trace of the `telemetry` build (`lab/server-telemetry` `cc_trace.rs`)
 now logs the filter's value (`estimate`) and each acknowledgement batch's highest sample with its two halves.
 
 **Check 1 (measured, 120 AB and AA visits).** (a) holds: every blown visit but one showed an estimate above 2× the link (LOSS
@@ -366,11 +369,28 @@ median and 26.5× at most; each new maximum restarts the filter's 10-round windo
 one before it can expire. *Theory*: the samples themselves are above the link (§2 item 2, two close ACK frames or a send
 burst), and a blown visit makes them every few hundred milliseconds; a filter that forgets them in 10 rounds cannot keep up.
 The filter alone bounds a sample's life only where high samples are rare.
+*Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW M2, m1, m2; BBR-FILTER-FIX-FIX):* **the rises are measured; that they are the whole cause is theory.** The trace logs
+neither quinn's round count nor whether a sample was app-limited, so "each new maximum restarts the filter's 10-round window"
+is not visible in it. Taking each visit's last srtt as its round, the longest gap between rises exceeds ten rounds in 6 of the
+18 void visits (1.01 to 1.35 times ten rounds, *derived*, `docs/queue/BBR-FILTER-FIX-REVIEW/rederive-out.txt`), where a fall was due
+if samples were offered. Two alternatives fit as well (*theory*): app-limited stretches offer no sample, so nothing expires
+in them; and rounds run longer than the last srtt while the queue fills. Telling them apart needs `round` and `app_limited`
+in the trace. **JIT's own numbers**, beside LOSS's above: AF's estimate rose above 2× the link a median 0 times a visit on JIT
+(at most 7; gaps a median 380 ms, p90 2.6 s, `rises-1211.txt`); counting every rise, JIT's 11 void visits rose 7 to 15 times
+(median 11), LOSS's 7 rose 7 to 12 (median 11) (*measured*, the same traces): on JIT the estimate stays fresh by rises below
+2×, not above. **The firm difference was conditional**: theory makes a fall certain only after ten rounds with samples
+offered and no new maximum; the rule asked for a fall in every fill over 1.5 s without that condition. The void stands by the
+rule as written; a next rule states the condition.
 
 **What the void run still shows (measured, not a verdict).** AF did not lower the blow-ups: LOSS blown 16 of 20 against AB 13
 and AA 14 of 20 (one-sided Fisher p 0.91), median lost 10.5 MB against 4.3 and 6.1; JIT 16 of 20 against 16 and 18; DEEP18 3 of
 20 against none. AF's time is a tie in 18 of 20 readings, two costs on DEEP18 K (jump ×1.50, refill ×1.63), every reading
 provisional for want of kept visits (81 of 180 visits voided by the relay's timing guard).
+*Corrected 2026-12-11, on review (BBR-FILTER-FIX-REVIEW M1; BBR-FILTER-FIX-FIX):* the rule defines **27** time readings, not 20: `verdict.py` dropped the 7 with fewer than two kept
+visits an arm without a word. Re-read (`verdict-1211.txt`, every reading printed): 2 unreadable (LOSS X fill and exact, no
+kept AB visit), 5 on one visit (DEEP18 J1 fill and jump, one AF visit; JIT K fill, jump and refill, one AB visit), 20 provisional.
+The one-visit readings hold a third cost: **JIT K jump AF/AB 2.53 [1.22-3.07]**, on one AB visit. So: 22 ties, 3 costs (DEEP18
+K jump and refill, JIT K jump), 2 unreadable; none firm.
 
 **Re-ranked, provisional.** Option 3 as a filter patch is measured not to be enough on LOSS and JIT; it is the sample's making
 that has to change: a delivery rate over a packet's flight (option 3's second half, quinn's per-packet delivered-at-send,
@@ -381,7 +401,8 @@ one cannot.
 **Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser
 on CPUs 0-2, the relay on 3), 81 of 180 visits voided by its timing guard (timings from kept visits only, bytes from all);
 5 rounds; the `telemetry` build in every arm (its per-batch trace, the same cost in each); each visit's estimate series capped
-at 600 changes; no host, no phone, no real link; the bandwidth estimate read from quinn's `Debug` text, since the type keeps
+at 600 changes; no host, no phone, no real link; one visit (AB LOSS X round 4, void, 5 kB lost) has two connections in its trace slice
+(*added 2026-12-11, BBR-FILTER-FIX-REVIEW n2*: harmless here, its first connection read); the bandwidth estimate read from quinn's `Debug` text, since the type keeps
 it private.
 
 ## Fixtures and limits
