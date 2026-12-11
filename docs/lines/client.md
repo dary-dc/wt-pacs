@@ -44,6 +44,8 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
   (about 98 in the client), not 60 to 80; the October measurement credits the jump gain to the send window, which ranked
   streams now play, and charges the queue a fill cost, so the expectation is a jump tie and a fill cell to check, not a
   faster jump; the server arm exists as the lab flag `--fill-resumes-after-asks`. Its re-review: DK-ONE-KIND-FIX-REVIEW.
+  *Re-reviewed 2026-12-11, DK-ONE-KIND-FIX-REVIEW:* B1 and B2 closed, m1-m4, n1, n2 applied as the review states them, no
+  blocker; the wire change waits on the owner's word and §7.7's measurement.
 * **What arrives is kept: shelved** (2026-12-11, KEEP-ARRIVALS-SHELVE, the owner's word): KEEP-ARRIVALS-BUILD (PR 518,
   `claude/keep-arrivals-build` `c71759784`) kept a late frame of an ended run that the want still names instead of fetching it
   again; on the relay it saved 2.37 MB a far jump under read-ahead and whole series on DEEP18 and LOSS, nothing elsewhere, time
