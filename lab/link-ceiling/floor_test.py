@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import unittest
 
-from floor import link_floor, repair_rounds, sender_floor, slow_start
+from floor import INITIAL_WINDOW, cell_floors, link_floor, repair_rounds, sender_floor, slow_start
 
 
 class Floors(unittest.TestCase):
@@ -38,6 +38,28 @@ class Floors(unittest.TestCase):
         for size in (10_000, 464_000, 2_150_000, 23_200_000):
             for bps, rtt, loss in ((90e6, 0.002, 0), (20e6, 0.04, 0.01), (40e6, 0.261, 0.03)):
                 self.assertGreaterEqual(sender_floor(size, bps, rtt, loss) + 1e-9, link_floor(size, bps, rtt, loss))
+
+    def test_a_warm_sender_on_a_lossy_link_pays_the_last_flight_s_repair_round(self):
+        """1 MB at 20 Mbit/s, 40 ms, 1 % loss: the link's floor plus one round trip times P(a loss in the last flight)."""
+        bps, rtt, loss = 20e6, 0.04, 0.01
+        repair = rtt * repair_rounds(100_000 // 1200 + 1, loss)
+        self.assertGreater(repair, 0.02)
+        self.assertAlmostEqual(sender_floor(1_000_000, bps, rtt, loss), link_floor(1_000_000, bps, rtt, loss) + repair)
+
+    def test_each_column_s_new_window_starts_from_its_own_controller_s_initial_window(self):
+        """X on DEEP103: before ranked streams Cubic grows from 12 000 B, after them BBR starts at quinn's 240 000 B."""
+        self.assertEqual(INITIAL_WINDOW["cubic-restart"], 12_000)
+        self.assertEqual(INITIAL_WINDOW["bbr"], 240_000)
+        floors = cell_floors(2_148_203, "DEEP103", "new", "quic")
+        self.assertEqual([floors[c][0] for c in ("before", "after")], ["cubic-restart", "bbr"])
+        self.assertAlmostEqual(floors["after"][1], slow_start(2_148_203, 103e6, 0.046, 240_000))
+        self.assertLess(floors["after"][1] + 0.1, floors["before"][1])
+
+    def test_a_tcp_cell_restarts_from_linux_s_initial_window(self):
+        """A WebSocket ask after a silence: the restarted floor grows from 14 480 B, not QUIC's 12 000."""
+        sender, _, restart = cell_floors(2_123_432, "path@146", "idle", "tcp")["before"]
+        self.assertEqual(sender, "tcp")
+        self.assertAlmostEqual(restart, slow_start(2_123_432, 53e6, 0.146, 14_480))
 
 
 if __name__ == "__main__":

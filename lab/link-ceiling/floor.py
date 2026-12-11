@@ -9,8 +9,10 @@ import os
 import sys
 
 DATAGRAM = 1200  # bytes a packet carries in this model; headers are left out, which only lowers the floor
-QUIC_IW = 12_000  # quinn's initial window: docs/transport/link-profiles.md §2
-TCP_IW = 14_480  # Linux: 10 segments of 1 448 B
+# each sender's initial window, bytes: quinn's Cubic and BBR (server/src/transport/tuning.rs's test), Linux TCP's 10 x 1 448 B
+INITIAL_WINDOW = {"cubic-restart": 12_000, "bbr": 240_000, "tcp": 14_480}
+# the sender each measured column ran: before ranked streams `cubic-restart`, after them `bbr` (RANKED-ADOPT)
+SENDER = {("quic", "before"): "cubic-restart", ("quic", "after"): "bbr", ("tcp", "before"): "tcp"}
 
 # name: (bottleneck bit/s, round trip at rest s, random loss on the data's way)
 RELAY = {
@@ -31,6 +33,8 @@ PROFILES = {
     "far-40": (40e6, 0.100, 0.0),
     "lte-40": (40e6, 0.019, 0.001),
     "deep-18": (18e6, 0.023, 0.0),
+    "burst1-40": (40e6, 0.0, 0.01),  # Gilbert-Elliott; the model takes its mean loss only
+    "policer-10": (10e6, 0.0, 0.0),  # a token bucket of 32 kB: the model takes its rate only
 }
 # dbts_b1: a view frame, a jump's coded group (two frames), the window (frames 0-15), an exact frame, the whole view
 TRANSFERS = {"view frame": 464_166, "jump group": 928_332, "window": 7_378_024, "exact frame": 2_148_203,
@@ -48,12 +52,15 @@ def form(name):
 
 def grid():
     names = list(RELAY) + [f"{p}@{int(r * 1000)}" for p in ["path", *PROFILES] for r in PATH_RTT]
-    print("form\ttransfer\tbytes\tlink_ms\twarm_sender_ms\tnew_window_ms\tcold_ms")
+    quic = ("cubic-restart", "bbr")
+    print("form\ttransfer\tbytes\tlink_ms\twarm_sender_ms\t" + "\t".join(
+        f"{start}_{controller}_ms" for start in ("new_window", "cold") for controller in quic))
     for name in names:
         bps, rtt, loss = form(name)
         for transfer, size in TRANSFERS.items():
-            print("\t".join([name, transfer, str(size)] + [f"{f * 1000:.0f}" for f in (
-                link_floor(size, bps, rtt, loss), *(sender_floor(size, bps, rtt, loss, s) for s in ("warm", "new", "cold")))]))
+            floors = [link_floor(size, bps, rtt, loss), sender_floor(size, bps, rtt, loss, "warm")] + [
+                sender_floor(size, bps, rtt, loss, start, INITIAL_WINDOW[c]) for start in ("new", "cold") for c in quic]
+            print("\t".join([name, transfer, str(size)] + [f"{f * 1000:.0f}" for f in floors]))
 
 
 def link_floor(size, bps, rtt, loss):
@@ -84,7 +91,7 @@ def repair_rounds(packets, loss):
     return rounds
 
 
-def sender_floor(size, bps, rtt, loss, start="warm", iw=QUIC_IW, handshake_rtts=1):
+def sender_floor(size, bps, rtt, loss, start="warm", iw=INITIAL_WINDOW["cubic-restart"], handshake_rtts=1):
     """`warm` or `idle`: the window is open; `new`: it grows from `iw`; `cold`: a handshake first, then as `new`."""
     last_flight = math.ceil(min(size, bps * rtt / 8) / DATAGRAM)
     if start in ("warm", "idle"):
@@ -95,23 +102,41 @@ def sender_floor(size, bps, rtt, loss, start="warm", iw=QUIC_IW, handshake_rtts=
 
 
 def ratio(measured, floor):
-    return "-" if measured == "-" else f"{float(measured) / floor:.1f}"
+    return "-" if measured == "-" or floor is None else f"{float(measured) / floor:.1f}"
+
+
+def cell_floors(size, name, start, way):
+    """{column: (its sender, its real sender's floor, the floor had the window restarted after the silence)}."""
+    bps, rtt, loss = form(name)
+    floors = {}
+    for column in ("before", "after"):
+        sender = SENDER.get((way, column))
+        if sender:
+            iw = INITIAL_WINDOW[sender]
+            restart = sender_floor(size, bps, rtt, loss, "new", iw) if start == "idle" else None
+            floors[column] = (sender, sender_floor(size, bps, rtt, loss, start, iw), restart)
+    return floors
+
+
+def ms(seconds):
+    return "-" if seconds is None else f"{seconds * 1000:.0f}"
 
 
 def main(path):
-    print("row\tcell\tform\tstart\tlink_ms\tsender_ms\tif_restarted_ms\tbefore_ms\tafter_ms\tbefore/sender\tafter/sender")
+    print("row\tcell\tform\tstart\tlink_ms\tbefore_sender\tbefore_floor_ms\tbefore_if_restarted_ms\t"
+          "after_sender\tafter_floor_ms\tbefore_ms\tafter_ms\tbefore/floor\tafter/floor")
     with open(path) as rows:
         for line in rows:
             if line.startswith("#") or not line.strip():
                 continue
-            row, cell, name, size, start, before, after, _ = line.rstrip("\n").split("\t")
+            row, cell, name, size, start, way, before, after, _ = line.rstrip("\n").split("\t")
             bps, rtt, loss = form(name)
-            link = link_floor(int(size), bps, rtt, loss)
-            sender = sender_floor(int(size), bps, rtt, loss, start)
-            restart = sender_floor(int(size), bps, rtt, loss, "new") if start == "idle" else None
-            print("\t".join([row, cell, name, start, f"{link * 1000:.0f}", f"{sender * 1000:.0f}",
-                             "-" if restart is None else f"{restart * 1000:.0f}", before, after,
-                             ratio(before, sender * 1000), ratio(after, sender * 1000)]))
+            floors = cell_floors(int(size), name, start, way)
+            b_sender, b_floor, b_restart = floors.get("before", ("-", None, None))
+            a_sender, a_floor, _ = floors.get("after", ("-", None, None))
+            print("\t".join([row, cell, name, start, ms(link_floor(int(size), bps, rtt, loss)), b_sender, ms(b_floor),
+                             ms(b_restart), a_sender, ms(a_floor), before, after,
+                             ratio(before, b_floor and b_floor * 1000), ratio(after, a_floor and a_floor * 1000)]))
 
 
 if __name__ == "__main__":
