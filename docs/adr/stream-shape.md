@@ -298,7 +298,8 @@ window's own case, `?window=v0`, a jump to the last frame while the keep part ru
   what a longer session sends later is not read.
 * **A failure only ranked streams show**: 7 visits failed "frame N of its group did not decode", all on LTE or LOSS
   (random loss) and all in ranked arms (A 1, AB 2, AWB 4 of the 120 ranked visits there; P, AA, PB 0 of 90). Left out
-  of the medians; the cause is not read here.
+  of the medians; the cause is not read here. *Added 2026-12-11 (DECODE-FAIL-RANKED): read, a client bug that one stream
+  never meets; §Decode failures under ranked streams.*
 * **Where the container saturates**: CLEAN (90 Mbit/s) and DEEP103 (103 Mbit/s) give the same fills within noise
   (J1 3.2–4.0 s for 12–13 MB, about 30 Mbit/s, *derived*) and every lever ties there: the client (software decode, three
   CPUs) bounds them, not the link. Nothing is claimed for fast links.
@@ -346,7 +347,7 @@ one way, a 300 ms queue, 0.1 % random loss). `?`: under 4 kept visits.
   `dbts_b1` over LONG, 5 of its 10 visits failed** "frame 2 of its group did not decode" (J1 2, J3 3), against 0 of the
   50 other AB visits and 0 of the 120 of the release: the ranked-only failure RANKED-LEVERS saw (7 of 120, on LTE and
   LOSS) is here at half the visits of one cell. It does not follow frame size (`dbts_b_max` 0 of 10); its cause is
-  unread. A failed view is worse than any delay, so this, not the timings, is what holds AB back.
+  unread. *Added 2026-12-11 (DECODE-FAIL-RANKED): read and fixed in the client; §Decode failures under ranked streams.* A failed view is worse than any delay, so this, not the timings, is what holds AB back.
 * **The gain does not grow with frame size**, against the prediction (§Theory items 1, 2): AB / P on the jump is
   ×0.08–0.16 on `dbts_b1` and ×0.11–0.18 on `dbts_b_max`; the release's jump waits 6.8–14.3 s on both, behind the 6.5 MB
   its one stream holds, whatever the frame. On the US clip the jump is a different event: under AB the whole 0.47 MB
@@ -394,6 +395,33 @@ Chromium, software decode (LONG's 50 Mbit/s partly bound by it); 5 rounds, the r
 after a container restart; no PB arm, no K cell (the US clip fits its window). No phone, no real link, not the lab host.
 *Added 2026-12-11 (FRAME-SIZE-SCALE-FIX, n2): the "Williams order" over 5 rounds uses 5 of the 6 orders of three arms
 (`AA, P, AB` never), so the arms' positions are not balanced (AB first twice, last twice).*
+
+## Decode failures under ranked streams (2026-12-11)
+
+*DECODE-FAIL-RANKED: the cause of "frame N of its group did not decode", seen only with ranked streams. Theory and its
+six candidates written before the rows: `claude/work-ledger:docs/queue/DECODE-FAIL-RANKED.md` §Theory.*
+
+**The rows** (*read*): 14 failed visits in three rows, every one on a ranked arm and in a jump cell (J1, J3):
+RANKED-LEVERS 7 (A 1, AB 2, AWB 4; LTE 6, LOSS 1), FRAME-SIZE-SCALE 5 (AB, `dbts_b1` over LONG), HOST-ASK-QUEUE-L 2
+(R, the lab host under `lte-40`); 0 on P, AA and PB in the same rows. In each of the 12 relay visits the frame N named
+is a frame of the opening fill (0-15) that the server wrote before the jump's first ask (its `written` list); the
+host's two carry no server list. Every one is the first failure of its visit, so none follows a named failure.
+
+**The cause** (*read* in the code, *reproduced* in `client/transport/downloader.test.mjs`
+`aFrameOvertakenWhenTheRunEndsStillDecodes`). The message has one source, `pump()`: a queued frame whose predecessor has
+no record and is no decoder's next. A jump's ask ends the running fill; when the ask's frame lands, `forgetEnded()`
+deleted every record of the ended run still on the wire. On one stream (P) the fill's frames land in order, so no frame
+after a wire frame is ever in hand. With ranked streams each fill frame has its own stream; a lost packet holds only
+its stream, so frame N + 1 can be whole while frame N waits for its retransmit, and the ask's stream outranks both.
+Frame N's record was forgotten, frame N + 1 failed, and frame N, still delivered, was dropped as a late frame. Loss and
+a long path put more frames in flight and more retransmits behind the ask (*theory*; it fits the counts above).
+
+**The fix** (`claude/decode-fail-ranked`): `forgetEnded()` keeps an ended frame's record while a later frame of its
+group is in hand (`waitedOn`). It lands: `Media::send` (`server/src/transport/link.rs`) writes a fill's frames in index
+order, each whole before the next stream opens, and finishes every stream it wrote, never resetting one (*read*); a
+session lost on the way fails the wire records as lost, as for any owed frame. Nothing changes on one stream: there no
+later frame is in hand. The test fails on three mutants (the check removed; only a frame being decoded counted; the next
+frame skipped) and its in-order control passes either way.
 
 ## Context
 
