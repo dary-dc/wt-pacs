@@ -123,6 +123,11 @@ page from the laptop over USB (`adb reverse`), so only the sessions cross the ca
 * **Banners**: both commits print `transport=congestion=<…>` at start when the controller is not plain cubic (B
   `cubic-restart`, A `bbr`, their defaults); neither prints its stream mode, which is the commit's (B one shared stream, A
   ranked streams only).
+* **The phone** (13:54, on the laptop's USB, charging): SM-S911B, Android 16, Chrome 158.0.8127.107, 92 %, 29.5 °C.
+  Before (`$R/phone-settings-before-ranked.txt`): brightness auto (156), timeout 30000, `stay_on` 0, `low_power` 1, zen 0,
+  Wi-Fi 1, data 1. Set: timeout maximum, `stay_on` 7, `low_power` 0, DND on, brightness 1 (manual). `/proc/net/dev` reads
+  over `adb`: the mobile counters are `rmnet_data*` (the IP sessions; `rmnet_ipa0` is their aggregate and is not added).
+  Locked (always-on display) until the owner's unlock at the start.
 * **The owner's part**, plain text: `/home/dardev/phone-round-2026-12/ranked-sitting-owner.txt` (not in the repository).
 
 ## Cells
