@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 16:33 UTC
-heartbeat: 2026-12-11 16:44 UTC
+heartbeat: 2026-12-11 16:46 UTC
 by: FEY6wyos
 outputs: claude/bbr-filter-fix (from claude/bbr-cost a22d0bf4a): 82b5c2e05 (the patch, the flag, the trace), ace607af4 (the rig)
 ## Resume
+2026-12-11 16:46 UTC: smoke (3 visits, LOSS J1, not counted) showed the trace and both banners; counted run started 16:44 UTC (`bash /home/user/bf/run.sh`), rows on claude/bbr-filter-fix 85a5d79ac as they land; verdict by `python3 lab/bbr-filter/verdict.py lab/bbr-filter/rows-1211.jsonl`.
 2026-12-11 16:44 UTC: the rule below committed before any row. Built: the carried patch `patches/quinn-proto-0.11.19-bbr-every-sample.patch` (its 3 tests pass in the crate with its dev-dependencies), `--bbr-every-sample` (lab-levers), the trace's `estimate` and `sample`; fixtures dbts_b1, dbts_b1-q8-g8 in /home/user/bf/demo-series; the server building in /home/user/bf/srv (log.patch) into /home/user/bf/tgt. Next: a smoke (not counted), then the counted run: `BIN=/home/user/bf/tgt/release/series-server TREE=/home/user/bf/client DIR=/home/user/bf/demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,AF RUNS=5 OUT=<branch>/lab/bbr-filter/rows-1211.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/bbr-filter/run.mjs` from the branch's worktree; a resume rebuilds with `R=/home/user/bf A=<commit> bash lab/bbr-filter/build-rig.sh` and continues with FIRST= the next round.
 
 ## Theory and rule (written before any row)
