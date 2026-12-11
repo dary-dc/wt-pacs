@@ -1,0 +1,19 @@
+the warm-up: about 46 MB each time the round starts
+D: 3 pairs, about 714 MB (238 MB a pair, estimated from dbts_b1's sizes)
+in all about 0.71 GB of at most 1.2 GB; --gb changes it
+mobile: 3 of 3 pairs to run
+  warm-up view: ok
+  warm-up websocket: ok
+[0/3] 0 min
+  D pair 1 exact: first picture 1792 ms, fill 6126 ms, goodput 45.1 Mbit/s
+  D pair 1 level: first picture 1255 ms, fill 5936 ms, goodput 46.8 Mbit/s
+  D pair 1 view: first picture 1350 ms, fill 2526 ms, goodput 27.9 Mbit/s
+[1/3] 1 min, about 2 min left at this pace
+  D pair 2 view: first picture 1969 ms, fill 2836 ms, goodput 25.3 Mbit/s
+  D pair 2 exact: first picture 1679 ms, fill 6228 ms, goodput 44.8 Mbit/s
+  D pair 2 level: first picture 1545 ms, fill 6399 ms, goodput 43.6 Mbit/s
+[2/3] 2 min, about 1 min left at this pace
+  D pair 3 level: first picture 1278 ms, fill 5995 ms, goodput 46.6 Mbit/s
+  D pair 3 view: first picture 1165 ms, fill 2497 ms, goodput 28.6 Mbit/s
+  D pair 3 exact: first picture 1638 ms, fill 5979 ms, goodput 46.5 Mbit/s
+mobile: round done in 3 min
