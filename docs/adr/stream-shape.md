@@ -356,15 +356,32 @@ one way, a 300 ms queue, 0.1 % random loss). `?`: under 4 kept visits.
   loss on LONG (0.02 MB), while AB's is 340–770 KB and 1.3–2.6 MB. RANKED-LEVERS' PB / P on LOSS (fill ×0.25–0.29) is of
   the same size as AB / P here. The US fill's gain (×0.43 LOSS), predicted a tie, is likely that: one 0.47 MB clip at
   P's ~8 Mbit/s.
+  *Corrected 2026-12-11 (FRAME-SIZE-SCALE-FIX, finding B1 of
+  `claude/work-ledger:docs/queue/FRAME-SIZE-SCALE-REVIEW.md`): the release's window is neither held nor capped. 44 KB and
+  331 KB are one reading at the first ask, about 300 ms after frame 0, an early slow-start point (329–331 KB in nearly
+  every LONG visit). At the session's end the release's cwnd is 112 KB (`dbts_b1`) and 87 KB (`dbts_b_max`) on LONG, about
+  3.0 and 2.3 Mbit/s at 302 ms, after 11.5 and 15.5 congestion events a visit, and 37 and 23 KB on DBT LOSS after 52.5
+  and 75 (medians, *measured*: `claude/work-ledger:docs/queue/FRAME-SIZE-SCALE-REVIEW/path-end.txt`); over the visit it
+  sends 2.5–3.0 Mbit/s on LONG and 4.3–4.5 on LOSS (bytes sent / (ask + fill), *derived*). LONG's 0.02 MB lost is still
+  11–15 losses a visit. The mechanism is Cubic backing off at each random loss and regaining its window slowly over a
+  long round trip, which BBR does not do (*theory*, consistent with the event counts). The controller's share of AB's gain
+  is *measured* on LOSS only, through RANKED-LEVERS' PB / P (fill ×0.25–0.29, `dbts_b1`, another run); on LONG no PB arm
+  ran, so there it is *theory*.*
 * **Frames in flight** (cwnd at the first ask / mean frame, read from the server): the release US 2.7 · 8.5, `dbts_b1`
   0.10 · 0.72, `dbts_b_max` 0.07 · 0.54 (LOSS · LONG); AB `dbts_b1` 0.9 · 2.9, `dbts_b_max` 0.6–1.3 · 4.1. The order
   holds (US > `dbts_b1` > `dbts_b_max`, LONG > LOSS), and "above and below one" holds for AB's DBT cells only: the
   release never reaches one DBT frame in flight on either form, because its cwnd never reaches the path's BDP
-  (~1.9 MB on LONG, *derived*).
+  (~1.9 MB on LONG, *derived*). *Noted 2026-12-11 (FRAME-SIZE-SCALE-FIX, n1): the divisor is the mean frame written
+  (`scale.py` `frame_bytes`, frames sent twice included), where §Theory said the median frame; immaterial for these
+  near-uniform frames.*
 * **Setup checks**: round trips read 42–44 ms (LOSS) and 301–315 ms (LONG) ✓; written ahead P 6.45 · 6.64 MB (14, 11
   frames), AB the want, 16 frames, 7.38 · 9.71 MB ✓; the check "AB's lost bytes near zero on LONG" **failed**: AB loses
   0.7–3.1 MB on LONG (P 0.02) and 11–15 MB in three of four DBT LOSS cells (P 0.1–0.2), the arm shown as `bbr` by its
   cwnd instead. BBR's loss into a shallow queue (RANKED-LEVERS-REVIEW M2) holds on every fixture with large frames.
+  *Corrected 2026-12-11 (FRAME-SIZE-SCALE-FIX, m3): the cwnd check was chosen after the rows. The arm is `bbr` by what
+  launched it (`../../lab/ranked-deep-cause/run.mjs` `ARGS.afbbr`, `--congestion bbr`), and the failed check's premise,
+  that `bbr` loses nothing behind a deep queue (DEEP18), is refuted under LONG's 0.1 % random loss; the arm is not in
+  question.*
 * **Bytes** are each visit's first session's (`run.mjs` reads one): a session the client left after a stall shows in
   the servers' logs in 8 of 120 release visits and 2 of 60 AB visits (`../../lab/frame-size-scale/sessions.py`, by
   time, so approximate); those visits undercount.
@@ -375,6 +392,8 @@ largest fixture's view frames are only 1.3× `dbts_b1`'s; the product's largest 
 frame for `dbts_b_max`), which no cell here asks. The rig's userspace relay; one 4-vCPU cloud container, headless
 Chromium, software decode (LONG's 50 Mbit/s partly bound by it); 5 rounds, the round-3 `dbts_b_max` block run again
 after a container restart; no PB arm, no K cell (the US clip fits its window). No phone, no real link, not the lab host.
+*Added 2026-12-11 (FRAME-SIZE-SCALE-FIX, n2): the "Williams order" over 5 rounds uses 5 of the 6 orders of three arms
+(`AA, P, AB` never), so the arms' positions are not balanced (AB first twice, last twice).*
 
 ## Context
 
