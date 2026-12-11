@@ -1,9 +1,18 @@
-state: started
+state: done
 started: 2026-12-11 22:00 UTC
-heartbeat: 2026-12-11 22:02 UTC
+heartbeat: 2026-12-11 22:04 UTC
 by: wzSxxaxV
-outputs: claude/h2-arm-build 3ce63fcec (h2_read floors, tests), then the rows re-read
+outputs: claude/h2-arm-build 3ce63fcec (h2_read.py floors, two tests), 50e2f6bd3 (read-clean-40.json, read-far-40.json, read-group-b.json read again), 7c1e78354 (§8.1.1 correction in docs/transport/delivery-prior-art.md, evidence/h3-fetch.md B1/M1/m1/n1, docs/lines/transport.md); docs/queue/H2-ARM-RUN.md Result corrected on claude/work-ledger. No PR (none named). Nothing run against the host.
 ## Resume
-2026-12-11 22:02 UTC: h2_read fixed (3ce63fcec, 2 tests, 3 mutants killed); groups A and B re-read, every bbr÷cubic held verdict equal to floor-recheck.txt; one more: clean-40 K2 last S-stock÷S tie -> not decided. Next: §8.1.1 dated correction (docs/transport/delivery-prior-art.md), evidence/h3-fetch.md B1/M1/m1/n1, H2-ARM-RUN.md Result.
-Claimed. Next: read docs/queue/H2-ARM-RUN-REVIEW.md and its floor-recheck.txt, then fix lab/net-client/h2_read.py on claude/h2-arm-build.
+2026-12-11 22:04 UTC: **done.** Nothing to resume. Next: H2-ARM-RUN-FIX-REVIEW.
+2026-12-11 22:12 UTC: h2_read fixed and mutated; groups A and B re-read.
+2026-12-11 22:00 UTC: claimed.
 ## Result
+1. **B1 closed**: `h2_read.py`'s `readings()` now judges each arm's bbr ÷ cubic against S's own bbr ÷ cubic of the same reading, floor max(2 %, the larger end of its interval in absolute value), and S-stock ÷ S against W's own stock ÷ cubic (its anchor), each verdict carrying its `floor`; with no A/A the verdict is "not decided (no A/A)". §8.1.1 says so in a dated correction (**source** for bbr: "S ÷ S across the block types is its A/A and floor"; the stock floor **derived** by the same logic).
+2. **Tests**: `test_bbr_over_cubic_takes_its_floor_from_s_own_bbr_over_cubic` (link 30 % slower in bbr blocks: W's −10 % a tie, better without the drift) and `test_stock_over_s_takes_its_floor_from_w_own_stock_over_cubic`. Mutants: the old reader (both fail), the floor fixed at 2 % (both fail), the stock floor taken from S's bbr A/A (the stock test fails). h2_read_test 17 and h3_read_test pass; comment budget ok.
+3. **Re-read** (`h2_read.py job-A1d,a1d.txt job-A2c,a2c.txt`, `job-A1,a1.txt job-A2c,a2c.txt`, `job-B1,b1.txt job-B2,b2.txt`; inputs confirmed by the old reader reproducing the committed files byte for byte; `w_ratios.py` unchanged): every held bbr ÷ cubic verdict equals `H2-ARM-RUN-REVIEW/floor-recheck.txt`'s: `clean-40` K1 W bbr **better** (−39 % [−49, −16] floor 0.09; −49 % [−55, −45] floor 0.04), K3 H bbr **worse** (+6.4 %, +4.5 %), `far-40` K2 stall H bbr **not decided**, eight held ties to not decided. **One change the review did not list**: `clean-40` K2 last S-stock ÷ S, tie → not decided (+5.0 % [+0.6, +9.6] and +6.6 % [+1.6, +11.8] against W's floor 0.06). K1 S-stock worse stands.
+4. **M1, m1, n1** in `evidence/h3-fetch.md` as dated corrections, old text kept: drop shares per segment (`clean-40` 13.69 / 12.28 / 12.09 %, `far-40` 0, `loss1-40` 1.13 / 0.83, `loss3-40` 2.35 / 2.41), "without loss" limited to `far-40`, which checks took the drops not read; K3's runs, the four runners, K2's clean stall S 396-399 / H 263-268 ms, the setup-check line; SC5 ×0.55 and ×0.34 by §8.1.1's statistic (recomputed).
+5. **Fixtures and limits** (the run's): `usb_cine` (64 frames, lossy-sourced: a function check), `usb_cine-q8-g8`, `dbts_b1` (K3, `clean-40`); one host of about 53 Mbit/s, two CPUs, every profile under its cap; GitHub-hosted runners (4 vCPU, headless Chromium 141, software decode); netem, not a radio; 5-14 rounds a block. Gate: the lab's Python tests and comment budget only; the whole gate not run (Python and docs only, no product code).
+6. **Owner**: nothing to decide.
+
+**For the owner, in plain words**: the scoring program for the HTTP/2-against-HTTP/3 race now uses the yardstick we agreed in advance when it compares BBR against CUBIC: how much the untouched HTTP/3 server itself drifted between those periods. Re-scored, our WebTransport with BBR is clearly faster than with CUBIC on the clean link too; HTTP/2 with BBR is a few percent slower on the big 34 MB download; "BBR removes HTTP/2's pauses on the long-delay link" is no longer proven; and several "no difference" results become "can't tell". The write-up now also says the "clean" link dropped about one packet in eight when its queue overflowed. Nothing changes in the product and nothing needs your decision.
