@@ -5,8 +5,9 @@ and in Chromium 2026-09-25 (HOL1) · **Closes:** §6 of
 [`frame-framing-and-loop-shape.md`](frame-framing-and-loop-shape.md) · **Tags:** transport,
 wire · **Superseded 2026-12-02** by [§Asks first](#asks-first-2026-12-02): one stream a frame, every ask
 ranked above the fill, is the only shape; `--stream-mode` is removed (the shared stream's last commit:
-`5d0d454cc`). *Held out of the 2026-12-04 release by the deep-FIFO timing in §Asks first; until a later release
-adopts it, the shared stream above is what ships.*
+`5d0d454cc`). *Held out of the 2026-12-04 release by the deep-FIFO timing in §Asks first. **Adopted 2026-12-11** with
+`bbr` as the default controller and the downloader's fix ([§Adopted](#adopted-ranked-streams-under-bbr-2026-12-11)):
+the release ships ranked streams.*
 
 ## Decision (2026-09-26 to 2026-12-02)
 
@@ -438,6 +439,34 @@ first ask; cause off: **0 of 30** (one-sided Fisher p 0.026). The kept visits' m
 against 1012 ms, J3 1562 against 1549 ms), read, not a timing verdict. Fixtures and limits: one DBT volume, one form, one
 arm; the rig's userspace relay, one 4-vCPU cloud container, headless Chromium, software decode; no phone, no real link,
 not the lab host. The rate here (1 in 6) is below FRAME-SIZE-SCALE's 5 of 10 in the same cell, another container.
+
+## Adopted: ranked streams under BBR (2026-12-11)
+
+*RANKED-ADOPT, `claude/ranked-adopt` from `claude/release-v0`: the brief is `claude/work-ledger:docs/queue-2026-12-09.md`,
+the check's rule `docs/queue/RANKED-ADOPT.md` there, written before its rows.*
+
+**What the release now does.** Every frame on a uni stream of its own, every ask ranked above the fill (§Asks first,
+`claude/release-asks-first` merged whole: `--stream-mode` and the lab's `--ask-stream-priority` are gone); `bbr` the
+default `--congestion` (`server/src/transport/tuning.rs`), `cubic-restart` kept as a flag; the downloader keeps a frame its
+successor waits on and owes it as an ask (§Decode failures). The send window held at the congestion window
+(`--send-window-follows-cwnd`) stays a lab lever: its rows do not favour it (§The levers after a jump, W).
+
+**Why, the chain.** §Asks first: ranked streams cut LTE and LOSS jumps to 0.15-0.57 of the shared stream's, but cost
+DEEP18's fill after a jump +6 to +12 %. §Why ranked streams cost: what the opening fill wrote ahead crosses the link
+anyway. §The levers after a jump: under `bbr` the pair costs in none of 30 readings on the five relay forms and helps in
+18 (RANKED-LEVERS, re-derived by its review). §Decode failures: the ranked-only failures were the client's, fixed and
+re-measured, 13 of 30 failed visits before the fix, 0 of 30 after (DECODE-FAIL-RANKED-FIX-REVIEW).
+
+**What the adoption pays** (*measured* on the relay, from the rows above, not new):
+
+* `bbr` overflows a shallow lossy queue: on LOSS 14 of 30 `bbr` visits lost 4.2 to 17.4 MB, the shared stream under
+  `cubic-restart` 0.1 to 0.7 MB in all 15 (RANKED-LEVERS-REVIEW M2). The bytes are the link's, not the reader's time.
+* quinn-proto 0.11.18 `src/congestion/bbr/mod.rs`: "Experimental! Use at your own risk." (verbatim).
+* What `cubic-restart` was chosen for is not re-measured under `bbr`: the fill after a dropped blink (−4.6 to −6.6 s against
+  Cubic, `../transport/transport-conclusions.md` §3 *After a blink*), and the +2 to +13 % `bbr` cost on some clean and jitter
+  cells (§1 *Through the whole product, on a lossy link*). Neither cell is in the relay's five forms.
+
+**The check against the release** (pending, the rule above).
 
 ## Context
 

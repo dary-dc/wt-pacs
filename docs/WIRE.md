@@ -8,7 +8,7 @@ raw QUIC, for the native client, the same streams (§The raw QUIC mapping).
 **Media-complete:** a frame is complete when its envelope's last byte arrives; there is no
 acknowledgement message. The server's banner prints what a client dials: `wt_url=`,
 `cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), and `ws_url=` with
-`--websocket`; `stream_mode=` went with the shared stream on 2026-12-02.
+`--websocket`; `stream_mode=` went with the shared stream (the release, 2026-12-11).
 
 The series on disk is SBND, [`FIXTURES.md`](FIXTURES.md). What each client does with these bytes is
 [`CLIENTS.md`](CLIENTS.md).
@@ -94,7 +94,7 @@ ask during a fill is not queued behind the fill and a lost frame's retransmit go
 Clients read every uni stream the server opens as a sequence of envelopes, so a client that reads one stream of
 many frames (the shapes before 2026-12-02) reads these too.
 
-Why, and the shared stream it replaced (the default to 2026-12-02, `--stream-mode`, its last commit `5d0d454cc`):
+Why, and the shared stream it replaced (the release's default to 2026-12-11, `--stream-mode`, its last commit `5d0d454cc`):
 [`adr/stream-shape.md`](adr/stream-shape.md) §Asks first.
 
 ## The send path
@@ -133,7 +133,7 @@ client                                   server: planner                   media
   │ stream_frames 46..199 ───────────────►  a new fill, if the client still wants the rest
 ```
 
-*The shared stream's, to 2026-12-02; since then the asked frame's stream outranks every fill stream (§Media
+*The shared stream's, to 2026-12-11 in the release; since then the asked frame's stream outranks every fill stream (§Media
 streams), so it no longer waits behind the fill already written.* So a fill and an ask never share the connection,
 and there is nothing for a stream priority to order: the fill's stream has stopped being fed. What the ask waits
 behind is **what of the fill is already in flight** — written into the send window and not yet delivered. Ask-order

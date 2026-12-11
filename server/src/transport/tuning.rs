@@ -12,7 +12,7 @@ use wtransport::quinn::{IdleTimeout, TransportConfig};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, clap::ValueEnum)]
 pub enum Congestion {
     Cubic,
-    /// The default: with ranked streams it never lost to the shared stream under Cubic. `docs/adr/stream-shape.md` §Adopted.
+    /// The default, with ranked streams. `docs/adr/stream-shape.md` §Adopted.
     #[default]
     Bbr,
     /// Cubic that restarts slow start after a silence instead of halving. `restart.rs`.
