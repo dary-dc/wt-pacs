@@ -99,12 +99,17 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   (×2.1-2.4)" as gaps left after ranked streams, against Cubic's window.
 * **The whole-series fill's gap, split** (2026-12-11, FILL-GAP-SPLIT, `claude/link-ceiling`, theory and the ledger's rows,
   nothing run; FILL-GAP-SPLIT-REVIEW, 12-11: one blocker, B1, "nothing is left unexplained" holds by construction and the page's model
-  leaves 22-600 ms of W; M1, TCP-WAYS-RUN's W left out; fix row FILL-GAP-SPLIT-FIX):
+  leaves 22-600 ms of W; M1, TCP-WAYS-RUN's W left out; FILL-GAP-SPLIT-FIX, 12-11: both corrected in place, m1-m4 taken):
   [`../transport/link-ceiling.md`](../transport/link-ceiling.md) §7 and `lab/link-ceiling/fill_gap.py`.
-  C2r's ~1.2-1.5 s over its floor is the headers (93-183 ms) and the slow start from 12 000 B (585-662 ms). The rest,
-  ~0.6-0.7 s, is a loss-based Cubic running at ~0.9 of the cap after its start: W's post-start rate (46.7-47.4 Mbit/s,
-  derived) equals one Linux TCP flow's steady rate (46.85, HOST-CEILING). Both quinn and nginx run Cubic at 0.7 with no
-  HyStart (read in their source). Nothing is left unexplained within the cap's ±50 ms. Under the release's `bbr` (theory)
+  W's 1.4-1.6 s over its floor (four runs) is the headers (93-183 ms), the slow start from 12 000 B (585-1 078 ms, theory)
+  and a residual of 338-665 ms, 5-10 % of the fill (**derived** by subtraction, so nothing "left unexplained" is shown). The
+  model, the one independent reading, leaves 22-600 ms of W unexplained at 0.25-1 BDP and puts the residual in the exit's
+  repair, 0-226 ms below the cap: its cause is not pinned. Both quinn and nginx run Cubic at 0.7 with no HyStart (read in
+  their source; nginx cuts the bytes in flight). *Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX)*: this said "C2r's ~1.2-1.5 s
+  over its floor is the headers (93-183 ms) and the slow start from 12 000 B (585-662 ms). The rest, ~0.6-0.7 s, is a
+  loss-based Cubic running at ~0.9 of the cap after its start: W's post-start rate (46.7-47.4 Mbit/s, derived) equals one
+  Linux TCP flow's steady rate (46.85, HOST-CEILING). [...] Nothing is left unexplained within the cap's ±50 ms." Under the
+  release's `bbr` (theory)
   the start falls to ~125-150 ms and the rest is not measured: H2-ARM-RUN has no bare-path fill yet. What decides it: C2r,
   `bbr` against `cubic-restart`, with `stats` on.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;

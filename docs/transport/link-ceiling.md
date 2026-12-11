@@ -272,13 +272,17 @@ round trip is the run's lowest TCP connect, 128 and 117 ms for H3-HOST-RUN, 188 
 | S, nginx HTTP/3 (H3-HOST-RUN) | 6 525 − 5 302 = 1 223 ms (×1.23) | 6 603 − 5 291 = 1 312 ms (×1.25) |
 | H2, nginx over TCP (TCP-WAYS-RUN) | 6 587 − 5 362 = 1 225 ms (×1.23) | 6 051 − 5 320 = 731 ms (×1.14) |
 | WS, the WebSocket through nginx's 443 (TCP-WAYS-RUN) | 6 764 − 5 362 = 1 402 ms (×1.26) | 6 384 − 5 320 = 1 064 ms (×1.20) |
+| W, quinn, `cubic-restart` (TCP-WAYS-RUN) | 6 979 − 5 362 = 1 617 ms (×1.30) | 6 717 − 5 320 = 1 397 ms (×1.26) |
+
+*Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, M1)*: the last row was left out; its medians are `h3-fetch.md` line 191's.
 
 **What both QUIC senders are** (sourced, read in each stack's source):
 
 * **Both run Cubic, cut to 0.7 on a loss, and neither has HyStart.** quinn-proto 0.11.19, `src/congestion/cubic.rs`:
   "`const BETA_CUBIC: f64 = 0.7;`", "`ssthresh: u64::MAX,`", and in slow start "`self.window += bytes;`". So slow start
   ends only on a loss. nginx 1.29.8, `src/event/quic/ngx_event_quic_ack.c`: "`#define NGX_QUIC_CUBIC_BETA 7`", and
-  "`if (cg->window < cg->ssthresh) { cg->window += f->plen;`".
+  "`if (cg->window < cg->ssthresh) { cg->window += f->plen;`". *Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, m1)*: nginx cuts the bytes in flight, not the
+  window: "`cg->ssthresh = cg->in_flight * NGX_QUIC_CUBIC_BETA / 10;`" (line 909). The factor is the same; its base is not.
 * **Both start at 12 000 B.** nginx's `ngx_event_quic.c`: "`qc->congestion.window = ngx_min(10 * NGX_QUIC_MIN_INITIAL_SIZE,
   ngx_max(2 * NGX_QUIC_MIN_INITIAL_SIZE, 14720));`", with `NGX_QUIC_MIN_INITIAL_SIZE` 1200. For W, see §1.
 * **quinn paces; nginx does not.** quinn's `src/connection/pacing.rs`: "A simple token-bucket pacer ... The bucket refills at a
@@ -295,13 +299,18 @@ round trip is the run's lowest TCP connect, 128 and 117 ms for H3-HOST-RUN, 188 
 | --- | --- | --- | --- |
 | 1. QUIC and UDP headers | 93-183 | theory | Datagrams of 1 452 B rather than 1 200 B save ~70-90. quinn already searches up to 1 452: "Defaults to 1452" (`config/transport.rs`, `MtuDiscoveryConfig::upper_bound`). Whether it reached that size on this path is **not read**. |
 | 2. Slow start from 12 000 B | 585 (run 2), 658-662 (run 1) | theory, `floor.py` | BBR's 240 000 B leaves ~125-150 (`floor.py`'s `bbr` new window, 5 416 and 5 449 ms). The release already runs `bbr` (RANKED-ADOPT). It has **not been measured** on this path. |
-| 3. The exit and what follows, at ~0.9 of the cap | ~600-700, or the model's 100-620 | derived; the model is theory | Covered below the table. Either an exit that does not overshoot (HyStart++, RFC 9406, which neither quinn nor nginx has), or a controller that does not cut on a loss (`bbr`). |
+| 3. The residual: the measured gap − the round trip − parts 1 and 2 | 592-665 (H3-HOST-RUN), 338-481 (TCP-WAYS-RUN); the model's exit repair and time below the cap, 98-592 | derived; the model is theory | Covered below the table. Either an exit that does not overshoot (HyStart++, RFC 9406, which neither quinn nor nginx has), or a controller that does not cut on a loss (`bbr`). |
 | 4. ACKs | ~0, at most ~0.1 | theory | Not modelled. Chromium acknowledges every second packet for the first 100, then every tenth or after min(25 ms, ¼ of the least round trip). See quiche's `quic_received_packet_manager.cc` `GetMaxAckDelay` and `quic_constants.h`: "`kMinReceivedBeforeAckDecimation = 100`", "`kMaxRetransmittablePacketsBeforeAck = 10`", "`kDefaultPeerDelayedAckTimeMs = 25`". That is quiche's main branch, not Chromium 141's copy. Slow start counts bytes, not ACKs, so a decimated ACK delays growth by at most one ACK delay a round. |
 | 5. Pacing | ~0 on the fill | theory | quinn's pacer refills faster than a window per round trip, so it does not slow a long transfer. It can only move where losses fall. On this fill, unpaced S is not slower than W. |
 | 6. The floor's own uncertainty | ±~50 | derived | HOST-CEILING's spread is 52.47-53.16 Mbit/s. Its tool is a Python loop of 1 200 B UDP datagrams at constant rates. It read four runs on 12-09 from westus3, southcentralus and us-east-1. H3-HOST-RUN's runners were eastus3 and eastus2, a day later, and the cap was not read in the same run. |
-| 7. Left unexplained | ~0 within the band above | derived | none |
+| 7. Left unexplained | not separable from part 3 by these rows | — | none |
 
-**Part 3, how it is sized.** Two readings agree.
+*Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, B1, M1, m2)*: part 3 read "The exit and what follows, at ~0.9 of the cap | ~600-700, or the model's 100-620",
+and part 7 "~0 within the band above". Part 3 is what the subtraction leaves, so part 7 is zero by construction, not a
+finding. The model's 0.25-1 BDP rows give 98-592 ms, not 100-620.
+
+**Part 3, how it is sized.** It is a residual (**derived**); the one independent reading, the model, does not match it.
+*Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, B1)*: this said "Two readings agree."
 
 * **The rate after slow start.** Take away the round trip, parts 1 and 2, and the bytes left came in at **46.7-47.4 Mbit/s for
   W in both runs** (**derived**). That is one Linux TCP flow's steady rate on this path, 46.85 Mbit/s, the median of 8 tests
@@ -309,14 +318,23 @@ round trip is the run's lowest TCP connect, 128 and 117 ms for H3-HOST-RUN, 188 
   over the whole fill: 46.4 Mbit/s from the ask. It came in under its own new-window floor (6 051 against 6 064 ms), so its
   window was already open (**derived**). So once a loss-based flow is past its start, it runs ~10 % under the cap on this path,
   W's and Linux's alike. Over 5.2 s of bytes that is ~0.5-0.6 s.
+  *Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, M1, m3, m4)*: over all four W runs the residual is 338-665 ms, 5-10 % of the fill: TCP-WAYS-RUN's W
+  (6 979 / 6 717 ms) leaves 338-407 and 412-481 ms, at 0.94 and 0.93 of the goodput cap. The 46.7-47.4 Mbit/s had W's
+  headers taken out and TCP's 46.85 has them in; on TCP's footing W's is 45.9-46.0, still ~0.9. "W's and Linux's alike"
+  rests on HOST-CEILING's one flow alone: after a start of 12 000 B or more, the H2 and WS fills ran at 0.98-1.05 of the cap
+  (`docs/queue/FILL-GAP-SPLIT-REVIEW/recompute-out.txt`), so either their windows were open or they ran nearer the cap than W.
+  These rows do not tell which.
 * **The model** (theory). A sender with no HyStart doubles its window until the queue overflows, and loses that round's
   excess. Repairing it costs ~50-590 ms. The cut to 0.7 then leaves the window under the path's bandwidth-delay product for a
   while, about 0-230 ms here, or ~1 s if the queue holds nothing.
   * The provider's queue is **not known**, so the model sweeps 0-1 bandwidth-delay product.
   * With a queue of 0.25-1 it gives 6 068-6 735 ms against the measured 6 668-6 757. With no queue it gives 7 099-7 485, slower
     than any run, so the path holds some queue (**theory**).
+  * **It misses.** At 0.25-1 BDP it leaves 22-531 ms of W's run 1 and 123-600 ms of run 2 unexplained. At those depths it puts
+    part 3 in the exit's repair, with 0-226 ms below the cap. The ~1 s below the cap is its no-queue case, which it rules out.
+    So the model does not say that the time goes to running under the cap (**theory**, `fill-gap-1211.txt`).
 
-**S, nginx**: its parts are W's, by its source. Its window at C2r's start is **not read**: its connection had carried the page
+**S, nginx**: its parts are W's, by its source, but for the base of its cut (m1 above). Its window at C2r's start is **not read**: its connection had carried the page
 and the earlier cells, and nginx keeps a window through a silence. So part 2 is 0-660 ms for S, and S's lead of 1.7-4.0 %
 (H3-HOST-RUN, not held by the rule) fits inside that range. Nothing here tells S's start from W's.
 
@@ -335,10 +353,11 @@ and the earlier cells, and nginx keeps a window through a silence. So part 2 is 
 
 **Is it worth chasing?**
 
-* With the release's `bbr` start, the gap left is parts 1 and 3 and BBR's ~125-150 ms start: ~0.8-1.0 s over a link
-  floor of 5.3 s, ×1.15-1.19 (**derived** from theory). Part 3 is ~0.6-0.7 s of it.
+* With the release's `bbr` start, the gap left is parts 1 and 3 and BBR's ~125-150 ms start: ~0.56-1.0 s over a link
+  floor of 5.3 s, ×1.11-1.19 (**derived** from theory). Part 3 is 0.34-0.67 s of it, its cause not pinned.
+  *Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, M1)*: this said "~0.8-1.0 s", "×1.15-1.19" and "~0.6-0.7 s", from H3-HOST-RUN's W alone.
 * Part 1 does not go away. A larger datagram is at most ~0.1 s.
-* Part 3 is the one lever: about 10 % of a whole-series download on a link where a loss-based controller sits under a cap.
+* Part 3 is the one lever: 5-10 % of a whole-series download (*Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, M1)*: "about 10 %") on a link where a loss-based controller sits under a cap.
   The release's `bbr` may already take it, or may give it back through its startup and ProbeRTT. Only a run tells which.
 * **What would decide it**: C2r with W under `bbr` against `cubic-restart`, with the server's `stats` on. HOST-SERVER-STATS
   records each session's RTT, window and losses, which would measure part 3 rather than infer it. Read the cap in the same
@@ -432,15 +451,23 @@ running.
   the fallbacks and the dial among what is left today; they were measured on the release before it.
 * BBR also sends up to twice the bytes on the lossy relay form. The time is good; the data is not.
 
-**The whole-series download (§7, FILL-GAP-SPLIT).** On the lab host's link, downloading a 34 MB series takes about 1.3-1.5 s
-more than the link's floor of 5.3 s, in our server and in stock nginx alike. Three things make up almost all of it:
+**The whole-series download (§7, FILL-GAP-SPLIT).** On the lab host's link, downloading a 34 MB series takes about 1.4-1.6 s
+more than the link's floor of 5.3 s in our server, and 1.2-1.3 s in stock nginx. It splits into three parts:
 
 * **Packet labels**, ~0.1-0.2 s. Every packet carries a few dozen bytes of addressing and encryption. That cost stays.
 * **The start**, ~0.6 s. The old controller began at 12 kB and doubled each round trip. Today's controller, BBR, begins at
   240 kB, which should cut this to ~0.15 s.
-* **Running below the link's limit**, ~0.6 s. The old controller learns the limit by overflowing it, then backs off by 30 %
-  and climbs back slowly. So it averages about 90 % of the link. A single TCP flow on the same link does exactly the same.
+* **What is left**, ~0.34-0.67 s over four runs of ours. It is what remains once the first two are subtracted, so it is not
+  measured, and its cause is not pinned. The old controller learns the limit by overflowing it. The page's simulation puts
+  most of this time in repairing the packets lost at that overflow, not in running slow afterwards, and it explains 0.0-0.6 s
+  less than was measured.
 
-Nothing is left unexplained. So what is worth chasing is the last part, about a tenth of the download. BBR may already
+So what is worth chasing is the last part, 5-10 % of the download. BBR may already
 remove it, or may spend it on its own start-up and its periodic pause. Only a run of today's release on this link, with the
 server's counters on, will tell.
+
+*Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX, its review's B1 and M1)*: the third item read "**Running below the link's limit**, ~0.6 s. The old
+controller learns the limit by overflowing it, then backs off by 30 % and climbs back slowly. So it averages about 90 % of
+the link. A single TCP flow on the same link does exactly the same." and the next paragraph began "Nothing is left
+unexplained." and said "about a tenth"; the first lines said "about 1.3-1.5 s" and "Three things make up almost all of it". The third part was a remainder, so "nothing left" was automatic; the simulation
+does not support the 90 % mechanism; and two runs of ours were left out.
