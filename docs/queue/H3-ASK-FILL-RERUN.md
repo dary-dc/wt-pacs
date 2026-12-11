@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-11 03:31 UTC
-heartbeat: 2026-12-11 03:57 UTC
+heartbeat: 2026-12-11 04:07 UTC
 by: XDbjvg54
 outputs: claude/h3-ask-fill 1e7d988c0 (the fix and its test), d36df9b2d and 295825af6 (rows, the rule's reading), ee66ede48 (docs/transport/evidence/h3-fetch.md §C3 again, delivery-prior-art.md §8.2 line, docs/lines/transport.md); claude/h3-ask-fill-data b69252ef1 (the fix merged, the job's commit); lab-host/jobs 985148db1 (20261211-0345-h3ar-deploy exit 0, -0346-h3ar-run), 45ea38e8b (-0400-h3ar-back, after S); claude/net-check 6f75ef60c (the fix cherry-picked; a merge conflicted on docs/lines/transport.md only), 94594bd20 (run 1, workflow 48706755365), 05fef62d7 (run 2, workflow 48708252790); no PR (none asked), nothing merged
 ## Resume
