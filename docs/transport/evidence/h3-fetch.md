@@ -391,7 +391,10 @@ sha256 prefix there). Labels: **source** (code or a standard, read), **measured*
 **The answer in theory.** A cut that leaves the phone's network as it was gives Chromium no signal: S's pooled HTTP/3
 connection just goes quiet and, if the cut ends before about 15 to 30 s, carries on at the server's next retransmission, with
 no new connection and no error the page sees; W re-dials after its 3 s stall. A longer cut ends S's connection inside the cut,
-the `fetch()` fails, and the page must ask for the rest itself, as W's downloader does. A network change is different: on
+the `fetch()` fails, and the page must ask for the rest itself, as W's downloader does.
+*Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* "15 to 30 s" is wrong: quiche's blackhole detector, on by default, closes S's
+connection about 7-11 s into a cut when the client had an ack-eliciting frame unanswered, or about 22-27 s when only its 15 s
+keep-alive PING is (*derived*, the bullet below); the 30 s idle timeout never comes first. A network change is different: on
 Android, Chromium moves a pooled HTTP/3 connection to the new network, **but only one with a request in flight**, and only
 if the server routes the moved packets to the connection, which S's nginx, as the lab runs it, does about half the time. W's
 session never moves (§5 of `connection-migration.md`, measured on the phone: every switch `died`).
@@ -404,10 +407,12 @@ Cell O cuts the host's sending side (server to client, ports 443, 4433, 4434) fo
 * **W, measured** (HOST-OUTAGE, HOST-OUTAGE-LONG: `dbts_b1`, GitHub-hosted runners, the deploy `621caeaa5`): the downloader's
   3 s stall re-dials; after a 3 or 5 s cut the fill resumed 2.0-2.7 s after the link's return (R) and completed, 6 of 6; after
   60 s, 9.0-9.7 s (3 of 3), after 300 s, 14.0-34.0 s (4 of 4), each after the re-dials ran out at about 53 s and the frames were
-  "asked again" (`client/transport/downloader.js` `resume()`, five dials 1 s apart; the controller's `RETRY_MS` 1 000).
+  "asked again" (`client/transport/downloader.js` `resume()`: five dials 1 s apart, `redialMs` 1 000, each dial's timeout
+  doubled from `dialMs` 5 000; the controller's `RETRY_MS` 1 000).
 * **S, no signal** (*source*): migration on a network change needs one (`OnNetworkDisconnectedV2`, `OnNetworkMadeDefault`);
   a one-way cut raises neither. On a poor path Chromium tries another port: "If true, sessions with open streams will attempt
-  to migrate to a different port when the current path is poor." (`allow_port_migration = true`, `quic_context.h`); on a
+  to migrate to a different port when the current path is poor." (`allow_port_migration = true`, `quic_context.h`; this quote
+  and the two below marked *joined* run across a comment's line wrap, the words verbatim); on a
   server-to-client cut the probe's answer is dropped too, so that cannot succeed (*theory*).
 * **S, how long the connection lives** (*source*): Chromium's idle timeout "Defaults to 30 seconds" (`quic_context.h`); nginx
   sets its own from `keepalive_timeout` (`h3scf->quic.idle_timeout = clcf->keepalive_timeout;`), "Default: keepalive_timeout
@@ -417,18 +422,36 @@ Cell O cuts the host's sending side (server to client, ports 443, 4433, 4434) fo
   default not read). *Theory*: during a cut the client receives nothing and has nothing unanswered until its 15 s PING, so it
   closes between about 15 s (the PING's five timeouts) and 30 s (idle) into the cut. W's dedicated session closes in 6.55 s with
   data owed ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival, loopback, n = 7); why the two differ is not read.
+  *Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* the flag's default and both deadlines are readable at `ac027f3065b8`
+  (quoted in `claude/work-ledger:docs/queue/H3-OUTAGE-REVIEW/sources.txt`, *source*): the flag is on
+  (`quiche_reloadable_flag_quic_default_enable_5rto_blackhole_detection2, true, true`), which sets
+  `num_rtos_for_blackhole_detection_ = 5`, and Chromium sends no connection option that turns it off, so `ShouldDetectBlackhole()`
+  is true once the handshake is complete. The detector starts at the first retransmittable packet sent with none in progress and
+  fires after `GetNConsecutiveRetransmissionTimeoutDelay(kDefaultMaxTailLossProbes + num_rtos_for_blackhole_detection)`: two
+  tail-loss probes of `max(2 srtt, 1.5 srtt + 100 ms)` (one packet in flight) plus (2^5 − 1) × `max(srtt + 4 mean_dev, 200 ms)`,
+  never under six PTOs (`CalculateNetworkBlackholeDelay`); the close is `QUIC_TOO_MANY_RTOS`, "Network blackhole detected". The idle
+  deadline counts from `max(time_of_last_received_packet_, time_of_first_packet_sent_after_receiving_)`, and only retransmittable
+  sends move it, so a 15 s PING sent with nothing ack-eliciting since the last receipt puts the idle close near 45 s, not 30.
+  *Derived* (srtt 115-212 ms, the runners' TCP connect in HOST-OUTAGE and -LONG; mean deviation not measured, 0-30 ms taken): the
+  blackhole delay is 6.7-11.1 s. So S's connection dies **(a)** about 7-11 s into a cut when the client had an ack-eliciting frame
+  unanswered at the cut (during a fill: a flow-control update or the HTTP/3 control stream, *theory*: which the client sends when
+  is not read), or **(b)** about 22-27 s into it when only the keep-alive PING is (15-16 s, the alarm's 1 s granularity, plus the
+  delay); `QUIC_TOO_MANY_RTOS` either way, `QUIC_NETWORK_IDLE_TIMEOUT` (30-46 s) only were detection off. The same formula at
+  loopback (srtt about 0): 2 × 100 ms + 31 × 200 ms = 6.4 s, against W's measured 6.55 s (*derived*): the same detector explains
+  W's number.
 * **S, a short cut** (*derived*, from nginx's backoff `ngx_quic_pto(c, ctx) << qc->pto_count`, `ngx_event_quic_ack.c`): the server
   re-sends at one PTO, then two, four, ...; at the path's ~140 ms (TCP connect 115-212 ms, the runs above) a PTO is about 0.2 s
   (srtt + 4 rttvar + max_ack_delay, rttvar not measured), so its probes fall about 0.2, 0.6, 1.4, 3.0, 6.2, 12.6 s after its last
   answered packet. The first probe after R restarts the fill: after a 3 s cut, 0 to about 3.2 s after R. The window collapses
-  after so many timeouts, so the rest of the fill starts slow again (both arms).
+  after so many timeouts, so the rest of the fill starts slow again (both arms). The 3 s cut's margin (*derived*): the shortest
+  blackhole delay, 6.7 s, against L = 3 s, less the up to one round trip by which the detection's start can precede the cut.
 * **S, a long cut: what `fetch()` does** (*source*). With the response's headers in, the stream's error is
   `ERR_QUIC_PROTOCOL_ERROR` (`QuicHttpStream::ComputeResponseStatus`), the body's read is not retried (`DoReadBodyComplete`), and
   "If any response headers (including informational ones) have already been received and passed up then the request can not be
-  retried." (`HttpNetworkTransaction::HandleIOError`). The page sees the Fetch standard's "Otherwise, if stream is readable, error
+  retried." (`HttpNetworkTransaction::HandleIOError`, *joined*). The page sees the Fetch standard's "Otherwise, if stream is readable, error
   stream with a TypeError.": the body's reader rejects. A request still waiting for its headers is retried by Chromium itself:
   "Disable alternative services for this request and retry it. If the retry succeeds, then the alternative service will be
-  marked as broken then.", i.e. once over HTTP/2 and TCP, and HTTP/3 is then skipped for 300 s, doubling on each repeat
+  marked as broken then." (*joined*), i.e. once over HTTP/2 and TCP, and HTTP/3 is then skipped for 300 s, doubling on each repeat
   (`kDefaultBrokenAlternativeProtocolDelay`, `broken_alternative_services.cc`). That path needs HTTP/3 reached by `Alt-Svc`: the
   runners force it with `--origin-to-force-quic-on`, which leaves no alternative service, so there the error reaches the page.
   A new connection during the cut fails its handshake within `kInitialIdleTimeoutSecs = 5` (`kMaxTimeForCryptoHandshakeSecs =
@@ -439,6 +462,10 @@ Cell O cuts the host's sending side (server to client, ports 443, 4433, 4434) fo
   response. **A page cannot open a new HTTP/3 connection**: an aborted and re-asked `fetch()` rides the same pooled connection
   until Chromium declares it dead (*theory*, from the pool's reuse; no API names a connection), so a stall timer like W's
   buys S nothing; S notices a dead path at 15-30 s where W notices at 3 s, and neither can fetch during the cut.
+  *Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* "cannot" is too strong, and "15-30 s" is the old reading. *Theory*: a re-asked
+  `fetch()` with the same credentials mode rides the same pooled connection; `QuicSessionKey` carries `privacy_mode_`, so one in
+  another credentials mode may be keyed to another session (the mapping from `credentials` to `PrivacyMode` not read). That
+  changes nothing during a cut (a new handshake fails too) but may after R. S notices a dead path 7-27 s into the cut (above).
 
 ### A network change (the phone)
 
@@ -471,6 +498,12 @@ cuts an arm a length** (18), one cut a job (the results' 1 MiB limit holds one: 
 cut (W S S W ...), the lengths in a fixed shuffled order written in the jobs before the first. Series `dbts_b1` (15 frames,
 HTJ2K lossless), each frame against the host's SHA-256 manifest. A cut counts when it lands inside a fill (`lead_ms` 2 500 after
 the visit's first byte, as HOST-OUTAGE).
+*Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* `lead_ms` counts from different events in the two arms: for W, the server's
+first path row of a new session (`outage.py` `first_since`), after the CONNECT; for S, the marker GET's line in nginx's access log
+(`trigger=access`, below). **The instruments' branches**: `lab/host/outage.py`, `lab/host/outage.sh` and `lab/net-client/jump.mjs`'s
+`longestSilence` are on `claude/host-outage-long` (`2291ad64e`), not on this branch nor `claude/release-v0`;
+`docs/transport/evidence/connection-migration.md` (§3, §5) is on `claude/migration-official` (`265ba3a7b`). A builder starts by
+merging both.
 
 **Built first, reviewed before the run** (lab only, tests failing on their mutants): `outage.py trigger=access`, which cuts at
 `lead_ms` after S's marker GET (`/mark?visit=<n>`, a 1-byte file the S page asks at its visit's start) appears in nginx's
@@ -483,6 +516,10 @@ else the cut is void; (ii) at 3 s, S's net log shows one QUIC session across the
 connection is kept": said, the cut still counts); (iii) at 60 and 300 s, S's session closes inside the cut with
 `QUIC_NETWORK_IDLE_TIMEOUT` near 30 s or `QUIC_TOO_MANY_RTOS` earlier, read from the net log (neither refutes the timeout theory:
 said). Uncut visits between cuts give each arm's reference fill.
+*Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* check (iii) restated: at 60 and 300 s, read from S's net log the first packet the
+client sent unanswered at the cut (its frames: ack-eliciting other than a PING, case (a); only the keep-alive PING, case (b)), the
+close's QUIC error and its time after the cut. Predicted: `QUIC_TOO_MANY_RTOS` at 7-11 s in (a), 22-27 s in (b); a close outside
+6-28 s, or with another code (`QUIC_NETWORK_IDLE_TIMEOUT` included), refutes the blackhole theory: said, the cut still counts.
 
 **Predicted** (*theory*; W's column is its measured range):
 
@@ -491,6 +528,14 @@ said). Uncut visits between cuts give each arm's reference fill.
 | 3 s | re-dial; resume − R 2.0-2.5 s; 3 of 3 complete | one connection kept; no error the page sees; resume − R 0-3.5 s; 3 of 3 complete |
 | 60 s | "asked again" once; 9.0-9.7 s; 3 of 3 | closed 15-31 s into the cut; the body errors; retries fail to R; resume − R ≤ 7 s; 3 of 3 |
 | 300 s | "asked again" 11 times; 14.0-34.0 s; 4 of 4 | as 60 s |
+
+*Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* the S cells at 60 and 300 s, replacing "closed 15-31 s into the cut":
+
+| L | S |
+| --- | --- |
+| 3 s | as above (one connection kept; the shortest blackhole delay, 6.7 s, is longer than the cut) |
+| 60 s | `QUIC_TOO_MANY_RTOS`, (a) 7-11 s into the cut or (b) 22-27 s (check (iii) says which); the body errors; retries fail to R; resume − R ≤ 7 s; 3 of 3 |
+| 300 s | as 60 s |
 
 S's ≤ 7 s is *derived*: the page's 1 s wait, plus a handshake started before R that completes at its next Initial
 retransmission after R (≤ about 2.5 s at quiche's backoff from its initial RTT, `kInitialRttMs = 100` or the round trip Chromium cached for the
@@ -506,6 +551,12 @@ decided**. It feeds one decision: whether survival argues for or against a GET p
 
 **Host time** (*derived*): about 3, 4 and 8 min a cut at 3, 60 and 300 s (the lead, the cut, `rest_s` 150 and the settle), 18 cuts
 about 1 h 45 min, two deploys and the checks about 2 h in all, holding HOST-LOCK, after the host rows already queued.
+*Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* under-counted. HOST-OUTAGE-LONG measured that the rest plus `settle_s` always ran to
+350 s after R (`rest_s` 150, `settle_s` 200: back-to-back visits never leave every session closed), so a cut costs about
+L + 2.5 + 350 s: about 6, 7 and 11 min at 3, 60 and 300 s, 18 cuts about 2 h 20 min, two deploys and the checks about 2 h 35 min in
+all (*derived*). The rule keeps `rest_s` 150 and `settle_s` 200 for both arms. S writes no path rows, so `outage.py`'s "all sessions
+closed" cannot end S's settle: S's settle runs the full 350 s after R, and S's next cut counts only if its visit's net log shows a
+new QUIC session for the marker GET (else void, said).
 
 ### The rule for the phone's cells with S (local, the owner's sitting; fixed before any row)
 
@@ -553,3 +604,9 @@ carry an ordinary HTTP/3 connection over from Wi-Fi to mobile data, but only whi
 server is set up to follow it (the nginx we use, as configured, would lose about half of those). Our WebTransport session never
 moves; on your phone it reconnected every time, the viewer waiting 1.6 to 2.7 s. The two tests say whether that carrying-over
 is real on your phone, and so whether it is a reason to add an ordinary-download path beside ours.
+
+*Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* the "15 to 30 seconds" above is wrong. Chrome's QUIC code has a second detector,
+switched on by default, that gives the connection up after about seven unanswered retransmissions: roughly 7 to 11 seconds into
+a drop on our host's path, or 22 to 27 seconds if the browser had nothing outstanding when the line went quiet. The same arithmetic
+gives the 6.5 seconds we measured for our own session's give-up, which was unexplained. Nothing has run, so no result changes; the
+test's written expectations are corrected, and the host time is about 2 h 35 min, not 2 h.

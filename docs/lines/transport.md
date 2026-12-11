@@ -135,6 +135,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   rest; on Android a pooled connection moves to the new network only with a request in flight, and S's nginx (two workers,
   `reuseport`, no `quic_bpf`) would lose about half the moves. Owed: cell O with S on the host (about 2 h, a marker trigger and
   `h3.mjs` cell O built and reviewed first) and the phone's migration and H1-H3 cells with S (a local sitting).
+  *Corrected 2026-12-11, on review (H3-OUTAGE-REVIEW B1; H3-OUTAGE-FIX):* "shorter than 15-30 s" is wrong: quiche's 5-RTO
+  blackhole detector, on by default, closes S's connection about 7-11 s into a cut (an ack-eliciting frame unanswered) or
+  22-27 s (only the keep-alive PING), `QUIC_TOO_MANY_RTOS` (**derived**, srtt 115-212 ms); the same arithmetic gives W's
+  measured 6.55 s at loopback. Cell O's host time is about 2 h 35 min, not 2 h; its instruments are on `claude/host-outage-long`.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
