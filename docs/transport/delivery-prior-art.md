@@ -751,6 +751,8 @@ outside the fill; the server's other answer to an ask (row 249's one queue, not 
 
 *Run 2026-12-10 (H3-ASK-FILL-RUN), **measured**:* C3 void in W and W′ every check (a harness bug: `askVoid` reads W's numeric `rest` as Sa's answer), no C3 verdict; C4 held K1's fill ×1.35-1.38 of Sf (in band) and K1's frame 0 ×0.77-0.78 of W's (band ×0.85-1.00, missed); K4, g4 and Sf ÷ W not held; C1s only after the load. [`evidence/h3-fetch.md`](evidence/h3-fetch.md) §An ask during a fill.
 
+*Run 2026-12-11 (H3-ASK-FILL-RERUN, the harness fixed), **measured**:* C3 none void in two runs; the ask not decided (S and W within W's own A/A, the runs disagreeing in sign), so neither branch of *What it decides* fires; Sa's fill not held (×1.11-1.15), Sb's in band; S's frame 0 before the ask ×0.78-0.79 of W's, held (band ×0.85-0.90, missed). [`evidence/h3-fetch.md`](evidence/h3-fetch.md) §C3 again.
+
 **Built 2026-12-10** (H3-ASK-FILL-BUILD, `claude/h3-ask-fill`; nothing timed on the host). Where the build had to choose:
 
 * **S's arms live in `lab/net-client/h3/ask.js`**, imported by the harness page, so a fake `fetch` tests them in Node

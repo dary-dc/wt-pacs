@@ -234,3 +234,56 @@ first bytes of a range (g4): why W's first frame lags, untested.
 an A/A; the host's ~53 Mbit/s cap holds every fill (34.3 MB in 6.5-7.0 s is 39-42 Mbit/s, under it; the link binds, not the
 host or the client, *derived*); `dbts_b1` is one DBT volume, `usb_cine-q8-g8` lossy-sourced (a function check); never a
 phone, a radio, Firefox or Safari.
+
+## C3 again, with the harness fixed (H3-ASK-FILL-RERUN, 2026-12-11)
+
+*Corrects §An ask during a fill's "C3 has no verdict" above for C3 only; that text kept as it was run.* The fix
+(`claude/h3-ask-fill` `1e7d988c0`): `askVoid` reads `rest` as S-abort's rest answer only when it is an object, so W's `rest`,
+the first frame it re-asks, no longer voids W; `h3-ask.test.mjs` checks W's 0, 1, 16 and S's `null`, and fails on three
+mutants (the old `r.rest &&`; `typeof r.rest === "object"`, which throws on S's `null`; `false &&`, caught by the two older
+tests). Re-reading the first run's voided rows: all 34 W and W′ checks were void for that reason alone; nothing else in them
+was checked, since the rule stops at the first reason. Run by `claude/work-ledger:docs/queue/H3-ASK-FILL-RERUN.md`, a session
+that wrote neither protocol nor build.
+
+**What ran.** W as before (deploy job `20261211-0345-h3ar-deploy` of `621caeaa5`, host mode, no `stats`); S by host job
+`20261211-0346-h3ar-run` (`h3.sh 3000 dbts_b1 usb_cine-q8-g8 usb_cine` at `claude/h3-ask-fill-data` `b69252ef1`: the first
+run's data branch with the fix merged, so the page S serves is the first run's); the client `h3.mjs` from `claude/net-check`
+(the fix cherry-picked, `6f75ef60c`; its runner side carries TCP-WAYS's additions, C3's functions unchanged); C3 only, since C4
+and C1s were read in the first run; Chromium 141.0.7390.37.
+
+| run | net-check run | UTC | runner | TCP connect (5) | checks | void | `RcvbufErrors` rising | W's re-ask from frame |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 48706755365 | 03:34-03:45 | AWS us-west-2, `rmem_max` 4 MiB | 188-196 ms | 68 | 0 | 0 | 3 (6), 5 (26) |
+| 2 | 48708252790 | 03:46-03:56 | Azure eastus, `rmem_max` 1 MiB | 115-122 ms | 68 | 0 | 0 | 6 (27), 8 (5) |
+
+Every W and W′ try is counted: 32 a run past the warm-up round, none void. Rows
+[`h3-ask-2026-12-11-rerun1.txt`](../../../lab/net-client/rows/h3-ask-2026-12-11-rerun1.txt),
+[`-rerun2.txt`](../../../lab/net-client/rows/h3-ask-2026-12-11-rerun2.txt), the rule's reading
+[`-reread.txt`](../../../lab/net-client/rows/h3-ask-2026-12-11-reread.txt) (`h3_read.py` unchanged).
+
+**C3, by the rule** (16 rounds a run; X ÷ W − 1, its 95 % interval; the floor the larger of 2 % and W′ ÷ W's interval end, as
+§8.2 wrote it; held only if both runs give it):
+
+| reading | run 1 (floor) | run 2 (floor) | held | predicted | against it |
+| --- | --- | --- | --- | --- | --- |
+| ask Sa ÷ W | +16.8 % [+5.5, +30.6] (11.9 %), not decided | −15.5 % [−21.8, +79.8] (20.5 %), not decided | no | ×1.1-1.5 | not shown |
+| ask Sb ÷ W | +33.4 % [+10.7, +47.0] (11.9 %), not decided | −22.3 % [−44.5, −1.8] (20.5 %), not decided | no | ×1.3-2.0 | not shown |
+| fill Sa ÷ W | +11.4 % [+1.2, +19.0] (2.8 %), not decided | +14.8 % [+8.2, +21.0] (6.4 %), S worse | no | ×1.00-1.10 | medians ×1.11-1.15, just past |
+| fill Sb ÷ W | −4.1 % [−6.4, −1.6] (2.8 %), not decided | −0.7 % [−5.6, +3.8] (6.4 %), tie | no | ×0.95-1.10 | in |
+| frame 0 Sa ÷ W | −22.4 % [−24.0, −20.6] (3.4 %), S better | −21.0 % [−23.8, −18.8] (6.5 %), S better | **S better** | ×0.85-0.90 | **missed**: ×0.78-0.79, better for S |
+| frame 0 Sb ÷ W | −21.1 % [−23.2, −19.5] (3.4 %), S better | −21.2 % [−24.3, −18.5] (6.5 %), S better | **S better** | ×0.85-0.90 | **missed**, as Sa |
+
+Medians (ms, run 1 / 2, **measured**): ask W 1 125 / 837, W′ 1 137 / 893, Sa 1 306 / 727, Sb 1 627 / 710; fill W 7 307 /
+6 969, W′ 7 384 / 7 220, Sa 8 158 / 7 863, Sb 7 002 / 6 789; frame 0 W 1 764 / 1 077, W′ 1 768 / 1 101, Sa 1 364 / 855, Sb
+1 388 / 845.
+
+**What it decides, by §8.2's rule.** Neither branch fires: no S arm is worse than W on the ask in both runs, and none ties or
+wins in both. The ask is **not decided on this path**: W's own A/A spread (W′ ÷ W up to 11.9 % and 20.5 %) is wider than
+any difference the runs agree on, and the two runs disagree in sign (S slower on the US-west runner, faster on the US-east
+one). So "no GET design follows" is not shown, nor is "go on to G". The one held reading is frame 0 before the ask: S's
+first frame comes 0.2-0.4 s sooner than W's, as C4 found for any S arm in the first run (×0.77-0.78); it lies outside the
+band §8.2 predicted from C2r, and why is untested (§An ask during a fill's Reading).
+
+**Limits.** Two runs, one night, two runners of two clouds and coasts (115-196 ms); one ask a fill at 2 s, one frame; the
+floor is W's own A/A, which is wide for the ask; the host's ~53 Mbit/s cap holds every fill (34.3 MB in 6.8-8.2 s, 33-40
+Mbit/s, under it: the link binds, *derived*); `dbts_b1` is one DBT volume; never a phone, a radio, Firefox or Safari.
