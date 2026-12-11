@@ -1,0 +1,103 @@
+arm A: 50 opens in whole pairs; failed: 0
+arm B: 50 opens in whole pairs; failed: 0
+
+D exact: 6 pairs (A then B in block order)
+  first picture, ms (B, then A): 1770 and 1763; difference -27 [-943, +136]; ratio 0.99 [0.68, 1.09]; matters from 177: not decided
+  fill of the window, ms (B, then A): 7067 and 6177; difference -836 [-2072, -71]; ratio 0.88 [0.75, 0.99]; matters from 1060: not decided
+  scroll to the end, 9 frames a second: median wait, ms (B, then A): 2590 and 1980; difference -617 [-1008, -294]; ratio 0.78 [0.62, 0.88]; matters from 17: lower
+  scroll to the end, 9 frames a second: longest wait, ms (B, then A): 5134 and 4523; difference -617 [-1009, -295]; ratio 0.88 [0.81, 0.94]; matters from 17: lower
+  scroll to the end, 9 frames a second: steps over 100 ms (B, then A): 32 and 30; difference -2 [-2, +0]; ratio 0.94 [0.94, 1.00]; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted (B, then A): 31 and 30; difference -2 [-2, +0]; ratio 0.94 [0.94, 1.00]; matters from 1: not decided
+  host bytes sent (B, then A): 102352222 and 226455932; difference +122980780 [+94575546, +226619786]; ratio 2.19 [1.96, 3.24]; matters from 10235222: higher
+  server QUIC bytes sent (B, then A): 99473500 and 220087284; difference +119524781 [+91967742, +220184408]; ratio 2.19 [1.96, 3.24]; matters from 9947350: higher
+  server QUIC bytes lost (B, then A): 9177324 and 126184890; difference +116079484 [+87410115, +217825679]; ratio 12.43 [10.46, 32.71]; matters from 917732: higher
+  phone mobile bytes received (B, then A): 90827972 and 94338520; difference +3663590 [+2315836, +7330575]; ratio 1.04 [1.03, 1.08]; matters from 9082797: tie
+  page wire bytes (B, then A): 32100338 and 32100338; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 3210034: tie
+
+D level: 6 pairs (A then B in block order)
+  first picture, ms (B, then A): 1390 and 1390; difference -49 [-181, +267]; ratio 0.96 [0.88, 1.23]; matters from 139: not decided
+  fill of the window, ms (B, then A): 6887 and 6229; difference -732 [-6472, -158]; ratio 0.89 [0.50, 0.98]; matters from 826: not decided
+  scroll to the end, 9 frames a second: median wait, ms (B, then A): 26 and 19; difference -7.2 [-1736, +1.2]; ratio 0.73 [0.01, 1.07]; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms (B, then A): 1063 and 44; difference -1019 [-4259, +15]; ratio 0.04 [0.01, 1.40]; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms (B, then A): 10 and 0; difference -10 [-33, +0]; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted (B, then A): 8 and 0; difference -8 [-32, +0]; matters from 1: not decided
+  host bytes sent (B, then A): 89109416 and 187797024; difference +98460273 [+59439628, +119429271]; ratio 2.11 [1.65, 2.36]; matters from 8910942: higher
+  server QUIC bytes sent (B, then A): 86573736 and 182486325; difference +95689673 [+57767635, +116013843]; ratio 2.11 [1.65, 2.36]; matters from 8657374: higher
+  server QUIC bytes lost (B, then A): 6596740 and 99788434; difference +94035559 [+56075532, +112888409]; ratio 16.24 [7.70, 28.01]; matters from 659674: higher
+  phone mobile bytes received (B, then A): 80617934 and 83132441; difference +1742588 [+1609380, +5246248]; ratio 1.02 [1.02, 1.07]; matters from 8061793: tie
+  page wire bytes (B, then A): 32100338 and 32100338; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 3210034: tie
+
+D view: 6 pairs (A then B in block order)
+  first picture, ms (B, then A): 1613 and 1417; difference -323 [-1365, +411]; ratio 0.80 [0.52, 1.26]; matters from 548: not decided
+  fill of the window, ms (B, then A): 2482 and 2639; difference -0.1 [-5913, +505]; ratio 1.00 [0.32, 1.22]; matters from 596: not decided
+  scroll to the end, 9 frames a second: median wait, ms (B, then A): 23 and 23; difference -1.0 [-31, +1.3]; ratio 0.96 [0.43, 1.06]; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms (B, then A): 39 and 37; difference -0.8 [-905, +2.8]; ratio 0.98 [0.04, 1.07]; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms (B, then A): 0 and 0; difference +0 [-20, +0]; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted (B, then A): 0 and 0; difference +0 [-15, +0]; matters from 1: not decided
+  host bytes sent (B, then A): 26546518 and 25012926; difference -1124678 [-3411851, +1220518]; ratio 0.96 [0.88, 1.05]; matters from 2654652: not decided
+  server QUIC bytes sent (B, then A): 25798230 and 24306289; difference -1096920 [-3316650, +1184332]; ratio 0.96 [0.88, 1.05]; matters from 2579823: not decided
+  server QUIC bytes lost (B, then A): 2164580 and 427505; difference -1344502 [-3327984, +220956]; ratio 0.38 [0.02, 40.77]; matters from 216458: not decided
+  phone mobile bytes received (B, then A): 23937028 and 23954722; difference +17252 [-646379, +954261]; ratio 1.00 [0.97, 1.04]; matters from 2393703: tie
+  page wire bytes (B, then A): 7378024 and 7378024; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 737802: tie
+
+J filled: 8 pairs (A then B in block order)
+  first picture, ms (B, then A): 1625 and 1568; difference -147 [-1204, +347]; ratio 0.92 [0.60, 1.22]; matters from 163: not decided
+  fill of the window, ms (B, then A): 2346 and 2469; difference +2.0 [-1266, +410]; ratio 1.00 [0.69, 1.18]; matters from 235: not decided
+  Lossless on frame 0, ms (B, then A): 937 and 843; difference -97 [-2064, +123]; ratio 0.90 [0.32, 1.16]; matters from 94: not decided
+  host bytes sent (B, then A): 11949937 and 10908950; difference -120416 [-5639923, +1186632]; ratio 0.99 [0.66, 1.10]; matters from 1194994: not decided
+  server QUIC bytes sent (B, then A): 11612273 and 10599819; difference -144317 [-5479581, +1150830]; ratio 0.99 [0.66, 1.10]; matters from 1161227: not decided
+  server QUIC bytes lost (B, then A): 1934577 and 922010; difference -144795 [-5478569, +1149729]; ratio 0.25 [0.14, 1.72]; matters from 193458: not decided
+  phone mobile bytes received (B, then A): 9824841 and 9827330; difference +3156 [-14675, +80064]; ratio 1.00 [1.00, 1.01]; matters from 982484: tie
+  page wire bytes (B, then A): 7378024 and 7378024; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 737802: tie
+
+J filling: 8 pairs (A then B in block order)
+  first picture, ms (B, then A): 3515 and 3384; difference -24 [-8863, +369]; ratio 0.99 [0.28, 1.12]; matters from 352: not decided
+  fill of the window, ms (B, then A): 2532 and 2546; difference +72 [-8472, +535]; ratio 1.03 [0.24, 1.20]; matters from 253: not decided
+  Lossless on frame 0, ms (B, then A): 956 and 808; difference -95 [-1739, +178]; ratio 0.89 [0.34, 1.27]; matters from 124: not decided
+  host bytes sent (B, then A): 11314075 and 10382360; difference -1048695 [-5943276, +739272]; ratio 0.91 [0.66, 1.07]; matters from 1131408: not decided
+  server QUIC bytes sent (B, then A): 10994393 and 10088636; difference -1046252 [-5830283, +770066]; ratio 0.91 [0.66, 1.08]; matters from 1099439: not decided
+  server QUIC bytes lost (B, then A): 1316682 and 411291; difference -1046236 [-5829069, +765363]; ratio 0.34 [0.03, 103.50]; matters from 131668: not decided
+  phone mobile bytes received (B, then A): 9831180 and 9820184; difference -14098 [-182854, +32278]; ratio 1.00 [0.98, 1.00]; matters from 983118: tie
+  page wire bytes (B, then A): 7378024 and 7378024; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 737802: tie
+
+T websocket: 8 pairs (A then B in block order)
+  first picture, ms (B, then A): 1726 and 1698; difference -69 [-376, +539]; ratio 0.96 [0.81, 1.31]; matters from 345: not decided
+  fill of the window, ms (B, then A): 4300 and 3885; difference -369 [-1385, +771]; ratio 0.92 [0.71, 1.19]; matters from 1075: not decided
+  scroll to the end, 9 frames a second: median wait, ms (B, then A): 23 and 23; difference -0.3 [-1.9, +67]; ratio 0.99 [0.92, 4.00]; matters from 17: not decided
+  scroll to the end, 9 frames a second: longest wait, ms (B, then A): 43 and 50; difference +8.6 [-20, +2905]; ratio 1.22 [0.63, 59.84]; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms (B, then A): 0 and 0; difference +0 [+0, +24]; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted (B, then A): 0 and 0; difference +0 [+0, +23]; matters from 1: not decided
+  host bytes sent (B, then A): 23503772 and 23502260; difference -29274 [-96944, +137807]; ratio 1.00 [1.00, 1.01]; matters from 2350377: tie
+  phone mobile bytes received (B, then A): 23737559 and 23720368; difference -19222 [-65719, +105047]; ratio 1.00 [1.00, 1.00]; matters from 2373756: tie
+  page wire bytes (B, then A): 7378024 and 7378024; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 737802: tie
+
+T webtransport: 8 pairs (A then B in block order)
+  first picture, ms (B, then A): 1629 and 1594; difference -71 [-220, +219]; ratio 0.96 [0.86, 1.14]; matters from 212: not decided
+  fill of the window, ms (B, then A): 2455 and 2674; difference +170 [-101, +346]; ratio 1.07 [0.96, 1.14]; matters from 245: not decided
+  scroll to the end, 9 frames a second: median wait, ms (B, then A): 23 and 23; difference -0.3 [-4.1, +1.1]; ratio 0.99 [0.85, 1.05]; matters from 17: tie
+  scroll to the end, 9 frames a second: longest wait, ms (B, then A): 38 and 37; difference -1.3 [-2745, +11]; ratio 0.97 [0.01, 1.35]; matters from 17: not decided
+  scroll to the end, 9 frames a second: steps over 100 ms (B, then A): 0 and 0; difference +0 [-18, +0]; matters from 1: not decided
+  scroll to the end, 9 frames a second: frames passed by unpainted (B, then A): 0 and 0; difference +0 [-17, +0]; matters from 1: not decided
+  host bytes sent (B, then A): 25994042 and 24787568; difference -1035398 [-3405738, +891764]; ratio 0.96 [0.88, 1.03]; matters from 2599404: not decided
+  server QUIC bytes sent (B, then A): 25261388 and 24088127; difference -1006189 [-3360239, +864837]; ratio 0.96 [0.88, 1.03]; matters from 2526139: not decided
+  server QUIC bytes lost (B, then A): 1630402 and 415805; difference -1130330 [-3371448, -85668]; ratio 0.26 [0.00, 0.93]; matters from 163040: not decided
+  phone mobile bytes received (B, then A): 23927178 and 23960954; difference +60802 [-506381, +1910568]; ratio 1.00 [0.98, 1.08]; matters from 2392718: tie
+  page wire bytes (B, then A): 7378024 and 7378024; difference +0 [+0, +0]; ratio 1.00 [1.00, 1.00]; matters from 737802: tie
+
+survival (each run's own readings; the rule's cost: any withheld frame or incomplete fill of A, or A's every `back` above B's)
+  s1-A {"cell": "O", "run": 0, "length": 60, "noticedMs": 5825, "backMs": 95474, "withheld": 0, "fillCompleted": true, "fillMs": 100340.9150390625, "ok": true}
+  s1-A {"cell": "O", "run": 1, "length": 10, "noticedMs": 5791, "backMs": 15740, "withheld": 0, "fillCompleted": true, "fillMs": 20329.18994140625, "ok": true}
+  s1-A {"cell": "O-press", "run": 0, "length": 60, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1349.81005859375, "ok": true}
+  s1-A {"cell": "O-press", "run": 1, "length": 10, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1659.97998046875, "ok": true}
+  s2-B {"cell": "O", "run": 0, "length": 60, "noticedMs": 5815, "backMs": 100286, "withheld": 0, "fillCompleted": true, "fillMs": 104821.51000976562, "ok": true}
+  s2-B {"cell": "O", "run": 1, "length": 10, "noticedMs": 5861, "backMs": 35051, "withheld": 0, "fillCompleted": true, "fillMs": 39081.324951171875, "ok": true}
+  s2-B {"cell": "O-press", "run": 0, "length": 60, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1471.14013671875, "ok": true}
+  s2-B {"cell": "O-press", "run": 1, "length": 10, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 2057.534912109375, "ok": true}
+  s3-B {"cell": "O", "run": 0, "length": 60, "noticedMs": 5853, "backMs": 92374, "withheld": 0, "fillCompleted": true, "fillMs": 97489.43505859375, "ok": true}
+  s3-B {"cell": "O", "run": 1, "length": 10, "noticedMs": 5766, "backMs": 26331, "withheld": 0, "fillCompleted": true, "fillMs": 31607.445068359375, "ok": true}
+  s3-B {"cell": "O-press", "run": 0, "length": 60, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1351.97509765625, "ok": true}
+  s3-B {"cell": "O-press", "run": 1, "length": 10, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1508.965087890625, "ok": true}
+  s4-A {"cell": "O", "run": 0, "length": 60, "noticedMs": 5817, "backMs": 102552, "withheld": 0, "fillCompleted": true, "fillMs": 106960.51025390625, "ok": true}
+  s4-A {"cell": "O", "run": 1, "length": 10, "noticedMs": 5845, "backMs": 15372, "withheld": 0, "fillCompleted": true, "fillMs": 19633.32470703125, "ok": true}
+  s4-A {"cell": "O-press", "run": 0, "length": 60, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1517.235107421875, "ok": true}
+  s4-A {"cell": "O-press", "run": 1, "length": 10, "noticedMs": null, "backMs": null, "withheld": 0, "fillCompleted": true, "fillMs": 1675.340087890625, "ok": true}

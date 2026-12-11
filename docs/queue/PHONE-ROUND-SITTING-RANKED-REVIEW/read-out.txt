@@ -1,0 +1,118 @@
+# Last night's spread (2026-12-10 cellular sitting), per cell arm measure
+  D exact         fill ms                15%
+  D exact         first picture ms       11%
+  D level         fill ms                12%
+  D level         first picture ms       23%
+  D view          fill ms                24%
+  D view          first picture ms       34%
+  J filled        Lossless frame 0 ms    6%
+  J filled        fill ms                9%
+  J filled        first picture ms       15%
+  J filling       Lossless frame 0 ms    13%
+  J filling       fill ms                5%
+  J filling       first picture ms       5%
+  T websocket     fill ms                25%
+  T websocket     first picture ms       20%
+  T webtransport  fill ms                7%
+  T webtransport  first picture ms       13%
+
+# Cell J: A = 54d92c0b6 (ranked, bbr), B = 62a084283 (one stream, cubic-restart); A - B, k-th open with k-th in block order
+## J filled: 8 A opens, 8 B opens, 8 pairs; QUIC sessions joined A 16, B 16
+  first picture ms         A         1568  B         1625  diff         -147              [-1204, +347]  floor 248; ratio of medians 0.96  -> not decided
+  fill ms                  A         2469  B         2346  diff           +2              [-1266, +410]  floor 235; ratio of medians 1.05  -> not decided
+  Lossless frame 0 ms      A          843  B          937  diff          -97              [-2064, +123]  floor 94; ratio of medians 0.90  -> not decided
+  server sent bytes        A     10599819  B     11612273  diff      -144317       [-5479581, +1150830]  floor 1161227; ratio of medians 0.91  -> not decided
+  server lost bytes        A       922010  B      1934577  diff      -144795       [-5478569, +1149729]  floor 193458; ratio of medians 0.48  -> not decided
+  host tx bytes            A     10908950  B     11950201  diff      -120383       [-5639923, +1186368]  floor 1195020; ratio of medians 0.91  -> not decided
+  phone mobile rx bytes    A      9837780  B      9831282  diff       +11925           [-39036, +80064]  floor 983128; ratio of medians 1.00  -> tie
+## J filling: 8 A opens, 8 B opens, 8 pairs; QUIC sessions joined A 16, B 16
+  first picture ms         A         3384  B         3515  diff          -24              [-8863, +369]  floor 352; ratio of medians 0.96  -> not decided
+  fill ms                  A         2546  B         2532  diff          +72              [-8472, +535]  floor 253; ratio of medians 1.01  -> not decided
+  Lossless frame 0 ms      A          808  B          956  diff          -95              [-1739, +178]  floor 126; ratio of medians 0.85  -> not decided
+  server sent bytes        A     10088636  B     10994393  diff     -1046252        [-5830283, +770066]  floor 1099439; ratio of medians 0.92  -> not decided
+  server lost bytes        A       411291  B      1316682  diff     -1046236        [-5829069, +765363]  floor 131668; ratio of medians 0.31  -> not decided
+  host tx bytes            A     10382360  B     11314075  diff     -1048695        [-5943276, +739272]  floor 1131408; ratio of medians 0.92  -> not decided
+  phone mobile rx bytes    A      9821728  B      9831180  diff       -14098          [-163077, +19890]  floor 983118; ratio of medians 1.00  -> tie
+
+# Cell D: A = 54d92c0b6 (ranked, bbr), B = 62a084283 (one stream, cubic-restart); A - B, k-th open with k-th in block order
+## D view: 6 A opens, 6 B opens, 6 pairs; QUIC sessions joined A 12, B 12
+  first picture ms         A         1417  B         1613  diff         -323              [-1365, +411]  floor 547; ratio of medians 0.88  -> not decided
+  fill ms                  A         2639  B         2482  diff           -0              [-5913, +505]  floor 593; ratio of medians 1.06  -> not decided
+  scroll median wait ms    A           23  B           23  diff           -1                  [-31, +1]  floor 17; ratio of medians 0.98  -> not decided
+  scroll longest wait ms   A           37  B           39  diff           -1                 [-905, +3]  floor 17; ratio of medians 0.96  -> not decided
+  scroll steps over 100 ms A            0  B            0  diff           +0                  [-20, +0]  floor 1  -> not decided
+  scroll frames passed by  A            0  B            0  diff           +0                  [-15, +0]  floor 1  -> not decided
+  server sent bytes        A     24306289  B     25798230  diff     -1096920       [-3316650, +1184332]  floor 2579823; ratio of medians 0.94  -> not decided
+  server lost bytes        A       427505  B      2164580  diff     -1344502        [-3327984, +220956]  floor 216458; ratio of medians 0.20  -> not decided
+  host tx bytes            A     25012952  B     26573814  diff     -1151940       [-3411843, +1220782]  floor 2657381; ratio of medians 0.94  -> not decided
+  phone mobile rx bytes    A     23966265  B     23937884  diff       +27738         [-646379, +952548]  floor 2393788; ratio of medians 1.00  -> tie
+## D exact: 6 A opens, 6 B opens, 6 pairs; QUIC sessions joined A 7, B 6
+  first picture ms         A         1763  B         1770  diff          -27               [-943, +136]  floor 193; ratio of medians 1.00  -> not decided
+  fill ms                  A         6177  B         7067  diff         -836               [-2072, -71]  floor 1036; ratio of medians 0.87  -> not decided
+  scroll median wait ms    A         1980  B         2590  diff         -617              [-1008, -294]  floor 125; ratio of medians 0.76  -> HELP
+  scroll longest wait ms   A         4523  B         5134  diff         -617              [-1009, -295]  floor 130; ratio of medians 0.88  -> HELP
+  scroll steps over 100 ms A           30  B           32  diff           -2                   [-2, +0]  floor 1; ratio of medians 0.95  -> not decided
+  scroll frames passed by  A           30  B           31  diff           -2                   [-2, +0]  floor 1; ratio of medians 0.95  -> not decided
+  server sent bytes        A    220087284  B     99473500  diff   +119524781    [+91967742, +220184408]  floor 9947350; ratio of medians 2.21  -> COST
+  server lost bytes        A    126184890  B      9177324  diff   +116079484    [+87410115, +217825679]  floor 917732; ratio of medians 13.75  -> COST
+  host tx bytes            A    226456672  B    102352222  diff   +122981521    [+94578909, +226619786]  floor 10235222; ratio of medians 2.21  -> COST
+  phone mobile rx bytes    A     94338520  B     90827972  diff     +3662284       [+2331016, +7320426]  floor 9082797; ratio of medians 1.04  -> tie
+## D level: 6 A opens, 6 B opens, 6 pairs; QUIC sessions joined A 7, B 6
+  first picture ms         A         1390  B         1390  diff          -49               [-181, +267]  floor 316; ratio of medians 1.00  -> tie
+  fill ms                  A         6229  B         6887  diff         -732              [-6472, -158]  floor 792; ratio of medians 0.90  -> not decided
+  scroll median wait ms    A           19  B           26  diff           -7                [-1736, +1]  floor 66; ratio of medians 0.72  -> not decided
+  scroll longest wait ms   A           44  B         1063  diff        -1019               [-4259, +15]  floor 958; ratio of medians 0.04  -> not decided
+  scroll steps over 100 ms A            0  B           10  diff          -10                  [-33, +0]  floor 10; ratio of medians 0.00  -> not decided
+  scroll frames passed by  A            0  B            8  diff           -8                  [-32, +0]  floor 8; ratio of medians 0.00  -> not decided
+  server sent bytes        A    182486325  B     86573736  diff    +95689673    [+57767635, +116013843]  floor 8657374; ratio of medians 2.11  -> COST
+  server lost bytes        A     99788434  B      6596740  diff    +94035559    [+56075532, +112888409]  floor 659674; ratio of medians 15.13  -> COST
+  host tx bytes            A    187797090  B     89110740  diff    +98460339    [+59439628, +119426764]  floor 8911074; ratio of medians 2.11  -> COST
+  phone mobile rx bytes    A     83132482  B     80621198  diff     +1751830       [+1609195, +5246248]  floor 8062120; ratio of medians 1.03  -> tie
+
+# Cell T: A = 54d92c0b6 (ranked, bbr), B = 62a084283 (one stream, cubic-restart); A - B, k-th open with k-th in block order
+## T webtransport: 8 A opens, 8 B opens, 8 pairs; QUIC sessions joined A 16, B 16
+  first picture ms         A         1594  B         1629  diff          -71               [-220, +219]  floor 216; ratio of medians 0.98  -> not decided
+  fill ms                  A         2674  B         2455  diff         +170               [-101, +346]  floor 245; ratio of medians 1.09  -> not decided
+  scroll median wait ms    A           23  B           23  diff           -0                   [-4, +1]  floor 17; ratio of medians 0.99  -> tie
+  scroll longest wait ms   A           37  B           38  diff           -1               [-2745, +11]  floor 17; ratio of medians 0.98  -> not decided
+  scroll steps over 100 ms A            0  B            0  diff           +0                  [-18, +0]  floor 1  -> not decided
+  scroll frames passed by  A            0  B            0  diff           +0                  [-17, +0]  floor 1  -> not decided
+  server sent bytes        A     24088127  B     25261388  diff     -1006189        [-3360239, +864837]  floor 2526139; ratio of medians 0.95  -> not decided
+  server lost bytes        A       415805  B      1630402  diff     -1130330         [-3371448, -85668]  floor 163040; ratio of medians 0.26  -> not decided
+  host tx bytes            A     24787568  B     25994100  diff     -1035398        [-3405738, +898184]  floor 2599410; ratio of medians 0.95  -> not decided
+  phone mobile rx bytes    A     23966032  B     23950909  diff       +36139        [-535248, +1912918]  floor 2395091; ratio of medians 1.00  -> tie
+## T websocket: 8 A opens, 8 B opens, 8 pairs; QUIC sessions joined A 0, B 0
+  first picture ms         A         1698  B         1726  diff          -69               [-376, +539]  floor 346; ratio of medians 0.98  -> not decided
+  fill ms                  A         3885  B         4300  diff         -369              [-1385, +771]  floor 1068; ratio of medians 0.90  -> not decided
+  scroll median wait ms    A           23  B           23  diff           -0                  [-2, +67]  floor 17; ratio of medians 1.00  -> not decided
+  scroll longest wait ms   A           50  B           43  diff           +9               [-20, +2905]  floor 17; ratio of medians 1.14  -> not decided
+  scroll steps over 100 ms A            0  B            0  diff           +0                  [+0, +24]  floor 1  -> not decided
+  scroll frames passed by  A            0  B            0  diff           +0                  [+0, +23]  floor 1  -> not decided
+  server sent bytes        A            0  B            0  diff           +0                   [+0, +0]  floor 0  -> not decided
+  server lost bytes        A            0  B            0  diff           +0                   [+0, +0]  floor 0  -> not decided
+  host tx bytes            A     23502260  B     23518672  diff       -46820          [-96944, +138036]  floor 2351867; ratio of medians 1.00  -> tie
+  phone mobile rx bytes    A     23726904  B     23738764  diff       -19844          [-65073, +105047]  floor 2373876; ratio of medians 1.00  -> tie
+
+failed opens (counted cells): none
+
+# Survival (Wi-Fi; 4 runs a cell an arm; no interval)
+  O A: withheld (max over samples, summed) 0
+      len 60 noticed 5825 back 95474 ok True owedAtT0 True have 15 fillMs 100341 quality None
+      len 10 noticed 5791 back 15740 ok True owedAtT0 True have 15 fillMs 20329 quality None
+      len 60 noticed 5817 back 102552 ok True owedAtT0 True have 15 fillMs 106961 quality None
+      len 10 noticed 5845 back 15372 ok True owedAtT0 True have 15 fillMs 19633 quality None
+  O B: withheld (max over samples, summed) 0
+      len 60 noticed 5815 back 100286 ok True owedAtT0 True have 15 fillMs 104822 quality None
+      len 10 noticed 5861 back 35051 ok True owedAtT0 True have 15 fillMs 39081 quality None
+      len 60 noticed 5853 back 92374 ok True owedAtT0 True have 15 fillMs 97489 quality None
+      len 10 noticed 5766 back 26331 ok True owedAtT0 True have 15 fillMs 31607 quality None
+  O-press A: withheld (max over samples, summed) 0
+      len 60 noticed None back None ok True owedAtT0 True have 16 fillMs 1350 quality waiting
+      len 10 noticed None back None ok True owedAtT0 True have 16 fillMs 1660 quality waiting
+      len 60 noticed None back None ok True owedAtT0 True have 16 fillMs 1517 quality waiting
+      len 10 noticed None back None ok True owedAtT0 True have 16 fillMs 1675 quality waiting
+  O-press B: withheld (max over samples, summed) 0
+      len 60 noticed None back None ok True owedAtT0 True have 16 fillMs 1471 quality waiting
+      len 10 noticed None back None ok True owedAtT0 True have 16 fillMs 2058 quality lossless
+      len 60 noticed None back None ok True owedAtT0 True have 16 fillMs 1352 quality waiting
+      len 10 noticed None back None ok True owedAtT0 True have 16 fillMs 1509 quality waiting
