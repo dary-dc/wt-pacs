@@ -1,0 +1,11 @@
+BBR-RATE-SAMPLE-FIX, 2026-12-11: mutants of patches/quinn-proto-0.11.19-bbr-delivery-rate.patch as AR2 (bw_estimation.rs),
+in quinn-proto 0.11.19 (crates.io, checksum as scripts/patch_crate.sh) with the three other carried patches;
+cargo test -q --lib congestion::bbr. Unmutated: 12 passed.
+S1 sends popped up to and including the newest (<=, as AR)          11 passed; 1 failed: delivery_rate::a_later_frame_of_a_shared_instant_makes_a_sample
+S2 in_flight not synced to quinn's at end_acks (the review's R3)   11 passed; 1 failed: delivery_rate::a_flight_emptied_by_a_loss_restarts_the_interval
+S3 app_limited dropped on the delivery path (the review's R7)       11 passed; 1 failed: delivery_rate::an_app_limited_sample_is_not_offered
+lab/bbr-filter/verdict.py --rate2 (python3 -m pytest -q verdict_test.py; unmutated 13 passed): W1 the AR2 banner not checked,
+W2 AR2 may share a binary, W3 the strict source not checked, W4 no 3x bound under AR2, W5 the cost said to go when AR2 costs
+fewer, W6 stays on any AR2 cost, W7 no reproduction check: each 1 failed.
+lab/bbr-filter/trace.mjs takenFirst250 (node --test trace_test.mjs; unmutated 5 passed): repeats counted, later rows counted:
+each 1 failed.

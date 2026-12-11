@@ -468,6 +468,14 @@ sample */". Its interval spans a packet's flight, at least a round trip, so a cl
 per ACK frame, the filter's rule unchanged (only rising). Departures, named: app-limited is quinn's connection flag at the ACK;
 bytes in flight are quinn's at each batch's end; sends sharing an instant share one snapshot. 9 tests in the patched crate, 8
 mutants each failing one (`lab/bbr-filter/mutants-rate.txt`).
+*Corrected 2026-12-11, BBR-RATE-SAMPLE-FIX (the review's B1 and n1)*: two departures were not named. **(4)** The shared snapshot
+was dropped at the first ACK frame that sampled it (`end_acks` popped every state up to and including the newest acked one,
+`s.sent_time <= p.sent_time`), so a later frame acking more packets of that send instant made **no sample**; the draft keeps a
+packet's state until that packet is acked and samples every ACK that newly acks one. Two sends at one instant acked in two
+frames gave 60 000 B/s, then nothing (**measured**, the patched crate, BBR-RATE-SAMPLE-REVIEW's probe). **(5)** The newest
+packet is picked by send time, as Linux does, not by the draft's strict `>` on `P.delivered`, which as written makes no
+sample from the first flight (all `P.delivered` 0); harmless here, named. Every number of this section is **this patch's**
+(436801597, called AR below), not the draft's estimator's. AR2, the patch without departure (4), is §9.1.
 
 **Run** (rule in `claude/work-ledger:docs/queue/BBR-RATE-SAMPLE.md`, committed 19:10 UTC before any row; 300 visits 19:16-19:51,
 0 errors; AB, AA the release, AR with the patch, R `cubic-restart`, C `cubic-classify`; LOSS, DEEP18, JIT × J1, J3, K, X × 5;
@@ -478,21 +486,26 @@ the release's estimate never falling).
   1.11× on JIT (max 1.15); no AR sample above 2× in any of 60 visits. The release's: 5.2× / 1.7× / 5.1× at the median, up to
   13.9× / 9.7× / 21.2×.
 * **Wire (measured).** Blown visits (> 1 MB lost): LOSS AR 0/20 against AB+AA 16/40, JIT 1/20 against 38/40 (Fisher p 0.0004
-  and < 0.0001: **fewer**); DEEP18 0/20 against 1/40. Median lost per visit LOSS 0.10 MB against 0.98 and 0.15; JIT 0.25 against
+  and < 0.0001: **fewer**); DEEP18 0/20 against 1/40. *Added 2026-12-11, BBR-RATE-SAMPLE-FIX (the review's m2)*: AR's one
+  blown JIT visit (K, round 4, 1.24 MB) is `VOID` and its estimate peaked at 1.11× the link, so that loss is not from an
+  over-reading; and the 1 MB bar sits at JIT's floor (R and C lose 0.95-1.04 MB in most JIT visits), so their 6/20 and 4/20
+  below are near-threshold counts. Median lost per visit LOSS 0.10 MB against 0.98 and 0.15; JIT 0.25 against
   8.1 and 6.5; sent 9.0 MB against 14.2 on LOSS, 9.9 against 22.9 on JIT. R and C: none blown on LOSS, 6 and 4 on JIT, and
   **every** DEEP18 visit blown (2.9 MB, the Cubic window overflowing the 800 ms FIFO).
 * **Time (measured, every reading printed, 39 an arm).** AR: 10 help, 18 tie, **11 cost**. The help: JIT's fills ×0.73-0.94,
   its jumps ×0.41-0.94, K's refill ×0.65; LOSS's J3 jump ×0.88 and K refill ×0.82. The costs: **the first picture** on LOSS and
   DEEP18 in every cell (×1.06-1.11) and JIT J1 (×1.06); **the exact frame** on LOSS (×1.11) and DEEP18 (×1.08). R: 26 costs; C: 19.
   AR beside C (reported, not ruled): within ±10 % on LOSS and JIT but JIT J1 jump (AR 1.13× C); on DEEP18 AR's jumps 0.35-0.46× C's and fills 0.59-0.67×.
-* **Why the start costs (derived, then theory).** At 250 ms into a connection the release's estimate already sits at 1.7× the
+* **Why the start costs (derived, then theory; *corrected 2026-12-11, BBR-RATE-SAMPLE-FIX*: one of two candidates, below).** At 250 ms into a connection the release's estimate already sits at 1.7× the
   link on LOSS and DEEP18, AR's at 0.66× (it reaches 1.00 at 500 ms; `lab/bbr-filter/early-rate-1211.txt`). *Theory*: the
   release's first over-reading is what sizes its window for frame 0 (~470 kB) and the exact frame (each its own fresh
   connection, §8); AR's first samples include the round trip of a flight that started from nothing, as the draft intends, so
-  Startup grows from a true rate. Not checked by intervention.
+  Startup grows from a true rate. Not checked by intervention. *The second candidate (theory, BBR-RATE-SAMPLE-REVIEW's B1)*:
+  departure (4) above drops the samples of a burst's later ACK frames, those whose `delivered` grows toward the true rate,
+  which could hold AR's estimate low early. Checked by intervention in §9.1.
 
-**Verdict by the rule: not "the sample fix worth carrying" as it stands, because it costs the first picture and the exact
-frame (6-11 %, ~100 ms); it removes the blow-ups on LOSS and JIT and never reads above 1.15× the link.** Misses named: the
+**Verdict by the rule: not "the sample fix worth carrying" as it stands, because **this patch** (*scoped 2026-12-11,
+BBR-RATE-SAMPLE-FIX*) costs the first picture and the exact frame (6-11 %, ~100 ms); it removes the blow-ups on LOSS and JIT and never reads above 1.15× the link.** Misses named: the
 first-picture and exact-frame costs (predicted a tie), DEEP18's jumps (predicted to help, a tie), LOSS's lost bytes (predicted
 C's 0.24-0.33 MB, fell to 0.10). *Theory, for the next row*: the costs sit in a connection's first few hundred milliseconds,
 so AR with a start that does not wait on the estimate (Startup's first rounds on the initial window alone) might keep the
@@ -502,8 +515,9 @@ on each fresh connection's first frame.
 
 **Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser on
 CPUs 0-2, the relay on 3), 10 of 300 visits voided by its timing guard (timings from kept visits, bytes from all); 5 rounds, 4-5 kept
-visits a reading; the `telemetry` build in every arm; the patch's departures from the draft; BBR's other parts unchanged; no
-host, phone or real link.
+visits a reading; the `telemetry` build in every arm; the patch's departures from the draft (the three named under Built, and
+(4) and (5) added there 2026-12-11 by BBR-RATE-SAMPLE-FIX, the review's m3); BBR's other parts unchanged; no host, phone or
+real link.
 
 ## Fixtures and limits
 

@@ -36,3 +36,9 @@ test("the taken samples", () => {
   assert.equal(t.takenMax, 6);
   assert.equal(t.takenOver2x, 1);
 });
+
+/** New samples in the first connection's first 250 ms: a row repeating the last sample is not a new one, nor a later row. */
+test("the first 250 ms's new samples", () => {
+  const t = readTrace([row(10, 1, 0, { taken: 2 }), row(20, 1, 0, { taken: 2 }), row(30, 1, 0, { taken: 3 }), row(300, 1, 0, { taken: 5 })].join("\n"), 2.5);
+  assert.equal(t.takenFirst250, 2);
+});

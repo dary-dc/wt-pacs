@@ -1,5 +1,5 @@
 import math, unittest
-from verdict import BANNER, fisher_fewer, fisher_more, rate_firm, reading
+from verdict import BANNER, START, fisher_fewer, fisher_more, rate2_firm, rate2_verdict, rate_firm, reading
 
 
 class FisherTest(unittest.TestCase):
@@ -53,6 +53,41 @@ class RateFirmTest(unittest.TestCase):
         banners = self.BANNERS | {"AB": "transport=congestion=bbr,bbr_delivery_rate"}
         self.assertEqual(len(rate_firm([self.visit("AB", decreases=1)], banners)), 2)
 
+
+class Rate2(unittest.TestCase):
+    BANNERS = {"AB": {"banner": "transport=congestion=bbr", "sha256": "a"},
+               "AR": {"banner": "transport=congestion=bbr,bbr_delivery_rate", "sha256": "a"},
+               "AR2": {"banner": "transport=congestion=bbr,bbr_delivery_rate", "sha256": "b", "strict": True}}
+
+    def visit(self, label, taken=2_500_000):
+        return {"label": label, "form": "LOSS", "cell": "J1", "round": 0, "trace": [{"takenMax": taken}]}
+
+    def test_a_clean_run_breaks_nothing(self):
+        """Banners, AR2's own binary from the strict source, samples in every visit under the bound: nothing broken."""
+        self.assertEqual(rate2_firm([self.visit("AR"), self.visit("AR2"), self.visit("AB", None)], self.BANNERS), [])
+
+    def test_ar2_on_ars_binary_or_its_old_source_is_void(self):
+        """AR2 run on AR's binary, or built from a source without `<`, breaks the run."""
+        self.assertEqual(len(rate2_firm([], self.BANNERS | {"AR2": self.BANNERS["AR2"] | {"sha256": "a"}})), 1)
+        self.assertEqual(len(rate2_firm([], self.BANNERS | {"AR2": self.BANNERS["AR2"] | {"strict": False}})), 1)
+
+    def test_an_ar2_banner_without_the_flag_is_named(self):
+        """AR2's server must carry `bbr_delivery_rate`, as AR's."""
+        banners = self.BANNERS | {"AR2": self.BANNERS["AR2"] | {"banner": "transport=congestion=bbr"}}
+        self.assertEqual(len(rate2_firm([], banners)), 1)
+
+    def test_ar2_with_no_sample_or_over_three_times_the_link_is_void(self):
+        """An AR2 visit with no taken sample, or one 3x the link, is named."""
+        self.assertEqual(len(rate2_firm([self.visit("AR2", None), self.visit("AR2", 7_600_000)], self.BANNERS)), 2)
+
+    def test_the_verdict_words(self):
+        """The cost goes, stays, or partly; and a run where AR costs on under two start readings says nothing."""
+        n = len(START)
+        tie, cost = ["tie"] * n, ["costs"] * 2 + ["tie"] * (n - 2)
+        self.assertEqual(rate2_verdict({"AR": cost, "AR2": tie}), "the start cost goes with the departure")
+        self.assertEqual(rate2_verdict({"AR": cost, "AR2": cost}), "the start cost stays")
+        self.assertTrue(rate2_verdict({"AR": cost, "AR2": ["costs"] + ["tie"] * (n - 1)}).startswith("partly"))
+        self.assertTrue(rate2_verdict({"AR": ["costs"] + ["tie"] * (n - 1), "AR2": tie}).startswith("the run did not"))
 
 if __name__ == "__main__":
     unittest.main()
