@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-11 12:19 UTC
-heartbeat: 2026-12-11 20:01 UTC
+heartbeat: 2026-12-11 20:27 UTC
 by: vyUVATxY
 outputs: claude/h2-arm-build e6ce742c6 (W's cubic-restart named, SC3 by name), b3b3bd009 (results under 1 MiB), a83a73fe9 (segment.json on a fresh connection); claude/h2-arm-data cadb99307, 16c5efa42 (the data branch claude/h3-host-data with the build merged: the jobs' commit); claude/net-check 46b22691c, a92856f47 (the build merged); lab-host jobs 20261211-1223-h2r-deploy, -1226-h2r-a1 (lost, below); claude/h2-arm-build 4b77e1e27 (evidence/h3-fetch.md §HTTP/2 beside HTTP/3, docs/lines/transport.md, rows under lab/net-client/rows/h2-2026-12-11/); jobs -1305-h2r-a1b, -1353-h2r-b1 (stopped at its warm-up, no client), -1359-h2r-b1b, -1445-h2r-a2 (withheld), -1533-h2r-b2, -1619-h2r-a2b (no answer), -1805-h2r-back (queued); docs/queue/H2-ARM-RUN/ (medians.py, medians.txt, w_ratios.py); no PR (none named), nothing merged
 
