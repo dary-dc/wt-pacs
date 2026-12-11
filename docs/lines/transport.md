@@ -50,6 +50,9 @@ One line each; the document holds the reasons and numbers.
   *Corrected 2026-12-11, BBR-COST-FIX (BBR-COST-REVIEW n2)*: 7 of 15 visits an arm (RANKED-LEVERS' AB, PB) and 7 of 20
   (RANKED-ADOPT, today's release), 4.2–19.8 MB lost; the page's recommended rate cap is the bound retired in October
   (`transport-conclusions.md` §1 *A bounded BBR, retired*), so its ranking is now provisional.
+  *Added 2026-12-11, CARRIER-COUNT*: on a phone, those lost bytes are billed if the overflow is in the base station's queue
+  for that phone: 3GPP counts usage at the core gateway, before the radio, and a QUIC resend is a new packet to it
+  (**source**; where the overflow sits **theory**): [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §6.
 * Initial window quinn's 12 000 B; flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is
   a cold re-dial ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival).

@@ -104,6 +104,10 @@ blown window (§1) is a shallow buffer for any path: it overflows a queue of 2�
 subscriber's bytes at its packet gateway, upstream of the radio; a packet dropped in the radio network's queue was already
 counted, one dropped before the operator's network was not. Where a phone's bottleneck sits (the radio cell, theory)
 decides it; it is not measured.
+*Corrected 2026-12-11, CARRIER-COUNT*: read now, §6. The 3GPP charging specifications count a subscriber's bytes at the
+core's user-plane gateway, and the pause of charging "does not address the issue of packets dropped by the NG-RAN"
+(**source**, §6.1): a byte dropped in the base station's queue is counted. Whether a phone's overflow happens there is
+**theory** (§6.2).
 
 ## 3 · Every option
 
@@ -229,6 +233,110 @@ round losing to overflow, which is a design of its own.
 The host is held by one row at a time (`docs/queue-2026-12-09.md` on `claude/work-ledger` `e650d9a6a`, §The host is one at a time); every result names the host's
 ceiling and the runner's limits.
 
+## 6 · Whether the bytes the network drops still cost a phone's plan
+
+*2026-12-11, queue row CARRIER-COUNT. Research only, nothing run. Sources fetched 2026-12-11: the ETSI copies of 3GPP
+TS 32.255 V19.7.0, TS 32.251 V19.0.0, TS 23.501 V19.9.0, TS 23.502 V19.9.0, TS 29.244 V19.6.0, TS 37.340 V19.3.0 and
+TS 38.323 V19.1.0 (all Release 19); RFC 9000 and RFC 9001; three measurement papers named where quoted. No carrier's own
+terms say how dropped or resent bytes are counted: none was found that does (§6.4).*
+
+### 6.1 Where a mobile network counts a subscriber's bytes (source)
+
+**At the core's user-plane gateway**, the UPF in 5G and the P-GW in 4G, before the radio network. TS 32.255 §5.2.1.4 (5G
+data connectivity charging): "The amount of data counted shall be the user plane payload at the UPF separated between UL
+and DL." TS 32.251 (4G): "The amount of data counted in P-GW shall be based on: - in case of GTP based tunnelling and
+interworking with external IP networks; the inner IP packets in the GTP-U packet (T-PDU, see TS 29.281 [217])".
+
+**The one correction the standard has stops at the core.** TS 23.501 §5.8.2.20: "The SMF Pause of Charging functionality is
+supported with the purpose that the charging and usage monitoring data in the core network more accurately reflects the
+downlink traffic actually sent to the (R)AN. When the amount of downlink data incoming at the UPF for a PDU Session that is in
+deactivated state goes above a pre-configured threshold, the pause of charging functionality ensures that data that dropped
+in the core network is not included in charging and usage monitoring records." And TS 23.502 §4.4.4, the procedure: "NOTE 2:
+In this release of the specification, pause of charging procedure does not address the issue of packets dropped by the
+NG-RAN." Its triggers are an operator's threshold on "packets/bytes dropped at UPF in downlink since last time the N3 tunnel
+towards the AN was released" and a radio link failure, so it acts on a phone that is out of reach, not on a connected phone
+whose base station's queue overflows. TS 29.244 §5.2.2.2.1 gives the gateway the counter it needs ("the Dropped DL Traffic
+Threshold IE, to request the UP function to generate a usage report when the downlink traffic that is being dropped reaches
+the threshold"), again for traffic dropped at the gateway.
+
+**The radio network counts only in one case, and not for the bill.** With a second radio (dual connectivity), the node
+running PDCP reports a volume, TS 37.340 §10.11.1: "Downlink data volume is counted in bytes of PDCP SDUs successfully
+delivered to the UE over NR (for RLC AM) or transmitted to the UE over NR (for RLC UM)." TS 32.255 §5.1.10 says these
+reports are extra: "Volumes for the secondary RAT are reported to the CHF in addition to, and uncorrelated from volumes of
+reported usage, which are undifferentiated between primary and secondary RAT. Considering both volumes would imply the same
+traffic to be counted twice."
+
+**The base station may drop what the gateway counted.** TS 38.323 §5.3 (PDCP): "When the discardTimer [...] expires for a
+PDCP SDU, the transmitting PDCP entity shall: [...] discard the PDCP SDU along with the corresponding PDCP Data PDU." The
+specifications leave a base station's buffer size and its drop policy to the vendor (not read in any 3GPP text here).
+
+So, **from the sources**: a downlink byte that reaches the core gateway is counted, whether or not the base station later
+delivers it; a byte dropped before the gateway (on the Internet, at our host's egress, at a peering link) is not.
+
+### 6.2 Where a sender's overflow happens on a cellular path (theory, with sources)
+
+* **The base station keeps a queue per phone.** Winstein, Sivaraman and Balakrishnan, *Stochastic Forecasts Achieve High
+  Throughput and Low Delay over Cellular Networks*, NSDI 2013, p. 460: "Most (in fact, all, to our knowledge) deployed cellular
+  wireless networks enqueue each user's traffic in a separate queue." And: "A "bufferbloated" base station at one link rate
+  may, within a short amount of time, be under-provisioned when the link rate suddenly increases, leading to extremely high
+  IP-layer packet loss rates (this problem is observed in one provider [16])."
+* **Measured once, on 3G**: Peng, Tu, Li and Lu, *Can We Pay for What We Get in 3G Data Access?*, MobiCom 2012, §4.1.3, a
+  UDP sender above the radio's rate: "First, the core network receives almost all data packets (i.e., VOP ≈ VSR). The
+  charging gap is still caused by the unsuccessful packet delivery from RAN to UE. Second, packets are dropped in RAN because
+  the incoming source rate is much higher than the effective rate r of the wireless link to the phone". In their Table 1, at
+  800 kbit/s for one minute in the weakest zone, the phone received 1.46 MB of the 6.0 MB the operator saw, a 4.54 MB gap.
+  Their account of the cause, §1: "Charging action is taken at the core components (e.g., GGSN/SGSN in 3G UMTS) inside the
+  cellular infrastructure. The core components simply record the data volume traversing them to/from the given user for
+  charging purpose."
+* **What follows, theory**: when the radio is a phone's slowest hop, which it is for a phone on cellular data unless the
+  server's own uplink is slower (the lab host's ~53 Mbit/s cap, `docs/design/lab-host.md` §8, can be the slower), a sender
+  that overshoots fills the base station's queue for that phone, behind the gateway, and the overflow is counted. Random
+  radio loss is a different case: RLC acknowledged mode repairs it below IP, so the gateway counts that byte once (TS 37.340
+  above counts in "PDCP SDUs successfully delivered ... (for RLC AM)"); the relay's LOSS form, whose loss reaches the sender,
+  is a model of neither case alone.
+
+### 6.3 What a resent byte costs (source, then theory)
+
+Go, Won, Foo Kune, Jeong, Kim and Park, *Gaining Control of Cellular Traffic Accounting by Spurious TCP Retransmission*, NDSS
+2014, §I: "We find that 9 cellular ISPs blindly account for every IP packet"; "The remaining 3" remove TCP retransmissions
+from the bill ("The alternative approach is to remove retransmitted packets from the usage amount for billing"). Those 12
+operators in 6 countries were measured in 2013-14; nothing newer was found.
+
+A QUIC resend cannot be told apart that way (**theory**, from the protocol): RFC 9000 §13.3, "QUIC packets that are determined
+to be lost are not retransmitted whole. [...] Instead, the information that might be carried in frames is sent again in new
+frames as needed"; §12.3, "A QUIC endpoint MUST NOT reuse a packet number within the same packet number space in one
+connection"; and RFC 9001 §5.4 encrypts that number: "Parts of QUIC packet headers, in particular the Packet Number field,
+are protected using a key that is derived separately from the packet protection key and IV. The key derived using the
+"quic hp" label is used to provide confidentiality protection for those fields that are not exposed to on-path elements." A resent QUIC packet is a new packet to the
+gateway, so even an operator that removes TCP's resends counts ours.
+
+### 6.4 What it means for §1's lost bytes
+
+* **Derived, if a phone's overflow is at its base station (§6.2's theory)**: every byte §1 counts as lost was counted at the
+  gateway, and its resend was counted again. A blown visit loses 4.2–19.8 MB (§1, **measured** on the relay); against
+  `dbts_b1`'s 23.2 MB (the volume's size as RANKED-DEEP-CAUSE's brief gives it) that is a bill of about ×1.2–1.9 the series for one visit (an upper ratio for a visit that fetches less
+  than the whole series). Calm visits' 0.06–0.28 MB is under 1.2 % of the series. Under `cubic-restart`, ≤ 0.73 MB.
+* **Not counted**: overflow at a queue before the gateway, such as the lab host's own egress under its cap, or a fixed link
+  behind home Wi-Fi (no mobile plan).
+* **Unknown**: any carrier's own wording (searched, none found that names dropped or resent bytes; one large US carrier's
+  usage FAQ says data is billed by what is "sent and received", not quoted here because it says nothing about drops);
+  base stations' per-phone buffer sizes and drop policies (vendor choices); whether any operator bills from the radio
+  network's delivered volume (the standard reports it only as an extra, §6.1); 5G operators' resend policies (§6.3 is
+  2013-14 and TCP's); unlimited and zero-rated plans, where a byte costs nothing on the bill but still costs the cell.
+* **What would measure it**: the phone's own mobile byte counter beside the server's bytes sent, per visit
+  (PHONE-ROUND-SITTING-RANKED; its status file said "rule committed, nothing run" when read, 2026-12-11 14:44 UTC), a blown visit read against a calm one.
+
+**For the owner, in plain words.** A mobile operator weighs your data at the door of its core network, before the radio
+mast. The standards say so in one sentence ("the user plane payload at the UPF"), and the one mechanism they have for not
+charging dropped data stops at that door: it "does not address the issue of packets dropped by the NG-RAN". The mast keeps
+a separate waiting line for each phone; when our server sends faster than the radio can carry, that line overflows and the
+mast throws the excess away, after it was already weighed. A study on 3G measured exactly this: the operator saw 6.0 MB, the
+phone got 1.46 MB. QUIC then sends the lost data again in fresh, encrypted packets, which the operator weighs a second time;
+even the few operators that forgive TCP's resends cannot see that ours are resends. So if BBR's blown visits happen on a real
+phone the way they do on the relay, the phone's plan pays for them: a visit that should cost 23 MB could cost up to about
+43 MB. That "if" is the open part: whether real cellular links make BBR overshoot like the relay does is what the phone's byte
+counter will tell us, and no carrier we could find says any of this in its own terms.
+
 ## Fixtures and limits
 
 `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8) in every row read; the userspace relay's LOSS, DEEP18
@@ -237,3 +345,6 @@ arm on LOSS, `void` ones counted for their bytes), RANKED-ADOPT 20 visits an arm
 quinn-proto 0.11.19 is the version `Cargo.lock` pins on `claude/release-v0`; s2n-quic-core 0.92.0 and
 `draft-ietf-ccwg-bbr-04` were fetched 2026-12-11; Scholz et al. 2018 from the authors' institute. `draft-ietf-ccwg-bbr-06`
 and quinn-proto 0.11.19 again (for the correction's quotes) fetched 2026-12-11 by BBR-COST-FIX.
+§6 (CARRIER-COUNT) reads standards and papers only: Release 19 of the 3GPP texts, which say what the system may do, not
+what any operator deploys; one 3G measurement (2012) and one survey of 12 operators' TCP accounting (2013-14); no carrier's
+terms, no 4G or 5G measurement of dropped bytes billed, no phone.
