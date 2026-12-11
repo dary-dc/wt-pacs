@@ -304,7 +304,7 @@ ask arrives** (WIRE.md §An ask during a fill). A `request_frames` batch, which 
 ask behind a 200-frame batch waited for all 200. A pushed fill is how an ask gets the wire.
 
 **The shape.** The session keeps one fill: the set still owed, the ask time and the callbacks. A
-frame that lands and is owed goes straight to `onFrame`; one outside the fill is dropped. No waiter and no timer per frame. A frame *asked* during the fill
+frame that lands and is owed goes straight to `onFrame`; one outside the fill goes there too, `owed` false, for the downloader to keep or drop (*changed 2026-12-11, KEEP-ARRIVALS-BUILD*: it was dropped here, so a run ended under it crossed again). No waiter and no timer per frame. A frame *asked* during the fill
 keeps its own waiter and wins — it settles the ask's promise and is not pushed as well.
 `endStream()` or a later `fillFrames` drops what is still owed, leaving nothing armed. A refused
 range is one `frame_error` at `from`, delivered to `onError`; the downloader fails the whole run on it

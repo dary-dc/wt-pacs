@@ -290,9 +290,9 @@ function joined(i, rest) {
 
 function landed(index, frame, since) {
   const rec = records.get(index);
-  // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
-  // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
-  if (rec?.state !== "wire") return;
+  if (!rec) return void keepLate(index, frame.bytes);
+  // A second copy of a frame in hand, a head that crossed on the run and on its ask, is dropped.
+  if (rec.state !== "wire") return;
   if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
   order.delete(index);
   if (rec.priority === "ask") forgetEnded();
@@ -374,6 +374,13 @@ function keepAhead(index, bytes) {
   toCache(index, bytes, true);
   unkept.add(index);
   keepStopped ||= !cache.has(index);
+  serveWant();
+}
+
+/** A late frame of an ended run is kept coded if the want still names it, so it is read, never asked again: docs/client/evidence/cache-plan.md §11.1, path 3 */
+function keepLate(index, bytes) {
+  if (!cache || cache.has(index) || !(order.has(index) || keepOrder.includes(index))) return;
+  toCache(index, bytes, !order.has(index));
   serveWant();
 }
 
@@ -557,8 +564,9 @@ function fillHandlers(from, to) {
   let first = 0;
   let bytes = 0;
   return {
-    onFrame: (frame) => {
+    onFrame: (frame, owed = true) => {
       if (ep !== epoch) return;
+      if (!owed) return void arrived(frame.frameIndex, frame);
       const t = performance.now();
       if (first) bytes += frame.bytes.length;
       else first = t;
