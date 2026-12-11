@@ -1,0 +1,42 @@
+# CLEAN: 90 Mbit/s, rtt 2 ms, loss 0.0000, bdp 22,500 B
+# LTE: 50 Mbit/s, rtt 38 ms, loss 0.0010, bdp 237,500 B
+# LOSS: 20 Mbit/s, rtt 40 ms, loss 0.0100, bdp 100,000 B
+# DEEP103: 103 Mbit/s, rtt 46 ms, loss 0.0000, bdp 592,250 B
+# DEEP18: 18 Mbit/s, rtt 46 ms, loss 0.0000, bdp 103,500 B
+# LONG: 50 Mbit/s, rtt 300 ms, loss 0.0010, bdp 1,875,000 B
+cell	form	start	page_link	my_link	page_sender	my_new_cubic	my_new_bbr	after_ms	after/my_floor_for_after
+J1 jump	CLEAN	warm	85	85	85	85	85	589	6.97
+J1 jump	LTE	warm	187	187	194	317	187	541	2.90
+J1 jump	LOSS	warm	415	415	438	503	415	772	1.86
+J1 jump	DEEP103	warm	118	118	118	335	154	585	4.95
+J1 jump	DEEP18	warm	459	459	459	563	459	729	1.59
+J3 jump	CLEAN	warm	208	208	208	209	208	1025	4.92
+J3 jump	LTE	warm	410	410	417	540	410	945	2.31
+J3 jump	LOSS	warm	978	978	1001	1066	978	1732	1.77
+J3 jump	DEEP103	warm	226	226	226	444	262	1112	4.91
+J3 jump	DEEP18	warm	1077	1077	1077	1181	1077	1389	1.29
+X exact	CLEAN	new	193	193	194	194	193	401	2.08
+X exact	LTE	new	382	382	519	513	382	574	1.50
+X exact	LOSS	new	908	908	1019	996	908	1091	1.20
+X exact	DEEP103	new	213	213	430	430	249	417	1.68
+X exact	DEEP18	new	1001	1001	1105	1105	1001	1199	1.20
+J1 jump, window	CLEAN	warm	85	85	85	85	85	541	6.40
+J1 jump, window	LTE	warm	187	187	194	317	187	768	4.11
+J1 jump, window	LOSS	warm	415	415	438	503	415	660	1.59
+J1 jump, window	DEEP18	warm	459	459	459	563	459	746	1.63
+X exact, on demand	CLEAN	new	193	193	194	194	193	380	1.97
+X exact, on demand	LTE	new	382	382	519	513	382	569	1.49
+X exact, on demand	LOSS	new	908	908	1019	996	908	1175	1.29
+X exact, on demand	DEEP18	new	1001	1001	1105	1105	1001	1451	1.45
+X exact, window	LOSS	new	908	908	1019	996	908	2624	2.89
+X exact, window	DEEP18	new	1001	1001	1105	1105	1001	2318	2.32
+C0 cold first frame, W	path@117	cold	434	434	1140	1023	559	-	-
+C0 cold first frame, nginx H3	path@117	cold	434	434	1140	1023	559	-	-
+C1f ultrasound fill, W	path@117	new	187	187	716	716	268	-	-
+C1f ultrasound fill, nginx H3	path@117	idle	188	187	188	716	268	-	-
+C1x exact frame after 1 s, W	path@117	new	129	129	357	357	129	-	-
+C1x exact frame after 1 s, nginx H3	path@117	idle	129	129	129	357	129	-	-
+C2r DBT fill 0-15, W	path@117	idle	5291	5291	5291	5880	5416	-	-
+C2r DBT fill 0-15, nginx H3	path@117	idle	5291	5291	5291	5880	5416	-	-
+C2a frame 40 after 1 s, W	path@117	idle	438	438	438	1026	563	-	-
+C2a frame 40 after 1 s, nginx H3	path@117	idle	438	438	438	1026	563	-	-
