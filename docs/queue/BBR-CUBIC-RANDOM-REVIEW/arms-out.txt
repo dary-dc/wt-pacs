@@ -1,0 +1,14 @@
+visits 180 errored/unended 0 void 0
+LOSS   J1 n=5,5,5  C/R fill 0.44 [0.39-0.46] sec 0.45 | C/B fill 1.07 [1.06-1.09] sec 0.99 | lost B 0.06(0.07) R 0.04(0.07) C 0.24(0.25) | ovf med B 0 R 0 C 125 | C skip 30/55 visits>0 5 R skip 0
+LOSS   J3 n=5,5,5  C/R fill 0.37 [0.36-0.43] sec 0.38 | C/B fill 0.85 [0.74-1.18] sec 0.81 | lost B 7.65(14.62) R 0.08(0.08) C 0.29(0.31) | ovf med B 5380 R 0 C 127 | C skip 63/93 visits>0 5 R skip 0
+LOSS   K  n=5,5,5  C/R fill 0.31 [0.29-0.49] sec 0.33 | C/B fill 1.08 [0.82-1.70] sec 0.95 | lost B 0.16(4.04) R 0.14(0.33) C 0.31(0.33) | ovf med B 0 R 0 C 126 | C skip 85/116 visits>0 5 R skip 0 | K by fillMs C/R 0.34 [0.32-0.67]
+LOSS   X  n=5,5,5  C/R fill 0.34 [0.25-0.35] sec 0.60 | C/B fill 1.07 [1.02-1.08] sec 1.03 | lost B 0.07(5.32) R 0.07(0.63) C 0.25(0.29) | ovf med B 0 R 0 C 128 | C skip 40/65 visits>0 5 R skip 0
+DEEP18 J1 n=5,5,5  C/R fill 1.00 [1.00-1.00] sec 1.00 | C/B fill 1.76 [1.68-1.77] sec 2.92 | lost B 0.00(0.00) R 2.90(2.93) C 2.91(2.93) | ovf med B 0 R 1995 C 2003 | C skip 0/15 visits>0 0 R skip 0
+DEEP18 J3 n=5,5,5  C/R fill 1.00 [1.00-1.00] sec 1.00 | C/B fill 1.53 [1.47-1.54] sec 2.56 | lost B 0.00(0.00) R 2.93(2.95) C 2.91(2.96) | ovf med B 0 R 2018 C 2005 | C skip 0/15 visits>0 0 R skip 0
+DEEP18 K  n=5,5,5  C/R fill 1.00 [1.00-1.01] sec 0.98 | C/B fill 1.69 [1.67-1.69] sec 1.16 | lost B 0.00(0.00) R 3.05(3.06) C 3.06(3.06) | ovf med B 0 R 2102 C 2107 | C skip 0/15 visits>0 0 R skip 0 | K by fillMs C/R 1.00 [1.00-1.00]
+DEEP18 X  n=5,5,5  C/R fill 1.00 [1.00-1.00] sec 1.00 | C/B fill 1.03 [1.03-1.03] sec 1.09 | lost B 0.00(0.00) R 1.83(1.83) C 1.83(1.83) | ovf med B 0 R 1259 C 1259 | C skip 0/5 visits>0 0 R skip 0
+JIT20  J1 n=5,5,5  C/R fill 1.00 [0.99-1.03] sec 1.00 | C/B fill 0.73 [0.71-0.81] sec 0.71 | lost B 8.25(8.60) R 1.02(1.05) C 1.01(1.06) | ovf med B 5931 R 703 C 693 | C skip 0/15 visits>0 0 R skip 0
+JIT20  J3 n=5,5,5  C/R fill 1.00 [0.98-1.01] sec 1.00 | C/B fill 0.73 [0.69-0.86] sec 0.80 | lost B 10.68(12.94) R 1.03(1.09) C 0.99(1.04) | ovf med B 7354 R 712 C 680 | C skip 0/15 visits>0 0 R skip 0
+JIT20  K  n=5,5,5  C/R fill 1.00 [0.99-1.02] sec 0.99 | C/B fill 0.63 [0.63-0.64] sec 0.36 | lost B 12.40(13.79) R 0.99(1.04) C 1.00(1.03) | ovf med B 9666 R 683 C 687 | C skip 0/15 visits>0 0 R skip 0 | K by fillMs C/R 1.00 [0.99-1.01]
+JIT20  X  n=5,5,5  C/R fill 1.00 [0.99-1.01] sec 1.00 | C/B fill 0.98 [0.96-1.00] sec 1.09 | lost B 4.15(4.84) R 0.94(1.04) C 0.94(0.99) | ovf med B 2870 R 646 C 650 | C skip 0/15 visits>0 0 R skip 0
+rule terms all held: True [True, True, True, True, True, True, True, True, True, True, True, True]

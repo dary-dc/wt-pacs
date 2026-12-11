@@ -1,0 +1,11 @@
+Mutant of lab/cc-classify/src/lib.rs at claude/bbr-cubic-random 9f530ee2d, run 2026-12-11 by BBR-CUBIC-RANDOM-REVIEW:
+the line `        self.note_ack(now, sent, rtt.min());` deleted from `impl Controller for LossClassify::on_ack`
+(rtt_latest and min_rtt never set in a real connection, so met_no_queue() is false and the wrapper never skips).
+
+cargo test -q -p cc-classify                                   -> test result: ok. 7 passed; 0 failed   (SURVIVED)
+cargo test -q -p series-server --features lab-classify -- classify
+  transport::tuning::tests::cubic_classify_wraps_cubic_restart ... ok
+  tests::cubic_classify_parses_under_its_feature ... ok          (SURVIVED)
+Source restored after.
+
+lab/bbr-cubic-random/mutants.sh re-run on the same tree: unmutated pass, all six of its mutants killed (as mutants-1211.txt).

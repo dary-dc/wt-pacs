@@ -1,0 +1,2 @@
+cls.jsonl agree 325 disagree 1 [('loss', {'conn': 0, 'now_ns': 320589087983, 'sent_ns': 320506558094, 'rtt_latest_us': 81334, 'srtt_us': 77126, 'min_rtt_us': 40558, 'persistent': False, 'lost_bytes': 1452, 'window_before': 153472, 'window_after': 153472})]
+arms.jsonl agree 439 disagree 0 []

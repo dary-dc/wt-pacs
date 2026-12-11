@@ -1,0 +1,8 @@
+drop kinds {'loss': 1708, 'overflow': 27671}
+cell    cc              events unmatched  cong C->R   rand R->C
+deep18  cubic-classify      18         0    18    0      0    0 (0%)
+deep18  cubic-restart       18         0    18    0      0    0 (0%)
+j20     cubic-classify      22         0    22    0      0    0 (0%)
+j20     cubic-restart       21         0    21    0      0    0 (0%)
+loss    cubic-classify     286         0     2    0    284   46 (16%)
+loss    cubic-restart      128         0     8    0    120   13 (11%)
