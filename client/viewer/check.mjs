@@ -366,6 +366,37 @@ async function barOnPhones(name, url) {
 }
 
 /**
+ * The *Data usage* setting on a phone-sized page: it lists the four presets with the window chosen, a choice reopens the
+ * page under it (on demand: the status line says so), the browser keeps it for the next open, and a link's `?preset=` wins over it.
+ */
+async function dataUsage(name, url) {
+  const playwright = createRequire(import.meta.url)("playwright");
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const tab = await (await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })).newPage();
+    const opened = (page) => tab.waitForFunction(() => /^frame \d+ of \d+/.test(document.getElementById("status").textContent), null, { timeout: 30000 }).then(() => tab.evaluate(() => ({
+      options: [...document.querySelectorAll("#usage option")].map((o) => o.value), chosen: document.querySelector("#usage select").value,
+      status: document.getElementById("status").textContent, url: location.search,
+    })));
+    await tab.goto(url);
+    const first = await opened();
+    say(name, first.options.join() === "on-demand,window,read-ahead,whole-series" && first.chosen === "window", `the setting reads ${JSON.stringify(first)}`);
+    await tab.tap("#view", { position: { x: 180, y: 300 } });
+    await Promise.all([tab.waitForNavigation(), tab.selectOption("#usage select", "on-demand")]);
+    const chosen = await opened();
+    say(name, chosen.chosen === "on-demand" && / · on demand/.test(chosen.status), `on demand chosen, the page reads ${JSON.stringify(chosen)}`);
+    await tab.goto(url);
+    say(name, (await opened()).chosen === "on-demand", "the browser did not keep the choice for the next open");
+    const linked = new URL(url);
+    linked.searchParams.set("preset", "read-ahead");
+    await tab.goto(linked.href);
+    say(name, (await opened()).chosen === "read-ahead", "?preset= did not win over the kept choice");
+  } finally {
+    await browser.close();
+  }
+}
+
+/**
  * Full screen on a phone's width: `f` puts the whole page in it and the control follows, the slice and what was received
  * unchanged, Escape there the browser's and not the reset; leaving by the browser's own way is read as well; a browser
  * without the API shows no control.
@@ -581,6 +612,7 @@ if (process.argv.includes("--tabs")) {
     if (process.argv.includes("--phones")) {
       await barOnPhones(`${name} (${codec})`, url);
       await fullScreen(`${name} (${codec})`, url);
+      await dataUsage(`${name} (${codec}), the data usage setting`, url);
     }
   }
   if (runs.length === 2) {
