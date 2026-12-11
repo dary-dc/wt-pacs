@@ -1,1 +1,1 @@
-{"check": "h3", "cells": ["C3"], "rounds": 17, "run": 2}
+{"series": "dbts_b1", "arms": ["ts"], "cell": "O", "minutes": 45, "run": 1}
