@@ -85,6 +85,33 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **What each link allows** (2026-12-11, LINK-CEILING, `claude/link-ceiling`, theory, nothing run; LINK-CEILING-REVIEW's
+  blocker B1 fixed by LINK-CEILING-FIX; LINK-CEILING-FIX-REVIEW, 12-11: B1 closed, no blocker, one minor on BBR's paced start):
+  [`../transport/link-ceiling.md`](../transport/link-ceiling.md) puts the link's and a real sender's floor beside the
+  ledger's medians (`lab/link-ceiling/floor.py`), each column against its own controller's initial window (before ranked
+  streams Cubic's 12 000 B, after them BBR's 240 000 B). After ranked streams the `dbts_b1` jumps sit within the container's
+  decode; the largest gaps left are an exact frame asked while the view's bytes flow (1.3-1.7 s, ×2.3-2.8 under the window,
+  ×2.2-4.8 under read-ahead, the shared queue) and large frames on LOSS and LONG (up to 2 s, decode share unknown). W's fresh
+  session for a small ask (~320 ms) and the TCP ways after a silence (×2.1-2.4) were measured on the release before ranked
+  streams; under `bbr` the fresh session's new-window term is 0 (theory). The grid of host profiles, per controller, waits
+  for H2-ARM-RUN. *Corrected 2026-12-11 (LINK-CEILING-FIX)*: this line said "an exact frame asked during the window's fill
+  (1.2-1.6 s, ×2.1-2.6, the shared queue), ... W's fresh session for a small ask (~320 ms) and the TCP ways after a silence
+  (×2.1-2.4)" as gaps left after ranked streams, against Cubic's window.
+* **The whole-series fill's gap, split** (2026-12-11, FILL-GAP-SPLIT, `claude/link-ceiling`, theory and the ledger's rows,
+  nothing run; FILL-GAP-SPLIT-REVIEW, 12-11: one blocker, B1, "nothing is left unexplained" holds by construction and the page's model
+  leaves 22-600 ms of W; M1, TCP-WAYS-RUN's W left out; FILL-GAP-SPLIT-FIX, 12-11: both corrected in place, m1-m4 taken; FILL-GAP-SPLIT-FIX-REVIEW, 12-11: both closed, no blocker, three minors in its status file):
+  [`../transport/link-ceiling.md`](../transport/link-ceiling.md) §7 and `lab/link-ceiling/fill_gap.py`.
+  W's 1.4-1.6 s over its floor (four runs) is the headers (93-183 ms), the slow start from 12 000 B (585-1 078 ms, theory)
+  and a residual of 338-665 ms, 5-10 % of the fill (**derived** by subtraction, so nothing "left unexplained" is shown). The
+  model, the one independent reading, leaves 22-600 ms of W unexplained at 0.25-1 BDP and puts the residual in the exit's
+  repair, 0-226 ms below the cap: its cause is not pinned. Both quinn and nginx run Cubic at 0.7 with no HyStart (read in
+  their source; nginx cuts the bytes in flight). *Corrected 2026-12-11 (FILL-GAP-SPLIT-FIX)*: this said "C2r's ~1.2-1.5 s
+  over its floor is the headers (93-183 ms) and the slow start from 12 000 B (585-662 ms). The rest, ~0.6-0.7 s, is a
+  loss-based Cubic running at ~0.9 of the cap after its start: W's post-start rate (46.7-47.4 Mbit/s, derived) equals one
+  Linux TCP flow's steady rate (46.85, HOST-CEILING). [...] Nothing is left unexplained within the cap's ±50 ms." Under the
+  release's `bbr` (theory)
+  the start falls to ~125-150 ms and the rest is not measured: H2-ARM-RUN has no bare-path fill yet. What decides it: C2r,
+  `bbr` against `cubic-restart`, with `stats` on.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
