@@ -1,0 +1,46 @@
+session 279: first row 1796968264808 (t_ms 1000), last 1796968891448 closed=True
+  first row: cwnd 7447 B, lost 5 of 57 packets
+  total: 22945215 B in 627.6 s, lost 1095 of 15822 (6.9 %), congestion events 923 (5.8 % of packets), median cwnd 7672 B, black holes 0, mtu 1452
+     1-  61 s   40.6 kB/s  lost 110/1692  events 89  cwnd 4279-12934 B  rtt 161-189 ms
+    61- 121 s   39.0 kB/s  lost 102/1620  events 89  cwnd 4168-13678 B  rtt 161-192 ms
+   121- 182 s   36.2 kB/s  lost 113/1502  events 95  cwnd 4109-12111 B  rtt 160-187 ms
+   182- 242 s   36.8 kB/s  lost 113/1534  events 90  cwnd 3705-12741 B  rtt 162-190 ms
+   242- 302 s   37.2 kB/s  lost 113/1543  events 98  cwnd 3895-14033 B  rtt 160-191 ms
+   302- 362 s   34.2 kB/s  lost 113/1423  events 95  cwnd 4225-11318 B  rtt 161-200 ms
+   362- 423 s   40.2 kB/s  lost 100/1672  events 89  cwnd 4893-12977 B  rtt 159-192 ms
+   423- 483 s   39.4 kB/s  lost 112/1636  events 92  cwnd 4290-12361 B  rtt 161-185 ms
+   483- 543 s   40.9 kB/s  lost 115/1696  events 96  cwnd 4094-12272 B  rtt 161-182 ms
+   543- 603 s   34.7 kB/s  lost 99/1443  events 86  cwnd 4076-12688 B  rtt 161-182 ms
+   603- 627 s    0.2 kB/s  lost 0/4  events 0  cwnd 8585-8585 B  rtt 175-175 ms
+session 334: first row 1796969789148 (t_ms 1040), last 1796970415749 closed=True
+  first row: cwnd 6967 B, lost 6 of 40 packets
+  total: 22931952 B in 627.6 s, lost 1090 of 15807 (6.9 %), congestion events 946 (6.0 % of packets), median cwnd 7571 B, black holes 0, mtu 1452
+     1-  61 s   40.1 kB/s  lost 112/1662  events 101  cwnd 4131-12795 B  rtt 160-187 ms
+    61- 121 s   37.3 kB/s  lost 113/1551  events 93  cwnd 4155-13073 B  rtt 160-186 ms
+   121- 181 s   36.5 kB/s  lost 108/1515  events 94  cwnd 4105-12401 B  rtt 159-186 ms
+   181- 242 s   38.4 kB/s  lost 102/1594  events 90  cwnd 4086-14081 B  rtt 161-189 ms
+   242- 302 s   41.3 kB/s  lost 103/1713  events 90  cwnd 4122-14451 B  rtt 160-189 ms
+   302- 362 s   37.5 kB/s  lost 120/1558  events 100  cwnd 4161-12148 B  rtt 162-184 ms
+   362- 422 s   37.4 kB/s  lost 106/1552  events 94  cwnd 4103-11037 B  rtt 161-183 ms
+   422- 483 s   38.8 kB/s  lost 116/1610  events 100  cwnd 4362-13087 B  rtt 160-186 ms
+   483- 543 s   40.0 kB/s  lost 109/1665  events 95  cwnd 4589-16835 B  rtt 160-186 ms
+   543- 603 s   32.3 kB/s  lost 95/1343  events 86  cwnd 4094-11585 B  rtt 163-185 ms
+   603- 627 s    0.2 kB/s  lost 0/4  events 0  cwnd 9765-9765 B  rtt 165-165 ms
+other sessions of jobs c1-c6 that sent over 30 MB: 129; their median cwnd's median 1875926 B, loss 0.2-24.3 %, rtt min 157-198 ms
+every host job with server rows: sessions that sent, and those with median cwnd < 30 kB over > 30 s
+  20261209-0923-iw-real-u: 10 sessions, crawling []
+  20261209-1410-ccp-p: 17 sessions, crawling []
+  20261210-1746-outage-b2: 46 sessions, crawling []
+  20261210-1916-outage-a4: 3 sessions, crawling []
+  20261211-0438-hol-b: 89 sessions, crawling []
+  20261211-0504-hol-c1: 45 sessions, crawling []
+  20261211-0505-hol-c2: 34 sessions, crawling []
+  20261211-0506-hol-c3: 37 sessions, crawling [279]
+  20261211-0507-hol-c4: 19 sessions, crawling [334]
+  20261211-0508-hol-c5: 1 sessions, crawling []
+  20261211-0509-hol-c6: 1 sessions, crawling [334]
+  20261212-0235-b3-clean: 14 sessions, crawling []
+  20261212-0303-b3-loss: 13 sessions, crawling []
+  20261212-0329-b3-burst: 10 sessions, crawling []
+  20261212-0357-b3-deep: 8 sessions, crawling []
+  20261212-0424-b3-policer: 3 sessions, crawling []
