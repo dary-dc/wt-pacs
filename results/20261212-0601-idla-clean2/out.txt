@@ -1,0 +1,9 @@
+block 0 at 0: held
+block 1 at 1: held
+block 2 at 1: held
+block 3 at 0: held
+block 4 at 0: held
+block 5 at 1: held
+block 6 at 1: held
+block 7 at 0: held
+block 8 at 0: held
