@@ -67,6 +67,7 @@ const firstOf = (tab) => tab.evaluate(async () => {
   const at = await new Promise((r) => requestAnimationFrame((t) => r(performance.timeOrigin + t)));
   return { firstRafMs: at - p.issuedAt, errors: p.errors.map(String) };
 });
+/** The clip in: every frame held (O) or appended (E), or for U the video buffered whole, which Chromium may never do while paused. */
 const clipIn = (tab, ms) => tab.waitForFunction(() => {
   const p = globalThis.__paths;
   const v = document.getElementById("element");
@@ -180,7 +181,7 @@ async function fixture(browser, cdp, arm, set, row) {
       throw e;
     });
     row.first = await firstOf(tab);
-    await clipIn(tab, 120000);
+    row.whole = await clipIn(tab, arm === "U" ? 30000 : 120000).then(() => true, (e) => (arm === "U" ? false : Promise.reject(e)));
     const u1 = await usage(cdp, web.pids);
     row.play = await play(tab, loopsOf(set));
     const u2 = await usage(cdp, web.pids);
@@ -202,7 +203,7 @@ async function fixture(browser, cdp, arm, set, row) {
     shape(true);
     const s0 = Date.now();
     await shaped.goto(url);
-    const filled = clipIn(shaped, 300000).then(() => Date.now() - s0, () => null);
+    const filled = clipIn(shaped, 90000).then(() => Date.now() - s0, () => null);
     await waitShown(shaped, 0, 120000);
     const first = await firstOf(shaped);
     const seek = await shaped.evaluate(async (far) => {
@@ -229,7 +230,7 @@ async function fixture(browser, cdp, arm, set, row) {
     await shaped.close();
   } finally {
     unshape();
-    web.stop();
+    await web.stop();
   }
 }
 

@@ -41,7 +41,20 @@ export async function serveWeb(studies, lossy, exact, { entrypoint = (s) => s } 
   chmodSync(work, 0o755);
   const tls = ["--cert-pem", "server/dev-cert/cert.pem", "--key-pem", "server/dev-cert/key.pem"];
   const pair = [[4433, lossy], [4434, exact]].map(([port, id]) =>
-    spawn(path.join(ROOT, "target/release/series-server"), ["--port", String(port), "--series", path.join(studies, `${id}.sbnd`), ...tls], { cwd: ROOT, stdio: "ignore" }));
+    spawn(path.join(ROOT, "target/release/series-server"), ["--port", String(port), "--series", path.join(studies, `${id}.sbnd`), ...tls], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] }));
+  const gone = pair.map((p) => new Promise((r) => p.once("exit", r)));
+  // Each serves once it names its URL; one that exits first could not bind its port.
+  await Promise.all(pair.map((p) => new Promise((resolve, reject) => {
+    let said = "";
+    p.stdout.on("data", (d) => ((said += d), /wt_url=/.test(said) && resolve()));
+    let err = "";
+    p.stderr.on("data", (d) => (err = (err + d).slice(-300)));
+    p.once("exit", (c) => reject(new Error(`series-server exited ${c} before serving: ${err}`)));
+  }))).catch(async (e) => {
+    pair.forEach((p) => p.kill());
+    await Promise.all(gone);
+    throw e;
+  });
   const web = webRoot(work);
   const tlsDir = path.join(work, "tls");
   mkdirSync(tlsDir);
@@ -67,10 +80,12 @@ export async function serveWeb(studies, lossy, exact, { entrypoint = (s) => s } 
     pids: { "series-server": pair.map((p) => p.pid), nginx },
     log: () => run("docker", ["logs", NAME], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }),
     config: () => run("docker", ["exec", NAME, "nginx", "-T"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
+    /** Resolves once the pair has exited, its ports free. */
     stop() {
       pair.forEach((p) => p.kill());
       execFileSync("docker", ["rm", "-f", NAME], { stdio: "ignore" });
       rmSync(work, { recursive: true, force: true });
+      return Promise.all(gone);
     },
   };
 }
