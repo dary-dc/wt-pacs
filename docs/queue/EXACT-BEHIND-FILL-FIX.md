@@ -1,7 +1,19 @@
-state: started
+state: done
 started: 2026-12-12 15:00 UTC
-heartbeat: 2026-12-12 15:00 UTC
+heartbeat: 2026-12-12 15:04 UTC
 by: Bh6SWZ6F
-outputs: (none yet)
+outputs: claude/exact-behind-fill d2a20fd17, fd7234303 (docs/design/exact-behind-fill.md corrected in place; docs/lines/client.md), on PR 524 (already open, draft); nothing built or run
 ## Resume
-2026-12-12 15:00 UTC: claimed. Next: read docs/queue/EXACT-BEHIND-FILL-REVIEW.md and the page docs/design/exact-behind-fill.md on claude/exact-behind-fill; correct B1, M1, m1-m3, n1 in place.
+2026-12-12 15:04 UTC: **done.** Docs only. scripts/check_links.py green on fd7234303 (412 files, 0 unresolved; three unresolved paths on the page, one from before the fix, pinned to their commits). The gate was not run: docs only, and this container lacks its client prerequisites (wasm-pack, as SLOW-LOAD-CAUSE found). Nothing to resume; EXACT-BEHIND-FILL-FIX-REVIEW is next.
+## Result
+
+Fixtures and limits: a reading fix, nothing run. Code read at `ec48c80dd` (the page's base); quinn 0.11.11 and quinn-proto 0.11.19 sources fetched from crates.io on 12-12 (the versions in `Cargo.lock`); RFC 9000 and the W3C WebTransport Editor's Draft of 4 December 2026 fetched on 12-12, quotes checked word for word. The page's own fixtures stand (`dbts_b1` / `dbts_b1-q8-g8`, headless Chromium, one 4-vCPU container, the relay, no phone).
+
+* **B1** (*read*): `end_stream` ends a fill at the next frame boundary and resets nothing; `write_frame` returns once quinn buffered the frame, and each frame's stream is finished right after (`link.rs:139`). §2 says so, P's row is corrected ("its frames on the wire are dropped" was wrong), the STOP_SENDING line in §Considered is retracted in place. New option **R**, reset the fill's streams, sourced (RFC 9000 §3.5, §19.4; quinn's `reset` doc; the W3C cancel row). Found while sourcing it (*read*): quinn-proto only records a STOP_SENDING and resets a stream only on the application's `reset` or the drop of an unfinished stream, so a client cancel alone resets none of the product's finished fill streams; and a STOP_SENDING landing mid-write errors `write_frame`, which leaves `serve` and ends the session (`server.rs:510`). R is therefore a server change. `ask-during-a-fill.md` cited for B ("the ask's gain is the window's", its fill cost +13 to +108 ms). §4 re-weighed (*derived*: 1.9 MB drain ~0.84 s, a full 10 MB window ~4.4 s at 18 Mbit/s); §5 adds the arm P with R.
+* **M1**: C's +28 to +61 % was measured under Cubic (`lab/exact-race/README.md` at `6941f78f6`); the release runs BBR since 12-11; said in C's row and §5, C now left for the structural reason only; a BBR re-run named as owed.
+* **m1**: B's code is the flag moved out of `lab_levers.rs` (the default build refuses it; `server/scripts/check_telemetry_absent.sh`).
+* **m2**: under read-ahead P pauses both parts, P′ the keep part only; P′ added as an arm in the read-ahead cells.
+* **m3**: the interval named (round-paired Δ, median, 95 % bootstrap over rounds, as EXACT-LEVERS' `summary.mjs`; beyond = excludes zero); the per-cell predictions left to the protocol row by rule 2, said so.
+* **n1**: S2's sentence quoted whole as about paths in one connection; two controllers sourced from §7.2's "every connection" and quinn-proto's `connection/paths.rs`.
+
+**For the owner, in plain words**: the review was right. Pausing the background download when you press *Lossless* does not stop the bytes the server has already handed to its network library. That was about 1.9 MB in the lab's own run, and could be up to 10 MB. Those still go out and still slow the lossless picture. The page now says so and adds the fix the first draft dismissed by mistake: the server throws away those queued bytes at the pause (a "reset" of the download's streams). Doing that needs a small server change, because today the server finishes each stream as soon as it is queued, and a client-side cancel alone would reset nothing. The proposed measurement now times the pause alone, the pause with the reset, and the pause with a smaller send buffer, all against today's release. The note that "one connection for both" was slower on lossy links is now qualified: that was measured under the old congestion control, so it may not hold today.
