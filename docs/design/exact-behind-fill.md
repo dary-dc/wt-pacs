@@ -26,7 +26,7 @@ the view server gives a stream reaches the other connection: priority is per con
 
 ## 1 · What was measured
 
-* **The wait** (measured, LINK-CEILING, `claude/link-ceiling` `docs/transport/link-ceiling.md` §3 item 1, as corrected by
+* **The wait** (measured, LINK-CEILING, `claude/link-ceiling:docs/transport/link-ceiling.md` (`708615b98`) §3 item 1, as corrected by
   LINK-CEILING-FIX): an exact frame asked while the window's fill runs waits **1.3-1.7 s** more than its floor, **×2.3-2.8**
   of it on LOSS and DEEP18 (2 624 and 2 318 ms against 931 and 1 001); the same ask with no fill running is ×1.3-1.45.
   Under read-ahead, ×2.2-4.8 on every form. *The brief quotes LINK-CEILING's first figures, 1.2-1.6 s and ×2.1-2.6, which
@@ -67,7 +67,7 @@ has buffered the frame (`link.rs:217`), so the planner runs frames ahead of the 
 stream is finished right after (`link.rs:139`). Those bytes still go out on the view's connection after a pause, beside the
 exact frame: cause 2 lasts while they drain. How much that is was measured twice: EXACT-LEVERS' own correction, about
 1.9 MB of a jump's four asks "already on the wire when the press comes; the pause stops the asks after them, not them"
-(`claude/exact-levers` `lab/exact-levers/README.md`, 12-04), and 5.1 MB written ahead under the window lever's arm
+(`claude/exact-levers:lab/exact-levers/README.md` at `2e5918039`, 12-04), and 5.1 MB written ahead under the window lever's arm
 ([`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md), TW). That page's verdict is this
 cause measured on one connection: "the ask's wait is B, and every gain came from shrinking it", B being "the fill's bytes
 already handed to quinn"; its TW arm, the send window alone, "has QW's asks within ±0.04, so **the ask's gain is the
@@ -134,7 +134,7 @@ to the owner as a trade-off if the arms below leave the press slow. S and H are 
   read-ahead cells the same way. *The interval (m3)*: each arm's Δ against the release of the same round, cell and press,
   round-paired; its median and 95 % bootstrap interval over rounds, as EXACT-LEVERS' `summary.mjs`; "beyond its interval"
   means the interval excludes zero. **The per-cell predictions are not written here**: they are the protocol row's, written
-  by a session that will not run it (the measurement rule, `docs/queue-2026-11-24.md` §Standing rules, rule 2).
+  by a session that will not run it (the measurement rule, `claude/work-ledger:docs/queue-2026-11-24.md` §Standing rules, rule 2).
 * **Fixtures and limits to name**: `dbts_b1` with its view `dbts_b1-q8-g8`; headless Chromium, software decode, one 4-vCPU
   container; no phone, no radio (the relay's one queue is the model of a phone's radio queue, theory); the host's ~53 Mbit/s
   ceiling.
