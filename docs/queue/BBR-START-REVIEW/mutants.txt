@@ -1,0 +1,13 @@
+BBR-START-REVIEW's own mutants, written without reading BBR-START's mutant diffs; each applied alone, then reverted.
+--- lab/bbr-filter/verdict.py at claude/bbr-start 6ccd334cd, python3 -m unittest verdict_test (20 tests)
+R1 step 1's reproduction gate at one cost (< 2 -> < 1): FAILED (failures=1)
+R2 step 1's reproduction gate at three costs (< 2 -> < 3): FAILED (failures=1)
+R3 step 2 recovers despite a cost against AB (drop "and not worse"): FAILED (failures=1)
+R4 step 2 recovers only on more than half (>= -> >): OK  (survives; this run's 9 of 10 is far from the boundary)
+R5 fewer blown on one form enough (all -> any): FAILED (failures=1)
+R6 refuted under two helps (not any -> sum < 2): FAILED (failures=1)
+R7 the hold check at 1.0x (1.2 -> 1.0): FAILED (failures=1)
+R8 AH's banner with any rounds (=10 dropped): OK  (survives; the banners on record carry =10)
+--- patched quinn-proto 0.11.19 (scripts/patch_crate.sh quinn-proto), cargo test --lib congestion::bbr (14 tests)
+C1 the start replaces the estimate (bw.max(nominal) -> nominal): ok. 14 passed  (survives)
+C2 the nominal bandwidth over twice the min RTT: FAILED. 13 passed; 1 failed
