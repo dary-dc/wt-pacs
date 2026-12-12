@@ -1,0 +1,7 @@
+AB POL10 n=7 P median 1580 ms [1537, 1561, 1575, 1580, 1598, 1613, 1856]; policed share 0.58; overflow share 0.00; datagrams per sendmsg 4.9
+AB SH10 n=7 P median 1018 ms [998, 1005, 1006, 1018, 1020, 1034, 1337]; policed share 0.00; overflow share 0.22; datagrams per sendmsg 7.0
+R POL10 n=7 P median 1533 ms [1382, 1422, 1531, 1533, 1546, 1556, 1566]; policed share 0.20; overflow share 0.00; datagrams per sendmsg 4.9
+R SH10 n=7 P median 1370 ms [1337, 1350, 1362, 1370, 1373, 1388, 1405]; policed share 0.00; overflow share 0.24; datagrams per sendmsg 5.0
+AB POL10/SH10 x1.55; reproduced (x4 and every POL10 above the slowest SH10): False
+R POL10/SH10 x1.12; reproduced (x4 and every POL10 above the slowest SH10): False
+rows 28 first 2026-12-12T14:17:24.120Z last 2026-12-12T14:18:16.460Z

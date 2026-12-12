@@ -1,0 +1,30 @@
+POLICER-CAUSE-REVIEW: tbf's byte limit against UDP GSO sends (measured 2026-12-12 14:5x UTC)
+
+Where: this review's container, kernel 6.18.44, two network namespaces joined by a veth (pa -> pb), iproute2 6.1.
+The qdisc: H2-ARM-EXT's `policer-10` tbf (lab/host/egress-profile on claude/h2-arm-build 12c6a0093) as root of pa's veth:
+  tc qdisc add dev va root handle 7a73: tbf rate 10mbit burst 32kb limit 3kb
+Limit: this kernel has no netem module ("Specified qdisc kind is unknown"), so the tbf is root, not netem's child as on the
+host; netem segments a GSO skb only when it corrupts it (sch_netem.c v6.18, netem_enqueue: "if (q->corrupt && ...) { if
+(skb_is_gso(skb)) { skb = netem_segment(...)"), and the profile sets no corruption: theory that the host's tbf sees the
+same whole sends.
+Sender: tbf_gso_send.py; receiver: tbf_gso_recv.py. Each trial sends every arm once, order reversed on odd trials, 0.2 s
+apart (the 32 kB bucket refills in 26 ms at 10 Mbit/s: full before every send).
+
+Run 1, 20 trials, 1 200 B datagrams (`ip netns exec pa python3 -I tbf_gso_send.py 20`):
+  G24  one sendmsg, UDP_SEGMENT 1200, 24 datagrams (28 800 B)   received 0 of 480   (every send dropped whole)
+  G3   one sendmsg, 3 datagrams (3 600 B)                         received 0 of 60
+  G2   one sendmsg, 2 datagrams (2 400 B)                         received 40 of 40
+  S24  24 sendmsg back to back, one datagram each                received 480 of 480
+  tc -s: Sent 645882 bytes 521 pkt (dropped 40, overlimits 0)  -- 40 drops counted for 540 datagrams lost
+
+Run 2, 20 trials, 1 452 B datagrams (`ip netns exec pa python3 -I tbf_gso_send.py 20 1452`):
+  L24  one sendmsg, 24 datagrams (34 848 B, above the bucket)    received 40 of 480  (2 a send: tbf_segment, then the 3 kB fifo)
+  T24  24 sendmsg, one datagram each                             received 480 of 480
+  tc -s: Sent 776922 bytes 521 pkt (dropped 440, overlimits 80)
+
+Mechanism (sources, net/sched in Linux v6.18): tbf_enqueue: "if (qdisc_pkt_len(skb) > q->max_size) { if (skb_is_gso(skb) &&
+skb_gso_validate_mac_len(skb, q->max_size)) return tbf_segment(skb, sch, to_free); return qdisc_drop(skb, sch, to_free); }
+ret = qdisc_enqueue(skb, q->qdisc, to_free);"; the child is "fifo_create_dflt(sch, &bfifo_qdisc_ops, qopt->limit, ...)";
+bfifo_enqueue: "if (likely(sch->qstats.backlog + qdisc_pkt_len(skb) <= READ_ONCE(sch->limit))) return
+qdisc_enqueue_tail(skb, sch);" else drop. A UDP GSO send is one skb until the device: its whole length is tested against the
+3 kB limit, whatever the bucket holds.
