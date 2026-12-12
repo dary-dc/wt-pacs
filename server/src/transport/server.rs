@@ -764,7 +764,14 @@ mod tests {
         F: FnOnce(wtransport::Connection) -> Fut,
         Fut: Future<Output = ()>,
     {
-        let fx = Fixture::new(4);
+        one_session_of(Fixture::new(4), tuning, client).await
+    }
+
+    async fn one_session_of<F, Fut>(fx: Fixture, tuning: TransportTuning, client: F) -> Result<()>
+    where
+        F: FnOnce(wtransport::Connection) -> Fut,
+        Fut: Future<Output = ()>,
+    {
         let sessions = plain_sessions(&fx.series);
         let config = ServeConfig { tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
@@ -845,6 +852,61 @@ mod tests {
         })
         .await;
         assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
+    }
+
+    /// **A stop on a frame's stream mid-write declines that frame alone.** Frame 0 outgrows the
+    /// client's stream window, so the server is still writing it when the client stops it: the fill
+    /// goes on to frames 1 and 2, frame 0 asked again comes whole, and the close is a goodbye.
+    /// `docs/WIRE.md` §FoD messages.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_stop_mid_write_skips_that_frame_and_the_session_serves_on() {
+        let mut fx = Fixture::new(1);
+        let big = vec![7u8; 8 << 20];
+        let (one, two) = (pattern(1), pattern(2));
+        fx.series = fx.dir.join("big.sbnd");
+        series_bundle::write_bundle(&fx.series, br#"{"frameCount":3}"#, &[&big[..], &one[..], &two[..]])
+            .expect("write series");
+        let ended = one_session_of(fx, TransportTuning::default(), |connection| async move {
+            let (mut control, _recv) = open_control(&connection).await;
+            let fill = FodMsg::StreamFrames { from: Some(0), to: Some(2) };
+            control.write_all(&fod::encode_fod_msg(&fill).unwrap()).await.expect("fill");
+            let mut media = connection.accept_uni().await.expect("accept frame 0's uni");
+            let mut head = [0u8; 8];
+            read_exact(&mut media, &mut head).await;
+            assert_eq!(u32::from_be_bytes(head[4..].try_into().unwrap()), 0);
+            media.quic_stream_mut().stop(0u32.into()).expect("stop frame 0");
+            let mut frames = Frames(connection.clone());
+            let after = tokio::time::timeout(Duration::from_secs(10), frames.whole(2)).await;
+            assert_eq!(after.expect("the fill did not go on past the stopped frame"), vec![1, 2]);
+            let ask = FodMsg::RequestFrame { frame: 0 };
+            control.write_all(&fod::encode_fod_msg(&ask).unwrap()).await.expect("ask");
+            let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), frames.next())
+                .await
+                .expect("the ask after a stopped frame was not served");
+            assert_eq!((idx, codestream.len()), (0, big.len()));
+            connection.close(0u32.into(), b"done");
+        })
+        .await;
+        assert!(ended.is_ok(), "a stop mid-write ended the session as {ended:?}");
+    }
+
+    /// **A stop on the control stream is still a goodbye.** The refusal the server writes there
+    /// fails as stopped and ends the session at INFO, with no close from the client.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_stop_on_the_control_stream_ends_the_session_cleanly() {
+        let ended = one_session(TransportTuning::default(), |connection| async move {
+            let (mut control, mut recv) = open_control(&connection).await;
+            recv.quic_stream_mut().stop(0u32.into()).expect("stop control");
+            let out_of_range = FodMsg::RequestFrame { frame: 99 };
+            control.write_all(&fod::encode_fod_msg(&out_of_range).unwrap()).await.expect("ask");
+            // Held open until the session ends: dropping it would finish it, a goodbye of its own.
+            tokio::time::timeout(Duration::from_secs(5), connection.closed())
+                .await
+                .expect("a stop on the control stream did not end the session");
+            drop((control, recv));
+        })
+        .await;
+        assert!(ended.is_ok(), "a stop on the control stream ended the session as {ended:?}");
     }
 
     /// A message the server cannot read still ends the session in error, a goodbye or not.

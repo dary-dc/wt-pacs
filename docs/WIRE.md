@@ -22,15 +22,23 @@ each message is `[4B LE len][JSON]` — little-endian, unlike the envelope — t
 is 56 B, `stream_frames` with both ends at `u32::MAX`. *Corrected 2026-10-16:* the cap was 4 MiB.
 
 **A goodbye is not an error.** No client sends `end_session`: a session ends with the client closing
-it, stopping a stream the server is writing (`STOP_SENDING`, as dropping its receive half does), a FIN
-on the control stream between messages, or a WebSocket Close. Each is a normal end, logged
+it, a FIN on the control stream between messages, a stop on the control stream (`STOP_SENDING`, as
+dropping its receive half does), or a WebSocket Close. A client that leaves calls `close()`. Each is a normal end, logged
 `session closed by peer` at INFO, and a send it interrupts is part of it; a malformed message, a
 timeout or a protocol abort is a WARN. On QUIC the peer's close is read from quinn's close reason, the
 peer's application close or wtransport's local close answering its `CLOSE_WEBTRANSPORT_SESSION`, so
 an HTTP/3 violation by the peer, which wtransport also answers with a local close, reads as one too.
-A stream stop is a goodbye whatever its code: the WASM client also stops the stream when it cannot
-decode an envelope, so a server framing bug shows on the client, as frames failed with "the media
-stream ended", and not in the server's log; the client drops the decode error's own text. Over a
+**A stop on a media stream ends that stream only**, whatever its code, as QUIC scopes the frame: "STOP_SENDING
+requests that a peer cease transmission on a stream", its Stream ID field "carrying the stream ID of the
+stream being ignored" (RFC 9000 §19.5). The server drops the rest of that frame, counts it served (a fill
+goes on past it), and serves the session on; a client that still wants the frame asks again. A client
+stops a media stream when it cannot read an envelope there: it fails that frame with the reason (`invalid
+frame length N`, or truncated), cancels the stream's reader, and stays connected, the TypeScript and WASM
+clients alike. So a server framing bug shows on the client, as that frame failed, and not in the server's
+log, where the stop is a DEBUG line. *Corrected 2026-12-12, a wire change (the owner's call):* "A stream
+stop is a goodbye whatever its code", on any stream, so the WASM client's stop on an envelope it could not
+decode ended its session as a side effect, while the TypeScript client stopped nothing and stayed. A page
+loaded before the change still holds a session its stop used to end, until the page closes it. Over a
 WebSocket the Close excuses only a failure on the socket: a read from disk that fails is a WARN even
 when the client's Close, or its echo of the server's, arrives first. *Corrected 2026-10-03:* every
 ordinary session used to end as a WARN, and skipped the per-frame grace below. *Corrected
@@ -80,7 +88,7 @@ The coded frame is the bundle's entry as stored, whatever its codec: an HTJ2K co
 Every frame is length-prefixed in every stream mode. `common/frame-envelope` is the one definition:
 the server streams its `frame_head` before the codestream, clients `unwrap`, and
 `the_head_is_the_envelope_length_then_the_index_big_endian` pins the bytes. A frame is
-identified by its index, never by the stream it came on. Clients stop reading a stream whose
+identified by its index, never by the stream it came on. Clients fail the frame and stop a stream whose
 `envelope_len` is under 4 or over 64 MiB (`MAX_FRAME_LEN`, checked by the crate's `envelope_len` in the
 Rust clients and the harness; `wire.ts` holds the TypeScript copy), and a series holding a larger frame
 fails to open ([`FIXTURES.md`](FIXTURES.md#sbnd-series-bundle)). Clients name a frame whose stream ends

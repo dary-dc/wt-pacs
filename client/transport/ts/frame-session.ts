@@ -193,15 +193,20 @@ export abstract class FrameSession {
       }
     };
     let next: (() => Promise<Envelope | null>) | null = null;
+    let cancel = () => Promise.resolve();
     if (this.readMin) {
       // A stream that is not a byte stream has no BYOB reader: it is read the default way.
       const reader = byobReader(stream);
-      if (reader) next = () => readEnvelopeInto(reader, this.wire, this.readMin, onRead, onHead);
+      if (reader) {
+        next = () => readEnvelopeInto(reader, this.wire, this.readMin, onRead, onHead);
+        cancel = () => reader.cancel();
+      }
     }
     if (!next) {
       const reader = stream.getReader();
       const buf = new ByteAccumulator(onRead);
       next = () => readEnvelope(reader, buf, this.wire, onHead);
+      cancel = () => reader.cancel();
     }
     try {
       for (;;) {
@@ -218,6 +223,8 @@ export abstract class FrameSession {
     } catch {
       /* stream ended */
     }
+    // The stop on a stream left unread, so the server drops its rest; the session goes on. docs/WIRE.md#fod-messages
+    await cancel().catch(() => {});
   }
 
   /** `onHead` runs once the frame's envelope head is read, before its body. */
@@ -322,9 +329,9 @@ async function readEnvelope(
 ): Promise<Envelope | null> {
   if (!(await fillTo(reader, buf, 4))) return null;
   const len = be32(buf.take(4));
-  if (len < 4 || len > MAX_FRAME_LEN) throw new Error(`invalid frame length ${len}`);
   if (!(await fillTo(reader, buf, 4))) return { ok: false, index: -1, lost: "truncated before its index" };
   const index = be32(buf.take(4));
+  if (len < 4 || len > MAX_FRAME_LEN) return { ok: false, index, lost: `invalid frame length ${len}` };
   onHead(index);
   if (!(await fillTo(reader, buf, len - 4))) return { ok: false, index, lost: `truncated: ${buf.length} of ${len - 4} bytes` };
   return { ok: true, index, codestream: buf.take(len - 4, wire.take(len - 4)) };
@@ -333,6 +340,7 @@ async function readEnvelope(
 /** A BYOB reader with `read(view, { min })`, which this TypeScript's DOM library does not have yet. */
 type MinReader = {
   read(view: Uint8Array, opts: { min: number }): Promise<{ value?: Uint8Array; done: boolean }>;
+  cancel(): Promise<void>;
 };
 
 function byobReader(stream: ReadableStream<Uint8Array>): MinReader | null {
@@ -355,8 +363,8 @@ async function readEnvelopeInto(
   if (head.filled === 0) return null;
   if (head.filled < 8) return { ok: false, index: -1, lost: "truncated before its index" };
   const len = be32(head.bytes);
-  if (len < 4 || len > MAX_FRAME_LEN) throw new Error(`invalid frame length ${len}`);
   const index = be32(head.bytes.subarray(4));
+  if (len < 4 || len > MAX_FRAME_LEN) return { ok: false, index, lost: `invalid frame length ${len}` };
   onHead(index);
   const body = await readInto(reader, wire.take(len - 4), min, onRead);
   if (body.filled < len - 4) return { ok: false, index, lost: `truncated: ${body.filled} of ${len - 4} bytes` };

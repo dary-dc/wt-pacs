@@ -191,7 +191,9 @@ downloader's rig cannot reach: `onHeadRunsBeforeTheBody` (an asked frame's `onHe
 `aDialThatNeverSettlesIsClosedAtItsDeadline` (rejected at `dialMs` as a `DialTimeoutError`, the dial closed),
 `anOpeningFillRidesTheUrl` (`?ask=fill:a-b`, armed, every frame to `onFrame`, nothing asked on control),
 `anEmptyHashDialsUnpinned` (no `serverCertificateHashes` without a hash, one with) and
-`mediaReadsCountsTheMediaReads` (a read per media chunk). They were the TypeScript unit tests' until row 265;
+`mediaReadsCountsTheMediaReads` (a read per media chunk), and
+`anUnreadableEnvelopeStopsItsStreamAlone` (an envelope of length 2 fails its frame with `invalid frame length 2`, its
+stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable). They were the TypeScript unit tests' until row 265;
 `onHead` under `readMin` stays there.
 
 `ring.ts` adds, per session implementation: a buffer handed back is read into again, one still
@@ -333,6 +335,10 @@ whatever was behind the lost frame is gone too and a run-wide response is right;
 narrowed** by mode: nothing on the wire says which mode is in force, and a stream that ends
 mid-frame looks the same under all of them, so narrowing would need a wire field and a server
 change.
+
+An envelope whose length no client reads (under 4 or over 64 MiB) is failed the same way, as
+`invalid frame length N` for the index behind it, and both clients then cancel the stream's reader, which a browser sends as
+`STOP_SENDING`: the server drops that frame alone and the session serves on ([`WIRE.md`](WIRE.md) §FoD messages).
 
 The WASM client has it with the TypeScript reason string byte for byte. Its BYOB prototype is
 retired (code in history at `6e9c126`); [`decode/README.md`](decode/README.md) §The BYOB read path
