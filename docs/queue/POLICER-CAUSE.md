@@ -1,9 +1,14 @@
 state: started
 started: 2026-12-12 14:06 UTC
-heartbeat: 2026-12-12 14:13 UTC
+heartbeat: 2026-12-12 14:17 UTC
 by: 4Ab8wXbK
-outputs: claude/policer-cause 7ca57b7fd (from claude/release-v0 ec48c80dd)
+outputs: claude/policer-cause 2fbddcc81 (from claude/release-v0 ec48c80dd)
 ## Resume
+2026-12-12 14:17 UTC: rule amendment 1 (2fbddcc81, before any row): the measure is cell P (frame 0 shown; the 23.2 MB fill is too long under a
+collapse), 7 rounds. Rig built (server sha256 a9211b99..., banners in lab/policer-cause/banners-1212.txt). Smoke visit: POL10
+policed 1 581 packets, SH10 none; one MTU black hole in the POL10 session. **Step 1 running**: AB,R x POL10,SH10 x P, 7 rounds,
+OUT=/home/user/pc/lab/policer-cause/rows-step1.jsonl (run from /home/user/rs/client with run.mjs and link_impair.py copied into
+its lab/). Read with `python3 -I lab/policer-cause/read.py lab/policer-cause/rows-step1.jsonl`.
 2026-12-12 14:13 UTC: pushed claude/policer-cause 3bf4a786b (the relay's token-bucket policer `--police-kbit/--police-burst`, server->client,
 lab/policer-cause/policer_test.py, six mutants killed) and 7ca57b7fd (lab/policer-cause/rule.md: theory quoted from quinn-proto
 0.11.19, nginx 1.29.8, tc-tbf(8), RFC 9002; candidates C1-C6; **the rule, committed before any row**; run.mjs; stats.patch).
