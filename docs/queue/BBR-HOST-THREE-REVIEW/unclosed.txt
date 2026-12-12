@@ -1,0 +1,25 @@
+clean
+  B: closed blown 16/22; without a closing row 9 (blown already 8, lost so far [0.12, 1.05, 1.57, 1.93, 2.86, 2.94, 3.8, 4.15, 5.4] MB); all: blown 24 to 25 of 31
+  R: closed blown 13/19; without a closing row 9 (blown already 6, lost so far [0.06, 0.08, 0.08, 1.32, 1.49, 1.67, 1.7, 1.77, 2.34] MB); all: blown 19 to 22 of 28
+  C: closed blown 11/16; without a closing row 11 (blown already 9, lost so far [0.14, 0.56, 1.53, 1.54, 1.6, 1.86, 1.92, 2.0, 2.05, 2.05, 3.12] MB); all: blown 20 to 22 of 27
+  AR: closed blown 7/18; without a closing row 13 (blown already 3, lost so far [0.0, 0.0, 0.0, 0.0, 0.0, 0.15, 0.21, 0.26, 0.44, 0.62, 1.13, 2.33, 3.66] MB); all: blown 10 to 20 of 31
+loss
+  B: closed blown 17/20; without a closing row 9 (blown already 7, lost so far [0.02, 0.35, 1.49, 2.48, 3.34, 3.83, 3.87, 4.02, 4.46] MB); all: blown 24 to 26 of 29
+  R: closed blown 0/6; without a closing row 1 (blown already 0, lost so far [0.01] MB); all: blown 0 to 1 of 7
+  C: closed blown 0/21; without a closing row 7 (blown already 0, lost so far [0.0, 0.01, 0.01, 0.01, 0.01, 0.03, 0.05] MB); all: blown 0 to 7 of 28
+  AR: closed blown 6/22; without a closing row 8 (blown already 0, lost so far [0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.12, 0.16] MB); all: blown 6 to 14 of 30
+burst
+  B: closed blown 12/18; without a closing row 10 (blown already 6, lost so far [0.03, 0.06, 0.11, 0.42, 1.52, 1.55, 2.05, 3.15, 3.54, 5.67] MB); all: blown 18 to 22 of 28
+  R: closed blown 0/5; without a closing row 4 (blown already 0, lost so far [0.02, 0.03, 0.09, 0.1] MB); all: blown 0 to 4 of 9
+  C: closed blown 0/16; without a closing row 7 (blown already 0, lost so far [0.0, 0.02, 0.03, 0.03, 0.03, 0.04, 0.05] MB); all: blown 0 to 7 of 23
+  AR: closed blown 15/18; without a closing row 13 (blown already 3, lost so far [0.01, 0.02, 0.03, 0.05, 0.05, 0.07, 0.08, 0.51, 0.56, 0.83, 1.37, 2.13, 3.98] MB); all: blown 18 to 28 of 31
+deep
+  B: closed blown 8/13; without a closing row 6 (blown already 5, lost so far [0.22, 1.09, 1.25, 1.7, 3.01, 3.41] MB); all: blown 13 to 14 of 19
+  R: closed blown 10/14; without a closing row 7 (blown already 4, lost so far [0.0, 0.0, 0.0, 1.4, 1.44, 1.56, 1.67] MB); all: blown 14 to 17 of 21
+  C: closed blown 11/13; without a closing row 7 (blown already 4, lost so far [0.0, 0.0, 0.0, 1.41, 1.59, 1.72, 1.9] MB); all: blown 15 to 18 of 20
+  AR: closed blown 9/14; without a closing row 12 (blown already 1, lost so far [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5] MB); all: blown 10 to 21 of 26
+policer
+  B: closed blown 8/10; without a closing row 4 (blown already 3, lost so far [0.73, 4.78, 22.69, 32.12] MB); all: blown 11 to 12 of 14
+  R: closed blown 1/2; without a closing row 2 (blown already 1, lost so far [0.76, 1.44] MB); all: blown 2 to 3 of 4
+  C: closed blown 7/7; without a closing row 4 (blown already 1, lost so far [0.74, 0.75, 0.82, 11.07] MB); all: blown 8 to 11 of 11
+  AR: closed blown 5/6; without a closing row 4 (blown already 3, lost so far [0.86, 2.17, 3.27, 7.46] MB); all: blown 8 to 9 of 10

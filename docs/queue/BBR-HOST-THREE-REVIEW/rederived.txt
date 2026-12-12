@@ -1,0 +1,134 @@
+clean: checks 153 placed 124 exit0 124; by arm {'B': 32, 'R': 28, 'AR': 33, 'C': 31}
+ J1: B n6 med 569.0* R n5 med 569* AR n8 med 614.0 C n7 med 818
+   R/B 1.00 [0.37,1.58] noisy
+   AR/B 1.08 [0.45,1.62] noisy
+   C/B 1.44 [0.51,1.80] noisy
+ J3: B n7 med 1063* R n6 med 1427.0 AR n8 med 1052.0 C n7 med 1208
+   R/B 1.34 [0.89,1.50] noisy
+   AR/B 0.99 [0.61,1.31] noisy
+   C/B 1.14 [0.74,1.43] noisy
+ F: B n8 med 3259.0 R n7 med 3289 AR n7 med 3229 C n7 med 3366
+   R/B 1.01 [0.91,1.09] nd
+   AR/B 0.99 [0.89,1.07] nd
+   C/B 1.03 [0.93,1.10] nd
+ FT: B n7 med 7516* R n6 med 13631.5* AR n5 med 9401 C n5 med 11610*
+   R/B 1.81 [0.77,4.23] noisy
+   AR/B 1.25 [0.73,2.49] noisy
+   C/B 1.54 [0.86,3.13] noisy
+ T placed n18 med 38.1; T all (placed or not) n30 med 38.1
+   beside B: n7 med 30.99 = 0.81 of alone; window s med 10.1, fill s med 7.516
+   beside R: n6 med 34.31 = 0.90 of alone; window s med 16.9, fill s med 13.631499999999999
+   beside AR: n5 med 33.06 = 0.87 of alone; window s med 13.1, fill s med 9.401
+   beside C: n5 med 33.79 = 0.89 of alone; window s med 14.7, fill s med 11.61
+ wire (all sessions, last row): arm: visits, blown>1MB, lost med MB, sent med MB, visits with an unclosed session, visits whose sent<0.1MB
+   B: n28 blown 22 lost 2.729 sent 11.37 open 9 tiny 0; by cell J1:6/5, J3:7/6, F:8/5, FT:7/6; unmatched sessions 5
+   R: n24 blown 16 lost 1.641 sent 9.45 open 9 tiny 0; by cell J1:5/4, J3:6/5, F:7/7, FT:6/0; unmatched sessions 7
+   AR: n28 blown 9 lost 0.314 sent 10.51 open 11 tiny 0; by cell J1:8/0, J3:8/3, F:7/1, FT:5/5; unmatched sessions 6
+   C: n26 blown 20 lost 1.890 sent 9.80 open 11 tiny 0; by cell J1:7/7, J3:7/7, F:7/6, FT:5/0; unmatched sessions 1
+
+loss: checks 124 placed 92 exit0 92; by arm {'B': 27, 'R': 4, 'AR': 32, 'C': 29}
+ J1: B n7 med 756* R n0 med - AR n7 med 778 C n7 med 659
+   R/B too few
+   AR/B 1.03 [0.54,1.26] noisy
+   C/B 0.87 [0.45,1.08] noisy
+ J3: B n5 med 1898 R n1 med 10544 AR n6 med 1279.5 C n5 med 1072*
+   R/B too few
+   AR/B 0.67 [0.54,0.83] better
+   C/B 0.56 [0.50,1.06] noisy
+ F: B n4 med 4855.5 R n3 med 37470* AR n5 med 3405 C n4 med 4511.5*
+   R/B 7.72 [4.65,10.74] noisy
+   AR/B 0.70 [0.58,0.82] better
+   C/B 0.93 [0.67,1.48] noisy
+ FT: B n4 med 3389.5 R n0 med - AR n6 med 3671.5 C n6 med 4468.5
+   R/B too few
+   AR/B 1.08 [1.01,1.41] nd
+   C/B 1.32 [1.07,1.56] worse
+ T placed n22 med 1.64; T all (placed or not) n24 med 1.64
+   beside B: n4 med 1.62 = 0.99 of alone; window s med 4.7, fill s med 3.3895
+   beside AR: n6 med 1.60 = 0.98 of alone; window s med 5.0, fill s med 3.6715
+   beside C: n6 med 1.55 = 0.95 of alone; window s med 5.9, fill s med 4.468500000000001
+ wire (all sessions, last row): arm: visits, blown>1MB, lost med MB, sent med MB, visits with an unclosed session, visits whose sent<0.1MB
+   B: n20 blown 18 lost 2.661 sent 14.72 open 5 tiny 0; by cell J1:7/7, J3:5/5, F:4/3, FT:4/3; unmatched sessions 17
+   R: n4 blown 0 lost 0.038 sent 4.31 open 2 tiny 0; by cell J1:0/0, J3:1/0, F:3/0, FT:0/0; unmatched sessions 11
+   AR: n24 blown 5 lost 0.109 sent 10.18 open 6 tiny 0; by cell J1:7/2, J3:6/2, F:5/0, FT:6/1; unmatched sessions 11
+   C: n22 blown 0 lost 0.071 sent 7.60 open 5 tiny 0; by cell J1:7/0, J3:5/0, F:4/0, FT:6/0; unmatched sessions 14
+
+burst: checks 124 placed 94 exit0 94; by arm {'B': 28, 'R': 8, 'AR': 32, 'C': 26}
+ J1: B n5 med 633 R n2 med 2622.5* AR n7 med 873* C n6 med 864.0
+   R/B 4.14 [0.78,7.46] noisy
+   AR/B 1.38 [0.67,1.80] noisy
+   C/B 1.36 [1.01,1.54] worse
+ J3: B n6 med 1524.0* R n2 med 11829.5* AR n8 med 1489.5 C n6 med 1245.5
+   R/B 7.76 [4.47,14.39] noisy
+   AR/B 0.98 [0.69,1.54] noisy
+   C/B 0.82 [0.62,1.29] noisy
+ F: B n6 med 4071.0 R n1 med 5230 AR n7 med 4450 C n6 med 4725.0
+   R/B too few
+   AR/B 1.09 [0.89,1.57] nd
+   C/B 1.16 [0.94,1.22] nd
+ FT: B n6 med 4275.5 R n2 med 33114.0* AR n5 med 4508 C n4 med 5392.5*
+   R/B 7.75 [2.12,13.70] noisy
+   AR/B 1.05 [0.98,1.17] nd
+   C/B 1.26 [1.05,7.73] noisy
+ T placed n15 med 3.25; T all (placed or not) n24 med 3.96
+   beside B: n6 med 4.28 = 1.32 of alone; window s med 6.0, fill s med 4.275499999999999
+   beside R: n2 med 2.42 = 0.74 of alone; window s med 34.8, fill s med 33.114
+   beside AR: n5 med 5.09 = 1.57 of alone; window s med 6.3, fill s med 4.508
+   beside C: n4 med 4.95 = 1.52 of alone; window s med 7.1, fill s med 5.3925
+ wire (all sessions, last row): arm: visits, blown>1MB, lost med MB, sent med MB, visits with an unclosed session, visits whose sent<0.1MB
+   B: n23 blown 16 lost 1.551 sent 9.99 open 8 tiny 0; by cell J1:5/4, J3:6/5, F:6/4, FT:6/3; unmatched sessions 8
+   R: n7 blown 0 lost 0.090 sent 4.11 open 5 tiny 0; by cell J1:2/0, J3:2/0, F:1/0, FT:2/0; unmatched sessions 11
+   AR: n27 blown 15 lost 1.390 sent 9.86 open 11 tiny 0; by cell J1:7/4, J3:8/6, F:7/3, FT:5/2; unmatched sessions 6
+   C: n22 blown 0 lost 0.110 sent 7.74 open 8 tiny 0; by cell J1:6/0, J3:6/0, F:6/0, FT:4/0; unmatched sessions 3
+
+deep: checks 109 placed 80 exit0 80; by arm {'B': 17, 'R': 19, 'AR': 26, 'C': 18}
+ J1: B n4 med 1089.5* R n4 med 1189.5 AR n6 med 959.0 C n4 med 1022.0
+   R/B 1.09 [0.97,1.56] noisy
+   AR/B 0.88 [0.79,1.26] noisy
+   C/B 0.94 [0.79,1.34] noisy
+ J3: B n4 med 3026.0* R n4 med 3176.0 AR n6 med 1624.0* C n4 med 2772.5
+   R/B 1.05 [0.71,1.16] noisy
+   AR/B 0.54 [0.37,1.00] noisy
+   C/B 0.92 [0.63,1.04] noisy
+ F: B n4 med 5123.5 R n4 med 5218.0 AR n5 med 5153 C n4 med 5277.5
+   R/B 1.02 [1.00,1.05] nd
+   AR/B 1.01 [0.99,1.04] nd
+   C/B 1.03 [1.02,1.07] nd
+ FT: B n2 med 12067.5* R n3 med 21807 AR n5 med 7962* C n2 med 21274.5
+   R/B 1.81 [1.16,3.80] noisy
+   AR/B 0.66 [0.43,2.49] noisy
+   C/B 1.76 [1.16,3.29] noisy
+ T placed n15 med 17.14; T all (placed or not) n21 med 17.14
+   beside B: n2 med 11.41 = 0.67 of alone; window s med 15.6, fill s med 12.067499999999999
+   beside R: n3 med 14.70 = 0.86 of alone; window s med 26.3, fill s med 21.807
+   beside AR: n5 med 10.00 = 0.58 of alone; window s med 9.5, fill s med 7.962
+   beside C: n2 med 14.62 = 0.85 of alone; window s med 26.2, fill s med 21.274500000000003
+ wire (all sessions, last row): arm: visits, blown>1MB, lost med MB, sent med MB, visits with an unclosed session, visits whose sent<0.1MB
+   B: n14 blown 9 lost 1.500 sent 13.13 open 5 tiny 0; by cell J1:4/3, J3:4/3, F:4/1, FT:2/2; unmatched sessions 8
+   R: n15 blown 10 lost 1.398 sent 11.77 open 5 tiny 0; by cell J1:4/3, J3:4/4, F:4/2, FT:3/1; unmatched sessions 10
+   AR: n22 blown 8 lost 0.000 sent 9.18 open 10 tiny 0; by cell J1:6/1, J3:6/1, F:5/1, FT:5/5; unmatched sessions 8
+   C: n14 blown 13 lost 1.808 sent 14.06 open 5 tiny 0; by cell J1:4/4, J3:4/4, F:4/4, FT:2/1; unmatched sessions 10
+
+policer: checks 19 placed 4 exit0 4; by arm {'B': 1, 'R': 1, 'AR': 0, 'C': 2}
+ J1: B n1 med 10697 R n0 med - AR n0 med - C n0 med -
+   R/B too few
+   AR/B too few
+   C/B too few
+ J3: B n0 med - R n0 med - AR n0 med - C n0 med -
+   R/B too few
+   AR/B too few
+   C/B too few
+ F: B n0 med - R n0 med - AR n0 med - C n0 med -
+   R/B too few
+   AR/B too few
+   C/B too few
+ FT: B n0 med - R n0 med - AR n0 med - C n1 med 132983
+   R/B too few
+   AR/B too few
+   C/B too few
+ T placed n2 med 3.465; T all (placed or not) n3 med 3.4
+   beside C: n1 med 2.88 = 0.83 of alone; window s med 135.1, fill s med 132.983
+ wire (all sessions, last row): arm: visits, blown>1MB, lost med MB, sent med MB, visits with an unclosed session, visits whose sent<0.1MB
+   B: n1 blown 1 lost 48.252 sent 56.72 open 0 tiny 0; by cell J1:1/1, J3:0/0, F:0/0, FT:0/0; unmatched sessions 15
+   C: n1 blown 1 lost 23.454 sent 31.33 open 1 tiny 0; by cell J1:0/0, J3:0/0, F:0/0, FT:1/1; unmatched sessions 12
+
