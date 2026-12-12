@@ -1,10 +1,11 @@
 state: started
 started: 2026-12-12 02:22 UTC
-heartbeat: 2026-12-12 02:30 UTC
+heartbeat: 2026-12-12 02:36 UTC
 by: Ut6gAsKu
 outputs: claude/bbr-host-three 683eff51c (the rule, bbr-cost.md §BBR-HOST-THREE); claude/bbr-host-three-tools 67299db08 (T: the release + §9's patch), 4b26a1d1d (arms.py); image run 48919413891
 
 ## Resume
 
+2026-12-12 02:36 UTC: HOST-LOCK taken 02:33. Deploy 20261212-0233-b3-deploy (T 67299db08 host stats) exit 0 02:35. Job 20261212-0235-b3-clean (bca00715 arms.sh slot_s=90 blocks=4 stats profile=clean-40 B R:congestion=cubic-restart C:congestion=cubic-classify AR:bbr-delivery-rate) pushed; net-check ask 5513c6919 (cells J1 J3 F FT T, 31 min), run 48920128200. Reader: claude/bbr-host-three lab/bbr-host-three/read.py. **If this session dies**: wait for results/20261212-0235-b3-clean on lab-host/results, cancel 48920128200, `lab/net-client/read.sh 48920128200 > docs/queue/BBR-HOST-THREE/clean-rows.txt`, copy the job's results, `assign.py files/switch.jsonl clean-rows.txt > clean-placed.jsonl`, `read.py clean-placed.jsonl files`; check firm checks; then the next profile the same way (loss1-40, burst1-40, deep-18, policer-10 with slot_s=150, timeout 3600, ask minutes 58), then deploy back 621caeaa51c0afa522737e9ac63001de90f5c0bd host stats, free HOST-LOCK.
 2026-12-12 02:30 UTC: rule committed (claude/bbr-host-three 683eff51c) before any row. Tools: claude/bbr-host-three-tools from release-v0 28de81a82: 67299db08 = T (release + carried quinn-proto patch, --bbr-delivery-rate; server tests pass with and without lab features), image workflow dispatched (run 48919413891); 4b26a1d1d arms.py (profile=, four arms, the flag, path rows kept to closing + widest row; 11 tests, 5 mutants killed). Next: lab/net-client/tcp-flow.mjs and rounds.mjs cells FT, T on claude/net-check; when the image is green, take HOST-LOCK, deploy T host stats, then one job + one net-check run per profile (clean-40, loss1-40, burst1-40, deep-18, policer-10) as the rule says. If the image fails: deploy 28de81a82, three arms, blocks=6.
 2026-12-12 02:22 UTC: claimed. Next: read `docs/transport/bbr-cost.md` (its plan on the host), BBR-CUBIC-RANDOM's and its review's findings, `lab/host/arms.sh` and HOST-LOCK's rules; commit the rule before any row; then take HOST-LOCK and run.
