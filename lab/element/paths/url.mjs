@@ -152,10 +152,15 @@ const nearest = async (k) => {
   await tab.evaluate(async ({ k, fps }) => {
     const e = document.getElementById("element");
     e.pause();
-    e.currentTime = (k + 0.5) / fps;
-    const late = new Promise((_, no) => setTimeout(() => no(new Error(`slice ${k}: no frame presented in 5 s`)), 5000));
-    await Promise.race([late, new Promise((r) => e.addEventListener("seeked", r, { once: true }))]);
-    await Promise.race([late, new Promise((r) => e.requestVideoFrameCallback(r))]);
+    const t = (k + 0.5) / fps;
+    // The page seeks too (a pause settles at a frame's middle): only the seek to `t` counts, then two rendering steps.
+    const landed = new Promise((r) => e.addEventListener("seeked", function at() {
+      if (Math.abs(e.currentTime - t) < 1e-3) (e.removeEventListener("seeked", at), r());
+    }));
+    e.currentTime = t;
+    const late = new Promise((_, no) => setTimeout(() => no(new Error(`slice ${k}: not sought in 5 s`)), 5000));
+    await Promise.race([late, landed]);
+    for (let n = 0; n < 2; n++) await new Promise((r) => requestAnimationFrame(r));
   }, { k, fps: FPS });
   const luma = Buffer.from(await tab.evaluate(async () => {
     const { lumaOf } = await import("/client/view-element/element.js");
