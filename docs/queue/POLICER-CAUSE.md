@@ -1,9 +1,13 @@
 state: started
 started: 2026-12-12 14:06 UTC
-heartbeat: 2026-12-12 14:17 UTC
+heartbeat: 2026-12-12 14:21 UTC
 by: 4Ab8wXbK
-outputs: claude/policer-cause 2fbddcc81 (from claude/release-v0 ec48c80dd)
+outputs: claude/policer-cause f7097bac4 (from claude/release-v0 ec48c80dd); claude/policer-cause-doc 942938e89 (from claude/h2-arm-build 12c6a0093)
 ## Resume
+2026-12-12 14:21 UTC: step 1 read (0482043e9): **not reproduced** for either arm (P POL10 / SH10: AB x1.55, R x1.12; x4 asked), so by the rule
+no intervention runs. The dated section on claude/policer-cause-doc 942938e89 (h3-fetch.md, from claude/h2-arm-build, which
+is not in claude/release-v0), the transport line on claude/policer-cause 26b1c191e. Gate --quick running on claude/policer-cause.
+Next: the gate's verdict, then done.
 2026-12-12 14:17 UTC: rule amendment 1 (2fbddcc81, before any row): the measure is cell P (frame 0 shown; the 23.2 MB fill is too long under a
 collapse), 7 rounds. Rig built (server sha256 a9211b99..., banners in lab/policer-cause/banners-1212.txt). Smoke visit: POL10
 policed 1 581 packets, SH10 none; one MTU black hole in the POL10 session. **Step 1 running**: AB,R x POL10,SH10 x P, 7 rounds,
