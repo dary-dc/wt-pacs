@@ -204,6 +204,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   controller reads as congestion, carries no ECN and splits every GSO send; unmeasured, its §6 check owed to a host,
   written by a session that will not run it. *2026-12-08*: rootful publish against host networking from off the host, a
   tie in the one matched pair (above); rootless publish still unmeasured, the lab host runs rootful Docker only.
+* **The policer's collapse, on the lab relay** (POLICER-CAUSE, 2026-12-12, `claude/policer-cause` from `claude/release-v0`
+  `ec48c80dd`, not merged; review owed: POLICER-CAUSE-REVIEW): the relay gained tbf's token bucket (`--police-kbit`, tested on
+  its mutants); the first picture (467 835 B) through a 10 Mbit/s, 32 kB bucket against a shaper of the same rate, 7 rounds:
+  `bbr` ×1.55, `cubic-restart` ×1.12 (**measured**), so H2-ARM-EXT's 33-38 s collapse is **not reproduced** and its cause is not
+  found; BBR lost 58 % to the bucket, Cubic 20 %; no persistent congestion, black hole, flow-control block or long gap in any
+  policed visit. The section: `claude/policer-cause-doc` (from `claude/h2-arm-build`) `docs/transport/evidence/h3-fetch.md`
+  §The policer's cause on the lab relay. Next, proposed: the host confirmation with the server's counters on.
 
 ## PRs
 
