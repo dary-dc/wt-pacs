@@ -86,10 +86,15 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 ## In flight
 
 * **A load that crawls without closing** (2026-12-12, SLOW-LOAD-CAUSE, `claude/slow-load-cause` from `claude/release-v0`
-  `ec48c80dd`; review owed: SLOW-LOAD-CAUSE-REVIEW; nothing run against the host): HOST-OUTAGE-LONG's 2 of 148 uncut visits
+  `ec48c80dd`; reviewed by SLOW-LOAD-CAUSE-REVIEW, three corrections made in place by SLOW-LOAD-CAUSE-FIX, its re-review owed;
+  nothing run against the host): HOST-OUTAGE-LONG's 2 of 148 uncut visits
   that never ended were each one session held at ~7 % steady loss from its first packet. Under `cubic-restart` that gives a
   7.5 kB window and 37 kB/s (measured), matching RFC 9438's AIMD average window (derived), and neither the client's
-  silence-only re-dial nor QUIC's idle timer ever fires. The source of the loss is not told by the rows. The proposed check
+  silence-only re-dial nor QUIC's idle timer ever fires. (*Corrected 2026-12-12, SLOW-LOAD-CAUSE-FIX*: the loss was spread,
+  about one counted event per lost packet, every second; sessions of the same jobs that lost more, 8–23 %, lost it in
+  self-made bursts and kept MB windows, and √(1.5/p) holds for spread loss only. quinn's `congestion_events` counts loss
+  batches, recovery included, so it bounds window cuts from above and is no loss-event rate. Session 334 had no visit
+  after it; the one after 279 was a 60 s cut visit.) The source of the loss is not told by the rows. The proposed check
   and what it must record: [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §9 item 13.
 
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;

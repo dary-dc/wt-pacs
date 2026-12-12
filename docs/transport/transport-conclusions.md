@@ -2870,15 +2870,28 @@ Ranked for the target. *By report* marks a claim from specifications and public 
     * *Measured* (the server's path rows, sessions 279 and 334): a steady crawl from the first row to the client's death. Each
       minute: 32–41 kB/s, 6.0–7.9 % of packets lost, the window 3.7–16.8 kB, RTT 159–200 ms against a 159 ms floor. Over the
       whole session 6.9 % lost, 923 and 946 congestion events (5.8 and 6.0 % of packets), median window 7.7 and 7.6 kB, no
-      black hole, MTU 1 452. Already in the first second: 5 of 57 and 6 of 40 packets lost. The 129 sessions of the same jobs
-      that sent over 30 MB carried 33–43 MB each with a median window of 1.9 MB, at 0.2–24 % loss, over the same RTT. The visit before
-      each crawl and the visit after it were normal (session 280 sent 18.7 MB in its first 4.6 s), and the runner counted no
+      black hole, MTU 1 452. (*corrected 2026-12-12, row SLOW-LOAD-CAUSE-FIX*: `congestion_events` is not the number of window cuts. quinn-proto 0.11.19
+      `connection/mod.rs` adds one on every batch of lost ack-eliciting packets, "if lost_ack_eliciting {
+      self.stats.path.congestion_events += 1;", and `congestion/cubic.rs` `on_congestion_event` returns without a cut
+      while "sent <= recovery_start_time". The counter is an upper bound on cuts, not a loss-event rate: session 209 of
+      the same jobs counted 857 in 41 s and kept a 1.5 MB median window.) Already in the first second: 5 of 57 and 6 of 40 packets lost. The 129 sessions of the same jobs
+      that sent over 30 MB carried 33–43 MB each with a median window of 1.9 MB, at 0.2–24 % loss, over the same RTT. (*corrected 2026-12-12, row SLOW-LOAD-CAUSE-FIX*: why the same loss did not crawl there, *measured*,
+      `claude/work-ledger:docs/queue/SLOW-LOAD-CAUSE-REVIEW/review.txt`: those sessions lost in bursts, 0.08–0.20 counted
+      events per lost packet and 1.5–3.1 k packets lost in one second, at rates above the path's, an overflow they made
+      themselves; the six that lost 8–23 % after their first 5 s kept 1.5–14.5 MB median windows. The two crawls lost evenly:
+      0.84 and 0.87 events per lost packet, every second, at 0.3 Mbit/s, far below the path. √(1.5/p) below holds for spread
+      loss only: a burst costs one cut, however many packets it drops.) The visit before
+      each crawl and the visit after it were normal (session 280 sent 18.7 MB in its first 4.6 s) (*corrected 2026-12-12, row SLOW-LOAD-CAUSE-FIX*:
+      wrong twice. Session 334, round 151, was run 2's last visit, with none after it. The visit after 279, round 99, session
+      280, was c3's 60 s cut visit, not a normal one: `outage.jsonl` `"session": 280`, fill 81.8 s, a `failedUtc`. Its first
+      4.6 s at full speed stand.), and the runner counted no
       socket-buffer drop (`rcvbuf_errors=0 0`).
     * **What holds the session at a crawl** (*derived*): Cubic's response to the loss. RFC 9438 §4.3 quotes [FHP00]: "the
       average congestion window size of AIMD(α, β)" is √(α(1+β) / (2(1−β)p)), and Cubic's Reno-friendly region matches Reno's
       AIMD(1, 0.5), so the window is √(1.5/p) packets, p being "the packet loss rate". At the measured 6.9 % that is 4.7
       packets, 6.8 kB, or 40 kB/s at 171 ms. At the loss-event rate, 5.8 %, it is 5.1 packets, 7.4 kB, or 43 kB/s. The
-      measured values are a 7.6–7.7 kB median window and 37 kB/s.
+      measured values are a 7.6–7.7 kB median window and 37 kB/s. (*corrected 2026-12-12, row SLOW-LOAD-CAUSE-FIX*: 5.8 % is the counter's rate, an upper
+      bound on cuts, not a loss-event rate; the 6.9 % figure stands, and fits because these losses were spread.)
     * **Why nothing closed it** (code reading at `621caeaa5`, *theory*): the client re-dials only after silence. `watch()` in
       `client/transport/downloader.js` treats "No byte for `quietMs` while frames are owed" (3 s) as a dead path, and "A frame
       slower than the wait still moves bytes". At 37 kB/s a byte arrives every few tens of milliseconds. QUIC's idle timer
@@ -2886,7 +2899,8 @@ Ranked for the target. *By report* marks a claim from specifications and public 
       quinn-proto 0.11.19's default (`max_idle_timeout: Some(VarInt(30_000))`, "30 second default recommended by RFC 9308 §
       3.2"). Whether wtransport keeps that default was not read.
     * **Candidates the rows exclude**: flow-control credit (a sender held back by credit keeps its window; these windows were
-      cut 923 and 946 times); the flow's own queue (the RTT stayed within 41 ms of its floor at 0.3 Mbit/s); the runner's socket
+      cut 923 and 946 times; *corrected 2026-12-12, row SLOW-LOAD-CAUSE-FIX*: the counter bounds cuts from above, so the exclusion rests on the 7 kB
+      window itself); the flow's own queue (the RTT stayed within 41 ms of its floor at 0.3 Mbit/s); the runner's socket
       buffer (zero drops); a cut left on the host (`egress-profile clear` deletes the root qdisc, `profile.csv` reads
       `cleared`, and the next session ran at full speed).
     * **What the rows cannot tell**: where the steady ~7 % comes from. Two candidates fit and neither is tested. (a) A load
