@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-11 17:03 UTC
-heartbeat: 2026-12-12 13:08 UTC
+heartbeat: 2026-12-12 13:09 UTC
 by: kokqYjVE
 outputs: claude/small-xfer-cause 12e85fe0c (docs/transport/evidence/h3-fetch.md §Why the stock server leads on small transfers: theory and the rule, committed before any row), c1046ffd9 and c67f703cf (docs/lines/transport.md); claude/work-ledger docs/queue/SMALL-XFER-CAUSE/ (sources.txt verbatim, ss_model.py, drive.py, model.txt); no row run, no PR, nothing merged
 ## Resume
+2026-12-12 13:09 UTC: HOST-LOCK taken for step A (before B: A decides whether B and C run). Jobs on lab-host/jobs: -sxc-deploy (deploy.sh 28de81a82 host), -sxc-health, -sxc-s (h3.sh 3000 at 8840604d9); then ask.json {"check":"h3","rounds":17,"run":1} on claude/net-check, run 2 the same; read with read.sh and h3_read.py; then -sxc-back (621caeaa5 host stats), free HOST-LOCK. If this session dies: check lab-host/results for these jobs, finish the runs, deploy back.
 2026-12-12 13:08 UTC (kokqYjVE): resumed as a stalled row; step B and step A next, as the 17:14 line says.
 2026-12-12 13:20 UTC (the coordinator): **re-queued, a stalled resume.** The three rows it waited on are done (H2-ARM-RUN 12-11 21:32, H2-ARM-EXT 12-12 02:00, TCP-IDLE-CHECK 12-11 19:58; TCP-IDLE-ADOPT too, 07:44) and HOST-LOCK is free since 12-12 07:35 (the host at 621caeaa5 host mode with stats). Resume as the 17:14 line says: step B, then take HOST-LOCK for step A; the heartbeat left at 17:14 so this row reads stalled.
 Claimed 17:03. 17:11: theory and rule committed on claude/small-xfer-cause 12e85fe0c (branched from claude/h3-ask-fill 6a6453a3b, the latest h3-fetch.md; claude/tcp-ways's TCP section cited by branch). 2026-12-11 17:14 UTC: blocked, nothing run.

@@ -1,6 +1,7 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: (free)
-since: 2026-12-12 07:35 UTC
-heartbeat: 2026-12-12 07:35 UTC
-last: TCP-IDLE-ADOPT, 2026-12-12 05:10 to 07:35 UTC: jobs 20261212-0510-idla-deploy (524907d9a published), -0511-idla-clean, -0601-idla-clean2, -0650-idla-loss1 (idle-deploys.sh at 94be4a33c, exit 0 each; loss1-40 applied and cleared by the job), -0734-idla-back (621caeaa5 host stats, exit 0 07:35); the host ends at 621caeaa5 host mode with stats, as found.
+held by: SMALL-XFER-CAUSE (kokqYjVE)
+since: 2026-12-12 13:09 UTC
+heartbeat: 2026-12-12 13:09 UTC
+plan: step A of the rule (claude/small-xfer-cause 12e85fe0c): deploy the release's tip 28de81a82 in host mode, health.sh for the transport line, S by h3.sh at 8840604d9 (50 min), two net-check runs of check h3 (C0 C1 C2, 17 rounds); then the deploy back to 621caeaa5 host stats, as found.
+last: TCP-IDLE-ADOPT, 2026-12-12 05:10 to 07:35 UTC; the host left at 621caeaa5 host mode with stats.
