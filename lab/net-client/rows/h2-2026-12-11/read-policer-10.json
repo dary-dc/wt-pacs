@@ -1,0 +1,228 @@
+{
+ "runs": [
+  {
+   "run": {},
+   "segments": {
+    "policer-10": {
+     "profile": "policer-10",
+     "rtt_ms": 144.942,
+     "checks": 109,
+     "setup": {},
+     "readings": {
+      "floor": 0.1793089324346755,
+      "K0 H\u00f7S": {
+       "n": 4,
+       "median": 0.5848186967122087,
+       "lo": 0.44125659025322084,
+       "hi": 0.7571477692548325,
+       "verdict": "H worse"
+      },
+      "K0 S bbr\u00f7cubic (A/A)": {
+       "median": 0.01125066560732968,
+       "lo": -0.020072802389386024,
+       "hi": 0.031415110518210554
+      },
+      "K0 H bbr\u00f7cubic": {
+       "median": -0.058259798279682196,
+       "lo": -0.16734866176258578,
+       "hi": 0.09076628621637539,
+       "floor": 0.031415110518210554,
+       "verdict": "not decided"
+      },
+      "K1 H\u00f7S": {
+       "n": 4,
+       "median": -0.6272162283675894,
+       "lo": -0.7839862279891379,
+       "hi": -0.47285700197871516,
+       "verdict": "H better"
+      },
+      "K1 S bbr\u00f7cubic (A/A)": {
+       "median": 0.052147432128999194,
+       "lo": -0.4287364691825739,
+       "hi": 0.6363441852821787
+      },
+      "K1 H bbr\u00f7cubic": {
+       "median": -0.5636533374262345,
+       "lo": -0.7163677711487251,
+       "hi": -0.17834342671009906,
+       "floor": 0.6363441852821787,
+       "verdict": "not decided"
+      },
+      "K1 W bbr\u00f7cubic": {
+       "median": -0.7038973598278337,
+       "lo": -0.9233272252720659,
+       "hi": 0.32966463451729333,
+       "floor": 0.6363441852821787,
+       "verdict": "not decided"
+      },
+      "K2 last H\u00f7S": {
+       "n": 4,
+       "median": -0.8133052828024212,
+       "lo": -0.8487560671235258,
+       "hi": -0.64563794497698,
+       "verdict": "H better"
+      },
+      "K2 last S bbr\u00f7cubic (A/A)": {
+       "median": -0.0090960367353069,
+       "lo": -0.1348215732121355,
+       "hi": 0.5661550703055873
+      },
+      "K2 last H bbr\u00f7cubic": {
+       "median": -0.6605973367791249,
+       "lo": -0.8211865990504822,
+       "hi": -0.572652547242865,
+       "floor": 0.5661550703055873,
+       "verdict": "H bbr better"
+      },
+      "K2 last W bbr\u00f7cubic": {
+       "median": -0.517522157954937,
+       "lo": -0.7291611544486081,
+       "hi": -0.33859543350495136,
+       "floor": 0.5661550703055873,
+       "verdict": "not decided"
+      },
+      "K2 stall H\u00f7S": {
+       "n": 4,
+       "median": -0.8386740533559225,
+       "lo": -0.8861154506956105,
+       "hi": -0.6191117844044012,
+       "verdict": "H better"
+      },
+      "K2 stall S bbr\u00f7cubic (A/A)": {
+       "median": -0.028812485485532946,
+       "lo": -0.16093516855552215,
+       "hi": 0.7172061872109712
+      },
+      "K2 stall H bbr\u00f7cubic": {
+       "median": -0.8144345639406769,
+       "lo": -0.9214033976087201,
+       "hi": -0.7266628894724614,
+       "floor": 0.7172061872109712,
+       "verdict": "H bbr better"
+      }
+     }
+    }
+   }
+  },
+  {
+   "run": {},
+   "segments": {
+    "policer-10": {
+     "profile": "policer-10",
+     "rtt_ms": 112.94,
+     "checks": 115,
+     "setup": {},
+     "readings": {
+      "floor": 0.18879903146514554,
+      "K0 H\u00f7S": {
+       "n": 6,
+       "median": 0.47532892514948655,
+       "lo": 0.357773410361939,
+       "hi": 0.48276803055709605,
+       "verdict": "H worse"
+      },
+      "K0 S bbr\u00f7cubic (A/A)": {
+       "median": -0.010120279009004363,
+       "lo": -0.08657630934597416,
+       "hi": 0.07095632052596623
+      },
+      "K0 H bbr\u00f7cubic": {
+       "median": 0.0026467174119391146,
+       "lo": -0.0630703658891133,
+       "hi": 0.10247770234663656,
+       "floor": 0.08657630934597416,
+       "verdict": "not decided"
+      },
+      "K1 H\u00f7S": {
+       "n": 5,
+       "median": -0.5686648119194184,
+       "lo": -0.6545752244142222,
+       "hi": -0.3947191887178053,
+       "verdict": "H better"
+      },
+      "K1 S bbr\u00f7cubic (A/A)": {
+       "median": 0.08516687189685834,
+       "lo": -0.18742978154191225,
+       "hi": 0.42758307408813745
+      },
+      "K1 H bbr\u00f7cubic": {
+       "median": -0.5553786157954168,
+       "lo": -0.6831539265646402,
+       "hi": -0.35551191845345975,
+       "floor": 0.42758307408813745,
+       "verdict": "not decided"
+      },
+      "K1 W bbr\u00f7cubic": {
+       "median": -0.17396208564639637,
+       "lo": -0.9343690617116116,
+       "hi": 0.802928394571049,
+       "floor": 0.42758307408813745,
+       "verdict": "not decided"
+      },
+      "K2 last H\u00f7S": {
+       "n": 5,
+       "median": -0.7916678697766503,
+       "lo": -0.8147190931004493,
+       "hi": -0.7238029229649614,
+       "verdict": "H better"
+      },
+      "K2 last S bbr\u00f7cubic (A/A)": {
+       "median": 0.053499766866206944,
+       "lo": -0.037396961329551615,
+       "hi": 0.25787831602330513
+      },
+      "K2 last H bbr\u00f7cubic": {
+       "median": -0.6440149771437712,
+       "lo": -0.7314847827667721,
+       "hi": -0.578271211334632,
+       "floor": 0.25787831602330513,
+       "verdict": "H bbr better"
+      },
+      "K2 last W bbr\u00f7cubic": {
+       "median": -0.3336941272219517,
+       "lo": -0.4356501134693883,
+       "hi": -0.24273419207209856,
+       "floor": 0.25787831602330513,
+       "verdict": "not decided"
+      },
+      "K2 stall H\u00f7S": {
+       "n": 5,
+       "median": -0.8052413282691487,
+       "lo": -0.8329192902664845,
+       "hi": -0.7035352014302283,
+       "verdict": "H better"
+      },
+      "K2 stall S bbr\u00f7cubic (A/A)": {
+       "median": 0.07269539574117778,
+       "lo": -0.07427929828948932,
+       "hi": 0.3375325998500569
+      },
+      "K2 stall H bbr\u00f7cubic": {
+       "median": -0.7874472053555013,
+       "lo": -0.8603662216986598,
+       "hi": -0.7359588647441735,
+       "floor": 0.3375325998500569,
+       "verdict": "H bbr better"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "held": {
+  "policer-10 K0 H bbr\u00f7cubic": "not decided",
+  "policer-10 K0 H\u00f7S": "H worse",
+  "policer-10 K0 S bbr\u00f7cubic (A/A)": "not decided",
+  "policer-10 K1 H bbr\u00f7cubic": "not decided",
+  "policer-10 K1 H\u00f7S": "H better",
+  "policer-10 K1 S bbr\u00f7cubic (A/A)": "not decided",
+  "policer-10 K1 W bbr\u00f7cubic": "not decided",
+  "policer-10 K2 last H bbr\u00f7cubic": "H bbr better",
+  "policer-10 K2 last H\u00f7S": "H better",
+  "policer-10 K2 last S bbr\u00f7cubic (A/A)": "not decided",
+  "policer-10 K2 last W bbr\u00f7cubic": "not decided",
+  "policer-10 K2 stall H bbr\u00f7cubic": "H bbr better",
+  "policer-10 K2 stall H\u00f7S": "H better",
+  "policer-10 K2 stall S bbr\u00f7cubic (A/A)": "not decided"
+ }
+}

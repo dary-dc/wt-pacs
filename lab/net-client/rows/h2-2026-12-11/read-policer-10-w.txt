@@ -1,0 +1,14 @@
+{
+ "policer-10 K1 W\u00f7H": "W worse",
+ "policer-10 K1 W\u00f7S": "W worse",
+ "policer-10 K2 last W\u00f7H": "W worse",
+ "policer-10 K2 last W\u00f7S": "W worse"
+}
+run 1 policer-10 K1 W÷S: +6.871 [+3.576, +9.625] n 4 W worse
+run 1 policer-10 K1 W÷H: +19.956 [+19.156, +20.489] n 4 W worse
+run 1 policer-10 K2 last W÷S: +3.628 [+2.874, +6.132] n 4 W worse
+run 1 policer-10 K2 last W÷H: +23.790 [+19.126, +24.616] n 4 W worse
+run 2 policer-10 K1 W÷S: +7.709 [+7.051, +9.966] n 5 W worse
+run 2 policer-10 K1 W÷H: +21.028 [+17.117, +24.212] n 5 W worse
+run 2 policer-10 K2 last W÷S: +3.365 [+2.912, +4.027] n 5 W worse
+run 2 policer-10 K2 last W÷H: +20.116 [+17.200, +21.051] n 5 W worse
