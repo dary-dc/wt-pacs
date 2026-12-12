@@ -59,29 +59,31 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
-## Resume 2026-12-12, 13:45 UTC
+## Resume 2026-12-12, 15:10 UTC
 
-**Since 12-11 03:45** (each row's status file has its numbers and limits): ranked streams with BBR are in the release
-(RANKED-ADOPT, merged `6bb646a06`; DECODE-FAIL-RANKED and its fix closed the decode failures). On the owner's phone over LTE
-the new release tied the old on time and pushed about twice the bytes on long transfers, more than half dropped
-(PHONE-ROUND-SITTING-RANKED-REVIEW); CARRIER-COUNT: a carrier may bill those drops. BBR's waste: the filter's memory is not
-the cause (BBR-FILTER-FIX); a proper rate sample stops the floods but costs ~0.1 s on the first picture (BBR-RATE-SAMPLE and
-its fix, cause theory); the random-loss Cubic is thrifty on random loss and loses behind a policer (BBR-CUBIC-RANDOM,
-BBR-HOST-THREE). Behind a 10 Mbit/s policer our WebTransport fetched a 467 kB clip 8-20 times slower than HTTP/2 and HTTP/3
-(H2-ARM-EXT), cause unknown. TCP's idle restart: off removes the 5 s penalty in one run (TCP-IDLE-CHECK), not decided by
-TCP-IDLE-ADOPT's rule (PR 522). Long outages recover by themselves (HOST-OUTAGE-LONG). Read-ahead stays a choice, not the
-default (READ-AHEAD-O1). Keep-what-arrives shelved in the release's history (KEEP-ARRIVALS-SHELVE). The data-usage presets
-are built (VIEW-DK-BUILD); TERMS-DK and DK-ONE-KIND propose names and one batch kind. The dev and prod images are built
-(IMAGES-DEV-PROD-BUILD).
+**Start here, in few calls**: `python3 -I docs/queue/due.py` (takeable rows; `--all` for every row not done), `tail docs/queue/DONE.log`,
+the `For the owner` paragraph of each row done since this note. Read one short worker run (`RemoteTrigger list_runs`, then one
+`get_run_log` page) to confirm the 12-12 prompt is followed: no whole queue file read, waits of 30 min, no wake-up after the end.
+Never `RemoteTrigger list` (a 185 KB echo); `get` one trigger by id (D `trig_01CpA9SUS9qTvrEeUHL845RT`, E `trig_01R63jZZatN64Lxyqb75JRi2`).
 
-**This session (12-12, 13:00-13:45)**: ELEMENT-LAYOUT-BUILD marked done, its review opens the draft PR (no local PR tool;
-the stored token's use refused); BBR-RATE-CAP-BUILD withdrawn (re-aimed as BBR-FILTER-FIX on 12-11); SMALL-XFER-CAUSE
-re-queued, now holding the host; queued BBR-START, POLICER-CAUSE, SLOW-LOAD-CAUSE, EXACT-BEHIND-FILL, each with its review.
+**Usage (the owner, 12-12: limited; cut waste, never checks)**: done this session, §Queue files *Leaner workers*. Reviews, fix
+loops and models unchanged. A sample of three runs found startup reads and 10-minute waits (about a quarter of a host row's
+turns) as the large wastes; both fixed. The owner starts a new session per topic (no `/clear`), so this note stays short.
 
-**Open for the owner**: TCP-IDLE-ADOPT's setting (PR 522; recommended: adopt, below its rule, cheap to undo); TERMS-DK's names;
-DK-ONE-KIND's wire change (after its measurement); the branch `claude/keep-arrivals-build` (merged; its deletion refused to
-this session's tools); HOST-2-DESIGN's rental and setup steps; from 12-11: API-V0-CANDIDATES B2, the D2 lab door, the
-single-series probe, ACCESS-OPTIONS, PR 509.
+**Since 12-11 03:45** (status files hold numbers and limits): ranked streams with BBR in the release (RANKED-ADOPT); on the phone's
+LTE a tie on time and about twice the bytes sent on long transfers, over half dropped (PHONE-ROUND-SITTING-RANKED-REVIEW); a carrier
+may bill them (CARRIER-COUNT). BBR's waste: a proper rate sample stops floods, ~0.1 s on the first picture (BBR-RATE-SAMPLE, fix);
+the random-loss Cubic thrifty on random loss, not behind a policer (BBR-CUBIC-RANDOM, BBR-HOST-THREE and fix). Behind a 10 Mbit/s
+policer our WebTransport 8-20 times slower than HTTP/2 and HTTP/3 (H2-ARM-EXT). SMALL-XFER-CAUSE closed: the transfer gap is gone on
+the release; a 30-60 ms single-frame lead waits on BBR-START. TCP idle restart: not decided by its rule (PR 522).
+
+**Running or queued (12-12)**: BBR-START, POLICER-CAUSE (relay only), SLOW-LOAD-CAUSE, EXACT-BEHIND-FILL, each with its review;
+ELEMENT-LAYOUT-BUILD-REVIEW (opens the draft PR first), then US-MP4-H3-BUILD and US-ELEMENT-BENCH.
+
+**Open for the owner**: TCP-IDLE-ADOPT's setting (PR 522; recommended adopt, cheap to undo, risk unmeasured); TERMS-DK's names;
+DK-ONE-KIND's wire change (after its measurement); `claude/keep-arrivals-build` (merged; deletion refused to this session's
+tools); HOST-2-DESIGN's rental and setup; from 12-11: API-V0-CANDIDATES B2, the D2 lab door, the single-series probe,
+ACCESS-OPTIONS, PR 509. Optional for the owner: disable unused skill plugins in this project (`/plugin`, ~7k tokens a call).
 
 ## Resume 2026-12-11, 03:45 UTC
 
