@@ -1,0 +1,1 @@
+{"commit": "16c5efa42a20e4d683c170eb750b80ff1a799c3c", "script": "h2.sh", "args": ["warm_s=240", "burst1-40=300", "dbts_b1", "usb_cine-q8-g8", "usb_cine"], "timeout_s": 3600}
