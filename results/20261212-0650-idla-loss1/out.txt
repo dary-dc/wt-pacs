@@ -1,0 +1,5 @@
+profile loss1-40 applied 1797058285851
+block 0 at 0: held
+block 1 at 1: held
+block 2 at 1: held
+block 3 at 0: held
