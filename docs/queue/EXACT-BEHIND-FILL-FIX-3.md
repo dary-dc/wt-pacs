@@ -1,6 +1,6 @@
 state: done
 started: 2026-12-12 19:10 UTC
-heartbeat: 2026-12-12 19:25 UTC
+heartbeat: 2026-12-12 19:11 UTC
 by: fdTcqjLS
 outputs: `claude/exact-behind-fill` at `050087d5b` (PR 524); findings in `docs/queue/EXACT-BEHIND-FILL-FIX-2-REVIEW.md` §EXACT-BEHIND-FILL-FIX-3
 ## Resume

@@ -27,7 +27,7 @@ a side effect (the TS client stays connected there, and `docs/CLIENTS.md` lists 
 message adds protocol where (a) removes a meaning. A design change: documented, reviewed and tested, by the rows
 EXACT-BEHIND-FILL-FIX-3, its review, STREAM-STOP-BUILD and its review (`docs/queue-2026-12-09.md`).
 
-## EXACT-BEHIND-FILL-FIX-3 (2026-12-12, 19:25 UTC)
+## EXACT-BEHIND-FILL-FIX-3 (2026-12-12, 19:11 UTC)
 
 B1 corrected in place on `claude/exact-behind-fill` at `050087d5b` (PR 524), theory and reading only, nothing built or run:
 R's wire column now reads a wire change (WIRE.md's "A stream stop is a goodbye whatever its code" quoted; RFC 9000 §3.5,
