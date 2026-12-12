@@ -79,6 +79,9 @@ the release; a 30-60 ms single-frame lead waits on BBR-START. TCP idle restart: 
 
 **Running or queued (12-12)**: BBR-START, POLICER-CAUSE (relay only), SLOW-LOAD-CAUSE, EXACT-BEHIND-FILL, each with its review;
 ELEMENT-LAYOUT-BUILD-REVIEW (opens the draft PR first), then US-MP4-H3-BUILD and US-ELEMENT-BENCH.
+**The owner's call, 12-12 18:58**: EXACT-BEHIND-FILL's R takes the client's route, a wire change (a stream stop ends that
+stream only; a session ends by its close or the control stream's end); queued EXACT-BEHIND-FILL-FIX-3, its review, then
+STREAM-STOP-BUILD and its review (`docs/queue/EXACT-BEHIND-FILL-FIX-2-REVIEW.md` §The owner's call).
 
 **Open for the owner**: TCP-IDLE-ADOPT's setting (PR 522; recommended adopt, cheap to undo, risk unmeasured); TERMS-DK's names;
 DK-ONE-KIND's wire change (after its measurement); `claude/keep-arrivals-build` (merged; deletion refused to this session's
