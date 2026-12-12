@@ -1,11 +1,11 @@
 state: done
-started: 2026-12-12 15:33 UTC
+started: 2026-12-12 15:30 UTC
 heartbeat: 2026-12-12 15:31 UTC
 by: dqiSyBbo
 outputs: claude/slow-load-cause a3325d9c1 (docs/transport/transport-conclusions.md §9 item 13, docs/lines/transport.md); docs/queue/SLOW-LOAD-CAUSE.md's Result corrected on claude/work-ledger; no code, no PR (the row's branch has none yet; nothing asked one)
 ## Resume
 2026-12-12 15:31 UTC: **done**. Nothing to resume; SLOW-LOAD-CAUSE-FIX-REVIEW is next.
-2026-12-12 15:33 UTC: claimed (SLOW-LOAD-CAUSE-REVIEW done 15:00).
+2026-12-12 15:30 UTC: claimed (SLOW-LOAD-CAUSE-REVIEW done 15:00).
 ## Result
 
 Fixtures and limits: as SLOW-LOAD-CAUSE-REVIEW's (HOST-OUTAGE-LONG run 2, 2026-12-11, one GitHub-hosted runner, westus3, 4 vCPU, headless Chromium, `jump.mjs` cell O, 15 frames of `dbts_b1`; the host at `621caeaa5`, `cubic-restart`, path about 53 Mbit/s, the host's ceiling not exceeded by any claim here; the server's 1 s rows only). Docs only; nothing run against the host, no rows re-read beyond the review's `review.txt`. Sources: quinn-proto 0.11.19 from crates.io, read here.
