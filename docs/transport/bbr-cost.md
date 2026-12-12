@@ -771,3 +771,81 @@ overflow, BBR-CUBIC-RANDOM's DEEP18: 1.8–3.1 MB) while B's calm visits lose un
 
 What it can never claim: a phone, a radio, a carrier's queue; anything above the host's ~53 Mbit/s; another region's path
 (one runner run a profile, so a comparison never spans runs); the fairness of more than one competing flow.
+
+### The result, 2026-12-12
+
+*Rows, host files and readings: `docs/queue/BBR-HOST-THREE/` on `claude/work-ledger` (`<profile>-rows.txt`, `-host/`,
+`-placed.jsonl`, `-read.txt`; `summary.py` and `summary.txt` for every session over 1 MB). Read by
+[`lab/bbr-host-three/read.py`](../../lab/bbr-host-three/read.py). Deploy T `67299db08` (AR's image built, so four arms ran),
+jobs at `claude/bbr-host-three-tools` `bca00715`, one net-check run a job.* One reading choice was made after the first job
+was read and before any verdict: a visit's wire is the sessions that **started** within its check, since a session closes
+on the server's idle timeout after the page is gone (by close time, `clean-40`'s fills fell into the next check).
+
+**Firm checks.** (1) every profile applied and cleared, netem dropping in each job (`loss1-40` 59 639 packets,
+`burst1-40` 85 703, queue overflow included); (2) all 16 slots a job served in the Williams order with their flags, the deploy
+restored; (3) the flow alone 38.1 Mbit/s on `clean-40`. **(4) failed: `deep-18` is void.** B lost bytes in every
+non-blown visit there too (0.27–0.64 MB), and 8 of its 13 visit sessions lost over 1 MB, its window reaching 7.4 MB
+(median; 15.1 MB max) against the profile's ~1.8 MB queue plus ~0.3–0.4 MB of path (**derived**, at 114–161 ms + 23 ms). The
+check carried BBR-CUBIC-RANDOM's DEEP18 (B lost nothing) over to the host, where B overflows; its numbers below are
+record, not verdicts.
+
+**Time, by the rule** (each arm ÷ B, the ratio of medians [95 % interval]; n per arm and cell 1–8):
+
+| profile | runner | J1 | J3 | F | FT |
+| --- | --- | --- | --- | --- | --- |
+| `clean-40` | AWS us-east-1 | noisy | noisy | R 1.01, C 1.03, AR 0.99: not decided | noisy |
+| `loss1-40` | Azure eastus | noisy; R none placed | **AR better 0.67 [0.54–0.84]**; C noisy | **AR better 0.70 [0.58–0.82]**; C 0.93 noisy; R 7.72 noisy (n 3) | **C worse 1.32 [1.07–1.56]**; AR 1.08 not decided |
+| `burst1-40` | AWS us-west-2 | **C worse 1.36 [1.01–1.54]** | noisy | C 1.16, AR 1.09: not decided; R n 1 | noisy |
+| `deep-18` (void) | Azure eastus | — | — | R 1.02, C 1.03, AR 1.01 (record) | — |
+| `policer-10` | Azure eastus2 | no verdict: 4 of 19 checks placed | | | |
+
+Under random loss R's visits outlast a slot (F 37.5 s median on `loss1-40` against B's 4.9 s; J3 10.5–11.8 s), so few of its
+checks fall inside one (4 and 8 placed of about 30). On `policer-10` a visit took 70–200 s and 8 of 19 hit the 180 s check
+limit: the 150 s slot holds about one visit, so no cell has two in one arm.
+
+**Wire, every session over 1 MB** (**measured**; lost ÷ sent, median; blown = lost over 1 MB):
+
+| profile | B | R | C | AR |
+| --- | --- | --- | --- | --- |
+| `clean-40` | 0.20, blown 16/22, 2.73 MB | 0.14, 13/19, 1.78 MB | 0.16, 11/16, 1.87 MB | **0.03**, 7/18, 0.39 MB |
+| `loss1-40` | 0.19, **17/20**, 2.29 MB | 0.011, 0/6, 0.07 MB | **0.009, 0/21**, 0.08 MB | 0.011, 6/22, 0.12 MB |
+| `burst1-40` | 0.16, **12/18**, 1.62 MB | 0.013, 0/5, 0.07 MB | **0.016, 0/16**, 0.17 MB | 0.15, **15/18**, 1.77 MB |
+| `deep-18` (void) | 0.15, 8/13 | 0.15, 10/14 | 0.18, 11/13 | 0.13, 9/14 |
+| `policer-10` | **0.75**, 8/10, 10.9 MB | 0.42, 1/2 | **0.76**, 7/7 | 0.71, 5/6 |
+
+**The fairness flow** (its goodput beside each arm's FT visits ÷ alone, medians): `clean-40` alone 38.1 Mbit/s; beside B
+0.81, R 0.90, C 0.89, AR 0.87 (n 5–7). On `loss1-40` and `burst1-40` the flow alone made 1.6 and 3.3 Mbit/s, bound by
+the random loss (Cubic at 1 % and ~150 ms), not by a share, so its 0.95–1.57 there says nothing of fairness. `deep-18`
+(void): B 0.67, AR 0.58, R 0.86, C 0.85 (n 2–5). `policer-10`: alone 3.5 Mbit/s, beside C 0.83 (n 1); the other arms none.
+
+**The predictions.** `clean-40`: F within ±10 % **held**; "R and C lose the overflow, B less" **failed** (B lost most, AR
+least). `loss1-40`, `burst1-40`: R's F ≥ 2 × C's **held** on `loss1-40` (×8.3, n 3), unread on `burst1-40` (n 1); C within
+0.9–1.5 × B **held** (F 0.93, 1.16); B blows some visits and C never **held** (B 29 of 38, C 0 of 37). `policer-10`: B
+overflows every visit **held** and lost more than half (0.75, against "about half"); C loses as much as B **held** (0.76);
+R loses least **held** (0.42, n 2). AR: blown fewer than B **held** on `clean-40` and `loss1-40`, **failed** on `burst1-40`
+(15 of 18); its time was better than B's on `loss1-40` (J3, F), not predicted. Fairness on `policer-10`: **not read**.
+
+**Verdict, by the rule.** Option 10 (C) keeps the release's time within the guard on both random-loss profiles' fills and
+never lost a megabyte in 37 visits there, where the release lost over 1 MB in 29 of 38 (2.3 and 1.6 MB a visit, median);
+it costs on two cells (`loss1-40` FT ×1.32, `burst1-40` J1 ×1.36). `cubic-restart` is many times slower under random loss.
+Under the policer C is no better than the release: both lose about three quarters of what they send. On the clean profile
+every arm but AR overflows the 667-packet queue. §9's patch (AR) was faster than the release on `loss1-40` and lost least
+on `clean-40`, but blew 15 of 18 visits on `burst1-40`. **Nothing adopted.** The deep-queue question is unanswered
+(`deep-18` void).
+
+*Fixtures and limits.* `dbts_b1-q8-g8` (one DBT volume, 7.52 MB fill); the lab host, ~53 Mbit/s each way, 2 CPUs, each
+profile under its cap and the bound (netem and tbf on the host's egress, not a carrier); one GitHub-hosted runner a profile,
+four regions on two clouds, 4 vCPU, headless Chromium, software decode, so **no comparison spans profiles**; 90 s slots
+(150 s under the policer), 4 blocks, n 1–8 per arm and cell, no A/A arm (the 10 % guard is set, not measured); cells J1,
+J3, F, FT, T only (the relay's K and X have no host form); the fairness flow is one HTTP/2 connection from the web
+container's Cubic (`tcp_slow_start_after_idle` 1, printed), one competing flow. No phone, no radio.
+
+**For the owner, in plain words.** We put the three ways of pacing our transport on the lab host behind five simulated
+links, plus a fourth, BBR with the improved bandwidth sample from yesterday. On the two links that drop packets at random,
+the modified Cubic was about as fast as the release's BBR to load the volume, slower by a third in two of the eight
+timings, and never wasted more than a fifth of a megabyte, while BBR threw away over a megabyte in three of every four
+visits. Plain Cubic was several times slower there. On a link with a traffic policer every method except plain Cubic lost
+about three quarters of what it sent, so the modified Cubic does not fix that case: the policer drops without building a
+queue, so the modified Cubic takes those drops for noise and keeps pushing. The deep-queue test did not count because
+BBR overflowed it on the real path, which the rule had assumed it would not. Nothing changes in the product; the choice
+between the release and the modified Cubic is yours once a phone or more rounds show which links matter.

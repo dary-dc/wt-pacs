@@ -120,6 +120,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   calm `bbr`, losing 0.24–0.33 MB a visit against `bbr`'s 4–15 MB in its blown ones; on DEEP18 it is `cubic-restart`;
   on the ±20 ms jitter form the release's `bbr` lost 4.2–12.4 MB in every visit. Worth a host or phone run by its rule;
   nothing adopted ([`../transport/bbr-cost.md`](../transport/bbr-cost.md) §BBR-CUBIC-RANDOM).
+* **The release's `bbr`, option 10, `cubic-restart` and §9's patch on the host's five profiles** (2026-12-12, BBR-HOST-THREE,
+  `claude/bbr-host-three`; review owed: BBR-HOST-THREE-REVIEW): on `loss1-40` and `burst1-40` option 10's fill within the
+  10 % guard of the release's, two cells worse (×1.32, ×1.36), and no visit losing over 1 MB (0 of 37) where the release did
+  in 29 of 38; `cubic-restart` several times slower; under `policer-10` the release and option 10 each lose about three
+  quarters of what they send; `deep-18` void (the release overflowed it, against the firm check); nothing adopted
+  ([`../transport/bbr-cost.md`](../transport/bbr-cost.md) §BBR-HOST-THREE).
 
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
