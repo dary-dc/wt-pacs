@@ -441,3 +441,61 @@ it was clearly slower (the others took about 4 and 23 seconds), but the plan doe
 method the release uses, the 467 kB clip took anywhere from 2 to 67 seconds, and three of twelve tries stopped because nothing
 arrived for 15 seconds; those were left out, which made BBR look better than it was. So under a policer the release is not 33 to 38
 seconds a clip, it is unpredictable: sometimes 2 seconds, sometimes over a minute, sometimes stuck.
+
+## The policer's cause on the lab relay (POLICER-CAUSE, 2026-12-12)
+
+The question: why our WebTransport collapsed behind `policer-10` (§The extension). The theory, the six candidates and the rule,
+committed before any row (and its amendment 1, also before any row), are `lab/policer-cause/rule.md` on `claude/policer-cause`
+(`7ca57b7fd`, `2fbddcc81`); the record is `claude/work-ledger:docs/queue/POLICER-CAUSE.md`. Nothing ran on the lab host.
+
+**What ran.** The lab relay (`lab/scripts/link_impair.py`) gained tbf's token bucket on its server-to-client side
+(`--police-kbit`, `--police-burst`; a test whose six mutants each fail it). `POL10`: a 120 ms round trip, the host's ~53 Mbit/s
+line, the bucket at 10 Mbit/s and 32 kB, as `policer-10`; `SH10`: a 10 Mbit/s shaper with one round trip of queue, the same mean
+rate and no policer. The release (`claude/release-v0` `ec48c80dd`) as one server built with `telemetry`, `lab-levers`, the session
+log patch and path stats (black holes, blocked frames); arms **AB** `bbr` (the release) and **R** `cubic-restart`, interleaved in
+Williams order, 7 rounds each form. The measure is the first picture: frame 0 of `dbts_b1-q8-g8`, **467 835 B**, a fresh session's
+first transfer, the size of H2-ARM-EXT's 467 kB clip, timed from the page's navigation with the page fetched beside the relay.
+
+**Results (measured;** medians, ms, 7 visits an arm and form; rows `lab/policer-cause/rows-step1.jsonl`, read by `read.py`).
+
+| arm | `POL10` | `SH10` | `POL10` ÷ `SH10` | drops, `POL10` | drops, `SH10` |
+| --- | --- | --- | --- | --- | --- |
+| AB `bbr` | 1 580 (1 537-1 856) | 1 018 (998-1 337) | ×1.55 | 58 % (55-63), policed | 22 % (9-25), queue overflow |
+| R `cubic-restart` | 1 533 (1 382-1 566) | 1 370 (1 337-1 405) | ×1.12 | 20 % (18-24), policed | 24 % (22-25), queue overflow |
+
+The checks theory makes firm held: the relay policed nothing under `SH10` and 1 300-1 700 packets a visit under `POL10`; the bucket's
+arithmetic (27 packets of 1 200 B pass a back-to-back burst, a sender paced under the rate loses none) is its test's.
+
+**By the rule: not reproduced**, for either arm (×4 asked; ×1.55 and ×1.12). The relay's policer costs our WebTransport a third more
+time under `bbr` and a tenth under `cubic-restart` on the first picture, where the host showed 33-38 s under `cubic-restart` for the
+same size. So the rule stops here: no intervention ran, and no candidate is decided.
+
+**Readings (measured,** on visits that were not slow, so they refute nothing for the host's collapse). In 14 `POL10` visits: no
+persistent congestion (C3: 0 events), no MTU black hole (C4: 0; one in a longer smoke visit before the rows, the session then at
+1 200 B), no flow-control block (C5: 0 frames), no ACK gap over 1 s (C6: 0). BBR lost 58 % of what it sent to the bucket against
+Cubic's 20 % (C1's waste, as BBR-HOST-THREE found), and still drew the first picture in 1.6 s.
+
+**What the relay does not have that the host had (theory, the candidates for the difference).** The bucket shared by every flow on
+the host's egress (S, H and W ran in turn; a tail of one check's flow may empty the bucket for the next); netem as tbf's parent with
+a 1 000-packet queue and tbf's 3 kB queue (the relay drops instead); the host kernel's UDP and GSO path and its two CPUs; the runner's
+Chromium 141 (here 158) across a real path with its own jitter; and W's dial: 1.6 s under `policer-10` on the host (§The extension),
+which the relay's visits did not time. H2-ARM-EXT's 3 stalls of 15 s with `bbr` have no counterpart here.
+
+**Fixtures and limits.** One DBT view series (`dbts_b1-q8-g8`, 50 frames, 23.2 MB; frame 0 only timed); one container, 4 CPUs,
+loopback through a userspace relay on its own CPU; Chromium 158 headless, software decode; tbf's bucket modelled, its queue not; 7
+rounds a pair; the bound is the relay's form. Never claimed: anything about the host, a carrier's policer or a phone.
+
+**Proposed, not queued here:** the confirmation on the lab host with the server's counters on (path stats as
+`lab/policer-cause/stats.patch`, the controller and loss traces), W alone through `policer-10`, its dial and its first transfer
+timed, and a check of the bucket's state when a W check starts; the candidates C1-C6 read there.
+
+**For the owner, in plain words.** We built a copy of the lab host's traffic policer into our laboratory link (a rate limit of
+10 Mbit/s that throws away whatever arrives faster once its small allowance is used up) and fetched one 467 kB picture through it
+fourteen times with the release's two congestion methods, against the same speed delivered gently by a queue. On the lab host the
+same size took 33 to 38 seconds with the older method; here it took about one and a half seconds, only 10 to 55 % slower than through
+the gentle queue. So the collapse did not come back in the laboratory, and we did not find its cause: what the host adds is
+something the laboratory copy leaves out (the policer shared with the other servers' traffic, the host's own network stack, a real
+path, an older browser). We did learn two things: BBR, the release's method, throws away more than half of what it sends into such
+a policer (the older method about a fifth), and the slow paths we suspected (the transport's emergency slow-down after heavy loss,
+its packet-size safety check, flow control) never triggered in these visits. Nothing is adopted. The next step, if wanted, is to
+repeat this on the lab host with the server's counters switched on.
