@@ -146,6 +146,15 @@ def profile_off(job):
     job.wait()
 
 
+def web_tcp(deploy):
+    """The controller and idle restart of the web container's own network namespace, where nginx's TCP runs."""
+    try:
+        return deploy.run("exec", "-T", "web", "cat", "/proc/sys/net/ipv4/tcp_congestion_control",
+                          "/proc/sys/net/ipv4/tcp_slow_start_after_idle").split()
+    except subprocess.CalledProcessError as e:
+        return f"unread ({e.returncode})"
+
+
 def main(args):
     try:
         slot_s, blocks, stats, profile, arms = parsed(args)
@@ -157,6 +166,7 @@ def main(args):
     log = Path(results, "switch.jsonl")
     slots = schedule(list(arms), blocks)
     print(f"servers {' '.join(deploy.servers)}; arms {json.dumps(arms)}; {blocks} blocks of {slot_s} s a slot; profile {profile}", flush=True)
+    print(f"web's TCP: {web_tcp(deploy)}", flush=True)
     # The runner's timeout sends SIGTERM: leaving through `finally` puts the deploy back and takes the profile off.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     shaped = None
