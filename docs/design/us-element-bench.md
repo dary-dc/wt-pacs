@@ -185,7 +185,7 @@ Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/
 * **CPU moves, it does not shrink**: the element arms spend less while loading and playing (O decodes every frame once during the
   fill and paints each frame through GL; the video composites), 31–38 % less playing and 17–68 % less loading; but three to four times more on paused steps and
   scroll search, all of it in the renderer and GPU processes (each seek decodes from a key frame: 5.8–7.1 renderer CPU s against
-  1.1 on `ustrus_1`'s steps). Their memory is lower after loading and playing, 40–170 MB less PSS, every process counted;
+  1.1 on `ustrus_1`'s steps). Their memory is lower after loading and playing, 40–180 MB less PSS, every process counted (§4.3 included);
   after scrolling the small clips it is level or up to 25 MB higher.
 * **E is the fastest first frame on a slow link** (medians 0.36–0.90 s against O's 1.4–1.6 s); O's shaped tab also moved more bytes than
   E's on the same view (9.4 MB against 6.6 on `ustrus_1`), not decomposed here.
