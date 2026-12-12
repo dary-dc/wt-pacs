@@ -1,5 +1,5 @@
 import math, unittest
-from verdict import BANNER, START, fisher_fewer, fisher_more, rate2_firm, rate2_verdict, rate_firm, reading, start_firm, start_verdict
+from verdict import BANNER, START, fisher_fewer, fisher_more, rate2_firm, rate2_verdict, rate_firm, reading, START2, start2_firm, start2_verdict, start_firm, start_verdict
 
 
 class FisherTest(unittest.TestCase):
@@ -123,6 +123,45 @@ class Start(unittest.TestCase):
         self.assertTrue(start_verdict({"AR/AB": cost, "AH/AR": ["helps"] + ["tie"] * (n - 1)}).startswith("partly"))
         self.assertTrue(start_verdict({"AR/AB": cost, "AH/AR": ["helps"] * 2 + ["tie"] * 3 + ["costs"]}).startswith("partly"))
         self.assertTrue(start_verdict({"AR/AB": ["costs"] + ["tie"] * (n - 1), "AH/AR": tie}).startswith("the run did not"))
+
+
+class Start2(unittest.TestCase):
+    BANNERS = {"AB": {"banner": "transport=congestion=bbr", "sha256": "a"},
+               "AR": {"banner": "transport=congestion=bbr,bbr_delivery_rate", "sha256": "a"},
+               "AS": {"banner": "transport=congestion=bbr,bbr_delivery_rate,bbr_nominal_start_rounds=10", "sha256": "a"}}
+    FEW = {("AS", "LOSS"): (0, 40), ("AB", "LOSS"): (20, 40), ("AS", "JIT"): (0, 40), ("AB", "JIT"): (30, 40)}
+
+    def visit(self, label, form="LOSS", taken=2_500_000):
+        return {"label": label, "form": form, "cell": "J1", "round": 0, "trace": [{"takenMax": taken}]}
+
+    def words(self, ar_ab="tie", as_ab="tie", as_ar="tie", costs=2):
+        ar = {k: ("costs" if i < costs else ar_ab) for i, k in enumerate(START2)}
+        return {"AR/AB": ar, "AS/AB": {k: as_ab for k in START2}, "AS/AR": {k: as_ar for k in START2}}
+
+    def test_a_clean_run_breaks_nothing(self):
+        """One binary, the three banners, samples under the bound: nothing broken; JIT's samples are not bounded."""
+        rows = [self.visit("AR"), self.visit("AS"), self.visit("AB", taken=None), self.visit("AS", "JIT", 9_000_000)]
+        self.assertEqual(start2_firm(rows, self.BANNERS), [])
+
+    def test_wrong_banners_binaries_and_samples_are_named(self):
+        """AS needs its rounds and not the hold's, AR neither, all on one binary; an AS sample 3x the link off JIT is named."""
+        self.assertEqual(len(start2_firm([], self.BANNERS | {"AS": self.BANNERS["AR"]})), 1)
+        self.assertEqual(len(start2_firm([], self.BANNERS | {"AR": self.BANNERS["AS"]})), 1)
+        self.assertEqual(len(start2_firm([], self.BANNERS | {"AS": {"banner": self.BANNERS["AS"]["banner"] + ",bbr_upstream_sample_rounds=10", "sha256": "a"}})), 1)
+        self.assertEqual(len(start2_firm([], self.BANNERS | {"AS": self.BANNERS["AS"] | {"sha256": "b"}})), 1)
+        self.assertEqual(len(start2_firm([self.visit("AS", "CLEAN", 40_000_000)], self.BANNERS)), 1)
+
+    def test_the_verdict_words(self):
+        """Recovers when AS helps on half of AR's costs and costs nothing against AB; worth carrying only with no cost
+        and fewer blown visits on LOSS and JIT."""
+        v = start2_verdict(self.words(as_ar="helps"), self.FEW)
+        self.assertIn("the start recovers", v)
+        self.assertIn("worth carrying", v)
+        self.assertIn("does not recover", start2_verdict(self.words(), self.FEW))
+        self.assertIn("does not recover", start2_verdict(self.words(as_ar="helps", as_ab="costs"), self.FEW))
+        many = self.FEW | {("AS", "JIT"): (30, 40)}
+        self.assertIn("not the start to carry", start2_verdict(self.words(as_ar="helps"), many))
+        self.assertIn("is not read", start2_verdict(self.words(costs=0), self.FEW))
 
 if __name__ == "__main__":
     unittest.main()

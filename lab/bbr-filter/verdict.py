@@ -4,7 +4,7 @@ with --arms I12,I38, BBR-FILTER-FIX-FIX's rule for the initial-window arms, as i
 import json, math, random, re, statistics as st, sys
 
 MB = 1_000_000
-LINK = {"LOSS": 2_500_000, "DEEP18": 2_250_000, "JIT": 2_500_000}
+LINK = {"CLEAN": 11_250_000, "LOSS": 2_500_000, "DEEP18": 2_250_000, "JIT": 2_500_000}
 TIMES = {"J1": ["fillMs", "jumpMs"], "J3": ["fillMs", "jumpMs"], "K": ["fillMs", "jumpMs", "refillMs"], "X": ["fillMs", "exactMs"]}
 med = st.median
 
@@ -407,7 +407,105 @@ def main_start(path, banners):
     print(start_verdict({p: [words[p][k] for k in START] for p in ("AR/AB", "AH/AR")}))
 
 
+FORMS2 = ("CLEAN", "LOSS", "DEEP18", "JIT")
+TIMES2 = {"J1": ["firstShown", "fillMs", "jumpMs"], "J3": ["firstShown", "fillMs", "jumpMs"],
+          "K": ["firstShown", "fillMs", "jumpMs", "refillMs"], "X": ["firstShown", "fillMs", "exactMs"]}
+START2 = [(f, c, "firstShown") for f in FORMS2 for c in TIMES2] + [(f, "X", "exactMs") for f in FORMS2]
+
+
+def start2_firm(rows, banners):
+    """Every firm difference of BBR-START step 2's rule that the banners or the rows break."""
+    want = {"AB": ("congestion=bbr", "bbr_delivery_rate"), "AR": ("bbr_delivery_rate", "bbr_nominal_start_rounds"),
+            "AS": ("bbr_nominal_start_rounds=10", "bbr_upstream_sample_rounds")}
+    broken = []
+    shas = {banners.get(a, {}).get("sha256") for a in want}
+    if len(shas) != 1 or None in shas:
+        broken.append(f"binaries: {shas} is not one")
+    for arm, (has, lacks) in want.items():
+        got = banners.get(arm, {}).get("banner", "")
+        if "congestion=bbr" not in got or has not in got or lacks in got:
+            broken.append(f"banner {arm}: {got!r}")
+    for r in rows:
+        t, arm, form = r["trace"][0], r["label"], r["form"]
+        where = f"{arm} {form} {r['cell']} round {r['round']}"
+        if arm in ("AR", "AS") and t.get("takenMax") is None:
+            broken.append(f"{where}: no taken sample in the trace")
+        if arm == "AS" and form != "JIT" and (t.get("takenMax") or 0) > 3 * LINK[form]:
+            broken.append(f"{where}: a taken sample {t['takenMax'] / LINK[form]:.2f}x the link")
+    return broken
+
+
+def start2_verdict(words, blown_counts):
+    """Step 2's verdict. `words`: {"AR/AB", "AS/AB", "AS/AR"} -> {(form, cell, key): word}; `blown_counts`:
+    {(arm, form): (blown, visits)} for LOSS and JIT."""
+    costs_ar = [k for k in START2 if words["AR/AB"][k].startswith("costs")]
+    lines = []
+    if not costs_ar:
+        lines.append("the patch alone cost no start reading in this run: the start's recovery is not read")
+    else:
+        back = [k for k in costs_ar if words["AS/AR"][k].startswith("helps")]
+        worse = [k for k in START2 if words["AS/AB"][k].startswith("costs")]
+        word = "recovers the start cost" if 2 * len(back) >= len(costs_ar) and not worse else "does not recover the start cost"
+        lines.append(f"the start {word}: AS helps against AR on {len(back)} of the {len(costs_ar)} start readings AR costs on"
+                     + (f"; AS costs against AB on {', '.join(' '.join(k) for k in worse)}" if worse else ""))
+    cost = [" ".join(k) for k, w in words["AS/AB"].items() if w.startswith("costs")]
+    fewer = all(fisher_fewer(*blown_counts[("AS", f)], *blown_counts[("AB", f)]) < 0.05 for f in ("LOSS", "JIT"))
+    if not cost and fewer:
+        lines.append("AS is the start worth carrying to the host plan: no reading costs against the release, fewer blown visits on LOSS and JIT")
+    else:
+        lines.append("AS is not the start to carry" + (f": it costs on {', '.join(cost)}" if cost else "")
+                     + ("" if fewer else "; blown visits not fewer than the release's on LOSS and JIT"))
+    return "\n".join(lines)
+
+
+def main_start2(path, banners):
+    """BBR-START step 2's rule, as its status file wrote it before any row: AR and AS against AB, AS against AR."""
+    every = [json.loads(l) for l in open(path)]
+    rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
+    print(f"{len(every)} visits; left out: {sum(1 for r in every if r.get('error'))} errors, "
+          f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end; "
+          f"void (kept for bytes) {sum(1 for r in rows if r.get('void'))}")
+    print("\n== firm differences")
+    broken = start2_firm(rows, banners)
+    print("\n".join(broken) or "none broken")
+    if broken:
+        print("the run is void by its rule")
+    arms = ("AB", "AR", "AS")
+    print("\n== the start and the wire, per arm and form (medians; not ruled)")
+    blown_counts = {}
+    for form in FORMS2:
+        for a in arms:
+            v = [r for r in rows if r["form"] == form and r["label"] == a]
+            if not v:
+                continue
+            ts = [r["trace"][0] for r in v]
+            blown_counts[(a, form)] = (sum(map(blown, v)), len(v))
+            at = " ".join(f"{med(estimate_at(t, ms) for t in ts) / LINK[form]:4.2f}" for ms in (250, 500, 1000))
+            print(f"{form:6} {a:3}: estimate at 250/500/1000 ms {at}  peak {med(t['estMax'] for t in ts) / LINK[form]:5.2f}"
+                  f"  in flight 500 ms kB {med(t['flightFirst500'] for t in ts) / 1000:5.0f}"
+                  f"  blown {blown_counts[(a, form)][0]}/{len(v)}  lost MB {med(r['server']['lost_bytes'] for r in v) / MB:5.2f}"
+                  f"  tx MB {med(r['server']['udp_tx_bytes'] for r in v) / MB:5.2f}")
+    words = {}
+    for test, base in (("AR", "AB"), ("AS", "AB"), ("AS", "AR")):
+        pair = f"{test}/{base}"
+        print(f"\n== time, {pair} (kept visits); floor = max(30 ms, 5 %), no AA arm in this run")
+        for form in FORMS2:
+            for cell, keys in TIMES2.items():
+                by = {a: [r for r in rows if r["form"] == form and r["cell"] == cell and r["label"] == a] for a in (test, base)}
+                for key in keys:
+                    g = reading(by[test], by[base], [], key)
+                    word = "unreadable" if "unreadable" in g else g["word"] + (" (provisional)" if min(g["n"]) < 4 else "")
+                    words.setdefault(pair, {})[(form, cell, key)] = word
+                    print(f"{form:6} {cell:2} {key:11} " + (f"unreadable {g['unreadable']}" if "unreadable" in g else
+                          f"{base} {g['ab']:7.0f} ms  {pair} {g['r']:.3f} [{g['lo']:.3f}-{g['hi']:.3f}] floor {g['floor']:.3f}  {word}  (kept {g['n'][0]}, {g['n'][1]})"))
+    print("\n== verdict")
+    print(start2_verdict(words, blown_counts))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[2] == "--start2":
+        main_start2(sys.argv[1], json.load(open(sys.argv[3])))
+        sys.exit()
     if len(sys.argv) > 2 and sys.argv[2] == "--start":
         main_start(sys.argv[1], json.load(open(sys.argv[3])))
         sys.exit()

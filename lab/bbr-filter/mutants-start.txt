@@ -22,3 +22,8 @@ N3 the floor as a ceiling: test result: FAILED. 13 passed; 1 failed; 0 ignored; 
 L1 the nominal rounds not applied: test transport::server::tests::lab_lever_start_rounds_reach_the_tuning ... FAILED test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s 
 L2 the factory drops the nominal rounds: test transport::tuning::tests::the_start_rounds_reach_bbr ... FAILED test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s 
 L3 the rounds without the delivery rate: test tests::the_upstream_sample_rounds_need_the_delivery_rate ... FAILED test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s 
+--- lab code, step 2 (verdict.py --start2)
+W1 recovers on any help: FAILED (failures=1)
+W2 carried without fewer blown: FAILED (failures=1)
+W3 JIT's samples bounded: FAILED (failures=1)
+W4 AS may carry the hold: FAILED (failures=1)
