@@ -25,12 +25,13 @@ pub enum Congestion {
 }
 
 impl Congestion {
-    fn factory(self, initial_window: Option<u64>) -> Arc<dyn ControllerFactory + Send + Sync> {
+    fn factory(self, initial_window: Option<u64>, bbr_every_sample: bool, bbr_delivery_rate: bool) -> Arc<dyn ControllerFactory + Send + Sync> {
         let (mut cubic, mut bbr) = (CubicConfig::default(), BbrConfig::default());
         if let Some(v) = initial_window {
             cubic.initial_window(v);
             bbr.initial_window(v);
         }
+        bbr.every_sample(bbr_every_sample).delivery_rate(bbr_delivery_rate);
         let (cubic, bbr) = (Arc::new(cubic), Arc::new(bbr));
         match self {
             Self::Cubic => cubic,
@@ -83,6 +84,12 @@ pub struct TransportTuning {
     /// Lab only: set by `--segmentation-offload`, a flag of the `lab-levers` build.
     #[arg(skip = true)]
     pub segmentation_offload: bool,
+    /// Lab only: set by `--bbr-every-sample`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub bbr_every_sample: bool,
+    /// Lab only: set by `--bbr-delivery-rate`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub bbr_delivery_rate: bool,
 }
 
 impl Default for TransportTuning {
@@ -96,6 +103,8 @@ impl Default for TransportTuning {
             initial_rtt_ms: None,
             reply_repeated_initial: false,
             segmentation_offload: true,
+            bbr_every_sample: false,
+            bbr_delivery_rate: false,
         }
     }
 }
@@ -121,7 +130,7 @@ impl TransportTuning {
         tc.reply_repeated_initial(self.reply_repeated_initial);
         tc.enable_segmentation_offload(self.segmentation_offload);
 
-        let factory = self.congestion.factory(self.initial_window);
+        let factory = self.congestion.factory(self.initial_window, self.bbr_every_sample, self.bbr_delivery_rate);
         #[cfg(feature = "telemetry")]
         let factory = crate::record::cc_trace::traced(factory);
         tc.congestion_controller_factory(factory);
@@ -154,6 +163,12 @@ impl TransportTuning {
         if !self.segmentation_offload {
             parts.push("segmentation_offload=false".to_string());
         }
+        if self.bbr_every_sample {
+            parts.push("bbr_every_sample".to_string());
+        }
+        if self.bbr_delivery_rate {
+            parts.push("bbr_delivery_rate".to_string());
+        }
         if parts.is_empty() {
             return "default".to_string();
         }
@@ -174,7 +189,7 @@ mod tests {
     /// controller.
     #[test]
     fn the_initial_window_is_each_controller_s_unless_the_flag_sets_it() {
-        let start = |t: TransportTuning| t.congestion.factory(t.initial_window).build(std::time::Instant::now(), 1200).initial_window();
+        let start = |t: TransportTuning| t.congestion.factory(t.initial_window, false, false).build(std::time::Instant::now(), 1200).initial_window();
         assert_eq!(start(TransportTuning::default()), 240_000);
         assert_eq!(start(stock()), 12_000);
         for congestion in [Congestion::Cubic, Congestion::Bbr, Congestion::CubicRestart, Congestion::BbrBound] {
@@ -198,8 +213,34 @@ mod tests {
             initial_rtt_ms: Some(100),
             reply_repeated_initial: true,
             segmentation_offload: false,
+            bbr_every_sample: true,
+            bbr_delivery_rate: true,
         };
         t.to_transport_config().expect("builds");
+    }
+
+    /// `--bbr-every-sample` reaches the BBR the server builds, and only when set.
+    #[test]
+    fn the_every_sample_filter_reaches_bbr() {
+        use wtransport::quinn::congestion::Bbr;
+        let built = |on: bool| {
+            let bbr = Congestion::Bbr.factory(None, on, false).build(std::time::Instant::now(), 1200);
+            format!("{:?}", bbr.into_any().downcast::<Bbr>().expect("bbr"))
+        };
+        assert!(built(true).contains("every_sample: true"));
+        assert!(built(false).contains("every_sample: false"));
+    }
+
+    /// `--bbr-delivery-rate` reaches the BBR the server builds, and only when set.
+    #[test]
+    fn the_delivery_rate_sample_reaches_bbr() {
+        use wtransport::quinn::congestion::Bbr;
+        let built = |on: bool| {
+            let bbr = Congestion::Bbr.factory(None, false, on).build(std::time::Instant::now(), 1200);
+            format!("{:?}", bbr.into_any().downcast::<Bbr>().expect("bbr"))
+        };
+        assert!(built(true).contains("delivery_rate: Some("));
+        assert!(built(false).contains("delivery_rate: None"));
     }
 
     /// Every departure from quinn's stock stack is named in the banner, so a measured row cannot
@@ -215,6 +256,8 @@ mod tests {
             (TransportTuning { initial_rtt_ms: Some(100), ..stock() }, "initial_rtt_ms=100"),
             (TransportTuning { reply_repeated_initial: true, ..stock() }, "reply_repeated_initial"),
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
+            (TransportTuning { bbr_every_sample: true, ..stock() }, "bbr_every_sample"),
+            (TransportTuning { bbr_delivery_rate: true, ..stock() }, "bbr_delivery_rate"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");
@@ -242,7 +285,7 @@ mod tests {
         let t = TransportTuning { congestion: Congestion::BbrBound, initial_window: Some(38_400), ..stock() };
         assert!(t.describe().contains("congestion=bbr-bound"));
         t.to_transport_config().expect("builds");
-        let built = Congestion::BbrBound.factory(None).build(std::time::Instant::now(), 1200);
+        let built = Congestion::BbrBound.factory(None, false, false).build(std::time::Instant::now(), 1200);
         assert!(built.into_any().downcast::<crate::transport::loss_bound::LossBound>().is_ok());
     }
 
@@ -251,7 +294,7 @@ mod tests {
     #[cfg(feature = "lab-classify")]
     #[test]
     fn cubic_classify_wraps_cubic_restart() {
-        let built = Congestion::CubicClassify.factory(Some(38_400)).build(std::time::Instant::now(), 1200);
+        let built = Congestion::CubicClassify.factory(Some(38_400), false, false).build(std::time::Instant::now(), 1200);
         assert_eq!(built.initial_window(), 38_400);
         let classify = built.into_any().downcast::<cc_classify::LossClassify>().expect("a LossClassify");
         assert!(classify.into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());

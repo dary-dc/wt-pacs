@@ -126,6 +126,8 @@ mod tests {
             initial_rtt_ms: Some(5),
             reply_repeated_initial: false,
             segmentation_offload: true,
+            bbr_every_sample: false,
+            bbr_delivery_rate: false,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -137,7 +139,7 @@ mod tests {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
+            &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--bbr-every-sample"], &["--bbr-delivery-rate"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -163,7 +165,7 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial",
-            "--advise-tile-names", "--fill-resumes-after-asks",
+            "--advise-tile-names", "--fill-resumes-after-asks", "--bbr-every-sample", "--bbr-delivery-rate",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -174,6 +176,8 @@ mod tests {
             reply_repeated_initial: true,
             advise_tile_names: true,
             fill_resumes_after_asks: true,
+            bbr_every_sample: true,
+            bbr_delivery_rate: true,
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
