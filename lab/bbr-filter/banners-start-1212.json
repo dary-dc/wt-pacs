@@ -1,0 +1,17 @@
+{
+ "AB": {
+  "banner": "transport=congestion=bbr",
+  "sha256": "bea47753885175e7a8fe4504b8938882322528604a19bb55312cedd128868e35",
+  "source": "6e4888b9b with lab/ranked-deep-cause/log.patch, telemetry,lab-levers,lab-classify"
+ },
+ "AR": {
+  "banner": "transport=congestion=bbr,bbr_delivery_rate",
+  "sha256": "bea47753885175e7a8fe4504b8938882322528604a19bb55312cedd128868e35",
+  "source": "6e4888b9b with lab/ranked-deep-cause/log.patch, telemetry,lab-levers,lab-classify"
+ },
+ "AH": {
+  "banner": "transport=congestion=bbr,bbr_delivery_rate,bbr_upstream_sample_rounds=10",
+  "sha256": "bea47753885175e7a8fe4504b8938882322528604a19bb55312cedd128868e35",
+  "source": "6e4888b9b with lab/ranked-deep-cause/log.patch, telemetry,lab-levers,lab-classify"
+ }
+}

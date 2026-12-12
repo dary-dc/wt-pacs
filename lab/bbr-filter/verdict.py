@@ -370,14 +370,14 @@ def main_start(path, banners):
     if broken:
         print("the run is void by its rule")
     forms, arms = ("LOSS", "DEEP18"), ("AB", "AR", "AH")
-    print("\n== the start: estimate over the link at 250, 500, 1000 ms; most bytes in flight in the first 500 ms, lossy and exact connections (medians)")
+    print("\n== the start: estimate over the link at 250, 500, 1000 ms; most bytes in flight, the lossy connection's first 500 ms and the exact one's whole (medians)")
     for form in forms:
         for a in arms:
             v = [r for r in rows if r["form"] == form and r["label"] == a]
             if v:
                 ts = [r["trace"][0] for r in v]
                 at = "  ".join(f"{ms} ms {med(estimate_at(t, ms) for t in ts) / LINK[form]:5.2f}" for ms in (250, 500, 1000))
-                x = [r["trace"][1]["flightFirst500"] for r in v if r["cell"] == "X" and r["trace"][1]["rows"]]
+                x = [r["trace"][1]["flightMax"] for r in v if r["cell"] == "X" and r["trace"][1]["rows"]]
                 print(f"{form:6} {a:3}: {at}  in flight kB {med(t['flightFirst500'] for t in ts) / 1000:6.0f}"
                       f"  exact {med(x) / 1000 if x else float('nan'):6.0f}  (visits {len(v)})")
     print("\n== the wire, per arm and form (not ruled)")

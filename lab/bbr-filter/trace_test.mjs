@@ -43,9 +43,12 @@ test("the first 250 ms's new samples", () => {
   assert.equal(t.takenFirst250, 2);
 });
 
-/** The start's burst: the most bytes in flight in the first connection's first 500 ms, not a later row's or another connection's. */
+/** The start's burst: the most bytes in flight in the first connection's first 500 ms, not a later row's or another connection's;
+ * and over the first connection, not another's. */
 test("the first 500 ms's bytes in flight", () => {
   const rows = [row(10, 1, 0, { in_flight: 5 }), row(400, 1, 0, { in_flight: 9 }), row(600, 1, 0, { in_flight: 50 }),
     JSON.stringify({ conn: 1, t_us: 10_000, window: 1, lost: 0, estimate: 1, in_flight: 70 })];
-  assert.equal(readTrace(rows.join("\n"), 2.5).flightFirst500, 9);
+  const t = readTrace(rows.join("\n"), 2.5);
+  assert.equal(t.flightFirst500, 9);
+  assert.equal(t.flightMax, 50);
 });

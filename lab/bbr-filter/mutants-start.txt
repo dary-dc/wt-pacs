@@ -13,3 +13,4 @@ V4 binaries unchecked: FAILED (failures=1)
 V5 AR's banner may carry the rounds: FAILED (failures=1) 
 T1 any connection: # fail 1 
 T2 any time: # fail 1 
+T3 flightMax over any connection: # fail 1

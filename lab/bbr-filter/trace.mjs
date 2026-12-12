@@ -2,11 +2,11 @@
 
 /** BBR's estimate over the visit against `linkBps` (bytes/s): its peak, how long it sat above twice the link, whether it ever fell;
  * the window at the first acknowledgement batch, which an initial-window arm bounds; the most bytes in flight in the first
- * connection's first 500 ms, the start's burst. */
+ * connection's first 500 ms, the start's burst, and over the whole first connection (the exact frame's, which idles until asked). */
 export function readTrace(text, linkBps) {
   const rows = text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const out = { rows: rows.length, conns: new Set(rows.map((r) => r.conn)).size, estMax: 0, estEnd: null, decreases: 0,
-    over2xMs: 0, firstOver2xMs: null, windowFirst: rows[0]?.window ?? null, lostFirst: rows[0]?.lost ?? null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, takenMax: null, takenOver2x: 0, takenFirst250: 0, flightFirst500: 0, series: [] };
+    over2xMs: 0, firstOver2xMs: null, windowFirst: rows[0]?.window ?? null, lostFirst: rows[0]?.lost ?? null, firstLossMs: null, lostEnd: 0, windowMax: 0, sampleMax: null, takenMax: null, takenOver2x: 0, takenFirst250: 0, flightFirst500: 0, flightMax: 0, series: [] };
   let prev = null;
   for (const r of rows) {
     const est = r.estimate ?? 0;
@@ -21,6 +21,7 @@ export function readTrace(text, linkBps) {
     out.estEnd = est;
     out.lostEnd = r.lost;
     out.windowMax = Math.max(out.windowMax, r.window);
+    if (r.conn === rows[0].conn) out.flightMax = Math.max(out.flightMax, r.in_flight ?? 0);
     if (r.conn === rows[0].conn && r.t_us <= 500_000) out.flightFirst500 = Math.max(out.flightFirst500, r.in_flight ?? 0);
     if (r.sample && (!out.sampleMax || r.sample.bw > out.sampleMax.bw)) out.sampleMax = r.sample;
     if (r.taken != null) {
