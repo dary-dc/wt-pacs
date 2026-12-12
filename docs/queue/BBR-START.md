@@ -1,9 +1,11 @@
-state: started
+state: done
 started: 2026-12-12 13:46 UTC
-heartbeat: 2026-12-12 15:19 UTC
+heartbeat: 2026-12-12 15:24 UTC
 by: 9J5t3U9N
-outputs: claude/bbr-start 385d5d7d5 (from claude/bbr-rate-sample 72beb0d84)
+outputs: claude/bbr-start 6ccd334cd (from claude/bbr-rate-sample 72beb0d84): patches/quinn-proto-0.11.19-bbr-upstream-sample-rounds.patch and -bbr-nominal-start.patch (lab flags --bbr-upstream-sample-rounds, --bbr-nominal-start-rounds, off by default, each requiring --bbr-delivery-rate), arms AH and AS in lab/bbr-filter/run.mjs, verdict.py --start and --start2, trace.mjs's bytes in flight, tests and lab/bbr-filter/mutants-start.txt; rows, banners and verdicts lab/bbr-filter/*-start-1212*, *-start2-1212*; docs/transport/bbr-cost.md §10, docs/lines/transport.md; no PR (none named), nothing merged or adopted
 ## Resume
+2026-12-12 15:24 UTC: done. `scripts/gate.sh --quick` GATE OK (920 s) on 6ccd334cd, the gate naming its skips (the DICOM ingest and its checks,
+the decoders' rebuild and absence checks, the audit, the native window and the rest it lists). Nothing to resume.
 2026-12-12 15:19 UTC: step 2 done (384 visits, verdict-start2-1212.txt), bbr-cost.md §10 and the transport line pushed (claude/bbr-start 6ccd334cd); scripts/gate.sh --quick running on /home/user/bs. Next: the gate's outcome, the Result, state done, DONE.log.
 2026-12-12 14:40 UTC: step 2 running, 101 of 384 visits pushed (claude/bbr-start); a resume adds FIRST=<next round> to the rule's command.
 2026-12-12 14:29 UTC: step 1 done, verdict **holds** (lab/bbr-filter/verdict-start-1212.txt, 180 visits). Step 2 built (05c1bbc1f, the
@@ -19,6 +21,36 @@ committed before any row. Next: build the one server at 6e4888b9b with log.patch
 fixtures from `R=/home/user/rs A=72beb0d84 bash lab/bbr-filter/build-rig.sh`), banners and sha256 into
 lab/bbr-filter/banners-start-1212.json, then step 1 (command in §The rule), rows pushed as they land.
 ## Result
+
+1. **Step 1, the cause by intervention: holds** (rule before the rows; 180 visits, LOSS and DEEP18 x J1 and X x 15 rounds, 59
+   `VOID`; `verdict-start-1212.txt`). The patch with quinn's own reading leading its first 10 rounds (AH) helps against the patch
+   alone (AR) on the first picture x0.930-0.939 (three of four readings, the fourth x0.950 a tie) and the exact frame x0.878 and
+   x0.915, costs nowhere, and ties the release (AB) on all six start readings. The lossy connection's bytes in flight in its first
+   500 ms: AB 372 / 359 kB, AH 398 / 359, AR 215 / 232 (**measured**). The release's early over-reading carries the ~0.1 s.
+2. **Step 2, a start from the BBR draft's nominal bandwidth** (initial window / RTT, quoted; the window's target for 10 rounds;
+   384 visits, CLEAN, LOSS, DEEP18, JIT x J1, J3, K, X x 8 rounds, 45 `VOID`; `verdict-start2-1212.txt`): **recovers the start
+   cost** (AS helps against AR on 9 of the 10 start readings AR costs on, x0.87-0.93) but **is not the start to carry**: it
+   costs DEEP18's J1 and J3 jumps against the release (x1.22, x1.10) and floods LOSS and JIT again, 26 and 30 of 32 visits
+   blown against AR's 0 and 5 (AB 19 and 31); in flight in the first 500 ms 534 kB on LOSS against AB's 344 (**measured**).
+3. Predictions: step 1's H-§9 held on time, missed on the exact connection's burst; step 2's time held, its wire missed badly
+   (0-3 of 30 blown predicted on LOSS). *Derived*: the 480 000 B floor is above LOSS's and JIT's queue plus BDP.
+4. Next candidate (**theory**, not queued): a start between the two (a smaller floor, fewer rounds, or the floor until the first loss).
+5. **Fixtures and limits**: `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume); the userspace relay on one 4-vCPU container
+   (servers and browser on CPUs 0-2, the relay on 3), its timing guard voiding 104 of 564 visits (timings from 5-11 kept visits
+   a reading); no AA arm (floor 30 ms or 5 %); headless Chromium, software decode, the `telemetry` build; ten rounds from quinn's
+   filter window, not tuned; the patch's departures (`bbr-cost.md` §9) and the start's (§10); no host, phone or real link: the
+   relay's link binds every reading, nothing past it is claimed.
+6. Owner decision: none (nothing adopted).
+
+**For the owner, in plain words**: the corrected speed reading stops BBR flooding lossy links but made each new connection's
+first picture and lossless frame about 0.1 s (6-9 %) slower. The theory was that the release's wrong, too-high early reading
+happens to let a new connection send more at once. I tested that directly: same corrected reading, but for its first ten round
+trips it uses the release's reading. The first picture and the lossless frame came back to the release's speed exactly, so the
+theory is right. Then I tried the clean version the BBR authors specify: start as if the link carries the initial window every
+round trip, without waiting for a reading. It also gets the 0.1 s back, but it sends about half a megabyte at once, more than
+the lossy and jittery test links can queue, so the floods come back (26 of 32 visits lost over 1 MB on the lossy link, against
+none with the corrected reading alone), and jumps on the deep-queue link get 10-22 % slower. So neither is ready: the speed
+comes from the size of the first burst, and the next thing to try is a smaller or shorter start between the two.
 
 ## The rule (written 2026-12-12 13:52 UTC, before any row)
 
