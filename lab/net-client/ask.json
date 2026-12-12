@@ -1,1 +1,1 @@
-{"series": "dbts_b1-q8-g8", "cell": ["J1", "J3", "F", "FT", "T"], "arms": ["ts"], "minutes": 55, "block": "20261212-0424-b3-policer"}
+{"check": "h3", "cells": ["T2"], "rounds": 32, "run": 1, "job": "20261212-0511-idla-clean"}
