@@ -1,0 +1,49 @@
+# net-check run 48930542940, 2026-12-12T04:24:26Z, claude/net-check 31212594d, cancelled
+job 150491591412
+region=eastus2 cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=126.8 116.7 120.7 121.4 116.6
+round=0 arm=ts stamp t0=1797049540903 t1=1797049615679 rcvbuf_errors=0 0 exit=0
+round=0 arm=ts jump {"cell":"J1","firstShownMs":24803,"to":49,"jumpMs":10697,"fillMs":72511}
+round=1 arm=ts stamp t0=1797049615680 t1=1797049841880 rcvbuf_errors=0 0 exit=1
+round=1 arm=ts jump {"cell":"J3","firstShownMs":15038,"to":20,"jumpMs":30440,"error":"page.waitForFunction: Timeout 180000ms exceeded."}
+round=2 arm=ts stamp t0=1797049841881 t1=1797050029504 rcvbuf_errors=0 0 exit=0
+round=2 arm=ts jump {"cell":"F","firstShownMs":14390,"fillMs":186155}
+round=3 arm=ts stamp t0=1797050029504 t1=1797050227320 rcvbuf_errors=0 0 exit=1
+round=3 arm=ts jump {"cell":"F","firstShownMs":12432,"error":"page.waitForFunction: Timeout 180000ms exceeded."}
+round=3 arm=ts tcp cell=FT goodput_mbps=3.20 from=1797050034504 to=1797050227319
+round=4 arm=ts stamp t0=1797050227321 t1=1797050247324 rcvbuf_errors=0 0 exit=0
+round=4 arm=ts tcp cell=T goodput_mbps=3.53 from=1797050232321 to=1797050247324
+round=5 arm=ts stamp t0=1797050247325 t1=1797050381637 rcvbuf_errors=0 0 exit=0
+round=5 arm=ts jump {"cell":"J1","firstShownMs":41078,"to":49,"jumpMs":26853,"fillMs":133068}
+round=6 arm=ts stamp t0=1797050381638 t1=1797050576680 rcvbuf_errors=0 0 exit=0
+round=6 arm=ts jump {"cell":"J3","firstShownMs":12531,"to":20,"jumpMs":44159,"fillMs":193772}
+round=7 arm=ts stamp t0=1797050576680 t1=1797050778259 rcvbuf_errors=0 0 exit=1
+round=7 arm=ts jump {"cell":"F","firstShownMs":21196,"error":"page.waitForFunction: Timeout 180000ms exceeded."}
+round=8 arm=ts stamp t0=1797050778259 t1=1797050918354 rcvbuf_errors=0 0 exit=0
+round=8 arm=ts jump {"cell":"F","firstShownMs":16429,"fillMs":132983}
+round=8 arm=ts tcp cell=FT goodput_mbps=2.88 from=1797050783259 to=1797050918354
+round=9 arm=ts stamp t0=1797050918354 t1=1797050938356 rcvbuf_errors=0 0 exit=0
+round=9 arm=ts tcp cell=T goodput_mbps=3.19 from=1797050923354 to=1797050938356
+round=10 arm=ts stamp t0=1797050938357 t1=1797051192524 rcvbuf_errors=0 0 exit=1
+round=10 arm=ts jump {"cell":"J1","firstShownMs":13297,"to":49,"jumpMs":60184,"error":"page.waitForFunction: Timeout 180000ms exceeded."}
+round=11 arm=ts stamp t0=1797051192524 t1=1797051446554 rcvbuf_errors=0 0 exit=1
+round=11 arm=ts jump {"cell":"J3","firstShownMs":39373,"to":20,"jumpMs":33943,"error":"page.waitForFunction: Timeout 180000ms exceeded."}
+round=12 arm=ts stamp t0=1797051446555 t1=1797051607469 rcvbuf_errors=0 0 exit=0
+round=12 arm=ts jump {"cell":"F","firstShownMs":11203,"fillMs":159646}
+round=13 arm=ts stamp t0=1797051607470 t1=1797051785362 rcvbuf_errors=0 0 exit=0
+round=13 arm=ts jump {"cell":"F","firstShownMs":10873,"fillMs":171480}
+round=13 arm=ts tcp cell=FT goodput_mbps=2.74 from=1797051612470 to=1797051785361
+round=14 arm=ts stamp t0=1797051785362 t1=1797051805366 rcvbuf_errors=0 0 exit=0
+round=14 arm=ts tcp cell=T goodput_mbps=3.40 from=1797051790362 to=1797051805365
+round=15 arm=ts stamp t0=1797051805366 t1=1797052013725 rcvbuf_errors=0 0 exit=1
+round=15 arm=ts jump {"cell":"J1","firstShownMs":10018,"to":49,"jumpMs":17645,"error":"page.waitForFunction: Timeout 180000ms exceeded."}
+round=16 arm=ts stamp t0=1797052013726 t1=1797052022230 rcvbuf_errors=0 0 exit=0
+round=16 arm=ts jump {"cell":"J3","firstShownMs":6094,"to":20,"jumpMs":570,"fillMs":6955}
+round=17 arm=ts stamp t0=1797052022231 t1=1797052026283 rcvbuf_errors=0 0 exit=0
+round=17 arm=ts jump {"cell":"F","firstShownMs":2403,"fillMs":2760}
+round=18 arm=ts stamp t0=1797052026283 t1=1797052035689 rcvbuf_errors=0 0 exit=0
+round=18 arm=ts jump {"cell":"F","firstShownMs":2455,"fillMs":3111}
+round=18 arm=ts tcp cell=FT goodput_mbps=34.04 from=1797052031283 to=1797052035689
+##[error]The operation was canceled.

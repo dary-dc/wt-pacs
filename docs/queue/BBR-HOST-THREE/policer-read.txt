@@ -1,0 +1,27 @@
+placed 4 of 19; failed placed checks 0: 
+
+J1 (ms): B n=1 median=10697, R n=0 median=-, C n=0 median=-
+  R/B: too few
+  C/B: too few
+
+J3 (ms): B n=0 median=-, R n=0 median=-, C n=0 median=-
+  R/B: too few
+  C/B: too few
+
+F (ms): B n=0 median=-, R n=0 median=-, C n=0 median=-
+  R/B: too few
+  C/B: too few
+
+FT (ms): B n=0 median=-, R n=0 median=-, C n=1 median=132983
+  R/B: too few
+  C/B: too few
+
+flow alone (T): n=2 median=3.465 Mbit/s
+  beside C: n=1 median=2.88 Mbit/s, 0.83 of alone
+
+wire per visit (MB; median and range), by arm and cell; sessions in no placed check counted apart:
+  B J1: n=1 sent 56.72 (56.72-56.72) lost 48.252 (48.25-48.25) blown 1 widest 3.953 (3.95-3.95) events 4862
+  B outside a placed check: 8 sessions, sent 105.20 MB
+  R outside a placed check: 2 sessions, sent 4.24 MB
+  C FT: n=1 sent 30.22 (30.22-30.22) lost 22.700 (22.70-22.70) blown 1 widest 0.073 (0.07-0.07) events 2810
+  C outside a placed check: 6 sessions, sent 36.78 MB

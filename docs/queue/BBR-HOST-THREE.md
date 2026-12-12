@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-12 02:22 UTC
-heartbeat: 2026-12-12 04:54 UTC
+heartbeat: 2026-12-12 05:08 UTC
 by: Ut6gAsKu
 outputs: claude/bbr-host-three 683eff51c (the rule, bbr-cost.md §BBR-HOST-THREE); claude/bbr-host-three-tools 67299db08 (T: the release + §9's patch), 4b26a1d1d (arms.py); image run 48919413891
 
 ## Resume
 
+2026-12-12 05:08 UTC: policer-10 done (job -0424-b3-policer exit 0 04:25:15-05:06:59, net-check 48930542940 Azure eastus2, cancelled; docs/queue/BBR-HOST-THREE/policer-*): 19 checks, 4 placed (visits of 70-200 s, half timed out at 180 s). Deploy back -0507-b3-back exit 0 05:08; HOST-LOCK freed. Next: the verdict section in bbr-cost.md on claude/bbr-host-three, the line doc, Result, DONE.log.
 2026-12-12 04:25 UTC: deep-18 done (job -0357-b3-deep exit 0 03:58:02-04:23:54, net-check 48927977204 Azure eastus, cancelled; docs/queue/BBR-HOST-THREE/deep-*). policer-10 running: job 20261212-0424-b3-policer (slot_s=150, timeout 3600), net-check 48930542940 (55 min); ends about 05:10. Then readp, deploy back 621caeaa5 host stats, free HOST-LOCK, verdict.
 2026-12-12 03:57 UTC: burst1-40 done (job -0329-b3-burst exit 0 03:30:58-03:56:43, net-check 48925433089 AWS us-west-2, cancelled; docs/queue/BBR-HOST-THREE/burst-*). deep-18 running: job 20261212-0357-b3-deep, net-check 48927977204. Then policer-10 (slot_s=150, timeout 3600, minutes 58).
 2026-12-12 03:30 UTC: loss1-40 done (job -0303-b3-loss exit 0 03:03:53-03:29:40, net-check 48922864622 Azure eastus, cancelled; docs/queue/BBR-HOST-THREE/loss-*). burst1-40 running: job 20261212-0329-b3-burst, net-check 48925433089. Next as the 03:04 line.
