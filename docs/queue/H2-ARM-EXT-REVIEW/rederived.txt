@@ -1,0 +1,112 @@
+== burst1-40 C1 rtt 190.3 ms; voids in blocks: ('bbr', 'K0', 'W') 17x ['no reading']; ('cubic', 'K0', 'W') 12x ['no reading']
+  floor K1 H'/H +0.045 [-0.254,+0.147] -> m 0.254
+  K0      H/S cubic n12 +0.495 [+0.463,+0.512] worse
+  K0      S bbr/cubic (A/A) n17,12 +0.003 [-0.016,+0.028] floor 0.028
+  K0      H bbr/cubic n16,12 -0.011 [-0.030,+0.021] not decided
+  K1      H/S cubic n10 -0.163 [-0.188,+0.151] tie
+  K1      W/S cubic n11 +0.192 [+0.062,+0.489] not decided
+  K1      W/H cubic n10 +0.424 [+0.036,+0.667] not decided
+  K1      S bbr/cubic (A/A) n17,11 -0.096 [-0.147,+0.036] floor 0.147
+  K1      H bbr/cubic n16,10 +0.316 [-0.041,+0.412] not decided
+  K1      W bbr/cubic n16,11 -0.450 [-0.577,-0.359] better
+  K2      H/S cubic n11 -0.041 [-0.189,-0.014] tie
+  K2      W/S cubic n11 +0.048 [-0.055,+0.273] not decided
+  K2      W/H cubic n11 +0.297 [+0.060,+0.526] not decided
+  K2      S bbr/cubic (A/A) n16,11 +0.122 [-0.038,+0.357] floor 0.357
+  K2      H bbr/cubic n16,11 -0.066 [-0.239,+0.221] tie
+  K2      W bbr/cubic n16,11 -0.407 [-0.591,-0.204] not decided
+  K2stall H/S cubic n11 +0.096 [-0.205,+0.397] not decided
+  K2stall S bbr/cubic (A/A) n16,11 +0.063 [-0.083,+0.492] floor 0.492
+  K2stall H bbr/cubic n16,11 -0.841 [-0.948,-0.552] better
+  median cubic K0      S=391 H=585
+  median bbr   K0      S=392 H=583
+  median cubic K1      S=1157 H=965 HH=982 W=1406
+  median bbr   K1      S=1046 H=1194 HH=1146 W=756
+  median cubic K2      S=1589 H=1377 W=1757
+  median bbr   K2      S=1783 H=1595 W=1160
+  median cubic K2stall S=1012 H=978
+  median bbr   K2stall S=1075 H=238
+== burst1-40 E2 rtt 189.3 ms; voids in blocks: ('bbr', 'K0', 'W') 16x ['no reading']; ('cubic', 'K0', 'W') 14x ['no reading']
+  floor K1 H'/H -0.023 [-0.041,+0.002] -> m 0.041
+  K0      H/S cubic n14 +0.557 [+0.485,+0.911] worse
+  K0      S bbr/cubic (A/A) n16,14 +0.015 [+0.001,+0.046] floor 0.046
+  K0      H bbr/cubic n16,14 -0.042 [-0.223,+0.003] not decided
+  K1      H/S cubic n12 -0.157 [-0.207,+0.025] not decided
+  K1      W/S cubic n12 +0.164 [+0.047,+0.315] worse
+  K1      W/H cubic n13 +0.376 [+0.240,+0.447] worse
+  K1      S bbr/cubic (A/A) n14,13 +0.014 [-0.089,+0.116] floor 0.116
+  K1      H bbr/cubic n14,12 +0.127 [-0.073,+0.344] not decided
+  K1      W bbr/cubic n14,12 -0.485 [-0.607,-0.397] better
+  K2      H/S cubic n13 -0.173 [-0.417,-0.101] better
+  K2      W/S cubic n13 +0.146 [-0.521,+0.293] not decided
+  K2      W/H cubic n13 +0.239 [+0.128,+0.371] worse
+  K2      S bbr/cubic (A/A) n15,13 -0.042 [-0.565,+0.382] floor 0.565
+  K2      H bbr/cubic n15,13 +0.184 [-0.299,+0.803] not decided
+  K2      W bbr/cubic n15,13 -0.368 [-0.604,+0.839] not decided
+  K2stall H/S cubic n13 -0.025 [-0.246,+0.121] not decided
+  K2stall S bbr/cubic (A/A) n15,13 -0.115 [-0.618,+0.449] floor 0.618
+  K2stall H bbr/cubic n15,13 -0.767 [-0.962,-0.498] not decided
+  median cubic K0      S=385 H=600
+  median bbr   K0      S=391 H=578
+  median cubic K1      S=1163 H=987 HH=962 W=1344
+  median bbr   K1      S=1179 H=1132 HH=1196 W=720
+  median cubic K2      S=1604 H=1454 W=1785
+  median bbr   K2      S=1536 H=1516 W=1219
+  median cubic K2stall S=1003 H=996
+  median bbr   K2stall S=887 H=354
+== policer-10 D1 rtt 144.9 ms; voids in blocks: ('bbr', 'K0', 'W') 7x ['no reading']; ('bbr', 'K1', 'W') 2x ['page.evaluate: FrameTimeoutError: timeou']; ('cubic', 'K0', 'W') 4x ['no reading']
+  floor K1 H'/H +0.118 [+0.001,+0.179] -> m 0.179
+  K0      H/S cubic n 4 +0.585 [+0.441,+0.757] worse
+  K0      S bbr/cubic (A/A) n7,4 +0.011 [-0.016,+0.031] floor 0.031
+  K0      H bbr/cubic n7,4 -0.058 [-0.167,+0.091] not decided
+  K1      H/S cubic n 4 -0.627 [-0.784,-0.473] better
+  K1      W/S cubic n 4 +6.871 [+3.576,+9.625] worse
+  K1      W/H cubic n 4 +19.956 [+19.156,+20.489] worse
+  K1      S bbr/cubic (A/A) n7,4 +0.052 [-0.429,+0.636] floor 0.636
+  K1      H bbr/cubic n7,4 -0.564 [-0.716,-0.178] not decided
+  K1      W bbr/cubic n5,4 -0.704 [-0.926,+0.330] not decided
+  K2      H/S cubic n 4 -0.813 [-0.849,-0.646] better
+  K2      W/S cubic n 4 +3.628 [+2.874,+6.132] worse
+  K2      W/H cubic n 4 +23.790 [+19.126,+24.616] worse
+  K2      S bbr/cubic (A/A) n6,4 -0.009 [-0.137,+0.566] floor 0.566
+  K2      H bbr/cubic n6,4 -0.661 [-0.821,-0.573] better
+  K2      W bbr/cubic n6,4 -0.518 [-0.729,-0.339] not decided
+  K2stall H/S cubic n 4 -0.839 [-0.886,-0.619] better
+  K2stall S bbr/cubic (A/A) n6,4 -0.029 [-0.163,+0.717] floor 0.717
+  K2stall H bbr/cubic n6,4 -0.814 [-0.921,-0.727] better
+  median cubic K0      S=289 H=459
+  median bbr   K0      S=292 H=440
+  median cubic K1      S=4914 H=1831 HH=2073 W=38059
+  median bbr   K1      S=5170 H=895 HH=963 W=10335
+  median cubic K2      S=23510 H=4384 W=106735
+  median bbr   K2      S=23296 H=1509 W=64314
+  median cubic K2stall S=22176 H=3575
+  median bbr   K2stall S=21537 H=749
+== policer-10 D2 rtt 112.9 ms; voids in blocks: ('bbr', 'K0', 'W') 6x ['no reading']; ('bbr', 'K1', 'W') 1x ['page.evaluate: FrameTimeoutError: timeou']; ('cubic', 'K0', 'W') 5x ['no reading']
+  floor K1 H'/H +0.071 [-0.052,+0.189] -> m 0.189
+  K0      H/S cubic n 6 +0.475 [+0.358,+0.483] worse
+  K0      S bbr/cubic (A/A) n6,6 -0.010 [-0.086,+0.071] floor 0.086
+  K0      H bbr/cubic n6,6 +0.003 [-0.063,+0.102] not decided
+  K1      H/S cubic n 5 -0.569 [-0.655,-0.395] better
+  K1      W/S cubic n 5 +7.709 [+7.051,+9.966] worse
+  K1      W/H cubic n 5 +21.028 [+17.117,+24.212] worse
+  K1      S bbr/cubic (A/A) n7,5 +0.085 [-0.187,+0.455] floor 0.455
+  K1      H bbr/cubic n7,5 -0.555 [-0.683,-0.356] not decided
+  K1      W bbr/cubic n4,5 -0.174 [-0.934,+0.803] not decided
+  K2      H/S cubic n 5 -0.792 [-0.815,-0.724] better
+  K2      W/S cubic n 5 +3.365 [+2.912,+4.027] worse
+  K2      W/H cubic n 5 +20.116 [+17.200,+21.051] worse
+  K2      S bbr/cubic (A/A) n6,5 +0.053 [-0.036,+0.258] floor 0.258
+  K2      H bbr/cubic n6,5 -0.644 [-0.735,-0.579] better
+  K2      W bbr/cubic n6,5 -0.334 [-0.436,-0.243] not decided
+  K2stall H/S cubic n 5 -0.805 [-0.833,-0.704] better
+  K2stall S bbr/cubic (A/A) n6,5 +0.073 [-0.074,+0.338] floor 0.338
+  K2stall H bbr/cubic n6,5 -0.787 [-0.866,-0.735] better
+  median cubic K0      S=237 H=347
+  median bbr   K0      S=235 H=347
+  median cubic K1      S=3727 H=1532 HH=1732 W=32960
+  median bbr   K1      S=4044 H=784 HH=817 W=32276
+  median cubic K2      S=20681 H=4209 W=87699
+  median bbr   K2      S=21788 H=1546 W=62704
+  median cubic K2stall S=19193 H=3789
+  median bbr   K2stall S=20588 H=781

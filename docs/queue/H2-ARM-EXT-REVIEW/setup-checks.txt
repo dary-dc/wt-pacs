@@ -1,0 +1,30 @@
+C1 burst1-40: rtt 190.3 ms
+  SC1 runner requests in the segment: [('HTTP/1.1', 'TLSv1.3'), ('HTTP/2.0', 'TLSv1.3'), ('HTTP/3.0', 'TLSv1.3')]
+  SC2 K0 connect S 1.03 RTT (0.5-1.5), H 2.03 RTT (1.5-2.5), H-S 1.00 RTT (0.5-1.5)
+  SC3 H sockets off their block's controller: 0; W flag per block and bbr available: True
+  SC4 netem dropped 1572 of 202030 = 0.78 %; fastest K1 goodput 7.0 Mbit/s
+  SC6 initialWindow 6291456 recvWindow 15728640 tcp_wmem max 4194304 runner tcp_rmem 33554432 no_ssthresh_metrics_save 1
+E2 burst1-40: rtt 189.3 ms
+  SC1 runner requests in the segment: [('HTTP/1.1', 'TLSv1.3'), ('HTTP/2.0', 'TLSv1.3'), ('HTTP/3.0', 'TLSv1.3')]
+  SC2 K0 connect S 1.03 RTT (0.5-1.5), H 2.04 RTT (1.5-2.5), H-S 1.01 RTT (0.5-1.5)
+  SC3 H sockets off their block's controller: 0; W flag per block and bbr available: True
+  SC4 netem dropped 1599 of 214592 = 0.75 %; fastest K1 goodput 7.4 Mbit/s
+  SC6 initialWindow 6291456 recvWindow 15728640 tcp_wmem max 4194304 runner tcp_rmem 33554432 no_ssthresh_metrics_save 1
+D1 policer-10: rtt 144.9 ms
+  SC1 runner requests in the segment: [('HTTP/1.1', 'TLSv1.3'), ('HTTP/2.0', 'TLSv1.3'), ('HTTP/3.0', 'TLSv1.3')]
+  SC2 K0 connect S 1.01 RTT (0.5-1.5), H 1.95 RTT (1.5-2.5), H-S 0.93 RTT (0.5-1.5)
+  SC3 H sockets off their block's controller: 0; W flag per block and bbr available: True
+  SC4 netem dropped 55741 of 134912 = 41.32 %; fastest K1 goodput 4.4 Mbit/s
+  SC6 initialWindow 6291456 recvWindow 15728640 tcp_wmem max 4194304 runner tcp_rmem 33554432 no_ssthresh_metrics_save 1
+D2 policer-10: rtt 112.9 ms
+  SC1 runner requests in the segment: [('HTTP/1.1', 'TLSv1.3'), ('HTTP/2.0', 'TLSv1.3'), ('HTTP/3.0', 'TLSv1.3')]
+  SC2 K0 connect S 1.05 RTT (0.5-1.5), H 2.05 RTT (1.5-2.5), H-S 1.00 RTT (0.5-1.5)
+  SC3 H sockets off their block's controller: 0; W flag per block and bbr available: True
+  SC4 netem dropped 59108 of 143921 = 41.07 %; fastest K1 goodput 4.9 Mbit/s
+  SC6 initialWindow 6291456 recvWindow 15728640 tcp_wmem max 4194304 runner tcp_rmem 33554432 no_ssthresh_metrics_save 1
+C2 burst1-40: rtt 194.1 ms
+  SC1 runner requests in the segment: [('HTTP/1.1', 'TLSv1.3'), ('HTTP/2.0', 'TLSv1.3'), ('HTTP/3.0', 'TLSv1.3')]
+  SC2 K0 connect S 1.03 RTT (0.5-1.5), H 2.02 RTT (1.5-2.5), H-S 0.99 RTT (0.5-1.5)
+  SC3 H sockets off their block's controller: 0; W flag per block and bbr available: True
+  SC4 netem dropped 15528 of 249394 = 6.23 %; fastest K1 goodput 7.4 Mbit/s
+  SC6 initialWindow 6291456 recvWindow 15728640 tcp_wmem max 4194304 runner tcp_rmem 33554432 no_ssthresh_metrics_save 1
