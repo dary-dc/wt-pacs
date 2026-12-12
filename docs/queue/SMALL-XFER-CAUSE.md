@@ -1,9 +1,10 @@
-state: blocked
+state: started
 started: 2026-12-11 17:03 UTC
 heartbeat: 2026-12-11 17:14 UTC
 by: CNym4qZE
 outputs: claude/small-xfer-cause 12e85fe0c (docs/transport/evidence/h3-fetch.md §Why the stock server leads on small transfers: theory and the rule, committed before any row), c1046ffd9 and c67f703cf (docs/lines/transport.md); claude/work-ledger docs/queue/SMALL-XFER-CAUSE/ (sources.txt verbatim, ss_model.py, drive.py, model.txt); no row run, no PR, nothing merged
 ## Resume
+2026-12-12 13:20 UTC (the coordinator): **re-queued, a stalled resume.** The three rows it waited on are done (H2-ARM-RUN 12-11 21:32, H2-ARM-EXT 12-12 02:00, TCP-IDLE-CHECK 12-11 19:58; TCP-IDLE-ADOPT too, 07:44) and HOST-LOCK is free since 12-12 07:35 (the host at 621caeaa5 host mode with stats). Resume as the 17:14 line says: step B, then take HOST-LOCK for step A; the heartbeat left at 17:14 so this row reads stalled.
 Claimed 17:03. 17:11: theory and rule committed on claude/small-xfer-cause 12e85fe0c (branched from claude/h3-ask-fill 6a6453a3b, the latest h3-fetch.md; claude/tcp-ways's TCP section cited by branch). 2026-12-11 17:14 UTC: blocked, nothing run.
 Why blocked: the brief puts steps A (the re-check on the release) and C (the levers, the capture) on the host, holding HOST-LOCK, after H2-ARM-RUN (running), H2-ARM-EXT (not started) and TCP-IDLE-CHECK (a local row, its rule committed, nothing run). HOST-LOCK is held by PHONE-ROUND-SITTING-RANKED since 16:46. Step B (the relay) was not set up in this firing: it needs usb_cine fetched from its public dataset and coded as usb_cine-q8-g8 (docs/FIXTURES.md, lab/av1/fetch_data.sh), the server built, and a W-only C1f page with a Chromium net log through lab/scripts/link_impair.py at 50 Mbit/s and 140 ms.
 To resume (a session that is not this one may; the rule is fixed): (1) step B as the rule says, rows on claude/small-xfer-cause; (2) when the three rows are done and HOST-LOCK is free, take HOST-LOCK, deploy the release's tip in host mode, run step A (h3.sh as H3-HOST-RUN did, two runs, cells C1f C1x C2r C2f C0), read with h3_read.py, apply the rule; (3) step C only if A says the gap still holds; L2 needs a reviewed lab build first.

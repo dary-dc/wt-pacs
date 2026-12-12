@@ -1,9 +1,10 @@
-state: blocked
+state: done (withdrawn: re-aimed as BBR-FILTER-FIX, 12-11 16:30; nothing built)
 started: 2026-12-11 14:59 UTC
 heartbeat: 2026-12-11 14:59 UTC
 by: 7CAPbA8M
 outputs: this file; nothing built, nothing run, no branch made
 ## Resume
+2026-12-12 13:20 UTC (the coordinator): **withdrawn.** The re-aim was BBR-FILTER-FIX (its queue row says so), followed by BBR-RATE-SAMPLE, BBR-CUBIC-RANDOM and BBR-HOST-THREE; the cap stays last in bbr-cost.md's ranking. Its review has nothing to review and is closed with it.
 2026-12-11 14:59 UTC: blocked before any work, for the coordinator to re-aim the brief (below). Nothing to resume: a
 re-aimed row starts fresh from `claude/bbr-cost` `cfe3acf7a` or later.
 2026-12-11 14:59 UTC: claimed. Read BBR-COST-FIX-REVIEW's note for the coordinator against this row's brief.

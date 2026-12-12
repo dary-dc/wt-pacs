@@ -1,9 +1,10 @@
-state: blocked
+state: done (the draft PR owed: its review opens it first)
 started: 2026-12-11 18:59 UTC
 heartbeat: 2026-12-11 19:37 UTC
 by: Ra1c4SCj
 outputs: claude/element-layout-build c4e7513fc (merge dc87c00f8, move 69a9ac460, docs aa5045eaf, crafted fix c4e7513fc); no PR (refused, below); its body in docs/queue/ELEMENT-LAYOUT-BUILD/pr-body.md
 ## Resume
+2026-12-12 13:20 UTC (the coordinator): **done but for the PR.** A local session could not open it either. ELEMENT-LAYOUT-BUILD-REVIEW opens the draft PR first (title and body as the 19:37 line says, through mcp__github__create_pull_request), then reviews.
 2026-12-11 19:37 UTC: blocked on one step: the draft PR. This session had no PR-creating tool (no mcp__github__create_pull_request), and `gh api repos/dary-dc/wt-pacs/pulls` was refused by the session's permission check. Everything else done and pushed. To finish: open a draft PR from claude/element-layout-build into claude/release-v0, title "ELEMENT-LAYOUT-BUILD: the element path in client/view-element/, carried by the dev image", body docs/queue/ELEMENT-LAYOUT-BUILD/pr-body.md; then set state done and append to DONE.log, which makes ELEMENT-LAYOUT-BUILD-REVIEW due (it can also review the branch as pushed).
 2026-12-11 19:21 UTC: gate on aa5045eaf failed in client/viewer/crafted.mjs (it read the template policy with ${MEDIA_SRC} unsubstituted); fixed at c4e7513fc, crafted.mjs green alone; whole gate re-running. Next: gate result, PR (body drafted), result.
 2026-12-11 19:16 UTC: docs at aa5045eaf (check_links caught the moved paths; fixed). Whole gate re-running on aa5045eaf (needs ingest/tools.sh, client/transport/wasm/build.sh, client/decode/wasm/fetch_openjph.sh + fetch_xxh3.sh first). Next: gate result, PR, result.
