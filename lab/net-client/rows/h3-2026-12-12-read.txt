@@ -1,0 +1,21 @@
+# lab/net-client/rows/h3-2026-12-12-run1.txt
+C0                     n 16  X÷base−1 -30.2% [-35.9%, -11.9%]    m 3.7%  void S 0 W 0  S better
+C1f                    n 16  X÷base−1 +105.5% [-9.9%, +116.0%]   m 56.6%  void S 0 W 0  not decided
+C1e                    n 16  X÷base−1 +110.0% [-9.8%, +114.8%]   m 56.6%  void S 0 W 0  not decided
+C1x                    n 16  X÷base−1 -20.4% [-21.2%, -19.9%]    m 3.7%  void S 0 W 0  S better
+C2r                    n 16  X÷base−1 +6.3% [+2.2%, +15.9%]      m 3.7%  void S 0 W 0  not decided
+C2r frame 0            n 16  X÷base−1 -16.9% [-19.9%, -11.7%]    m 20.8%  void S 0 W 0  tie
+C2f                    n 16  X÷base−1 +6.2% [+3.5%, +7.9%]       m 3.7%  void S 0 W 0  not decided
+C2f frame 0            n 16  X÷base−1 -18.3% [-21.1%, -16.4%]    m 20.8%  void S 0 W 0  not decided
+C2a                    n 16  X÷base−1 +183.7% [+145.8%, +211.3%] m 3.7%  void S 0 W 0  S worse
+# lab/net-client/rows/h3-2026-12-12-run2.txt
+C0                     n 16  X÷base−1 +13.3% [-1.4%, +29.3%]     m 2.0%  void S 0 W 0  not decided
+C1f                    n 16  X÷base−1 +0.9% [-0.7%, +5.3%]       m 26.2%  void S 0 W 0  tie
+C1e                    n 16  X÷base−1 +2.3% [+0.6%, +6.6%]       m 26.2%  void S 0 W 0  tie
+C1x                    n 16  X÷base−1 -18.8% [-21.5%, -18.6%]    m 2.0%  void S 0 W 0  S better
+C2r                    n 16  X÷base−1 +7.9% [+4.9%, +17.7%]      m 2.0%  void S 0 W 0  S worse
+C2r frame 0            n 16  X÷base−1 -4.6% [-6.7%, -2.9%]       m 4.4%  void S 0 W 0  not decided
+C2f                    n 16  X÷base−1 +6.1% [+4.3%, +8.0%]       m 2.0%  void S 0 W 0  S worse
+C2f frame 0            n 16  X÷base−1 -4.2% [-6.2%, -3.7%]       m 4.4%  void S 0 W 0  not decided
+C2a                    n 16  X÷base−1 +74.1% [+64.9%, +139.8%]   m 2.0%  void S 0 W 0  S worse
+HTTP/3 delivery from a browser does worse on this path (2 runs)
