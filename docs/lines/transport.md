@@ -86,7 +86,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 ## In flight
 
 * **A load that crawls without closing** (2026-12-12, SLOW-LOAD-CAUSE, `claude/slow-load-cause` from `claude/release-v0`
-  `ec48c80dd`; reviewed by SLOW-LOAD-CAUSE-REVIEW, three corrections made in place by SLOW-LOAD-CAUSE-FIX, its re-review owed;
+  `ec48c80dd`; reviewed by SLOW-LOAD-CAUSE-REVIEW, three corrections made in place by SLOW-LOAD-CAUSE-FIX and confirmed by SLOW-LOAD-CAUSE-FIX-REVIEW (no blocker, 2026-12-12);
   nothing run against the host): HOST-OUTAGE-LONG's 2 of 148 uncut visits
   that never ended were each one session held at ~7 % steady loss from its first packet. Under `cubic-restart` that gives a
   7.5 kB window and 37 kB/s (measured), matching RFC 9438's AIMD average window (derived), and neither the client's
