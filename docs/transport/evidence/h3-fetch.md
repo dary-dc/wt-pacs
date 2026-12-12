@@ -340,6 +340,9 @@ afterwards (`20261212-0157-h2x-back`). `deep-18` and none were not in the row. T
 | `20261212-0037-h2x-d2` | `policer-10=700`, run 2 | 48907334243 | AWS us-east-1 | passes SC1-SC6 |
 | `20261212-0130-h2x-e2` | `burst1-40=300`, run 2 again | 48913451239 | AWS us-west-2 | passes SC1-SC6 |
 
+*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX, the review's m1; the table kept):* "passes SC1-SC6" reads **SC1-SC4 and SC6**.
+SC5 is read in `loss3-40` (§8.1.1), which none of these jobs ran, so it is not readable in the extension.
+
 **Why the extra jobs.** Under `policer-10` a round takes 3-4 min (W's K1 30-80 s, its K2 up to 120 s), so C1's 240 s blocks held
 about one round each; the policer ran again alone with 700 s blocks (4-8 rounds a kind). **C2's `burst1-40` failed SC4**: netem
 dropped 6.2 % of its packets (band 0.5-2 %; C1 0.78 %, E2 0.75 %). The cause is the client: `h3.mjs` runs K3 when its
@@ -361,6 +364,11 @@ read checked).
 n is 10-16 rounds an arm and kind in `burst1-40`, 4-8 in `policer-10`. netem's drop share (**derived**, `seg-*-qdisc.txt`):
 `burst1-40` 0.78 and 0.75 %; `policer-10` 41.3 and 41.1 % (the 32 kB bucket's drops, counted at netem, its parent).
 
+*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX, B1 and m2; the table kept):* §8.1.1: "A check past 90 s is void, with that
+reason." W's K2 last in `policer-10`'s cubic blocks is 104.3, 106.1, 110.0 and 107.4 s in D1, every counted round void, and 85.5,
+87.1, 87.7, 88.9 and 91.1 s in D2, one void: the 106 735 and 87 699 above are readings the rule does not count. The policer's n is
+4-6 rounds a kind in cubic blocks (D1 4, D2 5-6) and 5-7 in bbr blocks, against the 8 §8.1.1 pre-registers.
+
 **By the rule, held in both runs** (`read-burst1-40.json`, `read-policer-10.json`; W ÷ S and W ÷ H by `w_ratios.py`,
 `read-policer-10-w.txt`):
 
@@ -375,6 +383,25 @@ n is 10-16 rounds an arm and kind in `burst1-40`, 4-8 in `policer-10`. netem's d
   last (×4.6, ×4.4); **W ÷ H worse** on K1 (×21, ×22) and K2 last (×25, ×21). K1 W bbr ÷ cubic not decided (−70 % and −17 %, wide
   intervals on 4-5 rounds), and so H's K1 bbr ÷ cubic (−56 %, −56 %, against S's own A/A up to 0.64).
 
+*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX; the list above kept).* Read again with `h2_read.py` at `623ed69c6`, which applies
+§8.1.1's 90 s void and §8.1's void share ("an arm with more than 2 of 16 rounds void has no verdict": more than an eighth of an
+arm's rounds in a kind of block), and `w_ratios.py` with the same share (`read-policer-10.json`, `read-policer-10-w.txt` at
+`5f935eb24`). No held verdict of `burst1-40`, or of H2-ARM-RUN's four profiles, moves.
+
+* **K2 last W ÷ S and W ÷ H under `policer-10` have no verdict** (B1): D1 has no W reading under 90 s, D2 one of five void. The
+  ×4.6, ×4.4 and ×25, ×21 above are not verdicts. Kept as a reading (**measured**): W did not deliver `usb_cine`'s sixteen frames
+  (1.24 MB) within 90 s in any D1 cubic round, where S took a median 23.5 s and H 4.4 s. K1's W ÷ S and W ÷ H stand (W's K1 31-54 s
+  in cubic blocks, none void).
+* **K1 W bbr ÷ cubic has no verdict** by the void share, not "not decided" (M1): W's K1 in bbr blocks lost 2 of 7 checks in D1 and 1
+  of 5 in D2 (1 of 2 in each of C1's and C2's record segments), each "FrameTimeoutError: timeout waiting for frame 37: no byte for
+  15000 ms", a harness limit §8.1's void list does not name. The checks missing are the slow ones, so the kept medians (10.3 s D1,
+  32.3 s D2) are **censored** low, not a sample. The kept checks fall in two clusters (**measured**): 2.3, 2.4, 3.1, 8.9 and 10.3 s;
+  20.9, 62.1, 66.6 and 66.9 s. D2's K2 last W bbr ÷ cubic has no verdict for the same share on its cubic side.
+* **Two verdicts on the floor's edge** (m2): D1's K2 last and K2 stall H bbr ÷ cubic hold by 0.007 and 0.010 (interval's upper
+  end −0.573 against the floor 0.566; −0.727 against 0.717); D2's by 0.320 and 0.398. Both stand by the rule; counting D1's warm-up
+  round, which the protocol discards, moved them to not decided (H2-ARM-EXT-REVIEW, point 3). Every H ÷ S verdict here rests on 4
+  (D1) or 5 (D2) ratios.
+
 **Reading (theory, not tested here).** `burst1-40` behaves as `loss1-40` with fewer, longer loss events: W under `bbr` is again the
 fastest on one file, and HTTP/2's K2 stall almost vanishes under BBR. `policer-10` is the first profile where our WebTransport is far
 behind: a 467 kB file takes W 33-38 s under `cubic-restart` and 10-32 s under `bbr`, against 1.5-1.8 s for HTTP/2 and 3.7-4.9 s for
@@ -385,6 +412,11 @@ that rate. Linux TCP (SACK, RACK) recovers fastest here, nginx next; that W's re
 whether it is quinn's loss detection, its persistent-congestion collapse or our server's credit is untested. W's dial is not the
 cause (K0's W dial 1.6 s under the policer, against 0.6 s in `burst1-40`); the K0 W check then runs to its 60 s limit, which costs
 host time and voids nothing (W's K0 has no verdict). The release's `bbr` does not rescue it reliably (10 s in D1, 32 s in D2).
+
+*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX, M1; the paragraph kept):* "10-32 s under `bbr`" and "10 s in D1, 32 s in D2" are
+censored medians. The release's `bbr` took 2.3 to 66.9 s a check on the 467 kB clip and stalled out (15 s without a byte) 3 times in
+12; the 33-38 s is W under `cubic-restart`, the controller the release no longer uses. On K2 W under `cubic-restart` passed 90 s in
+every D1 round.
 
 **Fixtures and limits.** `usb_cine` (64 frames, lossy-sourced: a function check), `usb_cine-q8-g8` (the 467 kB MP4); `dbts_b1`
 served but K3 is not a cell of these profiles; one lab host of about 53 Mbit/s with two CPUs, both profiles under its cap; the four
@@ -400,3 +432,12 @@ very slow: one 467 kB clip took 33 to 38 seconds, where HTTP/2 from an ordinary 
 HTTP/3 about 4 to 5. BBR helped in one run and not the other. We do not yet know why; the likeliest place is how our transport
 library recovers after the policer drops a burst of packets. Nothing is adopted. Worth a decision later: whether a follow-up row should
 find the cause, because if real carriers police this way, a phone on such a network would see it.
+
+*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX), in plain words:* two of the claims above were stated more strongly than the plan
+allows. The plan says a single test that takes longer than 90 seconds does not count, and that a side with more than one test in
+eight not counting gets no verdict. With the old congestion method our WebTransport took 104 to 110 seconds to fetch sixteen
+ultrasound frames in every round of the first policer run, so "four to twenty-five times slower" on that test is not a verdict:
+it was clearly slower (the others took about 4 and 23 seconds), but the plan does not let us put a number on it. And with BBR, the
+method the release uses, the 467 kB clip took anywhere from 2 to 67 seconds, and three of twelve tries stopped because nothing
+arrived for 15 seconds; those were left out, which made BBR look better than it was. So under a policer the release is not 33 to 38
+seconds a clip, it is unpredictable: sometimes 2 seconds, sometimes over a minute, sometimes stuck.
