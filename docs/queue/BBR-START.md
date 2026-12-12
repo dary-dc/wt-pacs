@@ -1,9 +1,12 @@
 state: started
 started: 2026-12-12 13:46 UTC
-heartbeat: 2026-12-12 13:52 UTC
+heartbeat: 2026-12-12 14:00 UTC
 by: 9J5t3U9N
 outputs: claude/bbr-start 6e4888b9b (from claude/bbr-rate-sample 72beb0d84)
 ## Resume
+2026-12-12 14:00 UTC: rule amended (the exact connection's burst), banners in lab/bbr-filter/banners-start-1212.json; the binary is
+/home/user/rs/bin-start (sha256 there). Counted run started with the rule's command but BIN=/home/user/rs/bin-start; a resume adds
+FIRST=<next round> and appends to the same OUT.
 2026-12-12 13:52 UTC: pushed claude/bbr-start 6e4888b9b (the lever, its tests and mutants, arm AH, verdict.py --start); the rule below
 committed before any row. Next: build the one server at 6e4888b9b with log.patch into the rig (/home/user/rs, client and
 fixtures from `R=/home/user/rs A=72beb0d84 bash lab/bbr-filter/build-rig.sh`), banners and sha256 into
@@ -43,6 +46,10 @@ visit; **the hold took**: AH's estimate at 250 ms is at least 1.2x the link at t
 under 4 kept visits **provisional**, none **unreadable**; every reading printed. Beside them, per arm and form, the burst:
 the most bytes in flight in the first 500 ms of the lossy connection and of the exact frame's connection (X), the estimate
 at 250, 500 and 1000 ms (medians); blown visits (> 1 MB lost), lost and sent bytes (not ruled).
+*Amended 2026-12-12 14:00 UTC, after a 3-visit smoke (LOSS X, not counted) and before any counted row*: the exact frame's connection idles
+until the ask, so its first 500 ms hold only the handshake (1 389 B in flight in all three arms); its reading is the most bytes
+in flight over that connection, which carries the exact frame alone (`flightMax`, `claude/bbr-start` the next commit). The
+smoke's banners are the three the rule names; AH's estimate at 250 ms 2.19x the link, AR's 0.65x (one visit each).
 
 **Verdict.** If AR costs against AB on fewer than two of the six start readings (`firstShown` LOSS J1, LOSS X, DEEP18 J1,
 DEEP18 X; `exactMs` LOSS X, DEEP18 X), the run did not reproduce the cost and nothing is said. Else, AH against AR on the
