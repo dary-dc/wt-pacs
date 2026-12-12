@@ -14,3 +14,11 @@ V5 AR's banner may carry the rounds: FAILED (failures=1)
 T1 any connection: # fail 1 
 T2 any time: # fail 1 
 T3 flightMax over any connection: # fail 1
+--- crate, the nominal start (mod.rs, 14 tests)
+N1 one round longer: test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+N2 no floor: test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+N3 the floor as a ceiling: test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+--- server (cargo test -p series-server, lab-levers,telemetry,lab-classify)
+L1 the nominal rounds not applied: test transport::server::tests::lab_lever_start_rounds_reach_the_tuning ... FAILED test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s 
+L2 the factory drops the nominal rounds: test transport::tuning::tests::the_start_rounds_reach_bbr ... FAILED test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.00s 
+L3 the rounds without the delivery rate: test tests::the_upstream_sample_rounds_need_the_delivery_rate ... FAILED test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s 

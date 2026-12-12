@@ -129,6 +129,7 @@ mod tests {
             bbr_every_sample: false,
             bbr_delivery_rate: false,
             bbr_upstream_sample_rounds: 0,
+            bbr_nominal_start_rounds: 0,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -141,7 +142,7 @@ mod tests {
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
             &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--bbr-every-sample"], &["--bbr-delivery-rate"],
-            &["--bbr-delivery-rate", "--bbr-upstream-sample-rounds", "10"],
+            &["--bbr-delivery-rate", "--bbr-upstream-sample-rounds", "10"], &["--bbr-delivery-rate", "--bbr-nominal-start-rounds", "10"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -167,7 +168,7 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial",
-            "--advise-tile-names", "--fill-resumes-after-asks", "--bbr-every-sample", "--bbr-delivery-rate", "--bbr-upstream-sample-rounds", "10",
+            "--advise-tile-names", "--fill-resumes-after-asks", "--bbr-every-sample", "--bbr-delivery-rate", "--bbr-upstream-sample-rounds", "10", "--bbr-nominal-start-rounds", "9",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -181,16 +182,18 @@ mod tests {
             bbr_every_sample: true,
             bbr_delivery_rate: true,
             bbr_upstream_sample_rounds: Some(10),
+            bbr_nominal_start_rounds: Some(9),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
     }
 
-    /// The start's rounds mean nothing without the delivery rate, so the flag alone is refused.
+    /// The start's rounds mean nothing without the delivery rate, so either flag alone is refused.
     #[cfg(feature = "lab-levers")]
     #[test]
     fn the_upstream_sample_rounds_need_the_delivery_rate() {
-        let alone = ["series-server", "--series", "s.sbnd", "--bbr-upstream-sample-rounds", "10"];
-        assert!(Args::try_parse_from(alone).is_err());
+        for flag in ["--bbr-upstream-sample-rounds", "--bbr-nominal-start-rounds"] {
+            assert!(Args::try_parse_from(["series-server", "--series", "s.sbnd", flag, "10"]).is_err(), "{flag} parsed alone");
+        }
     }
 }

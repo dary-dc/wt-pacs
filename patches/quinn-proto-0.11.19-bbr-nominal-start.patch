@@ -1,0 +1,84 @@
+diff --git a/src/congestion/bbr/mod.rs b/src/congestion/bbr/mod.rs
+index 746098e..d0293c7 100644
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -261,8 +261,18 @@ impl Bbr {
+         self.exiting_quiescence = false;
+     }
+ 
+-    fn get_target_cwnd(&self, gain: f32) -> u64 {
++    /// The bandwidth the window's target is sized from: the estimate, and for the first `nominal_start_rounds`
++    /// rounds at least the initial window per minimum round trip, draft-ietf-ccwg-bbr's `nominal_bandwidth`.
++    fn target_bandwidth(&self) -> u64 {
+         let bw = self.max_bandwidth.get_estimate();
++        if self.round_count >= self.config.nominal_start_rounds {
++            return bw;
++        }
++        bw.max(BandwidthEstimation::bw_from_delta(self.init_cwnd, self.min_rtt).unwrap_or(0))
++    }
++
++    fn get_target_cwnd(&self, gain: f32) -> u64 {
++        let bw = self.target_bandwidth();
+         let bdp = self.min_rtt.as_micros() as u64 * bw;
+         let bdpf = bdp as f64;
+         let cwnd = ((gain as f64 * bdpf) / 1_000_000f64) as u64;
+@@ -520,6 +530,7 @@ pub struct BbrConfig {
+     every_sample: bool,
+     delivery_rate: bool,
+     upstream_sample_rounds: u64,
++    nominal_start_rounds: u64,
+ }
+ 
+ impl BbrConfig {
+@@ -553,6 +564,13 @@ impl BbrConfig {
+         self.upstream_sample_rounds = value;
+         self
+     }
++
++    /// The rounds for which the window's target is sized from at least the initial window per minimum round
++    /// trip, a start that does not wait for the estimate: a lab arm, docs/transport/bbr-cost.md §10. 0 by default.
++    pub fn nominal_start_rounds(&mut self, value: u64) -> &mut Self {
++        self.nominal_start_rounds = value;
++        self
++    }
+ }
+ 
+ impl Default for BbrConfig {
+@@ -562,6 +580,7 @@ impl Default for BbrConfig {
+             every_sample: false,
+             delivery_rate: false,
+             upstream_sample_rounds: 0,
++            nominal_start_rounds: 0,
+         }
+     }
+ }
+@@ -679,3 +698,29 @@ const K_MAX_INITIAL_CONGESTION_WINDOW: u64 = 200;
+ 
+ const PROBE_RTT_BASED_ON_BDP: bool = true;
+ const DRAIN_TO_TARGET: bool = true;
++
++#[cfg(test)]
++mod nominal_start {
++    use super::*;
++
++    fn target(nominal_start_rounds: u64, round_count: u64, min_rtt_ms: u64) -> u64 {
++        let mut config = BbrConfig::default();
++        config.nominal_start_rounds(nominal_start_rounds);
++        let mut bbr = Bbr::new(Arc::new(config), 1200);
++        bbr.min_rtt = Duration::from_millis(min_rtt_ms);
++        bbr.round_count = round_count;
++        bbr.get_target_cwnd(K_DERIVED_HIGH_CWNDGAIN)
++    }
++
++    /// Before any sample, the target is the gain times the initial window for the start's rounds, then the
++    /// estimate's alone (none yet: the initial window, upstream's floor).
++    #[test]
++    fn the_start_sizes_the_target_from_the_initial_window_for_its_rounds() {
++        let initial = K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE;
++        assert_eq!(target(10, 0, 40), 2 * initial);
++        assert_eq!(target(10, 9, 40), 2 * initial);
++        assert_eq!(target(10, 10, 40), initial);
++        assert_eq!(target(0, 0, 40), initial);
++        assert_eq!(target(10, 0, 0), initial, "no round trip measured yet");
++    }
++}

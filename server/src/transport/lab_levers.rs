@@ -45,6 +45,10 @@ pub struct LabLevers {
     /// docs/transport/bbr-cost.md §10
     #[arg(long, value_name = "ROUNDS", requires = "bbr_delivery_rate")]
     pub bbr_upstream_sample_rounds: Option<u64>,
+    /// Lab only: under `--bbr-delivery-rate`, BBR's window target is sized from at least the initial window per round trip
+    /// for this many rounds first. docs/transport/bbr-cost.md §10
+    #[arg(long, value_name = "ROUNDS", requires = "bbr_delivery_rate")]
+    pub bbr_nominal_start_rounds: Option<u64>,
 }
 
 impl Default for LabLevers {
@@ -61,6 +65,7 @@ impl Default for LabLevers {
             bbr_every_sample: false,
             bbr_delivery_rate: false,
             bbr_upstream_sample_rounds: None,
+            bbr_nominal_start_rounds: None,
         }
     }
 }
@@ -126,6 +131,10 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     if let Some(rounds) = lab.bbr_upstream_sample_rounds {
         warn!(rounds, "--bbr-upstream-sample-rounds: quinn's own sample leads BBR's start; a lab flag, not a deployment one");
         config.tuning.bbr_upstream_sample_rounds = rounds;
+    }
+    if let Some(rounds) = lab.bbr_nominal_start_rounds {
+        warn!(rounds, "--bbr-nominal-start-rounds: BBR's start does not wait for its estimate; a lab flag, not a deployment one");
+        config.tuning.bbr_nominal_start_rounds = rounds;
     }
     config
 }
