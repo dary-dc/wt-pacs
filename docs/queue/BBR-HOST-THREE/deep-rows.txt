@@ -1,0 +1,247 @@
+# net-check run 48927977204, 2026-12-12T03:57:07Z, claude/net-check a60f95cfd, cancelled
+job 150483142711
+region=eastus cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=137.9 137.9 137.9 153.6 138.4
+round=0 arm=ts stamp t0=1797047908940 t1=1797047918945 rcvbuf_errors=0 0 exit=0
+round=0 arm=ts jump {"cell":"J1","firstShownMs":3305,"to":49,"jumpMs":1221,"fillMs":7434}
+round=1 arm=ts stamp t0=1797047918946 t1=1797047929036 rcvbuf_errors=0 0 exit=0
+round=1 arm=ts jump {"cell":"J3","firstShownMs":2630,"to":20,"jumpMs":2903,"fillMs":8337}
+round=2 arm=ts stamp t0=1797047929036 t1=1797047935567 rcvbuf_errors=0 0 exit=0
+round=2 arm=ts jump {"cell":"F","firstShownMs":3002,"fillMs":5106}
+round=3 arm=ts stamp t0=1797047935568 t1=1797047963495 rcvbuf_errors=0 0 exit=0
+round=3 arm=ts jump {"cell":"F","firstShownMs":15363,"fillMs":17272}
+round=3 arm=ts tcp cell=FT goodput_mbps=14.38 from=1797047940568 to=1797047963495
+round=4 arm=ts stamp t0=1797047963496 t1=1797047983498 rcvbuf_errors=0 0 exit=0
+round=4 arm=ts tcp cell=T goodput_mbps=17.13 from=1797047968496 to=1797047983498
+round=5 arm=ts stamp t0=1797047983499 t1=1797047993453 rcvbuf_errors=0 0 exit=0
+round=5 arm=ts jump {"cell":"J1","firstShownMs":4566,"to":49,"jumpMs":1055,"fillMs":7553}
+round=6 arm=ts stamp t0=1797047993453 t1=1797048004537 rcvbuf_errors=0 0 exit=0
+round=6 arm=ts jump {"cell":"J3","firstShownMs":4155,"to":20,"jumpMs":2590,"fillMs":9624}
+round=7 arm=ts stamp t0=1797048004538 t1=1797048011209 rcvbuf_errors=0 0 exit=0
+round=7 arm=ts jump {"cell":"F","firstShownMs":3118,"fillMs":5233}
+round=8 arm=ts stamp t0=1797048011210 t1=1797048042489 rcvbuf_errors=0 0 exit=0
+round=8 arm=ts jump {"cell":"F","firstShownMs":19012,"fillMs":21807}
+round=8 arm=ts tcp cell=FT goodput_mbps=14.70 from=1797048016210 to=1797048042489
+round=9 arm=ts stamp t0=1797048042490 t1=1797048062492 rcvbuf_errors=0 0 exit=0
+round=9 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048047490 to=1797048062491
+round=10 arm=ts stamp t0=1797048062492 t1=1797048071622 rcvbuf_errors=0 0 exit=0
+round=10 arm=ts jump {"cell":"J1","firstShownMs":3648,"to":49,"jumpMs":1190,"fillMs":7155}
+round=11 arm=ts stamp t0=1797048071623 t1=1797048081803 rcvbuf_errors=0 0 exit=0
+round=11 arm=ts jump {"cell":"J3","firstShownMs":3242,"to":20,"jumpMs":3099,"fillMs":8469}
+round=12 arm=ts stamp t0=1797048081803 t1=1797048088710 rcvbuf_errors=0 0 exit=0
+round=12 arm=ts jump {"cell":"F","firstShownMs":3337,"fillMs":5346}
+round=13 arm=ts stamp t0=1797048088710 t1=1797048119175 rcvbuf_errors=0 0 exit=0
+round=13 arm=ts jump {"cell":"F","firstShownMs":18197,"fillMs":20286}
+round=13 arm=ts tcp cell=FT goodput_mbps=14.41 from=1797048093710 to=1797048119175
+round=14 arm=ts stamp t0=1797048119175 t1=1797048139177 rcvbuf_errors=0 0 exit=0
+round=14 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048124175 to=1797048139177
+round=15 arm=ts stamp t0=1797048139178 t1=1797048146069 rcvbuf_errors=0 0 exit=0
+round=15 arm=ts jump {"cell":"J1","firstShownMs":3615,"to":49,"jumpMs":904,"fillMs":4798}
+round=16 arm=ts stamp t0=1797048146069 t1=1797048153778 rcvbuf_errors=0 0 exit=0
+round=16 arm=ts jump {"cell":"J3","firstShownMs":3030,"to":20,"jumpMs":1567,"fillMs":6194}
+round=17 arm=ts stamp t0=1797048153778 t1=1797048160420 rcvbuf_errors=0 0 exit=0
+round=17 arm=ts jump {"cell":"F","firstShownMs":3054,"fillMs":5168}
+round=18 arm=ts stamp t0=1797048160420 t1=1797048174265 rcvbuf_errors=0 0 exit=0
+round=18 arm=ts jump {"cell":"F","firstShownMs":4141,"fillMs":7268}
+round=18 arm=ts tcp cell=FT goodput_mbps=9.30 from=1797048165420 to=1797048174265
+round=19 arm=ts stamp t0=1797048174265 t1=1797048194269 rcvbuf_errors=0 0 exit=0
+round=19 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048179265 to=1797048194269
+round=20 arm=ts stamp t0=1797048194269 t1=1797048203688 rcvbuf_errors=0 0 exit=0
+round=20 arm=ts jump {"cell":"J1","firstShownMs":3864,"to":49,"jumpMs":902,"fillMs":7090}
+round=21 arm=ts stamp t0=1797048203688 t1=1797048213901 rcvbuf_errors=0 0 exit=0
+round=21 arm=ts jump {"cell":"J3","firstShownMs":3121,"to":20,"jumpMs":2661,"fillMs":8697}
+round=22 arm=ts stamp t0=1797048213901 t1=1797048220798 rcvbuf_errors=0 0 exit=0
+round=22 arm=ts jump {"cell":"F","firstShownMs":3356,"fillMs":5296}
+round=23 arm=ts stamp t0=1797048220799 t1=1797048250102 rcvbuf_errors=0 0 exit=0
+round=23 arm=ts jump {"cell":"F","firstShownMs":14415,"fillMs":19978}
+round=23 arm=ts tcp cell=FT goodput_mbps=14.56 from=1797048225799 to=1797048250102
+round=24 arm=ts stamp t0=1797048250102 t1=1797048270105 rcvbuf_errors=0 0 exit=0
+round=24 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048255102 to=1797048270105
+round=25 arm=ts stamp t0=1797048270105 t1=1797048283693 rcvbuf_errors=0 0 exit=0
+round=25 arm=ts jump {"cell":"J1","firstShownMs":7921,"to":49,"jumpMs":1150,"fillMs":11727}
+round=26 arm=ts stamp t0=1797048283694 t1=1797048294005 rcvbuf_errors=0 0 exit=0
+round=26 arm=ts jump {"cell":"J3","firstShownMs":3239,"to":20,"jumpMs":3123,"fillMs":8752}
+round=27 arm=ts stamp t0=1797048294005 t1=1797048300539 rcvbuf_errors=0 0 exit=0
+round=27 arm=ts jump {"cell":"F","firstShownMs":3005,"fillMs":5127}
+round=28 arm=ts stamp t0=1797048300540 t1=1797048335266 rcvbuf_errors=0 0 exit=0
+round=28 arm=ts jump {"cell":"F","firstShownMs":14373,"fillMs":26079}
+round=28 arm=ts tcp cell=FT goodput_mbps=15.01 from=1797048305540 to=1797048335265
+round=29 arm=ts stamp t0=1797048335266 t1=1797048355270 rcvbuf_errors=0 0 exit=0
+round=29 arm=ts tcp cell=T goodput_mbps=17.13 from=1797048340266 to=1797048355270
+round=30 arm=ts stamp t0=1797048355270 t1=1797048364677 rcvbuf_errors=0 0 exit=0
+round=30 arm=ts jump {"cell":"J1","firstShownMs":3819,"to":49,"jumpMs":1185,"fillMs":7354}
+round=31 arm=ts stamp t0=1797048364677 t1=1797048374858 rcvbuf_errors=0 0 exit=0
+round=31 arm=ts jump {"cell":"J3","firstShownMs":3269,"to":20,"jumpMs":1540,"fillMs":8763}
+round=32 arm=ts stamp t0=1797048374858 t1=1797048381529 rcvbuf_errors=0 0 exit=0
+round=32 arm=ts jump {"cell":"F","firstShownMs":3132,"fillMs":5189}
+round=33 arm=ts stamp t0=1797048381529 t1=1797048414623 rcvbuf_errors=0 0 exit=0
+round=33 arm=ts jump {"cell":"F","firstShownMs":20926,"fillMs":22571}
+round=33 arm=ts tcp cell=FT goodput_mbps=14.67 from=1797048386529 to=1797048414622
+round=34 arm=ts stamp t0=1797048414623 t1=1797048434625 rcvbuf_errors=0 0 exit=0
+round=34 arm=ts tcp cell=T goodput_mbps=17.15 from=1797048419623 to=1797048434624
+round=35 arm=ts stamp t0=1797048434625 t1=1797048444443 rcvbuf_errors=0 0 exit=0
+round=35 arm=ts jump {"cell":"J1","firstShownMs":4161,"to":49,"jumpMs":966,"fillMs":7423}
+round=36 arm=ts stamp t0=1797048444443 t1=1797048454566 rcvbuf_errors=0 0 exit=0
+round=36 arm=ts jump {"cell":"J3","firstShownMs":3049,"to":20,"jumpMs":3086,"fillMs":8683}
+round=37 arm=ts stamp t0=1797048454566 t1=1797048461367 rcvbuf_errors=0 0 exit=0
+round=37 arm=ts jump {"cell":"F","firstShownMs":3271,"fillMs":5369}
+round=38 arm=ts stamp t0=1797048461367 t1=1797048486561 rcvbuf_errors=0 0 exit=0
+round=38 arm=ts jump {"cell":"F","firstShownMs":12083,"fillMs":15981}
+round=38 arm=ts tcp cell=FT goodput_mbps=13.99 from=1797048466367 to=1797048486561
+round=39 arm=ts stamp t0=1797048486562 t1=1797048506564 rcvbuf_errors=0 0 exit=0
+round=39 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048491562 to=1797048506564
+round=40 arm=ts stamp t0=1797048506565 t1=1797048515822 rcvbuf_errors=0 0 exit=0
+round=40 arm=ts jump {"cell":"J1","firstShownMs":3415,"to":49,"jumpMs":1097,"fillMs":6989}
+round=41 arm=ts stamp t0=1797048515823 t1=1797048525766 rcvbuf_errors=0 0 exit=0
+round=41 arm=ts jump {"cell":"J3","firstShownMs":2736,"to":20,"jumpMs":3149,"fillMs":8472}
+round=42 arm=ts stamp t0=1797048525767 t1=1797048532122 rcvbuf_errors=0 0 exit=0
+round=42 arm=ts jump {"cell":"F","firstShownMs":2784,"fillMs":4947}
+round=43 arm=ts stamp t0=1797048532122 t1=1797048545494 rcvbuf_errors=0 0 exit=0
+round=43 arm=ts jump {"cell":"F","firstShownMs":3848,"fillMs":6863}
+round=43 arm=ts tcp cell=FT goodput_mbps=8.44 from=1797048537122 to=1797048545493
+round=44 arm=ts stamp t0=1797048545494 t1=1797048565496 rcvbuf_errors=0 0 exit=0
+round=44 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048550494 to=1797048565495
+round=45 arm=ts stamp t0=1797048565496 t1=1797048572934 rcvbuf_errors=0 0 exit=0
+round=45 arm=ts jump {"cell":"J1","firstShownMs":3504,"to":49,"jumpMs":1145,"fillMs":5359}
+round=46 arm=ts stamp t0=1797048572934 t1=1797048580617 rcvbuf_errors=0 0 exit=0
+round=46 arm=ts jump {"cell":"J3","firstShownMs":3056,"to":20,"jumpMs":1521,"fillMs":6236}
+round=47 arm=ts stamp t0=1797048580618 t1=1797048587185 rcvbuf_errors=0 0 exit=0
+round=47 arm=ts jump {"cell":"F","firstShownMs":3013,"fillMs":5153}
+round=48 arm=ts stamp t0=1797048587185 t1=1797048614009 rcvbuf_errors=0 0 exit=0
+round=48 arm=ts jump {"cell":"F","firstShownMs":14015,"fillMs":17071}
+round=48 arm=ts tcp cell=FT goodput_mbps=14.17 from=1797048592185 to=1797048614009
+round=49 arm=ts stamp t0=1797048614009 t1=1797048634012 rcvbuf_errors=0 0 exit=0
+round=49 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048619009 to=1797048634012
+round=50 arm=ts stamp t0=1797048634012 t1=1797048640936 rcvbuf_errors=0 0 exit=0
+round=50 arm=ts jump {"cell":"J1","firstShownMs":3592,"to":49,"jumpMs":947,"fillMs":4921}
+round=51 arm=ts stamp t0=1797048640936 t1=1797048648775 rcvbuf_errors=0 0 exit=0
+round=51 arm=ts jump {"cell":"J3","firstShownMs":3086,"to":20,"jumpMs":1650,"fillMs":6384}
+round=52 arm=ts stamp t0=1797048648775 t1=1797048655377 rcvbuf_errors=0 0 exit=0
+round=52 arm=ts jump {"cell":"F","firstShownMs":3010,"fillMs":5152}
+round=53 arm=ts stamp t0=1797048655378 t1=1797048675666 rcvbuf_errors=0 0 exit=0
+round=53 arm=ts jump {"cell":"F","firstShownMs":8149,"fillMs":12392}
+round=53 arm=ts tcp cell=FT goodput_mbps=12.54 from=1797048660378 to=1797048675666
+round=54 arm=ts stamp t0=1797048675666 t1=1797048695668 rcvbuf_errors=0 0 exit=0
+round=54 arm=ts tcp cell=T goodput_mbps=17.11 from=1797048680666 to=1797048695668
+round=55 arm=ts stamp t0=1797048695668 t1=1797048704888 rcvbuf_errors=0 0 exit=0
+round=55 arm=ts jump {"cell":"J1","firstShownMs":3888,"to":49,"jumpMs":1078,"fillMs":7017}
+round=56 arm=ts stamp t0=1797048704889 t1=1797048715132 rcvbuf_errors=0 0 exit=0
+round=56 arm=ts jump {"cell":"J3","firstShownMs":3180,"to":20,"jumpMs":2770,"fillMs":8830}
+round=57 arm=ts stamp t0=1797048715132 t1=1797048721772 rcvbuf_errors=0 0 exit=0
+round=57 arm=ts jump {"cell":"F","firstShownMs":3104,"fillMs":5229}
+round=58 arm=ts stamp t0=1797048721772 t1=1797048756262 rcvbuf_errors=0 0 exit=0
+round=58 arm=ts jump {"cell":"F","firstShownMs":21693,"fillMs":23861}
+round=58 arm=ts tcp cell=FT goodput_mbps=14.97 from=1797048726772 to=1797048756262
+round=59 arm=ts stamp t0=1797048756263 t1=1797048776264 rcvbuf_errors=0 0 exit=0
+round=59 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048761263 to=1797048776264
+round=60 arm=ts stamp t0=1797048776265 t1=1797048784077 rcvbuf_errors=0 0 exit=0
+round=60 arm=ts jump {"cell":"J1","firstShownMs":3747,"to":49,"jumpMs":1166,"fillMs":5544}
+round=61 arm=ts stamp t0=1797048784078 t1=1797048794089 rcvbuf_errors=0 0 exit=0
+round=61 arm=ts jump {"cell":"J3","firstShownMs":2900,"to":20,"jumpMs":4172,"fillMs":8536}
+round=62 arm=ts stamp t0=1797048794090 t1=1797048800732 rcvbuf_errors=0 0 exit=0
+round=62 arm=ts jump {"cell":"F","firstShownMs":3107,"fillMs":5197}
+round=63 arm=ts stamp t0=1797048800732 t1=1797048814604 rcvbuf_errors=0 0 exit=0
+round=63 arm=ts jump {"cell":"F","firstShownMs":3766,"fillMs":7420}
+round=63 arm=ts tcp cell=FT goodput_mbps=9.06 from=1797048805732 to=1797048814604
+round=64 arm=ts stamp t0=1797048814605 t1=1797048834607 rcvbuf_errors=0 0 exit=0
+round=64 arm=ts tcp cell=T goodput_mbps=17.13 from=1797048819605 to=1797048834607
+round=65 arm=ts stamp t0=1797048834607 t1=1797048841955 rcvbuf_errors=0 0 exit=0
+round=65 arm=ts jump {"cell":"J1","firstShownMs":3366,"to":49,"jumpMs":1151,"fillMs":5352}
+round=66 arm=ts stamp t0=1797048841955 t1=1797048849713 rcvbuf_errors=0 0 exit=0
+round=66 arm=ts jump {"cell":"J3","firstShownMs":3054,"to":20,"jumpMs":1590,"fillMs":6286}
+round=67 arm=ts stamp t0=1797048849713 t1=1797048858023 rcvbuf_errors=0 0 exit=0
+round=67 arm=ts jump {"cell":"F","firstShownMs":4775,"fillMs":6429}
+round=68 arm=ts stamp t0=1797048858023 t1=1797048886635 rcvbuf_errors=0 0 exit=0
+round=68 arm=ts jump {"cell":"F","firstShownMs":15923,"fillMs":19995}
+round=68 arm=ts tcp cell=FT goodput_mbps=14.46 from=1797048863023 to=1797048886635
+round=69 arm=ts stamp t0=1797048886636 t1=1797048906639 rcvbuf_errors=0 0 exit=0
+round=69 arm=ts tcp cell=T goodput_mbps=17.14 from=1797048891636 to=1797048906639
+round=70 arm=ts stamp t0=1797048906640 t1=1797048915961 rcvbuf_errors=0 0 exit=0
+round=70 arm=ts jump {"cell":"J1","firstShownMs":3908,"to":49,"jumpMs":1189,"fillMs":7076}
+round=71 arm=ts stamp t0=1797048915962 t1=1797048926033 rcvbuf_errors=0 0 exit=0
+round=71 arm=ts jump {"cell":"J3","firstShownMs":3004,"to":20,"jumpMs":3229,"fillMs":8655}
+round=72 arm=ts stamp t0=1797048926034 t1=1797048932708 rcvbuf_errors=0 0 exit=0
+round=72 arm=ts jump {"cell":"F","firstShownMs":3129,"fillMs":5239}
+round=73 arm=ts stamp t0=1797048932708 t1=1797048965006 rcvbuf_errors=0 0 exit=0
+round=73 arm=ts jump {"cell":"F","firstShownMs":19750,"fillMs":23697}
+round=73 arm=ts tcp cell=FT goodput_mbps=14.79 from=1797048937708 to=1797048965005
+round=74 arm=ts stamp t0=1797048965006 t1=1797048985008 rcvbuf_errors=0 0 exit=0
+round=74 arm=ts tcp cell=T goodput_mbps=17.15 from=1797048970006 to=1797048985007
+round=75 arm=ts stamp t0=1797048985008 t1=1797048992303 rcvbuf_errors=0 0 exit=0
+round=75 arm=ts jump {"cell":"J1","firstShownMs":3298,"to":49,"jumpMs":1082,"fillMs":5389}
+round=76 arm=ts stamp t0=1797048992304 t1=1797049002362 rcvbuf_errors=0 0 exit=0
+round=76 arm=ts jump {"cell":"J3","firstShownMs":2848,"to":20,"jumpMs":2758,"fillMs":8490}
+round=77 arm=ts stamp t0=1797049002362 t1=1797049008961 rcvbuf_errors=0 0 exit=0
+round=77 arm=ts jump {"cell":"F","firstShownMs":2793,"fillMs":5141}
+round=78 arm=ts stamp t0=1797049008961 t1=1797049042185 rcvbuf_errors=0 0 exit=0
+round=78 arm=ts jump {"cell":"F","firstShownMs":18571,"fillMs":22508}
+round=78 arm=ts tcp cell=FT goodput_mbps=14.89 from=1797049013961 to=1797049042184
+round=79 arm=ts stamp t0=1797049042185 t1=1797049062187 rcvbuf_errors=0 0 exit=0
+round=79 arm=ts tcp cell=T goodput_mbps=16.98 from=1797049047185 to=1797049062187
+round=80 arm=ts stamp t0=1797049062187 t1=1797049069356 rcvbuf_errors=0 0 exit=0
+round=80 arm=ts jump {"cell":"J1","firstShownMs":3808,"to":49,"jumpMs":957,"fillMs":4957}
+round=81 arm=ts stamp t0=1797049069356 t1=1797049077180 rcvbuf_errors=0 0 exit=0
+round=81 arm=ts jump {"cell":"J3","firstShownMs":3113,"to":20,"jumpMs":1598,"fillMs":6397}
+round=82 arm=ts stamp t0=1797049077180 t1=1797049083721 rcvbuf_errors=0 0 exit=0
+round=82 arm=ts jump {"cell":"F","firstShownMs":2993,"fillMs":5054}
+round=83 arm=ts stamp t0=1797049083721 t1=1797049098195 rcvbuf_errors=0 0 exit=0
+round=83 arm=ts jump {"cell":"F","firstShownMs":4199,"fillMs":7962}
+round=83 arm=ts tcp cell=FT goodput_mbps=10.00 from=1797049088721 to=1797049098194
+round=84 arm=ts stamp t0=1797049098195 t1=1797049118197 rcvbuf_errors=0 0 exit=0
+round=84 arm=ts tcp cell=T goodput_mbps=17.14 from=1797049103195 to=1797049118197
+round=85 arm=ts stamp t0=1797049118198 t1=1797049124838 rcvbuf_errors=0 0 exit=0
+round=85 arm=ts jump {"cell":"J1","firstShownMs":3313,"to":49,"jumpMs":961,"fillMs":4863}
+round=86 arm=ts stamp t0=1797049124838 t1=1797049134394 rcvbuf_errors=0 0 exit=0
+round=86 arm=ts jump {"cell":"J3","firstShownMs":4844,"to":20,"jumpMs":1673,"fillMs":6383}
+round=87 arm=ts stamp t0=1797049134394 t1=1797049145040 rcvbuf_errors=0 0 exit=0
+round=87 arm=ts jump {"cell":"F","firstShownMs":3156,"fillMs":9184}
+round=88 arm=ts stamp t0=1797049145040 t1=1797049174988 rcvbuf_errors=0 0 exit=0
+round=88 arm=ts jump {"cell":"F","firstShownMs":17007,"fillMs":19325}
+round=88 arm=ts tcp cell=FT goodput_mbps=14.22 from=1797049150040 to=1797049174988
+round=89 arm=ts stamp t0=1797049174988 t1=1797049194990 rcvbuf_errors=0 0 exit=0
+round=89 arm=ts tcp cell=T goodput_mbps=17.15 from=1797049179988 to=1797049194990
+round=90 arm=ts stamp t0=1797049194991 t1=1797049202667 rcvbuf_errors=0 0 exit=0
+round=90 arm=ts jump {"cell":"J1","firstShownMs":3050,"to":49,"jumpMs":761,"fillMs":5757}
+round=91 arm=ts stamp t0=1797049202667 t1=1797049212775 rcvbuf_errors=0 0 exit=0
+round=91 arm=ts jump {"cell":"J3","firstShownMs":3018,"to":20,"jumpMs":4390,"fillMs":8354}
+round=92 arm=ts stamp t0=1797049212776 t1=1797049219492 rcvbuf_errors=0 0 exit=0
+round=92 arm=ts jump {"cell":"F","firstShownMs":2786,"fillMs":5187}
+round=93 arm=ts stamp t0=1797049219493 t1=1797049257757 rcvbuf_errors=0 0 exit=0
+round=93 arm=ts jump {"cell":"F","firstShownMs":12821,"fillMs":28903}
+round=93 arm=ts tcp cell=FT goodput_mbps=15.20 from=1797049224493 to=1797049257756
+round=94 arm=ts stamp t0=1797049257757 t1=1797049277759 rcvbuf_errors=0 0 exit=0
+round=94 arm=ts tcp cell=T goodput_mbps=17.12 from=1797049262757 to=1797049277759
+round=95 arm=ts stamp t0=1797049277759 t1=1797049287022 rcvbuf_errors=0 0 exit=0
+round=95 arm=ts jump {"cell":"J1","firstShownMs":3702,"to":49,"jumpMs":1092,"fillMs":7318}
+round=96 arm=ts stamp t0=1797049287022 t1=1797049297371 rcvbuf_errors=0 0 exit=0
+round=96 arm=ts jump {"cell":"J3","firstShownMs":3194,"to":20,"jumpMs":2775,"fillMs":8848}
+round=97 arm=ts stamp t0=1797049297371 t1=1797049304044 rcvbuf_errors=0 0 exit=0
+round=97 arm=ts jump {"cell":"F","firstShownMs":3127,"fillMs":5259}
+round=98 arm=ts stamp t0=1797049304044 t1=1797049353660 rcvbuf_errors=0 0 exit=0
+round=98 arm=ts jump {"cell":"F","firstShownMs":20413,"fillMs":38942}
+round=98 arm=ts tcp cell=FT goodput_mbps=15.63 from=1797049309044 to=1797049353659
+round=99 arm=ts stamp t0=1797049353660 t1=1797049373663 rcvbuf_errors=0 0 exit=0
+round=99 arm=ts tcp cell=T goodput_mbps=17.14 from=1797049358660 to=1797049373662
+round=100 arm=ts stamp t0=1797049373665 t1=1797049382822 rcvbuf_errors=0 0 exit=0
+round=100 arm=ts jump {"cell":"J1","firstShownMs":3228,"to":49,"jumpMs":1335,"fillMs":7337}
+round=101 arm=ts stamp t0=1797049382822 t1=1797049393012 rcvbuf_errors=0 0 exit=0
+round=101 arm=ts jump {"cell":"J3","firstShownMs":3380,"to":20,"jumpMs":3335,"fillMs":8732}
+round=102 arm=ts stamp t0=1797049393012 t1=1797049399739 rcvbuf_errors=0 0 exit=0
+round=102 arm=ts jump {"cell":"F","firstShownMs":3068,"fillMs":5203}
+round=103 arm=ts stamp t0=1797049399739 t1=1797049438711 rcvbuf_errors=0 0 exit=0
+round=103 arm=ts jump {"cell":"F","firstShownMs":21885,"fillMs":28339}
+round=103 arm=ts tcp cell=FT goodput_mbps=19.52 from=1797049404739 to=1797049438711
+round=104 arm=ts stamp t0=1797049438711 t1=1797049458713 rcvbuf_errors=0 0 exit=0
+round=104 arm=ts tcp cell=T goodput_mbps=46.52 from=1797049443711 to=1797049458713
+round=105 arm=ts stamp t0=1797049458714 t1=1797049463073 rcvbuf_errors=0 0 exit=0
+round=105 arm=ts jump {"cell":"J1","firstShownMs":2369,"to":49,"jumpMs":535,"fillMs":3091}
+round=106 arm=ts stamp t0=1797049463073 t1=1797049467785 rcvbuf_errors=0 0 exit=0
+round=106 arm=ts jump {"cell":"J3","firstShownMs":2276,"to":20,"jumpMs":956,"fillMs":3469}
+round=107 arm=ts stamp t0=1797049467786 t1=1797049471698 rcvbuf_errors=0 0 exit=0
+round=107 arm=ts jump {"cell":"F","firstShownMs":2288,"fillMs":2519}
+round=108 arm=ts stamp t0=1797049471698 t1=1797049480676 rcvbuf_errors=0 0 exit=0
+round=108 arm=ts jump {"cell":"F","firstShownMs":2335,"fillMs":2607}
+round=108 arm=ts tcp cell=FT goodput_mbps=26.58 from=1797049476698 to=1797049480676
+##[error]The operation was canceled.

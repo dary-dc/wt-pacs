@@ -1,0 +1,48 @@
+placed 80 of 109; failed placed checks 0: 
+
+J1 (ms): B n=4 median=1089.5 NOISY, R n=4 median=1189.5, AR n=6 median=959.0, C n=4 median=1022.0
+  R/B 1.09 [0.97-1.56] noisy, no verdict
+  AR/B 0.88 [0.79-1.26] noisy, no verdict
+  C/B 0.94 [0.79-1.34] noisy, no verdict
+
+J3 (ms): B n=4 median=3026.0 NOISY, R n=4 median=3176.0, AR n=6 median=1624.0 NOISY, C n=4 median=2772.5
+  R/B 1.05 [0.71-1.16] noisy, no verdict
+  AR/B 0.54 [0.37-1.01] noisy, no verdict
+  C/B 0.92 [0.63-1.06] noisy, no verdict
+
+F (ms): B n=4 median=5123.5, R n=4 median=5218.0, AR n=5 median=5153, C n=4 median=5277.5
+  R/B 1.02 [1.00-1.05] not decided
+  AR/B 1.01 [0.99-1.04] not decided
+  C/B 1.03 [1.01-1.07] not decided
+
+FT (ms): B n=2 median=12067.5 NOISY, R n=3 median=21807, AR n=5 median=7962 NOISY, C n=2 median=21274.5
+  R/B 1.81 [1.16-3.80] noisy, no verdict
+  AR/B 0.66 [0.43-2.49] noisy, no verdict
+  C/B 1.76 [1.16-3.29] noisy, no verdict
+
+flow alone (T): n=15 median=17.14 Mbit/s
+  beside B: n=2 median=11.41 Mbit/s, 0.67 of alone
+  beside R: n=3 median=14.70 Mbit/s, 0.86 of alone
+  beside AR: n=5 median=10.00 Mbit/s, 0.58 of alone
+  beside C: n=2 median=14.62 Mbit/s, 0.85 of alone
+
+wire per visit (MB; median and range), by arm and cell; sessions in no placed check counted apart:
+  B J1: n=4 sent 13.93 (12.80-15.17) lost 1.766 (0.64-3.00) blown 3 widest 9.043 (2.85-12.28) events 611.5
+  B J3: n=3 sent 18.62 (16.12-19.59) lost 3.378 (0.88-4.35) blown 2 widest 7.850 (2.59-15.12) events 1155
+  B F: n=2 sent 7.96 (7.80-8.13) lost 0.434 (0.27-0.60) blown 0 widest 3.409 (2.70-4.12) events 179.5
+  B outside a placed check: 6 sessions, sent 29.82 MB
+  R J1: n=2 sent 13.87 (13.15-14.59) lost 1.705 (0.99-2.42) blown 1 widest 3.095 (2.92-3.27) events 627.0
+  R J3: n=3 sent 17.98 (17.78-18.36) lost 2.738 (2.54-3.12) blown 3 widest 3.535 (3.34-3.66) events 951
+  R F: n=3 sent 8.83 (0.01-8.90) lost 1.301 (0.00-1.37) blown 2 widest 2.849 (0.01-2.94) events 511
+  R FT: n=3 sent 8.48 (7.62-9.54) lost 0.947 (0.09-2.01) blown 1 widest 2.552 (0.89-2.68) events 281
+  R outside a placed check: 6 sessions, sent 43.84 MB
+  AR J1: n=3 sent 8.38 (0.01-10.99) lost 0.000 (0.00-1.47) blown 1 widest 1.045 (0.25-3.17) events 0
+  AR J3: n=3 sent 11.31 (10.71-18.06) lost 0.000 (0.00-2.82) blown 1 widest 1.039 (0.77-9.94) events 0
+  AR F: n=3 sent 7.53 (7.53-8.65) lost 0.000 (0.00-1.12) blown 1 widest 1.066 (0.79-3.38) events 0
+  AR FT: n=4 sent 9.45 (9.32-9.75) lost 1.768 (1.42-1.95) blown 4 widest 7.630 (7.27-7.70) events 568.5
+  AR outside a placed check: 4 sessions, sent 19.99 MB
+  C J1: n=3 sent 15.18 (15.05-15.48) lost 3.013 (2.89-3.32) blown 3 widest 3.301 (3.15-3.34) events 1175
+  C J3: n=3 sent 18.80 (18.49-19.71) lost 3.554 (3.25-4.46) blown 3 widest 3.424 (3.32-3.83) events 1272
+  C F: n=3 sent 8.78 (0.01-8.89) lost 1.255 (0.00-1.36) blown 2 widest 2.828 (0.01-4.17) events 418
+  C FT: n=2 sent 4.39 (0.01-8.77) lost 0.616 (0.00-1.23) blown 1 widest 1.250 (0.01-2.49) events 173.0
+  C outside a placed check: 6 sessions, sent 31.15 MB

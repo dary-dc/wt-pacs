@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-12 02:22 UTC
-heartbeat: 2026-12-12 04:07 UTC
+heartbeat: 2026-12-12 04:25 UTC
 by: Ut6gAsKu
 outputs: claude/bbr-host-three 683eff51c (the rule, bbr-cost.md §BBR-HOST-THREE); claude/bbr-host-three-tools 67299db08 (T: the release + §9's patch), 4b26a1d1d (arms.py); image run 48919413891
 
 ## Resume
 
+2026-12-12 04:25 UTC: deep-18 done (job -0357-b3-deep exit 0 03:58:02-04:23:54, net-check 48927977204 Azure eastus, cancelled; docs/queue/BBR-HOST-THREE/deep-*). policer-10 running: job 20261212-0424-b3-policer (slot_s=150, timeout 3600), net-check 48930542940 (55 min); ends about 05:10. Then readp, deploy back 621caeaa5 host stats, free HOST-LOCK, verdict.
 2026-12-12 03:57 UTC: burst1-40 done (job -0329-b3-burst exit 0 03:30:58-03:56:43, net-check 48925433089 AWS us-west-2, cancelled; docs/queue/BBR-HOST-THREE/burst-*). deep-18 running: job 20261212-0357-b3-deep, net-check 48927977204. Then policer-10 (slot_s=150, timeout 3600, minutes 58).
 2026-12-12 03:30 UTC: loss1-40 done (job -0303-b3-loss exit 0 03:03:53-03:29:40, net-check 48922864622 Azure eastus, cancelled; docs/queue/BBR-HOST-THREE/loss-*). burst1-40 running: job 20261212-0329-b3-burst, net-check 48925433089. Next as the 03:04 line.
 2026-12-12 03:04 UTC: clean-40 done: job 20261212-0235-b3-clean exit 0 (02:36:42-03:02:36), net-check 48920128200 (us-east-1, AWS) cancelled at the job's end; rows, host files and reading in docs/queue/BBR-HOST-THREE/clean-*. Firm (1) applied and cleared; (3) the flow alone 38.1 Mbit/s. loss1-40 running: job 20261212-0303-b3-loss, net-check 48922864622, launched by /tmp's launch.sh (same as the clean job: args slot_s=90 blocks=4 stats profile=P B R:congestion=cubic-restart C:congestion=cubic-classify AR:bbr-delivery-rate at bca00715, timeout 2700; ask cells J1 J3 F FT T, minutes 31). **If this session dies**: per job, when results/<id>/status.json lands, cancel the run, `read.sh RUN > docs/queue/BBR-HOST-THREE/<p>-rows.txt`, copy results/<id> to <p>-host/, `assign.py <p>-host/files/switch.jsonl <p>-rows.txt > <p>-placed.jsonl`, `read.py <p>-placed.jsonl <p>-host/files > <p>-read.txt` (claude/bbr-host-three lab/bbr-host-three/read.py); next burst1-40, deep-18, policer-10 (slot_s=150, timeout 3600, minutes 58); then deploy back 621caeaa51c0afa522737e9ac63001de90f5c0bd host stats, free HOST-LOCK, the verdict section in bbr-cost.md on claude/bbr-host-three.
