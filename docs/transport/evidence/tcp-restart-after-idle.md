@@ -58,7 +58,7 @@ after 5 s of silence both TCP ways went from ×2.3–2.5 WebTransport's time to 
 **Arms.** The deploy as this branch ships it (`0`: `compose.yml`'s sysctl in `web` and `server`) and the same deploy with
 both containers recreated at `1` (the value a namespace gets without the line). Published mode, as TCP-IDLE-CHECK.
 
-**Switching.** One host job (`lab/host/idle-deploys.sh` on `claude/tcp-idle-adopt-tools`) recreates `server` and `web` at
+**Switching.** One host job (`claude/tcp-idle-adopt-tools:lab/host/idle-deploys.sh`, `94be4a33c`) recreates `server` and `web` at
 every block's start, in the order 0, 1, 1, 0, …, on the host's clock, reads the value back from each container's namespace
 at the block's start and end, and logs both; a block with a mismatch or a missing container is dropped whole. The same job
 serves arm S's nginx (`h3.py`), which carries the H2 arm; that nginx is on the host's network, where the setting stays 1 in
