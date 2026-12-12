@@ -131,6 +131,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   cells (`loss1-40` FT ×1.32, `burst1-40` J1 ×1.36) and without a verdict in the other six (five noisy, `burst1-40` F ×1.16
   not decided), none a tie; "0 of 37" and "29 of 38" are sessions over 1 MB with a closing row (with the sessions killed
   open: C 0–14 of 51, B 42–48 of 57).
+  *Re-reviewed 2026-12-12 (BBR-HOST-THREE-FIX-REVIEW, `docs/queue/BBR-HOST-THREE-FIX-REVIEW.md` on `claude/work-ledger`): B1, B2, m1, m2, n1 closed; no blocker.*
 
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
