@@ -142,10 +142,12 @@ rows. **The host** never saturated: the busiest cell used 2.7 of 4 cores (O's lo
 
 ### 4.1 The cells (medians of four runs; the call by §2 against O)
 
+The first-frame cells are struck and re-timed from navigation start in a second run (§4.4); every other cell is the first run's.
+
 | set | cell | O | E | U |
 | --- | --- | --- | --- | --- |
-| uscine_crc1 | first frame, loopback | 228 ms | 158 ms, better | 153 ms, better |
-| | first frame, 2 Mbit/s | 1579 ms | 897 ms, better | 1434 ms, better |
+| uscine_crc1 | first frame, loopback | ~~228 ms~~ 374 ms | ~~158 ms, better~~ 326 ms, ties | ~~153 ms, better~~ 350 ms, ties |
+| | first frame, 2 Mbit/s | ~~1579 ms~~ 2079 ms | ~~897 ms, better~~ 2694 ms, worse | ~~1434 ms, better~~ 3183 ms, worse |
 | | far seek during the load | 2535 ms | **never shown** (4 of 4), worse | – (T3) |
 | | step forward / back, median | 16 / 16 ms | 34 / 33 ms, worse / ties | 33 / 33 ms, ties / ties |
 | | step forward / back, p90 | 17 / 25 ms | 50 / 50 ms, worse | 49 / 50 ms, worse |
@@ -153,12 +155,12 @@ rows. **The host** never saturated: the busiest cell used 2.7 of 4 cores (O's lo
 | | on time, loops 2+ (low–high) | 100 % | 88–100 %, worse low / ties high | 85–100 %, worse low / ties high |
 | | CPU s: load, play, steps, scroll | 0.94, 1.66, 0.78, 1.08 | 0.65, 1.03, 2.38, 3.09 | 0.60, 1.06, 2.55, 3.35 |
 | | PSS at play's end | 324 MB | 280 MB, better | 283 MB, better |
-| uscine_crc2 | first frame, loopback / 2 Mbit/s | 268 / 1624 ms | 161 / 813 ms | 145 / 1678 ms |
+| uscine_crc2 | first frame, loopback / 2 Mbit/s | ~~268 / 1624 ms~~ 387 / 2111 ms | ~~161 / 813 ms~~ 309 / 2434 ms, ties / worse | ~~145 / 1678 ms~~ 341 / 3427 ms, ties / worse |
 | | far seek during the load | 457 ms | **never shown** (4 of 4) | – (T3) |
 | | step forward / back, median | 16 / 16 ms | 34 / 33 ms | 33 / 33 ms |
 | | CPU s: play, steps, scroll | 1.83, 0.86, 1.18 | 1.21, 2.71, 3.54 | 1.26, 3.30, 3.90 |
-| ustrus_1 | first frame, loopback | 246 ms | 142 ms, ties | 158 ms, ties |
-| | first frame, 2 Mbit/s | 1422 ms | 362 ms, better | **19 578 ms**, worse |
+| ustrus_1 | first frame, loopback | ~~246 ms~~ 360 ms | ~~142 ms, ties~~ 339 ms, ties | ~~158 ms, ties~~ 363 ms, ties |
+| | first frame, 2 Mbit/s | ~~1422 ms~~ 2002 ms | ~~362 ms, better~~ 2140 ms, ties | ~~19 578 ms~~ **21 381 ms**, worse |
 | | far seek during the load | 12 292 ms | **never shown** (4 of 4) | **never shown** (4 of 4) |
 | | fill, 2 Mbit/s | 38.5 s | 27.0 s | not whole in 90 s (4 of 4) |
 | | step forward / back, median | 16 / 16 ms | 50 / 24 ms, worse / ties | 33 / 32 ms, worse / ties |
