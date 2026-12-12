@@ -456,7 +456,7 @@ log patch and path stats (black holes, blocked frames); arms **AB** `bbr` (the r
 Williams order, 7 rounds each form. The measure is the first picture: frame 0 of `dbts_b1-q8-g8`, **467 835 B**, a fresh session's
 first transfer, the size of H2-ARM-EXT's 467 kB clip, timed from the page's navigation with the page fetched beside the relay.
 
-**Results (measured;** medians, ms, 7 visits an arm and form; rows `lab/policer-cause/rows-step1.jsonl`, read by `read.py`).
+**Results (measured;** medians, ms, 7 visits an arm and form; rows `lab/policer-cause/rows-step1.jsonl` at `0482043e9`, read by `read.py`).
 
 | arm | `POL10` | `SH10` | `POL10` ÷ `SH10` | drops, `POL10` | drops, `SH10` |
 | --- | --- | --- | --- | --- | --- |
@@ -486,7 +486,7 @@ loopback through a userspace relay on its own CPU; Chromium 158 headless, softwa
 rounds a pair; the bound is the relay's form. Never claimed: anything about the host, a carrier's policer or a phone.
 
 **Proposed, not queued here:** the confirmation on the lab host with the server's counters on (path stats as
-`lab/policer-cause/stats.patch`, the controller and loss traces), W alone through `policer-10`, its dial and its first transfer
+`lab/policer-cause/stats.patch` at `0482043e9`, the controller and loss traces), W alone through `policer-10`, its dial and its first transfer
 timed, and a check of the bucket's state when a W check starts; the candidates C1-C6 read there.
 
 **For the owner, in plain words.** We built a copy of the lab host's traffic policer into our laboratory link (a rate limit of
