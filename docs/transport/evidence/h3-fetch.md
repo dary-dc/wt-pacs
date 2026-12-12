@@ -340,7 +340,7 @@ afterwards (`20261212-0157-h2x-back`). `deep-18` and none were not in the row. T
 | `20261212-0037-h2x-d2` | `policer-10=700`, run 2 | 48907334243 | AWS us-east-1 | passes SC1-SC6 |
 | `20261212-0130-h2x-e2` | `burst1-40=300`, run 2 again | 48913451239 | AWS us-west-2 | passes SC1-SC6 |
 
-*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX, the review's m1; the table kept):* "passes SC1-SC6" reads **SC1-SC4 and SC6**.
+*Corrected 2026-12-12 02:14 UTC (H2-ARM-EXT-FIX, the review's m1; the table kept):* "passes SC1-SC6" reads **SC1-SC4 and SC6**.
 SC5 is read in `loss3-40` (§8.1.1), which none of these jobs ran, so it is not readable in the extension.
 
 **Why the extra jobs.** Under `policer-10` a round takes 3-4 min (W's K1 30-80 s, its K2 up to 120 s), so C1's 240 s blocks held
@@ -364,7 +364,7 @@ read checked).
 n is 10-16 rounds an arm and kind in `burst1-40`, 4-8 in `policer-10`. netem's drop share (**derived**, `seg-*-qdisc.txt`):
 `burst1-40` 0.78 and 0.75 %; `policer-10` 41.3 and 41.1 % (the 32 kB bucket's drops, counted at netem, its parent).
 
-*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX, B1 and m2; the table kept):* §8.1.1: "A check past 90 s is void, with that
+*Corrected 2026-12-12 02:14 UTC (H2-ARM-EXT-FIX, B1 and m2; the table kept):* §8.1.1: "A check past 90 s is void, with that
 reason." W's K2 last in `policer-10`'s cubic blocks is 104.3, 106.1, 110.0 and 107.4 s in D1, every counted round void, and 85.5,
 87.1, 87.7, 88.9 and 91.1 s in D2, one void: the 106 735 and 87 699 above are readings the rule does not count. The policer's n is
 4-6 rounds a kind in cubic blocks (D1 4, D2 5-6) and 5-7 in bbr blocks, against the 8 §8.1.1 pre-registers.
@@ -383,7 +383,7 @@ reason." W's K2 last in `policer-10`'s cubic blocks is 104.3, 106.1, 110.0 and 1
   last (×4.6, ×4.4); **W ÷ H worse** on K1 (×21, ×22) and K2 last (×25, ×21). K1 W bbr ÷ cubic not decided (−70 % and −17 %, wide
   intervals on 4-5 rounds), and so H's K1 bbr ÷ cubic (−56 %, −56 %, against S's own A/A up to 0.64).
 
-*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX; the list above kept).* Read again with `h2_read.py` at `623ed69c6`, which applies
+*Corrected 2026-12-12 02:14 UTC (H2-ARM-EXT-FIX; the list above kept).* Read again with `h2_read.py` at `623ed69c6`, which applies
 §8.1.1's 90 s void and §8.1's void share ("an arm with more than 2 of 16 rounds void has no verdict": more than an eighth of an
 arm's rounds in a kind of block), and `w_ratios.py` with the same share (`read-policer-10.json`, `read-policer-10-w.txt` at
 `5f935eb24`). No held verdict of `burst1-40`, or of H2-ARM-RUN's four profiles, moves.
@@ -413,7 +413,7 @@ whether it is quinn's loss detection, its persistent-congestion collapse or our 
 cause (K0's W dial 1.6 s under the policer, against 0.6 s in `burst1-40`); the K0 W check then runs to its 60 s limit, which costs
 host time and voids nothing (W's K0 has no verdict). The release's `bbr` does not rescue it reliably (10 s in D1, 32 s in D2).
 
-*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX, M1; the paragraph kept):* "10-32 s under `bbr`" and "10 s in D1, 32 s in D2" are
+*Corrected 2026-12-12 02:14 UTC (H2-ARM-EXT-FIX, M1; the paragraph kept):* "10-32 s under `bbr`" and "10 s in D1, 32 s in D2" are
 censored medians. The release's `bbr` took 2.3 to 66.9 s a check on the 467 kB clip and stalled out (15 s without a byte) 3 times in
 12; the 33-38 s is W under `cubic-restart`, the controller the release no longer uses. On K2 W under `cubic-restart` passed 90 s in
 every D1 round.
@@ -433,7 +433,7 @@ HTTP/3 about 4 to 5. BBR helped in one run and not the other. We do not yet know
 library recovers after the policer drops a burst of packets. Nothing is adopted. Worth a decision later: whether a follow-up row should
 find the cause, because if real carriers police this way, a phone on such a network would see it.
 
-*Corrected 2026-12-12 02:20 UTC (H2-ARM-EXT-FIX), in plain words:* two of the claims above were stated more strongly than the plan
+*Corrected 2026-12-12 02:14 UTC (H2-ARM-EXT-FIX), in plain words:* two of the claims above were stated more strongly than the plan
 allows. The plan says a single test that takes longer than 90 seconds does not count, and that a side with more than one test in
 eight not counting gets no verdict. With the old congestion method our WebTransport took 104 to 110 seconds to fetch sixteen
 ultrasound frames in every round of the first policer run, so "four to twenty-five times slower" on that test is not a verdict:
