@@ -73,7 +73,7 @@ export class ElementPlayer {
     video.addEventListener("seeked", () => this.#seeked());
     video.requestVideoFrameCallback((t, m) => this.#presentedAt(t, m));
     if (url) {
-      for (const ev of ["progress", "suspend"]) video.addEventListener(ev, () => this.#loaded());
+      for (const ev of ["progress", "canplaythrough", "suspend"]) video.addEventListener(ev, () => this.#loaded());
       Object.assign(video, { preload: "auto", src: url });
     }
   }

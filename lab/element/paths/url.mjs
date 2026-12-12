@@ -128,7 +128,7 @@ await tab.goto("https://127.0.0.1/?play=element-url");
 const loaded = await tab.waitForFunction(() => document.getElementById("element")?.readyState >= 4 || document.getElementById("element")?.error, null, { timeout: 30000 }).then(() => true, () => false);
 const v = await tab.evaluate(() => {
   const e = document.getElementById("element");
-  return { src: e?.currentSrc, error: e?.error?.code ?? null, duration: e?.duration, buffered: e?.buffered.length ? e.buffered.end(0) : 0, status: document.body.innerText };
+  return { src: e?.currentSrc, error: e?.error?.code ?? null, duration: e?.duration, buffered: e?.buffered.length ? e.buffered.end(0) : 0, status: document.getElementById("status").textContent };
 });
 const access = run("docker", ["logs", NAME], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const clipLines = access.split("\n").filter((l) => l.includes("/series/clip.mp4") && !l.includes("curl"));
@@ -142,6 +142,8 @@ check(loaded && v.error === null && v.src.endsWith("/series/clip.mp4"), `the vid
 check(Math.abs(v.duration - (N * Math.round(16384 / FPS)) / 16384) < 1e-3 && Math.abs(v.buffered - v.duration) < 1e-3, `the clip whole: ${N} frames long and buffered (${v.duration}, ${v.buffered})`);
 check(clipLines.length > 0 && clipLines.every((l) => l.includes("HTTP/3.0")), `the clip over HTTP/3 (${clipLines.map((l) => l.replace(/^.*"GET/, "GET").slice(0, 60))})`);
 check(/play element from its MP4/.test(v.status), "the status line names the element's MP4");
+const told = await tab.waitForFunction((n) => new RegExp(`received ${n},[^]*fill \\d+ ms`).test(document.getElementById("status").textContent), N, { timeout: 10000 }).then(() => true, () => false);
+check(told, `the status line: every frame received, the fill's time (${await tab.evaluate(() => document.getElementById("status").textContent)})`);
 await tab.waitForFunction((n) => document.getElementById("number")?.textContent.endsWith(`/ ${n}`), N, { timeout: 10000 }).catch(() => {});
 
 /** A slice sought shows that slice's picture: of every frame of the ramp, the paused video's luma is nearest its own. */
