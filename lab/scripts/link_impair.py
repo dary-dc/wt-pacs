@@ -14,7 +14,7 @@ What it cannot do, and the limits it was calibrated against, are in `docs/rig-li
 usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] | --tun} [--delay-ms 40]
                       [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE] [--queue-pkts 50 | --queue-bytes N |
                       --queue-ms N] [--codel 5:100] [--fq-codel] [--loss 0.5 | --loss-model ge]
-                      [--idle-promote 5:300]
+                      [--idle-promote 5:300] [--police-kbit 10000 [--police-burst 32768]]
                       [--self-timing] [--drop-log FILE]
                       [--control-port 5556]
 
@@ -289,7 +289,7 @@ class Lateness:
 class Pipe:
     """One direction: loss, then a finite queue drained by the link's clock, then the one-way delay."""
 
-    def __init__(self, args, rng, link, lossy=True):
+    def __init__(self, args, rng, link, lossy=True, police=False):
         self.delay = args.delay_ms / 1000.0
         self.jitter = args.jitter_ms / 1000.0
         self.ordered = args.jitter_mode == "ordered"
@@ -306,8 +306,11 @@ class Pipe:
         self.hold = 0.0
         self.pending = []
         self.seq = 0
-        self.sent = self.lost = self.overflowed = self.managed = 0
+        self.sent = self.lost = self.overflowed = self.managed = self.policed = 0
         self.drop_log = None
+        self.police_rate = args.police_kbit * 125.0 if police else 0.0  # bytes/s
+        self.police_burst = args.police_burst
+        self.tokens, self.tokens_at = float(args.police_burst), None
 
     def _dropped(self, now, cause, size):
         if self.drop_log:
@@ -320,10 +323,24 @@ class Pipe:
             return self.bad
         return self.loss > 0 and self.rng.random() < self.loss
 
+    def _conforms(self, now, size):
+        """tbf's bucket with no queue: a packet passes whole on the tokens it finds, else is dropped."""
+        if self.tokens_at is not None:
+            self.tokens = min(self.police_burst, self.tokens + (now - self.tokens_at) * self.police_rate)
+        self.tokens_at = now
+        if self.tokens < size:
+            return False
+        self.tokens -= size
+        return True
+
     def offer(self, now, payload, blacked_out, to=None, flow=None):
         if self.lossy and (blacked_out or self._drop()):
             self.lost += 1
             self._dropped(now, "blackout" if blacked_out else "loss", len(payload))
+            return
+        if self.police_rate and not self._conforms(now, len(payload)):
+            self.policed += 1
+            self._dropped(now, "policer", len(payload))
             return
         link = self.link
         if self.lossy and link.fq:
@@ -402,7 +419,7 @@ class UdpPlane:
         self.client = None
         self.dead = None
         self.to_server = Pipe(args, rng, links("upstream"))
-        self.to_client = Pipe(args, rng, links("client"))
+        self.to_client = Pipe(args, rng, links("client"), police=True)
         self.lateness = lateness
         self.swallow = None
         self.swallow_until = 0.0
@@ -483,9 +500,9 @@ class UdpPlane:
     def tally(self):
         a, b = self.to_server, self.to_client
         return ("udp :%d client->server sent %d lost %d overflowed %d codel %d | server->client "
-                "sent %d lost %d overflowed %d codel %d swallowed %d promoted %d"
+                "sent %d lost %d overflowed %d codel %d policed %d swallowed %d promoted %d"
                 % (self.down.getsockname()[1], a.sent, a.lost, a.overflowed, a.managed, b.sent,
-                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted))
+                   b.lost, b.overflowed, b.managed, b.policed, self.swallowed, self.promoted))
 
 
 class TcpConn:
@@ -668,7 +685,7 @@ class TunPlane:
                         ["link", "set", dev, "up"], ["link", "set", "lo", "up"]):
                 subprocess.run(pre + ["ip"] + cmd, check=True)
         self.to_server = Pipe(args, rng, links("upstream"))
-        self.to_client = Pipe(args, rng, links("client"))
+        self.to_client = Pipe(args, rng, links("client"), police=True)
         self.pipes = {"client": self.to_server, "upstream": self.to_client}
         self.lateness = lateness
         self.idle_after, self.promotion = args.idle_promote or (0.0, 0.0)
@@ -754,6 +771,9 @@ def main():
     ap.add_argument("--fq-codel", action="store_true",
                     help="udp and tun: fq_codel instead, a queue per flow, each with --codel's "
                          "CoDel (default 5:100); the queue limit is the total's")
+    ap.add_argument("--police-kbit", type=float, default=0.0,
+                    help="server->client, udp and tun: a token bucket ahead of the queue that drops what exceeds it")
+    ap.add_argument("--police-burst", type=int, default=32 * 1024, help="the bucket, bytes")
     ap.add_argument("--loss", type=float, default=0.0, help="percent, iid, udp and tun")
     ap.add_argument("--loss-model", choices=("iid", "ge"), default="iid")
     ap.add_argument("--ge-p", type=float, default=0.07, help="percent, good->bad")
@@ -824,7 +844,7 @@ def main():
     queue = ("%dB" % args.queue_bytes if args.queue_bytes else
              "%gms" % args.queue_ms if args.queue_ms else "%d" % args.queue_pkts)
     print("READY udp=%s tcp=%s%s ctrl=%s delay_ms=%g jitter_ms=%g rate_kbit=%g rate_up_kbit=%g "
-          "queue=%s%s loss=%g%s%s%s"
+          "queue=%s%s loss=%g%s%s%s%s"
           % (",".join(str(pair[0]) for pair in args.udp) if args.udp else "-",
              args.tcp[0] if args.tcp else "-",
              " tun=%s->%s server_netns=%s" % (TUN_CLIENT, TUN_SERVER, tun.netns) if tun else "",
@@ -833,7 +853,8 @@ def main():
              " idle_promote=%g:%g" % (args.idle_promote[0], args.idle_promote[1] * 1000)
              if args.idle_promote else "",
              " trace=%s sha256=%s mean_kbit=%.0f epoch=%.6f"
-             % (args.trace, trace.sha256, trace.mean_bps / 1000.0, trace.epoch) if trace else ""),
+             % (args.trace, trace.sha256, trace.mean_bps / 1000.0, trace.epoch) if trace else "",
+             " police_kbit=%g police_burst=%d" % (args.police_kbit, args.police_burst) if args.police_kbit else ""),
           flush=True)
 
     blackout_until = 0.0
