@@ -69,7 +69,7 @@ export function checks(row) {
     T1: row.arm !== "U" || row.h3 === true,
     T2: row.shaped.fillMs >= (bytes * 8 * 1000) / bits(row.shaped.rate),
     T3: row.arm !== "U" || row.shaped.clipRequests.length >= 2,
-    exact: row.exact.quality === "lossless" && row.exact.exactAfter === row.exact.exactBefore + 1,
+    exact: row.exact.quality === "lossless",
   };
 }
 
@@ -92,6 +92,7 @@ export function cells(row) {
     "scroll: settle ms": ["time", sc.settle],
     "shaped first frame ms": ["time", row.shaped.first.firstRafMs],
     "far seek during load ms": ["time", row.shaped.seek.ms],
+    "far seek never shown (20 s)": ["count", row.shaped.seek.ms === null ? 1 : 0],
     "shaped fill ms": ["time", row.shaped.fillMs],
     ...Object.fromEntries(Object.entries(u).flatMap(([k, v]) => [[`${k}: CPU s`, ["cost", v.cpu]], [`${k}: PSS MB`, ["cost", v.pss / 1024]], [`${k}: cores`, ["load", v.cores]]])),
   };
@@ -103,7 +104,7 @@ export function verdict(kind, o, e, P = 16.7) {
   const [mo, me] = [median(o.map((r) => r.value)), median(e.map((r) => r.value))];
   if (mo === null || me === null) return { mo, me, call: "no data" };
   const spread = Math.max(aa(o), aa(e));
-  const margin = kind === "time" ? Math.max(P, spread) : kind === "share" ? Math.max(0.05, spread) : kind === "cost" ? Math.max(0.1 * mo, spread) : Math.max(1, spread);
+  const margin = kind === "time" ? Math.max(P, spread) : kind === "share" ? Math.max(0.05, spread) : kind === "cost" ? Math.max(0.1 * mo, spread) : 0;
   if (kind === "load") return { mo, me, margin: null, call: "" };
   const d = kind === "share" ? mo - me : me - mo;
   return { mo, me, margin, call: Math.abs(d) <= margin ? "ties" : d > 0 ? "worse" : "better" };
@@ -119,15 +120,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const failed = Object.entries(c).filter(([, ok]) => !ok).map(([k]) => k);
     if (failed.length) console.log(`check\t${r.arm}\t${r.set}\tr${r.round}k${r.run}\tfails ${failed.join(",")}`);
   }
-  console.log(["set", "cell", "O", "E", "E vs O", "U", "U vs O", "margin"].join("\t"));
+  console.log(["set", "cell", "O", "E", "E vs O", "U", "U vs O", "margin E", "margin U"].join("\t"));
   for (const set of [...new Set(good.map((r) => r.set))]) {
     const of = (arm) => good.filter((r) => r.set === set && r.arm === arm).map((r) => ({ round: r.round, cells: cells(r), ok: checks(r) }));
     const [O, E, U] = ["O", "E", "U"].map(of);
     for (const [name, [kind]] of Object.entries(O[0]?.cells ?? {})) {
-      const runs = (arm) => arm.filter((r) => !(name.startsWith("shaped") || name.startsWith("far")) || (r.ok.T2 && r.ok.T3)).map((r) => ({ round: r.round, value: r.cells[name][1] }));
+      const valid = (r) => (!(name.startsWith("shaped") || name.startsWith("far")) || r.ok.T2) && (!name.startsWith("far") || r.ok.T3);
+      const runs = (arm) => arm.filter(valid).map((r) => ({ round: r.round, value: r.cells[name][1] }));
       const e = verdict(kind, runs(O), runs(E));
       const u = verdict(kind, runs(O), runs(U));
-      console.log([set, name, f(e.mo), f(e.me), e.call, f(u.me), u.call, f(e.margin)].join("\t"));
+      console.log([set, name, f(e.mo), f(e.me), e.call, f(u.me), u.call, f(e.margin), f(u.margin)].join("\t"));
     }
   }
 }

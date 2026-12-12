@@ -29,6 +29,8 @@ const shape = (on) => {
   if (on) execFileSync("tc", ["qdisc", "add", "dev", "lo", "root", "tbf", "rate", RATE, "burst", "32kbit", "latency", "400ms"]);
 };
 const unshape = () => shape(false);
+/** Bytes sent on loopback so far: every byte the shaped tab moved, both ways, the page's own files included. */
+const loBytes = () => Number(readFileSync("/sys/class/net/lo/statistics/tx_bytes", "utf8"));
 
 /** In the page: every rendering step's time, epoch ms. */
 const RAF = () => {
@@ -68,7 +70,7 @@ const firstOf = (tab) => tab.evaluate(async () => {
 const clipIn = (tab, ms) => tab.waitForFunction(() => {
   const p = globalThis.__paths;
   const v = document.getElementById("element");
-  return p.progress().have >= p.progress().total && (!v || (v.readyState >= 3 && v.buffered.length && v.buffered.end(0) >= v.duration - 1e-3));
+  return p && p.progress().have >= p.progress().total && (!v || (v.readyState >= 3 && v.buffered.length && v.buffered.end(0) >= v.duration - 1e-3));
 }, null, { timeout: ms });
 
 /** Playback: `loops` loops of cine from the paused clip, as race.mjs's measure 2, plus the video's own frame counts. */
@@ -141,16 +143,24 @@ const scroll = (tab, trace, every) => tab.evaluate(async ({ trace, every }) => {
   return { asked, seen };
 }, { trace, every });
 
-/** The lossless press on the paused slice: the product's own check of the exact frame. */
+/** The lossless press on the paused slice: shown `lossless` only once its exact frame's digest has checked (client/view/controller.js). */
 const exact = (tab) => tab.evaluate(async () => {
   const p = globalThis.__paths;
-  const before = p.progress().seen.exact;
   const i = p.shown()?.i;
+  const before = p.shown()?.quality ?? null;
   document.getElementById("lossless").click();
   const t0 = Date.now();
   while (Date.now() - t0 < 10000 && !(p.shown()?.i === i && p.shown()?.quality === "lossless")) await new Promise((r) => setTimeout(r, 20));
-  return { i, quality: p.shown()?.quality ?? null, exactBefore: before, exactAfter: p.progress().seen.exact, ms: Date.now() - t0, button: !document.getElementById("lossless").hidden };
+  return { i, before, quality: p.shown()?.quality ?? null, ms: Date.now() - t0 };
 });
+
+/** What a page said went wrong: its errors and refused requests (the visit report, which this stage does not serve, aside). */
+function watch(tab, row) {
+  row.page ??= [];
+  tab.on("pageerror", (e) => row.page.push(`error ${e.message}`.slice(0, 200)));
+  tab.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/visit-report") && row.page.push(`${r.status()} ${r.url()}`));
+  tab.on("requestfailed", (r) => row.page.push(`failed ${r.url()} ${r.failure()?.errorText}`));
+}
 
 async function fixture(browser, cdp, arm, set, row) {
   const lossy = `${set}-e8`;
@@ -162,9 +172,13 @@ async function fixture(browser, cdp, arm, set, row) {
   try {
     const tab = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await tab.addInitScript(RAF);
+    watch(tab, row);
     const u0 = await usage(cdp, web.pids);
     await tab.goto(url);
-    await waitShown(tab, 0, 60000);
+    await waitShown(tab, 0, 60000).catch(async (e) => {
+      row.status = await tab.textContent("#status").catch(() => null);
+      throw e;
+    });
     row.first = await firstOf(tab);
     await clipIn(tab, 120000);
     const u1 = await usage(cdp, web.pids);
@@ -182,10 +196,13 @@ async function fixture(browser, cdp, arm, set, row) {
     const far = row.n - 1;
     const shaped = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await shaped.addInitScript(RAF);
+    watch(shaped, row);
     const logFrom = web.log().length;
+    const lo0 = loBytes();
     shape(true);
     const s0 = Date.now();
     await shaped.goto(url);
+    const filled = clipIn(shaped, 300000).then(() => Date.now() - s0, () => null);
     await waitShown(shaped, 0, 120000);
     const first = await firstOf(shaped);
     const seek = await shaped.evaluate(async (far) => {
@@ -195,20 +212,19 @@ async function fixture(browser, cdp, arm, set, row) {
       p.show(far);
       const end = await new Promise((resolve) => {
         const look = (t) => {
-          const s = p.shown();
-          if (s?.i === far) return resolve(performance.timeOrigin + t);
-          if (Date.now() - t0 > 60000) return resolve(null);
+          if (p.shown()?.i === far) return resolve(performance.timeOrigin + t);
+          if (Date.now() - t0 > 20000) return resolve(null);
           requestAnimationFrame(look);
         };
         requestAnimationFrame(look);
       });
-      return { far, at, ms: end === null ? null : end - t0, haveThen: p.progress().have };
+      return { far, at, ms: end === null ? null : end - t0, haveThen: p.progress().have, shownThen: p.shown()?.i ?? null };
     }, far);
-    await clipIn(shaped, 300000);
-    const fillMs = Date.now() - s0;
+    const fillMs = await filled;
+    const wire = loBytes() - lo0;
     shape(false);
     const clip = web.log().slice(logFrom).split("\n").filter((l) => l.includes("clip.mp4"));
-    row.shaped = { rate: RATE, first, seek, fillMs, clipRequests: clip.map((l) => l.replace(/^.*?"(GET [^"]*)" (\d+) (\d+).*$/, "$1 $2 $3")) };
+    row.shaped = { rate: RATE, first, seek, fillMs, wire, clipRequests: clip.map((l) => l.replace(/^.*?"(GET [^"]*)" (\d+) (\d+).*$/, "$1 $2 $3")) };
     row.h3 = web.log().split("\n").filter((l) => l.includes("clip.mp4")).every((l) => l.includes("HTTP/3.0"));
     await shaped.close();
   } finally {
