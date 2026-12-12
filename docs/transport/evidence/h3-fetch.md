@@ -378,3 +378,57 @@ the first packet of a reply within 5 ms of the request's arrival.
 0-15 and 40; the host's ceiling about 53 Mbit/s ([`host-ceiling.md`](host-ceiling.md)), nothing claimed past it; GitHub-hosted
 runners (4 vCPU, software GL, a region GitHub picks); never a phone, a radio, Firefox or Safari. The relay is not a real path
 (`docs/rig-limits.md` §3).
+
+### A. The re-check on the release (2026-12-12, after the rule above)
+
+**Ran**: W the release's tip `28de81a82` in host mode (job `20261212-1309-sxc-deploy`, server image `b20f90910`; its default
+`bbr`, 240 000 B initial window, ranked streams, by the source at that commit: `tuning.rs`'s `the_default_controller_is_bbr`;
+the server's `describe()` line itself was not read, check (i) is by the source and the deployed commit only); S by `h3.sh` at
+`8840604d9` (job `-1311-sxc-s`, nginx as §What ran); cells C0, C1, C2, 17 rounds, round 0 dropped; run 1 AWS us-east-1 (TCP
+connect 113-114 ms, `rmem_max` 4 MiB, net-check 48978323325), run 2 Azure westus2 (180-196 ms, `rmem_max` 1 MiB,
+48979667161); Chromium 141.0.7390.37; 170 checks a run, **none void**, no `RcvbufErrors` rise. Rows
+`lab/net-client/rows/h3-2026-12-12-run1.txt`, `-run2.txt`, `h3_read.py`'s reading `-read.txt` (unchanged script).
+
+**Measured** (medians, ms, run 1 / run 2; S ÷ W from `h3_read.py`, its interval and verdict):
+
+| reading | W | S | S ÷ W − 1, verdict run 1 | run 2 |
+| --- | --- | --- | --- | --- |
+| C1f, the 467 kB fill | 279 / 903 | 576 / 909 | +105.5 % [−9.9, +116.0], not decided (A/A floor 56.6 %) | +0.9 % [−0.7, +5.3], tie |
+| C1f frame 0 (16 028 B, `frame0.py`) | 159 / 245 | 117 / 183 | −26.7 % [−27.1, −26.1] | −25.1 % [−25.5, −25.0] |
+| C1x, one 77 593 B frame after 1 s idle | 146 / 225 | 117 / 183 | −20.4 %, S better | −18.8 %, S better |
+| C2r, the 34.3 MB fill | 5 979 / 6 345 | 6 388 / 6 697 | +6.3 %, not decided | +7.9 %, S worse |
+| C2r frame 0 | 1 044 / 1 368 | 878 / 1 317 | −16.9 %, tie (floor 20.8 %) | −4.6 %, not decided |
+| C2f frame 0 | 1 044 / 1 368 | 847 / 1 299 | −18.3 %, not decided | −4.2 %, not decided |
+| C0, cold | 1 544 / 1 462 | 1 069 / 1 646 | −30.2 %, S better | +13.3 %, not decided |
+
+W's C1f is **bimodal** in both runs (measured): run 1 W ten checks at 259-297 ms and six at 636-817, WW thirteen at 267-291
+and three at 509-682; run 2 W one at 469 and fifteen at 837-1 033, WW four at 429-467 and twelve at 723-1 006. The fast mode
+is about 1.9 round trips, the model's W-bbr (283 ms at 140 ms); the slow mode about 4-5, S's own.
+
+**By the rule: neither outcome.** C1f is W ahead (×2.06 by medians, though `h3_read.py` calls it not decided on W's own
+spread) in run 1 and a tie in run 2: never S ahead, so the lead that was ×0.79-0.81 on 12-10 **no longer holds on C1f**. But
+the rule's "no longer holds" also asks both frame-0 readings tie or favour W in both runs, and they do not: C2r and C2f frame
+0 still favour S in medians (by 4-18 %), and C1f's frame 0, a tie on 12-10, now favours S by 25-27 % in both runs. So the gap
+**moved**: from the transfer as a whole to the first frame and to one frame asked alone (C1x, −19 to −20 %), a fixed 30-60 ms.
+
+**Reading (theory, not checked by intervention):**
+
+* *The slow mode of C1f*: the 240 000 B first flight meets the host's queue, which drops bursts (`host-ceiling.md`'s Bound),
+  and recovery costs the round trips W saved. Not checked: the server's path statistics (the `stats` deploy) or a capture
+  would show the first flight's losses.
+* *C1x's fixed lead*: quinn paces every flight at 1.25 × cwnd/srtt, and at bbr's 240 000 B over a 114-180 ms round trip that
+  is 13-21 Mbit/s, under the 50 Mbit/s link that S, unpaced, sends one frame at. **Derived**
+  (`claude/work-ledger:docs/queue/SMALL-XFER-CAUSE/pace_fit.py`, cwnd assumed at its start): 17 and 34 ms extra against 29 and
+  42 ms measured, the right size and direction, short by 8-12 ms. This is candidate 1 at a window below the path's
+  bandwidth-delay product, which the 12-11 model left out (it put the pacer at a window that grows past the link's rate).
+* *C1f's frame 0* (16 kB, +42 and +62 ms): the pacer gives it 4 ms at most; unexplained. Ranked streams send the fill's frames
+  in order, so it should not wait behind them; a capture or the server's per-stream send times (step B) would say.
+
+**What follows (proposed, not run)**: the cause by intervention is now the single-frame lead: L1 as the rule writes it
+(`--initial-window-bytes`, here upward or the pacer's ratio, either a lab lever) on C1x and C1f frame 0, with the server's path
+statistics on, and the capture. B and C as written were set for a C1f gap that the release no longer shows.
+
+**Fixtures and limits**: `usb_cine-q8-g8` (466 786 B, lossy-sourced), `usb_cine` frame 37 (77 593 B), `dbts_b1` frames 0-15
+and 40; the host's ceiling about 53 Mbit/s, the large fills at about 41-45 Mbit/s, under it; two GitHub-hosted runners (4 vCPU,
+software GL), two regions, one afternoon; the C1f bound is the link and W's own window, not the client (no `RcvbufErrors`);
+never a phone, a radio, Firefox or Safari.
