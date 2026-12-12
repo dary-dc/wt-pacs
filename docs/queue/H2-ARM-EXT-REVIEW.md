@@ -1,12 +1,32 @@
-state: started
+state: done
 started: 2026-12-12 02:01 UTC
-heartbeat: 2026-12-12 02:05 UTC
+heartbeat: 2026-12-12 02:07 UTC
 by: 6Rr6cjZ3
-outputs: (pending)
+outputs: this file; docs/queue/H2-ARM-EXT-REVIEW/ on claude/work-ledger (rederive.py, rederived.txt, rederived-void90.txt, setup_checks.py, setup-checks.txt); claude/h2-arm-build 1a0028d43 (docs/lines/transport.md, one line); fix rows H2-ARM-EXT-FIX and -FIX-REVIEW appended to docs/queue-2026-12-09.md. Reviewed: claude/h2-arm-build 12c6a0093 (rows and reads under lab/net-client/rows/h2-2026-12-11/ c1, c2, d1, d2, e2; evidence/h3-fetch.md §The extension; 9ce84d690), docs/queue/H2-ARM-EXT.md, lab-host/results 20261211-2212-h2x-c1, -2258-h2x-c2, -2345-h2x-d1, 20261212-0037-h2x-d2, -0130-h2x-e2, net-check runs 48886941870, 48894063076, 48900657764, 48907334243, 48913451239. Nothing changed on the reviewed code, nothing run against the host, nothing merged, no PR (none named).
 ## Resume
+2026-12-12 02:07 UTC: **done.** Nothing to resume. Next: H2-ARM-EXT-FIX, then its review.
 2026-12-12 02:05 UTC: own reader (rederive.py) equals h2_read on every held verdict once the warm-up round is dropped; setup checks reproduce (setup-checks.txt); found: W's K2 under policer-10 past §8.1.1's 90 s void limit (D1 5 of 5 cubic, D2 1 of 5), unapplied by h3.mjs (120 s) and h2_read. Next: findings, fix rows.
 2026-12-12 02:02 UTC: the h3 rows of c1, c2, d1, d2, e2 equal their five workflow logs (428, 423, 128, 144, 412 lines, diff empty); every job file and out.txt byte-equal to lab-host/results; all five jobs, the deploy and the deploy back exit 0. Next: my own reader from §8.1/§8.1.1 (before opening h2_read.py), then setup checks from the job files.
 2026-12-12 02:01 UTC: claimed. Next: re-read H2-ARM-EXT's rows against the net-check workflow logs and lab-host/results job files, setup checks, verdicts re-derived by §8.1.1's rule with my own reader before opening h2_read.py.
+## Result
+**Done, one blocker open** (fix rows appended). Findings below.
+1. Rows, job files, setup checks and every held verdict of §The extension reproduce (my reader equals `h2_read`'s numbers once the warm-up round is dropped).
+2. **B1**: §8.1.1's 90 s void is applied by neither harness nor reader; W's K2 under `policer-10` passes it (D1 every counted cubic round, D2 1 of 5), so K2 last W ÷ S and W ÷ H have no verdict.
+3. **M1**: W's K1 under `bbr` lost 3 of 12 checks to a 15 s no-byte timeout: no verdict by §8.1's void share; the survivors' medians are censored low.
+4. m1: SC5 not readable in these jobs; m2: the policer's n 4-6 against 8 pre-registered, and two D1 verdicts 0.007-0.010 inside their floors.
+5. For the coordinator: `9ce84d690` (no K3 on an unread poll) is not on `claude/net-check`, which BBR-HOST-THREE and TCP-IDLE-ADOPT drive next.
+6. Fixtures and limits: `usb_cine` (64 frames, lossy-sourced: a function check), `usb_cine-q8-g8` (467 kB MP4), `dbts_b1` served but no K3 in these profiles; one lab host of about 53 Mbit/s and two CPUs, the profile the bound; runners AWS us-west-2, Azure centralus, AWS us-east-1 (4 vCPU, headless Chromium 141, software decode); netem and a tbf policer, not a radio or a carrier's policer; 4-8 rounds a kind under the policer. The review ran nothing against the host; the whole gate not run (no code changed).
+7. Owner: nothing to decide.
+
+*For the owner, in plain words*: I checked last night's extra transport race from its raw records, with my own calculation, and the
+numbers are right. One rule was broken: the plan says any single test that takes longer than 90 seconds does not count, and nothing
+applied that rule. Under the simulated carrier rate limit, our WebTransport with the old congestion method took 104 to 110 seconds to
+fetch sixteen ultrasound frames in every round of the first run, so those rounds should not count, and the claim "four to twenty-five
+times slower than the others" on that test is not allowed by the plan. It was still clearly slower (the others took 4 and 23 seconds),
+so the picture does not change, only how strongly it may be stated. Second, with BBR, the method the release uses, three of twelve
+single-file tests stopped because no data arrived for 15 seconds, and they were left out, which makes BBR look better than it was:
+the kept ones took between 2 and 67 seconds. A follow-up row corrects the write-up and makes the reading program apply both rules.
+
 ## Findings
 
 **One blocker (B1), one major (M1), two minors (m1, m2), one note for the coordinator.** The rows, the job files, every setup
