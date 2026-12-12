@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 18:31 UTC
-heartbeat: 2026-12-12 19:56 UTC
+heartbeat: 2026-12-12 20:05 UTC
 by: mLZwkoPw
 outputs: (pending) claude/us-element-bench, PR 526
 
 ## Resume
+
+2026-12-12 20:05 UTC: 48 of 48 rows, page §4.1, §4.2, §4.3 struck in place, §4.4 written, line doc codecs.md updated (addca8ad6). Running scripts/gate.sh on the branch (log /tmp/claude-0/s/gate.log). Next: result, done, DONE.log.
 
 2026-12-12 19:56 UTC: three clips done, 36 of 36 rows, pushed (15c5389c9). From navigation: loopback E and U tie O on all three; at 2 Mbit/s E worse on the two small clips, ties on ustrus_1, U worse on all. Mutant (bench-read on firstRafMs) restores the old better calls. Offset nav minus issuedAt, medians: O 95-107 ms loopback, 477-491 shaped; E and U 152-169, 1730-1759. Waiting on usb_cine_long (6 of 12). Next: its cells, §4.4 and the struck cells, gate, PR comment none (the review row reads the branch), done.
 
