@@ -1,1 +1,1 @@
-{"check": "h3", "cells": ["K0", "K1", "K2", "K3"], "rounds": 110, "run": 2, "job": "20261212-0130-h2x-e2"}
+{"series": "dbts_b1-q8-g8", "cell": ["J1", "J3", "F", "FT", "T"], "arms": ["ts"], "minutes": 31, "block": "20261212-0235-b3-clean"}
