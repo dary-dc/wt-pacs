@@ -1,4 +1,4 @@
-state: blocked
+state: done
 started: 2026-12-12 15:42 UTC
 heartbeat: 2026-12-12 15:40 UTC
 by: k6ZQANPb
@@ -17,3 +17,12 @@ Fixtures and limits: a reading review, nothing built or run; the page's fixtures
 How it serves the value statement: it keeps the owner from picking R as the cheap option when it changes the protocol's goodbye.
 
 **For the owner**, in plain words: the page now explains correctly how the server would throw away a download's leftover bytes when the browser cancels them: the network library already does that. But the page then says this needs no protocol change, and that is wrong. Today, when the browser cancels a stream, the server takes it as "I'm leaving" and ends the session. The repo's wire document says so, and other clients rely on it. Using a cancel to mean "skip this download" changes what that signal means. That is a protocol change, the same kind of cost as option B. The two review rounds are spent, so the page waits for your call: (a) accept the page with R's client route marked a wire change (a short fix), or (b) prefer R's server route, which needs no change to what a cancel means.
+
+## The owner's call
+
+2026-12-12 18:58 UTC, the owner: **(a)**, R's client route, recorded as a wire change. The owner's reasoning: a client's
+stop on a stream should end only what belongs to that stream, and leaving the session is its close or the control
+stream's end, as QUIC scopes STOP_SENDING; the WASM client's stop on an envelope it cannot read leaves the session only as
+a side effect (the TS client stays connected there, and `docs/CLIENTS.md` lists no such difference); and (b)'s new
+message adds protocol where (a) removes a meaning. A design change: documented, reviewed and tested, by the rows
+EXACT-BEHIND-FILL-FIX-3, its review, STREAM-STOP-BUILD and its review (`docs/queue-2026-12-09.md`).
