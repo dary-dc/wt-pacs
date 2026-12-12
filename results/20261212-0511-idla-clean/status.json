@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-12T05:12:46Z",
+ "ended": "2026-12-12T06:00:38Z",
+ "commit": "94be4a33c2abbda4a597a45b28c1da88229d44b6",
+ "script": "idle-deploys.sh",
+ "timed_out": false
+}
