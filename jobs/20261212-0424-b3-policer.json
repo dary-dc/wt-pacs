@@ -1,0 +1,1 @@
+{"commit": "bca00715534d48284091454ef7bf8826ae31b059", "script": "arms.sh", "args": ["slot_s=150", "blocks=4", "stats", "profile=policer-10", "B", "R:congestion=cubic-restart", "C:congestion=cubic-classify", "AR:bbr-delivery-rate"], "timeout_s": 3600}
