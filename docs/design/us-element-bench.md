@@ -36,7 +36,7 @@ What each cell should show, before any row (**theory**, from the arms' code and 
    software AV1 headless either way). U's bytes come through the network service over HTTP/3, E's and O's over WebTransport in
    the same service. E holds the clip twice (the `MediaSource` buffer and our window); U only in the video's buffer.
 
-**Checked by intervention before a cell counts** (the owner's rule, `docs/lines/coordination.md` §How the coordinator works):
+**Checked by intervention before a cell counts** (the owner's rule, `claude/work-ledger:docs/lines/coordination.md` §How the coordinator works):
 
 * **T1** U's clip requests are HTTP/3: every `clip.mp4` line of nginx's log for the run reads `HTTP/3.0`.
 * **T2** the shaping is on the wire: a shaped fixture's fill takes at least its bytes over the rate (O and E: the view's bytes;
@@ -93,7 +93,7 @@ the harness still lacks before the sitting can run (**owed**, not built here):
   its row (`lab/element/paths/README.md` §The phone).
 * **Every process, the codec service included.** On Android the video element decodes through the platform's codecs, in the
   codec service (`media.swcodec`, or `media.hwcodec` for the hardware AV1 decoder), outside Chrome's processes (**theory**; the
-  pattern `media\.(?:sw|hw)?codec` of `lab/devices/hwclip.py` on `claude/element-codec-cpu`, fixed by ELEMENT-CODEC-CPU). So the
+  pattern `media\.(?:sw|hw)?codec` of `claude/element-codec-cpu:lab/devices/hwclip.py`, fixed by ELEMENT-CODEC-CPU). So the
   phone's E and U decode cost is not in DevTools' process list: CPU per thread from `/proc/<pid>/task/*/stat` and PSS from
   `dumpsys meminfo <pid>` over `adb`, Chrome's processes and the codec service's, as `hwclip.py`'s device readers do. Nothing
   measured here says what the element costs on a phone.
