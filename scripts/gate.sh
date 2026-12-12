@@ -90,6 +90,13 @@ fi
 step "deploy: every module the web image's files name is in it"
 run 1 sh deploy/web-files_test.sh
 
+step "deploy: TCP keeps its window through a silence in every container with its own network, none on the host's"
+if docker compose version >/dev/null 2>&1; then
+  run 1 sh deploy/compose_test.sh
+else
+  skip "the compose files' sysctl check (docker compose)"
+fi
+
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 
