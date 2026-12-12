@@ -1,0 +1,18 @@
+{
+ "burst1-40 K1 W\u00f7H": "not decided",
+ "burst1-40 K1 W\u00f7S": "not decided",
+ "burst1-40 K2 last W\u00f7H": "not decided",
+ "burst1-40 K2 last W\u00f7S": "not decided",
+ "policer-10 K1 W\u00f7H": "not decided",
+ "policer-10 K1 W\u00f7S": "not decided"
+}
+run 1 burst1-40 K1 W÷S: +0.192 [+0.062, +0.489] n 11 not decided
+run 1 burst1-40 K1 W÷H: +0.424 [+0.036, +0.667] n 10 not decided
+run 1 burst1-40 K2 last W÷S: +0.048 [-0.055, +0.273] n 11 not decided
+run 1 burst1-40 K2 last W÷H: +0.297 [+0.060, +0.526] n 11 not decided
+run 1 policer-10 K1 W÷S: +6.797 [+6.797, +6.797] n 1 W worse
+run 1 policer-10 K1 W÷H: +17.350 [+16.648, +18.053] n 2 W worse
+run 2 burst1-40 K1 W÷S: +0.164 [+0.047, +0.315] n 12 W worse
+run 2 burst1-40 K1 W÷H: +0.376 [+0.240, +0.447] n 13 W worse
+run 2 burst1-40 K2 last W÷S: +0.146 [-0.319, +0.293] n 14 not decided
+run 2 burst1-40 K2 last W÷H: +0.226 [-0.025, +0.356] n 14 not decided
