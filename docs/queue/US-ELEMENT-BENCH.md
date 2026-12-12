@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 16:10 UTC
-heartbeat: 2026-12-12 16:27 UTC
+heartbeat: 2026-12-12 16:38 UTC
 by: GV9Aa7u8
 outputs: claude/us-element-bench (9a2bfe24e the rule; harness lab/element/paths/bench.mjs, bench-read.mjs, web.mjs)
 
 ## Resume
+
+2026-12-12 16:38 UTC: the measured run started 16:27 (2 rounds, O E U, uscine_crc1, uscine_crc2, ustrus_1, 2 Mbit/s), rows to lab/element/paths/rows/bench-2026-12-12.jsonl in /home/user/rel (pushed when done). §5 the phone protocol pushed.
 
 2026-12-12 16:27 UTC: harness smoke-tested on uscine_crc1 (rows in the session only). Found: E never shows a far frame sought during the load (the video clamps currentTime at the buffered end, then never re-seeks); U fetches a small clip whole in one 206 before frame 0. url.mjs passes on web.mjs (and its mutant). usb_cine_long archive download cut twice by the proxy (resuming). Next: the full run, 2 rounds, uscine_crc1, uscine_crc2, ustrus_1 (+ usb_cine_long if fetched), --rate 2mbit; rows to lab/element/paths/rows/bench-2026-12-12.jsonl. Commands: README of the branch, docs/design/us-element-bench.md §3; REGISTRY=mirror.gcr.io/library; dockerd started by hand.
 2026-12-12 16:14 UTC: the rule committed (docs/design/us-element-bench.md at 9a2bfe24e). Building in /home/user/rel: ingest tools (meson pip-installed), series-server, WASM, series.sh for uscine_crc1, uscine_crc2, ustrus_1, usb_cine_long. Next: lab/element/paths/web.mjs (nginx factored from url.mjs), bench.mjs, bench-read.mjs; run 2 rounds; tbf on lo for the shaped tab.
