@@ -85,6 +85,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
+* **TCP-IDLE-ADOPT** (2026-12-12): `tcp_slow_start_after_idle` 0 in `deploy/compose.yml`, on `claude/tcp-idle-adopt`;
+  its confirming run (clean and `loss1-40`) waits for the lab host. Rule: [`../transport/evidence/tcp-restart-after-idle.md`](../transport/evidence/tcp-restart-after-idle.md) §2.
+
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
