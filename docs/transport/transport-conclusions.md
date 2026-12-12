@@ -2862,6 +2862,53 @@ Ranked for the target. *By report* marks a claim from specifications and public 
 11. **Stream shape under BBR**: the browser run under loss (§2, queue row HOL1) ran Cubic only
     ([`../adr/stream-shape.md`](../adr/stream-shape.md)).
 12. **WebKit**: every browser number here is Chromium ([`../CLIENTS.md`](../CLIENTS.md) §On WebKit).
+13. **A load that crawls for ten minutes without closing** (*dated 2026-12-12*, queue row SLOW-LOAD-CAUSE; the reading:
+    `claude/work-ledger:docs/queue/SLOW-LOAD-CAUSE/read.py` and `read.txt`). In HOST-OUTAGE-LONG's run 2 (2026-12-11, one
+    GitHub-hosted runner in westus3, headless Chromium, `jump.mjs` cell O at `22f54af48`, 15 frames of `dbts_b1`; the lab host
+    at `claude/release-v0` `621caeaa5`, so **`cubic-restart`**, BBR not yet the default; the host's path about 53 Mbit/s),
+    2 of 148 visits with no cut active never ended: rounds 98 and 151, killed by the harness at 600 s.
+    * *Measured* (the server's path rows, sessions 279 and 334): a steady crawl from the first row to the client's death. Each
+      minute: 32–41 kB/s, 6.0–7.9 % of packets lost, the window 3.7–16.8 kB, RTT 159–200 ms against a 159 ms floor. Over the
+      whole session 6.9 % lost, 923 and 946 congestion events (5.8 and 6.0 % of packets), median window 7.7 and 7.6 kB, no
+      black hole, MTU 1 452. Already in the first second: 5 of 57 and 6 of 40 packets lost. The 129 sessions of the same jobs
+      that sent over 30 MB carried 33–43 MB each with a median window of 1.9 MB, at 0.2–24 % loss, over the same RTT. The visit before
+      each crawl and the visit after it were normal (session 280 sent 18.7 MB in its first 4.6 s), and the runner counted no
+      socket-buffer drop (`rcvbuf_errors=0 0`).
+    * **What holds the session at a crawl** (*derived*): Cubic's response to the loss. RFC 9438 §4.3 quotes [FHP00]: "the
+      average congestion window size of AIMD(α, β)" is √(α(1+β) / (2(1−β)p)), and Cubic's Reno-friendly region matches Reno's
+      AIMD(1, 0.5), so the window is √(1.5/p) packets, p being "the packet loss rate". At the measured 6.9 % that is 4.7
+      packets, 6.8 kB, or 40 kB/s at 171 ms. At the loss-event rate, 5.8 %, it is 5.1 packets, 7.4 kB, or 43 kB/s. The
+      measured values are a 7.6–7.7 kB median window and 37 kB/s.
+    * **Why nothing closed it** (code reading at `621caeaa5`, *theory*): the client re-dials only after silence. `watch()` in
+      `client/transport/downloader.js` treats "No byte for `quietMs` while frames are owed" (3 s) as a dead path, and "A frame
+      slower than the wait still moves bytes". At 37 kB/s a byte arrives every few tens of milliseconds. QUIC's idle timer
+      likewise never fires while packets flow. Each session closed 30.0 s after the harness killed the browser, which matches
+      quinn-proto 0.11.19's default (`max_idle_timeout: Some(VarInt(30_000))`, "30 second default recommended by RFC 9308 §
+      3.2"). Whether wtransport keeps that default was not read.
+    * **Candidates the rows exclude**: flow-control credit (a sender held back by credit keeps its window; these windows were
+      cut 923 and 946 times); the flow's own queue (the RTT stayed within 41 ms of its floor at 0.3 Mbit/s); the runner's socket
+      buffer (zero drops); a cut left on the host (`egress-profile clear` deletes the root qdisc, `profile.csv` reads
+      `cleared`, and the next session ran at full speed).
+    * **What the rows cannot tell**: where the steady ~7 % comes from. Two candidates fit and neither is tested. (a) A load
+      balancer on the path that hashes the 5-tuple onto one lossy member. RFC 2992 §1: "performing a hash (e.g., CRC16) over
+      the packet header fields that identify a flow", so one source port keeps its path while the next visit's port does not.
+      (b) Spurious losses from reordering on that one flow. RFC 9002 declares a packet lost "kPacketThreshold packets before an
+      acknowledged packet" (3), or after 9/8 of an RTT. The rows count losses, not duplicates arriving. Both crawls began in the
+      settle phase of a 300 s cut (319 s and 182 s after the link returned). Run 1's two such phases had none, and two events
+      cannot separate this from chance.
+    * **Whether it happened before**: no other host job's server rows hold a session with a median window under 30 kB for over
+      30 s (16 jobs, about 350 sessions, 12-09 to 12-12, BBR-HOST-THREE's five profiles included). HOST-OUTAGE-LONG run 1:
+      0 of 167; HOST-OUTAGE's uncut reference: 0 of 389. H2-ARM-RUN and H2-ARM-EXT have no clean-profile visit slower than 10×
+      its cell's median in 6 069 rows; their outliers are all under netem loss of 1 and 3 %. TCP-IDLE-ADOPT's and
+      TCP-IDLE-CHECK's rows hold no error.
+    * **Proposed check** (not run): about 300 uncut cell-O visits against the current release (BBR, the default since
+      RANKED-ADOPT). Each visit records its UDP source port and the browser's QUIC counters (duplicates received). When a
+      visit's rate stays under a tenth of the median for 30 s, the harness opens a second session from the same runner at once,
+      runs a 30 s capture of that 5-tuple on the host, and takes the host's qdisc and `nstat` drop counters. A crawl the second
+      session does not share, with packets leaving the host, points at (a); duplicates at the client point at (b). *Prediction*
+      (theory, §1 "random loss → BBR"): BBR does not cut on loss alone, so the same 7 % flow should fill rather than crawl. A
+      client rule that re-dials a session whose bytes still flow but far below its peers would escape (a) but not (b). That is
+      a floated idea, owed a comparison, not a build.
 
 **Closed — reopen only on new evidence.** A payload above 1 472 bytes for browsers (§5). 0-RTT and
 TLS resumption: a browser never resumed a WebTransport session in 216 dials, and the draft forbids
