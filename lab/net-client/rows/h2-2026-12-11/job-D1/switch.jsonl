@@ -1,0 +1,4 @@
+{"segment": 0, "profile": "policer-10", "block": 0, "kind": "cubic", "start": 1797033026465, "end": 1797033726465, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "policer-10", "block": 1, "kind": "bbr", "start": 1797033731861, "end": 1797034431861, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "policer-10", "block": 2, "kind": "bbr", "start": 1797034437706, "end": 1797035137706, "w": ["[--bind <addr> --websocket --congestion bbr]"], "available": "reno cubic bbr"}
+{"segment": 0, "profile": "policer-10", "block": 3, "kind": "cubic", "start": 1797035143092, "end": 1797035843147, "w": ["[--bind <addr> --websocket --congestion cubic-restart]"], "available": "reno cubic bbr"}
