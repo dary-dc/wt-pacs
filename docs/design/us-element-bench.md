@@ -111,3 +111,81 @@ sudo -E node lab/element/paths/bench.mjs "$SERIES" "$ROWS/bench-phone.jsonl" --p
 node lab/element/paths/bench-read.mjs "$ROWS/bench-phone.jsonl" > "$ROWS/bench-phone-read.tsv"
 adb forward --remove tcp:9222
 ```
+
+## 4. Measured (2026-12-12, headless)
+
+**Fixtures and limits.** Four public clips (`lab/av1/data.json`), each its view at Q 8 G 8, 8-bit 4:2:0, and its exact HTJ2K
+series: `uscine_crc1` (21 frames, 552 × 421, 32.9 fps, 290 kB), `uscine_crc2` (25 frames, 346 kB), `ustrus_1` (280 frames,
+10 fps, 5.6 MB), `usb_cine_long` (§4.3). One cloud container, 4 vCPU, 15 GB; Chromium 158 headless shell, software decode
+everywhere, SwiftShader for GL, P 16.7 ms; the page, nginx (1.29-alpine at the image's digest) and the pair on loopback; the
+shaped tab behind a 2 Mbit/s token bucket with no delay and no loss. Two rounds, each arm twice a round mirrored: four runs an
+arm a set, 36 fixtures, no run lost. Rows `lab/element/paths/rows/bench-2026-12-12.jsonl`, read by `bench-read.mjs`. Nothing
+here is about a phone, a hardware decoder, a real link's delay or loss, or another browser.
+
+**The interventions** (§1). T1 held on every U row (every clip request `HTTP/3.0`). T2 held on every row (no fill faster than
+its bytes at 2 Mbit/s). T3 failed on U for the two small clips: the browser fetched each whole in one 206 response, and frame 0
+was shown only once all of it was buffered, so no far seek happened *during* a load; the far-seek cell claims nothing for U
+there. On `ustrus_1` T3 held (two or three ranges). **The exact frame** ended `lossless` (the product's digest check) on 36 of 36
+rows. **The host** never saturated: the busiest cell used 2.7 of 4 cores (O's load of `ustrus_1`).
+
+### 4.1 The cells (medians of four runs; the call by §2 against O)
+
+| set | cell | O | E | U |
+| --- | --- | --- | --- | --- |
+| uscine_crc1 | first frame, loopback | 228 ms | 158 ms, better | 153 ms, better |
+| | first frame, 2 Mbit/s | 1579 ms | 897 ms, better | 1434 ms, better |
+| | far seek during the load | 2535 ms | **never shown** (4 of 4), worse | – (T3) |
+| | step forward / back, median | 16 / 16 ms | 34 / 33 ms, worse / ties | 33 / 33 ms, ties / ties |
+| | step forward / back, p90 | 17 / 25 ms | 50 / 50 ms, worse | 49 / 50 ms, worse |
+| | scroll: steps seen, settle | 100 %, 6 ms | 100 %, 21 ms, ties | 100 %, 19 ms, ties |
+| | on time, loops 2+ (low–high) | 100 % | 88–100 % | 85–100 % |
+| | CPU s: load, play, steps, scroll | 0.94, 1.66, 0.78, 1.08 | 0.65, 1.03, 2.38, 3.09 | 0.60, 1.06, 2.55, 3.35 |
+| | PSS at play's end | 324 MB | 280 MB, better | 283 MB, better |
+| uscine_crc2 | first frame, loopback / 2 Mbit/s | 268 / 1624 ms | 161 / 813 ms | 145 / 1678 ms |
+| | far seek during the load | 457 ms | **never shown** (4 of 4) | – (T3) |
+| | step forward / back, median | 16 / 16 ms | 34 / 33 ms | 33 / 33 ms |
+| | CPU s: play, steps, scroll | 1.83, 0.86, 1.18 | 1.21, 2.71, 3.54 | 1.26, 3.30, 3.90 |
+| ustrus_1 | first frame, loopback | 246 ms | 142 ms, ties | 158 ms, ties |
+| | first frame, 2 Mbit/s | 1422 ms | 362 ms, better | **19 578 ms**, worse |
+| | far seek during the load | 12 292 ms | **never shown** (4 of 4) | **never shown** (4 of 4) |
+| | fill, 2 Mbit/s | 38.5 s | 27.0 s | not whole in 90 s (4 of 4) |
+| | step forward / back, median | 16 / 16 ms | 50 / 24 ms, worse / ties | 33 / 32 ms, worse / ties |
+| | scroll: steps seen | 100 % | 94 %, worse | 98 %, ties |
+| | stalls, loops 2+ | 0 | 0.5, worse | 0 |
+| | CPU s: load, play, steps, scroll | 2.52, 21, 2.20, 12 | 0.81, 14, 7.79, 41 | 2.10, 14, 9.08, 52 |
+| | PSS at load's end | 477 MB | 308 MB, better | 316 MB, better |
+| | bytes on the shaped link | 9.4 MB | 6.6 MB | 13.0 MB |
+
+Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/rows/bench-2026-12-12.jsonl`.
+
+### 4.2 What the numbers say
+
+* **A far seek during the load never lands under E** (12 of 12 rows, three clips). Probed on `uscine_crc1` at 2 Mbit/s
+  (**measured**): asked for frame 20 with 10 of 21 frames appended, the video's `currentTime` stopped at 0.243 s, the end of what
+  was buffered; when the rest arrived (buffered to 0.638 s) the video never sought again, and the canvas kept frame 0 while the
+  slice number said 21. The seek clamps: "If the new playback position is later than the end of the media resource, then let it
+  be the end of the media resource instead" (**source**, the HTML Standard, *Seeking*); a `MediaSource` whose duration is never
+  set ends where its last append ends (**theory**: Media Source Extensions' duration change on append). A product defect of
+  `?play=element` (dev images only), not of the bench: the fix is the `MediaSource`'s duration set to the clip's length at
+  `sourceopen`, or the seek repeated once its frame is appended (**theory**, not built here).
+* **U waits for most of a large clip before its first frame on a slow link**: 18.5–19.6 s for `ustrus_1`'s 5.6 MB at 2 Mbit/s,
+  about 4.7–4.9 MB moved first (**derived**), with 165–185 of 280 frames buffered when frame 0 was shown; its far seek never
+  landed in 20 s and the clip was never buffered whole in 90 s. nginx logged, beside the ~5.4 MB range, a 79 869 B one, and the
+  shaped tab moved 13.0 MB against the clip's 5.6. Cause **not determined**; the reading (**theory**) is a second range the
+  player asks (near the file's end) queued behind the first range's bytes on the one link. On the two small clips U's whole file
+  came in one response first, so its first frame there is the clip's transfer time (1.4–1.7 s).
+* **Paused moves cost the element one to three periods more**: a step is a seek, a decode from the group's key frame and a canvas
+  copy, 33–50 ms median against O's 16 ms (one period), p90 33–66 ms against 17–25. Scroll search at 25 slices/s still keeps up
+  on the small clips; on `ustrus_1` E misses 6 % of the steps.
+* **CPU moves, it does not shrink**: the element arms spend less while loading and playing (O decodes every frame once during the
+  fill and paints each frame through GL; the video composites), 31–38 % less playing and 17–68 % less loading; but three to four times more on paused steps and
+  scroll search, all of it in the renderer and GPU processes (each seek decodes from a key frame: 5.8–7.1 renderer CPU s against
+  1.1 on `ustrus_1`'s steps). Their memory is lower after loading and playing, 40–170 MB less PSS, every process counted;
+  after scrolling the small clips it is level or up to 25 MB higher.
+* **E is the fastest first frame on a slow link** (medians 0.36–0.90 s against O's 1.4–1.6 s); O's shaped tab also moved more bytes than
+  E's on the same view (9.4 MB against 6.6 on `ustrus_1`), not decomposed here.
+
+**By §2's rule neither element arm replaces the baseline**: each is better on load and playback cost and memory, E on the first
+frame over a slow link; each is worse on paused steps (p90 everywhere), on the CPU of stepping and scrolling, and on the far seek
+during the load (E never lands it; U never on the large clip). The baseline stays the product's path; E's far seek is a defect to
+fix whatever is decided.

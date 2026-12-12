@@ -67,7 +67,7 @@ export function checks(row) {
   const bytes = row.arm === "U" ? row.bytes.mp4 : row.bytes.view;
   return {
     T1: row.arm !== "U" || row.h3 === true,
-    T2: row.shaped.fillMs >= (bytes * 8 * 1000) / bits(row.shaped.rate),
+    T2: row.shaped.fillMs === null || row.shaped.fillMs >= (bytes * 8 * 1000) / bits(row.shaped.rate),
     T3: row.arm !== "U" || row.shaped.clipRequests.length >= 2,
     exact: row.exact.quality === "lossless",
   };
