@@ -383,7 +383,8 @@ runners (4 vCPU, software GL, a region GitHub picks); never a phone, a radio, Fi
 
 **Ran**: W the release's tip `28de81a82` in host mode (job `20261212-1309-sxc-deploy`, server image `b20f90910`; its default
 `bbr`, 240 000 B initial window, ranked streams, by the source at that commit: `tuning.rs`'s `the_default_controller_is_bbr`;
-the server's `describe()` line itself was not read, check (i) is by the source and the deployed commit only); S by `h3.sh` at
+the server's `describe()` line itself was not read; S's job printed W's command as `--bind <addr> --websocket`, no
+`--congestion` or window flag, so check (i) is by the source, the deployed commit and that command); S by `h3.sh` at
 `8840604d9` (job `-1311-sxc-s`, nginx as §What ran); cells C0, C1, C2, 17 rounds, round 0 dropped; run 1 AWS us-east-1 (TCP
 connect 113-114 ms, `rmem_max` 4 MiB, net-check 48978323325), run 2 Azure westus2 (180-196 ms, `rmem_max` 1 MiB,
 48979667161); Chromium 141.0.7390.37; 170 checks a run, **none void**, no `RcvbufErrors` rise. Rows
