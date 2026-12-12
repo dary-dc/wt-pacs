@@ -1,0 +1,10 @@
+blocks dropped for a read-back: 0; rounds kept: at 0 10, at 1 14; outside a kept block: 7
+C2a   WW placebo  E  -23.4% [ -73.7%,  +48.6%]  m 73.7%  A/A at 0 [-59.9%, +62.1%]  at 1 [-12.0%, +152.3%]
+C2a   WS n 10/14  E  -58.0% [ -75.4%,  -42.8%] not decided  WS÷W at 0 +66.8% [-2.8%, +115.1%] not decided  at 1 +297.6% [+242.7%, +314.8%] worse  -> not decided at 0
+C2a   H2 n 10/14  E  -26.1% [ -63.7%,   -7.4%] no change    H2÷W at 0 +231.6% [+63.9%, +299.6%] worse  at 1 +348.6% [+311.5%, +360.9%] worse  -> not decided (floor 74% not under the predicted 25%)
+C2a5  WW placebo  E  -34.8% [ -77.5%,  +10.0%]  m 77.5%  A/A at 0 [-52.7%, +32.5%]  at 1 [-9.7%, +159.1%]
+C2a5  WS n 10/14  E  -75.2% [ -79.0%,  -60.0%] not decided  WS÷W at 0 +58.4% [+31.0%, +146.6%] not decided  at 1 +539.9% [+419.6%, +550.5%] worse  -> not decided at 0
+C2a5  H2 n 10/14  E  -36.0% [ -50.0%,   +1.8%] no change    H2÷W at 0 +331.1% [+222.2%, +584.3%] worse  at 1 +573.3% [+454.3%, +595.0%] worse  -> not decided (floor 77% not under the predicted 45%)
+C2r   WW placebo  E   -0.4% [  -4.8%,   +3.5%]  m  4.8%  A/A at 0 [-3.0%, +5.3%]  at 1 [-0.9%, +3.0%]
+C2r   WS n 10/14  E   +7.8% [  +0.8%,  +40.4%] not decided  WS÷W at 0 +9.7% [+4.8%, +45.0%] not decided  at 1 +1.8% [-0.2%, +6.7%] not decided  -> the control: a fill, no idle before its ask
+C2r   H2 n 10/14  E   +2.0% [ -10.3%,   +6.5%] not decided  H2÷W at 0 +3.5% [-2.2%, +7.4%] not decided  at 1 +1.5% [-0.9%, +13.3%] not decided  -> the control: a fill, no idle before its ask
