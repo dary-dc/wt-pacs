@@ -2,10 +2,10 @@ state: done
 started: 2026-12-12 02:08 UTC
 heartbeat: 2026-12-12 02:15 UTC
 by: B2UVMKoj
-outputs: claude/h2-arm-build 623ed69c6 (h2_read.py: the 90 s void, the void share; three tests), 5f935eb24 (read-policer-10.json, read-policer-10-w.txt), 991d3dfbd (evidence/h3-fetch.md §The extension, docs/lines/transport.md, corrected in place); claude/work-ledger docs/queue/H2-ARM-RUN/w_ratios.py (the void share on W ÷ S, W ÷ H), docs/queue/H2-ARM-EXT.md (Result corrected in place); nothing run against the host, nothing merged, no PR (none named)
+outputs: claude/h2-arm-build 0c167e440 (the corrections' date), 623ed69c6 (h2_read.py: the 90 s void, the void share; three tests), 5f935eb24 (read-policer-10.json, read-policer-10-w.txt), 991d3dfbd (evidence/h3-fetch.md §The extension, docs/lines/transport.md, corrected in place); claude/work-ledger docs/queue/H2-ARM-RUN/w_ratios.py (the void share on W ÷ S, W ÷ H), docs/queue/H2-ARM-EXT.md (Result corrected in place); nothing run against the host, nothing merged, no PR (none named)
 ## Resume
 2026-12-12 02:15 UTC: **done.** Nothing to resume. Next: H2-ARM-EXT-FIX-REVIEW.
-2026-12-12 02:20 UTC: evidence and line doc corrected (991d3dfbd). Next: H2-ARM-EXT.md's Result, done.
+2026-12-12 02:14 UTC: evidence and line doc corrected (991d3dfbd; dated at 02:14 by 0c167e440). Next: H2-ARM-EXT.md's Result, done.
 2026-12-12 02:13 UTC: B1 code 623ed69c6; policer-10 read again 5f935eb24; w_ratios.py with the void share. Next: the docs.
 2026-12-12 02:08 UTC: claimed (two minutes before the row's not-before of 02:10; its inputs were done at 02:07).
 ## Result
