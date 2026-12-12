@@ -23,6 +23,9 @@ WINDOW_FLOOR = 2.6e6  # bytes: twice 40 Mbit/s × 0.26 s, §8.1.1 SC6
 SSTHRESH_VOIDS = ("K0", "K1", "K2 last", "K2 stall")
 WINDOW_VOIDS = ("K1", "K2 last", "K2 stall", "K3", "K3 frame 0")
 DROP_SHARE = {"loss1-40": (0.005, 0.02), "burst1-40": (0.005, 0.02), "loss3-40": (0.02, 0.045)}
+VOID_MS = 90_000  # §8.1.1: "A check past 90 s is void"
+VOID_SHARE = 1 / 8  # §8.1: "an arm with more than 2 of 16 rounds void has no verdict"
+NO_VERDICT = "no verdict (void share)"
 
 
 def verdict(lo, hi, m, who):
@@ -78,13 +81,26 @@ def drop_share(qdisc):
 
 
 def values(rows, cell, arm, key, field, kinds):
-    """{round: reading, or None when void} of one arm in blocks of `kinds`."""
+    """{round: reading, or None when void} of one arm in blocks of `kinds`; a round without the reading is left out."""
     got = {}
     for r in rows:
         if r["cell"] == cell and r["arm"] == arm and r["kind"] in kinds:
             reading = r.get(key) or {}
-            got[r["round"]] = None if "void" in reading or "void" in r else reading.get(field)
+            if "void" in reading or "void" in r or reading.get("ms", 0) > VOID_MS:
+                got[r["round"]] = None
+            elif reading.get(field) is not None:
+                got[r["round"]] = reading[field]
     return got
+
+
+def too_void(rows, cell, arms, key, field, kinds):
+    """Whether any of `arms` has more than VOID_SHARE of its rounds void in the blocks of any one of `kinds`."""
+    for arm in arms:
+        for kind in kinds:
+            got = values(rows, cell, arm, key, field, (kind,))
+            if sum(v is None for v in got.values()) > VOID_SHARE * len(got):
+                return True
+    return False
 
 
 def across(x, base, seed=1):
@@ -249,7 +265,8 @@ def readings(rows, voids):
             out[f"{name} H÷S"] = {"verdict": "void (SC1 or SC6)"}
         elif ratios:
             med, lo, hi = interval(ratios)
-            out[f"{name} H÷S"] = {"n": len(ratios), "median": med, "lo": lo, "hi": hi, "verdict": verdict(lo, hi, m, "H")}
+            said = NO_VERDICT if too_void(rows, cell, ("H", "S"), key, field, ("cubic",)) else verdict(lo, hi, m, "H")
+            out[f"{name} H÷S"] = {"n": len(ratios), "median": med, "lo": lo, "hi": hi, "verdict": said}
         s_aa = own_across(rows, cell, "S", key, field, "bbr")
         if s_aa:
             out[f"{name} S bbr÷cubic (A/A)"] = {"median": s_aa[0], "lo": s_aa[1], "hi": s_aa[2]}
@@ -259,11 +276,15 @@ def readings(rows, voids):
             r = across(over_s(rows, cell, arm, key, field, ("bbr",)), over_s(rows, cell, arm, key, field, ("cubic",)))
             if r:
                 out[f"{name} {arm} bbr÷cubic"] = judged(r, s_aa, f"{arm} bbr")
+                if too_void(rows, cell, (arm, "S"), key, field, ("bbr", "cubic")):
+                    out[f"{name} {arm} bbr÷cubic"]["verdict"] = NO_VERDICT
         w_aa = own_across(rows, cell, "W", key, field, "stock")
         stock = across(paired(values(rows, cell, "S", key, field, ("stock",)), values(rows, cell, "W", key, field, ("stock",))),
                        paired(values(rows, cell, "S", key, field, ("cubic",)), values(rows, cell, "W", key, field, ("cubic",))))
         if stock:
             out[f"{name} S-stock÷S"] = judged(stock, w_aa, "S-stock")
+            if too_void(rows, cell, ("S", "W"), key, field, ("stock", "cubic")):
+                out[f"{name} S-stock÷S"]["verdict"] = NO_VERDICT
     return out
 
 

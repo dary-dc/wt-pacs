@@ -201,6 +201,56 @@ def test_sc1_an_h_request_off_tls13_voids_every_h_reading():
     assert all(v["verdict"].startswith("void") for k, v in out["segments"]["clean-40"]["readings"].items() if k.endswith("H÷S"))
 
 
+def read_with(change, profiles=("clean-40", "loss3-40")):
+    """One run whose rows `change` edits in place before they are read."""
+    b = blocks(profiles)
+    row_list = rows(b)
+    change(row_list, b)
+    return h2_read.read_run(job(b), lines(row_list, SETTINGS), 1000)["segments"]["clean-40"]["readings"]
+
+
+def first(row_list, b, cell, arm, kind):
+    """The first row of `cell` and `arm` in a clean-40 block of `kind`."""
+    spans = [(x["start"], x["end"]) for x in b if x["profile"] == "clean-40" and x["kind"] == kind]
+    return next(r for r in row_list if r["cell"] == cell and r["arm"] == arm and any(s <= r["t0"] < e for s, e in spans))
+
+
+def test_a_check_past_90_s_is_void_and_one_at_90_s_is_not():
+    """§8.1.1: a check past 90 s is void, its every field (K2's stall with its last); at 90 000 ms it is read."""
+    got = [{"round": 1, "cell": "K2", "arm": "W", "kind": "cubic", "K2": {"ms": 90_000.0}},
+           {"round": 2, "cell": "K2", "arm": "W", "kind": "cubic", "K2": {"ms": 90_001.0, "stallMs": 5.0}},
+           {"round": 3, "cell": "K2", "arm": "W", "kind": "cubic", "K2": {"ms": 1_000.0, "stallMs": 5.0}}]
+    assert h2_read.values(got, "K2", "W", "K2", "ms", ("cubic",)) == {1: 90_000.0, 2: None, 3: 1_000.0}
+    assert h2_read.values(got, "K2", "W", "K2", "stallMs", ("cubic",)) == {2: None, 3: 5.0}
+
+
+def test_more_than_an_eighth_of_an_arms_rounds_void_leaves_no_verdict():
+    """§8.1: 2 of 16 rounds void keeps the verdict, 3 of 16 has none; a round without the reading is not a void."""
+    def arm(void):
+        return [{"round": i, "cell": "K1", "arm": "H", "kind": "cubic", **({"void": "x"} if i < void else {"K1": {"ms": 1.0}})}
+                for i in range(16)] + [{"round": 99, "cell": "K1", "arm": "H", "kind": "cubic", "K2": {"ms": 1.0}}]
+    assert not h2_read.too_void(arm(2), "K1", ("H",), "K1", "ms", ("cubic",))
+    assert h2_read.too_void(arm(3), "K1", ("H",), "K1", "ms", ("cubic",))
+
+
+def test_void_share_takes_the_verdict_of_every_reading_the_arm_enters_and_no_other():
+    """One of S's four K1 checks in clean-40's cubic blocks past 90 s: K1 H ÷ S and every K1 bbr ÷ cubic (each ÷ S) have no
+    verdict, nor S-stock ÷ S, K2's keep theirs; one of W's in a bbr block void: K1 W bbr ÷ cubic has none, K1 H bbr ÷ cubic keeps its own."""
+    def slow_s(row_list, b):
+        first(row_list, b, "K1", "S", "cubic")["K1"]["ms"] = 95_000.0
+    r = read_with(slow_s)
+    assert r["K1 H÷S"]["verdict"] == r["K1 H bbr÷cubic"]["verdict"] == r["K1 W bbr÷cubic"]["verdict"] == h2_read.NO_VERDICT
+    assert r["K1 S-stock÷S"]["verdict"] == h2_read.NO_VERDICT
+    assert r["K2 last H÷S"]["verdict"] == "H worse"
+
+    def void_w(row_list, b):
+        first(row_list, b, "K1", "W", "bbr")["void"] = "FrameTimeoutError: no byte for 15000 ms"
+    r = read_with(void_w)
+    assert r["K1 W bbr÷cubic"]["verdict"] == h2_read.NO_VERDICT
+    assert r["K1 H bbr÷cubic"]["verdict"] != h2_read.NO_VERDICT and r["K1 H÷S"]["verdict"] == "H worse"
+    assert read_with(lambda row_list, b: None)["K1 W bbr÷cubic"]["verdict"] == "tie"
+
+
 def test_a_verdict_holds_only_when_every_run_gives_it():
     one = run()
     two = copy.deepcopy(one)
