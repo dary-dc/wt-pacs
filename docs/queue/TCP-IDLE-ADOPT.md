@@ -1,9 +1,10 @@
-state: started
+state: done
 started: 2026-12-12 04:16 UTC
-heartbeat: 2026-12-12 07:33 UTC
+heartbeat: 2026-12-12 07:44 UTC
 by: iy58rmSf
-outputs: claude/tcp-idle-adopt 637c4dc2c (compose, test, gate, README), 524907d9a (theory and the rule, docs/transport/evidence/tcp-restart-after-idle.md); image run 48930271885; claude/tcp-idle-adopt-tools 94be4a33c (lab/host/idle-deploys.sh, from 8840604d9); docs/queue/TCP-IDLE-ADOPT/adopt_read.py; draft PR 522 into claude/release-v0
+outputs: claude/tcp-idle-adopt 637c4dc2c (the setting, test, gate step), 524907d9a (theory and rule), 87cc3a58e (the setting reverted by the rule), 0e4f11868 (results, design.md, line doc); draft PR 522 into claude/release-v0; claude/tcp-idle-adopt-tools 94be4a33c (lab/host/idle-deploys.sh); docs/queue/TCP-IDLE-ADOPT/ (adopt_read.py, clean-*, clean2-*, loss1-*); lab-host jobs 20261212-0510-idla-deploy, -0511-idla-clean, -0601-idla-clean2, -0650-idla-loss1, -0734-idla-back; net-check 48935108965, 48939524550, 48943960133
 ## Resume
+2026-12-12 07:44 UTC: done. HOST-LOCK freed 07:35, the host at 621caeaa5 host stats as found. Gate --quick green on 0e4f11868 (24 skips by name: the dependency audit, ingest builds, GL, nginx, the decoders' rebuild). Nothing to resume.
 2026-12-12 06:53 UTC: loss run 1: ask 5891918ef, net-check 48943960133 (cancel it when the job's results land). **If this session dies**: as the 06:01 line, with loss1-rows.txt and loss1-switch.log.
 2026-12-12 06:50 UTC: clean run 2 done: job -0601-idla-clean2 exit 0 (all 9 blocks held), net-check 48939524550 (Azure westus3), 128 checks, 6 void at switches; clean2-*.txt here. Firm check passes (H2 C2a5 no change); WS C2a5 E −75.2 % [−79.0, −60.0] against m 77.5 % (WW÷W's own E [−77.5, +10.0]): not decided, so by the adoption rule the line comes out and the trade-off goes to the owner. Loss cell started: job 20261212-0650-idla-loss1 (600 s x 4, loss1-40); ask next; a second loss job after it; then the deploy back (621caeaa5 host stats) and HOST-LOCK freed.
 2026-12-12 06:03 UTC: clean run 2: job 20261212-0601-idla-clean2, ask 2b37d6cdf, net-check 48939524550.
@@ -15,3 +16,30 @@ outputs: claude/tcp-idle-adopt 637c4dc2c (compose, test, gate, README), 524907d9
 2026-12-12 04:21 UTC: the change and the rule pushed (claude/tcp-idle-adopt 524907d9a); image workflow dispatched on it (run 48930271885). Next: claude/tcp-idle-adopt-tools from 8840604d9 with lab/host/idle-deploys.sh (h3.py's nginx + the two settings recreated on the host's clock, read back) and its test; adopt_read.py here; then, when HOST-LOCK is free: deploy.sh 524907d9a... published, job clean (300 s x 9), ask T2 32 rounds; then loss1-40 two jobs (600 s blocks).
 2026-12-12 04:16 UTC: claimed. Next: theory (RFC 5681 §4.1, RFC 2861 quoted) on a line branch claude/tcp-idle-adopt from claude/release-v0; the per-container sysctl in deploy/compose.yml; the rule committed before any row; the run waits for HOST-LOCK (held by BBR-HOST-THREE at the claim).
 ## Result
+
+1. **Built**: `tcp_slow_start_after_idle` 0 on server, exact and web in `deploy/compose.yml`, reset on the host-network
+   services (Docker refuses `net.*` there), `deploy/compose_test.sh` (2 mutants killed), a gate step (`637c4dc2c`). Theory and
+   rule committed before any row (`524907d9a`, `docs/transport/evidence/tcp-restart-after-idle.md` §1-2, sources verbatim).
+2. **Ran** (*measured*): deploy `524907d9a` published; `idle-deploys.sh` recreated server and web at 0/1 every block, every
+   read-back held; T2 each run. Clean 1 (Azure centralus): WS C2a5 E −62.8 % [−76.7, −58.8], m 46.2 %, lower, but the H2
+   control's E −2.9 % [−52.1, +14.2] is not "no change": void by the firm check. Clean 2 (Azure westus3): control no change;
+   WS C2a5 E −75.2 % [−79.0, −60.0] against m 77.5 % (the placebo W÷W′ moved that much): **not decided**. C2a not decided in
+   both; C2r inside its floor. WS ÷ W on C2a5: ×6.4 at 1, ×2.4 and ×1.6 at 0.
+3. **Loss cell not readable**: `loss1-40`, 36 checks in 40 min, 23 void (TCP 34 MB fills past the 180 s check, W pages
+   failing over the lossy path), 2 rounds kept. The second loss job not run: it would void the same way (*derived*).
+4. **By the adoption rule the line came out** (`87cc3a58e`); the branch carries the evidence, the PR is a draft.
+5. **Fixtures and limits**: `dbts_b1` frames 0-15 (34 277 351 B) and 40 (2 123 432 B); one GitHub-hosted runner a run
+   (4 vCPU, software GL, Azure regions named); the host 2 vCPU, ~53 Mbit/s each way, binding the fill; three runs, one
+   evening; never a phone, a radio, a path that changes while idle, Firefox or Safari.
+6. **Owner**: whether to set it (likely faster after pauses on stable links; the burst risk on a changing link unmeasured;
+   host mode needs the host's own sysctl). Worth a row: a burst-cost cell without T2's 34 MB fill (an ask-only cell under
+   `policer-10` or `loss1-40`).
+
+**For the owner, in plain words**: TCP, under the WebSocket fallback, shrinks its sending window after a silence; WebTransport
+does not. One kernel setting stops that. We put it in the deploy and switched it every five minutes while a browser asked for
+an image after 1 and 5 seconds of quiet. In both clean runs the setting cut most of the 5-second slowdown (from about 6.4
+times WebTransport's time to 1.6-2.4 times), but WebTransport timed against itself wobbled by up to 77 % on these runners, and
+the rule written before the runs needs the effect to stand clear of that wobble: it did not, so "not decided". The risk side,
+a burst into a link that got worse while idle, could not be measured (under 1 % loss the TCP fills were too slow for the
+harness). So the change is out again and the choice is yours.
+
