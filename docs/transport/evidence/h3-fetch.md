@@ -473,29 +473,59 @@ same size. So the rule stops here: no intervention ran, and no candidate is deci
 **Readings (measured,** on visits that were not slow, so they refute nothing for the host's collapse). In 14 `POL10` visits: no
 persistent congestion (C3: 0 events), no MTU black hole (C4: 0; one in a longer smoke visit before the rows, the session then at
 1 200 B), no flow-control block (C5: 0 frames), no ACK gap over 1 s (C6: 0). BBR lost 58 % of what it sent to the bucket against
-Cubic's 20 % (C1's waste, as BBR-HOST-THREE found), and still drew the first picture in 1.6 s.
+Cubic's 20 % (C1's waste, as BBR-HOST-THREE found), and still drew the first picture in 1.6 s. *Corrected 2026-12-12 (POLICER-CAUSE-FIX,
+the review's m1)*: under `SH10` the shaper's queue took Cubic's 24 % and BBR's 22 %, so Cubic's 20 % is no cost of the policer: Cubic
+loses as much to a plain queue of the same rate; BBR's excess over its 22 % is the policer's.
 
-**What the relay does not have that the host had (theory, the candidates for the difference).** The bucket shared by every flow on
-the host's egress (S, H and W ran in turn; a tail of one check's flow may empty the bucket for the next); netem as tbf's parent with
-a 1 000-packet queue and tbf's 3 kB queue (the relay drops instead); the host kernel's UDP and GSO path and its two CPUs; the runner's
-Chromium 141 (here 158) across a real path with its own jitter; and W's dial: 1.6 s under `policer-10` on the host (§The extension),
-which the relay's visits did not time. H2-ARM-EXT's 3 stalls of 15 s with `bbr` have no counterpart here.
+**What the relay does not have that the host had (theory, the candidates for the difference).** *Corrected 2026-12-12
+(POLICER-CAUSE-FIX, closing POLICER-CAUSE-REVIEW's B1): this paragraph first named tbf's 3 kB limit as a queue the relay drops
+instead of keeping; it is not a queue for our sends, it is a filter, and it leads the list.* **C7, the leading candidate**: tbf's
+`limit 3kb` is a byte cap tested against each send's whole length, and a UDP GSO send (quinn's default, `segmentation_offload: true`;
+4.9 datagrams a `sendmsg` in these visits) is one unit until the device, so every send of three or more 1 200 B datagrams is
+dropped whole, whatever the bucket holds (Linux v6.18 `net/sched/sch_tbf.c` `tbf_enqueue`: "if (qdisc_pkt_len(skb) > q->max_size)
+{ ... return qdisc_drop(skb, sch, to_free); } ret = qdisc_enqueue(skb, q->qdisc, to_free);", the child "fifo_create_dflt(sch,
+&bfifo_qdisc_ops, qopt->limit,", `sch_fifo.c` `bfifo_enqueue`: "if (likely(sch->qstats.backlog + qdisc_pkt_len(skb) <=
+READ_ONCE(sch->limit)))"). **Measured on a veth, not the host** (`claude/work-ledger:docs/queue/POLICER-CAUSE-REVIEW/tbf-gso-1212.txt`:
+Linux 6.18, that tbf as root, Python senders, the bucket full before each send, 20 trials an arm): a 24-datagram send passed 0 of
+480 datagrams, a 3-datagram send 0 of 60, a 2-datagram send 40 of 40, the same 24 sent singly 480 of 480. nginx 1.29.8 batches only
+while its queued frames fit the window's room and exceed three packets (`ngx_quic_allow_segmentation`: "if
+(qc->congestion.in_flight + bytes >= qc->congestion.window) { return 0; }", "if (bytes > len * 3) { /* require at least ~3 full
+packets to batch */ return 1; }"), else it sends one datagram a call: behind a policer, mostly single datagrams, which tbf passes
+(**theory**). The relay forwards datagram by datagram and never sees a GSO send, so it could not show C7 (`docs/rig-limits.md`:
+GSO through the relay is not admissible). The rule's amendment 2 (`lab/policer-cause/rule.md` on `claude/policer-cause` `672a1aa48`)
+adds C7 with its sources. The other differences stand as candidates: the bucket shared by every flow on the host's egress (S, H and
+W ran in turn; a tail of one check's flow may empty the bucket for the next); netem as tbf's parent with a 1 000-packet queue; the
+host kernel's other UDP paths and its two CPUs; the runner's Chromium 141 (here 158) across a real path with its own jitter; and W's
+dial: 1.6 s under `policer-10` on the host (§The extension), which the relay's visits did not time. H2-ARM-EXT's 3 stalls of 15 s
+with `bbr` have no counterpart here.
+
+*On the 41 % quoted above (§The extension; the review's m2)*: tc's counters mix units under GSO: `sent` counts segments and
+`dropped` counts whole sends (measured on the veth: 540 datagrams lost counted as 40 drops). If C7 holds, the datagrams the host's
+policer dropped were far more than 41 % of those offered (**theory**); §The extension's own text is left as written.
 
 **Fixtures and limits.** One DBT view series (`dbts_b1-q8-g8`, 50 frames, 23.2 MB; frame 0 only timed); one container, 4 CPUs,
 loopback through a userspace relay on its own CPU; Chromium 158 headless, software decode; tbf's bucket modelled, its queue not; 7
-rounds a pair; the bound is the relay's form. Never claimed: anything about the host, a carrier's policer or a phone.
+rounds a pair; the bound is the relay's form; no GSO send crosses the relay, so C7 is outside what it can test. Never claimed:
+anything about the host, a carrier's policer or a phone.
 
 **Proposed, not queued here:** the confirmation on the lab host with the server's counters on (path stats as
 `lab/policer-cause/stats.patch` at `0482043e9`, the controller and loss traces), W alone through `policer-10`, its dial and its first transfer
-timed, and a check of the bucket's state when a W check starts; the candidates C1-C6 read there.
+timed, and a check of the bucket's state when a W check starts; *corrected 2026-12-12 (POLICER-CAUSE-FIX)*: the server a `lab-levers`
+build with two arms interleaved, `--segmentation-offload false` against the default, and tc's `-s` counters on the egress read before
+and after each check; C7 predicts the single-datagram arm near nginx's HTTP/3 time and the default arm collapsed, with tc's drops far
+fewer than the datagrams lost; C1-C6 read there as well.
 
 **For the owner, in plain words.** We built a copy of the lab host's traffic policer into our laboratory link (a rate limit of
 10 Mbit/s that throws away whatever arrives faster once its small allowance is used up) and fetched one 467 kB picture through it
 fourteen times with the release's two congestion methods, against the same speed delivered gently by a queue. On the lab host the
 same size took 33 to 38 seconds with the older method; here it took about one and a half seconds, only 10 to 55 % slower than through
-the gentle queue. So the collapse did not come back in the laboratory, and we did not find its cause: what the host adds is
-something the laboratory copy leaves out (the policer shared with the other servers' traffic, the host's own network stack, a real
-path, an older browser). We did learn two things: BBR, the release's method, throws away more than half of what it sends into such
-a policer (the older method about a fifth), and the slow paths we suspected (the transport's emergency slow-down after heavy loss,
-its packet-size safety check, flow control) never triggered in these visits. Nothing is adopted. The next step, if wanted, is to
-repeat this on the lab host with the server's counters switched on.
+the gentle queue. So the collapse did not come back in the laboratory. *Corrected 2026-12-12 (POLICER-CAUSE-FIX)*: the laboratory copy was missing
+one thing, and it may be the whole story. Our server hands the network card up to two dozen packets at a time as one bundle; the
+host's limiter checks each bundle against a tiny 3 kB holding area and throws away any bundle bigger than about two packets, even
+when it has plenty of allowance left. On a small test network, bundles of three or more never arrived and the same packets sent one
+by one all arrived. nginx's HTTP/3 bundles only when it has room for more than three packets, which behind a limiter is rare, so it
+mostly sends one at a time and gets through. Our laboratory link passes packets one by one, so it could never show this. Other
+differences remain possible (the limiter shared with the other servers' traffic, a real path, an older browser). We also learned
+that BBR, the release's method, throws away more than half of what it sends into such a policer; the older method's fifth is no
+worse than what it loses to an ordinary queue of the same speed. The slow paths we suspected never triggered. Nothing is adopted.
+The next step, if wanted: the same test on the lab host with bundling switched off and on, which would settle it.
