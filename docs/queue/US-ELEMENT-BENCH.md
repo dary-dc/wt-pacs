@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 16:10 UTC
-heartbeat: 2026-12-12 17:24 UTC
+heartbeat: 2026-12-12 17:40 UTC
 by: GV9Aa7u8
 outputs: claude/us-element-bench (9a2bfe24e the rule; harness lab/element/paths/bench.mjs, bench-read.mjs, web.mjs)
 
 ## Resume
+
+2026-12-12 17:40 UTC: three clips measured and written (us-element-bench.md §4, rows bench-2026-12-12.jsonl, c0488bba6). Running: usb_cine_long alone, 2 rounds, into rows/bench-2026-12-12-long.jsonl (/tmp/claude-0/s/run4.log). Next: §4.3 for it, the gate on the branch, the draft PR into claude/release-v0, done.
 
 2026-12-12 16:53 UTC: first run aborted (harness: the next set's pair started before the last freed its ports; U's 5.6 MB clip never buffered whole while paused), both fixed and pushed. Measured run restarted 16:53 into lab/element/paths/rows/bench-2026-12-12.jsonl. usb_cine_long's archive now fetched: its series after the run, then a second campaign on it alone.
 
