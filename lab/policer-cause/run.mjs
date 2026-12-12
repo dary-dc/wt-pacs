@@ -43,7 +43,8 @@ const EXACT = meta.exactSeries, N = meta.frameCount;
 // J1, J3: a jump during the view's fill, `afterMs` after frame 0 is shown; F: the fill alone; X: the exact frame on
 // request (`l`) once the view is filled, timed to its paint; K: under `?window=v0`, a jump to the last frame once the
 // decoded part is held and the keep part runs.
-const CELLS = { J1: { to: N - 1, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, X: { exact: true, afterMs: 500 }, K: { to: N - 1, afterMs: 0, keep: true } };
+// P (POLICER-CAUSE): frame 0 shown, the page fetched straight from the static host so only the session crosses the relay.
+const CELLS = { P: { first: true }, J1: { to: N - 1, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, X: { exact: true, afterMs: 500 }, K: { to: N - 1, afterMs: 0, keep: true } };
 const RUN = path.join(TREE, "target/asks-first-run");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
@@ -168,13 +169,13 @@ async function visit(unit, form, cell) {
   await ready(relay, /READY/);
   const browser = await chromium.launch();
   const row = { label, form, cell, id: ID };
-  const { to, afterMs, exact: wantExact, keep } = CELLS[cell];
+  const { to, afterMs, exact: wantExact, keep, first } = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
-    await page.goto(`http://127.0.0.1:9700/?view=worker${keep ? "&window=v0" : ""}`, { waitUntil: "commit" });
+    await page.goto(`http://127.0.0.1:${first ? 8765 : 9700}/?view=worker${keep ? "&window=v0" : ""}`, { waitUntil: "commit" });
     // The clock's start: frame 0 shown for a jump during the fill, the view filled (a progress event with fillMs) else.
-    const during = to != null && !keep;
+    const during = (to != null && !keep) || !!first;
     const waitFor = (during) => page.waitForFunction((during) => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
@@ -185,7 +186,9 @@ async function visit(unit, form, cell) {
     const started = await waitFor(during);
     if (started.error) throw new Error(started.error);
     row.firstShown = await page.evaluate(() => globalThis.__events.find((x) => x.type === "shown")?.t);
-    if (to == null) {
+    if (first) {
+      row.firstMs = started.t;
+    } else if (to == null) {
       row.fillMs = started.fillMs;
       if (wantExact) {
         await page.waitForTimeout(afterMs);

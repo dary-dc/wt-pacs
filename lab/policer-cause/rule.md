@@ -97,3 +97,13 @@ else the relay's drop log and the server's traces for that visit; read against t
 
 Nothing adopted; nothing run on the lab host. Fixtures and limits go with every result: one container (4 CPUs), loopback with a
 userspace relay, Chromium headless with software decode, one DBT series; the relay's policer is a model of tbf, not a carrier's.
+
+## Amendment 1 (2026-12-12 14:17 UTC, before any row)
+
+The built fixture's view is 23.2 MB (`dbts_b1-q8-g8`, 50 frames): its fill takes about 19 s at 10 Mbit/s (**derived**), and under
+a collapse like H2-ARM-EXT's (467 kB in 33-38 s) many minutes a visit, past run.mjs's 180 s wait. So **the measure is cell P**, frame
+0 of the view shown (one keyframe, the visit's first transfer, the size class of H2-ARM-EXT's clip), timed on the page's clock from
+its navigation, the page fetched straight from the static host so that only the WebTransport session crosses the relay (on both
+forms alike: no shaped page load inflates `SH10`). A P visit that times out counts as 180 s, slower than any measured one. **F and
+X are dropped from steps 1 and 3**; step 2's readings are read on P visits. **7 rounds** a pair, not 5 (P is short). Every other
+line of the rule stands; "median F" reads "median P".

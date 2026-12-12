@@ -16,9 +16,20 @@ def load(paths):
     return rows
 
 
-def fills(rows, label, form, cell="F"):
-    return [r["fillMs"] for r in rows
-            if r["label"] == label and r["form"] == form and r["cell"] == cell and not r.get("error") and r.get("fillMs") is not None]
+CENSOR_MS = 180000  # run.mjs's wait: a visit that timed out counts as this, slower than any it measured
+
+
+def times(rows, label, form, cell="P"):
+    """Cell P's first picture (a timeout censored at CENSOR_MS), else the fill."""
+    out = []
+    for r in rows:
+        if r["label"] != label or r["form"] != form or r["cell"] != cell:
+            continue
+        if cell == "P" and "Timeout" in (r.get("error") or ""):
+            out.append(CENSOR_MS)
+        elif not r.get("error") and r.get("firstMs" if cell == "P" else "fillMs") is not None:
+            out.append(r["firstMs" if cell == "P" else "fillMs"])
+    return out
 
 
 def reproduced(pol, sh):
@@ -62,19 +73,19 @@ def main(paths):
     rows = load(paths)
     labels = sorted({r["label"] for r in rows})
     for label in labels:
-        pol, sh = fills(rows, label, "POL10"), fills(rows, label, "SH10")
+        pol, sh = times(rows, label, "POL10"), times(rows, label, "SH10")
         med = lambda v: round(statistics.median(v)) if v else None
         errors = sum(1 for r in rows if r["label"] == label and r.get("error"))
-        print(f"{label}: F POL10 n={len(pol)} median={med(pol)} {sorted(round(x) for x in pol)}; "
+        print(f"{label}: P POL10 n={len(pol)} median={med(pol)} {sorted(round(x) for x in pol)}; "
               f"SH10 n={len(sh)} median={med(sh)} {sorted(round(x) for x in sh)}; "
               f"ratio={round(statistics.median(pol) / statistics.median(sh), 2) if pol and sh else None}; "
               f"reproduced={reproduced(pol, sh)}; errors={errors}")
         policed_sh = sum((r.get("drops") or {}).get("policer", {}).get("n", 0) for r in rows if r["label"] == label and r["form"] == "SH10")
         print(f"  check: SH10 policed packets {policed_sh} (want 0)")
-        slow = [r for r in rows if r["label"] == label and r["form"] == "POL10" and r.get("fillMs") and sh
-                and r["fillMs"] > 4 * statistics.median(sh)]
+        slow = [r for r in rows if r["label"] == label and r["form"] == "POL10" and sh
+                and (r.get("firstMs") or CENSOR_MS) > 4 * statistics.median(sh)]
         for r in slow:
-            print(f"  slow round {r['round']} {r['cell']} fill {round(r['fillMs'])} ms: {json.dumps(readings(r))}")
+            print(f"  slow round {r['round']} {r['cell']} first {round(r.get('firstMs') or CENSOR_MS)} ms: {json.dumps(readings(r))}")
 
 
 if __name__ == "__main__":
