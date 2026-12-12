@@ -22,8 +22,9 @@ def readings(rows, voids):
                                     h2_read.values(rows, cell, base, key, field, ("cubic",)))
             if ratios:
                 med, lo, hi = h2_read.interval(ratios)
+                void = h2_read.too_void(rows, cell, ("W", base), key, field, ("cubic",))
                 out[f"{name} W÷{base}"] = {"n": len(ratios), "median": med, "lo": lo, "hi": hi,
-                                           "verdict": h2_read.verdict(lo, hi, out["floor"], "W")}
+                                           "verdict": h2_read.NO_VERDICT if void else h2_read.verdict(lo, hi, out["floor"], "W")}
     return out
 
 
