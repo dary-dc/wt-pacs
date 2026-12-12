@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-12 04:16 UTC
-heartbeat: 2026-12-12 06:01 UTC
+heartbeat: 2026-12-12 06:13 UTC
 by: iy58rmSf
 outputs: claude/tcp-idle-adopt 637c4dc2c (compose, test, gate, README), 524907d9a (theory and the rule, docs/transport/evidence/tcp-restart-after-idle.md); image run 48930271885; claude/tcp-idle-adopt-tools 94be4a33c (lab/host/idle-deploys.sh, from 8840604d9); docs/queue/TCP-IDLE-ADOPT/adopt_read.py; draft PR 522 into claude/release-v0
 ## Resume
