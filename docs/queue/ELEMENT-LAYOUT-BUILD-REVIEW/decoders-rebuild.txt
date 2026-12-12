@@ -1,0 +1,3 @@
+cache:INFO:  - ok
+decoder builds in /home/user/rv0/client/decode/wasm/build/.rebuilt match manifest.sha256
+rebuilt to the committed bytes

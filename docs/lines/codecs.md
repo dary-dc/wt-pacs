@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-11-09, the two ultrasound paths' seam 2026-12-10 (reviewed), element scroll survey 2026-12-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
+Last verified 2026-11-09, the element's move into the release 2026-12-12 (reviewed), the two ultrasound paths' seam 2026-12-10 (reviewed), element scroll survey 2026-12-09, Candidates and discarded 2026-12-07, Open 8 2026-12-06 (its review), Open 9 2026-12-06, Open 10 2026-12-06, Open 9's measurement reviewed 2026-12-07, DBT hardware G 8 reviewed 2026-12-07, Decisions 2026-12-07 (ultrasound: the paused exact frame accepted, US C discarded, hardware's gain unverified), the phone's view rows 2026-12-08 (`docs/design/view-decision-2026-12.md`) (AV1 state of 2026-11-07, the design decision and the noise-point result of 2026-11-09).
 
 ## Goal
 
@@ -45,6 +45,9 @@ breast ultrasound cine or ABUS exists among the fixtures ([`../FIXTURES.md`](../
   backwards (negative rates refused in Chromium 158 and Firefox 155); forward, a run at a rate then a pause decodes in order;
   the cheapest lever is a G 1 view (one decode a seek), decided by protocol B's cell S and the view's bytes at G 1
   (`docs/queue/ELEMENT-SCROLL-SEARCH.md`).
+* **Ultrasound, the element in the release** (ELEMENT-LAYOUT-BUILD, reviewed 2026-12-12, no blocker): `client/view-element/`, the dev
+  image alone, merged into `claude/release-v0` at `ec48c80dd`; the worker path's opening equal on 7 link forms, prod's policy
+  unchanged (`docs/queue/ELEMENT-LAYOUT-BUILD-REVIEW.md`).
 * **Ultrasound, element playback** (2026-12-06): the direction and two phone protocols on `claude/us-element` (`9b910f552`),
   reviewed with four protocol blockers (`docs/queue/US-ELEMENT-DIRECTION-REVIEW.md`), amended before any run at `78ba55ed7`;
   the amendment's blind review found no blocker open, three minor notes (`docs/queue/US-ELEMENT-DIRECTION-FIX-REVIEW.md`).
