@@ -1,8 +1,8 @@
 state: done
 started: 2026-12-12 05:12 UTC
-heartbeat: 2026-12-12 05:16 UTC
+heartbeat: 2026-12-12 05:17 UTC
 by: BzJn1bVn
-outputs: this file; docs/queue/BBR-HOST-THREE-REVIEW/ on claude/work-ledger (rederive.py, rederived.txt, unclosed.py, unclosed.txt); claude/bbr-host-three (docs/lines/transport.md, one line); fix rows BBR-HOST-THREE-FIX and -FIX-REVIEW appended to docs/queue-2026-12-09.md. Reviewed: claude/bbr-host-three cb326c553 (bbr-cost.md §BBR-HOST-THREE, its rule 683eff51c, lab/bbr-host-three/read.py), claude/net-check 3d991e1c8 (tcp-flow.mjs, rounds.mjs FT and T), docs/queue/BBR-HOST-THREE.md and docs/queue/BBR-HOST-THREE/, lab-host/results 20261212-0235-b3-clean, -0303-b3-loss, -0329-b3-burst, -0357-b3-deep, -0424-b3-policer, net-check runs 48920128200, 48922864622, 48925433089, 48927977204, 48930542940. Nothing changed on the reviewed branches but the line doc, nothing run against the host, no PR (none named).
+outputs: this file; docs/queue/BBR-HOST-THREE-REVIEW/ on claude/work-ledger (rederive.py, rederived.txt, unclosed.py, unclosed.txt); claude/bbr-host-three e8ccc256d (docs/lines/transport.md, one line); fix rows BBR-HOST-THREE-FIX and -FIX-REVIEW appended to docs/queue-2026-12-09.md. Reviewed: claude/bbr-host-three cb326c553 (bbr-cost.md §BBR-HOST-THREE, its rule 683eff51c, lab/bbr-host-three/read.py), claude/net-check 3d991e1c8 (tcp-flow.mjs, rounds.mjs FT and T), docs/queue/BBR-HOST-THREE.md and docs/queue/BBR-HOST-THREE/, lab-host/results 20261212-0235-b3-clean, -0303-b3-loss, -0329-b3-burst, -0357-b3-deep, -0424-b3-policer, net-check runs 48920128200, 48922864622, 48925433089, 48927977204, 48930542940. Nothing changed on the reviewed branches but the line doc, nothing run against the host, no PR (none named).
 
 ## Resume
 
@@ -32,7 +32,7 @@ interval, the noisy calls, and the fairness flow's goodput stand.
    stamps inside [t0 + 5 000, end], Mbit/s; every FT and T line has `from` = t0 + 5 000. The beside ÷ alone medians re-derived from
    the printed values: `clean-40` B 0.81, R 0.90, AR 0.87, C 0.89; `deep-18` B 0.67, R 0.86, AR 0.58, C 0.85; `policer-10` C 0.83 (n 1);
    all equal. The stamps themselves were not kept (n1), so as a cross-check by conservation (**derived**): on `clean-40` the flow's
-   goodput plus the arm's server-sent bytes over the same window is 35-42 Mbit/s in 22 of 23 FT checks against the 40 Mbit/s profile
+   goodput plus the arm's server-sent bytes over the same window is 32-42 Mbit/s in 22 of 23 FT checks against the 40 Mbit/s profile
    (the first FT check of the run 20.0), and 15.4-18.2 on `deep-18`'s 18 Mbit/s: the goodput figures are consistent with the link.
 
 **B1. The verdict says option 10's time is "within the guard" on random loss; by the rule it is worse in two cells and undecided in
@@ -67,7 +67,7 @@ words stand; the page should name the window.
 **m2. The prediction "C within 0.9-1.5 × B's calm visits" was read against all of B's visits.** Few of B's are calm there (by the
 closed sessions, 3 of 20 on `loss1-40`, 6 of 18 on `burst1-40`); the 0.93 and 1.16 are against all, and 0.93 is a noisy cell. Say so.
 
-**n1.** `tcp-flow.mjs` writes its 250 ms stamps to a temporary file that rounds.mjs deletes with the runner; only the printed goodput
+**n1.** `tcp-flow.mjs` writes its 250 ms stamps to a temporary file on the runner, gone with it; only the printed goodput
 reaches the rows, so the fairness reading can be re-derived from those values but not from the stamps. Keep them next time (one line
 per check, or the file uploaded). Also: Result item 4 and the predictions call sessions "visits" ("B 29 of 38, C 0 of 37"); they are
 sessions over 1 MB with a closing row, placed or not.
