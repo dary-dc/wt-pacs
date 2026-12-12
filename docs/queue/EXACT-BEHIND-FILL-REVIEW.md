@@ -1,8 +1,22 @@
-state: started
-started: 2026-12-12 14:53 UTC
-heartbeat: 2026-12-12 14:53 UTC
+state: done
+started: 2026-12-12 14:54 UTC
+heartbeat: 2026-12-12 14:56 UTC
 by: aKYpQQPA
-outputs: (pending) findings in this file
+outputs: this file (claude/work-ledger); EXACT-BEHIND-FILL-FIX and EXACT-BEHIND-FILL-FIX-REVIEW appended to docs/queue-2026-12-09.md §Rows. Reviewed: claude/exact-behind-fill 3e6ad4243 (docs/design/exact-behind-fill.md), PR 524, against claude/release-v0 ec48c80dd. Nothing merged, no PR opened.
 ## Resume
-Claimed. Next: read docs/design/exact-behind-fill.md on origin/claude/exact-behind-fill (3e6ad4243, PR 524) blind; check each mechanism against its source, each option against the owner's settled points, each deciding measurement for whether it decides.
+Done. The fix loop's first round is queued (EXACT-BEHIND-FILL-FIX, then its review).
 ## Result
+Blind review of the page against its sources and the code at `ec48c80dd`. **One blocker, one major, three minors, one nit.** Every verbatim quote (S1, S2, S3, S7, S8) was found word for word in copies fetched 2026-12-12 (RFC 9000, 9002, 6817, 8085; the W3C Editor's Draft of 4 December 2026). The measured figures it quotes match their sources: LINK-CEILING §3 item 1 (1.3-1.7 s, ×2.3-2.8, 2 624 / 2 318 against 931 / 1 001), READ-AHEAD-O1 item 3 (×2.58 [1.89-3.29], ×2.01 [1.76-2.34]), EXACT-LEVERS (−2 308 [−2 336, −2 270], −24 [−277, +286], at least +932, +369), `api-v0.md` §6, EXACT-PATH-OPTIONS (7.32 / 1.10 / 1.80 s). The read code matches: `view-worker.js:104`, `link.rs:78`, quinn 0.11.11 / quinn-proto 0.11.19 in `Cargo.lock`, and `tuning.rs` setting no send window.
+
+* **B1, blocker (read).** `end_stream` ends a fill only "at the next frame boundary" (`docs/WIRE.md` table and §An ask during a fill; `planner.rs`). No stream is reset (no `reset`/`stop` in `server/src/transport`), and `write_frame` returns once `write_all_chunks` has buffered the frame (`link.rs:217`). So the fill's bytes already handed to quinn, up to the 10 000 000 B send window (S4), still drain on the view's connection after a pause. That means P does not remove cause 2 while they drain, and §3's "cancelling the fill's streams with STOP_SENDING ... is what P's `end_stream` already achieves for unsent bytes" is wrong. EXACT-LEVERS' own correction (README lines 70-74: about 1.9 MB "already on the wire ... the pause stops the asks after them, not them") points the same way. Resetting the fill's streams is therefore an option the page set aside on a false premise. The repository's own measurement of the window lever, `docs/client/evidence/ask-during-a-fill.md` ("the ask's wait is B, and every gain came from shrinking it"; TW: "the ask's gain is the window's"), is missing from the survey and from B's row. Those were asks on the same connection, so they bound B's effect here only by theory.
+* **M1, major.** C is set aside on "its lossy cost was measured" (+28 to +61 %). That run was under CUBIC: `lab/exact-race/README.md` at `6941f78f6` (12-06), "The servers' controller is CUBIC", and `api-v0.md` §6 explains it with the Mathis bound. The release has run BBR since 12-11. The page flags "never measured under BBR" for EXACT-LEVERS but not for C.
+* **m1.** B's code column says "a flag's default". But `--send-window-follows-cwnd` exists only under the `lab-levers` feature: the default build refuses it (`main.rs` test `the_default_build_refuses_every_lab_lever`) and `check_telemetry_absent.sh` asserts it is absent. Adopting it means moving it out of `lab_levers.rs`.
+* **m2.** §5 arms P under read-ahead without saying whether it pauses only the keep part (P′, READ-AHEAD-O1's recommendation) or the whole fill. As written, the measurement cannot tell P from P′.
+* **m3.** §5's rule says "beyond its interval" without naming the interval (method, level, round-paired or not). The page gives no per-cell predictions, which rule 2 asks of the protocol row. It should say so.
+* **n1.** S2's "The congestion controller is per path" continues "so packets sent on other paths do not alter the current path's congestion controller, as described in Section 9". That is about paths within one connection. It is true of two connections too, but not by this sentence.
+
+The settled points hold for P, P′ and B as the page says; C's conflict with *no structural change* is stated. The opening's overlap is read in §5 (first picture must tie).
+
+Fixtures and limits: a reading review. Nothing was run. The fixtures are the page's own (`dbts_b1` / `dbts_b1-q8-g8`, headless Chromium, one 4-vCPU container, the relay, no phone). Quinn's sources were not re-fetched (S4/S6 checked only by arithmetic, 8 × 1 250 000 = 10 000 000, and against `Cargo.lock`). S5 is quoted second-hand, as the page says. The line doc (`docs/lines/client.md` on `claude/exact-behind-fill`) is left to the fix row, which owns that branch.
+
+**For the owner.** The page's diagnosis is sound and its quotes and numbers check out. But its main recommended fix, pausing the background download when you press *Lossless*, works less well than it says. When the download is told to stop, the server finishes the frames it has already queued, and that can be megabytes. Those keep competing with the lossless picture. A way to actually throw them away exists, and the page dismissed it by mistake. Also, the reason it gave for not revisiting "one connection for both" was measured with the old congestion control, not today's. A fix pass is queued before any measurement is set up.
