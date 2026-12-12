@@ -239,6 +239,14 @@ else
   skip "the element's rules need ingest/tools.sh's build and the browser"
 fi
 
+step "client: ?play=element-url — the ingest's MP4 the bundle's frames bit for bit, served by the web image's nginx in ranges over HTTP/3 under the page's policy, played, whole, each slice sought its own picture (headless Chromium, docker)"
+if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] && docker info >/dev/null 2>&1 \
+  && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
+  run 1 env PYTHON="$PYTHON" NODE_PATH="$(npm root -g)" node lab/element/paths/url.mjs
+else
+  skip "the element's MP4 by URL needs ingest/tools.sh's build, the browser and a docker daemon"
+fi
+
 step "client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" ]]; then
   run 1 cargo test -p native-client --features decode --quiet -- decode:: view::

@@ -57,21 +57,42 @@ function described(header) {
   return [...av1C, ...colr];
 }
 
-/** ftyp + moov for a `width` × `height` track; `header` is the series' sequence header OBU (or a key frame's unit). */
-export function initSegment(header, width, height) {
+/** A fragmented file's sample tables: its samples are in its fragments. */
+const NO_SAMPLES = [full("stts", 0, 0, u32(0)), full("stsc", 0, 0, u32(0)), full("stsz", 0, 0, u32(0), u32(0)), full("stco", 0, 0, u32(0))];
+
+/** ftyp + moov for a `width` × `height` track from the sequence header OBU `header`; a progressive file's `duration` (ticks), `tables`. */
+export function initSegment(header, width, height, { duration = 0, tables } = {}) {
   const matrix = [...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x40000000)];
   const entry = box("av01", zeros(6), u16(1), zeros(16), u16(width), u16(height), u32(0x480000), u32(0x480000), u32(0), u16(1),
     zeros(32), u16(24), u16(0xffff), described(header));
-  const stbl = box("stbl", full("stsd", 0, 0, u32(1), entry), full("stts", 0, 0, u32(0)), full("stsc", 0, 0, u32(0)),
-    full("stsz", 0, 0, u32(0), u32(0)), full("stco", 0, 0, u32(0)));
+  const stbl = box("stbl", full("stsd", 0, 0, u32(1), entry), ...(tables ?? NO_SAMPLES));
   const minf = box("minf", full("vmhd", 0, 1, zeros(8)), box("dinf", full("dref", 0, 0, u32(1), full("url ", 0, 1))), stbl);
-  const mdia = box("mdia", full("mdhd", 0, 0, u32(0), u32(0), u32(TIMESCALE), u32(0), u16(0x55c4), u16(0)),
+  const mdia = box("mdia", full("mdhd", 0, 0, u32(0), u32(0), u32(TIMESCALE), u32(duration), u16(0x55c4), u16(0)),
     full("hdlr", 0, 0, u32(0), ascii("vide"), zeros(12), ascii("video"), [0]), minf);
-  const trak = box("trak", full("tkhd", 0, 3, u32(0), u32(0), u32(1), u32(0), u32(0), zeros(8), u16(0), u16(0), u16(0), u16(0),
+  const trak = box("trak", full("tkhd", 0, 3, u32(0), u32(0), u32(1), u32(0), u32(duration), zeros(8), u16(0), u16(0), u16(0), u16(0),
     matrix, u32(width << 16), u32(height << 16)), mdia);
-  const mvhd = full("mvhd", 0, 0, u32(0), u32(0), u32(TIMESCALE), u32(0), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2));
-  const mvex = box("mvex", full("trex", 0, 0, u32(1), u32(1), u32(0), u32(0), u32(0)));
+  const mvhd = full("mvhd", 0, 0, u32(0), u32(0), u32(TIMESCALE), u32(duration), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2));
+  const mvex = tables ? [] : box("mvex", full("trex", 0, 0, u32(1), u32(1), u32(0), u32(0), u32(0)));
   return Uint8Array.from([...box("ftyp", ascii("iso6"), u32(0), ascii("iso6"), ascii("av01"), ascii("mp41")), ...box("moov", mvhd, trak, mvex)]);
+}
+
+/** A progressive MP4 of the coded frames `units`, moov first: one chunk, every `g`-th a key frame. us-element-play.md §8 */
+export function progressive(header, width, height, units, g, duration) {
+  const samples = units.map(sample);
+  const n = samples.length;
+  const keys = samples.map((_, k) => k).filter((k) => k % g === 0);
+  const tables = (offset) => [full("stts", 0, 0, u32(1), u32(n), u32(duration)), full("stss", 0, 0, u32(keys.length), ...keys.map((k) => u32(k + 1))),
+    full("stsc", 0, 0, u32(1), u32(1), u32(n), u32(1)), full("stsz", 0, 0, u32(0), u32(n), ...samples.map((s) => u32(s.length))),
+    full("stco", 0, 0, u32(1), u32(offset))];
+  const media = samples.reduce((sum, s) => sum + s.length, 0);
+  const head = (offset) => initSegment(header, width, height, { duration: n * duration, tables: tables(offset) });
+  const at = head(0).length + 8;
+  if (at + media > 2 ** 32 - 1) throw new Error("fmp4: a progressive file past 4 GiB needs co64");
+  const out = new Uint8Array(at + media);
+  out.set(head(at));
+  out.set([...u32(8 + media), ...ascii("mdat")], at - 8);
+  samples.reduce((p, s) => (out.set(s, p), p + s.length), at);
+  return out;
 }
 
 const SYNC = 0x02000000;

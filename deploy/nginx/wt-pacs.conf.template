@@ -1,11 +1,12 @@
 # The static host for the viewer, answering as server/dev-server.py does in development: deploy/README.md.
-# SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
+# SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET, MEDIA_SRC and ELEMENT are substituted at container start.
 
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache;
 # nginx's ETag and Last-Modified make each revalidation a 304.
 map $sent_http_content_type $revalidate {
     ~^text/html         no-cache;
     ~^application/json  no-cache;
+    ~^video/mp4         no-cache;
     default             "";
 }
 
@@ -107,5 +108,6 @@ server {
     }
 ${VISIT_REPORT}
 ${WEBSOCKET}
+${ELEMENT}
     location / { return 404; }
 }
