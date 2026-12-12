@@ -211,6 +211,13 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   found; BBR lost 58 % to the bucket, Cubic 20 %; no persistent congestion, black hole, flow-control block or long gap in any
   policed visit. The section: `claude/policer-cause-doc` (from `claude/h2-arm-build`) `docs/transport/evidence/h3-fetch.md` at `942938e89`
   §The policer's cause on the lab relay. Next, proposed: the host confirmation with the server's counters on.
+  *Corrected 2026-12-12 (POLICER-CAUSE-FIX, closing POLICER-CAUSE-REVIEW's B1, m1, m2):* the relay could not have shown the leading
+  candidate, **C7**: tbf's `limit 3kb` drops whole every GSO send of three or more 1 200 B datagrams, whatever the bucket holds
+  (Linux v6.18 `sch_tbf.c`, `sch_fifo.c`; **measured** on a veth, not the host: 0 of 480 datagrams in 24-datagram sends, 480 of 480
+  sent singly), and the release sends GSO by default; nginx batches only with more than three packets of window room (**theory**:
+  mostly single datagrams behind a policer). Cubic's 20 % equals its loss to a plain queue (24 % under `SH10`); tc's 41 % mixes
+  segments and sends. Rule amendment 2 `672a1aa48`; the section corrected at `92df41c07`. The host check proposed now carries
+  `--segmentation-offload false` against the default, with tc's counters.
 
 ## PRs
 
