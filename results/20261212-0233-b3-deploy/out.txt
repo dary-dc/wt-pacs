@@ -1,0 +1,25 @@
+ghcr.io/dary-dc/wt-pacs-server:67299db0801bbc1beedd1094f5e30d3ee4b721d3-dev
+ghcr.io/dary-dc/wt-pacs-web:67299db0801bbc1beedd1094f5e30d3ee4b721d3-dev
+No stopped containers
+ Container wt-pacs-server-1  Recreate
+time="2026-12-12T02:35:12Z" level=warning msg="mount of type `volume` should not define `bind` option"
+ Container wt-pacs-server-1  Recreated
+ Container wt-pacs-web-1  Recreate
+time="2026-12-12T02:35:15Z" level=warning msg="mount of type `volume` should not define `bind` option"
+time="2026-12-12T02:35:15Z" level=warning msg="mount of type `volume` should not define `bind` option"
+time="2026-12-12T02:35:15Z" level=warning msg="mount of type `volume` should not define `bind` option"
+ Container wt-pacs-web-1  Recreated
+ Container wt-pacs-server-1  Starting
+ Container wt-pacs-server-1  Started
+ Container wt-pacs-server-1  Waiting
+ Container wt-pacs-server-1  Healthy
+ Container wt-pacs-web-1  Starting
+ Container wt-pacs-web-1  Started
+ Container wt-pacs-web-1  Waiting
+ Container wt-pacs-server-1  Waiting
+ Container wt-pacs-server-1  Healthy
+ Container wt-pacs-web-1  Healthy
+server wt-pacs-server Up 8 seconds (healthy)
+web wt-pacs-web Up 4 seconds (healthy)
+wt-pacs-server wt-pacs-server@sha256:49daf7590e73b9224d9ba78f76eb024f0b51c8a91e045e3c09f8e2bbcb4c8bce
+wt-pacs-web wt-pacs-web@sha256:e2cfce600196e0b5a14d9eb07487cf583964f0cadce0bd32a2c8ecb0251025be
