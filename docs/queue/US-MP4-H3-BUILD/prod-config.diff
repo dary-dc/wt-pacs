@@ -1,0 +1,18 @@
+== prod, notls: ec48c80dd's rendered default.conf against ef0fbb10f's (no client/view-element)
+2c2
+< # SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
+---
+> # SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET, MEDIA_SRC and ELEMENT are substituted at container start.
+8a9
+>     ~^video/mp4         no-cache;
+122a124
+> 
+== prod, tls: ec48c80dd's rendered default.conf against ef0fbb10f's (no client/view-element)
+2c2
+< # SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
+---
+> # SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET, MEDIA_SRC and ELEMENT are substituted at container start.
+8a9
+>     ~^video/mp4         no-cache;
+122a124
+> 

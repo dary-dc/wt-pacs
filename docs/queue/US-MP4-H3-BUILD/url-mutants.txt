@@ -1,0 +1,8 @@
+killed (4 fails: FAIL the MP4's 24 samples are the bundle's 24 frames (unequal: 0,1,2,3,4,5,6,7,8,9,10,11,1): ingest/coded-frames/mp4.mjs s/parsePayload(f).frames\[0\]);/parsePayload(f).frames[0]).reverse();/
+killed (3 fails: FAIL the clip whole: 24 frames long and buffered (2.181152, 2.181152)): ingest/coded-frames/mp4.mjs s/frameTicks(fps(meta))/frameTicks(fps(meta) + 1)/
+killed (2 fails: FAIL nginx: HTTP/3 on 443, the stream buffer bounded): deploy/nginx/entrypoint.sh s/ listen 443 quic reuseport;//
+killed (5 fails: FAIL a range: 206 and its bytes (HTTP/2 206 )): deploy/nginx/element.conf s#alias /studies/${SERIES}.mp4;#alias /studies/${SERIES}.sbnd;#
+killed (5 fails: FAIL the video plays the series' MP4 from its URL ({"src":"","error":null,"duration":null,): client/view-element/element-page.js s/Object.assign(video, { preload: "auto", src: url });/void url;/
+killed (1 fails: FAIL the status line: every frame received, the fill's time (play element from its MP4 · ): client/view-element/element-page.js s/b.end(0) \* this.#fps/b.end(0) * this.#fps \/ 2/
+killed (1 fails: FAIL the status line: every frame received, the fill's time (play element from its MP4 · ): client/view-element/element-page.js s/"progress", "canplaythrough", "suspend"/"progress", "suspend"/
+DONE
