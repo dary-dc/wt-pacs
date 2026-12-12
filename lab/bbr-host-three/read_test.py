@@ -32,15 +32,20 @@ def test_decided_needs_the_interval_off_one_and_the_guard():
     assert read.noisy([(0, 100), (0, 110), (1, 200)]) and not read.noisy([(0, 100), (1, 140)])
 
 
-def test_a_session_is_its_closing_row_and_its_widest_window():
+def test_a_visit_sums_the_sessions_that_started_within_its_check():
     with tempfile.TemporaryDirectory() as d:
         Path(d, "slot-000-AR").mkdir()
-        rows = [{"session_id": 7, "closed": False, "cwnd": 900, "sent_bytes": 1, "lost_bytes": 0, "lost_packets": 0, "congestion_events": 0},
-                {"session_id": 7, "closed": True, "cwnd": 300, "sent_bytes": 8_000_000, "lost_bytes": 2_000_000, "lost_packets": 1500,
-                 "congestion_events": 4}]
+        row = {"closed": False, "cwnd": 900, "sent_bytes": 1, "lost_bytes": 0, "lost_packets": 0, "congestion_events": 0, "unix_ms": 1, "t_ms": 0}
+        rows = [{**row, "session_id": 7},
+                {**row, "session_id": 7, "closed": True, "cwnd": 300, "sent_bytes": 8_000_000, "lost_bytes": 2_000_000,
+                 "lost_packets": 1500, "congestion_events": 4, "unix_ms": 25_000, "t_ms": 23_000},
+                {**row, "session_id": 8, "closed": True, "cwnd": 100, "sent_bytes": 10_000, "unix_ms": 1_200, "t_ms": 700},
+                {**row, "session_id": 9, "closed": True, "cwnd": 100, "sent_bytes": 10_000, "unix_ms": 99_000, "t_ms": 1_000}]
         Path(d, "slot-000-AR", "server.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
-        assert read.sessions(d) == {"AR": [{"sent": 8_000_000, "lost": 2_000_000, "lost_packets": 1500, "events": 4, "widest": 900}]}
-
+        placed = [{**check([], jump={"cell": "J1", "jumpMs": 900}), "arm": "AR", "t0": 1_000, "t1": 3_000}]
+        assert read.visits(placed, d) == {
+            ("AR", "J1"): [{"arm": "AR", "cell": "J1", "sent": 8_010_000, "lost": 2_000_000, "lost_packets": 1500, "events": 4, "widest": 900, "sessions": 2}],
+            ("AR", None): [{"at": 98_000, "sent": 10_000, "lost": 0, "lost_packets": 0, "events": 0, "widest": 100}]}
 
 if __name__ == "__main__":
     for name, test in list(globals().items()):

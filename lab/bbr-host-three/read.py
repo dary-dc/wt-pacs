@@ -63,19 +63,38 @@ def noisy(rows):
 
 
 def sessions(files):
-    """{arm: [session totals]} from each slot's kept path rows: the closing row's counters and the widest window."""
-    out = {}
+    """[(arm, session totals)] from each slot's kept path rows: the closing row's counters, the session's start and the widest window."""
+    out = []
     for slot in sorted(Path(files).glob("slot-*-*")):
         arm = slot.name.split("-", 2)[2]
-        rows = [json.loads(line) for line in Path(slot, "server.jsonl").read_text().splitlines() if line.strip()] if Path(slot, "server.jsonl").exists() else []
+        path = Path(slot, "server.jsonl")
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
         widest = {}
         for row in rows:
             widest[row["session_id"]] = max(widest.get(row["session_id"], 0), row["cwnd"])
-        for row in rows:
-            if row.get("closed"):
-                out.setdefault(arm, []).append({"sent": row["sent_bytes"], "lost": row["lost_bytes"], "lost_packets": row["lost_packets"],
-                                                "events": row["congestion_events"], "widest": widest[row["session_id"]]})
+        out += [(arm, {"at": row["unix_ms"] - row["t_ms"], "sent": row["sent_bytes"], "lost": row["lost_bytes"], "lost_packets": row["lost_packets"],
+                       "events": row["congestion_events"], "widest": widest[row["session_id"]]}) for row in rows if row.get("closed")]
     return out
+
+
+def visits(placed, files, margin_ms=1000):
+    """{(arm, cell): [a visit's wire]}: every session that started within a placed check's stamps (`margin_ms` either side, the
+    two clocks' offset) summed into that check; a session in no check is counted under (arm, None)."""
+    found = {}
+    by_check = {}
+    for arm, s in sessions(files):
+        check = next((c for c in placed if c.get("arm") == arm and c["t0"] - margin_ms <= s["at"] <= c["t1"] + margin_ms), None)
+        cell = (reading(check) or (None,))[0] if check else None
+        if check is None or cell is None:
+            found.setdefault((arm, None), []).append(s)
+            continue
+        v = by_check.setdefault(id(check), {"arm": arm, "cell": cell, "sent": 0, "lost": 0, "lost_packets": 0, "events": 0, "widest": 0, "sessions": 0})
+        for k in ("sent", "lost", "lost_packets", "events"):
+            v[k] += s[k]
+        v["widest"], v["sessions"] = max(v["widest"], s["widest"]), v["sessions"] + 1
+    for v in by_check.values():
+        found.setdefault((v["arm"], v["cell"]), []).append(v)
+    return found
 
 
 def main(argv):
@@ -108,19 +127,20 @@ def main(argv):
         beside = [g for c in placed if c.get("arm") == arm and (g := flow_beside(c)) is not None]
         if beside and alone:
             print(f"  beside {arm}: n={len(beside)} median={statistics.median(beside):.2f} Mbit/s, {statistics.median(beside) / statistics.median(alone):.2f} of alone")
-    wire = sessions(argv[1])
-    print("\nsessions (MB; medians, ranges):")
+    wire = visits(placed, argv[1])
+    print("\nwire per visit (MB; median and range), by arm and cell; sessions in no placed check counted apart:")
     for arm in arms:
-        s = wire.get(arm, [])
-        if not s:
-            print(f"  {arm}: none")
-            continue
-        med = lambda k: statistics.median(x[k] for x in s) / 1e6
-        rng = lambda k: f"{min(x[k] for x in s) / 1e6:.2f}-{max(x[k] for x in s) / 1e6:.2f}"
-        print(f"  {arm}: n={len(s)} sent {med('sent'):.2f} ({rng('sent')}) lost {med('lost'):.3f} ({rng('lost')}) "
-              f"blown {sum(x['lost'] > BLOWN for x in s)} widest window {med('widest'):.3f} ({rng('widest')}) "
-              f"events {statistics.median(x['events'] for x in s)}")
-
+        for cell in ("J1", "J3", "F", "FT", None):
+            v = wire.get((arm, cell), [])
+            if not v:
+                continue
+            if cell is None:
+                print(f"  {arm} outside a placed check: {len(v)} sessions, sent {sum(x['sent'] for x in v) / 1e6:.2f} MB")
+                continue
+            med = lambda k: statistics.median(x[k] for x in v) / 1e6
+            rng = lambda k: f"{min(x[k] for x in v) / 1e6:.2f}-{max(x[k] for x in v) / 1e6:.2f}"
+            print(f"  {arm} {cell}: n={len(v)} sent {med('sent'):.2f} ({rng('sent')}) lost {med('lost'):.3f} ({rng('lost')}) "
+                  f"blown {sum(x['lost'] > BLOWN for x in v)} widest {med('widest'):.3f} ({rng('widest')}) events {statistics.median(x['events'] for x in v)}")
 
 if __name__ == "__main__":
     main(sys.argv[1:])
