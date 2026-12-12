@@ -2,7 +2,7 @@ state: started
 started: 2026-12-12 04:16 UTC
 heartbeat: 2026-12-12 06:01 UTC
 by: iy58rmSf
-outputs: claude/tcp-idle-adopt 637c4dc2c (compose, test, gate, README), 524907d9a (theory and the rule, docs/transport/evidence/tcp-restart-after-idle.md); image run 48930271885; claude/tcp-idle-adopt-tools 94be4a33c (lab/host/idle-deploys.sh, from 8840604d9); docs/queue/TCP-IDLE-ADOPT/adopt_read.py
+outputs: claude/tcp-idle-adopt 637c4dc2c (compose, test, gate, README), 524907d9a (theory and the rule, docs/transport/evidence/tcp-restart-after-idle.md); image run 48930271885; claude/tcp-idle-adopt-tools 94be4a33c (lab/host/idle-deploys.sh, from 8840604d9); docs/queue/TCP-IDLE-ADOPT/adopt_read.py; draft PR 522 into claude/release-v0
 ## Resume
 2026-12-12 06:03 UTC: clean run 2: job 20261212-0601-idla-clean2, ask 2b37d6cdf, net-check 48939524550.
 2026-12-12 06:01 UTC: clean run 1 done: job 20261212-0511-idla-clean exit 0 (9 blocks, all held), net-check 48935108965 (Azure centralus) success, 128 checks, 2 void at switches; clean-rows.txt, clean-switch.log, clean-reading.txt here. WS C2a5 E −62.8 % lower, but the firm check fails: H2 (unswitched) C2a5 E −2.9 % [−52.1, +14.2] against m 46.2 %, not decided rather than no change, so by the rule run 1 counts for nothing. Clean run 2 pushed: job 20261212-0601-idla-clean2, its ask next; then loss1-40 x2.
