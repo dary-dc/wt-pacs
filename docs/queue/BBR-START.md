@@ -1,9 +1,11 @@
 state: started
 started: 2026-12-12 13:46 UTC
-heartbeat: 2026-12-12 14:00 UTC
+heartbeat: 2026-12-12 14:06 UTC
 by: 9J5t3U9N
 outputs: claude/bbr-start 6e4888b9b (from claude/bbr-rate-sample 72beb0d84)
 ## Resume
+2026-12-12 14:06 UTC: rounds 0-4 pushed (36/60 void); rule amended: rounds 5-14 running (FIRST=5 RUNS=10). A resume restarts
+from the last complete round in OUT.
 2026-12-12 14:00 UTC: rule amended (the exact connection's burst), banners in lab/bbr-filter/banners-start-1212.json; the binary is
 /home/user/rs/bin-start (sha256 there). Counted run started with the rule's command but BIN=/home/user/rs/bin-start; a resume adds
 FIRST=<next round> and appends to the same OUT.
@@ -50,6 +52,10 @@ at 250, 500 and 1000 ms (medians); blown visits (> 1 MB lost), lost and sent byt
 until the ask, so its first 500 ms hold only the handshake (1 389 B in flight in all three arms); its reading is the most bytes
 in flight over that connection, which carries the exact frame alone (`flightMax`, `claude/bbr-start` the next commit). The
 smoke's banners are the three the rule names; AH's estimate at 250 ms 2.19x the link, AR's 0.65x (one visit each).
+*Amended 2026-12-12 14:06 UTC, after rounds 0-4 and before any timing was read*: the relay's timing guard voided 36 of the 60 visits
+(p99 lateness over 1 ms; 2 of 60 on 12-11 with the same rig), leaving 1-3 kept visits a reading, every one provisional.
+Ten more rounds (5-14, `FIRST=5 RUNS=10`, the same command and OUT) are run, and the verdict is read on all 15 rounds; the
+5-round reading is printed beside it and both reported. Decided on the void count only (no time, ratio or verdict read).
 
 **Verdict.** If AR costs against AB on fewer than two of the six start readings (`firstShown` LOSS J1, LOSS X, DEEP18 J1,
 DEEP18 X; `exactMs` LOSS X, DEEP18 X), the run did not reproduce the cost and nothing is said. Else, AH against AR on the
