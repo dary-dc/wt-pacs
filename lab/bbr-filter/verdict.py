@@ -318,7 +318,99 @@ def main_rate2(path, banners):
     print("AR2 is the sample fix worth carrying to the host plan" if not cost else "AR2 is not the sample fix to carry: it costs on " + ", ".join(cost))
 
 
+def start_firm(rows, banners):
+    """Every firm difference of BBR-START's rule that the banners or the rows break."""
+    want = {"AB": ("congestion=bbr", None), "AR": ("bbr_delivery_rate", "bbr_upstream_sample_rounds"),
+            "AH": ("bbr_upstream_sample_rounds=10", None)}
+    broken = []
+    shas = {banners.get(a, {}).get("sha256") for a in want}
+    if len(shas) != 1 or None in shas:
+        broken.append(f"binaries: {shas} is not one")
+    for arm, (has, lacks) in want.items():
+        got = banners.get(arm, {}).get("banner", "")
+        if "congestion=bbr" not in got or has not in got or (lacks and lacks in got) or (arm == "AB" and "bbr_delivery_rate" in got):
+            broken.append(f"banner {arm}: {got!r}")
+    for r in rows:
+        t, arm, form = r["trace"][0], r["label"], r["form"]
+        if arm in ("AR", "AH") and t.get("takenMax") is None:
+            broken.append(f"{arm} {form} {r['cell']} round {r['round']}: no taken sample in the trace")
+    for form in sorted({r["form"] for r in rows}):
+        ah = [estimate_at(r["trace"][0], 250) / LINK[form] for r in rows if r["form"] == form and r["label"] == "AH"]
+        if ah and med(ah) < 1.2:
+            broken.append(f"{form}: AH's estimate at 250 ms {med(ah):.2f}x the link at the median, under 1.2x: the hold did not take")
+    return broken
+
+
+def start_verdict(words):
+    """The rule's verdict from the start readings' words: {"AR/AB": [...], "AH/AR": [...]} in START's order (four first
+    pictures, then two exact frames)."""
+    if sum(w.startswith("costs") for w in words["AR/AB"]) < 2:
+        return "the run did not reproduce the start cost: nothing said of its cause"
+    helps = [w.startswith("helps") for w in words["AH/AR"][:4]]
+    named = ", ".join(" ".join(k) for k, h in zip(START[:4], helps) if h)
+    if not any(helps):
+        return "refuted: holding the release's early reading does not move the first picture"
+    if sum(helps) >= 2 and not any(w.startswith("costs") for w in words["AH/AR"]):
+        return f"holds: the release's early reading carries the start cost (AH helps against AR on {named})"
+    return f"partly: AH helps against AR on {named} only" + (
+        ", and costs on " + ", ".join(" ".join(k) for k, w in zip(START, words["AH/AR"]) if w.startswith("costs"))
+        if any(w.startswith("costs") for w in words["AH/AR"]) else "")
+
+
+def main_start(path, banners):
+    """BBR-START's rule, as its status file wrote it before any row: AR and AH against AB, AH against AR."""
+    every = [json.loads(l) for l in open(path)]
+    rows = [r for r in every if not r.get("error") and r.get("server", {}).get("ended")]
+    print(f"{len(every)} visits; left out: {sum(1 for r in every if r.get('error'))} errors, "
+          f"{sum(1 for r in every if not r.get('error') and not r.get('server', {}).get('ended'))} without the session's end; "
+          f"void (kept for bytes) {sum(1 for r in rows if r.get('void'))}")
+    print("\n== firm differences")
+    broken = start_firm(rows, banners)
+    print("\n".join(broken) or "none broken")
+    if broken:
+        print("the run is void by its rule")
+    forms, arms = ("LOSS", "DEEP18"), ("AB", "AR", "AH")
+    print("\n== the start: estimate over the link at 250, 500, 1000 ms; most bytes in flight in the first 500 ms, lossy and exact connections (medians)")
+    for form in forms:
+        for a in arms:
+            v = [r for r in rows if r["form"] == form and r["label"] == a]
+            if v:
+                ts = [r["trace"][0] for r in v]
+                at = "  ".join(f"{ms} ms {med(estimate_at(t, ms) for t in ts) / LINK[form]:5.2f}" for ms in (250, 500, 1000))
+                x = [r["trace"][1]["flightFirst500"] for r in v if r["cell"] == "X" and r["trace"][1]["rows"]]
+                print(f"{form:6} {a:3}: {at}  in flight kB {med(t['flightFirst500'] for t in ts) / 1000:6.0f}"
+                      f"  exact {med(x) / 1000 if x else float('nan'):6.0f}  (visits {len(v)})")
+    print("\n== the wire, per arm and form (not ruled)")
+    for form in forms:
+        for a in arms:
+            v = [r for r in rows if r["form"] == form and r["label"] == a]
+            if v:
+                ts = [r["trace"][0] for r in v]
+                print(f"{form:6} {a:3}: estimate peak med {med(t['estMax'] for t in ts) / LINK[form]:5.2f} max {max(t['estMax'] for t in ts) / LINK[form]:5.2f}"
+                      f"  blown {sum(map(blown, v))}/{len(v)}  lost MB med {med(r['server']['lost_bytes'] for r in v) / MB:5.2f}"
+                      f"  tx MB med {med(r['server']['udp_tx_bytes'] for r in v) / MB:5.2f}")
+    times = {"J1": ["firstShown", "fillMs", "jumpMs"], "X": ["firstShown", "fillMs", "exactMs"]}
+    words = {}
+    for test, base in (("AR", "AB"), ("AH", "AB"), ("AH", "AR")):
+        pair = f"{test}/{base}"
+        print(f"\n== time, {pair} (kept visits); floor = max(30 ms, 5 %), no AA arm in this run")
+        for form in forms:
+            for cell, keys in times.items():
+                by = {a: [r for r in rows if r["form"] == form and r["cell"] == cell and r["label"] == a] for a in (test, base)}
+                for key in keys:
+                    g = reading(by[test], by[base], [], key)
+                    word = "unreadable" if "unreadable" in g else g["word"] + (" (provisional)" if min(g["n"]) < 4 else "")
+                    words.setdefault(pair, {})[(form, cell, key)] = word
+                    print(f"{form:6} {cell:2} {key:11} " + (f"unreadable {g['unreadable']}" if "unreadable" in g else
+                          f"{base} {g['ab']:7.0f} ms  {pair} {g['r']:.3f} [{g['lo']:.3f}-{g['hi']:.3f}] floor {g['floor']:.3f}  {word}  (kept {g['n'][0]}, {g['n'][1]})"))
+    print("\n== verdict")
+    print(start_verdict({p: [words[p][k] for k in START] for p in ("AR/AB", "AH/AR")}))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[2] == "--start":
+        main_start(sys.argv[1], json.load(open(sys.argv[3])))
+        sys.exit()
     if len(sys.argv) > 2 and sys.argv[2] == "--rate2":
         main_rate2(sys.argv[1], json.load(open(sys.argv[3])))
         sys.exit()

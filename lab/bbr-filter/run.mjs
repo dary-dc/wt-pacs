@@ -2,9 +2,11 @@
 // AA the release (`bbr`), AF the same with `--bbr-every-sample`; each server's controller trace sliced per visit by
 // trace.mjs. docs/transport/bbr-cost.md §7. BBR-RATE-SAMPLE adds AR (`--bbr-delivery-rate`), R (`cubic-restart`) and
 // C (`cubic-classify`), the build with `lab-classify` too (§9). BBR-RATE-SAMPLE-FIX adds AR2: `--bbr-delivery-rate` on a second binary, BIN_AR2.
+// BBR-START adds AH: the delivery rate with quinn's own sample leading the first HOLD_ROUNDS rounds (default 10), §10.
 //
 //   BIN=… TREE=… DIR=demo-series FORMS=LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AA,AF RUNS=5 OUT=rows.jsonl \
-//     (ARMS=AB,AA,I12,I38 for the initial-window arms; ARMS=AB,AA,AR,R,C for BBR-RATE-SAMPLE; ARMS=AB,AR,AR2 BIN_AR2=… for its fix)
+//     (ARMS=AB,AA,I12,I38 for the initial-window arms; ARMS=AB,AA,AR,R,C for BBR-RATE-SAMPLE; ARMS=AB,AR,AR2 BIN_AR2=… for its fix;
+//     ARMS=AB,AR,AH for BBR-START)
 //     NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -34,11 +36,11 @@ const FORMS = {
   // The October jitter form: lab/scripts/controller_browser_cells.sh jitter20 (RTT 80, 20 Mbit/s, 200 packets).
   JIT: ["--delay-ms", "40", "--rate-kbit", "20000", "--queue-pkts", "200", "--jitter-ms", "20", "--jitter-mode", "ordered"],
 };
-const LINK_BPS = { LOSS: 2_500_000, DEEP18: 2_250_000, JIT: 2_500_000 };
+const LINK_BPS = { CLEAN: 11_250_000, LOSS: 2_500_000, DEEP18: 2_250_000, JIT: 2_500_000 };
 // Units: [label, server]. AA is the parent again, the noise rule's A/A arm; I12 and I38 the release's `bbr` from 12 000 and
 // 38 400 B instead of quinn's 240 000 (BBR-FILTER-FIX-FIX).
 const UNITS = (env.ARMS || "AB,AA,AF").split(",").map((u) => ({ AB: ["AB", "bbr"], AA: ["AA", "bbr"], AF: ["AF", "every"], I12: ["I12", "iw12"], I38: ["I38", "iw38"],
-  AR: ["AR", "rate"], AR2: ["AR2", "rate2"], R: ["R", "restart"], C: ["C", "classify"] })[u]);
+  AR: ["AR", "rate"], AR2: ["AR2", "rate2"], AH: ["AH", "hold"], R: ["R", "restart"], C: ["C", "classify"] })[u]);
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
@@ -74,10 +76,11 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // Each arm's [lossy, exact] ports.
-const PORTS = { bbr: [4453, 4454], every: [4493, 4494], iw12: [4463, 4464], iw38: [4473, 4474], rate: [4503, 4504], rate2: [4533, 4534], restart: [4513, 4514], classify: [4523, 4524] };
+const PORTS = { bbr: [4453, 4454], every: [4493, 4494], iw12: [4463, 4464], iw38: [4473, 4474], rate: [4503, 4504], rate2: [4533, 4534], hold: [4543, 4544], restart: [4513, 4514], classify: [4523, 4524] };
 const BBR = ["--congestion", "bbr"];
 const ARGS = { bbr: BBR, every: [...BBR, "--bbr-every-sample"], iw12: [...BBR, "--initial-window-bytes", "12000"], iw38: [...BBR, "--initial-window-bytes", "38400"],
-  rate: [...BBR, "--bbr-delivery-rate"], rate2: [...BBR, "--bbr-delivery-rate"], restart: ["--congestion", "cubic-restart"], classify: ["--congestion", "cubic-classify"] };
+  rate: [...BBR, "--bbr-delivery-rate"], rate2: [...BBR, "--bbr-delivery-rate"],
+  hold: [...BBR, "--bbr-delivery-rate", "--bbr-upstream-sample-rounds", env.HOLD_ROUNDS || "10"], restart: ["--congestion", "cubic-restart"], classify: ["--congestion", "cubic-classify"] };
 const BINS = { rate2: env.BIN_AR2 };
 const LOG = (arm) => path.join(RUN, `${arm}-${PORTS[arm][0]}.log`);
 const TRACE = (arm, port) => path.join(RUN, `${arm}-${port}.cc.jsonl`);

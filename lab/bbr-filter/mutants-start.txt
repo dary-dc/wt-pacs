@@ -1,0 +1,15 @@
+BBR-START mutants, each run against its tests; every one fails at least one.
+--- crate (patched quinn-proto 0.11.19, cargo test --lib congestion::bbr, 13 tests)
+S1 no handover: test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+S2 upstream never leads: test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+S3 held samples dropped: test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.01s 
+S4 leads one round longer: test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+S5 held samples offered to the estimate: test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s 
+--- lab code (verdict.py --start, trace.mjs flightFirst500)
+V1 holds on one help: FAILED (failures=1) 
+V2 holds despite a cost: FAILED (failures=1) 
+V3 hold check at 0.5x: FAILED (failures=1) 
+V4 binaries unchecked: FAILED (failures=1) 
+V5 AR's banner may carry the rounds: FAILED (failures=1) 
+T1 any connection: # fail 1 
+T2 any time: # fail 1 

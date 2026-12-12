@@ -41,6 +41,10 @@ pub struct LabLevers {
     /// Lab only: quinn's BBR samples a delivery rate over each packet's flight. docs/transport/bbr-cost.md §9
     #[arg(long, default_value_t = false)]
     pub bbr_delivery_rate: bool,
+    /// Lab only: under `--bbr-delivery-rate`, quinn's own sample sets BBR's estimate for this many rounds first.
+    /// docs/transport/bbr-cost.md §10
+    #[arg(long, value_name = "ROUNDS", requires = "bbr_delivery_rate")]
+    pub bbr_upstream_sample_rounds: Option<u64>,
 }
 
 impl Default for LabLevers {
@@ -56,6 +60,7 @@ impl Default for LabLevers {
             fill_resumes_after_asks: false,
             bbr_every_sample: false,
             bbr_delivery_rate: false,
+            bbr_upstream_sample_rounds: None,
         }
     }
 }
@@ -118,6 +123,10 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--bbr-delivery-rate: BBR samples a delivery rate per packet's flight; a lab flag, not a deployment one");
     }
     config.tuning.bbr_delivery_rate |= lab.bbr_delivery_rate;
+    if let Some(rounds) = lab.bbr_upstream_sample_rounds {
+        warn!(rounds, "--bbr-upstream-sample-rounds: quinn's own sample leads BBR's start; a lab flag, not a deployment one");
+        config.tuning.bbr_upstream_sample_rounds = rounds;
+    }
     config
 }
 

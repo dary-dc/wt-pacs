@@ -25,13 +25,13 @@ pub enum Congestion {
 }
 
 impl Congestion {
-    fn factory(self, initial_window: Option<u64>, bbr_every_sample: bool, bbr_delivery_rate: bool) -> Arc<dyn ControllerFactory + Send + Sync> {
+    fn factory(self, initial_window: Option<u64>, bbr_every_sample: bool, bbr_delivery_rate: bool, bbr_upstream_sample_rounds: u64) -> Arc<dyn ControllerFactory + Send + Sync> {
         let (mut cubic, mut bbr) = (CubicConfig::default(), BbrConfig::default());
         if let Some(v) = initial_window {
             cubic.initial_window(v);
             bbr.initial_window(v);
         }
-        bbr.every_sample(bbr_every_sample).delivery_rate(bbr_delivery_rate);
+        bbr.every_sample(bbr_every_sample).delivery_rate(bbr_delivery_rate).upstream_sample_rounds(bbr_upstream_sample_rounds);
         let (cubic, bbr) = (Arc::new(cubic), Arc::new(bbr));
         match self {
             Self::Cubic => cubic,
@@ -90,6 +90,9 @@ pub struct TransportTuning {
     /// Lab only: set by `--bbr-delivery-rate`, a flag of the `lab-levers` build.
     #[arg(skip)]
     pub bbr_delivery_rate: bool,
+    /// Lab only: set by `--bbr-upstream-sample-rounds`, a flag of the `lab-levers` build; 0 is off.
+    #[arg(skip)]
+    pub bbr_upstream_sample_rounds: u64,
 }
 
 impl Default for TransportTuning {
@@ -105,6 +108,7 @@ impl Default for TransportTuning {
             segmentation_offload: true,
             bbr_every_sample: false,
             bbr_delivery_rate: false,
+            bbr_upstream_sample_rounds: 0,
         }
     }
 }
@@ -130,7 +134,12 @@ impl TransportTuning {
         tc.reply_repeated_initial(self.reply_repeated_initial);
         tc.enable_segmentation_offload(self.segmentation_offload);
 
-        let factory = self.congestion.factory(self.initial_window, self.bbr_every_sample, self.bbr_delivery_rate);
+        let factory = self.congestion.factory(
+            self.initial_window,
+            self.bbr_every_sample,
+            self.bbr_delivery_rate,
+            self.bbr_upstream_sample_rounds,
+        );
         #[cfg(feature = "telemetry")]
         let factory = crate::record::cc_trace::traced(factory);
         tc.congestion_controller_factory(factory);
@@ -169,6 +178,9 @@ impl TransportTuning {
         if self.bbr_delivery_rate {
             parts.push("bbr_delivery_rate".to_string());
         }
+        if self.bbr_upstream_sample_rounds > 0 {
+            parts.push(format!("bbr_upstream_sample_rounds={}", self.bbr_upstream_sample_rounds));
+        }
         if parts.is_empty() {
             return "default".to_string();
         }
@@ -189,7 +201,7 @@ mod tests {
     /// controller.
     #[test]
     fn the_initial_window_is_each_controller_s_unless_the_flag_sets_it() {
-        let start = |t: TransportTuning| t.congestion.factory(t.initial_window, false, false).build(std::time::Instant::now(), 1200).initial_window();
+        let start = |t: TransportTuning| t.congestion.factory(t.initial_window, false, false, 0).build(std::time::Instant::now(), 1200).initial_window();
         assert_eq!(start(TransportTuning::default()), 240_000);
         assert_eq!(start(stock()), 12_000);
         for congestion in [Congestion::Cubic, Congestion::Bbr, Congestion::CubicRestart, Congestion::BbrBound] {
@@ -215,6 +227,7 @@ mod tests {
             segmentation_offload: false,
             bbr_every_sample: true,
             bbr_delivery_rate: true,
+            bbr_upstream_sample_rounds: 10,
         };
         t.to_transport_config().expect("builds");
     }
@@ -224,7 +237,7 @@ mod tests {
     fn the_every_sample_filter_reaches_bbr() {
         use wtransport::quinn::congestion::Bbr;
         let built = |on: bool| {
-            let bbr = Congestion::Bbr.factory(None, on, false).build(std::time::Instant::now(), 1200);
+            let bbr = Congestion::Bbr.factory(None, on, false, 0).build(std::time::Instant::now(), 1200);
             format!("{:?}", bbr.into_any().downcast::<Bbr>().expect("bbr"))
         };
         assert!(built(true).contains("every_sample: true"));
@@ -236,11 +249,23 @@ mod tests {
     fn the_delivery_rate_sample_reaches_bbr() {
         use wtransport::quinn::congestion::Bbr;
         let built = |on: bool| {
-            let bbr = Congestion::Bbr.factory(None, false, on).build(std::time::Instant::now(), 1200);
+            let bbr = Congestion::Bbr.factory(None, false, on, 0).build(std::time::Instant::now(), 1200);
             format!("{:?}", bbr.into_any().downcast::<Bbr>().expect("bbr"))
         };
         assert!(built(true).contains("delivery_rate: Some("));
         assert!(built(false).contains("delivery_rate: None"));
+    }
+
+    /// `--bbr-upstream-sample-rounds` reaches the BBR the server builds, beside the delivery rate's own filter.
+    #[test]
+    fn the_upstream_sample_rounds_reach_bbr() {
+        use wtransport::quinn::congestion::Bbr;
+        let built = |rounds: u64| {
+            let bbr = Congestion::Bbr.factory(None, false, true, rounds).build(std::time::Instant::now(), 1200);
+            format!("{:?}", bbr.into_any().downcast::<Bbr>().expect("bbr"))
+        };
+        assert!(built(10).contains("upstream_rounds: 10, delivery_filter: Some("));
+        assert!(built(0).contains("upstream_rounds: 0, delivery_filter: None"));
     }
 
     /// Every departure from quinn's stock stack is named in the banner, so a measured row cannot
@@ -258,6 +283,7 @@ mod tests {
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
             (TransportTuning { bbr_every_sample: true, ..stock() }, "bbr_every_sample"),
             (TransportTuning { bbr_delivery_rate: true, ..stock() }, "bbr_delivery_rate"),
+            (TransportTuning { bbr_upstream_sample_rounds: 10, ..stock() }, "bbr_upstream_sample_rounds=10"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");

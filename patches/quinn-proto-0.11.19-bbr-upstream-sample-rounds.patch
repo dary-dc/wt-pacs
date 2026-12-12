@@ -1,0 +1,245 @@
+diff --git a/src/congestion/bbr/bw_estimation.rs b/src/congestion/bbr/bw_estimation.rs
+index 2c35633..058efa8 100644
+--- a/src/congestion/bbr/bw_estimation.rs
++++ b/src/congestion/bbr/bw_estimation.rs
+@@ -19,6 +19,9 @@ pub(crate) struct BandwidthEstimation {
+     every_sample: bool,
+     delivery_rate: Option<DeliveryRate>,
+     last_sample: u64,
++    upstream_rounds: u64,
++    /// The delivery rate's own filter while upstream's sample leads; it becomes the estimate at round `upstream_rounds`.
++    delivery_filter: Option<MinMax>,
+ }
+ 
+ /// draft-cheng-iccrg-delivery-rate-estimation-02 §3: the connection's delivery state (its `C.`) and,
+@@ -98,14 +101,20 @@ impl DeliveryRate {
+ }
+ 
+ impl BandwidthEstimation {
+-    pub(crate) fn new(every_sample: bool, delivery_rate: bool) -> Self {
++    pub(crate) fn new(every_sample: bool, delivery_rate: bool, upstream_rounds: u64) -> Self {
+         Self {
+             every_sample,
+             delivery_rate: delivery_rate.then(DeliveryRate::default),
++            upstream_rounds,
++            delivery_filter: (delivery_rate && upstream_rounds > 0).then(MinMax::default),
+             ..Self::default()
+         }
+     }
+ 
++    fn upstream_leads(&self, round: u64) -> bool {
++        self.delivery_filter.is_some() && round < self.upstream_rounds
++    }
++
+     pub(crate) fn on_sent(&mut self, now: Instant, bytes: u64) {
+         self.prev_total_sent = self.total_sent;
+         self.total_sent += bytes;
+@@ -130,7 +139,9 @@ impl BandwidthEstimation {
+         self.acked_time = Some(now);
+         if let Some(d) = &mut self.delivery_rate {
+             d.on_ack(now, sent, bytes);
+-            return;
++            if !self.upstream_leads(round) {
++                return;
++            }
+         }
+ 
+         let prev_sent_time = match self.prev_sent_time {
+@@ -161,12 +172,16 @@ impl BandwidthEstimation {
+ 
+     fn offer(&mut self, bandwidth: u64, round: u64, app_limited: bool) {
+         self.last_sample = bandwidth;
+-        let offered = match self.every_sample {
+-            true => bandwidth > 0 && (!app_limited || self.max_filter.get() < bandwidth),
+-            false => !app_limited && self.max_filter.get() < bandwidth,
++        Self::offer_to(&mut self.max_filter, self.every_sample, bandwidth, round, app_limited);
++    }
++
++    fn offer_to(filter: &mut MinMax, every_sample: bool, bandwidth: u64, round: u64, app_limited: bool) {
++        let offered = match every_sample {
++            true => bandwidth > 0 && (!app_limited || filter.get() < bandwidth),
++            false => !app_limited && filter.get() < bandwidth,
+         };
+         if offered {
+-            self.max_filter.update_max(round, bandwidth);
++            filter.update_max(round, bandwidth);
+         }
+     }
+ 
+@@ -176,8 +191,18 @@ impl BandwidthEstimation {
+ 
+     pub(crate) fn end_acks(&mut self, now: Instant, in_flight: u64, min_rtt: Duration, round: u64, app_limited: bool) {
+         self.acked_at_last_window = self.total_acked;
+-        if let Some(sample) = self.delivery_rate.as_mut().and_then(|d| d.end_acks(now, in_flight, min_rtt)) {
+-            self.offer(sample, round, app_limited);
++        let leads = self.upstream_leads(round);
++        if !leads {
++            if let Some(filter) = self.delivery_filter.take() {
++                self.max_filter = filter;
++            }
++        }
++        let Some(sample) = self.delivery_rate.as_mut().and_then(|d| d.end_acks(now, in_flight, min_rtt)) else {
++            return;
++        };
++        match self.delivery_filter.as_mut() {
++            Some(filter) if leads => Self::offer_to(filter, self.every_sample, sample, round, app_limited),
++            _ => self.offer(sample, round, app_limited),
+         }
+     }
+ 
+@@ -222,7 +247,7 @@ mod every_sample {
+     }
+ 
+     fn high_then_twelve_low_rounds(every_sample: bool, app_limited: bool) -> u64 {
+-        let mut e = BandwidthEstimation::new(every_sample, false);
++        let mut e = BandwidthEstimation::new(every_sample, false, 0);
+         let mut at = sample(&mut e, Instant::now(), 100, 10_000, 0, false);
+         assert_eq!(e.get_estimate(), 100_000_000);
+         for round in 1..=12 {
+@@ -253,7 +278,7 @@ mod every_sample {
+     /// them would let a window of them empty the filter.
+     #[test]
+     fn a_zero_sample_is_not_offered() {
+-        let mut e = BandwidthEstimation::new(true, false);
++        let mut e = BandwidthEstimation::new(true, false, 0);
+         let at = sample(&mut e, Instant::now(), 1_000, 2_500, 0, false);
+         for round in 1..=12 {
+             e.on_ack(at, at, 1_200, round, false);
+@@ -273,6 +298,12 @@ mod delivery_rate {
+     /// 200 packets through a link of one packet a millisecond, 20 ms round trip, 20 in flight, every tenth
+     /// ACK frame held until 10 µs before the next: the filter's estimate and the last sample, bytes per second.
+     fn compressed_acks(delivery_rate: bool) -> (u64, u64) {
++        let e = compressed_acks_until(BandwidthEstimation::new(false, delivery_rate, 0), 200);
++        (e.get_estimate(), e.last_sample)
++    }
++
++    /// The same flow's first `packets` packets through `e`, which it returns.
++    fn compressed_acks_until(mut e: BandwidthEstimation, packets: usize) -> BandwidthEstimation {
+         let (ms, us) = (Duration::from_millis, Duration::from_micros);
+         let t0 = Instant::now();
+         let (mut sends, mut delivered_at, mut acks) = (Vec::new(), Vec::new(), Vec::new());
+@@ -289,8 +320,8 @@ mod delivery_rate {
+         }
+         let mut events: Vec<(Instant, bool, usize)> = (0..200).flat_map(|n| [(sends[n], true, n), (acks[n], false, n)]).collect();
+         events.sort();
+-        let (mut e, mut in_flight) = (BandwidthEstimation::new(false, delivery_rate), 0);
+-        for (at, is_send, n) in events {
++        let mut in_flight = 0;
++        for (at, is_send, n) in events.into_iter().filter(|&(_, _, n)| n < packets) {
+             let round = n as u64 / 20;
+             if is_send {
+                 e.on_sent(at, MTU);
+@@ -302,7 +333,7 @@ mod delivery_rate {
+             }
+         }
+         assert!(e.delivery_rate.as_ref().is_none_or(|d| d.sends.len() <= 1), "every acked send but the newest is dropped");
+-        (e.get_estimate(), e.last_sample)
++        e
+     }
+ 
+     /// The claim of the patch: two ACK frames close together make no reading above the link.
+@@ -325,7 +356,7 @@ mod delivery_rate {
+     #[test]
+     fn the_interval_is_the_longer_of_send_and_ack() {
+         let ms = Duration::from_millis;
+-        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true, 0));
+         e.on_sent(t0, MTU);
+         e.on_sent(t0 + ms(30), MTU);
+         e.on_ack(t0 + ms(40), t0, MTU, 0, false);
+@@ -341,7 +372,7 @@ mod delivery_rate {
+     #[test]
+     fn an_interval_under_min_rtt_makes_no_sample() {
+         let ms = Duration::from_millis;
+-        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true, 0));
+         e.on_sent(t0, MTU);
+         e.on_ack(t0 + ms(10), t0, MTU, 0, false);
+         e.end_acks(t0 + ms(10), 0, ms(11), 0, false);
+@@ -357,7 +388,7 @@ mod delivery_rate {
+     #[test]
+     fn a_later_frame_of_a_shared_instant_makes_a_sample() {
+         let ms = Duration::from_millis;
+-        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true, 0));
+         e.on_sent(t0, MTU);
+         e.on_sent(t0, MTU);
+         e.on_ack(t0 + ms(20), t0, MTU, 0, false);
+@@ -373,7 +404,7 @@ mod delivery_rate {
+     #[test]
+     fn a_flight_emptied_by_a_loss_restarts_the_interval() {
+         let ms = Duration::from_millis;
+-        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true, 0));
+         e.on_sent(t0, MTU);
+         e.on_sent(t0 + ms(1), MTU);
+         e.on_ack(t0 + ms(20), t0, MTU, 0, false);
+@@ -388,10 +419,24 @@ mod delivery_rate {
+     #[test]
+     fn an_app_limited_sample_is_not_offered() {
+         let ms = Duration::from_millis;
+-        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true));
++        let (t0, mut e) = (Instant::now(), BandwidthEstimation::new(false, true, 0));
+         e.on_sent(t0, MTU);
+         e.on_ack(t0 + ms(20), t0, MTU, 0, true);
+         e.end_acks(t0 + ms(20), 0, Duration::ZERO, 0, true);
+         assert_eq!((e.last_sample, e.get_estimate()), (MTU * 1_000 / 20, 0));
+     }
++
++    /// The lab's intervention: upstream's reading sets the estimate for the first `upstream_rounds` rounds, then the
++    /// delivery rate's filter, built alongside, replaces it whole.
++    #[test]
++    fn upstream_leads_its_rounds_then_the_delivery_rate_takes_over() {
++        let held = || BandwidthEstimation::new(false, true, 5);
++        let mut e = compressed_acks_until(held(), 100);
++        assert!(e.get_estimate() > 10 * LINK, "rounds 0-4: upstream's reading");
++        e.end_acks(Instant::now(), 0, Duration::from_millis(20), 5, false);
++        let estimate = e.get_estimate();
++        assert!(estimate <= LINK * 5 / 4 && estimate >= LINK * 3 / 4, "round 5, no new sample: the held filter's {estimate}");
++        let estimate = compressed_acks_until(held(), 200).get_estimate();
++        assert!(estimate <= LINK * 5 / 4 && estimate >= LINK * 3 / 4, "{estimate}");
++    }
+ }
+diff --git a/src/congestion/bbr/mod.rs b/src/congestion/bbr/mod.rs
+index 1ba2e91..746098e 100644
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -65,7 +65,7 @@ impl Bbr {
+     pub fn new(config: Arc<BbrConfig>, current_mtu: u16) -> Self {
+         let initial_window = config.initial_window;
+         Self {
+-            max_bandwidth: BandwidthEstimation::new(config.every_sample, config.delivery_rate),
++            max_bandwidth: BandwidthEstimation::new(config.every_sample, config.delivery_rate, config.upstream_sample_rounds),
+             config,
+             current_mtu: current_mtu as u64,
+             acked_bytes: 0,
+@@ -519,6 +519,7 @@ pub struct BbrConfig {
+     initial_window: u64,
+     every_sample: bool,
+     delivery_rate: bool,
++    upstream_sample_rounds: u64,
+ }
+ 
+ impl BbrConfig {
+@@ -545,6 +546,13 @@ impl BbrConfig {
+         self.delivery_rate = value;
+         self
+     }
++
++    /// Under `delivery_rate`, the rounds for which upstream's sample sets the estimate before the delivery
++    /// rate's filter replaces it: a lab intervention on the start, docs/transport/bbr-cost.md §10. 0 by default.
++    pub fn upstream_sample_rounds(&mut self, value: u64) -> &mut Self {
++        self.upstream_sample_rounds = value;
++        self
++    }
+ }
+ 
+ impl Default for BbrConfig {
+@@ -553,6 +561,7 @@ impl Default for BbrConfig {
+             initial_window: K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE,
+             every_sample: false,
+             delivery_rate: false,
++            upstream_sample_rounds: 0,
+         }
+     }
+ }

@@ -128,6 +128,7 @@ mod tests {
             segmentation_offload: true,
             bbr_every_sample: false,
             bbr_delivery_rate: false,
+            bbr_upstream_sample_rounds: 0,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -140,6 +141,7 @@ mod tests {
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
             &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--bbr-every-sample"], &["--bbr-delivery-rate"],
+            &["--bbr-delivery-rate", "--bbr-upstream-sample-rounds", "10"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -165,7 +167,7 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial",
-            "--advise-tile-names", "--fill-resumes-after-asks", "--bbr-every-sample", "--bbr-delivery-rate",
+            "--advise-tile-names", "--fill-resumes-after-asks", "--bbr-every-sample", "--bbr-delivery-rate", "--bbr-upstream-sample-rounds", "10",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -178,8 +180,17 @@ mod tests {
             fill_resumes_after_asks: true,
             bbr_every_sample: true,
             bbr_delivery_rate: true,
+            bbr_upstream_sample_rounds: Some(10),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
+    }
+
+    /// The start's rounds mean nothing without the delivery rate, so the flag alone is refused.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn the_upstream_sample_rounds_need_the_delivery_rate() {
+        let alone = ["series-server", "--series", "s.sbnd", "--bbr-upstream-sample-rounds", "10"];
+        assert!(Args::try_parse_from(alone).is_err());
     }
 }

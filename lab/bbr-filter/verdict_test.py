@@ -1,5 +1,5 @@
 import math, unittest
-from verdict import BANNER, START, fisher_fewer, fisher_more, rate2_firm, rate2_verdict, rate_firm, reading
+from verdict import BANNER, START, fisher_fewer, fisher_more, rate2_firm, rate2_verdict, rate_firm, reading, start_firm, start_verdict
 
 
 class FisherTest(unittest.TestCase):
@@ -88,6 +88,41 @@ class Rate2(unittest.TestCase):
         self.assertEqual(rate2_verdict({"AR": cost, "AR2": cost}), "the start cost stays")
         self.assertTrue(rate2_verdict({"AR": cost, "AR2": ["costs"] + ["tie"] * (n - 1)}).startswith("partly"))
         self.assertTrue(rate2_verdict({"AR": ["costs"] + ["tie"] * (n - 1), "AR2": tie}).startswith("the run did not"))
+
+
+class Start(unittest.TestCase):
+    BANNERS = {"AB": {"banner": "transport=congestion=bbr", "sha256": "a"},
+               "AR": {"banner": "transport=congestion=bbr,bbr_delivery_rate", "sha256": "a"},
+               "AH": {"banner": "transport=congestion=bbr,bbr_delivery_rate,bbr_upstream_sample_rounds=10", "sha256": "a"}}
+
+    def visit(self, label, taken=2_500_000, at250=4_000_000):
+        return {"label": label, "form": "LOSS", "cell": "J1", "round": 0, "trace": [{"takenMax": taken, "series": [[100, at250]]}]}
+
+    def test_a_clean_run_breaks_nothing(self):
+        """One binary, the three banners, samples in every visit, AH's early estimate the release's: nothing broken."""
+        self.assertEqual(start_firm([self.visit("AR"), self.visit("AH"), self.visit("AB", None)], self.BANNERS), [])
+
+    def test_two_binaries_or_a_wrong_banner_are_named(self):
+        """Every arm on one binary; AR without the hold's rounds, AH with 10 of them."""
+        self.assertEqual(len(start_firm([], self.BANNERS | {"AH": self.BANNERS["AH"] | {"sha256": "b"}})), 1)
+        self.assertEqual(len(start_firm([], self.BANNERS | {"AR": self.BANNERS["AH"]})), 1)
+        self.assertEqual(len(start_firm([], self.BANNERS | {"AH": self.BANNERS["AR"]})), 1)
+        self.assertEqual(len(start_firm([], self.BANNERS | {"AB": self.BANNERS["AR"]})), 1)
+
+    def test_a_hold_that_did_not_take_is_void(self):
+        """AH's estimate at 250 ms under 1.2x the link at the median breaks the run, and an AH visit with no sample too."""
+        self.assertEqual(len(start_firm([self.visit("AH", at250=2_500_000)], self.BANNERS)), 1)
+        self.assertEqual(len(start_firm([self.visit("AH", None)], self.BANNERS)), 1)
+
+    def test_the_verdict_words(self):
+        """Holds on two first-picture helps and no cost; refuted on none; partly else; nothing said without AR's cost."""
+        n = len(START)
+        cost, tie = ["costs"] * 2 + ["tie"] * (n - 2), ["tie"] * n
+        self.assertTrue(start_verdict({"AR/AB": cost, "AH/AR": ["helps"] * 2 + ["tie"] * (n - 2)}).startswith("holds"))
+        self.assertTrue(start_verdict({"AR/AB": cost, "AH/AR": ["tie"] * 4 + ["helps"] * 2}).startswith("refuted"))
+        self.assertTrue(start_verdict({"AR/AB": cost, "AH/AR": ["helps"] + ["tie"] * (n - 1)}).startswith("partly"))
+        self.assertTrue(start_verdict({"AR/AB": cost, "AH/AR": ["helps"] * 2 + ["tie"] * 3 + ["costs"]}).startswith("partly"))
+        self.assertTrue(start_verdict({"AR/AB": ["costs"] + ["tie"] * (n - 1), "AH/AR": tie}).startswith("the run did not"))
 
 if __name__ == "__main__":
     unittest.main()

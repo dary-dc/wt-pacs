@@ -1870,6 +1870,17 @@ mod tests {
         }
     }
 
+    /// `--bbr-upstream-sample-rounds` reaches the transport tuning, and its absence leaves it off.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_upstream_sample_rounds_reach_the_tuning() {
+        let fx = Fixture::new(1);
+        for (rounds, want) in [(None, 0), (Some(10), 10)] {
+            let lab = LabLevers { bbr_delivery_rate: true, bbr_upstream_sample_rounds: rounds, ..LabLevers::default() };
+            assert_eq!(lab_levers::apply(ServeConfig { lab, ..fx.config() }).tuning.bbr_upstream_sample_rounds, want);
+        }
+    }
+
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the
     /// same series unforced reads it from the page cache it was just written into.
     #[cfg(feature = "lab-levers")]
