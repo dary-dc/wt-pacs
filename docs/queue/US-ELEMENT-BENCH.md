@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 16:10 UTC
-heartbeat: 2026-12-12 16:38 UTC
+heartbeat: 2026-12-12 16:53 UTC
 by: GV9Aa7u8
 outputs: claude/us-element-bench (9a2bfe24e the rule; harness lab/element/paths/bench.mjs, bench-read.mjs, web.mjs)
 
 ## Resume
+
+2026-12-12 16:53 UTC: first run aborted (harness: the next set's pair started before the last freed its ports; U's 5.6 MB clip never buffered whole while paused), both fixed and pushed. Measured run restarted 16:53 into lab/element/paths/rows/bench-2026-12-12.jsonl. usb_cine_long's archive now fetched: its series after the run, then a second campaign on it alone.
 
 2026-12-12 16:38 UTC: the measured run started 16:27 (2 rounds, O E U, uscine_crc1, uscine_crc2, ustrus_1, 2 Mbit/s), rows to lab/element/paths/rows/bench-2026-12-12.jsonl in /home/user/rel (pushed when done). §5 the phone protocol pushed.
 
