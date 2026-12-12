@@ -53,7 +53,9 @@ beyond it. On a share (on time, scroll steps seen) the margin is 5 points or the
 every process of the cell's CPU seconds) and memory (the sum of every process's PSS at the cell's end) the margin is 10 % of
 O's or the A/A spread, the larger. The exact frame: the lossless press on the paused slice must end with the product's own
 checksum of the exact frame matching (`progress().seen.exact` up by one and the slice shown `lossless`), every arm, every run;
-one failure blocks the arm. A cell where the host saturates (every process's CPU over the cell's wall time above 3.5 of the 4
+one failure blocks the arm. *Added after the smoke run (one round on uscine_crc1, 16:20 UTC), before the measured
+rows, the rule's only change:* a count (stalls; far seeks never shown in 20 s) is **worse** on any higher median, no margin;
+T3 gates the far-seek cell alone. A cell where the host saturates (every process's CPU over the cell's wall time above 3.5 of the 4
 cores) claims nothing. A cell whose intervention (T1 to T3) fails claims nothing. Nothing here is about a phone.
 
 ## 3. Setup
@@ -63,13 +65,14 @@ page from the dev image's nginx (`lab/element/paths/web.mjs`, the product's temp
 HTTP/3, the pair from `series-server` on 4433 and 4434; so only the query differs between arms. Each run is a fresh browser and
 one arm; each set a fresh tab, twice: unshaped (first frame, playback, steps, scroll, the exact frame) and shaped (first frame,
 far seek). The shaping is a token bucket on the loopback interface (`tc qdisc … tbf`), every byte the page and the pair move
-included; the container has no `netem`, so no delay and no loss: a rate, nothing else.
+included; the container has no `netem`, so no delay and no loss: a rate, nothing else, 2 Mbit/s, so that the smallest clip (uscine_crc1's 290 kB) takes over a
+second (**derived**: 290 kB × 8 / 2 Mbit/s = 1.16 s).
 
 ```bash
 ingest/tools.sh && cargo build --release -p series-server -p pack-series && client/transport/wasm/build.sh
 client/decode/wasm/fetch_openjph.sh && client/decode/wasm/fetch_xxh3.sh
 lab/element/paths/series.sh "$SERIES" uscine_crc1 uscine_crc2 ustrus_1 usb_cine_long
 for v in "$SERIES"/*-e8.sbnd; do node ingest/coded-frames/mp4.mjs "$v" "${v%.sbnd}.metadata.json" "${v%.sbnd}.mp4"; done
-NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs "$SERIES" ROWS.jsonl --rounds 2      # root: tc on lo
+NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs "$SERIES" ROWS.jsonl --rounds 2 --rate 2mbit     # root: tc on lo
 node lab/element/paths/bench-read.mjs ROWS.jsonl
 ```

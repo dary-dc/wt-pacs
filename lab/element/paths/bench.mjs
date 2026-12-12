@@ -2,7 +2,7 @@
 // over HTTP/3 (U), each from the same page served by web.mjs; cells and rule in docs/design/us-element-bench.md. Each run a fresh
 // browser and one arm, each arm twice a round mirrored; each set a fresh tab unshaped, then a fresh tab on the shaped link.
 //
-//   NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs SERIES_DIR OUT.jsonl [--rounds N] [--sets a,b] [--arms O,E,U] [--rate 20mbit]
+//   NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs SERIES_DIR OUT.jsonl [--rounds N] [--sets a,b] [--arms O,E,U] [--rate 2mbit]
 //   SERIES_DIR as series.sh wrote it, each SET-e8.mp4 beside its view (ingest/coded-frames/mp4.mjs). Root: the shaping is tc on lo.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, statSync } from "node:fs";
@@ -18,7 +18,7 @@ const ROUNDS = Number(arg("--rounds", 1));
 const SETS = arg("--sets", "uscine_crc1,uscine_crc2,ustrus_1,usb_cine_long").split(",");
 const ARMS = { O: {}, E: { play: "element" }, U: { play: "element-url" } };
 const arms = arg("--arms", "O,E,U").split(",");
-const RATE = arg("--rate", "20mbit");
+const RATE = arg("--rate", "2mbit");
 const loopsOf = (set) => (set === "usb_cine_long" ? 2 : 3);
 
 /** The token bucket on loopback at RATE, or none: every byte the page and the pair move passes it. */
