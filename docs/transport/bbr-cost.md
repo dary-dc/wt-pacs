@@ -738,7 +738,7 @@ egress for the job's length (`arms.sh profile=`), every one under the host's ~53
 `where.sh`), `lab/net-client/rounds.mjs` with `dbts_b1-q8-g8` and the product's client (`ts`), the cells taken in turn:
 **J1** and **J3** (`jump.mjs`: the last frame, frame 20, 300 ms after frame 0 shows; the jump's time), **F** (the fill
 alone; `fillMs`), **FT** (F with **the fairness flow** started 5 s before the visit and stopped at its end), **T** (the
-fairness flow alone, 20 s). The fairness flow is `lab/net-client/tcp-flow.mjs`: one TCP connection to the host's nginx
+fairness flow alone, 20 s). The fairness flow is `lab/net-client/tcp-flow.mjs` (on `claude/net-check` `3d991e1c8`): one TCP connection to the host's nginx
 (HTTP/2, TCP 443, the host's kernel TCP in the web container, its controller printed by the job), the web set's largest file
 fetched again and again, eight requests in flight, the bytes received stamped every 250 ms. The relay's K and X have no
 host form (`jump.mjs` has J1, J3, F, O): not run, said so.
