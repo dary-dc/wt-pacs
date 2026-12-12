@@ -1,0 +1,1 @@
+{"session_id": 0, "t_ms": 72161, "unix_ms": 1797050689990, "closed": false, "rtt_us": 118956, "min_rtt_us": 118762, "cwnd": 63119, "congestion_events": 527, "lost_packets": 2668, "lost_bytes": 3271787, "sent_packets": 3920, "sent_bytes": 4789245, "black_holes_detected": 2, "current_mtu": 1200, "dropped_since_last": 0}
