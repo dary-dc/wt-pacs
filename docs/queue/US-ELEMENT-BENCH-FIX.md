@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 18:31 UTC
-heartbeat: 2026-12-12 18:45 UTC
+heartbeat: 2026-12-12 19:12 UTC
 by: mLZwkoPw
 outputs: (pending) claude/us-element-bench, PR 526
 
 ## Resume
+
+2026-12-12 19:12 UTC: M1 to M4 answered on the page (pushed). The first build stopped at wasm-pack (absent): cargo install wasm-pack, then /tmp/claude-0/s/build2.sh (WASM, decoders, series, MP4s). Next unchanged: the bench, the mutant, §4.4.
 
 2026-12-12 18:45 UTC: ca96474b2 on claude/us-element-bench: bench.mjs's firstOf returns navigationMs (rAF t, from performance.timeOrigin) beside firstRafMs (from issuedAt, the old origin); bench-read.mjs reads navigationMs (old rows: no data). Building in /home/user/wt-pacs (/tmp/claude-0/s/build.sh: venv, ingest/tools.sh, series-server, WASM, series.sh to /home/user/series for the four clips, their MP4s). Next: the full bench, 2 rounds, three clips then usb_cine_long alone, as the original (NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs /home/user/series ROWS.jsonl --rounds 2 [--sets usb_cine_long]); first-frame cells from it, the mutant (bench-read on firstRafMs), the page.
 
