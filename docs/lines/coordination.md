@@ -54,6 +54,30 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-12, 13:45 UTC
+
+**Since 12-11 03:45** (each row's status file has its numbers and limits): ranked streams with BBR are in the release
+(RANKED-ADOPT, merged `6bb646a06`; DECODE-FAIL-RANKED and its fix closed the decode failures). On the owner's phone over LTE
+the new release tied the old on time and pushed about twice the bytes on long transfers, more than half dropped
+(PHONE-ROUND-SITTING-RANKED-REVIEW); CARRIER-COUNT: a carrier may bill those drops. BBR's waste: the filter's memory is not
+the cause (BBR-FILTER-FIX); a proper rate sample stops the floods but costs ~0.1 s on the first picture (BBR-RATE-SAMPLE and
+its fix, cause theory); the random-loss Cubic is thrifty on random loss and loses behind a policer (BBR-CUBIC-RANDOM,
+BBR-HOST-THREE). Behind a 10 Mbit/s policer our WebTransport fetched a 467 kB clip 8-20 times slower than HTTP/2 and HTTP/3
+(H2-ARM-EXT), cause unknown. TCP's idle restart: off removes the 5 s penalty in one run (TCP-IDLE-CHECK), not decided by
+TCP-IDLE-ADOPT's rule (PR 522). Long outages recover by themselves (HOST-OUTAGE-LONG). Read-ahead stays a choice, not the
+default (READ-AHEAD-O1). Keep-what-arrives shelved in the release's history (KEEP-ARRIVALS-SHELVE). The data-usage presets
+are built (VIEW-DK-BUILD); TERMS-DK and DK-ONE-KIND propose names and one batch kind. The dev and prod images are built
+(IMAGES-DEV-PROD-BUILD).
+
+**This session (12-12, 13:00-13:45)**: ELEMENT-LAYOUT-BUILD marked done, its review opens the draft PR (no local PR tool;
+the stored token's use refused); BBR-RATE-CAP-BUILD withdrawn (re-aimed as BBR-FILTER-FIX on 12-11); SMALL-XFER-CAUSE
+re-queued, now holding the host; queued BBR-START, POLICER-CAUSE, SLOW-LOAD-CAUSE, EXACT-BEHIND-FILL, each with its review.
+
+**Open for the owner**: TCP-IDLE-ADOPT's setting (PR 522; recommended: adopt, below its rule, cheap to undo); TERMS-DK's names;
+DK-ONE-KIND's wire change (after its measurement); the branch `claude/keep-arrivals-build` (merged; its deletion refused to
+this session's tools); HOST-2-DESIGN's rental and setup steps; from 12-11: API-V0-CANDIDATES B2, the D2 lab door, the
+single-series probe, ACCESS-OPTIONS, PR 509.
+
 ## Resume 2026-12-11, 03:45 UTC
 
 **The session of 12-10 12:00 to 12-11 03:45** (the owner, a learning exchange; decisions binding, each recorded where it lives):
