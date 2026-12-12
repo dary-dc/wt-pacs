@@ -1,0 +1,50 @@
+servers server; arms {"B": [], "R": ["--congestion", "cubic-restart"], "C": ["--congestion", "cubic-classify"], "AR": ["--bbr-delivery-rate"]}; 4 blocks of 90 s a slot; profile burst1-40
+web's TCP: ['cubic', '1']
+slot 0 block 0 B 90000 ms
+server: 261 rows, 6 sessions closed
+exact: not running
+slot 1 block 0 R 90000 ms
+server: 209 rows, 2 sessions closed
+exact: not running
+slot 2 block 0 AR 90000 ms
+server: 392 rows, 8 sessions closed
+exact: not running
+slot 3 block 0 C 90000 ms
+server: 345 rows, 8 sessions closed
+exact: not running
+slot 4 block 1 R 90001 ms
+server: 234 rows, 2 sessions closed
+exact: not running
+slot 5 block 1 C 90000 ms
+server: 346 rows, 9 sessions closed
+exact: not running
+slot 6 block 1 B 90000 ms
+server: 431 rows, 10 sessions closed
+exact: not running
+slot 7 block 1 AR 90000 ms
+server: 401 rows, 8 sessions closed
+exact: not running
+slot 8 block 2 C 90000 ms
+server: 344 rows, 8 sessions closed
+exact: not running
+slot 9 block 2 AR 90000 ms
+server: 335 rows, 9 sessions closed
+exact: not running
+slot 10 block 2 R 90000 ms
+server: 199 rows, 3 sessions closed
+exact: not running
+slot 11 block 2 B 90000 ms
+server: 404 rows, 11 sessions closed
+exact: not running
+slot 12 block 3 AR 90000 ms
+server: 423 rows, 9 sessions closed
+exact: not running
+slot 13 block 3 B 90000 ms
+server: 389 rows, 8 sessions closed
+exact: not running
+slot 14 block 3 C 90000 ms
+server: 290 rows, 6 sessions closed
+exact: not running
+slot 15 block 3 R 90000 ms
+server: 276 rows, 3 sessions closed
+exact: not running
