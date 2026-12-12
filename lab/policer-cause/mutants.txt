@@ -1,2 +1,3 @@
 POLICER-CAUSE: lab/policer-cause/policer_test.py against six mutants of link_impair.py's policer (2026-12-12), each killed:
 M1 no refill; M2 no cap at the burst; M3 policer off; M4 both directions policed; M5 tokens not spent; M6 kbit read as bytes.
+read_test.py mutants (2026-12-12): x3 for x4; no overlap check; holds without every-round; refuted band 0.7 for 0.8; each killed.
