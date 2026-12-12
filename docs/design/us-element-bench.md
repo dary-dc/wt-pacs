@@ -76,3 +76,38 @@ for v in "$SERIES"/*-e8.sbnd; do node ingest/coded-frames/mp4.mjs "$v" "${v%.sbn
 NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs "$SERIES" ROWS.jsonl --rounds 2 --rate 2mbit     # root: tc on lo
 node lab/element/paths/bench-read.mjs ROWS.jsonl
 ```
+
+## 5. The phone: the same cells, written, not run
+
+The owner's sitting, local; the rule of §2 and the arms unchanged, three rounds. What differs from the headless run, and what
+the harness still lacks before the sitting can run (**owed**, not built here):
+
+* **The page and the pair from the laptop** over the Wi-Fi: `web.mjs`'s stage (nginx on 443, TCP and UDP; the pair on 4433 and
+  4434), the transport files naming the laptop's address in place of `127.0.0.1` (`DIAL`, as `scripts/demo-pair.sh`), the
+  firewall's 443 and 4433–4434 open. The phone's Chrome must trust the dev certificate and use HTTP/3 to it: its command-line file
+  (`/data/local/tmp/chrome-command-line`, read when `chrome://flags` *Enable command line on non-rooted devices* is on) carrying
+  `--ignore-certificate-errors-spki-list=<web.mjs spki()> --origin-to-force-quic-on=<laptop>:443` (**theory**: Chrome's debug
+  switch, not checked on a phone). T1 then reads nginx's log as here.
+* **A fresh Chrome a run, a tab a fixture**: `race.mjs`'s `RESTART` and `newTab()` over DevTools (`adb forward tcp:9222
+  localabstract:chrome_devtools_remote`), the device log streamed a run and the battery's °C a fixture; a page ever hidden voids
+  its row (`lab/element/paths/README.md` §The phone).
+* **Every process, the codec service included.** On Android the video element decodes through the platform's codecs, in the
+  codec service (`media.swcodec`, or `media.hwcodec` for the hardware AV1 decoder), outside Chrome's processes (**theory**; the
+  pattern `media\.(?:sw|hw)?codec` of `lab/devices/hwclip.py` on `claude/element-codec-cpu`, fixed by ELEMENT-CODEC-CPU). So the
+  phone's E and U decode cost is not in DevTools' process list: CPU per thread from `/proc/<pid>/task/*/stat` and PSS from
+  `dumpsys meminfo <pid>` over `adb`, Chrome's processes and the codec service's, as `hwclip.py`'s device readers do. Nothing
+  measured here says what the element costs on a phone.
+* **The shaping** on the laptop's Wi-Fi interface, `tbf` at 2 Mbit/s as here: both the page's bytes and the pair's leave
+  through it. The phone's own radio adds what loopback lacks (delay, loss); the cell claims the arms' order under it, not a link.
+* **The decoder each arm got**, named from the device log (`read.mjs`'s `decoderOf`): O as the product runs it (WebCodecs,
+  `prefer-software`), E and U whichever codec the platform picked; a row whose decoder is not named is reported, not read past.
+
+```bash
+# Owed first: bench.mjs --phone (race.mjs's fresh() and newTab() over CDP, hwclip.py's readers in place of SystemInfo and /proc,
+# the stage's address from DIAL, the shaping on IFACE). Then, the phone on USB, Chrome closed, charging, Do Not Disturb:
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+export CDP=http://127.0.0.1:9222 DIAL=$HOST IFACE=wlan0 REGISTRY=docker.io/library NODE_PATH=$(npm root -g)
+sudo -E node lab/element/paths/bench.mjs "$SERIES" "$ROWS/bench-phone.jsonl" --phone --rounds 3 --rate 2mbit
+node lab/element/paths/bench-read.mjs "$ROWS/bench-phone.jsonl" > "$ROWS/bench-phone-read.tsv"
+adb forward --remove tcp:9222
+```
