@@ -1,0 +1,17 @@
+{"slot": 0, "block": 0, "arm": "B", "flags": [], "start": 1797044643559, "end": 1797044733559}
+{"slot": 1, "block": 0, "arm": "R", "flags": ["--congestion", "cubic-restart"], "start": 1797044739361, "end": 1797044829361}
+{"slot": 2, "block": 0, "arm": "AR", "flags": ["--bbr-delivery-rate"], "start": 1797044835682, "end": 1797044925682}
+{"slot": 3, "block": 0, "arm": "C", "flags": ["--congestion", "cubic-classify"], "start": 1797044931754, "end": 1797045021754}
+{"slot": 4, "block": 1, "arm": "R", "flags": ["--congestion", "cubic-restart"], "start": 1797045027481, "end": 1797045117481}
+{"slot": 5, "block": 1, "arm": "C", "flags": ["--congestion", "cubic-classify"], "start": 1797045123074, "end": 1797045213074}
+{"slot": 6, "block": 1, "arm": "B", "flags": [], "start": 1797045218961, "end": 1797045308961}
+{"slot": 7, "block": 1, "arm": "AR", "flags": ["--bbr-delivery-rate"], "start": 1797045314672, "end": 1797045404672}
+{"slot": 8, "block": 2, "arm": "C", "flags": ["--congestion", "cubic-classify"], "start": 1797045411070, "end": 1797045501070}
+{"slot": 9, "block": 2, "arm": "AR", "flags": ["--bbr-delivery-rate"], "start": 1797045507283, "end": 1797045597283}
+{"slot": 10, "block": 2, "arm": "R", "flags": ["--congestion", "cubic-restart"], "start": 1797045604466, "end": 1797045694466}
+{"slot": 11, "block": 2, "arm": "B", "flags": [], "start": 1797045700367, "end": 1797045790367}
+{"slot": 12, "block": 3, "arm": "AR", "flags": ["--bbr-delivery-rate"], "start": 1797045796586, "end": 1797045886586}
+{"slot": 13, "block": 3, "arm": "B", "flags": [], "start": 1797045892994, "end": 1797045982994}
+{"slot": 14, "block": 3, "arm": "C", "flags": ["--congestion", "cubic-classify"], "start": 1797045988750, "end": 1797046078750}
+{"slot": 15, "block": 3, "arm": "R", "flags": ["--congestion", "cubic-restart"], "start": 1797046084578, "end": 1797046174579}
+{"restored": 1797046180382}
