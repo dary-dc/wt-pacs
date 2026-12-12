@@ -107,3 +107,43 @@ its navigation, the page fetched straight from the static host so that only the 
 forms alike: no shaped page load inflates `SH10`). A P visit that times out counts as 180 s, slower than any measured one. **F and
 X are dropped from steps 1 and 3**; step 2's readings are read on P visits. **7 rounds** a pair, not 5 (P is short). Every other
 line of the rule stands; "median F" reads "median P".
+
+## Amendment 2 (2026-12-12 15:05 UTC, after the rows; POLICER-CAUSE-FIX, closing POLICER-CAUSE-REVIEW's B1): candidate C7
+
+The rows above stand as measured; this adds the candidate the list missed. It is **theory** on the host, **measured** only on a
+veth (`claude/work-ledger:docs/queue/POLICER-CAUSE-REVIEW/tbf-gso-1212.txt`: Linux 6.18, `policer-10`'s tbf as root, Python
+senders, 20 trials an arm).
+
+| | candidate (**theory**) | reading | intervention |
+| --- | --- | --- | --- |
+| C7 | tbf's `limit 3kb` is a byte cap on its child bfifo, tested against each skb's whole length; a UDP GSO send is one skb until the device, so every send of three or more 1 200 B datagrams is dropped whole, whatever the bucket holds, and quinn sends that way by default | tc's `dropped` against `sent` on the host's egress (drops count skbs, sent counts segments), the server's datagrams per `sendmsg` | `--segmentation-offload false` (a `lab-levers` build, `server/src/transport/lab_levers.rs`) against the default, W alone through `policer-10` |
+
+**Sources** (Linux v6.18, `net/sched/`, quoted verbatim). `sch_tbf.c` `tbf_enqueue`: "if (qdisc_pkt_len(skb) > q->max_size) {
+if (skb_is_gso(skb) && skb_gso_validate_mac_len(skb, q->max_size)) return tbf_segment(skb, sch, to_free); return
+qdisc_drop(skb, sch, to_free); } ret = qdisc_enqueue(skb, q->qdisc, to_free);"; its child: "child = fifo_create_dflt(sch,
+&bfifo_qdisc_ops, qopt->limit,"; `sch_fifo.c` `bfifo_enqueue`: "if (likely(sch->qstats.backlog + qdisc_pkt_len(skb) <=
+READ_ONCE(sch->limit)))" (else the skb is dropped). `sch_netem.c` splits a GSO skb only when it corrupts it: "if (q->corrupt &&
+q->corrupt >= get_crandom(&q->corrupt_cor, &q->prng)) { if (skb_is_gso(skb)) { skb = netem_segment(skb, sch, to_free);" and
+`policer-10` sets no corruption, so the host's tbf, netem's child, sees whole sends (**theory**).
+
+**Measured on the veth** (the review's): a 24-datagram GSO send of 1 200 B passed 0 of 480 datagrams, a 3-datagram send 0 of 60,
+a 2-datagram send 40 of 40, the same 24 sent singly 480 of 480; at 1 452 B (a send above the 32 kB bucket, which tbf segments) 2
+of each 24 passed. The release sends GSO by default (`server/src/transport/tuning.rs` `segmentation_offload: true`), and this
+row's path stats show 4.9 datagrams a `sendmsg` for both arms under `POL10` (`rows-step1.jsonl` at `0482043e9`).
+
+**nginx 1.29.8, the comparison** (`src/event/quic/ngx_event_quic_output.c`, `ngx_quic_allow_segmentation`, quoted verbatim): it
+batches only while the queued frames fit the window's room, "if (qc->congestion.in_flight + bytes >= qc->congestion.window) {
+return 0; }", and only past three packets, "if (bytes > len * 3) { /* require at least ~3 full packets to batch */ return 1;
+}"; otherwise `ngx_quic_create_datagrams` sends one datagram a call. So nginx's batches, when it makes them, are four or more
+datagrams and would be dropped the same way; but an ACK-clocked window frees little room at a time, so behind a policer nginx
+sends mostly single datagrams, which tbf passes (**theory**, not counted on the host). H2-ARM-EXT's nginx ran `quic_gso on`
+(`lab/host/h3.py` on `claude/h2-arm-build`).
+
+**Why the relay could not show it.** `lab/scripts/link_impair.py` forwards datagram by datagram in userspace; it never sees a
+GSO send (`docs/rig-limits.md`: GSO and GRO through the relay are not admissible). C1-C6's readings on the relay say nothing
+about C7.
+
+**What separates it on the host** (proposed, not queued here): W alone through `policer-10`, the server a `lab-levers` build,
+arms `--segmentation-offload false` and the default interleaved, tc's `-s` counters read before and after each check, the
+server's datagrams per `sendmsg`; C7 predicts the single-datagram arm near nginx's HTTP/3 time and the default arm collapsed
+with tc's drops far fewer than the datagrams lost.
