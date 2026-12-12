@@ -121,8 +121,9 @@ carrying to the host plan** only if it costs against AB on no reading of the run
 and on JIT (one-sided Fisher p < 0.05 each). Nothing is adopted.
 
 **Predictions (theory, before the rows).** AS's start like AH's: first picture and exact frame tie AB, help against AR on
-LOSS and DEEP18. CLEAN: all ties (the start's 480 000 B target is under its 300-packet queue's 360 000 B plus the BDP, so
-nothing overflows; *derived*). The wire: AS's blown visits on LOSS between AR's 0 and AH's 3 of 30 (its floor ends at round 10
+LOSS and DEEP18. CLEAN: the start's 480 000 B target is over its 300-packet queue's 360 000 B plus its ~22 kB BDP (*derived*;
+*corrected before any row*, this line first read "under"), so if Startup ends inside the 10 rounds (~20 ms at CLEAN's RTT)
+AS may drop bytes there; time ties. The wire: AS's blown visits on LOSS between AR's 0 and AH's 3 of 30 (its floor ends at round 10
 as AH's hold did, and is bounded by 2 initial windows where AH followed quinn's reading up to 4.85x the link); on JIT, AR's
 fill and jump helps (§9) kept. **Expected: the start recovers; carried only if JIT's and LOSS's blow-ups stay off.**
 
