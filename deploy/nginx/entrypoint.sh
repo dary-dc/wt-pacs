@@ -1,5 +1,5 @@
 #!/bin/sh
-# Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
+# Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET and MEDIA_SRC, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}" "${WS_UPSTREAM:=}"
 # The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
@@ -30,6 +30,9 @@ if [ -n "$WS_UPSTREAM" ]; then
   export WS_UPSTREAM
   WEBSOCKET=$(envsubst '${WS_UPSTREAM}' < /etc/nginx/templates/websocket.conf)
 fi
-export SERIES EXACT_SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET
-envsubst '${SERIES} ${EXACT_SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
+# An image carrying the element view lets its video play the view worker's media source: deploy/README.md §Dev and prod images.
+MEDIA_SRC=""
+if [ -d /srv/wt-pacs/client/view-element ]; then MEDIA_SRC="media-src blob:; "; fi
+export SERIES EXACT_SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET MEDIA_SRC
+envsubst '${SERIES} ${EXACT_SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET} ${MEDIA_SRC}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'

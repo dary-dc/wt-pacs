@@ -33,6 +33,8 @@ export function levers(q) {
     ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("fill") === "0" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
     ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
+    // Protocol C's harness drives the page itself: lab/element/paths/race.mjs.
+    ...(q.get("paths") === "1" && { paths: true }),
   };
   return { ...lab, hooks: pageHooks(q, lab) };
 }

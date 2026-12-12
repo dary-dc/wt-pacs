@@ -95,7 +95,7 @@ if [ "$LOCAL" -eq 1 ]; then
     || { kill $PY; exit 2; }
   ln -s "$WT" "$NG/root/wt"
   ln -s "$EXACT_WT" "$NG/root/exact-wt"
-  sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${EXACT_SERIES}#'"$SERIES"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' -e 's#\${WEBSOCKET}##' \
+  sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${EXACT_SERIES}#'"$SERIES"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' -e 's#\${WEBSOCKET}##' -e 's#\${MEDIA_SRC}##' \
     -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433 https://127.0.0.1:4434 wss://127.0.0.1:4434#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$PAIR/#g" \
     -e 's#\${HTTP_LISTEN}#127.0.0.1:'"$NG_PORT"'#' "$ROOT/deploy/nginx/wt-pacs.conf.template" > "$NG/server.conf"
   printf 'pid %s/nginx.pid;\nerror_log %s/error.log error;\nevents {}\nhttp {\n  access_log off;\n  default_type application/octet-stream;\n' "$NG" "$NG" > "$NG/nginx.conf"
@@ -165,7 +165,9 @@ for p in /client/viewer/viewer.js /client/decode/wasm/built/openjph/openjph.wasm
   else printf '  MISS %-38s gzip, got "%s"\n' "$p" "$enc"; fail=1; fi
 done
 [ $large -eq 1 ] || printf '  skip %-38s under 1 KiB, sent as it is\n' "/series/metadata gzip"
-# The policy on the page and on a worker's script, naming both servers of the pair; the dev host's page differs in connect-src alone.
+# The policy on the page and on a worker's script, naming both servers of the pair; the dev host's page differs in connect-src,
+# and in media-src, which nginx sends only where the element view is served (entrypoint.sh).
+nomedia() { sed -e 's/connect-src [^;]*;//' -e 's/media-src [^;]*; //'; }
 csp() { curl -sS -o /dev/null -D- "http://127.0.0.1:$1$2" | grep -i '^content-security-policy:' | tr -d '\r' | cut -d' ' -f2-; }
 for p in / /client/transport/downloader.js; do
   case $(csp "$NG_PORT" "$p") in
@@ -173,9 +175,13 @@ for p in / /client/transport/downloader.js; do
     *) printf '  MISS %-38s CSP naming both servers, got "%s"\n' "$p" "$(csp "$NG_PORT" "$p")"; fail=1 ;;
   esac
 done
-if [ "$(csp "$PY_PORT" / | sed 's/connect-src [^;]*;//')" = "$(csp "$NG_PORT" / | sed 's/connect-src [^;]*;//')" ]; then
-  printf '  ok   %-38s %s\n' "CSP on /" "the dev host's, bar connect-src"
+if [ "$(csp "$PY_PORT" / | nomedia)" = "$(csp "$NG_PORT" / | nomedia)" ]; then
+  printf '  ok   %-38s %s\n' "CSP on /" "the dev host's, bar connect-src and media-src"
 else printf '  DIFF %-38s\n    dev-server %s\n    nginx      %s\n' "CSP on /" "$(csp "$PY_PORT" /)" "$(csp "$NG_PORT" /)"; fail=1; fi
+media=no; case $(csp "$NG_PORT" /) in *"media-src blob:;"*) media=yes ;; esac
+served=no; [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$NG_PORT/client/view-element/element.js")" = 200 ] && served=yes
+if [ $media = $served ]; then printf '  ok   %-38s %s\n' "CSP media-src" "blob: with the element view alone (served: $served)"
+else printf '  MISS %-38s media-src blob: %s, the element view served %s\n' "CSP media-src" "$media" "$served"; fail=1; fi
 server=$(curl -sS -o /dev/null -D- "http://127.0.0.1:$NG_PORT/" | grep -i '^server:' | tr -d '\r' | cut -d' ' -f2-)
 if [ "$server" = "nginx" ]; then printf '  ok   %-38s %s\n' "Server header" "$server"
 else printf '  MISS %-38s "%s", not "nginx"\n' "Server header" "$server"; fail=1; fi

@@ -1,0 +1,58 @@
+## clean-launch
+arm	set	run	first ms	P ms	loop 1 on time	loops 2-3 on time	forward med/p90	back med/p90	jump med/p90	unseen	decoder	°C	hidden
+E	ramp	0.0	575	16.7	100.0–100.0 %	100.0–100.0 %	33/34 (23)	17/50 (23)	34/50 (28)	0	–	–	no
+O-sw8	ramp	0.1	162	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	–	–	no
+O-sw8	ramp	0.2	175	16.7	91.3–91.3 %	95.7–95.7 %	17/17 (23)	17/17 (23)	17/17 (28)	0	–	–	no
+E	ramp	0.3	121	16.7	100.0–100.0 %	100.0–100.0 %	33/34 (23)	17/50 (23)	17/50 (28)	0	–	–	no
+## clean-cdp
+arm	set	run	first ms	P ms	loop 1 on time	loops 2-3 on time	forward med/p90	back med/p90	jump med/p90	unseen	decoder	°C	hidden
+E	ramp	0.0	116	16.7	100.0–100.0 %	100.0–100.0 %	34/34 (23)	17/34 (23)	25/34 (28)	0	–	–	no
+O-sw8	ramp	0.1	175	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	–	–	no
+O-sw8	ramp	0.2	175	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	–	–	no
+E	ramp	0.3	136	16.7	100.0–100.0 %	100.0–100.0 %	34/34 (23)	17/34 (23)	25/34 (28)	0	–	–	no
+## kept-clean
+arm	set	run	first ms	P ms	loop 1 on time	loops 2-3 on time	forward med/p90	back med/p90	jump med/p90	unseen	decoder	°C	hidden
+O-sw8	ramp	0.0	172	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	–	–	no
+O-sw8	ramp	0.1	201	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	–	–	no
+## stub-phone
+arm	set	run	first ms	P ms	loop 1 on time	loops 2-3 on time	forward med/p90	back med/p90	jump med/p90	unseen	decoder	°C	hidden
+E	ramp	0.0	131	16.7	100.0–100.0 %	100.0–100.0 %	33/34 (23)	17/34 (23)	25/34 (28)	0	hardware	31.2	no
+O-sw8	ramp	0.1	198	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	hardware	31.2	no
+O-sw8	ramp	0.2	207	16.7	100.0–100.0 %	100.0–100.0 %	17/17 (23)	17/17 (23)	17/17 (28)	0	hardware	31.2	no
+E	ramp	0.3	110	16.7	100.0–100.0 %	100.0–100.0 %	33/34 (23)	17/33 (23)	25/33 (28)	0	hardware	31.2	no
+## helper
+arm	set	run	first ms	P ms	loop 1 on time	loops 2-3 on time	forward med/p90	back med/p90	jump med/p90	unseen	decoder	°C	hidden
+E	ramp	0.0	110	16.7	100.0–100.0 %	100.0–100.0 %	34/34 (23)	17/34 (23)	25/34 (28)	0	–	–	no
+E	ramp	0.1	95	16.7	100.0–100.0 %	100.0–100.0 %	34/34 (23)	16/34 (23)	26/34 (28)	0	–	–	no
+## slow-launch against clean-launch
+caught	O-sw8	ramp	0.0	loops 2-3 on time 73.9 % against clean 97.8 %
+caught	O-sw8	ramp	0.1	loops 2-3 on time 73.9 % against clean 97.8 %
+the plant was caught on every row: the cell may count
+## slow-cdp against clean-cdp
+caught	O-sw8	ramp	0.0	loops 2-3 on time 73.9 % against clean 100.0 %
+caught	O-sw8	ramp	0.1	loops 2-3 on time 73.9 % against clean 100.0 %
+the plant was caught on every row: the cell may count
+## kept-slow against kept-clean
+caught	O-sw8	ramp	0.0	loops 2-3 on time 73.9 % against clean 100.0 %
+caught	O-sw8	ramp	0.1	loops 2-3 on time 73.9 % against clean 100.0 %
+the plant was caught on every row: the cell may count
+## drop7-launch
+caught	E	ramp	0.0	frame 7 presented in 0 of 3 loops
+caught	E	ramp	0.1	frame 7 presented in 0 of 3 loops
+the plant was caught on every row: the cell may count
+## drop7-cdp
+caught	E	ramp	0.0	frame 7 presented in 0 of 3 loops
+caught	E	ramp	0.1	frame 7 presented in 0 of 3 loops
+the plant was caught on every row: the cell may count
+## clean-launch read as drop7 (must miss)
+MISSED	E	ramp	0.0	frame 7 presented in 3 of 3 loops
+MISSED	O-sw8	ramp	0.1	frame 7 presented in 1 of 1 loops
+MISSED	O-sw8	ramp	0.2	frame 7 presented in 1 of 1 loops
+MISSED	E	ramp	0.3	frame 7 presented in 3 of 3 loops
+the plant was MISSED: the cell does not count
+## clean-launch read as slow against itself (must miss)
+MISSED	E	ramp	0.0	loops 2-3 on time 100.0 % against clean 100.0 %
+MISSED	O-sw8	ramp	0.1	loops 2-3 on time 100.0 % against clean 97.8 %
+MISSED	O-sw8	ramp	0.2	loops 2-3 on time 95.7 % against clean 97.8 %
+MISSED	E	ramp	0.3	loops 2-3 on time 100.0 % against clean 100.0 %
+the plant was MISSED: the cell does not count
