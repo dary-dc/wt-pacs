@@ -1,0 +1,2 @@
+clean2 round 2 setting 0 after 0-read by 0.032 s {'WS': 515, 'H2': 1338, 'WW': 196, 'W': 507} {'WS': -62.301, 'H2': -43.251, 'WW': -28.017, 'W': -14.035}
+clean2 round 7 setting 1 after 1-read by 0.386 s {'H2': 1462, 'W': 352, 'WS': 1310, 'WW': 335} {'H2': -59.645, 'W': -42.835, 'WS': -28.866, 'WW': -13.467}

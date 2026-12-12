@@ -1,0 +1,33 @@
+== clean
+kept at 0 10, at 1 14, out 8
+C2r   WW E -0.0% [-3.2%,+3.0%] m 3.2%
+      WS n 10/14 E -4.8% [-14.7%,+10.7%] not decided; WS/W med at0 +3% at1 +8%
+      H2 n 10/14 E +1.3% [-6.0%,+9.5%] not decided; H2/W med at0 +1% at1 -0%
+C2a   WW E -35.8% [-73.9%,+25.7%] m 73.9%
+      WS n 10/14 E -60.4% [-76.6%,-22.4%] not decided; WS/W med at0 +58% at1 +299%
+      H2 n 10/14 E -36.5% [-53.8%,+35.6%] no change; H2/W med at0 +177% at1 +337%
+C2a5  WW E +1.1% [-46.3%,+16.3%] m 46.3%
+      WS n 10/14 E -68.1% [-77.1%,-58.7%] lower; WS/W med at0 +104% at1 +539%
+      H2 n 10/14 E -1.7% [-52.0%,+14.2%] not decided; H2/W med at0 +569% at1 +581%
+== clean2
+kept at 0 10, at 1 13, out 9
+C2r   WW E -0.1% [-5.2%,+3.1%] m 5.2%
+      WS n 10/13 E +6.4% [-1.4%,+16.1%] not decided; WS/W med at0 +8% at1 +1%
+      H2 n 10/13 E +2.5% [-8.6%,+6.9%] not decided; H2/W med at0 +4% at1 +1%
+C2a   WW E -29.5% [-75.7%,+32.7%] m 75.7%
+      WS n 10/13 E -58.3% [-74.6%,-43.8%] no change; WS/W med at0 +67% at1 +300%
+      H2 n 10/13 E -26.6% [-61.4%,-8.4%] no change; H2/W med at0 +232% at1 +352%
+C2a5  WW E -30.0% [-76.0%,+4.2%] m 76.0%
+      WS n 10/13 E -71.2% [-78.8%,-61.5%] not decided; WS/W med at0 +85% at1 +543%
+      H2 n 10/13 E -26.8% [-44.8%,+7.3%] no change; H2/W med at0 +394% at1 +575%
+== loss1
+kept at 0 1, at 1 1, out 7
+C2r   WW E +1.8% [+1.8%,+1.8%] m 2.0%
+      WS n 0/0 too few
+      H2 n 1/0 too few
+C2a   WW E -5.1% [-5.1%,-5.1%] m 5.1%
+      WS n 1/1 too few
+      H2 n 1/0 too few
+C2a5  WW E -7.4% [-7.4%,-7.4%] m 7.4%
+      WS n 1/1 too few
+      H2 n 1/0 too few
