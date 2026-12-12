@@ -163,7 +163,7 @@ that had sent nothing yet, a choice of the test, and a study's first frame partl
 exchange to open, a cost of the protocol. This run gives no reason to change the starting window or the restart after a
 pause.
 
-## HTTP/2 beside HTTP/3, under two controllers (H2-ARM-RUN, 2026-12-11; the four profiles twice, the extension not run)
+## HTTP/2 beside HTTP/3, under two controllers (H2-ARM-RUN, 2026-12-11; the four profiles twice; the extension below, H2-ARM-EXT 2026-12-12)
 
 The protocol is [`../delivery-prior-art.md`](../delivery-prior-art.md) §8.1.1 (H2-ARM-DESIGN, its fix and reviews; built by
 H2-ARM-BUILD, reviewed with no blocker). The run's record is `claude/work-ledger:docs/queue/H2-ARM-RUN.md`. *Corrected 2026-12-11 21:40*: the
@@ -323,3 +323,80 @@ pauses on the long-delay link" is no longer proven, because in one run the HTTP/
 results called "no difference" become "can't tell". Also, the "clean" simulated link was not lossless: its queue overflowed and
 dropped about one packet in eight, most likely during the big download; only the long-delay link was truly loss-free. Nothing is
 adopted and nothing needs your decision.
+
+### The extension: `burst1-40` and `policer-10` (H2-ARM-EXT, 2026-12-12)
+
+The same protocol (§8.1.1), harness, setup checks and reader (`h2_read.py` at `7c1e78354`, H2-ARM-RUN-FIX's floors); W the
+release `54d92c0b6` deployed `host` without `stats` (job `20261211-2210-h2x-deploy`), put back to `621caeaa5` host with `stats`
+afterwards (`20261212-0157-h2x-back`). `deep-18` and none were not in the row. The record is
+`claude/work-ledger:docs/queue/H2-ARM-EXT.md`; rows, job files and reads under
+[`../../../lab/net-client/rows/h2-2026-12-11/`](../../../lab/net-client/rows/h2-2026-12-11/) (`c1`, `c2`, `d1`, `d2`, `e2`).
+
+| job | what | net-check run | runner | read |
+| --- | --- | --- | --- | --- |
+| `20261211-2212-h2x-c1` | `burst1-40=300 policer-10=240`, run 1 | 48886941870 | AWS us-west-2 | `burst1-40` passes SC1-SC6: run 1. `policer-10` n = 1 a kind: kept as record |
+| `20261211-2258-h2x-c2` | the same, run 2 | 48894063076 | AWS us-west-2 | `burst1-40` **void, SC4** (below); `policer-10` n 1-3: kept as record |
+| `20261211-2345-h2x-d1` | `policer-10=700`, run 1 | 48900657764 | Azure centralus | passes SC1-SC6 |
+| `20261212-0037-h2x-d2` | `policer-10=700`, run 2 | 48907334243 | AWS us-east-1 | passes SC1-SC6 |
+| `20261212-0130-h2x-e2` | `burst1-40=300`, run 2 again | 48913451239 | AWS us-west-2 | passes SC1-SC6 |
+
+**Why the extra jobs.** Under `policer-10` a round takes 3-4 min (W's K1 30-80 s, its K2 up to 120 s), so C1's 240 s blocks held
+about one round each; the policer ran again alone with 700 s blocks (4-8 rounds a kind). **C2's `burst1-40` failed SC4**: netem
+dropped 6.2 % of its packets (band 0.5-2 %; C1 0.78 %, E2 0.75 %). The cause is the client: `h3.mjs` runs K3 when its
+`segment.json` poll comes back unread, and two polls failed under the profile's loss, so two 34 MB fills ran in the segment
+(W in a bbr block, 12 s; H in a cubic block, 113 s) and overflowed netem's 667-packet queue. Fixed on this branch (`9ce84d690`:
+no K3 once the job has announced a segment, a test its mutant fails); the fix is **not** on `claude/net-check`, whose merge this
+row's session was not allowed to push, so D1, D2 and E2 ran the old client: no K3 check ran inside any of their blocks (each
+read checked).
+
+**Results** (**measured**; medians in ms, cubic blocks, then bbr):
+
+| profile, run | H minrtt | K0 S / H | K1 S / H / H′ / W | K2 last S / H / W | K2 stall S / H | K1 bbr: S / H / W | K2 stall bbr: S / H |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `burst1-40`, 1 (C1) | 190 | 391 / 585 | 1 157 / 964 / 982 / 1 406 | 1 589 / 1 377 / 1 757 | 1 012 / 978 | 1 046 / 1 194 / 756 | 1 075 / 238 |
+| `burst1-40`, 2 (E2) | 189 | 385 / 600 | 1 163 / 986 / 962 / 1 344 | 1 584 / 1 518 / 1 782 | 976 / 996 | 1 179 / 1 132 / 720 | 887 / 354 |
+| `policer-10`, 1 (D1) | 145 | 289 / 459 | 4 914 / 1 831 / 2 073 / 38 059 | 23 510 / 4 384 / 106 735 | 22 176 / 3 575 | 5 170 / 895 / 10 335 | 21 537 / 749 |
+| `policer-10`, 2 (D2) | 113 | 237 / 347 | 3 727 / 1 532 / 1 732 / 32 960 | 20 681 / 4 209 / 87 699 | 19 193 / 3 789 | 4 044 / 784 / 32 276 | 20 588 / 781 |
+
+n is 10-16 rounds an arm and kind in `burst1-40`, 4-8 in `policer-10`. netem's drop share (**derived**, `seg-*-qdisc.txt`):
+`burst1-40` 0.78 and 0.75 %; `policer-10` 41.3 and 41.1 % (the 32 kB bucket's drops, counted at netem, its parent).
+
+**By the rule, held in both runs** (`read-burst1-40.json`, `read-policer-10.json`; W ÷ S and W ÷ H by `w_ratios.py`,
+`read-policer-10-w.txt`):
+
+* `burst1-40` (floor m 0.25 and 0.04): K0 H ÷ S **H worse** (+50 %, +56 %; predicted ×1.3-1.7); K1 W bbr ÷ cubic **W bbr better**
+  (−45 %, −49 %); K2 stall H bbr ÷ cubic **H bbr better** (−84 %, −77 %). Everything else not decided or tie in one run only, among
+  them K1 H ÷ S (−16 % both, predicted ×0.80-1.25) and K1 W ÷ S (+16 % worse in run 2, not decided in run 1). Predicted and missed:
+  K2's stall "H's ×2 or more of S's" (measured ×0.97 and ×1.02, the medians); K1 H bbr ÷ cubic ×0.4-0.9 (measured +32 % and +13 %,
+  not decided).
+* `policer-10` (floor m 0.18 and 0.19): K0 H ÷ S **H worse** (+59 %, +48 %; predicted ×1.3-1.6); K1 H ÷ S **H better** (−63 %,
+  −57 %; predicted ×0.80-1.30: missed, H is more than twice as fast); K2 last and stall H ÷ S **H better** (−81 % and −79 %; −84 % and
+  −81 %); K2 last and stall H bbr ÷ cubic **H bbr better** (−66 %, −64 %; −81 %, −79 %); **W ÷ S worse** on K1 (×7.8, ×8.7) and K2
+  last (×4.6, ×4.4); **W ÷ H worse** on K1 (×21, ×22) and K2 last (×25, ×21). K1 W bbr ÷ cubic not decided (−70 % and −17 %, wide
+  intervals on 4-5 rounds), and so H's K1 bbr ÷ cubic (−56 %, −56 %, against S's own A/A up to 0.64).
+
+**Reading (theory, not tested here).** `burst1-40` behaves as `loss1-40` with fewer, longer loss events: W under `bbr` is again the
+fastest on one file, and HTTP/2's K2 stall almost vanishes under BBR. `policer-10` is the first profile where our WebTransport is far
+behind: a 467 kB file takes W 33-38 s under `cubic-restart` and 10-32 s under `bbr`, against 1.5-1.8 s for HTTP/2 and 3.7-4.9 s for
+nginx's HTTP/3, all through the same policer that drops 41 % of the packets offered to it. A token bucket of 32 kB refilled at
+10 Mbit/s drops whatever arrives faster than its rate once the bucket is empty; quinn paces at 1.25 × cwnd ÷ srtt (SMALL-XFER-CAUSE's
+sources), so a window that grows past the policed rate is cut by drops, and the question is how each stack recovers from losses at
+that rate. Linux TCP (SACK, RACK) recovers fastest here, nginx next; that W's recovery is the slow part is a lean, not a finding, and
+whether it is quinn's loss detection, its persistent-congestion collapse or our server's credit is untested. W's dial is not the
+cause (K0's W dial 1.6 s under the policer, against 0.6 s in `burst1-40`); the K0 W check then runs to its 60 s limit, which costs
+host time and voids nothing (W's K0 has no verdict). The release's `bbr` does not rescue it reliably (10 s in D1, 32 s in D2).
+
+**Fixtures and limits.** `usb_cine` (64 frames, lossy-sourced: a function check), `usb_cine-q8-g8` (the 467 kB MP4); `dbts_b1`
+served but K3 is not a cell of these profiles; one lab host of about 53 Mbit/s with two CPUs, both profiles under its cap; the four
+GitHub-hosted runs that count, three regions (AWS us-west-2 for C1 and E2, Azure centralus for D1, AWS us-east-1 for D2; 4 vCPU,
+headless Chromium 141, software decode); netem and a tbf policer, not a radio or a carrier's policer; 4-8 rounds a kind under the policer. Bound: the
+profile in every reading (the link), not the host or the client. Never claimed: §8.1.1's list; nothing adopted.
+
+**For the owner, in plain words.** We finished the race on two more simulated links. On a link that loses packets in short bursts
+the picture is the one you already have: HTTP/2 costs one extra round trip to open, and our WebTransport with BBR, the release's
+default, fetches one file about twice as fast as with the old method. The new result is a link with a traffic policer, the kind of
+rate limit some mobile carriers put on a connection (here 10 Mbit/s with a small allowance for bursts). There our WebTransport was
+very slow: one 467 kB clip took 33 to 38 seconds, where HTTP/2 from an ordinary web server took under 2 seconds and that server's
+HTTP/3 about 4 to 5. BBR helped in one run and not the other. We do not yet know why; the likeliest place is how our transport
+library recovers after the policer drops a burst of packets. Nothing is adopted. Worth a decision later: whether a follow-up row should
+find the cause, because if real carriers police this way, a phone on such a network would see it.
