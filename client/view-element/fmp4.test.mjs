@@ -1,9 +1,10 @@
 // node client/view-element/fmp4.test.mjs — the fMP4 writer the element path appends: the init segment's description of the
-// stream, a full-range stream's colour box, each fragment's placement and its sample without temporal delimiters.
+// stream, a full-range stream's colour box, each fragment's placement and its sample without temporal delimiters; and the
+// progressive file `?play=element-url` plays: its moov first, its tables, each sample in place.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { sequence } from "../decode/av1-payload.js";
-import { TIMESCALE, fragment, frameTicks, initSegment, sample } from "./fmp4.js";
+import { TIMESCALE, fragment, frameTicks, initSegment, progressive, sample } from "./fmp4.js";
 
 const AV1 = fileURLToPath(new URL("../contract/av1/", import.meta.url));
 let failed = 0;
@@ -85,6 +86,38 @@ const temporalDelimiter = Uint8Array.of(0x12, 0);
     threw = e.message;
   }
   check(threw.includes("size field"), "an OBU without its size field is refused");
+}
+
+/**
+ * The progressive file: ftyp and moov before mdat, no mvex; stts, stss, stsc, stsz and one chunk at stco place each frame's
+ * sample, bit for bit, at its offset; every g-th frame a sync sample; the movie, track and media last n frames.
+ */
+{
+  const units = Array.from({ length: 20 }, (_, k) => unit(`g8x20/${String(k).padStart(3, "0")}`));
+  const [g, d] = [8, frameTicks(25)];
+  const file = progressive(units[0], 64, 48, units.map((u, k) => (k % 3 ? u : Uint8Array.from([...temporalDelimiter, ...u]))), g, d);
+  const b = boxes(file);
+  const top = [];
+  for (let at = 0; at < file.length; at += new DataView(file.buffer, file.byteOffset).getUint32(at)) top.push(String.fromCharCode(...file.subarray(at + 4, at + 8)));
+  check(top.join() === "ftyp,moov,mdat", `top-level boxes ftyp, moov, mdat in order: ${top}`);
+  check(!b.mvex, "no mvex: not a fragmented file");
+  const u32s = (body, from) => Array.from({ length: (body.length - from) / 4 }, (_, k) => new DataView(body.buffer, body.byteOffset).getUint32(from + 4 * k));
+  check(u32s(b.stts, 4).join() === `1,20,${d}`, "stts: 20 samples, one duration each");
+  check(u32s(b.stss, 4).join() === "3,1,9,17", "stss: frames 0, 8 and 16 sync, numbered from 1");
+  check(u32s(b.stsc, 4).join() === "1,1,20,1", "stsc: one chunk of 20 samples");
+  const sizes = u32s(b.stsz, 12);
+  check(sizes.length === 20 && sizes.every((n, k) => n === sample(units[k]).length), "stsz: each sample's size, delimiters dropped");
+  let at = u32s(b.stco, 4)[1];
+  check(u32s(b.stco, 4)[0] === 1 && at === file.length - b.mdat.length, "stco: one chunk, at the mdat's payload");
+  check(units.every((u, k) => {
+    const same = Buffer.compare(file.subarray(at, at + sizes[k]), sample(u)) === 0;
+    at += sizes[k];
+    return same;
+  }) && at === file.length, "each sample at its place in the mdat, bit for bit, and nothing after the last");
+  const mdhd = new DataView(b.mdhd.buffer, b.mdhd.byteOffset);
+  const [mvhd, tkhd] = [b.mvhd, b.tkhd].map((x) => new DataView(x.buffer, x.byteOffset));
+  check(mvhd.getUint32(16) === 20 * d && tkhd.getUint32(20) === 20 * d && mdhd.getUint32(16) === 20 * d, "mvhd, tkhd and mdhd: 20 frames long");
+  check(Buffer.compare(b.av1C, boxes(initSegment(units[0], 64, 48)).av1C) === 0, "av1C: the fragmented file's");
 }
 
 console.log(failed ? `fmp4: ${failed} claims fail` : "fmp4: every claim holds");

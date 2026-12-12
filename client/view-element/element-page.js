@@ -5,7 +5,7 @@
  * frame by frame, the canvas down but on a slice shown exact (us-element-exact.md §4, D). docs/design/us-element-play.md §2.3
  */
 import { TIMESCALE, frameTicks } from "./fmp4.js";
-import { unplayable } from "./element.js";
+import { unplayable, unplayableByUrl } from "./element.js";
 import { now } from "../view/clock.js";
 
 /** The frame whose interval holds media time `t` (s, read to 0.1 ms: engines round it), a time past the last naming the last: us-element-exact.md E3. */
@@ -15,15 +15,19 @@ export const frameAt = (t, n, fps) => Math.min(n - 1, Math.max(0, Math.floor((t 
 const LOG_CAP = 20000;
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
-/** The page half under `canvas` for series `meta`, or only a `note` saying why not: the series' form, then the engine's MSE in a worker. */
-export function elementOf(meta, canvas, { fps, seeks }) {
-  const why = unplayable(meta);
-  if (why) return { note: `element not used: ${why}` };
+/**
+ * The page half under `canvas` for series `meta`, or only a `note` saying why not: the series' form, then the engine's MSE in a
+ * worker, or with `url` its MP4 played from that URL.
+ */
+export function elementOf(meta, canvas, { fps, seeks, url }) {
   const video = document.createElement("video");
+  const why = url ? unplayableByUrl(meta, video) : unplayable(meta);
+  if (why) return { note: `element not used: ${why}` };
   video.id = "element";
   canvas.before(video);
   document.body.classList.add("element");
-  return { player: new ElementPlayer(video, { n: meta.frameCount, fps, seeks }), note: seeks ? "play element by seeks" : "play element" };
+  const note = url ? "play element from its MP4" : seeks ? "play element by seeks" : "play element";
+  return { player: new ElementPlayer(video, { n: meta.frameCount, fps, seeks, url }), note };
 }
 
 export class ElementPlayer {
@@ -51,8 +55,9 @@ export class ElementPlayer {
   /** With `seeks`, while playing: the clock's loop, which stops when this is no longer it. */
   #clock = null;
 
-  constructor(video, { n, fps, seeks = false }) {
+  constructor(video, { n, fps, seeks = false, url = null }) {
     this.#video = video;
+    this.byUrl = Boolean(url);
     this.#n = n;
     this.#seeks = seeks;
     // The rate the fragments are timed at, in whole ticks: mapped at the clip's own rate, a frame can name its predecessor.
@@ -67,12 +72,26 @@ export class ElementPlayer {
     video.addEventListener("seeking", () => (this.#mine ? (this.#mine = false) : video.paused && (this.#seek = null)));
     video.addEventListener("seeked", () => this.#seeked());
     video.requestVideoFrameCallback((t, m) => this.#presentedAt(t, m));
+    if (url) {
+      for (const ev of ["progress", "suspend"]) video.addEventListener(ev, () => this.#loaded());
+      Object.assign(video, { preload: "auto", src: url });
+    }
+  }
+
+  /** `?play=element-url`: the frames the video holds from the start, as the view worker's progress says it. */
+  #loaded() {
+    const b = this.#video.buffered;
+    const have = b.length && b.start(0) === 0 ? Math.min(this.#n, Math.round(b.end(0) * this.#fps)) : 0;
+    const fillMs = have === this.#n ? now() - this.#issuedAt : null;
+    const seen = { exact: 0, inexact: 0, unchecked: have, routes: { element: have } };
+    this.#emit("progress", { have, total: this.#n, seen, fillMs, at: now() });
   }
 
   bind(emit, issuedAt, worker) {
     this.#emit = emit;
     this.#issuedAt = issuedAt;
     this.#worker = worker;
+    if (this.byUrl) this.#loaded();
   }
 
   /** E7: a load presents frame 0 while paused; the canvas is up from the start and drawn at frame 0's callback. */

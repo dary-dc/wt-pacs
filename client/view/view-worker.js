@@ -53,7 +53,7 @@ function paint(frame, display, { read = false } = {}) {
 function start({ canvas, meta, decode, keepMs, size, element: asked, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, decode, keepMs, paint, emit, size });
-  if (asked) element = import("../view-element/element.js").then(({ ElementSource }) => (issuedAt) => new ElementSource({ meta, fps: asked.fps, emit, issuedAt, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
+  if (asked) element = import("../view-element/element.js").then(({ ElementSource, byUrl }) => (issuedAt) => asked.byUrl ? byUrl : new ElementSource({ meta, fps: asked.fps, emit, issuedAt, post: (handle) => postMessage({ kind: "handle", handle }, [handle]) }));
   settle = lab.settle;
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
