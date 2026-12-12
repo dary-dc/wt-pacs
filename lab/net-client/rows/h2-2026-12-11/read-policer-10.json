@@ -53,7 +53,7 @@
        "lo": -0.9233272252720659,
        "hi": 0.32966463451729333,
        "floor": 0.6363441852821787,
-       "verdict": "not decided"
+       "verdict": "no verdict (void share)"
       },
       "K2 last H\u00f7S": {
        "n": 4,
@@ -73,13 +73,6 @@
        "hi": -0.572652547242865,
        "floor": 0.5661550703055873,
        "verdict": "H bbr better"
-      },
-      "K2 last W bbr\u00f7cubic": {
-       "median": -0.517522157954937,
-       "lo": -0.7291611544486081,
-       "hi": -0.33859543350495136,
-       "floor": 0.5661550703055873,
-       "verdict": "not decided"
       },
       "K2 stall H\u00f7S": {
        "n": 4,
@@ -157,7 +150,7 @@
        "lo": -0.9343690617116116,
        "hi": 0.802928394571049,
        "floor": 0.42758307408813745,
-       "verdict": "not decided"
+       "verdict": "no verdict (void share)"
       },
       "K2 last H\u00f7S": {
        "n": 5,
@@ -179,11 +172,11 @@
        "verdict": "H bbr better"
       },
       "K2 last W bbr\u00f7cubic": {
-       "median": -0.3336941272219517,
-       "lo": -0.4356501134693883,
-       "hi": -0.24273419207209856,
+       "median": -0.32495646527813515,
+       "lo": -0.44085574600563127,
+       "hi": -0.23990036458781006,
        "floor": 0.25787831602330513,
-       "verdict": "not decided"
+       "verdict": "no verdict (void share)"
       },
       "K2 stall H\u00f7S": {
        "n": 5,
@@ -216,7 +209,7 @@
   "policer-10 K1 H bbr\u00f7cubic": "not decided",
   "policer-10 K1 H\u00f7S": "H better",
   "policer-10 K1 S bbr\u00f7cubic (A/A)": "not decided",
-  "policer-10 K1 W bbr\u00f7cubic": "not decided",
+  "policer-10 K1 W bbr\u00f7cubic": "no verdict (void share)",
   "policer-10 K2 last H bbr\u00f7cubic": "H bbr better",
   "policer-10 K2 last H\u00f7S": "H better",
   "policer-10 K2 last S bbr\u00f7cubic (A/A)": "not decided",
