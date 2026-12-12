@@ -1,0 +1,2 @@
+run 1: paced 29 ms, at the link 12 ms, extra 17 ms derived; C1x W - S measured 29 ms (medians 146, 117)
+run 2: paced 47 ms, at the link 12 ms, extra 34 ms derived; C1x W - S measured 42 ms (medians 225, 183)
