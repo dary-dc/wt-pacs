@@ -1,10 +1,22 @@
-state: started
+state: done
 started: 2026-12-12 14:48 UTC
 heartbeat: 2026-12-12 14:55 UTC
 by: bxPZaRLy
 outputs: claude/slow-load-cause 0857f4fc7 (from claude/release-v0 ec48c80dd: docs/transport/transport-conclusions.md §9 item 13, docs/lines/transport.md); docs/queue/SLOW-LOAD-CAUSE/ (read.py, read.txt); no PR (the brief names no target branch, and a PR into main from a release-based branch would carry the whole release)
 ## Resume
+2026-12-12 14:55 UTC: **done.** Docs only. scripts/check_links.py green on 0857f4fc7 (411 files, 0 unresolved); `scripts/gate.sh --quick --no-browser` stops at its prerequisites in this container ("missing client/transport/wasm/pkg/transport_wasm_bg.wasm"; `client/transport/wasm/build.sh`: "wasm-pack: command not found"), so no other gate step ran; no code changed. Nothing to resume.
 2026-12-12 14:55 UTC: the note pushed (claude/slow-load-cause 0857f4fc7; check_links green). Gate --quick --no-browser running in /home/user/slc. Next: its verdict, the result, done.
 2026-12-12 14:53 UTC: the reading pushed (docs/queue/SLOW-LOAD-CAUSE/read.py, read.txt: sessions 279 and 334, ~7 % loss steady for 600 s from the first row, RTT at its floor; no other crawl in any host job's server rows). Next: the dated note in docs/transport/transport-conclusions.md §9 item 13 on claude/slow-load-cause (from claude/release-v0 ec48c80dd), docs/lines/transport.md, then done.
 2026-12-12 14:48 UTC: claimed. Next: find HOST-OUTAGE-LONG's two crawling loads in its rows and job logs on lab-host/results, read them beside their neighbours; then the theory (quinn idle and keep-alive, flow-control credit, the downloader's retry rule) with quoted sources.
 ## Result
+
+Fixtures and limits: HOST-OUTAGE-LONG's run 2 (2026-12-11, one GitHub-hosted runner in westus3, 4 vCPU, headless Chromium, `jump.mjs` cell O, 15 frames of `dbts_b1`); the host at `621caeaa5` (`cubic-restart`), its path about 53 Mbit/s; the server's 1 s path rows only (no capture, no client QUIC counters, the client's output lost to the 600 s kill). Nothing run against the host.
+
+* *Measured*: rounds 98 and 151 were sessions 279 and 334. Each was held from its first second to the client's kill at a steady ~7 % packet loss (6.0-7.9 % each minute), a 3.7-16.8 kB window, 32-41 kB/s, and an RTT at its 159 ms floor; 22.9 MB in 627.6 s; closed 30.0 s after the kill. The visits before and after were normal; the runner counted no socket drop.
+* *Derived*: this is Cubic's steady state at that loss. RFC 9438's AIMD average window √(1.5/p) gives 6.8-7.4 kB and 40-43 kB/s; 7.6-7.7 kB and 37 kB/s were measured.
+* *Theory, code reading*: nothing closes it. The client re-dials only after 3 s with no byte, and QUIC's idle timer (quinn's 30 s default) only fires on silence.
+* *Excluded by the rows*: flow-control credit, the flow's own queue, the runner's socket buffer, a cut left on the host. *Not told*: the loss's source, either (a) a per-flow lossy path member (RFC 2992 hashing) or (b) spurious losses from reordering.
+* *Elsewhere*: no other crawl in any host job's server rows (16 jobs, about 350 sessions), nor in HOST-OUTAGE's 389 uncut visits or H2-ARM-RUN/EXT's clean-profile rows.
+* Proposed check (not run) and what it must record: transport-conclusions.md §9 item 13 on claude/slow-load-cause. It predicts (theory) that under today's default BBR the same flow fills.
+
+**For the owner, in plain words**: in one test run, 2 of about 150 study loads crawled along at about 37 kB/s for ten minutes instead of finishing in a few seconds. The server's own records show why. Those two connections, and only those, lost about 7 packets in every 100 from the very first second. The controller the server used then (Cubic) treats every loss as a sign to slow down, and at that loss rate it settles exactly where the textbook formula says: a tiny window, about 40 kB/s. Nothing in the viewer gives up on a connection that is still delivering bytes, however slowly, so the load just crawled until the test killed it. The records cannot say where the 7 % comes from. The likely suspects are a faulty link inside the network that only some connections get routed through, or packets arriving out of order on that one connection. The server now uses BBR by default, which does not slow down for loss alone and so should not crawl like this. The proposed check would confirm that and catch the cause next time. Whether the viewer should also reconnect when a connection is far slower than usual is an idea to compare, not something to build yet.
