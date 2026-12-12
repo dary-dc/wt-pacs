@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 16:10 UTC
-heartbeat: 2026-12-12 18:00 UTC
+heartbeat: 2026-12-12 18:07 UTC
 by: GV9Aa7u8
 outputs: claude/us-element-bench (9a2bfe24e the rule; harness lab/element/paths/bench.mjs, bench-read.mjs, web.mjs)
 
 ## Resume
+
+2026-12-12 18:07 UTC: all four clips measured and written (20cab33f2). Running: scripts/gate.sh on the branch (/tmp/claude-0/s/gate.log). Next: the draft PR into claude/release-v0, done.
 
 2026-12-12 17:40 UTC: three clips measured and written (us-element-bench.md §4, rows bench-2026-12-12.jsonl, c0488bba6). Running: usb_cine_long alone, 2 rounds, into rows/bench-2026-12-12-long.jsonl (/tmp/claude-0/s/run4.log). Next: §4.3 for it, the gate on the branch, the draft PR into claude/release-v0, done.
 
