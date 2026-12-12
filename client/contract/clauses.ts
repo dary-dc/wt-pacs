@@ -75,6 +75,8 @@ export type SessionRig = Rig & {
   dialUrl(): string;
   /** The options the latest dial gave `new WebTransport`. */
   dialOptions(): { serverCertificateHashes?: unknown[] } | undefined;
+  /** `FakeTransport.pushUnreadableFrame` on the latest dial. */
+  pushUnreadableFrame(index: number): () => boolean;
   /** Set where the carrier cannot pin a certificate, as a WebSocket cannot: the pinning clause reports itself here. */
   cannotPin?: (what: string) => void;
 };
@@ -631,6 +633,26 @@ async function mediaReadsCountsTheMediaReads(rig: SessionRig, check: Check) {
   s.close();
 }
 
+/** **An envelope a client cannot read fails its frame and stops its stream alone**: the server
+ *  drops the rest of that frame, and the session serves the next ask. docs/WIRE.md#fod-messages */
+async function anUnreadableEnvelopeStopsItsStreamAlone(rig: SessionRig, check: Check) {
+  if (rig.oneStream) return rig.oneStream(`${rig.name}: an unreadable envelope stops its own stream`);
+  const s = await rig.open();
+  const why = s.requestFrame(3).then(() => "delivered", (e) => String(e?.message ?? e));
+  await settle();
+  const cancelled = rig.pushUnreadableFrame(3);
+  const said = (await within(why, 1000)) ?? "nothing within 1 s";
+  check(said.includes("invalid frame length 2"), `${rig.name}: the unreadable frame fails with its reason (${said})`);
+  check(await until(cancelled, 1000), `${rig.name}: its stream is cancelled, so the server stops writing it`);
+  const next = s.requestFrame(4);
+  await settle();
+  await rig.fake().pushFrame(4, enc.encode("frame-four"));
+  const got = await within(next, 1000);
+  check(got?.frameIndex === 4, `${rig.name}: the next ask is served (${got?.frameIndex ?? "none"})`);
+  check(!(await rig.fake().didClose()), `${rig.name}: the session stays open`);
+  s.close();
+}
+
 /** **A refused series is named by its code and reason**, whichever carrier refused it and
  *  whether the dial or the first ask is what fails: a page tells "not found" from "busy" by them. */
 async function aRefusedSeriesIsNamedByItsCode(rig: SessionRig, check: Check) {
@@ -660,6 +682,7 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
     anEmptyHashDialsUnpinned,
     mediaReadsCountsTheMediaReads,
     aRefusedSeriesIsNamedByItsCode,
+    anUnreadableEnvelopeStopsItsStreamAlone,
   ]);
 }
 

@@ -198,7 +198,7 @@ async fn read_exact(
 }
 
 
-/// A frame off a media stream, or the index of the one a stream that ended mid-frame lost.
+/// A frame off a media stream, or the index of the one a stream lost: ended mid-frame, or unreadable.
 enum Envelope {
     Frame { index: u32, codestream: Uint8Array },
     /// `index: None` — the stream was cut inside the index itself, which cannot name a frame.
@@ -217,7 +217,16 @@ async fn read_length_prefixed_frame(
     if !read_exact(reader, buf, 4, on_read).await? {
         return Ok(Envelope::Eof);
     }
-    let len = frame_envelope::envelope_len(buf.as_slice()[0..4].try_into().unwrap())?;
+    let len = match frame_envelope::envelope_len(buf.as_slice()[0..4].try_into().unwrap()) {
+        Ok(len) => len,
+        Err(reason) => {
+            if !read_exact(reader, buf, frame_envelope::FRAME_HEAD_LEN, on_read).await? {
+                return Ok(lost(buf.as_slice(), 0));
+            }
+            let index = u32::from_be_bytes(buf.as_slice()[4..8].try_into().unwrap());
+            return Ok(Envelope::Lost { index: Some(index), reason });
+        }
+    };
     buf.reserve_for(4 + len);
     if !read_exact(reader, buf, frame_envelope::FRAME_HEAD_LEN, on_read).await? {
         return Ok(lost(buf.as_slice(), len - frame_envelope::INDEX_LEN));

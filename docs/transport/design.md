@@ -38,7 +38,8 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * The server bounds every message before allocating it: FoD ≤ 64 KiB, an envelope ≤ 64 MiB.
 * A dial past the admission bound (sessions in all, per client address) is refused before its handshake.
 * Past half of either bound, a dial whose address is not proved is asked to retry before it takes a place.
-* A client's goodbye (close, stop, FIN, WebSocket Close) is a normal end, never a WARN.
+* A client's goodbye (close, a stop or FIN on the control stream, WebSocket Close) is a normal end, never a WARN.
+* A stop on a media stream ends that stream only: the server drops the rest of that frame and the session serves on.
 * One endpoint serves WebTransport and raw QUIC from the same code below the first FoD message.
 * Every option still under investigation is a flag whose default is the tip's behaviour, until its rule decides it.
 
@@ -59,6 +60,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
 | The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
 | The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
+| A stop on a media stream ends that stream only; leaving is the session's close or the control stream's end. A wire change: before, any stream stop was a goodbye | 2026-12-12 | the owner | [`../WIRE.md`](../WIRE.md) §FoD messages; the owner's call on EXACT-BEHIND-FILL (PR 524) |
 
 ## Open
 

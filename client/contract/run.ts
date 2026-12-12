@@ -78,6 +78,7 @@ function nodeRig(impl: Implementation, fake: Fake): SessionRig {
     refuseNextDial: fake.refuseNext,
     dialUrl: () => fake.last().url,
     dialOptions: () => (fake.last() as FakeTransport).options as { serverCertificateHashes?: unknown[] },
+    pushUnreadableFrame: (i) => (fake.last() as FakeTransport).pushUnreadableFrame(i),
     fake: () => ({
       pushFrame: async (i, c) => fake.last().pushFrame(i, c),
       pushOnOneStream: async (frames) => fake.last().pushOnOneStream(frames),

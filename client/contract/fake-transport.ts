@@ -172,6 +172,19 @@ export class FakeTransport {
     this.pushMediaStream([frameBytes(index, codestream).slice(0, 8 + sent)]);
   }
 
+  /** A frame whose envelope names a length no client reads, on a stream the server goes on writing;
+   *  whether the client cancelled it, which a browser sends as the stream's stop. */
+  pushUnreadableFrame(index: number): () => boolean {
+    const head = new Uint8Array(16);
+    new DataView(head.buffer).setUint32(0, 2, false);
+    new DataView(head.buffer).setUint32(4, index, false);
+    let cancelled = false;
+    this.uni.enqueue(
+      new ReadableStream({ type: "bytes", start: (c) => c.enqueue(head), cancel: () => void (cancelled = true) }),
+    );
+    return () => cancelled;
+  }
+
   /** Several frames on one uni stream in one chunk — the shared mode. */
   pushOnOneStream(frames: [number, Uint8Array][]) {
     const parts = frames.map(([i, c]) => frameBytes(i, c));
