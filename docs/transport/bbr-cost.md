@@ -709,3 +709,65 @@ samples each side; step 1's client is `window-harness` (12 s saturating fills of
 browser, and its `loss` cell had too few congestive events to judge; C's q\* lacks RFC 9406's 16 ms ceiling, which no form
 here reaches (minimum RTT ≤ 80 ms). No phone, no real link, nothing on the host; the bound is the relay's emulated link,
 not the container (no `VOID`).
+
+## BBR-HOST-THREE, 2026-12-12: the release's `bbr`, option 10 and `cubic-restart` on the host's profiles
+
+*Queue row BBR-HOST-THREE (`docs/queue-2026-12-09.md` on `claude/work-ledger`), on `claude/bbr-host-three` (this page) and
+`claude/bbr-host-three-tools` (the deploy and the job's tools, from `claude/release-v0` `28de81a82`). BBR-CUBIC-RANDOM's
+next step and §5's plan, on the lab host's real path through its egress profiles. Labels as above.*
+
+### The rule, committed before any row
+
+**The deploy.** One commit **T** on `claude/bbr-host-three-tools`: the release `28de81a82` (ranked streams, `bbr` the
+default) with §9's carried quinn-proto patch behind its lab flag (`--bbr-delivery-rate`, off by default; the patch at
+`claude/bbr-rate-sample` `72beb0d84`, reviewed by BBR-RATE-SAMPLE-FIX-REVIEW), its `-dev` image built by the image
+workflow, deployed `host stats`. If T's image does not build, the release `28de81a82` is deployed as it is and arm AR is
+left out, said so; nothing else changes.
+
+**The arms** (`lab/host/arms.sh` at T, every server recreated a slot; each differs from B by its flags alone):
+**B** the release (`bbr`, no flag); **R** `--congestion cubic-restart`; **C** `--congestion cubic-classify` (option 10,
+`lab-classify`, in every `-dev` image); **AR** `--bbr-delivery-rate` (§9's patch, `bbr`). Four arms take a Williams square
+of four (each arm at every position, after every other, once a block); three, BBR-CUBIC-RANDOM's six rows.
+
+**The profiles**, one job each, in this order: `clean-40` (the control), `loss1-40`, `burst1-40`, `deep-18`, `policer-10`
+(`lab/host/egress-profile` as installed from `claude/h2-arm-build` `aa24a713a`, `docs/design/lab-host.md` §10), on the host's
+egress for the job's length (`arms.sh profile=`), every one under the host's ~53 Mbit/s so the profile is the bound.
+`slot_s=90 blocks=4` (four arms; `blocks=6` with three), `slot_s=150` on `policer-10`, where a visit is slow (H2-ARM-EXT).
+
+**The client.** One net-check run a job, started with it, one GitHub-hosted runner (its region and RTT printed by
+`where.sh`), `lab/net-client/rounds.mjs` with `dbts_b1-q8-g8` and the product's client (`ts`), the cells taken in turn:
+**J1** and **J3** (`jump.mjs`: the last frame, frame 20, 300 ms after frame 0 shows; the jump's time), **F** (the fill
+alone; `fillMs`), **FT** (F with **the fairness flow** started 5 s before the visit and stopped at its end), **T** (the
+fairness flow alone, 20 s). The fairness flow is `lab/net-client/tcp-flow.mjs`: one TCP connection to the host's nginx
+(HTTP/2, TCP 443, the host's kernel TCP in the web container, its controller printed by the job), the web set's largest file
+fetched again and again, eight requests in flight, the bytes received stamped every 250 ms. The relay's K and X have no
+host form (`jump.mjs` has J1, J3, F, O): not run, said so.
+
+**Readings.** Per check: J1, J3 the jump's time; F and FT `fillMs`; FT and T the flow's goodput (bytes over 5 s after
+its start to its end, Mbit/s). Per session, from the server's path rows (`stats`; each slot's rows kept as each session's
+closing row and its row of largest window, to fit the runner's 1 MiB): bytes sent with retransmissions (`udp_tx_bytes`),
+bytes and packets lost, congestion events, the largest window. Each check and session is placed in its arm by the switch
+log with a 1 000 ms margin (`lab/net-client/assign.py`), or dropped and counted.
+
+**The statistic.** Per profile and cell, each arm against B: the ratio of medians with a 95 % bootstrap interval (5 000
+draws). **Decided** when the interval excludes 1 and the ratio is beyond ±10 %; else **not decided**. No A/A arm fits
+beside four arms, so the 10 % is a guard set here, not a measured floor; a cell where one arm's block medians spread more
+than ×1.5 is called noisy and gives no verdict. A **blown visit** is one losing over 1 MB (§5, BBR-COST-FIX M1).
+**The fairness reading**: the flow's median goodput in FT beside each arm ÷ its median goodput in T of the same job.
+
+**Firm checks, first; a job that fails one is void:** (1) the profile applied and cleared (`profile.csv`), netem's drop
+count over zero on `loss1-40` and `burst1-40`; (2) every slot served with its arm's flags (the switch log); (3) the flow alone
+reaches at least half the profile's rate on `clean-40` (the flow works); (4) on `deep-18` R and C lose bytes (their
+overflow, BBR-CUBIC-RANDOM's DEEP18: 1.8–3.1 MB) while B's calm visits lose under 0.1 MB.
+
+| prediction (theory) | from |
+| --- | --- |
+| `clean-40`: the arms' F within ±10 %; R and C lose the 667-packet queue's overflow, B less | the queue is ~1.5 BDP at 114–161 ms (§4, derived) |
+| `loss1-40`, `burst1-40`: R's F ≥ 2 × C's; C within 0.9–1.5 × B's calm visits; B blows some visits; C never | BBR-CUBIC-RANDOM's LOSS (0.31–0.44 of R; 7–8 % behind calm B) |
+| `deep-18`: B fastest, loses nothing calm; R and C each lose 1.8–3.1 MB a visit; C = R within 10 % | §4; BBR-CUBIC-RANDOM's DEEP18 |
+| `policer-10`: B overflows every visit, about half its bytes lost (wire ≈ × 2); **C loses as much as B or more**, since a policer drops with no queue built, so C classes its drops random and does not cut; R loses least | §4 (Scholz's constant loss); option 10's classifier (q\* against a queue the policer never lets form) |
+| AR: B's time within 10 % but on the start (§9: AR's start cost), its blown visits fewer than B's | §9 |
+| fairness: beside B on `policer-10` the flow keeps under 10 % of its alone goodput; beside R near half; beside C as beside B there | §5; the C prediction above |
+
+What it can never claim: a phone, a radio, a carrier's queue; anything above the host's ~53 Mbit/s; another region's path
+(one runner run a profile, so a comparison never spans runs); the fairness of more than one competing flow.
