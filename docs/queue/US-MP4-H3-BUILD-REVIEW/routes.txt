@@ -1,0 +1,11 @@
+The clip's two routes, by hand: the web image's nginx (1.29-alpine at the Containerfile's digest, from mirror.gcr.io/library),
+the branch's entrypoint.sh and templates, plain HTTP on 8765, SERIES=one; /studies/one.mp4 3000 random bytes, /srv/wt-pacs/wt/abc/clip.mp4 5000.
+Each asked with Range: bytes=100-199.
+
+dev (client/view-element present):
+/series/clip.mp4       HTTP/1.1 206 Partial Content  Content-Type: video/mp4  Content-Length: 100  Cache-Control: no-cache
+/series/abc/clip.mp4   HTTP/1.1 206 Partial Content  Content-Type: video/mp4  Content-Length: 100  Cache-Control: no-cache   (bytes 100-199 of the file: cmp equal)
+/series/nope/clip.mp4  HTTP/1.1 404 Not Found
+prod (no client/view-element, same files present):
+/series/clip.mp4       404
+/series/abc/clip.mp4   404

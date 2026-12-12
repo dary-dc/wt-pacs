@@ -1,0 +1,13 @@
+FAIL each slice sought shows its own picture (sought 0,5,17,23,8; nearest page.evaluate: Error: slice 0: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 5: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 17: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 23: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 8: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61))
+chromium 158.0.8127.88; 4458 B MP4; duration 2.399414 s; clip requests /series/clip.mp4 HTTP/3.0 4458; sought 0,5,17,23,8 shows page.evaluate: Error: slice 0: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 5: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 17: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 23: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61),page.evaluate: Error: slice 8: not sought in 5 s
+    at eval (eval at evaluate (:311:30), <anonymous>:10:61)
+element-url: 1 claims fail
