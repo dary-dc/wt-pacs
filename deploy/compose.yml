@@ -1,7 +1,5 @@
 # Both halves, unattended. The browser reaches the page on 8765 (or 443 over TLS), the transport on UDP 4433 directly
 # (nginx has no QUIC upstream) and the WebSocket through nginx on 443. Variables: deploy/README.md.
-# TCP keeps its window through a silence: docs/transport/evidence/tcp-restart-after-idle.md (per network namespace).
-x-tcp: &tcp { net.ipv4.tcp_slow_start_after_idle: 0 }
 x-build: &build { context: .., dockerfile: deploy/Containerfile, args: { REGISTRY: "${REGISTRY:-docker.io/library}", SERVER_FEATURES: "${SERVER_FEATURES:-}", WEB_SET: "${WEB_SET:-product}", VIEWS: "${VIEWS:-view}" }, secrets: [build_ca] }
 services:
   server:
@@ -10,7 +8,6 @@ services:
     restart: unless-stopped
     # io_uring on a tile miss, and room for its rings: deploy/README.md §Container settings.
     security_opt: ["seccomp=./seccomp-uring.json"]
-    sysctls: *tcp
     ulimits:
       memlock: "${MEMLOCK:-67108864}"
       nofile: "${NOFILE:-65535}"
@@ -41,7 +38,6 @@ services:
     profiles: [pair]
     restart: unless-stopped
     security_opt: ["seccomp=./seccomp-uring.json"]
-    sysctls: *tcp
     ulimits:
       memlock: "${MEMLOCK:-67108864}"
       nofile: "${NOFILE:-65535}"
@@ -62,7 +58,6 @@ services:
     image: wt-pacs-web
     build: { <<: *build, target: web }
     restart: unless-stopped
-    sysctls: *tcp
     environment:
       SERIES: "${SERIES:-us_cine_smoke}"
       WT_URL: "${WT_URL:-https://127.0.0.1:4433/}"
