@@ -1,0 +1,57 @@
+# net-check run 48943960133, 2026-12-12T06:53:15Z, claude/net-check 5891918ef, cancelled
+job 150535272089
+region=eastus2 cloud=Azure image=20261129.29.1
+udp53=ok
+kernel=7.0.0-1020-azure cc=cubic rmem_max=1048576 wmem_max=4194304
+tcp_connect_ms=127.1 119.9 116.9 118.8 119.8
+
+added 5 packages, and audited 6 packages in 666ms
+
+found 0 vulnerabilities
+
+  dist/session.js  13.7kb
+
+⚡ Done in 4ms
+
+  dist/ws-session.js  12.1kb
+
+⚡ Done in 4ms
+wrote dist/session.js dist/ws-session.js
+h3 settings {"chromium":"141.0.7390.37","playwright":"1.56.1","args":["--origin-to-force-quic-on=<host>:4434"],"series":{"dbt":"dbts_b1","av1":"usb_cine-q8-g8","exact":"usb_cine"},"canPlay":"probably","h2Args":["--disable-quic"],"wsUrl":"ws_url","wsClient":"client/transport/ts/dist/ws-session.js","tcpRmem":"4096\t131072\t33554432","rmemMax":"1048576","cells":{"T2":["W","WW","WS","H2"]},"bytes":{"dbts_b1":34277351,"usb_cine-q8-g8":466786,"mp4":472941,"mp4OverFrames":7563,"usb_cine":77593}}
+h3 {"round":0,"cell":"T2","arm":"W","check":"0-T2-W-1797058452807","t0":1797058452808,"t1":1797058469091,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":369.800048828125}},"C2r":{"ms":7744.300048828125,"frame0Ms":1235.5},"C2a":{"ms":848.599853515625,"frame0Ms":848.599853515625},"C2a5":{"ms":739.60009765625,"frame0Ms":739.60009765625}}
+h3 {"round":0,"cell":"T2","arm":"WW","check":"0-T2-WW-1797058469091","t0":1797058469091,"t1":1797058485570,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":368.699951171875}},"C2r":{"ms":7747.7001953125,"frame0Ms":1071.400146484375},"C2a":{"ms":786.2001953125,"frame0Ms":786.2001953125},"C2a5":{"ms":773.199951171875,"frame0Ms":773.199951171875}}
+h3 {"round":0,"cell":"T2","arm":"H2","check":"0-T2-H2-1797058485571","t0":1797058485571,"t1":1797058646092,"rcvbufErrors":0,"C2r":{"ms":129651.60009765625,"frame0Ms":1102.400146484375},"C2a":{"ms":12959.900146484375,"frame0Ms":12959.900146484375},"C2a5":{"ms":11093.199951171875,"frame0Ms":11093.199951171875}}
+h3 {"round":0,"cell":"T2","arm":"WS","check":"0-T2-WS-1797058646092","t0":1797058646092,"t1":1797058822696,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":365.199951171875}},"C2r":{"void":"frame 13 not in hand"},"C2a":{"ms":37239.699951171875,"frame0Ms":37239.699951171875},"C2a5":{"ms":13283.60009765625,"frame0Ms":13283.60009765625}}
+h3 {"round":1,"cell":"T2","arm":"WW","check":"1-T2-WW-1797058822697","t0":1797058822697,"t1":1797058840239,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":1363.10009765625}},"C2r":{"ms":7869.300048828125,"frame0Ms":1008.900146484375},"C2a":{"ms":780.800048828125,"frame0Ms":780.800048828125},"C2a5":{"ms":762.5,"frame0Ms":762.5}}
+h3 {"round":1,"cell":"T2","arm":"WS","check":"1-T2-WS-1797058840240","t0":1797058840240,"t1":1797058940616,"rcvbufErrors":0,"void":"page.evaluate: Error: frame 40 unavailable: session closed (code 1006)"}
+h3 {"round":1,"cell":"T2","arm":"W","check":"1-T2-W-1797058940616","t0":1797058940616,"t1":1797058958725,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":1263.89990234375}},"C2r":{"ms":8305.800048828125,"frame0Ms":1206.400146484375},"C2a":{"ms":1003.400146484375,"frame0Ms":1003.400146484375},"C2a5":{"ms":775.699951171875,"frame0Ms":775.699951171875}}
+h3 {"round":1,"cell":"T2","arm":"H2","check":"1-T2-H2-1797058958725","t0":1797058958725,"t1":1797059139387,"rcvbufErrors":0,"void":"no answer in 180000 ms"}
+h3 {"round":2,"cell":"T2","arm":"WS","check":"2-T2-WS-1797059139387","t0":1797059139387,"t1":1797059310445,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":358.699951171875}},"C2r":{"void":"frame 11 not in hand"},"C2a":{"ms":30652.7001953125,"frame0Ms":30652.7001953125},"C2a5":{"ms":14365.300048828125,"frame0Ms":14365.300048828125}}
+h3 {"round":2,"cell":"T2","arm":"H2","check":"2-T2-H2-1797059310445","t0":1797059310446,"t1":1797059491163,"rcvbufErrors":0,"void":"no answer in 180000 ms"}
+h3 {"round":2,"cell":"T2","arm":"WW","check":"2-T2-WW-1797059491163","t0":1797059491163,"t1":1797059507443,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":375.199951171875}},"C2r":{"ms":7698.39990234375,"frame0Ms":1008.199951171875},"C2a":{"ms":741.39990234375,"frame0Ms":741.39990234375},"C2a5":{"ms":867.300048828125,"frame0Ms":867.300048828125}}
+h3 {"round":2,"cell":"T2","arm":"W","check":"2-T2-W-1797059507443","t0":1797059507443,"t1":1797059523738,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":362.7998046875}},"C2r":{"ms":7836.10009765625,"frame0Ms":1154.300048828125},"C2a":{"ms":759.39990234375,"frame0Ms":759.39990234375},"C2a5":{"ms":768.5,"frame0Ms":768.5}}
+h3 {"round":3,"cell":"T2","arm":"H2","check":"3-T2-H2-1797059523740","t0":1797059523740,"t1":1797059704512,"rcvbufErrors":0,"void":"no answer in 180000 ms"}
+h3 {"round":3,"cell":"T2","arm":"W","check":"3-T2-W-1797059704512","t0":1797059704512,"t1":1797059720778,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":356.60009765625}},"C2r":{"ms":7570.099853515625,"frame0Ms":959.599853515625},"C2a":{"ms":955.300048828125,"frame0Ms":955.300048828125},"C2a5":{"ms":781.2998046875,"frame0Ms":781.2998046875}}
+h3 {"round":3,"cell":"T2","arm":"WS","check":"3-T2-WS-1797059720778","t0":1797059720778,"t1":1797059878508,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":364.39990234375}},"C2r":{"void":"frame 11 not in hand"},"C2a":{"ms":21801.300048828125,"frame0Ms":21801.300048828125},"C2a5":{"ms":9448.60009765625,"frame0Ms":9448.60009765625}}
+h3 {"round":3,"cell":"T2","arm":"WW","check":"3-T2-WW-1797059878508","t0":1797059878508,"t1":1797059895282,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":424.7998046875}},"C2r":{"ms":8182.89990234375,"frame0Ms":1374},"C2a":{"ms":759.800048828125,"frame0Ms":759.800048828125},"C2a5":{"ms":791.5,"frame0Ms":791.5}}
+h3 {"round":4,"cell":"T2","arm":"W","check":"4-T2-W-1797059895282","t0":1797059895282,"t1":1797059905324,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":4,"cell":"T2","arm":"WW","check":"4-T2-WW-1797059905324","t0":1797059905324,"t1":1797059921691,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":357.5}},"C2r":{"ms":7726.60009765625,"frame0Ms":1116.400146484375},"C2a":{"ms":856,"frame0Ms":856},"C2a5":{"ms":855.10009765625,"frame0Ms":855.10009765625}}
+h3 {"round":4,"cell":"T2","arm":"H2","check":"4-T2-H2-1797059921692","t0":1797059921692,"t1":1797060102395,"rcvbufErrors":0,"void":"no answer in 180000 ms"}
+h3 {"round":4,"cell":"T2","arm":"WS","check":"4-T2-WS-1797060102395","t0":1797060102395,"t1":1797060182503,"rcvbufErrors":0,"void":"page.evaluate: Error: frame 40 unavailable: session closed (code 1006)"}
+h3 {"round":5,"cell":"T2","arm":"WW","check":"5-T2-WW-1797060182503","t0":1797060182503,"t1":1797060199617,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":1263.400146484375}},"C2r":{"ms":7623.699951171875,"frame0Ms":868.699951171875},"C2a":{"ms":760.400146484375,"frame0Ms":760.400146484375},"C2a5":{"ms":796.5,"frame0Ms":796.5}}
+h3 {"round":5,"cell":"T2","arm":"WS","check":"5-T2-WS-1797060199617","t0":1797060199617,"t1":1797060375509,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":359.300048828125}},"C2r":{"void":"frame 12 not in hand"},"C2a":{"ms":40287,"frame0Ms":40287},"C2a5":{"ms":9467.10009765625,"frame0Ms":9467.10009765625}}
+h3 {"round":5,"cell":"T2","arm":"W","check":"5-T2-W-1797060375510","t0":1797060375510,"t1":1797060391874,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":362.5}},"C2r":{"ms":7571,"frame0Ms":908.10009765625},"C2a":{"ms":835.699951171875,"frame0Ms":835.699951171875},"C2a5":{"ms":984.300048828125,"frame0Ms":984.300048828125}}
+h3 {"round":5,"cell":"T2","arm":"H2","check":"5-T2-H2-1797060391874","t0":1797060391874,"t1":1797060569850,"rcvbufErrors":0,"C2r":{"ms":146227.5,"frame0Ms":970.300048828125},"C2a":{"ms":15295.300048828125,"frame0Ms":15295.300048828125},"C2a5":{"ms":9774.300048828125,"frame0Ms":9774.300048828125}}
+h3 {"round":6,"cell":"T2","arm":"WS","check":"6-T2-WS-1797060569850","t0":1797060569850,"t1":1797060740904,"rcvbufErrors":0,"dialMs":{"fill":{"dialMs":359.5}},"C2r":{"void":"frame 12 not in hand"},"C2a":{"ms":35534.10009765625,"frame0Ms":35534.10009765625},"C2a5":{"ms":9333.900146484375,"frame0Ms":9333.900146484375}}
+h3 {"round":6,"cell":"T2","arm":"H2","check":"6-T2-H2-1797060740904","t0":1797060740904,"t1":1797060812454,"rcvbufErrors":0,"void":"page.evaluate: TypeError: network error"}
+h3 {"round":6,"cell":"T2","arm":"WW","check":"6-T2-WW-1797060812454","t0":1797060812454,"t1":1797060816533,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":6,"cell":"T2","arm":"W","check":"6-T2-W-1797060816533","t0":1797060816533,"t1":1797060820578,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":7,"cell":"T2","arm":"H2","check":"7-T2-H2-1797060820578","t0":1797060820578,"t1":1797060820744,"rcvbufErrors":0,"void":"page.goto: net::ERR_CONNECTION_REFUSED at https://<host>:4434/h3/"}
+h3 {"round":7,"cell":"T2","arm":"W","check":"7-T2-W-1797060820744","t0":1797060820744,"t1":1797060824795,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":7,"cell":"T2","arm":"WS","check":"7-T2-WS-1797060824795","t0":1797060824795,"t1":1797060828842,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":7,"cell":"T2","arm":"WW","check":"7-T2-WW-1797060828842","t0":1797060828842,"t1":1797060832888,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":8,"cell":"T2","arm":"W","check":"8-T2-W-1797060832888","t0":1797060832888,"t1":1797060836944,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":8,"cell":"T2","arm":"WW","check":"8-T2-WW-1797060836944","t0":1797060836944,"t1":1797060840995,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+h3 {"round":8,"cell":"T2","arm":"H2","check":"8-T2-H2-1797060840996","t0":1797060840996,"t1":1797060841158,"rcvbufErrors":0,"void":"page.goto: net::ERR_CONNECTION_REFUSED at https://<host>:4434/h3/"}
+h3 {"round":8,"cell":"T2","arm":"WS","check":"8-T2-WS-1797060841158","t0":1797060841158,"t1":1797060845208,"rcvbufErrors":0,"void":"page.goto: net::ERR_QUIC_PROTOCOL_ERROR at https://<host>:4434/h3/"}
+##[error]The operation was canceled.

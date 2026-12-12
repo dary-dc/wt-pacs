@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: TCP-IDLE-ADOPT
-since: 2026-12-12 05:10 UTC
-heartbeat: 2026-12-12 07:33 UTC
-last: BBR-HOST-THREE, 2026-12-12 02:33 to 05:08 UTC: jobs 20261212-0233-b3-deploy (67299db08 host stats), -0235-b3-clean, -0303-b3-loss, -0329-b3-burst, -0357-b3-deep, -0424-b3-policer (arms.sh at bca00715, exit 0 each), -0507-b3-back (621caeaa5 host stats, exit 0 05:08); the host ends at 621caeaa5 host mode with stats, as found.
+held by: (free)
+since: 2026-12-12 07:35 UTC
+heartbeat: 2026-12-12 07:35 UTC
+last: TCP-IDLE-ADOPT, 2026-12-12 05:10 to 07:35 UTC: jobs 20261212-0510-idla-deploy (524907d9a published), -0511-idla-clean, -0601-idla-clean2, -0650-idla-loss1 (idle-deploys.sh at 94be4a33c, exit 0 each; loss1-40 applied and cleared by the job), -0734-idla-back (621caeaa5 host stats, exit 0 07:35); the host ends at 621caeaa5 host mode with stats, as found.

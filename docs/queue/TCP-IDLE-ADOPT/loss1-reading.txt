@@ -1,0 +1,4 @@
+blocks dropped for a read-back: 0; rounds kept: at 0 0, at 1 2; outside a kept block: 6
+C2a: not decided (rounds: WW 0 at 0, 1 at 1)
+C2a5: not decided (rounds: WW 0 at 0, 1 at 1)
+C2r: not decided (rounds: WW 0 at 0, 1 at 1)
