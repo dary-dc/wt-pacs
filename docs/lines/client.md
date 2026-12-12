@@ -29,6 +29,11 @@ the rebuild ties the parent's view worker on 12 interleaved rounds (fill 1.011 [
 
 ## In flight
 
+* **The exact frame behind the fill: options** (2026-12-12, EXACT-BEHIND-FILL, `claude/exact-behind-fill` from `claude/release-v0`
+  `ec48c80dd`, theory only, nothing built): why a press during the fill waits 1.3-1.7 s (the one bottleneck queue and the rate
+  shared by two connections; no rank reaches the other connection), seven options sourced, and the next row proposed: the
+  pause of Amendment 12 brought in from `claude/exact-levers`, never pausing a jump, under both presets, timed against the
+  release ([`../design/exact-behind-fill.md`](../design/exact-behind-fill.md)).
 * **What arrives is kept: shelved** (2026-12-11, KEEP-ARRIVALS-SHELVE, the owner's word): KEEP-ARRIVALS-BUILD (PR 518,
   `claude/keep-arrivals-build` `c71759784`) kept a late frame of an ended run that the want still names instead of fetching it
   again; on the relay it saved 2.37 MB a far jump under read-ahead and whole series on DEEP18 and LOSS, nothing elsewhere, time
