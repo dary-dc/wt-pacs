@@ -5,7 +5,7 @@
 //
 //   NODE_PATH=$(npm root -g) node lab/element/paths/url.mjs     needs ingest/tools.sh's build, series-server, pack-series, docker; REGISTRY as the image's
 //   MEDIA_SRC_MUTANT=1 ...                                      the policy without 'self': the video must fail to load
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
@@ -14,18 +14,15 @@ import path from "node:path";
 import { parsePayload } from "../../../client/decode/av1-payload.js";
 import { sample } from "../../../client/view-element/fmp4.js";
 import { frames } from "../../../ingest/coded-frames/mp4.mjs";
+import { serveWeb, spki } from "./web.mjs";
 
 const ROOT = new URL("../../..", import.meta.url).pathname;
 const BUILD = process.env.INGEST_BUILD ?? path.join(ROOT, "ingest/.build");
-/** The web stage's nginx, at the Containerfile's digest, from REGISTRY as the image builds it. */
-const IMAGE = `${process.env.REGISTRY ?? "docker.io/library"}/${readFileSync(path.join(ROOT, "deploy/Containerfile"), "utf8").match(/^FROM \$\{REGISTRY\}\/(nginx:\S+) AS web$/m)[1]}`;
-const NAME = "wtpacs-element-url";
 const T = mkdtempSync(path.join(tmpdir(), "element-url-"));
 chmodSync(T, 0o755);
 const [N, W, H, FPS] = [24, 160, 120, 10];
-const servers = [];
-const stop = () => (servers.forEach((s) => s.kill()), execFileSync("docker", ["rm", "-f", NAME], { stdio: "ignore" }));
-process.on("exit", () => (stop(), rmSync(T, { recursive: true, force: true })));
+let web = null;
+process.on("exit", () => (web?.stop(), rmSync(T, { recursive: true, force: true })));
 let failed = 0;
 const check = (ok, what) => ok || (failed++, console.error(`FAIL ${what}`));
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: ROOT, stdio: ["ignore", "pipe", "inherit"], ...opts });
@@ -75,40 +72,9 @@ const equal = units.map((u, k) => Buffer.compare(file.subarray(at, (at += sizes[
 check(sizes.length === N && equal.every(Boolean) && at === file.length, `the MP4's ${sizes.length} samples are the bundle's ${N} frames (unequal: ${equal.flatMap((e, k) => (e ? [] : [k]))})`);
 
 /** The pair on 4433 and 4434; the page from nginx on 443 (TCP and UDP), its dev view set. */
-run("bash", ["server/scripts/gen_dev_cert.sh", "--if-needed"]);
-const cert = JSON.parse(readFileSync(path.join(ROOT, "client/dev-transport.json"))).cert_sha256;
-const tls = ["--cert-pem", "server/dev-cert/cert.pem", "--key-pem", "server/dev-cert/key.pem"];
-for (const [port, id] of [[4433, "ramp-e8"], [4434, "ramp"]]) {
-  servers.push(spawn(path.join(ROOT, "target/release/series-server"), ["--port", String(port), "--series", path.join(studies, `${id}.sbnd`), ...tls], { cwd: ROOT, stdio: "ignore" }));
-}
-const web = path.join(T, "web");
-run("bash", ["deploy/web-files.sh", web], { env: { ...process.env, WEB_SET: "dev", VIEWS: "view view-element" } });
-cpSync(path.join(ROOT, "client/transport/ts/dist"), path.join(web, "client/transport/ts/dist"), { recursive: true });
-for (const [dir, port] of [["wt", 4433], ["exact-wt", 4434]]) {
-  mkdirSync(path.join(web, dir));
-  writeFileSync(path.join(web, dir, "dev-transport.json"), JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: cert }));
-}
-const tlsDir = path.join(T, "tls");
-mkdirSync(tlsDir);
-for (const f of ["cert.pem", "key.pem"]) cpSync(path.join(ROOT, "server/dev-cert", f), path.join(tlsDir, f));
-const entry = path.join(T, "entrypoint.sh");
-const said = readFileSync(path.join(ROOT, "deploy/nginx/entrypoint.sh"), "utf8");
-writeFileSync(entry, process.env.MEDIA_SRC_MUTANT ? said.replace(`media-src 'self' blob:; `, "media-src blob:; ") : said, { mode: 0o755 });
-run("chmod", ["-R", "a+rX", T]);
-const templates = ["wt-pacs.conf.template", "visit-report.conf", "websocket.conf", "element.conf"].flatMap((f) => ["-v", `${path.join(ROOT, "deploy/nginx", f)}:/etc/nginx/templates/${f}:ro`]);
-run("docker", ["run", "-d", "--rm", "--name", NAME, "--network", "host", "-e", "SERIES=ramp-e8", "-e", "EXACT_SERIES=ramp", "-e", "WS_UPSTREAM=",
-  "-v", `${studies}:/studies:ro`, "-v", `${web}:/srv/wt-pacs:ro`, "-v", `${tlsDir}:/tls:ro`, "-v", `${entry}:/usr/local/bin/entrypoint.sh:ro`, ...templates,
-  "--entrypoint", "/usr/local/bin/entrypoint.sh", IMAGE]);
+web = await serveWeb(studies, "ramp-e8", "ramp", { entrypoint: (said) => (process.env.MEDIA_SRC_MUTANT ? said.replace(`media-src 'self' blob:; `, "media-src blob:; ") : said) });
 const curl = (...a) => execFileSync("curl", ["-sk", ...a], { encoding: "buffer" });
-for (let k = 0; k < 40; k++) {
-  try {
-    curl("-o", "/dev/null", "-f", "https://127.0.0.1/");
-    break;
-  } catch {
-    await new Promise((r) => setTimeout(r, 250));
-  }
-}
-const config = run("docker", ["exec", NAME, "nginx", "-T"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const config = web.config();
 check(/listen 443 quic reuseport;/.test(config) && /http3_stream_buffer_size 1m;/.test(config), "nginx: HTTP/3 on 443, the stream buffer bounded");
 
 /** Byte ranges over TCP: a range answers 206 with those bytes; the page's policy lets the video load from the page's origin. */
@@ -120,9 +86,8 @@ check(page.includes("media-src 'self' blob:;") !== Boolean(process.env.MEDIA_SRC
 check(/alt-svc: h3=":443"/i.test(page), "the page names HTTP/3 on 443 (Alt-Svc)");
 
 /** The page in Chromium on HTTP/3, the dev certificate's key trusted. */
-const spki = execFileSync("bash", ["-c", "openssl x509 -in server/dev-cert/cert.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64"], { cwd: ROOT, encoding: "utf8" }).trim();
 const { chromium } = createRequire(import.meta.url)("playwright");
-const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", `--ignore-certificate-errors-spki-list=${spki}`, "--origin-to-force-quic-on=127.0.0.1:443"] });
+const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", `--ignore-certificate-errors-spki-list=${spki()}`, "--origin-to-force-quic-on=127.0.0.1:443"] });
 const tab = await browser.newPage({ viewport: { width: 800, height: 600 } });
 tab.on("pageerror", (e) => check(false, `page error: ${e.message}`));
 await tab.goto("https://127.0.0.1/?play=element-url");
@@ -131,7 +96,7 @@ const v = await tab.evaluate(() => {
   const e = document.getElementById("element");
   return { src: e?.currentSrc, error: e?.error?.code ?? null, duration: e?.duration, buffered: e?.buffered.length ? e.buffered.end(0) : 0, status: document.getElementById("status").textContent };
 });
-const access = run("docker", ["logs", NAME], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const access = web.log();
 const clipLines = access.split("\n").filter((l) => l.includes("/series/clip.mp4") && !l.includes("curl"));
 if (process.env.MEDIA_SRC_MUTANT) {
   check(v.error !== null || !loaded, `mutant: the video failed to load under media-src blob: alone (${JSON.stringify(v)})`);
