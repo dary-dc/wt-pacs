@@ -103,6 +103,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   interleaved, tap drops counted. *Measured 2026-12-08, from off the host:* rootful publish ties host networking at one
   region and 114 ms on a small series; rootless publish unmeasured (the lab host runs rootful only). *Evidence:*
   [`network-mode.md`](network-mode.md) §1, §2, §5, §6, §7.
+* **The TCP fallback's window through a silence:** `tcp_slow_start_after_idle` 0 for the deploy's TCP senders. Theory:
+  keeps an ask after a silence level with WebTransport, risks a burst into a path that changed. Measured: by hand, one run,
+  the 5 s cost went away; in the deploy, two runs, ~63–75 % less by point estimate but neither met its rule (placebo noise);
+  the burst's cost unread (the loss cell voided). Not adopted; the owner's. *Evidence:*
+  [`evidence/tcp-restart-after-idle.md`](evidence/tcp-restart-after-idle.md) §3.
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3
