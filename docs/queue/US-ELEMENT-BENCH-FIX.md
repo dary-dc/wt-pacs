@@ -1,10 +1,12 @@
 state: started
 started: 2026-12-12 18:31 UTC
-heartbeat: 2026-12-12 19:25 UTC
+heartbeat: 2026-12-12 19:56 UTC
 by: mLZwkoPw
 outputs: (pending) claude/us-element-bench, PR 526
 
 ## Resume
+
+2026-12-12 19:56 UTC: three clips done, 36 of 36 rows, pushed (15c5389c9). From navigation: loopback E and U tie O on all three; at 2 Mbit/s E worse on the two small clips, ties on ustrus_1, U worse on all. Mutant (bench-read on firstRafMs) restores the old better calls. Offset nav minus issuedAt, medians: O 95-107 ms loopback, 477-491 shaped; E and U 152-169, 1730-1759. Waiting on usb_cine_long (6 of 12). Next: its cells, §4.4 and the struck cells, gate, PR comment none (the review row reads the branch), done.
 
 2026-12-12 18:54 UTC: built. Docker Hub refused the nginx pull (429): REGISTRY=mirror.gcr.io/library, the same digest. Running /tmp/claude-0/s/run.sh (log /tmp/claude-0/s/run.log): bench.mjs 2 rounds O E U on uscine_crc1, uscine_crc2, ustrus_1 into lab/element/paths/rows/bench-2026-12-12-origin.jsonl, then usb_cine_long into bench-2026-12-12-origin-long.jsonl; about 65 min. If stalled: rows already in the files are kept; rerun the missing sets only.
 
