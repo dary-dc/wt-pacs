@@ -49,6 +49,8 @@ One line each; the document holds the reasons and numbers.
   a cold re-dial ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival).
 * A dead session is byte silence: `stallMs` 3 s, `dialMs` 5 s, `tries` 5 ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue);
   in PR 494, `dialMs` doubles with each dial it ends, up to 120 s (`claude/release-2026-12-07:docs/ARCHITECTURE.md` the same §).
+* A stop on a media stream ends that stream only; leaving is the close or the control stream's end (the owner, 2026-12-12; a
+  wire change, [`../WIRE.md`](../WIRE.md) §FoD messages). Built on `claude/stream-stop` (STREAM-STOP-BUILD), under review.
 * The exact frame pauses the background download while it is on its way (the owner, 2026-12-03). **Not built in any
   release**: it exists as an off switch on `claude/exact-levers`, timed there (a trade set by the router's queue).
 
