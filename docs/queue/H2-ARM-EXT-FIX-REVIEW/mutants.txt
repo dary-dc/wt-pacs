@@ -1,0 +1,10 @@
+a|reading.get("ms", 0) > VOID_MS|reading.get("ms", 0) >= VOID_MS
+b|VOID_SHARE = 1 / 8|VOID_SHARE = 3 / 16
+c|said = NO_VERDICT if too_void(rows, cell, ("H", "S"), key, field, ("cubic",)) else verdict(lo, hi, m, "H")|said = verdict(lo, hi, m, "H")
+d|if too_void(rows, cell, (arm, "S"), key, field, ("bbr", "cubic")):|if False:
+e|if too_void(rows, cell, ("S", "W"), key, field, ("stock", "cubic")):|if False:
+f|> VOID_SHARE * len(got)|>= VOID_SHARE * len(got)
+g|too_void(rows, cell, (arm, "S"), key, field|too_void(rows, cell, (arm,), key, field
+h|elif reading.get(field) is not None:|else:
+i|reading.get("ms", 0) > VOID_MS|(reading.get(field) or 0) > VOID_MS
+j|got = values(rows, cell, arm, key, field, (kind,))|got = values(rows, cell, arm, key, field, kinds)

@@ -1,9 +1,25 @@
-state: started
-started: 2026-12-12 02:16 UTC
-heartbeat: 2026-12-12 02:16 UTC
+state: done
+started: 2026-12-12 02:17 UTC
+heartbeat: 2026-12-12 02:21 UTC
 by: BwnYupBe
-outputs: (pending)
+outputs: this file; docs/queue/H2-ARM-EXT-FIX-REVIEW/ on claude/work-ledger (check.sh, mutants.txt); claude/h2-arm-build eec49a941 (docs/lines/transport.md, one line). Reviewed: claude/h2-arm-build 1a0028d43..0c167e440 (623ed69c6, 5f935eb24, 991d3dfbd, 0c167e440), claude/work-ledger 68cf0f57d (w_ratios.py), 97bb4813f (H2-ARM-EXT.md), against docs/queue/H2-ARM-EXT-REVIEW.md and rederived-void90.txt. Nothing changed on the reviewed code, nothing run against the host, nothing merged, no PR (none named).
 ## Resume
-2026-12-12 02:16 UTC: claimed. Next: read docs/queue/H2-ARM-EXT-REVIEW.md and its directory, diff claude/h2-arm-build 1a0028d43..991d3dfbd, re-run h2_read on policer-10, mutate the new tests.
+2026-12-12 02:21 UTC: **done.** Nothing to resume. Next: whatever DONE.log starts; the two coordinator items below stay open.
+2026-12-12 02:17 UTC: claimed (the fix done at 02:15; this chain's rows have been claimed at their predecessor's end).
 ## Result
-(pending)
+**Done, no blocker open. B1 closed; M1, m1, m2 in place; nothing else changed.**
+1. **B1, the reads**: `h2_read.py` at `0c167e440` on D1+D2 prints `read-policer-10.json` exactly, and `w_ratios.py` (ledger `68cf0f57d`) prints `read-policer-10-w.txt` exactly (`check.sh`). Every check past 90 s in all ten jobs, A1 to E2, is W's K2 in `policer-10`'s cubic blocks (D1 104.3, 106.1, 107.4, 110.0 s; D2 91.1 s), and each is void. The per-run medians and intervals equal `rederived-void90.txt`'s (bootstrap ends within 0.003). The verdicts are equal except where the void share, which that file does not apply, moves them: K1 W bbr ÷ cubic (both runs) and D2's K2 last W bbr ÷ cubic, W ÷ S and W ÷ H go to no verdict. M1 asks for the first of these. **Held**: only `policer-10 K1 W bbr ÷ cubic` moves (not decided -> no verdict). K2 last W ÷ S and W ÷ H go from "W worse" to not decided.
+2. **B1, the code**: `values` voids a check whose `ms` passes 90 000, its stall with it. `too_void` gives no verdict to an arm with more than an eighth of its rounds in a kind of block void, applied to H ÷ S, each bbr ÷ cubic (the arm and S), S-stock ÷ S and W ÷ S/H. A round without the reading (W's K0) is left out, not counted void. The three new tests fail on the old reader (3 failed, 17 passed). My own ten mutants (`mutants.txt`: `>=` for `>` at both thresholds, the share at 3/16, each of the four `too_void` calls removed, S dropped from the bbr arms, missing readings counted as void, the void read from the field instead of `ms`, kinds pooled) each fail a test. `h2_read_test.py` 20, `h3_read_test.py`, `scrub_test.py`, `assign_test.py` 45 in all pass, `h3.test.mjs` passes, and the comment budget is ok.
+3. **Nothing else moves**: the old and new reader give equal held verdicts on A1d+A2c (`read-clean-40`), A1+A2c (`read-far-40`), B1+B2, C1+E2 and every job alone but the policer's. `w_ratios.py` old and new are equal on those pairs but B2's run-2 `loss3-40` K2 last W ÷ S/H, which was already not decided when held. Only the six files the brief names changed on `claude/h2-arm-build`, and only `w_ratios.py`, `H2-ARM-EXT.md` and the fix's own status file changed on the ledger.
+4. **M1, m1, m2** against the review: the two clusters (2.3, 2.4, 3.1, 8.9, 10.3 s; 20.9, 62.1, 66.6, 66.9 s) and 3 of 12 timeouts (D1 2 of 7, D2 1 of 5) reproduce from the rows. The censoring is said, and the plain words name `cubic-restart` for 33-38 s. SC1-SC4 and SC6 are stated, with SC5 not readable. The margins 0.007 and 0.010 (D1) and 0.320 and 0.398 (D2) equal the intervals. Each correction is dated, with the old text kept.
+5. **Nits, none moving a verdict**:
+   - n1: the policer's n reads "4-6 in cubic blocks (D1 4) and 5-7 in bbr". The placed checks give D1 W K1 cubic 5 and D1 H K1 bbr 8, so it is 4-6 and 5-8.
+   - n2: "W's K1 31-54 s in cubic blocks" mixes C1's record segment (49.8, 53.6 s) into the counted runs. D1 and D2 are 31.1-39.6 s.
+   - n3: when every cubic round of an arm is void (D1, W's K2), `h2_read` drops the reading from the run instead of printing "no verdict", so `held` says "not decided". The evidence words it correctly.
+   - n4: `H2-ARM-EXT.md`'s plain-words paragraph still says "33 to 38 seconds". The dated correction line above it fixes this, but the paragraph itself was left uncorrected.
+   - n5: the committed `read-c1-alone.json` and `read-c2-alone.json` now differ from the reader on their record segments' K1 W bbr ÷ cubic (tie, W bbr better -> no verdict). Those segments are kept as record, not verdicts.
+6. **For the coordinator** (from the fix, still open): `h3.mjs` waits 120 s, not 90. `9ce84d690` is not on `claude/net-check`, which BBR-HOST-THREE and TCP-IDLE-ADOPT drive.
+7. **Fixtures and limits**: no new measurement. The reads are H2-ARM-EXT's and H2-ARM-RUN's rows: `usb_cine` (64 frames, lossy-sourced: a function check) and `usb_cine-q8-g8` (467 kB), on one lab host of about 53 Mbit/s with 2 CPUs. Runners were AWS us-west-2, Azure centralus and AWS us-east-1 (4 vCPU, headless Chromium 141, software decode). The links were netem and a tbf policer, not a carrier, with 4-8 rounds a kind under the policer. The whole gate was not run (lab Python and docs only; its lab steps were run by hand).
+8. Owner: nothing to decide.
+
+*For the owner, in plain words*: I checked the fix to last night's transport write-up from the raw records. The reading program now applies the plan's two rules. A test over 90 seconds does not count, and only five tests in all the runs were that slow: our WebTransport's sixteen-frame fetch under the rate limiter with the old congestion method. A side that loses more than one test in eight gets no verdict. The corrected numbers come out the same when I rebuild them. The new rules change nothing in any other race measured this week. The new tests catch every way I tried to break the code. Only small wording slips remain, none changing a conclusion: our WebTransport is still far slower than HTTP/2 and HTTP/3 behind a rate limiter, and with BBR it is unpredictable there.
