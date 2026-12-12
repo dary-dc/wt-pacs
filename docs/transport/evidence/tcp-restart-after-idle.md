@@ -88,3 +88,29 @@ trade-off to the owner. What no cell here can show (a path that changes during t
 runner a cell (4 vCPU, software GL, a region GitHub picks); the host 2 vCPU, its path about 53 Mbit/s each way
 ([`host-ceiling.md`](host-ceiling.md)), which binds the fill; `loss1-40` is netem's `rate 40mbit limit 667 loss 1%`. Never a
 phone, a radio, a path that changes while idle, Firefox or Safari.
+
+## 3 · Results, 2026-12-12 (**measured**; rows and readings in [`claude/work-ledger:docs/queue/TCP-IDLE-ADOPT/`](https://github.com/dary-dc/wt-pacs/tree/claude/work-ledger/docs/queue/TCP-IDLE-ADOPT))
+
+Deploy `524907d9a` published; every block's read-back held in every job (server and web at the block's value, the host at 1).
+
+| cell, run (runner) | rounds kept 0 / 1 | WS C2a5 E (floor m) | WS C2a E (m) | WS ÷ W on C2a5 at 0 / at 1 | H2 C2a5 E (the control) |
+| --- | --- | --- | --- | --- | --- |
+| clean, 1 (Azure centralus) | 11 / 14 | −62.8 % [−76.7, −58.8] (46.2 %): lower | −52.4 % [−70.6, −7.1] (63.6 %) | +138 % / +539 % | −2.9 % [−52.1, +14.2]: not decided |
+| clean, 2 (Azure westus3) | 10 / 14 | −75.2 % [−79.0, −60.0] (77.5 %): not decided | −58.0 % [−75.4, −42.8] (73.7 %) | +58 % / +540 % | −36.0 % [−50.0, +1.8]: no change |
+| `loss1-40`, 1 (Azure eastus2) | 0 / 2 | not readable | not readable | — | — |
+
+* **Firm checks.** Clean run 1 fails its control (H2's interval passes −m), so by §2 it counts for nothing. Clean run 2 passes.
+* **Clean run 2 is not decided by the rule**: WS's 5 s idle cost falls by about three quarters, but the placebo (W ÷ W′, which
+  the setting cannot reach) moved by up to 77 % between blocks on the idle asks, and the rule's floor is that movement. The
+  fill (C2r) did not move past its 5 % floor in either run.
+* **The loss cell cannot be read with T2 on this path**: 36 checks in 40 min, 23 void, most H2 and WS fills of 34 MB not done
+  within the harness's 180 s (theory §1 predicted ~1 Mbit/s for cubic at 1 % loss); several W pages failed to load over the
+  lossy path. A second loss job was not run: it would void the same way. Reading the burst's cost needs a cell without the
+  34 MB fill.
+* Not reproduced from TCP-IDLE-CHECK: the idle cost here was larger (WS ÷ W ×6.4 at 1 on C2a5, against ×2.3), on Azure runners
+  where W's own idle asks varied widely.
+
+**Verdict, with its scope.** By §2's adoption rule the line comes out (`87cc3a58e` reverts `637c4dc2c`) and the choice goes
+to the owner: on this host's clean path, two runs, both point estimates say the setting removes most of the TCP fallback's
+cost after 5 s of silence, and neither run met its pre-registered bar; no cell here measured the burst's cost. Hosts in
+host mode would need the host's own `sysctl`, since Docker refuses it there (§1).

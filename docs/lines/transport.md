@@ -85,8 +85,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## In flight
 
-* **TCP-IDLE-ADOPT** (2026-12-12): `tcp_slow_start_after_idle` 0 in `deploy/compose.yml`, on `claude/tcp-idle-adopt`;
-  its confirming run (clean and `loss1-40`) waits for the lab host. Rule: [`../transport/evidence/tcp-restart-after-idle.md`](../transport/evidence/tcp-restart-after-idle.md) §2.
+* **TCP-IDLE-ADOPT** (2026-12-12, done): the setting built, run twice clean and once under `loss1-40`, then taken out by
+  its rule (not decided; the loss cell void); draft PR 522 into `claude/release-v0` carries the evidence and the revert. Owed:
+  a burst-cost cell without T2's 34 MB fill. [`../transport/evidence/tcp-restart-after-idle.md`](../transport/evidence/tcp-restart-after-idle.md) §3.
 
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
