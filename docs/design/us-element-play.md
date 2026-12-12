@@ -280,5 +280,8 @@ frames at Q 8 G 8; nginx 1.29-alpine at the image's digest, the product's templa
 samples equal the bundle's frames bit for bit; the exact series gets no MP4 (exit 3); a range answers 206 with its bytes; the
 clip is fetched over HTTP/3 (nginx's log, with `--origin-to-force-quic-on`; that `Alt-Svc` alone moves a first visit to HTTP/3
 is not checked); the video loads it under the policy, 24 frames long and buffered whole; frames 0, 5, 17, 23, 8 sought each show
-their own picture (the ramp frame nearest the paused video's luma). Mutants killed: listed in `docs/queue/US-MP4-H3-BUILD.md`.
+their own picture (the ramp frame nearest the paused video's luma). Eight mutants killed: the frames reversed, the clip's
+rate off by one, no QUIC listener, the alias on the bundle, the `src` never set, the progress halved or not told at
+`canplaythrough`, the policy without `'self'`; the writer's own five in `fmp4.test.mjs` (stss, stco, stts, the durations,
+delimiters kept).
 Not checked: a phone, a lossy path, a clip larger than its first range, an abort's waste, Firefox and Safari.

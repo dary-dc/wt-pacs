@@ -16,6 +16,10 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The clip by URL, built** (US-MP4-H3-BUILD, 2026-12-12, `claude/us-mp4-h3-build` from `claude/release-v0`, draft PR into it):
+  `?play=element-url`, the video playing a progressive MP4 the ingest writes from the bundle's own frames, served by the dev
+  image's nginx in ranges over HTTP/3 ([`../design/us-element-play.md`](../design/us-element-play.md) §8). Checked on a synthetic
+  ramp on loopback (`lab/element/paths/url.mjs`, in the gate); nothing timed. Owed: US-MP4-H3-BUILD-REVIEW, then US-ELEMENT-BENCH.
 * **Element playback in the product, designed** (US-ELEMENT-DESIGN, 2026-12-08, `claude/us-element-play` from `claude/release-v0`,
   docs only, nothing built): [`../design/us-element-play.md`](../design/us-element-play.md). The element behind `?play=element`,
   per series (an ultrasound pair's 8-bit 4:2:0 AV1 view whose sequence header the metadata carries); the downloader undecoded, the

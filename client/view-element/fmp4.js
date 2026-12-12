@@ -57,13 +57,10 @@ function described(header) {
   return [...av1C, ...colr];
 }
 
-/** The sample tables of a fragmented file: every sample is in its fragments. */
+/** A fragmented file's sample tables: its samples are in its fragments. */
 const NO_SAMPLES = [full("stts", 0, 0, u32(0)), full("stsc", 0, 0, u32(0)), full("stsz", 0, 0, u32(0), u32(0)), full("stco", 0, 0, u32(0))];
 
-/**
- * ftyp + moov for a `width` × `height` track; `header` is the series' sequence header OBU (or a key frame's unit). `duration` in
- * ticks and `tables` (the stbl's boxes after stsd) describe a progressive file's samples; left out, the file is fragmented.
- */
+/** ftyp + moov for a `width` × `height` track from the sequence header OBU `header`; a progressive file's `duration` (ticks), `tables`. */
 export function initSegment(header, width, height, { duration = 0, tables } = {}) {
   const matrix = [...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x40000000)];
   const entry = box("av01", zeros(6), u16(1), zeros(16), u16(width), u16(height), u32(0x480000), u32(0x480000), u32(0), u16(1),
@@ -79,10 +76,7 @@ export function initSegment(header, width, height, { duration = 0, tables } = {}
   return Uint8Array.from([...box("ftyp", ascii("iso6"), u32(0), ascii("iso6"), ascii("av01"), ascii("mp41")), ...box("moov", mvhd, trak, mvex)]);
 }
 
-/**
- * One progressive MP4 of the coded frames `units`, its moov first so the player holds every sample's place before any media:
- * one chunk, every `g`-th frame a key frame, each `duration` ticks. docs/design/us-element-play.md §8
- */
+/** A progressive MP4 of the coded frames `units`, moov first: one chunk, every `g`-th a key frame. us-element-play.md §8 */
 export function progressive(header, width, height, units, g, duration) {
   const samples = units.map(sample);
   const n = samples.length;
