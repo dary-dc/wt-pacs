@@ -126,6 +126,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   in 29 of 38; `cubic-restart` several times slower; under `policer-10` the release and option 10 each lose about three
   quarters of what they send; `deep-18` void (the release overflowed it, against the firm check); nothing adopted
   ([`../transport/bbr-cost.md`](../transport/bbr-cost.md) §BBR-HOST-THREE).
+  *Reviewed 2026-12-12 (BBR-HOST-THREE-REVIEW, `docs/queue/BBR-HOST-THREE-REVIEW.md` on `claude/work-ledger`): numbers re-derived equal; two blockers in the reading ("within the 10 % guard" is not the rule's verdict: two cells worse, six undecided; the wire counts leave out sessions without a closing row, so AR against B on `burst1-40` is not read); BBR-HOST-THREE-FIX corrects them.*
 
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
