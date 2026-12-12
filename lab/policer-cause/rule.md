@@ -1,6 +1,6 @@
 # POLICER-CAUSE: theory, candidates and the rule (written 2026-12-12 14:13 UTC, before any row)
 
-The question: behind `policer-10` (H2-ARM-EXT, `claude/h2-arm-build` `docs/transport/evidence/h3-fetch.md` §The extension) our
+The question: behind `policer-10` (H2-ARM-EXT, `claude/h2-arm-build` `12c6a0093` `docs/transport/evidence/h3-fetch.md` §The extension) our
 WebTransport fetched one 467 kB clip in 33-38 s under `cubic-restart` and 2.3-66.9 s under `bbr` (3 of 12 checks stalled 15 s
 without a byte), where nginx 1.29.8's HTTP/3 took 3.7-4.9 s and its HTTP/2 1.5-1.8 s, through the same 10 Mbit/s token bucket that
 dropped 41 % of the packets offered to it (**measured** there). Why?
@@ -71,7 +71,7 @@ question behind it.
 10 Mbit/s and 32 kB); `SH10` = `--delay-ms 60 --rate-kbit 10000 --queue-ms 120`: the same mean rate as a shaper with one round
 trip of queue, no policer. The relay does not model tbf's 3 kB queue (two packets): it drops them.
 
-**Harness**: `lab/bbr-filter/run.mjs` of `claude/bbr-start` (`lab/policer-cause/run.mjs` here, the forms above added), the
+**Harness**: `lab/bbr-filter/run.mjs` of `claude/bbr-start` `6e4888b9b` (`lab/policer-cause/run.mjs` here, the forms above added), the
 release's server at this branch with `lab/ranked-deep-cause/log.patch` and `lab/policer-cause/stats.patch` (path stats: black
 holes, blocked frames), `telemetry`, `lab-levers`, `lab-classify`; fixture `dbts_b1-q8-g8` and its exact series `dbts_b1`; cells
 **F** (the view's fill alone, timed to its last frame) and **X** (the exact frame on request after the fill), Chromium headless;
