@@ -1,4 +1,4 @@
-POLICER-CAUSE-REVIEW: tbf's byte limit against UDP GSO sends (measured 2026-12-12 14:5x UTC)
+POLICER-CAUSE-REVIEW: tbf's byte limit against UDP GSO sends (measured 2026-12-12 14:44-14:46 UTC)
 
 Where: this review's container, kernel 6.18.44, two network namespaces joined by a veth (pa -> pb), iproute2 6.1.
 The qdisc: H2-ARM-EXT's `policer-10` tbf (lab/host/egress-profile on claude/h2-arm-build 12c6a0093) as root of pa's veth:
