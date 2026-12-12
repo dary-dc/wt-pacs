@@ -3,7 +3,7 @@
 // frames bit for bit; nginx serves it in byte ranges, over HTTP/3, under the page's media-src; the page plays it, says the
 // clip whole, and a slice sought shows that slice's picture. docs/design/us-element-play.md §8
 //
-//   NODE_PATH=$(npm root -g) node lab/element/paths/url.mjs     needs ingest/tools.sh's build, series-server, pack-series, docker
+//   NODE_PATH=$(npm root -g) node lab/element/paths/url.mjs     needs ingest/tools.sh's build, series-server, pack-series, docker; REGISTRY as the image's
 //   MEDIA_SRC_MUTANT=1 ...                                      the policy without 'self': the video must fail to load
 import { execFileSync, spawn } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +17,8 @@ import { frames } from "../../../ingest/coded-frames/mp4.mjs";
 
 const ROOT = new URL("../../..", import.meta.url).pathname;
 const BUILD = process.env.INGEST_BUILD ?? path.join(ROOT, "ingest/.build");
-const IMAGE = process.env.NGINX_IMAGE ?? "mirror.gcr.io/library/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de";
+/** The web stage's nginx, at the Containerfile's digest, from REGISTRY as the image builds it. */
+const IMAGE = `${process.env.REGISTRY ?? "docker.io/library"}/${readFileSync(path.join(ROOT, "deploy/Containerfile"), "utf8").match(/^FROM \$\{REGISTRY\}\/(nginx:\S+) AS web$/m)[1]}`;
 const NAME = "wtpacs-element-url";
 const T = mkdtempSync(path.join(tmpdir(), "element-url-"));
 chmodSync(T, 0o755);
