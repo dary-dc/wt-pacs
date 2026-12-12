@@ -1,9 +1,12 @@
 state: started
 started: 2026-12-12 13:46 UTC
-heartbeat: 2026-12-12 14:06 UTC
+heartbeat: 2026-12-12 14:29 UTC
 by: 9J5t3U9N
-outputs: claude/bbr-start 6e4888b9b (from claude/bbr-rate-sample 72beb0d84)
+outputs: claude/bbr-start 385d5d7d5 (from claude/bbr-rate-sample 72beb0d84)
 ## Resume
+2026-12-12 14:29 UTC: step 1 done, verdict **holds** (lab/bbr-filter/verdict-start-1212.txt, 180 visits). Step 2 built (05c1bbc1f, the
+binary /home/user/rs/bin-start2, sha256 in lab/bbr-filter/banners-start2-1212.json); its rule below, committed before any of
+its rows. Next: the run (command in §Step 2's rule), rows pushed as they land; then the verdict, bbr-cost.md §10, the line doc.
 2026-12-12 14:06 UTC: rounds 0-4 pushed (36/60 void); rule amended: rounds 5-14 running (FIRST=5 RUNS=10). A resume restarts
 from the last complete round in OUT.
 2026-12-12 14:00 UTC: rule amended (the exact connection's burst), banners in lab/bbr-filter/banners-start-1212.json; the binary is
@@ -75,3 +78,53 @@ picture only through that exit, so a tie would point at the exit's timing, not t
 
 **Never claimed here**: CLEAN, JIT, J3, K (step 2's run); a real link, a phone, the lab host; one DBT volume; the userspace
 relay on a 4-vCPU container; the `telemetry` build; the patch's named departures (`bbr-cost.md` §9).
+
+## Step 2's rule (written 2026-12-12 14:29 UTC, before any of its rows; step 1 held)
+
+**Step 1's verdict** (180 visits, 59 void; `verdict-start-1212.txt`): **holds**. AH helps against AR on the first picture in
+LOSS J1, LOSS X and DEEP18 X (0.930-0.939) and on the exact frame on both forms (0.878, 0.915), DEEP18 J1 a tie at 0.950;
+costs on none; AH ties AB on all six start readings. The first 5 rounds alone (provisional) gave the same word.
+
+**The start (source, quoted verbatim, draft-ietf-ccwg-bbr-06, fetched 2026-12-12)**: "When a BBR flow starts it has no bw
+estimate (bw is 0).  So in this case it sets an initial pacing rate based on the transport sender implementation's initial
+congestion window ("C.InitialCwnd", e.g. from [RFC6928]), the initial C.srtt after the first non-zero RTT sample, and the
+initial pacing_gain:" … "nominal_bandwidth = C.InitialCwnd / (C.srtt ? C.srtt : 1ms)" … "C.pacing_rate =
+BBR.StartupPacingGain * nominal_bandwidth"; and "if (BBR.full_bw_reached || rate > C.pacing_rate)" "C.pacing_rate = rate"
+(the rate is not lowered before the pipe is full). **Built** (`patches/quinn-proto-0.11.19-bbr-nominal-start.patch`, lab flag
+`--bbr-nominal-start-rounds 10`, requiring `--bbr-delivery-rate`): quinn's pacer reads the window, not the pacing rate
+(`bbr-cost.md` §2), so the nominal bandwidth goes where the estimate sizes the window: for the first 10 rounds BBR's window
+target is sized from max(estimate, initial window / min RTT), i.e. at least `cwnd_gain` x the initial window (480 000 B);
+Startup's exit still reads the measured estimate, as the draft's full-pipe check reads bw. Departures, named: min RTT for
+the draft's first srtt; a round count, not the draft's full_bw_reached, ends it; the window, not a pacing rate, carries it.
+
+**Arms** (Williams order, `lab/order.mjs`): **AB** the release, **AR** the patch (`--bbr-delivery-rate`), **AS** the patch with
+the start; one binary at `claude/bbr-start` 05c1bbc1f with log.patch and `telemetry,lab-levers,lab-classify`. **Forms**
+CLEAN, LOSS, DEEP18, JIT; **cells** J1, J3, K, X; **8 rounds** (5 asked by the brief's earlier rows; 8 because step 1's
+relay voided a third of its visits): 384 visits. Command: `cd /home/user/bs && BIN=/home/user/rs/bin-start2
+TREE=/home/user/rs/client DIR=/home/user/rs/demo-series FORMS=CLEAN,LOSS,DEEP18,JIT CELLS=J1,J3,K,X ARMS=AB,AR,AS RUNS=8
+OUT=lab/bbr-filter/rows-start2-1212.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/bbr-filter/run.mjs`; read by
+`python3 lab/bbr-filter/verdict.py lab/bbr-filter/rows-start2-1212.jsonl --start2 lab/bbr-filter/banners-start2-1212.json`.
+
+**Firm differences** (`start2_firm`; a run that breaks one is void): one binary; banners `congestion=bbr` for all, AB without
+`bbr_delivery_rate`, AR without `bbr_nominal_start_rounds`, AS with `bbr_nominal_start_rounds=10` and without the hold; AR's and
+AS's traces have taken samples in every visit; under AS no taken sample above 3x the link off JIT (the start leaves the
+sample alone).
+
+**Readings.** AR/AB, AS/AB, AS/AR per form and cell: `firstShown` and `fillMs` (every cell), `jumpMs` (J1, J3, K), `refillMs`
+(K), `exactMs` (X); the words, floor and provisional mark as step 1. Per arm and form, not ruled: the estimate at 250, 500,
+1000 ms and its peak, bytes in flight in the first 500 ms, blown visits (> 1 MB lost), lost and sent bytes.
+
+**Verdict.** The start readings are `firstShown` in every form and cell and `exactMs` in X (20). If AR costs against AB on
+none, the start's recovery is not read. Else **the start recovers the start cost** if AS helps against AR on at least half of
+the start readings AR costs on and costs against AB on no start reading; **does not** else, each named. **AS is the start worth
+carrying to the host plan** only if it costs against AB on no reading of the run and has fewer blown visits than AB on LOSS
+and on JIT (one-sided Fisher p < 0.05 each). Nothing is adopted.
+
+**Predictions (theory, before the rows).** AS's start like AH's: first picture and exact frame tie AB, help against AR on
+LOSS and DEEP18. CLEAN: all ties (the start's 480 000 B target is under its 300-packet queue's 360 000 B plus the BDP, so
+nothing overflows; *derived*). The wire: AS's blown visits on LOSS between AR's 0 and AH's 3 of 30 (its floor ends at round 10
+as AH's hold did, and is bounded by 2 initial windows where AH followed quinn's reading up to 4.85x the link); on JIT, AR's
+fill and jump helps (§9) kept. **Expected: the start recovers; carried only if JIT's and LOSS's blow-ups stay off.**
+
+**Never claimed here**: a real link, a phone, the lab host; one DBT volume; the userspace relay on a 4-vCPU container; the
+`telemetry` build; the patch's departures (`bbr-cost.md` §9) and the start's named above.
