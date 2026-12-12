@@ -1,0 +1,8 @@
+POLICER-CAUSE rig, 2026-12-12
+server: claude/policer-cause ec48c80dd (= claude/release-v0 ec48c80dd) + lab/ranked-deep-cause/log.patch + lab/policer-cause/stats.patch, features lab-levers,telemetry,lab-classify
+server sha256: a9211b99b1a9f6313b7c18be7194273aa016936ce56f95078b4b5c33c2d01cd6
+relay sha256: 60fd713726f9d4689585658acfa16ad912c09b103e47aae04470bcbd661a5e48 (this branch)
+client tree: ec48c80dd
+chromium: 158.0.8127.88
+fixtures: dbts_b1-q8-g8.sbnd aaec90869ec45791, dbts_b1.sbnd 77cf183745fa51c1
+host: 4 CPUs, 6.18.44-fc-v1607; server and browser on CPUs 0-2, relay on CPU 3 (chrt -f 50)

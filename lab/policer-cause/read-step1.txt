@@ -1,0 +1,11 @@
+AB: P POL10 n=7 median=1580 [1537, 1561, 1575, 1580, 1598, 1613, 1856]; SH10 n=7 median=1018 [998, 1005, 1006, 1018, 1020, 1034, 1337]; ratio=1.55; reproduced=False; errors=0
+  check: SH10 policed packets 0 (want 0)
+R: P POL10 n=7 median=1533 [1382, 1422, 1531, 1533, 1546, 1556, 1566]; SH10 n=7 median=1370 [1337, 1350, 1362, 1370, 1373, 1388, 1405]; ratio=1.12; reproduced=False; errors=0
+  check: SH10 policed packets 0 (want 0)
+
+Descriptive readings (not counted: no visit was slow by the rule), per arm and form, 7 visits each; drop share = (overflowed + policed) / offered, server->client, the relay's tally:
+  AB POL10: drop share median 0.58 (0.55-0.63); C3 persistent events 0; C4 black holes 0, mtu at end [1389, 1420]; C5 blocked frames 0; C6 ACK gaps over 1 s 0; longest drop run 37 packets
+  AB SH10: drop share median 0.22 (0.09-0.25); C3 persistent events 0; C4 black holes 0, mtu at end [1452]; C5 blocked frames 0; C6 ACK gaps over 1 s 0; longest drop run 26 packets
+  R POL10: drop share median 0.20 (0.18-0.24); C3 persistent events 0; C4 black holes 0, mtu at end [1452]; C5 blocked frames 0; C6 ACK gaps over 1 s 0; longest drop run 8 packets
+  R SH10: drop share median 0.24 (0.22-0.25); C3 persistent events 0; C4 black holes 0, mtu at end [1452]; C5 blocked frames 0; C6 ACK gaps over 1 s 0; longest drop run 12 packets
+Frame 0 of dbts_b1-q8-g8: 467 835 B (the server's log, 'frame written frame=0').
