@@ -311,7 +311,7 @@ mod tests {
         let t = TransportTuning { congestion: Congestion::BbrBound, initial_window: Some(38_400), ..stock() };
         assert!(t.describe().contains("congestion=bbr-bound"));
         t.to_transport_config().expect("builds");
-        let built = Congestion::BbrBound.factory(None, false, false).build(std::time::Instant::now(), 1200);
+        let built = Congestion::BbrBound.factory(None, false, false, 0).build(std::time::Instant::now(), 1200);
         assert!(built.into_any().downcast::<crate::transport::loss_bound::LossBound>().is_ok());
     }
 
@@ -320,7 +320,7 @@ mod tests {
     #[cfg(feature = "lab-classify")]
     #[test]
     fn cubic_classify_wraps_cubic_restart() {
-        let built = Congestion::CubicClassify.factory(Some(38_400), false, false).build(std::time::Instant::now(), 1200);
+        let built = Congestion::CubicClassify.factory(Some(38_400), false, false, 0).build(std::time::Instant::now(), 1200);
         assert_eq!(built.initial_window(), 38_400);
         let classify = built.into_any().downcast::<cc_classify::LossClassify>().expect("a LossClassify");
         assert!(classify.into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
