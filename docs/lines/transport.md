@@ -128,6 +128,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   a slow-start model (**derived**) puts pacing's cost at a fifth of C1f's measured lead or less, and the release's `bbr` window
   ahead of S on everything under ~1 MB. Nothing run: the re-check on the release and the levers need the host after H2-ARM-RUN,
   H2-ARM-EXT and TCP-IDLE-CHECK (blocked there, 12-11 17:14 UTC); the relay step not set up.
+  *12-12, step A ran* (the release's tip `28de81a82` against S, two runs, AWS us-east-1 and Azure westus2, none void): C1f's
+  lead **no longer holds** (W ×2.06 by medians in run 1, a tie in run 2; W bimodal, a fast mode near 1.9 round trips and a slow
+  one at S's 4-5), but the rule's outcome is neither, since the lead moved to single frames: C1f's frame 0 S −25 to −27 %, C1x
+  S −19 to −20 %, a fixed 30-60 ms. Theory: quinn's pacer at 1.25 × a 240 000 B window is under the link's rate (derived 17 and
+  34 ms against 29 and 42 measured); unchecked. The levers and the relay not run (blocked for the coordinator's re-aim).
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`

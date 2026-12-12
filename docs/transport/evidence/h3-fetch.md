@@ -429,6 +429,6 @@ the rule's "no longer holds" also asks both frame-0 readings tie or favour W in 
 statistics on, and the capture. B and C as written were set for a C1f gap that the release no longer shows.
 
 **Fixtures and limits**: `usb_cine-q8-g8` (466 786 B, lossy-sourced), `usb_cine` frame 37 (77 593 B), `dbts_b1` frames 0-15
-and 40; the host's ceiling about 53 Mbit/s, the large fills at about 41-45 Mbit/s, under it; two GitHub-hosted runners (4 vCPU,
+and 40; the host's ceiling about 53 Mbit/s, the large fills at about 41-46 Mbit/s, under it; two GitHub-hosted runners (4 vCPU,
 software GL), two regions, one afternoon; the C1f bound is the link and W's own window, not the client (no `RcvbufErrors`);
 never a phone, a radio, Firefox or Safari.
