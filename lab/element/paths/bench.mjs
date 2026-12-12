@@ -168,7 +168,7 @@ async function fixture(browser, cdp, arm, set, row) {
   const meta = JSON.parse(readFileSync(path.join(dir, `${lossy}.metadata.json`)));
   row.n = meta.frameCount;
   row.bytes = { view: statSync(path.join(dir, `${lossy}.sbnd`)).size, mp4: statSync(path.join(dir, `${lossy}.mp4`)).size };
-  const web = await serveWeb(dir, lossy, meta.exactSeries);
+  const web = (serving = await serveWeb(dir, lossy, meta.exactSeries));
   const url = `https://127.0.0.1/?${new URLSearchParams({ paths: "1", ...ARMS[arm] })}`;
   try {
     const tab = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -236,7 +236,9 @@ async function fixture(browser, cdp, arm, set, row) {
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const flags = ["--autoplay-policy=no-user-gesture-required", `--ignore-certificate-errors-spki-list=${spki()}`, "--origin-to-force-quic-on=127.0.0.1:443"];
-process.on("exit", unshape);
+let serving = null;
+process.on("exit", () => (unshape(), serving?.stop()));
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(1));
 for (let round = 0; round < ROUNDS; round++) {
   const once = order(arms, round);
   for (const [k, arm] of [...once, ...once.slice().reverse()].entries()) {
