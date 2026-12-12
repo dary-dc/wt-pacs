@@ -62,10 +62,11 @@ async function usage(cdp, servers) {
 }
 
 const waitShown = (tab, i, ms) => tab.waitForFunction((i) => globalThis.__paths && (globalThis.__paths.shown()?.i === i || globalThis.__paths.errors.length), i, { timeout: ms });
+/** The first rendering step after frame 0 is shown, from navigation start (every arm's one origin) and from the page's `issuedAt`. */
 const firstOf = (tab) => tab.evaluate(async () => {
   const p = globalThis.__paths;
-  const at = await new Promise((r) => requestAnimationFrame((t) => r(performance.timeOrigin + t)));
-  return { firstRafMs: at - p.issuedAt, errors: p.errors.map(String) };
+  const t = await new Promise((r) => requestAnimationFrame(r));
+  return { navigationMs: t, firstRafMs: performance.timeOrigin + t - p.issuedAt, errors: p.errors.map(String) };
 });
 /** The clip in: every frame held (O) or appended (E), or for U the video buffered whole, which Chromium may never do while paused. */
 const clipIn = (tab, ms) => tab.waitForFunction(() => {
@@ -252,7 +253,7 @@ for (let round = 0; round < ROUNDS; round++) {
         row.error = String(e.message ?? e).slice(0, 400);
       }
       appendFileSync(out, `${JSON.stringify(row)}\n`);
-      console.log(`${arm} ${set} r${round} k${k}: ${row.error ?? `first ${Math.round(row.first.firstRafMs)} ms, far ${row.shaped?.seek.ms} ms, fill ${row.shaped?.fillMs} ms`}`);
+      console.log(`${arm} ${set} r${round} k${k}: ${row.error ?? `first ${Math.round(row.first.navigationMs)} ms, far ${row.shaped?.seek.ms} ms, fill ${row.shaped?.fillMs} ms`}`);
     }
     await browser.close();
   }

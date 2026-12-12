@@ -80,7 +80,7 @@ export function cells(row) {
   const sc = scroll(row);
   const u = Object.fromEntries(Object.entries(row.usage).map(([k, v]) => [k, usage(v)]));
   return {
-    "first frame ms": ["time", row.first.firstRafMs],
+    "first frame ms": ["time", row.first.navigationMs ?? null],
     "on time, loops 2+ (low)": ["share", p.low],
     "on time, loops 2+ (high)": ["share", p.high],
     "stalls, loops 2+": ["count", p.stalls],
@@ -90,7 +90,7 @@ export function cells(row) {
     "step back p90 ms": ["time", s.back.p90],
     "scroll: steps seen": ["share", sc.seen],
     "scroll: settle ms": ["time", sc.settle],
-    "shaped first frame ms": ["time", row.shaped.first.firstRafMs],
+    "shaped first frame ms": ["time", row.shaped.first.navigationMs ?? null],
     "far seek during load ms": ["time", row.shaped.seek.ms],
     "far seek never shown (20 s)": ["count", row.shaped.seek.ms === null ? 1 : 0],
     "shaped fill ms": ["time", row.shaped.fillMs],
