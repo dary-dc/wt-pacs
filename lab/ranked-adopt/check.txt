@@ -1,0 +1,16 @@
+== failures (any error) by arm
+P   0 of 100 visits
+AA  0 of 100 visits
+A   0 of 100 visits
+== X: the exact frame on request painted, and its time (ms, median of kept)
+CLEAN    P 5/5 337; AA 5/5 323; A 5/5 401
+LTE      P 5/5 693; AA 5/5 672; A 5/5 574
+LOSS     P 5/5 1153; AA 5/5 2183; A 5/5 1091
+DEEP103  P 5/5 595; AA 5/5 596; A 5/5 417
+DEEP18   P 5/5 1318; AA 5/5 1322; A 5/5 1199
+== firm differences: each server's banner, and bbr's loss counter on the lossy forms (median per visit)
+P: stream_mode=shared, transport=congestion=cubic-restart
+A: transport=congestion=bbr
+LTE      P lost 0.02 MB, events 12; AA lost 0.02 MB, events 12; A lost 0.02 MB, events 13
+LOSS     P lost 0.11 MB, events 44; AA lost 0.13 MB, events 54; A lost 0.13 MB, events 62
+DEEP18   P lost 2.49 MB, events 1095; AA lost 2.50 MB, events 1112; A lost 0.00 MB, events 0

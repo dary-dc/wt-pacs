@@ -453,7 +453,12 @@ bucket no longer holds version 1's files (its four pinned keys answer 404; 36 of
 and CT, list empty) while its index v25 still lists them. Moved, not withdrawn: re-pin from the archive's next release.* The ultrasound sets are a pinned zip's pinned members decoded by FFmpeg 6.1.1 (`-threads 1`;
 RGB through its bit-exact `swscale` flags, which the digest pins: other flags change it): their frames are what
 that decoder makes of a lossy clip, checked against a second run with FFmpeg's default threads (128/128) and the
-stills against Pillow 11.3.0's PNG decoder (29/29). Dependencies: pydicom 3.0.1 and numpy 2.4.6, installed with `--require-hashes` from
+stills against Pillow 11.3.0's PNG decoder (29/29). A set's `metadata.json` carries the frame rate its source states, under
+§From DICOM's names: `FrameTime` as `frameTimeMs`, `CineRate` as `cineRate`, and a clip's container rate (FFmpeg's
+`avg_frame_rate`) as `cineRate`, so each series made from the set plays at its own speed (2026-12-04): `usb_cine` and
+`usb_cine_long` at 25 a second, `usb_cine_rgb` at 30, `uscine_crc1`…`uscine_crc3` at `FrameTime` 30.38784 ms (`CineRate` 32),
+`us_liver` at 116.41024 ms (8), `rf_fluoro` at 250 ms (4); `ustrus_1`, `ustrus_2` and `dbts_a1` state none (the headers read
+that day; the other sets' not). Dependencies: pydicom 3.0.1 and numpy 2.4.6, installed with `--require-hashes` from
 `lab/av1/requirements.txt`.
 
 | set | content | frames | stored | range | collection, licence | provenance |

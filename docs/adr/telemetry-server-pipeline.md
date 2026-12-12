@@ -101,10 +101,15 @@ and `WTPACS_TELEMETRY_INLINE_CAP`, until 2026-10-03; code:
 **Path sampling** rides the same feature on its own switch: `WTPACS_PATH_TELEMETRY=1` appends one
 JSON line per connection per `WTPACS_PATH_TELEMETRY_MS` (default 1000, floor 50) to
 `WTPACS_PATH_TELEMETRY_PATH` (default `telemetry-path.jsonl`): quinn's cumulative path counters
-(RTT, min RTT, cwnd, congestion events, lost packets and bytes, black holes, MTU) and a
-`dropped_since_last`. It exists to tell congestive loss from exogenous
-([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md)). Its session ids
-are its own; joining path rows to frame rows needs both switches on.
+(RTT, min RTT, cwnd, congestion events, lost packets and bytes, sent packets, the UDP bytes sent with
+retransmissions, black holes, MTU), a wall-clock `unix_ms` and a `dropped_since_last`. It exists to tell
+congestive loss from exogenous ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md)).
+Its session ids are its own; joining path rows to frame rows needs both switches on.
+*Added 2026-12-09:* each session also leaves one row as it closes, `closed: true`, its counters the session's
+totals but for the close packet the sampled side sends itself, which can leave after the row (one packet, *measured*
+in 9 of 30 test runs; corrected 2026-12-09 by its review), so a session shorter than the interval is no longer missing; a loss classifier reads only the periodic
+rows (`closed: false`). The lab host runs it with `lab/host/deploy.sh <commit> stats` and collects it with
+`path-stats.sh` ([`../design/lab-host.md`](../design/lab-host.md) §5).
 
 ## What a row records
 
@@ -144,7 +149,8 @@ taken: it puts a telemetry token in the product's `Ask`, the cost `ack_us` was r
 `batch_position` and `batch_size` were removed on 2026-10-03: nothing set them past `0` of `1`, and
 `request_frames`, the batch they described, left the wire the same day.
 
-The summary carries `stream_mode`, `series` and `series_frames` (what was served). One
+The summary carries `series` and `series_frames` (what was served; `stream_mode` until 2026-12-02, when the
+shared stream went). One
 `server_session` row per session: `t_open_us`, `t_close_us`, `frames`, `bytes`, `refused`, and the
 session's own `rows_opened` / `rows_closed` / `rows_dropped`. `summary.integrity` carries the
 process-wide counters.

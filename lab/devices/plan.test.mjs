@@ -9,7 +9,7 @@ const check = (ok, what) => (console.log(`${ok ? "ok" : "FAIL"}: ${what}`), (fai
 
 /** A schedule runs every arm once a round, and over a full Williams period each arm follows every other equally. */
 {
-  const arms = ["shared", "asksfirst", "iw12000", "iw38400"];
+  const arms = ["shared", "iw12000", "iw38400"];
   const v = schedule(arms, 4);
   const perRound = [0, 1, 2, 3].every((r) => v.filter((x) => x.round === r).map((x) => x.arm).sort().join() === [...arms].sort().join());
   check(perRound, "every arm once a round");

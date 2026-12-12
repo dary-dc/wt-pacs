@@ -10,8 +10,7 @@ import { workerFake } from "./worker-fake.ts";
 
 type Downloader = {
   requestFrame(index: number): Promise<{ frameIndex: number; bytes: Uint8Array; timing: { askMs: number; lastChunkMs: number } }>;
-  fill(indices: number[]): void;
-  cancel(): void;
+  want(indices: number[]): void;
   stats(): { inFlight: number };
   close(): void;
 };
@@ -34,10 +33,9 @@ function adapt(c: Downloader, route: Route): ConformantSession {
     fillFrames(from, to, onFrame, onError) {
       route.onFrame = onFrame;
       route.onError = onError ?? (() => {});
-      c.fill(range(from, to));
+      c.want(range(from, to));
       return performance.now();
     },
-    endStream: async () => c.cancel(),
     stats: () => c.stats(),
     close: () => c.close(),
   };
@@ -54,6 +52,7 @@ function downloaderRig(DownloaderClient: DownloaderCtor, name: string, client: s
       handle = workerFake(ch);
       const route: Route = { onFrame: () => {}, onError: () => {} };
       const connect = DownloaderClient.connect("https://contract.invalid/", CERT, {
+        port: new Worker("/client/transport/downloader.js", { type: "module" }),
         decode: false,
         decoders: 0,
         // These clauses are the transport surface's; resumption is the downloader's own, and

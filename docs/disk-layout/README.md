@@ -62,9 +62,20 @@ It writes **`NAME.partial`** (`writer.rs:32–35`) and, in `finish`, flushes its
 the name, and a server holding the old bundle open keeps reading the old file, never a rewrite under its index.
 `from_dicom.py` writes the sidecar only after the pack succeeds. *Corrected 2026-10-16 (row 269): until then it wrote
 to the final name, so a pack that failed left a short file there, and `from_dicom.py`'s sidecar, while `from-parser`
-said "nothing written".* A crash mid-pack leaves at most a `.partial`, which no server opens. There is still no `fsync`: a power
-loss after the pack can leave the full length with blocks never written, which nothing detects, as no hash covers
-the coded bytes.
+said "nothing written".* A crash mid-pack leaves at most a `.partial`, which no server opens. Before the rename it `fsync`s the file, and
+after it the directory (`finish`), as the receiver does ([`pacs-receiver.md`](../adr/pacs-receiver.md) §0, *durability*).
+*Corrected 2026-12-06: until then there was no `fsync`, so a power loss after the pack could leave the full length with
+blocks never written, which nothing detects, as no hash covers the coded bytes.* What the `fsync`s buy is **theory**:
+a power cut cannot be made here, so that a packed bundle survives one is not claimed. What is tested is that a finished
+bundle is on the device, not in dirty pages (`writer.rs`, `a_finished_bundle_is_on_the_device`; without the file's
+`fsync` it reads 0 of 4 MiB from the device).
+
+**Its cost, measured 2026-12-06** (`lab/pack-durability/time.sh`, rows in [`raw/`](../../lab/pack-durability/raw/)):
+`dbts_b1`'s exact series (50 HTJ2K frames, 107,407,602 B), 12 pairs interleaved A B B A, each run from no dirty pages,
+frames read from the page cache; one cloud VM, 4 vCPU Xeon 2.1 GHz, ext4 on a virtio disk. The pack takes **47.5 ms
+median before, 131.5 ms after; paired, +82 ms median** (+75 to +96). A/A, the old binary against itself: −7 to +5 ms. The
+old pack was not cheaper: its 107 MB were written back after its timer stopped; the `fsync` moves that write inside it.
+Nothing past this host is claimed: a slower disk pays more, in proportion to the bytes.
 
 ### Why its files read slower on a hit (row 168: theory; measured by row 172, §Measured below)
 

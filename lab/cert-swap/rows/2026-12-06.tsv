@@ -1,0 +1,37 @@
+run	phase	serial	gap_ms	check
+1	before	25		
+1	gap		113	
+1	after	26		0
+2	before	25		
+2	gap		128	
+2	after	26		0
+3	before	25		
+3	gap		110	
+3	after	26		0
+4	before	25		
+4	gap		110	
+4	after	26		0
+5	before	25		
+5	gap		114	
+5	after	26		0
+6	before	25		
+6	gap		112	
+6	after	26		0
+7	before	25		
+7	gap		119	
+7	after	26		0
+8	before	25		
+8	gap		116	
+8	after	26		0
+9	before	25		
+9	gap		114	
+9	after	26		0
+10	before	25		
+10	gap		108	
+10	after	26		0
+bad1	before	25		
+bad1	gap		114	
+bad1	after	24		1
+bad2	before	25		
+bad2	gap		108	
+bad2	after	24		1

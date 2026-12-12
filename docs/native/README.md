@@ -2,7 +2,8 @@
 
 **Paused 2026-11-15, the owner's** ("for now, we are pausing the native path. we will merge it, and in the future keep
 experimenting with it"). `client/native` rides the merges as an experimental crate, off the served path as today; no
-row builds or measures it until the owner resumes it.
+row builds or measures it until the owner resumes it. Since 2026-12-05 the server offers its ALPN only under `--raw-quic`
+(§8.1), and a bare `cargo build` or `cargo test` leaves the crate out: `-p native-client` builds it.
 
 ## Status
 
@@ -480,6 +481,10 @@ same quinn and the server's own `fod`, `frame-envelope` and `series-bundle` crat
   body; `wt-pacs/1` → `connecting.await` and a raw handler (§8.3). Stop is unchanged: `endpoint.close(STOPPING, …)`
   and `wait_idle()` exist on `quinn::Endpoint`. *Corrected 2026-10-28, found in #201:* `endpoint.accept()` returns
   `None` for good once the endpoint is closed, so a `None` ends the loop; wtransport's `accept` hid that by panicking.
+* **Off by default** (2026-12-05, after the path was paused): `wt-pacs/1` is pushed only under the server's `--raw-quic`;
+  without it a client offering only `wt-pacs/1` is refused with `no_application_protocol`
+  (`the_default_server_refuses_the_native_alpn`). The native tests, `client/paint/window.mjs` and every command here that
+  starts a server for a native client pass the flag.
 * **Two endpoints instead** (raw QUIC on a second port) would leave `build_endpoint` alone, but adds a port to open
   in every firewall, a second socket, a second stop path and a second banner line, and the two could drift in
   configuration. One endpoint is fewer lines and one configuration; the PCS upload's QUIC listener is a separate

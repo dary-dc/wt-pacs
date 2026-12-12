@@ -82,7 +82,7 @@ pub struct RunConfig {
     pub warm_cache: bool,
     /// Simulated RTT (ms), applied once on the return path.
     pub rtt_ms: u64,
-    /// Must match the server's `--stream-mode`.
+    /// A label: the reader takes any streams; since 2026-12-02 the server sends one a frame.
     pub stream_mode: StreamMode,
     /// Window shape around the cursor. `Forward` for one-way traces.
     pub window_shape: WindowShape,

@@ -685,7 +685,7 @@ standing() {  # extra relay args...: prints the probe's median rtt over 56 ms
   TARGET=$UDP_OUT relay --udp "$((UDP_IN + 1)):$NEIGHBOUR" --delay-ms 28 --rate-kbit 5000 \
     --rate-up-kbit 0 --queue-pkts 200 "$@"
   timeout 60 "$BIN/window-harness" --url "https://127.0.0.1:$UDP_IN/" --mode saturate \
-    --fill-dwell-ms 10000 --frame-count 10 --depth 8 --read-bps 0 --stream-mode shared \
+    --fill-dwell-ms 10000 --frame-count 10 --depth 8 --read-bps 0 --stream-mode per-frame \
     > /dev/null 2>&1 & FILL=$!
   sleep 3
   read -r rtt _ < <(python3 "$T/probe.py" "$((UDP_IN + 1))" 300 100 0.02)

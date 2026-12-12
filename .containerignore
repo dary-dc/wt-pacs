@@ -11,6 +11,16 @@ lab/
 !lab/cc-classify/src
 !lab/server-telemetry/Cargo.toml
 !lab/server-telemetry/src
+!lab/viewer/levers.js
+!lab/viewer/hooks.js
+!lab/viewer/trace.js
+!lab/viewer/check-page.js
+!lab/viewer/check-view.js
+!lab/frame-clock/busy.js
+!lab/frame-clock/phase.js
+!lab/noise-ingest/Cargo.toml
+!lab/noise-ingest/src
+!lab/disk-access-bench/src/frame_cache.rs
 server/dev-cert
 client/dev-transport.json
 client/contract/

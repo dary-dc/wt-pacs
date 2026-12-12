@@ -2,6 +2,9 @@
 
 /** CSS px of a finger's travel a slice, every series alike: docs/client/evidence/finger-scroll.md §2. */
 export const SLICE_PX = 8;
+/** A tap strays under this many CSS px from where it landed and lifts within `TAP_MS` ms: docs/design/phone-screen.md §3. */
+export const TAP_PX = 8;
+export const TAP_MS = 400;
 
 /** The whole slices a vertical move `dy` (CSS px, down positive) adds to `carry`, and the rest to carry on. */
 export function slicesBy(carry, dy) {
@@ -22,9 +25,9 @@ export function pinched(pose, from, to) {
 
 /**
  * Listens on `el` for touch pointers alone and names one finger's role on `button`.
- * `level.from(x, y)` starts a window-and-level drag (null when no frame is shown), `level.to(drag, x, y)` moves it.
+ * `level.from(x, y)` starts a window-and-level drag (null when no frame is shown), `level.to(drag, x, y)` moves it; `tapped()` is called at a tap's lift.
  */
-export function touchOn(el, button, { slices, current, show, pause, level, pose, setPose, frame = requestAnimationFrame, touchPoints = navigator.maxTouchPoints }) {
+export function touchOn(el, button, { slices, current, show, pause, level, pose, setPose, tapped = () => {}, frame = requestAnimationFrame, touchPoints = navigator.maxTouchPoints }) {
   const at = new Map();
   /** null, or what the fingers down are doing: `scroll`, `level`, `pinch`, or `spent` (a pinch's leftover finger). */
   let gesture = null;
@@ -32,11 +35,13 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   let target = null;
   /** The slice the trail last showed or started from; the slice anywhere else means another input moved it, and that input wins. */
   let last = null;
+  /** The one finger down while it may still be a tap: where and when it landed. */
+  let tap = null;
   let windowMode = false;
   let stepping = false;
 
   button.hidden = !(touchPoints > 0);
-  const name = () => (button.textContent = windowMode ? "finger: window" : "finger: slices");
+  const name = () => (button.ariaLabel = button.title = windowMode ? "finger: window" : "finger: slices");
   name();
   button.onclick = () => ((windowMode = !windowMode), name());
 
@@ -58,6 +63,7 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
     if (e.pointerType !== "touch") return;
     el.setPointerCapture(e.pointerId);
     at.set(e.pointerId, [e.clientX, e.clientY]);
+    tap = at.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
     if (at.size === 1 && windowMode) gesture = { kind: "level", id: e.pointerId, drag: level.from(e.clientX, e.clientY) };
     else if (at.size === 1) {
       pause();
@@ -71,10 +77,12 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   el.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "touch" || !at.has(e.pointerId)) return;
     at.set(e.pointerId, [e.clientX, e.clientY]);
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= TAP_PX) tap = null;
     if (gesture?.kind === "pinch" && gesture.ids.includes(e.pointerId)) setPose(pinched(gesture.pose, gesture.from, gesture.ids.map(fromCentre)));
     if (gesture?.id !== e.pointerId) return;
     if (gesture.kind === "level") return gesture.drag && level.to(gesture.drag, e.clientX, e.clientY);
     const { slices: by, carry } = slicesBy(gesture.carry, e.clientY - gesture.y);
+    if (by) tap = null;
     if (target === null) last = current();
     target = Math.min(slices - 1, Math.max(0, (target ?? current()) + by));
     // At an end a push past it is dropped, so a move back turns at once.
@@ -84,7 +92,9 @@ export function touchOn(el, button, { slices, current, show, pause, level, pose,
   });
   const lift = (e) => {
     if (!at.delete(e.pointerId)) return;
-    if (e.type === "pointercancel") target = null;
+    if (e.type === "pointercancel") (target = null), (tap = null);
+    if (tap?.id === e.pointerId && e.timeStamp - tap.t < TAP_MS) tapped();
+    tap = null;
     if (at.size === 0) gesture = null;
     else if (gesture?.kind === "pinch" && gesture.ids.includes(e.pointerId)) gesture = { kind: "spent" };
   };

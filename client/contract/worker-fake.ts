@@ -31,6 +31,8 @@ export type WorkerFake = {
   setTransportFile(url: string, body: unknown, missing?: number): Promise<void>;
   /** The hash the latest transport pinned, `""` for none. */
   dialHash(): Promise<string>;
+  /** The `wsUrl` the latest dial was given, null for none. */
+  dialWsUrl(): Promise<string | null>;
   /** Resolves once the downloader's worker has started a busy loop of `ms` that answers nothing. */
   block(ms: number): Promise<void>;
   /** The fakes still running in this world's workers, by kind: a terminated worker cannot answer. */
@@ -81,6 +83,7 @@ export function workerFake(name: string): WorkerFake {
     pin: (hash) => call("pin", hash) as Promise<void>,
     setTransportFile: (url, body, missing) => call("setTransportFile", url, body, missing) as Promise<void>,
     dialHash: () => call("dialHash") as Promise<string>,
+    dialWsUrl: () => call("dialWsUrl") as Promise<string | null>,
     block: (ms) => call("block", ms) as Promise<void>,
     alive: () => alive(name),
   };

@@ -127,7 +127,7 @@ the session's own fill (theory, (D)); each line gives its result and the protoco
 | TCP fallback, race | loopback smoke only; cq WSA | never (performance) | [`ARCHITECTURE.md`](ARCHITECTURE.md) §The TCP fallback |
 | Plain HTTP/3 `fetch()` | row 128 (theory) | never | [`transport/delivery-prior-art.md`](transport/delivery-prior-art.md) §8 |
 | The server's QUIC stack | rows 152, 156–158 (theory): ~1.3× sessions per core | owner (row 152 choice 4) | native/quic.md §7.5 |
-| quinn 0.11.12, quinn-proto 0.11.19, quinn-udp 0.6.3 (pins 0.11.11, 0.11.18, 0.5.15) | — | never (newer releases; quinn still hard-codes the GSO cap of 10) | TC §4 |
+| quinn 0.11.12, quinn-udp 0.6.3 (pins 0.11.11, 0.5.16; quinn-proto pinned at 0.11.19 since 2026-12-06 for RUSTSEC-2026-0523, -0524) | — | never (newer releases; quinn still hard-codes the GSO cap of 10) | TC §4 |
 | Certificate compression; `dns-prefetch`; an HTTPS DNS record | ARCHITECTURE: the hint and the record −1 RTT each, 7/7 | owner (ARCHITECTURE §Open) | ARCHITECTURE.md §What production adds |
 
 ## Client: downloader, decoders, checks, paint, memory

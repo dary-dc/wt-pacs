@@ -1,4 +1,4 @@
-/** Cine's clock in the view worker: each tick paints the frame due at its time, once. docs/adr/frame-path.md §A frame clock in the view worker */
+/** Cine's clock in the view worker: each tick paints the frame due at its time, once. docs/client/evidence/frame-clock-in-a-worker.md §A frame clock in the view worker */
 
 /** ms since the epoch, comparable between the page and its workers. */
 export const now = () => performance.timeOrigin + performance.now();
@@ -39,7 +39,7 @@ export class Cine {
   }
 }
 
-/** The tick sources the worker runs on its own: docs/adr/frame-path.md §A frame clock in the view worker, (a) and (d). */
+/** The tick sources the worker runs on its own: docs/client/evidence/frame-clock-in-a-worker.md §A frame clock in the view worker, (a) and (d). */
 export const SOURCES = {
   raf(c) {
     const frame = (t) => {

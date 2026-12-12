@@ -43,7 +43,7 @@ export function pageHooks(q, lab) {
     },
 
     /** Once the page has dialled: the lab's trace and steps, then the check or the lab's ledger after the fill. */
-    async run({ n, fillMode, view, progress, errors, shown, show, toggleCine, cineFps, rendererName, boot, issuedAt }) {
+    async run({ n, decode, view, progress, errors, shown, show, toggleCine, cineFps, rendererName, boot, issuedAt }) {
       const stepped = [];
       const until = (done) => new Promise((resolve) => {
         const poll = setInterval(() => done() && (clearInterval(poll), resolve()), 5);
@@ -60,11 +60,12 @@ export function pageHooks(q, lab) {
         // On demand a frame the reader left may never be asked, so the trace ends on its last step's frame.
         await until(() => shown()?.i === stepped.at(-1)?.i || errors.length);
       })();
+      if (lab.paths) return void (globalThis.__paths = { n, view, show, toggleCine, shown, progress, errors, cineFps, issuedAt });
       if (!checking && !lab.finished) return;
 
       const giveUp = checking ? performance.now() + 60000 : Infinity;
       // The check judges a fill that stops short rather than waiting on it.
-      await until(() => progress().have + errors.length >= progress().total || (!fillMode && progress().have) || performance.now() > giveUp);
+      await until(() => progress().have + errors.length >= progress().total || (decode === 1 && progress().have) || performance.now() > giveUp);
       await lab.filled?.();
       await view.repaint();
       if (checking) {

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The demo's series: each set as its exact HTJ2K series, its level series and its AV1 views at Q 8 (DBT at G 1 and 8,
 # the rest at G 8), into OUT as ID.sbnd and ID.metadata.json, what scripts/series-root.sh serves. A series the ingest
-# or the id rule refuses, and a view over AV1 level 5 that WebCodecs does not decode, is left out by name.
+# or the id rule refuses, a view over AV1 level 5 that WebCodecs does not decode, and a pair the page would refuse
+# (scripts/pair-check.mjs) are left out by name.
 # docs/av1/payload-format.md §Optimal quality, §Depth cut; deploy/README.md §Several series.
 #
 #   scripts/demo-series.sh [OUT [SET ...]]    default OUT demo-series, every set below; BUILD=... as ingest/tools.sh
@@ -82,6 +83,15 @@ for set in "${SETS[@]}"; do
       refused:) echo "$id $what $q $g" >>"$OUT/refused" ;;
     esac
   done < <(plan "$set")
+done
+# A view the page would refuse to pair, or a bundle that is not its metadata's series, is left out, then what named it:
+# docs/client/evidence/pair-check-place.md.
+until refused=$(node "$ROOT/scripts/pair-check.mjs" "$OUT"); do
+  [[ -n $refused ]] || exit 1
+  while read -r id why; do
+    echo "$id $why" >>"$OUT/refused"
+    rm -f "$OUT/$id.sbnd" "$OUT/$id.metadata.json"
+  done <<<"$refused"
 done
 
 printf '%-22s %14s %9s %6s\n' series bytes "of exact" s

@@ -12,7 +12,8 @@ browser does with it, [`client.md`](client.md).
 ## 1 · WebTransport is the one wire
 
 **What it is.** One page opens one WebTransport session (HTTP/3 over QUIC, on UDP) to one server process. Every
-frame of the series travels on **one shared stream**, each as an envelope: its length, its index, its stored coded
+frame of the series travels on **a stream of its own**, a frame asked by name ranked above the fill's (since 12-02,
+[`stream-shape.md`](../adr/stream-shape.md) §Asks first), each as an envelope: its length, its index, its stored coded
 bytes unchanged ([`WIRE.md`](../WIRE.md)). The reader's asks go up a separate control stream. A WebSocket (TCP)
 carrying the same bytes is built and off; `?client=ws` on the page's URL picks it, to compare the two on one link
 (PR 464, merged 12-02).
@@ -31,7 +32,7 @@ flowchart LR
   end
   D -- "control stream: asks, a fill" --> E --> P --> R
   R -- "frame bytes, whole" --> P
-  P -- "one shared stream: envelope per frame" --> D
+  P -- "a stream a frame, asks first: envelope per frame" --> D
   D -. "?client=ws: the same bytes over TCP + TLS (built, off)" .-> E
 ```
 
@@ -40,7 +41,7 @@ flowchart LR
 | | WebTransport (QUIC) | WebSocket (TCP) | for us |
 | --- | --- | --- | --- |
 | ready to ask | in Chromium **2.1–2.5** round trips with early SETTINGS on, 3.0 without (**measured**, [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The session open); the native client 2.12 (§Other clients) | 3: TCP, TLS 1.3, Upgrade (**derived**) | one round trip a session to QUIC, and on every re-dial |
-| a lost packet | holds every later frame: they share one stream | holds every later byte | a **tie**: frame gap p99 1 368 ms on QUIC against 1 522 on TCP at 1 % loss, same controller (**measured**) |
+| a lost packet | holds its own frame's stream (to 12-02, every later frame: they shared one) | holds every later byte | a **tie** on the shared stream: frame gap p99 1 368 ms on QUIC against 1 522 on TCP at 1 % loss, same controller (**measured**) |
 | CPU a byte | server CPU about 2× TLS/TCP's after Google's optimizations (**source**, Langley et al., SIGCOMM 2017) | kernel and card offloads | Chromium's receive ~9.8 ms CPU a MB (**measured**, cloud rig) |
 | throughput | ties below ~500–600 Mbit/s; up to 45.2 % slower at 1 Gbit/s on desktops (**source**, Zhang et al. 2024) | — | our phone's QUIC moved ≥ ~490 Mbit/s (**derived** from its 1.74 s exact fill) |
 | phone moves Wi-Fi → cellular | Chrome's WebTransport has no migration code (**source**, read) | the connection dies | **both end the session**; the downloader re-dials |
@@ -50,7 +51,8 @@ flowchart LR
 **Alternatives, and why not in this release.** The WebSocket by default: it is predicted to tie below ~500 Mbit/s and costs
 a round trip at the start (**theory**), and it needs a real certificate where the development one is pinned by hash.
 HTTP/3 `fetch` a frame at a time: the same QUIC stack in Chromium, untested here. One stream a frame: lost **5.76×**
-more time at 250 KB on a real path, from quinn's retransmit order (**measured**, [`stream-shape.md`](../adr/stream-shape.md)).
+more time at 250 KB on a real path, from quinn's retransmit order, when the streams are not ranked (**measured**,
+[`stream-shape.md`](../adr/stream-shape.md)); ranked, with asks first, it is the shape since 12-02 (§Asks first there).
 A race of both carriers: built (`race-session.ts`), opt-in, unmeasured on a field failure rate.
 
 **Timed since, 12-02** (**measured**, `dbts_b1-q8-g8`, 11 rounds a profile against an A/A, the cloud stand-in on a
@@ -64,8 +66,9 @@ below), later. Safari's WebTransport is unmeasured; iOS stalls a session after 1
 
 **"Isn't QUIC faster than TCP?"** Not for our traffic (**theory**, from the sources
 above). QUIC's two usual wins, a lost
-packet holding only its own stream and a connection surviving a network change, are ones our page does not get: our
-frames share one stream, and Chrome's WebTransport does not migrate. What it does win is about one round trip at the
+packet holding only its own stream and a connection surviving a network change, are ones our page did not get: our
+frames shared one stream until the release adopted ranked streams, 12-11 (now each has its own; its loss tail is not measured), and Chrome's WebTransport
+does not migrate. What it does win is about one round trip at the
 start; what it costs is processor time on both ends. So we keep it, measure the WebSocket against it later, and
 keep the WebSocket for networks that block UDP.
 
@@ -107,7 +110,9 @@ sequenceDiagram
   W ≈ 6 MiB ÷ *G* + one round trip. The drain alone: **2.8 s at 18 Mbit/s, 0.49 at 103, 0.23 at 218, 0.08 at 600**
   (**derived**, [`link-conditions.md`](../transport/link-conditions.md) item 9; 600 from link profiles §2). Checked on
   the relay at 103 Mbit/s and 46 ms: 537 ms against the formula's 0.54 s (**measured**, `link-conditions.md`). That
-  drain is the asks-first rule's one real cost on a slow link.
+  drain is the asks-first rule's one real cost on a slow link. *Since 12-02 the ask's stream outranks that fill
+  ([`stream-shape.md`](../adr/stream-shape.md) §Asks first): a jump during a fill ×0.49–0.57 on LTE, ×0.15–0.26 on
+  the lossy link (**measured**, cloud stand-in, `dbts_b1`).*
 * A group already on the wire is no longer asked again from its keyframe when the want moves (PR 453, merged):
   34 against 58 frames sent, 0.7 against 11.4 s waited (**measured**, stand-in, [`client.md`](client.md) §3).
 

@@ -49,6 +49,7 @@
       const cfg = await (await fetch("/wt/dev-transport.json")).json();
       mark("config");
       const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+        port: new Worker("/client/transport/downloader.js", { type: "module" }),
         transport: q.get("transport") === "wasm" ? "/client/transport/wasm/session-adapter.js" : undefined,
         decoders: 3,
         decoder: {

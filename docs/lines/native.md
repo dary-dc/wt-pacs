@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-11-15 against `claude/docs-client` `87e896ea`. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -26,6 +26,9 @@ only where it beats the browser on a measurement.
   a draft PR; the owner's yes before any removal.
 * **Keep the crate on `main`, or off until the shape is decided**: the owner's; removing it touches the workspace, the
   lockfile, the image, the server's `wt-pacs/1` ALPN and the gate.
+* **Off the default paths** (2026-12-05, `claude/native-off`, draft #496 into `claude/release-2026-12-04`, for the release after, unreviewed): the server offers
+  `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
+  does). The image still copies the crate, which the workspace needs to resolve.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 

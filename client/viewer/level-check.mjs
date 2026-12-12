@@ -89,7 +89,7 @@ async function load(context, parts, query = "") {
     return (await count(await navigator.storage.getDirectory())) >= want;
   }, parts, { timeout: 10_000, polling: 100 }).catch(() => {});
   await tab.waitForTimeout(METRICS_POLL_MS + 100);
-  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.textContent("#metrics") };
+  const r = { status: await tab.textContent("#status"), marks: await tab.evaluate(() => [...__marks]), metrics: await tab.getAttribute("#metrics", "title") };
   await tab.close();
   return r;
 }
@@ -107,12 +107,12 @@ for (const visit of ["first", "second"]) {
   if (visit === "second") say1(new RegExp(`read from the cache ${2 * N}\\b`).test(r.metrics), `not every part read from the cache: ${r.metrics}`);
 }
 const v0 = await load(small, 0, "&window=v0");
-say(/error: refused: window v0 under delivery level/.test(v0.status), `window v0 under a level series was not refused by name: ${v0.status}`);
+say(/error: refused: read-ahead under delivery level/.test(v0.status), `read-ahead under a level series was not refused by name: ${v0.status}`);
 await small.close();
 /** 1024 × 768: the frame does not shrink by 2, so the page shows the exact series and says why. */
 const large = await load(await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 }), N);
 say(/delivery exact \(resolution preview not used: the frame shrinks by under 2\^1/.test(large.status), `the large canvas did not fall back by name: ${large.status}`);
 say(new RegExp(`received ${N}, exact ${N}`).test(large.status), `the exact series did not fill: ${large.status}`);
 await browser.close();
-console.log(failures.length ? `level check: ${failures.join("; ")}` : `level check: level pictures first, then ${N} exact wholes, and again from the cache; window v0 refused under it; a canvas that does not need them, the exact series by name`);
+console.log(failures.length ? `level check: ${failures.join("; ")}` : `level check: level pictures first, then ${N} exact wholes, and again from the cache; read-ahead refused under it; a canvas that does not need them, the exact series by name`);
 process.exit(failures.length ? 1 : 0);

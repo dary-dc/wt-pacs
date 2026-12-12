@@ -85,12 +85,13 @@
         const got = [];
         let askP = null;
         const c = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+          port: new Worker("/client/transport/downloader.js", { type: "module" }),
           decode: false,
           decoders: 0,
           transport: SESSIONS[carrier],
           onFrame: (f) => { got.push(f.frameIndex); if (got.length === AT && !askP) askP = c.requestFrame(ASK); },
         });
-        c.fill(Array.from({ length: FILL }, (_, i) => i));
+        c.want(Array.from({ length: FILL }, (_, i) => i));
         await until(() => askP, `${client}: ${AT} frames of the fill arrive`);
         const asked = await served(askP);
         check(asked?.frameIndex === ASK, `${client}: the ask is served during the fill`);

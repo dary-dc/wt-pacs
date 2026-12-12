@@ -1,0 +1,89 @@
+== usb_cine-q8-g8 LOSS J1  frame 7 KB  visits/kept/failed: P 5/4/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P        1499      702        64      0.47   0.55     0.00           20          42  2.65
+AA       1521      728        64      0.47   0.55     0.00           20          42  2.65
+AB        661        1        64      0.47   0.49     0.00          nan         nan  nan
+  AB/P: fill x0.441 [0.428-0.463] helps (floor 0.050); jump x0.002 [0.002-0.004] helps (floor 0.050)
+
+== usb_cine-q8-g8 LOSS J3  frame 7 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P        1516       59        64      0.47   0.49     0.00          nan         nan  nan
+AA       1511       63        64      0.47   0.49     0.00          nan         nan  nan
+AB        658        2        64      0.47   0.49     0.00          nan         nan  nan
+  AB/P: fill x0.434 [0.428-0.464] helps (floor 0.050); jump x0.027 [0.022-0.062] helps (floor 0.511)
+
+== usb_cine-q8-g8 LONG J1  frame 7 KB  visits/kept/failed: P 5/4/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P        4104     1015        64      0.47   0.56     0.00           64         301  8.51
+AA       4099     1016        64      0.47   0.56     0.00           64         301  8.51
+AB       4523      747        64      0.47   0.71     0.00           62         302  8.25
+  AB/P: fill x1.102 [0.747-1.126] tie (floor 0.050); jump x0.736 [0.264-0.822] helps (floor 0.050)
+
+== usb_cine-q8-g8 LONG J3  frame 7 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P        4112      502        64      0.47   0.84     0.00           64         301  8.70
+AA       4101      500        64      0.47   0.84     0.00           59         301  8.13
+AB       3536        1        64      0.47   0.48     0.00          nan         nan  nan
+  AB/P: fill x0.860 [0.780-0.869] helps (floor 0.050); jump x0.003 [0.002-0.004] helps (floor 0.060)
+
+== dbts_b1-q8-g8 LOSS J1  frame 458 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       18122    10317        14      6.45  11.30     0.12           44          43  0.10
+AA      17653     9796        14      6.45  11.29     0.11           44          44  0.10
+AB       3511      795        16      7.38   7.97     0.12          399         151  0.87
+  AB/P: fill x0.194 [0.176-0.254] helps (floor 0.050); jump x0.077 [0.063-0.108] helps (floor 0.051)
+
+== dbts_b1-q8-g8 LOSS J3  frame 467 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       22829    12530        14      6.45  14.41     0.15           45          44  0.10
+AA      22970    13782        14      6.45  14.40     0.13           44          44  0.10
+AB       6544     1890        16      7.38  29.44    14.19          423         151  0.91
+  AB/P: fill x0.287 [0.209-0.306] helps (floor 0.050); jump x0.151 [0.108-0.203] helps (floor 0.100)
+
+== dbts_b1-q8-g8 LONG J1  frame 458 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 3/3/2
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       19360     6766        14      6.45  11.21     0.01          331         302  0.72
+AA      19831     6739        14      6.45  11.21     0.01          332         302  0.72
+AB       6212      809        16      7.38  13.52     1.37         1278         302  2.79
+  AB/P: fill x0.321 [0.258-0.597] helps? (floor 0.050); jump x0.120 [0.096-0.324] helps? (floor 0.050)
+
+== dbts_b1-q8-g8 LONG J3  frame 467 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 2/2/3
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       32551     9547        14      6.45  14.29     0.02          331         302  0.71
+AA      33549    11385        14      6.45  14.29     0.02          330         302  0.71
+AB       6634     1521        16      7.38  15.97     0.74         1409         315  3.01
+  AB/P: fill x0.204 [0.179-0.798] helps? (floor 0.050); jump x0.159 [0.134-0.647] helps? (floor 0.193)
+
+== dbts_b_max-q8-g8 LOSS J1  frame 617 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       25583    14308        11      6.64  15.25     0.19           44          44  0.07
+AA      24470    13596        11      6.64  15.23     0.18           44          44  0.07
+AB       6318     2513        16      9.71  30.60    14.71          774         154  1.25
+  AB/P: fill x0.247 [0.174-0.274] helps (floor 0.050); jump x0.176 [0.121-0.210] helps (floor 0.050)
+
+== dbts_b_max-q8-g8 LOSS J3  frame 614 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       28934    13859        11      6.64  17.08     0.21           45          44  0.07
+AA      28495    13298        11      6.64  17.08     0.21           44          44  0.07
+AB       6818     1577        16      9.71  28.52    11.36          337         128  0.55
+  AB/P: fill x0.236 [0.171-0.278] helps (floor 0.050); jump x0.114 [0.104-0.198] helps (floor 0.050)
+
+== dbts_b_max-q8-g8 LONG J1  frame 617 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       35211    12640        11      6.64  15.08     0.02          331         302  0.54
+AA      35027    12165        11      6.64  15.08     0.02          332         301  0.54
+AB       7904     2303        16      9.71  20.99     2.79         2568         302  4.16
+  AB/P: fill x0.224 [0.203-0.239] helps (floor 0.050); jump x0.182 [0.132-0.229] helps (floor 0.050)
+
+== dbts_b_max-q8-g8 LONG J3  frame 614 KB  visits/kept/failed: P 5/5/0, AA 5/5/0, AB 5/5/0
+arm   fill ms  jump ms  ahead fr  ahead MB  tx MB  lost MB  ask cwnd KB  ask rtt ms  F
+P       45986    13649        11      6.64  16.90     0.03          331         302  0.54
+AA      47235    13654        11      6.64  16.90     0.03          332         301  0.54
+AB       8523     2142        16      9.71  23.08     3.07         2525         302  4.11
+  AB/P: fill x0.185 [0.178-0.224] helps (floor 0.050); jump x0.157 [0.128-0.217] helps (floor 0.050)
+
+== AB against P, fill and jump, by fixture
+usb_cine-q8-g8       costs 0  helps 7  ties 1  provisional 0  of 8
+dbts_b1-q8-g8        costs 0  helps 8  ties 0  provisional 4  of 8
+dbts_b_max-q8-g8     costs 0  helps 8  ties 0  provisional 0  of 8
+left out: 5 failed, 0 without the session's end

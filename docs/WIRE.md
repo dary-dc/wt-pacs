@@ -7,8 +7,8 @@ raw QUIC, for the native client, the same streams (§The raw QUIC mapping).
 
 **Media-complete:** a frame is complete when its envelope's last byte arrives; there is no
 acknowledgement message. The server's banner prints what a client dials: `wt_url=`,
-`cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), `stream_mode=`, and
-`ws_url=` with `--websocket`.
+`cert_sha256=` (the hash a browser pins through `serverCertificateHashes`), and `ws_url=` with
+`--websocket`; `stream_mode=` went with the shared stream (the release, 2026-12-11).
 
 The series on disk is SBND, [`FIXTURES.md`](FIXTURES.md). What each client does with these bytes is
 [`CLIENTS.md`](CLIENTS.md).
@@ -86,20 +86,16 @@ Rust clients and the harness; `wire.ts` holds the TypeScript copy), and a series
 fails to open ([`FIXTURES.md`](FIXTURES.md#sbnd-series-bundle)). Clients name a frame whose stream ends
 before `envelope_len` bytes ([`CLIENTS.md`](CLIENTS.md#a-truncated-frame-is-a-failure)).
 
-## Stream modes
+## Media streams
 
-`series-server --stream-mode`, process-wide, never told to the client — nothing in the handshake or
-the envelope says which is in force. Clients read every uni stream the server opens as a sequence
-of envelopes, so both are read by the same code.
+One uni stream a frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends,
+however it ends. Every frame asked by name ranks above every frame a fill recites, each kind in ask order, so an
+ask during a fill is not queued behind the fill and a lost frame's retransmit goes before newer frames' data.
+Clients read every uni stream the server opens as a sequence of envelopes, so a client that reads one stream of
+many frames (the shapes before 2026-12-02) reads these too.
 
-| Mode | Media streams | Priority |
-| --- | --- | --- |
-| `shared` (default) | one uni, opened at session start, for the whole session; frames arrive strictly in ask order | none set |
-| `per-frame` | one uni per frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends, however it ends | each stream ranks by ask order: an earlier ask outranks a later one, so a lost frame's retransmit goes before newer frames' data |
-| `per-frame-asks-first` (lab only) | as `per-frame` | every frame asked by name ranks above every frame a fill recites, each kind in ask order: [`native/quic-compared.md`](native/quic-compared.md) §9.5 |
-
-Why `shared` is the default, and what `per-frame` (and the retired `pool:k`, in history at `6e9c126`)
-cost under loss: [`adr/stream-shape.md`](adr/stream-shape.md).
+Why, and the shared stream it replaced (the release's default to 2026-12-11, `--stream-mode`, its last commit `5d0d454cc`):
+[`adr/stream-shape.md`](adr/stream-shape.md) §Asks first.
 
 ## The send path
 
@@ -137,11 +133,12 @@ client                                   server: planner                   media
   │ stream_frames 46..199 ───────────────►  a new fill, if the client still wants the rest
 ```
 
-So a fill and an ask never share the connection, and there is nothing for a stream priority to
-order: the fill's stream has stopped being fed. What the ask waits behind is **what of the fill is
-already in flight** — written into the send window and not yet delivered. Ask-order priority
-(`per-frame`) does not shorten that: the fill frames already written were asked first,
-so they outrank the ask's frame.
+*The shared stream's, to 2026-12-11 in the release; since then the asked frame's stream outranks every fill stream (§Media
+streams), so it no longer waits behind the fill already written.* So a fill and an ask never share the connection,
+and there is nothing for a stream priority to order: the fill's stream has stopped being fed. What the ask waits
+behind is **what of the fill is already in flight** — written into the send window and not yet delivered. Ask-order
+priority (`per-frame`) does not shorten that: the fill frames already written were asked first, so they outrank the
+ask's frame.
 
 **What it costs.** `lab/window-harness/src/bin/ask_during_fill.rs`, browser-free, against
 `series-server` in `shared` mode over a synthetic 200-frame series of 250 KB frames, measured in
@@ -207,7 +204,8 @@ its own, does not apply.
   of `shared` in all nine cells, the fill within `shared`'s spread in each (§9.7). In row 180 its fill was +5.0 % at
   103 Mbit/s behind 20 ms (§9.5).
 
-**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only). Row 211:
+**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only; *the
+product's one shape since 2026-12-02*, §Media streams). Row 211:
 the ask ×0.10–0.92 of `shared` (row 180: ×1.05 at 103 Mbit/s behind 360 ms), but the fill above `shared`'s spread at
 103/360 (+11 %) and 18/800, and +2–44 % under a 6 MiB send window (§9.5, §9.7). It keeps the end of the fill on an ask, so the re-ask and its client
 code stay.
@@ -262,6 +260,59 @@ The query may carry `?digest=`, the bundle's digest from the metadata the page h
 and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
 
+## Which pages may dial
+
+Neither wire is guarded by the browser: a page on any site can open a WebTransport session or a WebSocket to
+this server, and the browser tells the server which page did so in the `Origin` header. The server admits a
+session before it reads the series:
+
+| `Origin` | default | with `--allow-origin ORIGIN` (repeatable) |
+| --- | --- | --- |
+| absent: not a browser (the native client, the lab's clients, `curl`) | admitted | admitted |
+| a page on the host the session dialled, any port or scheme (`https://h` dialling `h:4433`) | admitted | admitted only if listed |
+| a listed origin, compared whole and ignoring case | — | admitted |
+| anything else, `null` included | 403 | 403 |
+
+The host compared is the request's `:authority` over WebTransport and its `Host` over a WebSocket, so the
+deployment needs no setting: its page, `https://DOMAIN`, dials `DOMAIN:4433`. A list is written as a browser
+serializes an origin, with no path and the scheme's default port left out (`--allow-origin https://h:443` is
+refused at start). A refusal is logged at WARN as `session refused: origin not allowed` with the origin and the
+authority. A page served on one host that dials another is the one case that needs a list: README §Demo's phone
+over `adb reverse` loads `http://127.0.0.1:8765` and dials the laptop's address, so `scripts/demo-pair.sh` lists
+`http://${BIND}:8765`, `http://127.0.0.1:8765` and `http://localhost:8765` whenever `DIAL` differs from `BIND`.
+
+The sources, quoted. draft-ietf-webtrans-http3-17 (2 November 2026) §3.2: "If the WebTransport session is coming
+from a browser client, an Origin header [RFC6454] MUST be provided within the request. Otherwise, the header is
+OPTIONAL." and "When the request contains the Origin header, the WebTransport server MUST verify the Origin header
+to ensure that the specified origin is allowed to access the server in question. If the verification fails, the
+WebTransport server SHOULD reply with status code 403". RFC 6455 §4.2.2, `/origin/`: "If the server does not
+validate the origin, it will accept connections from anywhere. If the server does not wish to accept this
+connection, it MUST return an appropriate HTTP error code (e.g., 403 Forbidden) and abort the WebSocket handshake";
+§4.2.1: "A connection attempt lacking this header field SHOULD NOT be interpreted as coming from a browser client."
+
+**The page cannot name this refusal**, unlike a series' (§Refusing a series). Over WebTransport the W3C
+specification (Candidate Recommendation Snapshot, 30 July 2026) turns a failed establishment into a
+`WebTransportError` whose source is "session" and carries no status; a close code does not reach the page
+either with this `wtransport`, as measured on 2026-10-26 below. Over a WebSocket a page could read 4000 + a code
+only if the upgrade were accepted first, which RFC 6455 forbids for an origin the server refuses. So the
+server's log names it, and the deploy's checks (`deploy/README.md`) find a misconfigured name.
+
+**Measured 2026-12-06, headless Chromium 158** (`lab/origin/probe.cjs`, its rows in `lab/origin/results-2026-12-06/`;
+one host, loopback, the smoke series, one dial per page and wire): a page on `http://127.0.0.1:8799` and one on
+`http://localhost:8799` each dial `127.0.0.1`. By default the first opens on both wires and the second is refused,
+seen by the page as `WebTransportError` source `session`, "Opening handshake failed.", and as a WebSocket close
+with code 1006 and no reason; the server logged one WARN for each. *Corrected 2026-12-09*: since the WebSocket's
+`refused` flag went (V0 simplification S2), a refused WebSocket page logs two, the refusal and the session's end
+(measured, curl on loopback, the smoke series, one dial each at the parent and the child). With `--allow-origin http://localhost:8799` the
+two swap. The parent commit, `972b5fe3b`, opened all four. This shows Chromium sends the `Origin` and `:authority`
+the rule reads; no other browser was run.
+
+**What this does not do.** `Origin` keeps other sites' pages from using a visitor's browser against the server.
+It is not authentication: any program that is not a browser can send whatever `Origin` it likes, or none.
+Who may open a series is a separate question (`docs/adr/serving-by-uid.md` §9 item 6).
+With a hash-pinned certificate, which the browser checks by hash and not by name, a page can rebind a name of its own to
+the server and pass the default rule: [`transport/evidence/origin-rebinding.md`](transport/evidence/origin-rebinding.md).
+
 ## Refusing a series
 
 Under `--root` a session the server will not serve is accepted, then closed with a code and a reason, never
@@ -288,6 +339,47 @@ code, so over WebTransport a page sees `session closed: Connection lost.`. A pag
 patch, proposed in [`adr/serving-by-uid.md`](adr/serving-by-uid.md) §6 and not built. The same run over a WebSocket
 showed 4001, 4002 and 4003 with their reasons.
 
+## How many sessions a server admits
+
+The admission bound: `--max-sessions` (1024) open at once over both carriers, and `--max-sessions-per-address` (64)
+from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the in-all one
+sits at the thousand stalled sessions `transport/transport-conclusions.md` §9 item 9 asks to fit; the per-address one
+leaves a household or an office behind one NAT room for many pages, each a session a series. The address is the one the socket sees:
+a port forward that rewrites it (rootless podman's, for UDP) makes every client one
+([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08).
+
+A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
+`Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial
+`CONNECTION_CLOSE` with `CONNECTION_REFUSED` (quinn-proto 0.11.18 `endpoint.rs`, read 2026-12-06); `Incoming::ignore`,
+"Ignore this incoming connection attempt, not sending any packet in response", would leave a page waiting for its
+timeout. Over a WebSocket the TCP connection is closed before TLS. A session's place is taken at its first packet,
+held through its handshake (to the idle timeout, 30 s by default, for a dial that never answers) and given back when it ends.
+
+**A dial must prove its address once the server is crowded.** A QUIC Initial can carry any source address, so places
+taken for addresses nobody has proved would let a sender who never connects fill the bound and lock readers out (RFC
+9000 §8: "a packet is sent to a server with spoofed source address information that identifies a victim"). Once half
+of either bound is taken, a dial whose address quinn has not validated is answered with `Incoming::retry`, "Respond
+with a retry packet, requiring the client to retry with address validation" (quinn 0.11.11 `src/incoming.rs`); its
+retried Initial carries the token, is validated, and only then takes a place. quinn guarantees the retry is legal for
+such a dial: "If `self.remote_address_validated()` is false, `self.may_retry()` is guaranteed to be true." The token's
+key is random per server (`ServerConfig::with_crypto`, "Uses a randomized handshake token key"), so nothing is
+configured. An uncrowded server keeps one round trip to a session; a crowded one costs a new dial one more; Initials
+from unproved addresses hold at most half the places. A WebSocket needs none of this: its TCP handshake has proved the
+address before it is counted.
+
+**What no in-all bound prevents.** A client that holds many addresses reaches the bound in all from under the bound
+per address: a subscriber delegated an IPv6 /56 holds 256 /64s, and 16 of them hold 1024 sessions
+(*derived*). The bound keeps a host up; it does not keep one determined client from filling it. A refusal is logged at
+`info`, and only a dial whose address is proved is refused, so each line cost its sender a round trip; a retry, the
+answer to an address nobody has proved, logs nothing.
+
+**Measured 2026-12-06, headless Chromium 158 on loopback, one place an address** (`lab/admission/probe.cjs`,
+`lab/admission/results-2026-12-06/`): the second WebTransport's `ready` rejects in about 10 ms with
+`WebTransportError` source `session`, "Opening handshake failed."; a WebSocket closes with 1006 and no reason, and the
+browser dialled it twice; once the first session closed, the next dial opened. The page cannot tell this from a
+server that is down. The downloader's first dial fails at once with that error, and a re-dial after a lost session
+tries five times a second apart (`client/transport/downloader.js`, `deadlines`; read, not run against a bound).
+
 ## The WebSocket mapping
 
 Off by default; `series-server --websocket` also serves one WebSocket per session beside QUIC. The
@@ -295,13 +387,13 @@ frame path, the store and the planner are the QUIC path's; one process serves bo
 
 | | QUIC | WebSocket |
 | --- | --- | --- |
-| port | UDP `--port` | TCP, the same number, so `https://h:p/` dials `wss://h:p/` |
+| port | UDP `--port` | TCP, the same number, so `https://h:p/` dials `wss://h:p/`; a transport file's `ws_url` names another, a proxy's ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) |
 | TLS | QUIC's | rustls, the same certificate, ALPN `http/1.1`, `TCP_NODELAY` |
 | certificate | pinned by hash | the browser's trust store: a real certificate in deployment; a test certificate through Chromium's `--ignore-certificate-errors-spki-list` |
 | FoD, both ways | the control stream, `[4B LE len][JSON]` | one text message per FoD message, the JSON alone |
-| media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the `shared` uni stream's: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
+| media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the frames' envelopes in send order: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
 | refusals | the control stream | a text message, through the same writer as the frames |
-| stream mode | `--stream-mode` | always one ordered stream |
+| media streams | one uni a frame, asks ranked first | one ordered stream |
 | opening ask | `?ask=` with `--opening-ask` | the same `?ask=` on the upgrade's URL, with the same flag: served right behind the 101 |
 
 A binary message from the client, or any message or frame over 64 KiB (`MAX_FOD_LEN`), ends the
@@ -334,7 +426,9 @@ delivery clauses as not applicable rather than passing
 
 ## The raw QUIC mapping
 
-Always on. The server's one QUIC endpoint offers two ALPNs, `h3` first and `wt-pacs/1`, and routes each connection
+Off by default, for the paused native client: `--raw-quic` turns it on (2026-12-05: a second protocol path no
+shipped client uses, [`native/README.md`](native/README.md) §8.1; the native tests and the gate's native window pass it). With it,
+the server's one QUIC endpoint offers two ALPNs, `h3` first and `wt-pacs/1`, and routes each connection
 by the one TLS chose ([`native/README.md`](native/README.md) §8.1): a browser offers only `h3` and is answered as
 before, and a client offering neither is refused in the handshake with `no_application_protocol`, 0x178. From the
 first FoD message on, a raw session is served by the WebTransport path's code: the planner, the store, the send path,
@@ -355,5 +449,6 @@ prints each frame's last-byte time and checks each frame against the bundle.
 
 Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes, a fill and asks reach the native client
 exactly as they reach a WebTransport client of the same server, each frame the bundle's) and
-`an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `a_raw_session_closed_before_its_control_stream_ends_cleanly`
+`an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `the_default_server_refuses_the_native_alpn`
+(`server.rs`), the same refusal without the flag; `a_raw_session_closed_before_its_control_stream_ends_cleanly`
 (`server.rs`), a goodbye on this path too.

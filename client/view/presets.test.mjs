@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Controller, decodedCount, openingWant, wantOrder } from "./controller.js";
+import { DEFAULT_PRESET, PRESETS, choosePreset, presetOf } from "./presets.js";
+import { SERIES, trace } from "../../lab/view-dk/trace.mjs";
+
+const q = (s) => new URLSearchParams(s);
+const store = (kept = {}) => ({ getItem: (k) => kept[k] ?? null, setItem: (k, v) => (kept[k] = v) });
+
+/** No link and no choice is the window; `?preset=` names any of the four; the lab's two links are aliases. */
+test("a link names its preset, else the default", () => {
+  assert.equal(presetOf(q(""), store()).name, DEFAULT_PRESET);
+  assert.equal(DEFAULT_PRESET, "window");
+  for (const name of Object.keys(PRESETS)) assert.equal(presetOf(q(`preset=${name}`), store()).name, name);
+  assert.equal(presetOf(q("fill=0"), store()).name, "on-demand");
+  assert.equal(presetOf(q("window=v0"), store()).name, "read-ahead");
+  assert.equal(presetOf(q("fill=1&window=release"), store()).name, "window");
+});
+
+/** Two presets named at once, or a name not in the table, is refused by name. */
+test("two presets, or an unknown one, are refused", () => {
+  assert.throws(() => presetOf(q("window=v0&fill=0"), store()), /refused: on-demand and read-ahead/);
+  assert.throws(() => presetOf(q("preset=window&fill=0"), store()), /refused: window and on-demand/);
+  assert.throws(() => presetOf(q("preset=fill"), store()), /refused: preset "fill"/);
+});
+
+/** The device's choice holds where the link names none; a link's preset wins over it; a browser without storage falls back to the default. */
+test("the device's choice is kept, under the link's", () => {
+  const kept = store();
+  choosePreset("whole-series", kept);
+  assert.equal(presetOf(q(""), kept).name, "whole-series");
+  assert.equal(presetOf(q("fill=0"), kept).name, "on-demand");
+  assert.equal(presetOf(q(""), store({ "wt-pacs.data-usage": "turbo" })).name, DEFAULT_PRESET);
+  const refusing = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
+  choosePreset("read-ahead", refusing);
+  assert.equal(presetOf(q(""), refusing).name, DEFAULT_PRESET);
+});
+
+/** The setting lists the four in order of data used, each with its line. */
+test("the presets in order of data used", () => {
+  assert.deepEqual(Object.keys(PRESETS), ["on-demand", "window", "read-ahead", "whole-series"]);
+  for (const { says } of Object.values(PRESETS)) assert.match(says, /^[A-Z][^:]+: .+[^.]$/);
+});
+
+/**
+ * One order, every preset a cut of it: at each step of the scripted session (lab/view-dk/trace.mjs) the want the store is
+ * sent is wantOrder's from the frame shown, the reader's direction (two steps agreeing) and the groups last decoded; its
+ * first decodedCount frames are decoded, and the rest is sent only where a keep part runs. Mutants: lab/view-dk/mutants.txt.
+ */
+test("every preset cuts the one order", async () => {
+  for (const [name, preset] of Object.entries(PRESETS)) {
+    const make = (meta, budget, emit) => new Controller({ meta, ...preset, budget, emit, size: { width: 1, height: 1, dpr: 1 }, paint: async () => ({}) });
+    for (const s of SERIES) {
+      const at = `${name} · ${s.name}`;
+      const keeps = preset.keepMs > 0 && s.budget < s.n;
+      const cut = (order) => decodedCount(order, Math.min(preset.decode, s.budget), s.g);
+      const log = await trace({ make, opening: (n, w, g) => openingWant(n, preset, w, g) }, s);
+      const first = wantOrder(0, s.n, s.g);
+      assert.equal(log[0], `open ${preset.keepMs > 0 ? "none" : first.slice(0, cut(first)).join()}`, at);
+      let [current, last, toward, held] = [0, 0, 0, new Set()];
+      for (const line of log.slice(1)) {
+        const [kind, rest] = [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)];
+        if (kind === "show") {
+          const sign = Math.sign(Number(rest) - current);
+          if (sign) [toward, last] = [sign === last ? sign : 0, sign];
+          current = Number(rest);
+        }
+        if (kind !== "want") continue;
+        const [sent, d] = rest.split(" | ");
+        const order = wantOrder(current, s.n, s.g, toward, held);
+        assert.equal(Number(d), cut(order), `${at} at ${current}: decoded`);
+        assert.equal(sent, (keeps ? order : order.slice(0, cut(order))).join(), `${at} at ${current}`);
+        held = new Set(order.slice(0, cut(order)).map((i) => Math.floor(i / s.g)));
+      }
+    }
+  }
+});

@@ -76,10 +76,12 @@
       const got = [];
       // Today's page has nothing to hand `connect` until the config is in; R3's does not wait.
       if (stage !== "r3" && stage !== "all") await config;
+      const { worker = "/client/transport/downloader.js", ...booted } = boot();
       const c = await DownloaderClient.connect(
         config.then((v) => v.wt_url),
         config.then((v) => v.cert_sha256),
         {
+          port: new Worker(worker, { type: "module" }),
           decoders: 3,
           fill: [...Array(frames).keys()],
           openingAsk: stage === "r1" || stage === "all" || inline,
@@ -88,7 +90,7 @@
             if (f.frameIndex === 0) first(f);
             if (got.filter(Boolean).length === frames) all();
           },
-          ...boot(),
+          ...booted,
           decoder: {
             glue: "/client/decode/wasm/vendor/openjph/openjphjs.js",
             wasm: "/client/decode/wasm/vendor/openjph/openjphjs.wasm",

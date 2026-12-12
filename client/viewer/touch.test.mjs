@@ -1,14 +1,14 @@
 // node client/viewer/touch.test.mjs — a finger scrolls the slices by distance, one a refresh; two pinch and pan; the button; a mouse untouched.
 import assert from "node:assert/strict";
-import { SLICE_PX, pinched, slicesBy, touchOn } from "./touch.js";
+import { SLICE_PX, TAP_MS, TAP_PX, pinched, slicesBy, touchOn } from "./touch.js";
 
 /** A canvas 400 × 800 CSS px at the page's origin, a bar button, a slice store of `n`, and a refresh run by hand. */
 function rig(n, { touchPoints = 5, start = 0, painted = true } = {}) {
   const on = {};
   const el = { addEventListener: (t, f) => (on[t] = f), setPointerCapture: () => {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }) };
-  const button = { hidden: false, textContent: "" };
+  const button = { hidden: false, ariaLabel: "" };
   const frames = [];
-  const r = { current: start, shownAt: [], paused: 0, levels: [], pose: { zoom: 1, panX: 0, panY: 0 }, frames, button };
+  const r = { t: 0, taps: 0, current: start, shownAt: [], paused: 0, levels: [], pose: { zoom: 1, panX: 0, panY: 0 }, frames, button };
   touchOn(el, button, {
     slices: n,
     current: () => r.current,
@@ -17,10 +17,11 @@ function rig(n, { touchPoints = 5, start = 0, painted = true } = {}) {
     level: { from: (x, y) => (painted ? { x, y } : null), to: (d, x, y) => r.levels.push([x - d.x, y - d.y]) },
     pose: () => r.pose,
     setPose: (p) => (r.pose = p),
+    tapped: () => (r.taps += 1),
     frame: (f) => frames.push(f),
     touchPoints,
   });
-  const ev = (pointerId, x, y, pointerType = "touch") => ({ pointerId, clientX: x, clientY: y, pointerType, button: 0 });
+  const ev = (pointerId, x, y, pointerType = "touch") => ({ pointerId, clientX: x, clientY: y, pointerType, button: 0, timeStamp: r.t });
   r.down = (id, x, y, type) => on.pointerdown(ev(id, x, y, type));
   r.move = (id, x, y, type) => on.pointermove(ev(id, x, y, type));
   r.up = (id, type) => on.pointerup({ ...ev(id, 0, 0, type), type: "pointerup" });
@@ -213,9 +214,9 @@ for (const [input, move] of [
 {
   const r = rig(50, { start: 5 });
   assert.equal(r.button.hidden, false);
-  assert.equal(r.button.textContent, "finger: slices");
+  assert.equal(r.button.ariaLabel, "finger: slices");
   r.button.onclick();
-  assert.equal(r.button.textContent, "finger: window");
+  assert.equal(r.button.ariaLabel, "finger: window");
   r.down(1, 100, 100);
   r.move(1, 130, 160);
   r.settle();
@@ -228,7 +229,7 @@ for (const [input, move] of [
   r.up(1);
   r.up(2);
   r.button.onclick();
-  assert.equal(r.button.textContent, "finger: slices");
+  assert.equal(r.button.ariaLabel, "finger: slices");
   r.down(1, 100, 100);
   r.move(1, 100, 116);
   r.settle();
@@ -271,4 +272,64 @@ for (const type of ["mouse", "pen"]) {
   assert.deepEqual(r.shownAt, []);
 }
 
+
+/** A tap: one finger that never strays 8 px from where it landed, steps no slice and lifts within 400 ms; the controls' toggle. docs/design/phone-screen.md §3 */
+{
+  assert.equal(TAP_PX, 8);
+  assert.equal(TAP_MS, 400);
+  const tapOf = (moves, { lift = 100, start = 25, window = false } = {}) => {
+    const r = rig(50, { start });
+    if (window) r.button.onclick();
+    r.down(1, 200, 400);
+    for (const [x, y] of moves) r.move(1, 200 + x, 400 + y), r.settle();
+    r.t = lift;
+    r.up(1);
+    return r;
+  };
+  assert.equal(tapOf([]).taps, 1, "a still touch is a tap");
+  assert.equal(tapOf([[5, 5]]).taps, 1, "7.1 px away is a tap");
+  assert.equal(tapOf([[0, 7], [0, 0]]).taps, 1, "7 px down and back is a tap");
+  assert.equal(tapOf([[0, 8]]).taps, 0, "8 px away is not");
+  assert.equal(tapOf([[6, 6]]).taps, 0, "8.5 px diagonally is not");
+  const back = tapOf([[0, 8], [0, 16], [0, 8], [0, 0]]);
+  assert.equal(back.taps, 0, "down and back, lifting where it landed, is not: the largest distance counts");
+  assert.ok(back.shownAt.length >= 2, "and it stepped");
+  assert.equal(tapOf([[TAP_PX, 0]]).taps, 0, "a sideways swipe of 8 px is not, though it steps nothing");
+  assert.equal(tapOf([], { lift: TAP_MS }).taps, 0, "a hold of 400 ms is not");
+  assert.equal(tapOf([], { lift: TAP_MS - 1 }).taps, 1, "399 ms is");
+  assert.equal(tapOf([[0, 20]], { start: 49 }).taps, 0, "a push past the last slice is not, though it stepped nothing");
+  assert.equal(tapOf([[0, -5]], { start: 0 }).taps, 1, "one of under 8 px past the first slice is");
+  const turned = tapOf([[0, 7], [0, -1]], { start: 49 });
+  assert.deepEqual(turned.shownAt, [48], "at the last slice, 7 px past it dropped and 8 px back up steps a slice, 1 px from the landing");
+  assert.equal(turned.taps, 0, "so a touch that stepped is not a tap, however near it lifts");
+  assert.equal(tapOf([[0, 3]], { window: true }).taps, 1, "window mode taps the same");
+  assert.equal(tapOf([[0, 9]], { window: true }).taps, 0, "and a level drag is not a tap");
+}
+/** A second finger makes no tap, however short, nor does a cancelled touch; a tap during cine pauses it as any landing does. */
+{
+  const r = rig(50, { start: 25 });
+  r.down(1, 200, 400);
+  r.down(2, 260, 400);
+  r.up(2);
+  r.up(1);
+  assert.equal(r.taps, 0, "two fingers");
+  r.down(3, 200, 400);
+  r.up(3);
+  assert.equal(r.taps, 1, "a tap after them");
+  r.down(4, 200, 400);
+  r.cancel(4);
+  assert.equal(r.taps, 1, "a cancelled touch");
+  const before = r.paused;
+  r.down(5, 200, 400);
+  r.up(5);
+  assert.equal(r.paused, before + 1, "the landing paused cine");
+  assert.equal(r.taps, 2, "and the tap still counts");
+}
+/** A mouse never taps. */
+{
+  const r = rig(50);
+  r.down(1, 200, 400, "mouse");
+  r.up(1, "mouse");
+  assert.equal(r.taps, 0);
+}
 console.log("touch: ok");

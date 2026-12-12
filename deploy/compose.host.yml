@@ -1,11 +1,21 @@
 # The transport on the host's network, no userspace hop on the data path; web stays published. deploy/README.md §Run it
 # The host's ports are the server's own, so it binds PUBLISH_ADDR itself and the exact server takes 4434.
+# The WebSocket stays on the server's own TCP 4433, out of web's reach: deploy/README.md §The WebSocket on 443.
 services:
   server:
     network_mode: host
     ports: !reset []
     command: ["--bind", "${PUBLISH_ADDR:-127.0.0.1}", "--websocket"]
+    environment:
+      WS_URL: ""
+    healthcheck:
+      test: ["CMD", "series-probe", "--addr", "${PUBLISH_ADDR:-127.0.0.1}:4433", "--cert-pem", "/certs/serving.pem"]
   exact:
     network_mode: host
     ports: !reset []
     command: ["--bind", "${PUBLISH_ADDR:-127.0.0.1}", "--port", "4434", "--websocket"]
+    healthcheck:
+      test: ["CMD", "series-probe", "--addr", "${PUBLISH_ADDR:-127.0.0.1}:4434", "--cert-pem", "/certs/serving.pem"]
+  web:
+    environment:
+      WS_UPSTREAM: ""

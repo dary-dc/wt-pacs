@@ -1,0 +1,13 @@
+variant cell length run | noticed_ms back_ms back_after_link_s withheld fill_completed | loss waves after t0 (s, frames)
+parent 972b5fe3b  O  60   0 | 28258 None - 40 False | [(28.3, 40), (32.5, 1600)]
+parent 972b5fe3b  H1 None 0 | 3053 4757 - 0 True | []
+parent 972b5fe3b  O  10   1 | 10266 11970 2.0 0 True | []
+parent 972b5fe3b  H1 None 1 | 3055 4754 - 0 True | []
+parent 972b5fe3b  O  300  2 | 28264 None - 40 False | [(28.3, 40), (32.4, 1600)]
+parent 972b5fe3b  H1 None 2 | 3060 4766 - 0 True | []
+fix c4737b49c     O  60   0 | 28256 68384 8.4 0 True | [(28.3, 40), (33.5, 40), (38.8, 40), (44.6, 40), (50.6, 40), (58.7, 40)]
+fix c4737b49c     H1 None 0 | 3057 4756 - 0 True | []
+fix c4737b49c     O  10   1 | 10277 11975 2.0 0 True | []
+fix c4737b49c     O  300  2 | 28260 318893 18.9 0 True | [(28.3, 40), (33.4, 40), (38.8, 40), (44.5, 40), (50.5, 40), (59.0, 40), (70.0, 40), (83.7, 40), (99.4, 40), (120.4, 40), (161.5, 40), (215.6, 40), (292.4, 40)]
+fix c4737b49c     H1 None 1 | 3059 4759 - 0 True | []
+fix c4737b49c     H1 None 2 | 3057 4753 - 0 True | []

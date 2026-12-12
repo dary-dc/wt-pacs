@@ -1,0 +1,6 @@
+
+dbts_b1-q8-g1 LTE J3: 27 visits, 27 kept (0 void, 0 errors)
+  jumpMs     P 326 (n 9) | AA 322 x0.987 [0.88-1.12] tie | N 324 x0.991 [0.95-1.23] tie | tolerance ±9.2 %
+  fillMs     P 2076 (n 9) | AA 2067 x0.996 [0.91-1.02] tie | N 2071 x0.997 [0.98-1.08] tie | tolerance ±5.0 %
+  firstShown P 1353 (n 9) | AA 1361 x1.006 [0.98-1.03] tie | N 1350 x0.997 [0.98-1.02] tie | tolerance ±5.0 %
+  packets    P 6911 (n 9) | AA 6945 x1.005 [0.94-1.10] | N 6902 x0.999 [0.87-1.07] | tolerance ±5.0 %

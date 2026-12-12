@@ -4,7 +4,8 @@
 
 Drawn 2026-12-01 by row SYSTEM-FLOW (`claude/work-ledger:docs/queue-2026-11-30.md`) **from the code** at
 `claude/eval-release` `1fdb51eb`, not from the docs; corrected 2026-12-02 by SYSTEM-FLOW-FIX against the code at
-`9be698166` (SYSTEM-FLOW-REVIEW's findings, PR 451; PRs 452–460 and 463 merged since). Where the docs and the code
+`9be698166` (SYSTEM-FLOW-REVIEW's findings, PR 451; PRs 452–460 and 463 merged since); the browser's flows redrawn
+2026-12-06 against `claude/release-2026-12-04` `abc59e2c7`, the page view gone. Where the docs and the code
 disagree it says so (§Where the docs and the code disagree). Costs on an arrow are labelled **measured** (the document
 named, with its fixtures), **derived** or **theory**; an arrow with no label has no number. Nothing here was run for
 this section. The fixtures behind every measured label are few: the three timed DBT volumes `dbts_a1`, `dbts_b1`,
@@ -39,10 +40,10 @@ flowchart LR
     files["/ , /client/ , /series/metadata , /wt/dev-transport.json"]
   end
   subgraph srv["series-server :4433, the AV1 view (tokio, multi-thread)"]
-    conn["a task a QUIC connection, ALPN h3 or wt-pacs/1"] --> asks["ask reader task (control stream)"]
+    conn["a task a QUIC connection, ALPN h3, or wt-pacs/1 under --raw-quic"] --> asks["ask reader task (control stream)"]
     asks --> plan["planner: up to 8 asks in hand;<br/>any message ends a running fill"]
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
-    read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on one shared uni stream"]
+    read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on a uni stream of its own, asks ranked first"]
   end
   srvx["series-server :4434, the exact HTJ2K series (a second process)"]
   disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd")] --> read
@@ -56,20 +57,20 @@ same source. The server sends no manifest: the page fetches the metadata from th
 datagrams; a frame is copied once, page cache into a pooled buffer, which quinn holds until acknowledged (WIRE §The
 send path). No measured cost of the read path or the receiver's steps is in these documents.
 
-In the browser:
+In the browser (redrawn 2026-12-06 from the code at `claude/release-2026-12-04` `abc59e2c7`: one view, the view
+worker; the page view was removed 2026-12-02, its last commit tagged `view/page-last`):
 
 ```mermaid
 flowchart LR
   subgraph main["page: main thread"]
-    viewer["viewer.js<br/>keys, wheel, slider, drag, status line"]
-    viewobj["View<br/>show(i), cine timer (setInterval)"]
-    pagectl["Controller + FrameStore<br/>(?view=page, the default)"]
+    viewer["viewer.js<br/>keys, wheel, slider, finger, status line, lossless button"]
+    viewobj["View (view.js)<br/>intents out, events in"]
   end
-  subgraph vw["view worker (?view=worker, this release's, VIEW-DECISION)"]
-    wctl["Controller + FrameStore"]
+  subgraph vw["view worker (view-worker.js)"]
+    wctl["Controller + FrameStore<br/>the want, the memory window, the cine's timer"]
+    wcons["DownloaderClient (consumer.js)<br/>one for the view, one for the exact series"]
     wpaint["paint module (WebGL2)"]
   end
-  pw["paint worker (?view=page)<br/>WebGL2 on the transferred canvas"]
   subgraph dl["downloader worker (one per series)"]
     rec["records, queue, want, runs, asks, survival"]
     cache["cache: coded bytes + their XXH3-64<br/>OPFS, a file a frame (memory where refused)"]
@@ -77,39 +78,31 @@ flowchart LR
   end
   dec["decoder workers, nested, up to 3<br/>HTJ2K: OpenJPH WASM, AV1: WebCodecs, dav1d WASM after a refusal<br/>XXH3-64 check against the frame digest"]
   dlx["exact series' downloader<br/>no fill, 1 decoder, its own cache"]
-  viewer --> viewobj --> pagectl
-  viewobj -. "postMessage intents" .-> wctl
-  pagectl -- "paint {frame handle, display}" --> pw
+  viewer --> viewobj
+  viewobj -. "intents and calls (postMessage)" .-> wctl
+  wctl -. "events: renderer, progress, shown, withheld, waiting, failed" .-> viewobj
+  viewobj -- "start {want: the first want}, dial (the page starts and dials it)" --> rec
+  wctl --> wcons
   wctl --> wpaint
-  pagectl -- "want, or ask i (store not linked)" --> rec
-  wctl -- "want (MessagePort)" --> rec
+  wcons -- "want, ack, metrics, check, close (a MessagePort the page linked)" --> rec
   rec <-- "read before the wire, write once decoded, when quiet" --> cache
   rec --> sess
   rec -- "decode {coded bytes, transferred}" --> dec
-  dec -- "frame {ArrayBuffer, transferred; exact} on the pixel port" --> pagectl
-  dec -- "frame on the pixel port" --> wctl
-  pagectl -- "ask i (on Lossless)" --> dlx
-  wctl -- "ask i (on Lossless)" --> dlx
+  dec -- "frame {ArrayBuffer, transferred; exact} on the pixel port" --> wcons
+  wcons -- "ask i (on Lossless; a pressed slice again when near)" --> dlx
   sess == "WebTransport (QUIC, UDP)" ==> server(("series-server"))
   dlx == "a second session" ==> server2(("series-server of the exact series"))
 ```
 
-**Which view.** Two shapes are built and switch on `?view=`: **page** (the default at `9be698166`: controller and
-store on the page's main thread, paint in a paint worker) and **worker** (controller, store and paint in one view
-worker; the page sends intents and hears events, never a frame). **Decided: the view worker, on the phone and the
-desktop** (`claude/work-ledger:docs/queue/VIEW-DECISION.md`, by round 2's reads, Amendment 4 of the week's queue);
-SIMPLIFY-BUILD-VIEW (PR 466, not merged at `9be698166`) removes the page view. Every flow below runs in both until
-then, and a box named *controller* is on the page under `page` and in the view worker under `worker`. When PR 466
-lands, these go: the page's Controller and FrameStore, the paint worker as a worker of its own (its module stays,
-inside the view worker), `?view=`, and the page view's direct asks (§A jump, path (a)); every step then goes through
-the want; and the cine moves onto the view worker's clock. At `9be698166` the cine timer is the page's `setInterval`
-in both (`client/view/view.js` `play`); the view worker's own clock (`clock.js` `Cine`) is reached only by a lab
-harness. (*Corrected 2026-12-02*: PR 466 merged into `claude/eval-release` at `fa513fc8f`; what it said would go is gone,
-and the cine runs on the view worker's `timeout`. The flows below are drawn at `9be698166`: read their page-view paths
-as history, `docs/lines/client.md` §One view.)
+**One view.** The controller, the frame store, both downloaders' clients and the painter run in one view worker; the
+page sends intents and hears events, never a frame (`client/view/view.js`, `view-worker.js`). `?view=page` is refused
+by name. The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
+series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
+worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
+the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources are a lab's.
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
-once by the decoder into an `ArrayBuffer` it transfers, decoder → consumer, on a port the downloader handed out, so
+once by the decoder into an `ArrayBuffer` it transfers, decoder → view worker, on a port the downloader handed out, so
 the downloader never touches them (*corrected 2026-12-03*: a `SharedArrayBuffer` until then, which piled up uncollected in a
 cine past the window, [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7) (`decoder.js`, `consumer.js`). Measured cost of a relay through the downloader,
 had pixels gone that way: ~0.1–0.2 ms quiet, unbounded under a busy worker (§What a thread hop costs, **measured**,
@@ -120,43 +113,47 @@ workers standing in for decode, no transport).
 ```mermaid
 sequenceDiagram
   autonumber
-  participant P as page (viewer.js)
+  participant P as page (viewer.js, View)
   participant S as static host
-  participant C as controller (page or view worker)
+  participant W as view worker (controller)
   participant D as downloader worker
   participant K as decoders
   participant V as series-server
+  P->>W: View.boot(): the view worker's script loads while the page fetches
   P->>S: GET /series/metadata, /wt/dev-transport.json (head.js, in parallel)
   P->>S: preload the codec's modules and WASM (named by the metadata)
   S-->>P: metadata {frameCount, codec, digests | lossy + exactSeries}, {wt_url, cert_sha256}
   P->>S: GET the exact series' metadata and transport file (pairing, beside the dial)
-  P->>C: new Controller (page) or ViewWorker start {OffscreenCanvas}
-  P->>D: new Worker, start {config: decoder, digests, groupLength, cache, page view: fill = want(0)}
+  P->>W: start {OffscreenCanvas, meta, size}
+  P->>D: new Worker, link {port}, start {config: decoder, digests, groupLength, cache, want: the first want}
   D->>D: open the series' cache (OPFS), awaited before the first want and the dial
-  D->>K: spawn up to 3, init {decoder, digests} , each answers ready
+  D->>K: spawn up to 3, init {decoder, digests}, each answers ready
   P->>D: dial {url, certHash}
+  P->>W: connect {port}: the view worker's DownloaderClient joins the dialled downloader
   D->>V: CONNECT url?ask=fill:A-B (the opening ask rides the URL, a frame kept in the cache is read, not asked)
   V-->>D: session accepted, SETTINGS early
   D->>V: open the control stream (bidi)
+  D-->>W: started
+  W->>W: the painter takes its WebGL2 context, a task after the dial
   V-->>D: media uni: [len][index][codestream] for A, A+1, ...
   D->>K: decode {index, bytes transferred}
-  K-->>C: frame {pixels SAB, exact true | false | unchecked} on the pixel port
-  C->>C: store.put, paint waits for the pair's check
-  P->>C: paired (checkPair passed)
-  C->>C: paint frame 0 (gl: upload, pass 1 windows it through the table into a texture, pass 2 places it)
-  C-->>P: shown {i, quality}, the label
+  K-->>W: frame {pixels transferred, exact true | false | unchecked} on the pixel port
+  W->>W: take, store.put, paint frame 0 (gl: upload, pass 1 windows it through the table into a texture, pass 2 places it)
+  W-->>D: ack {index, gen}
+  W-->>P: shown {i, quality}, the label
+  P->>P: the pair's check passed: connectExact, the lossless button shown
 ```
 
 Costs. A cold open is ~2.1 round trips to the session and ~3.1 to the first byte with early SETTINGS (**measured**,
 native through the relay at 40–160 ms; in a browser 2.1–2.5 to the session, §The session open). The opening ask
 saves 1.06–1.52 round trips to the first frame (**measured**, §The session open's table). First picture from
 navigation, Q 8 G 8, one run each: 322, 548 and 307 ms on the three DBT volumes, 473, 762 and 474 ms in the first run
-(**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, SwiftShader, no real link). A paint on a
+(**measured**, `client/README.md`, before the one view, loopback, SwiftShader, no real link). A paint on a
 GPU: 0.34 ms at 512², 5.73 ms at 4096×3072, almost all the texture upload (**measured**, §Paint, an integrated
-laptop GPU). Under `?view=worker` the first frame was later by ≥ 16.7 ms in five decided cells, which kept `page` the
-default (**measured**, `docs/client/design.md` §Decided, 2026-10-30); round 2's phone, timed as round 1 timed it,
-read a difference of +0.8 ms [−12.7, 18.9] between the views, a tie (**measured**, VIEW-DECISION). Nothing is painted before the pair's
-check (`viewer.js` `paintAfter`): a failed check holds every paint for good.
+laptop GPU). Round 2's phone, timed as round 1 timed it, read a difference of +0.8 ms [−12.7, 18.9] between the view
+worker and the removed page view, a tie (**measured**, VIEW-DECISION). The pair's check holds the
+lossless button, not the first paint: a failed check leaves the view and offers no exact frame (*changed 2026-12-04*,
+[`client/evidence/pair-check-place.md`](client/evidence/pair-check-place.md)).
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
 URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
@@ -172,20 +169,20 @@ records still owe (§An open page follows a server restart, §Re-dial and re-iss
 ```mermaid
 sequenceDiagram
   autonumber
-  participant C as controller + store
+  participant C as controller + store (view worker)
   participant D as downloader
   participant V as series-server
   participant K as decoders
-  C->>D: want [ordered misses] (replaces the last want, nothing owed is dropped)
+  C->>D: want {indices in order, decodeFirst} (replaces the last want, nothing owed is dropped)
   D->>D: serveWant: a kept frame is read from the cache, never asked
   D->>D: head first, a run while the want ascends ≥ askDepth (4) and nothing is owed
   D->>V: stream_frames {from, to}  (or up to 4 request_frame asks)
-  loop each frame of the run, in order, on the one shared uni stream
+  loop each frame of the run, in order, a uni stream each
     V-->>D: [len][index][codestream]
     D->>K: decode (≤ 2 outstanding a decoder, a group's frames to the decoder that took its keyframe)
-    K-->>C: frame {SAB, exact} (pixel port)
+    K-->>C: frame {ArrayBuffer, transferred, exact} (pixel port)
     C->>C: store.put: held within 256 MiB, else the farthest let go
-    C-->>D: ack {index, gen} (the record is forgotten)
+    C-->>D: ack {index} (the record is forgotten)
     K-->>D: done {wire buffer back to the ring}
     D->>D: its coded bytes kept in the cache (exact true, or unchecked as a view frame), written once nothing is owed
   end
@@ -198,7 +195,7 @@ frames that fit in 256 MiB (`controller.js` `memoryWindow`), so a series larger 
 frame let go is wanted again when the reader comes back, and the downloader reads it from its cache instead of the
 wire (`cache-plan.md` §11.1, path 1; since PR 458). The fill adds nothing measurable with the viewer painting:
 ×0.994–1.004 of the page without paint on the fixed links and LTE; home Wi-Fi's own spread ran ×0.86–1.53 at n = 2–7
-(**measured**, §The viewer, CT series, headless Chromium 141 on 3 cores). Every slice received by 1.7–5.1 s on the three DBT volumes
+(**measured**, §The viewer, CT series, headless Chromium 141 on 3 cores, before the one view). Every slice received by 1.7–5.1 s on the three DBT volumes
 (**measured**, `client/README.md`, DEMO-E2E and DEMO-E2E-2, loopback, Q 8 G 8, one run each). With three decoders the downloader's loop hands
 a frame on in 0.04 ms (**measured**, §The downloader variant during a fill).
 
@@ -208,42 +205,34 @@ a frame on in 0.04 ms (**measured**, §The downloader variant during a fill).
 sequenceDiagram
   autonumber
   participant P as page
-  participant C as controller + store
+  participant C as controller + store (view worker)
   participant D as downloader
   participant V as series-server
-  P->>C: show(i) (key, wheel, slider)
+  P->>C: show {i} (key, wheel, slider, finger)
   alt frame i held, or withheld
     C->>C: repaint (a withheld frame paints the cleared canvas, at most one paint in flight and one waiting)
-  else (a) page view, store not linked: ?fill=0, or the series within the memory window
-    Note over C: ?fill=0: the earlier ask is cancelled first, the newest ask alone
-    C->>D: ask i (client.requestFrame)
-    D->>D: askFor each frame of i's group: kept, read from the cache, in hand, moved up the queue, else asked
-    D->>V: request_frame i (and the rest of its group)
-    Note over V: any message ends a running fill between two frames (WIRE §An ask during a fill)
-    V-->>D: frame i
-    D->>V: stream_frames for the fill's remainder, on frame i's envelope head (refill "head")
-    D-->>C: frame i decoded (pixel port) → take → paint
-  else (b) the want: the worker view, or the page view past the window
-    C->>D: want [i first, then nearest, in whole groups]
+  else not held
+    C->>D: want [i's group first, then the nearest groups, whole] (store.want, only if the misses changed)
     D->>D: kept frames read from the cache, the running run's frames marked ended
     D->>V: request_frame i, and the want's next, up to askDepth (4) − owed asks
     Note over V: any message ends a running fill between two frames
     V-->>D: frame i
-    D->>V: the remainder as a new run (or asks), once no ask is owed (not on frame i's head)
-    D-->>C: frame i decoded (pixel port) → store.arrival(i) → paint
+    D->>V: the remainder as a new run (or asks), once no ask is owed
+    D-->>C: frame i decoded (pixel port) → take → paint
   end
 ```
 
-Path (a) is `controller.js` `show` when the store has no downloader (`link` returns early when the fill covers the
-series or `?fill=0`); path (b) is `store.want` → `downloader.js` `serveWant`. **The server has no notion of groups**:
-it serves exactly the frame asked (`planner.rs`). The group is the client's: `wholeGroups` asks every frame of a
+Every step goes through the want: `Controller.show` → `store.want` → `downloader.js` `setWant` → `serveWant`. The
+downloader's `ask` command, the page view's direct ask, is reached in the product only by the exact series' client
+(§The exact frame on request); `fill` and `cancel` are deleted (§Messages). **The server has no
+notion of groups**: it serves exactly the frame asked (`planner.rs`). The group is the client's: `wholeGroups` asks every frame of a
 group the jump touches, from its keyframe, or from the group's first frame a decoder already takes on (since PR 453),
 so at G > 1 a mid-group frame costs up to G decodes. `End` mid-group painted in 170–305 ms on `dbts_a1` and `dbts_c1`
 at G 8 and 16 (35–44 ms at G 1), and in 463 and 1096 ms on `dbts_b1` (2560 × 3328) (**measured**, `client/README.md`,
-on demand, SwiftShader, loopback, one run each). Of the refetches found on this path, the group in flight restarted at
+on demand, SwiftShader, loopback, one run each, before the one view). Of the refetches found on this path, the group in flight restarted at
 its keyframe is fixed (PR 453); the two-frame rock is the memory window's one-frame margin, now read from the cache;
 the four backward waits are the link's (**theory**, `docs/lines/client.md`); a group still decoding when the want
-moves is still asked from its keyframe (row WINDOW-REFETCH-DECODING).
+moved, asked again from its keyframe, is fixed (PR 471).
 
 ### Cine
 
@@ -251,22 +240,24 @@ moves is still asked from its keyframe (row WINDOW-REFETCH-DECODING).
 sequenceDiagram
   autonumber
   participant P as page (View)
-  participant C as controller
-  participant G as paint (paint worker or view worker)
-  P->>P: setInterval(1000 / fps): fps from frameTimeMs, cineRate, else 10
-  loop each tick
-    P->>C: show(current + 1) (wraps at n)
-    C->>G: paint the frame if held, the cleared canvas if withheld, else it is wanted, and painted on arrival
-    G-->>C: drawn
+  participant W as view worker (Cine, controller)
+  participant G as paint module
+  P->>W: play {fps, t0}: fps from frameTimeMs, cineRate, else 10
+  loop the view worker's timer, each frame due at t0 + i / fps
+    W->>W: Cine.tick: the frame due now, a late tick skips to it
+    W->>G: show(i): paint it if held, the cleared canvas if withheld, else it is wanted and painted on arrival
+    W-->>P: shown {i} (the page's current frame follows it while playing)
   end
+  P->>W: pause
 ```
 
-Cine is a page timer stepping `show` (`view.js` `play`); the timer does not skip a late frame and does not wait for
-the paint, which coalesces to one in flight and one waiting (`controller.js` `repaint`). Under a busy page (100 ms of
-work every 250 ms, synthetic) round 1 measured the view worker dropping no cine frame where the page view dropped 7 in
-100, 24 of 24 pairs; round 2, worker − page, −6 frames of 100 [−9, −6] on the phone and −5.5 [−6, −4] on the laptop's
-GPU (**measured**, cells 3 and D, `claude/phone-run-2` `read.txt`, as summarised in
-`claude/work-ledger:docs/queue/VIEW-DECISION.md`; one phone, one laptop, home Wi-Fi). That decided the view.
+Cine is the view worker's own timer (`clock.js` `Cine`, source `timeout`, since PR 466): each tick paints the frame
+due at its time, once, so a late tick skips frames rather than falling behind; the paint coalesces to one in flight
+and one waiting (`controller.js` `repaint`). Under a busy page (100 ms of work every 250 ms, synthetic) round 1
+measured the view worker dropping no cine frame where the page view dropped 7 in 100, 24 of 24 pairs; round 2, worker
+− page, −6 frames of 100 [−9, −6] on the phone and −5.5 [−6, −4] on the laptop's GPU (**measured**, cells 3 and D,
+`claude/phone-run-2` `read.txt`, as summarised in `claude/work-ledger:docs/queue/VIEW-DECISION.md`; one phone, one
+laptop, home Wi-Fi). That decided the view.
 
 ### Window and level
 
@@ -274,10 +265,10 @@ GPU (**measured**, cells 3 and D, `claude/phone-run-2` `read.txt`, as summarised
 sequenceDiagram
   autonumber
   participant P as page
-  participant C as controller
-  participant G as paint
+  participant C as controller (view worker)
+  participant G as paint module
   P->>P: pointermove: width += dx·k, center += dy·k (k = width / 256)
-  P->>C: setDisplay {window, invert, pose}
+  P->>C: display {window, invert, pose}
   C->>G: paint the same frame, same = true
   G->>G: no texture upload, the window table (256 wide) re-uploaded, pass 1 re-windows the frame into its texture, pass 2 places it
 ```
@@ -293,13 +284,13 @@ not judged (**measured**, VIEW-DECISION).
 sequenceDiagram
   autonumber
   participant P as page
-  participant C as controller
+  participant C as controller (view worker)
   participant X as exact downloader (HTJ2K)
   participant V2 as series-server (exact series)
   participant K as its decoder
-  P->>C: Lossless pressed (or l): view.exact()
-  C-->>P: shown {quality "asking"}: AV1 view · fetching lossless…
-  C->>X: requestFrame(i)
+  P->>C: Lossless pressed: exact
+  C-->>P: shown {quality "asking"}
+  C->>X: ask i (requestFrame)
   alt kept in its cache
     X->>X: read, the coded bytes' XXH3-64 checked
   else
@@ -310,22 +301,28 @@ sequenceDiagram
   K->>K: XXH3-64 of the samples against digests[i], on a mismatch one more decode on another route
   K-->>C: frame {exact true | false, reason}
   alt exact true
-    C->>C: paint it in the view frame's place
+    C->>C: hold it in the store in the slice's place, the view frame let go
     C-->>P: shown {quality "lossless"}: ✓ Lossless
-  else the ask failed lost (the session went, its re-dials failed)
-    C->>C: wait 1 s, still on frame i: ask once more (PR 463)
+  else the ask lost (the session went, its re-dials failed), the first time
+    C->>C: wait 1 s, ask once more
+  else a slice already shown exact, its ask lost
+    C-->>P: waiting {i}: the last picture stays, asked again after 1 s while near
   else false, no digest, a refusal, or lost again
-    C-->>P: failed {frame i, "lossless: …"}, the view frame stays, label: Lossless check failed · AV1 view shown
+    C-->>P: failed {frame i, "lossless: …"}, the view frame wanted again, label: Lossless check failed · AV1 view shown
   end
 ```
 
 The exact series is a second session with its own downloader, one decoder and its own cache, opened once the pair's
-check passes, and asked only on the reader's press (`viewer.js` `connectExact`). It is held beside the store, never in
-it, and dropped when the reader moves (`controller.js` `show`: `#exact = null`). A lost ask is asked once more, 1 s
-later, only while the reader stays on the frame; a refusal or a failed check is never asked again (`showExact`,
-`docs/client/design.md` §Decided). Painted 54, 164 and 65 ms after `l` on the three DBT volumes, 83, 239 and 113 ms in
-the first run (**measured**, `client/README.md`, loopback, SwiftShader, one run each, before the cache). The label
-says *Lossless* only for a frame whose digest matched (`controller.js` `quality`; the words, `screen.js` `LABELS`).
+check passes (`viewer.js` `connectExact`), and asked only for slices the reader pressed. **A slice asked exact has one
+picture from then on** (the owner's rule of 2026-12-03): once checked, its exact frame takes the slice's place in the
+store (`controller.js` `#hold`, `store.js` `hold`), and the slice is never wanted from the view again
+(`store.exactSlices`). While the reader moves, a pressed slice whose exact frame is no longer held is asked again,
+one unpressed ask at a time, the slice under the hand first, else the nearest in the want (`#askExactAhead`). A lost ask is asked once more, 1 s later; a slice already shown
+exact whose ask is lost waits, *not ready*, and is asked again while near; a refusal or a failed check is never asked
+again (`#fetchExact`, `#wait`, `docs/client/design.md` §Decided). Painted 54, 164 and 65 ms after `l` on the three
+DBT volumes, 83, 239 and 113 ms in the first run (**measured**, `client/README.md`, loopback, SwiftShader, one run
+each, before the cache and before the slice held exact). The label says *Lossless* only for a frame of the exact series whose digest matched
+(`controller.js` `quality`; the words, `screen.js` `LABELS`).
 
 ### A refused frame
 
@@ -334,14 +331,14 @@ sequenceDiagram
   autonumber
   participant V as series-server
   participant D as downloader
-  participant C as controller
+  participant C as controller (view worker)
   participant P as page
   V-->>D: frame_error {frame_index, reason} on the control stream (out of range, a fill outside the series, an empty series)
   D->>D: fail(index): record, want and order dropped, serveWant goes on
-  D-->>C: failed {index, gen, reason, lost}
-  alt lost (the session went and its re-dials failed), the first time for this frame
-    C->>C: asked once more: the want sent again with i owed (worker view), or show(i) again if still current (page view)
-  else a refusal, a decode failure, or lost a second time
+  D-->>C: failed {index, reason, lost}
+  alt lost (the session went and its re-dials failed), however many times
+    C->>C: owed again: the want sent again 1 s later, one timer for every lost frame, with i in it while the reader is near
+  else a refusal or a decode failure
     C->>C: store.withhold(i): out of every later want, for the session
     C->>C: frame i current: paint(null), the canvas cleared
     C-->>P: withheld {i}: the mark and the quality label cleared
@@ -354,22 +351,24 @@ sequenceDiagram
 
 Since PR 452 (`controller.js` `refused`, `store.js` `withhold`) a frame the downloader could not deliver is
 **withheld for the session**: never asked again, and painted as the cleared canvas; the view does not keep what it
-showed. Only a `lost` frame is asked once more first (`#lostOnce`, `#askAgain`). A depth-cut series' frame decoded at
+showed. A `lost` frame is never withheld: it stays a miss, wanted again 1 s after the loss while the want names it (`#rewant`;
+[`client/evidence/a-frame-lost-in-an-outage.md`](client/evidence/a-frame-lost-in-an-outage.md); until 2026-12-06 it was asked
+once more and then withheld, which blanked every slice owed through an outage longer than the re-dials). A depth-cut series' frame decoded at
 the wrong depth is refused the same way (`take`). The jump and the cine treat a withheld frame as paintable
 (`#paintable`: held or withheld), so neither waits on it. A frame over the GPU's largest texture is refused by the
-painter by name, the canvas cleared, in either view (PR 456, `paint-worker.js` `paint`): the status line reads
+painter by name, the canvas cleared (PR 456, `paint-worker.js` `paint`): the status line reads
 "error: worker: paint: a W × H frame is over this GPU's largest texture …".
 
-A frame whose check reads `exact: false` is **not** refused: on a series with digests it is stored and painted under
-*NOT EXACT* (`controller.js` `take` puts every frame; `screen.js` `markOf`). Blocking it is decided and not built
-(row 2 of §Where the docs and the code disagree). A refused series closes with code and reason (WIRE §Refusing a
+A frame whose check reads `exact: false` is **withheld** like a refused one, on every delivery: never painted, the slice
+marked *NOT EXACT — <reason>, not shown*, never asked again (`controller.js` `take`; built 2026-12-05, row 2 of §Where the
+docs and the code disagree). A refused series closes with code and reason (WIRE §Refusing a
 series), but over WebTransport the page sees only "Connection lost." (**measured**, Chromium 153, WIRE).
 
 ### Where the cache sits
 
 ```mermaid
 flowchart LR
-  s2["controller + store (either view)"] -- "want, or ask i" --> d2["downloader"]
+  s2["controller + store (view worker)"] -- "want" --> d2["downloader"]
   d2 -- "a frame kept and no record: a 'reading' record, read, never asked" --> c2["cache: OPFS, a file a frame<br/>coded bytes + their XXH3-64<br/>(memory, up to 256 MiB, where OPFS refuses)"]
   d2 -- "decode did not fail (exact true, or unchecked as a view frame): written once nothing is owed" --> c2
   d2 -- "only what the cache lacks, or a kept copy refused on read" --> w2["the wire"]
@@ -377,7 +376,7 @@ flowchart LR
 ```
 
 **Built and merged** (PR 458, `claude/eval-release` `f4d17359f`; `client/transport/cache.js`,
-[`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.5–§11.6): the cache is the downloader's, in both views and for both series of a pair, on by default
+[`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.5–§11.6): the cache is the downloader's, for both series of a pair, on by default
 (`viewer.js` `cacheOf`, keyed by the session URL and the series' identity, so a re-ingested series keeps nothing).
 Every way to the wire (`serveWant`, `addToFill`, `askFor`, `again()`) asks the cache first; a read whose XXH3 is wrong,
 or a file gone, is a miss and goes to the wire once. Writes wait until nothing is owed, queued or decoding, so they
@@ -390,18 +389,18 @@ and its lab writers (`?writer=`) are gone, in history at `709c3096`.
 
 ### Where the docs and the code disagree
 
-At `1fdb51eb`, checked again at `9be698166`; each is a pointer for the doc's owner, not fixed here.
+At `1fdb51eb`, checked again at `9be698166` and at `abc59e2c7` (2026-12-06, rows 1 and 4 closed there); each open row is a pointer for the doc's owner.
 
 | # | the docs say | the code does |
 | --- | --- | --- |
-| 1 | `docs/client/design.md` §What it is: "controller — what to want, in what order; **cine clock**" in the view worker | the product's cine is the page's `setInterval` under both views (`view.js` `play`); the worker's clock is lab only (also SIMPLIFY-AUDIT's finding) |
-| 2 | `design.md` §Rules: "a mismatched exact frame is … blocked, never painted" (marked not built) | on a series with digests, `controller.js` `take` stores and paints a frame checked `false`, marked *NOT EXACT*; under a pair the exact frame that fails is not painted (`showExact`). PR 452 withholds *refused* frames, not these: blocking them is still unbuilt |
+| 1 | *(closed: PR 466 moved the cine onto the view worker's timer; `docs/client/design.md` corrected 2026-12-06)* `docs/client/design.md` §What it is: the cine clock in the view worker | the product's cine runs on the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources are a lab's |
+| 2 | *(closed by EXACT-FAILED-BLOCKED, 2026-12-05)* `design.md` §Rules: "a mismatched exact frame is … blocked, never painted" | `controller.js` `take` withholds a frame checked `false` on every delivery: the slice clears, marked *NOT EXACT — <reason>, not shown*, never asked again in the session; under a pair the exact frame that fails was already not painted (`showExact`) |
 | 3 | *(closed by PR 458)* `design.md` §Rules: "the cache stores only frames checked `true`"; glossary *client cache* | `design.md` §Rules and the glossary's *cache* now describe the downloader's cache of coded bytes, view frames included |
-| 4 | `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`) and the ack under `heldAcks` bound it |
+| 4 | *(closed 2026-12-06: `design.md` marks the rule decided and not built)* `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`), the slot freed at the decoder's `done`; the store's ack only ends the downloader's record |
 | 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
 | 6 | WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
 | 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two processes and two sessions; the pair exists only in the metadata and the page's check |
-| 8 | §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
+| 8 | *(corrected 2026-12-06)* §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
 
 ## The product
 
@@ -445,9 +444,9 @@ and the per-datagram receive cost stay ([`rig-limits.md`](rig-limits.md) §1).
 ## The shape
 
 ```
-PAGE                                   DOWNLOADER (worker)                    DECODERS (N)
-start: new Worker(downloader) ───────► config, dial, hold the session
-consumer ── fill / ask / cancel ─────► per-frame state; fill pushed by session
+PAGE / VIEW WORKER                     DOWNLOADER (worker)                    DECODERS (N)
+page: new Worker, link, start, dial ─► config, dial, hold the session
+consumer ── want / ask / ack ────────► per-frame state; runs pushed by session
                                         queue: asks, then fill ── compressed ─►  one decoder object each
                                                                ◄──── done ─────  sign extension, range
          ◄──────────── pixels (transferred), info, range, stamps ─────────────  written once
@@ -476,22 +475,44 @@ boundary is the API, and `stats()` is async because it cannot be truthful and sy
 
 ## Messages
 
-| to the downloader | fields |
-| --- | --- |
-| `start` | config — and, optionally, `fill`: the first fill's frame indices, or `want`: the first want's |
-| `dial` | url, cert hash |
-| `fill` | frame indices |
-| `want` | frame indices, in the order wanted; replaces the last want |
-| `ask` | one frame index |
-| `cancel` | — |
-| `close` | — |
+Every message both ways, from the code at `claude/api-v0-d1` (`downloader.js` `command` and `toConsumer`, `consumer.js`,
+`decoder.js`, `view.js`, `view-worker.js`); *who sends it in the product* names the sender. Corrected 2026-12-09: `fill`,
+`cancel`, their `cancelled` reply and the generation every message carried are deleted (`docs/design/api-v0.md` §3, D1),
+leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 
-| to the consumer | fields |
-| --- | --- |
-| `frame` | index, generation, pixels, width, height, bits, components, signed, min, max, byte count, wire bytes, stamps |
-| `failed` | index, generation, reason |
-| `cancelled` | generation |
-| `closed` | reason |
+| to the downloader | fields | who sends it in the product |
+| --- | --- | --- |
+| `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`, `View.connectExact`), port 1 to the downloader, port 2 to the view worker |
+| `start` | config, and optionally `want` and `decodeFirst`: the first want's | the page for the view's series (`View.dial`, the first want riding it); the view worker's client for the exact series |
+| `dial` | url, cert hash | the same |
+| `want` | frame indices in the order wanted, `decodeFirst`; replaces the last want | the view's store (`FrameStore.want`, `link`) |
+| `ask` | one frame index | the controller, to the exact series' downloader only (`#fetchExact`) |
+| `ack` | index: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
+| `check` | — : look at the session now | the view worker's client, on the page's `pageshow`, `freeze`, `resume` and visible `visibilitychange` |
+| `metrics` | — | the view worker's client, for `?metrics=1` and the visit report |
+| `undelivered` | the decoder's id: a frame from it could not be read | the view worker's client, on the pixel port's `messageerror` |
+| `close` | — | the view worker's client, on `View.close` |
+
+| to the consumer | fields | when |
+| --- | --- | --- |
+| `started` | — | the first dial is done: `connect` resolves |
+| `pixel-port` | a `MessagePort`, the decoder's id | each decoder spawned: its frames come on that port |
+| `frame` (from a decoder, on its pixel port) | index, pixels (an `ArrayBuffer`, transferred), width, height, bits, components, signed, min, max, byte count, route, refusal, exact, reason, mismatchOn, wire bytes, stamps | each frame decoded |
+| `frame` (from the downloader) | index, the coded bytes as `pixels`, wire bytes, stamps, `decoded: false` | only under `decode: false`, a lab's |
+| `failed` | index (−1: the start or the series), reason, `lost` | a frame refused, failed, or lost with the session |
+| `kept` | the indices the cache holds | once the cache is open, before the first want |
+| `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
+| `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
+| `metrics` | the session's counters (`link`), `arrivals` | the answer to `metrics` |
+| `resumed` | — | a re-dial after a lost session succeeded |
+| `recycled` | — | a session swapped for its replacement before a byte budget |
+| `closed` | reason | the answer to `close` |
+
+Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
+not answered, `start {canvas, meta, decode, keepMs, size}` (a data usage preset's two numbers, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
+t0, source}`, `pause`, `trigger` (forwarded to both downloaders as `check`), and a lab's `tick`; **calls**, answered
+by id, `connect`, `connectExact`, `repaint`, `valueAt`, `metrics`, `strip`, `close`, and a lab's `ledger`, `cine`,
+`check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
 
 Stamps are epoch milliseconds (`timeOrigin + now`; each context has its own `timeOrigin`), converted
 once by the consumer: ask, first byte, last byte, dispatched, decode start, decode end, and
@@ -499,20 +520,15 @@ once by the consumer: ask, first byte, last byte, dispatched, decode start, deco
 declared, beside the decoded byte count; a consumer reporting traffic quotes that one
 (`client/README.md` §What a frame reports).
 
-**A request's identity is its generation, not its frame index.** `cancel` bumps a counter the
-downloader owns; every record, decode, decoder reply and delivery carries the generation it was made
-under, and anything older is dropped where it lands. Without it a frame decoded for a cancelled
-request reached the consumer under the *new* request's index — the right key, the wrong pixels — and
-a late `done` deleted the new request's record. The page's drop of a stale `failed` has no clause (no
-deterministic test opens that race), and is kept because one rule is easier to hold true than one
-with an exception.
+**A frame's identity is its index.** A downloader serves one request for its life: the view's wants go to
+one and the exact frame's asks to another, and neither is cancelled. *Corrected in place 2026-12-06, merged
+2026-12-09:* `fill` and `cancel` had no caller in the product, and with `cancel` went the generation
+it stepped, which every record, decode, decoder reply and delivery carried so that a frame decoded for a
+cancelled request never reached the consumer under the new one's index. The generation had also dropped
+the downloader's index −1 failure after the start (the last decoder lost), which carried none; the consumer
+drops it by its index.
 
-**The decoders are not told of a cancel**: a message to a decoder queues behind the decodes already
-posted to it. A cancel wastes at most `decoders × perDecoder` frames; what matters is that the result
-is not taken for the new request's. Only a flag in a `SharedArrayBuffer`, read before each frame,
-would drop queued work — worth it if a phone shows a decode long against a switch.
-
-**`start` and `dial` are two messages**, so the decoders boot and the opening fill is recorded before
+**`start` and `dial` are two messages**, so the decoders boot and the opening want is recorded before
 the page has the URL. **It buys no round trip** — 14.51 against 14.57 to the first frame of a fill,
 inside the ±0.2 variants wander ([`../lab/page-open/README.md`](../lab/page-open/README.md) §The first
 byte on a fill), because the preload already warms the worker graph — and costs nothing. A device
@@ -559,13 +575,8 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
   row 249. An ask for a frame the fill still owes goes to the wire, where the
   server serves it next, and the ask then owns that frame: a refusal that fails the rest of the run
   spares it.
-* **Cancel** ends the stream, drops queued work by generation, fails outstanding asks with an
-  `AbortError`, **resets the count of asks in flight** (it gates the fill; one left over stalled the
-  next fill) and answers `cancelled`. An ask already on the wire stays owed: the server still sends its frame, and
-  the session refuses a second ask of it, so the same frame asked again after the cancel takes that ask over
-  rather than asking twice (row 219, VIEWERASKS; `downloader.test.mjs` *anAskAgainAfterACancelIsServed*).
 * **A want** (the view worker's store, [`docs/client/evidence/frame-store-owner.md`](client/evidence/frame-store-owner.md) §3, *Built*) is an ordered list that
-  replaces the last one and changes nothing else: no generation steps, and what is owed stays owed. Its head goes out
+  replaces the last one and changes nothing else: what is owed stays owed. Its head goes out
   as one run where it ascends `askDepth` (4) frames or more with nothing else owed, otherwise as up to `askDepth`
   asks, topped up as each lands. A want whose head a running run does not serve next ends the run with the head's
   ask; the run's frames not yet here are asked again once an ask lands behind it. In groups of G > 1 a want is widened
@@ -590,7 +601,7 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
 
 **The wire may run ahead of the decoders; dispatch may not.** The guard is at the top of `pump()`, so
 frames that land before a decoder is up wait with their bytes; gating the fill on the decoders would
-delay it, and no guard loses the frame. The dial is memoised so `start` carrying a fill and a command
+delay it, and no guard loses the frame. The dial is memoised so `start` carrying a want and a command
 behind it share one handshake, and only `connect()` issues the first run (a second issue put the same
 range on the wire twice). **The dial and the decoders start together**: start-to-dialled **58 →
 52 ms** on the TS client and **70 → 57 ms** on the WASM one, loopback, 4 interleaved rounds — the floor;
@@ -601,7 +612,8 @@ A resumption dials with the owed run in its URL, so a `cancel` that lands while 
 the new session now ends that stream once it opens. And `close()` during a re-dial let `resume()`
 adopt the new session and ask the owed work on it: a dial that opens after `close` is closed, and
 `resume()` stops. The ask and fill handlers' generation check after `await live()` was already
-right. Each is reproduced by a dispatch clause that failed before the fix.
+right. Each is reproduced by a dispatch clause that failed before the fix. *Corrected 2026-12-06:* the first, and
+its clause, went with `cancel`; *2026-12-09:* the generation check too, with the generation (§Messages).
 
 **A frame lost silently in Firefox, fixed 2026-10-11 (queue row FFPORTGC).** Firefox keeps a message that carries a
 `SharedArrayBuffer` in a process-wide table under the sending port's uuid, a transferred port keeps that uuid, and when
@@ -623,7 +635,7 @@ ways a frame can still go missing without a failure (read from the code, none fi
 left its frames `decoding` and its slots taken for good; and no deadline covered a decode, so one that never returned
 held its frame, and the frame queued behind it on that decoder, for ever. Now:
 
-* **A decoded frame is forgotten only on the page's ack.** `consumer.js` posts `ack` with the index and generation on
+* **A decoded frame is forgotten only on the page's ack.** `consumer.js` posts `ack` with the index on
   the control channel for every exact frame it is handed (never a preview); the downloader deletes the record then,
   not on the decoder's `done`, so a late `done` cannot delete a newer record of the same index either.
 * **A lost decoder is replaced.** Its worker's `error` or `messageerror`, no answer for `decodeMs` while it owes a
@@ -662,10 +674,9 @@ ack against 2 605 [2 464–2 872]** in Chromium 141, paired ratio 0.985 [0.898�
 [3 369–3 771] against 3 488 [3 357–3 732]** in Firefox 157.0.1, 1.022 [0.958–1.080], slower in 7 of 10. A tie within
 the spread; 9 600/9 600 frames exact. The 4-core container is decode-bound here, so nothing past it is claimed.
 
-**The states are as few as the behaviour allows.** `generation` (the request) and `epoch` (the
-session) move on different events — a cancel keeps the session, a resume keeps the request (§Re-dial
-and re-issue) — so one counter would either drop a resumed request's frames or let a dead session's
-callbacks through. `resuming` is the whole resumption, re-dials and waits between them; `dialling`
+**The states are as few as the behaviour allows.** A downloader serves one request for its life, so the
+session's `epoch` is the only counter: it fences a dead session's callbacks, and a resume keeps the
+records (§Re-dial and re-issue). `resuming` is the whole resumption, re-dials and waits between them; `dialling`
 is one handshake, shared by whoever needs a session: a command that awaited only `dialling` dials
 beside a resumption sleeping between tries (a clause holds it). The record keeps four states, each
 read: `wire` is what a resume owes, `reading` a frame being read from the downloader's cache (owed to no session, so
@@ -751,11 +762,11 @@ restart` is not measured.
 
 ### The first fill
 
-**It rides with `start`**: `connect(url, hash, { fill })` puts the indices in the `start` message, so
-the downloader has them before it dials. Otherwise the page posts `fill` after `started`, and a main
+**It rides with `start`**: `connect(url, hash, { want })` puts the first want in the `start` message, so
+the downloader has it before it dials. Otherwise the page posts `want` after `started`, and a main
 thread inside a long boot task cannot post it until the task ends.
 
-Measured ([`../lab/fill-at-start/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/fill-at-start/README.md), 8 cores, 20 frames of ~51 KB,
+Measured with the `fill` command the want replaced, which rode `start` the same way ([`../lab/fill-at-start/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/fill-at-start/README.md), 8 cores, 20 frames of ~51 KB,
 decode off, one fresh page and session per variant, **12 rounds**, order reversed on odd rounds). Median
 [min … max] from `connect()`. Over a **50 ms round trip, the main thread held 300 ms from 25 ms in**
 — the worker alive and dialling, which is a viewer's ordering:
@@ -915,10 +926,9 @@ reaches and its split (draft 5), never `D_min`, which stays the link's (that ADR
 A tie means patterns 1–4 and 7 need nothing from the wire; a loss means ascending stretches go as runs, which an ask
 ends (G7).
 
-**G2, the want's generation (client-only, draft 1).** Today's generation moves only on `cancel`, which also ends the
-stream, fails the asks and clears the records (§Messages), and drops every frame that lands under an older one.
-Draft 1 wants less: drop at once every want not yet sent. A want that replaces the one before does that, and the
-port is ordered, so no counter is needed; the request's generation keeps its meaning. Its worth is G1's: with
+**G2, the want's generation (client-only, draft 1).** Draft 1 drops at once every want not yet sent. A want that
+replaces the one before does that, and the port is ordered, so no counter is needed (the request's generation went
+with `cancel`, §Messages). Its worth is G1's: with
 every ask already sent there is nothing unsent to drop.
 
 **G3, orphans (client-only, draft 3).** A frame on the wire when its want is replaced still arrives: the server
@@ -1070,19 +1080,18 @@ comparison a unit, moved, not added.
 Frames that were asked for are taken at once, fill frames at background priority, so a paint never
 waits behind a fill. The harness's consumer checks each frame against the fixture's `.sha256`.
 
-**Where a frame should go next** — the page out of the pixel path, the frame store in the paint worker, an OPFS cache
-behind it — is proposed in [`docs/client/design.md`](client/design.md); the page out of the pixel path is built as a
-variant, `?view=worker`, not timed and not the default (its §3, *Built*). There the consumer runs in the view worker,
-given the `port` the page linked to the downloader, and the page forwards its triggers to it.
+**Where a frame goes** — the page out of the pixel path, the frame store in the view worker, a cache of coded bytes
+in the downloader — is [`docs/client/design.md`](client/design.md)'s, built and the one view since 2026-12-02
+(*corrected 2026-12-06*: it read "a variant, not the default"). The consumer runs in the view worker, given the
+`port` the page linked to the downloader, and the page forwards its triggers to it.
 
-`DownloaderClient.connect(url, certHash, { onFrame, onError, fill, survival, … })` →
-`requestFrame(index)`, `fill(indices)`, `want(indices)`, `cancel()`, `stats()`, `close()`. Every delivered frame
-carries its `generation`; `cancel()` resolves once the downloader has ended the stream and dropped
-that request's work. A refused **fill** frame has no waiter, so it reaches the consumer through
-`onError({ frameIndex, reason, generation })`; a refused *asked* frame rejects its own promise. The
+`DownloaderClient.connect(url, certHash, { onFrame, onError, want, survival, … })` →
+`requestFrame(index)`, `want(indices, decodeFirst)`, `stats()`, `metrics()`, `close()`. A want replaces the one
+before; what is owed stays owed, and nothing is cancelled. A refused **wanted** frame has no waiter, so it reaches
+the consumer through `onError({ frameIndex, reason, lost })`; a refused *asked* frame rejects its own promise. The
 consumer keeps no timer: the downloader settles every ask. A downloader whose script does not load (a 404, a policy
 refusal, a syntax error) fires only its worker's `error`, which fails `connect` by name rather than leaving it waiting. `url` and `certHash` may be promises;
-the opening fill rides the session URL (§The opening ask). The page forwards the triggers a
+the opening want's first run rides the session URL (§The opening ask). The page forwards the triggers a
 worker cannot see — `visibilitychange`, `pageshow`, `freeze`, `resume` — as one message.
 
 ### Closing a client
@@ -1114,7 +1123,7 @@ the downloader against a stalling fake decoder so contention is forced; both are
 
 | capability | the harness's path | the downloader |
 | --- | --- | --- |
-| connect, single ask, fill; shared and per-frame stream modes | contract `workerSafe`, `cancellable`, `bothStreamModes`; server `stream_frames_range_arrives_in_order` (`a_batch_arrives_whole_and_in_ask_order` was removed with `request_frames`, `202644d`) | the same clauses plus `pushedFill`; `downloader.html` against the real server, byte-identical |
+| connect, single ask, fill; shared and per-frame stream modes | contract `workerSafe`, `cancellable`, `bothStreamModes`; server `stream_frames_range_arrives_whole_and_alone` (`a_batch_arrives_whole_and_in_ask_order` was removed with `request_frames`, `202644d`) | the same clauses plus `pushedFill`; `downloader.html` against the real server, byte-identical |
 | a fill cancelled mid-way, the session still serving | `cancellable`; server `end_stream_stops_a_fill_on_the_wire` | `cancellable`; dispatch `lateFramesOfACancelledRequestAreDropped`, `aLateDoneDoesNotDropTheNewRequestsFrame`, `cancelCompletesAndUnblocksTheNextFill` |
 | a closed session noticed at once, waiters failed; a live one's frame owed its full wait | `noticesClose` | the same — an in-flight ask is woken at once; an ask after the closure re-dials and is served |
 | refusals delivered, none lost | `refusals.html` headless against a real server (`run_wire.sh`), both clients | a refused ask arrives with the server's reason; a refused fill through `onError` — dispatch `aRefusedFillReachesTheConsumer` |
@@ -1357,9 +1366,10 @@ to one ask moves the median only when it crosses a 16.7 ms line.
 ## The viewer
 
 The product's page (queue row VIEWER), built on the downloader, the decoders, the frame check and the painter
-together ([`../client/README.md`](../client/README.md) §The viewer). It opens with the whole series as the opening
-fill and paints each frame as it arrives. Frames stay in memory on the page by default; in the view worker under
-`?view=worker` ([`docs/client/evidence/frame-store-owner.md`](client/evidence/frame-store-owner.md) §3, *Built*); the page stays the default by §7's run of 2026-10-30. Behind both, the downloader keeps each frame's coded bytes (since 2026-12-01, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11).
+together ([`../client/README.md`](../client/README.md) §The viewer). It opens with the first want as the opening
+fill and paints each frame as it arrives. Frames stay in memory in the view worker, the one view since 2026-12-02
+([`docs/client/evidence/frame-store-owner.md`](client/evidence/frame-store-owner.md) §3, *Built*), up to the 256 MiB
+memory window (*corrected 2026-12-06*: it read "on the page by default", true until the page view's removal). Behind it, the downloader keeps each frame's coded bytes (since 2026-12-01, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11).
 
 **The page check holds it** on the three series the DICOM-to-bundle ingest (queue row 89, INGEST) made from the lab's sets, each as HTJ2K and as AV1:
 `ct_nlst` (a windowed, signed CT, 76 frames), `us_liver` (an RGB cine, 70 frames, cine run) and `dbt12_ea1141`
@@ -1554,7 +1564,7 @@ Traced with `swallow`, which drops exactly the server's first flight
 ([`../lab/scripts/swallow_cells.sh`](../lab/scripts/swallow_cells.sh)): Chrome repeats its Initial from
 +300 ms and quinn answers none; quinn's own probe fires at +1.001 s carrying **only the ServerHello**,
 the Handshake flight follows a round trip later, and the SETTINGS are declared lost a round trip after
-that. [`../patches/quinn-proto-0.11.18-probe-every-space.patch`](../patches/quinn-proto-0.11.18-probe-every-space.patch)
+that. [`../patches/quinn-proto-0.11.19-probe-every-space.patch`](../patches/quinn-proto-0.11.19-probe-every-space.patch)
 (8 lines): a server's handshake probe probes every space with data in flight, so the Handshake flight
 rides it and a 1-RTT PING's ACK declares the SETTINGS lost a round trip sooner (RFC 9002 §6.2.4 bars
 none of it). On by default. Session ready with the first flight swallowed, medians, seven rounds:
@@ -1685,8 +1695,7 @@ A dial that fails is retried `tries` times `redialMs` apart while anything is ow
 frame is failed, once. On the new session the downloader issues exactly what the records still owe —
 the fill's remainder as a run, any outstanding ask again. Frames delivered, decoding or queued for a
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
-sits behind the records rather than behind a session-level retry. **The request's generation does not
-change** — a resume is the same request, and bumping it would drop frames inside a decoder; a session
+sits behind the records rather than behind a session-level retry. **A resume is the same request**: a session
 **epoch** private to the worker fences the dead session's callbacks, and the page learns only when each
 resume happened, as `stats().resumedAt`.
 
@@ -1697,6 +1706,23 @@ delivering spends one, as a refused dial does, and once they are spent what was 
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.
+
+**`dialMs` doubles with each dial it ends, up to 120 s, and is 5 s again once a session opens.** Chromium
+throttles WebTransport dials per page (frames and dedicated workers share one bucket, so the exact series'
+failures delay the view's dials too): "Tracks a single \"bucket\" of pending handshakes. For frames and
+dedicated workers there is one object per Page", and from a host's second failure on, each failed handshake
+counts as pending for five minutes (`base::Minutes(5)`), each new dial waiting `10 * (1 << (pending - 1))` ms
+times a random 0.5 to 1.5, at most 60 000 ms (`content/browser/webtransport/web_transport_throttle_context.cc`,
+Chromium main, read 2026-12-04). A fixed 5 s deadline therefore closes every dial once about ten have failed,
+before the browser lets it start, and a server back is not reached until the failures are five minutes old
+(*corrected 2026-12-05*: this said never; a review measured the parent back 7 s after a 300 s outage and not
+within 200 s after a 60 s one). *Measured* (headless Chromium 141, one
+container, loopback, a closed port, dials 1 s apart; `claude/work-ledger:docs/queue/LOSSLESS-BACK/`): the
+11th refused dial took 4.9 s; from the 12th each was still held at 5 s; with the server started on the port, 12
+more dials at 5 s all timed out, while one with no deadline opened after 18.5 s. The bound sits above the
+throttle's longest hold, 90 s. `aDialHeldBackPastItsDeadlineIsWaitedOut` holds it (three mutants caught), and
+`onlyATimedOutDialLengthensTheNextUpToItsCap` that a refused dial leaves the deadline and that it stops at 120 s
+(doubling on any error, a 40 ms and a 240 s cap caught).
 
 ### Recycling before the stall
 

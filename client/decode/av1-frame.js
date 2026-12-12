@@ -24,6 +24,7 @@ export function neutral(planes, width, height, mid) {
 export function begin(pic, payload) {
   const f = output(pic, payload);
   if (payload.rct) unrct(f, pic);
+  else if (!payload.split && f.components === 1 && !f.offset && !f.signed && f.out.BYTES_PER_ELEMENT === pic.planes[0].heap.BYTES_PER_ELEMENT) copyRows(f, pic);
   else place(f, pic, payload.split, !payload.split);
   return f;
 }
@@ -107,6 +108,21 @@ function place(f, pic, shift, last) {
       }
     }
   }
+}
+
+/** place() of an unsplit unsigned plane with no offset, as a native copy a row, then the range. */
+function copyRows(f, { width, height, planes: [{ heap, offset, stride }] }) {
+  const { out, range } = f;
+  for (let y = 0; y < height; y++) out.set(heap.subarray(offset + y * stride, offset + y * stride + width), y * width);
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < out.length; i++) {
+    const v = out[i];
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  range.min = Math.min(range.min, min);
+  range.max = Math.max(range.max, max);
 }
 
 /** JPEG 2000's reversible colour transform undone: planes Y, B − G + 256, R − G + 256 to R, G, B. docs/av1/payload-format.md §Representation at ingest */

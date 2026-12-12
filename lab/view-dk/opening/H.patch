@@ -1,0 +1,20 @@
+diff --git a/client/viewer/index.html b/client/viewer/index.html
+index 20a14c587..24d991a57 100644
+--- a/client/viewer/index.html
++++ b/client/viewer/index.html
+@@ -5,6 +5,7 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <link rel="icon" href="data:,">
+ <title>wt-pacs viewer</title>
++<script src="/client/viewer/head.js"></script>
+ <link rel="modulepreload" href="/client/viewer/viewer.js">
+ <link rel="preload" href="/client/decode/wasm/build/manifest.sha256" as="fetch" crossorigin>
+ <link rel="modulepreload" href="/client/viewer/fullscreen.js">
+@@ -23,7 +24,6 @@
+ <link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>
+ <link rel="preload" href="/client/decode/decoder.js" as="script" crossorigin>
+ <link rel="preload" href="/client/paint/paint-worker.js" as="script" crossorigin>
+-<script src="/client/viewer/head.js"></script>
+ <style>
+   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+   /* The screen's cut-out and home bar, under `viewport-fit=cover`; `--bar` is the folded bar's height (viewer.js), `--base` the bar's top. */

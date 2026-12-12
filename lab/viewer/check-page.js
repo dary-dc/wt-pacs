@@ -1,9 +1,9 @@
 /** The page check's in-page half: the protocol where the controller is, the cine, the readbacks, and what reached the page. client/viewer/check.mjs */
 
-/** The metrics panel once a poll after the fill has a bandwidth, or as it stands after 3 s. */
+/** The metrics panel once a poll after the fill can say the network's speed, or as it stands after 3 s. */
 async function metricsShown() {
   const panel = document.getElementById("metrics");
-  for (let t0 = performance.now(); performance.now() - t0 < 3000 && !/\d Mbit/.test(panel.textContent);) await new Promise((r) => setTimeout(r, 50));
+  for (let t0 = performance.now(); performance.now() - t0 < 3000 && !/network: (idle|\d)/.test(panel.textContent);) await new Promise((r) => setTimeout(r, 50));
   return panel.textContent;
 }
 

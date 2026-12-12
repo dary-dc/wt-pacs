@@ -44,12 +44,6 @@ def main() -> int:
         default=None,
         help="default: both, or ts with --telemetry (the only variant it records)",
     )
-    parser.add_argument(
-        "--stream-mode",
-        choices=("shared", "per-frame"),
-        default="per-frame",
-        help="series-server --stream-mode",
-    )
     parser.add_argument("--keep", action="store_true", help="leave servers running")
     parser.add_argument(
         "--telemetry",
@@ -172,8 +166,6 @@ def main() -> int:
                 str(cert),
                 "--key-pem",
                 str(key),
-                "--stream-mode",
-                args.stream_mode,
             ]
             proc = subprocess.Popen(
                 cmd,
@@ -322,7 +314,7 @@ def main() -> int:
                     shape = "shaped50" if remote_wt else "local"
                     run_dir = (
                         meas_root
-                        / f"{stamp}-{series_slug}-{label}-{args.stream_mode}-{args.cell}-d{args.depth}-{shape}-r{rep}"
+                        / f"{stamp}-{series_slug}-{label}-per-frame-{args.cell}-d{args.depth}-{shape}-r{rep}"
                     )
                     run_dir.mkdir(parents=True, exist_ok=True)
                     server_report = run_dir / "telemetry-server.json"
@@ -346,7 +338,7 @@ def main() -> int:
                     q.append("telemetry=1")
                     q.append("autorun=1")
                     q.append(f"cell={args.cell}")
-                    q.append(f"stream_mode={args.stream_mode}")
+                    q.append(f"stream_mode=per-frame")
                     q.append(f"d={args.depth}")
                     if args.n is not None:
                         q.append(f"n={args.n}")
@@ -406,7 +398,7 @@ def main() -> int:
                     # across a cell, stream mode, depth, or tree by filename alone.
                     manifest = {
                         "variant": label,
-                        "stream_mode": args.stream_mode,
+                        "stream_mode": "per-frame",
                         "cell": args.cell,
                         "depth": args.depth,
                         "n": args.n,

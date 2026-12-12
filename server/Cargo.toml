@@ -12,6 +12,10 @@ path = "src/lib.rs"
 name = "series-server"
 path = "src/main.rs"
 
+[[bin]]
+name = "series-probe"
+path = "src/bin/series-probe.rs"
+
 [features]
 default = ["uring"]
 # Lab only: per-frame rows, path samples and the controller trace, from lab/server-telemetry. docs/adr/telemetry-server-pipeline.md.

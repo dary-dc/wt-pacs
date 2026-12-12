@@ -32,7 +32,7 @@ pin = hashlib.sha256(subprocess.check_output(["openssl", "x509", "-in", str(cert
 (ROOT / "client/dev-transport.json").write_text(json.dumps({"wt_url": f"https://127.0.0.1:{page_port}/", "cert_sha256": pin}) + "\n")
 
 env = dict(os.environ, NO_COLOR="1", RUST_LOG="series_server=error")  # a WARN per refusal would be the measurement
-srv = subprocess.Popen([bin_, "--port", str(wt_port), "--series", fixture, "--stream-mode", "shared", "--bind", "127.0.0.1",
+srv = subprocess.Popen([bin_, "--port", str(wt_port), "--series", fixture, "--bind", "127.0.0.1",
                         "--cert-pem", str(cert), "--key-pem", str(ROOT / "server/dev-cert/key.pem"), *extra],
                        cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 frames = None
@@ -55,7 +55,7 @@ try:
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
-            url = f"http://127.0.0.1:{HTTP}/harness/cell.html?autorun=1&cell={cell}&stream_mode=shared&{ask}&n={n}&frames={frames}"
+            url = f"http://127.0.0.1:{HTTP}/harness/cell.html?autorun=1&cell={cell}&stream_mode=per-frame&{ask}&n={n}&frames={frames}"
             page.goto(url, wait_until="networkidle", timeout=30_000)
             page.wait_for_function("() => globalThis.__wtpacsDone === true || globalThis.__wtpacsError != null", timeout=120_000)
             err = page.evaluate("() => globalThis.__wtpacsError ?? null")

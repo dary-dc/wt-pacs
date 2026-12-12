@@ -17,14 +17,14 @@ export class TransportSession extends FrameSession {
     super({ ...options, readMin: undefined });
   }
 
-  /** The server's TCP listener shares its QUIC port's number, so `https://h:p/` dials `wss://h:p/`. */
+  /** `options.wsUrl`, else the server's own TCP listener, on its QUIC port's number: `https://h:p/` dials `wss://h:p/`. */
   static async connect(
     url: string,
     _certSha256: string,
     options: ConnectOptions = {},
   ): Promise<TransportSession> {
     // A WebSocket cannot pin a certificate by hash: the browser's own trust decides.
-    const wsUrl = url.replace(/^https:/, "wss:");
+    const wsUrl = options.wsUrl ?? url.replace(/^https:/, "wss:");
     const fill = options.fill;
     const socket = new WebSocket(fill ? openingAskUrl(wsUrl, fill) : wsUrl);
     socket.binaryType = "arraybuffer";

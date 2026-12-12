@@ -37,7 +37,7 @@ function askAgain() {
     for (let i = 0; i < FILL; i++) if (!have.has(i)) missing.push(i);
     if (missing.length) {
       log(`re-asking for ${missing.length} frames`);
-      client.fill(missing);
+      client.want(missing);
     }
   }, 0);
 }
@@ -62,6 +62,7 @@ async function finish() {
 
 const cfg = await (await fetch("/wt/dev-transport.json")).json();
 client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+  port: new Worker("/client/transport/downloader.js", { type: "module" }),
   decode: false,
   decoders: 0,
   survival: SURVIVAL[variant],
@@ -91,5 +92,5 @@ if (ASKS) {
 } else {
   log(`variant ${variant}, filling ${FILL} frames`);
   issuedAt = at();
-  client.fill([...Array(FILL).keys()]);
+  client.want([...Array(FILL).keys()]);
 }

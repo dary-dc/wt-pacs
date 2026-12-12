@@ -19,6 +19,8 @@ export type ConnectOptions = {
   /** Bytes: read each frame straight into its wire buffer, a read resolving at no fewer than this
    *  many (BYOB `{min}`); unset, the default reader. WebTransport only. docs/CLIENTS.md §Reading a frame whole */
   readMin?: number;
+  /** The transport file's `ws_url`: where the WebSocket is when not on the QUIC URL's host and port. WebSocket only. */
+  wsUrl?: string;
 };
 
 export type OpeningFill = {

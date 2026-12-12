@@ -125,10 +125,10 @@ const line = lines[0] ?? "{}";
 const outer = JSON.parse(line);
 const report = JSON.parse(outer.report ?? "null");
 say(Object.keys(outer).join() === "at,report" && /^\d{4}-\d\d-\d\dT/.test(outer.at), `the line is its time and the report: ${Object.keys(outer)}`);
-say(report?.schema === 1 && report.sent === 1 && report.series.frames === N && report.frames.received === N && report.frames.exact === N,
+say(report?.schema === 2 && report.sent === 1 && report.series.frames === N && report.frames.received === N && report.frames.exact === N,
   `the report counts the visit: ${JSON.stringify(report?.frames)}`);
-say(Number.isInteger(report?.firstPictureMs) && Number.isInteger(report?.fillMs) && report.view?.held === N && report.device?.engine === "chromium",
-  `times, the view's counts and the device: first ${report?.firstPictureMs} ms, fill ${report?.fillMs} ms, view ${JSON.stringify(report?.view)}`);
+say(Number.isInteger(report?.firstPictureMs) && report.firstExactMs === report.firstPictureMs && Number.isInteger(report?.fillMs) && report.view?.held === N && report.device?.engine === "chromium",
+  `times, the view's counts and the device: first ${report?.firstPictureMs} ms, first exact ${report?.firstExactMs} ms, fill ${report?.fillMs} ms, view ${JSON.stringify(report?.view)}`);
 for (const secret of ["127.0.0.1", "grey", hash, wt, "HeadlessChrome", "SwiftShader"]) say(!line.includes(secret), `the line holds no ${secret.slice(0, 24)}`);
 console.log(`a report's line: ${line.length} bytes`);
 
@@ -137,7 +137,7 @@ say(!(await visible(tab, "#ask")) && (await tab.locator("#sending input").isChec
 const [file] = await Promise.all([tab.waitForEvent("download"), tab.click("#report")]);
 const saved = readFileSync(await file.path(), "utf8");
 const mine = JSON.parse(saved);
-say(mine.schema === 1 && mine.view?.held === N && saved.includes('\n  "series"'), `the button saves the visit's report, indented: ${file.suggestedFilename()}`);
+say(mine.schema === 2 && mine.view?.held === N && saved.includes('\n  "series"'), `the button saves the visit's report, indented: ${file.suggestedFilename()}`);
 await tab.locator("#sending input").uncheck();
 await leave(tab, 2);
 say(log().length === 1, `turned off, nothing more is sent: ${log().length} lines`);
@@ -151,7 +151,7 @@ const post = (body, { origin, from = "127.0.0.1" } = {}) => new Promise((resolve
   r.on("error", reject);
   r.end(body);
 });
-const aReport = (filler) => `{"schema":1,"a":"${filler}"}`;
+const aReport = (filler, schema = 2) => `{"schema":${schema},"a":"${filler}"}`;
 say((await post("x".repeat(4 * 1024 + 1))) === 413, "a body over 4 KiB is refused");
 say(log().length === 1, "and not kept");
 say((await post(aReport("\u0001".repeat(10)), { origin: "https://elsewhere.example" })) === 403 && log().length === 1,
@@ -161,14 +161,16 @@ say((await post(aReport("\x01".repeat(4000)))) === 204 && log().length === 1, "a
 say((await post("not a report")) === 204 && log().length === 1, "a body that is not a report is not kept");
 say((await post(aReport('\\"}\\n{\\"forged\\":true'), { origin: PAGE.slice(0, -1) })) === 204 && log().length === 2
   && JSON.parse(JSON.parse(log()[1]).report).a.includes('"forged"'), "a report from the page's own origin with quotes and backslashes stays one line, escaped");
-const worst = `{"schema":1,${'"'.repeat(4 * 1024 - 13)}}`;
+const worst = `{"schema":2,${'"'.repeat(4 * 1024 - 13)}}`;
 say((await post(worst)) === 204 && log().length === 3, "the largest report the receiver keeps is kept");
 const widest = log()[2].length + 1;
 say(widest <= 2 * 4 * 1024 + 64, `and its line is at most twice the cap: ${widest} bytes`);
 say((await fetch(`${PAGE}visit-report`)).status === 204 && log().length === 3, "a GET offers and keeps nothing");
+say((await post(aReport("x", 3), { from: "127.0.0.200" })) === 204 && log().length === 3, "a schema the page never wrote is not kept");
+say((await post(aReport("x", 1), { from: "127.0.0.201" })) === 204 && log().length === 4, "a schema 1 report, from a page loaded before the step, is kept");
 const statuses = await Promise.all(Array.from({ length: 40 }, () => post(aReport("x"))));
 const kept = statuses.filter((s) => s === 204).length;
-say(kept <= 6 && log().length === 3 + kept, `a burst from one address is cut: ${kept} of 40 kept`);
+say(kept <= 6 && log().length === 4 + kept, `a burst from one address is cut: ${kept} of 40 kept`);
 const before = log().length;
 const many = await Promise.all(Array.from({ length: 120 }, (_, i) => post(aReport("y"), { from: `127.0.0.${2 + (i % 60)}` })));
 const keptMany = log().length - before;

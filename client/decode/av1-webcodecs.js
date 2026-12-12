@@ -8,11 +8,14 @@ import { codecString, continues, sequence } from "./av1-payload.js";
 import { PROBES } from "./av1-probe.js";
 
 let groupLength = 1;
+/** The lab's arm of protocol C (us-element.md §7.4): the product asks for software. */
+let acceleration = "prefer-software";
 const streams = {};
 const probed = {};
 
 export async function init(d) {
   groupLength = d.groupLength ?? 1;
+  acceleration = d.acceleration ?? "prefer-software";
 }
 
 /** Whether a tiny unit of `layout` comes back with the samples it was coded from, once per worker. */
@@ -82,7 +85,7 @@ function decoder(length) {
     if (!seq) throw new Error("keyframe without a sequence header");
     const c = codecString(seq);
     if (c === codec) return;
-    vd.configure({ codec: c, hardwareAcceleration: "prefer-software", optimizeForLatency: true });
+    vd.configure({ codec: c, hardwareAcceleration: acceleration, optimizeForLatency: true });
     codec = c;
   };
   /** The unit to the decoder, and its frame once out. */
@@ -130,7 +133,7 @@ function decoder(length) {
           frame = await send(bytes, unit);
           if (!(await before) && !unit.key) continues(null, unit);
           if (mid) {
-            last = { gen: unit.gen, index: unit.index };
+            last = { index: unit.index };
             free();
             out?.();
             // The next unit's send is queued behind this frame's read unless the read waits a task for it.
@@ -143,7 +146,7 @@ function decoder(length) {
           }
           return pic;
         } catch (err) {
-          if (last && last.gen === unit.gen && last.index === unit.index) last = null;
+          if (last && last.index === unit.index) last = null;
           if (vd.state === "closed") open();
           const why = err?.message ?? String(err);
           throw new Error(why.startsWith("undecodable:") ? why : `undecodable: ${why}`);

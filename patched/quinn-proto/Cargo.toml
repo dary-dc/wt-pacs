@@ -1,5 +1,5 @@
-# crates.io quinn-proto 0.11.18's manifest without dev-dependencies and metadata; the source is
-# that crate with patches/quinn-proto-0.11.18-probe-every-space.patch (docs/ARCHITECTURE.md
+# crates.io quinn-proto 0.11.19's manifest without dev-dependencies and metadata; the source is
+# that crate with patches/quinn-proto-0.11.19-probe-every-space.patch (docs/ARCHITECTURE.md
 # §What early SETTINGS cost) and -reply-repeated-initial.patch, off by default (docs/transport/
 # transport-conclusions.md §3, Answering a repeated Initial)
 
@@ -7,7 +7,7 @@
 edition = "2021"
 rust-version = "1.85"
 name = "quinn-proto"
-version = "0.11.18"
+version = "0.11.19"
 build = "build.rs"
 autolib = false
 autobins = false

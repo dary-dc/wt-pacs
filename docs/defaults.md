@@ -29,21 +29,21 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--port` | 4433 (UDP; TCP too with `--websocket`) | `server/src/transport/server.rs:36` | chosen by no measurement; **harmless**: the client reads the server's URL from the transport file and the deploy publishes the port it maps, so the number is a convention, not a tuning | none |
 | `--bind` | `[::]` dual-stack, else `0.0.0.0` | `server.rs:54`, fallback `:253–256` | chosen by no measurement; **code**: every address of the host, IPv6 and IPv4, so the default serves whatever the host has; exposure is narrowed by the deploy's `PUBLISH_ADDR`, not here | none |
 | `--cert-pem`, `--key-pem` | `server/dev-cert/{cert,key}.pem`, relative to the working directory | `server.rs:44`, `:46` | the dev certificate; the container always passes its own (`deploy/server-start.sh:31–32`) | none |
-| `--stream-mode` | `shared` | `server.rs:49` | `docs/adr/stream-shape.md` §Decision: "**One shared uni stream per session is the default** (`--stream-mode shared`)." | measured |
 | `--opening-ask` | on | `server.rs:58` | `docs/ARCHITECTURE.md` §The opening ask: "**On by default** since 2026-10-02 (a measured win with no cell against it)" | measured |
 | `--websocket` | off | `server.rs:61` | `docs/WIRE.md` §The WebSocket mapping: "Off by default"; **harmless**: QUIC is the product's link and "one process serves both", so off only leaves the TCP port closed until a deploy asks for it; no measurement chose off | none |
-| `--congestion` | `cubic-restart` | `server/src/transport/tuning.rs:17–18` | `docs/transport/transport-conclusions.md` §3 *The restart sized*: "**The restart keeps its whole win under loss and costs nothing without a blink**"; `bbr` stays an option, real links later (the owner, 2026-12-01, `claude/work-ledger:docs/queue-2026-11-30.md` Amendment 2) | measured |
+| `--congestion` | `bbr` | `server/src/transport/tuning.rs:15–17` | `docs/adr/stream-shape.md` §Adopted: ranked streams under `bbr` cost in none of 30 readings on the five relay forms and help in 18; `cubic-restart`, the default from 2026-10-02 (`docs/transport/transport-conclusions.md` §3 *After a blink*), stays a flag | measured |
 | `--send-window-bytes` | quinn's default | `tuning.rs:60–61` | `transport-conclusions.md` §3 *Flow-control windows*: "Windows stay at quinn's defaults." | measured |
 | stream receive windows | quinn's default (not set in `server/`) | — | `docs/adr/transport-quic-stream-receive-window-defaults.md`: "**Ship and measure with quinn / wtransport stack defaults for stream flow control.**" | measured |
 | `--max-idle-timeout-ms` | quinn's default (30 s by the ADR; quinn's source not read) | `tuning.rs:63–64` | `docs/adr/transport-idle-sessions.md` (proposed): "The current default is the library's 30 s, which is below the browser's own and leaves no margin." It proposes 60 s, not accepted | none |
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
 | `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for this release, the link work later (Amendment 2) | owner |
 | `--initial-rtt-ms` | quinn's 333 ms | `tuning.rs:77–78` | `transport-conclusions.md` §3 *The first timeout, at 1 % loss*: "**Not changed**: the right number is the target's round trip, which this rig cannot stand in for" | none |
+| `--max-sessions` | 1024 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold, not measured on one | none |
+| `--max-sessions-per-address` | 64 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: room for the pages of many readers behind one NAT; one page holds one session a series; not measured | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--reply-repeated-initial`, `--stream-mode per-frame-asks-first`, `--advise-tile-names`, `--fill-resumes-after-asks`,
-`--ask-stream-priority`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
+`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
 
 ## Server: environment, build and constants
 
@@ -61,7 +61,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `SILENCE_RTTS` (the restart) | 4 round trips | `server/src/transport/restart.rs:15` | the code's reason, two probe timeouts at quinn's RTT variance; the controller is measured, this threshold was not swept | theory |
 | `bbr-bound`'s constants (opt-in) | loss 0.02, β 0.7, headroom 0.85, 10 rounds, 4 packets | `server/src/transport/loss_bound.rs:12–19` | BBRv3's values (`transport-conclusions.md` §1) | theory |
 | shutdown drain | 250 ms | `server.rs:132` | `deploy/README.md`: "the bound stays at 250 ms" (row 270, 500 → 250) | measured |
-| per-frame finish grace | 2 s | `server/src/transport/link.rs:137` | stated in `docs/WIRE.md`; **code**: only `--stream-mode per-frame` (not the default) waits for its streams' acks at a session's end, and the bound keeps a dead peer from holding the task; **untested** | none |
+| per-frame finish grace | 2 s | `server/src/transport/link.rs`, `finish` | stated in `docs/WIRE.md`; **code**: a session waits for its frames' streams' acks at its end, and the bound keeps a dead peer from holding the task; **untested** | none |
 | connection migration | on | `server.rs:262` | `ARCHITECTURE.md`: "at 40 ms the session survived **16 of 16**" | measured |
 | WebSocket chunk | 64 KiB a message | `server/src/transport/websocket.rs:34` | `WIRE.md`: "the grain at which a browser, which hands a message over only whole, sees a frame's bytes move" | theory |
 | WebSocket handshake bound | 10 s | `websocket.rs:37` | no document; **code**: "a peer silent past this holds a task and a descriptor for nothing"; applies only with `--websocket`, off by default (`transport/server.rs:61–62`, `:84`); **untested**: 10 s against a slow link's TLS handshake | none |
@@ -149,7 +149,7 @@ slowest's bytes").
 | codec when the metadata names none | HTJ2K | `lib.rs:474` | **code**: the client's rule too (`client/transport/consumer.js`: "absent is HTJ2K", `docs/av1/adr-unit.md` §1), so a bundle without `codec` reads the same on both sides | none |
 | frame alignment | none, frames back to back | `common/series-bundle/src/writer.rs:51–56` | `docs/disk-layout/README.md`: "nothing pads a frame to a sector or a page" | none |
 | writer buffer | 8 KiB | `writer.rs:37` | `disk-layout/README.md`: "(b) is a tie. `pack-series` keeps its 8 KiB `BufWriter`." | measured (a tie) |
-| `pack-series`'s writer: `fsync` | none | `writer.rs:32–35` | `disk-layout/README.md`: "There is still no `fsync`"; **untested**: it stands only because nothing tested it; a crash mid-pack leaves only a `.partial`, but "a power loss after the pack can leave the full length with blocks never written, which nothing detects"; the receiver, the product's path into the serving tree, does `fsync` (next row) | none |
+| `pack-series`'s writer: `fsync` | the file before the rename, the directory after it | `common/series-bundle/src/writer.rs`, `finish` | `disk-layout/README.md` §The writer: as the receiver (next row), since 2026-12-06; *corrected in place: it read none, "untested"*; the cost measured on `dbts_b1`, +82 ms median on 107 MB, one cloud VM; that it survives a power cut is not testable here | theory |
 | the receiver: `fsync` | every staged file, and each directory a rename changes | `ingest/receiver/src/disk.rs:9–13`, `:36–42`; `package.rs:453–454`; `lib.rs:382–398` | `pacs-receiver.md` §0, *durability*: "`fsync` of every staged file and of each directory a rename changes; "stored" only after" (Decided 10-25); its limit, §8: "**Not testable here, and so not claimed:** that the `fsync`s make a placement survive a power cut" | theory |
 
 The receiver has no port or AE title: it takes two directories (`ingest/receiver/src/main.rs:8`).
@@ -160,11 +160,10 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | --- | --- | --- | --- | --- |
 | `?view` | removed 2026-12-02: the view worker is the one view; `?view=` anything but `worker` refused by name | `client/viewer/viewer.js:29` | `docs/lines/client.md` §One view; round 2's read, row VIEW-DECISION | measured |
 | `?client` | the transport file's `client`, else `ts` (`wasm` and `ws` allowed; anything else refused) | `client/viewer/head.js:34–35` | the owner, 2026-12-01 (queue of 11-30, Amendment 2): the WebSocket "selectable from the URL for comparison, off by default" | owner |
-| `?fill` | on; only `0` turns it off (refused with `?window=v0`, `viewer.js:32`) | `viewer.js:87` | DEFAULTS-FIND item 8: "an asking pattern of the product", not a lever; no measurement | none |
+| `?preset` | the device's *Data usage* choice, else `window`; `on-demand`, `read-ahead`, `whole-series` allowed, anything else refused; `?fill=0` and `?window=v0` its aliases, two at once refused; a keep part refused under `?delivery=level` | `client/view/presets.js`; `viewer.js` `dialChecked`, `delivered` | the owner, 2026-12-11 (VIEW-DK-BUILD): four presets, the default the window; `?fill` was DEFAULTS-FIND item 8's "an asking pattern of the product", not a lever; read-ahead's swap refused by WINDOW-V0-SWAP's rule, a far jump ×3.51 later on LTE (`client/evidence/ask-model.md` §12.14) | owner |
 | `?overlay` | off; only `1` turns it on | `viewer.js:147` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | `?series` | absent: the host's one series (`/series/metadata`); `?series=<id>` opens one of several, an id of letters, digits, `_` and `-`, else refused; with several configured, `/` is their list | `client/viewer/head.js:7–11`; `viewer.js:21`; `deploy/nginx/wt-pacs.conf.template:47–51` | the owner, 2026-12-03 (queue of 11-30, Amendment 7): a host of several series opens on its list | owner |
 | `?delivery` | `view` (`exact` and `level` allowed, anything else refused); `level` falls back to `exact` where the frame shrinks by under 2 onto the canvas | `viewer.js:44`, `:68`; `client/viewer/pair.js:41`, `:44–51` | the owner, 2026-12-01 (Amendments 2 and 3): the AV1 view first stays the default until a measurement says otherwise; PREVIEW-RUN times the three | owner |
-| `?window` | today's window; `v0` keeps ahead, off, refused with `?fill=0` and under `?delivery=level` | `viewer.js:31–32`, `:69` | WINDOW-V0-SWAP: its pre-registered rule refused the swap, a far jump ×3.51 later on LTE (`client/evidence/ask-model.md` §12.14) | measured |
 | `?metrics` | off; `1` shows the live panel, read every 1 000 ms | `viewer.js:219`, `:222` | the owner, 2026-11-30 (Amendment 1): live metrics for the demo, beside the report; **harmless**: a display | owner |
 | exact re-ask | one re-ask of a lost exact ask, after 1 000 ms | `client/view/controller.js:9` | PR 463 (PR 378's port), the owner's yes of Amendment 1; 1 000 ms **untested** | owner |
 | cache in memory | 256 MiB where OPFS refuses | `client/transport/cache.js:5` | **derived**: the decoded window's 256 MiB (`VIEW_MEMORY`) | none |
@@ -206,16 +205,16 @@ phone. The decoder count's phone value waits on cell 1 on a second phone (`docs/
 stays derived until a second phone runs cell 1"); the view was chosen on one phone and one laptop: round 2
 (2026-12-01) picked the view worker for both (`claude/phone-run-2:docs/phone-rows/round-2.md`), the one view by
 decision (built by PR 466). `?fill`: the owner, 2026-12-01, a small series fills whole and a large one uses the
-scroll window, whose v0 is built behind `?window=v0`, off, its swap refused (`client/evidence/ask-model.md` §12).
+scroll window, whose v0 is built as the read-ahead preset (`?window=v0`), off by default, its swap refused (`client/evidence/ask-model.md` §12).
 
 ## What this table finds
 
-**Counts** (126 rows, by the kind column's first word; six client rows added 2026-12-03): 48 `none`, 45 `measured`
-(42 plain, 3 measured and not adopted), 21 `theory`, 9 `owner`, 3 `—`. Every `none` row says why its value stands, in its source's words or by the key's labels; none is left without a reason. The
+**Counts** (126 rows, by the kind column's first word; six client rows added 2026-12-03; `pack-series`'s `fsync` moved from
+`none` to `theory` 2026-12-06): 47 `none`, 45 `measured` (42 plain, 3 measured and not adopted), 22 `theory`, 9 `owner`, 3 `—`. Every `none` row says why its value stands, in its source's words or by the key's labels; none is left without a reason. The
 ones that stand only because nothing measured them (**untested**) are the owner's list for the next queue: `ASKS_AHEAD`,
 the per-frame grace, the WebSocket handshake bound, the healthchecks, the colour transform, the receiver's group cap,
 the zoom and drag steps, `redialMs` and `tries`, the close deadline, `MAX_FRAME_LEN`, `POOL_CAP`, `ATTEMPTS`, `perDecoder`'s
-2, the WebCodecs stall on a phone, `pack-series`'s missing `fsync`.
+2, the WebCodecs stall on a phone (`pack-series`'s missing `fsync` was on this list until 2026-12-06, when it was added).
 
 **Open.** The `none` rows are condition 3's work. Those a page or record already owns: G 8 (`ingest-optimal-quality`
 §7), Q 8 (`visually-lossless` item 5), the view's 256 MiB (`view-target`; phase 2's per-device size), the decoder

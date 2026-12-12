@@ -1,0 +1,13 @@
+diff --git a/client/viewer/viewer.js b/client/viewer/viewer.js
+index 2c3c2a687..dc8d64d54 100644
+--- a/client/viewer/viewer.js
++++ b/client/viewer/viewer.js
+@@ -257,7 +257,7 @@ function refuse(why, hooks) {
+ function dialChecked(transport) {
+   // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
+   if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
+-  return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
++  return { preset: presetOf(q, null), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
+ }
+ /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
+ async function dialEarly({ url, meta: m }) {

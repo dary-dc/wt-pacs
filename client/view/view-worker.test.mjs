@@ -20,7 +20,7 @@ async function call(kind) {
   return posted.find((m) => m.kind === "reply" && m.id === asked).value;
 }
 
-send({ kind: "start", canvas: {}, meta: { frameCount: 4 }, fillMode: true, size: { width: 1, height: 1, dpr: 1 } });
+send({ kind: "start", canvas: {}, meta: { frameCount: 4 }, decode: Infinity, size: { width: 1, height: 1, dpr: 1 } });
 import { now } from "./clock.js";
 /** Each cine step to a frame no downloader can send is said as that frame's failure: the steps taken so far. */
 const steps = () => posted.filter((m) => m.type === "failed" && m.scope === "frame").length;

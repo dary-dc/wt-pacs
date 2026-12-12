@@ -22,7 +22,7 @@
      /// The initial value to be used as the maximum UDP payload size before running MTU discovery
      /// (see [`TransportConfig::mtu_discovery_config`]).
      ///
-@@ -381,6 +389,7 @@
+@@ -382,6 +390,7 @@
              packet_threshold: 3,
              time_threshold: 9.0 / 8.0,
              initial_rtt: Duration::from_millis(333), // per spec, intentionally distinct from EXPECTED_RTT
@@ -30,7 +30,7 @@
              initial_mtu: INITIAL_MTU,
              min_mtu: INITIAL_MTU,
              mtu_discovery_config: Some(MtuDiscoveryConfig::default()),
-@@ -418,6 +427,7 @@
+@@ -419,6 +428,7 @@
              packet_threshold,
              time_threshold,
              initial_rtt,
@@ -38,7 +38,7 @@
              initial_mtu,
              min_mtu,
              mtu_discovery_config,
-@@ -447,6 +457,7 @@
+@@ -448,6 +458,7 @@
              .field("packet_threshold", packet_threshold)
              .field("time_threshold", time_threshold)
              .field("initial_rtt", initial_rtt)
@@ -64,7 +64,7 @@
  
              app_limited: false,
              receiving_ecn: false,
-@@ -2707,6 +2709,7 @@
+@@ -2704,6 +2706,7 @@
          debug_assert_ne!(packet.header.space(), SpaceId::Data);
          let payload_len = packet.payload.len();
          let mut ack_eliciting = false;
@@ -72,7 +72,7 @@
          for result in frame::Iter::new(packet.payload.freeze())? {
              let frame = result?;
              let span = match frame {
-@@ -2723,6 +2726,8 @@
+@@ -2720,6 +2723,8 @@
              match frame {
                  Frame::Padding | Frame::Ping => {}
                  Frame::Crypto(frame) => {
@@ -81,7 +81,7 @@
                      self.read_crypto(packet.header.space(), &frame, payload_len)?;
                  }
                  Frame::Ack(ack) => {
-@@ -2748,11 +2753,33 @@
+@@ -2745,11 +2750,33 @@
                  .pending_acks
                  .set_immediate_ack_required();
          }

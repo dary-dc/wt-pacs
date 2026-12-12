@@ -18,6 +18,7 @@ mutate "consumer: ended answers nothing waiting" $C 'for (const answer of this.#
 V=client/view/controller.js; VT=client/view/controller.test.mjs
 mutate "controller: arrivals dropped" $V "paintMs: mean(this.#times.paint), link, arrivals," "paintMs: mean(this.#times.paint), link," $VT
 S=client/viewer/screen.js; ST=client/viewer/screen.test.mjs
-mutate "screen: kept ahead not shown" $S '${m.cached.ahead} of them kept ahead' '0 of them kept ahead' $ST
+mutate "screen: kept ahead not in the cached" $S 'cached ${m.cached.ahead + m.cached.decoded}' 'cached ${m.cached.decoded}' $ST
+mutate "controller: behind counted ahead" $V 'decodedBehind: inARow(-step)' 'decodedBehind: inARow(step)' $VT
 mutate "screen: no x8" $S '(8 * (bytes(m) - bytes(before)))' '((bytes(m) - bytes(before)))' $ST
 mutate "screen: ended poll's null arrivals read as 0" $S 'const bytes = (p) => p?.arrivals?.bytes;' 'const bytes = (p) => p?.arrivals?.bytes ?? 0;' $ST

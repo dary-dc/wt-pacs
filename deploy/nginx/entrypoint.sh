@@ -1,7 +1,7 @@
 #!/bin/sh
-# Substitute only SERIES, EXACT_SERIES, TLS_LISTEN, WT_ORIGINS and VISIT_REPORT, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
+# Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET and MEDIA_SRC, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
-: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}"
+: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}" "${WS_UPSTREAM:=}"
 # The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
 origin() { printf '%s' "$1" | sed -E 's#^https://([^/]+).*#https://\1 wss://\1#'; }
 WT_ORIGINS=$(origin "$WT_URL")
@@ -12,8 +12,10 @@ if [ -n "$EXACT_SERIES" ]; then
     || { echo "/studies/$SERIES.metadata.json names no exactSeries \"$EXACT_SERIES\"" >&2; exit 1; }
   WT_ORIGINS="$WT_ORIGINS $(origin "$EXACT_WT_URL")"
 fi
-TLS_LISTEN=""
+HTTP_LISTEN=8765 TLS_LISTEN=""
 if [ -f /tls/cert.pem ] && [ -f /tls/key.pem ]; then
+  # With 443 served, plain HTTP answers inside the container alone: the healthcheck and the visit report's hop.
+  HTTP_LISTEN=127.0.0.1:8765
   TLS_LISTEN="listen 443 ssl; http2 on; ssl_certificate /tls/cert.pem; ssl_certificate_key /tls/key.pem;"
 fi
 # VISIT_REPORTS=1 keeps the reports users chose to send in /reports/visits.log: deploy/README.md §Visit reports.
@@ -21,6 +23,16 @@ VISIT_REPORT=""
 if [ "${VISIT_REPORTS:-}" = 1 ]; then
   VISIT_REPORT=$(cat /etc/nginx/templates/visit-report.conf)
 fi
-export SERIES EXACT_SERIES TLS_LISTEN WT_ORIGINS VISIT_REPORT
-envsubst '${SERIES} ${EXACT_SERIES} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
+# WS_UPSTREAM, the server's WebSocket listener as host:port, is tunnelled to from `/id/`: deploy/README.md §The WebSocket on 443.
+WEBSOCKET=""
+if [ -n "$WS_UPSTREAM" ]; then
+  printf '%s' "$WS_UPSTREAM" | grep -Eqx '[A-Za-z0-9.-]+:[0-9]{1,5}' || { echo "WS_UPSTREAM \"$WS_UPSTREAM\" is not host:port" >&2; exit 1; }
+  export WS_UPSTREAM
+  WEBSOCKET=$(envsubst '${WS_UPSTREAM}' < /etc/nginx/templates/websocket.conf)
+fi
+# An image carrying the element view lets its video play the view worker's media source: deploy/README.md §Dev and prod images.
+MEDIA_SRC=""
+if [ -d /srv/wt-pacs/client/view-element ]; then MEDIA_SRC="media-src blob:; "; fi
+export SERIES EXACT_SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET MEDIA_SRC
+envsubst '${SERIES} ${EXACT_SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET} ${MEDIA_SRC}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'

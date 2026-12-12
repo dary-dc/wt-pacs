@@ -7,7 +7,7 @@ export const D1_ARMS = ["htj2k", "dav1d", "webcodecs"];
 
 /** Quick mode answers the evening's first questions in about 15 minutes: the largest frames on every decoder,
  *  and today's server against the two levers (the 12 000-byte arm is today's default again, an A/A for later). */
-export const QUICK = { rounds: 3, d1Sets: ["dbt10_ea1141"], d2Arms: ["shared", "asksfirst", "iw38400"] };
+export const QUICK = { rounds: 3, d1Sets: ["dbt10_ea1141"], d2Arms: ["shared", "iw38400"] };
 export const FULL = { rounds: 10, d1Sets: D1_SETS, d2Arms: null };
 
 /** Every visit of a run, round by round in a Williams order, each knowing the arm before it in its round. */

@@ -72,7 +72,7 @@ temperature where it can and the decode time of round 1 against round 10 (therma
 
 **Arms**, four servers on the Oracle machine, one port each, the same binary: `shared` (today), `per-frame-asks-first`
 (row 180), `--initial-window-bytes 12000` (quinn's, row 191's default), `--initial-window-bytes 38400` (row 181). Every
-arm prints its settings; they differ in the lever alone (the port aside). **Content:** `dbt10_ea1141`, row 180's
+arm prints its settings; they differ in the lever alone (the port aside). *Since 2026-12-02 the default server sends asks first and `--stream-mode` is gone ([`adr/stream-shape.md`](adr/stream-shape.md) §Asks first): the kit's `shared` arm is that default, and its asks-first arm is dropped.* **Content:** `dbt10_ea1141`, row 180's
 volume, HTJ2K; one visit is a fill with an ask during it (row 180's shape) followed by a fresh ask on a new session
 (row 181's shape). **Links**, as they come and each recorded, never chosen for the result: home Wi-Fi; cellular indoors
 at rest; cellular with another flow running (a video playing in another app, the condition row 174 says makes a

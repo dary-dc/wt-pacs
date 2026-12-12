@@ -9,7 +9,7 @@ import { instantiate } from "./wasm-glue.js";
 let M = null;
 let ptr = 0;
 let cap = 0;
-/** The unit this decoder decoded last, `{ gen, index }`: what a unit of a group decodes against. */
+/** The unit this decoder decoded last, `{ index }`: what a unit of a group decodes against. */
 let last = null;
 
 export async function init(d) {
@@ -37,7 +37,7 @@ export function picture(bytes, unit = { key: true }) {
     if (next < 0) throw new Error(`undecodable: spatial layer ${layer} of ${top} is the unit's last (dav1d ${next})`);
   }
   const p = held();
-  if (unit.gen !== undefined) last = { gen: unit.gen, index: unit.index };
+  if (unit.index !== undefined) last = { index: unit.index };
   return p;
 }
 
