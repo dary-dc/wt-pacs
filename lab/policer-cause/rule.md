@@ -129,7 +129,9 @@ q->corrupt >= get_crandom(&q->corrupt_cor, &q->prng)) { if (skb_is_gso(skb)) { s
 **Measured on the veth** (the review's): a 24-datagram GSO send of 1 200 B passed 0 of 480 datagrams, a 3-datagram send 0 of 60,
 a 2-datagram send 40 of 40, the same 24 sent singly 480 of 480; at 1 452 B (a send above the 32 kB bucket, which tbf segments) 2
 of each 24 passed. The release sends GSO by default (`server/src/transport/tuning.rs` `segmentation_offload: true`), and this
-row's path stats show 4.9 datagrams a `sendmsg` for both arms under `POL10` (`rows-step1.jsonl` at `0482043e9`).
+row's path stats show 4.9 datagrams a `sendmsg` for both arms under `POL10` (`datagrams_tx` over `sendmsg` in
+`rows-step1.jsonl` at `0482043e9`, the review's `rederived.txt`). The same mechanism in netem was found before and is why the
+lab's loss rows run single datagrams (`docs/rig-limits.md`, "netem on the sending host drops whole GSO batches").
 
 **nginx 1.29.8, the comparison** (`src/event/quic/ngx_event_quic_output.c`, `ngx_quic_allow_segmentation`, quoted verbatim): it
 batches only while the queued frames fit the window's room, "if (qc->congestion.in_flight + bytes >= qc->congestion.window) {
