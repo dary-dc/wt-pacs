@@ -1,0 +1,25 @@
+clean:
+  B: n=22 lost MB median 2.73 (max 5.16), lost/sent median 0.204 (0.000-0.335), blown 16/22, widest MB median 5.20 (max 11.91)
+  R: n=19 lost MB median 1.78 (max 4.82), lost/sent median 0.135 (0.000-0.270), blown 13/19, widest MB median 2.39 (max 3.35)
+  C: n=16 lost MB median 1.87 (max 4.67), lost/sent median 0.158 (0.000-0.278), blown 11/16, widest MB median 2.34 (max 3.38)
+  AR: n=18 lost MB median 0.39 (max 3.33), lost/sent median 0.031 (0.000-0.307), blown 7/18, widest MB median 1.96 (max 7.68)
+loss:
+  B: n=20 lost MB median 2.29 (max 4.80), lost/sent median 0.191 (0.008-0.330), blown 17/20, widest MB median 5.63 (max 10.93)
+  R: n=6 lost MB median 0.07 (max 0.11), lost/sent median 0.011 (0.009-0.013), blown 0/6, widest MB median 0.12 (max 0.54)
+  C: n=21 lost MB median 0.08 (max 0.19), lost/sent median 0.009 (0.007-0.027), blown 0/21, widest MB median 1.18 (max 1.56)
+  AR: n=22 lost MB median 0.12 (max 1.47), lost/sent median 0.011 (0.007-0.134), blown 6/22, widest MB median 1.55 (max 2.31)
+burst:
+  B: n=18 lost MB median 1.62 (max 4.98), lost/sent median 0.156 (0.007-0.246), blown 12/18, widest MB median 6.39 (max 9.87)
+  R: n=5 lost MB median 0.07 (max 0.13), lost/sent median 0.013 (0.007-0.017), blown 0/5, widest MB median 0.28 (max 0.58)
+  C: n=16 lost MB median 0.17 (max 0.83), lost/sent median 0.016 (0.005-0.100), blown 0/16, widest MB median 1.86 (max 2.81)
+  AR: n=18 lost MB median 1.77 (max 5.40), lost/sent median 0.152 (0.014-0.308), blown 15/18, widest MB median 3.69 (max 8.33)
+deep:
+  B: n=13 lost MB median 1.30 (max 4.35), lost/sent median 0.146 (0.000-0.222), blown 8/13, widest MB median 7.38 (max 15.12)
+  R: n=14 lost MB median 1.43 (max 3.32), lost/sent median 0.147 (0.012-0.215), blown 10/14, widest MB median 2.96 (max 4.12)
+  C: n=13 lost MB median 2.07 (max 4.46), lost/sent median 0.176 (0.000-0.227), blown 11/13, widest MB median 3.30 (max 4.17)
+  AR: n=14 lost MB median 1.32 (max 2.82), lost/sent median 0.132 (0.000-0.206), blown 9/14, widest MB median 3.37 (max 9.94)
+policer:
+  B: n=10 lost MB median 10.90 (max 46.60), lost/sent median 0.750 (0.574-0.857), blown 8/10, widest MB median 0.84 (max 6.61)
+  R: n=2 lost MB median 0.89 (max 1.02), lost/sent median 0.419 (0.412-0.426), blown 1/2, widest MB median 0.01 (max 0.01)
+  C: n=7 lost MB median 2.19 (max 22.70), lost/sent median 0.755 (0.695-0.816), blown 7/7, widest MB median 0.06 (max 0.13)
+  AR: n=6 lost MB median 1.43 (max 3.36), lost/sent median 0.709 (0.686-0.724), blown 5/6, widest MB median 0.07 (max 0.13)
