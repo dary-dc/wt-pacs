@@ -132,7 +132,11 @@ impl Media {
         let mut uni = connection.open_uni().await?;
         let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
         let _ = uni.quic().set_priority(priority);
-        write_frame(uni.quic(), head, body).await?;
+        // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
+        if let Some(code) = write_frame(uni.quic(), head, body).await? {
+            debug!(%code, "frame's stream stopped by the peer");
+            return Ok(());
+        }
         // A dropped stream is finished, so a cut one is held open instead.
         self.acks.spawn(async move {
             if whole {
@@ -214,10 +218,13 @@ fn take_ask_priority(asks: &mut u32) -> i32 {
     p
 }
 
-async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<()> {
-    uni.write_all_chunks(&mut [head, body])
-        .await
-        .context("write frame")
+/// The peer's stop code, if it stopped this stream.
+async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<Option<quinn::VarInt>> {
+    match uni.write_all_chunks(&mut [head, body]).await {
+        Ok(_) => Ok(None),
+        Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
+        Err(err) => Err(err).context("write frame"),
+    }
 }
 
 #[cfg(test)]
