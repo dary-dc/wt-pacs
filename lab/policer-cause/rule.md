@@ -139,7 +139,7 @@ return 0; }", and only past three packets, "if (bytes > len * 3) { /* require at
 }"; otherwise `ngx_quic_create_datagrams` sends one datagram a call. So nginx's batches, when it makes them, are four or more
 datagrams and would be dropped the same way; but an ACK-clocked window frees little room at a time, so behind a policer nginx
 sends mostly single datagrams, which tbf passes (**theory**, not counted on the host). H2-ARM-EXT's nginx ran `quic_gso on`
-(`lab/host/h3.py` on `claude/h2-arm-build`).
+(`lab/host/h3.py` on `claude/h2-arm-build` at `12c6a0093`).
 
 **Why the relay could not show it.** `lab/scripts/link_impair.py` forwards datagram by datagram in userspace; it never sees a
 GSO send (`docs/rig-limits.md`: GSO and GRO through the relay are not admissible). C1-C6's readings on the relay say nothing
