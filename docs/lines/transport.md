@@ -126,7 +126,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   in 29 of 38; `cubic-restart` several times slower; under `policer-10` the release and option 10 each lose about three
   quarters of what they send; `deep-18` void (the release overflowed it, against the firm check); nothing adopted
   ([`../transport/bbr-cost.md`](../transport/bbr-cost.md) §BBR-HOST-THREE).
-  *Reviewed 2026-12-12 (BBR-HOST-THREE-REVIEW, `docs/queue/BBR-HOST-THREE-REVIEW.md` on `claude/work-ledger`): numbers re-derived equal; two blockers in the reading ("within the 10 % guard" is not the rule's verdict: two cells worse, six undecided; the wire counts leave out sessions without a closing row, so AR against B on `burst1-40` is not read); BBR-HOST-THREE-FIX corrects them.*
+  *Reviewed 2026-12-12 (BBR-HOST-THREE-REVIEW, `docs/queue/BBR-HOST-THREE-REVIEW.md` on `claude/work-ledger` `2fd5d6294`): numbers re-derived equal; two blockers in the reading ("within the 10 % guard" is not the rule's verdict: two cells worse, six undecided; the wire counts leave out sessions without a closing row, so AR against B on `burst1-40` is not read); BBR-HOST-THREE-FIX corrects them.*
+  *Corrected 2026-12-12, BBR-HOST-THREE-FIX (B1, B2)*: option 10's time under random loss is, by the rule, worse in two
+  cells (`loss1-40` FT ×1.32, `burst1-40` J1 ×1.36) and without a verdict in the other six (five noisy, `burst1-40` F ×1.16
+  not decided), none a tie; "0 of 37" and "29 of 38" are sessions over 1 MB with a closing row (with the sessions killed
+  open: C 0–14 of 51, B 42–48 of 57).
 
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not

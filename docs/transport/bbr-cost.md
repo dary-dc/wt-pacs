@@ -813,10 +813,31 @@ limit: the 150 s slot holds about one visit, so no cell has two in one arm.
 | `deep-18` (void) | 0.15, 8/13 | 0.15, 10/14 | 0.18, 11/13 | 0.13, 9/14 |
 | `policer-10` | **0.75**, 8/10, 10.9 MB | 0.42, 1/2 | **0.76**, 7/7 | 0.71, 5/6 |
 
+*Corrected 2026-12-12, BBR-HOST-THREE-FIX, review B2*: the table above counts only the sessions over 1 MB **with a closing
+row**, not every one. `arms.sh` recreates the server each slot, so a session still open at the slot's end is killed without a
+closing row and keeps only its row of largest window, often mid-fill; `summary.py` left those out, 147 of 427. Counting
+them, blown as a range (already over 1 MB lost at the kept row, to all of them) (**measured**,
+`docs/queue/BBR-HOST-THREE-REVIEW/unclosed.txt` on `claude/work-ledger` `2fd5d6294`):
+
+| profile | B | R | C | AR |
+| --- | --- | --- | --- | --- |
+| `clean-40` | 9 without; blown 24–25 of 31 | 9; 19–22 of 28 | 11; 20–22 of 27 | 13; 10–20 of 31 |
+| `loss1-40` | 9; 24–26 of 29 | 1; 0–1 of 7 | 7; 0–7 of 28 | 8; 6–14 of 30 |
+| `burst1-40` | 10; 18–22 of 28 | 4; 0–4 of 9 | 7; 0–7 of 23 | 13; 18–28 of 31 |
+| `deep-18` (void) | 6; 13–14 of 19 | 7; 14–17 of 21 | 7; 15–18 of 20 | 12; 10–21 of 26 |
+| `policer-10` | 4; 11–12 of 14 | 2; 2–3 of 4 | 4; 8–11 of 11 | 4; 8–9 of 10 |
+
+C's open sessions on `loss1-40` and `burst1-40` had lost 0.00–0.05 MB at their kept row.
+
 **The fairness flow** (its goodput beside each arm's FT visits ÷ alone, medians): `clean-40` alone 38.1 Mbit/s; beside B
 0.81, R 0.90, C 0.89, AR 0.87 (n 5–7). On `loss1-40` and `burst1-40` the flow alone made 1.6 and 3.3 Mbit/s, bound by
 the random loss (Cubic at 1 % and ~150 ms), not by a share, so its 0.95–1.57 there says nothing of fairness. `deep-18`
 (void): B 0.67, AR 0.58, R 0.86, C 0.85 (n 2–5). `policer-10`: alone 3.5 Mbit/s, beside C 0.83 (n 1); the other arms none.
+*Corrected 2026-12-12, BBR-HOST-THREE-FIX, review m1*: the reading's window is the visit's start to its end, so it holds the
+browser's start and the first picture before the fill: 2.6–3.7 s of it on `clean-40` (median window minus median fill: B 2.6,
+R 3.3, AR 3.7, C 3.1 s; windows 10.1–16.9 s). Each ratio is pulled toward 1, B's most. A rough contention-only figure
+(**derived** by the review from the medians, the flow taken as alone outside the fill): B ≈ 0.75, R ≈ 0.88, AR ≈ 0.82,
+C ≈ 0.86. The order stands.
 
 **The predictions.** `clean-40`: F within ±10 % **held**; "R and C lose the overflow, B less" **failed** (B lost most, AR
 least). `loss1-40`, `burst1-40`: R's F ≥ 2 × C's **held** on `loss1-40` (×8.3, n 3), unread on `burst1-40` (n 1); C within
@@ -824,6 +845,13 @@ least). `loss1-40`, `burst1-40`: R's F ≥ 2 × C's **held** on `loss1-40` (×8.
 overflows every visit **held** and lost more than half (0.75, against "about half"); C loses as much as B **held** (0.76);
 R loses least **held** (0.42, n 2). AR: blown fewer than B **held** on `clean-40` and `loss1-40`, **failed** on `burst1-40`
 (15 of 18); its time was better than B's on `loss1-40` (J3, F), not predicted. Fairness on `policer-10`: **not read**.
+*Corrected 2026-12-12, BBR-HOST-THREE-FIX, reviews m2, B2, n1*: "C within 0.9–1.5 × B's calm visits" was read against all
+of B's visits, not its calm ones (few are calm there: 3 of 20 closed sessions on `loss1-40`, 6 of 18 on `burst1-40`), and
+the 0.93 is a noisy cell. The counts "B 29 of 38, C 0 of 37" and "15 of 18" are sessions over 1 MB with a closing row, not
+visits. Counting the sessions without one (the correction under the wire table), "B blows some, C never" stands (`loss1-40`
+B 24–26 of 29 against C 0–7 of 28; `burst1-40` B 18–22 of 28 against C 0–7 of 23, C's open sessions at 0.00–0.05 MB), and
+AR's blown fewer than B stands on `clean-40` (AR 10–20 of 31, B 24–25 of 31); on `burst1-40` it is **not read** (AR 18–28
+of 31, B 18–22 of 28), not failed.
 
 **Verdict, by the rule.** Option 10 (C) keeps the release's time within the guard on both random-loss profiles' fills and
 never lost a megabyte in 37 visits there, where the release lost over 1 MB in 29 of 38 (2.3 and 1.6 MB a visit, median);
@@ -832,6 +860,13 @@ Under the policer C is no better than the release: both lose about three quarter
 every arm but AR overflows the 667-packet queue. §9's patch (AR) was faster than the release on `loss1-40` and lost least
 on `clean-40`, but blew 15 of 18 visits on `burst1-40`. **Nothing adopted.** The deep-queue question is unanswered
 (`deep-18` void).
+*Corrected 2026-12-12, BBR-HOST-THREE-FIX, reviews B1, B2*: "within the guard" is not what the rule found. By the rule,
+option 10's time against the release's (C ÷ B) under random loss is **worse** in two cells, `loss1-40` FT 1.32 [1.07–1.56]
+and `burst1-40` J1 1.36 [1.01–1.54], and gives **no verdict** in the other six: five noisy (`loss1-40` J1 0.87, J3 0.56,
+F 0.93; `burst1-40` J3 0.82, FT 1.26) and `burst1-40` F 1.16 [0.94–1.22] not decided. No cell is a tie, and 1.16 is outside
+the ±10 % guard. "37 visits" and "29 of 38" are sessions over 1 MB with a closing row (C 0 of 37, B 29 of 38); with the
+sessions killed open, B blew 42–48 of 57 and C 0–14 of 51, C's open ones at 0.00–0.05 MB lost when last read. AR's "blew
+15 of 18 visits on `burst1-40`" holds for those 18 closed sessions only; with all 31, 18–28, against B's 18–22 of 28.
 
 *Fixtures and limits.* `dbts_b1-q8-g8` (one DBT volume, 7.52 MB fill); the lab host, ~53 Mbit/s each way, 2 CPUs, each
 profile under its cap and the bound (netem and tbf on the host's egress, not a carrier); one GitHub-hosted runner a profile,
@@ -849,3 +884,9 @@ about three quarters of what it sent, so the modified Cubic does not fix that ca
 queue, so the modified Cubic takes those drops for noise and keeps pushing. The deep-queue test did not count because
 BBR overflowed it on the real path, which the rule had assumed it would not. Nothing changes in the product; the choice
 between the release and the modified Cubic is yours once a phone or more rounds show which links matter.
+*Corrected 2026-12-12, BBR-HOST-THREE-FIX, review B1*: "about as fast" went further than the numbers. By the rule we fixed
+beforehand, the modified Cubic was slower than the release in two of the eight timings on the random-loss links, and the
+other six were too noisy or too close to call either way; none showed the two equal. The waste counts were also of the
+transfers that closed normally; counting the ones cut off between slots, BBR still wasted over a megabyte in most of them and
+the modified Cubic in none of those that closed (the cut-off ones had lost almost nothing when last read), but whether yesterday's BBR patch wastes more than the release on bursty loss can
+no longer be told.
