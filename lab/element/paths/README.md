@@ -13,6 +13,8 @@ NODE_PATH=$(npm root -g) node lab/element/paths/race.mjs OUT ROWS.jsonl [--round
 node lab/element/paths/read.mjs ROWS.jsonl                # a line per run and fixture
 node lab/element/paths/read.test.mjs                      # the reader's claims, in the gate
 NODE_PATH=$(npm root -g) node lab/element/paths/url.mjs    # ?play=element-url through the web image's nginx over HTTP/3, in the gate (docker)
+NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs OUT ROWS.jsonl --rounds 2   # US-ELEMENT-BENCH: O, E, U from web.mjs's nginx; root (tc on lo)
+node lab/element/paths/bench-read.mjs ROWS.jsonl          # its cells by docs/design/us-element-bench.md §2's rule
 ```
 
 **Arms.** E: `?play=element`. O-hw: our path, WebCodecs asked `prefer-hardware` (`?opts={"acceleration":…}`; the dry run asks

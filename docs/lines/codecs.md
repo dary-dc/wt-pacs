@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-06 (its transport sections moved to [`transport.md`](transport.md), the rest not re-checked); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-12 (US-ELEMENT-BENCH: the element candidates against the worker decoders, headless); 2026-12-06 (its transport sections moved to [`transport.md`](transport.md), the rest not re-checked); 2026-12-04 (hardware decode on one screen, the phone's probe on `main`'s path: `../decode/hardware.md` §On one screen, §19); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,10 +16,17 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The element candidates benched** (US-ELEMENT-BENCH, 2026-12-12, `claude/us-element-bench` from `claude/release-v0`, draft PR
+  into it): O (worker decoders), E (`?play=element`) and U (`?play=element-url`) on the same page from the dev image's nginx,
+  headless, four public clips, two rounds ([`../design/us-element-bench.md`](../design/us-element-bench.md), rule before rows).
+  The baseline stays: the element arms cost less to load and play and hold less memory, E shows the first frame soonest on a
+  2 Mbit/s link; they step 1–3 periods slower, spend 3–4× the CPU stepping and scrolling, and a far seek during the load never
+  lands under E (a `?play=element` defect: the `MediaSource` has no duration) nor under U on a 5.6 MB clip, whose first frame
+  there took ~19 s. The phone's protocol is written (§5), not run; `bench.mjs --phone` is owed. Owed: US-ELEMENT-BENCH-REVIEW.
 * **The clip by URL, built** (US-MP4-H3-BUILD, 2026-12-12, `claude/us-mp4-h3-build` from `claude/release-v0`, draft PR into it):
   `?play=element-url`, the video playing a progressive MP4 the ingest writes from the bundle's own frames, served by the dev
   image's nginx in ranges over HTTP/3 ([`../design/us-element-play.md`](../design/us-element-play.md) §8). Checked on a synthetic
-  ramp on loopback (`lab/element/paths/url.mjs`, in the gate); nothing timed. Owed: US-MP4-H3-BUILD-REVIEW, then US-ELEMENT-BENCH.
+  ramp on loopback (`lab/element/paths/url.mjs`, in the gate); nothing timed. Reviewed and merged 2026-12-12 (US-MP4-H3-BUILD-REVIEW); benched by US-ELEMENT-BENCH above.
 * **Element playback in the product, designed** (US-ELEMENT-DESIGN, 2026-12-08, `claude/us-element-play` from `claude/release-v0`,
   docs only, nothing built): [`../design/us-element-play.md`](../design/us-element-play.md). The element behind `?play=element`,
   per series (an ultrasound pair's 8-bit 4:2:0 AV1 view whose sequence header the metadata carries); the downloader undecoded, the
