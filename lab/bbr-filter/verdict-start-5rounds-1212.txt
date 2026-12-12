@@ -1,0 +1,65 @@
+60 visits; left out: 0 errors, 0 without the session's end; void (kept for bytes) 38
+
+== firm differences
+none broken
+
+== the start: estimate over the link at 250, 500, 1000 ms; most bytes in flight, the lossy connection's first 500 ms and the exact one's whole (medians)
+LOSS   AB : 250 ms  2.02  500 ms  2.02  1000 ms  2.02  in flight kB    374  exact    398  (visits 10)
+LOSS   AR : 250 ms  0.98  500 ms  1.00  1000 ms  1.03  in flight kB    218  exact    245  (visits 10)
+LOSS   AH : 250 ms  1.80  500 ms  1.81  1000 ms  1.03  in flight kB    383  exact    238  (visits 10)
+DEEP18 AB : 250 ms  1.68  500 ms  1.69  1000 ms  1.69  in flight kB    373  exact    286  (visits 10)
+DEEP18 AR : 250 ms  0.99  500 ms  1.00  1000 ms  1.02  in flight kB    229  exact    257  (visits 10)
+DEEP18 AH : 250 ms  1.64  500 ms  2.00  1000 ms  1.71  in flight kB    433  exact    256  (visits 10)
+
+== the wire, per arm and form (not ruled)
+LOSS   AB : estimate peak med  8.77 max 13.38  blown 6/10  lost MB med  6.02  tx MB med 13.54
+LOSS   AR : estimate peak med  1.03 max  1.06  blown 0/10  lost MB med  0.07  tx MB med  7.59
+LOSS   AH : estimate peak med  1.93 max  2.93  blown 1/10  lost MB med  0.19  tx MB med  7.84
+DEEP18 AB : estimate peak med  1.87 max  3.33  blown 0/10  lost MB med  0.00  tx MB med  7.58
+DEEP18 AR : estimate peak med  1.02 max  1.08  blown 0/10  lost MB med  0.00  tx MB med  7.52
+DEEP18 AH : estimate peak med  2.00 max  3.25  blown 0/10  lost MB med  0.00  tx MB med  7.52
+
+== time, AR/AB (kept visits); floor = max(30 ms, 5 %), no AA arm in this run
+LOSS   J1 firstShown  AB    1429 ms  AR/AB 1.067 [1.039-1.090] floor 0.050  costs (provisional)  (kept 1, 3)
+LOSS   J1 fillMs      AB    4704 ms  AR/AB 0.758 [0.652-1.053] floor 0.050  tie (provisional)  (kept 1, 3)
+LOSS   J1 jumpMs      AB    1168 ms  AR/AB 0.611 [0.561-0.946] floor 0.050  helps (provisional)  (kept 1, 3)
+LOSS   X  firstShown  AB    1400 ms  AR/AB 1.186 [1.166-1.207] floor 0.050  costs (provisional)  (kept 1, 2)
+LOSS   X  fillMs      AB    5365 ms  AR/AB 0.708 [0.544-1.016] floor 0.050  tie (provisional)  (kept 1, 2)
+LOSS   X  exactMs     AB    1088 ms  AR/AB 1.125 [1.107-1.143] floor 0.050  costs (provisional)  (kept 1, 2)
+DEEP18 J1 firstShown  AB    1578 ms  AR/AB 1.030 [0.995-1.111] floor 0.050  tie (provisional)  (kept 3, 2)
+DEEP18 J1 fillMs      AB    3773 ms  AR/AB 0.987 [0.974-1.012] floor 0.050  tie (provisional)  (kept 3, 2)
+DEEP18 J1 jumpMs      AB     806 ms  AR/AB 0.891 [0.775-1.014] floor 0.050  tie (provisional)  (kept 3, 2)
+DEEP18 X  firstShown  AB    1527 ms  AR/AB 1.160 [1.135-1.184] floor 0.050  costs (provisional)  (kept 2, 1)
+DEEP18 X  fillMs      AB    3990 ms  AR/AB 1.054 [1.050-1.057] floor 0.050  costs (provisional)  (kept 2, 1)
+DEEP18 X  exactMs     AB    1232 ms  AR/AB 1.075 [1.066-1.084] floor 0.050  costs (provisional)  (kept 2, 1)
+
+== time, AH/AB (kept visits); floor = max(30 ms, 5 %), no AA arm in this run
+LOSS   J1 firstShown  AB    1429 ms  AH/AB 0.984 [0.947-1.017] floor 0.050  tie (provisional)  (kept 2, 3)
+LOSS   J1 fillMs      AB    4704 ms  AH/AB 0.714 [0.605-1.007] floor 0.050  tie (provisional)  (kept 2, 3)
+LOSS   J1 jumpMs      AB    1168 ms  AH/AB 0.660 [0.552-1.114] floor 0.050  tie (provisional)  (kept 2, 3)
+LOSS   X  firstShown  AB    1400 ms  AH/AB 1.029 [1.004-1.055] floor 0.050  tie (provisional)  (kept 2, 2)
+LOSS   X  fillMs      AB    5365 ms  AH/AB 0.683 [0.519-0.989] floor 0.050  helps (provisional)  (kept 2, 2)
+LOSS   X  exactMs     AB    1088 ms  AH/AB 0.992 [0.955-1.030] floor 0.050  tie (provisional)  (kept 2, 2)
+DEEP18 J1 firstShown  AB    1578 ms  AH/AB 0.976 [0.944-1.010] floor 0.050  tie (provisional)  (kept 2, 2)
+DEEP18 J1 fillMs      AB    3773 ms  AH/AB 1.009 [1.001-1.016] floor 0.050  tie (provisional)  (kept 2, 2)
+DEEP18 J1 jumpMs      AB     806 ms  AH/AB 1.135 [1.013-1.283] floor 0.050  costs (provisional)  (kept 2, 2)
+DEEP18 X  firstShown  AB    1527 ms  AH/AB 1.037 [1.037-1.037] floor 0.050  tie (provisional)  (kept 1, 1)
+DEEP18 X  fillMs      AB    3990 ms  AH/AB 1.008 [1.008-1.008] floor 0.050  tie (provisional)  (kept 1, 1)
+DEEP18 X  exactMs     AB    1232 ms  AH/AB 0.986 [0.986-0.986] floor 0.050  tie (provisional)  (kept 1, 1)
+
+== time, AH/AR (kept visits); floor = max(30 ms, 5 %), no AA arm in this run
+LOSS   J1 firstShown  AR    1524 ms  AH/AR 0.923 [0.912-0.934] floor 0.050  helps (provisional)  (kept 2, 1)
+LOSS   J1 fillMs      AR    3565 ms  AH/AR 0.942 [0.928-0.956] floor 0.050  helps (provisional)  (kept 2, 1)
+LOSS   J1 jumpMs      AR     714 ms  AH/AR 1.080 [0.984-1.177] floor 0.050  tie (provisional)  (kept 2, 1)
+LOSS   X  firstShown  AR    1660 ms  AH/AR 0.867 [0.861-0.874] floor 0.050  helps (provisional)  (kept 2, 1)
+LOSS   X  fillMs      AR    3801 ms  AH/AR 0.965 [0.955-0.974] floor 0.050  tie (provisional)  (kept 2, 1)
+LOSS   X  exactMs     AR    1224 ms  AH/AR 0.882 [0.862-0.901] floor 0.050  helps (provisional)  (kept 2, 1)
+DEEP18 J1 firstShown  AR    1626 ms  AH/AR 0.947 [0.900-0.959] floor 0.050  helps (provisional)  (kept 2, 3)
+DEEP18 J1 fillMs      AR    3724 ms  AH/AR 1.022 [0.998-1.033] floor 0.050  tie (provisional)  (kept 2, 3)
+DEEP18 J1 jumpMs      AR     718 ms  AH/AR 1.273 [1.218-1.358] floor 0.050  costs (provisional)  (kept 2, 3)
+DEEP18 X  firstShown  AR    1770 ms  AH/AR 0.894 [0.875-0.913] floor 0.050  helps (provisional)  (kept 1, 2)
+DEEP18 X  fillMs      AR    4204 ms  AH/AR 0.957 [0.953-0.960] floor 0.050  tie (provisional)  (kept 1, 2)
+DEEP18 X  exactMs     AR    1324 ms  AH/AR 0.917 [0.910-0.925] floor 0.050  helps (provisional)  (kept 1, 2)
+
+== verdict
+holds: the release's early reading carries the start cost (AH helps against AR on LOSS J1 firstShown, LOSS X firstShown, DEEP18 J1 firstShown, DEEP18 X firstShown)
