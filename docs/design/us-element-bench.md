@@ -187,7 +187,7 @@ margin, no call moves.
   set ends where its last append ends (**theory**: Media Source Extensions' duration change on append). A product defect of
   `?play=element` (dev images only), not of the bench: the fix is the `MediaSource`'s duration set to the clip's length at
   `sourceopen`, or the seek repeated once its frame is appended (**theory**, not built here).
-* **U waits for most of a large clip before its first frame on a slow link**: 18.5–19.6 s for `ustrus_1`'s 5.6 MB at 2 Mbit/s,
+* **U waits for most of a large clip before its first frame on a slow link**: 18.5–19.6 s (from the page's `issuedAt`; 21.4 s median from navigation, §4.4) for `ustrus_1`'s 5.6 MB at 2 Mbit/s,
   about 4.7–4.9 MB moved first (**derived**), with 165–185 of 280 frames buffered when frame 0 was shown; its far seek never
   landed in 20 s and the clip was never buffered whole in 90 s. nginx logged, beside the ~5.4 MB range, a 79 869 B one, and the
   shaped tab moved 13.0 MB against the clip's 5.6. Cause **not determined**; the reading (**theory**) is a second range the
@@ -208,8 +208,9 @@ margin, no call moves.
   scroll search, all of it in the renderer and GPU processes (each seek decodes from a key frame: 5.8–7.1 renderer CPU s against
   1.1 on `ustrus_1`'s steps). Their memory is lower after loading and playing, 40–180 MB less PSS, every process counted (§4.3 included);
   after scrolling the small clips it is level or up to 25 MB higher.
-* **E is the fastest first frame on a slow link** (medians 0.36–0.90 s against O's 1.4–1.6 s); O's shaped tab also moved more bytes than
-  E's on the same view (9.4 MB against 6.6 on `ustrus_1`), not decomposed here.
+* ~~**E is the fastest first frame on a slow link** (medians 0.36–0.90 s against O's 1.4–1.6 s)~~ Withdrawn (§4.4): timed from one
+  origin E ties O on loopback and at 2 Mbit/s is worse on the two small clips and ties on the two large ones. O's shaped tab also
+  moved more bytes than E's on the same view (9.4 MB against 6.6 on `ustrus_1`), not decomposed here.
 
 ### 4.3 usb_cine_long (515 frames, 25 fps, view 3.97 MB, MP4 3.95 MB), its own two rounds
 
@@ -218,7 +219,7 @@ busiest cell 2.6 cores. U fetched the clip in one `206` (T3 fails: its far seek 
 
 | cell | O | E | U |
 | --- | --- | --- | --- |
-| first frame, loopback / 2 Mbit/s | 266 / 1490 ms | 155 / 394 ms, better / better | 171 / **17 726** ms, better / worse |
+| first frame, loopback / 2 Mbit/s | ~~266 / 1490 ms~~ 405 / 2011 ms | ~~155 / 394 ms, better / better~~ 389 / 2144 ms, ties / ties | ~~171 / **17 726** ms, better / worse~~ 373 / **19 514** ms, ties / worse |
 | far seek during the load | 2543 ms | **never shown** (4 of 4), worse | – (T3) |
 | step forward / back, median; p90 | 16 / 16; 17 / 17 ms | 33 / 33; 34 / 34 ms, worse | 33 / 33; 33 / 33 ms, ties / worse at p90 back |
 | scroll: steps seen | 100 % | 98 %, ties | 99 %, ties |
@@ -226,7 +227,54 @@ busiest cell 2.6 cores. U fetched the clip in one `206` (T3 fails: its far seek 
 | CPU s: load, play, steps, scroll | 3.25, 23, 2.13, 22 | 0.90, 12, 6.12, 61, better / worse | 2.29, 13, 7.58, 73, better / worse |
 | PSS at play's end | 482 MB | 303 MB, better | 325 MB, better |
 
-**By §2's rule neither element arm replaces the baseline**: each is better on load and playback cost and memory, E on the first
-frame over a slow link; each is worse on paused steps (p90 everywhere), on the CPU of stepping and scrolling, and on the far seek
+**By §2's rule neither element arm replaces the baseline**: each is better on load and playback cost and memory~~, E on the first
+frame over a slow link~~ (withdrawn, §4.4: no element arm is better on any first frame); each is worse on paused steps (p90 everywhere), on the CPU of stepping and scrolling, and on the far seek
 during the load (E never lands it; U never on the large clip). The baseline stays the product's path; E's far seek is a defect to
 fix whatever is decided.
+
+### 4.4 The first frame from one origin (the review's B1)
+
+The first runs timed O's first frame from the page's `issuedAt`, which `client/viewer/viewer.js` sets for O when it dials, before
+the metadata is awaited, and for E and U when the view connects, after the metadata, the deliveries and the element module's
+import: the element arms' clock started later. The second run times every arm from navigation start (the rendering step's
+own timestamp, relative to `performance.timeOrigin`, as `lab/viewer/levers.js`'s `origin === "navigation"`), and keeps the
+old one beside it in each row (`first.firstRafMs`). Every other cell is the first run's.
+
+**Checked by a reading and a mutant.** The gap between the two origins, medians of four runs (**measured**, same rows):
+
+| set | O, loopback / 2 Mbit/s | E | U |
+| --- | --- | --- | --- |
+| uscine_crc1 | 106 / 491 ms | 152 / 1731 ms | 169 / 1738 ms |
+| uscine_crc2 | 95 / 477 ms | 153 / 1730 ms | 166 / 1742 ms |
+| ustrus_1 | 107 / 477 ms | 163 / 1746 ms | 156 / 1759 ms |
+| usb_cine_long | 102 / 479 ms | 172 / 1754 ms | 168 / 1756 ms |
+
+O's gap is the page's own load before it dials; E's and U's is that plus the metadata and the element module, about 50–70 ms
+more on loopback and about 1.25 s more at 2 Mbit/s: that is B1's bias, now sized. The mutant (`bench-read.mjs` reading
+`firstRafMs` again) moves E's and U's medians more than O's and gives back the first run's calls (E better at 2 Mbit/s on every
+clip, 390–972 ms against O's 1521–1631), so the reader's origin, not the run, made them.
+
+**The cells, from navigation** (medians of four runs; §2's call against O; T1 held on every U row; T2 on every row; 48 of 48
+exact frames `lossless`; busiest cell 2.65 of 4 cores, `ustrus_1`'s load):
+
+| set | O, loopback / 2 Mbit/s | E | U |
+| --- | --- | --- | --- |
+| uscine_crc1 | 374 / 2079 ms | 326 / 2694 ms, ties / worse | 350 / 3183 ms, ties / worse |
+| uscine_crc2 | 387 / 2111 ms | 309 / 2434 ms, ties / worse | 341 / 3427 ms, ties / worse |
+| ustrus_1 | 360 / 2002 ms | 339 / 2140 ms, ties / ties | 363 / 21 381 ms, ties / worse |
+| usb_cine_long | 405 / 2011 ms | 389 / 2144 ms, ties / ties | 373 / 19 514 ms, ties / worse |
+
+No element arm is better than O on a first frame. Why E is worse at 2 Mbit/s on the small clips is **not determined**; the
+reading (**theory**, from the code's order) is that O's dial overlaps the metadata while E waits for the metadata and then the
+element module before it connects, all of it on the one slow link. The loopback margins are wide (A/A spread up to 335 ms on
+`uscine_crc1`): a tie there is not a measured equality.
+
+```bash
+NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs "$SERIES" lab/element/paths/rows/bench-2026-12-12-origin.jsonl --rounds 2 --sets uscine_crc1,uscine_crc2,ustrus_1
+NODE_PATH=$(npm root -g) node lab/element/paths/bench.mjs "$SERIES" lab/element/paths/rows/bench-2026-12-12-origin-long.jsonl --rounds 2 --sets usb_cine_long
+node lab/element/paths/bench-read.mjs lab/element/paths/rows/bench-2026-12-12-origin.jsonl    # and -long.jsonl
+```
+
+Fixtures and limits as §4 (the four clips, Q 8 G 8; headless Chromium 158.0.8127.88, software decode, one 4-vCPU container,
+loopback, a 2 Mbit/s token bucket without delay or loss); nginx at the image's digest pulled through a public Docker Hub mirror
+(`REGISTRY=mirror.gcr.io/library`), the same digest. The second run's other cells are in its rows, not read here.
