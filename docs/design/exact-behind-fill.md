@@ -4,6 +4,9 @@ Row EXACT-BEHIND-FILL (`claude/work-ledger:docs/queue-2026-12-09.md`), written 2
 `ec48c80dd`. **Options and theory only: nothing built, nothing run.** Labels: **measured** (a row timed it, named),
 **read** (code read at `ec48c80dd` unless another commit is named), **derived** (computed here from measured or read
 inputs), **theory** (argued, untested here), **source** (quoted verbatim, §6). Words are the [glossary](../glossary.md)'s.
+*Corrected 2026-12-12 by EXACT-BEHIND-FILL-FIX* (the review, `claude/work-ledger:docs/queue/EXACT-BEHIND-FILL-REVIEW.md`):
+a pause does not pull back the fill's bytes already handed to quinn (§2, P's row, the new reset row R, §4, §5); C's lossy cost
+was measured under Cubic (C's row, §5); each correction is marked where it stands.
 
 ```mermaid
 flowchart LR
@@ -47,7 +50,8 @@ Three causes add up; the first two are the size of the wait (theory, from the so
    LINK-CEILING names this cause; how much of the 1.3-1.7 s it makes, against cause 2, is not separated by any row.
 2. **The share beside it** (theory, S2, S5). While the fill runs, two controllers compete for one link; neither knows the
    other is the same reader. The exact frame gets about half the rate until the fill's run ends (EXACT-PATH-OPTIONS' floors:
-   2.10 s during against 1.10 s at rest at 18 Mbit/s, 20 ms queue, derived there).
+   2.10 s during against 1.10 s at rest at 18 Mbit/s, 20 ms queue, derived there). *Corrected (B1)*: "ends" means until the
+   fill's connection has nothing left to send, which is later than the planner's last frame: see the last paragraph.
 3. **The idle start** (read, measured). The exact connection has sent nothing before the press, so it starts its window
    from the controller's initial value (S2): BBR's ~240 kB here (LINK-CEILING §2), Cubic's 12 000 B before 12-11. With BBR
    this cause is small for a 2.15 MB frame (about three round trips of growth, derived) and is the same at rest, so it is
@@ -56,6 +60,19 @@ Three causes add up; the first two are the size of the wait (theory, from the so
 What the server holds unsent counts too (read): quinn's default send window is `8 * STREAM_RWND` = 10 000 000 B a
 connection (S4; `server/src/transport/tuning.rs` sets none by default), so bytes of a fill run already written can wait in
 the view server's buffer and go out after the press, ahead of nothing but competing with the exact connection for the link.
+*Corrected (B1)*: **a pause does not take them back** (read). `end_stream` ends a fill "at the next frame boundary"
+(`docs/WIRE.md`, its table and §An ask during a fill; `planner.rs` `end_stream_stops_a_fill_before_the_next_frame`) and
+resets no stream: nothing in `server/src/transport` calls `reset` or `stop`. `write_frame` returns once `write_all_chunks`
+has buffered the frame (`link.rs:217`), so the planner runs frames ahead of the wire, up to the send window, and each frame's
+stream is finished right after (`link.rs:139`). Those bytes still go out on the view's connection after a pause, beside the
+exact frame: cause 2 lasts while they drain. How much that is was measured twice: EXACT-LEVERS' own correction, about
+1.9 MB of a jump's four asks "already on the wire when the press comes; the pause stops the asks after them, not them"
+(`claude/exact-levers` `lab/exact-levers/README.md`, 12-04), and 5.1 MB written ahead under the window lever's arm
+([`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md), TW). That page's verdict is this
+cause measured on one connection: "the ask's wait is B, and every gain came from shrinking it", B being "the fill's bytes
+already handed to quinn"; its TW arm, the send window alone, "has QW's asks within ±0.04, so **the ask's gain is the
+window's**" (measured, 2026-10, asks on the fill's own connection; here the ask is on another connection, so it bounds B's
+effect only by theory).
 
 ## 3 · The options, surveyed first
 
@@ -66,17 +83,20 @@ fill and the jump, the wire, the code, and the measurement that decides it.
 
 | | option | mechanism | the exact frame (theory) | the fill | a jump | the wire | code | settled points |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **P** | **pause the fill while an exact frame is owed** (Amendment 12; EXACT-LEVERS' `pause`) | the view's downloader asks no new run and ends the running one (`end_stream`); its frames on the wire are dropped and owed again; resumed when the exact frame is in | removes cause 2 and the fill's later bytes; the queue already standing (cause 1) still drains in front | waits for the exact frame; the dropped frames are fetched again (bytes spent twice: not measured) | as built, the paused downloader also holds a jump's ask: must be changed to pause the fill only (read, `claude/exact-levers` `downloader.js:442, 587`) | none: `end_stream` exists | client: `controller.js` `#fetchExact`, `consumer.js`, `downloader.js` (~20 lines on `claude/exact-levers`, read) | keeps all four; the owner's own word (Amendment 12) |
+| **P** | **pause the fill while an exact frame is owed** (Amendment 12; EXACT-LEVERS' `pause`) | the view's downloader asks no new run and ends the running one (`end_stream`, at the next frame boundary); the frames it had not yet started are owed again; resumed when the exact frame is in. *Corrected (B1)*: first written "its frames on the wire are dropped"; they are not: every frame already handed to quinn still goes out (§2, last paragraph) | removes cause 2 only once the fill's bytes already handed to quinn have drained (about 1.9 MB measured by EXACT-LEVERS, up to the 10 MB send window, read); the queue already standing (cause 1) still drains in front | waits for the exact frame; the dropped frames are fetched again (bytes spent twice: not measured) | as built, the paused downloader also holds a jump's ask: must be changed to pause the fill only (read, `claude/exact-levers` `downloader.js:442, 587`) | none: `end_stream` exists | client: `controller.js` `#fetchExact`, `consumer.js`, `downloader.js` (~20 lines on `claude/exact-levers`, read) | keeps all four; the owner's own word (Amendment 12) |
 | **P′** | **pause only the keep part** (READ-AHEAD-O1's recommendation) | as P, under read-ahead only, the decode part left running | removes the keep part's share; window's fill still competes | the keep part waits; the decode part does not | untouched | none | client, as P, one condition more | keeps all four; window's press unchanged |
-| **B** | **bound the fill's bytes in flight** | the view server's send window follows cwnd (`--send-window-follows-cwnd`, a lab lever today, read `server/src/transport/link.rs:78`), so little waits unsent; or a smaller run asked at a time | trims the unsent part (§2's last paragraph); the queue standing in the network is cwnd's, unchanged | a trade-off on the view's own asks (ASKAHEAD, as EXACT-PATH-OPTIONS §4 reads it) | may help: less unsent fill in front of the jump's ranked stream | none | server: a flag's default | keeps all four; small alone |
-| **C** | **the exact frame on the view's session, ranked first** (`docs/design/api-v0.md` §6, D4) | one connection, one controller; the exact stream ranked above the fill's | removes causes 2 and 3; the standing queue stays in front | ranked below the exact frame: waits only for it | unchanged | the series named in the wire; a session holding several stores | server, wire and client: structural (read, EXACT-PATH-OPTIONS §2) | breaks *no structural change without a strong reason*; measured −39 to −50 % clean, **+28 to +61 % under 1 % random loss** (`api-v0.md` §6): A kept for V0 |
+| **B** | **bound the fill's bytes in flight** | the view server's send window follows cwnd (`--send-window-follows-cwnd`, a lab lever today, read `server/src/transport/link.rs:78`), so little waits unsent; or a smaller run asked at a time | trims the unsent part (§2's last paragraph); the queue standing in the network is cwnd's, unchanged | a trade-off on the view's own asks (ASKAHEAD, as EXACT-PATH-OPTIONS §4 reads it); on one connection the window alone cost the fill +13 to +108 ms in six 103 Mbit/s cells (`ask-during-a-fill.md`, TW, measured) | may help: less unsent fill in front of the jump's ranked stream | none | server: the flag moved out of `lab_levers.rs` into the product's options, since the default build refuses it today (`main.rs` `the_default_build_refuses_every_lab_lever`; `server/scripts/check_telemetry_absent.sh` fails on its name); *corrected (m1)*, first written "a flag's default" | keeps all four; bounds what P leaves to drain |
+| **R** | **reset the fill's streams at the pause** (added by the fix, B1) | with P, the fill's streams not yet fully delivered are reset: the server calls quinn's `reset` on them (S6′), which drops their locally buffered data and stops retransmitting it (S1 §19.4). The client's route alone, cancelling each fill stream's reader (S3: `readable.cancel(error)` "aborts receiving"), sends STOP_SENDING (S1 §3.5), which only *asks* for the reset: quinn-proto 0.11.19 records it and resets a stream only if the application calls `reset` or drops a stream it has not finished (read, `streams/state.rs` `received_stop_sending`, quinn `SendStream::drop`), and the product finishes every frame's stream once buffered, so STOP_SENDING alone resets nothing (read) | removes what P leaves to drain, the part not yet sent; bytes already in the network's queue (cause 1) still arrive and are discarded | the reset frames are fetched again whole: bytes spent twice, up to what was buffered (not measured) | untouched if only the fill's streams are reset (an ask's stream ranks apart, `take_ask_priority`) | the server's side needs a signal: a new message or a new meaning of `end_stream` (WIRE.md change); the client's side needs none on the wire, but the server must answer a stop with `reset` | server: keep each fill stream's handle until delivered and `reset` it on the signal (`link.rs` `Media::send`); today a STOP_SENDING that lands while a frame is being written errors `write_frame`, and that error leaves `serve` and ends the session (read, `server.rs:510`), so a stopped fill stream must stop being an error; client: `downloader.js` | keeps all four; P's own word, done more fully |
+| **C** | **the exact frame on the view's session, ranked first** (`docs/design/api-v0.md` §6, D4) | one connection, one controller; the exact stream ranked above the fill's | removes causes 2 and 3; the standing queue stays in front | ranked below the exact frame: waits only for it | unchanged | the series named in the wire; a session holding several stores | server, wire and client: structural (read, EXACT-PATH-OPTIONS §2) | breaks *no structural change without a strong reason*; measured −39 to −50 % clean, **+28 to +61 % under 1 % random loss** (`api-v0.md` §6): A kept for V0. *Corrected (M1)*: that run was under Cubic ("The servers' controller is CUBIC", `lab/exact-race/README.md` at `6941f78f6`, 12-06), and `api-v0.md` §6 explains C's loss cost by the one-connection Mathis bound, a loss-driven window. The release runs BBR since 12-11 (`tuning.rs`, `#[default] Bbr`), whose window a random loss does not cut that way (theory), so **the lossy cost is not known to stand under BBR**; C is left here for the structural reason alone |
 | **S** | **the fill as a scavenger** (LEDBAT, S7) | the view's connection runs a delay-based controller that yields when a competing flow builds a queue | would hand the exact connection the rate while it sends | slower whenever anything else shares the link, every page, not only at a press | slower beside other traffic | none on the wire; a new controller | server: a controller quinn does not have (read: quinn-proto 0.11.19 ships Cubic, NewReno and BBR) | changes the product's speed everywhere for one case: against `README.md` §Purpose |
 | **H** | **the browser's hints**: `congestionControl: "low-latency"`, `sendOrder` | — | **none**: both act on what the browser *sends* (S3), and the frames are the server's | — | — | — | — | not an option (source) |
 | **J** | **pooling the two sessions** (`allowPooling`) | both sessions on one connection, so one controller | would remove cause 2 if both sessions were one origin | — | — | — | — | **not possible**: the two servers are two origins, and `serverCertificateHashes` "cannot be used with allowPooling" (S3); and S5: no priority between sessions |
 
 Considered and left: a client that stops reading the fill's streams to push back through flow control (S1 §4) only slows
-the fill after the receive windows fill up, seconds at these sizes, and leaves the queue in front as it is (theory);
-cancelling the fill's streams with STOP_SENDING (S1 §19.5) is what P's `end_stream` already achieves for unsent bytes.
+the fill after the receive windows fill up, seconds at these sizes, and leaves the queue in front as it is (theory).
+*Corrected (B1)*: this line first read "cancelling the fill's streams with STOP_SENDING (S1 §19.5) is what P's `end_stream`
+already achieves for unsent bytes". That was wrong: `end_stream` stops the planner, not the bytes quinn already holds (§2,
+last paragraph). Cancelling the streams is now option R above.
 
 ## 4 · What each would change, in numbers (theory)
 
@@ -84,23 +104,37 @@ At 18 Mbit/s behind an 800 ms queue, the cell where the wait is largest (EXACT-P
 A during the download 7.32 s, at rest 1.10 s, C ranked 1.80 s. EXACT-LEVERS measured P at −2.3 s of a 4.4 s base there.
 Under BBR the base is smaller (LINK-CEILING: 2.3-2.6 s) and the standing queue is BBR's, so **P's gain under BBR is not
 known**; by §2 it is at most the 1.3-1.7 s excess, less whatever the queue standing at the press holds (theory, a bound,
-not an estimate).
+not an estimate). *Corrected (B1)*: less also the time the fill's bytes already handed to quinn take to drain beside the
+exact frame. At 18 Mbit/s EXACT-LEVERS' 1.9 MB take about 0.84 s alone on the link, and a full 10 MB send window about
+4.4 s (derived: bytes × 8 ÷ rate); EXACT-LEVERS' corrected floor gave P 6 % in that cell (derived there, beside the −2.3 s
+it measured under Cubic, whose idle restart the floor does not model). So P alone may gain little of the
+excess; **R** (the reset) or **B** (a send window that follows cwnd) is what takes that part away, R by dropping it, B by
+never buffering it (theory).
 
 ## 5 · The measurement that decides
 
 **P first** (the owner's word, Amendment 12; the cheapest; no wire change), changed so a jump's ask is never paused, under
-both presets; **B** as a second arm, alone and with P. C is not re-opened here: its lossy cost was measured and A stands for
-V0. S and H are out by their sources.
+both presets; **B** as a second arm, alone and with P; **R** with P as a third, since by §4 P alone leaves the buffered fill to
+drain (*added (B1)*). C is not re-opened here: it breaks *no structural change*; *corrected (M1)*, first written "its lossy
+cost was measured", which was under Cubic and is not known to stand under BBR; a C arm under BBR is EXACT-RACE re-run, owed
+to the owner as a trade-off if the arms below leave the press slow. S and H are out by their sources.
 
 * **Cells**: X during the fill (the window preset) and X during the keep part (read-ahead), as LINK-CEILING and READ-AHEAD-O1
   ran them: LOSS, DEEP18, LTE, CLEAN on the relay; the host path (one row at a time, HOST-LOCK).
-* **Arms**: the release; P; B; P with B; interleaved in a Williams order, 10 rounds a cell, as EXACT-LEVERS.
+* **Arms**: the release; P; B; P with B; P with R; and, in the read-ahead cells only, P′. Under read-ahead, **P pauses the
+  whole fill (the decode part and the keep part) and P′ the keep part only** (*corrected (m2)*: first left unnamed). Interleaved
+  in a Williams order, 10 rounds a cell, as EXACT-LEVERS (with an odd number of arms a Williams design needs both its
+  sequences, so the rounds are a multiple of two).
 * **Readings**: the press to *✓ Lossless*; the view's refill end after the press (the fill's cost); a J1 jump asked during
   the pause (the jump's cost: must tie); bytes the view server sent twice (P's data cost); the opening's first picture
   (must tie: the overlap kept).
 * **Rule, before any row**: P is adopted if the press improves beyond its interval on at least two of LOSS, DEEP18, LTE
   under window, no cell's J1 or first picture is slower beyond its interval, and the view's refill cost is reported, not
-  ruled on (the owner weighs it). B is adopted only if it adds to P on the same terms.
+  ruled on (the owner weighs it). B, and R, are adopted only if each adds to P on the same terms; P′ against P on the
+  read-ahead cells the same way. *The interval (m3)*: each arm's Δ against the release of the same round, cell and press,
+  round-paired; its median and 95 % bootstrap interval over rounds, as EXACT-LEVERS' `summary.mjs`; "beyond its interval"
+  means the interval excludes zero. **The per-cell predictions are not written here**: they are the protocol row's, written
+  by a session that will not run it (the measurement rule, `docs/queue-2026-11-24.md` §Standing rules, rule 2).
 * **Fixtures and limits to name**: `dbts_b1` with its view `dbts_b1-q8-g8`; headless Chromium, software decode, one 4-vCPU
   container; no phone, no radio (the relay's one queue is the model of a phone's radio queue, theory); the host's ~53 Mbit/s
   ceiling.
@@ -115,7 +149,19 @@ Fetched 2026-12-12 into the session's scratch space; quotes checked word for wor
   on a given stream or for the entire connection." §19.5: "An endpoint uses a STOP_SENDING frame (type=0x05) to communicate
   that incoming data is being discarded on receipt per application request."
 * **S2**, RFC 9002, <https://www.rfc-editor.org/rfc/rfc9002.txt>, §7: "The congestion controller is per path"; §7.2: "QUIC
-  begins every connection in slow start with the congestion window set to an initial value."
+  begins every connection in slow start with the congestion window set to an initial value." *Corrected (n1)*: §7's
+  sentence goes on "so packets sent on other paths do not alter the current path's congestion controller": it is about
+  paths within one connection. That two connections have two controllers follows from §7.2's "every connection" starting
+  its own window (theory from the source), and from the code: quinn-proto 0.11.19 builds a controller into each connection's
+  path state from the factory `tuning.rs` sets (`connection/paths.rs`, read).
+* **S1, added by the fix**, the same RFC 9000: §3.5: "A STOP_SENDING frame requests that the receiving endpoint send a
+  RESET_STREAM frame. An endpoint that receives a STOP_SENDING frame MUST send a RESET_STREAM frame if the stream is in the
+  "Ready" or "Send" state. If the stream is in the "Data Sent" state, the endpoint MAY defer sending the RESET_STREAM frame
+  until the packets containing outstanding data are acknowledged or declared lost." §19.4: "After sending a RESET_STREAM, an
+  endpoint ceases transmission and retransmission of STREAM frames on the identified stream." A finished stream is in "Data
+  Sent", so the deferral is allowed for every frame the product has buffered and finished.
+* **S3, added by the fix**, the same draft, its table of API to HTTP/3 protocol: `readable.cancel(error)` "aborts receiving
+  on STREAM with httpErrorCode" (its spacing normalised from the HTML).
 * **S3**, W3C WebTransport, Editor's Draft 4 December 2026, <https://w3c.github.io/webtransport/>: `congestionControl`
   "Optionally specifies an application’s preference for a congestion control algorithm tuned for either throughput or
   low-latency to be used when sending data over this connection. This is a hint to the user agent." `sendOrder`: "Note: This
@@ -129,6 +175,11 @@ Fetched 2026-12-12 into the session's scratch space; quotes checked word for wor
   and datagrams within a WebTransport session".
 * **S6**, quinn 0.11.11, `src/send_stream.rs`, `set_priority`: "Locally buffered data from streams with higher priority will
   be transmitted before data from streams with lower priority." — buffered on that connection; nothing else.
+* **S6′**, the same file, `reset`, fetched 2026-12-12 from crates.io by the fix: "Close the send stream immediately. No new
+  data can be written after calling this method. Locally buffered data is dropped, and previously transmitted data will no
+  longer be retransmitted if lost. If an attempt has already been made to finish the stream, the peer may still receive all
+  written data." quinn-proto 0.11.19 `connection/streams/mod.rs` `reset` subtracts the stream's buffered bytes from the
+  connection's (read).
 * **S7**, RFC 6817, <https://www.rfc-editor.org/rfc/rfc6817.txt>, Abstract: "LEDBAT is designed for use by background
   bulk-transfer applications to be no more aggressive than standard TCP congestion control (as specified in RFC 5681) and
   to yield in the presence of competing flows, thus limiting interference with the network performance of competing flows."
@@ -142,8 +193,14 @@ When you press *Lossless* while the view is still downloading, the exact picture
 view's download is already queued in the network in front of it and keeps sending beside it. So the press takes 2.3-2.8
 times as long as it could on the slow test links (about 1.3-1.7 s more), and up to about five times under read-ahead. You
 already decided the fix in principle: the download pauses while the exact frame is on its way. It was built once in the lab
-(it saved 2.3 s on the slowest link, on the old release) but never put in the product. The other options are weaker or
-cost more: carrying the exact frame inside the view's connection helps on clean links but was measured slower on lossy
-ones and changes the wire and the server; the browser's own priority knobs only order what the browser sends, not what the
-server sends. Recommended next: bring the pause into the release so it pauses the background download but never a jump,
-under both presets, and time it against today's release before adopting it.
+(it saved 2.3 s on the slowest link, on the old release) but never put in the product. *Corrected after review*: a pause
+alone does less than this page first said. When the download is told to stop, the server still sends everything it had
+already handed to its network library, about 1.9 MB in the lab's case and up to 10 MB in theory, and those bytes keep
+competing with the lossless picture. Two things fix that part: the server throws those bytes away at the pause (a "reset"
+of the download's streams, which the page first dismissed by mistake), or it never piles that much up in the first place (a
+smaller send buffer, a lab setting today). The other options are weaker or cost more: carrying the exact frame inside the
+view's connection helps on clean links and changes the wire and the server; it was measured slower on lossy links, but
+under the old congestion control, so that cost may not hold today. The browser's own priority knobs only order what the
+browser sends, not what the server sends. Recommended next: bring the pause into the release so it pauses the background
+download but never a jump, under both presets, and time it, alone, with the reset and with the smaller buffer, against
+today's release before adopting any of them.
