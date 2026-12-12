@@ -133,6 +133,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   one at S's 4-5), but the rule's outcome is neither, since the lead moved to single frames: C1f's frame 0 S −25 to −27 %, C1x
   S −19 to −20 %, a fixed 30-60 ms. Theory: quinn's pacer at 1.25 × a 240 000 B window is under the link's rate (derived 17 and
   34 ms against 29 and 42 measured); unchecked. The levers and the relay not run (blocked for the coordinator's re-aim).
+  *Reviewed 2026-12-12 (SMALL-XFER-CAUSE-REVIEW):* no blocker; the rule committed 12-11 before the first row and unchanged,
+  every median and both frame-0 intervals re-derived from the rows, the rule's "neither" upheld; three minors: the pacing
+  arithmetic set S at 50 Mbit/s where S's own rows show its 77.6 kB frame within 3 ms of a round trip (redone, derived 25-30
+  and 39-47 ms against 30 and 42), the fast mode is ~2.4 round trips and run 1's slow mode 5.6-7.2, and check (i)'s
+  `describe()` was not read; `claude/work-ledger:docs/queue/SMALL-XFER-CAUSE-REVIEW.md`.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
