@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-12 13:46 UTC
-heartbeat: 2026-12-12 14:29 UTC
+heartbeat: 2026-12-12 14:40 UTC
 by: 9J5t3U9N
 outputs: claude/bbr-start 385d5d7d5 (from claude/bbr-rate-sample 72beb0d84)
 ## Resume
+2026-12-12 14:40 UTC: step 2 running, 101 of 384 visits pushed (claude/bbr-start); a resume adds FIRST=<next round> to the rule's command.
 2026-12-12 14:29 UTC: step 1 done, verdict **holds** (lab/bbr-filter/verdict-start-1212.txt, 180 visits). Step 2 built (05c1bbc1f, the
 binary /home/user/rs/bin-start2, sha256 in lab/bbr-filter/banners-start2-1212.json); its rule below, committed before any of
 its rows. Next: the run (command in §Step 2's rule), rows pushed as they land; then the verdict, bbr-cost.md §10, the line doc.
