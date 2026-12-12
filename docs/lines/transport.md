@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-06 against `main` `ab2cc0fb0`, `claude/release-2026-12-04` `abc59e2c7`, `claude/release-2026-12-07`
+Last verified 2026-12-12 (BBR-START, §10 of `bbr-cost.md`, on `claude/bbr-start`); 2026-12-06 against `main` `ab2cc0fb0`, `claude/release-2026-12-04` `abc59e2c7`, `claude/release-2026-12-07`
 `972b5fe3b` (PR 494, gathered, waiting for the owner's merge) and the drafts named below; the lab host's results, T6 and T7
 2026-12-09 against `claude/release-v0` `4c07d34da` with the three host branches merged (`claude/transport-host-results`).
 The design is [`../transport/design.md`](../transport/design.md) and [`../design/wire.md`](../design/wire.md); the bytes,
@@ -72,6 +72,11 @@ One line each; the document holds the reasons and numbers.
   start cost where it was: AR2 ties AR on all six first-picture and exact-frame readings and costs ×1.07-1.13 against the release
   (**measured**, relay, one volume, LOSS and DEEP18 × J1 and X, 60 visits); the release's first over-reading sizing its first
   bursts is the candidate left, **theory**: [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §9.1.
+  *Added 2026-12-12, BBR-START*: checked by intervention, it is that: the patch with quinn's own reading held for its first ten
+  rounds ties the release on the first picture and exact frame (×0.93 and ×0.88-0.92 against the patch alone); a start sized
+  from the initial window for ten rounds (the BBR draft's nominal bandwidth, lab flag `--bbr-nominal-start-rounds`) recovers 9
+  of the patch's 10 start costs but blows up LOSS and JIT again (26 and 30 of 32 visits) and costs DEEP18's jumps ×1.10-1.22
+  (**measured**, relay, one volume, 564 visits): not the start to carry: [`../transport/bbr-cost.md`](../transport/bbr-cost.md) §10.
 * Initial window quinn's 12 000 B (*corrected 2026-12-11, BBR-FILTER-FIX-FIX*: Cubic's; under the release's `bbr` it is quinn's
   BBR start, 200 × 1 200 = 240 000 B, **source**; measured against 12 000 and 38 400 B in `bbr-cost.md` §8); flow windows quinn's; GSO 24 segments a `sendmsg`; one endpoint (the same table).
 * No migration and no 0-RTT from Chrome: none of 216 dials offered a PSK (**measured**, Chromium 141); every handover is

@@ -562,6 +562,84 @@ binaries (the patch alone differs, off under AB); one DBT volume (`dbts_b1-q8-g8
 `takenFirst250` counts changes of the trace's last sample, so a sample equal to the previous is not seen; no host, phone or
 real link.
 
+## 10 · The start: the release's early reading carries the cost, and a start that does not wait for it (2026-12-12, BBR-START)
+
+*Queue row BBR-START: the rules in `claude/work-ledger:docs/queue/BBR-START.md`, each committed before its rows; rows, banners
+and verdicts in `lab/bbr-filter/` (`*-start-1212*`, `*-start2-1212*`). Nothing adopted.*
+
+**Step 1, the cause by intervention.** §9.1 left one candidate (theory): the release's early over-reading lets a fresh
+connection run a bigger window, and the patch's ~0.1 s first-picture cost is its absence. **AH** is the patch (the head of
+`claude/bbr-rate-sample`, AR2's `<`) with quinn's own sample setting the estimate for the first 10 rounds, the patch's filter,
+built alongside, replacing it whole at round 10 (`patches/quinn-proto-0.11.19-bbr-upstream-sample-rounds.patch`, lab flag
+`--bbr-upstream-sample-rounds 10`); **AR** the patch alone; **AB** the release; one binary. Why the estimate moves the window at
+all (**source**, quinn-proto 0.11.19 `congestion/bbr/mod.rs`): in Startup `calculate_cwnd` grows the window by the bytes acked
+whatever the estimate (`self.cwnd_gain < target_window as f32` compares a gain with bytes); the estimate decides Startup's exit
+(three rounds without 25 % growth, or a loss) and, after it, the window's target `cwnd_gain` × estimate × min RTT.
+
+**Run** (180 visits 14:00-14:19 UTC, LOSS and DEEP18 × J1 and X × 15 rounds; 59 `VOID` by the relay's timing guard, kept for
+bytes; the rule asked 5 rounds and was amended to 15 on the void count alone, before any timing was read). Firm differences all
+held; the hold took (AH's estimate at 250 ms 1.64× and 1.67× the link, AB's 1.77× and 1.68×, AR's 0.97× and 0.99×).
+
+* **Time (measured, `verdict-start-1212.txt`).** AR costs against AB on four of the six start readings (first picture
+  ×1.06-1.08, exact frame ×1.09 on DEEP18). AH against AR: the first picture **helps** on LOSS J1, LOSS X and DEEP18 X
+  (×0.930-0.939), DEEP18 J1 a tie at ×0.950; the exact frame helps on both forms (×0.878, ×0.915); no reading costs. AH against
+  AB: a tie on all six start readings. The first 5 rounds alone (provisional) gave the same word.
+* **The burst (measured, not ruled).** Most bytes in flight in the lossy connection's first 500 ms, median: AB 372 / 359 kB
+  (LOSS / DEEP18), AH 398 / 359, AR 215 / 232. The exact frame's connection over its life: AB 398 / 280, AH 238 / 250, AR 247 /
+  256, so the exact frame's help under AH is **not** read as a bigger peak in flight (*not explained*).
+* **The wire (measured, not ruled).** Blown visits on LOSS: AB 19/30, AH 3/30, AR 0/30; estimate peak at the median visit AB
+  8.8×, AH 1.9× (max 4.9×), AR 1.03×; sent MB 12.6 / 7.7 / 7.6. DEEP18: none blown in any arm.
+
+**Verdict by the rule: holds.** Holding the release's early reading for ten rounds gives the patch back the release's first
+picture and exact frame; the start cost is that reading's. Predictions: *H-§9* held on time (AH ties AB, about ×0.93 against
+AR, as predicted) and on the lossy connection's burst, missed on the exact connection's; *H-0* refuted. The expectation
+"neither firmly" was wrong. How it serves the value statement: it locates the ~0.1 s a correct reading cost each fresh
+connection in its first ten rounds, so a start can keep the reading's end of the floods without paying it.
+
+**Step 2, a start that does not wait for the reading.** The authors' start (**source**, draft-ietf-ccwg-bbr-06, fetched
+2026-12-12): "When a BBR flow starts it has no bw estimate (bw is 0).  So in this case it sets an initial pacing rate based on
+the transport sender implementation's initial congestion window ("C.InitialCwnd", e.g. from [RFC6928]), the initial C.srtt
+after the first non-zero RTT sample, and the initial pacing_gain:" … "nominal_bandwidth = C.InitialCwnd / (C.srtt ? C.srtt :
+1ms)" … "C.pacing_rate =  BBR.StartupPacingGain * nominal_bandwidth", and the rate is lowered only once the pipe is full: "if
+(BBR.full_bw_reached || rate > C.pacing_rate)". **Built** (`patches/quinn-proto-0.11.19-bbr-nominal-start.patch`, lab flag
+`--bbr-nominal-start-rounds 10`, with `--bbr-delivery-rate`; arm **AS**): quinn paces by the window (§2), so for the first 10
+rounds the window's target is sized from max(estimate, initial window ÷ min RTT), at least 2 × 240 000 = 480 000 B; Startup's
+exit still reads the measured estimate. Departures, named: min RTT for the draft's first srtt; ten rounds, not full_bw_reached,
+end it; the window, not a pacing rate, carries it.
+
+**Run** (rule committed before its rows; 384 visits 14:30-15:08 UTC, CLEAN, LOSS, DEEP18, JIT × J1, J3, K, X × 8 rounds; 0
+errors, 45 `VOID`; one binary for AB, AR, AS; `verdict-start2-1212.txt`). Firm differences all held.
+
+* **Time (measured).** AR against AB: 10 costs, 12 helps, 30 ties of 52; its costs are the first picture on LOSS and DEEP18
+  (×1.06-1.09) and the exact frame on CLEAN (×1.36), LOSS (×1.13) and DEEP18 (×1.07); its helps JIT's fills and jumps and LOSS's
+  J3 (×0.54-0.95). **AS against AR: helps on 9 of the 10 start readings AR costs on** (first picture ×0.87-0.93, exact frame
+  ×0.87-0.88; CLEAN's exact frame ×0.88), and on JIT's first pictures and exact frame; **costs on five jumps**: LOSS J1, J3, K
+  (×1.06-1.18) and DEEP18 J1, J3 (×1.13-1.26). AS against AB: 16 helps (JIT's every first picture, fill and jump, ×0.59-0.94;
+  LOSS J3; DEEP18 K's jump and X's exact frame), 34 ties, **2 costs**: DEEP18 J1's jump ×1.22, J3's ×1.10.
+* **The wire (measured).** The floor overfills the queues: bytes in flight in the first 500 ms AS 534 / 518 kB on LOSS / DEEP18
+  against AB's 344 / 335 and AR's 205 / 227. Blown visits: **LOSS AS 26/32** (AB 19, AR 0; more than AB at p = 0.05, than AR at
+  p < 10⁻¹¹), **JIT AS 30/32** (AB 31, AR 5); CLEAN and DEEP18 none but one AB CLEAN visit. Median lost MB LOSS 1.19 (AB 3.50,
+  AR 0.09), JIT 1.62 (AB 5.73, AR 0.18); sent MB LOSS 11.2 (AB 14.1, AR 9.5). The estimate stays the patch's (peak 1.02-1.25×
+  the link at the median visit).
+
+**Verdict by the rule: the start recovers the start cost; AS is not the start to carry** (it costs on DEEP18 J1 and J3's jumps,
+and its blown visits are not fewer than the release's on LOSS and JIT). *Derived, after the rows*: 480 000 B is above LOSS's
+200-packet queue plus its BDP (about 240 000 + 112 000 B) and JIT's, so for its ten rounds the floor overflows them as the
+release's over-reading does; DEEP18's 800 ms queue holds it without loss, and the jump asked at 300 ms waits behind it.
+Predictions: the start's time **held** (ties or helps against AB on the first picture and exact frame); the wire **missed**
+badly (predicted 0-3 of 30 blown on LOSS; measured 26 of 32), the CLEAN overflow (corrected before the rows) did not happen,
+and DEEP18's jump costs were not predicted. How it serves the value statement: the ~0.1 s is bought by the size of the
+start's window in its first rounds, and a window sized from the initial one buys it back but floods the shallow queues the
+patch had stopped flooding; a start between the two (a smaller floor, fewer rounds, or the floor only until the first loss)
+is the next candidate, *theory*, not built.
+
+**Limits.** One DBT volume (`dbts_b1-q8-g8` with `dbts_b1`); the userspace relay on one 4-vCPU container (servers and browser
+on CPUs 0-2, the relay on 3); step 1 59 of 180 and step 2 45 of 384 visits voided by its timing guard (timings from kept
+visits, 5-11 a reading; bytes from all); no AA arm, so the floor is 30 ms or 5 % without the A/A term; the `telemetry`
+build; ten rounds chosen from quinn's filter window, not tuned; the patch's departures (§9) and the start's named above;
+no host, phone or real link.
+
+
 ## Fixtures and limits
 
 `dbts_b1-q8-g8` with `dbts_b1` (one DBT volume, 50 frames, groups of 8) in every row read; the userspace relay's LOSS, DEEP18
