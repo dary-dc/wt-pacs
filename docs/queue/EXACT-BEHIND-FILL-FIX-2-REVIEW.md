@@ -26,3 +26,13 @@ stream's end, as QUIC scopes STOP_SENDING; the WASM client's stop on an envelope
 a side effect (the TS client stays connected there, and `docs/CLIENTS.md` lists no such difference); and (b)'s new
 message adds protocol where (a) removes a meaning. A design change: documented, reviewed and tested, by the rows
 EXACT-BEHIND-FILL-FIX-3, its review, STREAM-STOP-BUILD and its review (`docs/queue-2026-12-09.md`).
+
+## EXACT-BEHIND-FILL-FIX-3 (2026-12-12, 19:25 UTC)
+
+B1 corrected in place on `claude/exact-behind-fill` at `050087d5b` (PR 524), theory and reading only, nothing built or run:
+R's wire column now reads a wire change (WIRE.md's "A stream stop is a goodbye whatever its code" quoted; RFC 9000 §3.5,
+§19.5 as S1 already quotes them); its code column names the stop path read at `ec48c80dd` (`server.rs:415, 439-441, 510`)
+and the WASM client's `reader.cancel()` after its read loop (`client/transport/wasm/src/session.rs:294`); its settled-points
+cell names the owner's call; §5's N1 re-read corrected ("no wire change, so it costs … less than B's flag move" struck, the
+arms' order unchanged); §7 says in plain words that a cancel changes the protocol and that the owner chose it; a new §8
+Decisions records the call; the header and `docs/lines/client.md` carry the correction. `check_links` 0 unresolved.
