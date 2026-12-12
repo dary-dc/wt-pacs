@@ -68,7 +68,7 @@ export function checks(row) {
   return {
     T1: row.arm !== "U" || row.h3 === true,
     T2: row.shaped.fillMs === null || row.shaped.fillMs >= (bytes * 8 * 1000) / bits(row.shaped.rate),
-    T3: row.arm !== "U" || row.shaped.clipRequests.length >= 2,
+    T3: row.arm !== "U" || row.shaped.clipRequests.filter((l) => / 206 /.test(l)).length >= 2,
     exact: row.exact.quality === "lossless",
   };
 }

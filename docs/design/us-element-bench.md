@@ -42,7 +42,7 @@ What each cell should show, before any row (**theory**, from the arms' code and 
 * **T2** the shaping is on the wire: a shaped fixture's fill takes at least its bytes over the rate (O and E: the view's bytes;
   U: the MP4's); a row that fills faster is void.
 * **T3** U's far seek is a range: during a shaped U fixture nginx logs at least two requests for the clip (the head and the
-  sought range) before the fill ends.
+  sought range) before the fill ends. *Read as two `206` responses since the long clip's run: a `304` revalidation had passed it.*
 * **T4** each arm runs twice a round, mirrored: the two runs' difference is that arm's A/A spread on the cell.
 
 ## 2. The rule, fixed before the first row
@@ -173,7 +173,12 @@ Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/
   landed in 20 s and the clip was never buffered whole in 90 s. nginx logged, beside the ~5.4 MB range, a 79 869 B one, and the
   shaped tab moved 13.0 MB against the clip's 5.6. Cause **not determined**; the reading (**theory**) is a second range the
   player asks (near the file's end) queued behind the first range's bytes on the one link. On the two small clips U's whole file
-  came in one response first, so its first frame there is the clip's transfer time (1.4–1.7 s).
+  came in one response first, so its first frame there is the clip's transfer time (1.4–1.7 s); on `usb_cine_long` (3.95 MB) the
+  same, 17.7 s (§4.3). Every clip fits one reading (**theory**, not checked inside Chromium): the player's demuxer reads up to a
+  probe size before its first frame, FFmpeg's default for which is "Set probing size in bytes, i.e. the size of the data to analyze
+  to get stream information. [...] It is 5000000 by default" (**source**, FFmpeg's formats documentation, `probesize`): the three
+  clips under 5 MB are read whole first, `ustrus_1` about 4.9 MB of its 5.6 (**derived** from 19.6 s at 2 Mbit/s). If it holds,
+  U's first picture on a slow link is the transfer of min(clip, ~5 MB), whatever the moov's place.
 * **Paused moves cost the element one to three periods more**: a step is a seek, a decode from the group's key frame and a canvas
   copy, 33–50 ms median against O's 16 ms (one period), p90 33–66 ms against 17–25. Scroll search at 25 slices/s still keeps up
   on the small clips; on `ustrus_1` E misses 6 % of the steps.
@@ -184,6 +189,21 @@ Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/
   after scrolling the small clips it is level or up to 25 MB higher.
 * **E is the fastest first frame on a slow link** (medians 0.36–0.90 s against O's 1.4–1.6 s); O's shaped tab also moved more bytes than
   E's on the same view (9.4 MB against 6.6 on `ustrus_1`), not decomposed here.
+
+### 4.3 usb_cine_long (515 frames, 25 fps, view 3.97 MB, MP4 3.95 MB), its own two rounds
+
+Rows `lab/element/paths/rows/bench-2026-12-12-long.jsonl`, 12 fixtures, same rule, no run lost, 12 of 12 exact frames `lossless`,
+busiest cell 2.6 cores. U fetched the clip in one `206` (T3 fails: its far seek claims nothing).
+
+| cell | O | E | U |
+| --- | --- | --- | --- |
+| first frame, loopback / 2 Mbit/s | 266 / 1490 ms | 155 / 394 ms, better / better | 171 / **17 726** ms, better / worse |
+| far seek during the load | 2543 ms | **never shown** (4 of 4), worse | – (T3) |
+| step forward / back, median; p90 | 16 / 16; 17 / 17 ms | 33 / 33; 34 / 34 ms, worse | 33 / 33; 33 / 33 ms, ties / worse at p90 back |
+| scroll: steps seen | 100 % | 98 %, ties | 99 %, ties |
+| on time, loops 2+; stalls | 100 %; 0 | 100 %; 0 | 100 %; 0 |
+| CPU s: load, play, steps, scroll | 3.25, 23, 2.13, 22 | 0.90, 12, 6.12, 61, better / worse | 2.29, 13, 7.58, 73, better / worse |
+| PSS at play's end | 482 MB | 303 MB, better | 325 MB, better |
 
 **By §2's rule neither element arm replaces the baseline**: each is better on load and playback cost and memory, E on the first
 frame over a slow link; each is worse on paused steps (p90 everywhere), on the CPU of stepping and scrolling, and on the far seek
