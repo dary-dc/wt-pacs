@@ -14,6 +14,11 @@ The workers read these in order, each until its closing time, and take the first
 
 A new queue file is added here, not to the workers' prompts.
 
+**Leaner workers, since 2026-12-12 (the owner: cut waste, never checks).** `due.py` lists only rows a worker can take
+(start within 30 min, named prerequisites done, not running; `--all` lists every row not done). Workers D and E read a queue
+file down to its Rows heading plus their own row and brief, wait on a long job at most every 30 minutes, end without watching
+a PR they open, and carry no Claude Docs connector. Reviews, fix loops and models are unchanged.
+
 **Workers start on events, since 2026-12-10 (the owner's word).** Worker D fires on a push to `claude/work-ledger` that
 changes a `docs/queue-*.md` file (rows added, a fix loop's rows included) or `docs/queue/DONE.log` (a row finished: the
 next one may be due), and as a fallback at 04:15; worker E only at 16:35, as a second fallback; B and C are off; the
