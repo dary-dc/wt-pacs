@@ -54,9 +54,21 @@ every process of the cell's CPU seconds) and memory (the sum of every process's 
 O's or the A/A spread, the larger. The exact frame: the lossless press on the paused slice must end with the product's own
 checksum of the exact frame matching (`progress().seen.exact` up by one and the slice shown `lossless`), every arm, every run;
 one failure blocks the arm. *Added after the smoke run (one round on uscine_crc1, 16:20 UTC), before the measured
-rows, the rule's only change:* a count (stalls; far seeks never shown in 20 s) is **worse** on any higher median, no margin;
+rows, ~~the rule's only change~~ (not the only one: *Changed after data* below):* a count (stalls; far seeks never shown in 20 s) is **worse** on any higher median, no margin;
 T3 gates the far-seek cell alone. A cell where the host saturates (every process's CPU over the cell's wall time above 3.5 of the 4
 cores) claims nothing. A cell whose intervention (T1 to T3) fails claims nothing. Nothing here is about a phone.
+
+*Changed after data* (the review's M1), each with what it moved:
+
+* The shaped rate, 20 → 2 Mbit/s, in the count rule's commit (`5e9242fbe`), after the smoke run, before the measured rows. It
+  decides U's shaped first frame on `ustrus_1`: about 4.9 MB first is ~2 s at 20 Mbit/s and ~19.6 s at 2 (**derived**).
+* T3 read as two `206` responses (`20cab33f2`), after the 36 rows (declared in §1): U claims less.
+* T2 passes a row with no fill (the clip never whole in 90 s) (`c0488bba6`), after the 36 rows, undeclared until the review:
+  before it U's four `ustrus_1` rows failed T2 and claimed nothing shaped; after it their shaped first frame (19.6 s) and far
+  seek (never shown) count, both worse.
+* Every first frame timed from navigation start (`performance.timeOrigin`, every arm's one origin), after the review's B1:
+  the first runs started E's and U's clock at the page's `issuedAt`, set after the metadata and the element module's import,
+  and O's before them (§4.4).
 
 ## 3. Setup
 
@@ -138,7 +150,7 @@ rows. **The host** never saturated: the busiest cell used 2.7 of 4 cores (O's lo
 | | step forward / back, median | 16 / 16 ms | 34 / 33 ms, worse / ties | 33 / 33 ms, ties / ties |
 | | step forward / back, p90 | 17 / 25 ms | 50 / 50 ms, worse | 49 / 50 ms, worse |
 | | scroll: steps seen, settle | 100 %, 6 ms | 100 %, 21 ms, ties | 100 %, 19 ms, ties |
-| | on time, loops 2+ (low–high) | 100 % | 88–100 % | 85–100 % |
+| | on time, loops 2+ (low–high) | 100 % | 88–100 %, worse low / ties high | 85–100 %, worse low / ties high |
 | | CPU s: load, play, steps, scroll | 0.94, 1.66, 0.78, 1.08 | 0.65, 1.03, 2.38, 3.09 | 0.60, 1.06, 2.55, 3.35 |
 | | PSS at play's end | 324 MB | 280 MB, better | 283 MB, better |
 | uscine_crc2 | first frame, loopback / 2 Mbit/s | 268 / 1624 ms | 161 / 813 ms | 145 / 1678 ms |
@@ -156,7 +168,12 @@ rows. **The host** never saturated: the busiest cell used 2.7 of 4 cores (O's lo
 | | PSS at load's end | 477 MB | 308 MB, better | 316 MB, better |
 | | bytes on the shaped link | 9.4 MB | 6.6 MB | 13.0 MB |
 
-Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/rows/bench-2026-12-12.jsonl`.
+Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/rows/bench-2026-12-12.jsonl` (the first-frame
+cells of that file read "no data" since the one origin: §4.4 has them). The on-time low edge counts as late the frames headless
+Chromium never reports (§1 item 2), so a call on it is an upper bound on lateness, not a finding: `uscine_crc2`'s too (0.88 both
+arms, worse low, ties high). The load cell loses the blank tab's renderer for the page's on every row; the reader drops the
+leaving process's CPU, about 0.02 s a row (0.24–0.31 s summed an arm over 16 rows, **measured** by the review): under every
+margin, no call moves.
 
 ### 4.2 What the numbers say
 
@@ -180,7 +197,9 @@ Every cell and margin: `node lab/element/paths/bench-read.mjs lab/element/paths/
   clips under 5 MB are read whole first, `ustrus_1` about 4.9 MB of its 5.6 (**derived** from 19.6 s at 2 Mbit/s). If it holds,
   U's first picture on a slow link is the transfer of min(clip, ~5 MB), whatever the moov's place.
 * **Paused moves cost the element one to three periods more**: a step is a seek, a decode from the group's key frame and a canvas
-  copy, 33–50 ms median against O's 16 ms (one period), p90 33–66 ms against 17–25. Scroll search at 25 slices/s still keeps up
+  copy, 33–50 ms median against O's 16 ms (one period), p90 33–66 ms against 17–25. The medians do not resolve the call: two
+  periods against one is a difference of one P, the margin is one P (16.7 ms), so E's "worse" (34) and U's "ties" (33) on the
+  same mechanism turn on under a millisecond; the p90 rows carry the claim. Scroll search at 25 slices/s still keeps up
   on the small clips; on `ustrus_1` E misses 6 % of the steps.
 * **CPU moves, it does not shrink**: the element arms spend less while loading and playing (O decodes every frame once during the
   fill and paints each frame through GL; the video composites), 31–38 % less playing and 17–68 % less loading; but three to four times more on paused steps and
