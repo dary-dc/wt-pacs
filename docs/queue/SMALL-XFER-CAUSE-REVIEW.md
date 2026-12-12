@@ -1,7 +1,27 @@
-state: started
+state: done (no blocker, three minors; no fix row)
 started: 2026-12-12 14:46 UTC
-heartbeat: 2026-12-12 14:46 UTC
+heartbeat: 2026-12-12 14:48 UTC
 by: kCobosCd
-outputs: (none yet)
+outputs: claude/small-xfer-cause 7349f6576 (docs/lines/transport.md, the review's line); this file; no PR (none named), nothing merged
 ## Resume
-2026-12-12 14:46 UTC: claimed. Blind review of SMALL-XFER-CAUSE step A: the rule's commit before the first row, rows re-derived, each lever from its own pair of arms, packet timings against the claim. Findings here.
+2026-12-12 14:48 UTC: done. Read blind against the rule at 12e85fe0c and the rows at e3c32f7a4 and 6f6ea83cc; nothing left to do.
+## Findings
+Reviewed: claude/small-xfer-cause at 52f521d97 (h3-fetch.md §Why the stock server leads, §A; rows h3-2026-12-12-run1.txt, -run2.txt, -read.txt) and claude/work-ledger docs/queue/SMALL-XFER-CAUSE/ (pace_fit.py, ss_model.py, model.txt).
+
+1. **The rule came first** (checked): 12e85fe0c (2026-12-11 17:13 UTC) adds the theory and the rule; the first row lands at e3c32f7a4 (12-12 13:26). `git diff 12e85fe0c origin/claude/small-xfer-cause` on h3-fetch.md removes no line: the rule was not touched after the rows.
+2. **Rows re-derived** (measured, recomputed): an independent script (medians of rounds 1-16 per cell and arm, round 0 dropped) gives every W and S median in §A's table to the millisecond (C1f W 278.9 / 902.7, Sf 575.3 / 908.9; C1x W 146.4 / 224.8, Sf 116.7 / 182.6; C2r W 5 979 / 6 345, Sr 6 388 / 6 697; C0 W 1 544 / 1 462, S 1 069 / 1 646). `h3_read.py` re-run on both rows files reproduces `-read.txt` byte for byte. C1f frame 0 through `H3-HOST-RUN-REVIEW/frame0.py` (fed the rows' JSON lines): −26.7 % [−27.1, −26.1] and −25.1 % [−25.5, −25.0], as written. W's bimodal C1f lists check (run 1 W ten at 259-297, six at 636-817; WW thirteen at 267-291, three at 509-682; run 2 as written).
+3. **Each reading from its own pair of arms** (checked): step A has no lever; every S ÷ W reading is S's arm against W in the same cell and round, and W against WW is the A/A (C1x 146.4 against 147.1, 224.8 against 225.6: the lead on single frames is not W's noise). B and C, the levers, were not run, so there is no lever to read.
+4. **The rule's outcome** (checked): "still holds" needs S ÷ W ≤ ×0.95 on C1f in both runs (run 1 +105.5 %, run 2 +0.9 %: no); "no longer holds" needs C1f and both frame-0 readings tie or favour W in both runs (C1f frame 0 S −25 to −27 %: no). **Neither** is the right reading; blocking for a re-aim rather than running B and C as written followed the rule.
+5. **Packet timings against the claim**: none exist. Step A carried no capture (the rule puts it in C), so §A's two readings (the slow mode as lost first flights; C1x as pacing) are theory, and §A labels them so. Nothing claimed as measured rests on a timing that was not taken.
+
+**Blockers: none.**
+
+Minors (for whoever writes next in §A; no fix row):
+* **m1, the pacing arithmetic's baseline** (derived): `pace_fit.py` sets S's single frame at the 50 Mbit/s link (12 ms) and finds the pacer 8-12 ms short. S's own rows say S is not held to 50 Mbit/s on one frame: its C1x (77 593 B) median equals its C1f frame 0 (16 028 B) to 0.2 ms in both runs (116.7 against 116.8; 182.6 against 182.8), 3 ms over run 1's TCP connect (113.5). With S's time as the baseline and quinn's first 10 packets (12 000 B) unpaced, the pacer's cost is (77 593 − 12 000) ÷ (1.25 × 240 000 B ÷ srtt) to 77 593 ÷ that rate: **25-30 ms and 39-47 ms derived, against 29.7 and 42.2 measured**. The sentence "the right size and direction, short by 8-12 ms" undersells candidate 1 for C1x; still theory until a capture or a lever. It also says the host's path passes a short burst well above 50 Mbit/s (derived from S's rows, not measured directly), which bears on host-ceiling.md's Bound and on the slow mode's lost-burst reading.
+* **m2, round trips** (derived from the rows): the fast mode is about 2.4 round trips (run 1 259-297 ms over 113.5; run 2 429-469 over ~180), not 1.9; it is compared with the model's 283 ms at 140 ms, a different round trip. Run 1's slow mode is 5.6-7.2 round trips, slower than S's 5.1, not "at S's 4-5".
+* **m3, check (i)**: the rule asks the server's `describe()` line before a cell counts; §A says it was not read and checks by source, commit and the printed command. Disclosed and low risk (`bbr` is the default at 28de81a82, no flag given), but the check as written was not met.
+* Also seen: W's C1f frame 0 (16 kB, 159 / 245 ms) arrives later than W's lone 77.6 kB C1x (146 / 225 ms): the fill's first frame waits on something pacing cannot be (it predicts ~1 ms for 16 kB). §A calls it unexplained; this sharpens it as a fill-session question (candidates 6 and 7), not the start's.
+
+**Fixtures and limits** (as the row's): usb_cine-q8-g8 (466 786 B, lossy-sourced), usb_cine frame 37 (77 593 B), dbts_b1; the host's ceiling about 53 Mbit/s sustained; two GitHub-hosted runners (4 vCPU, software GL), AWS us-east-1 and Azure westus2, one afternoon; Chromium 141; never a phone, a radio, Firefox or Safari. This review ran nothing on the host.
+
+**For the owner, in plain words**: I re-checked the work that compared our server with an ordinary web server on short downloads. The numbers are right: I recomputed every one from the raw records and got the same answers, and the test's pass/fail rule was written down before any test ran and never changed afterwards. Its conclusion stands: our old disadvantage on a whole short clip is gone, and a smaller one remains on single pictures, about 30 to 40 thousandths of a second. One correction to the explanation: the ordinary server delivers a single picture almost instantly once the first byte arrives, faster than the worker assumed, so our sender's deliberate spacing of its packets explains nearly all of the remaining gap, not just most of it. That is still arithmetic, not a test; proving it means one small, controlled experiment on the lab machine.
