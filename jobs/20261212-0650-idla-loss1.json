@@ -1,0 +1,1 @@
+{"commit": "94be4a33c2abbda4a597a45b28c1da88229d44b6", "script": "idle-deploys.sh", "args": ["block_s=600", "blocks=4", "profile=loss1-40", "dbts_b1", "usb_cine-q8-g8", "usb_cine"], "timeout_s": 3600}
