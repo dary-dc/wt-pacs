@@ -37,8 +37,14 @@ relay (lab/scripts/link_impair.py), then the theory with quoted sources and the 
 3. **Step 1 (measured, 7 rounds, interleaved)**: frame 0 (467 835 B) `POL10` / `SH10` medians: AB `bbr` 1 580 / 1 018 ms (x1.55), R
    `cubic-restart` 1 533 / 1 370 ms (x1.12): **not reproduced** for either arm, so no intervention ran and no candidate is decided.
 4. **Readings (measured, on visits that were not slow, so refuting nothing for the host)**: BBR lost 58 % to the bucket, Cubic 20 %; 0
-   persistent congestion, 0 black holes, 0 blocked frames, 0 ACK gaps over 1 s in 14 policed visits.
-5. **Proposed, not queued**: the host confirmation with the server's counters on (W alone through `policer-10`, its dial and first
+   persistent congestion, 0 black holes, 0 blocked frames, 0 ACK gaps over 1 s in 14 policed visits. *Corrected 12-12 (POLICER-CAUSE-FIX,
+   m1)*: Cubic's 20 % is no policer cost: the plain queue of `SH10` took 24 % (BBR 22 %).
+5. *Corrected 12-12 (POLICER-CAUSE-FIX, closing POLICER-CAUSE-REVIEW's B1)*: **C7 leads**, missed by C1-C6: tbf's `limit 3kb` drops
+   whole every GSO send of three or more datagrams whatever the bucket holds (Linux v6.18 `sch_tbf.c`, `sch_fifo.c`; measured on a veth
+   only, `POLICER-CAUSE-REVIEW/tbf-gso-1212.txt`), and the release sends GSO by default; the relay, datagram by datagram, cannot show it.
+   Rule amendment 2 `claude/policer-cause` `5201fcfd1`; section `claude/policer-cause-doc` `92df41c07`. The host check below gains the
+   arm `--segmentation-offload false` against the default, with tc's counters (whose drops count sends, not datagrams: m2).
+   **Proposed, not queued**: the host confirmation with the server's counters on (W alone through `policer-10`, its dial and first
    transfer timed, the bucket's state at each W check's start). The host has what the relay lacks: the bucket shared by every flow on
    its egress, netem's and tbf's queues, the host's UDP/GSO path, Chromium 141 across a real path.
 6. **Fixtures and limits**: `dbts_b1-q8-g8` (frame 0 only timed), one 4-CPU container, loopback through a userspace relay on its own
@@ -48,6 +54,7 @@ relay (lab/scripts/link_impair.py), then the theory with quoted sources and the 
 whatever comes faster once a small allowance is spent) and fetched one 467 kB picture through it fourteen times with the release's two
 congestion methods, against the same speed delivered gently by a queue. On the lab host that size took 33 to 38 seconds with the older
 method; here about one and a half seconds, only 10 to 55 percent slower than through the gentle queue. So the collapse did not come back
-in the laboratory and we did not find its cause; the host adds something the copy leaves out. We did learn that BBR, the release's
+in the laboratory and we did not find its cause; the host adds something the copy leaves out (*corrected 12-12*: most
+likely its limiter throwing away whole bundles of packets, which the copy never sees; POLICER-CAUSE-FIX). We did learn that BBR, the release's
 method, throws away more than half of what it sends into such a policer (the older method about a fifth), and that the slow paths we
 suspected never triggered. Nothing to decide now; the next step, if wanted, is the same test on the lab host with the counters on.
