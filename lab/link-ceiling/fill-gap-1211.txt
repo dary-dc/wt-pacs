@@ -1,0 +1,41 @@
+# theory: a model, not a measurement; queue depth and the shaper's byte count are not known, so swept
+
+W run 1 / nginx run 1: round trip 128 ms, link floor 5302 ms, measured 6757 / 6525 ms
+datagram	shaper counts	goodput Mbit/s	headers ms	queue	start ms	exit repair ms	below ms	tail ms	model ms
+1200	payload	51.19	183	0.00 BDP	658	294	1048	0	7485
+1200	payload	51.19	183	0.25 BDP	658	236	32	0	6411
+1200	payload	51.19	183	0.50 BDP	658	178	0	0	6321
+1200	payload	51.19	183	1.00 BDP	658	592	0	0	6735
+1200	IP	51.19	183	0.00 BDP	658	294	1048	0	7485
+1200	IP	51.19	183	0.25 BDP	658	236	32	0	6411
+1200	IP	51.19	183	0.50 BDP	658	178	0	0	6321
+1200	IP	51.19	183	1.00 BDP	658	592	0	0	6735
+1452	payload	51.86	114	0.00 BDP	661	288	1012	0	7376
+1452	payload	51.86	114	0.25 BDP	661	229	0	0	6306
+1452	payload	51.86	114	0.50 BDP	661	171	0	0	6248
+1452	payload	51.86	114	1.00 BDP	661	576	0	0	6653
+1452	IP	52.06	93	0.00 BDP	662	286	950	0	7294
+1452	IP	52.06	93	0.25 BDP	662	227	0	0	6284
+1452	IP	52.06	93	0.50 BDP	662	169	0	0	6226
+1452	IP	52.06	93	1.00 BDP	662	571	0	0	6628
+floor.py's new-window floor at 53 Mbit/s, no loss: 5968 ms
+
+W run 2 / nginx run 2: round trip 117 ms, link floor 5291 ms, measured 6668 / 6603 ms
+datagram	shaper counts	goodput Mbit/s	headers ms	queue	start ms	exit repair ms	below ms	tail ms	model ms
+1200	payload	51.19	183	0.00 BDP	584	53	1037	0	7149
+1200	payload	51.19	183	0.25 BDP	584	261	226	0	6545
+1200	payload	51.19	183	0.50 BDP	584	208	0	0	6266
+1200	payload	51.19	183	1.00 BDP	584	107	0	0	6165
+1200	IP	51.19	183	0.00 BDP	584	53	1037	0	7149
+1200	IP	51.19	183	0.25 BDP	584	261	226	0	6545
+1200	IP	51.19	183	0.50 BDP	584	208	0	0	6266
+1200	IP	51.19	183	1.00 BDP	584	107	0	0	6165
+1452	payload	51.86	114	0.00 BDP	585	50	1071	0	7111
+1452	payload	51.86	114	0.25 BDP	585	255	191	0	6436
+1452	payload	51.86	114	0.50 BDP	585	201	0	0	6192
+1452	payload	51.86	114	1.00 BDP	585	100	0	0	6090
+1452	IP	52.06	93	0.00 BDP	586	49	1081	0	7099
+1452	IP	52.06	93	0.25 BDP	586	252	195	0	6418
+1452	IP	52.06	93	0.50 BDP	586	199	0	0	6169
+1452	IP	52.06	93	1.00 BDP	586	98	0	0	6068
+floor.py's new-window floor at 53 Mbit/s, no loss: 5880 ms
