@@ -59,6 +59,15 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-14
+
+**Usage, second step (the owner, 12-14)**: the proposal `docs/design/plans-and-starts.md`, for the owner's review. This
+week: plans first (the owner's design session per line, a five-item §Plan, rows queued only for an open line; the first
+line ultrasound playback) and worker sessions started by GitHub Actions only when a row is ready (two workflows, the token
+in an environment only `main` may use, at most 2 running at once). Next week, interleaved: the builder's self-check, only
+the next step queued, a background wait for lab-host jobs. Names: D becomes **queue worker (Opus)**, each run a **worker
+session**; E to be paused. Nothing changed until the owner's word. §Resume 2026-12-12's start-here steps still hold.
+
 ## Resume 2026-12-12, 15:10 UTC
 
 **Start here, in few calls**: `python3 -I docs/queue/due.py` (takeable rows; `--all` for every row not done), `tail docs/queue/DONE.log`,
