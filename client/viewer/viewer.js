@@ -33,9 +33,6 @@ overlayEl.hidden = q.get("overlay") !== "1";
 document.body.classList.toggle("strip", q.get("strip") === "1");
 /** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
 const tapMode = matchMedia("(pointer: coarse)").matches;
-/** `?play=element`: the clip through the browser's video element where the series qualifies, decided from its metadata: docs/design/us-element-play.md §2.1;
- * `?play=element-seek`, the demo's third arm, the same but never playing it: our clock seeks it frame by frame (§7). */
-const playElement = ["element", "element-seek"].includes(q.get("play"));
 document.body.classList.toggle("tap", tapMode);
 // Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
 const countsEl = document.getElementById("counts");
@@ -80,8 +77,6 @@ const transport = delivery.transport ? { ...delivery.transport, client: headTran
 const pairing = pairFetched(meta);
 // Handled here too: a refusal usually settles while the session dials, and is reported after it.
 pairing.catch(() => {});
-let elementNote = null;
-const element = playElement ? await elementFor(meta) : null;
 // From the start, whatever the check later says, so the phone's bar never changes shape after the first picture.
 document.body.classList.toggle("paired", meta.lossy !== undefined);
 
@@ -103,7 +98,7 @@ const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && togg
 const on = viewEvents();
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), element, lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
 await connectView();
 // A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
@@ -137,8 +132,6 @@ function toggleCine() {
   cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;
-// The video plays and stops on its own too: its end, a media key.
-if (element) for (const ev of ["play", "pause", "clock"]) document.getElementById("element").addEventListener(ev, () => (cineEl.textContent = view.playing ? "❚❚" : "▶"));
 
 const display = () => view.setDisplay({ window: userVoi, invert, pose });
 function reset() {
@@ -260,11 +253,11 @@ function refuse(why, hooks) {
   hooks?.report({ error: why });
   throw new Error(why);
 }
-/** The link's preset, and its dial, null for a link that does not dial, where the lab pins the transport, or under `?play=element`; throws the first of the page's own refusals. */
+/** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
 function dialChecked(transport) {
   // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
   if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
-  return { preset: presetOf(q), dial: transport.wt_url === undefined && !playElement ? dialOf(q, q.get("series"), location.hostname) : null };
+  return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
 }
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
 async function dialEarly({ url, meta: m }) {
@@ -275,9 +268,9 @@ async function dialEarly({ url, meta: m }) {
 }
 /** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
 async function startOf(m, url, file, levels) {
-  const { refuseWebCodecs, acceleration, ...forDownloader } = options;
+  const { refuseWebCodecs, ...forDownloader } = options;
   const decoder = forDownloader.decoder ?? (m.codec === "av1"
-    ? { codec: "av1", refuseWebCodecs, acceleration, ...(await builds.dav1d) }
+    ? { codec: "av1", refuseWebCodecs, ...(await builds.dav1d) }
     : { ...(await builds.openjph), levels });
   const n = m.frameCount;
   // By entry: a level series' level pictures have none, its wholes their frame's.
@@ -315,13 +308,6 @@ async function delivered(name, fellBack) {
   if (preset.keepMs) throw new Error(`refused: ${preset.name} under delivery level — a keep part is not built for a level series`);
   return { name, meta: m, transport, transportFile: at.transport };
 }
-/** The element's page half, or null with why on the status line; refused where the image carries no element view: deploy/README.md §Dev and prod images. */
-async function elementFor(m) {
-  const { elementOf } = await import("/client/view-element/element-page.js").catch(() => refuse(`refused: play ${q.get("play")} — this host's image carries no element view`, hooks));
-  const { player = null, note } = elementOf(m, canvas, { fps: cineFps, seeks: q.get("play") === "element-seek" });
-  elementNote = note;
-  return player;
-}
 /**
  * An optimal-quality series is shown at optimal quality, each frame exact on request from its exact series, fetched and
  * checked while the session dials; the lossless button waits for the check, the first picture does not:
@@ -344,8 +330,6 @@ async function connectView() {
     if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
     else {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
-      // The element takes the coded frames, the whole clip in order: element.js.
-      if (element) Object.assign(opts, { decode: false, firstWant: [...Array(n).keys()] });
       // A lab harness slows the CPU from here: lab/viewer/levers.js.
       await levers.started?.();
       issuedAt = boot.connect = now();
@@ -436,7 +420,6 @@ function status() {
   const soft = softwareRenderer(rendererName) ? " (software)" : "";
   const routes = Object.entries(progress.seen.routes).map(([p, k]) => `${p} ${k}`).join(", ") || "none yet";
   statusEl.textContent = [
-    ...(elementNote ? [elementNote] : []),
     `frame ${(view?.current ?? 0) + 1} of ${n}`,
     `client ${transport.client}`,
     `delivery ${delivery.name}${delivery.fellBack ? ` (resolution preview not used: ${delivery.fellBack})` : ""}`,
