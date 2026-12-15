@@ -239,8 +239,8 @@ Added:
 * **Not checked here, so checked on Max by the owner:** the fire endpoint with its token (the API trigger), which may
   deliver the text differently from `fire_trigger`; the account's concurrent-session limit; 30 starts an hour.
 
-**The owner's steps on the Max account** for this check, and for everything else only Max can do, are in
-[`docs/queue/usage/max-account.md`](../queue/usage/max-account.md), with `start_check.sh`, which fires the task.
+**On the Max account,** this check and the rest of what only Max can reach are a session's steps, in
+[`docs/queue/usage/max-session.md`](../queue/usage/max-session.md).
 
 ### N4. Line docs back to their own rule, with the plan on top
 
@@ -378,8 +378,8 @@ gate bytes), not against the week's total, because several land in the same week
 
 ## 7. Open for the owner
 
-*Added 12-15:* the steps only the Max account can take are in
-[`docs/queue/usage/max-account.md`](../queue/usage/max-account.md).
+*Added 12-15:* what only the Max account can reach is handed to a session there:
+[`docs/queue/usage/max-session.md`](../queue/usage/max-session.md), with the prompt to start it.
 
 * Does work ever run on usage credits? That decides N5's cache pin.
 * Should finished line-doc entries go to a dated archive, or be left to git?

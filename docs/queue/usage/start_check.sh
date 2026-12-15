@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fires one scheduled task three times through its API trigger: docs/queue/usage/max-account.md §2.
+# Fires one scheduled task three times through its API trigger: docs/queue/usage/max-session.md §4.
 # One request per text, never retried: a failed request may still have started a session.
 set -euo pipefail
 trig=${1:?usage: ROUTINE_TOKEN=... docs/queue/usage/start_check.sh trig_...}

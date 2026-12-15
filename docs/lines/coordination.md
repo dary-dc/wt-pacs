@@ -67,7 +67,7 @@ session and now commits as `dary-dc`. A status line does not run in a cloud sess
 `rate_limit_event`, read with `list_events` on the Max account. The baseline 12-10 to 12-12 is
 `docs/queue/usage/week-2026-12-21.md`; no duplicate claims in it. A fired task's text arrives as a second turn (N3).
 The session's proxy refuses `refs/claims/*` and branch deletion. Proposed rows: §10, not queued. Open for the owner:
-§7.
+§7. **Continued on the Max account from `docs/queue/usage/max-session.md`** (its pending steps and the prompt).
 
 ## Resume 2026-12-14
 
