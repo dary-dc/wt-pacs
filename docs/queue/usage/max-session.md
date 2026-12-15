@@ -56,7 +56,8 @@ So every worker session leaves one record of what it spent, with no step by the 
 
 ### 3. Find how to read the allowance over a week
 
-The record can't carry the allowance: the status line does not run in cloud sessions. Find which of these works on Max, cheapest first:
+The record can't carry the allowance: the status line does not run in cloud sessions. Find which of these works
+on Max, cheapest first:
 
 1. `list_sessions` reaches the worker sessions started by the scheduled task, and `list_events` (kinds
    `rate_limit_event`, limit 100) returns their events. Then Monday's report reads the whole week after the fact, and
