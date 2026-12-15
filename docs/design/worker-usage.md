@@ -73,7 +73,7 @@ sessions (186 / 60).
 
 | measure | source | judges |
 | --- | --- | --- |
-| weekly allowance used, % | recorded automatically with each session's token record when a status line ran (below); otherwise the owner's daily reading of claude.ai/settings/usage | everything, as the bottom line |
+| weekly allowance used, % | the worker sessions' `rate_limit_event`s, read with `list_events` on the Max account (below; the status line does not run in cloud sessions); otherwise the owner's daily reading of claude.ai/settings/usage | everything, as the bottom line |
 | sessions started a day, and how many ended "nothing due", "busy" or "stalled" | N1's hook records (below), or the task's run history if the hook is not in yet | N3 |
 | sessions per work row; fix rounds per work row; blockers by group | `DONE.log`, status files, the reviews | N2 |
 | duplicate claims, and ledger commits per row | `git log` on `claude/work-ledger` | N6 |
@@ -107,6 +107,15 @@ sessions (186 / 60).
     documented: check it first** (§8). If they don't, there is no automatic reading of the workers' own sessions. The
     readings then come from local Max sessions while one is open (the reading is account-wide, so it still covers the
     workers), and the owner's daily look at the web app, written into the report, fills the gaps.
+  * *Checked 12-15* (one Pro cloud session; measured): **the status line does not run in a cloud session.** With
+    `refreshInterval: 60`, six requests and a 70-second wait, its command never ran (a marker it appends was never
+    written), so `allowance` is `null` in every cloud record. **The same readings are in the session's event stream:**
+    each request emits a `rate_limit_event` whose `unifiedWindows.seven_day.utilization` and `five_hour.utilization`
+    are the account's use as a fraction (0.11, and 0.21 to 0.24, in the test session), with `resetsAt` in epoch
+    seconds. A session of the same account reads them with the `list_events` tool (kind `rate_limit_event`), worker
+    sessions included. They are not in the transcript, so the hook cannot add them. **So the allowance series comes
+    from one reading step**, in the week's report session on the Max account (or the daily coordination check), over
+    the period's worker sessions, and the status line serves local sessions only.
 * **It covers empty starts too,** since every session stops at least once. That gives the "nothing due" count and its
   cost without a daily note.
 * **Why a separate branch:** the ledger's push trigger (and N3's) never sees it, and it never contends with a worker's
@@ -126,11 +135,35 @@ sessions (186 / 60).
 
   The scripts come from the ledger, the same way `due.py` does, so they change without a settings merge.
   `USAGE_SCRIPTS_REF` points them at another ref while testing (`origin/claude/worker-usage`).
-* **Tested here:** `usage_test.py` uses a hand-built transcript, and `usage_hook_test.py` uses a throwaway origin. The
-  hook test checks that the record lands on `claude/usage`, a second session extends the branch, the working tree and
-  index are unchanged, and bad input writes nothing. 10 mutants each fail one of the two tests.
-* **Not tested on a real transcript.** The transcript format is internal to Claude Code and can change with any
-  version. Validate it first (§8, step 1). If it fails, drop the diagnostic and keep the core measures.
+* **Tested here:** `usage_test.py` on a hand-built transcript and on two real ones (below); `usage_hook_test.py` on a
+  throwaway origin: the record lands on `claude/usage`, a second session extends the branch, the commit's author is
+  `dary-dc`, the working tree and index are unchanged, and bad input writes nothing. `usage_mutants.py` breaks the three
+  scripts 17 ways, one at a time in a copy: all 17 fail a test (measured 12-15).
+* **Checked on real transcripts** (12-15, Claude Code 2.1.348, the Pro account; measured):
+  * `claude -p "Reply with ok" --output-format json`: 1 request; input 2, read 13 997, 1-hour write 10 378, output 4,
+    equal to the run's `usage`; the list price, $0.0859, equal to its `total_cost_usd`.
+  * A `-p` run with Bash, Read and one subagent: 6 requests, 2 of them the subagent's, which writes the 5-minute cache;
+    input 12, read 104 222, writes 15 589 (5m) and 9 934 (1h), output 594, $0.1902, equal to the run's `modelUsage`.
+    The run's `usage` counts the main chain only, and equals the main chain here.
+  * 21 requests with `CLAUDE_CODE_TRANSCRIPT_LOCAL_GC=1`, a 257 000-token peak and a 1 MB transcript: read 2 711 512,
+    1-hour write 241 637, output 2 169, equal to `modelUsage`; no entry dropped. *Limit:* one run of one size. The
+    variable is in the binary only as a name, and what starts its collection is not documented, so a longer session
+    could still lose early entries, and the record would then undercount without saying so. Each transcript also ends,
+    at the process's exit, with a `cost-state` line holding its cumulative `modelUsage`: a check against it is possible,
+    not built.
+  * An interactive cloud session writes one transcript line per content block, each repeating its request's final
+    usage (20 lines, 13 requests); `usage.py` counts each request once.
+  * The second run and the interactive one are scrubbed into `docs/queue/usage_fixture/` (token fields, entry types and
+    times; no content) and tested in `usage_test.py`.
+* **The hook in a cloud session** (12-15, measured): run by hand here, and as the `Stop` hook of a second session
+  started on this branch. Both records landed on `claude/usage-test`, with `account: "pro"` from the environment's
+  variables; the session's tree was untouched; a cloud session may push to a branch other than its own; one run took
+  2.4 s. *Found and fixed:* a cloud session's git identity is not the repository's, so the hook commits as `dary-dc`.
+* **"Start load" undercounts in a cloud session** (measured, two sessions). The test session (Sonnet) held 50 589 tokens
+  at its first request and 82 020 at its second, after a 100-byte tool result: tools that connect after the first
+  request entered the prompt and moved the cached prefix, and the record lists that as a `prefix changed` miss (12 470
+  tokens not read, 43 901 written). This session's own first request (Opus) held 77 759. For N8, read the second
+  request too; both are in the record (`start_load`, and the first entry of `misses`).
 * **Don't use OpenTelemetry instead.** A repository can't turn it on, and it has been reported to undercount 1-hour
   cache writes.
 
@@ -402,11 +435,12 @@ each is checked. Option 2's check is one push and can run this week (§8).
 
 | file | what | tested |
 | --- | --- | --- |
-| `docs/queue/usage.py` | a session's token summary from its transcript: one line, or `--json` | `usage_test.py`, a hand-built transcript; 7 mutants all fail it |
-| `docs/queue/usage_hook.py` | the `Stop` hook: writes the record, with the latest allowance reading, to `claude/usage` through a private index; retries a rejected push; always exits 0 | `usage_hook_test.py`, a throwaway origin; 6 mutants all fail it |
-| `docs/queue/statusline_usage.py` | the status line: shows the 7-day and 5-hour use, and leaves the snapshot the hook reads | `statusline_usage_test.py`; 2 mutants all fail it |
+| `docs/queue/usage.py` | a session's token summary from its transcript: one line, or `--json` | `usage_test.py`: a hand-built transcript and two real ones (`usage_fixture/`) |
+| `docs/queue/usage_hook.py` | the `Stop` hook: writes the record, with the latest allowance reading, to `claude/usage` through a private index; retries a rejected push; always exits 0 | `usage_hook_test.py`, a throwaway origin |
+| `docs/queue/statusline_usage.py` | the status line: shows the 7-day and 5-hour use, and leaves the snapshot the hook reads | `statusline_usage_test.py`. It does not run in a cloud session (N1) |
 
-None of them has run in a real session yet (§8, steps 1 and 4).
+`docs/queue/usage_mutants.py` breaks them 17 ways, one at a time in a copy; all 17 fail a test. `usage.py` and the hook
+have run on real sessions (N1, 12-15); the status line has not run in a cloud session, and does not (N1).
 
 ## Appendix B: how the numbers were measured
 
