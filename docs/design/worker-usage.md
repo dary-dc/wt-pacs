@@ -159,6 +159,8 @@ sessions (186 / 60).
   started on this branch. Both records landed on `claude/usage-test`, with `account: "pro"` from the environment's
   variables; the session's tree was untouched; a cloud session may push to a branch other than its own; one run took
   2.4 s. *Found and fixed:* a cloud session's git identity is not the repository's, so the hook commits as `dary-dc`.
+  *Also found:* a `.claude/settings.json` committed during a running session set its `env` in that session (here
+  `USAGE_BRANCH=claude/usage-test`), and the hook test inherited it; the test now clears `USAGE_BRANCH` too.
 * **"Start load" undercounts in a cloud session** (measured, two sessions). The test session (Sonnet) held 50 589 tokens
   at its first request and 82 020 at its second, after a 100-byte tool result: tools that connect after the first
   request entered the prompt and moved the cached prefix, and the record lists that as a `prefix changed` miss (12 470

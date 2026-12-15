@@ -8,7 +8,8 @@ import usage_test  # noqa: E402  (its hand-built transcript)
 
 ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
            CLAUDE_USAGE_SNAPSHOT="/nonexistent/snap.json")
-ENV.pop("USAGE_ACCOUNT", None)
+for k in ("USAGE_ACCOUNT", "USAGE_BRANCH"):  # a session's settings may set them
+    ENV.pop(k, None)
 
 
 def sh(*a, cwd=None, inp=None):
