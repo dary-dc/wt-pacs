@@ -116,6 +116,16 @@ sessions (186 / 60).
     sessions included. They are not in the transcript, so the hook cannot add them. **So the allowance series comes
     from one reading step**, in the week's report session on the Max account (or the daily coordination check), over
     the period's worker sessions, and the status line serves local sessions only.
+  * *Checked 12-15 on the Max account* (measured, this session and the last two worker sessions): **the week reads
+    after the fact, with nothing daily.** `list_sessions` does not list sessions a task started (its documentation
+    says so; worker E's 12-12 session was missing from a page reaching back to 10-30), but `get_session` and
+    `list_events` reach them by id. The ids come from the records' `remote_session` (`cse_…`; the same id with the
+    prefix `session_` is accepted) and, for each task's newest run only, from its `last_run`. So Monday's report
+    calls `list_events` (kind `rate_limit_event`) once per `max` record. Worker E's and worker D's 12-12 sessions gave
+    92% and 94% (7-day), 42% and 11% (5-hour). *Limits:* on Max a session emitted one or two events, not one per
+    request as on Pro (this session: two in its first 10 minutes of tool calls, the second when the 5-hour use moved from 0 to 1%),
+    so a session gives a reading near its start, not a series within it; a session with no record has no id to read
+    unless it is a task's newest run.
 * **It covers empty starts too,** since every session stops at least once. That gives the "nothing due" count and its
   cost without a daily note.
 * **Why a separate branch:** the ledger's push trigger (and N3's) never sees it, and it never contends with a worker's
@@ -134,6 +144,8 @@ sessions (186 / 60).
   ```
 
   The scripts come from the ledger, the same way `due.py` does, so they change without a settings merge.
+  *On 12-15* the scripts and this file went onto `claude/work-ledger` (`ed617021f`), where a push-started worker
+  begins. A worker started by its schedule begins on `main` (worker E, 12-12), which does not have them yet.
   `USAGE_SCRIPTS_REF` points them at another ref while testing (`origin/claude/worker-usage`).
 * **Tested here:** `usage_test.py` on a hand-built transcript and on two real ones (below); `usage_hook_test.py` on a
   throwaway origin: the record lands on `claude/usage`, a second session extends the branch, the commit's author is
