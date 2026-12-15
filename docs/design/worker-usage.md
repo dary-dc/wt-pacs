@@ -380,7 +380,8 @@ gate bytes), not against the week's total, because several land in the same week
 * *Added 12-15:* delete the Pro account's throwaway task "usage-test throwaway (N3 start check)"
   (`trig_01Y42DZTTviwgmwaAic3zcTu`, disabled): auto mode refused this session the delete. Also delete the scratch branch
   `claude/usage-test` (two test records): the session's proxy refuses a branch deletion (HTTP 403), as it refuses
-  `refs/claims/*`. A worker can't delete a claim branch either, so a branch claim (§9) is never released by its owner.
+  `refs/claims/*`. A worker on the same proxy could not delete a claim branch either (not checked on Max), so a branch
+  claim (§9) would not be released by its owner.
 * *Added 12-15:* the allowance series needs a session on the Max account that reads the worker sessions'
   `rate_limit_event`s (N1). The week's report session, or the daily coordination check?
 
@@ -475,6 +476,117 @@ reads the cache if the cache is still alive, or rewrites the whole context if no
 **Recommendation:** option 1 now. Count the coordination steps this week from the records and the commit counts. Open
 "the agents' channel" as a line through plans first (N2): its question, options 2 and 3, what rules each out, and how
 each is checked. Option 2's check is one push and can run this week (§8).
+
+## 10. Proposed rows (12-15, for the owner; not queued)
+
+In the queue files' format. The owner sets *not before* and *latest*, and decides what is queued and in which file.
+Each review is blind and by another session. Each brief opens with its own plan (N2): what is decided, the options,
+what rules each out, how it is checked.
+
+| row | not before | needs | output | latest |
+| --- | --- | --- | --- | --- |
+| SETTINGS | | the owner's answer on usage credits (§7) for the cache pin | `.claude/settings.json` on a branch from the one the worker task starts on; one test session's record; its status file; not merged | |
+| SETTINGS-REVIEW | | SETTINGS done | findings in its status file; fixes only for a blocker it states | |
+| START-WORKER | | the owner's Max check (N3) answered; SETTINGS done | `claude/start-worker` from `main`: `ledger-push.yml`, `start-worker.yml`, the fired task's prompt as text for the owner; checks; its status file; draft PR, not merged | |
+| START-WORKER-REVIEW | | START-WORKER done | the same | |
+| LEDGER-CMDS | | — | `docs/queue/ledger.py` (`take`, `beat`, `done`) and its tests on `claude/ledger-cmds` from `claude/work-ledger`; the replay; its status file; not merged | |
+| LEDGER-CMDS-REVIEW | | LEDGER-CMDS done | the same | |
+| HOST-CMD | | LEDGER-CMDS-REVIEW done | `docs/queue/host.py` (`hold`, `free`, `run`) and its tests on `claude/host-cmd` from `claude/work-ledger`; its status file; not merged | |
+| HOST-CMD-REVIEW | | HOST-CMD done | the same | |
+| LINE-DOCS-CLIENT | | — | `claude/line-docs-client` from `claude/release-v0`: `docs/lines/client.md` in N4's order, finished entries out; the map; its status file; not merged | |
+| LINE-DOCS-CLIENT-REVIEW | | LINE-DOCS-CLIENT done | the same | |
+| GATE-BRIEF | | — | `claude/gate-brief` from `claude/release-v0`: `scripts/gate.sh --brief`; its status file; not merged | |
+| GATE-BRIEF-REVIEW | | GATE-BRIEF done | the same | |
+| WEEK-REPORT | | — | `docs/queue/week_report.py` and its test on `claude/week-report` from `claude/worker-usage`; the 12-21 report filled from it; its status file; not merged | |
+| WEEK-REPORT-REVIEW | | WEEK-REPORT done | the same | |
+
+### SETTINGS
+
+*Decided:* the record is written by a `Stop` hook, labelled by `USAGE_ACCOUNT`, on `claude/usage` (N1); the output cap
+(N5); the cache pin only if the owner says work runs on usage credits. *Options:* the entry of N1 as written, with
+`bashOutputMaxChars: 10000` beside it; the status line kept for local sessions, though it does not run in cloud ones.
+*Rules out:* any key a cloud session refuses. *Check:* start one session on the branch in the workers' environment
+(`USAGE_ACCOUNT=max`): one record on `claude/usage` with `account: "max"`, the author `dary-dc`, the tree untouched;
+the record's `requests` against `/cost` or the run's `modelUsage`; a Bash call printing more than 10 000 characters
+returns a preview and a path. The owner merges.
+
+### SETTINGS-REVIEW
+
+Blind. The settings read key by key against the settings reference; the check's session re-read from its record; one
+mutant: `USAGE_ACCOUNT` unset, which must give `account: ""` and be left out of the allowance.
+
+### START-WORKER
+
+*Decided:* N3 as written, with its two guards. *Measured 12-15 (N3):* the fired text arrives as a second turn, so the
+fired task gets its own prompt (no payload: reply `waiting` and end), and the backup timer stays a separate task with
+today's prompt. *Options:* as in plans-and-starts §2. *Rules out:* a token reachable from the work branch. *Check:*
+`actionlint` on both files; the three conditions of guard 1 and the row-name pattern each mutated and shown to block;
+guard 2 read against the start job's script (one POST per row, at most one re-fire, after 10 minutes without a claim);
+after the owner merges, one real push to the work branch starts `ledger-push`, and `start-worker` fires one row.
+
+### START-WORKER-REVIEW
+
+Blind. A fork's pull request carrying a workflow named `ledger-push`: shown not to reach `start` (by reading the
+conditions, and on a scratch repository if one is available). The fired prompt read against the second-turn finding.
+
+### LEDGER-CMDS
+
+*Decided:* the commands do what the procedure's steps 1 to 5 and 7 and a heartbeat do today, the same writes in one
+step (N6). *Measured 12-15:* no duplicate claim in the baseline; the gain is steps, not races. *Options:* one script
+with subcommands, using `due.py` for the pick. *Rules out:* any write the procedure does not make. *Check:* on a
+throwaway origin, a lost race (two `take` of one row) leaves one claim and moves the loser to the next row once; the
+replay: at the parent of each of the 515 claim commits since 12-06 00:00 UTC, `take ROW` writes the status file the
+real claim wrote, field by field, the time and the session aside; `done` writes one `DONE.log` line, never two. Each conflict check mutated.
+
+### LEDGER-CMDS-REVIEW
+
+Blind. The replay re-run; two mutants of your own on the rebase and retry path.
+
+### HOST-CMD
+
+*Decided:* `hold` and `free` take and free `HOST-LOCK.md` as the procedure does; `run` blocks at most 9 minutes per
+call and prints one line (N6, §9 on waits and the cache). *Options:* one script; `run` polls `lab-host/results` with
+`git fetch` every 30 s. *Rules out:* anything naming the host. *Check:* a throwaway origin with fake `lab-host/jobs`
+and `lab-host/results` branches: a job answered, a job still running at 9 minutes, a stale hold, two holders racing.
+Each mutated.
+
+### HOST-CMD-REVIEW
+
+Blind. The tests re-run; the output read for anything that names the host.
+
+### LINE-DOCS-CLIENT
+
+*Decided:* N4's order, §Plan on top, finished entries out. *Measured:* 111 963 bytes at `600b96832`. *Options:* left
+to git, or a dated archive (§7, the owner's). *Rules out:* an open item lost. *Check:* the map, one line per removed
+entry, "done at <commit or PR>" or "moved to <file>"; the new file's size. The gate's size check covers only the files
+already trimmed, since `proposals.md` (142 397), `release.md` and `coordination.md` would fail it today.
+
+### LINE-DOCS-CLIENT-REVIEW
+
+Blind. Every removed entry found in the map and at its commit; every open item, owed run and wait still in the file.
+
+### GATE-BRIEF
+
+*Decided:* N7. *Options:* `--brief` prints `GATE OK in N s` and the skipped list on success, today's output plus the
+log's path on failure. *Rules out:* a failure that reads differently. *Check:* the gate run with and without `--brief`
+on one tip, its output bytes both ways; a failing step forced, both outputs identical up to the path line.
+
+### GATE-BRIEF-REVIEW
+
+Blind. The forced failure re-run; one mutant that drops a line of the failing step's output.
+
+### WEEK-REPORT
+
+*Decided:* the report of N1, with the baseline's commands (`docs/queue/usage/week-2026-12-21.md`). *Measured 12-15:*
+the allowance is only in the sessions' `rate_limit_event`s, read with `list_events` by a session on the Max account,
+so the script reads them from a file that session writes; it calls no API itself. *Options:* one script over the
+ledger, the `claude/usage` records (`account: "max"` only) and that file. *Rules out:* a number without its command.
+*Check:* run on the baseline period, it reproduces the baseline column exactly; a record with `account: "pro"` or none
+is left out, and named.
+
+### WEEK-REPORT-REVIEW
+
+Blind. The baseline column reproduced; one mutant that keeps a `pro` record.
 
 ## Appendix A: the package
 
