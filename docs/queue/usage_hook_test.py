@@ -49,6 +49,8 @@ def test_records_and_leaves_tree_alone():
         rec = json.loads(sh("git", "show", "claude/usage:sessions/2026-12-14/s2.json", cwd=origin).stdout)
         assert rec["requests"] == 5 and rec["start_load"] == 20003 and rec["line"].startswith("usage: 5 requests"), rec
         assert sh("git", "rev-list", "--count", "claude/usage", cwd=origin).stdout.strip() == "2"
+        who = sh("git", "log", "--format=%an|%cn", "claude/usage", cwd=origin).stdout.split()
+        assert who == ["dary-dc|dary-dc"] * 2, f"the repository's author, not the session's git identity: {who}"
 
 
 def test_allowance_fresh_or_absent():

@@ -63,7 +63,28 @@ def test_cli_line():
     assert "start load 20k, peak context 22k, 1 misses (22k rewritten)" in out and "~$0.38 at list price" in out and out.endswith("2026-12-14 10:42 UTC"), out
 
 
+FIXTURE = os.path.join(HERE, "usage_fixture")  # real transcripts of Claude Code 2.1.348, content scrubbed (docs/design/worker-usage.md §8)
+
+
+def test_real_print_session():
+    """A real `claude -p --output-format json` run with a subagent: the sums equal the run's own modelUsage, to the token."""
+    s = usage.summarize(usage.with_subagents(os.path.join(FIXTURE, "print.jsonl")))
+    assert (s["input"], s["read"], s["w5m"], s["w1h"], s["out"]) == (12, 104222, 15589, 9934, 594), s
+    assert (s["requests"], s["side_requests"], s["start_load"]) == (6, 2, 24435), s
+    assert abs(s["usd_list"] - 0.1901894) < 1e-4, s["usd_list"]  # the run's total_cost_usd
+
+
+def test_real_streamed_session():
+    """A real interactive cloud session writes one line per content block, each repeating its request's usage: 13 requests,
+    not 20. Its large writes are new tool output on a prefix read whole, so none is a miss."""
+    s = usage.summarize([os.path.join(FIXTURE, "interactive.jsonl")])
+    assert (s["requests"], s["input"], s["read"], s["w1h"], s["out"]) == (13, 29, 1227041, 64878, 2715), s
+    assert s["misses"] == [] and max(r["w1h"] for r in usage.requests(os.path.join(FIXTURE, "interactive.jsonl"))[0]) > 10000
+
+
 if __name__ == "__main__":
     test_totals()
     test_cli_line()
+    test_real_print_session()
+    test_real_streamed_session()
     print("ok")

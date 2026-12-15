@@ -14,6 +14,8 @@ BRANCH = os.environ.get("USAGE_BRANCH", "claude/usage")
 TRIES = 3
 SNAPSHOT = os.environ.get("CLAUDE_USAGE_SNAPSHOT", "/tmp/claude-usage-snapshot.json")
 SNAPSHOT_MAX_AGE = 2 * 3600
+AUTHOR = {"GIT_AUTHOR_NAME": "dary-dc", "GIT_AUTHOR_EMAIL": "crespoydelgado@gmail.com",
+          "GIT_COMMITTER_NAME": "dary-dc", "GIT_COMMITTER_EMAIL": "crespoydelgado@gmail.com"}  # CLAUDE.md §Agents; a cloud session's own is not it
 
 
 def allowance():
@@ -53,7 +55,7 @@ def commit(rec, path):
         git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
         tree = git("write-tree", env=env).stdout.strip()
     args = ["commit-tree", tree, "-m", f"usage: {rec['session_id'] or 'session'}"] + (["-p", parent] if parent else [])
-    return git(*args).stdout.strip()
+    return git(*args, env=dict(os.environ, **AUTHOR)).stdout.strip()
 
 
 def main():

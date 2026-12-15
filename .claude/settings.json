@@ -1,0 +1,9 @@
+{
+  "env": {"USAGE_SCRIPTS_REF": "origin/claude/worker-usage", "USAGE_BRANCH": "claude/usage-test"},
+  "statusLine": {"type": "command", "refreshInterval": 60, "command":
+    "date -u +%FT%TZ >> /tmp/statusline-runs.log; cd \"$CLAUDE_PROJECT_DIR\" && f=/tmp/statusline_usage.py && git show ${USAGE_SCRIPTS_REF:-origin/claude/work-ledger}:docs/queue/statusline_usage.py > $f && python3 -I $f"},
+  "hooks": {
+    "Stop": [{"hooks": [{"type": "command", "timeout": 60, "command":
+      "cd \"$CLAUDE_PROJECT_DIR\" && d=$(mktemp -d) && r=${USAGE_SCRIPTS_REF:-origin/claude/work-ledger} && git show $r:docs/queue/usage.py > $d/usage.py && git show $r:docs/queue/usage_hook.py > $d/usage_hook.py && python3 -I $d/usage_hook.py; exit 0"}]}]
+  }
+}
