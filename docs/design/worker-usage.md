@@ -378,7 +378,9 @@ gate bytes), not against the week's total, because several land in the same week
   in the Max account's cloud environment (and in any local Max configuration).
 * The row's own plan now and the self-check later, or both now, or both later?
 * *Added 12-15:* delete the Pro account's throwaway task "usage-test throwaway (N3 start check)"
-  (`trig_01Y42DZTTviwgmwaAic3zcTu`, disabled): auto mode refused this session the delete.
+  (`trig_01Y42DZTTviwgmwaAic3zcTu`, disabled): auto mode refused this session the delete. Also delete the scratch branch
+  `claude/usage-test` (two test records): the session's proxy refuses a branch deletion (HTTP 403), as it refuses
+  `refs/claims/*`. A worker can't delete a claim branch either, so a branch claim (§9) is never released by its owner.
 * *Added 12-15:* the allowance series needs a session on the Max account that reads the worker sessions'
   `rate_limit_event`s (N1). The week's report session, or the daily coordination check?
 
