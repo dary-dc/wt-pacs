@@ -221,6 +221,35 @@ Added:
 
 **Result quality:** none. **Metric:** sessions ending "nothing due" a day, before and after (from N1).
 
+**Checked 12-15 on the Pro account** (measured: one throwaway task with no schedule, fired twice within a second by the
+`fire_trigger` tool with the texts `TEST-ROW-A` and `TEST-ROW-B`; the task is disabled, not deleted, §7):
+
+* **One task runs two sessions at once.** Each fire made its own session; their 90-second commands ran 21:55:10 to
+  21:56:40 and 21:55:11 to 21:56:41 UTC.
+* **The fire text does not reach the first turn.** It arrives as a second user message, `<routine-fire-payload>` with a
+  note to treat it as data, queued behind the task's prompt. The session runs the whole prompt once without it, then a
+  second turn with it: one session answered "payload: none", then "payload: TEST-ROW-B". A worker prompt that says
+  "when a payload names a row, take that row only" would run the ordinary procedure first and take a row of its own
+  choosing. **So the fired task needs its own prompt:** "If this message carries no `<routine-fire-payload>`, reply
+  `waiting` and end the turn; the row arrives as the next message." The backup timer stays a separate task with
+  today's prompt. The empty first turn costs one request on a cached prefix: 41 500 tokens read and about 10 000
+  written in the test.
+* **Not checked here, so checked on Max by the owner:** the fire endpoint with its token (the API trigger), which may
+  deliver the text differently from `fire_trigger`; the account's concurrent-session limit; 30 starts an hour.
+
+**The owner's steps on the Max account, once, before START-WORKER is merged:**
+
+1. At claude.ai/code/routines, create a task "start check (throwaway)" in the workers' environment, with no schedule,
+   no connectors, and this prompt: *Reply with one line, "payload: " and the exact text of any
+   `<routine-fire-payload>` block in this message, or "payload: none". Then run `date -u +%FT%TZ; sleep 90; date -u
+   +%FT%TZ` and end the turn.* Add an API trigger and generate its token.
+2. From a terminal, not a file in the repository, fire it three times in a row with the request the trigger's page
+   shows (with the beta header), the texts `TEST-ROW-A`, `TEST-ROW-B`, `TEST-ROW-C`. Keep the three session ids it
+   returns.
+3. Open the three sessions. Record: did the first turn see the payload, or only a second turn? Did all three run at
+   once (the date lines overlap), or did the third wait or fail (the concurrent-session limit)?
+4. Revoke the token and delete the task. Write the three answers into this section, or give them to the next session.
+
 ### N4. Line docs back to their own rule, with the plan on top
 
 **Measured:** `docs/lines/client.md` on `claude/release-v0` is 111 963 bytes, about 28 000 tokens. It was 8 955 bytes on
@@ -262,7 +291,7 @@ git reads at the time of day the command runs; appendix B):
 | `ledger.py done ROW --state done\|blocked --result <file>` | step 7: status, result, `DONE.log` line, push | every row | a `DONE.log` line missing or doubled |
 | `host.py hold ROW` / `host.py free ROW` | taking and freeing `HOST-LOCK.md`: pull, write, push, re-read on reject; heartbeats while held | 190 commits to `HOST-LOCK.md` | stale holds |
 | `host.py run ROW <job>` | pushing a job to `lab-host/jobs`, polling `lab-host/results`, copying the answer to `docs/queue/<ROW>/`. Blocks up to 9 minutes per call and prints one line: done with its exit code, or still running | 76 jobs, 99 results | answers copied by hand |
-| `ghrun.py wait <run>` | waiting on a GitHub Actions run and reading its conclusion | 57 status files name a run id | — (**check first** that cloud sessions can query runs) |
+| `ghrun.py wait <run>` | waiting on a GitHub Actions run and reading its conclusion | 57 status files name a run id | — (*checked 12-15, measured:* a cloud session reads a run's status and conclusion, its jobs' conclusions and a job's log with `gh api`) |
 
 * **Effect, estimate:** each command saves 1 to 3 steps per use. The blocking `host.py run` saves the most: the owner's
   sample of three runs found waits to be about a quarter of a host row's turns (coordination §Resume 2026-12-12).
@@ -348,6 +377,10 @@ gate bytes), not against the week's total, because several land in the same week
   to the branch sessions start on; creating `claude/usage` or letting the hook create it; setting `USAGE_ACCOUNT=max`
   in the Max account's cloud environment (and in any local Max configuration).
 * The row's own plan now and the self-check later, or both now, or both later?
+* *Added 12-15:* delete the Pro account's throwaway task "usage-test throwaway (N3 start check)"
+  (`trig_01Y42DZTTviwgmwaAic3zcTu`, disabled): auto mode refused this session the delete.
+* *Added 12-15:* the allowance series needs a session on the Max account that reads the worker sessions'
+  `rate_limit_event`s (N1). The week's report session, or the daily coordination check?
 
 ## 8. For the session that builds this
 
@@ -422,6 +455,13 @@ reads the cache if the cache is still alive, or rewrites the whole context if no
    no history and no branch trigger. A heartbeat moves the ref to a new object carrying the time, and anyone reads them
    all with one `git ls-remote origin 'refs/claims/*'`. Status files are still written at the start and the end, as the
    record. **Check:** GitHub accepts pushes to refs outside `refs/heads` and `refs/tags`.
+   *Checked 12-15 (measured):* from a cloud session it can't be tried. `git push` of a commit to `refs/claims/TEST`
+   gets HTTP 403, and the REST API's create-ref gets 403 "Write access to this GitHub API path is not permitted through
+   this proxy": the session's proxy refuses both, so what GitHub itself does is untested, and the workers, which are
+   cloud sessions, can't use such refs. **A branch can serve instead:** pushing a different commit to a branch that
+   exists is refused as non-fast-forward with no force (measured on `claude/usage-test`), so a claim made by creating
+   `refs/heads/<prefix>/<ROW>`, one commit per claimer, is atomic. Its costs: a workflow that filters on no branch
+   runs on each, and the branch list grows. Which prefixes a cloud session may push is not checked; `claude/` works.
 3. **A small message service** with atomic claims, holds that expire, a job queue to the lab host, blocking waits, and
    starts on arrival: when a message lands, it calls the fire endpoint.
    * **Where:** not the lab host. It is the thing being measured (two CPUs, one uplink) and must stay unnamed in a public
