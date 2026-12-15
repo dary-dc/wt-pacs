@@ -239,18 +239,8 @@ Added:
 * **Not checked here, so checked on Max by the owner:** the fire endpoint with its token (the API trigger), which may
   deliver the text differently from `fire_trigger`; the account's concurrent-session limit; 30 starts an hour.
 
-**The owner's steps on the Max account, once, before START-WORKER is merged:**
-
-1. At claude.ai/code/routines, create a task "start check (throwaway)" in the workers' environment, with no schedule,
-   no connectors, and this prompt: *Reply with one line, "payload: " and the exact text of any
-   `<routine-fire-payload>` block in this message, or "payload: none". Then run `date -u +%FT%TZ; sleep 90; date -u
-   +%FT%TZ` and end the turn.* Add an API trigger and generate its token.
-2. From a terminal, not a file in the repository, fire it three times in a row with the request the trigger's page
-   shows (with the beta header), the texts `TEST-ROW-A`, `TEST-ROW-B`, `TEST-ROW-C`. Keep the three session ids it
-   returns.
-3. Open the three sessions. Record: did the first turn see the payload, or only a second turn? Did all three run at
-   once (the date lines overlap), or did the third wait or fail (the concurrent-session limit)?
-4. Revoke the token and delete the task. Write the three answers into this section, or give them to the next session.
+**The owner's steps on the Max account** for this check, and for everything else only Max can do, are in
+[`docs/queue/usage/max-account.md`](../queue/usage/max-account.md), with `start_check.sh`, which fires the task.
 
 ### N4. Line docs back to their own rule, with the plan on top
 
@@ -387,6 +377,9 @@ Each change is read against its own metric (N3: empty starts; N4: file sizes; N6
 gate bytes), not against the week's total, because several land in the same week.
 
 ## 7. Open for the owner
+
+*Added 12-15:* the steps only the Max account can take are in
+[`docs/queue/usage/max-account.md`](../queue/usage/max-account.md).
 
 * Does work ever run on usage credits? That decides N5's cache pin.
 * Should finished line-doc entries go to a dated archive, or be left to git?
