@@ -284,7 +284,7 @@ git reads at the time of day the command runs; appendix B):
 
 | command | replaces | how often | also fixes |
 | --- | --- | --- | --- |
-| `ledger.py take [ROW]` | procedure steps 1 to 5: fetch, pick the first due row (`due.py`), write the claim, commit, rebase, push, and on a lost race try the next once. Prints the row's table line and brief | 515 claim commits (*corrected 12-15*: read "186", which is `DONE.log`'s rows) | duplicate claims: none in the baseline period (*corrected 12-15*: read "5 rows in `DONE.log` two or three times"; each of the five was blocked and later done, a resume, not a duplicate) |
+| `ledger.py take [ROW]` | procedure steps 1 to 5: fetch, pick the first due row (`due.py`), write the claim, commit, rebase, push, and on a lost race try the next once. Prints the row's table line and brief | 522 claim commits (*corrected 12-15*: read "186", which is `DONE.log`'s rows) | duplicate claims: none in the baseline period (*corrected 12-15*: read "5 rows in `DONE.log` two or three times"; each of the five was blocked and later done, a resume, not a duplicate) |
 | `ledger.py beat ROW "<resume>"` | a heartbeat: edit, commit, rebase, push | 1 496 heartbeat commits since 12-01 00:00 (*corrected 12-15*: read 1 213); in the baseline period, ledger commits per finished row median 3, p90 9 (read: median 4, p90 8, period not stated) | heartbeat times written by hand |
 | `ledger.py changed ROW` | step 6's "at each push, fetch this file again and re-read the brief". Prints nothing if the row and its brief are unchanged since the claim, otherwise the difference | every push of every row | — |
 | `ledger.py fix ROW --brief <file>` | a review appending `-FIX` and `-FIX-REVIEW` rows to the queue table in its format | 155 commits mention an append (*corrected 12-15*: read 92) | malformed rows |
@@ -302,6 +302,21 @@ git reads at the time of day the command runs; appendix B):
 * **Procedure change:** steps 1 to 7 name the commands. The worker prompt says to use them.
 * **Metric:** ledger commits per row; duplicate claims; host-lock commits per host row; from the token records,
   requests per row.
+
+**More repeated procedures** (*added 12-15*, found the same way: commit subjects by kind, status-file fields, the
+files a row's commits touch; measured on `claude/work-ledger` `da543e44` since 12-06 00:00 UTC, unless said):
+
+| procedure | how often | command or change | guard |
+| --- | --- | --- | --- |
+| a time or session token written by hand, then corrected in a commit of its own ("the claim's time as stamped", "times from the date command", "session token corrected") | 46 commits on 43 rows; 42 of them neither a claim nor a done | `take`, `beat` and `done` write every time from the clock and `by:` from the session's id; no session types either | the replay compares those fields; metric: correction commits per row, 0 expected |
+| the status file's header: `state`, `started`, `heartbeat`, `by`, `outputs`, then `## Resume` and `## Result` | every one of the baseline's 186 rows has the five fields; 185 a Resume, 180 a Result | `take` writes the header and both headings; `done` sets the state and fills the Result | one reader parses all 186 files; mutated |
+| a stalled row resumed: claim, read its Resume and its output branch's tip | 18 in the baseline period | `take` prints a stalled row's Resume and its output branch's tip with the claim | the stall resumes replayed as `due.py`'s were |
+| a gate log copied into `docs/queue/<ROW>/` | 24 in the baseline period | `gate.sh --brief --log <path>` writes it there (GATE-BRIEF) | the file equals today's log, byte for byte |
+| the line doc updated at a row's end (step 7) | 599 commits on all remote branches touch `docs/lines/*.md` | none: the entry is the session's writing; N4 shrinks what it edits | N4's file sizes |
+| a draft PR opened | 31 since 12-06, all drafts | none: one API call each | — |
+| a reviewed branch merged into the release (gather rows) | 80 merge commits on remote branches | none: conflicts need judgment | — |
+
+The first three go into LEDGER-CMDS (§10); the fourth into GATE-BRIEF. The other three are counted, not commanded.
 
 ### N7. A brief gate, measured
 
@@ -532,10 +547,11 @@ conditions, and on a scratch repository if one is available). The fired prompt r
 ### LEDGER-CMDS
 
 *Decided:* the commands do what the procedure's steps 1 to 5 and 7 and a heartbeat do today, the same writes in one
-step (N6). *Measured 12-15:* no duplicate claim in the baseline; the gain is steps, not races. *Options:* one script
+step (N6), and the three of N6's added table: times and `by:` from the clock and the session, the status file's
+header, a stalled row's Resume. *Measured 12-15:* no duplicate claim in the baseline; the gain is steps, not races. *Options:* one script
 with subcommands, using `due.py` for the pick. *Rules out:* any write the procedure does not make. *Check:* on a
 throwaway origin, a lost race (two `take` of one row) leaves one claim and moves the loser to the next row once; the
-replay: at the parent of each of the 515 claim commits since 12-06 00:00 UTC, `take ROW` writes the status file the
+replay: at the parent of each of the 522 claim commits since 12-06 00:00 UTC, `take ROW` writes the status file the
 real claim wrote, field by field, the time and the session aside; `done` writes one `DONE.log` line, never two. Each conflict check mutated.
 
 ### LEDGER-CMDS-REVIEW
@@ -567,7 +583,7 @@ Blind. Every removed entry found in the map and at its commit; every open item, 
 
 ### GATE-BRIEF
 
-*Decided:* N7. *Options:* `--brief` prints `GATE OK in N s` and the skipped list on success, today's output plus the
+*Decided:* N7, with `--log <path>` writing the log where the row keeps it (N6's added table). *Options:* `--brief` prints `GATE OK in N s` and the skipped list on success, today's output plus the
 log's path on failure. *Rules out:* a failure that reads differently. *Check:* the gate run with and without `--brief`
 on one tip, its output bytes both ways; a failing step forced, both outputs identical up to the path line.
 
@@ -618,6 +634,12 @@ git log --since=2026-12-06 --format=%h work-ledger -- docs/queue/HOST-LOCK.md | 
 git rev-list --count --since=2026-12-06 origin/lab-host/jobs; git rev-list --count --since=2026-12-06 origin/lab-host/results
 git grep -l -E 'run[s]? [0-9]{11}' work-ledger -- 'docs/queue/*.md' | wc -l
 git log --since=2026-12-10 --name-only --format= work-ledger -- 'docs/queue/*gate*'   # then git cat-file -s each
+# added 12-15, TZ=UTC, L=da543e44f: N6's added table
+git log $L --since="2026-12-06 00:00" --format=%s > subj.txt
+grep -c -i -E 'time[s]? as (stamped|pushed)|times? from (the clock|the date command|its commit)|(DONE\.log|claim|Resume)(.s)?( line.s)? time|session token|by token|heartbeat time' subj.txt
+git log --remotes --since="2026-12-06 00:00" --format=%H -- 'docs/lines/*.md' | sort -u | wc -l
+git log --remotes --since="2026-12-06 00:00" --merges --format=%H | sort -u | wc -l
+gh api -X GET search/issues -f q='repo:dary-dc/wt-pacs is:pr is:draft created:2026-12-06..2026-12-14' --jq .total_count
 ```
 
 Sources, read 2026-12-14 and 2026-12-15:

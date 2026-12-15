@@ -59,6 +59,16 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-15
+
+**Usage, the build session (on the Pro account; branch `claude/worker-usage`, not merged)**: `docs/design/worker-usage.md`
+§8 done, its results in place. The token record is exact on real transcripts; the `Stop` hook works in a cloud
+session and now commits as `dary-dc`. A status line does not run in a cloud session: the allowance is in each session's
+`rate_limit_event`, read with `list_events` on the Max account. The baseline 12-10 to 12-12 is
+`docs/queue/usage/week-2026-12-21.md`; no duplicate claims in it. A fired task's text arrives as a second turn (N3).
+The session's proxy refuses `refs/claims/*` and branch deletion. Proposed rows: §10, not queued. Open for the owner:
+§7.
+
 ## Resume 2026-12-14
 
 **Usage, second step (the owner, 12-14)**: the proposal `docs/design/plans-and-starts.md`, for the owner's review. This
