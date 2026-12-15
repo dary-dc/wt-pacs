@@ -1,0 +1,434 @@
+# Worker usage: measure the week, start only ready rows, script the repeated steps
+
+A proposal (2026-12-15), and the brief for the Claude Code session that tests and builds it. It unifies two drafts:
+
+* [`plans-and-starts.md`](plans-and-starts.md) (`claude/work-ledger` `da543e44`): plans first, and worker sessions
+  started on GitHub only when a row is ready. It stays the full text of its own design; this file adds checks and two
+  guards to it.
+* *worker-cost* (a chat brief of 2026-12-14, never committed): cuts to what a worker reads and how many steps it spends.
+  This file replaces it.
+
+It continues [`queue-lean.md`](queue-lean.md). Nothing in the workers, their prompt, the procedure, the settings or the
+workflows changes until the owner says so. `CLAUDE.md` applies to every step: drafts only, never merge, push only your
+own branch, `git pull --rebase` before each push, author `dary-dc` with no trailers, a public repository, every new test
+mutated.
+
+Numbers are **measured** (with the command, in appendix B) or an **estimate** (with its assumptions).
+
+## The split
+
+* **Now (this week):** changes that remove work or steps, add a check, or record something, without changing what a
+  session decides. Each carries no risk to a result's quality, and each has a metric.
+* **Later (next week or after):** changes to how a session reasons, or how much it reads before deciding. These can
+  change results, so each is tested like code: interleaved against the current instructions, on rows a check can judge.
+* **Not doing:** changes measured to cost more, or rejected for safety.
+
+**What this week measures doesn't depend on token counts.** Every change is judged by what the ledger already counts
+(sessions, rows, fix rounds, claims, commits, file sizes) and by the weekly allowance shown in the web app. Token counts
+are a diagnostic, collected by a hook outside the session (N1). If they are missing or wrong, no decision here fails.
+
+## 1. What the two drafts share
+
+| subject | plans-and-starts | worker-cost | unified |
+| --- | --- | --- | --- |
+| sessions that start with nothing due | §2: two workflows; the decision runs on `main` and the token sits in an environment open only to `main` | one workflow on the work branch, with a repository secret | **§2's design**, with two guards added (N3). The worker-cost version is dropped: any session could edit a workflow on the work branch and read the secret |
+| waiting on lab-host jobs | next week: a background wait, so no turns are spent polling | pin the 1-hour cache and keep waits under it | **both:** the cache setting (N5) and a blocking host-job command (N6) now; the background wait later, because it changes how a session runs |
+| measuring | empty starts a day, from the run history; sessions per line; blockers by group | a usage line written by the session | **ledger counts and the allowance**, with token records written by a hook and not by the session (N1) |
+| line docs | each line's plan goes in `docs/lines/<line>.md` §Plan | shrink line docs to their own rule | **both, reconciled** (N4): §Plan at the top and bounded; the finished-work log leaves the file |
+| changes that alter how a session works | next week: the builder's self-check, only the next step queued | effort, Sonnet for bookkeeping, a prompt audit, reading habits | **all later**, tested interleaved (§4) |
+
+Only in plans-and-starts: plans first (N2), and the names section (queue worker D renamed, E paused, then deleted).
+Only in worker-cost: commands for repeated procedures (N6), a brief gate (N7), a cap on command output (N5), and the
+start-load check (N8).
+
+## 2. Checks of plans-and-starts
+
+| its claim | check |
+| --- | --- |
+| 186 rows: 60 work, 60 reviews, 33 fixes, 33 fix reviews | **holds**: 186 distinct rows in `DONE.log` (193 lines: 185 done and 8 blocked; 7 extra lines repeat 5 rows). **Correct the period**: `DONE.log` begins 2026-12-10 14:30 UTC, so this is 12-10 to 12-12, about two and a quarter days, not 12-06 to 12-13 |
+| two sessions in three check or fix | holds: 126 of 186 |
+| 12-11: about 110 pushes that start a session, against 91 rows done | holds: 117 commits changed a queue file or `DONE.log`; 91 rows done |
+| EXACT-BEHIND-FILL took 8 sessions | holds: 8 status files with that prefix finished 12-06 to 12-13 |
+| a session's start costs 25 000 to 30 000 tokens | an estimate; N1's hook records it for every session, empty ones included |
+| `workflow_run` runs only from the default branch, its `GITHUB_REF` is the default branch, and it can read secrets | holds (GitHub docs, events that trigger workflows). The same section warns that running untrusted code there risks cache poisoning and leaked secrets: see N3's guards |
+| fire text reaches the session wrapped in `<routine-fire-payload>`, and the prompt must opt in | holds (Claude Code docs, scheduled tasks §API trigger) |
+| 30 starts an hour per task, 100 an hour per account | holds: 30 an hour per task, shared by **Run now** and API fires; 100 API fires an hour per account. Over the limit, the call fails |
+| one task runs two sessions at once | unverified, rightly. The docs also name an account limit on "tasks Claude can work on at the same time"; the build checks both |
+| the fire endpoint needs the beta header | the scheduled-tasks page says so; the API reference now accepts requests with or without it. Send it |
+
+**Not in the draft, and needed:** a start request that fails can still have started a session. The fire endpoint has no
+idempotency key: each successful request makes a new session, and a retried request makes several (Claude Platform
+docs, routines fire). A timeout or an error doesn't prove that nothing started. N3's second guard covers this.
+
+## 3. Now
+
+### N1. Measure the week, mostly without tokens
+
+The constraint is the **weekly allowance**. The week's limit stopped every cloud run from 12-04 about 19:30 to 12-05
+15:45 UTC (coordination §The pause), and there has been no worker push since 12-12 20:30 UTC. **The target metric is the
+share of the weekly allowance spent per work row delivered, with its reviews and fixes.** Today a work row takes 3.1
+sessions (186 / 60).
+
+**Core measures** (token-free):
+
+| measure | source | judges |
+| --- | --- | --- |
+| weekly allowance used, % | recorded automatically with each session's token record when a status line ran (below); otherwise the owner's daily reading of claude.ai/settings/usage | everything, as the bottom line |
+| sessions started a day, and how many ended "nothing due", "busy" or "stalled" | N1's hook records (below), or the task's run history if the hook is not in yet | N3 |
+| sessions per work row; fix rounds per work row; blockers by group | `DONE.log`, status files, the reviews | N2 |
+| duplicate claims, and ledger commits per row | `git log` on `claude/work-ledger` | N6 |
+| line file sizes; gate output bytes per run | `git cat-file -s`; the saved gate logs | N4, N7 |
+| host-lock commits; host jobs submitted and answered | `git log` on `HOST-LOCK.md`, `lab-host/jobs`, `lab-host/results` | N6 |
+
+**Diagnostic: a token record per session, written by a hook.** This needs no prompt change and no model step.
+
+* **What:** a `Stop` hook in the repository's `.claude/settings.json` runs `docs/queue/usage_hook.py` when a session
+  ends a turn. The script reads the session's transcript with `docs/queue/usage.py` and writes
+  `sessions/<UTC date>/<session id>.json` to a separate branch, `claude/usage`. It builds that commit in a private index,
+  so the session's working tree, index and branch are untouched, then pushes, retrying a rejected push after a fetch.
+  It always exits 0.
+* **What each record holds:** requests; reads; 5-minute and 1-hour writes; output; **start load**, which is the first
+  request's whole prompt (system prompt, tools, `CLAUDE.md` and the task's prompt) and answers N8 for every session;
+  peak context; misses by cause (`idle>5m`, `idle>1h`, `prefix changed`); waits over 5 minutes; compactions; an estimate
+  at list price; and the session's branch.
+* **The allowance rides along.** Claude Code hands every status line the account's 7-day and 5-hour use
+  (`rate_limits.seven_day.used_percentage` and `five_hour`, with reset times), and running one costs no model call.
+  `docs/queue/statusline_usage.py`, set as the repository's `statusLine`, prints them and leaves the latest reading in
+  a snapshot file. The hook adds it to the record when it is under two hours old. That puts the allowance in the same
+  report as everything else, as a time series, with no step by the owner.
+  * **Per account.** A reading covers every session of its own account and nothing else. The owner uses two accounts.
+    The **Max** account runs this repository's workers and is the one measured. A **Pro** account does other things.
+    So every record carries `account`, from the environment variable `USAGE_ACCOUNT`, and the report uses only
+    `max` readings and records. The owner sets `USAGE_ACCOUNT=max` in the variables of the cloud environment the
+    workers use. Where a local session runs on the Max account, the same goes in that configuration's settings,
+    `{"env": {"USAGE_ACCOUNT": "max"}}`. A record without it is reported as unknown and kept out of the allowance.
+  * **Cloud sessions are what count.** Most work runs there by the repository's policy. Local sessions are only
+    coordination and work that needs a particular device. Whether status lines run in cloud sessions is **not
+    documented: check it first** (§8). If they don't, there is no automatic reading of the workers' own sessions. The
+    readings then come from local Max sessions while one is open (the reading is account-wide, so it still covers the
+    workers), and the owner's daily look at the web app, written into the report, fills the gaps.
+* **It covers empty starts too,** since every session stops at least once. That gives the "nothing due" count and its
+  cost without a daily note.
+* **Why a separate branch:** the ledger's push trigger (and N3's) never sees it, and it never contends with a worker's
+  rebase.
+* **The settings entry** (on the branch sessions start from; the owner merges it):
+
+  ```json
+  {
+    "statusLine": {"type": "command", "refreshInterval": 60, "command":
+      "cd \"$CLAUDE_PROJECT_DIR\" && f=/tmp/statusline_usage.py && git show ${USAGE_SCRIPTS_REF:-origin/claude/work-ledger}:docs/queue/statusline_usage.py > $f && python3 -I $f"},
+    "hooks": {
+      "Stop": [{"hooks": [{"type": "command", "timeout": 60, "command":
+        "cd \"$CLAUDE_PROJECT_DIR\" && d=$(mktemp -d) && r=${USAGE_SCRIPTS_REF:-origin/claude/work-ledger} && git show $r:docs/queue/usage.py > $d/usage.py && git show $r:docs/queue/usage_hook.py > $d/usage_hook.py && python3 -I $d/usage_hook.py; exit 0"}]}]
+    }
+  }
+  ```
+
+  The scripts come from the ledger, the same way `due.py` does, so they change without a settings merge.
+  `USAGE_SCRIPTS_REF` points them at another ref while testing (`origin/claude/worker-usage`).
+* **Tested here:** `usage_test.py` uses a hand-built transcript, and `usage_hook_test.py` uses a throwaway origin. The
+  hook test checks that the record lands on `claude/usage`, a second session extends the branch, the working tree and
+  index are unchanged, and bad input writes nothing. 10 mutants each fail one of the two tests.
+* **Not tested on a real transcript.** The transcript format is internal to Claude Code and can change with any
+  version. Validate it first (§8, step 1). If it fails, drop the diagnostic and keep the core measures.
+* **Don't use OpenTelemetry instead.** A repository can't turn it on, and it has been reported to undercount 1-hour
+  cache writes.
+
+**Calibration (optional).** The plan's weighting of cache reads, writes and output isn't published, and community
+analyses disagree on whether reads count. With the allowance readings and the records' token sums between them, fit
+one to the other at the week's end. Report it as an estimate. It ranks the levers for next week: if reads count little, cutting
+sessions, writes and output matters more than trimming what is re-read.
+
+**The week's report** (`docs/queue/week_report.py`, to build): run Monday before the Tuesday reset, and commit it as
+`docs/queue/usage/week-<date>.md`. It holds: the core measures before and after each change; the allowance per work row;
+from the token records, the median and p90 per session kind, start load, misses by cause, and the ten most expensive
+sessions with their largest part. It names its fixtures: the period, the counts, and which sessions had no record.
+
+### N2. Plans first (plans-and-starts §1, unchanged)
+
+A line opens with a plan worked out in the owner's design session. It has five items: the question, what is already
+decided, options simplest first, what rules each out, and how it is checked. A blind review checks the plan, and no
+row is queued for a line that is not open. Each row's brief opens with its own short plan.
+
+* **Result quality:** adds checks, removes none. The trade is throughput: lines wait on the owner.
+* **Effect, estimate:** about 21 of about 45 blockers in the reviews that led to a fix were the kind a plan catches. A
+  fix and its review are avoided only when all of a review's blockers are of that kind. So this saves up to about a
+  fifth of all sessions: an upper bound of 21 fixes and 21 fix reviews, 42 of 186. That may be the largest saving here,
+  because it removes whole sessions.
+* **To settle:** the row's own plan changes what a worker reads and checks, much like the builder's self-check, which
+  the draft puts later. This file keeps the row plan now, because it is additive and carries the line plan, and leaves
+  the self-check for later.
+* **Metric:** sessions per line, options dropped at the plan stage, fix rounds per row, blockers by group. Before
+  (12-10 to 12-12) and after. Not measured, since it is a before-and-after comparison.
+
+### N3. Worker sessions started only when a row is ready (plans-and-starts §2, with two guards)
+
+The design as written:
+
+* `ledger-push.yml` on the work branch does nothing but mark the push.
+* `start-worker.yml` on `main` runs on `workflow_run`. Its job `ready` has no secrets and runs `due.py`. Its job
+  `start`, in environment `worker-start`, fires the queue worker for each listed row, with at most 2 running, and waits
+  up to 10 minutes for the claim.
+* The backup timer stays. The push trigger goes once the checks pass.
+
+Added:
+
+1. **Only the real push may start anything.** `start` runs only if all three hold:
+   `github.event.workflow_run.event == 'push'`, `github.event.workflow_run.head_branch == 'claude/work-ledger'`, and
+   `github.event.workflow_run.head_repository.full_name == github.repository`. Otherwise, a fork's pull request
+   carrying a workflow named `ledger-push` could complete and trigger `start-worker.yml` with the environment's token.
+   That is this file's reasoning from GitHub's warning, not a case GitHub names. Also, `ready` gets
+   `permissions: contents: read`, uses no `actions/cache`, and passes only row names, which `start` checks against
+   `^[A-Z][A-Z0-9-]+$`.
+2. **No blind retries.** A start request that times out or errors may still have started a session, so `start` never
+   simply calls again. One POST per row. After a failure, wait for the row's claim on the work branch. Fire again only if
+   no claim appears within the 10 minutes, and at most once. A plain `curl --retry` would start two sessions on one row;
+   `DONE.log` already lists 5 rows two or three times.
+
+**Result quality:** none. **Metric:** sessions ending "nothing due" a day, before and after (from N1).
+
+### N4. Line docs back to their own rule, with the plan on top
+
+**Measured:** `docs/lines/client.md` on `claude/release-v0` is 111 963 bytes, about 28 000 tokens. It was 8 955 bytes on
+12-01. Its §In flight is about 79 000 bytes of finished work, and 146 commits touched it since 12-01. `release.md` is
+64 871 bytes, `transport.md` 28 296 and `coordination.md` (ledger) 82 678. `CLAUDE.md` has every agent read its line doc
+before working and update it before ending.
+
+* **Change:** each line file keeps, in order: §Plan (N2, under about 4 KB), Goal, One view, In flight (only what is in
+  flight), PRs, Owed runs, Waits for the owner, and Pointers. Finished entries leave the file; git keeps them, or a
+  dated archive does. Start with `client.md`. `scripts/gate.sh` gets a size check per line file of about 12 KB.
+* **Guard:** a map with one line per removed entry: "done at <commit or PR>" or "moved to <file>". A review row by
+  another session checks it: no open item lost.
+* **Metric:** file sizes, and from the token records, client sessions' start-to-peak context.
+
+### N5. Two settings in the same `.claude/settings.json`
+
+* **`"promptCacheTtl": "1h"`:** the main conversation keeps the 1-hour cache even on usage credits. Within the plan it
+  already has the hour. On credits, a wake-up after a wait otherwise rewrites the whole context instead of reading it.
+  Keep every wait under about 50 minutes. **Decide by** the records' `idle>5m` misses.
+* **`"bashOutputMaxChars": 10000`:** output past it is saved to a file, and the session gets a 2 000-character preview
+  and the path (default 30 000; range 4 000 to 128 000). Nothing is lost. Check that sessions don't then read the files
+  whole.
+* **Result quality:** none.
+
+### N6. Commands for the procedures workers repeat by hand
+
+Each procedure below is several steps a session performs itself today: edit, commit, rebase, push, poll, retry. Every
+step re-sends the whole conversation. A command does the same thing in one step, and does it the same way every time.
+**Measured, since 12-06 unless said:**
+
+| command | replaces | how often | also fixes |
+| --- | --- | --- | --- |
+| `ledger.py take [ROW]` | procedure steps 1 to 5: fetch, pick the first due row (`due.py`), write the claim, commit, rebase, push, and on a lost race try the next once. Prints the row's table line and brief | 186 claim commits | duplicate claims (5 rows in `DONE.log` two or three times) |
+| `ledger.py beat ROW "<resume>"` | a heartbeat: edit, commit, rebase, push | 1 213 heartbeat commits since 12-01; median 4 ledger commits a row, p90 8 | heartbeat times written by hand |
+| `ledger.py changed ROW` | step 6's "at each push, fetch this file again and re-read the brief". Prints nothing if the row and its brief are unchanged since the claim, otherwise the difference | every push of every row | — |
+| `ledger.py fix ROW --brief <file>` | a review appending `-FIX` and `-FIX-REVIEW` rows to the queue table in its format | 92 commits mention an append | malformed rows |
+| `ledger.py done ROW --state done\|blocked --result <file>` | step 7: status, result, `DONE.log` line, push | every row | a `DONE.log` line missing or doubled |
+| `host.py hold ROW` / `host.py free ROW` | taking and freeing `HOST-LOCK.md`: pull, write, push, re-read on reject; heartbeats while held | 190 commits to `HOST-LOCK.md` | stale holds |
+| `host.py run ROW <job>` | pushing a job to `lab-host/jobs`, polling `lab-host/results`, copying the answer to `docs/queue/<ROW>/`. Blocks up to 9 minutes per call and prints one line: done with its exit code, or still running | 76 jobs, 99 results | answers copied by hand |
+| `ghrun.py wait <run>` | waiting on a GitHub Actions run and reading its conclusion | 57 status files name a run id | — (**check first** that cloud sessions can query runs) |
+
+* **Effect, estimate:** each command saves 1 to 3 steps per use. The blocking `host.py run` saves the most: the owner's
+  sample of three runs found waits to be about a quarter of a host row's turns (coordination §Resume 2026-12-12).
+* **Guard:** same writes as by hand. `take`, `beat` and `done` are replayed like `due.py`: at the parent of every claim
+  commit since 12-06, `take` must claim where the real claim did and refuse where a duplicate was rejected. `fix` is
+  checked against the 92 real appends' table format. `host.py` is tested against a throwaway origin with fake
+  `jobs/results` branches. Mutate each conflict check.
+* **Procedure change:** steps 1 to 7 name the commands. The worker prompt says to use them.
+* **Metric:** ledger commits per row; duplicate claims; host-lock commits per host row; from the token records,
+  requests per row.
+
+### N7. A brief gate, measured
+
+`scripts/gate.sh --brief` writes the full log to a file. It prints `GATE OK in N s` and the skipped list, or, on
+failure, exactly what it prints today plus the log's path. **Measured:** the 21 gate logs saved since 12-10 average
+14.1 KB, about 3 500 tokens of passing output that stays in the conversation for the rest of the row.
+
+* **Result quality:** none: failures read the same.
+* **Measure it:** gate output bytes per code row, before and after; from the token records, code rows' peak context.
+  Keep it if the difference shows up, drop it if not.
+
+### N8. What loads at a session's start
+
+* **The number:** every token record carries the start load (N1), with no step in the session.
+* **The breakdown, once:** in one session on the repository, type `/context` before anything else. It lists the
+  system prompt, tools, MCP servers, skills and `CLAUDE.md`, with token counts. Also open the worker task's edit page at
+  claude.ai/code and remove connectors it doesn't use. The owner noted skill plugins at about 7 000 tokens a call
+  (coordination §Resume 2026-12-12).
+* **Result quality:** none, if only unused things go.
+
+## 4. Later: test like code
+
+Each of these changes what a session does, so each runs interleaved against the current instructions:
+
+* Arms alternate by table order among eligible rows of one queue file.
+* Outcomes, in order: blockers in the row's review (by a reviewer not told the arm), `-FIX` rows appended, the gate
+  passing at the first try, then the token records.
+* Each test is pre-registered (`CLAUDE.md` §Measurement).
+* Only implementation rows with a tight brief, a gate and mutated tests take part, never reviews, designs, measurement
+  protocols or open analysis.
+* One change at a time, after this week's baseline.
+
+| change | from | why later |
+| --- | --- | --- |
+| the builder's self-check before ending | plans-and-starts | changes what the builder does |
+| only the next step queued; the finishing session writes the next brief | plans-and-starts | changes who writes briefs, and with what context |
+| a background wait for lab-host jobs | plans-and-starts | changes how a session runs; check this week that cloud sessions support it |
+| reading habits: `grep` and offsets for files over 20 KB, one step for independent calls | worker-cost | reading less before deciding can miss context |
+| lower effort, re-run at high when the gate or review fails | worker-cost | Opus 5.5 on a SWE-bench Pro subset: low 87.4 % at $0.11, medium 92.8 % at $0.21, high 95.3 % at $0.29, low re-run at high 97.0 % at $0.17 (Claude Platform docs, optimizing for cost and intelligence). A benchmark with tests, not these rows |
+| Sonnet for bookkeeping | worker-cost | a model change |
+| a prompt audit of the worker prompt | worker-cost | Anthropic's audit of support prompts on Opus 5: dropping "verify twice" alone cut cost per ticket by a third; the whole audit cut 14 % and raised accuracy from 92 % to 97 %. Each removed line could matter here |
+
+## 5. Not doing
+
+* **Forced context editing:** measured at 73 % more cost on short runs and 4 % more on long ones.
+* **Caveman-style short answers:** these cut output only.
+* **The token in a workflow on the work branch.**
+* **The rest of plans-and-starts' "considered and left":** kept as it is.
+
+## 6. Order
+
+The weekly allowance resets on Tuesday.
+
+1. **N1:** validate the scripts against a real transcript. The owner merges the settings with the hook. Take the core
+   measures' baseline from 12-10 to 12-12, which the ledger already holds.
+2. **N8**, and **N3's build checks**: a worker's push starts a workflow; one task runs two sessions; the account's
+   concurrent-session limit; the environment refuses the work branch; the fire endpoint.
+3. **N3 live.** **N5:** the output cap; the cache pin if the records show `idle>5m` misses.
+4. **N6:** `take`, `beat` and `done` first, with their replay; then `host.py`; then `fix` and `changed`; then
+   `ghrun.py` if its check passes.
+5. **N4,** starting with `client.md`, with its map and review. **N7,** measured.
+6. **N2** whenever the owner opens the ultrasound playback line.
+7. **Monday:** the week's report, the optional calibration, and next week's order, including which of §4 goes first.
+
+Each change is read against its own metric (N3: empty starts; N4: file sizes; N6: commits and duplicate claims; N7:
+gate bytes), not against the week's total, because several land in the same week.
+
+## 7. Open for the owner
+
+* Does work ever run on usage credits? That decides N5's cache pin.
+* Should finished line-doc entries go to a dated archive, or be left to git?
+* Plans-and-starts' owner steps (the token, the environment, merging `start-worker.yml`); merging `.claude/settings.json`
+  to the branch sessions start on; creating `claude/usage` or letting the hook create it; setting `USAGE_ACCOUNT=max`
+  in the Max account's cloud environment (and in any local Max configuration).
+* The row's own plan now and the self-check later, or both now, or both later?
+
+## 8. For the session that builds this
+
+Start from this file and its scripts on `claude/worker-usage`, branched from `claude/work-ledger`. Push only to it
+and to scratch branches you delete after. Never touch `claude/work-ledger`, `main` or the release branches.
+
+**Which account.** This session and its test sessions run on the owner's **Pro** account. The weeks' metrics are
+the **Max** account's, where the workers run. Everything here must work on either account:
+
+* Test on Pro with `USAGE_ACCOUNT=pro` in your cloud environment's variables, so test records never mix into the
+  Max numbers.
+* Settings and hooks load from the branch a session starts on. Test them by starting sessions on
+  `claude/worker-usage` with a `.claude/settings.json` there, with `USAGE_SCRIPTS_REF=origin/claude/worker-usage`.
+  Nothing needs merging to test.
+* What needs the Max account (its worker task, the fire endpoint with its token, the concurrent-session limit, the
+  real allowance) you can't reach. Test the mechanism with a throwaway task on Pro, then write the owner's steps
+  for Max.
+
+In order:
+
+1. **Validate the token record.**
+   * In a cloud session of this repository, run `claude -p "Reply with ok" --output-format json`. Compare its `usage`
+     with `python3 -I docs/queue/usage.py --json <that session's transcript>`. The tokens must match exactly.
+   * Run `usage_hook.py` by hand on your own transcript, with your hook input written to stdin, against a scratch branch
+     name (`USAGE_BRANCH=claude/usage-test`). Check the record, then delete the branch.
+   * Check that `CLAUDE_CODE_TRANSCRIPT_LOCAL_GC` doesn't trim early entries in a long run.
+   * Report the results. If the format doesn't match, fix `usage.py` against the real transcript, with a new fixture
+     taken from it (scrubbed), and re-run the mutants.
+2. **Measure the baseline** of the core measures from the ledger (appendix B's commands), into the week's report
+   skeleton.
+3. **Propose the queue rows**, each with a review by another session: SETTINGS (hook, cache, output cap; the owner
+   merges), START-WORKER (N3, with its checks), LEDGER-CMDS (N6, `take` / `beat` / `done`), HOST-CMD (N6, `host.py`),
+   LINE-DOCS-CLIENT (N4), GATE-BRIEF (N7), WEEK-REPORT (N1). The owner decides what is queued.
+4. **Three one-off checks**, each reported in a line:
+   * **First of the three, since the allowance series depends on it:** does the repository's `statusLine` run in a
+     cloud session? Look for the snapshot file after a turn. Does `USAGE_ACCOUNT`, set in the environment's variables,
+     reach the hook?
+   * Does GitHub accept a push of `refs/claims/TEST`, and refuse a second create? Delete it after.
+   * Can a cloud session read a GitHub Actions run's conclusion (for `ghrun.py`)?
+5. **Look for more repeated procedures** the way N6's table was built: commit subjects by kind, status-file sections,
+   the procedure's steps, and which files a row touches. Add any with a count and a guard.
+6. **Don't start §4 or §9's options 2 and 3.**
+
+## 9. Beyond this week: a message channel instead of commits
+
+**The diagnosis.** Agents coordinate by committing to git and polling it. Since 12-06 that was 186 claims, 190
+host-lock commits, 76 host jobs and 99 results through two branches, and 92 appended rows. Since 12-01 it was 1 213
+heartbeats. Git is a good record but a poor message bus:
+
+* **Each message costs several steps:** write, commit, rebase, push, and retry when someone else pushed.
+* **Races are settled by a failed rebase,** and five rows ran twice anyway.
+* **Nothing can wait for an answer** without polling.
+* **Every push to the ledger** can start a session.
+
+N6's commands cut the steps per message, but not the medium.
+
+**Waiting and the cache.** A session blocked inside one tool call sends no requests. When it wakes, its next request
+reads the cache if the cache is still alive, or rewrites the whole context if not. The main conversation's cache lives
+1 hour within the plan, and 5 minutes on usage credits or in subagents. So:
+
+* **An answer expected within about 50 minutes:** wait inside the session, in blocking calls of up to about 9 minutes
+  (`host.py run`). Each wake is a cheap read.
+* **Longer:** end the session with its Resume, and let the answer start the continuation. A new session pays its start
+  load plus what it re-reads. For a large context that should be cheaper than one rewrite. The records give both
+  numbers (start load against peak context), so this can be decided by measurement.
+
+**The options, cheapest first:**
+
+1. **Commands over git** (N6, this week).
+2. **Git refs as claims and locks.** A claim or a hold is the creation of a ref such as `refs/claims/<ROW>` or
+   `refs/holds/host`. Creating a ref that already exists fails, so the claim is atomic. There is no commit, no rebase,
+   no history and no branch trigger. A heartbeat moves the ref to a new object carrying the time, and anyone reads them
+   all with one `git ls-remote origin 'refs/claims/*'`. Status files are still written at the start and the end, as the
+   record. **Check:** GitHub accepts pushes to refs outside `refs/heads` and `refs/tags`.
+3. **A small message service** with atomic claims, holds that expire, a job queue to the lab host, blocking waits, and
+   starts on arrival: when a message lands, it calls the fire endpoint.
+   * **Where:** not the lab host. It is the thing being measured (two CPUs, one uplink) and must stay unnamed in a public
+     repository. Rather a small managed store, its address and token kept in the cloud environment's variables, never in
+     a file.
+   * **Costs:** a service to build, secure and keep up; its host added to the environment's network allowlist; git no
+     longer the only record.
+
+**Recommendation:** option 1 now. Count the coordination steps this week from the records and the commit counts. Open
+"the agents' channel" as a line through plans first (N2): its question, options 2 and 3, what rules each out, and how
+each is checked. Option 2's check is one push and can run this week (§8).
+
+## Appendix A: the package
+
+| file | what | tested |
+| --- | --- | --- |
+| `docs/queue/usage.py` | a session's token summary from its transcript: one line, or `--json` | `usage_test.py`, a hand-built transcript; 7 mutants all fail it |
+| `docs/queue/usage_hook.py` | the `Stop` hook: writes the record, with the latest allowance reading, to `claude/usage` through a private index; retries a rejected push; always exits 0 | `usage_hook_test.py`, a throwaway origin; 6 mutants all fail it |
+| `docs/queue/statusline_usage.py` | the status line: shows the 7-day and 5-hour use, and leaves the snapshot the hook reads | `statusline_usage_test.py`; 2 mutants all fail it |
+
+None of them has run in a real session yet (§8, steps 1 and 4).
+
+## Appendix B: how the numbers were measured
+
+Refs: `claude/work-ledger` `da543e44` (2026-12-14) and `claude/release-v0` as of 2026-12-12.
+
+```bash
+git show work-ledger:docs/queue/DONE.log      # distinct rows by suffix: -FIX[-n]-REVIEW, -REVIEW, -FIX[-n], other
+git log --since="2026-12-11 00:00 +0000" --until="2026-12-11 23:59:59 +0000" --format=%h work-ledger -- 'docs/queue-*.md' docs/queue/DONE.log | wc -l
+git cat-file -s origin/claude/release-v0:docs/lines/client.md
+git log --since=2026-12-01 --name-only --format= origin/claude/release-v0 -- 'docs/lines/*.md' | sort | uniq -c
+git log --since=2026-12-06 --format=%s work-ledger | sed -E 's/^[A-Z][A-Z0-9-]+:? ?//' | sort | uniq -c | sort -rn   # claim, heartbeat, ...
+git log --since=2026-12-06 --format=%s work-ledger | grep -c -i -E "append|-FIX row|appends"
+git log --since=2026-12-06 --format=%h work-ledger -- docs/queue/HOST-LOCK.md | wc -l
+git rev-list --count --since=2026-12-06 origin/lab-host/jobs; git rev-list --count --since=2026-12-06 origin/lab-host/results
+git grep -l -E 'run[s]? [0-9]{11}' work-ledger -- 'docs/queue/*.md' | wc -l
+git log --since=2026-12-10 --name-only --format= work-ledger -- 'docs/queue/*gate*'   # then git cat-file -s each
+```
+
+Sources, read 2026-12-14 and 2026-12-15:
+* Claude Code docs: scheduled tasks (API trigger, usage and limits), prompt caching, settings (settings in cloud
+  sessions), cloud environments (which hooks run in cloud sessions), settings reference (`promptCacheTtl`,
+  `bashOutputMaxChars`), tools reference (output limits), sessions (transcripts), monitoring usage.
+* Claude Platform docs: routines fire, pricing, optimizing for cost and intelligence.
+* GitHub docs: events that trigger workflows (`workflow_run`).
+* Community reports on plan accounting (unofficial).
