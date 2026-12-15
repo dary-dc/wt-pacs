@@ -5,32 +5,16 @@ import { now } from "../view/clock.js";
 
 export const headerOf = (meta) => Uint8Array.from(meta.sequenceHeader?.match(/../g) ?? [], (b) => parseInt(b, 16));
 
-/** Why series `meta` is not a clip the element plays, or null: 8-bit 4:2:0 optimal-quality AV1 with its sequence header. */
-export function unfit(meta) {
+/** Why series `meta` cannot play through the element here, or null: 8-bit 4:2:0 optimal-quality AV1 with its sequence header, MSE in a worker taking it. */
+export function unplayable(meta, mse = globalThis.MediaSource) {
   if (meta.codec !== "av1" || !meta.lossy) return "not an optimal-quality AV1 view";
   if (!meta.sequenceHeader) return "no sequence header in the metadata";
   const s = sequence(headerOf(meta));
   if (!s || s.bits !== 8 || s.mono || s.ss[0] !== 1 || s.ss[1] !== 1) return "not 8-bit 4:2:0";
-  return null;
-}
-
-const typeOf = (meta) => `video/mp4; codecs="${codecString(sequence(headerOf(meta)))}"`;
-
-/** Why series `meta` cannot play through the element here, or null: a fit clip, MSE in a worker taking it. */
-export function unplayable(meta, mse = globalThis.MediaSource) {
-  const why = unfit(meta);
-  if (why) return why;
   if (!mse?.canConstructInDedicatedWorker) return "no MediaSource in a worker";
-  return mse.isTypeSupported(typeOf(meta)) ? null : `${typeOf(meta)} not supported`;
+  const type = `video/mp4; codecs="${codecString(s)}"`;
+  return mse.isTypeSupported(type) ? null : `${type} not supported`;
 }
-
-/** `?play=element-url`: why `video` cannot play series `meta`'s MP4 from its URL, or null. */
-export function unplayableByUrl(meta, video) {
-  return unfit(meta) ?? (video.canPlayType(typeOf(meta)) ? null : `${typeOf(meta)} not supported`);
-}
-
-/** `?play=element-url`'s source in the view worker: the video fetches the clip itself, so the downloader is asked for nothing. */
-export const byUrl = { want: () => [], take() {}, refused() {} };
 
 /** A paused video frame's luma as the painter's 8-bit grey frame: the ingest's 4:2:0 grey is full range, so Y is the sample. */
 export async function lumaOf(frame) {

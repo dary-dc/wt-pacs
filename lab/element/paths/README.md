@@ -12,7 +12,6 @@ lab/element/paths/series.sh OUT                           # each set's exact ser
 NODE_PATH=$(npm root -g) node lab/element/paths/race.mjs OUT ROWS.jsonl [--rounds N] [--sets a,b] [--arms E,O-hw,O-sw8,O-sw16]
 node lab/element/paths/read.mjs ROWS.jsonl                # a line per run and fixture
 node lab/element/paths/read.test.mjs                      # the reader's claims, in the gate
-NODE_PATH=$(npm root -g) node lab/element/paths/url.mjs    # ?play=element-url through the web image's nginx over HTTP/3, in the gate (docker)
 ```
 
 **Arms.** E: `?play=element`. O-hw: our path, WebCodecs asked `prefer-hardware` (`?opts={"acceleration":…}`; the dry run asks

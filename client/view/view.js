@@ -62,7 +62,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, element: element && { fps: element.fps, byUrl: element.byUrl }, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, element: element && { fps: element.fps }, lab: { settle, check } }, [offscreen]);
     this.#emit = emit;
     element?.bind((type, event) => ((this.current = element.current), emit(type, event)), now(), {
       cover: (i, frame) => this.#call("cover", { i, frame }, frame ? [frame] : []),

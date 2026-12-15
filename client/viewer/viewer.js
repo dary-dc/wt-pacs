@@ -34,9 +34,8 @@ document.body.classList.toggle("strip", q.get("strip") === "1");
 /** Chosen once, before the view is sized: a touch screen's controls come on a tap, a desktop keeps its bar. docs/design/phone-screen.md §4 A */
 const tapMode = matchMedia("(pointer: coarse)").matches;
 /** `?play=element`: the clip through the browser's video element where the series qualifies, decided from its metadata: docs/design/us-element-play.md §2.1;
- * `?play=element-seek`, the demo's third arm, the same but never playing it: our clock seeks it frame by frame (§7);
- * `?play=element-url`, the video playing the series' MP4 from its URL (§8). */
-const playElement = ["element", "element-seek", "element-url"].includes(q.get("play"));
+ * `?play=element-seek`, the demo's third arm, the same but never playing it: our clock seeks it frame by frame (§7). */
+const playElement = ["element", "element-seek"].includes(q.get("play"));
 document.body.classList.toggle("tap", tapMode);
 // Seen whenever the strip is, not only with the panel: over the strip, out of the bar.
 const countsEl = document.getElementById("counts");
@@ -319,9 +318,7 @@ async function delivered(name, fellBack) {
 /** The element's page half, or null with why on the status line; refused where the image carries no element view: deploy/README.md §Dev and prod images. */
 async function elementFor(m) {
   const { elementOf } = await import("/client/view-element/element-page.js").catch(() => refuse(`refused: play ${q.get("play")} — this host's image carries no element view`, hooks));
-  // Beside the series' metadata: /series/clip.mp4, or /series/<id>/clip.mp4.
-  const url = q.get("play") === "element-url" ? new URL("clip.mp4", new URL(globalThis.viewerSeries.metadata, location)).href : null;
-  const { player = null, note } = elementOf(m, canvas, { fps: cineFps, seeks: q.get("play") === "element-seek", url });
+  const { player = null, note } = elementOf(m, canvas, { fps: cineFps, seeks: q.get("play") === "element-seek" });
   elementNote = note;
   return player;
 }
