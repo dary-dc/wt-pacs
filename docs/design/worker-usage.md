@@ -216,15 +216,17 @@ Added:
 2. **No blind retries.** A start request that times out or errors may still have started a session, so `start` never
    simply calls again. One POST per row. After a failure, wait for the row's claim on the work branch. Fire again only if
    no claim appears within the 10 minutes, and at most once. A plain `curl --retry` would start two sessions on one row;
-   `DONE.log` already lists 5 rows two or three times.
+   *Corrected 12-15:* this read "`DONE.log` already lists 5 rows two or three times"; those were rows blocked and later
+   done, and the baseline period has no duplicate claim. The guard stands on the docs' no-idempotency statement alone.
 
 **Result quality:** none. **Metric:** sessions ending "nothing due" a day, before and after (from N1).
 
 ### N4. Line docs back to their own rule, with the plan on top
 
 **Measured:** `docs/lines/client.md` on `claude/release-v0` is 111 963 bytes, about 28 000 tokens. It was 8 955 bytes on
-12-01. Its §In flight is about 79 000 bytes of finished work, and 146 commits touched it since 12-01. `release.md` is
-64 871 bytes, `transport.md` 28 296 and `coordination.md` (ledger) 82 678. `CLAUDE.md` has every agent read its line doc
+12-01. Its §In flight is about 79 000 bytes of finished work, and 149 commits other than merges touched it since 12-01 00:00 (*corrected 12-15*: read 146).
+`release.md` is 64 871 bytes, `transport.md` 28 296 and `coordination.md` (ledger) 82 678 (83 426 at `da543e44`).
+*Added 12-15:* `proposals.md` is the largest, 142 397 bytes. `CLAUDE.md` has every agent read its line doc
 before working and update it before ending.
 
 * **Change:** each line file keeps, in order: §Plan (N2, under about 4 KB), Goal, One view, In flight (only what is in
@@ -248,14 +250,15 @@ before working and update it before ending.
 
 Each procedure below is several steps a session performs itself today: edit, commit, rebase, push, poll, retry. Every
 step re-sends the whole conversation. A command does the same thing in one step, and does it the same way every time.
-**Measured, since 12-06 unless said:**
+**Measured, since 12-06 00:00 UTC unless said** (*corrected 12-15*: the first counts were taken with bare dates, which
+git reads at the time of day the command runs; appendix B):
 
 | command | replaces | how often | also fixes |
 | --- | --- | --- | --- |
-| `ledger.py take [ROW]` | procedure steps 1 to 5: fetch, pick the first due row (`due.py`), write the claim, commit, rebase, push, and on a lost race try the next once. Prints the row's table line and brief | 186 claim commits | duplicate claims (5 rows in `DONE.log` two or three times) |
-| `ledger.py beat ROW "<resume>"` | a heartbeat: edit, commit, rebase, push | 1 213 heartbeat commits since 12-01; median 4 ledger commits a row, p90 8 | heartbeat times written by hand |
+| `ledger.py take [ROW]` | procedure steps 1 to 5: fetch, pick the first due row (`due.py`), write the claim, commit, rebase, push, and on a lost race try the next once. Prints the row's table line and brief | 515 claim commits (*corrected 12-15*: read "186", which is `DONE.log`'s rows) | duplicate claims: none in the baseline period (*corrected 12-15*: read "5 rows in `DONE.log` two or three times"; each of the five was blocked and later done, a resume, not a duplicate) |
+| `ledger.py beat ROW "<resume>"` | a heartbeat: edit, commit, rebase, push | 1 496 heartbeat commits since 12-01 00:00 (*corrected 12-15*: read 1 213); in the baseline period, ledger commits per finished row median 3, p90 9 (read: median 4, p90 8, period not stated) | heartbeat times written by hand |
 | `ledger.py changed ROW` | step 6's "at each push, fetch this file again and re-read the brief". Prints nothing if the row and its brief are unchanged since the claim, otherwise the difference | every push of every row | — |
-| `ledger.py fix ROW --brief <file>` | a review appending `-FIX` and `-FIX-REVIEW` rows to the queue table in its format | 92 commits mention an append | malformed rows |
+| `ledger.py fix ROW --brief <file>` | a review appending `-FIX` and `-FIX-REVIEW` rows to the queue table in its format | 155 commits mention an append (*corrected 12-15*: read 92) | malformed rows |
 | `ledger.py done ROW --state done\|blocked --result <file>` | step 7: status, result, `DONE.log` line, push | every row | a `DONE.log` line missing or doubled |
 | `host.py hold ROW` / `host.py free ROW` | taking and freeing `HOST-LOCK.md`: pull, write, push, re-read on reject; heartbeats while held | 190 commits to `HOST-LOCK.md` | stale holds |
 | `host.py run ROW <job>` | pushing a job to `lab-host/jobs`, polling `lab-host/results`, copying the answer to `docs/queue/<ROW>/`. Blocks up to 9 minutes per call and prints one line: done with its exit code, or still running | 76 jobs, 99 results | answers copied by hand |
@@ -274,8 +277,8 @@ step re-sends the whole conversation. A command does the same thing in one step,
 ### N7. A brief gate, measured
 
 `scripts/gate.sh --brief` writes the full log to a file. It prints `GATE OK in N s` and the skipped list, or, on
-failure, exactly what it prints today plus the log's path. **Measured:** the 21 gate logs saved since 12-10 average
-14.1 KB, about 3 500 tokens of passing output that stays in the conversation for the rest of the row.
+failure, exactly what it prints today plus the log's path. **Measured:** the 24 gate logs saved 12-10 00:00 to 12-12 23:59 UTC average 15.1 KB (*corrected 12-15*: read "21 since
+12-10, 14.1 KB", a bare-date count), about 3 500 tokens of passing output that stays in the conversation for the rest of the row.
 
 * **Result quality:** none: failures read the same.
 * **Measure it:** gate output bytes per code row, before and after; from the token records, code rows' peak context.
@@ -443,6 +446,10 @@ each is checked. Option 2's check is one push and can run this week (§8).
 have run on real sessions (N1, 12-15); the status line has not run in a cloud session, and does not (N1).
 
 ## Appendix B: how the numbers were measured
+
+*Corrected 12-15:* the commands below that pass a bare date (`--since=2026-12-06`) count from that date at the time of
+day they run, so their counts drift by up to a day. The corrected counts in N4, N6 and N7, and the baseline in
+[`docs/queue/usage/week-2026-12-21.md`](../queue/usage/week-2026-12-21.md), give every bound a time.
 
 Refs: `claude/work-ledger` `da543e44` (2026-12-14) and `claude/release-v0` as of 2026-12-12.
 
