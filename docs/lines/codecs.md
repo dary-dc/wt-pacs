@@ -16,6 +16,10 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`); under
+  `?play=element-url` it still booted the view worker and dialled a WebTransport session it asked nothing of, beside the MP4's HTTP/3
+  fetch, so no comparison with the other arms was fair by construction. The design as it was: [`../design/us-element-play.md`](../design/us-element-play.md).
+  Next: a theory analysis of the element and the next approaches, not queued.
 * **Hardware decode on one screen** (HARDWARE-TABLE, 2026-12-04, `claude/hardware-table`, PR 490 into `main`, docs only):
   [`../decode/hardware.md`](../decode/hardware.md) §On one screen and §19. Reviewed with one blocker, fixed 2026-12-04 (the iOS
   paragraph corrected in place, §19.1's software times re-derived from the kept rows); the fix reviewed 2026-12-04 with no
