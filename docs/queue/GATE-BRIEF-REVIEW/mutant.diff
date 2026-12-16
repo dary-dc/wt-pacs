@@ -1,0 +1,13 @@
+diff --git a/scripts/gate.sh b/scripts/gate.sh
+index e9d5c9ebe..e1ca9c239 100755
+--- a/scripts/gate.sh
++++ b/scripts/gate.sh
+@@ -31,7 +31,7 @@ finish() {
+     if [[ $status -eq 0 ]]; then
+       sed -n '/^GATE OK in /,$p' "$brief_log" >&3
+     else
+-      cat "$brief_log" >&3
++      sed "/^LINK /d" "$brief_log" >&3
+       printf 'gate log: %s\n' "$brief_log" >&3
+     fi
+   fi

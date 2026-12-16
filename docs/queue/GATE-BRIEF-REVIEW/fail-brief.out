@@ -1,0 +1,13 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+
+== repo: comment budget
+comment budget ok
+   (0 s)
+
+== repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+LINK docs/glossary.md:146: no-such-file.md -> missing docs/no-such-file.md
+checked 411 files, 4552 links, 5259 backticked paths (354 named beside their commit or removal); 1 unresolved
+
+GATE FAILED: python3 scripts/check_links.py
+gate log: /tmp/claude-0/s/577280541959/scratchpad/raw/fail.log
