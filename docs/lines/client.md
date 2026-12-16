@@ -1,7 +1,7 @@
 # Client
 
-Last verified 2026-12-16 against `claude/release-v0` `6e07bbd00` (CLIENT-TRIM); removed entries: each a line of
-`claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md` or `.../CLIENT-TRIM/map.md`. The product:
+Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FIX); removed entries: each a line of
+`claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md`, `.../CLIENT-TRIM/map.md` or `.../CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
@@ -25,17 +25,8 @@ commit: `23367a270`, tag `view/page-last`; reviews: PR 466.
 
 ## In flight
 
-Nothing is being built at `6e07bbd00`. Branches named here and outside `claude/release-v0` wait for the owner: the two
+Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
-
-* **The presets' names** (2026-12-16, PRESET-NAMES, `claude/preset-names` from `claude/release-v0` `a20cafc55`): *on demand*,
-  *nearby* (was window, the default), *wider* (was read-ahead) and *whole series*, in the setting's labels, the saved
-  value, `?preset=`, the telemetry report's `series.preset`, the page checks, `lab/read-ahead/run.mjs` and the docs that
-  name a preset; `lab/view-dk/trace-presets.txt` regenerated, names alone changed. No aliases: a saved or linked old
-  name opens the default or is refused, `presets.test.mjs` holds both (two mutants killed: an old name kept, the old
-  default). `?fill=0` and `?window=v0` stay the lab's links. Left as history: the evidence docs, measured rows,
-  `lab/view-dk/mutants.txt`'s recorded output, `trace-release.txt`. Checked: gate `--brief` OK (one cloud container,
-  headless Chromium, the grey smoke frames; skips by name in `claude/work-ledger:docs/queue/PRESET-NAMES/gate.log`).
 
 **Known, not carried by a row:**
 
