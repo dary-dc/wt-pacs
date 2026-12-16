@@ -12,8 +12,11 @@ until the owner does §Owner, once.
 * [`.github/workflows/start-worker.yml`](../.github/workflows/start-worker.yml), on `main`, runs when `ledger-push`
   completes (`workflow_run`, which GitHub runs only from the default branch's copy). Runs never overlap (one
   `concurrency` group, not cancelled).
-  * **`ready`**: read-only, no secret. Checks out `claude/work-ledger` and runs its `docs/queue/due.py`; lists the rows
-    in state `none` or `stalled`, leaving out rows marked `(Fable)` for the backup timer; counts the rows running.
+  * **`ready`**: read-only, no secret. Checks out `claude/work-ledger` and runs its `docs/queue/due.py`; of what it lists,
+    [`scripts/start-worker-ready.py`](../scripts/start-worker-ready.py) (checked out from `main`) keeps the rows a
+    worker can take now, as the procedure's step 4 reads them: `stalled`, or `none` with the not-before passed and every
+    row named in the needs `done` (or the latest passed), leaving out rows marked `(Fable)` for the backup timer; counts
+    the rows running. A needs cell naming no row but `—` is not read, so its row is left for the backup timer.
   * **`start`**: in the environment `worker-start`, which holds the token. Runs
     [`scripts/start-worker.sh`](../scripts/start-worker.sh) from `main`'s checkout: no file of the work branch runs where
     the token is.
@@ -21,7 +24,8 @@ until the owner does §Owner, once.
   rows running at once, and waits up to 10 minutes for each row's claim before the next.
 
 A row counts as **claimed** when its status file on `claude/work-ledger` has a state other than `started`, or
-`started` with a heartbeat under 60 minutes old: the same rule as `due.py`'s `running`.
+`started` with a heartbeat under 60 minutes old: the same rule as `due.py`'s `running`. A failed fetch of the
+ledger counts as claimed: nothing is fired on it, and the failure is printed.
 
 ## Guards
 
@@ -85,8 +89,22 @@ session cannot push (measured 12-16, `worker-usage.md` N3), so the owner makes t
   once without the wait; two re-fires; no running limit; no claim check before firing; a stale heartbeat taken as a
   claim; the token on the command line. 13 of 13 caught.
 
+**Run 12-16 after START-WORKER-REVIEW** (measured, same container; F1 and F2 of
+`docs/queue/START-WORKER-REVIEW.md` on `claude/work-ledger`):
+
+* F1: [`scripts/start-worker-ready_test.py`](../scripts/start-worker-ready_test.py), 15 claims (not-before ahead,
+  just passed; a need done, running, without a status file, among alternatives, unread; latest passed; stalled;
+  running; `(Fable)`; an unread line; all at once in order). Before the fix, the old loop of `ready` given a row due in
+  30 minutes and a row whose need was running listed both (`EARLY REVIEW-B`); the new script lists neither. Mutations,
+  each failing a test: no not-before check; a 30-minute grace on it; needs not checked; a need counted done whatever its
+  state; an unread needs cell taken as met; the latest ignored; `(Fable)`, `stalled` and `running` each ignored. 9 of 9.
+* F2: `start-worker_test.sh`'s `fetch-failed` claim (a failed fetch fires nothing) fails on the old `claimed`
+  (`fired 'ROW-A ROW-B'`) and passes on the fix; the other 13 claims and the guard test's 19 pass.
+* `actionlint` 1.7.7 on both workflows and `shellcheck` 0.10.0 on both scripts: clean.
+
 **Limits of these fixtures:** the conditions are evaluated by the test's reading of GitHub's expression rules
-(`==` across `&&`, case-insensitive), not by GitHub; `due.py`'s output is not exercised here (its own tests are on
+(`==` across `&&`, case-insensitive), not by GitHub; `due.py`'s output is exercised only as hand-written lines in its format (it cuts the needs cell at 160
+characters, so a row named past that is not checked); `due.py` itself is not run here (its own tests are on
 `claude/work-ledger`); the fire endpoint, the environment's refusal of a non-`main` job and a real `workflow_run` are
 not touched.
 

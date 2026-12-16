@@ -8,7 +8,7 @@ mkdir -p "$work/bin"
 
 cat >"$work/bin/git" <<'EOF'
 #!/usr/bin/env bash
-[[ $1 == fetch ]] && exit 0
+[[ $1 == fetch ]] && exit "${FETCH_EXIT:-0}"
 f="$STATUS_DIR/${2#FETCH_HEAD:docs/queue/}"
 [[ -f $f ]] && cat "$f"
 EOF
@@ -56,6 +56,7 @@ run ok-no-claim "ROW-A" 0 "200" "" "ROW-A"
 SETUP='fresh ROW-A' run claimed-fresh "ROW-A" 0 "" "" ""
 SETUP='finished ROW-A' run claimed-done "ROW-A" 0 "" "" ""
 SETUP='stale ROW-A' run stalled "ROW-A" 0 "" ROW-A "ROW-A"
+FETCH_EXIT=1 run fetch-failed "ROW-A ROW-B" 0 "" "" ""
 
 if grep -q secret-token-value "$work"/*.args; then echo "FAIL token on curl's command line"; fails=$((fails + 1)); else echo "ok   token-off-argv"; fi
 

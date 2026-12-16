@@ -34,6 +34,12 @@ jobs:
         with:
           ref: claude/work-ledger
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: main
+          sparse-checkout: scripts/start-worker-ready.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - id: due
         run: |
           set +e
@@ -41,13 +47,7 @@ jobs:
           due=$(python3 -I docs/queue/due.py HEAD)
           set -e
           printf '%s\n' "$due"
-          rows=()
-          while read -r tag state row _; do
-            [[ $state == none || $state == stalled ]] || continue
-            grep -qE "^\| $row \(Fable\)" "docs/queue-$tag.md" 2>/dev/null && continue
-            rows+=("$row")
-          done <<<"$due"
-          echo "rows=${rows[*]}" >>"$GITHUB_OUTPUT"
+          echo "rows=$(python3 -I main/scripts/start-worker-ready.py <<<"$due")" >>"$GITHUB_OUTPUT"
           echo "running=$(grep -c '^[^ ]* running ' <<<"$all")" >>"$GITHUB_OUTPUT"
 
   start:

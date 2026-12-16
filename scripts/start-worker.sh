@@ -12,7 +12,7 @@ POLLS=20 POLL_SECONDS=30  # 10 minutes for a claim
 
 claimed() {
   local status heartbeat age
-  git fetch -q --depth=1 origin claude/work-ledger || return 1
+  git fetch -q --depth=1 origin claude/work-ledger || { echo "ledger fetch failed: $1 taken as claimed" >&2; return 0; }
   status=$(git show "FETCH_HEAD:docs/queue/$1.md" 2>/dev/null) || return 1
   grep -qiE '^state: *started' <<<"$status" || return 0
   heartbeat=$(grep -m1 -oE '^heartbeat: *[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}' <<<"$status" \

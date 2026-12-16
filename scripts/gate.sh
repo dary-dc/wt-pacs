@@ -88,6 +88,7 @@ run 1 bash scripts/demo-pair_test.sh
 
 step "scripts: the worker start fires each ready row once, at most two running, and only from the ledger's own push"
 run 1 bash scripts/start-worker_test.sh
+run 1 "$PYTHON" scripts/start-worker-ready_test.py
 if "$PYTHON" -c "import yaml" 2>/dev/null; then
   run 1 "$PYTHON" scripts/start-worker_guard_test.py
 else
