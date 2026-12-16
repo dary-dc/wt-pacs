@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-16 06:08 UTC
-heartbeat: 2026-12-16 06:08 UTC
+heartbeat: 2026-12-16 06:09 UTC
 by: xCwo41CM
 outputs: (none yet)
 
 ## Resume
 
+2026-12-16 06:09 UTC: 2026-12-16 06:09 UTC: read PR 545 (5be5a8fe2): code and compose right; m1 deploy/README.md:312 and docs/transport/design.md:126 still say 64 / 1024 and 64. Next: run admission tests + mutants, compose config, merge at release-v0 tip a20cafc55 in /tmp/wt-rel, gate --brief.
 2026-12-16 06:08 UTC: claimed. Next: the brief.
 
 ## Result
