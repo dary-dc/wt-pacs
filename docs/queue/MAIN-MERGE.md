@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-16 14:05 UTC
-heartbeat: 2026-12-16 14:28 UTC
+heartbeat: 2026-12-16 14:38 UTC
 by: 61ctz9Qa
 outputs: claude/main-merge 568440b40, PR 554
 
@@ -14,3 +14,11 @@ outputs: claude/main-merge 568440b40, PR 554
 2026-12-16 14:05 UTC: claimed. Next: the brief.
 
 ## Result
+
+done. `claude/main-merge` 568440b40 (draft PR 554 into `claude/release-v0`): `origin/main` merged `--no-ff` into the tip `6e07bbd00` with no conflict.
+The six paths of `docs/worker-start.md` that live on `claude/work-ledger` or `claude/worker-usage` are written `branch:path`; `check_links.py` reads a backticked span only when it starts with a `REPO_DIRS` prefix, so these are not taken as this tree's.
+Option (b) chosen over (a): (a) is one line but would stop checking every path in that file, drop it from the tag check and file it as "a queue's record"; (b) leaves the check's behaviour unchanged.
+Measured: `check_links.py` exit 1 with 6 unresolved before, exit 0 after; a wrong path added to `docs/glossary.md` and to `docs/worker-start.md` each caught (mutation), reverted.
+Gate `--brief` green up to the decoders' rebuild, which cannot pull `debian:bookworm-slim` from docker.io in this container (named, not worked around); the three absence checks after it pass by hand. Logs: `docs/queue/MAIN-MERGE/gate-full.log`, `absence.log`.
+Fixtures and limits: this tree's tracked files; the six files' existence on their branches read once, checked by nothing.
+For the owner: PR 509's link check was failing because a page that came in from main mentions files that only exist on the queue's own branches. Those mentions now say which branch each file is on, so the check skips them and still catches any real broken path. MAIN-MERGE-REVIEW reads it and merges it once CI is green.
