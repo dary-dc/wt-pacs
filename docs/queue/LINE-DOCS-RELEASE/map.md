@@ -1,13 +1,13 @@
 # docs/lines/{release,plan,transport,codecs}.md: the map of removed entries
 
-From `claude/release-v0` `71550b59b` to `claude/line-docs-release` `e1d7cfb16` (PR 539). One line per removed entry:
+From `claude/release-v0` `71550b59b` to `claude/line-docs-release` `dbebca1af` (PR 539). One line per removed entry:
 "done at <commit or PR>" (a branch named done is an ancestor of `71550b59b`, checked with `git merge-base --is-ancestor`)
 or "moved to <place>". Where an entry held an open item, the item is named and where it now stands. Line numbers are the
-old file's. PR states by `gh api`, review rows' states on this branch, 2026-12-16 about 03:10–03:45 UTC.
+old file's. PR states by `gh api`, review rows' states on this branch, 2026-12-16 about 03:05 UTC.
 
 ## docs/lines/release.md (65 265 bytes at `71550b59b`)
 
-Every branch named "done" below was checked an ancestor of `71550b59b` with `git merge-base --is-ancestor`; every review row named has `state: done` on `claude/work-ledger` as of 2026-12-16 about 03:40 UTC; PR states by `gh api` then.
+Every branch named "done" below was checked an ancestor of `71550b59b` with `git merge-base --is-ancestor`; every review row named has `state: done` on `claude/work-ledger` as of 2026-12-16 about 03:05 UTC; PR states by `gh api` then.
 
 * l.3, the "Last verified" line (about 25 KB, 2026-11-11 to 2026-12-11: every row from Open 8's to IMAGES-DEV-PROD-BUILD-FIX, each with its branch, numbers and review): moved to git, `71550b59b` line 3. Each row it names is a status file `claude/work-ledger:docs/queue/<ROW>.md`; the pieces are in §V0's table. Open parts found in it: DEP-AUDIT's lock comparison closes Open 6's "the two locks can drift" (below); the rest each merged into `claude/release-v0` by RELEASE-V0-GATHER, -2, -3, HOST-TOOLS-GATHER, API-V0-GATHER and the image rows (their status files).
 * l.5–43 §V0: kept verbatim as §One view, the ranked-streams line corrected (RANKED-ADOPT merged at `6bb646a06`, RANKED-ADOPT-REVIEW, PR 517 merged). Its refresh is pending item 9 of `coordination.md` §Resume 2026-12-15, not this row's.
