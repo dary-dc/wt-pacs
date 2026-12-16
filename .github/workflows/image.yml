@@ -64,7 +64,7 @@ jobs:
   # One tag per image for both platforms, under the names deploy.sh pulls. `-stats` names the dev server for a host
   # whose deploy.sh predates `-dev`.
   manifest:
-    needs: image
+    needs: [image, server-tests-arm64]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
