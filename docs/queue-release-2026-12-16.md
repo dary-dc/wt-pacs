@@ -56,6 +56,8 @@ demo host.
 | USAGE-MERGES-3 | 12-16 18:00 | CLIENT-TRIM-FIX-REVIEW done | USAGE-MERGES' brief for PR 540 alone, its push CI read green; its status file | 12-17 10:00 |
 | MAIN-MERGE | 12-16 14:00 | — | `claude/main-merge` from `claude/release-v0`'s tip: `origin/main` merged in, PR 509's red link check closed; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
 | MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES-3 done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
+| MAIN-MERGE-FIX | 12-16 19:50 | — | `claude/main-merge-fix` from `claude/release-v0`'s tip: the push CI's gate runs the start guard's test instead of skipping it; draft PR into `claude/release-v0`; its status file; not merged | 12-17 06:00 |
+| MAIN-MERGE-FIX-REVIEW | 12-16 19:50 | MAIN-MERGE-FIX done | blind review; a merging review: into `claude/release-v0` `--no-ff`; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
 | DOCS-PASS | 12-16 03:00 | MAIN-MERGE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
@@ -333,6 +335,23 @@ the check accepts, from its code). Pick the one with the smaller change that kee
 every other file. *Check:* `python3 scripts/check_links.py` red before and green after on the merged tree; a wrong path
 added to another doc still caught (mutation); gate `--brief` (a step the container cannot run named, never worked
 around). *Rules out:* editing `main`; any other change. **Review:** MAIN-MERGE-REVIEW.
+
+### MAIN-MERGE-FIX (appended by MAIN-MERGE-REVIEW, 12-16 19:50, its fix loop)
+
+*Found:* PR 554 merged into `claude/release-v0` at `cebfbaeea`; the push's gate (run 49881169040) fails its step "No skip
+but those the runner cannot open": "the gate skipped what this workflow does not allow: SKIPPED: the start guard's test
+reads the workflow with PyYAML". `scripts/gate.sh` runs `scripts/start-worker_guard_test.py` (from `main`, PR 532) only
+when `$PYTHON` imports `yaml`; the runner's Python (`actions/setup-python`, 3.11.17, `lab/av1/requirements.txt` installed
+with `--require-hashes`) has none, and the release's `gate.yml` allows only the viewer's cross-codec skip. *Plan first:*
+(a) PyYAML pinned with its hashes where the workflow already installs Python packages, so the runner opens the test;
+(b) the skip added to `allowed`. (a) keeps the test run in CI; (b) only if the runner cannot open it, with why. *Check:*
+the guard's test passes locally with PyYAML and fails with a broken guard (mutation); the branch's push CI read: that
+step green. *Rules out:* editing `main`; skipping or removing the test; any other change. **Review:** MAIN-MERGE-FIX-REVIEW.
+
+### MAIN-MERGE-FIX-REVIEW (appended by MAIN-MERGE-REVIEW, 12-16 19:50)
+
+Blind, by a session that wrote none of it. No blocker: merge into `claude/release-v0` `--no-ff` at its tip; done once the
+push's CI and PR 509's merge preview are read green (what MAIN-MERGE-REVIEW could not read green).
 
 ### DOCS-PASS
 
