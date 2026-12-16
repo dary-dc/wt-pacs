@@ -76,7 +76,7 @@ FULL-SCREEN-REVIEW, DECODE-OVERLAP-MEASURE, REPORT-VERDICT-REVIEW, ENGINES-PAGE,
 * l.596 Two failures from the phone run: done (`docs/client/evidence/lossless-after-a-failed-ask.md`, `hidden-page-decode.md`, last touched at `1c56dd9ce`). The run commit's PRs 376 and 378 stay in §Waits for the owner, *The device round*.
 * l.599 The memory a navigation leaves (MEMORY-LEAK-TRACE, -FIX, -FIX-2): done at PR 434; PHONE-READ-CODE-CHECK done. Open: the phone's unexplained growth, moved to §Owed runs, *The next phone round*.
 * l.611 D0's hardware-decode probe: done at `68a41678b` (`claude/hw-probe`). Its finding moved to `docs/devices.md` §5; PR 393 moved to §PRs; the phone run moved to §Owed runs, *Local*.
-* l.615 The owner's decisions of 2026-11-14 to 16: done (in `docs/client/design.md` §Decided and §Open).
+* l.615 The owner's decisions of 2026-11-14 to 16: done (in `docs/client/design.md` §Decided and §Open). *Corrected 2026-12-16 (LINE-DOCS-CLIENT-REVIEW):* the entry's rows, PRs 389, 394, 395, 397 and 400, are open drafts whose branches are not in `600b96832`: not done; kept in §PRs on `claude/line-docs-client-review` `abab67a3d`.
 * l.618 Series that are not stacks (NON-CINE-OPTIONS to -FIX-REVIEW): done at PR 431. Open: the owner's calls §8, moved to §Waits for the owner.
 * l.631 The device model: PR 414 open (moved to §PRs). Open: the round's read, moved to §Owed runs, *The next phone round*.
 * l.637 The frame's fault model: done at PR 429. Open: the owner's calls §9, moved to §Waits for the owner.
@@ -109,7 +109,7 @@ FULL-SCREEN-REVIEW, DECODE-OVERLAP-MEASURE, REPORT-VERDICT-REVIEW, ENGINES-PAGE,
 * l.805 The next round's path (PHONE-NEXT-PROTOCOL-FIX, RUNNER-AUTO, PHONE-LEVERS, PHONE-DRY-RUN): PHONE-NEXT-PROTOCOL-FIX, RUNNER-AUTO and PHONE-LEVERS have `state: done`; RUNNER-AUTO-FIX-REVIEW's open blocker and PHONE-LEVERS's wait moved to §In flight and §Waits for the owner; PHONE-DRY-RUN moved to §Owed runs, *Local*.
 * l.818 PHONE-PROBE-RUN: moved to §Owed runs, *Local*.
 * l.819 MOBILE-DECODE-OPTIONS: `state: done`.
-* l.824 Landed since 2026-11-14 (PRs 387, 392, 393, `claude/depth8`): done; the probe review's finding moved to `docs/devices.md` §5.
+* l.824 Landed since 2026-11-14 (PRs 387, 392, 393, `claude/depth8`): done (*corrected 2026-12-16, LINE-DOCS-CLIENT-REVIEW:* `claude/depth8`, PR 389, is read into its docs but not in `600b96832`; kept in §PRs); the probe review's finding moved to `docs/devices.md` §5.
 * l.833 Devices: rules for a device run: moved to `docs/devices.md` §3, verbatim.
 * l.843 Cell 3's guard: moved to §Waits for the owner, *The device round*.
 * l.845 The run commit's merges: moved to §Waits for the owner.
