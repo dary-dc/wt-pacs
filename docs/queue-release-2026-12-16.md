@@ -160,8 +160,9 @@ the certificate's challenge) saved across reboots, whichever of ufw or iptables 
 renewal hook, a `deploy/.env` written from its arguments; the provider's own network rules and the name stay a reader's
 steps, listed in the README. (3) `lab/host/deploy.sh` keeps its interface and calls (1) for the shared part, or says why
 not. (4) The README's first section becomes: setup once (2), series once, then (1); building on the host kept as the
-fallback for a commit CI has not built. *Rules out:* the remote trigger (DEPLOY-AGENT, tomorrow); any change to the
-images or the server. *Check:* shell tests in the style of `deploy/renew_test.sh` with docker and curl stubbed (the
+fallback for a commit CI has not built. (5) ARM-IMAGE-REVIEW's m1: `image.yml`'s `manifest` job needs
+`server-tests-arm64`, so a red ARM64 test publishes no joined tag. *Rules out:* the remote trigger (DEPLOY-AGENT,
+tomorrow); any other change to the images or the server. *Check:* shell tests in the style of `deploy/renew_test.sh` with docker and curl stubbed (the
 refusals, the rollback on a failed check, the `:previous` kept), each mutated; `shellcheck` if present; the lab host's
 deploy unchanged in behaviour (its test or a dry run); gate `--brief` (a step the container cannot run named, never worked
 around). Not run on a real host here: the first real run is the day's deploy, by a local session. **Review:**
