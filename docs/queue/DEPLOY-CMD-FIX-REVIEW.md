@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-16 16:42 UTC
-heartbeat: 2026-12-16 16:50 UTC
+heartbeat: 2026-12-16 17:03 UTC
 by: TsNWhwnz
 outputs: claude/release-v0 fb4ccf318 (merge), PR 557
 
@@ -21,3 +21,12 @@ need that can skip `manifest` on a green run, a code conflict, or red CI; then a
 2026-12-16 16:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker: PR 557 (`claude/deploy-cmd-fix`, 2 commits) merged `--no-ff` into `claude/release-v0` at `fb4ccf318`, no conflict; the release line already names this review, so no further line-doc commit.
+Read against the brief: the diff is `image.yml`'s `manifest` `needs: [image, server-tests-arm64]` and one `docs/lines/release.md` row, nothing else. `server-tests-arm64` has no `if:` and runs on every event `manifest` does (push to the release branch, dispatch), so the new need cannot skip the joined tags on a green run. YAML loads with that `needs` (measured; no actionlint here).
+CI at `fb4ccf318` (measured): image run 49849794230 green; server-tests-arm64 ended 16:45:22, image arm64 16:48:54, amd64 16:49:21, `manifest` started 16:49:24, after all three. Push gate 49849794155 green.
+PR 509's merge-preview gate 49849809233 red only on check_links: the six `docs/worker-start.md` paths already known before this merge (SHELVE-REVIEW), not this change.
+Limit: no run here shows `manifest` held back by a slow or failing ARM64 test. That it would be is GitHub's `needs` behaviour (theory), not observed.
+Container gate `--brief`: stops at its prerequisites, no WASM `pkg` (`docs/queue/DEPLOY-CMD-FIX-REVIEW/gate.log`); nothing installed.
+Fixtures: GitHub-hosted runners only; nothing run on a deploy host.
+For the owner, in plain words: the release branch now publishes the images a deploy pulls only after the server's tests have passed on ARM64 as well, so a build that fails those tests cannot be deployed by its commit. It is merged and CI is green on it. No decision needed.
