@@ -407,7 +407,8 @@ gate bytes), not against the week's total, because several land in the same week
 *Added 12-15:* what only the Max account can reach is handed to a session there:
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md), with the prompt to start it.
 
-* Does work ever run on usage credits? That decides N5's cache pin.
+* Does work ever run on usage credits? That decides N5's cache pin. *Answered 12-16:* no, the plan only, so no cache
+  pin; SETTINGS adds the output cap alone.
 * Should finished line-doc entries go to a dated archive, or be left to git?
 * Plans-and-starts' owner steps (the token, the environment, merging `start-worker.yml`); merging `.claude/settings.json`
   to the branch sessions start on; creating `claude/usage` or letting the hook create it; setting `USAGE_ACCOUNT=max`
@@ -516,6 +517,8 @@ each is checked. Option 2's check is one push and can run this week (§8).
 ## 10. Proposed rows (12-15, for the owner; not queued)
 
 In the queue files' format. The owner sets *not before* and *latest*, and decides what is queued and in which file.
+*The owner, 12-16:* queue all, in the order WEEK-REPORT, LEDGER-CMDS, GATE-BRIEF, HOST-CMD, LINE-DOCS-CLIENT,
+START-WORKER, each with its review. SETTINGS is the output cap only; the hook itself is in (N1).
 Each review is blind and by another session. Each brief opens with its own plan (N2): what is decided, the options,
 what rules each out, how it is checked.
 

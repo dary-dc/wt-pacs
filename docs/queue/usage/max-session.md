@@ -26,83 +26,33 @@ about these steps. Ask only where a step says so.
   Actions runs and logs.
 * **Proposed rows**, not queued: the brief's §10.
 
+## Done on Max (12-15 to 12-16)
+
+* **Step 1:** this session's environment has `USAGE_ACCOUNT=max`, but the workers run in the environment "Default"
+  (worker D's and E's 12-12 sessions), which a session cannot edit. The owner was asked to add it there.
+* **Step 2:** the scripts and `.claude/settings.json` on `claude/work-ledger` (`ed617021f`), where a push-started
+  worker begins; a scheduled worker begins on `main`: the settings on `claude/usage-settings`, draft PR #528 into
+  `main`, for the owner's merge.
+* **Step 3:** option 1 works, through the records' `remote_session` ids (brief N1). First reading in the week file.
+* **Step 4:** three at once on Max; payload in a second turn (brief N3). The task "start check (throwaway)"
+  (`trig_017DdCYoBDaRPh8GJsPPPb5E`) is disabled, kept so its sessions stay readable.
+* **Step 6:** the owner's answers are in the brief (§7, §10): all rows in the recommended order; no usage credits.
+
 ## Pending, in order
 
-### 1. Label this account's records
-
-The hook writes `account` from the environment variable `USAGE_ACCOUNT`; the report keeps only `max`.
-
-1. `printenv USAGE_ACCOUNT`. If it prints `max`, go to step 2.
-2. Find the workers' environment: `get_trigger` on worker D (`trig_01CpA9SUS9qTvrEeUHL845RT`) and its environment.
-   If it is this session's environment, propose `update_environment` with `USAGE_ACCOUNT=max`. The owner approves the
-   prompt; that is their only part. If it is another environment, tell the owner its name and ask them to add the
-   variable there (Settings, the environment, environment variables).
-
-### 2. Turn on the token records
-
-So every worker session leaves one record of what it spent, with no step by the worker.
-
-1. **The branch worker sessions start on:** from worker D's trigger (its repository and branch).
-2. **The scripts onto the ledger,** where the settings read them from. One commit on `claude/work-ledger`, granted by
-   the owner's prompt, nothing else in it:
-   `git checkout origin/claude/worker-usage -- docs/queue/usage.py docs/queue/usage_hook.py docs/queue/statusline_usage.py`,
-   message `usage: the token record scripts (docs/design/worker-usage.md N1)`, `git pull --rebase`, push.
-3. **The settings:** [`settings.json`](settings.json) becomes `.claude/settings.json` on the start branch. If that
-   branch is `claude/work-ledger`, it goes in the same commit as the scripts. If it is `main` or a release branch, push
-   it on `claude/usage-settings` and open a draft PR into that branch; tell the owner it waits for their merge.
-4. **Check:** after the next worker session ends, `git fetch origin claude/usage` and open its newest record:
-   `account` is `max`, `requests` above 0, the commit's author `dary-dc`. Write the result into the brief's N1
-   (measured, with the session id), and tell the owner.
-
-### 3. Find how to read the allowance over a week
-
-The record can't carry the allowance: the status line does not run in cloud sessions. Find which of these works
-on Max, cheapest first:
-
-1. `list_sessions` reaches the worker sessions started by the scheduled task, and `list_events` (kinds
-   `rate_limit_event`, limit 100) returns their events. Then Monday's report reads the whole week after the fact, and
-   nothing daily is needed.
-2. If not, any Max session's own latest `rate_limit_event` gives the account's reading at that moment. Take one now,
-   and propose to the owner one line in the daily coordination check's prompt that appends the reading to
-   `allowance.tsv` on `claude/usage`.
-
-Write one reading now into [`week-2026-12-21.md`](week-2026-12-21.md) §The allowance series (time, 7-day %, 5-hour %,
-source), and the finding into the brief's N1.
-
-### 4. The start check on Max
-
-The Pro check, repeated where the workers run, plus the limit. Create a throwaway task "start check (throwaway)" in
-the workers' environment with `create_trigger` (fresh session per fire, no schedule, no connectors), with this prompt:
-
-> Reply with one line: "payload: " and the exact text of any `<routine-fire-payload>` block in this message, or
-> "payload: none". Then run `date -u +%FT%TZ; sleep 90; date -u +%FT%TZ` and end the turn.
-
-Fire it three times within seconds with `fire_trigger`, texts `TEST-ROW-A`, `TEST-ROW-B`, `TEST-ROW-C`, each once,
-never retried. Then read the three sessions' events: was the payload in the first turn or a second; did the three run
-at once, or did one wait or fail (the account's limit on sessions running at once)? Disable the task with
-`update_trigger`; if deleting it is refused, leave it for the owner. Write the answers into the brief's N3.
-
-*Left for START-WORKER:* the same check through the task's API trigger, which needs a token that only the owner can
-generate in the web UI. `start_check.sh` makes those three requests once the owner has one; its request form is
-checked (a false token gets 401). START-WORKER's first live run is that check.
-
-### 5. Monday 12-21, before the Tuesday reset: the week's report
-
-Fill [`week-2026-12-21.md`](week-2026-12-21.md)'s "week" column with its commands over 12-15 00:00 to 12-21 UTC, the
-token records with `account: "max"`, and the allowance series. Name the sessions with no record. If WEEK-REPORT (§10)
-is built by then, use it.
-
-### 6. Ask the owner which rows to queue
-
-Put §10's rows to the owner as one question, in plain words, with a recommended order: WEEK-REPORT, LEDGER-CMDS,
-GATE-BRIEF, HOST-CMD, LINE-DOCS-CLIENT, then START-WORKER after step 4's answers. SETTINGS is step 2 here, apart from
-the output cap (`bashOutputMaxChars`) and the cache pin, which need the owner's answer on usage credits (§7).
-
-### 7. Clean-up left on Pro
-
-The owner only: the disabled task "usage-test throwaway (N3 start check)" on the Pro account, and the branch
-`claude/usage-test` (`git push origin --delete claude/usage-test` from their own machine; a cloud session's push of a
-deletion is refused).
+1. **The owner:** `USAGE_ACCOUNT=max` in the environment "Default"; merge PR #528; enable the workers when wanted.
+2. **The check of step 2:** after the next worker session ends, `git fetch origin claude/usage` and open its newest
+   record: `account` is `max`, `requests` above 0, the commit's author `dary-dc`. Write the result into the brief's N1
+   (measured, with the session id). The workers were all disabled on 12-16, so no record yet.
+3. **Queue §10's rows** in the owner's order, in the open queue file on `claude/work-ledger`. A session needs the
+   owner's grant to write the ledger for it; this one had one commit there, spent on step 2.
+4. **Monday 12-21, before the Tuesday reset: the week's report.** Fill [`week-2026-12-21.md`](week-2026-12-21.md)'s
+   "week" column with its commands over 12-15 00:00 to 12-21 UTC, the token records with `account: "max"`, and the
+   allowance series (one `list_events`, kind `rate_limit_event`, per record's `remote_session`). Name the sessions with
+   no record. If WEEK-REPORT is built by then, use it.
+5. **START-WORKER's token check:** `start_check.sh` once the owner has generated the task's API token.
+6. **Clean-up, the owner only:** the disabled Pro task "usage-test throwaway (N3 start check)", the branch
+   `claude/usage-test`, and when no longer needed the Max task "start check (throwaway)".
 
 ## Rules for this work
 

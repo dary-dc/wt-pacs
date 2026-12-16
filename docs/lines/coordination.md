@@ -59,6 +59,16 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-16
+
+**Usage, on the Max account** (branch `claude/worker-usage`; `docs/queue/usage/max-session.md` §Pending is current):
+the token-record scripts and `.claude/settings.json` are on `claude/work-ledger` (`ed617021f`); the same settings wait
+on draft PR #528 into `main` for the owner's merge. The workers run in the environment "Default", which needs
+`USAGE_ACCOUNT=max` (the owner's step). The allowance reads after the fact with `list_events` on each record's session.
+Max runs three fired sessions at once; the payload is a second turn (N3). The owner's answers: queue §10's rows in the
+order WEEK-REPORT, LEDGER-CMDS, GATE-BRIEF, HOST-CMD, LINE-DOCS-CLIENT, START-WORKER, each with its review; no usage
+credits, so no cache pin. **Not queued yet:** the queue file is on the ledger, which that session could not write.
+
 ## Resume 2026-12-15
 
 **Usage, the build session (on the Pro account; branch `claude/worker-usage`, not merged)**: `docs/design/worker-usage.md`
