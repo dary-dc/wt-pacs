@@ -27,8 +27,8 @@ measured, and every result names its fixtures.
   `claude/release-v0`. Owed only if the element returns: the phone's cells (P2, S2, cell T, measures 4 and 5, S2's
   mutant) and the minor of US-ELEMENT-DEMO-MODES-REVIEW (a play of the video under `element-seek` needs two stops).
 * **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
-  ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `docs/decisions/exact-frame-layout.md` written on
-  `claude/reviews-2026-11-28` (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
+  ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
+  (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
 * **An 8-bit depth cut for hardware** ([`../av1/depth-cut-8.md`](../av1/depth-cut-8.md), measured 2026-11-15 on all
   19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times today's bytes and buys a checked
   hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU (§Owed
