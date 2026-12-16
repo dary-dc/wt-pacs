@@ -280,6 +280,25 @@ def test_hold_beaten_by_run_when_old():
         o.close()
 
 
+def test_wait_beats_the_hold_while_it_waits():
+    """A hold that passes half an hour old during a wait is beaten before the wait ends, so a waiting row never goes stale."""
+    o = Origin()
+    try:
+        o.host(o.a, "hold", "ROW-A")
+        o.host(o.a, "run", "ROW-A", "long", "probe", "--commit", o.product, wait=1, check=False)
+        job = o.jobs()[0]
+        p = o.host(o.a, "wait", "ROW-A", job, wait=10, background=True)
+        time.sleep(3)
+        o.push_files(LEDGER, {LOCK: lock("ROW-A", ago(40))})
+        out, err = p.communicate(timeout=60)
+        assert p.returncode == 3, out + err
+        text = o.file(LEDGER, LOCK)
+        f = dict(l.split(": ", 1) for l in text.splitlines() if ": " in l)
+        assert held_by(o) == "ROW-A" and f["heartbeat"] > f["since"], text
+    finally:
+        o.close()
+
+
 def test_refused_job_reported():
     """The runner's refusal is printed as such, not as an exit code."""
     o = Origin()

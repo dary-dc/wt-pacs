@@ -4,7 +4,7 @@
   host.py hold ROW                      take HOST-LOCK.md for ROW, or beat it when ROW already holds it
   host.py free ROW ["what was done"]    free it; the line goes to `last:`
   host.py run ROW WORD SCRIPT [ARG...] --commit REV [--timeout S]   ask lab/host/SCRIPT.sh, then wait as `wait` does
-  host.py wait ROW JOB                  wait up to 9 minutes for JOB's answer; copy it to docs/queue/ROW/JOB/
+  host.py wait ROW JOB                  wait up to 9 minutes for JOB's answer, beating the hold; copy it to docs/queue/ROW/JOB/
 
 Each prints one line. `run` and `wait` exit 0 when the job is answered, 3 while it still runs, 1 on a refusal.
 The job's form is the runner's: `docs/design/lab-host.md` §2 on `claude/lab-host`.
@@ -154,6 +154,7 @@ def wait_for(row, job):
         if time.monotonic() >= deadline:
             print(f"{job} still running after {WAIT_SECONDS // 60} min: host.py wait {row} {job}")
             sys.exit(STILL_RUNNING)
+        keep_held(row)
         time.sleep(min(POLL_SECONDS, max(0.0, deadline - time.monotonic())))
     status = json.loads(show(tip, f"results/{job}/status.json"))
     to = f"docs/queue/{row}/{job}/"
