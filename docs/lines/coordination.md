@@ -70,6 +70,9 @@ order WEEK-REPORT, LEDGER-CMDS, GATE-BRIEF, HOST-CMD, LINE-DOCS-CLIENT, START-WO
 credits, so no cache pin. **Not queued yet:** the queue file is on the ledger, which that session could not write.
 **WEEK-REPORT (12-16):** `docs/queue/week_report.py` and its test on `claude/week-report`, draft PR into
 `claude/worker-usage`; it reproduces the baseline column. Monday's run is in `week-2026-12-21.md` §Commands.
+**WEEK-REPORT-REVIEW (12-16):** baseline reproduced (16 of 18 cells byte-identical, 2 the same numbers); fixed on
+`claude/week-report-review`: `DONE.log` lines stamped `…THH:MMZ` were dropped. Open: the `pro` filter is tested below
+`report()` only; a record with an empty `first` stops the run; a session's kind is its alphabetically first model.
 
 ## Resume 2026-12-15
 
