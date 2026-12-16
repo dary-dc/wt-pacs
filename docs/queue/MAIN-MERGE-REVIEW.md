@@ -4,6 +4,14 @@ heartbeat: 2026-12-16 18:41 UTC
 by: nucGfNnu
 outputs: (none yet)
 
+## Plan
+
+Decided: a merging review of PR 554 (`claude/main-merge` 568440b40) into `claude/release-v0`, blind, no fix of its own.
+1. Read the diff against the plan of MAIN-MERGE's brief: option (b) chosen, the check's behaviour unchanged.
+2. Merge `--no-ff` at the release tip; a `docs/lines/` conflict keeps both sides, within the 12 288-byte gate.
+3. Check: `check_links.py` green on the merged tree; gate `--brief` (steps the container cannot run named).
+4. Push; done once the push's CI and PR 509's merge preview are read green; red is a blocker for the fix loop.
+
 ## Resume
 
 2026-12-16 18:41 UTC: 2026-12-16 18:41 UTC: PR 554 read, no blocker; merged locally into claude/release-v0 at cebfbaeea (release.md conflict resolved within 12 288 bytes, m1); next: gate --brief on the merged tree, push, read CI and PR 509's preview
