@@ -138,6 +138,16 @@ phone screen-on, on a stand, with nothing else running but what the cell asks fo
 (the owner's tap: Wi-Fi, cellular, cellular + video), `navigator.connection` where present; battery level and charging
 state; the idle RTT and rate of the pre-flight; wall-clock start.
 
+**Rules for a device run** (moved from `docs/lines/client.md` on 2026-12-16):
+
+* One press at the start, nothing after; the screen kept on and the page visible; counted cells only where no hand
+  is needed (Wi-Fi with the server wired; the tether only if its switch is scripted).
+* Never toggle USB debugging or tethering during a round (the tether comes back on a new address); start the `adb`
+  server once per round (each start asks the phone's authorisation again).
+* The run's commit is the tip of the branch under review, pinned and checked before the first load.
+* A stopping rule counts wall-clock time; no load that ran under the protocol's conditions is excluded.
+* Every outcome recorded as it is (an error's name and message, the route taken), never "did not work".
+
 ## 4. The server side
 
 * **The image** is [`../deploy/`](../deploy/README.md)'s, built on the local machine and copied (the Oracle machine
@@ -178,6 +188,19 @@ Every run here is a `local` row: built and driven by the owner or a local agent,
 their own commit, the reading in the document that owns the subject (decode in [`decode/README.md`](decode/README.md),
 transport in [`transport/link-conditions.md`](transport/link-conditions.md) §Re-measured, capabilities in
 [`CLIENTS.md`](CLIENTS.md)).
+
+**Who does what** (moved from `docs/lines/client.md` on 2026-12-16, as it read on 2026-11-15):
+
+* **Coordination** (what to test, rows commissioned, results read into the subject docs): the device coordination
+  session, from this file; any session can take it over from here.
+* **Protocols**: written by a cloud session that will not run them, then reviewed by another.
+* **Builds** (the runner, the lab levers): cloud rows, tested headless in the container, then reviewed.
+* **Runs on the owner's phone and laptop**: a local session, briefed narrowly (PHONE-PROBE-RUN, PHONE-DRY-RUN, the
+  round). The probe's local session `phone-tests` has ended: the probe is built and reviewed.
+
+The hardware-decode probe's review (PR 393, 2026-11-15), *measured, cause not traced*: every RGB `copyTo` and WebGL2 read
+fits studio-range expansion even where the frame says full range, so the probe's RGB and paint "exact" counts measure
+range, not precision.
 
 ## 6. The kit, tested in the container
 
