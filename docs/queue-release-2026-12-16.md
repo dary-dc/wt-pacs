@@ -34,6 +34,8 @@ demo host.
 | ARM-IMAGE-REVIEW | 12-16 14:15 | ARM-IMAGE done | the same as a merging review, out of the table's order (below); done once the push's image run is read green with both platforms | 12-16 18:30 |
 | DEPLOY-CMD | 12-16 15:15 | — | `claude/deploy-cmd` from `claude/release-v0`'s tip: `deploy/deploy.sh <commit>` (pull CI's images, start, check from outside, roll back on a failure) and `deploy/host-setup.sh` (once a host); `lab/host/deploy.sh` over it; its status file; draft PR into `claude/release-v0` | 12-16 17:00 |
 | DEPLOY-CMD-REVIEW | 12-16 15:15 | DEPLOY-CMD done | the same as a merging review, out of the table's order as ARM-IMAGE-REVIEW is (the day's deploy) | 12-16 18:00 |
+| DEPLOY-CMD-FIX | 12-16 16:30 | DEPLOY-CMD-REVIEW done | `claude/deploy-cmd-fix` from `claude/release-v0`'s tip: `image.yml`'s `manifest` needs `server-tests-arm64` (DEPLOY-CMD's item 5); its status file; draft PR into `claude/release-v0` | 12-16 20:00 |
+| DEPLOY-CMD-FIX-REVIEW | 12-16 16:30 | DEPLOY-CMD-FIX done | the same as a merging review, out of the table's order as DEPLOY-CMD-REVIEW is | 12-16 22:00 |
 | DEPLOY-AGENT | 12-17 03:00 | DEPLOY-CMD-REVIEW done | `claude/deploy-agent` from `claude/release-v0`'s tip: a pull agent that runs `deploy/deploy.sh` for a commit a session asks for; its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
 | DEPLOY-AGENT-REVIEW | 12-17 03:00 | DEPLOY-AGENT done | the same as a merging review | 12-17 20:00 |
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
@@ -172,6 +174,20 @@ DEPLOY-CMD-REVIEW.
 
 The same as a merging review, merging when done without waiting for the row before it in the table; a rejected push is
 merged again at the new tip (never forced).
+
+### DEPLOY-CMD-FIX (appended by DEPLOY-CMD-REVIEW, 12-16 16:30, its fix loop)
+
+*Found:* DEPLOY-CMD's brief, item 5 (ARM-IMAGE-REVIEW's m1), is not in PR 556: on `claude/release-v0`,
+`.github/workflows/image.yml`'s `manifest` job has `needs: image` only, so a red `server-tests-arm64` still publishes
+the joined `<commit>` tags that `deploy/deploy.sh` pulls. *Decided:* `needs: [image, server-tests-arm64]`, nothing else.
+*Rules out:* any other change to the workflow or the images. *Check:* the workflow parses (`actionlint` if present, else
+a YAML load); the branch's `image` run shows `manifest` waiting on both jobs; gate `--brief` (a step the container cannot
+run named). **Review:** DEPLOY-CMD-FIX-REVIEW.
+
+### DEPLOY-CMD-FIX-REVIEW (appended by DEPLOY-CMD-REVIEW, 12-16 16:30)
+
+The same as a merging review, merging when done without waiting for the row before it in the table; a rejected push is
+merged again at the new tip (never forced). Done once the merge's `image` run is read green with `manifest` after both.
 
 ### DEPLOY-AGENT (appended by the coordinator, 12-16 15:15, the owner's yes; for 12-17)
 
