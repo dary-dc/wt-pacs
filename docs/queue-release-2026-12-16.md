@@ -36,8 +36,8 @@ demo host.
 | DEMO-LICENCES-REVIEW | 12-16 03:00 | DEMO-LICENCES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 15:00 |
 | PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
 | PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, DEMO-LICENCES-REVIEW done | the same | 12-16 16:00 |
-| LINE-DOCS-MERGE | 12-16 13:00 | PRESET-NAMES-REVIEW done, LINE-DOCS-RELEASE-FIX-REVIEW done, CLIENT-TRIM-REVIEW done | into `claude/release-v0`, one at a time, `--no-ff`: PR 539, CLIENT-TRIM's PR, PR 540, each's push CI read green; its status file | 12-17 08:00 |
-| DOCS-PASS | 12-16 03:00 | LINE-DOCS-MERGE done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
+| USAGE-MERGES | 12-16 13:00 | PRESET-NAMES-REVIEW done, GATE-NO-DAEMON-REVIEW done, LINE-DOCS-RELEASE-FIX-REVIEW done, CLIENT-TRIM-REVIEW done | into `claude/release-v0`, one at a time, `--no-ff`: GATE-NO-DAEMON's gate PR, PR 539, CLIENT-TRIM's PR, PR 540, each's push CI read green; its status file | 12-17 08:00 |
+| DOCS-PASS | 12-16 03:00 | USAGE-MERGES done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
 | RELEASE-SUMMARY-REVIEW | 12-16 03:00 | RELEASE-SUMMARY done | the same; with no blocker it also writes PR 509's body | 12-17 02:00 |
@@ -133,10 +133,11 @@ proves; keep that test and add the old names to it. *Rules out:* the other TERMS
 `decodePart`, `wireMs`), the server's disk prefetch, and the retired words where they name history in `docs/`. *Check:*
 a search for each old name left only where it names history; the presets' tests and the page check; gate `--brief`.
 
-### LINE-DOCS-MERGE (appended by the coordinator, 12-16 13:30)
+### USAGE-MERGES (appended by the coordinator, 12-16 13:30, as LINE-DOCS-MERGE; the gate PR added 13:45)
 
-*Decided:* three branches reviewed in `docs/queue-usage-2026-12-16.md` merge into the release here, in this order:
-PR 539 (`claude/line-docs-release`, once LINE-DOCS-RELEASE-FIX-REVIEW has fast-forwarded it), CLIENT-TRIM's draft PR
+*Decided:* four branches reviewed in `docs/queue-usage-2026-12-16.md` merge into the release here, in this order:
+GATE-NO-DAEMON's draft PR (`scripts/gate.sh` skips the decoders' rebuild by name when no docker daemon answers, fails it
+under CI; first, so the three gates after it run whole in a cloud container), PR 539 (`claude/line-docs-release`, once LINE-DOCS-RELEASE-FIX-REVIEW has fast-forwarded it), CLIENT-TRIM's draft PR
 (`docs/lines/client.md` at most 12 288 bytes), then PR 540 (`claude/line-size-check`; LINE-SIZE-CHECK-REVIEW found no
 blocker in the change, only the gate red on the merged tree until the line docs fit). *Check, each in turn:* the head is
 the one its review names; merged at the tip as it then stands (a `docs/lines/` conflict keeps both sides in the file's
