@@ -278,6 +278,12 @@ with `TEST-ROW-A`, `-B` and `-C`, each once; the task is disabled, not deleted, 
   only fire routines they created"). So **per-row dispatch by a session**, never weighed before (`queue-lean.md` §4
   weighed timers, push-fired workers and a worker firing the next), needs the owner to add the repository to each task
   it fires; START-WORKER (Actions firing an owner-made task with its token) has no such limit.
+* **A session started with `create_session` can be a worker** (12-16, measured on 11 rows): with the repository as its
+  source and the row in `append_system_prompt` (`docs/queue/usage/row-session-prompt.txt`), each claimed within a
+  minute, pushed, and messaged its parent at the end; 11 rows and reviews ran in 01:24 to 01:54 UTC. But auto mode
+  stopped each start until the owner approved that one call. **Its cost is the coordinator's:** the dispatching session
+  reached 410 000 tokens of context and $13.33 at list price (46.5 M cache reads), since each wake re-reads it all.
+  So the start belongs to something with no model in it (START-WORKER, or D on a push), and the coordinator plans.
 
 **On the Max account,** this check and the rest of what only Max can reach are a session's steps, in
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md).

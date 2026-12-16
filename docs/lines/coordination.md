@@ -59,6 +59,12 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-16, 01:58 UTC
+
+**Usage queue run** (`docs/queue-usage-2026-12-16.md`): 11 rows and reviews done 01:24 to 01:54 UTC, draft PRs 529 to
+534, all pushed; two reviews fixed their blockers themselves and wait on fix checks. Continued in a local session from
+`docs/queue/usage/max-session.md` §Pending on `claude/worker-usage` (the owner's word).
+
 ## Resume 2026-12-16
 
 **Usage, on the Max account** (branch `claude/worker-usage`; `docs/queue/usage/max-session.md` §Pending is current):
