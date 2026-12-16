@@ -58,6 +58,8 @@ demo host.
 | MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES-3 done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
 | MAIN-MERGE-FIX | 12-16 19:50 | — | `claude/main-merge-fix` from `claude/release-v0`'s tip: the push CI's gate runs the start guard's test instead of skipping it; draft PR into `claude/release-v0`; its status file; not merged | 12-17 06:00 |
 | MAIN-MERGE-FIX-REVIEW | 12-16 19:50 | MAIN-MERGE-FIX done | blind review; a merging review: into `claude/release-v0` `--no-ff`; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
+| MAIN-MERGE-FIX-2 | 12-16 20:30 | — | `claude/main-merge-fix-2` from `claude/release-v0`'s tip: `docs/lines/release.md` back under 12 288 bytes; draft PR into `claude/release-v0`; its status file; not merged | 12-17 06:00 |
+| MAIN-MERGE-FIX-2-REVIEW | 12-16 20:30 | MAIN-MERGE-FIX-2 done | blind review; a merging review: into `claude/release-v0` `--no-ff`; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
 | DOCS-PASS | 12-16 03:00 | MAIN-MERGE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
@@ -352,6 +354,23 @@ step green. *Rules out:* editing `main`; skipping or removing the test; any othe
 
 Blind, by a session that wrote none of it. No blocker: merge into `claude/release-v0` `--no-ff` at its tip; done once the
 push's CI and PR 509's merge preview are read green (what MAIN-MERGE-REVIEW could not read green).
+
+### MAIN-MERGE-FIX-2 (appended by MAIN-MERGE-FIX-REVIEW, 12-16 20:30, its fix loop)
+
+*Found:* PR 559 merged into `claude/release-v0` at `aae9b7485`; the push's gate (run 49890322379) and PR 509's merge preview
+(run 49890337750) both fail at "every line doc in docs/lines/ is at most 12 288 bytes": "docs/lines/release.md is 12631
+bytes, over 12 288" (12 276 at `cebfbaeea`; PR 559's three-line "In flight" entry added 355). The gate stopped there, so
+the "No skip" step PR 559 is for was not reached. *Plan first:* (a) drop PR 559's "In flight" entry, now finished (merged),
+which `docs/lines/README.md` says leaves the file, plus any other finished entry needed to keep a margin; (b) nothing
+else. *Check:* `wc -c docs/lines/*.md` all at most 12 288; the gate's line-doc step and `check_links.py` green locally;
+the release push CI read past that step. *Rules out:* raising the limit; editing `main`; any other change.
+**Review:** MAIN-MERGE-FIX-2-REVIEW.
+
+### MAIN-MERGE-FIX-2-REVIEW (appended by MAIN-MERGE-FIX-REVIEW, 12-16 20:30)
+
+Blind, by a session that wrote none of it. No blocker: merge into `claude/release-v0` `--no-ff` at its tip, after running the
+gate's cheap repo steps (line-doc size, links, comment budget) on the merged tree; done once the push's CI (its "No skip"
+step included, which reads PR 559's fix) and PR 509's merge preview are read green.
 
 ### DOCS-PASS
 
