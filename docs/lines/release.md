@@ -40,7 +40,7 @@ small enough that every open item has an owner and a next step.
 
 ### V0: what this branch carries over `main` (2026-12-09, at `4c07d34da`)
 
-`main` (`ab2cc0fb0`, 12-04) is an ancestor; 334 commits ahead, none behind. Every piece entered `--no-ff` at the commit a session that
+`main` (`55f23d517`, 12-16, PR 554) is an ancestor; none behind. Every piece entered `--no-ff` at the commit a session that
 did not write it reviewed with no blocker open; each gather was then re-read blind. Reviews are `docs/queue/<ROW>.md` on `claude/work-ledger`.
 
 | piece | what it does | review | gate |

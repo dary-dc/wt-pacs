@@ -120,6 +120,15 @@ run 1 sh deploy/web-files_test.sh
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 
+step "scripts: the worker start fires each ready row once, at most two running, and only from the ledger's own push"
+run 1 bash scripts/start-worker_test.sh
+run 1 "$PYTHON" scripts/start-worker-ready_test.py
+if "$PYTHON" -c "import yaml" 2>/dev/null; then
+  run 1 "$PYTHON" scripts/start-worker_guard_test.py
+else
+  skip "the start guard's test reads the workflow with PyYAML"
+fi
+
 step "scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name"
 if "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
   run 1 env PYTHON="$PYTHON" bash scripts/demo-series_test.sh

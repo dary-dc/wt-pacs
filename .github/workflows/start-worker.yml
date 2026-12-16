@@ -1,0 +1,74 @@
+# Starts a queue worker session for each row the ledger lists as ready: docs/worker-start.md.
+name: start-worker
+
+on:
+  workflow_run:
+    workflows: [ledger-push]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: start-worker
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ready:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'claude/work-ledger' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      rows: ${{ steps.due.outputs.rows }}
+      running: ${{ steps.due.outputs.running }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/work-ledger
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: main
+          sparse-checkout: scripts/start-worker-ready.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: due
+        run: |
+          set +e
+          all=$(python3 -I docs/queue/due.py HEAD --all)
+          due=$(python3 -I docs/queue/due.py HEAD)
+          set -e
+          printf '%s\n' "$due"
+          echo "rows=$(python3 -I main/scripts/start-worker-ready.py <<<"$due")" >>"$GITHUB_OUTPUT"
+          echo "running=$(grep -c '^[^ ]* running ' <<<"$all")" >>"$GITHUB_OUTPUT"
+
+  start:
+    needs: ready
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'claude/work-ledger' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      needs.ready.outputs.rows != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: worker-start
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: scripts/start-worker.sh
+        env:
+          ROWS: ${{ needs.ready.outputs.rows }}
+          RUNNING: ${{ needs.ready.outputs.running }}
+          ROUTINE_ID: ${{ vars.ROUTINE_ID }}
+          ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}

@@ -1,0 +1,17 @@
+# Marks a ledger push so start-worker.yml, on main, can run; it holds no secret: docs/worker-start.md.
+# It takes effect from claude/work-ledger, where GitHub reads a push's workflow.
+name: ledger-push
+
+on:
+  push:
+    branches: [claude/work-ledger]
+    paths: ['docs/queue-*.md', 'docs/queue/DONE.log']
+
+permissions: {}
+
+jobs:
+  mark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: 'true'
