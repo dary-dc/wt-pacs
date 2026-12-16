@@ -88,11 +88,6 @@ gather only; this section holds the rest. Whether the rows above enter first is 
 
 ## In flight
 
-* **The start guard's test in CI** (MAIN-MERGE-FIX, 2026-12-16): `scripts/requirements.txt` pins PyYAML with its hashes,
-  and `gate.yml` installs it, so the push gate runs `scripts/start-worker_guard_test.py` and no longer skips it; draft PR 559
-  into this branch, waiting on MAIN-MERGE-FIX-REVIEW, which reads the step on the release branch's push CI.
-* **The telemetry in one step**: `claude/telemetry-one-step-v0-2` (TELEMETRY-ONE-STEP-REBASE, 2026-12-09, outside the
-  release) to be rebased, reviewed and merged (the pending list's item 4).
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
