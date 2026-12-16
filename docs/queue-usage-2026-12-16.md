@@ -35,6 +35,20 @@ author `dary-dc`); the start check on Max (N3: three sessions at once, the paylo
 | SETTINGS-CAP-REVIEW | 12-16 01:00 | SETTINGS-CAP done | the same | 12-18 20:00 |
 | START-WORKER | 12-16 01:00 | — | `claude/start-worker` from `main`: `ledger-push.yml`, `start-worker.yml`, the fired task's prompt as text for the owner; checks; its status file; draft PR into `main`, not merged | 12-20 12:00 |
 | START-WORKER-REVIEW | 12-16 01:00 | START-WORKER done | the same | 12-21 12:00 |
+| CMDS-FIX | 12-16 02:00 | — | on `claude/host-cmd` (it carries `claude/ledger-cmds`): LEDGER-CMDS-REVIEW's F1 and F2, HOST-CMD-REVIEW's M1 and M2; each test fails before and passes after, each mutated; its status file; PR 535 updated, not merged | 12-17 12:00 |
+| CMDS-FIX-REVIEW | 12-16 02:00 | CMDS-FIX done | blind (a session that wrote none of LEDGER-CMDS, HOST-CMD, their reviews or the fix): the four closed, nothing else changed; with no blocker, `claude/host-cmd` merged into `claude/work-ledger` `--no-ff` (closes PRs 531 and 535); findings in its status file | 12-17 20:00 |
+| START-WORKER-FIX | 12-16 02:00 | — | on `claude/start-worker`: START-WORKER-REVIEW's F1 and F2, each mutated; `actionlint`; its status file; PR 532 updated, not merged | 12-17 12:00 |
+| START-WORKER-FIX-REVIEW | 12-16 02:00 | START-WORKER-FIX done | blind: F1 and F2 closed, the guard tests re-run, nothing else changed; findings in its status file; no merge (PR 532 goes into `main`, the coordinator's) | 12-17 20:00 |
+| LINE-DOCS-PROPOSALS | 12-16 02:00 | — | `claude/line-docs-proposals` from `claude/release-v0`'s tip: `docs/lines/proposals.md` as LINE-DOCS-CLIENT did `client.md`; the map; its status file; draft PR into `claude/release-v0` | 12-17 20:00 |
+| LINE-DOCS-PROPOSALS-REVIEW | 12-16 02:00 | LINE-DOCS-PROPOSALS done | blind, as LINE-DOCS-CLIENT-REVIEW; with no blocker, merged into `claude/release-v0` `--no-ff`, the gate green on the merged tree; findings in its status file | 12-18 12:00 |
+| LINE-DOCS-RELEASE | 12-16 02:00 | — | `claude/line-docs-release` from `claude/release-v0`'s tip: `release.md`, `plan.md`, `transport.md` and `codecs.md` in `docs/lines/` the same way; one map; its status file; draft PR into `claude/release-v0` | 12-17 20:00 |
+| LINE-DOCS-RELEASE-REVIEW | 12-16 02:00 | LINE-DOCS-RELEASE done | the same as LINE-DOCS-PROPOSALS-REVIEW | 12-18 12:00 |
+| LINE-DOCS-COORD | 12-16 02:00 | — | `claude/line-docs-coord` from `claude/work-ledger`: `docs/lines/coordination.md` the same way, by its own brief; the map; its status file; draft PR into `claude/work-ledger` | 12-17 20:00 |
+| LINE-DOCS-COORD-REVIEW | 12-16 02:00 | LINE-DOCS-COORD done | blind, as LINE-DOCS-CLIENT-REVIEW; with no blocker, merged into `claude/work-ledger` `--no-ff`; findings in its status file | 12-18 12:00 |
+| LINE-SIZE-CHECK | 12-16 02:00 | LINE-DOCS-PROPOSALS-REVIEW done, LINE-DOCS-RELEASE-REVIEW done | `claude/line-size-check` from `claude/release-v0`'s tip: N4's size check per line file in `scripts/gate.sh`; mutated; its status file; draft PR into `claude/release-v0` | 12-18 20:00 |
+| LINE-SIZE-CHECK-REVIEW | 12-16 02:00 | LINE-SIZE-CHECK done | the same as LINE-DOCS-PROPOSALS-REVIEW | 12-19 12:00 |
+| WORKER-PROMPT | 12-16 02:00 | CMDS-FIX-REVIEW done | `claude/worker-prompt` from `claude/work-ledger`: the worker's procedure names the commands for the steps they replace; the worker prompt as text; its status file; draft PR into `claude/work-ledger` | 12-18 12:00 |
+| WORKER-PROMPT-REVIEW | 12-16 02:00 | WORKER-PROMPT done | blind: every changed step read against its command and tests, nothing else changed; with no blocker, merged into `claude/work-ledger` `--no-ff`; findings in its status file | 12-18 20:00 |
 
 "The same" for a review: findings in its status file; fixes only for a blocker it states; blind, by a session that
 wrote none of what it reads.
@@ -110,3 +124,55 @@ After the owner merges and makes the token: `docs/queue/usage/start_check.sh` (o
 push starts `ledger-push`, and `start-worker` fires one row. **Review:** a fork's pull request carrying a workflow named
 `ledger-push`: shown not to reach `start` (by reading the conditions, and on a scratch repository if one is available).
 The fired prompt read against the second-turn finding.
+
+## The adoption rows (appended 2026-12-16 about 03:00 UTC)
+
+Appended by the local coordinating session at the owner's word ("proceed with the plan u proposed. U do the merges",
+12-16 about 02:55 UTC). The first run's rows built the tools; none saves anything until it is merged and the workers use
+it. These rows fix what the reviews found, shorten the remaining line docs, and change the worker's procedure to use the
+commands. Merged by the coordinator before these rows: PRs 528 and 534 into `main`, 529 into `claude/worker-usage`, 530
+and 533 into `claude/release-v0`. A review row that merges does so under this word: `--no-ff`, never forced, never
+`main`. Nothing here changes what a session decides (the brief's §4 stays later).
+
+### CMDS-FIX
+
+*Decided:* the four findings, verbatim in `docs/queue/LEDGER-CMDS-REVIEW.md` and `docs/queue/HOST-CMD-REVIEW/findings.md`.
+F1: `take` refuses a row whose state is `blocked` (step 4 never picks one). F2: a test in `ledger_test.py` that two
+finishes at once keep both `DONE.log` lines, killing the review's `stale-log-on-rebuild` mutant. M1: a hold whose
+heartbeat line is empty counts from its `since`, not taken at once. M2: tests for a repeated job id within one minute and
+for `wait` on a job never asked. *Rules out:* any other change. *Check:* each new test fails on `1b91d9d73` and passes
+on the fix; the replay and every earlier test re-run; the reviews' surviving mutants re-run. Push to `claude/host-cmd`
+(fast-forward only); `claude/ledger-cmds` is left where it is. **Review:** the same, re-run blind.
+
+### START-WORKER-FIX
+
+*Decided:* START-WORKER-REVIEW's F1 (`ready` lists only rows whose not-before has passed and whose needs are met, as the
+procedure's step 4 reads them) and F2 (a failed fetch of a row's status file counts as claimed: nothing fired, the
+failure printed). *Rules out:* a change to the guards. *Check:* a test per finding failing before and passing after;
+the guard test re-run; `actionlint`. The owner's steps in `docs/worker-start.md` stay as written. **Review:** the same.
+
+### LINE-DOCS-PROPOSALS, LINE-DOCS-RELEASE, LINE-DOCS-COORD
+
+N4, as LINE-DOCS-CLIENT's brief above, read with LINE-DOCS-CLIENT-REVIEW's blocker in mind: an open draft PR, owed run
+or wait is never "done"; check each against GitHub and git before removing it. Sizes at the row's start in its status
+file, and after. LINE-DOCS-COORD keeps whole §Queue files, §How the coordinator works (every standing rule) and the
+newest §Resume; older §Resume sections leave the file, mapped. A conflict when its review merges into the live ledger is
+resolved by keeping the new order and any section written after the branch was cut. **Review:** as
+LINE-DOCS-CLIENT-REVIEW; it merges only with no blocker.
+
+### LINE-SIZE-CHECK
+
+N4's gate check: `scripts/gate.sh` fails when a file in `docs/lines/` is over 12 288 bytes, naming it and its size.
+*Check:* the gate on the tip passes; one oversize file makes it fail with that line (mutated: the check removed, the
+limit raised). **Review:** the same, re-run.
+
+### WORKER-PROMPT
+
+N6 and N7 in the worker's procedure (`docs/queue-2026-11-24.md`, The worker's procedure and No work lost): each step a
+command now does names the command (`ledger.py take`, `beat`, `done`; `host.py hold`, `free`, `run`, `wait`), and a code
+row runs `scripts/gate.sh --brief --log <its folder>/gate.log` where the branch's gate has `--brief`. The worker
+prompt: `docs/queue/usage/worker-prompt.txt` on this branch holds the queue worker's prompt as it runs today (copied
+from the task 12-16); change it only where a command replaces a step. *Rules out:* any change to what a worker
+reads before deciding, its model, effort or checks (§4, later). *Check:* one past row's claim, heartbeat and finish done
+with the commands on a throwaway origin, following the new text word for word. The coordinator applies the prompt to the
+worker task after the review. **Review:** every changed step against its command and tests; nothing else changed.
