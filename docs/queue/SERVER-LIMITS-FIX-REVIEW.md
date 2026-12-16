@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 14:11 UTC
-heartbeat: 2026-12-16 14:12 UTC
+heartbeat: 2026-12-16 14:19 UTC
 by: 94jnRcHV
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Rules out: a code conflict (blocker), any other change in the diff (blocker), a 
 
 ## Resume
 
+2026-12-16 14:19 UTC: 14:35 reproduced under Chromium 141 (interleaved x2): PR head green, tip and flag-at-16 red at check.mjs:412; next: cause probes (16 + idle 3 s; tip under Chrome 158), then merge at tip --no-ff and gate
 2026-12-16 14:12 UTC: 14:22 setup: playwright 1.56.1 in /tmp/pw156, transport wasm build in /tmp/rv-pr; next: --phones red/green/mutant runs
 2026-12-16 14:12 UTC: 14:20 plan pushed; diff read (check.mjs flag + docs only); next: reproduce --phones under Chromium 141 on release tip 6e07bbd00 (red) vs PR head 28ac267bc (green) vs flag at 16 (mutant), in worktrees /tmp/rv-tip /tmp/rv-pr
 2026-12-16 14:11 UTC: claimed. Next: the brief.
