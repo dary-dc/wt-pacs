@@ -30,6 +30,8 @@ demo host.
 | SERVER-LIMITS-REVIEW | 12-16 03:00 | SERVER-LIMITS done, TELEMETRY-V0-3-REVIEW done | the same | 12-16 13:00 |
 | SERVER-LIMITS-FIX | 12-16 13:00 | — | on `claude/server-limits-fix` from `claude/release-v0`'s tip: the release's red full-screen check found and closed; its status file; draft PR into `claude/release-v0` | 12-16 20:00 |
 | SERVER-LIMITS-FIX-REVIEW | 12-16 13:00 | SERVER-LIMITS-FIX done | blind (a session that wrote none of SERVER-LIMITS, its review or the fix): the cause shown, the check green, nothing else changed; with no blocker, merged into `claude/release-v0` `--no-ff` and the push's CI read green | 12-17 02:00 |
+| ARM-IMAGE | 12-16 14:15 | — | `claude/arm-image` from `claude/release-v0`'s tip: `image.yml` pushes `linux/arm64` beside `linux/amd64` under the same tags; its status file; draft PR into `claude/release-v0` | 12-16 17:00 |
+| ARM-IMAGE-REVIEW | 12-16 14:15 | ARM-IMAGE done | the same as a merging review, out of the table's order (below); done once the push's image run is read green with both platforms | 12-16 18:30 |
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
 | IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-FIX-REVIEW done | the same | 12-16 14:00 |
 | DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
@@ -110,6 +112,27 @@ browser); a test or check that fails before the fix, mutated; gate `--brief`. **
 
 The same as a merging review: blind; the cause as SERVER-LIMITS-FIX shows it, its check failing without the fix,
 nothing else changed; merges as above; done only once the push's CI on `claude/release-v0` is read green.
+
+### ARM-IMAGE (appended by the coordinator, 12-16 14:15, the owner's yes: the demo host is ARM64)
+
+*Found:* `.github/workflows/image.yml` builds on `ubuntu-24.04` with no platform named, so the `wt-pacs-server` and
+`wt-pacs-web` images on ghcr.io are `linux/amd64` only; the demo goes to an ARM64 host today, from `claude/release-v0`.
+*Plan first:* the options: (a) a second job on GitHub's hosted ARM64 runner (`ubuntu-24.04-arm`; quote GitHub's own
+page on its availability for public repositories), each job pushing a per-platform tag, then one manifest per tag
+(`docker buildx imagetools create`) under the names `deploy.sh` pulls today (`<commit>`, `<commit>-dev`, `<commit>-stats`);
+(b) one buildx job with QEMU for both platforms. Rules out (b) if the Rust and WASM builds under emulation exceed the
+job's timeout. The amd64 tags must stay what they are for the lab host. `deploy/README.md` §ARM64 (`:97`) corrected
+in place from *derived* to what is shown. *Check:* the workflow run to its end on the branch (`workflow_dispatch` on
+`claude/arm-image`; if the session cannot dispatch, say so in the status file and the coordinator dispatches it);
+`docker manifest inspect` (or `imagetools inspect`) shows both platforms for each pushed tag; the image's own
+lab-module check passes on both. *Rules out:* any change to the images' content. **Review:** ARM-IMAGE-REVIEW.
+
+### ARM-IMAGE-REVIEW (appended by the coordinator, 12-16 14:15)
+
+The same as a merging review, with one exception to this file's order, for the day's deploy: it merges when done,
+without waiting for the row before it in the table; if the push to `claude/release-v0` is rejected because another
+review merged first, merge again at the new tip and push again (never force). Done once the push's `image` run is read
+green and both platforms are inspected under the commit's tags.
 
 ### IDLE-WORKER-FIX
 
