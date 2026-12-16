@@ -1,0 +1,109 @@
+#!/bin/sh
+# deploy/deploy.sh on a copy of the clone's deploy/ with docker, git and curl stubbed: a malformed commit, one on no
+# release branch and one CI has not built are each refused before anything changes; a good commit is pulled, the running
+# images kept as :previous, started and checked; a failed check or start puts :previous and the deploy files back, starts
+# and checks them, and exits non-zero naming the check; with no images before, nothing is put back.
+set -eu
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+T="$(mktemp -d)"
+trap 'rm -rf "$T"' EXIT
+mkdir -p "$T/clone/deploy" "$T/bin" "$T/tags"
+cp "$ROOT/deploy/deploy.sh" "$T/clone/deploy/"
+printf 'DOMAIN=pacs.example\nPUBLISH_ADDR=0.0.0.0\nWT_URL=https://pacs.example:4433/\nSERIES=s1\n' > "$T/clone/deploy/.env"
+OLD=1111111111111111111111111111111111111111
+NEW=2222222222222222222222222222222222222222
+R=ghcr.io/dary-dc
+cat > "$T/bin/git" <<STUB
+#!/bin/sh
+echo "git \$*" >> "$T/calls"
+case "\$1" in
+  merge-base) ! grep -qx "\$3" "$T/foreign" 2>/dev/null ;;
+  rev-parse) cat "$T/head" ;;
+  checkout) [ ! -e "$T/dirty" ] && echo "\$4" > "$T/head" ;;
+esac
+STUB
+# docker tag copies what a name holds; compose up records what runs, and fails when that image is in up-fails.
+cat > "$T/bin/docker" <<STUB
+#!/bin/sh
+echo "docker \$*" | sed 's#compose -f deploy/compose.yml -f deploy/compose.host.yml #compose #' >> "$T/calls"
+key() { echo "\$1" | tr '/:' '__'; }
+case "\$1" in
+  pull) ! grep -qxF "\$3" "$T/unbuilt" 2>/dev/null ;;
+  image) [ -e "$T/tags/wt-pacs-server" ] ;;
+  tag) if [ -e "$T/tags/\$(key "\$2")" ]; then cp "$T/tags/\$(key "\$2")" "$T/tags/\$(key "\$3")"; else echo "\$2" > "$T/tags/\$(key "\$3")"; fi ;;
+  compose) cp "$T/tags/wt-pacs-server" "$T/running"; ! grep -qxF "\$(cat "$T/running")" "$T/up-fails" 2>/dev/null ;;
+esac
+STUB
+# Each answer as README §The checks from outside expects; the URL named in broken answers wrongly while NEW runs.
+cat > "$T/bin/curl" <<STUB
+#!/bin/sh
+for a; do url=\$a; done
+echo "curl \$url" >> "$T/calls"
+echo "curl: (7) Failed to connect to 203.0.113.9" >&2
+if grep -qxF "\$url" "$T/broken" 2>/dev/null && grep -qxF "$R/wt-pacs-server:$NEW" "$T/running"; then echo wrong; exit 0; fi
+case "\$url" in
+  https://pacs.example/) printf 'HTTP/2 200\r\ncross-origin-embedder-policy: require-corp\r\nstrict-transport-security: max-age=31536000\r\n' ;;
+  http://pacs.example:8765/) exit 7 ;;
+  */index.json) echo '["s0","s1"]' ;;
+  */dev-transport.json) hash=; grep -qxF "$R/wt-pacs-server:$NEW" "$T/running" && [ -e "$T/pinned" ] && hash=ab12
+    echo '{"wt_url": "https://pacs.example:4433/id/s1", "cert_sha256": "'\$hash'", "client": "ts"}' ;;
+  https://pacs.example:4433/) printf 101 ;;
+esac
+STUB
+chmod +x "$T/bin/git" "$T/bin/docker" "$T/bin/curl"
+failed=0
+check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
+fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned"
+  mkdir "$T/tags" && echo "$OLD" > "$T/head" && touch "$T/calls"; }
+running() { echo "wt-pacs-$1:$OLD" > "$T/tags/wt-pacs-$1"; }
+deploy() { if PATH="$T/bin:$PATH" bash "$T/clone/deploy/deploy.sh" "$@" < /dev/null > "$T/out" 2>&1; then echo 0; else echo $?; fi; }
+changed() { grep -cE '^docker (tag|compose)' "$T/calls" || true; }
+
+fresh && running server && running web
+check "$(deploy main) $(grep -c . "$T/calls" || true)" "2 0" "a malformed commit refused before any call"
+echo "$NEW" > "$T/foreign"
+check "$(deploy "$NEW") $(grep -c 'docker pull' "$T/calls" || true) $(tail -n 1 "$T/out")" \
+  "2 0 refused: $NEW is in neither origin/claude/release-v0 nor origin/main" "a commit on no release branch refused before any pull"
+fresh && running server && running web && echo "$R/wt-pacs-web:$NEW" > "$T/unbuilt"
+check "$(deploy "$NEW") $(changed) $(grep -c 'git checkout' "$T/calls" || true)" "3 0 0" \
+  "a commit CI has not built: nothing tagged, checked out or started"
+fresh && running server && running web && touch "$T/dirty"
+check "$(deploy "$NEW") $(changed) $(cat "$T/head")" "2 0 $OLD" "a clone that cannot check out the commit: nothing tagged or started"
+
+fresh && running server && running web
+check "$(deploy "$NEW")" 0 "a good commit deployed"
+check "$(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head")" "$R/wt-pacs-server:$NEW $R/wt-pacs-web:$NEW $NEW" \
+  "its images run under the names compose starts, its deploy files checked out"
+check "$(cat "$T/tags/wt-pacs-server_previous") $(cat "$T/tags/wt-pacs-web_previous")" "wt-pacs-server:$OLD wt-pacs-web:$OLD" \
+  "the images before kept as :previous"
+check "$(grep 'compose' "$T/calls")" "docker compose up -d --wait --no-build" "started on the host's network, waiting for health, never built"
+check "$(grep -c '^curl' "$T/calls")" 5 "the five checks run"
+check "$(grep -c 203.0.113 "$T/out" || true)" 0 "no address beyond deploy/.env's printed"
+
+while IFS='|' read -r url name; do
+  fresh && running server && running web && echo "$url" > "$T/broken"
+  check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head") $(grep -c 'compose' "$T/calls")" \
+    "1 wt-pacs-server:$OLD wt-pacs-web:$OLD $OLD 2" "a failed check at $url: the images and deploy files before put back and started"
+  check "$(tail -n 1 "$T/out")" "failed: $name; the images before are running and checked" "the rollback checked, $name named"
+done <<EOF
+https://pacs.example/|the page
+http://pacs.example:8765/|no plain-HTTP copy
+https://pacs.example/series/index.json|the list
+https://pacs.example/wt/s1/dev-transport.json|a series' transport
+https://pacs.example:4433/|the WebSocket
+EOF
+fresh && running server && running web && touch "$T/pinned"
+check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 a series' transport" \
+  "a server pinning its own certificate's hash (none reached /supplied) fails the transport's check"
+fresh && running server && running web && echo "$R/wt-pacs-server:$NEW" > "$T/up-fails"
+check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(head -n 1 "$T/broken" 2>/dev/null || echo -) $(grep -c '^curl' "$T/calls")" \
+  "1 wt-pacs-server:$OLD - 5" "a start that fails health: put back and only the rollback checked"
+fresh && running server && running web && echo "$R/wt-pacs-server:$NEW" > "$T/up-fails" && echo "wt-pacs-server:$OLD" >> "$T/up-fails"
+check "$(deploy "$NEW") $(tail -n 1 "$T/out")" \
+  "1 failed: start (docker compose up --wait); the images before are back, and failed too: start (docker compose up --wait)" \
+  "the images before failing too is said, not hidden"
+fresh && echo https://pacs.example/ > "$T/broken"
+check "$(deploy "$NEW") $(tail -n 1 "$T/out") $(ls "$T/tags" | grep -c previous || true)" \
+  "1 failed: the page; no images before this deploy to put back 0" "a first deploy that fails: nothing to put back, said"
+[ "$failed" = 0 ] && echo "all tests passed"
+exit "$failed"
