@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 14:39 UTC
-heartbeat: 2026-12-16 14:39 UTC
+heartbeat: 2026-12-16 14:40 UTC
 by: uaoRZt7i
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decided by the brief (GATE-NO-DAEMON's, "Review: blind, the same checks re-run")
 
 ## Resume
 
+2026-12-16 14:40 UTC: 2026-12-16 14:40 UTC: diffs read; step re-run under the gate's prelude on dd33224f2 (no daemon): skips without CI, fails with CI=true; mutants (docker info removed, command -v restored, CI guard removed) each turn. Next: merge PR 552 --no-ff at claude/work-ledger tip, repo steps, push.
 2026-12-16 14:39 UTC: claimed. Next: the brief.
 
 ## Result
