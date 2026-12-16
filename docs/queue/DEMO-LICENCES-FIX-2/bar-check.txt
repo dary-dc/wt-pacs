@@ -1,0 +1,12 @@
+node docs/queue/DEMO-LICENCES-FIX/bar-check.cjs, page served by python3 -m http.server from claude/demo-licences 067ba6730 (no server: the bar only)
+320x760 ok credit 125x44 visible=true off=[]
+360x740 ok credit 125x44 visible=true off=[]
+390x760 ok credit 125x44 visible=true off=[]
+412x915 ok credit 125x44 visible=true off=[]
+430x760 ok credit 125x44 visible=true off=[]
+740x360 ok credit 125x44 visible=true off=[]
+915x412 ok credit 125x44 visible=true off=[]
+1280x800 ok credit 111x18 visible=true off=[]
+list: https://github.com/dary-dc/wt-pacs/blob/claude/release-v0/docs/studies.md#the-demos-series
+exit=0
+client unit tests (the 35 `run 1 node ...test.mjs` lines of scripts/gate.sh, run one by one): 35 pass, 0 fail
