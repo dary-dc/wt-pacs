@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-16 15:02 UTC
-heartbeat: 2026-12-16 15:05 UTC
+heartbeat: 2026-12-16 15:06 UTC
 by: a9Et8TY9
-outputs: (none yet)
+outputs: no branch; PR 542 not merged (B1); DEMO-LICENCES-FIX-2 and its review appended
 
 ## Plan
 
@@ -48,3 +48,11 @@ and DEMO-LICENCES-FIX briefs and results, CLAUDE.md.
 2026-12-16 15:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done with one blocker; PR 542 not merged. Findings in this file, §Findings.
+B1: PR 542 (claude/demo-licences 52e5020a1) conflicts with claude/release-v0 214b2ce3a in client/viewer/index.html (the bar and the #ask text, changed there by PR 544); a code conflict is a blocker by the queue file's rule, and the phone bar check must be redone on the merged bar.
+m1: docs/studies.md names collections_index as the licence's source; in idc-index 0.13.7 it is the series index's license_short_name.
+Measured 12-16: idc-index 0.13.7 (IDC v25) per series: all nine IDC sets CC BY 4.0 with the doc's DOIs; DataCite: Zenodo 10.5281/zenodo.20901197 CC BY 4.0, 29 creators as cited. The twelve sets match scripts/demo-series.sh. The anchor #the-demos-series matches the heading.
+Fixtures and limits: licences read from IDC v25 and DataCite today, not from the archive pages; no gate or CI on a merged tree (none exists until B1 is fixed).
+Fix loop appended: DEMO-LICENCES-FIX-2 (merge the release's tip into the branch, keep its bar, add the credit link, redo the bar check, fix m1) and DEMO-LICENCES-FIX-2-REVIEW (merges, out of order for the day's deploy).
+In plain words: every demo image may be shown publicly as long as it is credited, and the credits the branch writes are right; but the release changed the viewer's bottom bar since the branch began, so the two cannot be joined without hand-editing the page, and the queue's rule sends that edit back to a fix row before it merges.
