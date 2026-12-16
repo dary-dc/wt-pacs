@@ -74,14 +74,13 @@ and the next release are another session's; worker usage is the usage session's 
 * **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker (its prompt
   is in the private notes); "merge #509" after the lab-host check.
 
-## Resume 2026-12-16, 14:00 UTC (worker usage)
+## Resume 2026-12-16, 16:05 UTC (worker usage)
 
-**For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** This
-afternoon: the new worker prompt is on D (`ledger.py`, `host.py`); the output cap is on this branch; the owner's rows are
-queued in `docs/queue-usage-2026-12-16.md` (row plans, status line context, `client.md` trim, PR 539's fix review, the
-fired prompt's review, GATE-NO-DAEMON), the release queue's USAGE-MERGES merges what they hand to `claude/release-v0`;
-the release queue is now read first. The owner's browser steps (N3's task, N8's `/context`, clean-up) are
-`docs/queue/usage/owner-steps.md`.
+**For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending: first the
+live check (A5).** Today: D runs the `ledger.py` prompt, with no connector and no auto-fix; the fired task
+(`trig_01KsRiSjbKTrogj8QDV7ikqm`) passed its start check; `ledger-push.yml` is on this branch since `5ba420cf4`, so a
+queue push now also runs `start-worker` on `main`. D's push trigger stays until A5 passes, then the owner removes it.
+Every usage row queued today is done; the release queue's USAGE-MERGES merges what they hand to `claude/release-v0`.
 
 ## Resume 2026-12-16, 03:15 UTC (worker usage)
 
