@@ -32,6 +32,10 @@ demo host.
 | SERVER-LIMITS-FIX-REVIEW | 12-16 13:00 | SERVER-LIMITS-FIX done | blind (a session that wrote none of SERVER-LIMITS, its review or the fix): the cause shown, the check green, nothing else changed; with no blocker, merged into `claude/release-v0` `--no-ff` and the push's CI read green | 12-17 02:00 |
 | ARM-IMAGE | 12-16 14:15 | — | `claude/arm-image` from `claude/release-v0`'s tip: `image.yml` pushes `linux/arm64` beside `linux/amd64` under the same tags; its status file; draft PR into `claude/release-v0` | 12-16 17:00 |
 | ARM-IMAGE-REVIEW | 12-16 14:15 | ARM-IMAGE done | the same as a merging review, out of the table's order (below); done once the push's image run is read green with both platforms | 12-16 18:30 |
+| DEPLOY-CMD | 12-16 15:15 | — | `claude/deploy-cmd` from `claude/release-v0`'s tip: `deploy/deploy.sh <commit>` (pull CI's images, start, check from outside, roll back on a failure) and `deploy/host-setup.sh` (once a host); `lab/host/deploy.sh` over it; its status file; draft PR into `claude/release-v0` | 12-16 17:00 |
+| DEPLOY-CMD-REVIEW | 12-16 15:15 | DEPLOY-CMD done | the same as a merging review, out of the table's order as ARM-IMAGE-REVIEW is (the day's deploy) | 12-16 18:00 |
+| DEPLOY-AGENT | 12-17 03:00 | DEPLOY-CMD-REVIEW done | `claude/deploy-agent` from `claude/release-v0`'s tip: a pull agent that runs `deploy/deploy.sh` for a commit a session asks for; its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
+| DEPLOY-AGENT-REVIEW | 12-17 03:00 | DEPLOY-AGENT done | the same as a merging review | 12-17 20:00 |
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
 | IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-FIX-REVIEW done | the same | 12-16 14:00 |
 | DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
@@ -137,6 +141,48 @@ The same as a merging review, with one exception to this file's order, for the d
 without waiting for the row before it in the table; if the push to `claude/release-v0` is rejected because another
 review merged first, merge again at the new tip and push again (never force). Done once the push's `image` run is read
 green and both platforms are inspected under the commit's tags.
+
+### DEPLOY-CMD (appended by the coordinator, 12-16 15:15, the owner's yes: one command a deploy)
+
+*Found:* `deploy/README.md` §From an empty host to the internet builds both images on the host and leaves the checks
+(§The checks from outside) and the rollback to a reader; `lab/host/deploy.sh` pulls the image workflow's images by
+commit but carries the lab's modes and variables (`LAB_NAME`, `LAB_SRC`, `stats`, `pair`) and neither checks nor rolls
+back. The client's static files are inside the web image. *Decided:* (1) `deploy/deploy.sh <commit>`, run on the host
+from its clone: refuse a commit that is not 40 hex or not contained in `origin/claude/release-v0` or `origin/main`; pull
+`ghcr.io/dary-dc/wt-pacs-server` and `wt-pacs-web` at that commit (multi-platform after ARM-IMAGE; the host's own
+platform is pulled), keep the running ones as `:previous`, check out the deploy files at the commit, `compose up -d --wait
+--no-build` with `deploy/.env`, then the outside checks of the README's table that need no browser (page, no plain-HTTP
+copy, list, a series' transport, the WebSocket) against `DOMAIN` from `deploy/.env`; on any failure restore `:previous`,
+start it, re-run the checks and exit non-zero naming the failed check. One line a step on stdout, no address or name
+printed beyond what `deploy/.env` holds. (2) `deploy/host-setup.sh`, once a host, idempotent, as root: docker and
+compose present, the series and certificate folders, the host firewall's rules for TCP 443, UDP and TCP 4433 (and 80 for
+the certificate's challenge) saved across reboots, whichever of ufw or iptables the host uses (§Why each step), the
+renewal hook, a `deploy/.env` written from its arguments; the provider's own network rules and the name stay a reader's
+steps, listed in the README. (3) `lab/host/deploy.sh` keeps its interface and calls (1) for the shared part, or says why
+not. (4) The README's first section becomes: setup once (2), series once, then (1); building on the host kept as the
+fallback for a commit CI has not built. *Rules out:* the remote trigger (DEPLOY-AGENT, tomorrow); any change to the
+images or the server. *Check:* shell tests in the style of `deploy/renew_test.sh` with docker and curl stubbed (the
+refusals, the rollback on a failed check, the `:previous` kept), each mutated; `shellcheck` if present; the lab host's
+deploy unchanged in behaviour (its test or a dry run); gate `--brief` (a step the container cannot run named, never worked
+around). Not run on a real host here: the first real run is the day's deploy, by a local session. **Review:**
+DEPLOY-CMD-REVIEW.
+
+### DEPLOY-CMD-REVIEW (appended by the coordinator, 12-16 15:15)
+
+The same as a merging review, merging when done without waiting for the row before it in the table; a rejected push is
+merged again at the new tip (never forced).
+
+### DEPLOY-AGENT (appended by the coordinator, 12-16 15:15, the owner's yes; for 12-17)
+
+*Decided:* a session deploys a commit to a deploy host without the host's address or a key: it pushes a request (the
+commit and nothing else) to a branch the host watches; the host runs `deploy/deploy.sh <commit>` and pushes back the
+result, scrubbed as `docs/design/lab-host.md` §3 scrubs the lab's (no address, name, provider, key). *Plan first:* reuse
+the lab host's pull runner (`lab/host/runner.py`, §2 and §4 of that page) narrowed to this one action, or a smaller
+program of its own; the trust it gives must be narrower than the lab's: only `deploy/deploy.sh` at the requested commit,
+only a commit contained in `claude/release-v0` or `main`, only images the image workflow built, one at a time, a request
+answered once; a pushed request is the only trigger (no deploy on every merge). The branch names, the systemd unit and
+its user, how the owner pins the agent's own version. *Check:* its tests (refusals, scrubbing, one at a time), mutated;
+gate `--brief`; installed and run on a real host only by a local session, not here. **Review:** DEPLOY-AGENT-REVIEW.
 
 ### IDLE-WORKER-FIX
 
