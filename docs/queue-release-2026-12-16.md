@@ -37,7 +37,9 @@ demo host.
 | PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
 | PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, DEMO-LICENCES-REVIEW done | the same | 12-16 16:00 |
 | USAGE-MERGES | 12-16 13:00 | PRESET-NAMES-REVIEW done, GATE-NO-DAEMON-REVIEW done, LINE-DOCS-RELEASE-FIX-REVIEW done, CLIENT-TRIM-REVIEW done | into `claude/release-v0`, one at a time, `--no-ff`: GATE-NO-DAEMON's gate PR, PR 539, CLIENT-TRIM's PR, PR 540, each's push CI read green; its status file | 12-17 08:00 |
-| DOCS-PASS | 12-16 03:00 | USAGE-MERGES done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
+| MAIN-MERGE | 12-16 14:00 | — | `claude/main-merge` from `claude/release-v0`'s tip: `origin/main` merged in, PR 509's red link check closed; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
+| MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
+| DOCS-PASS | 12-16 03:00 | MAIN-MERGE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
 | RELEASE-SUMMARY-REVIEW | 12-16 03:00 | RELEASE-SUMMARY done | the same; with no blocker it also writes PR 509's body | 12-17 02:00 |
@@ -144,6 +146,20 @@ the one its review names; merged at the tip as it then stands (a `docs/lines/` c
 order; a code conflict is a blocker); `scripts/gate.sh --brief` on the merge, a step the container cannot run named in
 the status file, never worked around (no starting dockerd, no hiding tools); pushed; the push's CI read, a red run a
 blocker for the fix loop and nothing after it merged. *Rules out:* any edit beyond conflict resolution.
+
+### MAIN-MERGE (appended by the coordinator, 12-16 14:00: PR 509's merge preview red)
+
+*Found:* PR 509's `pull_request` gate (run 49796110844, on `6e07bbd00`) fails `scripts/check_links.py` on six backticked
+paths of `docs/worker-start.md`, which PR 532 put in `main`: `docs/design/worker-usage.md`, `docs/design/plans-and-starts.md`,
+`docs/queue/DONE.log`, `docs/queue/due.py`, `docs/queue/START-WORKER-REVIEW.md`, `docs/queue/usage/start_check.sh`, all
+files of `claude/work-ledger` or `claude/worker-usage`, none in the release. SHELVE-REVIEW saw the same before and after
+its merge. *Plan first:* merge `origin/main` into the branch (`--no-ff`; a conflict in code is a blocker), then the
+options: (a) `docs/worker-start.md` named in `PATHS_AS_WRITTEN` (`scripts/check_links.py:19`), as two other files that
+point at other branches are; (b) the six paths written so the check does not read them as this tree's (state the form
+the check accepts, from its code). Pick the one with the smaller change that keeps the check catching a wrong path in
+every other file. *Check:* `python3 scripts/check_links.py` red before and green after on the merged tree; a wrong path
+added to another doc still caught (mutation); gate `--brief` (a step the container cannot run named, never worked
+around). *Rules out:* editing `main`; any other change. **Review:** MAIN-MERGE-REVIEW.
 
 ### DOCS-PASS
 
