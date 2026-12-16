@@ -65,6 +65,35 @@ Nothing of the client's is being built at `600b96832`. The branches the earlier 
 * The documentation round's next fold (codecs, transport, the server and disk, metadata, the other client ADRs) and
   what round 1 left, as listed in this file at `600b96832` lines 531–537 (#384).
 
+* **One window for the fill and on demand** (MODES-ONE-WINDOW, 2026-12-10, a decision page, nothing built):
+  [`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §13. No from the measured rows; the switches could
+  become two numbers; owed: the owner's word on data used, then the window on ranked streams (O1), memory (O2), O3, O4.
+  Reviewed 2026-12-10: every number reproduced, the answer stands; two blockers: §13.1 says V runs P's path on `dbts_c1-q8-g8-cut`,
+  where §12.14 timed its keep part (J1 ×1.57-2.14, J2 ×1.89 LTE), and O1 and O3 cannot decide what they say (X without the pause, F on
+  another clock; O3 four of F's wins); the deletion list misses about a dozen places (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-REVIEW.md`).
+  Fixed 2026-12-10 in place, the old text kept (MODES-ONE-WINDOW-FIX): §13.1, §13.2, §13.4 and §13.8 say V costs a jump on
+  the held series too (×1.08-2.14 on `dbts_c1`); O1 times every arm's jump from frame 0 shown, adds `dbts_c1` and leaves X
+  out until the keep part's pause is built; O3 runs every cell F won; the deletion list and four readings completed.
+  Fix reviewed 2026-12-10: B1, O3, X, m1, m2 closed; one blocker opened by the fix: O1 times every jump from frame 0 shown
+  with the old offsets, so J1 lands before the decode part's fill on every form and the keep part is never reached;
+  the loop's second round, so blocked for the owner (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-FIX-REVIEW.md`).
+
+* **D and K: the modes as presets** (VIEW-DK-DESIGN, 2026-12-10, a design page, nothing built):
+  [`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §14. The view worker knows one order and two numbers
+  (D decoded, K kept coded, K capped by 10 s of the link as today); presets in one table (`default`, `on-demand`, `low-data`,
+  `window`, the lab's `fill`); no message changes, `keepAhead` → `keep`. Derived from the code (`lab/view-dk/order-compare.mjs`):
+  the default's and the window's decode sets differ on 37 of 168 inputs, so exactness needs one branch on K = 0 until O5
+  decides the shape; D = 1 with K > 0 keeps nothing at g = 1 (goodput timed on runs only). Owed: O1 on today's wire and
+  ranked streams under `bbr`, O2, O4, O5, O6 (only for K > 0 under low data); O3 retired. Review: VIEW-DK-DESIGN-REVIEW.
+  *Reviewed 2026-12-10 (VIEW-DK-DESIGN-REVIEW, blind): one blocker, the `window` preset is not today's where the series fits
+  the memory window (`#keepAhead` needs `budget < n`; every ultrasound fixture), closed by K clamped to n − D; D = 1 returns [c]
+  whatever K, so §14.3's D = 1, K > 0 keeps nothing; the fix is VIEW-DK-DESIGN-FIX.*
+  *Fixed 2026-12-10 (VIEW-DK-DESIGN-FIX, in place): K clamped to n − D, so the window preset is the default where the
+  series fits its window; at D = 1 the keep part follows `[c]`; `lab/view-dk/dk-exact.mjs`: 0 of 5 472 inputs differ from
+  today at a window of two frames or more, 215 at one frame (no fixture); `hooks.js` in the move list. Review: VIEW-DK-DESIGN-FIX-REVIEW.*
+  *Re-reviewed 2026-12-10 (VIEW-DK-DESIGN-FIX-REVIEW, a session that wrote none of it): B1, M1, m1, m2 and n1 closed; both
+  scripts reproduced byte for byte on `62a084283`; the M1 branch's mutant keeps 0 frames at D = 1 and is caught; no blocker.*
+
 ## PRs
 
 | PR | what | state |
