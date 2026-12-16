@@ -188,10 +188,14 @@ analyses disagree on whether reads count. With the allowance readings and the re
 one to the other at the week's end. Report it as an estimate. It ranks the levers for next week: if reads count little, cutting
 sessions, writes and output matters more than trimming what is re-read.
 
-**The week's report** (`docs/queue/week_report.py`, to build): run Monday before the Tuesday reset, and commit it as
+**The week's report** (`docs/queue/week_report.py`, built 12-16 on `claude/week-report`): run Monday before the Tuesday reset, and commit it as
 `docs/queue/usage/week-<date>.md`. It holds: the core measures before and after each change; the allowance per work row;
 from the token records, the median and p90 per session kind, start load, misses by cause, and the ten most expensive
 sessions with their largest part. It names its fixtures: the period, the counts, and which sessions had no record.
+*As built* (measured 12-16: it reproduces the baseline column of `week-2026-12-21.md`; 11 mutants, all caught): the
+allowance per work row is the last 7-day reading over the work rows, given only for a period that starts at the weekly
+reset; a session's kind is its model, the records holding nothing else that sorts them; how a session ended ("nothing
+due") is not in the records; a session with no record is named only when the allowance file has a reading for it.
 
 ### N2. Plans first (plans-and-starts §1, unchanged)
 

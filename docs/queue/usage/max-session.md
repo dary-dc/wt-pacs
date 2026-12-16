@@ -82,8 +82,10 @@ $13.33 at list price, mostly re-reading its own 410 000-token context on each wa
    started on the ledger have the ref today, so this keeps the two copies equal).
 4. **The owner's merges and steps:** PR 528, then PR 534 (rebased); PRs 529 and 530 after their fix checks; 531 after
    LEDGER-CMDS-REVIEW's F1 and F2; 533; 532 after its F1, with the token and the `worker-start` environment.
-5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py` (PR 529, fixed), the
-   allowance from `list_events` per record's `remote_session`.
+5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py` (PR 529, fixed):
+   the allowance from `list_events` (kind `rate_limit_event`) per record's `remote_session`, written as the file the
+   script's head describes, one line per event; run as [`week-2026-12-21.md`](week-2026-12-21.md) §Commands says, over
+   12-15 00:00 to 12-21 UTC, the records with `account: "max"`; name the sessions with no record.
 6. **Clean-up, the owner only:** the disabled Pro task and branch `claude/usage-test`; on Max, the disabled tasks
    "start check (throwaway)" and the six "wt-pacs <ROW> (one-off, 12-16)" (they cannot push, N3).
 

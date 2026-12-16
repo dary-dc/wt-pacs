@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Break the usage scripts one way at a time, in a copy, and check that their tests fail each time."""
+"""Break the usage and week-report scripts one way at a time, in a copy, and check that their tests fail each time."""
 import os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ["usage.py", "usage_hook.py", "statusline_usage.py", "usage_test.py", "usage_hook_test.py", "statusline_usage_test.py"]
-TESTS = ["usage_test.py", "usage_hook_test.py", "statusline_usage_test.py"]
+FILES = ["usage.py", "usage_hook.py", "statusline_usage.py", "usage_test.py", "usage_hook_test.py", "statusline_usage_test.py",
+         "week_report.py", "week_report_test.py"]
+TESTS = ["usage_test.py", "usage_hook_test.py", "statusline_usage_test.py", "week_report_test.py"]
 MUTANTS = [  # (file, text, replacement)
     ("usage.py", 'by_id[key]["out"] = max(by_id[key]["out"], r["out"])', 'by_id[key + "x"] = r; order.append(key + "x")'),
     ("usage.py", 'or msg.get("model", "").startswith("<")', ''),
@@ -23,6 +24,19 @@ MUTANTS = [  # (file, text, replacement)
     ("usage_hook.py", 'rec = record(hook)', 'rec = record(hook); rec["first"] = rec["first"] or "x"'),
     ("statusline_usage.py", 'os.replace(tmp, SNAPSHOT)', 'pass'),
     ("statusline_usage.py", 'if "used_percentage" not in week:', 'if not rl:'),
+    ("week_report.py", 'record.get("account") == "max"', 'record.get("account") in ("max", "pro")'),
+    ("week_report.py", "(?: UTC|Z)", " UTC"),
+    ("week_report.py", 'sys.exit(f"week_report.py: DONE.log line not read: {line}")', "continue"),
+    ("week_report.py", 'm = re.match(rf"^({ROW}):", s)', 'm = re.match(rf"^(?:queue: )?({ROW})[: ]", s)'),
+    ("week_report.py", 'not (blocked or t - last >= STALL)', 'not blocked'),
+    ("week_report.py", 'not (blocked or t - last >= STALL)', 'not t - last >= STALL'),
+    ("week_report.py", 'counts[max(0, -(-9 * len(counts) // 10) - 1)]', 'counts[9 * len(counts) // 10]'),
+    ("week_report.py", 'f"--until={until:%Y-%m-%d} 23:59:59"', 'f"--until={until:%Y-%m-%d %H:%M}"'),
+    ("week_report.py", 'thousands(sum(sizes) // len(sizes))', 'thousands(round(sum(sizes) / len(sizes)))'),
+    ("week_report.py", '(?:$| \\(| as )', ''),
+    ("week_report.py", 're.sub(r"-FIX(-\\d+)?$", "", r)', 're.sub(r"-FIX$", "", r)'),
+    ("week_report.py", '- timedelta(days=7) != since', '- timedelta(days=7) > since'),
+    ("week_report.py", 'LINE_DOC_FLOOR = 10_000', 'LINE_DOC_FLOOR = 5_000'),
 ]
 
 
@@ -35,6 +49,7 @@ def main():
         for f in FILES:
             shutil.copy(os.path.join(HERE, f), d)
         shutil.copytree(os.path.join(HERE, "usage_fixture"), os.path.join(d, "usage_fixture"))
+        shutil.copytree(os.path.join(HERE, "usage"), os.path.join(d, "usage"))
         assert run(d), "the tests fail before any mutant"
         survived = 0
         for i, (f, old, new) in enumerate(MUTANTS, 1):
