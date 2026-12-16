@@ -123,8 +123,8 @@ sessions (186 / 60).
     prefix `session_` is accepted) and, for each task's newest run only, from its `last_run`. So Monday's report
     calls `list_events` (kind `rate_limit_event`) once per `max` record. Worker E's and worker D's 12-12 sessions gave
     92% and 94% (7-day), 42% and 11% (5-hour). *Limits:* on Max a session emitted one or two events, not one per
-    request as on Pro (this session: two in its first 10 minutes of tool calls, the second when the 5-hour use moved from 0 to 1%),
-    so a session gives a reading near its start, not a series within it; a session with no record has no id to read
+    request as on Pro (this session: two in its first 10 minutes of tool calls, the second when the 5-hour use moved
+    from 0 to 1%), so a session gives a reading near its start, not a series within it; a session with no record has no id to read
     unless it is a task's newest run.
 * **It covers empty starts too,** since every session stops at least once. That gives the "nothing due" count and its
   cost without a daily note.
@@ -250,6 +250,20 @@ Added:
   written in the test.
 * **Not checked here, so checked on Max by the owner:** the fire endpoint with its token (the API trigger), which may
   deliver the text differently from `fire_trigger`; the account's concurrent-session limit; 30 starts an hour.
+
+**Checked 12-16 on the Max account** (measured: a throwaway task "start check (throwaway)" in the workers'
+environment, fresh session per fire, no schedule, no connectors, fired three times within 3 seconds by `fire_trigger`
+with `TEST-ROW-A`, `-B` and `-C`, each once; the task is disabled, not deleted, so its three sessions stay readable):
+
+* **Three run at once on Max.** Fired 23:58:24, :25 and :26 UTC; the first 90-second commands ran 23:58:28 to
+  23:59:58, 23:58:29 to 23:59:59 and 23:58:30 to 00:00:00. None waited or failed, so the account's limit on sessions
+  running at once is at least three; it was not pushed further.
+* **The payload arrives as a second turn, as on Pro.** Each session answered "payload: none" and ran the whole prompt,
+  then took the payload as its next message and ran it again ("payload: TEST-ROW-A", and so on). So N3's fired task
+  needs its own prompt that waits for the payload, as above. The first turn's first request read 29 155 to 32 613
+  tokens and wrote 9 918 to 13 369 to the 1-hour cache.
+* **Still not checked:** the fire endpoint with its token (START-WORKER's first run, with `start_check.sh`), and 30
+  starts an hour.
 
 **On the Max account,** this check and the rest of what only Max can reach are a session's steps, in
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md).
