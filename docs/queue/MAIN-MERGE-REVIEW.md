@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 18:40 UTC
-heartbeat: 2026-12-16 19:11 UTC
+heartbeat: 2026-12-16 19:22 UTC
 by: nucGfNnu
 outputs: claude/release-v0 cebfbaeea, PR 554
 
@@ -14,6 +14,7 @@ Decided: a merging review of PR 554 (`claude/main-merge` 568440b40) into `claude
 
 ## Resume
 
+2026-12-16 19:22 UTC: 19:22 UTC: waiting on CI of cebfbaeea (gate push 49881169040, gate pull_request 49881181924 = PR 509's preview, image 49881168722); next: read them, done or the fix loop
 2026-12-16 19:11 UTC: 19:11 UTC: merge cebfbaeea pushed to claude/release-v0 (gate --brief green, 8 skips named, log pushed); next: read the push's CI and PR 509's merge preview
 2026-12-16 19:01 UTC: 19:01 UTC: clients and ingest tools built; gate --brief re-running on cebfbaeea (local, unpushed merge); next: push merge to claude/release-v0, read CI and PR 509's preview
 2026-12-16 18:46 UTC: 18:46 UTC: prerequisites built; gate --brief running on cebfbaeea (local, unpushed merge), log docs/queue/MAIN-MERGE-REVIEW/gate.log; next: push the merge to claude/release-v0, read CI and PR 509's preview
