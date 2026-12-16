@@ -1,4 +1,4 @@
-// READ-AHEAD-O1: the presets read-ahead, window and on demand on the release's ranked streams, through the relay of
+// READ-AHEAD-O1: the presets wider, nearby and on demand on the release's ranked streams, through the relay of
 // lab/window-v0/jump.mjs; every arm's clock starts at frame 0 shown. lab/read-ahead/README.md
 //
 //   TREE=tree DIR=demo-series ID=dbts_b1-q8-g8 FORMS=LTE CELLS=J1,RT,S,X RUNS=5 OUT=rows.jsonl \
@@ -25,8 +25,8 @@ const FORMS = {
   LOSS: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "200", ...ge(1)],
   DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
 };
-// Arms are presets; AA is read-ahead again, the noise rule's A/A arm.
-const QUERY = { F: "&preset=on-demand", P: "&preset=window", V: "&preset=read-ahead", AA: "&preset=read-ahead" };
+// Arms are presets; AA is wider again, the noise rule's A/A arm.
+const QUERY = { F: "&preset=on-demand", P: "&preset=nearby", V: "&preset=wider", AA: "&preset=wider" };
 const ARMS = (env.ARMS || "P,AA,V,F").split(",");
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
 const { readSession } = await import(path.join(TREE, "lab/ranked-deep-cause/session.mjs"));
@@ -36,7 +36,7 @@ const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
 const EXACT = meta.exactSeries, N = meta.frameCount;
 // Pace of lab/modes/run.mjs (claude/modes-one) for RT, of lab/window-v0/jump.mjs for S. Times in ms after frame 0 shown.
 const STEP_MS = 106, CAP_MS = 5000, DWELL_MS = 300;
-// K1: the far jump at KAFTER's ms for the form ("LTE:2000,..."), set past window's decode part so read-ahead's keep part runs.
+// K1: the far jump at KAFTER's ms for the form ("LTE:2000,..."), set past nearby's decode part so wider's keep part runs.
 const KAFTER = Object.fromEntries((env.KAFTER || "").split(",").filter(Boolean).map((p) => p.split(":")).map(([f, ms]) => [f, Number(ms)]));
 const CELLS = { J1: { afterMs: 500 }, K1: { afterMs: KAFTER }, RT: { afterMs: 500 }, S: { afterMs: 500 }, X: { afterMs: 1000 }, FILL: {} };
 const RUN = path.join(TREE, "target/read-ahead");

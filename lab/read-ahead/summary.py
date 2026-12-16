@@ -86,8 +86,8 @@ def main(path):
                 if v:
                     out.append(f"{a} t {st.median(r['tMs'] for r in v):.0f} ms, passed r {st.median(r['rPassed'] for r in v):.0f} t {st.median(r['tPassed'] for r in v):.0f}")
             print(f"{form:7} " + "; ".join(out))
-    print(f"\nR1 (read-ahead as the default, no worse than window everywhere, X included): {'PASS' if not fails['R1'] else 'FAIL on ' + ', '.join(fails['R1'])}")
-    print(f"R2 (O1: no worse than the better of window and on demand, X apart): {'PASS' if not fails['R2'] else 'FAIL on ' + ', '.join(fails['R2'])}")
+    print(f"\nR1 (wider as the default, no worse than nearby everywhere, X included): {'PASS' if not fails['R1'] else 'FAIL on ' + ', '.join(fails['R1'])}")
+    print(f"R2 (O1: no worse than the better of nearby and on demand, X apart): {'PASS' if not fails['R2'] else 'FAIL on ' + ', '.join(fails['R2'])}")
 
 
 if __name__ == "__main__":

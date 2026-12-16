@@ -7,38 +7,39 @@ import { SERIES, trace } from "../../lab/view-dk/trace.mjs";
 const q = (s) => new URLSearchParams(s);
 const store = (kept = {}) => ({ getItem: (k) => kept[k] ?? null, setItem: (k, v) => (kept[k] = v) });
 
-/** No link and no choice is the window; `?preset=` names any of the four; the lab's two links are aliases. */
+/** No link and no choice is nearby; `?preset=` names any of the four; the lab's two links are aliases. */
 test("a link names its preset, else the default", () => {
   assert.equal(presetOf(q(""), store()).name, DEFAULT_PRESET);
-  assert.equal(DEFAULT_PRESET, "window");
+  assert.equal(DEFAULT_PRESET, "nearby");
   for (const name of Object.keys(PRESETS)) assert.equal(presetOf(q(`preset=${name}`), store()).name, name);
   assert.equal(presetOf(q("fill=0"), store()).name, "on-demand");
-  assert.equal(presetOf(q("window=v0"), store()).name, "read-ahead");
-  assert.equal(presetOf(q("fill=1&window=release"), store()).name, "window");
+  assert.equal(presetOf(q("window=v0"), store()).name, "wider");
+  assert.equal(presetOf(q("fill=1&window=release"), store()).name, "nearby");
 });
 
 /** Two presets named at once, or a name not in the table, is refused by name. */
 test("two presets, or an unknown one, are refused", () => {
-  assert.throws(() => presetOf(q("window=v0&fill=0"), store()), /refused: on-demand and read-ahead/);
-  assert.throws(() => presetOf(q("preset=window&fill=0"), store()), /refused: window and on-demand/);
+  assert.throws(() => presetOf(q("window=v0&fill=0"), store()), /refused: on-demand and wider/);
+  assert.throws(() => presetOf(q("preset=nearby&fill=0"), store()), /refused: nearby and on-demand/);
   assert.throws(() => presetOf(q("preset=fill"), store()), /refused: preset "fill"/);
+  for (const old of ["window", "read-ahead"]) assert.throws(() => presetOf(q(`preset=${old}`), store()), new RegExp(`refused: preset "${old}"`));
 });
 
-/** The device's choice holds where the link names none; a link's preset wins over it; a browser without storage falls back to the default. */
+/** The device's choice holds where the link names none; a link's preset wins over it; an unknown or retired saved name, or a browser without storage, falls back to the default. */
 test("the device's choice is kept, under the link's", () => {
   const kept = store();
   choosePreset("whole-series", kept);
   assert.equal(presetOf(q(""), kept).name, "whole-series");
   assert.equal(presetOf(q("fill=0"), kept).name, "on-demand");
-  assert.equal(presetOf(q(""), store({ "wt-pacs.data-usage": "turbo" })).name, DEFAULT_PRESET);
+  for (const old of ["turbo", "window", "read-ahead"]) assert.equal(presetOf(q(""), store({ "wt-pacs.data-usage": old })).name, DEFAULT_PRESET);
   const refusing = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
-  choosePreset("read-ahead", refusing);
+  choosePreset("wider", refusing);
   assert.equal(presetOf(q(""), refusing).name, DEFAULT_PRESET);
 });
 
 /** The setting lists the four in order of data used, each with its line. */
 test("the presets in order of data used", () => {
-  assert.deepEqual(Object.keys(PRESETS), ["on-demand", "window", "read-ahead", "whole-series"]);
+  assert.deepEqual(Object.keys(PRESETS), ["on-demand", "nearby", "wider", "whole-series"]);
   for (const { says } of Object.values(PRESETS)) assert.match(says, /^[A-Z][^:]+: .+[^.]$/);
 });
 

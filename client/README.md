@@ -262,7 +262,7 @@ series has a directory of its own, and it keeps entries as it keeps any frame, o
 entry F + *i*, the whole codestream after the join, its digest checked. A revisit reads both and asks nothing; a
 prefix read from the cache is kept for the session as one from the wire, so a rest the wire still owes joins it. Each
 prefix is on disk twice, alone and inside its whole: about 27 % more than the exact series' coded bytes (*derived*
-from the prefix share above). A preset with a keep part (read-ahead, whole series; §The viewer, *Data usage*) under a level series is refused by name: its keep part, which stores
+from the prefix share above). A preset with a keep part (wider, whole series; §The viewer, *Data usage*) under a level series is refused by name: its keep part, which stores
 frames ahead coded and undecoded, is not built for a series of two parts; where the level does not apply, the exact
 series runs under it as any series does.
 
@@ -642,10 +642,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   preload goes after it (*measured* 2026-12-11, VIEW-DK-BUILD-FIX-2: `view/presets.js` before it cost the first picture
   x1.056, +74 ms, on the relay's LTE form; after it, a tie; `lab/view-dk/opening/`).
 * **Data usage.** A setting in the bar, *data usage*, chooses one of four presets in order of data used: *on demand*
-  (only the frame looked at), *window* (the default: the frames around the reader that fit in memory), *read-ahead*
+  (only the frame looked at), *nearby* (the default: the frames around the reader that fit in memory), *wider*
   (also ten seconds of the link further on, kept coded on the device) and *whole series* (every frame kept coded). The
   choice is kept by the browser and reopens the page under it; `?preset=<name>` overrides it, and `?fill=0` and
-  `?window=v0` are the lab scripts' aliases of on demand and read-ahead. The view worker sees only the preset's two
+  `?window=v0` are the lab scripts' aliases of on demand and wider. A choice saved under the names before 2026-12-16,
+  *window* and *read-ahead*, opens the default. The view worker sees only the preset's two
   numbers, frames decoded and ms of the link kept ahead (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
   *built 2026-12-11*, VIEW-DK-BUILD; `view/presets.test.mjs` holds each preset's asks to the release's under its old switch).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
