@@ -37,6 +37,8 @@ demo host.
 | DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
 | DEMO-LICENCES-FIX | 12-16 14:45 | DEMO-LICENCES done | on `claude/demo-licences`: the credit reachable from a deploy of `claude/release-v0` and shown on the viewer page; its status file; PR 542 updated, not merged | 12-16 16:30 |
 | DEMO-LICENCES-REVIEW | 12-16 03:00 | DEMO-LICENCES-FIX done | the same, out of the table's order as ARM-IMAGE-REVIEW is (the day's deploy) | 12-16 18:00 |
+| DEMO-LICENCES-FIX-2 | 12-16 15:15 | DEMO-LICENCES-REVIEW done | on `claude/demo-licences`: `claude/release-v0`'s tip merged in, B1 and m1 closed; its status file; PR 542 updated, not merged | 12-16 17:00 |
+| DEMO-LICENCES-FIX-2-REVIEW | 12-16 15:15 | DEMO-LICENCES-FIX-2 done | the same, out of the table's order as ARM-IMAGE-REVIEW is (the day's deploy) | 12-16 18:30 |
 | PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
 | PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 16:00 |
 | USAGE-MERGES | 12-16 13:00 | PRESET-NAMES-REVIEW done, GATE-NO-DAEMON-REVIEW done, LINE-DOCS-RELEASE-FIX-REVIEW done, CLIENT-TRIM-REVIEW done | into `claude/release-v0`, one at a time, `--no-ff`: GATE-NO-DAEMON's gate PR, PR 539, CLIENT-TRIM's PR, PR 540, each's push CI read green; its status file | 12-17 08:00 |
@@ -163,6 +165,25 @@ series (those wait for per-series access, after the release). *Check:* the link 
 `deploy/compose.yml`'s web image (or its check), on the list page and on the viewer page; the client's unit and page checks;
 gate `--brief` (a step the container cannot run named, never worked around). **Review:** DEMO-LICENCES-REVIEW, which reads
 the licences too.
+
+### DEMO-LICENCES-FIX-2 (appended by DEMO-LICENCES-REVIEW, 12-16 15:15, its fix loop)
+
+*Found* by DEMO-LICENCES-REVIEW (`docs/queue/DEMO-LICENCES-REVIEW.md`): B1, PR 542 (`claude/demo-licences` 52e5020a1)
+conflicts with `claude/release-v0` 214b2ce3a in `client/viewer/index.html`: the bar's line and the `#ask` text, both changed
+there by PR 544 (TELEMETRY-V0-3); a conflict in code is a blocker by this file's rule. m1, `docs/studies.md` §The demo's
+series says the licence was read from `collections_index`; in `idc-index` 0.13.7 that table has no licence column, the
+series index's `license_short_name` holds it. *Decided:* merge `origin/claude/release-v0`'s tip into `claude/demo-licences`
+(no rebase, no force): keep the release's bar and `#ask` text whole, add only the credit link `<a id="credit" ...>` where
+52e5020a1 had it; correct m1's sentence. *Rules out:* any other change to the bar. *Check:* the FIX's bar check
+(`docs/queue/DEMO-LICENCES-FIX/bar-check.cjs`) again on the merged page, at the seven phone sizes and 1280 x 800 (the
+release's bar now carries the telemetry box too); the client's unit tests; gate `--brief` (a step the container cannot
+run named, never worked around). **Review:** DEMO-LICENCES-FIX-2-REVIEW, which merges as DEMO-LICENCES-REVIEW would have.
+
+### DEMO-LICENCES-FIX-2-REVIEW (appended by DEMO-LICENCES-REVIEW, 12-16 15:15)
+
+The same as a merging review, with ARM-IMAGE-REVIEW's exception to this file's order. It reads B1 and m1 closed and
+nothing else changed against 52e5020a1 but the merge; the licences were re-read by DEMO-LICENCES-REVIEW and need not be
+again. With no blocker it merges PR 542 into `claude/release-v0`, `--no-ff`, and reads the push's CI run.
 
 ### PRESET-NAMES
 
