@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 15:15 UTC
-heartbeat: 2026-12-16 15:15 UTC
+heartbeat: 2026-12-16 15:16 UTC
 by: uEChPwSP
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: blind review of PR 546 (`claude/idle-worker-fix` a12d50432) against IDL
 
 ## Resume
 
+2026-12-16 15:16 UTC: diff read (1 code line, stale-port, line doc: nothing else); merged locally at release-v0 62e214fdc clean; stale-port ok on merge, FAILED with the line removed (2/2), ok restored (2/2). Next: scripts/gate.sh --brief on the merged tree, push, read CI.
 2026-12-16 15:15 UTC: claimed. Next: the brief.
 
 ## Result
