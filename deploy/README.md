@@ -95,8 +95,13 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   restart (`RESTART_AFTER` is the development certificate's): renewal is the hook's alone, so a host without one serves
   its certificate until it expires.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
-  build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
-  build of the web image was started here and not run to its end). A server compiled off the host:
+  build fetches binaryen for the builder's architecture, so the same `build` runs there. *Shown* 2026-12-16 (image run
+  49826930906 at `6df8db262`): `.github/workflows/image.yml` builds both images on GitHub's hosted `ubuntu-24.04-arm`
+  runner beside `ubuntu-24.04`, natively, not under emulation (the earlier emulated build of the web image was started and
+  not run to its end); the prod web image's lab-module check passed on both; `<commit>`, `<commit>-dev` and
+  `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
+  a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
+  Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
   §A server compiled outside the image, and `build-arm64.sh`.
 
 ## The checks from outside
