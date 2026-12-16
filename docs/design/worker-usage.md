@@ -146,6 +146,8 @@ sessions (186 / 60).
   The scripts come from the ledger, the same way `due.py` does, so they change without a settings merge.
   *On 12-15* the scripts and this file went onto `claude/work-ledger` (`ed617021f`), where a push-started worker
   begins. A worker started by its schedule begins on `main` (worker E, 12-12), which does not have them yet.
+  *Checked 12-16* (measured, one Sonnet session started on `claude/work-ledger` in the workers' environment): its
+  record landed on `claude/usage` with `account: "max"`, 2 requests, `remote_session` its own id, author `dary-dc`.
   `USAGE_SCRIPTS_REF` points them at another ref while testing (`origin/claude/worker-usage`).
 * **Tested here:** `usage_test.py` on a hand-built transcript and on two real ones (below); `usage_hook_test.py` on a
   throwaway origin: the record lands on `claude/usage`, a second session extends the branch, the commit's author is
@@ -264,6 +266,10 @@ with `TEST-ROW-A`, `-B` and `-C`, each once; the task is disabled, not deleted, 
   tokens and wrote 9 918 to 13 369 to the 1-hour cache.
 * **Still not checked:** the fire endpoint with its token (START-WORKER's first run, with `start_check.sh`), and 30
   starts an hour.
+* **A session started by another session cannot be a worker** (12-16, measured once): its prompt arrives as a message
+  from a peer session, to be treated as data, and auto mode blocked its first command (`printenv`), leaving it waiting
+  for an approval nobody gives. A task's own prompt runs (the three sessions above). So START-WORKER fires a task; it
+  never starts a session with `create_session`.
 
 **On the Max account,** this check and the rest of what only Max can reach are a session's steps, in
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md).

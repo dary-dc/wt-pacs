@@ -40,18 +40,16 @@ about these steps. Ask only where a step says so.
 
 ## Pending, in order
 
-1. **The owner:** `USAGE_ACCOUNT=max` in the environment "Default"; merge PR #528; enable the workers when wanted.
-2. **The check of step 2:** after the next worker session ends, `git fetch origin claude/usage` and open its newest
-   record: `account` is `max`, `requests` above 0, the commit's author `dary-dc`. Write the result into the brief's N1
-   (measured, with the session id). The workers were all disabled on 12-16, so no record yet.
-3. **Queue §10's rows** in the owner's order, in the open queue file on `claude/work-ledger`. A session needs the
-   owner's grant to write the ledger for it; this one had one commit there, spent on step 2.
-4. **Monday 12-21, before the Tuesday reset: the week's report.** Fill [`week-2026-12-21.md`](week-2026-12-21.md)'s
+1. **The owner:** merge PR #528; enable worker D. (`USAGE_ACCOUNT=max` is in "Default" since 12-16.)
+2. *Done 12-16:* the record check (brief N1), and §10's rows queued at the owner's word in
+   `docs/queue-usage-2026-12-16.md` on `claude/work-ledger` (`223bbdcce`). **The owner** enables worker D (a session
+   may not enable or fire a task the owner made); D then fires on the next ledger push, or at 04:15.
+3. **Monday 12-21, before the Tuesday reset: the week's report.** Fill [`week-2026-12-21.md`](week-2026-12-21.md)'s
    "week" column with its commands over 12-15 00:00 to 12-21 UTC, the token records with `account: "max"`, and the
    allowance series (one `list_events`, kind `rate_limit_event`, per record's `remote_session`). Name the sessions with
    no record. If WEEK-REPORT is built by then, use it.
-5. **START-WORKER's token check:** `start_check.sh` once the owner has generated the task's API token.
-6. **Clean-up, the owner only:** the disabled Pro task "usage-test throwaway (N3 start check)", the branch
+4. **START-WORKER's token check:** `start_check.sh` once the owner has generated the task's API token.
+5. **Clean-up, the owner only:** the disabled Pro task "usage-test throwaway (N3 start check)", the branch
    `claude/usage-test`, and when no longer needed the Max task "start check (throwaway)".
 
 ## Rules for this work
