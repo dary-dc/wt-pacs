@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 15:41 UTC
-heartbeat: 2026-12-16 15:55 UTC
+heartbeat: 2026-12-16 16:12 UTC
 by: pt3hBDhs
-outputs: claude/release-v0 80c6114db (merge of PR 542)
+outputs: claude/release-v0 80c6114db (merge of PR 542), a7d227990 (line doc)
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided: review PR 542 (`claude/demo-licences` 87ed4a423) against 52e5020a1; mer
 
 ## Resume
 
+2026-12-16 16:12 UTC: line doc a7d227990 pushed to claude/release-v0; PR 509's gate red only on docs/worker-start.md (known, from main); push gate on a86e450c7 died at apt 403; waiting on the push gate of a7d227990; then ledger.py done
 2026-12-16 15:55 UTC: gate run 49838567103 on a86e450c7 (holds 80c6114db) failed at setup: apt 403 from packages.microsoft.com before any gate step, not this change; waiting on run 49838586497 on the same commit
 2026-12-16 15:53 UTC: gate on 80c6114db cancelled by later merges; image and server-tests green on 80c6114db and 9f9ef9612; waiting for the first completed gate on a release-v0 commit holding 80c6114db (tip 1e0d613e0)
 2026-12-16 15:49 UTC: 80c6114db: image (amd64, arm64) and server-tests-arm64 green; gate and deploy cancelled by the next push (PRESET-NAMES-REVIEW 9f9ef9612); next: read gate on 9f9ef9612, which holds this merge
