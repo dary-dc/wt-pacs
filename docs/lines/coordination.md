@@ -61,6 +61,37 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-15
+
+**Start here.** The release's private half (the demo host, the next port) is in the owner's private notes; the local
+handoff names them. Nothing starts without the owner's explicit go: no agents, runs or queue rows; rows only once the
+owner says the new queue setup (`docs/design/plans-and-starts.md`) is tested, in its format.
+
+**Decided by the owner (12-15).** The video element is shelved from the release (PR 536, draft, `claude/element-shelve` into
+`claude/release-v0`, three commits, blind review owed). The release ships the four data usage presets, named **on demand /
+nearby / wider / whole series** (nearby, was window, the default; wider, was read-ahead; no aliases). Dev and prod
+images kept; CODE-FRESH (PR 502) dropped; DK-SIMPLIFY's narrow case and PR 508's edge row documented as known limits only;
+telemetry in the release; admission at a quarter (256 sessions, 16 per address) and a CPU limit on the container; the
+native client stays off; the warm list kept, its cellular cost documented. Gates: only release branches and `main`
+matter; CI runs the full gate on a push to `claude/release-*` and on PRs into `main`, so a PR into the release branch is
+checked at its merge. Order at the end: a lab-host check of `claude/release-v0`, then "merge #509", then the demo
+deploys from `main` only.
+
+**Done (12-15).** PR 536 opened; PRs 504, 494, 493, 492, 491 and 486 closed, each head an ancestor of
+`claude/release-v0` (branches kept); the other 13 open PRs into `main` carry work the release does not.
+
+**Pending for the release, in order:** (1) PR 536's blind review and merge; (2) merge `claude/view-dk-design` and
+`claude/read-ahead-o1` (reviewed; conflict in `docs/lines/client.md` only); (3) the preset names in code, labels, lab
+scripts and the glossary; (4) `claude/telemetry-one-step-v0-2` rebased, reviewed, merged; (5) admission at a quarter
+(`server/src/transport/admission.rs`) and a CPU limit in `deploy/compose.yml`; (6) the idle-worker fix
+(V0-TEST-GAPS-CLIENT-2-REVIEW m2, the owner may drop it); (7) licence and credit per demo series with idc-index, public
+series only; (8) docs: known limits, the warm list's cellular cost, the demo by link; (9) `docs/lines/release.md` §V0
+and PR 509's body refreshed, the element's revert recorded; (10) the lab-host check, "merge #509", the demo deploy.
+
+**After the release:** access per series (ACCESS-OPTIONS option C, theory first); the native client built out of the
+server; the API page's decisions; the second round of `docs/surveys/http3-layer.md` and `us-playback.md`; the remaining
+TERMS-DK renames.
+
 ## Resume 2026-12-14
 
 **Usage, second step (the owner, 12-14)**: the proposal `docs/design/plans-and-starts.md`, for the owner's review. This
