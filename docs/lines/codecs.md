@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
+Last verified 2026-12-16 against `claude/release-v0` `71550b59b`, its element entry `e77ad7165` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
 71550b59b:docs/lines/codecs.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The optimal-quality view, the study
@@ -20,12 +20,11 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **Element playback, shelved from the release** (the owner, 2026-12-15): designed, built, moved into the release
-  (2026-12-08 to 12-12, [`../design/us-element-play.md`](../design/us-element-play.md), `lab/element/paths/README.md`);
-  PR 536 (`claude/element-shelve`, draft into `claude/release-v0`) reverts the element view and the clip by URL, its
-  blind review owed. PR 526 (US-ELEMENT-BENCH, the element against the worker decoders, headless) is an open draft into
-  `claude/release-v0`. Owed only if the element returns: the phone's cells (P2, S2, cell T, measures 4 and 5, S2's
-  mutant) and the minor of US-ELEMENT-DEMO-MODES-REVIEW (a play of the video under `element-seek` needs two stops).
+* **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
+  PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
+  it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
+  design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 (US-ELEMENT-BENCH) is still an
+  open draft into `claude/release-v0`. Next: a theory analysis of the element and the next approaches, not queued.
 * **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
   ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
   (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).

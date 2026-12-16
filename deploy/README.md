@@ -6,41 +6,55 @@ there), so the headers and the paths are tested in the thing that ships.
 
 ## From an empty host to the internet
 
-A Linux host, x86-64 or ARM64, with a public address, a name (`DOMAIN`) pointing at it, and docker with its compose
-plugin (the distribution's packages or docker's own). Every step runs from the clone, as root or a user in `docker`.
+A Linux host, x86-64 or ARM64, with a public address, a name (`DOMAIN`) pointing at it, docker with its compose plugin
+(the distribution's packages or docker's own) and certbot. Outside the host, a reader's steps: the name's A record (no
+AAAA: the server binds `ADDR` alone) and the provider's network rules, TCP 80 and 443 and UDP and TCP 4433 in. The rest
+is three commands, from the clone, as root:
 
 ```bash
-DOMAIN=viewer.example.org            # its A record is this host's public address; no AAAA (the server binds ADDR alone)
+DOMAIN=viewer.example.org            # its A record is this host's public address
 ADDR=203.0.113.7                     # the address on this host's interface for it (`ip addr`); 0.0.0.0 for every one
-TLS=/etc/wt-pacs/tls                 # gets cert.pem (the chain, leaf first) and key.pem for DOMAIN
-STUDIES=/srv/wt-pacs/studies         # <id>.sbnd and <id>.metadata.json, one pair a series
-FIRST=dbts_b1-q8-g8                  # one of those ids: the series the page preloads
+FIRST=dbts_b1-q8-g8                  # a series' id: the one the page preloads
+git clone https://github.com/dary-dc/wt-pacs && cd wt-pacs
 
-git clone https://github.com/dary-dc/wt-pacs && cd wt-pacs && git checkout <commit>
-docker compose -f deploy/compose.yml build                       # both images, built on this host for its architecture
-install -d -m 0755 "$TLS" "$STUDIES"
-cp -L /etc/letsencrypt/live/$DOMAIN/fullchain.pem "$TLS/cert.pem"  # or wherever the authority's files are: plain files
-cp -L /etc/letsencrypt/live/$DOMAIN/privkey.pem "$TLS/key.pem"
-chown 10001 "$TLS/key.pem" && chmod 0600 "$TLS/key.pem"           # the server's user reads it; nginx starts as root
-rsync -a <from>/ "$STUDIES"/ && chmod -R a+rX "$STUDIES"           # the series, coded elsewhere (§Several series)
-ufw allow 4433/udp && ufw allow 4433/tcp                         # WebTransport and the WebSocket; iptables instead: §Why each step
-ln -s "$PWD/deploy/renew.sh" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs   # each renewal copied in and taken up (§Renewal)
+deploy/host-setup.sh "$DOMAIN" "$ADDR" "$FIRST"     # once: folders, firewall, deploy/.env, renewal hook (below)
+certbot certonly --standalone -d "$DOMAIN" && deploy/host-setup.sh "$DOMAIN" "$ADDR" "$FIRST"   # the certificate, copied in
+rsync -a <from>/ /srv/wt-pacs/studies/ && chmod -R a+rX /srv/wt-pacs/studies   # once, the series coded elsewhere (§Several series)
 
-cat > deploy/.env <<EOF             # every later compose command reads it, from any shell: update and roll back keep it
-PUBLISH_ADDR=$ADDR
-WT_URL=https://$DOMAIN:4433/
-TLS_DIR=$TLS
-STUDIES=$STUDIES
-SERIES=$FIRST
-EVERY_SERIES=1
-EOF
+deploy/deploy.sh <commit>            # each deploy, and each roll back: a commit of claude/release-v0 or main
+```
+
+**`deploy/host-setup.sh <domain> <address> <first series> [tls dir] [studies dir]`**, safe to run again: refuses
+without root or `docker compose`; makes `TLS_DIR` (`/etc/wt-pacs/tls`) and `STUDIES` (`/srv/wt-pacs/studies`); opens TCP
+80 (the certificate's challenge), 443 and 4433 and UDP 4433 in the host's firewall, through ufw when it is active, else
+in iptables live and in iptables-persistent's `/etc/iptables/rules.v4`, before the filter table's first rule, else not
+at all, said; copies certbot's pair for `DOMAIN`, when there is one, as `cert.pem` and `key.pem` (the key `0600`, the
+server's user's); links certbot's deploy hook to `deploy/renew.sh` (§Renewal); and writes `deploy/.env`'s `DOMAIN`,
+`PUBLISH_ADDR`, `WT_URL`, `TLS_DIR`, `STUDIES`, `SERIES` and `EVERY_SERIES=1`, keeping its other lines (§Run it's table).
+
+**`deploy/deploy.sh <commit>`**, one line a step on stdout. It refuses (exit 2) a commit that is not 40 hex or not in
+`origin/claude/release-v0` or `origin/main`, or a clone that cannot check it out; it pulls
+`ghcr.io/dary-dc/wt-pacs-server` and `wt-pacs-web` at the commit, the host's platform of each (exit 3 when
+`.github/workflows/image.yml` has not built it, nothing changed); keeps the running images as `:previous`; checks the
+clone out at the commit; starts `compose.yml` with `compose.host.yml` (`up -d --wait --no-build`); and runs the checks of
+§The checks from outside that need no browser against `DOMAIN` (the page, no plain-HTTP copy, the list, `SERIES`'
+transport, the WebSocket). On a failed start or check it puts `:previous` and the clone's commit before back, starts and
+checks them, and exits 1 naming the check that failed, and whether the images before passed theirs. Run on the host, its
+checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider
+(*theory*, not tried), so the browser checks, from another machine, still close a first deploy. *Shown* by
+`deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables stubbed; not yet run on
+a real host.
+
+A commit CI has not built (one on no release branch, or before the image workflow) is built on the host instead, and
+rolled back by hand:
+
+```bash
 D="docker compose -f deploy/compose.yml -f deploy/compose.host.yml"
-$D up -d                             # start; `restart: unless-stopped` brings both back after a reboot
+for t in server web; do docker tag wt-pacs-$t wt-pacs-$t:previous; done      # keep the running images
+git fetch && git checkout <commit> && docker compose -f deploy/compose.yml build && $D up -d   # build both, start
+for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up -d          # roll back
 $D logs -f server                    # the banner, each session; `web` for nginx
-$D down                              # stop
-for t in server web; do docker tag wt-pacs-$t wt-pacs-$t:previous; done      # before an update: keep the running images
-git fetch && git checkout <other commit> && docker compose -f deploy/compose.yml build && $D up -d   # update
-for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up -d                  # roll back
+$D down                              # stop; `restart: unless-stopped` brings both back after a reboot otherwise
 ```
 
 ### Why each step
@@ -67,7 +81,11 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   server is not published, so the firewall governs it. Nothing can stand in front of the transport: it is QUIC on UDP and
   nginx has no QUIC upstream (below), so the browser dials `DOMAIN:4433` itself. Docker also warns that it and ufw "use
   firewall rules in ways that make them incompatible with each other": a host can use plain iptables rules saved before
-  Docker starts instead, as the lab host does (`docs/design/lab-host.md` §6).
+  Docker starts instead, as the lab host does (`docs/design/lab-host.md` §6). `deploy/host-setup.sh` opens both, with 443
+  (harmless where it opens itself) and 80, which certbot's own listener needs, not a container's.
+* **The lab host keeps `lab/host/deploy.sh`** apart from `deploy/deploy.sh`: its modes choose the compose files, the
+  `-dev` tags and the exact server per run, and a rollback there would let a measuring row time the commit before
+  instead of failing; the pull-by-commit is the one shared step, three lines.
 * **One certificate for the page and the sessions.** `TLS_DIR` is mounted into `web` and, at `/supplied`, into each
   server, which then pins no hash: the browser verifies the chain, as it must for a WebSocket. It must come from an
   authority the browser knows: Chromium refuses an unknown root on QUIC (`ERR_QUIC_CERT_ROOT_NOT_KNOWN`, below) where it
@@ -95,8 +113,13 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   restart (`RESTART_AFTER` is the development certificate's): renewal is the hook's alone, so a host without one serves
   its certificate until it expires.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
-  build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
-  build of the web image was started here and not run to its end). A server compiled off the host:
+  build fetches binaryen for the builder's architecture, so the same `build` runs there. *Shown* 2026-12-16 (image run
+  49826930906 at `6df8db262`): `.github/workflows/image.yml` builds both images on GitHub's hosted `ubuntu-24.04-arm`
+  runner beside `ubuntu-24.04`, natively, not under emulation (the earlier emulated build of the web image was started and
+  not run to its end); the prod web image's lab-module check passed on both; `<commit>`, `<commit>-dev` and
+  `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
+  a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
+  Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
   §A server compiled outside the image, and `build-arm64.sh`.
 
 ## The checks from outside
@@ -288,6 +311,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
+| `SERVER_CPUS` | `2` | the cores each server container may use, a CPU quota (§Container settings, *A CPU limit*) |
 | `BUILD_CA` | `/dev/null` (none) | the CA of a TLS-inspecting proxy the build must go through, a build secret |
 
 ### With podman, rootless
@@ -348,16 +372,10 @@ runs the dev pair.
 | --- | --- | --- |
 | `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
-| `VIEWS` | `view` | `view view-element` |
+| `VIEWS` | `view` | `view` |
 
-`VIEWS` names the view candidates an image carries, by their directory under `client/`: `client/view/`, the worker decoders,
-and `client/view-element/`, the browser's video element (`?play=element`, `docs/design/us-element-play.md`); `web-files.sh`
-refuses a name it has no file list for. The element is the dev image's alone: a page whose image lacks it refuses
-`?play=element` by name, and `entrypoint.sh` adds `media-src 'self' blob:` to the policy, which its video needs, only when the image
-carries `client/view-element/`, so prod's policy is the one it had (`check_equivalence.sh` checks the pairing). Only there, too,
-`deploy/nginx/element.conf` serves a series' MP4 (`?play=element-url`, written by `scripts/demo-series.sh`) at `/series/clip.mp4`
-and `/series/<id>/clip.mp4`, and with a certificate nginx answers HTTP/3 on UDP 443, named by `Alt-Svc` (`compose.yml` publishes
-UDP 443 too; another `TLS_PORT` leaves the page on HTTP/2): `docs/design/us-element-play.md` §8. Both images carry every transport client
+`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
+worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
 (`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
 ([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
 
@@ -485,9 +503,7 @@ the WebSocket is the page's own host and port, which `'self'` admits (the gate's
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share
-the viewer's workers and run inline scripts, carry none. It also allows `media-src blob:`, which `?play=element`'s video
-needs to play the view worker's media source (`docs/design/us-element-play.md` §3); the deploy allows `media-src 'self' blob:`,
-the clip by URL too (§8 there), in the dev image alone, which carries the element (§Dev and prod images). The page's lab parameters are not served here at all:
+the viewer's workers and run inline scripts, carry none. The page's lab parameters are not served here at all:
 `client/README.md` §The viewer.
 
 ## The checks
@@ -672,6 +688,16 @@ the owner's call and said `compose.yml` does not load it; it does since row 231.
       nofile: "${NOFILE:-65535}"        # ≥ sessions that miss + sockets
 ```
 
+**A CPU limit.** `cpus: "${SERVER_CPUS:-2}"` on `server` and `exact` caps each at that share of the host's cores, a
+CFS quota (`docker run --cpus`). The 2 is a **guess**, set per host by its deploy: nothing here measured how many cores a
+host's load needs. The server sizes nothing to the core count but tokio's worker threads, and tokio takes that count
+from `std::thread::available_parallelism` (tokio 1.53.3 `src/loom/std/mod.rs`, unless `TOKIO_WORKER_THREADS` is set),
+which reads the quota: "Returns cgroup CPU quota in core-equivalents, rounded down" (Rust 1.97.0
+`library/std/src/sys/thread/unix.rs`). *Measured 2026-12-16* (a probe built on tokio 1.53.3, Docker 29.9.3, cgroup v1,
+a 4-core cloud container, interleaved): 4 workers with no limit, 2 under `--cpus 2`, 1 under `--cpus 1.5` and `--cpus 1`.
+So the threads match the quota, rounded down, and no setting needs changing. Not run: the server's own image under
+`compose up`, and any load against the limit.
+
 A daemon that cannot raise a limit refuses the container at start (`error setting rlimit type 8: operation not
 permitted`): set `MEMLOCK` and `NOFILE` to what it allows, and the banner's `read_ring=` still says whether a ring is
 built. **One uid per server:** the `memlock` counter is the uid's, host-wide, so two of these servers on one host share
@@ -743,13 +769,13 @@ server passes.
 ## Visit reports
 
 Off unless `VISIT_REPORTS=1` is set for the `web` service. Then `GET /visit-report` answers 204, so the page asks each user once
-whether to send their visit's report, and each report a user chose to send is one line of `/reports/visits.log` on the
+whether to send telemetry, and each report a user chose to send (or a page opened with `?telemetry=1` sent, a lab run's) is one line of `/reports/visits.log` on the
 `visit-reports` volume: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
 [`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
 
-What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
+What the receiver takes: a body of at most 4 KiB (a real report is about 1 KiB), with no `Origin` or the page's own host's, at
 most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
-`{"schema":1,` or `{"schema":2,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
+`{"schema":1,`, `{"schema":2,` or `{"schema":3,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
 **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
 (derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
 

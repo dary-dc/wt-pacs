@@ -19,9 +19,8 @@ decision, and the date at the top. Something learned for another line goes into 
 
 Two files here are not lines, and came with the merges of 2026-11-15: [`plan.md`](plan.md), the plan of 2026-11-10
 for the 11-13 build and the way into `main` (its unification part is now `claude/work-ledger:docs/queue-merge-2026-11-15.md`),
-and [`proposals.md`](proposals.md), the demo path's proposals with their red team and second round: P1–P3, P5, P6, I1 (as §Integrity),
-§Simplify and Round 2's R2–R5 are folded into [`../client/evidence/`](../client/evidence/), each citing its section;
-P4, I2, I3 and R1 are cited from here only.
+and [`proposals.md`](proposals.md), the demo path's proposals with their red team and second round, shortened 2026-12-16
+to where each went (its full text: `git show 71550b59b:docs/lines/proposals.md`).
 
 "Last verified" is the newest date the line's state was checked; "branches" means only the branch and PR state was
 read again on that date, not the line's findings.

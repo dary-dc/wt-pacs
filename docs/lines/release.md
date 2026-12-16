@@ -1,11 +1,10 @@
 # Release
 
-Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
-`claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
-of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was, its 2026-11-11 to 2026-12-11
-history of every gather and review included, is `git show 71550b59b:docs/lines/release.md`; PR states by `gh api`
-2026-12-16 about 03:05 UTC). §V0 below is as of 2026-12-09 but for its ranked-streams line; its refresh, with PR 509's body,
-is item 9 of the release's pending list (`claude/work-ledger:docs/lines/coordination.md` §Resume 2026-12-15).
+Last verified 2026-12-16 against `claude/release-v0` `e77ad7165`; PR states by `gh api` 12-16 03:05 UTC. Finished entries
+go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
+`claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 is as
+of 12-09 but for its 12-11 and 12-16 lines; its refresh and PR 509's body are the pending list's item 9
+(`claude/work-ledger:docs/lines/coordination.md` §Resume 2026-12-15).
 
 ## Plan
 
@@ -47,12 +46,13 @@ did not write it reviewed with no blocker open; each gather was then re-read bli
 | piece | what it does | review | gate |
 | --- | --- | --- | --- |
 | the 12-04 and 12-07 releases (PR 493 in PR 494, base `972b5fe3b`) | the phone's screen and list, full screen, the lossless slice that comes back after an outage, the pair's check off the first picture, frame copy, the warm list and the dialling link | RELEASE-1204-REVIEW; RELEASE-1207-REVIEW, its blocker fixed, RELEASE-1207-FIX-REVIEW | whole, at each release |
-| the front door: origin check, session bound, no plain-HTTP page and HSTS, certificate renewal, health probe, dependency audit (quinn-proto 0.11.19, serde_json 1.0.157) | only the dialled host's pages connect; at most 1024 sessions, 64 an address; renewal without a manual restart | each branch's -FIX-REVIEW; DEP-SERDE-JSON-REVIEW | whole, at `1e041ffce` and `60dc748e1` |
+| the front door: origin check, session bound, no plain-HTTP page and HSTS, certificate renewal, health probe, dependency audit (quinn-proto 0.11.19, serde_json 1.0.157) | only the dialled host's pages connect; at most 256 sessions, 16 an address (1024 and 64 until 2026-12-16); renewal without a manual restart | each branch's -FIX-REVIEW; DEP-SERDE-JSON-REVIEW | whole, at `1e041ffce` and `60dc748e1` |
 | a frame failing its check never painted; a frame lost with the connection wanted again; a decoder's group hold | what a reader sees stays exact through failures | EXACT-FAILED-BLOCKED-, OUTAGE-WITHHELD-FIX-, GROUP-HOLD-LOSS-REVIEW | whole, `1e041ffce` |
 | `wt-pacs/1` only under `--raw-quic`; fsync around the pack's rename; the manifest preloaded; gate flakes; CI on `claude/release-*` | smaller default server, a pack that survives a power cut (*theory*) | their reviews | whole, `1e041ffce` |
 | the lab host's runner, the net check from GitHub-hosted machines, the WebSocket behind nginx on TCP 443 | measurement from outside; the fallback on the usual port | LAB-HOST-*, NET-CHECK-BUILD-, WS-NGINX-443-REVIEW | whole, `4c45b8e42` |
 | renewal that never half-finishes, README run steps, four tests, the scrub's dashed addresses, the host's firewall chains, two front-door notes | | their six reviews | whole, `4c07d34da`; CI green |
 | documents: the client's made true, `transport.md`, the API page (`docs/design/api-v0.md`) | | their reviews | link check |
+| 12-16: `linux/arm64` images; `deploy/deploy.sh <commit>`; the demo's credit | each host's platform, after its tests; one command a deploy (stubs only); CC BY 4.0, [credited](../studies.md) | their reviews | CI; PRs 555, 556, 557, 542 |
 
 **Measured, and where.** *Loopback or emulated, one cloud VM*: an unloaded open is a tie with its parent, a crowded one +0.2 ms
 ([admission](../transport/evidence/admission.md)); the dialling link saves 0.97 round trips to frame 0
@@ -69,12 +69,19 @@ Not measured: T1 to T6, T8, T9, T11 of the V0 inventory (a phone, real links, th
 data on cellular (T10); closing the PRs into `main` this branch carries; one clause about the host's image in `docs/design/lab-host.md` §9.
 *Rows*: TELEMETRY-ONE-STEP-REBASE running, then its review; reviewed and waiting for a gather (none queued): `claude/v0-test-gaps-client-2`,
 the host checks' branches (`host-first-run-fix`, `host-t7-publish`, `host-exact-4434`), `paint-edge-row` and `snapped-quad` (two link-check
-failures first); a failed dial keeps an idle downloader worker (V0-TEST-GAPS-CLIENT-2-REVIEW m2, no row); the host rows of 12-09 to 12-11.
+failures first); a failed dial from the list keeps an idle downloader worker (V0-TEST-GAPS-CLIENT-2-REVIEW m2; the early dial's closed, PR 546); the host rows of 12-09 to 12-11.
 
 **Ranked streams under `bbr`, 2026-12-11 (RANKED-ADOPT, `claude/ranked-adopt`; merged `--no-ff` at `6bb646a06` by RANKED-ADOPT-REVIEW, PR 517).** Every frame on its own
 stream, asks ranked first, `bbr` the default, the downloader's decode fix: against this branch on the relay's five forms
 it costs in none of 30 readings, helps in 18, and 0 of 300 visits failed ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted).
 Not re-measured under `bbr`: the blink `cubic-restart` was chosen for, the clean and jitter cells where `bbr` cost 2-13 %.
+
+**Data usage presets, no element (the owner, 2026-12-15).** Four presets: on demand, nearby (default), wider, whole series
+(PR 547, [`client.md`](client.md)); the element shelved (PR 536, [`codecs.md`](codecs.md) §In flight).
+
+**Admission and a CPU limit, 2026-12-16 (PRs 545, 549).** 256 sessions, 16 an address; `SERVER_CPUS` cores a server
+container, default 2, a guess (`deploy/README.md` §Container settings). Unmeasured under load. CI's viewer check admits
+64 an address ([admission](../transport/evidence/admission.md) §2026-12-16).
 
 **The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
 gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
@@ -89,8 +96,6 @@ gather only; this section holds the rest. Whether the rows above enter first is 
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
-* **Ranked streams under `bbr`, not re-measured**: the blink `cubic-restart` was chosen for, and the clean and jitter
-  cells where `bbr` cost 2–13 % (§V0 above).
 
 ## PRs
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Before pushing, fail-fast. What it needs: README.md §Prerequisites.
-#   scripts/gate.sh [--quick] [--no-browser] [--brief [--log PATH]]   --quick skips the decoders' rebuild and the absence checks; no docker skips the rebuild by name
+#   scripts/gate.sh [--quick] [--no-browser] [--brief [--log PATH]]   --quick skips the decoders' rebuild and the absence checks; no docker daemon skips the rebuild by name, except under CI=true
 #   --brief writes the full output to PATH (default a new temporary file) and prints only the closing lines, or on failure the whole log and its path
 # CARGO_TARGET_DIR is respected; the server absence check builds a default-feature release.
 set -euo pipefail
@@ -141,7 +141,6 @@ run 1 node client/transport/downloader.test.mjs
 run 1 node client/transport/consumer.test.mjs
 run 1 node client/transport/cache.test.mjs
 run 2 node client/decode/av1.test.mjs
-run 1 node client/view-element/fmp4.test.mjs
 run 1 python3 server/dev-server.test.py
 run 1 bash server/scripts/gen_dev_cert_test.sh
 run 1 node client/paint/voi.test.mjs
@@ -157,7 +156,7 @@ run 1 node client/viewer/screen.test.mjs
 run 1 node client/viewer/strip.test.mjs
 run 1 node client/viewer/slider.test.mjs
 run 1 node client/viewer/touch.test.mjs
-run 1 node client/viewer/visit-report.test.mjs
+run 1 node client/viewer/telemetry.test.mjs
 run 1 node client/viewer/viewer-names.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
@@ -254,23 +253,6 @@ else
   skip "optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
 
-step "client: ?play=element on a synthetic 4:2:0 view — the canvas up while paused and down while playing, its labels, no seek onto a slice shown exact, every pause and seek settled, the canvas's picture the video's own, nothing loaded with the switch off (headless Chromium)"
-if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] \
-  && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
-  run 1 cargo build --release --quiet -p series-server -p pack-series
-  run 1 env PYTHON="$PYTHON" NODE_PATH="$(npm root -g)" node lab/element/paths/rules.mjs
-else
-  skip "the element's rules need ingest/tools.sh's build and the browser"
-fi
-
-step "client: ?play=element-url — the ingest's MP4 the bundle's frames bit for bit, served by the web image's nginx in ranges over HTTP/3 under the page's policy, played, whole, each slice sought its own picture (headless Chromium, docker)"
-if [[ $browser -eq 1 && -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" ]] && docker info >/dev/null 2>&1 \
-  && "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
-  run 1 env PYTHON="$PYTHON" NODE_PATH="$(npm root -g)" node lab/element/paths/url.mjs
-else
-  skip "the element's MP4 by URL needs ingest/tools.sh's build, the browser and a docker daemon"
-fi
-
 step "client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" ]]; then
   run 1 cargo test -p native-client --features decode --quiet -- decode:: view::
@@ -309,12 +291,13 @@ else
   skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
 fi
 
-step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's; protocol C's reader"
+step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command and the host's setup; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
-run 1 node lab/element/paths/read.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
 run 1 sh deploy/renew_test.sh
+run 1 sh deploy/deploy_test.sh
+run 1 sh deploy/host-setup_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
 run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
@@ -405,8 +388,8 @@ fi
 
 if [[ $quick -eq 0 ]]; then
   step "client: the decoders rebuilt from their pins are the committed bytes (docker, ~3 min)"
-  if ! command -v docker >/dev/null; then
-    skip "the decoders' rebuild — no docker: the committed builds were checked against their manifests alone"
+  if [[ "${CI:-}" != true ]] && ! docker info >/dev/null 2>&1; then
+    skip "the decoders' rebuild — no docker daemon answers: the committed builds were checked against their manifests alone"
   else
     run 1 bash -c 'out=client/decode/wasm/build/.rebuilt && rm -rf "$out" && OUT="$PWD/$out" bash client/decode/wasm/build/build.sh \
       && diff -r --exclude=.work "$out" '"$built"' && rm -rf "$out" && echo "rebuilt to the committed bytes"'

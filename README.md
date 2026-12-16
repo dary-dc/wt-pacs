@@ -22,7 +22,7 @@ clinical validation, regulatory status, and devices, engines and links not measu
 
 Linux on x86-64 (the server's read path uses io_uring; the pinned `wasm-opt` is x86-64), Rust 1.88 or newer
 with `rustup`, Node 22 (`.nvmrc`), Python 3.11 to 3.13 with pip, and on PATH: git, curl, tar, sha256sum,
-openssl, jq, binutils' `nm` and `strings`, and docker, in which the full gate rebuilds the decoders (`--quick` skips it, and so does its absence, by name).
+openssl, jq, binutils' `nm` and `strings`, and docker, in which the full gate rebuilds the decoders (`--quick` skips it, and so does a missing or silent daemon, by name, except under `CI=true`, where that fails the step).
 The first builds fetch from crates.io, npm and GitHub.
 
 ```bash
@@ -41,8 +41,8 @@ python3 -m venv .venv && .venv/bin/pip install --require-hashes -r ingest/requir
                                                     # numpy, pydicom, xxhash, blake3 (CPython 3.11–3.13): PYTHON=.venv/bin/python
 ```
 
-In a cloud container, where nothing starts the Docker daemon and no `meson` is installed, first start the daemon,
-`(dockerd >/tmp/dockerd.log 2>&1 &)`, wait until `docker info` answers, and `pip install meson==1.9.1`. After a
+In a cloud container, where nothing starts the Docker daemon, the gate skips the decoders' rebuild by name and CI
+runs it; where no `meson` is installed, `pip install meson==1.9.1`. After a
 branch switch, run `ingest/tools.sh` again: the gate does not check `ingest/.build` for staleness, and a decoder
 built from another branch's `ingest/coded-frames/decode.cpp` fails the optimal-quality claims.
 
@@ -184,7 +184,7 @@ python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.jso
 Open `http://127.0.0.1:8765/`. The wheel and the arrow keys step; space or the button runs the cine; a drag moves
 window and level, a shift or right drag pans, ctrl-wheel and `+`/`-` zoom; `r` turns, `h` and `v` flip, `i`
 inverts, `0` resets, `l` on an optimal-quality series shows the frame lossless and back; `?fill=0` asks each frame as it is stepped to instead of filling the series. Its check is
-`client/viewer/check.mjs` ([`client/README.md`](client/README.md) §The viewer, *`?metrics=1`*).
+`client/viewer/check.mjs` ([`client/README.md`](client/README.md) §The viewer, *`?telemetry=1`*).
 
 Both clients and the TCP fallback are [`docs/CLIENTS.md`](docs/CLIENTS.md); the bytes they speak, [`docs/WIRE.md`](docs/WIRE.md).
 
@@ -382,10 +382,11 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
   the page's WASM, with WebCodecs' refusal), its bytes on the wire in KB, its decode time in ms, and the series' Q
   (the encoder's quantizer: higher, more error), G (frames per keyframe) and depth (*depth cut of 12*: 10-bit codes of a
   12-bit series).
-* **The metrics** (`?metrics=1`), for a demo: the window filled ahead of the reader, frames cached, the mean download,
-  decode and paint times, the bandwidth in, and, where the browser counts them (Firefox, not Chrome), the round trip
+* **Telemetry** (`?telemetry=1`), for a demo or a lab run: a live panel of the window filled ahead of the reader, frames cached, the mean download,
+  decode (by kind) and paint times, the bandwidth in, and, where the browser counts them (Firefox, not Chrome), the round trip
   and the loss of the client's sent packets (asks and acknowledgements, not the frames' direction)
-  ([`client/README.md`](client/README.md) §The viewer, *`?metrics=1`*).
+  ([`client/README.md`](client/README.md) §The viewer, *`?telemetry=1`*); with it the visit's report goes to a host that keeps
+  reports, with no question ([`docs/adr/telemetry-in-production.md`](docs/adr/telemetry-in-production.md) §8).
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
   frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does
   not count here); frames per decode route; the codec; the GPU renderer, *(software)* when it is not a GPU; the fill's

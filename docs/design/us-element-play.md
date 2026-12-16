@@ -1,5 +1,9 @@
 # Element playback in the product: how an ultrasound clip would play through the video element
 
+**State: shelved 2026-12-15 by the owner.** Its code left the release in `fda592905` (the clip by URL) and `040f763a1` (the element
+view); the design and its checks below are recorded as they were at `ee46397bf`, where the code stays readable (`git show ee46397bf:<path>`).
+It returns only through the theory analysis of the next approaches.
+
 Built 2026-12-08 behind `?play=element`, off by default (§6); the design was written the same day by the queue row US-ELEMENT-DESIGN, from the view API as it stands on
 `claude/release-v0` at `4c07d34da` (`client/view/`, `client/viewer/viewer.js`, `client/transport/`). Element playback is a
 **candidate** for the ultrasound clip's view, our path the incumbent (the owner, 2026-12-07); this page says how the candidate
@@ -178,11 +182,11 @@ the metadata's `sequenceHeader`, the hex of the series' sequence header OBU. `se
 **measured**); the deploy's does not, until the element wins.
 
 *Moved 2026-12-11 (ELEMENT-LAYOUT-BUILD)*: the three modules were `client/decode/fmp4.js` and `client/view/element*.js` at
-`0110af423`; they are now [`client/view-element/`](../../client/view-element/), beside `client/view/`, with the element's own glue
+`0110af423`; they are now [`client/view-element/`](https://github.com/dary-dc/wt-pacs/tree/ee46397bf5da6f14ea82a85fb7b7a90d02a07516/client/view-element), beside `client/view/`, with the element's own glue
 (the page's `elementOf`, the view worker's `cover`). The dev image carries them and its policy names `media-src blob:`; prod carries
 neither and refuses `?play=element` by name ([`deploy/README.md`](../../deploy/README.md) §Dev and prod images).
 
-**Checked** (headless Chromium, software, a synthetic 160 × 120 ramp of 24 frames at Q 8 G 8, `lab/element/paths/rules.mjs`, in
+**Checked** (headless Chromium, software, a synthetic 160 × 120 ramp of 24 frames at Q 8 G 8, `ee46397bf:lab/element/paths/rules.mjs`, in
 the gate): with the switch off no element module is fetched and no video made; the canvas up while paused and down while playing;
 the playing label alone while the worker paints meanwhile; every pause, the page's or a script's, settled at a frame's middle; a
 script's seek while paused settled on its frame; a slice shown exact drawn again with no seek (E1); the paused canvas within 3
@@ -196,7 +200,7 @@ the video under the opaque canvas presented nothing while playing (**measured**,
 waited on a callback that waited on the canvas. During play the label claims nothing, so the view shown a moment early is E4's
 option A as accepted.
 
-**Protocol C's dry run** (2026-12-08, `lab/element/paths/`, rows `lab/element/paths/rows/dry-2026-12-08.jsonl`, read in
+**Protocol C's dry run** (2026-12-08, `ee46397bf:lab/element/paths/`, rows `ee46397bf:lab/element/paths/rows/dry-2026-12-08.jsonl`, read in
 `dry-2026-12-08-read.tsv`): one round, each arm twice, mirrored, on `uscine_crc1`–`3`, `ustrus_1` and `usb_cine_long` (`usb_cine_long`
 lossy-sourced: timing only). Headless Chromium on a 4-core cloud host, software decoders and SwiftShader, O-hw asking
 `no-preference`, P 16.7 ms; the host never saturated a run (every move seen, every fill complete). It shows the harness reads both
@@ -211,7 +215,7 @@ its `sourceopen` and init segment fell outside measure 1, where the protocol put
 **measured**), inside one P here; the phone's cost is not known. E's back steps at one P are paints of slices the forward steps left
 in the store, not seeks: the review's status file.
 
-**The phone's harness** (2026-12-09, `lab/element/paths/README.md` §The phone): cells P2 and S2 run on the phone's Chrome through
+**The phone's harness** (2026-12-09, `ee46397bf:lab/element/paths/README.md` §The phone): cells P2 and S2 run on the phone's Chrome through
 DevTools, a fresh Chrome a run, the series over the Wi-Fi, the device log naming each row's AV1 decoder. Protocol C's two P2 mutants
 are planted by the harness, never in the product, and the reader must catch each before the cell counts. **Measured** (headless
 Chromium launched and over DevTools, this host, the synthetic ramp, one round a variant): the slow paint cost our loops 2–3 26 points
@@ -220,7 +224,7 @@ read as neither. A function check of the harness: nothing about a phone. Still o
 
 ## 7. The demo's third arm, `?play=element-seek` (2026-12-09)
 
-Built for showing the owner's team the difference between three arms on one clip (`lab/element/paths/README.md` §The demo),
+Built for showing the owner's team the difference between three arms on one clip (`ee46397bf:lab/element/paths/README.md` §The demo),
 not as a candidate of its own: it is `us-element-exact.md` §4's option **D**, "play by seeks", built on the element path. The video
 never plays. `View.play` starts a clock on the page's rendering steps (`ElementPlayer`'s `seeks`): at each step the frame due by
 the clip's rate is sought, unless a seek is still in flight (that frame is then not shown, and the clock does not wait); the
@@ -251,14 +255,14 @@ tables about 4 B a frame plus 4 a key frame; on usb_cine's 64-frame clip (472 94
 against 0.4 kB. "Run a second pass moving the index (moov atom) to the beginning of the file" (**source**, the same, `faststart`)
 is the layout written here directly, since every sample size is known before writing.
 
-**Its frames are the transport file's** (`ingest/coded-frames/mp4.mjs`): each sample is the bundle's AV1 frame without its
+**Its frames are the transport file's** (`ee46397bf:ingest/coded-frames/mp4.mjs`): each sample is the bundle's AV1 frame without its
 temporal delimiters (AV1-ISOBMFF §2.4, as `fmp4.js`'s fragments), one chunk, every G-th frame a sync sample, timed at the page's
 `cineFps` so `frameAt` names the same frame as under `?play=element`. The bundle is read, not rewritten, so the exact path and the
 view's WebTransport path are untouched. `scripts/demo-series.sh` writes `ID.mp4` beside every optimal-quality view the element
 plays (8-bit 4:2:0; exit 3 otherwise, `element.js` `unfit`), `scripts/series-root.sh` serves it as `<id>/clip.mp4`. The writer is
 `fmp4.js`'s, sharing its `moov` with the init segment (byte-equal to before, **measured**).
 
-**Served by the web image's nginx** (`deploy/nginx/element.conf`, only where the image carries `client/view-element/`):
+**Served by the web image's nginx** (`ee46397bf:deploy/nginx/element.conf`, only where the image carries `ee46397bf:client/view-element/`):
 `/series/clip.mp4` (one series) and `/series/<id>/clip.mp4` (several), the page finding it beside its metadata; byte ranges are
 nginx's static serving; `no-cache` as the metadata, so a re-ingested clip is not read stale; `media-src 'self' blob:` (the
 policy's `media-src blob:` alone refused the page's own origin). With TLS, HTTP/3 on UDP 443 beside TCP 443 and an `Alt-Svc`
@@ -275,7 +279,7 @@ rate one stream can reach is about the buffer a round trip (**derived**, H3-ARMS
 **The view worker under it** asks its downloader for nothing (`element.js` `byUrl`): it still dials, for the painter's start and
 the slice painted on a pause; the exact frame keeps its own downloader. The page's progress is the video's buffered range from 0.
 
-**Checked** (`lab/element/paths/url.mjs`; headless Chromium 158, software decode, `rules.mjs`'s synthetic 160 × 120 ramp of 24
+**Checked** (`ee46397bf:lab/element/paths/url.mjs`; headless Chromium 158, software decode, `rules.mjs`'s synthetic 160 × 120 ramp of 24
 frames at Q 8 G 8; nginx 1.29-alpine at the image's digest, the product's template and entrypoint, on loopback): the MP4's 24
 samples equal the bundle's frames bit for bit; the exact series gets no MP4 (exit 3); a range answers 206 with its bytes; the
 clip is fetched over HTTP/3 (nginx's log, with `--origin-to-force-quic-on`; that `Alt-Svc` alone moves a first visit to HTTP/3

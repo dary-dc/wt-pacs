@@ -38,12 +38,12 @@ const honestTcp = createTcpServer((s) => {
 });
 await new Promise((r) => honestTcp.listen(honest.address().port, "127.0.0.1", r));
 
-/** The prod web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
+/** The web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
 function deployPolicy() {
   const origin = readFileSync(path.join(ROOT, "deploy/nginx/entrypoint.sh"), "utf8").match(/^origin\(\) \{.*\}$/m)[0];
   const origins = execFileSync("sh", ["-c", `${origin}; origin "$1"`, "sh", `https://127.0.0.1:${honest.address().port}/`], { encoding: "utf8" });
   const template = readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8");
-  return template.match(/Content-Security-Policy "([^"]*)"/)[1].replace("${WT_ORIGINS}", origins).replace("${MEDIA_SRC}", "");
+  return template.match(/Content-Security-Policy "([^"]*)"/)[1].replace("${WT_ORIGINS}", origins);
 }
 
 /** The image's shape: the page, client/, the metadata and the transport file; lab/ only when `serveLab`, the deploy's policy when `policy`. */
@@ -140,11 +140,11 @@ client = undefined;
 /** The page's own refusals, each by its words, and in their order: the series' name, the view, the data usage preset, the dialling link. */
 const ORDER = [
   [{ view: "page" }, `refused: view "page" — the view worker is the one view`],
-  [{ window: "v0", fill: "0" }, "refused: on-demand and read-ahead — one data usage preset at a time"],
+  [{ window: "v0", fill: "0" }, "refused: on-demand and wider — one data usage preset at a time"],
   [{ port: "4433" }, "refused: a dialling link without n, size, bits, lossy, fp"],
   [{ series: "a b", view: "page" }, `refused: series "a b" — one name of letters, digits, _ and -`],
   [{ view: "page", window: "v0", fill: "0" }, `refused: view "page" — the view worker is the one view`],
-  [{ window: "v0", fill: "0", port: "4433" }, "refused: on-demand and read-ahead — one data usage preset at a time"],
+  [{ window: "v0", fill: "0", port: "4433" }, "refused: on-demand and wider — one data usage preset at a time"],
 ];
 for (const [query, want] of ORDER) {
   const r = await open(query);

@@ -27,7 +27,8 @@ a 64-bit interface ID field (i.e., n + m = 64)", so one link, and in practice on
 `server/src/transport/admission.rs`: a count in all and a count per client key under one lock; a place is taken in
 the accept loop before `Incoming::accept` and before a WebSocket's TLS, and given back when the session's task ends.
 Defaults 1024 and 64, flags `--max-sessions` and `--max-sessions-per-address` ([`../../defaults.md`](../../defaults.md)).
-Both numbers are **guesses**: nothing here measured where a host runs out.
+Both numbers are **guesses**: nothing here measured where a host runs out. *Corrected 2026-12-16 (SERVER-LIMITS)*: the
+defaults are 256 and 16, the owner's quarter of these; every run below set its bounds by flag or ran with 1024 and 64.
 
 ## Results
 
@@ -137,7 +138,7 @@ while they do (the test, loopback). The cost falls only on a crowded server's ne
 
 A dial past the bound is refused before any TLS work, on both carriers, and costs an admitted session nothing this
 cell can see (loopback, one session at a time, one fixture). The numbers 1024 and 64 stay guesses until the stall run
-sizes them. Not merged: for the owner's release.
+sizes them (256 and 16 since 2026-12-16, guesses too). Not merged: for the owner's release.
 
 ## 2026-12-08: a port forward that rewrites the source address
 
@@ -168,7 +169,7 @@ list(nets.keys())[0]`), so each service joins a bridge network.
 With `compose.yml` the WebSocket reaches the server through nginx's tunnel on 443, so the server sees nginx's address
 for every WebSocket reader under any runtime (deploy/README.md §The WebSocket on 443, *One address behind nginx*).
 
-Where every client is one key, the server's bound is 64 sessions for everyone, and from 32 open sessions every new
+Where every client is one key, the server's bound is 16 sessions for everyone (64 until 2026-12-16), and from 8 open sessions every new
 QUIC dial pays a Retry round trip (WIRE.md §How many sessions a server admits).
 
 **Options and their cost.** *Fix in code* (trust a forwarded address): QUIC carries no header naming the client, so
@@ -177,9 +178,38 @@ there is nothing to read under rootlessport; for the WebSocket behind nginx, the
 it, deploy/README.md §Run it), or the experimental pasta forwarder; either a deployer's choice, nothing to build.
 *Document*: one line under §With podman, rootless, naming the effect and both ways out, and that
 `--max-sessions-per-address` set to `--max-sessions` keeps one bound only. *Leave*: a rootless deployer meets a
-64-session server and no log line saying why.
+16-session server and no log line saying why.
 
 **Verdict, with its scope.** Document in V0. No V0 host runs rootless podman on `compose.yml`: the lab host runs
 docker with `compose.host.yml`. The internet deployment's WebSocket readers are one key behind nginx whatever the
 runtime, a limit of its own already documented there. *Not measured*: the rewritten address itself, under any podman
 version.
+
+## 2026-12-16: a closed page's session stays counted to the idle timeout
+
+The question: with the bound at 16 a client address, the release's CI went red on the viewer's phone check
+(`client/viewer/check.mjs --phones`, `fullScreen` waiting for the fill), green at 64. Why, and is a reader refused?
+
+**Measured** (this host, loopback, the gate's 3-frame `grey-16` series, one run each but where noted; the server
+patched locally, not committed, to print each admission and each place given back with its time):
+
+| browser | `--max-sessions-per-address` | sessions open at once from 127.0.0.1, at most | a place given back | `--phones` |
+| --- | --- | --- | --- | --- |
+| Chromium 141.0.7390.37 (playwright 1.56.1, the CI's) | 16 | 16, then the full-screen page's dial refused | about 30 s after it was taken | red, as in CI |
+| the same | 64 | 22 | the same | green |
+| Chrome for Testing 158.0.8127.88 | 16 | 1 | within 0.4 s of the page closing | green, 5 runs of 5 |
+
+Under Chromium 141 a closed page (`context.close()`, or the browser closed) sends nothing the server reads as the
+end of its session, so the server holds it to the QUIC idle timeout (about 30 s here, quinn's default where
+`--max-idle-timeout-ms` is unset; *derived* from the times above, not read from the source). The phone check opens
+16 pages in about 28 s in one browser, every one from 127.0.0.1 (`barOnPhones`: 7 sizes × strip off and on, and two
+pages with the series link), so the next page is past the bound. Chrome 158 ends the session when the page closes.
+
+**Fix.** The check's server is started with `--max-sessions-per-address 64` (`check.mjs`, `host()`): the check is
+one browser opening pages faster than any reader, not a reader. The product's 16 is unchanged. Shown: the check red
+under Chromium 141 with the flag at 16, green at 64 (two runs).
+
+**What it leaves a reader** (*derived*, not run): on a browser that behaves as Chromium 141 does, sixteen pages
+opened from one address within about 30 s, closed or not, refuse the seventeenth until one times out. A reader
+paging through series one tab at a time stays well under it; several readers behind one NAT share it, as
+§2026-12-08 says.

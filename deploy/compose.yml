@@ -25,6 +25,8 @@ services:
       - "${TLS_DIR:-./no-tls}:/supplied:ro,z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
+    # At most SERVER_CPUS of the host's cores, a guess: deploy/README.md §Container settings.
+    cpus: "${SERVER_CPUS:-2}"
     # A QUIC handshake to the server itself; nothing restarts an unhealthy container: deploy/README.md §Health.
     healthcheck: &probe
       test: ["CMD", "series-probe", "--cert-pem", "/certs/serving.pem"]
@@ -53,6 +55,7 @@ services:
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4434:4433/udp"
       - "${PUBLISH_ADDR:-127.0.0.1}:4434:4433/tcp"
+    cpus: "${SERVER_CPUS:-2}"
     healthcheck: *probe
   web:
     image: wt-pacs-web
@@ -74,7 +77,6 @@ services:
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:8765:8765"
       - "${PUBLISH_ADDR:-127.0.0.1}:${TLS_PORT:-443}:443"
-      - "${PUBLISH_ADDR:-127.0.0.1}:${TLS_PORT:-443}:443/udp"
     depends_on:
       server: { condition: service_healthy }
     healthcheck:

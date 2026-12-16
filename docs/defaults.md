@@ -38,8 +38,8 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
 | `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for this release, the link work later (Amendment 2) | owner |
 | `--initial-rtt-ms` | quinn's 333 ms | `tuning.rs:77–78` | `transport-conclusions.md` §3 *The first timeout, at 1 % loss*: "**Not changed**: the right number is the target's round trip, which this rig cannot stand in for" | none |
-| `--max-sessions` | 1024 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold, not measured on one | none |
-| `--max-sessions-per-address` | 64 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: room for the pages of many readers behind one NAT; one page holds one session a series; not measured | none |
+| `--max-sessions` | 256 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the owner's quarter (2026-12-15) of the first guess, 1024, the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold; neither measured on one (*corrected 2026-12-16*: 1024 until then) | none |
+| `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then) | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
@@ -88,6 +88,7 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 | `TLS_PORT`, `TLS_DIR` | 443, `./no-tls` (HTTP on 8765 only) | `compose.yml:70`, `:23` | **harmless**: the page is served over TLS only when the operator supplies a certificate, then on HTTPS's usual port | none |
 | `MEMLOCK` | 64 MiB | `compose.yml:12`, `:40` | `deploy/README.md`: "64 MiB: ~7 500 rings at 8.7 KiB, for this uid"; raising it "Not measured here" | theory |
 | `NOFILE` | 65535 | `compose.yml:13`, `:41` | `deploy/README.md`: "≥ sessions that miss + sockets" | theory |
+| `SERVER_CPUS` | 2 cores for each server container | `compose.yml:29`, `:58` | `deploy/README.md` §Container settings; **guess**: the owner asked for a CPU limit (2026-12-15), the number set per host by its deploy; not measured under load | none |
 | seccomp profile | `seccomp-uring.json` | `compose.yml:10`, `:38` | `deploy/README.md`: "**The owner took it on 2026-10-14**" | measured |
 | healthchecks | 2 s interval, 2 s timeout, 15 retries | `compose.yml:27–31`, `:73–77` | **derived**: the web service waits for the server's (`depends_on: service_healthy`), so 2 s × 15 lets the server about 30 s to write its transport file; **untested** against a slow start | none |
 | image user | uid 10001, non-root | `deploy/Containerfile:54` | `deploy/README.md`: "The server needs no capability (non-root, port 4433)." | theory (a rule) |
@@ -160,11 +161,11 @@ The receiver has no port or AE title: it takes two directories (`ingest/receiver
 | --- | --- | --- | --- | --- |
 | `?view` | removed 2026-12-02: the view worker is the one view; `?view=` anything but `worker` refused by name | `client/viewer/viewer.js:29` | `docs/lines/client.md` §One view; round 2's read, row VIEW-DECISION | measured |
 | `?client` | the transport file's `client`, else `ts` (`wasm` and `ws` allowed; anything else refused) | `client/viewer/head.js:34–35` | the owner, 2026-12-01 (queue of 11-30, Amendment 2): the WebSocket "selectable from the URL for comparison, off by default" | owner |
-| `?preset` | the device's *Data usage* choice, else `window`; `on-demand`, `read-ahead`, `whole-series` allowed, anything else refused; `?fill=0` and `?window=v0` its aliases, two at once refused; a keep part refused under `?delivery=level` | `client/view/presets.js`; `viewer.js` `dialChecked`, `delivered` | the owner, 2026-12-11 (VIEW-DK-BUILD): four presets, the default the window; `?fill` was DEFAULTS-FIND item 8's "an asking pattern of the product", not a lever; read-ahead's swap refused by WINDOW-V0-SWAP's rule, a far jump ×3.51 later on LTE (`client/evidence/ask-model.md` §12.14) | owner |
+| `?preset` | the device's *Data usage* choice, else `nearby`; `on-demand`, `wider`, `whole-series` allowed, anything else refused; `?fill=0` and `?window=v0` its aliases, two at once refused; a keep part refused under `?delivery=level` | `client/view/presets.js`; `viewer.js` `dialChecked`, `delivered` | the owner, 2026-12-11 (VIEW-DK-BUILD): four presets, the default the window (named nearby since 2026-12-16, as read-ahead is wider); `?fill` was DEFAULTS-FIND item 8's "an asking pattern of the product", not a lever; read-ahead's swap refused by WINDOW-V0-SWAP's rule, a far jump ×3.51 later on LTE (`client/evidence/ask-model.md` §12.14) | owner |
 | `?overlay` | off; only `1` turns it on | `viewer.js:147` | the owner, 2026-11-09 (`docs/client/design.md` §Decided): "a developer overlay behind a toggle" | owner |
 | `?series` | absent: the host's one series (`/series/metadata`); `?series=<id>` opens one of several, an id of letters, digits, `_` and `-`, else refused; with several configured, `/` is their list | `client/viewer/head.js:7–11`; `viewer.js:21`; `deploy/nginx/wt-pacs.conf.template:47–51` | the owner, 2026-12-03 (queue of 11-30, Amendment 7): a host of several series opens on its list | owner |
 | `?delivery` | `view` (`exact` and `level` allowed, anything else refused); `level` falls back to `exact` where the frame shrinks by under 2 onto the canvas | `viewer.js:44`, `:68`; `client/viewer/pair.js:41`, `:44–51` | the owner, 2026-12-01 (Amendments 2 and 3): the AV1 view first stays the default until a measurement says otherwise; PREVIEW-RUN times the three | owner |
-| `?metrics` | off; `1` shows the live panel, read every 1 000 ms | `viewer.js:219`, `:222` | the owner, 2026-11-30 (Amendment 1): live metrics for the demo, beside the report; **harmless**: a display | owner |
+| `?telemetry` | off; `1` shows the live panel, read every 1 000 ms, and sends the visit's report with no question, the kept choice untouched (`?metrics` to 2026-12-06) | `viewer.js:392`, `:505` | the owner, 2026-12-04 (Amendment 19): "telemetry is one thing, turned on in one step", the address for automation; the report's contents: `docs/adr/telemetry-in-production.md` §8 | owner |
 | exact re-ask | one re-ask of a lost exact ask, after 1 000 ms | `client/view/controller.js:9` | PR 463 (PR 378's port), the owner's yes of Amendment 1; 1 000 ms **untested** | owner |
 | cache in memory | 256 MiB where OPFS refuses | `client/transport/cache.js:5` | **derived**: the decoded window's 256 MiB (`VIEW_MEMORY`) | none |
 | lab parameters | refused where `lab/` is not served | `client/viewer/head.js:5`, `:11–14` | a rule (`client/README.md` §The viewer), not a value | — |
@@ -205,7 +206,7 @@ phone. The decoder count's phone value waits on cell 1 on a second phone (`docs/
 stays derived until a second phone runs cell 1"); the view was chosen on one phone and one laptop: round 2
 (2026-12-01) picked the view worker for both (`claude/phone-run-2:docs/phone-rows/round-2.md`), the one view by
 decision (built by PR 466). `?fill`: the owner, 2026-12-01, a small series fills whole and a large one uses the
-scroll window, whose v0 is built as the read-ahead preset (`?window=v0`), off by default, its swap refused (`client/evidence/ask-model.md` §12).
+scroll window, whose v0 is built as the wider preset (read-ahead until 2026-12-16; `?window=v0`), off by default, its swap refused (`client/evidence/ask-model.md` §12).
 
 ## What this table finds
 

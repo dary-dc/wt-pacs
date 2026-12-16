@@ -38,13 +38,13 @@ the view worker talks to them (read).
 
 **Today** (read): the downloader hears 12 kinds and says 12.
 
-* in: `link`, `start`, `dial`, `want`, `ask`, `fill`, `cancel`, `ack`, `undelivered`, `check`, `metrics`, `close`
-* out: `started`, `pixel-port`, `frame`, `failed`, `cancelled`, `kept`, `cached`, `uncached`, `metrics`, `resumed`, `recycled`, `closed`
+* in: `link`, `start`, `dial`, `want`, `ask`, `fill`, `cancel`, `ack`, `undelivered`, `check`, `telemetry`, `close`
+* out: `started`, `pixel-port`, `frame`, `failed`, `cancelled`, `kept`, `cached`, `uncached`, `telemetry`, `resumed`, `recycled`, `closed`
 
-The product sends the view's downloader `want`, `ack`, `check`, `metrics`, `close` (and `undelivered` when a port fails), the
+The product sends the view's downloader `want`, `ack`, `check`, `telemetry`, `close` (and `undelivered` when a port fails), the
 exact one `ask`; the page sends both `link`, `start`, `dial`. **No product path sends `fill` or `cancel`**: `view.js` and
 `view-worker.js` pass `fill: undefined` (read). `DownloaderClient`'s methods are `connect`, `requestFrame`, `want`, `fill`,
-`cancel`, `stats`, `metrics`, `check`, `close`; the view worker calls `requestFrame`, `stats`, `metrics`, `close`, its store
+`cancel`, `stats`, `telemetry`, `check`, `close`; the view worker calls `requestFrame`, `stats`, `telemetry`, `close`, its store
 `want`, and the page's triggers `check` (read).
 
 **Options.**
@@ -65,8 +65,8 @@ exact one `ask`; the page sends both `link`, `start`, `dial`. **No product path 
   `connect` never left a Worker behind; the rig now ends its own (mutant killed). Gate whole, green (measured).
 
 **Recommendation: P1 and the own-Worker deletion**, which leave 10 in (`link`, `start`, `dial`, `want`, `ask`, `ack`,
-`undelivered`, `check`, `metrics`, `close`), 11 out, and a consumer of `connect(url, hash, {port, …})`, `requestFrame`,
-`want`, `stats`, `metrics`, `check`, `close`. **Not P2** until an iPhone or Mac says whether the stall exists. The cost:
+`undelivered`, `check`, `telemetry`, `close`), 11 out, and a consumer of `connect(url, hash, {port, …})`, `requestFrame`,
+`want`, `stats`, `telemetry`, `check`, `close`. **Not P2** until an iPhone or Mac says whether the stall exists. The cost:
 the three probe branches start from `claude/release-2026-12-04` and share test files (`downloader.test.mjs`,
 `dispatch-rig.ts`), so adoption is a rebase with conflicts; their reviews' minors (lab rigs naming deleted options,
 `client/README.md` lines on `opts.worker`, a `?tree=` arm booting two workers) are fixed in the same commits;
@@ -78,7 +78,7 @@ minors; `ARCHITECTURE.md` §Messages lists the 10 in and 11 out.
 ## 4 · D2, `View`'s surface
 
 **Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`,
-`setDisplay`, `resize`, `play`, `pause`, `playing`, `metrics`, `strip` and reads `current`. **Lab and tests only**:
+`setDisplay`, `resize`, `play`, `pause`, `playing`, `telemetry`, `strip` and reads `current`. **Lab and tests only**:
 `ledger`, `check`, `cine`, `repaint`, `close`, `valueAt`, `tick`, and the constructor's `lab {watch, settle, check}`, which reach the view
 worker's `ledger`, `check` (it imports the module a URL names), `cine`, `settle`. `close`'s one caller is the lab's harness
 (`lab/viewer/hooks.js`); the product page never closes its view. `View.valueAt`'s one caller is its own failure test
@@ -113,7 +113,7 @@ them fails the gate's behaviour check (`view.check is not a function`) (measured
 mistyped key is copied and ignored, silently. `?opts` is already the lab's alone: the deployed host refuses it (above).
 
 The URL's product switches: `?series`, `?delivery=view|exact|level`, `?fill=0`, `?window=v0` (since 2026-12-11 `?preset=`, the two its aliases, VIEW-DK-BUILD), `?client=ts|ws|wasm`,
-`?strip=1`, `?metrics=1`, `?port` (a dialling link).
+`?strip=1`, `?telemetry=1`, `?port` (a dialling link).
 
 **Options.**
 

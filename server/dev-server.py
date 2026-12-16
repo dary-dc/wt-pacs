@@ -22,10 +22,10 @@ REVALIDATED = {"text/html", "application/json"}
 
 def policy(host: str) -> str:
     """The viewer's policy as deploy/nginx sends it, but connecting anywhere on loopback, where the lab's relays
-    listen, and on the address the page is served from; and playing a worker's media source (`?play=element`, lab only)."""
+    listen, and on the address the page is served from."""
     hosts = " ".join(f"{scheme}://{h}:*" for h in dict.fromkeys(["127.0.0.1", host]) for scheme in ("http", "https", "wss"))
     return (
-        "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; "
+        "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
         f"connect-src 'self' {hosts}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
     )
 
@@ -84,7 +84,7 @@ class Handler(SimpleHTTPRequestHandler):
         if size > 4 * 1024:
             return self.send_error(413)
         body = self.rfile.read(size).decode("utf-8", "replace")
-        if re.fullmatch(r'\{"schema":2,[^\x00-\x1f]*\}', body):
+        if re.fullmatch(r'\{"schema":3,[^\x00-\x1f]*\}', body):
             line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": body})
             with self.visit_lock, self.visit_reports.open("a") as f:
                 f.write(line + "\n")

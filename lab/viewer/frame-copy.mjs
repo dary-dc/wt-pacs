@@ -97,7 +97,7 @@ const optsOf = (arm) => `&opts=${encodeURIComponent(JSON.stringify(arm.opts))}`;
 const newPage = async (browser) => (process.env.CDP ? browser.contexts()[0].newPage() : browser.newPage({ viewport: { width: 1024, height: 768 } }));
 const launch = () => (process.env.CDP ? chromium.connectOverCDP(process.env.CDP) : chromium.launch({ args: ["--js-flags=--expose-gc"] }));
 
-/** The fill, the decodes' mean from `?metrics=1` once it has caught up, then the cine with a dump every SAMPLE_MS. */
+/** The fill, the decodes' mean from `?telemetry=1` once it has caught up, then the cine with a dump every SAMPLE_MS. */
 async function load(arm, series, round, k) {
   await serve(series);
   const browser = await launch();
@@ -107,7 +107,7 @@ async function load(arm, series, round, k) {
   await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["disabled-by-default-memory-infra"], excludedCategories: ["*"], memoryDumpConfig: { triggers: [] } } });
   const page = await newPage(browser);
   const t0 = Date.now();
-  await page.goto(`http://${host}:8765/?load=${k}&metrics=1${optsOf(arm)}`);
+  await page.goto(`http://${host}:8765/?load=${k}&telemetry=1${optsOf(arm)}`);
   await page.waitForFunction(() => /fill \d+ ms|error:/.test(document.getElementById("status")?.textContent ?? ""), null, { timeout: 180000 });
   const status = () => page.evaluate(() => document.getElementById("status").textContent);
   const samples = [];
@@ -119,9 +119,9 @@ async function load(arm, series, round, k) {
   const line = await status();
   // The panel polls once a second: two polls after the fill, nothing decoding, its mean is the fill's.
   await page.waitForTimeout(2200);
-  const metrics = await page.evaluate(() => document.getElementById("metrics").textContent);
+  const telemetry = await page.evaluate(() => document.getElementById("telemetry").textContent);
   const row = { round, load: k, arm: arm.name, opts: arm.opts, series, tree: TREE, fillMs: Number(line.match(/fill (\d+) ms/)?.[1] ?? NaN),
-    decodeMs: Number(metrics.match(/decode (\d+) ms/)?.[1] ?? NaN), routes: line.match(/av1-\w+|htj2k\w*/g) ?? [], error: line.match(/error: (.*)/)?.[1] ?? null, samples };
+    decodeMs: Number(telemetry.match(/decode: (?:view|level|exact) (\d+) ms/)?.[1] ?? NaN), routes: line.match(/av1-\w+|htj2k\w*/g) ?? [], error: line.match(/error: (.*)/)?.[1] ?? null, samples };
   if (!row.error && Number(CINE_S) > 0) {
     await page.evaluate(() => document.getElementById("cine").click());
     const until = Date.now() + 1000 * Number(CINE_S);
