@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-16 13:00 UTC
-heartbeat: 2026-12-16 13:15 UTC
+heartbeat: 2026-12-16 13:19 UTC
 by: dvmY6MZH
-outputs: claude/server-limits-fix 28ac267bc
+outputs: claude/server-limits-fix 28ac267bc, PR 549
 
 ## Resume
 
+2026-12-16 13:19 UTC: 14:05 draft PR 549 open (claude/server-limits-fix 28ac267bc into claude/release-v0); gate --brief running under Chromium 141 (CHROME_PATH from playwright 1.56.1); next: push gate log, ledger.py done
 2026-12-16 13:15 UTC: 13:50 fix be840423d + docs 28ac267bc on claude/server-limits-fix; running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/SERVER-LIMITS-FIX/gate.log; next: draft PR into claude/release-v0
 2026-12-16 13:14 UTC: 13:40 cause shown (Chromium 141 holds closed pages' sessions to the 30 s idle timeout; 16 open from 127.0.0.1 at fullScreen); fix be840423d on claude/server-limits-fix (check's server --max-sessions-per-address 64), mutated; next: admission.md §2026-12-16, line doc, gate --brief, draft PR
 2026-12-16 13:00 UTC: claimed. Next: the brief.
