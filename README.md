@@ -22,7 +22,7 @@ clinical validation, regulatory status, and devices, engines and links not measu
 
 Linux on x86-64 (the server's read path uses io_uring; the pinned `wasm-opt` is x86-64), Rust 1.88 or newer
 with `rustup`, Node 22 (`.nvmrc`), Python 3.11 to 3.13 with pip, and on PATH: git, curl, tar, sha256sum,
-openssl, jq, binutils' `nm` and `strings`, and docker, in which the full gate rebuilds the decoders (`--quick` skips it, and so does its absence, by name).
+openssl, jq, binutils' `nm` and `strings`, and docker, in which the full gate rebuilds the decoders (`--quick` skips it, and so does a missing or silent daemon, by name, except under `CI=true`, where that fails the step).
 The first builds fetch from crates.io, npm and GitHub.
 
 ```bash
@@ -41,8 +41,8 @@ python3 -m venv .venv && .venv/bin/pip install --require-hashes -r ingest/requir
                                                     # numpy, pydicom, xxhash, blake3 (CPython 3.11–3.13): PYTHON=.venv/bin/python
 ```
 
-In a cloud container, where nothing starts the Docker daemon and no `meson` is installed, first start the daemon,
-`(dockerd >/tmp/dockerd.log 2>&1 &)`, wait until `docker info` answers, and `pip install meson==1.9.1`. After a
+In a cloud container, where nothing starts the Docker daemon, the gate skips the decoders' rebuild by name and CI
+runs it; where no `meson` is installed, `pip install meson==1.9.1`. After a
 branch switch, run `ingest/tools.sh` again: the gate does not check `ingest/.build` for staleness, and a decoder
 built from another branch's `ingest/coded-frames/decode.cpp` fails the optimal-quality claims.
 

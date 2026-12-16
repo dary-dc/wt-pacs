@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Before pushing, fail-fast. What it needs: README.md §Prerequisites.
-#   scripts/gate.sh [--quick] [--no-browser] [--brief [--log PATH]]   --quick skips the decoders' rebuild and the absence checks; no docker skips the rebuild by name
+#   scripts/gate.sh [--quick] [--no-browser] [--brief [--log PATH]]   --quick skips the decoders' rebuild and the absence checks; no docker daemon skips the rebuild by name, except under CI=true
 #   --brief writes the full output to PATH (default a new temporary file) and prints only the closing lines, or on failure the whole log and its path
 # CARGO_TARGET_DIR is respected; the server absence check builds a default-feature release.
 set -euo pipefail
@@ -388,8 +388,8 @@ fi
 
 if [[ $quick -eq 0 ]]; then
   step "client: the decoders rebuilt from their pins are the committed bytes (docker, ~3 min)"
-  if ! command -v docker >/dev/null; then
-    skip "the decoders' rebuild — no docker: the committed builds were checked against their manifests alone"
+  if [[ "${CI:-}" != true ]] && ! docker info >/dev/null 2>&1; then
+    skip "the decoders' rebuild — no docker daemon answers: the committed builds were checked against their manifests alone"
   else
     run 1 bash -c 'out=client/decode/wasm/build/.rebuilt && rm -rf "$out" && OUT="$PWD/$out" bash client/decode/wasm/build/build.sh \
       && diff -r --exclude=.work "$out" '"$built"' && rm -rf "$out" && echo "rebuilt to the committed bytes"'

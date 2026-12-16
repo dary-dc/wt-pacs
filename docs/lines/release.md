@@ -54,6 +54,11 @@ Cause shown: under CI's Chromium 141 a closed page's session stays counted to th
 pages from 127.0.0.1 fill the bound of 16; the check's own server now admits 64 an address, the product's 16 unchanged
 ([admission](../transport/evidence/admission.md) §2026-12-16).
 
+**The gate without a docker daemon, 2026-12-16 (GATE-NO-DAEMON, `claude/gate-no-daemon`, under review).** A container with
+docker installed and no daemon answering skips the decoders' rebuild by name, as one without docker does; under `CI=true` it
+fails that step instead, so CI keeps the rebuild. Checked in a cloud container with no daemon: the full gate green with the
+step skipped by name; the step alone fails under `CI=true`; each guard removed, its case turns (`docs/queue/GATE-NO-DAEMON.md`).
+
 **The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
 gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
 
