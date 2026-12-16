@@ -203,7 +203,8 @@ Zenodo API refused this host with a 403). All twelve are **CC BY 4.0**, which al
 "identification of the creator(s)", a "URI or hyperlink to the Licensed Material", that we "indicate if You modified the
 Licensed Material", and the licence's URI; "it may be reasonable to satisfy the conditions by providing a URI or
 hyperlink to a resource that includes the required information" (CC BY 4.0 legal code §3(a)). This section is that
-resource: the list page links here.
+resource: the list page and the viewer page link here, on `claude/release-v0`, the branch the demo deploys
+from, so the credit resolves before the release reaches `main`; the two links move to `main` with the release.
 
 **What we changed.** Every set is re-encoded: the exact series as HTJ2K, without loss; the level series and the AV1 views
 with loss ([`FIXTURES.md`](FIXTURES.md) §AV1 data). `usb_cine` and `usb_cine_rgb` keep the first 64 frames of their clip;
