@@ -153,6 +153,7 @@ def test_empty_heartbeat_counts_from_since():
         try:
             r = o.host(o.a, "hold", "ROW-A", check=False)
             assert (r.returncode == 0) == taken and held_by(o) == ("ROW-A" if taken else "OTHER"), (since, r.stderr)
+            assert taken or "refused: held by OTHER" in r.stderr, r.stderr
         finally:
             o.close()
 

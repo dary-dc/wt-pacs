@@ -60,6 +60,12 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-16 (CMDS-FIX)
+
+LEDGER-CMDS-REVIEW's F1 and F2 and HOST-CMD-REVIEW's M1 and M2 fixed on `claude/host-cmd` (PR 535): `take` refuses a
+blocked row, a hold with an empty heartbeat counts from its `since`, and three missing tests added, each mutated:
+`docs/queue/CMDS-FIX/README.md`. For its review (CMDS-FIX-REVIEW); still not in the worker's procedure.
+
 ## Resume 2026-12-16 (HOST-CMD)
 
 `docs/queue/host.py` (`hold`, `free`, `run`, `wait`) is on `claude/host-cmd`, built on `claude/ledger-cmds`, draft PR into

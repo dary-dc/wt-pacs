@@ -15,7 +15,9 @@ PY
   if HOST_PY="$T/host.py" timeout 600 python3 -I "$Q/host_test.py" >/dev/null 2>&1; then echo "SURVIVED $1"; else echo "killed   $1"; fi
 }
 mutate fresh-hold-check 'if h is not None and not stale:' 'if False:'
-mutate stale-threshold '>= STALE_SECONDS)' '>= STALE_SECONDS * 10**6)'
+mutate stale-threshold '>= STALE_SECONDS
+' '>= STALE_SECONDS * 10**6
+'
 mutate stale-noted 'taken = f"from {h}' 'taken = None and f"from {h}'
 mutate free-holder-check 'if holder(f) != row:
         raise Refused' 'if False:

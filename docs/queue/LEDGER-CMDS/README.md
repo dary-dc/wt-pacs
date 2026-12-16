@@ -7,7 +7,7 @@ Brief: `docs/queue-usage-2026-12-16.md` §LEDGER-CMDS; design `docs/design/worke
 
 | command | writes (one commit on `claude/work-ledger`, pushed) | refuses |
 | --- | --- | --- |
-| `take [ROW] [--fable]` | `docs/queue/<ROW>.md`: a new header (`state`, `started`, `heartbeat`, `by`, `outputs: (none yet)`, `## Resume`, `## Result`), or for a stalled or blocked row: `state`, `heartbeat`, `by` and a line on top of the Resume, `started`, `outputs` and the old Resume kept. Prints the row's table line, its brief, and for a resume the old Resume and the output branch's tip | a row running, done, or in any other written state; with no ROW, rows `due.py` does not list as `none` or `stalled`, Fable rows unless `--fable` (and only those with it), a review of a row whose `by:` is this session |
+| `take [ROW] [--fable]` | `docs/queue/<ROW>.md`: a new header (`state`, `started`, `heartbeat`, `by`, `outputs: (none yet)`, `## Resume`, `## Result`), or for a stalled row: `state`, `heartbeat`, `by` and a line on top of the Resume, `started`, `outputs` and the old Resume kept. Prints the row's table line, its brief, and for a resume the old Resume and the output branch's tip | a row running, done, blocked, or in any other written state; with no ROW, rows `due.py` does not list as `none` or `stalled`, Fable rows unless `--fable` (and only those with it), a review of a row whose `by:` is this session |
 | `beat ROW ["line"] [--outputs T]` | `heartbeat`, the line on top of the Resume, `outputs` | a row not started, or held by another `by:` |
 | `done ROW --state done\|blocked --result F [--outputs T]` | `state`, `heartbeat`, `outputs`, the Result section, and one `DONE.log` line `<UTC> ROW state` in the same commit | the same as `beat`; a result over 15 lines. Run again on a row already in that state: writes nothing |
 
@@ -48,7 +48,7 @@ definition differs and is not restated there). 68 more commits rewrite `by:` und
 | --- | --- | --- | --- |
 | new | 631 | claims, 631 of 631 | `state` 631/631. Header: 9 real files lacked a field (hand-made by the coordinator); take writes all five. `## Resume` missing in 7 real. `## Result` written at claim time by 204 real, 427 added it later; take writes it (the schema, N6's table). `outputs`: 107 wrote "(none yet)"; **524 wrote a planned output in free text**, which take cannot know: it writes "(none yet)" and the session sets it with `beat --outputs` |
 | stalled resume | 10 | claims, 10 of 10 | `started`, `outputs` and the old Resume kept: 10 of 10 as the real resume did |
-| blocked, re-taken | 3 | claims, 3 of 3 | the same, 3 of 3 |
+| blocked, re-taken | 3 | refuses, 3 of 3 | not worker claims: the coordinator's re-queues (`c7a9635d7`, `fcf321547`, `bdf599b9e`), each later taken as a stalled resume (LEDGER-CMDS-REVIEW F1; refused since CMDS-FIX) |
 | **duplicate** | **4** | **refuses, 4 of 4** | a second session overwrote a running claim (12-06 12:29 EXACT-SWAP-DESIGN-FIX-2-REVIEW, 12-06 15:23 SURVIVAL-KIT-REVIEW, 12-07 00:11 DBT-HW-TRY-REVIEW, 12-07 16:17 NET-CLIENT-ACTIONS); each repaired by hand in a later commit (4 repairs, not counted as claims) |
 | other written state | 1 | refuses | TCP-IDLE-CHECK 12-11 19:04, from `state: rule committed, nothing run` |
 

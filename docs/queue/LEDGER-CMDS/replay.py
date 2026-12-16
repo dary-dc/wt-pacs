@@ -73,14 +73,15 @@ for h, parent, when, row, before, old, new in claims:
         tally[(kind, "not a claim: a repair", True)] += 1
         lines.append(f"{h[:9]} {when:%m-%d %H:%M} {row:32} {kind:8} repair of an overwritten claim")
         continue
+    refuse = kind in ("duplicate", "blocked")
     checks = {
-        "refused" if kind == "duplicate" else "takeable": (before in ("none", "stalled", "blocked")) != (kind == "duplicate"),
+        "refused" if refuse else "takeable": (before in ("none", "stalled")) != refuse,
         "state": real_f.get("state", "").split()[:1] == ["started"] == mine_f["state"].split()[:1],
         "fields": not [k for k in ledger.HEADER if k not in real_f],
         "resume-heading": "\n## Resume" in "\n" + new,
         "result-heading": "\n## Result" in "\n" + new,
     }
-    if kind == "duplicate":
+    if refuse:
         checks = {k: checks[k] for k in ("refused", "state")}
     elif kind != "new":
         checks["started-kept"] = real_f.get("started") == mine_f.get("started")

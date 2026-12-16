@@ -1,12 +1,6 @@
 rev da543e44f since 2026-12-06 00:00 +0000; 3012 commits; 517 subjects 'ROW: claim…'; 653 claims by state change; 68 by: rewritten under a running claim (not claims); 197 commits adding DONE.log lines
-claim blocked  fields             pass 3
-claim blocked  outputs-kept       pass 3
-claim blocked  result-heading     pass 3
-claim blocked  resume-heading     pass 3
-claim blocked  resume-kept        pass 3
-claim blocked  started-kept       pass 3
+claim blocked  refused            pass 3
 claim blocked  state              pass 3
-claim blocked  takeable           pass 3
 claim duplicate refused            pass 4
 claim duplicate state              pass 4
 claim new      fields             FAIL 9
