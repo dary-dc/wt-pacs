@@ -80,9 +80,15 @@ def test_start_load_read_once_and_after_compact():
 
 
 def test_start_load_as_usage_computes_it():
-    """The status line's start load is usage.py's, on the hand-built transcript and both recorded ones."""
+    """The status line's start load is usage.py's: hand-built transcripts (one opening with a subagent's and a synthetic request) and both recorded ones."""
     with tempfile.TemporaryDirectory() as d:
-        paths = [usage_test.build(d)] + [os.path.join(HERE, "usage_fixture", f) for f in ("interactive.jsonl", "print.jsonl")]
+        side_first = os.path.join(d, "side-first.jsonl")
+        with open(side_first, "w") as f:
+            for e in (usage_test.entry("2026-12-14T09:59:00Z", "S", 5, w5m=7000, side=True),
+                      usage_test.entry("2026-12-14T09:59:30Z", "Y", 5, inp=9, model="<synthetic>"),
+                      usage_test.entry("2026-12-14T10:00:00Z", "A", 5, w1h=30000, inp=4)):
+                f.write(json.dumps(e) + "\n")
+        paths = [usage_test.build(d), side_first] + [os.path.join(HERE, "usage_fixture", f) for f in ("interactive.jsonl", "print.jsonl")]
         for p in paths:
             want = usage.summarize([p])["start_load"]
             assert want and statusline_usage.start_load(p) == want, (p, want, statusline_usage.start_load(p))
