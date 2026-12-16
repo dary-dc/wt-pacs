@@ -4,7 +4,7 @@ heartbeat: 2026-12-16 02:38 UTC
 by: Zy2NVeSB
 outputs: claude/host-cmd 1b91d9d73; draft PR 535 into claude/work-ledger (not merged); docs/queue/host.py, host_test.py, docs/queue/HOST-CMD/
 ## Resume
-2026-12-16 02:38 UTC: done; PR 535. (The previous line's time, 02:47, was typed by hand and wrong: it was written about 02:28.) host.py pushed (7cb4e3498); host_test.py 10 tests pass locally (14 s); mutants running (docs/queue/HOST-CMD/mutants.sh, 9 of 14 killed so far). Next: push tests+mutants, README, line doc, draft PR into claude/work-ledger, done.
+2026-12-16 02:38 UTC: done; PR 535. (The previous line's time, 02:47, was typed by hand and wrong: it was written at 02:23, by the commit.) host.py pushed (7cb4e3498); host_test.py 10 tests pass locally (14 s); mutants running (docs/queue/HOST-CMD/mutants.sh, 9 of 14 killed so far). Next: push tests+mutants, README, line doc, draft PR into claude/work-ledger, done.
 Claimed. Next: read worker-usage.md §10 N6, ledger.py, queue-2026-12-09.md §The host is one at a time; build docs/queue/host.py and its tests.
 
 ## Result
