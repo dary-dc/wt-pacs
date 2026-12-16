@@ -10,7 +10,7 @@ DEST="$(mkdir -p "$1" && cd "$1" && pwd)"
 cd "$(dirname "$0")/.."
 # paint/reference.js loads on a view's `valueAt`; the viewer check's modules are lab/'s, which only a dev image serves.
 FILES=(
-  client/viewer/index.html client/viewer/head.js client/viewer/viewer.js client/viewer/fullscreen.js client/viewer/pair.js client/viewer/dial-link.js client/viewer/screen.js client/viewer/slider.js client/viewer/touch.js client/viewer/strip.js client/viewer/visit-report.js client/viewer/list.html client/viewer/list.js
+  client/viewer/index.html client/viewer/head.js client/viewer/viewer.js client/viewer/fullscreen.js client/viewer/pair.js client/viewer/dial-link.js client/viewer/screen.js client/viewer/slider.js client/viewer/touch.js client/viewer/strip.js client/viewer/telemetry.js client/viewer/list.html client/viewer/list.js
   client/transport/cache.js client/transport/consumer.js client/transport/downloader.js client/transport/wasm/session-adapter.js
   client/decode/*.js client/decode/wasm/build/manifest.sha256 client/decode/wasm/built
   client/paint/painter.js client/paint/paint-worker.js client/paint/settle.js client/paint/voi.js client/paint/reference.js

@@ -16,7 +16,7 @@ corrected 2026-12-06 against the code at `claude/release-2026-12-04` `abc59e2c7`
 [`client/view/view.js`](../../client/view/view.js) `View`: `show(i)` (the scroll: show frame *i*), `exact()` (the
 current slice from the exact series, from then on: there is no way back to the view, the owner's rule of 2026-12-03),
 `setDisplay(d)` (window and level, invert, pose), `resize`, `repaint`, `valueAt(x, y)` (a pixel's stored value),
-`play(fps)` and `pause()` (cine), and `metrics()` and `strip()` (the live numbers and the strip, `?metrics=1` and
+`play(fps)` and `pause()` (cine), and `telemetry()` and `strip()` (the live numbers and the strip, `?telemetry=1` and
 `?strip=1`). To start it: `View.boot()` (the view worker's script loads while the page fetches the metadata),
 `new View(booted, canvas, …)`, `connect(…)` (the page starts the downloader and dials, the first want riding the
 start), and `connectExact(…)` for a pair's exact series; `close()` ends it. It answers with events: `renderer`,
@@ -25,7 +25,7 @@ frame | series | worker}`. A lab's own calls, none in the product: `ledger`, `ch
 Nothing else of the client is the app's: not the transport, the decoders, the window or the cache.
 
 **The mechanism.** `View` keeps only the index last asked for and posts each intent to the view worker (§2); the
-calls that answer (`repaint`, `valueAt`, `metrics`, `strip`) are replies matched by id. Everything below it may change
+calls that answer (`repaint`, `valueAt`, `telemetry`, `strip`) are replies matched by id. Everything below it may change
 without the app noticing, which is why §2–§4 could be built in this release without touching it.
 
 ```mermaid
