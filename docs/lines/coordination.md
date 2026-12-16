@@ -11,7 +11,7 @@ The workers read these in order, each until its closing time, and take the first
 2. `docs/queue-2026-12-05.md`, closes 2026-12-09 23:59 UTC; its rows are due from 2026-12-05 00:00, after Amendment 21's and before Amendment 5's.
 3. `docs/queue-2026-12-09.md`, closes 2026-12-13 23:59 UTC (extended 12-11 03:45 for the night's rows): transport on the lab host to Friday, one measuring row on the host at a time (its §The host is one at a time).
 4. `docs/queue-client-2026-12-09.md`, closes 2026-12-13 23:59 UTC (extended 12-11 03:45): the client's two APIs from the owner's reading (goal 2); nothing on the lab host.
-5. `docs/queue-usage-2026-12-16.md`, closes 2026-12-21 23:59 UTC: worker usage (`docs/design/worker-usage.md` §10 on `claude/worker-usage`), the owner's order; nothing on the lab host.
+5. `docs/queue-usage-2026-12-16.md`, closes 2026-12-21 23:59 UTC: worker usage (`docs/design/worker-usage.md` §10 on `claude/worker-usage`), the owner's order; nothing on the lab host. START-WORKER done 12-16: draft PR 532, live checks wait on the owner (`docs/worker-start.md` §Owner on `claude/start-worker`).
 
 A new queue file is added here, not to the workers' prompts.
 
