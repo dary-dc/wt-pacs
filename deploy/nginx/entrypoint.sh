@@ -1,5 +1,5 @@
 #!/bin/sh
-# Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET, MEDIA_SRC and ELEMENT, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
+# Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}" "${WS_UPSTREAM:=}"
 # The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
@@ -30,15 +30,6 @@ if [ -n "$WS_UPSTREAM" ]; then
   export WS_UPSTREAM
   WEBSOCKET=$(envsubst '${WS_UPSTREAM}' < /etc/nginx/templates/websocket.conf)
 fi
-# An image carrying the element view lets its video play the view worker's media source and the series' MP4, served over
-# HTTP/3 beside TLS: deploy/README.md §Dev and prod images. The stream buffer bounds a response's rate and an abort's waste:
-# docs/design/us-element-play.md §8.
-MEDIA_SRC="" ELEMENT=""
-if [ -d /srv/wt-pacs/client/view-element ]; then
-  MEDIA_SRC="media-src 'self' blob:; "
-  ELEMENT=$(envsubst '${SERIES}' < /etc/nginx/templates/element.conf)
-  [ -z "$TLS_LISTEN" ] || TLS_LISTEN="$TLS_LISTEN listen 443 quic reuseport; http3_stream_buffer_size 1m; add_header Alt-Svc 'h3=\":443\"; ma=86400' always;"
-fi
-export SERIES EXACT_SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET MEDIA_SRC ELEMENT
-envsubst '${SERIES} ${EXACT_SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET} ${MEDIA_SRC} ${ELEMENT}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
+export SERIES EXACT_SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET
+envsubst '${SERIES} ${EXACT_SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'

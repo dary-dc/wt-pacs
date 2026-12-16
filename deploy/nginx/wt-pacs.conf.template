@@ -1,12 +1,11 @@
 # The static host for the viewer, answering as server/dev-server.py does in development: deploy/README.md.
-# SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT, WEBSOCKET, MEDIA_SRC and ELEMENT are substituted at container start.
+# SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
 
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache;
 # nginx's ETag and Last-Modified make each revalidation a 304.
 map $sent_http_content_type $revalidate {
     ~^text/html         no-cache;
     ~^application/json  no-cache;
-    ~^video/mp4         no-cache;
     default             "";
 }
 
@@ -49,7 +48,7 @@ server {
     add_header Cache-Control                $revalidate   always;
     add_header Strict-Transport-Security    $hsts         always;
     # Scripts from this origin alone, connections to it and the transport; eval for the decoders' glue (wasm-glue.js).
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; ${MEDIA_SRC}connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" always;
 
     # mime.types says application/javascript for .js and has no .mjs; dev-server.py says text/javascript.
     include      /etc/nginx/mime.types;
@@ -108,6 +107,5 @@ server {
     }
 ${VISIT_REPORT}
 ${WEBSOCKET}
-${ELEMENT}
     location / { return 404; }
 }
