@@ -9,6 +9,7 @@ Each writes `claude/work-ledger` without touching the work tree: one commit on t
 new tip when the push is rejected. Times come from the clock, `by:` from the session's id.
 """
 import argparse, os, re, subprocess, sys, tempfile
+from collections import namedtuple
 from datetime import datetime, timezone
 
 BRANCH = "claude/work-ledger"
@@ -19,6 +20,7 @@ STAMP = r"(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)"
 IDENTITY = {"GIT_AUTHOR_NAME": "dary-dc", "GIT_AUTHOR_EMAIL": "crespoydelgado@gmail.com",
             "GIT_COMMITTER_NAME": "dary-dc", "GIT_COMMITTER_EMAIL": "crespoydelgado@gmail.com"}  # CLAUDE.md §Agents
 HEADER = ("state", "started", "heartbeat", "by", "outputs")
+Blob = namedtuple("Blob", "sha")  # a file copied by its object name, byte for byte
 
 
 class Lost(Exception):
@@ -137,9 +139,9 @@ def with_line(log, line):
     return log + ("" if log.endswith("\n") or not log else "\n") + line
 
 
-def fetch():
-    git("fetch", "-q", "origin", f"+refs/heads/{BRANCH}:refs/remotes/{REF}")
-    return git("rev-parse", REF).stdout.strip()
+def fetch(branch=BRANCH):
+    git("fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+    return git("rev-parse", f"origin/{branch}").stdout.strip()
 
 
 def commit(base, files, message):
@@ -147,22 +149,22 @@ def commit(base, files, message):
         env = dict(os.environ, GIT_INDEX_FILE=os.path.join(d, "index"), **IDENTITY)
         git("read-tree", base, env=env)
         for path, content in files.items():
-            blob = git("hash-object", "-w", "--stdin", stdin=content).stdout.strip()
+            blob = content.sha if isinstance(content, Blob) else git("hash-object", "-w", "--stdin", stdin=content).stdout.strip()
             git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
         tree = git("write-tree", env=env).stdout.strip()
         return git("commit-tree", tree, "-p", base, "-m", message, env=env).stdout.strip()
 
 
-def publish(build, message):
+def publish(build, message, branch=BRANCH):
     """Commit build(tip)'s files on the fetched tip and push; a rejected push fetches and builds again."""
     for _ in range(TRIES):
-        base = fetch()
+        base = fetch(branch)
         files = build(base)
         if files is None:
             return None
         c = commit(base, files, message)
-        if git("push", "-q", "origin", f"{c}:refs/heads/{BRANCH}", check=False).returncode == 0:
-            git("update-ref", f"refs/remotes/{REF}", c)
+        if git("push", "-q", "origin", f"{c}:refs/heads/{branch}", check=False).returncode == 0:
+            git("update-ref", f"refs/remotes/origin/{branch}", c)
             return c
     sys.exit(f"push rejected {TRIES} times; nothing written")
 
