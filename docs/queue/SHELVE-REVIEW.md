@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-16 03:10 UTC
-heartbeat: 2026-12-16 03:45 UTC
+heartbeat: 2026-12-16 03:59 UTC
 by: wHcFgW2Z
 outputs: (pending) blind review of PR 536 (claude/element-shelve)
 ## Resume
+2026-12-16 03:59 UTC: gate passed every step up to the decoders' rebuild, which needed a docker daemon (started); full gate re-running on e67356f1a.
 2026-12-16 03:45 UTC: gate stopped at ingest/coded-frames/merge_test.py (no xxhash: host setup). CI's setup reproduced (lab/av1/requirements.txt, apt coders, ingest/tools.sh, npm ci); full gate re-running on e67356f1a.
 2026-12-16 03:37 UTC: decoder vendor and xxh3 reference fetched (client/decode/wasm/fetch_*.sh); full gate running on e67356f1a.
 2026-12-16 03:25 UTC: first gate run stopped at prerequisites (no WASM package); wasm-pack 0.15.0 installed and client/transport/wasm/build.sh run. Gate re-running on e67356f1a.
