@@ -1,0 +1,8 @@
+killed   lost-race-check
+killed   takeable-check
+killed   move-once
+killed   own-claim-check
+killed   done-twice-check
+killed   stall-threshold
+killed   rebuild-on-reject
+killed   fable-check

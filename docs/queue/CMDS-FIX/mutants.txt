@@ -1,0 +1,11 @@
+killed   ledger f1-blocked-taken
+killed   ledger stale-log-on-rebuild
+SURVIVED ledger stale-due-on-move
+killed   host m1-heartbeat-only
+killed   host m1-unreadable-taken
+killed   host m1-unreadable-crash
+killed   host job-unique
+killed   host wait-needs-job
+SURVIVED host answered-needs-status
+SURVIVED host crashed-summary
+SURVIVED host scrubbed-summary
