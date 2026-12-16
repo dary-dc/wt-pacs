@@ -1,0 +1,11 @@
+KILLED every slice viewable never stamped
+KILLED an exact frame on request not counted exact
+KILLED a level picture counted exact
+KILLED a level picture's decode timed as an exact frame's
+KILLED an exact frame on request not timed
+KILLED any value of the address turns it on
+KILLED every slice viewable read from the exact one
+KILLED the fill's frames dropped
+KILLED who turned it on dropped
+KILLED the panel shows a kind never decoded
+KILLED the address not carried by the list's links

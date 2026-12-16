@@ -86,14 +86,14 @@ class DevServer(unittest.TestCase):
         try:
             self.assertEqual(self.get("/visit-report")[0], 204)
             self.assertFalse(kept.exists())
-            report = b'{"schema":2,"a":"\\"}\\n{\\"b\\":1}"}'
+            report = b'{"schema":3,"a":"\\"}\\n{\\"b\\":1}"}'
             self.assertEqual(self.post("/visit-report", report, origin=self.base), 204)
-            self.assertEqual(self.post("/visit-report", b'{"schema":2,"a":"' + b"x" * 4096 + b'"}'), 413)
+            self.assertEqual(self.post("/visit-report", b'{"schema":3,"a":"' + b"x" * 4096 + b'"}'), 413)
             self.assertEqual(self.post("/visit-report", report, origin="https://elsewhere.example"), 403)
-            self.assertEqual(self.post("/visit-report", b'{"schema":2,"a":"\x01"}'), 204)
+            self.assertEqual(self.post("/visit-report", b'{"schema":3,"a":"\x01"}'), 204)
             self.assertEqual(self.post("/visit-report", b"{}"), 204)
             self.assertEqual(self.post("/elsewhere", report), 404)
-            self.assertEqual(self.post("/visit-report", b'{"schema":2}'), 204)
+            self.assertEqual(self.post("/visit-report", b'{"schema":3}'), 204)
             lines = kept.read_text().splitlines()
             self.assertEqual(len(lines), 1)
             line = dev_server.json.loads(lines[0])
@@ -102,15 +102,15 @@ class DevServer(unittest.TestCase):
         finally:
             dev_server.Handler.visit_reports = None
 
-    def test_visit_reports_of_schema_2_kept_and_no_other(self):
-        """The page's schema lands and no other does, schema 1 included: a reload ends an older page here, unlike the deploy's filter."""
+    def test_visit_reports_of_schema_3_kept_and_no_other(self):
+        """The page's schema lands and no other does, schemas 1 and 2 included: a reload ends an older page here, unlike the deploy's filter."""
         kept = Path(self.tmp.name) / "schemas.log"
         dev_server.Handler.visit_reports = kept
         try:
-            for schema in (1, 2, 3, 12, 0):
+            for schema in (1, 2, 3, 4, 13, 0):
                 self.assertEqual(self.post("/visit-report", b'{"schema":%d,"a":1}' % schema), 204)
             reports = [dev_server.json.loads(line)["report"] for line in kept.read_text().splitlines()]
-            self.assertEqual(reports, ['{"schema":2,"a":1}'])
+            self.assertEqual(reports, ['{"schema":3,"a":1}'])
         finally:
             dev_server.Handler.visit_reports = None
 
@@ -152,7 +152,7 @@ class DevServer(unittest.TestCase):
 
     def test_a_host_of_one_series_opens_it(self):
         """Without --series-dir `/` is the viewer, whatever the query."""
-        for path in ["/", "/?metrics=1"]:
+        for path in ["/", "/?telemetry=1"]:
             with self.subTest(path=path):
                 self.assertEqual(self.get(path)[2], b"<p>viewer")
 

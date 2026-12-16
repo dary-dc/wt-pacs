@@ -197,7 +197,8 @@ corrected version on 2026-12-01, with new series identifiers, and the archive no
 
 The twelve sets [`../scripts/demo-series.sh`](../scripts/demo-series.sh) builds, which the deploy serves
 ([`../deploy/README.md`](../deploy/README.md) §Several series), with their licence and the credit each asks for. Read
-2026-12-16: the IDC sets with `idc-index` 0.13.7 (IDC data release v25), the licence from its `collections_index`, the
+2026-12-16: the IDC sets with `idc-index` 0.13.7 (IDC data release v25), the licence from its series index's
+`license_short_name` (an earlier line here named `collections_index`, which has no licence column in 0.13.7), the
 citation from its `citations_from_selection` (APA, as IDC returns it); the Zenodo set from its DataCite record (the
 Zenodo API refused this host with a 403). All twelve are **CC BY 4.0**, which allows a public demo and asks for credit:
 "identification of the creator(s)", a "URI or hyperlink to the Licensed Material", that we "indicate if You modified the

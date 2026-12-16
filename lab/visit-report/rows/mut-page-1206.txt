@@ -1,0 +1,5 @@
+KILLED the address asks all the same: FAIL: ?telemetry=1: no question, the panel shown, the toggle on 
+KILLED no send at the fill: FAIL: sent once as the fill ended, the page still visible: 0 lines FAIL: the fill's report has the delivery's times: fill undefined ms, every slice viewable undefined ms, exact undefined ms 
+KILLED the address keeps a choice: FAIL: the address kept no choice: the next visit without it asks 
+KILLED the address shows no panel: FAIL: ?telemetry=1: no question, the panel shown, the toggle on 
+done

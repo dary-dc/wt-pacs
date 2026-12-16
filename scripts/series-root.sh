@@ -1,7 +1,6 @@
 #!/bin/sh
 # Every series of STUDIES under one `series-server --root OUT/root`, and the files a static host serves for each:
-# OUT/<id>/metadata.json, OUT/<id>/dev-transport.json naming the series' own URL, OUT/<id>/clip.mp4 where STUDIES holds
-# <id>.mp4, and OUT/index.json listing the ids.
+# OUT/<id>/metadata.json, OUT/<id>/dev-transport.json naming the series' own URL, and OUT/index.json listing the ids.
 # client/README.md §The viewer, *Several series*
 #   scripts/series-root.sh STUDIES OUT WT_URL CERT_SHA256 [CLIENT] [WS_URL]    STUDIES holds <id>.sbnd and <id>.metadata.json
 set -eu
@@ -22,7 +21,6 @@ for sbnd in "$STUDIES"/*.sbnd; do
   ln -sfn "$(cd "$STUDIES" && pwd)/$id.sbnd" "$OUT/root/id/$coded.sbnd"
   mkdir -p "$OUT/$id"
   cp "$STUDIES/$id.metadata.json" "$OUT/$id/metadata.json"
-  if [ -f "$STUDIES/$id.mp4" ]; then cp "$STUDIES/$id.mp4" "$OUT/$id/clip.mp4"; else rm -f "$OUT/$id/clip.mp4"; fi
   ws=""; [ -z "$WS_URL" ] || ws=$(printf ', "ws_url": "%s/id/%s"' "${WS_URL%/}" "$coded")
   printf '{"wt_url": "%s/id/%s"%s, "cert_sha256": "%s", "client": "%s"}\n' "$WT_URL" "$coded" "$ws" "$HASH" "$CLIENT" >"$OUT/$id/.dev-transport.json"
   mv -f "$OUT/$id/.dev-transport.json" "$OUT/$id/dev-transport.json"

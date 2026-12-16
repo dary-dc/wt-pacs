@@ -43,6 +43,18 @@ Nothing of the client's is being built at `600b96832`. The branches the earlier 
 `claude/release-v0` wait for the owner: the two APIs' candidates and probes (§Waits for the owner), the open drafts of
 §PRs whose branch is outside the release, and `claude/device-round-3`, `claude/phone-run` (the device round).
 
+* **Telemetry, one thing in one step** (2026-12-16, TELEMETRY-V0-3, `claude/telemetry-v0-3` from `claude/release-v0` `71550b59b`):
+  the reviewed `claude/telemetry-one-step-v0-2` (`51bfb03ff`, TELEMETRY-ONE-STEP-REBASE-REVIEW, no blocker) merged in.
+  `?telemetry=1` shows the panel and sends the report with no question; without it a person's *Send* sends, kept. One poll a
+  second feeds both; one more send as the fill ends. The report is schema 3 and carries the release's `series.preset` beside
+  `series.fillFrames`, null under `on-demand`. The check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, which the template lost
+  with the element's shelving (unused since; minor). Checked: the client's unit tests, the telemetry
+  check 48 of 48, `mut.sh` 11 of 11 and `mut-page.sh` 6 of 6 killed (`lab/visit-report/rows/*-1216-v0-3.txt`; one cloud
+  container, headless Chromium, nginx on loopback, 24 grey frames: no phone, no real link), the full gate green but the
+  decoders' rebuild (no docker daemon). Each conflict's resolution: the merge commit's message and
+  `claude/work-ledger:docs/queue/TELEMETRY-V0-3.md`.
+  Open for the owner: whether a kept *Don't send* wins over `?telemetry=1` (M2, left as built). Reviewed (TELEMETRY-V0-3-REVIEW, no blocker) and merged into `claude/release-v0` at `4fd57d4a0`.
+
 * **The device round** (this section's state of 2026-11-15 was stale and is in the map): RUNNER-AUTO-FIX-REVIEW left
   one blocker on its second review, so by amendment 17 of `claude/work-ledger:docs/queue-client-2026-11-14.md`
   PHONE-LEVERS waits on the owner; PHONE-PROBE-RUN and PHONE-DRY-RUN are local and have no status file. The rounds run
@@ -64,6 +76,46 @@ Nothing of the client's is being built at `600b96832`. The branches the earlier 
   for their depth read alike).
 * The documentation round's next fold (codecs, transport, the server and disk, metadata, the other client ADRs) and
   what round 1 left, as listed in this file at `600b96832` lines 531–537 (#384).
+
+* **One window for the fill and on demand** (MODES-ONE-WINDOW, 2026-12-10, a decision page, nothing built):
+  [`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §13. No from the measured rows; the switches could
+  become two numbers; owed: the owner's word on data used, then the window on ranked streams (O1), memory (O2), O3, O4.
+  Reviewed 2026-12-10: every number reproduced, the answer stands; two blockers: §13.1 says V runs P's path on `dbts_c1-q8-g8-cut`,
+  where §12.14 timed its keep part (J1 ×1.57-2.14, J2 ×1.89 LTE), and O1 and O3 cannot decide what they say (X without the pause, F on
+  another clock; O3 four of F's wins); the deletion list misses about a dozen places (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-REVIEW.md`).
+  Fixed 2026-12-10 in place, the old text kept (MODES-ONE-WINDOW-FIX): §13.1, §13.2, §13.4 and §13.8 say V costs a jump on
+  the held series too (×1.08-2.14 on `dbts_c1`); O1 times every arm's jump from frame 0 shown, adds `dbts_c1` and leaves X
+  out until the keep part's pause is built; O3 runs every cell F won; the deletion list and four readings completed.
+  Fix reviewed 2026-12-10: B1, O3, X, m1, m2 closed; one blocker opened by the fix: O1 times every jump from frame 0 shown
+  with the old offsets, so J1 lands before the decode part's fill on every form and the keep part is never reached;
+  the loop's second round, so blocked for the owner (`claude/work-ledger:docs/queue/MODES-ONE-WINDOW-FIX-REVIEW.md`).
+
+* **D and K: the modes as presets** (VIEW-DK-DESIGN, 2026-12-10, a design page, nothing built):
+  [`../client/evidence/ask-model.md`](../client/evidence/ask-model.md) §14. The view worker knows one order and two numbers
+  (D decoded, K kept coded, K capped by 10 s of the link as today); presets in one table (`default`, `on-demand`, `low-data`,
+  `window`, the lab's `fill`); no message changes, `keepAhead` → `keep`. Derived from the code (`lab/view-dk/order-compare.mjs`):
+  the default's and the window's decode sets differ on 37 of 168 inputs, so exactness needs one branch on K = 0 until O5
+  decides the shape; D = 1 with K > 0 keeps nothing at g = 1 (goodput timed on runs only). Owed: O1 on today's wire and
+  ranked streams under `bbr`, O2, O4, O5, O6 (only for K > 0 under low data); O3 retired. Review: VIEW-DK-DESIGN-REVIEW.
+  *Reviewed 2026-12-10 (VIEW-DK-DESIGN-REVIEW, blind): one blocker, the `window` preset is not today's where the series fits
+  the memory window (`#keepAhead` needs `budget < n`; every ultrasound fixture), closed by K clamped to n − D; D = 1 returns [c]
+  whatever K, so §14.3's D = 1, K > 0 keeps nothing; the fix is VIEW-DK-DESIGN-FIX.*
+  *Fixed 2026-12-10 (VIEW-DK-DESIGN-FIX, in place): K clamped to n − D, so the window preset is the default where the
+  series fits its window; at D = 1 the keep part follows `[c]`; `lab/view-dk/dk-exact.mjs`: 0 of 5 472 inputs differ from
+  today at a window of two frames or more, 215 at one frame (no fixture); `hooks.js` in the move list. Review: VIEW-DK-DESIGN-FIX-REVIEW.*
+  *Re-reviewed 2026-12-10 (VIEW-DK-DESIGN-FIX-REVIEW, a session that wrote none of it): B1, M1, m1, m2 and n1 closed; both
+  scripts reproduced byte for byte on `62a084283`; the M1 branch's mutant keeps 0 frames at D = 1 and is caught; no blocker.*
+
+* **Read-ahead against window and on demand, timed on ranked streams** (2026-12-11, READ-AHEAD-O1, `lab/read-ahead/` on
+  `claude/read-ahead-o1` from `claude/release-v0` `54d92c0b6`; rule, rows and verdict in
+  `claude/work-ledger:docs/queue/READ-AHEAD-O1.md`): every preset's clock at frame 0 shown (§13.6's clock blocker); read-ahead is
+  **not** made the default. A far jump while its keep part runs (K1) ×1.14–1.27 against window on CLEAN, LTE and DEEP18 (with the
+  ask at a fill's rank, ×1.85 on LTE: the ranking holds the cost down, does not remove it), the lossless press ×2.0–2.6 on CLEAN and
+  LTE (the keep part has no pause there); the scroll and reading a tie but CLEAN's reading ×1.06; `dbts_b1-q8-g8` only, the
+  container's relay, headless Chromium, *measured*.
+
+The three entries above reach `claude/release-v0` through PRESET-DOCS-GATHER (2026-12-16, `claude/preset-docs-gather`,
+draft PR 543); what each still owes is unchanged.
 
 ## PRs
 

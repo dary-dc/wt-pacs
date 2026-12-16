@@ -95,8 +95,13 @@ for t in server web; do docker tag wt-pacs-$t:previous wt-pacs-$t; done && $D up
   restart (`RESTART_AFTER` is the development certificate's): renewal is the hook's alone, so a host without one serves
   its certificate until it expires.
 * **ARM64**: the four base images are pinned by multi-platform digests that carry `linux/arm64`, and the WASM client's
-  build fetches binaryen for the builder's architecture, so the same `build` should run there (*derived*: an emulated ARM64
-  build of the web image was started here and not run to its end). A server compiled off the host:
+  build fetches binaryen for the builder's architecture, so the same `build` runs there. *Shown* 2026-12-16 (image run
+  49826930906 at `6df8db262`): `.github/workflows/image.yml` builds both images on GitHub's hosted `ubuntu-24.04-arm`
+  runner beside `ubuntu-24.04`, natively, not under emulation (the earlier emulated build of the web image was started and
+  not run to its end); the prod web image's lab-module check passed on both; `<commit>`, `<commit>-dev` and
+  `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
+  a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
+  Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
   §A server compiled outside the image, and `build-arm64.sh`.
 
 ## The checks from outside
@@ -288,6 +293,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
+| `SERVER_CPUS` | `2` | the cores each server container may use, a CPU quota (§Container settings, *A CPU limit*) |
 | `BUILD_CA` | `/dev/null` (none) | the CA of a TLS-inspecting proxy the build must go through, a build secret |
 
 ### With podman, rootless
@@ -348,16 +354,10 @@ runs the dev pair.
 | --- | --- | --- |
 | `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
-| `VIEWS` | `view` | `view view-element` |
+| `VIEWS` | `view` | `view` |
 
-`VIEWS` names the view candidates an image carries, by their directory under `client/`: `client/view/`, the worker decoders,
-and `client/view-element/`, the browser's video element (`?play=element`, `docs/design/us-element-play.md`); `web-files.sh`
-refuses a name it has no file list for. The element is the dev image's alone: a page whose image lacks it refuses
-`?play=element` by name, and `entrypoint.sh` adds `media-src 'self' blob:` to the policy, which its video needs, only when the image
-carries `client/view-element/`, so prod's policy is the one it had (`check_equivalence.sh` checks the pairing). Only there, too,
-`deploy/nginx/element.conf` serves a series' MP4 (`?play=element-url`, written by `scripts/demo-series.sh`) at `/series/clip.mp4`
-and `/series/<id>/clip.mp4`, and with a certificate nginx answers HTTP/3 on UDP 443, named by `Alt-Svc` (`compose.yml` publishes
-UDP 443 too; another `TLS_PORT` leaves the page on HTTP/2): `docs/design/us-element-play.md` §8. Both images carry every transport client
+`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
+worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
 (`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
 ([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
 
@@ -485,9 +485,7 @@ the WebSocket is the page's own host and port, which `'self'` admits (the gate's
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
 WebAssembly compile; the inline `<style>` is the page's. `dev-server.py` sends the same policy on the viewer's page
 alone, connecting anywhere on loopback, where the lab's relays and collectors listen; the lab's pages, which share
-the viewer's workers and run inline scripts, carry none. It also allows `media-src blob:`, which `?play=element`'s video
-needs to play the view worker's media source (`docs/design/us-element-play.md` §3); the deploy allows `media-src 'self' blob:`,
-the clip by URL too (§8 there), in the dev image alone, which carries the element (§Dev and prod images). The page's lab parameters are not served here at all:
+the viewer's workers and run inline scripts, carry none. The page's lab parameters are not served here at all:
 `client/README.md` §The viewer.
 
 ## The checks
@@ -672,6 +670,16 @@ the owner's call and said `compose.yml` does not load it; it does since row 231.
       nofile: "${NOFILE:-65535}"        # ≥ sessions that miss + sockets
 ```
 
+**A CPU limit.** `cpus: "${SERVER_CPUS:-2}"` on `server` and `exact` caps each at that share of the host's cores, a
+CFS quota (`docker run --cpus`). The 2 is a **guess**, set per host by its deploy: nothing here measured how many cores a
+host's load needs. The server sizes nothing to the core count but tokio's worker threads, and tokio takes that count
+from `std::thread::available_parallelism` (tokio 1.53.3 `src/loom/std/mod.rs`, unless `TOKIO_WORKER_THREADS` is set),
+which reads the quota: "Returns cgroup CPU quota in core-equivalents, rounded down" (Rust 1.97.0
+`library/std/src/sys/thread/unix.rs`). *Measured 2026-12-16* (a probe built on tokio 1.53.3, Docker 29.9.3, cgroup v1,
+a 4-core cloud container, interleaved): 4 workers with no limit, 2 under `--cpus 2`, 1 under `--cpus 1.5` and `--cpus 1`.
+So the threads match the quota, rounded down, and no setting needs changing. Not run: the server's own image under
+`compose up`, and any load against the limit.
+
 A daemon that cannot raise a limit refuses the container at start (`error setting rlimit type 8: operation not
 permitted`): set `MEMLOCK` and `NOFILE` to what it allows, and the banner's `read_ring=` still says whether a ring is
 built. **One uid per server:** the `memlock` counter is the uid's, host-wide, so two of these servers on one host share
@@ -743,13 +751,13 @@ server passes.
 ## Visit reports
 
 Off unless `VISIT_REPORTS=1` is set for the `web` service. Then `GET /visit-report` answers 204, so the page asks each user once
-whether to send their visit's report, and each report a user chose to send is one line of `/reports/visits.log` on the
+whether to send telemetry, and each report a user chose to send (or a page opened with `?telemetry=1` sent, a lab run's) is one line of `/reports/visits.log` on the
 `visit-reports` volume: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
 [`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
 
-What the receiver takes: a body of at most 4 KiB (a real report is about 0.9 KiB), with no `Origin` or the page's own host's, at
+What the receiver takes: a body of at most 4 KiB (a real report is about 1 KiB), with no `Origin` or the page's own host's, at
 most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
-`{"schema":1,` or `{"schema":2,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
+`{"schema":1,`, `{"schema":2,` or `{"schema":3,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
 **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
 (derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
 

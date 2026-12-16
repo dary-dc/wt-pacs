@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The demo's series: each set as its exact HTJ2K series, its level series and its AV1 views at Q 8 (DBT at G 1 and 8,
-# the rest at G 8), into OUT as ID.sbnd and ID.metadata.json (and ID.mp4 for a view the element plays), what scripts/series-root.sh serves. A series the ingest
+# the rest at G 8), into OUT as ID.sbnd and ID.metadata.json, what scripts/series-root.sh serves. A series the ingest
 # or the id rule refuses, a view over AV1 level 5 that WebCodecs does not decode, and a pair the page would refuse
 # (scripts/pair-check.mjs) are left out by name.
 # docs/av1/payload-format.md §Optimal quality, §Depth cut; deploy/README.md §Several series.
@@ -67,8 +67,6 @@ ingest() {  # SET ID [ingest_coded.py's options]
     return
   fi
   "$ROOT/target/release/pack-series" --metadata "$OUT/$id/metadata.json" --frames "$OUT/$id" --output "$OUT/$id.sbnd" >/dev/null
-  # Beside a view the element plays, its MP4, from the bundle's own frames (exit 3: not such a view): docs/design/us-element-play.md §8.
-  [[ " $* " != *" --lossy "* ]] || node "$ROOT/ingest/coded-frames/mp4.mjs" "$OUT/$id.sbnd" "$OUT/$id/metadata.json" "$OUT/$id.mp4" >/dev/null 2>&1 || (( $? == 3 ))
   # Beside each exact series, its level series: client/README.md §Deliveries.
   [[ " $* " != *" htj2k "* ]] || node "$ROOT/scripts/level-series.mjs" "$OUT/$id" "$OUT/$id/metadata.json" "$OUT/$id-level" --pack "$ROOT/target/release/pack-series"
   mv "$OUT/$id/metadata.json" "$OUT/$id.metadata.json"

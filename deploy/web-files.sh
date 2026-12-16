@@ -10,7 +10,7 @@ DEST="$(mkdir -p "$1" && cd "$1" && pwd)"
 cd "$(dirname "$0")/.."
 # paint/reference.js loads on a view's `valueAt`; the viewer check's modules are lab/'s, which only a dev image serves.
 FILES=(
-  client/viewer/index.html client/viewer/head.js client/viewer/viewer.js client/viewer/fullscreen.js client/viewer/pair.js client/viewer/dial-link.js client/viewer/screen.js client/viewer/slider.js client/viewer/touch.js client/viewer/strip.js client/viewer/visit-report.js client/viewer/list.html client/viewer/list.js
+  client/viewer/index.html client/viewer/head.js client/viewer/viewer.js client/viewer/fullscreen.js client/viewer/pair.js client/viewer/dial-link.js client/viewer/screen.js client/viewer/slider.js client/viewer/touch.js client/viewer/strip.js client/viewer/telemetry.js client/viewer/list.html client/viewer/list.js
   client/transport/cache.js client/transport/consumer.js client/transport/downloader.js client/transport/wasm/session-adapter.js
   client/decode/*.js client/decode/wasm/build/manifest.sha256 client/decode/wasm/built
   client/paint/painter.js client/paint/paint-worker.js client/paint/settle.js client/paint/voi.js client/paint/reference.js
@@ -19,8 +19,7 @@ FILES=(
 for view in $VIEWS; do
   case "$view" in
     view) FILES+=(client/view/clock.js client/view/controller.js client/view/presets.js client/view/store.js client/view/view.js client/view/view-worker.js) ;;
-    view-element) FILES+=(client/view-element/element.js client/view-element/element-page.js client/view-element/fmp4.js) ;;
-    *) echo "web-files.sh: no view candidate \"$view\"; one of: view, view-element" >&2; exit 2 ;;
+    *) echo "web-files.sh: no view candidate \"$view\"; one of: view" >&2; exit 2 ;;
   esac
 done
 # What head.js's lab gate imports; each is also let through both ignore files (.containerignore).

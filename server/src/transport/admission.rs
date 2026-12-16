@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::net::{IpAddr, Ipv6Addr};
 use std::sync::{Arc, Mutex};
 
-const MAX_SESSIONS: usize = 1024;
-const MAX_SESSIONS_PER_ADDRESS: usize = 64;
+const MAX_SESSIONS: usize = 256;
+const MAX_SESSIONS_PER_ADDRESS: usize = 16;
 
 #[derive(clap::Args, Clone, Copy)]
 pub struct AdmissionLimits {
@@ -102,6 +102,27 @@ mod tests {
 
     fn ip(s: &str) -> IpAddr {
         s.parse().expect("address")
+    }
+
+    /// **A server left to its defaults admits 16 sessions from one address and 256 in all**, and
+    /// refuses the next of each, whether the limits come from unset flags or from `Default`.
+    #[test]
+    fn the_defaults_admit_16_from_one_address_and_256_in_all() {
+        #[derive(clap::Parser)]
+        struct Flags {
+            #[command(flatten)]
+            limits: AdmissionLimits,
+        }
+        let unset = <Flags as clap::Parser>::try_parse_from(["series-server"]).expect("no flags").limits;
+        for limits in [unset, AdmissionLimits::default()] {
+            let gate = Admission::new(limits);
+            let one: Vec<_> = (0..16).map(|_| gate.admit(ip("192.0.2.1"))).collect();
+            assert!(one.iter().all(Option::is_some), "a default refused one of 16 sessions from one address");
+            assert!(gate.admit(ip("192.0.2.1")).is_none(), "a default admitted a 17th session from one address");
+            let others: Vec<_> = (0..240u16).map(|i| gate.admit(IpAddr::from([10, 0, (i >> 8) as u8, i as u8]))).collect();
+            assert!(others.iter().all(Option::is_some), "a default refused one of 256 sessions in all");
+            assert!(gate.admit(ip("198.51.100.1")).is_none(), "a default admitted a 257th session in all");
+        }
     }
 
     /// **One address is refused past its bound while another is still admitted**, and a place
