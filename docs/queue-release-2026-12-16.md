@@ -35,9 +35,10 @@ demo host.
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
 | IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-FIX-REVIEW done | the same | 12-16 14:00 |
 | DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
-| DEMO-LICENCES-REVIEW | 12-16 03:00 | DEMO-LICENCES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 15:00 |
+| DEMO-LICENCES-FIX | 12-16 14:45 | DEMO-LICENCES done | on `claude/demo-licences`: the credit reachable from a deploy of `claude/release-v0` and shown on the viewer page; its status file; PR 542 updated, not merged | 12-16 16:30 |
+| DEMO-LICENCES-REVIEW | 12-16 03:00 | DEMO-LICENCES-FIX done | the same, out of the table's order as ARM-IMAGE-REVIEW is (the day's deploy) | 12-16 18:00 |
 | PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
-| PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, DEMO-LICENCES-REVIEW done | the same | 12-16 16:00 |
+| PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 16:00 |
 | USAGE-MERGES | 12-16 13:00 | PRESET-NAMES-REVIEW done, GATE-NO-DAEMON-REVIEW done, LINE-DOCS-RELEASE-FIX-REVIEW done, CLIENT-TRIM-REVIEW done | into `claude/release-v0`, one at a time, `--no-ff`: GATE-NO-DAEMON's gate PR, PR 539, CLIENT-TRIM's PR, PR 540, each's push CI read green; its status file | 12-17 08:00 |
 | MAIN-MERGE | 12-16 14:00 | — | `claude/main-merge` from `claude/release-v0`'s tip: `origin/main` merged in, PR 509's red link check closed; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
 | MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
@@ -45,7 +46,7 @@ demo host.
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
 | RELEASE-SUMMARY-REVIEW | 12-16 03:00 | RELEASE-SUMMARY done | the same; with no blocker it also writes PR 509's body | 12-17 02:00 |
-| LAB-HOST-V0-CHECK | 12-16 03:00 | RELEASE-SUMMARY-REVIEW done | the tip deployed on the lab host and checked from outside; its status file; nothing merged | 12-17 08:00 |
+| LAB-HOST-V0-CHECK | 12-16 03:00 | MAIN-MERGE-REVIEW done | the tip after the last code merge deployed on the lab host and checked from outside; its status file; nothing merged | 12-17 08:00 |
 
 "The same" for a review: blind, by a session that wrote none of what it reads; findings in its status file; fixes only
 through the fix loop; with no blocker and its predecessor in the table done, merged as above.
@@ -125,7 +126,8 @@ job's timeout. The amd64 tags must stay what they are for the lab host. `deploy/
 in place from *derived* to what is shown. *Check:* the workflow run to its end on the branch (`workflow_dispatch` on
 `claude/arm-image`; if the session cannot dispatch, say so in the status file and the coordinator dispatches it);
 `docker manifest inspect` (or `imagetools inspect`) shows both platforms for each pushed tag; the image's own
-lab-module check passes on both. *Rules out:* any change to the images' content. **Review:** ARM-IMAGE-REVIEW.
+lab-module check passes on both; on the ARM64 runner the server's tests (`cargo test`) run if they fit the job's
+time, else the built server starts and answers one series' frame exactly; a failure there is a blocker, never skipped. *Rules out:* any change to the images' content. **Review:** ARM-IMAGE-REVIEW.
 
 ### ARM-IMAGE-REVIEW (appended by the coordinator, 12-16 14:15)
 
@@ -148,6 +150,19 @@ a non-commercial licence (*not verified*). *Check:* for every series `scripts/de
 collection, licence and required credit read with `idc-index` and quoted from IDC's own record; written in
 `docs/studies.md`, and the credit wherever the page or the deploy shows the series if the licence requires it. A series
 whose licence does not allow a public demo is named for the owner, not removed. Nothing about a private series.
+
+### DEMO-LICENCES-FIX (appended by the coordinator, 12-16 14:45, the owner's word: the demo shows only series with an attribution licence, credited)
+
+*Found* in DEMO-LICENCES' result: all twelve demo sets are CC BY 4.0 (nine IDC, three Zenodo), none non-commercial; the
+list page's one credit line links to `docs/studies.md` on `main`, where it is absent until PR 509 merges, and the viewer
+page opened directly (`?series=`) shows no credit. The demo deploys from `claude/release-v0` today. *Decided:* (1) the
+credit resolves on a deploy of the release branch: served by the deploy itself (a credits page in the web image) or
+linked to a place that exists today; pick the smaller change and say why; (2) the viewer page carries the same one
+credit line, so a link straight to a series is credited too. *Rules out:* adding any series; any non-commercial or private
+series (those wait for per-series access, after the release). *Check:* the link resolves from a page served by
+`deploy/compose.yml`'s web image (or its check), on the list page and on the viewer page; the client's unit and page checks;
+gate `--brief` (a step the container cannot run named, never worked around). **Review:** DEMO-LICENCES-REVIEW, which reads
+the licences too.
 
 ### PRESET-NAMES
 
