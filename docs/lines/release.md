@@ -40,8 +40,10 @@ stream, asks ranked first, `bbr` the default, the downloader's decode fix: again
 it costs in none of 30 readings, helps in 18, and 0 of 300 visits failed ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted).
 Not re-measured under `bbr`: the blink `cubic-restart` was chosen for, the clean and jitter cells where `bbr` cost 2-13 %.
 
-**Data usage presets, no element (the owner, 2026-12-15).** The release carries the four presets, window the default; the element
+**Data usage presets, no element (the owner, 2026-12-15).** The release carries the four presets, nearby the default; the element
 view is shelved and reverted (`claude/element-shelve`, [`codecs.md`](codecs.md) §In flight, [`../design/us-element-play.md`](../design/us-element-play.md)).
+Named on demand, nearby (was window), wider (was read-ahead) and whole series since 2026-12-16, no aliases (PRESET-NAMES,
+PR 547 merged at `388d2fde0` by PRESET-NAMES-REVIEW; [`client.md`](client.md)).
 
 **Admission at a quarter and a CPU limit, 2026-12-16 (SERVER-LIMITS, `claude/server-limits`, under review).** The owner's
 quarter: 256 sessions in all, 16 an address; each server container capped at `SERVER_CPUS` cores, default 2, a guess
