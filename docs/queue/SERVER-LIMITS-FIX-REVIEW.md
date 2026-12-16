@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 14:11 UTC
-heartbeat: 2026-12-16 14:33 UTC
+heartbeat: 2026-12-16 14:46 UTC
 by: 94jnRcHV
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Rules out: a code conflict (blocker), any other change in the diff (blocker), a 
 
 ## Resume
 
+2026-12-16 14:46 UTC: 15:35 gate run 4 green to the decoders' docker rebuild (docker.io unreachable from here); rerunning gate --brief with docker hidden so it skips by name; next: push merge, read CI
 2026-12-16 14:33 UTC: 15:10 gate run 3 stopped on this host's missing CI deps (xxhash, meson, nginx, xdotool), installed; rerunning gate --brief on 214b2ce3a; next: push merge, read CI
 2026-12-16 14:28 UTC: 15:00 gate run 2: viewer check incl. --phones green under Chromium 141; stopped at stale-port.mjs (this host's PLAYWRIGHT_BROWSERS_PATH unset); rerunning gate --brief on 214b2ce3a; next: push merge, read CI
 2026-12-16 14:22 UTC: 14:50 gate run 1 stopped at prerequisites (wasm pkg missing here, built); gate --brief rerunning on 214b2ce3a in /tmp/rv-merge under Chromium 141; next: push merge to claude/release-v0, read CI
