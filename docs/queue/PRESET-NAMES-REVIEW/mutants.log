@@ -1,0 +1,30 @@
+== merged tree 4f2b50a9a
+# pass 14
+# fail 0
+== mutant 1: alias kept (read-ahead still a preset)
+not ok 2 - two presets, or an unknown one, are refused
+not ok 3 - the device's choice is kept, under the link's
+not ok 4 - the presets in order of data used
+# pass 11
+# fail 3
+== mutant 2: alias kept (window still a preset)
+not ok 2 - two presets, or an unknown one, are refused
+not ok 3 - the device's choice is kept, under the link's
+not ok 4 - the presets in order of data used
+# pass 11
+# fail 3
+== mutant 3: default wider
+not ok 1 - a link names its preset, else the default
+# pass 13
+# fail 1
+== mutant 4: saved name not checked
+not ok 3 - the device's choice is kept, under the link's
+# pass 13
+# fail 1
+== restored
+# pass 14
+# fail 0
+== page mutant: nearby back to window (name and default), check.mjs --phones
+FAIL: series (htj2k), the data usage setting: the setting reads {"options":["on-demand","window","wider","whole-series"],"chosen":"window","status":"frame 1 of 3 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes
+viewer check: 1 failing (chromium, ts)
+-> exit 1

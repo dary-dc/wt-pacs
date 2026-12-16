@@ -1,0 +1,335 @@
+== scripts/comment_budget.sh
+comment budget ok
+-> exit 0
+== python3 scripts/check_links.py
+checked 411 files, 4531 links, 5127 backticked paths (354 named beside their commit or removal); 0 unresolved
+-> exit 0
+== bash client/transport/ts/build.sh
+
+added 5 packages, and audited 6 packages in 1s
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+  dist/session.js  13.9kb
+
+⚡ Done in 6ms
+
+  dist/ws-session.js  12.3kb
+
+⚡ Done in 6ms
+
+  dist/race-session.js  16.8kb
+
+⚡ Done in 5ms
+
+  ../../contract/run.mjs  47.9kb
+
+⚡ Done in 9ms
+
+  ../../contract/dist/fake-session.js  24.3kb
+
+⚡ Done in 6ms
+
+  ../../contract/dist/downloader-rig.js  21.1kb
+
+⚡ Done in 7ms
+
+  ../../contract/dist/dispatch-rig.js  96.7kb
+
+⚡ Done in 20ms
+
+  test/run.mjs  21.2kb
+
+⚡ Done in 6ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+-> exit 0
+== node client/transport/ts/test/run.mjs
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: default reader: a read a piece, saw 195 for 3 frames
+ok: readMin whole: 2 reads a frame, saw 6 for 3 frames
+ok: readMin whole: every frame bit-exact
+ok: readMin 16 KB: a head and 4 body reads a frame, saw 15 for 3 frames
+ok: readMin 16 KB: every frame bit-exact
+ok: readMin, no BYOB reader: every frame delivered bit-exact
+ok: readMin, no BYOB reader: a read a piece, saw 195
+ok: readMin undefined: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 1073741824: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: one head at read 1, of 14
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+all tests passed
+-> exit 0
+== bash client/transport/ts/product_test.sh
+
+  dist/session.js  13.9kb
+
+⚡ Done in 6ms
+
+  dist/ws-session.js  12.3kb
+
+⚡ Done in 5ms
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+-> exit 0
+== cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../lab/client-telemetry/tsconfig.json && npx tsc -p ../../../lab/client-telemetry/test/tsconfig.json && npx tsc -p ../../contract/tsconfig.json && echo typed
+typed
+-> exit 0
+== node client/decode/htj2k.test.mjs
+decoder range pass: ok
+-> exit 0
+== node client/decode/decoder.test.mjs
+decoder frame buffer: ok
+-> exit 0
+== node client/decode/wasm-glue.test.mjs
+decoder manifest check: ok
+-> exit 0
+== node client/decode/xxh3.test.mjs
+SKIPPED: the frame check's hasher — no /home/user/wt-pacs/client/decode/wasm/built/xxh3/xxh3.wasm or /home/user/wt-pacs/client/decode/wasm/vendor/hash-wasm/xxhash3.umd.min.js (client/decode/wasm/build/build.sh)
+-> exit 0
+== node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok
+-> exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+-> exit 0
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+-> exit 0
+== node client/decode/av1.test.mjs
+av1 payload reader: 720 ok
+-> exit 0
+== node client/paint/voi.test.mjs
+voi: 15/15 passed
+-> exit 0
+== node client/view/controller.test.mjs
+controller: 75/75 passed
+-> exit 0
+== node client/view/window.test.mjs
+ok a pass over a series in groups puts each frame on the wire once
+ok a sawtooth across a group boundary fetches no group twice
+ok rocking over any adjacent pair fetches no frame twice
+ok a backward pass wants the group behind G − 1 steps ahead of its last frame
+ok a group in flight when the want moves is not asked again from its keyframe
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+-> exit 0
+== node client/viewer/list.test.mjs
+list: ok
+-> exit 0
+== node client/viewer/dial-link.test.mjs
+dial-link: ok
+-> exit 0
+== node client/viewer/pair.test.mjs
+known gap: pairOf admits a coded UID with ~ — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TON~x0" — a series id)
+known gap: pairOf admits <Study>/<Series> — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TOMG/TON~x0" — a series id)
+pair: ok
+-> exit 0
+== node client/viewer/pair-source.test.mjs
+pair-source: ok
+-> exit 0
+== node client/viewer/fullscreen.test.mjs
+fullscreen: ok
+-> exit 0
+== node scripts/pair-check.test.mjs
+ok: every pair the page would refuse, and every bundle not its metadata's, refused by name and left out
+-> exit 0
+== node client/viewer/screen.test.mjs
+screen: ok
+-> exit 0
+== node client/viewer/strip.test.mjs
+strip: ok
+-> exit 0
+== node client/viewer/slider.test.mjs
+slider: ok
+-> exit 0
+== node client/viewer/touch.test.mjs
+touch: ok
+-> exit 0
+== node client/viewer/telemetry.test.mjs
+TAP version 13
+# Subtest: the address turns it on by telemetry=1 alone
+ok 1 - the address turns it on by telemetry=1 alone
+  ---
+  duration_ms: 0.937328
+  type: 'test'
+  ...
+# Subtest: the choice is off until made, kept, and unchosen where storage throws
+ok 2 - the choice is off until made, kept, and unchosen where storage throws
+  ---
+  duration_ms: 0.518533
+  type: 'test'
+  ...
+# Subtest: the host offers reports by a 204 alone
+ok 3 - the host offers reports by a 204 alone
+  ---
+  duration_ms: 0.912355
+  type: 'test'
+  ...
+# Subtest: errors leave as codes, never their text
+ok 4 - errors leave as codes, never their text
+  ---
+  duration_ms: 0.223032
+  type: 'test'
+  ...
+# Subtest: the device is told by kind, never by its strings
+ok 5 - the device is told by kind, never by its strings
+  ---
+  duration_ms: 0.904065
+  type: 'test'
+  ...
+# Subtest: the report holds the ADR's fields and no other
+ok 6 - the report holds the ADR's fields and no other
+  ---
+  duration_ms: 0.662739
+  type: 'test'
+  ...
+# Subtest: the first picture and the first exact picture are stamped apart
+ok 7 - the first picture and the first exact picture are stamped apart
+  ---
+  duration_ms: 0.220145
+  type: 'test'
+  ...
+# Subtest: link counters a browser does not keep are null
+ok 8 - link counters a browser does not keep are null
+  ---
+  duration_ms: 0.138239
+  type: 'test'
+  ...
+# Subtest: a report is sent as one text body to the endpoint
+ok 9 - a report is sent as one text body to the endpoint
+  ---
+  duration_ms: 0.292282
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15.798392
+-> exit 0
+== node client/viewer/viewer-names.test.mjs
+viewer names: levers, options and headTransport bound once each
+-> exit 0
+== node client/view/depth-cut.test.mjs
+depth-cut: ok
+-> exit 0
+== node client/view/view.test.mjs
+view: 14/14 passed
+-> exit 0
+== node client/view/view-worker.test.mjs
+view worker: 3/3 passed
+-> exit 0
+== node client/view/presets.test.mjs
+TAP version 13
+# Subtest: a link names its preset, else the default
+ok 1 - a link names its preset, else the default
+  ---
+  duration_ms: 1.068216
+  type: 'test'
+  ...
+# Subtest: two presets, or an unknown one, are refused
+ok 2 - two presets, or an unknown one, are refused
+  ---
+  duration_ms: 0.609145
+  type: 'test'
+  ...
+# Subtest: the device's choice is kept, under the link's
+ok 3 - the device's choice is kept, under the link's
+  ---
+  duration_ms: 0.348414
+  type: 'test'
+  ...
+# Subtest: the presets in order of data used
+ok 4 - the presets in order of data used
+  ---
+  duration_ms: 0.8044
+  type: 'test'
+  ...
+# Subtest: every preset cuts the one order
+ok 5 - every preset cuts the one order
+  ---
+  duration_ms: 37.969644
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49.83774
+-> exit 0
+== node client/view/clock.test.mjs
+clock: 6/6 passed
+-> exit 0
+== node lab/frame-clock/measure.test.mjs
+frame-clock measure: 13/13 passed
+-> exit 0
+== node lab/viewer/start-summary.test.mjs
+ok: busy over the bracketing samples (0.75)
+ok: an idle window is 0 (0)
+ok: a window no sample closes is null (null)
+ok: the same arms tie (ties A)
+ok: 40 ms later is behind (behind A: chromium ct 1x first, firefox ct 1x first)
+ok: sooner reads sooner and ties or beats A (sooner, ties A)
+ok: the fill after the first frame is the ratio (×1.05)
+ok: a start 10 ms later moves no fill
+ok: one frame, no fill bar (ties A)
+ok: A/A apart voids the cell (undecided: no latency decided in chromium, firefox)
+ok: an A/A fill apart voids the cell
+ok: a saturated start claims nothing (undecided: no latency decided in chromium, firefox)
+ok: a saturated fill is not judged (behind A: chromium ct 1x first, firefox ct 1x first)
+ok: an inexact visit is dropped (undecided: no latency decided in chromium, firefox)
+ok: steps ({"metadata":100,"connect":300,"dial":320,"sessionOpen":420,"firstHeld":580,"firstDrawn":600})
+start summary: busy share, ties, later and sooner, the fill after the first frame, one frame, A/A, saturation, dropped visits, steps: ok
+-> exit 0
+== node client/viewer/crafted.mjs
+ok   ?client=ws dials the transport file's URL over a WebSocket alone: {"status":"frame 1 of 2 · client ws · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · filling · error: connect: the downloader failed to start: the WebSocket dial failed (code 1006)","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":true,"wsBundle":true}
+ok   ?wt on the product's host: {"status":"error: refused: ?wt, ?hash — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?metadata on the product's host: {"status":"error: refused: ?metadata — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?opts.transport on the product's host: {"status":"error: refused: ?opts — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?opts.decoder on the product's host: {"status":"error: refused: ?opts — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?post on the product's host: {"status":"error: refused: ?post — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?origin on the product's host: {"status":"error: refused: ?origin — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?check on the product's host: {"status":"error: refused: ?check — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?trace on the product's host: {"status":"error: refused: ?trace — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?settle on the product's host: {"status":"error: refused: ?settle — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?after on the product's host: {"status":"error: refused: ?after — lab parameters, which this host does not honour","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   a transport file naming client "rust": {"status":"error: refused: client \"rust\" — ts, wasm or ws","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   a transport file naming client "toString": {"status":"error: refused: client \"toString\" — ts, wasm or ws","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?client=rust: {"status":"error: refused: client \"rust\" — ts, wasm or ws","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?view=page refused as "refused: view "page" — the view worker is the one view": {"status":"error: refused: view \"page\" — the view worker is the one view","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?window=v0&fill=0 refused as "refused: on-demand and wider — one data usage preset at a time": {"status":"error: refused: on-demand and wider — one data usage preset at a time","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?port=4433 refused as "refused: a dialling link without n, size, bits, lossy, fp": {"status":"error: refused: a dialling link without n, size, bits, lossy, fp","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?series=a+b&view=page refused as "refused: series "a b" — one name of letters, digits, _ and -": {"status":"error: refused: series \"a b\" — one name of letters, digits, _ and -","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?view=page&window=v0&fill=0 refused as "refused: view "page" — the view worker is the one view": {"status":"error: refused: view \"page\" — the view worker is the one view","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?window=v0&fill=0&port=4433 refused as "refused: on-demand and wider — one data usage preset at a time": {"status":"error: refused: on-demand and wider — one data usage preset at a time","fetched":[],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?wt on a host serving lab/, honoured: {"status":"frame 1 of 2 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · filling","fetched":[],"honest":false,"crafted":true,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?metadata on a host serving lab/, honoured: {"status":"loading…","fetched":["/crafted/metadata.json"],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+crafted links: 10 refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; 6 page refusals in their order; ?client=ws over a WebSocket
+-> exit 0
+== node client/viewer/check.mjs --series grey.sbnd --decoder htj2k --phones (client ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 171 ms, first exact on screen 171 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+-> exit 0
+== node client/viewer/check.mjs --series grey.sbnd --decoder htj2k --strip --window v0 (client ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 140 ms, first exact on screen 139 ms, readbacks 0:0 1:0 2:0 2:0, page heard 23 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+-> exit 0
+== node client/viewer/level-check.mjs
+level check: level pictures first, then 24 exact wholes, and again from the cache; wider refused under it; a canvas that does not need them, the exact series by name
+-> exit 0
