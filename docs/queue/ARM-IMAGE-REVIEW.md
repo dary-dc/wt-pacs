@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 15:13 UTC
-heartbeat: 2026-12-16 15:13 UTC
+heartbeat: 2026-12-16 15:14 UTC
 by: DFo4eQpz
-outputs: (none yet)
+outputs: claude/release-v0, 62e214fdc (merge of PR 555)
 
 ## Plan
 
@@ -14,6 +14,7 @@ Decided: a blind merging review of PR 555 (`claude/arm-image`, 2 commits) into `
 
 ## Resume
 
+2026-12-16 15:14 UTC: Diff and image run 49826930906 read: no blocker (minor m1: the manifest job does not need server-tests-arm64). Merged --no-ff into claude/release-v0 at 62e214fdc and pushed; container gate stops at prerequisites (no WASM build, gate.log). Next: read the push's gate and image runs (gh api repos/dary-dc/wt-pacs/actions/runs?head_sha=62e214fdc2a4406a791876d2ee78d4af86857bea), manifest job log for both platforms, then ledger.py done.
 2026-12-16 15:13 UTC: claimed. Next: the brief.
 
 ## Result
