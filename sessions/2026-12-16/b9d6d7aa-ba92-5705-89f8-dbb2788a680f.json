@@ -1,0 +1,34 @@
+{
+ "input": 50,
+ "read": 2646792,
+ "w5m": 0,
+ "w1h": 100767,
+ "out": 14429,
+ "requests": 26,
+ "side_requests": 0,
+ "start_load": 54641,
+ "peak_context": 123259,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [
+  {
+   "t": "2026-12-16T01:49:33.352Z",
+   "rewrote": 44889,
+   "idle_s": 18,
+   "cause": "prefix changed"
+  }
+ ],
+ "usd_list": 1.6243,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-16T01:49:15.476Z",
+ "through": "2026-12-16T01:52:08.773Z",
+ "session_id": "b9d6d7aa-ba92-5705-89f8-dbb2788a680f",
+ "line": "usage: 26 requests (0 subagent), read 2647k, write 0 5m + 101k 1h, input 50, output 14k, start load 55k, peak context 123k, 1 misses (45k rewritten), 0 waits over 5 min, 0 compactions, ~$1.62 at list price, claude-opus-5-5, through 2026-12-16 01:52 UTC",
+ "branch": "claude/work-ledger",
+ "remote_session": "cse_01BSzJn1oAkXtnUV8V2T1CzS",
+ "account": "max",
+ "allowance": null
+}
