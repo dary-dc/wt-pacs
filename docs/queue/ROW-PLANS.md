@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-16 13:16 UTC
-heartbeat: 2026-12-16 13:16 UTC
+heartbeat: 2026-12-16 13:17 UTC
 by: TrnAPhX5
-outputs: claude/row-plans fade8035f
+outputs: claude/row-plans 0faca9e11, PR 548
 
 ## Resume
 
@@ -25,3 +25,14 @@ writer to open it. The plan is this row's rewrite of the brief's own content, no
 > throwaway origin. **Review:** WORKER-PROMPT-FIX-REVIEW.
 
 ## Result
+
+Done: option (1) of the brief. `docs/queue-2026-11-24.md` step 6 "Plan first": a brief opens with the row's plan (N2:
+decided, options simplest first, what rules each out, how it is checked); when it has none the worker writes it as
+`## Plan` in its status file before other work; a resume reads it, a review reads the work against it. Brief writers
+(the coordinator, a review's fix loop) open each brief with it; the schema gains the optional `## Plan`. Nothing else
+changed; steps not renumbered. Check (derived, by running the functions): `ledger.py` fields, state, beat and done keep
+a `## Plan` section intact. Example: WORKER-PROMPT-FIX's brief rewritten with its plan, in this file. No reason in the
+procedure's text against option (1) was found. Docs only; the gate was not run. No fixtures involved.
+Outputs: `claude/row-plans` 0faca9e11, draft PR 548 into `claude/work-ledger`, not merged; ROW-PLANS-REVIEW next.
+For the owner: from now on each row starts from a short plan, written by whoever writes its brief, or by the worker
+itself when the brief lacks one, so its reviewer checks the work against what was meant before checking the details.
