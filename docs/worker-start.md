@@ -1,18 +1,18 @@
 # Worker start: a queue worker session only when a row is ready
 
-Built 2026-12-16 by the queue row START-WORKER from the design in `docs/design/worker-usage.md` N3 and
-`docs/design/plans-and-starts.md` §2 (both on `claude/worker-usage` / `claude/work-ledger`, not on `main`). Not live
+Built 2026-12-16 by the queue row START-WORKER from the design in `claude/worker-usage:docs/design/worker-usage.md` N3 and
+`claude/work-ledger:docs/design/plans-and-starts.md` §2 (not on `main`). Not live
 until the owner does §Owner, once.
 
 ## What runs
 
 * [`.github/workflows/ledger-push.yml`](../.github/workflows/ledger-push.yml) runs on a push to `claude/work-ledger`
-  that changes `docs/queue-*.md` or `docs/queue/DONE.log`. One step that does nothing; no permission, no secret. GitHub
+  that changes `docs/queue-*.md` or `claude/work-ledger:docs/queue/DONE.log`. One step that does nothing; no permission, no secret. GitHub
   reads a push's workflow from the pushed branch, so this file only acts once it is on `claude/work-ledger`.
 * [`.github/workflows/start-worker.yml`](../.github/workflows/start-worker.yml), on `main`, runs when `ledger-push`
   completes (`workflow_run`, which GitHub runs only from the default branch's copy). Runs never overlap (one
   `concurrency` group, not cancelled).
-  * **`ready`**: read-only, no secret. Checks out `claude/work-ledger` and runs its `docs/queue/due.py`; of what it lists,
+  * **`ready`**: read-only, no secret. Checks out `claude/work-ledger` and runs its `claude/work-ledger:docs/queue/due.py`; of what it lists,
     [`scripts/start-worker-ready.py`](../scripts/start-worker-ready.py) (checked out from `main`) keeps the rows a
     worker can take now, as the procedure's step 4 reads them: `stalled`, or `none` with the not-before passed and every
     row named in the needs `done` (or the latest passed), leaving out rows marked `(Fable)` for the backup timer; counts
@@ -90,7 +90,7 @@ session cannot push (measured 12-16, `worker-usage.md` N3), so the owner makes t
   claim; the token on the command line. 13 of 13 caught.
 
 **Run 12-16 after START-WORKER-REVIEW** (measured, same container; F1 and F2 of
-`docs/queue/START-WORKER-REVIEW.md` on `claude/work-ledger`):
+`claude/work-ledger:docs/queue/START-WORKER-REVIEW.md`):
 
 * F1: [`scripts/start-worker-ready_test.py`](../scripts/start-worker-ready_test.py), 15 claims (not-before ahead,
   just passed; a need done, running, without a status file, among alternatives, unread; latest passed; stalled;
@@ -108,6 +108,6 @@ characters, so a row named past that is not checked); `due.py` itself is not run
 `claude/work-ledger`); the fire endpoint, the environment's refusal of a non-`main` job and a real `workflow_run` are
 not touched.
 
-**Not yet checked, after §Owner:** `docs/queue/usage/start_check.sh` (on `claude/worker-usage`) with the token; then
+**Not yet checked, after §Owner:** `claude/worker-usage:docs/queue/usage/start_check.sh` with the token; then
 one real push to `claude/work-ledger` starts `ledger-push`, `start-worker` follows, and it fires one row whose session
 claims it.
