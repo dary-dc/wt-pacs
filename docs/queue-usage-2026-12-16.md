@@ -54,6 +54,14 @@ author `dary-dc`); the start check on Max (N3: three sessions at once, the paylo
 
 "The same" for a review: findings in its status file; fixes only for a blocker it states; blind, by a session that
 wrote none of what it reads.
+| LINE-DOCS-RELEASE-FIX-REVIEW | 12-16 13:00 | — | blind (a session that wrote none of LINE-DOCS-RELEASE, its review or the fix): `claude/line-docs-release-review` 5779699b6 closes LINE-DOCS-RELEASE-REVIEW's two blockers, nothing else changed; findings in its status file; with no blocker, `claude/line-docs-release` (PR 539) fast-forwarded to it, never forced; not merged into `claude/release-v0` (the release coordinator merges, in its order) | 12-17 20:00 |
+| CLIENT-TRIM | 12-16 13:00 | — | `claude/client-trim` from `claude/release-v0`'s tip: `docs/lines/client.md` at most 12 288 bytes by N4; its map; its status file; draft PR into `claude/release-v0`, not merged | 12-17 20:00 |
+| CLIENT-TRIM-REVIEW | 12-16 13:00 | CLIENT-TRIM done | the same; not merged (the release coordinator merges) | 12-18 20:00 |
+| ROW-PLANS | 12-16 13:00 | — | `claude/row-plans` from `claude/work-ledger`: the row's own plan (N2) in the worker's procedure; its status file; draft PR into `claude/work-ledger`, not merged | 12-17 20:00 |
+| ROW-PLANS-REVIEW | 12-16 13:00 | ROW-PLANS done | the same; with no blocker, merged into `claude/work-ledger` `--no-ff` | 12-18 20:00 |
+| FIRED-PROMPT-REVIEW | 12-16 13:00 | — | blind: `docs/queue/usage/fired-prompt.txt` (this branch) read against `docs/worker-start.md`'s prompt on `main` and `docs/queue/usage/worker-prompt.txt`; findings in its status file; fixes only for a blocker, in the same file on `claude/fired-prompt` from this branch, draft PR into `claude/work-ledger`, not merged | 12-17 20:00 |
+| STATUSLINE-CONTEXT | 12-16 13:00 | — | `claude/statusline-context` from `claude/work-ledger`: the status line shows context and cache, the snapshot and the token record carry the cache figures; tests; its status file; draft PR into `claude/work-ledger`, not merged | 12-18 12:00 |
+| STATUSLINE-CONTEXT-REVIEW | 12-16 13:00 | STATUSLINE-CONTEXT done | the same; with no blocker, merged into `claude/work-ledger` `--no-ff` | 12-19 12:00 |
 
 ## Briefs
 
@@ -191,3 +199,62 @@ test that fails on 3418e7b2d, mutated. m1 (the gate log needs a ledger checkout 
 
 Blind: B1 closed (its test fails without the fix), m1 as decided, nothing else changed; with no blocker, merge
 `claude/worker-prompt` into `claude/work-ledger` `--no-ff` under the adoption rows' word, gate green.
+
+## The owner's rows of 12-16 afternoon (appended about 13:00 UTC)
+
+Appended by the local coordinating session at the owner's word (12-16: the size check unblocked, the row's own plan used
+"whenever we start working with a row", the status line's context and cache "rec is good"). The release branch belongs
+to the release queue's order (`docs/queue-release-2026-12-16.md` §How these rows land): no row here merges into
+`claude/release-v0`; the local coordinator hands each finished one to the release coordinator. Each brief opens with its
+own plan, as ROW-PLANS will make the rule.
+
+### LINE-DOCS-RELEASE-FIX-REVIEW
+
+*Decided:* LINE-DOCS-RELEASE-REVIEW's two blockers (`docs/queue/LINE-DOCS-RELEASE-REVIEW.md`: open PRs 265, 404, 406,
+409 dropped from the line docs) are what the fix must close. *Rules out:* any other change on the fix branch. *Check:*
+each of the four PRs named where it was before (read on GitHub), every other change of 5779699b6 over dbebca1af read;
+the link check; the line docs' sizes. On no blocker, `git push origin 5779699b6:claude/line-docs-release` (a
+fast-forward; refused otherwise, never forced).
+
+### CLIENT-TRIM
+
+*Decided:* N4 (`docs/design/worker-usage.md` on `claude/worker-usage`) and LINE-DOCS-CLIENT's brief above; the limit is
+LINE-SIZE-CHECK's 12 288 bytes. *Options:* finished entries out to git (mapped, as LINE-DOCS-CLIENT did), then shorter
+wording of what stays. *Rules out:* dropping an open PR, owed run or wait (LINE-DOCS-CLIENT-REVIEW's blocker), and any
+file but `docs/lines/client.md` and its map. *Check:* `wc -c` at most 12 288; every removed entry in the map with its
+commit; each open item checked against GitHub and git; the link check. **Review:** blind, the same checks re-run.
+
+### ROW-PLANS
+
+*Decided:* N2's row plan (`docs/design/worker-usage.md` N2): every brief opens with its own plan: what is decided, the
+options simplest first, what rules each out, how it is checked (as this file's briefs do). *Options:* (1) a rule for
+whoever writes a brief (the coordinator, a review appending fix rows), and the worker writes the plan at the head of
+its status file before other work when the brief has none; (2) the rule for writers alone. Take (1) unless the
+procedure's text shows a reason against it. The review reads the work against the plan. *Rules out:* the builder's
+self-check, model, effort and reading habits (§4 of the design: later). *Check:* the procedure's new text in
+`docs/queue-2026-11-24.md` read against N2; one past row's brief rewritten with its plan as the example in the status
+file; nothing else changed. **Review:** blind, against N2 and this brief.
+
+### FIRED-PROMPT-REVIEW
+
+*Decided:* the fired task's prompt is `docs/worker-start.md`'s on `main` with two kinds of change: the claim, heartbeat,
+wait and finish sentences as in the reviewed `worker-prompt.txt` (applied to worker D 12-16), and "never merge"
+replaced by D's merge rule, so review rows fired this way can merge as the newest Amendment allows. *Check:* every
+changed sentence against its source; the guards of `docs/worker-start.md` (payload, row name pattern, already taken, not
+due) unchanged; ASCII apart from what the source had; nothing else changed. A blocker is fixed only on
+`claude/fired-prompt`; the coordinator updates the task once it is merged.
+
+### STATUSLINE-CONTEXT
+
+*Decided:* no model call. From the status line's input (https://code.claude.com/docs/en/statusline, quoted in the
+status file): `context_window.total_input_tokens` and `context_window_size`; `prompt_cache` (`warm`, `ttl`,
+`expires_at`, `hit_ratio`, `misses`, `miss_causes`, `last_miss_cause`). The start load as `usage.py` computes it
+(the first request's input), read once per session from `transcript_path` and kept, not re-read every refresh. One line,
+for example `7d 11% · 5h 5% · ctx 142k (start 41k) · cache warm 52m, 96%, 2 misses`. The snapshot carries
+`prompt_cache`; `usage_hook.py` adds it to the token record; `week_report.py` sums misses by cause. *Options:* the
+start load from the transcript, or left out if reading it costs a refresh more than about 50 ms on a 400 000-token
+transcript (measured). *Rules out:* a per-category breakdown of the context (only `/context` has it; N8 records it
+once); any field the reference does not name. *Check:* tests on recorded inputs (fields absent, `null` early in a
+session, after `/compact`), each mutated; one real local session's line; the record of one session carrying the
+cache figures. **Review:** blind, the same, re-run.
+
