@@ -25,6 +25,8 @@ MUTANTS = [  # (file, text, replacement)
     ("statusline_usage.py", 'os.replace(tmp, SNAPSHOT)', 'pass'),
     ("statusline_usage.py", 'if "used_percentage" not in week:', 'if not rl:'),
     ("week_report.py", 'record.get("account") == "max"', 'record.get("account") in ("max", "pro")'),
+    ("week_report.py", "(?: UTC|Z)", " UTC"),
+    ("week_report.py", 'sys.exit(f"week_report.py: DONE.log line not read: {line}")', "continue"),
     ("week_report.py", 'm = re.match(rf"^({ROW}):", s)', 'm = re.match(rf"^(?:queue: )?({ROW})[: ]", s)'),
     ("week_report.py", 'not (blocked or t - last >= STALL)', 'not blocked'),
     ("week_report.py", 'not (blocked or t - last >= STALL)', 'not t - last >= STALL'),

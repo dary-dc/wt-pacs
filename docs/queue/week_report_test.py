@@ -90,6 +90,23 @@ def test_allowance_per_work_row():
     assert wr.allowance_per_work_row(reading, wr.utc("2026-12-15 00:00"), ["A"] * 20).startswith("—")
 
 
+def test_done_log_both_time_formats():
+    """`DONE.log` lines stamped `YYYY-MM-DD HH:MM UTC` and `YYYY-MM-DDTHH:MMZ` are both read; an unreadable one stops the run."""
+    text = "2026-12-16 01:31 UTC ROW-A done\n2026-12-16T01:45Z ROW-B done\n2026-12-14T09:00Z ROW-C done\n"
+    git, wr.git = wr.git, lambda *a: text
+    try:
+        got = wr.done_log("L", wr.utc("2026-12-15 04:00"), wr.utc("2026-12-21 23:59"))
+        assert [(r, s) for _, r, s in got] == [("ROW-A", "done"), ("ROW-B", "done")], got
+        wr.git = lambda *a: "16 Dec ROW-D done\n"
+        try:
+            wr.done_log("L", wr.utc("2026-12-15 04:00"), wr.utc("2026-12-21 23:59"))
+            assert False, "an unreadable line was dropped"
+        except SystemExit as e:
+            assert "ROW-D" in str(e), e
+    finally:
+        wr.git = git
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

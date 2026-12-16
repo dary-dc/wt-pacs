@@ -19,6 +19,7 @@ ROW = r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+"
 CLAIM = re.compile(rf"^({ROW}): claim(?:ed)?(?:$| \(| as )")
 CLAIM_LIKE = re.compile(rf"^({ROW}): claim")
 ABOUT_ROW = re.compile(rf"^(?:queue: )?({ROW})(?::|$| )")
+DONE_LINE = re.compile(r"^(\d{4}-\d\d-\d\d[ T]\d\d:\d\d)(?: UTC|Z) (\S+) (\S+)")
 APPEND = re.compile(r"append|-FIX row|appends", re.I)
 STALL = timedelta(minutes=60)
 LINE_DOC_FLOOR = 10_000  # bytes: smaller line docs are left out of the table
@@ -64,10 +65,12 @@ def kind(row):
 
 def done_log(ledger, since, until):
     lines = []
-    for line in git("show", f"{ledger}:docs/queue/DONE.log").splitlines():
-        parts = line.split()
-        if len(parts) >= 5 and since <= utc(f"{parts[0]} {parts[1]}") <= until:
-            lines.append((utc(f"{parts[0]} {parts[1]}"), parts[3], parts[4]))
+    for line in filter(str.strip, git("show", f"{ledger}:docs/queue/DONE.log").splitlines()):
+        m = DONE_LINE.match(line)
+        if not m:
+            sys.exit(f"week_report.py: DONE.log line not read: {line}")
+        if since <= utc(m[1]) <= until:
+            lines.append((utc(m[1]), m[2], m[3]))
     return lines
 
 
