@@ -64,7 +64,7 @@ owner's complaint holds where a reader looks closely, which is where it matters.
 
 * **The slice's number**, `48 / 96`, today inside the status line: moved to the top-left corner over the picture,
   where `#mark` sits today. `#mark` (*NOT EXACT*, *no digest*, the level mark) moves directly under the number, and
-  `#metrics` under the mark; the three stack in that order at fixed places, so none moves when another appears
+  `#telemetry` under the mark; the three stack in that order at fixed places, so none moves when another appears
   (drawn in A, B and C).
 * **What the picture is**: the quality label (*AV1 view*, *✓ Lossless*, *Lossless check failed*), and *NOT EXACT* or
   *no digest* where they apply (`#quality`, top right; `#mark`, under the number, above).

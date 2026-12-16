@@ -49,7 +49,7 @@ export class DownloaderClient {
   #resolveReady;
   #rejectReady;
   #started = false;
-  #metrics = [];
+  #telemetry = [];
   #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
   #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
@@ -109,7 +109,7 @@ export class DownloaderClient {
     if (m.kind === "cached") return void this.#cache(m);
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
-    if (m.kind === "metrics") return void this.#metrics.shift()?.({ ...m, cached: { ...this.#cached } });
+    if (m.kind === "telemetry") return void this.#telemetry.shift()?.({ ...m, cached: { ...this.#cached } });
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
     if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "failed") {
@@ -197,11 +197,11 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
-  /** For `?metrics=1`: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */
-  metrics() {
+  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */
+  telemetry() {
     if (this.#closedReason) return Promise.resolve(this.#ended());
-    const answer = new Promise((r) => this.#metrics.push(r));
-    this.#worker.postMessage({ kind: "metrics" });
+    const answer = new Promise((r) => this.#telemetry.push(r));
+    this.#worker.postMessage({ kind: "telemetry" });
     return answer;
   }
 
@@ -220,7 +220,7 @@ export class DownloaderClient {
     clearTimeout(this.#ending);
     (this.#worker.terminate ?? this.#worker.close).call(this.#worker);
     this.#failAll(reason);
-    for (const answer of this.#metrics.splice(0)) answer(this.#ended());
+    for (const answer of this.#telemetry.splice(0)) answer(this.#ended());
   }
 
   check() {

@@ -1,0 +1,11 @@
+# lab/visit-report/mut-page.sh on 63016ca24, then the sixth again on the check with its off-and-on line (2026-12-06; one cloud container, headless Chromium, nginx 1.24, loopback, 24 grey frames)
+KILLED the address asks all the same: FAIL: ?telemetry=1: no question, the panel shown, the toggle on 
+KILLED no send at the fill: FAIL: pressed after the fill, its send goes at the press, the page still visible: 0 lines FAIL: and once more on leaving: 1 lines 
+KILLED turned on after the fill, no send at the fill: FAIL: pressed after the fill, its send goes at the press, the page still visible: 0 lines FAIL: and once more on leaving: 1 lines 
+SURVIVED the fill's send more than once
+KILLED the address keeps a choice: FAIL: the address kept no choice: the next visit without it asks 
+KILLED the address shows no panel: FAIL: ?telemetry=1: no question, the panel shown, the toggle on 
+KILLED the fill's send more than once (re-run on the extended check): FAIL: turned off and on again after the fill, it sends nothing more: 1 lines FAIL: turned off, nothing more is sent: 1 lines 
+# the parent's viewer.js (133924314) on the extended check, twice:
+parent run 1 exit 1: FAIL: pressed after the fill, its send goes at the press, the page still visible: 0 lines FAIL: and once more on leaving: 1 lines FAIL: the line is its time and the report:  
+parent run 2 exit 1: FAIL: pressed after the fill, its send goes at the press, the page still visible: 0 lines FAIL: and once more on leaving: 1 lines FAIL: the line is its time and the report:  
