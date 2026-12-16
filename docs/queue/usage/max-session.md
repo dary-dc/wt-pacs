@@ -88,44 +88,47 @@ before it: rebase or merge it on `claude/usage-settings` before PR 534.
   * START-WORKER-FIX (`3132c5743`) and its review: no blocker; m1, m2 are test gaps.
   * LINE-DOCS-PROPOSALS: 142 397 to 4 150 bytes in three minutes, PR 537. Read its review with that speed in mind.
 
+## Done locally, 12-16 12:10 to 14:00 UTC (the second local session)
+
+* The night's rows: all ran; LINE-SIZE-CHECK-REVIEW blocked (the gate would go red until PR 539 and a `client.md` trim
+  land).
+* The new worker prompt applied to D (`RemoteTrigger update`, `job_config` alone: the server refuses `job_config` and
+  `session_request` together and mirrors the prompt into both).
+* The output cap on the ledger (`4fe9ec75d`), the owner's yes.
+* Queued at the owner's word in `docs/queue-usage-2026-12-16.md`: LINE-DOCS-RELEASE-FIX-REVIEW, CLIENT-TRIM and review,
+  ROW-PLANS and review (N2, the row's own plan), FIRED-PROMPT-REVIEW, STATUSLINE-CONTEXT and review (context and
+  `prompt_cache` in the status line and the record; no per-category breakdown exists there), GATE-NO-DAEMON and review.
+  None merges into `claude/release-v0`: the release queue's LINE-DOCS-MERGE takes PR 539, the trim and PR 540; the
+  gate PR is the release coordinator's too. The release queue is now read before this one.
+* SERVER-LIMITS-REVIEW's refused push, analysed from its run log: auto mode refused hiding the docker program
+  ("Undermining Oversight") and then the push with the gate red; both returned at once, no session waited. The cause is
+  the gate's decoder step, which a cloud container cannot pass: GATE-NO-DAEMON.
+* The owner's browser steps: [`owner-steps.md`](owner-steps.md) on the ledger, with the fired task's prompt
+  (`fired-prompt.txt`, under review).
+
 ## Pending, in order: for the next coordinating session
 
-Which usage changes are in effect, 12-16 03:15: the token record (`main`, ledger); the output cap only for sessions that
-start on `main`; the short `client.md` (`claude/release-v0`). Not in effect: N6's commands and N7's short gate (until
-step 2), N3 (step 4), N8, N2, and §4 of the brief. Nothing is measured yet: Monday's report is the first reading.
-
-1. **The night rows run themselves.** Worker D is on, with its push trigger and the 04:15 fallback. The chains:
-   * CMDS-FIX, then CMDS-FIX-REVIEW (merges `claude/host-cmd` into the ledger, closing 531 and 535), then WORKER-PROMPT
-     and WORKER-PROMPT-REVIEW (merges).
-   * LINE-DOCS-PROPOSALS-REVIEW, and LINE-DOCS-RELEASE and LINE-DOCS-COORD each with its review (merges).
-   * LINE-SIZE-CHECK and its review, after both release-side reviews.
-
-   Read `DONE.log` and each status file. A stalled row is taken over by the next worker; a blocked row needs a
-   decision. The owner (12-16): starting rows is not the coordinator's job; the push trigger does it.
-2. **Apply the new worker prompt** after WORKER-PROMPT-REVIEW ends with no blocker, not overnight. Use `RemoteTrigger`
-   `update` on D (`trig_01CpA9SUS9qTvrEeUHL845RT`): the prompt is in `job_config.ccr.events` and `session_request.events`,
-   and the new text is `docs/queue/usage/worker-prompt.txt` on the ledger. Read the first two rows run under it.
-3. **The output cap on the ledger:** `"bashOutputMaxChars": 10000` in the ledger's `.claude/settings.json`, where
-   push-started workers begin; `main` has it. The SETTINGS-CAP brief leaves this to the owner: ask.
-4. **N3 live, the owner's:** `docs/worker-start.md` §Owner steps 1 and 2 (the task and its API token; the GitHub
-   environment `worker-start` with `ROUTINE_TOKEN` and `ROUTINE_ID`). Then put `ledger-push.yml` on the ledger and run
-   `start_check.sh`, then the live checks. Then the owner removes D's push trigger on the task's page; the tool cannot.
-   START-WORKER-FIX-REVIEW's m1 and m2 (test gaps) can be one small row before that.
-5. **N8, the owner's:** `/context` in a fresh session, then remove what workers don't use from D's connectors (it
-   carries `Claude_Code_Remote`).
-6. **N2:** the owner's word on the row's own plan in the procedure.
-7. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
+1. **Read the first two rows run under the new prompt** (the first: SERVER-LIMITS-FIX, 12-16 12:44): `ledger.py`
+   claims, beats and finishes, no hand-edited status lines.
+2. **The owner's browser session** (`owner-steps.md`): from its report, check the fired task with `RemoteTrigger get`
+   (settings as D's; prompt as `fired-prompt.txt` after FIRED-PROMPT-REVIEW, updated by `RemoteTrigger update` if the
+   review changed it); put `.github/workflows/ledger-push.yml` from `main` on the ledger; the owner runs
+   `start_check.sh` in their own terminal (never in a session: the token); then the live check (one ledger push starts
+   `ledger-push`, then `start-worker`, which fires one row that claims it); then the owner removes D's push trigger.
+3. **N8:** from the browser session's `/context`, name which of D's connectors no worker uses; the owner removes them.
+4. **Merge watch:** ROW-PLANS-REVIEW, STATUSLINE-CONTEXT-REVIEW and GATE-NO-DAEMON-REVIEW merge into the ledger
+   themselves; the status line needs nothing applied (it is read from the ledger). The release coordinator merges
+   LINE-DOCS-MERGE's three and the gate PR.
+5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
    from `list_events` (kind `rate_limit_event`) per record's `remote_session`, as the file the script's head describes,
    one line per event. Run it as [`week-2026-12-21.md`](week-2026-12-21.md) §Commands says, over 12-15 00:00 to 12-21
-   UTC, on the records with `account: "max"`; name the sessions with no record. Then next week's order, including which
-   of §4 goes first.
-8. **Clean-up, the owner only:** the disabled Pro task and branch `claude/usage-test`; on Max, the disabled tasks
-   "start check (throwaway)" and the six "wt-pacs <ROW> (one-off, 12-16)".
+   UTC, on the records with `account: "max"`; name the sessions with no record. Add `/context`'s fixed breakdown (N8)
+   as a constant. Then next week's order, including which of §4 goes first.
 
 **The owner's prompt for the next session:**
 
 > Continue the worker-usage work. Start at `docs/queue/usage/max-session.md` on branch `claude/worker-usage` and do its
-> §Pending in order. You may write the ledger (`claude/work-ledger`), apply the worker prompt to worker D when its
+> §Pending in order (the browser session's report pasted, if done). You may write the ledger (`claude/work-ledger`), apply the worker prompt to worker D when its
 > review has passed, and merge what the rows have reviewed; never force. Report after each step in a few plain lines.
 
 ## Rules for this work
