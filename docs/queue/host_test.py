@@ -146,6 +146,17 @@ def test_fresh_hold_refused_stale_taken():
         o.close()
 
 
+def test_empty_heartbeat_counts_from_since():
+    """A hold whose heartbeat line is empty is stale an hour after its since; with neither readable it is refused."""
+    for since, taken in ((ago(59), False), (ago(61), True), ("", False)):
+        o = Origin(lock("OTHER", since).replace(f"heartbeat: {since}\n", "heartbeat: \n"))
+        try:
+            r = o.host(o.a, "hold", "ROW-A", check=False)
+            assert (r.returncode == 0) == taken and held_by(o) == ("ROW-A" if taken else "OTHER"), (since, r.stderr)
+        finally:
+            o.close()
+
+
 def test_two_holders_race():
     """Two holds at once: the push that lands first holds the host; the other is refused and writes nothing."""
     o = Origin()
@@ -278,6 +289,32 @@ def test_refused_job_reported():
         o.answer(job, {"refused": "commit on no branch"})
         out, _ = p.communicate(timeout=60)
         assert "answered: refused (commit on no branch)" in out, out
+    finally:
+        o.close()
+
+
+def test_repeated_job_id_refused():
+    """A second job with the same word in the same minute is refused, and the first job's file is left as it was."""
+    o = Origin()
+    try:
+        o.host(o.a, "hold", "ROW-A")
+        now = datetime.now(timezone.utc)
+        first = {f"jobs/{t:%Y%m%d-%H%M}-dup.json": '{"first": true}\n' for t in (now, now + timedelta(minutes=1))}
+        o.push_files(JOBS, first)
+        r = o.host(o.a, "run", "ROW-A", "dup", "probe", "--commit", o.product, check=False)
+        assert r.returncode == 1 and "already asked" in r.stderr, r.stdout + r.stderr
+        assert all(o.file(JOBS, p) == c for p, c in first.items()) and len(o.jobs()) == 2, o.jobs()
+    finally:
+        o.close()
+
+
+def test_wait_needs_an_asked_job():
+    """wait on a job never asked is refused at once, not waited on."""
+    o = Origin()
+    try:
+        o.host(o.a, "hold", "ROW-A")
+        r = o.host(o.a, "wait", "ROW-A", "20991231-2359-never", wait=30, check=False)
+        assert r.returncode == 1 and "no job 20991231-2359-never" in r.stderr, r.stdout + r.stderr
     finally:
         o.close()
 

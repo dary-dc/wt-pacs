@@ -103,7 +103,7 @@ def prepend_resume(text, line):
 
 
 def claimed(old, now, by):
-    """The status file a claim writes: a new header, or a resume of a stalled or blocked row with its history kept."""
+    """The status file a claim writes: a new header, or a resume of a stalled row with its history kept."""
     t = stamp(now)
     if old is None:
         return (f"state: started\nstarted: {t}\nheartbeat: {t}\nby: {by}\noutputs: (none yet)\n\n"
@@ -215,7 +215,7 @@ def claim(row, me):
         if "seen" not in first:
             first["seen"] = old
             st = state(old, datetime.now(timezone.utc))
-            if st not in ("none", "stalled", "blocked"):
+            if st not in ("none", "stalled"):
                 raise Lost(f"{row} is {st}" + (f" by {fields(old).get('by')}" if old else ""))
         elif old != first["seen"]:
             raise Lost(f"{row} changed on the ledger while claiming (by {fields(old or '').get('by')})")

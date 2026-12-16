@@ -20,6 +20,7 @@ QUEUE = """# test queue
 | FAB (Fable) | 01-01 00:00 | — | x | 12-31 23:00 |
 | OLD | 01-01 00:00 | — | x | 12-31 23:00 |
 | FIN | 01-01 00:00 | — | x | 12-31 23:00 |
+| BLK | 01-01 00:00 | — | x | 12-31 23:00 |
 
 ## Briefs
 
@@ -43,6 +44,7 @@ outputs: claude/old-branch abc1234
 
 ## Result
 """
+BLK = "state: blocked\nstarted: 2026-12-01 10:00 UTC\nheartbeat: 2026-12-01 11:00 UTC\nby: BLKsessn\noutputs: x\n\n## Resume\n\n## Result\n\nwhy\n"
 FIN = "state: done\nstarted: 2026-12-01 10:00 UTC\nheartbeat: 2026-12-01 11:00 UTC\nby: FINsessn\noutputs: x\n\n## Resume\n\n## Result\n\nok\n"
 
 
@@ -62,7 +64,7 @@ class Origin:
         files = {"docs/lines/coordination.md": "## Queue files\n\n* `docs/queue-test.md`, closes 2099-12-31 23:59 UTC\n\n## Next\n",
                  "docs/queue-test.md": QUEUE, "docs/queue/due.py": open(os.path.join(HERE, "due.py")).read(),
                  "docs/queue/DONE.log": "2026-12-01 09:00 UTC EARLIER done\n",
-                 "docs/queue/OLD.md": STALLED, "docs/queue/FIN.md": FIN}
+                 "docs/queue/OLD.md": STALLED, "docs/queue/FIN.md": FIN, "docs/queue/BLK.md": BLK}
         for p, c in files.items():
             os.makedirs(os.path.dirname(os.path.join(seed, p)), exist_ok=True)
             open(os.path.join(seed, p), "w").write(c)
@@ -182,12 +184,12 @@ def test_unrelated_push_is_rebuilt():
 
 
 def test_refuses_running_and_done():
-    """take ROW refuses a running row and a done row and writes nothing."""
+    """take ROW refuses a running, a done and a blocked row and writes nothing."""
     o = Origin()
     try:
         o.ledger(o.a, A_ID, "take", "ONE")
         before = sh("git", "rev-parse", BRANCH, cwd=o.bare).stdout
-        for row in ("ONE", "FIN"):
+        for row in ("ONE", "FIN", "BLK"):
             r = o.ledger(o.b, B_ID, "take", row, check=False)
             assert r.returncode == 1 and "lost:" in r.stdout, r.stdout
         assert sh("git", "rev-parse", BRANCH, cwd=o.bare).stdout == before
@@ -258,6 +260,23 @@ def test_done_one_line():
         assert header(text)["state"] == "done" and header(text)["outputs"] == "claude/x 1234567", text
         assert text.rstrip().endswith("Two lines\nof result."), text
         assert "meanwhile" in o.file("docs/queue/TWO.md")
+    finally:
+        o.close()
+
+
+def test_racing_finishes_keep_both_lines():
+    """B's done of ONE is rejected once by A's done of TWO; the rebuilt push keeps A's DONE.log line and adds B's."""
+    o = Origin()
+    try:
+        o.ledger(o.b, B_ID, "take", "ONE")
+        o.ledger(o.a, A_ID, "take", "TWO")
+        res = os.path.join(o.root, "result.txt")
+        open(res, "w").write("x\n")
+        o.hook(o.b, f"done TWO --state done --result {res}\n")
+        o.ledger(o.b, B_ID, "done", "ONE", "--state", "done", "--result", res)
+        log = o.file("docs/queue/DONE.log").splitlines()
+        assert log[0].endswith(" EARLIER done") and len(log) == 3, log
+        assert log[1].endswith(" TWO done") and log[2].endswith(" ONE done"), log
     finally:
         o.close()
 

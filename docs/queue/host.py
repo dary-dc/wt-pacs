@@ -50,8 +50,10 @@ def held(old, row, now):
     h, t = holder(f), stamp(now)
     if h == row:
         return dict(f, heartbeat=t)
-    hb = parse_stamp(f.get("heartbeat"))
-    stale = h is not None and (hb is None or (now - hb).total_seconds() >= STALE_SECONDS)
+    hb = parse_stamp(f.get("heartbeat")) or parse_stamp(f.get("since"))
+    if h is not None and hb is None:
+        raise Refused(f"held by {h}, neither heartbeat nor since readable: free it by hand")
+    stale = h is not None and (now - hb).total_seconds() >= STALE_SECONDS
     if h is not None and not stale:
         raise Refused(f"held by {h} since {f.get('since')}, heartbeat {f.get('heartbeat')}")
     taken = f"from {h}'s stale hold (heartbeat {f.get('heartbeat')})" if stale else None
