@@ -215,12 +215,12 @@ def test_fable_rows():
     """A Fable row is taken only by take --fable, and take --fable takes nothing else."""
     o = Origin()
     try:
+        r = o.ledger(o.b, B_ID, "take", "--fable")
+        assert "claimed FAB" in r.stdout and o.file("docs/queue/ONE.md") is None, r.stdout
         for row in ("ONE", "TWO", "THREE"):
             o.ledger(o.a, A_ID, "take", row)
         out = o.ledger(o.a, A_ID, "take").stdout
         assert "claimed OLD" in out, out
-        r = o.ledger(o.b, B_ID, "take", "--fable")
-        assert "claimed FAB" in r.stdout, r.stdout
     finally:
         o.close()
 
