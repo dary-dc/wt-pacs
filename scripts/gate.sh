@@ -1,22 +1,46 @@
 #!/usr/bin/env bash
 # Before pushing, fail-fast. What it needs: README.md §Prerequisites.
-#   scripts/gate.sh [--quick] [--no-browser]   --quick skips the decoders' rebuild and the absence checks; no docker skips the rebuild by name
+#   scripts/gate.sh [--quick] [--no-browser] [--brief [--log PATH]]   --quick skips the decoders' rebuild and the absence checks; no docker skips the rebuild by name
+#   --brief writes the full output to PATH (default a new temporary file) and prints only the closing lines, or on failure the whole log and its path
 # CARGO_TARGET_DIR is respected; the server absence check builds a default-feature release.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
+usage() { echo "usage: scripts/gate.sh [--quick] [--no-browser] [--brief [--log PATH]]" >&2; exit 2; }
 quick=0
 browser=1
-for arg in "$@"; do
-  case "$arg" in
+brief=0
+brief_log=
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --quick) quick=1 ;;
     --no-browser) browser=0 ;;
-    *) echo "usage: scripts/gate.sh [--quick] [--no-browser]" >&2; exit 2 ;;
+    --brief) brief=1 ;;
+    --log) [[ $# -ge 2 ]] || usage; brief_log=$(realpath -m -- "$2"); shift ;;
+    *) usage ;;
   esac
+  shift
 done
+[[ -z "$brief_log" || $brief -eq 1 ]] || usage
+cd "$ROOT"
 
 LOG="$(mktemp -d)"
-trap 'rm -rf "$LOG"' EXIT
+finish() {
+  local status=$?
+  rm -rf "$LOG"
+  if [[ $brief -eq 1 ]]; then
+    if [[ $status -eq 0 ]]; then
+      sed -n '/^GATE OK in /,$p' "$brief_log" >&3
+    else
+      cat "$brief_log" >&3
+      printf 'gate log: %s\n' "$brief_log" >&3
+    fi
+  fi
+}
+trap finish EXIT
+if [[ $brief -eq 1 ]]; then
+  brief_log="${brief_log:-$(mktemp -t gate-log.XXXXXX)}"
+  exec 3>&1 >"$brief_log" 2>&1
+fi
 t0=$SECONDS
 step() { printf '\n== %s\n' "$*"; }
 # run N CMD...: the last N lines on success, every line on failure; SKIPPED lines kept for the recap.
