@@ -1,8 +1,10 @@
 state: started
 started: 2026-12-16T01:26Z
-heartbeat: 2026-12-16T01:26Z
-by: gate-brief worker
-outputs: claude/gate-brief (not yet pushed)
+heartbeat: 2026-12-16T01:28Z
+by: TvEPfJFx
+outputs: claude/gate-brief 2a1a80e13
 ## Resume
-Claimed. Next: read worker-usage.md N7, scripts/gate.sh on claude/release-v0; add --brief and --log on claude/gate-brief.
+Pushed: scripts/gate.sh --brief [--log PATH] on claude/gate-brief. Next: the check (gate with and without --brief on one
+tip, bytes both ways; a forced failure, outputs compared up to the path line), CLAUDE.md's gate lines, draft PR into
+claude/release-v0.
 ## Result
