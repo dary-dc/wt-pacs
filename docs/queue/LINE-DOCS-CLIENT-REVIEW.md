@@ -19,7 +19,7 @@ Done. Nothing left. The fix branch waits for the owner or the coordinator to tak
 * m1: In flight said every named branch is in the release "but for three"; also outside: those five, device-round-3,
   phone-run. Corrected in the same commit. m2: the revalidate flag's condition (no round until claude/phone-run
   carries it) dropped; restored.
-* Limits (the fixtures): one commit, 600b96832; PR states as of 2026-12-16 02:0x UTC; open items read by name and
+* Limits (the fixtures): one commit, 600b96832; PR states as of 2026-12-16 about 01:50 UTC; open items read by name and
   keyword, not every clause; other line docs not read; gate.sh --quick --no-browser stops at its prerequisites here
   (WASM client unbuilt); docs only, nothing timed. New size 14 781 bytes (*measured*, wc -c).
 * For the owner, in plain words: the shortened client file (112 KB to 14 KB) keeps almost everything that is still
