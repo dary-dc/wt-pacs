@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 16:42 UTC
-heartbeat: 2026-12-16 16:42 UTC
+heartbeat: 2026-12-16 16:43 UTC
 by: TsNWhwnz
-outputs: (none yet)
+outputs: claude/release-v0 fb4ccf318 (merge), PR 557
 
 ## Plan
 
@@ -16,6 +16,7 @@ need that can skip `manifest` on a green run, a code conflict, or red CI; then a
 
 ## Resume
 
+2026-12-16 16:43 UTC: fb4ccf318 merged and pushed to claude/release-v0 (PR 557, no blocker; diff is manifest's needs and the release line only; no if: on server-tests-arm64; YAML loads); container gate stops at prerequisites (no WASM pkg); next: read the image and push-gate runs at fb4ccf318 (gh api 'repos/dary-dc/wt-pacs/actions/runs?head_sha=fb4ccf318...'), then result and done
 2026-12-16 16:42 UTC: claimed. Next: the brief.
 
 ## Result
