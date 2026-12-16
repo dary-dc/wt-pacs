@@ -1,11 +1,11 @@
 state: started
 started: 2026-12-16T01:24Z
-heartbeat: 2026-12-16T01:29Z
+heartbeat: 2026-12-16T01:31Z
 by: jLiTTw9Y
-outputs: claude/week-report 195dabbd8
+outputs: claude/week-report 73cf7f555
 ## Resume
-Done: week_report.py on claude/week-report (195dabbd8); by hand it reproduces the baseline column (commits per row: the
-baseline counts `ROW:` subjects only, 769; its method note adds `queue: ROW`, which gives 822: corrected in place next).
-Next: docs/queue/week_report_test.py (baseline reproduced; pro/none records left out and named), mutate it, the
-skeleton's commands, line doc, draft PR into claude/worker-usage. Needs a full clone: git fetch --unshallow origin.
+Done (claude/week-report 73cf7f555): week_report.py; week_report_test.py (baseline reproduced, pro/none left out and
+named, claims, allowance per row), 4 of 4 pass; 11 mutants in usage_mutants.py, 28 of 28 caught; the baseline's
+commits-per-row rule corrected in place; design N1, coordination Resume, max-session.md updated.
+Next: scripts/gate.sh --quick (result into the PR), draft PR into claude/worker-usage, then done + DONE.log.
 ## Result
