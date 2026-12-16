@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 20:33 UTC
-heartbeat: 2026-12-16 20:33 UTC
+heartbeat: 2026-12-16 20:34 UTC
 by: NtSDM8gb
-outputs: (none yet)
+outputs: claude/release-v0 a3ac5c27e (merge of PR 560)
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided by the brief: a blind review of PR 560 (`claude/main-merge-fix-2`, b29d4
 
 ## Resume
 
+2026-12-16 20:34 UTC: 2026-12-16 20:40 UTC: PR 560 reviewed, no blocker (m1: release.md line 70 still says TELEMETRY-ONE-STEP-REBASE running); merged --no-ff into claude/release-v0 at a3ac5c27e, comment budget, line-doc size (release.md 12 083) and check_links green on the merged tree. Next: read the push's CI and PR 509's merge preview (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/release-v0).
 2026-12-16 20:33 UTC: claimed. Next: the brief.
 
 ## Result
