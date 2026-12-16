@@ -79,7 +79,7 @@ but for three that wait for the owner (§Waits for the owner).
 | #359 | the next phone round's protocol, `claude/phone-protocol` | draft |
 | #385 | the plan to choose the cache's store empirically | draft |
 | #414 | the device model ([`../decode/mobile/device-model.md`](../decode/mobile/device-model.md)) | draft |
-| #481, #483, #438, #393, #384 | the window strip, the visit report, a refused frame withheld, the hardware-decode probe, the documentation round: each branch is in `claude/release-v0` by another merge | open drafts; closing is the owner's |
+| #481, #483, #438, #393, #384, #387, #392 | the window strip, the visit report, a refused frame withheld, the hardware-decode probe, the documentation round, hardware decode re-read, the 10-bit hardware routes: each branch is in `claude/release-v0` by another merge | open drafts; closing is the owner's |
 
 ## Owed runs
 
