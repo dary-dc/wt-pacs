@@ -331,6 +331,9 @@ and `DOCKER` chains" (docs.docker.com, *Docker with iptables*).
 
 * `deploy/README.md`'s `ufw allow 4433/udp && ufw allow 4433/tcp` line, for this host: the iptables rules above. The README
   keeps it, its line pointing to §Why each step, which now names Docker's warning and these rules as the other way.
+  *Corrected 2026-12-16 (DEPLOY-CMD)*: that line is now `deploy/host-setup.sh`, which takes ufw when it is active and
+  otherwise adds its rules to iptables-persistent's file; this host's file, written by the block above, is kept as is
+  but for the two rules it adds before the filter table's first rule.
 * Images built on the owner's machine, or on the host (`compose build`): the workflow's images.
 * Nothing in the product changes.
 

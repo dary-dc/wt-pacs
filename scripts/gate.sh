@@ -291,11 +291,13 @@ else
   skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
 fi
 
-step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command and the host's setup; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
 run 1 sh deploy/server_start_test.sh
 run 1 sh deploy/renew_test.sh
+run 1 sh deploy/deploy_test.sh
+run 1 sh deploy/host-setup_test.sh
 
 step "lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it"
 run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
