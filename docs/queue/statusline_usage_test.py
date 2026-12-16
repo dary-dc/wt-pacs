@@ -37,6 +37,18 @@ def test_snapshot():
         assert not os.path.exists(snap + ".tmp")
 
 
+def test_time_into_each_window():
+    """The line says how far into each window it is: 1h45m of 5 hours, day 2 of 7; a past reset shows nothing."""
+    now = time.time()
+    p = {"rate_limits": {"seven_day": {"used_percentage": 13, "resets_at": now + 5 * 86400 + 3600},
+                         "five_hour": {"used_percentage": 21, "resets_at": now + 3 * 3600 + 15 * 60 + 30}}}
+    with tempfile.TemporaryDirectory() as d:
+        assert run(p, os.path.join(d, "s.json")) == "7d 13% (day 2/7) · 5h 21% (1h44m/5h)"
+        p["rate_limits"]["five_hour"]["resets_at"] = now + 5 * 3600 - 30
+        p["rate_limits"]["seven_day"]["resets_at"] = now + 60
+        assert run(p, os.path.join(d, "s.json")) == "7d 13% (day 7/7) · 5h 21% (0h00m/5h)"
+
+
 def test_no_limits():
     with tempfile.TemporaryDirectory() as d:
         snap = os.path.join(d, "s.json")

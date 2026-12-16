@@ -51,7 +51,28 @@ def plan(rl):
     write(SNAPSHOT, {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                      "seven_day_pct": week["used_percentage"], "seven_day_resets_at": week.get("resets_at"),
                      "five_hour_pct": five.get("used_percentage"), "five_hour_resets_at": five.get("resets_at")})
-    return f"7d {week['used_percentage']:.0f}% · 5h {five.get('used_percentage') or 0:.0f}%"
+    now = time.time()
+    return (f"7d {week['used_percentage']:.0f}%{into_week(week.get('resets_at'), now)} · "
+            f"5h {five.get('used_percentage') or 0:.0f}%{into_five_hours(five.get('resets_at'), now)}")
+
+
+def seconds_into(window_s, resets_at, now):
+    if not resets_at or resets_at <= now:
+        return None
+    return max(0, window_s - (resets_at - now))
+
+
+def into_week(resets_at, now):
+    s = seconds_into(7 * 86400, resets_at, now)
+    return "" if s is None else f" (day {min(7, int(s // 86400) + 1)}/7)"
+
+
+def into_five_hours(resets_at, now):
+    s = seconds_into(5 * 3600, resets_at, now)
+    if s is None:
+        return ""
+    m = int(s // 60)
+    return f" ({m // 60}h{m % 60:02d}m/5h)"
 
 
 def context(cw, start):
