@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 15:41 UTC
-heartbeat: 2026-12-16 15:43 UTC
+heartbeat: 2026-12-16 15:44 UTC
 by: pt3hBDhs
-outputs: (none yet)
+outputs: claude/release-v0 80c6114db (merge of PR 542)
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided: review PR 542 (`claude/demo-licences` 87ed4a423) against 52e5020a1; mer
 
 ## Resume
 
+2026-12-16 15:44 UTC: 80c6114db pushed to claude/release-v0 (PR 542 merged --no-ff); next: read its CI runs (gate 49836444077/49836424706, image 49836424709), then ledger.py done
 2026-12-16 15:43 UTC: B1, m1 closed, nothing else changed; bar check passes on the merge 80c6114db, client unit tests pass, gate --brief stops at the missing WASM build; next: push 80c6114db to claude/release-v0, read its CI run
 2026-12-16 15:41 UTC: claimed. Next: the brief.
 
