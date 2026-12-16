@@ -1,0 +1,14 @@
+killed   fresh-hold-check
+killed   stale-threshold
+killed   stale-noted
+killed   free-holder-check
+killed   run-holder-check
+killed   hold-beat-age
+killed   pushed-commit-check
+killed   script-exists-check
+killed   arg-check
+killed   wait-limit
+killed   copy-once
+killed   copy-bytes
+killed   refused-summary
+killed   rebuild-recheck

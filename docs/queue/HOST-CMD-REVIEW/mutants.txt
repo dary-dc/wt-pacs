@@ -1,0 +1,12 @@
+SURVIVED job-unique
+SURVIVED wait-needs-job
+SURVIVED answered-needs-status
+killed   same-row-beats
+killed   free-clears
+killed   word-check
+killed   still-running-code
+SURVIVED crashed-summary
+SURVIVED scrubbed-summary
+killed   timeout-bounds
+killed   last-kept
+killed   job-id-form
