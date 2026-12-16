@@ -51,14 +51,30 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-16, 21:20 UTC (release and demo deploy)
+
+**Start here for the release and its demo; §Resume 16:00 below for the day's background.**
+* **The demo deploys from `main` only** (the owner, 21:20; 16:00's "from `claude/release-v0`" was a misrecord, corrected
+  there). Order: CI green on the release tip → LAB-HOST-V0-CHECK → "merge #509" → `deploy/deploy.sh <main's commit>`. The
+  docs rows (DOCS-PASS, RELEASE-SUMMARY) may follow the merge if they are late; the owner decides at "merge #509".
+* **Merge #509 as a fast-forward.** `image.yml` builds images only on a push to `claude/release-v0`, and `deploy.sh` pulls
+  images by commit: a merge commit on `main` has none. `main` is an ancestor of the release tip (0 commits the release
+  lacks), so `main` moves to the tip and deploys a commit with images; else dispatch `image.yml` on `main`.
+* **Now:** the owner creates the ARM VM; the local deploy session (private notes) readies the host (steps 1 to 5, the same
+  for either source) and waits for `main`'s commit. MAIN-MERGE-FIX-2-REVIEW: change reviewed with no blocker and merged
+  (`a3ac5c27e`); CI stopped on a Docker Hub 429, the failed jobs re-run 21:10 (runs 49898472050, 49898489508,
+  49898471930); green marks the row done. DOCS-PASS and LAB-HOST-V0-CHECK now need it (`998875ad8`), not the blocked
+  MAIN-MERGE-REVIEW.
+* **Waits for the owner:** "merge #509" after the lab-host check; PR 522; the Pro account's release worker.
+
 ## Resume 2026-12-16, 16:00 UTC (release and demo deploy)
 
 **The release and its demo deploy have their own coordinating session; start here for them.** The private half (the demo
 host, the deploy session and the port session) is in the owner's private notes; the local handoff names them. Transport options
 and the next release are another session's; worker usage is the usage session's (§Resume 14:00 below).
-* **The owner (12-16):** the demo deploys **today**, from `claude/release-v0` (not `main`), without every feature if need
-  be; first to an ARM64 host, later the second deploy host. Lab-host check, "merge #509" and the deploy from `main` follow as
-  before.
+* **The owner (12-16):** ~~the demo deploys **today**, from `claude/release-v0` (not `main`)~~ **corrected 21:20 UTC:
+  the owner never decided that; the demo deploys from `main` only, after "merge #509"** (§Resume 21:20). First to an ARM64
+  host, later the second deploy host.
 * **Done today:** ARM64 images on every push to the release branch (ARM-IMAGE, 180 server tests on aarch64); the
   admission limits with the check's own bound (SERVER-LIMITS-FIX); the idle-worker fix; PR 509's link check fixed on
   `claude/main-merge` (MAIN-MERGE, review pending). The licences: all twelve demo sets CC BY 4.0, the credit fixed twice
