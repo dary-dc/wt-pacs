@@ -4,6 +4,15 @@ heartbeat: 2026-12-16 15:41 UTC
 by: pt3hBDhs
 outputs: (none yet)
 
+## Plan
+
+Decided: review PR 542 (`claude/demo-licences` 87ed4a423) against 52e5020a1; merge into `claude/release-v0` `--no-ff` only with no blocker.
+1. `git diff 52e5020a1 87ed4a423` minus what the merge brought from `origin/claude/release-v0`: only the credit link in the bar and m1's sentence may differ (anything else is a finding).
+2. B1: merge `claude/demo-licences` into the release tip in a work tree; a conflict in code is a blocker. The bar check and the 35 client unit tests again on the merged tree.
+3. m1: `docs/studies.md` names `license_short_name` of the series index, the old name corrected in place.
+4. Gate `--brief` on the merged tree; a step the container cannot run named, not worked around.
+5. No blocker: push the merge to `claude/release-v0` (rejected: merge again at the new tip), read the push's CI run (`gate`, `image`). Red: blocker, fix loop.
+
 ## Resume
 
 2026-12-16 15:41 UTC: claimed. Next: the brief.
