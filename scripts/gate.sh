@@ -85,6 +85,9 @@ fi
 step "repo: comment budget"
 run 1 scripts/comment_budget.sh
 
+step "repo: every line doc in docs/lines/ is at most 12 288 bytes (docs/lines/README.md)"
+run 1 bash -c 'over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (( over == 0 )) && echo "line docs within 12 288 bytes"'
+
 step "repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included"
 run 1 python3 scripts/check_links.py
 run 1 python3 scripts/check_links_test.py
