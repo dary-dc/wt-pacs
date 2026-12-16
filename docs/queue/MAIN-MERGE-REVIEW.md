@@ -12,6 +12,21 @@ Decided: a merging review of PR 554 (`claude/main-merge` 568440b40) into `claude
 3. Check: `check_links.py` green on the merged tree; gate `--brief` (steps the container cannot run named).
 4. Push; done once the push's CI and PR 509's merge preview are read green; red is a blocker for the fix loop.
 
+## Findings
+
+* **B1 (blocker, CI):** the push's gate on `cebfbaeea` (run 49881169040) and PR 509's merge preview (run 49881181924)
+  each pass the whole gate ("GATE OK"; link check 0 unresolved) and fail the release's step "No skip but those the
+  runner cannot open" on "SKIPPED: the start guard's test reads the workflow with PyYAML": a test from `main` (PR 532)
+  that skips without `yaml`, which the runner's Python lacks and `gate.yml`'s `allowed` does not list. A semantic
+  conflict of the two trees, not PR 554's change. Fix loop: MAIN-MERGE-FIX, MAIN-MERGE-FIX-REVIEW.
+* **m1 (resolution):** `docs/lines/release.md` conflicted (MAIN-MERGE's paragraph against LINE-DOCS-RELEASE-FIX-2's
+  trim). Keeping both sides puts the file over the 12 288-byte step, so the MAIN-MERGE side is kept as one stale clause
+  corrected: "`main` (`55f23d517`, 12-16, PR 554) is an ancestor; none behind" (was `ab2cc0fb0`, 334 ahead); 12 276 bytes.
+* **n1:** `docs/worker-start.md` "Checks out `claude/work-ledger` and runs its `claude/work-ledger:docs/queue/due.py`"
+  names the branch twice. Not a blocker.
+* Read: option (b) as the plan asked; `check_links.py` 0 unresolved on the merged tree; a wrong path appended to
+  `docs/worker-start.md` still caught (mutation, reverted).
+
 ## Resume
 
 2026-12-16 19:22 UTC: 19:22 UTC: waiting on CI of cebfbaeea (gate push 49881169040, gate pull_request 49881181924 = PR 509's preview, image 49881168722); next: read them, done or the fix loop
