@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 14:11 UTC
-heartbeat: 2026-12-16 14:53 UTC
+heartbeat: 2026-12-16 15:04 UTC
 by: 94jnRcHV
 outputs: claude/release-v0 214b2ce3a (merge of PR 549)
 
@@ -13,6 +13,7 @@ Rules out: a code conflict (blocker), any other change in the diff (blocker), a 
 
 ## Resume
 
+2026-12-16 15:04 UTC: 16:00 CI on 214b2ce3a running (gate runs 49825297452, 49825279953; image 49825279996); waiting; next: line doc update on claude/release-v0, ledger.py done
 2026-12-16 14:53 UTC: 15:45 gate --brief green on 214b2ce3a (docker rebuild skipped by name: docker.io unreachable here); merge pushed to claude/release-v0; next: read the push's CI (gate.yml run on 214b2ce3a)
 2026-12-16 14:46 UTC: 15:35 gate run 4 green to the decoders' docker rebuild (docker.io unreachable from here); rerunning gate --brief with docker hidden so it skips by name; next: push merge, read CI
 2026-12-16 14:33 UTC: 15:10 gate run 3 stopped on this host's missing CI deps (xxhash, meson, nginx, xdotool), installed; rerunning gate --brief on 214b2ce3a; next: push merge, read CI
