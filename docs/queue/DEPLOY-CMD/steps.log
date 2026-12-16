@@ -1,0 +1,7 @@
+deploy/deploy_test.sh: all tests passed
+deploy/host-setup_test.sh: all tests passed
+deploy/renew_test.sh: all tests passed
+deploy/server_start_test.sh: all tests passed
+comment budget ok
+23 passed in 7.72s
+syntax ok
