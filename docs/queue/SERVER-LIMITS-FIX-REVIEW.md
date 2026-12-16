@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 14:11 UTC
-heartbeat: 2026-12-16 14:46 UTC
+heartbeat: 2026-12-16 14:53 UTC
 by: 94jnRcHV
-outputs: (none yet)
+outputs: claude/release-v0 214b2ce3a (merge of PR 549)
 
 ## Plan
 Decided: blind review of PR 549 (`claude/server-limits-fix` 28ac267bc) against SERVER-LIMITS-FIX's brief; merge into `claude/release-v0` `--no-ff` only with no blocker; done once the push's CI is read green.
@@ -13,6 +13,7 @@ Rules out: a code conflict (blocker), any other change in the diff (blocker), a 
 
 ## Resume
 
+2026-12-16 14:53 UTC: 15:45 gate --brief green on 214b2ce3a (docker rebuild skipped by name: docker.io unreachable here); merge pushed to claude/release-v0; next: read the push's CI (gate.yml run on 214b2ce3a)
 2026-12-16 14:46 UTC: 15:35 gate run 4 green to the decoders' docker rebuild (docker.io unreachable from here); rerunning gate --brief with docker hidden so it skips by name; next: push merge, read CI
 2026-12-16 14:33 UTC: 15:10 gate run 3 stopped on this host's missing CI deps (xxhash, meson, nginx, xdotool), installed; rerunning gate --brief on 214b2ce3a; next: push merge, read CI
 2026-12-16 14:28 UTC: 15:00 gate run 2: viewer check incl. --phones green under Chromium 141; stopped at stale-port.mjs (this host's PLAYWRIGHT_BROWSERS_PATH unset); rerunning gate --brief on 214b2ce3a; next: push merge, read CI
