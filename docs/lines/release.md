@@ -99,6 +99,7 @@ gather only; this section holds the rest. Whether the rows above enter first is 
 | #509 | `claude/release-v0` into `main` | draft; "merge #509" is the owner's word, after the lab-host check |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
+| #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
 | #524, #507, #503, #497, #490, #482, #480, #257, #255 | the other open PRs into `main`: work the release does not carry | drafts; each the owner's |
 
 ## Owed runs
