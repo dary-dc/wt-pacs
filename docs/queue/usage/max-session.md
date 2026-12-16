@@ -47,7 +47,8 @@ about these steps. Ask only where a step says so.
 3. **Monday 12-21, before the Tuesday reset: the week's report.** Fill [`week-2026-12-21.md`](week-2026-12-21.md)'s
    "week" column with its commands over 12-15 00:00 to 12-21 UTC, the token records with `account: "max"`, and the
    allowance series (one `list_events`, kind `rate_limit_event`, per record's `remote_session`). Name the sessions with
-   no record. If WEEK-REPORT is built by then, use it.
+   no record. WEEK-REPORT built it (`docs/queue/week_report.py`): write the readings as the file its head describes,
+   one line per `rate_limit_event`, and run it as `week-2026-12-21.md` §Commands says.
 4. **START-WORKER's token check:** `start_check.sh` once the owner has generated the task's API token.
 5. **Clean-up, the owner only:** the disabled Pro task "usage-test throwaway (N3 start check)", the branch
    `claude/usage-test`, and when no longer needed the Max task "start check (throwaway)".

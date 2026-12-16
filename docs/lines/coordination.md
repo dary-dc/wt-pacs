@@ -68,6 +68,8 @@ on draft PR #528 into `main` for the owner's merge. The workers run in the envir
 Max runs three fired sessions at once; the payload is a second turn (N3). The owner's answers: queue §10's rows in the
 order WEEK-REPORT, LEDGER-CMDS, GATE-BRIEF, HOST-CMD, LINE-DOCS-CLIENT, START-WORKER, each with its review; no usage
 credits, so no cache pin. **Not queued yet:** the queue file is on the ledger, which that session could not write.
+**WEEK-REPORT (12-16):** `docs/queue/week_report.py` and its test on `claude/week-report`, draft PR into
+`claude/worker-usage`; it reproduces the baseline column. Monday's run is in `week-2026-12-21.md` §Commands.
 
 ## Resume 2026-12-15
 

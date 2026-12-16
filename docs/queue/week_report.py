@@ -213,7 +213,8 @@ def sessions_started(kept):
     if not kept:
         return "not in the ledger: the worker task's run history or the hook's records"
     per = Counter(utc(r["first"]).strftime("%m-%d") for r in kept)
-    return f"{len(kept)} with a record: " + ", ".join(f"{d}: {n}" for d, n in sorted(per.items()))
+    return (f"{len(kept)} with a record: " + ", ".join(f"{d}: {n}" for d, n in sorted(per.items()))
+            + "; how each ended is not in the records")
 
 
 def usage_module():
