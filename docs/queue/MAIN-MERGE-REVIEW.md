@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-16 18:40 UTC
-heartbeat: 2026-12-16 19:22 UTC
+heartbeat: 2026-12-16 19:39 UTC
 by: nucGfNnu
-outputs: claude/release-v0 cebfbaeea, PR 554
+outputs: claude/release-v0 cebfbaeea, PR 554 merged; fix rows MAIN-MERGE-FIX, MAIN-MERGE-FIX-REVIEW
 
 ## Plan
 
@@ -37,3 +37,13 @@ Decided: a merging review of PR 554 (`claude/main-merge` 568440b40) into `claude
 2026-12-16 18:40 UTC: claimed. Next: the brief.
 
 ## Result
+
+blocked (CI red, fix loop queued). PR 554 (`claude/main-merge` 568440b40) read blind against its plan: no blocker in the change; merged `--no-ff` into `claude/release-v0` at `cebfbaeea` (PR 554 closed as merged).
+Conflict in `docs/lines/release.md` resolved within the 12 288-byte step: MAIN-MERGE's paragraph kept as one corrected clause (m1).
+Local gate `--brief` green on the merged tree (`docs/queue/MAIN-MERGE-REVIEW/gate.log`); 8 skips named: no docker daemon, netns, lavapipe, Xvfb, fetched studies, PyYAML, GL display, nginx.
+Measured: `check_links.py` 0 unresolved locally and in CI; a wrong path in `docs/worker-start.md` still caught (mutation).
+CI read: push gate 49881169040 and PR 509's preview 49881181924 pass the whole gate ("GATE OK") and fail "No skip but those the runner cannot open" on the start guard's PyYAML skip (B1): a test from `main` that the release's CI does not allow to skip. Image 49881168722 green.
+Fix loop appended: MAIN-MERGE-FIX (PyYAML pinned in CI so the test runs) and MAIN-MERGE-FIX-REVIEW (merging; done on CI and PR 509's preview green).
+For the coordinator: DOCS-PASS and LAB-HOST-V0-CHECK need MAIN-MERGE-REVIEW done; the needs to read are MAIN-MERGE-FIX-REVIEW's now.
+Fixtures and limits: this tree's tracked files; one cloud container without docker; GitHub's hosted runner for CI.
+For the owner: main is now merged into the release branch and the original broken-link failure on PR 509 is gone. CI still shows red, for a different reason: a test that came from main needs a Python library the release's CI doesn't install, and the release's CI refuses to skip tests silently. A small fix row is queued to install that library so the test actually runs; once its review sees CI green, PR 509 is ready for your word.
