@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 15:50 UTC
-heartbeat: 2026-12-16 15:50 UTC
+heartbeat: 2026-12-16 15:52 UTC
 by: WC9P5ryp
-outputs: (none yet)
+outputs: claude/release-v0 1e0d613e0, PR 556
 
 ## Plan
 
@@ -16,6 +16,7 @@ rolling back, a refusal missing, a code conflict, or red CI; then a fix row is a
 
 ## Resume
 
+2026-12-16 15:52 UTC: 1e0d613e0 merged and pushed to claude/release-v0 (PR 556, no blocker; release.md conflict kept both); container gate stops at prerequisites, deploy/renew/server-start tests and comment budget pass; next: CI gate and image runs at 1e0d613e0, line doc, append DEPLOY-CMD-FIX for the brief's item 5 (manifest needs server-tests-arm64), done
 2026-12-16 15:50 UTC: claimed. Next: the brief.
 
 ## Result
