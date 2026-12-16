@@ -106,24 +106,50 @@ before it: rebase or merge it on `claude/usage-settings` before PR 534.
 * The owner's browser steps: [`owner-steps.md`](owner-steps.md) on the ledger, with the fired task's prompt
   (`fired-prompt.txt`, under review).
 
+## Done 12-16 14:00 to 16:05 UTC (the same local session, continued)
+
+* The owner's browser session did A1, A2 and B of [`owner-steps.md`](owner-steps.md) (its report stays with the
+  owner). The fired task is `trig_01KsRiSjbKTrogj8QDV7ikqm`, "wt-pacs queue worker (fired)": set by `RemoteTrigger
+  update` to D's tools (Bash, Read, Write) and D's effort (none set; the form had put Medium), no connectors, auto-fix
+  off, the prompt `fired-prompt.txt` (FIRED-PROMPT-REVIEW: no blocker). GitHub environment `worker-start` holds
+  `ROUTINE_TOKEN` and `ROUTINE_ID`.
+* N8 measured (`/context`, a fresh session on `main` with the owner's connectors): 77.9K at start; D's only connector,
+  `Claude_Code_Remote`, is about 37 tools and up to about 32K tokens, part deferred; no worker uses one. Removed from D
+  (`clear_mcp_connections`), and D's auto-fix on PRs turned off (the owner's word: sessions start from the queue only).
+* The start check (A4), run by the owner in their terminal 15:54Z: three fires, HTTP 200, three sessions at once, each
+  ended "not due" in about 40 s without writing. The payload arrived in the first turn (no `waiting` turn this time).
+* A3: `.github/workflows/ledger-push.yml` on the ledger since `5ba420cf4` (16:00Z): from now a ledger push to a queue
+  file or `DONE.log` runs `ledger-push`, then `start-worker` on `main`, which fires the fired task per ready row. D's
+  push trigger is still on, so both react to the same push until A6; claims keep them off the same row.
+* The status line shows how far into each window (`day 2/7`, `1h45m/5h`), on the ledger `557dfa8d6`.
+* The release coordinator's two proposals (batched small reviews; the host check once code is final) in
+  `docs/design/worker-usage.md` §7.
+
 ## Pending, in order: for the next coordinating session
 
-1. **Read the first two rows run under the new prompt** (the first: SERVER-LIMITS-FIX, 12-16 12:44): `ledger.py`
-   claims, beats and finishes, no hand-edited status lines.
-2. **The owner's browser session** (`owner-steps.md`): from its report, check the fired task with `RemoteTrigger get`
-   (settings as D's; prompt as `fired-prompt.txt` after FIRED-PROMPT-REVIEW, updated by `RemoteTrigger update` if the
-   review changed it); put `.github/workflows/ledger-push.yml` from `main` on the ledger; the owner runs
-   `start_check.sh` in their own terminal (never in a session: the token); then the live check (one ledger push starts
-   `ledger-push`, then `start-worker`, which fires one row that claims it); then the owner removes D's push trigger.
-3. **N8:** from the browser session's `/context`, name which of D's connectors no worker uses; the owner removes them.
-4. **Merge watch:** ROW-PLANS-REVIEW, STATUSLINE-CONTEXT-REVIEW and GATE-NO-DAEMON-REVIEW merge into the ledger
-   themselves; the status line needs nothing applied (it is read from the ledger). The release queue's USAGE-MERGES
-   merges the gate PR, PR 539, the trim and PR 540, in that order.
-5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
+1. **The live check (A5).** At 16:05Z no row was ready and no `ledger-push` run had happened yet. On the next push that
+   finishes a row: `curl -s "https://api.github.com/repos/dary-dc/wt-pacs/actions/runs?per_page=10"` (no `gh` here)
+   shows `ledger-push` (event push, branch `claude/work-ledger`) and then `start-worker` (event `workflow_run`); read
+   `start-worker`'s `ready` and `start` jobs; `RemoteTrigger list_runs` on the fired task shows the session, and the
+   row's status file its claim. Pass: one fire per ready row, its session claims it, nothing fired for a running row.
+   If `start` fails, its log names the HTTP status (token, id, or environment branch rule).
+2. **After A5 passes:** the owner removes D's GitHub push trigger on
+   https://claude.ai/code/routines/trig_01CpA9SUS9qTvrEeUHL845RT (the tool cannot); D keeps its 04:15 timer as the
+   backup. Then update `docs/lines/coordination.md` (§Queue files' paragraph on how workers start) and the memory.
+3. **Clean-up (C), the owner's yes given 12-16:** delete the seven disabled Max tasks ("start check (throwaway)" and the
+   six "wt-pacs <ROW> (one-off, 12-16)"), the Pro task "usage-test throwaway (N3 start check)" (Pro sign-in), and the
+   branch `claude/usage-test`. The owner or the browser session, never an agent here.
+4. **Read the first rows run under the new prompts** (D's since 12-16 12:14, the fired task's from A5): `ledger.py`
+   claims, beats and finishes, no hand-edited status lines; the fired sessions' start load against D's in the records.
+5. **One shared fix, low priority:** both prompts name `mcp__github__create_pull_request`, which FIRED-PROMPT-REVIEW's
+   session did not have (workers still open draft PRs: 548, 550 to 553). Change both prompts together once the
+   working route is known.
+6. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
    from `list_events` (kind `rate_limit_event`) per record's `remote_session`, as the file the script's head describes,
    one line per event. Run it as [`week-2026-12-21.md`](week-2026-12-21.md) §Commands says, over 12-15 00:00 to 12-21
-   UTC, on the records with `account: "max"`; name the sessions with no record. Add `/context`'s fixed breakdown (N8)
-   as a constant. Then next week's order, including which of §4 goes first.
+   UTC, on the records with `account: "max"`; name the sessions with no record. Add N8's breakdown (above) as a
+   constant, and the cache misses by cause from the records (STATUSLINE-CONTEXT). Then next week's order, including
+   which of §4 goes first and the release coordinator's two proposals (§7).
 
 **The owner's prompt for the next session:**
 
