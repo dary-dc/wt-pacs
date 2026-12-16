@@ -47,6 +47,11 @@ quarter: 256 sessions in all, 16 an address; each server container capped at `SE
 (`deploy/README.md` §Container settings). Measured: tokio's workers follow the quota (4 cores, 2 workers under `--cpus 2`),
 so no thread count needs changing. Not measured: either number under load.
 
+**The gate without a docker daemon, 2026-12-16 (GATE-NO-DAEMON, `claude/gate-no-daemon`, under review).** A container with
+docker installed and no daemon answering skips the decoders' rebuild by name, as one without docker does; under `CI=true` it
+fails that step instead, so CI keeps the rebuild. Checked in a cloud container with no daemon: the full gate green with the
+step skipped by name; the step alone fails under `CI=true`; each guard removed, its case turns (`docs/queue/GATE-NO-DAEMON.md`).
+
 **The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
 gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
 
