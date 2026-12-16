@@ -3,7 +3,7 @@
 Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the plan as written on 2026-11-10 is `git show
-71550b59b:docs/lines/plan.md`; PR states by `gh api` 2026-12-16 03:30 UTC).
+71550b59b:docs/lines/plan.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC).
 
 ## Plan
 

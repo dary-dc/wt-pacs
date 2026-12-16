@@ -4,7 +4,7 @@ Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELE
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was, its 2026-11-11 to 2026-12-11
 history of every gather and review included, is `git show 71550b59b:docs/lines/release.md`; PR states by `gh api`
-2026-12-16 03:40 UTC). §V0 below is as of 2026-12-09 but for its ranked-streams line; its refresh, with PR 509's body,
+2026-12-16 about 03:05 UTC). §V0 below is as of 2026-12-09 but for its ranked-streams line; its refresh, with PR 509's body,
 is item 9 of the release's pending list (`claude/work-ledger:docs/lines/coordination.md` §Resume 2026-12-15).
 
 ## Plan
