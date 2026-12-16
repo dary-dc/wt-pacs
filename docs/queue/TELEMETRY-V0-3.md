@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-16 03:17 UTC
-heartbeat: 2026-12-16 03:40 UTC
+heartbeat: 2026-12-16 03:46 UTC
 by: ywBSc1yX
-outputs: claude/telemetry-v0-3 9f32b4564 (merge 63b451b1f; check fix 9f32b4564)
+outputs: claude/telemetry-v0-3 c75a8e268 (from claude/release-v0 71550b59b; the merge 63b451b1f of claude/telemetry-one-step-v0-2 51bfb03ff; check fix 9f32b4564); draft PR 544 into claude/release-v0, not merged; gate steps in docs/queue/TELEMETRY-V0-3/gate-63b451b1f.txt
 
 ## Resume
 
@@ -11,3 +11,15 @@ resolve keeping release changes per TELEMETRY-ONE-STEP-REBASE's status file.
 2026-12-16 03:19 UTC: merged claude/telemetry-one-step-v0-2 51bfb03ff --no-ff into claude/release-v0 71550b59b as 63b451b1f; 15 files conflicted, each resolution in the merge message. Next: client unit tests, lab/visit-report/check.mjs, mut.sh, mut-page.sh, scripts/gate.sh --brief in this checkout.
 2026-12-16 03:24 UTC: client unit tests pass on 63b451b1f (downloader, consumer, cache, controller 75/75, window, list, screen, telemetry, viewer-names, view 14/14, view-worker 3/3, presets). Prerequisites set (nginx from apt, wasm-pack 0.15.0, transport WASM built, vendor fetched, a venv of ingest/requirements.txt). Running PYTHON=<venv>/bin/python scripts/gate.sh --brief; then check.mjs, mut.sh, mut-page.sh. If this session ends: re-run them from a fresh checkout of claude/telemetry-v0-3.
 2026-12-16 03:40 UTC: full gate on 63b451b1f passed every step up to the decoders' rebuild, which failed for no docker daemon (the docker CLI present); the three absence checks after it run by hand, OK. check.mjs failed at once (nginx: unknown directive ${ELEMENT}); fixed in 9f32b4564, 48 of 48. mut.sh 11 of 11 killed. Running mut-page.sh (about 12 min). If this session ends: bash lab/visit-report/mut-page.sh on 9f32b4564, then write the result.
+2026-12-16 03:46 UTC: done. mut-page.sh 6 of 6 killed (one mutant's lines re-indented to the merged viewer.js first); rows and line doc c75a8e268; draft PR 544. Nothing left to resume.
+## Result
+
+1. **Merged** (*derived*, git): `claude/telemetry-one-step-v0-2` `51bfb03ff` `--no-ff` into a branch from `claude/release-v0` `71550b59b` (303 commits past its base): `63b451b1f`. 15 files conflicted; every resolution keeps the release's change (list in the merge message). `viewer.js` was rewritten by hand onto the release's split (`viewEvents`, `panelsOn`, `watchRoom`); the consumer keeps the release's removal of the generation and cancels; `dev-server.py` keeps only the page's schema, now 3; the line doc keeps the release's trimmed file plus one In flight entry.
+2. **The preset in the report** (a choice): schema 3 carries the release's `series.preset` beside `series.fillFrames`, which is `progress.total` and null under `on-demand` (`preset.decode === 1`, where the old code had `fillMode` false). The ADR §8 row says so.
+3. **Old names**: `api-v0.md` (the 12-09 review's n6), `design/client.md` and `ARCHITECTURE.md` named the telemetry message `metrics`; renamed. No product file names `metrics` for it (*derived*, `git grep`).
+4. **A semantic conflict, fixed** (`9f32b4564`, *measured*): the release added `${ELEMENT}` and `${MEDIA_SRC}` to the nginx template; `check.mjs` left them literal and nginx refused the file (`unknown directive "${ELEMENT}"`, the before-state). Rendered empty, as `entrypoint.sh` does without the element view. The same defect is on `claude/release-v0` until this lands.
+5. **Checked** (*measured*): client unit tests pass; telemetry check **48 of 48**; `mut.sh` **11 of 11**, `mut-page.sh` **6 of 6** killed (rows `lab/visit-report/rows/*-1216-v0-3.txt`); `scripts/gate.sh --brief` on `63b451b1f` green on every step up to the decoders' rebuild, which failed for no docker daemon; the three absence checks after it run by hand, OK. After the gate only lab files and docs changed; comment budget, links and personal paths re-run, OK.
+6. *Fixtures and limits*: one cloud container, headless Chromium (SwiftShader), nginx 1.24 on loopback, 24 grey 16-bit HTJ2K frames; no phone, no real link, no Firefox or WebKit; nothing timed. Skipped by name: the decoders' rebuild, the ingest build's steps, the dependency audit, the netem namespace test, the native checks.
+7. **Carried for the owner**: M2, left as built.
+
+**For the owner, in plain words.** The telemetry switch (one link setting, one step, for the live panel and the report) was ready but sat on a copy of V0 three hundred commits old. It is now merged onto today's V0 on its own branch, draft PR 544, waiting for its review. V0 had rewritten the page's main script and replaced the two old loading switches with the Data usage presets, so the telemetry changes were written into the new shape by hand: the report now names the preset in use. The telemetry check could not start at first because V0 added two new blanks to the web server's settings that the check did not fill; it fills them now. The check passes 48 of 48, every deliberate break of the code is caught, and the full gate passes except the one step that needs Docker, which this machine lacks. Your earlier question stands: should a browser where someone once pressed *Don't send* ignore a `?telemetry=1` link?
