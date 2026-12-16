@@ -33,7 +33,7 @@ Not measured: T1 to T6, T8, T9, T11 of the V0 inventory (a phone, real links, th
 data on cellular (T10); closing the PRs into `main` this branch carries; one clause about the host's image in `docs/design/lab-host.md` §9.
 *Rows*: TELEMETRY-ONE-STEP-REBASE running, then its review; reviewed and waiting for a gather (none queued): `claude/v0-test-gaps-client-2`,
 the host checks' branches (`host-first-run-fix`, `host-t7-publish`, `host-exact-4434`), `paint-edge-row` and `snapped-quad` (two link-check
-failures first); a failed dial keeps an idle downloader worker (V0-TEST-GAPS-CLIENT-2-REVIEW m2; the early dial's closed by IDLE-WORKER-FIX, 12-16); the host rows of 12-09 to 12-11.
+failures first); a failed dial keeps an idle downloader worker (V0-TEST-GAPS-CLIENT-2-REVIEW m2; the early dial's closed by IDLE-WORKER-FIX, 12-16, PR 546 merged at `9eaecd509` by IDLE-WORKER-FIX-REVIEW); the host rows of 12-09 to 12-11.
 
 **Ranked streams under `bbr`, 2026-12-11 (RANKED-ADOPT, `claude/ranked-adopt`, under review).** Every frame on its own
 stream, asks ranked first, `bbr` the default, the downloader's decode fix: against this branch on the relay's five forms
