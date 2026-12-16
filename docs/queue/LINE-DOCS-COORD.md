@@ -26,5 +26,5 @@ Done. Nothing left for this row; LINE-DOCS-COORD-REVIEW reads PR 538 and the map
   (12-15), the coordinator's standing rules, and three short lists of what is still open: draft pull requests (with
   whether the release already carries each), runs still owed, and questions waiting for you. Nothing was deleted from the
   record; the old text is in git and the map says, for each removed paragraph, what finished it or where its open part
-  went. It is still above the 12 KB target because the rules section alone is about 10 KB and was kept whole on purpose.
+  went. It is still above the 12 KB target because the queue list, the newest note and the rules (about 13 KB together, *measured*) were kept whole on purpose.
 * Owner decisions: none new. The merge is LINE-DOCS-COORD-REVIEW's, with no blocker.
