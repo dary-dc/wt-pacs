@@ -48,7 +48,7 @@ Checked 2026-12-16 with `gh api`; none of these heads is an ancestor of `claude/
 None queued. Two questions stay open in their evidence, never queued: rule (3) of P6 against its reference arm's own
 spread ([`dav1d-fetched-on-need.md`](../client/evidence/dav1d-fetched-on-need.md)), and why a larger first flight
 slows `l` under quinn's BBR ([`congestion-controller.md`](../client/evidence/congestion-controller.md)). TILES-STEP
-(P2's bar in code steps) is held, never queued (`claude/work-ledger:docs/queue-2026-11-14.md` §Held).
+(P2's bar in code steps) is held, never queued (`claude/work-ledger:docs/queue-2026-11-14.md` §Trimmed 2026-11-18).
 
 ## Waits for the owner
 
