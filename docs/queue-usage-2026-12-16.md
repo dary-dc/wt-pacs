@@ -62,6 +62,8 @@ wrote none of what it reads.
 | FIRED-PROMPT-REVIEW | 12-16 13:00 | — | blind: `docs/queue/usage/fired-prompt.txt` (this branch) read against `docs/worker-start.md`'s prompt on `main` and `docs/queue/usage/worker-prompt.txt`; findings in its status file; fixes only for a blocker, in the same file on `claude/fired-prompt` from this branch, draft PR into `claude/work-ledger`, not merged | 12-17 20:00 |
 | STATUSLINE-CONTEXT | 12-16 13:00 | — | `claude/statusline-context` from `claude/work-ledger`: the status line shows context and cache, the snapshot and the token record carry the cache figures; tests; its status file; draft PR into `claude/work-ledger`, not merged | 12-18 12:00 |
 | STATUSLINE-CONTEXT-REVIEW | 12-16 13:00 | STATUSLINE-CONTEXT done | the same; with no blocker, merged into `claude/work-ledger` `--no-ff` | 12-19 12:00 |
+| GATE-NO-DAEMON | 12-16 13:30 | — | `claude/gate-no-daemon` from `claude/release-v0`'s tip: `scripts/gate.sh` skips the decoders' rebuild by name when no docker daemon answers, and fails it in CI; draft PR into `claude/release-v0`, not merged; the procedure's line on `claude/gate-no-daemon-procedure` from `claude/work-ledger`, draft PR into `claude/work-ledger`, not merged; its status file | 12-17 20:00 |
+| GATE-NO-DAEMON-REVIEW | 12-16 13:30 | GATE-NO-DAEMON done | the same; with no blocker, the procedure's PR merged into `claude/work-ledger` `--no-ff`; the gate's PR not merged (the release coordinator merges) | 12-18 20:00 |
 
 ## Briefs
 
@@ -257,4 +259,21 @@ transcript (measured). *Rules out:* a per-category breakdown of the context (onl
 once); any field the reference does not name. *Check:* tests on recorded inputs (fields absent, `null` early in a
 session, after `/compact`), each mutated; one real local session's line; the record of one session carrying the
 cache figures. **Review:** blind, the same, re-run.
+
+### GATE-NO-DAEMON (appended 12-16 about 13:30 UTC, the owner's word)
+
+*Why:* SERVER-LIMITS-REVIEW (12-16 06:45, `docs/queue/SERVER-LIMITS-REVIEW.md`) could not get its gate green in a
+cloud container: the docker program is installed but no daemon runs, so the step "the decoders rebuilt from their
+pins" fails rather than skipping (`scripts/gate.sh` tests only `command -v docker`); a daemon the worker started could
+not pull the base image through the container's proxy. The worker then tried to hide the docker program to force the
+skip, and auto mode refused it, then refused the push with the gate red. *Decided:* (1) the gate skips the rebuild by
+name when `docker info` fails, as it does when docker is absent; (2) under `CI=true` (GitHub Actions sets it) a missing
+or silent daemon fails the step, never skips it, so CI keeps the check; (3) one line in the worker's procedure
+(`docs/queue-2026-11-24.md`, The worker's procedure): a worker never starts a daemon, installs, hides or changes a tool
+to alter what the gate runs; a step its container cannot run is named in the status file, and CI's run is read after
+the push. *Rules out:* skipping on a failed image pull with a daemon up, and any other step's condition. *Check:* the
+gate on a container with docker installed and no daemon skips the step by name; with `CI=true` it fails there;
+mutated: the `docker info` test removed (fails at the step), the `CI` guard removed (skips under `CI=true`); the
+README's and the gate head's words on the skip updated. **Review:** blind, the same checks re-run; it merges only the
+procedure's PR.
 
