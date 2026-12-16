@@ -192,3 +192,37 @@ Each collection asks to be credited; its page says how.
 The identifiers and file links were read from the files' own headers on 2026-12-03. `ffdm_d` could not be: its source replaced the collection with a
 corrected version on 2026-12-01, with new series identifiers, and the archive no longer serves the four files we pinned
 ([`FIXTURES.md`](FIXTURES.md) §AV1 data).
+
+### The demo's series
+
+The twelve sets [`../scripts/demo-series.sh`](../scripts/demo-series.sh) builds, which the deploy serves
+([`../deploy/README.md`](../deploy/README.md) §Several series), with their licence and the credit each asks for. Read
+2026-12-16: the IDC sets with `idc-index` 0.13.7 (IDC data release v25), the licence from its series index's
+`license_short_name` (an earlier line here named `collections_index`, which has no licence column in 0.13.7), the
+citation from its `citations_from_selection` (APA, as IDC returns it); the Zenodo set from its DataCite record (the
+Zenodo API refused this host with a 403). All twelve are **CC BY 4.0**, which allows a public demo and asks for credit:
+"identification of the creator(s)", a "URI or hyperlink to the Licensed Material", that we "indicate if You modified the
+Licensed Material", and the licence's URI; "it may be reasonable to satisfy the conditions by providing a URI or
+hyperlink to a resource that includes the required information" (CC BY 4.0 legal code §3(a)). This section is that
+resource: the list page and the viewer page link here, on `claude/release-v0`, the branch the demo deploys
+from, so the credit resolves before the release reaches `main`; the two links move to `main` with the release.
+
+**What we changed.** Every set is re-encoded: the exact series as HTJ2K, without loss; the level series and the AV1 views
+with loss ([`FIXTURES.md`](FIXTURES.md) §AV1 data). `usb_cine` and `usb_cine_rgb` keep the first 64 frames of their clip;
+a view whose id ends in `-cut` is coded at 10 bits from a 12-bit source ([`av1/payload-format.md`](av1/payload-format.md) §Depth cut).
+
+| sets | collection, as IDC or DataCite records it | licence | cite |
+| --- | --- | --- | --- |
+| `dbts_a1`, `dbts_a2`, `dbts_b1`, `dbts_c1`, `dbts_b_max` | `ea1141` | CC BY 4.0, "Creative Commons Attribution 4.0 International License", <https://creativecommons.org/licenses/by/4.0/> | Comstock, C. E., Gatsonis, C., Newstead, G. M., Snyder, B. S., Gareen, I. F., Bergin, J. T., Rahbar, H., Sung, J. S., Jacobs, C., Harvey, J. A., Nicholson, M. H., Ward, R. C., Holt, J., Prather, A., Miller, K. D., Schnall, M. D., & Kuhl, C. K. (2023). *Abbreviated Breast MRI and Digital Tomosynthesis Mammography in Screening Women With Dense Breasts (EA1141)* (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/2BAS-HR33 |
+| `uscine_crc1`, `uscine_crc2`, `uscine_crc3` | `cmb_crc` | the same | Cancer Moonshot Biobank. (2022). *Cancer Moonshot Biobank - Colorectal Cancer Collection (CMB-CRC)* (Version 11) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/DJG7-GZ87 |
+| `ustrus_1` | `prostate_mri_us_biopsy` | the same | Natarajan, S., Priester, A., Margolis, D., Huang, J., & Marks, L. (2020). *Prostate MRI and Ultrasound With Pathology and Coordinates of Tracked Biopsy (Prostate-MRI-US-Biopsy)* (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.A61IOC1A |
+| `usb_cine`, `usb_cine_rgb`, `usb_cine_long` | Zenodo 10.5281/zenodo.20901197 | "Creative Commons Attribution 4.0 International", `cc-by-4.0`, <https://creativecommons.org/licenses/by/4.0/legalcode> | Wang, C., He, T., Wang, X., Hu, J., Wang, J., Li, X., Guo, J., Lv, Q., Hao, X., Liu, J., Gou, B., Xie, C., Wang, H., Qi, X., Lin, X., Yan, C., Xiang, H., Cao, W., Gou, J., Zeng, F., Deng, D., Wu, L., Liu, L., Wan, M., Chen, Y., Zhang, S., Qu, H., Chen, H., & Zhang, Y. (2026). *Large-scale real-world validation of an AI-driven ultrasound breast cancer screening system in rural settings* [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.20901197 |
+
+For every IDC set, `idc-index` returns a second citation, IDC's own: Fedorov, A., Longabaugh, W. J. R., Pot, D., Clunie,
+D. A., Pieper, S. D., Gibbs, D. L., Bridge, C., Herrmann, M. D., Homeyer, A., Lewis, R., Aerts, H. J. W. L.,
+Krishnaswamy, D., Thiriveedhi, V. K., Ciausu, C., Schacherer, D. P., Bontempi, D., Pihl, T., Wagner, U., Farahani, K.,
+et al. (2023). National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in
+Imaging Artificial Intelligence. RadioGraphics, 43(12). https://doi.org/10.1148/rg.230180
+
+The Zenodo citation is written from DataCite's creators, title, year and publisher; Zenodo's own citation text was not
+read. Whether a collection's archive page asks for more than its dataset citation (a paper as well) is *not verified*.
