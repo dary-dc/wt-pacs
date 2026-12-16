@@ -32,7 +32,7 @@ Every branch named "done" below was checked an ancestor of `71550b59b` with `git
 * l.205–209 DOCS-SYNC-1119, -1120: done. `transport-design`'s §6.6 left unmerged for the owner: `claude/transport-design` outside the release, PR 391 kept in `transport.md` §PRs.
 * l.210–217 UNIFIED-LEVERS, UNIFIED-NAMES: done (`claude/lab-levers-one-field`, `claude/names-unified` in the release); UNIFIED-BUILDS-REVIEW and UNIFIED-SIMPLIFY-REVIEW done.
 * l.218–222 SELINUX-BUILD-RESTORE and its review: done (PR 433). Open: the twelve commits' absent hunks unjudged, kept in §In flight.
-* l.223–227, 233–242, 255–260 UNIFIED-SYNC-1124 to -1127: done. Skipped then and still open: PR 420 (kept in §PRs), PR 438 (open; `claude/failed-frame-withheld` in the release; in `client.md` §PRs).
+* l.223–227, 233–242, 255–260 UNIFIED-SYNC-1124 to -1127: done. Skipped then and still open: PR 420 (kept in §PRs), PR 438 (open; `claude/failed-frame-withheld` in the release; in `client.md` §PRs). Corrected by LINE-DOCS-RELEASE-REVIEW: also still open, PRs 404, 406, 409 (moved to §PRs at `5779699b6`) and 405, 408 (in `codecs.md`).
 * l.228–232 EVAL-RELEASE and its review: done; EVAL-RELEASE-PR (l.261): PR 450 merged into `main`.
 * l.243–247 GATE-CI: done (CI on release branches since CI-RELEASE-TRIGGER, l.3).
 * l.248–254 US-END-TO-END and its fix: done (PR 445 merged; US-END-TO-END-FIX-REVIEW done).
@@ -65,7 +65,7 @@ The whole file was the plan of 2026-11-10 toward the 2026-11-13 demo; superseded
 * l.8–74 (a) State now, as of 2026-11-10 (the demo's tables, scratch merges, the image fix, the gate, client and native, codecs, PACS and the other lines, the glossary pairs): left to git as a dated record. The image fix (l.36) done on `claude/core` (the demo ran); the glossary pairs moved to §In flight as U20 (the TERMS-DK renames).
 * l.81–98 Demo path D0–D10: done or overtaken; the demo ran from `claude/core` and the release replaced the date (`claude/oq-ingest`, `oq-client`, `oq-client-fixes`, `oq-depth-cut`, `phone-setup` are ancestors of `71550b59b`). Open: #327, #328, #330 still open, moved to §PRs.
 * l.100–109 Into main M1–M6: overtaken by the unification by merges and PR 509; #329, #331, #334 merged (M1); #303 still open, moved to §PRs; M5's lines merged into `claude/unified` (stage A2). M6 (`claude/rootless-podman-and-selinux`): not checked, left to git.
-* l.111–141 Unification U1–U24: the still-open PRs of U10, U11, U12, U15, U18, U21 moved to §PRs; U20 to §In flight; U22 and O7 (the archive) moved to §In flight (ARCHIVE-POLICY-TRADEOFF, DISCARDED-RECORD); U24 and O14 to §Waits. The rest (deletions and closes of carried branches) left to git; no branch was deleted by this row.
+* l.111–141 Unification U1–U24: the still-open PRs of U10, U11, U12, U15, U18, U21 moved to §PRs (and U4's #265, open, added by LINE-DOCS-RELEASE-REVIEW at `5779699b6`; 20 open, not 19); U20 to §In flight; U22 and O7 (the archive) moved to §In flight (ARCHIVE-POLICY-TRADEOFF, DISCARDED-RECORD); U24 and O14 to §Waits. The rest (deletions and closes of carried branches) left to git; no branch was deleted by this row.
 * l.143–160 Owner decisions O1–O14: O6, O7, O12, O14 kept in §Waits; the others read as superseded, *not checked one by one*.
 * l.162–174 Risks to the demo path: done (the demo date passed), left to git.
 * l.176–188 UNSURE items: left to git (`71550b59b` lines 176–188), named in §Pointers.
