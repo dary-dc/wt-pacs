@@ -1,0 +1,84 @@
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+checked 411 files, 4531 links, 5124 backticked paths (354 named beside their commit or removal); 0 unresolved
+exit 0
+== bash client/transport/ts/build.sh
+
+added 5 packages, and audited 6 packages in 880ms
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+  dist/session.js  13.9kb
+
+⚡ Done in 5ms
+
+  dist/ws-session.js  12.3kb
+
+⚡ Done in 5ms
+
+  dist/race-session.js  16.8kb
+
+⚡ Done in 4ms
+
+  ../../contract/run.mjs  47.9kb
+
+⚡ Done in 8ms
+
+  ../../contract/dist/fake-session.js  24.3kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/downloader-rig.js  21.1kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/dispatch-rig.js  96.7kb
+
+⚡ Done in 12ms
+
+  test/run.mjs  21.2kb
+
+⚡ Done in 5ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+exit 0
+== node client/transport/ts/test/run.mjs
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: default reader: a read a piece, saw 195 for 3 frames
+ok: readMin whole: 2 reads a frame, saw 6 for 3 frames
+ok: readMin whole: every frame bit-exact
+ok: readMin 16 KB: a head and 4 body reads a frame, saw 15 for 3 frames
+ok: readMin 16 KB: every frame bit-exact
+ok: readMin, no BYOB reader: every frame delivered bit-exact
+ok: readMin, no BYOB reader: a read a piece, saw 195
+ok: readMin undefined: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 1073741824: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: one head at read 1, of 14
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+all tests passed
+exit 0
+== bash client/transport/ts/product_test.sh
+
+  dist/session.js  13.9kb
+
+⚡ Done in 5ms
+
+  dist/ws-session.js  12.3kb
+
+⚡ Done in 4ms
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+exit 0
+== cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../lab/client-telemetry/tsconfig.json && npx tsc -p ../../../lab/client-telemetry/test/tsconfig.json && npx tsc -p ../../contract/tsconfig.json && echo typed
+typed
+exit 0
