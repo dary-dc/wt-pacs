@@ -51,8 +51,11 @@ demo host.
 | LINE-DOCS-RELEASE-FIX-2 | 12-16 17:00 | — | `claude/line-docs-release` brought to `claude/release-v0`'s tip, PR 539 updated; its status file; not merged | 12-17 06:00 |
 | LINE-DOCS-RELEASE-FIX-2-REVIEW | 12-16 17:00 | LINE-DOCS-RELEASE-FIX-2 done | blind review of the update; findings in its status file; not merged | 12-17 08:00 |
 | USAGE-MERGES-2 | 12-16 17:00 | LINE-DOCS-RELEASE-FIX-2-REVIEW done | USAGE-MERGES' brief from PR 539 on: PR 539, CLIENT-TRIM's PR 550, PR 540, each's push CI read green; its status file | 12-17 10:00 |
+| CLIENT-TRIM-FIX | 12-16 18:00 | — | `claude/client-trim-fix` from `claude/release-v0`'s tip: `docs/lines/client.md` at most 12 288 bytes with the PRESET-NAMES entry folded in CLIENT-TRIM's manner, mapped; draft PR into `claude/release-v0`; its status file; not merged | 12-17 06:00 |
+| CLIENT-TRIM-FIX-REVIEW | 12-16 18:00 | CLIENT-TRIM-FIX done | blind review; a merging review: into `claude/release-v0` `--no-ff`, push CI read green | 12-17 08:00 |
+| USAGE-MERGES-3 | 12-16 18:00 | CLIENT-TRIM-FIX-REVIEW done | USAGE-MERGES' brief for PR 540 alone, its push CI read green; its status file | 12-17 10:00 |
 | MAIN-MERGE | 12-16 14:00 | — | `claude/main-merge` from `claude/release-v0`'s tip: `origin/main` merged in, PR 509's red link check closed; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
-| MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES-2 done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
+| MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES-3 done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
 | DOCS-PASS | 12-16 03:00 | MAIN-MERGE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
@@ -294,6 +297,28 @@ merge is USAGE-MERGES-2's.
 
 USAGE-MERGES' brief, its checks and rules, for its last three merges in its order: PR 539 at the head its review names,
 then CLIENT-TRIM's PR 550, then PR 540. PR 553 is merged (USAGE-MERGES, `5ae88bcec`).
+
+### CLIENT-TRIM-FIX (appended by USAGE-MERGES-2, 12-16 18:00, its fix loop)
+
+*Decided:* PR 550 (`claude/client-trim` `690c4137d`, trimmed from `6e07bbd00`) merged into `claude/release-v0` at
+`2c19d4a57` conflicts with the release's PRESET-NAMES entry (`c5cd36d7d`) in `docs/lines/client.md` §In flight; the
+keep-both-sides resolution leaves the file at 13 128 bytes, and PR 540's size step then fails the gate ("docs/lines/client.md
+is 13128 bytes, over 12 288", run on the merge of `5bf65482e` at `2c19d4a57`). *Do:* from the release tip, bring
+`docs/lines/client.md` to at most 12 288 bytes in CLIENT-TRIM's manner: the PRESET-NAMES entry (done, reviewed, merged)
+cut to what the line still needs, each removed entry a line of `claude/work-ledger:docs/queue/CLIENT-TRIM/map.md` (or
+a `CLIENT-TRIM-FIX/map.md` beside it); "Last verified" at the new tip. *Check:* `wc -c` at most 12 288; `check_links.py`
+0 unresolved; PR 540's size step run on the branch passes; `gate.sh --brief`, a step the container cannot run named.
+*Rules out:* any change outside `docs/lines/client.md` and the map.
+
+### CLIENT-TRIM-FIX-REVIEW (appended by USAGE-MERGES-2, 12-16 18:00)
+
+Blind, by a session that wrote none of it: every removal in the map, nothing else changed, the size and link checks
+re-run. No blocker: merge into `claude/release-v0` `--no-ff` at its tip, push CI read green.
+
+### USAGE-MERGES-3 (appended by USAGE-MERGES-2, 12-16 18:00)
+
+USAGE-MERGES' brief, its checks and rules, for its last merge: PR 540 (`claude/line-size-check` `5bf65482e`, the head
+LINE-SIZE-CHECK-REVIEW names). PRs 539 and 550 are merged (USAGE-MERGES-2, `30426d69e`, `2c19d4a57`).
 
 ### MAIN-MERGE (appended by the coordinator, 12-16 14:00: PR 509's merge preview red)
 
