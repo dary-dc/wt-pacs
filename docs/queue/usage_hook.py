@@ -5,7 +5,7 @@ Reads the hook's JSON on stdin (session_id, transcript_path). Writes sessions/<f
 on the branch through a temporary index, and pushes; a rejected push is retried after a fetch. Always exits 0:
 a failure here must never stop or slow the session beyond its timeout.
 """
-import json, os, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import usage  # noqa: E402
@@ -29,6 +29,16 @@ def allowance():
         return None
 
 
+def prompt_cache(sid):
+    """The status line's last reading of this session's prompt cache (statusline_usage.py's session snapshot), if any."""
+    base, ext = os.path.splitext(SNAPSHOT)
+    try:
+        with open(f"{base}-{re.sub(r'[^A-Za-z0-9_-]', '_', sid)}{ext}", encoding="utf-8") as f:
+            return json.load(f).get("prompt_cache")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def git(*a, env=None, inp=None):
     return subprocess.run(["git", *a], capture_output=True, text=True, env=env, input=inp, timeout=40)
 
@@ -40,7 +50,7 @@ def record(hook):
               "remote_session": os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", ""),
               # allowance readings are per account: the owner names the account in each environment ("max")
               "account": os.environ.get("USAGE_ACCOUNT", ""),
-              "allowance": allowance()})
+              "allowance": allowance(), "prompt_cache": prompt_cache(hook.get("session_id", ""))})
     return s
 
 

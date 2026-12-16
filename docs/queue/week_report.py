@@ -262,6 +262,13 @@ def records_section(kept, left_out, readings):
             misses[m["cause"]][1] += m["rewrote"]
     out += ["", "Misses by cause: " + (", ".join(f"{c} {n} ({thousands(t)} tokens rewritten)"
                                                  for c, (n, t) in sorted(misses.items())) or "none") + ".", ""]
+    diagnosed, carried = Counter(), 0
+    for r in kept:
+        pc = r.get("prompt_cache") or {}
+        carried += bool(pc)
+        diagnosed.update(pc.get("miss_causes") or {})
+    out += [f"Misses by Claude Code's diagnosed cause ({carried} of {len(kept)} records carry the cache figures): "
+            + (", ".join(f"{c} {n}" for c, n in sorted(diagnosed.items())) or "none") + ".", ""]
     out += ["Ten most expensive:", "", "| session | USD at list | largest part | branch |", "| --- | --- | --- | --- |"]
     for r in sorted(kept, key=lambda r: -r["usd_list"])[:10]:
         out.append(f"| `{r.get('remote_session') or r['session_id']}` | {r['usd_list']:.2f} | {largest_part(r, prices)} | "

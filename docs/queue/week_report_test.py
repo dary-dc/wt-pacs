@@ -70,6 +70,15 @@ def test_records_not_max_left_out_and_named():
     assert wr.sessions_started(kept).startswith("1 with a record"), wr.sessions_started(kept)
 
 
+def test_diagnosed_miss_causes_summed():
+    """Claude Code's miss causes from each record's prompt_cache, summed by cause; a record without them counted out."""
+    a, b, c = record("max", "a", 1.0), record("max", "b", 1.0), record("max", "c", 1.0)
+    a["prompt_cache"] = {"misses": 3, "miss_causes": {"tools_changed": 2, "ttl_expired_5m": 1}}
+    b["prompt_cache"] = {"misses": 1, "miss_causes": {"ttl_expired_5m": 1}}
+    text = "\n".join(wr.records_section([a, b, c], [], []))
+    assert "(2 of 3 records carry the cache figures): tools_changed 2, ttl_expired_5m 2." in text, text
+
+
 def test_claims_resume_or_duplicate():
     """A re-claim after `blocked` or 60 minutes of silence is a resume; one within the hour is a duplicate."""
     t0 = wr.utc("2026-12-11 12:00")

@@ -79,6 +79,26 @@ def test_allowance_fresh_or_absent():
         assert (get("fresh")["account"], get("stale")["account"]) == ("max", ""), "the account is the environment's"
 
 
+def test_prompt_cache_of_this_session_only():
+    """The record carries the status line's prompt_cache for its own session id, and none for a session without one."""
+    with tempfile.TemporaryDirectory() as d:
+        work = setup(d)
+        os.makedirs(os.path.join(d, "t"))
+        t = usage_test.build(os.path.join(d, "t"))
+        pc = {"warm": True, "misses": 2, "miss_causes": {"tools_changed": 2}, "hit_ratio": 0.9}
+        json.dump({"session_id": "c1", "start_load": 20003, "prompt_cache": pc}, open(os.path.join(d, "snap-c1.json"), "w"))
+        ENV["CLAUDE_USAGE_SNAPSHOT"] = os.path.join(d, "snap.json")
+        try:
+            hook(work, {"session_id": "c1", "transcript_path": t})
+            hook(work, {"session_id": "c2", "transcript_path": t})
+        finally:
+            ENV["CLAUDE_USAGE_SNAPSHOT"] = "/nonexistent/snap.json"
+        origin = os.path.join(d, "origin.git")
+        get = lambda s: json.loads(sh("git", "show", f"claude/usage:sessions/2026-12-14/{s}.json", cwd=origin).stdout)
+        assert get("c1")["prompt_cache"] == pc, get("c1")
+        assert get("c2")["prompt_cache"] is None, get("c2")
+
+
 def test_bad_input_is_silent():
     with tempfile.TemporaryDirectory() as d:
         work = setup(d)
@@ -90,5 +110,6 @@ def test_bad_input_is_silent():
 if __name__ == "__main__":
     test_records_and_leaves_tree_alone()
     test_allowance_fresh_or_absent()
+    test_prompt_cache_of_this_session_only()
     test_bad_input_is_silent()
     print("ok")
