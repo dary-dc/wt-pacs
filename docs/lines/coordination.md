@@ -60,6 +60,13 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-16 (HOST-CMD)
+
+`docs/queue/host.py` (`hold`, `free`, `run`, `wait`) is on `claude/host-cmd`, built on `claude/ledger-cmds`, draft PR into
+this branch, for its review (HOST-CMD-REVIEW). It makes §The host is one at a time of `docs/queue-2026-12-09.md` one
+command per step, and `run` blocks at most 9 minutes per call. Not in the worker's procedure until it merges and the
+owner names it there: `docs/queue/HOST-CMD/README.md`.
+
 ## Resume 2026-12-16 (LEDGER-CMDS)
 
 `docs/queue/ledger.py` (`take`, `beat`, `done`) is on `claude/ledger-cmds`, draft PR into this branch, for its review
