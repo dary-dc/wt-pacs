@@ -61,6 +61,18 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-16, 03:15 UTC (worker usage)
+
+**For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** What
+changed tonight:
+* Worker D is on again (off since 12-12), with its push trigger, so rows chain overnight. At the owner's word, the 14
+  adoption rows of `docs/queue-usage-2026-12-16.md` are queued: fixes, the remaining line docs, the size check and the
+  worker prompt.
+* Merged at the owner's word: PRs 528, 534 and 532 into `main` (532 inert until `docs/worker-start.md` §Owner); 529
+  into `claude/worker-usage`; 530 and 533 into `claude/release-v0`.
+* The owner (12-16): starting rows is not the coordinator's job; the push trigger does it.
+* The new worker prompt is applied by the next session after its review, not overnight.
+
 ## Resume 2026-12-15
 
 **Start here.** The release's private half (the demo host, the next port) is in the owner's private notes; the local
