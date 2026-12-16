@@ -3,7 +3,8 @@
 Last verified 2026-12-16 against `claude/release-v0` `600b96832` (LINE-DOCS-CLIENT: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md`, and the whole file as it was is `git show
-600b96832:docs/lines/client.md`). The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design,
+600b96832:docs/lines/client.md`; reviewed 2026-12-16 by LINE-DOCS-CLIENT-REVIEW, its findings in
+`claude/work-ledger:docs/queue/LINE-DOCS-CLIENT-REVIEW.md`). The product: [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product. The design,
 its rules, decisions and open questions: [`../client/design.md`](../client/design.md); the findings:
 [`../client/evidence/`](../client/evidence/).
 
@@ -38,8 +39,9 @@ Its review, fix and re-review: PR 466 §Review, §Fix, §Re-review.
 
 ## In flight
 
-Nothing of the client's is being built at `600b96832`: every branch the earlier entries named is in `claude/release-v0`,
-but for three that wait for the owner (§Waits for the owner).
+Nothing of the client's is being built at `600b96832`. The branches the earlier entries named that are not in
+`claude/release-v0` wait for the owner: the two APIs' candidates and probes (§Waits for the owner), the open drafts of
+§PRs whose branch is outside the release, and `claude/device-round-3`, `claude/phone-run` (the device round).
 
 * **The device round** (this section's state of 2026-11-15 was stale and is in the map): RUNNER-AUTO-FIX-REVIEW left
   one blocker on its second review, so by amendment 17 of `claude/work-ledger:docs/queue-client-2026-11-14.md`
@@ -80,6 +82,7 @@ but for three that wait for the owner (§Waits for the owner).
 | #385 | the plan to choose the cache's store empirically | draft |
 | #414 | the device model ([`../decode/mobile/device-model.md`](../decode/mobile/device-model.md)) | draft |
 | #481, #483, #438, #393, #384, #387, #392 | the window strip, the visit report, a refused frame withheld, the hardware-decode probe, the documentation round, hardware decode re-read, the 10-bit hardware routes: each branch is in `claude/release-v0` by another merge | open drafts; closing is the owner's |
+| #389, #394, #395, #397, #400 | the depth cut to 8 bits (`claude/depth8`), the cache arms' rig (`claude/cache-arms`), the reports' arms (`claude/report-arms`), the web's mobile decode options (`claude/mobile-decode`), the one-press runner (`claude/phone-round`): the rows that carry the owner's decisions of 2026-11-14 to 16 ([`../client/design.md`](../client/design.md) §Open); no branch is in `claude/release-v0` | open drafts; the owner's |
 
 ## Owed runs
 
@@ -112,7 +115,7 @@ but for three that wait for the owner (§Waits for the owner).
   phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
 * **Local**: PHONE-PROBE-RUN (the probe on the phone, its AV1 codec list, whether `logcat` names the component and
   `adb` reads Chrome's `/proc`; waits for the phone on the laptop) and PHONE-DRY-RUN; `dev-server.py --revalidate` for
-  the device round ([`../client/evidence/stale-client-code.md`](../client/evidence/stale-client-code.md)).
+  the device round, which no round carries until `claude/phone-run` does ([`../client/evidence/stale-client-code.md`](../client/evidence/stale-client-code.md)).
 * Each of the view worker's open questions ([`../client/design.md`](../client/design.md) §Open) has its deciding run
   in its evidence file; none is queued.
 
