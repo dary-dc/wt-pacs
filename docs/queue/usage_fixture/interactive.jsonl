@@ -1,0 +1,111 @@
+{"type": "api-request-route"}
+{"type": "queue-operation", "timestamp": "2026-12-15T21:41:31.183Z"}
+{"type": "queue-operation", "timestamp": "2026-12-15T21:41:31.205Z"}
+{"type": "user", "timestamp": "2026-12-15T21:41:31.232Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.228Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.228Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.228Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.228Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.230Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.230Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.230Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.230Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "atis-latch"}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.252Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.254Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.255Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.256Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.256Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:31.257Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "tools-used"}
+{"type": "data-flow-records"}
+{"type": "assistant", "timestamp": "2026-12-15T21:41:32.642Z", "isSidechain": false, "requestId": "req_000", "message": {"id": "msg_001", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 14153, "cache_read_input_tokens": 63604, "output_tokens": 109, "cache_creation": {"ephemeral_1h_input_tokens": 14153, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:41:32.763Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:41:32.764Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "assistant", "timestamp": "2026-12-15T21:41:33.483Z", "isSidechain": false, "requestId": "req_002", "message": {"id": "msg_003", "model": "claude-opus-5-5", "content": [{"type": "text"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 121, "cache_read_input_tokens": 77757, "output_tokens": 34, "cache_creation": {"ephemeral_1h_input_tokens": 121, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "system", "subtype": "stop_hook_summary", "timestamp": "2026-12-15T21:41:35.230Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "queue-operation", "timestamp": "2026-12-15T21:42:01.547Z"}
+{"type": "queue-operation", "timestamp": "2026-12-15T21:42:01.548Z"}
+{"type": "user", "timestamp": "2026-12-15T21:42:01.555Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:02.717Z", "isSidechain": false, "requestId": "req_004", "message": {"id": "msg_005", "model": "claude-opus-5-5", "content": [{"type": "thinking"}], "usage": {"input_tokens": 4, "cache_creation_input_tokens": 1265, "cache_read_input_tokens": 77912, "output_tokens": 254, "cache_creation": {"ephemeral_1h_input_tokens": 1265, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:03.816Z", "isSidechain": false, "requestId": "req_004", "message": {"id": "msg_005", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 4, "cache_creation_input_tokens": 1265, "cache_read_input_tokens": 77912, "output_tokens": 254, "cache_creation": {"ephemeral_1h_input_tokens": 1265, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:03.902Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:05.033Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:05.033Z", "isSidechain": false, "requestId": "req_006", "message": {"id": "msg_007", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 626, "cache_read_input_tokens": 79177, "output_tokens": 104, "cache_creation": {"ephemeral_1h_input_tokens": 626, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:05.061Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:06.307Z", "isSidechain": false}
+{"type": "tools-used"}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:06.307Z", "isSidechain": false, "requestId": "req_008", "message": {"id": "msg_009", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 899, "cache_read_input_tokens": 79803, "output_tokens": 111, "cache_creation": {"ephemeral_1h_input_tokens": 899, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:06.328Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:07.660Z", "isSidechain": false, "requestId": "req_010", "message": {"id": "msg_011", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 13730, "cache_read_input_tokens": 80702, "output_tokens": 127, "cache_creation": {"ephemeral_1h_input_tokens": 13730, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:07.690Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:08.775Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:08.775Z", "isSidechain": false, "requestId": "req_012", "message": {"id": "msg_013", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 1068, "cache_read_input_tokens": 94432, "output_tokens": 112, "cache_creation": {"ephemeral_1h_input_tokens": 1068, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:08.792Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:08.797Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:09.996Z", "isSidechain": false, "requestId": "req_014", "message": {"id": "msg_015", "model": "claude-opus-5-5", "content": [{"type": "thinking"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 14036, "cache_read_input_tokens": 95500, "output_tokens": 317, "cache_creation": {"ephemeral_1h_input_tokens": 14036, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:09.998Z", "isSidechain": false, "requestId": "req_014", "message": {"id": "msg_015", "model": "claude-opus-5-5", "content": [{"type": "text"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 14036, "cache_read_input_tokens": 95500, "output_tokens": 317, "cache_creation": {"ephemeral_1h_input_tokens": 14036, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:11.705Z", "isSidechain": false, "requestId": "req_014", "message": {"id": "msg_015", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 14036, "cache_read_input_tokens": 95500, "output_tokens": 317, "cache_creation": {"ephemeral_1h_input_tokens": 14036, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:12.129Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:14.156Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:14.155Z", "isSidechain": false, "requestId": "req_016", "message": {"id": "msg_017", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 1567, "cache_read_input_tokens": 109536, "output_tokens": 220, "cache_creation": {"ephemeral_1h_input_tokens": 1567, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:14.196Z", "isSidechain": false}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:14.202Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:15.908Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:15.907Z", "isSidechain": false, "requestId": "req_018", "message": {"id": "msg_019", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 1, "cache_creation_input_tokens": 5382, "cache_read_input_tokens": 111103, "output_tokens": 188, "cache_creation": {"ephemeral_1h_input_tokens": 5382, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:15.943Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:17.182Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:17.182Z", "isSidechain": false, "requestId": "req_020", "message": {"id": "msg_021", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 1458, "cache_read_input_tokens": 116485, "output_tokens": 128, "cache_creation": {"ephemeral_1h_input_tokens": 1458, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:17.204Z", "isSidechain": false}
+{"type": "last-prompt"}
+{"type": "atis-latch"}
+{"type": "api-request-route"}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:18.660Z", "isSidechain": false}
+{"type": "tools-used"}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:18.660Z", "isSidechain": false, "requestId": "req_022", "message": {"id": "msg_023", "model": "claude-opus-5-5", "content": [{"type": "thinking"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 5144, "cache_read_input_tokens": 117943, "output_tokens": 354, "cache_creation": {"ephemeral_1h_input_tokens": 5144, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:19.062Z", "isSidechain": false, "requestId": "req_022", "message": {"id": "msg_023", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 5144, "cache_read_input_tokens": 117943, "output_tokens": 354, "cache_creation": {"ephemeral_1h_input_tokens": 5144, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:19.068Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:20.412Z", "isSidechain": false, "requestId": "req_022", "message": {"id": "msg_023", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 2, "cache_creation_input_tokens": 5144, "cache_read_input_tokens": 117943, "output_tokens": 354, "cache_creation": {"ephemeral_1h_input_tokens": 5144, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:20.546Z", "isSidechain": false}
+{"type": "data-flow-records"}
+{"type": "attachment", "timestamp": "2026-12-15T21:42:21.600Z", "isSidechain": false}
+{"type": "tools-used"}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:21.600Z", "isSidechain": false, "requestId": "req_024", "message": {"id": "msg_025", "model": "claude-opus-5-5", "content": [{"type": "thinking"}], "usage": {"input_tokens": 4, "cache_creation_input_tokens": 5429, "cache_read_input_tokens": 123087, "output_tokens": 657, "cache_creation": {"ephemeral_1h_input_tokens": 5429, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:22.655Z", "isSidechain": false, "requestId": "req_024", "message": {"id": "msg_025", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 4, "cache_creation_input_tokens": 5429, "cache_read_input_tokens": 123087, "output_tokens": 657, "cache_creation": {"ephemeral_1h_input_tokens": 5429, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:22.662Z", "isSidechain": false}
+{"type": "assistant", "timestamp": "2026-12-15T21:42:23.304Z", "isSidechain": false, "requestId": "req_024", "message": {"id": "msg_025", "model": "claude-opus-5-5", "content": [{"type": "tool_use"}], "usage": {"input_tokens": 4, "cache_creation_input_tokens": 5429, "cache_read_input_tokens": 123087, "output_tokens": 657, "cache_creation": {"ephemeral_1h_input_tokens": 5429, "ephemeral_5m_input_tokens": 0}, "service_tier": "standard"}}}
+{"type": "user", "timestamp": "2026-12-15T21:42:23.310Z", "isSidechain": false}
