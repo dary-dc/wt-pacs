@@ -4,6 +4,16 @@ heartbeat: 2026-12-16 16:42 UTC
 by: TsNWhwnz
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind merging review of PR 557 (`claude/deploy-cmd-fix`) against DEPLOY-CMD-FIX's brief, merged `--no-ff`
+into `claude/release-v0` at its tip with no blocker, out of table order. Check: (1) the diff is `manifest`'s `needs`
+and the line doc only; (2) `server-tests-arm64` has no `if:` and runs on every event `manifest` does, so the new need
+never skips the joined tags; (3) the YAML loads; (4) the branch's image run 49847517838 read job by job; (5) merge at
+the tip, gate `--brief` on the merged tree (a step the container cannot run named); (6) push, read the merge's `image`
+run: green with `manifest` started after both `image` legs and `server-tests-arm64`. A blocker: any other change, a
+need that can skip `manifest` on a green run, a code conflict, or red CI; then a fix row, no merge.
+
 ## Resume
 
 2026-12-16 16:42 UTC: claimed. Next: the brief.
