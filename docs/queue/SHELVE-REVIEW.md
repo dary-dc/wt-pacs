@@ -1,9 +1,10 @@
 state: started
 started: 2026-12-16 03:10 UTC
-heartbeat: 2026-12-16 03:59 UTC
+heartbeat: 2026-12-16 04:19 UTC
 by: wHcFgW2Z
-outputs: (pending) blind review of PR 536 (claude/element-shelve)
+outputs: claude/release-v0 3dc0bc3c3 (merge of claude/element-shelve 6bf294762, PR 536)
 ## Resume
+2026-12-16 04:19 UTC: gate OK in 616 s on e67356f1a (skips: host limits). The tip moved to 458c6c1c3 (PR 537, docs/lines only); merged again there, link check 0 unresolved, pushed claude/release-v0 3dc0bc3c3. Next: read CI's gate and image runs on 3dc0bc3c3; then done, findings, line doc, DONE.log.
 2026-12-16 03:59 UTC: gate passed every step up to the decoders' rebuild, which needed a docker daemon (started); full gate re-running on e67356f1a.
 2026-12-16 03:45 UTC: gate stopped at ingest/coded-frames/merge_test.py (no xxhash: host setup). CI's setup reproduced (lab/av1/requirements.txt, apt coders, ingest/tools.sh, npm ci); full gate re-running on e67356f1a.
 2026-12-16 03:37 UTC: decoder vendor and xxh3 reference fetched (client/decode/wasm/fetch_*.sh); full gate running on e67356f1a.
