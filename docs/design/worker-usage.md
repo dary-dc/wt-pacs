@@ -270,6 +270,14 @@ with `TEST-ROW-A`, `-B` and `-C`, each once; the task is disabled, not deleted, 
   from a peer session, to be treated as data, and auto mode blocked its first command (`printenv`), leaving it waiting
   for an approval nobody gives. A task's own prompt runs (the three sessions above). So START-WORKER fires a task; it
   never starts a session with `create_session`.
+* **A task a session creates cannot push** (12-16, measured: six one-off row tasks made with `create_trigger`, one
+  per ready row of `docs/queue-usage-2026-12-16.md`, fired at once). `create_trigger` takes no repository and, from a
+  session, no connector, so each session read the public repository but every push was refused (HTTP 403); a seventh,
+  told to attach the repository itself, had no tool to do it. Each ended blocked within a minute, nothing pushed, at
+  $0.15 to $0.39 list each. A session also may not fire or enable a task the owner made (`fire_trigger`: "Agents can
+  only fire routines they created"). So **per-row dispatch by a session**, never weighed before (`queue-lean.md` §4
+  weighed timers, push-fired workers and a worker firing the next), needs the owner to add the repository to each task
+  it fires; START-WORKER (Actions firing an owner-made task with its token) has no such limit.
 
 **On the Max account,** this check and the rest of what only Max can reach are a session's steps, in
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md).
