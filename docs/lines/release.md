@@ -382,6 +382,10 @@ it here (`60dc748e1`), the whole gate OK on the merged tree with the audit run. 
 (`56d1c5016`) merged `--no-ff`, each at its last review's commit plus only that review's line note, no conflict; the whole gate
 OK at `30a70d337` with the audit run (1105 s, 64 steps; skips named in `claude/work-ledger:docs/queue/RELEASE-V0-GATHER-2/`).
 Owed: RELEASE-V0-GATHER-2-REVIEW.
+2026-12-16, GATE-BRIEF (`docs/design/worker-usage.md` N7 on `claude/worker-usage`): `scripts/gate.sh --brief [--log PATH]`
+on `claude/gate-brief`, draft PR into this branch. A passing run printed 1 701 bytes against 14 667 without it, and a
+forced failure printed the same bytes plus one path line; counts and fixtures in `claude/work-ledger:docs/queue/GATE-BRIEF.md`.
+Owed: GATE-BRIEF-REVIEW.
 
 ## Unification (the owner, 2026-11-09)
 

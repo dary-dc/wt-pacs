@@ -102,4 +102,5 @@ Every agent working here, supervised or not:
 scripts/gate.sh          # client bundles, type-check, server tests, decoders rebuilt, absence checks
 scripts/gate.sh --quick  # skip the decoders' rebuild (docker) and the three absence checks
 scripts/gate.sh --no-browser  # skip the browser steps, and say so
+scripts/gate.sh --brief --log <path>  # the full output to <path>; prints the closing lines, or on failure all of it
 ```
