@@ -7,6 +7,9 @@ home (`CLAUDE.md` §Docs); it is updated in place, and git keeps its history.
 **A session working on a line reads its file first and updates it before it ends**: state now, open, any new
 decision, and the date at the top. Something learned for another line goes into that line's file.
 
+A file here is at most **12 288 bytes**: `scripts/gate.sh` fails past it and names the file and its size. Finished
+entries leave the file, and git keeps them (N4 of the worker-usage design, on `claude/worker-usage`).
+
 | line | goal | file | last verified |
 | --- | --- | --- | --- |
 | release | merges, review order, branch and PR hygiene across the lines, toward the release into `main` (named `coordination` until 2026-11-24) | [`release.md`](release.md) | 2026-11-11; Open 8 2026-11-16 |
