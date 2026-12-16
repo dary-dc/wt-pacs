@@ -102,6 +102,9 @@ Nothing of the client's is being built at `600b96832`. The branches the earlier 
   LTE (the keep part has no pause there); the scroll and reading a tie but CLEAN's reading ×1.06; `dbts_b1-q8-g8` only, the
   container's relay, headless Chromium, *measured*.
 
+The three entries above reach `claude/release-v0` through PRESET-DOCS-GATHER (2026-12-16, `claude/preset-docs-gather`,
+draft PR 543); what each still owes is unchanged.
+
 ## PRs
 
 | PR | what | state |
