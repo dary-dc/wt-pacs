@@ -1,0 +1,61 @@
+PASS schedule: 4 rounds visit all 6 sizes, four runs each
+PASS schedule: A B B A, A alternating by round
+PASS schedule: the sizes' order rotates by round
+PASS fit: ms = 3 + 2·MP comes back exactly
+PASS paired: hardware minus software within a round is the 5 ms put between them
+  as-written: prefer-software first: a 3.53 ms, b 21.34 ms/MP, r² 1.000
+  as-written: prefer-software output: a 0.96 ms, b 19.87 ms/MP, r² 1.000
+  as-written: prefer-software native: a 0.16 ms, b 2.66 ms/MP, r² 0.987
+  as-written: prefer-software rgba: a 0.37 ms, b 6.81 ms/MP, r² 0.987
+  as-written: prefer-software draw: a 6.25 ms, b 49.97 ms/MP, r² 0.995
+  as-written: prefer-hardware: exact 0/0
+  as-written: prefer-software: exact 72/72
+  as-written: errors 36
+PASS the page posts every round's rows as the round ends
+PASS software: every run gives its first decode and its six timed ones, each followed by one use
+PASS software: output and native copy are fitted over all six sizes
+PASS software: every native copy's luma is dav1d's (72 checked)
+PASS hardware: each run either decodes or records its error, and the run goes on
+  fixed: prefer-software first: a 2.48 ms, b 22.26 ms/MP, r² 1.000
+  fixed: prefer-software output: a 2.11 ms, b 19.39 ms/MP, r² 1.000
+  fixed: prefer-software native: a 0.04 ms, b 2.32 ms/MP, r² 0.998
+  fixed: prefer-software rgba: a 0.11 ms, b 6.31 ms/MP, r² 0.994
+  fixed: prefer-software draw: a 0.63 ms, b 45.90 ms/MP, r² 1.000
+  fixed: prefer-software~fixed first: a 22.57 ms, b 21.39 ms/MP, r² 0.999
+  fixed: prefer-software~fixed output: a 22.67 ms, b 19.47 ms/MP, r² 1.000
+  fixed: prefer-software~fixed native: a 0.27 ms, b 2.01 ms/MP, r² 0.998
+  fixed: prefer-software~fixed rgba: a -0.43 ms, b 6.27 ms/MP, r² 0.993
+  fixed: prefer-software~fixed draw: a 5.87 ms, b 40.62 ms/MP, r² 0.998
+  fixed: prefer-software: exact 72/72
+  fixed: prefer-software~fixed: exact 72/72
+  fixed: errors 0
+PASS mutant fixed (20 ms held in every output): a moves 20.6 ms, b 0.08 ms/MP
+  pixels: prefer-software first: a 4.44 ms, b 21.27 ms/MP, r² 0.998
+  pixels: prefer-software output: a 2.45 ms, b 20.00 ms/MP, r² 0.999
+  pixels: prefer-software native: a 0.08 ms, b 2.52 ms/MP, r² 0.998
+  pixels: prefer-software rgba: a 1.42 ms, b 5.71 ms/MP, r² 0.995
+  pixels: prefer-software draw: a -1.62 ms, b 50.94 ms/MP, r² 0.998
+  pixels: prefer-software~pixels first: a 5.38 ms, b 24.83 ms/MP, r² 0.998
+  pixels: prefer-software~pixels output: a 2.00 ms, b 24.55 ms/MP, r² 1.000
+  pixels: prefer-software~pixels native: a 0.09 ms, b 2.52 ms/MP, r² 0.998
+  pixels: prefer-software~pixels rgba: a -0.15 ms, b 6.23 ms/MP, r² 0.992
+  pixels: prefer-software~pixels draw: a 6.01 ms, b 45.16 ms/MP, r² 0.998
+  pixels: prefer-software: exact 72/72
+  pixels: prefer-software~pixels: exact 72/72
+  pixels: errors 0
+PASS mutant pixels (4 ms a megapixel held in every output): b moves 4.55 ms/MP, a -0.4 ms
+  plane: prefer-software first: a 1.87 ms, b 22.11 ms/MP, r² 1.000
+  plane: prefer-software output: a 2.38 ms, b 18.70 ms/MP, r² 0.999
+  plane: prefer-software native: a 0.13 ms, b 2.50 ms/MP, r² 0.999
+  plane: prefer-software rgba: a 0.61 ms, b 5.87 ms/MP, r² 0.993
+  plane: prefer-software draw: a 2.86 ms, b 47.71 ms/MP, r² 1.000
+  plane: prefer-software~plane first: a 0.91 ms, b 23.27 ms/MP, r² 0.995
+  plane: prefer-software~plane output: a 1.42 ms, b 19.73 ms/MP, r² 0.999
+  plane: prefer-software~plane native: a 0.23 ms, b 2.43 ms/MP, r² 0.995
+  plane: prefer-software~plane rgba: a 0.36 ms, b 5.73 ms/MP, r² 0.995
+  plane: prefer-software~plane draw: a 1.39 ms, b 47.28 ms/MP, r² 0.996
+  plane: prefer-software: exact 72/72
+  plane: prefer-software~plane: exact 0/72
+  plane: errors 0
+PASS mutant plane (one luma byte flipped): every native copy of the mutated arm reads not exact, none of the other's
+all passed

@@ -1,0 +1,4 @@
+refresh-1s: 12 blocks; slope sd 4.3 largest 10.3 mW; edges sd 34.1 largest 68.0 mW
+refresh-10s: 12 blocks; slope sd 7.9 largest 12.2 mW; edges sd 3.0 largest 19.2 mW
+refresh-20s: 12 blocks; slope sd 12.9 largest 33.8 mW; edges sd 3.0 largest 19.2 mW
+refresh-30s: 12 blocks; slope sd 44.6 largest 91.4 mW; edges sd 28.5 largest 64.8 mW

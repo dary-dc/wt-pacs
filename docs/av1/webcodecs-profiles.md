@@ -118,6 +118,15 @@ the hardware cells come from [`browser.md`](../decode/browser.md) §Chromium and
 | Firefox, macOS VideoToolbox | yes / no / no [G5] | yes / yes / no [G5] | *nf* | yes | no [G5] | *nf* |
 | Firefox Android, any | no — WebCodecs refused [G1] | | | | | |
 
+*Corrected 2026-12-04* ([`../decode/hardware.md`](../decode/hardware.md) §19): **Chromium, macOS VideoToolbox, 10 bits**
+is not *nf*: Chromium asks VideoToolbox for `kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange`, whose IOSurface is
+`P010`, so a 10-bit stream reaches the chip and its frame's `format` is null (S, 157.0.8103.79, §19.2 there).
+**Chrome Android, MediaCodec, 4:0:0**: no, measured on one phone (a Galaxy S23, Chrome 157): `isConfigSupported` true at
+256 × 256, then `EncodingError` at flush; its frames are `RGBA` (the "8-bit RGB" above). **The decoder order on
+Android** (owed below): `no-preference` returned software frames (`I420`, `I420P10`) at 256 × 256 on that phone,
+including forms its hardware decoder takes (M); whether that holds at a view's size is not known. That is the one run on
+Chrome for Android; the rest of *What is owed* stands.
+
 ## Chromium
 
 Read at `chromium/src` main, tip `db89eb15d8217da45eb6c974402e0e039402371c`, 2026-11-07

@@ -2315,6 +2315,10 @@ with a decoder that is not installed by default. Nothing to adopt.
 therefore waits on a device run (§Open), and at best covers the same
 8-bit 4:2:0 grey.
 
+*Corrected 2026-12-04:* "No hardware decoder is on that path" holds for the flag's path only. On a device with an AV1
+hardware decoder WebKit turns `WebCodecsAV1Enabled` on itself and sends `av01.0` to VideoToolbox: 8-bit `NV12`, 10-bit
+`format` null (S, [`hardware.md`](hardware.md) §4.3, §19.2; [`browser.md`](browser.md) §WebKit).
+
 **Built: the client reads 8-bit GBR as RGB.** `av1-webcodecs.js` takes a `BGRX` or `RGBX` frame of a
 4:4:4 identity stream and splits it into the G, B and R planes it was coded in. Grey returned as RGB is still
 refused. The per-layout probe now passes `c8` in Firefox, so an 8-bit colour series decodes there through

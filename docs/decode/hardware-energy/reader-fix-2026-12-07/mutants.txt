@@ -1,0 +1,13 @@
+killed: disagreement ignored (the counter's verdict taken)
+    FAIL: disagree: counter second costs more, current tie, the pair second costs more
+killed: the 20 s rule removed from the verdict
+    FAIL: slow counter: changes every 30.0 s, dropped True, counter tie, the pair undecided: the readings disagree
+killed: the sampler back to 1 s after each read
+    FAIL: slow adb: samples a 8 s block ['6 samples', '5 samples']
+    FAIL: slow adb: probe took 4 samples in 6 s, adb latency {'median': 0.5001974919999839, 'max': 0.5002186140000049}
+killed: a rising counter not voided
+    FAIL: counter up: the first block reads void (None)
+killed: adb's latency not reported
+    FAIL: slow adb: probe took 6 samples in 6 s, adb latency {}
+killed: the pair's verdict not printed
+    FAIL: one verdict: counter second costs more, current second costs more, the pair second costs more, printed 0 time(s)
