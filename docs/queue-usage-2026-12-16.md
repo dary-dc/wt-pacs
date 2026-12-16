@@ -21,6 +21,7 @@ author `dary-dc`); the start check on Max (N3: three sessions at once, the paylo
 | --- | --- | --- | --- | --- |
 | WEEK-REPORT | 12-16 01:00 | — | `docs/queue/week_report.py` and its test on `claude/week-report` from `claude/worker-usage`; the baseline column reproduced; its status file; draft PR into `claude/worker-usage`, not merged | 12-18 12:00 |
 | WEEK-REPORT-REVIEW | 12-16 01:00 | WEEK-REPORT done | findings in its status file; fixes only for a blocker it states | 12-19 12:00 |
+| WEEK-REPORT-FIX-REVIEW | 12-16 02:00 | WEEK-REPORT-REVIEW done | a session that wrote none of WEEK-REPORT, its review or the fix: B1 closed (both stamp forms read, an unreadable line stops the script; the fix's test fails on 73cf7f555 and passes on 32703a4ab), nothing else changed; with no blocker, claude/week-report fast-forwarded to 32703a4ab (never the findings commit 2b31a866f, never forced); findings in its status file | 12-17 12:00 |
 | LEDGER-CMDS | 12-16 01:00 | — | `docs/queue/ledger.py` (`take`, `beat`, `done`) and its tests on `claude/ledger-cmds` from `claude/work-ledger`; the replay; its status file; draft PR into `claude/work-ledger`, not merged | 12-18 20:00 |
 | LEDGER-CMDS-REVIEW | 12-16 01:00 | LEDGER-CMDS done | the same | 12-19 20:00 |
 | GATE-BRIEF | 12-16 01:00 | — | `claude/gate-brief` from `claude/release-v0`: `scripts/gate.sh --brief` and `--log`; its status file; draft PR into `claude/release-v0`, not merged | 12-18 12:00 |
@@ -29,6 +30,7 @@ author `dary-dc`); the start check on Max (N3: three sessions at once, the paylo
 | HOST-CMD-REVIEW | 12-16 01:00 | HOST-CMD done | the same | 12-21 12:00 |
 | LINE-DOCS-CLIENT | 12-16 01:00 | — | `claude/line-docs-client` from `claude/release-v0`: `docs/lines/client.md` in N4's order, finished entries out; the map; its status file; draft PR into `claude/release-v0`, not merged | 12-18 20:00 |
 | LINE-DOCS-CLIENT-REVIEW | 12-16 01:00 | LINE-DOCS-CLIENT done | the same | 12-19 20:00 |
+| LINE-DOCS-CLIENT-FIX-REVIEW | 12-16 02:00 | LINE-DOCS-CLIENT-REVIEW done | a session that wrote none of LINE-DOCS-CLIENT, its review or the fix: PRs 389, 394, 395, 397, 400 back in client.md as open, map l.615 and l.824 corrected, the two minors, nothing else changed; with no blocker, claude/line-docs-client fast-forwarded to abab67a3d (never forced); findings in its status file | 12-17 12:00 |
 | SETTINGS-CAP | 12-16 01:00 | — | `"bashOutputMaxChars": 10000` added to `.claude/settings.json` on `claude/settings-cap` from `claude/usage-settings`; its check; its status file; draft PR into `main`, not merged | 12-17 20:00 |
 | SETTINGS-CAP-REVIEW | 12-16 01:00 | SETTINGS-CAP done | the same | 12-18 20:00 |
 | START-WORKER | 12-16 01:00 | — | `claude/start-worker` from `main`: `ledger-push.yml`, `start-worker.yml`, the fired task's prompt as text for the owner; checks; its status file; draft PR into `main`, not merged | 12-20 12:00 |
