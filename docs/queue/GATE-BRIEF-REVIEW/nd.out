@@ -1,0 +1,2 @@
+scripts/gate.sh: line 42: /nonexistent/dir/x.log: No such file or directory
+scripts/gate.sh: line 34: 3: Bad file descriptor
