@@ -34,6 +34,7 @@ The PRs this plan named that are still open (19), with the action it proposed; e
 | #205, #217, #257, #214 | notes "not to merge" (`day-summary-2026-10-27`, `merge-order-2026-10-28`, `-10-29`, `viewer-spike`) | close; archive (U15, O6) |
 | #193, #215 | `viewer-requirements`, `viewer-a-step1` | close (U18, O6) |
 | #255, #297, #300 | `line-viewer` → `main`; `viewer-seam`, `viewer-seam2` → `line-viewer` | keep, parked (U18) |
+| #265 | `core-exp2` → `core` | close; archive after M3 (U4) |
 | #303 | `core-onepass` → `core` | close: it lacks mainbase's signed 8-bit range fix (U21, M3) |
 | #309 | `av1-paint-depth` → `av1-unified-mainbase` | archive: no reduced-depth preview (U11); kept out of `claude/unified-codecs` (call M6) |
 | #327, #328, #330 | `oq-client-fixes`, `oq-depth-cut`, `phone-setup` → the demo's bases | close as carried (D5); their branches are in the release |

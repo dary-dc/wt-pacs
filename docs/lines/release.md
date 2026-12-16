@@ -100,7 +100,8 @@ gather only; this section holds the rest. Whether the rows above enter first is 
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
-| #351, #355, #363, #500 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 certificate renewal into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
+| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 plain-HTTP deploy, endpoint origin, certificate renewal and endpoint admission into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
+| #404, #406, #409 | `claude/agents-docs`, `claude/delivery` (rigs), `claude/phone-run` (the device round, [`client.md`](client.md) §In flight): outside the release, skipped by UNIFIED-SYNC-1124 | still open, drafts into `claude/unified`; the owner's |
 | #524, #507, #503, #497, #490, #482, #480, #257, #255 | the other open PRs into `main`: work the release does not carry | drafts; each the owner's |
 
 ## Owed runs

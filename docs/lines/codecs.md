@@ -136,7 +136,7 @@ exact HTJ2K series; no residual, no server or wire change.
 only if carried); #356, #360–#365, stale drafts whose branches the release carries (open; closes are the owner's).
 
 **Owed runs.** #368 on a phone; the coding error converted to display levels at the current window, against the
-quality study's rows; the next phone round ([`client.md`](client.md) §Waits for the owner, pre-registered in
+quality study's rows; the next phone round ([`client.md`](client.md) §Owed runs, pre-registered in
 [`../phone-rows/next-round.md`](../phone-rows/next-round.md)).
 
 **Waits for the owner.** Taking #368 and its open choices (the unchecked label, block or paint, the mask); which ingest
