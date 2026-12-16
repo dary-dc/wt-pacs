@@ -6,4 +6,4 @@ outputs: —
 
 ## Resume
 
-Claimed. Next: read LINE-DOCS-RELEASE's status file and its PR, review blind per LINE-DOCS-CLIENT-REVIEW's brief.
+Three reviewers (release; transport; codecs+plan) read old 71550b59b against PR 539 dbebca1af; then trial-merge into claude/release-v0 in a worktree, gate, findings here.
