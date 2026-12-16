@@ -6,7 +6,7 @@ every branch named is an ancestor of `600b96832`, checked with `git merge-base -
 Where an entry held an open item, the item is named and where it now stands. Line numbers are the old file's.
 
 Every review row named "owed" or "next" in the old entries has `state: done` in its status file on this branch as of
-2026-12-16 01:40 UTC (checked: OUTAGE-WITHHELD-FIX-REVIEW, GROUP-HOLD-LOSS-REVIEW, MANIFEST-PRELOAD-REVIEW,
+2026-12-16 about 01:30 UTC (checked: OUTAGE-WITHHELD-FIX-REVIEW, GROUP-HOLD-LOSS-REVIEW, MANIFEST-PRELOAD-REVIEW,
 LOSSLESS-BACK-M2-REVIEW, FULL-SCREEN-CHECK-FIX-REVIEW, EXACT-FAILED-BLOCKED-REVIEW, LOSSLESS-STAYS-REVIEW,
 LOSSLESS-LOST-FIX-REVIEW, OPEN-DIAL-FIRST-FIX-2-REVIEW, VISIT-REPORT-REVIEW, VISIT-REPORT-FIX-REVIEW,
 LIST-ONE-ROW-FIX-REVIEW, MEMORY-CHURN-CLOUD-FIX-REVIEW, CLIENT-DOCS-TRUE-FIX-REVIEW, V0-SIMPLIFY-CLIENT-REVIEW,
