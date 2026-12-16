@@ -60,6 +60,13 @@ and the procedure before it knows whether anything is due. The proposal is `docs
 
 **Not from the goals**, kept at low priority: QG-MODALITY-MEASURE (Amendment 10), SNAPPED-QUAD (a painter follow-up).
 
+## Resume 2026-12-16 (LEDGER-CMDS)
+
+`docs/queue/ledger.py` (`take`, `beat`, `done`) is on `claude/ledger-cmds`, draft PR into this branch, for its review
+(LEDGER-CMDS-REVIEW). Not in the worker's procedure until it merges and the owner names it there. Its replay found 4
+duplicate claims on 12-06 and 12-07, before the usage baseline's period, each repaired by hand; `take` refuses each:
+`docs/queue/LEDGER-CMDS/README.md`.
+
 ## Resume 2026-12-14
 
 **Usage, second step (the owner, 12-14)**: the proposal `docs/design/plans-and-starts.md`, for the owner's review. This

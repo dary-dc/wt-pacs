@@ -1,4 +1,4 @@
-rev origin/claude/work-ledger since 2026-12-06 00:00 +0000; 3027 commits; 521 subjects 'ROW: claim…'; 657 claims by state change; 70 by: rewritten under a running claim (not claims); 198 commits adding DONE.log lines
+rev b6d9a5451 since 2026-12-06 00:00 +0000; 3027 commits; 521 subjects 'ROW: claim…'; 657 claims by state change; 70 by: rewritten under a running claim (not claims); 198 commits adding DONE.log lines
 claim blocked  fields             pass 3
 claim blocked  outputs-kept       pass 3
 claim blocked  result-heading     pass 3
