@@ -1,0 +1,4 @@
+killed   stale-base-on-retry
+SURVIVED stale-log-on-rebuild
+SURVIVED stale-due-on-move
+killed   stale-log-on-rebuild (by race_test.py; survives ledger_test.py)
