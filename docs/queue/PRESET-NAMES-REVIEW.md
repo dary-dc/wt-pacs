@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-16 15:38 UTC
-heartbeat: 2026-12-16 15:42 UTC
+heartbeat: 2026-12-16 15:45 UTC
 by: qV6JQbZw
-outputs: (none yet)
+outputs: claude/release-v0 4f2b50a9a (merge of PR 547)
 
 ## Plan
 Decided: blind review of PR 547 (`claude/preset-names` c5cd36d7d, base a20cafc55) against PRESET-NAMES's brief; merge into
@@ -15,6 +15,7 @@ Decided: blind review of PR 547 (`claude/preset-names` c5cd36d7d, base a20cafc55
 
 ## Resume
 
+2026-12-16 15:45 UTC: 2026-12-16 16:05 UTC: no blocker; PR 547 merged into claude/release-v0 --no-ff at 4f2b50a9a (tip was e96de243f, clean), pushed; logs pushed. Next: line doc on claude/release-v0, read the push's CI gate run, then done.
 2026-12-16 15:42 UTC: 2026-12-16 15:58 UTC: gate --brief stops at prerequisites (no WASM client build); subset green here (comment budget, links, TS client build+tests, type-check, every node unit test, crafted.mjs in Chromium). Building series-server for check.mjs --phones and level-check (TS client). Next: push the merge, read CI.
 2026-12-16 15:39 UTC: 2026-12-16 15:50 UTC: diff read (renames, old-name tests, line doc: nothing else); old names left only as history or the server's disk read-ahead; merged locally at release-v0 e96de243f clean (4f2b50a9a); presets tests 14/14, 4 mutants killed (mutants.log, not yet pushed). Next: scripts/gate.sh --brief on the merged tree, push, read CI.
 2026-12-16 15:38 UTC: claimed. Next: the brief.
