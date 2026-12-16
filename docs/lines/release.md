@@ -16,7 +16,7 @@ did not write it reviewed with no blocker open; each gather was then re-read bli
 | the lab host's runner, the net check from GitHub-hosted machines, the WebSocket behind nginx on TCP 443 | measurement from outside; the fallback on the usual port | LAB-HOST-*, NET-CHECK-BUILD-, WS-NGINX-443-REVIEW | whole, `4c45b8e42` |
 | renewal that never half-finishes, README run steps, four tests, the scrub's dashed addresses, the host's firewall chains, two front-door notes | | their six reviews | whole, `4c07d34da`; CI green |
 | documents: the client's made true, `transport.md`, the API page (`docs/design/api-v0.md`) | | their reviews | link check |
-| the images for `linux/arm64` beside `linux/amd64` (2026-12-16) | one tag per commit pulls the host's own platform; the server's tests pass on ARM64 (`deploy/README.md` §ARM64) | ARM-IMAGE-REVIEW | image run 49826930906, both platforms inspected |
+| the images for `linux/arm64` beside `linux/amd64` (2026-12-16) | one tag per commit pulls the host's own platform; the server's tests pass on ARM64 (`deploy/README.md` §ARM64), and the joined tag waits on them (DEPLOY-CMD-FIX, 2026-12-16) | ARM-IMAGE-REVIEW, DEPLOY-CMD-FIX-REVIEW | image run 49826930906, both platforms inspected; run 49847517838, `manifest` after both |
 
 **Measured, and where.** *Loopback or emulated, one cloud VM*: an unloaded open is a tie with its parent, a crowded one +0.2 ms
 ([admission](../transport/evidence/admission.md)); the dialling link saves 0.97 round trips to frame 0
