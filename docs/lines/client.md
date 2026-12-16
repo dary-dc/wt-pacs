@@ -47,7 +47,12 @@ Nothing of the client's is being built at `600b96832`. The branches the earlier 
   the reviewed `claude/telemetry-one-step-v0-2` (`51bfb03ff`, TELEMETRY-ONE-STEP-REBASE-REVIEW, no blocker) merged in.
   `?telemetry=1` shows the panel and sends the report with no question; without it a person's *Send* sends, kept. One poll a
   second feeds both; one more send as the fill ends. The report is schema 3 and carries the release's `series.preset` beside
-  `series.fillFrames`, null under `on-demand`. Each conflict's resolution and its check: `claude/work-ledger:docs/queue/TELEMETRY-V0-3.md`.
+  `series.fillFrames`, null under `on-demand`. The release's `${ELEMENT}` and `${MEDIA_SRC}` left the check unable to start nginx;
+  it now renders them empty, as the entrypoint does without the element view. Checked: the client's unit tests, the telemetry
+  check 48 of 48, `mut.sh` 11 of 11 and `mut-page.sh` 6 of 6 killed (`lab/visit-report/rows/*-1216-v0-3.txt`; one cloud
+  container, headless Chromium, nginx on loopback, 24 grey frames: no phone, no real link), the full gate green but the
+  decoders' rebuild (no docker daemon). Each conflict's resolution: the merge commit's message and
+  `claude/work-ledger:docs/queue/TELEMETRY-V0-3.md`.
   Open for the owner: whether a kept *Don't send* wins over `?telemetry=1` (M2, left as built). Review: TELEMETRY-V0-3-REVIEW.
 
 * **The device round** (this section's state of 2026-11-15 was stale and is in the map): RUNNER-AUTO-FIX-REVIEW left

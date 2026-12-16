@@ -16,5 +16,5 @@ mutate "turned on after the fill, no send at the fill" '  if (on) polled();
   sendFilled();' '  if (on) polled();'
 mutate "the fill's send more than once" ' || visit.fillSent) return;' ') return;'
 mutate "the address keeps a choice" '  if (by === "user") choose(on);' '  choose(on);'
-mutate "the address shows no panel" '  telemetryEl.hidden = false;
-  sending(true, "address");' '  sending(true, "address");'
+mutate "the address shows no panel" '    telemetryEl.hidden = false;
+    sending(true, "address");' '    sending(true, "address");'
