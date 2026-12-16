@@ -10,7 +10,7 @@ did not write it reviewed with no blocker open; each gather was then re-read bli
 | piece | what it does | review | gate |
 | --- | --- | --- | --- |
 | the 12-04 and 12-07 releases (PR 493 in PR 494, base `972b5fe3b`) | the phone's screen and list, full screen, the lossless slice that comes back after an outage, the pair's check off the first picture, frame copy, the warm list and the dialling link | RELEASE-1204-REVIEW; RELEASE-1207-REVIEW, its blocker fixed, RELEASE-1207-FIX-REVIEW | whole, at each release |
-| the front door: origin check, session bound, no plain-HTTP page and HSTS, certificate renewal, health probe, dependency audit (quinn-proto 0.11.19, serde_json 1.0.157) | only the dialled host's pages connect; at most 1024 sessions, 64 an address; renewal without a manual restart | each branch's -FIX-REVIEW; DEP-SERDE-JSON-REVIEW | whole, at `1e041ffce` and `60dc748e1` |
+| the front door: origin check, session bound, no plain-HTTP page and HSTS, certificate renewal, health probe, dependency audit (quinn-proto 0.11.19, serde_json 1.0.157) | only the dialled host's pages connect; at most 256 sessions, 16 an address (1024 and 64 until 2026-12-16); renewal without a manual restart | each branch's -FIX-REVIEW; DEP-SERDE-JSON-REVIEW | whole, at `1e041ffce` and `60dc748e1` |
 | a frame failing its check never painted; a frame lost with the connection wanted again; a decoder's group hold | what a reader sees stays exact through failures | EXACT-FAILED-BLOCKED-, OUTAGE-WITHHELD-FIX-, GROUP-HOLD-LOSS-REVIEW | whole, `1e041ffce` |
 | `wt-pacs/1` only under `--raw-quic`; fsync around the pack's rename; the manifest preloaded; gate flakes; CI on `claude/release-*` | smaller default server, a pack that survives a power cut (*theory*) | their reviews | whole, `1e041ffce` |
 | the lab host's runner, the net check from GitHub-hosted machines, the WebSocket behind nginx on TCP 443 | measurement from outside; the fallback on the usual port | LAB-HOST-*, NET-CHECK-BUILD-, WS-NGINX-443-REVIEW | whole, `4c45b8e42` |
@@ -41,6 +41,11 @@ Not re-measured under `bbr`: the blink `cubic-restart` was chosen for, the clean
 
 **Data usage presets, no element (the owner, 2026-12-15).** The release carries the four presets, window the default; the element
 view is shelved and reverted (`claude/element-shelve`, [`codecs.md`](codecs.md) §In flight, [`../design/us-element-play.md`](../design/us-element-play.md)).
+
+**Admission at a quarter and a CPU limit, 2026-12-16 (SERVER-LIMITS, `claude/server-limits`, under review).** The owner's
+quarter: 256 sessions in all, 16 an address; each server container capped at `SERVER_CPUS` cores, default 2, a guess
+(`deploy/README.md` §Container settings). Measured: tokio's workers follow the quota (4 cores, 2 workers under `--cpus 2`),
+so no thread count needs changing. Not measured: either number under load.
 
 **The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
 gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
