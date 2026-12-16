@@ -232,8 +232,9 @@ def test_beat_only_own_row():
         o.ledger(o.a, A_ID, "take", "ONE")
         r = o.ledger(o.b, B_ID, "beat", "ONE", "not mine", check=False)
         assert r.returncode == 1 and "not mine" not in o.file("docs/queue/ONE.md")
-        o.ledger(o.a, A_ID, "beat", "ONE", "step two pushed")
+        o.ledger(o.a, A_ID, "beat", "ONE", "step two pushed", "--outputs", "claude/one 89abcde")
         text = o.file("docs/queue/ONE.md")
+        assert header(text)["outputs"] == "claude/one 89abcde", text
         assert text.split("## Resume\n\n")[1].splitlines()[0].endswith("UTC: step two pushed"), text
     finally:
         o.close()

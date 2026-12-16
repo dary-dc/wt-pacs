@@ -2,7 +2,7 @@
 """Ledger commands for queue workers: take a row, beat its heartbeat, mark it done (docs/design/worker-usage.md N6).
 
   ledger.py take [ROW] [--fable]       claim ROW, or the first row due.py lists; prints its table line and brief
-  ledger.py beat ROW ["resume line"]   heartbeat, and the line on top of the Resume
+  ledger.py beat ROW ["resume line"] [--outputs TEXT]   heartbeat, and the line on top of the Resume
   ledger.py done ROW --state done|blocked --result FILE [--outputs TEXT]
 
 Each writes `claude/work-ledger` without touching the work tree: one commit on the fetched tip, pushed, rebuilt on the
@@ -110,8 +110,10 @@ def claimed(old, now, by):
     return prepend_resume(text, f"{t}: claimed, a resume (by {by}). Next: this Resume and the output branch's tip.")
 
 
-def beaten(old, now, line=None):
+def beaten(old, now, line=None, outputs=None):
     text = set_field(old, "heartbeat", stamp(now))
+    if outputs:
+        text = set_field(text, "outputs", outputs)
     return prepend_resume(text, f"{stamp(now)}: {line}") if line else text
 
 
@@ -264,7 +266,7 @@ def beat(args):
     def build(tip):
         old = show(tip, path)
         mine(old, args.row, me)
-        return {path: beaten(old, datetime.now(timezone.utc), args.line)}
+        return {path: beaten(old, datetime.now(timezone.utc), args.line, args.outputs)}
 
     publish(build, f"{args.row}: heartbeat")
 
@@ -298,6 +300,7 @@ def main(argv=None):
     b = sub.add_parser("beat")
     b.add_argument("row")
     b.add_argument("line", nargs="?")
+    b.add_argument("--outputs")
     d = sub.add_parser("done")
     d.add_argument("row")
     d.add_argument("--state", choices=("done", "blocked"), required=True)
