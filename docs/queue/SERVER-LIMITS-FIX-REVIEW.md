@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 14:11 UTC
-heartbeat: 2026-12-16 14:20 UTC
+heartbeat: 2026-12-16 14:22 UTC
 by: 94jnRcHV
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Rules out: a code conflict (blocker), any other change in the diff (blocker), a 
 
 ## Resume
 
+2026-12-16 14:22 UTC: 14:50 gate run 1 stopped at prerequisites (wasm pkg missing here, built); gate --brief rerunning on 214b2ce3a in /tmp/rv-merge under Chromium 141; next: push merge to claude/release-v0, read CI
 2026-12-16 14:20 UTC: 14:40 cause confirmed (16 + idle 3 s green under Chromium 141; tip green under Chrome 158); merge 214b2ce3a at tip 6e07bbd00, no conflict, local branch rv-merge in /tmp/rv-merge; running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/SERVER-LIMITS-FIX-REVIEW/gate.log under Chromium 141; next: push to claude/release-v0, read CI
 2026-12-16 14:19 UTC: 14:35 reproduced under Chromium 141 (interleaved x2): PR head green, tip and flag-at-16 red at check.mjs:412; next: cause probes (16 + idle 3 s; tip under Chrome 158), then merge at tip --no-ff and gate
 2026-12-16 14:12 UTC: 14:22 setup: playwright 1.56.1 in /tmp/pw156, transport wasm build in /tmp/rv-pr; next: --phones red/green/mutant runs
