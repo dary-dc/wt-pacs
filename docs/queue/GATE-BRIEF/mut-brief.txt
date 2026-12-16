@@ -1,0 +1,4 @@
+checked 411 files, 4552 links, 5257 backticked paths (353 named beside their commit or removal); 1 unresolved
+
+GATE FAILED: python3 scripts/check_links.py
+gate log: /tmp/claude-0/s/977773105702/scratchpad/m.log
