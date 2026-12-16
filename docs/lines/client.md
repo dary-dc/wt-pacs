@@ -122,7 +122,8 @@ All drafts; merging or closing each is the owner's.
 * **MODES-ONE-WINDOW**: blocked for the owner after its fix loop's second round (O1 timed from frame 0 shown with
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
 * **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
-  re-read here): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17). Cell 3's guard, before the
+  re-read here): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
+  `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard, before the
   round: the worker view worse only past a stated first-picture cost, or the first picture alone may reject it. The run
   commit's merges: PRs 376 and 378 (the 11-11 phone failures; without them their failure modes are excluded by name,
   `next-round.md` §1) and `claude/phone-round` into the unified client. `lab/phone/`: merge `claude/phone-rows` into the
