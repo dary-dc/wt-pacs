@@ -1,0 +1,11 @@
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("ht", sys.argv[1]); ht = importlib.util.module_from_spec(spec); spec.loader.exec_module(ht)
+o = ht.Origin(ht.lock("ROW-A", ht.ago(29)))
+o.push_files(ht.JOBS, {"jobs/20261216-0300-probe.json": "{}\n"})
+before = o.file(ht.LEDGER, ht.LOCK)
+r = o.host(o.a, "wait", "ROW-A", "20261216-0300-probe", check=False, wait=2)
+after = o.file(ht.LEDGER, ht.LOCK)
+print("wait exit", r.returncode, "| lock beaten by wait at 29 min:", before != after)
+o2 = ht.Origin(ht.lock("ROW-A", ht.ago(60)))
+r2 = o2.host(o2.b, "hold", "ROW-B", check=False)
+print("hold by ROW-B at 60 min:", r2.returncode, r2.stdout.strip(), "|", [l for l in o2.file(ht.LEDGER, ht.LOCK).splitlines() if l.startswith(("held by","taken"))])

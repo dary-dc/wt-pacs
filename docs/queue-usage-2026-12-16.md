@@ -49,6 +49,8 @@ author `dary-dc`); the start check on Max (N3: three sessions at once, the paylo
 | LINE-SIZE-CHECK-REVIEW | 12-16 02:00 | LINE-SIZE-CHECK done | the same as LINE-DOCS-PROPOSALS-REVIEW | 12-19 12:00 |
 | WORKER-PROMPT | 12-16 02:00 | CMDS-FIX-REVIEW done | `claude/worker-prompt` from `claude/work-ledger`: the worker's procedure names the commands for the steps they replace; the worker prompt as text; its status file; draft PR into `claude/work-ledger` | 12-18 12:00 |
 | WORKER-PROMPT-REVIEW | 12-16 02:00 | WORKER-PROMPT done | blind: every changed step read against its command and tests, nothing else changed; with no blocker, merged into `claude/work-ledger` `--no-ff`; findings in its status file | 12-18 20:00 |
+| WORKER-PROMPT-FIX | 12-16 03:00 | WORKER-PROMPT-REVIEW done | on `claude/worker-prompt`: WORKER-PROMPT-REVIEW's B1 (and m1 if cheap), a test failing on 3418e7b2d first, mutated; its status file; PR 541 updated, not merged | 12-18 12:00 |
+| WORKER-PROMPT-FIX-REVIEW | 12-16 03:00 | WORKER-PROMPT-FIX done | blind (a session that wrote none of WORKER-PROMPT, its review or the fix): B1 closed, its test failing without the fix, nothing else changed; with no blocker, `claude/worker-prompt` merged into `claude/work-ledger` `--no-ff`; findings in its status file | 12-18 20:00 |
 
 "The same" for a review: findings in its status file; fixes only for a blocker it states; blind, by a session that
 wrote none of what it reads.
@@ -176,3 +178,16 @@ from the task 12-16); change it only where a command replaces a step. *Rules out
 reads before deciding, its model, effort or checks (§4, later). *Check:* one past row's claim, heartbeat and finish done
 with the commands on a throwaway origin, following the new text word for word. The coordinator applies the prompt to the
 worker task after the review. **Review:** every changed step against its command and tests; nothing else changed.
+
+### WORKER-PROMPT-FIX (appended by WORKER-PROMPT-REVIEW, 12-16: blocker B1; m1)
+
+`docs/queue/WORKER-PROMPT-REVIEW/findings.md`. B1: the prompt's `HOST_WAIT_SECONDS=1800` lets a waiting row's hold on
+the lab host pass `host.py`'s `STALE_SECONDS` between two waits. Close it either in the prompt (a wait no longer than
+`STALE_SECONDS - BEAT_SECONDS` less a turn's margin) or in `host.py` (`wait_for` beats the hold while it waits); a
+test that fails on 3418e7b2d, mutated. m1 (the gate log needs a ledger checkout no command provides) if cheap.
+*Rules out:* anything else in the procedure or prompt. **Review:** WORKER-PROMPT-FIX-REVIEW.
+
+### WORKER-PROMPT-FIX-REVIEW (appended by WORKER-PROMPT-REVIEW, 12-16)
+
+Blind: B1 closed (its test fails without the fix), m1 as decided, nothing else changed; with no blocker, merge
+`claude/worker-prompt` into `claude/work-ledger` `--no-ff` under the adoption rows' word, gate green.
