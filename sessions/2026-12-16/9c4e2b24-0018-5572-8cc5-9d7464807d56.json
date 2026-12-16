@@ -1,0 +1,34 @@
+{
+ "input": 4,
+ "read": 76459,
+ "w5m": 0,
+ "w1h": 61995,
+ "out": 354,
+ "requests": 2,
+ "side_requests": 0,
+ "start_load": 52798,
+ "peak_context": 85660,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [
+  {
+   "t": "2026-12-16T00:31:20.520Z",
+   "rewrote": 45077,
+   "idle_s": 7,
+   "cause": "prefix changed"
+  }
+ ],
+ "usd_list": 0.2592,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-sonnet-5-5"
+ ],
+ "first": "2026-12-16T00:31:13.914Z",
+ "through": "2026-12-16T00:31:20.520Z",
+ "session_id": "9c4e2b24-0018-5572-8cc5-9d7464807d56",
+ "line": "usage: 2 requests (0 subagent), read 76k, write 0 5m + 62k 1h, input 4, output 354, start load 53k, peak context 86k, 1 misses (45k rewritten), 0 waits over 5 min, 0 compactions, ~$0.26 at list price, claude-sonnet-5-5, through 2026-12-16 00:31 UTC",
+ "branch": "claude/work-ledger",
+ "remote_session": "cse_01BSzJmyTdxPnXyusN5g1jj5",
+ "account": "max",
+ "allowance": null
+}
