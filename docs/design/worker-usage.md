@@ -428,6 +428,14 @@ gate bytes), not against the week's total, because several land in the same week
 
 ## 7. Open for the owner
 
+* *Added 12-16 (the release coordinator's proposals; not in this design before, which costed sessions, not how rows
+  are grouped):* **(a)** one blind session reviews and merges several small PRs in turn, the gate after each merge;
+  every check stays and each session's start load (about 38k tokens) and toolchain setup (about 7 of SERVER-LIMITS-REVIEW's
+  38 minutes) is paid once. Against it: the context grows per PR and is re-read every later turn, and one PR's reading
+  shapes the next. Proposed: merge rows and docs-only reviews batched, code that changes behaviour reviewed alone.
+  **(b)** a lab-host check only once the code is final, never after docs-only rows. Neither measured; Monday's records
+  can compare a batched session with single ones.
+
 *Added 12-15:* what only the Max account can reach is handed to a session there:
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md), with the prompt to start it.
 
