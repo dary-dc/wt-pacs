@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-16 15:41 UTC
-heartbeat: 2026-12-16 15:48 UTC
+heartbeat: 2026-12-16 15:49 UTC
 by: RLGiLhtN
-outputs: claude/deploy-cmd 2ada053bb
+outputs: claude/deploy-cmd 2ada053bb, PR 556
 
 ## Resume
 
@@ -14,3 +14,11 @@ outputs: claude/deploy-cmd 2ada053bb
 2026-12-16 15:41 UTC: claimed. Next: the brief.
 
 ## Result
+
+done: claude/deploy-cmd 2ada053bb, draft PR 556 into claude/release-v0, not merged.
+deploy/deploy.sh <commit>: refuses a non-40-hex commit, one in neither origin/claude/release-v0 nor origin/main, or a clone that cannot check it out (exit 2), and one image.yml has not built (exit 3), each before anything changes; pulls both images, keeps the running ones as :previous, checks the clone out, compose up -d --wait --no-build with compose.host.yml, then the five browserless checks of deploy/README.md §The checks from outside at DOMAIN; a failed start or check puts :previous and the commit before back, starts and checks them, exits 1 naming the check.
+deploy/host-setup.sh: once a host, idempotent: folders, TCP 80/443/4433 and UDP 4433 in ufw (active) or iptables live and in iptables-persistent's rules.v4, certbot's pair and deploy hook, deploy/.env (other lines kept).
+lab/host/deploy.sh unchanged, why in README §Why each step (a rollback would let a measuring row time the commit before). README's first section: setup once, series once, then deploy.sh; building on the host kept as the fallback. docs/design/lab-host.md §7 corrected in place.
+Fixtures and limits: shown only with docker, git, curl, ufw and iptables stubbed (deploy_test.sh 24 claims, host-setup_test.sh 16), 30 mutants all killed; never run on a real host. That the host's checks of its own public address cross the provider's rules is theory. No shellcheck here.
+Gate: the full gate stops at its prerequisites (no wasm-pack; not installed, per the procedure; docs/queue/DEPLOY-CMD/gate.log); the deploy tests, renew_test.sh, server_start_test.sh, lab/host/runner_test.py (23) and the comment budget pass (steps.log). CI's gate runs only on the merge into claude/release-v0.
+For the owner: a deploy is now one command on the host, deploy/deploy.sh <commit>; it checks the site from outside and goes back to what ran before if anything fails. The first real run is the day's deploy by a local session: the existing host's deploy/.env needs a DOMAIN line, or deploy.sh takes WT_URL's host.
