@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-16 03:30 UTC
-heartbeat: 2026-12-16 03:55 UTC
+heartbeat: 2026-12-16 04:05 UTC
 by: 2UnQaegV
 outputs: claude/server-limits 5be5a8fe2 (in progress)
 
 ## Resume
 
+2026-12-16 04:05 UTC: 2026-12-16 04:05 UTC: gate still running (PYTHON=.venv/bin/python, log in scratch).
 2026-12-16 03:55 UTC: 2026-12-16 03:55 UTC: gate failed at the ingest merge test on a missing xxhash (gate checks numpy only, pre-existing); README venv installed; gate re-running with PYTHON=.venv/bin/python.
 2026-12-16 03:48 UTC: 2026-12-16 03:48 UTC: prerequisites built (WASM pkg, decoders fetched, cargo-audit); scripts/gate.sh --brief running.
 2026-12-16 03:43 UTC: 2026-12-16 03:43 UTC: gate stopped at prerequisites (no WASM pkg); installing README's prerequisites (wasm-pack 0.15.0, cargo-audit, decoder fetches) and re-running scripts/gate.sh --brief.
