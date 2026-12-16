@@ -4,6 +4,15 @@ heartbeat: 2026-12-16 15:38 UTC
 by: qV6JQbZw
 outputs: (none yet)
 
+## Plan
+Decided: blind review of PR 547 (`claude/preset-names` c5cd36d7d, base a20cafc55) against PRESET-NAMES's brief; merge into
+`claude/release-v0` `--no-ff` only with no blocker (predecessor IDLE-WORKER-FIX-REVIEW is done).
+1. Read the diff (15 files): only renames of the presets, the old-name test cases, the line doc. Anything else is a finding.
+2. Search each old name (window, read-ahead, as preset words) in client/, lab/, docs/ on the branch: left only as history.
+3. Check the claim: presets.test.mjs fails with an alias for an old name, and with the old default (mutate), on the merged tree.
+4. Merge at release-v0's tip `--no-ff`; conflicts in `docs/lines/` keep both sides, in code a blocker.
+5. Gate on the merged tree (steps the container cannot run named); push; read CI's run on `claude/release-v0` (red = blocker).
+
 ## Resume
 
 2026-12-16 15:38 UTC: claimed. Next: the brief.
