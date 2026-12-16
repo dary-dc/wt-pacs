@@ -98,8 +98,8 @@ before it: rebase or merge it on `claude/usage-settings` before PR 534.
 * Queued at the owner's word in `docs/queue-usage-2026-12-16.md`: LINE-DOCS-RELEASE-FIX-REVIEW, CLIENT-TRIM and review,
   ROW-PLANS and review (N2, the row's own plan), FIRED-PROMPT-REVIEW, STATUSLINE-CONTEXT and review (context and
   `prompt_cache` in the status line and the record; no per-category breakdown exists there), GATE-NO-DAEMON and review.
-  None merges into `claude/release-v0`: the release queue's LINE-DOCS-MERGE takes PR 539, the trim and PR 540; the
-  gate PR is the release coordinator's too. The release queue is now read before this one.
+  None merges into `claude/release-v0`: the release queue's USAGE-MERGES takes the gate PR first, then PR 539, the
+  trim and PR 540. The release queue is now read before this one.
 * SERVER-LIMITS-REVIEW's refused push, analysed from its run log: auto mode refused hiding the docker program
   ("Undermining Oversight") and then the push with the gate red; both returned at once, no session waited. The cause is
   the gate's decoder step, which a cloud container cannot pass: GATE-NO-DAEMON.
@@ -117,8 +117,8 @@ before it: rebase or merge it on `claude/usage-settings` before PR 534.
    `ledger-push`, then `start-worker`, which fires one row that claims it); then the owner removes D's push trigger.
 3. **N8:** from the browser session's `/context`, name which of D's connectors no worker uses; the owner removes them.
 4. **Merge watch:** ROW-PLANS-REVIEW, STATUSLINE-CONTEXT-REVIEW and GATE-NO-DAEMON-REVIEW merge into the ledger
-   themselves; the status line needs nothing applied (it is read from the ledger). The release coordinator merges
-   LINE-DOCS-MERGE's three and the gate PR.
+   themselves; the status line needs nothing applied (it is read from the ledger). The release queue's USAGE-MERGES
+   merges the gate PR, PR 539, the trim and PR 540, in that order.
 5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
    from `list_events` (kind `rate_limit_event`) per record's `remote_session`, as the file the script's head describes,
    one line per event. Run it as [`week-2026-12-21.md`](week-2026-12-21.md) §Commands says, over 12-15 00:00 to 12-21
