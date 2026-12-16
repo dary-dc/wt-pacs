@@ -60,11 +60,11 @@ demo host.
 | MAIN-MERGE-FIX-REVIEW | 12-16 19:50 | MAIN-MERGE-FIX done | blind review; a merging review: into `claude/release-v0` `--no-ff`; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
 | MAIN-MERGE-FIX-2 | 12-16 20:30 | — | `claude/main-merge-fix-2` from `claude/release-v0`'s tip: `docs/lines/release.md` back under 12 288 bytes; draft PR into `claude/release-v0`; its status file; not merged | 12-17 06:00 |
 | MAIN-MERGE-FIX-2-REVIEW | 12-16 20:30 | MAIN-MERGE-FIX-2 done | blind review; a merging review: into `claude/release-v0` `--no-ff`; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
-| DOCS-PASS | 12-16 03:00 | MAIN-MERGE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
+| DOCS-PASS | 12-16 03:00 | MAIN-MERGE-FIX-2-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
 | RELEASE-SUMMARY-REVIEW | 12-16 03:00 | RELEASE-SUMMARY done | the same; with no blocker it also writes PR 509's body | 12-17 02:00 |
-| LAB-HOST-V0-CHECK | 12-16 03:00 | MAIN-MERGE-REVIEW done | the tip after the last code merge deployed on the lab host and checked from outside; its status file; nothing merged | 12-17 08:00 |
+| LAB-HOST-V0-CHECK | 12-16 03:00 | MAIN-MERGE-FIX-2-REVIEW done | the tip after the last code merge deployed on the lab host and checked from outside; its status file; nothing merged | 12-17 08:00 |
 
 "The same" for a review: blind, by a session that wrote none of what it reads; findings in its status file; fixes only
 through the fix loop; with no blocker and its predecessor in the table done, merged as above.
