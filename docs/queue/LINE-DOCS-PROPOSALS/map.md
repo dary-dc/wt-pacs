@@ -1,6 +1,6 @@
 # docs/lines/proposals.md: the map of removed sections
 
-From `claude/release-v0` `71550b59b` (142 397 bytes, 1 522 lines) to `claude/line-docs-proposals` `9e83f135c` (4 136
+From `claude/release-v0` `71550b59b` (142 397 bytes, 1 522 lines) to `claude/line-docs-proposals` `11956dbc1` (4 150
 bytes, *measured*, wc -c). One line per removed section, by the old file's lines: "done at <PR>" with where its verdict
 now lives, or "moved to <place>". Every section was written on `claude/proposals` (PR 358, merged into `main` 11-13),
 `claude/dav1d-lazy`, `claude/oq-integrity` or `claude/demo-simplify`; the whole text stays at `git show
