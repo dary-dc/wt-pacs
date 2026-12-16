@@ -1,0 +1,133 @@
+# 2026-12-16: the V0 release's remaining rows
+
+Opened 2026-12-16 03:15 UTC by the local coordinating session, at the owner's word ("let's queue the pending things for
+the night ... we want to have them done by tomorrow morning"). The owner's decisions behind every row are
+[`lines/coordination.md`](lines/coordination.md) §Resume 2026-12-15; the standing rules of
+[`queue-2026-11-30.md`](queue-2026-11-30.md), its amendments and the worker's procedure it cites hold here unchanged,
+the review fix loop (amendment 17) included.
+
+Closes 2026-12-21 23:59 UTC. Only LAB-HOST-V0-CHECK holds the lab host (as [`queue-2026-12-09.md`](queue-2026-12-09.md)
+§The host is one at a time).
+
+**How these rows land.** Builds run side by side, each on its own branch from `claude/release-v0`'s tip at its start. Merges
+into `claude/release-v0` go one at a time: each review merges, `--no-ff`, never forced, only with no blocker, and only
+after the review before it in the table is done, so no two sessions merge into the branch at once. A review merges at the
+release branch's tip as it then stands: a conflict in a `docs/lines/` file is resolved by keeping both sides in that
+file's current order; a conflict in code is a blocker. CI runs the full gate on every push to `claude/release-v0`; the
+review reads that run and a red one is a blocker for the fix loop. Nothing here touches `main`, PR 509's merge, or the
+demo host.
+
+## Rows
+
+| row | not before | needs | output | latest |
+| --- | --- | --- | --- | --- |
+| SHELVE-REVIEW | 12-16 03:00 | — | blind review of PR 536 (`claude/element-shelve`); with no blocker, merged into `claude/release-v0`; findings in its status file | 12-16 10:00 |
+| PRESET-DOCS-GATHER | 12-16 03:00 | — | `claude/preset-docs-gather` from the tip: `claude/view-dk-design` and `claude/read-ahead-o1` merged `--no-ff`; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
+| PRESET-DOCS-GATHER-REVIEW | 12-16 03:00 | PRESET-DOCS-GATHER done, SHELVE-REVIEW done | the same as a merging review above | 12-16 11:00 |
+| TELEMETRY-V0-3 | 12-16 03:00 | — | `claude/telemetry-v0-3` from the tip: `claude/telemetry-one-step-v0-2` merged in; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
+| TELEMETRY-V0-3-REVIEW | 12-16 03:00 | TELEMETRY-V0-3 done, PRESET-DOCS-GATHER-REVIEW done | the same | 12-16 12:00 |
+| SERVER-LIMITS | 12-16 03:00 | — | `claude/server-limits` from the tip: admission at a quarter, a CPU limit on the server containers; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
+| SERVER-LIMITS-REVIEW | 12-16 03:00 | SERVER-LIMITS done, TELEMETRY-V0-3-REVIEW done | the same | 12-16 13:00 |
+| IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
+| IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-REVIEW done | the same | 12-16 14:00 |
+| DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
+| DEMO-LICENCES-REVIEW | 12-16 03:00 | DEMO-LICENCES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 15:00 |
+| PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
+| PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, DEMO-LICENCES-REVIEW done | the same | 12-16 16:00 |
+| DOCS-PASS | 12-16 03:00 | PRESET-NAMES-REVIEW done, LINE-DOCS-RELEASE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
+| DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
+| RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
+| RELEASE-SUMMARY-REVIEW | 12-16 03:00 | RELEASE-SUMMARY done | the same; with no blocker it also writes PR 509's body | 12-17 02:00 |
+| LAB-HOST-V0-CHECK | 12-16 03:00 | RELEASE-SUMMARY-REVIEW done | the tip deployed on the lab host and checked from outside; its status file; nothing merged | 12-17 08:00 |
+
+"The same" for a review: blind, by a session that wrote none of what it reads; findings in its status file; fixes only
+through the fix loop; with no blocker and its predecessor in the table done, merged as above.
+
+## Briefs
+
+Each opens with its plan: what is decided, the options, what rules each out, how it is checked. Every result names its
+fixtures and their limits.
+
+### SHELVE-REVIEW
+
+*Decided by the owner:* the video element leaves the release; the release ships the four data usage presets. PR 536's
+body says what the three commits do. *Check:* the reverts are exact (the two merges' diffs undone, nothing else in code);
+nothing in `client/`, `deploy/`, `scripts/`, `server/`, `lab/`, `ingest/` still names the element or `view-element`; the
+dev and prod images (IMAGES-DEV-PROD-BUILD) and `client/view/presets.js` unchanged; `us-element-play.md`'s state line and
+its links into `ee46397bf` resolve; `image.yml`'s dev build no longer asks for `view-element`. The branch is 7 behind the
+tip: merge it at the tip as the rules above say. After the merge, CI's gate and image runs on `claude/release-v0` green.
+
+### PRESET-DOCS-GATHER
+
+*Decided:* both branches are reviewed (VIEW-DK-DESIGN-FIX-REVIEW 12-10, READ-AHEAD-O1-REVIEW 12-11): `ask-model.md`
+sections 13 and 14 (the code cites 14; the release's copy ends at 12) and READ-AHEAD-O1's evidence that the default
+stays. *Options:* merge each as it is; nothing is rewritten. *Rules out:* any change past conflict resolution.
+`docs/lines/client.md` has been reordered since (LINE-DOCS-CLIENT, PR 530): their entries go into its current order.
+*Check:* the code's citations of `ask-model.md` resolve; the link check and the comment budget; gate `--brief`.
+
+### TELEMETRY-V0-3
+
+*Decided:* `claude/telemetry-one-step-v0-2` was rebuilt on the release and reviewed with no blocker
+(TELEMETRY-ONE-STEP-REBASE-REVIEW); it is 303 commits behind now. Merge it into a branch from the tip (no rebase of the
+pushed branch, never forced), keeping every release change where both touched the same lines, as
+TELEMETRY-ONE-STEP-REBASE's status file records its choices. *Rules out:* the owner's open M2 (does a kept *Don't send*
+win over `?telemetry=1`): left as built, named in the status file. *Check:* the telemetry check 48 of 48, `mut.sh` and
+`mut-page.sh` all killed, the client's unit tests; gate `--brief`. Any page on the release still calling the telemetry
+message by its old name is renamed in the same branch (the review's note on the API page).
+
+### SERVER-LIMITS
+
+*Decided by the owner:* admission at a quarter: `MAX_SESSIONS` 1024 → 256 and `MAX_SESSIONS_PER_ADDRESS` 64 → 16
+(`server/src/transport/admission.rs`); a CPU limit on the server containers in `deploy/compose.yml`, which has none
+today. *Options for the limit:* compose `cpus:` on each server service from one deploy variable (`SERVER_CPUS`, default
+2, stated in `deploy/README.md` and `docs/defaults.md` as a guess, not measured, set per host by its deploy); read how
+the server sizes its threads and endpoints to the cores it sees, and if a quota below the core count makes it run more
+threads than it may use, say so in the status file with the one-line change that matches them, not built. *Rules out:*
+any other admission change. *Check:* the admission tests read the new numbers (each mutated); `docs/transport/evidence/admission.md`
+and `docs/defaults.md` corrected in place; `docker compose config` shows the limit; gate `--brief`.
+
+### IDLE-WORKER-FIX
+
+*Decided:* V0-TEST-GAPS-CLIENT-2-REVIEW's m2: a dial whose connect fails keeps its downloader worker. One line in
+`client/viewer/viewer.js`'s catch ends it. *Check:* `stale-port`'s second case (on `claude/v0-test-gaps-client-2`,
+`stale-port.mjs`) brought over with its "stopped" expectation flipped to true; it fails before the line and passes after;
+the client's unit tests; gate `--brief`. *Rules out:* the rest of `claude/v0-test-gaps-client-2`.
+
+### DEMO-LICENCES
+
+*Decided:* the demo series are public NCI Imaging Data Commons series (`docs/studies.md`). Some IDC collections may carry
+a non-commercial licence (*not verified*). *Check:* for every series `scripts/demo-series.sh` and the deploy serve, its
+collection, licence and required credit read with `idc-index` and quoted from IDC's own record; written in
+`docs/studies.md`, and the credit wherever the page or the deploy shows the series if the licence requires it. A series
+whose licence does not allow a public demo is named for the owner, not removed. Nothing about a private series.
+
+### PRESET-NAMES
+
+*Decided by the owner:* the user-facing names are **on demand**, **nearby** (was window, the default), **wider** (was
+read-ahead) and **whole series**, in labels, saved setting values, code identifiers, lab scripts, `docs/glossary.md` and
+every doc that names a preset. No aliases: an old saved name falls back to the default, which `presets.test.mjs` already
+proves; keep that test and add the old names to it. *Rules out:* the other TERMS-DK renames (the keep part, `heldMs`,
+`decodePart`, `wireMs`), the server's disk prefetch, and the retired words where they name history in `docs/`. *Check:*
+a search for each old name left only where it names history; the presets' tests and the page check; gate `--brief`.
+
+### DOCS-PASS
+
+*Decided by the owner:* (1) two known limits, documented only: DK-SIMPLIFY's narrow-preset case and PR 508's painter's
+edge row, each in plain words with where it shows and its pointer; (2) the warm list (the list preloads 434 KB of
+`/client/`) stays, with its cost on a cellular link stated; (3) the demo is reached by a plain link from another page: no
+change needed (the deploy's CSP has `frame-ancestors 'none'`, so a link, never an embed). Each goes in the file that owns
+its subject. *Rules out:* any host fact. *Check:* the link check; each number traced to its source.
+
+### RELEASE-SUMMARY
+
+`docs/lines/release.md` §V0 (as LINE-DOCS-RELEASE left the file) and PR 509's body made true of the tip: what the branch
+carries over `main`, the element shelved and why, the presets and their names, telemetry, the server limits, the known
+limits, what is measured and what is not, the fixtures and their limits, what is open and whose, and the word ("merge
+#509"). The body's text goes in the status file; RELEASE-SUMMARY-REVIEW writes it to PR 509 with no blocker.
+
+### LAB-HOST-V0-CHECK
+
+The tip's images (`image.yml`, tagged with the commit) deployed on the lab host as HOST-TOOLS-GATHER did
+(`lab/host/deploy.sh`), holding the host. *Check:* `health.sh` green; the net-check from a GitHub runner opens a demo
+series and every frame is exact; the WebSocket arm through nginx; the admission and CPU limits in force. A failure is
+named with its log for the coordinator, not fixed here. Fixtures and limits stated: one small host, one runner's path.
