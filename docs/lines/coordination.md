@@ -50,6 +50,15 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-16, 14:00 UTC (worker usage)
+
+**For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** This
+afternoon: the new worker prompt is on D (`ledger.py`, `host.py`); the output cap is on this branch; the owner's rows are
+queued in `docs/queue-usage-2026-12-16.md` (row plans, status line context, `client.md` trim, PR 539's fix review, the
+fired prompt's review, GATE-NO-DAEMON), the release queue's USAGE-MERGES merges what they hand to `claude/release-v0`;
+the release queue is now read first. The owner's browser steps (N3's task, N8's `/context`, clean-up) are
+`docs/queue/usage/owner-steps.md`.
+
 ## Resume 2026-12-16, 03:15 UTC (worker usage)
 
 **For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** What
