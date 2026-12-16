@@ -46,7 +46,7 @@ view is shelved and reverted (`claude/element-shelve`, [`codecs.md`](codecs.md) 
 quarter: 256 sessions in all, 16 an address; each server container capped at `SERVER_CPUS` cores, default 2, a guess
 (`deploy/README.md` §Container settings). Measured: tokio's workers follow the quota (4 cores, 2 workers under `--cpus 2`),
 so no thread count needs changing. Not measured: either number under load.
-*2026-12-16, SERVER-LIMITS-FIX (`claude/server-limits-fix`, under review)*: the merge turned CI red on the viewer's phone check.
+*2026-12-16, SERVER-LIMITS-FIX (`claude/server-limits-fix`, PR 549, merged at `214b2ce3a` by SERVER-LIMITS-FIX-REVIEW; the push's CI green)*: the merge turned CI red on the viewer's phone check.
 Cause shown: under CI's Chromium 141 a closed page's session stays counted to the 30 s idle timeout, and the check's 16 phone
 pages from 127.0.0.1 fill the bound of 16; the check's own server now admits 64 an address, the product's 16 unchanged
 ([admission](../transport/evidence/admission.md) §2026-12-16).
