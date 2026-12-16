@@ -2853,8 +2853,8 @@ Ranked for the target. *By report* marks a claim from specifications and public 
 9. **A thousand stalled sessions.** `window-harness --mode stall` at 1 000 sessions on the rig, RSS
    and fds per session from `/proc`: under 300 kB and 3 fds, and the deployment manifest
    ([`../adr/disk-access.md`](../adr/disk-access.md) §6) is enough; otherwise an accept cap. There
-   was no admission control at accept until 2026-12-06; the admission bound now refuses a dial past 1024
-   sessions or 64 from one address before its handshake ([`../WIRE.md`](../WIRE.md) §How many sessions a server
+   was no admission control at accept until 2026-12-06; the admission bound now refuses a dial past 256
+   sessions or 16 from one address before its handshake (1024 and 64 until 2026-12-16) ([`../WIRE.md`](../WIRE.md) §How many sessions a server
    admits). The stall run that would size it was not made: both numbers are guesses.
 10. **Reachability.** By report 3–5 % of networks impair UDP. A WebSocket carrying the same wire
     exists behind `--websocket` ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback); the

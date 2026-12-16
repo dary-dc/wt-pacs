@@ -288,6 +288,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
+| `SERVER_CPUS` | `2` | the cores each server container may use, a CPU quota (§Container settings, *A CPU limit*) |
 | `BUILD_CA` | `/dev/null` (none) | the CA of a TLS-inspecting proxy the build must go through, a build secret |
 
 ### With podman, rootless
@@ -671,6 +672,16 @@ the owner's call and said `compose.yml` does not load it; it does since row 231.
       memlock: "${MEMLOCK:-67108864}"   # 64 MiB: ~7 500 rings at 8.7 KiB, for this uid
       nofile: "${NOFILE:-65535}"        # ≥ sessions that miss + sockets
 ```
+
+**A CPU limit.** `cpus: "${SERVER_CPUS:-2}"` on `server` and `exact` caps each at that share of the host's cores, a
+CFS quota (`docker run --cpus`). The 2 is a **guess**, set per host by its deploy: nothing here measured how many cores a
+host's load needs. The server sizes nothing to the core count but tokio's worker threads, and tokio takes that count
+from `std::thread::available_parallelism` (tokio 1.53.3 `src/loom/std/mod.rs`, unless `TOKIO_WORKER_THREADS` is set),
+which reads the quota: "Returns cgroup CPU quota in core-equivalents, rounded down" (Rust 1.97.0
+`library/std/src/sys/thread/unix.rs`). *Measured 2026-12-16* (a probe built on tokio 1.53.3, Docker 29.9.3, cgroup v1,
+a 4-core cloud container, interleaved): 4 workers with no limit, 2 under `--cpus 2`, 1 under `--cpus 1.5` and `--cpus 1`.
+So the threads match the quota, rounded down, and no setting needs changing. Not run: the server's own image under
+`compose up`, and any load against the limit.
 
 A daemon that cannot raise a limit refuses the container at start (`error setting rlimit type 8: operation not
 permitted`): set `MEMLOCK` and `NOFILE` to what it allows, and the banner's `read_ring=` still says whether a ring is

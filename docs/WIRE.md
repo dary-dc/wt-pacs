@@ -349,10 +349,11 @@ showed 4001, 4002 and 4003 with their reasons.
 
 ## How many sessions a server admits
 
-The admission bound: `--max-sessions` (1024) open at once over both carriers, and `--max-sessions-per-address` (64)
-from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the in-all one
-sits at the thousand stalled sessions `transport/transport-conclusions.md` §9 item 9 asks to fit; the per-address one
-leaves a household or an office behind one NAT room for many pages, each a session a series. The address is the one the socket sees:
+The admission bound: `--max-sessions` (256) open at once over both carriers, and `--max-sessions-per-address` (16)
+from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the owner's quarter
+(2026-12-15) of the first guesses, 1024 for the thousand stalled sessions `transport/transport-conclusions.md` §9 item 9
+asks to fit and 64 to leave a household or an office behind one NAT room for many pages, each a session a series
+(*corrected 2026-12-16*: 1024 and 64 until then). The address is the one the socket sees:
 a port forward that rewrites it (rootless podman's, for UDP) makes every client one
 ([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08).
 
@@ -376,7 +377,7 @@ from unproved addresses hold at most half the places. A WebSocket needs none of 
 address before it is counted.
 
 **What no in-all bound prevents.** A client that holds many addresses reaches the bound in all from under the bound
-per address: a subscriber delegated an IPv6 /56 holds 256 /64s, and 16 of them hold 1024 sessions
+per address: a subscriber delegated an IPv6 /56 holds 256 /64s, and 16 of them hold 256 sessions
 (*derived*). The bound keeps a host up; it does not keep one determined client from filling it. A refusal is logged at
 `info`, and only a dial whose address is proved is refused, so each line cost its sender a round trip; a retry, the
 answer to an address nobody has proved, logs nothing.
