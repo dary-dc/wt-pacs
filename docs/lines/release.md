@@ -47,6 +47,11 @@ quarter: 256 sessions in all, 16 an address; each server container capped at `SE
 (`deploy/README.md` §Container settings). Measured: tokio's workers follow the quota (4 cores, 2 workers under `--cpus 2`),
 so no thread count needs changing. Not measured: either number under load.
 
+**`main` merged in, 2026-12-16 (MAIN-MERGE, `claude/main-merge`, under review).** `origin/main` merged `--no-ff` without
+conflict, so PR 509's merge preview is this tree. Its link check failed on six paths of `docs/worker-start.md` (from PR 532)
+that live on `claude/work-ledger` or `claude/worker-usage`; each is now written `branch:path`, which the check does not read
+as this tree's, and the check still catches a wrong path in that file and in any other.
+
 **The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
 gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
 
