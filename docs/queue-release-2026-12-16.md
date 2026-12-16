@@ -28,8 +28,10 @@ demo host.
 | TELEMETRY-V0-3-REVIEW | 12-16 03:00 | TELEMETRY-V0-3 done, PRESET-DOCS-GATHER-REVIEW done | the same | 12-16 12:00 |
 | SERVER-LIMITS | 12-16 03:00 | — | `claude/server-limits` from the tip: admission at a quarter, a CPU limit on the server containers; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
 | SERVER-LIMITS-REVIEW | 12-16 03:00 | SERVER-LIMITS done, TELEMETRY-V0-3-REVIEW done | the same | 12-16 13:00 |
+| SERVER-LIMITS-FIX | 12-16 13:00 | — | on `claude/server-limits-fix` from `claude/release-v0`'s tip: the release's red full-screen check found and closed; its status file; draft PR into `claude/release-v0` | 12-16 20:00 |
+| SERVER-LIMITS-FIX-REVIEW | 12-16 13:00 | SERVER-LIMITS-FIX done | blind (a session that wrote none of SERVER-LIMITS, its review or the fix): the cause shown, the check green, nothing else changed; with no blocker, merged into `claude/release-v0` `--no-ff` and the push's CI read green | 12-17 02:00 |
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
-| IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-REVIEW done | the same | 12-16 14:00 |
+| IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-FIX-REVIEW done | the same | 12-16 14:00 |
 | DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
 | DEMO-LICENCES-REVIEW | 12-16 03:00 | DEMO-LICENCES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 15:00 |
 | PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
@@ -85,6 +87,26 @@ the server sizes its threads and endpoints to the cores it sees, and if a quota 
 threads than it may use, say so in the status file with the one-line change that matches them, not built. *Rules out:*
 any other admission change. *Check:* the admission tests read the new numbers (each mutated); `docs/transport/evidence/admission.md`
 and `docs/defaults.md` corrected in place; `docker compose config` shows the limit; gate `--brief`.
+
+### SERVER-LIMITS-FIX (appended by the coordinator, 12-16 13:00: CI red on `claude/release-v0`)
+
+*Found:* SERVER-LIMITS-REVIEW's merge `6e07bbd00` was fast-forwarded into `claude/release-v0` by the coordinator at 12:25
+UTC; the push's gate is red twice on the same step (runs 49796100320 and its rerun): `client/viewer/run_check.sh`, the
+`--phones` part, `fullScreen` at `client/viewer/check.mjs:412` times out waiting for the fill, after the six opens before
+it passed. The tip before, `a20cafc55`, was green on that step. *Suspected, not shown:* the per-address bound, 64 → 16
+(and Retry from 8): every page of the check dials from one address, and sessions of closed pages may still be counted.
+*Plan first:* show the cause (a server log or a count of sessions per address at each open; the check against
+`a20cafc55` and against the tip with only the bound back at 64). Then the options: (a) the server releases a closed
+page's session sooner, if it holds them; (b) the check's server is started with its own per-address bound, if only the
+check exceeds it. *Rules out:* changing the owner's numbers (256, 16) for the product; any other change. If the cause is
+the product (a reader opening pages one after another is refused), write it in the status file as an owner decision
+and stop there, nothing merged. *Check:* the viewer check with `--phones` green (in CI on the PR, or locally with its
+browser); a test or check that fails before the fix, mutated; gate `--brief`. **Review:** SERVER-LIMITS-FIX-REVIEW.
+
+### SERVER-LIMITS-FIX-REVIEW (appended by the coordinator, 12-16 13:00)
+
+The same as a merging review: blind; the cause as SERVER-LIMITS-FIX shows it, its check failing without the fix,
+nothing else changed; merges as above; done only once the push's CI on `claude/release-v0` is read green.
 
 ### IDLE-WORKER-FIX
 
