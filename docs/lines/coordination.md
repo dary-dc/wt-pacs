@@ -103,7 +103,8 @@ Open drafts the removed sections named, outside §Resume 2026-12-15's list (stat
 | 522 | `claude/tcp-idle-adopt` -> `claude/release-v0` | open, not in the release | the owner's call on the setting (recommended adopt, cheap to undo, risk unmeasured) |
 | 506 | `claude/paint-edge-row` -> `claude/eval-release` | open, not in the release | the GPU run below, then the coordinator's word on F1 (`docs/queue/PAINT-EDGE-ROW-REVIEW.md`) |
 | 508 | `claude/snapped-quad` -> `claude/paint-edge-row` | open, not in the release | a known limit for the release (12-15); low priority after it |
-| 255, 303, 378, 399, 404 | line-viewer, core-onepass, lossless-under-loss, merge-a-server, agents-docs | open, not in the release | the owner's inventory call (below) |
+| 255, 303, 378, 404 | line-viewer, core-onepass, lossless-under-loss, agents-docs | open, not in the release | the owner's inventory call (below) |
+| 399 | `claude/merge-a-server` -> `claude/unified-server` | open, in the release (LINE-DOCS-COORD-REVIEW m1) | closed by name with the owner's yes once 509 merges |
 
 Branches the removed sections named whose work is outside the release, with no open PR named there: `claude/exact-levers`
 (for the release after, 12-04), `claude/window-v1` (the window's design, nothing built), `claude/frame-ring`
