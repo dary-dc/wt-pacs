@@ -1,9 +1,9 @@
 state: started
 started: 2026-12-16T01:27Z
-heartbeat: 2026-12-16T01:27Z
-by: 1BSzJn1Q
+heartbeat: 2026-12-16T01:28Z
+by: WzcPkTr6
 outputs: claude/line-docs-client (not yet pushed)
 ## Resume
-Claimed. Next: branch claude/line-docs-client from origin/claude/release-v0; rewrite docs/lines/client.md in N4's order
-(docs/design/worker-usage.md N4 on claude/worker-usage), finished entries out, a map of every removed entry.
+Reading docs/lines/client.md at 600b96832 (111 963 bytes, release-v0 tip) to sort In flight entries: open stay,
+finished out with a map line. Nothing pushed on claude/line-docs-client yet.
 ## Result
