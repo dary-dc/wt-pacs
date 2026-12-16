@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 15:38 UTC
-heartbeat: 2026-12-16 15:47 UTC
+heartbeat: 2026-12-16 15:53 UTC
 by: qV6JQbZw
 outputs: claude/release-v0 388d2fde0 (merge of PR 547), 9f9ef9612 (line doc)
 
@@ -15,6 +15,7 @@ Decided: blind review of PR 547 (`claude/preset-names` c5cd36d7d, base a20cafc55
 
 ## Resume
 
+2026-12-16 15:53 UTC: 2026-12-16 16:40 UTC: gate on 9f9ef9612 cancelled by a later push (DEPLOY-CMD-REVIEW merged on top, a86e450c7); waiting on gate run 49838567103 on a86e450c7, which carries this merge; then done.
 2026-12-16 15:47 UTC: 2026-12-16 16:15 UTC: waiting on CI gate run 49837117436 on 9f9ef9612 (in progress); result drafted; then done.
 2026-12-16 15:46 UTC: 2026-12-16 16:12 UTC: no blocker; release-v0 moved to 80c6114db (DEMO-LICENCES-FIX-2-REVIEW) during the review, merge redone clean at 388d2fde0, checks re-run green; line doc 9f9ef9612 pushed. Next: read the push's CI gate run on 9f9ef9612, then done.
 2026-12-16 15:45 UTC: 2026-12-16 16:05 UTC: no blocker; PR 547 merged into claude/release-v0 --no-ff at 4f2b50a9a (tip was e96de243f, clean), pushed; logs pushed. Next: line doc on claude/release-v0, read the push's CI gate run, then done.
