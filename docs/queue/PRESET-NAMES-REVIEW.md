@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 15:38 UTC
-heartbeat: 2026-12-16 15:38 UTC
+heartbeat: 2026-12-16 15:39 UTC
 by: qV6JQbZw
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: blind review of PR 547 (`claude/preset-names` c5cd36d7d, base a20cafc55
 
 ## Resume
 
+2026-12-16 15:39 UTC: 2026-12-16 15:50 UTC: diff read (renames, old-name tests, line doc: nothing else); old names left only as history or the server's disk read-ahead; merged locally at release-v0 e96de243f clean (4f2b50a9a); presets tests 14/14, 4 mutants killed (mutants.log, not yet pushed). Next: scripts/gate.sh --brief on the merged tree, push, read CI.
 2026-12-16 15:38 UTC: claimed. Next: the brief.
 
 ## Result
