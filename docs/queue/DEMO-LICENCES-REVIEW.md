@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 15:02 UTC
-heartbeat: 2026-12-16 15:02 UTC
+heartbeat: 2026-12-16 15:05 UTC
 by: a9Et8TY9
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ wrong licence is a blocker for the fix loop; style alone is minor.
 
 ## Resume
 
+2026-12-16 15:05 UTC: Licences re-read: idc-index 0.13.7 (IDC v25) per series, 9 sets CC BY 4.0 with the doc's DOIs; DataCite: Zenodo 20901197 CC BY 4.0, 29 creators as the doc. Next: merge 52e5020a1 into claude/release-v0 214b2ce3a locally, gate --brief, push, read CI.
 2026-12-16 15:02 UTC: claimed. Next: the brief.
 
 ## Result
