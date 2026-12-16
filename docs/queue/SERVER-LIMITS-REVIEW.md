@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-16 06:08 UTC
-heartbeat: 2026-12-16 06:33 UTC
+heartbeat: 2026-12-16 06:36 UTC
 by: xCwo41CM
 outputs: (none yet)
 
 ## Resume
 
+2026-12-16 06:36 UTC: gate run 2: every test green to the decoder rebuild, which failed for no docker daemon (host, not the change; gate-2-no-docker.log). dockerd started; gate run 3 running in /tmp/wt-rel. Next: on green push claude/release-v0, read CI, done.
 2026-12-16 06:33 UTC: gate run 2 running on 6e07bbd00 (/tmp/wt-rel). Next: on green push claude/release-v0, read CI, done.
 2026-12-16 06:23 UTC: gate run 1 red on one test: the_half_rtt_flight_fits_what_a_client_keeps_undecrypted saw a 4-datagram flight in 1 of 40 dials (server.rs:2385); the test overrides per-address and stays under 128 in all, so not this change's numbers; 6 of 6 reruns alone green. Next: gate --brief again; log gate-1-failed.log kept.
 2026-12-16 06:15 UTC: toolchain set up (wasm-pack, WASM client built); gate --brief running on 6e07bbd00 in /tmp/wt-rel with PYTHON=/tmp/gvenv/bin/python. Next: on green push claude/release-v0, read CI, done.
