@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-16 15:41 UTC
-heartbeat: 2026-12-16 15:41 UTC
+heartbeat: 2026-12-16 15:43 UTC
 by: pt3hBDhs
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: review PR 542 (`claude/demo-licences` 87ed4a423) against 52e5020a1; mer
 
 ## Resume
 
+2026-12-16 15:43 UTC: B1, m1 closed, nothing else changed; bar check passes on the merge 80c6114db, client unit tests pass, gate --brief stops at the missing WASM build; next: push 80c6114db to claude/release-v0, read its CI run
 2026-12-16 15:41 UTC: claimed. Next: the brief.
 
 ## Result
