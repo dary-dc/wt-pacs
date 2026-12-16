@@ -1,0 +1,5 @@
+clamped: inputs 5472, mismatches {"window w=1 g1":11,"default w=1 g8":102,"window w=1 g8":102}
+unclamped (the mutant): inputs 5472, mismatches {"window w=1 g1":11,"window w>=n g1":101,"default w=1 g8":102,"window w=1 g8":102,"window w>=n g8":264}
+D 1 K 64 n64 g1 c25: decode part 1 frames, keep order 63 frames
+D 1 K 64 n64 g8 c25: decode part 7 frames, keep order 57 frames
+D 1 K 50 n50 g8 c0: decode part 8 frames, keep order 42 frames
