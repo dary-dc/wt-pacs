@@ -51,6 +51,29 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-16, 16:00 UTC (release and demo deploy)
+
+**The release and its demo deploy have their own coordinating session; start here for them.** The private half (the demo
+host, the deploy session and the port session) is in the owner's private notes; the local handoff names them. Transport options
+and the next release are another session's; worker usage is the usage session's (§Resume 14:00 below).
+* **The owner (12-16):** the demo deploys **today**, from `claude/release-v0` (not `main`), without every feature if need
+  be; first to an ARM64 host, later the second deploy host. Lab-host check, "merge #509" and the deploy from `main` follow as
+  before.
+* **Done today:** ARM64 images on every push to the release branch (ARM-IMAGE, 180 server tests on aarch64); the
+  admission limits with the check's own bound (SERVER-LIMITS-FIX); the idle-worker fix; PR 509's link check fixed on
+  `claude/main-merge` (MAIN-MERGE, review pending). The licences: all twelve demo sets CC BY 4.0, the credit fixed twice
+  (DEMO-LICENCES-FIX-2-REVIEW running).
+* **Reshaped for the deadline (owner's go):** reviews the day's deploy needs (ARM-IMAGE, DEMO-LICENCES, DEPLOY-CMD) merge
+  out of the table's order; LAB-HOST-V0-CHECK runs after the last code merge (MAIN-MERGE-REVIEW), the docs rows beside it;
+  code PRs keep their own blind review (the usage session's advice).
+* **Next:** DEPLOY-CMD (`deploy/deploy.sh <commit>`, `deploy/host-setup.sh`), then its review, about 17:15 UTC; then the
+  local deploy session runs them on the host and updates to each newer tip. DEPLOY-AGENT (remote sessions deploy by a
+  pushed request) from 12-17 03:00.
+* **Lesson:** before doing what a worker was refused, read why (its run log): SERVER-LIMITS-REVIEW's refused push was a
+  red gate after it tried to hide a tool; pushing it anyway turned the branch red.
+* **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker (its prompt
+  is in the private notes); "merge #509" after the lab-host check.
+
 ## Resume 2026-12-16, 14:00 UTC (worker usage)
 
 **For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** This
