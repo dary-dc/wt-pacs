@@ -48,8 +48,11 @@ demo host.
 | PRESET-NAMES | 12-16 03:00 | PRESET-DOCS-GATHER-REVIEW done | `claude/preset-names` from the tip: the four presets' new names everywhere; its status file; draft PR into `claude/release-v0` | 12-16 12:00 |
 | PRESET-NAMES-REVIEW | 12-16 03:00 | PRESET-NAMES done, IDLE-WORKER-FIX-REVIEW done | the same | 12-16 16:00 |
 | USAGE-MERGES | 12-16 13:00 | PRESET-NAMES-REVIEW done, GATE-NO-DAEMON-REVIEW done, LINE-DOCS-RELEASE-FIX-REVIEW done, CLIENT-TRIM-REVIEW done | into `claude/release-v0`, one at a time, `--no-ff`: GATE-NO-DAEMON's gate PR, PR 539, CLIENT-TRIM's PR, PR 540, each's push CI read green; its status file | 12-17 08:00 |
+| LINE-DOCS-RELEASE-FIX-2 | 12-16 17:00 | — | `claude/line-docs-release` brought to `claude/release-v0`'s tip, PR 539 updated; its status file; not merged | 12-17 06:00 |
+| LINE-DOCS-RELEASE-FIX-2-REVIEW | 12-16 17:00 | LINE-DOCS-RELEASE-FIX-2 done | blind review of the update; findings in its status file; not merged | 12-17 08:00 |
+| USAGE-MERGES-2 | 12-16 17:00 | LINE-DOCS-RELEASE-FIX-2-REVIEW done | USAGE-MERGES' brief from PR 539 on: PR 539, CLIENT-TRIM's PR 550, PR 540, each's push CI read green; its status file | 12-17 10:00 |
 | MAIN-MERGE | 12-16 14:00 | — | `claude/main-merge` from `claude/release-v0`'s tip: `origin/main` merged in, PR 509's red link check closed; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
-| MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
+| MAIN-MERGE-REVIEW | 12-16 14:00 | MAIN-MERGE done, USAGE-MERGES-2 done | the same as a merging review; done once the push's CI and PR 509's merge preview are read green | 12-17 10:00 |
 | DOCS-PASS | 12-16 03:00 | MAIN-MERGE-REVIEW done | `claude/docs-pass` from the tip: known limits, the warm list's cellular cost, the demo by link; its status file; draft PR into `claude/release-v0` | 12-16 18:00 |
 | DOCS-PASS-REVIEW | 12-16 03:00 | DOCS-PASS done | the same | 12-16 20:00 |
 | RELEASE-SUMMARY | 12-16 03:00 | DOCS-PASS-REVIEW done | `claude/release-summary` from the tip: `docs/lines/release.md` §V0 and PR 509's body true of the tip; its status file; draft PR into `claude/release-v0` | 12-16 22:00 |
@@ -268,6 +271,29 @@ the one its review names; merged at the tip as it then stands (a `docs/lines/` c
 order; a code conflict is a blocker); `scripts/gate.sh --brief` on the merge, a step the container cannot run named in
 the status file, never worked around (no starting dockerd, no hiding tools); pushed; the push's CI read, a red run a
 blocker for the fix loop and nothing after it merged. *Rules out:* any edit beyond conflict resolution.
+
+### LINE-DOCS-RELEASE-FIX-2 (appended by USAGE-MERGES, 12-16 17:00, its fix loop)
+
+*Decided:* PR 539 merged at `claude/release-v0`'s tip (`fb4ccf318`) conflicts in `docs/lines/codecs.md` (§In flight) and
+`docs/lines/release.md` (its first line), and USAGE-MERGES' keep-both-sides resolution leaves the gate red: `check_links`
+finds `docs/lines/codecs.md:65` naming `lab/element/paths/README.md`, which the element's shelve (PR 536) removed, and
+both files carry two versions of the same entries. *Do:* merge `claude/release-v0` into `claude/line-docs-release`
+(`--no-ff`, not forced), resolving each hunk to the release's facts in LINE-DOCS-RELEASE's shape (the shelved element as
+the release's side says it; one "Last verified" line), each line doc at most 12 288 bytes as PR 539 left it; push; PR 539
+updated. *Check:* `python3 scripts/check_links.py` 0 unresolved; `scripts/gate.sh --brief` green on the branch; every
+entry the release added since `71550b59b` kept or mapped in `docs/queue/LINE-DOCS-RELEASE/map.md`'s manner. *Rules out:*
+any change outside the two files.
+
+### LINE-DOCS-RELEASE-FIX-2-REVIEW (appended by USAGE-MERGES, 12-16 17:00)
+
+Blind, by a session that wrote none of it: the merge's resolution against `claude/release-v0`'s two files hunk by hunk,
+nothing the release added since `71550b59b` lost, the link check and the gate re-run. Findings in its status file; the
+merge is USAGE-MERGES-2's.
+
+### USAGE-MERGES-2 (appended by USAGE-MERGES, 12-16 17:00)
+
+USAGE-MERGES' brief, its checks and rules, for its last three merges in its order: PR 539 at the head its review names,
+then CLIENT-TRIM's PR 550, then PR 540. PR 553 is merged (USAGE-MERGES, `5ae88bcec`).
 
 ### MAIN-MERGE (appended by the coordinator, 12-16 14:00: PR 509's merge preview red)
 
