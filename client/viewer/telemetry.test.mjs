@@ -65,7 +65,7 @@ test("the device is told by kind, never by its strings", () => {
 });
 
 const page = {
-  frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "window", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
+  frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
   progress: { have: 300, total: 515, fillMs: null, seen: { exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } } },
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
 };
@@ -82,7 +82,7 @@ test("the report holds the ADR's fields and no other", () => {
   const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page, telemetry, device: { engine: "chromium" } });
   assert.deepEqual(r, {
     schema: 3, visit: "v", sent: 1, by: "address", openMs: 3000,
-    series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "window", fillFrames: 515 },
+    series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
     losslessPresses: 2,

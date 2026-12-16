@@ -6,14 +6,14 @@
  */
 export const PRESETS = {
   "on-demand": { decode: 1, keepMs: 0, says: "On demand: only the frame you look at; each step waits on the link" },
-  window: { decode: Infinity, keepMs: 0, says: "Window: the frames around you that fit in memory, ready to show" },
-  "read-ahead": { decode: Infinity, keepMs: 10_000, says: "Read-ahead: also ten seconds of the link further on, kept on this device" },
+  nearby: { decode: Infinity, keepMs: 0, says: "Nearby: the frames around you that fit in memory, ready to show" },
+  wider: { decode: Infinity, keepMs: 10_000, says: "Wider: also ten seconds of the link further on, kept on this device" },
   "whole-series": { decode: Infinity, keepMs: Infinity, says: "Whole series: every frame kept on this device; the most data" },
 };
-export const DEFAULT_PRESET = "window";
+export const DEFAULT_PRESET = "nearby";
 const STORED = "wt-pacs.data-usage";
 /** The links of the lab's scripts, kept as aliases. */
-const ALIASES = [["fill", "0", "on-demand"], ["window", "v0", "read-ahead"]];
+const ALIASES = [["fill", "0", "on-demand"], ["window", "v0", "wider"]];
 
 /** The preset `?preset=` or an alias names, else the one chosen on this device, else the default; throws on a name it does not know. */
 export function presetOf(q, storage = globalThis.localStorage) {

@@ -55,6 +55,15 @@ Nothing of the client's is being built at `600b96832`. The branches the earlier 
   `claude/work-ledger:docs/queue/TELEMETRY-V0-3.md`.
   Open for the owner: whether a kept *Don't send* wins over `?telemetry=1` (M2, left as built). Reviewed (TELEMETRY-V0-3-REVIEW, no blocker) and merged into `claude/release-v0` at `4fd57d4a0`.
 
+* **The presets' names** (2026-12-16, PRESET-NAMES, `claude/preset-names` from `claude/release-v0` `a20cafc55`): *on demand*,
+  *nearby* (was window, the default), *wider* (was read-ahead) and *whole series*, in the setting's labels, the saved
+  value, `?preset=`, the telemetry report's `series.preset`, the page checks, `lab/read-ahead/run.mjs` and the docs that
+  name a preset; `lab/view-dk/trace-presets.txt` regenerated, names alone changed. No aliases: a saved or linked old
+  name opens the default or is refused, `presets.test.mjs` holds both (two mutants killed: an old name kept, the old
+  default). `?fill=0` and `?window=v0` stay the lab's links. Left as history: the evidence docs, measured rows,
+  `lab/view-dk/mutants.txt`'s recorded output, `trace-release.txt`. Checked: gate `--brief` OK (one cloud container,
+  headless Chromium, the grey smoke frames; skips by name in `claude/work-ledger:docs/queue/PRESET-NAMES/gate.log`).
+
 * **The device round** (this section's state of 2026-11-15 was stale and is in the map): RUNNER-AUTO-FIX-REVIEW left
   one blocker on its second review, so by amendment 17 of `claude/work-ledger:docs/queue-client-2026-11-14.md`
   PHONE-LEVERS waits on the owner; PHONE-PROBE-RUN and PHONE-DRY-RUN are local and have no status file. The rounds run

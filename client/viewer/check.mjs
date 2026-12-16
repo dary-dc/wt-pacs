@@ -367,7 +367,7 @@ async function barOnPhones(name, url) {
 }
 
 /**
- * The *Data usage* setting on a phone-sized page: it lists the four presets with the window chosen, a choice reopens the
+ * The *Data usage* setting on a phone-sized page: it lists the four presets with nearby chosen, a choice reopens the
  * page under it (on demand: the status line says so), the browser keeps it for the next open, and a link's `?preset=` wins over it.
  */
 async function dataUsage(name, url) {
@@ -381,7 +381,7 @@ async function dataUsage(name, url) {
     })));
     await tab.goto(url);
     const first = await opened();
-    say(name, first.options.join() === "on-demand,window,read-ahead,whole-series" && first.chosen === "window", `the setting reads ${JSON.stringify(first)}`);
+    say(name, first.options.join() === "on-demand,nearby,wider,whole-series" && first.chosen === "nearby", `the setting reads ${JSON.stringify(first)}`);
     await tab.tap("#view", { position: { x: 180, y: 300 } });
     await Promise.all([tab.waitForNavigation(), tab.selectOption("#usage select", "on-demand")]);
     const chosen = await opened();
@@ -389,9 +389,9 @@ async function dataUsage(name, url) {
     await tab.goto(url);
     say(name, (await opened()).chosen === "on-demand", "the browser did not keep the choice for the next open");
     const linked = new URL(url);
-    linked.searchParams.set("preset", "read-ahead");
+    linked.searchParams.set("preset", "wider");
     await tab.goto(linked.href);
-    say(name, (await opened()).chosen === "read-ahead", "?preset= did not win over the kept choice");
+    say(name, (await opened()).chosen === "wider", "?preset= did not win over the kept choice");
   } finally {
     await browser.close();
   }
