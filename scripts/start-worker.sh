@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fires the queue worker once per ready row and waits for its claim: docs/design/worker-start.md §Guards.
+# Fires the queue worker once per ready row and waits for its claim: docs/worker-start.md §Guards.
 # Never retries a request: a request that failed may still have started a session.
 set -euo pipefail
 : "${ROUTINE_ID:?}" "${ROUTINE_TOKEN:?}"

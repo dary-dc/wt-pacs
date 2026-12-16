@@ -1,4 +1,4 @@
-# Marks a ledger push so start-worker.yml, on main, can run; it holds no secret: docs/design/worker-start.md.
+# Marks a ledger push so start-worker.yml, on main, can run; it holds no secret: docs/worker-start.md.
 # It takes effect from claude/work-ledger, where GitHub reads a push's workflow.
 name: ledger-push
 

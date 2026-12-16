@@ -1,4 +1,4 @@
-# Starts a queue worker session for each row the ledger lists as ready: docs/design/worker-start.md.
+# Starts a queue worker session for each row the ledger lists as ready: docs/worker-start.md.
 name: start-worker
 
 on:

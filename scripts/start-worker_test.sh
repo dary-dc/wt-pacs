@@ -43,29 +43,20 @@ fresh() { printf 'state: started\nheartbeat: %s\n' "$(date -u +%FT%H:%MZ)" >"$ST
 finished() { printf 'state: done\n' >"$STATUS_DIR/$1.md"; }
 stale() { printf 'state: started\nheartbeat: 2026-01-01T00:00Z\n' >"$STATUS_DIR/$1.md"; }
 
-## Each ready row is fired once and its claim awaited.
+## Claims, one per run, are listed in docs/worker-start.md §Checks.
 run two-ready "ROW-A ROW-B" 0 "" ROW-A "ROW-A ROW-B"
-## At most two rows run at once: one running leaves one slot, two leave none.
 run one-slot "ROW-A ROW-B" 1 "" ROW-A "ROW-A"
 run no-slot "ROW-A ROW-B" 2 "" "" ""
-## A running count that is not a number starts nothing.
 run running-unread "ROW-A" "x" "" "" ""
-## Only names of the row form are fired; anything else is skipped, never quoted into the request.
 run names "a;b row -X ROW\$(id) * ROW-A ROW_B" 0 "" "" "ROW-A"
-## A failed request whose row is claimed during the wait is not fired again.
 run fail-then-claim "ROW-A" 0 "500" ROW-A "ROW-A"
-## A failed request with no claim in 10 minutes is fired once more, and only once.
 run fail-no-claim "ROW-A" 0 "500,500" "" "ROW-A ROW-A"
-## A timed-out request counts as failed: at most one more.
 run timeout-no-claim "ROW-A" 0 "timeout,timeout" "" "ROW-A ROW-A"
-## A request that succeeded is never fired again, claimed or not.
 run ok-no-claim "ROW-A" 0 "200" "" "ROW-A"
-## A row already claimed, done or blocked is not fired; a stalled one (heartbeat an hour old) is.
 SETUP='fresh ROW-A' run claimed-fresh "ROW-A" 0 "" "" ""
 SETUP='finished ROW-A' run claimed-done "ROW-A" 0 "" "" ""
 SETUP='stale ROW-A' run stalled "ROW-A" 0 "" ROW-A "ROW-A"
 
-## The token reaches curl only through a file descriptor, never on its command line.
 if grep -q secret-token-value "$work"/*.args; then echo "FAIL token on curl's command line"; fails=$((fails + 1)); else echo "ok   token-off-argv"; fi
 
 (( fails == 0 )) || { echo "$fails failed"; exit 1; }
