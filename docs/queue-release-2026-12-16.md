@@ -38,6 +38,8 @@ demo host.
 | DEPLOY-CMD-FIX-REVIEW | 12-16 16:30 | DEPLOY-CMD-FIX done | the same as a merging review, out of the table's order as DEPLOY-CMD-REVIEW is | 12-16 22:00 |
 | DEPLOY-AGENT | 12-17 03:00 | DEPLOY-CMD-REVIEW done | `claude/deploy-agent` from `claude/release-v0`'s tip: a pull agent that runs `deploy/deploy.sh` for a commit a session asks for; its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
 | DEPLOY-AGENT-REVIEW | 12-17 03:00 | DEPLOY-AGENT done | the same as a merging review | 12-17 20:00 |
+| DEPLOY-AGENT-FIX | 12-17 04:45 | DEPLOY-AGENT-REVIEW done | `claude/deploy-agent-fix` from `claude/release-v0`'s tip: the release's gate green again at `check_links.py` (DEPLOY-AGENT-REVIEW's blocker); its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
+| DEPLOY-AGENT-FIX-REVIEW | 12-17 04:45 | DEPLOY-AGENT-FIX done | the same as a merging review, out of the table's order; done only once the push's CI on `claude/release-v0` is read green | 12-17 20:00 |
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
 | IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-FIX-REVIEW done | the same | 12-16 14:00 |
 | DEMO-LICENCES | 12-16 03:00 | — | `claude/demo-licences` from the tip: licence and credit per demo series; its status file; draft PR into `claude/release-v0` | 12-16 09:00 |
@@ -210,6 +212,22 @@ only a commit contained in `claude/release-v0` or `main`, only images the image 
 answered once; a pushed request is the only trigger (no deploy on every merge). The branch names, the systemd unit and
 its user, how the owner pins the agent's own version. *Check:* its tests (refusals, scrubbing, one at a time), mutated;
 gate `--brief`; installed and run on a real host only by a local session, not here. **Review:** DEPLOY-AGENT-REVIEW.
+
+### DEPLOY-AGENT-FIX (appended by DEPLOY-AGENT-REVIEW, 12-17 04:45, its fix loop)
+
+*Found:* PR 563's merge into `claude/release-v0` (`3f843dba7`, line doc `233209408`) turned the push's gate red (runs
+49976075261 and the PR 509 preview 49976082933) on one step: `python3 scripts/check_links.py` reports
+`PATH deploy/README.md:137: \`deploy/.requested-deploy.sh\``, a backticked path to the file the agent writes and removes,
+which no commit tracks. The image run is green (49976075429). *Plan first:* (a) name the file so the link check does not
+read it as a tracked path (plain text, or the way `scripts/check_links.py` accepts a file a commit does not hold), simplest
+first; (b) nothing else. *Rules out:* changing `check_links.py`, `agent.py` or the file's name. *Check:*
+`python3 scripts/check_links.py` passes on the branch (it runs in the container); gate `--brief`; the PR's CI gate green.
+**Review:** DEPLOY-AGENT-FIX-REVIEW.
+
+### DEPLOY-AGENT-FIX-REVIEW (appended by DEPLOY-AGENT-REVIEW, 12-17 04:45)
+
+The same as a merging review, merging when done without waiting for the row before it in the table; a rejected push is
+merged again at the new tip (never forced). Done only once the push's gate on `claude/release-v0` is read green.
 
 ### IDLE-WORKER-FIX
 
