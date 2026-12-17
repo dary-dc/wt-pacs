@@ -4,6 +4,18 @@ heartbeat: 2026-12-17 00:07 UTC
 by: iDffGn3x
 outputs: (none yet)
 
+## Plan
+
+Decided: the commit is `claude/release-v0` a3ac5c27e (the tip; its image and gate runs green 12-16 20:34). The mode is
+`published` (`compose.yml` alone, the release's shape): the WebSocket goes through nginx's 443, which `host` mode bypasses.
+Steps, holding the host: (1) `deploy.sh a3ac5c27e… published`; (2) `health.sh`; (3) the limits in force, read by a
+read-only `lab/host/limits.sh` on `claude/lab-host-v0-check` (each container's CPU quota from `docker inspect` and the
+server's running arguments from `docker top`: no admission flag, so the build's 256/16 defaults hold, *derived*);
+(4) a net-check ask on `claude/net-check`: arms `ts` and `ws`, a whole series, the viewer check ("every frame complete,
+exact and drawn"); (5) the host left at a3ac5c27e published, the hold freed. Options ruled out: `host` mode (the WS arm
+would not cross nginx); measuring admission by 17 dials (no tool for it here; stated as not measured). A failure is named
+with its log, not fixed. Check: each job's exit and lines, copied to `docs/queue/LAB-HOST-V0-CHECK/`.
+
 ## Resume
 
 2026-12-17 00:07 UTC: claimed. Next: the brief.
