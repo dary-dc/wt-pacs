@@ -109,7 +109,8 @@ gather only; this section holds the rest. Whether the rows above enter first is 
 
 ## Owed runs
 
-* The lab-host check of `claude/release-v0`, then the demo deploy from `main` (the pending list's item 10).
+* The demo deploy from `main` (the pending list's item 10). The lab-host check: done 12-17 at `a3ac5c27e`, green
+  (`claude/work-ledger:docs/queue/LAB-HOST-V0-CHECK.md`).
 * Before the release, from CACHE-BUILD-MINIMAL-REVIEW (2026-12-02): the cache of coded frames on the DBT volumes at
   CLEAN and LTE, the gain cells, Firefox, a phone. §V0's *Not measured* and *Never run* (Firefox, WebKit, nginx here).
 
