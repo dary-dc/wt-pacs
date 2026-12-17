@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-17T00:14:58Z",
+ "ended": "2026-12-17T00:14:59Z",
+ "commit": "29df408b2880b5e12fb41fbe0265754af1d417cb",
+ "script": "limits.sh",
+ "timed_out": false
+}
