@@ -217,7 +217,7 @@ gate `--brief`; installed and run on a real host only by a local session, not he
 
 *Found:* PR 563's merge into `claude/release-v0` (`3f843dba7`, line doc `233209408`) turned the push's gate red (runs
 49976075261 and the PR 509 preview 49976082933) on one step: `python3 scripts/check_links.py` reports
-`PATH deploy/README.md:137: \`deploy/.requested-deploy.sh\``, a backticked path to the file the agent writes and removes,
+one unresolved backticked path at `deploy/README.md` line 137, to the file the agent writes and removes,
 which no commit tracks. The image run is green (49976075429). *Plan first:* (a) name the file so the link check does not
 read it as a tracked path (plain text, or the way `scripts/check_links.py` accepts a file a commit does not hold), simplest
 first; (b) nothing else. *Rules out:* changing `check_links.py`, `agent.py` or the file's name. *Check:*
