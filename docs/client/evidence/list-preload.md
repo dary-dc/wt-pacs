@@ -133,3 +133,10 @@ cold direct open of a host of one series, a CA-issued chain, a list of thousands
 **Cost.** 434 KB on a list visit with an empty cache, whether a row is clicked or not (*measured*, one list of both
 codecs; a list of one codec fetches one decoder); nothing more on a visit whose cache holds the code, but a
 revalidation of each stale file.
+
+**On a cellular link** (kept, the owner, 2026-12-15). The 434 383 B are 3.5 Mbit: about 35 ms of transfer at a
+phone's ~100 Mbit/s median on cellular and about 0.19 s at its p10 of 18 Mbit/s, round trips aside
+([`../../transport/transport-conclusions.md`](../../transport/transport-conclusions.md)), and 434 KB off a metered
+plan on each list visit with an empty cache, a row clicked or not (*derived* from the measured bytes; nothing run on a
+radio, T10 of the V0 inventory). The fetches are low priority, but on a loaded cellular link a round trip is
+0.7–0.8 s median, so whether they delay the list's own requests is not measured.

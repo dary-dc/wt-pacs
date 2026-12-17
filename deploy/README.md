@@ -506,6 +506,9 @@ alone, connecting anywhere on loopback, where the lab's relays and collectors li
 the viewer's workers and run inline scripts, carry none. The page's lab parameters are not served here at all:
 `client/README.md` §The viewer.
 
+`frame-ancestors 'none'` lets no page embed this one, so another site reaches the deployment by a plain link to it,
+never a frame; nothing in the deployment changes for that (the owner, 2026-12-15).
+
 ## The checks
 
 `check_equivalence.sh [STUDIES SERIES]` runs `dev-server.py` and the web image side by side, given the same studies
