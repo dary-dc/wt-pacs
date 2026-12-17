@@ -1,0 +1,4 @@
+/wt-pacs-web-1 nano_cpus=0 cpu_quota=0 memory=0
+/wt-pacs-server-1 nano_cpus=2000000000 cpu_quota=0 memory=0
+/wt-pacs-server-1 2696288             timeout 0 series-server --root /run/wt-pacs/root --cert-pem /supplied/cert.pem --key-pem /supplied/key.pem --websocket
+/wt-pacs-server-1 2696414             series-server --root /run/wt-pacs/root --cert-pem /supplied/cert.pem --key-pem /supplied/key.pem --websocket
