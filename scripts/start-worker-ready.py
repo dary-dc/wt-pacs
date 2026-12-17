@@ -45,13 +45,13 @@ def takeable(line, now):
         return row, "not before " + not_before
     late = when(latest, now)
     if not needs_met(needs) and not (late and late < now):
-        return row, "needs " + needs
+        return row, "needs " + needs + ("" if NEED.search(needs) else ", naming no row: for the backup timer")
     return row, None
 
 def main():
     now = datetime.strptime(sys.argv[1], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc) if len(sys.argv) > 1 else datetime.now(timezone.utc)
     rows = []
-    for line in sys.stdin.read().splitlines():
+    for line in filter(str.strip, sys.stdin.read().splitlines()):
         row, why = takeable(line, now)
         if why:
             print(f"left out {row or line[:60]}: {why}", file=sys.stderr)
