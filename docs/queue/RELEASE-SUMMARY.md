@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-17 00:34 UTC
 heartbeat: 2026-12-17 00:37 UTC
 by: zezu592P
@@ -28,3 +28,13 @@ split this file's sections). RELEASE-SUMMARY-REVIEW writes it to PR 509 with no 
 2026-12-17 00:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/release-summary` `c1ed5df17` (one commit from `claude/release-v0` `b5c093c3f`), draft PR 562 into `claude/release-v0`; not merged (RELEASE-SUMMARY-REVIEW's).
+* `docs/lines/release.md` §V0 rewritten true of `b5c093c3f`: what it carries over `main` (761 commits, 421 files, by date, *derived* from git), the element shelved and why, the four presets, telemetry, the server limits (guesses, unmeasured under load), the two known limits, measured and not (LAB-HOST-V0-CHECK added), open and whose, the word ("merge #509", a fast-forward, as §Resume 21:20 says).
+* Stale lines corrected: the host-check branches were in since 12-09; TELEMETRY-ONE-STEP, DOCS-PASS and the lab-host check done; *Last verified* moved.
+* PR 509's body: `docs/queue/RELEASE-SUMMARY/pr-509-body.md` (named in §PR 509 body above); the review writes it.
+* Found, not fixed (outside the brief): `deploy/README.md:235,335` and `docs/transport/design.md:126` still quote 64 and 1024 (SERVER-LIMITS-REVIEW m1, not closed by DOCS-PASS); listed under §V0 *Not queued*.
+* Checks (*measured*): `scripts/check_links.py` 0 unresolved; release.md 10 630 bytes (limit 12 288); CI on `b5c093c3f` read green (gate, deploy, both images, manifest, ARM64 tests). Full gate not run here: docs only; CI's run on PR 562 is the review's to read.
+* Fixtures: none run; every figure quoted from the document or review file it cites, whose fixtures the text names.
+
+For the owner, in plain words: the release's one-page summary and the text for PR 509's description now describe the branch as it actually is tonight, not as it was on 12-09: everything added since (presets, telemetry, limits, ARM64 images, one-command deploy, known limits), the video element taken out and why, what has been measured and what has not, and what is still yours to decide. The lab-host check passed, so nothing blocks "merge #509" (as a fast-forward). Three old session-limit numbers remain in two deploy and design docs; a one-line fix each, not queued.
