@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-17 00:07 UTC
-heartbeat: 2026-12-17 00:07 UTC
+heartbeat: 2026-12-17 00:09 UTC
 by: iDffGn3x
-outputs: (none yet)
+outputs: claude/lab-host-v0-check 3cc07a1f3
 
 ## Plan
 
@@ -18,6 +18,7 @@ with its log, not fixed. Check: each job's exit and lines, copied to `docs/queue
 
 ## Resume
 
+2026-12-17 00:09 UTC: plan pushed; claude/lab-host-v0-check 3cc07a1f3 (limits.sh). Next: host.py hold, then run deploy.sh a3ac5c27e1716df70284003800563eb688b4cbb5 published --commit a3ac5c27e
 2026-12-17 00:07 UTC: claimed. Next: the brief.
 
 ## Result
