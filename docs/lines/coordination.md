@@ -104,7 +104,8 @@ DEPLOY-AGENT-FIX was stranded 12 hours (its review ended `blocked` while the fix
 at `b307f3507`, and the fired task took it at once. STRANDED-FIX-GUARD and START-SCHEDULE queued at the owner's word.
 STRANDED-FIX-GUARD (12-17 17:50): on `claude/stranded-fix-guard`, `ledger.py done --state blocked` refuses while a row
 still needs the blocked row done (`--leave-waiting` for the owner's), and The review fix loop says what the appended fix
-needs; draft PR into `claude/work-ledger`, its blind review next.
+needs; draft PR 565 into `claude/work-ledger`. STRANDED-FIX-GUARD-REVIEW (12-17 17:30): no blocker, merged `--no-ff` at
+`26ff19128`; findings in `docs/queue/STRANDED-FIX-GUARD-REVIEW/findings.md`.
 
 ## Resume 2026-12-16, 16:05 UTC (worker usage)
 
