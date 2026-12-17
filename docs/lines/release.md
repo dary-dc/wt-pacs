@@ -89,7 +89,8 @@ load. *Never run*: Firefox, WebKit.
 
 * **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
   pushes as a request, by that commit's `deploy.sh`, and pushes back the scrubbed output (`deploy/README.md` §Deploying
-  from a session); on `claude/deploy-agent`, its review next; installed on a host only by a local session.
+  from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
+  installed on a host only by a local session.
 
 ## PRs
 
