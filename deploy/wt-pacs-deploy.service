@@ -1,0 +1,15 @@
+# The deploy host's agent, from its own worktree pinned by the owner: deploy/README.md §Deploying from a session.
+[Unit]
+Description=wt-pacs deploy agent
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+User=deployrun
+EnvironmentFile=/etc/wt-pacs-deploy/env
+ExecStart=/usr/bin/python3 /var/lib/wt-pacs-deploy/agent/deploy/agent.py
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

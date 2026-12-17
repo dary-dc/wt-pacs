@@ -122,6 +122,52 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
   §A server compiled outside the image, and `build-arm64.sh`.
 
+## Deploying from a session
+
+A cloud session deploys a commit to a host whose address and keys it never holds: it pushes a request, and the host's
+agent, `deploy/agent.py`, runs `deploy/deploy.sh` for it and pushes back the output. The lab host's pull runner
+([`../docs/design/lab-host.md`](../docs/design/lab-host.md) §2 to §4) narrowed to that one action; its scrubber, answering
+and crash recovery are the runner's own code.
+
+* **Asking.** Commit `requests/<id>.json` on the branch `deploy-host/requests` of wt-pacs, holding `{"commit": "<40 hex>"}`
+  and nothing else; `<id>` is `YYYYMMDD-HHMM-<[a-z0-9-]+>`, unique (a file named otherwise is skipped, unanswered). A
+  pushed request is the only trigger: no merge deploys by itself.
+* **What runs.** Only `deploy/deploy.sh` *as it is at the requested commit*, and only after the agent's `git fetch --prune`
+  shows the commit in `origin/claude/release-v0` or `origin/main` (a commit merely present in the fork network vouches for
+  nothing, lab-host.md §2). The agent writes that file as `deploy/.requested-deploy.sh` in the deploy clone, so its own
+  checkout, `:previous` and roll back work as by hand, and removes it after. `deploy.sh` then pulls only the image
+  workflow's images of that commit (exit 3 otherwise). `HOME` and `PATH` pass, nothing else; 30 minutes at most
+  (`timeout --kill-after=30 1800`). One request at a time (`flock` on the agent's `lock`), oldest first, each answered once.
+* **Answering.** `results/<id>/` on the orphan branch `deploy-host/results`, committed as `deploy-host
+  <deploy-host@invalid>`: `status.json` (`exit`, `started`, `ended`, `commit`, `timed_out`) and `out.txt` (deploy.sh's
+  lines, the last 256 KiB). Refused: `{"refused": "<why>"}` alone. Scrubbed as lab-host.md §3 scrubs a lab result, from
+  `deploy/.env`'s `DOMAIN` (and its parent domains, `<name>`) and `PUBLISH_ADDR` (`<addr>`) and what the machine calls
+  itself (`<host>`, `<addr>`); a result still holding one, a global address, a token's prefix or a key block is withheld
+  whole (`"scrubbed": false`). A crash mid-deploy is answered `{"exit": null, "crashed": true}` at the next start.
+* **Trust.** Who can make the host run code: whoever can get a commit into `claude/release-v0` or `main`, both written
+  through reviewed merges; narrower than the lab's "any branch". `deployrun` is in the `docker` group, which is root on
+  the host (lab-host.md §4). The credential is a write deploy key born on the host, used for the results push alone,
+  GitHub's host key pinned (lab-host.md §4 and §6 step 4, with `deployrun` for `labrun`).
+* **The agent's own version** is the owner's: it runs from its own worktree, never from the deploy clone a request moves.
+
+```bash
+# as root, once, after §From an empty host to the internet's steps
+useradd --system --create-home --home-dir /var/lib/wt-pacs-deploy --groups docker deployrun
+chown -R deployrun: /path/to/wt-pacs                      # the deploy clone: deploy.sh checks it out
+# the deploy key as lab-host.md §6 step 4, as deployrun; then the results clone and the agent's pinned worktree:
+sudo -u deployrun git clone -q --single-branch --branch deploy-host/results git@github.com:dary-dc/wt-pacs /var/lib/wt-pacs-deploy/results
+sudo -u deployrun git clone -q https://github.com/dary-dc/wt-pacs /var/lib/wt-pacs-deploy/agent
+sudo -u deployrun git -C /var/lib/wt-pacs-deploy/agent checkout -q --detach <commit>   # the agent's version
+install -d /etc/wt-pacs-deploy
+printf 'DEPLOY_CLONE=/path/to/wt-pacs\nDEPLOY_RESULTS=/var/lib/wt-pacs-deploy/results\n' > /etc/wt-pacs-deploy/env
+install -m 0644 /var/lib/wt-pacs-deploy/agent/deploy/wt-pacs-deploy.service /etc/systemd/system/
+systemctl enable --now wt-pacs-deploy
+# a new version: git -C /var/lib/wt-pacs-deploy/agent checkout --detach <commit>, then systemctl restart wt-pacs-deploy
+```
+
+The two branches are made once, empty, by whoever asks first (`deploy-host/results` an orphan, as `lab-host/results`).
+*Shown* by `deploy/agent_test.py` against a local origin, `deploy.sh` stubbed; not yet installed or run on a real host.
+
 ## The checks from outside
 
 From another machine, with the clone (for the page check: Node 22 and playwright's Chromium, `NODE_PATH=$(npm root -g)`).
@@ -801,6 +847,7 @@ Nothing removes a line by itself. The operator's cap, from the host's crontab, k
 | ~~rootless podman~~ *closed 2026-11-09* | the brief's first runtime is unchecked | closed: build, `up` and the page check on a host with it, and what differs from docker: §Run it *With podman, rootless* |
 | io_uring on an SELinux-enforcing host | the profile is not enough there: `EACCES` (§Container settings) | the owner's call: `label=disable` or a policy module granting `io_uring { allowed }`; neither ships. The module's source is [`wtpacs_io_uring.te`](wtpacs_io_uring.te) (row 262, untried); `lab/scripts/workstation_run.sh` tries `label=disable` on such a host and prints the root steps that load the module |
 | ~~a stale server binary~~ *closed by row BUILDCACHE, 2026-10-15* | the build stage's `target` cache mount is shared by every build on the daemon; cargo trusts mtimes, so a tree whose sources are older than the cache's last build ships the old binary, silently (row 231: its `read_ring=` line was missing until the sources were touched and the build ran with `--no-cache-filter build,server`) | closed: the build touches every source it copied before `cargo build` (§5), proved in §Verified *Row BUILDCACHE* |
+| the deploy agent on a real host | `deploy/agent.py` is shown against a local origin alone (§Deploying from a session) | a local session installs it on the demo host and answers one request |
 | studies by name | one server serves one series (`SERIES`) | a study manifest, proposed in `docs/FIXTURES.md` §From DICOM |
 | HTTP/3 for the page, and a `dns-prefetch` to the transport's origin | each takes a round trip off a cold open ([`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §What production adds) | nginx's QUIC listener; one `<link>` in the viewer |
 | the image builds its own `session.js` | the committed one is pinned and the gate's rebuild reproduces it, yet the `bundles` stage still runs `npm ci` and builds it | the web stage copying the committed file, so the stage needs no npm: proposed, not done |
