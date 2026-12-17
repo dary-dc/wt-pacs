@@ -96,6 +96,14 @@ and the next release are another session's; worker usage is the usage session's 
 * **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker (its prompt
   is in the private notes); "merge #509" after the lab-host check.
 
+## Resume 2026-12-17, 21:10 UTC (worker usage)
+
+**Start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending: first the owner's "merge #566".**
+The queue ran 16:56 to 17:54 with every start from `start-worker` and none from D: DEPLOY-AGENT-FIX and its review
+(the release's CI green again on `9a54107e8`), STRANDED-FIX-GUARD and its review (merged at `26ff19128`), START-SCHEDULE
+and its review (draft PR 566 into `main`, no blocker). The times the rows wrote into the Resume below (17:50, 17:30) are
+the rows' slips; their commits are 17:18 and 17:23.
+
 ## Resume 2026-12-17, 17:00 UTC (worker usage)
 
 **For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** The live check
@@ -195,6 +203,9 @@ evidence, `docs/phone-rows/view-feel.md` §5), `claude/phone-tour` (the film too
 
 Carried from the removed §Resume sections; each was open there and is not answered in a later one. Recommendations as
 written there.
+
+* PR 566 into `main` (START-SCHEDULE, 12-17): `start-worker` every 30 minutes on GitHub; review found no blocker.
+  Recommended: merge; then D's 04:15 timer goes once a scheduled run has started a row.
 
 * API-V0-CANDIDATES B2 (status `blocked`): accept with one line naming the `first`/`decodeFirst` clash (recommended), or
   one more round. The D2 lab door, V1 or V2 (V2 recommended). The single-series probe: adopt after its list-page port fix
