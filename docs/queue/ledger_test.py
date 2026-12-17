@@ -73,6 +73,15 @@ class Origin:
         sh("git", "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}", cwd=seed)
         self.a, self.b = self.clone("a"), self.clone("b")
 
+    def push(self, files):
+        seed = os.path.join(self.root, "seed")
+        sh("git", "pull", "-q", "origin", BRANCH, cwd=seed)
+        for p, c in files.items():
+            open(os.path.join(seed, p), "w").write(c)
+        sh("git", "add", "-A", cwd=seed)
+        sh("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "edit", cwd=seed)
+        sh("git", "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}", cwd=seed)
+
     def clone(self, name):
         d = os.path.join(self.root, name)
         sh("git", "clone", "-q", self.bare, d, cwd=self.root)
@@ -292,6 +301,84 @@ def test_done_needs_own_claim():
         assert r.returncode == 1 and len(o.file("docs/queue/DONE.log").splitlines()) == 1
     finally:
         o.close()
+
+
+FIX_ROWS = """
+| ONE-FIX | 01-01 00:00 | {fix} | x | 12-31 23:00 |
+| ONE-FIX-REVIEW | 01-01 00:00 | ONE-FIX done | x | 12-31 23:00 |
+| NEXT | 01-01 00:00 | {next} | x | 12-31 23:00 |
+"""
+OTHER = "# other\n\n## Rows\n\n| row | not before | needs | output | latest |\n| --- | --- | --- | --- | --- |\n{}\n"
+TWO_FILES = ("## Queue files\n\n* `docs/queue-test.md`, closes 2099-12-31 23:59 UTC\n"
+             "* `docs/queue-other.md`, closes {} UTC\n\n## Next\n")
+
+
+def blocked_one(o, *flags, state="blocked"):
+    """A takes ONE and ends it; returns the run and whether anything reached the ledger."""
+    o.ledger(o.a, A_ID, "take", "ONE")
+    before = sh("git", "rev-parse", BRANCH, cwd=o.bare).stdout
+    res = os.path.join(o.root, "r.txt")
+    open(res, "w").write("why\n")
+    r = o.ledger(o.a, A_ID, "done", "ONE", "--state", state, "--result", res, *flags, check=False)
+    return r, sh("git", "rev-parse", BRANCH, cwd=o.bare).stdout != before
+
+
+def with_fix(fix, nxt):
+    return QUEUE.replace("\n## Briefs", FIX_ROWS.format(fix=fix, next=nxt) + "\n## Briefs")
+
+
+def test_blocked_refused_while_fix_needs_it():
+    """done --state blocked is refused, naming the row, while an appended FIX needs `ROW done`; nothing is written."""
+    o = Origin()
+    try:
+        o.push({"docs/queue-test.md": with_fix("ONE done", "ONE-FIX-REVIEW done")})
+        r, wrote = blocked_one(o)
+        assert r.returncode == 1 and "ONE-FIX (docs/queue-test.md)" in r.stderr and not wrote, r.stdout + r.stderr
+        assert "NEXT" not in r.stderr and "ONE-FIX-REVIEW (" not in r.stderr, r.stderr
+        assert header(o.file("docs/queue/ONE.md"))["state"] == "started"
+    finally:
+        o.close()
+
+
+def test_blocked_refused_for_other_queue_file():
+    """A dependant in another open listed queue file refuses the block as well."""
+    o = Origin()
+    try:
+        o.push({"docs/lines/coordination.md": TWO_FILES.format("2099-12-31 23:59"),
+                "docs/queue-other.md": OTHER.format("| ELSE | 01-01 00:00 | THREE done, ONE done | x | 12-31 23:00 |")})
+        r, wrote = blocked_one(o)
+        assert r.returncode == 1 and "ELSE (docs/queue-other.md)" in r.stderr and not wrote, r.stdout + r.stderr
+    finally:
+        o.close()
+
+
+def test_blocked_accepted_when_nothing_waits():
+    """Accepted when the FIX needs `—` and the next row waits on the re-review; done rows, blocked rows, closed files and
+    longer names ending in the row's name do not hold it."""
+    o = Origin()
+    try:
+        queue = with_fix("—", "ONE-FIX-REVIEW done").replace(
+            "| FIN | 01-01 00:00 | — |", "| FIN | 01-01 00:00 | ONE done |").replace(
+            "| BLK | 01-01 00:00 | — |", "| BLK | 01-01 00:00 | ONE done |").replace(
+            "| OLD | 01-01 00:00 | — |", "| OLD | 01-01 00:00 | PRE-ONE done, ONE-B done |")
+        o.push({"docs/queue-test.md": queue, "docs/lines/coordination.md": TWO_FILES.format("2026-01-01 00:00"),
+                "docs/queue-other.md": OTHER.format("| ELSE | 01-01 00:00 | ONE done | x | 12-31 23:00 |")})
+        r, wrote = blocked_one(o)
+        assert r.returncode == 0 and wrote and header(o.file("docs/queue/ONE.md"))["state"] == "blocked", r.stderr
+    finally:
+        o.close()
+
+
+def test_blocked_leave_waiting_and_done_unchanged():
+    """--leave-waiting accepts a block whose dependants should wait for the owner; done --state done never checks."""
+    for flags, st in ((("--leave-waiting",), "blocked"), ((), "done")):
+        o = Origin()
+        try:
+            o.push({"docs/queue-test.md": with_fix("ONE done", "ONE done")})
+            r, wrote = blocked_one(o, *flags, state=st)
+            assert r.returncode == 0 and wrote and header(o.file("docs/queue/ONE.md"))["state"] == st, r.stderr
+        finally:
+            o.close()
 
 
 if __name__ == "__main__":

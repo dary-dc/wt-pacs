@@ -3,7 +3,7 @@
 
   ledger.py take [ROW] [--fable]       claim ROW, or the first row due.py lists; prints its table line and brief
   ledger.py beat ROW ["resume line"] [--outputs TEXT]   heartbeat, and the line on top of the Resume
-  ledger.py done ROW --state done|blocked --result FILE [--outputs TEXT]
+  ledger.py done ROW --state done|blocked --result FILE [--outputs TEXT] [--leave-waiting]
 
 Each writes `claude/work-ledger` without touching the work tree: one commit on the fetched tip, pushed, rebuilt on the
 new tip when the push is rejected. Times come from the clock, `by:` from the session's id.
@@ -273,6 +273,31 @@ def beat(args):
     publish(build, f"{args.row}: heartbeat")
 
 
+def open_queues(rev, now):
+    listing = (show(rev, "docs/lines/coordination.md") or "").partition("## Queue files")[2].split("\n## ")[0]
+    items = "\n".join(re.findall(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t].*$", listing, re.M))
+    path = r"docs/queue-[\w.-]+?\.md"
+    closes = {m.group(1): parse_stamp(f"{m.group(2)} {m.group(3)}")
+              for m in re.finditer(f"({path})[^\n]*?\\bcloses " + STAMP, items)}
+    if not closes or set(re.findall(path, items)) != set(closes):
+        sys.exit("docs/lines/coordination.md §Queue files: a listed file without its closing time; nothing written")
+    return [q for q, t in closes.items() if t >= now]
+
+
+def waiting_on(rev, row, now):
+    """The rows of the open queue files, neither done nor blocked, whose needs cell names `ROW done`."""
+    needs_row = re.compile(rf"(?<![\w-]){re.escape(row)} done\b")
+    waiting = []
+    for q in open_queues(rev, now):
+        rows = (show(rev, q) or "").partition("\n## Rows")[2].split("\n## ")[0]
+        for line in rows.splitlines():
+            m = re.match(r"\| ([A-Z][A-Z0-9-]+)[^|]*\|[^|]*\|([^|]*)\|", line)
+            if (m and needs_row.search(m.group(2))
+                    and state(show(rev, f"docs/queue/{m.group(1)}.md"), now) not in ("done", "blocked")):
+                waiting.append(f"{m.group(1)} ({q})")
+    return waiting
+
+
 def done(args):
     me, path = session_token(), f"docs/queue/{args.row}.md"
     result = open(args.result, encoding="utf-8").read()
@@ -286,6 +311,11 @@ def done(args):
             return None
         mine(old, args.row, me)
         now = datetime.now(timezone.utc)
+        waiting = waiting_on(tip, args.row, now) if args.state == "blocked" and not args.leave_waiting else []
+        if waiting:
+            sys.exit(f"refused: {', '.join(waiting)} still need {args.row} done. "
+                     f"Give {args.row}-FIX the needs `—` and re-point the others to `{args.row}-FIX-REVIEW done` (docs/queue-2026-11-24.md, The review fix "
+                     "loop), or pass --leave-waiting when they wait for the owner; nothing written")
         log = show(tip, "docs/queue/DONE.log")
         return {path: finished(old, now, args.state, result, args.outputs),
                 "docs/queue/DONE.log": with_line(log, done_line(now, args.row, args.state))}
@@ -308,6 +338,7 @@ def main(argv=None):
     d.add_argument("--state", choices=("done", "blocked"), required=True)
     d.add_argument("--result", required=True)
     d.add_argument("--outputs")
+    d.add_argument("--leave-waiting", action="store_true", help="blocked for the owner: the rows needing ROW done wait")
     args = p.parse_args(argv)
     {"take": take, "beat": beat, "done": done}[args.cmd](args)
 
