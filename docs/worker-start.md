@@ -10,13 +10,16 @@ until the owner does §Owner, once.
   that changes `docs/queue-*.md` or `docs/queue/DONE.log`. One step that does nothing; no permission, no secret. GitHub
   reads a push's workflow from the pushed branch, so this file only acts once it is on `claude/work-ledger`.
 * [`.github/workflows/start-worker.yml`](../.github/workflows/start-worker.yml), on `main`, runs when `ledger-push`
-  completes (`workflow_run`, which GitHub runs only from the default branch's copy). Runs never overlap (one
-  `concurrency` group, not cancelled).
+  completes (`workflow_run`, which GitHub runs only from the default branch's copy), and at :07 and :37 every hour
+  (`schedule`), so a row whose not-before passes with no push after it, or whose worker stalled, starts within about
+  half an hour (§Schedule). Runs never overlap (one `concurrency` group, not cancelled; GitHub keeps one run waiting,
+  a newer one replacing it, and each reads the ledger as it is when it runs).
   * **`ready`**: read-only, no secret. Checks out `claude/work-ledger` and runs its `docs/queue/due.py`; of what it lists,
     [`scripts/start-worker-ready.py`](../scripts/start-worker-ready.py) (checked out from `main`) keeps the rows a
     worker can take now, as the procedure's step 4 reads them: `stalled`, or `none` with the not-before passed and every
     row named in the needs `done` (or the latest passed), leaving out rows marked `(Fable)` for the backup timer; counts
-    the rows running. A needs cell naming no row but `—` is not read, so its row is left for the backup timer.
+    the rows running. A needs cell naming no row but `—` is not read, so its row is left for the backup timer. Every row
+    left out goes to the job's summary with its reason; the two kinds the timer must take end in "for the backup timer".
   * **`start`**: in the environment `worker-start`, which holds the token. Runs
     [`scripts/start-worker.sh`](../scripts/start-worker.sh) from `main`'s checkout: no file of the work branch runs where
     the token is.
@@ -29,8 +32,10 @@ ledger counts as claimed: nothing is fired on it, and the failure is printed.
 
 ## Guards
 
-1. **Only the ledger's own push starts anything.** Both jobs run only when the triggering run's `event` is `push`, its
-   `head_branch` is `claude/work-ledger` and its `head_repository.full_name` is this repository. Otherwise a fork's
+1. **Only the ledger's own push or the schedule starts anything.** Both jobs run for a `schedule` event, or for a
+   `workflow_run` whose triggering run's `event` is `push`, its
+   `head_branch` is `claude/work-ledger` and its `head_repository.full_name` is this repository. A scheduled run is
+   started by GitHub from `main`'s copy only, so no one outside can cause one. Otherwise a fork's
    pull request carrying a workflow named `ledger-push` could complete and run `start` with the token (this file's
    reasoning from GitHub's warning on `workflow_run`, not a case GitHub names). `ready` has `contents: read`, no cache,
    and passes only row names; `start` fires only names matching `^[A-Z][A-Z0-9-]+$` and passes them through the
@@ -41,6 +46,30 @@ ledger counts as claimed: nothing is fired on it, and the failure is printed.
    started a session. So each row gets **one** request. A request that succeeded is never repeated. After one that
    failed (an HTTP status outside 2xx, or no answer in 60 s), the script waits up to 10 minutes for the claim and fires
    once more only if none came; then it waits again and moves on. At most two requests per row per run.
+
+## Schedule
+
+GitHub's documentation, read 2026-12-17 ([Events that trigger workflows][events], §schedule; [GitHub Actions
+billing][billing]), quoted verbatim:
+
+* Branch: "Scheduled workflows will only run on the default branch." "Scheduled workflows run on the latest commit on the
+  default branch." So the schedule acts once this file is on `main`, and runs `main`'s `start-worker.sh`.
+* Delay and loss: "The `schedule` event can be delayed during periods of high loads of GitHub Actions workflow runs.
+  High load times include the start of every hour. If the load is sufficiently high enough, some queued jobs may be
+  dropped. To decrease the chance of delay, schedule your workflow to run at a different time of the hour." Hence :07
+  and :37. A dropped run costs one half hour; the next run, or the next ledger push, reads the same ledger.
+* Turned off: "In a public repository, scheduled workflows are automatically disabled when no repository activity has
+  occurred in 60 days." Every finished row pushes the ledger, so this binds only after 60 days with no row.
+* Interval: "The shortest interval you can run scheduled workflows is once every 5 minutes."
+* Cost: "The following usage remains free independently and does not reduce the included compute usage: Standard
+  GitHub-hosted runners in public repositories." Both jobs use `ubuntu-24.04`, a standard runner; this repository is
+  public. A run with no row ready starts no session, so it costs no Claude usage.
+
+A third workflow that only triggers this one was the other option; the documentation gives no reason against the
+schedule here, and a trigger would add a file and a second hop.
+
+[events]: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+[billing]: https://docs.github.com/en/billing/concepts/product-billing/github-actions
 
 ## The fired task's prompt
 
@@ -70,6 +99,13 @@ session cannot push (measured 12-16, `worker-usage.md` N3), so the owner makes t
    secret `ROUTINE_TOKEN` and the task's id (`trig_…`) as the variable `ROUTINE_ID`.
 3. Merge this branch into `main`; put `ledger-push.yml` on `claude/work-ledger`.
 4. Then the live checks below; after they pass, remove the queue worker's GitHub push trigger. The backup timer stays.
+5. After merging the schedule (2026-12-17): on the repository's Actions page, `start-worker`, the first run whose event
+   is `schedule` (at :07 or :37, or up to some minutes later), read:
+   * `ready` ran and its summary's *Left out* lists each row not started with its reason;
+   * with a row ready (its not-before passed after the last ledger push), `start` ran, fired it, and the row's status
+     file on `claude/work-ledger` shows `started` within 10 minutes; with none ready, `start` was skipped;
+   * a run started by a ledger push still shows `workflow_run` as its event and behaves as before.
+   Once a scheduled run has started a row, the worker's daily timer can be removed.
 
 ## Checks
 
@@ -102,10 +138,27 @@ session cannot push (measured 12-16, `worker-usage.md` N3), so the owner makes t
   (`fired 'ROW-A ROW-B'`) and passes on the fix; the other 13 claims and the guard test's 19 pass.
 * `actionlint` 1.7.7 on both workflows and `shellcheck` 0.10.0 on both scripts: clean.
 
+**Run 12-17 for the schedule** (measured, in a cloud container; no network call, no token):
+
+* `actionlint` 1.7.7 with `shellcheck` 0.10.0 on every workflow: clean.
+* `start-worker-ready_test.py`: its 15 claims pass unchanged. `start-worker_test.sh`: unchanged, passes.
+* `start-worker_guard_test.py`, now 22 claims, reads `||` and parentheses with GitHub's precedence (`&&` before `||`):
+  the scheduled run passes both jobs; a scheduled run and a push with nothing listed start nothing; the five forged
+  runs are still refused by both jobs; each of the three clauses made always true lets the run only it blocks reach
+  `start`.
+* **Mutations** of the conditions, each made by hand and reverted, each failing a test: the event check widened to
+  `!= 'pull_request'` (a pull request named `ledger-push` reaches `start`); it naming `workflow_run` (every forged run
+  reaches `start`); the head-branch clause joined by `||` (a push to another branch reaches `start`); a branch named
+  `claude/work-ledger` alone admitted (a fork's pull request reaches `start`); the outer parentheses dropped (a
+  scheduled run with nothing listed reaches `start`); `ready`'s event check widened to `!= 'push'`. 6 of 6.
+* Rows left to the timer, read 12-17 17:40 UTC on `claude/work-ledger` `a818d37bc` (derived): in the two open queue files,
+  no row is marked `(Fable)` and no needs cell names no row but `—`, so none. `docs/lines/coordination.md` there names a worker's
+  04:15 timer (and a second at 16:35) as what takes such rows today.
+
 **Limits of these fixtures:** the conditions are evaluated by the test's reading of GitHub's expression rules
 (`==` across `&&`, case-insensitive), not by GitHub; `due.py`'s output is exercised only as hand-written lines in its format (it cuts the needs cell at 160
 characters, so a row named past that is not checked); `due.py` itself is not run here (its own tests are on
-`claude/work-ledger`); the fire endpoint, the environment's refusal of a non-`main` job and a real `workflow_run` are
+`claude/work-ledger`); the fire endpoint, the environment's refusal of a non-`main` job, a real `workflow_run` and a real `schedule` event are
 not touched.
 
 **Not yet checked, after §Owner:** `docs/queue/usage/start_check.sh` (on `claude/worker-usage`) with the token; then
