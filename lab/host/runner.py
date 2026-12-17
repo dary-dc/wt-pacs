@@ -62,9 +62,12 @@ def machine(resolv=Path("/etc/resolv.conf")):
 
 
 def hidden_values(env, found):
+    return hidden_of({env.get(key, ""): placeholder for key, placeholder in PLACEHOLDERS.items()}, env.get("LAB_NAME", ""), found)
+
+
+def hidden_of(values, name, found):
     """Each value a result must never hold, to its placeholder; the name's parent domains too, as a certificate names them."""
-    hidden = found | {env.get(key, ""): placeholder for key, placeholder in PLACEHOLDERS.items()}
-    name = env.get("LAB_NAME", "")
+    hidden = found | values
     if name and not is_address(name):
         hidden |= {parent: "<name>" for parent in names(f"https://{name}/")[2:]}
     hidden = {v.lower(): p for v, p in hidden.items() if v not in ("", "localhost")}
@@ -180,7 +183,7 @@ def cleaned(texts, hidden):
     return ({}, why) if why else (clean, None)
 
 
-def answer(results, job_id, status, texts=None):
+def answer(results, job_id, status, texts=None, identity=IDENTITY):
     """Writes and commits `results/<id>/`: the status and the texts it is given, nothing else."""
     target = results / "results" / job_id
     for path, text in (texts or {}).items():
@@ -189,7 +192,7 @@ def answer(results, job_id, status, texts=None):
     target.mkdir(parents=True, exist_ok=True)
     (target / "status.json").write_text(json.dumps(status, indent=1) + "\n")
     git(results, "add", f"results/{job_id}")
-    git(results, *IDENTITY, "commit", "-q", "-m", f"results/{job_id}")
+    git(results, *identity, "commit", "-q", "-m", f"results/{job_id}")
 
 
 def take(lab, job_id, hidden):

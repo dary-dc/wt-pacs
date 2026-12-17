@@ -87,6 +87,10 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
+* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
+  pushes as a request, by that commit's `deploy.sh`, and pushes back the scrubbed output (`deploy/README.md` §Deploying
+  from a session); on `claude/deploy-agent`, its review next; installed on a host only by a local session.
+
 ## PRs
 
 | PR | what | state |
