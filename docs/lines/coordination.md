@@ -30,6 +30,7 @@ The workers read these in order, each until its closing time, and take the first
 6. `docs/queue-usage-2026-12-16.md`, closes 2026-12-21 23:59 UTC: worker usage (`docs/design/worker-usage.md` §10 on `claude/worker-usage`), the owner's order; nothing on the lab host; after the release file (moved 12-16 13:00 so the release rows go first). START-WORKER done 12-16: draft PR 532, live checks wait on the owner (`docs/worker-start.md` §Owner on `claude/start-worker`).
    WEEK-REPORT-FIX-REVIEW done 12-16: B1 closed, nothing else changed; claude/week-report fast-forwarded to 32703a4ab (PR 529). LEDGER-CMDS-REVIEW done 12-16: PR 531's commands right, two fixes first (`take` claims a blocked row; no test of two finishes at once): `docs/queue/LEDGER-CMDS-REVIEW/findings.md`. START-WORKER-REVIEW done 12-16: no blocker; F1 (fired rows listed up to 30 min before not-before) in its status file. HOST-CMD-REVIEW done 12-16: PR 535 no blocker; M1 (an empty heartbeat line is taken at once) and two missing tests: `docs/queue/HOST-CMD-REVIEW/findings.md`. START-WORKER-FIX done 12-16: F1 and F2 closed on `claude/start-worker` 3132c5743 (PR 532), each tested and mutated; its review START-WORKER-FIX-REVIEW is next. START-WORKER-FIX-REVIEW done 12-16: F1 and F2 closed, nothing else changed, no blocker; m1 to m3 (two test gaps, one theory) in its status file. CMDS-FIX done 12-16 (100bfc58b). CMDS-FIX-REVIEW done 12-16: F1, F2, M1, M2 closed, nothing else changed, no blocker; `claude/host-cmd` merged into this branch `--no-ff` (PRs 531 and 535): `docs/queue/ledger.py` and `docs/queue/host.py` are here, not yet in the worker's procedure (WORKER-PROMPT). LINE-DOCS-RELEASE-REVIEW done 12-16: two blockers (open PRs 265, 404, 406, 409 dropped from every line doc), fixed on `claude/line-docs-release-review` 5779699b6, not merged; PR 539 waits on a fix review. WORKER-PROMPT done 12-16: the procedure and the worker prompt name `ledger.py` and `host.py`, checked on a throwaway origin; draft PR 541 into this branch, its review WORKER-PROMPT-REVIEW is next. WORKER-PROMPT-REVIEW done 12-16: one blocker (B1: the prompt's `HOST_WAIT_SECONDS=1800` lets a waiting row's lab-host hold go stale, shown on a throwaway origin), m1 minor; not merged; WORKER-PROMPT-FIX and its review appended: `docs/queue/WORKER-PROMPT-REVIEW/findings.md`. WORKER-PROMPT-FIX done 12-16: B1 closed in `host.py` (`wait` beats the hold at every poll; test fails on 3418e7b2d, mutated), m1 closed in the procedure (the gate log's ledger work tree, step by step); `claude/worker-prompt` 0cd7229bc, PR 541 updated, not merged; WORKER-PROMPT-FIX-REVIEW is next. WORKER-PROMPT-FIX-REVIEW done 12-16: B1 closed (the new test fails on 3418e7b2d and on two mutants), m1's steps run on a throwaway origin, nothing else changed, no blocker; `claude/worker-prompt` merged into this branch `--no-ff` (PR 541): the procedure names `ledger.py` and `host.py`; the coordinator applies `docs/queue/usage/worker-prompt.txt` to the worker task. FIRED-PROMPT-REVIEW done 12-16: no blocker, nothing changed; M1 (both prompts name `mcp__github__create_pull_request`, not offered to these sessions: fix both together), m1 (D's no-second-waiter clause dropped), m2 (procedure step 1's stale close date) in its status file.
    ROW-PLANS done 12-16: the worker's procedure step 6 makes the row's own plan (N2) the rule for brief writers and, where a brief has none, for the worker (`## Plan` in its status file); draft PR into this branch, ROW-PLANS-REVIEW next. ROW-PLANS-REVIEW done 12-16: no blocker, merged into this branch `--no-ff` (PR 548); m1 to m3 in its status file. STATUSLINE-CONTEXT-REVIEW done 12-16: no blocker, merged into this branch `--no-ff` at `f251e489e` (PR 551); m1 to m6 (none blocks) and a later conflict with `claude/worker-usage` on `week_report.py`: `docs/queue/STATUSLINE-CONTEXT-REVIEW/findings.md`; the owner's local check of the line is still owed.
+   12-17 (the usage session): the live check passed and D's push trigger is removed; STRANDED-FIX-GUARD (a blocked review may not strand its own fix row) and START-SCHEDULE (`start-worker` every 30 minutes, then D's timer goes) queued with their reviews.
    GATE-NO-DAEMON-REVIEW done 12-16: no blocker; PR 552 (the procedure's line) merged into this branch `--no-ff` at `e90a795bb`; PR 553 (the gate) left for the release coordinator; m1 (whether "installs" covers README's setup) in its status file.
 
 A new queue file is added here, not to the workers' prompts.
@@ -39,11 +40,15 @@ A new queue file is added here, not to the workers' prompts.
 file down to its Rows heading plus their own row and brief, wait on a long job at most every 30 minutes, end without watching
 a PR they open, and carry no Claude Docs connector. Reviews, fix loops and models are unchanged.
 
-**Workers start on events, since 2026-12-10 (the owner's word).** Worker D fires on a push to `claude/work-ledger` that
-changes a `docs/queue-*.md` file (rows added, a fix loop's rows included) or `docs/queue/DONE.log` (a row finished: the
-next one may be due), and as a fallback at 04:15; worker E only at 16:35, as a second fallback; B and C are off; the
-coordination check runs once a day, at 21:50. A row whose not-before is in the future waits for a fallback or the coordinator's
-`RemoteTrigger run`. Each firing runs `docs/queue/due.py` first (`docs/queue-2026-11-24.md` step 0).
+**Workers start on events, since 2026-12-10 (the owner's word); through GitHub Actions since 2026-12-17.** A push to
+`claude/work-ledger` that changes a `docs/queue-*.md` file (rows added, a fix loop's rows included) or
+`docs/queue/DONE.log` (a row finished) runs `ledger-push`, then `start-worker` on `main` (`docs/worker-start.md` there),
+which fires the task "wt-pacs queue worker (fired)" once per ready row, at most 2 running; no session starts when no row
+is ready. Worker D's GitHub push trigger was removed by the owner 12-17 after the live check passed (`docs/queue/usage/max-session.md`
+on `claude/worker-usage`). D keeps its 04:15 timer: until START-SCHEDULE is merged and seen to start a row, it is the only
+start for a row whose not-before passes with no push after it, a stalled row, a `(Fable)` row, or a needs cell naming no
+row. Worker E only at 16:35, as a second fallback; B and C are off; the coordination check runs once a day, at 21:50.
+Each firing runs `docs/queue/due.py` first (`docs/queue-2026-11-24.md` step 0).
 
 **The pause ended at the 2026-12-08 04:00 UTC reset**, but no worker fired after it: the routines had been disabled together
 at 12-07 18:40:59 UTC (all eight workers and the coordination check; the line written here then, "the routines stay
@@ -90,6 +95,13 @@ and the next release are another session's; worker usage is the usage session's 
   red gate after it tried to hide a tool; pushing it anyway turned the branch red.
 * **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker (its prompt
   is in the private notes); "merge #509" after the lab-host check.
+
+## Resume 2026-12-17, 17:10 UTC (worker usage)
+
+**For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** The live check
+(A5) passed overnight and the owner removed D's push trigger; rows now start only through `start-worker` (§Queue files).
+DEPLOY-AGENT-FIX was stranded 12 hours (its review ended `blocked` while the fix needed it `done`); its needs set to `—`
+at `b307f3507`, and the fired task took it at once. STRANDED-FIX-GUARD and START-SCHEDULE queued at the owner's word.
 
 ## Resume 2026-12-16, 16:05 UTC (worker usage)
 
