@@ -8,5 +8,5 @@ ids=$(docker ps -q --filter label=com.docker.compose.project=wt-pacs)
 docker inspect -f '{{.Name}} nano_cpus={{.HostConfig.NanoCpus}} cpu_quota={{.HostConfig.CpuQuota}} memory={{.HostConfig.Memory}}' $ids
 for id in $ids; do
   name=$(docker inspect -f '{{.Name}}' "$id")
-  docker top "$id" -o args | sed -n "s|^\(.*series-server.*\)|$name \1|p"
+  docker top "$id" -o pid,args | sed -n "s|^\(.*series-server.*\)|$name \1|p"
 done
