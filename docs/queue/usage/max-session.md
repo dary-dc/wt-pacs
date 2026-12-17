@@ -140,21 +140,30 @@ before it: rebase or merge it on `claude/usage-settings` before PR 534.
 * **Clean-up C dropped** (the owner, 12-17): the branch `claude/usage-test` is gone; the disabled tasks stay, they cost
   nothing.
 
+## Done by the queue, 12-17 16:56 to 17:54 UTC (no coordinator in the loop)
+
+Every start came from `start-worker`; D started nothing. DEPLOY-AGENT-FIX (16:57) and its review: PR 564 merged into
+`claude/release-v0` at `b9c2ef4cd`, the release's CI green again on `9a54107e8` (push gate, images, PR 509's preview).
+STRANDED-FIX-GUARD (17:11) and its review: PR 565 merged into the ledger at `26ff19128`; `ledger.py done --state blocked`
+now refuses while a row needs the blocked row done (`--leave-waiting` for the owner's case). START-SCHEDULE (17:25) and
+its review (17:51): draft PR 566 into `main`, no blocker; m1 (the schedule test passes if the condition is widened to
+any non-`workflow_run` event), m2 (a ready row never claimed is re-fired every half hour), m3 (the 60-day clause is
+derived) in `docs/queue/START-SCHEDULE-REVIEW.md`. The review's "fetched 17:58" is a slip: its run log shows the
+fetch at 17:53, the session ended 17:54:46; the checks it names are in the log. PR 566's gate is red only at
+`check_links.py`, on six paths `main`'s copy of `docs/worker-start.md` already has.
+
 ## Pending, in order: for the next coordinating session
 
-1. **Read STRANDED-FIX-GUARD's and START-SCHEDULE's results** and their reviews (status files on the ledger). With no
-   blocker, STRANDED-FIX-GUARD-REVIEW has merged into the ledger itself; START-SCHEDULE's PR waits for the owner's
-   "merge #N" into `main`, then the steps it writes in `docs/worker-start.md` §Owner (the first scheduled run's `ready`
-   and `start` read at https://api.github.com/repos/dary-dc/wt-pacs/actions/runs, no `gh` here).
+1. **The owner merges PR 566** ("merge #566"; m1 to m3 can follow as one small row). Then `docs/worker-start.md`
+   §Owner step 5: the first scheduled run (:07 or :37) at https://api.github.com/repos/dary-dc/wt-pacs/actions/runs.
 2. **After a scheduled run starts a row:** the owner turns off D's timer (the task page,
    https://claude.ai/code/routines/trig_01CpA9SUS9qTvrEeUHL845RT); then `docs/lines/coordination.md` §Queue files and
-   the memory. Before that, settle who takes `(Fable)` rows (START-SCHEDULE lists them).
-3. **Read the first rows run under the new prompts** (D's since 12-16 12:14, the fired task's since 12-17 00:07):
-   `ledger.py` claims, beats and finishes, no hand-edited status lines (the commit subjects of 12-16 to 12-17 look
-   right; the status files are not yet read).
-4. **One shared fix, low priority:** both prompts name `mcp__github__create_pull_request`, which FIRED-PROMPT-REVIEW's
-   session did not have, yet workers still open draft PRs (548, 550 to 553, 563): find the route they used, then change
-   both prompts together.
+   the memory. No `(Fable)` row and no free-text needs cell is open today (START-SCHEDULE).
+3. **Read the first rows run under the new prompts** (D's since 12-16 12:14, the fired task's since 12-17 00:07): the
+   commit subjects of 12-16 and 12-17 show `ledger.py` claims, beats and finishes; the status files are not yet read.
+4. **The PR route, low priority:** both prompts name `mcp__github__create_pull_request`, which these sessions do not
+   have (START-SCHEDULE's tool search found none); it opened PR 566 from Bash and read CI with `gh api`, so `gh` works
+   there now. Change both prompts together to name `gh`.
 5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
    from `list_events` (kind `rate_limit_event`) per record's `remote_session`, as the file the script's head describes,
    one line per event. Run it as [`week-2026-12-21.md`](week-2026-12-21.md) §Commands says, over 12-15 00:00 to 12-21
