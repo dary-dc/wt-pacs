@@ -14,6 +14,12 @@ own documents (each claim traced to the file and commit that carries it), and dr
 *Check:* every number traced to its source on the tip; every pointer resolves (the link check); `git diff
 origin/main..tip --stat` matches "what the branch carries"; the gate on the branch; CI read after the push.
 
+## PR 509 body
+
+The text, byte for byte, is `docs/queue/RELEASE-SUMMARY/pr-509-body.md` beside this file (its own `##` headings would
+split this file's sections). RELEASE-SUMMARY-REVIEW writes it to PR 509 with no blocker, e.g.
+`gh api -X PATCH repos/dary-dc/wt-pacs/pulls/509 -F body=@docs/queue/RELEASE-SUMMARY/pr-509-body.md`.
+
 ## Resume
 
 2026-12-17 00:36 UTC: 01:00 §V0 rewritten, claude/release-summary c1ed5df17 pushed; next: PR 509 body draft into this file, draft PR into claude/release-v0
