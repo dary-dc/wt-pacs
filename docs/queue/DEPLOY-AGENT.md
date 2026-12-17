@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-17 04:16 UTC
-heartbeat: 2026-12-17 04:23 UTC
+heartbeat: 2026-12-17 04:24 UTC
 by: 39XmKNWM
-outputs: claude/deploy-agent d02b84ad6
+outputs: claude/deploy-agent d02b84ad6, PR 563
 
 ## Plan
 
@@ -28,3 +28,18 @@ mutated; gate `--brief`. Not installed or run on a host here (a local session's)
 2026-12-17 04:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/deploy-agent` d02b84ad6, draft PR 563 into `claude/release-v0`.
+`deploy/agent.py`: a request `{"commit": "<40 hex>"}` on `deploy-host/requests` is deployed by that commit's own
+`deploy/deploy.sh`, only after the commit is shown in `origin/claude/release-v0` or `origin/main` (fetched `--prune`);
+images are deploy.sh's pull by commit; HOME and PATH only, 30 min cap, one at a time (flock), each answered once;
+results on orphan `deploy-host/results`, scrubbed and withheld by the lab runner's own code (`runner.hidden_of` added,
+`answer` takes an identity). Unit `deploy/wt-pacs-deploy.service` (user `deployrun`, agent pinned in its own worktree);
+`deploy/README.md` §Deploying from a session; gate line; release line doc.
+Check: `deploy/agent_test.py` 9 tests pass against a local origin with deploy.sh stubbed (fixture limit: no docker, no
+GitHub, no real host); 12 of 13 mutants killed, the 13th (`--prune` dropped) equivalent. The full gate stops at its
+prerequisites here (no wasm-pack; log in `docs/queue/DEPLOY-AGENT/gate.log`); CI runs it only after the merge into
+`claude/release-v0`. Review point: product tooling in `deploy/` imports `lab/host/runner.py`.
+In plain words: a session can now ask the demo host to deploy a reviewed commit by pushing one small file, and read
+back what happened, without ever seeing the host's address; nothing is installed on a host yet.
+Owner: installing it on the demo host (deploy key, user, unit) is a local session's step, README §Deploying from a session.
