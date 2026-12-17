@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-17 04:16 UTC
-heartbeat: 2026-12-17 04:16 UTC
+heartbeat: 2026-12-17 04:22 UTC
 by: 39XmKNWM
-outputs: (none yet)
+outputs: claude/deploy-agent 81853e47c
 
 ## Plan
 
@@ -23,6 +23,7 @@ mutated; gate `--brief`. Not installed or run on a host here (a local session's)
 
 ## Resume
 
+2026-12-17 04:22 UTC: 2026-12-17 04:45 UTC: deploy/agent.py and its tests pushed (81853e47c on claude/deploy-agent), 12 of 13 mutants killed (--prune equivalent: ancestry to the two branches is the guard). Next: the systemd unit, deploy/README.md §Deploying from a session, gate.sh line, line doc, gate --brief, draft PR.
 2026-12-17 04:16 UTC: claimed. Next: the brief.
 
 ## Result
