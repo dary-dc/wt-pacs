@@ -1,10 +1,9 @@
 # Release
 
-Last verified 2026-12-16 against `claude/release-v0` `e77ad7165`; PR states by `gh api` 12-16 03:05 UTC. Finished entries
+Last verified 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
-`claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 is as
-of 12-09 but for its 12-11 and 12-16 lines; its refresh and PR 509's body are the pending list's item 9
-(`claude/work-ledger:docs/lines/coordination.md` §Resume 2026-12-15).
+`claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 and PR 509's
+body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
 
 ## Plan
 
@@ -38,53 +37,46 @@ small enough that every open item has an owner and a next step.
 
 ## One view
 
-### V0: what this branch carries over `main` (2026-12-09, at `4c07d34da`)
+### V0: what this branch carries over `main` (2026-12-17, at `b5c093c3f`)
 
-`main` (`55f23d517`, 12-16, PR 554) is an ancestor; none behind. Every piece entered `--no-ff` at the commit a session that
-did not write it reviewed with no blocker open; each gather was then re-read blind. Reviews are `docs/queue/<ROW>.md` on `claude/work-ledger`.
+`main` (`55f23d517`, PR 554) is an ancestor; none behind. 761 commits, 421 files (*derived*, `git diff --dirstat=files,cumulative`:
+`lab/` 50 %, `docs/` 17 %, `client/` 16 %, `deploy/` 5 %). Every piece entered `--no-ff` at the commit a session
+that did not write it reviewed with no blocker open: `docs/queue/<ROW>.md` on `claude/work-ledger`.
 
-| piece | what it does | review | gate |
-| --- | --- | --- | --- |
-| the 12-04 and 12-07 releases (PR 493 in PR 494, base `972b5fe3b`) | the phone's screen and list, full screen, the lossless slice that comes back after an outage, the pair's check off the first picture, frame copy, the warm list and the dialling link | RELEASE-1204-REVIEW; RELEASE-1207-REVIEW, its blocker fixed, RELEASE-1207-FIX-REVIEW | whole, at each release |
-| the front door: origin check, session bound, no plain-HTTP page and HSTS, certificate renewal, health probe, dependency audit (quinn-proto 0.11.19, serde_json 1.0.157) | only the dialled host's pages connect; at most 256 sessions, 16 an address (1024 and 64 until 2026-12-16); renewal without a manual restart | each branch's -FIX-REVIEW; DEP-SERDE-JSON-REVIEW | whole, at `1e041ffce` and `60dc748e1` |
-| a frame failing its check never painted; a frame lost with the connection wanted again; a decoder's group hold | what a reader sees stays exact through failures | EXACT-FAILED-BLOCKED-, OUTAGE-WITHHELD-FIX-, GROUP-HOLD-LOSS-REVIEW | whole, `1e041ffce` |
-| `wt-pacs/1` only under `--raw-quic`; fsync around the pack's rename; the manifest preloaded; gate flakes; CI on `claude/release-*` | smaller default server, a pack that survives a power cut (*theory*) | their reviews | whole, `1e041ffce` |
-| the lab host's runner, the net check from GitHub-hosted machines, the WebSocket behind nginx on TCP 443 | measurement from outside; the fallback on the usual port | LAB-HOST-*, NET-CHECK-BUILD-, WS-NGINX-443-REVIEW | whole, `4c45b8e42` |
-| renewal that never half-finishes, README run steps, four tests, the scrub's dashed addresses, the host's firewall chains, two front-door notes | | their six reviews | whole, `4c07d34da`; CI green |
-| documents: the client's made true, `transport.md`, the API page (`docs/design/api-v0.md`) | | their reviews | link check |
-| 12-16: `linux/arm64` images; `deploy/deploy.sh <commit>`; the demo's credit | each host's platform, after its tests; one command a deploy (stubs only); CC BY 4.0, [credited](../studies.md) | their reviews | CI; PRs 555, 556, 557, 542 |
+| when | pieces | reviews |
+| --- | --- | --- |
+| 12-07 | the 12-04 and 12-07 releases (PR 494): the phone's screen and list, full screen, the lossless slice after an outage, the pair's check, the warm list, the dialling link; the front door (origin check, session bound, no plain-HTTP page, HSTS, renewal, health probe, dependency audit); a frame failing its check never painted, a lost one wanted again, a decoder's group hold; `wt-pacs/1` only under `--raw-quic`; fsync around the pack's rename | RELEASE-V0-GATHER-REVIEW and each branch's |
+| 12-09 to 12-12 | the lab host's tools and checks; the API page's typed configuration; ranked streams under `bbr` (PR 517, [`stream-shape.md`](../adr/stream-shape.md) §Adopted); the data usage presets; dev and prod images; a stop ends one stream (PR 527) | their reviews |
+| 12-16 | the element shelved (PR 536); the presets named (547); telemetry (544); admission and a CPU limit (545, 549); `linux/arm64` images (555, 557); `deploy/deploy.sh <commit>` (556); the early dial's downloader fix (546); the demo's credit (542); `main` merged in and PR 509's checks fixed (554, 559, 560, 540, 553); the known limits (561) | their reviews |
 
-**Measured, and where.** *Loopback or emulated, one cloud VM*: an unloaded open is a tie with its parent, a crowded one +0.2 ms
+* **The element, shelved** (the owner, 12-15): its code reverted (PR 536); under `?play=element-url` it still dialled
+  a session it asked nothing of, so no comparison was fair ([`codecs.md`](codecs.md) §In flight).
+* **Presets**: *on demand*, *nearby* (default), *wider*, *whole series* (PR 547, [`client.md`](client.md)).
+* **Telemetry**: `?telemetry=1`, off by default, one link setting for the live panel and the report (PR 544).
+* **Server limits**: 256 sessions, 16 an address, and `SERVER_CPUS` cores a container, default 2: guesses, unmeasured
+  under load ([admission](../transport/evidence/admission.md) §2026-12-16; `deploy/README.md` §Container settings).
+* **Known limits**: the painter's edge row and a partial last group not asked ahead ([client design](../client/design.md) §Known limits).
+
+**Measured.** *Loopback or emulated, one cloud VM*: an unloaded open a tie with its parent, a crowded one +0.2 ms
 ([admission](../transport/evidence/admission.md)); the dialling link saves 0.97 round trips to frame 0
-([open-dial-first](../client/evidence/open-dial-first.md)); the warm list about 3 on a first visit, at 434 KB of `/client/` a list
-visit ([list-preload](../client/evidence/list-preload.md)); the fsync +82 ms median on 107 MB ([disk layout](../disk-layout/README.md)).
-*Over the internet, GitHub-hosted runners to the lab host, whose ceiling is not measured yet*: the ultrasound clip exact on all three
-transports, 18 of 18 openings, 3 to 4 s whole; host networking against Docker's publish a tie (2.77 s, 54 of 54 exact); the lossless
-slice on UDP 4434 1.2 to 1.8 s after the press, 9 of 9, and a corrupted fingerprint refused 9 of 9 (`claude/work-ledger:docs/queue/HOST-FIRST-RUN-FIX.md`,
-`HOST-T7-PUBLISH.md`, `HOST-EXACT-4434.md`; one ~50 Mbit/s host, runners in regions GitHub picks).
-Not measured: T1 to T6, T8, T9, T11 of the V0 inventory (a phone, real links, the host's ceiling). Never run: Firefox, WebKit, nginx here.
+([open-dial-first](../client/evidence/open-dial-first.md)); the warm list about 3 round trips on a first visit, at 434 KB of `/client/` a list visit
+([list-preload](../client/evidence/list-preload.md)); the fsync +82 ms median on 107 MB ([disk layout](../disk-layout/README.md)).
+*GitHub-hosted runners to the lab host (about 50 Mbit/s, ceiling not measured)*: the ultrasound clip exact on all three
+transports, 18 of 18; host networking against Docker's publish a tie (54 of 54 exact); the lossless slice 1.2 to 1.8 s
+after the press, 9 of 9 (`HOST-FIRST-RUN-FIX.md`, `HOST-T7-PUBLISH.md`, `HOST-EXACT-4434.md`). The tip's code
+(`a3ac5c27e`) there: WebTransport and the WebSocket through nginx, 0 of 4 failed, 64 of 64 frames exact, 2 cores
+(`LAB-HOST-V0-CHECK.md`: one runner, one 16 MiB series). 180 server tests on GitHub's ARM64 runner (ARM-IMAGE-REVIEW).
+*Not measured*: T1 to T6, T8 to T11 of the V0 inventory (a phone, real links, cellular, the host's ceiling), admission under
+load. *Never run*: Firefox, WebKit.
 
-**Open, and whose.** *The owner's*: the word below; who may open a study (ACCESS-OPTIONS), and with it the DNS-rebinding gap
-([origin-rebinding](../transport/evidence/origin-rebinding.md)); the API page's six decisions and the three deletions; the warm list's
-data on cellular (T10); closing the PRs into `main` this branch carries; one clause about the host's image in `docs/design/lab-host.md` §9.
-*Rows*: DOCS-PASS's two known limits ([client design](../client/design.md) §Known limits), its review; TELEMETRY-ONE-STEP-REBASE running, then its review; reviewed and waiting for a gather (none queued): `claude/v0-test-gaps-client-2`,
-the host checks' branches (`host-first-run-fix`, `host-t7-publish`, `host-exact-4434`), `paint-edge-row` and `snapped-quad` (two link-check
-failures first); a failed dial from the list keeps an idle downloader worker (V0-TEST-GAPS-CLIENT-2-REVIEW m2; the early dial's closed, PR 546); the host rows of 12-09 to 12-11.
+**Open, and whose.** *The owner's*: the word below; who may open a study (ACCESS-OPTIONS) and the DNS-rebinding gap
+([origin-rebinding](../transport/evidence/origin-rebinding.md)); the API page's decisions; telemetry's M2 ([`client.md`](client.md)
+§Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
+`claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed dial from the list
+(V0-TEST-GAPS-CLIENT-2-REVIEW m2); 64 and 1024 still quoted at `deploy/README.md:235,335`, `transport/design.md:126`.
 
-**Ranked streams under `bbr`, 2026-12-11 (RANKED-ADOPT, `claude/ranked-adopt`; merged `--no-ff` at `6bb646a06` by RANKED-ADOPT-REVIEW, PR 517).** Every frame on its own
-stream, asks ranked first, `bbr` the default, the downloader's decode fix: against this branch on the relay's five forms
-it costs in none of 30 readings, helps in 18, and 0 of 300 visits failed ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted).
-Not re-measured under `bbr`: the blink `cubic-restart` was chosen for, the clean and jitter cells where `bbr` cost 2-13 %.
-
-**Data usage presets, no element (the owner, 2026-12-15).** Four presets: on demand, nearby (default), wider, whole series
-(PR 547, [`client.md`](client.md)); the element shelved (PR 536, [`codecs.md`](codecs.md) §In flight).
-
-**Admission and a CPU limit, 2026-12-16 (PRs 545, 549).** 256 sessions, 16 an address; `SERVER_CPUS` cores a server
-container, default 2, a guess (`deploy/README.md` §Container settings). Unmeasured under load. CI's viewer check admits
-64 an address ([admission](../transport/evidence/admission.md) §2026-12-16).
-
-**The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`) merged as a merge commit by the owner. Its body lists the first
-gather only; this section holds the rest. Whether the rows above enter first is the owner's choice: none is a blocker.
+**The word.** "merge #509": PR 509 (draft, `claude/release-v0` into `main`), merged by the owner as a fast-forward
+(`coordination.md` §Resume 2026-12-16 21:20: a merge commit has no images). Its body is RELEASE-SUMMARY's.
 
 ## In flight
 
@@ -99,7 +91,7 @@ gather only; this section holds the rest. Whether the rows above enter first is 
 
 | PR | what | state |
 | --- | --- | --- |
-| #509 | `claude/release-v0` into `main` | draft; "merge #509" is the owner's word, after the lab-host check |
+| #509 | `claude/release-v0` into `main` | draft; "merge #509" is the owner's word; the lab-host check done (LAB-HOST-V0-CHECK) |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
@@ -109,7 +101,7 @@ gather only; this section holds the rest. Whether the rows above enter first is 
 
 ## Owed runs
 
-* The lab-host check of `claude/release-v0`, then the demo deploy from `main` (the pending list's item 10).
+* The demo deploy from `main`, after "merge #509" (the lab-host check done at `a3ac5c27e`, LAB-HOST-V0-CHECK).
 * Before the release, from CACHE-BUILD-MINIMAL-REVIEW (2026-12-02): the cache of coded frames on the DBT volumes at
   CLEAN and LTE, the gain cells, Firefox, a phone. §V0's *Not measured* and *Never run* (Firefox, WebKit, nginx here).
 
