@@ -134,7 +134,7 @@ and crash recovery are the runner's own code.
   pushed request is the only trigger: no merge deploys by itself.
 * **What runs.** Only `deploy/deploy.sh` *as it is at the requested commit*, and only after the agent's `git fetch --prune`
   shows the commit in `origin/claude/release-v0` or `origin/main` (a commit merely present in the fork network vouches for
-  nothing, lab-host.md §2). The agent writes that file as `deploy/.requested-deploy.sh` in the deploy clone, so its own
+  nothing, lab-host.md §2). The agent writes that file as deploy/.requested-deploy.sh in the deploy clone, so its own
   checkout, `:previous` and roll back work as by hand, and removes it after. `deploy.sh` then pulls only the image
   workflow's images of that commit (exit 3 otherwise). `HOME` and `PATH` pass, nothing else; 30 minutes at most
   (`timeout --kill-after=30 1800`). One request at a time (`flock` on the agent's `lock`), oldest first, each answered once.
