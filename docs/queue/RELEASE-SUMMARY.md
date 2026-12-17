@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-17 00:34 UTC
-heartbeat: 2026-12-17 00:34 UTC
+heartbeat: 2026-12-17 00:36 UTC
 by: zezu592P
-outputs: (none yet)
+outputs: claude/release-summary c1ed5df17
 
 ## Plan
 
@@ -16,6 +16,7 @@ origin/main..tip --stat` matches "what the branch carries"; the gate on the bran
 
 ## Resume
 
+2026-12-17 00:36 UTC: 01:00 §V0 rewritten, claude/release-summary c1ed5df17 pushed; next: PR 509 body draft into this file, draft PR into claude/release-v0
 2026-12-17 00:34 UTC: 00:45 plan pushed; branch claude/release-summary from b5c093c3f (local); gathering facts for §V0 and PR 509 body
 2026-12-17 00:34 UTC: claimed. Next: the brief.
 
