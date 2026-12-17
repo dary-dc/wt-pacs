@@ -4,6 +4,18 @@ heartbeat: 2026-12-17 00:39 UTC
 by: yPBS7VDu
 outputs: (none yet)
 
+## Plan
+
+*Decided by the brief:* review RELEASE-SUMMARY's work (PR 562, `claude/release-summary` c1ed5df17; the PR 509 body in
+`docs/queue/RELEASE-SUMMARY/pr-509-body.md`) against its brief and plan; with no blocker, merge PR 562 into
+`claude/release-v0` `--no-ff` (gate green on the merged tree) and write PR 509's body. *Checks, simplest first:* (1) each
+claim of §V0 and the body traced to the file on the tip `b5c093c3f` that carries it (numbers, presets, limits, PRs);
+(2) the brief's list covered (carries, shelved, presets, telemetry, limits, known limits, measured/not, fixtures, open
+and whose, the word); (3) `git diff origin/main..tip --stat` against "what the branch carries"; (4) the link check and
+the gate on the merged tree; CI read after the push; (5) public-repo rule: no host fact, no private name.
+*Rules out:* rewriting the summary here; a factual error that misleads the owner's merge word is a blocker (fix loop),
+a wording nit is minor.
+
 ## Resume
 
 2026-12-17 00:39 UTC: claimed. Next: the brief.
