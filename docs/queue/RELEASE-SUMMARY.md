@@ -16,6 +16,7 @@ origin/main..tip --stat` matches "what the branch carries"; the gate on the bran
 
 ## Resume
 
+2026-12-17 00:34 UTC: 00:45 plan pushed; branch claude/release-summary from b5c093c3f (local); gathering facts for §V0 and PR 509 body
 2026-12-17 00:34 UTC: claimed. Next: the brief.
 
 ## Result
