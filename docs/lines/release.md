@@ -91,6 +91,8 @@ load. *Never run*: Firefox, WebKit.
   pushes as a request, by that commit's `deploy.sh`, and pushes back the scrubbed output (`deploy/README.md` §Deploying
   from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
   installed on a host only by a local session.
+  Its merge turned the release's gate red at `scripts/check_links.py` (an untracked path backticked in
+  `deploy/README.md`); fixed on `claude/deploy-agent-fix`, draft PR #564 (DEPLOY-AGENT-FIX, 2026-12-17); its review merges it.
 
 ## PRs
 
