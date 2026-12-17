@@ -38,7 +38,7 @@ demo host.
 | DEPLOY-CMD-FIX-REVIEW | 12-16 16:30 | DEPLOY-CMD-FIX done | the same as a merging review, out of the table's order as DEPLOY-CMD-REVIEW is | 12-16 22:00 |
 | DEPLOY-AGENT | 12-17 03:00 | DEPLOY-CMD-REVIEW done | `claude/deploy-agent` from `claude/release-v0`'s tip: a pull agent that runs `deploy/deploy.sh` for a commit a session asks for; its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
 | DEPLOY-AGENT-REVIEW | 12-17 03:00 | DEPLOY-AGENT done | the same as a merging review | 12-17 20:00 |
-| DEPLOY-AGENT-FIX | 12-17 04:45 | DEPLOY-AGENT-REVIEW done | `claude/deploy-agent-fix` from `claude/release-v0`'s tip: the release's gate green again at `check_links.py` (DEPLOY-AGENT-REVIEW's blocker); its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
+| DEPLOY-AGENT-FIX | 12-17 04:45 | — | `claude/deploy-agent-fix` from `claude/release-v0`'s tip: the release's gate green again at `check_links.py` (DEPLOY-AGENT-REVIEW's blocker); its status file; draft PR into `claude/release-v0` | 12-17 14:00 |
 | DEPLOY-AGENT-FIX-REVIEW | 12-17 04:45 | DEPLOY-AGENT-FIX done | the same as a merging review, out of the table's order; done only once the push's CI on `claude/release-v0` is read green | 12-17 20:00 |
 | IDLE-WORKER-FIX | 12-16 03:00 | — | `claude/idle-worker-fix` from the tip: a failed dial ends its downloader worker; its status file; draft PR into `claude/release-v0` | 12-16 08:00 |
 | IDLE-WORKER-FIX-REVIEW | 12-16 03:00 | IDLE-WORKER-FIX done, SERVER-LIMITS-FIX-REVIEW done | the same | 12-16 14:00 |
