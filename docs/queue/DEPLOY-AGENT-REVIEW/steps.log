@@ -1,0 +1,8 @@
+0 sh deploy/server_start_test.sh
+0 sh deploy/renew_test.sh
+0 sh deploy/deploy_test.sh
+0 sh deploy/host-setup_test.sh
+0 python3 deploy/agent_test.py
+0 python3 lab/host/runner_test.py
+0 python3 lab/devices/collector_test.py
+0 bash scripts/comment_budget.sh
