@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-17 00:10 UTC
-heartbeat: 2026-12-17 00:10 UTC
+heartbeat: 2026-12-17 00:12 UTC
 by: 8enyQ3r4
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ fact, each in the file that owns it. *Rules out:* a blocker on wording alone. No
 
 ## Resume
 
+2026-12-17 00:12 UTC: 2026-12-17 00:25 UTC: review read: no blocker; edge reproduced (n 50 g 8 w 50 -> 48,49; n 25 g 8 w 27 -> 24; none at w 56, g 1, n 9 w 9), CSP inherited by every location, link check 0 unresolved, tip a3ac5c27e CI green. m1 'Chromium 141' unsourced, m2 '16 of 40' is per DPR (32 of 80). Next: merge --no-ff into claude/release-v0, scripts/gate.sh on the merged tree, push.
 2026-12-17 00:10 UTC: claimed. Next: the brief.
 
 ## Result
