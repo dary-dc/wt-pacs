@@ -57,9 +57,21 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-17, 23:45 UTC (release and demo deploy)
+
+**Start here for the demo deploy; §Resume 2026-12-16 21:20 below for its background.**
+* **PR 509 merged** on the owner's "merge #509" (12-17): `main` fast-forwarded to `91c73b8b4`. `main` had gained PR 566
+  (22:14 UTC), so `main` was merged into `claude/release-v0` first (`91c73b8b4`; one paragraph of `docs/worker-start.md`
+  resolved: `main`'s text with the release's `branch:path` spelling); its gate, deploy, both images, arm64 server tests
+  and manifest green before `main` moved.
+* **The demo deploys `91c73b8b4bd6ac0eaa1f8a74af643b7dc9a00174`.** The owner is creating the ARM VM; the local deploy
+  session (its brief in the private notes) does steps 1 to 5, then `deploy/deploy.sh` at that commit. The deploy agent
+  (PR 563) is installed later, not for the first deploy.
+* **Waits for the owner:** the VM; PR 522 (TCP-IDLE-ADOPT, not adopted by its rule) to close or keep.
+
 ## Resume 2026-12-16, 21:20 UTC (release and demo deploy)
 
-**Start here for the release and its demo; §Resume 16:00 below for the day's background.**
+**Superseded by §Resume 2026-12-17 23:45 above; kept as its background.**
 * **The demo deploys from `main` only** (the owner, 21:20; 16:00's "from `claude/release-v0`" was a misrecord, corrected
   there). Order: CI green on the release tip → LAB-HOST-V0-CHECK → "merge #509" → `deploy/deploy.sh <main's commit>`. The
   docs rows (DOCS-PASS, RELEASE-SUMMARY) may follow the merge if they are late; the owner decides at "merge #509".
