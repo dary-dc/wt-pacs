@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-17 17:10 UTC
-heartbeat: 2026-12-17 17:12 UTC
+heartbeat: 2026-12-17 17:22 UTC
 by: pkFYAuHq
 outputs: claude/release-v0 b9c2ef4cd (merge), 9a54107e8 (line doc), PR 564
 
@@ -16,6 +16,7 @@ changed, a conflict in code, or a red gate; then the fix loop's second round.
 
 ## Resume
 
+2026-12-17 17:22 UTC: 2026-12-17 17:22 UTC: waiting on push gate run 50110665292 at 9a54107e8 (in progress); then done
 2026-12-17 17:12 UTC: 2026-12-17 17:12 UTC: PR 564 merged --no-ff into claude/release-v0 at b9c2ef4cd, line doc 9a54107e8; check_links fails at base, passes merged; container gate stops at prerequisites (no WASM). Next: read push gate run at 9a54107e8, then done
 2026-12-17 17:10 UTC: claimed. Next: the brief.
 
