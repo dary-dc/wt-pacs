@@ -1,0 +1,34 @@
+net-check run 49939597738 at claude/net-check 3ca645b8f, the check's own lines (scrubbed by lab/net-client/scrub.py):
+round=0 arm=ts stamp t0=1797466604041 t1=1797466609073 rcvbuf_errors=0 0 exit=1
+round=0 arm=ts hosted, client ts: 2/64 received, 2 exact, routes {"htj2k":11}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 1995 ms, readbacks 0:0 32:undefined 63:undefined, page heard 18 messages, 0 with pixels, cache: 0 of 2 read
+round=0 arm=ts FAIL: hosted: the fill did not complete: 2 of 64 frames, errors []
+round=0 arm=ts FAIL: hosted: not every frame exact: 2 exact, 0 not, 0 unchecked of 64
+round=0 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=0 arm=ts FAIL: hosted: frame 32 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ts FAIL: hosted: frame 63 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ts viewer check: 5 failing (chromium, ts)
+round=0 arm=ws stamp t0=1797466609074 t1=1797466616986 rcvbuf_errors=0 0 exit=1
+round=0 arm=ws hosted, client ws: 1/64 received, 1 exact, routes {"htj2k":32}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 2270 ms, readbacks 0:0 32:undefined 63:undefined, page heard 36 messages, 0 with pixels, cache: 0 of 1 read
+round=0 arm=ws FAIL: hosted: the fill did not complete: 1 of 64 frames, errors []
+round=0 arm=ws FAIL: hosted: not every frame exact: 1 exact, 0 not, 0 unchecked of 64
+round=0 arm=ws FAIL: hosted: a step to a held frame: no second frame held, not one paint and nothing sent
+round=0 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=0 arm=ws FAIL: hosted: frame 32 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ws FAIL: hosted: frame 63 at zoom 1 differs from the CPU reference: never arrived
+round=0 arm=ws viewer check: 6 failing (chromium, ws)
+round=1 arm=ws stamp t0=1797466616987 t1=1797466621442 rcvbuf_errors=0 0 exit=1
+round=1 arm=ws hosted, client ws: 2/64 received, 2 exact, routes {"htj2k":33}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 2009 ms, readbacks 0:0 32:undefined 63:undefined, page heard 19 messages, 0 with pixels, cache: 0 of 2 read
+round=1 arm=ws FAIL: hosted: the fill did not complete: 2 of 64 frames, errors []
+round=1 arm=ws FAIL: hosted: not every frame exact: 2 exact, 0 not, 0 unchecked of 64
+round=1 arm=ws FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=1 arm=ws FAIL: hosted: frame 32 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ws FAIL: hosted: frame 63 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ws viewer check: 5 failing (chromium, ws)
+round=1 arm=ts stamp t0=1797466621442 t1=1797466625554 rcvbuf_errors=0 0 exit=1
+round=1 arm=ts hosted, client ts: 45/64 received, 45 exact, routes {"htj2k":63}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 2111 ms, readbacks 0:0 32:0 63:undefined, page heard 17 messages, 0 with pixels, cache: 0 of 45 read
+round=1 arm=ts FAIL: hosted: the fill did not complete: 45 of 64 frames, errors []
+round=1 arm=ts FAIL: hosted: not every frame exact: 45 exact, 0 not, 0 unchecked of 64
+round=1 arm=ts FAIL: hosted: the last frame under another window: undefined, not painted without an upload
+round=1 arm=ts FAIL: hosted: frame 63 at zoom 1 differs from the CPU reference: never arrived
+round=1 arm=ts viewer check: 4 failing (chromium, ts)
+net-check: 4 of 4 checks failed
