@@ -1,10 +1,12 @@
-# Starts a queue worker session for each row the ledger lists as ready: docs/worker-start.md.
+# Starts a queue worker session for each row the ledger lists as ready, after a ledger push and every 30 minutes: docs/worker-start.md.
 name: start-worker
 
 on:
   workflow_run:
     workflows: [ledger-push]
     types: [completed]
+  schedule:
+    - cron: '7,37 * * * *'
 
 permissions: {}
 
@@ -19,9 +21,10 @@ defaults:
 jobs:
   ready:
     if: >-
+      github.event_name == 'schedule' || (
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'claude/work-ledger' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -47,15 +50,18 @@ jobs:
           due=$(python3 -I docs/queue/due.py HEAD)
           set -e
           printf '%s\n' "$due"
-          echo "rows=$(python3 -I main/scripts/start-worker-ready.py <<<"$due")" >>"$GITHUB_OUTPUT"
+          echo "rows=$(python3 -I main/scripts/start-worker-ready.py <<<"$due" 2>left.txt)" >>"$GITHUB_OUTPUT"
+          cat left.txt
+          { echo '### Left out'; sed 's/^/* /' left.txt; } >>"$GITHUB_STEP_SUMMARY"
           echo "running=$(grep -c '^[^ ]* running ' <<<"$all")" >>"$GITHUB_OUTPUT"
 
   start:
     needs: ready
     if: >-
+      (github.event_name == 'schedule' || (
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'claude/work-ledger' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_repository.full_name == github.repository)) &&
       needs.ready.outputs.rows != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
