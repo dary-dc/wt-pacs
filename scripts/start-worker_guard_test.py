@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 WORKFLOW = Path(__file__).resolve().parent.parent / ".github/workflows/start-worker.yml"
-CLAUSE = re.compile(r"^([\w.]+) (==|!=) (?:'([^']*)'|([\w.]+))$")
+CLAUSE = re.compile(r"([\w.]+) (==|!=) (?:'([^']*)'|([\w.]+))")
 
 def resolve(ctx, path):
     for key in path.split("."):
@@ -13,22 +13,23 @@ def resolve(ctx, path):
     return ctx
 
 def holds(expr, ctx):
-    result = True
-    for clause in (c.strip() for c in expr.split("&&")):
-        m = CLAUSE.match(clause)
-        assert m, f"clause this test cannot read: {clause}"
+    """GitHub's precedence: && binds before ||, as Python's and before or."""
+    def value(m):
         left, op, lit, ref = m.groups()
         right = lit if lit is not None else resolve(ctx, ref)
-        equal = str(resolve(ctx, left)).lower() == str(right).lower()
-        result &= equal if op == "==" else not equal
-    return result
+        return str((str(resolve(ctx, left)).lower() == str(right).lower()) == (op == "=="))
+    py = CLAUSE.sub(value, expr).replace("&&", " and ").replace("||", " or ")
+    assert re.fullmatch(r"(\s|\(|\)|True|False|and|or)*", py), f"condition this test cannot read: {expr}"
+    return eval(py, {"__builtins__": {}})
 
 REAL = {
-    "github": {"repository": "dary-dc/wt-pacs", "event": {"workflow_run": {
+    "github": {"event_name": "workflow_run", "repository": "dary-dc/wt-pacs", "event": {"workflow_run": {
         "event": "push", "head_branch": "claude/work-ledger",
         "head_repository": {"full_name": "dary-dc/wt-pacs"}}}},
     "needs": {"ready": {"outputs": {"rows": "ROW-A"}}},
 }
+SCHEDULED = {"github": {"event_name": "schedule", "repository": "dary-dc/wt-pacs", "event": {}},
+             "needs": {"ready": {"outputs": {"rows": "ROW-A"}}}}
 
 def variant(**changes):
     ctx = copy.deepcopy(REAL)
@@ -70,12 +71,17 @@ def main():
     for job, expr in conditions.items():
         for name, ctx in FORGED.items():
             claim(not holds(expr, ctx), f"{job}: refuses {name}")
-    # start needs a row listed by ready.
-    claim(not holds(conditions["start"], variant(needs__ready__outputs__rows="")), "start: nothing listed, nothing started")
-    # Each clause is needed: with it removed from the condition, the run it alone blocks reaches start.
+    # The scheduled run passes both jobs; it carries no workflow_run, so only its event name lets it through.
+    for job, expr in conditions.items():
+        claim(holds(expr, SCHEDULED), f"{job}: the scheduled run passes")
+    # start needs a row listed by ready, whichever event started the run.
+    for name, ctx in (("ledger push", REAL), ("scheduled run", SCHEDULED)):
+        ctx = copy.deepcopy(ctx); ctx["needs"]["ready"]["outputs"]["rows"] = ""
+        claim(not holds(conditions["start"], ctx), f"start: {name} with nothing listed starts nothing")
+    # Each clause is needed: with it made always true, the run it alone blocks reaches start.
     for clause, forged in ONLY_BLOCKED_BY.items():
         assert clause in conditions["start"], f"start lost its clause: {clause}"
-        weakened = " && ".join(c.strip() for c in conditions["start"].split("&&") if c.strip() != clause)
+        weakened = conditions["start"].replace(clause, "github.repository == github.repository")
         claim(holds(weakened, FORGED[forged]), f"without [{clause}], {forged} would reach start")
     # The row names start fires are checked against the row pattern before any request.
     claim("^[A-Z][A-Z0-9-]+$" in (WORKFLOW.parent.parent.parent / "scripts/start-worker.sh").read_text(), "start-worker.sh checks the row pattern")
