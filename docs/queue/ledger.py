@@ -313,8 +313,8 @@ def done(args):
         now = datetime.now(timezone.utc)
         waiting = waiting_on(tip, args.row, now) if args.state == "blocked" and not args.leave_waiting else []
         if waiting:
-            sys.exit(f"refused: {', '.join(waiting)} still need {args.row} done. "
-                     f"Give {args.row}-FIX the needs `—` and re-point the others to `{args.row}-FIX-REVIEW done` (docs/queue-2026-11-24.md, The review fix "
+            sys.exit(f"refused: waiting on {args.row} done: {', '.join(waiting)}. Give the appended fix row the needs "
+                     "`—` and re-point the others to its re-review's done (docs/queue-2026-11-24.md, The review fix "
                      "loop), or pass --leave-waiting when they wait for the owner; nothing written")
         log = show(tip, "docs/queue/DONE.log")
         return {path: finished(old, now, args.state, result, args.outputs),
