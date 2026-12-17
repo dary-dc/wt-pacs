@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-17 00:07 UTC
-heartbeat: 2026-12-17 00:09 UTC
+heartbeat: 2026-12-17 00:15 UTC
 by: iDffGn3x
-outputs: claude/lab-host-v0-check 3cc07a1f3
+outputs: claude/lab-host-v0-check 29df408b2; claude/net-check 3ca645b8f
 
 ## Plan
 
@@ -18,6 +18,7 @@ with its log, not fixed. Check: each job's exit and lines, copied to `docs/queue
 
 ## Resume
 
+2026-12-17 00:15 UTC: deploy a3ac5c27e published exit 0, health exit 0, limits2 (29df408b2) server nano_cpus 2e9, no admission flag; net-check asked on claude/net-check 3ca645b8f. Next: read its run (gh api actions runs?branch=claude/net-check), then free the host
 2026-12-17 00:09 UTC: plan pushed; claude/lab-host-v0-check 3cc07a1f3 (limits.sh). Next: host.py hold, then run deploy.sh a3ac5c27e1716df70284003800563eb688b4cbb5 published --commit a3ac5c27e
 2026-12-17 00:07 UTC: claimed. Next: the brief.
 
