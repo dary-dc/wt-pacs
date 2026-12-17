@@ -102,6 +102,9 @@ and the next release are another session's; worker usage is the usage session's 
 (A5) passed overnight and the owner removed D's push trigger; rows now start only through `start-worker` (§Queue files).
 DEPLOY-AGENT-FIX was stranded 12 hours (its review ended `blocked` while the fix needed it `done`); its needs set to `—`
 at `b307f3507`, and the fired task took it at once. STRANDED-FIX-GUARD and START-SCHEDULE queued at the owner's word.
+STRANDED-FIX-GUARD (12-17 17:50): on `claude/stranded-fix-guard`, `ledger.py done --state blocked` refuses while a row
+still needs the blocked row done (`--leave-waiting` for the owner's), and The review fix loop says what the appended fix
+needs; draft PR into `claude/work-ledger`, its blind review next.
 
 ## Resume 2026-12-16, 16:05 UTC (worker usage)
 
