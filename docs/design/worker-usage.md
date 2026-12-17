@@ -222,7 +222,7 @@ The design as written:
 * `start-worker.yml` on `main` runs on `workflow_run`. Its job `ready` has no secrets and runs `due.py`. Its job
   `start`, in environment `worker-start`, fires the queue worker for each listed row, with at most 2 running, and waits
   up to 10 minutes for the claim.
-* The backup timer stays. The push trigger goes once the checks pass.
+* The backup timer stays. The push trigger goes once the checks pass (*done 12-17*, below).
 
 Added:
 
@@ -291,6 +291,22 @@ with `TEST-ROW-A`, `-B` and `-C`, each once; the task is disabled, not deleted, 
 
 **On the Max account,** this check and the rest of what only Max can reach are a session's steps, in
 [`docs/queue/usage/max-session.md`](../queue/usage/max-session.md).
+
+**Live, 12-16 21:00 to 12-17 05:00 UTC (measured, one night, with D's push trigger still on beside it):** `start-worker`
+ran after every ledger push; its `start` job ran 5 times, each for a ready row, and was skipped the 7 times no row was
+ready, including while a row ran. Each fired session claimed its row or ended in about 30 s without writing. D's push
+trigger reached each push 30 to 60 s before Actions did, so D took 3 of the 5 rows and both routes started a session
+for each; D also started one on every queue push with nothing ready (three at 04:36). Sessions that did nothing in that
+window: 8 (5 D, 3 fired). The two records read (`claude/usage`): 43 559 and 47 807 tokens of start load, $0.11 and
+$0.15 at list price; DEPLOY-AGENT-REVIEW, a review row the same night, $1.68. The owner removed D's push trigger 12-17; the first push
+after it started one session, the fired task's, which claimed its row. *Derived, not measured:* N3's return is those
+empty sessions, smaller than it would have been because `due.py`'s early end (12-12) and N8 had already made an empty
+start cheap; the week's count before and after is the week report's (§10).
+
+**What a push cannot start (12-17):** a row whose not-before passes with no push after it (DEPLOY-AGENT, due 03:00, the
+last push 01:03, taken by D's timer at 04:16), a stalled row, a `(Fable)` row, a needs cell naming no row. D's 04:15
+timer starts these until START-SCHEDULE (`docs/queue-usage-2026-12-16.md` on the ledger) runs `start-worker` every 30
+minutes on GitHub, where a check costs no Claude usage; then the timer goes.
 
 ### N4. Line docs back to their own rule, with the plan on top
 

@@ -125,31 +125,44 @@ before it: rebase or merge it on `claude/usage-settings` before PR 534.
 * The release coordinator's two proposals (batched small reviews; the host check once code is final) in
   `docs/design/worker-usage.md` §7.
 
+## Done locally, 12-17 16:00 to 17:15 UTC (the third local session)
+
+* **A5 passed** (the night of 12-16 to 12-17, measured): one fire per ready row, its session claimed it or ended in about
+  30 s without writing, nothing fired while a row ran. Numbers and the empty sessions' cost in the brief's N3, §Live.
+* **D's push trigger removed** by the owner (12-17 about 16:10, the task page); D keeps its 04:15 timer. The first push
+  after it started only the fired task's session, which claimed its row. `docs/lines/coordination.md` §Queue files
+  corrected in place.
+* **A stranded fix row:** DEPLOY-AGENT-REVIEW ended `blocked` with DEPLOY-AGENT-FIX needing `DEPLOY-AGENT-REVIEW done`,
+  so the fix could never be due and `claude/release-v0`'s CI stayed red 12 hours; the needs set to `—` (ledger
+  `b307f3507`), the fired task took it at 16:56.
+* **Queued at the owner's word** ("proceed"): STRANDED-FIX-GUARD and START-SCHEDULE with their reviews, in
+  `docs/queue-usage-2026-12-16.md` §The rows of 12-17. START-SCHEDULE's PR goes into `main`: the owner merges it.
+* **Clean-up C dropped** (the owner, 12-17): the branch `claude/usage-test` is gone; the disabled tasks stay, they cost
+  nothing.
+
 ## Pending, in order: for the next coordinating session
 
-1. **The live check (A5).** At 16:05Z no row was ready and no `ledger-push` run had happened yet. On the next push that
-   finishes a row: `curl -s "https://api.github.com/repos/dary-dc/wt-pacs/actions/runs?per_page=10"` (no `gh` here)
-   shows `ledger-push` (event push, branch `claude/work-ledger`) and then `start-worker` (event `workflow_run`); read
-   `start-worker`'s `ready` and `start` jobs; `RemoteTrigger list_runs` on the fired task shows the session, and the
-   row's status file its claim. Pass: one fire per ready row, its session claims it, nothing fired for a running row.
-   If `start` fails, its log names the HTTP status (token, id, or environment branch rule).
-2. **After A5 passes:** the owner removes D's GitHub push trigger on
-   https://claude.ai/code/routines/trig_01CpA9SUS9qTvrEeUHL845RT (the tool cannot); D keeps its 04:15 timer as the
-   backup. Then update `docs/lines/coordination.md` (§Queue files' paragraph on how workers start) and the memory.
-3. **Clean-up (C), the owner's yes given 12-16:** delete the seven disabled Max tasks ("start check (throwaway)" and the
-   six "wt-pacs <ROW> (one-off, 12-16)"), the Pro task "usage-test throwaway (N3 start check)" (Pro sign-in), and the
-   branch `claude/usage-test`. The owner or the browser session, never an agent here.
-4. **Read the first rows run under the new prompts** (D's since 12-16 12:14, the fired task's from A5): `ledger.py`
-   claims, beats and finishes, no hand-edited status lines; the fired sessions' start load against D's in the records.
-5. **One shared fix, low priority:** both prompts name `mcp__github__create_pull_request`, which FIRED-PROMPT-REVIEW's
-   session did not have (workers still open draft PRs: 548, 550 to 553). Change both prompts together once the
-   working route is known.
-6. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
+1. **Read STRANDED-FIX-GUARD's and START-SCHEDULE's results** and their reviews (status files on the ledger). With no
+   blocker, STRANDED-FIX-GUARD-REVIEW has merged into the ledger itself; START-SCHEDULE's PR waits for the owner's
+   "merge #N" into `main`, then the steps it writes in `docs/worker-start.md` §Owner (the first scheduled run's `ready`
+   and `start` read at https://api.github.com/repos/dary-dc/wt-pacs/actions/runs, no `gh` here).
+2. **After a scheduled run starts a row:** the owner turns off D's timer (the task page,
+   https://claude.ai/code/routines/trig_01CpA9SUS9qTvrEeUHL845RT); then `docs/lines/coordination.md` §Queue files and
+   the memory. Before that, settle who takes `(Fable)` rows (START-SCHEDULE lists them).
+3. **Read the first rows run under the new prompts** (D's since 12-16 12:14, the fired task's since 12-17 00:07):
+   `ledger.py` claims, beats and finishes, no hand-edited status lines (the commit subjects of 12-16 to 12-17 look
+   right; the status files are not yet read).
+4. **One shared fix, low priority:** both prompts name `mcp__github__create_pull_request`, which FIRED-PROMPT-REVIEW's
+   session did not have, yet workers still open draft PRs (548, 550 to 553, 563): find the route they used, then change
+   both prompts together.
+5. **Monday 12-21, before the Tuesday reset:** the week's report with `docs/queue/week_report.py`. Write the allowance
    from `list_events` (kind `rate_limit_event`) per record's `remote_session`, as the file the script's head describes,
    one line per event. Run it as [`week-2026-12-21.md`](week-2026-12-21.md) §Commands says, over 12-15 00:00 to 12-21
-   UTC, on the records with `account: "max"`; name the sessions with no record. Add N8's breakdown (above) as a
-   constant, and the cache misses by cause from the records (STATUSLINE-CONTEXT). Then next week's order, including
-   which of §4 goes first and the release coordinator's two proposals (§7).
+   UTC, on the records with `account: "max"`; name the sessions with no record. Add N8's breakdown as a constant, and
+   the cache misses by cause from the records (STATUSLINE-CONTEXT). Rank the changes by measured effect (the owner,
+   12-17: the plan's cheap changes, `due.py`'s early end, N8, the line-doc trims, the gate's brief output, may have
+   saved more than N3). Then next week's order, including which of §4 goes first and the release coordinator's two
+   proposals (§7).
 
 **The owner's prompt for the next session:**
 
