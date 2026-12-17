@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-17 00:39 UTC
-heartbeat: 2026-12-17 00:39 UTC
+heartbeat: 2026-12-17 00:41 UTC
 by: yPBS7VDu
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ a wording nit is minor.
 
 ## Resume
 
+2026-12-17 00:41 UTC: claims of §V0 and the PR 509 body traced on b5c093c3f: no blocker so far; link check 0 unresolved on the local merge 608e9aa5a (release-v0 + PR 562 --no-ff, not pushed); next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/RELEASE-SUMMARY-REVIEW/gate.log on it, then push the merge to claude/release-v0, read CI, write PR 509's body
 2026-12-17 00:39 UTC: claimed. Next: the brief.
 
 ## Result
