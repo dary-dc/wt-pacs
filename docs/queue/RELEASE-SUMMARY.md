@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-17 00:34 UTC
-heartbeat: 2026-12-17 00:36 UTC
+heartbeat: 2026-12-17 00:37 UTC
 by: zezu592P
-outputs: claude/release-summary c1ed5df17
+outputs: claude/release-summary c1ed5df17, draft PR 562; docs/queue/RELEASE-SUMMARY/pr-509-body.md
 
 ## Plan
 
@@ -22,6 +22,7 @@ split this file's sections). RELEASE-SUMMARY-REVIEW writes it to PR 509 with no 
 
 ## Resume
 
+2026-12-17 00:37 UTC: 01:10 draft PR 562 (claude/release-summary c1ed5df17 into claude/release-v0); PR 509 body in docs/queue/RELEASE-SUMMARY/pr-509-body.md; next: done
 2026-12-17 00:36 UTC: 01:00 §V0 rewritten, claude/release-summary c1ed5df17 pushed; next: PR 509 body draft into this file, draft PR into claude/release-v0
 2026-12-17 00:34 UTC: 00:45 plan pushed; branch claude/release-summary from b5c093c3f (local); gathering facts for §V0 and PR 509 body
 2026-12-17 00:34 UTC: claimed. Next: the brief.
