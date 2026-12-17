@@ -4,6 +4,16 @@ heartbeat: 2026-12-17 00:34 UTC
 by: zezu592P
 outputs: (none yet)
 
+## Plan
+
+*Decided by the brief:* `docs/lines/release.md` §V0 and PR 509's body made true of `claude/release-v0`'s tip
+(`b5c093c3f`), the body's text in this file. *Options, simplest first:* (1) rewrite §V0 in place from the tip's
+own documents (each claim traced to the file and commit that carries it), and draft the body from the rewritten
+§V0; (2) regenerate from the merge log alone, ruled out: merge subjects are not sources and miss what was dropped.
+*Rules out:* any host fact, any private name; new measurement (only what `docs/` already holds, labelled).
+*Check:* every number traced to its source on the tip; every pointer resolves (the link check); `git diff
+origin/main..tip --stat` matches "what the branch carries"; the gate on the branch; CI read after the push.
+
 ## Resume
 
 2026-12-17 00:34 UTC: claimed. Next: the brief.
