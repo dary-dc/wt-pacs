@@ -1,0 +1,17 @@
+# Replay at ced4c4a15 (tree copied to a throwaway bare origin; session id ending Eza94fww, the review's by:), 2026-12-17 UTC
+# first: ledger.py at bfbf26cba; second: ledger.py at the ledger tip before this row
+== /tmp/wt-sfg ledger.py
+refused: waiting on DEPLOY-AGENT-REVIEW done: DEPLOY-AGENT-FIX (docs/queue-release-2026-12-16.md). Give the appended fix row the needs `—` and re-point the others to its re-review's done (docs/queue-2026-11-24.md, The review fix loop), or pass --leave-waiting when they wait for the owner; nothing written
+exit 1; ledger tip: tree of ced4c4a15
+== /tmp/wt-queue/ledger.py ledger.py
+exit 0; ledger tip: DEPLOY-AGENT-REVIEW: blocked
+# waiting_on at b307f3507 (needs set to —): []
+
+# Mutants of ledger.py at a0501a731, each run against ledger_test.py; failing tests listed
+M1 no guard -> test_blocked_refused_while_fix_needs_it, test_blocked_refused_for_other_queue_file
+M2 first listed open file only -> test_blocked_refused_for_other_queue_file
+M3 --leave-waiting ignored -> test_blocked_leave_waiting_and_done_unchanged
+M4 done --state done checked too -> test_blocked_leave_waiting_and_done_unchanged
+M5 done/blocked dependants counted -> test_blocked_accepted_when_nothing_waits
+M6 closed queue files read -> test_blocked_accepted_when_nothing_waits
+M7 no left boundary on the row name -> test_blocked_accepted_when_nothing_waits
