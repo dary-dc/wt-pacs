@@ -64,6 +64,10 @@ wrote none of what it reads.
 | STATUSLINE-CONTEXT-REVIEW | 12-16 13:00 | STATUSLINE-CONTEXT done | the same; with no blocker, merged into `claude/work-ledger` `--no-ff` | 12-19 12:00 |
 | GATE-NO-DAEMON | 12-16 13:30 | — | `claude/gate-no-daemon` from `claude/release-v0`'s tip: `scripts/gate.sh` skips the decoders' rebuild by name when no docker daemon answers, and fails it in CI; draft PR into `claude/release-v0`, not merged; the procedure's line on `claude/gate-no-daemon-procedure` from `claude/work-ledger`, draft PR into `claude/work-ledger`, not merged; its status file | 12-17 20:00 |
 | GATE-NO-DAEMON-REVIEW | 12-16 13:30 | GATE-NO-DAEMON done | the same; with no blocker, the procedure's PR merged into `claude/work-ledger` `--no-ff`; the gate's PR not merged (the release coordinator merges) | 12-18 20:00 |
+| STRANDED-FIX-GUARD | 12-17 17:00 | — | `claude/stranded-fix-guard` from `claude/work-ledger`: `ledger.py done --state blocked` refuses while a row still needs the blocked row done; the fix loop's rule in the procedure; its status file; draft PR into `claude/work-ledger` | 12-19 20:00 |
+| STRANDED-FIX-GUARD-REVIEW | 12-17 17:00 | STRANDED-FIX-GUARD done | blind; with no blocker, merged into `claude/work-ledger` `--no-ff` | 12-20 20:00 |
+| START-SCHEDULE | 12-17 17:00 | — | `claude/start-schedule` from `main`: `start-worker.yml` also on a 30-minute schedule; its status file; draft PR into `main` (the owner merges) | 12-19 20:00 |
+| START-SCHEDULE-REVIEW | 12-17 17:00 | START-SCHEDULE done | blind; findings in its status file; merges nothing | 12-20 20:00 |
 
 ## Briefs
 
@@ -277,3 +281,49 @@ mutated: the `docker info` test removed (fails at the step), the `CI` guard remo
 README's and the gate head's words on the skip updated. **Review:** blind, the same checks re-run; it merges only the
 procedure's PR.
 
+## The rows of 12-17 (appended about 17:00 UTC)
+
+Appended by the local usage session at the owner's word ("proceed", 12-17 about 16:50 UTC, on the two proposals below).
+The same day the owner removed worker D's GitHub push trigger after the live check (A5) passed: the ledger push now
+starts rows only through `start-worker` on `main`; D's daily timer (04:15 UTC) stays until START-SCHEDULE is merged and
+seen to start a row. Each brief opens with its own plan.
+
+### STRANDED-FIX-GUARD
+
+*Why:* DEPLOY-AGENT-REVIEW (12-17 04:36 UTC) appended DEPLOY-AGENT-FIX needing `DEPLOY-AGENT-REVIEW done`, then ended
+`blocked`, so the fix could never be due and `claude/release-v0`'s CI stayed red for 12 hours, until the coordinator set
+the needs to `—` (`b307f3507`). The same strand on 12-16: DOCS-PASS waited on the blocked MAIN-MERGE-REVIEW until the
+coordinator re-pointed it to the re-review. The procedure's fix loop (`docs/queue-2026-11-24.md`, The review fix loop)
+says to make the next row wait on the re-review but not what the appended FIX needs, and nothing checks either.
+*Decided:* (1) `ledger.py done ROW --state blocked` refuses, naming each row, while any row of a listed queue file that
+is not done has a needs cell naming `ROW done`; (2) one sentence in The review fix loop: the appended `<ROW>-FIX` needs
+`—`, and every other row that needed `<ROW> done` is re-pointed to `<ROW>-FIX-REVIEW done` in the same push as the
+appended rows. *Options:* (a) refuse, with a flag `--leave-waiting` for a row blocked for the owner whose dependants
+should wait for the owner; (b) print a warning only. Take (a): a warning is what a session can skip. *Rules out:*
+`done --state done`, `take`, `beat`, `due.py`, the ready script on `main`, and the worker prompt (its command line is
+unchanged). *Check:* tests: refused with a FIX needing `ROW done`, and with a dependant in another queue file; accepted
+with `—`, with the dependants re-pointed, and with `--leave-waiting`; each mutated and shown to fail; replayed on the
+ledger at `ced4c4a15`, where DEPLOY-AGENT-REVIEW's `done --state blocked` is refused naming DEPLOY-AGENT-FIX.
+**Review:** blind, the same checks re-run.
+
+### START-SCHEDULE
+
+*Why:* `start-worker` runs only after a ledger push. A row that becomes due by its not-before with no push after it, or
+whose worker stopped (stalled), waits for D's daily timer: DEPLOY-AGENT was due 12-17 03:00 UTC, the last push was 01:03,
+and the timer took it at 04:16. A scheduled run checks readiness on GitHub, where it costs no Claude usage, and a session
+starts only when a row is ready; then D's timer can go. *Decided:* `start-worker.yml` gains `on: schedule` every 30
+minutes; `ready` and `start` run for a scheduled event as they do for the guarded push, and guard 1's three conditions
+still hold for every `workflow_run` event. *Find first, quoted from GitHub's documentation:* from which branch a
+scheduled workflow runs, whether it can be delayed or skipped, whether it is turned off in a public repository after a
+period without activity, and whether its minutes are charged in a public repository. *Options:* (a) the schedule in
+`start-worker.yml`; (b) a third workflow that only triggers it. Take (a) unless the documentation shows a reason
+against it. *Also find:* how many rows in the open queue files the ready script leaves to the timer (`(Fable)` rows, a
+needs cell naming no row and not `—`), and which task takes `(Fable)` rows today; list them in the status file and in
+the job summary as left, with the reason, so a coordinator sees them; changing that rule is not this row's. *Rules
+out:* any change to the start job's token handling, guard 2, the row-name pattern, the ready script's readiness rules,
+or D. *Check:* `actionlint`; the ready script's tests pass unchanged; the condition mutated so a `workflow_run` from
+another branch or repository reaches `start` and shown to (by reading the conditions, as START-WORKER's review did);
+what can only be seen after the owner merges into `main` (the first scheduled run's `ready` and `start` jobs) written as
+steps in `docs/worker-start.md` §Owner. **Review:** blind: guard 1 re-read for the new event, the documentation
+quotes checked against their pages, nothing else changed; findings in its status file; it merges nothing (`main` is
+the owner's).
