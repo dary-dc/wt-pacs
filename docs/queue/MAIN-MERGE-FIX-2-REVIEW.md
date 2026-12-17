@@ -1,6 +1,6 @@
-state: blocked
+state: done
 started: 2026-12-16 20:33 UTC
-heartbeat: 2026-12-16 21:04 UTC
+heartbeat: 2026-12-17 00:06 UTC
 by: NtSDM8gb
 outputs: claude/release-v0 a3ac5c27e (merge of PR 560); CI runs 49898472050, 49898489508, 49898471930 red on Docker Hub 429
 
@@ -33,3 +33,5 @@ Fixtures: none; docs-only change.
 For the owner: the size fix is merged and CI's size check passes. CI then stopped at an unrelated step: Docker Hub refused
 a base-image download because the pull limit was used up. Nothing in the code is wrong.
 Owner/coordinator: re-run the failed jobs of runs 49898472050, 49898489508 and 49898471930; green means this row is done.
+
+Coordinator, 2026-12-17 00:05 UTC: re-ran the failed jobs (Docker Hub 429). Push gate 49898472050 and PR 509's merge preview 49898489508 green, "No skip" included; image run 49898471930 green on the second re-run (the first failed amd64's registry push with "unknown blob", as aae9b7485's arm64 push did: two such failures tonight, transient both times). Done.
