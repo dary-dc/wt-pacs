@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-17 04:25 UTC
-heartbeat: 2026-12-17 04:25 UTC
+heartbeat: 2026-12-17 04:29 UTC
 by: Eza94fww
-outputs: (none yet)
+outputs: claude/release-v0 3f843dba7 (merge), 233209408 (line doc), PR 563
 
 ## Plan
 
@@ -19,6 +19,7 @@ fix row is appended, no merge.
 
 ## Resume
 
+2026-12-17 04:29 UTC: PR 563 merged --no-ff into claude/release-v0 at 3f843dba7, line doc 233209408; no blocker; container gate stops at prerequisites (no WASM), lab tests pass on merged tree; 4 survivors of 16 own mutants (minors). Next: read CI gate and image runs at 233209408, then result and done
 2026-12-17 04:25 UTC: claimed. Next: the brief.
 
 ## Result
