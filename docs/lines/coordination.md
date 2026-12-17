@@ -96,7 +96,7 @@ and the next release are another session's; worker usage is the usage session's 
 * **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker (its prompt
   is in the private notes); "merge #509" after the lab-host check.
 
-## Resume 2026-12-17, 17:10 UTC (worker usage)
+## Resume 2026-12-17, 17:00 UTC (worker usage)
 
 **For worker-usage work, start at `docs/queue/usage/max-session.md` on `claude/worker-usage`, §Pending.** The live check
 (A5) passed overnight and the owner removed D's push trigger; rows now start only through `start-worker` (§Queue files).
