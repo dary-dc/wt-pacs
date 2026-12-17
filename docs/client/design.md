@@ -127,6 +127,27 @@ they start with `../`.
 | An AV1 view's link from the list carries the dial's six fields where the host's certificate is trusted, and the page dials before its metadata lands, checking them, and its port against the transport file, when both land: about one round trip off the open (*measured*, one container, a synthetic 24-frame study) | 2026-12-04, by the cell's rule | [`open-dial-first.md`](evidence/open-dial-first.md) |
 | The page preloads the decoder manifest its dial waits for, so it lands beside the first modules: about one round trip off a direct open whose code is not cached, a tie with the code cached (*measured*, one container, a synthetic 24-frame study, a dialling link) | 2026-12-06, by the cell's rule, adopted with no regression | [`manifest-preload.md`](evidence/manifest-preload.md) |
 
+## Known limits
+
+Two edges the release ships with, documented and not fixed (the owner, 2026-12-15).
+
+* **The painter's edge row.** When the picture's top or bottom edge falls exactly on the centre of a row of screen
+  pixels, the graphics chip decides whether that row is in the picture, and OpenGL ES lets each chip decide its own
+  way. The chips tried decided against our reference: one extra row under the picture, or its top row missing; columns
+  never. The viewer reaches it by itself: a fit whose height has a .5 fraction, the zoom keys, a pan at a
+  devicePixelRatio that is not whole (*measured*, SwiftShader in Chromium 141, 16 of 40 edge cells, and two GPUs;
+  `claude/work-ledger:docs/queue/PAINT-EDGE-ROW.md`). The fix, a quad a pixel larger trimmed by a scissor, is on
+  `claude/paint-edge-row` (PR 506) and `claude/snapped-quad` (PR 508), not merged; `client/paint/paint-worker.js`
+  is the parent's on this branch (*derived*, `git diff`).
+* **A partial last group not asked ahead.** Under *nearby*, *wider* and *whole series*, with groups of `g` frames,
+  when the memory window holds the whole series but not that many whole groups (`b ≥ n` and
+  `max(2, ⌊b/g⌋) < ⌈n/g⌉`), the frames of the last, partial group are neither decoded nor kept at frame 0: they are
+  fetched only once the reader comes near them, so a step there waits on the link. Run on this branch's
+  `wantOrder` and `decodedCount` (*derived*): n 50, g 8, window 50 → frames 48 and 49 not wanted; n 25, g 8,
+  window 27 → frame 24; window 56, g 1, or n 9, g 8, window 9 → none. No fixture reaches it, so it is latent, not
+  seen. Where and the fix: `claude/dk-simplify:docs/design/dk-simplify.md` §3, candidate 2 (`client/view/controller.js`,
+  `decodedCount` and `#keepAhead`'s `budget < n`).
+
 ## Open
 
 Each item: the question, what decides it, the evidence so far. The scope of every result cited: cloud runs on three
