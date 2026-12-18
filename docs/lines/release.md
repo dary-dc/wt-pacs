@@ -74,13 +74,16 @@ load. *Never run*: Firefox, WebKit.
 ([origin-rebinding](../transport/evidence/origin-rebinding.md)); the API page's decisions; telemetry's M2 ([`client.md`](client.md)
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
 `claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed dial from the list
-(V0-TEST-GAPS-CLIENT-2-REVIEW m2); 64 and 1024 still quoted at `deploy/README.md:235,335`, `transport/design.md:126`.
+(V0-TEST-GAPS-CLIENT-2-REVIEW m2); the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, 2026-12-18), not merged.
 
 **Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
 (`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
 (a merge commit would have no images, `deploy.sh` pulls by commit). PR 509 merged 23:41 UTC; its body is RELEASE-SUMMARY's.
 
 ## In flight
+
+* **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md`), each a draft
+  PR into this branch, merged by its review: on demand's fast scroll documented and the session limits corrected, PR 567.
 
 * **The demo deploy** of `main` `91c73b8b4` on a new host: the host is being created; a local session readies it and
   runs `deploy/deploy.sh` at that commit, then the checks from outside and a phone over cellular. The deploy agent is
