@@ -129,7 +129,7 @@ they start with `../`.
 
 ## Known limits
 
-Two edges the release ships with, documented and not fixed (the owner, 2026-12-15).
+Three edges the release ships with, documented and not fixed (the owner, 2026-12-15; the third 2026-12-18).
 
 * **The painter's edge row.** When the picture's top or bottom edge falls exactly on the centre of a row of screen
   pixels, the graphics chip decides whether that row is in the picture, and OpenGL ES lets each chip decide its own
@@ -147,6 +147,15 @@ Two edges the release ships with, documented and not fixed (the owner, 2026-12-1
   window 27 → frame 24; window 56, g 1, or n 9, g 8, window 9 → none. No fixture reaches it, so it is latent, not
   seen. Where and the fix: `claude/dk-simplify:docs/design/dk-simplify.md` §3, candidate 2 (`client/view/controller.js`,
   `decodedCount` and `#keepAhead`'s `budget < n`).
+* **On demand's fast scroll.** Under *on demand*, with every frame already kept coded on the device, a scroll faster
+  than the decoder: (1) each step sends its own frame as the want, and `#arrived` in `client/view/controller.js` paints
+  a frame only while it is still the current one, so a frame decoded after the reader has passed it is never shown, and
+  the reader sees the last frame that lands; (2) those late frames are held, since `FrameStore`'s budget is the memory
+  window in every preset, until the window is full, scattered along a path the reader may never take again. Run on the
+  release's controller in node, 2026-12-18 (*derived*; the five late decodes are chosen, not a measured rate): steps 0
+  to 40, frames 3, 9, 17, 26 and 33 decoded late, then 40 → 40 alone painted, all six held. The claim in small is
+  `client/view/controller.test.mjs`, *a frame of a replaced want is kept*. Its design: §Open, *On demand past the
+  decoder's rate*.
 
 ## Open
 
@@ -279,6 +288,14 @@ order, the fill its case ([`ask-model.md`](evidence/ask-model.md) §12; not buil
 owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fill.md)), a scroll ahead
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
 ([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)).
+
+**On demand past the decoder's rate** (§Known limits; the owner, 2026-12-18: documented now, designed later). Options,
+each *theory*, nothing run: (a) a late frame painted when it is nearer the reader's position than the one shown, so a
+fast scroll shows more of its path, at a paint each; (b) the frames passed let go at once, so on demand holds about one
+frame and no scattered ones, and a step back decodes again; (c) the frames around the reader decoded from the device's
+kept copies, with no network use (the owner's idea, the first candidate), so a scroll near the reader waits on no
+decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
+frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
