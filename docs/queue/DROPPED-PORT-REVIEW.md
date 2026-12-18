@@ -4,6 +4,16 @@ heartbeat: 2026-12-18 14:19 UTC
 by: DWsMBkAT
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind merging review of `claude/deploy-dropped-port` (bd8e1ebbf, one commit) into `claude/release-v0`; draft PR first.
+Checks, simplest first: (1) what curl 28 means against a served page: can a listening plain-HTTP server ever answer 28
+within `-m 5`, and does the check read only the exit code; (2) mutate the test: drop 28 from the regex, then accept any
+code, and the test must fail each time; (3) the README's run-the-commit's-own-script lines, run in a throwaway clone
+checked out at an older commit; (4) the diff's docs against the code (the 64 to 16 edits against WIRE.md and the server);
+(5) test merge onto `claude/release-v0`'s tip, conflicts as the brief says; gate on the merged tree; merge `--no-ff` with
+no blocker, read the push's CI. A blocker stops the merge and appends a fix row.
+
 ## Resume
 
 2026-12-18 14:19 UTC: claimed. Next: the brief.
