@@ -38,7 +38,19 @@ const EXACT = meta.exactSeries, N = meta.frameCount;
 // §12.6: the frame jumped to, and ms after the decode part's fill (on demand: after frame 0 is shown); S, a pass to
 // the last frame and back, one step each `DWELL_MS` after its frame is shown (WINDOW-WHOLE-GROUPS-MEASURE's pace).
 const DWELL_MS = Number(env.DWELL_MS || 300);
-const CELLS = { J1: { to: N - 1, afterMs: 500 }, J2: { to: N - 1, afterMs: 15000 }, J3: { to: 20, afterMs: 2000 }, S: { afterMs: 500, scroll: true } };
+const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
+const down = (from, to) => up(to, from).reverse().map((i) => i - 1);
+/** From frame 0, `count` legs of `len` steps, back and forth. */
+const legs = (len, count) => Array.from({ length: count }, (_, k) => (k % 2 ? down(len, 0) : up(0, len))).flat();
+// Paths from frame 0, one step each `dwell` ms after its frame is shown; `stops`, a longer wait after the step at that index.
+const CELLS = {
+  J1: { to: N - 1, afterMs: 500 }, J2: { to: N - 1, afterMs: 15000 }, J3: { to: 20, afterMs: 2000 }, S: { afterMs: 500, scroll: true },
+  F300: { afterMs: 500, path: [...up(0, N - 1), ...down(N - 1, 0)], dwell: 300 },
+  F40: { afterMs: 500, path: [...up(0, N - 1), ...down(N - 1, 0)], dwell: 40 },
+  L12: { afterMs: 500, path: legs(12, 6), dwell: 40 },
+  L20: { afterMs: 500, path: legs(20, 6), dwell: 40 },
+  STOP: { afterMs: 500, path: [...up(0, 24), ...down(24, 0)], dwell: 40, stops: { 23: 3000 } },
+};
 const RUN = path.join(V0, "target/window-v0-jump");
 mkdirSync(RUN, { recursive: true });
 const kids = [];
@@ -122,8 +134,8 @@ async function visit(unit, form, cell) {
     if (env.REQUESTS === "1") row.res = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => [r.name.replace(/^https?:..[^/]+/, ""), Math.round(r.startTime), Math.round(r.responseEnd)]));
     row.fillMs = started.fillMs;
     row.decodePartAt = started.t;
-    const path = CELLS[cell].scroll ? [...Array(N).keys()].slice(1).concat([...Array(N - 1).keys()].reverse()) : [to];
-    const r = await page.evaluate(async ({ start, afterMs, path, dwell }) => {
+    const path = CELLS[cell].path ?? (CELLS[cell].scroll ? [...Array(N).keys()].slice(1).concat([...Array(N - 1).keys()].reverse()) : [to]);
+    const r = await page.evaluate(async ({ start, afterMs, path, dwell, stops }) => {
       await new Promise((ok) => setTimeout(ok, start + afterMs - performance.now()));
       const el = document.getElementById("slice");
       const go = async (to) => {
@@ -148,11 +160,12 @@ async function visit(unit, form, cell) {
         const s = await go(to);
         if (s.error) return s;
         steps.push(Math.round(s.jumpMs));
-        await new Promise((ok) => setTimeout(ok, dwell));
-        if (!panel.hidden && k < path.length / 2) ahead.push(Number(panel.textContent.match(/window: (\d+) ahead/)?.[1] ?? NaN));
+        await new Promise((ok) => setTimeout(ok, stops[k] ?? dwell));
+        if (panel && !panel.hidden && k < path.length / 2) ahead.push(Number(panel.textContent.match(/window: (\d+) ahead/)?.[1] ?? NaN));
       }
       return { steps, ahead };
-    }, { start: started.t, afterMs, path, dwell: DWELL_MS });
+    }, { start: started.t, afterMs, path, dwell: CELLS[cell].dwell ?? DWELL_MS, stops: CELLS[cell].stops ?? {} });
+    if (CELLS[cell].path) row.path = path;
     if (r.error) throw new Error(r.error);
     Object.assign(row, r);
     await page.waitForTimeout(1000);
