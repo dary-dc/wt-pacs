@@ -40,10 +40,18 @@ clone out at the commit; starts `compose.yml` with `compose.host.yml` (`up -d --
 §The checks from outside that need no browser against `DOMAIN` (the page, no plain-HTTP copy, the list, `SERIES`'
 transport, the WebSocket). On a failed start or check it puts `:previous` and the clone's commit before back, starts and
 checks them, and exits 1 naming the check that failed, and whether the images before passed theirs. Run on the host, its
-checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider
-(*theory*, not tried), so the browser checks, from another machine, still close a first deploy. *Shown* by
-`deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables stubbed; not yet run on
-a real host.
+checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider (on
+the one host tried, 2026-12-18, it did: 8765 timed out), so the browser checks, from another machine, still close a first
+deploy. *Shown* by `deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables
+stubbed, and by that host's first deploy; a roll back has not run on a real host.
+
+The `deploy.sh` that runs is the clone's, from the deploy before. When the new commit changes it, run the commit's own, as
+the agent does (§Deploying from a session); otherwise the old checks judge the new deploy:
+
+```bash
+git fetch && git show <commit>:deploy/deploy.sh > deploy/.requested-deploy.sh && bash deploy/.requested-deploy.sh <commit>
+rm deploy/.requested-deploy.sh
+```
 
 A commit CI has not built (one on no release branch, or before the image workflow) is built on the host instead, and
 rolled back by hand:
@@ -176,7 +184,7 @@ Each is one command and the answer expected.
 | check | command | expected | if not |
 | --- | --- | --- | --- |
 | the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `strict-transport-security: max-age=31536000`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain; no `strict-transport-security`: no certificate reached web |
-| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(52)` or `(56)`: refused, or closed with no answer | a page: web started without `TLS_DIR`'s two files |
+| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(28)`, `(52)` or `(56)`: refused, dropped on the way (a provider's network rules), or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |

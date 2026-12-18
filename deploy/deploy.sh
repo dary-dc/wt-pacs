@@ -28,7 +28,7 @@ checks() {
   grep -qi '^HTTP/2 200' <<<"$head" && grep -qi '^cross-origin-embedder-policy: require-corp' <<<"$head" &&
     grep -qi '^strict-transport-security: max-age=31536000' <<<"$head" || { failed="the page"; return 1; }
   fetch -m 5 -o /dev/null "http://$domain:8765/" || plain=$?
-  [[ $plain =~ ^(7|52|56)$ ]] || { failed="no plain-HTTP copy"; return 1; }
+  [[ $plain =~ ^(7|28|52|56)$ ]] || { failed="no plain-HTTP copy"; return 1; }
   list=$(fetch "https://$domain/series/index.json") || true
   grep -qF "\"$series\"" <<<"$list" || { failed="the list"; return 1; }
   transport=$(fetch "https://$domain/wt/$series/dev-transport.json") || true

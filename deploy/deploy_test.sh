@@ -43,7 +43,7 @@ echo "curl: (7) Failed to connect to 203.0.113.9" >&2
 if grep -qxF "\$url" "$T/broken" 2>/dev/null && grep -qxF "$R/wt-pacs-server:$NEW" "$T/running"; then echo wrong; exit 0; fi
 case "\$url" in
   https://pacs.example/) printf 'HTTP/2 200\r\ncross-origin-embedder-policy: require-corp\r\nstrict-transport-security: max-age=31536000\r\n' ;;
-  http://pacs.example:8765/) exit 7 ;;
+  http://pacs.example:8765/) exit "\$(cat "$T/plain" 2>/dev/null || echo 7)" ;;
   */index.json) echo '["s0","s1"]' ;;
   */dev-transport.json) hash=; grep -qxF "$R/wt-pacs-server:$NEW" "$T/running" && [ -e "$T/pinned" ] && hash=ab12
     echo '{"wt_url": "https://pacs.example:4433/id/s1", "cert_sha256": "'\$hash'", "client": "ts"}' ;;
@@ -53,7 +53,7 @@ STUB
 chmod +x "$T/bin/git" "$T/bin/docker" "$T/bin/curl"
 failed=0
 check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
-fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned"
+fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned" "$T/plain"
   mkdir "$T/tags" && echo "$OLD" > "$T/head" && touch "$T/calls"; }
 running() { echo "wt-pacs-$1:$OLD" > "$T/tags/wt-pacs-$1"; }
 deploy() { if PATH="$T/bin:$PATH" bash "$T/clone/deploy/deploy.sh" "$@" < /dev/null > "$T/out" 2>&1; then echo 0; else echo $?; fi; }
@@ -80,6 +80,15 @@ check "$(grep 'compose' "$T/calls")" "docker compose up -d --wait --no-build" "s
 check "$(grep -c '^curl' "$T/calls")" 5 "the five checks run"
 check "$(grep -c 203.0.113 "$T/out" || true)" 0 "no address beyond deploy/.env's printed"
 
+while IFS='|' read -r code how; do
+  fresh && running server && running web && echo "$code" > "$T/plain"
+  check "$(deploy "$NEW") $(cat "$T/head")" "0 $NEW" "8765 $how (curl $code): no plain-HTTP copy, deployed"
+done <<EOF
+7|refused
+28|dropped by the provider's network rules
+52|closed with no answer
+56|reset
+EOF
 while IFS='|' read -r url name; do
   fresh && running server && running web && echo "$url" > "$T/broken"
   check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head") $(grep -c 'compose' "$T/calls")" \
