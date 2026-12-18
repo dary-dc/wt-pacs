@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-18 14:42 UTC
-heartbeat: 2026-12-18 16:44 UTC
+heartbeat: 2026-12-18 17:07 UTC
 by: G9iHpVge
-outputs: claude/window-share 9ff990b47+
+outputs: claude/window-share 1f31db5b9, draft PR 573
 
 ## Timing rule (written 2026-12-18 14:58 UTC, ledger 3b092afb2, before any counted run; the first counted row 15:00)
 
@@ -36,3 +36,12 @@ brief's share alone refetched a group each step of a rock over a boundary at two
 2026-12-18 14:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blocked by its own rule, for the owner. Built on claude/window-share (1f31db5b9), draft PR 573 into claude/release-v0. `wantOrder` now keeps three groups ahead for each one behind once two steps agree. The direction holds through a stop and a one-step turn. After a turn the held groups go first, so a rock over a group boundary fetches nothing twice; that rule was added beyond the brief, and its reason is in the Timing rule above. Unit tests pass, the trace is re-recorded, and 7 mutants were all caught.
+Timed (measured): 10 interleaved rounds, 300 visits, none void. Arms: the release at 262f2969b, A/A, this build. dbts_b1 at G 1 and G 8, LTE relay, W 15, five path cells (ask-model.md §15; rows in lab/window-share/rows/share.jsonl).
+G 1: a tie or better on every leg. Up to 8 % less wait going back over the frames kept behind (STOP back leg 2149 -> 1971 ms), and 10-15 % fewer bytes on the leg and stop cells. First picture within 2 % everywhere.
+Past the rule: G 8 STOP forward leg, 1812 -> 1999 ms (x1.103 against a limit of 1.100; A/A x1.045). Derived: both builds send identical wants on that leg (same-wants.mjs). The same 24 steps inside F40 went the other way (1938 -> 1850 ms).
+Gate: everything passes except check_links, which fails on three links that are missing on the release tip too (logs in WINDOW-SHARE/).
+Fixtures and limits: one DBT volume, one emulated link, one 4-core container with software decode and paint (about 70 ms a step, the floor of every wait), headless Chromium, no reader data.
+In plain words: the window now keeps a quarter of its frames behind you, so scrolling back after reading forward or pausing is a little faster and fetches less. The one slower number comes from a forward scroll where both versions ask the server for exactly the same frames, so it is almost certainly noise. The rule written before the runs still stops the row there.
+Owner: accept the change as a tie on that leg (WINDOW-SHARE-REVIEW can then merge it), or have it re-timed.
