@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-18 14:52 UTC
-heartbeat: 2026-12-18 14:52 UTC
+heartbeat: 2026-12-18 14:55 UTC
 by: FdfXUQ8C
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ row and its review per the fix loop.
 
 ## Resume
 
+2026-12-18 14:55 UTC: 2026-12-18 15:05 UTC: read PR 570 (c483ff1f0); 15 quotes re-fetched verbatim OK; SQL view rerun; one blocker found (rsync --append skips today's file after the midnight rename). Next: findings.md in docs/queue/REPORT-STORAGE-DESIGN-REVIEW/, fix rows appended to docs/queue-release-fixes-2026-12-18.md, done.
 2026-12-18 14:52 UTC: claimed. Next: the brief.
 
 ## Result
