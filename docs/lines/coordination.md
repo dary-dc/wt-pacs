@@ -59,9 +59,24 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-18, 18:10 UTC (the second deploy done, the rest of the release's fixes running)
+
+**Start here for the release's fixes and the next deploy; it replaces the two of 14:45 and 14:40 below where they differ.**
+* **Deployed:** `main` fast-forwarded to `52b4bf95c` at the owner's word and the demo moved to it at 17:56 UTC: PRs 567, 568, 569,
+  571 and 572. The checks from outside passed: `usb_cine` 64 of 64 frames exact and drawn over WebTransport and over the
+  WebSocket, the 51 series listed, `/visit-report` 204, the list offers telemetry. A user's report is kept from now on.
+* **Running by themselves** (`docs/queue-release-fixes-2026-12-18.md`), each merging into `claude/release-v0`:
+  WINDOW-SHARE-REVIEW (PR 573; its one slower leg decided a tie, `docs/queue/WINDOW-SHARE.md`), then SCROLL-REPORT, then
+  SCROLL-REPORT-REVIEW. `docs/queue-deploy-2026-12-18.md` is finished.
+* **Next:** those three done and the push's CI green, `main` forwarded at the owner's word and deployed again. The host's clone now
+  holds the `deploy.sh` that hands over, so `deploy/deploy.sh <commit>` is enough. SCROLL-REPORT asks users their yes again.
+* **Until SCROLL-REPORT is deployed** an automated visit with telemetry on is kept like a user's: send none to the demo.
+* **Waits for the owner:** PR 570 read (the reports' storage: a design, nothing built); the phone over cellular, with telemetry on;
+  whether the demo is shown to a group behind one address (16 sessions each; raising it needs a deploy setting, not queued).
+
 ## Resume 2026-12-18, 14:45 UTC (the deploy's fixes)
 
-**Start here for the next deploy; it replaces §Resume 2026-12-17 23:45 for that.** The demo is live at `91c73b8b4`; its state
+**The deploy it plans is done: §18:10 above.** The demo is live at `91c73b8b4`; its state
 is kept by the deploy session.
 * **Queued:** `docs/queue-deploy-2026-12-18.md`. The dropped port's fix is merged into `claude/release-v0` (PR 569,
   `262f2969b`); DEPLOY-OWN-SCRIPT and REPORTS-BY-CHOICE follow, each with its review.
