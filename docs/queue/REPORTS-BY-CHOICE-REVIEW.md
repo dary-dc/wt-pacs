@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-18 16:23 UTC
-heartbeat: 2026-12-18 16:31 UTC
+heartbeat: 2026-12-18 16:32 UTC
 by: A3w7api6
-outputs: claude/release-v0 f21afa5b1 (PR 572 merged)
+outputs: claude/release-v0 f21afa5b1 merge, 52b4bf95c line doc (PR 572)
 
 ## Plan
 
@@ -14,6 +14,7 @@ Blind review of `claude/reports-by-choice` (PR 572, 3 commits on `claude/release
 
 ## Resume
 
+2026-12-18 16:32 UTC: line doc 52b4bf95c pushed to claude/release-v0; waiting on CI for 52b4bf95c (gate.yml push run)
 2026-12-18 16:31 UTC: merge f21afa5b1 pushed to claude/release-v0; local gate stops at prerequisites (no WASM client build, as the build's); next: read CI gate.yml run on f21afa5b1, then findings, line doc, done
 2026-12-18 16:31 UTC: telemetry-check via series-check vs dev-server ok (10 ok), 2 more mutants caught (viewer box, list box); running gate --brief on merged tree f21afa5b1 (local claude/release-v0), then push merge, read CI
 2026-12-18 16:27 UTC: entrypoint_test, runner_test pass, 3 mutants caught; merged locally f21afa5b1 (not pushed); building pack-series/series-server for telemetry-check, then gate --brief on merged tree
