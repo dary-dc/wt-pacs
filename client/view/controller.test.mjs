@@ -145,7 +145,7 @@ test("the fill of a series over the window wants the window alone", () => {
   assert.deepEqual(rig({ frames: 4, budget: 4 }).c.want(), [0, 1, 2, 3]);
 });
 
-/** A series over its window: once two steps agree, the window runs ahead of the reader, each step asking the frame entering it, and every frame asked is kept on arrival. */
+/** A series over its window: once two steps agree, the window runs three ahead of the reader for each one behind, each step asking the frame entering it, and every frame asked is kept on arrival. */
 test("a step past the window asks only what the window keeps", async () => {
   const wants = [];
   const { c } = rig({ frames: 10, budget: 4, wants });
@@ -157,7 +157,7 @@ test("a step past the window asks only what the window keeps", async () => {
     c.show(s);
     if (wants.length > sent) deliver();
   }
-  assert.deepEqual(wants, ["0,1,2,3", "4,5", "6", "7", "8"]);
+  assert.deepEqual(wants, ["0,1,2,3", "4", "5", "6", "7"]);
 });
 
 /** A frame asked outside the window does not count toward the fill: its time waits for the window's frames, and progress counts those held. */
@@ -182,21 +182,48 @@ test("the fill of a series over the window ends with the window", () => {
 
 /**
  * The one order: the current frame, its group, then nearest first on each side; still, the two sides in turn, the later
- * first, a held group a frame nearer; moving, every group ahead before any behind. Mutants: no side term; ties to the earlier.
+ * first, a held group a frame nearer; moving, three ahead for each one behind, one behind from a window of three, a side
+ * that ends giving its share to the other, and the held groups first. Mutants: lab/view-dk/mutants.txt.
  */
-test("one order: nearest first on each side, the reader's side first while moving", () => {
+test("one order: nearest first on each side, three ahead for each one behind while moving", () => {
   const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
   assert.deepEqual(wantOrder(20, 50, 1).slice(0, 5), [20, 21, 19, 22, 18]);
-  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(0, 5), [20, 21, 22, 23, 24]);
-  assert.deepEqual(wantOrder(20, 50, 1, -1).slice(0, 4), [20, 19, 18, 17]);
-  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(30), [19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(0, 15), [20, 21, 19, 22, 23, 24, 18, 25, 26, 27, 17, 28, 29, 30, 16]);
+  assert.deepEqual(wantOrder(20, 50, 1, -1).slice(0, 7), [20, 19, 21, 18, 17, 16, 22]);
+  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(-6), [5, 4, 3, 2, 1, 0], "the side ahead ends first: its share goes behind");
+  assert.deepEqual(wantOrder(2, 50, 1, 1).slice(0, 8), [2, 3, 1, 4, 5, 6, 0, 7], "the side behind ends: its share goes ahead");
+  assert.deepEqual(wantOrder(0, 50, 1, -1).slice(0, 4), [0, 1, 2, 3], "at the first frame, all of it the other way");
+  assert.deepEqual(wantOrder(49, 50, 1, 1).slice(0, 4), [49, 48, 47, 46], "at the last frame, all of it the other way");
   assert.deepEqual(wantOrder(20, 50, 8).slice(0, 3), [20, 16, 17]);
   assert.equal(groupsOf(wantOrder(20, 50, 8)), "2,3,1,4,0,5,6");
-  assert.equal(groupsOf(wantOrder(20, 50, 8, 1)), "2,3,4,5,6,1,0");
-  assert.equal(groupsOf(wantOrder(20, 50, 8, -1)), "2,1,0,3,4,5,6");
+  assert.equal(groupsOf(wantOrder(20, 50, 8, 1)), "2,3,1,4,5,6,0");
+  assert.equal(groupsOf(wantOrder(20, 50, 8, -1)), "2,1,3,0,4,5,6");
+  assert.equal(groupsOf(wantOrder(49, 50, 8, 1)), "6,5,4,3,2,1,0");
   assert.equal(groupsOf(wantOrder(15, 50, 8, 0, new Set([1, 2, 3]))), "1,2,3,0,4,5,6", "a held group a frame nearer");
+  assert.equal(groupsOf(wantOrder(16, 50, 8, 1, new Set([1, 2]))), "2,1,3,4,5,6,0", "moving, the held groups first");
   assert.equal([...new Set(wantOrder(4, 12, 3).map((i) => Math.floor(i / 3)))].join(), "1,2,0,3", "at equal distance, the later group");
-  for (const [c, g, t] of [[0, 1, 0], [49, 8, 1], [33, 8, -1]]) assert.deepEqual([...wantOrder(c, 50, g, t)].sort((a, b) => a - b), [...Array(50).keys()]);
+  for (const [c, g, t] of [[0, 1, 0], [49, 8, 1], [33, 8, -1], [20, 1, 1], [7, 8, -1]]) assert.deepEqual([...wantOrder(c, 50, g, t)].sort((a, b) => a - b), [...Array(50).keys()]);
+});
+
+/**
+ * The share is kept: two steps agreeing set the direction, a stop and a one-step turn keep the window where it is, and
+ * two steps the other way turn it, a quarter behind. Mutant: a one-step turn clears the direction.
+ */
+test("a stop and a one-step turn keep the window, two steps the other way turn it", () => {
+  const { c } = rig({ frames: 50, budget: 15 });
+  const window = () => [...c.want()].sort((a, b) => a - b).join();
+  const span = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k).join();
+  for (const i of [10, 11, 12]) c.show(i);
+  assert.equal(window(), span(8, 22), "ten ahead, four behind");
+  c.show(12);
+  assert.equal(window(), span(8, 22), "after a stop");
+  c.show(11);
+  assert.equal(window(), span(8, 22), "after a step back");
+  c.show(12);
+  assert.equal(window(), span(8, 22), "after the rock");
+  c.show(11);
+  c.show(10);
+  assert.equal(window(), span(0, 14), "turned: ten ahead the other way, four behind");
 });
 
 /** The decoded part: d frames; in groups, past one frame, whole groups, as many as d fill and at least two. Mutant: no floor of two groups. */
@@ -905,7 +932,7 @@ test("every held slice exact stays within the memory window", async () => {
   }
   const exactHeld = () => [...r.c.store.keys()].filter((i) => new Uint16Array(r.c.store.get(i).info.pixels)[0] === 9);
   assert.equal([...r.c.store.keys()].length, 4);
-  assert.deepEqual(exactHeld().sort(), [3]);
+  assert.deepEqual(exactHeld().sort(), [2, 3]);
   for (const i of [4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]) {
     await r.step(i);
     assert.ok([...r.c.store.keys()].length <= 4, `${[...r.c.store.keys()]} at ${i}`);
@@ -1009,7 +1036,7 @@ test("keep-ahead sends the series with its decode count, and the store holds the
   c.show(6);
   assert.deepEqual(sent.at(-1), [12, 3]);
   for (const i of [5, 6, 7, 8]) c.take(frame(i));
-  assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [6, 7, 8]);
+  assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [5, 6, 7]);
   c.show(7);
   assert.deepEqual(sent.at(-1), [9, 1]);
 });

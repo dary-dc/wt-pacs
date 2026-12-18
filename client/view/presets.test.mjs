@@ -45,8 +45,9 @@ test("the presets in order of data used", () => {
 
 /**
  * One order, every preset a cut of it: at each step of the scripted session (lab/view-dk/trace.mjs) the want the store is
- * sent is wantOrder's from the frame shown, the reader's direction (two steps agreeing) and the groups last decoded; its
- * first decodedCount frames are decoded, and the rest is sent only where a keep part runs. Mutants: lab/view-dk/mutants.txt.
+ * sent is wantOrder's from the frame shown, the reader's direction (two steps agreeing, kept until two agree the other
+ * way) and, after a step against the one before, the groups last decoded; its first decodedCount frames are decoded, and
+ * the rest is sent only where a keep part runs. Mutants: lab/view-dk/mutants.txt.
  */
 test("every preset cuts the one order", async () => {
   for (const [name, preset] of Object.entries(PRESETS)) {
@@ -58,17 +59,17 @@ test("every preset cuts the one order", async () => {
       const log = await trace({ make, opening: (n, w, g) => openingWant(n, preset, w, g) }, s);
       const first = wantOrder(0, s.n, s.g);
       assert.equal(log[0], `open ${preset.keepMs > 0 ? "none" : first.slice(0, cut(first)).join()}`, at);
-      let [current, last, toward, held] = [0, 0, 0, new Set()];
+      let [current, last, toward, turned, held] = [0, 0, 0, true, new Set()];
       for (const line of log.slice(1)) {
         const [kind, rest] = [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)];
         if (kind === "show") {
           const sign = Math.sign(Number(rest) - current);
-          if (sign) [toward, last] = [sign === last ? sign : 0, sign];
+          if (sign) [turned, toward, last] = [sign !== last, sign === last ? sign : toward, sign];
           current = Number(rest);
         }
         if (kind !== "want") continue;
         const [sent, d] = rest.split(" | ");
-        const order = wantOrder(current, s.n, s.g, toward, held);
+        const order = wantOrder(current, s.n, s.g, toward, turned ? held : new Set());
         assert.equal(Number(d), cut(order), `${at} at ${current}: decoded`);
         assert.equal(sent, (keeps ? order : order.slice(0, cut(order))).join(), `${at} at ${current}`);
         held = new Set(order.slice(0, cut(order)).map((i) => Math.floor(i / s.g)));
