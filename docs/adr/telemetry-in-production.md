@@ -383,7 +383,7 @@ container (4 cores, no GPU), headless Chromium of Playwright 1.63.0, SwiftShader
 the median wait 9.5 ms on the parent and 9.1 ms here, the median per-round difference −0.08 ms [−0.63, +0.65]; on, 8.8 and 9.5 ms,
 +0.68 ms [−0.10, +1.10] (95 % bootstrap); no step left in the medians of either. **A tie by the rule, off and on**, at this host's
 resolution; on, the interval reaches +1.1 ms, so a cost under about 1 ms a step with telemetry on is not ruled out here. A wait of
-about 9 ms is mostly the view worker's paint under SwiftShader, every frame already held: a scroll that outruns the fill is not timed.
+about 9 ms is mostly the view worker's paint under SwiftShader on small frames the fill likely held already (not checked per step): a scroll that outruns the fill is not timed.
 
 **What a send at a hide does not cover** (sources: Chrome for Developers, *Page Lifecycle API*, read 2026-12-06; quoted as fetched).
 It names `visibilitychange` as firing when a user "switches apps on mobile operating systems", calls *hidden* "the last state change that's
