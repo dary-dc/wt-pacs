@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, offered, reportOf, send, shownAt } from "./telemetry.js";
+import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, offered, reportOf, send, shownAt, stepsOf } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
 };
 
 /** The address turns telemetry on by `telemetry=1` alone: any other value, or none, leaves it to the user's choice. */
@@ -24,6 +24,53 @@ test("the choice is off until made, kept, and unchosen where storage throws", ()
   const broken = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
   assert.doesNotThrow(() => choose(true, broken));
   assert.equal(choice(broken), null);
+});
+
+/** A choice made under the words that did not name the steps: its no stands, its yes is asked again. */
+test("a yes kept from the words without the steps is asked again, a no stands", () => {
+  const yes = storage();
+  yes.setItem("wt-pacs.telemetry", "send");
+  assert.equal(choice(yes), null);
+  choose(true, yes);
+  assert.equal(choice(yes), true);
+  const no = storage();
+  no.setItem("wt-pacs.telemetry", "keep");
+  assert.equal(choice(no), false);
+});
+
+/** Automated where WebDriver drives the browser, whatever the device says; the team on a device marked once by `?team=1` until `?team=0`; else a user. */
+test("a visit is from a user, the team or an automated run", () => {
+  const q = (s) => new URLSearchParams(s);
+  const s = storage();
+  assert.equal(fromOf(q(""), { webdriver: false }, s), "user");
+  assert.equal(fromOf(q("team=1"), { webdriver: false }, s), "team");
+  assert.equal(fromOf(q("series=x"), {}, s), "team");
+  assert.equal(fromOf(q(""), { webdriver: true }, s), "automated");
+  assert.equal(fromOf(q("team=0"), { webdriver: false }, s), "user");
+  assert.equal(fromOf(q(""), { webdriver: false }, s), "user");
+  const broken = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); }, removeItem() {} };
+  assert.deepEqual([fromOf(q("team=1"), {}, broken), fromOf(q(""), {}, broken)], ["team", "user"]);
+});
+
+/**
+ * A scripted scroll with known steps, a turn and a stop: each step its ms from the opening, its frame and its wait until a picture of it
+ * was painted; a step the reader left before its picture keeps null, a paint from before the step or of another frame ends no wait.
+ */
+test("the steps record when, which frame and the wait for its picture", () => {
+  const steps = stepsOf(1000);
+  steps.step(1100.4, 5);
+  steps.painted(1090, 5);
+  steps.painted(1112.6, 4);
+  steps.painted(1112.4, 5);
+  steps.painted(1150, 5);
+  steps.step(1130, 6);
+  steps.step(1160, 7);
+  steps.painted(1175, 7);
+  steps.step(1200, 6);
+  steps.painted(1300, 6);
+  steps.step(4000, 6);
+  assert.deepEqual(steps.list, [[100, 5, 12], [130, 6, null], [160, 7, 15], [200, 6, 100], [3000, 6, null]]);
+  assert.equal(steps.past, 0);
 });
 
 /** Only a 204 offers the choice: a host without the receiver answers 404, a failed fetch offers nothing. */
@@ -70,7 +117,7 @@ const page = {
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
 };
 const telemetry = {
-  at: 1500, have: 300, total: 515, decodedAhead: 12, cached: { ahead: 40, decoded: 260, waitingPeak: 3 }, fromCache: 0,
+  at: 1500, have: 300, total: 515, decodedAhead: 12, decodedBehind: 3, cached: { ahead: 40, decoded: 260, waitingPeak: 3 }, fromCache: 0,
   wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
 };
 
@@ -79,20 +126,27 @@ const telemetry = {
  * the page's clock, null where not reached; errors counted by code.
  */
 test("the report holds the ADR's fields and no other", () => {
-  const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page, telemetry, device: { engine: "chromium" } });
+  const steps = stepsOf(1000);
+  steps.step(1200, 1);
+  steps.painted(1230, 1);
+  const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps });
   assert.deepEqual(r, {
-    schema: 3, visit: "v", sent: 1, by: "address", openMs: 3000,
+    schema: 4, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
     losslessPresses: 2,
     errors: { frame: 2, connect: 1 },
-    view: { at: 500, held: 300, window: 515, decodedAhead: 12, cached: 300, cachedAhead: 40, fromCache: 0, downloadMs: 21.5,
-      decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, rttMs: 31, packetsLost: 2, packetsSent: 9000 },
+    view: { at: 500, held: 300, window: 515, decodedAhead: 12, decodedBehind: 3, cached: 300, cachedAhead: 40, fromCache: 0, cacheQueuePeak: 3,
+      downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, rttMs: 31,
+      packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },
+    steps: [[200, 1, 30]],
+    stepsLeftOut: 0,
   });
+  assert.equal(Object.keys(r)[1], "from", "the receiver reads `from` right after the schema");
   const early = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: null, device: null });
-  assert.deepEqual([early.view, early.allViewableMs, early.allExactMs], [null, null, null]);
+  assert.deepEqual([early.view, early.allViewableMs, early.allExactMs, early.steps, early.stepsLeftOut], [null, null, null, [], 0]);
   assert.doesNotMatch(JSON.stringify(r), /host\.example|https?:/);
 });
 
@@ -110,7 +164,24 @@ test("the first picture and the first exact picture are stamped apart", () => {
 /** A browser that keeps no link counters reports them null, not zero. */
 test("link counters a browser does not keep are null", () => {
   const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: { ...telemetry, link: null, arrivals: undefined }, device: null });
-  assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes], [null, null, null, null]);
+  assert.deepEqual([r.view.rttMs, r.view.packetsLost, r.view.packetsSent, r.view.bytes, r.view.linkFrames], [null, null, null, null, null]);
+});
+
+/** The longest visit stays within MOST_BYTES: steps are kept from the first until the next would not fit, and the rest counted as left out. */
+test("a report holds at most MOST_BYTES, saying how many steps it left out", () => {
+  const steps = stepsOf(0);
+  for (let k = 0; k < 10_000; k++) {
+    steps.step(36_000_000 + k * 1000, 9000 + (k % 999));
+    steps.painted(36_000_000 + k * 1000 + 99_999, 9000 + (k % 999));
+  }
+  assert.equal(steps.list.length + steps.past, 10_000);
+  const r = reportOf({ visit: crypto.randomUUID(), openedAt: 0, at: 99_000_000, sent: 99, page: { ...page, from: "user" }, telemetry, device: { engine: "chromium" }, steps });
+  const bytes = new TextEncoder().encode(JSON.stringify(r)).length;
+  assert.ok(bytes <= MOST_BYTES && bytes > MOST_BYTES - 32, `${bytes} bytes`);
+  assert.equal(r.steps.length + r.stepsLeftOut, 10_000);
+  assert.deepEqual(r.steps[0], [36_000_000, 9000, 99_999]);
+  const few = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry, device: null, steps: { list: [[1, 2, 3]], past: 0 } });
+  assert.deepEqual([few.steps, few.stepsLeftOut], [[[1, 2, 3]], 0]);
 });
 
 /** One beacon to the endpoint, a JSON string body, which the browser sends as text/plain: no preflight. */

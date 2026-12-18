@@ -78,7 +78,7 @@ class DevServer(unittest.TestCase):
 
     def test_visit_reports_offered_and_kept_only_when_asked(self):
         """Without --visit-reports the endpoint is 404 both ways; with it a GET offers, and a report from no Origin or the page's own is one
-        more line `{at, report}`; over 16 KiB, another site's Origin, a control byte or a body that is not a report is not kept."""
+        more line `{at, report}`, 16 KiB the widest; over 16 KiB, another site's Origin, a control byte or a body that is not a report is not kept."""
         self.assertEqual(self.get("/visit-report")[0], 404)
         self.assertEqual(self.post("/visit-report", b"{}"), 404)
         kept = Path(self.tmp.name) / "visits.log"
@@ -94,8 +94,11 @@ class DevServer(unittest.TestCase):
             self.assertEqual(self.post("/visit-report", b"{}"), 204)
             self.assertEqual(self.post("/elsewhere", report), 404)
             self.assertEqual(self.post("/visit-report", b'{"schema":4}'), 204)
+            widest = b'{"schema":4,"a":"' + b"x" * (16 * 1024 - 19) + b'"}'
+            self.assertEqual(self.post("/visit-report", widest), 204)
             lines = kept.read_text().splitlines()
-            self.assertEqual(len(lines), 1)
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(dev_server.json.loads(lines[1])["report"], widest.decode())
             line = dev_server.json.loads(lines[0])
             self.assertEqual(list(line), ["at", "report"])
             self.assertEqual(line["report"], report.decode())
