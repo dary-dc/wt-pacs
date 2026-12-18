@@ -59,6 +59,20 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-18, 14:45 UTC (the deploy's fixes)
+
+**Start here for the next deploy; it replaces §Resume 2026-12-17 23:45 for that.** The demo is live at `91c73b8b4`; its private
+half is the deploy's status file in the owner's private notes.
+* **Queued:** `docs/queue-deploy-2026-12-18.md`. The dropped port's fix is merged into `claude/release-v0` (PR 569,
+  `262f2969b`); DEPLOY-OWN-SCRIPT and REPORTS-BY-CHOICE follow, each with its review.
+* **Decided by the owner (12-18):** a user's yes is the only switch the client's telemetry has, and a deployment that wants
+  none shows no option; it reaches the demo through the release, with no change by hand on the host. No report is trimmed;
+  where they are copied to is designed apart (the release session).
+* **The next deploy:** `main`, at the owner's word, fast-forwarded to the release tip (only its pushes build images). It must
+  carry REPORTS-BY-CHOICE, or the demo goes on losing reports. Run the new commit's own `deploy/deploy.sh`, as
+  `deploy/README.md` says: the one in the host's clone predates PR 569 and would roll a good deploy back.
+* **Waits for the owner:** the phone check over cellular; whether the demo is shown to a group behind one address (16 sessions each).
+
 ## Resume 2026-12-18, 13:45 UTC (release fixes, then the port, then the next release)
 
 **Start here for the release's fixes.** `docs/queue-release-fixes-2026-12-18.md` is queued (four fixes, each with its review).
