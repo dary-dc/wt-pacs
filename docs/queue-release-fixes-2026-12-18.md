@@ -94,6 +94,12 @@ the noise rule (`docs/client/evidence/measurement-noise-floor.md`) ends the row 
 *Docs:* a dated section in `docs/client/evidence/ask-model.md` with the limits (one tomosynthesis dataset, one emulated link,
 software decode, no reader data); `asking-policy.md`, `design.md` and the glossary's *want order* in step.
 
+*For WINDOW-SHARE-REVIEW (added 12-18 18:10):* the one leg past the rule is decided a tie (`docs/queue/WINDOW-SHARE.md`
+§Decision on the blocked leg): that number alone is no blocker; say so if your own reading of the raw rows disagrees. Add
+the decision to `ask-model.md` §15 in the merge. *Known conflict* with the release's tip (a test merge at `52b4bf95c`):
+`docs/lines/release.md` alone; keep both sides, under its 12 288 bytes. `main` and the demo are at `52b4bf95c`; this merge
+moves neither. *Read for, beyond the brief:* the held-groups-first rule after a one-step turn, which the builder added.
+
 ### SCROLL-REPORT
 
 *Decided (the owner, 12-18):* the report carries all the data likely to be useful later, not a few sums, and every user's report is

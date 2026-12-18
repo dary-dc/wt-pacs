@@ -1,4 +1,4 @@
-state: blocked
+state: done
 started: 2026-12-18 14:42 UTC
 heartbeat: 2026-12-18 17:07 UTC
 by: G9iHpVge
@@ -35,9 +35,21 @@ brief's share alone refetched a group each step of a rock over a boundary at two
 2026-12-18 14:52 UTC: 76d3df34c on claude/window-share: wantOrder share (AHEAD_PER_BEHIND 3), direction kept, held groups first after a turn; unit tests pass. Next: mutants, then the timed rule in the status file, then jump.mjs cells (fixtures at /home/user/demo-series, parent tree /home/user/parent).
 2026-12-18 14:42 UTC: claimed. Next: the brief.
 
+## Decision on the blocked leg (2026-12-18 18:10 UTC, the deploy session, at the owner's word to analyse it and let the work go on)
+
+**A tie; the row is done and WINDOW-SHARE-REVIEW may take it.** The rule is not changed: it stopped the row, and this says why
+the number is not the build's. Re-read from `rows/share.jsonl` and re-run in node 22, apart from the builder's session:
+* *Same wants (derived, re-run):* on that leg (G 8, 24 steps from frame 0) the release `262f2969b` and this build send the same
+  24 want lists, byte for byte. The script can tell them apart: at G 1 the lists differ from the second step.
+* *The number (measured):* medians P 1812, A/A 1894, B 1998 ms. Against P and A/A together, the same code, B is x1.062
+  (permutation test, two-sided, p = 0.15); against P alone x1.103 (p = 0.016, uncorrected, one leg past the rule of 36 read).
+* *The same 24 steps inside F40 (measured):* P 1938, A/A 1878, B 1850 ms, the other way.
+Limits: one DBT volume, one emulated link, software decode, ten visits an arm. Same wants say nothing of the cost of computing
+the order, which was not timed alone.
+
 ## Result
 
-Blocked by its own rule, for the owner. Built on claude/window-share (1f31db5b9), draft PR 573 into claude/release-v0. `wantOrder` now keeps three groups ahead for each one behind once two steps agree. The direction holds through a stop and a one-step turn. After a turn the held groups go first, so a rock over a group boundary fetches nothing twice; that rule was added beyond the brief, and its reason is in the Timing rule above. Unit tests pass, the trace is re-recorded, and 7 mutants were all caught.
+Blocked by its own rule, for the owner (since decided: the section above). Built on claude/window-share (1f31db5b9), draft PR 573 into claude/release-v0. `wantOrder` now keeps three groups ahead for each one behind once two steps agree. The direction holds through a stop and a one-step turn. After a turn the held groups go first, so a rock over a group boundary fetches nothing twice; that rule was added beyond the brief, and its reason is in the Timing rule above. Unit tests pass, the trace is re-recorded, and 7 mutants were all caught.
 Timed (measured): 10 interleaved rounds, 300 visits, none void. Arms: the release at 262f2969b, A/A, this build. dbts_b1 at G 1 and G 8, LTE relay, W 15, five path cells (ask-model.md §15; rows in lab/window-share/rows/share.jsonl).
 G 1: a tie or better on every leg. Up to 8 % less wait going back over the frames kept behind (STOP back leg 2149 -> 1971 ms), and 10-15 % fewer bytes on the leg and stop cells. First picture within 2 % everywhere.
 Past the rule: G 8 STOP forward leg, 1812 -> 1999 ms (x1.103 against a limit of 1.100; A/A x1.045). Derived: both builds send identical wants on that leg (same-wants.mjs). The same 24 steps inside F40 went the other way (1938 -> 1850 ms).
