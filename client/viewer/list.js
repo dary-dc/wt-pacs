@@ -1,6 +1,7 @@
 /** `/` on a host of several series: one row a study, a link for each way the host opens it. client/README.md §The viewer, *Several series* */
 import { dialFields } from "./dial-link.js";
 import { checkPair, deliveryOf, pairOf } from "./pair.js";
+import { choosePreset, chosen, DEFAULT_PRESET, PRESETS } from "../view/presets.js";
 import { withExtras } from "./screen.js";
 
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
@@ -90,6 +91,12 @@ export function dialPort({ wt_url, cert_sha256, client = "ts" }, hostname = loca
   return !cert_sha256 && client === "ts" && u?.protocol === "https:" && u.hostname === hostname ? Number(u.port || 443) : undefined;
 }
 
+/** The *Data usage* setting's choices in order of data used, the one this browser keeps chosen, else the default. */
+export function usageChoices(storage = globalThis.localStorage) {
+  const kept = chosen(storage) ?? DEFAULT_PRESET;
+  return Object.entries(PRESETS).map(([name, { says }]) => ({ name, says, on: name === kept }));
+}
+
 const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createElement("a"), { href: withExtras(href, q), textContent: text }) : text);
 
 const body = globalThis.document?.getElementById("series");
@@ -109,7 +116,13 @@ if (body) {
     const q = new URLSearchParams(location.search);
     const extras = document.getElementById("extras");
     for (const box of extras.elements) box.checked = q.get(box.name) === "1";
-    extras.onchange = () => {
+    document.getElementById("usage").append(...usageChoices().map(({ name, says, on }) => {
+      const label = document.createElement("label");
+      label.append(Object.assign(document.createElement("input"), { type: "radio", name: "usage", value: name, checked: on }), says);
+      return label;
+    }));
+    extras.onchange = ({ target }) => {
+      if (target.name === "usage") return choosePreset(target.value);
       const chosen = new URLSearchParams(new FormData(extras));
       history.replaceState(null, "", withExtras("/", chosen));
       draw(chosen);

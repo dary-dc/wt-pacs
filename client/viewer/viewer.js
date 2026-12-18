@@ -2,7 +2,7 @@
 import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
 import { FIT, memoryWindow, openingWant } from "/client/view/controller.js";
-import { choosePreset, PRESETS, presetOf } from "/client/view/presets.js";
+import { presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
@@ -112,7 +112,6 @@ panelsOn();
 if (preset.decode === 1) show(0);
 
 // The reader's controls.
-dataUsageOn();
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;
   view.exact();
@@ -445,17 +444,6 @@ function status() {
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : preset.decode === 1 ? "on demand" : "filling",
     ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
-}
-/** The *Data usage* setting: a choice kept by this browser, which reopens the page under it, the link's own preset dropped. */
-function dataUsageOn() {
-  const select = document.querySelector("#usage select");
-  select.append(...Object.entries(PRESETS).map(([name, { says }]) => new Option(says, name, false, name === preset.name)));
-  select.onchange = () => {
-    choosePreset(select.value);
-    const url = new URL(location.href);
-    for (const k of ["preset", "fill", "window"]) url.searchParams.delete(k);
-    location.assign(url);
-  };
 }
 function size() {
   return { width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 };

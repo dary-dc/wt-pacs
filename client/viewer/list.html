@@ -12,6 +12,7 @@
   #extras { margin: 0 0 1em; color: #999; }
   #extras label { display: inline-block; margin: 0 1em 4px 0; padding: 8px 0; color: #ddd; }
   #credit { margin: 1.5em 0 0; color: #999; font-size: 13px; }
+  #usage label { display: block; margin: 0; padding: 6px 0; }
   #extras input { width: 1.2em; height: 1.2em; margin: 0 0.4em 0 0; vertical-align: -0.2em; }
   @media (max-width: 40em) {
     body { margin: 0.75em; }
@@ -31,7 +32,8 @@
 <form id="extras" autocomplete="off" hidden>Show over the picture:<br>
 <label><input type="checkbox" name="strip" value="1">what is loaded</label>
 <label><input type="checkbox" name="telemetry" value="1">telemetry: live numbers, sent to this server</label>
-<label><input type="checkbox" name="overlay" value="1">about the slice</label></form>
+<label><input type="checkbox" name="overlay" value="1">about the slice</label><br>
+Data usage, what this device fetches ahead of you, chosen before a series opens:<span id="usage"></span></form>
 <table><tbody id="series"><tr><td>loading…</td></tr></tbody></table>
 <p id="credit">The demo's images are public research collections under CC BY 4.0, re-encoded here:
 <a href="https://github.com/dary-dc/wt-pacs/blob/claude/release-v0/docs/studies.md#the-demos-series">their creators, citations and changes</a>.</p>

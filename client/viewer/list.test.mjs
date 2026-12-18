@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { codeOf, rowsOf, dialPort } from "./list.js";
+import { codeOf, rowsOf, dialPort, usageChoices } from "./list.js";
+import { choosePreset, PRESETS } from "../view/presets.js";
 
 const exact = { modality: "MG", frameCount: 50, width: 2560, height: 3328, bitsStored: 10, signed: false, sourceFingerprint: "0123456789abcdef",
   digests: { algorithm: "xxh3-64", frames: Array(50).fill("fedcba9876543210") } };
@@ -122,5 +123,15 @@ assert.equal(dialPort({ wt_url: "not a url" }, "h.example"), undefined);
 /** A transport naming any client but the TypeScript one gives no port: a dialling page loads that client before the file lands (viewer/head.js). */
 assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "", client: "ts" }, "h.example"), 4433);
 for (const client of ["wasm", "ws", ""]) assert.equal(dialPort({ wt_url: "https://h.example:4433/id/6231", cert_sha256: "", client }, "h.example"), undefined, client);
+
+/** The *Data usage* setting lists the four presets with their lines, the kept choice chosen, nearby where none is kept or the browser keeps none. */
+const store = (kept = {}) => ({ getItem: (k) => kept[k] ?? null, setItem: (k, v) => (kept[k] = v) });
+const on = (choices) => choices.filter((c) => c.on).map((c) => c.name);
+assert.deepEqual(usageChoices(store()).map((c) => [c.name, c.says]), Object.entries(PRESETS).map(([name, { says }]) => [name, says]));
+assert.deepEqual(on(usageChoices(store())), ["nearby"]);
+const kept = store();
+choosePreset("on-demand", kept);
+assert.deepEqual(on(usageChoices(kept)), ["on-demand"]);
+assert.deepEqual(on(usageChoices({ getItem: () => { throw new Error("no storage"); } })), ["nearby"]);
 
 console.log("list: ok");
