@@ -233,7 +233,7 @@ the reverse would need a migration of every deployment.
 | --- | --- |
 | p for a deployment that turns it on | 0.01, set per deployment |
 | are failures sent from unsampled sessions | yes, when the rate field is present at all |
-| retention of `visits.log` | the operator's; no rotation built (*corrected 2026-12-03*: was "30 days, rotated daily") |
+| retention of `visits.log` | the operator's; no rotation built (*corrected 2026-12-03*: was "30 days, rotated daily"; *2026-12-18*: every user's report kept, §9 proposes how) |
 | honour Global Privacy Control | yes, nothing sent |
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
@@ -367,3 +367,159 @@ for, and the kill while visible is the one end the hide misses.
 Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a phone's screen lock) on each engine; a phone; the
 receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,
 with its own fixtures).
+
+## 9 · Keeping every report: storage, the copy off the host, reading, feedback (proposed 2026-12-18, nothing built)
+
+**Decided (the owner, 2026-12-18):** every report a user sends is kept and used to improve the product; losing a host must not
+lose them; automated visits are not kept, and the team's visits are marked (the marking is the report's, a later row). Nothing in
+this section is built: the owner reads it first. Marks as above: **(S)** a source, quoted, with its page's date; **(R)** read in
+this repository; **(I)** inference or derived arithmetic, unmeasured.
+
+**What contradicts the decision today (R).** `deploy/README.md` §Visit reports gives the operator a cron line that keeps the newest
+10 000 lines once a day: past that it drops users' reports. And the receiver's host-wide limit, 6 lines a minute with a burst of
+30, refuses (429) whatever comes past it, a user's report included; a visit sends one line per hide and one at the fill (§8), so at
+two or three lines a visit about two or three visits leaving a minute fill it (I). Both are named in *Open* below.
+
+```text
+ page ─ beacon ─▶ nginx /visit-report ─ kept? ─▶ visits.log (today's file, append-only)  ── the record
+                                                     │ at midnight: renamed visits-<date>.log, nginx reopens; closed, never written again
+                                                     │ every 15 min: copied off the host (closed files once, today's file's new bytes)
+                                                     ▼
+                                       off-host copy (the operator's: another machine or a bucket)  ── the record's copy
+                                                     │ a script, any time, from either side
+                                                     ▼
+                                       reports.db (SQLite, one row a visit)  ── built to be read, thrown away and built again
+```
+
+### 9.1 The record
+
+**Options, simplest first.** (a) Today's append-only file of JSON lines stays the record; a SQLite file is built from it to read.
+(b) A receiver process writes SQLite, and the database is the record.
+
+* (b) needs a new process behind nginx (§4 (b)), and a database as the record has a schema: a report field added later (§8's table
+  changes with each schema) either waits on a migration or is lost (I). SQLite takes one writer at a time — *"SQLite supports an
+  unlimited number of simultaneous readers, but it will only allow one writer at any instant in time"* (S, sqlite.org/whentouse.html,
+  updated 2025-05-31) — which at 6 lines a minute is no constraint (I); it does not rule (b) out, the migration does.
+* (a) changes nothing on the write path. SQLite reads JSON as it comes: *"The JSON functions and operators are built into SQLite by
+  default, as of SQLite version 3.38.0 (2022-02-22)"* (S, sqlite.org/json1.html, updated 2026-11-18), and the page names this use:
+  *"Raw data can be imported from CSV files, then that data can be sliced and diced to generate a myriad of summary reports"* (S,
+  whentouse.html). A database built from the lines can always be built again, under any later schema (I).
+
+**Recommendation: (a).** The lines are the record; `reports.db` is a reading copy. **Decides it:** whether the reading copy is ever
+needed before a full rebuild finishes; at about 1 KB a line a year of the host's worst case is about 26 GB (derived: 71 MB × 365),
+and real reports far less, so a rebuild is minutes, not hours (I, not measured).
+
+### 9.2 The copy off the host, and what a dead host loses
+
+**Options, simplest first, each with what it needs on a small host and what it loses.**
+
+| option | needs on the host | lost when the host dies | rules it out |
+| --- | --- | --- | --- |
+| (a) a file copied on a schedule | a timer (cron) and a copy tool with a key to the other side; no daemon | the lines since the last copy: at a 15-minute copy and the host's limit, at most 90 lines (I) | nothing |
+| (b) SQLite streamed to a replica (Litestream) | SQLite as the record (9.1 (b)) and one more process, a bucket or SFTP server off the host | about a second: *"Frequency in which frames are pushed to the replica. Defaults to `1s`"* (S, litestream.io/reference/config, undated, read 2026-12-18) | the record would be SQLite, which 9.1 rejects |
+| (c) a replicated SQLite (rqlite) | three hosts: *"With a 3-node cluster, it can tolerate the failure of a single node, including the Leader"* (S, rqlite.io general guidelines, modified 2026-11-23) | none acknowledged by a quorum (I) | three hosts the operator must run, for 6 lines a minute; not the only option, so allowed, but not proposed |
+
+Litestream's model, for the record: *"It runs as a separate background process and continuously copies write-ahead log pages from
+disk to a replica"* (S, litestream.io/how-it-works, undated, read 2026-12-18); *"The `restore` command recovers a database from a
+replica"* (S, litestream.io/reference/restore). It is the right tool if the record ever becomes SQLite.
+
+**How (a) is copied without tearing a file (I).** One file a day: at midnight the day's file is renamed `visits-<date>.log` and nginx
+is told to reopen its log — the nginx log page names that moment: data is written *"when a worker process is re-opening log files or
+is shutting down"* (S, nginx.org ngx_http_log_module; nginx writes unbuffered here, no `buffer=` is set (R)). A closed day file never
+changes, so it is copied once and checked by its digest. Today's file only grows, which is the case rsync's append mode is for:
+*"This special copy mode is only applicable to update files that are known to be growing larger"*, and it *"can be dangerous if you
+aren't 100% sure that all the files in the transfer are shared, growing files"* (S, rsync(1), download.samba.org) — so it is used on
+today's file alone, and with `--append-verify`, which checks the whole file. A copy of a SQLite file is not this simple: *"The backup
+copy then might contain some old and some new content, and thus be corrupt"* (S, sqlite.org/howtocorrupt.html, updated
+2026-04-13); `reports.db` is never copied, it is built again (9.1).
+
+**Recommendation: (a)** every 15 minutes, to a place the operator owns off the host (a second machine over SSH, or a bucket). The
+interval is the operator's: it is the loss bound. **Decides it:** whether losing at most 15 minutes of reports when a host dies is
+acceptable; if not, (b) with the record moved to SQLite, accepting 9.1's migration cost.
+
+### 9.3 Growth: what bounds the disk without losing a user's report
+
+Nothing is trimmed and anyone can post, so the bound is on what is admitted, not on what is kept (I).
+
+* **Today's admission (R, §4):** at most 4 KiB a body, a known schema prefix, no control byte, 2 a minute an address, 6 a minute in
+  all. Worst case 71 MB a day, about 26 GB a year (derived); real reports at the limit about 8 MB a day, about 3 GB a year (derived).
+* **Automated visits not kept (proposed):** the report's first fields are written in a fixed order (`reportOf`,
+  `client/viewer/telemetry.js`: `schema`, `visit`, `sent`, `by`) (R), so the receiver's keep test can require `"by":"user"` as well
+  as the schema prefix: one pattern in the existing map, and a `?telemetry=1` visit is answered 204 and not kept (I). A poster can
+  still write `"by":"user"`; this drops our automation, not an attacker.
+* **Closed day files compressed** after they are copied, on both sides (I: JSON lines of repeated keys compress well; not measured).
+* **The disk watched, not trimmed:** when the reports' volume passes a threshold the operator sets, the receiver answers the offer
+  404 (the page then asks nobody and sends nothing, §8) instead of filling the disk the PACS shares (I).
+* **What the limit costs:** a flood at the host's rate takes every admitted slot, and a user's report sent then is refused (429) and
+  lost: the limit protects the disk at the price of real reports under attack (I). A token the page carries from the server raises the
+  bar only for blind posters, not for one who loads the page; not proposed.
+
+**Recommendation:** keep the admission limits; drop automated visits at the keep test; compress closed files; watch the disk and
+close the offer before it fills; remove the README's 10 000-line cron. **Decides it:** the host-wide rate against real traffic
+(Open below). The 429s are counted nowhere today: the location logs only kept lines (`if=$visit_kept`, R); counting them needs a
+second `access_log` there with the status and time and no address (I).
+
+### 9.4 Reading it
+
+**The questions first** (from §8's table and the owner's 12-18 decision): how long readers wait for the first picture, the first exact
+frame and the fill, by device (`device.engine`, `.mobile`, `.renderer`) and by link (`view.rttMs`, `device.link`); which path a visit
+took (`series.delivery`, `.client`, `.preset`) and how its waits differ; how often a frame fails its digest or an error is counted;
+how readers move through a series and where they wait (the steps and their waits, once the report carries them); every answer with
+the team's visits apart.
+
+**Then the queries (I, nothing built).** One row a visit is the line with the highest `sent` (§8: the last line of a visit is its
+fullest):
+
+```sql
+CREATE TABLE line(at TEXT, report TEXT);                      -- filled from every visits-*.log, raw
+CREATE VIEW visit AS
+  SELECT report->>'$.visit' AS visit, max(report->>'$.sent') AS sent, report
+  FROM line GROUP BY visit;                                     -- SQLite takes the bare column from the max row
+SELECT report->>'$.device.engine' AS engine, report->>'$.device.mobile' AS mobile,
+       count(*), avg(report->>'$.firstPictureMs')
+FROM visit GROUP BY engine, mobile;
+```
+
+*Checked 2026-12-18 on SQLite 3.53.1 (Python's module) with five synthetic lines of two visits:* the view keeps each visit's
+highest-`sent` line and the grouping averages those; nothing real was read. A median wants a window function or the rows read out; that is the reader's choice, not the store's. The team's visits are a
+`WHERE` on the field that marks them; until it exists they cannot be told apart and every answer says so.
+
+### 9.5 A feedback form beside the list's options
+
+**Options, simplest first.** (a) Optional text only, posted like a report (a schema of its own, the visit's random id with it so the
+two join, a body of a few KiB), kept in the same file, under the same limits. (b) Text and attachments (a screenshot, a file).
+
+* **(a) still holds whatever a person types**, a patient's name included: the form says plainly not to, and the text is treated as
+  possibly personal (9.6). Anyone can post to it as to the receiver; the same admission bounds it (9.3) (I).
+* **(b): an attachment can hold a patient's picture and name**, so the store would hold patient data, and a public upload is a disk
+  and malware door. OWASP's file-upload page asks for what this deployment has none of: *"The user should be a registered user, or an
+  identifiable user"*; *"Store the files on a different server. If that's not possible, store them outside of the webroot"*; *"The
+  application should set proper size limits for the upload service in order to protect the file storage capacity"*; *"List allowed
+  extensions"* (S, cheatsheetseries.owasp.org File Upload Cheat Sheet, undated, read 2026-12-18). So (b) needs, at least: a login in
+  front of the form, a size and type limit, storage off the web root, encrypted at rest, access to it limited and logged, and a
+  retention short enough for patient data (I).
+
+**Recommendation: (a)**, text alone, optional, beside the list's options. (b) waits on a login the deployment does not have.
+
+### 9.6 How long reports are kept, and how one is removed
+
+* **What identifies a report (R, §8, §4 N1):** no name, address or stored identifier; `visit` is a random id held in memory for one
+  page load. A person can find their report only through the id in a report they downloaded (`telemetry-<visit>.json`). On a host
+  with few visitors the image's access log can join a report's `at` to an address (§4); feedback text may name anyone (9.5).
+* **Removal (proposed):** by visit id, on request. The operator removes that visit's lines from the day file and from its off-host
+  copy (a closed file is rewritten once, and its digest recorded again), and rebuilds `reports.db` (9.1). A request without an id can
+  be served only by time and device, approximately: said so to the person (I).
+* **How long:** the owner's 12-18 decision keeps every report; a period is still owed. EU data-protection law's storage-limitation
+  and erasure articles are the reference a hospital's policy will read; their text could not be fetched from EUR-Lex from this
+  container on 2026-12-18 and is not quoted here (unsourced: it is named, not relied on). **Options:** (i) kept for the product's life;
+  (ii) a stated period, say two years, then deleted with its copies; (iii) reports kept, feedback text a shorter period. **Proposed:
+  (iii)** — the reports name no one by construction; the text may.
+
+### Open, for the owner
+
+| question | options | what decides it | default if not answered |
+| --- | --- | --- | --- |
+| the host-wide rate | 6 a minute (today); higher, with the disk watch as the bound | real visits leaving a minute against the 429s counted | 6 a minute, the 429s counted |
+| the copy's interval and place | 15 min; shorter; streamed (9.2 (b)) | the loss accepted when a host dies | 15 min, off-host, the operator's |
+| how long reports and feedback are kept | 9.6 (i)–(iii) | the deployment's policy | (iii): reports kept, feedback text two years |
+| attachments on the form | none; behind a login | a login in the deployment | none |
