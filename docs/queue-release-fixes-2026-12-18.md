@@ -20,7 +20,7 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | ON-DEMAND-LIMITS-REVIEW | 12-18 13:30 | ON-DEMAND-LIMITS done | a merging review, as above; findings in its status file | 12-19 20:00 |
 | USAGE-ON-LIST | 12-18 13:30 | — | `claude/usage-on-list`: the *Data usage* setting on the series list beside the other options, gone from the viewer; its status file; draft PR | 12-19 12:00 |
 | USAGE-ON-LIST-REVIEW | 12-18 13:30 | USAGE-ON-LIST done, ON-DEMAND-LIMITS-REVIEW done | a merging review, as above | 12-19 20:00 |
-| NEARBY-REST | 12-18 13:30 | USAGE-ON-LIST-REVIEW done | `claude/nearby-rest`: the memory window centred again once the reader stops; timed against the release and against a window always centred; its status file; draft PR | 12-20 20:00 |
+| NEARBY-REST (**held** 12-18: the owner wants a share of the window kept behind, not a centred one; the brief is to be rewritten) | 12-18 13:30 | USAGE-ON-LIST-REVIEW done | `claude/nearby-rest`: the memory window centred again once the reader stops; timed against the release and against a window always centred; its status file; draft PR | 12-20 20:00 |
 | NEARBY-REST-REVIEW | 12-18 13:30 | NEARBY-REST done | a merging review, as above; the timed rows re-read from their raw lines | 12-21 12:00 |
 | SCROLL-REPORT | 12-18 13:30 | NEARBY-REST-REVIEW done | `claude/scroll-report`: how the reader moved and waited, as a few numbers in the telemetry report; its status file; draft PR | 12-21 20:00 |
 | SCROLL-REPORT-REVIEW | 12-18 13:30 | SCROLL-REPORT done | a merging review, as above | 12-22 12:00 |
