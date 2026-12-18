@@ -64,7 +64,8 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
   (22:14 UTC), so `main` was merged into `claude/release-v0` first (`91c73b8b4`; one paragraph of `docs/worker-start.md`
   resolved: `main`'s text with the release's `branch:path` spelling); its gate, deploy, both images, arm64 server tests
   and manifest green before `main` moved.
-* **The demo deploys `91c73b8b4bd6ac0eaa1f8a74af643b7dc9a00174`.** The owner is creating the ARM VM; the local deploy
+* **The demo deploys `91c73b8b4bd6ac0eaa1f8a74af643b7dc9a00174`.** The owner is creating the host, x86-64 (corrected 12-17: not
+  the ARM VM, which availability ruled out; the commit's images are amd64 and arm64 alike); the local deploy
   session (its brief in the private notes) does steps 1 to 5, then `deploy/deploy.sh` at that commit. The deploy agent
   (PR 563) is installed later, not for the first deploy.
 * **Waits for the owner:** the VM; PR 522 (TCP-IDLE-ADOPT, not adopted by its rule) to close or keep.
