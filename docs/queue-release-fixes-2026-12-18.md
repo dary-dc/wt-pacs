@@ -22,14 +22,14 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | USAGE-ON-LIST-REVIEW | 12-18 13:30 | USAGE-ON-LIST done, ON-DEMAND-LIMITS-REVIEW done | a merging review, as above | 12-19 20:00 |
 | WINDOW-SHARE | 12-18 14:30 | USAGE-ON-LIST-REVIEW done | `claude/window-share`: the memory window three quarters ahead of the reader and a quarter behind, kept at a stop; timed against the release; its status file; draft PR | 12-20 20:00 |
 | WINDOW-SHARE-REVIEW | 12-18 14:30 | WINDOW-SHARE done | a merging review, as above; the timed rows re-read from their raw lines | 12-21 12:00 |
-| SCROLL-REPORT | 12-18 14:30 | WINDOW-SHARE-REVIEW done, REPORTS-BY-CHOICE-REVIEW done | `claude/scroll-report`: the telemetry report carries each step and its wait, and who the visit is from; its status file; draft PR | 12-21 20:00 |
+| SCROLL-REPORT | 12-18 14:30 | WINDOW-SHARE-FIX-REVIEW done (moved 12-18 18:05 by WINDOW-SHARE-REVIEW's fix loop: nothing merged yet), REPORTS-BY-CHOICE-REVIEW done | `claude/scroll-report`: the telemetry report carries each step and its wait, and who the visit is from; its status file; draft PR | 12-21 20:00 |
 | SCROLL-REPORT-REVIEW | 12-18 14:30 | SCROLL-REPORT done | a merging review, as above | 12-22 12:00 |
 | REPORT-STORAGE-DESIGN | 12-18 14:30 | — | `claude/report-storage-design`: a design, nothing built: every report kept, copied off the host and read as data; a feedback form; its status file; draft PR | 12-20 12:00 |
 | REPORT-STORAGE-DESIGN-REVIEW | 12-18 14:30 | REPORT-STORAGE-DESIGN done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
 | REPORT-STORAGE-DESIGN-FIX (appended by REPORT-STORAGE-DESIGN-REVIEW, 12-18 15:15: blocker B1) | 12-18 15:15 | — | a commit on `claude/report-storage-design` (PR 570); its status file | 12-20 12:00 |
 | REPORT-STORAGE-DESIGN-FIX-REVIEW (the same) | 12-18 15:15 | REPORT-STORAGE-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
-| WINDOW-SHARE-FIX (appended by WINDOW-SHARE-REVIEW, 12-18 18:45: blocker B1) | 12-18 18:45 | — | a commit on `claude/window-share` (PR 573); its status file | 12-21 12:00 |
-| WINDOW-SHARE-FIX-REVIEW (the same) | 12-18 18:45 | WINDOW-SHARE-FIX done | a merging review of PR 573, as above | 12-21 20:00 |
+| WINDOW-SHARE-FIX (appended by WINDOW-SHARE-REVIEW, 12-18 18:05: blocker B1) | 12-18 18:05 | — | a commit on `claude/window-share` (PR 573); its status file | 12-21 12:00 |
+| WINDOW-SHARE-FIX-REVIEW (the same) | 12-18 18:05 | WINDOW-SHARE-FIX done | a merging review of PR 573, as above | 12-21 20:00 |
 
 ## Briefs
 

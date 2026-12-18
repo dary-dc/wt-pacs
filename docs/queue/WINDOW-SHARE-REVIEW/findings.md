@@ -1,6 +1,6 @@
 # WINDOW-SHARE-REVIEW: findings on PR 573 (`claude/window-share` at `1f31db5b9`)
 
-Read 2026-12-18 18:00-18:45 UTC by a session that wrote none of it, against the brief in
+Read 2026-12-18 18:00-18:05 UTC by a session that wrote none of it, against the brief in
 `docs/queue-release-fixes-2026-12-18.md` §WINDOW-SHARE and `docs/queue/WINDOW-SHARE.md` (its Timing rule and the Decision).
 Not merged: one blocker.
 
