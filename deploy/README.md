@@ -204,6 +204,13 @@ digest its metadata carries, so *exact* is a byte check, not a look.
 * **The page loads, no picture, and `$D logs server` shows `session refused: origin not allowed`**: the page was opened
   under another name than `WT_URL`'s host (an address for the name, or the reverse). Open it under `WT_URL`'s host;
   the rule is [`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial.
+* **A page refused while others read**, `$D logs server` showing `session refused: the admission bound is reached`:
+  the server admits 16 sessions from one client address and 256 in all (`--max-sessions-per-address`, `--max-sessions`;
+  [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits), a session a series open. The 16 is shared
+  by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
+  killed tab, a phone off the network) keeps its place until the server sees the session idle: over WebTransport the
+  QUIC idle timeout (`--max-idle-timeout-ms`, [`../docs/defaults.md`](../docs/defaults.md)); over the WebSocket through
+  nginx, not measured.
 * **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
   exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
 
@@ -278,7 +285,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   closes and the next ask re-dials ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §A closed session is noticed at once), one
   handshake. The hour is a choice, not measured.
 * **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
-  (64, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
+  (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
   client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
   nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
@@ -378,7 +385,7 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
-* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (64) becomes the
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (16) becomes the
   server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
   ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
