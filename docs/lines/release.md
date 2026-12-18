@@ -88,7 +88,7 @@ load. *Never run*: Firefox, WebKit.
   PR 568; a timeout on 8765 taken as no plain-HTTP copy, PR 569; `deploy/deploy.sh` hands a commit that is not an
   ancestor of the clone's over to that commit's own, and the README clones with `--filter=blob:none`, PR 571 (four minor
   findings open). Neither deploy change has run on a real host. Telemetry kept by a user's yes unless `VISIT_REPORTS=0`,
-  offered only where kept: PR 572, in review; its CI step on the web image first runs at the merge.
+  offered only where kept: PR 572 (`f21afa5b1`, no blocker); its web-image check runs in the merge's CI.
 
 * **The demo deploy** of `main` `91c73b8b4`: live since 2026-12-18, the checks from outside passed; a phone over cellular
   is owed, and the deploy agent is not installed.
