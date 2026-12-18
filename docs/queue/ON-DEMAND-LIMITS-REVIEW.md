@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-18 13:39 UTC
-heartbeat: 2026-12-18 13:40 UTC
+heartbeat: 2026-12-18 13:48 UTC
 by: 5ujNkNkF
-outputs: (none yet)
+outputs: claude/release-v0 ce9f2ad55 (PR 567 merged)
 
 ## Plan
 
@@ -17,6 +17,7 @@ gate on the merged tree (`--quick`, docs only, say so), push, read CI green; the
 
 ## Resume
 
+2026-12-18 13:48 UTC: no blocker; merged into claude/release-v0 --no-ff at ce9f2ad55 and pushed; findings in docs/queue/ON-DEMAND-LIMITS-REVIEW/findings.md; next: read CI on ce9f2ad55 (gh api repos/dary-dc/wt-pacs/commits/ce9f2ad55/check-runs), then line docs and done
 2026-12-18 13:40 UTC: review read: every number matches admission.rs, no present-tense 64/1024 left, fast-scroll re-run reproduces, links 3 unresolved = parent's; no blocker so far. Merged locally into claude/release-v0 (ce9f2ad55, not pushed); next: scripts/gate.sh --quick --brief on it, push, read CI
 2026-12-18 13:39 UTC: claimed. Next: the brief.
 
