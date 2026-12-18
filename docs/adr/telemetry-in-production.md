@@ -382,8 +382,8 @@ two or three lines a visit about two or three visits leaving a minute fill it (I
 
 ```text
  page ─ beacon ─▶ nginx /visit-report ─ kept? ─▶ visits.log (today's file, append-only)  ── the record
-                                                     │ at midnight: renamed visits-<date>.log, nginx reopens; closed, never written again
-                                                     │ every 15 min: copied off the host (closed files once, today's file's new bytes)
+                                                     │ at midnight: renamed visits-<date>.log, nginx reopens, then the closed file copied once
+                                                     │ every 15 min: today's file copied to a far file named by today's date
                                                      ▼
                                        off-host copy (the operator's: another machine or a bucket)  ── the record's copy
                                                      │ a script, any time, from either side
@@ -396,18 +396,23 @@ two or three lines a visit about two or three visits leaving a minute fill it (I
 **Options, simplest first.** (a) Today's append-only file of JSON lines stays the record; a SQLite file is built from it to read.
 (b) A receiver process writes SQLite, and the database is the record.
 
-* (b) needs a new process behind nginx (§4 (b)), and a database as the record has a schema: a report field added later (§8's table
-  changes with each schema) either waits on a migration or is lost (I). SQLite takes one writer at a time — *"SQLite supports an
+* (b) costs two processes the operator runs and keeps running: a receiver behind nginx (§4 (b)), and, to copy the record off the
+  host, Litestream as a second (9.2 (b)). It needs no migration: a receiver that writes each report's raw JSON text into
+  `line(at, report)`, the table 9.4 reads, has no per-field schema (I). SQLite takes one writer at a time — *"SQLite supports an
   unlimited number of simultaneous readers, but it will only allow one writer at any instant in time"* (S, sqlite.org/whentouse.html,
-  updated 2025-05-31) — which at 6 lines a minute is no constraint (I); it does not rule (b) out, the migration does.
+  updated 2025-05-31) — which at 6 lines a minute is no constraint (I). What it buys is the loss bound: about a second, against (a)'s
+  15 minutes (9.2).
 * (a) changes nothing on the write path. SQLite reads JSON as it comes: *"The JSON functions and operators are built into SQLite by
   default, as of SQLite version 3.38.0 (2022-02-22)"* (S, sqlite.org/json1.html, updated 2026-11-18), and the page names this use:
   *"Raw data can be imported from CSV files, then that data can be sliced and diced to generate a myriad of summary reports"* (S,
   whentouse.html). A database built from the lines can always be built again, under any later schema (I).
 
-**Recommendation: (a).** The lines are the record; `reports.db` is a reading copy. **Decides it:** whether the reading copy is ever
-needed before a full rebuild finishes; at about 1 KB a line a year of the host's worst case is about 26 GB (derived: 71 MB × 365),
-and real reports far less, so a rebuild is minutes, not hours (I, not measured).
+**Recommendation: (a).** The lines are the record; `reports.db` is a reading copy. (a) adds no process and no daemon to the host and
+changes nothing on the write path; (b) adds two, for a loss bound of a second instead of 15 minutes. At 6 lines a minute, 15 minutes
+is at most 120 reports (9.2), so the second process is not worth its running yet (I); the owner chooses on that trade (Open below).
+**Decides it:** the loss accepted when a host dies (9.2), and whether the reading copy is ever needed before a full rebuild finishes:
+a year of the host's worst case is about 26 GB at 8.2 kB a line (derived: 71 MB × 365), about 3 GB at 1 KB a line (derived, 9.3),
+so a rebuild is minutes, not hours (I, not measured).
 
 ### 9.2 The copy off the host, and what a dead host loses
 
@@ -415,27 +420,41 @@ and real reports far less, so a rebuild is minutes, not hours (I, not measured).
 
 | option | needs on the host | lost when the host dies | rules it out |
 | --- | --- | --- | --- |
-| (a) a file copied on a schedule | a timer (cron) and a copy tool with a key to the other side; no daemon | the lines since the last copy: at a 15-minute copy and the host's limit, at most 90 lines (I) | nothing |
-| (b) SQLite streamed to a replica (Litestream) | SQLite as the record (9.1 (b)) and one more process, a bucket or SFTP server off the host | about a second: *"Frequency in which frames are pushed to the replica. Defaults to `1s`"* (S, litestream.io/reference/config, undated, read 2026-12-18) | the record would be SQLite, which 9.1 rejects |
+| (a) a file copied on a schedule | a timer (cron) and a copy tool with a key to the other side; no daemon | the lines since the last copy: at a 15-minute copy and the host's limit, at most 120 lines (derived: 6 × 15 + the burst of 30) | nothing |
+| (b) SQLite streamed to a replica (Litestream) | SQLite as the record (9.1 (b)) and one more process, a bucket or SFTP server off the host | about a second: *"Frequency in which frames are pushed to the replica. Defaults to `1s`"* (S, litestream.io/reference/config, undated, read 2026-12-18) | two processes to run and keep running: the receiver that makes SQLite the record (9.1 (b)) and Litestream; allowed, not proposed (9.1) |
 | (c) a replicated SQLite (rqlite) | three hosts: *"With a 3-node cluster, it can tolerate the failure of a single node, including the Leader"* (S, rqlite.io general guidelines, modified 2026-11-23) | none acknowledged by a quorum (I) | three hosts the operator must run, for 6 lines a minute; not the only option, so allowed, but not proposed |
 
 Litestream's model, for the record: *"It runs as a separate background process and continuously copies write-ahead log pages from
 disk to a replica"* (S, litestream.io/how-it-works, undated, read 2026-12-18); *"The `restore` command recovers a database from a
 replica"* (S, litestream.io/reference/restore). It is the right tool if the record ever becomes SQLite.
 
-**How (a) is copied without tearing a file (I).** One file a day: at midnight the day's file is renamed `visits-<date>.log` and nginx
-is told to reopen its log — the nginx log page names that moment: data is written *"when a worker process is re-opening log files or
-is shutting down"* (S, nginx.org ngx_http_log_module; nginx writes unbuffered here, no `buffer=` is set (R)). A closed day file never
-changes, so it is copied once and checked by its digest. Today's file only grows, which is the case rsync's append mode is for:
-*"This special copy mode is only applicable to update files that are known to be growing larger"*, and it *"can be dangerous if you
-aren't 100% sure that all the files in the transfer are shared, growing files"* (S, rsync(1), download.samba.org) — so it is used on
-today's file alone, and with `--append-verify`, which checks the whole file. A copy of a SQLite file is not this simple: *"The backup
+**How (a) is copied without tearing or skipping a file (I unless marked).** One script under one lock runs every 15 minutes; on its
+first run of a new UTC day (at 00:00) it rotates the log first, then copies today's file. Today's file only grows, which is the case
+rsync's append mode is for: *"This special copy mode is only applicable to update files that are known to be growing larger"*, and it
+*"can be dangerous if you aren't 100% sure that all the files in the transfer are shared, growing files"* (S, rsync(1),
+download.samba.org, dated 4 Nov 2026, read 2026-12-18). The same paragraph says why the far file's name matters: *"Rsync skips any
+files that exist on the receiving side that are not shorter than the associated file on the sending side"* (S, ibid.). So `visits.log`
+is copied with `--append-verify`, which checks the whole file, to a far file named by today's UTC date, `visits-<today>.log`: the far
+file is always the same day's, never longer than the sender's, and only grows. A far file named `visits.log` would keep yesterday's,
+longer than today's new one, and today's would be skipped until it outgrew it — on a quieter day, never (derived from the quoted
+rule; rsync not run here).
+
+*The rotation, in this order, the 15-minute copy not running during it (the same lock):* (1) `visits.log` renamed
+`visits-<yesterday>.log`; (2) nginx told to reopen its logs (signal USR1); (3) a few seconds later, the closed file copied once, whole
+and without append mode, to its far file of the same name, and its digest compared on both sides; then today's copy. nginx's control
+page gives (1) and (2)'s order and when the old file is free: *"In order to rotate log files, they need to be renamed first. After that
+USR1 signal should be sent to the master process."*; *"Worker processes also open new files and close old files right away. As a
+result, old files are almost immediately available for post processing, such as compression."* (S, nginx.org/en/docs/control.html,
+last modified 2026-12-15, read 2026-12-18). Until a worker reopens it keeps writing to the renamed file (I: an open descriptor
+follows the file), so a copy before (2) would miss the day's last lines for good; "almost immediately" is not a bound, hence the few
+seconds (I, not measured). nginx writes unbuffered here, no `buffer=` is set (R). A closed day file never changes after (3), so it is
+not copied again. A copy of a SQLite file is not this simple: *"The backup
 copy then might contain some old and some new content, and thus be corrupt"* (S, sqlite.org/howtocorrupt.html, updated
 2026-04-13); `reports.db` is never copied, it is built again (9.1).
 
 **Recommendation: (a)** every 15 minutes, to a place the operator owns off the host (a second machine over SSH, or a bucket). The
 interval is the operator's: it is the loss bound. **Decides it:** whether losing at most 15 minutes of reports when a host dies is
-acceptable; if not, (b) with the record moved to SQLite, accepting 9.1's migration cost.
+acceptable; if not, (b) with the record moved to SQLite, accepting its two processes (9.1 (b)).
 
 ### 9.3 Growth: what bounds the disk without losing a user's report
 
@@ -471,7 +490,7 @@ the team's visits apart.
 fullest):
 
 ```sql
-CREATE TABLE line(at TEXT, report TEXT);                      -- filled from every visits-*.log, raw
+CREATE TABLE line(at TEXT, report TEXT);  -- per log line l of every visits-*.log: l->>'$.at', l->>'$.report'
 CREATE VIEW visit AS
   SELECT report->>'$.visit' AS visit, max(report->>'$.sent') AS sent, report
   FROM line GROUP BY visit;                                     -- SQLite takes the bare column from the max row
@@ -481,7 +500,10 @@ FROM visit GROUP BY engine, mobile;
 ```
 
 *Checked 2026-12-18 on SQLite 3.53.1 (Python's module) with five synthetic lines of two visits:* the view keeps each visit's
-highest-`sent` line and the grouping averages those; nothing real was read. A median wants a window function or the rows read out; that is the reader's choice, not the store's. The team's visits are a
+highest-`sent` line and the grouping averages those; nothing real was read. `report` is the log line's `report` field unwrapped: the
+log stores it as a JSON string (`log_format visit_report`, `deploy/nginx/wt-pacs.conf.template`, R), and loaded whole the view's
+values are all NULL (measured 2026-12-18, SQLite 3.53.1, six synthetic lines of three visits in the log's own format: unwrapped,
+each visit's highest `sent` kept, 10 over 9; whole, one row of NULLs). A median wants a window function or the rows read out; that is the reader's choice, not the store's. The team's visits are a
 `WHERE` on the field that marks them; until it exists they cannot be told apart and every answer says so.
 
 ### 9.5 A feedback form beside the list's options
@@ -512,8 +534,8 @@ two join, a body of a few KiB), kept in the same file, under the same limits. (b
 * **How long:** the owner's 12-18 decision keeps every report; a period is still owed. EU data-protection law's storage-limitation
   and erasure articles are the reference a hospital's policy will read; their text could not be fetched from EUR-Lex from this
   container on 2026-12-18 and is not quoted here (unsourced: it is named, not relied on). **Options:** (i) kept for the product's life;
-  (ii) a stated period, say two years, then deleted with its copies; (iii) reports kept, feedback text a shorter period. **Proposed:
-  (iii)** — the reports name no one by construction; the text may.
+  (ii) a stated period, say two years, then deleted with its copies; (iii) reports kept, feedback text two years, then deleted with
+  its copies. **Proposed: (iii)** — the reports name no one by construction; the text may.
 
 ### Open, for the owner
 
@@ -521,5 +543,5 @@ two join, a body of a few KiB), kept in the same file, under the same limits. (b
 | --- | --- | --- | --- |
 | the host-wide rate | 6 a minute (today); higher, with the disk watch as the bound | real visits leaving a minute against the 429s counted | 6 a minute, the 429s counted |
 | the copy's interval and place | 15 min; shorter; streamed (9.2 (b)) | the loss accepted when a host dies | 15 min, off-host, the operator's |
-| how long reports and feedback are kept | 9.6 (i)–(iii) | the deployment's policy | (iii): reports kept, feedback text two years |
+| how long reports and feedback are kept | 9.6 (i)–(iii) | the deployment's policy | (iii) |
 | attachments on the form | none; behind a login | a login in the deployment | none |
