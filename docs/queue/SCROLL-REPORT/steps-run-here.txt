@@ -1,0 +1,18 @@
+ok   scripts/comment_budget.sh
+FAIL python3 scripts/check_links.py
+ok   scripts/check_personal_paths.sh
+ok   sh deploy/web-files_test.sh
+ok   sh deploy/entrypoint_test.sh
+ok   python3 deploy/visit_kept_test.py
+ok   python3 server/dev-server.test.py
+ok   node client/viewer/telemetry.test.mjs
+ok   node client/viewer/viewer-names.test.mjs
+ok   node client/viewer/list.test.mjs
+ok   node client/viewer/screen.test.mjs
+ok   node client/viewer/slider.test.mjs
+ok   node client/viewer/touch.test.mjs
+ok   node client/view/view.test.mjs
+ok   node client/view/controller.test.mjs
+(2026-12-18, on claude/scroll-report 338c7cf7a+: the gate stops at its prerequisites here, client/transport/wasm/pkg missing and
+wasm-pack absent, which this worker does not install; the steps above run by hand. check_links.py's 3 unresolved links are the
+parent's too (25a8a4f1b, the same 3), none in a file this row touched. CI's run on PR 574 is the gate of record.)
