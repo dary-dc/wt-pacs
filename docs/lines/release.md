@@ -85,7 +85,7 @@ load. *Never run*: Firefox, WebKit.
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md`), each a draft
   PR into this branch, merged by its review (findings in its status file): on demand's fast scroll documented and the
   session limits corrected, PR 567, merged at `ce9f2ad55`; the *Data usage* setting off the viewer's bar onto the
-  series list's options, PR 568; both 2026-12-18. The window share, PR 573: one leg past its rule, the owner's call.
+  series list's options, PR 568; both 2026-12-18. The window share, PR 573: its leg past the rule a tie; a jump fixed.
 
 * **The demo deploy** of `main` `91c73b8b4`: live since 2026-12-18, the checks from outside passed; a phone over cellular
   is owed, and the deploy agent is not installed.
