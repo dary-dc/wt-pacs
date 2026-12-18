@@ -142,8 +142,10 @@ store budget = W frames
   Experiment 2's ordering. The rule chooses it for every series in §1 but the largest DBT volumes, on any budget
   ≥ 128 MiB (D: 52, 48 and 67 MB decoded, a four-view mammogram 68–109 MB).
 * **W < n: a window**, re-wanted on every step, the store evicting farthest-first (`client/view/store.js:127–132`, as
-  built). The forward three quarters of the window lie in the direction of the last step (**assumed**; a sawtooth reader
-  turns at the ends, and `waitAhead`'s ascending want already wraps forward).
+  built). The forward three quarters of the window lie in the direction of the last step (**assumed** here; *built
+  2026-12-18*, the owner's choice: three ahead for each one behind once two steps agree, kept through a stop and a
+  one-step turn; between, the release was centred to 2026-12-11 and all ahead after; timed in
+  [`ask-model.md`](../client/evidence/ask-model.md) §15).
 * **`W_min` = 8**, so the window covers k = 8 ahead whatever the budget (**assumed**, from Experiment 2's k).
 * **The useful frames first** (P4): the want's head is the frame the viewer opens on, which the hanging protocol names.
   No new mechanism: it is the head of the want.

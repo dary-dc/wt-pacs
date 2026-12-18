@@ -88,7 +88,8 @@ load. *Never run*: Firefox, WebKit.
   PR 568; a timeout on 8765 taken as no plain-HTTP copy, PR 569; `deploy/deploy.sh` hands a commit that is not an
   ancestor of the clone's over to that commit's own, and the README clones with `--filter=blob:none`, PR 571 (four minor
   findings open). Telemetry kept by a user's yes unless `VISIT_REPORTS=0`, offered only where kept: PR 572 (`f21afa5b1`).
-  All are in `main` and on the demo. Next, for a later `main`: the memory window's share (PR 573), then the fuller report.
+  All are in `main` and on the demo. Next, for a later `main`: the memory window's share, PR 573,
+  merged here 2026-12-18 (its leg past the rule a tie, a jump fixed); then the fuller report.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.

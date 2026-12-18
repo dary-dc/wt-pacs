@@ -1311,3 +1311,65 @@ Read from the code only; the one derivation runs the release's own `wantFrom` an
 250, w 1 to 300, four reader places, still and both ways, with and without a last-want group), not on a session either. Every number quoted is §13's, with its fixtures (two
 DBT volumes and two clips, one cloud container, software decode, the userspace relay; no phone, no radio, no
 Firefox). Nothing here was timed.
+
+## 15 · Three quarters ahead, a quarter behind (2026-12-18)
+
+**The choice (the owner, 2026-12-18).** Once two steps agree on a direction, the want order runs three groups ahead of the
+reader for each one behind, nearest first on each side, one behind from a window of three, a side that ends giving its
+share to the other (`AHEAD_PER_BEHIND` in `client/view/controller.js`). The direction changes only when two steps agree on
+the other way: a stop and a one-step turn keep it. After a turn of one frame the groups held go first, so a rock over a group
+boundary fetches nothing twice (`window.test.mjs`); the share alone refetched a group at every step of such a rock at two groups.
+A jump against the direction (the slider, `Home`, the cine loop's wrap) is no turn: its want is around the new frame at once,
+as the release's is (`controller.test.mjs`; until the fix of 2026-12-18 such a jump kept the old place's groups first for two
+wants, *derived*, never timed: no timed cell jumps).
+Before any direction, the two sides in turn, as before. At `dbts_b1`'s W = 15: 10 frames ahead, 4 behind at G 1; at G 8
+the window is two groups, so nothing behind, and only the kept direction and the held groups differ from the release.
+
+**Theory.** §5's simulation and the exact-series cells (W 15, 20 Mbit/s, 40 ms, 10 visits a cell; seconds of wait a leg,
+all ahead / three quarters / centred) gave legs of 20: 5.23 / 5.25 / 6.14; legs of 12: 0.42 / 0.10 / 0; one way: 22.26 /
+22.83 / 23.40 (*measured*, an exact series, not the view). Predicted here: a tie on a pass one way, less wait on the legs back
+over the frames kept behind, and fewer bytes where the release fetched again what it had let go.
+
+**Protocol** (pre-registered 2026-12-18 14:58 UTC in the row's status file, before any counted run). Arms interleaved each
+round: the release (`claude/release-v0` `262f2969b`), the release again (A/A), this build. `lab/window-v0/jump.mjs` on
+its LTE form (19 ms one way, 50 Mbit/s, 0.1 % loss, the userspace relay), default preset, page view; `dbts_b1-q8-g1` and
+`dbts_b1-q8-g8`. Cells from frame 0: to the last frame and back at 300 and 40 ms after each frame is shown (F300, F40);
+six legs of 12 and of 20 at 40 ms (L12, L20); to 24, 3 s stopped, back to 0 at 40 ms (STOP). A step's wait is input to
+picture, the paint included (about 70 ms here). Worse: the median of a leg's summed waits or of the first picture over
+the release's by more than the larger of 10 % (5 % for the first picture) and the A/A gap, and by more than 30 ms.
+
+**Results** (*measured*, 10 rounds, 300 visits, none void or failed; medians, release / A/A / this build).
+
+| series | cell | legs, ms each, release → this build | bytes MB, release → this build |
+| --- | --- | --- | --- |
+| G 1 | F300, F40 | every leg within 1 %; F40 4 056 → 4 020 and 3 911 → 3 878 | 23.91 → 23.91 |
+| G 1 | L12 | five of six legs lower, 3–7 % (1 063 → 1 000, 1 059 → 982); one +2.5 % | 13.01 → 11.05 |
+| G 1 | L20 | within the rule: −4 % to +8 % (the A/A arm −0 % to +8 %) | 16.86 → 14.94 |
+| G 1 | STOP | back after the stop 2 149 → 1 971 (−8 %), forward 2 017 → 1 958 | 18.76 → 16.86 |
+| G 8 | all but one leg | within the rule (−6 % to +10 %, the A/A arm −6 % to +6 %) | equal |
+| G 8 | STOP, forward | **1 812 → 1 999 (+10.3 %, A/A +4.5 %): past the rule by 0.3 %** | 19.95 → 19.94 |
+
+First picture within 2 % in every cell (1 151–1 194 ms). The step p90 is 27 ms at 300 ms a step and 95–112 ms at 40 ms in
+every arm; at G 1 this build's is equal or lower in every cell.
+
+**The one leg past the rule.** On that leg, 24 steps forward from frame 0 at G 8, both builds send the same 24 wants, frame
+for frame (*derived*: `lab/window-share/same-wants.mjs` on both trees); F40's first 24 steps, the same path in the same
+cells, went the other way (release 1 938, this build 1 850 ms, medians). Its visits spread 1 704–2 099 ms on the release and
+1 821–2 129 on this build. That reads as run-to-run spread the A/A arm did not catch, but the rule was written to end
+the row on it, and it does: the verdict is the owner's.
+
+**Decided: a tie (2026-12-18 18:10 UTC, at the owner's word, re-read apart from the build).** The rule is not changed; this says
+why the number is not the build's. *Derived, re-run in node 22:* on that leg the release `262f2969b` and this build send the
+same 24 want lists, byte for byte, where at G 1 the lists differ from the second step. *Measured:* against the release and the
+A/A arm together, the same code, this build is ×1.062 (permutation test, two-sided, p = 0.15); against the release alone ×1.103
+(p = 0.016, uncorrected, one leg past the rule of 36 read); the same 24 steps inside F40 went the other way. A blind re-read
+of the raw rows (`legs.py`, written apart from `summary.mjs`) matched every median within 1 ms and agreed. Same wants say
+nothing of the cost of computing the order, which was not timed alone.
+
+**Verdict, with its scope.** A tie or better on every leg the share changes (G 1: up to 8 % less wait on the legs back
+over the frames kept behind and 10–15 % fewer bytes on legs and the stop); one leg past the rule where the two builds ask
+the same frames. One tomosynthesis dataset (`dbts_b1`, 2560 × 3328, 50 frames, W = 15), one emulated link (LTE without its
+blackouts), one 4-core cloud container without a GPU (software decode, SwiftShader paint), headless Chromium, no reader
+data. Where the host saturates: the software paint, about 70 ms a step, is the floor of every wait at 40 ms a step, so
+nothing under it is resolved; the link is not (the fill of the window takes about 1.8 s). Raw rows:
+`lab/window-share/rows/share.jsonl`; summary `lab/window-share/summary.txt` (`summary.mjs`).

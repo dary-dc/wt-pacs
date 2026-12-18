@@ -23,17 +23,36 @@ export function samplesOf(info) {
   return new View(info.pixels);
 }
 
+/** Groups ahead of the reader for each one behind, once the reader has a direction. docs/adr/asking-policy.md §4 */
+const AHEAD_PER_BEHIND = 3;
+
 /**
  * The one order every preset cuts: frame `c` of `n` first, then its group of `g`, then the groups nearest first on each
- * side; the reader moving `toward` ±1, every group ahead before any behind; still, the two sides in turn, a `held` group
- * a frame nearer, the later first. docs/client/evidence/ask-model.md §1, §3.1, §4 (hold)
+ * side. Still, the two sides in turn, the later first, a `held` group a frame nearer. With a direction `toward` ±1, the
+ * `held` groups first, then AHEAD_PER_BEHIND ahead for each one behind, a side that ends giving its share to the other.
+ * docs/client/evidence/ask-model.md §1, §3.1, §4 (hold)
  */
 export function wantOrder(c, n, g = 1, toward = 0, held = new Set()) {
   const own = Math.floor(c / g);
-  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0) - (toward === 0 && held.has(j));
-  const behind = (j) => toward !== 0 && Math.sign(j - own) === -toward;
-  const groups = [...Array(Math.ceil(n / g)).keys()].filter((j) => j !== own).sort((a, b) => behind(a) - behind(b) || distance(a) - distance(b) || b - a);
+  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0);
+  const others = [...Array(Math.ceil(n / g)).keys()].filter((j) => j !== own);
   const frames = (j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k).filter((i) => i !== c);
+  if (toward === 0) {
+    const nearer = (j) => distance(j) - held.has(j);
+    return [c, ...[own, ...others.sort((a, b) => nearer(a) - nearer(b) || b - a)].flatMap(frames)];
+  }
+  const nearest = (a, b) => distance(a) - distance(b);
+  const isBehind = (j) => Math.sign(j - own) === -toward;
+  const groups = others.filter((j) => held.has(j)).sort(nearest);
+  const ahead = others.filter((j) => !held.has(j) && !isBehind(j)).sort(nearest);
+  const behind = others.filter((j) => !held.has(j) && isBehind(j)).sort(nearest);
+  // A window of w groups, the reader's own counted, holds (w + 1) / (AHEAD_PER_BEHIND + 1) behind, rounded down: one from three.
+  const owedBehind = (w) => Math.floor((w + 1) / (AHEAD_PER_BEHIND + 1));
+  let back = groups.filter(isBehind).length;
+  while (ahead.length || behind.length) {
+    const takeBehind = !ahead.length || (behind.length && back < owedBehind(groups.length + 2));
+    groups.push(takeBehind ? (back++, behind.shift()) : ahead.shift());
+  }
   return [c, ...[own, ...groups].flatMap(frames)];
 }
 
@@ -83,9 +102,11 @@ export class Controller {
   #group;
   /** The groups the last want decoded: wantOrder's `held`. */
   #heldGroups = new Set();
-  /** The last step's sign, and wantOrder's `toward`: that sign once two steps in a row agree, else 0, so a rock sets no direction. */
+  /** The last step's sign; wantOrder's `toward`, set once two steps in a row agree and kept through a stop or a turn of one step. */
   #lastStep = 0;
   #toward = 0;
+  /** The last step was one frame against the one before: the want keeps first the groups it holds, so a rock fetches nothing twice; a jump does not. */
+  #turned = true;
   /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. client/README.md §Deliveries */
   #level;
   /** Whole frames received: under a level series, its level pictures not counted. */
@@ -252,8 +273,14 @@ export class Controller {
   /** A step: its frame painted from here, or wanted first, ahead of the fill. */
   show(i) {
     const n = this.#n;
-    const sign = Math.sign((i + n) % n - this.current);
-    if (sign) [this.#toward, this.#lastStep] = [sign === this.#lastStep ? sign : 0, sign];
+    const step = (i + n) % n - this.current;
+    const sign = Math.sign(step);
+    if (sign) {
+      const against = sign !== this.#lastStep;
+      this.#turned = against && Math.abs(step) === 1;
+      if (!against) this.#toward = sign;
+      this.#lastStep = sign;
+    }
     this.current = (i + n) % n;
     this.store.near = this.current;
     this.store.want(this.want(), this.decodeFirst);
@@ -284,7 +311,7 @@ export class Controller {
 
   /** The one order, and how many of it are decoded: all of it sent under a keep part, else the decoded part alone. */
   #parts() {
-    const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#heldGroups);
+    const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
     const decode = decodedCount(order, this.#decode, this.#group);
     return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
   }
