@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-18 15:27 UTC
-heartbeat: 2026-12-18 15:43 UTC
+heartbeat: 2026-12-18 16:06 UTC
 by: 4bGpw4AD
-outputs: claude/release-v0 ce2fbcf35 (merge 84069c7b5), PR 571
+outputs: claude/release-v0 ce2fbcf35 (merge 84069c7b5), PR 571 merged
 
 ## Resume
 
@@ -12,3 +12,10 @@ outputs: claude/release-v0 ce2fbcf35 (merge 84069c7b5), PR 571
 2026-12-18 15:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 571 merged into `claude/release-v0` `--no-ff` at `84069c7b5`, no blocker; tip `ce2fbcf35`, CI green there (gate, deploy, image runs 50329796866, 50329796801).
+Findings: `docs/queue/DEPLOY-OWN-SCRIPT-REVIEW/findings.md`. Four minor ones: m1 a commit on a diverged branch counts as "newer" (theoretical today, `main` is inside the release); m2 after a roll back below this change, the agent has no hand-over until a deploy by hand; m3 the blobless clone is a third the git data but about 2 s slower, and `host-setup.sh` and the agent were not run from one; m4 the README dates the change by a branch name.
+Checked (measured, this container, stubbed docker and curl, real git): `deploy_test.sh`, `agent_test.py`, `host-setup_test.sh` pass; five mutants of my own (every commit handed over, no repeat guard, guard not passed, ancestry reversed, script read from the clone) each fail `deploy_test.sh`.
+The merged tree's first CI run (`cd94c6891`) was red: the gate's 12 288-byte line-doc limit (`docs/lines/release.md` at 12 673 B, the PR's entry plus mine) and a registry "unknown blob" on the arm64 image push. Fixed by folding the 12-18 fixes into one line-doc entry (12 005 B); the image passed on the next push without change.
+Local gate stops at the WASM client prerequisite (no wasm-pack here), as the build's did: `docs/queue/DEPLOY-OWN-SCRIPT-REVIEW/gate.log`. Not run on a real host.
+For the owner, plainly: deploying forward now uses the new commit's own deploy checks, and rolling back keeps the newer ones, so a corrected check takes effect on the deploy that brings it. It works as briefed and its tests catch every break I tried. The one gap worth knowing is that after a roll back to before this change, the agent cannot deploy forward with new checks until one deploy is run by hand.
