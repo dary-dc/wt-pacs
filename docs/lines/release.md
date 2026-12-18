@@ -88,7 +88,7 @@ load. *Never run*: Firefox, WebKit.
   the series list's options, PR 568, merged 2026-12-18; keeping every report (storage, the copy off the host, reading,
   a feedback form, retention), a design only, `docs/adr/telemetry-in-production.md` §9, PR 570, 2026-12-18, not merged: the
   owner reads it first; its blind review's blocker (the copy off the host skipped today's file under rsync's append mode)
-  and two majors fixed 2026-12-18, the fix's blind review next.
+  and two majors fixed 2026-12-18; the fix's blind review, 2026-12-18, found no blocker and four wording minors.
 
 * **The demo deploy** of `main` `91c73b8b4`: live since 2026-12-18, the checks from outside passed; a phone over cellular
   is owed, and the deploy agent is not installed.
