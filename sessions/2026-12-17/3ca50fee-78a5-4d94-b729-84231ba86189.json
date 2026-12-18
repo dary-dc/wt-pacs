@@ -1,14 +1,14 @@
 {
- "input": 122,
- "read": 3875534,
+ "input": 128,
+ "read": 4078114,
  "w5m": 0,
- "w1h": 109318,
- "out": 30513,
- "requests": 58,
+ "w1h": 109806,
+ "out": 31337,
+ "requests": 60,
  "side_requests": 0,
  "start_load": 38277,
- "peak_context": 100725,
- "idle_over_5m": 4,
+ "peak_context": 101869,
+ "idle_over_5m": 5,
  "compactions": 0,
  "misses": [
   {
@@ -18,35 +18,35 @@
    "cause": "idle>5m"
   }
  ],
- "usd_list": 2.2604,
+ "usd_list": 2.3213,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-5"
  ],
  "first": "2026-12-17T21:55:46.041Z",
- "through": "2026-12-18T00:29:24.162Z",
+ "through": "2026-12-18T01:31:54.196Z",
  "session_id": "3ca50fee-78a5-4d94-b729-84231ba86189",
- "line": "usage: 58 requests (0 subagent), read 3876k, write 0 5m + 109k 1h, input 122, output 31k, start load 38k, peak context 101k, 1 misses (20k rewritten), 4 waits over 5 min, 0 compactions, ~$2.26 at list price, claude-opus-5-5, through 2026-12-18 00:29 UTC",
+ "line": "usage: 60 requests (0 subagent), read 4078k, write 0 5m + 110k 1h, input 128, output 31k, start load 38k, peak context 102k, 1 misses (20k rewritten), 5 waits over 5 min, 0 compactions, ~$2.32 at list price, claude-opus-5-5, through 2026-12-18 01:31 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-18T00:29:28Z",
+  "utc": "2026-12-18T01:31:55Z",
   "seven_day_pct": 21,
   "seven_day_resets_at": 1797912000,
-  "five_hour_pct": 2,
+  "five_hour_pct": 3,
   "five_hour_resets_at": 1797562800
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1797557363,
-  "requests": 58,
+  "expires_at": 1797561113,
+  "requests": 60,
   "misses": 1,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9725368346192472,
-  "cache_write_tokens": 109318,
+  "hit_ratio": 0.9737505396308734,
+  "cache_write_tokens": 109806,
   "miss_recache_tokens": 20104,
   "last_miss_at": 1797545647,
   "last_miss_cause": {
@@ -57,6 +57,6 @@
   "miss_causes": {
    "messages_rewritten": 1
   },
-  "recache_tokens_if_cold": 100725
+  "recache_tokens_if_cold": 101869
  }
 }
