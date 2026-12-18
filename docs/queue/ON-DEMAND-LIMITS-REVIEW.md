@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-18 13:39 UTC
-heartbeat: 2026-12-18 13:39 UTC
+heartbeat: 2026-12-18 13:40 UTC
 by: 5ujNkNkF
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ gate on the merged tree (`--quick`, docs only, say so), push, read CI green; the
 
 ## Resume
 
+2026-12-18 13:40 UTC: review read: every number matches admission.rs, no present-tense 64/1024 left, fast-scroll re-run reproduces, links 3 unresolved = parent's; no blocker so far. Merged locally into claude/release-v0 (ce9f2ad55, not pushed); next: scripts/gate.sh --quick --brief on it, push, read CI
 2026-12-18 13:39 UTC: claimed. Next: the brief.
 
 ## Result
