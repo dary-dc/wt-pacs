@@ -1,7 +1,8 @@
 # DROPPED-PORT-REVIEW findings (2026-12-18)
 
 Blind merging review of `claude/deploy-dropped-port` `bd8e1ebbf` (one commit), PR 569 (opened by this review), into
-`claude/release-v0` at `b6b19c4e4`. No blocker.
+`claude/release-v0`: merged `--no-ff` at `262f2969b` onto the tip `0570f4a1b` (it moved from `b6b19c4e4` during the
+review: PR 568, overlap `docs/lines/release.md` only; the merge redone on the new tip). No blocker.
 
 ## The three questions of the brief
 
@@ -30,7 +31,7 @@ Blind merging review of `claude/deploy-dropped-port` `bd8e1ebbf` (one commit), P
   `server/src/transport/admission.rs` (`MAX_SESSIONS` 256, `MAX_SESSIONS_PER_ADDRESS` 16) and `docs/WIRE.md`.
 * Merge: the two known conflicts only. `docs/transport/design.md` keeps the release's text (it already carries 256/16 and
   the old numbers' date). `docs/lines/release.md`: the release's first hunk (it records the correction this branch's
-  hunk drops), the release's "Fixes" bullet, and the branch's demo-deploy bullet in place of the release's stale one
+  hunk drops), the release's "Fixes" bullet (with PR 568), and the branch's demo-deploy bullet in place of the release's stale one
   ("the host is being created"); the branch's own bullet shortened to keep the file under the line docs' 12 288 bytes.
 
 ## Minor (none blocks)
@@ -44,3 +45,9 @@ Blind merging review of `claude/deploy-dropped-port` `bd8e1ebbf` (one commit), P
 * **m3.** With 28 taken, a host whose provider drops 8765 cannot tell this check apart from a host where nothing listens;
   the check now catches only a reachable plain copy, which on this design also fails "the page". The check is close to
   redundant there; kept as the brief's scope.
+
+## Gate
+
+Local `scripts/gate.sh --brief` stops at its prerequisites (no WASM build, which a worker may not fetch): `gate.log`.
+Run locally on the merged tree instead: `deploy/deploy_test.sh` (28 ok), `scripts/comment_budget.sh`, the line docs'
+12 288 bytes. CI on `262f2969b` is read before done.
