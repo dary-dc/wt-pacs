@@ -641,11 +641,13 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `head.js` is the 18th: a preload placed before it moves it, and the metadata after it, a round trip later, so a new
   preload goes after it (*measured* 2026-12-11, VIEW-DK-BUILD-FIX-2: `view/presets.js` before it cost the first picture
   x1.056, +74 ms, on the relay's LTE form; after it, a tie; `lab/view-dk/opening/`).
-* **Data usage.** A setting in the bar, *data usage*, chooses one of four presets in order of data used: *on demand*
-  (only the frame looked at), *nearby* (the default: the frames around the reader that fit in memory), *wider*
-  (also ten seconds of the link further on, kept coded on the device) and *whole series* (every frame kept coded). The
-  choice is kept by the browser and reopens the page under it; `?preset=<name>` overrides it, and `?fill=0` and
-  `?window=v0` are the lab scripts' aliases of on demand and wider. A choice saved under the names before 2026-12-16,
+* **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of four presets in
+  order of data used: *on demand* (only the frame looked at), *nearby* (the default: the frames around the reader that
+  fit in memory), *wider* (also ten seconds of the link further on, kept coded on the device) and *whole series* (every
+  frame kept coded). It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
+  (moved off the viewer's bar 2026-12-18). The choice is kept by the browser, and every series opened after it runs
+  under it; a host of one series has no list, so there the setting is `?preset=` alone. `?preset=<name>` overrides
+  the kept choice, and `?fill=0` and `?window=v0` are the lab scripts' aliases of on demand and wider. A choice saved under the names before 2026-12-16,
   *window* and *read-ahead*, opens the default. The view worker sees only the preset's two
   numbers, frames decoded and ms of the link kept ahead (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
   *built 2026-12-11*, VIEW-DK-BUILD; `view/presets.test.mjs` holds each preset's asks to the release's under its old switch).

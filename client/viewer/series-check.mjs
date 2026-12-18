@@ -6,7 +6,8 @@
  * (an exact series, its level series and two AV1 views of it) as one row whose exact-series and resolution-preview links
  * fill exact; its views are metadata over HTJ2K bytes, never dialled, so only their links are checked. A view the viewer
  * refuses to pair (its exact series has no digests) leaves both their rows, and that exact series opens from its own.
- * A host of one series opens it at `/`, with no way back. client/README.md §The viewer, *Several series*
+ * A host of one series opens it at `/`, with no way back. The list holds the *Data usage* setting, which a series opened
+ * from it runs under. client/README.md §The viewer, *Several series*
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/series-check.mjs
  */
@@ -16,6 +17,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { PRESETS } from "../view/presets.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const T = mkdtempSync(path.join(tmpdir(), "series-check-"));
@@ -166,6 +168,31 @@ const lv = await load(`&${want[0].links[3][1].slice(2)}`, 0, base, small);
 say(new RegExp(`delivery level · received ${FAM}, exact ${FAM}, not exact 0`).test(lv.status), `the study's resolution-preview link: ${lv.status}`);
 const refused = await load("&series=ref");
 say(new RegExp(`frame 1 of ${FAM} .*received ${FAM}, exact 0`).test(refused.status), `the refused pair's exact series from its own row: ${refused.status}`);
+/**
+ * The *Data usage* setting on a phone-sized list: the four presets with their lines, nearby chosen; a choice, then a series
+ * opened from its link, runs under it by the page's report; back at the list it is still chosen; a link's `?preset=` wins; the viewer has no setting.
+ */
+{
+  const tab = await (await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })).newPage();
+  const usage = async () => { await tab.goto(base); await tab.waitForSelector("#usage input", { timeout: 10_000 });
+    return tab.$$eval("#usage label", (ls) => ls.map((l) => [l.querySelector("input").value, l.textContent, l.querySelector("input").checked])); };
+  const reported = async (link) => {
+    await link();
+    await tab.waitForFunction(() => /fill \d+ ms|on demand|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
+    const [saved] = await Promise.all([tab.waitForEvent("download"), tab.$eval("#report", (b) => b.click())]);
+    return { preset: JSON.parse(readFileSync(await saved.path(), "utf8")).series.preset, status: await tab.textContent("#status"), setting: Boolean(await tab.$("#usage, select")) };
+  };
+  const first = await usage();
+  say(JSON.stringify(first) === JSON.stringify(Object.entries(PRESETS).map(([name, { says }]) => [name, says, name === "nearby"])), `the list's data usage: ${JSON.stringify(first)}`);
+  await tab.tap('#usage input[value="on-demand"]');
+  const opened = await reported(() => tab.tap('a[href="/?series=grey-5"]'));
+  say(opened.preset === "on-demand" && / · on demand/.test(opened.status), `a series opened after on demand was chosen: ${JSON.stringify(opened)}`);
+  say(!opened.setting, "the viewer still has a data usage setting");
+  const again = await usage();
+  say(again.filter(([, , on]) => on).map(([name]) => name).join() === "on-demand", `back at the list, on demand not chosen: ${JSON.stringify(again)}`);
+  const linked = await reported(() => tab.goto(`${base}?series=grey-5&preset=wider`));
+  say(linked.preset === "wider", `?preset=wider did not win over the kept choice: ${JSON.stringify(linked)}`);
+}
 await browser.close();
-console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own`);
+console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; the data usage setting on the list, kept and run, ?preset= winning; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own`);
 process.exit(failures.length ? 1 : 0);
