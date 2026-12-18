@@ -114,7 +114,7 @@ check "$(deploy "$NEW") $(tail -n 1 "$T/out")" \
 fresh && echo https://pacs.example/ > "$T/broken"
 check "$(deploy "$NEW") $(tail -n 1 "$T/out") $(ls "$T/tags" | grep -c previous || true)" \
   "1 failed: the page; no images before this deploy to put back 0" "a first deploy that fails: nothing to put back, said"
-# The hand-over, in a real clone of a real origin: old and new on claude/release-v0, foreign on a branch of neither.
+# The hand-over, in a clone made as README's of a real origin: old and new on claude/release-v0, foreign on a branch of neither.
 G="git -c user.name=t -c user.email=t@t"
 mkdir "$T/origin" "$T/real-bin" && cp "$T/bin/docker" "$T/bin/curl" "$T/real-bin/"
 $G -C "$T/origin" init -q -b main && mkdir "$T/origin/deploy"
@@ -122,7 +122,10 @@ version() { sed "s/^set -euo pipefail\$/&\necho \"deploy.sh of $1\"/" "$ROOT/dep
   $G -C "$T/origin" add -A && $G -C "$T/origin" commit -qm "$1" && git -C "$T/origin" rev-parse HEAD; }
 OLDC=$(version old) && $G -C "$T/origin" checkout -q -b claude/release-v0 && NEWC=$(version new)
 $G -C "$T/origin" checkout -q -b other "$OLDC" && FOREIGN=$(version foreign) && $G -C "$T/origin" checkout -q main
-git clone -q "$T/origin" "$T/real" && cp "$T/clone/deploy/.env" "$T/real/deploy/"
+git -C "$T/origin" config uploadpack.allowFilter true
+git clone -q --filter=blob:none "file://$T/origin" "$T/real" && cp "$T/clone/deploy/.env" "$T/real/deploy/"
+check "$(git -C "$T/real" rev-list --objects --missing=print "origin/claude/release-v0" | grep -c '^?')" 1 \
+  "the clone is README's, without the files of commits it has not checked out: new's deploy.sh fetched when asked"
 real() { fresh && running server && running web && git -C "$T/real" checkout -q --detach "$1"
   [ -z "${3:-}" ] || echo "$R/wt-pacs-server:$3" > "$T/up-fails"
   if PATH="$T/real-bin:$PATH" timeout 20 bash "$T/real/deploy/deploy.sh" "$2" < /dev/null > "$T/out" 2>&1; then echo 0; else echo $?; fi; }

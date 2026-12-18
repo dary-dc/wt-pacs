@@ -15,7 +15,7 @@ is three commands, from the clone, as root:
 DOMAIN=viewer.example.org            # its A record is this host's public address
 ADDR=203.0.113.7                     # the address on this host's interface for it (`ip addr`); 0.0.0.0 for every one
 FIRST=dbts_b1-q8-g8                  # a series' id: the one the page preloads
-git clone https://github.com/dary-dc/wt-pacs && cd wt-pacs
+git clone --filter=blob:none https://github.com/dary-dc/wt-pacs && cd wt-pacs   # past commits' files fetched when asked
 
 deploy/host-setup.sh "$DOMAIN" "$ADDR" "$FIRST"     # once: folders, firewall, deploy/.env, renewal hook (below)
 certbot certonly --standalone -d "$DOMAIN" && deploy/host-setup.sh "$DOMAIN" "$ADDR" "$FIRST"   # the certificate, copied in
@@ -33,7 +33,9 @@ server's user's); links certbot's deploy hook to `deploy/renew.sh` (§Renewal); 
 `PUBLISH_ADDR`, `WT_URL`, `TLS_DIR`, `STUDIES`, `SERIES` and `EVERY_SERIES=1`, keeping its other lines (§Run it's table).
 
 **`deploy/deploy.sh <commit>`**, one line a step on stdout. It refuses (exit 2) a commit that is not 40 hex or not in
-`origin/claude/release-v0` or `origin/main`, or a clone that cannot check it out; it pulls
+`origin/claude/release-v0` or `origin/main`, or a clone that cannot check it out; for a commit that is not an ancestor
+of the clone's, it then hands over to that commit's own `deploy.sh`, once, so a newer commit is judged by its own checks
+and an older one (a roll back) by the clone's newer ones; it pulls
 `ghcr.io/dary-dc/wt-pacs-server` and `wt-pacs-web` at the commit, the host's platform of each (exit 3 when
 `.github/workflows/image.yml` has not built it, nothing changed); keeps the running images as `:previous`; checks the
 clone out at the commit; starts `compose.yml` with `compose.host.yml` (`up -d --wait --no-build`); and runs the checks of
@@ -43,15 +45,16 @@ checks them, and exits 1 naming the check that failed, and whether the images be
 checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider (on
 the one host tried, 2026-12-18, it did: 8765 timed out), so the browser checks, from another machine, still close a first
 deploy. *Shown* by `deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables
-stubbed, and by that host's first deploy; a roll back has not run on a real host.
+stubbed (the hand-over in a real `--filter=blob:none` clone), and by that host's first deploy; a roll back and the
+hand-over have not run on a real host.
 
-The `deploy.sh` that runs is the clone's, from the deploy before. When the new commit changes it, run the commit's own, as
-the agent does (§Deploying from a session); otherwise the old checks judge the new deploy:
+A clone checked out at a commit whose `deploy.sh` has no hand-over yet (before `claude/deploy-own-script`) runs the new
+commit's own once by hand, from the clone: `git fetch && bash -c "$(git show <commit>:deploy/deploy.sh)" deploy/deploy.sh <commit>`.
 
-```bash
-git fetch && git show <commit>:deploy/deploy.sh > deploy/.requested-deploy.sh && bash deploy/.requested-deploy.sh <commit>
-rm deploy/.requested-deploy.sh
-```
+The clone without past commits' files (`--filter=blob:none`) holds 77 MB of git objects where a full clone holds 211 MB,
+and took 15.2 s where the full took 13.2 s (three each, interleaved, from one cloud container, 2026-12-18, `main` at
+`91c73b8b4`; the working tree is 263 MB in both). `deploy.sh`'s checkout and `git show` fetch what they need; a host's
+network may time it otherwise.
 
 A commit CI has not built (one on no release branch, or before the image workflow) is built on the host instead, and
 rolled back by hand:
@@ -140,10 +143,10 @@ and crash recovery are the runner's own code.
 * **Asking.** Commit `requests/<id>.json` on the branch `deploy-host/requests` of wt-pacs, holding `{"commit": "<40 hex>"}`
   and nothing else; `<id>` is `YYYYMMDD-HHMM-<[a-z0-9-]+>`, unique (a file named otherwise is skipped, unanswered). A
   pushed request is the only trigger: no merge deploys by itself.
-* **What runs.** Only `deploy/deploy.sh` *as it is at the requested commit*, and only after the agent's `git fetch --prune`
+* **What runs.** The deploy clone's `deploy/deploy.sh`, as by hand, and only after the agent's `git fetch --prune`
   shows the commit in `origin/claude/release-v0` or `origin/main` (a commit merely present in the fork network vouches for
-  nothing, lab-host.md §2). The agent writes that file as deploy/.requested-deploy.sh in the deploy clone, so its own
-  checkout, `:previous` and roll back work as by hand, and removes it after. `deploy.sh` then pulls only the image
+  nothing, lab-host.md §2): it hands a newer commit over to that commit's own and deploys an older one itself
+  (§From an empty host to the internet), one rule for both. `deploy.sh` then pulls only the image
   workflow's images of that commit (exit 3 otherwise). `HOME` and `PATH` pass, nothing else; 30 minutes at most
   (`timeout --kill-after=30 1800`). One request at a time (`flock` on the agent's `lock`), oldest first, each answered once.
 * **Answering.** `results/<id>/` on the orphan branch `deploy-host/results`, committed as `deploy-host
