@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-18 18:00 UTC
-heartbeat: 2026-12-18 18:00 UTC
+heartbeat: 2026-12-18 18:02 UTC
 by: UmfBux3a
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decided: a blind merging review of PR 573 (`claude/window-share` 1f31db5b9) into
 
 ## Resume
 
+2026-12-18 18:02 UTC: 18:20 reading the diff: a backward jump (slider, Home, cine wrap) is taken as a one-step turn, held groups first keep the old window two steps (sim in session). Next: raw rows re-read, tests, mutants, then blocker decision.
 2026-12-18 18:00 UTC: claimed. Next: the brief.
 
 ## Result
