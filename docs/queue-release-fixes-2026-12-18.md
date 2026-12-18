@@ -26,6 +26,8 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | SCROLL-REPORT-REVIEW | 12-18 14:30 | SCROLL-REPORT done | a merging review, as above | 12-22 12:00 |
 | REPORT-STORAGE-DESIGN | 12-18 14:30 | — | `claude/report-storage-design`: a design, nothing built: every report kept, copied off the host and read as data; a feedback form; its status file; draft PR | 12-20 12:00 |
 | REPORT-STORAGE-DESIGN-REVIEW | 12-18 14:30 | REPORT-STORAGE-DESIGN done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
+| REPORT-STORAGE-DESIGN-FIX (appended by REPORT-STORAGE-DESIGN-REVIEW, 12-18 15:15: blocker B1) | 12-18 15:15 | — | a commit on `claude/report-storage-design` (PR 570); its status file | 12-20 12:00 |
+| REPORT-STORAGE-DESIGN-FIX-REVIEW (the same) | 12-18 15:15 | REPORT-STORAGE-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
 
 ## Briefs
 
@@ -128,3 +130,21 @@ visits apart. (5) A feedback form beside the list's options, optional: text alon
 patient's data, and anyone can post to a public form: say what each would need. (6) How long reports are kept and how one is removed,
 since a person can ask. *Sources:* official pages only, quoted verbatim, each with its date; theory, derived and measured labelled.
 *Rules out:* a service the operator cannot run alone as the only option; anything that names a deployed host.
+
+### REPORT-STORAGE-DESIGN-FIX
+
+*Plan.* *Decided:* close `docs/queue/REPORT-STORAGE-DESIGN-REVIEW/findings.md` B1, M1 and M2 in ADR §9 on
+`claude/report-storage-design`, a design still, nothing built; m1 to m4 too, each a clause. *Options for B1, simplest first:* today's
+file copied to a destination named by its date, so the far file only grows; or today's whole file copied each time (at most 71 MB,
+derived). *Rules out:* anything that keeps a same-named destination under rsync's append mode (its manual: a receiving file not
+shorter than the sender's is skipped). *M1:* restate 9.1 (b)'s rule-out as its real costs (a receiver process, Litestream as a
+second), not a migration; 9.2 (b)'s cell follows; the recommendation is re-argued, not assumed. *M2:* state the rotation's order
+(rename, reopen, then the closed file copied once; the 15-minute copy not during it) and source the reopen from nginx's control page
+or not at all. *Checked by:* each changed claim labelled (S), (R) or (I); quotes verbatim with dates; `scripts/check_links.py` adds no
+unresolved link; the line doc updated. *Rules out:* anything that names a deployed host; merging.
+
+### REPORT-STORAGE-DESIGN-FIX-REVIEW
+
+*Plan.* A blind review of the fix commit(s) on PR 570 against REPORT-STORAGE-DESIGN-REVIEW's findings: each of B1, M1, M2 closed,
+nothing else changed but the minors, the quotes re-fetched; findings in its status file; not merged: the owner reads the design first.
+
