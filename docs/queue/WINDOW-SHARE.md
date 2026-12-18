@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-18 14:42 UTC
-heartbeat: 2026-12-18 15:47 UTC
+heartbeat: 2026-12-18 16:07 UTC
 by: G9iHpVge
 outputs: claude/window-share 9ff990b47+
 
@@ -25,6 +25,7 @@ brief's share alone refetched a group each step of a rock over a boundary at two
 
 ## Resume
 
+2026-12-18 16:07 UTC: 16:07 rounds 0-5 of 10 pushed (the 15:47 line's 0-5 was 0-3). Then: summary.mjs, ask-model.md §15, design.md row, gate, PR.
 2026-12-18 15:47 UTC: 15:47 rounds 0-5 of 10 pushed. Then: summary.mjs, ask-model.md §15, design.md row, gate, PR.
 2026-12-18 15:32 UTC: 15:32 rounds 0-2 of 10 pushed (about 10 min a round). Then: summary.mjs, ask-model.md §15, design.md row, gate, PR.
 2026-12-18 15:12 UTC: 15:13 round 0 of 10 done (12 min a round, rows pushed to claude/window-share lab/window-share/rows/share.jsonl; the 15:30 in the line below meant 15:00). Then: summary.mjs, ask-model.md §15, design.md row, gate, PR.
