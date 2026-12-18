@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-18 14:19 UTC
-heartbeat: 2026-12-18 14:19 UTC
+heartbeat: 2026-12-18 14:20 UTC
 by: DWsMBkAT
-outputs: (none yet)
+outputs: PR 569 (draft, claude/deploy-dropped-port into claude/release-v0)
 
 ## Plan
 
@@ -16,6 +16,7 @@ no blocker, read the push's CI. A blocker stops the merge and appends a fix row.
 
 ## Resume
 
+2026-12-18 14:20 UTC: 14:25: plan pushed; draft PR 569 opened (deploy-dropped-port into release-v0). Next: checks 1-5 of the plan in a worktree of origin/claude/deploy-dropped-port.
 2026-12-18 14:19 UTC: claimed. Next: the brief.
 
 ## Result
