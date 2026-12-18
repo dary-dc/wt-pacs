@@ -4,6 +4,14 @@ heartbeat: 2026-12-18 16:23 UTC
 by: A3w7api6
 outputs: (none yet)
 
+## Plan
+
+Blind review of `claude/reports-by-choice` (PR 572, 3 commits on `claude/release-v0` ce2fbcf35) against REPORTS-BY-CHOICE's brief (docs/queue-deploy-2026-12-18.md) and the release-fixes §How these rows land.
+1. Read the diff: deploy/ (entrypoint, nginx template, README, check scripts), client/viewer telemetry and list, dev-server, lab hosts' settings, CI gate.yml, docs (ADR §7 §8, defaults, client README, line docs).
+2. Check each brief item: (1) on unless 0, empty kept, other values refused; (2) list offers only on 204, list not delayed; (3) ?telemetry=1 panel without claim to send, hide-send kept; (4) no trim/rotate/copy, crontab line gone, worst case stated; lab/check settings written out off; rules-out untouched (report contents, question words, rate limits, server telemetry).
+3. Run what this container can: entrypoint_test.sh, telemetry-check.mjs against dev-server, mutate one test of each; gate --brief.
+4. No blocker: merge into `claude/release-v0` --no-ff, gate on merged tree, push, read CI (gate.yml runs on claude/release-* push) green. Blocker: findings, fix rows, no merge.
+
 ## Resume
 
 2026-12-18 16:23 UTC: claimed. Next: the brief.
