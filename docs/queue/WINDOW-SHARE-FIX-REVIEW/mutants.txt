@@ -1,0 +1,9 @@
+The reviewer's own mutants of claude/window-share 62c3aca8d, node 22.23.5, run against client/view/{controller,presets,window}.test.mjs; 2026-12-18.
+unmutated: controller 77/77 passed; presets 5 pass, 0 fail; window: no "not ok".
+== mutant (any one-frame step a turn, the same way too): 'this.#turned = against && Math.abs(step) === 1;' -> 'this.#turned = Math.abs(step) === 1;'
+controller: FAIL a step past the window asks only what the window keeps; FAIL a stop and a one-step turn keep the window ...
+presets: not ok 5 - every preset cuts the one order
+== mutant (every step taken as one frame, so a jump is a turn again: B1): 'const step = (i + n) % n - this.current;' -> 'const step = Math.sign((i + n) % n - this.current);'
+controller: FAIL a jump back asks around the new frame at once: g 1, at the jump to 5 (76/77 passed)
+presets: not ok 5 - every preset cuts the one order
+window: did not end within about 2 minutes; stopped (not read further)

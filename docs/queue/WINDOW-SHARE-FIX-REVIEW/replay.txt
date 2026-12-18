@@ -1,0 +1,315 @@
+######## origin_claude_release-v0
+== g 1, W 15: forward 20..26, jump back to 5 (slider), then forward
+at 20 window 13..27 | new 15
+at 21 window 21..35 | new 8
+at 22 window 22..36 | new 1
+at 23 window 23..37 | new 1
+at 24 window 24..38 | new 1
+at 25 window 25..39 | new 1
+at 26 window 26..40 | new 1
+at  5 window 0..14 | new 15
+at  6 window 0..14 | new 0
+at  7 window 7..21 | new 7
+at  8 window 8..22 | new 1
+== g 1, W 15: forward 20..26, jump back to 5, then back
+at 20 window 13..27 | new 15
+at 21 window 21..35 | new 8
+at 22 window 22..36 | new 1
+at 23 window 23..37 | new 1
+at 24 window 24..38 | new 1
+at 25 window 25..39 | new 1
+at 26 window 26..40 | new 1
+at  5 window 0..14 | new 15
+at  4 window 0..14 | new 0
+at  3 window 0..14 | new 0
+at  2 window 0..14 | new 0
+== g 8, W 32: forward 40..43, jump back to 3, then forward
+at 40 window 24..55 | new 32
+at 41 window 32..59 | new 4
+at 42 window 32..59 | new 0
+at 43 window 32..59 | new 0
+at  3 window 0..31 | new 32
+at  4 window 0..31 | new 0
+at  5 window 0..31 | new 0
+at  6 window 0..31 | new 0
+at  7 window 0..31 | new 0
+== g 1, W 15: back 30..25, Home (0, with the direction), then forward
+at 30 window 23..37 | new 15
+at 29 window 23..37 | new 0
+at 28 window 14..28 | new 9
+at 27 window 13..27 | new 1
+at 26 window 12..26 | new 1
+at 25 window 11..25 | new 1
+at  0 window 0..14 | new 11
+at  1 window 0..14 | new 0
+at  2 window 2..16 | new 2
+at  3 window 3..17 | new 1
+== g 1, W 15: forward 20..26, End (59, with the direction), then back
+at 20 window 13..27 | new 15
+at 21 window 21..35 | new 8
+at 22 window 22..36 | new 1
+at 23 window 23..37 | new 1
+at 24 window 24..38 | new 1
+at 25 window 25..39 | new 1
+at 26 window 26..40 | new 1
+at 59 window 45..59 | new 15
+at 58 window 45..59 | new 0
+at 57 window 43..57 | new 2
+at 56 window 42..56 | new 1
+== g 1, W 15: cine forward 50..59, the wrap (60 = 0), then 1..4
+at 50 window 43..57 | new 15
+at 51 window 45..59 | new 2
+at 52 window 45..59 | new 0
+at 53 window 45..59 | new 0
+at 54 window 45..59 | new 0
+at 55 window 45..59 | new 0
+at 56 window 45..59 | new 0
+at 57 window 45..59 | new 0
+at 58 window 45..59 | new 0
+at 59 window 45..59 | new 0
+at  0 window 0..14 | new 15
+at  1 window 0..14 | new 0
+at  2 window 2..16 | new 2
+at  3 window 3..17 | new 1
+at  4 window 4..18 | new 1
+== g 1, W 15: back 5..0, ArrowLeft at 0 (-1 = 59), then back
+at  5 window 0..14 | new 15
+at  4 window 0..14 | new 0
+at  3 window 0..14 | new 0
+at  2 window 0..14 | new 0
+at  1 window 0..14 | new 0
+at  0 window 0..14 | new 0
+at 59 window 45..59 | new 15
+at 58 window 45..59 | new 0
+at 57 window 43..57 | new 2
+at 56 window 42..56 | new 1
+== g 1, W 15: forward 20..24, a one-frame rock 23 24 23 24
+at 20 window 13..27 | new 15
+at 21 window 21..35 | new 8
+at 22 window 22..36 | new 1
+at 23 window 23..37 | new 1
+at 24 window 24..38 | new 1
+at 23 window 17..31 | new 7
+at 24 window 17..31 | new 0
+at 23 window 17..31 | new 0
+at 24 window 17..31 | new 0
+== g 8, W 32: forward 30..33, a rock over the group boundary 32 31 32 31
+at 28 window 16..47 | new 32
+at 29 window 24..55 | new 8
+at 30 window 24..55 | new 0
+at 31 window 24..55 | new 0
+at 32 window 32..59 | new 4
+at 31 window 16..47 | new 16
+at 32 window 16..47 | new 0
+at 31 window 16..47 | new 0
+at 32 window 16..47 | new 0
+######## 1f31db5b9
+== g 1, W 15: forward 20..26, jump back to 5 (slider), then forward
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 25 window 21..35 | new 1
+at 26 window 22..36 | new 1
+at  5 window 5 22..35 | new 1
+at  6 window 5..6 22..34 | new 1
+at  7 window 3..17 | new 13
+at  8 window 4..18 | new 1
+== g 1, W 15: forward 20..26, jump back to 5, then back
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 25 window 21..35 | new 1
+at 26 window 22..36 | new 1
+at  5 window 5 22..35 | new 1
+at  4 window 0..14 | new 14
+at  3 window 0..14 | new 0
+at  2 window 0..14 | new 0
+== g 8, W 32: forward 40..43, jump back to 3, then forward
+at 40 window 24..55 | new 32
+at 41 window 32..59 | new 4
+at 42 window 32..59 | new 0
+at 43 window 32..59 | new 0
+at  3 window 0..7 32..55 | new 8
+at  4 window 0..7 32..55 | new 0
+at  5 window 0..31 | new 24
+at  6 window 0..31 | new 0
+at  7 window 0..31 | new 0
+== g 1, W 15: back 30..25, Home (0, with the direction), then forward
+at 30 window 23..37 | new 15
+at 29 window 23..37 | new 0
+at 28 window 18..32 | new 5
+at 27 window 17..31 | new 1
+at 26 window 16..30 | new 1
+at 25 window 15..29 | new 1
+at  0 window 0..14 | new 15
+at  1 window 0..14 | new 0
+at  2 window 0..14 | new 0
+at  3 window 0..14 | new 0
+== g 1, W 15: forward 20..26, End (59, with the direction), then back
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 25 window 21..35 | new 1
+at 26 window 22..36 | new 1
+at 59 window 45..59 | new 15
+at 58 window 45..59 | new 0
+at 57 window 45..59 | new 0
+at 56 window 45..59 | new 0
+== g 1, W 15: cine forward 50..59, the wrap (60 = 0), then 1..4
+at 50 window 43..57 | new 15
+at 51 window 45..59 | new 2
+at 52 window 45..59 | new 0
+at 53 window 45..59 | new 0
+at 54 window 45..59 | new 0
+at 55 window 45..59 | new 0
+at 56 window 45..59 | new 0
+at 57 window 45..59 | new 0
+at 58 window 45..59 | new 0
+at 59 window 45..59 | new 0
+at  0 window 0 45..58 | new 1
+at  1 window 0..1 45..57 | new 1
+at  2 window 0..14 | new 13
+at  3 window 0..14 | new 0
+at  4 window 0..14 | new 0
+== g 1, W 15: back 5..0, ArrowLeft at 0 (-1 = 59), then back
+at  5 window 0..14 | new 15
+at  4 window 0..14 | new 0
+at  3 window 0..14 | new 0
+at  2 window 0..14 | new 0
+at  1 window 0..14 | new 0
+at  0 window 0..14 | new 0
+at 59 window 1..14 59 | new 1
+at 58 window 2..14 58..59 | new 1
+at 57 window 45..59 | new 13
+at 56 window 45..59 | new 0
+== g 1, W 15: forward 20..24, a one-frame rock 23 24 23 24
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 23 window 20..34 | new 0
+at 24 window 20..34 | new 0
+at 23 window 20..34 | new 0
+at 24 window 20..34 | new 0
+== g 8, W 32: forward 30..33, a rock over the group boundary 32 31 32 31
+at 28 window 16..47 | new 32
+at 29 window 16..47 | new 0
+at 30 window 16..47 | new 0
+at 31 window 16..47 | new 0
+at 32 window 24..55 | new 8
+at 31 window 24..55 | new 0
+at 32 window 24..55 | new 0
+at 31 window 24..55 | new 0
+at 32 window 24..55 | new 0
+######## origin_claude_window-share
+== g 1, W 15: forward 20..26, jump back to 5 (slider), then forward
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 25 window 21..35 | new 1
+at 26 window 22..36 | new 1
+at  5 window 1..15 | new 15
+at  6 window 1..15 | new 0
+at  7 window 3..17 | new 2
+at  8 window 4..18 | new 1
+== g 1, W 15: forward 20..26, jump back to 5, then back
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 25 window 21..35 | new 1
+at 26 window 22..36 | new 1
+at  5 window 1..15 | new 15
+at  4 window 0..14 | new 1
+at  3 window 0..14 | new 0
+at  2 window 0..14 | new 0
+== g 8, W 32: forward 40..43, jump back to 3, then forward
+at 40 window 24..55 | new 32
+at 41 window 32..59 | new 4
+at 42 window 32..59 | new 0
+at 43 window 32..59 | new 0
+at  3 window 0..31 | new 32
+at  4 window 0..31 | new 0
+at  5 window 0..31 | new 0
+at  6 window 0..31 | new 0
+at  7 window 0..31 | new 0
+== g 1, W 15: back 30..25, Home (0, with the direction), then forward
+at 30 window 23..37 | new 15
+at 29 window 23..37 | new 0
+at 28 window 18..32 | new 5
+at 27 window 17..31 | new 1
+at 26 window 16..30 | new 1
+at 25 window 15..29 | new 1
+at  0 window 0..14 | new 15
+at  1 window 0..14 | new 0
+at  2 window 0..14 | new 0
+at  3 window 0..14 | new 0
+== g 1, W 15: forward 20..26, End (59, with the direction), then back
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 25 window 21..35 | new 1
+at 26 window 22..36 | new 1
+at 59 window 45..59 | new 15
+at 58 window 45..59 | new 0
+at 57 window 45..59 | new 0
+at 56 window 45..59 | new 0
+== g 1, W 15: cine forward 50..59, the wrap (60 = 0), then 1..4
+at 50 window 43..57 | new 15
+at 51 window 45..59 | new 2
+at 52 window 45..59 | new 0
+at 53 window 45..59 | new 0
+at 54 window 45..59 | new 0
+at 55 window 45..59 | new 0
+at 56 window 45..59 | new 0
+at 57 window 45..59 | new 0
+at 58 window 45..59 | new 0
+at 59 window 45..59 | new 0
+at  0 window 0..14 | new 15
+at  1 window 0..14 | new 0
+at  2 window 0..14 | new 0
+at  3 window 0..14 | new 0
+at  4 window 0..14 | new 0
+== g 1, W 15: back 5..0, ArrowLeft at 0 (-1 = 59), then back
+at  5 window 0..14 | new 15
+at  4 window 0..14 | new 0
+at  3 window 0..14 | new 0
+at  2 window 0..14 | new 0
+at  1 window 0..14 | new 0
+at  0 window 0..14 | new 0
+at 59 window 45..59 | new 15
+at 58 window 45..59 | new 0
+at 57 window 45..59 | new 0
+at 56 window 45..59 | new 0
+== g 1, W 15: forward 20..24, a one-frame rock 23 24 23 24
+at 20 window 13..27 | new 15
+at 21 window 17..31 | new 4
+at 22 window 18..32 | new 1
+at 23 window 19..33 | new 1
+at 24 window 20..34 | new 1
+at 23 window 20..34 | new 0
+at 24 window 20..34 | new 0
+at 23 window 20..34 | new 0
+at 24 window 20..34 | new 0
+== g 8, W 32: forward 30..33, a rock over the group boundary 32 31 32 31
+at 28 window 16..47 | new 32
+at 29 window 16..47 | new 0
+at 30 window 16..47 | new 0
+at 31 window 16..47 | new 0
+at 32 window 24..55 | new 8
+at 31 window 24..55 | new 0
+at 32 window 24..55 | new 0
+at 31 window 24..55 | new 0
+at 32 window 24..55 | new 0
