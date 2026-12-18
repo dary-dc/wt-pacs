@@ -91,9 +91,10 @@ load. *Never run*: Firefox, WebKit.
   is owed, and the deploy agent is not installed.
 * **`claude/deploy-dropped-port`** (PR 569, merged 2026-12-18): `deploy/deploy.sh` takes a timeout on 8765 (a provider
   dropping it) as no plain-HTTP copy; the next deploy runs that commit's script (`deploy/README.md` §From an empty host to the internet).
-* **`claude/deploy-own-script`** (draft PR 571, 2026-12-18): `deploy/deploy.sh` hands a commit that is not an ancestor
-  of the clone's over to that commit's own script, and the agent runs the clone's, one rule for both; the README clones
-  with `--filter=blob:none`; its review is next. Not run on a real host.
+* **`claude/deploy-own-script`** (PR 571, merged 2026-12-18 after its review, no blocker): `deploy/deploy.sh` hands a
+  commit that is not an ancestor of the clone's over to that commit's own script, and the agent runs the clone's, one rule
+  for both; the README clones with `--filter=blob:none`. Four minor findings, none taken yet
+  (`docs/queue/DEPLOY-OWN-SCRIPT-REVIEW/findings.md` on `claude/work-ledger`). Not run on a real host.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
@@ -103,7 +104,7 @@ load. *Never run*: Firefox, WebKit.
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
 * **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
-  pushes as a request, by the clone's `deploy.sh` (PR 571: by that commit's until it merges), and pushes back the scrubbed output (`deploy/README.md` §Deploying
+  pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
   from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
   installed on a host only by a local session.
   Its merge turned the release's gate red at `scripts/check_links.py` (an untracked path backticked in
