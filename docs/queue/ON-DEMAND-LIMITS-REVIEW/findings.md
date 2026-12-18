@@ -27,6 +27,11 @@ Minor, none blocks:
   current one lands" is closer.
 * m3. `docs/transport/design.md:126` now runs past the file's wrap width (cosmetic).
 
+* m4. PR 567's `docs/lines/client.md` went to 12 417 bytes, past the gate's 12 288 for a line doc; missed here because
+  the local gate stopped at its prerequisites before that step, and CI's gate on `905c06a12` failed on it after the
+  merge. Fixed on `claude/release-v0` at `b6b19c4e4`: the client entry dropped (the file is its parent's again), PR 567
+  recorded in `docs/lines/release.md` alone. Not a blocker of the change; a lapse of this review's merge order.
+
 Gate: `scripts/gate.sh --quick --brief` on the merged tree stops at its prerequisites
 (`client/transport/wasm/pkg/transport_wasm_bg.wasm` missing; building it fetches binaryen, which a worker does not
 install). Run by hand instead: `check_links.py`, `check_links_test.py`, `comment_budget.sh`, controller tests. CI on the
