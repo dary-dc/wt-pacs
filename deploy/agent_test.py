@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""deploy/agent.py: only a commit of claude/release-v0 or main is deployed, by its own deploy.sh, one request at a time,
+"""deploy/agent.py: only a commit of claude/release-v0 or main is deployed, by the clone's deploy.sh, one request at a time,
 each answered once, and nothing that names the host is pushed."""
 import atexit
 import fcntl
@@ -41,8 +41,8 @@ def deploy_sh(version, body=""):
             'echo "$1" >> "$HOME/ran"\n' + body)
 
 
-def host_with(requests, bodies=None):
-    """A wt-pacs origin: `main` (no deploy.sh, then version A), `claude/release-v0` (version B and bodies' commits),
+def host_with(requests):
+    """A wt-pacs origin: `main` (no deploy.sh, then version A), `claude/release-v0` (version B),
     `claude/other` (version C), a commit on a branch deleted before the agent's fetch; `requests(commits)` on
     deploy-host/requests; the deploy clone at version A with its deploy/.env, and the results clone."""
     root = Path(tempfile.mkdtemp())
@@ -53,8 +53,6 @@ def host_with(requests, bodies=None):
     c["a"] = commit(work, {"deploy/deploy.sh": deploy_sh("A")}, "A")
     sh("git", "-C", work, "checkout", "-q", "-b", "claude/release-v0")
     c["b"] = commit(work, {"deploy/deploy.sh": deploy_sh("B")}, "B")
-    for word, body in (bodies or {}).items():
-        c[word] = commit(work, {"deploy/deploy.sh": deploy_sh(word, body)}, word)
     sh("git", "-C", work, "checkout", "-q", "-b", "claude/other", c["a"])
     c["other"] = commit(work, {"deploy/deploy.sh": deploy_sh("C")}, "C")
     sh("git", "-C", work, "checkout", "-q", "-b", "doomed", c["a"])
@@ -85,19 +83,23 @@ def pushed(host, request_id):
     return {n.removeprefix(f"results/{request_id}/"): sh("git", "-C", origin, "show", f"{branch}:{n}") for n in names}
 
 
+def clone_runs(host, body):
+    (host["clone"] / "deploy/deploy.sh").write_text(deploy_sh("A", body))
+
+
 def ran(host):
     path = host["state"] / "ran"
     return path.read_text().split() if path.exists() else []
 
 
-def test_a_release_commit_is_deployed_by_its_own_deploy_sh_in_the_clone_scrubbed_with_only_home_and_path():
+def test_a_release_commit_is_deployed_by_the_clone_s_deploy_sh_in_the_clone_scrubbed_with_only_home_and_path():
+    """The clone's deploy.sh, not the commit's: the hand-over to a newer commit's own is deploy.sh's (deploy_test.sh)."""
     host, c = host_with(lambda c: {"20261217-0500-b": {"commit": c["b"]}})
     agent.one_pass(host, HIDDEN)
     got = pushed(host, "20261217-0500-b")
-    assert got["out.txt"] == f"version B asked {c['b']} at {c['a']}\nchecked at <name>, passed: no", got
+    assert got["out.txt"] == f"version A asked {c['b']} at {c['a']}\nchecked at <name>, passed: no", got
     status = json.loads(got["status.json"])
     assert status["exit"] == 0 and status["commit"] == c["b"] and status["timed_out"] is False, status
-    assert not (host["clone"] / agent.SCRIPT).exists(), "the requested script is removed"
     author = sh("git", "-C", host["origin"], "log", "-1", "--format=%an %ae %cn %ce", agent.RESULTS_BRANCH)
     assert author == "deploy-host deploy-host@invalid deploy-host deploy-host@invalid", author
 
@@ -136,9 +138,8 @@ def test_a_commit_off_the_two_branches_a_pruned_one_one_without_deploy_sh_and_a_
 
 
 def test_a_result_holding_a_global_address_or_a_key_block_is_withheld_whole():
-    bodies = {"peer": 'echo "peer 8.8.8.8"\n', "key": 'echo "-----BEGIN OPENSSH PRIVATE KEY-----"\n'}
-    host, c = host_with(lambda c: {"20261217-0501-peer": {"commit": c["peer"]},
-                                   "20261217-0502-key": {"commit": c["key"]}}, bodies)
+    host, c = host_with(lambda c: {"20261217-0501-peer": {"commit": c["a"]}, "20261217-0502-key": {"commit": c["b"]}})
+    clone_runs(host, f'case "$1" in {c["a"]}) echo "peer 8.8.8.8";; *) echo "-----BEGIN OPENSSH PRIVATE KEY-----";; esac\n')
     agent.one_pass(host, HIDDEN)
     for request_id, why in [("20261217-0501-peer", "a global address"), ("20261217-0502-key", "a key block")]:
         got = pushed(host, request_id)
@@ -158,7 +159,8 @@ def test_the_env_s_name_its_parent_domain_its_address_and_the_machine_s_names_ar
 
 
 def test_a_deploy_past_its_timeout_is_stopped_and_said_so_and_a_crash_is_answered_once():
-    host, c = host_with(lambda c: {"20261217-0501-slow": {"commit": c["slow"]}}, {"slow": "sleep 5\n"})
+    host, c = host_with(lambda c: {"20261217-0501-slow": {"commit": c["b"]}})
+    clone_runs(host, "sleep 5\n")
     timeout, agent.TIMEOUT_S = agent.TIMEOUT_S, 1
     try:
         agent.one_pass(host, HIDDEN)
@@ -168,13 +170,11 @@ def test_a_deploy_past_its_timeout_is_stopped_and_said_so_and_a_crash_is_answere
     assert status["timed_out"] is True and status["exit"] == 124, status
     (host["state"] / "running").mkdir(exist_ok=True)
     (host["state"] / "running" / "20261217-0600-crashed").write_text(c["b"] + "\n")
-    (host["clone"] / agent.SCRIPT).write_text("left by a crash\n")
     agent.recover(host)
     agent.push(host)
     agent.recover(host)
     assert json.loads(pushed(host, "20261217-0600-crashed")["status.json"]) == {"exit": None, "crashed": True}
     assert sh("git", "-C", host["origin"], "log", "--format=%s", agent.RESULTS_BRANCH).count("crashed") == 1
-    assert not (host["clone"] / agent.SCRIPT).exists()
 
 
 def test_a_second_agent_on_the_same_host_exits_at_once_and_deploys_nothing():

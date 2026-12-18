@@ -42,7 +42,7 @@ checks() {
 
 # In a function, read whole before the checkout below replaces this file.
 main() {
-  local commit=${1:-} before previous="" image
+  local commit=${1:-} before previous="" image own
   [[ $commit =~ ^[0-9a-f]{40}$ ]] || refuse "a commit is 40 lowercase hex: deploy/deploy.sh <commit>" 2
   cd "$(dirname "$(readlink -f "$0")")/.."
   [[ -f deploy/.env ]] || refuse "no deploy/.env (deploy/host-setup.sh writes it)" 2
@@ -52,6 +52,12 @@ main() {
   [[ -n $domain && -n $series ]] || refuse "deploy/.env names no DOMAIN (nor WT_URL) or no SERIES" 2
   git fetch -q origin claude/release-v0 main
   on_branch "$commit" || refuse "$commit is in neither origin/claude/release-v0 nor origin/main" 2
+  # A newer commit is judged by its own checks, an older one by these: README §From an empty host to the internet.
+  if [[ ${DEPLOY_SCRIPT_OF:-} != "$commit" ]] && ! git merge-base --is-ancestor "$commit" HEAD 2>/dev/null; then
+    own=$(git show "$commit:deploy/deploy.sh") || refuse "$commit has no deploy/deploy.sh" 2
+    echo "handed over to deploy.sh at $commit"
+    DEPLOY_SCRIPT_OF=$commit exec bash -c "$own" deploy/deploy.sh "$commit"
+  fi
   for image in "${images[@]}"; do
     docker pull -q "$registry/$image:$commit" >/dev/null 2>&1 ||
       refuse "no $image:$commit: .github/workflows/image.yml has not built it" 3

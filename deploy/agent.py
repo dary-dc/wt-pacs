@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The deploy host's agent: a commit asked on wt-pacs's `deploy-host/requests` deployed by that commit's
-`deploy/deploy.sh`, one at a time, answered on its `deploy-host/results` with every host value scrubbed out.
+"""The deploy host's agent: a commit asked on wt-pacs's `deploy-host/requests` deployed by the clone's
+`deploy/deploy.sh`, which hands a newer commit over to its own, one at a time, answered on its `deploy-host/results` with every host value scrubbed out.
 deploy/README.md §Deploying from a session."""
 import fcntl
 import json
@@ -19,8 +19,6 @@ RESULTS_BRANCH = "deploy-host/results"
 BRANCHES = ("origin/claude/release-v0", "origin/main")
 TIMEOUT_S = 1800
 IDENTITY = ["-c", "user.name=deploy-host", "-c", "user.email=deploy-host@invalid"]
-# Inside the clone's deploy/, so the script's own `cd` lands in the clone; never a path a commit tracks.
-SCRIPT = "deploy/.requested-deploy.sh"
 
 
 def refusal(request):
@@ -51,22 +49,17 @@ def env_values(clone):
 
 
 def deploy(agent, commit):
-    """The commit's own deploy/deploy.sh, run in the clone deploy.sh uses; its status and its output's last 256 KiB."""
-    clone, script = agent["clone"], agent["clone"] / SCRIPT
-    script.write_text(git(clone, "show", f"{commit}:deploy/deploy.sh"))
-    try:
-        with tempfile.TemporaryFile() as log:
-            started, clock = now(), time.monotonic()
-            exit_code = subprocess.run(
-                ["timeout", "--kill-after=30", str(TIMEOUT_S), "bash", str(script), commit], cwd=clone,
-                env={k: v for k, v in agent["env"].items() if k in ("HOME", "PATH")},
-                stdout=log, stderr=subprocess.STDOUT).returncode
-            status = {"exit": exit_code, "started": started, "ended": now(), "commit": commit,
-                      "timed_out": time.monotonic() - clock >= TIMEOUT_S}
-            log.seek(max(0, os.fstat(log.fileno()).st_size - OUT_BYTES))
-            text = log.read().decode("utf-8", "replace")
-    finally:
-        script.unlink(missing_ok=True)
+    """The clone's deploy/deploy.sh run on `commit`; its status and its output's last 256 KiB."""
+    with tempfile.TemporaryFile() as log:
+        started, clock = now(), time.monotonic()
+        exit_code = subprocess.run(
+            ["timeout", "--kill-after=30", str(TIMEOUT_S), "bash", "deploy/deploy.sh", commit], cwd=agent["clone"],
+            env={k: v for k, v in agent["env"].items() if k in ("HOME", "PATH")},
+            stdout=log, stderr=subprocess.STDOUT).returncode
+        status = {"exit": exit_code, "started": started, "ended": now(), "commit": commit,
+                  "timed_out": time.monotonic() - clock >= TIMEOUT_S}
+        log.seek(max(0, os.fstat(log.fileno()).st_size - OUT_BYTES))
+        text = log.read().decode("utf-8", "replace")
     return status, text
 
 
@@ -93,12 +86,11 @@ def answered(agent, request_id):
 
 
 def recover(agent):
-    """A request a crash left running is answered so, and the script it ran removed."""
+    """A request a crash left running is answered so."""
     for leftover in sorted((agent["state"] / "running").glob("*")):
         if not answered(agent, leftover.name):
             answer(agent["results"], leftover.name, {"exit": None, "crashed": True}, identity=IDENTITY)
         leftover.unlink()
-    (agent["clone"] / SCRIPT).unlink(missing_ok=True)
 
 
 def push(agent):
