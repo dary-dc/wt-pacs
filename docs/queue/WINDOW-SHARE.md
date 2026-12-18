@@ -4,7 +4,7 @@ heartbeat: 2026-12-18 15:02 UTC
 by: G9iHpVge
 outputs: claude/window-share 76d3df34c
 
-## Timing rule (written 2026-12-18 15:25 UTC, before any counted run)
+## Timing rule (written 2026-12-18 14:58 UTC, ledger 3b092afb2, before any counted run; the first counted row 15:00)
 
 Arms, interleaved by `lab/order.mjs`'s rotation each round: P, the release's tip (`claude/release-v0` at `262f2969b`); AA, P
 again; B, this branch at `f9fda8f51`. One series per invocation, both each round: `dbts_b1-q8-g1` and `dbts_b1-q8-g8` (W = 15;
