@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-18 14:42 UTC
-heartbeat: 2026-12-18 14:52 UTC
+heartbeat: 2026-12-18 15:02 UTC
 by: G9iHpVge
 outputs: claude/window-share 76d3df34c
 
@@ -25,6 +25,7 @@ brief's share alone refetched a group each step of a rock over a boundary at two
 
 ## Resume
 
+2026-12-18 15:02 UTC: 15:30 counted runs started (rule in this file): /tmp/claude-0/runs.sh, rows to claude/window-share lab/window-share/rows/share.jsonl pushed each round; mutants all caught by controller.test.mjs. If this session ends: rebuild as ASK-CELLS notes (fetch_data dbts_b1, tools.sh, cargo build, demo-series.sh), trees parent=release-v0 262f2969b, B=f9fda8f51, rerun rounds after the last in share.jsonl (jq .round) with jump.mjs FIRST=k RUNS=1 per series.
 2026-12-18 14:52 UTC: 76d3df34c on claude/window-share: wantOrder share (AHEAD_PER_BEHIND 3), direction kept, held groups first after a turn; unit tests pass. Next: mutants, then the timed rule in the status file, then jump.mjs cells (fixtures at /home/user/demo-series, parent tree /home/user/parent).
 2026-12-18 14:42 UTC: claimed. Next: the brief.
 
