@@ -63,8 +63,9 @@ test("every preset cuts the one order", async () => {
       for (const line of log.slice(1)) {
         const [kind, rest] = [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)];
         if (kind === "show") {
-          const sign = Math.sign(Number(rest) - current);
-          if (sign) [turned, toward, last] = [sign !== last, sign === last ? sign : toward, sign];
+          const step = Number(rest) - current;
+          const sign = Math.sign(step);
+          if (sign) [turned, toward, last] = [sign !== last && Math.abs(step) === 1, sign === last ? sign : toward, sign];
           current = Number(rest);
         }
         if (kind !== "want") continue;

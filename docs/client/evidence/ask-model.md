@@ -1317,8 +1317,11 @@ Firefox). Nothing here was timed.
 **The choice (the owner, 2026-12-18).** Once two steps agree on a direction, the want order runs three groups ahead of the
 reader for each one behind, nearest first on each side, one behind from a window of three, a side that ends giving its
 share to the other (`AHEAD_PER_BEHIND` in `client/view/controller.js`). The direction changes only when two steps agree on
-the other way: a stop and a one-step turn keep it. After a turn the groups held go first, so a rock over a group boundary
-fetches nothing twice (`window.test.mjs`); the share alone refetched a group at every step of such a rock at two groups.
+the other way: a stop and a one-step turn keep it. After a turn of one frame the groups held go first, so a rock over a group
+boundary fetches nothing twice (`window.test.mjs`); the share alone refetched a group at every step of such a rock at two groups.
+A jump against the direction (the slider, `Home`, the cine loop's wrap) is no turn: its want is around the new frame at once,
+as the release's is (`controller.test.mjs`; until the fix of 2026-12-18 such a jump kept the old place's groups first for two
+wants, *derived*, never timed: no timed cell jumps).
 Before any direction, the two sides in turn, as before. At `dbts_b1`'s W = 15: 10 frames ahead, 4 behind at G 1; at G 8
 the window is two groups, so nothing behind, and only the kept direction and the held groups differ from the release.
 
@@ -1354,6 +1357,14 @@ for frame (*derived*: `lab/window-share/same-wants.mjs` on both trees); F40's fi
 cells, went the other way (release 1 938, this build 1 850 ms, medians). Its visits spread 1 704–2 099 ms on the release and
 1 821–2 129 on this build. That reads as run-to-run spread the A/A arm did not catch, but the rule was written to end
 the row on it, and it does: the verdict is the owner's.
+
+**Decided: a tie (2026-12-18 18:10 UTC, at the owner's word, re-read apart from the build).** The rule is not changed; this says
+why the number is not the build's. *Derived, re-run in node 22:* on that leg the release `262f2969b` and this build send the
+same 24 want lists, byte for byte, where at G 1 the lists differ from the second step. *Measured:* against the release and the
+A/A arm together, the same code, this build is ×1.062 (permutation test, two-sided, p = 0.15); against the release alone ×1.103
+(p = 0.016, uncorrected, one leg past the rule of 36 read); the same 24 steps inside F40 went the other way. A blind re-read
+of the raw rows (`legs.py`, written apart from `summary.mjs`) matched every median within 1 ms and agreed. Same wants say
+nothing of the cost of computing the order, which was not timed alone.
 
 **Verdict, with its scope.** A tie or better on every leg the share changes (G 1: up to 8 % less wait on the legs back
 over the frames kept behind and 10–15 % fewer bytes on legs and the stop); one leg past the rule where the two builds ask

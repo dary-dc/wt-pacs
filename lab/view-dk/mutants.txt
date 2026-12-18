@@ -53,3 +53,9 @@ client/view/controller.test.mjs: not ok (FAIL a step past the window asks only w
 client/view/presets.test.mjs: not ok (not ok 5 - every preset cuts the one order)
 == mutant (moving, held groups not first): client/view/controller.js: 'const groups = others.filter((j) => held.has(j)).sort(nearest);' -> 'const groups = []; held = new Set();'
 client/view/controller.test.mjs: not ok (FAIL one order)
+The window share, its fix, 2026-12-18: a turn is one frame against the last step; a jump is none (Controller.show); run against controller.test.mjs and presets.test.mjs (node 22).
+== mutant (any step against the last a turn): client/view/controller.js: 'this.#turned = against && Math.abs(step) === 1;' -> 'this.#turned = against;'
+client/view/controller.test.mjs: not ok (FAIL a jump back asks around the new frame at once: g 1, at the jump to 5)
+client/view/presets.test.mjs: not ok (not ok 5 - every preset cuts the one order)
+== mutant (a jump sets the direction): client/view/controller.js: 'if (!against) this.#toward = sign;' -> 'if (!against || Math.abs(step) > 1) this.#toward = sign;'
+client/view/controller.test.mjs: not ok (FAIL a jump back asks around the new frame at once: g 1, at the jump to 5)

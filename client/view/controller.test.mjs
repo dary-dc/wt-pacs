@@ -226,6 +226,28 @@ test("a stop and a one-step turn keep the window, two steps the other way turn i
   assert.equal(window(), span(0, 14), "turned: ten ahead the other way, four behind");
 });
 
+/**
+ * A jump against the direction is no turn: the want at once, and the next step's, are around the new frame and keep
+ * nothing of the old place, at g 1 and g 8, and over the cine loop's wrap. Mutant: any step against the last a turn.
+ */
+test("a jump back asks around the new frame at once", () => {
+  const cases = [
+    [1, 15, [20, 21, 22, 23, 24, 25, 26], 5, [1, 15]],
+    [1, 15, [56, 57, 58, 59], 60, [0, 14]],
+    [8, 32, [40, 41, 42, 43], 3, [0, 31]],
+  ];
+  for (const [g, budget, run, to, [from, last]] of cases) {
+    const { c } = rig({ frames: 60, budget, ...(g > 1 && { lossy: { q: 8, g, depth: 10 } }) });
+    const window = () => [...c.want()].sort((a, b) => a - b).join();
+    const span = Array.from({ length: last - from + 1 }, (_, k) => from + k).join();
+    for (const i of run) c.show(i);
+    c.show(to);
+    assert.equal(window(), span, `g ${g}, at the jump to ${to}`);
+    c.show(to + 1);
+    assert.equal(window(), span, `g ${g}, the step after it`);
+  }
+});
+
 /** The decoded part: d frames; in groups, past one frame, whole groups, as many as d fill and at least two. Mutant: no floor of two groups. */
 test("the decoded part is d frames, in whole groups past one", () => {
   assert.equal(decodedCount(wantOrder(20, 50, 1), 4, 1), 4);

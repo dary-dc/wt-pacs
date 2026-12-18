@@ -105,7 +105,7 @@ export class Controller {
   /** The last step's sign; wantOrder's `toward`, set once two steps in a row agree and kept through a stop or a turn of one step. */
   #lastStep = 0;
   #toward = 0;
-  /** The last step went against the one before: the want keeps first the groups it holds, so a rock fetches nothing twice. */
+  /** The last step was one frame against the one before: the want keeps first the groups it holds, so a rock fetches nothing twice; a jump does not. */
   #turned = true;
   /** Under a level series, its level: entry `i` is frame i's level picture, entry n + i its whole. client/README.md §Deliveries */
   #level;
@@ -273,10 +273,12 @@ export class Controller {
   /** A step: its frame painted from here, or wanted first, ahead of the fill. */
   show(i) {
     const n = this.#n;
-    const sign = Math.sign((i + n) % n - this.current);
+    const step = (i + n) % n - this.current;
+    const sign = Math.sign(step);
     if (sign) {
-      this.#turned = sign !== this.#lastStep;
-      if (!this.#turned) this.#toward = sign;
+      const against = sign !== this.#lastStep;
+      this.#turned = against && Math.abs(step) === 1;
+      if (!against) this.#toward = sign;
       this.#lastStep = sign;
     }
     this.current = (i + n) % n;
