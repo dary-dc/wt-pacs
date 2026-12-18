@@ -28,10 +28,6 @@ commit: `23367a270`, tag `view/page-last`; reviews: PR 466.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-*2026-12-18:* on demand's fast scroll is a known limit and an open question in [the design](../client/design.md)
-(§Known limits, §Open), docs only, PR 567, merged into `claude/release-v0` at `ce9f2ad55`
-after its review (no blocker).
-
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).

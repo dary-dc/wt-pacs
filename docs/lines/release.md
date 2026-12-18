@@ -84,7 +84,7 @@ load. *Never run*: Firefox, WebKit.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md`), each a draft
   PR into this branch, merged by its review: on demand's fast scroll documented and the session limits corrected, PR 567, merged 2026-12-18 at `ce9f2ad55` (review: no
-  blocker, three minor findings in its status file); next, the *Data usage* setting on the series list.
+  blocker, four minor findings in its status file); next, the *Data usage* setting on the series list.
 
 * **The demo deploy** of `main` `91c73b8b4` on a new host: the host is being created; a local session readies it and
   runs `deploy/deploy.sh` at that commit, then the checks from outside and a phone over cellular. The deploy agent is
