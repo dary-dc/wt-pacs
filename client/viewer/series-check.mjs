@@ -179,7 +179,7 @@ say(new RegExp(`frame 1 of ${FAM} .*received ${FAM}, exact 0`).test(refused.stat
   const reported = async (link) => {
     await link();
     await tab.waitForFunction(() => /fill \d+ ms|on demand|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
-    const [saved] = await Promise.all([tab.waitForEvent("download"), tab.click("#report")]);
+    const [saved] = await Promise.all([tab.waitForEvent("download"), tab.$eval("#report", (b) => b.click())]);
     return { preset: JSON.parse(readFileSync(await saved.path(), "utf8")).series.preset, status: await tab.textContent("#status"), setting: Boolean(await tab.$("#usage, select")) };
   };
   const first = await usage();
