@@ -30,10 +30,7 @@ export function choose(send, storage = globalThis.localStorage) {
   } catch {}
 }
 
-/**
- * Who the visit is from: `automated` where a WebDriver drives the browser, `team` on a device marked by `?team=1` once (`?team=0`
- * unmarks it), else `user`. The receiver keeps no automated visit.
- */
+/** Who the visit is from: `automated`, `team` on a device `?team=1` marked, or `user`; docs/adr/telemetry-in-production.md §8, `from`. */
 export function fromOf(q, nav = globalThis.navigator, storage = globalThis.localStorage) {
   if (nav?.webdriver === true) return "automated";
   try {
@@ -45,10 +42,7 @@ export function fromOf(q, nav = globalThis.navigator, storage = globalThis.local
   }
 }
 
-/**
- * The reader's steps, cine's left out: `[atMs, frame, waitMs]`, ms from the opening, the frame asked, and ms until a picture of it
- * was painted, null while none was, for good once the reader stepped on before it.
- */
+/** The reader's steps, `[atMs, frame, waitMs]`, waitMs null until a picture of the frame is painted: §8, `steps`. */
 export function stepsOf(openedAt) {
   const list = [];
   let last = null;
