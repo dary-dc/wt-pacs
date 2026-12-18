@@ -372,13 +372,14 @@ def test_the_image_workflow_s_lab_tag_carries_the_lab_levers_arms_sh_switches():
 
 
 def test_deploy_sh_publishes_the_transport_only_when_asked():
-    """`published` leaves out compose.host.yml and points the WebSocket at nginx; no mode, or `host`, keeps the host's network."""
+    """`published` leaves out compose.host.yml and points the WebSocket at nginx; no mode, or `host`, keeps the host's network;
+    each keeps no visit reports, whatever the runner's environment says."""
     commit = "a" * 40
     with tempfile.TemporaryDirectory() as d:
         for tool in ("docker", "git"):
-            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL exact=$EXACT_SERIES@$EXACT_WT_URL" >> {d}/calls\n')
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL exact=$EXACT_SERIES@$EXACT_WT_URL reports=$VISIT_REPORTS" >> {d}/calls\n')
             Path(d, tool).chmod(0o755)
-        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example", "VISIT_REPORTS": "1"}
         ups = []
         for args in ([], ["host"], ["published"]):
             Path(d, "calls").write_text("")
@@ -387,6 +388,7 @@ def test_deploy_sh_publishes_the_transport_only_when_asked():
             ups += [c for c in Path(d, "calls").read_text().splitlines() if " up -d" in c]
         assert [("compose.host.yml" in u, " ws=wss://lab.example/ " in u) for u in ups] == \
             [(True, False), (True, False), (False, True)], ups
+        assert all(u.endswith(" reports=0") for u in ups), ups
         r = subprocess.run(["bash", HERE / "deploy.sh", commit, "bridge"], capture_output=True, text=True, env=env)
         assert r.returncode == 2 and "host, published or pair" in r.stdout, r
 

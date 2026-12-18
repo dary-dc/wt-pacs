@@ -25,6 +25,8 @@ for image in wt-pacs-server wt-pacs-web; do
   docker tag "$registry/$image:${tag[$image]}" "$image"
 done
 git -C "$LAB_SRC" checkout -q --detach "$commit"
+# Off on the lab host: the question after the first picture would change what is timed and drawn.
+export VISIT_REPORTS=0
 compose=(docker compose -p wt-pacs -f "$LAB_SRC/deploy/compose.yml")
 if [[ "$mode" == published ]]; then
   export WS_URL="wss://$LAB_NAME/"  # published, the WebSocket goes through nginx's 443: deploy/README.md §The WebSocket on 443
