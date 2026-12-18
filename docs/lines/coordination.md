@@ -61,8 +61,8 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
 
 ## Resume 2026-12-18, 14:45 UTC (the deploy's fixes)
 
-**Start here for the next deploy; it replaces §Resume 2026-12-17 23:45 for that.** The demo is live at `91c73b8b4`; its private
-half is the deploy's status file in the owner's private notes.
+**Start here for the next deploy; it replaces §Resume 2026-12-17 23:45 for that.** The demo is live at `91c73b8b4`; its state
+is kept by the deploy session.
 * **Queued:** `docs/queue-deploy-2026-12-18.md`. The dropped port's fix is merged into `claude/release-v0` (PR 569,
   `262f2969b`); DEPLOY-OWN-SCRIPT and REPORTS-BY-CHOICE follow, each with its review.
 * **Decided by the owner (12-18):** a user's yes is the only switch the client's telemetry has, and a deployment that wants
@@ -73,16 +73,19 @@ half is the deploy's status file in the owner's private notes.
   `deploy/README.md` says: the one in the host's clone predates PR 569 and would roll a good deploy back.
 * **Waits for the owner:** the phone check over cellular; whether the demo is shown to a group behind one address (16 sessions each).
 
-## Resume 2026-12-18, 13:45 UTC (release fixes, then the port, then the next release)
+## Resume 2026-12-18, 14:40 UTC (release fixes, then the next release)
 
-**Start here for the release's fixes.** `docs/queue-release-fixes-2026-12-18.md` is queued (four fixes, each with its review).
-* **Decided by the owner (12-18):** *Data usage* moves from the viewer to the list's options; *nearby* stays ahead first while
-  the reader moves and is centred again at a stop (it never was: a defect), an always centred window timed beside it; the report
-  gains how readers move and wait, which decides whether frames are always kept behind; on demand's fast scroll is documented
-  now and designed later. No `no-cache` on the client's modules: a fresh deploy is checked in a private tab, and the build key
-  (PR 502, dropped 12-15) is a question for the next release.
-* **Deploys** are the deploy session's; its own fix of `deploy/deploy.sh` also lands through `claude/release-v0`.
-* **Next:** the port's open decisions with the owner (the private notes), then `main` at the owner's word.
+**Start here for the release's fixes.** `docs/queue-release-fixes-2026-12-18.md`, each row with its review, merging into
+`claude/release-v0`.
+* **Merged:** on demand's limits and the session limits (PR 567); *Data usage* on the list, out of the viewer (PR 568).
+* **Queued:** WINDOW-SHARE (*nearby* three quarters ahead, a quarter behind, kept at a stop; it replaces NEARBY-REST);
+  SCROLL-REPORT (each step and its wait, and whether a visit is a user's, the team's or automated), after it and after
+  REPORTS-BY-CHOICE; REPORT-STORAGE-DESIGN, a design for the owner to read, nothing built, not merged by its review.
+* **Decided by the owner (12-18):** every user's report is kept and copied off the host, automated visits not; on demand's fast
+  scroll is documented now and designed later. No `no-cache` on the client's modules: a fresh deploy is checked in a private tab,
+  and the build key (PR 502, dropped 12-15) is a question for the next release.
+* **Next:** the rows done, `main` at the owner's word (the deploy's section above says what it must carry); then the next release's
+  scope and the transport line, whose cellular sitting unblocks five of its questions (`docs/lines/transport.md` §Owed runs).
 
 ## Resume 2026-12-17, 23:45 UTC (release and demo deploy)
 
@@ -93,7 +96,7 @@ half is the deploy's status file in the owner's private notes.
   and manifest green before `main` moved.
 * **The demo deploys `91c73b8b4bd6ac0eaa1f8a74af643b7dc9a00174`.** The owner is creating the host, x86-64 (corrected 12-17: not
   the ARM VM, which availability ruled out; the commit's images are amd64 and arm64 alike); the local deploy
-  session (its brief in the private notes) does steps 1 to 5, then `deploy/deploy.sh` at that commit. The deploy agent
+  session does steps 1 to 5, then `deploy/deploy.sh` at that commit. The deploy agent
   (PR 563) is installed later, not for the first deploy.
 * **Waits for the owner:** the VM; PR 522 (TCP-IDLE-ADOPT, not adopted by its rule) to close or keep.
 
@@ -106,7 +109,7 @@ half is the deploy's status file in the owner's private notes.
 * **Merge #509 as a fast-forward.** `image.yml` builds images only on a push to `claude/release-v0`, and `deploy.sh` pulls
   images by commit: a merge commit on `main` has none. `main` is an ancestor of the release tip (0 commits the release
   lacks), so `main` moves to the tip and deploys a commit with images; else dispatch `image.yml` on `main`.
-* **Now:** the owner creates the ARM VM; the local deploy session (private notes) readies the host (steps 1 to 5, the same
+* **Now:** the owner creates the ARM VM; the local deploy session readies the host (steps 1 to 5, the same
   for either source) and waits for `main`'s commit. MAIN-MERGE-FIX-2-REVIEW: change reviewed with no blocker and merged
   (`a3ac5c27e`); CI stopped on a Docker Hub 429, the failed jobs re-run 21:10 (runs 49898472050, 49898489508,
   49898471930); green marks the row done. DOCS-PASS and LAB-HOST-V0-CHECK now need it (`998875ad8`), not the blocked
@@ -115,8 +118,7 @@ half is the deploy's status file in the owner's private notes.
 
 ## Resume 2026-12-16, 16:00 UTC (release and demo deploy)
 
-**The release and its demo deploy have their own coordinating session; start here for them.** The private half (the demo
-host, the deploy session and the port session) is in the owner's private notes; the local handoff names them. Transport options
+**The release and its demo deploy have their own coordinating session; start here for them.** Transport options
 and the next release are another session's; worker usage is the usage session's (§Resume 14:00 below).
 * **The owner (12-16):** ~~the demo deploys **today**, from `claude/release-v0` (not `main`)~~ **corrected 21:20 UTC:
   the owner never decided that; the demo deploys from `main` only, after "merge #509"** (§Resume 21:20). First to an ARM64
@@ -133,8 +135,7 @@ and the next release are another session's; worker usage is the usage session's 
   pushed request) from 12-17 03:00.
 * **Lesson:** before doing what a worker was refused, read why (its run log): SERVER-LIMITS-REVIEW's refused push was a
   red gate after it tried to hide a tool; pushing it anyway turned the branch red.
-* **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker (its prompt
-  is in the private notes); "merge #509" after the lab-host check.
+* **Waits for the owner:** PR 522 (the TCP idle setting; recommended adopt); the Pro account's release worker; "merge #509" after the lab-host check.
 
 ## Resume 2026-12-17, 21:10 UTC (worker usage)
 
@@ -177,8 +178,7 @@ changed tonight:
 
 ## Resume 2026-12-15
 
-**Start here.** The release's private half (the demo host, the next port) is in the owner's private notes; the local
-handoff names them. Nothing starts without the owner's explicit go: no agents, runs or queue rows; rows only once the
+**Start here.** Nothing starts without the owner's explicit go: no agents, runs or queue rows; rows only once the
 owner says the new queue setup (`docs/design/plans-and-starts.md`) is tested, in its format.
 
 **Decided by the owner (12-15).** The video element is shelved from the release (PR 536, draft, `claude/element-shelve` into

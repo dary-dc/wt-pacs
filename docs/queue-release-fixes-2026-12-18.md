@@ -20,10 +20,12 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | ON-DEMAND-LIMITS-REVIEW | 12-18 13:30 | ON-DEMAND-LIMITS done | a merging review, as above; findings in its status file | 12-19 20:00 |
 | USAGE-ON-LIST | 12-18 13:30 | — | `claude/usage-on-list`: the *Data usage* setting on the series list beside the other options, gone from the viewer; its status file; draft PR | 12-19 12:00 |
 | USAGE-ON-LIST-REVIEW | 12-18 13:30 | USAGE-ON-LIST done, ON-DEMAND-LIMITS-REVIEW done | a merging review, as above | 12-19 20:00 |
-| NEARBY-REST (**held** 12-18: the owner wants a share of the window kept behind, not a centred one; the brief is to be rewritten) | 12-18 13:30 | USAGE-ON-LIST-REVIEW done | `claude/nearby-rest`: the memory window centred again once the reader stops; timed against the release and against a window always centred; its status file; draft PR | 12-20 20:00 |
-| NEARBY-REST-REVIEW | 12-18 13:30 | NEARBY-REST done | a merging review, as above; the timed rows re-read from their raw lines | 12-21 12:00 |
-| SCROLL-REPORT | 12-18 13:30 | NEARBY-REST-REVIEW done | `claude/scroll-report`: how the reader moved and waited, as a few numbers in the telemetry report; its status file; draft PR | 12-21 20:00 |
-| SCROLL-REPORT-REVIEW | 12-18 13:30 | SCROLL-REPORT done | a merging review, as above | 12-22 12:00 |
+| WINDOW-SHARE | 12-18 14:30 | USAGE-ON-LIST-REVIEW done | `claude/window-share`: the memory window three quarters ahead of the reader and a quarter behind, kept at a stop; timed against the release; its status file; draft PR | 12-20 20:00 |
+| WINDOW-SHARE-REVIEW | 12-18 14:30 | WINDOW-SHARE done | a merging review, as above; the timed rows re-read from their raw lines | 12-21 12:00 |
+| SCROLL-REPORT | 12-18 14:30 | WINDOW-SHARE-REVIEW done, REPORTS-BY-CHOICE-REVIEW done | `claude/scroll-report`: the telemetry report carries each step and its wait, and who the visit is from; its status file; draft PR | 12-21 20:00 |
+| SCROLL-REPORT-REVIEW | 12-18 14:30 | SCROLL-REPORT done | a merging review, as above | 12-22 12:00 |
+| REPORT-STORAGE-DESIGN | 12-18 14:30 | — | `claude/report-storage-design`: a design, nothing built: every report kept, copied off the host and read as data; a feedback form; its status file; draft PR | 12-20 12:00 |
+| REPORT-STORAGE-DESIGN-REVIEW | 12-18 14:30 | REPORT-STORAGE-DESIGN done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
 
 ## Briefs
 
@@ -63,41 +65,66 @@ choice, then a series opened, runs under it, read from the page's report; a retu
 wins; the viewer has no setting left. Unit tests and the viewer check moved with it, mutated. The opening is not slower:
 nothing is added to the viewer's path, so show that by the files it fetches, not by a timing. The gate with `--brief`.
 
-### NEARBY-REST
+### WINDOW-SHARE
 
-*Decided (the owner, 12-18):* while the reader moves, the window stays ahead first, as released; once the reader stops, it is
-centred again. *The defect:* `docs/client/evidence/ask-model.md` §1 and §5 chose "behind first moving, centred dwelling", and
-`docs/glossary.md` §want order says that at rest the two sides are taken in turn, but `#toward` in `client/view/controller.js`
-changes only in `show()`, so a stop never ends it. *Derived*, the release's controller in node 2026-12-18, a window of 21
-frames: after a jump 10 behind and 10 ahead; after a scroll of 30 steps 0 and 20; 3 s after the stop still 0 and 20.
-*Options:* (a) one timer in the controller, set at each step, that clears the direction and sends the want again; (b) the same
-on the cine's or the input's side. (a) unless the code shows otherwise: one owner of the direction. The pause that counts as a
-stop is one constant; no reader data gives it, so say it is assumed and why its value is longer than a slow reader's step (the
-timed cell steps every 300 ms). *Rules out:* a new setting; any change while the reader moves; a frame held on the device asked
-of the network again; a stop during cine, which steps on its own clock.
-*Check:* a unit test for the stop, for a step before the timer ends, and for a rock over a group boundary that still fetches no
-group twice (the held-group rule), each mutated; groups of 1 and 8; every preset, since one order serves all four.
-*Timed, the rule written in the status file before any run*, on the relay's LTE form with `lab/window-v0/jump.mjs`, interleaved,
-arms: the release's tip, the same again (A/A), this branch, and a window always centred (the default's order before
-`81d82f74c`, a lab arm only, never merged). Cells: a pass forward then straight back at 300 and 40 ms a step; a pass forward, a
-3 s stop, then back; a pass forward, the same stop, then forward on. Metrics: each step's wait on each leg (median, p90), bytes
-on the wire, the first picture. It merges if no leg and not the first picture is worse than the release past the A/A noise rule
-(`docs/client/evidence/measurement-noise-floor.md`), and the leg back after the stop is named better, tied or worse. The always
-centred arm is reported for the owner and decides nothing here. *Evidence goes to* `ask-model.md`, a dated section, with the
-limits: one tomosynthesis dataset, one emulated link, software decode, no reader data. `design.md` and the glossary in step.
+Replaces NEARBY-REST (a window centred at a stop), withdrawn 12-18 before any start: the owner wants most of the window ahead and a
+part kept behind, as first designed.
+
+*Decided (the owner, 12-18):* three quarters of the memory window ahead of the reader and a quarter behind, in the direction of the
+last steps, kept when the reader stops. `docs/adr/asking-policy.md` §4 had it ("The forward three quarters of the window
+lie in the direction of the last step", assumed, never built); the release was centred until `81d82f74c` (12-11) and has been
+all ahead since, which leaves nothing behind after a scroll. *Measured already* (`claude/work-ledger:docs/queue/ASK-CELLS.md`,
+`docs/queue/PAGE-RUNS-VERDICT/recount.txt`; `dbts_b1` exact, window 15, 20 Mbit/s, 40 ms, 10 visits a cell), seconds of wait, all
+ahead / three quarters / centred: legs of 20, 5.23 / 5.25 / 6.14; legs of 12, 0.42 / 0.10 / 0; one way, 22.26 / 22.83 / 23.40.
+*What to build:* one change in `wantOrder` (`client/view/controller.js`), still the one order every preset cuts: past the reader's
+frame and its group, three ahead for each one behind, each side nearest first; a side that ends gives its share to the other. The
+direction changes once two steps in a row agree on the other way and is otherwise kept, so neither a stop nor a one-frame rock
+moves the window; before any direction the two sides in turn, as today. In groups the share is in whole groups, with one behind
+wherever the window holds three or more; the two-group floor and the held-group rule stay.
+*Options:* the share as one named constant in the controller (preferred), or per preset. *Rules out:* a setting; a timer; a frame held
+on the device asked of the network again. *Check:* unit tests for the share at groups of 1 and 8, at both ends of the series, after a
+stop, on a rock over a group boundary (no group fetched twice) and at a turn; the trace test re-recorded; each mutated.
+*Timed, the rule written in the status file before any run*, on the relay's LTE form with `lab/window-v0/jump.mjs`, interleaved: the
+release's tip, the same again (A/A), this branch. Cells: forward then back at 300 and 40 ms a step; back and forth in legs of 12 and
+of 20; forward, a 3 s stop, then back; one series at g 1 and one at g 8. Metrics: each step's wait by leg (median, p90), bytes, the
+first picture. The share is the owner's decision, so a tie or better merges; a leg or the first picture worse than the release past
+the noise rule (`docs/client/evidence/measurement-noise-floor.md`) ends the row `blocked`, with the number, for the owner.
+*Docs:* a dated section in `docs/client/evidence/ask-model.md` with the limits (one tomosynthesis dataset, one emulated link,
+software decode, no reader data); `asking-policy.md`, `design.md` and the glossary's *want order* in step.
 
 ### SCROLL-REPORT
 
-*Decided (the owner, 12-18):* whether the window should always keep frames behind the reader is decided by data on how readers
-move, so the report carries it. The report stays one a series opening, sent at each hide and once at the fill; no notice is added.
-*What, as few numbers as answer it:* steps; turns, split by whether a stop came first (NEARBY-REST's constant); how far a reader
-goes back after a turn, as counts in a few fixed ranges; steps that waited for their frame, with the median and 90th percentile
-of the wait, forward and back apart. Cine's own steps are not the reader's and are left out, or counted apart.
-*Options:* counted in the view worker, which sees every step and every paint, and read with `telemetry()`; or in the page.
-*Rules out:* a trace of positions or times of single steps (a report holds counts, as the question shown to the user says); a
-report over the receiver's 4 KiB. *Easy to miss:* a new field is a new schema number, and the receiver keeps only the schemas its
-pattern names (`$visit_kept` in `deploy/nginx/wt-pacs.conf.template`, 1 to 3 today) while the development server has its own
-check: a report of the new schema must be kept by both, shown by a test that fails on today's pattern. The fields' table in
-`docs/adr/telemetry-in-production.md` §8 gains its rows (its test fails without them). *Check:* a scripted scroll with known
-turns and stops gives the known counts; a visit of the largest counts stays under 4 KiB; mutated; nothing added to a step but
-counting. The gate with `--brief`.
+*Decided (the owner, 12-18):* the report carries all the data likely to be useful later, not a few sums, and every user's report is
+kept. It stays one a series opening, sent at each hide and once at the fill, with no notice. *Amended 12-18, before any start: the
+first text asked for counts only.*
+*What:* (1) each step: when, from the opening; the frame it went to; how long its frame took to be painted, or that the reader left
+before it was; cine's own steps marked or left out. (2) What the view already counts and the report drops, each named with the question
+it answers, or refused with the reason. (3) Who the visit is from: a user, the team, or an automated run. `by` cannot say: the list's
+box opens a series with the same `?telemetry=1` an automated run uses. Options for automated: `navigator.webdriver`, or a value of its
+own in the address; for the team: a mark kept on the device, set once by an address. Automated visits are not kept by the receiver;
+the team's are kept and marked.
+*The words must be true:* the question shown to the user says the report holds "times, counts and the browser's kind". It must say
+that it also holds how the reader moved through the slices, and a yes kept from the old words is asked again, as was done once before
+(`docs/adr/telemetry-in-production.md` §8). Still no picture, patient, study, name or address.
+*Bounds:* a report has a stated most bytes and says when steps were left out; the browser's beacon takes 64 KiB, the receiver 4 KiB
+today. The receiver's size, its buffers and its rate limits change together, with the worst case a day derived again, since nothing
+trims the log. *Easy to miss:* a new field is a new schema number, and the receiver keeps only the schemas its pattern names
+(`$visit_kept` in `deploy/nginx/wt-pacs.conf.template`, 1 to 3 today); the development server has its own check. A test fails on today's
+pattern. *Check:* a scripted scroll with known steps, turns and stops gives the known record; the longest visit stays in bounds; an
+automated visit is not kept, a team's is and is marked; the fields' table in §8 gains its rows; each mutated. Nothing but the record is
+added to a step: the waits of a fast scroll, telemetry on and off, interleaved, a tie. The gate with `--brief`.
+
+### REPORT-STORAGE-DESIGN
+
+*Decided (the owner, 12-18):* every user's report is kept and used to improve the product; losing a host must not lose them; automated
+visits are not kept and the team's are marked (SCROLL-REPORT). Nothing is built here: the owner reads the design first.
+*Where:* a new section of `docs/adr/telemetry-in-production.md`, the subject's home. *Questions, each with its options simplest first,
+what rules each out, what decides it and a recommendation:* (1) the record: today's append-only log, or SQLite written by a receiver;
+proposed: the raw reports stay the record, and SQLite is built from them to be read, so it can always be built again. (2) The copy off
+the host, and how much is lost when a host dies: a file copied on a schedule, SQLite with streamed replicas, or a replicated SQLite;
+what each needs on a small host. (3) Growth: the endpoint is public and nothing is trimmed, so what bounds the disk without losing a
+user's report. (4) Reading it: the questions first (how readers move and wait, by device and link), then the queries; the team's
+visits apart. (5) A feedback form beside the list's options, optional: text alone first, or attachments too. An attachment can hold a
+patient's data, and anyone can post to a public form: say what each would need. (6) How long reports are kept and how one is removed,
+since a person can ask. *Sources:* official pages only, quoted verbatim, each with its date; theory, derived and measured labelled.
+*Rules out:* a service the operator cannot run alone as the only option; anything that names a deployed host.
