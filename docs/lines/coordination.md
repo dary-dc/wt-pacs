@@ -32,6 +32,7 @@ The workers read these in order, each until its closing time, and take the first
    ROW-PLANS done 12-16: the worker's procedure step 6 makes the row's own plan (N2) the rule for brief writers and, where a brief has none, for the worker (`## Plan` in its status file); draft PR into this branch, ROW-PLANS-REVIEW next. ROW-PLANS-REVIEW done 12-16: no blocker, merged into this branch `--no-ff` (PR 548); m1 to m3 in its status file. STATUSLINE-CONTEXT-REVIEW done 12-16: no blocker, merged into this branch `--no-ff` at `f251e489e` (PR 551); m1 to m6 (none blocks) and a later conflict with `claude/worker-usage` on `week_report.py`: `docs/queue/STATUSLINE-CONTEXT-REVIEW/findings.md`; the owner's local check of the line is still owed.
    12-17 (the usage session): the live check passed and D's push trigger is removed; STRANDED-FIX-GUARD (a blocked review may not strand its own fix row) and START-SCHEDULE (`start-worker` every 30 minutes, then D's timer goes) queued with their reviews. START-SCHEDULE done 12-17: draft PR 566 into `main` (schedule at :07 and :37; left-out rows in the job summary; no row is left to the timer today); START-SCHEDULE-REVIEW next, then the owner's merge and first-run check (`docs/worker-start.md` §Owner step 5).
    GATE-NO-DAEMON-REVIEW done 12-16: no blocker; PR 552 (the procedure's line) merged into this branch `--no-ff` at `e90a795bb`; PR 553 (the gate) left for the release coordinator; m1 (whether "installs" covers README's setup) in its status file.
+7. `docs/queue-release-fixes-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes on the V0 release from the owner's use of the demo (the owner, 12-18); each review merges into `claude/release-v0`, nothing into `main`; nothing on the lab host.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -56,6 +57,17 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 (D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
+
+## Resume 2026-12-18, 13:45 UTC (release fixes, then the Kyber port, then the next release)
+
+**Start here for the release's fixes.** `docs/queue-release-fixes-2026-12-18.md` is queued (four fixes, each with its review).
+* **Decided by the owner (12-18):** *Data usage* moves from the viewer to the list's options; *nearby* stays ahead first while
+  the reader moves and is centred again at a stop (it never was: a defect), an always centred window timed beside it; the report
+  gains how readers move and wait, which decides whether frames are always kept behind; on demand's fast scroll is documented
+  now and designed later. No `no-cache` on the client's modules: a fresh deploy is checked in a private tab, and the build key
+  (PR 502, dropped 12-15) is a question for the next release.
+* **Deploys** are the deploy session's; its own fix of `deploy/deploy.sh` also lands through `claude/release-v0`.
+* **Next:** the Kyber port's open decisions with the owner (the private notes), then `main` at the owner's word.
 
 ## Resume 2026-12-17, 23:45 UTC (release and demo deploy)
 
