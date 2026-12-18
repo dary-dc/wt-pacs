@@ -28,6 +28,8 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | REPORT-STORAGE-DESIGN-REVIEW | 12-18 14:30 | REPORT-STORAGE-DESIGN done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
 | REPORT-STORAGE-DESIGN-FIX (appended by REPORT-STORAGE-DESIGN-REVIEW, 12-18 15:15: blocker B1) | 12-18 15:15 | — | a commit on `claude/report-storage-design` (PR 570); its status file | 12-20 12:00 |
 | REPORT-STORAGE-DESIGN-FIX-REVIEW (the same) | 12-18 15:15 | REPORT-STORAGE-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
+| WINDOW-SHARE-FIX (appended by WINDOW-SHARE-REVIEW, 12-18 18:45: blocker B1) | 12-18 18:45 | — | a commit on `claude/window-share` (PR 573); its status file | 12-21 12:00 |
+| WINDOW-SHARE-FIX-REVIEW (the same) | 12-18 18:45 | WINDOW-SHARE-FIX done | a merging review of PR 573, as above | 12-21 20:00 |
 
 ## Briefs
 
@@ -154,3 +156,19 @@ unresolved link; the line doc updated. *Rules out:* anything that names a deploy
 *Plan.* A blind review of the fix commit(s) on PR 570 against REPORT-STORAGE-DESIGN-REVIEW's findings: each of B1, M1, M2 closed,
 nothing else changed but the minors, the quotes re-fetched; findings in its status file; not merged: the owner reads the design first.
 
+### WINDOW-SHARE-FIX
+
+*Plan.* *Decided:* close `docs/queue/WINDOW-SHARE-REVIEW/findings.md` B1 on `claude/window-share`: the held groups go first
+after a turn of one frame only, as the code's comment and the docs already say; a jump against the direction (the slider, `Home`,
+the cine loop's wrap) asks around the new frame at once, as the release does. *Options, simplest first:* in `show()`, a turn is a
+step of one frame (modulo n) against the last, and a longer step clears it as a step the same way does; or `held` cut to the groups
+within the window of the reader. *Rules out:* changing the share, the direction rule or the timed rule. *Checked by:* a unit test
+(a forward run, a jump back of more than one frame, the next want's window around the new frame, at g 1 and g 8), mutated; the
+trace test re-recorded if it moves; the gate. Also m1: the Decision (`docs/queue/WINDOW-SHARE.md` §Decision on the blocked leg)
+into `ask-model.md` §15. Not re-timed: no timed cell jumps.
+
+### WINDOW-SHARE-FIX-REVIEW
+
+*Plan.* A blind merging review of PR 573 after the fix, by a session that wrote neither: B1 closed (the jump replayed, e.g. with
+`docs/queue/WINDOW-SHARE-REVIEW/sim.mjs`), nothing else changed but m1; then everything WINDOW-SHARE-REVIEW's brief asks for the
+merge (the known `docs/lines/release.md` conflict, both sides, under 12 288 bytes), gate green on the merged tree, CI read green.

@@ -1,0 +1,47 @@
+voids 0 rows 300
+g1 F300 leg0 n10 P    1160 AA    1152 B    1150 B/P 0.991 lim 1.100 
+g1 F300 leg1 n10 P    1128 AA    1128 B    1123 B/P 0.996 lim 1.100 
+g1 F300 first P 1180 AA 1178 B 1166 B/P 0.988 lim 1.050 
+g1 F40  leg0 n10 P    4056 AA    4072 B    4020 B/P 0.991 lim 1.100 
+g1 F40  leg1 n10 P    3910 AA    3886 B    3878 B/P 0.992 lim 1.100 
+g1 F40  first P 1177 AA 1163 B 1177 B/P 1.000 lim 1.050 
+g1 L12  leg0 n10 P     962 AA     965 B     934 B/P 0.971 lim 1.100 
+g1 L12  leg1 n10 P    1062 AA    1076 B    1000 B/P 0.941 lim 1.100 
+g1 L12  leg2 n10 P     982 AA     990 B     942 B/P 0.960 lim 1.100 
+g1 L12  leg3 n10 P    1059 AA    1054 B     982 B/P 0.927 lim 1.100 
+g1 L12  leg4 n10 P     980 AA     972 B    1004 B/P 1.025 lim 1.100 
+g1 L12  leg5 n10 P    1052 AA    1060 B    1012 B/P 0.962 lim 1.100 
+g1 L12  first P 1192 AA 1176 B 1193 B/P 1.001 lim 1.050 
+g1 L20  leg0 n10 P    1582 AA    1634 B    1638 B/P 1.035 lim 1.100 
+g1 L20  leg1 n10 P    1661 AA    1760 B    1697 B/P 1.022 lim 1.100 
+g1 L20  leg2 n10 P    1569 AA    1628 B    1698 B/P 1.082 lim 1.100 
+g1 L20  leg3 n10 P    1664 AA    1800 B    1600 B/P 0.961 lim 1.100 
+g1 L20  leg4 n10 P    1608 AA    1668 B    1653 B/P 1.028 lim 1.100 
+g1 L20  leg5 n10 P    1717 AA    1711 B    1699 B/P 0.990 lim 1.100 
+g1 L20  first P 1171 AA 1160 B 1178 B/P 1.006 lim 1.050 
+g1 STOP leg0 n10 P    2017 AA    1904 B    1958 B/P 0.971 lim 1.100 
+g1 STOP leg1 n10 P    2149 AA    2117 B    1971 B/P 0.917 lim 1.100 
+g1 STOP first P 1175 AA 1193 B 1189 B/P 1.012 lim 1.050 
+g8 F300 leg0 n10 P    1145 AA    1163 B    1138 B/P 0.994 lim 1.100 
+g8 F300 leg1 n10 P    1146 AA    1150 B    1150 B/P 1.004 lim 1.100 
+g8 F300 first P 1176 AA 1189 B 1194 B/P 1.015 lim 1.050 
+g8 F40  leg0 n10 P    4064 AA    3835 B    3824 B/P 0.941 lim 1.100 
+g8 F40  leg1 n10 P    3882 AA    3989 B    3858 B/P 0.994 lim 1.100 
+g8 F40  first P 1162 AA 1172 B 1151 B/P 0.990 lim 1.050 
+g8 L12  leg0 n10 P     945 AA     894 B     908 B/P 0.960 lim 1.100 
+g8 L12  leg1 n10 P     994 AA     991 B    1001 B/P 1.007 lim 1.100 
+g8 L12  leg2 n10 P     949 AA     914 B     917 B/P 0.966 lim 1.100 
+g8 L12  leg3 n10 P    1146 AA    1165 B    1162 B/P 1.014 lim 1.100 
+g8 L12  leg4 n10 P     946 AA     920 B     938 B/P 0.990 lim 1.100 
+g8 L12  leg5 n10 P    1112 AA    1148 B    1221 B/P 1.098 lim 1.100 
+g8 L12  first P 1165 AA 1148 B 1177 B/P 1.010 lim 1.050 
+g8 L20  leg0 n10 P    1564 AA    1610 B    1609 B/P 1.028 lim 1.100 
+g8 L20  leg1 n10 P    1676 AA    1672 B    1688 B/P 1.007 lim 1.100 
+g8 L20  leg2 n10 P    1567 AA    1667 B    1686 B/P 1.076 lim 1.100 
+g8 L20  leg3 n10 P    1796 AA    1868 B    1904 B/P 1.060 lim 1.100 
+g8 L20  leg4 n10 P    1552 AA    1578 B    1638 B/P 1.055 lim 1.100 
+g8 L20  leg5 n10 P    1784 AA    1807 B    1788 B/P 1.002 lim 1.100 
+g8 L20  first P 1164 AA 1165 B 1168 B/P 1.004 lim 1.050 
+g8 STOP leg0 n10 P    1812 AA    1894 B    1998 B/P 1.103 lim 1.100 WORSE
+g8 STOP leg1 n10 P    2398 AA    2474 B    2488 B/P 1.038 lim 1.100 
+g8 STOP first P 1179 AA 1154 B 1165 B/P 0.988 lim 1.050 
