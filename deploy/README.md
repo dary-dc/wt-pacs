@@ -45,8 +45,8 @@ checks them, and exits 1 naming the check that failed, and whether the images be
 checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider (on
 the one host tried, 2026-12-18, it did: 8765 timed out), so the browser checks, from another machine, still close a first
 deploy. *Shown* by `deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables
-stubbed (the hand-over in a real `--filter=blob:none` clone), and by that host's first deploy; a roll back and the
-hand-over have not run on a real host.
+stubbed (the hand-over in a real `--filter=blob:none` clone), and by that host's first two deploys (the
+second, 2026-12-18, through the hand-over, from a full clone); a roll back has not run on a real host.
 
 A clone checked out at a commit whose `deploy.sh` has no hand-over yet (before `claude/deploy-own-script`) runs the new
 commit's own once by hand, from the clone: `git fetch && bash -c "$(git show <commit>:deploy/deploy.sh)" deploy/deploy.sh <commit>`.

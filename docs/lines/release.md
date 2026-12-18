@@ -1,7 +1,7 @@
 # Release
 
 Last verified 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
-and the demo deploy's state 2026-12-17 23:50 UTC. Finished entries
+and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 and PR 509's
 body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
@@ -87,11 +87,11 @@ load. *Never run*: Firefox, WebKit.
   all 2026-12-18: on demand's fast scroll and the session limits, PR 567 (`ce9f2ad55`); *Data usage* on the series list,
   PR 568; a timeout on 8765 taken as no plain-HTTP copy, PR 569; `deploy/deploy.sh` hands a commit that is not an
   ancestor of the clone's over to that commit's own, and the README clones with `--filter=blob:none`, PR 571 (four minor
-  findings open). Neither deploy change has run on a real host. Telemetry kept by a user's yes unless `VISIT_REPORTS=0`,
-  offered only where kept: PR 572 (`f21afa5b1`, no blocker); its web-image check runs in the merge's CI.
+  findings open). Telemetry kept by a user's yes unless `VISIT_REPORTS=0`, offered only where kept: PR 572 (`f21afa5b1`).
+  All are in `main` and on the demo. Next, for a later `main`: the memory window's share (PR 573), then the fuller report.
 
-* **The demo deploy** of `main` `91c73b8b4`: live since 2026-12-18, the checks from outside passed; a phone over cellular
-  is owed, and the deploy agent is not installed.
+* **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
+  cellular is owed, and the deploy agent is not installed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
@@ -109,7 +109,7 @@ load. *Never run*: Firefox, WebKit.
 
 | PR | what | state |
 | --- | --- | --- |
-| #509 | `claude/release-v0` into `main` | merged 2026-12-17 as a fast-forward, `main` at `91c73b8b4` |
+| #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
