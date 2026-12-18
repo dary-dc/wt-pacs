@@ -215,7 +215,7 @@ function sending(on, by = "user") {
   visit.sending = on;
   visit.by = on ? by : null;
   askEl.hidden = true;
-  sendingEl.hidden = false;
+  if (by === "user") sendingEl.hidden = false;
   sendEl.checked = on;
   if (on) polled();
   sendFilled();
@@ -373,6 +373,8 @@ function panelsOn() {
   if (byAddress(q)) {
     telemetryEl.hidden = false;
     sending(true, "address");
+    // The bar's box, which says it sends, only where the host keeps reports.
+    offered().then((kept) => (kept ? (sendingEl.hidden = false) : sending(false, "address")));
   }
   if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 }

@@ -3,6 +3,7 @@ import { dialFields } from "./dial-link.js";
 import { checkPair, deliveryOf, pairOf } from "./pair.js";
 import { choosePreset, chosen, DEFAULT_PRESET, PRESETS } from "../view/presets.js";
 import { withExtras } from "./screen.js";
+import { offered } from "./telemetry.js";
 
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 /** A series' link; an AV1 view's dials at once where its host's port is known: viewer/dial-link.js. */
@@ -128,6 +129,7 @@ if (body) {
       draw(chosen);
     };
     extras.hidden = false;
+    offered().then((kept) => (document.getElementById("telemetry").hidden = !kept));
     draw(q);
     for (const u of codeOf(metas)) fetch(u, { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
   } catch (e) {

@@ -66,7 +66,7 @@ services:
       WT_URL: "${WT_URL:-https://127.0.0.1:4433/}"
       EXACT_SERIES: "${EXACT_SERIES:-}"
       EXACT_WT_URL: "${EXACT_WT_URL:-https://127.0.0.1:4434/}"
-      VISIT_REPORTS: "${VISIT_REPORTS:-}"
+      VISIT_REPORTS: "${VISIT_REPORTS:-1}"
       WS_UPSTREAM: "server:4433"
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"

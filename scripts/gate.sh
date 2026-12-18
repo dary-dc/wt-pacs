@@ -117,6 +117,9 @@ fi
 step "deploy: every module the web image's files name is in it"
 run 1 sh deploy/web-files_test.sh
 
+step "deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value"
+run 1 sh deploy/entrypoint_test.sh
+
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 

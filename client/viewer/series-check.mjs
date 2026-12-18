@@ -194,5 +194,14 @@ say(new RegExp(`frame 1 of ${FAM} .*received ${FAM}, exact 0`).test(refused.stat
   say(linked.preset === "wider", `?preset=wider did not win over the kept choice: ${JSON.stringify(linked)}`);
 }
 await browser.close();
+// Telemetry offered where the dev host keeps reports, and not where it keeps none.
+for (const [kept, args] of [[1, ["--visit-reports", `${T}/visits.log`]], [0, []]]) {
+  const at = await host("--series-dir", `${T}/out`, ...args);
+  try {
+    execFileSync("node", [path.join(ROOT, "client/viewer/telemetry-check.mjs"), "--url", at, "--series", "grey3", "--kept", String(kept), "--lines", `cat ${T}/visits.log`], { stdio: "inherit" });
+  } catch {
+    failures.push(`telemetry check, kept ${kept}`);
+  }
+}
 console.log(failures.length ? `series check: ${failures.join("; ")}` : `series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; the data usage setting on the list, kept and run, ?preset= winning; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own`);
 process.exit(failures.length ? 1 : 0);

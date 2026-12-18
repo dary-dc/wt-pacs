@@ -18,11 +18,12 @@ if [ -f /tls/cert.pem ] && [ -f /tls/key.pem ]; then
   HTTP_LISTEN=127.0.0.1:8765
   TLS_LISTEN="listen 443 ssl; http2 on; ssl_certificate /tls/cert.pem; ssl_certificate_key /tls/key.pem;"
 fi
-# VISIT_REPORTS=1 keeps the reports users chose to send in /reports/visits.log: deploy/README.md §Visit reports.
-VISIT_REPORT=""
-if [ "${VISIT_REPORTS:-}" = 1 ]; then
-  VISIT_REPORT=$(cat /etc/nginx/templates/visit-report.conf)
-fi
+# The reports users chose to send are kept in /reports/visits.log unless VISIT_REPORTS=0: deploy/README.md §Visit reports.
+case "${VISIT_REPORTS:-}" in
+  ""|1) VISIT_REPORT=$(cat /etc/nginx/templates/visit-report.conf) ;;
+  0) VISIT_REPORT="" ;;
+  *) echo "VISIT_REPORTS \"$VISIT_REPORTS\" is neither 0 nor 1" >&2; exit 1 ;;
+esac
 # WS_UPSTREAM, the server's WebSocket listener as host:port, is tunnelled to from `/id/`: deploy/README.md §The WebSocket on 443.
 WEBSOCKET=""
 if [ -n "$WS_UPSTREAM" ]; then

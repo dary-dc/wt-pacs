@@ -835,9 +835,12 @@ server passes.
 
 ## Visit reports
 
-Off unless `VISIT_REPORTS=1` is set for the `web` service. Then `GET /visit-report` answers 204, so the page asks each user once
-whether to send telemetry, and each report a user chose to send (or a page opened with `?telemetry=1` sent, a lab run's) is one line of `/reports/visits.log` on the
-`visit-reports` volume: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
+Kept unless `VISIT_REPORTS=0` is set for the `web` service (unset, empty or `1` keep them; any other value stops the container
+at its start, naming it). Where kept, `GET /visit-report` answers 204, so the list offers its *telemetry* box and the page asks each
+user once whether to send telemetry, and each report a user chose to send (or a page opened with `?telemetry=1` sent, a lab run's) is
+one line of `/reports/visits.log` on the `visit-reports` volume, which outlives the container made anew. At `VISIT_REPORTS=0` the
+host answers 404 and the page offers telemetry nowhere: the list shows no box, the viewer no question, and `?telemetry=1` typed by
+hand shows its panel and no box that claims to send. A line: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
 [`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
 
 What the receiver takes: a body of at most 4 KiB (a real report is about 1 KiB), with no `Origin` or the page's own host's, at
@@ -851,12 +854,8 @@ docker compose exec web sh -c 'cat /reports/visits.log' | jq -r .report | jq .  
 docker compose exec web sh -c ': > /reports/visits.log'                         # empty
 ```
 
-Nothing removes a line by itself. The operator's cap, from the host's crontab, keeps the newest 10 000 lines (at most 83 MB, about
-9 MB of real reports) once a day:
-
-```bash
-0 4 * * * cd /path/to/wt-pacs && docker compose -f deploy/compose.yml exec -T web sh -c 'f=/reports/visits.log; tail -n 10000 $f > $f.keep && cat $f.keep > $f && rm $f.keep'
-```
+Nothing removes a line: the log grows until the operator moves it, at most the worst case above a day. Where the reports go from
+here is being designed apart; nothing here trims, rotates or copies them.
 
 ## Open
 
