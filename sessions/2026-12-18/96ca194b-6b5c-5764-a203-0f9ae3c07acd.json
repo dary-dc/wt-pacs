@@ -1,0 +1,28 @@
+{
+ "input": 53,
+ "read": 1819047,
+ "w5m": 0,
+ "w1h": 49402,
+ "out": 13374,
+ "requests": 27,
+ "side_requests": 0,
+ "start_load": 47840,
+ "peak_context": 83736,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.0267,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-18T15:19:19.130Z",
+ "through": "2026-12-18T15:21:58.349Z",
+ "session_id": "96ca194b-6b5c-5764-a203-0f9ae3c07acd",
+ "line": "usage: 27 requests (0 subagent), read 1819k, write 0 5m + 49k 1h, input 53, output 13k, start load 48k, peak context 84k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.03 at list price, claude-opus-5-5, through 2026-12-18 15:21 UTC",
+ "branch": "claude/report-storage-design",
+ "remote_session": "cse_01BSzJmxK4zAMh9HwTtWJUYf",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
