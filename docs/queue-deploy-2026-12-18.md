@@ -63,9 +63,10 @@ its box, but the series list still shows *telemetry: live numbers, sent to this 
 reports, asked as the viewer asks (`offered` in `client/viewer/telemetry.js`), without delaying the list. (3) `?telemetry=1` typed
 by hand where none are kept still shows the live panel, and the page does not claim to send. The sending on a hide before the
 host's answer stays (`docs/adr/telemetry-in-production.md` §8 says why).
-(4) On by default, the log's bound cannot wait for an operator's crontab (README §Visit reports: about 71 MB a day at worst).
-*Options:* the web container trims its own log once a day, or `deploy/host-setup.sh` installs the README's line. *Predicted:* the
-container, as it covers a deploy made without that script. The README's own crontab line then goes.
+(4) Nothing here removes a report (amended 12-18, before any start: the first text had the log trimmed daily). Users' reports are
+to be kept, and where they are copied to is being designed apart from this row: build no trim, no rotation and no copy. The
+README's crontab line, which keeps only the newest 10 000 lines, goes; the README says instead that the log grows until the
+operator moves it, with the worst case a day it already derives.
 *Easy to miss:* `VISIT_REPORTS` set empty; lab runs, where the question appearing after the first picture would change what is
 timed or drawn, so each lab host's and check's setting is written out, off where it was off; `server/dev-server.py`, off
 without its flag, so its list shows no telemetry; `lab/visit-report/check.mjs` and `deploy/check_equivalence.sh`, which expect off.
@@ -74,5 +75,5 @@ size, or to the server's own telemetry, which stays each deployment's and build'
 template and ADR section: whichever lands second takes in the other.
 *Check:* in headless Chromium against the web image: the list's box ticked, a series opened, the tab hidden, and the visit's id
 read back from `visits.log`; the same through the viewer's *Send*; with `VISIT_REPORTS=0` no telemetry option on the list or in
-the viewer and no line kept; the log trimmed while nginx writes to it, with no line after the trim lost. Each test mutated.
+the viewer and no line kept; the lines kept survive the web container made anew. Each test mutated.
 `deploy/README.md`, the ADR's §7 and §8, `docs/defaults.md`, `client/README.md` and the line docs in step. The gate with `--brief`.
