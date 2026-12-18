@@ -85,7 +85,10 @@ load. *Never run*: Firefox, WebKit.
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md`), each a draft
   PR into this branch, merged by its review (findings in its status file): on demand's fast scroll documented and the
   session limits corrected, PR 567, merged 2026-12-18 at `ce9f2ad55`; the *Data usage* setting off the viewer's bar onto
-  the series list's options, PR 568, merged 2026-12-18.
+  the series list's options, PR 568, merged 2026-12-18; keeping every report (storage, the copy off the host, reading,
+  a feedback form, retention), a design only, `docs/adr/telemetry-in-production.md` §9, PR 570, 2026-12-18, not merged: the
+  owner reads it first; its blind review's blocker (the copy off the host skipped today's file under rsync's append mode)
+  and two majors fixed 2026-12-18; the fix's blind review, 2026-12-18, found no blocker and four wording minors.
 
 * **The demo deploy** of `main` `91c73b8b4`: live since 2026-12-18, the checks from outside passed; a phone over cellular
   is owed, and the deploy agent is not installed.
