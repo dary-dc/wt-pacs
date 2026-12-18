@@ -10,7 +10,7 @@ import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { byAddress, choice, choose, deviceOf, download, offered, reportOf, send, shownAt, softwareRenderer } from "/client/viewer/telemetry.js";
+import { byAddress, choice, choose, deviceOf, download, fromOf, offered, reportOf, send, shownAt, softwareRenderer, stepsOf } from "/client/viewer/telemetry.js";
 
 // The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
@@ -91,7 +91,8 @@ let invert = false;
 let view = null;
 /** Set once the exact series is connected: the lossless button shows only then. */
 let exactConnected = false;
-const visit = { id: crypto.randomUUID(), openedAt: now(), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
+const openedAt = now();
+const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 hooks?.arm(() => ({ received: progress.have, errors }));
 watchRoom();
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
@@ -109,17 +110,24 @@ const pair = await pairing.catch((e) => {
 sliceEl.hidden = false;
 if (pair) connectExact(pair);
 panelsOn();
-if (preset.decode === 1) show(0);
+if (preset.decode === 1) showFrame(0);
 
 // The reader's controls.
 losslessEl.onclick = () => {
   visit.losslessPresses += 1;
   view.exact();
 };
-function show(i) {
+function showFrame(i) {
   const step = view.show(i);
   follow(view.current);
   status();
+  return step;
+}
+/** A reader's step, which the telemetry records: cine's are the view worker's own. */
+function show(i) {
+  const at = now();
+  const step = showFrame(i);
+  visit.steps.step(at, view.current);
   return step;
 }
 
@@ -200,10 +208,10 @@ addEventListener("resize", () => view.resize(size()));
 /** The telemetry's report: sent at each hide and once at the fill while it is on; the button saves it either way. */
 function report() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, preset: preset.name,
-    fillFrames: preset.decode === 1 ? null : progress.total, by: visit.by, firstPictureMs: visit.firstPictureMs,
+    fillFrames: preset.decode === 1 ? null : progress.total, from: visit.from, by: visit.by, firstPictureMs: visit.firstPictureMs,
     firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
-  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device });
+  return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device, steps: visit.steps });
 }
 function sendNow() {
   visit.sent += 1;
@@ -394,6 +402,7 @@ function viewEvents() {
     shown: (s) => {
       shown = s;
       shownAt(visit, s);
+      visit.steps.painted(s.drawnMs + issuedAt, s.i);
       const mark = markOf(s);
       markEl.className = mark.className;
       markEl.textContent = mark.text;

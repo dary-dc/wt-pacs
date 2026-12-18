@@ -78,7 +78,7 @@ class DevServer(unittest.TestCase):
 
     def test_visit_reports_offered_and_kept_only_when_asked(self):
         """Without --visit-reports the endpoint is 404 both ways; with it a GET offers, and a report from no Origin or the page's own is one
-        more line `{at, report}`; over 4 KiB, another site's Origin, a control byte or a body that is not a report is not kept."""
+        more line `{at, report}`; over 16 KiB, another site's Origin, a control byte or a body that is not a report is not kept."""
         self.assertEqual(self.get("/visit-report")[0], 404)
         self.assertEqual(self.post("/visit-report", b"{}"), 404)
         kept = Path(self.tmp.name) / "visits.log"
@@ -86,14 +86,14 @@ class DevServer(unittest.TestCase):
         try:
             self.assertEqual(self.get("/visit-report")[0], 204)
             self.assertFalse(kept.exists())
-            report = b'{"schema":3,"a":"\\"}\\n{\\"b\\":1}"}'
+            report = b'{"schema":4,"from":"user","a":"\\"}\\n{\\"b\\":1}"}'
             self.assertEqual(self.post("/visit-report", report, origin=self.base), 204)
-            self.assertEqual(self.post("/visit-report", b'{"schema":3,"a":"' + b"x" * 4096 + b'"}'), 413)
+            self.assertEqual(self.post("/visit-report", b'{"schema":4,"a":"' + b"x" * 16384 + b'"}'), 413)
             self.assertEqual(self.post("/visit-report", report, origin="https://elsewhere.example"), 403)
-            self.assertEqual(self.post("/visit-report", b'{"schema":3,"a":"\x01"}'), 204)
+            self.assertEqual(self.post("/visit-report", b'{"schema":4,"a":"\x01"}'), 204)
             self.assertEqual(self.post("/visit-report", b"{}"), 204)
             self.assertEqual(self.post("/elsewhere", report), 404)
-            self.assertEqual(self.post("/visit-report", b'{"schema":3}'), 204)
+            self.assertEqual(self.post("/visit-report", b'{"schema":4}'), 204)
             lines = kept.read_text().splitlines()
             self.assertEqual(len(lines), 1)
             line = dev_server.json.loads(lines[0])
@@ -102,15 +102,18 @@ class DevServer(unittest.TestCase):
         finally:
             dev_server.Handler.visit_reports = None
 
-    def test_visit_reports_of_schema_3_kept_and_no_other(self):
-        """The page's schema lands and no other does, schemas 1 and 2 included: a reload ends an older page here, unlike the deploy's filter."""
+    def test_visit_reports_of_schema_4_kept_and_no_other(self):
+        """The page's schema lands and no other does, schemas 1 to 3 included: a reload ends an older page here, unlike the deploy's filter;
+        an automated visit is not kept, a team's is."""
         kept = Path(self.tmp.name) / "schemas.log"
         dev_server.Handler.visit_reports = kept
         try:
             for schema in (1, 2, 3, 4, 13, 0):
                 self.assertEqual(self.post("/visit-report", b'{"schema":%d,"a":1}' % schema), 204)
+            for who in (b"automated", b"team", b"user"):
+                self.assertEqual(self.post("/visit-report", b'{"schema":4,"from":"%s","a":1}' % who), 204)
             reports = [dev_server.json.loads(line)["report"] for line in kept.read_text().splitlines()]
-            self.assertEqual(reports, ['{"schema":3,"a":1}'])
+            self.assertEqual(reports, ['{"schema":4,"a":1}', '{"schema":4,"from":"team","a":1}', '{"schema":4,"from":"user","a":1}'])
         finally:
             dev_server.Handler.visit_reports = None
 
