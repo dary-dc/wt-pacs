@@ -324,8 +324,9 @@ agent string, the renderer's name, an error's text, the address (the host's line
 link were the three the report dropped. A step records nothing but its time, frame and wait: the picture's quality, its window and its
 exactness stay with the counts above.
 
-**At most 16 KiB a line's body** (`MOST_BYTES`, the receiver's limit): a report about 1.2 KiB without steps leaves room for about
-1 000 steps of a few minutes' reading; a longer visit keeps its first steps and counts the rest. The browser's beacon takes 64 KiB.
+**At most 16 KiB a line's body** (`MOST_BYTES`, the receiver's limit): a report without steps, about 1 KB here, leaves room for
+about 1 000 steps (derived: a step of ms in five digits is about 15 bytes); a longer visit keeps its first steps and counts the rest.
+The browser's beacon takes 64 KiB. The receiver's day at its rate limits: `deploy/README.md` §Visit reports.
 
 **Where it is kept**: one line of `/reports/visits.log` (the `visit-reports` volume) a send, `{"at": ISO time, "report": the body as
 a JSON string}`. Read with `jq -r .report /reports/visits.log | jq .`; emptied with `: > /reports/visits.log`.

@@ -843,11 +843,14 @@ host answers 404 and the page offers telemetry nowhere: the list shows no box, t
 hand shows its panel and no box that claims to send. A line: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
 [`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
 
-What the receiver takes: a body of at most 4 KiB (a real report is about 1 KiB), with no `Origin` or the page's own host's, at
-most 2 a minute from one address (a burst of 5) and **6 a minute in all** (a burst of 30). It keeps a body only if it starts
-`{"schema":1,`, `{"schema":2,` or `{"schema":3,` and holds no control byte, so the line is at most twice the body (`escape=json` writes `"` and `\` as two bytes).
-**The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of at most 8.2 kB, **about 71 MB**
-(derived; the widest line measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB.
+What the receiver takes: a body of at most 16 KiB (a report without the reader's steps is about 1 KiB, a step about 15 bytes, and
+the page cuts its steps to fit), with no `Origin` or the page's own host's, at most 2 a minute from one address (a burst of 5) and
+**6 a minute in all** (a burst of 30). It keeps a body only if it starts `{"schema":1,` to `{"schema":4,`, holds no control byte, and
+does not start `{"schema":4,"from":"automated",` (a browser a WebDriver drives: a lab run's), so the line is at most twice the body
+(`escape=json` writes `"` and `\` as two bytes). **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of
+at most 32.8 kB, **about 283 MB** (derived from the limits; *corrected 2026-12-18*: about 71 MB at the 4 KiB body before schema 4,
+the widest line then measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB without steps, about
+150 MB with a thousand steps each (derived: 17 kB a line). The rates were left as they were: a visit sends at least twice, at the fill and at a hide.
 
 ```bash
 docker compose exec web sh -c 'cat /reports/visits.log' | jq -r .report | jq .   # read

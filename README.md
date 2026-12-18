@@ -386,7 +386,9 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
   decode (by kind) and paint times, the bandwidth in, and, where the browser counts them (Firefox, not Chrome), the round trip
   and the loss of the client's sent packets (asks and acknowledgements, not the frames' direction)
   ([`client/README.md`](client/README.md) §The viewer, *`?telemetry=1`*); with it the visit's report goes to a host that keeps
-  reports, with no question ([`docs/adr/telemetry-in-production.md`](docs/adr/telemetry-in-production.md) §8).
+  reports, with no question ([`docs/adr/telemetry-in-production.md`](docs/adr/telemetry-in-production.md) §8). A report says who the
+  visit is from: `?team=1`, opened once, marks the device as the team's from then on (`?team=0` unmarks it); a browser a WebDriver
+  drives (a lab run) is `automated`, and the host keeps none of its reports.
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
   frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does
   not count here); frames per decode route; the codec; the GPU renderer, *(software)* when it is not a GPU; the fill's
