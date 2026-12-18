@@ -124,7 +124,7 @@ WebTransport session (§4). **What decides it:** delivery when the page is hidde
   at once per reporting origin, sent by the browser when the document goes away. Shipped in Chromium only, to this
   record's knowledge (I): not a base the three engines share.
 
-**Recommendation: (a), a JSON string body (`text/plain`, safelisted, so no preflight), same origin, one record ≤ 4 KiB**
+**Recommendation: (a), a JSON string body (`text/plain`, safelisted, so no preflight), same origin, one record ≤ 4 KiB** (*corrected 2026-12-18*: ≤ 16 KiB since schema 4 carries the reader's steps, §8)
 (I: §1's record is a few hundred bytes); sent on `visibilitychange` to hidden, a later hide sending only what changed
 (a sequence number joins them); an exactness failure sent at once. `pagehide` as a second trigger only where
 `visibilitychange` is not fired (I: older WebKit). A `false` return is counted, not retried. No batching across page
@@ -259,9 +259,11 @@ sending and leaves the panel alone (2026-12-18: before, the box showed ticked an
 
 **Without the address the user turns it on.** A host that keeps reports (unless `VISIT_REPORTS=0`; *corrected 2026-12-18*: was only at `VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the
 page asks once, after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send telemetry to this server when you
-leave a page, from this browser from now on? It holds times, counts and the browser's kind: no picture, patient, study, name or address.
-The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on this device, kept in
-`localStorage` (`wt-pacs.telemetry`; a choice kept under the old key `wt-pacs.visit-report` is asked once more). The bar's *telemetry* box
+leave a page, from this browser from now on? It holds times, counts, how you moved through the slices and the browser's kind: no picture,
+patient, study, name or address. The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on
+this device, kept in `localStorage` (`wt-pacs.telemetry-steps`). A choice made under earlier words is read so (2026-12-18, when the steps
+joined the report): a *Send* kept under `wt-pacs.telemetry`, whose words named no steps, is asked again, and its *Don't send* stands; one
+kept under the older key `wt-pacs.visit-report` is asked again, as it was since 2026-12-06. The bar's *telemetry* box
 is off one press away, and its press is kept. A host that answers anything else shows no question and no box. A browser that keeps no
 storage asks on each visit. A person's *Send* shows no panel: nobody is shown it unasked.
 
@@ -280,7 +282,8 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 3; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 4; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
 | `by` | `user`/`address`/null | who turned it on: a person's choice or `?telemetry=1` (a lab run); null in a download while off |
@@ -298,19 +301,31 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `errors` | counts by code | what failed: the words before an error's first colon (`frame`, `connect`, `lossless`), never its text |
 | `view.at` | ms since the page's module ran | how old the counts below are |
 | `view.held`, `.window`, `.decodedAhead` | frames | how much of the window was ready |
+| `view.decodedBehind` | frames | how many frames in a row behind the reader, against the reading direction, were decoded: what a turn finds ready |
 | `view.cached`, `.cachedAhead`, `.fromCache` | frames | what the device's store kept and served |
+| `view.cacheQueuePeak` | bytes | the most coded bytes ever waiting for their write to the device's store: how near the store's writes came to the memory beside the view (`docs/client/evidence/ask-model.md` §12.12) |
 | `view.downloadMs`, `.paintMs` | mean ms a frame | where a frame's time went |
 | `view.decodeMs.view`, `.level`, `.exact` | mean ms a frame of that kind, null where none | a decode by kind: the AV1 view's frame, a resolution preview's level picture, an exact frame (the exact series' or one asked on request) |
 | `view.bytes` | bytes | the coded bytes received |
+| `view.linkFrames` | frames | the frames that came over the link, a frame asked again counted again, the store's reads not: against `frames.received`, how often a frame let go was fetched again |
 | `view.rttMs`, `.packetsLost`, `.packetsSent` | ms, counts | the link, where the browser counts it (Chromium's WebTransport stats), else null |
 | `device.engine`, `.major` | `chromium`/`firefox`/`webkit`, integer | which browser, to its major version only |
 | `device.system`, `.mobile` | family, boolean | phone or desktop, which system family |
 | `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory and link where the browser says |
 | `device.screen` | CSS px, ratio | the screen's size and density |
 | `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
+| `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
+| `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
 
 **Never in it**: pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
 agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).
+
+**Of the view's counts, every one is in it** since schema 4: `decodedBehind`, the store's write queue's peak and the frames over the
+link were the three the report dropped. A step records nothing but its time, frame and wait: the picture's quality, its window and its
+exactness stay with the counts above.
+
+**At most 16 KiB a line's body** (`MOST_BYTES`, the receiver's limit): a report about 1.2 KiB without steps leaves room for about
+1 000 steps of a few minutes' reading; a longer visit keeps its first steps and counts the rest. The browser's beacon takes 64 KiB.
 
 **Where it is kept**: one line of `/reports/visits.log` (the `visit-reports` volume) a send, `{"at": ISO time, "report": the body as
 a JSON string}`. Read with `jq -r .report /reports/visits.log | jq .`; emptied with `: > /reports/visits.log`.
@@ -353,6 +368,16 @@ before. A fill of under 0.4 s sees at most one poll, so a longer fill's cost of 
 while visible; turned off and on after the fill, nothing more. The parent's page fails the first two in two runs of two; the page's six
 mutants each fail it. The largest report is now posted from its own loopback address: the page's three sends spend most of one
 address's burst of five.
+
+**The steps, timed** (pre-registered 2026-12-18 19:55 UTC by the session that built the steps, before any run;
+`lab/scroll-report/waits.mjs`). *Claim:* the record adds nothing to a step. *Arms:* the parent (`claude/release-v0` `25a8a4f1b`) and this
+tree, each with telemetry off and with `?telemetry=1` (the 1 s poll, the panel and the sends running), in a Williams order over the four,
+12 rounds. *A visit:* 500 ms after the first picture, 120 `ArrowRight` steps 16 ms apart (a fast wheel); a step's wait is from its key to
+the page's receipt of the next `shown` event of its frame, read by a listener of the harness's own, the same on both trees; a step with
+none before the next key is left. *Verdict:* per round, this tree's median wait minus the parent's, off and on apart; a tie when the
+median of the 12 differences has a 95 % bootstrap interval holding 0 or inside ±0.5 ms, and likewise for the steps left. *Fixtures:* this
+container (4 cores, no GPU), headless Chromium of Playwright 1.63.0, SwiftShader, loopback, no throttle; one `series-server`, each tree's
+`dev-server.py`; a synthetic series of 256 copies of the contract's 16-bit grey frame. No phone, no real link, no other engine.
 
 **What a send at a hide does not cover** (sources: Chrome for Developers, *Page Lifecycle API*, read 2026-12-06; quoted as fetched).
 It names `visibilitychange` as firing when a user "switches apps on mobile operating systems", calls *hidden* "the last state change that's
