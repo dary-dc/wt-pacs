@@ -29,7 +29,8 @@ Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/r
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 *2026-12-18:* on demand's fast scroll is a known limit and an open question in [the design](../client/design.md)
-(§Known limits, §Open), docs only, PR 567 into `claude/release-v0`, its review next.
+(§Known limits, §Open), docs only, PR 567, merged into `claude/release-v0` at `ce9f2ad55`
+after its review (no blocker).
 
 **Known, not carried by a row:**
 
