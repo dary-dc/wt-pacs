@@ -35,3 +35,21 @@ FAIL frames 10-39 kept (10,11,12,13,14)
 FAIL: the data usage setting: on demand chosen, the page reads ... "chosen":"window"
 FAIL: the data usage setting: the browser did not keep the choice for the next open
 viewer check: 2 failing (chromium, ts)
+WINDOW-SHARE, 2026-12-18: the share, the kept direction and the held groups after a turn (wantOrder, Controller.show, #parts); each run against controller.test.mjs, presets.test.mjs and window.test.mjs (node 22, 60 s each: window.test.mjs takes over 2 min unmutated on this container while a timed run shares it, so its timeouts are not counted). Every mutant caught by controller.test.mjs.
+== mutant (no share behind): client/view/controller.js: 'back < owedBehind(groups.length + 2)' -> 'back < 0'
+client/view/controller.test.mjs: not ok (FAIL a step past the window asks only what the window keeps)
+== mutant (no behind from a window of three): client/view/controller.js: 'Math.floor((w + 1) / (AHEAD_PER_BEHIND + 1))' -> 'Math.floor(w / (AHEAD_PER_BEHIND + 1))'
+client/view/controller.test.mjs: not ok (FAIL one order)
+== mutant (a side that ends ends the order): client/view/controller.js: 'while (ahead.length || behind.length)' -> 'while (ahead.length && behind.length)'
+client/view/controller.test.mjs: not ok (FAIL one order)
+== mutant (a one-step turn clears the direction): client/view/controller.js: 'if (!this.#turned) this.#toward = sign;' -> 'this.#toward = this.#turned ? 0 : sign;'
+client/view/controller.test.mjs: not ok (FAIL a stop and a one-step turn keep the window, two steps the other way turn it)
+client/view/presets.test.mjs: not ok (not ok 5 - every preset cuts the one order)
+== mutant (no held groups after a turn): client/view/controller.js: 'this.#turned ? this.#heldGroups : new Set()' -> 'new Set()'
+client/view/controller.test.mjs: not ok (FAIL the fill of a series over the window wants the window alone)
+client/view/presets.test.mjs: not ok (not ok 5 - every preset cuts the one order)
+== mutant (the held groups first while moving too): client/view/controller.js: 'this.#turned ? this.#heldGroups : new Set()' -> 'this.#heldGroups'
+client/view/controller.test.mjs: not ok (FAIL a step past the window asks only what the window keeps)
+client/view/presets.test.mjs: not ok (not ok 5 - every preset cuts the one order)
+== mutant (moving, held groups not first): client/view/controller.js: 'const groups = others.filter((j) => held.has(j)).sort(nearest);' -> 'const groups = []; held = new Set();'
+client/view/controller.test.mjs: not ok (FAIL one order)
