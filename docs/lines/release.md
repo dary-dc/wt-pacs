@@ -82,19 +82,15 @@ load. *Never run*: Firefox, WebKit.
 
 ## In flight
 
-* **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md`), each a draft
-  PR into this branch, merged by its review (findings in its status file): on demand's fast scroll documented and the
-  session limits corrected, PR 567, merged 2026-12-18 at `ce9f2ad55`; the *Data usage* setting off the viewer's bar onto
-  the series list's options, PR 568, merged 2026-12-18.
+* **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
+  `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
+  all 2026-12-18: on demand's fast scroll and the session limits, PR 567 (`ce9f2ad55`); *Data usage* on the series list,
+  PR 568; a timeout on 8765 taken as no plain-HTTP copy, PR 569; `deploy/deploy.sh` hands a commit that is not an
+  ancestor of the clone's over to that commit's own, and the README clones with `--filter=blob:none`, PR 571 (four minor
+  findings open). Neither deploy change has run on a real host.
 
 * **The demo deploy** of `main` `91c73b8b4`: live since 2026-12-18, the checks from outside passed; a phone over cellular
   is owed, and the deploy agent is not installed.
-* **`claude/deploy-dropped-port`** (PR 569, merged 2026-12-18): `deploy/deploy.sh` takes a timeout on 8765 (a provider
-  dropping it) as no plain-HTTP copy; the next deploy runs that commit's script (`deploy/README.md` §From an empty host to the internet).
-* **`claude/deploy-own-script`** (PR 571, merged 2026-12-18 after its review, no blocker): `deploy/deploy.sh` hands a
-  commit that is not an ancestor of the clone's over to that commit's own script, and the agent runs the clone's, one rule
-  for both; the README clones with `--filter=blob:none`. Four minor findings, none taken yet
-  (`docs/queue/DEPLOY-OWN-SCRIPT-REVIEW/findings.md` on `claude/work-ledger`). Not run on a real host.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
@@ -106,10 +102,7 @@ load. *Never run*: Firefox, WebKit.
 * **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
   pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
   from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
-  installed on a host only by a local session.
-  Its merge turned the release's gate red at `scripts/check_links.py` (an untracked path backticked in
-  `deploy/README.md`); fixed on `claude/deploy-agent-fix` (PR #564), reviewed with no blocker and merged 2026-12-17
-  (DEPLOY-AGENT-FIX-REVIEW).
+  installed on a host only by a local session. Its link fix, PR #564, merged 2026-12-17.
 
 ## PRs
 
