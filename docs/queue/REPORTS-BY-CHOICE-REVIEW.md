@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-18 16:23 UTC
-heartbeat: 2026-12-18 16:27 UTC
+heartbeat: 2026-12-18 16:31 UTC
 by: A3w7api6
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Blind review of `claude/reports-by-choice` (PR 572, 3 commits on `claude/release
 
 ## Resume
 
+2026-12-18 16:31 UTC: telemetry-check via series-check vs dev-server ok (10 ok), 2 more mutants caught (viewer box, list box); running gate --brief on merged tree f21afa5b1 (local claude/release-v0), then push merge, read CI
 2026-12-18 16:27 UTC: entrypoint_test, runner_test pass, 3 mutants caught; merged locally f21afa5b1 (not pushed); building pack-series/series-server for telemetry-check, then gate --brief on merged tree
 2026-12-18 16:24 UTC: diff read (17 files); next: entrypoint_test, runner_test, telemetry-check vs dev-server, mutants, then merge into claude/release-v0 --no-ff, gate, CI
 2026-12-18 16:23 UTC: claimed. Next: the brief.
