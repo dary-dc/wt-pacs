@@ -1,13 +1,13 @@
 {
- "input": 140,
- "read": 4594393,
+ "input": 142,
+ "read": 4700713,
  "w5m": 0,
- "w1h": 113513,
- "out": 35108,
- "requests": 65,
+ "w1h": 114331,
+ "out": 35333,
+ "requests": 66,
  "side_requests": 0,
  "start_load": 38277,
- "peak_context": 106322,
+ "peak_context": 107140,
  "idle_over_5m": 6,
  "compactions": 0,
  "misses": [
@@ -18,20 +18,20 @@
    "cause": "idle>5m"
   }
  ],
- "usd_list": 2.5297,
+ "usd_list": 2.562,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-5"
  ],
  "first": "2026-12-17T21:55:46.041Z",
- "through": "2026-12-18T01:53:15.564Z",
+ "through": "2026-12-18T01:53:27.637Z",
  "session_id": "3ca50fee-78a5-4d94-b729-84231ba86189",
- "line": "usage: 65 requests (0 subagent), read 4594k, write 0 5m + 114k 1h, input 140, output 35k, start load 38k, peak context 106k, 1 misses (20k rewritten), 6 waits over 5 min, 0 compactions, ~$2.53 at list price, claude-opus-5-5, through 2026-12-18 01:53 UTC",
+ "line": "usage: 66 requests (0 subagent), read 4701k, write 0 5m + 114k 1h, input 142, output 35k, start load 38k, peak context 107k, 1 misses (20k rewritten), 6 waits over 5 min, 0 compactions, ~$2.56 at list price, claude-opus-5-5, through 2026-12-18 01:53 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-18T01:53:22Z",
+  "utc": "2026-12-18T02:05:18Z",
   "seven_day_pct": 21,
   "seven_day_resets_at": 1797912000,
   "five_hour_pct": 3,
@@ -41,12 +41,12 @@
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1797562393,
-  "requests": 65,
+  "expires_at": 1797562591,
+  "requests": 66,
   "misses": 1,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9758598365436532,
-  "cache_write_tokens": 113513,
+  "hit_ratio": 0.976226671202317,
+  "cache_write_tokens": 114331,
   "miss_recache_tokens": 20104,
   "last_miss_at": 1797545647,
   "last_miss_cause": {
@@ -57,6 +57,6 @@
   "miss_causes": {
    "messages_rewritten": 1
   },
-  "recache_tokens_if_cold": 106322
+  "recache_tokens_if_cold": 107140
  }
 }
