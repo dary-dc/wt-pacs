@@ -101,6 +101,9 @@ load. *Never run*: Firefox, WebKit.
   `deploy/README.md`); fixed on `claude/deploy-agent-fix` (PR #564), reviewed with no blocker and merged 2026-12-17
   (DEPLOY-AGENT-FIX-REVIEW).
 
+* **The data usage setting on the list** (2026-12-18, USAGE-ON-LIST): off the viewer's bar, onto the series list's
+  options; draft PR #568 into `claude/release-v0`; its review USAGE-ON-LIST-REVIEW merges it.
+
 ## PRs
 
 | PR | what | state |
