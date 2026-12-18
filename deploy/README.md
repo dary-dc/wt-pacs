@@ -40,10 +40,18 @@ clone out at the commit; starts `compose.yml` with `compose.host.yml` (`up -d --
 §The checks from outside that need no browser against `DOMAIN` (the page, no plain-HTTP copy, the list, `SERIES`'
 transport, the WebSocket). On a failed start or check it puts `:previous` and the clone's commit before back, starts and
 checks them, and exits 1 naming the check that failed, and whether the images before passed theirs. Run on the host, its
-checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider
-(*theory*, not tried), so the browser checks, from another machine, still close a first deploy. *Shown* by
-`deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables stubbed; not yet run on
-a real host.
+checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider (on
+the one host tried, 2026-12-18, it did: 8765 timed out), so the browser checks, from another machine, still close a first
+deploy. *Shown* by `deploy/deploy_test.sh` and `deploy/host-setup_test.sh`, with docker, git, curl, ufw and iptables
+stubbed, and by that host's first deploy; a roll back has not run on a real host.
+
+The `deploy.sh` that runs is the clone's, from the deploy before. When the new commit changes it, run the commit's own, as
+the agent does (§Deploying from a session); otherwise the old checks judge the new deploy:
+
+```bash
+git fetch && git show <commit>:deploy/deploy.sh > deploy/.requested-deploy.sh && bash deploy/.requested-deploy.sh <commit>
+rm deploy/.requested-deploy.sh
+```
 
 A commit CI has not built (one on no release branch, or before the image workflow) is built on the host instead, and
 rolled back by hand:
@@ -176,7 +184,7 @@ Each is one command and the answer expected.
 | check | command | expected | if not |
 | --- | --- | --- | --- |
 | the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `strict-transport-security: max-age=31536000`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain; no `strict-transport-security`: no certificate reached web |
-| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(52)` or `(56)`: refused, or closed with no answer | a page: web started without `TLS_DIR`'s two files |
+| no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(28)`, `(52)` or `(56)`: refused, dropped on the way (a provider's network rules), or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
@@ -278,7 +286,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   closes and the next ask re-dials ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §A closed session is noticed at once), one
   handshake. The hour is a choice, not measured.
 * **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
-  (64, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
+  (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
   client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
   nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
@@ -378,7 +386,7 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
-* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (64) becomes the
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (16) becomes the
   server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
   ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
