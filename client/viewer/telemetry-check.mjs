@@ -1,0 +1,92 @@
+/**
+ * Telemetry offered only where the host keeps reports, in headless Chromium against a host of several series at `--url`.
+ * `--kept 1`: the list offers its box; ticked, a series opened from it and the tab hidden, the visit's line is kept; a person's
+ * *Send* in the viewer the same. `--kept 0`: no box on the list, no question or box in the viewer, and `?telemetry=1` typed by
+ * hand shows its panel, claims no send, and leaves no line. `--lines` is a shell command printing the host's kept lines.
+ * docs/adr/telemetry-in-production.md §8
+ *
+ *   NODE_PATH=$(npm root -g) node client/viewer/telemetry-check.mjs --url http://127.0.0.1:8765/ --series grey --kept 1 \
+ *     --lines 'docker compose -f deploy/compose.yml exec -T web cat /reports/visits.log'
+ */
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { parseArgs } from "node:util";
+
+const { values: a } = parseArgs({ options: { url: { type: "string" }, series: { type: "string" }, kept: { type: "string" }, lines: { type: "string" } } });
+if (!a.url || !a.series || !["0", "1"].includes(a.kept) || !a.lines) throw new Error("usage: --url U --series ID --kept 0|1 --lines CMD");
+const kept = a.kept === "1";
+const lines = () => {
+  try {
+    return execSync(a.lines, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\n").filter(Boolean);
+  } catch {
+    return [];
+  }
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const failures = [];
+const say = (ok, why) => (ok ? console.log(`ok: ${why}`) : (failures.push(why), console.log(`FAIL: ${why}`)));
+
+const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+/** A context of its own, so no choice is kept from an earlier visit. */
+async function fresh(path) {
+  const context = await browser.newContext({ acceptDownloads: true });
+  const tab = await context.newPage();
+  tab.on("pageerror", (e) => say(false, `page error: ${e.message}`));
+  await tab.goto(new URL(path, a.url).href);
+  return tab;
+}
+const pictured = (tab) => tab.waitForFunction(() => /first picture/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
+/** The visit's id, from the report the page saves. */
+async function visitOf(tab) {
+  const [file] = await Promise.all([tab.waitForEvent("download"), tab.click("#report")]);
+  return JSON.parse(readFileSync(await file.path(), "utf8")).visit;
+}
+/** Hides the page by leaving it, then waits up to 5 s for a kept line naming `visit`. */
+async function leave(tab, visit) {
+  await tab.goto("about:blank");
+  for (let i = 0; i < 50 && !lines().some((l) => l.includes(visit)); i++) await sleep(100);
+  await tab.context().close();
+  return lines().some((l) => l.includes(visit));
+}
+const link = (tab) => tab.getByRole("link", { name: a.series, exact: true });
+
+let tab = await fresh("/");
+await link(tab).waitFor();
+await sleep(1000);
+const box = tab.locator('#extras input[name="telemetry"]');
+say((await box.isVisible()) === kept, kept ? "the list offers telemetry" : "the list offers no telemetry");
+if (kept) {
+  await box.check();
+  await link(tab).click();
+  await pictured(tab);
+  await sleep(1500);
+  say((await tab.locator("#sending").isVisible()) && (await tab.locator("#sending input").isChecked()), "opened from the list ticked: the viewer's box shows it sends");
+  const visit = await visitOf(tab);
+  say(await leave(tab, visit), `the list's telemetry, the tab hidden: visit ${visit} kept`);
+
+  tab = await fresh(`/?series=${a.series}`);
+  await pictured(tab);
+  await tab.locator("#ask").waitFor({ timeout: 10_000 });
+  await tab.click("#ask-send");
+  const sent = await visitOf(tab);
+  say(await leave(tab, sent), `the viewer's Send, the tab hidden: visit ${sent} kept`);
+} else {
+  await tab.context().close();
+  tab = await fresh(`/?series=${a.series}`);
+  await pictured(tab);
+  await sleep(2000);
+  say(!(await tab.locator("#ask").isVisible()) && !(await tab.locator("#sending").isVisible()), "the viewer neither asks nor shows a box");
+  await tab.context().close();
+
+  tab = await fresh(`/?series=${a.series}&telemetry=1`);
+  await pictured(tab);
+  await sleep(2000);
+  say(await tab.locator("#telemetry").isVisible(), "?telemetry=1 by hand: the live panel shows");
+  say(!(await tab.locator("#sending").isVisible()), "and no box claims it sends");
+  const visit = await visitOf(tab);
+  say(!(await leave(tab, visit)), `and no line is kept for visit ${visit}`);
+}
+await browser.close();
+console.log(failures.length ? `telemetry check: ${failures.length} failing` : "telemetry check: ok");
+process.exit(failures.length ? 1 : 0);

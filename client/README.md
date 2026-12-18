@@ -665,7 +665,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   row, and any other id (a lone series, a view whose exact series is not served or would be refused as its pair) is a row
   of its own, its id the link (`viewer/list.html`, `/series/index.json`; *built 2026-12-03*, LIST-ONE-ROW). On a narrow
   screen a row is a block, its links buttons 40 px or more to touch, a long id wrapped within the screen. Above the rows, three checkboxes turn on `?strip=1`, `?telemetry=1` and
-  `?overlay=1` (below) without typing them: each link then carries what is on, the list's own address too, and so does
+  `?overlay=1` (below) without typing them, the telemetry box only where the host keeps reports (`GET /visit-report` 204, asked as the
+  rows are drawn): each link then carries what is on, the list's own address too, and so does
   the viewer's link back (`viewer/screen.js` `withExtras`). Once its rows are drawn, the list fetches the
   viewer's code and the decoders its series name at low priority, so that a first visit's click finds them in the HTTP
   cache ([`docs/client/evidence/list-preload.md`](../docs/client/evidence/list-preload.md)). The viewer
@@ -769,7 +770,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 * **`?telemetry=1`**, off by default: telemetry for this visit, its live panel top left, its lines wrapped short of the slider (on a
   desktop the box is the same as unwrapped, the lines being shorter than the screen), and its report sent to the host with no
   question ([`docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8: without the address a person's
-  *Send* sends it, kept, and shows no panel). Polled once a second while on (`view.telemetry()`, to the controller
+  *Send* sends it, kept, and shows no panel); the bar's *telemetry* box only once the host answers that it keeps reports, and
+  where it keeps none the panel alone, nothing sent after its answer (`viewer/telemetry-check.mjs`). Polled once a second while on (`view.telemetry()`, to the controller
   in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
   and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
   wire, decode (by kind: the view's frame, a level picture, an exact frame, each only once decoded) and paint times, a frame's wire time from its ask or from any frame's last byte,

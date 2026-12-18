@@ -200,5 +200,19 @@ jobs:
           spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
           CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" \
             node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey&client=ws" --decoder htj2k --client ws
+      # deploy/README.md §Visit reports: kept unless VISIT_REPORTS=0, and kept across the web container made anew.
+      - name: Telemetry offered and kept by default, neither at VISIT_REPORTS=0
+        run: |
+          up() { STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d --wait "$@"; }
+          lines='docker compose -f deploy/compose.yml exec -T web cat /reports/visits.log'
+          check() { NODE_PATH="$(npm root -g)" node client/viewer/telemetry-check.mjs --url http://127.0.0.1:8765/ --series grey --lines "$lines" "$@"; }
+          up
+          check --kept 1
+          kept=$(eval "$lines" | wc -l)
+          up --force-recreate web
+          [ "$(eval "$lines" | wc -l)" = "$kept" ] && [ "$kept" -ge 2 ] || { echo "::error::$kept lines before the web container was made anew, not kept after"; exit 1; }
+          VISIT_REPORTS=0 up
+          check --kept 0
+          [ "$(eval "$lines" | wc -l)" = "$kept" ] || { echo "::error::a line kept at VISIT_REPORTS=0"; exit 1; }
       - if: always()
         run: docker compose -f deploy/compose.yml logs --no-color && docker compose -f deploy/compose.yml down -v

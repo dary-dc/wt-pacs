@@ -135,7 +135,7 @@ can ignore. The viewer's CSP already allows it: `connect-src 'self'` covers both
 
 ## 4 · Who receives it, and where it is kept
 
-*Built 2026-12-03 as recommended, (a)*, in `deploy/nginx/visit-report.conf`, which the entrypoint adds under `VISIT_REPORTS=1`
+*Built 2026-12-03 as recommended, (a)*, in `deploy/nginx/visit-report.conf`, which the entrypoint adds unless `VISIT_REPORTS=0` (*corrected 2026-12-18*: was under `VISIT_REPORTS=1`, off by default)
 (`deploy/README.md` §Visit reports). Checked through the template's nginx (`lab/visit-report/check.mjs`): the `proxy_pass` does
 set `$request_body`; the location's own `access_log` keeps the address out of the image's log; a body over 16 KiB is 413 and
 not kept; addresses are held only in nginx's memory to limit their rate (6 a minute, a burst of 10, and 60 a minute for the
@@ -165,7 +165,8 @@ receiver process behind nginx; (c) the WebTransport session, a new FoD message t
 * (b) is the way out if records need validation, or a body larger than nginx will buffer.
 
 **Recommendation: (a)**, the file on a volume of its own, retention the operator's (*corrected 2026-12-03*: no rotation is built; the
-README gives a cron line that keeps the newest 10 000 lines) (default
+README gave a cron line that kept the newest 10 000 lines; *corrected 2026-12-18*: it is gone, the log grows until the operator moves
+it, `deploy/README.md` §Visit reports) (default
 asked below). **Switching later:** (a) → (b) is one `proxy_pass` target; the page does not change.
 
 ## 5 · What it costs: the measurement owed, pre-registered
@@ -218,6 +219,8 @@ the reverse would need a migration of every deployment.
 
 * **Off is the default and the absence of a field.** A deployment that never sets `TELEMETRY_RATE` serves a page that
   loads no reporter and sends nothing; `rate: 0` is the same. A deployment can also answer `/telemetry` with 404.
+* **The client's telemetry has one switch, the user's yes** (the owner, 2026-12-18): whoever turns it on has their report kept, with
+  no second setting to know about; a deployment that wants no reports sets `VISIT_REPORTS=0` and the page offers none (§8).
 * **No personal data by construction** (§1): no UIDs, no names, no IP in the telemetry log, no stored identifier, no
   cookie (the deployment sets none today; beacons carry credentials, so one set later would ride along (I)).
 * **Consent is the deployment's legal call, not this repository's** (I, not legal advice): operational records with no
@@ -250,8 +253,11 @@ been pressed, for that visit alone: no question, the kept choice neither read no
 hide before the offer's answer would lose the visit; a host that keeps no reports answers the beacon 404 and keeps nothing). **The panel
 shows with it**: what the address sends is what the screen shows, and the panel timed as a tie on the fill and the first picture
 (`docs/lines/client.md`, *The live metrics panel*); an automated run that wants no paint has no use for this address. Any other value is off.
+The bar's *telemetry* box, which says the visit is sent, shows only once the host's offer answers 204; any other answer stops the
+sending and leaves the panel alone (2026-12-18: before, the box showed ticked and each report was answered 404 and lost). The list's
+*telemetry* box is offered on the same answer, asked as the list is drawn, never before it: a host that keeps no reports shows none.
 
-**Without the address the user turns it on.** A host that keeps reports (`VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the
+**Without the address the user turns it on.** A host that keeps reports (unless `VISIT_REPORTS=0`; *corrected 2026-12-18*: was only at `VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the
 page asks once, after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send telemetry to this server when you
 leave a page, from this browser from now on? It holds times, counts and the browser's kind: no picture, patient, study, name or address.
 The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on this device, kept in
