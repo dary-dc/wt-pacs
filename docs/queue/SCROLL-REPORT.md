@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-18 18:54 UTC
-heartbeat: 2026-12-18 19:09 UTC
+heartbeat: 2026-12-18 19:10 UTC
 by: GhAiCbqQ
-outputs: claude/scroll-report 338c7cf7a
+outputs: claude/scroll-report 0183df075, PR 574 (draft into claude/release-v0)
 
 ## Resume
 
@@ -14,3 +14,14 @@ outputs: claude/scroll-report 338c7cf7a
 2026-12-18 18:54 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 574 (`claude/scroll-report` 0183df075) into `claude/release-v0`. The report is now schema 4.
+- `steps`: each reader step as [ms from the opening, frame, ms until its picture was painted, or null where the reader stepped on first]. Cine's steps and the opening frame are left out.
+- `stepsLeftOut`: the report is at most 16 KiB and keeps the first steps that fit, about 1 000 (derived). `from`: user, team (a device marked once by `?team=1`) or automated (`navigator.webdriver`).
+- Three of the view's counts the report dropped are in it now. The question names "how you moved through the slices"; a yes given under the old words is asked again, a no stands.
+- Receivers (nginx and dev server): 16 KiB, schema 1 to 4, no automated visit kept. `deploy/visit_kept_test.py` (new, in the gate) fails on today's pattern.
+- Checks: unit tests (8 page and 3 dev-server mutants each fail). `telemetry-check.mjs --who`: a scripted scroll gives its known steps, kept and marked the team's; an automated visit is not kept. It passed against the dev server here (3 mutants fail it); CI runs it against nginx.
+- Waits of a fast scroll (pre-registered, 12 interleaved rounds against 25a8a4f1b): a tie with telemetry off (−0.08 ms [−0.63, +0.65]) and on (+0.68 [−0.10, +1.10]). Fixtures: one 4-core container, headless Chromium, SwiftShader, loopback, 256 copies of one grey frame. No phone, real link or other engine.
+- The full gate did not run here: it stops at its prerequisites (wasm-pack absent, not installed). The steps that touch this change ran by hand, green (`docs/queue/SCROLL-REPORT/steps-run-here.txt`). CI does not run on this PR's branch; the review's merge push runs it.
+- In plain words: each report now shows how a person scrolled and how long each slice took to appear. Lab runs are no longer kept, and your team's own visits are marked.
+- Owner decision: the receiver's worst case a day rises from 71 MB to about 283 MB at the unchanged rate limits (`deploy/README.md` §Visit reports). Keep it, or lower the size or the rates.
