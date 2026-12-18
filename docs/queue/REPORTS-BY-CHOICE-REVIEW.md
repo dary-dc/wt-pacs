@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-18 16:23 UTC
-heartbeat: 2026-12-18 16:44 UTC
+heartbeat: 2026-12-18 16:51 UTC
 by: A3w7api6
-outputs: claude/release-v0 f21afa5b1 merge, 52b4bf95c line doc (PR 572)
+outputs: claude/release-v0 f21afa5b1 (merge of PR 572), 52b4bf95c line doc; findings docs/queue/REPORTS-BY-CHOICE-REVIEW/findings.md
 
 ## Plan
 
@@ -24,3 +24,11 @@ Blind review of `claude/reports-by-choice` (PR 572, 3 commits on `claude/release
 2026-12-18 16:23 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 572 (`claude/reports-by-choice` a8e6d3f94) reviewed blind, no blocker, merged into `claude/release-v0` `--no-ff` at `f21afa5b1` (no conflict; the base was the tip), line doc `52b4bf95c`.
+CI on `52b4bf95c` read green: gate (whole gate.sh), deploy (its new step "Telemetry offered and kept by default, neither at VISIT_REPORTS=0" against the web image, the container made anew included) and image.
+Checked here (nothing timed): entrypoint_test and runner_test pass; series-check runs telemetry-check against dev-server with and without reports, 10 ok. Five mutants caught (empty no longer kept, other values accepted, lab export removed, the bar's box for any source, the list's box whatever the answer).
+Fixtures: the grey 16-bit contract frame in 3 and 5 frame series; one headless Chromium in one container; CI's grey series for the image.
+Not run here: the full gate (stops at prerequisites, no WASM client build: gate.log) and Docker; both read from CI instead.
+Minor, none blocks (findings.md): m1 nothing tests a hide before the host's answer still sends; m2 a lab check's label says "without VISIT_REPORTS" for what is now VISIT_REPORTS=0; m3 defaults.md's ?telemetry row points at stale viewer.js lines.
+For the owner: on the release branch, anyone who ticks telemetry now has their report kept by default. A host started with VISIT_REPORTS=0 keeps none and the page then offers telemetry nowhere, so nothing claims to send reports that are thrown away. The log is never trimmed: it grows (at worst about 71 MB a day, derived) until the operator moves it.
