@@ -1,0 +1,28 @@
+{
+ "input": 4,
+ "read": 77401,
+ "w5m": 0,
+ "w1h": 21066,
+ "out": 266,
+ "requests": 2,
+ "side_requests": 0,
+ "start_load": 48191,
+ "peak_context": 50280,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 0.1893,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-19T04:15:27.282Z",
+ "through": "2026-12-19T04:15:52.516Z",
+ "session_id": "8189ed9c-11ea-59f3-86be-b070fda4c1a7",
+ "line": "usage: 2 requests (0 subagent), read 77k, write 0 5m + 21k 1h, input 4, output 266, start load 48k, peak context 50k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$0.19 at list price, claude-opus-5-5, through 2026-12-19 04:15 UTC",
+ "branch": "claude/gallant-ptolemy-57qxn0",
+ "remote_session": "cse_01BSzJmwnbfz2brXjbUnuDEB",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
