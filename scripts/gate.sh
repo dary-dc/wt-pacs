@@ -120,6 +120,9 @@ run 1 sh deploy/web-files_test.sh
 step "deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value"
 run 1 sh deploy/entrypoint_test.sh
 
+step "deploy: the web host keeps a report of schema 1 to 4, never an automated visit's"
+run 1 "$PYTHON" deploy/visit_kept_test.py
+
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 

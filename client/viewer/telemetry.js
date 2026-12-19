@@ -1,9 +1,16 @@
 /** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
-export const SCHEMA = 3;
+export const SCHEMA = 4;
+/** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, deploy/nginx/visit-report.conf. */
+export const MOST_BYTES = 16 * 1024;
+/** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
+const MOST_STEPS = 2048;
 /** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. The receiver's name: deploy/nginx/visit-report.conf */
 export const ENDPOINT = "/visit-report";
-const CHOICE = "wt-pacs.telemetry";
+const CHOICE = "wt-pacs.telemetry-steps";
+/** The choice under the words without the steps: its no stands, its yes is asked again. */
+const CHOICE_BEFORE_STEPS = "wt-pacs.telemetry";
+const TEAM = "wt-pacs.team";
 
 /** `?telemetry=1`, for automation: on for this visit with no question, the kept choice untouched. */
 export const byAddress = (q) => q.get("telemetry") === "1";
@@ -11,7 +18,7 @@ export const byAddress = (q) => q.get("telemetry") === "1";
 /** The user's choice on this device: true to send, false not to, null while unchosen or where the browser keeps no storage. */
 export function choice(storage = globalThis.localStorage) {
   try {
-    return { send: true, keep: false }[storage.getItem(CHOICE)] ?? null;
+    return { send: true, keep: false }[storage.getItem(CHOICE)] ?? (storage.getItem(CHOICE_BEFORE_STEPS) === "keep" ? false : null);
   } catch {
     return null;
   }
@@ -21,6 +28,41 @@ export function choose(send, storage = globalThis.localStorage) {
   try {
     storage.setItem(CHOICE, send ? "send" : "keep");
   } catch {}
+}
+
+/** Who the visit is from: `automated`, `team` on a device `?team=1` marked, or `user`; docs/adr/telemetry-in-production.md §8, `from`. */
+export function fromOf(q, nav = globalThis.navigator, storage = globalThis.localStorage) {
+  if (nav?.webdriver === true) return "automated";
+  try {
+    if (q.get("team") === "1") storage.setItem(TEAM, "1");
+    if (q.get("team") === "0") storage.removeItem(TEAM);
+    return storage.getItem(TEAM) === "1" ? "team" : "user";
+  } catch {
+    return q.get("team") === "1" ? "team" : "user";
+  }
+}
+
+/** The reader's steps, `[atMs, frame, waitMs]`, waitMs null until a picture of the frame is painted: §8, `steps`. */
+export function stepsOf(openedAt) {
+  const list = [];
+  let last = null;
+  let past = 0;
+  return {
+    list,
+    get past() {
+      return past;
+    },
+    step(at, frame) {
+      if (list.length === MOST_STEPS) return void (past += 1, (last = null));
+      last = { at, record: [Math.round(at - openedAt), frame, null] };
+      list.push(last.record);
+    },
+    painted(at, frame) {
+      if (last?.record[1] !== frame || at < last.at) return;
+      last.record[2] = Math.round(at - last.at);
+      last = null;
+    },
+  };
 }
 
 /** Whether this host keeps reports; asked once, after the first picture. */
@@ -57,12 +99,12 @@ export function shownAt(visit, { drawnMs, exact }) {
 const ms = (x) => (x === null || x === undefined ? null : Math.round(x));
 
 /** This visit's report so far, from the page's own state `page` and the view's last `telemetry()` (null before one): its fields, docs/adr/telemetry-in-production.md §8. */
-export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device }) {
+export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device, steps = { list: [], past: 0 } }) {
   const errors = {};
   for (const e of page.errors) errors[errorCode(e)] = (errors[errorCode(e)] ?? 0) + 1;
   const { seen } = page.progress;
-  return {
-    schema: SCHEMA, visit, sent, by: page.by, openMs: ms(at - openedAt),
+  const report = {
+    schema: SCHEMA, from: page.from, visit, sent, by: page.by, openMs: ms(at - openedAt),
     series: { frames: page.frames, codec: page.codec, delivery: page.delivery, client: page.client, preset: page.preset, fillFrames: page.fillFrames },
     firstPictureMs: ms(page.firstPictureMs), firstExactMs: ms(page.firstExactMs), fillMs: ms(page.progress.fillMs),
     allViewableMs: ms(t?.allViewableMs), allExactMs: ms(t?.allExactMs),
@@ -70,14 +112,25 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
     losslessPresses: page.losslessPresses,
     errors,
     view: t && {
-      at: ms(t.at - openedAt), held: t.have, window: t.total, decodedAhead: t.decodedAhead,
-      cached: t.cached.ahead + t.cached.decoded, cachedAhead: t.cached.ahead, fromCache: t.fromCache,
+      at: ms(t.at - openedAt), held: t.have, window: t.total, decodedAhead: t.decodedAhead, decodedBehind: t.decodedBehind,
+      cached: t.cached.ahead + t.cached.decoded, cachedAhead: t.cached.ahead, fromCache: t.fromCache, cacheQueuePeak: t.cached.waitingPeak,
       downloadMs: t.wireMs, decodeMs: t.decodeMs, paintMs: t.paintMs,
-      bytes: t.arrivals?.bytes ?? null, rttMs: t.link?.rttMs ?? null,
+      bytes: t.arrivals?.bytes ?? null, linkFrames: t.arrivals?.frames ?? null, rttMs: t.link?.rttMs ?? null,
       packetsLost: t.link?.packetsLost ?? null, packetsSent: t.link?.packetsSent ?? null,
     },
     device,
+    steps: [],
+    stepsLeftOut: steps.list.length + steps.past,
   };
+  // The report is ASCII, so its string's length is its bytes; the left-out count only shrinks as steps go in.
+  let room = MOST_BYTES - JSON.stringify(report).length;
+  for (const s of steps.list) {
+    room -= JSON.stringify(s).length + (report.steps.length ? 1 : 0);
+    if (room < 0) break;
+    report.steps.push(s);
+    report.stepsLeftOut -= 1;
+  }
+  return report;
 }
 
 /** One safelisted text body, so no preflight; false where the browser refused it (its keepalive budget, 64 KiB). */

@@ -89,7 +89,7 @@ load. *Never run*: Firefox, WebKit.
   ancestor of the clone's over to that commit's own, and the README clones with `--filter=blob:none`, PR 571 (four minor
   findings open). Telemetry kept by a user's yes unless `VISIT_REPORTS=0`, offered only where kept: PR 572 (`f21afa5b1`).
   All are in `main` and on the demo. Next, for a later `main`: the memory window's share, PR 573,
-  merged here 2026-12-18 (its leg past the rule a tie, a jump fixed); then the fuller report.
+  merged here 12-18 (a tie, a jump fixed); the fuller report (steps, who), PR 574, in review.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
