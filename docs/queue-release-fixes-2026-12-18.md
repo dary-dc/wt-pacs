@@ -30,6 +30,8 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | REPORT-STORAGE-DESIGN-FIX-REVIEW (the same) | 12-18 15:15 | REPORT-STORAGE-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-21 12:00 |
 | WINDOW-SHARE-FIX (appended by WINDOW-SHARE-REVIEW, 12-18 18:05: blocker B1) | 12-18 18:05 | — | a commit on `claude/window-share` (PR 573); its status file | 12-21 12:00 |
 | WINDOW-SHARE-FIX-REVIEW (the same) | 12-18 18:05 | WINDOW-SHARE-FIX done | a merging review of PR 573, as above | 12-21 20:00 |
+| MAIN-BY-PR-DESIGN (added 2026-12-20 21:40 UTC at the owner's word, relayed by the release's deploy session) | 12-20 21:30 | — | `claude/main-by-pr-design` from `claude/release-v0`: a design, nothing built, in the deploy's home under `docs/`; its status file; draft PR into `claude/release-v0` | 12-23 20:00 |
+| MAIN-BY-PR-DESIGN-REVIEW | 12-20 21:30 | MAIN-BY-PR-DESIGN done | blind; every quote re-fetched; findings in its status file; not merged: the owner reads the design first | 12-23 23:00 |
 
 ## Briefs
 
@@ -172,3 +174,29 @@ into `ask-model.md` §15. Not re-timed: no timed cell jumps.
 *Plan.* A blind merging review of PR 573 after the fix, by a session that wrote neither: B1 closed (the jump replayed, e.g. with
 `docs/queue/WINDOW-SHARE-REVIEW/sim.mjs`), nothing else changed but m1; then everything WINDOW-SHARE-REVIEW's brief asks for the
 merge (the known `docs/lines/release.md` conflict, both sides, under 12 288 bytes), gate green on the merged tree, CI read green.
+
+### MAIN-BY-PR-DESIGN
+
+*Goal (the owner, 12-20):* the release reaches `main` by an ordinary reviewed PR merge, waits for CI, and the deploy runs the commit
+that is on `main`, with no push to `main` from a laptop and no rule bypassed. Nothing is built here: the owner reads the design first.
+*Today (read it, do not assume it):* `.github/workflows/image.yml` builds images only on pushes to `claude/release-v0`; `deploy/deploy.sh`
+pulls them by commit and refuses (exit 3) when there are none. So `main` is moved by `git push <sha>:refs/heads/main`, past the rule
+"Cannot update this protected ref", which GitHub reports as "Bypassed rule violations".
+*First, sourced:* GitHub's merge methods (a merge commit, squash, rebase and merge) and whether each makes new commits; whether rebase
+and merge always rewrites the commit ids, even when the branch is already ahead of its base; what rulesets and branch protection allow
+for a fast-forward. Official GitHub documentation only, quoted verbatim with its date.
+*Options, each weighed:* (a) `image.yml` also builds on pushes to `main` (the owner's own suggestion): simple; a second build per
+release and a wait before the deploy; the deployed images are rebuilt, not the ones CI tested on the release commit, so say whether the
+builds are reproducible enough for that to matter. (b) On a push to `main`, the release commit's images copied in the registry to
+`main`'s commit tag when the two trees are identical, no rebuild. (c) `deploy.sh` accepts a merge commit on `main` and finds the release
+commit whose tree it equals. (d) The fast-forward kept, made allowed instead of bypassed, if GitHub's rules permit it. Look for others.
+*For each:* what changes in `image.yml`, `deploy.sh`, `deploy/README.md` and the protection rule; CI time; what the owner does per
+release; what happens when `main` has moved ahead of the release. A recommendation and what decides it.
+*Rules out:* anything that names a deployed host or its address; anything built. *Checked by:* quotes verbatim with dates; each claim
+about the repository's files with its path.
+
+### MAIN-BY-PR-DESIGN-REVIEW
+
+*Plan.* A blind review of the design on `claude/main-by-pr-design`: every GitHub quote re-fetched, each claim about `image.yml`,
+`deploy.sh` and `deploy/README.md` checked against the files, the options' costs re-derived; findings in its status file; not merged.
+
