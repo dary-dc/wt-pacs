@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-20 20:13 UTC
 heartbeat: 2026-12-20 20:20 UTC
 by: uD1Y7FS7
-outputs: claude/migration-by-platform 45fa9321e
+outputs: claude/migration-by-platform, 45fa9321e, PR 577
 
 ## Plan
 
@@ -28,3 +28,14 @@ Rules out: unlabelled inference; a blog without a primary source beside it.
 2026-12-20 20:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+Documents only, nothing run. `docs/transport/evidence/connection-migration.md` §6 on `claude/migration-by-platform`
+45fa9321e, draft PR 577 into `claude/migration-official`; `docs/transport/design.md` handover line and `docs/lines/codecs.md` updated.
+Scope: Chromium 160.0.8195.60, Firefox 162.0.1, WebKit main a633ccc4, Safari 27.3's notes, Apple and Android references fetched 12-20.
+The claim holds with its scope: HTTP/3 fetch migrates only in Chromium on Android (Chrome, WebView; Edge and Samsung
+Internet derived, undocumented), only with a request stream open (idle migration only by an unreadable field trial).
+No browser's WebTransport migrates: Chromium's client has no path, Firefox marks the connection don't-reuse and never
+migrates, WebKit leaves multipathServiceType at none (CFNetwork beneath is closed).
+Native: URLSession / Network.framework with `.handover` and HttpEngine / Cronet with setDefaultNetworkMigration migrate
+when the app opts in; neither offers WebTransport. Open (theory): desktop Chromium's port migration on a degrading path.
+Gate not run (documents only). Owner: a moved session needs a native client on its own QUIC; whether to measure Safari or desktop Chrome on a device is yours.
