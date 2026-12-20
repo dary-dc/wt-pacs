@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+exit 2
+check_links.py run alone on b09888154: checked 394 files, 4374 links, 4923 backticked paths; 0 unresolved (exit 0). check_personal_paths.sh exit 0. The full gate stopped at its prerequisites: client/transport/wasm/pkg missing in this container (not built: the procedure forbids installing to change what the gate runs); docs-only change, CI's run is read after the push.
