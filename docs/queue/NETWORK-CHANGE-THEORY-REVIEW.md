@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-20 19:21 UTC
-heartbeat: 2026-12-20 19:24 UTC
+heartbeat: 2026-12-20 19:26 UTC
 by: BepuuBZ8
-outputs: (none yet)
+outputs: findings in docs/queue/NETWORK-CHANGE-THEORY-REVIEW.md; PR 576 at b09888154 reviewed; NETWORK-CHANGE-THEORY-FIX and -FIX-REVIEW appended
 
 ## Plan
 
@@ -81,3 +81,10 @@ transport recommendation.
 2026-12-20 19:21 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-20: two blockers, fix loop started (NETWORK-CHANGE-THEORY-FIX, then -FIX-REVIEW); findings in §Findings above. Reviewed PR 576 at b09888154; documents only, nothing run, nothing merged.
+B1: the study treats the phone's switch and the browser's noticing (`S + D`) as the same for every transport. Chromium's HTTP/3 pool hears the OS's disconnect (`QuicSessionPool::OnNetworkDisconnected`). WebTransport's client has no such hook, and a native app can bind a socket to a network that is not yet the default (Android `Network.bindSocket`). So "a moved connection waits just the same" is an assumption, not a result. It sits in the headline, design.md's line and the plain prose.
+B2: deliverable (c) gives formulas and bands for Wi-Fi lost only. Five other kept switches and three reader states have none.
+n1-n8: small number fixes (§5 offset-free placement −0.03 to +0.02 s, not 0.01-0.04; 28.7, not 28.6; 5.4-5.5 s, not 5.2-5.6), split both-direction rows, `T`'s floor (and a 5 s fetch timeout), the frame size used, the native probe.
+Checked right: every quote re-fetched verbatim (RFC 9000/9002/9308, three Chromium 159 files, sha256 matching, Android, WICG), the code claims, every §5 number recomputed from the raw rows, the bands' arithmetic, and the link check (clean). The codecs line on the study's branch is left to the fix row; this row pushed only the ledger.
+In plain words: the study is careful and its numbers hold. But its main message, that moving the connection would save little because a moved connection would wait for the phone and the browser just as long, rests on an untested assumption. Chrome's own HTTP/3 connections and a native app hear about a network change from the phone directly, and can sometimes use mobile data before it becomes the default. WebTransport in Chrome only learns when a send fails. The study's first proposed measurement settles which way it goes; until then the conclusion should say "maybe", and the fix row will make it say so.
