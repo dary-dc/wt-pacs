@@ -78,9 +78,10 @@ from 26 (S17).
   support renderer process isolation" (S11); pages "must also opt in by setting the Document-Isolation-Policy header",
   and allowlisted origins "will be permitted to use these APIs despite not being fully cross-origin isolated" (S10).
   So the page needs a `Document-Isolation-Policy` header from wherever it is served, and the app one call, which is
-`@RequiresFeature(name = WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST, enforcement =
-"androidx.webkit.WebViewFeature#isFeatureSupported")` (S11): whether it is there depends "on the combination of the
-desired feature, the Android version of device, and the WebView APK on the device" (S25), not only on the app's library. Whether
+  `@RequiresFeature(name = WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST, enforcement =
+  "androidx.webkit.WebViewFeature#isFeatureSupported")` (S11): whether it is there depends "on the combination of the
+  desired feature, the Android version of device, and the WebView APK on the device" (S25), not only on the app's
+  library. Whether
   `globalThis.crossOriginIsolated`, which `client/transport/consumer.js` reads, is then true: **not found**.
 * **WKWebView:** the embedder decides per global whether `SharedArrayBuffer` is exposed (engines.md E12). A page served
   from the app's custom scheme with COOP and COEP: whether WebKit isolates it: **not found**. Tauri documents the two
@@ -188,7 +189,7 @@ Two things are not known and decide it: whether each phone's web view allows the
 the page may connect to the phone's own address. Without shared memory the clock can switch to another timing method,
 a small change whose cost is unmeasured. Electron is out for phones (desktop only). Tauri is the best fit because it
 is the only shell found that names both phones and computers, and its app is written in Rust like our QUIC code;
-on iOS that QUIC library has never been tested by its makers. Apple's rules frown on an app that downloads new
+its QUIC library has no iOS test runs of its own, so on iPhones it is untried. Apple's rules frown on an app that downloads new
 features, so on iPhones the page would ship inside the app and update with it. A probe on one Android phone
 and one iPhone answers both unknowns before anything is built. **Owner's decision:** whether to run that probe, and
 whether the cine clock may leave `Atomics.wait` if isolation fails.
