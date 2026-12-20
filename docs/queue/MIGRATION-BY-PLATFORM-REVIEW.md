@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-20 20:22 UTC
-heartbeat: 2026-12-20 20:23 UTC
+heartbeat: 2026-12-20 20:27 UTC
 by: X65Nz72N
-outputs: (none yet)
+outputs: findings in docs/queue/MIGRATION-BY-PLATFORM-REVIEW.md; PR 577 reviewed, not merged
 
 ## Plan
 
@@ -74,3 +74,17 @@ Chrome 158, every switch `died`). Coverage: every platform row and column the br
 2026-12-20 20:22 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 577 (`claude/migration-by-platform` 45fa9321e), not merged. **No blocker**; findings in this file's §Findings.
+Every quote re-fetched 2026-12-20 and verbatim; every sha256 prefix matched (Chromium 13 files, Firefox 4, WebKit 3).
+M1: §6.2's *derived* "Cronet's default is the IS_ANDROID feature default" is refuted by the file it cites
+(`url_request_context_config.cc` at 160.0.8195.60: "Explicitly disable network-change migration on Cronet"); the table cell stands.
+m1: 160.0.8195.60 is a 0.25% rollout, not the stable bulk (159.0.8154.x); re-read at 159.0.8154.112, every decisive fact the same.
+m2: `design.md`'s "no browser's WebTransport migrates" drops WebKit's *derived* label. n1 Safari's WebTransport availability
+unstated; n2 the line doc's date. No fix row appended (no blocker); M1, m1, m2 are worth a small edit before the owner reads.
+Verdict on the claim: holds as §6.4 states it, at Chromium 159-160, Firefox 162.0.1, WebKit a633ccc4; documents only, no device.
+
+For the owner, in plain words: the study is right. A web page's HTTP/3 download keeps going across a Wi-Fi to mobile switch only
+in Chrome-family browsers on Android, and only if a download is under way; no browser moves a WebTransport session, so our
+viewer always re-dials. One correction: Android's app library (Cronet) has migration switched off unless the app turns it on,
+which the study had guessed the other way; it does not change the conclusion that a native app would have to opt in.
