@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-20 20:18 UTC
-heartbeat: 2026-12-20 20:18 UTC
+heartbeat: 2026-12-20 20:21 UTC
 by: cLjkhfy4
-outputs: (none yet)
+outputs: findings in docs/queue/NETWORK-CHANGE-THEORY-FIX-REVIEW.md; PR 576 at 3045b36c5 reviewed, not merged
 
 ## Plan
 
@@ -67,3 +67,10 @@ Non-blocking:
 2026-12-20 20:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-20: the fix of `network-change.md` (`claude/network-change-theory` 3045b36c5, PR 576, draft, not merged) reviewed blind; no blocker.
+B1, B2 and n1-n8 closed as the review asked; the diff touches nothing else. Every new quote re-fetched 2026-12-20 and verbatim: four Chromium 159.0.8154.59 files (sha256 prefixes match; the Android default traced through `quic_context.h`), Android `Network.bindSocket`, RFC 9000 §9.2.
+Every new number recomputed from the 2026-12-10 rows with a script of my own; all hold but two upper ends (m1): an ask at the switch instant would wait 2.03-3.09 s off Wi-Fi (not "at most 2.7"), and up to 1.10-1.48 s back on Wi-Fi (not 0.65); derived, one phone, one carrier, 8 rounds. No conclusion moves.
+m2: the other stacks' missing cells want a one-clause reason. n1: §Answer omits the 3 s stall. n2: the codecs line still says the review is owed.
+Checked: `scripts/check_links.py` 0 unresolved at 3045b36c5. Findings in `docs/queue/NETWORK-CHANGE-THEORY-FIX-REVIEW.md`.
+In plain words: the corrected study now says the right thing: a moved connection still waits for the phone to switch networks, but Chrome's own HTTP/3 and native apps hear about the switch at once, so they might save more than Chrome's WebTransport would; the first proposed measurement decides it. Its new per-situation estimates are right except two worst cases, which are about half a second too optimistic. That changes no conclusion, so the study is ready for you to read.
