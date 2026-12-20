@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-20 19:19 UTC
-heartbeat: 2026-12-20 19:21 UTC
+heartbeat: 2026-12-20 19:24 UTC
 by: BCzzzYdC
-outputs: (none yet)
+outputs: findings in docs/queue/APP-SHELL-OPTIONS-REVIEW.md (claude/work-ledger 4e2bff4c2); PR 575 reviewed, not merged
 
 ## Plan
 
@@ -67,3 +67,16 @@ the iOS update path, not the recommendation. APP-SHELL-OPTIONS-FIX and its revie
 2026-12-20 19:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-20: blind review of APP-SHELL-OPTIONS at `af59be27a` (PR 575, draft into `claude/release-v0`); not merged, as the row says. Findings in §Findings above.
+Quotes: all 45 quoted strings of S1–S22 re-fetched 2026-12-20 and found verbatim; every page date matches. No misquote.
+Repo claims (isolation guard, the clock's four sources, `ws_url`, WIRE.md's mapping, every pointer): right; the product's WASM decoders are single-threaded, so the list of what needs isolation is complete.
+B1 (blocker, one line): the PR adds an unresolved backticked path (`check_links.py` 3 → 4 unresolved) while its Result says the link check passes.
+M1: a bundled page's root-relative metadata and transport-file fetches must be answered by the app's origin, and the relay's raw QUIC needs the server's `--raw-quic`: the work part R grows; the client's code may still not change.
+M2: App Review 2.5.2 (no downloaded code changing features) bears on page code loaded from the server; omitted beside 4.2.
+M3: Capacitor's "desktop: not covered (S8)" is not what S8 says; absence is not a sourced hard constraint.
+m1: S18's "not yet gated" for WebSockets is 18 months old, its 2025-09-29 update unreported. m2: the Android allowlist needs a WebView feature check. m3: quinn has no OS watching and no iOS CI.
+Fixtures and limits: documents only, nothing built or run; quotes checked by string match after whitespace and quote-mark normalisation; repo read at `af59be27a`.
+APP-SHELL-OPTIONS-FIX and APP-SHELL-OPTIONS-FIX-REVIEW appended to the queue file.
+In plain words: the study's sources are real and quoted exactly, and its recommendation (Tauri with a local relay) survives; it under-counts the relay's work (it must also serve the page's own requests and needs a server flag on), skips one Apple rule on updating page code, and adds one broken path; a short fix row closes all of it.
+Owner: nothing new; the study's own two decisions stand.
