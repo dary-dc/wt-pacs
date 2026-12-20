@@ -10,12 +10,17 @@ fetched 2026-12-20), **theory** (follows from sources, not checked).*
 
 **The answer in short (theory, scope below).** (1) Nothing in the client or the server needs the same connection to
 survive: every piece of state a reader depends on is in the downloader's records or in the server's shared store, and a
-re-dial rebuilds the rest (§1). (2) What a migration would save the reader is small beside what both pay: on the
-phone's Wi-Fi-to-mobile switch the reader waited 1.6–2.7 s (**measured**), of which the re-dial's own round trips are
-about 0.1–0.3 s and the rest is the phone's switch and the client's noticing it, which a migrated connection pays as
-well (§4). Migration's real gains are three: a half-received frame is not sent again, a port-only rebinding keeps its
-congestion window, and a switch where the old path is still alive can be made before it is broken. The two terms that
-decide the rest are not in any row yet (§5).
+re-dial rebuilds the rest (§1). (2) On the phone's Wi-Fi-to-mobile switch the reader waited 1.6–2.7 s
+(**measured**), of which the re-dial's own round trips are about 0.1–0.3 s; the rest is the phone's switch `S` and the
+client's noticing `D`, not split by any row (§5). A move waits for the phone's switch; whether it also waits for the
+browser's noticing is what §6 item 1 decides. Chromium's WebTransport client notices only by a failed write or its
+blackhole close, while Chromium's HTTP/3 pool and a native app are told by the OS and may move onto a network that is
+up but not yet the default (§2, *source*), so §4's bands for those stacks are upper bounds. Migration's own gains are
+three: a half-received frame is not sent again, a port-only rebinding keeps its congestion window, and a switch where
+the old path is still alive can be made before it is broken.
+
+*Corrected 2026-12-20 (the blind review's B1): (2) said the phone's switch and the client's noticing are paid by "a
+migrated connection … as well". That holds for `S` by theory; for `D` it was an assumption, now labelled in §4.*
 
 ## 1. Does anything need the same connection? (read from the code, not timed)
 
@@ -28,7 +33,7 @@ decide the rest are not in any row yet (§5).
 | a half-received frame | the dead session's stream | **lost**: `request_frame` names a frame, not an offset ([`../../WIRE.md`](../../WIRE.md) §FoD messages), so the whole frame is sent again |
 | the dead session's callbacks | fenced by `epoch` | ignored |
 | the server's per-session state: control stream, planner, pipeline | `Sessions::serve` (`server/src/transport/server.rs`) | rebuilt per session; the store is shared (`Series::One`, or `SeriesTree::find` keeping each opened store) |
-| the dead session at the server | quinn's connection | held until its idle timeout: 30 s by default ([`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md)), about 75 KB of memory each (*measured* there); the phone's rows show each dead session sampled 28.6–29.0 s after its switch (§4, *measured*) |
+| the dead session at the server | quinn's connection | held until its idle timeout: 30 s by default ([`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md)), about 75 KB of memory each (*measured* there); the phone's rows show each dead session sampled 28.7–29.0 s after its switch (§5, *measured*) |
 | a login | none: `with_no_client_auth()` (`server.rs`, `websocket.rs`); the URL names a series and a digest only ([`../../WIRE.md`](../../WIRE.md) §Naming the series) | nothing to repeat today |
 | the series' identity | `?digest=` in the session URL | **checked again at each dial**: a series re-ingested in between refuses the re-dial "series changed" (`series_tree.rs` `find`, `SeriesRefusal::Changed`); a migrated session would go on serving the old store |
 | the server's address and certificate | the viewer's transport file | **read again before every re-dial** (`followTransportFile`, `downloader.js`), so a re-dial follows a restarted server; a migrated connection cannot follow one |
@@ -42,12 +47,12 @@ login, if one is added to the URL (§2).
 | | reconnect (a new connection, a new session) | migration (the same connection on a new path) | source |
 | --- | --- | --- | --- |
 | round trips before data | browser: 2.1–2.5 RTT with early SETTINGS (*measured*, [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §The session open); native QUIC: 1 RTT, 0 with 0-RTT and an address token ([`../../native/quic-compared.md`](../../native/quic-compared.md) §8.1) | probe then switch: 1 RTT for PATH_CHALLENGE/RESPONSE; a rebind sends at once but "an endpoint MUST limit the amount of data it sends to the unvalidated address to three times the amount of data received from that address" | RFC 9000 §8, §9 |
-| the product's extra round trips | the viewer fetches its transport file before every re-dial (`followTransportFile`), a request to the page's origin on the new network: *theory* 1 RTT on a warm HTTP/3 or HTTP/2 connection, 3 on a new TCP+TLS 1.3 one; the lab page that measured the phone sets no transport file, so its rows do not include it | none | code |
+| the product's extra round trips | the viewer fetches its transport file before every re-dial (`followTransportFile`), a request to the page's origin on the new network: *theory* `2R` to `3R`, not `R`: the origin's pooled connection is on the old network too (TCP does not move; an idle HTTP/3 one is closed, `migrate_idle_sessions = false`, §4), so the fetch opens a connection, 2 RTT over QUIC, 3 over TCP+TLS 1.3; it is bounded by `deadlines.dialMs` = 5 s (`downloader.js`), so a fetch hung on the dead path adds up to 5 s (*theory*); the lab page that measured the phone sets no transport file, so its rows do not include it | none | code |
 | the congestion window | starts from the initial window | "MUST immediately reset the congestion controller and round-trip time estimator for the new path to initial values (see Appendices A.3 and B.3 of [QUIC-RECOVERY]) unless the only change in the peer's address is its port number" | RFC 9000 §9.4 |
 | the RTT estimate | the initial RTT (333 ms in quinn, 100 ms in Chromium's QUICHE) until the first sample | reset too, except port-only | RFC 9000 §9.4; quic-compared §8.1 |
 | a half-received frame | sent again whole (no offset in `request_frame`) | its stream continues: only the rest is sent | WIRE.md; RFC 9000 §9 |
 | owed asks | asked again, one RTT after the session is ready | stay on the wire; the server's answers resume on the new path | `downloader.js` |
-| the server's place for the old session | held to the idle timeout, 30 s (*source* above; *measured* 28.6–29.0 s on the phone) | none: one connection | quinn default; rows |
+| the server's place for the old session | held to the idle timeout, 30 s (*source* above; *measured* 28.7–29.0 s on the phone) | none: one connection | quinn default; rows |
 | several server processes | any process can take the new connection | the moved packets must reach the process that holds the connection: with per-core endpoints "12 of 16 rebinds killed it at four endpoints, 0 of 6 at one" (*measured*); nginx needs `quic_bpf` (h3-fetch.md) | [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival |
 | a new network without UDP | the WebTransport re-dials fail (a swallowed dial costs 4 004 ms, *measured*, ARCHITECTURE §The TCP fallback), the viewer does not switch to its WebSocket on its own (the transport is fixed at page load, `viewer.js`); `fetch()` over HTTP/3 reached by `Alt-Svc` is retried by Chromium over HTTP/2 (h3-fetch.md, *source*) | impossible: QUIC needs UDP on the new path too | ARCHITECTURE; h3-fetch.md |
 | a login per session | repeated at each dial, if one is added: a single-use or short-lived credential in the URL would refuse the re-dial (*theory*; ARCHITECTURE §Resumption and 0-RTT: "safe until the URL carries a credential") | presented once | ARCHITECTURE |
@@ -55,6 +60,7 @@ login, if one is added to the URL (§2).
 | a restarted server | followed (transport file) | the connection dies with the server: a re-dial anyway | `downloader.js` |
 | privacy | a new connection, unlinkable by the network beyond the client's addresses | "migration to a new address exposes a linkage between client addresses to the server and may expose this linkage also to the path if the connection ID cannot be changed" | RFC 9308 §17 |
 | who may move | either: a new dial from any network | "Clients are responsible for initiating all migrations"; a server's `disable_active_migration` forbids it | RFC 9000 §9 |
+| who notices, and which network a move may use | depends on the stack, not on reconnect or migrate. Chromium's WebTransport client has no OS hook: `dedicated_web_transport_http3_client.cc` has no `NetworkChange` reference (0 matches), so its `D` is the first failed write or the blackhole close (§4), and its dial takes the default network the OS gives (*theory*, not read). A native app reconnecting hears the OS (`D_os`, §4) and may bind its new socket as below | Chromium's HTTP/3 pool is told by the OS: `QuicSessionPool::OnNetworkDisconnected`, "// Broadcast network disconnected to all sessions." → `session->OnNetworkDisconnectedV2(...)`, which looks for "alternative network" (`FindAlternateNetwork`) and calls `MigrateNetworkImmediately`; on by default on Android (`kMigrateSessionsOnNetworkChangeV2`, `FEATURE_ENABLED_BY_DEFAULT` under `IS_ANDROID`). A native app may send on a network that is up but not yet the default: "All data traffic on the socket will be sent on this Network, irrespective of any process-wide network binding set by ConnectivityManager.bindProcessToNetwork." So a stack told by the OS need not wait the whole `S` nor `D_wt` (*theory*) | Chromium `159.0.8154.59`: `net/quic/quic_session_pool.cc` `1ea765b9c160`, `net/quic/quic_chromium_client_session.cc` `829f8af76ce4`, `net/base/features.cc` `5e6e0b2664c8`, `dedicated_web_transport_http3_client.cc` `13f494746974`; Android `Network.bindSocket` (fetched 2026-12-20) |
 | stateful middleboxes | the new 4-tuple gets fresh NAT and firewall state | the same; "Some QUIC connections might not be robust to NAT rebinding because the routing infrastructure (in particular, load balancers) uses the address/port 4-tuple to direct traffic" | RFC 9308 §3.2 |
 | does a browser do it | yes, the downloader does | **no**: Chromium's WebTransport client has no migration path ([`connection-migration.md`](connection-migration.md) §2), and on the phone every switch `died` (§5 there, *measured*) | |
 
@@ -77,25 +83,41 @@ differs.
 | access point to access point, same network | no | a gap, then the same path | **discard** | no address change: a loss burst any transport rides on its retransmission timer; with a new subnet it becomes Wi-Fi lost |
 | cell to cell | no (the address is kept by the core network, *theory*, not sourced here) | a gap | **discard** | as above |
 | IPv4 to IPv6 | yes, and the family | depends on the switch | **derive** | a client may not change the server's address (RFC 9000 §9, *source*), so a connection to an IPv4 server cannot move to an IPv6-only path unless the OS translates (464XLAT, *theory*); otherwise every transport reconnects |
-| VPN on or off | yes: a new default network | yes, the underlying network | **derive** | as mobile to Wi-Fi, plus the risk of a path without UDP (§2) |
+| IPv6 to IPv4 | yes, and the family | depends on the switch | **derive** | the same rule: a connection to the server's IPv6 address cannot move to an IPv4-only path; every transport reconnects, to the server's IPv4 address if it has one (*theory*) |
+| VPN on | yes: the tunnel becomes the default network | yes: the underlying network still carries the old path until the OS moves traffic (*theory*) | **derive** | as mobile to Wi-Fi, plus the risk of a tunnel without UDP (§2) |
+| VPN off | yes: the underlying network becomes the default | no: the tunnel, and the path through it, is torn down | **derive** | as Wi-Fi lost, with `S` the OS's teardown of the tunnel |
 
-Both directions: Wi-Fi lost and its return are the measured pair; the fading case's reverse is the Wi-Fi-appears case.
+Directions: Wi-Fi lost and its return are the measured pair; the fading case's reverse is the Wi-Fi-appears case; the
+family and VPN switches have a row each way; a carrier's address change is one switch whichever address came before.
 
 ## 4. The predicted wait, per kept switch and reader's state
 
 **Terms.** `S`: the phone's own switch, from the old path's end to a usable new default network. `D`: the client's
-noticing, from that end to its first action. `P`: the reading pace (937 ms on the phone). `a`: how long after the
-switch the waiting ask was made, `0 ≤ a < P`. `R`: the new path's round trip. `X(B)`: a transfer of `B` bytes from the
-initial window (quic-compared §8.1). `F`: a frame's bytes; `f`: the part still to come. `T`: the viewer's transport-file
-fetch, `R` to `3R` (§2). Wait is the reader's, from its ask (or the switch) to the frame.
+noticing, from that end to its first action; `D_wt` for Chromium's WebTransport client (a failed write, the blackhole
+close, or the 3 s stall), `D_os` for a stack the OS tells (below). `P`: the reading pace (937 ms on the phone). `a`: how
+long after the switch the waiting ask was made, `0 ≤ a < P`. `R`: the new path's round trip. `X(B)`: a transfer of `B`
+bytes from the initial window (quic-compared §8.1). `F`: a frame's bytes; `f`: the part still to come. `T`: the
+viewer's transport-file fetch, `2R` to `3R`, up to 5 s more if it hangs (§2). Wait is the reader's, from its ask (or the
+switch) to the frame.
+
+**An assumption, not a result (*theory*).** The bands below take `S` and `D` as measured for WebTransport (`S + D_wt`)
+for every stack. `S` is the phone's, but a stack told by the OS acts at `D_os`, which may come before `D_wt`, and may
+use a network that is up before it is the default (§2, `Network.bindSocket`), so it need not wait all of `S` either.
+The HTTP/3 and native bands are therefore **upper bounds**; how far below them each lies is §6 items 1 and 5.
 
 | transport | Wi-Fi lost, reading pace | half a large frame received | a download running | nothing asked |
 | --- | --- | --- | --- | --- |
-| WebTransport as it is | `S + D − a + T + 2.1R + R + X(F)` | `… + X(F)`: the whole frame | `S + D + T + 2.1R + X(rest + F_partial)`: the fill rides the dial; `D` is Chromium's close or the 3 s stall, the earlier | nothing until the next ask, then as the first column with `a` = the ask's delay |
-| WebTransport dialling at once on `change` | `S + min(D_change, D) − a + T + 2.1R + R + X(F)`, `D_change` the `change` event's delay | `… + X(F)`: the whole frame | `S + min(D_change, D) + T + 2.1R + X(rest + F_partial)` | the dial is done before the next ask: `R + X(F)` |
-| HTTP/3 `fetch()` (Chromium on Android) | a GET in flight migrates (`S + D + R + X(f)`), else the connection is closed and the next GET opens one: `S + D − a + 2R + X(F)` | migrated: `X(f)`; closed: a ranged re-ask, `2R + X(f)` | migrates (a request in flight): `S + D + R + X(rest)`, if the server routes it (h3-fetch.md) | the idle connection is closed (`migrate_idle_sessions = false`): `2R + X(F)` at the next GET |
+| WebTransport as it is | `S + D_wt − a + T + 2.1R + R + X(F)` | `… + X(F)`: the whole frame | `S + D_wt + T + 2.1R + X(rest + F_partial)`: the fill rides the dial; `D_wt` is Chromium's close or the 3 s stall, the earlier | nothing until the next ask, then as the first column with `a` = the ask's delay |
+| WebTransport dialling at once on `change` | `S + min(D_change, D_wt) − a + T + 2.1R + R + X(F)`, `D_change` the `change` event's delay | `… + X(F)`: the whole frame | `S + min(D_change, D_wt) + T + 2.1R + X(rest + F_partial)` | the dial is done before the next ask: `R + X(F)` |
+| HTTP/3 `fetch()` (Chromium on Android) | a GET in flight migrates (`S + D_os + R + X(f)`), else the connection is closed and the next GET opens one: `S + D_os − a + 2R + X(F)` | migrated: `X(f)`; closed: a ranged re-ask, `2R + X(f)` | migrates (a request in flight): `S + D_os + R + X(rest)`, if the server routes it (h3-fetch.md) | the idle connection is closed (`migrate_idle_sessions = false`): `2R + X(F)` at the next GET |
 | native QUIC reconnecting | `S + D_os − a + R + R + X(F)`; `R` less with 0-RTT and a token | `X(F)` | `S + D_os + R + X(rest + F_partial)` with the fill in the first flight | `2R + X(F)` at the next ask, or 0 extra if dialled on the OS event |
-| native QUIC migrating | `S + D_os − a + R + X(F)` (probe, then the ask on the validated path) | `R + X(f)` | `S + D_os + R + X(rest)` | the probe on the OS event; the next ask `R + X(F)` |
+| native QUIC migrating | at most `S + D_os − a + R + X(F)` (probe, then the ask on the validated path): an upper bound, as the client may send at once (below) | at most `R + X(f)` | at most `S + D_os + R + X(rest)` | the probe on the OS event; the next ask at most `R + X(F)` |
+
+The native migrating row is an upper bound (*source*, RFC 9000 §9.2): "An endpoint can migrate a connection to a new
+local address by sending packets containing non-probing frames from that address." and "An endpoint MAY defer path
+validation until after a peer sends the next non-probing frame to its new address."; the server's answers are held to
+three times what it received from the new address until it is validated (RFC 9000 §8, §2 above), so the first `R`
+may overlap the ask.
 
 `D_os` is the OS's callback: Android's "Called when a network disconnects or otherwise no longer satisfies this request
 or callback." (`ConnectivityManager.NetworkCallback.onLost`, *source*), and for the alive-old-path case `onLosing`,
@@ -112,17 +134,19 @@ connection (`DedicatedWebTransportHttp3Client::OnWriteError` → `connection_->O
 send after the old network's route is gone (*theory*: an ask, an ACK); with no send and no route error it dies only to
 Chromium's blackhole close (6.4 s at loopback, h3-fetch.md, *derived*) or the stall (3 s, a fill only).
 
-**Bands, Wi-Fi lost at the phone's reading pace** (*derived* from the measured terms in §5: `S + D` 1.5–2.8 s,
-`R` 49–111 ms, `R + X(F)` 0.20–0.40 s; `T` from §2):
+**Bands, Wi-Fi lost at the phone's reading pace** (*derived* from the measured terms in §5: `S + D_wt` 1.5–2.8 s,
+`R` 49–111 ms, `R + X(F)` 0.19–0.40 s, the first waiting frame's own time, so the band does not rest on any frame's
+size; `T` from §2). The rows below WebTransport's take `S + D_os = S + D_wt` (the assumption above) and are upper
+bounds:
 
 | transport | wait |
 | --- | --- |
 | WebTransport as it is (the lab page) | 1.6–2.7 s (*measured*, §5) |
-| WebTransport as it is (the viewer, `T` added) | 1.7–3.0 s (*derived*: + `R` to `3R`) |
+| WebTransport as it is (the viewer, `T` added) | 1.7–3.0 s (*derived*: + `2R` to `3R`), up to 5 s more if the transport-file fetch hangs (*theory*, §2) |
 | WebTransport dialling at once | between `S` + 0.3 s and the line above; `S` alone not separable (§5) |
-| HTTP/3 `fetch()` | 1.5–2.6 s when its GET is closed (*derived*: a handshake and the GET, 2R, against the lab page's 2.1R dial and R re-ask: 1.1R less); about `0.1–0.3` of switches migrate at this pace (h3-fetch.md, *theory*), saving one more `R` |
-| native QUIC reconnecting | 0.05–0.17 s under the lab page (*derived*: 1.1–1.5 R less at R 49–111 ms); `D_os` against Chromium's `D` unknown |
-| native QUIC migrating | one `R` under native reconnecting (*derived*): 0.05–0.11 s |
+| HTTP/3 `fetch()` | at most 1.5–2.6 s when its GET is closed (*derived*: a handshake and the GET, 2R, against the lab page's 2.1R dial and R re-ask: 1.1R less); about `0.1–0.3` of switches migrate at this pace (h3-fetch.md, *theory*), saving one more `R` |
+| native QUIC reconnecting | at least 0.05–0.17 s under the lab page (*derived*: 1.1–1.5 R less at R 49–111 ms); more if `D_os < D_wt` |
+| native QUIC migrating | at least one `R` under native reconnecting (*derived*): 0.05–0.11 s; more if `D_os < D_wt` |
 
 **Bands, mobile to Wi-Fi (the old path alive):** WebTransport as it is waited 0.25–0.65 s, once, about 6.5 s after Wi-Fi
 was switched on (*measured*, §5). A make-before-break dial on `change` (the downloader's `recycle()` already dials a
@@ -140,12 +164,30 @@ does set are `migrate_sessions_early_v2 = false` (moves on a poor path, off) and
 half cost almost as much as the whole; the window reset, not the resend, is the larger term, and both kinds of change
 pay it (RFC 9000 §9.4).
 
+**Every kept switch, per reader state** (WebTransport as it is, the lab page; *derived* from §5's measured terms
+unless marked). Each other stack takes the same term change in its Wi-Fi-lost row above; their bands exist for Wi-Fi
+lost only, as upper bounds. `L`: the old path's life after the switch when it is still alive. A "half a large frame"
+band takes the frame at most 262 144 B, `usb_cine`'s decoded size (512² × 8 bits): five slow-start rounds from 12 000 B, at most three past the
+measured first frame's 2.2–3.3 (§5).
+
+| switch | formula | reading pace | nothing asked | half a large frame received | a download running |
+| --- | --- | --- | --- | --- | --- |
+| Wi-Fi lost | §4's first row | 1.6–2.7 s (*measured*) | the dial starts at the next ask's failed write (or Chromium's close): at least `2.1R + R + X(F)`, 0.29–0.63 s; at most the reading-pace band when the ask comes soon after the switch: 0.29–2.7 s | 1.6–3.0 s: the band plus up to `3R`, the received part sent again | no band: `D_wt` for a fill (the 3 s stall or the close) has no row (§6 item 4) |
+| mobile to Wi-Fi | as Wi-Fi lost with `S` replaced by `L`, counted only for an ask still open when the old path ends; asks before then are answered on it | 0.25–0.65 s (*measured*; `L` 5.38–5.52 s) | at least `2.1R + R + X(F)` on Wi-Fi, 0.20–0.40 s; at most the reading-pace band: 0.20–0.65 s | 0.25–0.8 s: + up to `3R` at Wi-Fi's 33–48 ms | no band: no fill crossed a switch |
+| Wi-Fi fading | as Wi-Fi lost with `D_wt` replaced by `D_fade`: losses before death and no route error, so the stall (a fill) or Chromium's close (6.45 s after a loopback cut, connection-migration.md §5) | no band: `D_fade` has no phone row | no band: as reading pace | no band: as reading pace | no band: as reading pace |
+| a carrier NAT rebinding | no re-dial: the server validates the new address, `R` plus loss recovery; `X` from the reset window if the public IP changed (RFC 9000 §9.4) | port-only, lab relay: 44–49 ms (*measured*, connection-migration.md §5, not a phone); on a phone no band: no row | 0 (*theory*: nothing waits; the next ask rides the validated path) | no band: `X(f)` after a reset window has no row | no band: no row |
+| a carrier renewing the device's address | as Wi-Fi lost with `S` → 0 (no interface change) and `D_wt` for every stack, the OS sending no network event (*theory*) | no band: `D` without an OS event has no row | no band | no band | no band |
+| IPv4 to IPv6, IPv6 to IPv4 | as Wi-Fi lost: every transport reconnects unless 464XLAT keeps the family | no band: `S` and `D` for a family change have no source or row | no band | no band | no band |
+| VPN on | as mobile to Wi-Fi with `L` the underlying path's life; + 4 004 ms per swallowed dial if the tunnel drops UDP (*measured*, ARCHITECTURE §The TCP fallback) | no band: `L` for a tunnel has no row | no band | no band | no band |
+| VPN off | as Wi-Fi lost with `S` the OS's teardown of the tunnel | no band: that `S` has no row | no band | no band | no band |
+
 ## 5. The phone's waits of 2026-12-10, split
 
 **Rows**: `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/e-migration/` (`handover.jsonl`: the
 page's asks, arrivals, switch stamps and `resumedAt`, the phone's clock; `path.jsonl`: the server's path rows, its
 clock; `clocks.txt`). **Fixtures**: one phone (an S23), Chrome 158, its carrier at one place, one internet host,
-`usb_cine` (64 frames, lossy-sourced; frame 37 is 77 593 B), an ask every 937 ms, Wi-Fi off at 8 s and on at 20 s,
+`usb_cine` (64 frames, lossy-sourced; the waiting frames 9–11 and 28 have sizes in no row and not in this tree, frame
+37's 77 593 B is the one size quoted, h3-fetch.md; every frame is at most 262 144 B decoded), an ask every 937 ms, Wi-Fi off at 8 s and on at 20 s,
 8 rounds, one arm (`built`). Nothing is claimed past these.
 
 What the rows can show (*measured*; min–median–max over 8 rounds; each switch's ask and arrival on the phone's clock):
@@ -153,7 +195,7 @@ What the rows can show (*measured*; min–median–max over 8 rounds; each switc
 | | Wi-Fi lost (to mobile) | Wi-Fi back |
 | --- | --- | --- |
 | switch → the re-dialled session ready (`resumedAt`) | 1 765 – 1 901 – 2 900 ms | 6 346 – 6 552 – 6 636 ms |
-| the frame waiting across it: asked before, landed after `resumedAt` | landed 191–397 ms after | landed 131–303 ms after |
+| the first frame waiting across it: asked before, landed after `resumedAt` | landed 191–397 ms after; the later ones (frames 10, and 11 in round 7) 239–441 ms after | landed 131–303 ms after |
 | the old session's last frame before `resumedAt` | 2 221–3 343 ms before | 970–1 179 ms before |
 | the reader's longest wait | 1 625 – 1 697 – 2 668 ms | 251 – 459 – 647 ms |
 | the new path's first RTT sample at the server | 49 – 62 – 111 ms | 33 – 37 – 48 ms |
@@ -163,16 +205,18 @@ What the rows can show (*measured*; min–median–max over 8 rounds; each switc
 The split (*derived* from those):
 
 * **The dial**: not in the rows. The server's session start (`unix_ms − t_ms` of its first row) sits 0.70–0.75 s before
-  `resumedAt` in every one of the 16 switches with the printed offset, and 0.01–0.04 s after it without one: the
+  `resumedAt` in every one of the 16 switches with the printed offset, and without one −0.030 to +0.017 s from it off
+  Wi-Fi and +0.020 to +0.024 s after it back (recomputed by the blind review; this said 0.01–0.04 s after): the
   constancy says the −721 ms is mostly the clock check's own delay (`adb shell date` then `ssh … date`, run one after
   the other), so the rows cannot place a server event on the phone's clock to better than that. Theory gives 2.1–2.5 R:
   0.10–0.28 s on mobile, 0.07–0.12 s on Wi-Fi.
 * **The first frame**: the re-ask plus the transfer, 191–397 ms on mobile, 3.2–4.3 R: one round trip for the ask and
-  three slow-start rounds for 78 KB from a 12 000 B window (*derived*, consistent).
+  2.2–3.3 slow-start rounds from a 12 000 B window, which fits a frame of 37's size (three rounds hold 12 000 + 24 000
+  + 48 000 B) (*derived*, consistent; the waiting frames' own sizes not read).
 * **The phone's own switch and detection together** (`S + D`), Wi-Fi lost: 1.77–2.90 s less the dial, about 1.5–2.8 s.
   The rows cannot split them: they hold no OS network event, no `change` or `online` event, no `transport.closed` time,
   no failed dial (a dial that failed before reaching the server would add 1 s, `redialMs`, and leave no server row).
-* **Wi-Fi back**: the mobile session kept delivering for 5.2–5.6 s after Wi-Fi was switched on, then died; the ask
+* **Wi-Fi back**: the mobile session kept delivering for 5.38–5.52 s after Wi-Fi was switched on (its last frame), then died; the ask
   made 120–343 ms before `resumedAt` was answered only by the new session, so death, detection and dial took at most
   1.2 s, and the reader's cost was 0.25–0.65 s. Why it died then (Android dropping mobile once Wi-Fi was the
   validated default, or Chromium's route failing) is not in the rows.
@@ -185,7 +229,7 @@ fill (no download was running at a switch: an ask was in flight at none of the 1
 Each on the same phone and cell unless said; each prediction is this file's, and the result named refutes it.
 
 1. **Split `S`, `D` and the dial** (the decision: whether a dial on `change` is worth building, and whether any
-   migration could beat the reconnect by more than its round trips). Add to the lab page's rows: `change`/`online`
+   migration, or any stack the OS tells, could beat the reconnect by more than its round trips: §4's assumption). Add to the lab page's rows: `change`/`online`
    times, `transport.closed` and its reason, each dial's start and failure; beside `adb logcat`'s default-network
    change. *Predicted*: `transport.closed` within 0.1 s of the OS dropping Wi-Fi, the dial 2.1–2.5 R, one dial per
    switch, `S` ≥ 1.2 s. *Refuted* if `change` precedes `closed` by more than 0.3 s (then dialling at once pays), or if a
@@ -211,8 +255,10 @@ Not proposed: anything about which transport to use (out of scope here).
 Sources: RFC 9000, RFC 9002, RFC 9308 (rfc-editor.org text, fetched 2026-12-20); Chromium tag `159.0.8154.59`
 (`net/quic/quic_context.h` `a6efb8f6292c`, `net/base/features.cc` `5e6e0b2664c8`,
 `net/quic/dedicated_web_transport_http3_client.cc` `13f494746974`, sha256 prefixes, the same files
-`connection-migration.md` read); Android's `ConnectivityManager.NetworkCallback` reference and the WICG Network
-Information draft (fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`. The
+`connection-migration.md` read; `net/quic/quic_session_pool.cc` `1ea765b9c160` and
+`net/quic/quic_chromium_client_session.cc` `829f8af76ce4`, added by the fix of 2026-12-20); Android's
+`ConnectivityManager.NetworkCallback` and `Network.bindSocket` references and the WICG Network Information draft
+(fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`. The
 phone's rows are one phone, one Chrome, one carrier at one place, one host, reading pace only; RTTs are the server's first
 samples. Nothing was run; every band past §5's table is derived or theory. Safari and Firefox are not covered.
 
@@ -222,11 +268,14 @@ When the phone drops Wi-Fi, our viewer loses its connection and makes a new one;
 waiting 1.6 to 2.7 seconds. The question was whether "moving" the old connection to the new network instead would
 save much. Reading the code, nothing in the viewer or the server needs the old connection to survive: the viewer keeps
 everything it has received and asks only for what is missing, so a new connection loses time, not work, apart from a
-frame that was half downloaded, which is sent again whole. And the time a move would save is small: making a new
+frame that was half downloaded, which is sent again whole. And the reconnect itself is cheap: making a new
 connection costs about two round trips, a fifth to a quarter of a second on your mobile data, while most of the 1.6 to
-2.7 seconds is the phone itself switching networks and the browser noticing, which a moved connection would wait for
-just the same. Two cheaper things look worth more: our viewer fetches a small settings file before every reconnect,
-which the measured test page did not, adding up to three round trips; and when Wi-Fi comes back while mobile data
-still works, the viewer could connect over Wi-Fi before letting go of mobile, which would remove the half-second wait we
+2.7 seconds is the phone itself switching networks and the browser noticing. A moved connection would still wait for
+the phone; whether it would also wait for the noticing is open. Chrome's WebTransport learns of the change only when a
+send fails, while Chrome's own HTTP/3 connections and a native app are told by the phone at once and can sometimes use
+mobile data before it becomes the default, so for them the saving could be larger; the first measurement in §6 says.
+Two cheaper things look worth checking: our viewer fetches a small settings file before every reconnect, which the
+measured test page did not, adding two or three round trips (and up to 5 seconds if that fetch hangs); and when Wi-Fi
+comes back while mobile data still works, the viewer could connect over Wi-Fi before letting go of mobile, which would remove the half-second wait we
 saw then. The first measurement listed in §6 tells apart the phone's switch, the browser's noticing and the reconnect,
 which is what decides whether any of this is worth building.
