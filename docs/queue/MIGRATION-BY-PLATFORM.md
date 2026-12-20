@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-20 20:13 UTC
-heartbeat: 2026-12-20 20:13 UTC
+heartbeat: 2026-12-20 20:17 UTC
 by: uD1Y7FS7
 outputs: (none yet)
 
@@ -23,6 +23,7 @@ Rules out: unlabelled inference; a blog without a primary source beside it.
 
 ## Resume
 
+2026-12-20 20:17 UTC: 20:45 sources read (Chromium 160.0.8195.60, Firefox 162.0.1, WebKit main a633ccc4, Apple and Android docs, notes in session scratch); next: write the dated section on claude/migration-by-platform, push, draft PR into claude/migration-official
 2026-12-20 20:13 UTC: claimed. Next: the brief.
 
 ## Result
