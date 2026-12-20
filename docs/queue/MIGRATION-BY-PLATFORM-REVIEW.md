@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-20 20:22 UTC
-heartbeat: 2026-12-20 20:22 UTC
+heartbeat: 2026-12-20 20:23 UTC
 by: X65Nz72N
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: each re-fetch recorded with its date and what it returned.
 
 ## Resume
 
+2026-12-20 20:23 UTC: 20:50 Chromium re-fetched (13 files, sha prefixes match; also at 159.0.8154.112); findings so far: Cronet disables migration by default (url_request_context_config.cc), 160 is a 0.25% rollout not stable bulk; next: Firefox, Apple, WebKit, Android docs, then findings
 2026-12-20 20:22 UTC: claimed. Next: the brief.
 
 ## Result
