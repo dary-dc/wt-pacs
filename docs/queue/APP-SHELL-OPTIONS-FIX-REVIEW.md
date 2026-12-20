@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-20 19:30 UTC
-heartbeat: 2026-12-20 19:30 UTC
+heartbeat: 2026-12-20 19:32 UTC
 by: aGeWcS8e
-outputs: (none yet)
+outputs: findings in docs/queue/APP-SHELL-OPTIONS-FIX-REVIEW.md (claude/work-ledger 3a79226c6); PR 575 reviewed at 5e7b8c6dd, not merged
 
 ## Findings
 
@@ -46,3 +46,14 @@ Not merged (the row says so).
 2026-12-20 19:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-20: blind review of APP-SHELL-OPTIONS-FIX at `5e7b8c6dd` (PR 575, draft into `claude/release-v0`); not merged, as the row says. Findings in §Findings above.
+Diff `af59be27a..5e7b8c6dd` read whole: two files, every hunk tied to a finding, nothing else changed.
+Quotes: every new or changed quote (S11, S18, S21, S23–S26) re-fetched 2026-12-20 and found verbatim; page dates match.
+B1 closed: `check_links.py` 3 unresolved on the branch and on `claude/release-v0`; personal-path check clean.
+M1, M2, M3, m1, m2, m3 closed, each with its source; M1's `--raw-quic` rightly cited to WIRE.md, the review's README.md pointer having been wrong.
+n1 (minor, not a blocker): §4's body gives quinn's "Allows the endpoint's address to be updated live" to `rebind`; docs.rs gives it to `rebind_abstract` (S23 itself is right).
+No blocker: no fix row appended.
+Fixtures and limits: documents only, nothing built or run; quotes checked by string match after whitespace, tag and quote-mark normalisation; repo read at `5e7b8c6dd`; the gate not run (no code changed).
+In plain words: the corrections asked for are all in and correctly sourced; the study now counts the app's whole job, Apple's update rules and Chrome's coming prompt for local WebSockets, and its recommendation (Tauri with a local relay, provisional on a two-phone probe) stands. One quoted sentence is pinned on the wrong one of two neighbouring functions, harmless to the meaning.
+Owner: nothing new; the study's own two decisions stand.
