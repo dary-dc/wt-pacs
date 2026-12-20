@@ -15,6 +15,8 @@ Closes 2026-12-27 23:59 UTC.
 | NETWORK-CHANGE-THEORY-REVIEW | 12-20 00:00 | NETWORK-CHANGE-THEORY done | blind; every derivation redone, every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
 | APP-SHELL-OPTIONS | 12-20 00:00 | — | `claude/app-shell-options` from `claude/release-v0`: `docs/native/evidence/app-shell-options.md`; its status file; draft PR | 12-24 12:00 |
 | APP-SHELL-OPTIONS-REVIEW | 12-20 00:00 | APP-SHELL-OPTIONS done | blind; every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
+| APP-SHELL-OPTIONS-FIX | 12-20 00:00 | — | `claude/app-shell-options` (PR 575): APP-SHELL-OPTIONS-REVIEW's B1, M1–M3, m1–m3 closed in `docs/native/evidence/app-shell-options.md`; its status file | 12-25 12:00 |
+| APP-SHELL-OPTIONS-FIX-REVIEW | 12-20 00:00 | APP-SHELL-OPTIONS-FIX done | blind; each finding's closure checked, every new or changed quote re-fetched; findings in its status file; not merged | 12-26 12:00 |
 
 ## Briefs
 
@@ -53,3 +55,23 @@ the app: App Links and Universal Links, what happens when it is not installed. (
 option against a full native client, in parts, not days. (8) The smallest trial that would prove or refute the best option.
 *Deliver:* one table of options, what rules each out, a recommendation and what decides it. *Rules out:* an option dropped on anything
 but a sourced hard constraint. *Checked by:* official sources, verbatim, each with its date.
+
+### APP-SHELL-OPTIONS-FIX
+
+*Plan.* Decided: the findings in `docs/queue/APP-SHELL-OPTIONS-REVIEW.md` §Findings, on `claude/app-shell-options` (PR 575),
+documents only. (1) B1: name `docs/transport/evidence/network-change.md` beside its branch's commit so
+`scripts/check_links.py` is back to `claude/release-v0`'s count; run it and `scripts/check_personal_paths.sh`. (2) M1: R grows by
+the app origin answering the page's root-relative metadata and transport-file fetches (a transport file naming the loopback
+`ws_url` and the `ws` client), those fetches unmigrated, and the server's `--raw-quic`; say whether the client's code still
+does not change. (3) M2: App Review 2.5.2 and 4.7 beside 4.2 in §6, quoted verbatim with the fetch date. (4) M3: Capacitor's
+desktop and web written "not found" unless an official page says otherwise; the recommendation's wording follows. (5) m1–m3: S18's
+update reported and the WebSocket gating's current state found or written "not found"; the allowlist's `@RequiresFeature` and
+the probe's `isFeatureSupported`; quinn's `rebind` and its iOS status. (6) The line doc `docs/lines/native.md`. Options: none; a
+finding the worker thinks wrong is answered in the status file with its source, not silently left. *Checked by:* the two scripts'
+output in the status file; each change named against its finding.
+
+### APP-SHELL-OPTIONS-FIX-REVIEW
+
+*Plan.* Blind (a session that wrote neither the evidence nor the fix): each of B1, M1–M3, m1–m3 closed or answered with a source;
+nothing else changed (`git diff af59be27a..` read whole); every new or changed quote re-fetched; `scripts/check_links.py` count
+equal to `claude/release-v0`'s. Findings in its status file; not merged.

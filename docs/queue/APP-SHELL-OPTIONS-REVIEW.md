@@ -16,6 +16,51 @@ Decided by the row: blind review (this session wrote none of APP-SHELL-OPTIONS),
 5. Check CLAUDE.md rules: names, public-repo rule, docs placement, links resolve.
 Findings: blocker (wrong claim, misquote, a brief item unanswered, a rule broken), minor, or note; a blocker appends the fix loop.
 
+## Findings
+
+Read at `af59be27a` (PR 575, draft, into `claude/release-v0`), 2026-12-20, by a session that wrote none of it.
+**Quotes:** all 45 quoted strings of S1–S22 re-fetched 2026-12-20 (curl; Apple's pages through their documentation JSON,
+`didReceive(_:)` at `wkurlschemetask/didreceive(_:)-2u23r`) and found verbatim, whitespace and an external-link glyph aside;
+S7's "No support" is the Android and iOS cells' icon label; every page date the file gives matches. No misquote.
+**Repo claims checked:** `configOf`'s guard (`client/transport/consumer.js:243`), the clock's `wait` source on a 4-byte
+`SharedArrayBuffer` and its three other sources (`raf`, `timeout`, `channel`), the lab-only shared pixels, `ws-session.ts`
+dialling any `ws_url`, WIRE.md's mapping, every pointer (quic.md §2 Mobility, quic-compared §4.5/§8.5, README §4/§5,
+engines.md rows): right. The product's WASM decoders are single-threaded builds (no `SharedArrayBuffer` in
+`client/decode/wasm/built/`), so the file's list of what needs isolation is complete for the product.
+
+* **B1 (blocker, a rule):** the PR adds an unresolved backticked path, `docs/transport/evidence/network-change.md`
+  (line 103, on another branch): `scripts/check_links.py` goes from 3 unresolved on `claude/release-v0` to 4 on this
+  branch, while the Result says "links and personal-path checks pass". Fix: name it beside its branch's commit, as
+  `check_links.py`'s `HISTORICAL` accepts, and correct the Result.
+* **M1:** "the page runs unchanged" understates R. The page fetches root-relative `/series/metadata` and
+  `/wt/dev-transport.json` (`client/viewer/head.js:9`) and re-fetches the transport file on a re-dial
+  (`client/transport/downloader.js:802`); bundled, those resolve to the app's own origin, so the shell must answer them,
+  proxying metadata and serving a transport file whose `ws_url` is the loopback (and which names the `ws` client), with
+  the isolation headers. Those fetches and the listing's go over the WebView's own network, unmigrated. And the relay's
+  raw QUIC needs the deployed server run with `--raw-quic` (README.md, top), off today. The client code may still not
+  change; the parts do.
+* **M2:** §6's "page code loaded from the server updates on the next load" omits App Review 2.5.2, which
+  [`../README.md`](../README.md) §5 already reads ("nor may they download, install, or execute code which introduces or
+  changes features or functionality of the app", re-fetched 2026-12-20); 4.7 allows "HTML5 and JavaScript mini apps"
+  as an exception. A review judgement, not a hard constraint, but the iOS update path turns on it.
+* **M3:** Capacitor's "ruled out by: desktop: not covered (S8)" and "platforms: iOS, Android, web (S8)": S8 says "iOS,
+  Android, and more"; neither "desktop" nor "web" is on the page. Absence is not a sourced hard constraint (the brief's
+  Rules out); write it "desktop: not found", which also softens the recommendation's "the only shell that covers phones
+  and computers".
+* **m1:** S18 (2025-06-09) carries "Update (2025-09-29): The Local Network Access permission prompt is launching in
+  Chrome 142", not reported; "not yet gated" for WebSockets is 18 months old and is one of the two deciding unknowns:
+  say so, or find the current state.
+* **m2:** `setCrossOriginIsolatedAllowlist` is `@RequiresFeature(WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST)` (S11):
+  it depends on the device's WebView provider, not only on the app's library; the probe should report
+  `isFeatureSupported`.
+* **m3:** the recommendation's quinn has no OS watching (`Endpoint::rebind`, the app's call) and "no iOS CI" (quic.md §2
+  Mobility); §4 and §8 should say the relay supplies the signal and that iOS is untested for quinn.
+* **n1 (the ledger, not the work):** APP-SHELL-OPTIONS's Resume lines carry a second, later time than their stamp
+  ("19:17 UTC: 2026-12-20 20:25 UTC").
+
+Verdict: no wrong source and no wrong repo claim; one blocker (B1, one line), three minor that change the work parts and
+the iOS update path, not the recommendation. APP-SHELL-OPTIONS-FIX and its review appended. Not merged (the row says so).
+
 ## Resume
 
 2026-12-20 19:21 UTC: 19:21 UTC: all 45 quotes in S1-S22 re-fetched (curl, Apple via its JSON) and found verbatim, dates match; S18 carries a 2025-09-29 update not cited. Next: repo claims, links, brief coverage; findings to the status file.
