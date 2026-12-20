@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-20 19:09 UTC
-heartbeat: 2026-12-20 19:09 UTC
+heartbeat: 2026-12-20 19:13 UTC
 by: 7CvumxRP
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ source/theory, quotes verbatim with fetch date; no measured claim without rows; 
 
 ## Resume
 
+2026-12-20 19:13 UTC: 19:40 UTC: inputs read, phone rows split (/tmp script, rebuilt in the evidence file's appendix), sources fetched (RFC 9000/9002/9308, Chromium 159 quic_context.h, features.cc, dedicated_web_transport_http3_client.cc, Android NetworkCallback, WICG netinfo). Next: write docs/transport/evidence/network-change.md on claude/network-change-theory (from claude/migration-official 265ba3a7b), push, draft PR.
 2026-12-20 19:09 UTC: claimed. Next: the brief.
 
 ## Result
