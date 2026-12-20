@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-20 19:10 UTC
-heartbeat: 2026-12-20 19:10 UTC
+heartbeat: 2026-12-20 19:13 UTC
 by: 46u5RGJJ
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Checked by: every quote re-fetchable at its URL with its date; theory and derive
 
 ## Resume
 
+2026-12-20 19:13 UTC: 2026-12-20 19:40 UTC: plan pushed; branch claude/app-shell-options from claude/release-v0 (not pushed yet); official pages fetched for (1),(3),(5), Android isolation. Next: WebKit/WebView feature sources, then write docs/native/evidence/app-shell-options.md and push.
 2026-12-20 19:10 UTC: claimed. Next: the brief.
 
 ## Result
