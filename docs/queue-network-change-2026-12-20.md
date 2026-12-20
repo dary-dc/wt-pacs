@@ -17,6 +17,8 @@ Closes 2026-12-27 23:59 UTC.
 | NETWORK-CHANGE-THEORY-FIX-REVIEW (appended by NETWORK-CHANGE-THEORY-REVIEW, 12-20) | 12-20 20:00 | NETWORK-CHANGE-THEORY-FIX done | blind; findings in its status file; not merged | 12-26 12:00 |
 | APP-SHELL-OPTIONS | 12-20 00:00 | — | `claude/app-shell-options` from `claude/release-v0`: `docs/native/evidence/app-shell-options.md`; its status file; draft PR | 12-24 12:00 |
 | APP-SHELL-OPTIONS-REVIEW | 12-20 00:00 | APP-SHELL-OPTIONS done | blind; every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
+| MIGRATION-BY-PLATFORM (added 12-20 19:20 at the owner's word) | 12-20 19:20 | — | `claude/migration-by-platform` from `claude/migration-official`: a dated section of `docs/transport/evidence/connection-migration.md`; its status file; draft PR | 12-24 12:00 |
+| MIGRATION-BY-PLATFORM-REVIEW | 12-20 19:20 | MIGRATION-BY-PLATFORM done | blind; every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
 | APP-SHELL-OPTIONS-FIX | 12-20 00:00 | — | `claude/app-shell-options` (PR 575): APP-SHELL-OPTIONS-REVIEW's B1, M1–M3, m1–m3 closed in `docs/native/evidence/app-shell-options.md`; its status file | 12-25 12:00 |
 | APP-SHELL-OPTIONS-FIX-REVIEW | 12-20 00:00 | APP-SHELL-OPTIONS-FIX done | blind; each finding's closure checked, every new or changed quote re-fetched; findings in its status file; not merged | 12-26 12:00 |
 
@@ -92,3 +94,19 @@ output in the status file; each change named against its finding.
 *Plan.* Blind (a session that wrote neither the evidence nor the fix): each of B1, M1–M3, m1–m3 closed or answered with a source;
 nothing else changed (`git diff af59be27a..` read whole); every new or changed quote re-fetched; `scripts/check_links.py` count
 equal to `claude/release-v0`'s. Findings in its status file; not merged.
+
+### MIGRATION-BY-PLATFORM
+
+*Question.* Which platforms can keep a connection across a network change, and on what conditions? The working claim to verify or
+refute: in a browser, HTTP/3 migrates only in Chrome on Android, and only with a request in flight; WebTransport migrates nowhere.
+*Read first:* `docs/transport/evidence/connection-migration.md` (2026-12-06) and `claude/h3-outage:docs/transport/evidence/h3-fetch.md`
+§A network change; re-check their claims at today's versions, repeat nothing that still holds.
+*Deliver:* one table, a row per platform and engine: Chrome, Edge and Samsung Internet on Android; Chrome and Edge on Windows, macOS
+and Linux; Firefox on desktop and Android; Safari on macOS and iOS, and every browser on iOS (they use WebKit); Android WebView and
+WKWebView in an app. Columns: HTTP/3 fetch, WebTransport, and the platform's own native networking (URLSession and Network.framework on
+Apple, HttpEngine or Cronet on Android, none on desktop), each with: migrates or not, on what condition (a request in flight, an idle
+connection, the OS's signal, a setting), what the server must do, and the source with its date and version. Then the claim restated
+as it stands, with its scope. *Sources:* vendor documentation, release notes, standards and source code at a named tag; a blog or
+forum only beside a primary source. *Rules out:* a cell filled from inference without a label; "not found" is an answer.
+*Checked by:* quotes verbatim with dates; source code by tag and file.
+
