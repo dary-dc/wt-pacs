@@ -34,6 +34,7 @@ The workers read these in order, each until its closing time, and take the first
    GATE-NO-DAEMON-REVIEW done 12-16: no blocker; PR 552 (the procedure's line) merged into this branch `--no-ff` at `e90a795bb`; PR 553 (the gate) left for the release coordinator; m1 (whether "installs" covers README's setup) in its status file.
 7. `docs/queue-release-fixes-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes on the V0 release from the owner's use of the demo (the owner, 12-18); each review merges into `claude/release-v0`, nothing into `main`; nothing on the lab host.
 8. `docs/queue-deploy-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes from the first deploy (the owner, 12-18), kept by the deploy session; merges into `claude/release-v0`, one at a time with file 7's; nothing on the lab host.
+9. `docs/queue-network-change-2026-12-20.md`, closes 2026-12-27 23:59 UTC: two studies, documents only, and their blind reviews: what a network change costs and what connection migration is worth; the browser client inside an app. Nothing built, run or merged; nothing on the lab host.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -58,6 +59,19 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 (D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
+
+## Resume 2026-12-20, 19:08 UTC (the release's fixes merged; what a network change costs)
+
+**Start here; it replaces §18:10 below where they differ.**
+* **The release:** PR 574 merged into `claude/release-v0` at `0318beb2d` at the owner's word (12-19), CI green on it (gate, deploy,
+  arm64 tests, both images). `main` and the demo stay at `52b4bf95c` until the owner's word for that commit.
+* **Reports (the owner, 12-19):** they stay in the host's append-only log, no copy off it and no database for now; PR 570's design
+  is not built.
+* **Transport:** a WebTransport session does not move when the phone's network changes (measured 2026-12-10, one phone: 16 of 16
+  switches re-dialled). The owner asks what migration is worth before more tuning: theory first,
+  `docs/queue-network-change-2026-12-20.md`, then the owner picks what is measured.
+* **Corrected:** `claude/release-v0:docs/lines/transport.md` lists the cellular sitting as owed; it ran 2026-12-10
+  (`docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`).
 
 ## Resume 2026-12-18, 18:10 UTC (the second deploy done, the rest of the release's fixes running)
 

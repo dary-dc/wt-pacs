@@ -1,8 +1,8 @@
-state: blocked
+state: done
 started: 2026-12-18 19:12 UTC
 heartbeat: 2026-12-18 19:15 UTC
 by: QLCFDWEj
-outputs: no merge pushed (local fb5eb19f9 refused); findings docs/queue/SCROLL-REPORT-REVIEW/findings.md; PR 574 unchanged
+outputs: merged 12-19 by the coordinating session at the owner's word, `claude/release-v0` `0318beb2d`, CI green; by the review itself no merge pushed (local fb5eb19f9 refused); findings docs/queue/SCROLL-REPORT-REVIEW/findings.md; PR 574 unchanged
 
 ## Resume
 
