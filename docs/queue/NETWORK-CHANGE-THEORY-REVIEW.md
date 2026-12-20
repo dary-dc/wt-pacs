@@ -17,6 +17,7 @@ Blocker: a wrong number or quote that moves a conclusion, a missing deliverable,
 
 ## Resume
 
+2026-12-20 19:21 UTC: 19:30 UTC: plan pushed. Next: code claims, quotes re-fetched, §5 recomputed from the rows (scratch script), then findings here.
 2026-12-20 19:21 UTC: claimed. Next: the brief.
 
 ## Result
