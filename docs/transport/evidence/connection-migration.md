@@ -96,6 +96,7 @@ change (tracker).
 Not covered: any device, any shipping Safari's behaviour, Chromium after 159, Firefox's tracker after 2025-04. **What would
 change it**: a vendor document or a release note naming WebTransport and migration; a migration symbol in
 `dedicated_web_transport_http3_client.cc`; a phone reading across a Wi-Fi to mobile change.
+Re-checked 2026-12-20 at Chromium 160, Firefox 162.0.1 and Safari 27.3, every platform and native networking: §6.
 
 ## 5. The phone cell: Wi-Fi to mobile data and back under a live session
 
@@ -200,3 +201,170 @@ switch) has not run on a phone; its first round on one is its check.
 silence from the later of the last byte and the last ask, so a reader asking every 250 ms keeps the silence under
 3 s. Both arms re-dialled at Chromium's own close, 6.45 s after the cut, not at 3 s. In a fill (no new asks) the stall
 fires at 3 016 ms (ARCHITECTURE §Detection by the bytes). Not fixed here; the cell measures what a reader gets today.
+
+## 6. By platform, at today's versions (2026-12-20)
+
+*2026-12-20. **Documents and sources only: nothing was run, no device tried.** The question: which platforms keep a
+connection across a network change, and on what conditions. The working claim it was set to verify or refute: "in a
+browser, HTTP/3 migrates only in Chrome on Android, and only with a request in flight; WebTransport migrates nowhere."
+Every quotation is verbatim, fetched 2026-12-20; source code at a named tag, each file with the sha256 prefix of the
+fetched text. Labels as above, plus **derived** (follows from a quoted source by a step written out) and **theory**
+(expected, not read through). The versions: Chromium `160.0.8195.60` (stable on Android and for Android WebView;
+`160.0.8195.45` on Windows and macOS, `159.0.8154.112` on Linux, Google's version-history API); Edge desktop
+`159.0.4402.72` (its release notes, 18 December 2026); Firefox `162.0.1` (tag `FIREFOX_162_0_1_RELEASE`, desktop and
+Android, Mozilla's product-details); Safari 27.3 (its features post, 14 December 2026); WebKit `main` at `a633ccc4`
+(fetched 2026-12-20; no Safari tag maps to it in a document found).*
+
+### 6.1 What still holds from §2–§4, re-read at today's tags
+
+* **Chromium's default, unchanged at 160** (*source code*, `net/base/features.cc` `a5f37c0cc8ca`): "Network-change
+  migration requires NetworkHandle support, which are currently only supported on Android (see
+  NetworkChangeNotifier::AreNetworkHandlesSupported)." `kMigrateSessionsOnNetworkChangeV2` is `FEATURE_ENABLED_BY_DEFAULT`
+  under `IS_ANDROID`, `FEATURE_DISABLED_BY_DEFAULT` elsewhere.
+* **Chromium's WebTransport client, unchanged at 160** (*source code*): `net/quic/web_transport_client.cc`
+  (`dc30f752811b`) builds every `https` session as a `DedicatedWebTransportHttp3Client`;
+  `net/quic/dedicated_web_transport_http3_client.cc` (`a78377e91093`) creates its socket once in `DoConnect()`, bound to
+  `target_network_`, under the same "consider unifying parts of this code with QuicSocketFactory" comment; the file has
+  no `migrat` or `NetworkChange` symbol.
+* **Firefox's bugs** (*tracker*, read 2026-12-20): 1910991 RESOLVED FIXED, last changed 2025-04-24; 1962425 *QUIC active
+  connection migration* still NEW, last changed 2025-04-25. Nothing newer in Core › Networking names migration in its title.
+* **Safari**: the features posts for 26.6, 27.0, 27.1, 27.2 and 27.3 name no WebTransport, QUIC, HTTP/3 or migration
+  change (*document*, each searched).
+
+### 6.2 New sources
+
+**The condition in Chromium: a request in flight** (*source code*, tag `160.0.8195.60`).
+`net/quic/quic_chromium_client_session.cc` (`40179ad50058`): on the network's loss, on a new default network
+(`OnNetworkMadeDefault`) and on a write error, each path checks `if (!migrate_idle_session_ && !HasActiveRequestStreams())`
+and closes the session with `ERR_NETWORK_CHANGED` (or, on a write error, "Write error for non-migratable session")
+instead of migrating. `net/quic/quic_context.h` (`a6efb8f6292c`): "If true, an idle session will be migrated within the
+idle migration period." `bool migrate_idle_sessions = false;`. In Chrome the value comes only from a field trial:
+`components/network_session_configurator/browser/network_session_configurator.cc` (`8f4058362bc5`) sets it when the trial
+parameter `migrate_idle_sessions` is `"true"`. A field trial's live value is Google's server configuration and is not
+readable; the shipped default is off.
+
+**Desktop Chromium on an address change** (*source code*). `net/quic/quic_session_pool.cc` (`759e96f51033`),
+`OnIPAddressChanged`: "Do nothing if connection migration is turned on." Off (desktop), it closes or marks going-away
+only if `close_sessions_on_ip_change` or `goaway_sessions_on_ip_change`, both `false` in `quic_context.h` ("If true, all
+QUIC sessions are closed when any local IP address changes.") and set only by a field trial. Separately, `quic_context.h`:
+"If true, sessions with open streams will attempt to migrate to a different port when the current path is poor."
+`bool allow_port_migration = true;`, on every platform; `OnPathDegrading()` calls
+`MaybeMigrateToDifferentPortOnPathDegrading()`, which probes a new socket to the same server. *Theory, not read through:*
+on desktop that probe's socket follows the OS's current route, so an HTTP/3 connection with a request open might land on
+the new interface by port migration after a network change; nothing here says it does, and no document claims it.
+
+**Android WebView** (*source code*). The WebView build is an Android build, so the `IS_ANDROID` default above applies to
+it (*derived*). None of `android_webview/browser/aw_field_trials.cc` (`31a9df536541`), `aw_browser_context.cc`
+(`a76a3a2f3886`), `android_webview/common/aw_features.cc` (`4fbc9ea95fb9`) or `aw_content_browser_client.cc`
+(`1d001b51c04e`) overrides the migration feature; `aw_browser_context.cc` sets
+`context_params->quic_idle_connection_timeout_seconds = 300`. Other WebView files were not searched.
+
+**HttpEngine** (Android's platform HTTP stack, `android.net.http`, API 34; *document*, the reference "Last updated
+2026-12-17 UTC"). `ConnectionMigrationOptions.Builder.setDefaultNetworkMigration`: "Sets whether to enable the possibility of
+migrating connections on default network change. If enabled, active QUIC connections will be migrated onto the new
+network when the platform indicates that the default network is changing." `setPathDegradationMigration`: "Sets whether to
+enable the possibility of migrating connections if the current path is performing poorly. Depending on other
+configuration, this can result to migrating the connections within the same default network, or to a non-default
+network." `setAllowNonDefaultNetworkUsage`: "Requires setting setPathDegradationMigration(int) to MIGRATION_OPTION_ENABLED
+to have any effect." `MIGRATION_OPTION_UNSPECIFIED`: "Option is unspecified, platform default value will be used." The
+document does not state the platform default. The package's classes (`HttpEngine`, `UrlRequest`, `BidirectionalStream`,
+…) include no WebTransport.
+
+**Cronet** (the same stack as an app library; *source code*, `components/cronet/android/api/src/org/chromium/net/ConnectionMigrationOptions.java`
+`0632dd920048`): the same options plus `migrateIdleConnections`, marked `@Experimental`: "If set to true, idle connections
+will be migrated too, as long as they haven't been idle for too long." `components/cronet/url_request_context_config.cc`
+(`1417eaabc543`) maps them onto the session pool's `migrate_sessions_on_network_change_v2` and `migrate_idle_sessions`.
+Cronet's default for network-change migration is the `IS_ANDROID` feature default unless set (*derived*, not read
+through Cronet's start-up). No WebTransport API in Cronet's public classes (*not found*).
+
+**Firefox, what a network change does** (*source code*, tag `FIREFOX_162_0_1_RELEASE`). `modules/libpref/init/StaticPrefList.yaml`
+(`7526de88bab5`): `network.http.move_to_pending_list_after_network_change`, `value: true`.
+`netwerk/protocol/http/nsHttpHandler.cpp` (`7a4b2f3c546d`): on `NS_NETWORK_LINK_TOPIC` it calls
+`mConnMgr->VerifyTraffic()`. `netwerk/protocol/http/ConnectionEntry.cpp` (`2438c7dc474e`), `VerifyTraffic()`: every active
+HTTP/3 connection (`HttpConnectionUDP`) goes to `MakeConnectionPendingAndDontReuse(connUDP)`. `Http3Session.cpp`
+(`e089622650e2`), `DontReuse()`: `mShouldClose = true;` and `Close(NS_OK)` at once only `if (HasNoActiveStreams())`; the
+file has no `migrat` or network-change symbol. So (*derived*): an idle HTTP/3 connection closes at once, one with open
+streams keeps them on the old socket, is never migrated, and closes when they end; new requests open a new connection.
+`ConnectionEntry.cpp` notes a WebTransport connection's pooling: "A WebTransport connection reports CanReuse()==false for
+its whole lifetime (pooling is disabled while it carries a WebTransport session)". Whether a WebTransport session counts
+as an active stream there was not read (*theory*: it does, so it rides the old path until that path fails). Android
+(Fenix) runs the same Gecko networking; bug 1993595 (NEW, last changed 2026-12-17, *tracker*) names this pref on Fenix.
+Bug 2054388 (UNCONFIRMED, 2026-11-17, *tracker*): "HTTP/3 connections not invalidated after macOS sleep/wake or network
+change; requests hang indefinitely on dead QUIC sockets"; a report, not confirmed.
+
+**Apple's native networking** (*document*). WWDC22 *Reduce networking delays for a more responsive app* (session 10078,
+<https://developer.apple.com/videos/play/wwdc2022/10078/>): "When a device moves from Wi-Fi to cellular, it takes time to
+reestablish new connections and that can make your application stall. Using connection migration eliminates those
+stalls. To opt in, set the multipathServiceType property to .handover on your URLSession configuration, or on your
+NWParameters." Its code, titled "Enable connection migration on URLSessionConfiguration for HTTP/3" and "Enable
+connection migration on NWParameters for QUIC": `configuration.multipathServiceType = .handover` and
+`parameters.multipathServiceType = .handover`. Apple's reference, `NWParameters.MultipathServiceType.handover`: "Enable
+multipath, but only use other interfaces when the primary interface is lost."; `URLSessionConfiguration.MultipathServiceType.handover`:
+"A Multipath TCP service that provides seamless handover between Wi-Fi and cellular in order to preserve the connection.
+Specify this option for long-lived or persistent connections. You must also set the
+com.apple.developer.networking.multipath in the Xcode Capabilities pane for your app." The default: "The default value is
+none, meaning Multipath TCP is disabled." Whether the entitlement is also needed for QUIC's handover is not stated. No
+public Network.framework or URLSession WebTransport API in Apple's reference (*not found*: `NWProtocolQUIC` and its
+options, no WebTransport entry under Network).
+
+**WebKit (Safari, WKWebView, every iOS browser)** (*source code*, `main` at `a633ccc4`).
+`Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm` (`f28672222aa1`) builds the `NSURLSessionConfiguration` and
+never sets `multipathServiceType` (its one `multipath` is a metrics field); `NetworkDataTaskCocoa.mm` (`1854cf19bd14`)
+neither. `Source/WebKit/NetworkProcess/webtransport/cocoa/NetworkTransportSessionCocoa.mm` (`5f933988d52e`) builds the
+session from `nw_parameters_create_webtransport_http(...)` and `nw_connection_group_create(...)`, and has no multipath,
+handover or migration symbol. So (*derived*): WebKit leaves both at Apple's default, `none`, which by WWDC22 is not opted
+in to migration; what CFNetwork does beneath that default is closed (*not readable*). The App Store Review Guidelines
+(last updated 16 October 2026), 2.5.6: "Apps that browse the web must use the appropriate WebKit framework and WebKit
+JavaScript. You may apply for an entitlement to use an alternative web browser engine in your app. Learn more about these
+entitlements for the EU and Japan." So Chrome, Edge and Firefox on iOS are WebKit outside those entitlements.
+
+**Edge and Samsung Internet.** Edge's stable release notes (to 159.0.4402.72, 18 December 2026) and its policy list name
+no QUIC migration; the policy `QuicAllowed` ("Allow QUIC protocol") is the only QUIC switch found (*document*). Samsung
+Internet's release notes stop at 23.0.1.1 (30 November 2023) and last name a Chromium base at 14.0 ("Web engine is
+upgraded to Chromium 87.4280"); no migration, QUIC or WebTransport entry (*document*). Both rows below are Chromium's,
+**derived** from their being Chromium builds and not confirmed by a document of theirs.
+
+**The server's part** (*document*, RFC 9000 §9.3): "Receiving a packet from a new peer address containing a non-probing
+frame indicates that the peer has migrated to that address." The server must route by connection ID rather than by the
+client's address (the half-the-time loss behind more than one worker, `h3-fetch.md` §A network change), must not send
+`disable_active_migration` (Chromium honours it: `MaybeMigrateToDifferentPortOnPathDegrading` stops on
+`connection_migration_disabled_`, "Migration disabled by config"), and validates the new path. Ours allows it:
+`quic.migration(true)` in `server/src/transport/server.rs`, one endpoint a socket.
+
+### 6.3 The table
+
+"Migrates" means a live connection keeps its streams on a new network. Native networking on desktop: none, by the brief.
+
+| platform, engine | HTTP/3 `fetch` | WebTransport | native networking |
+| --- | --- | --- | --- |
+| Chrome on Android (Chromium 160) | **migrates** on the OS's default-network signal, **only with a request stream open**; idle closes with `ERR_NETWORK_CHANGED` unless a field trial sets `migrate_idle_sessions` (*source code*, §6.2) | **no**: dedicated client, socket bound once, no migration path (*source code*); every switch `died` on one S23, Chrome 158 (*measured*, `h3-fetch.md` §A network change) | HttpEngine (API 34) / Cronet: **migrates when the app enables** `setDefaultNetworkMigration` (*document*); platform default not documented; idle needs Cronet's experimental option; no WebTransport |
+| Edge on Android | as Chrome (*derived*, no Edge document) | as Chrome (*derived*) | as above |
+| Samsung Internet on Android | as Chrome (*derived*; base version not documented since 2021) | as Chrome (*derived*) | as above |
+| Android WebView in an app (160) | as Chrome: the `IS_ANDROID` default, no override in four WebView files (*source code*, *derived*) | as Chrome (*source code*: the same client) | as above |
+| Chrome on Windows, macOS, Linux (160 / 159) | **no network-change migration** (feature off, "only supported on Android"); the connection is left alone on an address change. Port migration on a degrading path with streams open is on everywhere; whether it carries a connection to a new interface: *theory, not read* | **no** (*source code*) | none |
+| Edge on Windows, macOS, Linux (159) | as desktop Chrome (*derived*) | as desktop Chrome (*derived*) | none |
+| Firefox on desktop and Android (162.0.1) | **no**: on a link change the connection is marked don't-reuse; open streams stay on the old socket, new requests get a new connection (*source code*); migration proposed, bug 1962425 NEW (*tracker*) | **no** migration path (*source code*: none in `Http3Session.cpp`); whether the session survives on the old path is *theory* | none on desktop; Android apps as above |
+| Safari on macOS and iOS (27.3, WebKit `a633ccc4`) | **not opted in**: WebKit leaves `multipathServiceType` at `none` (*source code*); beneath it closed (*not readable*) | **not opted in**: no multipath on its Network.framework parameters (*source code*); closed beneath | URLSession (HTTP/3) and Network.framework (QUIC): **migrate when the app sets** `multipathServiceType = .handover`, "only use other interfaces when the primary interface is lost" (*document*); no public WebTransport API |
+| every browser on iOS | as Safari: WebKit by guideline 2.5.6, outside the EU and Japan entitlements (*document*) | as Safari | as above |
+| WKWebView in an app | as Safari (*derived*: the same network process); no WKWebView setting for it found (*not found*) | as Safari | as above |
+
+In every row the server must keep a moved connection: route by connection ID, not send `disable_active_migration`,
+validate the new path (RFC 9000 §9).
+
+### 6.4 The claim, as it stands
+
+**Held, with scope** (Chromium 160, Firefox 162.0.1, WebKit `main` 2026-12-20, Safari 27.3's notes; no device beyond
+the one phone measured earlier): *in a browser, HTTP/3 migrates on a network change only in Chromium on Android*
+(Chrome, Android WebView, and by derivation Edge and Samsung Internet), *and only while a request stream is open*,
+unless Google's field trial turns on idle migration, which is not readable. *WebTransport migrates in no browser*:
+Chromium's client has no path to migrate, Firefox migrates nothing, WebKit does not opt in. Two refinements: Apple's
+apps, not Safari, can opt in to migration with `.handover`; Android apps can with HttpEngine or Cronet. Neither offers
+WebTransport, so for this product a moved session needs a native client on its own QUIC (*derived*). **What would
+change it**: a migration symbol in `dedicated_web_transport_http3_client.cc` or `Http3Session.cpp`; a WebKit commit
+setting `multipathServiceType`; a device reading on Safari or desktop Chrome across a network change.
+
+**For the owner, in plain words.** When a phone leaves Wi-Fi, a web page's ordinary HTTP/3 download can keep going only
+in Chrome-family browsers on Android, and only if a download was under way at that instant. A WebTransport session, the
+one our viewer uses, survives in no browser: every one drops it, and our client re-dials, as the phone already showed.
+Apple's and Android's own networking can move a connection when an app turns it on, so a native app could keep its
+session across the change, but neither offers WebTransport; it would need its own QUIC. Nothing here was run.

@@ -16,6 +16,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Migration by platform** (2026-12-20, `claude/migration-by-platform` from `claude/migration-official`, draft PR into
+  it): which browsers and native stacks keep a connection across a network change, documents only;
+  [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6. Owed: its blind review.
 * **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
   WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
   its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
