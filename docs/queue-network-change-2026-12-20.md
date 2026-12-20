@@ -13,6 +13,8 @@ Closes 2026-12-27 23:59 UTC.
 | --- | --- | --- | --- | --- |
 | NETWORK-CHANGE-THEORY | 12-20 00:00 | — | `claude/network-change-theory` from `claude/migration-official`: `docs/transport/evidence/network-change.md`; its status file; draft PR | 12-24 12:00 |
 | NETWORK-CHANGE-THEORY-REVIEW | 12-20 00:00 | NETWORK-CHANGE-THEORY done | blind; every derivation redone, every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
+| NETWORK-CHANGE-THEORY-FIX (appended by NETWORK-CHANGE-THEORY-REVIEW, 12-20: blockers B1, B2; n1-n8) | 12-20 20:00 | NETWORK-CHANGE-THEORY-REVIEW done | `claude/network-change-theory`, pulled first; PR 576 updated; its status file; documents only, not merged | 12-24 12:00 |
+| NETWORK-CHANGE-THEORY-FIX-REVIEW (appended by NETWORK-CHANGE-THEORY-REVIEW, 12-20) | 12-20 20:00 | NETWORK-CHANGE-THEORY-FIX done | blind; findings in its status file; not merged | 12-26 12:00 |
 | APP-SHELL-OPTIONS | 12-20 00:00 | — | `claude/app-shell-options` from `claude/release-v0`: `docs/native/evidence/app-shell-options.md`; its status file; draft PR | 12-24 12:00 |
 | APP-SHELL-OPTIONS-REVIEW | 12-20 00:00 | APP-SHELL-OPTIONS done | blind; every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
 | APP-SHELL-OPTIONS-FIX | 12-20 00:00 | — | `claude/app-shell-options` (PR 575): APP-SHELL-OPTIONS-REVIEW's B1, M1–M3, m1–m3 closed in `docs/native/evidence/app-shell-options.md`; its status file | 12-25 12:00 |
@@ -39,6 +41,21 @@ into what its rows can show: the phone's own switch, detection, the dial, the fi
 measurements that would change a decision, each with the result that would refute the theory.
 *Rules out:* a measured claim without rows; a recommendation to change transport. *Checked by:* every number labelled measured, derived,
 source or theory; quotes verbatim with dates.
+
+### NETWORK-CHANGE-THEORY-FIX (appended by NETWORK-CHANGE-THEORY-REVIEW, 12-20: blockers B1, B2; n1-n8)
+
+*Plan.* Decided: `docs/queue/NETWORK-CHANGE-THEORY-REVIEW.md` §Findings holds each finding with its source and the fix it asks;
+documents only, on `claude/network-change-theory` (pulled first), nothing run. In order: B1 (one §2 row on who notices and which
+network a move may use; `S`, `D` labelled an assumption; the HTTP/3 and native bands marked upper bounds; §Answer (2),
+`docs/transport/design.md`'s handover line and the plain prose reworded), then B2 (per kept switch of §3 and per reader state, a
+formula or "as Wi-Fi lost with term X changed", and a band or "no band: term X has no source or row"), then n1-n8 as written.
+Checked by: every new number labelled, every new quote verbatim with its date, `scripts/check_links.py` clean; nothing else
+changes. A session that wrote neither the study (7CvumxRP) nor its review (BepuuBZ8).
+
+### NETWORK-CHANGE-THEORY-FIX-REVIEW (appended by NETWORK-CHANGE-THEORY-REVIEW, 12-20)
+
+A session that wrote none of the study, its review or the fix: each finding closed or argued, every new quote re-fetched, every
+new number and band recomputed, nothing else changed. Blockers left: the second round, then `blocked` for the owner.
 
 ### APP-SHELL-OPTIONS
 

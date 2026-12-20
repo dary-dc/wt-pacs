@@ -27,8 +27,8 @@ the sources say otherwise.** §Answer (2) and the owner's paragraph say the phon
 Broadcast network disconnected to all sessions." → `session->OnNetworkDisconnectedV2(...)`; `dedicated_web_transport_http3_client.cc`
 (`13f494746974`) has no `NetworkChange` reference at all (0 matches), so WebTransport's `D` is the write error or the blackhole
 close, HTTP/3 `fetch()`'s is the OS event. *Source* (Android `Network.bindSocket`, fetched 2026-12-20): "All data traffic on the
-socket will be sent on this Network , irrespective of any process-wide network binding set by
-ConnectivityManager.bindProcessToNetwork ." So a native (or Chromium-pool) migration can use a network that is up but not yet
+socket will be sent on this Network, irrespective of any process-wide network binding set by
+ConnectivityManager.bindProcessToNetwork." So a native (or Chromium-pool) migration can use a network that is up but not yet
 the default, and need not wait the whole `S` either. The file's own §6 item 5 allows migration saving > 0.5 s. **Fix**: add the
 row "who notices, and which network a move may use" to §2; label `S`, `D` equal across stacks as an assumption (theory) in §4,
 the HTTP/3 and native bands as upper bounds that use WebTransport's `D`; reword §Answer (2), design.md's handover line and the
