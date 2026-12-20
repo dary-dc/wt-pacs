@@ -173,6 +173,10 @@ device kind: [`../client/evidence/what-the-cache-leaves-on-a-device.md`](../clie
 | Compose Multiplatform | yes (desktop on the JVM) | UniFFI's third-party KMP bindings | iOS: UIKit interop; desktop and Android: not read | Apache-2.0; iOS stable since 1.8.0 (2025-05) | Kotlin; a JVM on desktop |
 | .NET MAUI · React Native | **no Linux** | C# or C++ | not read | MIT | fails "desktop first" on Linux |
 
+**A shell around the page instead** (2026-12-20, read, nothing built): the page in Tauri 2's web view, a Rust relay
+holding native QUIC and handing frames over a loopback WebSocket the client already speaks; provisional on whether each
+phone's web view isolates the page and allows loopback: [`evidence/app-shell-options.md`](evidence/app-shell-options.md).
+
 Rust's iOS and Android targets are Tier 2: guaranteed to build, tests not run by the Rust project, so the core's tests
 run on a simulator or device in this project's CI.
 
