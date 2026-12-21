@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # viewer_cells.py's dry run on one host: desktop Chromium over DevTools against server/dev-server.py, the web image's
 # static shape, serving a 20-frame synthetic pair (a monochrome AV1 view coded by ffmpeg's libaom, its exact series
-# by OpenJPH, its level series). It checks the driver and its rows, and times nothing. README.md §The viewer's cells.
+# by OpenJPH, its level series), as one series and as a host of several. Both hosts offer visit reports, and the run
+# fails if one arrives. It checks the driver and its rows, and times nothing. README.md §The viewer's cells.
 #
 #   lab/phone/viewer_cells_dry.sh [out-dir] [viewer_cells.py args...]   OJPH_COMPRESS=path to OpenJPH's ojph_compress
 set -euo pipefail
@@ -96,18 +97,44 @@ for s in view dry dry-level; do
   echo "{\"wt_url\": \"https://127.0.0.1:$PORT/\", \"cert_sha256\": \"$HASH\"}" > "$T/$s-transport.json"
   PORT=$((PORT + 1))
 done
-HTTP=$((35000 + RANDOM % 5000)) DT=$((40000 + RANDOM % 5000))
+HTTP=$((35000 + RANDOM % 5000)) SEVERAL=$((35000 + RANDOM % 5000)) DT=$((40000 + RANDOM % 5000))
 python3 server/dev-server.py --port "$HTTP" --metadata "$T/view.json" --transport "$T/view-transport.json" \
   --exact-metadata "$T/dry.json" --exact-transport "$T/dry-transport.json" \
-  --level-metadata "$T/dry-level.metadata.json" --level-transport "$T/dry-level-transport.json" > "$OUT/http.log" 2>&1 &
+  --level-metadata "$T/dry-level.metadata.json" --level-transport "$T/dry-level-transport.json" \
+  --visit-reports "$OUT/visit-reports.jsonl" > "$OUT/http.log" 2>&1 &
+PIDS+=("$!")
+# The same pair as series-root.sh lays out several series, as deploy's EVERY_SERIES serves them.
+for s in view dry dry-level; do
+  mkdir -p "$T/several/$s"
+  cp "$T/$s-transport.json" "$T/several/$s/dev-transport.json"
+done
+cp "$T/view.json" "$T/several/view/metadata.json"
+cp "$T/dry.json" "$T/several/dry/metadata.json"
+cp "$T/dry-level.metadata.json" "$T/several/dry-level/metadata.json"
+echo '["view"]' > "$T/several/index.json"
+python3 server/dev-server.py --port "$SEVERAL" --series-dir "$T/several" --visit-reports "$OUT/visit-reports.jsonl" > "$OUT/http-several.log" 2>&1 &
 PIDS+=("$!")
 CHROME="${CHROME_PATH:-$(NODE_PATH="${NODE_PATH:-$(npm root -g)}" node -e "console.log(require('playwright').chromium.executablePath())")}"
 # The WebSocket arm cannot pin the certificate by hash, as a phone trusts the host's own.
 "$CHROME" --headless=new --no-sandbox --remote-debugging-port="$DT" --user-data-dir="$T/profile" --ignore-certificate-errors \
   --disable-background-timer-throttling --disable-renderer-backgrounding about:blank > "$OUT/chrome.log" 2>&1 &
 PIDS+=("$!")
-for _ in $(seq 1 50); do curl -fs "http://127.0.0.1:$DT/json/version" >/dev/null && curl -fs "http://127.0.0.1:$HTTP/series/metadata" >/dev/null && break; sleep 0.2; done
+for _ in $(seq 1 50); do
+  curl -fs "http://127.0.0.1:$DT/json/version" >/dev/null && curl -fs "http://127.0.0.1:$HTTP/series/metadata" >/dev/null &&
+    curl -fs "http://127.0.0.1:$SEVERAL/series/index.json" >/dev/null && break
+  sleep 0.2
+done
 
 [[ $# -gt 0 ]] || set -- --pairs 2
-python3 lab/phone/viewer_cells.py --desktop --port "$DT" --origin "local=http://127.0.0.1:$HTTP" --out "$OUT/rows.jsonl" "$@"
-python3 lab/phone/viewer_cells.py --read "$OUT/rows.jsonl" | tee "$OUT/read.txt"
+DRIVE=(python3 lab/phone/viewer_cells.py --desktop --port "$DT")
+"${DRIVE[@]}" --origin "local=http://127.0.0.1:$HTTP" --out "$OUT/rows.jsonl" "$@"
+"${DRIVE[@]}" --read "$OUT/rows.jsonl" | tee "$OUT/read.txt"
+if "${DRIVE[@]}" --origin "several=http://127.0.0.1:$SEVERAL" --out "$OUT/rows-several-no-series.jsonl" --cells T --pairs 1 \
+  > "$OUT/several-no-series.txt" 2>&1; then
+  echo "FAIL: a host of several series was not refused without --series" >&2; exit 1
+fi
+grep -q "refused: .*--series" "$OUT/several-no-series.txt" || { cat "$OUT/several-no-series.txt" >&2; exit 1; }
+"${DRIVE[@]}" --origin "several=http://127.0.0.1:$SEVERAL" --series view --out "$OUT/rows-several.jsonl" "$@"
+"${DRIVE[@]}" --read "$OUT/rows-several.jsonl" | tee "$OUT/read-several.txt"
+[[ ! -e "$OUT/visit-reports.jsonl" ]] || { echo "FAIL: a visit report was sent: $OUT/visit-reports.jsonl" >&2; exit 1; }
+echo "no visit report sent, both hosts offering them"
