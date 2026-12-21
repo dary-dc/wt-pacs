@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:13 UTC
-heartbeat: 2026-12-21 20:16 UTC
+heartbeat: 2026-12-21 20:18 UTC
 by: HZFAqZbe
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked by: each number traced to a quote; the ranking re-derivable from the tab
 
 ## Resume
 
+2026-12-21 20:18 UTC: 20:58 sources gathered (IMC'24, SIGCOMM'21, TS 23.501, RFC 9308, Android, Apple 102002; CNSM'16 not fetchable, 403). Branch claude/network-change-ranking made locally from origin/claude/release-v0. Next: write docs/transport/evidence/network-change-ranking.md, push, line doc, PR.
 2026-12-21 20:16 UTC: 20:40 sources read: IMC'24 Telco Lens (handovers), SIGCOMM'21 cellular reliability (stalls), RFC 9308 (NAT 30 s), Android NetworkCapabilities. Next: Apple roaming, IPv6 share, CNSM'16 abstract, then write the evidence file.
 2026-12-21 20:14 UTC: 20:20 plan pushed; read network-change.md §3-§4. Next: source survey (frequencies, outage lengths), then write docs/transport/evidence/network-change-ranking.md on claude/network-change-ranking from origin/claude/release-v0.
 2026-12-21 20:13 UTC: claimed. Next: the brief.
