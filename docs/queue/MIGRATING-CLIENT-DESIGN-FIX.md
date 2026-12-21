@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-21 17:39 UTC: claimed; reading the findings and the evidence they cite; next: m2, n1, n2, M1, m1, B1, B2 on claude/migrating-client-design
 2026-12-21 17:39 UTC: claimed. Next: the brief.
 
 ## Result
