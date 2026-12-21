@@ -73,7 +73,8 @@ adb pull /sdcard/Android/data/net.wtpacs.appshellprobe.cleartextdefault/files/ro
 
 *Local links, timed* loads `/dip/links.html` and times every link Android offers from the app to the page, against the
 local link cost study's predictions (`docs/native/evidence/local-link-cost.md` §3 and §5 on branch `claude/local-link-cost`).
-The protocol, rounds and verdict rule are fixed in that row's status file before any run; the tool takes no verdict.
+The protocol, rounds and verdict rule are fixed before any run in `docs/queue/LOCAL-LINK-PROBE.md` §Protocol on branch
+`claude/work-ledger` (its dated restatement holds the fill thresholds); the tool takes no verdict.
 The page sends a text ask; the app answers with binary frames of 262 144 B and stamps each frame's first write
 (`System.nanoTime`), which the page maps to its own clock through `probeApp.nowUs()` (the smallest of 30 brackets,
 resynced each visit; the row keeps the bracket).
@@ -85,13 +86,14 @@ resynced each visit; the row keeps the bracket).
 | `replyProxy` | a source thread hands each frame to the UI thread, which posts it by `JavaScriptReplyProxy.postMessage(byte[])` | one message |
 | `replyProxyBusy` | the same, behind a 10 ms spin posted to the UI thread before each frame | one message |
 | `messagePort` | the port's thread, `WebMessagePortCompat.postMessage` | one message |
-| `sharedBuffer` | the buffer posted once; each frame copied into it, then a `frame` string, where `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is offered | one copy and a string |
+| `sharedBuffer` | the buffer posted once; each frame copied into it, then a `frame` string, where `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is offered and the page is cross-origin isolated | one copy and a string |
 
 Each round fetches `/held/` (S1t) and visits every link, starting one link later than the round before. A visit is 40
 frames asked one per 940 ms, then a fill of 130 frames (34 078 720 B) asked at once; five rounds. The row: `held`
 (each chunk as the reader saw it), `visits` (per visit the clock's bracket, the stamps counted, `frameMs` from stamp to
 last byte, `askToLastMs`, `fillMs`, `appCpuMs`: the app process's CPU time, WebView's browser side and network service
-included; the renderer's is not readable from the app) and `summary` (medians and p90 per link). `?rounds=`,
+included; the renderer's is not readable from the app) and `summary` (medians and p90 per link, and the median clock
+bracket). A visit takes its link's stamps before it starts, so a failed visit's are not counted in the next. `?rounds=`,
 `?frames=`, `?pace=` and `?fill=` shorten a dry run; a run that answers the study uses none of them.
 
 ## Build
@@ -150,7 +152,9 @@ reaches the phone.
  Desktop smoke test, no phone: `node smoke.mjs [OUT.json]` (Playwright with its Chromium). Four loads: `/coop/` and
 `/dip/` with `serve.py`'s echo, then `/dip/` with no WebSocket whose page-side echoes change one byte, then
 `/dip/links.html` shortened to 2 rounds of 3 frames and a fill of 8, every ask answered by `serve.py` or a page-side
-stand-in; it must visit every link every round in the rotated order and see the held body end after its pause. The page-side
+stand-in, with a stand-in `probeApp` whose clock runs an hour ahead and which leaves each link a minute-old stamp; it must
+visit every link every round in the rotated order, see the held body end after its pause, and map every stand-in-stamped
+frame to a time within -1 ms and 1 s. The page-side
 echoes answer only an `ArrayBuffer`, as the app's two carriers do. It exits 0 when every load is isolated, the
 stream's first chunk reaches the reader before half its end time, every size of every carrier comes back exact in the
 first two loads, and none does in the third. It binds ports 8461 and 8462: rerun within a minute in a cloud container
@@ -166,8 +170,9 @@ and the echo's bind fails on the last run's `TIME_WAIT` (seen 2026-12-21).
 * The reply proxy's app end answers inside the listener's callback, on whatever thread the WebView calls it.
 * The shared-buffer link has no ring: a fill overwrites frames the page has not read, so it times the copy and the
   signal, not a protocol. It rests on androidx.webkit 1.19.0-alpha04, an alpha, which every load of this build uses.
-* The local links' clock mapping, stamps, CPU time and the app's ends of the reply proxy, port, scheme and shared
-  buffer run only in the app: the desktop smoke exercises the page's side against stand-ins, none of that Kotlin.
+* The local links' app clock, stamps, CPU time and the app's ends of the reply proxy, port, scheme and shared
+  buffer run only in the app: the desktop smoke exercises the page's side, its clock mapping included, against stand-ins,
+  none of that Kotlin.
 * The stream's chunk size, count and pause are fixed (64 KiB, 16, 100 ms); the row shows when the reader saw each chunk,
   not why.
 * One echo connection per page load, one size at a time; no concurrent decode or paint, so a number is the carrier's

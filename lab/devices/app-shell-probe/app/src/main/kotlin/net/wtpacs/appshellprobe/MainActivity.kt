@@ -259,7 +259,8 @@ class MainActivity : Activity() {
         private val DIP_HEADER = mapOf("Document-Isolation-Policy" to "isolate-and-require-corp")
         private val PORT_FEATURES = listOf(
             WebViewFeature.CREATE_WEB_MESSAGE_CHANNEL, WebViewFeature.POST_WEB_MESSAGE,
-            WebViewFeature.WEB_MESSAGE_PORT_SET_MESSAGE_CALLBACK, WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER,
+            WebViewFeature.WEB_MESSAGE_PORT_SET_MESSAGE_CALLBACK, WebViewFeature.WEB_MESSAGE_PORT_POST_MESSAGE,
+            WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER,
         )
         private val LISTENER_FEATURES = listOf(WebViewFeature.WEB_MESSAGE_LISTENER, WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)
         private val FEATURES = (listOf(WebViewFeature.MULTI_PROFILE, WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST) +

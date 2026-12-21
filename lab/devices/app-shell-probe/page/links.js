@@ -109,33 +109,40 @@ function frameMs(link, frame, stampUs, clock) {
   return clock && stampUs !== undefined ? frame.doneAt - (stampUs / 1000 - clock.offsetMs) : null;
 }
 
+const takeStamps = (name) => (probeApp ? JSON.parse(probeApp.stamps(name)) : []);
+
 async function visit(open, round) {
   const link = await open();
-  const clock = clockOffset();
-  const cpu0 = probeApp?.cpuMs(), t0 = performance.now();
-  const paced = [];
-  for (let i = 0; i < PACED_FRAMES; i++) {
-    const [frame] = await within(link.ask(1), `${link.name} frame`);
-    paced.push(frame);
-    await sleep(frame.askedAt + PACE_MS - performance.now());
+  try {
+    takeStamps(link.name);
+    const clock = clockOffset();
+    const cpu0 = probeApp?.cpuMs(), t0 = performance.now();
+    const paced = [];
+    for (let i = 0; i < PACED_FRAMES; i++) {
+      const [frame] = await within(link.ask(1), `${link.name} frame`);
+      paced.push(frame);
+      await sleep(frame.askedAt + PACE_MS - performance.now());
+    }
+    const fill = await within(link.ask(FILL_FRAMES), `${link.name} fill`);
+    const wallMs = performance.now() - t0, cpuMs = probeApp ? probeApp.cpuMs() - cpu0 : null;
+    const stamps = takeStamps(link.name);
+    return {
+      link: link.name, round, clock, stamps: stamps.length, wallMs, appCpuMs: cpuMs,
+      fillMs: fill.at(-1).doneAt - fill[0].askedAt,
+      frameMs: paced.map((frame, i) => frameMs(link, frame, stamps[i], clock)),
+      askToLastMs: paced.map((frame) => frame.doneAt - frame.askedAt),
+    };
+  } finally {
+    link.close();
   }
-  const fill = await within(link.ask(FILL_FRAMES), `${link.name} fill`);
-  const wallMs = performance.now() - t0, cpuMs = probeApp ? probeApp.cpuMs() - cpu0 : null;
-  link.close();
-  const stamps = probeApp ? JSON.parse(probeApp.stamps(link.name)) : [];
-  return {
-    link: link.name, round, clock, stamps: stamps.length, wallMs, appCpuMs: cpuMs,
-    fillMs: fill.at(-1).doneAt - fill[0].askedAt,
-    frameMs: paced.map((frame, i) => frameMs(link, frame, stamps[i], clock)),
-    askToLastMs: paced.map((frame) => frame.doneAt - frame.askedAt),
-  };
 }
 
 async function links() {
   const port = app?.messagePortSupported === false ? null
     : await Promise.race([echoPort, sleep(PORT_WAIT_MS).then(() => null)]);
   const proxy = Boolean(globalThis.probeEcho);
-  const shared = proxy && (app ? app.features.WEB_MESSAGE_SHARED_ARRAY_BUFFER === true : params.has("shared"));
+  const shared = proxy && globalThis.crossOriginIsolated === true
+    && (app ? app.features.WEB_MESSAGE_SHARED_ARRAY_BUFFER === true : params.has("shared"));
   return [
     echoUrl && ["webSocket", webSocketLink],
     ["scheme", schemeLink],
@@ -149,14 +156,15 @@ async function links() {
 function summary(visits) {
   const by = {};
   for (const v of visits.filter((v) => !v.error)) {
-    const s = (by[v.link] ??= { frames: [], askToLast: [], fills: [], appCpuMs: 0 });
+    const s = (by[v.link] ??= { frames: [], askToLast: [], fills: [], brackets: [], appCpuMs: 0 });
     s.frames.push(...v.frameMs.filter((ms) => ms !== null));
     s.askToLast.push(...v.askToLastMs);
     s.fills.push(v.fillMs);
+    if (v.clock) s.brackets.push(v.clock.bracketMs);
     s.appCpuMs += v.appCpuMs ?? 0;
   }
   return Object.fromEntries(Object.entries(by).map(([link, s]) => [link, {
-    frames: s.frames.length, frameMedianMs: median(s.frames), frameP90Ms: p90(s.frames),
+    frames: s.frames.length, frameMedianMs: median(s.frames), frameP90Ms: p90(s.frames), clockBracketMedianMs: median(s.brackets),
     askToLastMedianMs: median(s.askToLast), fills: s.fills.length, fillMedianMs: median(s.fills), fillP90Ms: p90(s.fills),
     appCpuMs: probeApp ? s.appCpuMs : null,
   }]));
