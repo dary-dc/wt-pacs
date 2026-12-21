@@ -1,0 +1,21 @@
+# Loopback: cargo test -p switch-client at 3687932f5, each mutant alone (mut3.py: W*; the fix's mut2.py: Y*; the first fix review's mut.py: X*). 'killed by result:' = red, the old parsers did not name the test
+W1 a head's read does not end the silence: SURVIVES
+W2 a change does not restart the silence: killed by result:
+W3 any socket but the first is a change: SURVIVES
+W4 an ask after an idle spell keeps the old quiet: killed by result:
+W5 the silence fires with nothing owed: killed by result:
+W6 --zero-rtt refused only with migrate (n2 undone): SURVIVES
+W7 a read restarts the silence from its arrival at the loop, not at the reader: SURVIVES
+Y1 a media read does not end the silence (B2, as before the fix): killed by run::tests::a_frame_slower_than_the_silence_is_no_change
+Y2 only a head's read ends the silence (B2): killed by run::tests::a_frame_slower_than_the_silence_is_no_change
+Y3 every write restarts the silence (m1): killed by run::tests::a_dark_path_under_a_fast_pace_is_a_change
+Y4 only an old socket's send error is a change (m2): killed by run::tests::only_the_current_sockets_send_error_is_a_change
+Y5 the dial row names the bound it meant, not the socket's (X9's guard): SURVIVES
+X1 pace tick always resets the silence: killed by result:
+X3 source moved before the dial (m2 undone): SURVIVES
+X4 send error of any socket is a change: killed by result:
+X5 send error is never a change: killed by result:
+X6 refused fill covers its frame only: killed by result:
+X7 udp_rx added on a failed dial too (m3): SURVIVES
+X8 a reconnect re-asks nothing in pace: killed by result:
+X9 none binds the route's source: killed by result:
