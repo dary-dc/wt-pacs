@@ -2,16 +2,21 @@
 """A phone's network switched under a live WebTransport session: does the session move, or die and get re-dialled, and
 how long does the reader wait. docs/transport/evidence/connection-migration.md §5. Standard library only.
 
-  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built] [--fill 60] [--pace 500]
-                  [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
+  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built|fetch] [--fill 60] [--pace 500]
+                  [--series usb_cine] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
   handover.py summary rows.jsonl path-rows.jsonl
+  handover.py fetch-summary rows.jsonl access.log error.log
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
-(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch.
+(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch. `fetch-summary` does the same
+for the fetch arm from S's two logs (`h3.sh phone`, addresses labelled): docs/transport/evidence/h3-fetch.md §The rule for
+the phone's cells with S. `--pace 0` is a fill: W's as one `want`, the fetch arm's as one ranged GET.
 """
 import argparse
+import calendar
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -60,8 +65,10 @@ def run(a):
     with open(a.out, "a") as out:
         for r in range(a.rounds):
             for arm in arms[r % len(arms):] + arms[:r % len(arms)]:
-                url = f"{a.base}/lab/session-survival/index.html?variant={arm}&fill={a.fill}&pace={a.pace}"
                 began = time.time() * 1000
+                url = f"{a.base}/lab/session-survival/index.html?variant={arm}&fill={a.fill}&pace={a.pace}"
+                if arm == "fetch":
+                    url += f"&arm=fetch&series={a.series}&tag=r{r}-{int(began)}"
                 row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
                 row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000})
                 out.write(json.dumps(row) + "\n")
@@ -114,6 +121,88 @@ def verdict(row, path_rows):
     }
 
 
+ACCESS = re.compile(r'^(?P<msec>[\d.]+) (?P<proto>\S+) (?P<status>\d+) \d+ \S+ "\S+ (?P<uri>\S+)" "[^"]*" (?P<addr>\S+) (?P<port>\d+)$')
+MIGRATED = re.compile(r"^(?P<when>\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[info\] .*quic migrated to path seq:\d+ addr:(?P<addr>\S+)")
+
+
+def access_addresses(lines):
+    """{(tag, g): "label:port"} from S's access log: the client address each GET was answered at."""
+    found = {}
+    for line in lines:
+        m = ACCESS.match(line.strip())
+        q = m and re.search(r"[?&]tag=([^&]+)&g=(\d+)", m["uri"])
+        if q:
+            found[(q[1], int(q[2]))] = f"{m['addr']}:{m['port']}"
+    return found
+
+
+def migrations(lines):
+    """[(unix_ms, address)] of nginx's "quic migrated to path" lines; nginx stamps whole seconds, UTC in the container."""
+    found = []
+    for line in lines:
+        m = MIGRATED.match(line)
+        if m:
+            when = calendar.timegm(time.strptime(m["when"], "%Y/%m/%d %H:%M:%S")) * 1000
+            found.append((when, m["addr"].replace("[", "").replace("]", "")))
+    return found
+
+
+def verdict_fetch(row, addresses, moves):
+    """A fetch round's outcome at each switch, as the rule defines it: `fell back` (a GET over another protocol than h3
+    after the switch), `died` (a retried GET, or a GET at a client address no move explains), `moved` (nginx logged a
+    move in the switch's span), `kept` (none). `void` for the whole round: unfinished, started off Wi-Fi, or a GET before the
+    first switch not over h3 (the first, Alt-Svc's, excepted)."""
+    res = row["result"]
+    if res is None or row["network"] not in (None, "wifi"):
+        return {"outcomes": ["void"], "why": "not done" if res is None else f"started on {row['network']}"}
+    at = [s["at"] for s in row["switches"]]
+    gets = [g for g in res["gets"] if g["kind"] != "alt-svc"]
+    before = sorted({str(g.get("protocol")) for g in gets if g["startedAt"] < at[0]} - {"h3"})
+    if before:
+        return {"outcomes": ["void"], "why": f"a GET before the first switch over {', '.join(before)}"}
+    address = lambda g: addresses.get((res["tag"], g["g"]))
+    moves = [(t, a) for t, a in moves if row["began"] <= t <= row["ended"]]
+    arrivals = sorted([res["issuedAt"]] + [f["at"] for f in res["frames"]])
+    gaps = list(zip(arrivals, arrivals[1:]))
+    switches = []
+    for s, start, end in zip(row["switches"], at, at[1:] + [float("inf")]):
+        in_span = [g for g in gets if start <= g["startedAt"] < end]
+        seen = {address(g) for g in gets if g["startedAt"] < start} - {None}
+        moved_to = {a for t, a in moves if start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS}
+        new = sorted({address(g) for g in in_span} - seen - moved_to - {None})
+        retried = sum(1 for g in in_span if g.get("retry"))
+        other = sorted({g["protocol"] for g in in_span if g.get("protocol") not in (None, "h3")})
+        waits = [f["at"] - f["askedAt"] for f in res["frames"]
+                 if "askedAt" in f and start - IN_FLIGHT_MS <= f["askedAt"] < end - IN_FLIGHT_MS]
+        silences = [b - a for a, b in gaps if a < end and b > start]
+        switches.append({
+            "to": s["to"],
+            "outcome": "fell back" if other else "died" if retried or new else "moved" if moved_to else "kept",
+            "moved_to": sorted(moved_to),
+            "new_addresses": new,
+            "retried": retried,
+            "protocols": other,
+            "longest_wait_ms": round(max(waits)) if waits else None,
+            "longest_silence_ms": round(max(silences)) if silences else None,
+        })
+    return {
+        "outcomes": [s["outcome"] for s in switches],
+        "failed": len(res["failures"]),
+        "bad_frames": len(res.get("shaMismatch", [])),
+        "unclaimed_moves": sorted([t, a] for t, a in moves if t < at[0] - CLOCK_SLACK_MS),
+        "switches": switches,
+    }
+
+
+def fetch_summary(a):
+    rows = [json.loads(l) for l in open(a.rows) if l.strip()]
+    addresses = access_addresses(open(a.access_log))
+    moves = migrations(open(a.error_log))
+    for row in rows:
+        if row["arm"] == "fetch":
+            print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict_fetch(row, addresses, moves)}))
+
+
 def summary(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
@@ -132,15 +221,20 @@ def main(argv=None):
     r.add_argument("--rounds", type=int, default=4)
     r.add_argument("--arms", default="built")
     r.add_argument("--fill", type=int, default=60)
-    r.add_argument("--pace", type=int, default=500, help="ms between asks")
+    r.add_argument("--pace", type=int, default=500, help="ms between asks; 0, one fill")
+    r.add_argument("--series", default="usb_cine", help="the fetch arm's series on S")
     r.add_argument("--to-mobile-at", type=float, default=8, help="s after the dial")
     r.add_argument("--to-wifi-at", type=float, default=20, help="s after the dial")
     r.add_argument("--settle", type=float, default=20, help="s for Wi-Fi to come back between rounds")
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")
+    f = sub.add_parser("fetch-summary")
+    f.add_argument("rows")
+    f.add_argument("access_log")
+    f.add_argument("error_log")
     a = ap.parse_args(argv)
-    run(a) if a.cmd == "run" else summary(a)
+    {"run": run, "summary": summary, "fetch-summary": fetch_summary}[a.cmd](a)
 
 
 if __name__ == "__main__":

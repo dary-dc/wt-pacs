@@ -255,6 +255,9 @@ run 1 python3 lab/net-client/assign_test.py
 run 1 node lab/net-client/h3.test.mjs
 run 1 node lab/net-client/h3-ask.test.mjs
 run 1 python3 lab/net-client/h3_read_test.py
+step "lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry"
+run 1 python3 lab/session-survival/handover_test.py
+run 1 node lab/session-survival/fetch-range.test.mjs
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
