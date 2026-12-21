@@ -3,7 +3,7 @@
 *An inventory, 2026-12-21, read from the code at `claude/release-v0` `aa8e4958e`. Nothing is removed or decided here: each
 row says what the paths are, which runs by default, who uses each, the evidence on file, what removing the others would
 delete, and what would decide it. The owner settles each. Corrected the same day from its blind review's findings and S1
-re-read; a proposal for each row: §Proposals.*
+re-read; a proposal for each row: §Proposals, corrected the same day from its own review.*
 
 **How it was found.** `client/`, `server/`, `deploy/` and `common/` searched for URL parameters (`q.get`, `q.has`), option
 keys (`PRODUCT_KEYS`, `LAB_KEYS`), cargo features and `#[cfg]`, `clap` flags and environment variables, build variables and
@@ -32,7 +32,7 @@ contract suite.
 | C11 | the page's lab parameters: `client/viewer/head.js` (`opts`, `wt`, `hash`, `metadata`, `post`, `origin`, `busy`, `cine`, `check`, `deadline`, `mutate`, `trace`, `settle`, `after`) | refused unless the host serves `lab/viewer/levers.js` (only the dev host and the dev image) | the lab's harnesses and the viewer check | `client/README.md` §The viewer | one `import()` and the refusal (~6 lines in the product); `lab/viewer/levers.js` stays in `lab/` | — | one door by design; listed for completeness |
 | C12 | `?view=` (`client/viewer/viewer.js:273`) | only `worker` is accepted; anything else is refused | `?view=worker`: five `lab/` scripts (`ranked-deep-cause`, `asks-first`, `window-v0/jump.mjs`, `read-ahead`, `av1/delivery/total-time`); `?view=page`, refused: `lab/proposals/r5_cells.mjs`, `link_cells.mjs` and `lab/viewer/navigation-memory.mjs` (its `--view` default), all stale | [`client/design.md`](client/design.md) §Decided, one view | 1 line | whether a stale `?view=page` link should fail loudly or run the one view silently | candidate (a refusal kept for old links and stale lab scripts) |
 | C13 | opening: a dialling link (`?port=`, `client/viewer/dial-link.js`) or the transport file | the transport file; the link dials before the metadata | both product: the list page writes dialling links | [`client/evidence/open-dial-first.md`](client/evidence/open-dial-first.md) | `dial-link.js` (65) and the head's early dial, or the transport file read | whether old links must keep working | candidate |
-| C14 | wire buffers: `FrameSession`'s `wireBuffers` | a ring of `decoders × perDecoder + 2` (the downloader always sets it); `0`, one buffer a frame | `0`: the contract suite only (`ring.ts`) | [`decode/README.md`](decode/README.md) §The wire buffer ring | the per-frame branch of `WireBuffers` | nothing: one value in the product | candidate |
+| C14 | wire buffers: `FrameSession`'s `wireBuffers` | a ring of `decoders × perDecoder + 2` (the downloader always sets it); `0`, one buffer a frame | `0`: the contract suite only (`ring.ts`) | [`decode/README.md`](decode/README.md) §The wire buffer ring | nothing: `0` is a value of `WireBuffers`' one path (`client/transport/ts/frame-session.ts:79-92`, the default at `:106`) | — | kept by function: one path, a value |
 | C16 | diagnostic views in the product page: `?overlay=1`, `?strip=1` (`client/viewer/viewer.js:31,33,387`; `strip.js`) | off | `lab/net-client/exact.mjs:49`, `lab/proposals/*`, `lab/viewer/check-page.js:42` | — | the overlay's text and `strip.js` (loaded only on `?strip=1`) | — | candidate |
 | C15 | the native client: `client/native` (Rust, raw QUIC, wgpu) | not on the served path; off the default build (`-p native-client`) | `client/paint/native.mjs`, `window.mjs` | [`native/README.md`](native/README.md) | the crate, the server's `--raw-quic` (S9) | the owner resuming it | **decided** paused and kept: "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it" (the owner, 2026-11-15) |
 
@@ -67,7 +67,7 @@ contract suite.
 | D7 | `CLIENT` | `ts`; `wasm` (the gate); `ws` is the page's `?client=` only | — | C1 | — | — | **decided** with C1 |
 | D8 | `EXACT_SERIES` and the `pair` profile; `VISIT_REPORTS` | off; on | `pair`: `lab/host/deploy.sh`, `lab/page-open`; `VISIT_REPORTS=0`: the gate, the lab host | [`adr/telemetry-in-production.md`](adr/telemetry-in-production.md) §4 | the profile; the switch | — | `pair`: lab; `VISIT_REPORTS` **decided**: "a user's yes is the only switch the client's telemetry has, and a deployment that wants none shows no option" (the owner, 2026-12-18, `docs/lines/coordination.md` on `claude/work-ledger`); `=0` installs no receiver, so `offered()` (`telemetry.js:73`) hides the option |
 | D9 | one-value deploy settings: `MEMLOCK`, `NOFILE`, `SERVER_CPUS=2`, `TLS_PORT=443`, `RESTART_AFTER`; `REGISTRY`, `BUILD_CA` (mirror hooks) | one value each | no override found in CI or the deploy (`lab/scripts/stop_timing.sh:5` overrides `MEMLOCK`, `NOFILE`); the hooks: `lab/scripts/workstation_run.sh`, `lab/container-bench` | [`defaults.md`](defaults.md) §Deploy | — | — | values, [`defaults.md`](defaults.md)'s |
-| D10 | `deploy/wtpacs_io_uring.te` (an SELinux module) | not shipped ("untried", `deploy/README.md`) | `lab/scripts/workstation_run.sh` | `deploy/README.md` | the file | — | candidate |
+| D10 | `deploy/wtpacs_io_uring.te` (an SELinux module) | not shipped ("untried", `deploy/README.md`) | `lab/scripts/workstation_run.sh` | `deploy/README.md:868` | the file | the owner: `label=disable` or this module | **open**: "the owner's call: `label=disable` or a policy module granting `io_uring { allowed }`; neither ships." (`deploy/README.md:868`) |
 | D11 | `deploy/check_equivalence.sh --cert [PEM]` (the PEM check alone) | the image mode (CI, `gate.yml:153`); `--local` (`gate.sh:405`); `--cert` | `--cert`: no caller found | `deploy/README.md` | the mode's argument handling (the check itself runs in the other modes) | — | candidate |
 | D12 | the `<commit>-stats` server tag (`.github/workflows/image.yml:87`, a second name for `-dev`) | `-dev`; `-stats` | `-stats`: "for a host whose deploy.sh predates `-dev`"; `lab/host/deploy.sh` pulls `-dev` | `image.yml`'s comment | one line of the workflow | — | candidate |
 | D13 | `WS_URL`'s default | `wss://127.0.0.1/` in `deploy/compose.yml:20`; empty in `deploy/server-start.sh:6` | compose: every deploy; the script's own default: a run outside compose | `deploy/README.md` | one of the two defaults | — | candidate |
@@ -127,9 +127,25 @@ undone by a revert while the code around it stands still, and costs a re-port on
 aliases); C10's `recycleAtBytes`; C15 and S4 (native paused, `--raw-quic` off); D5 (images by build flags); D8's
 `VISIT_REPORTS`.
 
-**Kept by function** (one path cannot do the other's job): C3, C5, C11, S1, S3, S8, S10, S11, S12, S13, D4, D9, M1.
-Against, for S3 alone: a binary default (`--websocket` off) unlike every deploy's. Kept so, because a server run by hand or by
-the lab opens no TCP listener it was not asked for; the deploy asks.
+**Kept by function** (one path cannot do the other's job). Each deletes nothing and has nothing to undo; per row, the
+argument against and what would change it:
+
+* C3: two decoders to test. Changes if WebCodecs decodes above 10 bits wherever the product runs.
+* C5: none sourced; the view and the exact frame are different series. Changes if one series serves both.
+* C11: about six product lines kept for the lab. Changes if `lab/` leaves `main` (`docs/reviews/lab-off-main.md`).
+* C14: none; `wireBuffers: 0` is a value of `WireBuffers`' one path, not a second path, and the session cannot size the ring
+  itself (`decoders × perDecoder + 2` is the downloader's, `downloader.js:816`). §Proposals' C14.
+* S1: two read paths to keep correct. Changes if io_uring is open on every host the product runs on (D10).
+* S3: a binary default (`--websocket` off) unlike every deploy's. Kept so, because a server run by hand or by the lab opens
+  no TCP listener it was not asked for; the deploy asks. Changes if every run wants the fallback.
+* S8: about 70 `cfg` sites in product source (with S6 and S7), off the product build. Changes if production needs the telemetry, or it retires.
+* S10: two ways to name the data. Changes if the gate and the lab serve by `--root` alone.
+* S11: test state in product files, compiled out of the product. Changes if the types can carry it instead.
+* S12: a door for another origin. Changes if the page and the server always share a host.
+* S13: a fallback seldom taken. Changes if every host is dual-stack.
+* D4: two certificate modes. Changes if the gate gets a trusted certificate.
+* D9: one-value settings and mirror hooks the product does not use. Changes if one needs a second value.
+* M1: none: nothing to settle.
 
 **C2, the race: keep.** It was built for a network that swallows UDP, where a QUIC dial waits out Chromium's four-second
 handshake timeout before the `ws` client could start (`race-session.ts`'s header; `ARCHITECTURE.md` §Race it). That need is
@@ -149,16 +165,25 @@ the owner queuing the GPU run: then **measure first**, that protocol, its rule, 
 
 **C9, frame memory: measure first** (the owner's trade-off stays open). Transferred frames cost 4–6 % on one fill and tie on
 another (`transferred-buffer-per-frame.md`); shared frames' memory saving is read only from the lab. *Measurement:* peak
-memory and fill time, interleaved `pixels: "shared"` against the default, on a phone; its rule pre-registered by a session
-that builds nothing (`CLAUDE.md` §Measurement); the machine: an Android phone in Chromium, cross-origin isolated (X1).
+memory and fill time, interleaved `pixels: "shared"` against the default, on a phone; the machine: an Android phone in
+Chromium, cross-origin isolated (X1). *Rule (proposed, still to be pre-registered by a session that builds nothing,
+`CLAUDE.md` §Measurement):* shared stays only if its renderer peak is lower than transferred's in every interleaved pair, by
+more than the pairs' 95 % interval, and its fill is no slower; otherwise the shared path is removed.
 *Against:* the owner can settle it now on the numbers on file. *Lost if shared is removed:* the lab's memory arm and one
 reason for X1's isolation. *Deletes then:* `frame-buffer.js`'s shared branch, the decoder's shared path, the lab's refusal,
 24 lab files' arm. *Undo:* a revert. *Would change it:* a phone where the transferred copy shows in the paint, or none.
 
 **C10, `startOnNeed` and `readMin`: remove**, as `claude/delete-lab-hooks` already does with its evidence
-(`lab-hooks.md` there). *Against:* 5 and 3 lab files set them (counts from the first reading); they lose those arms. *Lost:*
-those closed measurements' re-runs. *Deletes:* that branch's two deletions, not its `recycleAtBytes` one. *Undo:* a revert.
-*Would change it:* that branch's review finding a key still read by an open measurement.
+(`lab-hooks.md` there). *What they were for:* `startOnNeed` starts decoders on first need, which saves decoder CPU;
+`readMin` reads the media stream through a BYOB reader, "−97 ms downloader CPU and −38 MB renderer peak a fill at 16 KB"
+(`lab-hooks.md`), at the risk of a re-dial on a very slow link. *Is that need gone:* no; both are trades the owner left open
+(`docs/merge-readiness.md` H3), so this remove is choosing their default side, not a cleanup. *Against:* the two savings
+above; 3 lab scripts set `startOnNeed` (2 READMEs name it) and 3 set `readMin`; they lose those arms. *Lost:* the two trades
+and their re-runs. *Deletes:* `startOnNeed` in `downloader.js` and its test; `readMin` is product session code
+(`frame-session.ts:107,197`, `ws-session.ts`, `client/contract/dispatch-rig.ts`), with its clause and tests. *Cost:*
+`claude/delete-lab-hooks` `b8e35c57b` (2026-12-06) differs from the tip in 80 files (+2 840 −621 from their merge base), so
+taking its two deletions is a re-port, not a cherry-pick. *Undo:* a revert. *Would change it:* the owner taking either trade,
+or that branch's review finding a key still read by an open measurement.
 The other `LAB_KEYS` (`decode: false`, `survival`, `decoderWorker`, `pixels`): **keep**, each has lab users and an open
 question, `pixels` is C9.
 
@@ -171,21 +196,27 @@ retired, after which the line guards nothing.
 **C13, the dialling link: keep.** Both are product paths: the list page writes dialling links where it knows the port, and
 the transport file serves every other link and still checks the dialled port. The dial-first measured 0.97 round trips
 fewer to frame 0's last byte (`open-dial-first.md` §Verdict). *Against:* two ways to open a series. *Lost by removing either:*
-the round trip, or every link that does not carry a port. *Would change it:* a link format that always carries the port.
+the round trip, or every link that does not carry a port. *Deletes while kept:* nothing; removing either deletes
+`dial-link.js` (65 lines) and the head's early dial, or the transport file's read. *Undo:* a revert. *Would change it:* a link
+format that always carries the port.
 
-**C14, the per-frame wire buffer: merge into one.** The session's own default becomes the ring (`session.js:68` falls back to
-`wireBuffers ?? 0`, a buffer a frame), so the downloader's sizing stays and the `0` branch goes. *Against:* the session is
-also what the client's API would hand an embedder, and `0` is the simplest default for a caller that never sizes a ring.
-*Lost:* the contract's per-frame case (`ring.ts`). *Deletes:* the per-frame branch of `WireBuffers` and that case. *Undo:* a
-revert. *Would change it:* the client API's design naming a caller that wants no ring.
+**C14, the wire buffers: kept by function, a value** (corrected: the first proposal merged a branch that does not exist).
+`WireBuffers` (`client/transport/ts/frame-session.ts:79-92`) has one path: `take` pops a free buffer or allocates, `release`
+keeps a buffer while fewer than `cap` are free; `wireBuffers ?? 0` (`:106`) is a value of it, not a second path. The session
+cannot size the ring itself (`decoders × perDecoder + 2` is the downloader's, `downloader.js:816`), and `0` is "what a
+consumer that hands nothing back gets anyway" (`client/README.md`). *Against:* none. *Deletes:* nothing. *Would change it:* a
+second read path in `WireBuffers`.
 
 **C16, `?overlay=1` and `?strip=1`: keep.** Diagnostics for reading a phone's run by eye; the strip's module loads only when
 asked. *Against:* C11's door exists for exactly this, and would keep them off the product host. *Lost by moving them behind it:*
-the overlay and strip on a deployed host. *Would change it:* the owner not using them on a deployed host: then
+the overlay and strip on a deployed host. *Deletes:* nothing; they move. *Undo:* a move back. *Would change it:* the owner not using them on a deployed host: then
 **move to `lab/`** behind C11's door.
 
 **S2, the controllers: measure first** (T1 open). T1's own protocol: the loss mix on real links, read from the server's
-round-trip samples; the machine: a host, a phone, a real link (`transport/design.md` T1). `bbr-bound` has no user and is
+round-trip samples; the machine: a host, a phone, a real link (`transport/design.md` T1). *Rule (proposed, still to be
+pre-registered by a session that runs nothing):* `cubic-restart` becomes the default if it fills faster than `bbr` in at least
+8 of 10 interleaved pairs on the phone's real links, else it is removed and `bbr` stays; `bbr-bound` is removed unless it beats
+both. `bbr-bound` has no user and is
 in T1's question ("retire `bbr-bound`?"). *Against:* `bbr-bound` alone could go now (261 lines, `loss_bound.rs`) without
 waiting. *Lost by removing `cubic-restart`:* the controller that was faster on the phone's Wi-Fi in 9 of 10 pairs.
 *Undo:* a revert per controller. *Would change it:* T1's reading.
@@ -202,15 +233,19 @@ patch of quinn-proto for it) and `--fill-resumes-after-asks`. Each was a lab arm
 (`transport-conclusions.md` §3, `ask-during-a-fill.md`, `adr/disk-access.md` §9). *Against:* re-running any of them needs a
 re-port, and two `lab/disk-access-bench/arms/*.patch` name `--hold-sessions` (whether they still apply was not tried).
 *Lost:* three closed measurements' cheap re-run. *Deletes:* each flag's branch and fields, some of them in the product build
-(m3), the patched-crate arm. *Undo:* a revert while the transport stands still. *Would change it:* a queued re-run.
+(m3); for `--reply-repeated-initial`, `patches/quinn-proto-0.11.19-reply-repeated-initial.patch`, its word in
+`scripts/patch_crate.sh`'s `WHAT`, and its lines in `patched/quinn-proto/{build.rs,Cargo.toml}`. That patch is applied to the
+quinn-proto every build compiles, so this changes the shipped binary's dependency; for it, one patch fewer to carry at the
+next quinn-proto bump. *Undo:* a revert while the transport stands still. *Would change it:* a queued re-run.
 The other levers: **keep**, each has lab scripts; their product-build fields (S6's row) **merge into one**
 `cfg(feature = "lab-levers")` where the type allows, a separate change.
 
 **S7, the frame cache's levers: keep**, `LAB_FRAME_CACHE_MUTATE=stale` with them: it is the A/B's own mutant (`CLAUDE.md`
-§Measurement, mutate every new test), run by hand, so no script names it.
+§Measurement, mutate every new test), run by hand, so no script names it. *Against:* a lab module and a second `read` in server source, off the product build.
+*Deletes:* nothing. *Would change it:* the frame cache's question closed.
 
 **S9, `cert-compression`: keep.** Feature wiring only, no `cfg` in `src/`; one gate step keeps it building, and
-`lab/scripts/cert_chain_cells.sh` measures it. *Against:* a feature no deploy turns on. *Would change it:* that measurement
+`lab/scripts/cert_chain_cells.sh` measures it. *Against:* a feature no deploy turns on. *Deletes:* nothing. *Would change it:* that measurement
 on a supplied certificate chain: then turn it on in the deploy, or remove it.
 
 **D1, `Containerfile.prebuilt`: remove.** It was for compiling on chosen cores, which `docker build` cannot do; the deploy
@@ -223,44 +258,53 @@ per platform, not emulation", `image.yml`). Nothing runs it. *Against:* a build 
 revert. *Would change it:* CI's arm64 runners going away.
 
 **D3, published or host network: keep.** Production runs host mode, the gate's deploy job and nginx's WebSocket tunnel run
-published. *Would change it:* the gate running host mode and the tunnel working there; then merge.
+published. *Against:* two network modes to test. *Deletes:* nothing while kept; merged, the overlay or the published path and
+its tunnel. *Undo:* a revert. *Would change it:* the gate running host mode and the tunnel working there; then merge.
 
 **D6, `VIEWS`: merge into one** (remove the variable). It carried several view candidates in one web image; one view is
 decided (`client/design.md` §Decided) and the other candidate was removed on 2026-12-15. *Against:* a build passing
 `VIEWS=…` is then ignored instead of refused. *Deletes:* the `ARG` (`Containerfile:89`), the loop and refusal in
-`web-files.sh`, a test case. *Undo:* a revert. *Would change it:* a second view candidate.
+`web-files.sh`, `web-files_test.sh:36`'s two `VIEWS` cases, `deploy/README.md:374,439,441`. *Undo:* a revert. *Would change it:* a second view candidate.
 
-**D10, the SELinux module: move to `lab/`.** Its one user is `lab/scripts/workstation_run.sh`; it ships nowhere and
-`deploy/README.md` calls it untried. *Against:* it is a deploy artefact a hardened host would want. *Lost:* nothing.
-*Undo:* a move back. *Would change it:* a deploy on an SELinux host trying it.
+**D10, the SELinux module: open, keep it beside the deploy until the owner chooses** (corrected: the first proposal moved it
+to `lab/`). `deploy/README.md:868`: "the owner's call: `label=disable` or a policy module granting `io_uring { allowed }`;
+neither ships." Its one user today is `lab/scripts/workstation_run.sh`, but moving it to `lab/` would be choosing
+`label=disable` for production on an SELinux host, and breaks that line's link. *Against:* a deploy file nothing ships.
+*Deletes:* nothing. *Would change it:* the owner's call: `label=disable` chosen, then **move to `lab/`**; the module chosen,
+then it ships.
 
-**D11, `check_equivalence.sh --cert`: keep.** It checks that a supplied PEM carries its chain, which production's supplied
-certificate needs; an operator runs it by hand. *Against:* no caller. *Would change it:* the host setup running it, which
-would make it a caller.
+**D11, `check_equivalence.sh --cert`: keep, weakly.** It checks that a supplied PEM carries its chain, which production's
+supplied certificate needs, without an image. *Against:* no caller, `deploy/README.md` does not name it, and the full mode runs
+the same check under `CERT_PEM` (`check_equivalence.sh:119`), so it is a second door into one check. *Deletes:* nothing;
+removed, the mode's argument handling. *Undo:* a revert. *Would change it:* the owner naming no use for a PEM check without
+an image: then remove.
 
 **D12, the `-stats` tag: remove.** A second name for `-dev`, kept for a host whose `deploy.sh` predates `-dev`;
 `lab/host/deploy.sh` pulls `-dev`. *Against:* an old `deploy.sh` still in use would pull nothing. *Deletes:* one line of
-`image.yml`. *Undo:* that line. *Would change it:* the owner knowing such a host.
+`image.yml` (`:87`) and its comment's clause (`:64`), `deploy/README.md:131,450`'s mentions. *Undo:* a revert. *Would change it:* the owner knowing such a host.
 
 **D13, `WS_URL`'s two defaults: keep.** Compose's `wss://127.0.0.1/` serves the deploy; the start script's empty value means
-no `ws_url` in a run outside compose. *Would change it:* the start script run only under compose.
+no `ws_url` in a run outside compose. *Against:* two defaults for one value. *Deletes:* nothing. *Would change it:* the start script run only under compose.
 
-**X1, cross-origin isolation: keep, and restate its reason.** The product no longer needs it (the `timeout` clock,
-transferred frames, single-thread decoders); the lab's arms, the memory measure and the 5 µs timer do. *Against:* every
-deployed page carries headers for the lab's sake. *Lost by dropping it:* C9's measurement on a deployed host, the `wait`
+**X1, cross-origin isolation: keep the headers, restate their reason, and scope the guard.** The product no longer needs
+isolation (the `timeout` clock, transferred frames, single-thread decoders); the lab's arms, the memory measure and the 5 µs
+timer do. "Keep" covers the headers. The guard (`consumer.js:243-245`) refuses every decoding downloader on a page without
+isolation, for a reason the product no longer has, so a proxy or host that drops COOP/COEP becomes an outage; scoped to
+refuse only what needs a `SharedArrayBuffer` (`pixels: "shared"`, the `wait` clock), it keeps every lab use and removes that
+failure (*theory*, not built). *Against the headers:* every deployed page carries them for the lab's sake. *Lost by dropping it:* C9's measurement on a deployed host, the `wait`
 clock, stamps finer than 100 µs (*theory*). *Deletes if dropped:* the guard (3 lines) and its test. *Would change it:* C9
 settled for transferred frames and C8's sources removed: then isolation's only use is the timer.
 
 ## Groups, simplest and surest first
 
-Each builds and reviews alone; none touches another's files.
+Each builds and reviews alone, but some share a file, with small textual conflicts: 1, 3 and 5 edit
+`client/transport/consumer.js`; 2 and 3 edit `deploy/README.md`; 3 and 4 edit `server/src/transport/server.rs` and `main.rs`.
+They land in their numbers' order, each rebased on the one before.
 
 1. **Text only**, no behaviour: X1's guard message, `client/README.md`'s "The page must be cross-origin isolated", the nginx
    comment; the stale lab scripts (C12's three, the two `cubic` readings). *Owner:* nothing.
-2. **Build leftovers**: D2, D12, D1, D10 to `lab/`. *Owner:* whether any workstation or host still uses D1 or an old
-   `deploy.sh` (D12).
-3. **One value in the product**: S5, C14, D6. *Owner:* for C14, whether the client API's design keeps a session without a
-   ring.
+2. **Build leftovers**: D2, D12, D1. *Owner:* whether any workstation or host still uses D1 or an old `deploy.sh` (D12).
+3. **One value in the product**: S5, D6, and X1's guard scoped. *Owner:* nothing beyond the proposals.
 4. **Server levers no one runs**: S6's three. *Owner:* that no re-run is wanted.
 5. **C10's two keys**, from `claude/delete-lab-hooks` without its `recycleAtBytes` deletion. *Owner:* that branch's review
    first.
@@ -268,10 +312,12 @@ Each builds and reviews alone; none touches another's files.
 7. **Measure first**: C9 (a phone), S2 (T1: a host, a phone, a real link); X1 follows C9; C2 follows the network-change
    design. *Owner:* the order and the machines.
 
+D10 is in no group: it waits on the owner's SELinux call.
+
 ## Found on the way
 
 The first, second, third and last bullets are the four stale lines this page named; each was corrected on 2026-12-21 (`client/README.md`,
-`transport/design.md` §Decided, `client/design.md`, `CLIENTS.md`). The lab scripts' stale readings are left to their owners.
+`transport/design.md` §Decided, `client/design.md`, `CLIENTS.md`). The lab scripts' stale readings are corrected in group 1.
 
 * `client/README.md` §*A frame can be transferred instead of shared* says `pixels: "transfer"` is "a lab setting, off by
   default": inverted since 2026-12-03 (the setting is `pixels: "shared"`, and transfer is the default).
