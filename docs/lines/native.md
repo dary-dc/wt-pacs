@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (after the fix) for `lab/switch-client/`, 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (after the second fix) for `lab/switch-client/`, 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -18,11 +18,12 @@ only where it beats the browser on a measurement.
 
 ## In flight
 
-* **`lab/switch-client/`** (2026-12-21, `claude/native-migration-cli`, draft PR 585; reviewed, the review's findings closed
-  the same day, the fix's review next): the tool for native reconnect against native migration and the do-nothing
+* **`lab/switch-client/`** (2026-12-21, `claude/native-migration-cli`, draft PR 585; reviewed twice, each review's findings
+  closed the same day, the second fix's review next): the tool for native reconnect against native migration and the do-nothing
   control (`--mode reconnect|migrate|none`), rtnetlink or stall trigger (silence, a failed send, a closed connection),
   paced or fill asks, one row per event; built for Linux x86_64 and Android aarch64; an emulated switch in network
-  namespaces ran here twice (it works, no time claimed; C0 died on a fill, README). Against today's server `--zero-rtt`
+  namespaces ran here three times (it works, no time claimed; C0 died on a fill, README), its eleven cells checked by
+  `cells.sh`; the stall trigger's silence ends at every media read, so a slow link with no switch is no change. Against today's server `--zero-rtt`
   reconnects in 1-RTT (no ticket allows early data). Owed: a run on a device, by the protocol of
   `docs/native/evidence/native-migration.md` (another row's).
 

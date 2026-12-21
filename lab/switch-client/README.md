@@ -70,6 +70,10 @@ pack-series` at the root and `cargo build -p switch-client` here first.
 lab/switch-client/emulate.sh /tmp/run --mode migrate --ask pace --pace-ms 50 --frames 0-63
 ```
 
+`cells.sh OUT_ROOT [CELL...]` runs the eleven cells below, each once, and checks the rows each must show (its `case`):
+the end (`done`, but `timeout` for `none-os-fill`), the change and its trigger, the move or the dial, the connections, and
+`udp_rx` at most 3.5% over the frames' bytes; it exits 1 naming any cell that missed.
+
 **2026-12-21, run here** (the cloud container, root, iproute2 installed for it; debug builds; a synthetic series of 64
 frames of 256 KiB of random bytes; veth links with no shaping, since the kernel has no `netem` or `tbf`; one run per
 cell). Every run ended `done`, every frame whole, rows in [`rows/2026-12-21/`](rows/2026-12-21/):
@@ -102,6 +106,13 @@ Rows in [`rows/2026-12-21-fix/`](rows/2026-12-21-fix/), pace cells at 50 ms, fra
 So each mode moves, reconnects or leaves the connection and its rows show it; C0 survives a switch only when the
 client sends next (a pace), which is what the protocol's I1 asks of the emulator, here measured once, unshaped. Nothing
 here is a time.
+
+**2026-12-21, rerun after the second fix** (same host, builds and series; `cells.sh`): every cell as expected, rows in
+[`rows/2026-12-21-fix-2/`](rows/2026-12-21-fix-2/); `udp_rx` 2.4% over the frames' bytes in each pace and fill cell
+that ended `done`, 2.7% in `migrate-stall-pace-937`. With link a shaped to 4 Mbit/s at the server (`tc tbf`) and no
+switch, `--mode migrate --trigger stall` at the 937 ms pace (frames 0-5) and as a fill (frames 0-11) wrote no `change`
+row while frame 0 took 637 ms and 771 ms to arrive (`shaped-4mbit-noswitch-*`); before the fix, the same pace run wrote
+one per frame. One run each; nothing here is a time.
 
 ## Android (aarch64)
 
