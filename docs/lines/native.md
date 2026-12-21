@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its fixes). **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -30,9 +30,11 @@ only where it beats the browser on a measurement.
   `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
   does). The image still copies the crate, which the workspace needs to resolve.
 * **The app shell probe** (2026-12-21, draft #584 into `claude/release-v0`): [`lab/devices/app-shell-probe/`](../../lab/devices/app-shell-probe/README.md),
-  an Android app with a plain `WebView` that records isolation and the cost of a loopback WebSocket and a message port
-  for the client inside an app (the unknowns of #575). Built and smoke-tested in the cloud; owed: its review, then the
-  run on the owner's phone, judged by the checks pre-registered in a dated section of the app shell study. iOS is not probed.
+  an Android app with a plain `WebView` that records isolation (with and without the allowlist), a streamed app
+  response, and the cost of a loopback WebSocket, a message port and a reply proxy for the client inside an app (the
+  unknowns of #575), in two builds (cleartext allowed by config, and the platform default). Built and smoke-tested in
+  the cloud; its review's findings closed 2026-12-21; owed: the second review, then the run on the owner's phone,
+  judged by the checks pre-registered in a dated section of the app shell study. iOS and the shared-buffer message are not probed.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 
