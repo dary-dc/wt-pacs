@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 16:04 UTC
-heartbeat: 2026-12-21 16:06 UTC
+heartbeat: 2026-12-21 16:09 UTC
 by: b7UCZCPv
-outputs: (none yet)
+outputs: claude/work-ledger: docs/queue/APP-SHELL-PROBE-THEORY-FIX-REVIEW.md, FIX-2 rows appended; PR 581 reviewed at 612754b11
 
 ## Plan
 
@@ -79,3 +79,12 @@ i1's E holds for the global and does not cover the memory (B2).
 2026-12-21 16:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind re-review of PR 581's fix (`1c8d826e4`, `612754b11`); findings in §Findings; nothing merged or pushed to PR 581.
+Limits: documents and engine source only, nothing run. Source re-read at WebKit `WebKit-7625.2.8.18.3` (commit `4d967f4c`, 2026-10-19, now checked) and Chromium `153.0.8010.0`; "derived" holds at those tags only.
+Closed: B1's trace (every line re-read; a whole-tree grep finds no other isolated launch), M1, m1-m4, n1-n2. The fix stays inside §9 and the line doc; check_links shows the base's 3 unresolved, none here.
+B2 (blocker): the fix says an app-scheme page "does not get the shared memory". It has no `SharedArrayBuffer` global, but a shared `WebAssembly.Memory` can still be posted to a worker, because that post is gated on `crossOriginIsolated`, which reads true there (`SerializedScriptValue.cpp:1327, 1413`; derived). The page-versus-network trade-off told to the owner is unsupported, and i1 cannot refute it.
+n1: the swap also needs the default multi-process pool. n2: an off-by-one line number. n3: the fix's Resume times.
+Appended APP-SHELL-PROBE-THEORY-FIX-2 and its review (not before 12-21 17:00); MIGRATING-CLIENT-DESIGN now waits on the second fix review.
+In plain words: the corrections hold. One went too far. An iPhone page the app serves itself has no ready-made shared-memory object, but it can still share memory with its helper threads through WebAssembly. So it may not have to choose between reaching the app's QUIC part and having shared memory. The iPhone check must test that path too.
+Owner's decision: none.
