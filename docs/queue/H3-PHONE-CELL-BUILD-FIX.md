@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 17:38 UTC
-heartbeat: 2026-12-21 17:52 UTC
+heartbeat: 2026-12-21 17:53 UTC
 by: RZvcefHM
-outputs: (none yet)
+outputs: claude/h3-phone-cell 5ef59f0dc, PR 586 (draft, not merged); host job 20261221-1749-h3-phone-check
 
 ## Resume
 
@@ -16,3 +16,11 @@ outputs: (none yet)
 2026-12-21 17:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Closed H3-PHONE-CELL-BUILD-REVIEW's B1, B2, m1, m2, n1, n2 and M2 on `claude/h3-phone-cell` (PR 586, draft, not merged); M1 left to the owner; m3 is a note.
+B1: each GET asks `bytes=<first>-<last>` and checks `Content-Range`; a fill shorter than the series completes (`eccfa968e`). B2: a round with an answered GET missing from the access log reads `void`, "not in these logs" (`02bbd7fbc`).
+m1: 9 reader tests and 3 fetch-range tests; 16 mutants of this row's own, all killed. Docs: h3-fetch.md (readings where the rule is silent, quiche's comment), README, fetch_dry.sh usage (`4df469636`).
+Dry run redone (*measured*, loopback, the tools' check): nginx 1.29.8 (the same .deb), Chromium 158, relay at 5 Mbit/s, a synthetic 40 x 100 KiB series. Same outcomes as before, 0 "migrated" lines, 774 refused paths. The short fill (30 of 40) completed 30/30. With empty logs every round reads `void` (`b62b183e0`).
+M2: `h3.sh phone 60 1 usb_cine` on the lab host at `b62b183e0`, through the hold (job 20261221-1749-h3-phone-check, exit 0). S started, its own GETs got 200 over TCP, the logs were labelled, and it stopped and was removed. Not shown: no HTTP/3 GET and no migration line, because no client on the host can change port. Hold freed.
+Gate: `--quick` stops at its prerequisites (no wasm-pack here, not installed). The lab tests (49 passed), fetch-range and the comment budget pass. No CI runs on this base.
+For the owner, in plain words: the two bugs are fixed. A fill smaller than the series now finishes, and rounds the server logs don't cover are now discarded instead of being reported as "kept". The server's phone mode starts and stops cleanly on the lab host. One thing is unchanged and still needs your decision before the phone sitting (M1): nginx cannot follow Chrome to a new network, so expect "died" at every switch.
