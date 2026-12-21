@@ -57,6 +57,8 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATION-IN-FLIGHT-REVIEW | 12-21 14:40 | MIGRATION-IN-FLIGHT done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-25 12:00 |
 | MIGRATION-IN-FLIGHT-FIX (appended by MIGRATION-IN-FLIGHT-REVIEW, 12-21: blocker B1; m1–m3, n1–n3) | 12-21 15:20 | — | `claude/migration-mechanics`, pulled first: §5 of `docs/transport/evidence/migration-mechanics.md` read on `claude/release-v0`'s server; its status file; PR 579 updated; not merged | 12-24 20:00 |
 | MIGRATION-IN-FLIGHT-FIX-REVIEW (appended by MIGRATION-IN-FLIGHT-REVIEW, 12-21) | 12-21 15:20 | MIGRATION-IN-FLIGHT-FIX done | blind; each finding's closure checked at its tag, the server claims re-read on `claude/release-v0`; findings in its status file; not merged | 12-25 20:00 |
+| H3-PHONE-CELL-BUILD (added 12-21 15:00, asked by the phone session) | 12-21 15:00 | — | `claude/h3-phone-cell` from `claude/migration-official` with `claude/h3-outage` merged in: the fetch arm, S for the phone's cells, the outcome reader; its status file; draft PR | 12-23 12:00 |
+| H3-PHONE-CELL-BUILD-REVIEW | 12-21 15:00 | H3-PHONE-CELL-BUILD done | blind; code read whole against the protocol, mutants of its own, the dry run redone; findings in its status file; not merged | 12-24 12:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
@@ -417,6 +419,29 @@ by:* each closure pointing at the finding; code by branch, commit and line; the 
 
 Blind: each finding's closure checked against the findings file, the server and client claims re-read at
 `claude/release-v0`'s commit named, the derivations redone, labels kept. Findings in its status file; not merged.
+
+### H3-PHONE-CELL-BUILD (added 2026-12-21, asked by the phone session)
+
+*Plan.* Decided: build exactly what `claude/h3-outage:docs/transport/evidence/h3-fetch.md` §The rule for the phone's cells with S
+requires before the owner's sitting, and nothing else; the rule is fixed and is not edited here (a gap is reported in the status
+file). On `claude/h3-phone-cell` from `claude/migration-official` (the migration cell's W instrument, `265ba3a7b`) with
+`claude/h3-outage` merged in (lab files only; a docs conflict keeps both sides). (1) The fetch arm of
+`lab/session-survival/index.html`, `?arm=fetch`: one GET a frame at the pace, or the fill as one ranged GET, with the page's retry;
+each GET's `nextHopProtocol` logged; a first GET over TCP for `Alt-Svc`, three warm GETs, a round counted only if every GET before
+its first switch reports `h3`; rows in the same schema as W's so one reader takes both. (2) S on the lab host for the phone's cells:
+nginx as §What ran but `worker_processes 1` and `error_log` at `info` (so "quic migrated to path" is logged), on UDP and TCP 4434,
+swapped with W's migration server between blocks (W S S W), each start logged; the `worker_processes 2` control block as a switch
+of the same script. (3) The outcome reader: per switch `moved`, `died`, `kept` or `fell back`, from nginx's log and the GETs'
+addresses, as the rule defines them; addresses replaced by labels before any file is written. *Checked by:* unit tests of the reader
+on crafted logs for each outcome, mutated; a dry run of the page against a local nginx container with HTTP/3 (Chromium headless,
+the round-counting rule exercised); the gate. The lab host only through its lock (`host.py`), after the phone session releases it,
+for one short check that S starts, logs a migration line on a port change, and stops; never while another row holds it.
+*Rules out:* changes to the product's code or the protocol; any timed claim. `docs/lines/transport.md` on the branch updated.
+
+### H3-PHONE-CELL-BUILD-REVIEW (added 2026-12-21)
+
+Blind: the code read whole against the rule's text, line by line; the reader's mutants of its own; the dry run redone; the host
+check's log read. Findings in its status file; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
