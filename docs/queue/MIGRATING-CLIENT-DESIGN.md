@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:42 UTC
-heartbeat: 2026-12-21 16:43 UTC
+heartbeat: 2026-12-21 16:45 UTC
 by: vEgY2JJg
 outputs: (none yet)
 
@@ -23,6 +23,7 @@ Checked by: every claim links its evidence; theory/derived/measured labels; no c
 
 ## Resume
 
+2026-12-21 16:45 UTC: evidence read; writing docs/native/evidence/migrating-client.md on claude/migrating-client-design (from claude/release-v0 f76188be3), then docs/native/design.md, glossary, line doc, draft PR
 2026-12-21 16:43 UTC: reading the queue's evidence (app-shell-options, native-migration read; network-change, connection-migration, migration-mechanics, quic.md, client design next); nothing pushed to the output branch yet
 2026-12-21 16:42 UTC: claimed. Next: the brief.
 
