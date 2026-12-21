@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:52 UTC
-heartbeat: 2026-12-21 14:55 UTC
+heartbeat: 2026-12-21 14:59 UTC
 by: 8z9aDu1r
-outputs: (none yet)
+outputs: findings in docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-REVIEW.md (74f223366); PR 583 not merged; FIX rows appended
 
 ## Plan
 
@@ -75,3 +75,11 @@ diff. Not run: the contract, worker-safe and browser steps (they need the WASM b
 2026-12-21 14:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 583 (claude/network-change-split-tools at cae490725) reviewed blind, not merged; findings in this file's §Findings.
+B1 (blocker): change=redial with nothing owed closes the session and dials nothing until the next ask (probe: 1 dial, session 1 closed) — the state measurements 1-3 run in; as built it is break-on-change, not "dial at once on change".
+M1: `online` as a trigger untested (two mutants survive). m1-m5: phone_net's command arguments untested (-v epoch dropped passes); the own close indistinguishable from the network's in `closed` rows; unknown change=/follow= runs silently as baseline; a missing or hung adb raises without a row; two code pointers to a document not on this branch.
+Checked: viewer untouched with neither key; each option off unless asked; clocks bridged by measured page pairs (worker-page skew median 0.000 ms, headless Chromium 158 on a Linux container, not a phone; logcat epoch on the phone's wall clock is theory).
+Mutants of my own: 7 killed, 4 survived (mutants.txt). Gate stops at prerequisites (no WASM client, not installed); the steps it reaches by hand green; check_links' 3 unresolved are the base's. No CI check ran on cae490725.
+Appended NETWORK-CHANGE-SPLIT-TOOLS-FIX and -FIX-REVIEW (not before 12-21 15:45).
+For the owner: the new tools record what the brief asks and leave the viewer alone, but the "dial at once on a network change" switch only drops the old connection when the page is between questions, which is exactly when the phone runs measure; it would make that option look slower than it is. One fix row makes it dial right away, then the phone runs can use it.
