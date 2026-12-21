@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-21 22:38 UTC
-heartbeat: 2026-12-21 23:00 UTC
+heartbeat: 2026-12-21 23:11 UTC
 by: Q9sDSCVW
 outputs: (none yet)
 
 ## Resume
 
+2026-12-21 23:11 UTC: PR 592 body updated; waiting on the probe's CI run 50920448465 (claude/release-migration-docs-probe 27068011a); next: read it, ledger.py done
 2026-12-21 23:00 UTC: CI gate on 53baca07f red only at check_links: 3 study links (2 wait for PR 585, 1 quoted anchor in mechanics §5), not edited (brief). Probe 27068011a on claude/release-migration-docs-probe (links resolved, not for merge) to read the rest of the gate. Next: read that run, PR 592 body, done
 2026-12-21 22:54 UTC: 53baca07f: CI gate failed on 8db5/ed3e at line-doc size (codecs 15556, release 12893); fixed: migration work moved to transport.md T8, release entry shortened. Next: read CI on 53baca07f at claude/release-migration-docs, PR 592 body, line doc, done
 2026-12-21 22:46 UTC: 8db5a6a6c: all four merged; handover.py reads the new rows (moved), check_links 6 (3 base + 2 PR 585 + 1 quoted anchor in mechanics §5). Pushed as claude/release-migration-docs; next: read CI's gate there, line doc, PR 592 body, done
