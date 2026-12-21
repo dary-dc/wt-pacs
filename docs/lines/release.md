@@ -83,7 +83,7 @@ load. *Never run*: Firefox, WebKit.
 ## In flight
 
 * **Where the product keeps more than one path** (2026-12-21): `docs/paths-inventory.md` at `aa8e4958e`, draft PR #595;
-  its §Product and lab (the crossings, one proposal each) on `claude/product-lab-boundary`, a draft PR into this branch.
+  its §Product and lab (the crossings, one proposal each) on `claude/product-lab-boundary`, draft PR #598.
   Each waits for its blind review, then the owner.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
