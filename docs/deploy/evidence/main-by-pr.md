@@ -9,8 +9,11 @@ repository's files or GitHub's API, at the date given), **measured**, **shown** 
 ## 1 · Today
 
 * **read** (`.github/workflows/image.yml`, `claude/release-v0` at `0318beb2d`): `on: push: branches: [claude/release-v0]`
-  and `workflow_dispatch`. It pushes `ghcr.io/dary-dc/wt-pacs-server` and `wt-pacs-web` tagged `<commit>`, `<commit>-dev`
-  and `<commit>-stats` (the `manifest` job), after the `image` and `server-tests-arm64` jobs.
+  and `workflow_dispatch`. It pushes `ghcr.io/dary-dc/wt-pacs-server` and `wt-pacs-web` tagged `<commit>` and
+  `<commit>-dev`, and the server alone also `<commit>-stats` (the `manifest` job), after the `image` and
+  `server-tests-arm64` jobs. `server-tests-arm64` runs `cargo test --locked -p series-server` on a fresh checkout, not
+  in the image; the pushed images' only check is that the prod web image carries no lab module. The gate's `deploy` job
+  (`gate.yml`) builds and checks its own images, which are never pushed.
 * **read** (`deploy/deploy.sh`): accepts a commit in `origin/claude/release-v0` or `origin/main` (`on_branch`), then
   `docker pull "$registry/$image:$commit"`, else `refuse "no $image:$commit: .github/workflows/image.yml has not built it" 3`.
   So a merge or squash commit on `main` has no images and is refused.
@@ -81,17 +84,29 @@ pull request before merging". The note on manually created merge commits is the 
 **Shown** (a throwaway repository, git 2.43, 2026-12-21): with `main` an ancestor of the release branch, `git merge
 --no-ff` and `git merge --squash` each leave `main`'s tree equal to the release tip's tree (`13c0f4b7e…` both), at a
 new commit. **Theory**: a rebase of commits onto their own base replays the same changes, so its last tree is the tip's
-too. So when `main` has not moved past the release, `main`'s new commit has **the same files** as the release commit CI
-already built and tested, under every method. When `main` has moved (a PR straight into `main`, as PR 566 on 12-17), the
-trees differ.
+too. So when `main` has not moved past the release, `main`'s new commit has **the same files** as the release commit whose
+images CI built, under every method, **the first time**. When `main` has moved (a PR straight into `main`), the trees
+differ.
+
+**From the second release on, only the merge commit holds.** **Shown** (a throwaway repository, git 2.43, 2026-12-21;
+first shown by this design's review): base `v1`; the release changes a line to `v2` and is squash-merged into `main`;
+the release then changes the same line to `v3`; the second `git merge --squash` stops on a conflict (`UU a`). With
+`--no-ff` the same sequence merges cleanly and `main`'s tree equals the release tip's. A squash leaves the release's
+commits off `main`, so each later PR merges from the old base and re-applies what `main` already holds in another
+commit. **Theory**: rebase and merge, which "creates new commit SHAs" always, leaves `main` off the release's history the
+same way; whether GitHub's rebase skips already-applied commits was not tried. `claude/release-v0` is long-lived, merged
+into `main` release after release, so a squash or rebase would make every release PR after the first conflict, or,
+resolved by hand, leave a tree no release commit has.
 
 ## 4 · The ruleset change every option needs
 
 On the ruleset `main`: drop `update` (Restrict updates); add **Require a pull request before merging** with 0 approvals
 (the PRs are opened under the owner's own account, and "Pull request authors cannot approve their own pull requests",
 so 1 approval would block every merge; the PR is still the review's record); add **Require status checks** naming the
-gate's jobs (`gate`, `deploy` in `gate.yml`) and, if the owner wants the images proven before the merge, `image.yml`'s
-jobs; keep `deletion` and `non_fast_forward`. The admin bypass: from **Always allow** to **For pull requests only**, so a
+gate's jobs (`gate`, `deploy` in `gate.yml`) and, under (b), `image.yml`'s jobs (else a merge before the release's own
+image run ends leaves the copy nothing to copy; the alternative is a copy job that waits for that run); require the
+merge type **merge** ("Optionally, you can require a merge type of merge, squash, or rebase", §2), because a squash or
+rebase leaves `main` off the release's history and the next release's PR conflicts (§3); keep `deletion` and `non_fast_forward`. The admin bypass: from **Always allow** to **For pull requests only**, so a
 push from a laptop is refused and only a PR can be merged past a failing check, on the record. Whether the image checks
 on the PR's head (they run on the push to `claude/release-v0`, the same commit) count as the PR's required checks is
 **theory**, not tried here.
@@ -103,29 +118,31 @@ each workflow on 2026-12-21: `image.yml` 4.8 / 5.7 / 6.7 min (min / median / max
 
 | | (a) build on `main` too | (b) copy the release's images to `main`'s commit | (c) `deploy.sh` finds the release commit | (d) keep the fast-forward | (e) merge queue |
 | --- | --- | --- | --- | --- | --- |
-| `image.yml` | `branches: [claude/release-v0, main]` | a job on push to `main`: find the `claude/release-v0` commit with `main`'s tree; `docker buildx imagetools create -t …:<main> …:<release>` for `<sha>`, `-dev`, `-stats`; no match: fail, saying so | none | none | — |
+| `image.yml` | `branches: [claude/release-v0, main]` | a job on push to `main`: find the `claude/release-v0` commit with `main`'s tree; `docker buildx imagetools create -t …:<main> …:<release>` for `<sha>` and `<sha>-dev` of both images and `<sha>-stats` of the server; no match: fail, saying so | none | none | — |
 | `deploy.sh` | none (it accepts `main` commits) | none | no images at `<commit>`: look up a `claude/release-v0` commit with the same tree, pull its images; plus `deploy_test.sh` cases | none | — |
 | `deploy/README.md` | §Dev and prod images: built on `main` too | the same section: copied, not built | §From an empty host: the lookup | none | — |
 | ruleset | §4 | §4 | §4 | `update` kept, or a fast-forward push by hand | — |
 | CI after the merge | one more image run, ~5.7 min, before the deploy | a copy, seconds (**theory**, not timed) | none | none | — |
 | owner per release | merge; wait for the image run; deploy `main`'s commit | merge; wait for the copy; deploy `main`'s commit | merge; deploy `main`'s commit | push the fast-forward | — |
-| `main` ahead of the release | builds and deploys the merged tree, whose images no release run tested | no tree matches: no images, `deploy.sh` exits 3; merge `main` into the release first (12-17's practice) | the same, exit 3 | the push is not a fast-forward and fails | — |
+| `main` ahead of the release | builds and deploys the merged tree, which no release deploy ran | no tree matches: no images, `deploy.sh` exits 3; merge `main` into the release first (12-17's practice) | the same, exit 3 | the push is not a fast-forward and fails | — |
 | ruled out by | — | — | — | the goal: it is a push from a laptop, and today a bypass | **source**: merge queues need an organization; this repository's owner is a `User` |
 
-**(a)'s rebuild is not the tested image.** **Read**: `deploy/Containerfile` pins every base image by digest and builds
+**(a)'s rebuild is not the image the release ran.** **Read**: `deploy/Containerfile` pins every base image by digest and builds
 with `cargo --locked` and `npm ci`, but its server stage runs `apt-get update && apt-get install -y
 --no-install-recommends openssl` unpinned (line 51), so a rebuild days later may carry another `openssl` build.
-**Theory**: layer timestamps alone make the image digests differ, so a deployed digest can never be matched to a tested
-one. Whether that matters: the gate also runs on the push to `main` (~18 min) but `deploy.sh` does not wait for it.
+**Theory**: layer timestamps alone make the image digests differ, so a deployed digest can never be matched to the one
+the release ran. Neither image is tested as an image by CI (§1): what (a) loses is sameness, not a test. Whether that matters: the gate also runs on the push to `main` (~18 min) but `deploy.sh` does not wait for it.
 
-**(b) keeps the tested bytes.** **Theory**: the copy references the release's per-platform manifests by digest, so the
-layers and config `main`'s tag names are the ones `server-tests-arm64` and the lab-module check passed on; whether the
+**(b) keeps the bytes the release already ran.** **Theory**: the copy references the release's per-platform manifests by
+digest, so the layers and config `main`'s tag names are the ones the release's deploy ran (and any check made there);
+CI tested the source and its own build, not these images (§1). Whether the
 copied index's own digest equals the source's is not checked. It needs the checkout's history (`fetch-depth: 0`, or the
 release branch fetched) to find the tree.
 
-**(c)** costs nothing in CI but puts the lookup on the host, where `deploy.sh` hands a newer commit to that commit's own
-`deploy.sh` (`deploy/README.md` §From an empty host to the internet): the first deploy of a `main` commit only works once
-a release containing the lookup is deployed. The registry never names `main`'s commit, so what runs is found only by
+**(c)** costs nothing in CI but puts the lookup on the host. **Read** (`deploy/deploy.sh` lines 55-59, `deploy/README.md`
+§From an empty host to the internet): a commit not behind the clone's `HEAD` is handed to its own `deploy.sh` before any
+pull, so a `main` commit whose script holds the lookup runs it on its first deploy; a rollback to a commit whose script
+lacks it does not. The registry never names `main`'s commit, so what runs is found only by
 asking the host.
 
 **Others looked for.** Deploying only from `claude/release-v0` and keeping `main` as a record fails the goal (the deploy
@@ -133,15 +150,21 @@ runs `main`'s commit). Tagging each release and deploying tags moves the questio
 
 ## 6 · Recommendation
 
-**(b), with §4's ruleset**: the PR merges with any method, CI on the release commit is what was tested, and `main`'s
-commit gets those same images in seconds. **What decides it**: how often `main` takes a change that did not come
-through the release. Rarely (today: once, PR 566), (b) as is, failing closed with a clear message. Often: (b) with (a)
-as its fallback in the same job (copy when the tree matches, else build), accepting an untested rebuild for those.
+**(b), with §4's ruleset**: the PR merges with the merge-commit method (§3), and `main`'s commit gets, in seconds, the
+images the release commit already ran. **What decides it**: how often `main` takes a change that did not come through
+the release. **Read** (`GET pulls?state=closed&base=main`, 2026-12-21): in the release's last week, four: PRs 528, 532,
+534 (12-16) and 566 (12-17), all the worker's own tooling. So today the answer is *often*, and (b) as is would refuse
+most releases. Three ways out, the owner's call: (i) those changes go through the release branch instead (a rule for the
+queue's tooling); (ii) "merge `main` into the release first" becomes a step of every release, as on 12-17, so the merged
+tree is a release commit whose images CI built and the deploy ran; (iii) (a) as (b)'s fallback in the same job (copy
+when the tree matches, else build), accepting a rebuild no release ran. Recommended: (ii), which keeps the rule that
+what runs is what the release ran at the cost of one merge per release; (i) if the owner wants `main` to move only by
+release.
 Before building, one probe on a throwaway branch with the same rules settles §4's theory: a PR merges with 0 approvals,
-the image checks on its head count, and a laptop push is refused.
+the image checks on its head count, only the merge commit is offered, and a laptop push is refused.
 
 **Fixtures and limits.** GitHub's docs as served 2026-12-21 (they change; each quote names its page); the ruleset and
-workflow runs as read that day through this session's token; the tree claim shown on one small throwaway repository; CI
+workflow runs as read that day through this session's token; the tree claims shown on small throwaway repositories with local merges, not GitHub's button; CI
 times from 30 runs each, no queue or cache effects separated. Nothing here was built or run against `main`.
 
 ## 7 · In plain words, for the owner
@@ -151,9 +174,11 @@ even when the release is already ahead of `main`. The images are named by commit
 `deploy.sh` refuses it; that is why `main` has been fast-forwarded by a push, which today's ruleset only allows as a
 bypass (its *Restrict updates* rule blocks even PR merges for everyone else). The new commit does, though, hold exactly
 the release's files whenever `main` had nothing of its own. So the simplest honest path is: change the ruleset to
-"require a PR" (0 approvals, since you cannot approve your own PRs; the gate as required checks; your bypass only for
-PRs), merge the release PR with the button, and let a small job on the push to `main` give the release's already-tested
-images `main`'s commit as a second name, in seconds, without rebuilding. Rebuilding on `main` (your suggestion) also
-works but costs ~6 minutes and deploys images that were not the tested ones (one package is fetched unpinned). If
-`main` ever gets a change of its own, the copy finds no match and refuses; you then merge `main` into the release first,
-as on 12-17. A merge queue would be neater but needs an organization-owned repository.
+"require a PR" (0 approvals, since you cannot approve your own PRs; the gate and the image build as required checks;
+only "Create a merge commit" allowed; your bypass only for PRs), merge the release PR with the button, and let a small
+job on the push to `main` give the images the release already ran `main`'s commit as a second name, in seconds, without
+rebuilding. Only the merge-commit button works more than once: a squash (and probably a rebase) leaves `main` off the
+release's history, so the next release's PR conflicts. Rebuilding on `main` (your suggestion) also works but costs ~6
+minutes and deploys images no release ran (one package is fetched unpinned); note CI tests the source, not the images,
+either way. `main` took four changes of its own last week (the queue's tooling), so the copy would often find no match;
+merge `main` into the release before each release PR, as on 12-17, or send those changes through the release branch. A merge queue would be neater but needs an organization-owned repository.
