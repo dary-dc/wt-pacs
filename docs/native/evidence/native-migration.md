@@ -10,14 +10,17 @@ pinned code, quoted verbatim, fetched 2026-12-21 unless dated), **derived** (ari
 
 **The answer in short (theory, scope below).** On a phone that keeps mobile data up, a native client can skip most of
 the phone's switch `S`, because Android lets a socket send on a network that is up but not yet the default; that, and not
-migration, is where a native client can beat the browser by seconds (§4). Against a native reconnect, a quinn migration
-saves at most one round trip and may cost one, plus the resent part of a half-received frame it does save (§4, derived
-from quinn-proto 0.11.19): not the round trip [`../quic-compared.md`](../quic-compared.md) §8.5 derives every time,
-because the data lost on the old path waits for an acknowledgement on the new one before it is sent again. Three facts from the pinned code shape
-the protocol (§2, §5): the product's server refuses 0-RTT today, so the 0-RTT reconnect cannot run without a server
-change; quinn hides every send error, so "migrate on a write error" needs a wrapped socket; and quinn's client socket is
-unconnected with no source address set, so a connection that does nothing may move by itself when the route moves. The
-last is checked first, by an intervention (§5.1).
+migration, is where a native client can beat the browser by seconds (§4). Against a native reconnect, for any frame
+larger than one datagram a quinn migration **ties at best and costs up to one round trip**; its one gain is the resent
+part of a half-received frame, which a move does not send again (§4, derived from quinn-proto 0.11.19). The reason: until
+the client proves its new address, the server may send it one datagram only (RFC 9000 §8, quinn's anti-amplification
+limit), so the frame waits for the path's validation, which takes as long as a new handshake. That is not the round trip
+[`../quic-compared.md`](../quic-compared.md) §8.5 derives. Four facts from the pinned code shape the protocol (§2, §5):
+the product's server refuses 0-RTT today, so the 0-RTT reconnect cannot run without a server change; quinn hides every
+send error, so "migrate on a write error" needs a wrapped socket; quinn's client socket is unconnected with no source
+address set, so a connection that does nothing may move by itself when the route moves; and the server's default
+dual-stack socket sees an IPv4 client as an IPv6 address, so every move resets its round-trip estimate and window. Each
+is checked first, by an intervention (§5.1).
 
 ## 1. How a native client learns of a change
 
@@ -25,12 +28,12 @@ last is checked first, by an intervention (§5.1).
 
 | signal | what the page says | what it gives a client |
 | --- | --- | --- |
-| `NetworkCallback.onAvailable` | "Called when the framework connects and has declared a new network ready for use. … For callbacks registered with requestNetwork and registerDefaultNetworkCallback , this means the network passed as an argument is the new best network for this request" | the end of `S` for the default network; for a cellular request, the moment mobile can carry packets |
+| `NetworkCallback.onAvailable` | "Called when the framework connects and has declared a new network ready for use. … For callbacks registered with requestNetwork and registerDefaultNetworkCallback, this means the network passed as an argument is the new best network for this request" | the end of `S` for the default network; for a cellular request, the moment mobile can carry packets |
 | `NetworkCallback.onLost` | "Called when a network disconnects or otherwise no longer satisfies this request or callback. If the callback was registered with requestNetwork() or registerDefaultNetworkCallback(), it will only be invoked against the last network returned by onAvailable() when that network is lost and no other network satisfies the criteria of the request." | on a Wi-Fi → mobile switch a default-network callback gets `onAvailable(mobile)`, not `onLost(Wi-Fi)`; a callback on Wi-Fi itself gets `onLost` (*theory*, from the two sentences) |
 | `NetworkCallback.onLosing` | "Called when the network is about to be lost, typically because there are no outstanding requests left for it. This may be paired with a NetworkCallback.onAvailable call with the new replacement network for graceful handover. This method is not guaranteed to be called before NetworkCallback.onLost is called, for example in case a network is suddenly disconnected." Its `maxMsToLive`: "The time in milliseconds the system intends to keep the network connected for graceful handover; note that the network may still suffer a hard loss at any time." | the alive-old-path case (mobile → Wi-Fi): a deadline `L` known in advance |
-| `NetworkCallback.onCapabilitiesChanged` | "Called when the network corresponding to this request changes capabilities but still satisfies the requested criteria. Starting with Build.VERSION_CODES.O this method is guaranteed to be called immediately after onAvailable(Network) ." | validation and metering changes; not a switch by itself |
+| `NetworkCallback.onCapabilitiesChanged` | "Called when the network corresponding to this request changes capabilities but still satisfies the requested criteria. Starting with Build.VERSION_CODES.O this method is guaranteed to be called immediately after onAvailable(Network)." | validation and metering changes; not a switch by itself |
 | `ConnectivityManager.requestNetwork` | "As long as this request is outstanding, the platform will try to maintain the best network matching this request … For example, an application could use this method to obtain a connected cellular network even if the device currently has a data connection over Ethernet. This may cause the cellular radio to consume additional power." Needs "the Manifest.permission.CHANGE_NETWORK_STATE permission or the ability to modify system settings" | an app can keep mobile up itself, without the user's setting |
-| `Network.bindSocket(DatagramSocket)` | "All data traffic on the socket will be sent on this Network , irrespective of any process-wide network binding set by ConnectivityManager.bindProcessToNetwork ." | a socket on mobile while Wi-Fi is the default |
+| `Network.bindSocket(DatagramSocket)` | "All data traffic on the socket will be sent on this Network, irrespective of any process-wide network binding set by ConnectivityManager.bindProcessToNetwork." | a socket on mobile while Wi-Fi is the default |
 | NDK `android_setsocknetwork(net_handle_t, int fd)` (`ndk/reference/group/networking`) | "Set the network to be used by the given socket file descriptor. … This is the equivalent of: android.net.Network::bindSocket() Available since API level 23." | the same from native code; a `net_handle_t` is `netId << 32 \| 0xcafed00d` (`frameworks/base/native/android/net.c`, `main`, sha256 `82fef095bdd5`, *source*) |
 | "Mobile data always active" (developer options) | "Always keep mobile data active, even when Wi‑Fi is active (for fast network switching)." (`SettingsLib/res/values/strings.xml`, `main`, sha256 `6cec8dcf70d8`); the setting `Settings.Global.MOBILE_DATA_ALWAYS_ON`: "Whether the mobile data connection should remain active even when higher priority networks like WiFi are active, to help make network switching faster." (`core/java/android/provider/Settings.java`, `main`, sha256 `6472cf84e910`) | with it on, mobile is up when Wi-Fi drops, so `S` for a client bound to mobile is the OS's notice, not mobile's attach (*theory*); its default on the phone is not sourced: the run records it |
 
@@ -60,14 +63,16 @@ The lab's `Cargo.lock` pins `quinn` 0.11.11, `quinn-proto` 0.11.19, `quinn-udp` 
 locked); `quinn` and `quinn-proto` come through `patched/` shims that apply `patches/quinn-0.11.11-mtu-gso.patch`,
 `quinn-proto-0.11.19-probe-every-space.patch` and `-reply-repeated-initial.patch` to the crates.io tarballs, whose
 sha256 `scripts/patch_crate.sh` pins (`0c1a41e437b6…`, `0e750cca55fe…`, the tarballs read here match); none of the three touches the lines below (*source*, the patches' hunks read). The
-workspace's server pins the same `quinn-proto`.
+workspace's server pins the same `quinn-proto`. Line numbers are the unpatched tarballs'; the two `quinn-proto` patches
+add lines at `connection/mod.rs:222` and `:1685`, so in the built file the lines past each are shifted.
 
 **What the client does** (*source*):
 
 * `Endpoint::rebind(socket)` (`quinn/src/endpoint.rs:243`) swaps the socket: "Allows the endpoint's address to be
   updated live, affecting all active connections. Incoming connections and connections to servers unreachable from the
-  new address will be lost." It sends each connection `ConnectionEvent::Rebind` (`:262`); the driver takes the new
-  socket and calls `local_address_changed()` (`quinn/src/connection.rs:1082–1086`).
+  new address will be lost." It sends each connection `ConnectionEvent::Rebind` (`:263`); the driver takes the new
+  socket and calls `local_address_changed()` (`quinn/src/connection.rs:1082–1086`). The endpoint keeps the old socket
+  as `prev_socket` (`:256`, still polled at `:500–517`), so for a while it still receives on the old path.
 * `local_address_changed()` is two lines: `self.update_rem_cid(); self.ping();` (`quinn-proto/src/connection/mod.rs:3106`).
   The client moves to an unused connection ID of the server's, if it holds one, and queues one ack-eliciting PING. The
   PING is a non-probing frame, so the move is at once (RFC 9000 §9.2, below); **nothing is probed first**.
@@ -79,8 +84,9 @@ workspace's server pins the same `quinn-proto`.
   picks the source address per datagram from the route in force (*theory*, Linux routing; on Android the route also
   depends on netd's rules, §3).
 * **Send errors are hidden.** quinn's runtimes call `UdpSocketState::send` (`quinn/src/runtime/tokio.rs:67`), which
-  returns `Ok(())` for every error but `WouldBlock` and `EMSGSIZE`: "UDP transmission errors are considered non-fatal
-  … Thus, logging is most likely the only thing you can do with these errors." (`quinn-udp/src/unix.rs:200–219`). An
+  returns `Ok(())` for every error but `WouldBlock` (`EMSGSIZE` too, unlogged, `:209–212`): "UDP transmission errors are
+  considered non-fatal … Thus, logging is most likely the only thing you can do with these errors."
+  (`quinn-udp/src/unix.rs:200–219`). An
   application that wants to act on a write error must wrap the socket it hands to `Endpoint::rebind_abstract`
   (`endpoint.rs:253`, an `Arc<dyn AsyncUdpSocket>`) and see the errors there.
 
@@ -92,6 +98,17 @@ workspace's server pins the same `quinn-proto`.
   RTT and the congestion controller (`PathData::from_previous`, `:3069`); **otherwise, IPv6 port-only changes
   included, it starts from the initial RTT (333 ms) and the initial window**, as RFC 9000 §9.4 asks for an address
   change and allows for a port-only one. The reset happens at the move, not on validation.
+* **On the product's server as run by default, every move resets.** It binds `[::]` dual-stack unless `--bind` is given
+  (`server/src/transport/server.rs:279–283`), so an IPv4 client's address arrives as an IPv4-mapped IPv6 address:
+  quinn-udp decodes an `AF_INET6` source as `SocketAddr::V6` (`quinn-udp/src/unix.rs:781–785`), and no `to_canonical`
+  appears in the three crates. `remote.is_ipv4()` is then false, so **a port-only NAT rebinding resets the RTT and the
+  window too** (*source* for each line; the consequence *theory*, checked by I2).
+* **Before validation the server sends one datagram.** The new path starts with nothing sent or received
+  (`paths.rs:84–85`, `:127–128`); the server may send only while "`self.total_recvd * 3 < self.total_sent +
+  bytes_to_send`" is false (`anti_amplification_blocked`, `paths.rs:160`), with one full-MTU datagram allowed on any
+  budget left (`connection/mod.rs:590–599`, quoted below). The client's packets before its PATH_RESPONSE are its PING
+  and whatever else it sends from the new address, tens to hundreds of bytes, so the server's first answer on the new
+  path is **one datagram**, about 1.2 kB, until the PATH_RESPONSE validates it (`:2832–2841`) (*derived* from the lines).
 * It queues a PATH_CHALLENGE on the new path (padded, `requires_padding`, `:3236–3249`), challenges the previous path
   too (`send_path_challenge`, `:1020`), and arms a validation timer of `3 × max(PTO_new, PTO_old)` (`:3099–3102`); on
   expiry it returns to the previous path ("path validation failed", `:1223–1229`).
@@ -136,7 +153,7 @@ brief rules out; it is predicted, not runnable, until the owner allows one.
 | hear a change | rtnetlink: address and route events (`RTM_NEWADDR`/`RTM_DELADDR`, `RTM_NEWROUTE`/`RTM_DELROUTE`) and policy-rule events (`RTM_NEWRULE`/`RTM_DELRULE`) | `NetworkCallback` (§1) | Android's restriction is on apps: "Apps cannot use the bind() function on NETLINK_ROUTE sockets." (`training/articles/user-data-ids`, Android 11 and higher, *source*); whether the `shell` domain may is **not sourced**: intervention I5 |
 | which event is the switch | Android routes each network in its own table and picks the default by a policy rule (`RULE_PRIORITY_DEFAULT_NETWORK = 31000`, beside `EXPLICIT_NETWORK = 16000`, `system/netd/server/RouteController.h`, `main`, sha256 `98cad8dbb9c0`, *source*): so a default-network change should appear as a rule change, not as a change of a main-table default route | `onAvailable` on a default-network callback | the rule-change reading is *theory*; I5 checks it |
 | when the event fires against the OS's decision | the rule change is the OS's decision already made: at least as late as the app's callback (*theory*) | the callback, plus `onLosing` with `maxMsToLive` ahead of the loss | *theory* |
-| send on mobile while Wi-Fi is the default | `android_setsocknetwork(handle, fd)` with `handle = netId << 32 \| 0xcafed00d`, the `netId` read from `dumpsys connectivity` (*theory*); netd lets any uid select an unrestricted physical network whose permission bits it holds ("the permission of the system default network is PERMISSION_NONE(0x0), apps can always pass the check here", `NetworkController.cpp` `checkUserNetworkAccessLocked`, `main`, sha256 `bc906a5f18d8`, *source*) | `Network.bindSocket` | that the `shell` uid passes for mobile is *theory*: I6 |
+| send on mobile while Wi-Fi is the default | `android_setsocknetwork(handle, fd)` with `handle = netId << 32 \| 0xcafed00d`, the `netId` read from `dumpsys connectivity` (*theory*); netd checks the uid's permission bits against the network's: "Check whether the UID's permission bits are sufficient to use the network. Because the permission of the system default network is PERMISSION_NONE(0x0), apps can always pass the check here when using the system default network." (`NetworkController.cpp:956–958`, `checkUserNetworkAccessLocked`, `main`, sha256 `bc906a5f18d8`, *source*). Mobile kept up beside Wi-Fi is not the default: `ConnectivityService.getNetworkPermission` returns `INetd.PERMISSION_NETWORK` for a network without `NET_CAPABILITY_FOREGROUND` (`:10351–10359`, `packages/modules/Connectivity`, `main`, sha256 `2cca74235bee`, *source*), which such a background network is (*theory*: its request bookkeeping not read). The Shell package declares `android.permission.CHANGE_NETWORK_STATE` (`frameworks/base/packages/Shell/AndroidManifest.xml:113`, `main`, sha256 `9779778e85fb`), and `PermissionMonitor` gives `PERMISSION_NETWORK` to a package holding it (`:339–340`, `hasNetworkPermission` at `:565–566`, sha256 `8167493e3122`) (*source*) | `Network.bindSocket`, with `CHANGE_NETWORK_STATE` (a normal permission) for the same chain | that the `shell` uid passes for mobile is *theory*: I6 |
 | keep mobile up | only the user's setting `mobile_data_always_on` (`adb shell settings put global mobile_data_always_on 1`) | `requestNetwork` for cellular, its own | *source* §1; the `settings` command is *theory* (the key is `@hide`) |
 | bind to an interface by name | `SO_BINDTODEVICE` needs `CAP_NET_RAW`, which `shell` lacks (*theory*) | not offered | |
 | background, Doze, app standby | not subject: a shell process is not an app (*theory*) | subject: the network can be cut outside maintenance windows ([`../quic.md`](../quic.md) §2 *Mobility*, Cronet's row) | *theory* |
@@ -148,7 +165,22 @@ verdict depends on the signal's timing, it says so (§5.3).
 
 ## 4. The predicted wait, per arm and switch
 
-**Arms** (the switch client's modes; §5 fixes how each runs).
+**Arms** (the switch client's modes; §5 fixes how each runs). **The socket before the switch is fixed per arm**, so that
+the arms differ by what they do on the change and by nothing else: C0's socket is unbound (it follows the default
+network); D1's, E-os's and E-err's are bound to the network in use before the switch, on the phone by
+`android_setsocknetwork` to its `netId`, in the emulator by binding the address that network gave. Bound, they cannot
+be moved passively by the route; each moves only by its own action.
+
+**What a bound socket's send returns once its network is gone** (*theory* from the sources below; I8 checks it): an
+error, `ENETUNREACH`, at the first send after the network's teardown. On the phone, the socket's mark names a `netId`
+whose rules netd removes with the network; the default-network rule matches only unmarked packets ("`fwmark.netId =
+NETID_UNSET`", `RouteController.cpp:1143`, sha256 `b0f702dd6976`), so the packet reaches netd's last rule,
+`RULE_PRIORITY_UNREACHABLE = 32000` (`RouteController.h:85`), an `FR_ACT_UNREACHABLE` rule (`RouteController.cpp:825`),
+which the kernel answers with "`return -ENETUNREACH;`" (`net/ipv4/fib_rules.c:121–122`, Linux v6.12, sha256
+`86e0992de433`). In the emulator, a send from a source address no longer on the host fails the same way: "`rth =
+ERR_PTR(-ENETUNREACH);`" then, when "`!__ip_dev_find(net, fl4->saddr, false)`", "`goto out`" (`net/ipv4/route.c:2649`,
+`:2686–2689`, v6.12, sha256 `51936639a42e`). Not ruled out by anything read: netd closing the socket at the teardown,
+which would show as an error on receive instead.
 
 * **C0, do nothing**: the connection is left alone; the socket stays unconnected and unbound. *Added to the brief's arms*
   as the control §2 makes necessary: if the route moves under it, the kernel sends from the new address and the server
@@ -161,9 +193,11 @@ verdict depends on the signal's timing, it says so (§5.3).
   nothing has arrived for a set silence while an ask is owed.
 
 **Terms** beyond network-change §4: `S_b`, the part of `S` a client bound to the new network still waits (0 when mobile
-is already up, *theory*; the phone's attach time when it is not); `D_rt`, the CLI's rtnetlink notice; `D_err`, from the
-old route's end to the first failed send (the next ask, an ACK, or a probe timeout); `D_sil`, the set silence;
-`ΔX = X(F) − X(f)`, the resend of a half-received frame.
+is already up, *theory*; the phone's attach time when it is not); `D_rt`, the CLI's rtnetlink notice, which stands
+where an app has `D_os` (§3: the rule change is the OS's decision already made); `D_err`, from the old route's end to
+the first failed send on the bound socket (the next ask, an ACK, or a probe timeout); `D_sil`, the set silence;
+`ΔX = X(F) − X(f)`, the resend of a half-received frame. Formulas below are written for an app (`D_os`); for the switch
+client read `D_rt` in its place.
 
 **The move's own cost, from the client's action at t = 0** (*derived* from §2, the one-way trip `R/2`):
 
@@ -172,22 +206,24 @@ old route's end to the first failed send (the next ask, an ACK, or a probe timeo
 * D0 with a token: **`R + X(F)`**; without one (today's quinn without `bloom`), the server's first flight is capped at
   three times the client's first datagrams, so `R + X(F)` only for a frame inside that cap and up to `2R + X(F)` above it.
 * E (either trigger), the ask or the frame lost on the old path: the PING reaches the server at `0.5R`, which migrates
-  and sends one datagram (the challenge, and data only if it already declared data lost); the client answers at `R`
-  with the PATH_RESPONSE; the server validates at `1.5R` and sends from the reset window. Lost data is sent again only
-  once an acknowledgement exposes it: the server's, from the ACK of its challenge (at `1.5R`); the client's lost ask, from
-  the server's ACK of the PING, which rides the server's first datagram only when quinn bundles it there (an immediate
-  ACK, or `next_bundled_ack_time` passed, `connection/mod.rs:3194`, `:3414–3423`: not fixed by reading), else one round
-  later. **Between `R + X(f)` and `3R + X(f)`**: `R` when the first datagram carries the frame's data, `2R` for the
-  server's lost data or a bundled ACK, `3R` for a lost ask whose ACK was not bundled. For an ask lost on the old path,
-  `f = F`.
+  and, under its amplification limit, sends **one datagram** (the challenge, and data only if it already declared data
+  lost, §2); the client answers at `R` with the PATH_RESPONSE; the server validates at `1.5R` and sends the rest from the
+  reset window. Lost data is sent again only once an acknowledgement exposes it: the server's, from the ACK of its
+  challenge (at `1.5R`); the client's lost ask, from the server's ACK of the PING, which rides the server's first
+  datagram only when quinn bundles it there (an immediate ACK, or `next_bundled_ack_time` passed,
+  `connection/mod.rs:3194`, `:3414–3423`: not fixed by reading), else one round later. **For a frame over one datagram,
+  `[2R, 3R] + X(f)`**: its last byte leaves after validation at the earliest, `2R` for the server's lost data or a
+  bundled ACK, `3R` for a lost ask whose ACK was not bundled. `R + X(f)` only for a frame that fits the one datagram
+  (about 1.2 kB), which no fixture's frame does. For an ask lost on the old path, `f = F`.
 * C0: as E, once a datagram leaves from the new address; that is the next ask, ACK or probe after the route moved:
   **E's cost plus `min(the next ask, the next probe)`**, the probe on its backed-off timer (§2).
 
-So **E − D1 lies between `−R − ΔX` and `+R − ΔX`** (*derived*): a quinn migration can save a round trip or cost one.
-[`../quic-compared.md`](../quic-compared.md) §8.5's "Migration saves one RTT over a plain re-dial" is the saving end of
-that range: it holds when the server's lost data is sent on the first datagram after the move, and fails when the loss
-waits on an acknowledgement. Where the phone lands is the protocol's decision (§5.3); this file does not correct §8.5
-before a row measures it.
+So **E − D1 lies between `−ΔX` and `+R − ΔX`** (*derived*): for a frame over one datagram a quinn migration ties a
+reconnect at best and costs up to one round trip, and gains only where a half-received frame is not sent again (`ΔX` > 0).
+At the reading pace, an ask lost on the old path (`ΔX = 0`), it ties or loses. [`../quic-compared.md`](../quic-compared.md)
+§8.5's "Migration saves one RTT over a plain re-dial" is not reached at this pin for a multi-datagram frame: the saving it
+counts is spent waiting for validation under the amplification limit. This file does not correct §8.5 before a row
+measures it.
 
 **Per kept switch** (network-change §3's *measure* and *derive* rows; the waiting reader as there: an ask `a` after
 the switch, at the reading pace). C0 follows the default network, so it waits all of `S`; D and E bind to a network they
@@ -195,30 +231,31 @@ chose, so they wait `S_b`.
 
 | switch | C0 | D1 | E-os | E-err |
 | --- | --- | --- | --- | --- |
-| Wi-Fi lost (to mobile) | `S + next send − a + [R, 3R] + X(F)` | `S_b + D_os − a + 2R + X(F)` | `S_b + D_os − a + [R, 3R] + X(f)` | `max(S_b, D_err or D_sil) − a + [R, 3R] + X(f)` |
-| mobile to Wi-Fi (old path alive for `L`) | nothing until the default moves; then as Wi-Fi lost with `S` → 0, the in-flight answers restarted from a reset window | make-before-break: in-flight answers finish on the old connection; new asks `2R_w + X(F)` on Wi-Fi once dialled, before `L` ends: **no wait beyond the new path's `R_w + X(F)`** | in-flight answers move to Wi-Fi at a reset window: `[R_w, 3R_w] + X(f)` for them | the old path does not fail before `L`: E-err does nothing until then, then as Wi-Fi lost with `S` → 0 |
+| Wi-Fi lost (to mobile) | `S + next send − a + [2R, 3R] + X(F)` | `S_b + D_os − a + 2R + X(F)` | `S_b + D_os − a + [2R, 3R] + X(f)` | `max(S_b, D_err or D_sil) − a + [2R, 3R] + X(f)` |
+| mobile to Wi-Fi (old path alive for `L`) | nothing until the default moves; then as Wi-Fi lost with `S` → 0, the in-flight answers restarted from a reset window | make-before-break: in-flight answers finish on the old connection; new asks `2R_w + X(F)` on Wi-Fi once dialled, before `L` ends: **no wait beyond the new path's `R_w + X(F)`** | in-flight answers move to Wi-Fi at a reset window: `[2R_w, 3R_w] + X(f)` for them | the old path does not fail before `L`: E-err does nothing until then, then as Wi-Fi lost with `S` → 0 |
 | Wi-Fi fading | the OS's move, then as Wi-Fi lost; losses before | as Wi-Fi lost, `D_os` the OS's decision | as D1 | `D_sil` decides: the only arm that can act before the OS |
-| a carrier NAT rebinding | passive migration, **all arms alike**: `[R, 3R] + X(f)`, the window kept only for IPv4 with the same IP (§2) | the same (no OS signal: D1 does nothing) | the same | the same |
-| the device's address renewed by the carrier | as C0 for Wi-Fi lost with `S` → 0 | `D_rt` (an address event; no Android callback sourced) `+ 2R + X(F)` | `D_rt + [R, 3R] + X(f)` | `D_err + [R, 3R] + X(f)` |
+| a carrier NAT rebinding | passive migration, **all arms alike**: `[2R, 3R] + X(f)`, the window kept only for IPv4 with the same IP on a server bound to an IPv4 address; reset on the default dual-stack bind (§2) | the same (no OS signal: D1 does nothing) | the same | the same |
+| the device's address renewed by the carrier | as C0 for Wi-Fi lost with `S` → 0 | `D_rt` (an address event; no Android callback sourced) `+ 2R + X(F)` | `D_rt + [2R, 3R] + X(f)` | `D_err + [2R, 3R] + X(f)` |
 | IPv4 ↔ IPv6 | dies unless the OS translates (464XLAT, *theory*) | dials the server's other family, if it has one | **impossible**: the server's address cannot change (RFC 9000 §9) | impossible |
 | VPN on | as mobile to Wi-Fi, + the tunnel's UDP (network-change §2) | as mobile to Wi-Fi | as mobile to Wi-Fi | as mobile to Wi-Fi |
 | VPN off | as Wi-Fi lost, `S` the tunnel's teardown | as Wi-Fi lost | as Wi-Fi lost | as Wi-Fi lost |
 
 **Bands, Wi-Fi lost at the reading pace** (*derived* from network-change §5's measured terms on one phone, one carrier,
 one evening: `R` 49–111 ms on mobile; `R + X(F)` 0.19–0.40 s, the first waiting frame's own time; `S + D_wt` 1.5–2.8 s
-for Chromium; `f = F`, an ask lost on the old path):
+for Chromium; `f = F`, an ask lost on the old path). Each band is the formula's value at `a = 0`, so an upper bound on
+the reader's wait; an ask made later than the switch waits `a` less:
 
 | arm | wait | the open term |
 | --- | --- | --- |
 | D1 | `S_b + D_os` + 0.24–0.51 s | `S_b + D_os`: at most `S + D_os`; with mobile always active, `D_os` alone (*theory*); **no row has either** |
-| E-os | D1 less 0.05–0.11 s to D1 plus 0.05–0.11 s (one `R` either way) | the same |
-| E-err | `max(S_b, D_err)` + 0.19–0.62 s | `D_err`: at the reading pace the next ask fails at once if the old route is gone (*theory*), so `D_err ≤ P` = 0.94 s |
-| C0 | `S` + the next send + 0.19–0.62 s | `S`: no row splits it from Chromium's `D` |
+| E-os | D1 to D1 plus 0.05–0.11 s (at most one `R` more) | the same |
+| E-err | `max(S_b, D_err)` + 0.24–0.62 s | `D_err`: at the reading pace the next ask fails at once if the old route is gone (*theory*), so `D_err ≤ P` = 0.94 s |
+| C0 | `S` + the next send + 0.24–0.62 s | `S`: no row splits it from Chromium's `D` |
 | D0 (not runnable) | D1 less one `R`, 0.05–0.11 s, a token needed for the whole saving | — |
 
 **Bands, mobile to Wi-Fi** (*derived*: `R_w + X(F)` on Wi-Fi 131–303 ms, the measured return's first waiting frame):
 D1 with make-before-break 0.13–0.30 s for a new ask, nothing extra for one in flight; E-os the same for a new ask, and
-for one in flight `[R_w, 3R_w] + X(f)` from the reset window, so **D1 ≤ E-os on this switch** (*theory*).
+for one in flight `[2R_w, 3R_w] + X(f)` from the reset window, so **D1 ≤ E-os on this switch** (*theory*).
 
 No other switch has a band: their `S`, `D` or `L` have no row (network-change §4, same reasons).
 
