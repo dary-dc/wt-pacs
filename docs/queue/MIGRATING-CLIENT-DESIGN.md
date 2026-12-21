@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:42 UTC
-heartbeat: 2026-12-21 16:42 UTC
+heartbeat: 2026-12-21 16:43 UTC
 by: vEgY2JJg
 outputs: (none yet)
 
@@ -23,6 +23,7 @@ Checked by: every claim links its evidence; theory/derived/measured labels; no c
 
 ## Resume
 
+2026-12-21 16:43 UTC: reading the queue's evidence (app-shell-options, native-migration read; network-change, connection-migration, migration-mechanics, quic.md, client design next); nothing pushed to the output branch yet
 2026-12-21 16:42 UTC: claimed. Next: the brief.
 
 ## Result
