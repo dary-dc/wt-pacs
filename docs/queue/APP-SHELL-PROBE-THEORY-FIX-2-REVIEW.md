@@ -14,6 +14,7 @@ Decided by the brief: blind review of PR 581's second fix (`fc261c2eb` on `claud
 
 ## Resume
 
+2026-12-21 16:38 UTC: plan pushed; fix diff 612754b11..fc261c2eb read (§9 and line doc only). Next: re-read each new WebKit/emscripten/Chromium/client line at its tag.
 2026-12-21 16:38 UTC: claimed. Next: the brief.
 
 ## Result
