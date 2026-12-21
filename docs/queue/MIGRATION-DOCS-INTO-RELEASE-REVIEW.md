@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 23:19 UTC
-heartbeat: 2026-12-21 23:26 UTC
+heartbeat: 2026-12-21 23:40 UTC
 by: vbdPVD3u
-outputs: claude/migration-docs-review 69c3fa164; claude/release-migration-docs-review
+outputs: claude/migration-docs-review 45954012a (also claude/release-migration-docs-review); findings docs/queue/MIGRATION-DOCS-INTO-RELEASE-REVIEW/findings.md
 
 ## Plan
 
@@ -16,6 +16,7 @@ Rules out: editing a study's content; merging into `claude/release-v0`.
 
 ## Resume
 
+2026-12-21 23:40 UTC: line doc updated, claude/migration-docs-review 45954012a; waiting on CI gate run 50926717318 (release-migration-docs-review); next: read it, done
 2026-12-21 23:26 UTC: findings pushed (B1, M1, m1 fixed on claude/migration-docs-review 69c3fa164; m2, n1, n2 open); FIX-REVIEW row appended; waiting on CI gate run 50924462214; next: read it, line doc, done
 2026-12-21 23:23 UTC: claude/migration-docs-review 69c3fa164 (059adb62b merged, 3 pointers resolve; also pushed as claude/release-migration-docs-review for CI); cargo 173/167/32 pass; next: mutants in /tmp/wt-md, read CI, findings
 2026-12-21 23:22 UTC: conflicts redone (both sides kept), port read, CI gate on 53baca07f red only at check_links (3 study pointers); cargo tests running in /tmp/wt-md; next: mutants, then fix branch claude/migration-docs-review (059adb62b merged, 3 pointers), findings
