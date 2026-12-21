@@ -288,15 +288,19 @@ mod tests {
         }
     }
 
-    /// Paces 20 frames of 32 KiB and forces one change after 100 ms; the rows, as (event, note) pairs.
-    async fn paced_with_a_change(mode: &str) -> Vec<(String, String)> {
-        let (url, cert_sha256) = serve(20, 32 << 10).await;
-        let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--frames", "0-19", "--pace-ms", "20"];
-        let args = crate::Args::parse_from([&line[..], &["--mode", mode, "--timeout-s", "20"]].concat());
+    /// 40 frames of 1 MiB, asked as `ask` says, with one change forced once the first frame is whole, while most
+    /// are still owed; the rows, as (event, note) pairs.
+    async fn with_a_change(mode: &str, ask: &str) -> Vec<(String, String)> {
+        let (url, cert_sha256) = serve(40, 1 << 20).await;
+        let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--frames", "0-39", "--pace-ms", "1"];
+        let args = crate::Args::parse_from([&line[..], &["--mode", mode, "--ask", ask, "--timeout-s", "30"]].concat());
         let out = Shared::default();
         let (signals, watch) = unbounded_channel();
+        let seen = out.clone();
         tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(100)).await;
+            while !String::from_utf8_lossy(&seen.0.lock().unwrap()).contains("\tlast_byte\t") {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
             signals.send(Signal::Force(Instant::now())).unwrap();
             std::future::pending::<()>().await
         });
@@ -309,30 +313,41 @@ mod tests {
         rows.iter().filter(|(e, n)| e == event && n.contains(note)).count()
     }
 
-    /// Migrating keeps the one connection: the session moves to a second socket, that socket hears the server,
-    /// no new dial is made, and every frame arrives once.
+    /// Migrating mid-fill keeps the one connection: the session moves to a second socket, that socket hears the
+    /// server, no new dial or ask is made, and every frame arrives once.
     #[tokio::test]
-    async fn a_migrated_session_keeps_its_connection() {
-        let rows = paced_with_a_change("migrate").await;
+    async fn a_migrated_fill_keeps_its_connection() {
+        let rows = with_a_change("migrate", "fill").await;
         assert_eq!(count(&rows, "move", "socket=1"), 1, "{rows:?}");
         assert_eq!(count(&rows, "answered", "socket=1"), 1, "{rows:?}");
         assert_eq!(count(&rows, "dial", ""), 1, "{rows:?}");
-        assert_eq!(count(&rows, "last_byte", ""), 20, "{rows:?}");
+        assert_eq!(count(&rows, "fill", ""), 1, "{rows:?}");
+        assert_eq!(count(&rows, "last_byte", ""), 40, "{rows:?}");
         assert_eq!(count(&rows, "end", "done twice=0 "), 1, "{rows:?}");
         assert_eq!(count(&rows, "end", "conns=1"), 1, "{rows:?}");
     }
 
-    /// Reconnecting dials a second connection from the second socket and every frame still arrives: the owed
-    /// asks are asked again on it.
+    /// Reconnecting mid-fill dials a second connection from the second socket and asks the fill again from the
+    /// first frame not yet whole; every frame arrives.
     #[tokio::test]
-    async fn a_reconnected_session_asks_again_what_it_is_owed() {
-        let rows = paced_with_a_change("reconnect").await;
+    async fn a_reconnected_fill_resumes_from_its_first_missing_frame() {
+        let rows = with_a_change("reconnect", "fill").await;
         assert_eq!(count(&rows, "move", ""), 0, "{rows:?}");
         assert_eq!(count(&rows, "dial", "conn=1 socket=1"), 1, "{rows:?}");
         assert_eq!(count(&rows, "handshake", "conn=1 1rtt"), 1, "{rows:?}");
         assert_eq!(count(&rows, "answered", "socket=1"), 1, "{rows:?}");
-        assert_eq!(count(&rows, "last_byte", ""), 20, "{rows:?}");
+        assert_eq!(count(&rows, "fill", "conn=1"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "last_byte", ""), 40, "{rows:?}");
         assert_eq!(count(&rows, "end", "done"), 1, "{rows:?}");
         assert_eq!(count(&rows, "end", "conns=2"), 1, "{rows:?}");
+    }
+
+    /// Reconnecting a paced run asks again, on the new connection, each frame asked and not yet whole.
+    #[tokio::test]
+    async fn a_reconnected_pace_asks_again_what_it_is_owed() {
+        let rows = with_a_change("reconnect", "pace").await;
+        assert!(count(&rows, "ask", "conn=1") > 0, "{rows:?}");
+        assert_eq!(count(&rows, "last_byte", ""), 40, "{rows:?}");
+        assert_eq!(count(&rows, "end", "done"), 1, "{rows:?}");
     }
 }
