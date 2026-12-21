@@ -1,0 +1,28 @@
+{
+ "input": 231,
+ "read": 18729191,
+ "w5m": 0,
+ "w1h": 193507,
+ "out": 76633,
+ "requests": 121,
+ "side_requests": 0,
+ "start_load": 48068,
+ "peak_context": 228042,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 6.8275,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-21T18:33:16.584Z",
+ "through": "2026-12-21T19:01:36.398Z",
+ "session_id": "d9d0414c-3a47-56f7-8ebb-8bdfaf4901c8",
+ "line": "usage: 121 requests (0 subagent), read 18729k, write 0 5m + 194k 1h, input 231, output 77k, start load 48k, peak context 228k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$6.83 at list price, claude-opus-5-5, through 2026-12-21 19:01 UTC",
+ "branch": "claude/phone-viewer-driver",
+ "remote_session": "cse_01BSzJmwDmDqXgAsgHMpVbzh",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
