@@ -1,0 +1,18 @@
+NETWORK-CHANGE-SPLIT-TOOLS-FIX mutants, 2026-12-21, node 22.23.5 / python 3 / headless Chromium (playwright as installed); each killed
+client/transport/downloader.test.mjs
+  resume's `!idle &&` dropped (returns when nothing owed)   -> 2 FAIL (idle change dials, next ask on that session)
+  redial calls lost(true) without { idle: true }            -> 2 FAIL
+  online back to watch (review's survivor)                 -> 1 FAIL (online re-dials as a change does)
+  offline given the options (review's survivor)            -> 2 FAIL (offline dials nothing)
+  recycle guard `!resuming` (review's survivor)             -> equivalent: resume() sets session = null before its first await and
+                                                              re-adopts only microtasks before `resuming` clears, so no event sees
+                                                              session && resuming; the clause is dropped, not tested
+lab/devices/phone_net_test.py
+  logcat without `-v epoch` (review's survivor)             -> FAIL
+  logcat without `-T 1`                                     -> FAIL
+  ip without `-timestamp`                                   -> FAIL
+  clock_row: OSError not caught (missing adb)               -> FAIL
+  clock_row: TimeoutExpired not caught (hung adb)           -> FAIL
+  follow: OSError not caught (missing adb)                  -> FAIL
+lab/session-survival/page.js (headless, headless/refusal*.txt)
+  the option check removed                                  -> change=redail and follow=sometimes start the run as the baseline

@@ -1,0 +1,13 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+cell cut: relay --rate-kbit 20000 --queue-pkts 200
+round 0 built noticed   7143 ms  first frame after the cut   7461 ms  (12 before, 80/80 delivered, 0 failed, 1 resumes, 21848 ms)
+
+ms from the cut, 1 rounds, interleaved
+  built noticed 7143 [7143 … 7143]     first frame 7461 [7461 … 7461]     took 21848 [21848 … 21848]      resumes 1 failed 0 n=1, completed 1/1

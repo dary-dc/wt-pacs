@@ -1,0 +1,21 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+cell cut: relay --rate-kbit 20000 --queue-pkts 200
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 60000ms exceeded.
+    at runOne (/home/user/wt-pacs/lab/session-survival/run.mjs:70:16)
+    at async file:///home/user/wt-pacs/lab/session-survival/run.mjs:114:30 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

@@ -1,0 +1,2 @@
+{"q":"change=redail","errors":["the downloader failed to start: Opening handshake failed."]}
+{"q":"follow=sometimes","errors":["the downloader failed to start: Opening handshake failed."]}

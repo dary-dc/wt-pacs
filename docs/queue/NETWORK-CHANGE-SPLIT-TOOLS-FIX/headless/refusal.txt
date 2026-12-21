@@ -1,0 +1,3 @@
+{"q":"change=redail","errors":["change=redail is not one of redial, recycle"]}
+{"q":"follow=sometimes","errors":["follow=sometimes is not one of always, failure"]}
+{"q":"change=redial&follow=failure","errors":["the downloader failed to start: Opening handshake failed."]}
