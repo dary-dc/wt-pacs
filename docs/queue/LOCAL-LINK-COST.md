@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 20:11 UTC
-heartbeat: 2026-12-21 20:16 UTC
+heartbeat: 2026-12-21 20:19 UTC
 by: ctJ2UBsn
-outputs: (none yet)
+outputs: claude/local-link-cost b49e5281b
 
 ## Plan
 
@@ -19,6 +19,7 @@ that base (it lives on `claude/migrating-client-design`), so its one line is nam
 
 ## Resume
 
+2026-12-21 20:19 UTC: 21:20 doc and line doc pushed, claude/local-link-cost b49e5281b; next: gate --quick --no-browser, draft PR into claude/release-v0, done
 2026-12-21 20:16 UTC: 20:55 sources read (Chromium 153.0.8010.0, WebKit-7625.2.8.18.3, official pages) into /tmp/wt-src; branch claude/local-link-cost from release-v0 aa8e4958e made; next: write docs/native/evidence/local-link-cost.md, push, draft PR into claude/release-v0
 2026-12-21 20:11 UTC: claimed. Next: the brief.
 
