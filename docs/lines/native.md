@@ -34,7 +34,8 @@ only where it beats the browser on a measurement.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
   its best, the runs that choose, the choice open: [`../native/design.md`](../native/design.md) §Open 1–5,
   [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`, draft PR 587,
-  its blind review (an advocate per candidate) owed.
+  reviewed blind 2026-12-21 (an advocate per candidate): B on Android written below its best (a request held open makes
+  Chromium move on every switch) and no run that could choose it; C's UI cost for one shape only; fixes owed on the same PR.
 
 ## PRs
 
@@ -50,7 +51,7 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
 
 * **For the migrating client** ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §4): the
   switch client emulated then on the phone (PR 585), the Android WebView probe (PR 584), the split of the browser's wait
-  (PR 583); then a head-to-head on one phone, A or C against D, not yet pre-registered.
+  (PR 583); then a head-to-head on one phone, A or C against D (and B on Android, owed by the review), not yet pre-registered.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
