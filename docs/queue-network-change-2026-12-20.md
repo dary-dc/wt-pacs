@@ -47,6 +47,8 @@ Closes 2026-12-27 23:59 UTC.
 | APP-SHELL-PROBE-THEORY-FIX-REVIEW (appended by APP-SHELL-PROBE-THEORY-REVIEW, 12-21) | 12-21 16:00 | APP-SHELL-PROBE-THEORY-FIX done | blind; each finding's closure checked, every new or changed source line re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
 | APP-SHELL-PROBE | 12-21 13:00 | — | `claude/app-shell-probe` from `claude/release-v0`: `lab/devices/app-shell-probe/`, the APK as a release asset or the exact commands that build it; its status file; draft PR | 12-23 20:00 |
 | APP-SHELL-PROBE-REVIEW | 12-21 13:00 | APP-SHELL-PROBE done | blind; the app's code read whole, the build redone; findings in its status file; not merged | 12-24 20:00 |
+| APP-SHELL-PROBE-FIX (appended by APP-SHELL-PROBE-REVIEW, 12-21: blocker B1; M1–M3, m1–m6) | 12-21 16:00 | — | `claude/app-shell-probe` (PR 584), pulled first: the findings closed in `lab/devices/app-shell-probe/`, each tested and mutated; its status file; not merged | 12-24 20:00 |
+| APP-SHELL-PROBE-FIX-REVIEW (appended by APP-SHELL-PROBE-REVIEW, 12-21) | 12-21 16:00 | APP-SHELL-PROBE-FIX done | blind; each finding's closure checked, the new tests mutated, the build and smoke redone; findings in its status file; not merged | 12-26 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS | 12-21 13:00 | — | `claude/network-change-split-tools` from `claude/release-v0`: the lab page's rows, the phone's event log, two lab options; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
@@ -326,6 +328,26 @@ smoke test. The run on the owner's phone is a later local session; APP-SHELL-PRO
 
 Blind: the app's code read whole, the build redone from the README, the page's checks matched against APP-SHELL-PROBE-THEORY's list.
 Findings in its status file; not merged.
+
+### APP-SHELL-PROBE-FIX (appended by APP-SHELL-PROBE-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/APP-SHELL-PROBE-REVIEW.md` §Findings on `claude/app-shell-probe`, pulled first; still one
+plain `WebView`, no framework, no product or server code. Simplest first: M3, `serve` catches `IOException` and returns (a JVM
+test of a peer gone without a close frame, no uncaught exception); M2, `port.postMessage(bytes)` without `slice`; m1, the port
+offered only with `WEB_MESSAGE_ARRAY_BUFFER`, else the row says "not supported"; m2, tests for the close and ping replies.
+B1: a fourth load, `/dip/` with the allowlist set empty (I3; the profile's report recorded); the cleartext choice made at
+launch or by a second build without `usesCleartextTraffic` (W2), recorded in the row; a `/stream/` path whose `InputStream`
+is written in 64 KiB chunks with a pause, the page timing each chunk of a `fetch` reader against the response's end (S1).
+M1: a `WebMessageListener` echo through `JavaScriptReplyProxy.postMessage(byte[])`, sizes 64 KiB–4 MiB, beside the port.
+m3: the smoke test also runs the port carrier against a page-side `MessageChannel` echo and fails on a wrong byte; m4, m6:
+README §Limits names M2 as not probed and the port wait's start. *Rules out:* M2's shared buffer (an alpha library);
+iOS; a timed claim. *Checked by:* the build from the README, the tests and their mutants, the smoke test; README, the line
+doc and PR 584 updated.
+
+### APP-SHELL-PROBE-FIX-REVIEW (appended by APP-SHELL-PROBE-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the review's status file, the new tests mutated with mutants of its own, the
+build and the smoke test redone from the README, each §9.4 Android check but M2 runnable. Findings in its status file; not merged.
 
 ### NETWORK-CHANGE-SPLIT-TOOLS (added 2026-12-21)
 
