@@ -70,14 +70,16 @@ try {
   server.kill();
 }
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(rows, null, 1));
-/** Every link visited every round, each paced frame and the fill answered, the held body whole and ended after its pause. */
+/** Every link visited every round, each round starting one link later, each paced frame and the fill answered, the held body whole and ended after its pause. */
 function linksOk(row) {
   const visits = row.visits.filter((v) => !v.error && v.askToLastMs.length === LINKS.frames && v.fillMs > 0);
   const held = row.held.every((h) => h.bytes === 100 << 10 && h.endMs >= 2000);
   console.log("links", row.links.join(" "), `held ${row.held.map((h) => `${h.bytes} B, end ${h.endMs?.toFixed(0)} ms`).join("; ")}`);
   for (const [link, s] of Object.entries(row.summary)) console.log(`  ${link} ask-to-last ${s.askToLastMedianMs?.toFixed(2)} ms, fill ${s.fillMedianMs?.toFixed(1)} ms`);
   for (const v of row.visits.filter((v) => v.error)) console.log(`  ${v.link} round ${v.round}: ${v.error}`);
-  return row.crossOriginIsolated && row.links.length === 6 && visits.length === 6 * LINKS.rounds && held;
+  const n = row.links.length;
+  const rotated = row.visits.every((v, k) => v.link === row.links[(Math.floor(k / n) + k) % n]);
+  return row.crossOriginIsolated && n === 6 && visits.length === 6 * LINKS.rounds && rotated && held;
 }
 
 const linksRow = rows.pop();

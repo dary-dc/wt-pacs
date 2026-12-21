@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its second fixes). **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its timed local links). **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -34,7 +34,12 @@ only where it beats the browser on a measurement.
   response, and the cost of a loopback WebSocket, a message port and a reply proxy for the client inside an app (the
   unknowns of #575), in two builds targeting API 37 (cleartext allowed by config, and the platform default). Built and
   smoke-tested in the cloud; both reviews' findings closed 2026-12-21; owed: the review of the second fixes, then the run on the owner's phone,
-  judged by the checks pre-registered in a dated section of the app shell study. iOS and the shared-buffer message are not probed.
+  judged by the checks pre-registered in a dated section of the app shell study. iOS is not probed.
+  Extended 2026-12-21 with *Local links, timed* (`page/links.js`): every Android link (loopback WebSocket, the app's
+  scheme, the reply proxy idle and behind a busy UI thread, the message port, the shared-buffer message where offered)
+  timed at 262 144 B frames and a 34 MB fill, interleaved by round, against the local link cost study's §5 checks
+  (branch `claude/local-link-cost`); its protocol and verdict rule fixed in the work ledger before any run. Built,
+  unit tests and desktop smoke green, mutants caught; owed: its review, then the run on the phone.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 
@@ -50,6 +55,9 @@ only where it beats the browser on a measurement.
 ## Owed runs
 
 All paused with the line; the order to resume them is [`../native/README.md`](../native/README.md) §Status.
+
+* **The local links on the phone** (the phone session's, after the probe's review): *Local links, timed* once, on
+  charge, about 25 minutes; W1r's read sizes need a WebView net log taken outside the probe.
 
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
