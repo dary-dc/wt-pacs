@@ -250,6 +250,106 @@ Each on the same phone and cell unless said; each prediction is this file's, and
 
 Not proposed: anything about which transport to use (out of scope here).
 
+## 7. How measurements 1 to 4 run (pre-registered 2026-12-21, before any of them)
+
+*Written by a session that builds and runs nothing, before any of the four runs; §6's predictions and refutations are
+quoted, not changed. **Protocol only: nothing here is measured.** Model for rounds and voids: the repeat of 2026-12-10's
+handover cell on 2026-12-21 (`claude/work-ledger:docs/phone-rows/raw/2026-12-21/phone-network/a-migration/`; its harness
+faults are the voids below). The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failure`, page
+query only); the phone's log is PR 583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver is a port of `handover.py`'s switch loop with every value below a parameter, so nothing here is
+fixed in code.*
+
+**Fixtures.** The phone, Chrome, carrier, home Wi-Fi and lab host of §5's rows (the version of each recorded at the run);
+the lab page at reading pace on `usb_cine` (64 frames, lossy-sourced: timing only, no bytes verdict); for measurement 4 a
+fill of a DBT volume (`dbts_a1`) if the cell's server serves it, else `usb_cine` and 4's verdict scoped to frames of at
+most 262 144 B (the product-size question then stays open). The server is the telemetry build on the lab host's UDP 4434,
+alone on the host (its lock held, no runner job between the cell's first and last `heads`). Nothing is claimed past these.
+
+### Setup checks, each by an intervention, before the first round
+
+Each is something theory makes firm; a check that fails stops the cell, or the measurement it names, and is reported.
+
+| # | intervention | expected (theory) | if not |
+| --- | --- | --- | --- |
+| C1 | Wi-Fi off then on once, no page open, `phone_net.py` running | logcat shows `Switching to new default network for:` (read from AOSP, never seen on a phone) at each, and `ip monitor` the Wi-Fi address removed and added | without the logcat line `S` cannot be placed: measurement 1's `S` clause unscored; without `ip monitor`, the old path's end is the driver's switch stamp, said |
+| C2 | the same, with the lab page open on the phone | a `change` row (and `offline`/`online` if Chrome sends them) within the window of each OS line | no `change` on the phone: the `change=redial` and `change=recycle` arms cannot act; measurement 3 and 1's `change` clause stop, said |
+| C3 | start the page server with the transport file passed from outside `client/`, hash `client/dev-transport.json` before and after | unchanged; the page's dial reaches 4434 | a rewritten file voids the cell (the 2026-12-21 repeat's tries 1 and 2) |
+| C4 | list the phone's tabs before the first round and after each | only the driver's own tab, opened and closed by it | a tab taken by URL, or a leftover, voids that round (try 2) |
+| C5 | one dial on Wi-Fi, then Wi-Fi off and one dial on mobile data | the server's path rows show two different `remote` labels | without it measurement 3's address clause cannot be scored: 3 stops |
+| C6 | `phone_net.py`'s clock rows at the start and the end | phone minus host within 2 s, spread under 0.1 s | server-side times (R, the address) are quoted with the offset's uncertainty; past 2 s the cell is void |
+| C7 | one warm-up round per cell on Wi-Fi, no switch, rows discarded | every frame arrives; the store is opened, so no arm meets a cold store | a failed warm-up stops the cell |
+| C8 | for measurement 4: the warm-up fill's duration on Wi-Fi, `W` | `W` ≥ 2 s, so a frame is in flight at a switch at `0.4 W` | if `W` < 2 s the fixture is too small for 4: 4 does not run, said |
+
+### The cells
+
+Two cells, one after the other on one evening; each arm of a cell differs from the others by its page query alone.
+
+| | the reading cell: measurements 1, 2, 3 | the fill cell: measurement 4 |
+| --- | --- | --- |
+| arms | `off` (no option); `change=redial`; `follow=failure`; `follow=always`; `change=recycle` | `off`; `change=redial` |
+| reader state | reading pace, one ask every 937 ms, `fill=64` (`usb_cine`); `a`, the switch's delay after the last ask, recorded per switch | a fill: every frame asked at once (the page's default), nothing paced |
+| switches | Wi-Fi off at 8 s, on at 20 s after the page is ready; 20 s settle between rounds | Wi-Fi off at `0.4 W` after the fill's first ask, on after the fill is done or 20 s; 20 s settle |
+| rounds | 10 per arm, 50 in all; round `r` runs the arms rotated by `r` (`handover.py`'s order), so each arm holds each position twice | 10 per arm, 20 in all, in ABBA order |
+| records | the page's frames (`askedAt`, `at`), `events` (`change`, `online`/`offline`, `dial`, `dial-ready`, `dial-failed`, `close`, `closed`, `fetch`) and `clock`; `phone_net.py`'s logcat, `ip monitor` and clock rows; the server's path rows; the driver's switch stamps; the battery temperature at each round's start | the same, and each frame's bytes if the rows carry them |
+
+Which arm reads which switch: measurement 1 reads Wi-Fi lost in `off`, `change=redial` and `follow=failure`; 2 reads
+Wi-Fi lost in `off` against `follow=always` (the viewer's re-dial path, `followTransportFile`, the one term §4 places
+between the viewer and the lab page); 3 reads Wi-Fi back in `off` against `change=recycle`. A run of the viewer page
+itself is added as a sixth arm only if the driver reads its frame waits as the lab page's; without it, 2's verdict is
+scoped to the transport-file fetch.
+
+### What voids a round
+
+A void round keeps its rows and is named; it is run again once at the end of its cell, in its arm. Three voids in one
+arm stop the cell.
+
+* not done in its budget (`fill × pace + 90 s`), or the page never ready (the 2026-12-21 repeat's tries);
+* started on a network other than Wi-Fi, or Wi-Fi not back before the next round;
+* a switch command that exited non-zero, or a switch the phone's log does not show (C1's line absent for that switch);
+* a tab not the driver's own (C4); the transport file changed (C3); a runner job on the host during the round;
+* for the change arms only: no `change` row within the switch's window (the option could not act; reported, not a loss);
+* the fill cell only: the fill done before the switch (no frame in flight).
+
+### Derived per switch (from the rows, on the phone's own clock unless marked)
+
+`t_end`: `ip monitor`'s removal of the Wi-Fi address (else the driver's stamp). `t_default`: logcat's switch line.
+`S = t_default − t_end`. `t_change`, `t_closed`: the first such rows after `t_end`. The dial: the first `dial` after
+`t_end` to its `dial-ready`. `R`: the new session's first RTT sample at the server (host clock; a duration needs no
+offset). The reader's longest wait: as `handover.py`'s summary takes it. The fill's silence (the fill cell): the longest gap
+between frames' arrivals spanning the switch.
+
+### Verdict rules
+
+Medians over an arm's non-void switches, with the min–max beside them; every prediction scored, misses included.
+
+1. *Predicted* (§6): "`transport.closed` within 0.1 s of the OS dropping Wi-Fi" — scored on `t_closed − t_end` in `off`;
+   "the dial 2.1–2.5 R" — the dial over `R`, per switch; "one dial per switch" — the count; "`S` ≥ 1.2 s".
+   *Refuted* (§6): "if `change` precedes `closed` by more than 0.3 s" — the median of `t_closed − t_change` in `off`
+   above 0.3 s; "or if a failed dial precedes the good one" — any `dial-failed` before the `dial-ready` of a switch in
+   `off`, counted. `change=redial`'s and `follow=failure`'s waits are reported against §4's band for dialling at once
+   ("between `S` + 0.3 s and the line above").
+2. *Predicted*: "the viewer waits `R` to `3R` longer than the lab page". *Refuted*: "if the medians differ by less than
+   one `R`" — `follow=always`'s median wait at Wi-Fi lost minus `off`'s, against the cell's median mobile `R`. A
+   difference above `3R` is a miss, reported. The `fetch` rows give `T` itself.
+3. *Predicted*: "the return's wait falls from 0.25–0.65 s to the pre-switch median". *Refuted*: "if the new session's
+   first server row carries the mobile address" (its `remote` label equal to the mobile session's) "or the wait does not
+   fall" — `change=recycle`'s median wait at Wi-Fi back not below `off`'s. Below `off`'s but above the cell's own
+   pre-switch band (min–max of the rounds' pre-switch medians) is a partial fall, reported as such.
+4. *Predicted*: "the fill's longest silence `S + D + 2.1R + X(F_partial)`, the partial frame's bytes received twice".
+   *Refuted*: "if the silence exceeds 3 s plus the dial while `S + D` stays under 3 s" — `S + D` taken per switch from
+   that round's `t_closed` (or the stall's `close`) and `S`. The bytes clause is scored only if the rows carry a frame's
+   bytes per session; otherwise it is said to be unscored.
+
+A losing option is re-checked once for losing to its implementation: its rows read for an option that did not fire (no
+`dial` after `change`) or fired late, before its loss is written.
+
+### Where the host saturates
+
+The lab host's path is capped at about 53 Mbit/s each way over UDP, outside the host
+(`claude/host-ceiling:docs/transport/evidence/host-ceiling.md`, measured from runners, not from the phone); the reading cell's pace asks well under 1 Mbit/s, so
+nothing there is near it. The fill cell's rate before the switch is recorded; if it passes 45 Mbit/s the host, not the radio,
+sets every `X` term and nothing about rate is claimed. Everything is a wait (latency); no throughput is quoted.
+
 ## Fixtures and limits
 
 Sources: RFC 9000, RFC 9002, RFC 9308 (rfc-editor.org text, fetched 2026-12-20); Chromium tag `159.0.8154.59`
@@ -279,3 +379,9 @@ measured test page did not, adding two or three round trips (and up to 5 seconds
 comes back while mobile data still works, the viewer could connect over Wi-Fi before letting go of mobile, which would remove the half-second wait we
 saw then. The first measurement listed in §6 tells apart the phone's switch, the browser's noticing and the reconnect,
 which is what decides whether any of this is worth building.
+
+How the next phone evening runs is now fixed in advance (§7), so the result cannot be bent to fit afterwards: two
+sittings of tries, the first switching Wi-Fi off and back on in each of fifty rounds while the test page reads at the viewer's pace under
+five settings in turn, the second while a whole series downloads. Before any of it, a few one-off checks confirm the
+phone and the tools behave as the theory assumes; if one fails, the part that depends on it is dropped and the reason
+written, rather than measured badly. Each of the four questions has a stated rule for what would prove §6 wrong.
