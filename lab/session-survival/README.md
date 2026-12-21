@@ -79,7 +79,8 @@ the downloader does.
 
 **Options, off unless asked** (lab keys, `client/transport/consumer.js` `LAB_KEYS`; the viewer passes neither):
 
-* `change=redial` — a `change` or `online` resumes the session at once instead of waiting for the stall;
+* `change=redial` — a `change` or `online` resumes the session at once instead of waiting for the stall, even
+  between asks with nothing owed (`offline` only watches);
   `change=recycle` — dials the replacement while the old session still delivers and swaps (make before break).
 * `follow=always` — reads the transport file before each re-dial, as the viewer does; `follow=failure` — re-dials
   with the pair in hand and reads the file only after a dial fails.
@@ -89,5 +90,6 @@ Any other value of `change=` or `follow=` is refused by name: the page throws an
 `run.mjs --change` hands the worker a `change` at the cut (headless Chromium fires none for DevTools' emulated
 connection); `--query` passes the options. Each row was seen once in the cut cell on one host, 2026-12-21: off,
 `change=redial`, `change=recycle`, `follow=always`, and `change=redial&follow=failure` behind a 7 s blackout, where the
-first re-dial failed and the file was read before the next. Rows: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS/headless/`.
+first re-dial failed and the file was read before the next. Rows: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS/headless/`; each
+seen again with the `close` row, 2026-12-21, same cell and host: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX/headless/`.
 They show the rows exist and are ordered; they time nothing (loopback, one host).
