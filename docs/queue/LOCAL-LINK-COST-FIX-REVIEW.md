@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 21:09 UTC
-heartbeat: 2026-12-21 21:09 UTC
+heartbeat: 2026-12-21 21:11 UTC
 by: kpQJUKyi
 outputs: (none yet)
 
@@ -50,6 +50,7 @@ No blocker. Every finding of the review is closed or rightly argued; m5 is one o
 
 ## Resume
 
+2026-12-21 21:11 UTC: 2026-12-21 21:11 UTC: findings pushed (no blocker; m5, n4, n5); next: ledger done
 2026-12-21 21:09 UTC: claimed. Next: the brief.
 
 ## Result
