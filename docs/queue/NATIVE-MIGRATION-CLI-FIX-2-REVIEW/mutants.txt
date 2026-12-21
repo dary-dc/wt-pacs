@@ -25,3 +25,10 @@ Y1 (B2 undone) on the shaped no-switch pace-937 run: change rows=7, moves=7, don
 W2 a change does not restart the silence: killed by run::tests::a_dark_path_changes_once_per_silence
 W4 an ask after an idle spell keeps the old quiet: killed by run::tests::a_pace_slower_than_the_silence_is_no_change
 W5 the silence fires with nothing owed: killed by run::tests::a_pace_slower_than_the_silence_is_no_change
+
+# Emulated: the fix's cellmut.py (run from a copy beside the first fix review's mut.py)
+X3 source moved before the dial (m2 undone) on reconnect-os-pace-b-late-35: killed | reconnect-os-pace-b-late-35: timeout twice=0 udp_rx=275366 conns=2 |   missed: has end done |   missed: lean |   missed: has end conns=3 | missed: reconnect-os-pace-b-late-35
+X7 udp_rx added on a failed dial too (m3) on reconnect-os-pace-b-late-35: killed | reconnect-os-pace-b-late-35: done twice=0 udp_rx=17733444 conns=3 |   missed: lean | missed: reconnect-os-pace-b-late-35
+X5 send error is never a change on migrate-stall-pace: killed | migrate-stall-pace: done twice=0 udp_rx=17182145 conns=1 |   missed: has change send_error src=10.1.0.2->10.2.0.2 | missed: migrate-stall-pace
+X9 none binds the route's source on none-os-pace: killed | none-os-pace: timeout twice=0 udp_rx=275794 conns=1 |   missed: has end done |   missed: lean |   missed: has dial bound=0.0.0.0 | missed: none-os-pace
+Z1 migrate writes its move without rebinding on migrate-os-pace: killed | migrate-os-pace: timeout twice=0 udp_rx=275669 conns=1 |   missed: has end done |   missed: lean | missed: migrate-os-pace
