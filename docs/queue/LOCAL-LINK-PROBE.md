@@ -10,8 +10,8 @@ Decided by the brief: extend `lab/devices/app-shell-probe/` on `claude/app-shell
 measures LOCAL-LINK-COST's §5 predictions (`claude/local-link-cost` at `dab24ea08`, after its fix) for every Android link;
 the run is the phone session's; nothing timed is claimed from the desktop dry run.
 1. A new page `links.html` (button "Local links, timed"), separate from the three isolation loads, so their rows keep
-   their meaning. One ask protocol for every link: the page sends a text ask "<frames> <frameBytes> <messageBytes>
-   <busyMs>", the app answers with binary; the existing echoes answer only ArrayBuffers and are unchanged.
+   their meaning. One ask protocol for every link: the page sends a text ask "<link> <frames> <frameBytes>
+   <messageBytes> <busyMs>" (the link added 2026-12-21 by LOCAL-LINK-PROBE-FIX, as the code has it), the app answers with binary; the existing echoes answer only ArrayBuffers and are unchanged.
 2. Links: loopback WebSocket (64 KiB messages, as the relay), the app's scheme (`/frame/<bytes>`, one response a frame;
    `/held/` for S1t), the reply proxy idle and with the UI thread busy 10 ms before each frame, the message port, and
    the shared-buffer message where `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is offered (needs androidx.webkit 1.19.0-alpha04).
@@ -35,6 +35,31 @@ under the fast end: the band's terms too slow, reported. WebSocket: frame 6.54 m
 frame 2.78 ms, fill 246 ms; reply proxy idle: frame 0.87 ms, fill 74 ms; busy: frame up to 10.87 ms; port and
 shared buffer: no band, reported only. S1t: 64 KiB seen before the 2 s pause, the rest only at the end; all 100 KiB
 before the end refutes. p90 and the clock-sync bracket reported beside every median.
+
+## Protocol restated (2026-12-21 22:40 UTC, LOCAL-LINK-PROBE-FIX, before any run)
+
+Replaces §Protocol's fill thresholds and verdict rule; everything else in §Protocol holds. Why: §3's fill bands are for
+16 frames of 2 125 000 B (`links(FILL, FILL_FRAMES=16, end)`), and the per-frame terms (a request a frame for the scheme,
+3 hops a frame) scale with the frame count; the probe asks 130 frames of 262 144 B (LOCAL-LINK-PROBE-REVIEW B1). The fill
+stays 130 frames (the paced frames' size, so a fill is the same frames asked at once).
+
+Bands (theory, the study's own script at `dab24ea08`, `docs/native/evidence/local_link_cost.py`, run 2026-12-21:
+`links(262144, 1, end)` for a frame, `links(130*262144, 130, end)` for a fill; "reply proxy" is its Android message channel):
+
+| link | frame, fast-slow ms | fill (34 078 720 B, 130 frames), fast-slow ms | was (16 frames, 34 000 000 B) |
+| --- | --- | --- | --- |
+| WebSocket | 1.17-6.54 | 27.3-224.1 | 23.8-189.5 |
+| scheme | 0.30-2.78 | 38.5-360.8 | 27.1-246.3 |
+| reply proxy idle | 0.08-0.87 | 10.3-113.7 | 5.7-73.6 |
+| reply proxy busy | up to 10.87 (unchanged) | none | none |
+| port, shared buffer | none: reported only | none | none |
+
+Rule. Fill: the median fill over the slow end refutes; under the fast end, the band's terms are too slow, reported (fills
+are on the page's clock alone). Frame (all but the scheme's run through the clock mapping, whose midpoint errs by up to
+half the bracket, one sign for a whole visit; LOCAL-LINK-PROBE-REVIEW m3): with `b` the link's median clock bracket
+(`summary.clockBracketMedianMs`), refuted only when the median frame less `b/2` is over the slow end; under the fast end
+only when the median plus `b/2` is under it; within `b/2` of either end, undecided, reported with `b`. The scheme's frame
+is on the page's clock: `b` = 0. p90 reported beside every median, as before.
 
 ## Resume
 
