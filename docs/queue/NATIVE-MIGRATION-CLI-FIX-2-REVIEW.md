@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 18:24 UTC
-heartbeat: 2026-12-21 18:34 UTC
+heartbeat: 2026-12-21 18:40 UTC
 by: kVE6ok2Q
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ rows and scripts beside it. Checked by: each claim labelled measured/read/theory
 
 ## Resume
 
+2026-12-21 18:40 UTC: cells.sh: 11 cells as expected; shaped no-switch (4 Mbit/s x3, 1 Mbit/s x1): 0 change rows; rows in NATIVE-MIGRATION-CLI-FIX-2-REVIEW/rows. Next: emulated mutants (cellmut.py, Y1 on the shaped run), W2/W4/W5 named, findings.
 2026-12-21 18:34 UTC: 18:55 UTC: loopback mutants in NATIVE-MIGRATION-CLI-FIX-2-REVIEW/mutants.txt (W1 W3 W6 W7 survive). Next: cargo build, cells.sh 11 cells into rows/, noswitch.sh shaped, cellmut.py X3/X7/X5/X9/Z1, findings.
 2026-12-21 18:27 UTC: 18:40 UTC: on claude/native-migration-cli 3687932f5; diff read, cargo test 16 pass. Next: mutants (review's mut.py + own), noswitch.sh, cells.sh 11 cells, comment budget, findings.
 2026-12-21 18:24 UTC: claimed. Next: the brief.
