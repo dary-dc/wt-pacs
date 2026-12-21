@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:49 UTC
-heartbeat: 2026-12-21 14:50 UTC
+heartbeat: 2026-12-21 14:55 UTC
 by: E64Q73W3
-outputs: (none yet)
+outputs: findings in docs/queue/APP-SHELL-PROBE-REVIEW.md (claude/work-ledger 8643981aa); PR 584 reviewed, not merged
 
 ## Plan
 
@@ -76,3 +76,15 @@ No product code or server change; names and comment budget pass (`comment_budget
 2026-12-21 14:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 584 (`claude/app-shell-probe` 5b1e7a76b): one blocker, three should-fix, seven minor (§Findings above). Not merged.
+Reproduced in this cloud container (measured, 2026-12-21; 4 cores, JDK 21, Gradle 8.14.3, SDK 36/35.0.0): the README's build fails on Maven Central's 429 as it says; with its mirror script the APK builds (47 s, 1,300,768 bytes), 3 unit tests pass, the desktop smoke passes in HeadlessChrome 158 (both pages isolated, every size exact; Python-echo rates, not a measurement). No phone run.
+B1: the app cannot run three of the theory's pre-registered checks: I3 (isolation without the allowlist), W2 (no cleartext permission), S1 (a streamed app response).
+M1: it probes a message port, not the `JavaScriptReplyProxy` call M1 names. M2: the port path copies each message once more on the page side than the WebSocket path. M3: a peer leaving without a close frame throws an uncaught exception on the echo thread (shown on the JVM), which on Android ends the app (theory).
+APP-SHELL-PROBE-FIX and its review appended (the review fix loop); the fix row updates `docs/lines/native.md`.
+
+In plain words: the app builds and its test page works, but as it stands the phone run could not tell whether Android's
+isolation setting is what turns isolation on, whether the loopback socket works without the cleartext permission, or
+whether the app can stream to the page; those are three of the checks the theory set in advance. Two smaller things would
+skew or lose results: the message-port numbers carry one extra copy, and an interrupted run can crash the app before it
+saves. The fix row adds those loads and repairs, then a second review checks it before the owner's phone run.
