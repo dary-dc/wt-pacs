@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 15:11 UTC
-heartbeat: 2026-12-21 15:11 UTC
+heartbeat: 2026-12-21 15:12 UTC
 by: 1tyhJSUh
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: each finding cites source text or file:line at a tag. If a blocker: 
 
 ## Resume
 
+2026-12-21 15:12 UTC: 15:13 UTC: sources fetched (RFC 9000/9002, quinn-proto 0.11.18/0.11.19 crates, hashes match). Next: check quotes, code lines, derivations of migration-mechanics.md §5 at ced06ed09.
 2026-12-21 15:11 UTC: claimed. Next: the brief.
 
 ## Result
