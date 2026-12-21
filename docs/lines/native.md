@@ -35,7 +35,8 @@ only where it beats the browser on a measurement.
 * **Which ways keep a reader's frames coming across a network change** (2026-12-21): a survey beyond the design's A–D on
   `claude/migrating-client-design`, and whether the goal is the reader's wait rather than migration:
   [`../native/evidence/candidate-discovery.md`](../native/evidence/candidate-discovery.md), `claude/candidate-discovery`,
-  draft into `claude/release-v0`; its blind review is owed.
+  draft PR 596 into `claude/release-v0`; blind-reviewed and corrected 2026-12-21 (a ninth family, I, a device tunnel
+  that roams; the window's depth per round); a review of the correction is owed.
 
 ## PRs
 
