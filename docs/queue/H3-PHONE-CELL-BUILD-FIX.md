@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-21 17:40 UTC: 2026-12-21 17:40 UTC: B2 and m1 closed (02bbd7fbc): void 'not in these logs', 9 reader tests, 12 mutants killed; next: docs (h3-fetch.md read-as-written + quiche cite n2, README m2, fetch_dry.sh usage n1), fetch_dry.sh re-run, host check if HOST-LOCK free
 2026-12-21 17:40 UTC: 2026-12-21 17:39 UTC: B1 closed (eccfa968e): bounded Range, Content-Range checked, 3 tests, 4 mutants killed; next: B2 (void when an answered GET is not in the access log) and m1's tests in handover.py/handover_test.py, then docs m2 n1 n2, fetch_dry.sh, host check if HOST-LOCK free
 2026-12-21 17:38 UTC: claimed. Next: the brief.
 
