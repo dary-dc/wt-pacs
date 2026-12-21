@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:30 UTC
-heartbeat: 2026-12-21 16:32 UTC
+heartbeat: 2026-12-21 16:40 UTC
 by: hWCnawLr
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Decided by the brief: blind review of `claude/native-migration-cli` at 869064c20
 
 ## Resume
 
+2026-12-21 16:40 UTC: 17:00 mutants X1-X9: 7 survive loopback (scratchpad); emulated rerun of 11 cells running into scratchpad emu/; next: emulator mutants X3 X5 X7, findings file
 2026-12-21 16:32 UTC: 16:45 reading 869064c20 done (13 tests pass); my mutants X1-X9 running (scratchpad mut.py); next: emulate.sh rerun, budget, findings file
 2026-12-21 16:30 UTC: claimed. Next: the brief.
 
