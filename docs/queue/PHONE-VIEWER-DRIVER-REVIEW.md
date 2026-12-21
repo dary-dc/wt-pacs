@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 19:03 UTC
-heartbeat: 2026-12-21 19:03 UTC
+heartbeat: 2026-12-21 19:05 UTC
 by: 7AEy9z4Z
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Decided by the brief: a blind review of PR 591 (`claude/phone-viewer-driver` at 
 
 ## Resume
 
+2026-12-21 19:05 UTC: 19:30 UTC: diff read whole at bd9fcda2c; candidate findings noted (no --series on an EVERY_SERIES host opens the list; dry run used dev-server not a deploy image; budget counts the view session only). Next: build OpenJPH and the servers, redo lab/phone/viewer_cells_dry.sh, then a --series-dir variant, then mutants.
 2026-12-21 19:03 UTC: claimed. Next: the brief.
 
 ## Result
