@@ -20,6 +20,7 @@ Decided by the brief: a blind review of `docs/paths-inventory.md` (PR 595, `clau
 
 ## Resume
 
+2026-12-21 20:23 UTC: plan pushed; next: own sweep of client/server/deploy/common at aa8e4958e, then re-read each row of docs/paths-inventory.md (git show origin/claude/paths-inventory:docs/paths-inventory.md)
 2026-12-21 20:23 UTC: claimed. Next: the brief.
 
 ## Result
