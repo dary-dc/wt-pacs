@@ -139,6 +139,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   blackhole detector, on by default, closes S's connection about 7-11 s into a cut (an ack-eliciting frame unanswered) or
   22-27 s (only the keep-alive PING), `QUIC_TOO_MANY_RTOS` (**derived**, srtt 115-212 ms); the same arithmetic gives W's
   measured 6.55 s at loopback. Cell O's host time is about 2 h 35 min, not 2 h; its instruments are on `claude/host-outage-long`.
+* **The phone's cells with S, built** (2026-12-21, H3-PHONE-CELL-BUILD, `claude/h3-phone-cell` from `claude/migration-official`
+  with `claude/h3-outage` merged): the fetch arm `?arm=fetch`, `h3.sh phone`, `handover.py fetch-summary`; dry run against nginx
+  1.29.8 behind the relay ([`../transport/evidence/h3-fetch.md`](../transport/evidence/h3-fetch.md) §The phone's cells with S: the
+  tools and their dry run). Found: nginx refused every rebound path for want of a client connection ID, so nothing moved
+  (**measured** on loopback; Chromium issuing none is **theory**, from source). Owed: the review (H3-PHONE-CELL-BUILD-REVIEW),
+  `h3.sh phone`'s own check on the lab host (its hold), the sitting.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
@@ -269,6 +275,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 | #491, #492 | the dial before the metadata; the viewer's code fetched from the list | merged into `claude/release-2026-12-07` (PR 494, waiting for the owner's merge); their own PRs still open (T10) |
 
 ## Owed runs
+
+* The phone's migration and H1-H3 cells with S (the sitting; tools on `claude/h3-phone-cell`), and `h3.sh phone`'s check on the
+  lab host.
 
 * The real-link round: `claude/device-round-mobile:lab/devices/release_round.sh mobile HOST` (cells D, T, J; dry run only so
   far); the host exists, the round is the cellular sitting's (the owner's phone on its SIM).

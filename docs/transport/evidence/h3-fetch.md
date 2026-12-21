@@ -198,7 +198,7 @@ Sa checks, nginx's access log closes the aborted `bytes=0-34277350` request afte
 (median), against 7.5 MB the page had read when it aborted: 5.9 MB (4.8-6.5) logged past the page's read point, about 1.1 s
 at the fill's rate (**measured** from the log and the rows; **theory**: nginx counts what it handed to its QUIC stream, so
 that is what was queued or in flight when the stream was reset, not what crossed the path; Chromium's 6 MiB of credit, §An
-ask during a fill in [`../WIRE.md`](../WIRE.md), is the same size).
+ask during a fill in [`../../WIRE.md`](../../WIRE.md), is the same size).
 
 **C4, by the rule** (16 rounds a run; X ÷ base − 1, its 95 % interval; the floor is 2 %, **not** C3's fill A/A the protocol
 names, which was void: a floor possibly too narrow, said here):
@@ -610,3 +610,45 @@ switched on by default, that gives the connection up after about seven unanswere
 a drop on our host's path, or 22 to 27 seconds if the browser had nothing outstanding when the line went quiet. The same arithmetic
 gives the 6.5 seconds we measured for our own session's give-up, which was unexplained. Nothing has run, so no result changes; the
 test's written expectations are corrected, and the host time is about 2 h 35 min, not 2 h.
+
+## The phone's cells with S: the tools and their dry run (2026-12-21)
+
+*Built* for §The rule for the phone's cells with S, which is unchanged: the fetch arm
+([`fetch.js`](../../../lab/session-survival/fetch.js), its retry in [`fetch-range.js`](../../../lab/session-survival/fetch-range.js));
+`h3.sh phone <seconds> <workers> <series>` (S as §What ran with `worker_processes` 1 or 2, `error_log` at `info`, each GET's client
+address and port in the access log, both logs' addresses replaced by `remote-N` on the host before either is written); and
+`handover.py fetch-summary`, an outcome a switch as the rule defines it, beside the count of new paths nginx refused. Read as
+written where the rule is silent: the Alt-Svc GET is left out of the round count (it is TCP by design on a first visit), and a
+switch with a GET over `h2` reads `fell back` before `died`.
+
+**Dry run** (*measured*, the tools' check, not the question's answer): one cloud container; nginx 1.29.8 from nginx.org's Ubuntu
+`noble` package (`--with-http_v3_module`; S's version, not the product's image) with `h3.sh phone`'s configuration; headless
+Chromium 158.0.8127.88 (Playwright), QUIC forced to the relay and its certificate trusted by SPKI; `link_impair.py` at 5 Mbit/s
+on UDP and TCP, its `rebind` standing for a move and its `cut` for a death; a synthetic series of 40 random 100 KiB frames, one GET
+every 250 ms or the fill as one GET; 2 rounds a case; [`fetch_dry.sh`](../../../lab/session-survival/fetch_dry.sh), rows in
+[`../../../lab/session-survival/rows/fetch-dry-2026-12-21/`](../../../lab/session-survival/rows/fetch-dry-2026-12-21/). Every
+frame matched its SHA-256; the page saw no failed frame.
+
+| case | outcomes, round 1; round 2 | nginx's error log in the switch's span |
+| --- | --- | --- |
+| two rebinds, 3 s and 6 s, one worker | `died` `kept`; `died` `died` | "quic no available client ids for new path" 79, 24; 42, 24 times; no "migrated" line |
+| a cut at 3 s | `died`; `died` | a new connection at a new port; 3; 4 refusals |
+| the fill, one rebind at 2 s | `died`; `died`, the body errored and was asked again from its first byte not read | 51; 207 refusals |
+| two rebinds, QUIC not forced (Alt-Svc alone) | `void`, `void`: "a GET before the first switch over h2" | — |
+| two rebinds, two workers | `died` `kept`; `died` `died` | 13, 4; 0, 16 refusals |
+
+So the reader tells `died`, `kept` and `void` apart from nginx's own lines, and the round-count rule refuses a round on TCP
+(Chromium did not take Alt-Svc's `h3` for a certificate trusted by SPKI alone: *theory*, not read). `moved` was never reached
+on this host, so it is checked by the reader's crafted logs alone.
+
+**Found on the way** (*measured* here; the mechanism *from source*): nginx did not move a Chromium connection once. A new path
+needs a client connection ID nginx has not used — `/* new path requires new client id */` then, with none, "quic no available
+client ids for new path" (`ngx_event_quic_migration.c`, 1.29.8) — and Chromium's client does not seem to issue one:
+`quic_session_pool.cc` builds the connection with the server's ID alone, and quiche starts the default path with
+`/*client_connection_id=*/EmptyQuicConnectionId()` (`quic_connection.cc`); whether anything later sets one is not read.
+*Theory*: if Chrome on Android behaves so, S reads `died` at every switch on the phone, not `moved`, whatever its worker count;
+the rule's H1, H2 and H3 prediction ("`moved` at most switches with one worker") would be refuted, and the two-worker control
+has no moves to lose. The rule is not edited here; the sitting's rows decide.
+
+**Not run here**: the phone (Chrome on Android, its networks, `handover.py run`'s adb half with `--arms fetch`), and `h3.sh
+phone` on the lab host (its own check; it needs the host's hold).
