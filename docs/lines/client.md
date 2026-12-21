@@ -14,8 +14,8 @@ on lossy wireless; bit-exact; fill and latency both count.
   wait to mobile data median 1 699 ms (12-10: 1 697), back to Wi-Fi 447 ms (12-10: 459). Three harness faults met and
   written there for every phone driver: `dev-server.py` without `--transport` rewrites `client/dev-transport.json`; a
   driver picking its tab by URL takes a frozen tab a failed try left; Chrome 159's first evaluate can find no context. The
-  network-change arms are ready to run from their reviewed branches (§Open 0; D/E and P in `native.md`); 3 waits on
-  SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1.
+  network-change arms' state, and the gaps found reading the tools against their protocols, are in §Open 0 (D/E and P in
+  `native.md`).
 * 2026-12-11 (KEEP-ARRIVALS-BUILD-REVIEW, `docs/queue/KEEP-ARRIVALS-BUILD-REVIEW.md`, code at `claude/keep-arrivals-build` `c71759784`, PR 518): reviewed blind, no blocker: the sessions hand an unowed frame to the fill's callback and `keepLate` keeps it only when the want names it; tests and the contract clause fail on their mutants, the reading's summaries reproduce byte for byte, the gate passes but the decoders' rebuild (no Docker daemon). M1: the timing rule's WORSE on LOSS window was overridden and the Result's reason ("never runs there") is wrong, though the rows show the slow mode with the path idle; m1 `keepLate`'s keep-part branch untested; m2 the lab's telemetry counts unowed frames as delivered; m3 `ask-order-during-fill.md` not corrected. Not merged: the brief names no merge.
 * 2026-12-10 (KEEP-WHAT-ARRIVES-FIX-REVIEW, `docs/queue/KEEP-WHAT-ARRIVES-FIX-REVIEW.md`, code at `claude/release-v0` `62a084283`): the fix reviewed blind, no blocker: B1, m1 and n1-n4 closed, the review's probe and mutant reproduced; m2, minor: §1's fill-mode bullet and keep-part row still say "dropped" without a correction line under them. The fix loop ends.
 * 2026-12-10 (KEEP-WHAT-ARRIVES-FIX, `docs/queue/KEEP-WHAT-ARRIVES.md`): corrected in place by the review, the old text kept: a late frame is dropped only if it lands before its re-request, after that it is used and the re-request's copy is dropped; keeping strays saves a crossing only inside that window (not measured); the cited test pins arrival, not the drop; 36 to 42 jumps, not 35.
@@ -178,14 +178,22 @@ the ultrasound decode and draw paths (W, A, C, D) included, are [`codecs.md`](co
 
 0. **The phone's network-change arms** (2026-12-21; run locally on the owner's phone, data only; each from its branch at the
    reviewed commit, by its written protocol, the review's minors read first; a gap is reported to the coordinating
-   session, not patched; rows under `docs/phone-rows/raw/<date>/`, no host names, addresses or serials):
+   session, not patched; rows under `docs/phone-rows/raw/<date>/`, no host names, addresses or serials). Each arm's tools
+   were read against its protocol on 2026-12-21 23:52 UTC (*source*; nothing run); two rows said "ready" and are not:
 
-   | arm | protocol | tools (branch, commit, PR) | state 2026-12-21 22:30 UTC |
+   | arm | protocol | tools (branch, commit, PR) | state 2026-12-21 23:52 UTC |
    | --- | --- | --- | --- |
-   | C, HTTP/3 fetch | `claude/h3-outage:docs/transport/evidence/h3-fetch.md` §The rule for the phone's cells with S | `claude/h3-phone-cell` `8e88798cf` (PR 586; reviewed at `5ef59f0dc`, then one line-doc commit) | ready |
-   | 1, 2, 4 (B is 1's `change=redial`) | `claude/network-change-theory:docs/transport/evidence/network-change.md` §7 at `363ae8df5` (PR 576) | `claude/phone-split-driver` `7b7241f17` (PR 590): `lab/session-survival/switches.py` with `lab/devices/phone_net.py` | ready |
-   | 3 | the same §7 | the same | **not before** SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1 is closed ("fix before any round": the anchors at Wi-Fi back); no fix row yet |
-   | viewer cells on both hosts (T/D/J-style; where each host saturates) | the driver's README | `claude/phone-viewer-driver` `a684cfa5a` (PR 591): `lab/phone/viewer_cells.py` | ready |
+   | viewer cells on both hosts (T/D/J-style; where each host saturates) | the driver's README | `claude/phone-viewer-driver` `a684cfa5a` (PR 591): `lab/phone/viewer_cells.py` | ready; cellular, Wi-Fi off |
+   | C, HTTP/3 fetch | `claude/h3-outage:docs/transport/evidence/h3-fetch.md` §The rule for the phone's cells with S | `claude/h3-phone-cell` `8e88798cf` (PR 586; reviewed at `5ef59f0dc`, then one line-doc commit) | tools ready; **the owner's decision first** (H3-PHONE-CELL-BUILD-REVIEW M1): stock nginx refuses Chromium's move (*source*), so S is expected to read `died` at every switch; run it as written, or not |
+   | 1, 2, 3, 4 (B is 1's `change=redial`) | `claude/network-change-theory:docs/transport/evidence/network-change.md` §7 at `059adb62b` (PR 576; its review, no blocker, closes 3's M1) | `claude/phone-split-driver` `c31d7bc7e` (PR 590; reviewed, no blocker): `lab/session-survival/switches.py` with `lab/devices/phone_net.py` | **not ready**, the three gaps below |
+
+   **Gaps for 1 to 4**, §7's own conditions, for the coordinating session:
+   (a) §7 times each switch from the page's ready, with an offset a round, "or the reading cell does not run";
+   `switches.py` at `c31d7bc7e` times from finding the tab (`one_round`, `opened`) with one `--switch` list for every round.
+   (b) §7 wants an advocate for each of `change=redial`, `change=recycle` and `follow=failure` before any round; no row or
+   status file of one was found on this branch. This holds the fill cell (4) too, whose second arm is `change=redial`.
+   (c) SPLIT-RUN-PROTOCOL-FIX-2-REVIEW m1: the page's build is unnamed, and PR 590's branch lacks PR 583's re-dial budget
+   fix `56f32614f`, so `R` could lose to its build.
 
    What cost tries on 2026-12-21 (`docs/queue/PHONE-NETWORK-2026-12-21.md`): `dev-server.py` without `--transport` rewrites
    `client/dev-transport.json`; a driver that picks its tab by URL takes a frozen tab a failed try left; Chrome 159's first

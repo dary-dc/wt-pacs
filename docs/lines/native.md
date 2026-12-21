@@ -23,12 +23,17 @@ bit-exact; mobile on lossy wireless.
 
 ## Open (ordered)
 
-0. **The phone's network-change arms D, E, P** (2026-12-21, beside the client's: `client.md` §Open 0, its notes apply):
-   D native reconnect and E native migrate by `claude/native-migration-theory:docs/native/evidence/native-migration.md`
-   §5.3, tools `claude/native-migration-cli` `3687932f5` (PR 585, `lab/switch-client/`), ready on the lab host, the
-   second host only with `--raw-quic` through its deploy flow; P by `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md`
-   §9.4, tools `claude/app-shell-probe` reviewed at `a5d2568b9` (PR 584), the branch since moved to `737ec1e88`: which
-   commit P runs from is the coordinating session's to say.
+0. **The phone's network-change arms D, E, P** (2026-12-21, beside the client's: `client.md` §Open 0, its notes apply; the
+   tools read against their protocols 2026-12-21 23:52 UTC, *source*, nothing run):
+   * **P: ready**, from `claude/app-shell-probe` at its reviewed `a5d2568b9` (PR 584; the coordinating session's answer,
+     `coordination.md` §Resume 22:45), by `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md` §9.4.
+     Its README maps no load to I2, and M2 is not probed: those two checks stay unanswered.
+   * **D native reconnect, E native migrate: not ready.** `claude/native-migration-theory:docs/native/evidence/native-migration.md`
+     §5.3 needs a phone harness (four conditions in seeded blocks of four, 192 Wi-Fi cycles, `mobile_data_always_on` set and
+     checked, the fill's switch sent at the middle frame's first byte) and D1 and E bound by `android_setsocknetwork`.
+     `claude/native-migration-cli` `3687932f5` (PR 585) has the client and its loopback cells only: nothing under `lab/`
+     there sets the setting, sends a Wi-Fi command or binds to a network. The second host also needs `--raw-quic`, through
+     its deploy flow.
 1. Fix the image build (copy the manifest, or exclude the member from the image's workspace).
 2. `docs/native/README.md` §7's open decisions: shape, cache policy, intended use, distribution.
 3. M4 on a phone.
