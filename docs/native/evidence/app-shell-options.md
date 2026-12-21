@@ -47,8 +47,9 @@ the relay is the project's own QUIC code in the same process with no FFI, it doc
 page's code runs unchanged on the client's existing `"ws"` transport (§3), the shell answering its metadata and
 transport-file fetches (R).
 **What decides it:** whether each phone's WebView reports `crossOriginIsolated` inside the shell, and whether the page
-may open `ws://127.0.0.1`. If the first fails, the clock leaves `Atomics.wait` (§2); if the second fails, the
-intercepted scheme becomes the carrier and the client gains one file (§3). Nothing found rules out any option on phones
+may open `ws://127.0.0.1`. If the first fails, the client's start-up guard is relaxed, one line (corrected 2026-12-21:
+the product's cine already runs on a timer, §9.1); if the second fails, the
+intercepted scheme becomes the carrier and the client gains one file (§3). Both read in the engines' source: §9. Nothing found rules out any option on phones
 but Electron.
 
 ## 1. The shells and their platforms
@@ -95,7 +96,8 @@ not the product's), and the guard in `configOf` (`client/transport/consumer.js`)
 none (`raf`, a timer, a `MessageChannel` loop); which is best had **no verdict** in the one run made
 ([`../../client/evidence/frame-clock-in-a-worker.md`](../../client/evidence/frame-clock-in-a-worker.md)). So the
 product can run without isolation by choosing another clock source and relaxing the guard: a small code change whose
-cost to cine is unmeasured.
+cost to cine is unmeasured. *Corrected 2026-12-21 (§9.1): the product's cine already uses the `timeout` source; only the
+guard needs isolation, and no source changes.*
 
 ## 3. How native code hands frames to the page
 
@@ -105,7 +107,7 @@ cost to cine is unmeasured.
 gated kinds; the current state for WebSockets, from Chrome's feature status (S26, updated 2026-03-24): "WebSockets
 connections to local address will now start triggering permission prompts", status "Proposed", milestone 147 for
 desktop and Android, none for WebView; whether it shipped in 147 and
-whether WebView gates it: **not found**; a page from the app's own scheme: classification **not found**; `ws://` loopback from a secure page in WKWebView: **not found** |
+whether WebView gates it: **not found**; a page from the app's own scheme: classification **not found**; `ws://` loopback from a secure page in WKWebView: **not found** (2026-12-21, §9.2: WebView does not gate it; WKWebView blocks it from an `https` page, not from the app's scheme, both read in source) |
 | **intercepted scheme** | a new carrier beside `ws-session.ts` reading a streamed `fetch` body; asks as requests | relay → the engine's loader → the page | **not found** | no port; only this WebView sees the scheme. WKWebView streams in pieces ("Sends some or all of the resource data", S13) but only for schemes it does not handle (S13); Electron "should set `stream: true`" (S2); Android's `shouldInterceptRequest` not read |
 | **message port or bridge** | a new carrier | a copy per message at least (theory) | **not found**; Tauri's events are "not designed for low latency or high throughput" (S6), its Channels for "streaming operations" (S6) | Android: `ArrayBuffer` messages with an origin allowlist (S12); iOS: page to native only (S14), native to page in binary **not found** |
 
@@ -175,6 +177,234 @@ WebView (the scheme carrier is next) or if isolation is absent and the owner wil
 page's own WebSocket on the same phone, interleaved (`CLAUDE.md` §Measurement); the relay loses if it is slower beyond
 the noise. Fixtures and limits: one device per platform, the owner's (a device only, engines.md **D**).
 
+## 9. 2026-12-21: the two unknowns, read in the engines' source
+
+*Written 2026-12-21 by one session, before the probe is built or run; nothing here is measured. Official pages fetched
+2026-12-21 with `curl` (Apple's through their documentation JSON), quoted verbatim in §Sources S27–S35. Engine source read
+at two tags: **Chromium `153.0.8010.0`** (the first branch point where the allowlist ships, below; files cited as
+`C:path:line`) and **WebKit `WebKit-7625.2.8.18.3`** (commit `4d967f4ca`, 2026-10-19, the newest WebKit tag on 2026-12-21;
+which iOS release carries it: **not found**; files cited as `W:path:line`). A claim read in source is **derived**: it holds
+at that tag, and what a shipping device does is the probe's to show. The repository read at `5e7b8c6dd`.
+Corrected in place 2026-12-21 after a blind review by a second session, by a third that wrote neither: WKWebView's
+`SharedArrayBuffer` on an app-scheme page (§9.1, §9.3, i1, i1b), the decoders' threads, the allowlist's flag, and the
+labels of I1, I3 and I4; each correction marked where it falls, every line it adds re-read at the same tags.
+Corrected again 2026-12-21 after that fix's blind review, by a fourth session that wrote none of them: an app-scheme
+page's shared memory through `WebAssembly.Memory` (§9.1, §9.2, §9.3, i1, the new i1c, §9.4), emscripten's thread check
+read at the client's pinned `3.1.74`, the swap's process-pool condition, one line number; marked *corrected again*.*
+
+### 9.1 Isolation, so `SharedArrayBuffer`
+
+**Android WebView (derived from source, at `153.0.8010.0`).**
+
+* The API is `Profile#setCrossOriginIsolatedAllowlist`, androidx.webkit 1.18.0 (S10, S11). The WebView must report
+  `CROSS_ORIGIN_ISOLATED_ALLOWLIST` (S25): Chromium lists it as a supported feature only behind the debug-only `:dev`
+  suffix at the 152 branch point and without it from 153 (`C:android_webview/support_library/java/src/org/chromium/support_lib_glue/SupportLibWebViewChromiumFactory.java`
+  line 150 at `152.0.7977.0`, line 176 at `153.0.8010.0`; "Features suffixed with DEV will only be visible on debug
+  devices", `Features.java:17` on `main`). Chrome 153 reached stable 2026-09-08 (S27). **So the WebView must be 153 or
+  later** (derived; a 152 point release carrying it: not checked). *Corrected 2026-12-21:* at 153 it is **behind a flag
+  on by default**: line 176 is in `sWebViewSupportedFeaturesWithCachedFlagConditions`, reported only while the cached
+  flag `WEBVIEW_CROSS_ORIGIN_ALLOWLIST_API` is on (`SupportLibWebViewChromiumFactory.java:172-177, 777-781`), and
+  `kWebViewCrossOriginAllowlistApi` is `FEATURE_ENABLED_BY_DEFAULT` (`C:android_webview/common/aw_features.cc:100`), so it
+  can be switched off remotely (derived).
+* The page needs a `Document-Isolation-Policy` of `isolate-and-require-corp` or `isolate-and-credentialless`; COOP and
+  COEP alone give no isolation key ("TODO(crbug.com/342365083): Use a CrossOriginIsolationKey when the navigation has
+  COOP and COEP", `C:content/browser/renderer_host/navigation_request.cc:12051`). *Corrected 2026-12-21:* that TODO is
+  about the DIP key only; COOP+COEP has its own path, `ComputeWebExposedIsolationInfo` (`navigation_request.cc:12127-12149`),
+  read through the process's level (`C:content/browser/renderer_host/render_frame_host_impl.cc:3546` at the same tag).
+  That it gives no isolation in WebView rests on WebView's having no SiteInstance switching (the comment at
+  `render_frame_host_impl.cc:3569`): **theory**. The header is dropped unless the URL is
+  potentially trustworthy (`navigation_request.cc:13109`), and it is honoured without full site isolation because
+  `kDocumentIsolationPolicyWithoutSiteIsolation` is on by default (`C:content/common/features.cc:198`,
+  `navigation_request.cc:13086`). A page from `WebViewAssetLoader`'s `https://appassets.androidplatform.net` is https, so
+  trustworthy (derived).
+* The allowlist turns that key from "logical" into "concrete" isolation: `OriginSupportsConcreteCrossOriginIsolation`
+  (`navigation_request.cc:12084`) is answered by the allowlist's matcher in WebView
+  (`C:android_webview/browser/aw_content_browser_client.cc:1490`, `aw_browser_context.cc:978`); concrete "gives access to
+  cross-origin isolated APIs", logical "applies web-visible restrictions but does not give access"
+  (`C:content/public/browser/content_browser_client.h:3353`). That the frame is then isolated is **derived**
+  (*corrected 2026-12-21*, was theory): `RenderFrameHostImpl::GetWebExposedIsolationLevel`
+  (`render_frame_host_impl.cc:3569-3580`) reads, "On Android WebView where SiteInstance switching is not possible, DIP
+  information is stored in the PolicyContainer", and raises the level to `kIsolated` for a `kConcrete` override only;
+  a logical one leaves it not isolated. The probe's checks I1 and I3.
+* Every subresource the page loads must then pass `require-corp` (or be fetched credentialless): the app's own origin
+  serves everything in the probe, so nothing to add there (derived).
+
+**WKWebView (derived from source, at `WebKit-7625.2.8.18.3`).** No embedder API is needed:
+
+* COOP and COEP are on by default for the WebKit API (`W:Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml:2153-2177`,
+  `WebKit: default: true`). COOP `same-origin` with COEP `require-corp` is the value `SameOriginPlusCOEP`
+  (`W:Source/WebCore/loader/CrossOriginOpenerPolicy.cpp:229-233`), and `Document::crossOriginIsolated()` is exactly that
+  value on the main document (`W:Source/WebCore/dom/Document.cpp:8578-8583`).
+* COOP is ignored on a response whose origin is not potentially trustworthy (`CrossOriginOpenerPolicy.cpp:245-246`), and
+  a scheme answered by a `WKURLSchemeHandler` is trustworthy (`W:Source/WebCore/page/SecurityOrigin.cpp:101-102`,
+  `schemeIsHandledBySchemeHandler`). So a bundled page on the app's own scheme reads `crossOriginIsolated` true
+  (derived). *Corrected 2026-12-21:* this said "can be isolated"; reading true does not give it `SharedArrayBuffer`
+  (the bullet below).
+* `SharedArrayBuffer` is a per-process switch: JavaScriptCore installs the constructor only when
+  `useSharedArrayBuffer` is set (`W:Source/JavaScriptCore/runtime/JSGlobalObject.cpp:1526-1527`, default `false` at
+  `OptionsList.h:684`), and WebKit sets it in a web process launched in `CrossOriginMode::Isolated`
+  (`W:Source/WebKit/UIProcess/WebProcessProxy.h:686`, `Launcher/cocoa/ProcessLauncherCocoa.mm:410-411`,
+  `Shared/EntryPointUtilities/Cocoa/XPCService/XPCServiceEntryPoint.mm:226-229`), the process a navigation to a new
+  isolated browsing-context group gets (`W:Source/WebKit/UIProcess/WebPageProxy.cpp:10399-10401`). engines.md E12's two
+  options (`alwaysUseSharedArrayBuffer`, `allowSharedArrayBuffer`) are not in this tag's `OptionsList.h`.
+* **That switch is made only from the network process, which an app-scheme page never reaches** (*traced 2026-12-21*;
+  this said "not traced"). The one `NewIsolatedGroup` decision is `toBrowsingContextGroupSwitchDecision`
+  (`W:Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp:915-921`), asked only when the connection does not use a
+  single web process (`NetworkResourceLoader.cpp:1126`, `if (!connection->usesSingleWebProcess())`; *corrected again*:
+  a pool of one web process never swaps), sent to the UI process
+  (`W:Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp:621`), which calls the swap above. A load the app's
+  handler answers is not sent there: "will be handled by a UIProcess URL scheme handler"
+  (`W:Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp:337-342`); neither `UIProcess/WebURLSchemeTask.cpp` nor
+  `UIProcess/WebURLSchemeHandler.cpp` mentions COOP. In the web process the response's COOP is stored for the document
+  (`W:Source/WebCore/loader/DocumentLoader.cpp:922-923`), and the one group switch there stays in the same process
+  (`DocumentLoader.cpp:2125-2128`, in `maybeLoadEmpty`; `FrameLoader::switchBrowsingContextsGroup`,
+  `W:Source/WebCore/loader/FrameLoader.cpp:5096`). The UI process's own COOP check on a response,
+  `decidePolicyForResponseShared` (`WebPageProxy.cpp:10122-10126`), only disowns the opener. The one other
+  `CrossOriginMode::Isolated` launch is for service and shared workers (`W:Source/WebKit/UIProcess/WebProcessPool.cpp:693`),
+  not a page. **Derived, in the files read:** a page on the app's scheme with COOP and COEP reads
+  `crossOriginIsolated` true and has no `SharedArrayBuffer` global; the same page over https from the network takes the
+  network-process path and gets both. The probe decides (i1, i1b).
+* **Shared memory without the global** (*corrected again 2026-12-21*: §9 said such a page "does not get the shared
+  memory"). JavaScriptCore: "Even though Options::useSharedArrayBuffer() is false, we can create SharedArrayBuffer
+  through wasm shared memory. But we cannot send SharedArrayBuffer to the other workers, so it is not effective."
+  (`W:Source/JavaScriptCore/wasm/js/WebAssemblyMemoryConstructor.cpp:125-126`). The second sentence does not hold on a
+  page reading `crossOriginIsolated` true: WebCore posts a shared buffer, or a shared `WebAssembly.Memory`, when
+  `isCrossOriginIsolatedContext(m_lexicalGlobalObject) || JSC::Options::useSharedArrayBuffer()`
+  (`W:Source/WebCore/bindings/js/SerializedScriptValue.cpp:1327`, and `:1413` for the memory), the first being the
+  context's `crossOriginIsolated()` (`:358-365`), for a document `Document.cpp:8578-8583` above. A dedicated worker takes
+  its document's agent cluster ID (`W:Source/WebCore/workers/WorkerMessagingProxy.cpp:164`), the one check deserialising
+  makes (`SerializedScriptValue.cpp:4082-4089`, `4169-4176`). A shared memory's `buffer` is a shared `ArrayBuffer`
+  (`W:Source/JavaScriptCore/wasm/js/JSWebAssemblyMemory.cpp:77-78`), and `Atomics` is installed unconditionally
+  (`JSGlobalObject.cpp:720`). The `shared` flag is read only under `useWasmFaultSignalHandler`
+  (`WebAssemblyMemoryConstructor.cpp:128-129`), default `true` (`OptionsList.h:646`), set false without WebAssembly
+  (`Options.cpp:654-657`, `856-857` with `710-722`) and by `disableAllSignalHandlerBasedOptions` (`Options.cpp:757-762`)
+  when the sandbox blocks Mach exception handlers (`:566-567`) or the JIT is off with that policy unknown (`:885-892`).
+  **Derived, in the files read:** on the app-scheme page, the JIT on, `new WebAssembly.Memory({initial, maximum,
+  shared: true}).buffer` is shared and can be posted to a dedicated worker, which sees the same memory: the page has
+  the shared memory, not the global. `Atomics.wait` there is allowed where the thread's typed-array controller allows it
+  (`AtomicsObject.cpp:459`); that a dedicated worker's does: **theory**, not read. The probe decides (i1, i1c).
+* The iOS version: Safari 15.2 (S15), so iOS 15.2 for the WebKit that shipped it (theory: WKWebView is the same
+  WebKit). Conditions: the two headers, an https page loaded through the network, and a navigation (the process
+  swap) in a pool of more than one web process (*corrected again*: `NetworkResourceLoader.cpp:1126`). *Corrected 2026-12-21:* this said "all from the app"; a page the app serves on its own scheme does not meet
+  the second.
+* **For the client** (derived): its guard reads `crossOriginIsolated` only (`client/transport/consumer.js:243`), so on
+  an app-scheme page it passes without the `SharedArrayBuffer` global; the product still runs, its cine on `"timeout"` (below).
+
+**Could the client do without `SharedArrayBuffer`? (derived from the code; this corrects §2).** The product's cine
+already runs without it: `View#play` defaults its clock `source` to `"timeout"` (`client/view/view.js:162`) and the
+viewer calls `view.play(cineFps)` (`client/viewer/viewer.js:138`). `Atomics.wait` is only the `wait` source a lab may
+name (`client/view/clock.js:74-79`), and shared pixels only the lab's `pixels: "shared"`
+(`client/decode/frame-buffer.js:6`). What needs isolation in the product is the guard alone,
+`if (!globalThis.crossOriginIsolated && opts.decode !== false) throw` (`client/transport/consumer.js:243`), whose message
+names the clock. **Cost:** relax or drop that guard, one line; the product loses nothing measured; the lab's `wait`
+clock and shared pixels are unavailable in such a WebView. §2's "by choosing another clock source" was wrong: no source
+changes. *Added 2026-12-21:* the threaded WASM decoders need isolation too, dav1d's `simd-mt` ("in a browser it needs
+cross-origin isolation", `client/decode/wasm/dav1d/README.md:41-42`) and the code-block helpers' pool
+(`docs/decode/README.md` §Threads, "*Since built:* a patched pool of code-block helpers"). The shipped builds are
+single-threaded (`client/decode/wasm/build/inside.sh:38`; no `-pthread` in that script), so "loses nothing measured"
+holds today; a threaded decoder in the product needs isolation again. *Corrected again 2026-12-21:* on WKWebView's
+app-scheme page it needs the global as well. The client's build pins emscripten `3.1.74`
+(`client/decode/wasm/build/README.md:47`), whose glue makes the memory without the global (`new WebAssembly.Memory({`
+… `'shared': true`, `src/runtime_init_memory.js:33-48` at tag `3.1.74`) but refuses threads without it:
+"emscripten_has_threading_support: () => typeof SharedArrayBuffer != 'undefined'," (`src/library_atomic.js:152`), and
+`__pthread_create_js` returns `EAGAIN` when that is false (`src/library_pthread.js:690-696`). **Derived at `3.1.74`:** a
+stock `-pthread` build there starts no thread. A page defining the global from the memory's buffer before the glue runs
+would pass that check: **theory**, not tried. The client's own `new SharedArrayBuffer` calls (the lab's `wait` clock,
+`client/view/clock.js:74`; shared pixels, `client/decode/frame-buffer.js:6`) need the global by name.
+
+### 9.2 A page reaching a native part on the device
+
+| carrier | Android WebView (153) | WKWebView | copies (theory, counted from source) | throughput | the client |
+| --- | --- | --- | --- | --- | --- |
+| **`ws://127.0.0.1:<port>`** | **mixed content: no**: Blink blocks only URLs that are not potentially trustworthy (`C:third_party/blink/renderer/core/loader/mixed_content_checker.cc:273-277`), and loopback is (S28). **Local Network Access: off in WebView**: "Local Network Access restrictions should not be enforced in WebView" (`C:android_webview/browser/aw_field_trials.cc:306-310`), the permission "always granted" (`aw_permission_manager.cc:442-449`), the policy `kForceAllow` (`aw_content_browser_client.cc:1402-1411`). **Cleartext:** WebView checks the app's cleartext policy for apps targeting API 26+ (`aw_content_browser_client.cc:185-186`, `aw_browser_context.cc:611-612`); Android 17 adds an implicit localhost config that allows it (S29); below 17 a Network Security Config entry for `127.0.0.1` (theory; whether the check covers a WebSocket handshake: **not found**) | **from an `https` page: blocked.** WebKit counts a document as secure for mixed content only if its origin is `https` (`W:Source/WebCore/loader/MixedContentChecker.cpp:44-51`); `WebSocket` calls `shouldBlockRequest(*frame, m_url)` (`W:Source/WebCore/Modules/websockets/WebSocket.cpp:324`) with the default `IsUpgradable::No` (`MixedContentChecker.h:52`), and the loopback exception needs `IsUpgradable::Yes` (`MixedContentChecker.cpp:133-138`); a quirk allows loopback for one third-party site's pages only (`W:Source/WebCore/page/Quirks.cpp:785-792`), no effect here. **From the app's own scheme: not mixed content** (its origin is not `https`; derived). Local network privacy: "Traffic originating from WKWebView, SFSafariViewController, and Safari doesn’t require local network access" (S30), and loopback is not a broadcast-capable interface (S30, derived). ATS: whether it applies to a WebView's loopback WebSocket: **not found**; `NSAllowsLocalNetworking` is the declared exception (S31) | relay write → kernel loopback → the network service's read → a data pipe to the renderer → an `ArrayBuffer`: about three after the relay | **not found** | **unchanged** (`ws-session.ts` dials any `ws_url`) |
+| **the app's scheme** (`shouldInterceptRequest` / `WebViewAssetLoader`; `WKURLSchemeHandler`) | **streams**: the response's `InputStream` is read as the pipe drains (`C:components/embedder_support/android/util/android_stream_reader_url_loader.cc:334-361`, `ReadMore`), through a 4096-byte Java buffer by default (`C:components/embedder_support/android/util/input_stream.cc:35-43`); the response head goes out before the first read only when the MIME type is set (`android_stream_reader_url_loader.cc:356-359`), so the probe's response sets it | **streams**: "You may call that method multiple times to deliver data incrementally" (S32) | Android: app buffer → `InputStream` → a 4 KiB Java array → `IOBuffer` → data pipe → the page: about four; iOS: `Data` → the web process → the page (theory) | **not found** | a new carrier reading a streamed `fetch` body; asks as requests |
+| **a message channel** | `WebMessageCompat`/`JavaScriptReplyProxy.postMessage(byte[])` carries binary, "Be aware that large byte buffers can lead to out-of-memory crashes on low-end devices" (S33); **new:** a `SharedArrayBuffer` message whose "contents of the buffer are not copied", the page cross-origin isolated (S33), androidx 1.19.0-alpha (S34), WebView 159 or later (`SupportLibWebViewChromiumFactory.java`: `:dev` at `158.0.8127.0`, without it at `159.0.8154.0`; Chrome 159 stable 2026-12-08, S27) | page to native only, and its body is not binary: "Allowed types are NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (S35); native to page in binary: **not found** | `byte[]` → native → IPC → an `ArrayBuffer`: at least two; shared: none after the write (S33) | **not found** | a new carrier; the shared one also a new ring protocol (theory) |
+
+**Fits the WebSocket path unchanged (derived):** on Android, yes, from any https page the app loads, with cleartext to
+loopback allowed. On iOS, **only from a page served on the app's own scheme** — which §6 already makes the safe reading
+for App Review, and where §9.1 reads `crossOriginIsolated` true without the `SharedArrayBuffer` global but with shared memory through a
+shared `WebAssembly.Memory` (*corrected 2026-12-21*: this said "isolatable"; *corrected again*: the memory). A page loaded from the deployed server over https cannot open
+`ws://127.0.0.1` in WKWebView at this tag; `wss://` to loopback would need a certificate the WebView trusts (how: **not
+found**).
+
+### 9.3 Without an iPhone
+
+* **Settled from pages and source (derived, at the tags above):** that WKWebView reads a trustworthy page with COOP
+  and COEP as `crossOriginIsolated` with no API, and installs the `SharedArrayBuffer` global only through the network process,
+  so not on the app's own scheme (*corrected 2026-12-21*: this said "isolates"), where a shared `WebAssembly.Memory`
+  still posts to a worker (*corrected again*); that a custom scheme is trustworthy; that an https page's `ws://127.0.0.1` is blocked and a custom
+  scheme's is not mixed content; that WKWebView traffic needs no local network permission; that the script-message body
+  carries no binary.
+* **Not settled without a device:** what the shipping iOS release does (which WebKit tag it carries: not found); ATS on
+  a WebView's loopback WebSocket; any throughput or copy cost. The simulator "doesn’t support local network privacy"
+  (S30); an official list of the simulator's other differences for WebKit: **not found**. The simulator needs Xcode on a
+  Mac (theory); this cloud has none.
+
+### 9.4 The probe's pre-registered checks
+
+Android first (APP-SHELL-PROBE: a plain `WebView`, the page from `WebViewAssetLoader` with its headers set, and from a typed
+URL). Each row records the WebView version and `isFeatureSupported` for three features: `CROSS_ORIGIN_ISOLATED_ALLOWLIST`, `WEB_MESSAGE_ARRAY_BUFFER` (M1's `postMessage(byte[])` requires it, S33) and `WEB_MESSAGE_SHARED_ARRAY_BUFFER` (*corrected 2026-12-21*: this said two). **E** is expected from
+§9.1–§9.3; **R** is the result that refutes it.
+
+| check | setup | E | R |
+| --- | --- | --- | --- |
+| I0 | `isFeatureSupported(CROSS_ORIGIN_ISOLATED_ALLOWLIST)` | true on WebView ≥ 153 (derived; behind a flag on by default) | false on ≥ 153 with the flag at its default, or true below 153 |
+| I1 | allowlist `https://appassets.androidplatform.net`, page with `Document-Isolation-Policy: isolate-and-require-corp` | `crossOriginIsolated` true, `typeof SharedArrayBuffer` `"function"`, `Atomics.wait` works in a worker (derived) | any false |
+| I2 | as I1 without the header | `crossOriginIsolated` false | true |
+| I3 | as I1 without the allowlist | `crossOriginIsolated` false (logical isolation only; derived) | true |
+| I4 | COOP + COEP, no DIP, allowlist set | `crossOriginIsolated` false (theory: no SiteInstance switching in WebView, §9.1) | true |
+| W1 | `new WebSocket("ws://127.0.0.1:<port>/<secret>")` from the asset page, cleartext to 127.0.0.1 allowed by config | opens; binary 64 KiB–4 MiB echo | refused or no `open` |
+| W2 | as W1, no cleartext config, app targeting the current API level | opens on Android 17+, refused below (theory) | the reverse on either |
+| W3 | as W1 from a page at a typed https URL on the network | opens (not mixed content, LNA off) | refused |
+| S1 | a streamed response from the app's scheme, a chunk per 64 KiB written with a pause between | the page's reader sees chunks before the response ends | the body only at the end |
+| M1 | `JavaScriptReplyProxy.postMessage(byte[])` of 64 KiB–4 MiB | arrives as `ArrayBuffer`, sizes exact | refused, or arrives as a string |
+| M2 | the `SharedArrayBuffer` message, if `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is supported | the page sees the app's later writes without a new message | a copy, or not offered on ≥ 159 |
+
+iOS, when a device and a Mac are at hand (not this probe): **i1** a page on the app's scheme with COOP + COEP,
+recording `crossOriginIsolated`, `typeof SharedArrayBuffer`, and a `WebAssembly.Memory({initial: 1, maximum: 1,
+shared: true})` whose `buffer` is posted to a dedicated worker that runs `Atomics.wait` on it with a timeout while the
+page writes and calls `Atomics.notify`: `crossOriginIsolated` true, `SharedArrayBuffer` `"undefined"`, the buffer
+arriving shared (each side sees the other's write) and `Atomics.wait` returning `"ok"` (derived, §9.1; the worker's
+`Atomics.wait` theory; *corrected again 2026-12-21*); refuted by `SharedArrayBuffer` present, `crossOriginIsolated` false, a
+`DataCloneError` on the post, a copy (a write not seen) or a `TypeError` from `Atomics.wait`;
+**i1c** on the same page, dav1d's `simd-mt` build from the pinned emscripten `3.1.74` asked for two threads: no thread
+starts, `pthread_create` returning `EAGAIN` on the missing global (derived at `3.1.74`, §9.1; what dav1d then does: not
+read), then the same with the page defining the global from i1's buffer before the glue loads: threads start (theory);
+refuted by a thread starting in the first, or none in the second;
+**i1b** the same page over https from the network with both headers, in the default process pool: all three present
+(the network-process path), refuted by any absent; **i2** the same page over https from the network without the headers: false;
+**i3** `ws://127.0.0.1` from the scheme page: opens (refuted by a mixed-content block or an ATS error; then
+`NSAllowsLocalNetworking` and retry, recorded); **i4** from an https page: blocked, refuted if it opens; **i5** a
+`WKURLSchemeTask` answering in pieces: chunks seen before the end.
+
+**What each outcome means for §8's recommendation.** I1 failing leaves the product running without isolation by the
+guard's one line (§9.1). W1 and W3 failing makes the scheme (S1) or a message channel (M1) the carrier, a new file in the
+client. On iOS, i3 failing leaves the scheme as the carrier; i1 as expected leaves the product running on its `"timeout"`
+cine, and the app-served page with shared memory through `WebAssembly.Memory` but no `SharedArrayBuffer` global
+(*corrected again 2026-12-21*: this said a page needing it must come over https). Code that needs the global by name,
+emscripten `3.1.74`'s thread start (i1c) and the lab's `wait` clock and shared pixels, needs either the global defined
+from the memory's buffer (theory, i1c) or the page over https (i1b), where i4 blocks the loopback WebSocket.
+
+**In plain words, for the owner.** Both open questions now have an answer on paper, read in the two engines' own code.
+On Android the app can turn on the shared memory with one setting, on phones whose web view is version 153 or newer
+(stable since September 2026, and Google can still switch it off remotely), if the page sends one new header. On
+iPhones a page the app serves itself is told it is isolated and, in the engine's code, can share memory with its helper
+threads through WebAssembly, but has no ready-made shared-memory object; only a page loaded from the network has that
+(corrected twice 2026-12-21: first this said the web view turns it on by itself, then that the app's own page gets no
+shared memory at all). The toolkit our decoders are built with looks for that object by name before it starts threads,
+so a decoder using several threads would need a small, untried workaround there. More
+important: the viewer does not need that memory today. Its cine already uses an ordinary timer, and its one start-up
+check looks only at the "isolated" flag, so on an iPhone it runs as is; a decoder using several threads would need the
+memory again. For reaching the app's own QUIC part, an Android page may connect to the phone's own address freely
+(Android switches off Chrome's new local-network prompt inside apps). An iPhone page may do so only when the app serves
+the page itself from its own address scheme; a page loaded from our server over https is blocked. So on an iPhone the
+app-served page can reach the QUIC part and share memory through WebAssembly, though without the ready-made object,
+while the network page has the object but cannot reach the QUIC part; the viewer needs only the first today, and Apple's rules already favour serving the page from the app, so the plan holds. Android also
+offers a new way, still in preview, to share memory directly between the app and the page with no copying. None of
+this is measured; the probe's checks above say what the phone must show and what would prove the reading wrong, and
+the iPhone checks now test the memory through WebAssembly and a decoder using several threads, not the flag. **Owner's decision:** none new; whether the start-up check
+may be relaxed is a code change for the client's line when a WebView without isolation is to be served.
+
 ## In plain words, for the owner
 
 The page could live inside an app. Every phone app shell is a thin wrapper around the phone's own browser engine (Chrome's
@@ -187,7 +417,8 @@ the viewer opens the app when it is installed and the normal page when it is not
 Two things are not known and decide it: whether each phone's web view allows the shared memory the cine clock uses
 (Android made this possible in October 2026 with an app setting and a page header; iOS is not documented), and whether
 the page may connect to the phone's own address. Without shared memory the clock can switch to another timing method,
-a small change whose cost is unmeasured. Electron is out for phones (desktop only). Tauri is the best fit because it
+a small change whose cost is unmeasured (corrected 2026-12-21: the clock already uses an ordinary timer; only a
+start-up check needs the shared memory, §9). Electron is out for phones (desktop only). Tauri is the best fit because it
 is the only shell found that names both phones and computers, and its app is written in Rust like our QUIC code;
 its QUIC library has no iOS test runs of its own, so on iPhones it is untried. Apple's rules frown on an app that downloads new
 features, so on iPhones the page would ship inside the app and update with it. A probe on one Android phone
@@ -305,3 +536,39 @@ Fetched 2026-12-20 with `curl`; quotes verbatim; the page's own date where it sh
   2026-03-24): "Local Network Access(LNA) restrictions are being expanded to include WebSockets. WebSockets connections
   to local address will now start triggering permission prompts."; status "Proposed"; Chrome desktop 147, Android 147,
   WebView none.
+
+Fetched 2026-12-21 for §9, the same way:
+
+* **S27** Chromium Dash, milestone schedule, https://chromiumdash.appspot.com/fetch_milestone_schedule?mstone=153 and
+  `?mstone=159` (JSON, read 2026-12-21): 153 `"stable_date":"2026-09-08T00:00:00"`; 159 `"stable_date":"2026-12-08T00:00:00"`.
+* **S28** W3C, Secure Contexts, https://w3c.github.io/webappsec-secure-contexts/ (Editor's Draft, 10 November 2023): "If
+  origin’s host matches one of the CIDR notations 127.0.0.0/8 or ::1/128 [RFC4632], return "Potentially Trustworthy"."
+* **S29** Android, "Network security configuration", https://developer.android.com/privacy-and-security/security-config
+  (last updated 2026-12-09): "From Android 17 (API level 37) and higher, if no configuration has been defined for
+  localhost, an implicit configuration is included. By default, this configuration does the following: Allows cleartext
+  traffic."
+* **S30** Apple, "TN3179: Understanding local network privacy",
+  https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy (undated): "A local
+  network is an IP network associated with a broadcast-capable network interface."; "Traffic originating from WKWebView,
+  SFSafariViewController, and Safari doesn’t require local network access."; "The simulator doesn’t support local
+  network privacy."
+* **S31** Apple, `NSAllowsLocalNetworking`,
+  https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking
+  (undated): "The NSAllowsLocalNetworking key controls whether App Transport Security (ATS) allows your app to connect to
+  unqualified domains, .local domains, and IP addresses using IPv4 or IPv6."; "In iOS 17, iPadOS 17, and macOS 14, ATS no
+  longer allows connections to IP addresses by default."; "While ATS doesn’t block local loads by default in newer
+  versions of the OS, consider setting NSAllowsLocalNetworking to YES as a declaration of intent". The page says both.
+* **S32** Apple, `WKURLSchemeTask`, https://developer.apple.com/documentation/webkit/wkurlschemetask (undated): "You may
+  call that method multiple times to deliver data incrementally, or call it once with all of the data."
+* **S33** androidx.webkit `JavaScriptReplyProxy`, https://developer.android.com/reference/androidx/webkit/JavaScriptReplyProxy
+  (last updated 2026-12-16): `postMessage(byte[])`, "Added in 1.8.0": "Be aware that large byte buffers can lead to
+  out-of-memory crashes on low-end devices."; `postMessage(SharedArrayBuffer)`, "Added in 1.19.0-alpha04": "Unlike
+  postMessage , the contents of the buffer are not copied: writes performed by the application are visible to the
+  JavaScript context, and vice versa, without posting another message. The receiving JavaScript context has to be
+  cross-origin isolated to be able to receive a SharedArrayBuffer ; see setCrossOriginIsolatedAllowlist ."
+* **S34** androidx.webkit release notes, https://developer.android.com/jetpack/androidx/releases/webkit (last updated
+  2026-12-16), Version 1.19.0-alpha03, December 02, 2026: "Adds SharedArrayBuffer which supplies a ByteBuffer for the
+  shared memory, this can be used in WebMessageCompat for WebViewCompat#postWebMessage and
+  JavaScriptReplyProxy#postMessage ." (S33 dates the method to alpha04; both as the pages give them.)
+* **S35** Apple, `WKScriptMessage.body`, https://developer.apple.com/documentation/webkit/wkscriptmessage/body
+  (undated): "Allowed types are NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull."
