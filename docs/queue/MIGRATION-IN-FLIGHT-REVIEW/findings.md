@@ -1,6 +1,6 @@
 # MIGRATION-IN-FLIGHT-REVIEW: findings
 
-Blind review, 2026-12-21 15:12–15:50 UTC, of `docs/transport/evidence/migration-mechanics.md` §5 on
+Blind review, 2026-12-21 15:12–15:20 UTC, of `docs/transport/evidence/migration-mechanics.md` §5 on
 `claude/migration-mechanics` at `ced06ed09` (PR 579), against MIGRATION-IN-FLIGHT's brief and its `## Plan`.
 Nothing run; a reading of documents and code.
 
