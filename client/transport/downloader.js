@@ -43,7 +43,7 @@ let spawned = 0;
 /** The session's identity: `+1` when one is declared dead, so its callbacks become no-ops. */
 let epoch = 0;
 let resuming = null;
-/** Re-dials since a frame last arrived: a session that dies before delivering spends them too. */
+/** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
 let stall = null;
 /** When the owed work last went on the wire, and the silence after it that condemns the session. */
@@ -657,6 +657,7 @@ async function resume(idle) {
     redials += 1;
     try {
       await connect();
+      if (idle) redials = 0;
       reaskOwed();
       return void toConsumer({ kind: "resumed" });
     } catch {

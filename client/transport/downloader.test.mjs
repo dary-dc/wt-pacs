@@ -1808,6 +1808,43 @@ async function aChangeRedialsWhenNothingIsOwed() {
 }
 await aChangeRedialsWhenNothingIsOwed();
 
+const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** With `networkChange: "redial"`, each of seven changes with no frame between dials once: a successful idle dial gives the re-dial budget back. Mutant: the budget left spent (the sixth change closes the session and dials nothing). */
+async function everyIdleChangeDials() {
+  const w = await changeWorld("change-redial-every", { networkChange: "redial" }, async () => alive(true));
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  await landed(0);
+  const seen = [];
+  for (let k = 0; k < 7; k++) {
+    w.change();
+    await waitMs(60);
+    seen.push(w.dials.length);
+  }
+  check(seen.join() === "2,3,4,5,6,7,8", `seven idle changes, seven dials (dials after each ${seen})`);
+  await onmessage({ data: { kind: "ask", index: 1 } });
+  await landed(1);
+  check(w.dials.length === 8 && posted.some((m) => m.kind === "frame" && m.index === 1), `the next ask lands on the last session dialled (${w.dials.length} dials)`);
+}
+await everyIdleChangeDials();
+
+/** With `networkChange: "redial"`, an idle change on a network that refuses every dial stops after the budget's tries, and a later change dials nothing. Mutant: a failed idle dial gives the budget back too. */
+async function aRunOfFailedIdleDialsEnds() {
+  const w = await changeWorld("change-redial-dead", { networkChange: "redial" }, async (n) => {
+    if (n > 1) throw new Error("refused");
+    return alive(true);
+  });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  await landed(0);
+  w.change();
+  await waitMs(200);
+  const tried = w.dials.length;
+  w.change();
+  await waitMs(100);
+  check(tried === 6 && w.dials.length === 6, `one session and five refused re-dials, then nothing (${tried}, then ${w.dials.length} dials)`);
+}
+await aRunOfFailedIdleDialsEnds();
+
 /** `online` runs the change options as `change` does; `offline` only watches. Mutants: `online` back to watch; `offline` given the options. */
 async function onlineRunsTheOptionsAndOfflineDoesNot() {
   const w = await changeWorld("online-offline", { networkChange: "redial" }, async () => alive(true));
@@ -1831,6 +1868,15 @@ async function aChangeRecyclesBeforeClosing() {
   check(posted.some((m) => m.kind === "recycled"), "the consumer hears the recycle");
 }
 await aChangeRecyclesBeforeClosing();
+
+/** With `networkChange: "recycle"`, `online` recycles as a change does: make before break. Mutant: `online` runs the redial option only. */
+async function onlineRecycles() {
+  const w = await changeWorld("online-recycle", { networkChange: "recycle" }, async () => alive(true));
+  w.fire("online");
+  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
+  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && posted.some((m) => m.kind === "recycled"), `online recycled the session (${JSON.stringify(w.closedAt)})`);
+}
+await onlineRecycles();
 
 /** Without `networkChange`, a change dials nothing: the product's answer is the stall's. */
 async function aChangeAloneDialsNothing() {
@@ -1872,5 +1918,5 @@ async function theTransportFileIsReadAfterAFailedDial() {
 }
 await theTransportFileIsReadAfterAFailedDial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, on online not offline, recycled, or nothing unless asked, the transport file read after a failed dial: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, on online not offline, recycled, on online too, or nothing unless asked, the transport file read after a failed dial: ok");
 process.exit(failed ? 1 : 0);
