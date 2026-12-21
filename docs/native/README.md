@@ -4,6 +4,8 @@
 experimenting with it"). `client/native` rides the merges as an experimental crate, off the served path as today; no
 row builds or measures it until the owner resumes it. Since 2026-12-05 the server offers its ALPN only under `--raw-quic`
 (§8.1), and a bare `cargo build` or `cargo test` leaves the crate out: `-p native-client` builds it.
+The current design in one page, with the open choice of a client that keeps its connection across a network change:
+[`design.md`](design.md).
 
 ## Status
 

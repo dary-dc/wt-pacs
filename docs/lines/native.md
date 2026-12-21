@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (the app shell, §9 corrected), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (the app shell, §9 corrected; §In flight and §Owed runs, the migrating client), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -46,6 +46,13 @@ only where it beats the browser on a measurement.
   does). The image still copies the crate, which the workspace needs to resolve.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
+* **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
+  its best, the runs that choose, the choice open: [`../native/design.md`](../native/design.md) §Open 1–5,
+  [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`, draft PR 587,
+  reviewed blind 2026-12-21 (an advocate per candidate); its findings closed on the same PR 2026-12-21: B on Android
+  written with a request held open and put in the runs that choose, C's UI cost per app shape, D's liveness check
+  (theory), the bound's and the Apple elimination's wording. The fixes' blind review 2026-12-21: all closed, no blocker; one minor (C on a phone re-opens the shape the owner decided 2026-10-29, say so) and four nits, owed at the next edit. Owed: a `design.html` beside [`design.md`](../native/design.md),
+  the design drawn (`CLAUDE.md` §Docs), once the review holds.
 
 * **Reconnect against migrate, theory and protocol** (2026-12-21, `claude/native-migration-theory`, draft PR into
   `claude/release-v0`, unreviewed): [`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
@@ -69,6 +76,18 @@ only where it beats the browser on a measurement.
 
 All paused with the line; the order to resume them is [`../native/README.md`](../native/README.md) §Status.
 
+* **For the migrating client** ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §4): the
+  switch client emulated then on the phone (PR 585), the Android WebView probe (PR 584), the split of the browser's wait
+  (PR 583), the phone's cells with stock HTTP/3 for B on Android (the fetch arm, PR 586); then a head-to-head on one
+  phone, A or C against B on Android (a request held open) against D at its best, pre-registered 2026-12-21
+  ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §5): it waits for B's held request
+  at the pace (the fetch arm) and D's three changes, built and reviewed, and for the runs above. Its blind review 2026-12-21
+  found two blockers, one major, four minors and two nits; all closed in §5 the same day (B's held request carries no
+  frame, the frames one GET per ask; Q ranked with the lag from its rtnetlink notice to the OS's default-network event;
+  the setting contrast paired within a block and split; D's liveness check fixed and dry-run first; a refuter per ranked
+  cell; a lead above 0.17 s; a commanded switch only). The fixes' blind review 2026-12-21: all closed, no blocker;
+  one major (H7's polled fallback adds the poll period to a wait that already holds it), two minors (Q's lag stated in
+  §5.7 and the refuters; the held response's rate fixed and in H4) and two nits, owed before any run.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
