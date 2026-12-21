@@ -23,8 +23,11 @@ until the owner does §Owner, once.
   * **`start`**: in the environment `worker-start`, which holds the token. Runs
     [`scripts/start-worker.sh`](../scripts/start-worker.sh) from `main`'s checkout: no file of the work branch runs where
     the token is.
-* `start-worker.sh` fires the queue worker's API trigger once per listed row, the row's name as the fire text, at most 2
-  rows running at once, and waits up to 10 minutes for each row's claim before the next.
+* `start-worker.sh` fires the queue worker's API trigger once per listed row, the row's name as the fire text, at most 8
+  rows running at once, and waits up to 10 minutes for each row's claim before the next. The cap was 2 until 2026-12-21;
+  the owner raised it for parallel work: what runs is decided by what is queued and when it is due, not by a delay here.
+  A claim usually comes within a minute, so 8 starts fit the job's 60 minutes; a run cut off by the timeout loses nothing,
+  the next run reads the same ledger.
 
 A row counts as **claimed** when its status file on `claude/work-ledger` has a state other than `started`, or
 `started` with a heartbeat under 60 minutes old: the same rule as `due.py`'s `running`. A failed fetch of the
