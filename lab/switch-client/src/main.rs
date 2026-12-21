@@ -17,13 +17,16 @@ pub enum Mode {
     Reconnect,
     /// The same connection moved to a new socket (`Endpoint::rebind_abstract`).
     Migrate,
+    /// Nothing done on a change: one connection on an unbound socket, which the OS routes per datagram.
+    None,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Trigger {
     /// The OS's word: an rtnetlink message after which the route to the server leaves from another address.
     Os,
-    /// No media byte for `--silence-ms` while frames are owed, a closed connection, or a failed write.
+    /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a
+    /// failed send or write.
     Stall,
 }
 
