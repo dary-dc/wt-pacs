@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 18:24 UTC
-heartbeat: 2026-12-21 18:45 UTC
+heartbeat: 2026-12-21 18:52 UTC
 by: kVE6ok2Q
-outputs: (none yet)
+outputs: docs/queue/NATIVE-MIGRATION-CLI-FIX-2-REVIEW/findings.md on claude/work-ledger; reviewed claude/native-migration-cli 3687932f5, PR 585 (not merged)
 
 ## Plan
 
@@ -23,3 +23,12 @@ rows and scripts beside it. Checked by: each claim labelled measured/read/theory
 2026-12-21 18:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker: B2 and every finding of the fix review are closed on `claude/native-migration-cli` at `3687932f5` (PR 585); not merged.
+B2: four shaped runs with no switch (4 Mbit/s ×3, 1 Mbit/s ×1, migrate and reconnect, pace and fill) wrote 0 `change` rows; with B2 undone the same 4 Mbit/s run writes 7. The new test kills it.
+16 tests pass. `cells.sh` passes all 11 cells, and X3, X5, X7, X9 and Z1 each turn it red. The fix's and first review's loopback mutants are each killed.
+Seven mutants of my own: W2, W4, W5 killed. W3 survives: m1, an old socket other than socket 0 is untested. W1, W6, W7 survive: n3, n4.
+Notes: README's "no netem or tbf" is half wrong (tbf works here). The fix's `cellmut.py` needs `mut.py` beside it. The `--zero-rtt` refusal is untested.
+The comment budget is ok. The modes still differ only in the move.
+Findings: `docs/queue/NATIVE-MIGRATION-CLI-FIX-2-REVIEW/findings.md`; rows and scripts beside it. Fixtures: the cloud container, debug builds, synthetic 64×256 KiB series, unshaped veth or tbf, one run each, no device.
+For the owner: the tool now counts the network as silent only when no bytes arrive at all, so a slow link no longer looks like a switch. Nothing here blocks using it. It has not run on a phone and measures nothing yet.
