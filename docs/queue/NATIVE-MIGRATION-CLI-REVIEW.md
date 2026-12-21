@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:39 UTC
-heartbeat: 2026-12-21 14:39 UTC
+heartbeat: 2026-12-21 14:40 UTC
 by: YAMoFxEx
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Findings: blocker / major / minor / note, each with how it was found, in this fi
 
 ## Resume
 
+2026-12-21 14:40 UTC: plan pushed; code read whole at d86ab0b3a (main, run, path, wire, netlink, rows). Next: cargo test -p switch-client in lab/, then mutants, then emulate.sh re-run.
 2026-12-21 14:39 UTC: claimed. Next: the brief.
 
 ## Result
