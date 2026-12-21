@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:52 UTC
-heartbeat: 2026-12-21 17:52 UTC
+heartbeat: 2026-12-21 17:56 UTC
 by: e5s3jFo9
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ owner acts on), major, minor, nit. Blockers append `-FIX` and `-FIX-REVIEW` rows
 
 ## Resume
 
+2026-12-21 17:56 UTC: 18:15 read §6, §7 at 9bded668d, PR 583's page and downloader, handover.py, arm A's rows; three blockers found (transport file over USB; fixed phase; early change); next: findings.md, then FIX rows appended, then done
 2026-12-21 17:52 UTC: claimed. Next: the brief.
 
 ## Result
