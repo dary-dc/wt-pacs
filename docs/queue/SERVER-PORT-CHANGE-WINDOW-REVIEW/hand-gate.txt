@@ -1,0 +1,22 @@
+hand gate on 7ace2abb4
+PASS 0s :: scripts/comment_budget.sh
+PASS 0s :: bash -c for f in docs/lines/*.md; do n=$(wc -c <"$f"); (( n > 12288 )) && { echo "$f $n"; exit 1; }; done; true
+FAIL(1) 2s :: python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 413 files, 4525 links, 5010 backticked paths (348 named beside their commit or removal); 3 unresolved
+PASS 0s :: scripts/check_personal_paths.sh
+PASS 0s :: scripts/patch_crate.sh quinn --check
+PASS 0s :: scripts/patch_crate.sh quinn-proto --check
+PASS 0s :: scripts/patch_crate.sh wtransport --check
+PASS 0s :: bash -c for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done
+PASS 2s :: python3 deploy/server_notices.py --check
+PASS 18s :: cargo test -p series-server --quiet
+PASS 28s :: cargo test -p series-server --features telemetry --quiet
+PASS 14s :: cargo test -p native-client --quiet
+PASS 14s :: cargo check -p series-server --no-default-features --all-targets --quiet
+PASS 12s :: cargo check -p series-server --features cert-compression --all-targets --quiet
+PASS 22s :: cargo test -p carrier --quiet
+PASS 16s :: cargo test -p sender --quiet
+end
