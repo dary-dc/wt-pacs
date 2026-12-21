@@ -44,24 +44,29 @@ WARM_UPS = [arm("view", "j20"), arm("websocket", "j20", client="ws")]
 # Installed before the page's own scripts: what the page shows, timed from its navigation, and its report captured
 # from the report button instead of saved.
 SEEN = r"""(() => {
-  const seen = (globalThis.__cells = { firstPictureMs: null, fillMs: null, errors: [], hidden: false, report: null });
+  const seen = (globalThis.__cells = { firstPictureMs: null, fillMs: null, errors: [], hidden: false, blob: null, report: null });
   addEventListener("error", (e) => seen.errors.push(`uncaught: ${e.message}`));
   addEventListener("unhandledrejection", (e) => seen.errors.push(`unhandled: ${e.reason?.message ?? e.reason}`));
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && (seen.hidden = true));
+  const create = URL.createObjectURL;
+  URL.createObjectURL = (blob) => ((seen.blob = blob), create(blob));
   const click = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
     if (!this.download.startsWith("telemetry-")) return click.call(this);
-    seen.report = fetch(this.href).then((r) => r.json());
+    seen.report = seen.blob.text().then(JSON.parse);
   };
   document.addEventListener("readystatechange", () => {
     const status = document.getElementById("status");
-    if (!status || seen.watching) return;
+    const number = document.getElementById("number");
+    if (!status || !number || seen.watching) return;
     seen.watching = true;
+    // The slice number loses its " · …" when the frame under the hand is painted: client/viewer/screen.js, numberOf.
+    const first = new MutationObserver(() => /^\d+ \/ \d+$/.test(number.textContent) && ((seen.firstPictureMs = performance.now()), first.disconnect()));
+    first.observe(number, { childList: true, characterData: true, subtree: true });
     new MutationObserver(() => {
       const t = status.textContent;
-      if (seen.firstPictureMs === null && /first picture \d+ ms/.test(t)) seen.firstPictureMs = performance.now();
       if (seen.fillMs === null && /· fill \d+ ms/.test(t)) seen.fillMs = performance.now();
-      if (/error: /.test(t)) seen.status = t;
+      if (/error: /.test(t)) seen.status = t.slice(t.indexOf("error: "));
     }).observe(status, { childList: true, characterData: true, subtree: true });
   });
 })()"""
@@ -108,10 +113,11 @@ if (step[0] === "f" || step[0] === "j") {
     const o = new MutationObserver(() => ["lossless", "failed"].includes(quality.className) && (o.disconnect(), resolve(performance.now())));
     o.observe(quality, { attributes: true, attributeFilter: ["class"] });
   });
+  const filled = /· fill \d+ ms/.test(document.getElementById("status").textContent);
   button.click();
   const ms = (await Promise.race([labelled, sleep(60000).then(() => Infinity)])) - at;
   if (quality.className !== "lossless") throw new Error(`Lossless: ${quality.textContent}`);
-  presses.push({ ms });
+  presses.push({ ms, filled });
 } else throw new Error(`no step ${step}`);
 return { step, from, to: (await report()).steps.length, presses };
 """
@@ -128,7 +134,7 @@ WIPE_JS = r"""(async () => {
   return left;
 })()"""
 
-PAGE_CACHED_JS = "performance.getEntriesByType('resource').filter((e) => e.transferSize === 0 && e.decodedBodySize > 0).length"
+PAGE_BYTES_JS = "[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((a, e) => a + e.transferSize, 0)"
 
 
 def page_fn(body):
@@ -263,6 +269,7 @@ def run_open(browser, base, arm, series):
     try:
         if evaluate(page, WIPE_JS):
             raise RuntimeError("the origin's storage was not emptied")
+        page.call("Page.enable")
         page.call("Network.enable")
         page.call("Network.setCacheDisabled", cacheDisabled=True)
         page.call("Page.addScriptToEvaluateOnNewDocument", source=SEEN)
@@ -273,7 +280,8 @@ def run_open(browser, base, arm, series):
         if arm["during"]:
             wait_for(page, "__cells.firstPictureMs !== null || __cells.status !== undefined", 120, "the first picture")
             phases.append({**evaluate(page, page_fn(STEP_JS % json.dumps(arm["during"]))), "during": True})
-        wait_for(page, "__cells.fillMs !== null || __cells.status !== undefined || __cells.errors.length > 0", 120, "the fill")
+        wait_for(page, "(__cells.fillMs !== null && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
+                 120, "the fill and the first picture")
         seen = evaluate(page, "__cells")
         if seen.get("status") or seen["errors"]:
             raise RuntimeError(seen.get("status") or seen["errors"][0])
@@ -282,7 +290,7 @@ def run_open(browser, base, arm, series):
             phases.append(evaluate(page, page_fn(STEP_JS % json.dumps(step))))
         seen = evaluate(page, "__cells")
         report = evaluate(page, page_fn(PAGE_JS + "return await report();"))
-        row.update(phases=phases, report=report, pageFromCache=evaluate(page, PAGE_CACHED_JS), seconds=round(time.monotonic() - t0, 1),
+        row.update(phases=phases, report=report, pageBytes=evaluate(page, PAGE_BYTES_JS), seconds=round(time.monotonic() - t0, 1),
                    failure=(seen.get("status") or (seen["errors"] or [None])[0] or ("the page was hidden" if seen["hidden"] else None)))
     except (RuntimeError, TimeoutError, TypeError, OSError, EOFError) as e:
         row["failure"] = str(e)
