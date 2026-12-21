@@ -1,0 +1,14 @@
+# Loopback: `cargo test -p switch-client` at 869064c20 with each mutant (mut.py). Then four survivors in the emulator (emumut.py, emu.sh cells).
+X1 pace tick always resets the silence: SURVIVES
+X2 first byte does not end the quiet: SURVIVES
+X3 source moved before the dial (m2 undone): SURVIVES
+X4 send error of any socket is a change: SURVIVES
+X5 send error is never a change: SURVIVES
+X6 refused fill covers its frame only: killed (cargo test red; the failing test name not parsed by mut.py)
+X7 udp_rx added on a failed dial too (m3): SURVIVES
+X8 a reconnect re-asks nothing in pace: killed (cargo test red; the failing test name not parsed by mut.py)
+X9 none binds the route's source: SURVIVES
+X3 source moved before the dial (m2 undone) on reconnect-os-pace-b-late-35: reconnect-os-pace-b-late-35 failed timeout twice=0 udp_rx=275367 conns=2 | ['os src=10.1.0.2->10.2.0.2', 'dial: handshake: timed out']
+X7 udp_rx added on a failed dial too (m3) on reconnect-os-pace-b-late-35: reconnect-os-pace-b-late-35 ok done twice=0 udp_rx=17733603 conns=3 | ['os src=10.1.0.2->10.2.0.2', 'dial: handshake: timed out', 'os src=10.1.0.2->10.2.0.2']
+X5 send error is never a change on migrate-stall-pace: migrate-stall-pace ok done twice=0 udp_rx=17181927 conns=1 | ['silence src=10.1.0.2->10.2.0.2']
+X9 none binds the route's source on none-os-pace: none-os-pace failed timeout twice=0 udp_rx=275472 conns=1 | ['os src=10.1.0.2->10.2.0.2']

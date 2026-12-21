@@ -41,6 +41,8 @@ Closes 2026-12-27 23:59 UTC.
 | NATIVE-MIGRATION-CLI-REVIEW | 12-21 13:00 | NATIVE-MIGRATION-CLI done | blind; the code read whole, the emulated check re-run, mutants of its own; findings in its status file; not merged | 12-24 20:00 |
 | NATIVE-MIGRATION-CLI-FIX (appended by NATIVE-MIGRATION-CLI-REVIEW, 12-21: blocker B1; M1–M3, m1–m4) | 12-21 15:30 | — | `claude/native-migration-cli` (PR 585), pulled first: the findings closed in `lab/switch-client/`, each tested and mutated; its status file; not merged | 12-24 20:00 |
 | NATIVE-MIGRATION-CLI-FIX-REVIEW (appended by NATIVE-MIGRATION-CLI-REVIEW, 12-21) | 12-21 15:30 | NATIVE-MIGRATION-CLI-FIX done | blind; each finding's closure checked, the new tests mutated, the emulated check re-run; findings in its status file; not merged | 12-26 20:00 |
+| NATIVE-MIGRATION-CLI-FIX-2 (appended by NATIVE-MIGRATION-CLI-FIX-REVIEW, 12-21: blocker B2; m1-m3, n1-n2) | 12-21 17:30 | — | `claude/native-migration-cli` (PR 585), pulled first: the findings closed in `lab/switch-client/`, each tested and mutated; its status file; not merged | 12-24 20:00 |
+| NATIVE-MIGRATION-CLI-FIX-2-REVIEW (appended by NATIVE-MIGRATION-CLI-FIX-REVIEW, 12-21) | 12-21 17:30 | NATIVE-MIGRATION-CLI-FIX-2 done | blind; each finding's closure checked, the new tests mutated, the shaped no-switch run and the emulated check re-run; findings in its status file; not merged | 12-26 20:00 |
 | APP-SHELL-PROBE-THEORY | 12-21 13:00 | — | `claude/app-shell-probe-theory` from `claude/app-shell-options`: a dated section of `docs/native/evidence/app-shell-options.md`; its status file; draft PR into `claude/app-shell-options` | 12-23 12:00 |
 | APP-SHELL-PROBE-THEORY-REVIEW | 12-21 13:00 | APP-SHELL-PROBE-THEORY done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
 | APP-SHELL-PROBE-THEORY-FIX (appended by APP-SHELL-PROBE-THEORY-REVIEW, 12-21: blocker B1; M1, m1-m4, n1-n2) | 12-21 16:00 | — | `claude/app-shell-probe-theory` (PR 581), pulled first: the findings closed in §9 of `docs/native/evidence/app-shell-options.md`; its status file; PR updated | 12-23 12:00 |
@@ -292,6 +294,27 @@ not name. *Checked by:* the tests, the mutants, the emulated re-run; the README 
 
 Blind: each finding's closure checked against the findings file, the new tests mutated with mutants of its own, the emulated
 check re-run, the comment budget; whether the modes still differ only in the move. Findings in its status file; not merged.
+
+### NATIVE-MIGRATION-CLI-FIX-2 (appended by NATIVE-MIGRATION-CLI-FIX-REVIEW, 2026-12-21: blocker B2; m1-m3, n1-n2)
+
+*Plan.* Decided: close `docs/queue/NATIVE-MIGRATION-CLI-FIX-REVIEW/findings.md` on `claude/native-migration-cli`, pulled
+first; the server and the client stay unchanged. Simplest first: B2, the silence moved by every media read, not only a
+frame's first and last byte (a `Net` event per read, or a shared last-read instant the silence check reads; pick the
+simpler that a test can tell apart), with a loopback test whose relay slows one frame past `--silence-ms` and expects no
+`change` row; m1, a loopback test at pace < silence with the relay dark (a `change silence` expected; fails on the review's
+X1); m2, a test that an old socket's send error is no change (fails on X4); m3, the emulated cells' expected rows asserted
+by `emulate.sh` (or loopback tests where one can be made) so X3, X5, X7 and X9 each turn something red; n1 and n2 in the
+README or `main.rs`, whichever is less. Each new test mutated with the review's mutant and one of its own. *Rules out:*
+changes to the server or the client; a timed claim; new knobs. *Checked by:* the tests, the mutants (`mut.py`,
+`emumut.py` in the review's folder), the shaped no-switch run (`noswitch.sh` there: no `change` row), the 11 emulated
+cells; README and line doc updated; PR 585 updated. A session that wrote none of the tool (VjU9CfcW), its first review
+(YAMoFxEx), its first fix (Sk77yqqs) or this review (hWCnawLr).
+
+### NATIVE-MIGRATION-CLI-FIX-2-REVIEW (appended by NATIVE-MIGRATION-CLI-FIX-REVIEW, 2026-12-21)
+
+Blind, by a session that wrote none of the tool, its reviews or its fixes: each finding's closure checked, the new tests
+mutated with mutants of its own, the shaped no-switch run and the emulated check re-run, the comment budget; whether the
+modes still differ only in the move. Findings in its status file; not merged.
 
 ### APP-SHELL-PROBE-THEORY (added 2026-12-21)
 

@@ -1,0 +1,147 @@
+t_us	event	frame	bytes	note
+1437	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+9827	handshake	-	-	conn=0 1rtt
+7604	answered	-	-	socket=0
+10817	ask	0	-	conn=0
+17156	first_byte	0	-	-
+19658	last_byte	0	262152	-
+25896	netlink	-	-	del_addr
+25928	netlink	-	-	del_route
+25929	netlink	-	-	del_route
+25930	netlink	-	-	del_route
+61087	ask	1	-	conn=0
+61620	send_error	-	-	socket=0 Network is unreachable (os error 101)
+70368	netlink	-	-	new_link
+70368	change	-	-	os src=10.1.0.2->10.2.0.2
+70684	dial	-	-	conn=1 socket=1
+30073769	error	-	-	dial: handshake: timed out
+70404	netlink	-	-	new_route
+70740	closed	-	-	conn=0 closed
+30074022	ask	2	-	conn=1
+30074056	write_error	2	-	write FoD: connection lost: closed
+30110932	ask	3	-	conn=1
+30113042	write_error	3	-	write FoD: connection lost: closed
+30160883	ask	4	-	conn=1
+30160952	write_error	4	-	write FoD: connection lost: closed
+30211420	ask	5	-	conn=1
+30211487	write_error	5	-	write FoD: connection lost: closed
+30261047	ask	6	-	conn=1
+30261126	write_error	6	-	write FoD: connection lost: closed
+30310788	ask	7	-	conn=1
+30310862	write_error	7	-	write FoD: connection lost: closed
+30361588	ask	8	-	conn=1
+30361655	write_error	8	-	write FoD: connection lost: closed
+30411489	ask	9	-	conn=1
+30411563	write_error	9	-	write FoD: connection lost: closed
+30461156	ask	10	-	conn=1
+30461223	write_error	10	-	write FoD: connection lost: closed
+30511313	ask	11	-	conn=1
+30511386	write_error	11	-	write FoD: connection lost: closed
+30561141	ask	12	-	conn=1
+30561216	write_error	12	-	write FoD: connection lost: closed
+30611010	ask	13	-	conn=1
+30611077	write_error	13	-	write FoD: connection lost: closed
+30660746	ask	14	-	conn=1
+30660819	write_error	14	-	write FoD: connection lost: closed
+30711376	ask	15	-	conn=1
+30711448	write_error	15	-	write FoD: connection lost: closed
+30761226	ask	16	-	conn=1
+30761309	write_error	16	-	write FoD: connection lost: closed
+30810996	ask	17	-	conn=1
+30811070	write_error	17	-	write FoD: connection lost: closed
+30860728	ask	18	-	conn=1
+30860805	write_error	18	-	write FoD: connection lost: closed
+30911392	ask	19	-	conn=1
+30911469	write_error	19	-	write FoD: connection lost: closed
+30961303	ask	20	-	conn=1
+30961369	write_error	20	-	write FoD: connection lost: closed
+31011271	ask	21	-	conn=1
+31011347	write_error	21	-	write FoD: connection lost: closed
+31062143	ask	22	-	conn=1
+31062219	write_error	22	-	write FoD: connection lost: closed
+31110950	ask	23	-	conn=1
+31111069	write_error	23	-	write FoD: connection lost: closed
+31161566	ask	24	-	conn=1
+31161631	write_error	24	-	write FoD: connection lost: closed
+31211416	ask	25	-	conn=1
+31211495	write_error	25	-	write FoD: connection lost: closed
+31261353	ask	26	-	conn=1
+31261429	write_error	26	-	write FoD: connection lost: closed
+31311201	ask	27	-	conn=1
+31311323	write_error	27	-	write FoD: connection lost: closed
+31360803	ask	28	-	conn=1
+31360879	write_error	28	-	write FoD: connection lost: closed
+31411490	ask	29	-	conn=1
+31411555	write_error	29	-	write FoD: connection lost: closed
+31461380	ask	30	-	conn=1
+31461447	write_error	30	-	write FoD: connection lost: closed
+31511295	ask	31	-	conn=1
+31511361	write_error	31	-	write FoD: connection lost: closed
+31561137	ask	32	-	conn=1
+31561213	write_error	32	-	write FoD: connection lost: closed
+31610783	ask	33	-	conn=1
+31610847	write_error	33	-	write FoD: connection lost: closed
+31661812	ask	34	-	conn=1
+31661882	write_error	34	-	write FoD: connection lost: closed
+31711754	ask	35	-	conn=1
+31711833	write_error	35	-	write FoD: connection lost: closed
+31761435	ask	36	-	conn=1
+31761510	write_error	36	-	write FoD: connection lost: closed
+31811312	ask	37	-	conn=1
+31811390	write_error	37	-	write FoD: connection lost: closed
+31860853	ask	38	-	conn=1
+31860924	write_error	38	-	write FoD: connection lost: closed
+31911702	ask	39	-	conn=1
+31911768	write_error	39	-	write FoD: connection lost: closed
+31961505	ask	40	-	conn=1
+31961581	write_error	40	-	write FoD: connection lost: closed
+32011343	ask	41	-	conn=1
+32011405	write_error	41	-	write FoD: connection lost: closed
+32060882	ask	42	-	conn=1
+32060944	write_error	42	-	write FoD: connection lost: closed
+32110752	ask	43	-	conn=1
+32110813	write_error	43	-	write FoD: connection lost: closed
+32161491	ask	44	-	conn=1
+32161564	write_error	44	-	write FoD: connection lost: closed
+32212163	ask	45	-	conn=1
+32212240	write_error	45	-	write FoD: connection lost: closed
+32261025	ask	46	-	conn=1
+32261104	write_error	46	-	write FoD: connection lost: closed
+32311773	ask	47	-	conn=1
+32311853	write_error	47	-	write FoD: connection lost: closed
+32361610	ask	48	-	conn=1
+32361693	write_error	48	-	write FoD: connection lost: closed
+32411544	ask	49	-	conn=1
+32411622	write_error	49	-	write FoD: connection lost: closed
+32461279	ask	50	-	conn=1
+32461343	write_error	50	-	write FoD: connection lost: closed
+32510875	ask	51	-	conn=1
+32510939	write_error	51	-	write FoD: connection lost: closed
+32561512	ask	52	-	conn=1
+32561577	write_error	52	-	write FoD: connection lost: closed
+32611330	ask	53	-	conn=1
+32611407	write_error	53	-	write FoD: connection lost: closed
+32661245	ask	54	-	conn=1
+32661383	write_error	54	-	write FoD: connection lost: closed
+32711173	ask	55	-	conn=1
+32711291	write_error	55	-	write FoD: connection lost: closed
+32760763	ask	56	-	conn=1
+32760839	write_error	56	-	write FoD: connection lost: closed
+32811534	ask	57	-	conn=1
+32811612	write_error	57	-	write FoD: connection lost: closed
+32861393	ask	58	-	conn=1
+32861455	write_error	58	-	write FoD: connection lost: closed
+32911169	ask	59	-	conn=1
+32911272	write_error	59	-	write FoD: connection lost: closed
+32961149	ask	60	-	conn=1
+32961213	write_error	60	-	write FoD: connection lost: closed
+33011761	ask	61	-	conn=1
+33011836	write_error	61	-	write FoD: connection lost: closed
+33061607	ask	62	-	conn=1
+33061686	write_error	62	-	write FoD: connection lost: closed
+33111395	ask	63	-	conn=1
+33111463	write_error	63	-	write FoD: connection lost: closed
+35075314	netlink	-	-	new_link
+35077640	netlink	-	-	new_addr
+35077693	netlink	-	-	new_route
+120011197	end	-	-	timeout twice=0 udp_rx=275367 conns=2

@@ -1,0 +1,54 @@
+t_us	event	frame	bytes	note
+1311	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+4822	answered	-	-	socket=0
+6421	handshake	-	-	conn=0 1rtt
+7407	ask	0	-	conn=0
+11061	first_byte	0	-	-
+19182	last_byte	0	262152	-
+26890	netlink	-	-	del_addr
+26930	netlink	-	-	del_route
+26931	netlink	-	-	del_route
+26932	netlink	-	-	del_route
+612816	netlink	-	-	new_link
+944761	ask	1	-	conn=0
+945150	send_error	-	-	socket=0 Network is unreachable (os error 101)
+945150	change	-	-	send_error no route: Network is unreachable (os error 101)
+949678	netlink	-	-	new_route
+979341	send_error	-	-	socket=0 Network is unreachable (os error 101)
+979341	change	-	-	send_error src=10.1.0.2->10.2.0.2
+979619	move	-	-	socket=1
+979414	send_error	-	-	socket=0 Network is unreachable (os error 101)
+980720	answered	-	-	socket=1
+983497	first_byte	1	-	-
+991282	last_byte	1	262152	-
+1882393	ask	2	-	conn=0
+1884215	first_byte	2	-	-
+1887095	last_byte	2	262152	-
+2819560	ask	3	-	conn=0
+2822414	first_byte	3	-	-
+2824373	last_byte	3	262152	-
+3756019	ask	4	-	conn=0
+3760469	first_byte	4	-	-
+3764395	last_byte	4	262152	-
+4692615	ask	5	-	conn=0
+4695628	first_byte	5	-	-
+4697890	last_byte	5	262152	-
+5630123	ask	6	-	conn=0
+5632870	first_byte	6	-	-
+5634648	last_byte	6	262152	-
+6567269	ask	7	-	conn=0
+6570090	first_byte	7	-	-
+6572766	last_byte	7	262152	-
+7503768	ask	8	-	conn=0
+7506627	first_byte	8	-	-
+7509180	last_byte	8	262152	-
+8441388	ask	9	-	conn=0
+8444049	first_byte	9	-	-
+8445946	last_byte	9	262152	-
+9377997	ask	10	-	conn=0
+9381305	first_byte	10	-	-
+9383575	last_byte	10	262152	-
+10315732	ask	11	-	conn=0
+10319210	first_byte	11	-	-
+10322289	last_byte	11	262152	-
+10322394	end	-	-	done twice=0 udp_rx=3231736 conns=1
