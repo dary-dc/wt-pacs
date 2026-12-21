@@ -34,6 +34,8 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | MAIN-BY-PR-DESIGN-REVIEW | 12-20 21:30 | MAIN-BY-PR-DESIGN done | blind; every quote re-fetched; findings in its status file; not merged: the owner reads the design first | 12-23 23:00 |
 | MAIN-BY-PR-DESIGN-FIX (appended by MAIN-BY-PR-DESIGN-REVIEW, 12-21 01:20: blocker B1) | 12-21 01:20 | — | a commit on `claude/main-by-pr-design` (PR 578); its status file | 12-22 20:00 |
 | MAIN-BY-PR-DESIGN-FIX-REVIEW (the same) | 12-21 01:20 | MAIN-BY-PR-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-23 23:00 |
+| RELEASE-MINOR-FIXES (added 2026-12-21 at the owner's word) | 12-21 13:00 | — | `claude/release-minor-fixes`: the minor findings below, closed or answered; its status file; draft PR into `claude/release-v0` | 12-22 20:00 |
+| RELEASE-MINOR-FIXES-REVIEW | 12-21 13:00 | RELEASE-MINOR-FIXES done | a merging review, as above | 12-23 20:00 |
 
 ## Briefs
 
@@ -216,3 +218,15 @@ as written. Nothing else changes. *Checked by:* each finding's text against the 
 
 *Plan.* A blind review of the fix commit on PR 578 against MAIN-BY-PR-DESIGN-REVIEW's findings: B1, M1, M2, M3 closed,
 nothing else changed but the minors, any new quote re-fetched; findings in its status file; not merged.
+
+### RELEASE-MINOR-FIXES (added 2026-12-21)
+
+*Plan.* Decided: the minor findings the merged reviews left, each closed by a test, a fix or a line saying why not, on a branch from
+`claude/release-v0`'s tip. From `docs/queue/SCROLL-REPORT-REVIEW/findings.md`: m1 the 2048-step memory cap gets a test; m3 a cine
+paint closing a reader's step: reproduce it in a test, then fix it or document it in `docs/client/design.md` §Known limits; m4
+`lab/visit-report/check.mjs` brought to schema 3 with WebDriver visits dropped, or removed if nothing runs it (named in the status
+file before removal). From `docs/queue/REPORTS-BY-CHOICE-REVIEW.md`'s findings: m1 a test that a hide before the host's answer still
+sends; m2 the lab check's label says `VISIT_REPORTS=0`; m3 `defaults.md`'s `?telemetry` row points at the right code. And
+`docs/lines/transport.md`: the cellular sitting ran 2026-12-10 (`claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`); it
+leaves the owed list for a pointer to its rows. *Rules out:* anything else. *Checked by:* the gate; each new test mutated; the comment
+budget.

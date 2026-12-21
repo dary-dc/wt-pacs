@@ -34,7 +34,7 @@ The workers read these in order, each until its closing time, and take the first
    GATE-NO-DAEMON-REVIEW done 12-16: no blocker; PR 552 (the procedure's line) merged into this branch `--no-ff` at `e90a795bb`; PR 553 (the gate) left for the release coordinator; m1 (whether "installs" covers README's setup) in its status file.
 7. `docs/queue-release-fixes-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes on the V0 release from the owner's use of the demo (the owner, 12-18); each review merges into `claude/release-v0`, nothing into `main`; nothing on the lab host.
 8. `docs/queue-deploy-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes from the first deploy (the owner, 12-18), kept by the deploy session; merges into `claude/release-v0`, one at a time with file 7's; nothing on the lab host.
-9. `docs/queue-network-change-2026-12-20.md`, closes 2026-12-27 23:59 UTC: two studies, documents only, and their blind reviews: what a network change costs and what connection migration is worth; the browser client inside an app. Nothing built, run or merged; nothing on the lab host.
+9. `docs/queue-network-change-2026-12-20.md`, closes 2026-12-27 23:59 UTC: what a network change costs and what connection migration is worth; the browser client inside an app; from 12-21 the mechanisms, a theory and a lab tool for each empirical arm, the tools that split a switch's wait, and the design of a client that migrates. Three rows build lab tools; nothing runs on a device, nothing merges; nothing on the lab host.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -59,6 +59,21 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 (D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
+
+## Resume 2026-12-21, 13:30 UTC (connection migration: the plan)
+
+**Start here; it replaces §2026-12-20 below where they differ.**
+* **The release:** `main` and the demo at `0318beb2d` (deployed 12-20). Owed: the phone over cellular, then the team's devices.
+  MAIN-BY-PR-DESIGN (PR 578) reviewed twice, no blocker: the owner reads it.
+* **Connection migration (the owner, 12-21):** no provisional recommendation; the best viable design, then built; ideas that keep
+  the current client wanted; a browser-only client may not meet the requirement (a browser migrates only HTTP/3, only on Android
+  Chromium), which the owner weighs with the team. Every claim verified before it is trusted: PR 577's review found it holds, with
+  one correction (Cronet's default is off) now queued.
+* **Queued 12-21** in `docs/queue-network-change-2026-12-20.md`: PR 577's fix; the mechanisms of migration and which stacks do each;
+  native reconnect against migration (a theory with its protocol, and the quinn tool, side by side); the browser client in an
+  Android app (a theory, and the probe app, side by side); the tools that split a switch's wait; then the design of a client that
+  migrates. In `docs/queue-release-fixes-2026-12-18.md`: RELEASE-MINOR-FIXES.
+* **Owed after the tools:** one phone session, run locally: network-change.md §6 measurements 1 to 4, the native arms, the probe.
 
 ## Resume 2026-12-20, 19:08 UTC (the release's fixes merged; what a network change costs)
 

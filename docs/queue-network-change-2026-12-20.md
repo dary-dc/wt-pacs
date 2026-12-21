@@ -5,6 +5,14 @@ amendments and the worker's procedure it cites ([`queue-2026-11-24.md`](queue-20
 loop included. Documents only: nothing is built or run, nothing holds the lab host, nothing is merged; the owner reads both studies
 and then chooses what is measured.
 
+**Added 2026-12-21 at the owner's word** (the rows from MIGRATION-BY-PLATFORM-FIX on): the studies' corrections, the
+mechanisms of migration and where each is implemented, a theory and a tool for each of the two empirical arms (native
+reconnect against native migration; the browser client inside an Android app), the tools that split a switch's wait, and the
+design of a client that migrates. Three rows build lab tools; none touches the product's code paths with an option on,
+none holds the lab host, and nothing here merges: the owner reads first. The owner's words: no provisional recommendation; the
+best viable design, then built; ideas that keep the current client are wanted; browser-first may not meet the product's goal
+(migration in a browser is HTTP/3 on Android Chromium only) and is for the team to weigh.
+
 Closes 2026-12-27 23:59 UTC.
 
 ## Rows
@@ -21,6 +29,22 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATION-BY-PLATFORM-REVIEW | 12-20 19:20 | MIGRATION-BY-PLATFORM done | blind; every quote re-fetched; findings in its status file; not merged | 12-25 12:00 |
 | APP-SHELL-OPTIONS-FIX | 12-20 00:00 | — | `claude/app-shell-options` (PR 575): APP-SHELL-OPTIONS-REVIEW's B1, M1–M3, m1–m3 closed in `docs/native/evidence/app-shell-options.md`; its status file | 12-25 12:00 |
 | APP-SHELL-OPTIONS-FIX-REVIEW | 12-20 00:00 | APP-SHELL-OPTIONS-FIX done | blind; each finding's closure checked, every new or changed quote re-fetched; findings in its status file; not merged | 12-26 12:00 |
+| MIGRATION-BY-PLATFORM-FIX (added 12-21 at the owner's word: verify before trusting) | 12-21 13:00 | MIGRATION-BY-PLATFORM-REVIEW done | `claude/migration-by-platform` (PR 577), pulled first: the review's M1, m1, m2, n1, n2 closed in `docs/transport/evidence/connection-migration.md` §6, `design.md`, the line doc; its status file | 12-23 12:00 |
+| MIGRATION-BY-PLATFORM-FIX-REVIEW | 12-21 13:00 | MIGRATION-BY-PLATFORM-FIX done | blind; each finding's closure checked, every new or changed quote re-fetched; findings in its status file; not merged | 12-24 12:00 |
+| MIGRATION-MECHANICS | 12-21 13:00 | — | `claude/migration-mechanics` from `claude/migration-official`: `docs/transport/evidence/migration-mechanics.md`; its status file; draft PR | 12-23 12:00 |
+| MIGRATION-MECHANICS-REVIEW | 12-21 13:00 | MIGRATION-MECHANICS done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
+| NATIVE-MIGRATION-THEORY | 12-21 13:00 | — | `claude/native-migration-theory` from `claude/release-v0`: `docs/native/evidence/native-migration.md` with the pre-registered protocol; its status file; draft PR | 12-23 12:00 |
+| NATIVE-MIGRATION-THEORY-REVIEW | 12-21 13:00 | NATIVE-MIGRATION-THEORY done | blind; every derivation redone, every quote re-fetched; findings in its status file; not merged | 12-24 12:00 |
+| NATIVE-MIGRATION-CLI | 12-21 13:00 | — | `claude/native-migration-cli` from `claude/release-v0`: `lab/switch-client/`; its status file; draft PR | 12-23 20:00 |
+| NATIVE-MIGRATION-CLI-REVIEW | 12-21 13:00 | NATIVE-MIGRATION-CLI done | blind; the code read whole, the emulated check re-run, mutants of its own; findings in its status file; not merged | 12-24 20:00 |
+| APP-SHELL-PROBE-THEORY | 12-21 13:00 | — | `claude/app-shell-probe-theory` from `claude/app-shell-options`: a dated section of `docs/native/evidence/app-shell-options.md`; its status file; draft PR into `claude/app-shell-options` | 12-23 12:00 |
+| APP-SHELL-PROBE-THEORY-REVIEW | 12-21 13:00 | APP-SHELL-PROBE-THEORY done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
+| APP-SHELL-PROBE | 12-21 13:00 | — | `claude/app-shell-probe` from `claude/release-v0`: `lab/devices/app-shell-probe/`, the APK as a release asset or the exact commands that build it; its status file; draft PR | 12-23 20:00 |
+| APP-SHELL-PROBE-REVIEW | 12-21 13:00 | APP-SHELL-PROBE done | blind; the app's code read whole, the build redone; findings in its status file; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-SPLIT-TOOLS | 12-21 13:00 | — | `claude/network-change-split-tools` from `claude/release-v0`: the lab page's rows, the phone's event log, two lab options; its status file; draft PR | 12-23 20:00 |
+| NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
+| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-REVIEW done, APP-SHELL-PROBE-THEORY-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
+| MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
 ## Briefs
 
@@ -110,3 +134,168 @@ as it stands, with its scope. *Sources:* vendor documentation, release notes, st
 forum only beside a primary source. *Rules out:* a cell filled from inference without a label; "not found" is an answer.
 *Checked by:* quotes verbatim with dates; source code by tag and file.
 
+
+### MIGRATION-BY-PLATFORM-FIX (added 2026-12-21)
+
+*Plan.* Decided: `docs/queue/MIGRATION-BY-PLATFORM-REVIEW.md` §Findings, on `claude/migration-by-platform` (PR 577), pulled first;
+documents only. M1: §6.2's sentence on Cronet's default corrected in place to what `components/cronet/url_request_context_config.cc`
+says at the tag (migration on network change set off before the app's options apply), quoted verbatim with the tag; HttpEngine's
+default labelled *theory*, as the review words it, unless an official page or source file settles it. m1: the scope relabelled
+"Chromium 159 (the bulk of stable) and 160 (a rollout)", with the version-history API's fractions and its fetch date. m2: the
+handover line in `docs/transport/design.md` keeps WebKit's *derived*. n1: where Safari offers WebTransport at all. n2: the line doc's
+date. Also, stated in plain words in §6's restated claim: Chromium's HTTP/3 migrates a connection that has any request in flight (an
+on-demand ask counts, not only a download) and closes an idle one; say what then happens to the next request (a new connection,
+0-RTT or not, from the same source). *Rules out:* any other change. *Checked by:* `scripts/check_links.py` clean; each change named
+against its finding in the status file. A session that wrote neither the study (uD1Y7FS7) nor its review (X65Nz72N).
+
+### MIGRATION-BY-PLATFORM-FIX-REVIEW (added 2026-12-21)
+
+Blind, by a session that wrote none of the study, its review or the fix: each finding closed or argued with a source; `git diff
+45fa9321e..` read whole, nothing else changed; every new or changed quote re-fetched. Blockers left: the second round, then `blocked`
+for the owner.
+
+### MIGRATION-MECHANICS (added 2026-12-21)
+
+*Question.* What does a migrated connection keep that a new one loses, by what mechanism, and which implementations do each part?
+The owner's list to explain and extend: a half-received frame kept; requests in flight kept (no re-send, no new place in the server's
+queue, the server's fill position and admission place kept); full speed kept when only the port changes; a move to Wi-Fi before the
+old network drops; the OS's signal used at once. *Read first, extend, repeat nothing:* `docs/transport/evidence/connection-migration.md`
+(with §6 on `claude/migration-by-platform`), `claude/network-change-theory:docs/transport/evidence/network-change.md` §2, `docs/native/quic.md`
+and `quic-compared.md`.
+*Deliver:* (a) each benefit, how it works at the level a reader of the code needs, from RFC 9000 (connection IDs, path validation,
+the amplification limit on a new path, NAT rebinding, preferred address, §9.4's congestion reset and its port-only exception), RFC 9002,
+RFC 9308 and RFC 9312, and the multipath QUIC draft at its current revision: what each mechanism needs from the client, the server, and
+anything between (a load balancer routing by connection ID: the QUIC-LB draft; several server processes: nginx's `quic_bpf`). (b) One
+table: a row per implementation (clients: Chromium's QUICHE, Cronet and HttpEngine, Apple's Network.framework and URLSession, quinn,
+quiche, msquic, ngtcp2, neqo, quic-go, s2n-quic; servers: quinn as this server uses it, nginx, and any server the deploy notes name),
+a column per mechanism of (a) plus "learns of a network change from the OS" and "WebTransport over the same connection": supported,
+off by default, not supported or not found, each with its source at a named tag or a dated page. (c) Which of the owner's benefits
+each platform's browser or native stack delivers today, read from (b) and PR 577's table. *Rules out:* a cell from inference without a
+label; a recommendation on transport. *Checked by:* quotes verbatim with dates, source code by tag and file; `quic-compared.md` gets a
+one-line pointer, not a copy.
+
+### MIGRATION-MECHANICS-REVIEW (added 2026-12-21)
+
+Blind: every quote re-fetched, every source-code cell re-read at its tag, every *derived* label re-derived; coverage against the
+brief's rows and columns. Findings graded B, M, m in its status file; not merged.
+
+### NATIVE-MIGRATION-THEORY (added 2026-12-21)
+
+*Question.* What should a native client's reconnect and its migration each cost on a phone, and how is the comparison measured so
+that only migration differs? Runs beside NATIVE-MIGRATION-CLI, which builds the tool; this row fixes the protocol the tool is run by.
+*Read first:* `claude/network-change-theory:docs/transport/evidence/network-change.md` §3 to §6 (its formulas and terms `S`, `D`, `R`,
+`X`); `docs/native/quic.md`, `quic-compared.md` §4.5, §8.5; `docs/WIRE.md` §The raw QUIC mapping.
+*Deliver:* (a) how a native client learns of a change, from official pages: Android's `ConnectivityManager.NetworkCallback`
+(`onAvailable`, `onLost`, `onCapabilitiesChanged`), `Network.bindSocket`, and the "mobile data always active" setting; Apple's
+`NWPathMonitor` and Network.framework's QUIC with its multipath and handover service types. (b) How quinn moves a client
+(`Endpoint::rebind` at the version the lab's `Cargo.lock` pins: what it sends, how the server validates, what the congestion
+controller does) and what it does not do (probing before the move, several paths). (c) What a command-line program over `adb shell`
+can and cannot reproduce of an app: which signals it gets (rtnetlink route and address changes), whether it can send on mobile data
+while Wi-Fi is the default, and what the app would do better; each answer sourced or labelled. (d) For arms D (native reconnect, with
+and without 0-RTT) and E (native migrate, on the OS's signal and on a write error), per switch kept by network-change.md §3: the
+predicted wait as a formula in its terms and a band. (e) The pre-registered protocol for the CLI: the emulated run (network namespaces,
+the switch scripted, loss and delay set) and the phone run (switches, rounds, interleaving of D and E, the decision rule fixed before
+any run, what refutes (d)), and the differences theory makes firm for the setup, checked first by an intervention (CLAUDE.md
+§Measurement; the coordinator's rule of 2026-12-10). *Rules out:* a measured claim; a choice of transport. *Checked by:* every number
+labelled measured, derived, source or theory; quotes verbatim with dates.
+
+### NATIVE-MIGRATION-THEORY-REVIEW (added 2026-12-21)
+
+Blind: every derivation redone, every quote re-fetched, the protocol checked against CLAUDE.md §Measurement (interleaving, where the
+host saturates, the intervention checks). Findings in its status file; not merged.
+
+### NATIVE-MIGRATION-CLI (added 2026-12-21)
+
+*Plan.* Decided: one command-line program, quinn as the server uses it, speaking the server's raw QUIC mapping (`docs/WIRE.md`; the
+server's `--raw-quic`), so the server does not change. Two modes in one binary so that only migration differs: `reconnect` (a new
+connection after the change, 0-RTT on or off) and `migrate` (`Endpoint::rebind` on a new socket). Two triggers: the OS's change (an
+rtnetlink watch of routes and addresses) and a write error or silence. It asks frames as the viewer does (one at a time at a set
+pace, or a fill) and writes one row per event with a monotonic time: the change seen, the move or dial started, the first packet
+answered on the new path, the first and the last byte of each frame, bytes received twice. Built for Linux x86_64 and Android
+aarch64 (the NDK; the exact commands in the README if the cloud cannot fetch it). *Checked by:* an emulated switch in network
+namespaces (two veth links, the default route moved by a script), run here: both modes move or reconnect and their rows show it;
+where namespaces are refused in the cloud, the refusal's exact error and the commands for a local run. Tests mutated (CLAUDE.md
+§Measurement). The protocol it is run by is NATIVE-MIGRATION-THEORY's; expose the knobs that row will need (pace, frame, trigger,
+0-RTT) and nothing else. *Rules out:* changes to the server or the client; a timed claim from the emulated run beyond "it works".
+`lab/` holds it; `docs/lines/native.md` updated.
+
+### NATIVE-MIGRATION-CLI-REVIEW (added 2026-12-21)
+
+Blind: the code read whole, the emulated check re-run, mutants of its own, the comment budget; whether one binary's two modes really
+differ only in the move. Findings in its status file; not merged.
+
+### APP-SHELL-PROBE-THEORY (added 2026-12-21)
+
+*Question.* Can the browser client run unchanged in an app's web view on Android and on iOS, with frames from a native part on the
+device? The two unknowns PR 575 left, settled from official pages and engine source at named tags, before the probe is run.
+*Read first:* `claude/app-shell-options:docs/native/evidence/app-shell-options.md` and its review `docs/queue/APP-SHELL-OPTIONS-REVIEW.md`.
+*Deliver:* (1) Cross-origin isolation and SharedArrayBuffer: Android WebView's opt-in of 2026 (the API, the WebView version, the page
+headers it still needs, from an official page or the androidx.webkit source); WKWebView's (the iOS version, the conditions). Whether
+the client could do without SharedArrayBuffer, from `client/transport/consumer.js`, and at what cost. (2) A page reaching a native part
+on the device: a WebSocket to a loopback port from an https page (mixed content, Chromium's Local Network Access and its state in
+WebView, iOS's local-network permission and App Transport Security); a custom scheme answered by the app
+(`shouldInterceptRequest` or `WebViewAssetLoader`, `WKURLSchemeHandler`), whether it streams; a message channel
+(androidx.webkit `WebMessageCompat` with ArrayBuffer, `WKScriptMessageHandlerWithReply`), whether it carries binary. For each: the
+copies, any published throughput, and whether the client's WebSocket path fits unchanged. (3) What can be settled without an iPhone
+(official pages, the simulator's limits) and what cannot. (4) The probe's pre-registered checks: each check, its expected result from
+(1) to (3), and the result that refutes it. *Rules out:* dropping an option on anything but a sourced hard constraint. *Checked by:*
+quotes verbatim with dates; source by tag and file.
+
+### APP-SHELL-PROBE-THEORY-REVIEW (added 2026-12-21)
+
+Blind: every quote re-fetched, every source-code claim re-read at its tag, the probe's checks against the theory. Findings in its status
+file; not merged.
+
+### APP-SHELL-PROBE (added 2026-12-21)
+
+*Plan.* Decided: the smallest Android app that answers the two unknowns on a real phone: Kotlin, a plain `WebView` (every shell PR 575
+weighs uses the system web view on Android, so a plain one answers for them all), no framework. It loads a test page two ways: from
+the app (`WebViewAssetLoader`, the client's isolation headers set) and from a URL typed at start. The page reports, in a row it shows
+and can export: `crossOriginIsolated`, `SharedArrayBuffer`, WebAssembly threads, WebCodecs, OPFS, OffscreenCanvas, WebGL2, workers;
+then a WebSocket to a tiny echo server the app runs on a loopback port (binary frames of 64 KiB to 4 MiB, the round trip and the rate
+for each), and the same bytes through a `WebMessagePort` with ArrayBuffer if the WebView offers it. The opt-in for isolation is on
+where the API exists; the row records its WebView version. Built in the cloud with the Android SDK's command-line tools; if they
+cannot be fetched there, the exact error and the commands for a local build. *Rules out:* the client's own code in the app (the test
+page only); any server change. *Checked by:* the build reproduced from the README; the page's checks run in desktop Chromium as a
+smoke test. The run on the owner's phone is a later local session; APP-SHELL-PROBE-THEORY's pre-registered checks decide it.
+`docs/lines/native.md` updated.
+
+### APP-SHELL-PROBE-REVIEW (added 2026-12-21)
+
+Blind: the app's code read whole, the build redone from the README, the page's checks matched against APP-SHELL-PROBE-THEORY's list.
+Findings in its status file; not merged.
+
+### NETWORK-CHANGE-SPLIT-TOOLS (added 2026-12-21)
+
+*Plan.* Decided: the tools that measurement 1 of `claude/network-change-theory:docs/transport/evidence/network-change.md` §6 needs,
+and the options measurements 2 and 3 need. (1) The lab page's rows gain, each with a monotonic time: `change` and `online` events,
+`transport.closed` and its reason, each dial's start, end and failure, the transport file's fetch. (2) A phone-side log of the OS's
+network events beside them (`adb logcat` lines of the default network's change, and `adb shell ip monitor` if allowed), on one time
+base with the page's rows; the device kit's collector gains it (`lab/devices/`). (3) Two options in the lab, off by default: dial at
+once on `change`; dial with the pair already in hand and read the transport file only on a refusal; and a make-before-break dial when a
+new network appears while the old works. Each option is a query parameter of the lab page only; the viewer is unchanged. *Checked by:*
+the gate; each new row seen in a headless run (an emulated close for the dial rows); tests mutated; the comment budget. *Rules out:* a
+timed claim; a product default changed. `docs/lines/transport.md` on the branch updated.
+
+### NETWORK-CHANGE-SPLIT-TOOLS-REVIEW (added 2026-12-21)
+
+Blind: code read whole, mutants of its own, the gate; that each option is off unless asked and the viewer untouched; that the rows'
+times share one clock with the phone's log or the offset is measured. Findings in its status file; not merged.
+
+### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
+
+*Question.* What is the best viable client that keeps its connection across a network change on Android and iOS (and desktop, said
+apart), keeping as much of the current browser client as the evidence allows? Not a provisional recommendation: a design to build.
+*Read first:* every evidence file of this queue, as fixed and reviewed; `docs/native/quic.md`; `docs/client/design.md`.
+*Deliver, by CLAUDE.md §Measurement's rule for choosing between candidates:* the survivors, each eliminated only on a sourced hard
+constraint (at least: the page in an app over a native QUIC part, a shell over the OS's own stack, a full native client, the browser
+with a fast reconnect as the comparator); a best-effort design per survivor (components, who owns what, what of the client is kept,
+per platform); what theory predicts for each on the switches kept, and what is still unknown; the decision each owed run settles,
+linked to the protocols of NATIVE-MIGRATION-THEORY and APP-SHELL-PROBE-THEORY. `docs/native/design.md` in the shape CLAUDE.md §Docs
+gives (Open holds the choice until the runs). *Rules out:* building anything; a candidate weakened to lose. *Checked by:* each claim
+pointing at its evidence; labels kept.
+
+### MIGRATING-CLIENT-DESIGN-REVIEW (added 2026-12-21)
+
+Blind, as an advocate for each candidate in turn: is any written below its best, dropped without a sourced hard constraint, or
+predicted from a number without a label. Findings in its status file; not merged.
