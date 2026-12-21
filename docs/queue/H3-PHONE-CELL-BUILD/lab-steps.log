@@ -1,0 +1,11 @@
+OK
+fetch-range: ok
+ok test_phone_logs_written_labelled
+ok test_levers_floor_from_c3
+h3 cells and net log: every claim holds
+h3 ask during a fill and the fill's levers: every claim holds
+ok test_deploy_sh_takes_stats_after_any_mode
+comment budget ok
+LINK docs/transport/evidence/h3-fetch.md:201: ../WIRE.md -> missing docs/transport/WIRE.md
+checked 411 files, 4599 links, 5207 backticked paths (347 named beside their commit or removal); 1 unresolved
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
