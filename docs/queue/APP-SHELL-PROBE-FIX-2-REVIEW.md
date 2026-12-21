@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:05 UTC
-heartbeat: 2026-12-21 17:06 UTC
+heartbeat: 2026-12-21 17:08 UTC
 by: d7HTXWW5
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ brief. Rules out: a phone run, timed claims, edits to the PR. Findings in §Find
 
 ## Resume
 
+2026-12-21 17:08 UTC: build redone from README: SDK android-37.0 + build-tools 35.0.0, both APKs (1,303,620 / 1,303,612 B), 6 tests pass, merged manifests + aapt2 badging targetSdk 37, compileSdk 37, cleartext only in allowed. Next: node smoke.mjs, m2 mutants, plain compileSdk=37 check, findings.
 2026-12-21 17:06 UTC: diff 1b7707083..a5d2568b9 read whole (worktree /tmp/claude-0/probe); drafts: README 'Desktop smoke test' para lost its blank line (joins list item 3), 'judged at' target unsourced, n1 mapping omits I0. Next: SDK per README to ~/android-sdk, gradle build+tests with mirror init, manifests, smoke, mutants.
 2026-12-21 17:05 UTC: claimed. Next: the brief.
 
