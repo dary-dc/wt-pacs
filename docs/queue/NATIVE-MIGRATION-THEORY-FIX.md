@@ -4,6 +4,22 @@ heartbeat: 2026-12-21 15:49 UTC
 by: wPSHvbim
 outputs: (none yet)
 
+## Changes
+
+Each finding of `docs/queue/NATIVE-MIGRATION-THEORY-REVIEW.md` §Findings against its change in
+`docs/native/evidence/native-migration.md` (`claude/native-migration-theory` 923e1f1f5, 18a08d1a4; `git diff 4b5994f84..`):
+
+* B1: §2 new bullet "Before validation the server sends one datagram" (paths.rs:84–85, :127–128, :160; mod.rs:590–599, :2832–2841); §4 E's cost `[2R, 3R] + X(f)`, `R + X(f)` only within one datagram; E − D1 in `[−ΔX, +R − ΔX]`; the §8.5 remark rewritten; the per-switch table's E, E-err, C0, NAT and mobile-to-Wi-Fi cells; bands E-os "D1 to D1 + 0.05–0.11 s", E-err and C0 `+ 0.24–0.62 s`; §5.3 refutation `[−R − 0.1 s, +0.1 s]`; the answer in short; the plain prose.
+* B2: §5.3 a *fill* state on the phone (Wi-Fi lost, the switch sent when the middle frame's first byte lands), its statistic, `ΔX̂` from D1's bytes received twice, its prediction `[ΔX̂ − R, ΔX̂]` and its rule; the pace state restated as "ties or loses" against "§4 refuted".
+* B3: §4 the socket before the switch fixed per arm (C0 unbound; D1, E-os, E-err bound by `netId` on the phone, by address in the emulator); the bound send's `ENETUNREACH` predicted from netd's rules (RouteController.cpp:825, :1143; .h:85; sha256 b0f702dd6976, 98cad8dbb9c0) and Linux v6.12 (fib_rules.c:121–122; route.c:2649, :2686–2689); new I8 on the phone; I4 rewritten for the bound address; §5.2/§5.3 bindings.
+* B4: §5.3 four conditions interleaved in seeded blocks of four, a settle (dumpsys state, at most 60 s, then 10 s), presence logged per round, rules grouped by presence.
+* M1: §3 the netd comment quoted whole (NetworkController.cpp:956–958); ConnectivityService getNetworkPermission (:10351–10359), the Shell manifest (:113), PermissionMonitor (:339–340, :565–566); still *theory*: I6; the app column's `CHANGE_NETWORK_STATE`.
+* M2: §2 the dual-stack bullet (server.rs:279–283, quinn-udp unix.rs:781–785, mod.rs:3069); I2 on both binds with a port-only change; the NAT row; §5.2's server on its dual-stack default.
+* m1: §4 bands' `a = 0` sentence. m2: §4 terms, `D_rt` for the CLI; §5.3's refutation in `D_rt`. m3: §5.3 the internet host's CPU recorded, 80 % per core. m4: I3's fallback a 1-RTT resumption (rustls builder.rs:113, :123).
+* n1: §2 EMSGSIZE also `Ok(())` (:209–212). n2: §2 line-number note. n3: four Android quotes' spaces removed. n4: §2 `:263`, `prev_socket` (:256, :500–517).
+
+Not changed: network-change.md's native-migrating row has the same gap (noted in `docs/lines/native.md`). `scripts/check_links.py`: 5 unresolved, the same 5 before and after (two are `lab/switch-client/`, on `claude/native-migration-cli`).
+
 ## Resume
 
 2026-12-21 15:49 UTC: 2026-12-21 16:50 UTC: all findings fixed at 18a08d1a4 (923e1f1f5, 18a08d1a4) on claude/native-migration-theory; line doc updated. Next: PR 582 body note, findings map in status file, done.
