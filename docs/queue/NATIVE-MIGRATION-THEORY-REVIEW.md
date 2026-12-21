@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:34 UTC
-heartbeat: 2026-12-21 14:39 UTC
+heartbeat: 2026-12-21 14:41 UTC
 by: vQkAoKVA
-outputs: (none yet)
+outputs: claude/work-ledger: findings in docs/queue/NATIVE-MIGRATION-THEORY-REVIEW.md; FIX rows appended; PR 582 not merged
 
 ## Plan
 
@@ -121,3 +121,12 @@ interventions first. The patches touch no line read here (probe-every-space acts
 2026-12-21 14:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: four blockers, fix loop started (NATIVE-MIGRATION-THEORY-FIX, then -FIX-REVIEW; MIGRATING-CLIENT-DESIGN now waits on the re-review); findings in §Findings above. Reviewed PR 582 at 4b5994f84; documents only, nothing run, nothing merged.
+B1: arm E's best case `R + X(f)` ignores the server's amplification limit before validation (one datagram), so for any real frame a quinn migration ties a reconnect at best and costs up to one R; bands, refutation interval and headline change.
+B2: the decision rule cannot choose migration without refuting §4, and the state where migration can gain (a half-received frame, a fill) is not run on the phone.
+B3: the arms' sockets before the switch are not fixed, so unbound arms migrate passively and E-err collapses into C0.
+B4: the always-on blocks run one after the other, not interleaved.
+M1: a netd comment quoted without "when using the system default network"; the conclusion probably holds by another sourced path. M2: the default dual-stack server sees IPv4 clients as mapped IPv6, so every move resets RTT and window, port-only included. m1-m4, n1-n4 small.
+Checked right: every quote re-fetched (Apple and AOSP sha256 prefixes match; Android verbatim but for spacing), crates match their checksums, 0-RTT refused, D1's 2R + X(F), the measured terms. The line doc on the study's branch is left to the fix row; this row pushed only the ledger.
+In plain words: the study reads the library carefully, but it missed one rule: after a move the server may send only one packet until the phone proves its new address. So moving the connection never beats a fresh one for a normal picture, and the planned test could not have picked "move" anyway. The fix row corrects the arithmetic and makes the test able to pick either answer.
