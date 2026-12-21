@@ -33,7 +33,7 @@ only where it beats the browser on a measurement.
   an Android app with a plain `WebView` that records isolation (with and without the allowlist), a streamed app
   response, and the cost of a loopback WebSocket, a message port and a reply proxy for the client inside an app (the
   unknowns of #575), in two builds targeting API 37 (cleartext allowed by config, and the platform default). Built and
-  smoke-tested in the cloud; both reviews' findings closed 2026-12-21; owed: the third review, then the run on the owner's phone,
+  smoke-tested in the cloud; both reviews' findings closed 2026-12-21; owed: the review of the second fixes, then the run on the owner's phone,
   judged by the checks pre-registered in a dated section of the app shell study. iOS and the shared-buffer message are not probed.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
