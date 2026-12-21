@@ -87,6 +87,8 @@ Closes 2026-12-27 23:59 UTC.
 | RECONNECT-0RTT-FIX-REVIEW (appended by RECONNECT-0RTT-REVIEW, 12-21) | 12-21 18:00 | RECONNECT-0RTT-FIX done | blind; each finding's closure checked, every new quote re-fetched and source line re-read; findings in its status file; not merged | 12-25 20:00 |
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 12-21: blockers B1, B2; M1, m1-m4, n1-n2) | 12-21 18:10 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` §5 (and `docs/native/design.md` §Open 1 if its line moves); its status file; documents only, not merged | 12-25 18:00 |
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX-REVIEW (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 12-21) | 12-21 18:10 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX done | blind; each finding's closure checked; whether each arm can lose only on its merits; findings in its status file; not merged | 12-26 18:00 |
+| SPLIT-RUN-PROTOCOL-FIX (appended by SPLIT-RUN-PROTOCOL-REVIEW, 12-21: blockers B1-B3; M1-M2, m1-m6, n1-n2) | 12-21 18:25 | SPLIT-RUN-PROTOCOL-REVIEW done | `claude/network-change-theory` (PR 576), pulled first: the findings closed in §7 of `docs/transport/evidence/network-change.md`; its status file; documents only, not merged | 12-23 18:00 |
+| SPLIT-RUN-PROTOCOL-FIX-REVIEW (appended by SPLIT-RUN-PROTOCOL-REVIEW, 12-21) | 12-21 18:25 | SPLIT-RUN-PROTOCOL-FIX done | blind; each finding's closure checked; against CLAUDE.md §Measurement and §6; not merged | 12-24 12:00 |
 
 ## Briefs
 
@@ -707,3 +709,19 @@ by:* each finding answered by line in the status file; §5's plain-words paragra
 
 Blind: each finding's closure checked against the review's status file, §5 re-read against `CLAUDE.md` §Measurement and
 whether each arm can lose, or win, only on its merits. Findings in its status file; not merged.
+
+### SPLIT-RUN-PROTOCOL-FIX (appended by SPLIT-RUN-PROTOCOL-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/SPLIT-RUN-PROTOCOL-REVIEW/findings.md` in §7 of `docs/transport/evidence/network-change.md`
+on `claude/network-change-theory` (PR 576), pulled first, by a session that builds and runs nothing; §6 unchanged. Simplest
+first: B1, measurement 2's transport file (or page) from an origin across the radio, named in Fixtures, else 2 does not run,
+and the viewer arm decided now; B2, each round's switch offset drawn uniform in `[0, P)`, the list written into §7, the same
+for every arm of a round; B3, `t_change` as the first type-changing `change`, dials on other `change` rows counted, 3 scored
+on the type-changing `change`'s session, the re-check reading for an option that fired early; M1, a noise rule written per
+measurement ("not decided at this n"); M2, Williams order and a settle of at least 30 s; m1-m6, n1-n2 as the findings say.
+*Rules out:* changing §6's predictions; any run. *Checked by:* the status file walks each finding and CLAUDE.md §Measurement.
+
+### SPLIT-RUN-PROTOCOL-FIX-REVIEW (appended by SPLIT-RUN-PROTOCOL-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file; the protocol again against CLAUDE.md §Measurement and §6;
+whether each arm can lose only on its merits. Findings; not merged.
