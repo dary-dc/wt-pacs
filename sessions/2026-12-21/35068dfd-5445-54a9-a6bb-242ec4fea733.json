@@ -1,0 +1,28 @@
+{
+ "input": 89,
+ "read": 3852388,
+ "w5m": 0,
+ "w1h": 78085,
+ "out": 19127,
+ "requests": 46,
+ "side_requests": 0,
+ "start_load": 48018,
+ "peak_context": 107320,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.7781,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-21T22:38:12.776Z",
+ "through": "2026-12-21T23:05:00.020Z",
+ "session_id": "35068dfd-5445-54a9-a6bb-242ec4fea733",
+ "line": "usage: 46 requests (0 subagent), read 3852k, write 0 5m + 78k 1h, input 89, output 19k, start load 48k, peak context 107k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$1.78 at list price, claude-opus-5-5, through 2026-12-21 23:05 UTC",
+ "branch": "claude/network-change-split-tools",
+ "remote_session": "cse_01BSzJmzQLnttQ178f4xzWN5",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
