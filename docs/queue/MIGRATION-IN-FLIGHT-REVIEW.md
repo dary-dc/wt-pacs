@@ -4,6 +4,18 @@ heartbeat: 2026-12-21 15:11 UTC
 by: 1tyhJSUh
 outputs: (none yet)
 
+## Plan
+
+Decided by the row: a blind review of `migration-mechanics.md` §5 (`claude/migration-mechanics` ced06ed09, PR 579) against
+MIGRATION-IN-FLIGHT's brief and plan; findings here; nothing merged.
+1. Re-fetch RFC 9000 §2.2, §9, §13.3 and RFC 9002 §5, §6, §9.4; compare every quote verbatim.
+2. Re-read quinn-proto at the version `Cargo.lock` pins (crate source): loss detection, PTO, migration's path reset,
+   retransmit queue; check every code claim by file and function.
+3. Redo every derivation ((a)'s 2R+d, 6R+d, the band, the 1 024 ms PTO) from the stated inputs.
+4. Re-read the client (`downloader.js`, `consumer.js`) and the server's sending code at the commit named; check (c), (d).
+5. Classify: blocker (a wrong claim the design would rest on), major, minor, nit; labels (theory/derived/measured) checked.
+Checked by: each finding cites source text or file:line at a tag. If a blocker: append -FIX and -FIX-REVIEW rows.
+
 ## Resume
 
 2026-12-21 15:11 UTC: claimed. Next: the brief.
