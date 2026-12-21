@@ -117,7 +117,9 @@ app (Tauri 2: Rust)                                            server (unchanged
   `kMigrateSessionsOnNetworkChangeV2` on by default on Android, no override in the WebView (*CM* §6.2–§6.3, source). So
   B on Android needs **no native part**: the page fetches each frame over HTTP/3 and Chromium moves a connection with a
   request open on the OS's default-network signal, back to the default network too (*MM* §4, `:3155`); an idle one closes
-  `ERR_NETWORK_CHANGED` and the next request opens a new one, racing TCP (*CM* §6.2, §6.4; its review's m1). A native
+  `ERR_NETWORK_CHANGED` and the next request opens a new one, racing TCP (*CM* §6.2, §6.4; its review's m1). A frame
+  cut by a closed connection is asked again by range, `2R + X(f)`, not whole (*NC* §4): the half-received frame is kept
+  even without a move, which no WebTransport candidate's re-dial gives. A native
   part on HttpEngine would add only `setDefaultNetworkMigration`, which the WebView's default already gives (*theory*).
   **Costs:** a frame door over HTTP/3 (the frames as resources; a stock nginx served the series so in the lab, *H3* §What
   ran, with `quic_bpf on` for a moved connection to reach its worker, *H3* §A network change); a new fetch path in the
@@ -126,7 +128,9 @@ app (Tauri 2: Rust)                                            server (unchanged
 * **iOS: WKWebView with a Swift part on Network.framework.** Raw QUIC with our ALPN `wt-pacs/1` over `NWConnection`
   (Network.framework "does raw QUIC with our own ALPN, datagrams, L4S/ECN and automatic Wi-Fi ↔ cellular migration",
   [`../quic.md`](../quic.md) §1), `multipathServiceType = .handover` ("Enable connection migration on NWParameters for
-  QUIC", WWDC22, *CM* §6.2, document), its frames handed to the page as in A. The page as in A, on the app's scheme.
+  QUIC", WWDC22, *CM* §6.2, document), its frames handed to the page as in A. The page as in A, on the app's scheme. Where `.handover` does
+  not move it, Apple's own advice is make-before-break by a new connection on `betterPathUpdateHandler` (*NM* §1, source),
+  which the Swift part can do as A's re-dial does.
   **Costs and limits:** the move is the system's, "only use other interfaces when the primary interface is lost", so
   after the loss, not before (*MM* §3); no controller, RTT or loss knob ([`../quic.md`](../quic.md) §1); whether the
   multipath entitlement is needed for QUIC: not stated (*CM* §6.2); a Swift QUIC part, no Rust.
@@ -141,8 +145,8 @@ app (Tauri 2: Rust)                                            server (unchanged
   if a move before the drop is wanted (*MM* §4: quinn has no probe).
 * **Kept:** the core's modules, which mirror the browser's ([`../../client/design.md`](../../client/design.md) §What it
   is); **not kept:** the page: every screen, the UI, the display controls again per platform ([`../README.md`](../README.md)
-  §4, the mobile window untried). Gains A lacks: background work rules apart, native decode routes (the `P010` route,
-  [`../README.md`](../README.md) §Status), no WebView feature question.
+  §4, the mobile window untried). Gains A lacks: native decode routes (the `P010` route, [`../README.md`](../README.md) §Status), no WebView
+  feature question.
 * **Per platform:** Android (quinn has Android CI), iOS (no iOS CI; receive cost unknown, [`../quic.md`](../quic.md) §1),
   desktop (the winit window exists).
 
