@@ -43,11 +43,13 @@ Closes 2026-12-27 23:59 UTC.
 | NATIVE-MIGRATION-CLI-FIX-REVIEW (appended by NATIVE-MIGRATION-CLI-REVIEW, 12-21) | 12-21 15:30 | NATIVE-MIGRATION-CLI-FIX done | blind; each finding's closure checked, the new tests mutated, the emulated check re-run; findings in its status file; not merged | 12-26 20:00 |
 | APP-SHELL-PROBE-THEORY | 12-21 13:00 | — | `claude/app-shell-probe-theory` from `claude/app-shell-options`: a dated section of `docs/native/evidence/app-shell-options.md`; its status file; draft PR into `claude/app-shell-options` | 12-23 12:00 |
 | APP-SHELL-PROBE-THEORY-REVIEW | 12-21 13:00 | APP-SHELL-PROBE-THEORY done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
+| APP-SHELL-PROBE-THEORY-FIX (appended by APP-SHELL-PROBE-THEORY-REVIEW, 12-21: blocker B1; M1, m1-m4, n1-n2) | 12-21 16:00 | — | `claude/app-shell-probe-theory` (PR 581), pulled first: the findings closed in §9 of `docs/native/evidence/app-shell-options.md`; its status file; PR updated | 12-23 12:00 |
+| APP-SHELL-PROBE-THEORY-FIX-REVIEW (appended by APP-SHELL-PROBE-THEORY-REVIEW, 12-21) | 12-21 16:00 | APP-SHELL-PROBE-THEORY-FIX done | blind; each finding's closure checked, every new or changed source line re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
 | APP-SHELL-PROBE | 12-21 13:00 | — | `claude/app-shell-probe` from `claude/release-v0`: `lab/devices/app-shell-probe/`, the APK as a release asset or the exact commands that build it; its status file; draft PR | 12-23 20:00 |
 | APP-SHELL-PROBE-REVIEW | 12-21 13:00 | APP-SHELL-PROBE done | blind; the app's code read whole, the build redone; findings in its status file; not merged | 12-24 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS | 12-21 13:00 | — | `claude/network-change-split-tools` from `claude/release-v0`: the lab page's rows, the phone's event log, two lab options; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
-| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
+| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
 ## Briefs
@@ -290,6 +292,21 @@ quotes verbatim with dates; source by tag and file.
 
 Blind: every quote re-fetched, every source-code claim re-read at its tag, the probe's checks against the theory. Findings in its status
 file; not merged.
+
+### APP-SHELL-PROBE-THEORY-FIX (appended by APP-SHELL-PROBE-THEORY-REVIEW, 12-21: blocker B1; M1, m1-m4, n1-n2)
+
+*Plan.* Decided: `docs/queue/APP-SHELL-PROBE-THEORY-REVIEW.md` §Findings holds each finding with its source line and the fix it
+asks; documents only, on `claude/app-shell-probe-theory` (pulled first), nothing built or run. In order: B1 (§9.1's WKWebView
+paragraph, §9.3's settled list, check i1 with `typeof SharedArrayBuffer` and a worker's `Atomics.wait`, a new i1b over https, the
+owner's paragraph; re-read the WebKit lines the finding cites at `WebKit-7625.2.8.18.3` first, and if a path the review missed gives
+a scheme page the isolated process, cite it and argue the finding instead), then M1, m1-m4, n1-n2 as written. *Rules out:* any
+change outside §9, its Sources and the line doc. *Checked by:* every new source line by tag and file, every label (derived,
+theory) kept, `scripts/check_links.py` clean. A session that wrote neither §9 (HWdysZPS) nor its review (hkyxuNJF).
+
+### APP-SHELL-PROBE-THEORY-FIX-REVIEW (appended by APP-SHELL-PROBE-THEORY-REVIEW, 12-21)
+
+A session that wrote none of §9, its review or the fix: each finding closed or argued, every new or changed source line re-read at
+its tag, the checks I0-I4, i1, i1b against the theory. Findings in its status file; not merged.
 
 ### APP-SHELL-PROBE (added 2026-12-21)
 
