@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-21 22:38 UTC
-heartbeat: 2026-12-21 22:46 UTC
+heartbeat: 2026-12-21 22:54 UTC
 by: Q9sDSCVW
 outputs: (none yet)
 
 ## Resume
 
+2026-12-21 22:54 UTC: 53baca07f: CI gate failed on 8db5/ed3e at line-doc size (codecs 15556, release 12893); fixed: migration work moved to transport.md T8, release entry shortened. Next: read CI on 53baca07f at claude/release-migration-docs, PR 592 body, line doc, done
 2026-12-21 22:46 UTC: 8db5a6a6c: all four merged; handover.py reads the new rows (moved), check_links 6 (3 base + 2 PR 585 + 1 quoted anchor in mechanics §5). Pushed as claude/release-migration-docs; next: read CI's gate there, line doc, PR 592 body, done
 2026-12-21 22:45 UTC: c659add93: by-platform and mechanics merged, the §3 line added. Next: merge network-change-theory, check handover.py and path-stats.sh, check_links, push as claude/release-migration-docs, read CI
 2026-12-21 22:42 UTC: 4bd: integration test pushed; mutants constant address (both tests fail) and read-once (integration fails) killed. Next: full cargo test with/without telemetry, absence check, then merge by-platform, mechanics, network-change-theory
