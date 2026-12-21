@@ -65,7 +65,7 @@ clone's `HEAD`, the running `deploy.sh` hands over to the target commit's own `d
 ## Minors
 
 * **m1** §1: "`<commit>-stats`" is pushed for `wt-pacs-server` only (`image.yml`, the `manifest` job's last line), not
-  for `wt-pacs-web`; (b)'s copy list should name the five tags per image as built, plus `-stats` for the server alone.
+  for `wt-pacs-web`; (b)'s copy list is `<sha>` and `<sha>-dev` for both images and `<sha>-stats` for the server alone.
 * **m2** (b) on a push to `main` races the release's own image run if the release PR is merged before that run ends; the
   copy then finds no images. §4 makes the image checks optional; under (b) they are required, or the copy job waits.
 * **m3** `docs/deploy/` is a new subject with `design.md` and no `design.html` (CLAUDE.md §Docs); fine for a design

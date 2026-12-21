@@ -32,6 +32,8 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | WINDOW-SHARE-FIX-REVIEW (the same) | 12-18 18:05 | WINDOW-SHARE-FIX done | a merging review of PR 573, as above | 12-21 20:00 |
 | MAIN-BY-PR-DESIGN (added 2026-12-20 21:40 UTC at the owner's word, relayed by the release's deploy session) | 12-20 21:30 | — | `claude/main-by-pr-design` from `claude/release-v0`: a design, nothing built, in the deploy's home under `docs/`; its status file; draft PR into `claude/release-v0` | 12-23 20:00 |
 | MAIN-BY-PR-DESIGN-REVIEW | 12-20 21:30 | MAIN-BY-PR-DESIGN done | blind; every quote re-fetched; findings in its status file; not merged: the owner reads the design first | 12-23 23:00 |
+| MAIN-BY-PR-DESIGN-FIX (appended by MAIN-BY-PR-DESIGN-REVIEW, 12-21 01:20: blocker B1) | 12-21 01:20 | — | a commit on `claude/main-by-pr-design` (PR 578); its status file | 12-22 20:00 |
+| MAIN-BY-PR-DESIGN-FIX-REVIEW (the same) | 12-21 01:20 | MAIN-BY-PR-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-23 23:00 |
 
 ## Briefs
 
@@ -200,3 +202,17 @@ about the repository's files with its path.
 *Plan.* A blind review of the design on `claude/main-by-pr-design`: every GitHub quote re-fetched, each claim about `image.yml`,
 `deploy.sh` and `deploy/README.md` checked against the files, the options' costs re-derived; findings in its status file; not merged.
 
+### MAIN-BY-PR-DESIGN-FIX
+
+*Plan.* One commit on `claude/main-by-pr-design` (PR 578) closing `docs/queue/MAIN-BY-PR-DESIGN-REVIEW/findings.md`:
+B1, the ruleset in §4 requires the merge-commit method and §5/§6 and `design.md` say why (a squash or rebase leaves `main`
+off the release's history; the second release's PR conflicts; shown in the findings); M1, (b)'s gain restated as the
+bytes the release already ran, not bytes CI tested (`server-tests-arm64` tests the source; the gate's `deploy` job its own
+build), in the evidence and `design.md`; M2, the count of PRs into `main` corrected (528, 532, 534, 566) and §6's
+"what decides it" re-read with it; M3, (c)'s first-deploy cost removed (the target's own `deploy.sh` runs). Minors m1-m3
+as written. Nothing else changes. *Checked by:* each finding's text against the commit; links; no host or private name.
+
+### MAIN-BY-PR-DESIGN-FIX-REVIEW
+
+*Plan.* A blind review of the fix commit on PR 578 against MAIN-BY-PR-DESIGN-REVIEW's findings: B1, M1, M2, M3 closed,
+nothing else changed but the minors, any new quote re-fetched; findings in its status file; not merged.
