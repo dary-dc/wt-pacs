@@ -27,9 +27,11 @@ only where it beats the browser on a measurement.
   same file; branch `claude/app-shell-probe-theory`, draft PR 581 into `claude/app-shell-options`); blind-reviewed and
   corrected the same day (B1: in WKWebView an app-scheme page reads `crossOriginIsolated` true without
   `SharedArrayBuffer`, i1 now tests the memory and i1b the https page; threaded decoders need isolation; the allowlist
-  sits behind a flag on by default); the fix's blind review owed.
-  Android isolates with the allowlist on WebView 153+ and a `Document-Isolation-Policy` header; WKWebView gives
-  `SharedArrayBuffer` only to a page loaded through the network; WebView does not gate loopback, WKWebView blocks it from an `https` page; the
+  sits behind a flag on by default); the fix's blind review found that page still shares memory through a shared
+  `WebAssembly.Memory`, corrected the same day (B2); its review owed.
+  Android isolates with the allowlist on WebView 153+ and a `Document-Isolation-Policy` header; WKWebView installs the
+  `SharedArrayBuffer` global only on a page loaded through the network, while an app-scheme page still shares memory with
+  workers through a shared `WebAssembly.Memory` (emscripten 3.1.74 starts threads only with the global); WebView does not gate loopback, WKWebView blocks it from an `https` page; the
   product's cine needs no `SharedArrayBuffer` (only `configOf`'s guard does). The Android probe app is its own row.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.

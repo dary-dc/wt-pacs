@@ -187,7 +187,10 @@ which iOS release carries it: **not found**; files cited as `W:path:line`). A cl
 at that tag, and what a shipping device does is the probe's to show. The repository read at `5e7b8c6dd`.
 Corrected in place 2026-12-21 after a blind review by a second session, by a third that wrote neither: WKWebView's
 `SharedArrayBuffer` on an app-scheme page (§9.1, §9.3, i1, i1b), the decoders' threads, the allowlist's flag, and the
-labels of I1, I3 and I4; each correction marked where it falls, every line it adds re-read at the same tags.*
+labels of I1, I3 and I4; each correction marked where it falls, every line it adds re-read at the same tags.
+Corrected again 2026-12-21 after that fix's blind review, by a fourth session that wrote none of them: an app-scheme
+page's shared memory through `WebAssembly.Memory` (§9.1, §9.2, §9.3, i1, the new i1c, §9.4), emscripten's thread check
+read at the client's pinned `3.1.74`, the swap's process-pool condition, one line number; marked *corrected again*.*
 
 ### 9.1 Isolation, so `SharedArrayBuffer`
 
@@ -209,7 +212,7 @@ labels of I1, I3 and I4; each correction marked where it falls, every line it ad
   about the DIP key only; COOP+COEP has its own path, `ComputeWebExposedIsolationInfo` (`navigation_request.cc:12127-12149`),
   read through the process's level (`C:content/browser/renderer_host/render_frame_host_impl.cc:3546` at the same tag).
   That it gives no isolation in WebView rests on WebView's having no SiteInstance switching (the comment at
-  `render_frame_host_impl.cc:3568`): **theory**. The header is dropped unless the URL is
+  `render_frame_host_impl.cc:3569`): **theory**. The header is dropped unless the URL is
   potentially trustworthy (`navigation_request.cc:13109`), and it is honoured without full site isolation because
   `kDocumentIsolationPolicyWithoutSiteIsolation` is on by default (`C:content/common/features.cc:198`,
   `navigation_request.cc:13086`). A page from `WebViewAssetLoader`'s `https://appassets.androidplatform.net` is https, so
@@ -220,7 +223,7 @@ labels of I1, I3 and I4; each correction marked where it falls, every line it ad
   cross-origin isolated APIs", logical "applies web-visible restrictions but does not give access"
   (`C:content/public/browser/content_browser_client.h:3353`). That the frame is then isolated is **derived**
   (*corrected 2026-12-21*, was theory): `RenderFrameHostImpl::GetWebExposedIsolationLevel`
-  (`render_frame_host_impl.cc:3568-3580`) reads, "On Android WebView where SiteInstance switching is not possible, DIP
+  (`render_frame_host_impl.cc:3569-3580`) reads, "On Android WebView where SiteInstance switching is not possible, DIP
   information is stored in the PolicyContainer", and raises the level to `kIsolated` for a `kConcrete` override only;
   a logical one leaves it not isolated. The probe's checks I1 and I3.
 * Every subresource the page loads must then pass `require-corp` (or be fetched credentialless): the app's own origin
@@ -246,7 +249,9 @@ labels of I1, I3 and I4; each correction marked where it falls, every line it ad
   options (`alwaysUseSharedArrayBuffer`, `allowSharedArrayBuffer`) are not in this tag's `OptionsList.h`.
 * **That switch is made only from the network process, which an app-scheme page never reaches** (*traced 2026-12-21*;
   this said "not traced"). The one `NewIsolatedGroup` decision is `toBrowsingContextGroupSwitchDecision`
-  (`W:Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp:915-921`), sent to the UI process
+  (`W:Source/WebKit/NetworkProcess/NetworkResourceLoader.cpp:915-921`), asked only when the connection does not use a
+  single web process (`NetworkResourceLoader.cpp:1126`, `if (!connection->usesSingleWebProcess())`; *corrected again*:
+  a pool of one web process never swaps), sent to the UI process
   (`W:Source/WebKit/UIProcess/Network/NetworkProcessProxy.cpp:621`), which calls the swap above. A load the app's
   handler answers is not sent there: "will be handled by a UIProcess URL scheme handler"
   (`W:Source/WebKit/WebProcess/Network/WebLoaderStrategy.cpp:337-342`); neither `UIProcess/WebURLSchemeTask.cpp` nor
@@ -257,14 +262,33 @@ labels of I1, I3 and I4; each correction marked where it falls, every line it ad
   `decidePolicyForResponseShared` (`WebPageProxy.cpp:10122-10126`), only disowns the opener. The one other
   `CrossOriginMode::Isolated` launch is for service and shared workers (`W:Source/WebKit/UIProcess/WebProcessPool.cpp:693`),
   not a page. **Derived, in the files read:** a page on the app's scheme with COOP and COEP reads
-  `crossOriginIsolated` true and has no `SharedArrayBuffer`; the same page over https from the network takes the
+  `crossOriginIsolated` true and has no `SharedArrayBuffer` global; the same page over https from the network takes the
   network-process path and gets both. The probe decides (i1, i1b).
+* **Shared memory without the global** (*corrected again 2026-12-21*: §9 said such a page "does not get the shared
+  memory"). JavaScriptCore: "Even though Options::useSharedArrayBuffer() is false, we can create SharedArrayBuffer
+  through wasm shared memory. But we cannot send SharedArrayBuffer to the other workers, so it is not effective."
+  (`W:Source/JavaScriptCore/wasm/js/WebAssemblyMemoryConstructor.cpp:125-126`). The second sentence does not hold on a
+  page reading `crossOriginIsolated` true: WebCore posts a shared buffer, or a shared `WebAssembly.Memory`, when
+  `isCrossOriginIsolatedContext(m_lexicalGlobalObject) || JSC::Options::useSharedArrayBuffer()`
+  (`W:Source/WebCore/bindings/js/SerializedScriptValue.cpp:1327`, and `:1413` for the memory), the first being the
+  context's `crossOriginIsolated()` (`:358-365`), for a document `Document.cpp:8578-8583` above. A dedicated worker takes
+  its document's agent cluster ID (`W:Source/WebCore/workers/WorkerMessagingProxy.cpp:164`), the one check deserialising
+  makes (`SerializedScriptValue.cpp:4082-4089`, `4169-4176`). A shared memory's `buffer` is a shared `ArrayBuffer`
+  (`W:Source/JavaScriptCore/wasm/js/JSWebAssemblyMemory.cpp:77-78`), and `Atomics` is installed unconditionally
+  (`JSGlobalObject.cpp:720`). The `shared` flag is read only under `useWasmFaultSignalHandler`
+  (`WebAssemblyMemoryConstructor.cpp:128-129`), default `true` (`OptionsList.h:646`), set false without WebAssembly
+  (`Options.cpp:654-657`, `856-857` with `710-722`) and by `disableAllSignalHandlerBasedOptions` (`Options.cpp:757-762`)
+  when the sandbox blocks Mach exception handlers (`:566-567`) or the JIT is off with that policy unknown (`:885-892`).
+  **Derived, in the files read:** on the app-scheme page, the JIT on, `new WebAssembly.Memory({initial, maximum,
+  shared: true}).buffer` is shared and can be posted to a dedicated worker, which sees the same memory: the page has
+  the shared memory, not the global. `Atomics.wait` there is allowed where the thread's typed-array controller allows it
+  (`AtomicsObject.cpp:459`); that a dedicated worker's does: **theory**, not read. The probe decides (i1, i1c).
 * The iOS version: Safari 15.2 (S15), so iOS 15.2 for the WebKit that shipped it (theory: WKWebView is the same
   WebKit). Conditions: the two headers, an https page loaded through the network, and a navigation (the process
-  swap). *Corrected 2026-12-21:* this said "all from the app"; a page the app serves on its own scheme does not meet
+  swap) in a pool of more than one web process (*corrected again*: `NetworkResourceLoader.cpp:1126`). *Corrected 2026-12-21:* this said "all from the app"; a page the app serves on its own scheme does not meet
   the second.
 * **For the client** (derived): its guard reads `crossOriginIsolated` only (`client/transport/consumer.js:243`), so on
-  an app-scheme page it passes without `SharedArrayBuffer`; the product still runs, its cine on `"timeout"` (below).
+  an app-scheme page it passes without the `SharedArrayBuffer` global; the product still runs, its cine on `"timeout"` (below).
 
 **Could the client do without `SharedArrayBuffer`? (derived from the code; this corrects §2).** The product's cine
 already runs without it: `View#play` defaults its clock `source` to `"timeout"` (`client/view/view.js:162`) and the
@@ -278,7 +302,15 @@ changes. *Added 2026-12-21:* the threaded WASM decoders need isolation too, dav1
 cross-origin isolation", `client/decode/wasm/dav1d/README.md:41-42`) and the code-block helpers' pool
 (`docs/decode/README.md` §Threads, "*Since built:* a patched pool of code-block helpers"). The shipped builds are
 single-threaded (`client/decode/wasm/build/inside.sh:38`; no `-pthread` in that script), so "loses nothing measured"
-holds today; a threaded decoder in the product needs isolation again.
+holds today; a threaded decoder in the product needs isolation again. *Corrected again 2026-12-21:* on WKWebView's
+app-scheme page it needs the global as well. The client's build pins emscripten `3.1.74`
+(`client/decode/wasm/build/README.md:47`), whose glue makes the memory without the global (`new WebAssembly.Memory({`
+… `'shared': true`, `src/runtime_init_memory.js:33-48` at tag `3.1.74`) but refuses threads without it:
+"emscripten_has_threading_support: () => typeof SharedArrayBuffer != 'undefined'," (`src/library_atomic.js:152`), and
+`__pthread_create_js` returns `EAGAIN` when that is false (`src/library_pthread.js:690-696`). **Derived at `3.1.74`:** a
+stock `-pthread` build there starts no thread. A page defining the global from the memory's buffer before the glue runs
+would pass that check: **theory**, not tried. The client's own `new SharedArrayBuffer` calls (the lab's `wait` clock,
+`client/view/clock.js:74`; shared pixels, `client/decode/frame-buffer.js:6`) need the global by name.
 
 ### 9.2 A page reaching a native part on the device
 
@@ -290,15 +322,17 @@ holds today; a threaded decoder in the product needs isolation again.
 
 **Fits the WebSocket path unchanged (derived):** on Android, yes, from any https page the app loads, with cleartext to
 loopback allowed. On iOS, **only from a page served on the app's own scheme** — which §6 already makes the safe reading
-for App Review, and where §9.1 reads `crossOriginIsolated` true without `SharedArrayBuffer` (*corrected 2026-12-21*: this said "isolatable"). A page loaded from the deployed server over https cannot open
+for App Review, and where §9.1 reads `crossOriginIsolated` true without the `SharedArrayBuffer` global but with shared memory through a
+shared `WebAssembly.Memory` (*corrected 2026-12-21*: this said "isolatable"; *corrected again*: the memory). A page loaded from the deployed server over https cannot open
 `ws://127.0.0.1` in WKWebView at this tag; `wss://` to loopback would need a certificate the WebView trusts (how: **not
 found**).
 
 ### 9.3 Without an iPhone
 
 * **Settled from pages and source (derived, at the tags above):** that WKWebView reads a trustworthy page with COOP
-  and COEP as `crossOriginIsolated` with no API, and gives it `SharedArrayBuffer` only through the network process,
-  so not on the app's own scheme (*corrected 2026-12-21*: this said "isolates"); that a custom scheme is trustworthy; that an https page's `ws://127.0.0.1` is blocked and a custom
+  and COEP as `crossOriginIsolated` with no API, and installs the `SharedArrayBuffer` global only through the network process,
+  so not on the app's own scheme (*corrected 2026-12-21*: this said "isolates"), where a shared `WebAssembly.Memory`
+  still posts to a worker (*corrected again*); that a custom scheme is trustworthy; that an https page's `ws://127.0.0.1` is blocked and a custom
   scheme's is not mixed content; that WKWebView traffic needs no local network permission; that the script-message body
   carries no binary.
 * **Not settled without a device:** what the shipping iOS release does (which WebKit tag it carries: not found); ATS on
@@ -327,10 +361,18 @@ URL). Each row records the WebView version and `isFeatureSupported` for three fe
 | M2 | the `SharedArrayBuffer` message, if `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is supported | the page sees the app's later writes without a new message | a copy, or not offered on ≥ 159 |
 
 iOS, when a device and a Mac are at hand (not this probe): **i1** a page on the app's scheme with COOP + COEP,
-recording `crossOriginIsolated`, `typeof SharedArrayBuffer` and `Atomics.wait` in a worker: `crossOriginIsolated` true,
-`SharedArrayBuffer` absent (derived, §9.1), refuted by `SharedArrayBuffer` present or `crossOriginIsolated` false;
-**i1b** the same page over https from the network with both headers: all three present (the network-process path),
-refuted by any absent; **i2** the same page over https from the network without the headers: false;
+recording `crossOriginIsolated`, `typeof SharedArrayBuffer`, and a `WebAssembly.Memory({initial: 1, maximum: 1,
+shared: true})` whose `buffer` is posted to a dedicated worker that runs `Atomics.wait` on it with a timeout while the
+page writes and calls `Atomics.notify`: `crossOriginIsolated` true, `SharedArrayBuffer` `"undefined"`, the buffer
+arriving shared (each side sees the other's write) and `Atomics.wait` returning `"ok"` (derived, §9.1; the worker's
+`Atomics.wait` theory; *corrected again 2026-12-21*); refuted by `SharedArrayBuffer` present, `crossOriginIsolated` false, a
+`DataCloneError` on the post, a copy (a write not seen) or a `TypeError` from `Atomics.wait`;
+**i1c** on the same page, dav1d's `simd-mt` build from the pinned emscripten `3.1.74` asked for two threads: no thread
+starts, `pthread_create` returning `EAGAIN` on the missing global (derived at `3.1.74`, §9.1; what dav1d then does: not
+read), then the same with the page defining the global from i1's buffer before the glue loads: threads start (theory);
+refuted by a thread starting in the first, or none in the second;
+**i1b** the same page over https from the network with both headers, in the default process pool: all three present
+(the network-process path), refuted by any absent; **i2** the same page over https from the network without the headers: false;
 **i3** `ws://127.0.0.1` from the scheme page: opens (refuted by a mixed-content block or an ATS error; then
 `NSAllowsLocalNetworking` and retry, recorded); **i4** from an https page: blocked, refuted if it opens; **i5** a
 `WKURLSchemeTask` answering in pieces: chunks seen before the end.
@@ -338,24 +380,29 @@ refuted by any absent; **i2** the same page over https from the network without 
 **What each outcome means for §8's recommendation.** I1 failing leaves the product running without isolation by the
 guard's one line (§9.1). W1 and W3 failing makes the scheme (S1) or a message channel (M1) the carrier, a new file in the
 client. On iOS, i3 failing leaves the scheme as the carrier; i1 as expected leaves the product running on its `"timeout"`
-cine without a threaded decoder, and a page needing `SharedArrayBuffer` must come over https (i1b), where i4 blocks the
-loopback WebSocket.
+cine, and the app-served page with shared memory through `WebAssembly.Memory` but no `SharedArrayBuffer` global
+(*corrected again 2026-12-21*: this said a page needing it must come over https). Code that needs the global by name,
+emscripten `3.1.74`'s thread start (i1c) and the lab's `wait` clock and shared pixels, needs either the global defined
+from the memory's buffer (theory, i1c) or the page over https (i1b), where i4 blocks the loopback WebSocket.
 
 **In plain words, for the owner.** Both open questions now have an answer on paper, read in the two engines' own code.
 On Android the app can turn on the shared memory with one setting, on phones whose web view is version 153 or newer
 (stable since September 2026, and Google can still switch it off remotely), if the page sends one new header. On
-iPhones a page the app serves itself is told it is isolated but, in the engine's code, does not get the shared memory;
-only a page loaded from the network gets it (corrected 2026-12-21: this said the web view turns it on by itself). More
+iPhones a page the app serves itself is told it is isolated and, in the engine's code, can share memory with its helper
+threads through WebAssembly, but has no ready-made shared-memory object; only a page loaded from the network has that
+(corrected twice 2026-12-21: first this said the web view turns it on by itself, then that the app's own page gets no
+shared memory at all). The toolkit our decoders are built with looks for that object by name before it starts threads,
+so a decoder using several threads would need a small, untried workaround there. More
 important: the viewer does not need that memory today. Its cine already uses an ordinary timer, and its one start-up
 check looks only at the "isolated" flag, so on an iPhone it runs as is; a decoder using several threads would need the
 memory again. For reaching the app's own QUIC part, an Android page may connect to the phone's own address freely
 (Android switches off Chrome's new local-network prompt inside apps). An iPhone page may do so only when the app serves
 the page itself from its own address scheme; a page loaded from our server over https is blocked. So on an iPhone the
-app-served page can reach the QUIC part but not the shared memory, and the network page the reverse; the viewer needs
-only the first today, and Apple's rules already favour serving the page from the app, so the plan holds. Android also
+app-served page can reach the QUIC part and share memory through WebAssembly, though without the ready-made object,
+while the network page has the object but cannot reach the QUIC part; the viewer needs only the first today, and Apple's rules already favour serving the page from the app, so the plan holds. Android also
 offers a new way, still in preview, to share memory directly between the app and the page with no copying. None of
 this is measured; the probe's checks above say what the phone must show and what would prove the reading wrong, and
-the iPhone check now tests the memory itself, not the flag. **Owner's decision:** none new; whether the start-up check
+the iPhone checks now test the memory through WebAssembly and a decoder using several threads, not the flag. **Owner's decision:** none new; whether the start-up check
 may be relaxed is a code change for the client's line when a WebView without isolation is to be served.
 
 ## In plain words, for the owner
