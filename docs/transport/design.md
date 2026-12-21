@@ -123,6 +123,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
 * **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried), so every handover
   is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  0-RTT cannot shorten that re-dial (no session cache in Chromium's client; draft-17 keeps the CONNECT out of 0-RTT), and
+  saves a native reconnect one round trip only with an address token for its new IP (*theory, source*):
+  [`evidence/reconnect-0rtt.md`](evidence/reconnect-0rtt.md).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
