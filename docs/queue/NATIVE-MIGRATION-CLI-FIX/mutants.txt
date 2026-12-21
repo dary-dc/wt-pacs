@@ -1,0 +1,19 @@
+# Mutants of lab/switch-client at 4a15141b8 (cargo test -p switch-client, 13 tests; the script: mutants.py)
+R1-os-any-netlink: killed by run::tests::a_netlink_message_that_keeps_the_source_moves_nothing
+R2-silence-not-owed: killed by run::tests::a_pace_slower_than_the_silence_is_no_change
+R3-closed-any-conn: killed by run::tests::the_old_connections_close_is_no_change
+R4-fill-from-first: killed by run::tests::a_reconnected_fill_resumes_from_its_first_missing_frame
+R7-zero-rtt-ignored: killed by run::tests::zero_rtt_reaches_the_redial
+R8-silence-not-restarted-at-change: killed by run::tests::a_dark_path_changes_once_per_silence
+B1-silence-from-last-byte: killed by run::tests::a_pace_slower_than_the_silence_is_no_change
+M1-ask-stamped-at-tick: killed by run::tests::a_reconnected_pace_asks_again_what_it_is_owed
+m1-refusal-re-asked: killed by run::tests::a_refusal_ends_the_frame_and_the_run_is_done
+m1-fill-refusal-one-frame: killed by run::tests::a_refusal_ends_the_frame_and_the_run_is_done
+C0-none-bound: killed by run::tests::none_leaves_the_connection_on_its_unbound_socket
+C0-none-acts: killed by run::tests::none_leaves_the_connection_on_its_unbound_socket
+E-send-through-quinn: killed by path::tests::each_refused_send_is_reported
+E-first-send-error-only: killed by path::tests::each_refused_send_is_reported
+m2-source-before-dial: SURVIVED: test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.02s
+m3-udp-rx-at-close: SURVIVED: test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.90s
+m2-source-before-dial, emulated (B_LATE=35, reconnect os pace): timeout at 120 s after the failed dial, no redial (fixed: done, conns=3)
+m3-udp-rx-at-close, emulated (same cell): udp_rx=17457127 against 17182371 fixed, conn 0's ~275 KB counted twice
