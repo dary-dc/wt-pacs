@@ -230,6 +230,12 @@ class FetchVerdict(unittest.TestCase):
         early = self.verdict(paced(), wifi_then(), [migrated(7, "remote-2:40001")])
         self.assertEqual((early["outcomes"], early["unclaimed_moves"]), (["kept", "kept"], [[7000, "remote-2:40001"]]))
 
+    def test_a_refused_path_is_counted_and_is_not_a_move(self):
+        """nginx's "no available client ids for new path" names no address and moves nothing: died, one refusal."""
+        line = "1970/01/01 00:00:11 [info] 7#7: *3 quic no available client ids for new path while handling decrypted packet"
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [line, line.replace(":11 ", ":05 ")])
+        self.assertEqual((v["outcomes"], v["switches"][0]["refused_paths"], v["unclaimed_moves"]), (["died", "kept"], 1, []))
+
     def test_an_ipv6_move_matches_its_gets(self):
         """nginx brackets an IPv6 address; the access log does not."""
         v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [migrated(11, "[remote-2]:40001")])

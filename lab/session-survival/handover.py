@@ -122,7 +122,8 @@ def verdict(row, path_rows):
 
 
 ACCESS = re.compile(r'^(?P<msec>[\d.]+) (?P<proto>\S+) (?P<status>\d+) \d+ \S+ "\S+ (?P<uri>\S+)" "[^"]*" (?P<addr>\S+) (?P<port>\d+)$')
-MIGRATED = re.compile(r"^(?P<when>\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[info\] .*quic migrated to path seq:\d+ addr:(?P<addr>\S+)")
+MIGRATED = re.compile(r"^(?P<when>\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[info\] .*quic "
+                      r"(?:migrated to path seq:\d+ addr:(?P<addr>\S+)|no available client ids for new path)")
 
 
 def access_addresses(lines):
@@ -137,13 +138,14 @@ def access_addresses(lines):
 
 
 def migrations(lines):
-    """[(unix_ms, address)] of nginx's "quic migrated to path" lines; nginx stamps whole seconds, UTC in the container."""
+    """[(unix_ms, address)] of nginx's "quic migrated to path" lines, and (unix_ms, None) of each new path it refused for want
+    of a client connection ID; nginx stamps whole seconds, UTC in the container."""
     found = []
     for line in lines:
         m = MIGRATED.match(line)
         if m:
             when = calendar.timegm(time.strptime(m["when"], "%Y/%m/%d %H:%M:%S")) * 1000
-            found.append((when, m["addr"].replace("[", "").replace("]", "")))
+            found.append((when, m["addr"] and m["addr"].replace("[", "").replace("]", "")))
     return found
 
 
@@ -168,7 +170,8 @@ def verdict_fetch(row, addresses, moves):
     for s, start, end in zip(row["switches"], at, at[1:] + [float("inf")]):
         in_span = [g for g in gets if start <= g["startedAt"] < end]
         seen = {address(g) for g in gets if g["startedAt"] < start} - {None}
-        moved_to = {a for t, a in moves if start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS}
+        logged = [a for t, a in moves if start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS]
+        moved_to = set(logged) - {None}
         new = sorted({address(g) for g in in_span} - seen - moved_to - {None})
         retried = sum(1 for g in in_span if g.get("retry"))
         other = sorted({g["protocol"] for g in in_span if g.get("protocol") not in (None, "h3")})
@@ -179,6 +182,7 @@ def verdict_fetch(row, addresses, moves):
             "to": s["to"],
             "outcome": "fell back" if other else "died" if retried or new else "moved" if moved_to else "kept",
             "moved_to": sorted(moved_to),
+            "refused_paths": logged.count(None),
             "new_addresses": new,
             "retried": retried,
             "protocols": other,
@@ -189,7 +193,7 @@ def verdict_fetch(row, addresses, moves):
         "outcomes": [s["outcome"] for s in switches],
         "failed": len(res["failures"]),
         "bad_frames": len(res.get("shaMismatch", [])),
-        "unclaimed_moves": sorted([t, a] for t, a in moves if t < at[0] - CLOCK_SLACK_MS),
+        "unclaimed_moves": sorted([t, a] for t, a in moves if a and t < at[0] - CLOCK_SLACK_MS),
         "switches": switches,
     }
 
@@ -200,7 +204,8 @@ def fetch_summary(a):
     moves = migrations(open(a.error_log))
     for row in rows:
         if row["arm"] == "fetch":
-            print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict_fetch(row, addresses, moves)}))
+            print(json.dumps({"round": row["round"], "tag": row["result"] and row["result"]["tag"], "arm": row["arm"],
+                              **verdict_fetch(row, addresses, moves)}))
 
 
 def summary(a):

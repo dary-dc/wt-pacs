@@ -32,10 +32,14 @@ function ask(path, from, meta) {
   });
 }
 
-/** Resource Timing's entry lands when the body ends; an errored GET may have none. */
 function settled(row, outcome) {
-  const entry = performance.getEntriesByName(urls.get(row)).at(-1);
-  Object.assign(row, outcome, { endedAt: at(), protocol: entry ? entry.nextHopProtocol : null });
+  Object.assign(row, outcome, { endedAt: at() });
+}
+
+/** Resource Timing's entry is queued after the body ends, so read once the round is over; an errored GET may have none. */
+async function protocols() {
+  await new Promise((r) => setTimeout(r, 1000));
+  for (const row of gets) row.protocol = performance.getEntriesByName(urls.get(row)).at(-1)?.nextHopProtocol ?? null;
 }
 
 const io = { fetch: ask, settled, now: at, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) };
@@ -90,6 +94,7 @@ if (PACE) {
     failures.push({ i: frames.length, at: at(), reason: String(e.message) });
   }
 }
+await protocols();
 const retriedAt = gets.filter((r) => r.retry).map((r) => r.startedAt);
 globalThis.__wtpacsResult = {
   variant: "fetch", series: SERIES, tag: TAG, frames, failures, resumedAt: [], recycledAt: [], retriedAt, issuedAt, sha,
