@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-21 17:46 UTC
 heartbeat: 2026-12-21 17:49 UTC
 by: XybrYkaV
@@ -29,3 +29,11 @@ outputs: claude/network-change-theory 9bded668d (PR 576)
 2026-12-21 17:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Protocol for network-change.md §6 measurements 1 to 4 written before any run: §7 on claude/network-change-theory at 9bded668d (draft PR 576). Nothing measured.
+Setup checks C1-C8, each by an intervention (the OS's switch line and `change` seen on the phone, the transport file untouched, only the driver's tab, two server addresses, clocks, a warm-up, the fill long enough).
+The reading cell (1, 2, 3): arms off, change=redial, follow=failure, follow=always, change=recycle; 10 rounds each, rotated; usb_cine at 937 ms; Wi-Fi off at 8 s, on at 20 s. The fill cell (4): off and change=redial, 10 each, ABBA, the switch at 0.4 of the Wi-Fi fill time, dbts_a1 if served.
+Voids from the 2026-12-21 repeat's faults; one rerun each, three in an arm stop the cell. Verdict rules quote §6's predictions and refutations verbatim; the status file walks CLAUDE.md §Measurement.
+Fixtures and limits: one phone, one Chrome, one carrier, home Wi-Fi, one host; usb_cine lossy-sourced (timing only); the path cap ~53 Mbit/s measured from runners, not the phone.
+Open: whether the viewer page itself joins measurement 2 depends on the driver reading its waits; whether 4's resent-bytes clause is scored depends on the rows carrying a frame's bytes.
+For the owner: the next phone evening's plan is fixed in advance, so the result cannot be bent to fit later; a few checks come first, and any that fails drops only the part that depends on it. SPLIT-RUN-PROTOCOL-REVIEW (blind) is next.
