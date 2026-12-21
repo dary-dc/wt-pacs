@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:03 UTC
-heartbeat: 2026-12-21 14:13 UTC
+heartbeat: 2026-12-21 14:14 UTC
 by: HWdysZPS
-outputs: claude/app-shell-probe-theory be5a82927
+outputs: claude/app-shell-probe-theory be5a82927 (line doc e511e36e9), draft PR 581 into claude/app-shell-options
 
 ## Plan
 
@@ -27,3 +27,12 @@ Checked by: quotes verbatim with fetch date; source by tag and file. Not found i
 2026-12-21 14:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: `docs/native/evidence/app-shell-options.md` §9 on `claude/app-shell-probe-theory` (be5a82927, line doc e511e36e9), draft PR 581 into `claude/app-shell-options`. Documents only; source claims are derived at Chromium `153.0.8010.0` and `WebKit-7625.2.8.18.3`. Which iOS release carries that WebKit tag was not found, and no throughput figure is published.
+(1) Android WebView isolates with `setCrossOriginIsolatedAllowlist`. The WebView must be 153 or later (`:dev` at 152), and the page must send `Document-Isolation-Policy`; COOP and COEP alone give no key. WKWebView isolates a page on the app's own scheme by COOP and COEP alone, with no API (the scheme counts as trustworthy). One step from the COOP value to the isolated process was not traced.
+Correction to §2: the product's cine already runs on `timeout` (`view.js:162`). Only `configOf`'s guard needs isolation, so dropping isolation costs one line.
+(2) Android: loopback `ws://` is not mixed content, LNA is disabled in WebView, and cleartext follows the app's config. WKWebView: `ws://127.0.0.1` is blocked from an `https` page and allowed from the app's scheme, with no local-network permission needed. Both app schemes stream (Android reads in 4 KiB chunks). Android has `byte[]` messages and a new zero-copy `SharedArrayBuffer` message (androidx 1.19 alpha, WebView 159). WKWebView script messages carry no binary.
+(3) Settled without an iPhone: the source and page claims. Not settled: the shipping iOS behaviour, ATS on a web view's loopback socket, and all costs. The simulator lacks local network privacy.
+(4) Checks I0–I4, W1–W3, S1, M1–M2 (Android) and i1–i5 (iOS), each with its expected and refuting result.
+Gate `--quick --no-browser` stopped at prerequisites: the WASM transport package is missing in this container, a build the worker may not run. Links: 3 unresolved, the same as the base. Personal paths: clean.
+Owner's decision: none new. Relaxing the guard is the client line's call once a WebView without isolation is to be served.
