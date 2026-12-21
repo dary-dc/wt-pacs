@@ -1,8 +1,9 @@
 /**
  * Telemetry offered only where the host keeps reports, in headless Chromium against a host of several series at `--url`.
  * `--kept 1`: the list offers its box; ticked, a series opened from it and the tab hidden, the visit's line is kept; a person's
- * *Send* in the viewer the same. `--kept 0`: no box on the list, no question or box in the viewer, and `?telemetry=1` typed by
- * hand shows its panel, claims no send, and leaves no line. `--lines` is a shell command printing the host's kept lines.
+ * *Send* in the viewer the same; `?telemetry=1` hidden before the host answers sends at the hide. `--kept 0`: no box on the
+ * list, no question or box in the viewer, and `?telemetry=1` typed by hand shows its panel, claims no send, and leaves no line.
+ * `--lines` is a shell command printing the host's kept lines.
  * Every visit poses as a person's browser (`navigator.webdriver` false), kept as a user's. `--kept 1 --who`, on a receiver whose rate
  * limits are fresh: an automated visit is not kept, and a scripted scroll on a device marked by `?team=1` gives its known steps, kept
  * and marked the team's; a step left for cine before its picture keeps no wait.
@@ -31,9 +32,10 @@ const failures = [];
 const say = (ok, why) => (ok ? console.log(`ok: ${why}`) : (failures.push(why), console.log(`FAIL: ${why}`)));
 
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-/** A context of its own, so no choice is kept from an earlier visit; a person's browser unless `automated`. */
-async function fresh(path, { automated = false } = {}) {
+/** A context of its own, so no choice is kept from an earlier visit; a person's browser unless `automated`; `before` readies the context. */
+async function fresh(path, { automated = false, before = async () => {} } = {}) {
   const context = await browser.newContext({ acceptDownloads: true });
+  await before(context);
   if (!automated) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
   const tab = await context.newPage();
   tab.on("pageerror", (e) => say(false, `page error: ${e.message}`));
@@ -108,6 +110,27 @@ if (a.who) {
     await tab.click("#ask-send");
     const sent = await visitOf(tab);
     say(await leave(tab, sent), `the viewer's Send, the tab hidden: visit ${sent} kept`);
+
+    // The host's answer held past a hide the page is told of; its sends answered here, so the receiver's rate limits are not spent.
+    const posted = [];
+    let answer;
+    const answered = new Promise((r) => (answer = r));
+    tab = await fresh(`/?series=${a.series}&telemetry=1`, {
+      before: (c) => c.route("**/visit-report", (r) => (r.request().method() === "GET"
+        ? answered.then(() => r.fulfill({ status: 204 }).catch(() => {}))
+        : (posted.push(JSON.parse(r.request().postData())), r.fulfill({ status: 204 })))),
+    });
+    await pictured(tab);
+    await sleep(1500);
+    const before = posted.length;
+    await tab.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    for (let i = 0; i < 50 && posted.length === before; i++) await sleep(100);
+    say(posted.length === before + 1 && posted.at(-1).by === "address", `?telemetry=1 hidden before the host answered whether it keeps reports: sent at the hide (${before} sends before it)`);
+    answer();
+    await tab.context().close();
   } else {
     await tab.context().close();
     tab = await fresh(`/?series=${a.series}`);
