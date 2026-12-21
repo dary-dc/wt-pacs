@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 14:00 UTC
-heartbeat: 2026-12-21 14:05 UTC
+heartbeat: 2026-12-21 14:09 UTC
 by: EkJPwVLV
-outputs: claude/migration-mechanics 427252501
+outputs: claude/migration-mechanics ea5173268
 
 ## Plan
 
@@ -22,6 +22,7 @@ Checked by: every quote fetched today with its URL and date; every code cell by 
 
 ## Resume
 
+2026-12-21 14:09 UTC: 14:09 UTC: the evidence file complete on claude/migration-mechanics ea5173268 (§1-§4, limits, owner); pointers and line doc pushed. Next: gate --quick --no-browser, draft PR into claude/migration-official, ledger.py done.
 2026-12-21 14:05 UTC: 14:45 UTC: §1 (standards) and §2 (benefits) pushed on claude/migration-mechanics; three source readings running (Chromium; quinn/quiche/s2n/neqo; msquic/ngtcp2/quic-go/nginx/Apple). Next: §3 table from them, §4 per platform, pointer in quic-compared.md, line doc codecs.md, draft PR into claude/migration-official.
 2026-12-21 14:00 UTC: claimed. Next: the brief.
 
