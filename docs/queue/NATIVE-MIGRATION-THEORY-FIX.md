@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 15:44 UTC
-heartbeat: 2026-12-21 15:49 UTC
+heartbeat: 2026-12-21 15:50 UTC
 by: wPSHvbim
-outputs: (none yet)
+outputs: claude/native-migration-theory 18a08d1a4, PR 582
 
 ## Changes
 
@@ -28,3 +28,13 @@ Not changed: network-change.md's native-migrating row has the same gap (noted in
 2026-12-21 15:44 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: all review findings closed in place on `claude/native-migration-theory` (923e1f1f5, 18a08d1a4; PR 582 body updated, not merged); each change against its finding in §Changes. Documents only, nothing run.
+B1: arm E's cost redone under the server's amplification limit (one datagram before validation): `[2R, 3R] + X(f)` for any frame over one datagram, E − D1 in `[−ΔX, +R − ΔX]`; bands, refutation, the answer in short, the §8.5 remark and the plain prose with it (*derived*).
+B2: a fill state on the phone (the switch sent mid-fill) with its prediction `[ΔX̂ − R, ΔX̂]` and the rule that can choose migration; the reading-pace state now decides only "ties or loses" against "§4 refuted".
+B3: each arm's socket fixed before the switch (C0 unbound; the others bound by `netId` on the phone, by address in the emulator); a bound send after the teardown predicted `ENETUNREACH` from netd's rules and the kernel (*theory*), checked by a new I8.
+B4: the always-on setting interleaved in seeded blocks with a settle; rules grouped by mobile's observed presence.
+M1, M2, m1–m4, n1–n4 as the review gave them (netd chain sourced, still *theory* until I6; the dual-stack reset stated, I2 extended).
+Fixtures: sources only (crates.io tarballs, AOSP `main`, Linux v6.12), no run; check_links: the same 5 unresolved before and after.
+Owed elsewhere: the switch client binds by source address, so the phone's `netId` binding (I8) is the CLI line's; network-change.md's native-migrating row carries the same gap.
+In plain words: after a move the server may send the phone one small packet until the phone proves its new address, which takes as long as a new connection; so moving ties or loses for a normal picture and can only win on a half-downloaded one. The test now runs such a download, pins each way to its network so only the move differs, and alternates the "mobile data always on" setting round by round.
