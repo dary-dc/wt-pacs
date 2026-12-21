@@ -145,6 +145,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   tools and their dry run). Found: nginx refused every rebound path for want of a client connection ID, so nothing moved
   (**measured** on loopback; Chromium issuing none is **theory**, from source). Owed: the review (H3-PHONE-CELL-BUILD-REVIEW),
   `h3.sh phone`'s own check on the lab host (its hold), the sitting.
+* **Reviewed** (2026-12-21, H3-PHONE-CELL-BUILD-REVIEW, not merged): the dry run redone, same outcomes; blockers B1 (a fill
+  shorter than the series never completes) and B2 (a round missing from S's logs reads `kept`), M1 (nginx refuses Chromium's new
+  paths, now from quiche's source: the owner's), M2 (the host check owed): `claude/work-ledger:docs/queue/H3-PHONE-CELL-BUILD-REVIEW/findings.md`.
+  Next: H3-PHONE-CELL-BUILD-FIX and its review.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
