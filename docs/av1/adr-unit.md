@@ -129,7 +129,7 @@ proposal below:
 * **A group split across two decoders is impossible by construction, and refused if it happens.**
   A frame that is not a keyframe goes only to the decoder that took its predecessor, in index order
   whatever order the frames land in; a decoder holds its group while its next frame is still owed,
-  and takes no keyframe meanwhile. `av1-dav1d.js` refuses a frame unless it is a keyframe (`key`
+  by a record or by the want (an ended run's frame keeps no record), and takes no keyframe meanwhile. `av1-dav1d.js` refuses a frame unless it is a keyframe (`key`
   in the decode message, `index % G == 0`; it flushes then) or follows the frame it decoded last in
   the same request.
 * **A failure fails the rest of its group by name** (invariant 4): a frame that does not decode

@@ -1,7 +1,7 @@
 #!/bin/sh
 # series-server for aarch64 Linux, cross-built on any host in Containerfile's pinned rust image, then checked there:
 # it needs no glibc past bookworm's, and it starts on the smoke series under user-mode emulation. deploy/README.md
-# Writes series-server and COPYRIGHT-library.html to target/aarch64-unknown-linux-gnu/release/. RUNTIME, REGISTRY and BUILD_CA as for compose.
+# Writes series-server, series-probe and COPYRIGHT-library.html to target/aarch64-unknown-linux-gnu/release/. RUNTIME, REGISTRY and BUILD_CA as for compose.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUNTIME="${RUNTIME:-docker}"

@@ -57,6 +57,11 @@ series (812.5 MiB, §2). Open explanations, none checked:
   view worker ran; PHONE-READ-CODE-CHECK, which checks the code each load ran, is not done;
 * the phone decoded the view in hardware (`c2.qti.av1.decoder` in its logcat), the cloud in software: buffers the
   hardware path holds are not the page's `SharedArrayBuffer`s;
+  *corrected 2026-12-04:* it did not. The product asks `prefer-software` (S, `client/decode/av1-webcodecs.js:80` at the
+  run's `3dbe295a3`), and Chromium's broker never offers a hardware decoder then (S, [`../../decode/hardware.md`](../../decode/hardware.md)
+  §12). `c2.qti.av1.decoder` is in the hardware-decode probe's logcat (its `prefer-hardware` units) and in the dry
+  run's first codec list, and in none of the round's per-load logcats (M, `grep` over
+  `claude/phone-run-2:docs/phone-rows/raw/2026-11-22/round/out/adb/`). So this explanation is withdrawn; the other two stand;
 * the measures differ: the phone's is one process's RSS + swap, the cloud's PSS (`smaps_rollup`), and the phone's
   worker loads began with loads 24 and 25's frames still held, which a collection during them would have freed.
 

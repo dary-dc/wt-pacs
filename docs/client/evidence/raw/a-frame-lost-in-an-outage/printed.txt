@@ -1,0 +1,37 @@
+=== P run 1 15:43:10
+loopback: 2 runs to go
+  O run 1 60 s: owed True, noticed 28258 ms, back None ms, withheld 40, fill NOT completed
+  H1 run 1: owed True, noticed 3053 ms, back 4757 ms, withheld 0, fill completed
+=== F run 1 15:48:04
+loopback: 2 runs to go
+  O run 1 60 s: owed True, noticed 28256 ms, back 68384 ms, withheld 0, fill completed
+  H1 run 1: owed True, noticed 3057 ms, back 4756 ms, withheld 0, fill completed
+=== F run 2 15:52:17
+refused: series-server did not start:
+Error: QUIC endpoint on 127.0.0.1, port 4433
+Caused by:
+    Address already in use (os error 98)
+=== P run 2 15:52:27
+loopback: 2 runs to go
+  O run 2 10 s: owed True, noticed 10266 ms, back 11970 ms, withheld 0, fill completed
+  H1 run 2: owed True, noticed 3055 ms, back 4754 ms, withheld 0, fill completed
+ALL_DONE 15:55:43
+=== P run 3 15:55:49
+loopback: 2 runs to go
+  O run 3 300 s: owed True, noticed 28264 ms, back None ms, withheld 40, fill NOT completed
+  H1 run 3: owed True, noticed 3060 ms, back 4766 ms, withheld 0, fill completed
+=== F run 3 16:04:43
+refused: series-server did not start:
+Error: QUIC endpoint on 127.0.0.1, port 4433
+Caused by:
+    Address already in use (os error 98)
+ALL3_DONE 16:04:53
+=== F run 3 16:05:14
+loopback: 4 runs to go
+  O run 2 10 s: owed True, noticed 10277 ms, back 11975 ms, withheld 0, fill completed
+  O run 3 300 s: owed True, noticed 28260 ms, back 318893 ms, withheld 0, fill completed
+  H1 run 2: owed True, noticed 3059 ms, back 4759 ms, withheld 0, fill completed
+  H1 run 3: owed True, noticed 3057 ms, back 4753 ms, withheld 0, fill completed
+=== P run 3 16:17:08
+loopback: 0 runs to go
+CATCHUP_DONE 16:17:09

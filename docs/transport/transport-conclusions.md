@@ -1842,7 +1842,7 @@ owner declines the 100 ms default (an open owner call: row 139 left it to a revi
 **Protocol, for a separate session (the measuring row):**
 
 * **Build**, a lab flag `--reply-repeated-initial` (off by default), as the change above in a patch beside
-  `patches/quinn-proto-0.11.18-probe-every-space.patch`, applied by `scripts/patch_crate.sh`. Its unit test must fail
+  `patches/quinn-proto-0.11.19-probe-every-space.patch`, applied by `scripts/patch_crate.sh`. Its unit test must fail
   without it: a server whose first flight is dropped, then the client's repeated Initial. The server must resend its
   CRYPTO before its PTO, once, and a second repeat must draw only an ACK.
 * **Arms:** today (333 ms), today again (A′), R (333 ms + the flag), H (`--initial-rtt-ms 100`), in
@@ -2852,7 +2852,9 @@ Ranked for the target. *By report* marks a claim from specifications and public 
 9. **A thousand stalled sessions.** `window-harness --mode stall` at 1 000 sessions on the rig, RSS
    and fds per session from `/proc`: under 300 kB and 3 fds, and the deployment manifest
    ([`../adr/disk-access.md`](../adr/disk-access.md) §6) is enough; otherwise an accept cap. There
-   is no admission control at accept today.
+   was no admission control at accept until 2026-12-06; the admission bound now refuses a dial past 1024
+   sessions or 64 from one address before its handshake ([`../WIRE.md`](../WIRE.md) §How many sessions a server
+   admits). The stall run that would size it was not made: both numbers are guesses.
 10. **Reachability.** By report 3–5 % of networks impair UDP. A WebSocket carrying the same wire
     exists behind `--websocket` ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback); the
     field failure rate that decides whether it is enabled is unmeasured.

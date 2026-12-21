@@ -145,7 +145,7 @@ every other space with data in flight. RFC 9002 §6.2.4 requires a probe in the 
 bars none in the others; §6.2.3 lets an endpoint resend unacknowledged CRYPTO data early.
 Measured at 80 ms: a lost first flight costs Chrome 1 249 ms instead of 1 414 (1 332 without
 0.5-RTT data at all). Clean dials tie, and a 1 % loss median ties. The patch as carried is
-[`../../patches/quinn-proto-0.11.18-probe-every-space.patch`](../../patches/quinn-proto-0.11.18-probe-every-space.patch),
+[`../../patches/quinn-proto-0.11.19-probe-every-space.patch`](../../patches/quinn-proto-0.11.19-probe-every-space.patch),
 and `docs/ARCHITECTURE.md` §The losing phase, removed, has the trace.
 
 A second quinn item, found since: an owed ACK waits while the congestion window is full and

@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main]
   push:
-    branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main]
+    branches: [claude/av1-unified-mainbase, claude/core, claude/unified, claude/eval-release, main, 'claude/release-*']
 
 permissions:
   contents: read
@@ -22,6 +22,7 @@ defaults:
 env:
   RUST_VERSION: 1.97.0
   WASM_PACK_VERSION: 0.15.0
+  CARGO_AUDIT_VERSION: 0.23.0
   PLAYWRIGHT_VERSION: 1.56.1
   CARGO_TERM_COLOR: never
 
@@ -73,6 +74,13 @@ jobs:
           key: wasm-pack-${{ env.WASM_PACK_VERSION }}-${{ env.RUST_VERSION }}
       - if: steps.wasm-pack.outputs.cache-hit != 'true'
         run: cargo install wasm-pack --version "$WASM_PACK_VERSION" --locked
+      - id: cargo-audit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-${{ env.CARGO_AUDIT_VERSION }}-${{ env.RUST_VERSION }}
+      - if: steps.cargo-audit.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --version "$CARGO_AUDIT_VERSION" --locked
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
@@ -171,5 +179,24 @@ jobs:
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k
           STUDIES="$S" SERIES=grey CLIENT=wasm docker compose -f deploy/compose.yml up -d --wait
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k --client wasm
+      - name: With a certificate, HSTS on 443 and plain HTTP closed outside the container
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$T/key.pem" -out "$T/cert.pem"
+          chmod 0644 "$T/key.pem"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
+          curl -sSk -D- -o /dev/null https://127.0.0.1/ | grep -i '^strict-transport-security: max-age=31536000'
+          if curl -sS -m 5 -o /dev/null http://127.0.0.1:8765/; then echo "::error::8765 answers beside 443"; exit 1; fi
+      # deploy/README.md §The WebSocket on 443: through nginx, the page's own origin, and nothing on the host's TCP 4433.
+      - name: The WebSocket through nginx on 443, TCP 4433 closed
+        run: |
+          T="$RUNNER_TEMP/tls"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
+          curl -sSk https://127.0.0.1/wt/grey/dev-transport.json | grep -F '"ws_url": "wss://127.0.0.1/id/67726579"'
+          if timeout 5 bash -c '</dev/tcp/127.0.0.1/4433'; then echo "::error::TCP 4433 accepts beside 443"; exit 1; fi
+          spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
+          CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" \
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey&client=ws" --decoder htj2k --client ws
       - if: always()
         run: docker compose -f deploy/compose.yml logs --no-color && docker compose -f deploy/compose.yml down -v

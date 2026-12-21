@@ -52,7 +52,7 @@ depends on a link band.
 * **Per frame:** `frame_span(i)` is an array lookup (`server/src/media/frame_store.rs:74-77`), then one `preadv2`
   (`RWF_NOWAIT`) on a hit, or the pool's `pread` / the ring on a miss (`disk-access.md` §1). The index is held once per
   series, 12 B a frame on disk (`disk-access.md` §7).
-* **Write:** lengths up front, one pass, no fsync (`writer.rs:20-60`, `:79-92`); since row 269 (2026-10-16) to `NAME.partial`, renamed at `finish`, where this said no temporary name.
+* **Write:** lengths up front, one pass (`writer.rs:20-60`, `:79-102`); since row 269 (2026-10-16) to `NAME.partial`, renamed at `finish`, where this said no temporary name; since 2026-12-06 the file `fsync`ed before the rename and the directory after, where this said no fsync ([`README.md`](README.md) §The writer).
 * **No codec field:** the codec is in the metadata (`"codec": "av1"`, `ingest/coded-frames/ingest.py`'s `metadata()`). Row 164 fixes
   `payload-format.md`'s line that says otherwise.
 

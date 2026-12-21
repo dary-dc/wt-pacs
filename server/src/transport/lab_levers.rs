@@ -1,7 +1,7 @@
 //! Levers a deployment never pulls, compiled only under `lab-levers`. server/README.md §Lab only
 
 use crate::media::frame_store::FrameStore;
-use crate::transport::server::{Series, ServeConfig, Sessions};
+use crate::transport::server::{largest_frame, Series, ServeConfig, Sessions};
 use tracing::warn;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::quinn;
@@ -21,9 +21,9 @@ pub struct LabLevers {
     /// not whole GSO batches (docs/rig-limits.md §3).
     #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
     pub segmentation_offload: bool,
-    /// Lab only: before each frame, the send window is the congestion window plus two of the series' largest frames.
-    /// docs/transport/link-conditions.md §ASKAHEAD
-    #[arg(long, default_value_t = false, conflicts_with = "root")]
+    /// Lab only: before each frame, the send window is the congestion window plus two of the session's series' largest
+    /// frames. docs/transport/link-conditions.md §ASKAHEAD
+    #[arg(long, default_value_t = false)]
     pub send_window_follows_cwnd: bool,
     /// Lab only: answer a client's repeated Initial with the unacknowledged handshake flight,
     /// once a connection. docs/transport/transport-conclusions.md §3, Answering a repeated Initial.
@@ -59,11 +59,15 @@ impl Default for LabLevers {
 impl LabLevers {
     /// The levers every session is served with; warns for `--send-window-follows-cwnd`, as `apply` for the rest.
     pub(super) fn onto(&self, mut sessions: Sessions) -> Sessions {
-        if let (true, Series::One(store)) = (self.send_window_follows_cwnd, &sessions.series) {
-            let largest = (0..store.frame_count()).map(|i| store.frame_span(i).len).max().unwrap_or(0);
-            let bytes = 2 * u64::from(largest);
-            warn!(bytes, "--send-window-follows-cwnd: the send window is cwnd + this; a lab flag, not a deployment one");
-            sessions.cwnd_ahead = Some(bytes);
+        if self.send_window_follows_cwnd {
+            match &sessions.series {
+                Series::One(store) => warn!(
+                    bytes = 2 * largest_frame(store),
+                    "--send-window-follows-cwnd: the send window is cwnd + this; a lab flag, not a deployment one"
+                ),
+                Series::Tree(_) => warn!("--send-window-follows-cwnd: cwnd + two of each series' largest frames; a lab flag"),
+            }
+            sessions.cwnd_follows = true;
         }
         sessions.advise_tile_names = self.advise_tile_names;
         sessions.stall = self.stall_after_bytes;

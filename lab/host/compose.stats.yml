@@ -1,0 +1,7 @@
+# deploy.sh `stats`: the path sampler on in both servers, rows in the container's own /tmp, out of web's reach.
+# The rows' fields: docs/adr/telemetry-server-pipeline.md §Path sampling.
+services:
+  server:
+    environment: { WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_PATH: /tmp/path.jsonl }
+  exact:
+    environment: { WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_PATH: /tmp/path.jsonl }

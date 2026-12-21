@@ -35,7 +35,7 @@ async function frameUnder(pixels) {
   onmessage({ data: { kind: "init", toConsumer: { postMessage: (m, transfer = []) => sent.push({ m, transfer }) }, decoder: { glue: "g", wasm: "w" }, pixels } });
   check((await ready).kind === "ready", `the decoder starts under pixels=${pixels}`);
   const done = next();
-  onmessage({ data: { kind: "decode", index: 0, gen: 0, bytes: new Uint8Array(4), stamps: {} } });
+  onmessage({ data: { kind: "decode", index: 0, bytes: new Uint8Array(4), stamps: {} } });
   check((await done).kind === "done", `the frame decodes under pixels=${pixels}`);
   return sent[0];
 }
@@ -66,7 +66,7 @@ check((await frameUnder(undefined)).m.pixels instanceof ArrayBuffer, "a later st
   check((await ready).kind === "ready", "an optimal-quality AV1 decoder starts");
   const bytes = new Uint8Array(readFileSync(new URL("../contract/av1/payloads/plain/g10.av1", import.meta.url)));
   const done = next();
-  onmessage({ data: { kind: "decode", index: 0, gen: 0, key: true, bytes, stamps: {} } });
+  onmessage({ data: { kind: "decode", index: 0, key: true, bytes, stamps: {} } });
   const d = await done;
   check(d.kind === "done", `the optimal-quality frame decodes (${d.reason})`);
   check(sent[0]?.route === "av1-dav1d" && sent[0]?.refusal === "no VideoDecoder", `its frame names the route and the refusal (${sent[0]?.route}; ${sent[0]?.refusal})`);
@@ -94,7 +94,7 @@ export async function decodeFrame(bytes, unit, avoid, out) {
   reply = (m) => replies.push(m.kind);
   onmessage({ data: { kind: "init", toConsumer: { postMessage() {} }, decoder: { codec: "av1" } } });
   await new Promise((r) => setTimeout(r, 20));
-  for (const index of [0, 1]) onmessage({ data: { kind: "decode", index, gen: 0, bytes: new Uint8Array(4), stamps: {} } });
+  for (const index of [0, 1]) onmessage({ data: { kind: "decode", index, bytes: new Uint8Array(4), stamps: {} } });
   await new Promise((r) => setTimeout(r, 20));
   check(__started.join() === "0,1" && !replies.includes("done"), `frame 1 starts while frame 0 is undelivered (${__started}; ${replies})`);
   open();
