@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 20:21 UTC
-heartbeat: 2026-12-21 20:21 UTC
+heartbeat: 2026-12-21 20:26 UTC
 by: 9aatwEAv
-outputs: (none yet)
+outputs: claude/work-ledger 0c7342902 (findings in this status file); reviewed claude/candidate-discovery 1e37f05de, PR 596, not merged
 
 ## Plan
 
@@ -93,3 +93,16 @@ survive; the requirement question is the owner's) hold. Not merged. CANDIDATE-DI
 2026-12-21 20:21 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-21: blind review of `docs/native/evidence/candidate-discovery.md` on `claude/candidate-discovery` 1e37f05de (PR 596),
+not merged; findings in this status file §Findings. Every quote re-fetched today and verbatim (7 RFCs/drafts, 2 W3C specs,
+Apple, Android, AOSP, kernel, quinn, Tauri, Capacitor, TWA, Flutter, RN WebView); the MPTCP-on-Android, 0-RTT-CONNECT and
+Electron eliminations rest on hard sourced constraints. One blocker: B1, a family missed, a device tunnel that roams
+(WireGuard, RFC 9484), the only one found that keeps the browser client whole on Android and iOS; its costs sourced
+(Android allows one VPN at a time, user consent). M1 the IPv4<->IPv6 row ignores RFC 9000 §9.6.3's preferred address;
+M2 `k >= 4` sums maxima from different rounds (the measured longest wait gives 3); M3 G omits Apple's background and
+cellular-data limits, the entitlement and the server's MPTCP socket; m1, m2, n1 minor. CANDIDATE-DISCOVERY-FIX and its
+review appended. Fixtures: the survey's own (NC §5's one S23 rows, carried by arithmetic); nothing run.
+Plain words: the survey's sources are right and its four new ideas stand, but it missed one more that keeps today's
+browser viewer untouched (a VPN-like tunnel on the phone that survives a network change), and two numbers need care
+before the owner reads them.
