@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 16:42 UTC
-heartbeat: 2026-12-21 16:47 UTC
+heartbeat: 2026-12-21 16:48 UTC
 by: vEgY2JJg
-outputs: claude/migrating-client-design 0b40c1ca4
+outputs: claude/migrating-client-design 86ee4cb6d, PR 587 (draft)
 
 ## Plan
 
@@ -29,3 +29,12 @@ Checked by: every claim links its evidence; theory/derived/measured labels; no c
 2026-12-21 16:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: `docs/native/evidence/migrating-client.md` and `docs/native/design.md` on `claude/migrating-client-design` (from `claude/release-v0`), draft PR 587; glossary (app shell, QUIC part, local link), line doc. Documents only, nothing built or run.
+Survivors, none eliminated on a phone: A the page in an app shell over a quinn QUIC part (the client unchanged; iOS page on the app's scheme), B an app shell over the OS's stack (Android: the page's HTTP/3 fetch, Chromium moves it with a request open, needs a frame door on HTTP/3; iOS: Network.framework raw QUIC with `.handover`, after the loss), C the native core with a native UI, D the browser re-dialling faster (comparator).
+Eliminated, each sourced: WebTransport migration in every browser; HTTP/3 migration outside Chromium on Android; Electron on phones; WebTransport and raw QUIC on Android's own stack; WebTransport on Apple's; loopback from an https page in WKWebView.
+Theory: Wi-Fi lost, D 1.6-2.7 s measured (one S23); A and C `S_b + D_os` + 0.24-0.51 s derived; their lead over D is the unmeasured noticing and early binding, not migration, which ties a re-dial at best against this server's quinn except a half-received frame.
+Choice open: settled by the switch client's run (NATIVE-MIGRATION-THEORY's protocol), the WebView probe (APP-SHELL-PROBE-THEORY's checks), the split of the browser's wait, then a head-to-head on one phone not yet pre-registered.
+Fixtures and limits: bands from one phone, one carrier, one place, one host, reading pace, 8 rounds; iOS from source and documents only; gate not run (docs only; links 3 unresolved as the base, comment budget passes).
+In plain words: four ways to keep a reader's picture coming when the phone changes network were weighed and none can be ruled out yet. Moving the connection saves little against our server; an app wins only if it notices the change sooner and uses mobile data before the phone finishes switching. The tests that tell are built but not run.
+Owner: nothing new to decide before the runs.
