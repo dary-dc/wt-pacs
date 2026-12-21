@@ -60,7 +60,9 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
   found two blockers, one major, four minors and two nits; all closed in §5 the same day (B's held request carries no
   frame, the frames one GET per ask; Q ranked with the lag from its rtnetlink notice to the OS's default-network event;
   the setting contrast paired within a block and split; D's liveness check fixed and dry-run first; a refuter per ranked
-  cell; a lead above 0.17 s; a commanded switch only). The fixes' blind review is next.
+  cell; a lead above 0.17 s; a commanded switch only). The fixes' blind review 2026-12-21: all closed, no blocker;
+  one major (H7's polled fallback adds the poll period to a wait that already holds it), two minors (Q's lag stated in
+  §5.7 and the refuters; the held response's rate fixed and in H4) and two nits, owed before any run.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
