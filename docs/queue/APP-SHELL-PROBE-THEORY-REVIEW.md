@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:43 UTC
-heartbeat: 2026-12-21 14:43 UTC
+heartbeat: 2026-12-21 14:48 UTC
 by: hkyxuNJF
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: every finding names the file, tag and line, or the URL and fetch dat
 
 ## Resume
 
+2026-12-21 14:48 UTC: 15:35 UTC: quotes re-fetched (all verbatim), Chromium and WebKit source re-read at the tags; B1 found (WKWebView SAB on an app-scheme page: the isolated-process swap is only triggered from the network process). Next: findings in the status file, FIX rows appended, done.
 2026-12-21 14:43 UTC: claimed. Next: the brief.
 
 ## Result
