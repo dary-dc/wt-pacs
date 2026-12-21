@@ -145,8 +145,8 @@ class Verdict(unittest.TestCase):
 TAG = "r0-1"
 
 
-def get(g, started, protocol="h3", kind="frame", retry=False):
-    return {"g": g, "kind": kind, "startedAt": started, "protocol": protocol, "retry": retry}
+def get(g, started, protocol="h3", kind="frame", retry=False, ok=True):
+    return {"g": g, "kind": kind, "startedAt": started, "protocol": protocol, "retry": retry, "ok": ok}
 
 
 def fetch_row(gets, network="wifi", frames=None, done=True):
@@ -258,6 +258,60 @@ class FetchVerdict(unittest.TestCase):
         lines = wifi_then() + [line.replace(TAG, "r1-2").replace("remote-1 50001", "remote-9 1") for line in wifi_then()]
         v = self.verdict(paced(), lines, [migrated(50, "remote-9:1")])
         self.assertEqual(v["outcomes"], ["kept", "kept"])
+
+    def test_a_round_with_an_answered_get_not_in_the_access_log_is_void(self):
+        """Another block's logs, or none: a GET the server answered but these logs lack voids the round, never reads kept."""
+        self.assertEqual(self.verdict(paced(), [])["outcomes"], ["void"])
+        v = self.verdict(paced(), wifi_then()[:25])
+        self.assertEqual((v["outcomes"], v["why"]), (["void"], "not in these logs"))
+
+    def test_an_errored_get_missing_from_the_access_log_does_not_void(self):
+        """A GET that errored may never have reached nginx; its absence voids nothing."""
+        gets = paced()
+        gets[16]["ok"] = False
+        lines = [line for line in wifi_then() if "&g=15\"" not in line]
+        self.assertEqual(self.verdict(gets, lines)["outcomes"], ["kept", "kept"])
+
+    def test_a_retry_with_a_logged_move_is_a_death_not_a_move(self):
+        """Precedence, read as written: a retried GET makes the switch died even when nginx logged a move in its span."""
+        v = self.verdict(paced(retry_at=(12_000,)), wifi_then((11, "remote-2 40001")), [migrated(11, "remote-2:40001")])
+        self.assertEqual((v["outcomes"], v["switches"][0]["moved_to"]), (["died", "kept"], ["remote-2:40001"]))
+
+    def test_an_errored_get_after_a_switch_is_not_a_fallback(self):
+        """A GET with no protocol (errored, no Resource Timing entry) is not a GET over another protocol."""
+        gets = paced()
+        gets[13]["protocol"] = None
+        self.assertEqual(self.verdict(gets, wifi_then())["outcomes"], ["kept", "kept"])
+
+    def test_a_move_in_the_slack_before_the_next_switch_is_the_next_switchs(self):
+        """A switch's span ends 2 s before the next one: a move logged at 20 s belongs to the return at 22 s."""
+        v = self.verdict(paced(), wifi_then((22, "remote-2 40001")), [migrated(20, "remote-2:40001")])
+        self.assertEqual(v["outcomes"], ["kept", "moved"])
+
+    def test_a_move_at_the_slack_before_the_first_switch_is_claimed_not_unclaimed(self):
+        """The boundary: a move at the first switch minus the slack is the switch's, not printed as unclaimed."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [migrated(8, "remote-2:40001")])
+        self.assertEqual((v["outcomes"], v["unclaimed_moves"]), (["moved", "kept"], []))
+
+    def test_a_fills_silence_counts_from_the_ask_when_no_frame_came_before_the_switch(self):
+        """The first silence runs from the round's issue, so a fill with no frame before the switch still has its wait."""
+        frames = [{"i": i, "at": t} for i, t in enumerate([13_000, *range(14_000, 22_001, 1000)])]
+        gets = [get(-1, -500, protocol="h2", kind="alt-svc"), get(0, 1000, kind="fill")]
+        v = self.verdict(gets, access((0, "remote-1 50001")), frames=frames)
+        self.assertEqual(v["switches"][0]["longest_silence_ms"], 13_000)
+
+    def test_a_frames_wait_counts_at_the_switch_it_was_asked_in_flight_for(self):
+        """A frame asked up to 2 s before the switch is the switch's wait; one asked earlier is not."""
+        frames = [{"i": n, "askedAt": 1000 * n, "at": 1000 * n + 100} for n in range(30)]
+        frames[8]["at"] = 8000 + 5000
+        frames[7]["at"] = 7000 + 9000
+        v = self.verdict(paced(), wifi_then(), frames=frames)
+        self.assertEqual(v["switches"][0]["longest_wait_ms"], 5000)
+
+    def test_a_get_whose_query_only_ends_in_tag_is_not_the_rounds(self):
+        """Only the page's own `?tag=` or `&tag=` names a round: `?notag=` does not."""
+        lines = wifi_then()[:29] + [wifi_then()[29].replace("?tag=", "?notag=")]
+        self.assertEqual(self.verdict(paced(), lines)["why"], "not in these logs")
 
     def test_a_fills_silence_spans_the_switch(self):
         """In a fill the wait at a switch is the longest gap between frames across it, not one after the next switch."""

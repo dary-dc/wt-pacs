@@ -152,13 +152,15 @@ def migrations(lines):
 def verdict_fetch(row, addresses, moves):
     """A fetch round's outcome at each switch, as the rule defines it: `fell back` (a GET over another protocol than h3
     after the switch), `died` (a retried GET, or a GET at a client address no move explains), `moved` (nginx logged a
-    move in the switch's span), `kept` (none). `void` for the whole round: unfinished, started off Wi-Fi, or a GET before the
-    first switch not over h3 (the first, Alt-Svc's, excepted)."""
+    move in the switch's span), `kept` (none), in that order. `void` for the whole round: unfinished, started off Wi-Fi, an
+    answered GET missing from the access log, or a GET before the first switch not over h3 (the first, Alt-Svc's, excepted)."""
     res = row["result"]
     if res is None or row["network"] not in (None, "wifi"):
         return {"outcomes": ["void"], "why": "not done" if res is None else f"started on {row['network']}"}
     at = [s["at"] for s in row["switches"]]
     gets = [g for g in res["gets"] if g["kind"] != "alt-svc"]
+    if any(g.get("ok") and (res["tag"], g["g"]) not in addresses for g in gets):
+        return {"outcomes": ["void"], "why": "not in these logs"}
     before = sorted({str(g.get("protocol")) for g in gets if g["startedAt"] < at[0]} - {"h3"})
     if before:
         return {"outcomes": ["void"], "why": f"a GET before the first switch over {', '.join(before)}"}
