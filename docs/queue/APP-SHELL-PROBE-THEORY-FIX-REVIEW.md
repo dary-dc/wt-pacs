@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:04 UTC
-heartbeat: 2026-12-21 16:04 UTC
+heartbeat: 2026-12-21 16:06 UTC
 by: b7UCZCPv
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decided by the brief: blind re-review of PR 581's fix (`1c8d826e4`, `612754b11`)
 
 ## Resume
 
+2026-12-21 16:06 UTC: 16:20 UTC: fix diff read; B1's WebKit trace re-read at WebKit-7625.2.8.18.3 (sparse clone, tag commit 4d967f4c 2026-10-19 confirmed): holds, grep finds no other Isolated launch. Next: Chromium 153 lines (m1-m3), client lines (M1), checks I0-I4/i1/i1b, check_links.
 2026-12-21 16:04 UTC: claimed. Next: the brief.
 
 ## Result
