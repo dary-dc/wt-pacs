@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 21:42 UTC
-heartbeat: 2026-12-21 21:43 UTC
+heartbeat: 2026-12-21 21:48 UTC
 by: Z8KXTYzk
-outputs: (none yet)
+outputs: findings in docs/queue/LOCAL-LINK-PROBE-REVIEW.md (claude/work-ledger 768a076ba); fix rows appended (91c8ef187); PR 584 reviewed, not merged
 
 ## Plan
 
@@ -60,3 +60,11 @@ found, and a throw inside `ui.post` ends the app's process mid-run. Gate `shared
 2026-12-21 21:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of the probe's local-links checks (`claude/app-shell-probe` 737ec1e88, PR 584) against the local link cost study (`dab24ea08`). One blocker; not merged; LOCAL-LINK-PROBE-FIX and its review appended.
+Redone (measured, cloud, function only): both APKs build (JDK 21, Gradle 8.14.3, android-37.0); 8 unit tests pass; desktop smoke exit 0; comment budget ok; gate --quick stops at the WASM build, as on the row. Threads checked in the aar's bytecode (reply proxy @UiThread, port @AnyThread).
+Holds: the frame thresholds of W1t, S1f, M1t (6.54, 2.78, 0.87 and 10.87 ms) and where each stamp sits; S1t's held tail traced through the 64 KiB pipe; the rotation; two mutants of mine caught.
+B1 (derived): the fill verdicts use the study's 16-frame bands for a 130-frame fill; the study's script at 130 frames gives slow ends of 224 / 361 / 114 ms (WebSocket / scheme / reply proxy), not 190 / 246 / 74, so a correct theory could be called refuted. Fix before any run: restate the thresholds.
+m1 the clock mapping untested (a sign flip survives the smoke); m2 a failed visit's stamps misalign the next; m3 the rule ignores the clock bracket; m4 shared buffer asked without isolation (theory); n1-n3 small. All in docs/queue/LOCAL-LINK-PROBE-REVIEW.md.
+Line doc (`docs/lines/native.md`) lives on the PR's branch, not written by a review: the fix row updates it.
+Owner, in plain words: the test app is built right and times each way the page can get pictures from the app, but its pass/fail rule for a whole 34 MB window was copied from a study that counts that window as 16 pictures, while the app sends it as 130 smaller ones; each picture adds a fixed cost, so the rule was too strict by up to half. One small fix to the numbers before the phone run, plus four smaller ones. No decision asked.
