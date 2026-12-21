@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 15:21 UTC
-heartbeat: 2026-12-21 15:33 UTC
+heartbeat: 2026-12-21 15:46 UTC
 by: 8sv1cwF5
-outputs: claude/release-v0 f76188be3 (PR 580 at bdf9ac275)
+outputs: claude/release-v0 f76188be3 (PR 580 at bdf9ac275); findings 432836cbe
 
 ## Resume
 
@@ -13,3 +13,11 @@ outputs: claude/release-v0 f76188be3 (PR 580 at bdf9ac275)
 2026-12-21 15:21 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 580 on `claude/release-v0`, tip `f76188be3`; no blocker. Findings: `docs/queue/RELEASE-MINOR-FIXES-FIX-REVIEW/findings.md`.
+B1 closed: `docs/lines/release.md` 12 159 bytes at `bdf9ac275` (cap 12 288), the fix's only change; no open PR or row dropped. CI run 50828060277 on `bdf9ac275` read: gate "GATE OK in 790 s"; the telemetry step's new checks (`--kept 1`, `--who`) log "ok".
+m1 answered in `docs/queue/RELEASE-MINOR-FIXES/runs.md` (output not kept); nothing else changed.
+The merge deviates from `--no-ff`: merged locally at `7ce352100`, a `git pull --rebase` before the push linearised it, so `claude/release-v0` fast-forwarded to `bdf9ac275` plus two commits on `docs/lines/release.md` line 91 (PR 580 merged, its point). Same content, no merge commit; not forced back.
+CI on `f76188be3` read: gate run 50832976923 (gate, deploy) and image run 50832976785, all success.
+Fixtures: CI's, the contract's grey 16-bit series on GitHub's runner, headless Chromium, loopback, nothing timed. Local gate not run (stops at the WASM prerequisite here); CI is the gate.
+For the owner: the release-notes size problem is fixed, the new telemetry checks run and pass in CI, and the small fixes are now on the release branch. It went in as a straight line of commits, not a merge commit; nothing users see differs.
