@@ -209,11 +209,16 @@ connection across a network change, and on what conditions. The working claim it
 browser, HTTP/3 migrates only in Chrome on Android, and only with a request in flight; WebTransport migrates nowhere."
 Every quotation is verbatim, fetched 2026-12-20; source code at a named tag, each file with the sha256 prefix of the
 fetched text. Labels as above, plus **derived** (follows from a quoted source by a step written out) and **theory**
-(expected, not read through). The versions: Chromium `160.0.8195.60` (stable on Android and for Android WebView;
-`160.0.8195.45` on Windows and macOS, `159.0.8154.112` on Linux, Google's version-history API); Edge desktop
+(expected, not read through). The versions: Chromium 159 (the bulk of stable) and 160 (a rollout), source read at
+`160.0.8195.60` and the decisive facts re-read at `159.0.8154.112`. Google's version-history API, releases serving now
+(fetched 2026-12-21 13:56 UTC): Android `159.0.8154.107` at fraction 0.4975, `.109` and `.112` at 0.24875 each,
+`160.0.8195.60` at 0.0025; Android WebView `159.0.8154.107` at 0.995, `160.0.8195.60` at 0.0025; Windows and macOS
+`159.0.8154.113` at 1, `160.0.8195.44` at 0.005, `160.0.8195.45` at 0; Linux `159.0.8154.112` at 1. Edge desktop
 `159.0.4402.72` (its release notes, 18 December 2026); Firefox `162.0.1` (tag `FIREFOX_162_0_1_RELEASE`, desktop and
 Android, Mozilla's product-details); Safari 27.3 (its features post, 14 December 2026); WebKit `main` at `a633ccc4`
-(fetched 2026-12-20; no Safari tag maps to it in a document found).*
+(fetched 2026-12-20; no Safari tag maps to it in a document found). Corrected in place 2026-12-21 after its blind
+review: Cronet's default (it was *derived* on, the file it cited sets it off), the version scope, where Safari offers
+WebTransport, and the restated claim's next request; every source those corrections quote was fetched 2026-12-21.*
 
 ### 6.1 What still holds from §2–§4, re-read at today's tags
 
@@ -274,8 +279,11 @@ document does not state the platform default. The package's classes (`HttpEngine
 `0632dd920048`): the same options plus `migrateIdleConnections`, marked `@Experimental`: "If set to true, idle connections
 will be migrated too, as long as they haven't been idle for too long." `components/cronet/url_request_context_config.cc`
 (`1417eaabc543`) maps them onto the session pool's `migrate_sessions_on_network_change_v2` and `migrate_idle_sessions`.
-Cronet's default for network-change migration is the `IS_ANDROID` feature default unless set (*derived*, not read
-through Cronet's start-up). No WebTransport API in Cronet's public classes (*not found*).
+Cronet's default for network-change migration is **off**: the same file, lines 963-965, sets it before the app's
+experimental options apply (*source code*, tag `160.0.8195.60`; the same lines at `159.0.8154.112`): "// Explicitly
+disable network-change migration on Cronet. This is tracked // at crbug.com/1430096."
+`quic_context->params()->migrate_sessions_on_network_change_v2 = false;` *Theory*: HttpEngine's platform default is off
+too, if HttpEngine is built from this file (not read). No WebTransport API in Cronet's public classes (*not found*).
 
 **Firefox, what a network change does** (*source code*, tag `FIREFOX_162_0_1_RELEASE`). `modules/libpref/init/StaticPrefList.yaml`
 (`7526de88bab5`): `network.http.move_to_pending_list_after_network_change`, `value: true`.
@@ -313,7 +321,14 @@ never sets `multipathServiceType` (its one `multipath` is a metrics field); `Net
 neither. `Source/WebKit/NetworkProcess/webtransport/cocoa/NetworkTransportSessionCocoa.mm` (`5f933988d52e`) builds the
 session from `nw_parameters_create_webtransport_http(...)` and `nw_connection_group_create(...)`, and has no multipath,
 handover or migration symbol. So (*derived*): WebKit leaves both at Apple's default, `none`, which by WWDC22 is not opted
-in to migration; what CFNetwork does beneath that default is closed (*not readable*). The App Store Review Guidelines
+in to migration; what CFNetwork does beneath that default is closed (*not readable*). Where Safari offers WebTransport
+at all (*source code*): `Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml` (`a96face0c1c5`) gives
+`WebTransportEnabled` the default `WebKit::defaultWebTransportEnabled()`; `Source/WebKit/Shared/WebPreferencesDefaultValues.cpp`
+(`1497c83aa99a`) returns true when built for macOS or iOS 27 or later (`HAVE(WEBTRANSPORT_WITHOUT_SOFT_LINKING)`,
+`Source/WTF/wtf/PlatformHave.h` `d7eb2de24fec`), and on 26 only when the OS provides
+`nw_parameters_create_webtransport_http` and the other Network.framework functions it lists: "This makes it so TahoeE+
+has WebTransport, even if a TahoeA SDK was used to build WebKit."; false elsewhere. So (*derived*, at `main`, not a
+Safari tag): Safari on macOS and iOS 27 has WebTransport on by default, on 26 only with a late enough OS. The App Store Review Guidelines
 (last updated 16 October 2026), 2.5.6: "Apps that browse the web must use the appropriate WebKit framework and WebKit
 JavaScript. You may apply for an entitlement to use an alternative web browser engine in your app. Learn more about these
 entitlements for the EU and Japan." So Chrome, Edge and Firefox on iOS are WebKit outside those entitlements.
@@ -337,14 +352,14 @@ client's address (the half-the-time loss behind more than one worker, `h3-fetch.
 
 | platform, engine | HTTP/3 `fetch` | WebTransport | native networking |
 | --- | --- | --- | --- |
-| Chrome on Android (Chromium 160) | **migrates** on the OS's default-network signal, **only with a request stream open**; idle closes with `ERR_NETWORK_CHANGED` unless a field trial sets `migrate_idle_sessions` (*source code*, §6.2) | **no**: dedicated client, socket bound once, no migration path (*source code*); every switch `died` on one S23, Chrome 158 (*measured*, `h3-fetch.md` §A network change) | HttpEngine (API 34) / Cronet: **migrates when the app enables** `setDefaultNetworkMigration` (*document*); platform default not documented; idle needs Cronet's experimental option; no WebTransport |
+| Chrome on Android (Chromium 159 / 160) | **migrates** on the OS's default-network signal, **only with a request stream open**; idle closes with `ERR_NETWORK_CHANGED` unless a field trial sets `migrate_idle_sessions` (*source code*, §6.2) | **no**: dedicated client, socket bound once, no migration path (*source code*); every switch `died` on one S23, Chrome 158 (*measured*, `h3-fetch.md` §A network change) | HttpEngine (API 34) / Cronet: **migrates when the app enables** `setDefaultNetworkMigration` (*document*); Cronet's default off (*source code*), HttpEngine's not documented (*theory*: off); idle needs Cronet's experimental option; no WebTransport |
 | Edge on Android | as Chrome (*derived*, no Edge document) | as Chrome (*derived*) | as above |
 | Samsung Internet on Android | as Chrome (*derived*; base version not documented since 2021) | as Chrome (*derived*) | as above |
-| Android WebView in an app (160) | as Chrome: the `IS_ANDROID` default, no override in four WebView files (*source code*, *derived*) | as Chrome (*source code*: the same client) | as above |
-| Chrome on Windows, macOS, Linux (160 / 159) | **no network-change migration** (feature off, "only supported on Android"); the connection is left alone on an address change. Port migration on a degrading path with streams open is on everywhere; whether it carries a connection to a new interface: *theory, not read* | **no** (*source code*) | none |
+| Android WebView in an app (159 / 160) | as Chrome: the `IS_ANDROID` default, no override in four WebView files (*source code*, *derived*) | as Chrome (*source code*: the same client) | as above |
+| Chrome on Windows, macOS, Linux (159 / 160) | **no network-change migration** (feature off, "only supported on Android"); the connection is left alone on an address change. Port migration on a degrading path with streams open is on everywhere; whether it carries a connection to a new interface: *theory, not read* | **no** (*source code*) | none |
 | Edge on Windows, macOS, Linux (159) | as desktop Chrome (*derived*) | as desktop Chrome (*derived*) | none |
 | Firefox on desktop and Android (162.0.1) | **no**: on a link change the connection is marked don't-reuse; open streams stay on the old socket, new requests get a new connection (*source code*); migration proposed, bug 1962425 NEW (*tracker*) | **no** migration path (*source code*: none in `Http3Session.cpp`); whether the session survives on the old path is *theory* | none on desktop; Android apps as above |
-| Safari on macOS and iOS (27.3, WebKit `a633ccc4`) | **not opted in**: WebKit leaves `multipathServiceType` at `none` (*source code*); beneath it closed (*not readable*) | **not opted in**: no multipath on its Network.framework parameters (*source code*); closed beneath | URLSession (HTTP/3) and Network.framework (QUIC): **migrate when the app sets** `multipathServiceType = .handover`, "only use other interfaces when the primary interface is lost" (*document*); no public WebTransport API |
+| Safari on macOS and iOS (27.3, WebKit `a633ccc4`) | **not opted in**: WebKit leaves `multipathServiceType` at `none` (*source code*); beneath it closed (*not readable*) | **not opted in**: no multipath on its Network.framework parameters (*source code*); closed beneath; offered on macOS and iOS 27, on 26 only with a late enough OS (*derived*, §6.2) | URLSession (HTTP/3) and Network.framework (QUIC): **migrate when the app sets** `multipathServiceType = .handover`, "only use other interfaces when the primary interface is lost" (*document*); no public WebTransport API |
 | every browser on iOS | as Safari: WebKit by guideline 2.5.6, outside the EU and Japan entitlements (*document*) | as Safari | as above |
 | WKWebView in an app | as Safari (*derived*: the same network process); no WKWebView setting for it found (*not found*) | as Safari | as above |
 
@@ -353,18 +368,29 @@ validate the new path (RFC 9000 §9).
 
 ### 6.4 The claim, as it stands
 
-**Held, with scope** (Chromium 160, Firefox 162.0.1, WebKit `main` 2026-12-20, Safari 27.3's notes; no device beyond
+**Held, with scope** (Chromium 159 and 160, Firefox 162.0.1, WebKit `main` 2026-12-20, Safari 27.3's notes; no device beyond
 the one phone measured earlier): *in a browser, HTTP/3 migrates on a network change only in Chromium on Android*
 (Chrome, Android WebView, and by derivation Edge and Samsung Internet), *and only while a request stream is open*,
-unless Google's field trial turns on idle migration, which is not readable. *WebTransport migrates in no browser*:
+unless Google's field trial turns on idle migration, which is not readable. In plain words: Chromium on Android moves a
+connection that has any request open at the switch, an on-demand ask as much as a download (`HasActiveRequestStreams()`
+counts every open request stream), and closes an idle one with `ERR_NETWORK_CHANGED`. The next request then opens a new
+QUIC connection on the new network (*source code*, `quic_session_pool.cc` `759e96f51033`): on the new default network
+`OnNetworkMadeDefault` marks QUIC as not yet worked there (migration on), and `FinishCreateSession` then creates the session with
+`require_confirmation = true` ("Wait for handshake confirmation before allowing streams to be created if either this
+session or the pool require confirmation."). Whether that request still goes out in 0-RTT is not settled by the code read:
+`quic_chromium_client_session.cc` (`40179ad50058`), `SetDefaultEncryptionLevel`, releases the waiting request at
+`ENCRYPTION_FORWARD_SECURE` or `ENCRYPTION_ZERO_RTT` even with confirmation required (*theory*: 0-RTT when a ticket for
+the server is cached; not read through). *WebTransport migrates in no browser*:
 Chromium's client has no path to migrate, Firefox migrates nothing, WebKit does not opt in. Two refinements: Apple's
 apps, not Safari, can opt in to migration with `.handover`; Android apps can with HttpEngine or Cronet. Neither offers
-WebTransport, so for this product a moved session needs a native client on its own QUIC (*derived*). **What would
+WebTransport, so for this product a moved session needs a native client on its own QUIC (*derived*); Cronet has
+migration off unless the app turns it on. **What would
 change it**: a migration symbol in `dedicated_web_transport_http3_client.cc` or `Http3Session.cpp`; a WebKit commit
 setting `multipathServiceType`; a device reading on Safari or desktop Chrome across a network change.
 
 **For the owner, in plain words.** When a phone leaves Wi-Fi, a web page's ordinary HTTP/3 download can keep going only
-in Chrome-family browsers on Android, and only if a download was under way at that instant. A WebTransport session, the
+in Chrome-family browsers on Android, and only if a request was under way at that instant (any request, not only a
+large download); an idle connection is closed, and the next request opens a new one on the new network. A WebTransport session, the
 one our viewer uses, survives in no browser: every one drops it, and our client re-dials, as the phone already showed.
 Apple's and Android's own networking can move a connection when an app turns it on, so a native app could keep its
 session across the change, but neither offers WebTransport; it would need its own QUIC. Nothing here was run.

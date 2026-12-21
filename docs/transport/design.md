@@ -113,7 +113,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   items 1, 12; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback.
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP, and a swallowed dial costs 4 s; whether
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
-* **A handover:** no browser's WebTransport migrates (Chromium 160, Firefox 162, WebKit read 2026-12-20; HTTP/3 `fetch`
+* **A handover:** no browser's WebTransport migrates (Chromium 159–160, Firefox 162, WebKit *derived*, read 2026-12-20; HTTP/3 `fetch`
   only in Chromium on Android with a request open; Apple's and Android's native stacks only when an app opts in, with no
   WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
   is a cold re-dial. *Decides:* a device reading, the phone cell written and dry-run

@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-21 (migration by platform: the review's corrections); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -18,7 +18,9 @@ measured, and every result names its fixtures.
 
 * **Migration by platform** (2026-12-20, `claude/migration-by-platform` from `claude/migration-official`, draft PR into
   it): which browsers and native stacks keep a connection across a network change, documents only;
-  [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6. Owed: its blind review.
+  [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6. Reviewed 2026-12-20, no
+  blocker; its corrections made 2026-12-21 (Cronet's default off, the scope Chromium 159 and 160, Safari's WebTransport).
+  Owed: the corrections' blind review.
 * **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
   WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
   its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
