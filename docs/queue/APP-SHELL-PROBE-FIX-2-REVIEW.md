@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 17:05 UTC
-heartbeat: 2026-12-21 17:08 UTC
+heartbeat: 2026-12-21 17:22 UTC
 by: d7HTXWW5
-outputs: (none yet)
+outputs: docs/queue/APP-SHELL-PROBE-FIX-2-REVIEW.md §Findings (review of claude/app-shell-probe a5d2568b9, PR 584)
 
 ## Plan
 
@@ -60,3 +60,16 @@ review does not push; its next writer moves the owed item to the phone run.
 2026-12-21 17:05 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 584's second fixes (`claude/app-shell-probe` a5d2568b9): B1, m1, m2, n1 of APP-SHELL-PROBE-FIX-REVIEW closed; no blocker; one minor, three nits (§Findings). Not merged.
+Reproduced (measured, 2026-12-21, this cloud container: 4 cores, JDK 21, Gradle 8.14.3, AGP 8.13.2, `platforms;android-37.0` + build-tools 35.0.0 by the README's commands, its mirror script): both APKs build, 6 unit tests pass; manifests and aapt2 show target and compile SDK 37, cleartext allowed in one build only; desktop smoke exit 0 (function only: Python echo and page-side stand-ins; the new targetSdk field compiled, not exercised; nothing on a phone).
+Mutants of this review's own: the port and the reply proxy posting the Uint8Array, each killed at load 1.
+W2 against the theory's §9.4 as written: the cleartext-default build now targets the current level, and each row records both the phone's and the app's level.
+m1: README says a plain `compileSdk = 37` fails; here it builds and passes, with only an AGP warning. n1: I0 missing from §Run's map; n2: an unsourced "judged at"; n3: the smoke paragraph renders inside list item 3.
+
+In plain words: the last blocker is gone. Both builds of the probe app are now built for Android 17's API level, as the
+prediction about loopback cleartext requires, and every row will say which level the app targets and which the phone runs,
+so a refused socket cannot be misread. I rebuilt everything from the README, reran the desktop smoke test, and broke the
+page's two message carriers on purpose: the smoke test now catches each at once. What is left is wording in the README
+(one build note that turned out not to be true here, and three small edits), none of which affects the phone run. The probe
+is ready for the owner's phone; it is not merged.
