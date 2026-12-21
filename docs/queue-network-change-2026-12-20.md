@@ -63,6 +63,8 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATION-IN-FLIGHT-FIX-REVIEW (appended by MIGRATION-IN-FLIGHT-REVIEW, 12-21) | 12-21 15:20 | MIGRATION-IN-FLIGHT-FIX done | blind; each finding's closure checked at its tag, the server claims re-read on `claude/release-v0`; findings in its status file; not merged | 12-25 20:00 |
 | H3-PHONE-CELL-BUILD (added 12-21 15:00, asked by the phone session) | 12-21 15:00 | — | `claude/h3-phone-cell` from `claude/migration-official` with `claude/h3-outage` merged in: the fetch arm, S for the phone's cells, the outcome reader; its status file; draft PR | 12-23 12:00 |
 | H3-PHONE-CELL-BUILD-REVIEW | 12-21 15:00 | H3-PHONE-CELL-BUILD done | blind; code read whole against the protocol, mutants of its own, the dry run redone; findings in its status file; not merged | 12-24 12:00 |
+| H3-PHONE-CELL-BUILD-FIX (appended by H3-PHONE-CELL-BUILD-REVIEW, 12-21: blockers B1, B2; M2, m1-m3, n1-n2) | 12-21 17:30 | — | `claude/h3-phone-cell` (PR 586), pulled first: the findings closed, each tested and mutated; the host check if HOST-LOCK is free; its status file; not merged | 12-24 12:00 |
+| H3-PHONE-CELL-BUILD-FIX-REVIEW (appended by H3-PHONE-CELL-BUILD-REVIEW, 12-21) | 12-21 17:30 | H3-PHONE-CELL-BUILD-FIX done | blind; each finding's closure checked, the new tests mutated, the dry run re-run; findings in its status file; not merged | 12-25 12:00 |
 | SERVER-PORT-CHANGE-WINDOW (added 12-21 17:00, from MIGRATION-MECHANICS) | 12-21 17:00 | — | `claude/server-port-change-window` from `claude/release-v0`: a test, then a fix or an upstream report; `docs/transport/evidence/migration-mechanics.md` gets the measured line; its status file; draft PR into `claude/release-v0` | 12-23 20:00 |
 | SERVER-PORT-CHANGE-WINDOW-REVIEW | 12-21 17:00 | SERVER-PORT-CHANGE-WINDOW done | a merging review into `claude/release-v0` if a fix landed and the gate is green, else not merged; mutants of its own | 12-24 20:00 |
 | RECONNECT-0RTT (added 12-21 17:00, from NATIVE-MIGRATION-THEORY) | 12-21 17:00 | — | `claude/reconnect-0rtt` from `claude/release-v0`: `docs/transport/evidence/reconnect-0rtt.md`; its status file; draft PR | 12-23 20:00 |
@@ -538,6 +540,23 @@ the design; any run. *Checked by:* CLAUDE.md §Measurement, point by point, in t
 
 Blind: the protocol against CLAUDE.md §Measurement and the design's Open section; whether each arm can lose only on its merits.
 Findings in its status file; not merged.
+
+### H3-PHONE-CELL-BUILD-FIX (appended by H3-PHONE-CELL-BUILD-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/H3-PHONE-CELL-BUILD-REVIEW/findings.md` on `claude/h3-phone-cell`, pulled first; the rule is
+not edited (M1 is the owner's). Simplest first: B1, the fill's GET bounded (`bytes=<have>-<length-1>`, its `Content-Range`
+checked) so a fill shorter than the series completes; B2, a fetch round with an answered GET missing from the access log reads
+`void` ("not in these logs"); m1, tests that fail on the review's surviving mutants (the `died`-before-`moved` precedence also
+named in `h3-fetch.md`'s "read as written" list); m2, the README says broken Alt-Svc can void the rounds after a death; n1,
+`fetch_dry.sh`'s usage names the nginx build's directories; n2, `h3-fetch.md` cites quiche's comment (`sources.txt`). M2: the
+host check (`h3.sh phone 60 1 usb_cine` at the tip, through `host.py hold`/`run`/`free`) only when HOST-LOCK is free and no
+other row holds it, else say so; m3 is a note. *Rules out:* product code, the rule's text, a timed claim. *Checked by:* the
+tests, each new one mutated, `fetch_dry.sh` re-run, the comment budget; README, `docs/lines/transport.md` and PR 586 updated.
+
+### H3-PHONE-CELL-BUILD-FIX-REVIEW (appended by H3-PHONE-CELL-BUILD-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file, the new tests mutated with mutants of its own, the dry run
+re-run, the host check's log read if there is one. Findings in its status file; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
