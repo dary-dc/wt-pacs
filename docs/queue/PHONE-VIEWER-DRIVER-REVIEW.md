@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 19:03 UTC
-heartbeat: 2026-12-21 19:16 UTC
+heartbeat: 2026-12-21 19:18 UTC
 by: 7AEy9z4Z
-outputs: (none yet)
+outputs: claude/work-ledger b45eb1b69, docs/queue/PHONE-VIEWER-DRIVER-REVIEW/findings.md, PR 591 reviewed (not merged)
 
 ## Plan
 
@@ -23,3 +23,10 @@ Decided by the brief: a blind review of PR 591 (`claude/phone-viewer-driver` at 
 2026-12-21 19:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 591 at `bd9fcda2c`, not merged: B1, M1, M2, m1-m4, n1-n3 in `docs/queue/PHONE-VIEWER-DRIVER-REVIEW/findings.md`; PHONE-VIEWER-DRIVER-FIX and -FIX-REVIEW appended (12-21 20:30).
+Held: no change under server/, deploy/ or client/; no report sent (measured: 0 POSTs in 14 opens with the dev server offering reports; a `send` mutant POSTed 8 in 4).
+Dry run redone (dev-server, headless Chromium, 20-frame synthetic pair, loopback; times nothing): 14 of 14 opens ok. Several-series shape without --series: 4 of 4 failed, run stopped.
+B1: rows lack the bytes at the fill, so goodput (the round's band read) cannot be derived; M1: --series must be given on a several-series host; M2: no check holds "no report sent".
+Mutants: 18 of mine, 10 survive (retry on a missing context, resume, stops, budget, wipe). Not run: a deploy image (no container daemon), the gate (no wasm-pack here); its new test step passes.
+For the owner: the driver opens each host's own viewer on the phone and reads the page's own numbers, so no host needs a change, and it truly sends nothing home. It works on a test page. But it keeps the data count only at the end of each open, so you could not tell afterwards how fast the phone's link was during the fill, which the round needs to say whether the link or the phone's decoding set the pace. It also fails on a host that lists several series unless the series is named. Both are small fixes, asked for before a phone sitting spends time on it.
