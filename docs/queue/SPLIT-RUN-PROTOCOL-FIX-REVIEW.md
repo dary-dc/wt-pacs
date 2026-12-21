@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 18:36 UTC
-heartbeat: 2026-12-21 18:36 UTC
+heartbeat: 2026-12-21 18:39 UTC
 by: fDHrq9vx
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ none of it; read before §7 by the worker), so the read is blind to its walk onl
 
 ## Resume
 
+2026-12-21 18:39 UTC: findings pushed (no blocker; M1 Wi-Fi back anchors; m1-m2, n1-n2); next: ledger.py done
 2026-12-21 18:36 UTC: claimed. Next: the brief.
 
 ## Result
