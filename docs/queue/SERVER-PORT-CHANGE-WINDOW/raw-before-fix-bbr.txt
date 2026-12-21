@@ -23,3 +23,8 @@ dual-stack true: initial rtt 2.160781ms min_rtt 2.160781ms cwnd 241200
   after rtt 588.166µs min_rtt 283.039µs cwnd 245461
 dual-stack true: the transfer never grew the window
 
+
+# the test's first dual-stack run under bbr (copied from the session's output, same commit, same fixture)
+dual-stack true: initial PathStats { rtt: 2.148848ms, min_rtt: 2.148848ms, cwnd: 241200, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5, sent_plpmtud_probes: 1, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1200 }
+  before PathStats { rtt: 1.890966ms, min_rtt: 212.143µs, cwnd: 6842181, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5931, sent_plpmtud_probes: 4, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1452 }
+  after PathStats { rtt: 851.994µs, min_rtt: 570.574µs, cwnd: 244325, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5937, sent_plpmtud_probes: 8, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1452 }
