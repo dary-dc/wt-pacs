@@ -1026,11 +1026,11 @@ mod tests {
 
     /// **An IPv4 client whose port alone changes keeps the server's congestion window**, as RFC 9000 §9.4 allows
     /// for a NAT rebinding: on an IPv4 socket, and on the dual-stack socket the server binds by default, where the
-    /// client's address arrives IPv4-mapped. `docs/transport/evidence/migration-mechanics.md` §3.
+    /// client's address arrives IPv4-mapped. `docs/transport/evidence/port-only-change.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_ipv4_clients_port_change_keeps_the_congestion_window() {
         for dual_stack in [false, true] {
-            let [initial, before, after] = paths_across_a_port_change(dual_stack).await;
+            let [initial, before, after] = paths_across_a_move(dual_stack, Ipv4Addr::LOCALHOST).await;
             eprintln!("dual-stack {dual_stack}: initial {initial:?}\n  before {before:?}\n  after {after:?}");
             assert!(before.cwnd > initial.cwnd, "dual-stack {dual_stack}: the transfer never grew the window");
             assert!(
@@ -1042,9 +1042,21 @@ mod tests {
         }
     }
 
-    /// The server's path at the handshake, after an 8 MiB transfer to the client, and after the client's endpoint
-    /// moves to a new loopback port with nothing in flight. Cubic, whose window only a loss shrinks, so a reset shows.
-    async fn paths_across_a_port_change(dual_stack: bool) -> [quinn::PathStats; 3] {
+    /// **An IPv4 client that moves to a new IP address gets a fresh congestion window**, on either socket: only a
+    /// port-only change may keep it (RFC 9000 §9.4).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ipv4_clients_new_address_resets_the_congestion_window() {
+        for dual_stack in [false, true] {
+            let [initial, before, after] = paths_across_a_move(dual_stack, Ipv4Addr::new(127, 0, 0, 2)).await;
+            assert!(before.cwnd > initial.cwnd, "dual-stack {dual_stack}: the transfer never grew the window");
+            assert_eq!(after.cwnd, initial.cwnd, "dual-stack {dual_stack}: the new address kept the window");
+        }
+    }
+
+    /// The server's path at the handshake, after an 8 MiB transfer to the client from 127.0.0.1, and after the
+    /// client's endpoint moves to a new port on `to` with nothing in flight. Cubic, whose window only a loss
+    /// shrinks, so a reset shows.
+    async fn paths_across_a_move(dual_stack: bool, to: Ipv4Addr) -> [quinn::PathStats; 3] {
         let fx = Fixture::new(1);
         let tuning = TransportTuning { congestion: crate::transport::Congestion::Cubic, ..TransportTuning::default() };
         let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
@@ -1080,7 +1092,7 @@ mod tests {
         let before = server.stats().path;
 
         let old = server.remote_address();
-        client.rebind(std::net::UdpSocket::bind("127.0.0.1:0").expect("new port")).expect("rebind");
+        client.rebind(std::net::UdpSocket::bind((to, 0)).expect("new port")).expect("rebind");
         tokio::time::timeout(Duration::from_secs(5), async {
             while server.remote_address() == old {
                 tokio::time::sleep(Duration::from_millis(10)).await;
