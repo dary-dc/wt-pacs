@@ -604,10 +604,10 @@ function watch() {
 
 /** True once the session is being resumed. Silence — the stall's, or a transport's frame timeout — is the
  *  only proof a caller may bring of its own; every other one must see the session already closed. */
-function lost(proved) {
+function lost(proved, { idle = false } = {}) {
   if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
-  resuming ??= resume().finally(() => { resuming = null; });
+  resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
 }
 
@@ -641,19 +641,19 @@ function startRecycle() {
 
 /** The lab's answers to a network change (`cfg.networkChange`), off unless asked: docs/transport/evidence/network-change.md §6 */
 function networkChanged() {
-  if (cfg.networkChange === "redial") lost(true);
-  if (cfg.networkChange === "recycle" && session && !resuming) startRecycle();
+  if (cfg.networkChange === "redial") lost(true, { idle: true });
+  if (cfg.networkChange === "recycle" && session) startRecycle();
   watch();
 }
 
-/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. */
-async function resume() {
+/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. `idle` dials even when nothing is owed. */
+async function resume(idle) {
   clearTimeout(stall);
   retire();
   session = null;
   dialling = null;
   while (redials < deadlines.tries) {
-    if (closed || (wanted.size === 0 && owedAsks().length === 0)) return;
+    if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
     redials += 1;
     try {
       await connect();
