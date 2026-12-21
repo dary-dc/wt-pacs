@@ -11,12 +11,15 @@ const link = () => {
 };
 for (const kind of ["online", "offline"]) addEventListener(kind, () => note(kind, { link: link() }));
 navigator.connection?.addEventListener?.("change", () => note("change", { link: link() }));
+const NativeTransport = globalThis.WebTransport;
+const open = new Set();
+/** `close` ends every open session as a lost path would, without the downloader's own `close` row; any other is fired on the connection. */
 new BroadcastChannel("wtpacs-emulate").onmessage = (e) => {
   note("emulated", { event: e.data });
-  navigator.connection?.dispatchEvent(new Event(e.data));
+  if (e.data === "close") for (const t of open) NativeTransport.prototype.close.call(t);
+  else navigator.connection?.dispatchEvent(new Event(e.data));
 };
 
-const NativeTransport = globalThis.WebTransport;
 let dials = 0;
 if (NativeTransport) {
   globalThis.WebTransport = class extends NativeTransport {
@@ -26,7 +29,9 @@ if (NativeTransport) {
       note("dial", { dial, ask: new URL(url).searchParams.get("ask") });
       super(url, options);
       this.#dial = dial;
+      open.add(this);
       this.ready.then(() => note("dial-ready", { dial }), (e) => note("dial-failed", { dial, reason: said(e) }));
+      this.closed.finally(() => open.delete(this)).catch(() => {});
       this.closed.then(
         (info) => note("closed", { dial, code: info?.closeCode ?? null, reason: info?.reason ?? "" }),
         (e) => note("closed", { dial, error: e?.name ?? "Error", reason: said(e) }),
