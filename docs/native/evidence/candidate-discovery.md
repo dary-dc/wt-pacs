@@ -6,7 +6,7 @@ candidates A–D) and `docs/native/evidence/migrating-client.md` (*MC*), with th
 question: is every family of approach on the list, is any eliminated without a sourced hard constraint, and should the
 requirement be the reader's experience rather than the connection's survival. The method is
 [`CLAUDE.md`](../../../CLAUDE.md) §Measurement's: survey with sources, eliminate only on a sourced hard constraint. No
-candidate is recommended. Corrected in place the same day after a blind review (§6 lists each change).*
+candidate is recommended. Corrected in place the same day after a blind review (§7 lists each change).*
 
 **Labels.** **source**: quoted verbatim below from a page or file fetched on 2026-12-21 (§5 lists each); **derived**:
 arithmetic or a written-out step on sources or rows; **theory**: follows, not checked; **not found**: looked for in the
@@ -58,7 +58,7 @@ lab page there asks one frame at a time, so nothing is held ahead: the worst cas
 | a jump to a frame not held | none until the switch ends | nothing: the reader waits `S + D +` the new path's cost on every candidate |
 | a frame or a fill half-received | the received part, `X(F) − X(f)` (*NM* §4) | **F**: ask the rest from its offset, on any transport |
 | a carrier NAT rebinding (no network change on the phone) | the session survives without a re-dial (passive migration, every QUIC candidate; WebTransport already does, 44–49 ms, *measured* at a lab relay, *NC* §4) | already hidden |
-| IPv4 ↔ IPv6 | a re-dial unless the server advertised a preferred address of the new family or the network translates: "Servers MAY communicate a preferred address of each address family (IPv4 and IPv6)" (RFC 9000 §9.6.1) and "A client that migrates to a new address SHOULD use a preferred address from the same address family for the server" (§9.6.3, *source*), so a QUIC candidate can move when the server sends both families; on an IPv6-only network with 464XLAT, "providing limited IPv4 connectivity across an IPv6-only network" (RFC 6877, *source*), the server's IPv4 address stays reachable and the move is an ordinary one (*theory*) | as for a jump when it re-dials |
+| IPv4 ↔ IPv6 | a re-dial, unless the change falls before the client has taken the server's preferred address (§9.6.3) or the network translates (464XLAT, *theory*). RFC 9000 frames the preferred address as one move "shortly after the handshake" and says "Migrating a connection to a new server address mid-connection is not supported by the version of QUIC specified in this document" (§9.6); "Servers MAY communicate a preferred address of each address family (IPv4 and IPv6)" and "Once the handshake is confirmed, the client SHOULD select one of the two addresses provided by the server and initiate path validation" (§9.6.1); §9.6.3 opens "A client might need to perform a connection migration before it has migrated to the server's preferred address", the case its "A client that migrates to a new address SHOULD use a preferred address from the same address family for the server" sits in (*source*). So a move to the other family's preferred address is given only before the client has moved to a preferred address; a family change later in a session is a re-dial by RFC 9000's text (*derived*); whether quinn or Chromium keep the second address is *not read*. On an IPv6-only network with 464XLAT, "providing limited IPv4 connectivity across an IPv6-only network" (RFC 6877, *source*), the server's IPv4 address stays reachable and the move is an ordinary one (*theory*) | as for a jump when it re-dials |
 
 **How deep the window must be** (*derived*). A frame asked `k` ahead is shown `k · P` after its ask, so the reader
 does not wait when the frame's own wait is at most `k · P`. The worst ask is one made at the switch: it lands with the
@@ -121,8 +121,8 @@ current client it keeps, and its verdict. *Survives* means no sourced hard const
 | way | phone | server | reaches | verdict |
 | --- | --- | --- | --- | --- |
 | **multipath QUIC**, RFC 10069 (Standards Track, November 2026) | a stack with the extension: "If either of the endpoints does not advertise the initial_max_path_id transport parameter, then both endpoints MUST NOT use any frame or mechanism defined in this document" (*source*). A second path can be kept as a backup: "PATH_STATUS_BACKUP suggests that a path should only be used as backup, i.e., that no traffic should be sent on that path if another path is available and usable" (*source*) | the same extension (not in quinn; *MC* §1 names one fork) | A, C (native); no browser exposes it (*not found* in the WebTransport API, §2.3) | survives as an option inside A and C, **new as a published standard**: a backup path on mobile, validated before the loss, could take the traffic without the new path's validation (*theory*); it still waits the loss's detection, and on Android a mobile path needs mobile kept up (the design's Open 3) |
-| **Multipath TCP**, RFC 8684 | iOS: "Set the … property in … to a mode other than `none`. For most cases, the handover mode is the best option" (the property is `multipathServiceType`); Network.framework's handover: "Enable multipath, but only use other interfaces when the primary interface is lost" (*source*) | "Multipath TCP requires the destination server to have Multipath TCP enabled" (Apple, *source*); Linux: "It allows a device to make use of multiple interfaces at once … It also allows a fail-over if one path is down, and the traffic is seamlessly reinjected on other paths" (kernel docs, *source*) | iOS and macOS apps, a Linux server | survives on iOS as **G**: the client's existing WebSocket path (`"ws"`) over Multipath TCP from a Swift part. Costs: TCP's head-of-line blocking on a lossy link, against the client design's "no TCP for the fill unless proven" (2026-11-11); whether `URLSessionWebSocketTask` honours the service type is *not found*, so the WebSocket would ride Network.framework's TCP (*theory*). Apple's limits, the same page (*source*): "Enable the `com.apple.developer.networking.multipath` in the Xcode Capabilities pane for your app target" (an entitlement); with Wi-Fi Assist on, "Wi-Fi Assist prevents flows from using cellular data when your app is in the background" and "Wi-Fi Assist limits the amount of data that your app can send over cellular networks. When the limit is reached, Multipath TCP is disabled" (a fill over cellular can reach it; the limit's size is *not found*). The server: "MPTCP can be used by selecting MPTCP instead of TCP when creating the socket" (`socket(AF_INET(6), SOCK_STREAM, IPPROTO_MPTCP)`, docs.kernel.org, *source*), so the WebSocket listener's socket changes, in code or by a wrapper, not only a kernel option |
-| Multipath TCP on Android | **eliminated**: `CONFIG_MPTCP` is absent from the generic kernel image's `gki_defconfig` at `android15-6.6`, `android16-6.12` and `android17-6.18` (the newest branch), and the option is a `bool` with no default (`net/mptcp/Kconfig`: `config MPTCP` / `bool "MPTCP: Multipath TCP"`), so it cannot be loaded as a module (*source*, *derived*) | — | — | an app cannot open a Multipath TCP socket on a GKI kernel (*derived*; a vendor kernel off GKI is not covered) |
+| **Multipath TCP**, RFC 8684 | iOS: "Set the … property in … to a mode other than `none`. For most cases, the handover mode is the best option" (the property is `multipathServiceType`); Network.framework's handover: "Enable multipath, but only use other interfaces when the primary interface is lost" (*source*) | "Multipath TCP requires the destination server to have Multipath TCP enabled" (Apple, *source*); Linux: "It allows a device to make use of multiple interfaces at once … It also allows a fail-over if one path is down, and the traffic is seamlessly reinjected on other paths" (kernel docs, *source*) | iOS and macOS apps, a Linux server | survives on iOS as **G**: the client's existing WebSocket path (`"ws"`) over Multipath TCP from a Swift part. Costs: TCP's head-of-line blocking on a lossy link, against the client design's "no TCP for the fill unless proven" (2026-11-11); whether `URLSessionWebSocketTask` honours the service type is *not found*, so the WebSocket would ride Network.framework's TCP (*theory*). Apple's limits, the same page (*source*): "Enable the Multipath Entitlement in the Xcode Capabilities pane for your app target." (the link's text; its key is `com.apple.developer.networking.multipath`); with Wi-Fi Assist on, "Wi-Fi Assist prevents flows from using cellular data when your app is in the background" and "Wi-Fi Assist limits the amount of data that your app can send over cellular networks. When the limit is reached, Multipath TCP is disabled" (a fill over cellular can reach it; the limit's size is *not found*). The server: "MPTCP can be used by selecting MPTCP instead of TCP when creating the socket" (`socket(AF_INET(6), SOCK_STREAM, IPPROTO_MPTCP)`, docs.kernel.org, *source*), so the WebSocket listener's socket changes, in code or by a wrapper, not only a kernel option |
+| Multipath TCP on Android | **eliminated**: `CONFIG_MPTCP` is absent from the generic kernel image's `gki_defconfig` at `android15-6.6`, `android16-6.12`, `android17-6.18` and `android18-7.3`, and the option is a `bool` with no default (`net/mptcp/Kconfig`: `config MPTCP` / `bool "MPTCP: Multipath TCP"`), so it cannot be loaded as a module (*source*, *derived*) | — | — | an app cannot open a Multipath TCP socket on a GKI kernel (*derived*; a vendor kernel off GKI is not covered) |
 
 ### 2.3 A reconnect that resumes at once
 
@@ -153,6 +153,7 @@ not the switch.
 | iOS Connectivity Assist (Apple's page published 14 September 2026; it "replaces and supersedes Wi-Fi Assist") | "uses cellular data to improve your connection when Wi-Fi is slow or unusable"; "isn't used when your iPhone is international roaming, in cellular Low Data Mode, or with some third-party apps that stream audio and video" | a fixture, not a candidate: a device-wide setting the reader owns. What it does to a page's QUIC connection is *not found*. Of its predecessor Apple wrote: "After the URL session task begins, Wi-Fi Assist doesn't change from Wi-Fi to cellular or from cellular to Wi-Fi" — the OS picks a network at a connection's start; continuity needs the app's multipath (*source*; whether Connectivity Assist differs is *not found*) |
 | Android "Switch to mobile data automatically" | "Use mobile data when Wi‑Fi has no internet access" (AOSP Settings) | a fixture: it shapes `S` |
 | Android "Mobile data always active" (a developer option) | "Always keep mobile data active, even when Wi‑Fi is active (for fast network switching)" (AOSP SettingsLib) | a fixture: it decides `S_b` for every candidate that binds early; a reader does not set developer options (*theory*); an app gets the same through `requestNetwork` (§2.3) |
+| the operator's multi-access session, 5G ATSSS (3GPP TS 23.501 §5.32.1) | "The ATSSS feature is an optional feature that may be supported by the UE and the 5GC network." and "The ATSSS feature enables a multi-access PDU Connectivity Service, which can exchange PDUs between the UE and a data network by simultaneously using one 3GPP access network and one non-3GPP access network"; steering by MPTCP or MPQUIC proxies in the core (§4.2.10) | outside the product's reach: the phone's session and its address are anchored in the operator's core across Wi-Fi and mobile, so the browser client would see no change (*theory*); not the product's to deploy; its reach among readers' phones and carriers is *not found* |
 
 The head-to-head should record all three per phone (*theory*: each moves `S`).
 
@@ -169,11 +170,11 @@ The head-to-head should record all three per phone (*theory*: each moves `S`).
 | --- | --- |
 | the idea | the browser's traffic to the server goes through a tunnel on the phone; the inner address the browser's QUIC sees stays fixed while the tunnel's outer path moves, so the browser has no address change to notice (*theory*) |
 | the tunnel | WireGuard: "Both client and server send encrypted data to the most recent IP endpoint for which they authentically decrypted data. Thus, there is full IP roaming on both ends." (wireguard.com, *source*); or IP over HTTP/3, "This document describes how to proxy IP packets in HTTP." (RFC 9484, *source*), whose QUIC connection can itself migrate |
-| the phone | Android: a `VpnService`, which "creates a virtual network interface, configures addresses and routing rules, and returns a file descriptor to the application" (*source*); iOS: an `NEPacketTunnelProvider` extension, "The `com.apple.developer.networking.networkextension` entitlement is required" (*source*). Both can route only the server's addresses through the tunnel: iOS's settings name "IP destination networks to be routed through the tunnel" (*source*) |
+| the phone | Android: a `VpnService`, which "creates a virtual network interface, configures addresses and routing rules, and returns a file descriptor to the application" (*source*); iOS: an `NEPacketTunnelProvider` extension, "The `com.apple.developer.networking.networkextension` entitlement is required" (*source*). Both can route only the server's addresses through the tunnel: iOS's settings name "IP destination networks to be routed through the tunnel"; Android's `VpnService.Builder.addRoute`: "Add a network route to the VPN interface." (*source*) |
 | the server | a tunnel endpoint (WireGuard or an RFC 9484 proxy) in front of the PACS server, reaching it on the inner network |
 | reaches | Android and iOS, any browser on them, desktop VPN clients alike (*theory*) |
 | keeps | the whole browser client, WebTransport included: no change to the page or the server's transport |
-| costs | Android: "User action is required the first time an application creates a VPN connection. There can be only one VPN connection running at the same time. The existing interface is deactivated when a new one is created." (`VpnService`, *source*): a reader already on another VPN (a hospital's) cannot run both; iOS's equivalent rule is *not read*. A hop and an app to install and keep. MTU: the browser's QUIC needs room inside the tunnel, "QUIC MUST NOT be used if the network path cannot support a maximum datagram size of at least 1200 bytes" (RFC 9000 §14, *source*), and an RFC 9484 tunnel over QUIC "can be limited by the MTU of the QUIC connection that IP proxying is operating over" (§10.1, *source*); WireGuard's own overhead is *not read*. The tunnel still waits `S` and its own noticing; the inner session must outlive that silence (its idle timeout, the client's stall rule) (*theory*) |
+| costs | Android: "User action is required the first time an application creates a VPN connection. There can be only one VPN connection running at the same time. The existing interface is deactivated when a new one is created." (`VpnService`, *source*): a reader already on another VPN (a hospital's) cannot run both; iOS's equivalent rule is *not read*. A hop and an app to install and keep. MTU: the browser's QUIC needs room inside the tunnel, "QUIC MUST NOT be used if the network path cannot support a maximum datagram size of at least 1200 bytes" (RFC 9000 §14, *source*), and an RFC 9484 tunnel over QUIC "can be limited by the MTU of the QUIC connection that IP proxying is operating over" (§7.2, in §7 IP Packet Handling, *source*); WireGuard's own overhead is *not read*. The tunnel still waits `S` and its own noticing; the inner session must outlive that silence (its idle timeout, the client's stall rule) (*theory*) |
 | not read | whether Chrome or Safari close a session when the network beneath a VPN changes (*theory*: the default network is the VPN's and does not change) |
 | verdict | survives, **new**: the one family found that keeps the browser client whole on both phones; it moves the work from the client to a device-wide app the reader must accept |
 
@@ -201,7 +202,9 @@ The owner's: whether the requirement is the reader's wait or the connection's su
 candidate gathering on a non-default network (H), a TWA message channel's rate (A), `URLSessionWebSocketTask` and
 multipath (G) and the size of Wi-Fi Assist's cellular limit, Connectivity Assist's effect on a page, vendor kernels off
 GKI, Windows Multipath TCP, desktop OS signals, whether a browser keeps its session when the network beneath a VPN
-changes and iOS's rule on concurrent VPNs (I), `fetch` and WebSocket for a held-ready connection. No family's cost is
+changes and iOS's rule on concurrent VPNs (I), `fetch` and WebSocket for a held-ready connection, which readers' phones
+and carriers offer the operator's multi-access session (ATSSS, §2.5), whether iCloud Private Relay carries a page's
+WebTransport and survives a change. No family's cost is
 measured.
 
 ## 5. Sources (each fetched 2026-12-21 UTC)
@@ -218,16 +221,20 @@ Linux kernel's `networking/mptcp` (`docs.kernel.org`); quinn 0.11.12 `Connecting
 and "Inter-Process Communication" (`v2.tauri.app`); Capacitor docs; Chrome's "Trusted Web Activity" overview and
 "PostMessage for TWA" (`developer.chrome.com/docs/android`); `webview_flutter` (`pub.dev`); react-native-webview's README.
 
-Added by the correction, each fetched 2026-12-21 UTC: RFC 9000 §9.6.1, §9.6.3, §14; RFC 9484 Abstract, §10.1; RFC 9110
+Added by the correction, each fetched 2026-12-21 UTC: RFC 9000 §9.6.1, §9.6.3, §14; RFC 9484 Abstract, §7.2; RFC 9110
 §14; RFC 6877 Abstract (all `https://www.rfc-editor.org/rfc/`); `https://www.wireguard.com/` ("Built-in Roaming");
 `https://developer.android.com/reference/android/net/VpnService`;
 `https://developer.apple.com/documentation/networkextension/nepackettunnelprovider`; Apple's
 `https://developer.apple.com/documentation/foundation/improving-network-reliability-using-multipath-tcp` (the
 entitlement and the Wi-Fi Assist limits); `https://docs.kernel.org/networking/mptcp.html` ("Creating MPTCP sockets");
-`gki_defconfig` at `android17-6.18` (`android.googlesource.com/kernel/common`, no `MPTCP` line). The per-round table:
+`gki_defconfig` at `android17-6.18` (`android.googlesource.com/kernel/common`, no `MPTCP` line).
+Added after the correction's review, each fetched 2026-12-21 UTC: RFC 9000 §9.6; RFC 9484 §7.2; `gki_defconfig` and
+`net/mptcp/Kconfig` at `android18-7.3` (tip `7ef39a59f098`; no `MPTCP` line, `bool`); Android `VpnService.Builder`
+(`addRoute`); Apple's Multipath Entitlement (the rendered link text); 3GPP TS 23.501 V18.12.0 (`23501-ic0`, `www.3gpp.org/ftp/Specs/archive`)
+§5.32.1, §4.2.10. The per-round table:
 `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/e-migration/handover.jsonl`.
 
-## Fixtures and limits
+## 6. Fixtures and limits
 
 Documents only. Every band is *NC* §5's one phone (an S23, Chrome 158, one carrier at one place, one internet host,
 `usb_cine`, an ask every 937 ms, Wi-Fi lost and back, 8 rounds), the lab page with nothing held ahead, carried here by
@@ -235,7 +242,7 @@ arithmetic, and its eight Wi-Fi-lost rounds re-read for §1's per-round `k`; non
 or the product's viewer. No family was built or timed.
 Sources are as fetched on the date above; a vendor page can change without a version.
 
-## 6. Corrections, 2026-12-21 (after the blind review)
+## 7. Corrections, 2026-12-21 (after the blind review)
 
 * Added **I**, a device tunnel that roams (§2.7, §3, §4): the survey had missed it.
 * §1's IPv4 ↔ IPv6 row said every client re-dials; RFC 9000 §9.6.3 lets a QUIC client move to the server's preferred
@@ -245,6 +252,15 @@ Sources are as fetched on the date above; a vendor page can change without a ver
 * G's costs gained Apple's entitlement and Wi-Fi Assist limits, and the server's MPTCP socket (it said "a server kernel
   option"); the Android elimination names `android17-6.18`; the browser elimination is scoped to WebTransport; F names
   RFC 9110 §14.
+
+After the correction's review, the same day:
+
+* §1's IPv4 ↔ IPv6 row overstated the move the other way: RFC 9000 gives the other family's preferred address only
+  before the client has moved to a preferred address (§9.6, §9.6.3); later in a session a family change is a re-dial.
+* RFC 9484's MTU sentence is cited at §7.2, not §10.1; G's entitlement quote is the page's rendered text; the Android
+  elimination names `android18-7.3` and drops "the newest"; I's routing is sourced for Android too.
+* The operator's multi-access session (ATSSS) is named in §2.5, outside the product's reach, and in §4 with iCloud
+  Private Relay; "Fixtures and limits" is numbered §6.
 
 ## For the owner, in plain words
 
