@@ -1,0 +1,7 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+--- added by the row: `scripts/gate.sh --quick` (this branch's gate has no --brief) stops at its prerequisites, no wasm-pack in
+this container (as the review found); not installed (the procedure's step 6). Run instead at 5ef59f0dc: h3_test.py and
+handover_test.py 49 passed; fetch-range.test.mjs ok; scripts/comment_budget.sh ok. No CI runs on this base (0 check runs).
