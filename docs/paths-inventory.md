@@ -140,7 +140,10 @@ Each is cheap, has evidence on file, and none is a trade-off the owner has open;
 **Not proposed** (the owner's word keeps them, or a trade-off is open): C1, C4, C6, C7, C15/S4, D5, `recycleAtBytes` (decided);
 C9 and S2's `bbr`/`cubic-restart` (open).
 
-## Found on the way (not changed here)
+## Found on the way
+
+The first, second, fourth and last bullets are the four stale lines this page named; each was corrected on 2026-12-21 in the
+same change as the proposals. The lab scripts' stale readings are left to their owners.
 
 * `client/README.md` §*A frame can be transferred instead of shared* says `pixels: "transfer"` is "a lab setting, off by
   default": inverted since 2026-12-03 (the setting is `pixels: "shared"`, and transfer is the default).

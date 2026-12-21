@@ -113,7 +113,7 @@ certificate the browser refuses it, so it needs a certificate the browser trusts
 transport origin as `wss:` too: Chromium refused `wss://h:p/` under `connect-src https://h:p` (measured, Playwright's
 1.63 build). `crafted.mjs` holds it: under the web image's own policy, `?client=ws` opens one WebSocket to the
 transport file's URL and dials no QUIC, and a plain link fetches no WebSocket bundle; `?client=rust` is refused by
-name; four mutants killed there, a fifth by `product_test.sh` (`--product` without the WebSocket bundle), and `dev-server.test.py` fails the dev host's policy without `wss:`. The race (`race-session.js`) stays the contract's and the lab's.
+name; four mutants killed there, a fifth by `product_test.sh` (`--product` without the WebSocket bundle), and `dev-server.test.py` fails the dev host's policy without `wss:`. The race (`race-session.js`) stays the contract suite's; no `lab/` script loads it (2026-12-21).
 Where a proxy fronts the WebSocket, the transport file's **`ws_url`** names it apart, and the `ws` client dials that instead,
 on the first dial and on each re-dial that reads the file again (row WS-NGINX-443, 2026-12-07: the published deploy's nginx on
 443, [`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443); the dispatch rig's restart check and the gate's deploy
