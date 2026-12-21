@@ -96,17 +96,13 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Owed runs
 
-* The cellular sitting (the owner's phone on its SIM against the lab host; its card:
-  `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting; `claude/phone-host-cells`): cell T (T6), cell D (T11),
-  cell J (a press during the fill), then survival's Wi-Fi to cellular and back and the migration cell (T8); the round's
-  script `claude/device-round-mobile:lab/devices/release_round.sh mobile HOST` (dry run only).
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 
 ## Waits for the owner
 
-* The cellular sitting against the lab host: it unblocks T1, T2, T6, T8, T11. A host running rootless podman, for T7's
+* The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11. A host running rootless podman, for T7's
   last arm, only if rootless is ever the deploy.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
@@ -121,4 +117,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (the owner's phone on
+its SIM against the lab host; its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
+`claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
