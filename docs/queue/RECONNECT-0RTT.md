@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:04 UTC
-heartbeat: 2026-12-21 17:04 UTC
+heartbeat: 2026-12-21 17:05 UTC
 by: VrS2RWs2
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Rules out: a measured claim, a code change. Checked by: quotes verbatim and date
 
 ## Resume
 
+2026-12-21 17:05 UTC: 17:20 UTC: plan pushed; Chromium 159.0.8154.59 read (dedicated WT client: session_cache nullptr, CONNECT after SETTINGS). Next: quinn 0.11.11/quinn-proto 0.11.19/rustls 0.23.46 client and server, RFC quotes, WIRE.md replay, write docs/transport/evidence/reconnect-0rtt.md on claude/reconnect-0rtt.
 2026-12-21 17:04 UTC: claimed. Next: the brief.
 
 ## Result
