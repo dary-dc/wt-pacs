@@ -51,6 +51,8 @@ Closes 2026-12-27 23:59 UTC.
 | APP-SHELL-PROBE-REVIEW | 12-21 13:00 | APP-SHELL-PROBE done | blind; the app's code read whole, the build redone; findings in its status file; not merged | 12-24 20:00 |
 | APP-SHELL-PROBE-FIX (appended by APP-SHELL-PROBE-REVIEW, 12-21: blocker B1; M1–M3, m1–m6) | 12-21 16:00 | — | `claude/app-shell-probe` (PR 584), pulled first: the findings closed in `lab/devices/app-shell-probe/`, each tested and mutated; its status file; not merged | 12-24 20:00 |
 | APP-SHELL-PROBE-FIX-REVIEW (appended by APP-SHELL-PROBE-REVIEW, 12-21) | 12-21 16:00 | APP-SHELL-PROBE-FIX done | blind; each finding's closure checked, the new tests mutated, the build and smoke redone; findings in its status file; not merged | 12-26 20:00 |
+| APP-SHELL-PROBE-FIX-2 (appended by APP-SHELL-PROBE-FIX-REVIEW, 12-21: blocker B1; m1-m2, n1) | 12-21 17:00 | — | `claude/app-shell-probe` (PR 584), pulled first: the findings closed in `lab/devices/app-shell-probe/`, each tested; its status file; not merged | 12-24 20:00 |
+| APP-SHELL-PROBE-FIX-2-REVIEW (appended by APP-SHELL-PROBE-FIX-REVIEW, 12-21) | 12-21 17:00 | APP-SHELL-PROBE-FIX-2 done | blind; each finding's closure checked, the build and smoke redone; findings in its status file; not merged | 12-26 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS | 12-21 13:00 | — | `claude/network-change-split-tools` from `claude/release-v0`: the lab page's rows, the phone's event log, two lab options; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-FIX (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 12-21: blocker B1; M1, m1–m5) | 12-21 15:45 | — | `claude/network-change-split-tools` (PR 583), pulled first: the findings closed, each tested and mutated; its status file; not merged | 12-24 20:00 |
@@ -376,6 +378,26 @@ doc and PR 584 updated.
 Blind: each finding's closure checked against the review's status file, the new tests mutated with mutants of its own, the
 build and the smoke test redone from the README, each §9.4 Android check but M2 runnable. Findings in its status file; not merged.
 
+
+### APP-SHELL-PROBE-FIX-2 (appended by APP-SHELL-PROBE-FIX-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/APP-SHELL-PROBE-FIX-REVIEW.md` §Findings on `claude/app-shell-probe`, pulled first; still one
+plain `WebView`, no framework, no product or server code. B1 first and simplest: `compileSdk` and `targetSdk` 37
+(`platforms;android-37.0`, which the review built with AGP 8.13.2), the README's `sdkmanager` line and build note, and the
+row records `applicationInfo.targetSdkVersion` beside `SDK_INT`; only if 37 fails to build here, keep 36, record it, and say in
+the status file that the theory's W2 setup must name 36. m1: README §The row says `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is not
+recorded and why. m2: the smoke's stand-ins drop anything but an `ArrayBuffer`; mutate (the port posting the `Uint8Array`
+must fail load 1). n1: README §Run names the §9.4 check each load answers. *Rules out:* M2's shared buffer; iOS; a timed
+claim; any other change. *Checked by:* both builds from the README, the merged manifests' `targetSdkVersion`, the unit tests,
+the smoke and its mutant; README, the line doc and PR 584 updated. A session that wrote none of the app (zvV26uEx), its
+fix (HtYawXxE), or either review (E64Q73W3, Ydtqdtaw).
+
+### APP-SHELL-PROBE-FIX-2-REVIEW (appended by APP-SHELL-PROBE-FIX-REVIEW, 2026-12-21)
+
+Blind, by a session that wrote none of the app, its fixes or its reviews: each finding's closure checked against
+`docs/queue/APP-SHELL-PROBE-FIX-REVIEW.md`, the build and the smoke redone from the README, the merged manifests' target read,
+W2 against §9.4 as written. The review fix loop's second round: a blocker left open ends it `blocked` for the owner.
+Findings in its status file; not merged.
 ### NETWORK-CHANGE-SPLIT-TOOLS (added 2026-12-21)
 
 *Plan.* Decided: the tools that measurement 1 of `claude/network-change-theory:docs/transport/evidence/network-change.md` §6 needs,
