@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:12 UTC
-heartbeat: 2026-12-21 20:12 UTC
+heartbeat: 2026-12-21 20:14 UTC
 by: qUppmtvh
 outputs: (none yet)
 
@@ -23,6 +23,7 @@ Decided by the brief: a survey, no measurement, no recommendation of one; elimin
 
 ## Resume
 
+2026-12-21 20:14 UTC: 20:35 UTC: plan pushed; sources being fetched (RFC 10069, 8684, 9000, 9001, Apple MPTCP, GKI defconfig). Next: shells, WebRTC, OS services, then write docs/native/evidence/candidate-discovery.md on claude/candidate-discovery from origin/claude/release-v0.
 2026-12-21 20:12 UTC: claimed. Next: the brief.
 
 ## Result
