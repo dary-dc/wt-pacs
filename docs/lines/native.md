@@ -18,6 +18,11 @@ only where it beats the browser on a measurement.
 
 ## In flight
 
+* **An app shell around the page** (2026-12-20): the options read, Tauri 2 with a loopback relay recommended
+  provisionally, a two-phone probe proposed and not queued: [`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md);
+  draft PR 575 into `claude/release-v0`; blind-reviewed 2026-12-20 and corrected the same day (the relay also answers the
+  page's metadata and transport-file fetches and needs the server's `--raw-quic`; App Review 2.5.2 and 4.7; Capacitor's
+  desktop not found; WebSockets' Local Network Access state; quinn untested on iOS); the correction's blind review owed.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
