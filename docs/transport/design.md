@@ -117,6 +117,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   document says otherwise, [`evidence/connection-migration.md`](evidence/connection-migration.md)), so every handover
   is a cold re-dial. *Decides:* a device reading, the phone cell written and dry-run
   ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  What a move would keep, by mechanism and stack, and that this server's dual-stack quinn keeps no window on a port-only
+  change (*derived*): [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions and admission at accept; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).
