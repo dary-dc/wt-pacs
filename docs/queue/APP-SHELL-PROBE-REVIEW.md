@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:49 UTC
-heartbeat: 2026-12-21 14:49 UTC
+heartbeat: 2026-12-21 14:50 UTC
 by: E64Q73W3
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ruled out: running on a phone (a later local session).
 
 ## Resume
 
+2026-12-21 14:50 UTC: 14:58 plan pushed; code read whole at 5b1e7a76b (worktree /tmp/probe); draft findings: I3/W2/S1 not runnable, port slice copy, EchoServer EOF crash. Next: build from README (SDK to $HOME/android-sdk, gradle assembleDebug testDebugUnitTest), smoke.mjs, mutants.
 2026-12-21 14:49 UTC: claimed. Next: the brief.
 
 ## Result
