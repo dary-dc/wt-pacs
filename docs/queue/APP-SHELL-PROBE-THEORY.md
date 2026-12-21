@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 14:03 UTC
-heartbeat: 2026-12-21 14:10 UTC
+heartbeat: 2026-12-21 14:13 UTC
 by: HWdysZPS
-outputs: (none yet)
+outputs: claude/app-shell-probe-theory be5a82927
 
 ## Plan
 
@@ -20,6 +20,7 @@ Checked by: quotes verbatim with fetch date; source by tag and file. Not found i
 
 ## Resume
 
+2026-12-21 14:13 UTC: 15:55 UTC: §9 written and pushed on claude/app-shell-probe-theory be5a82927. Next: docs/lines/native.md, a gate run, draft PR into claude/app-shell-options, done.
 2026-12-21 14:10 UTC: 15:20 UTC: (1) read; (2) read: Chromium 153 mixed content, LNA off in WebView, cleartext check, stream reader; WebKit mixed content https-only and ws not exempt, TN3179, ATS keys. Next: copies/throughput of stream reader and message channels, then write the section.
 2026-12-21 14:08 UTC: 14:50 UTC: (1) isolation read: Chromium 153 tags (DIP, allowlist, concrete isolation), WebKit-7625.2.8.18.3 (COOP trustworthy, scheme handler, SAB per process); client: product clock is 'timeout', only configOf guard needs isolation. Nothing pushed on the branch yet. Next: (2) carriers, then write the section.
 2026-12-21 14:04 UTC: 14:15 UTC: plan pushed; branch claude/app-shell-probe-theory made from claude/app-shell-options 5e7b8c6dd, not yet pushed. Next: fetch sources for (1) isolation, (2) carriers; notes in scratchpad.
