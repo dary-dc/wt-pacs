@@ -85,6 +85,8 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATING-CLIENT-DESIGN-FIX-REVIEW (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-FIX done | blind, an advocate for each candidate; each finding's closure checked; findings in its status file; not merged | 12-26 12:00 |
 | RECONNECT-0RTT-FIX (appended by RECONNECT-0RTT-REVIEW, 12-21: blocker B1; m1-m5, n1-n4) | 12-21 18:00 | RECONNECT-0RTT-REVIEW done | `claude/reconnect-0rtt` (PR 588), pulled first: the findings closed in `docs/transport/evidence/reconnect-0rtt.md` and `docs/transport/design.md`; its status file; documents only, not merged | 12-24 20:00 |
 | RECONNECT-0RTT-FIX-REVIEW (appended by RECONNECT-0RTT-REVIEW, 12-21) | 12-21 18:00 | RECONNECT-0RTT-FIX done | blind; each finding's closure checked, every new quote re-fetched and source line re-read; findings in its status file; not merged | 12-25 20:00 |
+| MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 12-21: blockers B1, B2; M1, m1-m4, n1-n2) | 12-21 18:10 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` §5 (and `docs/native/design.md` §Open 1 if its line moves); its status file; documents only, not merged | 12-25 18:00 |
+| MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX-REVIEW (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 12-21) | 12-21 18:10 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX done | blind; each finding's closure checked; whether each arm can lose only on its merits; findings in its status file; not merged | 12-26 18:00 |
 
 ## Briefs
 
@@ -689,3 +691,19 @@ cited by version and file; `docs/lines/transport.md` and PR 588 updated.
 
 Blind: each finding's closure checked against the findings file, every new quote re-fetched and every new source line
 re-read at its version, each changed band recomputed. Findings in its status file; not merged.
+
+### MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW.md` §Findings in §5 of
+`docs/native/evidence/migrating-client.md` on `claude/migrating-client-design`, pulled first, by a session that wrote neither
+§5 nor the review. Simplest first: B1, B's held request kept apart from the frames (frames one GET per ask as for the other
+arms; a held response carrying no frame, on the frames' connection), H1 rewritten to check it and that no frame lands before
+its ask; B2, an intervention timing Q's notice against the OS's default-network event, Q ranked with that lag added (or on
+*NM* I5's polled fallback); M1, the cross-setting pairing named within a block and the same-setting contrasts reported beside
+it; m1-m4 and n1-n2 as the findings say. *Rules out:* changing the design (§1–§4), the arms' set, any run or build. *Checked
+by:* each finding answered by line in the status file; §5's plain-words paragraph and `docs/lines/native.md` kept true.
+
+### MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX-REVIEW (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the review's status file, §5 re-read against `CLAUDE.md` §Measurement and
+whether each arm can lose, or win, only on its merits. Findings in its status file; not merged.
