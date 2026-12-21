@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-21 15:52 UTC
-heartbeat: 2026-12-21 15:54 UTC
+heartbeat: 2026-12-21 15:55 UTC
 by: 7tWXUzzW
 outputs: (none yet)
 
 ## Resume
 
+2026-12-21 15:55 UTC: 76fae0d9a: m1 and m4 closed in phone_net, 6 mutants killed. Next: m2 observe close row, m3 page refusal, m5 pointers, headless, gate.
 2026-12-21 15:54 UTC: e6fb847c9: B1 and M1 closed, tests mutated (idle, online, offline killed); recycle guard !resuming dropped as unreachable. Next: m1+m4 phone_net, m2 observe close row, m3 page refusal, m5 pointers, headless, gate.
 2026-12-21 15:53 UTC: Read brief and review findings; on claude/network-change-split-tools at cae490725. Next: B1 (resume dials idle on a redial change) + tests (idle, online/offline), m1-m5, headless rounds, gate.
 2026-12-21 15:52 UTC: claimed. Next: the brief.
