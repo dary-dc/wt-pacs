@@ -64,7 +64,8 @@ time: `logcat -v epoch -s ConnectivityService` (`--tag` for others), `phone_ms` 
 `--every` s and at the end, the phone's `date +%s.%N` between two host reads, so the phone-to-host offset is known to
 half their spread. The page's rows are on the phone's shared monotonic clock; its `clock` pairs (`at`, `wall`) put them
 on the phone's wall clock, which logcat's epoch is ([`../session-survival/README.md`](../session-survival/README.md)
-§The worker's rows). A command that ends, a refused `ip monitor` among them, leaves a row with its exit and stderr.
+§The worker's rows). A command that ends, a refused `ip monitor` among them, leaves a row with its exit and stderr; a missing `adb`, or a
+clock check past 10 s, leaves its row too and stops nothing.
 
 *Theory, not yet seen on a phone*: the default network's switch is the line `Switching to new default network for:`,
 `ConnectivityService.makeDefault`, logged at debug under the tag `ConnectivityService` (AOSP

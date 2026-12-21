@@ -14,6 +14,7 @@ import threading
 import time
 
 TAGS = ("ConnectivityService",)
+ADB_TIMEOUT_S = 10
 
 
 def host_ms() -> float:
@@ -32,7 +33,10 @@ def logcat_row(line: str) -> dict:
 def clock_row(adb: list) -> dict:
     """The phone's wall clock read between two of this host's: the offset is good to half the spread."""
     before = host_ms()
-    out = subprocess.run(adb + ["shell", "date", "+%s.%N"], capture_output=True, text=True, timeout=10).stdout.strip()
+    try:
+        out = subprocess.run(adb + ["shell", "date", "+%s.%N"], capture_output=True, text=True, timeout=ADB_TIMEOUT_S).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        out = f"{type(e).__name__}: {e}"
     after = host_ms()
     try:
         return {"source": "clock", "phone_ms": float(out) * 1000, "host_before_ms": before, "host_after_ms": after}
@@ -52,7 +56,10 @@ class Log:
 
 def follow(cmd: list, source: str, parse, log: Log, procs: list):
     """Every line `cmd` prints, as it prints it; a command that ends says how, so a refused `ip monitor` is a row."""
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    except OSError as e:
+        return log.write({"source": source, "exit": None, "stderr": f"{type(e).__name__}: {e}"})
     procs.append(p)
     for line in p.stdout:
         log.write(parse(line.rstrip("\n")))
