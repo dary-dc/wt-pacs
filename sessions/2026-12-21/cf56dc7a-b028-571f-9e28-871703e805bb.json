@@ -1,0 +1,28 @@
+{
+ "input": 80,
+ "read": 3625566,
+ "w5m": 0,
+ "w1h": 86191,
+ "out": 21609,
+ "requests": 42,
+ "side_requests": 0,
+ "start_load": 47995,
+ "peak_context": 120661,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.8471,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-21T23:10:57.963Z",
+ "through": "2026-12-21T23:15:03.573Z",
+ "session_id": "cf56dc7a-b028-571f-9e28-871703e805bb",
+ "line": "usage: 42 requests (0 subagent), read 3626k, write 0 5m + 86k 1h, input 80, output 22k, start load 48k, peak context 121k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.85 at list price, claude-opus-5-5, through 2026-12-21 23:15 UTC",
+ "branch": "claude/paths-inventory",
+ "remote_session": "cse_01BSzJmwor5SLMrYAQqFjH2i",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
