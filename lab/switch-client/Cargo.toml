@@ -1,0 +1,18 @@
+[package]
+name = "switch-client"
+version = "0.1.0"
+edition = "2021"
+description = "A raw-QUIC client that reconnects or migrates across a network change and logs each step. README.md"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+fod = { path = "../../common/fod" }
+frame-envelope = { path = "../../common/frame-envelope" }
+libc = "0.2"
+tokio = { workspace = true }
+wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }
+
+[dev-dependencies]
+series-server = { path = "../../server" }
+wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring", "self-signed"] }
