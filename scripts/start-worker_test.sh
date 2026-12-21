@@ -45,8 +45,8 @@ stale() { printf 'state: started\nheartbeat: 2026-01-01T00:00Z\n' >"$STATUS_DIR/
 
 ## Claims, one per run, are listed in docs/worker-start.md §Checks.
 run two-ready "ROW-A ROW-B" 0 "" ROW-A "ROW-A ROW-B"
-run one-slot "ROW-A ROW-B" 1 "" ROW-A "ROW-A"
-run no-slot "ROW-A ROW-B" 2 "" "" ""
+run one-slot "ROW-A ROW-B" 7 "" ROW-A "ROW-A"
+run no-slot "ROW-A ROW-B" 8 "" "" ""
 run running-unread "ROW-A" "x" "" "" ""
 run names "a;b row -X ROW\$(id) * ROW-A ROW_B" 0 "" "" "ROW-A"
 run fail-then-claim "ROW-A" 0 "500" ROW-A "ROW-A"

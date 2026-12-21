@@ -4,7 +4,7 @@
 set -euo pipefail
 : "${ROUTINE_ID:?}" "${ROUTINE_TOKEN:?}"
 ROWS=${ROWS-} RUNNING=${RUNNING-}
-MAX_RUNNING=2
+MAX_RUNNING=8  # docs/worker-start.md §What runs
 POLLS=20 POLL_SECONDS=30  # 10 minutes for a claim
 
 [[ $ROUTINE_ID =~ ^trig_[A-Za-z0-9]+$ ]] || { echo "ROUTINE_ID is not a task id" >&2; exit 2; }
