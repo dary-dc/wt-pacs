@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 23:06 UTC
-heartbeat: 2026-12-21 23:06 UTC
+heartbeat: 2026-12-21 23:09 UTC
 by: yhRR7SZA
-outputs: (none yet)
+outputs: review of claude/network-change-split-tools 41066cd87 (PR 583)
 
 ## Plan
 
@@ -17,6 +17,7 @@ change); (3) the new tests run, then mutated with mutants of my own (reset remov
 
 ## Resume
 
+2026-12-21 23:09 UTC: 2026-12-21 23:20 UTC: read 496f5881c..41066cd87 whole; both reviews' probes re-run (2 dials; [2..8]); tests green; 9 own mutants: 7 killed, 2 survive (G: idle success gives back its own try only; I: reset only when nothing owed); CI gate run 50917515384 green on 41066cd87. Next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX-2-REVIEW/gate.log in /tmp/claude-0/rv583, findings, done
 2026-12-21 23:06 UTC: claimed. Next: the brief.
 
 ## Result
