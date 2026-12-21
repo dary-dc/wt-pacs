@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 22:52 UTC
-heartbeat: 2026-12-21 22:58 UTC
+heartbeat: 2026-12-21 22:59 UTC
 by: rY9MYewJ
-outputs: (none yet)
+outputs: claude/work-ledger 12bc58f2e (findings); reviewed claude/phone-split-driver c31d7bc7e, PR 590
 
 ## Plan
 
@@ -61,3 +61,12 @@ Gate: stops at prerequisites (no WASM client build here: `gate.log`), as for the
 2026-12-21 22:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of PHONE-SPLIT-DRIVER-FIX (PR 590, `claude/phone-split-driver` at c31d7bc7e); **no blocker**; not merged (§Merges): ready to merge into `claude/network-change-split-tools` at c31d7bc7e once the gate runs. Findings in this file (§Findings).
+Every finding of PHONE-SPLIT-DRIVER-REVIEW checked closed: M1 (the phone's adb commands), M2 (`run()`'s refusals), M3 (switch timing) by tests; m1-m4 and n1-n3 by code or README lines. No arm, order or switch time changed.
+Mutants (*measured*, `mutants.py`/`mutants.out`): the review's 13 and the fix's 5 rerun, 18/18 killed; 10 of my own, 5 killed. Survivors: a narrowed `except` (m2), `after_done` reading the wrong flag (m2), a redundant restore (n1), the stale check's host and the pre-fix tab-list race (n2).
+Minor m1: a round that raises after a switch is written without the switches it already took.
+Dry run redone (*measured*, tool check only; one container, desktop Chromium headless, loopback, switch simulated, 40 frames of 100 KiB): paced off / redial / redial+failure, 2 rounds, 6 rows done 40/40; fill off / recycle, 4 rows done, every fill switch marked `after_done`. Rows: `docs/queue/PHONE-SPLIT-DRIVER-FIX-REVIEW/dry/`. Times nothing.
+Gate: stops at prerequisites (no WASM client build here; `gate.log`); CI ran no check on c31d7bc7e. 27 Python tests pass, comment budget ok.
+For the owner, in plain words: the fixes do what the first review asked. The Wi-Fi commands, the safety checks and the switch timing now each have a test that fails when broken, and the driver still runs every arm cleanly on a desktop with a pretend switch. What remains is small: if a round crashes midway, its row loses the record of switches already made (the phone's own network log still has them).
+Owner decision: the full gate on a host with the WASM client built; whether m1 gets a fix before the phone session's run.
