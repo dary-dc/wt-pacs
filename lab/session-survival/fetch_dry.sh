@@ -5,6 +5,7 @@
 # §The rule for the phone's cells with S
 #
 #   NGINX_BIN=<nginx 1.29 with --with-http_v3_module> lab/session-survival/fetch_dry.sh [rounds] [out-dir]
+# A packaged binary unpacked but not installed needs its compiled-in /var/cache/nginx and /var/log/nginx to exist.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"

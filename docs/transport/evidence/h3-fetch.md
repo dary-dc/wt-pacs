@@ -618,8 +618,10 @@ test's written expectations are corrected, and the host time is about 2 h 35 min
 `h3.sh phone <seconds> <workers> <series>` (S as §What ran with `worker_processes` 1 or 2, `error_log` at `info`, each GET's client
 address and port in the access log, both logs' addresses replaced by `remote-N` on the host before either is written); and
 `handover.py fetch-summary`, an outcome a switch as the rule defines it, beside the count of new paths nginx refused. Read as
-written where the rule is silent: the Alt-Svc GET is left out of the round count (it is TCP by design on a first visit), and a
-switch with a GET over `h2` reads `fell back` before `died`.
+written where the rule is silent: the Alt-Svc GET is left out of the round count (it is TCP by design on a first visit); a
+switch with a GET over `h2` reads `fell back` before `died`, and one with a retried GET `died` before `moved`, even with a move
+logged in its span; a round with a GET the server answered but its access log lacks (another block's logs) reads `void`, "not in
+these logs"; each GET asks its exact range (`bytes=<first>-<last>`), so a fill shorter than the series ends at its last frame.
 
 **Dry run** (*measured*, the tools' check, not the question's answer): one cloud container; nginx 1.29.8 from nginx.org's Ubuntu
 `noble` package (`--with-http_v3_module`; S's version, not the product's image) with `h3.sh phone`'s configuration; headless
@@ -643,9 +645,11 @@ on this host, so it is checked by the reader's crafted logs alone.
 
 **Found on the way** (*measured* here; the mechanism *from source*): nginx did not move a Chromium connection once. A new path
 needs a client connection ID nginx has not used — `/* new path requires new client id */` then, with none, "quic no available
-client ids for new path" (`ngx_event_quic_migration.c`, 1.29.8) — and Chromium's client does not seem to issue one:
-`quic_session_pool.cc` builds the connection with the server's ID alone, and quiche starts the default path with
-`/*client_connection_id=*/EmptyQuicConnectionId()` (`quic_connection.cc`); whether anything later sets one is not read.
+client ids for new path" (`ngx_event_quic_migration.c`, 1.29.8) — and Chromium's client does not issue one:
+`quic_session_pool.cc` builds the connection with the server's ID alone, quiche starts the default path with
+`/*client_connection_id=*/EmptyQuicConnectionId()`, and its `QuicConnection::set_client_connection_id()` says "Note in Chromium
+client, set_client_connection_id is not called and thus self_issued_cid_manager_ should be null." (`quic_connection.cc`, google/quiche
+`abb622a0f0ed`, read 2026-12-21).
 *Theory*: if Chrome on Android behaves so, S reads `died` at every switch on the phone, not `moved`, whatever its worker count;
 the rule's H1, H2 and H3 prediction ("`moved` at most switches with one worker") would be refuted, and the two-worker control
 has no moves to lose. The rule is not edited here; the sitting's rows decide.

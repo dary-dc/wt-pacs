@@ -77,5 +77,7 @@ the fill as one ranged GET (`--pace 0`), each retried from its first byte not re
 with the round and its number and its `nextHopProtocol` kept. `handover.py run --arms fetch --series <id>` drives it,
 `handover.py fetch-summary rows.jsonl access.log error.log` reads S's labelled logs. W and S share UDP 4434 in blocks of
 two rounds, W S S W: stop W's server, `h3.sh phone <seconds> 1 <series>`, run, and back; the control block is
-`h3.sh phone <seconds> 2 <series>`. [`fetch_dry.sh`](fetch_dry.sh) checks it on one host against a local nginx with HTTP/3
-(`NGINX_BIN`) behind the relay.
+`h3.sh phone <seconds> 2 <series>`; `fetch-summary` reads a round whose GETs are not in the logs it is given as `void`, so read
+each block with its own logs. Expect `void` rounds after a death (*theory*): Chromium may retry over TCP and mark `h3` broken for 300 s,
+doubling each time, and nothing between rounds clears it. [`fetch_dry.sh`](fetch_dry.sh) checks it on one host against a local
+nginx with HTTP/3 (`NGINX_BIN`) behind the relay.
