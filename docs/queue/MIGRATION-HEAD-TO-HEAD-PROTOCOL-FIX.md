@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 18:25 UTC
-heartbeat: 2026-12-21 18:27 UTC
+heartbeat: 2026-12-21 18:28 UTC
 by: xwpcucsu
-outputs: claude/migrating-client-design 035506452, PR 587 not merged
+outputs: claude/migrating-client-design 572f2afac, PR 587 not merged
 
 ## Closures (2026-12-21, `docs/native/evidence/migrating-client.md` on `claude/migrating-client-design` at `572f2afac`)
 
@@ -38,3 +38,11 @@ Plan as the brief's; lines below are the file's at `572f2afac`. Nothing outside 
 2026-12-21 18:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: every finding of MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW closed in §5 of `docs/native/evidence/migrating-client.md` on `claude/migrating-client-design` (PR 587, `e17735bbe`..`572f2afac`), by line in this file's §Closures; documents only, nothing run or built, not merged; `docs/native/design.md` §Open 1 not moved.
+B1: B at the pace asks frames one GET per ask, as Q and D do, and holds a separate response that carries no frame on the same connection; H1 checks it is open there and that no frame lands before its ask.
+B2: new H7 times Q's rtnetlink notice against the OS's default-network event; Q ranked on its wait plus that lag (or on the polled `dumpsys` fallback); the lag to an app's callback stays untimed and the verdict must say so.
+M1: every arm at both settings; pairs within a block named; same-setting contrasts reported beside the ranked one.
+m1-m4, n1-n2: D's liveness check fixed in advance and dry-run first, its cost reported; a refuter per ranked cell; 0.17 s and three-quarter shares; commanded switch only in scope; D-today the anchor.
+Fixtures and limits unchanged: one S23, its Chrome, one carrier at one place, one host, `usb_cine`; Android only.
+For the owner, in plain words: the final test's two unfair spots are fixed on paper. The page's held-open request no longer carries pictures, so it cannot win by having pictures downloaded early, and the app's network piece is now timed from when Android tells apps of a switch, not from a kernel signal real apps cannot use. The test also now separates how much a phone setting helps every option from how much the app adds, and says it covers only Wi-Fi being switched off, not walking out of range. A blind review of these fixes is next; nothing has run.
