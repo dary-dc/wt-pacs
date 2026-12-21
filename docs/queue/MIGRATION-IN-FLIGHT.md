@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 15:03 UTC
-heartbeat: 2026-12-21 15:05 UTC
+heartbeat: 2026-12-21 15:09 UTC
 by: WpjFzU2C
-outputs: (none yet)
+outputs: claude/migration-mechanics ced06ed09, PR 579
 
 ## Plan
 
@@ -18,6 +18,7 @@ Options simplest first: a section only, no new file. Rules out: any measured cla
 
 ## Resume
 
+2026-12-21 15:09 UTC: 15:55 UTC: §5 written and pushed (claude/migration-mechanics ced06ed09). Next: gate --quick --no-browser, update PR 579's body, ledger.py done.
 2026-12-21 15:05 UTC: 15:25 UTC: sources fetched (RFC 9000/9002 same hashes as the file; quinn-proto 0.11.18 crate a9746dbde176) and read: loss detection, migrate, retransmit. Next: read client downloader.js/consumer.js and the server's sending code, then write §5 of migration-mechanics.md on claude/migration-mechanics.
 2026-12-21 15:03 UTC: claimed. Next: the brief.
 
