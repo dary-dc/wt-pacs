@@ -359,7 +359,7 @@ goes before a lost fill frame's retransmission at any time, as it goes before an
 The server's sending on the release (*source code*, `link.rs` at `f76188be3`: "A uni stream a frame, every ask's ranked
 above every fill's.", `struct Media`, :46; `Media::send` opens the stream and sets its rank, :131–134): every frame, ask
 or fill, is a uni stream of its own, ranked as in (b). `docs/adr/stream-shape.md` there (*document*): "**Superseded
-2026-12-02** by [§Asks first](#asks-first-2026-12-02): one stream a frame, every ask ranked above the fill, is the only
+2026-12-02** by [§Asks first](../../adr/stream-shape.md#asks-first-2026-12-02): one stream a frame, every ask ranked above the fill, is the only
 shape; `--stream-mode` is removed" and "**Adopted 2026-12-11** with `bbr` as the default controller and the downloader's
 fix […]: the release ships ranked streams." So frames complete in rank order only while nothing is lost; after any loss,
 a move included, a later fill frame can complete before an earlier one, by (b). This branch's server at `ea5173268`

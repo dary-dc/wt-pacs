@@ -4,7 +4,7 @@
 `claude/network-change-theory:docs/transport/evidence/network-change.md` (cited below as *network-change*; its terms `S`,
 `D`, `R`, `X`, `F`, `f`, `a`, `P`, `L` are used unchanged), [`../quic-compared.md`](../quic-compared.md) §4.5 and §8.5, and
 [`../quic.md`](../quic.md) §2 *Mobility*, and repeats none of them. It fixes the protocol that the switch client (the
-command-line tool built beside it, `lab/switch-client/`) is run by. Labels: **source** (an official page, a standard or
+command-line tool built beside it, `lab/switch-client/` on PR 585 at `3687932f5`) is run by. Labels: **source** (an official page, a standard or
 pinned code, quoted verbatim, fetched 2026-12-21 unless dated), **derived** (arithmetic on measured or sourced terms),
 **measured** (a row timed it, named), **theory** (follows from sources, not checked).*
 
