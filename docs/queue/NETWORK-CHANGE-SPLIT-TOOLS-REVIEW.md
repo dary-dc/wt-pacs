@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:52 UTC
-heartbeat: 2026-12-21 14:52 UTC
+heartbeat: 2026-12-21 14:55 UTC
 by: 8z9aDu1r
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ measured and how well; (4) run the tests it touches, then mutants of my own on e
 
 ## Resume
 
+2026-12-21 14:55 UTC: Read the whole diff of PR 583 (cae490725); tests green; probe: change=redial with nothing owed closes the session and dials nothing (B1 candidate). Next: own mutants in /tmp/claude-0/rv, the gate, findings in this file.
 2026-12-21 14:52 UTC: claimed. Next: the brief.
 
 ## Result
