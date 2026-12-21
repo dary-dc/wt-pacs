@@ -355,6 +355,8 @@ It sets latency more than throughput: row 158.
 
 What a migration costs in time is row 158's.
 
+Each migration mechanism per stack at the December tags, server side and OS signal included: [`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md) §3.
+
 ### 4.6 0-RTT
 
 At its best every stack resumes in 0-RTT except two: **s2n-quic drops received 0-RTT packets**

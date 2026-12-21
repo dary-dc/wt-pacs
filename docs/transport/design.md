@@ -126,6 +126,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
   is a cold re-dial. *Decides:* a device reading, the phone cell written and dry-run
   ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  What a move would keep, by mechanism and stack, and that this server's dual-stack quinn keeps no window on a port-only
+  change (*derived*): [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
