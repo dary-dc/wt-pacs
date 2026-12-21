@@ -41,11 +41,13 @@ Both install side by side; each row names its build and what the platform report
 ## The row
 
 One JSON object per page load. `app`: the source button, the page URL, the build (its package), whether
-`NetworkSecurityPolicy` permits cleartext to `127.0.0.1`, the echo's port, `SDK_INT`, the device, the WebView package
+`NetworkSecurityPolicy` permits cleartext to `127.0.0.1`, the echo's port, `SDK_INT` and the app's `targetSdkVersion`, the device, the WebView package
 and version, its mixed-content mode, each WebView feature the probe uses (`MULTI_PROFILE`,
 `CROSS_ORIGIN_ISOLATED_ALLOWLIST`, the four message-channel features, `WEB_MESSAGE_LISTENER`), whether the message port
 and the reply proxy are supported, and the allowlist as the profile reports it after the call (empty for the
-empty-allowlist load), or why the call was not made. `capabilities`: `crossOriginIsolated`, `SharedArrayBuffer`, a shared
+empty-allowlist load), or why the call was not made. `WEB_MESSAGE_SHARED_ARRAY_BUFFER`, which the app shell study's checks ask each row for,
+is not recorded: androidx.webkit 1.18.0 has no such constant (its `WebViewFeature.java`), and asking it needs the 1.19.0
+alpha this probe does not pin (§Limits). `capabilities`: `crossOriginIsolated`, `SharedArrayBuffer`, a shared
 WebAssembly memory, WebCodecs (whether `av01.0.08M.08` is supported), OPFS, `OffscreenCanvas` 2D, WebGL2, a module
 worker and `Atomics.wait` in it. `stream`: each chunk of the app's `/stream/` body as the page's `fetch` reader gets it
 (ms from the request, bytes), and the body's end. Then `webSocket`, `messagePort` and `replyProxy`, each a list over
@@ -72,15 +74,17 @@ mkdir -p $ANDROID_HOME/cmdline-tools && cd /tmp
 curl -LO https://dl.google.com/android/repository/commandlinetools-linux-9862592_latest.zip
 unzip -q commandlinetools-linux-9862592_latest.zip && mv cmdline-tools $ANDROID_HOME/cmdline-tools/latest
 yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0"
+$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.0" "build-tools;35.0.0"
 cd <this directory>
 gradle assembleDebug testCleartextAllowedDebugUnitTest   # both builds, the unit tests once
 adb install -r app/build/outputs/apk/cleartextAllowed/debug/app-cleartextAllowed-debug.apk
 adb install -r app/build/outputs/apk/cleartextDefault/debug/app-cleartextDefault-debug.apk
 ```
 
-Built so in a cloud session on 2026-12-21 (JDK 21, Gradle 8.14.3, Kotlin 2.0.21, androidx.webkit 1.18.0, compileSdk and
-targetSdk 36, minSdk 26). There `repo.maven.apache.org` answered 429 to Gradle; Google's mirror of Maven Central, added
+Built so in a cloud session on 2026-12-21 (JDK 21, Gradle 8.14.3, Kotlin 2.0.21, androidx.webkit 1.18.0, `platforms;android-37.0`,
+compileSdk and targetSdk 37, minSdk 26). The platform package is `android-37.0`, so `compileSdk` names its minor level
+(`release(37) { minorApiLevel = 0 }`); a plain `compileSdk = 37` fails with "Failed to find target with hash string
+'android-37'". Both builds target 37, the current level, which the cleartext default is judged at. There `repo.maven.apache.org` answered 429 to Gradle; Google's mirror of Maven Central, added
 by an init script, served the same artifacts:
 
 ```groovy
@@ -101,16 +105,20 @@ reaches the phone.
    keeps one load's setting from another's renderer, theory): *App page, the client's headers*; *App page, +
    Document-Isolation-Policy*; *App page, + Document-Isolation-Policy, empty allowlist*. Each ends with `done` and the
    saved path. Then *App page, + Document-Isolation-Policy* in *App shell probe, cleartext default*.
+   Against the app shell study's pre-registered checks: *the client's headers* answers I4, *+ Document-Isolation-Policy*
+   I1, *empty allowlist* I3, the cleartext default build W2, the typed URL (step 2) W3; every app load in *App shell
+   probe* also answers W1 (the WebSocket), S1 (the stream) and M1 (the reply proxy). No load answers I2 (no isolation
+   header); M2 is not probed (§Limits).
 2. The typed URL (a page from the network reaching loopback): serve `page/` over https from a name the phone trusts,
    `python3 serve.py --bind 0.0.0.0 --port 8460 --cert fullchain.pem --key privkey.pem`, then type
    `https://<name>:8460/dip/index.html` and *Page from this URL*. The app adds that origin to the allowlist.
 3. `adb pull` the rows. Record the phone's model and its WebView version from the row, nothing else about the phone.
-
-Desktop smoke test, no phone: `node smoke.mjs [OUT.json]` (Playwright with its Chromium). Three loads: `/coop/` and
-`/dip/` with `serve.py`'s echo, then `/dip/` with no WebSocket whose page-side echoes change one byte. It exits 0 when
-every load is isolated, the stream's first chunk reaches the reader before half its end time, every size of every
-carrier comes back exact in the first two loads, and none does in the third. It binds ports 8461 and 8462: rerun
-within a minute in a cloud container and the echo's bind fails on the last run's `TIME_WAIT` (seen 2026-12-21).
+ Desktop smoke test, no phone: `node smoke.mjs [OUT.json]` (Playwright with its Chromium). Three loads: `/coop/` and
+`/dip/` with `serve.py`'s echo, then `/dip/` with no WebSocket whose page-side echoes change one byte. The page-side
+echoes answer only an `ArrayBuffer`, as the app's two carriers do. It exits 0 when every load is isolated, the
+stream's first chunk reaches the reader before half its end time, every size of every carrier comes back exact in the
+first two loads, and none does in the third. It binds ports 8461 and 8462: rerun within a minute in a cloud container
+and the echo's bind fails on the last run's `TIME_WAIT` (seen 2026-12-21).
 
 ## Limits
 
