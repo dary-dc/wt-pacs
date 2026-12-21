@@ -110,6 +110,8 @@ Closes 2026-12-27 23:59 UTC. What merges, and by whom: §Merges.
 | STUDIES-INTO-RELEASE-REVIEW | 12-21 22:40 | STUDIES-INTO-RELEASE done | blind; every merge read, each minor's closure checked, CI green; done means ready, the merge waits for the owner's word | 12-24 12:00 |
 | PATHS-PROPOSALS (added 12-21 22:45, the owner: a proposal for each place) | 12-21 22:40 | — | `claude/paths-inventory` (PR 595), pulled first: the review's findings closed and a proposal for every place in `docs/paths-inventory.md`; its status file; the same draft PR | 12-23 20:00 |
 | PATHS-PROPOSALS-REVIEW | 12-21 22:40 | PATHS-PROPOSALS done | blind; each proposal argued against as well as for; not merged: the owner reads it first | 12-24 20:00 |
+| PATHS-PROPOSALS-FIX (appended by PATHS-PROPOSALS-REVIEW, 12-21: blocker B1; M1-M3, m1-m6, n1-n3) | 12-21 23:10 | — | `claude/paths-inventory` (PR 595), pulled first: the findings closed in `docs/paths-inventory.md` and `docs/lines/release.md`; its status file; documents only, not merged | 12-23 20:00 |
+| PATHS-PROPOSALS-FIX-REVIEW (appended by PATHS-PROPOSALS-REVIEW, 12-21) | 12-21 23:10 | PATHS-PROPOSALS-FIX done | blind; each finding's closure checked in the code at the release's tip; the gate's line-doc step run; findings in its status file; not merged: the owner reads it first | 12-24 20:00 |
 | PRODUCT-LAB-BOUNDARY (added 12-21 22:45, the owner: product code found in the lab) | 12-21 22:40 | — | `claude/product-lab-boundary` from `claude/release-v0` with `claude/paths-inventory` merged in: a section *Product and lab* of `docs/paths-inventory.md`, a proposal for each place; its status file; draft PR | 12-23 20:00 |
 | PRODUCT-LAB-BOUNDARY-REVIEW | 12-21 22:40 | PRODUCT-LAB-BOUNDARY done | blind; its own sweep first, then each row re-read in the code; not merged: the owner reads it first | 12-24 20:00 |
 | SPLIT-RUN-PROTOCOL-FIX-2 (added 12-21 22:45, from SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1, asked by the phone session) | 12-21 22:40 | — | `claude/network-change-theory` (PR 576), pulled first: measurement 3's missing anchors written in §7 of `docs/transport/evidence/network-change.md`; its status file; documents only, not merged | 12-22 20:00 |
@@ -1077,3 +1079,13 @@ still ends; both mutated; the viewer unchanged with neither key. *Rules out:* an
 
 Each blind, by a session that wrote neither the row's work nor the work it corrects; the checks named in the row's line and in the
 brief's *Checked by*, redone and not read off; findings in its status file; a blocker starts the fix loop.
+
+### PATHS-PROPOSALS-FIX (appended by PATHS-PROPOSALS-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/PATHS-PROPOSALS-REVIEW/findings.md` on `claude/paths-inventory`, one commit for B1, one for the rest.
+(1) B1: `docs/lines/release.md` under 12 288 bytes (finished entries out, `docs/lines/README.md`), the gate's line-doc step run.
+(2) M1: C14 re-read (`frame-session.ts:79-106`): a value of one path, or what a change truly deletes. (3) M2: D10 labelled open with
+`deploy/README.md:868`'s words; its proposal re-argued. (4) M3: C9's and S2's rules, one sentence each, still to be pre-registered.
+(5) m1-m6 and n1-n3, the simplest way that closes each; a finding thought wrong is answered in the status file with its source.
+*Checked by:* each changed claim re-read at the release's tip; `scripts/check_links.py` no worse than the release; the line-doc step.
+*Rules out:* code; a proposal changed beyond what a finding asks.
