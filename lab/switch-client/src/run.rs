@@ -327,12 +327,13 @@ mod tests {
         assert_eq!(count(&rows, "end", "conns=1"), 1, "{rows:?}");
     }
 
-    /// Reconnecting mid-fill dials a second connection from the second socket and asks the fill again from the
-    /// first frame not yet whole; every frame arrives.
+    /// Reconnecting mid-fill closes the first connection, dials a second from the second socket and asks the fill
+    /// again from the first frame not yet whole; every frame arrives.
     #[tokio::test]
     async fn a_reconnected_fill_resumes_from_its_first_missing_frame() {
         let rows = with_a_change("reconnect", "fill").await;
         assert_eq!(count(&rows, "move", ""), 0, "{rows:?}");
+        assert_eq!(count(&rows, "closed", "conn=0"), 1, "{rows:?}");
         assert_eq!(count(&rows, "dial", "conn=1 socket=1"), 1, "{rows:?}");
         assert_eq!(count(&rows, "handshake", "conn=1 1rtt"), 1, "{rows:?}");
         assert_eq!(count(&rows, "answered", "socket=1"), 1, "{rows:?}");
