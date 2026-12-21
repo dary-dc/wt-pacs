@@ -14,5 +14,6 @@ tokio = { workspace = true }
 wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }
 
 [dev-dependencies]
+series-bundle = { path = "../../common/series-bundle" }
 series-server = { path = "../../server" }
 wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring", "self-signed"] }

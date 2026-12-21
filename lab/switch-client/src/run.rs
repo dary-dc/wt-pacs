@@ -237,3 +237,102 @@ fn cert_hash(hex: &str) -> Result<[u8; 32]> {
     let bytes = (0..32).map(|i| hex.get(2 * i..2 * i + 2).and_then(|b| u8::from_str_radix(b, 16).ok()));
     bytes.collect::<Option<Vec<u8>>>().and_then(|h| h.try_into().ok()).context("--cert-sha256 is not 64 hex digits")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Parser)]
+    struct Server {
+        #[command(flatten)]
+        serve: series_server::ServeConfig,
+    }
+
+    /// A loopback server with `--raw-quic` on a series of `count` frames of `len` bytes; its URL and pin.
+    async fn serve(count: u32, len: usize) -> (String, String) {
+        let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
+        static RUNS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let run = RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("switch-client-{}-{run}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let frames: Vec<Vec<u8>> = (0..count).map(|i| vec![i as u8; len]).collect();
+        let refs: Vec<&[u8]> = frames.iter().map(|f| &f[..]).collect();
+        let series = dir.join("s.sbnd");
+        series_bundle::write_bundle(&series, format!("{{\"frameCount\":{count}}}").as_bytes(), &refs).unwrap();
+        let identity = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).unwrap();
+        let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
+        identity.certificate_chain().store_pemfile(&cert).await.unwrap();
+        identity.private_key().store_secret_pemfile(&key).await.unwrap();
+        let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).unwrap().port();
+        let [cert, key, series] = [cert, key, series].map(|p| p.display().to_string());
+        let port = port.to_string();
+        let args = ["s", "--series", &series, "--port", &port, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
+        let config = Server::parse_from([&args[..], &["--key-pem", &key]].concat()).serve;
+        tokio::spawn(series_server::run_server(config, std::future::pending()));
+        let hash = identity.certificate_chain().as_slice()[0].hash();
+        let hex: String = hash.as_ref().iter().map(|b| format!("{b:02x}")).collect();
+        (format!("https://127.0.0.1:{port}/"), hex)
+    }
+
+    #[derive(Clone, Default)]
+    struct Shared(Arc<Mutex<Vec<u8>>>);
+
+    impl std::io::Write for Shared {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().write(buf)
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// Paces 20 frames of 32 KiB and forces one change after 100 ms; the rows, as (event, note) pairs.
+    async fn paced_with_a_change(mode: &str) -> Vec<(String, String)> {
+        let (url, cert_sha256) = serve(20, 32 << 10).await;
+        let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--frames", "0-19", "--pace-ms", "20"];
+        let args = crate::Args::parse_from([&line[..], &["--mode", mode, "--timeout-s", "20"]].concat());
+        let out = Shared::default();
+        let (signals, watch) = unbounded_channel();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            signals.send(Signal::Force(Instant::now())).unwrap();
+            std::future::pending::<()>().await
+        });
+        run(&args, Rows::new(Instant::now(), Box::new(out.clone())), watch).await.expect("run");
+        let text = String::from_utf8(out.0.lock().unwrap().clone()).unwrap();
+        text.lines().skip(1).map(|l| l.split('\t').collect::<Vec<_>>()).map(|c| (c[1].into(), c[4].into())).collect()
+    }
+
+    fn count(rows: &[(String, String)], event: &str, note: &str) -> usize {
+        rows.iter().filter(|(e, n)| e == event && n.contains(note)).count()
+    }
+
+    /// Migrating keeps the one connection: the session moves to a second socket, that socket hears the server,
+    /// no new dial is made, and every frame arrives once.
+    #[tokio::test]
+    async fn a_migrated_session_keeps_its_connection() {
+        let rows = paced_with_a_change("migrate").await;
+        assert_eq!(count(&rows, "move", "socket=1"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "answered", "socket=1"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "dial", ""), 1, "{rows:?}");
+        assert_eq!(count(&rows, "last_byte", ""), 20, "{rows:?}");
+        assert_eq!(count(&rows, "end", "done twice=0 "), 1, "{rows:?}");
+        assert_eq!(count(&rows, "end", "conns=1"), 1, "{rows:?}");
+    }
+
+    /// Reconnecting dials a second connection from the second socket and every frame still arrives: the owed
+    /// asks are asked again on it.
+    #[tokio::test]
+    async fn a_reconnected_session_asks_again_what_it_is_owed() {
+        let rows = paced_with_a_change("reconnect").await;
+        assert_eq!(count(&rows, "move", ""), 0, "{rows:?}");
+        assert_eq!(count(&rows, "dial", "conn=1 socket=1"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "handshake", "conn=1 1rtt"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "answered", "socket=1"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "last_byte", ""), 20, "{rows:?}");
+        assert_eq!(count(&rows, "end", "done"), 1, "{rows:?}");
+        assert_eq!(count(&rows, "end", "conns=2"), 1, "{rows:?}");
+    }
+}
