@@ -71,10 +71,12 @@ Closes 2026-12-27 23:59 UTC.
 | SERVER-PORT-CHANGE-WINDOW-REVIEW | 12-21 17:00 | SERVER-PORT-CHANGE-WINDOW done | a merging review into `claude/release-v0` if a fix landed and the gate is green, else not merged; mutants of its own | 12-24 20:00 |
 | RECONNECT-0RTT (added 12-21 17:00, from NATIVE-MIGRATION-THEORY) | 12-21 17:00 | — | `claude/reconnect-0rtt` from `claude/release-v0`: `docs/transport/evidence/reconnect-0rtt.md`; its status file; draft PR | 12-23 20:00 |
 | RECONNECT-0RTT-REVIEW | 12-21 17:00 | RECONNECT-0RTT done | blind; every quote re-fetched, every source claim re-read at its tag; not merged | 12-24 20:00 |
-| MIGRATION-HEAD-TO-HEAD-PROTOCOL (added 12-21 17:00, from MIGRATING-CLIENT-DESIGN) | 12-21 17:00 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: a protocol section of `docs/native/evidence/migrating-client.md`; its status file | 12-25 12:00 |
+| MIGRATION-HEAD-TO-HEAD-PROTOCOL (added 12-21 17:00, from MIGRATING-CLIENT-DESIGN; need added by MIGRATING-CLIENT-DESIGN-REVIEW: its B2 changes the arms) | 12-21 17:00 | MIGRATING-CLIENT-DESIGN-REVIEW done, MIGRATING-CLIENT-DESIGN-FIX done | `claude/migrating-client-design` (PR 587), pulled first: a protocol section of `docs/native/evidence/migrating-client.md`; its status file | 12-25 12:00 |
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW | 12-21 17:00 | MIGRATION-HEAD-TO-HEAD-PROTOCOL done | blind; checked against CLAUDE.md §Measurement; not merged | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
+| MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
+| MIGRATING-CLIENT-DESIGN-FIX-REVIEW (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-FIX done | blind, an advocate for each candidate; each finding's closure checked; findings in its status file; not merged | 12-26 12:00 |
 
 ## Briefs
 
@@ -598,3 +600,20 @@ pointing at its evidence; labels kept.
 
 Blind, as an advocate for each candidate in turn: is any written below its best, dropped without a sourced hard constraint, or
 predicted from a number without a label. Findings in its status file; not merged.
+
+### MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close the findings in `docs/queue/MIGRATING-CLIENT-DESIGN-REVIEW.md` §Findings on `claude/migrating-client-design`,
+pulled first; documents only, nothing built or run; the choice stays Open. Simplest first: m2, the bound's wording; n1, the
+drawing owed in `docs/lines/native.md`; n2, the elimination's constraint said; M1, C's UI cost per shape of
+`docs/native/README.md` §4; m1, a page-level liveness check among D's options, labelled theory, with its cost; B1, B on Android
+written with a held request (Chromium's `HasActiveRequestStreams()` check, *CM* §6.2/§6.4), its §3 row, its cost, and what of
+Chromium is still unread (non-migratable streams for a page's `fetch`); B2, B on Android put in the head-to-head's arms (§4 and
+design.md §Open 1), or the run that settles it named with its tool (*H3*'s door, the fetch arm on `claude/h3-phone-cell`).
+*Rules out:* a candidate weakened; a new number without a label; product code. *Checked by:* each finding's line changed and
+pointing at its evidence; PR 587's body and `docs/lines/native.md` updated.
+
+### MIGRATING-CLIENT-DESIGN-FIX-REVIEW (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 2026-12-21)
+
+Blind, as an advocate for each candidate in turn: each finding of MIGRATING-CLIENT-DESIGN-REVIEW closed or answered with a
+reason; nothing newly written below its best or without a label. Findings in its status file; not merged.
