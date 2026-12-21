@@ -1,0 +1,30 @@
+killed   own tab: listed-before check dropped
+killed   own tab: nonce check dropped
+killed   plan: one order for every pair
+killed   plan: warm-ups last
+killed   rows: host left in
+killed   radio: first phone, not the data SIM
+killed   radio: unavailable kept
+killed   measures: over 100 as >=
+killed   measures: phase slice off by one
+killed   url: telemetry=1 added
+killed   wipe: telemetry choice send
+killed   seen: report click saved, not captured
+killed   evaluate: no retry on a missing context
+killed   resume: failed opens skipped
+killed   stop: never on failures in a row
+killed   budget: no stop
+killed   wipe: leftover files accepted
+killed   cache: not disabled
+killed   B1: no report asked at the fill
+killed   B1: the fill's report in the step's slot
+killed   B1: fillView not kept
+killed   B1: goodput over the end's bytes
+killed   M1: any loaded page taken for the viewer
+killed   M1: not the viewer not refused
+killed   m3: no rotation of the leading arm
+killed   m3: the origins never take turns
+killed   m3: one shuffle for every block
+killed   n2: a garbled answer ends the run
+killed   n3: Wi-Fi never refused
+killed   n3: --wifi ignored
