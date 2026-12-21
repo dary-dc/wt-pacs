@@ -8,6 +8,12 @@ through their documentation JSON), quoted verbatim in §Sources L1–L9. Engine 
 `WebKit-7625.2.8.18.3`** (`W:path:line`). A claim read in source is **derived** and holds at that tag; a number with
 no source is **theory**. The bands are computed by [`local_link_cost.py`](local_link_cost.py).*
 
+*Corrected 2026-12-21 after a blind review: the Android WebSocket's reads (§2.1) were taken as 1000 B through a frame at
+reading pace; the source times the read-size window from each read's start, so after about 100 small reads a frame goes
+in 32 KiB reads. That band's slow end falls from 14.4 to 6.5 ms and check W1r is restated (§5); no verdict moves. Also
+corrected: the busy-thread wait (the longest task in front, not a display frame), the WebSocket's CPU share (about 3%,
+not under 2%), W1t's single threshold, and the owner's paragraph's fill bound (three quarters of a second, not a quarter).*
+
 **The question.** In candidates A and B of the native design (`claude/migrating-client-design:docs/native/design.md`
 §Open 1 and 4) the page in an app shell gets its frames from a native part on the same phone. Three links can carry
 them: (1) a loopback WebSocket, (2) a scheme the app answers, (3) a message channel. What does each cost, on Android
@@ -16,12 +22,13 @@ and on iOS, against the network's own time — could it ever be the bottleneck?
 ## The answer
 
 * **None of the three binds on the 2026-12-10 network, on either platform (theory).** Moving one 262 144-byte frame
-  costs 0.1–15 ms of work on the phone against 53–65 ms on the wire; a 34 MB fill 6–724 ms against 6.9–8.4 s. The link
+  costs 0.1–7 ms of work on the phone against 53–65 ms on the wire; a 34 MB fill 6–724 ms against 6.9–8.4 s. The link
   would bind only above about **1.1 Gbit/s** for every link but one, and above **about 380 Mbit/s** for iOS's message
   channel, which carries no binary and must go through base64 (§3).
 * **What separates them is not speed but shape** (derived from source, §2): Android's scheme holds a frame's last
   bytes until 64 KiB more arrive or the response ends, so it needs one response a frame; iOS's scheme and Android's
-  message channel run every chunk through the app's main thread, so a busy UI adds up to a display frame per hop; the
+  message channel run every chunk through the app's main thread, so a busy UI adds the longest task in front of each hop
+  (about a display frame when the UI keeps its budget); the
   loopback WebSocket keeps the client unchanged and owns a port that iOS takes away in the background.
 * **Verdict, per platform (theory, scope §Fixtures):** the loopback WebSocket first on both (the client unchanged,
   cost inside the band); the scheme second (a new carrier, one response a frame); the message channel last on iOS
@@ -35,7 +42,7 @@ place, one internet host, `dbts_b1` (exact), `usb_cine`.
 
 | quantity | value | label |
 | --- | --- | --- |
-| the frame | 262 144 B, `usb_cine`'s largest decoded frame (*NC* §5) | the question's |
+| the frame | 262 144 B, `usb_cine`'s largest decoded frame (*NC* §5); the link carries the coded frame, no larger, and both sides of every comparison below scale with it, so the verdicts hold | the question's |
 | the fill | 34 MB, the exact window of `dbts_b1` (16 frames of 2.14 MB mean; `ask-model.md` "34 MB exact"); the rows' window is 32 100 338 B on the wire | the question's; the rows' bytes measured |
 | goodput, exact fills | 32.5–39.4 Mbit/s over 6 opens (`goodputMbps`) | measured |
 | the window's fill | 6 987–8 342 ms (`fillMs`, 6 opens) | measured |
@@ -53,9 +60,9 @@ same on every link and left out. Copies and hops are **derived** where a line is
 | --- | --- | --- | --- |
 | path | relay → kernel loopback → network service reads → a data pipe → the renderer → `ArrayBuffer` | the app's `InputStream` → a 4 KiB Java array → the data pipe → the renderer's body stream → the client joins chunks | Java `byte[]` → the app's UI thread → serialised → IPC → the renderer → `ArrayBuffer` on the page's main thread |
 | copies | **4–6**: relay 0–1, kernel in 1 and out 1, the read buffer into the pipe 1 (`C:services/network/websocket.cc:865`), a message's earlier parts kept 0–1 (`C:third_party/blink/renderer/modules/websockets/websocket_channel_impl.cc:1144`), `DOMArrayBuffer::Create(data)` 1 (`C:.../dom_websocket.cc:632`) | **4–5**: native into Java 0–1, into the 4 KiB array 1, `GetByteArrayRegion` into the pipe 1 (`C:components/embedder_support/android/util/input_stream.cc:151`), the stream's chunk 1, the client's join 1 (theory) | **3–4**: native into Java 0–1, `CopyInto` at serialisation 1 (`C:content/browser/android/message_payload.cc:49-52`), IPC 0–1, the `ArrayBuffer` 1 (theory) |
-| grain | socket reads of **1000 B** until the last 100 reads ran above 1.2 MB/s, then 32 KiB on Android (`C:net/websockets/websocket_basic_stream.cc:77-89`, `websocket_basic_stream.h:89`): at reading pace (one frame in 0.94 s, 0.28 MB/s) mostly 1000 B, in a fill 32 KiB; the receive pipe 64 KiB (`websocket.cc:69-70`) | **4096 B a JNI call** (`input_stream.cc:42-43`, "Effectively the maximum number of bytes that will be copied during a JNI call"); 64 KiB a pipe write (`C:services/network/public/cpp/net_adapters.cc:17`), each a thread-pool task and its reply (`android_stream_reader_url_loader.cc:431`) | one message; its size: no limit found, and "Be aware that large byte buffers can lead to out-of-memory crashes on low-end devices" (L1) |
+| grain | socket reads of **1000 B** until the last 100 reads ran above 1.2 MB/s, then 32 KiB on Android (`C:net/websockets/websocket_basic_stream.cc:77-89`, `websocket_basic_stream.h:89`); the window is timed from each read's *start* (`OnRead(now)` before `connection_->Read`, `C:net/websockets/websocket_basic_stream.cc:304-309`; the check, `:150-162`), so only the read that waited out a gap slows it: after each gap about 100 reads of 1000 B, then 32 KiB at the burst's rate, **about 105 reads a frame** at reading pace, 62% of its bytes in 32 KiB reads (derived; simulated, `docs/queue/LOCAL-LINK-COST-REVIEW/readsize.py` on `claude/work-ledger`: 106 reads, 101 of 1000 B); 32 KiB through a fill; the receive pipe 64 KiB (`websocket.cc:69-70`). Reads stay small through a frame only if the page drains that pipe slower than 1.2 MB/s (theory) | **4096 B a JNI call** (`input_stream.cc:42-43`, "Effectively the maximum number of bytes that will be copied during a JNI call"); 64 KiB a pipe write (`C:services/network/public/cpp/net_adapters.cc:17`), each a thread-pool task and its reply (`C:components/embedder_support/android/util/android_stream_reader_url_loader.cc:431`) | one message; its size: no limit found, and "Be aware that large byte buffers can lead to out-of-memory crashes on low-end devices" (L1) |
 | thread hops a frame | 3: relay → network service IO → renderer IO → the socket's thread (theory) | 2 a 64 KiB block (the pool and back) | 3: the QUIC thread → the UI thread (the class is `@UiThread`, L1) → the renderer → the page's main thread (the injected object lives in the window; theory) |
-| what bounds its rate | IPC a read: at 1000 B, 262 per frame | the JNI calls (64 a frame) and the pool's hops; **a held tail:** `Read` loops `while (remaining_length > 0)` until 64 KiB or end of stream (`input_stream.cc:121`), so a frame's last bytes wait for the next 64 KiB or the response's end (derived) | the UI thread: idle, a hop; busy, up to one display frame (16.7 ms at 60 Hz, theory) |
+| what bounds its rate | IPC a read: about 105 a frame at reading pace (100 of 1000 B, then 32 KiB) | the JNI calls (64 a frame) and the pool's hops; **a held tail:** `Read` loops `while (remaining_length > 0)` until 64 KiB or end of stream (`input_stream.cc:121`), so a frame's last bytes wait for the next 64 KiB or the response's end (derived) | the UI thread: idle, a hop; busy, the longest task in front of it, about a display frame (16.7 ms at 60 Hz) when the UI keeps its budget (theory) |
 | the client | unchanged (`ws-session.ts` dials any `ws_url`, *AS* §9.2) | a new carrier reading a streamed `fetch` body; the ask in the URL (`WebResourceRequest` has `getUrl`, `getMethod`, `getRequestHeaders` and no body, L4) | a new carrier |
 | opens (*AS* §9.2, derived) | yes: no mixed content, Local Network Access off in WebView; cleartext to loopback needs config below Android 17 | yes | yes, with `WEB_MESSAGE_ARRAY_BUFFER` |
 
@@ -74,7 +81,7 @@ protocol.
 | copies | **4–5**: relay 0–1, kernel in and out 2, the message to the web process 1, the `ArrayBuffer` 1 (theory, from the path) | **3–4**: `SharedBuffer::create(data)` wraps (`W:Source/WebKit/UIProcess/API/Cocoa/WKURLSchemeTask.mm:127`), the IPC message 1 (its encoding not read), the stream's chunk 1, the client's join 0–1 | base64 encode, IPC of 4/3 the bytes, decode, the `ArrayBuffer`: two passes at base64's rate and 2.3 copies (theory) |
 | grain | **one whole message at a time**: `receiveMessageWithCompletionHandler`, and the next read asked only when that one is handed on (`W:Source/WebKit/NetworkProcess/cocoa/WebSocketTaskCocoa.mm:91,117`); no size cap: WebKit sets `maximumMessageSize = NSIntegerMax` (`W:.../NetworkSessionCocoa.mm:1820`) against Foundation's limit (L7) | one `didReceive` call, any size: "You may call that method multiple times to deliver data incrementally" (*AS* S32) | one call |
 | thread hops a frame | 4: relay → the network process's delegate queue → IPC → the web process → the page's thread (theory) | **the app's main thread, and the caller waits**: `callOnMainRunLoopAndWait` (`WKURLSchemeTask.mm:41-49`), then IPC to the web process | the app's main thread for the call (theory), the page's main thread |
-| what bounds its rate | one message in flight on the receive | the main thread: idle, a hop; busy, up to one display frame a call (theory) | base64: 0.1–1 GB/s a pass (theory), and the main thread |
+| what bounds its rate | one message in flight on the receive | the main thread: idle, a hop; busy, the longest task in front of each call, about a display frame when the UI keeps its budget (theory) | base64: 0.1–1 GB/s a pass (theory), and the main thread |
 | the client | unchanged | a new carrier reading a streamed `fetch` body | a new carrier |
 | opens | from an app-scheme page, not mixed content; ATS on it **not found** (*AS* §9.2) | yes | page to native: "Allowed types are NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (L5); native to page: "Supported value types are NSNumber, NSString, NSDate, NSArray, NSDictionary, or NSNull" (L6) |
 
@@ -99,7 +106,7 @@ than the wire, all its work counted serial):
 
 | link | one 262 144 B frame | a 34 MB fill | binds above |
 | --- | --- | --- | --- |
-| Android loopback WebSocket | 0.20–14.4 ms (1000 B reads at reading pace) | 23–185 ms | 1 470 Mbit/s |
+| Android loopback WebSocket | 1.2–6.5 ms (105 reads at reading pace) | 24–190 ms | 1 440 Mbit/s |
 | Android app scheme | 0.30–2.8 ms | 27–246 ms | 1 100 Mbit/s |
 | Android message channel | 0.08–0.87 ms | 6–74 ms | 3 700 Mbit/s |
 | iOS loopback WebSocket | 0.17–1.5 ms | 18–143 ms | 1 900 Mbit/s |
@@ -107,14 +114,30 @@ than the wire, all its work counted serial):
 | iOS message channel | 0.58–5.8 ms | 72–724 ms | 380 Mbit/s |
 | **the network, 2026-12-10 rows** | **53–65 ms** (+ a round trip) | **6.9–8.4 s** | |
 
-**Outside the bands (theory):** a busy main thread adds up to a display frame (16.7 ms at 60 Hz) per hop on Android's
-message channel and iOS's scheme and message channel, a frame at a time; Android's scheme without one response a frame
+The script's output (2026-12-21):
+
+```
+link                               frame ms        fill ms  binds above, Mbit/s
+Android loopback WebSocket     1.17-  6.54   23.8- 189.5                 1435
+Android app scheme             0.30-  2.78   27.1- 246.3                 1104
+Android message channel        0.08-  0.87    5.7-  73.6                 3696
+iOS loopback WebSocket         0.17-  1.46   17.8- 143.3                 1898
+iOS app scheme                 0.17-  1.77    7.2-  88.0                 3091
+iOS message channel            0.58-  5.80   72.4- 723.7                  376
+Android WebSocket reads: 105 a frame after a gap, 1135 a fill
+network at 32.5 Mbit/s: frame 64.5 ms, fill 8.37 s
+network at 39.4 Mbit/s: frame 53.2 ms, fill 6.90 s
+```
+
+**Outside the bands (theory):** a busy main thread adds the longest task in front of each hop (about a display frame,
+16.7 ms at 60 Hz, when the UI keeps its budget) on Android's message channel and iOS's scheme and message channel; Android's scheme without one response a frame
 holds a frame's tail until the next 64 KiB arrives (§2.1), up to the next frame's ask, about a second at reading pace.
 
 **Verdicts, each scoped to one phone-class CPU, the 2026-12-10 LTE goodput and the terms above (theory):**
 
-* **Loopback WebSocket, both platforms: never the bottleneck below about 1.1 Gbit/s**; the frame's work is at most
-  27% of its wire time at the slow end, and runs as the bytes arrive. Its CPU share at 40 Mbit/s is under 2% of one small core (`c·rate/m`).
+* **Loopback WebSocket, both platforms: never the bottleneck below about 1.4 Gbit/s**; the frame's work is at most
+  12% of its wire time at the slow end, and runs as the bytes arrive. Its CPU share at 40 Mbit/s is about 3% of one
+  small core, copies and calls (`c·rate/m` 1.5%, 153 reads and 76 pipe writes a second at 50 µs 1.1%).
 * **App scheme, both: never the bottleneck**, with one response a frame (Android, for the held tail); on iOS, a frame
   waits on the app's main thread.
 * **Message channel: Android never the bottleneck, but on the UI thread both ends; iOS could bind on a link above about
@@ -138,11 +161,11 @@ own loopback relay fed from memory (no network):
 
 | check | setup | prediction | refuted by |
 | --- | --- | --- | --- |
-| W1t (extends W1) | 200 frames of 262 144 B as 64 KiB messages at one a 0.94 s, then 34 MB as fast as the page reads | per frame from the relay's write to the page's last `onmessage` under 15 ms; 34 MB in under 185 ms | a median frame over 15 ms, or 34 MB slower than 1.1 Gbit/s |
-| W1r | as W1t at reading pace, logging the network service's read sizes (netlog) | mostly 1000 B reads at reading pace, 32 KiB in the fill | 32 KiB reads at reading pace |
+| W1t (extends W1) | 200 frames of 262 144 B as 64 KiB messages at one a 0.94 s, then 34 MB as fast as the page reads | per frame from the relay's write to the page's last `onmessage` under 7 ms; 34 MB in under 190 ms (1.4 Gbit/s) | a median frame over 7 ms, or 34 MB in over 190 ms |
+| W1r | as W1t at reading pace, logging the network service's read sizes (netlog) | after each gap about 100 reads of 1000 B, then 32 KiB, about 105 reads a frame; 32 KiB through the fill | 1000 B reads through a whole frame at reading pace, the page draining the pipe |
 | S1t (extends S1) | one response of 100 KiB written, then a 2 s pause, then the end | the page sees 64 KiB before the pause and the rest only at the end | all 100 KiB before the end |
 | S1f | one response a frame, as W1t | the bands of §3 | slower than the band's slow end |
-| M1t (extends M1) | as W1t by `postMessage(byte[])`, with the UI thread idle and then busy 10 ms a frame | idle: within the band; busy: up to 16.7 ms more a frame | outside either |
+| M1t (extends M1) | as W1t by `postMessage(byte[])`, with the UI thread idle and then busy 10 ms a frame | idle: within the band; busy: up to the 10 ms task more a frame | outside either |
 | i3t, i5t | W1t and S1t's timing on iOS (needs a device and a Mac, *AS* §9.3) | the bands of §3 | outside them |
 
 Each runs with the phone on charge and nothing else in front; the CPU's clocks and the WebView version recorded.
@@ -162,14 +185,14 @@ one chunk and the hops.
 The page inside the app gets its pictures from the app's own network part, on the same phone, through one of three
 doors: a local socket the page already knows how to use, an address the app answers itself, or a message pipe. Each
 door costs a few copies of the bytes and a few hand-offs between threads. On paper, moving one picture through any of
-them takes between a tenth of a millisecond and about fifteen milliseconds, while the same picture took 53 to 65
-milliseconds to cross the mobile network on 10 December; a whole window of 34 MB takes at most a quarter of a second
-through the doors against seven to eight seconds on the network. So none of the doors slows the viewer on that
+them takes between a tenth of a millisecond and about seven milliseconds, while the same picture took 53 to 65
+milliseconds to cross the mobile network on 10 December; a whole window of 34 MB takes at most three quarters of a
+second through the doors (a fifth of a second but for iPhone's message pipe) against seven to eight seconds on the network. So none of the doors slows the viewer on that
 network, and only iPhone's message pipe, which cannot carry raw bytes and has to turn them into text first, could
 become the slow part on a link faster than about 380 Mbit/s. What separates the doors is how they behave, not speed:
 the local socket needs no change to the viewer but must be closed and reopened when an iPhone app goes to the
 background; the app's own address needs one response per picture on Android, or the end of a picture waits for the
-next; the message pipe passes through the app's screen thread, so a busy screen delays pictures. The recommendation is
+next; the message pipe passes through the app's screen thread, so a busy screen delays pictures by its longest task. The recommendation is
 the local socket on both phones, then the app's address; the timed checks in §5 on the Android probe would show if the
 paper is wrong. **Owner's decision:** none new; it feeds §Open 4 of the native design.
 
@@ -201,7 +224,7 @@ Fetched 2026-12-21.
   "your app should close the listening socket when it goes into the background and reopen it when it comes back into
   the foreground."; "If the system suspends your app and then, later on, reclaims the resources from underneath your
   listening socket, your app will no longer be listening for connections, even after it has been resumed."
-* **L9** `WKScriptMessageHandlerWithReply`, Apple's documentation: "Adopt the protocol when your app needs to receive
+* **L9** `WKScriptMessageHandlerWithReply`, Apple's documentation: "Adopt the WKScriptMessageHandlerWithReply protocol when your app needs to receive
   JavaScript messages from a web view and provide an appropriate response."
 * Engine source: Chromium `153.0.8010.0` from `chromium.googlesource.com` and WebKit `WebKit-7625.2.8.18.3` from
   GitHub, at the lines cited in §2.

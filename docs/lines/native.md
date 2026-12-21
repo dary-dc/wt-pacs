@@ -20,7 +20,8 @@ only where it beats the browser on a measurement.
 
 * **The local link's cost, page to native part** (2026-12-21, `claude/local-link-cost`, draft PR into `claude/release-v0`):
   [`../native/evidence/local-link-cost.md`](../native/evidence/local-link-cost.md), theory only; none of the three links
-  binds on the 2026-12-10 LTE rows; owed: its blind review, then the timed probe checks of its §5.
+  binds on the 2026-12-10 LTE rows; reviewed blind 2026-12-21 (PR 593), its findings closed the same day (the Android
+  WebSocket's reads after a gap, the checks W1t and W1r restated); owed: the fix's review, then the timed probe checks of its §5.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
