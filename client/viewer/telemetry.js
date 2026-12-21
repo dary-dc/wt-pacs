@@ -4,7 +4,7 @@ export const SCHEMA = 4;
 /** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, deploy/nginx/visit-report.conf. */
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
-const MOST_STEPS = 2048;
+export const MOST_STEPS = 2048;
 /** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. The receiver's name: deploy/nginx/visit-report.conf */
 export const ENDPOINT = "/visit-report";
 const CHOICE = "wt-pacs.telemetry-steps";

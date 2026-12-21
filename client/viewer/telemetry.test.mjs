@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, offered, reportOf, send, shownAt, stepsOf } from "./telemetry.js";
+import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, MOST_STEPS, offered, reportOf, send, shownAt, stepsOf } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -71,6 +71,20 @@ test("the steps record when, which frame and the wait for its picture", () => {
   steps.step(4000, 6);
   assert.deepEqual(steps.list, [[100, 5, 12], [130, 6, null], [160, 7, 15], [200, 6, 100], [3000, 6, null]]);
   assert.equal(steps.past, 0);
+});
+
+/** Memory holds MOST_STEPS steps however long the visit: later steps are only counted, and the last kept step, once left, takes no paint. */
+test("steps past MOST_STEPS are counted, not kept", () => {
+  const steps = stepsOf(0);
+  for (let k = 0; k < MOST_STEPS + 500; k++) {
+    steps.step(k, k);
+    if (k !== MOST_STEPS - 1) steps.painted(k + 1, k);
+  }
+  steps.painted(9e6, MOST_STEPS - 1);
+  assert.equal(steps.list.length, MOST_STEPS);
+  assert.equal(steps.past, 500);
+  assert.deepEqual(steps.list.at(-2), [MOST_STEPS - 2, MOST_STEPS - 2, 1]);
+  assert.deepEqual(steps.list.at(-1), [MOST_STEPS - 1, MOST_STEPS - 1, null]);
 });
 
 /** Only a 204 offers the choice: a host without the receiver answers 404, a failed fetch offers nothing. */
