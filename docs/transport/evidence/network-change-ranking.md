@@ -103,9 +103,9 @@ without a rate are ranked by mechanism and say so.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Wi-Fi lost, to mobile** | **no readable source** (S3 unread, §2) | the phone's switch `S`, not split (network-change.md §5) | yes | 1.6–2.7 s (*measured*, 2026-12-10 rows), 1.7–3.0 s in the viewer (*derived*) | `D`, the noticing, and the re-dial's 0.1–0.3 s; how much of 1.6–2.7 s is `D` is unsplit |
 | 2 | **mobile to Wi-Fi** | **no readable source** (as rank 1) | none needed: the old path lives 5.38–5.52 s after (*measured*, once) | yes | 0.25–0.65 s (*measured*, once) | all of it: a dial on the new network before the old one ends predicts 0 (*theory*, §4) |
-| 3 | **a cellular outage or stall** (lost signal, a tunnel; Android's *suspended*) | 33 failures a phone in 8 months on average, ≈0.14 a day, a mean over a long tail: 77% of phones none, one phone 198,228 (*derived* from S2, 244 days) | **70.8% under 30 s**, mean 188 s, max 25.5 h, the long ones "typically … in remote regions" (*source*, S2) | no while suspended (S6); maybe after a data connection's teardown (`Data_Setup_Error`) (*theory*) | under 30 s: the outage alone if nothing re-dials, since the session outlives it, but during a fill the 3 s stall dials into a dead network (*theory*); past the 30 s idle timeout (no ping crosses an outage): a re-dial after it, `2.1R + R + X(F)`, 0.29–0.63 s (*derived*, §4) | for the under-30 s majority, keeping the session: not re-dialling in vain while the network is down; for the rest, noticing it is back |
-| 4 | **cell to cell, the same technology** | ≈42 a device a day over all devices (*derived*: 1.7B / 40M); ≈63 a smartphone a day (*derived*: 88.28% of 1.7B over 59.1% of 40M, S1 Table 2); a median smartphone visits 22 sectors a day, so the mean is pulled up by a tail or by back-and-forth handovers (*theory*) | median 43 ms, 95th 92 ms of signalling (*source*, S1; user-plane interruption not measured there) | no (S4) | ≈ the interruption plus any loss recovery, no re-dial (*theory*; network-change.md §3 *discard*) | none beyond the transport's loss recovery |
-| 5 | **cell to cell, down to 3G** | 5.84% of handovers for smartphones (*source*, S1), ≈4.2 a smartphone a day (*derived*: 5.84% of 1.7B over 59.1% of 40M); down to 2G 0.001% of all, negligible | median 412 ms, 95th 1087 ms (*source*, S1); 2G's 95th 3.8 s is a negligible share | no (S4) | the interruption, no re-dial: under the 3 s stall at the 95th (*theory*) | none: the network's |
+| 3 | **a cellular outage or stall** (lost signal, a tunnel; Android's *suspended*) | 33 failures a phone in 8 months on average, ≈0.14 a day, a mean over a long tail: 77% of phones none, one phone 198,228 (*derived* from S2, 244 days) | **70.8% under 30 s**, mean 188 s, max 25.5 h, the long ones "typically … in remote regions" (*source*, S2) | no while suspended (S6); maybe after a data connection's teardown (`Data_Setup_Error`) (*theory*) | up to about 15–30 s, by phase: the outage alone if nothing re-dials, since the session outlives it (*theory*: RFC 9000 §10.1, "An endpoint restarts its idle timer when a packet from its peer is received and processed successfully"; with Chromium's 15 s ping the last receipt can be 15 s old when the outage starts, so only one under about 15 s is surely survived), but during a fill the 3 s stall dials into a dead network (*theory*); past the 30 s idle timeout (no ping crosses an outage): a re-dial after it, `2.1R + R + X(F)`, 0.29–0.63 s (*derived*, §4) | for the under-30 s majority, keeping the session: not re-dialling in vain while the network is down; for the rest, noticing it is back |
+| 4 | **cell to cell, the same technology** | ≈42 a device a day over all devices (*derived*: 1.7B / 40M); ≈63 a smartphone a day (*derived*: 88.28% of 1.7B over 59.1% of 40M, S1 Table 2; an upper bound, since Table 2's shares take "as a reference the behavior of devices connected to 4G/5G-NSA" and the 1.7B is every handover, a small difference); a median smartphone visits 22 sectors a day, so the mean is pulled up by a tail or by back-and-forth handovers (*theory*) | median 43 ms, 95th 92 ms of signalling (*source*, S1; user-plane interruption not measured there) | no (S4) | ≈ the interruption plus any loss recovery, no re-dial (*theory*; network-change.md §3 *discard*) | none beyond the transport's loss recovery |
+| 5 | **cell to cell, down to 3G** | smartphones' fallbacks to 3G, 5.84% of all handovers (*source*, S1), ≈4.2 a smartphone a day (*derived*: 5.84% of 1.7B over 59.1% of 40M; an upper bound, as rank 4's); down to 2G 0.001% of all, negligible | median 412 ms, 95th 1087 ms (*source*, S1); 2G's 95th 3.8 s is a negligible share | no (S4) | the interruption, no re-dial: under the 3 s stall at the 95th (*theory*) | none: the network's |
 | 6 | **a carrier's NAT rebinding** (address or port) | after ≥30 s of silence on the path (*source*, S5); S8's changes within minutes may be this or rank 6b (unread) | 0 | the public address or port | 44–49 ms, port-only, lab relay (*measured*, connection-migration.md §5; not a phone); with the product's open stream Chromium pings every 15 s (*measured*, ADR), which keeps a 30 s binding fresh while the reader pauses (*theory*; the ADR: "Do not lean on the 15 s") | small: the session survives a rebinding today |
 | 6b | **a carrier renewing the device's address** | **no source** (S8 does not say which) | as Wi-Fi lost, without an interface change | yes | as Wi-Fi lost with `S` → 0 and no OS network event (*theory*, network-change.md §4); no band | the noticing, with no OS signal, then a full re-dial |
 | 7 | **access point to access point** | **no source** | "several seconds" with 802.1X, less with 802.11r (*source*, S7, no number) | no on one network (*theory*); yes with a new subnet, then as rank 1 | the interruption, no re-dial, unless it outlasts the 3 s stall during a fill (*theory*) | not re-dialling during a gap of seconds, as rank 3's short outages |
@@ -120,7 +120,7 @@ reader is as mobile as the studies' population; ranks 1 and 2 have no readable r
 
 | change | rate an hour | wait | cost an hour |
 | --- | --- | --- | --- |
-| a cellular outage or stall | ≈0.0085, a mean over a long tail | mean 188 s, carried by multi-hour failures in remote regions; 70.8% under 30 s | ≈1.6 s as a mean, almost all of it the tail's and the network's; on the 23% of phones that have any |
+| a cellular outage or stall | ≈0.0085, a mean over a long tail | mean 188 s, carried by multi-hour failures in remote regions; 70.8% under 30 s | ≈1.6 s over all phones (≈6.9 s over the 23% with any, *derived*: 1.6 / 0.23), a mean over a long tail, almost all of it the tail's and the network's |
 | cell to cell | ≈4.0 a smartphone | 43–92 ms | 0.17–0.37 s |
 | down to 3G | ≈0.26 a smartphone | 0.41–1.09 s (median–95th) | 0.11–0.29 s |
 
@@ -132,9 +132,11 @@ session survives, not the time.
 1. **Wi-Fi lost to mobile**: split `S` from `D` (network-change.md §6 item 1). It is the largest client-controlled
    wait per event and the one every candidate design is judged on.
 2. **Mobile to Wi-Fi with a dial before the old path ends**: the one change a client can make free; whether Chromium's
-   new session takes the new default network is unread (§4).
-3. **A suspension or outage under 30 s, the address kept**, S2's majority: the session outlives it unless the client's
-   3 s stall re-dials into the dead network during a fill; a theory of what the client should do during it (an OS
+   new session takes the new default network is unread (network-change.md §4).
+3. **A suspension or outage under 30 s, the address kept**, S2's majority: the session outlives one up to about 15–30 s,
+   by the phase of Chromium's 15 s ping (*theory*), unless the client's 3 s stall re-dials into the dead network during a fill;
+   S2 does not split below 30 s, so the share survived is unknown; QUIC's backed-off probe timeout after a long gap
+   also delays the resume and is to be theorised with it; a theory of what the client should do during it (an OS
    signal in an app, the bytes in a page) and how fast it resumes after, before any run. The tail past 30 s ends on the
    idle timeout and is a re-dial after the network returns. Rank 7's gaps of seconds fall under the same rule; rank 5
    does not (its 95th is 1.09 s).
@@ -150,7 +152,7 @@ rides.
 * **Where readers open the viewer**: a hospital's Wi-Fi (enterprise authentication: rank 7 may cost seconds), at
   home, on the move (ranks 1, 3, 4)? A reader at a desk meets almost none of this.
 * **On which devices**: Android, iPhone or tablets; the rates above are Android populations (S2) or all devices (S1).
-* **Through a VPN?** If a hospital's policy requires one, VPN on/off joins the top and its UDP may be blocked (§2).
+* **Through a VPN?** If a hospital's policy requires one, VPN on/off joins the top and its UDP may be blocked (network-change.md §2).
 * **How long a reading lasts and how long its pauses are**: in Chromium, with the product's open stream, a pause does
   not end the session (a 15 s ping, *measured*, `docs/adr/transport-idle-sessions.md`), but that is Chromium's
   behaviour, not a guarantee; another browser or a native client without the ping ends it on the 30 s idle timeout.
@@ -185,6 +187,11 @@ saturates: no load was applied.
 * **n1**: Jan–Aug 2020 is 244 days, not 243. **n2**: the cost table now puts every rate on one basis. **n3**: the 22
   sectors against ≈63 handovers is named in rank 4.
 
+After the correction's review (2026-12-21): rank 3's surviving window is up to about 15–30 s by the ping's phase, not
+every outage under 30 s (*theory*, RFC 9000 §10.1), and §4 item 3 adds the probe backoff; the cost table's 1.6 s is over
+all phones (≈6.9 s over the 23% with any); rank 5's 5.84% is a share of all handovers; the derived daily counts are upper
+bounds by Table 2's reference; two section pointers name network-change.md.
+
 ## For the owner, in plain words
 
 A phone changes network in several ways. Most often it moves from one cell tower to the next, dozens of times a day, but
@@ -194,8 +201,8 @@ changes that hurt each time they happen are leaving or joining Wi-Fi: losing Wi-
 phone, joining it a quarter to two-thirds of a second, and the second could be made free by connecting on Wi-Fi before
 mobile is dropped. How often a reader meets them we do not know: the one study that counted them could not be opened, so
 we ask you to fetch it. When the mobile signal is lost (a tunnel, a lift), most losses are over within half a minute; a
-few last hours, mostly in remote places. Nothing in the transport can make the loss shorter, but for the short ones the
-connection can simply survive if the viewer does not give up and redial too early, and after a long one it can come back
+few last hours, mostly in remote places. Nothing in the transport can make the loss shorter, but for the short ones (up to
+about a quarter of a minute, depending on when the last keep-alive crossed) the connection can simply survive if the viewer does not give up and redial too early, and after a long one it can come back
 quickly. So the work worth doing first is the Wi-Fi pair and not giving up during short mobile outages. Whether hospital
 Wi-Fi's roaming between access points also matters depends on where readers actually use the viewer, which only the team
 knows.
