@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-21 15:43 UTC
-heartbeat: 2026-12-21 15:53 UTC
+heartbeat: 2026-12-21 16:06 UTC
 by: 4VYrdfHq
-outputs: claude/h3-phone-cell 36e589114
+outputs: claude/h3-phone-cell 5ed223edf
 
 ## Resume
 
+2026-12-21 16:06 UTC: dry run pushed (5ed223edf): every rebind died, nginx refused each new path ('no available client ids'); next: docs (h3-fetch.md dry-run section, README, lines/transport.md), gate, then the host check when HOST-LOCK frees
 2026-12-21 15:53 UTC: reader pushed (36e589114); next: dry run with local nginx 1.29.8 (h3) + headless Chromium + link_impair rebind/cut, lab/session-survival/fetch_dry.sh
 2026-12-21 15:51 UTC: S phone mode pushed (d6cbe81e3); next: the outcome reader in handover.py (fetch-summary) and its tests
 2026-12-21 15:50 UTC: fetch arm pushed (1910b0bde); next: S's phone mode in lab/host/h3.py, then the reader in handover.py
