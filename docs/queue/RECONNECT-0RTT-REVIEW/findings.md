@@ -1,7 +1,7 @@
 # RECONNECT-0RTT-REVIEW: findings on PR 588
 
 Read: `claude/reconnect-0rtt` at `b532f31fb` (`docs/transport/evidence/reconnect-0rtt.md`, `docs/transport/design.md`,
-`docs/lines/transport.md`), blind, 2026-12-21 17:12–18:00 UTC. Documents only; nothing built or run; not merged; the gate
+`docs/lines/transport.md`), blind, 2026-12-21 17:12–17:18 UTC. Documents only; nothing built or run; not merged; the gate
 not run (no code changed, nothing merges).
 
 ## What was re-checked, and held
