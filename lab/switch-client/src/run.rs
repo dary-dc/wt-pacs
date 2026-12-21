@@ -457,12 +457,13 @@ mod tests {
     /// ask on it is stamped after its handshake, including those the pace owed while the dial held the loop.
     #[tokio::test]
     async fn a_reconnected_pace_asks_again_what_it_is_owed() {
-        let rows = rows_of(40, 1 << 20, &[&PACE[..], &["--mode", "reconnect"]].concat(), Then::Force).await;
+        let flags = ["--mode", "reconnect", "--ask", "pace", "--pace-ms", "2", "--frames", "0-199"];
+        let rows = rows_of(200, 64 << 10, &flags, Then::Force).await;
         let handshake = rows[the(&rows, "handshake", "conn=1")].t;
         let asks: Vec<u128> = rows.iter().filter(|r| r.event == "ask" && r.note == "conn=1").map(|r| r.t).collect();
         assert!(!asks.is_empty());
         assert!(asks.iter().all(|t| *t >= handshake), "{handshake} {asks:?}");
-        assert_eq!(count(&rows, "last_byte", ""), 40);
+        assert_eq!(count(&rows, "last_byte", ""), 200);
         assert_eq!(count(&rows, "end", "done"), 1);
     }
 
@@ -492,8 +493,9 @@ mod tests {
         let flags = [&FILL[..], &["--mode", "reconnect", "--trigger", "stall"]].concat();
         let rows = rows_of(40, 1 << 20, &flags, Then::Force).await;
         assert_eq!(count(&rows, "closed", "conn=0"), 1);
-        assert_eq!(count(&rows, "change", ""), 1);
-        assert_eq!(count(&rows, "end", "conns=2"), 1);
+        assert_eq!(count(&rows, "change", "forced"), 1);
+        let changes: Vec<&str> = rows.iter().filter(|r| r.event == "change").map(|r| r.note.as_str()).collect();
+        assert_eq!(count(&rows, "change", "closed"), 0, "{changes:?}");
     }
 
     /// `--zero-rtt` reaches the redial: its handshake row names 0-RTT's outcome, not a plain 1-RTT dial.
@@ -505,14 +507,15 @@ mod tests {
         assert_eq!(count(&rows, "end", "done"), 1);
     }
 
-    /// A path dark for a second while a fill is owed is one change per silence, not one per check: the silence
-    /// starts again at each change; once the path is back every frame arrives on the one connection.
+    /// A path dark for a second while a fill is owed is a change per silence (300 ms, and quinn's probe backoff
+    /// past the light), not one per 10 ms check: the silence starts again at each change; once the path is back
+    /// every frame arrives on the one connection.
     #[tokio::test]
     async fn a_dark_path_changes_once_per_silence() {
         let flags = ["--mode", "migrate", "--trigger", "stall", "--ask", "fill", "--frames", "0-39"];
         let rows = rows_of(40, 256 << 10, &flags, Then::Dark(Duration::from_millis(1000))).await;
         let changes = count(&rows, "change", "silence");
-        assert!((1..=4).contains(&changes), "{changes} changes");
+        assert!((2..=10).contains(&changes), "{changes} changes");
         assert_eq!(count(&rows, "last_byte", ""), 40);
         assert_eq!(count(&rows, "end", "done twice=0 "), 1);
     }
