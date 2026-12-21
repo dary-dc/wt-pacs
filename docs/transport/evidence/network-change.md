@@ -254,12 +254,12 @@ Not proposed: anything about which transport to use (out of scope here).
 
 *Written by a session that builds and runs nothing, before any of the four runs; §6's predictions and refutations are
 quoted, not changed. **Protocol only: nothing here is measured.** Corrected the same day, before any run, by the blind
-review's findings (`claude/work-ledger:docs/queue/SPLIT-RUN-PROTOCOL-REVIEW/findings.md`): the transport file across the
+review of the first version (its findings in the work ledger, `claude/work-ledger`): the transport file across the
 radio, the switch's phase drawn, the type-changing `change`, a noise rule, a balanced order; the first version is this
 section at `9bded668d`. Model for rounds and voids: the repeat of 2026-12-10's handover cell on 2026-12-21
 (`claude/work-ledger:docs/phone-rows/raw/2026-12-21/phone-network/a-migration/`; its harness faults are the voids below).
 The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failure`, page query only); the phone's log is PR
-583's `lab/devices/phone_net.py`; the driver is PR 590's `lab/session-survival/switches.py` (on PR 583's page, with its
+583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver is PR 590's `claude/phone-split-driver:lab/session-survival/switches.py` (on PR 583's page, with its
 `pace=` and each frame's `askedAt`), every value below one of its parameters.*
 
 **What the tools owe before the run.** PR 590's driver times switches from the tab's opening, one list for every round; this
@@ -283,7 +283,7 @@ claimed past these.
 **The viewer is not an arm** (decided 2026-12-21, by this correction): PR 590's driver reads the lab page's frames, not the
 viewer's, and the viewer differs from the lab page by more than one query, so an arm of it would lose or win on things §4
 does not place. Measurement 2's verdict is scoped to the transport-file fetch on the lab page; the viewer itself is
-PHONE-VIEWER-DRIVER's subject, not this cell's.
+the subject of a driver that reads the viewer's own measures, not this cell's.
 
 ### Setup checks, each by an intervention, before the first round
 

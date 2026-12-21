@@ -21,7 +21,9 @@ measured, and every result names its fixtures.
   [`../transport/evidence/network-change.md`](../transport/evidence/network-change.md). Blind review 2026-12-20: two
   blockers (a noticing delay assumed equal across stacks; formulas and bands for one switch only), fixed 2026-12-20,
   PR 576; owed: the fix's review; the five measurements of its §6 wait on the owner's choice. 2026-12-21: §7 fixes how
-  measurements 1 to 4 run (SPLIT-RUN-PROTOCOL; setup checks, two cells, voids, verdict rules); owed: its blind review.
+  measurements 1 to 4 run (SPLIT-RUN-PROTOCOL; setup checks, two cells, voids, verdict rules); blind review 2026-12-21: three blockers (the transport file over USB, a fixed switch phase, `change` on
+  estimates), fixed the same day (SPLIT-RUN-PROTOCOL-FIX); owed: the fix's review, a switch offset per round in PR 590's
+  driver, an advocate per option, and the lab host serving the page for measurement 2.
 * **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
   WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
   its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
