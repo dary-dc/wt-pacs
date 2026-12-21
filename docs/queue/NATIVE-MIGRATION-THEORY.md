@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:03 UTC
-heartbeat: 2026-12-21 14:13 UTC
+heartbeat: 2026-12-21 14:14 UTC
 by: gr929XY7
-outputs: claude/native-migration-theory 2f53a4f7b
+outputs: claude/native-migration-theory 4b5994f84, PR 582
 
 ## Plan
 
@@ -24,3 +24,10 @@ fetched, say so and label the claim theory.
 2026-12-21 14:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/native/evidence/native-migration.md` on `claude/native-migration-theory` 4b5994f84, draft PR 582 into `claude/release-v0`. Theory only; nothing was run.
+(a) Android signals, `bindSocket`/`android_setsocknetwork` and "Mobile data always active" are quoted from the official pages. Apple's QUIC options name no migration, so iOS stays unknown. (b) quinn 0.11.11/proto 0.11.19 at the lab's pin: `rebind` switches to a new CID and sends one PING, with no probe. The server resets its window except on a same-IP IPv4 change and validates the path. quinn hides send errors. Today's server accepts no 0-RTT and sends no NEW_TOKEN, so the 0-RTT arm cannot run without a server option. (c) The CLI under adb gets rtnetlink, where the default switch should show as a rule change at priority 31000, and it may bind to mobile. Both are theory, checked by I5 and I6.
+(d) Derived: migrate minus reconnect lies in [−R − ΔX, +R − ΔX], so §8.5's "saves one RTT" is only the best case. Binding to mobile before the default moves is the bigger possible gain. Bands are given for Wi-Fi lost and Wi-Fi back.
+(e) The protocol: seven interventions first. I1 is the key one: a connection left alone may move by itself, so a do-nothing arm is added. Then an emulated netns run, then the phone with 12 interleaved rounds per block. The decision rule and the refutations are fixed now.
+Fixtures and limits: the bands use the terms from one phone and one carrier on 2026-12-10. AOSP was read at `main`, not the phone's build. No iOS, no Doze, no fill on the phone.
+For the owner: moving a connection to mobile data saves at most a tenth of a second against reconnecting, and can cost as much. A native app that keeps mobile data up and sends on it before the phone finishes switching could save most of the 1.6–2.7 s. The test runs both ways on your phone, with the rules fixed in advance.
