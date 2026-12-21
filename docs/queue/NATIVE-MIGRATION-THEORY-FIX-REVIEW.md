@@ -66,7 +66,7 @@ refutation `(D1 - E-os) - ΔX̂` outside `[-R - 0.1 s, +0.1 s]` does, which a co
 cellular network's presence, so a group can hold other than 12 (at least 6 applies). State each as a fraction (three
 quarters, a sixth, a quarter) of the group's rounds.
 **m2.** In the emulator a socket bound to an address is pinned in source only: Linux routes it by the table in force ("we
-are allowed to send packets with saddr of another iface", `route.c` v6.12, just above `:2650`). On the emulated mobile
+are allowed to send packets with saddr of another iface", `route.c:2651-2657`, v6.12). On the emulated mobile
 to Wi-Fi switch `cell`'s address stays, so D1's and E-err's old connection keeps working through `wifi` with `cell`'s
 source: `L` unbounded, unlike the phone's netId binding. §5.2 claims nothing timed, so no wrong number follows; say so,
 or add `ip rule add from <addr> table <link>` per link so the address binding behaves as a network binding.
