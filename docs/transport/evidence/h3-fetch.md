@@ -656,3 +656,16 @@ has no moves to lose. The rule is not edited here; the sitting's rows decide.
 
 **Not run here**: the phone (Chrome on Android, its networks, `handover.py run`'s adb half with `--arms fetch`), and `h3.sh
 phone` on the lab host (its own check; it needs the host's hold).
+
+### Rerun after the review's fixes (2026-12-21, evening)
+
+*Fixed*: each GET asks its exact range and checks the answer's `Content-Range` (a fill shorter than the series ran past its buffer
+and asked again every second until it gave up); a round with an answered GET missing from the access log reads `void`, "not in these
+logs" (it read `kept`). **Dry run redone** (*measured*, the tools' check): `fetch_dry.sh 2` as above, the same nginx package
+(sha256 `7d743df9…`) and Chromium, plus a fill of 30 of the 40 frames; rows in
+[`../../../lab/session-survival/rows/fetch-dry-2026-12-21b/`](../../../lab/session-survival/rows/fetch-dry-2026-12-21b/). The same
+picture: rebinds `died` then `kept` or `died`, the cut `died`, the whole fill and the short fill (30/30 frames, the body asked again
+once) `died`, Alt-Svc alone `void`, two workers as one; 0 "migrated to path" lines, 774 refused paths; every frame matched its
+SHA-256, no failed frame. The same rows read with empty logs give `void`, "not in these logs", for all 12 rounds. Fixtures and
+limits: one cloud container, loopback behind a userspace relay at 5 Mbit/s, a synthetic series of random 100 KiB frames; no phone,
+no radio, no timed claim.

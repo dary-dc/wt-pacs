@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The fetch arm's dry run on one host: S's phone configuration (h3.py phone_config) in a local nginx with HTTP/3 behind the
-# relay, headless Chromium; rebinds (moved), a cut (died), the fill under rebinds, Alt-Svc alone (the round void by the
-# counting rule), and the two-worker control; fetch-summary's verdicts printed. docs/transport/evidence/h3-fetch.md
+# relay, headless Chromium; rebinds (moved), a cut (died), the fill under rebinds (whole and short), Alt-Svc alone (the
+# round void by the counting rule), the two-worker control; fetch-summary's verdicts printed. docs/transport/evidence/h3-fetch.md
 # §The rule for the phone's cells with S
 #
 #   NGINX_BIN=<nginx 1.29 with --with-http_v3_module> lab/session-survival/fetch_dry.sh [rounds] [out-dir]
@@ -90,6 +90,7 @@ s_start 1
 CHROME_ARGS="$QUIC" run --events rebind,rebind --at 3,6
 CHROME_ARGS="$QUIC" run --events cut --at 3
 CHROME_ARGS="$QUIC" run --events rebind --at 2 --pace 0
+CHROME_ARGS="$QUIC" run --events rebind --at 2 --pace 0 --fill 30
 CHROME_ARGS="--ignore-certificate-errors-spki-list=$SPKI" run --events rebind,rebind --at 3,6 --rounds 1
 s_stop
 s_start 2
