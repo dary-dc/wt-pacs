@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 22:43 UTC
-heartbeat: 2026-12-21 22:43 UTC
+heartbeat: 2026-12-21 22:45 UTC
 by: TZV38YdD
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ a blocker appends -FIX-3 and its review by the fix loop (the second round alread
 
 ## Resume
 
+2026-12-21 22:45 UTC: diff read; M1 anchors checked against switches.py/observe.js/phone_net.py at 7b7241f17/496f5881c; Williams n1 recomputed (holds); next: write findings.md
 2026-12-21 22:43 UTC: plan pushed; next: diff 363ae8df5..059adb62b of network-change.md, check M1 anchors against switches.py/observe.js/phone_net.py
 2026-12-21 22:43 UTC: claimed. Next: the brief.
 
