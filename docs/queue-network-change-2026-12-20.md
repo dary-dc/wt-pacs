@@ -77,6 +77,8 @@ Closes 2026-12-27 23:59 UTC.
 | SPLIT-RUN-PROTOCOL-REVIEW | 12-21 17:40 | SPLIT-RUN-PROTOCOL done | blind; against CLAUDE.md §Measurement and §6's predictions; not merged | 12-24 12:00 |
 | PHONE-SPLIT-DRIVER (added 12-21 17:40, asked by the phone session) | 12-21 17:40 | — | `claude/phone-split-driver` from `claude/network-change-split-tools` (PR 583) with `lab/session-survival/handover.py` from `claude/migration-official`: the phone driver for the split page; its status file; draft PR | 12-23 20:00 |
 | PHONE-SPLIT-DRIVER-REVIEW | 12-21 17:40 | PHONE-SPLIT-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
+| PHONE-VIEWER-DRIVER (added 12-21 18:30, from the phone session) | 12-21 18:30 | — | `claude/phone-viewer-driver` from `claude/release-v0`: a phone driver that times the deployed viewer on its host's own origin; its status file; draft PR | 12-23 20:00 |
+| PHONE-VIEWER-DRIVER-REVIEW | 12-21 18:30 | PHONE-VIEWER-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -618,6 +620,24 @@ gate. *Rules out:* running on the phone (the phone session does); changing the p
 ### PHONE-SPLIT-DRIVER-REVIEW (added 2026-12-21)
 
 Blind: code read whole, the dry run redone, mutants of its own; the three harness faults above checked closed. Findings; not merged.
+
+### PHONE-VIEWER-DRIVER (added 2026-12-21, from the phone session)
+
+*Plan.* Decided: the 2026-12-10 cellular sitting's cells T, D and J (`claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The
+cellular sitting) serve their page from the laptop and dial the host, so a host must list the laptop's origin (`--allow-origin`,
+`docs/WIRE.md` §Which pages may dial): a server change on any deployed host. Build instead a driver that opens the deployed viewer on
+the host's own origin in the phone's Chrome (adb, `am start`, its own tab, never one picked by URL; the first evaluate retried on
+"Cannot find default execution context") and reads each cell's measures from the page itself (its telemetry steps and timings, as
+`client/viewer` already records them), so the same driver runs unchanged against the lab host and the second host and compares
+them on one phone, carrier and hour. The cells' definitions stay T, D and J's; where the viewer does not expose a measure the cell
+needs, say which and add only a read-only hook behind a query parameter. No report is sent (telemetry not ticked). *Checked by:* a
+dry run against a local `deploy` image in desktop Chromium; each cell's rows seen and compared with the 2026-12-10 rows' fields;
+tests mutated; the gate. *Rules out:* any server or deploy change; running on the phone (the phone session does).
+
+### PHONE-VIEWER-DRIVER-REVIEW (added 2026-12-21)
+
+Blind: code read whole, the dry run redone, mutants of its own; that the driver needs no server change and sends no report.
+Findings; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
