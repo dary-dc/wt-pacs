@@ -1,0 +1,6 @@
+downloader.test.mjs mutants (2026-12-21, node 22.23.5): each killed
+redial branch dropped        -> FAIL a change re-dials and the ask lands (1 dials)
+recycle branch dropped       -> FAIL the first session closed after the second was dialled ([])
+redial on every change       -> FAIL no dial on a change unless asked (2 dials) (+2)
+read before each re-dial kept-> FAIL a re-dial that works reads nothing (1 reads) (+1)
+no read after a failed dial  -> FAIL a refused re-dial reads once and dials the new pair (0 reads)
