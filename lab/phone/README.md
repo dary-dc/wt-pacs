@@ -111,7 +111,7 @@ What each row holds, and where it comes from:
   `goodputMbps`, its own bytes over its own session until its fill) is *derived* as `fillView.bytes` × 8 ÷
   `report.fillMs`, the fill's time from the session's start; `--read` gives it. The end's `report.view.bytes`
   is no substitute: D's and T's pass fetch past the window. A press during the fill (J's *filling*) can take the
-  report the fill asked a moment before the fill; `fillView.at` against `report.fillMs` shows by how much.
+  report the fill asked, so its `fillView` may be read a moment before the fill; `fillView.at` says when.
 * `report` — the viewer's own telemetry report at the end of the open (`docs/adr/telemetry-in-production.md` §8):
   its times from the session's start (the 2026-12-10 `connectAtMs` is their difference from the two above,
   *derived*), bytes on the wire, frames by route and from the cache, decode, and every step with its wait to paint.

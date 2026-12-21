@@ -100,8 +100,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer of two hosts on one phone, carrier and hour (2026-12-21):
-  `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR into
-  `claude/release-v0`, not merged.
+  `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR 591 into
+  `claude/release-v0`, not merged. Its review's blocker and findings closed 2026-12-21 (each open's view bytes at the
+  fill, for its goodput); the fix's review is owed before the phone runs it.
 
 ## Waits for the owner
 
