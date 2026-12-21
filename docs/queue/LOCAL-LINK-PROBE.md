@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 21:17 UTC
-heartbeat: 2026-12-21 21:39 UTC
+heartbeat: 2026-12-21 21:40 UTC
 by: ArAUUJEu
-outputs: (none yet)
+outputs: claude/app-shell-probe 737ec1e88, PR 584 (draft)
 
 ## Plan
 
@@ -44,3 +44,10 @@ before the end refutes. p90 and the clock-sync bracket reported beside every med
 2026-12-21 21:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: the app shell probe's checks extended to the local link cost study's predictions (PR 593 at `dab24ea08`), on `claude/app-shell-probe` (d8d66dc03, 737ec1e88), draft PR 584. Nothing run on a phone; no timed claim.
+Built: *Local links, timed* (`page/links.js`, `Ask.kt`): every Android link (loopback WebSocket, the app's scheme one response a frame, reply proxy idle and behind a 10 ms UI-thread spin, message port, shared-buffer message where offered) at 262 144 B frames and a 34 MB fill; `/held/` for S1t; app-side write stamps mapped to the page's clock; the app process's CPU per visit (the renderer's is not readable).
+Protocol fixed in §Protocol above before any run: 5 rounds, links rotated, 40 paced frames (940 ms) and one 130-frame fill a visit; medians against §3's slow ends.
+Checked (measured, cloud, function only): both APKs build (JDK 21, Gradle 8.14.3, API 37); 8 unit tests pass; desktop smoke exit 0 with the links page shortened; 7 mutants caught (one only after the smoke gained a rotation check). Gate --quick stops at the WASM prerequisite, as on earlier rows (log in this folder).
+Limits: androidx.webkit is now 1.19.0-alpha04 (the shared buffer needs it); the app's Kotlin ends of four links and the clock mapping run only on a phone; W1r's read sizes need a WebView net log outside the probe; iOS not probed.
+Owner, in plain words: the test app can now time, on your phone in one 25-minute run, each way the page could get pictures from a native part of the app, and the run is set up in advance to say whether the study's predictions hold. It has not run yet: it waits for its review, then the phone session runs it. No decision asked.
