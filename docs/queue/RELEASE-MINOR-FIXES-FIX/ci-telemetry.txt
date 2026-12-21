@@ -1,0 +1,26 @@
+# CI gate run 50828060277 on claude/release-minor-fixes bdf9ac275: deploy job 156867806882, telemetry step's output
+ok: the list offers telemetry
+ok: opened from the list ticked: the viewer's box shows it sends
+ok: the list's telemetry, the tab hidden: visit ffdade15-c8a0-4796-baba-39c8fc62cc0d kept
+ok: and kept as a user's
+ok: the viewer's Send, the tab hidden: visit 1aa43624-4eca-4699-b8ce-c3551041f365 kept
+ok: ?telemetry=1 hidden before the host answered whether it keeps reports: sent at the hide (1 sends before it)
+telemetry check: ok
+ok: a browser WebDriver drives reports itself automated
+ok: and its visit e2189f46-36bb-4f05-84d7-89e9e8dd5e9a is not kept
+ok: the scroll's frames [[107,1,34],[359,2,3],[611,0,2],[1863,2,1],[2116,1,2],[3370,2,null]], [1,2,0,2,1,2] asked
+ok: each step's time from the opening, the stop between them
+ok: each step's picture painted, its wait in ms
+ok: the step left for cine keeps no wait, cine's paint of its frame not its picture: [3370,2,null]
+ok: from the team, no step left out
+ok: and kept, marked the team's: visit 9986af22-cc93-453a-ba6d-080c9e61fc12
+telemetry check: ok
+ok: the list offers no telemetry
+ok: the viewer neither asks nor shows a box
+ok: ?telemetry=1 by hand: the live panel shows
+ok: and no box claims it sends
+ok: and no line is kept for visit 40e139af-394c-48b0-a7a3-a138c521386c
+telemetry check: ok
+# gate job 156867806420:
+GATE OK in 790 s; skipped:
+[36;1munlisted=$(sed -n '/^GATE OK/,$p' "$RUNNER_TEMP/gate.log" | grep SKIPPED | grep -vF -f <(printf '%s\n' "${allowed[@]}") || true)[0m
