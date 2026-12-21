@@ -27,7 +27,7 @@ No quote was re-fetched: each finding rests on a line already quoted in a review
 **B1 (blocker; B's advocate): B on Android is written below its best.** §2 B and §3's row take "about 0.1–0.3 of switches find a
 GET in flight at this pace" as B's lot, and §3 item 3 says B "migrates only with a request open". Whether a request is open is
 the client's choice, not the stack's: Chromium closes instead of migrating only `if (!migrate_idle_session_ &&
-!HasActiveRequestStreams())` (*CM* §6.2, source code, Chromium 159/160), and "counts every open request stream" (*CM* §6.5).
+!HasActiveRequestStreams())` (*CM* §6.2, source code, Chromium 159/160), and "`HasActiveRequestStreams()` counts every open request stream" (*CM* §6.4).
 A downloader that always holds one request open on the frame door's connection (the next frames' ask, or a response the door
 holds open until the series' last ask) makes Chromium migrate on every Wi-Fi lost, not 0.1–0.3 of them (*theory*: one open
 stream is all the check reads; whether any other check, e.g. a stream marked non-migratable, applies to a page's `fetch` is
