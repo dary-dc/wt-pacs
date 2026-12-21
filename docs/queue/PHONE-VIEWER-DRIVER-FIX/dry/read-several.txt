@@ -1,0 +1,51 @@
+14 opens, 0 failed
+D exact on several, 2 opens, delivered exact
+  first picture, ms: median 177, 147 to 206
+  fill of the window, ms: median 179, 149 to 210
+  goodput to the fill, Mbit/s: median 1.78, 1.52 to 2.04
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1.5, 1 to 2
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+D level on several, 2 opens, delivered exact
+  first picture, ms: median 148, 139 to 158
+  fill of the window, ms: median 150, 142 to 159
+  goodput to the fill, Mbit/s: median 2.08, 1.9 to 2.27
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+D view on several, 2 opens, delivered view
+  first picture, ms: median 130, 128 to 133
+  fill of the window, ms: median 194, 190 to 198
+  goodput to the fill, Mbit/s: median 0.181, 0.178 to 0.184
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+J filled on several, 2 opens, delivered view
+  first picture, ms: median 125, 113 to 136
+  fill of the window, ms: median 179, 159 to 199
+  goodput to the fill, Mbit/s: median 0.198, 0.177 to 0.219
+  Lossless on frame 0, ms: median 9.25, 8.69 to 9.81
+J filling on several, 2 opens, delivered view
+  first picture, ms: median 120, 120 to 120
+  fill of the window, ms: median 149, 122 to 175
+  goodput to the fill, Mbit/s: median 0.269, 0.195 to 0.343
+  Lossless on frame 0, ms: median 8.25, 8.06 to 8.44
+T websocket on several, 2 opens, delivered view
+  first picture, ms: median 126, 108 to 144
+  fill of the window, ms: median 150, 145 to 156
+  goodput to the fill, Mbit/s: median 0.255, 0.224 to 0.285
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+T webtransport on several, 2 opens, delivered view
+  first picture, ms: median 122, 114 to 131
+  fill of the window, ms: median 152, 133 to 171
+  goodput to the fill, Mbit/s: median 0.252, 0.205 to 0.298
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 2, 1 to 3
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0

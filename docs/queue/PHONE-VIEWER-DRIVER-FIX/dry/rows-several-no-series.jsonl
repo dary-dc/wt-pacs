@@ -1,0 +1,2 @@
+{"kind": "start", "at": 1797885602.2529774, "chrome": null, "origins": ["several"], "series": null, "cells": "T", "pairs": 1, "seed": "e3a17bbd4b3447688c9c7efe36c59380"}
+{"kind": "open", "at": 1797885602.2532477, "cell": "warm-up", "pair": 0, "origin": "several", "arm": "view", "steps": "j20", "client": "ts", "delivery": "view", "during": "", "device": {}, "failure": "not the viewer: \"wt-pacs series\" at /?run=ce886ac3957b", "deviceAfter": {}, "ok": false}
