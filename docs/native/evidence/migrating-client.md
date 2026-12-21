@@ -1,0 +1,242 @@
+# Which client keeps its connection across a network change, keeping as much of the browser client as it can?
+
+*2026-12-21, by one session that builds nothing. **Theory from the queue's reviewed evidence; nothing was built or run.**
+The question: the best viable client that keeps its connection across a network change on Android and iOS (desktop said
+apart), keeping as much of the current browser client as the evidence allows; a design to build, not a recommendation.
+The method is [`CLAUDE.md`](../../../CLAUDE.md) §Measurement's rule for choosing between candidates: survey, eliminate
+only on a sourced hard constraint, a best-effort design per survivor, then the runs. This file does the first three and
+names the runs; the choice stays open until they land ([`../design.md`](../design.md) §Open).*
+
+**Labels** as the files it reads use them: **source** (a standard, a vendor page or pinned code, quoted in the file
+cited), **measured** (a row timed it), **derived** (arithmetic or a written-out step on those), **theory** (follows, not
+checked), **not found**. A label here is the label of the claim in its evidence file; nothing is re-fetched.
+
+**Evidence read** (each at its reviewed tip; none is merged, so each is named by branch, path and commit):
+
+| short | file | branch, commit, PR | its review |
+| --- | --- | --- | --- |
+| *NC* | `docs/transport/evidence/network-change.md` | `claude/network-change-theory` `3045b36c5`, PR 576 | no blocker |
+| *CM* | `docs/transport/evidence/connection-migration.md` §6 | `claude/migration-by-platform` `3210857e9`, PR 577 | no blocker; m1 below |
+| *MM* | `docs/transport/evidence/migration-mechanics.md` | `claude/migration-mechanics` `bfb3a29e2`, PR 579 | no blocker; M1 below |
+| *NM* | `docs/native/evidence/native-migration.md` | `claude/native-migration-theory` `18a08d1a4`, PR 582 | no blocker; M1 below |
+| *AS* | `docs/native/evidence/app-shell-options.md` (§9 included) | `claude/app-shell-probe-theory` `fc261c2eb`, PR 581 | no blocker; m1 below |
+| *H3* | `docs/transport/evidence/h3-fetch.md` | `claude/h3-outage` `0c5c7a270` | — |
+
+and on this branch [`../quic.md`](../quic.md), [`../quic-compared.md`](../quic-compared.md), [`../README.md`](../README.md)
+§4, §5, §8 and [`../../client/design.md`](../../client/design.md). The reviews' open points that bear here: *MM*'s M1,
+Chromium's alternate-network probe is off by default (`migrate_sessions_early_v2 = false`); *CM*'s m1, after a switch
+Chromium races TCP with QUIC on a network where QUIC has not yet worked; *NM*'s M1, the fill's `ΔX̂` is biased high in slow
+start, read it off D1's byte-arrival rows; *AS*'s m1, i1 fixes no order between the worker's wait and the page's write.
+
+## The answer in short
+
+**Four candidates survive; none is eliminated outright on either phone. Theory does not pick one** (§3): on the one
+switch with rows, Wi-Fi lost, what separates them is the phone's switch `S` and the client's noticing `D`, which no row
+splits, and not migration, which against this server's quinn ties a reconnect at best for a frame over one datagram and
+gains only a half-received frame's resend (*NM* §4, *derived*).
+
+| | **A** the page in an app over a native QUIC part | **B** a shell over the OS's own stack | **C** a full native client | **D** the browser with a fast reconnect (comparator) |
+| --- | --- | --- | --- | --- |
+| Android | system WebView, the page bundled, a Rust QUIC part on quinn speaking `wt-pacs/1`, reached by a loopback WebSocket | the page's own HTTP/3 `fetch` in the WebView (or Chrome): Chromium's stack, migrating on the OS's signal; a frame door on HTTP/3 needed | the Rust core (`client/native`) with a Kotlin UI | Chrome as today, plus a dial on `change` and a make-before-break dial |
+| iOS | WKWebView, the page **on the app's scheme**, the same QUIC part (quinn untested on iOS) | WKWebView, a Swift part on Network.framework raw QUIC (`wt-pacs/1`) with `.handover` | the Rust core with a Swift UI (quinn untested on iOS) | Safari 27 as today; no `change` event, so no early dial |
+| kept of the browser client | **all of it**; the client unchanged (*AS* §3, §9.2, derived) | Android: the page, a new HTTP fetch path for frames; iOS: the page and a new local link | the core's modules (built), not the page: every screen again | all of it |
+| eliminated | Electron on phones (*AS* S1) | WebTransport and raw QUIC on Android's own stack (*quic.md* §1, *CM* §6.2); WebTransport on Apple's (*CM* §6.2, not found) | nothing | nothing |
+
+## 1. The survey, and what is eliminated
+
+Every way found in the queue's evidence for a client to keep or quickly replace its connection, with the sourced hard
+constraint that removes it where one exists. *Removed* means for that platform only.
+
+| way | removed where | the constraint, sourced | survives as |
+| --- | --- | --- | --- |
+| a WebTransport session migrated by a browser | **every browser** | Chromium's client has no migration path, Firefox migrates nothing, WebKit does not opt in (*CM* §6.3–§6.4, source code at Chromium 159/160, Firefox 162.0.1, WebKit `a633ccc4`; every switch `died` on one S23, *measured*) | the comparator D, which reconnects |
+| HTTP/3 `fetch` migrated by a browser | everywhere but Chromium on Android | "Network-change migration requires NetworkHandle support, which are currently only supported on Android" (*CM* §6.1); Firefox marks the connection don't-reuse (*CM* §6.2); WebKit leaves `multipathServiceType` at `none` (*CM* §6.2) | B on Android |
+| Electron as the shell | phones | "cross-platform apps that work on Windows, macOS, and Linux" (*AS* §1, S1) | A on desktop only, beside Tauri |
+| Android's own stack (Cronet, HttpEngine) carrying the session | **WebTransport and raw QUIC** | "Android's Cronet/HttpEngine is HTTP only: no raw QUIC, no ALPN of ours, no WebTransport" ([`../quic.md`](../quic.md) §1); "The package's classes … include no WebTransport" (*CM* §6.2) | B on Android over plain HTTP/3 only |
+| Apple's own stack carrying a WebTransport session | **WebTransport** | "No public Network.framework or URLSession WebTransport API in Apple's reference" (*CM* §6.2, *not found*; `nw_parameters_create_webtransport_http` has no public page, *MM* §3) | B on iOS over raw QUIC with our ALPN, which Network.framework allows ([`../quic.md`](../quic.md) §1, §4) |
+| a page in WKWebView loaded from the network reaching a loopback WebSocket | iOS, an `https` page | WebKit's mixed-content check blocks `ws://` loopback from an `https` document (*AS* §9.2, derived from WebKit `WebKit-7625.2.8.18.3`) | A on iOS with the page on the app's own scheme, which App Review already favours (*AS* §6) |
+| migration across an address family | every client | a client may not change the server's address (RFC 9000 §9, in *NC* §3) | every candidate reconnects there |
+| multipath (RFC 10069) | not a candidate today | released only in noq, a quinn fork ([`../quic.md`](../quic.md) §2 Mobility; *MM* answer (2)) | an option inside A or C later, the owner's decision 3 in [`../quic.md`](../quic.md) §5 |
+
+Not removed, though each costs something: the dual-stack server resets every move (a server option), `--raw-quic` off
+by default (a flag), quinn's missing iOS CI (untested, not a constraint), the App Review rules on downloaded code (review
+judgements, *AS* §6), the WebView's cross-origin isolation (the product needs only its start-up guard, *AS* §9.1).
+
+## 2. A best-effort design per survivor
+
+Each written at its best on the evidence, as its advocate would: the parts, who owns what, what of the client is kept.
+Shared by every candidate but D: the server offers `wt-pacs/1` (`--raw-quic`, off today,
+[`../../WIRE.md`](../../WIRE.md) §The raw QUIC mapping), and should bind so that a port-only move keeps its window (on the
+default dual-stack bind quinn resets on every move, *MM* §3, *NM* §2, derived; checked by the switch client's I2).
+
+### A. The page in an app over a native QUIC part
+
+```
+app (Tauri 2: Rust)                                            server (unchanged but --raw-quic)
+ ├ system WebView ── the page, bundled, unchanged ─┐
+ │                   (downloader, decoders, view)  │ ws://127.0.0.1:<port>/<secret>   (the "ws" client)
+ ├ app origin: metadata (proxied over HTTPS),      │
+ │             transport file naming the ws_url    │
+ └ QUIC part (quinn, wt-pacs/1) ◄──────────────────┘ ── one QUIC connection per series ──► wt-pacs/1
+     └ the OS signal: NetworkCallback / NWPathMonitor → bind the new socket to the new network → move or re-dial
+```
+
+* **Owns.** The page: everything it owns today ([`../../client/design.md`](../../client/design.md) §What it is). The QUIC
+  part: the connection to the server, the network it is bound to, the OS signal, and the choice to move or re-dial; it
+  writes the server's frames to the page in [`../../WIRE.md`](../../WIRE.md) §The WebSocket mapping's order, as the
+  server's own WebSocket writer does (*AS* §3). The app's origin answers the page's root-relative fetches: the metadata
+  proxied from the server, a transport file naming the loopback `ws_url` and `"client": "ws"` (*AS* §The answer, R).
+* **Kept of the client:** all of it, unchanged (*AS* §3, *derived*); the start-up guard reads `crossOriginIsolated` only,
+  which an app-scheme page on iOS reads true (*AS* §9.1, derived), and on Android the WebView's allowlist and a
+  `Document-Isolation-Policy` header give it (WebView ≥ 153, *AS* §9.1, derived). If isolation fails, the guard is one line
+  to relax and the product's cine already runs on a timer (*AS* §9.1).
+* **The page's socket outlives the network, not the other way round.** The QUIC part keeps one connection per series
+  and lets the page's loopback sockets attach to it, so the page's own recycle or stall re-dial (the 3 s stall,
+  *MM* §2) reaches the same QUIC connection and costs a loopback dial
+  (*theory*, design choice). On a network change the QUIC part either **moves** (quinn `Endpoint::rebind` to a socket
+  bound to the new network: arm E-os of *NM* §4), and the page sees a pause, or **re-dials** (arm D1) and re-sends the
+  FoD asks it carried whose frames had not completed, so the page sees a pause there too. Which, is the switch client's
+  fill rule (§4).
+* **Per platform.** Android: Tauri 2 on the system WebView; cleartext to `127.0.0.1` allowed by the app's network
+  config below Android 17 (*AS* §9.2); Local Network Access off in WebView (*AS* §9.2, derived); the binding by
+  `Network.bindSocket` / `android_setsocknetwork` with `CHANGE_NETWORK_STATE` and the app's own `requestNetwork` for
+  cellular (*NM* §1, §3, source). iOS: Tauri 2 on WKWebView, the page **served on the app's scheme** (an `https` page is
+  blocked from loopback), bundled and updated with the app (*AS* §6, §9.2); the signal `NWPathMonitor`; quinn has no iOS
+  CI ([`../quic.md`](../quic.md) §2), so the QUIC part is untested there. Desktop: Tauri 2 on WebView2, WKWebView,
+  webkit2gtk (*AS* §1); Electron also possible there.
+* **Its fallbacks, if the probe refutes the loopback socket:** the app's scheme streamed into a `fetch` body, or
+  Android's binary web messages; each is a new file in the client beside `ws-session.ts` (*AS* §3, §9.2).
+* **New code:** the QUIC part (the paused crate's `transport` holds the dial and the streams, [`../README.md`](../README.md)
+  §8.4), the loopback listener, the OS signal and binding, the app origin's answers, the two app-link files and the
+  store listings (*AS* §The answer: R, I, L, S).
+
+### B. A shell over the OS's own stack
+
+* **Android: the page's HTTP/3 `fetch`, on Chromium's stack.** The OS's own QUIC on Android is Chromium's network stack
+  (Cronet is "the same stack as an app library", HttpEngine *theory* the same, *CM* §6.2), and a page in the WebView or in Chrome already uses it:
+  `kMigrateSessionsOnNetworkChangeV2` on by default on Android, no override in the WebView (*CM* §6.2–§6.3, source). So
+  B on Android needs **no native part**: the page fetches each frame over HTTP/3 and Chromium moves a connection with a
+  request open on the OS's default-network signal, back to the default network too (*MM* §4, `:3155`); an idle one closes
+  `ERR_NETWORK_CHANGED` and the next request opens a new one, racing TCP (*CM* §6.2, §6.4; its review's m1). A native
+  part on HttpEngine would add only `setDefaultNetworkMigration`, which the WebView's default already gives (*theory*).
+  **Costs:** a frame door over HTTP/3 (the frames as resources; a stock nginx served the series so in the lab, *H3* §What
+  ran, with `quic_bpf on` for a moved connection to reach its worker, *H3* §A network change); a new fetch path in the
+  downloader beside the WebTransport session (its records, asks and fill kept; how a fill maps to requests is open); the
+  frame door's own admission and refusals, which [`../../WIRE.md`](../../WIRE.md) defines only for sessions.
+* **iOS: WKWebView with a Swift part on Network.framework.** Raw QUIC with our ALPN `wt-pacs/1` over `NWConnection`
+  (Network.framework "does raw QUIC with our own ALPN, datagrams, L4S/ECN and automatic Wi-Fi ↔ cellular migration",
+  [`../quic.md`](../quic.md) §1), `multipathServiceType = .handover` ("Enable connection migration on NWParameters for
+  QUIC", WWDC22, *CM* §6.2, document), its frames handed to the page as in A. The page as in A, on the app's scheme.
+  **Costs and limits:** the move is the system's, "only use other interfaces when the primary interface is lost", so
+  after the loss, not before (*MM* §3); no controller, RTT or loss knob ([`../quic.md`](../quic.md) §1); whether the
+  multipath entitlement is needed for QUIC: not stated (*CM* §6.2); a Swift QUIC part, no Rust.
+* **Desktop:** macOS as iOS; Windows and Linux have no OS QUIC stack in the evidence read (not read).
+
+### C. A full native client
+
+* **The Rust core as built** (`client/native`: `transport` on quinn and `wt-pacs/1`, native OpenJPH and dav1d, the frame
+  check, the file cache, the painter on wgpu; [`../README.md`](../README.md) §Status, §8.4) with a native UI per platform
+  through UniFFI, the shape the README ranks first ([`../README.md`](../README.md) §4). The network part is the same
+  QUIC part as A's, in process, with the same OS signal and binding; it may also use a probing stack (neqo, quic-go)
+  if a move before the drop is wanted (*MM* §4: quinn has no probe).
+* **Kept:** the core's modules, which mirror the browser's ([`../../client/design.md`](../../client/design.md) §What it
+  is); **not kept:** the page: every screen, the UI, the display controls again per platform ([`../README.md`](../README.md)
+  §4, the mobile window untried). Gains A lacks: background work rules apart, native decode routes (the `P010` route,
+  [`../README.md`](../README.md) §Status), no WebView feature question.
+* **Per platform:** Android (quinn has Android CI), iOS (no iOS CI; receive cost unknown, [`../quic.md`](../quic.md) §1),
+  desktop (the winit window exists).
+
+### D. The browser with a fast reconnect (the comparator)
+
+* **The client as it is**, reconnecting as it does (*NC* §1: nothing needs the old connection), with the three cheaper
+  changes *NC* names, each its own decision: dial at once on `navigator.connection`'s `change` (Chrome on Android and
+  desktop; not Safari or Firefox, *MM* §4); a make-before-break dial when Wi-Fi appears, through the downloader's
+  `recycle()` (*NC* §4); and the dial before the transport file, reading it only on a refusal (*NC* §6 item 2).
+* **Kept:** all of it; nothing installed; every platform; no migration on any (§1).
+
+## 3. What theory predicts, per survivor and switch
+
+Bands from *NC* §5's rows (one S23, Chrome 158, one carrier at one place, one host, `usb_cine`, reading pace, 8 rounds;
+*measured*) carried by *NM* §4's formulas (*derived*), each an upper bound at `a` = 0. `S` the phone's switch, `S_b` the
+part of it a client bound to the new network still waits (0 with mobile kept up, *theory*), `D_os` the OS's notice,
+`R` the new path's round trip, `X` a transfer from the initial window, `F` a frame, `f` the part still to come.
+
+**Wi-Fi lost, reading pace** (the one switch with rows):
+
+| candidate | wait (bound) | label | the open term |
+| --- | --- | --- | --- |
+| D as it is, the lab page / the viewer | 1.6–2.7 s / 1.7–3.0 s | *measured* / *derived* (*NC* §4) | `S + D_wt`, unsplit |
+| D dialling on `change` (Android Chrome) | between `S` + 0.3 s and the line above | *derived* (*NC* §4) | whether `change` precedes the failure: *NC* §6 item 1 |
+| C or A, the QUIC part re-dialling (D1) | `S_b + D_os` + 0.24–0.51 s | *derived* (*NM* §4) | `S_b + D_os`: no row; with mobile up, `D_os` alone (*theory*) |
+| C or A, the QUIC part moving (E-os) | D1 to D1 + 0.05–0.11 s | *derived* (*NM* §4) | the same |
+| A, either, against C | C's plus the loopback hop and, on a re-dial the page notices, a loopback dial | *theory* (*AS* §3: "negligible next to the network") | no row of the loopback's cost: *AS* §8 step 2 |
+| B on iOS (`.handover`) | the system's move after the loss, then the server's validation: `[2R, 3R] + X(f)` from the first packet on the new path | *theory*: the server half is *NM* §2's quinn reading, which holds for any client; the client half is closed | when Network.framework moves: not documented |
+| B on Android (HTTP/3 `fetch`) | a GET in flight moves: `S + D_os` + the server's validation, `[2R, 3R] + X(f)` (*theory*, as for B on iOS, the server stock HTTP/3); idle: `S + D_os − a + 2R + X(F)` at the next GET; about 0.1–0.3 of switches find a GET in flight at this pace | *derived* / *theory* (*NC* §4, *H3* §A network change) | `D_os` for Chromium's pool; no phone row for this arm |
+
+**A download running across Wi-Fi lost:** a move saves the half-received frame's resend, `ΔX = X(F) − X(f)`; a re-dial
+asks it whole (*NM* §4, *MM* §5, derived). No row has a fill crossing a switch on the phone, so `ΔX` has no band there
+(*NM* §Fixtures). This is the one state where migration (A, B, C) can beat a re-dial (C, A, D) by more than its cost.
+
+**Mobile to Wi-Fi (the old path alive for `L`):** D with a make-before-break dial, no wait beyond the pre-switch median
+76–102 ms (*theory*, *NC* §4: the new dial must take the new default network, not read in Chromium); C or A re-dialling
+before `L` ends, 0.13–0.30 s for a new ask and nothing for one in flight; moving, the same for a new ask and
+`[2R_w, 3R_w] + X(f)` for one in flight, so **re-dial ≤ move on this switch** (*NM* §4, theory); B on Android, Chromium
+probes back to the default network (*MM* §4, source code); B on iOS, `.handover` keeps the primary until it is lost
+(document), what the primary is here: not documented.
+
+**A carrier NAT rebinding:** passive migration for every QUIC candidate alike, `[2R, 3R] + X(f)`; on the default
+dual-stack bind the window resets (*NM* §4, *MM* §3, derived); WebTransport survives it today (port-only, lab relay, 44–49
+ms, *NC* §4, *measured*, not on a phone). **IPv4 ↔ IPv6:** every candidate reconnects (§1). **Wi-Fi fading, VPN, the
+device's address renewed:** no band for any candidate (*NC* §4, *NM* §4: no `S`, `D` or `L` row).
+
+**What theory says the choice turns on** (*derived* from the rows above):
+
+1. On Wi-Fi lost, A and C lead D by `(S + D_wt) − (S_b + D_os)` less 0.1–0.3 s of round trips, a term with no row. If it
+   is small (the phone's own switch dominates and binding early fails), the installed candidates buy at most 0.05–0.17 s
+   (*NC* §4, native reconnecting) for the cost of an app.
+2. Inside A and C, migration against re-dial is decided by the fill, not by the reading pace (*NM* §4–§5).
+3. B on Android keeps the page and installs nothing, but migrates only with a request open, needs a second door on the
+   server, and its validation cost is the same as the others' (theory).
+4. On iOS, every candidate's move is untested: quinn has no iOS CI, Network.framework's QUIC migration is documented in a
+   talk but not in its options (*NM* §1), and the lab has no Apple device (*NM* §1, *AS* §9.3).
+
+**Still unknown, by term:** `S`, `D_wt`, `D_os` and `S_b` apart (no row splits them); `ΔX` on the phone; whether a socket
+bound to mobile sends while Wi-Fi is the default (*NM* I6); whether the WebViews give A's page isolation and the loopback
+socket (*AS* §9.4 I0–W3; iOS i1–i5, no device); the loopback hop's cost; Network.framework's move timing; HttpEngine's
+default; desktop's OS signals (not read).
+
+## 4. The owed runs, and the decision each settles
+
+| run | protocol, pre-registered | the tool | settles | for |
+| --- | --- | --- | --- | --- |
+| **the switch client, emulated then on the phone** | *NM* §5 (I1–I8, the emulated run, the phone run: 48 rounds, four arms, the setting interleaved) | `lab/switch-client/` on `claude/native-migration-cli` `869064c20`, PR 585 | *migration is worth building into a native client* or *a native reconnect suffices* (the fill rule); *make-before-break reconnect is preferred* on Wi-Fi appears; *binding to mobile early pays* (> 0.5 s); and the absolute `S_b + D_os` of a native QUIC part, the term A and C lead D by | A and C's QUIC part, and the size of their lead over D |
+| **the WebView probe, Android** | *AS* §9.4 (I0–I4, W1–W3, S1, M1, M2) | `lab/devices/app-shell-probe/` on `claude/app-shell-probe` `1b7707083`, PR 584 | whether A's page runs as is in the Android WebView (isolation, the loopback socket) or needs the scheme or a message channel | A on Android, and B on iOS's local link |
+| **the WebView probe, iOS** | *AS* §9.4 i1–i5 (and its review's m1: a "ready" message before the wait) | not built: needs an iPhone and a Mac | the same on iOS, and whether a threaded decoder can run on an app-scheme page | A and B on iOS |
+| **the split of the browser's wait** | *NC* §6 items 1–4 | `observe.js`, `phone_net.py` on `claude/network-change-split-tools` `496f5881c`, PR 583 | `S`, `D_wt` and the dial apart; whether dialling on `change` pays; the viewer's transport-file cost; make-before-break in the browser; a fill across Wi-Fi lost | D at its best, the comparator's line |
+| **the relay's fill against the page's own WebSocket** | *AS* §8 step 2 (interleaved; the relay loses if slower beyond the noise); the noise and the rounds not yet fixed | not built | whether A's loopback hop costs the fill anything | A against C |
+| **the head-to-head on one phone** | **not written**: a session that builds nothing pre-registers it after the runs above, A (or C) against D on the same phone, the switches and states of *NM* §5.3, interleaved | — | the choice | all |
+
+B on Android has no owed run of its own yet: *H3* §The rule for the phone's cells is the nearest, written for the stock
+server against WebTransport, not for a frame door in the product.
+
+## Fixtures and limits
+
+Documents only: every band is *NC* §5's one phone (an S23, Chrome 158, one carrier at one place, one internet host,
+`usb_cine` at a 937 ms pace, Wi-Fi lost and back, 8 rounds) carried through *NM* §4's derivation at quinn-proto 0.11.19;
+none holds for another phone, carrier or server stack. No candidate was built and no switch was run for this file.
+Not covered: iOS beyond source and documents (no device), desktop's network signals, Doze and background, Firefox,
+HttpEngine's source, the frame door over HTTP/3 as product code. The candidates' new code is counted in parts, not days.
+
+## For the owner, in plain words
+
+Four ways to keep a reader's picture coming when the phone changes network were weighed, and none can be ruled out yet.
+**A**: the page we have, unchanged, inside a small app whose native piece holds the connection and can move it to the
+new network. **B**: the same idea with the phone's own networking: on Android that is simply the page fetching frames
+over HTTP/3, which Chrome already moves, though only while a request is open and only with a second way of serving
+frames on the server; on iPhones a small Swift piece using Apple's networking. **C**: a full native app, which keeps our
+Rust core but rebuilds every screen. **D**: today's browser page, reconnecting faster. On the one switch we have numbers
+for, leaving Wi-Fi, the browser waited 1.6 to 2.7 seconds, and almost all of that is the phone switching and the browser
+noticing, not the reconnect. Moving the connection, rather than reconnecting, saves little against our server: at
+best the resend of a picture half downloaded. So an app pays off only if it can notice the change sooner and use mobile
+data before the phone has finished switching; the switch-client test measures exactly that, and the probe says whether
+the page runs unchanged inside the app. Neither has run. The design stays open until they do.
