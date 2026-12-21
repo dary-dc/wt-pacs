@@ -1011,14 +1011,151 @@ mod tests {
 
     /// A raw QUIC dial of the fixture's server, offering `wt-pacs/1` alone.
     async fn dial_raw(fx: &Fixture) -> Result<quinn::Connection, quinn::ConnectionError> {
+        dial_raw_from(&quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client"), fx, fx.port).await
+    }
+
+    async fn dial_raw_from(client: &quinn::Endpoint, fx: &Fixture, port: u16) -> Result<quinn::Connection, quinn::ConnectionError> {
         use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
         let pin = ServerHashVerification::new([wtransport::tls::Sha256Digest::new(fx.cert_hash)]);
         let mut tls = build_default_tls_config(Arc::new(rustls::RootCertStore::empty()), Some(Arc::new(pin)));
         tls.alpn_protocols = vec![NATIVE_ALPN.to_vec()];
         let quic = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls).expect("tls")));
-        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
-        let server_addr = SocketAddr::from(([127, 0, 0, 1], fx.port));
+        let server_addr = SocketAddr::from(([127, 0, 0, 1], port));
         client.connect_with(quic, server_addr, "localhost").expect("dial").await
+    }
+
+    /// **An IPv4 client whose port alone changes keeps the server's congestion window**, as RFC 9000 §9.4 allows
+    /// for a NAT rebinding: on an IPv4 socket, and on the dual-stack socket the server binds by default, where the
+    /// client's address arrives IPv4-mapped. `docs/transport/evidence/port-only-change.md`.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ipv4_clients_port_change_keeps_the_congestion_window() {
+        for dual_stack in [false, true] {
+            let [initial, before, after] = paths_across_a_move(dual_stack, Ipv4Addr::LOCALHOST).await;
+            eprintln!("dual-stack {dual_stack}: initial {initial:?}\n  before {before:?}\n  after {after:?}");
+            assert!(before.cwnd > initial.cwnd, "dual-stack {dual_stack}: the transfer never grew the window");
+            assert!(
+                after.cwnd >= before.cwnd,
+                "dual-stack {dual_stack}: the port change reset the window from {} to {}",
+                before.cwnd,
+                after.cwnd
+            );
+        }
+    }
+
+    /// **An IPv4 client that moves to a new IP address gets a fresh congestion window**, on either socket: only a
+    /// port-only change may keep it (RFC 9000 §9.4).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ipv4_clients_new_address_resets_the_congestion_window() {
+        for dual_stack in [false, true] {
+            let [initial, before, after] = paths_across_a_move(dual_stack, Ipv4Addr::new(127, 0, 0, 2)).await;
+            assert!(before.cwnd > initial.cwnd, "dual-stack {dual_stack}: the transfer never grew the window");
+            assert_eq!(after.cwnd, initial.cwnd, "dual-stack {dual_stack}: the new address kept the window");
+        }
+    }
+
+    /// The server's path at the handshake, after an 8 MiB transfer to the client from 127.0.0.1, and after the
+    /// client's endpoint moves to a new port on `to` with nothing in flight. Cubic, whose window only a loss
+    /// shrinks, so a reset shows.
+    async fn paths_across_a_move(dual_stack: bool, to: Ipv4Addr) -> [quinn::PathStats; 3] {
+        let fx = Fixture::new(1);
+        let tuning = TransportTuning { congestion: crate::transport::Congestion::Cubic, ..TransportTuning::default() };
+        let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        if dual_stack {
+            let socket = quinn::Runtime::wrap_udp_socket(&quinn::TokioRuntime, std::net::UdpSocket::bind("127.0.0.1:0").expect("bind"));
+            endpoint.rebind_abstract(Arc::new(DualStackView(socket.expect("socket")))).expect("rebind");
+        }
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            (endpoint, server)
+        });
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, port).await.expect("raw QUIC");
+        let (_endpoint, server) = accepted.await.expect("accept task");
+        assert_eq!(server.remote_address().is_ipv6(), dual_stack, "the client arrived as {}", server.remote_address());
+        let initial = server.stats().path;
+
+        let sent = {
+            let server = server.clone();
+            tokio::spawn(async move {
+                let mut send = server.open_uni().await.expect("open uni");
+                send.write_all(&vec![0u8; 8 << 20]).await.expect("write");
+                send.finish().expect("finish");
+                send.stopped().await.expect("acknowledged");
+            })
+        };
+        let mut recv = connection.accept_uni().await.expect("accept uni");
+        recv.read_to_end(16 << 20).await.expect("read");
+        sent.await.expect("send task");
+        let before = server.stats().path;
+
+        let old = server.remote_address();
+        client.rebind(std::net::UdpSocket::bind((to, 0)).expect("new port")).expect("rebind");
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while server.remote_address() == old {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the server never saw the new port");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        let after = server.stats().path;
+        connection.close(0u32.into(), b"done");
+        [initial, before, after]
+    }
+
+    /// An IPv4 socket seen as a dual-stack IPv6 one, `[::]` with `IPV6_V6ONLY` off, for hosts without IPv6: every
+    /// peer's address IPv4-mapped (ipv6(7)), which quinn-udp passes on unmapped.
+    #[derive(Debug)]
+    struct DualStackView(Arc<dyn quinn::AsyncUdpSocket>);
+
+    impl quinn::AsyncUdpSocket for DualStackView {
+        fn create_io_poller(self: Arc<Self>) -> std::pin::Pin<Box<dyn quinn::UdpPoller>> {
+            self.0.clone().create_io_poller()
+        }
+
+        fn try_send(&self, transmit: &quinn::udp::Transmit) -> std::io::Result<()> {
+            let ip = match transmit.destination.ip() {
+                IpAddr::V6(ip) => ip.to_ipv4_mapped().expect("an IPv4 peer").into(),
+                IpAddr::V4(_) => panic!("quinn sent to an unmapped IPv4 address from a dual-stack socket"),
+            };
+            self.0.try_send(&quinn::udp::Transmit { destination: SocketAddr::new(ip, transmit.destination.port()), ..transmit.clone() })
+        }
+
+        fn poll_recv(
+            &self,
+            cx: &mut std::task::Context,
+            bufs: &mut [std::io::IoSliceMut<'_>],
+            meta: &mut [quinn::udp::RecvMeta],
+        ) -> std::task::Poll<std::io::Result<usize>> {
+            let polled = self.0.poll_recv(cx, bufs, meta);
+            if let std::task::Poll::Ready(Ok(n)) = polled {
+                for m in &mut meta[..n] {
+                    if let IpAddr::V4(ip) = m.addr.ip() {
+                        m.addr = SocketAddr::new(ip.to_ipv6_mapped().into(), m.addr.port());
+                    }
+                }
+            }
+            polled
+        }
+
+        fn local_addr(&self) -> std::io::Result<SocketAddr> {
+            Ok(SocketAddr::new(Ipv6Addr::UNSPECIFIED.into(), self.0.local_addr()?.port()))
+        }
+
+        fn max_transmit_segments(&self) -> usize {
+            self.0.max_transmit_segments()
+        }
+
+        fn max_receive_segments(&self) -> usize {
+            self.0.max_receive_segments()
+        }
+
+        fn may_fragment(&self) -> bool {
+            self.0.may_fragment()
+        }
     }
 
     /// A WebSocket client's Close is a goodbye too. `docs/WIRE.md` §The WebSocket mapping.
