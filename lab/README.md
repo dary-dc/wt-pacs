@@ -16,6 +16,7 @@ server feature names stay in the root's.
 | --- | --- |
 | `harness/` | the downloader's pages, served by the dev host at `/harness/`: `index.html` its self-check, `cell.html` a cell over any series, `cellcheck.sh` both headless — `README.md` §Quick start |
 | `window-harness/` | headless Rust client: saturate, depth and stall modes; `first_ask`, `cold_open`, `fill_order`, `idle_sessions`, `rebind_probe`, `ask_during_fill` |
+| `switch-client/` | a raw-QUIC client that reconnects or migrates across a network change, one row per event, and `emulate.sh`, a switch between two veth links — its `README.md` |
 | `scripts/` | the impaired link (`link_impair.py`, checked by `link_impair_check.sh`, `tun_check.sh`) and the cell drivers (`*_cells.sh`) — `docs/rig-limits.md` §3 |
 | `page-open/`, `other-clients/` | the session open — `docs/ARCHITECTURE.md` §The session open |
 | `downloader-cost/`, `session-survival/` | the downloader — `docs/ARCHITECTURE.md` |

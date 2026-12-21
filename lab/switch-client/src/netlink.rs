@@ -4,11 +4,9 @@ use std::io;
 use std::time::Instant;
 use tokio::sync::mpsc::UnboundedSender;
 
-const GROUPS: u32 = (libc::RTMGRP_LINK
-    | libc::RTMGRP_IPV4_IFADDR
-    | libc::RTMGRP_IPV4_ROUTE
-    | libc::RTMGRP_IPV6_IFADDR
-    | libc::RTMGRP_IPV6_ROUTE) as u32;
+/// `RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV4_ROUTE | RTMGRP_IPV6_IFADDR | RTMGRP_IPV6_ROUTE` from
+/// `linux/rtnetlink.h`, which the `libc` crate does not carry for Android.
+const GROUPS: u32 = 0x1 | 0x10 | 0x40 | 0x100 | 0x400;
 
 /// Sends each message's kind and arrival time on `seen` from a thread of its own, until the receiver is dropped.
 pub fn watch(seen: UnboundedSender<(Instant, &'static str)>) -> io::Result<()> {

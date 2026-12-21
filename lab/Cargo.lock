@@ -1644,6 +1644,7 @@ dependencies = [
  "fod",
  "frame-envelope",
  "libc",
+ "series-bundle",
  "series-server",
  "tokio",
  "wtransport",
