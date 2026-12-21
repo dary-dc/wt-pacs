@@ -63,6 +63,12 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATION-IN-FLIGHT-FIX-REVIEW (appended by MIGRATION-IN-FLIGHT-REVIEW, 12-21) | 12-21 15:20 | MIGRATION-IN-FLIGHT-FIX done | blind; each finding's closure checked at its tag, the server claims re-read on `claude/release-v0`; findings in its status file; not merged | 12-25 20:00 |
 | H3-PHONE-CELL-BUILD (added 12-21 15:00, asked by the phone session) | 12-21 15:00 | — | `claude/h3-phone-cell` from `claude/migration-official` with `claude/h3-outage` merged in: the fetch arm, S for the phone's cells, the outcome reader; its status file; draft PR | 12-23 12:00 |
 | H3-PHONE-CELL-BUILD-REVIEW | 12-21 15:00 | H3-PHONE-CELL-BUILD done | blind; code read whole against the protocol, mutants of its own, the dry run redone; findings in its status file; not merged | 12-24 12:00 |
+| SERVER-PORT-CHANGE-WINDOW (added 12-21 17:00, from MIGRATION-MECHANICS) | 12-21 17:00 | — | `claude/server-port-change-window` from `claude/release-v0`: a test, then a fix or an upstream report; `docs/transport/evidence/migration-mechanics.md` gets the measured line; its status file; draft PR into `claude/release-v0` | 12-23 20:00 |
+| SERVER-PORT-CHANGE-WINDOW-REVIEW | 12-21 17:00 | SERVER-PORT-CHANGE-WINDOW done | a merging review into `claude/release-v0` if a fix landed and the gate is green, else not merged; mutants of its own | 12-24 20:00 |
+| RECONNECT-0RTT (added 12-21 17:00, from NATIVE-MIGRATION-THEORY) | 12-21 17:00 | — | `claude/reconnect-0rtt` from `claude/release-v0`: `docs/transport/evidence/reconnect-0rtt.md`; its status file; draft PR | 12-23 20:00 |
+| RECONNECT-0RTT-REVIEW | 12-21 17:00 | RECONNECT-0RTT done | blind; every quote re-fetched, every source claim re-read at its tag; not merged | 12-24 20:00 |
+| MIGRATION-HEAD-TO-HEAD-PROTOCOL (added 12-21 17:00, from MIGRATING-CLIENT-DESIGN) | 12-21 17:00 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: a protocol section of `docs/native/evidence/migrating-client.md`; its status file | 12-25 12:00 |
+| MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW | 12-21 17:00 | MIGRATION-HEAD-TO-HEAD-PROTOCOL done | blind; checked against CLAUDE.md §Measurement; not merged | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
@@ -483,6 +489,55 @@ for one short check that S starts, logs a migration line on a port change, and s
 
 Blind: the code read whole against the rule's text, line by line; the reader's mutants of its own; the dry run redone; the host
 check's log read. Findings in its status file; not merged.
+
+### SERVER-PORT-CHANGE-WINDOW (added 2026-12-21)
+
+*Question.* Does this server reset a connection's congestion window when only the client's port changes (a carrier's NAT
+rebinding), and if so, why and how is it fixed? MIGRATION-MECHANICS derived (not captured) that quinn 0.11.x keeps the window only
+for an IPv4 peer whose IP is unchanged, and that on the server's dual-stack socket IPv4 peers arrive as IPv4-mapped IPv6, so every
+port-only change resets it. *Plan.* (1) A test that shows it: a quinn client on 127.0.0.1 rebinds to a new port mid-transfer against
+the server as built (`server/src/transport/server.rs` `build_endpoint`); read the congestion window and the RTT estimate from quinn's
+stats before and after; the same with the server bound IPv4-only as the control (the intervention that switches the cause off).
+(2) If confirmed: the smallest fix in this server (for example, comparing addresses after mapping IPv4-mapped IPv6 back to IPv4, if
+quinn exposes the choice; otherwise a separate IPv4 socket), tested by the same test turning from reset to kept, mutated; if the fix
+belongs in quinn, a draft upstream issue text in the status file, nothing filed. (3) The measured line in
+`migration-mechanics.md` §3, labelled measured with its fixture (loopback, one machine). *Rules out:* a change to the client;
+anything timed beyond the window and RTT readings. *Checked by:* the gate; the test mutated.
+
+### SERVER-PORT-CHANGE-WINDOW-REVIEW (added 2026-12-21)
+
+Blind: the test re-run, the control re-run, the fix read line by line, mutants of its own. With a fix and the gate green on the
+merged tree it merges into `claude/release-v0` (`--no-ff`, one at a time); otherwise findings only.
+
+### RECONNECT-0RTT (added 2026-12-21)
+
+*Question.* How much of a reconnect could 0-RTT or session resumption remove, for which clients, and what would this server have to
+do? NATIVE-MIGRATION-THEORY found the server accepts no 0-RTT and sends no NEW_TOKEN. *Deliver:* (a) from RFC 9000, RFC 9001 (§4.6),
+RFC 8446 and the WebTransport-over-HTTP/3 draft at its current revision: what 0-RTT and resumption save on a new connection, in round
+trips, and what a NEW_TOKEN saves; (b) whether Chromium's WebTransport client (at the tag PR 577 read) resumes a TLS session or sends
+0-RTT for the session request, from its source; the same for quinn's client; (c) replay: which of our requests (`docs/WIRE.md`) are safe
+to accept in 0-RTT, and what the server must refuse; (d) what this server would change (quinn's server config options by name and
+version), as a design, nothing built; (e) the predicted saving per arm of `network-change.md` §4, as a formula in R and a band from
+the 2026-12-10 rows. *Rules out:* a measured claim; a code change. *Checked by:* quotes verbatim with dates, code by tag and file.
+
+### RECONNECT-0RTT-REVIEW (added 2026-12-21)
+
+Blind: every quote re-fetched, every source claim re-read at its tag, each band recomputed. Findings in its status file; not merged.
+
+### MIGRATION-HEAD-TO-HEAD-PROTOCOL (added 2026-12-21)
+
+*Plan.* Decided: pre-register the head-to-head that `docs/native/design.md` §Open names as the last step (A the page in an app over a
+quinn part, B an app over the OS's stack, C native, D the browser re-dialling faster), on one phone, before any of it is built further,
+by a session that wrote none of the design or its evidence. From the design as reviewed: the switches and reader states kept, the arms
+each run can field today and those it cannot (say which build each waits for), interleaving, rounds, the measures (the reader's
+longest wait, bytes received twice, the first frame on the new network), the differences theory makes firm and their intervention
+checks first, where the phone and the host saturate, and the decision rule with what refutes each prediction. *Rules out:* changing
+the design; any run. *Checked by:* CLAUDE.md §Measurement, point by point, in the status file.
+
+### MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW (added 2026-12-21)
+
+Blind: the protocol against CLAUDE.md §Measurement and the design's Open section; whether each arm can lose only on its merits.
+Findings in its status file; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
