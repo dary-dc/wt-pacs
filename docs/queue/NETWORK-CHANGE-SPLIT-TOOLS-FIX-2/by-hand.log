@@ -1,0 +1,12 @@
+By hand at 646e8ffc5, 2026-12-21 22:43 UTC: the gate's steps this diff touches, the gate itself stopping at its prerequisites (no WASM client)
+rc=0 scripts/comment_budget.sh :: comment budget ok
+rc=0 python3 scripts/check_links_test.py :: OK
+rc=0 scripts/check_personal_paths.sh :: no personal path
+rc=0 node client/transport/downloader.test.mjs :: downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-
+rc=0 node client/transport/consumer.test.mjs :: consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered fram
+rc=0 node client/transport/cache.test.mjs :: the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no
+rc=0 bash client/transport/ts/product_test.sh :: ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+rc=0 node client/viewer/dial-link.test.mjs :: dial-link: ok
+rc=0 node client/viewer/list.test.mjs :: list: ok
+rc=0 python3 lab/devices/phone_net_test.py :: ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpire
+rc=0 python3 lab/devices/collector_test.py :: all tests passed
