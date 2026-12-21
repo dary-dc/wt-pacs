@@ -103,6 +103,8 @@ Closes 2026-12-27 23:59 UTC.
 | PATHS-INVENTORY-REVIEW | 12-21 19:30 | PATHS-INVENTORY done | blind; every path found re-read in the code at the release's tip; whether any was missed; not merged | 12-24 20:00 |
 | LOCAL-LINK-PROBE (added 12-21 19:50, the owner: practice after theory) | 12-21 19:50 | LOCAL-LINK-COST-REVIEW done, APP-SHELL-PROBE-FIX-2-REVIEW done | `claude/app-shell-probe` (the probe app), pulled first: its checks extended to what LOCAL-LINK-COST predicts; its status file; the same draft PR | 12-25 20:00 |
 | LOCAL-LINK-PROBE-REVIEW | 12-21 19:50 | LOCAL-LINK-PROBE done | blind; code read whole, the build redone, each check against LOCAL-LINK-COST's prediction and refutation; not merged | 12-26 20:00 |
+| LOCAL-LINK-PROBE-FIX (appended by LOCAL-LINK-PROBE-REVIEW, 12-21: blocker B1; m1-m4, n1-n3) | 12-21 22:00 | LOCAL-LINK-PROBE-REVIEW done | `claude/app-shell-probe` (PR 584), pulled first: the findings closed; the protocol restated, dated, before any run; its status file; not merged | 12-26 20:00 |
+| LOCAL-LINK-PROBE-FIX-REVIEW (appended by LOCAL-LINK-PROBE-REVIEW, 12-21) | 12-21 22:00 | LOCAL-LINK-PROBE-FIX done | blind; each finding's closure checked, the new fill bands recomputed by the study's script, mutants of its own; findings in its status file; not merged | 12-27 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -854,6 +856,22 @@ iOS (no device); a timed claim from the dry run.
 
 Blind: the app's code read whole, the build redone, each check against LOCAL-LINK-COST's prediction and refutation. Findings; not
 merged.
+
+### LOCAL-LINK-PROBE-FIX (appended by LOCAL-LINK-PROBE-REVIEW, 12-21: blocker B1; m1-m4, n1-n3)
+
+*Plan.* Decided: `docs/queue/LOCAL-LINK-PROBE-REVIEW.md` §Findings holds each finding with its line and the fix it asks; on
+`claude/app-shell-probe` (PR 584, pulled first). In order: B1 first, simplest option: restate the protocol's fill thresholds
+(fast and slow ends) from `local_link_cost.py`'s `links(130*262144, 130, end)` at `dab24ea08` (WebSocket 224.1, scheme 360.8,
+reply proxy 113.7 ms slow), as a dated section of LOCAL-LINK-PROBE's status file before any run; the other option (16 frames
+of 2 125 000 B) only if a reason is written. Then m1 (a stand-in `probeApp` in the smoke whose mapping a sign flip fails),
+m2, m3 (the rule with half the bracket), m4, n1-n3 as written. *Rules out:* a phone run; a change to the study. *Checked by:*
+the build and unit tests redone, the smoke green, m1's mutant caught, every new test mutated. A session that wrote neither
+the probe (ArAUUJEu) nor its review (Z8KXTYzk).
+
+### LOCAL-LINK-PROBE-FIX-REVIEW (appended by LOCAL-LINK-PROBE-REVIEW, 12-21)
+
+Blind: each finding's closure checked, the fill bands recomputed by the study's script, mutants of its own. Findings in its
+status file; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
