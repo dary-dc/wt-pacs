@@ -9,6 +9,13 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-21 (PHONE-NETWORK-2026-12-21, `docs/queue/PHONE-NETWORK-2026-12-21.md`, data only): the 12-10 migration cell
+  repeated on the phone (Chrome 159, the lab host, 8 rounds): every switch `died`, one re-dial each; the reader's longest
+  wait to mobile data median 1 699 ms (12-10: 1 697), back to Wi-Fi 447 ms (12-10: 459). Three harness faults met and
+  written there for every phone driver: `dev-server.py` without `--transport` rewrites `client/dev-transport.json`; a
+  driver picking its tab by URL takes a frozen tab a failed try left; Chrome 159's first evaluate can find no context. The
+  network-change arms C, 1-4, the viewer cells, D/E and P are ready to run from their reviewed branches (its Resume); 3 waits
+  on SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1.
 * 2026-12-11 (KEEP-ARRIVALS-BUILD-REVIEW, `docs/queue/KEEP-ARRIVALS-BUILD-REVIEW.md`, code at `claude/keep-arrivals-build` `c71759784`, PR 518): reviewed blind, no blocker: the sessions hand an unowed frame to the fill's callback and `keepLate` keeps it only when the want names it; tests and the contract clause fail on their mutants, the reading's summaries reproduce byte for byte, the gate passes but the decoders' rebuild (no Docker daemon). M1: the timing rule's WORSE on LOSS window was overridden and the Result's reason ("never runs there") is wrong, though the rows show the slow mode with the path idle; m1 `keepLate`'s keep-part branch untested; m2 the lab's telemetry counts unowed frames as delivered; m3 `ask-order-during-fill.md` not corrected. Not merged: the brief names no merge.
 * 2026-12-10 (KEEP-WHAT-ARRIVES-FIX-REVIEW, `docs/queue/KEEP-WHAT-ARRIVES-FIX-REVIEW.md`, code at `claude/release-v0` `62a084283`): the fix reviewed blind, no blocker: B1, m1 and n1-n4 closed, the review's probe and mutant reproduced; m2, minor: §1's fill-mode bullet and keep-part row still say "dropped" without a correction line under them. The fix loop ends.
 * 2026-12-10 (KEEP-WHAT-ARRIVES-FIX, `docs/queue/KEEP-WHAT-ARRIVES.md`): corrected in place by the review, the old text kept: a late frame is dropped only if it lands before its re-request, after that it is used and the re-request's copy is dropped; keeping strays saves a crossing only inside that window (not measured); the cited test pins arrival, not the drop; 36 to 42 jumps, not 35.
