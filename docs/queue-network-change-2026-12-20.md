@@ -39,6 +39,8 @@ Closes 2026-12-27 23:59 UTC.
 | NATIVE-MIGRATION-THEORY-FIX-REVIEW (appended by NATIVE-MIGRATION-THEORY-REVIEW, 12-21) | 12-21 15:30 | NATIVE-MIGRATION-THEORY-FIX done | blind; each finding's closure checked, every derivation and new quote redone; findings in its status file; not merged | 12-24 20:00 |
 | NATIVE-MIGRATION-CLI | 12-21 13:00 | — | `claude/native-migration-cli` from `claude/release-v0`: `lab/switch-client/`; its status file; draft PR | 12-23 20:00 |
 | NATIVE-MIGRATION-CLI-REVIEW | 12-21 13:00 | NATIVE-MIGRATION-CLI done | blind; the code read whole, the emulated check re-run, mutants of its own; findings in its status file; not merged | 12-24 20:00 |
+| NATIVE-MIGRATION-CLI-FIX (appended by NATIVE-MIGRATION-CLI-REVIEW, 12-21: blocker B1; M1–M3, m1–m4) | 12-21 15:30 | — | `claude/native-migration-cli` (PR 585), pulled first: the findings closed in `lab/switch-client/`, each tested and mutated; its status file; not merged | 12-24 20:00 |
+| NATIVE-MIGRATION-CLI-FIX-REVIEW (appended by NATIVE-MIGRATION-CLI-REVIEW, 12-21) | 12-21 15:30 | NATIVE-MIGRATION-CLI-FIX done | blind; each finding's closure checked, the new tests mutated, the emulated check re-run; findings in its status file; not merged | 12-26 20:00 |
 | APP-SHELL-PROBE-THEORY | 12-21 13:00 | — | `claude/app-shell-probe-theory` from `claude/app-shell-options`: a dated section of `docs/native/evidence/app-shell-options.md`; its status file; draft PR into `claude/app-shell-options` | 12-23 12:00 |
 | APP-SHELL-PROBE-THEORY-REVIEW | 12-21 13:00 | APP-SHELL-PROBE-THEORY done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
 | APP-SHELL-PROBE | 12-21 13:00 | — | `claude/app-shell-probe` from `claude/release-v0`: `lab/devices/app-shell-probe/`, the APK as a release asset or the exact commands that build it; its status file; draft PR | 12-23 20:00 |
@@ -246,6 +248,26 @@ where namespaces are refused in the cloud, the refusal's exact error and the com
 
 Blind: the code read whole, the emulated check re-run, mutants of its own, the comment budget; whether one binary's two modes really
 differ only in the move. Findings in its status file; not merged.
+
+### NATIVE-MIGRATION-CLI-FIX (appended by NATIVE-MIGRATION-CLI-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/NATIVE-MIGRATION-CLI-REVIEW/findings.md` on `claude/native-migration-cli`, pulled first; the
+server and the client stay unchanged. Simplest first: B1, the silence counted from the later of the last media byte and the
+write of the oldest owed ask; M1, an `ask` row stamped at its write; m1, a refusal ends the frame (no re-ask, the run can end
+`done`, a fill's refusal covers its range); m2, a failed redial under `--trigger os` retried on the next rtnetlink message (keep
+the old source until a dial succeeds); m3, `udp_rx` counted once per connection. M2: add the protocol's C0 (`--mode none`: an
+unbound socket, nothing done on a change; rows as for the others) and E-err's send error (the wrapped socket's `try_send`
+error recorded as a row and, under `--trigger stall`, a change), as `docs/native/evidence/native-migration.md` §4 and I4 on
+`claude/native-migration-theory` name them, and nothing more. M3: loopback tests that fail on the review's surviving mutants
+R1–R4, R7 (0-RTT: at least that `--zero-rtt` reaches the redial), R8, and on B1 (pace > silence, no change, no `change` row);
+each new test mutated. m4: `emulate.sh` waits for an ask owed before it moves the route in pace cells; re-run the 7 cells plus C0
+and E-err, rows in `rows/<date>/`. *Rules out:* changes to the server or the client; a timed claim; knobs the protocol does
+not name. *Checked by:* the tests, the mutants, the emulated re-run; the README and the line doc updated; PR 585 updated.
+
+### NATIVE-MIGRATION-CLI-FIX-REVIEW (appended by NATIVE-MIGRATION-CLI-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file, the new tests mutated with mutants of its own, the emulated
+check re-run, the comment budget; whether the modes still differ only in the move. Findings in its status file; not merged.
 
 ### APP-SHELL-PROBE-THEORY (added 2026-12-21)
 

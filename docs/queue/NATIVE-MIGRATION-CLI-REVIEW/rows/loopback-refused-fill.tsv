@@ -1,0 +1,8 @@
+t_us	event	frame	bytes	note
+1881	dial	-	-	conn=0 src=127.0.0.1
+7971	fill	-	-	conn=0
+5869	answered	-	-	socket=0
+7907	handshake	-	-	conn=0 1rtt
+9658	refused	6	-	StreamFrames 6..=9 outside 0..=7
+3012062	end	-	-	timeout twice=0 udp_rx=7346 conns=1
+Error: timed out after 3 s

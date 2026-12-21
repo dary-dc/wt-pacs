@@ -1,0 +1,71 @@
+t_us	event	frame	bytes	note
+1857	dial	-	-	conn=0 src=127.0.0.1
+7950	handshake	-	-	conn=0 1rtt
+6072	answered	-	-	socket=0
+8007	ask	0	-	conn=0
+11612	first_byte	0	-	-
+11981	last_byte	0	65544	-
+508007	ask	1	-	conn=0
+509625	change	-	-	silence src=127.0.0.1->127.0.0.1
+509856	dial	-	-	conn=1 socket=1
+515568	ask	1	-	conn=1
+510452	closed	-	-	conn=0 closed
+515389	handshake	-	-	conn=1 1rtt
+511055	answered	-	-	socket=1
+518159	first_byte	1	-	-
+518228	last_byte	1	65544	-
+1008007	ask	2	-	conn=1
+1008935	change	-	-	silence src=127.0.0.1->127.0.0.1
+1009705	dial	-	-	conn=2 socket=2
+1015617	ask	2	-	conn=2
+1009845	closed	-	-	conn=1 closed
+1015545	handshake	-	-	conn=2 1rtt
+1010827	answered	-	-	socket=2
+1018935	first_byte	2	-	-
+1019005	last_byte	2	65544	-
+1508007	ask	3	-	conn=2
+1509459	change	-	-	silence src=127.0.0.1->127.0.0.1
+1510122	dial	-	-	conn=3 socket=3
+1516158	ask	3	-	conn=3
+1510392	closed	-	-	conn=2 closed
+1516053	handshake	-	-	conn=3 1rtt
+1511442	answered	-	-	socket=3
+1519920	first_byte	3	-	-
+1519991	last_byte	3	65544	-
+2008007	ask	4	-	conn=3
+2009317	change	-	-	silence src=127.0.0.1->127.0.0.1
+2009841	dial	-	-	conn=4 socket=4
+2014925	ask	4	-	conn=4
+2010015	closed	-	-	conn=3 closed
+2014852	handshake	-	-	conn=4 1rtt
+2011527	answered	-	-	socket=4
+2016427	first_byte	4	-	-
+2017354	last_byte	4	65544	-
+2508007	ask	5	-	conn=4
+2509165	change	-	-	silence src=127.0.0.1->127.0.0.1
+2509707	dial	-	-	conn=5 socket=5
+2518707	ask	5	-	conn=5
+2509900	closed	-	-	conn=4 closed
+2518628	handshake	-	-	conn=5 1rtt
+2510816	answered	-	-	socket=5
+2522490	first_byte	5	-	-
+2522543	last_byte	5	65544	-
+3008007	ask	6	-	conn=5
+3009480	change	-	-	silence src=127.0.0.1->127.0.0.1
+3010063	dial	-	-	conn=6 socket=6
+3015616	ask	6	-	conn=6
+3011223	answered	-	-	socket=6
+3010430	closed	-	-	conn=5 closed
+3015544	handshake	-	-	conn=6 1rtt
+3018268	first_byte	6	-	-
+3018338	last_byte	6	65544	-
+3508007	ask	7	-	conn=6
+3509276	change	-	-	silence src=127.0.0.1->127.0.0.1
+3509978	dial	-	-	conn=7 socket=7
+3514893	ask	7	-	conn=7
+3510134	closed	-	-	conn=6 closed
+3514810	handshake	-	-	conn=7 1rtt
+3511180	answered	-	-	socket=7
+3517166	first_byte	7	-	-
+3517218	last_byte	7	65544	-
+3517315	end	-	-	done twice=0 udp_rx=592044 conns=8

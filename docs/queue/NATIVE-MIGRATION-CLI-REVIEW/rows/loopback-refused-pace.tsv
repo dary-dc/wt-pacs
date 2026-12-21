@@ -1,0 +1,128 @@
+t_us	event	frame	bytes	note
+1468	dial	-	-	conn=0 src=127.0.0.1
+4931	answered	-	-	socket=0
+6979	handshake	-	-	conn=0 1rtt
+7053	ask	6	-	conn=0
+11211	first_byte	6	-	-
+11289	last_byte	6	65544	-
+57053	ask	7	-	conn=0
+60560	first_byte	7	-	-
+60704	last_byte	7	65544	-
+107053	ask	8	-	conn=0
+110945	refused	8	-	frame index 8 out of range (8)
+157053	ask	8	-	conn=0
+160106	refused	8	-	frame index 8 out of range (8)
+207053	ask	8	-	conn=0
+210968	refused	8	-	frame index 8 out of range (8)
+257053	ask	8	-	conn=0
+260389	refused	8	-	frame index 8 out of range (8)
+307053	ask	8	-	conn=0
+309925	refused	8	-	frame index 8 out of range (8)
+357053	ask	8	-	conn=0
+359898	refused	8	-	frame index 8 out of range (8)
+407053	ask	8	-	conn=0
+409967	refused	8	-	frame index 8 out of range (8)
+457053	ask	8	-	conn=0
+460423	refused	8	-	frame index 8 out of range (8)
+507053	ask	8	-	conn=0
+510644	refused	8	-	frame index 8 out of range (8)
+557053	ask	8	-	conn=0
+560885	refused	8	-	frame index 8 out of range (8)
+607053	ask	8	-	conn=0
+610084	refused	8	-	frame index 8 out of range (8)
+657053	ask	8	-	conn=0
+660246	refused	8	-	frame index 8 out of range (8)
+707053	ask	8	-	conn=0
+710823	refused	8	-	frame index 8 out of range (8)
+757053	ask	8	-	conn=0
+760550	refused	8	-	frame index 8 out of range (8)
+807053	ask	8	-	conn=0
+809651	refused	8	-	frame index 8 out of range (8)
+857053	ask	8	-	conn=0
+859993	refused	8	-	frame index 8 out of range (8)
+907053	ask	8	-	conn=0
+911190	refused	8	-	frame index 8 out of range (8)
+957053	ask	8	-	conn=0
+960494	refused	8	-	frame index 8 out of range (8)
+1007053	ask	8	-	conn=0
+1010624	refused	8	-	frame index 8 out of range (8)
+1057053	ask	8	-	conn=0
+1059641	refused	8	-	frame index 8 out of range (8)
+1107053	ask	8	-	conn=0
+1109733	refused	8	-	frame index 8 out of range (8)
+1157053	ask	8	-	conn=0
+1159801	refused	8	-	frame index 8 out of range (8)
+1207053	ask	8	-	conn=0
+1210671	refused	8	-	frame index 8 out of range (8)
+1257053	ask	8	-	conn=0
+1260515	refused	8	-	frame index 8 out of range (8)
+1307053	ask	8	-	conn=0
+1310251	refused	8	-	frame index 8 out of range (8)
+1357053	ask	8	-	conn=0
+1360284	refused	8	-	frame index 8 out of range (8)
+1407053	ask	8	-	conn=0
+1411461	refused	8	-	frame index 8 out of range (8)
+1457053	ask	8	-	conn=0
+1460293	refused	8	-	frame index 8 out of range (8)
+1507053	ask	8	-	conn=0
+1509827	refused	8	-	frame index 8 out of range (8)
+1557053	ask	8	-	conn=0
+1560180	refused	8	-	frame index 8 out of range (8)
+1607053	ask	8	-	conn=0
+1610582	refused	8	-	frame index 8 out of range (8)
+1657053	ask	8	-	conn=0
+1659797	refused	8	-	frame index 8 out of range (8)
+1707053	ask	8	-	conn=0
+1710642	refused	8	-	frame index 8 out of range (8)
+1757053	ask	8	-	conn=0
+1760886	refused	8	-	frame index 8 out of range (8)
+1807053	ask	8	-	conn=0
+1809809	refused	8	-	frame index 8 out of range (8)
+1857053	ask	8	-	conn=0
+1860556	refused	8	-	frame index 8 out of range (8)
+1907053	ask	8	-	conn=0
+1911299	refused	8	-	frame index 8 out of range (8)
+1957053	ask	8	-	conn=0
+1960707	refused	8	-	frame index 8 out of range (8)
+2007053	ask	8	-	conn=0
+2010377	refused	8	-	frame index 8 out of range (8)
+2057053	ask	8	-	conn=0
+2060656	refused	8	-	frame index 8 out of range (8)
+2107053	ask	8	-	conn=0
+2109544	refused	8	-	frame index 8 out of range (8)
+2157053	ask	8	-	conn=0
+2160694	refused	8	-	frame index 8 out of range (8)
+2207053	ask	8	-	conn=0
+2209942	refused	8	-	frame index 8 out of range (8)
+2257053	ask	8	-	conn=0
+2260340	refused	8	-	frame index 8 out of range (8)
+2307053	ask	8	-	conn=0
+2310233	refused	8	-	frame index 8 out of range (8)
+2357053	ask	8	-	conn=0
+2360339	refused	8	-	frame index 8 out of range (8)
+2407053	ask	8	-	conn=0
+2410721	refused	8	-	frame index 8 out of range (8)
+2457053	ask	8	-	conn=0
+2460060	refused	8	-	frame index 8 out of range (8)
+2507053	ask	8	-	conn=0
+2510330	refused	8	-	frame index 8 out of range (8)
+2557053	ask	8	-	conn=0
+2560656	refused	8	-	frame index 8 out of range (8)
+2607053	ask	8	-	conn=0
+2610395	refused	8	-	frame index 8 out of range (8)
+2657053	ask	8	-	conn=0
+2660834	refused	8	-	frame index 8 out of range (8)
+2707053	ask	8	-	conn=0
+2710242	refused	8	-	frame index 8 out of range (8)
+2757053	ask	8	-	conn=0
+2760718	refused	8	-	frame index 8 out of range (8)
+2807053	ask	8	-	conn=0
+2810636	refused	8	-	frame index 8 out of range (8)
+2857053	ask	8	-	conn=0
+2859688	refused	8	-	frame index 8 out of range (8)
+2907053	ask	8	-	conn=0
+2909850	refused	8	-	frame index 8 out of range (8)
+2957053	ask	8	-	conn=0
+2959874	refused	8	-	frame index 8 out of range (8)
+3007809	end	-	-	timeout twice=0 udp_rx=148661 conns=1
+Error: timed out after 3 s

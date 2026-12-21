@@ -1,0 +1,47 @@
+t_us	event	frame	bytes	note
+1177	dial	-	-	conn=0 src=127.0.0.1
+7026	handshake	-	-	conn=0 1rtt
+5381	answered	-	-	socket=0
+7089	ask	0	-	conn=0
+11509	first_byte	0	-	-
+11572	last_byte	0	65544	-
+507089	ask	1	-	conn=0
+508368	change	-	-	silence src=127.0.0.1->127.0.0.1
+508542	move	-	-	socket=1
+510263	answered	-	-	socket=1
+511009	first_byte	1	-	-
+512118	last_byte	1	65544	-
+1007089	ask	2	-	conn=0
+1007827	change	-	-	silence src=127.0.0.1->127.0.0.1
+1007985	move	-	-	socket=2
+1009537	answered	-	-	socket=2
+1010618	first_byte	2	-	-
+1011582	last_byte	2	65544	-
+1507089	ask	3	-	conn=0
+1508240	change	-	-	silence src=127.0.0.1->127.0.0.1
+1508369	move	-	-	socket=3
+1509655	answered	-	-	socket=3
+1510537	first_byte	3	-	-
+1511469	last_byte	3	65544	-
+2007089	ask	4	-	conn=0
+2010425	first_byte	4	-	-
+2010475	last_byte	4	65544	-
+2507089	ask	5	-	conn=0
+2508368	change	-	-	silence src=127.0.0.1->127.0.0.1
+2508549	move	-	-	socket=4
+2509964	answered	-	-	socket=4
+2510997	first_byte	5	-	-
+2511869	last_byte	5	65544	-
+3007089	ask	6	-	conn=0
+3007792	change	-	-	silence src=127.0.0.1->127.0.0.1
+3007964	move	-	-	socket=5
+3009177	answered	-	-	socket=5
+3011865	first_byte	6	-	-
+3012074	last_byte	6	65544	-
+3507089	ask	7	-	conn=0
+3508818	change	-	-	silence src=127.0.0.1->127.0.0.1
+3509009	move	-	-	socket=6
+3510074	answered	-	-	socket=6
+3510963	first_byte	7	-	-
+3512798	last_byte	7	65544	-
+3512908	end	-	-	done twice=0 udp_rx=558445 conns=1
