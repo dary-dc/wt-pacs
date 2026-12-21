@@ -51,6 +51,8 @@ Closes 2026-12-27 23:59 UTC.
 | APP-SHELL-PROBE-FIX-REVIEW (appended by APP-SHELL-PROBE-REVIEW, 12-21) | 12-21 16:00 | APP-SHELL-PROBE-FIX done | blind; each finding's closure checked, the new tests mutated, the build and smoke redone; findings in its status file; not merged | 12-26 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS | 12-21 13:00 | — | `claude/network-change-split-tools` from `claude/release-v0`: the lab page's rows, the phone's event log, two lab options; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-SPLIT-TOOLS-FIX (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 12-21: blocker B1; M1, m1–m5) | 12-21 15:45 | — | `claude/network-change-split-tools` (PR 583), pulled first: the findings closed, each tested and mutated; its status file; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 12-21) | 12-21 15:45 | NETWORK-CHANGE-SPLIT-TOOLS-FIX done | blind; each finding's closure checked, the new tests mutated, the viewer untouched; findings in its status file; not merged | 12-26 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
@@ -365,6 +367,24 @@ timed claim; a product default changed. `docs/lines/transport.md` on the branch 
 
 Blind: code read whole, mutants of its own, the gate; that each option is off unless asked and the viewer untouched; that the rows'
 times share one clock with the phone's log or the offset is measured. Findings in its status file; not merged.
+
+### NETWORK-CHANGE-SPLIT-TOOLS-FIX (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close the findings in `docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-REVIEW.md` §Findings on
+`claude/network-change-split-tools`, pulled first; the viewer's paths stay unchanged with neither key. Simplest first: B1, under
+`networkChange: "redial"` a change dials even when nothing is owed and the new session is adopted idle (the probe
+`docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-REVIEW/idle-redial-probe.mjs` then shows two dials), and a test of the idle case; M1, a test
+that `online` runs the options and `offline` does not; m1, `phone_net_test.py` checks the commands' arguments (`-v epoch`, `-T`,
+`-timestamp`); m2, a row at the downloader's own `close()` in `observe.js`; m3, `page.js` refuses an unknown `change=` or `follow=`
+by name; m4, a missing or hung `adb` leaves a row and stops nothing; m5, the two pointers name the branch the document is on, or
+go once it merges. *Rules out:* a product default changed; a timed claim. *Checked by:* each new test fails on its mutant; the
+review's surviving mutants (`NETWORK-CHANGE-SPLIT-TOOLS-REVIEW/mutants.txt`) killed; one headless round per option re-run; the
+comment budget; README and `docs/lines/transport.md` updated; PR 583 updated.
+
+### NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the review's status file, the new tests mutated with mutants of its own, the
+viewer untouched with neither key, the gate. Findings in its status file; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
