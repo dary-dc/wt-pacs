@@ -23,12 +23,12 @@ const gets = [];
 const urls = new WeakMap();
 
 /** Each GET carries the round's tag and its number, so the reader finds its line in nginx's access log. */
-function ask(path, from, meta) {
+function ask(path, from, last, meta) {
   const row = { g: gets.length, path, from, ...meta, startedAt: at() };
   urls.set(row, `${base}${path}?tag=${TAG}&g=${row.g}`);
   gets.push(row);
   return Object.defineProperty(row, "response", {
-    value: fetch(urls.get(row), { headers: { Range: `bytes=${from}-` }, cache: "no-store" }),
+    value: fetch(urls.get(row), { headers: { Range: `bytes=${from}-${last ?? ""}` }, cache: "no-store" }),
   });
 }
 
@@ -49,7 +49,7 @@ async function sha256(bytes) {
   return [...d].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-const manifestRow = ask("manifest.json", 0, { kind: "alt-svc" });
+const manifestRow = ask("manifest.json", 0, null, { kind: "alt-svc" });
 const manifest = await (await manifestRow.response).json();
 settled(manifestRow, { ok: true });
 for (let w = 0; w < WARM; w++) await fetchRange(io, "f/000", manifest.frames[0].length, { kind: "warm", i: 0 }, GIVE_UP_MS);

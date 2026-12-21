@@ -12,8 +12,9 @@ const check = (ok, what) => {
 
 const FILE = Uint8Array.from({ length: 10_000 }, (_, k) => (k * 7) % 251);
 
-/** A server answering `bytes=<from>-` with 206 in 1 000 B chunks; `plan[n]` breaks the n-th GET: `reject` before any
- *  response, `error@B` erroring the body after B bytes, `status` answering 200 whole. */
+/** A server answering `bytes=<from>-<last>` with 206 in 1 000 B chunks; `plan[n]` breaks the n-th GET: `reject` before any
+ *  response, `error@B` erroring the body after B bytes, `short@B` ending it cleanly after B bytes, `status` answering 200
+ *  whole, `to-end` answering to the file's end whatever `last` was asked. */
 function fakeIo(plan = {}) {
   let t = 0;
   const rows = [];
@@ -21,26 +22,28 @@ function fakeIo(plan = {}) {
     now: () => t,
     sleep: async (ms) => { t += ms; },
     settled: (row, outcome) => Object.assign(row, outcome),
-    fetch: (path, from, meta) => {
+    fetch: (path, from, last, meta) => {
       const n = rows.length;
-      const row = { path, from, ...meta };
+      const row = { path, from, last, ...meta };
       rows.push(row);
       const how = plan[n] ?? "";
       if (how === "reject") return Object.assign(row, { response: Promise.reject(new TypeError("Failed to fetch")) });
       const cut = how.startsWith("error@") ? Number(how.slice(6)) : Infinity;
+      const short = how.startsWith("short@") ? Number(how.slice(6)) : Infinity;
       const status = how === "status" ? 200 : 206;
       const start = status === 200 ? 0 : from;
+      const end = status === 200 || how === "to-end" ? FILE.length : Math.min(last + 1, FILE.length);
       let at = start;
       const body = new ReadableStream({
         pull(c) {
           t += 10;
           if (at - start >= cut) return c.error(new TypeError("network error"));
-          if (at >= FILE.length) return c.close();
-          c.enqueue(FILE.slice(at, at + 1000));
-          at += 1000;
+          if (at >= end || at - start >= short) return c.close();
+          c.enqueue(FILE.slice(at, Math.min(at + 1000, end)));
+          at = Math.min(at + 1000, end);
         },
       });
-      const headers = new Headers(status === 206 ? { "Content-Range": `bytes ${from}-${FILE.length - 1}/${FILE.length}` } : {});
+      const headers = new Headers(status === 206 ? { "Content-Range": `bytes ${from}-${end - 1}/${FILE.length}` } : {});
       return Object.assign(row, { response: Promise.resolve(new Response(body, { status, headers })) });
     },
   };
@@ -93,6 +96,33 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   await fetchRange(io, "all", FILE.length, {}, 5_000).catch((e) => { error = e; });
   check(error instanceof TypeError, "give up: rejects");
   check(rows.length >= 5 && rows.length <= 7, `give up: about giveUpMs / RETRY_MS GETs (${rows.length})`);
+}
+
+/** A read shorter than the file asks only its bytes, ends at its length, and takes them whole: a fill of fewer frames than
+ *  the series. */
+{
+  const { io, rows } = fakeIo({ 0: "error@3000" });
+  const body = await fetchRange(io, "all", 6_500, { kind: "fill" }, 600_000);
+  check(same(body, FILE.slice(0, 6_500)), "shorter read: the body");
+  check(rows.length === 2 && rows.every((r) => r.last === 6_499) && rows[1].from === 3000 && rows[1].ok,
+    `shorter read: asked to its last byte, once again after the error (${JSON.stringify(rows.map((r) => [r.from, r.last, r.ok]))})`);
+}
+
+/** An answer running past the asked last byte is refused before any byte is kept, not written past the buffer. */
+{
+  const { io, rows } = fakeIo({ 0: "to-end" });
+  const body = await fetchRange(io, "all", 6_500, {}, 600_000);
+  check(same(body, FILE.slice(0, 6_500)), "past the last byte: the body from the next GET");
+  check(rows.length === 2 && rows[0].ok === false && /Content-Range bytes 0-9999/.test(rows[0].error) && rows[1].ok,
+    `past the last byte: refused by its Content-Range (${rows[0].error})`);
+}
+
+/** A body that ends cleanly short of the length is an error, asked again from the first byte not read. */
+{
+  const { io, rows } = fakeIo({ 0: "short@2000" });
+  const body = await fetchRange(io, "all", FILE.length, {}, 600_000);
+  check(same(body, FILE), "short body: the body whole");
+  check(rows.length === 2 && /body ended at 2000/.test(rows[0].error) && rows[1].from === 2000, "short body: refused, asked again from 2000");
 }
 
 if (failed) {
