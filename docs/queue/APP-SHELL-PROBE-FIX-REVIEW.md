@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 16:31 UTC
-heartbeat: 2026-12-21 16:36 UTC
+heartbeat: 2026-12-21 16:45 UTC
 by: Ydtqdtaw
-outputs: (none yet)
+outputs: findings in docs/queue/APP-SHELL-PROBE-FIX-REVIEW.md (claude/work-ledger 9f5ab12a4); PR 584 reviewed at 1b7707083, not merged; APP-SHELL-PROBE-FIX-2 appended (182aded1e)
 
 ## Plan
 
@@ -77,3 +77,18 @@ Not merged.
 2026-12-21 16:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind re-review of PR 584 (`claude/app-shell-probe` 1b7707083): every finding of APP-SHELL-PROBE-REVIEW closed but one part of B1; one new blocker, two minor, one nit (§Findings above). Not merged.
+Reproduced (measured, 2026-12-21, this cloud container: 4 cores, JDK 21, Gradle 8.14.3, SDK 36/35.0.0, the README's mirror script): both APKs build, 6 unit tests pass, merged manifests as the README says; desktop smoke exit 0 in HeadlessChrome 158 (function only: Python echo and page-side stand-ins, no Kotlin but EchoServer exercised, rates not a measurement). Nothing on a phone.
+Mutants of this review's own: 7 on the echo server, 6 on the page and serve.py, all killed (two only incidentally, m2).
+B1: the cleartext-default build targets API 36; the theory's W2 asks for an app targeting the current level (37, offered by sdkmanager) and expects the loopback socket to open on Android 17+, where a source does not say whether the phone's version or the app's target enables it. A target-37 build compiles here (measured).
+m1: the third feature the theory asks each row to record does not exist in androidx.webkit 1.18.0; README should say so. m2: the smoke's stand-ins accept what the app ignores. n1: README §Run could name each load's check.
+APP-SHELL-PROBE-FIX-2 and its review appended (the review fix loop's second round); the fix row updates `docs/lines/native.md`.
+
+In plain words: the fix did what was asked. The app now has the empty-allowlist load, the build without the cleartext
+permission, the streamed response and the reply-proxy echo, it survives an interrupted run, and my own deliberate breakages
+of its echo, page and test server were all caught. One thing still stands between it and the owner's phone run: the build
+meant to test the loopback socket without the cleartext permission is built for last year's Android level, while the
+prediction it tests is about apps built for the current one. On an Android 17 phone a refusal could then be the build's
+fault rather than a wrong prediction. Raising the build's target to 37 is a one-line change and builds here; the next fix
+row makes it, with two README notes and a stricter smoke stand-in.
