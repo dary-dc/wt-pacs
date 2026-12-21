@@ -190,8 +190,8 @@ waits on an acknowledgement. Where the phone lands is the protocol's decision (�
 before a row measures it.
 
 **Per kept switch** (network-change §3's *measure* and *derive* rows; the waiting reader as there: an ask `a` after
-the switch, at the reading pace). `S_eff` is `S` for a socket that follows the default network (C0), `S_b` for one bound
-to a network the client chose (D, E).
+the switch, at the reading pace). C0 follows the default network, so it waits all of `S`; D and E bind to a network they
+chose, so they wait `S_b`.
 
 | switch | C0 | D1 | E-os | E-err |
 | --- | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ round counts.
   schedule, so its rows are comparable. `mobile_data_always_on` read and recorded; primary block with it 1, a second
   block with it 0 (where `S_b = S`).
 * **Rounds and order**: 12 rounds per block; each round runs C0, D1, E-os, E-err once, in a fresh seeded permutation, one
-  arm per Wi-Fi off/on cycle; no arm runs twice in a row across rounds' boundaries more than the permutation gives.
+  arm per Wi-Fi off/on cycle.
 * **Rows**: the client's, per event on its monotonic clock (the brief of the switch client: the signal seen, the move or
   dial started, the first packet answered on the new path, each frame's first and last byte, bytes received twice);
   the rtnetlink events with their kernel order; `adb logcat -b events` connectivity lines; the server's path rows. Waits
@@ -279,13 +279,13 @@ round counts.
   frame asked before and landed after the move); per round, the paired differences D1 − E-os, D1 − C0, E-os − E-err.
 * **The decision rule, fixed now.** On Wi-Fi lost, block 1: *migration is worth building into a native client* if the
   median of D1 − E-os exceeds both 0.15 s and the median mobile `R`, and it is positive in at least 9 of 12 rounds;
-  otherwise *a native reconnect suffices*. On Wi-Fi appears: *make-before-break reconnect is preferred* if the median of
-  E-os − D1 is ≥ 0 in at least 9 of 12 rounds. *Binding to mobile early pays* if block 1's median D1 is below block 2's by
+  otherwise *a native reconnect suffices*. On Wi-Fi appears: *make-before-break reconnect is preferred* if E-os − D1 is
+  ≥ 0 in at least 9 of 12 rounds. *Binding to mobile early pays* if block 1's median D1 is below block 2's by
   more than 0.5 s.
 * **What refutes §4**: on Wi-Fi lost, a median D1 − E-os outside `[−R − 0.1 s, R + 0.1 s]` (a larger saving would mean something
   other than the move, the signal or the probe timer, differs); a D1 wait above `S + D_os + 3R + X(F)` in more than 2 of
-  12 rounds; on Wi-Fi appears, E-os below D1 in more than 3 of 12 rounds; C0 surviving on the phone while I7's
-  prediction is that it does (consistency), or dying in any round once it survived in I7 (instability, reported).
+  12 rounds; on Wi-Fi appears, E-os below D1 in more than 3 of 12 rounds. C0 dying in a timed round after surviving I7 refutes
+  I7's theory, not §4, and is reported.
 * **Where the phone saturates**: not at one ask per 937 ms (*theory*); the run records the CLI's CPU time per second and
   claims nothing from a second above 50 % of one core.
 

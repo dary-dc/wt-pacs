@@ -32,6 +32,12 @@ only where it beats the browser on a measurement.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 
+* **Reconnect against migrate, theory and protocol** (2026-12-21, `claude/native-migration-theory`, draft PR into
+  `claude/release-v0`, unreviewed): [`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
+  the OS signals, quinn's rebind at the lab's pin, what a command-line client over `adb` can reproduce, the predicted
+  waits per arm and switch, and the pre-registered emulated and phone runs. Owed: its blind review; the switch client
+  (`lab/switch-client/`, built beside it) run by that protocol, interventions first.
+
 ## PRs
 
 | PR | what | state |
