@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:55 UTC
-heartbeat: 2026-12-21 16:55 UTC
+heartbeat: 2026-12-21 16:57 UTC
 by: 4skYhnb4
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked by: each finding names the line it is about and the source or rule it re
 
 ## Resume
 
+2026-12-21 16:57 UTC: read PR 587 at 86ee4cb6d and the evidence at the commits it names; next: findings into this file, FIX rows, line doc
 2026-12-21 16:55 UTC: claimed. Next: the brief.
 
 ## Result
