@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:43 UTC
-heartbeat: 2026-12-21 14:48 UTC
+heartbeat: 2026-12-21 14:50 UTC
 by: hkyxuNJF
-outputs: (none yet)
+outputs: findings in docs/queue/APP-SHELL-PROBE-THEORY-REVIEW.md (claude/work-ledger 916efb28a); fix rows 49c4f4d10; PR 581 reviewed, not merged
 
 ## Plan
 
@@ -77,3 +77,13 @@ observable on the phone. The iOS checks fall short only at i1 (B1).
 2026-12-21 14:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of PR 581's §9 (`e511e36e9`); findings in §Findings; nothing merged or pushed to PR 581.
+Limits: documents and engine source only, nothing run. Pages re-fetched 2026-12-21; source at Chromium 152/153/158/159 tags, WebKit `WebKit-7625.2.8.18.3` and the client at `5e7b8c6dd`. "Derived" holds at those tags only; the WebKit tag's date was not re-checked.
+Quotes: all verbatim. Source lines: all as cited, except where B1, m1 and m3 qualify them.
+B1 (blocker): in WKWebView, a page on the app's own scheme reads `crossOriginIsolated` true from its headers alone. The process that carries `SharedArrayBuffer` is started only from the network process, which a scheme-handler load never reaches (derived, files read). Check i1 cannot refute this as written.
+M1: threaded WASM decoders (dav1d simd-mt, the code-block helpers) need isolation too; the shipped builds are single-threaded.
+m1-m4, n1-n2: the allowlist feature sits behind a flag that is on by default; I1's step is in source; I4's reason is relabelled theory; M1 needs `WEB_MESSAGE_ARRAY_BUFFER`.
+Appended APP-SHELL-PROBE-THEORY-FIX and its review; MIGRATING-CLIENT-DESIGN now waits on the fix review. The fix row writes the line-doc entry on PR 581's branch.
+In plain words: the Android reading holds, with small corrections. On iPhone, an app-served page will probably look isolated without getting the shared memory. The viewer does not need that memory today, so the product still runs. The iPhone check must test the memory itself, not the flag.
+Owner's decision: none.
