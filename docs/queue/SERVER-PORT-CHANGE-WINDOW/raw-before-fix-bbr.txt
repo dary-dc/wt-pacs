@@ -1,0 +1,25 @@
+# 2026-12-21 ~17:35 UTC before the fix, the default bbr (the test's first form, before it set cubic): bbr's window moves with its state, so 3 of the runs could not show a reset ("never grew"); dual-stack emulated, loopback
+dual-stack false: initial rtt 1.828815ms min_rtt 1.828815ms cwnd 241200
+  before rtt 1.029475ms min_rtt 184.284µs cwnd 6321367
+  after rtt 862.817µs min_rtt 177.31µs cwnd 6323767
+dual-stack true: initial rtt 1.725825ms min_rtt 1.725825ms cwnd 241200
+  before rtt 1.58459ms min_rtt 174.695µs cwnd 34826
+  after rtt 950.411µs min_rtt 574.42µs cwnd 244325
+dual-stack true: the transfer never grew the window
+
+dual-stack false: initial rtt 2.294843ms min_rtt 2.294843ms cwnd 241200
+  before rtt 1.08242ms min_rtt 179.062µs cwnd 467563
+  after rtt 1.028713ms min_rtt 179.062µs cwnd 6507781
+dual-stack true: initial rtt 2.372622ms min_rtt 2.372622ms cwnd 241200
+  before rtt 1.636927ms min_rtt 169.121µs cwnd 135318
+  after rtt 921.738µs min_rtt 455.867µs cwnd 244325
+dual-stack true: the transfer never grew the window
+
+dual-stack false: initial rtt 2.170658ms min_rtt 2.170658ms cwnd 241200
+  before rtt 942.211µs min_rtt 189.233µs cwnd 294545
+  after rtt 795.015µs min_rtt 189.233µs cwnd 6566957
+dual-stack true: initial rtt 2.160781ms min_rtt 2.160781ms cwnd 241200
+  before rtt 678.561µs min_rtt 0ns cwnd 240000
+  after rtt 588.166µs min_rtt 283.039µs cwnd 245461
+dual-stack true: the transfer never grew the window
+
