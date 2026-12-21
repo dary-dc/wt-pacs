@@ -4,6 +4,18 @@ heartbeat: 2026-12-21 15:03 UTC
 by: WpjFzU2C
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a new section of `docs/transport/evidence/migration-mechanics.md` on `claude/migration-mechanics`, theory only.
+1. Pull `claude/migration-mechanics`; read the file and PR 579 so nothing is repeated (point to its §s instead).
+2. Fetch RFC 9000 §9, §13.3 and RFC 9002 §5, §6, §9.4 (and §6.2 PTO) verbatim, dated.
+3. Read quinn-proto at the version `Cargo.lock` pins: migration handling (`migrate`, path reset of congestion and RTT), loss detection and PTO, stream retransmit.
+4. Derive (a) the time to declare old-path packets lost on the new path: formula in RTT, PTO; band from the 2026-12-10 phone rows (labelled derived).
+5. (b) within-stream: in-order reassembly by offset, no duplicates (RFC 9000 §2.2, quinn's assembler); across streams: no order (quote).
+6. (c) read `client/transport/downloader.js`, `consumer.js` and the server's sending code at a named commit for order assumptions.
+7. (d) reconnect: lost data re-requested; what the client does.
+Options simplest first: a section only, no new file. Rules out: any measured claim. Checked by: quotes with dates, code by tag and file.
+
 ## Resume
 
 2026-12-21 15:03 UTC: claimed. Next: the brief.
