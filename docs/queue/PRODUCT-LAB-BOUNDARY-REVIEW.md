@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 22:50 UTC
 heartbeat: 2026-12-21 22:55 UTC
 by: vxEtBbDj
-outputs: (none yet)
+outputs: findings on claude/work-ledger docs/queue/PRODUCT-LAB-BOUNDARY-REVIEW/; reviewed PR 598 e4c90544a, not merged
 
 ## Plan
 Brief: the row line ("blind; its own sweep first, then each row re-read in the code; not merged") and §The seven reviews.
@@ -25,3 +25,13 @@ Note: the claim printed nothing of the work; its status file's Result was read a
 2026-12-21 22:50 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker; not merged (the row's line). PR 598 (`claude/product-lab-boundary` e4c90544a) read blind: own sweep first (`docs/queue/PRODUCT-LAB-BOUNDARY-REVIEW/sweep.md`), then each of B1-B16 re-read in the code. Findings: `docs/queue/PRODUCT-LAB-BOUNDARY-REVIEW/findings.md`.
+Redone, measured: check_lab_absent.sh OK; check_telemetry_absent.sh OK; `strings` finds the three names B5/B6 state; the dev-feature server builds; B15's broken imports fail as stated; B6's patch is in every build; B13's import confirmed.
+Second search: re-found every row but B10 and B13 (B13's path is built as "lab" / "host", never written `lab/`).
+M1: B1's evidence names the wrong commit. The release side of today's clash is `d8c177f07` (12-09, a lab-host change to the sampler and server.rs), not V0-SIMPLIFY-SERVER `a7a6e2d02`, which does not touch the crate. Both sides were lab instruments.
+M2: the proposed gate grep for `lab/` paths would pass on B13's import, so it cannot hold that crossing as written.
+m1: with the full history (8 848 commits, not 1 156), B7's cost happened once (`2a36c526e`, a closed arm's patch re-ported in a product change) and B6's patch rode a security upgrade (`3828400d4`). m2: B7's patch count. m3: two quotes not verbatim. m4: the server's banner, read by lab tools, has no row. n1-n3: small counts.
+Fixtures: none; one tree, text search and the existing checks. No line doc edited: the line doc sits on the reviewed branch, which is not this session's to push.
+In plain words: the inventory is sound and its proposals stand. Fix two things before the owner reads it. The clash it cites came from a lab measurement change, not a product rewrite. And the gate search it proposes would miss the deploy agent's import, because that import builds the path without ever writing "lab/".
+Owner decision: none new; correct M1 and M2 (a few sentences in §Product and lab) before reading B1 and the gate check.
