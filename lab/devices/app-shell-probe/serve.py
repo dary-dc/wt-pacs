@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Serves page/ at /coop/ (the client's isolation headers) and /dip/ (those plus Document-Isolation-Policy).
+"""Serves page/ at /coop/ (the client's isolation headers) and /dip/ (those plus Document-Isolation-Policy),
+and at /stream/ a body written in chunks with pauses, as the app's does.
 
 With --echo-port, also a loopback WebSocket echo for the desktop smoke test, where no app runs one.
 """
@@ -11,6 +12,7 @@ import socketserver
 import ssl
 import struct
 import threading
+import time
 from functools import partial
 from pathlib import Path
 
@@ -21,16 +23,30 @@ CLIENT_HEADERS = {
     "Cross-Origin-Resource-Policy": "same-origin",
 }
 DIP_HEADER = {"Document-Isolation-Policy": "isolate-and-require-corp"}
+STREAM_CHUNK_BYTES, STREAM_CHUNKS, STREAM_PAUSE_S = 64 << 10, 16, 0.1
 
 
 class Page(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         prefix, _, rest = self.path.lstrip("/").partition("/")
+        if prefix == "stream":
+            return self.stream()
         if prefix not in ("coop", "dip"):
             return self.send_error(404)
         self.headers_extra = CLIENT_HEADERS | (DIP_HEADER if prefix == "dip" else {})
         self.path = "/" + rest
         super().do_GET()
+
+    def stream(self):
+        self.headers_extra = CLIENT_HEADERS
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.end_headers()
+        for i in range(STREAM_CHUNKS):
+            if i:
+                time.sleep(STREAM_PAUSE_S)
+            self.wfile.write(bytes([i]) * STREAM_CHUNK_BYTES)
+            self.wfile.flush()
 
     def end_headers(self):
         for name, value in getattr(self, "headers_extra", {}).items():

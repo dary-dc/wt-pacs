@@ -2,12 +2,12 @@ const SIZES = [64 << 10, 256 << 10, 1 << 20, 4 << 20];
 const ROUND_TRIPS = 9;
 const BURST_BYTES = 32 << 20;
 const TIMEOUT_MS = 20_000;
+const PORT_WAIT_MS = 3000;
 
 const app = globalThis.probeApp ? JSON.parse(globalThis.probeApp.facts()) : null;
 const echoUrl = app ? `ws://127.0.0.1:${app.echoPort}/` : new URLSearchParams(location.search).get("ws");
 const echoPort = new Promise((resolve) => {
   addEventListener("message", (e) => e.data === "echo-port" && resolve(e.ports[0]));
-  setTimeout(() => resolve(null), app ? 3000 : 0);
 });
 
 function within(promise, what) {
@@ -104,10 +104,28 @@ async function webSocketCarrier(url) {
   return { send: (bytes) => socket.send(bytes), next: echoes.next, close: () => socket.close() };
 }
 
+/** `bytes` must span its whole buffer: the buffer is posted, one structured clone, as the app reads ArrayBuffers only. */
 function messagePortCarrier(port) {
   const echoes = queue();
   port.onmessage = (e) => echoes.push(new Uint8Array(e.data));
-  return { send: (bytes) => port.postMessage(bytes.buffer.slice(0)), next: echoes.next, close: () => port.close() };
+  return { send: (bytes) => port.postMessage(bytes.buffer), next: echoes.next, close: () => port.close() };
+}
+
+function replyProxyCarrier(listener) {
+  const echoes = queue();
+  listener.onmessage = (e) => echoes.push(new Uint8Array(e.data));
+  return { send: (bytes) => listener.postMessage(bytes.buffer), next: echoes.next, close: () => { listener.onmessage = null; } };
+}
+
+/** When each chunk of a streamed body reaches the page's reader, against the body's end, in ms from the request. */
+async function streamTiming() {
+  const t0 = performance.now();
+  const reader = (await fetch("/stream/", { cache: "no-store" })).body.getReader();
+  const chunks = [];
+  for (let r = await reader.read(); !r.done; r = await reader.read()) {
+    chunks.push({ atMs: performance.now() - t0, bytes: r.value.length });
+  }
+  return { chunks, endMs: performance.now() - t0, bytes: chunks.reduce((n, c) => n + c.bytes, 0) };
 }
 
 async function run(open) {
@@ -123,9 +141,14 @@ async function main() {
     probe: "app-shell-probe", at: new Date().toISOString(), userAgent: navigator.userAgent,
     location: location.href, app, capabilities: await capabilities(),
   };
+  row.stream = await attempt(() => within(streamTiming(), "stream"));
   row.webSocket = echoUrl ? await attempt(() => run(() => webSocketCarrier(echoUrl))) : "no echo URL";
-  const port = await echoPort;
-  row.messagePort = port ? await attempt(() => run(() => messagePortCarrier(port))) : "not offered";
+  const port = app?.messagePortSupported === false ? null
+    : await Promise.race([echoPort, new Promise((resolve) => setTimeout(resolve, app ? PORT_WAIT_MS : 0, null))]);
+  row.messagePort = port ? await attempt(() => run(() => messagePortCarrier(port)))
+    : app?.messagePortSupported === false ? "not supported" : "not offered";
+  row.replyProxy = globalThis.probeEcho ? await attempt(() => run(() => replyProxyCarrier(globalThis.probeEcho)))
+    : app?.replyProxySupported === false ? "not supported" : "not offered";
   return row;
 }
 

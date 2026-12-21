@@ -20,7 +20,7 @@ class EchoServerTest {
     @Test
     fun maskedBinaryMessagesComeBackExact() {
         EchoServer().use { server ->
-            Socket("127.0.0.1", server.port).use { socket ->
+            connect(server).use { socket ->
                 val input = DataInputStream(socket.getInputStream().buffered())
                 val output = DataOutputStream(socket.getOutputStream().buffered())
                 handshake(input, output)
@@ -37,7 +37,7 @@ class EchoServerTest {
     @Test
     fun fragmentedMessageComesBackWhole() {
         EchoServer().use { server ->
-            Socket("127.0.0.1", server.port).use { socket ->
+            connect(server).use { socket ->
                 val input = DataInputStream(socket.getInputStream().buffered())
                 val output = DataOutputStream(socket.getOutputStream().buffered())
                 handshake(input, output)
@@ -54,7 +54,7 @@ class EchoServerTest {
     @Test
     fun pingIsAnsweredWithItsPayload() {
         EchoServer().use { server ->
-            Socket("127.0.0.1", server.port).use { socket ->
+            connect(server).use { socket ->
                 val input = DataInputStream(socket.getInputStream().buffered())
                 val output = DataOutputStream(socket.getOutputStream().buffered())
                 handshake(input, output)
@@ -70,7 +70,7 @@ class EchoServerTest {
     @Test
     fun closeIsAnsweredThenTheConnectionEnds() {
         EchoServer().use { server ->
-            Socket("127.0.0.1", server.port).use { socket ->
+            connect(server).use { socket ->
                 val input = DataInputStream(socket.getInputStream().buffered())
                 val output = DataOutputStream(socket.getOutputStream().buffered())
                 handshake(input, output)
@@ -90,7 +90,7 @@ class EchoServerTest {
         Thread.setDefaultUncaughtExceptionHandler { _, e -> synchronized(uncaught) { uncaught += e } }
         try {
             EchoServer().use { server ->
-                val gone = Socket("127.0.0.1", server.port)
+                val gone = connect(server)
                 val goneThread = gone.localPort
                 gone.use { socket ->
                     val output = DataOutputStream(socket.getOutputStream().buffered())
@@ -99,7 +99,7 @@ class EchoServerTest {
                     output.flush()
                 }
                 Thread.getAllStackTraces().keys.firstOrNull { it.name == "echo-$goneThread" }?.join(5_000)
-                Socket("127.0.0.1", server.port).use { socket ->
+                connect(server).use { socket ->
                     val input = DataInputStream(socket.getInputStream().buffered())
                     val output = DataOutputStream(socket.getOutputStream().buffered())
                     handshake(input, output)
@@ -112,6 +112,8 @@ class EchoServerTest {
         }
         assertEquals(emptyList<Throwable>(), uncaught)
     }
+
+    private fun connect(server: EchoServer) = Socket("127.0.0.1", server.port).apply { soTimeout = 5_000 }
 
     private fun handshake(input: DataInputStream, output: DataOutputStream) {
         output.write("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n".toByteArray())
