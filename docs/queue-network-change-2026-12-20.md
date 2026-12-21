@@ -79,6 +79,12 @@ Closes 2026-12-27 23:59 UTC.
 | PHONE-SPLIT-DRIVER-REVIEW | 12-21 17:40 | PHONE-SPLIT-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
 | PHONE-VIEWER-DRIVER (added 12-21 18:30, from the phone session) | 12-21 18:30 | — | `claude/phone-viewer-driver` from `claude/release-v0`: a phone driver that times the deployed viewer on its host's own origin; its status file; draft PR | 12-23 20:00 |
 | PHONE-VIEWER-DRIVER-REVIEW | 12-21 18:30 | PHONE-VIEWER-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
+| MIGRATION-DOCS-INTO-RELEASE (added 12-21 19:00, the owner: no study on an old base) | 12-21 19:00 | — | `claude/release-v0`: the reviewed evidence branches of this queue merged in, then deleted once merged; its status file | 12-23 12:00 |
+| MIGRATION-DOCS-INTO-RELEASE-REVIEW | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE done | blind; every merge read, both sides kept in each docs conflict, the gate on the merged tree | 12-24 12:00 |
+| IN-FLIGHT-ON-RELEASE (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/in-flight-on-release` from `claude/release-v0`: `migration-mechanics.md` §5 redone against the release's code; its status file; draft PR | 12-24 12:00 |
+| IN-FLIGHT-ON-RELEASE-REVIEW | 12-21 19:00 | IN-FLIGHT-ON-RELEASE done | a merging review into `claude/release-v0`; every code claim re-read at the release's commit | 12-25 12:00 |
+| OLD-BASE-AUDIT (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/old-base-audit` from `claude/release-v0`: every claim of this queue's studies read from code at an old base, checked against the release, corrected in place; the stale stream-shape lines corrected; its status file; draft PR | 12-24 20:00 |
+| OLD-BASE-AUDIT-REVIEW | 12-21 19:00 | OLD-BASE-AUDIT done | a merging review into `claude/release-v0`; each correction re-read against the release's code | 12-25 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -642,6 +648,52 @@ tests mutated; the gate. *Rules out:* any server or deploy change; running on th
 
 Blind: code read whole, the dry run redone, mutants of its own; that the driver needs no server change and sends no report.
 Findings; not merged.
+
+### MIGRATION-DOCS-INTO-RELEASE (added 2026-12-21, the owner's word)
+
+*Plan.* Decided: the studies of this queue were written on branches from `claude/migration-official`, 846 commits behind
+`claude/release-v0`, so they read old code. Every study's document goes into the release, where all work starts (the owner,
+2026-12-11: everything discussed lands in `claude/release-v0`). Merge into `claude/release-v0`, `--no-ff`, one at a time, each only if
+its last review is done with no blocker: `claude/migration-official`, `claude/migration-by-platform` (PR 577),
+`claude/network-change-theory` (PR 576), `claude/migration-mechanics` (PR 579), `claude/app-shell-options` (PR 575),
+`claude/app-shell-probe-theory` (PR 581), `claude/native-migration-theory` (PR 582); `claude/migrating-client-design` (PR 587) only once
+MIGRATING-CLIENT-DESIGN-REVIEW is done. A conflict in a document keeps both sides and is resolved by the newer text where they say
+the same thing; a conflict in code is a blocker (these branches should carry documents and lab files only: list any code file one
+touches). Merges into the release use the API route this repository documents for PRs; nothing into `main`. Once a branch is merged
+and its PR closed by the merge, the branch is deleted (merged branches may be removed without asking). *Checked by:* the gate on the
+merged tree, green in CI; `scripts/check_links.py` no worse than before. *Rules out:* editing any study's content.
+
+### MIGRATION-DOCS-INTO-RELEASE-REVIEW (added 2026-12-21)
+
+Blind: each merge commit read whole; no code file changed; both sides kept in each conflict; CI green on the release's tip.
+
+### IN-FLIGHT-ON-RELEASE (added 2026-12-21)
+
+*Plan.* Decided: MIGRATION-IN-FLIGHT read client and server code at `ea5173268` and found "Default `shared`: one stream". The release
+ships one stream per frame, asks ranked above the fill, and no shared stream (`docs/adr/stream-shape.md`, superseded 2026-12-02,
+adopted 2026-12-11). Redo §5 of `docs/transport/evidence/migration-mechanics.md` against `claude/release-v0`'s code and quinn version:
+(a) and (b) re-checked; (c) rewritten for ranked per-frame streams: which frames can complete out of order after a move, how the
+client's keying by index and its `landed` set handle it, whether the ranking (asks first) changes what the reader sees first after a
+move; (d) the reconnect case on the release's code. The old text is corrected in place with a dated note (CLAUDE.md §Docs: a retracted
+claim is corrected, not dropped). *Checked by:* every code claim by file and line at the release's commit. *Rules out:* a measured claim.
+
+### IN-FLIGHT-ON-RELEASE-REVIEW (added 2026-12-21)
+
+A merging review: every code claim re-read at the release's commit; merges into `claude/release-v0` with no blocker.
+
+### OLD-BASE-AUDIT (added 2026-12-21)
+
+*Plan.* Decided: list every claim in this queue's studies (`connection-migration.md`, `network-change.md`, `migration-mechanics.md`,
+`app-shell-options.md`, `native-migration.md`, `migrating-client.md`) that rests on this repository's code or its pinned dependencies,
+with the commit it was read at; re-read each at the release's tip; correct in place, dated, each one that differs, and say in the
+status file which conclusions move. Also correct the stale stream-shape lines: `docs/transport/design.md`'s Decided row ("One shared
+media stream (`shared`); `per-frame` a flag") and `docs/transport/transport-conclusions.md`'s summary row, to what
+`docs/adr/stream-shape.md` records, and search `docs/` for any other present-tense claim of a shared stream. *Checked by:* each claim
+listed with old commit, new reading and verdict; `scripts/check_links.py`. *Rules out:* new findings beyond the corrections.
+
+### OLD-BASE-AUDIT-REVIEW (added 2026-12-21)
+
+A merging review: each correction re-read against the release's code; nothing else changed; merges into `claude/release-v0`.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
