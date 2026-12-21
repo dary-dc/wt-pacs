@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 18:30 UTC
 heartbeat: 2026-12-21 18:32 UTC
 by: Xj4tQfb4
-outputs: (none yet)
+outputs: findings in docs/queue/MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX-REVIEW.md (46899c367); claude/migrating-client-design d8c27147e (docs/lines/native.md), PR 587 not merged
 
 ## Plan
 
@@ -75,3 +75,9 @@ run. `scripts/gate.sh` not run: documents only, nothing changed in §5.
 2026-12-21 18:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of the head-to-head protocol's fixes (`docs/native/evidence/migrating-client.md` §5, PR 587 at `572f2afac`). Every finding of the review (B1, B2, M1, m1-m4, n1-n2) is closed at its line; no blocker, so no fix row. Findings in this file's §Findings; `docs/lines/native.md` updated (`d8c27147e`); nothing run, nothing merged.
+Owed before any run: M1, H7's polled fallback adds the poll period to a measured wait that already holds it, so Q could lose a cell by construction; m1, §5.7 and the refuters should say Q's waits include H7's lag and how Q at setting 1 pairs with D-today; m2, the held response's rate unfixed (it shares the frames' connection) and absent from H4. Nits n1-n2.
+Held as written: interleaving, waits only, saturation thresholds, dry runs, H2-H6, tie order, scope.
+
+For the owner, in plain words: the two unfair advantages found earlier are gone. The HTTP/3 page option no longer gets pictures downloaded ahead, and the app's network piece is now timed from when Android tells apps, not from the earlier kernel signal. One fallback is unfair the other way. If the Android log lines can't be matched, the app piece would be charged its polling delay twice and could lose by that alone. The fix is one sentence, needed before the test runs, and nothing has run yet.
