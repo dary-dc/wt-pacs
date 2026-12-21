@@ -93,7 +93,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| (new) | a port-only change keeps the window on the dual-stack socket: quinn-proto patch and two tests (`claude/server-port-change-window`, into the release; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md); raw rows and the upstream draft: `claude/work-ledger:docs/queue/SERVER-PORT-CHANGE-WINDOW/` and its status file) | draft, its review next (2026-12-21) |
+| #589 | a port-only change keeps the window on the dual-stack socket: quinn-proto patch and two tests (`claude/server-port-change-window`, into the release; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md); raw rows and the upstream draft: `claude/work-ledger:docs/queue/SERVER-PORT-CHANGE-WINDOW/` and its status file) | draft, its review next (2026-12-21) |
 
 ## Owed runs
 
