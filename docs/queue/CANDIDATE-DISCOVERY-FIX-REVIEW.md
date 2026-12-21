@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 21:11 UTC
-heartbeat: 2026-12-21 21:11 UTC
+heartbeat: 2026-12-21 21:15 UTC
 by: HA5dpYN3
-outputs: (none yet)
+outputs: claude/work-ledger (findings in this status file); reviewed claude/candidate-discovery 4e3bf5b6f, PR 596, not merged
 
 ## Plan
 
@@ -81,3 +81,17 @@ blocker); the findings are for the next pass or the owner's reading. Not merged.
 2026-12-21 21:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-21: blind review of CANDIDATE-DISCOVERY-FIX (`4e3bf5b6f` on `claude/candidate-discovery`, PR 596), not merged;
+findings in this status file §Findings. No blocker. The first review's seven findings are closed: family I (a device
+tunnel that roams) added with sourced costs; `k` per round re-derived here from `handover.jsonl` (3 in 7 of 8 rounds, 4 in
+one; every number holds). New: M1 the IPv4<->IPv6 row now overstates RFC 9000 (a preferred address of the other family is
+usable only before the client has moved to one, §9.6.3; later, a re-dial); m1 RFC 9484 quote is §7 not §10.1; m2 Apple's
+entitlement quote not verbatim ("the Multipath Entitlement"); m3 `android18-7.3` exists (no MPTCP either); m4 a family
+missed: the operator's multi-access session (3GPP ATSSS, TS 23.501 §5.32), outside the product's reach; n1-n3. Every new
+quote re-fetched today and verbatim but m1, m2. No fix row appended (no blocker).
+Fixtures: the survey's own (one S23, one carrier, eight Wi-Fi-lost rounds of 2026-12-10), arithmetic only; nothing run.
+Plain words: the correction did what was asked and its numbers check out; the viewer needs three pictures held ahead in
+most tries to hide a Wi-Fi loss. One sentence about switching between IPv4 and IPv6 still promises more than the QUIC
+standard gives, and one more outside idea exists (some mobile operators can keep a phone's connection across Wi-Fi and
+mobile themselves), which the product cannot switch on.
