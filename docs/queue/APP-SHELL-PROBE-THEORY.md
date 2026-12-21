@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:03 UTC
-heartbeat: 2026-12-21 14:03 UTC
+heartbeat: 2026-12-21 14:04 UTC
 by: HWdysZPS
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Checked by: quotes verbatim with fetch date; source by tag and file. Not found i
 
 ## Resume
 
+2026-12-21 14:04 UTC: 14:15 UTC: plan pushed; branch claude/app-shell-probe-theory made from claude/app-shell-options 5e7b8c6dd, not yet pushed. Next: fetch sources for (1) isolation, (2) carriers; notes in scratchpad.
 2026-12-21 14:03 UTC: claimed. Next: the brief.
 
 ## Result
