@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 16:04 UTC
-heartbeat: 2026-12-21 16:08 UTC
+heartbeat: 2026-12-21 16:09 UTC
 by: sGhr7Mi3
-outputs: (none yet)
+outputs: docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW/ on claude/work-ledger; PR 583 at 496f5881c reviewed, not merged
 
 ## Plan
 
@@ -74,3 +74,13 @@ this diff. Not run: the contract, worker-safe and browser steps (they need the W
 2026-12-21 16:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 583's fix (claude/network-change-split-tools cae490725..496f5881c) reviewed blind, not merged; findings in this file's §Findings.
+Closures: B1 closed (the review's probe now 2 dials; the new test kills an un-adopted idle dial); M1 closed (both review survivors killed); m1-m5 closed (m2, m3 seen headless, not unit-tested, as the brief checked them); the dropped `!resuming` guard is equivalent by reading.
+No blocker. M1 (major): an idle redial spends the redial budget, reset only by a frame; after five changes with no frame between, a change closes the session and dials nothing (probe: dials [2,3,4,5,6,6,6]). Only under change=redial; the paced state usually lands a frame between switches; a burst of change events per switch is theory, not seen on a phone. Fix: reset on a successful idle dial, with a test.
+m1: `online` tested under redial only (mutant survives under recycle).
+Viewer untouched with neither key (no viewer diff; the same watch() path; lost()'s default idle=false is what keeps it, its mutant equivalent today).
+Mutants of my own: 5 killed, 2 survived (mutants.txt); the review's 3 survivors re-run, killed.
+Gate stops at its prerequisites (no WASM client, not installed); every step it reaches run by hand, green; check_links' 3 unresolved are the base's. No CI on 496f5881c. docs/lines/transport.md on the PR branch not updated by this row (not its branch).
+Fixtures: unit rigs on fake transports and a fake adb, node 22 / python 3 on one Linux container; nothing timed, nothing on a phone.
+For the owner: the fix does what the review asked: the "dial at once on a network change" switch now dials at once even in the quiet gaps between questions, and the smaller gaps each have a test that fails when undone. One leftover: if the phone sees five or more network changes before the next picture arrives, that switch quietly stops redialling until the next question. It is a one-line fix and does not block the tools; worth doing before the phone runs lean on that option.
