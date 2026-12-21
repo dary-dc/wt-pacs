@@ -35,6 +35,8 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATION-MECHANICS-REVIEW | 12-21 13:00 | MIGRATION-MECHANICS done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-24 12:00 |
 | NATIVE-MIGRATION-THEORY | 12-21 13:00 | — | `claude/native-migration-theory` from `claude/release-v0`: `docs/native/evidence/native-migration.md` with the pre-registered protocol; its status file; draft PR | 12-23 12:00 |
 | NATIVE-MIGRATION-THEORY-REVIEW | 12-21 13:00 | NATIVE-MIGRATION-THEORY done | blind; every derivation redone, every quote re-fetched; findings in its status file; not merged | 12-24 12:00 |
+| NATIVE-MIGRATION-THEORY-FIX (appended by NATIVE-MIGRATION-THEORY-REVIEW, 12-21: blockers B1-B4; M1, M2, m1-m4, n1-n4) | 12-21 15:30 | — | `claude/native-migration-theory`, pulled first; PR 582 updated; its status file; documents only, not merged | 12-23 20:00 |
+| NATIVE-MIGRATION-THEORY-FIX-REVIEW (appended by NATIVE-MIGRATION-THEORY-REVIEW, 12-21) | 12-21 15:30 | NATIVE-MIGRATION-THEORY-FIX done | blind; each finding's closure checked, every derivation and new quote redone; findings in its status file; not merged | 12-24 20:00 |
 | NATIVE-MIGRATION-CLI | 12-21 13:00 | — | `claude/native-migration-cli` from `claude/release-v0`: `lab/switch-client/`; its status file; draft PR | 12-23 20:00 |
 | NATIVE-MIGRATION-CLI-REVIEW | 12-21 13:00 | NATIVE-MIGRATION-CLI done | blind; the code read whole, the emulated check re-run, mutants of its own; findings in its status file; not merged | 12-24 20:00 |
 | APP-SHELL-PROBE-THEORY | 12-21 13:00 | — | `claude/app-shell-probe-theory` from `claude/app-shell-options`: a dated section of `docs/native/evidence/app-shell-options.md`; its status file; draft PR into `claude/app-shell-options` | 12-23 12:00 |
@@ -43,7 +45,7 @@ Closes 2026-12-27 23:59 UTC.
 | APP-SHELL-PROBE-REVIEW | 12-21 13:00 | APP-SHELL-PROBE done | blind; the app's code read whole, the build redone; findings in its status file; not merged | 12-24 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS | 12-21 13:00 | — | `claude/network-change-split-tools` from `claude/release-v0`: the lab page's rows, the phone's event log, two lab options; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
-| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-REVIEW done, APP-SHELL-PROBE-THEORY-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
+| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
 ## Briefs
@@ -203,6 +205,27 @@ labelled measured, derived, source or theory; quotes verbatim with dates.
 
 Blind: every derivation redone, every quote re-fetched, the protocol checked against CLAUDE.md §Measurement (interleaving, where the
 host saturates, the intervention checks). Findings in its status file; not merged.
+
+### NATIVE-MIGRATION-THEORY-FIX (added 2026-12-21)
+
+*Plan.* Decided: `docs/queue/NATIVE-MIGRATION-THEORY-REVIEW.md` §Findings, on `claude/native-migration-theory` (PR 582), pulled
+first; documents only, `docs/native/evidence/native-migration.md` and the line doc. B1: arm E's lower end redone with the
+server's amplification limit (one datagram before validation): `[2R, 3R] + X(f)` for a frame over one datagram, E − D1 in
+`[−ΔX, +R − ΔX]`, and every band, refutation interval, the answer in short, the remark on quic-compared §8.5 and the plain
+prose changed with it. B2: the decision rule made able to reach each outcome: a phone state where `ΔX` is large, with its
+prediction and rule, or the reading-pace rule restated as "ties or loses" against "§4 refuted" and the fill state named owed.
+B3: each arm's socket binding before the switch fixed, what a bound socket's send returns once its network is gone predicted,
+and an intervention for it. B4: the always-on setting interleaved across rounds in a seeded order, a settle time fixed. M1: the
+netd comment quoted whole, the background-network permission chain sourced as the review gives it, still *theory* until I6.
+M2: the dual-stack bind's mapped addresses stated, a check of a port-only change on it. m1-m4, n1-n4 as written. *Rules out:*
+any other change; a measured claim. *Checked by:* `scripts/check_links.py` clean; each change named against its finding in the
+status file. A session that wrote neither the study (gr929XY7) nor its review (vQkAoKVA).
+
+### NATIVE-MIGRATION-THEORY-FIX-REVIEW (added 2026-12-21)
+
+Blind, by a session that wrote none of the study, its review or the fix: each finding closed or argued with a source; `git diff
+4b5994f84..` read whole, nothing else changed; every changed derivation redone, every new or changed quote re-fetched. Blockers
+left: the second round, then `blocked` for the owner.
 
 ### NATIVE-MIGRATION-CLI (added 2026-12-21)
 
