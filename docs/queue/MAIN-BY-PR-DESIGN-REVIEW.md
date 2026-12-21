@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 00:49 UTC
-heartbeat: 2026-12-21 00:49 UTC
+heartbeat: 2026-12-21 00:50 UTC
 by: 72qxch62
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ fix row and its review per the fix loop.
 
 ## Resume
 
+2026-12-21 00:50 UTC: 15 GitHub quotes re-fetched 12-21: all present verbatim (link markup, one heading+text join aside); merge-queue quote only on the rendered page. Next: repo claims (image.yml, deploy.sh, README, Containerfile), ruleset API, CI times
 2026-12-21 00:49 UTC: claimed. Next: the brief.
 
 ## Result
