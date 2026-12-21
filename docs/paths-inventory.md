@@ -2,9 +2,8 @@
 
 *An inventory, 2026-12-21, read from the code at `claude/release-v0` `aa8e4958e`. Nothing is removed or decided here: each
 row says what the paths are, which runs by default, who uses each, the evidence on file, what removing the others would
-delete, and what would decide it. The owner settles each. Corrected the same day from the review's findings (M1, m1–m5,
-n1–n2, `docs/queue/PATHS-INVENTORY-REVIEW/findings.md` on `claude/work-ledger`) and S1 re-read; a proposal for each row:
-§Proposals.*
+delete, and what would decide it. The owner settles each. Corrected the same day from its blind review's findings and S1
+re-read; a proposal for each row: §Proposals.*
 
 **How it was found.** `client/`, `server/`, `deploy/` and `common/` searched for URL parameters (`q.get`, `q.has`), option
 keys (`PRODUCT_KEYS`, `LAB_KEYS`), cargo features and `#[cfg]`, `clap` flags and environment variables, build variables and

@@ -83,7 +83,8 @@ load. *Never run*: Firefox, WebKit.
 ## In flight
 
 * **Where the product keeps more than one path** (2026-12-21): `docs/paths-inventory.md`, an inventory at `aa8e4958e`, nothing
-  removed; draft PR #595 into this branch; its blind review is next, then the owner settles the short list.
+  removed; its review's findings closed, a proposal for every place and seven groups to build, simplest first; four stale doc
+  lines corrected. Draft PR #595 into this branch; a blind review of the proposals is next, then the owner reads them; not merged.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
   `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
