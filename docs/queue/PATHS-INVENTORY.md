@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:14 UTC
-heartbeat: 2026-12-21 20:14 UTC
+heartbeat: 2026-12-21 20:15 UTC
 by: yF3WjDSB
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ Decided by the brief: an inventory only, at `claude/release-v0`'s tip; nothing r
 
 ## Resume
 
+2026-12-21 20:15 UTC: 20:35: plan pushed; surveying client/ (me) and server/, deploy/+common/ (subagents). Next: write docs/paths-inventory.md on claude/paths-inventory.
 2026-12-21 20:14 UTC: claimed. Next: the brief.
 
 ## Result
