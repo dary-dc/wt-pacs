@@ -2,7 +2,8 @@
 
 How much of a reconnect after a network change 0-RTT, TLS session resumption or an address-validation token (NEW_TOKEN)
 could remove, for which clients, and what this server would change to allow it. Written 2026-12-21 from sources and
-code only: nothing built, nothing run; corrected the same day after its blind review (a crowded server's Retry, §(a)). Every claim is labelled **source** (quoted or read at a named version),
+code only: nothing built, nothing run; corrected the same day after its blind review (a crowded server's Retry,
+§(a)). Every claim is labelled **source** (quoted or read at a named version),
 **theory** (reasoned from sources) or **derived** (arithmetic on measured terms); nothing here is measured.
 
 The terms (`R`, `S`, `D`, `a`, `X(B)`, `F`, `f`) and the arms are `network-change.md` §4's, on
@@ -131,9 +132,9 @@ is held. Our clients today: the paused native client builds a new rustls configu
 data, and awaits the handshake (`client/native/src/transport.rs:65–74`), so it neither resumes nor sends 0-RTT;
 wtransport 0.7.2's client has no `into_0rtt` call anywhere in the crate; the switch client on
 `claude/native-migration-cli` (PR 585, not merged) has a `zero_rtt` option that sets `enable_early_data` and calls
-`into_0rtt` (`lab/switch-client/src/wire.rs:26–47`).
+`into_0rtt` (`lab/switch-client/src/wire.rs:26–47` at `b55334fea`).
 
-**This server accepts no 0-RTT and sends no NEW_TOKEN** (*source*, re-read from `docs/native/evidence/native-migration.md`'s finding, PR 582):
+**This server accepts no 0-RTT and sends no NEW_TOKEN** (*source*, re-read from `docs/native/evidence/native-migration.md`'s finding, PR 582 at `18a08d1a4`):
 wtransport's `build_default_tls_config` (`tls.rs:635–657`) leaves rustls's `max_early_data_size: 0`
 (`rustls/src/server/builder.rs:121`), and quinn-proto is built without `bloom` (no `fastbloom` in `Cargo.lock`), so
 "If the `bloom` feature is enabled (which it is by default), defaults to 2. Otherwise, defaults to 0."
