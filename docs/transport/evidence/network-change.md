@@ -256,11 +256,13 @@ Not proposed: anything about which transport to use (out of scope here).
 quoted, not changed. **Protocol only: nothing here is measured.** Corrected the same day, before any run, by the blind
 review of the first version (its findings in the work ledger, `claude/work-ledger`): the transport file across the
 radio, the switch's phase drawn, the type-changing `change`, a noise rule, a balanced order; the first version is this
-section at `9bded668d`. Model for rounds and voids: the repeat of 2026-12-10's handover cell on 2026-12-21
+section at `9bded668d`. Corrected again the same day, before any run, by the blind review of the correction: the anchors at
+Wi-Fi back, the page run named with the rows that end a read, the dials `online` starts; the correction is this section at
+`363ae8df5`. Model for rounds and voids: the repeat of 2026-12-10's handover cell on 2026-12-21
 (`claude/work-ledger:docs/phone-rows/raw/2026-12-21/phone-network/a-migration/`; its harness faults are the voids below).
 The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failure`, page query only); the phone's log is PR
-583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver is PR 590's `claude/phone-split-driver:lab/session-survival/switches.py` (on PR 583's page, with its
-`pace=` and each frame's `askedAt`), every value below one of its parameters.*
+583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver and the page run are PR 590's `claude/phone-split-driver` (PR 583 beneath it): its driver `switches.py`, and its page and
+`observe.js`, all three in `lab/session-survival/`, which add `pace=`, each frame's `askedAt` and the `fetch-done` and `fetch-failed` rows; every value below is one of the driver's parameters.*
 
 **What the tools owe before the run.** PR 590's driver times switches from the tab's opening, one list for every round; this
 protocol times them from the page's ready (below) and shifts them per round, so the driver owes a switch time from ready and
@@ -299,7 +301,7 @@ Each is something theory makes firm; a check that fails stops the cell, or the m
 | C6 | `phone_net.py`'s clock rows at the start and the end | phone minus host within 2 s, spread under 0.1 s | server-side times (R, the address) are quoted with the offset's uncertainty; past 2 s the cell is void |
 | C7 | one warm-up round per cell on Wi-Fi, no switch, rows discarded | every frame arrives; the store is opened, so no arm meets a cold store | a failed warm-up stops the cell |
 | C8 | for measurement 4: the warm-up fill's duration on Wi-Fi, `W` | `W` ≥ 2 s, so a frame is in flight at a switch at `0.4 W` | if `W` < 2 s the fixture is too small for 4: 4 does not run, said |
-| C9 | the page open with `follow=always`, then mobile data and Wi-Fi off (USB still up) and one re-dial forced | the `fetch` row fails: the transport file rides the radio | a `fetch` that succeeds rides USB: measurement 2 does not run, the three-arm form |
+| C9 | the page open with `follow=always`, then mobile data and Wi-Fi off (USB still up) and one re-dial forced | the `fetch` row ends in `fetch-failed`: the transport file rides the radio | a `fetch` that ends in `fetch-done` rides USB: measurement 2 does not run, the three-arm form |
 
 ### The cells
 
@@ -312,7 +314,7 @@ Two cells, one after the other on one evening; each arm of a cell differs from t
 | switches | Wi-Fi off at 8 s + `o_r`, on at 20 s + `o_r`, from the page's ready (its first ask); `o_r` below | Wi-Fi off at `0.4 W` after the fill's first ask, on after the fill is done or 20 s |
 | rounds | 10, each running all five arms (50 tries), in the order below | 10 per arm, 20 in all, in ABBA order |
 | settle | 30 s from a try's tab closed to the next try's opening | 30 s |
-| records | the page's frames (`askedAt`, `at`), `events` (`change` with `navigator.connection`'s fields, `online`/`offline`, `dial`, `dial-ready`, `dial-failed`, `close`, `closed`, `fetch`) and `clock`; `phone_net.py`'s logcat, `ip monitor` and clock rows; the server's path rows; the driver's switch stamps; `o_r` and `a`; the battery temperature at each try's start | the same, and each frame's bytes if the rows carry them |
+| records | the page's frames (`askedAt`, `at`), `events` (`change` with `navigator.connection`'s fields, `online`/`offline`, `dial`, `dial-ready`, `dial-failed`, `close`, `closed`, `fetch`, `fetch-done`, `fetch-failed`) and `clock`; `phone_net.py`'s logcat, `ip monitor` and clock rows; the server's path rows; the driver's switch stamps (the row's `switches`: `action`, `at`, `host_before_ms`, `host_after_ms`); `o_r` and `a`; the battery temperature at each try's start | the same, and each frame's bytes if the rows carry them |
 
 **The switch's phase is drawn, not fixed.** With switches at a fixed time and asks every `P`, every round switches the same
 `a` after an ask (8 000 mod 937 = 504 ms from ready), and `t_closed − t_change` in `off`, which measurement 1's refutation
@@ -325,12 +327,17 @@ for every arm of the round, so the arms are paired on it; `a = (504 + o_r) mod 9
 | `o_r` (ms) | 48 | 694 | 72 | 698 | 457 | 574 | 68 | 239 | 241 | 134 | 767 | 55 |
 
 Rounds 11 and 12 serve only the three-arm form. **The time base is the page's ready, not the tab's opening** (§5's and
-`handover.py`'s): ready is the first ask, so `o_r` sets `a` exactly; from the tab's opening `a` drifts with the load. §4's
+`handover.py`'s): ready is the first ask, so `o_r` sets `a`'s nominal value; from the tab's opening `a` drifts with the load. The scored `a` is
+read from the rows, the driver's stamp (`t_cmd`, or `t_on` at Wi-Fi back) minus the last `askedAt` before it: the driver polls
+ready, the command has its own latency and the page paces by a timer that drifts; offsets drawn uniform keep the draw
+unbiased either way. §4's
 bands are per switch and reader state and take `a` uniform, as §5's uncontrolled `a` was in effect; a comparison of these
 waits with §5's numbers is labelled as across time bases.
 
 **The order is a Williams design** (CLAUDE.md §Measurement: interleave): within a round each arm follows every other arm
-twice over the ten rounds and holds each position twice, so no arm always follows the same one; the old session's server
+twice over the ten rounds and holds each position twice, so no arm always follows the same one. The balance holds within rounds; the run is one sequence, and across its nine round
+boundaries each arm follows itself once and O→R, R→F, F→A, A→C occur a third time (*derived*, script), immaterial in theory
+since the settle outlasts the old session; the old session's server
 half lives 28.7–29.0 s after its switch (§5) and the settle is longer, so no try's old session overlaps the next on the
 server (*derived*).
 
@@ -356,8 +363,8 @@ the median, not in it). Three voids in one arm stop the cell.
 * started on a network other than Wi-Fi, or Wi-Fi not back before the next try;
 * a switch command that exited non-zero, or a switch the phone's log does not show (C1's line absent for that switch);
 * a tab not the driver's own (C4); the transport file changed (C3); a runner job on the host during the try;
-* for the change arms only: no type-changing `change` row within the switch's window, `t_end` to `t_default` + 5 s (the
-  option could not act; reported, not a loss);
+* for the change arms only: no type-changing `change` row within the switch's window, `t_end` (at Wi-Fi back `t_on`) to
+  `t_default` + 5 s (the option could not act; reported, not a loss);
 * the fill cell only: the fill done before the switch (no frame in flight).
 
 ### Derived per switch (from the rows, on the phone's own clock unless marked)
@@ -367,13 +374,23 @@ switch stamp put on the phone's clock by C6's offset. `t_default`: logcat's swit
 reading. `t_change`: the first `change` row after `t_end` whose `type` differs from the row before (Chrome's `change` also
 fires on its rtt and downlink estimates, the WICG draft's "change in effective downlink or rtt estimates"); `t_change+`: the
 first such row to a type other than `none`, the first at which a dial has a network; `t_closed`: the first `closed` after
-`t_end`. Other `change` rows are counted per switch, with the dials they start and the `dial-failed` rows those dials
-end in. The dial: the first `dial` after `t_end` to its `dial-ready`; in `C` at Wi-Fi back, the dial started at the
+`t_end`. Other `change` rows are counted per switch, and so are `online` rows (PR 583's `networkChanged()` runs on both,
+`downloader.js:905-907`), each with the dials they start and the `dial-failed` rows those dials end in. The dial: the first `dial` after `t_end` to its `dial-ready`; in `C` at Wi-Fi back, the dial started at the
 type-changing `change`, placed against `t_default`. `R`: the new session's first RTT sample at the server (host clock; a
-duration needs no offset). The reader's longest wait: as `handover.py`'s summary takes it. `T`: each `fetch` row's
-duration. The fill's silence (the fill cell): the longest gap between frames' arrivals spanning the switch; `D = t_closed −
+duration needs no offset). The reader's longest wait: as `handover.py`'s summary takes it. `T`: a `fetch` row's end row's
+(`fetch-done` or `fetch-failed`, the next with its `url`) `at` minus the `fetch` row's `at`. The fill's silence (the fill cell): the longest gap between frames' arrivals spanning the switch; `D = t_closed −
 t_default` (or the stall's `close`), so `S + D = t_closed − t_end` (§4: `S` from the old path's end to the new default, `D`
 from there to the client's first action).
+
+**At Wi-Fi back** (measurement 3's switch) no old path ends, so `t_on` stands for `t_end` in every definition above. `t_on`:
+the driver's Wi-Fi-on stamp, the row's `switches` entry whose `action` is `wifi-on`, its `host_before_ms` put on the phone's
+clock by C6's offset; beside it `t_ip+`, the first `ip` row after it whose `line` adds an address on the Wi-Fi interface.
+`t_default`: the first `logcat` row after `t_on` whose `line` holds `Switching to new default network for:`, at its
+`phone_ms`. `t_change`: the first `change` row after `t_on` whose `link.type` differs from the row before (here also
+`t_change+`). `t_closed`, the dial and the counts are read after `t_on`; the switch's window is `t_on` to `t_default` + 5 s.
+`S = t_default − t_on` is reported, not scored (§6 scores `S` at Wi-Fi lost). `C`'s session for 3 is the first `dial` row
+after `t_change`; a dial after `t_on` and before `t_default` fires early (the re-check below), so a session of `C` on the
+mobile address dialled then is the implementation's loss, not the idea's.
 
 ### Verdict rules
 
@@ -397,7 +414,7 @@ nor held. A count (failed dials, mobile addresses) needs no such rule: one is on
    `F`, is reported the same way.
 3. *Predicted*: "the return's wait falls from 0.25–0.65 s to the pre-switch median". *Refuted*: "if the new session's
    first server row carries the mobile address" (its `remote` label equal to the mobile session's), read on the session
-   `C` dialled at the type-changing `change`, "or the wait does not fall" — `C`'s median wait at Wi-Fi back not below
+   `C` dialled at the type-changing `change` (`t_change` at Wi-Fi back, above), "or the wait does not fall" — `C`'s median wait at Wi-Fi back not below
    `O`'s. Below `O`'s but above the cell's own pre-switch band (min–max of the rounds' pre-switch medians) is a partial
    fall, reported as such.
 4. *Predicted*: "the fill's longest silence `S + D + 2.1R + X(F_partial)`, the partial frame's bytes received twice".
@@ -407,7 +424,7 @@ nor held. A count (failed dials, mobile addresses) needs no such rule: one is on
 
 A losing option is re-checked once for losing to its implementation before its loss is written: its rows read for an
 option that did not fire (no `dial` after the type-changing `change`), fired late, or **fired early** — a dial before
-`t_default`, or on a `change` that did not change the type — and a loss so caused is reported as the option's
+`t_default`, or on a `change` that did not change the type, or on an `online` row — and a loss so caused is reported as the option's
 implementation, not its idea.
 
 ### Where the host saturates
