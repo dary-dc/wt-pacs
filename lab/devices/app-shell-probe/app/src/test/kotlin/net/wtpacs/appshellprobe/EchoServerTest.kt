@@ -50,6 +50,69 @@ class EchoServerTest {
         }
     }
 
+    /** A ping is answered by a pong carrying its payload (RFC 6455 §5.5.2), and the connection keeps echoing. */
+    @Test
+    fun pingIsAnsweredWithItsPayload() {
+        EchoServer().use { server ->
+            Socket("127.0.0.1", server.port).use { socket ->
+                val input = DataInputStream(socket.getInputStream().buffered())
+                val output = DataOutputStream(socket.getOutputStream().buffered())
+                handshake(input, output)
+                sendMasked(output, "are you there".toByteArray(), first = 0x89)
+                assertFrame(0x8A, "are you there".toByteArray(), readFrame(input))
+                sendMasked(output, byteArrayOf(1, 2, 3))
+                assertFrame(0x82, byteArrayOf(1, 2, 3), readFrame(input))
+            }
+        }
+    }
+
+    /** A close frame is answered with a close frame carrying its status code, then the server ends the connection (§5.5.1). */
+    @Test
+    fun closeIsAnsweredThenTheConnectionEnds() {
+        EchoServer().use { server ->
+            Socket("127.0.0.1", server.port).use { socket ->
+                val input = DataInputStream(socket.getInputStream().buffered())
+                val output = DataOutputStream(socket.getOutputStream().buffered())
+                handshake(input, output)
+                val normalClosure = byteArrayOf(0x03, 0xE8.toByte())
+                sendMasked(output, normalClosure, first = 0x88)
+                assertFrame(0x88, normalClosure, readFrame(input))
+                assertEquals(-1, input.read())
+            }
+        }
+    }
+
+    /** A peer that leaves mid-message, without a close frame, ends its connection quietly: no uncaught exception, and the server still echoes for the next peer. */
+    @Test
+    fun peerGoneWithoutCloseLeavesNoUncaughtException() {
+        val uncaught = mutableListOf<Throwable>()
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> synchronized(uncaught) { uncaught += e } }
+        try {
+            EchoServer().use { server ->
+                val gone = Socket("127.0.0.1", server.port)
+                val goneThread = gone.localPort
+                gone.use { socket ->
+                    val output = DataOutputStream(socket.getOutputStream().buffered())
+                    handshake(DataInputStream(socket.getInputStream().buffered()), output)
+                    output.write(byteArrayOf(0x82.toByte(), (0x80 or 100).toByte(), 1, 2))
+                    output.flush()
+                }
+                Thread.getAllStackTraces().keys.firstOrNull { it.name == "echo-$goneThread" }?.join(5_000)
+                Socket("127.0.0.1", server.port).use { socket ->
+                    val input = DataInputStream(socket.getInputStream().buffered())
+                    val output = DataOutputStream(socket.getOutputStream().buffered())
+                    handshake(input, output)
+                    sendMasked(output, byteArrayOf(9))
+                    assertFrame(0x82, byteArrayOf(9), readFrame(input))
+                }
+            }
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(previous)
+        }
+        assertEquals(emptyList<Throwable>(), uncaught)
+    }
+
     private fun handshake(input: DataInputStream, output: DataOutputStream) {
         output.write("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n".toByteArray())
         output.flush()
@@ -79,13 +142,21 @@ class EchoServerTest {
         output.flush()
     }
 
-    private fun readUnmasked(input: DataInputStream): ByteArray {
-        assertEquals(0x82, input.readUnsignedByte())
+    private fun readUnmasked(input: DataInputStream): ByteArray =
+        readFrame(input).also { assertEquals(0x82, it.first) }.second
+
+    private fun assertFrame(firstByte: Int, payload: ByteArray, frame: Pair<Int, ByteArray>) {
+        assertEquals(firstByte, frame.first)
+        assertArrayEquals(payload, frame.second)
+    }
+
+    private fun readFrame(input: DataInputStream): Pair<Int, ByteArray> {
+        val first = input.readUnsignedByte()
         val length = when (val short = input.readUnsignedByte()) {
             126 -> input.readUnsignedShort().toLong().also { assertTrue("16-bit form for $it", it >= 126) }
             127 -> input.readLong().also { assertTrue("64-bit form for $it", it >= 65536) }
             else -> short.toLong()
         }
-        return ByteArray(length.toInt()).also(input::readFully)
+        return first to ByteArray(length.toInt()).also(input::readFully)
     }
 }

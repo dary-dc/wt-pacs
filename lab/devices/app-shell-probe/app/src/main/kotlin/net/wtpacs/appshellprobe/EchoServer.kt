@@ -2,6 +2,7 @@ package net.wtpacs.appshellprobe
 
 import java.io.BufferedInputStream
 import java.io.DataInputStream
+import java.io.IOException
 import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -19,12 +20,20 @@ class EchoServer : AutoCloseable {
         thread(isDaemon = true, name = "echo-accept") {
             while (!listener.isClosed) {
                 val socket = runCatching { listener.accept() }.getOrNull() ?: break
-                thread(isDaemon = true, name = "echo-${socket.port}") { socket.use(::serve) }
+                thread(isDaemon = true, name = "echo-${socket.port}") { socket.use(::serveUntilGone) }
             }
         }
     }
 
     override fun close() = listener.close()
+
+    /** A peer gone without a close frame ends its connection only: an uncaught exception would end the app's process. */
+    private fun serveUntilGone(socket: Socket) {
+        try {
+            serve(socket)
+        } catch (_: IOException) {
+        }
+    }
 
     private fun serve(socket: Socket) {
         socket.tcpNoDelay = true

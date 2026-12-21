@@ -13,6 +13,18 @@ android {
         versionCode = 1
         versionName = "1"
     }
+    flavorDimensions += "cleartext"
+    productFlavors {
+        create("cleartextAllowed") {
+            dimension = "cleartext"
+            manifestPlaceholders["label"] = "App shell probe"
+        }
+        create("cleartextDefault") {
+            dimension = "cleartext"
+            applicationIdSuffix = ".cleartextdefault"
+            manifestPlaceholders["label"] = "App shell probe, cleartext default"
+        }
+    }
     sourceSets["main"].assets.srcDirs("../page")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
