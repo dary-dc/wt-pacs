@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 20:12 UTC
-heartbeat: 2026-12-21 20:14 UTC
+heartbeat: 2026-12-21 20:17 UTC
 by: qUppmtvh
-outputs: (none yet)
+outputs: claude/candidate-discovery (not pushed yet)
 
 ## Plan
 
@@ -23,6 +23,7 @@ Decided by the brief: a survey, no measurement, no recommendation of one; elimin
 
 ## Resume
 
+2026-12-21 20:17 UTC: 20:58 UTC: sources fetched (scratch); branch claude/candidate-discovery made from origin/claude/release-v0 aa8e4958e. Next: write docs/native/evidence/candidate-discovery.md, push, line doc, draft PR into claude/release-v0.
 2026-12-21 20:14 UTC: 20:35 UTC: plan pushed; sources being fetched (RFC 10069, 8684, 9000, 9001, Apple MPTCP, GKI defconfig). Next: shells, WebRTC, OS services, then write docs/native/evidence/candidate-discovery.md on claude/candidate-discovery from origin/claude/release-v0.
 2026-12-21 20:12 UTC: claimed. Next: the brief.
 
