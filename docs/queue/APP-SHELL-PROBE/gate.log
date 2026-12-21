@@ -1,0 +1,13 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+2026-12-21 15:40 UTC, at 5b1e7a76b on claude/app-shell-probe (the worker's note):
+scripts/gate.sh --quick stops at its prerequisites: client/transport/wasm/build.sh needs wasm-pack, absent from this
+container, and the procedure forbids installing it. No CI gate runs on PRs into claude/release-v0 (gate.yml).
+The repo steps that read this change, run by hand at 5b1e7a76b:
+  scripts/comment_budget.sh           comment budget ok
+  line docs within 12 288 bytes        docs/lines/native.md 6002 bytes
+  scripts/check_links.py              3 unresolved, all in docs/av1/queue.md and docs/cloud-queue.md, none touched here
+  scripts/check_personal_paths.sh     no personal path
+The probe's own checks: gradle clean assembleDebug testDebugUnitTest exit 0, 3 tests 0 failures; node smoke.mjs exit 0.
