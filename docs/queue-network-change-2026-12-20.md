@@ -87,6 +87,14 @@ Closes 2026-12-27 23:59 UTC.
 | IN-FLIGHT-ON-RELEASE-REVIEW | 12-21 19:00 | IN-FLIGHT-ON-RELEASE done | a merging review into `claude/release-v0`; every code claim re-read at the release's commit | 12-25 12:00 |
 | OLD-BASE-AUDIT (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/old-base-audit` from `claude/release-v0`: every claim of this queue's studies read from code at an old base, checked against the release, corrected in place; the stale stream-shape lines corrected; its status file; draft PR | 12-24 20:00 |
 | OLD-BASE-AUDIT-REVIEW | 12-21 19:00 | OLD-BASE-AUDIT done | a merging review into `claude/release-v0`; each correction re-read against the release's code | 12-25 20:00 |
+| LOCAL-LINK-COST (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/local-link-cost` from `claude/release-v0`: `docs/native/evidence/local-link-cost.md`; its status file; draft PR | 12-23 20:00 |
+| LOCAL-LINK-COST-REVIEW | 12-21 19:30 | LOCAL-LINK-COST done | blind; every derivation redone, every quote re-fetched; not merged | 12-24 20:00 |
+| CANDIDATE-DISCOVERY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/candidate-discovery` from `claude/release-v0`: `docs/native/evidence/candidate-discovery.md`; its status file; draft PR | 12-23 20:00 |
+| CANDIDATE-DISCOVERY-REVIEW | 12-21 19:30 | CANDIDATE-DISCOVERY done | blind, by a session that wrote none of the design; every quote re-fetched; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-RANKING (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/network-change-ranking` from `claude/release-v0`: `docs/transport/evidence/network-change-ranking.md`; its status file; draft PR | 12-23 20:00 |
+| NETWORK-CHANGE-RANKING-REVIEW | 12-21 19:30 | NETWORK-CHANGE-RANKING done | blind; every quote re-fetched, every number traced to its source; not merged | 12-24 20:00 |
+| PATHS-INVENTORY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/paths-inventory` from `claude/release-v0`: `docs/paths-inventory.md`; its status file; draft PR | 12-23 20:00 |
+| PATHS-INVENTORY-REVIEW | 12-21 19:30 | PATHS-INVENTORY done | blind; every path found re-read in the code at the release's tip; whether any was missed; not merged | 12-24 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -716,6 +724,79 @@ listed with old commit, new reading and verdict; `scripts/check_links.py`. *Rule
 ### OLD-BASE-AUDIT-REVIEW (added 2026-12-21)
 
 A merging review: each correction re-read against the release's code; nothing else changed; merges into `claude/release-v0`.
+
+### LOCAL-LINK-COST (added 2026-12-21, the owner)
+
+*Question.* In candidates A and B of `claude/migrating-client-design:docs/native/design.md` the page in an app gets its frames from
+a native part on the device over a local link. What does each local link cost, in theory, before any test: (1) a loopback WebSocket,
+(2) a scheme the app answers (`WebViewAssetLoader`/`shouldInterceptRequest`, `WKURLSchemeHandler`), (3) a message channel
+(androidx.webkit `WebMessageCompat` with ArrayBuffer or the newer SharedArrayBuffer message; `WKScriptMessageHandlerWithReply`). For
+each, on Android and iOS: the copies a frame makes from the native socket to the decoder's input, the thread hops, what bounds its
+rate (from official docs and engine source at named tags: chunk sizes such as Android's 4 KiB reads, message size limits), the
+predicted time to move a 262 144-byte frame and a 34 MB fill on a phone-class CPU (a formula, a band, every term sourced or labelled
+theory), against the network's own time on the 2026-12-10 rows, so it says whether the link could ever be the bottleneck. And its
+complexity: the parts each adds on both sides, its failure modes (the app backgrounded, the port taken, the page reloaded), and the
+work to build it, in parts. Read first: `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md` §9. *Deliver:* one
+table per platform, a verdict per link with its scope, and the measurement that would refute it (the probe app's W checks, extended
+if needed). *Rules out:* a measured claim.
+
+### LOCAL-LINK-COST-REVIEW (added 2026-12-21)
+
+Blind: every derivation redone, every quote re-fetched, each band recomputed. Findings; not merged.
+
+### CANDIDATE-DISCOVERY (added 2026-12-21, the owner)
+
+*Question.* Are A-D of `claude/migrating-client-design:docs/native/design.md` the most promising ways to keep a reader's pictures
+coming across a network change, and is "connection migration" the right goal at all? A session that wrote none of the design. Survey,
+with sources, every family of approach, and question the premise: the page in an app with a native transport (every shell, not only
+the one named: a plain Android WebView or WKWebView host, Tauri, Capacitor and others, each with the native transport it would use);
+multipath QUIC (RFC 10069) and multipath TCP; a reconnect that resumes at once (0-RTT, session tickets, a connection held ready on the
+other network); a relay or edge near the reader; the OS's own handover services; anything else found. For each: what it needs on
+the phone and the server, the platforms it reaches (Android, iOS, desktop), what it costs, and what it keeps of the current client.
+Eliminate only on a sourced hard constraint (CLAUDE.md §Measurement). *Deliver:* the candidate list the design should weigh, each new
+survivor with why, and whether the requirement should be "the reader does not notice a network change" rather than "the connection
+migrates", with the evidence either way. *Rules out:* a recommendation of one; a measured claim.
+
+### CANDIDATE-DISCOVERY-REVIEW (added 2026-12-21)
+
+Blind, by a session that wrote none of the design or the survey: every quote re-fetched; any family missed; any elimination without
+a hard constraint.
+
+### NETWORK-CHANGE-RANKING (added 2026-12-21, the owner)
+
+*Question.* Which network changes do phone readers meet most, and which cost them most? `claude/network-change-theory:
+docs/transport/evidence/network-change.md` §3 sorted the switches by mechanism (does the address change; is the old path alive), not by
+importance. Rank them, from published measurements and official sources (measurement studies of how often phones change network and
+of which kinds, operators' and OS vendors' documents; a blog only beside a primary source): Wi-Fi lost to mobile, mobile to Wi-Fi,
+Wi-Fi to Wi-Fi with a new address, access point to access point, cell to cell, a carrier's address or port change, a suspended network
+(Android's `NET_CAPABILITY_NOT_SUSPENDED`: "a temporary loss of signal, such as when driving through a tunnel"), IPv4 and IPv6, VPN,
+others found (Ethernet, satellite, tethering). For each: how often, how long the interruption, whether the address changes, and the
+wait it costs our reader (from network-change.md §4 where it has one). *Deliver:* a ranked table with sources and labels; the top
+cases this project should measure and theorise deeply; the questions only the team can answer (where readers use the viewer, on which
+devices). *Rules out:* a frequency without a source.
+
+### NETWORK-CHANGE-RANKING-REVIEW (added 2026-12-21)
+
+Blind: every quote re-fetched, every number traced to its source, the ranking re-derived. Findings; not merged.
+
+### PATHS-INVENTORY (added 2026-12-21, the owner)
+
+*Question.* Where does the product keep more than one path for the same job, and which can be settled to simplify it? The owner,
+2026-12-21: settle what is kept, for every place with several paths, lab paths or candidates. At `claude/release-v0`'s tip, list every
+such place in `client/`, `server/`, `deploy/` and `common/`: query and build flags, lab options inside product code (for example
+`pixels: "shared"` in `client/decode/frame-buffer.js`; the cine clock's sources in `client/view/clock.js`; the dav1d variants and
+which one ships), alternate transports and decoders, settings with one value used. For each: what the paths are, which is the default,
+who uses each (product, lab, tests), the evidence on file for the choice (link it), what removing the others would delete, and what
+would decide it. Mark the owner's standing decisions to keep a path as decided, not as candidates (from `docs/lines/coordination.md`
+§How the coordinator works and the queue amendments: among them the WASM client kept in prod, 2026-12-11; both window modes
+switchable, 2026-12-09). Also: whether the page still needs cross-origin isolation, and for what (`client/transport/consumer.js`'s
+guard and its stated reason against what the code does now). *Deliver:* `docs/paths-inventory.md`, one row per place, and the short
+list proposed for settling first with the evidence that decides each. *Rules out:* removing anything; a decision for the owner.
+
+### PATHS-INVENTORY-REVIEW (added 2026-12-21)
+
+Blind: every place listed re-read in the code at the release's tip; a search for places missed; each "decided" traced to its source.
+Findings; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
