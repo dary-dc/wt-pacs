@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 17:51 UTC
-heartbeat: 2026-12-21 17:53 UTC
+heartbeat: 2026-12-21 17:54 UTC
 by: bJ7PWNoW
-outputs: (none yet)
+outputs: findings in docs/queue/MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW.md (claude/work-ledger 6c3152bef); fix rows appended 30699ce75; claude/migrating-client-design 6bbd12f37 (docs/lines/native.md), PR 587 not merged
 
 ## Plan
 
@@ -77,3 +77,9 @@ the order D, B, Q at a tie (least built first). Not checked: the evidence files'
 2026-12-21 17:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of the head-to-head protocol (`docs/native/evidence/migrating-client.md` §5, PR 587 at `c982ea411`); findings in this file's §Findings; nothing run, nothing merged; `docs/lines/native.md` updated (`6bbd12f37`). Fix row and its review appended (MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX, -FIX-REVIEW).
+Blockers: B1, B's pace cells time read-ahead (the held ranged GET buffers frames ahead of the reader's ask, which Q and D are not given); B2, Q is ranked on rtnetlink, a notice apps cannot bind (Android 11+, quoted in NM §3), with no intervention netting it out. Major M1: the deciding contrast crosses `mobile_data_always_on`, unpaired, and its lead is not only "the noticing term". Minors m1-m4 (D's liveness cost uncounted; cells without refuters; 0.15 vs 0.17 s and 9-of-12 on short cells; commanded switch only), nits n1-n2.
+Held as written: interleaving, waits only, saturation thresholds, dry runs for short arms, H3-H6, Android-only scope, the tie order.
+
+For the owner, in plain words: the final test is well shaped (every option takes turns through the same network switches, on one phone, with the rule fixed in advance), but two options could win it unfairly as written. The "page fetching over HTTP/3" option would read pictures the phone had already downloaded ahead, so it would look like it never waits when the others must; it needs a request held open that carries no picture. And the app's network piece is told of the switch by a kernel signal that a real app is not allowed to use, so it could look faster than an app would be; its time should be counted from the moment Android tells apps. Both are fixes to the written protocol, queued; nothing has run.
