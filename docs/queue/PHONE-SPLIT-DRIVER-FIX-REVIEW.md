@@ -4,6 +4,15 @@ heartbeat: 2026-12-21 22:52 UTC
 by: rY9MYewJ
 outputs: (none yet)
 
+## Plan
+
+Decided: the brief (blind; each closure checked, the new tests mutated, the dry run redone; not merged) and the FIX's plan.
+(1) Read PR 590's diff 7b7241f17..tip whole against PHONE-SPLIT-DRIVER-REVIEW §Findings M1-M3, m1-m4, n1-n3: each closed, or not, by line.
+(2) Tests: `switches_test.py` and the others run; the review's 13 mutants and the FIX's 5 rerun, plus mutants of my own on the new tests.
+(3) Dry run redone: `lab/session-survival/switches_dry.sh` paced and fill, rows to `docs/queue/PHONE-SPLIT-DRIVER-FIX-REVIEW/dry/`.
+(4) Behaviour changes checked against the FIX's rule (no arm, order or time changed). (5) Gate --brief; comment budget.
+Findings here; a blocker appends a fix row. Rules out: merging; changing the code.
+
 ## Resume
 
 2026-12-21 22:52 UTC: claimed. Next: the brief.
