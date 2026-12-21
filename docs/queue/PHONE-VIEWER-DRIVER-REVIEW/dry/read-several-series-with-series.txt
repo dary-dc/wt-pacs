@@ -1,0 +1,44 @@
+7 opens, 0 failed
+D exact on local, 1 opens, delivered exact
+  first picture, ms: median 208, 208 to 208
+  fill of the window, ms: median 217, 217 to 217
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 3, 3 to 3
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+D level on local, 1 opens, delivered exact
+  first picture, ms: median 226, 226 to 226
+  fill of the window, ms: median 232, 232 to 232
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 2, 2 to 2
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+D view on local, 1 opens, delivered view
+  first picture, ms: median 169, 169 to 169
+  fill of the window, ms: median 255, 255 to 255
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 2, 2 to 2
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+J filled on local, 1 opens, delivered view
+  first picture, ms: median 196, 196 to 196
+  fill of the window, ms: median 198, 198 to 198
+  Lossless on frame 0, ms: median 14, 14 to 14
+J filling on local, 1 opens, delivered view
+  first picture, ms: median 159, 159 to 159
+  fill of the window, ms: median 227, 227 to 227
+  Lossless on frame 0, ms: median 16, 16 to 16
+T websocket on local, 1 opens, delivered view
+  first picture, ms: median 161, 161 to 161
+  fill of the window, ms: median 233, 233 to 233
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 2, 2 to 2
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+T webtransport on local, 1 opens, delivered view
+  first picture, ms: median 178, 178 to 178
+  fill of the window, ms: median 264, 264 to 264
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 3, 3 to 3
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0

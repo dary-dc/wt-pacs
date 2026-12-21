@@ -1,0 +1,6 @@
+{"kind": "start", "at": 1797880354.502602, "chrome": null, "origins": ["local"], "series": null, "cells": "T", "pairs": 1, "seed": "a"}
+{"kind": "open", "at": 1797880354.5028698, "cell": "warm-up", "pair": 0, "origin": "local", "arm": "view", "steps": "j20", "client": "ts", "delivery": "view", "during": "", "device": {}, "failure": "the page: not in 30 s", "deviceAfter": {}, "ok": false}
+{"kind": "open", "at": 1797880389.6062613, "cell": "warm-up", "pair": 0, "origin": "local", "arm": "websocket", "steps": "j20", "client": "ws", "delivery": "view", "during": "", "device": {}, "failure": "the page: not in 30 s", "deviceAfter": {}, "ok": false}
+{"kind": "open", "at": 1797880424.6923392, "cell": "T", "pair": 0, "origin": "local", "arm": "webtransport", "steps": "f106", "client": "ts", "delivery": "view", "during": "", "place": 0, "device": {}, "failure": "the page: not in 30 s", "deviceAfter": {}, "ok": false}
+{"kind": "open", "at": 1797880459.7983649, "cell": "T", "pair": 0, "origin": "local", "arm": "websocket", "steps": "f106", "client": "ws", "delivery": "view", "during": "", "place": 1, "device": {}, "failure": "the page: not in 30 s", "deviceAfter": {}, "ok": false}
+{"kind": "end", "at": 1797880489.9874308, "wireMb": 0.0}

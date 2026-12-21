@@ -79,6 +79,8 @@ Closes 2026-12-27 23:59 UTC.
 | PHONE-SPLIT-DRIVER-REVIEW | 12-21 17:40 | PHONE-SPLIT-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
 | PHONE-VIEWER-DRIVER (added 12-21 18:30, from the phone session) | 12-21 18:30 | — | `claude/phone-viewer-driver` from `claude/release-v0`: a phone driver that times the deployed viewer on its host's own origin; its status file; draft PR | 12-23 20:00 |
 | PHONE-VIEWER-DRIVER-REVIEW | 12-21 18:30 | PHONE-VIEWER-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
+| PHONE-VIEWER-DRIVER-FIX (appended by PHONE-VIEWER-DRIVER-REVIEW, 12-21: blocker B1; M1, M2, m1-m4, n1-n3) | 12-21 20:30 | — | `claude/phone-viewer-driver` (PR 591), pulled first: the findings closed in `lab/phone/`, each tested and mutated; the dry run re-run; its status file; not merged | 12-24 20:00 |
+| PHONE-VIEWER-DRIVER-FIX-REVIEW (appended by PHONE-VIEWER-DRIVER-REVIEW, 12-21) | 12-21 20:30 | PHONE-VIEWER-DRIVER-FIX done | blind; each finding's closure checked, the new tests mutated, the dry run re-run with reports offered; findings in its status file; not merged | 12-26 20:00 |
 | MIGRATION-DOCS-INTO-RELEASE (added 12-21 19:00, the owner: no study on an old base) | 12-21 19:00 | — | `claude/migration-docs` from `claude/release-v0`: the reviewed evidence branches of this queue merged in; its status file; draft PR into `claude/release-v0` | 12-23 12:00 |
 | MIGRATION-DOCS-INTO-RELEASE-REVIEW | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE done | a merging review of `claude/migration-docs` into `claude/release-v0`; every merge read, both sides kept in each docs conflict, CI green | 12-24 12:00 |
 | IN-FLIGHT-ON-RELEASE (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/in-flight-on-release` from `claude/release-v0`: `migration-mechanics.md` §5 redone against the release's code; its status file; draft PR | 12-24 12:00 |
@@ -648,6 +650,25 @@ tests mutated; the gate. *Rules out:* any server or deploy change; running on th
 
 Blind: code read whole, the dry run redone, mutants of its own; that the driver needs no server change and sends no report.
 Findings; not merged.
+
+### PHONE-VIEWER-DRIVER-FIX (appended by PHONE-VIEWER-DRIVER-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/PHONE-VIEWER-DRIVER-REVIEW/findings.md` on `claude/phone-viewer-driver`, pulled first; no
+change to `server/`, `deploy/` or `client/`, no hook. Simplest first: B1, the page's own report read when the fill is seen
+(its `view.bytes` and `view.at` kept in the row beside the end's), and the README's list of what the rows hold says how an
+open's goodput is derived from them; M1, `--series` required (or the start refused when `/` answers the list), and an open's
+failure names the page that loaded; M2, the dry run's dev server offers reports (`--visit-reports`) and the dry run fails when
+any arrives; m1, tests that fail on the review's surviving mutants (`mutants.txt`), each mutated; m2, the budget's undercount
+said in the README or counted; m3, a rotation per pair so every arm leads once per block, as the round orders; m4 and n1-n3
+as the findings say, or the README says why not. *Rules out:* a server or deploy change; running on the phone; changing the
+cells' definitions. *Checked by:* the tests and mutants, the dry run re-run (both the single-series and the `--series-dir`
+shapes), the comment budget; the README and the line doc updated; PR 591 updated.
+
+### PHONE-VIEWER-DRIVER-FIX-REVIEW (appended by PHONE-VIEWER-DRIVER-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file, the new tests mutated with mutants of its own, the dry run
+re-run with reports offered, that the driver still needs no server change and sends no report. Findings in its status file;
+not merged.
 
 ### MIGRATION-DOCS-INTO-RELEASE (added 2026-12-21, the owner's word)
 

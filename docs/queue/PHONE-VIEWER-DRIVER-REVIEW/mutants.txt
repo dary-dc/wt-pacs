@@ -1,0 +1,18 @@
+killed   own tab: listed-before check dropped
+killed   own tab: nonce check dropped
+killed   plan: one order for every pair
+killed   plan: warm-ups last
+killed   rows: host left in
+killed   radio: first phone, not the data SIM
+killed   radio: unavailable kept
+SURVIVED measures: over 100 as >=
+killed   measures: phase slice off by one
+killed   url: telemetry=1 added
+SURVIVED wipe: telemetry choice send
+SURVIVED seen: report click saved, not captured
+SURVIVED evaluate: no retry on a missing context
+SURVIVED resume: failed opens skipped
+SURVIVED stop: never on failures in a row
+SURVIVED budget: no stop
+SURVIVED wipe: leftover files accepted
+SURVIVED cache: not disabled
