@@ -115,8 +115,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
 * **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried; no vendor or standard
   document says otherwise, [`evidence/connection-migration.md`](evidence/connection-migration.md)), so every handover
-  is a cold re-dial. *Decides:* a device reading, the phone cell written and dry-run
-  ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  is a cold re-dial: on one phone every switch did, the reader waiting 1.6–2.7 s off Wi-Fi and 0.25–0.65 s back
+  (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
+  0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, not yet split. A move waits for
+  the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed
+  write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* that split
+  ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
+  [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions and admission at accept; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).

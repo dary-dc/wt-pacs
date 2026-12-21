@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-21 (the network-change study's §7 and its Wi-Fi back anchors only); 2026-12-20 (the network-change study and its fix only); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,15 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **What a network change costs** (NETWORK-CHANGE-THEORY, 2026-12-20, `claude/network-change-theory` from
+  `claude/migration-official`): theory and the phone's 2026-12-10 rows re-read, nothing run:
+  [`../transport/evidence/network-change.md`](../transport/evidence/network-change.md). Blind review 2026-12-20: two
+  blockers (a noticing delay assumed equal across stacks; formulas and bands for one switch only), fixed 2026-12-20,
+  PR 576; owed: the fix's review; the five measurements of its §6 wait on the owner's choice. 2026-12-21: §7 fixes how
+  measurements 1 to 4 run (SPLIT-RUN-PROTOCOL; setup checks, two cells, voids, verdict rules); blind review 2026-12-21: three blockers (the transport file over USB, a fixed switch phase, `change` on
+  estimates), fixed the same day (SPLIT-RUN-PROTOCOL-FIX); its review: no blocker, one major (no anchors at Wi-Fi back), fixed the
+  same day before any round with its minors (SPLIT-RUN-PROTOCOL-FIX-2); owed: a switch offset per round in PR 590's
+  driver, an advocate per option, and the lab host serving the page for measurement 2.
 * **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
   WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
   its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
