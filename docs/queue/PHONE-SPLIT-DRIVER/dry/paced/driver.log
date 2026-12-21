@@ -1,0 +1,10 @@
+round 0 off: network None, done; change 2 close 1 closed 2 dial 2 dial-ready 2 emulated 3
+round 0 redial: network None, done; change 2 close 3 closed 3 dial 3 dial-ready 3 emulated 3
+round 0 failure: network None, done; change 2 close 3 closed 3 dial 3 dial-ready 3 emulated 3
+round 1 redial: network None, done; change 2 close 3 closed 3 dial 3 dial-ready 3 emulated 3
+round 1 failure: network None, done; change 2 close 3 closed 3 dial 3 dial-ready 3 emulated 3
+round 1 off: network None, done; change 2 close 1 closed 2 dial 2 dial-ready 2 emulated 3
+rows in /tmp/dry
+real	2m54.505s
+user	4m42.182s
+sys	0m18.244s

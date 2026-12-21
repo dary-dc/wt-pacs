@@ -1,0 +1,5 @@
+round 0 recycle: network None, done; change 2 close 2 closed 2 dial 2 dial-ready 2 emulated 3
+round 0 off: network None, done; close 1 closed 1 dial 1 dial-ready 1
+round 1 off: network None, done; change 1 close 2 closed 2 dial 2 dial-ready 2 emulated 2
+round 1 recycle: network None, done; change 2 close 3 closed 3 dial 3 dial-ready 3 emulated 3
+rows in /tmp/dry2
