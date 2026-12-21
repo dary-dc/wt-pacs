@@ -4,6 +4,20 @@ heartbeat: 2026-12-21 20:23 UTC
 by: yH1f24dt
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of `docs/paths-inventory.md` (PR 595, `claude/paths-inventory` d4f389a3e) against
+`claude/release-v0` aa8e4958e (the inventory's base, still the tip); findings only, nothing merged or removed.
+1. My own sweep first, before reading the page's rows: grep `client/`, `server/`, `deploy/`, `common/` for query params,
+   env vars, CLI flags, cargo features/cfg, build variants, option objects with alternates; list the places.
+2. Re-read every row of the page in the code: paths, default, users (product/lab/tests via grep of `lab/` and tests),
+   what removal deletes; each claim right, wrong or unverifiable.
+3. Compare my sweep with the rows: places missed.
+4. Each "decided" traced to its quoted source in `docs/lines/coordination.md` and the queue amendments.
+5. The cross-origin isolation section and the four stale doc lines checked against the code and docs.
+6. Findings (blocker / minor / nit) in `docs/queue/PATHS-INVENTORY-REVIEW/findings.md` here; a blocker appends the fix
+   rows (the review fix loop).
+
 ## Resume
 
 2026-12-21 20:23 UTC: claimed. Next: the brief.
