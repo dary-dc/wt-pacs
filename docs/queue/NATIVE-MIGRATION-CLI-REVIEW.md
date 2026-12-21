@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:39 UTC
-heartbeat: 2026-12-21 14:44 UTC
+heartbeat: 2026-12-21 14:47 UTC
 by: YAMoFxEx
-outputs: (none yet)
+outputs: findings docs/queue/NATIVE-MIGRATION-CLI-REVIEW/ at 516cecac3 on claude/work-ledger; PR 585 reviewed, not merged
 
 ## Plan
 
@@ -24,3 +24,13 @@ Findings: blocker / major / minor / note, each with how it was found, in this fi
 2026-12-21 14:39 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of PR 585 (`claude/native-migration-cli` at `d86ab0b3a`), not merged; findings in `docs/queue/NATIVE-MIGRATION-CLI-REVIEW/findings.md`, re-run rows in its `rows/`, mutants in `mutants.txt`.
+Re-run (measured): 5 tests pass; the 7 emulated cells all end `done`, every frame whole, as the worker found. The two modes differ only in the move but for M1's stamping and the old connection's close leaving from the new socket (read).
+B1 (blocker, measured): `--trigger stall` fires a change on every ask when the pace exceeds the silence, with no network change: loopback, pace 500 ms, 8 frames, reconnect made 8 connections; the protocol's E-err runs at 937 ms.
+M1: `ask` rows carry the pace tick's deadline, so one written after a reconnect's handshake is stamped before it (56.968 vs 60.072 ms, re-run). M2: the protocol's C0 arm and E-err's socket send error are not in the tool. M3: 6 of my 8 mutants survive (triggers, the fill's resume point, 0-RTT).
+m1-m4: a refused frame is re-asked every tick and the run never ends; a failed redial under the OS trigger is never retried; `udp_rx` can double-count; the emulated pace cells switch while nothing is owed.
+Fixtures: cloud container, debug builds, unshaped veth, synthetic 64 x 256 KiB and 8 x 64 KiB series, one run per cell; no device, Android build not redone; gate stops at prerequisites (no WASM pkg); no CI runs on the branch.
+NATIVE-MIGRATION-CLI-FIX and its review appended (the review fix loop); no row waited on this review. `docs/lines/native.md` is on the worker's branch: the fix row updates it.
+In plain words: the tool works for the switch it was shown, but its "stalled" detector mistakes a slow reading pace for a dead network, one time column is early exactly where the comparison is made, and two of the protocol's arms are missing; all fixable in the tool alone, before any run.
+Owner decision (carried from the worker, unchanged): whether the server should accept 0-RTT so the reconnect-with-0-RTT arm can run (a server change).
