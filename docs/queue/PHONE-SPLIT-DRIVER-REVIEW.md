@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 17:59 UTC
-heartbeat: 2026-12-21 18:04 UTC
+heartbeat: 2026-12-21 18:05 UTC
 by: cHwLyK7J
-outputs: (none yet)
+outputs: findings in docs/queue/PHONE-SPLIT-DRIVER-REVIEW.md (9a961847d); PR 590 not merged
 
 ## Plan
 
@@ -77,3 +77,12 @@ Gate: stops at prerequisites (no `wasm-pack` here: `gate.log`), as the writer's 
 2026-12-21 17:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of PR 590 (`claude/phone-split-driver` 7b7241f17); **no blocker**; not merged (the brief). Findings in this file (§Findings, 9a961847d).
+The three harness faults are closed in the code: own tab by new target + `run=` nonce, refusal while a tab shows the page; the missing-context evaluate retried 10 s; `--transport` inside `client/` or not the served file stops the run.
+Dry run redone (*measured*, tool check only; one container, desktop Chromium headless, loopback, switch simulated): paced off / redial / redial+failure, 2 rounds, 6 rows done, 40/40 frames, switch rows in order; fill off / recycle, 4 rows done, no switch inside the fill. Rows: `docs/queue/PHONE-SPLIT-DRIVER-REVIEW/dry/`. Times nothing.
+Mutants of my own: 13, 1 killed (`mutants.py`). M1: the phone's adb commands untested (Wi-Fi inverted, restore to off, URL unquoted all pass). M2: `run()`'s refusal and transport check removable unnoticed. M3: switch timing removable unnoticed.
+Minor: switch times count from the driver finding the tab (+0.26-0.28 s past the page's start in the dry run), switches after done unmarked, one failed round ends the run; nits n1-n3.
+Gate: stops at prerequisites here (no `wasm-pack`; `gate.log`), as the writer's did; CI runs no check on PR 590. Python tests, comment budget, `node --check` pass.
+For the owner, in plain words: the phone driver does what it was asked and avoids the three traps of the last phone round; on a desktop with a pretend switch it ran every arm cleanly. What is not yet proven by a test is the part only the phone runs (the Wi-Fi commands) and the safety checks' wiring, so a typo there would show only on the phone.
+Owner decision: whether M1-M3 get a fix row before the phone session uses the driver (none is a blocker), and the full gate on a host with `wasm-pack`.
