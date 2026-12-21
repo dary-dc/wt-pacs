@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 20:25 UTC
-heartbeat: 2026-12-21 20:27 UTC
+heartbeat: 2026-12-21 20:30 UTC
 by: 3yVStK6t
-outputs: (none yet)
+outputs: findings in docs/queue/LOCAL-LINK-COST-REVIEW.md (claude/work-ledger aec68f16d); fix rows appended; PR 593 reviewed, not merged
 
 ## Plan
 
@@ -76,3 +76,10 @@ One blocker, B1. The verdict per link stands; B1 moves a check (W1r) and one ban
 2026-12-21 20:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: a blind review of PR 593 (`claude/local-link-cost` b49e5281b), findings in this file's §Findings; not merged. One blocker.
+Checked: §1 recomputed from the 2026-12-10 rows (holds); §3's bands reproduce from the formula; L1-L8 verbatim, L9 drops a name (n1); every Chromium 153.0.8010.0 and WebKit-7625.2.8.18.3 line holds but B1's and two off-by-one lines (n2).
+B1 (blocker, derived from source): Android's WebSocket times its read-size window from each read's start, so after ~100 reads past a pause a frame is read in 32 KiB chunks (about 106 reads a frame, 62% of bytes in 32 KiB reads; `readsize.py`). The slow end of that link's frame band falls from 14.4 to ~6.6 ms; check W1r as written would refute a correct engine.
+Minor: m1 (the WebSocket's "1.1 Gbit/s" is the scheme's figure), m2 (a busy thread is not bounded by a display frame), m3 (the CPU share omits call costs: ~2.7%, not under 2%), m4 (W1t's two thresholds disagree); n1-n3.
+The study's verdict per link stands: no link binds on the 12-10 network. Fix rows LOCAL-LINK-COST-FIX and its review appended. The line doc is on the study's branch, left to the fix row.
+Owner, in plain words: the study's numbers and sources check out and its answer stands — none of the three local links slows the viewer. One prediction is wrong: Android's local socket switches to big reads partway through each picture, so it is cheaper than the study says, and one of its proposed checks would have flagged a correct phone as wrong. A fix row corrects that. No decision asked.
