@@ -37,9 +37,9 @@ gains only a half-received frame's resend (*NM* §4, *derived*).
 
 | | **A** the page in an app over a native QUIC part | **B** a shell over the OS's own stack | **C** a full native client | **D** the browser with a fast reconnect (comparator) |
 | --- | --- | --- | --- | --- |
-| Android | system WebView, the page bundled, a Rust QUIC part on quinn speaking `wt-pacs/1`, reached by a loopback WebSocket | the page's own HTTP/3 `fetch` in the WebView (or Chrome): Chromium's stack, migrating on the OS's signal; a frame door on HTTP/3 needed | the Rust core (`client/native`) with a Kotlin UI | Chrome as today, plus a dial on `change` and a make-before-break dial |
-| iOS | WKWebView, the page **on the app's scheme**, the same QUIC part (quinn untested on iOS) | WKWebView, a Swift part on Network.framework raw QUIC (`wt-pacs/1`) with `.handover` | the Rust core with a Swift UI (quinn untested on iOS) | Safari 27 as today; no `change` event, so no early dial |
-| kept of the browser client | **all of it**; the client unchanged (*AS* §3, §9.2, derived) | Android: the page, a new HTTP fetch path for frames; iOS: the page and a new local link | the core's modules (built), not the page: every screen again | all of it |
+| Android | system WebView, the page bundled, a Rust QUIC part on quinn speaking `wt-pacs/1`, reached by a loopback WebSocket | the page's own HTTP/3 `fetch` in the WebView (or Chrome): Chromium's stack, migrating on the OS's signal; a frame door on HTTP/3 needed | the Rust core (`client/native`) under a shape of [`../README.md`](../README.md) §4 (one UI codebase, or Kotlin per platform) | Chrome as today, plus a dial on `change` and a make-before-break dial |
+| iOS | WKWebView, the page **on the app's scheme**, the same QUIC part (quinn untested on iOS) | WKWebView, a Swift part on Network.framework raw QUIC (`wt-pacs/1`) with `.handover` | the Rust core, the same UI as on Android in a one-codebase shape or a Swift UI (quinn untested on iOS) | Safari 27 as today; no `change` event, so no early dial |
+| kept of the browser client | **all of it**; the client unchanged (*AS* §3, §9.2, derived) | Android: the page, a new HTTP fetch path for frames; iOS: the page and a new local link | the core's modules (built), not the page: every screen again, once in a one-codebase shape (§2 C) | all of it |
 | eliminated | Electron on phones (*AS* S1) | WebTransport and raw QUIC on Android's own stack (*quic.md* §1, *CM* §6.2); WebTransport on Apple's (*CM* §6.2, not found) | nothing | nothing |
 
 ## 1. The survey, and what is eliminated
@@ -53,7 +53,7 @@ constraint that removes it where one exists. *Removed* means for that platform o
 | HTTP/3 `fetch` migrated by a browser | everywhere but Chromium on Android | "Network-change migration requires NetworkHandle support, which are currently only supported on Android" (*CM* §6.1); Firefox marks the connection don't-reuse (*CM* §6.2); WebKit leaves `multipathServiceType` at `none` (*CM* §6.2) | B on Android |
 | Electron as the shell | phones | "cross-platform apps that work on Windows, macOS, and Linux" (*AS* §1, S1) | A on desktop only, beside Tauri |
 | Android's own stack (Cronet, HttpEngine) carrying the session | **WebTransport and raw QUIC** | "Android's Cronet/HttpEngine is HTTP only: no raw QUIC, no ALPN of ours, no WebTransport" ([`../quic.md`](../quic.md) §1); "The package's classes … include no WebTransport" (*CM* §6.2) | B on Android over plain HTTP/3 only |
-| Apple's own stack carrying a WebTransport session | **WebTransport** | "No public Network.framework or URLSession WebTransport API in Apple's reference" (*CM* §6.2, *not found*; `nw_parameters_create_webtransport_http` has no public page, *MM* §3) | B on iOS over raw QUIC with our ALPN, which Network.framework allows ([`../quic.md`](../quic.md) §1, §4) |
+| Apple's own stack carrying a WebTransport session | **WebTransport** | no public API to build it on: "No public Network.framework or URLSession WebTransport API in Apple's reference" (*CM* §6.2, *not found* at the date read, 2026-12-20; `nw_parameters_create_webtransport_http` has no public page, *MM* §3). The hard constraint is that absence at that date: an undocumented function is no ground to build a product on (*theory*; App Review's rule on non-public API is not quoted in the evidence read), so it holds until Apple's reference documents one | B on iOS over raw QUIC with our ALPN, which Network.framework allows ([`../quic.md`](../quic.md) §1, §4) |
 | a page in WKWebView loaded from the network reaching a loopback WebSocket | iOS, an `https` page | WebKit's mixed-content check blocks `ws://` loopback from an `https` document (*AS* §9.2, derived from WebKit `WebKit-7625.2.8.18.3`) | A on iOS with the page on the app's own scheme, which App Review already favours (*AS* §6) |
 | migration across an address family | every client | a client may not change the server's address (RFC 9000 §9, in *NC* §3) | every candidate reconnects there |
 | multipath (RFC 10069) | not a candidate today | released only in noq, a quinn fork ([`../quic.md`](../quic.md) §2 Mobility; *MM* answer (2)) | an option inside A or C later, the owner's decision 3 in [`../quic.md`](../quic.md) §5 |
@@ -139,14 +139,25 @@ app (Tauri 2: Rust)                                            server (unchanged
 ### C. A full native client
 
 * **The Rust core as built** (`client/native`: `transport` on quinn and `wt-pacs/1`, native OpenJPH and dav1d, the frame
-  check, the file cache, the painter on wgpu; [`../README.md`](../README.md) §Status, §8.4) with a native UI per platform
-  through UniFFI, the shape the README ranks first ([`../README.md`](../README.md) §4). The network part is the same
-  QUIC part as A's, in process, with the same OS signal and binding; it may also use a probing stack (neqo, quic-go)
-  if a move before the drop is wanted (*MM* §4: quinn has no probe).
+  check, the file cache, the painter on wgpu; [`../README.md`](../README.md) §Status, §8.4) under one of the app shapes
+  [`../README.md`](../README.md) §4 lists (the owner's decision 2 there; the table states no ranking). The network part is
+  the same QUIC part as A's, in process, with the same OS signal and binding; it may also use a probing stack (neqo,
+  quic-go) if a move before the drop is wanted (*MM* §4: quinn has no probe).
 * **Kept:** the core's modules, which mirror the browser's ([`../../client/design.md`](../../client/design.md) §What it
-  is); **not kept:** the page: every screen, the UI, the display controls again per platform ([`../README.md`](../README.md)
-  §4, the mobile window untried). Gains A lacks: native decode routes (the `P010` route, [`../README.md`](../README.md) §Status), no WebView
-  feature question.
+  is); **not kept:** the page. What replaces it depends on the shape, each as §4 gives it (*source*: the README's table;
+  the mobile window untried for every shape):
+
+  | shape (§4) | the UI written | on the phones | its named limit |
+  | --- | --- | --- | --- |
+  | native UI per platform through UniFFI | once per platform: SwiftUI/UIKit, Compose | both | "no cancellation" in UniFFI (the prefetch needs its own cancel channel); N interfaces |
+  | Slint (pure Rust) | **once** | both ("all five (iOS in Rust only)") | GPLv3 with a disclosure, or commercial; wgpu behind `unstable-wgpu-*`; "accessibility thin on mobile" |
+  | Compose Multiplatform | **once**, in Kotlin | both ("iOS stable since 1.8.0") | UniFFI's third-party KMP bindings; on iOS UIKit interop for the surface |
+  | Flutter | **once**, in Dart | both | "five texture paths" (a `CVPixelBuffer` copy on Apple, `SurfaceProducer` on Android) |
+  | egui / iced | once | egui Android only ("egui: no iOS"); iced neither ("iced: no mobile, \"experimental\"") | not both phones |
+
+  At its best C writes every screen once, in Slint, Compose Multiplatform or Flutter, and keeps one UI codebase as the page
+  does today; which shape is the owner's decision 2, not this file's. Gains A lacks: native decode routes (the `P010`
+  route, [`../README.md`](../README.md) §Status), no WebView feature question.
 * **Per platform:** Android (quinn has Android CI), iOS (no iOS CI; receive cost unknown, [`../quic.md`](../quic.md) §1),
   desktop (the winit window exists).
 
@@ -196,8 +207,9 @@ device's address renewed:** no band for any candidate (*NC* §4, *NM* §4: no `S
 **What theory says the choice turns on** (*derived* from the rows above):
 
 1. On Wi-Fi lost, A and C lead D by `(S + D_wt) − (S_b + D_os)` less 0.1–0.3 s of round trips, a term with no row. If it
-   is small (the phone's own switch dominates and binding early fails), the installed candidates buy at most 0.05–0.17 s
-   (*NC* §4, native reconnecting) for the cost of an app.
+   is small (the phone's own switch dominates and binding early fails), the installed candidates buy about 0.05–0.17 s
+   (*derived*: *NC* §4's lower bound for native reconnecting, "at least 0.05–0.17 s", with the term at zero) for the cost
+   of an app.
 2. Inside A and C, migration against re-dial is decided by the fill, not by the reading pace (*NM* §4–§5).
 3. B on Android keeps the page and installs nothing, but migrates only with a request open, needs a second door on the
    server, and its validation cost is the same as the others' (theory).
@@ -238,7 +250,7 @@ Four ways to keep a reader's picture coming when the phone changes network were 
 new network. **B**: the same idea with the phone's own networking: on Android that is simply the page fetching frames
 over HTTP/3, which Chrome already moves, though only while a request is open and only with a second way of serving
 frames on the server; on iPhones a small Swift piece using Apple's networking. **C**: a full native app, which keeps our
-Rust core but rebuilds every screen. **D**: today's browser page, reconnecting faster. On the one switch we have numbers
+Rust core but writes every screen again, once if a cross-platform toolkit is chosen. **D**: today's browser page, reconnecting faster. On the one switch we have numbers
 for, leaving Wi-Fi, the browser waited 1.6 to 2.7 seconds, and almost all of that is the phone switching and the browser
 noticing, not the reconnect. Moving the connection, rather than reconnecting, saves little against our server: at
 best the resend of a picture half downloaded. So an app pays off only if it can notice the change sooner and use mobile

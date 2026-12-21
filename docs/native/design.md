@@ -4,7 +4,7 @@ The native client as it is designed now, and the open choice of a client that ke
 change. The plan, its measurements and the owner's decisions: [`README.md`](README.md); the QUIC stacks:
 [`quic.md`](quic.md), [`quic-compared.md`](quic-compared.md); the reasons and numbers: [`evidence/`](evidence/); the work
 in flight: [`../lines/native.md`](../lines/native.md). Rewritten in place, never appended to (`CLAUDE.md` §Docs). Not
-drawn yet: no `design.html`.
+drawn yet: `design.html` is owed ([`../lines/native.md`](../lines/native.md) §In flight).
 
 ## What it is
 
@@ -13,7 +13,7 @@ built, paused (client/native)                            the open choice (eviden
  core: transport · verify · decode · cache · paint         A  app shell: the page, unchanged ── local link ── QUIC part
    │  wt-pacs/1 (raw QUIC, quinn)                          B  app shell over the OS's stack (Android: the page's HTTP/3 fetch;
    ▼                                                           iOS: a Swift part on Network.framework)
- server: one endpoint, h3 and wt-pacs/1 (--raw-quic)       C  the core above, a native UI per platform
+ server: one endpoint, h3 and wt-pacs/1 (--raw-quic)       C  the core above, its UI in a shape of README §4
  window: winit + the painter on wgpu (lab)                 D  the browser, re-dialling faster (the comparator)
 ```
 
@@ -57,8 +57,8 @@ platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md
 Options, each at its best and none eliminated on a phone ([`evidence/migrating-client.md`](evidence/migrating-client.md)
 §1–§2): **A** the page in an app shell over a QUIC part (keeps the whole client); **B** an app shell over the OS's own
 stack (Android: the page's HTTP/3 `fetch`, which Chromium moves with a request open, and a frame door on HTTP/3; iOS: a
-Swift part on Network.framework raw QUIC with `.handover`, moving after the loss); **C** the native core with a native UI
-(keeps the core, not the page); **D** the browser re-dialling on `change`, before the transport file, and
+Swift part on Network.framework raw QUIC with `.handover`, moving after the loss); **C** the native core under a shape of [`README.md`](README.md) §4
+(keeps the core, not the page; every screen again, once in Slint, Compose Multiplatform or Flutter); **D** the browser re-dialling on `change`, before the transport file, and
 make-before-break. *Theory* (§3 there): on Wi-Fi lost the browser waited 1.6–2.7 s (*measured*, one S23), almost all the
 phone's switch and the browser's noticing; A and C wait `S_b + D_os` + 0.24–0.51 s (*derived*), so they lead D only by
 how much sooner a native part hears the OS and sends on mobile, a term no row has; B's move waits the server's path
