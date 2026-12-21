@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:13 UTC
-heartbeat: 2026-12-21 20:13 UTC
+heartbeat: 2026-12-21 20:14 UTC
 by: HZFAqZbe
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked by: each number traced to a quote; the ranking re-derivable from the tab
 
 ## Resume
 
+2026-12-21 20:14 UTC: 20:20 plan pushed; read network-change.md §3-§4. Next: source survey (frequencies, outage lengths), then write docs/transport/evidence/network-change-ranking.md on claude/network-change-ranking from origin/claude/release-v0.
 2026-12-21 20:13 UTC: claimed. Next: the brief.
 
 ## Result
