@@ -39,7 +39,10 @@ only where it beats the browser on a measurement.
   scheme, the reply proxy idle and behind a busy UI thread, the message port, the shared-buffer message where offered)
   timed at 262 144 B frames and a 34 MB fill, interleaved by round, against the local link cost study's §5 checks
   (branch `claude/local-link-cost`); its protocol and verdict rule fixed in the work ledger before any run. Built,
-  unit tests and desktop smoke green, mutants caught; owed: its review, then the run on the phone.
+  unit tests and desktop smoke green, mutants caught. Reviewed 2026-12-21: one blocker (the fill thresholds were the
+  study's 16-frame bands for a 130-frame fill) and minor findings, all closed 2026-12-21: the thresholds restated from the
+  study's script at 130 frames, the frame rule allowing half the clock bracket, the clock mapping tested in the smoke.
+  Owed: the review of those fixes, then the run on the phone.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 
@@ -49,14 +52,14 @@ only where it beats the browser on a measurement.
 | --- | --- | --- |
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
-| #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft, unreviewed |
+| #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft; the local links' review fixes owe their review |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
 
 All paused with the line; the order to resume them is [`../native/README.md`](../native/README.md) §Status.
 
-* **The local links on the phone** (the phone session's, after the probe's review): *Local links, timed* once, on
+* **The local links on the phone** (the phone session's, after the review of its fixes): *Local links, timed* once, on
   charge, about 25 minutes; W1r's read sizes need a WebView net log taken outside the probe.
 
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
