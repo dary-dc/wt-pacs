@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (the app shell), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (the app shell, §9 corrected), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -24,9 +24,12 @@ only where it beats the browser on a measurement.
   page's metadata and transport-file fetches and needs the server's `--raw-quic`; App Review 2.5.2 and 4.7; Capacitor's
   desktop not found; WebSockets' Local Network Access state; quinn untested on iOS); the correction's blind review owed.
   2026-12-21: the two unknowns read in Chromium 153 and WebKit source, with the probe's pre-registered checks (§9 of the
-  same file; branch `claude/app-shell-probe-theory`, draft PR into `claude/app-shell-options`); its blind review owed.
-  Android isolates with the allowlist on WebView 153+ and a `Document-Isolation-Policy` header; WKWebView isolates a page
-  on the app's scheme by its headers; WebView does not gate loopback, WKWebView blocks it from an `https` page; the
+  same file; branch `claude/app-shell-probe-theory`, draft PR 581 into `claude/app-shell-options`); blind-reviewed and
+  corrected the same day (B1: in WKWebView an app-scheme page reads `crossOriginIsolated` true without
+  `SharedArrayBuffer`, i1 now tests the memory and i1b the https page; threaded decoders need isolation; the allowlist
+  sits behind a flag on by default); the fix's blind review owed.
+  Android isolates with the allowlist on WebView 153+ and a `Document-Isolation-Policy` header; WKWebView gives
+  `SharedArrayBuffer` only to a page loaded through the network; WebView does not gate loopback, WKWebView blocks it from an `https` page; the
   product's cine needs no `SharedArrayBuffer` (only `configOf`'s guard does). The Android probe app is its own row.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
