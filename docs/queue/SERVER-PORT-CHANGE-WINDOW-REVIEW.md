@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:18 UTC
-heartbeat: 2026-12-21 17:18 UTC
+heartbeat: 2026-12-21 17:22 UTC
 by: XwUouhYY
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: each mutant's run; the gate log in `docs/queue/SERVER-PORT-CHANGE-WI
 
 ## Resume
 
+2026-12-21 17:22 UTC: 17:35 UTC: plan pushed; patch read against quinn-proto 0.11.19 migrate() and quinn-udp 0.5.16 decode (no unmapping), upstream main unchanged. Next: in /tmp/wt-rev (PR branch) cargo test -p series-server -- congestion_window x5, then own mutants R1-R5, then merge into release-v0 and gate.
 2026-12-21 17:18 UTC: claimed. Next: the brief.
 
 ## Result
