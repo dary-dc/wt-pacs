@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (§In flight, the migrating client), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -31,6 +31,10 @@ only where it beats the browser on a measurement.
   does). The image still copies the crate, which the workspace needs to resolve.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
+* **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
+  its best, the runs that choose, the choice open: [`../native/design.md`](../native/design.md) §Open 1–5,
+  [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`,
+  its blind review (an advocate per candidate) owed.
 
 ## PRs
 
@@ -44,6 +48,9 @@ only where it beats the browser on a measurement.
 
 All paused with the line; the order to resume them is [`../native/README.md`](../native/README.md) §Status.
 
+* **For the migrating client** ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §4): the
+  switch client emulated then on the phone (PR 585), the Android WebView probe (PR 584), the split of the browser's wait
+  (PR 583); then a head-to-head on one phone, A or C against D, not yet pre-registered.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
