@@ -36,7 +36,7 @@ only where it beats the browser on a measurement.
   [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`, draft PR 587,
   reviewed blind 2026-12-21 (an advocate per candidate); its findings closed on the same PR 2026-12-21: B on Android
   written with a request held open and put in the runs that choose, C's UI cost per app shape, D's liveness check
-  (theory), the bound's and the Apple elimination's wording. Next: the fixes' blind review. Owed: a `design.html` beside [`design.md`](../native/design.md),
+  (theory), the bound's and the Apple elimination's wording. The fixes' blind review 2026-12-21: all closed, no blocker; one minor (C on a phone re-opens the shape the owner decided 2026-10-29, say so) and four nits, owed at the next edit. Owed: a `design.html` beside [`design.md`](../native/design.md),
   the design drawn (`CLAUDE.md` §Docs), once the review holds.
 
 ## PRs
