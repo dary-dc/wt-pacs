@@ -19,3 +19,9 @@ X6 refused fill covers its frame only: killed by result:
 X7 udp_rx added on a failed dial too (m3): SURVIVES
 X8 a reconnect re-asks nothing in pace: killed by result:
 X9 none binds the route's source: killed by result:
+
+# Emulated and named reruns (emu2.sh)
+Y1 (B2 undone) on the shaped no-switch pace-937 run: change rows=7, moves=7, done twice=0 udp_rx=1624973 conns=1
+W2 a change does not restart the silence: killed by run::tests::a_dark_path_changes_once_per_silence
+W4 an ask after an idle spell keeps the old quiet: killed by run::tests::a_pace_slower_than_the_silence_is_no_change
+W5 the silence fires with nothing owed: killed by run::tests::a_pace_slower_than_the_silence_is_no_change
