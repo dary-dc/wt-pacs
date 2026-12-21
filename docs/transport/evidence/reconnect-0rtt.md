@@ -3,7 +3,8 @@
 How much of a reconnect after a network change 0-RTT, TLS session resumption or an address-validation token (NEW_TOKEN)
 could remove, for which clients, and what this server would change to allow it. Written 2026-12-21 from sources and
 code only: nothing built, nothing run; corrected the same day after its blind review (a crowded server's Retry,
-§(a)). Every claim is labelled **source** (quoted or read at a named version),
+§(a)), and after the correction's review (the `wire.rs` range; the browser's 3 on a crowded server, token or not;
+"every client that holds no address token"). Every claim is labelled **source** (quoted or read at a named version),
 **theory** (reasoned from sources) or **derived** (arithmetic on measured terms); nothing here is measured.
 
 The terms (`R`, `S`, `D`, `a`, `X(B)`, `F`, `f`) and the arms are `network-change.md` §4's, on
@@ -88,7 +89,7 @@ session: the floor stays one round trip for the handshake and one for the CONNEC
 | crowded, a token valid for this IP, no 0-RTT | 2: no Retry | theory |
 | crowded, no token, 0-RTT request | 2, no cap: the client resends its 0-RTT after the Retry, and the retried Initial's token validates the address | theory |
 | crowded, a token valid for this IP, 0-RTT request | 1, no cap | theory |
-| WebTransport (draft-17) | 2 at best (3 on a crowded server without a token): the CONNECT may not ride 0-RTT | source |
+| WebTransport (draft-17) | 2 at best (3 on a crowded server, token or not: Chromium's WebTransport client drops every NEW_TOKEN, §(b)): the CONNECT may not ride 0-RTT | source |
 
 The crowded 0-RTT rows rest on (*source*): RFC 9000 §17.2.5.3, "A client MAY attempt 0-RTT after receiving a Retry
 packet by sending 0-RTT packets to the connection ID provided by the server."; quinn's client does, "Retransmit all
@@ -132,7 +133,7 @@ is held. Our clients today: the paused native client builds a new rustls configu
 data, and awaits the handshake (`client/native/src/transport.rs:65–74`), so it neither resumes nor sends 0-RTT;
 wtransport 0.7.2's client has no `into_0rtt` call anywhere in the crate; the switch client on
 `claude/native-migration-cli` (PR 585, not merged) has a `zero_rtt` option that sets `enable_early_data` and calls
-`into_0rtt` (`lab/switch-client/src/wire.rs:26–47` at `b55334fea`).
+`into_0rtt` (`lab/switch-client/src/wire.rs:28–49` at `b55334fea`).
 
 **This server accepts no 0-RTT and sends no NEW_TOKEN** (*source*, re-read from `docs/native/evidence/native-migration.md`'s finding, PR 582 at `18a08d1a4`):
 wtransport's `build_default_tls_config` (`tls.rs:635–657`) leaves rustls's `max_early_data_size: 0`
@@ -258,7 +259,7 @@ send about three times what it has received from an address it has not verified 
 are bigger than that, so most of the picture still arrives when it would have. Only a client that already holds an
 "address token" for the new network gets the full saving, one round trip, 49–111 ms on the phone's mobile link,
 at least 2–8 % of a reconnect's wait. That is while the server is quiet. Once half of its places are taken (128
-sessions, or 8 from one address, by default), it makes every client it does not yet know prove its address first,
+sessions, or 8 from one address, by default), it makes every client that holds no address token from it prove its address first,
 which costs one more round trip; a phone that has just changed network is such a client. There 0-RTT saves a full
 round trip whatever the picture's size, an address token saves another, and the two together save two (98–222 ms on
 the mobile link); the browser still gets none of it. Replay is not a danger for us, because every request we have only
