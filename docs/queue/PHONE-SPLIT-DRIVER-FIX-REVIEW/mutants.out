@@ -1,0 +1,28 @@
+killed   R1 switch command inverted
+killed   R2 restore disables Wi-Fi
+killed   R3 url not quoted for adb shell
+killed   R4 simulated wifi-off sends change only
+killed   R5 switch not waited to its time
+killed   R6 run does not refuse stale tabs
+killed   R7 run skips the transport check
+killed   R8 target without a websocket accepted
+killed   R9 restore not called after a round
+killed   R10 not-ready limit ignored
+killed   R11 close_tab fallback never tried
+killed   R12 rows written in arm order not round order
+killed   R13 result not read once done
+killed   F1 after_done not read
+killed   F2 a raising round ends the run
+killed   F3 stale by path alone
+killed   F4 devtools socket left open
+killed   F5 net-log accepted under simulate
+killed   V1 restore's failure stops the round
+killed   V2 the device serial dropped
+SURVIVED V3 a raising round not restored in run()
+SURVIVED V4 after_done reads ready, not done
+SURVIVED V5 only a RuntimeError round is a row
+SURVIVED V6 stale ignores the origin's host
+killed   V7 nonce not required of the target
+SURVIVED V8 before listed after the open
+killed   V9 a switch's at read before its wait
+killed   V10 the round's why dropped
