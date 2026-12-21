@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 20:11 UTC
-heartbeat: 2026-12-21 20:19 UTC
+heartbeat: 2026-12-21 20:21 UTC
 by: ctJ2UBsn
-outputs: claude/local-link-cost b49e5281b
+outputs: claude/local-link-cost b49e5281b, PR 593
 
 ## Plan
 
@@ -24,3 +24,12 @@ that base (it lives on `claude/migrating-client-design`), so its one line is nam
 2026-12-21 20:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: `docs/native/evidence/local-link-cost.md` (+ `local_link_cost.py`, `docs/lines/native.md`) on `claude/local-link-cost` b49e5281b, draft PR 593 into `claude/release-v0`; not merged.
+Theory only, read at Chromium 153.0.8010.0 and WebKit-7625.2.8.18.3 plus official pages (L1-L9, verbatim). Network measured: 2026-12-10 LTE rows, exact fills 32.5-39.4 Mbit/s, window 6.99-8.34 s.
+Bands (CPU terms unsourced): a 262 144 B frame costs 0.1-15 ms on the phone vs 53-65 ms on the wire; 34 MB 6-724 ms vs 6.9-8.4 s. No link binds below ~1.1 Gbit/s except iOS's message channel (no binary, base64) at ~380 Mbit/s.
+Derived from source: Android's scheme holds a frame's tail until 64 KiB more or end of response (needs one response a frame); iOS's WKURLSchemeTask didReceive waits on the app's main run loop; Android's WebSocket reads 1000 B at reading pace; WebKit lifts NSURLSessionWebSocketTask's message cap.
+Verdict (theory): loopback WebSocket first on both (client unchanged), the scheme second, the message channel last on iOS. Refuting checks: W1t, W1r, S1t, S1f, M1t, i3t, i5t (§5).
+Limits: one S23 on LTE, one evening; unsourced copy/IPC/hop bands; WebKit's SharedBuffer IPC encoding and Blink's fetch-body chunking not read.
+Gate: --quick --no-browser stops at prerequisites here (WASM client not built); no CI workflow ran on the branch. design.md (on claude/migrating-client-design) not edited: its Open 4 line is in the PR body.
+Owner, in plain words: none of the three doors between the app's network part and the page slows the viewer on the measured mobile network; they differ in behaviour (port vs main thread vs base64), so the local socket is recommended, the app's own address next. No decision asked.
