@@ -20,9 +20,12 @@ require: a port-only change *may* keep the congestion window. Two are the client
 the old network drops needs a client that can send on a network that is not yet the default, and using the OS's signal at
 once needs a client that listens to the OS. (2) **The multipath draft is now RFC 10069** (November 2026), with the
 draft-21 transport parameter `0x3e` unchanged. (3) Per platform, read from §3 and PR 577's table: no browser's WebTransport
-session gets any of the five, because none migrates it; a native client on its own QUIC stack can get all five where
-the stack exposes a probe and the app binds to the new network (Android) or opts in to handover (Apple, HTTP/3 and QUIC
-only, no WebTransport) — §4.
+session gets any of the five, because none migrates it; a native client on its own QUIC stack with WebTransport (quinn,
+neqo, quic-go) gets the first three and, where the stack probes first (neqo, quic-go) and the app binds to the new
+network and listens to the OS, the last two; Apple's handover moves HTTP/3 and QUIC apps only after the primary
+interface is lost, with no WebTransport (§4). (4) **This server gives no client the port-only benefit as it binds
+today**: quinn keeps the window only for an IPv4 peer whose IP is unchanged, and on the dual-stack socket every IPv4
+peer arrives as an IPv6 address (*derived*, §3).
 
 ## 1. The mechanisms, from the standards
 
@@ -146,16 +149,106 @@ new one is ready; network-change.md §2's "may bind its new socket" row).
 
 ## 3. The table: each implementation, each mechanism
 
-TABLE
+Read 2026-12-21 at each stack's newest release tag; every cell *source code* at that tag unless labelled. Values:
+**on** (supported, on by default), **off** (supported, off until the named switch), **no** (not supported: the source
+says so), **not found** (searched as the note says, nothing found). Each cell names its file and line; the tags and
+commits are below the table. "Probe first" means the new path is validated while the old still carries data (make
+before break); "port-only keeps" means a change of the peer's port alone keeps the congestion window and RTT (RFC 9000
+§9.4's *may*), as the **sender** applies it.
+
+| stack (tag) | fresh connection ID on a new path | probe first, then move | move without a probe | as server: accepts a move, validates, 3× limit | port-only keeps the window | preferred address | multipath (RFC 10069) | learns of a network change from the OS | WebTransport over the same connection |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **quinn** as this server uses it (quinn 0.11.11, quinn-proto 0.11.18, quinn-udp 0.5.15) | on: `update_rem_cid`, "Switch to a previously unused remote connection ID, if possible", after a peer's move ("// Break linkability, if possible") | **no** client probe API: `local_address_changed()` is `update_rem_cid(); ping()` (*derived*: nothing validates before the switch) | on: `Endpoint::rebind` (`quinn/src/endpoint.rs:243`), "Allows the endpoint's address to be updated live, affecting all active connections": the whole endpoint, not one connection | **on**: `migration: true`, "Enabled by default." (`config/mod.rs`); a new path gets a challenge and `validated: false`; 3×: `paths.rs` `self.total_recvd * 3 < self.total_sent + bytes_to_send`; this server sets `quic.migration(true)` | **IPv4 only, by IP, not port**: `migrate()`, "// Reset rtt/congestion state for new path unless it looks like a NAT rebinding." `if remote.is_ipv4() && remote.ip() == self.path.remote.ip()` → `PathData::from_previous`; an IPv6 change, port-only included, resets. **On this server's dual-stack socket every IPv4 peer is an IPv6 address** (quinn-udp `unix.rs`, `AF_INET6` → `SocketAddr::V6`, no unmapping; ipv6(7): "When you get an IPv4 connection or packet to an IPv6 socket, its source address will be mapped to v6."), so **every change resets** (*derived*) unless the server is bound to an IPv4 address (`--bind`, or the IPv4 fallback) | server advertises (`preferred_address_v4`/`_v6`); client **not found** using it (only the ID is stored) | not found (grep `multipath`, `initial_max_path_id`) | not found (grep netlink, `NotifyIpInterfaceChange`, `nw_path_monitor`): the app calls `rebind` | wtransport 0.7.2 (this server) and web-transport-quinn 0.14.0: `remote_address()` reads the live connection; nothing pins the address (*derived*: the session rides the `Connection`) |
+| **quinn** newest (quinn-proto 0.11.19, quinn 0.11.12) | as above | as above | as above | as above | as above (the 0.11.18 → 0.11.19 diff of `connection/mod.rs` leaves `migrate()` unchanged) | as above | not found; the fork noq is not read here | not found | as above |
+| **Google QUICHE as Chromium ships it** (Chromium `160.0.8195.60`, QUICHE `848d07c2`) | on, server-issued only: the client sets no client ID (`quic_connection.cc:6754`); `UpdateConnectionIdsOnMigration` takes an unused one (`:7372`) | **on in Chromium on Android** (the feature's default, `features.cc:492–497`): "// Probe the alternative network, session will migrate to the probed" (`quic_chromium_client_session.cc:3602`), switching on success; also back to the default network: "// Stay on the current network. Try to migrate back to default network" (`:3155`) | on, Android: "// Current network is being disconnected, migrate immediately to the" → `MaybeMigrateWithoutProbing` (`:3106`, `:3236`) | QUICHE's server (not shipped in Chromium): reverse path validation (`quic_connection.cc:5908`), the anti-amplification factor `3` (`quiche_protocol_flags_list.h:175`) | **on, port-only exactly**: client `if (version().IsIetfQuic() && !is_port_change) { … OnConnectionMigration(/*reset_send_algorithm=*/true);` (`quic_connection.cc:1219–1220`); server "// Update congestion controller if the address change type is not PORT_CHANGE." (`:5777`) | **on**: `bool allow_server_migration = true;` (`quic_context.h:213`); the client probes the address after the handshake | **no** (*derived*: no multipath frame type or parameter in five core files; only the old tag `MPTH`) | **Android only**: `network_change_notifier.h:328`, "// Only implemented for Android (Lollipop and newer), no callbacks issued when"; the pool's `OnNetworkDisconnected`, `OnNetworkSoonToDisconnect` (notifies only), `OnNetworkMadeDefault` | **no**: Chromium's WebTransport client opens its socket once in `DoConnect` (`dedicated_web_transport_http3_client.cc:815`), no `migrat` symbol |
+| **Cronet** (same tag) | as Chromium | **off**: "// Explicitly disable network-change migration on Cronet." (`url_request_context_config.cc:963–965`); on with `setEnableDefaultNetworkMigration` | off, as the previous | client only | as Chromium | on (inherits `allow_server_migration`) | no (as Chromium) | Android hooks, migration off by default | **not found**: no WebTransport class in the Java API, none in `components/cronet/android/BUILD.gn` |
+| **HttpEngine** (`android.net.http`, reference "Last updated 2026-12-17 UTC", *document*) | not documented | an option, `setDefaultNetworkMigration`: "If enabled, active QUIC connections will be migrated onto the new network when the platform indicates that the default network is changing."; default "platform default value", not stated (*theory*: off, as Cronet) | as the previous | client only | not documented | not documented | not documented | the platform's signal, by the quoted option | **not found** in the package |
+| **Cloudflare quiche** (`0.30.2`, `39247d72`) | on, IDs supplied by the app (`new_scid`, `lib.rs:7526`); `migrate` takes the lowest unused one | **on**: `probe_path` (`lib.rs:7390`), "Requests the stack to perform path validation of the proposed 4-tuple", then `migrate` (*derived*: the old path stays active until `set_active_path`) | on: `migrate` (`:7432`), "// Change the active path." | on, no off switch found: "// Automatically probes the new path." (`:9354`), `MAX_AMPLIFICATION_FACTOR: usize = 3` (`:458`); `disable_active_migration` only sets the parameter; tokio-quiche sends it by default ("Defaults to `true` (meaning disabled).", `tokio-quiche/src/settings/quic.rs:131`) | **no**: each path builds its own recovery (`path.rs:302`); no port check (*derived*) | **no**: "// TODO: decode preferred_address" (`transport_params.rs:348`) | not found | not found | **not found** (none in `quiche/src/h3`) |
+| **s2n-quic** (`v1.93.0`, `6ecedfc1`) | on (`path/manager.rs:439`, `consume_new_id_for_new_path`) | **no**: "//# Clients are responsible for initiating all migrations." then `debug_assert!(Config::ENDPOINT_TYPE.is_server())` (`manager.rs:334`) | not found | **on**: "Sets whether active connection migration is supported for a server endpoint (default: true)" (`limits.rs:416`); `ANTI_AMPLIFICATION_MULTIPLIER: u8 = 3` (`limits.rs:39`) | **no**, marked `//= type=TODO` against the RFC's MAY (`manager.rs:398–399`) | no (*derived*: a codec only, no use) | not found | not found | **not found** (none in the repository) |
+| **neqo** (`v0.37.0`, `7a57baed`) | on (`cid.rs:293`) | **on**: `migrate(local, remote, force, now)` (`connection/mod.rs:2154`), "Otherwise, migration occurs after the path is probed successfully." | on: "If `force` is true, then migration is immediate." | on, no off switch found: `handle_migration`, "Need to probe the old path if the peer migrates." (`path.rs:320`); 3×: `self.received_bytes.checked_mul(3)` (`path.rs:1207`) | **no**: a new port makes a new path with a new sender and `RttEstimate::new` (`path.rs:639`, `:650`) | **on, both sides**: client `PreferredAddressConfig::Default`, `migrate_to_preferred_address` probes first (`connection/mod.rs:2219`) | not found | not found (the `mtu` crate's netlink is a one-time lookup) | **yes**: `neqo-http3` `webtransport_session.rs`; no address in `extended_connect/` (*derived*: rides the connection) |
+| **msquic** (`v2.6.5`, `a184457b`) | on for new peer paths (`path.c:97`); the local-address rebind keeps the ID (*derived*, `connection.c:6483–6592`) | **no** (*derived*: no add-path or probe parameter) | on: `QUIC_PARAM_CONN_LOCAL_ADDRESS` (`msquic.h:1048`), then a PING (`connection.c:6592`) | **on**: `MigrationEnabled … 1 (TRUE)` (`docs/Settings.md:55`); `QUIC_AMPLIFICATION_RATIO 3` (`quicdef.h:70`) | **on**: `if (!UdpPortChangeOnly) { QuicCongestionControlReset(` (`path.c:568–569`) | **no**: "// TODO - Implement preferred address feature." (`connection.c:3044`) | not found | not found | **no** WebTransport stack |
+| **ngtcp2** (`v1.27.0`, `7e02290f`; nghttp3 `v1.20.0`) | on: "/* New DCID is required. */" (`ngtcp2_conn.c:9257`) | **on**: `ngtcp2_conn_initiate_migration`, "starts a path validation with a new path, and migrate to the new path after successful path validation." (`ngtcp2.h:6305`) | on: `ngtcp2_conn_initiate_immediate_migration` (`ngtcp2.h:6279`) | on: `conn_recv_non_probing_pkt_on_new_path` (`ngtcp2_conn.c:9193`); `return dcid->bytes_recv * 3 - dcid->bytes_sent;` (`:3194–3204`) | **on**: reset only `if (!local_addr_eq \|\| (remote_addr_cmp & (NGTCP2_ADDR_CMP_FLAG_ADDR \| NGTCP2_ADDR_CMP_FLAG_FAMILY)))` (`ngtcp2_conn.c:9398–9400`) | **on, both sides**: `preferred_addr` (`ngtcp2.h:1496`), client callback `select_preferred_addr` (`:3327`) | not found | no: the library does no I/O; the app calls it | **no**: nghttp3 has extended CONNECT and datagrams, no WebTransport |
+| **quic-go** (`v0.67.0`, `a5535ff8`) | on (`path_manager_outgoing.go:235`) | **on**: `AddPath` (`connection.go:3309`) → `Probe`, "blocks until the path is validated" → `Switch` (`path_manager_outgoing.go:38`, `:72`) | **no**: `ErrPathNotValidated`, "returned by [Path.Switch] when the path has not yet been validated" (`:19`) | on: `checkPath := c.perspective == protocol.PerspectiveServer && !addrsEqual(…)` (`connection.go:1249`); switches only `path.validated && path.rcvdNonProbing` | **no**: every switch calls `h.rttStats.ResetForPathMigration()` and a new Reno sender (`sent_packet_handler.go:1293`, `:1315`) | **no**: "// We don't support connection migration yet, so we don't have any use for the preferred_address." (`connection.go:2592`) | not found | not found | **yes**: webtransport-go `v0.14.0` ("implements draft-16"), built against quic-go `v0.66.0`; the client holds the `*quic.Conn` (*derived*: `AddPath` applies) |
+| **nginx** (`release-1.31.11`, `e9b917e3`; server only; the deploy notes' page server, HTTP/2 today, HTTP/3 listed as a production addition) | on: `NGX_QUIC_MAX_SERVER_IDS 8`; asks the client for 2 (`ngx_event_quic.c:304`) | client: n/a | client: n/a | **on**: `ngx_quic_handle_migration` (`ngx_event_quic_migration.c:462`), NAT rebinding validated (`:497`); `max = path->received * 3;` (`ngx_event_quic_output.c:1396`); across workers only with `quic_bpf on` (below) | **on**: `ngx_cmp_sockaddr(…, 0)` (no port), "/* address did not change */" (`ngx_event_quic_migration.c:166`) | no: `tp->preferred_address = NULL` (`ngx_event_quic_transport.c:2001`) | not found | n/a | **no** |
+| **Apple Network.framework / URLSession** (*document*, pages last modified 2026-10-08; WWDC22 10078) | not documented | **no** public call: the system moves when `multipathServiceType = .handover`, "only use other interfaces when the primary interface is lost" (so after the loss, not before); `NWProtocolQUIC.Options` lists no migration option (*not found*) | as the previous | not documented | not documented | not documented | `.interactive`, `.aggregate` documented as multipath modes; that they are IETF multipath QUIC is **not documented** | **on**: `NWPathMonitor`, "An observer that you use to monitor and react to network changes."; `betterPathUpdateHandler`: "If you can migrate your work to a new connection, try establishing a new connection. Once that new connection is ready, cancel the original" | **not found**: no public page for `nw_parameters_create_webtransport_http` (404, 2026-12-21) |
+
+**nginx across workers** (nginx.org, `ngx_http_v3_module`, Last-Modified 15 Dec 2026, *document*): "Default: quic_bpf off;
+Context: main … Enables routing of QUIC packets using eBPF. When enabled, this allows supporting QUIC connection
+migration. Since 1.31.7, this also allows established QUIC connections to be preserved during configuration reloads", on
+Linux 5.7 and later; the program picks the worker by connection ID (`ngx_quic_select_socket_by_dcid`,
+`src/event/quic/bpf/ngx_quic_reuseport_helper.c:70`). The page also: "The module is experimental".
+
+**Moved since the October pins** ([`../../native/quic-compared.md`](../../native/quic-compared.md) §11): quiche 0.30.0 →
+0.30.2, s2n-quic v1.90.0 → v1.93.0, neqo v0.32.0 → v0.37.0, msquic v2.6.2 → v2.6.5, ngtcp2 v1.25.0 → v1.27.0, quic-go
+v0.63.0 → v0.67.0; quinn-proto 0.11.19 unchanged. For the stacks read here, the migration calls §4.5 there lists are still present at the new tags;
+its line numbers are the October ones. Read in shallow clones at the named commits; Chromium and QUICHE files fetched
+one by one (sha256 prefixes: `quic_connection.cc` `968dde89e1d4`, `quic_chromium_client_session.cc` `40179ad50058`,
+`quic_session_pool.cc` `759e96f51033`, `quic_context.h` `a6efb8f6292c`, `features.cc` `a5f37c0cc8ca`,
+`network_change_notifier.h` `7fd6f43561aa`, `dedicated_web_transport_http3_client.cc` `a78377e91093`,
+`url_request_context_config.cc` `1417eaabc543`, `quic_sent_packet_manager.cc` `eacd2175c5bb`); quinn-proto 0.11.18's
+`connection/mod.rs` `8b5665fa7dc8`, quinn-udp 0.5.15's `unix.rs` `3fecd984d264`.
+
+**Streams across a move** (the first benefit's premise, at the same tags). No stack resets a stream when it migrates:
+quinn's `migrate()` changes only the path and its timers; neqo's `path_migrated` and quiche's `complete_peer_migration`
+neither, and quiche resends what was in flight on the released path: "Packets are only declared lost when later packets
+sent on the same path are acknowledged, so those still outstanding on a released path might never be. Retransmit their
+frames instead." (`lib.rs:9503`). QUICHE on an IP change: "// Treat all in flight packets sent to the old peer address
+as lost and" (`quic_sent_packet_manager.cc:1300`). One exception, Chromium's: a request may opt out, and its stream is
+reset at a move (`stream->Reset(quic::QUIC_STREAM_CANCELLED)`, `quic_chromium_client_session.cc:4014`;
+`LOAD_DISABLE_CONNECTION_MIGRATION_TO_CELLULAR`, `quic_http_stream.cc:532`).
 
 ## 4. Which benefits each platform delivers today
 
-PLATFORMS
+*Derived* from §3 and PR 577's table (connection-migration.md §6.3), each row at the versions named there. "Yes" needs
+the connection to migrate at all; the third column holds the session's server state and its admission place together,
+as both ride the connection (§2). **The server's column**: against this server as it ships (quinn 0.11.18 on a
+dual-stack socket) no client gets the port-only benefit, since quinn resets on every change it sees as IPv6 (§3); a
+server bound to an IPv4 address keeps it for IPv4 clients whose IP is unchanged; QUICHE, msquic, ngtcp2 and nginx as
+servers keep it by port; quiche, s2n-quic, neqo and quic-go never.
+
+| client | half-received frame kept | asks in flight kept | session state and admission place kept | full speed on a port-only change | moves to Wi-Fi before the old network drops | uses the OS's signal at once |
+| --- | --- | --- | --- | --- | --- | --- |
+| **any browser, WebTransport** (Chromium 159/160 on every OS, Firefox 162.0.1, Safari 27.3 and every iOS browser, WebView, WKWebView) | no | no | no | no | no | no: the page hears only Chrome's `navigator.connection` `change` (Android and desktop Chrome; not Firefox or Safari), and can only re-dial on it (*theory*, §2) |
+| Chromium on Android, HTTP/3 `fetch` (not this product's transport) | yes, with a request open | yes, with a request open | n/a (no session) | the server's choice | **yes** towards the default network: Chromium probes and moves back to it (`:3155`, *source code*); away from a lost Wi-Fi it moves at the loss, not before | **yes** (Android's notifier) |
+| desktop Chromium and Firefox, HTTP/3 `fetch` | no network-change migration (PR 577) | no | n/a | n/a (no migration) | no | no |
+| Android app on Cronet or HttpEngine | as Chromium's `fetch`, once the app turns migration on (off in Cronet, unstated in HttpEngine) | the same | n/a: **no WebTransport** in either (§3) | the server's choice | as Chromium's `fetch`, when on | yes, when on |
+| Apple app on URLSession (HTTP/3) or Network.framework (QUIC) with `.handover` | yes (*document*, WWDC22: migration "eliminates those stalls"; *not readable* beneath) | yes (the same) | n/a: **no public WebTransport** (§3) | not documented | **no**: `.handover` uses other interfaces "only … when the primary interface is lost" | the system's own; the app hears `NWPathMonitor` and `betterPathUpdateHandler` |
+| a native app on its own QUIC with WebTransport: **neqo** or **quic-go + webtransport-go** | yes | yes | yes | the server's choice (neither keeps it as a server) | **yes, if the app binds a socket to the new network** (Android `Network.bindSocket`) and calls the probe (neqo `migrate(…, false)`, quic-go `AddPath` → `Probe` → `Switch`); none watches the OS itself | **yes, if the app** listens (Android `NetworkCallback`, Apple `NWPathMonitor`) and calls the stack |
+| a native app on **quinn** (wtransport, this server's own stack) | yes | yes | yes | the server's choice | **no**: quinn has no probe; `Endpoint::rebind` moves every connection at once, unvalidated | yes, if the app calls `rebind` on the signal |
+| a native app on Cloudflare quiche, ngtcp2 or msquic | yes | yes | yes | the server's choice | quiche and ngtcp2: yes, as neqo; msquic: no probe | yes, if the app calls the stack |
+| …but **without WebTransport** (quiche, ngtcp2, msquic, s2n-quic) | the stack carries a raw-QUIC mapping only ([`../../WIRE.md`](../../WIRE.md) §The raw QUIC mapping), not the browser's session | | | | | |
+
+**In one line per platform** (*derived*): a browser delivers none of the five for this product's session; Android
+delivers all five only to a native app that runs its own QUIC (neqo or quic-go for WebTransport, quinn without a probe)
+and binds sockets per network; Apple's own stacks deliver the first two to HTTP/3 or QUIC apps after the primary
+interface is lost, not before, and no WebTransport; the port-only benefit is the server's, and this server does not
+give it as it binds today.
 
 ## Fixtures and limits
 
-LIMITS
+* **Nothing was run.** Every cell is a reading of documents and source at the tags named, 2026-12-21; no stack was
+  built, no device moved a connection. Lines are at those tags; a later tag can move them.
+* **Not read**: Google QUICHE beyond Chromium's use of it (its own server's defaults in Google's front ends); HttpEngine's
+  source (its defaults are *theory*); Apple's frameworks beneath their documents (*not readable*); the quinn fork noq,
+  picoquic, mvfst, lsquic, xquic and tquic (in [`../../native/quic.md`](../../native/quic.md) §2, not in the brief);
+  RFC 10069 against draft 21 beyond its code point (the [`../../native/quic-compared.md`](../../native/quic-compared.md)
+  §4.7 reading of draft 21 may differ in detail).
+* **Searches that found nothing** are greps over each repository at its tag (multipath, OS hooks, WebTransport, preferred
+  address use), named in the cell; a feature under another name would be missed.
+* **The dual-stack finding** (quinn resets on a port-only change from an IPv4 client) is *derived* from quinn-proto's
+  `migrate()`, quinn-udp's receive path and ipv6(7); no packet was captured to show it. Found by this row.
+* **The admission rows** read `claude/release-v0` at `0318beb2d`; `claude/migration-official`, this branch's base, has no
+  admission bound.
 
 ## For the owner, in plain words
 
-OWNER
+A moved QUIC connection keeps everything the old one was doing: a picture half downloaded carries on from where it
+was, the requests already sent are not sent again, and the server keeps the session and its place for that reader. A
+new connection loses those and pays a few round trips; this product's client already rebuilds the rest. The other three
+things on the list are not given by QUIC itself. Keeping full speed when only the port changes is the server's choice,
+and our server, as it listens today on both IPv4 and IPv6 at once, does not make it. Moving to Wi-Fi before the mobile
+network drops, and reacting the moment the phone says the network changed, both need a client that listens to the phone
+and can send on a network the phone has not switched to yet. No browser does any of this for a WebTransport session.
+An Android app could, with a QUIC library of its own that carries WebTransport (three of the eleven clients read do: quinn, this server's own, neqo and quic-go; only the last two can try the new network before moving); Apple's own
+networking moves HTTP/3 connections for apps but only after Wi-Fi is lost, and offers no WebTransport. Nothing here was
+run.

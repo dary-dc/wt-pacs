@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
+Last verified 2026-12-21 (migration mechanics); 2026-12-02 (one optimal-quality rule above 10 bits, SIMPLIFY-BUILD-ONE); 2026-11-25 (owed runs: the session cost); 2026-11-20 (PR state, branches, and the transport and HTJ2K rows of
 `claude/work-ledger:docs/queue-2026-11-14.md` and `queue-client-2026-11-14.md`); the AV1 findings as of their dates.
 The optimal-quality view's measured state, the study branches, the harvest of 2026-11-10, the owner's questions and
 decisions: [`../av1/README.md`](../av1/README.md) §The optimal-quality view; HTJ2K at screen resolution:
@@ -16,6 +16,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Migration mechanics** (2026-12-21, `claude/migration-mechanics` from `claude/migration-official`, draft PR into it):
+  what a migrated connection keeps, by mechanism, per stack and per platform, documents only;
+  [`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md). Owed: its blind review.
 * **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
   WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
   its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
