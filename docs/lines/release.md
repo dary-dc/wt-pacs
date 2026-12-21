@@ -88,7 +88,7 @@ load. *Never run*: Firefox, WebKit.
   `git show 22729b828:docs/lines/release.md` §In flight. Next, for a later `main`: the memory window's share, PR 573,
   merged here 12-18 (a tie, a jump fixed); the fuller report (steps, who), PR 574, in review. The minor findings of the
   reports' reviews (the steps' cap tested, a step left for cine keeps no wait, the visit-report lab check current, a hide
-  before the host's answer still sends): PR 580, merged here 2026-12-21 (`7ce352100`).
+  before the host's answer still sends): PR 580, merged here 2026-12-21 (at `bdf9ac275`, fast-forward).
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
