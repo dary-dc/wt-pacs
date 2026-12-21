@@ -1,0 +1,28 @@
+{
+ "input": 76,
+ "read": 3325070,
+ "w5m": 0,
+ "w1h": 83191,
+ "out": 22734,
+ "requests": 39,
+ "side_requests": 0,
+ "start_load": 48017,
+ "peak_context": 117678,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.7855,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-21T20:59:17.362Z",
+ "through": "2026-12-21T21:03:56.943Z",
+ "session_id": "42c7b850-256a-56bd-9edd-ed75d29e534c",
+ "line": "usage: 39 requests (0 subagent), read 3325k, write 0 5m + 83k 1h, input 76, output 23k, start load 48k, peak context 118k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.79 at list price, claude-opus-5-5, through 2026-12-21 21:03 UTC",
+ "branch": "claude/network-change-ranking",
+ "remote_session": "cse_01BSzJmzdRM5XMSnZvY75ENj",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
