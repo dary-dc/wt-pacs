@@ -135,7 +135,7 @@ const toggleFull = fullScreenOn(document.getElementById("full"));
 const cineEl = document.getElementById("cine");
 function toggleCine() {
   if (view.playing) view.pause();
-  else view.play(cineFps);
+  else (visit.steps.leave(), view.play(cineFps));
   cineEl.textContent = view.playing ? "❚❚" : "▶";
 }
 cineEl.onclick = toggleCine;

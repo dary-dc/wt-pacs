@@ -314,7 +314,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory and link where the browser says |
 | `device.screen` | CSS px, ratio | the screen's size and density |
 | `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
-| `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
+| `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
 | `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
 
 **Never in it**: pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user

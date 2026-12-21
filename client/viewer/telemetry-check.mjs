@@ -5,7 +5,7 @@
  * hand shows its panel, claims no send, and leaves no line. `--lines` is a shell command printing the host's kept lines.
  * Every visit poses as a person's browser (`navigator.webdriver` false), kept as a user's. `--kept 1 --who`, on a receiver whose rate
  * limits are fresh: an automated visit is not kept, and a scripted scroll on a device marked by `?team=1` gives its known steps, kept
- * and marked the team's.
+ * and marked the team's; a step left for cine before its picture keeps no wait.
  * docs/adr/telemetry-in-production.md §8
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/telemetry-check.mjs --url http://127.0.0.1:8765/ --series grey --kept 1 \
@@ -72,13 +72,18 @@ if (a.who) {
     if (key === "pause") await sleep(1000);
     else (await tab.keyboard.press(key), await sleep(250));
   }
+  // A step and cine pressed in one task, before the step's picture; cine plays past a wrap, then stops.
+  await tab.evaluate(() => ["ArrowRight", " "].forEach((key) => dispatchEvent(new KeyboardEvent("keydown", { key }))));
+  await sleep(2500);
+  await tab.keyboard.press(" ");
   const scrolled = await reportOf(tab);
   const n = scrolled.series.frames;
-  const frames = [1, 2, 3, 2, 1].map((i) => i % n);
+  const frames = [1, 2, 3, 2, 1, 2].map((i) => i % n);
   say(JSON.stringify(scrolled.steps.map(([, frame]) => frame)) === JSON.stringify(frames), `the scroll's frames ${JSON.stringify(scrolled.steps)}, ${JSON.stringify(frames)} asked`);
   const ats = scrolled.steps.map(([at]) => at);
   say(ats.every((at, k) => k === 0 || at - ats[k - 1] >= 240) && ats[3] - ats[2] >= 1240, "each step's time from the opening, the stop between them");
-  say(scrolled.steps.every(([, , wait]) => Number.isInteger(wait) && wait >= 0 && wait < 250), "each step's picture painted, its wait in ms");
+  say(scrolled.steps.slice(0, -1).every(([, , wait]) => Number.isInteger(wait) && wait >= 0 && wait < 250), "each step's picture painted, its wait in ms");
+  say(scrolled.steps.at(-1)[2] === null, `the step left for cine keeps no wait, cine's paint of its frame not its picture: ${JSON.stringify(scrolled.steps.at(-1))}`);
   say(scrolled.from === "team" && scrolled.stepsLeftOut === 0, "from the team, no step left out");
   say(await leave(tab, scrolled.visit) && keptReport(scrolled.visit)?.from === "team", `and kept, marked the team's: visit ${scrolled.visit}`);
 } else {

@@ -57,6 +57,10 @@ export function stepsOf(openedAt) {
       last = { at, record: [Math.round(at - openedAt), frame, null] };
       list.push(last.record);
     },
+    /** The reader leaves the step for cine: no later paint is its picture. */
+    leave() {
+      last = null;
+    },
     painted(at, frame) {
       if (last?.record[1] !== frame || at < last.at) return;
       last.record[2] = Math.round(at - last.at);

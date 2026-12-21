@@ -73,6 +73,18 @@ test("the steps record when, which frame and the wait for its picture", () => {
   assert.equal(steps.past, 0);
 });
 
+/** A step left for cine before its picture keeps null: cine's own paint of that frame, at once or after a wrap, is not the step's. */
+test("cine's paint of a step's frame does not close the step", () => {
+  const steps = stepsOf(0);
+  steps.step(100, 4);
+  steps.leave();
+  steps.painted(110, 4);
+  steps.painted(900, 4);
+  steps.step(1000, 5);
+  steps.painted(1020, 5);
+  assert.deepEqual(steps.list, [[100, 4, null], [1000, 5, 20]]);
+});
+
 /** Memory holds MOST_STEPS steps however long the visit: later steps are only counted, and the last kept step, once left, takes no paint. */
 test("steps past MOST_STEPS are counted, not kept", () => {
   const steps = stepsOf(0);
