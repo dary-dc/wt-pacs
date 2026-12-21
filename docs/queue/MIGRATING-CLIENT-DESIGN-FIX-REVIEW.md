@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:47 UTC
-heartbeat: 2026-12-21 17:47 UTC
+heartbeat: 2026-12-21 17:50 UTC
 by: URLGkVEn
 outputs: (none yet)
 
@@ -57,6 +57,7 @@ best UI (one codebase); D's four changes. The verdict "theory does not pick one"
 
 ## Resume
 
+2026-12-21 17:50 UTC: findings pushed (all seven closed; m1, n1-n4, no blocker); next: docs/lines/native.md on claude/migrating-client-design, then done
 2026-12-21 17:47 UTC: claimed. Next: the brief.
 
 ## Result
