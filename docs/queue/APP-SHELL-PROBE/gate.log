@@ -2,7 +2,7 @@
 == prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
 missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
 
-2026-12-21 15:40 UTC, at 5b1e7a76b on claude/app-shell-probe (the worker's note):
+2026-12-21 14:27 UTC (written about 14:24), at 5b1e7a76b on claude/app-shell-probe (the worker's note):
 scripts/gate.sh --quick stops at its prerequisites: client/transport/wasm/build.sh needs wasm-pack, absent from this
 container, and the procedure forbids installing it. No CI gate runs on PRs into claude/release-v0 (gate.yml).
 The repo steps that read this change, run by hand at 5b1e7a76b:
