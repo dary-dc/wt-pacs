@@ -73,6 +73,10 @@ Closes 2026-12-27 23:59 UTC.
 | RECONNECT-0RTT-REVIEW | 12-21 17:00 | RECONNECT-0RTT done | blind; every quote re-fetched, every source claim re-read at its tag; not merged | 12-24 20:00 |
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL (added 12-21 17:00, from MIGRATING-CLIENT-DESIGN; need added by MIGRATING-CLIENT-DESIGN-REVIEW: its B2 changes the arms) | 12-21 17:00 | MIGRATING-CLIENT-DESIGN-REVIEW done, MIGRATING-CLIENT-DESIGN-FIX done | `claude/migrating-client-design` (PR 587), pulled first: a protocol section of `docs/native/evidence/migrating-client.md`; its status file | 12-25 12:00 |
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW | 12-21 17:00 | MIGRATION-HEAD-TO-HEAD-PROTOCOL done | blind; checked against CLAUDE.md §Measurement; not merged | 12-26 12:00 |
+| SPLIT-RUN-PROTOCOL (added 12-21 17:40, asked by the phone session) | 12-21 17:40 | — | `claude/network-change-theory`, pulled first: a §7 of `docs/transport/evidence/network-change.md`, the run of measurements 1 to 4 fixed before any; its status file | 12-23 12:00 |
+| SPLIT-RUN-PROTOCOL-REVIEW | 12-21 17:40 | SPLIT-RUN-PROTOCOL done | blind; against CLAUDE.md §Measurement and §6's predictions; not merged | 12-24 12:00 |
+| PHONE-SPLIT-DRIVER (added 12-21 17:40, asked by the phone session) | 12-21 17:40 | — | `claude/phone-split-driver` from `claude/network-change-split-tools` (PR 583) with `lab/session-survival/handover.py` from `claude/migration-official`: the phone driver for the split page; its status file; draft PR | 12-23 20:00 |
+| PHONE-SPLIT-DRIVER-REVIEW | 12-21 17:40 | PHONE-SPLIT-DRIVER done | blind; code read whole, the dry run redone, mutants of its own; not merged | 12-24 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -582,6 +586,36 @@ tests, each new one mutated, `fetch_dry.sh` re-run, the comment budget; README, 
 
 Blind: each finding's closure checked against the findings file, the new tests mutated with mutants of its own, the dry run
 re-run, the host check's log read if there is one. Findings in its status file; not merged.
+
+### SPLIT-RUN-PROTOCOL (added 2026-12-21, asked by the phone session)
+
+*Plan.* Decided: `network-change.md` §6 fixes what measurements 1 to 4 record and predict, not how they run. Written by a session that
+builds nothing, before any of them runs: for each, the arms (1: off, `change=redial`, `follow=failure`, as PR 583 names its options; 2:
+the viewer against the lab page; 3: make-before-break on Wi-Fi back; 4: a fill across Wi-Fi lost), the rounds per arm, their
+interleaved order (CLAUDE.md §Measurement), the switch times and pace, the reader state, what voids a round, and the verdict rule
+with each refutation as §6 states it. Arm A's run of 2026-12-21 (`docs/queue/PHONE-NETWORK-2026-12-21.md`) is the model for rounds and
+voids. The checks that theory makes firm for the setup come first, each by an intervention. *Rules out:* changing §6's predictions;
+any run. *Checked by:* the status file walks CLAUDE.md §Measurement point by point.
+
+### SPLIT-RUN-PROTOCOL-REVIEW (added 2026-12-21)
+
+Blind: the protocol against CLAUDE.md §Measurement and §6; whether each arm can lose only on its merits. Findings; not merged.
+
+### PHONE-SPLIT-DRIVER (added 2026-12-21, asked by the phone session)
+
+*Plan.* Decided: port `handover.py`'s switch loop (from `claude/migration-official`: the tab opened by `am start`, Wi-Fi off and on
+through adb at set times, the pace) onto PR 583's split page, with `phone_net.py` logging the OS's network events beside it on one
+time base. Every arm, round count, order and switch time is a parameter, so SPLIT-RUN-PROTOCOL's values are set at the run, not in
+code. The page gains `pace=` if it lacks it. From the phone session's run of arm A: the driver opens and closes its own tab and never
+picks one by URL (a frozen background tab was taken); retries the first evaluate on "Cannot find default execution context" (Chrome
+159); never lets the dev server's certificate step rewrite `client/dev-transport.json` (pass the transport file from outside
+`client/`). The same driver must also serve measurements 2 to 4 (the viewer's page; a fill) by parameters. *Checked by:* a dry run
+against desktop Chromium with the switch simulated (the page's `change` and a forced close), each arm's rows seen; tests mutated; the
+gate. *Rules out:* running on the phone (the phone session does); changing the page's measurement logic.
+
+### PHONE-SPLIT-DRIVER-REVIEW (added 2026-12-21)
+
+Blind: code read whole, the dry run redone, mutants of its own; the three harness faults above checked closed. Findings; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
