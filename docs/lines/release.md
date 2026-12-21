@@ -105,7 +105,7 @@ load. *Never run*: Firefox, WebKit.
   `deploy/README.md` §Deploying from a session. Installed only by a local session.
 * **`main` by a reviewed PR** (2026-12-21): a design, nothing built, [`../deploy/evidence/main-by-pr.md`](../deploy/evidence/main-by-pr.md),
   recommends copying the release's images to `main`'s commit, merge-commit method only, `main` merged into the release
-  before each release PR; review's findings closed 2026-12-21 (PR 578, blind re-review next); the owner reads it first.
+  before each release PR; review's findings closed 2026-12-21 (PR 578), the blind re-review found them closed, no blocker; the owner reads it first.
 
 ## PRs
 
