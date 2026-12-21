@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:25 UTC
-heartbeat: 2026-12-21 20:25 UTC
+heartbeat: 2026-12-21 20:27 UTC
 by: 3yVStK6t
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Blocker: a derivation, quote or line that is wrong and moves a verdict or a chec
 
 ## Resume
 
+2026-12-21 20:27 UTC: §1 recomputed from the rows (holds); §3 bands recomputed (script = formula); Chromium lines read at 153.0.8010.0: WebSocket read-size switch differs (a 100-read window from read start: a frame at reading pace switches to 32 KiB after ~100 reads, B1 candidate). Next: WebKit lines, quotes L1-L9, then findings here.
 2026-12-21 20:25 UTC: claimed. Next: the brief.
 
 ## Result
