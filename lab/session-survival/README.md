@@ -80,7 +80,8 @@ the downloader does.
 **Options, off unless asked** (lab keys, `client/transport/consumer.js` `LAB_KEYS`; the viewer passes neither):
 
 * `change=redial` — a `change` or `online` resumes the session at once instead of waiting for the stall, even
-  between asks with nothing owed (`offline` only watches);
+  between asks with nothing owed (`offline` only watches); an idle re-dial that opens gives the re-dial budget back,
+  so every change dials, and five refused re-dials in a row still end it;
   `change=recycle` — dials the replacement while the old session still delivers and swaps (make before break).
 * `follow=always` — reads the transport file before each re-dial, as the viewer does; `follow=failure` — re-dials
   with the pair in hand and reads the file only after a dial fails.

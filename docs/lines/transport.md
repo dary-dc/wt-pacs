@@ -93,7 +93,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #583 | a network change's split: the lab page's worker rows, the phone's network log (`lab/devices/phone_net.py`), and `change=redial|recycle`, `follow=always|failure` off unless asked (`claude/network-change-split-tools`, 2026-12-21) | draft; blind review's B1, M1, m1–m5 closed 2026-12-21 (an idle `change=redial` now dials at once), its fix review next |
+| #583 | a network change's split: the lab page's worker rows, the phone's network log (`lab/devices/phone_net.py`), and `change=redial|recycle`, `follow=always|failure` off unless asked (`claude/network-change-split-tools`, 2026-12-21) | draft; blind review's B1, M1, m1–m5 closed 2026-12-21 (an idle `change=redial` now dials at once); its fix review's M1 and m1 closed 2026-12-21 (an idle re-dial that opens gives the re-dial budget back, so every change dials; five refused ones still end it), that fix's review next |
 
 ## Owed runs
 
