@@ -70,7 +70,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
   What 0-RTT would take off a reconnect (2026-12-21, theory and source, `claude/reconnect-0rtt`, a draft PR):
-  [`../transport/evidence/reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md); its blind review is owed.
+  [`../transport/evidence/reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md); reviewed blind and corrected
+  2026-12-21 (a crowded server's Retry added); a blind review of the correction is owed.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
