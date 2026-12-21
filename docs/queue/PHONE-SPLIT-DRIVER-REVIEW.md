@@ -17,6 +17,7 @@ B/M/m/n in this file, fix rows appended for blockers. Rules out: merging; runnin
 
 ## Resume
 
+2026-12-21 17:59 UTC: plan pushed. Next: read PR 590's diff whole, handover.py; tests, mutants, dry run, gate.
 2026-12-21 17:59 UTC: claimed. Next: the brief.
 
 ## Result
