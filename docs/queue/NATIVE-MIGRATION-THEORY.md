@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 14:03 UTC
-heartbeat: 2026-12-21 14:06 UTC
+heartbeat: 2026-12-21 14:13 UTC
 by: gr929XY7
-outputs: (none yet)
+outputs: claude/native-migration-theory 2f53a4f7b
 
 ## Plan
 
@@ -19,6 +19,7 @@ fetched, say so and label the claim theory.
 
 ## Resume
 
+2026-12-21 14:13 UTC: 15:25 UTC: docs/native/evidence/native-migration.md pushed at 2f53a4f7b on claude/native-migration-theory. Next: line doc docs/lines/native.md, a self-check pass, draft PR into claude/release-v0, ledger done.
 2026-12-21 14:06 UTC: 14:35 UTC: read; quinn 0.11.11/quinn-proto 0.11.19 rebind path read (patched/ shims, patches touch no migration code); server has no 0-RTT (rustls max_early_data_size 0) and no NEW_TOKEN (no bloom). Next: fetch Android/Apple pages, write docs/native/evidence/native-migration.md on claude/native-migration-theory (local branch, from origin/claude/release-v0).
 2026-12-21 14:03 UTC: claimed. Next: the brief.
 
