@@ -130,6 +130,7 @@ Closes 2026-12-27 23:59 UTC. What merges, and by whom: §Merges.
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX-REVIEW (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 12-21) | 12-21 18:10 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX done | blind; each finding's closure checked; whether each arm can lose only on its merits; findings in its status file; not merged | 12-26 18:00 |
 | SPLIT-RUN-PROTOCOL-FIX (appended by SPLIT-RUN-PROTOCOL-REVIEW, 12-21: blockers B1-B3; M1-M2, m1-m6, n1-n2) | 12-21 18:25 | SPLIT-RUN-PROTOCOL-REVIEW done | `claude/network-change-theory` (PR 576), pulled first: the findings closed in §7 of `docs/transport/evidence/network-change.md`; its status file; documents only, not merged | 12-23 18:00 |
 | SPLIT-RUN-PROTOCOL-FIX-REVIEW (appended by SPLIT-RUN-PROTOCOL-REVIEW, 12-21) | 12-21 18:25 | SPLIT-RUN-PROTOCOL-FIX done | blind; each finding's closure checked; against CLAUDE.md §Measurement and §6; not merged | 12-24 12:00 |
+| MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW (appended by MIGRATION-DOCS-INTO-RELEASE-REVIEW, 12-21: B1, M1, m1 fixed by the review itself) | 12-21 23:50 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | blind; `claude/migration-docs-review`'s two commits over `53baca07f` read whole, each finding's closure checked, CI's gate read on `claude/release-migration-docs-review`; done means ready, the merge waits for the owner's word (§Merges) | 12-24 12:00 |
 
 ## Merges (2026-12-21 22:45; it replaces "merging review" in every row and brief of this file)
 
@@ -1089,3 +1090,13 @@ brief's *Checked by*, redone and not read off; findings in its status file; a bl
 (5) m1-m6 and n1-n3, the simplest way that closes each; a finding thought wrong is answered in the status file with its source.
 *Checked by:* each changed claim re-read at the release's tip; `scripts/check_links.py` no worse than the release; the line-doc step.
 *Rules out:* code; a proposal changed beyond what a finding asks.
+
+### MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW (appended by MIGRATION-DOCS-INTO-RELEASE-REVIEW, 2026-12-21)
+
+*Plan.* Decided: the review of PR 592 fixed its own findings on `claude/migration-docs-review` (from `claude/migration-docs`
+`53baca07f`): `77a08017e` merges `claude/network-change-theory` `059adb62b` and restores four owed items in `docs/lines/transport.md`
+T8 (M1, m1), `69c3fa164` makes three study pointers resolve (B1). Read both commits whole against
+`docs/queue/MIGRATION-DOCS-INTO-RELEASE-REVIEW/findings.md`: the merge's one conflict (`docs/lines/codecs.md`), no study's words
+changed beyond the pointers, the quoted `stream-shape.md` sentence still verbatim. *Checked by:* `scripts/check_links.py` and CI's
+gate on `claude/release-migration-docs-review`. *Rules out:* re-reviewing `53baca07f`'s own merges; any merge into `claude/release-v0`.
+
