@@ -82,8 +82,9 @@ load. *Never run*: Firefox, WebKit.
 
 ## In flight
 
-* **Where the product keeps more than one path** (2026-12-21): `docs/paths-inventory.md`, an inventory at `aa8e4958e`, nothing
-  removed; draft PR #595 into this branch; its blind review is next, then the owner settles the short list.
+* **Where the product keeps more than one path** (2026-12-21): `docs/paths-inventory.md` at `aa8e4958e`, draft PR #595;
+  its §Product and lab (the crossings, one proposal each) on `claude/product-lab-boundary`, a draft PR into this branch.
+  Each waits for its blind review, then the owner.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
   `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
@@ -103,10 +104,8 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
-  pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
-  from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
-  installed on a host only by a local session. Its link fix, PR #564, merged 2026-12-17.
+* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit a session pushes as a request (`deploy/README.md`
+  §Deploying from a session); merged here 12-17 with its link fix (#564); installed on a host only by a local session.
 
 ## PRs
 
