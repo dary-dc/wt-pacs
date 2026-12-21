@@ -1747,5 +1747,93 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
+/** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change` on demand. */
+async function changeWorld(name, config, answer) {
+  const network = new EventTarget();
+  Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
+  const w = { dials: [], closedAt: [] };
+  globalThis.fakeTransport = {
+    connect: async (url) => {
+      const n = w.dials.push(url);
+      const s = await answer(n, url);
+      return { ...s, close: () => w.closedAt.push([n, w.dials.length]) };
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+  posted.length = 0;
+  await import(`./downloader.js?${name}`);
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 }, ...config } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  w.change = () => network.dispatchEvent(new Event("change"));
+  return w;
+}
+
+const alive = (frames) => ({
+  requestFrame: (i) => (frames ? Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }) : new Promise(() => {})),
+  stats: () => ({ closed: null, lastByteAt: performance.now() }),
+  fillFrames() {},
+  endStream: async () => {},
+});
+
+/** With `networkChange: "redial"`, a change re-dials at once and the owed ask is asked on the new session, long before the stall. Mutant: the redial branch dropped. */
+async function aChangeRedialsAtOnce() {
+  const w = await changeWorld("change-redial", { networkChange: "redial" }, async (n) => alive(n > 1));
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  w.change();
+  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
+  check(w.dials.length === 2 && posted.some((m) => m.kind === "frame" && m.index === 0), `a change re-dials and the ask lands (${w.dials.length} dials)`);
+}
+await aChangeRedialsAtOnce();
+
+/** With `networkChange: "recycle"`, the old session is closed only once the new one is open: make before break. Mutant: the recycle branch dropped. */
+async function aChangeRecyclesBeforeClosing() {
+  const w = await changeWorld("change-recycle", { networkChange: "recycle" }, async () => alive(true));
+  w.change();
+  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await new Promise((r) => setTimeout(r, 10));
+  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the first session closed after the second was dialled (${JSON.stringify(w.closedAt)})`);
+  check(posted.some((m) => m.kind === "recycled"), "the consumer hears the recycle");
+}
+await aChangeRecyclesBeforeClosing();
+
+/** Without `networkChange`, a change dials nothing: the product's answer is the stall's. */
+async function aChangeAloneDialsNothing() {
+  const w = await changeWorld("change-off", {}, async () => alive(false));
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  w.change();
+  await new Promise((r) => setTimeout(r, 50));
+  check(w.dials.length === 1 && w.closedAt.length === 0, `no dial on a change unless asked (${w.dials.length} dials)`);
+}
+await aChangeAloneDialsNothing();
+
+/** A session lost to a timed-out ask, then re-dials as `answer` says, with a transport file that names `fresh`: the URLs dialled and the reads. */
+async function transportFileWorld(name, config, answer) {
+  let reads = 0;
+  globalThis.fetch = async () => {
+    reads++;
+    return new Response(JSON.stringify({ wt_url: "https://fresh.invalid/", cert_sha256: "cd" }));
+  };
+  const w = await changeWorld(name, { transportFile: "https://x.invalid/wt/dev-transport.json", ...config }, async (n) => {
+    if (n === 1) return { ...alive(false), requestFrame: (i) => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })) };
+    return answer(n);
+  });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
+  return { dials: w.dials, reads: () => reads };
+}
+
+/** With `transportFileOnFailure`, a re-dial uses the pair in hand and reads the transport file only after a dial fails; without it, before each re-dial. Mutant: the read before each re-dial kept. */
+async function theTransportFileIsReadAfterAFailedDial() {
+  const ok = await transportFileWorld("file-in-hand", { transportFileOnFailure: true }, async () => alive(true));
+  check(ok.reads() === 0 && ok.dials[1] === "https://x.invalid/", `a re-dial that works reads nothing (${ok.reads()} reads, ${ok.dials})`);
+  const refused = await transportFileWorld("file-refused", { transportFileOnFailure: true }, async (n) => {
+    if (n === 2) throw new Error("refused");
+    return alive(true);
+  });
+  check(refused.reads() === 1 && refused.dials.join() === "https://x.invalid/,https://x.invalid/,https://fresh.invalid/", `a refused re-dial reads once and dials the new pair (${refused.reads()} reads, ${refused.dials})`);
+  const before = await transportFileWorld("file-before", {}, async () => alive(true));
+  check(before.reads() === 1 && before.dials[1] === "https://fresh.invalid/", `without it the file is read before the re-dial (${before.reads()} reads)`);
+}
+await theTransportFileIsReadAfterAFailedDial();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, recycled, or nothing unless asked, the transport file read after a failed dial: ok");
 process.exit(failed ? 1 : 0);

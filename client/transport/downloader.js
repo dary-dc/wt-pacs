@@ -261,7 +261,7 @@ function arrived(index, frame) {
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
+  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
   if (!cfg.levels) return landed(index, frame, since);
   const F = cfg.levels.frames;
   if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
@@ -635,6 +635,17 @@ async function recycle() {
   toConsumer({ kind: "recycled" });
 }
 
+function startRecycle() {
+  recycling ??= recycle().finally(() => { recycling = null; });
+}
+
+/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: docs/transport/evidence/network-change.md §6 */
+function networkChanged() {
+  if (cfg.networkChange === "redial") lost(true);
+  if (cfg.networkChange === "recycle" && session && !resuming) startRecycle();
+  watch();
+}
+
 /** A new session, then exactly what the records still owe: nothing that arrived is asked twice. */
 async function resume() {
   clearTimeout(stall);
@@ -809,7 +820,7 @@ async function followTransportFile() {
 }
 
 async function openSession(opening) {
-  if (dialled && cfg.transportFile) await followTransportFile();
+  if (dialled && cfg.transportFile && !cfg.transportFileOnFailure) await followTransportFile();
   dialled = true;
   TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
@@ -819,8 +830,9 @@ async function openSession(opening) {
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
-  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
+  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch(async (e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
+    if (cfg.transportFileOnFailure && cfg.transportFile) await followTransportFile();
     throw e;
   });
   boot.sessionOpen ??= now();
@@ -890,8 +902,9 @@ class DialError extends Error {
 }
 
 // The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
-for (const ev of ["online", "offline"]) addEventListener(ev, watch);
-navigator.connection?.addEventListener?.("change", watch);
+addEventListener("online", networkChanged);
+addEventListener("offline", watch);
+navigator.connection?.addEventListener?.("change", networkChanged);
 
 onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
 
