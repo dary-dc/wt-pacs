@@ -16,6 +16,7 @@ Findings as B/M/m/n in `docs/queue/PATHS-PROPOSALS-REVIEW/findings.md`; a blocke
 
 ## Resume
 
+2026-12-21 22:48 UTC: plan pushed; reviewing claude/paths-inventory a9eb6ca0e against release aa8e4958e; next: re-read each proposal's claims by git grep at aa8e4958e, findings to docs/queue/PATHS-PROPOSALS-REVIEW/findings.md
 2026-12-21 22:48 UTC: claimed. Next: the brief.
 
 ## Result
