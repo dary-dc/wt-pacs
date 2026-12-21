@@ -1,53 +1,70 @@
 package net.wtpacs.appshellprobe
 
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.WebSocket
-import java.nio.ByteBuffer
-import java.util.concurrent.CompletableFuture
-import java.util.concurrent.CompletionStage
-import java.util.concurrent.TimeUnit
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.net.Socket
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EchoServerTest {
     /** The accept value is RFC 6455 §1.3's worked example. */
     @Test
     fun acceptMatchesTheRfcExample() {
-        assertEquals("s3pPLMBiTxaQ9kYGzzzZgVbK1xo=", EchoServer.accept("dGhlIHNhbXBsZSBub25jZQ=="))
+        assertEquals("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", EchoServer.accept("dGhlIHNhbXBsZSBub25jZQ=="))
     }
 
-    /** Every size the probe page sends, 64 KiB to 4 MiB, and a short one, come back byte for byte. */
+    /** Every length form (7-bit, 16-bit, 64-bit), each the shortest RFC 6455 §5.2 allows, and every size the page sends, to 4 MiB, comes back byte for byte. */
     @Test
-    fun binaryMessagesComeBackExact() {
+    fun maskedBinaryMessagesComeBackExact() {
         EchoServer().use { server ->
-            val sizes = listOf(5, 125, 126, 65_535, 65_536, 64 shl 10, 1 shl 20, 4 shl 20)
-            val sent = sizes.map { Random(it).nextBytes(it) }
-            val received = Collector(sent.size)
-            val socket = HttpClient.newHttpClient().newWebSocketBuilder()
-                .buildAsync(URI("ws://127.0.0.1:${server.port}/"), received).get(5, TimeUnit.SECONDS)
-            for (bytes in sent) socket.sendBinary(ByteBuffer.wrap(bytes), true).get(5, TimeUnit.SECONDS)
-            val echoed = received.done.get(20, TimeUnit.SECONDS)
-            sent.zip(echoed).forEach { (a, b) -> assertArrayEquals(a, b) }
+            Socket("127.0.0.1", server.port).use { socket ->
+                val input = DataInputStream(socket.getInputStream().buffered())
+                val output = DataOutputStream(socket.getOutputStream().buffered())
+                output.write("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n".toByteArray())
+                output.flush()
+                val response = generateSequence { readLine(input) }.takeWhile { it.isNotEmpty() }.toList()
+                assertTrue(response.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="))
+                for (size in listOf(5, 125, 126, 65_535, 65_536, 64 shl 10, 1 shl 20, 4 shl 20)) {
+                    val sent = Random(size).nextBytes(size)
+                    sendMasked(output, sent)
+                    assertArrayEquals("size $size", sent, readUnmasked(input))
+                }
+            }
         }
     }
 
-    private class Collector(private val expected: Int) : WebSocket.Listener {
-        val done = CompletableFuture<List<ByteArray>>()
-        private val messages = mutableListOf<ByteArray>()
-        private val partial = java.io.ByteArrayOutputStream()
-
-        override fun onBinary(webSocket: WebSocket, data: ByteBuffer, last: Boolean): CompletionStage<*>? {
-            partial.write(ByteArray(data.remaining()).also(data::get))
-            if (last) {
-                messages += partial.toByteArray()
-                partial.reset()
-                if (messages.size == expected) done.complete(messages.toList())
-            }
-            webSocket.request(1)
-            return null
+    private fun readLine(input: DataInputStream): String {
+        val line = StringBuilder()
+        while (true) {
+            val c = input.readUnsignedByte().toChar()
+            if (c == '\n') return line.toString().trimEnd('\r')
+            line.append(c)
         }
+    }
+
+    private fun sendMasked(output: DataOutputStream, payload: ByteArray) {
+        output.writeByte(0x82)
+        when {
+            payload.size < 126 -> output.writeByte(0x80 or payload.size)
+            payload.size < 65536 -> { output.writeByte(0x80 or 126); output.writeShort(payload.size) }
+            else -> { output.writeByte(0x80 or 127); output.writeLong(payload.size.toLong()) }
+        }
+        val mask = byteArrayOf(0x12, 0x34, 0x56, 0x78)
+        output.write(mask)
+        output.write(ByteArray(payload.size) { (payload[it].toInt() xor mask[it and 3].toInt()).toByte() })
+        output.flush()
+    }
+
+    private fun readUnmasked(input: DataInputStream): ByteArray {
+        assertEquals(0x82, input.readUnsignedByte())
+        val length = when (val short = input.readUnsignedByte()) {
+            126 -> input.readUnsignedShort().toLong().also { assertTrue("16-bit form for $it", it >= 126) }
+            127 -> input.readLong().also { assertTrue("64-bit form for $it", it >= 65536) }
+            else -> short.toLong()
+        }
+        return ByteArray(length.toInt()).also(input::readFully)
     }
 }

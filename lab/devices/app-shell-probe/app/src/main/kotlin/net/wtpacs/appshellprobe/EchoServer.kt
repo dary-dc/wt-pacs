@@ -95,7 +95,7 @@ class EchoServer : AutoCloseable {
         private const val OP_PONG = 0xA
 
         fun accept(key: String): String = Base64.getEncoder().encodeToString(
-            MessageDigest.getInstance("SHA-1").digest((key + "258EAFA5-E914-47DA-95CA-C5AB0B11DC85").toByteArray())
+            MessageDigest.getInstance("SHA-1").digest((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").toByteArray())
         )
     }
 }
