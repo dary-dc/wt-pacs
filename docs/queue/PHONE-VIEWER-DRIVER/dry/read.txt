@@ -1,0 +1,44 @@
+14 opens, 0 failed
+D exact on local, 2 opens, delivered exact
+  first picture, ms: median 153, 148 to 159
+  fill of the window, ms: median 157, 152 to 162
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+D level on local, 2 opens, delivered exact
+  first picture, ms: median 149, 146 to 151
+  fill of the window, ms: median 154, 150 to 157
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+D view on local, 2 opens, delivered view
+  first picture, ms: median 203, 195 to 212
+  fill of the window, ms: median 251, 196 to 305
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+J filled on local, 2 opens, delivered view
+  first picture, ms: median 163, 147 to 179
+  fill of the window, ms: median 232, 222 to 241
+  Lossless on frame 0, ms: median 11, 10 to 11
+J filling on local, 2 opens, delivered view
+  first picture, ms: median 160, 147 to 174
+  fill of the window, ms: median 233, 213 to 253
+  Lossless on frame 0, ms: median 15, 14 to 16
+T websocket on local, 2 opens, delivered view
+  first picture, ms: median 147, 140 to 154
+  fill of the window, ms: median 178, 140 to 215
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+T webtransport on local, 2 opens, delivered view
+  first picture, ms: median 157, 143 to 170
+  fill of the window, ms: median 193, 174 to 212
+  scroll: median wait, ms: median 1, 1 to 1
+  scroll: longest wait, ms: median 1, 1 to 1
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
