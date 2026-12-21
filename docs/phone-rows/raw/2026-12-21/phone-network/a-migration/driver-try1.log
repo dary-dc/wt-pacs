@@ -1,0 +1,32 @@
+16:38:35 host server starting
+16:38:37 host server ready
+8792
+clocks: phone 1797871125303 host 1797871126682 diff -1379 ms
+16:38:46 handover run
+Traceback (most recent call last):
+  File "/home/dardev/phone-round-2026-12/handover_am.py", line 23, in <module>
+    runpy.run_path(sys.argv[0], run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 292, in run_path
+  File "<frozen runpy>", line 97, in _run_module_code
+  File "<frozen runpy>", line 87, in _run_code
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 147, in <module>
+    main()
+    ~~~~^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 143, in main
+    run(a) if a.cmd == "run" else summary(a)
+    ~~~^^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 65, in run
+    row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 37, in one_round
+    while not devtools.evaluate(page, "!!globalThis.__wtpacsReady"):
+              ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/../phone/devtools.py", line 176, in evaluate
+    r = page.call("Runtime.evaluate", expression=expression, returnByValue=True, awaitPromise=True)
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/../phone/devtools.py", line 119, in call
+    raise RuntimeError(f"{method}: {m['error']}")
+RuntimeError: Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}
+16:38:47 handover exit 0
+scp: /tmp/path.jsonl: No such file or directory
+cat: /home/dardev/phone-round-2026-12/rows/2026-12-21/a-migration/summary.txt: No such file or directory
+16:38:54 done

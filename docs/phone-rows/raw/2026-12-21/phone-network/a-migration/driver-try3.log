@@ -1,0 +1,24 @@
+16:43:35 host server starting
+16:43:37 host server ready
+clocks: phone 1797871425181 host 1797871426537 diff -1356 ms
+16:43:46 handover run
+Traceback (most recent call last):
+  File "/home/dardev/phone-round-2026-12/handover_am_ctx.py", line 37, in <module>
+    runpy.run_path(sys.argv[0], run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 292, in run_path
+  File "<frozen runpy>", line 97, in _run_module_code
+  File "<frozen runpy>", line 87, in _run_code
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 147, in <module>
+    main()
+    ~~~~^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 143, in main
+    run(a) if a.cmd == "run" else summary(a)
+    ~~~^^^
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 65, in run
+    row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
+  File "/home/dardev/phone-round-2026-12/wt-migration-official/lab/session-survival/handover.py", line 39, in one_round
+    raise RuntimeError("the page never dialled")
+RuntimeError: the page never dialled
+16:44:16 handover exit 0
+16:44:24 done
