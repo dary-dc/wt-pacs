@@ -4,6 +4,18 @@ heartbeat: 2026-12-21 14:32 UTC
 by: gD17qQcM
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of `docs/transport/evidence/migration-mechanics.md` on `claude/migration-mechanics` (PR 579);
+findings graded B, M, m here; nothing merged, nothing run.
+1. Coverage: every mechanism of the brief's (a), every implementation row and column of (b), (c) per platform.
+2. Every quote re-fetched today (RFCs, drafts, vendor pages); verbatim or not, and does it say what it is cited for.
+3. Every source-code cell re-read at its named tag and file (subagents in parallel, one per group of stacks, given the
+   cells only, not my conclusions); "not found" re-grepped.
+4. Every *derived* label re-derived (notably the quinn port-only window claim, read in quinn-proto 0.11.18).
+5. Rules: labels, no transport recommendation, no private names, CLAUDE.md comment/doc rules, the pointer in quic-compared.md.
+Checked by: each finding with its source and the fix it asks; B blocks the owner's reading, M misleads, m minor.
+
 ## Resume
 
 2026-12-21 14:32 UTC: claimed. Next: the brief.
