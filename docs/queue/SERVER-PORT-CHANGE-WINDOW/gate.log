@@ -1,0 +1,11 @@
+# 2026-12-21 17:16 UTC at 1a5e8cdc6: scripts/gate.sh --quick --no-browser stops at its prerequisites step in this container (client/transport/wasm/pkg missing: wasm-pack and the wasm32 target are not installed, and a worker installs nothing). The server-side steps were run by hand; results:
+PASS repo: comment budget (scripts/comment_budget.sh)
+PASS* repo: doc links (scripts/check_links.py): 3 unresolved, the same 3 as on origin/claude/release-v0 aa8e4958e (docs/av1/queue.md:180, docs/cloud-queue.md:9 and :230), none in a file this branch touches
+PASS quinn: scripts/patch_crate.sh quinn --check; and quinn-proto --check (probe-every-space reply-repeated-initial port-only-mapped applies)
+PASS lab: each closed arm's patch still applies to server/
+PASS server: tests, default features (cargo test -p series-server)
+PASS server: tests, telemetry feature
+PASS client: the native core over raw QUIC (cargo test -p native-client)
+PASS server: compiles without io_uring; with cert-compression; with lab-frame-cache
+PASS lab: cc-classify and server-telemetry tests; series-server lab-classify tests
+NOT RUN: every client, browser, ingest, deploy (cargo audit, docker), decoder and absence step: this branch changes none of their inputs but scripts/patch_crate.sh's quinn-proto list; the deploy audit step (patched crates audited as their originals) is owed to CI or a full host.
