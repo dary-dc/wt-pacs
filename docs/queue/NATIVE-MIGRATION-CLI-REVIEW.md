@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:39 UTC
-heartbeat: 2026-12-21 14:40 UTC
+heartbeat: 2026-12-21 14:42 UTC
 by: YAMoFxEx
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Findings: blocker / major / minor / note, each with how it was found, in this fi
 
 ## Resume
 
+2026-12-21 14:42 UTC: tests pass here (5); quinn rebind pings (read at 0.11.11); server max_early_data_size=0 confirmed in source. Next: emulate.sh re-run, 7 cells, into docs/queue/NATIVE-MIGRATION-CLI-REVIEW/rows/ (iproute2 installed), then mutants.
 2026-12-21 14:40 UTC: plan pushed; code read whole at d86ab0b3a (main, run, path, wire, netlink, rows). Next: cargo test -p switch-client in lab/, then mutants, then emulate.sh re-run.
 2026-12-21 14:39 UTC: claimed. Next: the brief.
 
