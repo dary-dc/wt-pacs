@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:59 UTC
-heartbeat: 2026-12-21 18:00 UTC
+heartbeat: 2026-12-21 18:04 UTC
 by: cHwLyK7J
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ B/M/m/n in this file, fix rows appended for blockers. Rules out: merging; runnin
 
 ## Resume
 
+2026-12-21 18:04 UTC: dry run redone (paced and fill rows in docs/queue/PHONE-SPLIT-DRIVER-REVIEW/dry/), 13 mutants: 1 killed (mutants.py). Next: gate --brief, findings.
 2026-12-21 18:00 UTC: read PR 590 whole; tests 12 pass. Next: dry run (switches_dry.sh /tmp/dry590), mutants of my own, gate --brief.
 2026-12-21 17:59 UTC: plan pushed. Next: read PR 590's diff whole, handover.py; tests, mutants, dry run, gate.
 2026-12-21 17:59 UTC: claimed. Next: the brief.
