@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 22:46 UTC
-heartbeat: 2026-12-21 22:46 UTC
+heartbeat: 2026-12-21 22:51 UTC
 by: TLg7ztYe
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Rules out: a phone run; a change to the study; a merge. Findings and verdict in 
 
 ## Resume
 
+2026-12-21 22:51 UTC: smoke at 349dd3fed exit 0; mutants: sign and no-first-take caught, stamps-lost survives (frameMs all null passes); next: clock-null, shift-by-one, isolation mutants, then the Kotlin build
 2026-12-21 22:46 UTC: B1's bands recomputed by local_link_cost.py at dab24ea08: match the restatement; next: smoke at 349dd3fed, mutants (m1 sign, m2 take, m4 isolation), build if the SDK installs
 2026-12-21 22:46 UTC: claimed. Next: the brief.
 
