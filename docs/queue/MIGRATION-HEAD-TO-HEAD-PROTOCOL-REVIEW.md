@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 17:51 UTC
-heartbeat: 2026-12-21 17:51 UTC
+heartbeat: 2026-12-21 17:53 UTC
 by: bJ7PWNoW
 outputs: (none yet)
 
@@ -72,6 +72,7 @@ the order D, B, Q at a tie (least built first). Not checked: the evidence files'
 
 ## Resume
 
+2026-12-21 17:53 UTC: findings pushed (6c3152bef): B1, B2, M1, m1-m4, n1-n2; next: append MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX and its review to docs/queue-network-change-2026-12-20.md, then done
 2026-12-21 17:51 UTC: claimed 17:52; reading §5 of docs/native/evidence/migrating-client.md on claude/migrating-client-design (c982ea411) and docs/native/design.md §Open; next: findings in status file
 2026-12-21 17:51 UTC: claimed. Next: the brief.
 
