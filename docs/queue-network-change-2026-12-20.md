@@ -53,7 +53,9 @@ Closes 2026-12-27 23:59 UTC.
 | NETWORK-CHANGE-SPLIT-TOOLS-REVIEW | 12-21 13:00 | NETWORK-CHANGE-SPLIT-TOOLS done | blind; code read whole, mutants of its own, the gate; findings in its status file; not merged | 12-24 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-FIX (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 12-21: blocker B1; M1, m1–m5) | 12-21 15:45 | — | `claude/network-change-split-tools` (PR 583), pulled first: the findings closed, each tested and mutated; its status file; not merged | 12-24 20:00 |
 | NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 12-21) | 12-21 15:45 | NETWORK-CHANGE-SPLIT-TOOLS-FIX done | blind; each finding's closure checked, the new tests mutated, the viewer untouched; findings in its status file; not merged | 12-26 20:00 |
-| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
+| MIGRATION-IN-FLIGHT (added 12-21 14:40 at the owner's question) | 12-21 14:40 | MIGRATION-MECHANICS done | `claude/migration-mechanics`, pulled first: a section of `docs/transport/evidence/migration-mechanics.md`; its status file; the same draft PR | 12-24 12:00 |
+| MIGRATION-IN-FLIGHT-REVIEW | 12-21 14:40 | MIGRATION-IN-FLIGHT done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-25 12:00 |
+| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
 ## Briefs
@@ -385,6 +387,18 @@ comment budget; README and `docs/lines/transport.md` updated; PR 583 updated.
 
 Blind: each finding's closure checked against the review's status file, the new tests mutated with mutants of its own, the
 viewer untouched with neither key, the gate. Findings in its status file; not merged.
+
+### MIGRATION-IN-FLIGHT (added 2026-12-21, the owner's question)
+
+*Question.* What happens to the data in flight on the old path when a connection moves, and to the order in which the reader's
+frames complete? *Deliver:* from RFC 9000 (§9, §13.3 on what is retransmitted) and RFC 9002 (loss detection, the probe timeout, §9.4's
+reset), and quinn's code at the version `Cargo.lock` pins: (a) how unacknowledged packets sent on the old path are declared lost and
+their stream data sent again on the new path, and after how long (a formula in RTT and the probe timeout, with a band from the phone's
+rows of 2026-12-10); (b) whether data can be delivered twice or out of order to the application within one stream (it should not:
+say why) and across streams (a frame begun on the old path finishing after one sent later on the new path); (c) what our client and
+server assume about the order frames complete, read from `client/transport/downloader.js`, `consumer.js` and the server's sending
+code, and whether (b) can break anything or only delay a frame; (d) the same three for a reconnect, where the old connection's data
+is simply lost and asked again. *Rules out:* a measured claim. *Checked by:* quotes verbatim with dates; code by tag and file.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
