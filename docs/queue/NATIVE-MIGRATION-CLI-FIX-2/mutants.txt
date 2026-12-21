@@ -1,0 +1,19 @@
+# Loopback: cargo test -p switch-client at b55334fea with each mutant (mut2.py; the review's mut.py, its parser fixed to name the failing test)
+Y1 a media read does not end the silence (B2, as before the fix): killed by run::tests::a_frame_slower_than_the_silence_is_no_change
+Y2 only a head's read ends the silence (B2): killed by run::tests::a_frame_slower_than_the_silence_is_no_change
+Y3 every write restarts the silence (m1): killed by run::tests::a_dark_path_under_a_fast_pace_is_a_change
+Y4 only an old socket's send error is a change (m2): killed by run::tests::only_the_current_sockets_send_error_is_a_change
+X1 pace tick always resets the silence: killed by run::tests::a_dark_path_under_a_fast_pace_is_a_change
+X4 send error of any socket is a change: killed by run::tests::only_the_current_sockets_send_error_is_a_change
+X5 send error is never a change: killed by run::tests::only_the_current_sockets_send_error_is_a_change
+X9 none binds the route's source: killed by run::tests::none_leaves_the_connection_on_its_unbound_socket
+
+Y5 the dial row names the bound it meant, plus X9 (a control): SURVIVES — the row read from the socket is what kills X9
+X3, X7: SURVIVE loopback (a failed dial needs the emulator)
+# Emulated: cells.sh on the cell named, each mutant built (cellmut.py)
+X3 source moved before the dial (m2 undone) on reconnect-os-pace-b-late-35: killed | reconnect-os-pace-b-late-35: timeout twice=0 udp_rx=275483 conns=2 |   missed: has end done |   missed: lean |   missed: has end conns=3 | missed: reconnect-os-pace-b-late-35
+X7 udp_rx added on a failed dial too (m3) on reconnect-os-pace-b-late-35: killed | reconnect-os-pace-b-late-35: done twice=0 udp_rx=17733482 conns=3 |   missed: lean | missed: reconnect-os-pace-b-late-35
+X5 send error is never a change on migrate-stall-pace: killed | migrate-stall-pace: done twice=0 udp_rx=17182606 conns=1 |   missed: has change send_error src=10.1.0.2->10.2.0.2 | missed: migrate-stall-pace
+X9 none binds the route's source on none-os-pace: killed | none-os-pace: timeout twice=0 udp_rx=275405 conns=1 |   missed: has end done |   missed: lean |   missed: has dial bound=0.0.0.0 | missed: none-os-pace
+Z1 migrate writes its move without rebinding on migrate-os-pace: killed | migrate-os-pace: timeout twice=0 udp_rx=275733 conns=1 |   missed: has end done |   missed: lean | missed: migrate-os-pace
+
