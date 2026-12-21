@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:22 UTC
-heartbeat: 2026-12-21 20:22 UTC
+heartbeat: 2026-12-21 20:25 UTC
 by: AGz5MH9p
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: each finding cites the source text or file:line.
 
 ## Resume
 
+2026-12-21 20:25 UTC: S1, S2 re-fetched, quotes verbatim; S1 Table 2: to 2G <0.001%, smartphones 94.12% of HOs; S2: 70.8% of failures <30 s (omitted); S3 PDF 403 here too. Next: S4-S8, derivations, waits vs network-change.md §4, findings.md
 2026-12-21 20:22 UTC: claimed. Next: the brief.
 
 ## Result
