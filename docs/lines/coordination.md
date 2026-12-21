@@ -60,6 +60,21 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-21, 22:45 UTC (every ready row running; the merges wait for a word)
+
+**Start here; §22:00 below still holds where this says nothing.**
+* **Queued and started** (`docs/queue-network-change-2026-12-20.md`): MIGRATION-DOCS-PORT (the blocked merge by option (a): cheap to
+  undo, and the phone session uses the tool), STUDIES-INTO-RELEASE, PATHS-PROPOSALS, PRODUCT-LAB-BOUNDARY, SPLIT-RUN-PROTOCOL-FIX-2,
+  PHONE-SPLIT-DRIVER-FIX, NETWORK-CHANGE-SPLIT-TOOLS-FIX-2, each with its review; LOCAL-LINK-PROBE-FIX fired by hand at 22:30.
+* **Merges into the release:** none from the cloud (that file's §Merges says why). Ready and waiting for the owner's word:
+  `claude/server-port-change-window-review` `ec0fd59ab` (PR 589: a port-only change keeps the connection's speed), missed by §22:00.
+* **After PR 592 is reviewed:** IN-FLIGHT-ON-RELEASE and OLD-BASE-AUDIT start from its branch by themselves; then the lab tools'
+  branches (PRs 583, 584, 585, 586, 590, 591) into the release, one gather row, not queued yet.
+* **Phone runs:** the session closed at 22:35; C, measurements 1, 2 and 4, the viewer cells, D/E and P are ready at the commits
+  `docs/queue/PHONE-NETWORK-2026-12-21.md` names; 3 waits for SPLIT-RUN-PROTOCOL-FIX-2-REVIEW. P runs at its reviewed `a5d2568b9`;
+  the local-links page waits for LOCAL-LINK-PROBE-FIX-REVIEW.
+* **Rule recorded:** branches from the release's tip (`CLAUDE.md`, below, the worker's procedure). The GitHub API rule waits for the owner.
+
 ## Resume 2026-12-21, 22:00 UTC (connection migration: studies done, phone runs started; close of the day's session)
 
 **Start here; it replaces §13:30 below.**
@@ -371,7 +386,13 @@ not repeated here.
   spread over the usage windows with capacity, each window five hours after the last, before the Tuesday reset.
 * One question per row. Never re-list or re-ask what the owner already answered; search the queues, amendments,
   decision pages and this file before interpreting an ambiguous owner term.
-* Pace usage: the weekly allowance resets on Tuesday; spread a window's work across it rather than burning it in a
+* **When the owner says usage is plentiful, nothing ready waits** (the owner, 2026-12-21): every row whose needs are met runs at once.
+  The coordinator fires what the starter has not, once each, past its cap of 8 if need be, and does not spread rows over
+  windows. It holds until the owner says otherwise or the allowance runs short. Unchanged: reviews, one session at a time on the lab
+  host, no watch that wakes the coordinator per row, and no row invented to fill capacity. At the start and the close of a session,
+  read `due.py` **and** the rows that ended `blocked`, which it leaves out: `grep -l '^state: blocked' docs/queue/*.md`, each either
+  answered by a later row or brought to the owner.
+* Otherwise, pace usage: the weekly allowance resets on Tuesday; spread a window's work across it rather than burning it in a
   few hours, and compress queued work before the reset.
 
 **Decisions.**
@@ -407,6 +428,8 @@ not repeated here.
 * A merge needs the owner's word naming it ("merge #N"), except where a queue's amendment gives a standing yes (phase
   2's was reviewed PRs into `claude/unified`, gate green, never `main`). Merges are `--no-ff` merges of the branch
   itself; nothing reaches `main` uncleaned or unreviewed. The work ledger never merges.
+* **A new branch starts at the tip of `claude/release-v0`** (the owner, 2026-12-21): a study built on an old branch read code 846
+  commits old. A study's document is merged into the release as soon as its review passes and its branch removed, so none goes stale.
 * Push any branch but `main` without asking. Branches and worktrees already merged may be removed without asking;
   anything else is named, file by file, and gets a yes first. No deletion by reading a general rule widely.
 * PRs from the cloud with `gh pr create --draft` from Bash (12-17: the sessions have `gh` and no GitHub MCP tool); a routine's prompt

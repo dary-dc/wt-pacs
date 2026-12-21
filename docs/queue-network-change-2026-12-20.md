@@ -13,7 +13,7 @@ none holds the lab host, and nothing here merges: the owner reads first. The own
 best viable design, then built; ideas that keep the current client are wanted; browser-first may not meet the product's goal
 (migration in a browser is HTTP/3 on Android Chromium only) and is for the team to weigh.
 
-Closes 2026-12-27 23:59 UTC.
+Closes 2026-12-27 23:59 UTC. What merges, and by whom: §Merges.
 
 ## Rows
 
@@ -82,11 +82,12 @@ Closes 2026-12-27 23:59 UTC.
 | PHONE-VIEWER-DRIVER-FIX (appended by PHONE-VIEWER-DRIVER-REVIEW, 12-21: blocker B1; M1, M2, m1-m4, n1-n3) | 12-21 20:30 | — | `claude/phone-viewer-driver` (PR 591), pulled first: the findings closed in `lab/phone/`, each tested and mutated; the dry run re-run; its status file; not merged | 12-24 20:00 |
 | PHONE-VIEWER-DRIVER-FIX-REVIEW (appended by PHONE-VIEWER-DRIVER-REVIEW, 12-21) | 12-21 20:30 | PHONE-VIEWER-DRIVER-FIX done | blind; each finding's closure checked, the new tests mutated, the dry run re-run with reports offered; findings in its status file; not merged | 12-26 20:00 |
 | MIGRATION-DOCS-INTO-RELEASE (added 12-21 19:00, the owner: no study on an old base) | 12-21 19:00 | — | `claude/migration-docs` from `claude/release-v0`: the reviewed evidence branches of this queue merged in; its status file; draft PR into `claude/release-v0` | 12-23 12:00 |
-| MIGRATION-DOCS-INTO-RELEASE-REVIEW | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE done | a merging review of `claude/migration-docs` into `claude/release-v0`; every merge read, both sides kept in each docs conflict, CI green | 12-24 12:00 |
-| IN-FLIGHT-ON-RELEASE (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/in-flight-on-release` from `claude/release-v0`: `migration-mechanics.md` §5 redone against the release's code; its status file; draft PR | 12-24 12:00 |
-| IN-FLIGHT-ON-RELEASE-REVIEW | 12-21 19:00 | IN-FLIGHT-ON-RELEASE done | a merging review into `claude/release-v0`; every code claim re-read at the release's commit | 12-25 12:00 |
-| OLD-BASE-AUDIT (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/old-base-audit` from `claude/release-v0`: every claim of this queue's studies read from code at an old base, checked against the release, corrected in place; the stale stream-shape lines corrected; its status file; draft PR | 12-24 20:00 |
-| OLD-BASE-AUDIT-REVIEW | 12-21 19:00 | OLD-BASE-AUDIT done | a merging review into `claude/release-v0`; each correction re-read against the release's code | 12-25 20:00 |
+| MIGRATION-DOCS-PORT (added 12-21 22:45; unblocks MIGRATION-DOCS-INTO-RELEASE by its option (a)) | 12-21 22:40 | — | `claude/migration-docs` (PR 592), pulled first: the client's address per path row on the release's sampler, then the four waiting branches merged in; its status file; not merged | 12-23 12:00 |
+| MIGRATION-DOCS-INTO-RELEASE-REVIEW | 12-21 19:00 | MIGRATION-DOCS-PORT done | a review of `claude/migration-docs` for `claude/release-v0`: every merge read, both sides kept in each docs conflict, the port read line by line, CI green; done means ready, the merge waits for the owner's word (§Merges) | 12-24 12:00 |
+| IN-FLIGHT-ON-RELEASE (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/in-flight-on-release` from `claude/release-v0`, or from `claude/migration-docs` while that is reviewed and not yet merged: `migration-mechanics.md` §5 redone against the release's code; its status file; draft PR | 12-24 12:00 |
+| IN-FLIGHT-ON-RELEASE-REVIEW | 12-21 19:00 | IN-FLIGHT-ON-RELEASE done | a review for `claude/release-v0` (§Merges); every code claim re-read at the release's commit | 12-25 12:00 |
+| OLD-BASE-AUDIT (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/old-base-audit` from `claude/release-v0`, or from `claude/migration-docs` while that is reviewed and not yet merged: every claim of this queue's studies read from code at an old base, checked against the release, corrected in place; the stale stream-shape lines corrected; its status file; draft PR | 12-24 20:00 |
+| OLD-BASE-AUDIT-REVIEW | 12-21 19:00 | OLD-BASE-AUDIT done | a review for `claude/release-v0` (§Merges); each correction re-read against the release's code | 12-25 20:00 |
 | LOCAL-LINK-COST (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/local-link-cost` from `claude/release-v0`: `docs/native/evidence/local-link-cost.md`; its status file; draft PR | 12-23 20:00 |
 | LOCAL-LINK-COST-REVIEW | 12-21 19:30 | LOCAL-LINK-COST done | blind; every derivation redone, every quote re-fetched; not merged | 12-24 20:00 |
 | LOCAL-LINK-COST-FIX (appended by LOCAL-LINK-COST-REVIEW, 12-21: blocker B1; m1-m4, n1-n3) | 12-21 21:00 | LOCAL-LINK-COST-REVIEW done | `claude/local-link-cost` (PR 593), pulled first: the findings closed in `docs/native/evidence/local-link-cost.md` and `local_link_cost.py`; its status file; documents only, not merged | 12-24 20:00 |
@@ -105,6 +106,18 @@ Closes 2026-12-27 23:59 UTC.
 | LOCAL-LINK-PROBE-REVIEW | 12-21 19:50 | LOCAL-LINK-PROBE done | blind; code read whole, the build redone, each check against LOCAL-LINK-COST's prediction and refutation; not merged | 12-26 20:00 |
 | LOCAL-LINK-PROBE-FIX (appended by LOCAL-LINK-PROBE-REVIEW, 12-21: blocker B1; m1-m4, n1-n3) | 12-21 22:00 | LOCAL-LINK-PROBE-REVIEW done | `claude/app-shell-probe` (PR 584), pulled first: the findings closed; the protocol restated, dated, before any run; its status file; not merged | 12-26 20:00 |
 | LOCAL-LINK-PROBE-FIX-REVIEW (appended by LOCAL-LINK-PROBE-REVIEW, 12-21) | 12-21 22:00 | LOCAL-LINK-PROBE-FIX done | blind; each finding's closure checked, the new fill bands recomputed by the study's script, mutants of its own; findings in its status file; not merged | 12-27 20:00 |
+| STUDIES-INTO-RELEASE (added 12-21 22:45, the owner: a study's document goes into the release once its review passes) | 12-21 22:40 | — | `claude/release-studies` from `claude/release-v0`: the four reviewed studies merged in, their last reviews' minors closed, the branch rule in `CLAUDE.md`; its status file; draft PR into `claude/release-v0` | 12-23 12:00 |
+| STUDIES-INTO-RELEASE-REVIEW | 12-21 22:40 | STUDIES-INTO-RELEASE done | blind; every merge read, each minor's closure checked, CI green; done means ready, the merge waits for the owner's word | 12-24 12:00 |
+| PATHS-PROPOSALS (added 12-21 22:45, the owner: a proposal for each place) | 12-21 22:40 | — | `claude/paths-inventory` (PR 595), pulled first: the review's findings closed and a proposal for every place in `docs/paths-inventory.md`; its status file; the same draft PR | 12-23 20:00 |
+| PATHS-PROPOSALS-REVIEW | 12-21 22:40 | PATHS-PROPOSALS done | blind; each proposal argued against as well as for; not merged: the owner reads it first | 12-24 20:00 |
+| PRODUCT-LAB-BOUNDARY (added 12-21 22:45, the owner: product code found in the lab) | 12-21 22:40 | — | `claude/product-lab-boundary` from `claude/release-v0` with `claude/paths-inventory` merged in: a section *Product and lab* of `docs/paths-inventory.md`, a proposal for each place; its status file; draft PR | 12-23 20:00 |
+| PRODUCT-LAB-BOUNDARY-REVIEW | 12-21 22:40 | PRODUCT-LAB-BOUNDARY done | blind; its own sweep first, then each row re-read in the code; not merged: the owner reads it first | 12-24 20:00 |
+| SPLIT-RUN-PROTOCOL-FIX-2 (added 12-21 22:45, from SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1, asked by the phone session) | 12-21 22:40 | — | `claude/network-change-theory` (PR 576), pulled first: measurement 3's missing anchors written in §7 of `docs/transport/evidence/network-change.md`; its status file; documents only, not merged | 12-22 20:00 |
+| SPLIT-RUN-PROTOCOL-FIX-2-REVIEW | 12-21 22:40 | SPLIT-RUN-PROTOCOL-FIX-2 done | blind; each closure checked, against CLAUDE.md §Measurement; not merged | 12-23 20:00 |
+| PHONE-SPLIT-DRIVER-FIX (added 12-21 22:45, from PHONE-SPLIT-DRIVER-REVIEW's M1-M3) | 12-21 22:40 | — | `claude/phone-split-driver` (PR 590), pulled first: the findings closed, each test mutated; its status file; not merged | 12-23 20:00 |
+| PHONE-SPLIT-DRIVER-FIX-REVIEW | 12-21 22:40 | PHONE-SPLIT-DRIVER-FIX done | blind; each closure checked, the new tests mutated, the dry run redone; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-SPLIT-TOOLS-FIX-2 (added 12-21 22:45, from NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW's M1) | 12-21 22:40 | — | `claude/network-change-split-tools` (PR 583), pulled first: a successful idle dial gives the redial budget back; its status file; not merged | 12-23 20:00 |
+| NETWORK-CHANGE-SPLIT-TOOLS-FIX-2-REVIEW | 12-21 22:40 | NETWORK-CHANGE-SPLIT-TOOLS-FIX-2 done | blind; the review's own probe re-run, the new tests mutated, the viewer unchanged with neither key; not merged | 12-24 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -115,6 +128,14 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX-REVIEW (appended by MIGRATION-HEAD-TO-HEAD-PROTOCOL-REVIEW, 12-21) | 12-21 18:10 | MIGRATION-HEAD-TO-HEAD-PROTOCOL-FIX done | blind; each finding's closure checked; whether each arm can lose only on its merits; findings in its status file; not merged | 12-26 18:00 |
 | SPLIT-RUN-PROTOCOL-FIX (appended by SPLIT-RUN-PROTOCOL-REVIEW, 12-21: blockers B1-B3; M1-M2, m1-m6, n1-n2) | 12-21 18:25 | SPLIT-RUN-PROTOCOL-REVIEW done | `claude/network-change-theory` (PR 576), pulled first: the findings closed in §7 of `docs/transport/evidence/network-change.md`; its status file; documents only, not merged | 12-23 18:00 |
 | SPLIT-RUN-PROTOCOL-FIX-REVIEW (appended by SPLIT-RUN-PROTOCOL-REVIEW, 12-21) | 12-21 18:25 | SPLIT-RUN-PROTOCOL-FIX done | blind; each finding's closure checked; against CLAUDE.md §Measurement and §6; not merged | 12-24 12:00 |
+
+## Merges (2026-12-21 22:45; it replaces "merging review" in every row and brief of this file)
+
+No row of this file pushes to `claude/release-v0`. A cloud session's push of a reviewed merge was refused on 12-21
+(`docs/queue/SERVER-PORT-CHANGE-WINDOW-REVIEW.md`), its container could not run the whole gate, and CI runs no gate on a PR into the
+release. So a review that finds no blocker ends `done` with "ready to merge: branch, commit", and the coordinator merges at the owner's
+word. A row that needs the result starts from the reviewed branch and does not wait for the merge. CI's gate runs on a push to a
+branch named `claude/release-*` (`.github/workflows/gate.yml`): the work is pushed there too, and the review reads that run on that commit.
 
 ## Briefs
 
@@ -972,3 +993,87 @@ pointing at its finding; every new quote verbatim with its fetch date; the line 
 
 Blind: each finding's closure checked against the findings file, every new source re-fetched and its quotes compared verbatim,
 the arithmetic redone, labels kept. Findings in its status file; not merged.
+
+### MIGRATION-DOCS-PORT (added 2026-12-21 22:45)
+
+*Plan.* Decided: option (a) of `docs/queue/MIGRATION-DOCS-INTO-RELEASE.md`. The clash is in `lab/server-telemetry/src/path.rs`, the lab's
+path sampler, compiled into the server only with the feature `telemetry` (off in the product build): the release rewrote it
+(`sample(&ConnectionStats, closed)`), and `claude/migration-official` added the client's address to the old shape. On
+`claude/migration-docs`: (1) merge `claude/release-v0`'s tip if it moved; (2) merge `claude/migration-official` `--no-ff`, resolving
+`path.rs` as the release's sampler plus one field, `remote`, read at each sample from the connection, and `29ed6b663`'s test carried to
+the new signature; keep `closed`, `sent_bytes` and the release's own test as they are; documents keep both sides; (3) merge
+`claude/migration-by-platform`, `claude/migration-mechanics` and, last, `claude/network-change-theory` (with SPLIT-RUN-PROTOCOL-FIX-2 if its
+review is done by then; else name it owed), `--no-ff`, one at a time; put the line owed to `migration-mechanics.md` §3
+(`docs/queue/SERVER-PORT-CHANGE-WINDOW.md`) there; (4) check that what reads the rows still does (`lab/session-survival/handover.py`,
+`lab/host/path-stats.sh`). *Checked by:* `cargo test` with and without `telemetry`; the address test mutated (a constant address, an
+address read once at the start); a build without the feature carries nothing of it; the tip pushed also as
+`claude/release-migration-docs` and CI's gate read green there; `scripts/check_links.py` against the release's count (two links wait for
+PR 585). *Rules out:* any other change to the sampler, the server or a study's content; a raw row with a real address committed
+(`remote` becomes `remote-N` by order of first sight, as the 12-21 phone rows do).
+
+### STUDIES-INTO-RELEASE (added 2026-12-21 22:45)
+
+*Plan.* Decided: on `claude/release-studies` from the release's tip (the name makes CI run the gate), merge `--no-ff`, one at a time:
+`claude/local-link-cost` (PR 593), `claude/candidate-discovery` (PR 596), `claude/network-change-ranking` (PR 594), `claude/reconnect-0rtt`
+(PR 588). Each has a last review with no blocker. Then close the findings those last reviews left (the four status files
+`<ROW>-FIX-REVIEW.md` and what they point at), one commit a study, each quote re-fetched when it changes; a finding thought wrong is
+answered in the status file with its source. A conflict in a line doc keeps both sides, under its 12 288 bytes. Last, in `CLAUDE.md`
+§Agents, the branch rule in the words `CLAUDE.md` on `claude/work-ledger` has. *Checked by:* CI's gate green on the tip;
+`scripts/check_links.py` no worse than the release. *Rules out:* a new finding or a changed conclusion; any code.
+
+### PATHS-PROPOSALS (added 2026-12-21 22:45, the owner)
+
+*Question.* For each place where the product keeps more than one path, what should be done, and why? *Plan.* (1) Close
+`docs/queue/PATHS-INVENTORY-REVIEW/findings.md` M1, m1-m5, n1-n2 in `docs/paths-inventory.md`, the missed places added as rows. (2) Give every row
+one proposal: **keep**, **remove**, **merge into one**, **move to `lab/`**, or **measure first**; with the reason, the strongest argument against
+it, what is lost, what it deletes (files, lines), how cheap it is to undo, and what would change the proposal. *Measure first* names the
+measurement, its rule and the machine it needs. A row the owner decided says *decided, keep* and nothing more, unless the fact the
+decision rested on has changed: then say which fact. (3) Order the proposals into groups that can be built and reviewed alone, the
+simplest and surest first, with what each group needs from the owner. (4) Correct the four stale document lines the inventory names.
+*Rules out:* removing or changing code; "remove" for want of a user alone, without saying what the path was for and whether that need
+is gone. *Checked by:* each proposal's claim re-read in the code at the release's tip.
+
+### PRODUCT-LAB-BOUNDARY (added 2026-12-21 22:45, the owner)
+
+*Question.* Where does code sit on the wrong side of the line between the product and `lab/`, or where does a change on one side break the
+other? The case that raised it: `lab/server-telemetry` is a lab crate the server compiles under an optional feature, so a lab branch and a
+rewrite in the release clashed in one file. *Plan.* At the release's tip, list every crossing, in both directions: product crates that
+depend on `lab/` crates, by feature (`server/Cargo.toml`; the workspace's members); product files that import, load or run something under `lab/`
+(`client/viewer/head.js`'s `levers.js`, the checks under `client/paint` and `client/viewer`, `client/decode/wasm/dav1d`'s scripts, the
+gate); lab-only fields and branches compiled into the default build; `lab/` files that import product internals and break when those
+change; product candidates living in `lab/` against the owner's rule of 2026-12-10 (`docs/lines/coordination.md` §How the coordinator
+works, *Where candidates live*). For each: what crosses, whether it reaches the shipped image (read the build, and say how it was
+checked), what breaks when either side changes, evidence that it has (git history), and one proposal: leave, move (from where to
+where), or cut the link by a named interface; with the cost and the argument against. Then the rule the proposals imply, in at most three
+sentences, and whether a check in the gate could hold it. *Rules out:* changing code; a move proposed for tidiness with no
+failure or confusion it prevents. *Checked by:* every crossing re-found by a second search with other words.
+
+### SPLIT-RUN-PROTOCOL-FIX-2 (added 2026-12-21 22:45)
+
+*Plan.* Decided: M1 of `docs/queue/SPLIT-RUN-PROTOCOL-FIX-REVIEW/findings.md`, "fix before any round": measurement 3's anchors for the return to
+Wi-Fi are not written, so its run waits. Write them in §7 as the finding asks, before any round and dated, then that review's minors.
+*Checked by:* each anchor names the row field the driver writes (`claude/phone-split-driver:lab/session-survival/switches.py`), so a run
+can compute it. *Rules out:* a change to measurements 1, 2 and 4, which are ready to run as written.
+
+### PHONE-SPLIT-DRIVER-FIX (added 2026-12-21 22:45)
+
+*Plan.* Decided: `docs/queue/PHONE-SPLIT-DRIVER-REVIEW.md` §Findings. M1: a fake adb that records its arguments, and a test each for
+`Phone.switch`, `Phone.restore` and `Phone.open`. M2: a test of `run()` with a fake device and listing that fails when a refusal or the
+transport check is removed. M3: a test that a switch is taken at its time. Then the minors and nits, the simplest way that closes
+each. Each new test fails on the review's own mutant (`mutants.py`). *Rules out:* a change to an arm, an order or a time the protocol
+fixes: a phone session may be using this driver, so any change of behaviour is named first in the status file. *Checked by:* the
+tests, the mutants, the dry run.
+
+### NETWORK-CHANGE-SPLIT-TOOLS-FIX-2 (added 2026-12-21 22:45)
+
+*Plan.* Decided: `docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW.md` §Findings M1: under `change=redial` an idle redial spends the
+redial budget, which only a frame gives back, so after five changes with no frame between, a change closes the session and dials
+nothing. The faster reconnect becomes the default if it measures as predicted, so this is closed first: the budget is given back by a
+successful idle dial, and a failing one still spends it (a dead network must not be dialled for ever). m1: `online` tested under
+`change=recycle` too. *Checked by:* the review's probe (`idle-redial-probe.mjs`: a dial at every change); a test that a run of failed dials
+still ends; both mutated; the viewer unchanged with neither key. *Rules out:* anything else in the downloader.
+
+### The seven reviews of these rows (added 2026-12-21 22:45)
+
+Each blind, by a session that wrote neither the row's work nor the work it corrects; the checks named in the row's line and in the
+brief's *Checked by*, redone and not read off; findings in its status file; a blocker starts the fix loop.
