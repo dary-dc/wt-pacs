@@ -1,4 +1,4 @@
-state: done (arm A); the next arms ready to run from a new session (Resume, 22:35)
+state: done (arm A)
 started: 2026-12-21 15:42 UTC
 heartbeat: 2026-12-21 22:35 UTC
 by: a local run session (the owner's phone)
@@ -6,27 +6,14 @@ outputs: claude/work-ledger docs/phone-rows/raw/2026-12-21/phone-network/a-migra
 
 ## Resume
 
-2026-12-21 22:35 UTC: the session closes; a new local session continues. Nothing is running, HOST-LOCK is not held by this
-row, the phone's settings are as before the run. Every row the arms waited on is done, none merged; each arm runs from its
-branch at the reviewed commit, by its written protocol, the review's minors read first:
+2026-12-21 17:01 UTC: arm A done, HOST-LOCK freed. Data only: nothing decided here, no other row's state changed. Nothing
+of this row is left to do; the next phone arms are the lines' (`docs/lines/client.md` and `docs/lines/native.md`, §Open).
 
-| arm | protocol | tools (branch, commit, PR) | state |
-| --- | --- | --- | --- |
-| C, HTTP/3 fetch | `claude/h3-outage:docs/transport/evidence/h3-fetch.md` §The rule for the phone's cells with S | `claude/h3-phone-cell` `8e88798cf` (PR 586; reviewed at `5ef59f0dc`, then one line-doc commit) | ready |
-| 1, 2, 4 (B is 1's `change=redial`) | `claude/network-change-theory:docs/transport/evidence/network-change.md` §7 at `363ae8df5` (PR 576) | `claude/phone-split-driver` `7b7241f17` (PR 590): `lab/session-survival/switches.py` with `lab/devices/phone_net.py` | ready |
-| 3 | the same §7 | the same | **not before** SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1 is closed ("fix before any round": measurement 3's anchors at Wi-Fi back); no row for it at 22:30, reported to the coordinator by the next session |
-| viewer cells, both hosts (T/D/J-style) | the driver's README | `claude/phone-viewer-driver` `a684cfa5a` (PR 591): `lab/phone/viewer_cells.py` | ready |
-| D, E native | `claude/native-migration-theory:docs/native/evidence/native-migration.md` §5.3 | `claude/native-migration-cli` `3687932f5` (PR 585): `lab/switch-client/` | ready on the lab host; the second host needs a deploy change (`--raw-quic`) |
-| P app shell | `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md` §9.4 | `claude/app-shell-probe` reviewed at `a5d2568b9` (PR 584); the branch has moved on (`737ec1e88`, a links page under its own rows) | ready at `a5d2568b9` |
-
-**Cells T, D, J of the 12-10 card were not run** (asked 17:20 UTC by the coordinator, interleaved on both hosts): the
-kit's page, served from the laptop, is refused by a deployed server's origin rule (`docs/WIRE.md` §Which pages may dial;
-*source*, not tried on the second host) unless the server lists it with `--allow-origin`, a server change; on the second
-host only the deploy flow may make one. The lab host alone would repeat 12-10 without the comparison asked; the viewer
-driver (above) times the deployed viewer on each host's own page and needs no change. Waiting for it was this session's
-recommendation; the owner gave no word to run T, D, J.
-
-2026-12-21 17:01 UTC: arm A done, HOST-LOCK freed. Data only: nothing decided here, no other row's state changed.
+**Asked of this row at 17:20 UTC and not run**: cells T, D, J of the 12-10 card, interleaved on the lab host and the second
+host. The kit's page, served from the laptop, is refused by a deployed server's origin rule (`docs/WIRE.md` §Which pages
+may dial; *source*, not tried on the second host) unless the server lists it with `--allow-origin`, a server change; on the
+second host only the deploy flow may make one, and the lab host alone would repeat 12-10 without the comparison asked. The
+owner gave no word to run them; PHONE-VIEWER-DRIVER was queued instead.
 
 ## Arm C: the protocol gap (reported, not patched)
 

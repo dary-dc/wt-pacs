@@ -23,6 +23,12 @@ bit-exact; mobile on lossy wireless.
 
 ## Open (ordered)
 
+0. **The phone's network-change arms D, E, P** (2026-12-21, beside the client's: `client.md` §Open 0, its notes apply):
+   D native reconnect and E native migrate by `claude/native-migration-theory:docs/native/evidence/native-migration.md`
+   §5.3, tools `claude/native-migration-cli` `3687932f5` (PR 585, `lab/switch-client/`), ready on the lab host, the
+   second host only with `--raw-quic` through its deploy flow; P by `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md`
+   §9.4, tools `claude/app-shell-probe` reviewed at `a5d2568b9` (PR 584), the branch since moved to `737ec1e88`: which
+   commit P runs from is the coordinating session's to say.
 1. Fix the image build (copy the manifest, or exclude the member from the image's workspace).
 2. `docs/native/README.md` §7's open decisions: shape, cache policy, intended use, distribution.
 3. M4 on a phone.

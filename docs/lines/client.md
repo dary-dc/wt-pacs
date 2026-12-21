@@ -14,8 +14,8 @@ on lossy wireless; bit-exact; fill and latency both count.
   wait to mobile data median 1 699 ms (12-10: 1 697), back to Wi-Fi 447 ms (12-10: 459). Three harness faults met and
   written there for every phone driver: `dev-server.py` without `--transport` rewrites `client/dev-transport.json`; a
   driver picking its tab by URL takes a frozen tab a failed try left; Chrome 159's first evaluate can find no context. The
-  network-change arms C, 1-4, the viewer cells, D/E and P are ready to run from their reviewed branches (its Resume); 3 waits
-  on SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1.
+  network-change arms are ready to run from their reviewed branches (§Open 0; D/E and P in `native.md`); 3 waits on
+  SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1.
 * 2026-12-11 (KEEP-ARRIVALS-BUILD-REVIEW, `docs/queue/KEEP-ARRIVALS-BUILD-REVIEW.md`, code at `claude/keep-arrivals-build` `c71759784`, PR 518): reviewed blind, no blocker: the sessions hand an unowed frame to the fill's callback and `keepLate` keeps it only when the want names it; tests and the contract clause fail on their mutants, the reading's summaries reproduce byte for byte, the gate passes but the decoders' rebuild (no Docker daemon). M1: the timing rule's WORSE on LOSS window was overridden and the Result's reason ("never runs there") is wrong, though the rows show the slow mode with the path idle; m1 `keepLate`'s keep-part branch untested; m2 the lab's telemetry counts unowed frames as delivered; m3 `ask-order-during-fill.md` not corrected. Not merged: the brief names no merge.
 * 2026-12-10 (KEEP-WHAT-ARRIVES-FIX-REVIEW, `docs/queue/KEEP-WHAT-ARRIVES-FIX-REVIEW.md`, code at `claude/release-v0` `62a084283`): the fix reviewed blind, no blocker: B1, m1 and n1-n4 closed, the review's probe and mutant reproduced; m2, minor: §1's fill-mode bullet and keep-part row still say "dropped" without a correction line under them. The fix loop ends.
 * 2026-12-10 (KEEP-WHAT-ARRIVES-FIX, `docs/queue/KEEP-WHAT-ARRIVES.md`): corrected in place by the review, the old text kept: a late frame is dropped only if it lands before its re-request, after that it is used and the re-request's copy is dropped; keeping strays saves a crossing only inside that window (not measured); the cited test pins arrival, not the drop; 36 to 42 jumps, not 35.
@@ -176,6 +176,21 @@ the ultrasound decode and draw paths (W, A, C, D) included, are [`codecs.md`](co
 
 ## Open (ordered)
 
+0. **The phone's network-change arms** (2026-12-21; run locally on the owner's phone, data only; each from its branch at the
+   reviewed commit, by its written protocol, the review's minors read first; a gap is reported to the coordinating
+   session, not patched; rows under `docs/phone-rows/raw/<date>/`, no host names, addresses or serials):
+
+   | arm | protocol | tools (branch, commit, PR) | state 2026-12-21 22:30 UTC |
+   | --- | --- | --- | --- |
+   | C, HTTP/3 fetch | `claude/h3-outage:docs/transport/evidence/h3-fetch.md` §The rule for the phone's cells with S | `claude/h3-phone-cell` `8e88798cf` (PR 586; reviewed at `5ef59f0dc`, then one line-doc commit) | ready |
+   | 1, 2, 4 (B is 1's `change=redial`) | `claude/network-change-theory:docs/transport/evidence/network-change.md` §7 at `363ae8df5` (PR 576) | `claude/phone-split-driver` `7b7241f17` (PR 590): `lab/session-survival/switches.py` with `lab/devices/phone_net.py` | ready |
+   | 3 | the same §7 | the same | **not before** SPLIT-RUN-PROTOCOL-FIX-REVIEW's M1 is closed ("fix before any round": the anchors at Wi-Fi back); no fix row yet |
+   | viewer cells on both hosts (T/D/J-style; where each host saturates) | the driver's README | `claude/phone-viewer-driver` `a684cfa5a` (PR 591): `lab/phone/viewer_cells.py` | ready |
+
+   What cost tries on 2026-12-21 (`docs/queue/PHONE-NETWORK-2026-12-21.md`): `dev-server.py` without `--transport` rewrites
+   `client/dev-transport.json`; a driver that picks its tab by URL takes a frozen tab a failed try left; Chrome 159's first
+   evaluate may find no context. The 12-10 card's T, D, J need a server origin override and are not run without the
+   owner's word.
 1. The reviewed path of `core` into `main` ([`coordination.md`](coordination.md) §Open 2), carrying the demo work
    ([`optimal-quality.md`](optimal-quality.md)).
 2. The cache arm in the view worker, with credits and eviction; the cine clock picking the frame by elapsed time;
