@@ -37,12 +37,12 @@ its end; the port and the reply proxy posting the `Uint8Array` instead of its bu
 the reply-proxy carrier never run.
 
 **Closures.** B1: I3 is the third button (`MainActivity.kt:46-48`, the allowlist set empty and the profile's report recorded,
-`:71`, `:81-90`); W2 is the `cleartextDefault` build (`app/build.gradle.kts:16-26`), each row naming its build and
-`isCleartextTrafficPermitted("127.0.0.1")` (`:66-67`); S1 is `/stream/` (`:107`, `:124-141`), the page timing each read
-(`probe.js:121-130`). Closed but for W2's target level, B1 below. M1 closed (`MainActivity.kt:93-101`, `probe.js:115-119`);
-M2 closed (`probe.js:109-113`); M3 closed (`EchoServer.kt:23`, `:30-36`, test `peerGoneWithoutCloseLeavesNoUncaughtException`).
-m1 closed (`PORT_FEATURES` holds `WEB_MESSAGE_ARRAY_BUFFER`, `probe.js:148-150`); m2 closed (two tests, mutants above);
-m3 closed (`smoke.mjs`, the third load); m4 and m6 closed (README §Limits; `probe.js:146-147`). m5 and m7 left as the brief
+`:72`, `:81-90`); W2 is the `cleartextDefault` build (`app/build.gradle.kts:16-26`), each row naming its build and
+`isCleartextTrafficPermitted("127.0.0.1")` (`:66-67`); S1 is `/stream/` (`:107`, `:124-140`), the page timing each read
+(`probe.js:121-129`). Closed but for W2's target level, B1 below. M1 closed (`MainActivity.kt:93-101`, `probe.js:114-119`);
+M2 closed (`probe.js:107-112`); M3 closed (`EchoServer.kt:23`, `:30-36`, test `peerGoneWithoutCloseLeavesNoUncaughtException`).
+m1 closed (`PORT_FEATURES` holds `WEB_MESSAGE_ARRAY_BUFFER`, `MainActivity.kt:73`, `probe.js:146-149`); m2 closed (two tests, mutants above);
+m3 closed (`smoke.mjs`, the third load); m4 and m6 closed (README §Limits; `probe.js:146-147`, the wait begun after the WebSocket run). m5 and m7 left as the brief
 leaves them (the theory's). No product or server code; `comment_budget.sh` ok; names plain.
 
 **B1. W2 is not run as pre-registered: the `cleartextDefault` build targets API 36, and §9.4's W2 is "as W1, no cleartext
@@ -61,7 +61,7 @@ as W2's setup. The first is one line and keeps the pre-registration as written.
 **m1.** §9.4's preamble asks each row for `isFeatureSupported(WEB_MESSAGE_SHARED_ARRAY_BUFFER)`; the row has no such field.
 androidx.webkit 1.18.0 has no such constant (its sources jar, `WebViewFeature.java`, read 2026-12-21), so it cannot be asked
 without M2's alpha; README §The row should say it is absent and why, beside §Limits' M2 line.
-**m2.** The smoke's stand-ins echo whatever they get; the app answers only `ArrayBuffer`s (`MainActivity.kt:98`, `:150`). A page
+**m2.** The smoke's stand-ins echo whatever they get; the app answers only `ArrayBuffer`s (`MainActivity.kt:98`, `:148`). A page
 posting the `Uint8Array` passes loads 1-2 and fails load 3 only because `new Uint8Array(copy)` corrupts a copy of a typed
 array, not the echo. *Fix:* the stand-ins drop anything but an `ArrayBuffer`, as the app does.
 **n1.** README §Run could name the check each load answers (`/coop/`: I4; `/dip/`: I1; empty allowlist: I3;
