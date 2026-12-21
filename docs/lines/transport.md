@@ -154,6 +154,9 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   n2; the dry run redone with a short fill (same outcomes); `h3.sh phone 60 1 usb_cine`'s own check on the lab host passed (S
   started, answered over TCP, logs labelled, stopped; no HTTP/3 GET or move there). M1 stays the owner's. Next:
   H3-PHONE-CELL-BUILD-FIX-REVIEW.
+* **Fix reviewed** (2026-12-21, H3-PHONE-CELL-BUILD-FIX-REVIEW, not merged): B1, B2, M2, m1, m2, n1, n2 closed; the dry run
+  re-run, same outcomes, a short fill 30/30, other logs `void` at 12 of 12; no blocker; two test gaps (r1) minor:
+  `claude/work-ledger:docs/queue/H3-PHONE-CELL-BUILD-FIX-REVIEW/findings.md`. M1 stays the owner's.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
