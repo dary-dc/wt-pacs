@@ -81,7 +81,7 @@ fn frames(s: &str) -> Result<(u32, u32)> {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    if args.zero_rtt && args.mode == Mode::Migrate {
+    if args.zero_rtt && args.mode != Mode::Reconnect {
         bail!("--zero-rtt is for --mode reconnect");
     }
     let start = Instant::now();

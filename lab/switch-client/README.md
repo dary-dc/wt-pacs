@@ -38,7 +38,8 @@ converted to `Ok`."), so the client sends through its own handle on the socket a
 ## Rows
 
 Tab-separated, `t_us event frame bytes note`; `t_us` is microseconds on the monotonic clock from the run's start. Rows
-are written as they are handled, not in time order: sort by `t_us`.
+are written as they are handled, not in time order (a socket's `send_error` queued behind a `move` carries the earlier
+stamp): sort by `t_us`.
 
 | event | when | note |
 | --- | --- | --- |

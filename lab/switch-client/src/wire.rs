@@ -14,6 +14,8 @@ use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
 pub const ALPN: &[u8] = b"wt-pacs/1";
 
 pub enum Net {
+    /// Any media bytes read: what ends the silence.
+    Read { at: Instant },
     Handshake { conn: u32, at: Instant, note: &'static str },
     FirstByte { frame: u32, at: Instant },
     Whole { frame: u32, bytes: u64, at: Instant },
@@ -92,6 +94,7 @@ async fn envelopes(mut uni: quinn::RecvStream, conn: u32, net: UnboundedSender<N
         while got < head.len() {
             match uni.read(&mut head[got..]).await {
                 Ok(Some(n)) => {
+                    let _ = net.send(Net::Read { at: Instant::now() });
                     got += n;
                     if got == head.len() {
                         let frame = u32::from_be_bytes(head[4..].try_into().expect("4 bytes"));
@@ -118,7 +121,10 @@ async fn envelopes(mut uni: quinn::RecvStream, conn: u32, net: UnboundedSender<N
         while read < total {
             let room = scratch.len().min((total - read) as usize);
             match uni.read(&mut scratch[..room]).await {
-                Ok(Some(n)) => read += n as u64,
+                Ok(Some(n)) => {
+                    let _ = net.send(Net::Read { at: Instant::now() });
+                    read += n as u64;
+                }
                 end => {
                     let why = end.map_or_else(|e| e.to_string(), |_| "ended inside a frame".into());
                     let _ = net.send(Net::Broken { conn, frame: Some(frame), bytes: read, at: Instant::now(), why });

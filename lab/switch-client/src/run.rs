@@ -17,6 +17,8 @@ pub enum Signal {
     /// A change whatever the routes say, so a test can move a session on loopback.
     #[cfg(test)]
     Force(Instant),
+    #[cfg(test)]
+    Socket(SocketEvent),
 }
 
 struct Run<'a> {
@@ -35,7 +37,7 @@ struct Run<'a> {
     frames: Frames,
     asked: Vec<u32>,
     refused: HashSet<u32>,
-    /// The later of the last media byte and the write of the oldest owed ask; the silence counts from it.
+    /// The later of the last media read and the write of the oldest owed ask; the silence counts from it.
     quiet_since: Instant,
     udp_rx: u64,
 }
@@ -56,6 +58,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
         bind(bound, 0, socket_events.clone())?,
         runtime,
     )?;
+    let bound = endpoint.local_addr()?.ip();
     rows.row(Instant::now(), "dial", None, None, &format!("conn=0 socket=0 src={source} bound={bound}"));
     let session = wire::open(endpoint.connect_with(config.clone(), server, &host)?, false, 0, net.clone()).await?;
     let mut run = Run {
@@ -143,13 +146,10 @@ impl Run<'_> {
 
     async fn on_net(&mut self, event: Net) {
         match event {
+            Net::Read { at } => self.quiet_since = self.quiet_since.max(at),
             Net::Handshake { conn, at, note } => self.rows.row(at, "handshake", None, None, &format!("conn={conn} {note}")),
-            Net::FirstByte { frame, at } => {
-                self.quiet_since = self.quiet_since.max(at);
-                self.rows.row(at, "first_byte", Some(frame), None, "");
-            }
+            Net::FirstByte { frame, at } => self.rows.row(at, "first_byte", Some(frame), None, ""),
             Net::Whole { frame, bytes, at } => {
-                self.quiet_since = self.quiet_since.max(at);
                 let event = if self.frames.whole(frame, bytes) { "again" } else { "last_byte" };
                 self.rows.row(at, event, Some(frame), Some(bytes), "");
             }
@@ -195,6 +195,8 @@ impl Run<'_> {
             }
             #[cfg(test)]
             Signal::Force(at) => self.change(at, "forced").await,
+            #[cfg(test)]
+            Signal::Socket(event) => self.on_socket(event).await,
         }
     }
 
@@ -315,8 +317,9 @@ mod tests {
         (([127, 0, 0, 1], port).into(), hex)
     }
 
-    /// A UDP relay to `server` that drops every datagram either way while `dark` is set; the address to dial.
-    async fn relay(server: SocketAddr, dark: Arc<AtomicBool>) -> SocketAddr {
+    /// A UDP relay to `server` that drops every datagram either way while `dark` is set and, if `slow`, waits 1 ms
+    /// after each datagram toward the client (about 1 MB/s); the address to dial.
+    async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {
         let near = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
         let far = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
         far.connect(server).await.unwrap();
@@ -335,6 +338,9 @@ mod tests {
                     Ok(n) = far.recv(&mut down) => {
                         if let (Some(to), false) = (client, dark.load(Ordering::Relaxed)) {
                             let _ = near.send_to(&down[..n], to).await;
+                        }
+                        if slow {
+                            tokio::time::sleep(Duration::from_millis(1)).await;
                         }
                     }
                 }
@@ -361,6 +367,8 @@ mod tests {
         Force,
         Netlink,
         Dark(Duration),
+        Slow,
+        Socket(Vec<SocketEvent>),
     }
 
     struct Row {
@@ -376,7 +384,8 @@ mod tests {
         let (server, cert_sha256) = serve(count, len).await;
         let dark = Arc::new(AtomicBool::new(false));
         let dialled = match then {
-            Then::Dark(_) => relay(server, dark.clone()).await,
+            Then::Dark(_) => relay(server, dark.clone(), false).await,
+            Then::Slow => relay(server, dark.clone(), true).await,
             _ => server,
         };
         let url = format!("https://{dialled}/");
@@ -390,7 +399,13 @@ mod tests {
                 tokio::time::sleep(Duration::from_millis(1)).await;
             }
             match then {
-                Then::Nothing => {}
+                Then::Nothing | Then::Slow => {}
+                Then::Socket(events) => {
+                    signals.send(Signal::Force(Instant::now())).unwrap();
+                    for event in events {
+                        signals.send(Signal::Socket(event)).unwrap();
+                    }
+                }
                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
                 Then::Dark(d) => {
@@ -544,5 +559,41 @@ mod tests {
         assert_eq!(count(&rows, "last_byte", ""), 40);
         assert_eq!(count(&rows, "end", "done twice=0 udp_rx="), 1);
         assert_eq!(count(&rows, "end", "conns=1"), 1);
+    }
+
+    /// Under the stall trigger, a frame slower to arrive than the silence is no change while its bytes keep coming:
+    /// every media read, not only a frame's first and last byte, ends the silence.
+    #[tokio::test]
+    async fn a_frame_slower_than_the_silence_is_no_change() {
+        let flags = ["--mode", "migrate", "--trigger", "stall", "--ask", "pace", "--pace-ms", "2000", "--frames", "0-1"];
+        let rows = rows_of(2, 1 << 20, &flags, Then::Slow).await;
+        let (first, last) = (rows[the(&rows, "first_byte", "")].t, rows[the(&rows, "last_byte", "")].t);
+        assert!(last - first > 600_000, "frame 0 took {} us, not past twice the silence", last - first);
+        assert_eq!(count(&rows, "change", ""), 0);
+        assert_eq!(count(&rows, "end", "done"), 1);
+    }
+
+    /// Under the stall trigger, a pace faster than the silence does not keep a dark path from being a change: the
+    /// silence counts from the oldest owed ask, not from the latest.
+    #[tokio::test]
+    async fn a_dark_path_under_a_fast_pace_is_a_change() {
+        let flags = ["--mode", "migrate", "--trigger", "stall", "--ask", "pace", "--pace-ms", "50", "--frames", "0-39"];
+        let rows = rows_of(40, 64 << 10, &flags, Then::Dark(Duration::from_millis(1000))).await;
+        assert!(count(&rows, "change", "silence") >= 1);
+        assert_eq!(count(&rows, "end", "done"), 1);
+    }
+
+    /// Under the stall trigger, a failed send is a change only on the socket the session is on: the old socket's
+    /// is written and does nothing, the current socket's moves the session.
+    #[tokio::test]
+    async fn only_the_current_sockets_send_error_is_a_change() {
+        let failed = |socket| SocketEvent::SendFailed { socket, at: Instant::now(), err: std::io::Error::other("test") };
+        let flags = [&FILL[..], &["--mode", "migrate", "--trigger", "stall"]].concat();
+        let rows = rows_of(40, 1 << 20, &flags, Then::Socket(vec![failed(0), failed(1)])).await;
+        assert_eq!(count(&rows, "send_error", "socket=0"), 1);
+        assert_eq!(count(&rows, "send_error", "socket=1"), 1);
+        assert_eq!(count(&rows, "change", "send_error"), 1);
+        assert_eq!(count(&rows, "move", "socket=2"), 1);
+        assert_eq!(count(&rows, "end", "done"), 1);
     }
 }
