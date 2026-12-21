@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 18:12 UTC
-heartbeat: 2026-12-21 18:14 UTC
+heartbeat: 2026-12-21 18:15 UTC
 by: S4NBbkbG
-outputs: (none yet)
+outputs: findings in docs/queue/RECONNECT-0RTT-FIX-REVIEW.md; read claude/reconnect-0rtt d90d0e217, PR 588
 
 ## Plan
 
@@ -60,3 +60,16 @@ QUICHE `tls_client_handshaker.cc` at `ac027f3065b8` (sha256 `2e6c60e4c69a`, as t
 2026-12-21 18:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: RECONNECT-0RTT-FIX checked blind on `claude/reconnect-0rtt` at `d90d0e217` (PR 588, draft, not merged). No blocker.
+B1 closed: the false "never retries" corrected in place; `server.rs:129-131`, `admission.rs:8-9/54-58` and WIRE.md's quote re-read;
+the crowded rows' round trips (3 today; 2 with a token or 0-RTT; 1 with both) and bands (49-111 / 98-222 ms, 33-48 / 66-96 ms,
+derived) recomputed and hold. New quotes verbatim (RFC 9000 §8.1.3, §17.2.5.3; RFC 8446 §2.2; RFC 8470 §3), new quinn-proto 0.11.19
+lines hold (`token.rs:162/186`, `endpoint.rs:664/1212-1213`, `connection/mod.rs:2527`). m1-m5, n1-n4 closed; nothing else changed.
+Left minor: m1 the added pin `wire.rs:26-47` at `b55334fea` misses `into_0rtt` (:49 there; the range held at `9f0829f0b`);
+n1, n2 wording. All in `docs/queue/RECONNECT-0RTT-FIX-REVIEW.md` §Findings. Gate not run (documents only, nothing merged); the
+line doc (`docs/lines/transport.md`, "a blind review of the correction is owed") is left to the PR's owner: no branch of mine.
+Fixtures: as the page's; no crowded server run; the 0-RTT-after-Retry server path stays theory.
+In plain words: the correction is right. When our server is half full it makes new clients prove their address, costing a
+round trip, and the page now says so everywhere it matters; for a native app 0-RTT and an address token each win back one
+round trip there, for the browser nothing. One cited line range points one commit off, and two phrasings could be sharper.
