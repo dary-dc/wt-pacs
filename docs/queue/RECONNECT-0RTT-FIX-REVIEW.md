@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 18:12 UTC
-heartbeat: 2026-12-21 18:12 UTC
+heartbeat: 2026-12-21 18:14 UTC
 by: S4NBbkbG
 outputs: (none yet)
 
@@ -56,6 +56,7 @@ QUICHE `tls_client_handshaker.cc` at `ac027f3065b8` (sha256 `2e6c60e4c69a`, as t
 
 ## Resume
 
+2026-12-21 18:14 UTC: findings pushed (no blocker; m1 the wire.rs pin, n1-n2). Next: done.
 2026-12-21 18:12 UTC: claimed. Next: the brief.
 
 ## Result
