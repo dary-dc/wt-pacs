@@ -1,0 +1,40 @@
+Sources re-read for H3-PHONE-CELL-BUILD-REVIEW, 2026-12-21 (verbatim, fetched by this review)
+
+nginx release-1.29.8, src/event/quic/ngx_event_quic_migration.c, ngx_quic_set_path():
+    /* new path requires new client id */
+    cid = ngx_quic_next_client_id(c);
+    if (cid == NULL) {
+        ngx_log_error(NGX_LOG_INFO, c->log, 0,
+                      "quic no available client ids for new path");
+        /* stop processing of this datagram */
+        return NGX_DONE;
+    }
+
+nginx release-1.29.8, src/event/quic/ngx_event_quic_connid.c, ngx_quic_next_client_id(): returns the first client id
+with `if (!cid->used) { return cid; }`, else `return NULL;`.
+
+nginx release-1.29.8, ngx_event_quic_migration.c: the move's line and its address carry the port:
+    "quic migrated to path seq:%uL addr:%V", qc->path->seqnum, &qc->path->addr_text);
+    path->addr_text.len = ngx_sock_ntop(sockaddr, socklen, path->text, NGX_SOCKADDR_STRLEN, 1);
+and ngx_quic_set_connection_path() copies the new path into c->sockaddr; ngx_event_quic_streams.c copies c->sockaddr into
+each new stream (`ngx_memcpy(sockaddr, c->sockaddr, c->socklen);`), so a GET on a stream opened after a move logs the new
+address.
+
+google/quiche main (abb622a0f0ed), quiche/quic/core/quic_connection.cc:
+    default_path_(initial_self_address, QuicSocketAddress(),
+                  /*client_connection_id=*/EmptyQuicConnectionId(),
+and in QuicConnection::set_client_connection_id():
+      // Note in Chromium client, set_client_connection_id is not called and
+      // thus self_issued_cid_manager_ should be null.
+
+chromium/chromium main (a636589dd38a), net/quic/quic_session_pool.cc:
+  quic::QuicConnectionId connection_id =
+      quic::QuicUtils::CreateRandomConnectionId(random_generator_);
+  ...
+  quic::QuicConnection* connection = new quic::QuicConnection(
+      connection_id, quic::QuicSocketAddress(),
+      ToQuicSocketAddress(peer_address), helper_.get(), alarm_factory_.get(),
+      writer, true /* owns_writer */, quic::Perspective::IS_CLIENT,
+      {quic_version}, connection_id_generator_);
+
+Scope: main branches, not the phone's Chrome 158 tag; field trials not read.

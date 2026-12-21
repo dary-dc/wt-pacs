@@ -1,0 +1,4 @@
+2026-12-21T16:47:28Z S started, worker_processes 1
+2026-12-21T16:49:56Z S stopped
+2026-12-21T16:49:57Z S started, worker_processes 2
+2026-12-21T16:50:33Z S stopped
