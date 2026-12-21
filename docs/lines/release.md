@@ -1,7 +1,7 @@
 # Release
 
 Last verified 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
-and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
+and the demo deploy's state 2026-12-18 18:10 UTC; `main` by a PR 2026-12-21. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 and PR 509's
 body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
@@ -101,10 +101,10 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
-  pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
-  from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
-  installed on a host only by a local session. Its link fix, PR #564, merged 2026-12-17.
+* **The deploy agent** (2026-12-17): `deploy/agent.py`, merged here (DEPLOY-AGENT-REVIEW; link fix PR #564);
+  `deploy/README.md` §Deploying from a session. Installed only by a local session.
+* **`main` by a reviewed PR** (2026-12-21): a design, nothing built, [`../deploy/evidence/main-by-pr.md`](../deploy/evidence/main-by-pr.md),
+  recommends copying the release's images to `main`'s commit; the owner reads it first.
 
 ## PRs
 
