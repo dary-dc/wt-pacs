@@ -60,6 +60,32 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-21, 22:00 UTC (connection migration: studies done, phone runs started; close of the day's session)
+
+**Start here; it replaces §13:30 below.**
+* **The release:** `main` `65cebb8e4` (the worker starter's cap 2 -> 8, at the owner's word; no images for it), merged into
+  `claude/release-v0` `aa8e4958e`. The demo stays at `0318beb2d`; the next deploy is from the release's tip, by the owner's own deploy
+  session. PR 580 (the reports' minor findings) merged into the release.
+* **Rows start by themselves** (GitHub Actions, up to 8 at once). Fire by hand only a burst of ready rows, once; never a watch.
+* **Decided by the owner today:** no provisional recommendation, the best viable client designed then built; the faster reconnect
+  (arm B) is not under the WebTransport pause and becomes the default if measured as predicted; local link theory then practice;
+  rank network changes by importance and measure the top ones deeply; settle duplicate product paths; every row from
+  `claude/release-v0`'s tip, studies merged into the release after review.
+* **Done and reviewed, to discuss with the owner:** PR 579 (mechanisms, data in flight: read on an old base, being redone), 582
+  (native theory and protocol), 581 (app-shell checks), 587 (design: candidates A-D, choice open), and today's later studies on
+  their branches: NETWORK-CHANGE-RANKING, PATHS-INVENTORY, CANDIDATE-DISCOVERY, LOCAL-LINK-COST (each with its fix and review), the
+  phone drivers (PHONE-VIEWER-DRIVER, PHONE-SPLIT-DRIVER), SPLIT-RUN-PROTOCOL, LOCAL-LINK-PROBE. Read each status file's Result.
+* **Blocked, the owner's call:** MIGRATION-DOCS-INTO-RELEASE (PR 592): four study branches merged; `claude/migration-official`
+  conflicts in code (`lab/server-telemetry/src/path.rs`, the client address per row the phone's migration cell uses), and three
+  studies built on it wait with it. Options (a) port that per-row address onto the release's sampler, then merge (recommended: the
+  phone session uses the tool); (b) cherry-pick the three studies' own commits; (c) drop the tool. Until then IN-FLIGHT-ON-RELEASE
+  and OLD-BASE-AUDIT wait.
+* **Phone runs (a local session):** arm A repeated 2026-12-21 (`docs/queue/PHONE-NETWORK-2026-12-21.md`), matching 2026-12-10.
+  Next: measurements 1-4 and arm B with the split driver; C (HTTP/3), D/E (native), P and the local-link probe as their reviews pass;
+  the viewer cells on both hosts with PHONE-VIEWER-DRIVER.
+* **Waits for the owner:** whether to record two rules in CLAUDE.md and here (how this laptop reaches GitHub's API for PRs;
+  every branch from the release's tip); PR 578 (release to `main` by a reviewed PR).
+
 ## Resume 2026-12-21, 13:30 UTC (connection migration: the plan)
 
 **Start here; it replaces §2026-12-20 below where they differ.**
