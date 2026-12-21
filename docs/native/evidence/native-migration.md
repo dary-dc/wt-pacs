@@ -273,17 +273,21 @@ round counts.
 | | intervention | predicted | if not |
 | --- | --- | --- | --- |
 | I1 | C0 on the emulated switch: a connection left alone across a default-route move, the next ask sent | survives; the server's path row shows the new address and its window at the initial value | if it dies, C0 is a dead arm and §4's C0 column is struck |
-| I2 | E-os, IPv4, new IP: the server's path rows around the rebind | one new remote address, the window back to the initial value, the first RTT sample from 333 ms | if the window is kept, §4's `X(f)` terms use the old window: recompute before the run |
-| I3 | D0 against the server as built | `into_0rtt` fails, a full handshake | if it succeeds, §2's reading is wrong: D0 runs as an arm |
-| I4 | E-err with the default route deleted, an ask owed | the wrapped socket records a send error (`ENETUNREACH` expected) at the ask; quinn's own API reports nothing | if no error is seen, E-err runs on silence only |
+| I2 | E-os, IPv4, new IP, against the server with its default dual-stack bind, then with `--bind` an IPv4 address; and a port-only change (the client rebinds the same address, a new port) on each: the server's path rows around the move | new IP: one new remote address, the window back to the initial value, the first RTT sample from 333 ms, on both binds; port-only: on the dual-stack bind the remote printed as `::ffff:…` and the window reset, on the IPv4 bind the window kept (§2) | if the window is kept on a new IP, §4's `X(f)` terms use the old window: recompute before the run; if kept on the dual-stack port-only change, §2's dual-stack reading is wrong and the NAT-rebinding row's reset note is struck |
+| I3 | D0 against the server as built | `into_0rtt` fails; the fallback is a 1-RTT resumption by ticket (rustls's std server keeps a 256-entry session cache, `server/builder.rs:113`, and sends two tickets, `:123`): no certificate in the server's flight, the same `2R` as D1 | if 0-RTT succeeds, §2's reading is wrong: D0 runs as an arm |
+| I4 | E-err in the emulator, its socket bound to `wifi`'s address, that address deleted, an ask owed | the wrapped socket records `ENETUNREACH` at the first send after the deletion (§4); quinn's own API reports nothing | if no error is seen, E-err runs on silence only |
 | I5 | on the phone, the CLI's rtnetlink listener under `adb shell` across Wi-Fi off and on | the bind succeeds; Wi-Fi off shows the Wi-Fi address removed and a rule change at priority 31000 | if the bind is refused, the CLI's signal is `ip monitor`'s output read by the CLI, or E-os and D1 run on a polled `dumpsys connectivity`, its poll period added to `D` |
 | I6 | on the phone, with `mobile_data_always_on` 1 and Wi-Fi the default: a socket bound to mobile's `netId` sends to the server | the server sees the carrier's address | if refused, `S_b = S` for every arm: the protocol still runs, and §4's "skip `S`" claim is untested on this phone |
 | I7 | C0 on the phone across Wi-Fi off | survives as in I1 (*theory*: an unconnected, unmarked socket follows netd's default rule) | if it dies, C0 is a dead arm on the phone, which is itself a result |
+| I8 | on the phone, a socket bound by `android_setsocknetwork` to Wi-Fi's `netId`, sending to the server every 100 ms across `svc wifi disable`; the same bound to mobile's across `svc wifi enable` | Wi-Fi off: the server sees no datagram of it from the carrier's address, and the first send after the teardown returns `ENETUNREACH` (§4), its time after the command logged; Wi-Fi on: the mobile-bound socket keeps sending from the carrier's address | if its datagrams arrive from the carrier's address, a bound arm is moved passively: the binding is not what §4 assumes and no timed round runs until it is; if the socket is closed instead (an error on receive), E-err acts on that error and the rows say so |
+
+Each bound arm's rows are also checked in every timed round: no datagram from the new address before the arm's own
+action.
 
 ### 5.2 The emulated run (the cloud host, network namespaces)
 
 * **Topology**: a client namespace with two veth links, `wifi` and `cell`, to a router namespace, and the server (the
-  product, `--raw-quic`, its defaults) in a third. `cell` is always up (mobile always active). netem on the router's
+  product, `--raw-quic`, its defaults, the dual-stack bind included, as on the phone) in a third. `cell` is always up (mobile always active). netem on the router's
   side of each link: `wifi` 20 ms each way, `cell` 40 ms each way (`R` 40 and 80 ms, inside the phone's measured
   33–48 and 49–111 ms); loss 0 and 1 % on `cell`; rate 50 Mbit/s on both.
 * **The switch, scripted**: Wi-Fi lost = remove `wifi`'s address and routes, then after `S_emul` add the default via
@@ -291,7 +295,8 @@ round counts.
   then remove `cell`'s default.
 * **Load**: asks one at a time every 937 ms (the phone's pace); and a fill, for the "a download running" state. Frames:
   `dbts_a1`'s, fixed order; the client logs each frame's bytes.
-* **Arms, rounds, order**: C0, D1, E-os, E-err (D0 only if I3 fails); 20 rounds per cell; in each round every arm runs
+* **Arms, rounds, order**: C0, D1, E-os, E-err (D0 only if I3 fails), bound as §4 fixes (C0 unbound, the others to
+  the old link's address); 20 rounds per cell; in each round every arm runs
   once, a fresh connection per arm warmed by 8 frames, the arms in a fresh permutation from a seeded generator (seed in
   the rows).
 * **Claims**: I1–I4 and "each arm moves or reconnects and its rows show it". The emulated waits are printed against §4's
@@ -302,29 +307,54 @@ round counts.
 ### 5.3 The phone run
 
 * **Fixtures**: the S23 of 2026-12-10 over USB `adb`, the switch client's aarch64 build in `/data/local/tmp`, the
-  server as built with `--raw-quic` on the one internet host, `dbts_a1`'s frames, asks every 937 ms.
+  server as built with `--raw-quic` (its dual-stack bind) on the one internet host, `dbts_a1`'s frames.
+* **Bindings** (§4): C0 unbound; D1, E-os and E-err bound by `android_setsocknetwork` to the `netId` of the network in
+  use before the switch, read from `dumpsys connectivity` before each cycle and logged.
 * **Switches**: Wi-Fi lost (`svc wifi disable` at 8 s) and Wi-Fi appears (`svc wifi enable` at 20 s), the 2026-12-10
-  schedule, so its rows are comparable. `mobile_data_always_on` read and recorded; primary block with it 1, a second
-  block with it 0 (where `S_b = S`).
-* **Rounds and order**: 12 rounds per block; each round runs C0, D1, E-os, E-err once, in a fresh seeded permutation, one
-  arm per Wi-Fi off/on cycle.
+  schedule, so its rows are comparable.
+* **States**: *pace*, asks one at a time every 937 ms; *fill*, Wi-Fi lost only: the series asked as a fill, the switch
+  timed against it, `svc wifi disable` sent by the harness when the client's rows show the first byte of the series'
+  middle frame, so frames are part-received at the switch. A fill round counts only when its rows show at least one frame
+  with its first byte before the switch and its last after; one that does not is reported and run again once.
+* **The setting, interleaved**: `mobile_data_always_on` 1 or 0. Four conditions (pace or fill, the setting 1 or 0), 12
+  rounds each, 48 rounds, run in blocks of four that hold each condition once, in an order drawn from a seeded generator
+  (the seed in the rows). After each change of the setting the harness waits until `dumpsys connectivity` shows the
+  cellular network present (1) or absent (0) while Wi-Fi is the default, at most 60 s, then 10 s more; the settle time
+  and the cellular network's presence at the switch are logged per round, and each rule below groups rounds by that
+  presence, not by the setting. A cell with fewer than 6 rounds is reported and its rule not applied.
+* **Rounds and order**: each round runs C0, D1, E-os, E-err once, in a fresh seeded permutation, one arm per Wi-Fi off/on
+  cycle: 192 cycles, about three hours with the settles (*theory*).
 * **Rows**: the client's, per event on its monotonic clock (the brief of the switch client: the signal seen, the move or
-  dial started, the first packet answered on the new path, each frame's first and last byte, bytes received twice);
-  the rtnetlink events with their kernel order; `adb logcat -b events` connectivity lines; the server's path rows. Waits
-  are computed on the phone's clock only (network-change §5: the two clocks agree to no better than about 0.7 s).
-* **The statistic**: per switch and arm, the reader's longest wait across the switch (ask to last byte of the first
-  frame asked before and landed after the move); per round, the paired differences D1 − E-os, D1 − C0, E-os − E-err.
-* **The decision rule, fixed now.** On Wi-Fi lost, block 1: *migration is worth building into a native client* if the
-  median of D1 − E-os exceeds both 0.15 s and the median mobile `R`, and it is positive in at least 9 of 12 rounds;
-  otherwise *a native reconnect suffices*. On Wi-Fi appears: *make-before-break reconnect is preferred* if E-os − D1 is
-  ≥ 0 in at least 9 of 12 rounds. *Binding to mobile early pays* if block 1's median D1 is below block 2's by
-  more than 0.5 s.
-* **What refutes §4**: on Wi-Fi lost, a median D1 − E-os outside `[−R − 0.1 s, R + 0.1 s]` (a larger saving would mean something
-  other than the move, the signal or the probe timer, differs); a D1 wait above `S + D_os + 3R + X(F)` in more than 2 of
-  12 rounds; on Wi-Fi appears, E-os below D1 in more than 3 of 12 rounds. C0 dying in a timed round after surviving I7 refutes
-  I7's theory, not §4, and is reported.
-* **Where the phone saturates**: not at one ask per 937 ms (*theory*); the run records the CLI's CPU time per second and
-  claims nothing from a second above 50 % of one core.
+  dial started, the first packet answered on the new path, each frame's first and last byte, bytes received twice, each
+  send error); the rtnetlink events with their kernel order; `adb logcat -b events` connectivity lines; the server's path
+  rows. Waits are computed on the phone's clock only (network-change §5: the two clocks agree to no better than about
+  0.7 s).
+* **The statistic**: *pace*, per switch and arm, the reader's longest wait across the switch (ask to last byte of the
+  first frame asked before and landed after the move); *fill*, from the switch to the last byte of the last frame in
+  flight at it. Per round, the paired differences D1 − E-os, D1 − C0, E-os − E-err. On the fill, per round, `ΔX̂` = D1's
+  bytes received twice divided by D1's receive rate after the move (its bytes from the first new-path byte to its last,
+  over that interval).
+* **Predictions** (§4, mobile up): *pace*, D1 − E-os in `[−R, 0]`; *fill*, D1 − E-os in `[ΔX̂ − R, ΔX̂]`, E-os's bytes
+  received twice only the data lost in flight. No band for `ΔX` on the phone: no row has a fill crossing a switch there.
+* **The decision rule, fixed now.** Wi-Fi lost, mobile up at the switch:
+  * *pace* decides only between *migration ties or loses* (the median D1 − E-os in `[−R − 0.1 s, +0.1 s]`, §4 holds) and
+    *§4 refuted* (outside it). It cannot choose migration, and is not asked to.
+  * *fill*: *migration is worth building into a native client* if the median of D1 − E-os on the fill exceeds 0.15 s, is
+    positive in at least 9 of 12 rounds, and the pace median D1 − E-os is above −0.15 s (what it costs the reader does
+    not undo what it gains the download); otherwise *a native reconnect suffices*.
+
+  Wi-Fi appears: *make-before-break reconnect is preferred* if E-os − D1 is ≥ 0 in at least 9 of 12 pace rounds.
+  *Binding to mobile early pays* if the pace rounds' median D1 with mobile up at the switch is below the median with it
+  down by more than 0.5 s.
+* **What refutes §4**: on Wi-Fi lost, a pace median D1 − E-os outside `[−R − 0.1 s, +0.1 s]` (a larger difference would
+  mean something other than the move, the signal or the probe timer differs); a fill median of (D1 − E-os) − `ΔX̂`
+  outside the same interval; a D1 wait above `S + D_rt + 3R + X(F)` in more than 2 of 12 rounds; on Wi-Fi appears, E-os
+  below D1 in more than 3 of 12 rounds. C0 dying in a timed round after surviving I7 refutes I7's theory, not §4, and is
+  reported; a bound arm moved passively refutes I8's.
+* **Where the hosts saturate**: the phone, not at one ask per 937 ms nor at one fill (*theory*); the run records the
+  CLI's CPU time per second and claims nothing from a second above 50 % of one core. The internet host: the run records
+  the server process's CPU time per second and each core's (`/proc/stat`), and claims nothing from a second above 80 %
+  of any core.
 
 ## Fixtures and limits
 
@@ -336,18 +366,25 @@ tarballs of `quinn` 0.11.11, `quinn-proto` 0.11.19, `quinn-udp` 0.5.16, `rustls`
 one carrier at one place, one host, `usb_cine` frames (lossy-sourced, so their sizes enter only as a function check),
 reading pace only, 8 rounds; carrying them to a native client is the assumption network-change §4 states. Nothing here
 was run; every band is derived or theory. Not covered: iOS (no device, and Apple's pages are silent on QUIC
-migration), Doze and background, a fill crossing a switch on the phone (no row), Safari and Firefox.
+migration), Doze and background, Safari and Firefox; a fill crossing a switch on the phone has no row yet (§5.3's fill
+state is the first), so `ΔX` there has no band. The netd and ConnectivityService lines and the Linux lines of §4 are `main`
+and v6.12, not the phone's build or kernel: I8 checks their consequence on the phone.
 
 ## For the owner, in plain words
 
 When a phone leaves Wi-Fi, a native app has two ways to keep a picture coming: open a new connection, or move the old
-one to mobile data. Reading the library the server already uses, moving saves at most one round trip (about a tenth of a
-second on your mobile data), and can even cost one, because the data that was lost on Wi-Fi is only resent once the
-other end learns it was lost over the new path; the one clear gain is a large frame that was half downloaded, which a move does not send again.
-The bigger difference is elsewhere: on your phone the browser waited 1.6 to 2.7 seconds, mostly for the phone to switch
-networks and for the browser to notice. A native app can be told of the change at once and, with mobile data kept on,
-can send on mobile before the phone has finished switching; if that works, it removes most of those seconds whichever
-way the connection is kept. Two things the code showed shape the test: the server today refuses the fastest kind of
-reconnect (0-RTT), so that option is predicted but not tested; and a connection that does nothing may move by itself,
-so "do nothing" is tested too. The test runs each way twelve times on the same phone, in shuffled order, and the rules
-for what counts as a win are written above before any run.
+one to mobile data. Reading the library the server already uses, moving does not beat a new connection for any normal
+picture: after a move, the server may send the phone only one small packet until the phone proves it really is at its
+new address, and that proof takes as long as opening a new connection. Moving can even cost one more round trip (about
+a tenth of a second on your mobile data). Its one clear gain is a large picture that was half downloaded, which a move
+does not send again; so the test now also runs a download that is cut by the switch, and that run is the one that can
+say "build migration". The bigger difference is elsewhere: on your phone the browser waited 1.6 to 2.7 seconds, mostly
+for the phone to switch networks and for the browser to notice. A native app can be told of the change at once and,
+with mobile data kept on, can send on mobile before the phone has finished switching; if that works, it removes most of
+those seconds whichever way the connection is kept. Four things the code showed shape the test: the server today
+refuses the fastest kind of reconnect (0-RTT), so that option is predicted but not tested; a connection that does
+nothing may move by itself, so "do nothing" is tested too, and the other ways are pinned to their network so they cannot;
+the server as it runs by default forgets its speed estimate on every move; and the "keep mobile data on" setting is
+switched back and forth between rounds rather than tested in one block after the other. The test runs each way twelve
+times per condition on the same phone, in shuffled order, and the rules for what counts as a win are written above
+before any run.

@@ -35,8 +35,12 @@ only where it beats the browser on a measurement.
 * **Reconnect against migrate, theory and protocol** (2026-12-21, `claude/native-migration-theory`, draft PR into
   `claude/release-v0`, unreviewed): [`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
   the OS signals, quinn's rebind at the lab's pin, what a command-line client over `adb` can reproduce, the predicted
-  waits per arm and switch, and the pre-registered emulated and phone runs. Owed: its blind review; the switch client
-  (`lab/switch-client/`, built beside it) run by that protocol, interventions first.
+  waits per arm and switch, and the pre-registered emulated and phone runs. PR 582; reviewed blind 2026-12-21 (four
+  blockers), fixed 2026-12-21 in place: arm E's cost under the server's amplification limit, the arms' sockets bound
+  before the switch, a fill state on the phone with its own rule, the always-on setting interleaved, the dual-stack
+  reset. Owed: the fix's blind review; the switch client (`lab/switch-client/`, built beside it) run by that protocol,
+  interventions first: it binds by source address, so the phone's binding by `netId` (§4, I8) is owed by it.
+  network-change.md's native-migrating row (`R + X(F)`) carries the same amplification-limit gap, for that file's line.
 
 ## PRs
 
