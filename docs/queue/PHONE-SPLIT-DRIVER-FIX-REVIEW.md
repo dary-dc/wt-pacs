@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 22:52 UTC
-heartbeat: 2026-12-21 22:54 UTC
+heartbeat: 2026-12-21 22:58 UTC
 by: rY9MYewJ
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Findings here; a blocker appends a fix row. Rules out: merging; changing the cod
 
 ## Resume
 
+2026-12-21 22:58 UTC: 2026-12-21 23:08 UTC: dry run redone (paced 6 rows, fill 4 rows, all done 40/40, after_done true on fill switches only; dry/). Next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/PHONE-SPLIT-DRIVER-FIX-REVIEW/gate.log, findings, done.
 2026-12-21 22:54 UTC: 2026-12-21 23:00 UTC: diff 7b7241f17..c31d7bc7e read whole; 27 tests pass; 28 mutants (13+5 rerun, 10 mine): 23 killed (mutants.out). Next: lab/session-survival/switches_dry.sh /tmp/dryrev, gate --brief, findings.
 2026-12-21 22:52 UTC: claimed. Next: the brief.
 
