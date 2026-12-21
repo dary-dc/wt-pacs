@@ -55,7 +55,9 @@ Closes 2026-12-27 23:59 UTC.
 | NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW (appended by NETWORK-CHANGE-SPLIT-TOOLS-REVIEW, 12-21) | 12-21 15:45 | NETWORK-CHANGE-SPLIT-TOOLS-FIX done | blind; each finding's closure checked, the new tests mutated, the viewer untouched; findings in its status file; not merged | 12-26 20:00 |
 | MIGRATION-IN-FLIGHT (added 12-21 14:40 at the owner's question) | 12-21 14:40 | MIGRATION-MECHANICS done | `claude/migration-mechanics`, pulled first: a section of `docs/transport/evidence/migration-mechanics.md`; its status file; the same draft PR | 12-24 12:00 |
 | MIGRATION-IN-FLIGHT-REVIEW | 12-21 14:40 | MIGRATION-IN-FLIGHT done | blind; every quote re-fetched, every source-code claim re-read at its tag; findings in its status file; not merged | 12-25 12:00 |
-| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
+| MIGRATION-IN-FLIGHT-FIX (appended by MIGRATION-IN-FLIGHT-REVIEW, 12-21: blocker B1; m1–m3, n1–n3) | 12-21 15:50 | — | `claude/migration-mechanics`, pulled first: §5 of `docs/transport/evidence/migration-mechanics.md` read on `claude/release-v0`'s server; its status file; PR 579 updated; not merged | 12-24 20:00 |
+| MIGRATION-IN-FLIGHT-FIX-REVIEW (appended by MIGRATION-IN-FLIGHT-REVIEW, 12-21) | 12-21 15:50 | MIGRATION-IN-FLIGHT-FIX done | blind; each finding's closure checked at its tag, the server claims re-read on `claude/release-v0`; findings in its status file; not merged | 12-25 20:00 |
+| MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 
 ## Briefs
@@ -399,6 +401,22 @@ say why) and across streams (a frame begun on the old path finishing after one s
 server assume about the order frames complete, read from `client/transport/downloader.js`, `consumer.js` and the server's sending
 code, and whether (b) can break anything or only delay a frame; (d) the same three for a reconnect, where the old connection's data
 is simply lost and asked again. *Rules out:* a measured claim. *Checked by:* quotes verbatim with dates; code by tag and file.
+
+### MIGRATION-IN-FLIGHT-FIX (appended by MIGRATION-IN-FLIGHT-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/MIGRATION-IN-FLIGHT-REVIEW/findings.md` in §5 of
+`docs/transport/evidence/migration-mechanics.md` on `claude/migration-mechanics`, pulled first; theory only, nothing run.
+B1 first: read the server at `claude/release-v0`'s tip (one uni stream a frame, every ask ranked above every fill,
+`link.rs`, `docs/adr/stream-shape.md` §Asks first and §Adopted), and redo (b)'s last sentence, (c), §Fixtures' §5 line and
+the plain-words paragraph on it; keep `ea5173268`'s `shared` only as said apart, or drop it. Then m1 (the PTO backoff
+carried over, `pto_count`), m2 (holes below the client's highest-received packet declared lost at `t₀ + R/2`), m3 (the
+controller named: `Bbr` on the release), n1–n3, one sentence each. *Rules out:* a measured claim; changes to code. *Checked
+by:* each closure pointing at the finding; code by branch, commit and line; the line doc and PR 579's body updated.
+
+### MIGRATION-IN-FLIGHT-FIX-REVIEW (appended by MIGRATION-IN-FLIGHT-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file, the server and client claims re-read at
+`claude/release-v0`'s commit named, the derivations redone, labels kept. Findings in its status file; not merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
