@@ -121,6 +121,18 @@ app (Tauri 2: Rust)                                            server (unchanged
   cut by a closed connection is asked again by range, `2R + X(f)`, not whole (*NC* §4): the half-received frame is kept
   even without a move, which no WebTransport candidate's re-dial gives. A native
   part on HttpEngine would add only `setDefaultNetworkMigration`, which the WebView's default already gives (*theory*).
+* **At its best on Android, a request held open.** Whether a request is open at the switch is the client's choice, not the
+  stack's: Chromium closes instead of migrating only `if (!migrate_idle_session_ && !HasActiveRequestStreams())` (*CM*
+  §6.2, source code, Chromium 160), and "`HasActiveRequestStreams()` counts every open request stream" (*CM* §6.4). So
+  the downloader keeps one request open on the frame door's connection at all times, and Chromium moves it on every
+  Wi-Fi lost, not on the 0.1–0.3 of switches that find a GET in flight by chance (*theory*: one open stream is all that
+  check reads). Two ways to hold one (*theory*, neither built): the door holds a response open until the reader's next
+  ask or the series' last (product server code), or, on a stock server, the rest of the series asked as one ranged GET
+  that the page reads at the reading pace, the stream held by flow control (whether Chromium's receive window lets the
+  server finish that body before the page reads it: not read). **Still unread in Chromium:** whether any other check on
+  the migration path, such as a stream marked non-migratable, applies to a page's `fetch`; that the held stream shares
+  the frames' connection (one connection per origin: *theory*). Its costs: a held response per reader at the door (a
+  stream and its state), and the door's own time-out, which must outlast the longest reading pause.
   **Costs:** a frame door over HTTP/3 (the frames as resources; a stock nginx served the series so in the lab, *H3* §What
   ran, with `quic_bpf on` for a moved connection to reach its worker, *H3* §A network change); a new fetch path in the
   downloader beside the WebTransport session (its records, asks and fill kept; how a fill maps to requests is open); the
@@ -167,6 +179,13 @@ app (Tauri 2: Rust)                                            server (unchanged
   changes *NC* names, each its own decision: dial at once on `navigator.connection`'s `change` (Chrome on Android and
   desktop; not Safari or Firefox, *MM* §4); a make-before-break dial when Wi-Fi appears, through the downloader's
   `recycle()` (*NC* §4); and the dial before the transport file, reading it only on a refusal (*NC* §6 item 2).
+* **A fourth, where `change` does not fire** (Safari, Firefox, Wi-Fi fading: *theory*, not in the evidence read): a
+  liveness check in the page, a small ask every period `P_h` answered within a deadline `T_h`, a re-dial on a miss. At a
+  reading pace the 3 s stall never fires and the page waits Chromium's own close, 6.45 s after a loopback cut (*NC* §3,
+  *CM* §5, *measured*); the check would bound `D_wt` near `P_h + T_h` on every browser (*theory*). Its costs: an
+  answerable message, which the wire has none of today (a new message in [`../../WIRE.md`](../../WIRE.md), or a re-ask of
+  a held frame at that frame's bytes per check); its bytes and wake-ups per period; and false re-dials when `T_h` is under
+  a loaded path's round trip, each costing a dial and a half-received frame. No row sets `P_h` or `T_h`.
 * **Kept:** all of it; nothing installed; every platform; no migration on any (§1).
 
 ## 3. What theory predicts, per survivor and switch
@@ -182,11 +201,13 @@ part of it a client bound to the new network still waits (0 with mobile kept up,
 | --- | --- | --- | --- |
 | D as it is, the lab page / the viewer | 1.6–2.7 s / 1.7–3.0 s | *measured* / *derived* (*NC* §4) | `S + D_wt`, unsplit |
 | D dialling on `change` (Android Chrome) | between `S` + 0.3 s and the line above | *derived* (*NC* §4) | whether `change` precedes the failure: *NC* §6 item 1 |
+| D with a liveness check (every browser) | `S` + about `P_h + T_h` + the dial, capped by the first line | *theory* (§2 D) | `P_h`, `T_h` and the false re-dials: no row |
 | C or A, the QUIC part re-dialling (D1) | `S_b + D_os` + 0.24–0.51 s | *derived* (*NM* §4) | `S_b + D_os`: no row; with mobile up, `D_os` alone (*theory*) |
 | C or A, the QUIC part moving (E-os) | D1 to D1 + 0.05–0.11 s | *derived* (*NM* §4) | the same |
 | A, either, against C | C's plus the loopback hop and, on a re-dial the page notices, a loopback dial | *theory* (*AS* §3: "negligible next to the network") | no row of the loopback's cost: *AS* §8 step 2 |
 | B on iOS (`.handover`) | the system's move after the loss, then the server's validation: `[2R, 3R] + X(f)` from the first packet on the new path | *theory*: the server half is *NM* §2's quinn reading, which holds for any client; the client half is closed | when Network.framework moves: not documented |
-| B on Android (HTTP/3 `fetch`) | a GET in flight moves: `S + D_os` + the server's validation, `[2R, 3R] + X(f)` (*theory*, as for B on iOS, the server stock HTTP/3); idle: `S + D_os − a + 2R + X(F)` at the next GET; about 0.1–0.3 of switches find a GET in flight at this pace | *derived* / *theory* (*NC* §4, *H3* §A network change) | `D_os` for Chromium's pool; no phone row for this arm |
+| B on Android (HTTP/3 `fetch`), a request held open | every switch moves: `S + D_os` + the server's validation, `[2R, 3R] + X(f)` | *theory* (*CM* §6.2's check, §2 B; the server half as for B on iOS, the server stock HTTP/3) | `D_os` for Chromium's pool; whether another check stops a page's `fetch` moving (not read); no phone row |
+| B on Android, no request held | a GET in flight moves as above; idle: `S + D_os − a + 2R + X(F)` at the next GET; about 0.1–0.3 of switches find a GET in flight at this pace | *derived* / *theory* (*NC* §4, *H3* §A network change) | the same |
 
 **A download running across Wi-Fi lost:** a move saves the half-received frame's resend, `ΔX = X(F) − X(f)`; a re-dial
 asks it whole (*NM* §4, *MM* §5, derived). No row has a fill crossing a switch on the phone, so `ΔX` has no band there
@@ -211,8 +232,9 @@ device's address renewed:** no band for any candidate (*NC* §4, *NM* §4: no `S
    (*derived*: *NC* §4's lower bound for native reconnecting, "at least 0.05–0.17 s", with the term at zero) for the cost
    of an app.
 2. Inside A and C, migration against re-dial is decided by the fill, not by the reading pace (*NM* §4–§5).
-3. B on Android keeps the page and installs nothing, but migrates only with a request open, needs a second door on the
-   server, and its validation cost is the same as the others' (theory).
+3. B on Android keeps the page and installs nothing, migrates whenever a request is open, which the page can keep so at
+   the cost of a held response per reader (§2 B), needs a second door on the server, and its validation cost is the same
+   as the others' (theory).
 4. On iOS, every candidate's move is untested: quinn has no iOS CI, Network.framework's QUIC migration is documented in a
    talk but not in its options (*NM* §1), and the lab has no Apple device (*NM* §1, *AS* §9.3).
 
@@ -230,10 +252,8 @@ default; desktop's OS signals (not read).
 | **the WebView probe, iOS** | *AS* §9.4 i1–i5 (and its review's m1: a "ready" message before the wait) | not built: needs an iPhone and a Mac | the same on iOS, and whether a threaded decoder can run on an app-scheme page | A and B on iOS |
 | **the split of the browser's wait** | *NC* §6 items 1–4 | `observe.js`, `phone_net.py` on `claude/network-change-split-tools` `496f5881c`, PR 583 | `S`, `D_wt` and the dial apart; whether dialling on `change` pays; the viewer's transport-file cost; make-before-break in the browser; a fill across Wi-Fi lost | D at its best, the comparator's line |
 | **the relay's fill against the page's own WebSocket** | *AS* §8 step 2 (interleaved; the relay loses if slower beyond the noise); the noise and the rounds not yet fixed | not built | whether A's loopback hop costs the fill anything | A against C |
-| **the head-to-head on one phone** | **not written**: a session that builds nothing pre-registers it after the runs above, A (or C) against D on the same phone, the switches and states of *NM* §5.3, interleaved | — | the choice | all |
-
-B on Android has no owed run of its own yet: *H3* §The rule for the phone's cells is the nearest, written for the stock
-server against WebTransport, not for a frame door in the product.
+| **the phone's cells, stock HTTP/3 beside WebTransport** | *H3* §The rule for the phone's cells with S (the migration cell at the reading pace; survival H1–H3, a fill in flight at each switch; nginx beside WebTransport, interleaved in blocks) | the fetch arm `lab/session-survival/index.html?arm=fetch` against stock nginx, on `claude/h3-phone-cell` `71907b7cd`, PR 586 (built; its review's two blockers being fixed) | whether Chromium moves a page's `fetch` with a request open at the switch (H1–H3: a fill is a request held open, so it tests §2 B's check, *theory*), its wait against WebTransport's; the unheld lot at the reading pace (the migration cell) | B on Android against D |
+| **the head-to-head on one phone** | **not written**: a session that builds nothing pre-registers it after the runs above, A (or C) against **B on Android with a request held open** against D on the same phone, the switches and states of *NM* §5.3, interleaved | B's arm: the fetch arm above with a held request (a ranged GET read at the pace, or a holding door), not built | the choice | all |
 
 ## Fixtures and limits
 
@@ -248,8 +268,8 @@ HttpEngine's source, the frame door over HTTP/3 as product code. The candidates'
 Four ways to keep a reader's picture coming when the phone changes network were weighed, and none can be ruled out yet.
 **A**: the page we have, unchanged, inside a small app whose native piece holds the connection and can move it to the
 new network. **B**: the same idea with the phone's own networking: on Android that is simply the page fetching frames
-over HTTP/3, which Chrome already moves, though only while a request is open and only with a second way of serving
-frames on the server; on iPhones a small Swift piece using Apple's networking. **C**: a full native app, which keeps our
+over HTTP/3, which Chrome already moves whenever a request is open (the page can always keep one open), at the cost of a
+second way of serving frames on the server; on iPhones a small Swift piece using Apple's networking. **C**: a full native app, which keeps our
 Rust core but writes every screen again, once if a cross-platform toolkit is chosen. **D**: today's browser page, reconnecting faster. On the one switch we have numbers
 for, leaving Wi-Fi, the browser waited 1.6 to 2.7 seconds, and almost all of that is the phone switching and the browser
 noticing, not the reconnect. Moving the connection, rather than reconnecting, saves little against our server: at

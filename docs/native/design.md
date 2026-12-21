@@ -56,15 +56,18 @@ platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md
 **1. Which client keeps the reader's frames coming across a network change** (Android and iOS; desktop apart).
 Options, each at its best and none eliminated on a phone ([`evidence/migrating-client.md`](evidence/migrating-client.md)
 §1–§2): **A** the page in an app shell over a QUIC part (keeps the whole client); **B** an app shell over the OS's own
-stack (Android: the page's HTTP/3 `fetch`, which Chromium moves with a request open, and a frame door on HTTP/3; iOS: a
+stack (Android: the page's HTTP/3 `fetch` with a request held open, which Chromium then moves on every switch, and a
+frame door on HTTP/3; iOS: a
 Swift part on Network.framework raw QUIC with `.handover`, moving after the loss); **C** the native core under a shape of [`README.md`](README.md) §4
 (keeps the core, not the page; every screen again, once in Slint, Compose Multiplatform or Flutter); **D** the browser re-dialling on `change`, before the transport file, and
-make-before-break. *Theory* (§3 there): on Wi-Fi lost the browser waited 1.6–2.7 s (*measured*, one S23), almost all the
+make-before-break, with a liveness check where `change` does not fire (*theory*). *Theory* (§3 there): on Wi-Fi lost the browser waited 1.6–2.7 s (*measured*, one S23), almost all the
 phone's switch and the browser's noticing; A and C wait `S_b + D_os` + 0.24–0.51 s (*derived*), so they lead D only by
-how much sooner a native part hears the OS and sends on mobile, a term no row has; B's move waits the server's path
-validation as the others do. *Decides it*: the switch client's phone run (*NM* §5), the Android WebView probe (*AS*
-§9.4), the split of the browser's wait (*NC* §6), then a head-to-head on one phone, A or C against D, **not yet
-pre-registered**. *Evidence so far*: theory only; no candidate built, no switch run for it.
+how much sooner a native part hears the OS and sends on mobile, a term no row has; B on Android with a request held
+open moves on every switch (*theory*, Chromium's check read in source; whether another check stops a page's `fetch` is
+not read) and waits the server's path validation as the others do. *Decides it*: the switch client's phone run (*NM* §5), the Android WebView probe (*AS*
+§9.4), the split of the browser's wait (*NC* §6), the phone's cells with stock HTTP/3 for B on Android (*H3*, the fetch
+arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, **not
+yet pre-registered**. *Evidence so far*: theory only; no candidate built, no switch run for it.
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it. *Theory*: a move ties a re-dial at best and costs up to one `R` for a frame over one datagram; it
