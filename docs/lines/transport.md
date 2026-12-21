@@ -149,6 +149,11 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   shorter than the series never completes) and B2 (a round missing from S's logs reads `kept`), M1 (nginx refuses Chromium's new
   paths, now from quiche's source: the owner's), M2 (the host check owed): `claude/work-ledger:docs/queue/H3-PHONE-CELL-BUILD-REVIEW/findings.md`.
   Next: H3-PHONE-CELL-BUILD-FIX and its review.
+* **Fixed** (2026-12-21, H3-PHONE-CELL-BUILD-FIX, PR 586, not merged): B1 (each GET asks its exact range, `Content-Range`
+  checked), B2 (`void`, "not in these logs"), m1 (tests killing the review's surviving mutants, each new test mutated), m2, n1,
+  n2; the dry run redone with a short fill (same outcomes); `h3.sh phone 60 1 usb_cine`'s own check on the lab host passed (S
+  started, answered over TCP, logs labelled, stopped; no HTTP/3 GET or move there). M1 stays the owner's. Next:
+  H3-PHONE-CELL-BUILD-FIX-REVIEW.
 * **Two small server simplifications** (2026-12-09, `claude/v0-simplify-server` from `claude/release-v0` `621caeaa5`, not merged;
   review owed: V0-SIMPLIFY-SERVER-REVIEW): the WebSocket's `refused` flag gone, so a refused origin's page logs two WARNs, not
   one (measured, curl on loopback; [`../WIRE.md`](../WIRE.md)'s line corrected in place), the 403 unchanged; `server/dev-server.py`
@@ -280,8 +285,7 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
 
 ## Owed runs
 
-* The phone's migration and H1-H3 cells with S (the sitting; tools on `claude/h3-phone-cell`), and `h3.sh phone`'s check on the
-  lab host.
+* The phone's migration and H1-H3 cells with S (the sitting; tools on `claude/h3-phone-cell`).
 
 * The real-link round: `claude/device-round-mobile:lab/devices/release_round.sh mobile HOST` (cells D, T, J; dry run only so
   far); the host exists, the round is the cellular sitting's (the owner's phone on its SIM).

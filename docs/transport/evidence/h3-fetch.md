@@ -655,7 +655,7 @@ the rule's H1, H2 and H3 prediction ("`moved` at most switches with one worker")
 has no moves to lose. The rule is not edited here; the sitting's rows decide.
 
 **Not run here**: the phone (Chrome on Android, its networks, `handover.py run`'s adb half with `--arms fetch`), and `h3.sh
-phone` on the lab host (its own check; it needs the host's hold).
+phone` on the lab host (its own check; it needs the host's hold; run after the review's fixes, below).
 
 ### Rerun after the review's fixes (2026-12-21, evening)
 
@@ -669,3 +669,10 @@ once) `died`, Alt-Svc alone `void`, two workers as one; 0 "migrated to path" lin
 SHA-256, no failed frame. The same rows read with empty logs give `void`, "not in these logs", for all 12 rounds. Fixtures and
 limits: one cloud container, loopback behind a userspace relay at 5 Mbit/s, a synthetic series of random 100 KiB frames; no phone,
 no radio, no timed claim.
+
+**`h3.sh phone 60 1 usb_cine` on the lab host** (*measured*, its own check, 2026-12-21 17:50 UTC, at `b62b183e0`): S started
+with `worker_processes 1` and `error_log` at `info`, answered its three own GETs (200, over TCP), wrote both logs with the
+client's address as `remote-1`, and stopped after 60 s, its container removed; rows in
+[`../../../lab/session-survival/rows/h3-phone-host-check-2026-12-21/`](../../../lab/session-survival/rows/h3-phone-host-check-2026-12-21/).
+Not checked there: a GET over HTTP/3 and a migration line, since no HTTP/3 client on the host can change its port; the phone's
+sitting is the first to exercise both.
