@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-21 23:04 UTC
-heartbeat: 2026-12-21 23:04 UTC
+heartbeat: 2026-12-21 23:07 UTC
 by: 4hdZjjjx
-outputs: (none yet)
+outputs: docs/queue/STUDIES-INTO-RELEASE-REVIEW/findings.md; reviewed claude/release-studies f491dead8, PR 597, not merged
 
 ## Plan
 
@@ -17,6 +17,7 @@ Findings in docs/queue/STUDIES-INTO-RELEASE-REVIEW/findings.md; no blocker: done
 
 ## Resume
 
+2026-12-21 23:07 UTC: 2026-12-21 23:07 UTC: findings pushed (no blocker; m1 PR 597 footer, n1 PR numbers in line docs); ready to merge claude/release-studies f491dead8. Next: ledger done.
 2026-12-21 23:04 UTC: claimed. Next: the brief.
 
 ## Result
