@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:31 UTC
-heartbeat: 2026-12-21 16:32 UTC
+heartbeat: 2026-12-21 16:36 UTC
 by: Ydtqdtaw
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ruled out: a phone run.
 
 ## Resume
 
+2026-12-21 16:36 UTC: build redone (both APKs, 6 tests pass); 7 Kotlin mutants of mine killed (/tmp/claude-0/mut.sh); smoke exit 0; JS mutants running (/tmp/claude-0/jsmut.sh). Draft B: W2 build targets 36, theory says current level (37 listed by sdkmanager). Next: try targetSdk 37 build, write findings.
 2026-12-21 16:32 UTC: diff 5b1e7a76b..1b7707083 read whole; draft: W2 build targets 36 not 37 (S29 localhost implicit config), WEB_MESSAGE_SHARED_ARRAY_BUFFER not recorded. Next: SDK per README to ~/android-sdk, gradle build+tests with mirror init, mutants, smoke.
 2026-12-21 16:31 UTC: plan pushed 4ba0403fb; reviewing claude/app-shell-probe at 1b7707083 (worktree /tmp/claude-0/probe). Next: read the diff 5b1e7a76b..1b7707083, then build per README, mutants, smoke.
 2026-12-21 16:31 UTC: claimed. Next: the brief.
