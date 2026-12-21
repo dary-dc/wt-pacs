@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 16:38 UTC
-heartbeat: 2026-12-21 16:40 UTC
+heartbeat: 2026-12-21 16:41 UTC
 by: xtihVuWP
-outputs: (none yet)
+outputs: claude/work-ledger: docs/queue/APP-SHELL-PROBE-THEORY-FIX-2-REVIEW.md; PR 581 reviewed at fc261c2eb
 
 ## Plan
 
@@ -66,3 +66,11 @@ theory and labelled so; "what dav1d then does" is unread and labelled so. No blo
 2026-12-21 16:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of PR 581's second fix (`fc261c2eb`, diff from `612754b11`); findings in §Findings; nothing merged or pushed to PR 581.
+Limits: documents and source only, nothing run. Re-read at WebKit `WebKit-7625.2.8.18.3`, emscripten `3.1.74` (`src/` only; the C side not read) and Chromium `153.0.8010.0`; "derived" holds at those tags only.
+Closed: B2 (every line the fix adds re-read and holding, `WorkerMessagingProxy.cpp:164` the right file), n1 (the pool condition, `NetworkResourceLoader.cpp:1126`), n2 (`:3569`). The fix stays inside §9 and the line doc; check_links shows the base's 3 unresolved, none here.
+No blocker. m1: i1 expects `Atomics.wait` to return "ok" but fixes no order between the worker's wait and the page's write, so "not-equal" or "timed-out" would neither confirm nor refute; a "ready" message first, or E widened. n1: the worker's `Atomics.wait` is derivable (`WebCoreJSClientData.cpp:200`, `WebCoreTypedArrayController.cpp:54-57`), not theory. n2: i1b's "all three" now means four.
+No fix row appended: none blocks; the line doc's "its review owed" is the branch owner's to update.
+In plain words: the second correction is right. An iPhone page the app serves itself can share memory with its helper threads through WebAssembly, and the decoder toolkit we use refuses to start threads there unless the page adds a small workaround, as the document now says. One check needs a clearer order of steps so that any result it gives counts.
+Owner's decision: none.
