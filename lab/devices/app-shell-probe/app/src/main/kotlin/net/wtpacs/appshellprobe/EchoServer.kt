@@ -11,8 +11,8 @@ import java.security.MessageDigest
 import java.util.Base64
 import kotlin.concurrent.thread
 
-/** A WebSocket echo on the loopback interface (RFC 6455): every message comes back with its own opcode. */
-class EchoServer : AutoCloseable {
+/** A WebSocket echo on the loopback interface (RFC 6455): every message comes back with its own opcode, but a text [Ask], answered with binary frames. */
+class EchoServer(private val stamps: Stamps = Stamps()) : AutoCloseable {
     private val listener = ServerSocket(0, 8, InetAddress.getLoopbackAddress())
     val port: Int get() = listener.localPort
 
@@ -70,10 +70,21 @@ class EchoServer : AutoCloseable {
                     if (opcode != OP_CONTINUATION) messageOpcode = opcode
                     message.write(payload)
                     if (fin) {
-                        writeFrame(output, messageOpcode, message.toByteArray())
+                        val ask = if (messageOpcode == OP_TEXT) Ask.parse(message.toString(Charsets.UTF_8)) else null
+                        if (ask != null) answer(output, ask) else writeFrame(output, messageOpcode, message.toByteArray())
                         message.reset()
                     }
                 }
+            }
+        }
+    }
+
+    private fun answer(output: OutputStream, ask: Ask) {
+        val frame = ByteArray(ask.frameBytes)
+        repeat(ask.frames) {
+            stamps.mark(ask.link)
+            for (offset in 0 until ask.frameBytes step ask.messageBytes) {
+                writeFrame(output, OP_BINARY, frame, offset, minOf(ask.messageBytes, ask.frameBytes - offset))
             }
         }
     }
@@ -84,21 +95,23 @@ class EchoServer : AutoCloseable {
         return bytes.toString(Charsets.ISO_8859_1)
     }
 
-    private fun writeFrame(output: OutputStream, opcode: Int, payload: ByteArray) {
+    private fun writeFrame(output: OutputStream, opcode: Int, payload: ByteArray, offset: Int = 0, length: Int = payload.size) {
         val header = java.io.ByteArrayOutputStream()
         header.write(0x80 or opcode)
         when {
-            payload.size < 126 -> header.write(payload.size)
-            payload.size < 65536 -> { header.write(126); header.write(payload.size ushr 8); header.write(payload.size and 0xFF) }
-            else -> { header.write(127); for (shift in 56 downTo 0 step 8) header.write(((payload.size.toLong() ushr shift) and 0xFF).toInt()) }
+            length < 126 -> header.write(length)
+            length < 65536 -> { header.write(126); header.write(length ushr 8); header.write(length and 0xFF) }
+            else -> { header.write(127); for (shift in 56 downTo 0 step 8) header.write(((length.toLong() ushr shift) and 0xFF).toInt()) }
         }
         output.write(header.toByteArray())
-        output.write(payload)
+        output.write(payload, offset, length)
         output.flush()
     }
 
     companion object {
         private const val OP_CONTINUATION = 0x0
+        private const val OP_TEXT = 0x1
+        private const val OP_BINARY = 0x2
         private const val OP_CLOSE = 0x8
         private const val OP_PING = 0x9
         private const val OP_PONG = 0xA

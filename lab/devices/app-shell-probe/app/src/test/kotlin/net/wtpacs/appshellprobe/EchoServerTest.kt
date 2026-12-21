@@ -113,6 +113,35 @@ class EchoServerTest {
         assertEquals(emptyList<Throwable>(), uncaught)
     }
 
+    /** A text ask is answered with its frames cut into binary messages of at most its message size, one stamp a frame under its link; a text that is not an ask comes back as text. */
+    @Test
+    fun askIsAnsweredWithItsFramesAndStamps() {
+        val stamps = Stamps()
+        EchoServer(stamps).use { server ->
+            connect(server).use { socket ->
+                val input = DataInputStream(socket.getInputStream().buffered())
+                val output = DataOutputStream(socket.getOutputStream().buffered())
+                handshake(input, output)
+                sendMasked(output, "webSocket 2 150000 65536 0".toByteArray(), first = 0x81)
+                val sizes = List(6) { readUnmasked(input).size }
+                assertEquals(listOf(65536, 65536, 18928, 65536, 65536, 18928), sizes)
+                sendMasked(output, "not an ask".toByteArray(), first = 0x81)
+                assertFrame(0x81, "not an ask".toByteArray(), readFrame(input))
+            }
+        }
+        assertEquals(2, stamps.take("webSocket").size)
+        assertEquals(emptyList<Double>(), stamps.take("webSocket"))
+    }
+
+    /** An ask needs five words, whole numbers after the link, at least one frame of at least one byte in messages of at least one byte. */
+    @Test
+    fun askParsesOnlyItsOwnForm() {
+        assertEquals(Ask("port", 130, 262144, 262144, 10), Ask.parse("port 130 262144 262144 10"))
+        for (text in listOf("port 1 2 3", "port 1 2 3 4 5", "port x 2 3 0", "port 0 2 3 0", "port 1 0 3 0", "port 1 2 0 0", "port 1 2 3 -1")) {
+            assertEquals(text, null, Ask.parse(text))
+        }
+    }
+
     private fun connect(server: EchoServer) = Socket("127.0.0.1", server.port).apply { soTimeout = 5_000 }
 
     private fun handshake(input: DataInputStream, output: DataOutputStream) {

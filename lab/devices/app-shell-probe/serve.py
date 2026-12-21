@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Serves page/ at /coop/ (the client's isolation headers) and /dip/ (those plus Document-Isolation-Policy),
-and at /stream/ a body written in chunks with pauses, as the app's does.
+at /stream/ a body written in chunks with pauses and at /held/ one written then paused before its end, as the app's
+are, and at /frame/<bytes> one frame a response.
 
-With --echo-port, also a loopback WebSocket echo for the desktop smoke test, where no app runs one.
+With --echo-port, also a loopback WebSocket echo for the desktop smoke test, where no app runs one; it answers a text
+ask as the app's does (Ask.kt).
 """
 import argparse
 import base64
@@ -24,6 +26,7 @@ CLIENT_HEADERS = {
 }
 DIP_HEADER = {"Document-Isolation-Policy": "isolate-and-require-corp"}
 STREAM_CHUNK_BYTES, STREAM_CHUNKS, STREAM_PAUSE_S = 64 << 10, 16, 0.1
+HELD_BYTES, HELD_PAUSE_S = 100 << 10, 2.0
 
 
 class Page(http.server.SimpleHTTPRequestHandler):
@@ -31,6 +34,10 @@ class Page(http.server.SimpleHTTPRequestHandler):
         prefix, _, rest = self.path.lstrip("/").partition("/")
         if prefix == "stream":
             return self.stream()
+        if prefix == "held":
+            return self.held()
+        if prefix == "frame" and rest.isdigit():
+            return self.body([b"\0" * int(rest)])
         if prefix not in ("coop", "dip"):
             return self.send_error(404)
         self.headers_extra = CLIENT_HEADERS | (DIP_HEADER if prefix == "dip" else {})
@@ -38,15 +45,22 @@ class Page(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def stream(self):
+        self.body(bytes([i]) * STREAM_CHUNK_BYTES for i in range(STREAM_CHUNKS))
+
+    def held(self):
+        self.body([b"\0" * HELD_BYTES], pause_after=HELD_PAUSE_S)
+
+    def body(self, chunks, pause_after=0.0):
         self.headers_extra = CLIENT_HEADERS
         self.send_response(200)
         self.send_header("Content-Type", "application/octet-stream")
         self.end_headers()
-        for i in range(STREAM_CHUNKS):
+        for i, chunk in enumerate(chunks):
             if i:
                 time.sleep(STREAM_PAUSE_S)
-            self.wfile.write(bytes([i]) * STREAM_CHUNK_BYTES)
+            self.wfile.write(chunk)
             self.wfile.flush()
+        time.sleep(pause_after)
 
     def end_headers(self):
         for name, value in getattr(self, "headers_extra", {}).items():
@@ -87,7 +101,14 @@ class Echo(socketserver.StreamRequestHandler):
             message_opcode = opcode or message_opcode
             message += payload
             if b0 & 0x80:
-                self.send(message_opcode, message)
+                ask = parse_ask(message) if message_opcode == 0x1 else None
+                if ask:
+                    frames, frame_bytes, message_bytes = ask
+                    for _ in range(frames):
+                        for offset in range(0, frame_bytes, message_bytes):
+                            self.send(0x2, bytes(min(message_bytes, frame_bytes - offset)))
+                else:
+                    self.send(message_opcode, message)
                 message = b""
 
     def send(self, opcode, payload):
@@ -99,6 +120,15 @@ class Echo(socketserver.StreamRequestHandler):
         else:
             header = struct.pack("!BBQ", 0x80 | opcode, 127, n)
         self.wfile.write(header + payload)
+
+
+def parse_ask(text):
+    """`<link> <frames> <frameBytes> <messageBytes> <busyMs>` -> (frames, frameBytes, messageBytes), or None."""
+    words = text.decode(errors="replace").split(" ")
+    if len(words) != 5 or not all(w.isdigit() for w in words[1:]):
+        return None
+    frames, frame_bytes, message_bytes, _ = map(int, words[1:])
+    return (frames, frame_bytes, message_bytes) if min(frames, frame_bytes, message_bytes) > 0 else None
 
 
 def main():

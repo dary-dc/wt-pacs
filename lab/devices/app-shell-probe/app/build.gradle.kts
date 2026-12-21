@@ -34,6 +34,6 @@ android {
 }
 
 dependencies {
-    implementation("androidx.webkit:webkit:1.18.0")
+    implementation("androidx.webkit:webkit:1.19.0-alpha04")
     testImplementation("junit:junit:4.13.2")
 }

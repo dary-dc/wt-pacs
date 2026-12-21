@@ -1,26 +1,12 @@
+import { attempt, echoPort, queue, streamTiming, within } from "./common.js";
+
 const SIZES = [64 << 10, 256 << 10, 1 << 20, 4 << 20];
 const ROUND_TRIPS = 9;
 const BURST_BYTES = 32 << 20;
-const TIMEOUT_MS = 20_000;
 const PORT_WAIT_MS = 3000;
 
 const app = globalThis.probeApp ? JSON.parse(globalThis.probeApp.facts()) : null;
 const echoUrl = app ? `ws://127.0.0.1:${app.echoPort}/` : new URLSearchParams(location.search).get("ws");
-const echoPort = new Promise((resolve) => {
-  addEventListener("message", (e) => e.data === "echo-port" && resolve(e.ports[0]));
-});
-
-function within(promise, what) {
-  let timer;
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${what}: no answer in ${TIMEOUT_MS} ms`)), TIMEOUT_MS); }),
-  ]).finally(() => clearTimeout(timer));
-}
-
-async function attempt(fn) {
-  try { return await fn(); } catch (e) { return { error: String(e?.message ?? e) }; }
-}
 
 function workerCheck() {
   const worker = new Worker("worker.js", { type: "module" });
@@ -84,14 +70,6 @@ async function measure(carrier, size) {
   };
 }
 
-function queue() {
-  const waiting = [], ready = [];
-  return {
-    push(bytes) { waiting.length ? waiting.shift()(bytes) : ready.push(bytes); },
-    next() { return ready.length ? Promise.resolve(ready.shift()) : new Promise((r) => waiting.push(r)); },
-  };
-}
-
 async function webSocketCarrier(url) {
   const socket = new WebSocket(url);
   socket.binaryType = "arraybuffer";
@@ -117,17 +95,6 @@ function replyProxyCarrier(listener) {
   return { send: (bytes) => listener.postMessage(bytes.buffer), next: echoes.next, close: () => { listener.onmessage = null; } };
 }
 
-/** When each chunk of a streamed body reaches the page's reader, against the body's end, in ms from the request. */
-async function streamTiming() {
-  const t0 = performance.now();
-  const reader = (await fetch("/stream/", { cache: "no-store" })).body.getReader();
-  const chunks = [];
-  for (let r = await reader.read(); !r.done; r = await reader.read()) {
-    chunks.push({ atMs: performance.now() - t0, bytes: r.value.length });
-  }
-  return { chunks, endMs: performance.now() - t0, bytes: chunks.reduce((n, c) => n + c.bytes, 0) };
-}
-
 async function run(open) {
   const carrier = await open();
   const rows = [];
@@ -141,7 +108,7 @@ async function main() {
     probe: "app-shell-probe", at: new Date().toISOString(), userAgent: navigator.userAgent,
     location: location.href, app, capabilities: await capabilities(),
   };
-  row.stream = await attempt(() => within(streamTiming(), "stream"));
+  row.stream = await attempt(() => within(streamTiming("/stream/"), "stream"));
   row.webSocket = echoUrl ? await attempt(() => run(() => webSocketCarrier(echoUrl))) : "no echo URL";
   const port = app?.messagePortSupported === false ? null
     : await Promise.race([echoPort, new Promise((resolve) => setTimeout(resolve, app ? PORT_WAIT_MS : 0, null))]);
