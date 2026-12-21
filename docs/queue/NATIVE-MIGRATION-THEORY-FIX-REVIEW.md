@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 15:52 UTC
-heartbeat: 2026-12-21 15:52 UTC
+heartbeat: 2026-12-21 15:57 UTC
 by: xiuv8XPk
 outputs: (none yet)
 
@@ -82,6 +82,7 @@ above "Until validated it sends at most three times …", the bullet it derives 
 
 ## Resume
 
+2026-12-21 15:57 UTC: findings pushed: no blocker left; M1 (ΔX̂ bias), m1-m2, n1-n6. Next: done.
 2026-12-21 15:52 UTC: plan pushed; review findings and diff 4b5994f84..18a08d1a4 read whole. Next: re-fetch crates (quinn 0.11.11, quinn-proto 0.11.19, quinn-udp 0.5.16, rustls 0.23.46), AOSP and Linux v6.12 files; check each finding.
 2026-12-21 15:52 UTC: claimed. Next: the brief.
 
