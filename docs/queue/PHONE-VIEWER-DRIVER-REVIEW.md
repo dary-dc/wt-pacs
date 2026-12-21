@@ -4,6 +4,18 @@ heartbeat: 2026-12-21 19:03 UTC
 by: 7AEy9z4Z
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of PR 591 (`claude/phone-viewer-driver` at `bd9fcda2c`), not merged.
+1. Read the diff whole against the brief and the 2026-12-10 cells T, D, J (`docs/phone-rows/run-card-2026-12.md`)
+   before the author's status file or PR body.
+2. Check no server change and no report: grep the diff for server/, deploy/, telemetry send, `--allow-origin`.
+3. Redo the dry run (`lab/phone/viewer_cells_dry.sh`) against a local `deploy` image in headless Chromium; where
+   the container cannot (docker), name the step and run what it can.
+4. Mutants of my own against `viewer_cells_test.py`; record each killed or survived.
+5. Findings (blocker/major/minor/nit) in `docs/queue/PHONE-VIEWER-DRIVER-REVIEW/findings.md`; on a blocker, append
+   the fix loop rows to the queue file.
+
 ## Resume
 
 2026-12-21 19:03 UTC: claimed. Next: the brief.
