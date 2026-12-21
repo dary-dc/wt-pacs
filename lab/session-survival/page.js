@@ -17,9 +17,15 @@ const ASKS = Number(q.get("asks") || 0);
 /** `recycle=N` swaps the session before N bytes; `sha=1` hashes every frame once the fill is done. */
 const RECYCLE = Number(q.get("recycle") || 0) || undefined;
 const SHA = q.get("sha") === "1";
+/** One of `allowed`, or absent; any other value refuses the run by name, so a typo cannot run as the baseline. */
+function option(key, allowed) {
+  const value = q.get(key);
+  if (value !== null && !allowed.includes(value)) throw new Error(`${key}=${value} is not one of ${allowed.join(", ")}`);
+  return value ?? undefined;
+}
 /** `change=redial|recycle` dials at a network change; `follow=always|failure` reads the transport file before each re-dial, or only after a failed one. Absent, the client as it is. */
-const CHANGE = q.get("change") || undefined;
-const FOLLOW = q.get("follow");
+const CHANGE = option("change", ["redial", "recycle"]);
+const FOLLOW = option("follow", ["always", "failure"]);
 const bodies = new Map();
 
 const at = () => performance.timeOrigin + performance.now();

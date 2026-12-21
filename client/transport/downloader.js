@@ -639,7 +639,7 @@ function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
 
-/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: docs/transport/evidence/network-change.md §6 */
+/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
 function networkChanged() {
   if (cfg.networkChange === "redial") lost(true, { idle: true });
   if (cfg.networkChange === "recycle" && session) startRecycle();
