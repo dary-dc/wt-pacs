@@ -81,6 +81,8 @@ Closes 2026-12-27 23:59 UTC.
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX-REVIEW (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-FIX done | blind, an advocate for each candidate; each finding's closure checked; findings in its status file; not merged | 12-26 12:00 |
+| RECONNECT-0RTT-FIX (appended by RECONNECT-0RTT-REVIEW, 12-21: blocker B1; m1-m5, n1-n4) | 12-21 18:00 | RECONNECT-0RTT-REVIEW done | `claude/reconnect-0rtt` (PR 588), pulled first: the findings closed in `docs/transport/evidence/reconnect-0rtt.md` and `docs/transport/design.md`; its status file; documents only, not merged | 12-24 20:00 |
+| RECONNECT-0RTT-FIX-REVIEW (appended by RECONNECT-0RTT-REVIEW, 12-21) | 12-21 18:00 | RECONNECT-0RTT-FIX done | blind; each finding's closure checked, every new quote re-fetched and source line re-read; findings in its status file; not merged | 12-25 20:00 |
 
 ## Briefs
 
@@ -651,3 +653,19 @@ pointing at its evidence; PR 587's body and `docs/lines/native.md` updated.
 
 Blind, as an advocate for each candidate in turn: each finding of MIGRATING-CLIENT-DESIGN-REVIEW closed or answered with a
 reason; nothing newly written below its best or without a label. Findings in its status file; not merged.
+
+### RECONNECT-0RTT-FIX (appended by RECONNECT-0RTT-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/RECONNECT-0RTT-REVIEW/findings.md` on `claude/reconnect-0rtt` (PR 588), pulled first;
+documents only. Simplest first: B1, the server does retry an unvalidated dial once half of either admission bound is taken
+(`server/src/transport/server.rs:129–131`, `admission.rs:54–58`, `docs/WIRE.md` §How many sessions a server admits): the
+false sentence corrected, the crowded case added to (a)'s table, (c)'s session-slot row, (e)'s formula and table, (d) 3
+and the owner's section, each labelled theory or source; m1, the percentage recomputed and worded as a lower bound; m2,
+the row name replaced by the evidence file's; m3, `design.md`'s line names every case; m4, m5 and n1-n4 as the findings
+say. *Rules out:* a measured claim; a code change. *Checked by:* every new quote verbatim with its date, every new line
+cited by version and file; `docs/lines/transport.md` and PR 588 updated.
+
+### RECONNECT-0RTT-FIX-REVIEW (appended by RECONNECT-0RTT-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file, every new quote re-fetched and every new source line
+re-read at its version, each changed band recomputed. Findings in its status file; not merged.
