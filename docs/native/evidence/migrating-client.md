@@ -276,6 +276,9 @@ redo them:
   §The rule for the phone's cells).
 * *NC* §6 items 1–3 (the split of the browser's wait), for D's three changes: each that its item refutes is left out of D
   and the verdict names it.
+* D's liveness check, which no *NC* item tests: `P_h` and `T_h` are written here before any timed round, and the check enters
+  D only if a no-switch dry run of 12 rounds at them shows no false re-dial (a re-dial with no switch in its window);
+  otherwise D runs without it and the verdict names it.
 
 ### 5.2 The arms, what each run can field, and what each waits for
 
@@ -283,7 +286,7 @@ redo them:
 | --- | --- | --- | --- | --- |
 | **Q**, the QUIC part | A and C alike: their network part is the same (§2 A, §2 C) | `lab/switch-client` (on `claude/native-migration-cli` `869064c20`) under `adb shell`, bound by `android_setsocknetwork`, in the mode *NM* §5.3 chose; the product server with `--raw-quic` | yes (PR 585), its signal rtnetlink, which no app may bind (*NM* §3): ranked with H7's lag added (§5.7) | nothing; A's whole build (the app, the loopback link) and C's (a UI shape) are not needed to time the network part |
 | **B**, the page's HTTP/3 `fetch`, a request held open | B on Android at its best (§2 B) | the fetch arm, `lab/session-survival/index.html?arm=fetch`, Chrome on the phone without flags, against stock nginx | its fill state only: a fill is one ranged GET, a request open throughout (PR 586) | its pace state: the frames one GET per ask, as Q and D ask, and beside them a held response that carries no frame, on the same origin and so the frames' connection (on stock nginx, a large unrelated body under `limit_rate`, *theory*; a holding door is product server code) |
-| **D**, the browser at its best | D with *NC*'s three changes and the liveness check (§2 D) | the lab page's WebTransport arm with the changes | no: none of the four is built | a build of each change *NC* §6 does not refute, and `P_h`, `T_h` set by the split's rows |
+| **D**, the browser at its best | D with *NC*'s three changes and the liveness check (§2 D) | the lab page's WebTransport arm with the changes | no: none of the four is built | a build of each change *NC* §6 does not refute, and the liveness check's dry run (§5.1) |
 | **D-today**, the browser as it is | the anchor to the 2026-12-10 rows (*NC* §5) | the same page, `variant=built` | yes | nothing |
 
 A run with an arm short of its best is a dry run: it checks §5.3 and the rows, and gives no verdict on that arm. A or C
@@ -334,33 +337,38 @@ Waits only, never a rate beside them (`CLAUDE.md` §Measurement). Per arm, round
   over the new path.
 * Beside them, per switch: the arm's outcome (*moved*, *re-dialled*, *died then re-dialled*, *fell back* to `h2`), the
   OS's default-network events (`adb logcat -b events`), the server's path rows and nginx's migration lines.
+* D's liveness check, per round: its asks, their bytes and its false re-dials, reported beside D's waits in every cell.
 
 ### 5.6 Predictions (from §3; each labelled there)
 
 | cell | Q | B | D | D-today |
 | --- | --- | --- | --- | --- |
-| Wi-Fi lost, pace | `S_b + D_os` + 0.24–0.51 s, below D-today by at least 0.05 s (*NC* §4's lower bound) | `S + D_os` + `[2R, 3R] + X(f)`, moved at every switch | between `S` + 0.3 s and D-today | 1.6–2.7 s (*measured*, *NC* §5) |
+| Wi-Fi lost, pace | `S_b + D_os` + 0.24–0.51 s, below D-today by at least 0.05 s (*NC* §4's lower bound) | `S + D_os` + `[2R, 3R] + X(f)`, moved at every switch, below D-today (no dial) | between `S` + 0.3 s and D-today | 1.6–2.7 s (*measured*, *NC* §5) |
 | Wi-Fi lost, fill: bytes twice | only the data lost in flight if Q moves; the part-received frame if it re-dials | only the data lost in flight (a range resumes) | the part-received frame | the part-received frame |
-| Wi-Fi appears, pace | 0.13–0.30 s for a new ask, re-dial ≤ move | Chromium probes back to the default network | the pre-switch median, 76–102 ms | 0.25–0.65 s (*measured*) |
+| Wi-Fi appears, pace | 0.13–0.30 s for a new ask, re-dial ≤ move | Chromium probes back to the default network; the old path alive, so below D-today's 0.25 s (no dial, *theory*) | the pre-switch median, 76–102 ms | 0.25–0.65 s (*measured*) |
 
-**What refutes each**: Q's median above D-today's on Wi-Fi lost (a native part does not notice sooner, *NC* §4's
-assumption `D_os ≤ D_wt`); B dying at more than 2 of 12 held switches (H2's theory); D's Wi-Fi appears median above
-0.2 s (its make-before-break dial does not take the new network, *NC* §6 item 3); any arm's fill bytes twice outside its
-column in more than 3 of 12 rounds; D-today outside 1.6–2.7 s in more than 3 of 12 rounds (the phone, carrier or place
+**What refutes each** (each median paired with D-today's in the same rounds): on Wi-Fi lost at the pace, Q's median above
+D-today's (a native part does not notice sooner, *NC* §4's assumption `D_os ≤ D_wt`), B's above D-today's (a moved
+`fetch` is not sooner than a re-dial), D's above D-today's (its changes do not shorten the wait); B dying at more than a
+sixth of its held switches (H2's theory); on Wi-Fi appears, Q's median above 0.30 s (*NM* §4's band), B's above 0.25 s
+(its connection waits as a re-dial would), D's above 0.2 s (its make-before-break dial does not take the new network,
+*NC* §6 item 3); any arm's fill bytes twice outside its
+column in more than a quarter of its rounds; D-today outside 1.6–2.7 s in more than a quarter of its rounds (the phone, carrier or place
 is not 2026-12-10's: no prediction carried from *NC* §5 is then tested).
 
 ### 5.7 The decision rule, fixed now
 
-* **Leads**: in a cell, X leads Y when the median of the paired round differences Y − X exceeds 0.15 s and is positive in
-  at least 9 of 12 rounds; otherwise neither leads. 0.15 s is the top of what theory gives the installed arms for round
-  trips alone (*NC* §4, 0.05–0.17 s), so a lead above it is the noticing term §3 item 1 turns on.
+* **Leads**: in a cell, X leads Y when the median of the paired round differences Y − X exceeds 0.17 s and is positive in
+  at least three quarters of the cell's pairs; otherwise neither leads. 0.17 s is the top of what theory gives the installed
+  arms for round trips alone (*NC* §4, 0.05–0.17 s), so a lead above it is more than round trips: the setting's share and
+  the noticing term §3 item 1 turns on, split as below.
 * **The cells, in order**: Wi-Fi lost at the pace (the reader's common state), then Wi-Fi lost on the fill (the
   longest wait; bytes twice reported, not ranked), then Wi-Fi appears at the pace. Q's cells are read at the setting 1,
   B's and D's at the phone's default. With the default 1, the pairs are rounds; with it 0, a pair is the setting-1 and
   setting-0 rounds of the same block and state (a block holds each condition once). Reported beside the ranked contrast,
   not ranked: Q against B and D at the setting 1 and at 0, and each arm's own 0 − 1; the ranked lead is then split into
   what the setting gives every arm and what Q adds.
-* **The choice**: the arm that no other arm leads in any cell. If more than one, the one that builds least, in the
+* **The choice**: among Q, B and D (D-today is the anchor, not a candidate), the arm that no other arm leads in any cell. If more than one, the one that builds least, in the
   order **D, B, Q** (D installs nothing and keeps the client; B keeps the page and adds a door; Q needs an app); among
   A and C, by the relay's fill and the owner's UI decision. If none, **not decided**: the table goes to the owner.
 * **Each loser re-checked once** for losing to its build: 12 pace rounds of the loser against the winner, interleaved,
@@ -372,8 +380,9 @@ is not 2026-12-10's: no prediction carried from *NC* §5 is then tested).
   core, nor any fill above the host's ceiling of about 53 Mbit/s
   ([`../../transport/evidence/host-ceiling.md`](../../transport/evidence/host-ceiling.md)).
 * **Scope**: one phone, its Chrome, one carrier at one place, one host, `usb_cine`, nginx standing for B's frame door. Q
-  times a CLI's network part, not an app's: no `onLosing` warning, no Doze (*NM* §3). Nothing is claimed for iOS,
-  another phone or a product frame door on HTTP/3.
+  times a CLI's network part, not an app's: no `onLosing` warning, no Doze (*NM* §3). The switch is commanded (`svc
+  wifi`), which tells the OS at once: Wi-Fi fading, where `change` and the OS's notice may lag and D's liveness check is the
+  arm built for it, is untested. Nothing is claimed for iOS, another phone or a product frame door on HTTP/3.
 
 ## Fixtures and limits
 
@@ -397,6 +406,8 @@ best the resend of a picture half downloaded. So an app pays off only if it can 
 data before the phone has finished switching; the switch-client test measures exactly that, and the probe says whether
 the page runs unchanged inside the app. Neither has run. The design stays open until they do.
 The final test is now written down before anything is built for it (§5): on one Android phone, the app's network piece,
-the page fetching over HTTP/3 with a request always open, and the browser at its best take turns through the same
-network switches, and the one no other beats by more than 0.15 s in any switch wins; at a tie, the one that needs least
-built. Two of its four arms can run today; the held request and the browser's three improvements must be built first.
+the page fetching over HTTP/3 with a request always open (one that carries no picture, so no picture is fetched ahead),
+and the browser at its best take turns through the same network switches, and the one no other beats by more than 0.17 s
+in any switch wins; at a tie, the one that needs least built. The app's network piece is timed from when Android tells
+apps of the switch, not from the earlier kernel signal only the test tool can read, and the test is for a switch the
+phone is told of at once (Wi-Fi turned off), not for walking out of range. Two of its four arms can run today; the held request and the browser's three improvements must be built first.
