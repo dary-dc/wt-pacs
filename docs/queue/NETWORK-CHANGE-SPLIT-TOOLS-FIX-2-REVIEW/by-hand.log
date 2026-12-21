@@ -1,0 +1,14 @@
+# by hand on 41066cd87, 2026-12-21 23:09 UTC
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's or
+exit 0
+== python3 scripts/check_links_test.py
+
+OK
+exit 0
+client/transport/cache.test.mjs
+client/transport/consumer.test.mjs
+client/transport/downloader.test.mjs

@@ -1,0 +1,13 @@
+Mutants of client/transport/downloader.js at 41066cd87, each run against client/transport/downloader.test.mjs (mutants.py, node v22.24.0):
+A reset removed                         killed: seven idle changes, seven dials (2,3,4,5,6,6,6)
+B every successful dial resets          killed: the ask fails as lost after five re-dials (98 dials)
+C failed idle dial gives budget back    killed: five refused re-dials, then nothing (180, then 271 dials)
+D idle reset before each try            killed: five refused re-dials, then nothing (184, then 274 dials)
+E reset inverted (!idle)                killed: seven idle changes (2,3,4,5,6,6,6), 3 failed
+F online redial only                    killed: online recycled the session ([])
+G idle success decrements, not resets   SURVIVED (differs only when a non-idle re-dial spent the budget before the change)
+H lost() default idle = true            killed: the ask fails as lost after five re-dials (99 dials)  [FIX-REVIEW's survivor A]
+I reset only when nothing is owed       SURVIVED (differs only when the change finds work owed)
+Probes (appended before the test file's last console.log, removed after):
+NETWORK-CHANGE-SPLIT-TOOLS-REVIEW/idle-redial-probe.mjs        PROBE idle redial: dials 2, closed [[1,1]]
+NETWORK-CHANGE-SPLIT-TOOLS-FIX-REVIEW/idle-redials-spent-probe.mjs  PROBE 7 idle changes, no frame between: dials after each [2,3,4,5,6,7,8], closed [[1,1],...,[7,7]]; PROBE then an ask: dials 8, frame 1 true
