@@ -65,3 +65,55 @@ with one exact series' server stopped the run must stop at its first load, say w
 README §The viewer on an Android phone, step 8: on the laptop, each `srv-*` container's read path and its sessions'
 rings, from its own log, and SELinux's mode; exit 1 when the servers disagree. `read-path_test.sh` runs it against a
 stub `podman`. Not run against a real container under SELinux: that is the phone session's, on the laptop.
+
+## The viewer's cells, `viewer_cells.py`
+
+Cells T, D and J of `docs/phone-rows/round-3-mobile.md` (on `claude/phone-host-cells`, `5c98c4978`) on the
+**deployed** viewer, each host's page on its own origin, so no host lists another page's origin (`docs/WIRE.md` §Which
+pages may dial) and nothing on a host changes. Two hosts are interleaved inside every pair, so they share one phone,
+carrier and hour. The arms use only the product's own parameters: T `client=ws` against the transport file's, D
+`delivery=view|exact|level`, J Lossless on frame 0 after the fill or while it runs. Each pair is one open of every arm
+on every origin in an order `--seed` shuffles; two warm-ups an origin (`ts` and `ws`, a jump to 20) lead.
+
+```bash
+adb devices                                     # the phone on USB, Chrome open once, Wi-Fi as the cell needs
+python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --origin second=https://$SECOND_HOST \
+  --out rows.jsonl --cells T,D,J --pairs 6 [--series ID] [--most-mb 2000]
+python3 lab/phone/viewer_cells.py --read rows.jsonl
+```
+
+Rerun on the same `--out`, it opens only what has no passing row. A row names each host by its `--origin` name, never
+its address. An open:
+
+1. a **tab of its own**: `am start` of `/viewer-cells-<nonce>` on the origin (the web image answers 404), found as a
+   DevTools target that was not listed before and carries the nonce, never by URL alone; its first evaluate retried
+   while Chrome answers "Cannot find default execution context";
+2. on that page, the origin's local storage, cache storage and origin-private files removed (none left, or the open
+   fails) and the telemetry choice set to *keep*: **no report is sent** (no `?telemetry=1`, the box never ticked);
+   the tab's HTTP cache off, so every open loads the page as a first visit;
+3. the viewer opened in the tab, a watcher installed before its scripts; the cell's steps driven through the page's
+   own controls (the slice slider, the Lossless button); then the page's report read through its **report** button,
+   the file kept instead of saved.
+
+What each row holds, and where it comes from:
+
+* `firstPictureMs`, `fillMs` — *measured* from the navigation, on the page's main thread: the slice number losing its
+  `· …`, and `fill N ms` on the status line. The 2026-12-10 rows' fields of the same names, which a lab hook timed
+  from the navigation too.
+* `report` — the viewer's own telemetry report (`docs/adr/telemetry-in-production.md` §8): its times from the
+  session's start (the 2026-12-10 `connectAtMs` is their difference from the two above, *derived*), bytes on the
+  wire, frames by route and from the cache, decode, and every step with its wait to paint.
+* `phases` — each step's slice of the report's steps (`f106`: every slice to the last, one every 106 ms; `j20`;
+  `p0`), and each press's milliseconds to the *Lossless* label with whether the fill had ended.
+* `pageBytes` — the page's own transfer, navigation and resources; `device`, `deviceAfter` — battery, thermal
+  status, Wi-Fi on or off, the data SIM's technology and signal (no operator, cell or place).
+
+Not exposed by the product, so not in the rows: where a pressed exact frame or a painted step came from (wire or
+cache), which the 2026-12-10 kit's `source` and `paints` read. No cell's read-out needs them.
+
+**Checked**: `viewer_cells_test.py`, each test broken on purpose once. `viewer_cells_dry.sh` runs the driver against
+`server/dev-server.py`, the web image's static shape, on desktop Chromium: a 20-frame 90×70 pair (a monochrome AV1
+view from ffmpeg's libaom, its exact series from OpenJPH's `ojph_compress`, `OJPH_COMPRESS=`, and its level series),
+every server on loopback with a WebSocket. It checks the driver and its rows and times nothing: on so small a frame
+`delivery=level` falls back to the exact series, which the row's `report.series.delivery` says; no phone, `am start`,
+radio or deploy image was run.
