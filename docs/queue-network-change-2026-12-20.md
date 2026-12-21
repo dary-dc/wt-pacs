@@ -89,6 +89,8 @@ Closes 2026-12-27 23:59 UTC.
 | OLD-BASE-AUDIT-REVIEW | 12-21 19:00 | OLD-BASE-AUDIT done | a merging review into `claude/release-v0`; each correction re-read against the release's code | 12-25 20:00 |
 | LOCAL-LINK-COST (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/local-link-cost` from `claude/release-v0`: `docs/native/evidence/local-link-cost.md`; its status file; draft PR | 12-23 20:00 |
 | LOCAL-LINK-COST-REVIEW | 12-21 19:30 | LOCAL-LINK-COST done | blind; every derivation redone, every quote re-fetched; not merged | 12-24 20:00 |
+| LOCAL-LINK-COST-FIX (appended by LOCAL-LINK-COST-REVIEW, 12-21: blocker B1; m1-m4, n1-n3) | 12-21 21:00 | LOCAL-LINK-COST-REVIEW done | `claude/local-link-cost` (PR 593), pulled first: the findings closed in `docs/native/evidence/local-link-cost.md` and `local_link_cost.py`; its status file; documents only, not merged | 12-24 20:00 |
+| LOCAL-LINK-COST-FIX-REVIEW (appended by LOCAL-LINK-COST-REVIEW, 12-21) | 12-21 21:00 | LOCAL-LINK-COST-FIX done | blind; each finding's closure checked, every new or changed source line re-read at its tag, the bands recomputed; findings in its status file; not merged | 12-25 20:00 |
 | CANDIDATE-DISCOVERY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/candidate-discovery` from `claude/release-v0`: `docs/native/evidence/candidate-discovery.md`; its status file; draft PR | 12-23 20:00 |
 | CANDIDATE-DISCOVERY-REVIEW | 12-21 19:30 | CANDIDATE-DISCOVERY done | blind, by a session that wrote none of the design; every quote re-fetched; not merged | 12-24 20:00 |
 | CANDIDATE-DISCOVERY-FIX (appended by CANDIDATE-DISCOVERY-REVIEW, 12-21: blocker B1; M1-M3, m1-m2, n1) | 12-21 21:00 | — | `claude/candidate-discovery` (PR 596), pulled first: the findings closed in `docs/native/evidence/candidate-discovery.md`; its status file; documents only, not merged | 12-24 20:00 |
@@ -747,6 +749,22 @@ if needed). *Rules out:* a measured claim.
 ### LOCAL-LINK-COST-REVIEW (added 2026-12-21)
 
 Blind: every derivation redone, every quote re-fetched, each band recomputed. Findings; not merged.
+
+### LOCAL-LINK-COST-FIX (appended by LOCAL-LINK-COST-REVIEW, 12-21: blocker B1; m1-m4, n1-n3)
+
+*Plan.* Decided: `docs/queue/LOCAL-LINK-COST-REVIEW.md` §Findings holds each finding with its source line and the fix it asks;
+documents only, on `claude/local-link-cost` (pulled first), nothing built or run. In order: B1 (re-read
+`net/websockets/websocket_basic_stream.cc:137-164, 293-312` at `153.0.8010.0` first and run
+`docs/queue/LOCAL-LINK-COST-REVIEW/readsize.py`; if a path the review missed keeps reads at 1000 B through a frame, cite it and argue
+the finding instead; else correct §2.1's grain, §3's row and `local_link_cost.py`, the "27%", the Result's line and W1r), then
+m1-m4, n1-n3 as written. *Rules out:* any change outside the evidence file, its script and the line doc. *Checked by:* the script's
+new output pasted into §3, every label (derived, theory) kept, every new source line by tag and file. A session that wrote
+neither the study (ctJ2UBsn) nor its review (3yVStK6t).
+
+### LOCAL-LINK-COST-FIX-REVIEW (appended by LOCAL-LINK-COST-REVIEW, 12-21)
+
+Blind: each finding's closure checked, every new or changed source line re-read at its tag, the bands recomputed. Findings in its
+status file; not merged.
 
 ### CANDIDATE-DISCOVERY (added 2026-12-21, the owner)
 
