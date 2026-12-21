@@ -1,0 +1,18 @@
+t_us	event	frame	bytes	note
+1381	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=0.0.0.0
+6689	fill	0	-	conn=0
+6622	handshake	-	-	conn=0 1rtt
+4630	answered	-	-	socket=0
+12360	first_byte	0	-	-
+22319	last_byte	0	262152	-
+22416	first_byte	1	-	-
+27407	netlink	-	-	del_addr
+27448	netlink	-	-	del_route
+27449	netlink	-	-	del_route
+27449	netlink	-	-	del_route
+31330	netlink	-	-	new_link
+31330	change	-	-	os src=10.1.0.2->10.2.0.2
+31419	netlink	-	-	new_route
+30027765	closed	-	-	conn=0 timed out
+30027941	broken	1	31800	conn=0 connection lost
+120008509	end	-	-	timeout twice=0 udp_rx=307794 conns=1

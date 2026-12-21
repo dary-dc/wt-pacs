@@ -3,29 +3,37 @@
 A command-line client that asks a series' frames over raw QUIC (`docs/WIRE.md` §The raw QUIC mapping; the server runs
 with `--raw-quic` and does not change) and, when the network changes, either **reconnects** (a new connection from a new
 socket, 0-RTT on or off) or **migrates** (the same connection moved to a new socket with quinn's
-`Endpoint::rebind_abstract`). Both modes run the same code up to that one step: one endpoint, a socket bound to the
-address the route to the server leaves from, and on a change a new socket bound to the new one. It writes one row per
-event, for the protocol that compares the two modes (pre-registered elsewhere; this tool makes no timed claim).
+`Endpoint::rebind_abstract`), or does **nothing** (one connection on an unbound socket, the control). Both acting modes
+run the same code up to that one step: one endpoint, a socket bound to the address the route to the server leaves from,
+and on a change a new socket bound to the new one. It writes one row per event, for the protocol that compares the
+modes (`docs/native/evidence/native-migration.md` §4–§5 on `claude/native-migration-theory`: `none` is its C0,
+`reconnect` D1, `migrate --trigger os` E-os, `migrate --trigger stall` E-err); this tool makes no timed claim.
 
 ## Run
 
 ```bash
 cd lab && cargo build --release -p switch-client        # ../target/release/switch-client
-switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect [--zero-rtt] \
+switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect|none [--zero-rtt] \
   --trigger os|stall [--silence-ms 300] --ask pace|fill [--pace-ms 100] --frames 0-63 [--rows FILE] [--timeout-s 120]
 ```
 
 | knob | what it sets |
 | --- | --- |
-| `--mode` | `reconnect` or `migrate` |
+| `--mode` | `reconnect`, `migrate`, or `none`: an unbound socket, and on a change only the `change` row |
 | `--zero-rtt` | reconnect only: the new connection's first ask in 0-RTT when the session ticket allows it |
 | `--trigger os` | an rtnetlink message (links, addresses, routes) after which the route to the server leaves from another address |
-| `--trigger stall` | no media byte for `--silence-ms` while a frame is owed, the connection closed, or a write failed |
+| `--trigger stall` | `--silence-ms` with a frame owed and no media byte since the oldest owed ask was written; the connection closed; a failed write on the control stream; or a failed send on the current socket |
 | `--ask pace` | one `request_frame` every `--pace-ms`, each frame of `--frames` once, in order: the viewer's one-at-a-time ask |
 | `--ask fill` | one `stream_frames` of `--frames` |
 
 A reconnect asks again what it is still owed: a fill from its first frame not yet whole, a pace each frame asked and not
-yet whole. Exit 0 when every frame asked is whole, 1 at `--timeout-s`.
+yet whole. A refused frame is owed no more (a refused fill, its whole range). Exit 0 when every frame asked is whole or
+refused, 1 at `--timeout-s`. The new source is kept only once the move or the dial succeeds, so a failed dial is retried
+at the next trigger; the dial holds the event loop for up to quinn's idle timeout (30 s) on a dead path.
+
+quinn's own socket logs and drops every send error but `WouldBlock` (quinn-udp 0.5.16 `UdpSocketState::send`: "This
+function will only ever return errors of kind [`io::ErrorKind::WouldBlock`]. All other errors will be logged and
+converted to `Ok`."), so the client sends through its own handle on the socket and reports each error as `send_error`.
 
 ## Rows
 
@@ -34,24 +42,27 @@ are written as they are handled, not in time order: sort by `t_us`.
 
 | event | when | note |
 | --- | --- | --- |
-| `dial` | a connection's dial starts | `conn=N src=` or `socket=N` |
+| `dial` | a connection's dial starts | `conn=0 socket=0 src=` (the route's source) `bound=` (the socket's), or `conn=N socket=N` |
 | `handshake` | it is established | `1rtt`, `0rtt_accepted`, `0rtt_rejected`, `0rtt_unavailable` (no ticket allowing early data) |
 | `answered` | a socket's first datagram in: on the new path, the first packet the server answered | `socket=N` |
 | `netlink` | an rtnetlink message arrived, logged under either trigger | its kind |
 | `change` | the change was seen | the trigger, the old and new source |
 | `move` | migrate: the session was moved to the new socket | `socket=N` |
-| `ask`, `fill` | an ask was written | the connection |
+| `ask`, `fill` | an ask was written, stamped at the write | the connection; `fill` carries its first frame |
 | `first_byte`, `last_byte` | a frame's envelope head was read, and its last byte | `last_byte` carries the envelope's bytes |
 | `again` | a frame already whole arrived whole again | its bytes |
 | `broken` | a media stream ended inside a frame | the bytes read of it, why |
+| `send_error` | a datagram's send failed on a socket | `socket=N`, the OS's error |
 | `refused`, `closed`, `write_error`, `error` | as named | the reason |
 | `end` | the run ended | `twice=` bytes received twice (frames `again`, and a `broken` part once its frame is whole), `udp_rx=` UDP bytes in over every connection, `conns=` |
 
 ## The emulated switch (`emulate.sh`)
 
 Two network namespaces joined by two veth links, a (10.1.0.0/24) and b (10.2.0.0/24); the server on 10.9.0.1 in one,
-the client in the other with its default route over a. Once the first frame is whole the script moves the default route
-to b and takes a down. It needs root, iproute2 and openssl, and builds nothing: `cargo build -p series-server -p
+the client in the other with its default route over a. Once the first frame is whole the script deletes a's address (its
+routes go with it: the protocol's Wi-Fi lost), waits until an ask is owed, and adds the default route over b.
+`B_LATE=S` keeps b dark at the server's end for `S` seconds after the switch, then adds an address on b (an rtnetlink
+message that leaves the route's source as it is). It needs root, iproute2 and openssl, and builds nothing: `cargo build -p series-server -p
 pack-series` at the root and `cargo build -p switch-client` here first.
 
 ```bash
@@ -73,6 +84,23 @@ So both modes move or reconnect and the rows show it; nothing here is a time: on
 debug builds. `0rtt_unavailable` is observed, not traced: the server's code names no early-data setting (a search of
 `server/src` for `early_data` finds none), so it likely issues no ticket that allows 0-RTT; until it does, `--zero-rtt`
 reconnects in 1-RTT and the row says so.
+
+**2026-12-21, rerun after the review's fixes** (same host, builds and series; the switch as above: a's address deleted,
+the route added over b once an ask is owed, where the run before took a down after moving the route; one run per cell).
+Rows in [`rows/2026-12-21-fix/`](rows/2026-12-21-fix/), pace cells at 50 ms, frames 0-63, unless named:
+
+| run | what the rows show |
+| --- | --- |
+| the seven cells above | each `done`, every frame whole; in each pace cell an ask (frame 1) was written while no route existed and arrived after the move; `send_error socket=0 Network is unreachable (os error 101)` at the first send after the address went, in every cell that sent one |
+| `migrate-stall-pace`, `reconnect-stall-pace` | the first `send_error` came before the route was back (`change send_error no route`); the next failed send, after the route was back, moved or redialled the session |
+| `migrate-stall-pace-937` (E-err at the protocol's 937 ms pace, frames 0-11) | as above: two failed sends without a route, the third after it moved the session; `done` |
+| `none-os-pace` (C0) | `change os`, nothing else done; the next ask left from b's address and the server answered it: one connection, `done` |
+| `none-os-fill` (C0 on a fill) | **died**: after the change the client had nothing to send, the server's packets went to a's address, and the connection closed at quinn's 30 s idle timeout (`closed conn=0 timed out`); the run timed out at 120 s |
+| `reconnect-os-pace-b-late-35` (`B_LATE=35`) | the first redial failed at 30 s (`error dial: handshake: timed out`); the next queued rtnetlink message redialled, which was answered once b was back; `done`, `conns=3`, `udp_rx` within 1 KB of the other pace cells |
+
+So each mode moves, reconnects or leaves the connection and its rows show it; C0 survives a switch only when the
+client sends next (a pace), which is what the protocol's I1 asks of the emulator, here measured once, unshaped. Nothing
+here is a time.
 
 ## Android (aarch64)
 
