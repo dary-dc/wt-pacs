@@ -4,6 +4,20 @@ heartbeat: 2026-12-21 14:03 UTC
 by: HWdysZPS
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a dated section of `docs/native/evidence/app-shell-options.md` on `claude/app-shell-probe-theory` (from
+`claude/app-shell-options`), draft PR into `claude/app-shell-options`. Documents only; nothing built or run.
+1. Isolation: androidx.webkit `Profile#setCrossOriginIsolatedAllowlist` (release notes, reference, androidx source at the
+   `1.18.0` tag if reachable), Chromium's Document-Isolation-Policy; WKWebView: WebKit source at a named tag for how
+   `crossOriginIsolated` and SharedArrayBuffer are gated in a WKWebView, iOS version. Without SAB: read `consumer.js`, `clock.js`.
+2. Carriers: loopback `ws://` from a secure page (mixed content spec, Chromium's loopback exemption, LNA in WebView);
+   iOS local network permission and ATS `NSAllowsLocalNetworking`; `shouldInterceptRequest`/`WebViewAssetLoader`
+   streaming; `WKURLSchemeHandler` streaming; `WebMessageCompat` ArrayBuffer; `WKScriptMessageHandlerWithReply` binary.
+3. Simulator limits from Apple pages. 4. A check table: check, expected, refuting result.
+Options are not dropped without a sourced hard constraint. Simplest first: official page; source at a tag when no page says it.
+Checked by: quotes verbatim with fetch date; source by tag and file. Not found is written not found.
+
 ## Resume
 
 2026-12-21 14:03 UTC: claimed. Next: the brief.
