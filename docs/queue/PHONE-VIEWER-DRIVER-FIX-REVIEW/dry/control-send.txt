@@ -1,0 +1,8 @@
+2 opens, 0 failed
+J filled on local, 1 opens, delivered view
+J filling on local, 1 opens, delivered view
+2 opens, 0 failed
+J filled on several, 1 opens, delivered view
+J filling on several, 1 opens, delivered view
+FAIL: a visit report was sent: OUT
+visit reports received: 16

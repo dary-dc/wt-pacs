@@ -1,0 +1,15 @@
+warm-up 0 local view: ok
+warm-up 0 local websocket: ok
+J 0 local filled: ok
+J 0 local filling: ok
+2 opens, 0 failed
+J filled on local, 1 opens, delivered view
+J filling on local, 1 opens, delivered view
+warm-up 0 several view: ok
+warm-up 0 several websocket: ok
+J 0 several filled: ok
+J 0 several filling: ok
+2 opens, 0 failed
+J filled on several, 1 opens, delivered view
+J filling on several, 1 opens, delivered view
+no visit report sent, both hosts offering them

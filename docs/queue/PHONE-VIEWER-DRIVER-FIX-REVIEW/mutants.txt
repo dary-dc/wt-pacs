@@ -1,0 +1,17 @@
+SURVIVED B1: fill report's `at` dropped
+killed   B1: goodput over the navigation's fillMs
+killed   B1: goodput in bytes, not bits
+SURVIVED B1: goodput guard drops a null bytes check
+killed   B1: fillWanted never reset
+SURVIVED B1: no wait for the fill's report
+SURVIVED B1: goodput not in --read
+SURVIVED M1: the page wait ignores the nonce
+killed   M1: the refusal exits 0
+killed   M1: the loaded page not named
+killed   m3: the block's shuffle by pair over 2
+killed   m3: arms rotated, origins fixed by arm
+SURVIVED n1: memory left in kB
+SURVIVED n2: a ValueError ends the run
+killed   n2: a KeyError ends the run
+killed   n3: Wi-Fi read after the start row
+SURVIVED read: figure rounds small values to integers
