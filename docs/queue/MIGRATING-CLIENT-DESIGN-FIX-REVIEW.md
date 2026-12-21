@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 17:47 UTC
 heartbeat: 2026-12-21 17:50 UTC
 by: URLGkVEn
-outputs: (none yet)
+outputs: claude/work-ledger: findings in docs/queue/MIGRATING-CLIENT-DESIGN-FIX-REVIEW.md; claude/migrating-client-design 6b570e4db line doc; PR 587 not merged
 
 ## Plan
 
@@ -61,3 +61,11 @@ best UI (one codebase); D's four changes. The verdict "theory does not pick one"
 2026-12-21 17:47 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 587's fixes (`86ee4cb6d`..`393c9ba32` on `claude/migrating-client-design`) reviewed blind, as each candidate's advocate; findings in §Findings above. Not merged. No blocker, so no fix row is appended.
+Every finding of MIGRATING-CLIENT-DESIGN-REVIEW is closed: B1 (B on Android with a request held open; both Chromium quotes verbatim at *CM* `3210857e9`, labelled theory, the unread checks named); B2 (B in the phone's cells and in the head-to-head); M1 (C's UI cost per shape, every README §4 quote found); m1 (D's liveness check, theory, its costs); m2, n1, n2.
+New: m1, decision 2 is written as open, but the owner decided "basic" (winit, no toolkit) on 2026-10-29 (README §7), so C on a phone re-opens it, a cost to state. n1 to n4: "every switch" unscoped in design.md (address families); the liveness row's cap measured for Chrome only; the shape table drops Compose's "not read" on Android and omits Qt without a reason; the fetch arm's commit now has both fixes.
+Not reviewed here: `bfb53fcb6`, `c982ea411` (the head-to-head's pre-registration, another row's work).
+Fixtures: documents and the evidence at the commits the design names; nothing fetched, built or run. check_links: the same 3 unresolved before and after the fix, none in docs/native/. Gate not run (documents only).
+In plain words: the fixes do what the review asked. The cheapest Android option is now written at its best and is in the test that will choose, the full native app's screen cost is written per toolkit, and the browser gains a fallback check. One point is still off: the design says the native app's toolkit is undecided, but the owner chose the bare window, no toolkit, in October, so a phone app would re-open that decision.
+Owner: nothing new to decide before the runs.
