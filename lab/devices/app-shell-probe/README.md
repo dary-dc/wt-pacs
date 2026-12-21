@@ -1,11 +1,10 @@
 # The app shell probe
 
-The smallest Android app that answers, on a real phone, the two unknowns
-[`docs/native/evidence/app-shell-options.md`](../../../docs/native/evidence/app-shell-options.md) (on `claude/app-shell-options`)
-leaves for running the browser client in an app's web view: does the page get cross-origin isolation, and can it reach
+The smallest Android app that answers, on a real phone, the two unknowns the app shell study (PR 575, its evidence
+page `app-shell-options.md` on branch `claude/app-shell-options`) leaves for running the browser client in an app's web view: does the page get cross-origin isolation, and can it reach
 a native part of the app on the device, at what cost. A plain Android `WebView`, no framework: every shell that document
 weighs uses the system web view on Android. The checks that decide the run, each with its expected result and what
-refutes it, are pre-registered in that document's dated section by row APP-SHELL-PROBE-THEORY; this tool takes no verdict.
+refutes it, are pre-registered in a dated section of that page, written apart from this tool; the tool takes no verdict.
 
 ```text
 MainActivity ── WebView ── the test page (page/), from either
