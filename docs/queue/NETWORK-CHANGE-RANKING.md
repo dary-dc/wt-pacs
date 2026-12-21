@@ -4,6 +4,19 @@ heartbeat: 2026-12-21 20:13 UTC
 by: HZFAqZbe
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a ranking from published measurements and official sources, no measured claim, no frequency without a source.
+1. Read `claude/network-change-theory:docs/transport/evidence/network-change.md` §3 (the switch kinds) and §4 (each one's wait).
+2. Survey sources, simplest first: OS vendors' docs (Android ConnectivityManager/NetworkCapabilities, Apple Network framework),
+   operators' / 3GPP docs on handover and CGNAT, measurement studies (handover counts per hour, Wi-Fi/cellular switching, NAT rebinding
+   timeouts, tunnel/suspension outage lengths). Every quote verbatim with its URL and date fetched; blogs only beside a primary.
+3. Per kind: how often, interruption length, address change, wait for our reader (from §4); each cell labelled sourced, derived or theory.
+4. Rank by expected cost = frequency x wait; say where a source is missing instead of guessing.
+5. Write `docs/transport/evidence/network-change-ranking.md` on `claude/network-change-ranking` (from `claude/release-v0`), with the top
+   cases to measure and theorise, and the team-only questions; line doc; draft PR into `claude/release-v0`.
+Checked by: each number traced to a quote; the ranking re-derivable from the table.
+
 ## Resume
 
 2026-12-21 20:13 UTC: claimed. Next: the brief.
