@@ -33,7 +33,7 @@ only where it beats the browser on a measurement.
   marks the frame written. Theory first, then a failing test.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
   its best, the runs that choose, the choice open: [`../native/design.md`](../native/design.md) §Open 1–5,
-  [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`,
+  [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`, draft PR 587,
   its blind review (an advocate per candidate) owed.
 
 ## PRs
