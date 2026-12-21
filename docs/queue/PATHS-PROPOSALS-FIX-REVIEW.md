@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 23:16 UTC
-heartbeat: 2026-12-21 23:17 UTC
+heartbeat: 2026-12-21 23:19 UTC
 by: VszjJyfC
-outputs: (none yet)
+outputs: claude/work-ledger 6198ba5cf (findings in the status file); reviewed claude/paths-inventory 720399b03, PR 595, not merged
 
 ## Plan
 
@@ -86,3 +86,10 @@ wording corrections. Ready for you to read; nothing is merged.
 2026-12-21 23:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Blind review of PATHS-PROPOSALS-FIX on `claude/paths-inventory` `720399b03` (PR 595) against `claude/release-v0` `aa8e4958e`: **no blocker**; all 13 findings (B1, M1-M3, m1-m6, n1-n3) closed, each re-read in the code at `aa8e4958e`. Findings: this status file §Findings.
+Checks redone: the gate's line-doc step passes ("line docs within 12 288 bytes", `release.md` 11 921); `check_links.py` 3 unresolved, as on the release; comment budget ok. Only the two documents change; no code.
+New m1: S2's proposed rule decides on fill time, while T1 (`transport/design.md:144`) names the loss mix, and `bbr-bound` already failed its rule (`claude/design-congestion-controller` §Proposed); for the pre-registration, not a fix row.
+Nits: C9's rule needs its sizes; S8's "about 70" cfg sites are 52; C10's "80 files" is the branch's own diff (428 from the tip); S6's patch is off by default.
+Not done: the line doc on `claude/paths-inventory` still says "a blind review of that fix next" (not this row's branch). Fixture: none, a reading; the whole gate not run. Not merged.
+In plain words: the fix did what was asked, and the page is ready for you to read. When S2's rule is pre-registered, judge the controllers on what the transport design names (the loss mix), and `bbr-bound` can simply go.
