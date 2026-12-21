@@ -84,11 +84,8 @@ load. *Never run*: Firefox, WebKit.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
   `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
-  all 2026-12-18: on demand's fast scroll and the session limits, PR 567 (`ce9f2ad55`); *Data usage* on the series list,
-  PR 568; a timeout on 8765 taken as no plain-HTTP copy, PR 569; `deploy/deploy.sh` hands a commit that is not an
-  ancestor of the clone's over to that commit's own, and the README clones with `--filter=blob:none`, PR 571 (four minor
-  findings open). Telemetry kept by a user's yes unless `VISIT_REPORTS=0`, offered only where kept: PR 572 (`f21afa5b1`).
-  All are in `main` and on the demo. Next, for a later `main`: the memory window's share, PR 573,
+  all 2026-12-18. In `main` and on the demo: PRs 567, 568, 569, 571 (four minor findings open) and 572, each named at
+  `git show 22729b828:docs/lines/release.md` §In flight. Next, for a later `main`: the memory window's share, PR 573,
   merged here 12-18 (a tie, a jump fixed); the fuller report (steps, who), PR 574, in review. The minor findings of the
   reports' reviews (the steps' cap tested, a step left for cine keeps no wait, the visit-report lab check current, a hide
   before the host's answer still sends): PR 580, 2026-12-21, in review.
