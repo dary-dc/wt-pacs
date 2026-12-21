@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The collector's claims: nothing is served or taken without the token; the page's code, the bundles and each arm's
-transport are served with it, and nothing else of the checkout; posted rows land whole. Run: python3 lab/devices/collector_test.py"""
+transport are served with it, and nothing else of the checkout; posted rows land whole; --phone-net logs beside them. Run: python3 lab/devices/collector_test.py"""
 
 import json
 import os
@@ -40,8 +40,11 @@ def main():
         (tmp / "wt" / "shared").mkdir(parents=True)
         (tmp / "wt" / "shared" / "dev-transport.json").write_text('{"wt_url": "https://x:4435/", "cert_sha256": ""}')
         (tmp / "wt" / "shared" / "banner.txt").write_text("stream_mode=shared\ntransport=cc=cubic iw=12000\n")
+        adb = tmp / "adb"
+        adb.write_text("#!/bin/sh\necho 1797000000.5\n")
+        adb.chmod(0o755)
         p = subprocess.Popen([sys.executable, HERE / "collector.py", "--host", "127.0.0.1", "--port", "0", "--studies", tmp / "studies",
-                              "--wt", tmp / "wt", "--out", tmp / "out", "--build", "abc"], stdout=subprocess.PIPE, text=True,
+                              "--wt", tmp / "wt", "--out", tmp / "out", "--build", "abc", "--phone-net", str(adb)], stdout=subprocess.PIPE, text=True,
                              env={**os.environ, "DEVICES_TOKEN": TOKEN})
         try:
             base = f"http://127.0.0.1:{p.stdout.readline().strip().split('=')[1]}"
@@ -72,6 +75,8 @@ def main():
             check(get(base, "/collect", cookie, data=json.dumps([{"a": 1}, {"b": 2}]).encode())[0] == 204, "rows: taken")
             got = [json.loads(l) for l in next((tmp / "out").glob("rows-*.jsonl")).read_text().splitlines()]
             check([r.get("a") or r.get("b") for r in got] == [1, 2] and all("collected" in r for r in got), "rows: written whole, stamped")
+            net = [json.loads(l) for l in next((tmp / "out").glob("phone-net-*.jsonl")).read_text().splitlines()]
+            check(net[0] == {**net[0], "source": "clock", "phone_ms": 1797000000500.0}, "--phone-net: the phone's log beside the rows, a clock check first")
         finally:
             p.terminate()
     print("all tests passed" if failed == 0 else f"{failed} failed")

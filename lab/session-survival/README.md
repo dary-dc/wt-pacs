@@ -64,3 +64,27 @@ stall: a 61 MB fill against a server run with `--stall-after-bytes` (built with 
 server and relay, Williams-ordered, every frame hashed against its source, runs the relay's
 `--self-timing` voids dropped. `page.js?client=` loads the mutant, `run.mjs --query` passes
 `recycle=N` and `sha=1`. Its readings are `docs/ARCHITECTURE.md` §Recycling before the stall.
+
+## The worker's rows
+
+The page's worker is [`worker.js`](worker.js): [`observe.js`](observe.js), then the product's downloader unchanged.
+`observe.js` wraps `WebTransport` and `fetch` and listens as the downloader does, and posts a row for each `online`,
+`offline` and `change` (with `navigator.connection`'s fields), each dial's start (`dial`, its number and opening ask),
+`dial-ready` and `dial-failed`, `closed` with the close's code and reason or the error, and each fetch (the transport
+file's). Every row's `at` is `performance.timeOrigin + performance.now()`, the clock the page's frames are on; the
+result's `events` holds them and `clock` pairs `at` with `Date.now()` at the start and the end, so a phone's own log
+on its wall clock (`lab/devices/phone_net.py`) can be laid beside them. The wrappers add handlers and change nothing
+the downloader does.
+
+**Options, off unless asked** (lab keys, `client/transport/consumer.js` `LAB_KEYS`; the viewer passes neither):
+
+* `change=redial` — a `change` or `online` resumes the session at once instead of waiting for the stall;
+  `change=recycle` — dials the replacement while the old session still delivers and swaps (make before break).
+* `follow=always` — reads the transport file before each re-dial, as the viewer does; `follow=failure` — re-dials
+  with the pair in hand and reads the file only after a dial fails.
+
+`run.mjs --change` hands the worker a `change` at the cut (headless Chromium fires none for DevTools' emulated
+connection); `--query` passes the options. Each row was seen once in the cut cell on one host, 2026-12-21: off,
+`change=redial`, `change=recycle`, `follow=always`, and `change=redial&follow=failure` behind a 7 s blackout, where the
+first re-dial failed and the file was read before the next. Rows: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS/headless/`.
+They show the rows exist and are ordered; they time nothing (loopback, one host).
