@@ -51,6 +51,7 @@ class Echo(socketserver.StreamRequestHandler):
         accept = base64.b64encode(hashlib.sha1(key + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest())
         self.wfile.write(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                          b"Sec-WebSocket-Accept: " + accept + b"\r\n\r\n")
+        message, message_opcode = b"", 0
         while True:
             head = self.rfile.read(2)
             if len(head) < 2:
@@ -65,15 +66,23 @@ class Echo(socketserver.StreamRequestHandler):
             masked = int.from_bytes(self.rfile.read(length), "big")
             payload = (masked ^ int.from_bytes((mask * (length // 4 + 1))[:length], "big")).to_bytes(length, "big")
             opcode = b0 & 0x0F
-            if length < 126:
-                header = struct.pack("!BB", 0x80 | opcode, length)
-            elif length < 65536:
-                header = struct.pack("!BBH", 0x80 | opcode, 126, length)
-            else:
-                header = struct.pack("!BBQ", 0x80 | opcode, 127, length)
-            self.wfile.write(header + payload)
             if opcode == 0x8:
-                return
+                return self.send(opcode, payload)
+            message_opcode = opcode or message_opcode
+            message += payload
+            if b0 & 0x80:
+                self.send(message_opcode, message)
+                message = b""
+
+    def send(self, opcode, payload):
+        n = len(payload)
+        if n < 126:
+            header = struct.pack("!BB", 0x80 | opcode, n)
+        elif n < 65536:
+            header = struct.pack("!BBH", 0x80 | opcode, 126, n)
+        else:
+            header = struct.pack("!BBQ", 0x80 | opcode, 127, n)
+        self.wfile.write(header + payload)
 
 
 def main():

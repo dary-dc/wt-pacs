@@ -23,10 +23,7 @@ class EchoServerTest {
             Socket("127.0.0.1", server.port).use { socket ->
                 val input = DataInputStream(socket.getInputStream().buffered())
                 val output = DataOutputStream(socket.getOutputStream().buffered())
-                output.write("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n".toByteArray())
-                output.flush()
-                val response = generateSequence { readLine(input) }.takeWhile { it.isNotEmpty() }.toList()
-                assertTrue(response.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="))
+                handshake(input, output)
                 for (size in listOf(5, 125, 126, 65_535, 65_536, 64 shl 10, 1 shl 20, 4 shl 20)) {
                     val sent = Random(size).nextBytes(size)
                     sendMasked(output, sent)
@@ -34,6 +31,30 @@ class EchoServerTest {
                 }
             }
         }
+    }
+
+    /** A message in three frames, as Chromium splits a large one, comes back as one binary message (RFC 6455 §5.4). */
+    @Test
+    fun fragmentedMessageComesBackWhole() {
+        EchoServer().use { server ->
+            Socket("127.0.0.1", server.port).use { socket ->
+                val input = DataInputStream(socket.getInputStream().buffered())
+                val output = DataOutputStream(socket.getOutputStream().buffered())
+                handshake(input, output)
+                val parts = listOf(Random(1).nextBytes(70_000), Random(2).nextBytes(100), Random(3).nextBytes(300))
+                sendMasked(output, parts[0], first = 0x02)
+                sendMasked(output, parts[1], first = 0x00)
+                sendMasked(output, parts[2], first = 0x80)
+                assertArrayEquals(parts.reduce(ByteArray::plus), readUnmasked(input))
+            }
+        }
+    }
+
+    private fun handshake(input: DataInputStream, output: DataOutputStream) {
+        output.write("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n".toByteArray())
+        output.flush()
+        val response = generateSequence { readLine(input) }.takeWhile { it.isNotEmpty() }.toList()
+        assertTrue(response.contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="))
     }
 
     private fun readLine(input: DataInputStream): String {
@@ -45,8 +66,8 @@ class EchoServerTest {
         }
     }
 
-    private fun sendMasked(output: DataOutputStream, payload: ByteArray) {
-        output.writeByte(0x82)
+    private fun sendMasked(output: DataOutputStream, payload: ByteArray, first: Int = 0x82) {
+        output.writeByte(first)
         when {
             payload.size < 126 -> output.writeByte(0x80 or payload.size)
             payload.size < 65536 -> { output.writeByte(0x80 or 126); output.writeShort(payload.size) }
