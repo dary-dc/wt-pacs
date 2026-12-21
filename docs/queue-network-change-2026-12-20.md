@@ -91,6 +91,8 @@ Closes 2026-12-27 23:59 UTC.
 | LOCAL-LINK-COST-REVIEW | 12-21 19:30 | LOCAL-LINK-COST done | blind; every derivation redone, every quote re-fetched; not merged | 12-24 20:00 |
 | CANDIDATE-DISCOVERY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/candidate-discovery` from `claude/release-v0`: `docs/native/evidence/candidate-discovery.md`; its status file; draft PR | 12-23 20:00 |
 | CANDIDATE-DISCOVERY-REVIEW | 12-21 19:30 | CANDIDATE-DISCOVERY done | blind, by a session that wrote none of the design; every quote re-fetched; not merged | 12-24 20:00 |
+| CANDIDATE-DISCOVERY-FIX (appended by CANDIDATE-DISCOVERY-REVIEW, 12-21: blocker B1; M1-M3, m1-m2, n1) | 12-21 21:00 | — | `claude/candidate-discovery` (PR 596), pulled first: the findings closed in `docs/native/evidence/candidate-discovery.md`; its status file; documents only, not merged | 12-24 20:00 |
+| CANDIDATE-DISCOVERY-FIX-REVIEW (appended by CANDIDATE-DISCOVERY-REVIEW, 12-21) | 12-21 21:00 | CANDIDATE-DISCOVERY-FIX done | blind; each finding's closure checked, every new quote re-fetched; any family still missed; not merged | 12-25 20:00 |
 | NETWORK-CHANGE-RANKING (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/network-change-ranking` from `claude/release-v0`: `docs/transport/evidence/network-change-ranking.md`; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-RANKING-REVIEW | 12-21 19:30 | NETWORK-CHANGE-RANKING done | blind; every quote re-fetched, every number traced to its source; not merged | 12-24 20:00 |
 | PATHS-INVENTORY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/paths-inventory` from `claude/release-v0`: `docs/paths-inventory.md`; its status file; draft PR | 12-23 20:00 |
@@ -761,6 +763,24 @@ migrates", with the evidence either way. *Rules out:* a recommendation of one; a
 
 Blind, by a session that wrote none of the design or the survey: every quote re-fetched; any family missed; any elimination without
 a hard constraint.
+
+### CANDIDATE-DISCOVERY-FIX (appended by CANDIDATE-DISCOVERY-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close the findings in `docs/queue/CANDIDATE-DISCOVERY-REVIEW.md` §Findings on `claude/candidate-discovery`
+(PR 596), pulled first; documents only. Simplest first: m2 (name `android17-6.18`), n1 (RFC 9110 §14 beside F), m1 (scope
+the browser elimination to WebTransport, cross-refer H), M3 (G's Apple limits, entitlement, the server's `IPPROTO_MPTCP`
+socket), M1 (§1's IPv4 <-> IPv6 row: RFC 9000 §9.6.3's preferred address of the other family, 464XLAT as theory), M2
+(name the silence a held window covers, label 3.30 s an upper bound from per-band maxima, `k` per round from
+`handover.jsonl` where it allows, the plain prose's number with it); B1, a family I: a device tunnel that roams
+(WireGuard's roaming, RFC 9484), in §2, §3, §4 and the plain prose, each cost sourced (Android `VpnService`'s one-VPN
+rule and consent), whether a browser keeps its session under a VPN whose underlying network changes *not read*.
+*Rules out:* a recommendation of one; a measured claim. *Checked by:* every new quote verbatim with its URL and date;
+`docs/lines/native.md` and PR 596 updated.
+
+### CANDIDATE-DISCOVERY-FIX-REVIEW (appended by CANDIDATE-DISCOVERY-REVIEW, 2026-12-21)
+
+Blind, by a session that wrote none of the design, the survey or the fix: each finding's closure checked, every new quote
+re-fetched, any family still missed. Findings in its status file; not merged.
 
 ### NETWORK-CHANGE-RANKING (added 2026-12-21, the owner)
 
