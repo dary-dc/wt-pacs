@@ -281,7 +281,7 @@ redo them:
 
 | arm | stands for | the tool | fieldable 2026-12-21 | waits for |
 | --- | --- | --- | --- | --- |
-| **Q**, the QUIC part | A and C alike: their network part is the same (§2 A, §2 C) | `lab/switch-client` (on `claude/native-migration-cli` `869064c20`) under `adb shell`, bound by `android_setsocknetwork`, in the mode *NM* §5.3 chose; the product server with `--raw-quic` | yes (PR 585), its signal rtnetlink, not an app's callback (*NM* §3) | nothing; A's whole build (the app, the loopback link) and C's (a UI shape) are not needed to time the network part |
+| **Q**, the QUIC part | A and C alike: their network part is the same (§2 A, §2 C) | `lab/switch-client` (on `claude/native-migration-cli` `869064c20`) under `adb shell`, bound by `android_setsocknetwork`, in the mode *NM* §5.3 chose; the product server with `--raw-quic` | yes (PR 585), its signal rtnetlink, which no app may bind (*NM* §3): ranked with H7's lag added (§5.7) | nothing; A's whole build (the app, the loopback link) and C's (a UI shape) are not needed to time the network part |
 | **B**, the page's HTTP/3 `fetch`, a request held open | B on Android at its best (§2 B) | the fetch arm, `lab/session-survival/index.html?arm=fetch`, Chrome on the phone without flags, against stock nginx | its fill state only: a fill is one ranged GET, a request open throughout (PR 586) | its pace state: the frames one GET per ask, as Q and D ask, and beside them a held response that carries no frame, on the same origin and so the frames' connection (on stock nginx, a large unrelated body under `limit_rate`, *theory*; a holding door is product server code) |
 | **D**, the browser at its best | D with *NC*'s three changes and the liveness check (§2 D) | the lab page's WebTransport arm with the changes | no: none of the four is built | a build of each change *NC* §6 does not refute, and `P_h`, `T_h` set by the split's rows |
 | **D-today**, the browser as it is | the anchor to the 2026-12-10 rows (*NC* §5) | the same page, `variant=built` | yes | nothing |
@@ -300,6 +300,7 @@ Each checks a difference theory makes firm; each must pass, or its consequence b
 | H3 | B: every GET before a round's first switch reports `h3` (*H3*'s rule) | yes, after three warm GETs | the round is void and run again once |
 | H4 | no switch: each arm's per-frame wait over the 8 warm frames, the same frames, interleaved | the arms within 0.05 s of each other's median (*theory*: small frames on one path; the servers differ in their stacks) | the switch waits are compared net of each arm's warm median, and the difference is reported as the stacks', not the switch's |
 | H5 | the harness's switch stamp and each arm's rows on one clock: a marker stamped by the harness and by the arm | within 20 ms | *switch to the first frame on the new network* is reported for Q only; the longest wait (within one arm's rows) stands |
+| H7 | Q, at each switch: the lag from Q's rtnetlink notice to the OS's default-network event (`adb logcat -b events`), both stamped on the phone's wall clock, from the rows §5.5 keeps | at or above 0 (*theory*: the rule change is the OS's decision, made before ConnectivityService tells apps, *NM* §3); its size not read | none skipped: Q is ranked on its wait plus this lag, per switch; if the events' lines cannot be matched to the switch, Q runs on a polled `dumpsys connectivity` signal, its poll period added to its wait (*NM* I5's fallback); either way the lag from that event to an app's callback is not timed, and the verdict says so |
 | H6 | both servers on the internet host reachable over UDP from the phone on Wi-Fi and on the carrier, on their own ports | yes | the servers alternate in blocks of four rounds (W S S W, as *H3*'s rule), and the verdict says the interleaving is by block |
 
 ### 5.4 Switches, states, interleaving, rounds
@@ -314,8 +315,8 @@ Each checks a difference theory makes firm; each must pass, or its consequence b
   its rows show a frame begun before the switch and ended after it; one that does not is reported and run again once.
 * **The setting**: `mobile_data_always_on` 1 or 0, as *NM* §5.3 (the settle and the cellular network's presence logged
   per round, rounds grouped by presence). Q at its best is mobile up (an app holds its own cellular request; the CLI
-  cannot, so the setting stands in, *theory*); B and D cannot hold it, so they are read at the phone's default, read once
-  before the run and logged.
+  cannot, so the setting stands in, *theory*); B and D cannot hold it, so they are ranked at the phone's default, read once
+  before the run and logged. The setting is global and shortens `S` for every arm (*NM* §1), so every arm runs at both.
 * **Rounds**: four conditions (pace or fill, the setting 1 or 0), 12 rounds each, in blocks of four that hold each condition
   once, in an order from a seeded generator (the seed in the rows). In each round every arm runs once, one arm per Wi-Fi
   off/on cycle, in a fresh seeded permutation, a fresh connection per arm warmed by 8 frames. With four arms: 192 cycles,
@@ -354,13 +355,16 @@ is not 2026-12-10's: no prediction carried from *NC* §5 is then tested).
   at least 9 of 12 rounds; otherwise neither leads. 0.15 s is the top of what theory gives the installed arms for round
   trips alone (*NC* §4, 0.05–0.17 s), so a lead above it is the noticing term §3 item 1 turns on.
 * **The cells, in order**: Wi-Fi lost at the pace (the reader's common state), then Wi-Fi lost on the fill (the
-  longest wait; bytes twice reported, not ranked), then Wi-Fi appears at the pace. Q's cells are read with mobile up, B's
-  and D's at the phone's default; pairs across the two settings are paired by round.
+  longest wait; bytes twice reported, not ranked), then Wi-Fi appears at the pace. Q's cells are read at the setting 1,
+  B's and D's at the phone's default. With the default 1, the pairs are rounds; with it 0, a pair is the setting-1 and
+  setting-0 rounds of the same block and state (a block holds each condition once). Reported beside the ranked contrast,
+  not ranked: Q against B and D at the setting 1 and at 0, and each arm's own 0 − 1; the ranked lead is then split into
+  what the setting gives every arm and what Q adds.
 * **The choice**: the arm that no other arm leads in any cell. If more than one, the one that builds least, in the
   order **D, B, Q** (D installs nothing and keeps the client; B keeps the page and adds a door; Q needs an app); among
   A and C, by the relay's fill and the owner's UI decision. If none, **not decided**: the table goes to the owner.
 * **Each loser re-checked once** for losing to its build: 12 pace rounds of the loser against the winner, interleaved,
-  with the one change its rows point to (Q: its signal, a polled `dumpsys connectivity` against rtnetlink; B: the other
+  with the one change its rows point to (Q: the mode *NM* §5.3 did not choose, move or re-dial; B: the other
   form of holding a request; D: the change whose rows lag). The verdict stands if it still loses.
 * **Where the hosts saturate**: the phone records per second the CPU time of the CLI and of Chrome's processes (`top -b
   -d 1`) and claims nothing from a second above 50 % of one core for the CLI or 80 % for any of Chrome's; the internet
