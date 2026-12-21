@@ -20,6 +20,7 @@ Decided by the brief: a blind review of `docs/paths-inventory.md` (PR 595, `clau
 
 ## Resume
 
+2026-12-21 20:25 UTC: client and deploy rows re-read; decided quotes traced (all found); waiting on the server sweep; next: server rows S1-S11, then findings.md
 2026-12-21 20:25 UTC: client sweep done (C12 'no user' wrong: 16 lab files set ?view=); next: trace each decided quote, X1, then merge agents' server/deploy sweeps; findings to docs/queue/PATHS-INVENTORY-REVIEW/findings.md
 2026-12-21 20:23 UTC: plan pushed; next: own sweep of client/server/deploy/common at aa8e4958e, then re-read each row of docs/paths-inventory.md (git show origin/claude/paths-inventory:docs/paths-inventory.md)
 2026-12-21 20:23 UTC: claimed. Next: the brief.
