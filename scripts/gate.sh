@@ -309,9 +309,10 @@ else
   skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
 fi
 
-step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector, the phone's network log and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
+run 1 python3 lab/devices/phone_net_test.py
 run 1 sh deploy/server_start_test.sh
 run 1 sh deploy/renew_test.sh
 run 1 sh deploy/deploy_test.sh
