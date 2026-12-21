@@ -17,6 +17,7 @@ Checked by: each finding names its line, the source or derivation, and the fix.
 
 ## Resume
 
+2026-12-21 14:34 UTC: claimed, plan pushed; file read (PR 582 at 4b5994f84). Next: sources (crates, pages), derivations, protocol; findings to docs/queue/NATIVE-MIGRATION-THEORY-REVIEW/findings.md
 2026-12-21 14:34 UTC: claimed. Next: the brief.
 
 ## Result
