@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 13:59 UTC
-heartbeat: 2026-12-21 13:59 UTC
+heartbeat: 2026-12-21 14:01 UTC
 by: ABgWxpYz
-outputs: (none yet)
+outputs: findings in docs/queue/MIGRATION-BY-PLATFORM-FIX-REVIEW.md (62188a457); PR 577 reviewed at 3210857e9, not merged
 
 ## Findings
 
@@ -58,3 +58,18 @@ Every new or changed quote re-fetched 2026-12-21 13:59-14:10 UTC and found verba
 2026-12-21 13:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of the fix on PR 577 (`claude/migration-by-platform` 3210857e9, `git diff 45fa9321e..` read whole: three files,
+nothing outside the findings changed), not merged. **No blocker; M1, m1, m2, n1, n2 all closed**; findings in §Findings.
+Every new or changed quote re-fetched 2026-12-21 and verbatim; every sha256 prefix matched (Chromium 160 and 159, QUICHE at
+160's DEPS, WebKit at `main` = `a633ccc4`, the version-history API at 14:00 UTC). Link check: one unresolved link, the same
+before the fix. New, small: m1 §6.4's "the next request opens a new QUIC connection" leaves out that Chromium races TCP with
+no head start for QUIC on a network where QUIC has not yet worked (`GetTimeDelayForWaitingJob` returns zero); n1-n3 wording
+(Cronet's line numbers at 159, pin WebKit to `a633ccc4`, "among others" on the version list). No fix row appended.
+Line doc not touched: it lives on PR 577's branch, which is not this session's.
+
+For the owner, in plain words: the corrections are right and match their sources. Android's app library has migration off
+unless the app turns it on; most Chrome users are on 159, with 160 just starting; Safari offers WebTransport from its 27
+releases. One detail to add: after a switch, Chrome's next request tries a fresh QUIC connection and a TCP one at once and
+uses whichever is ready first, so it may not be QUIC. None of this changes the conclusion: no browser keeps a WebTransport
+session across a network change.
