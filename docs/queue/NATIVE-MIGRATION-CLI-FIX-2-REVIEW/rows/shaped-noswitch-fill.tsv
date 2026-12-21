@@ -1,0 +1,31 @@
+t_us	event	frame	bytes	note
+1346	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+6001	fill	0	-	conn=0
+5947	handshake	-	-	conn=0 1rtt
+4486	answered	-	-	socket=0
+14726	first_byte	0	-	-
+689071	netlink	-	-	new_link
+747325	last_byte	0	262152	-
+747466	first_byte	1	-	-
+1297001	last_byte	1	262152	-
+1297268	first_byte	2	-	-
+1846661	last_byte	2	262152	-
+1846804	first_byte	3	-	-
+2399260	last_byte	3	262152	-
+2399427	first_byte	4	-	-
+2949333	last_byte	4	262152	-
+2955321	first_byte	5	-	-
+3501936	last_byte	5	262152	-
+3502058	first_byte	6	-	-
+4054603	last_byte	6	262152	-
+4054818	first_byte	7	-	-
+4604629	last_byte	7	262152	-
+4604761	first_byte	8	-	-
+5157449	last_byte	8	262152	-
+5157565	first_byte	9	-	-
+5710140	last_byte	9	262152	-
+5710246	first_byte	10	-	-
+6259876	last_byte	10	262152	-
+6259965	first_byte	11	-	-
+6811757	last_byte	11	262152	-
+6811856	end	-	-	done twice=0 udp_rx=3224737 conns=1

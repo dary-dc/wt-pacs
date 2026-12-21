@@ -1,0 +1,19 @@
+t_us	event	frame	bytes	note
+1514	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=0.0.0.0
+6702	fill	0	-	conn=0
+6634	handshake	-	-	conn=0 1rtt
+5061	answered	-	-	socket=0
+11127	first_byte	0	-	-
+15475	first_byte	1	-	-
+15530	last_byte	0	262152	-
+25861	send_error	-	-	socket=0 Network is unreachable (os error 101)
+25804	netlink	-	-	del_addr
+25842	netlink	-	-	del_route
+25844	netlink	-	-	del_route
+25844	netlink	-	-	del_route
+29774	netlink	-	-	new_link
+29774	change	-	-	os src=10.1.0.2->10.2.0.2
+29816	netlink	-	-	new_route
+30027566	closed	-	-	conn=0 timed out
+30027721	broken	1	90196	conn=0 connection lost
+120008127	end	-	-	timeout twice=0 udp_rx=367662 conns=1

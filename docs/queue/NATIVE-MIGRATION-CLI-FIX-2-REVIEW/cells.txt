@@ -1,0 +1,13 @@
+migrate-os-pace: done twice=0 udp_rx=17182678 conns=1
+migrate-os-fill: done twice=0 udp_rx=17181492 conns=1
+reconnect-os-pace: done twice=0 udp_rx=17182489 conns=2
+reconnect-os-fill: done twice=78654 udp_rx=17264034 conns=2
+reconnect-0rtt-os-pace: done twice=0 udp_rx=17182581 conns=2
+migrate-stall-pace: done twice=0 udp_rx=17181718 conns=1
+reconnect-stall-pace: done twice=0 udp_rx=17182513 conns=2
+migrate-stall-pace-937: done twice=0 udp_rx=3231785 conns=1
+none-os-pace: done twice=0 udp_rx=17182277 conns=1
+none-os-fill: timeout twice=0 udp_rx=367662 conns=1
+reconnect-os-pace-b-late-35: done twice=29838 udp_rx=17212451 conns=3
+every cell as expected
+exit=0
