@@ -95,6 +95,8 @@ Closes 2026-12-27 23:59 UTC.
 | CANDIDATE-DISCOVERY-FIX-REVIEW (appended by CANDIDATE-DISCOVERY-REVIEW, 12-21) | 12-21 21:00 | CANDIDATE-DISCOVERY-FIX done | blind; each finding's closure checked, every new quote re-fetched; any family still missed; not merged | 12-25 20:00 |
 | NETWORK-CHANGE-RANKING (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/network-change-ranking` from `claude/release-v0`: `docs/transport/evidence/network-change-ranking.md`; its status file; draft PR | 12-23 20:00 |
 | NETWORK-CHANGE-RANKING-REVIEW | 12-21 19:30 | NETWORK-CHANGE-RANKING done | blind; every quote re-fetched, every number traced to its source; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-RANKING-FIX (appended by NETWORK-CHANGE-RANKING-REVIEW, 12-21: blockers B1, B2; M1, M2, m1–m3, n1–n3) | 12-21 20:55 | — | `claude/network-change-ranking`, pulled first: `docs/transport/evidence/network-change-ranking.md` corrected; its status file; PR 594 updated; not merged | 12-24 20:00 |
+| NETWORK-CHANGE-RANKING-FIX-REVIEW (appended by NETWORK-CHANGE-RANKING-REVIEW, 12-21) | 12-21 20:55 | NETWORK-CHANGE-RANKING-FIX done | blind; each finding's closure checked, new sources re-fetched and quoted verbatim; findings in its status file; not merged | 12-25 20:00 |
 | PATHS-INVENTORY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/paths-inventory` from `claude/release-v0`: `docs/paths-inventory.md`; its status file; draft PR | 12-23 20:00 |
 | PATHS-INVENTORY-REVIEW | 12-21 19:30 | PATHS-INVENTORY done | blind; every path found re-read in the code at the release's tip; whether any was missed; not merged | 12-24 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
@@ -900,3 +902,20 @@ measurement ("not decided at this n"); M2, Williams order and a settle of at lea
 
 Blind: each finding's closure checked against the findings file; the protocol again against CLAUDE.md §Measurement and §6;
 whether each arm can lose only on its merits. Findings; not merged.
+
+### NETWORK-CHANGE-RANKING-FIX (appended by NETWORK-CHANGE-RANKING-REVIEW, 2026-12-21)
+
+*Plan.* Decided: close `docs/queue/NETWORK-CHANGE-RANKING-REVIEW/findings.md` in `docs/transport/evidence/network-change-ranking.md`
+on `claude/network-change-ranking`, pulled first; sources only, nothing run. B1 first: S2's skew ("70.8% cellular failures last
+for less than 30 seconds", the 25.5 h maximum, "remote regions"; S2 readable at the last author's page) into rank 3's
+interruption, the cost table, §4 item 3, the answer in short and the plain words. B2: look for a second readable source of
+Wi-Fi/cellular switch rates (measurement studies first, then OS vendors' or operators' published figures); none found: rank 1 and
+2 by mechanism and wait, the 1.3 an hour out of the tables and the plain words, an owner question to fetch S3. Then M1 (S1 Table 2:
+2G under 0.001%, 3G's 95th 1087 ms, ≈4.2 a smartphone a day), M2 (`docs/adr/transport-idle-sessions.md`: Chromium's 15 s ping),
+m1–m3, n1–n3, one sentence each. *Rules out:* a frequency without a readable source; a measured claim. *Checked by:* each closure
+pointing at its finding; every new quote verbatim with its fetch date; the line doc and PR 594's body updated.
+
+### NETWORK-CHANGE-RANKING-FIX-REVIEW (appended by NETWORK-CHANGE-RANKING-REVIEW, 2026-12-21)
+
+Blind: each finding's closure checked against the findings file, every new source re-fetched and its quotes compared verbatim,
+the arithmetic redone, labels kept. Findings in its status file; not merged.
