@@ -45,7 +45,7 @@ contract suite.
 | S2 | congestion controller: `--congestion` (`server/src/transport/tuning.rs`) | `bbr`; `cubic`; `cubic-restart`; `bbr-bound`; `cubic-classify` (feature `lab-classify`) | `cubic`: `lab/scripts/first_ask_cells.sh`, `controller_*.sh`; `cubic-restart`: `first_ask_cells.sh`, `blink_cells.sh`, `lab/loss-class`, `lab/av1/delivery/*`; `bbr-bound`: no user found; `cubic-classify`: `lab/cc-classify` | [`defaults.md`](defaults.md) (`bbr`, `adr/stream-shape.md` §Adopted); [`transport/design.md`](transport/design.md) open question T1 ("withdraw `bbr`, retire `bbr-bound`?") | `bbr-bound`: `loss_bound.rs` (261 lines); `cubic-restart`: `restart.rs` (341) | the loss mix on real links (T1), the owner | **open** (T1); `bbr-bound` alone has no user |
 | S3 | `--websocket` | off in the binary; **always on in the deploy** (`deploy/compose.yml`, `compose.host.yml`) | the deploy, `?client=ws`, `client/contract/run_wire.sh`, `lab/origin`, `lab/admission`, `lab/stream-shape`, `lab/cert-swap` | [`WIRE.md`](WIRE.md) §The WebSocket mapping; [`ARCHITECTURE.md`](ARCHITECTURE.md) §The TCP fallback | `websocket.rs` (240) and `ws-session.ts` | — | kept by function (the fallback where QUIC is blocked); a binary default unlike every deploy's is a candidate |
 | S4 | `--raw-quic` | off | the paused native client only (`client/native/src/transport.rs`, `client/paint/window.mjs`) | [`WIRE.md`](WIRE.md) §The raw QUIC mapping | `serve_raw` (~60 lines), `QuicSession::Raw` | C15 | **decided** with C15; "the native protocol off by default" (the owner, 2026-12-09) |
-| S5 | `--opening-ask` | `true`; `false` | nothing passes `false` (`lab/scripts/first_ask_cells.sh` passes the bare flag, the default) | `client/README.md` (one mention) | the flag and `parse_opening_ask` | nothing: one value | candidate |
+| S5 | `--opening-ask` | `true`; `false` | nothing passes `false` (`lab/scripts/first_ask_cells.sh` passes the bare flag, the default) | `client/README.md` (one mention) | the flag and its gate (`parse_opening_ask` is the opening ask itself and stays) | nothing: one value | candidate |
 | S6 | feature `lab-levers`: `--hold-sessions`, `--reply-repeated-initial`, `--fill-resumes-after-asks`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`, `--advise-tile-names`, `--force-pool-reads` | all off (segmentation offload on) | no user found for `--hold-sessions` (only `lab/disk-access-bench/arms/*.patch`), `--reply-repeated-initial` (also needs `scripts/patch_crate.sh`'s patched quinn-proto), `--fill-resumes-after-asks`; the others have lab scripts (`recycle_cells.sh`, `lossy_link_levers.sh`, `lab/ranked-deep-cause`, `tile_advice_ab.py`, …) | `server/README.md`; [`transport/transport-conclusions.md`](transport/transport-conclusions.md) §3; [`client/evidence/ask-during-a-fill.md`](client/evidence/ask-during-a-fill.md); [`adr/disk-access.md`](adr/disk-access.md) §9 | per flag, its branch; the three unused, a few dozen lines and their tests; some of it compiles into the product build (below) | whether a closed measurement will be re-run | candidate (the three unused); the rest lab arms, their flags off the product build but not all their code: `Link::Quic`'s `stall_left`, `cwnd_ahead` (`link.rs:23-26`), `TransportTuning`'s `reply_repeated_initial`, `segmentation_offload` (`tuning.rs:80-86`, `#[arg(skip)]`, also set directly by tests) and `Sessions`' lever fields carry no `cfg` |
 | S7 | feature `lab-frame-cache` and `LAB_FRAME_CACHE_BYTES/ADMIT/MUTATE` | off | `lab/disk-access-bench/frame_cache_ab.py`, the dev image; `MUTATE=stale`: no user found | [`adr/disk-access.md`](adr/disk-access.md) §13 | `lab_frame_cache.rs` (59) and a second `read` | — | lab arm; its flag and module off the product build |
 | S8 | feature `telemetry` | off | the dev image, `scripts/gate.sh`, `lab/scripts/deep_queue_cells.sh`, `telemetry_e2e_baseline.sh` | [`adr/telemetry-server-pipeline.md`](adr/telemetry-server-pipeline.md) | `RecordedPipeline` and ~70 `cfg` sites with S6, S7 | — | lab; behind its feature |
@@ -116,34 +116,163 @@ cost every cross-origin subresource a CORP header or a CORS fetch, which the pag
 fine enough for the telemetry the owner compares by. Either way the guard's message is wrong today; correcting it changes no
 behaviour.
 
-## Proposed for settling first
+## Proposals
 
-Each is cheap, has evidence on file, and none is a trade-off the owner has open; the order is by what it simplifies.
+*One per row, 2026-12-21, each claim re-read in the code at `claude/release-v0` `aa8e4958e`. Nothing here is built; the owner
+settles each. Per row: the proposal and why; the strongest argument against; what is lost; what it deletes; how cheap it is
+to undo; what would change it. "Deletes" counts are estimates from `wc -l` and a reading, not a built diff. Every remove is
+undone by a revert while the code around it stands still, and costs a re-port once it moves.*
 
-1. **X1, the guard's reason.** The product no longer uses a `SharedArrayBuffer`; the guard and `client/README.md`'s paragraph
-   "The page must be cross-origin isolated" state a reason the code dropped.
-   *Evidence:* this page's reading of `view.js`, `viewer.js`, `clock.js`, `frame-buffer.js` and the decoder builds; the
-   spec's 100 µs. *Decides:* C9 first; then whether the 5 µs timer alone justifies the headers.
-2. **C8, the four unused clock sources.** No product or lab caller; the evidence page gave no verdict and the design calls
-   them a lab's only. *Decides:* whether the clock protocol's GPU run is still owed (the evidence page names it as what
-   decides). Deletes ~40 product lines, their tests and `View.tick`.
-3. **S6 and S2, server levers with no user**: `--hold-sessions`, `--reply-repeated-initial` (with its patched crate),
-   `--fill-resumes-after-asks`, `bbr-bound` (261 lines), `LAB_FRAME_CACHE_MUTATE=stale`. *Evidence:* the searches above;
-   each lever's page holds its closed measurement. *Decides:* whether any measurement will re-run them.
-4. **One-value switches**: S5 `--opening-ask`, C12 `?view=`, C14's per-frame wire buffers, D6 `VIEWS`. *Evidence:* no
-   caller sets another value. *Decides:* nothing beyond whether old links or scripts must still be refused by name.
-5. **Unused build paths**: D1 `Containerfile.prebuilt`, D2 `build-arm64.sh`, D10 the SELinux module. *Evidence:* no CI or
-   deploy runs them. *Decides:* the owner's use of a pinned-core or emulated build.
-6. **C10's two keys**, `startOnNeed` and `readMin`, already removed on `claude/delete-lab-hooks` with its evidence; settling
-   takes those two deletions and leaves that branch's `recycleAtBytes` deletion out (the owner kept it, 2026-12-09).
+**Decided, keep** (the owner's word, the fact it rested on unchanged at the tip): C1, D7 (two product clients: `wasm/` and
+`ws-session.ts` are both still built and served); C4 (dav1d's build tools); C6 (three deliveries switchable); C7 (the two
+aliases); C10's `recycleAtBytes`; C15 and S4 (native paused, `--raw-quic` off); D5 (images by build flags); D8's
+`VISIT_REPORTS`.
 
-**Not proposed** (the owner's word keeps them, or a trade-off is open): C1, C4, C6, C7, C15/S4, D5, `recycleAtBytes` (decided);
-C9 and S2's `bbr`/`cubic-restart` (open).
+**Kept by function** (one path cannot do the other's job): C3, C5, C11, S1, S3, S8, S10, S11, S12, S13, D4, D9, M1.
+Against, for S3 alone: a binary default (`--websocket` off) unlike every deploy's. Kept so, because a server run by hand or by
+the lab opens no TCP listener it was not asked for; the deploy asks.
+
+**C2, the race: keep.** It was built for a network that swallows UDP, where a QUIC dial waits out Chromium's four-second
+handshake timeout before the `ws` client could start (`race-session.ts`'s header; `ARCHITECTURE.md` §Race it). That need is
+not gone: the product's fallback is a link (`?client=ws`) or a deploy's choice, never automatic. *Against:* it ships in no
+bundle and no `lab/` script loads it, so the contract suite tests code no user runs. *Lost by removing:* the one automatic
+fallback the repository has. *Deletes if removed:* `race-session.ts` and its adapter in `client/contract/adapters.ts`.
+*Undo:* a revert. *Would change it:* the network-change line's design of a client that migrates or redials: if it takes
+another way to leave a blocked path, remove; if it races, this is where it starts.
+
+**C8, the four unused clock sources: remove.** They were the arms of the clock protocol
+(`client/evidence/frame-clock-in-a-worker.md`, pre-registered; run in Chromium on 2026-11-03 with no verdict). The product
+took `timeout` (`view.js:162`), and `client/design.md` calls the others a lab's only; no queue row on file owes the GPU
+host's run. *Against:* `timeout` won by default, not by a verdict, so a GPU run could still prefer `raf` or `wait`. *Lost:*
+the protocol's arms ready to run. *Deletes:* `raf`, `channel`, `wait`, `posted` (~40 of `clock.js`'s 85 lines), their tests,
+`View.tick` and the view worker's `tick` message (`view-worker.js:118`). *Undo:* a revert of one module. *Would change it:*
+the owner queuing the GPU run: then **measure first**, that protocol, its rule, a GPU host with a display.
+
+**C9, frame memory: measure first** (the owner's trade-off stays open). Transferred frames cost 4–6 % on one fill and tie on
+another (`transferred-buffer-per-frame.md`); shared frames' memory saving is read only from the lab. *Measurement:* peak
+memory and fill time, interleaved `pixels: "shared"` against the default, on a phone; its rule pre-registered by a session
+that builds nothing (`CLAUDE.md` §Measurement); the machine: an Android phone in Chromium, cross-origin isolated (X1).
+*Against:* the owner can settle it now on the numbers on file. *Lost if shared is removed:* the lab's memory arm and one
+reason for X1's isolation. *Deletes then:* `frame-buffer.js`'s shared branch, the decoder's shared path, the lab's refusal,
+24 lab files' arm. *Undo:* a revert. *Would change it:* a phone where the transferred copy shows in the paint, or none.
+
+**C10, `startOnNeed` and `readMin`: remove**, as `claude/delete-lab-hooks` already does with its evidence
+(`lab-hooks.md` there). *Against:* 5 and 3 lab files set them (counts from the first reading); they lose those arms. *Lost:*
+those closed measurements' re-runs. *Deletes:* that branch's two deletions, not its `recycleAtBytes` one. *Undo:* a revert.
+*Would change it:* that branch's review finding a key still read by an open measurement.
+The other `LAB_KEYS` (`decode: false`, `survival`, `decoderWorker`, `pixels`): **keep**, each has lab users and an open
+question, `pixels` is C9.
+
+**C12, `?view=`: keep the refusal.** It makes a stale `?view=page` link fail by name instead of opening the one view
+silently, and three `lab/` scripts still send `page` (`proposals/r5_cells.mjs`, `link_cells.mjs`,
+`viewer/navigation-memory.mjs`). *Against:* a refusal for a value no product link writes. *Lost by removing:* a loud failure
+for those scripts. *Deletes if removed:* 1 line. *Undo:* trivial. *Would change it:* those three scripts corrected or
+retired, after which the line guards nothing.
+
+**C13, the dialling link: keep.** Both are product paths: the list page writes dialling links where it knows the port, and
+the transport file serves every other link and still checks the dialled port. The dial-first measured 0.97 round trips
+fewer to frame 0's last byte (`open-dial-first.md` §Verdict). *Against:* two ways to open a series. *Lost by removing either:*
+the round trip, or every link that does not carry a port. *Would change it:* a link format that always carries the port.
+
+**C14, the per-frame wire buffer: merge into one.** The session's own default becomes the ring (`session.js:68` falls back to
+`wireBuffers ?? 0`, a buffer a frame), so the downloader's sizing stays and the `0` branch goes. *Against:* the session is
+also what the client's API would hand an embedder, and `0` is the simplest default for a caller that never sizes a ring.
+*Lost:* the contract's per-frame case (`ring.ts`). *Deletes:* the per-frame branch of `WireBuffers` and that case. *Undo:* a
+revert. *Would change it:* the client API's design naming a caller that wants no ring.
+
+**C16, `?overlay=1` and `?strip=1`: keep.** Diagnostics for reading a phone's run by eye; the strip's module loads only when
+asked. *Against:* C11's door exists for exactly this, and would keep them off the product host. *Lost by moving them behind it:*
+the overlay and strip on a deployed host. *Would change it:* the owner not using them on a deployed host: then
+**move to `lab/`** behind C11's door.
+
+**S2, the controllers: measure first** (T1 open). T1's own protocol: the loss mix on real links, read from the server's
+round-trip samples; the machine: a host, a phone, a real link (`transport/design.md` T1). `bbr-bound` has no user and is
+in T1's question ("retire `bbr-bound`?"). *Against:* `bbr-bound` alone could go now (261 lines, `loss_bound.rs`) without
+waiting. *Lost by removing `cubic-restart`:* the controller that was faster on the phone's Wi-Fi in 9 of 10 pairs.
+*Undo:* a revert per controller. *Would change it:* T1's reading.
+
+**S5, `--opening-ask`: remove the flag**, the opening ask always on. It was the off arm of the 2026-10-02 measurement that
+put it on (`transport/design.md` §Decided); nothing passes `false`. *Against:* the server's test fixtures set
+`opening_ask: false` (`server.rs:602,804`), so every fixture's behaviour moves, and `first_ask_cells.sh` passes the bare flag
+and must drop it. *Lost:* a one-flag A/B. *Deletes:* the flag, `ServeConfig`'s and `Sessions`' field, the gates at
+`server.rs:358` and `websocket.rs:171`, a test; `parse_opening_ask` stays (it is the opening ask; the first reading listed it
+as deleted). *Undo:* a revert. *Would change it:* a measurement owed that compares the opening ask off.
+
+**S6, the three unused levers: remove** `--hold-sessions`, `--reply-repeated-initial` (with `scripts/patch_crate.sh`'s
+patch of quinn-proto for it) and `--fill-resumes-after-asks`. Each was a lab arm whose measurement closed
+(`transport-conclusions.md` §3, `ask-during-a-fill.md`, `adr/disk-access.md` §9). *Against:* re-running any of them needs a
+re-port, and two `lab/disk-access-bench/arms/*.patch` name `--hold-sessions` (whether they still apply was not tried).
+*Lost:* three closed measurements' cheap re-run. *Deletes:* each flag's branch and fields, some of them in the product build
+(m3), the patched-crate arm. *Undo:* a revert while the transport stands still. *Would change it:* a queued re-run.
+The other levers: **keep**, each has lab scripts; their product-build fields (S6's row) **merge into one**
+`cfg(feature = "lab-levers")` where the type allows, a separate change.
+
+**S7, the frame cache's levers: keep**, `LAB_FRAME_CACHE_MUTATE=stale` with them: it is the A/B's own mutant (`CLAUDE.md`
+§Measurement, mutate every new test), run by hand, so no script names it.
+
+**S9, `cert-compression`: keep.** Feature wiring only, no `cfg` in `src/`; one gate step keeps it building, and
+`lab/scripts/cert_chain_cells.sh` measures it. *Against:* a feature no deploy turns on. *Would change it:* that measurement
+on a supplied certificate chain: then turn it on in the deploy, or remove it.
+
+**D1, `Containerfile.prebuilt`: remove.** It was for compiling on chosen cores, which `docker build` cannot do; the deploy
+now pulls CI's images (`image.yml`), so a deploy needs no local build. *Against:* a workstation build outside this repository
+may use it (the page's limits). *Deletes:* the file (15 lines), its `deploy/README.md` section, `server_start_test.sh`'s
+stage check, its line in `check_lab_absent.sh`. *Undo:* a revert. *Would change it:* the owner naming that use.
+
+**D2, `deploy/build-arm64.sh`: remove.** It cross-built arm64 under emulation; CI builds arm64 on native runners ("one runner
+per platform, not emulation", `image.yml`). Nothing runs it. *Against:* a build without CI. *Deletes:* 41 lines. *Undo:* a
+revert. *Would change it:* CI's arm64 runners going away.
+
+**D3, published or host network: keep.** Production runs host mode, the gate's deploy job and nginx's WebSocket tunnel run
+published. *Would change it:* the gate running host mode and the tunnel working there; then merge.
+
+**D6, `VIEWS`: merge into one** (remove the variable). It carried several view candidates in one web image; one view is
+decided (`client/design.md` §Decided) and the other candidate was removed on 2026-12-15. *Against:* a build passing
+`VIEWS=…` is then ignored instead of refused. *Deletes:* the `ARG` (`Containerfile:89`), the loop and refusal in
+`web-files.sh`, a test case. *Undo:* a revert. *Would change it:* a second view candidate.
+
+**D10, the SELinux module: move to `lab/`.** Its one user is `lab/scripts/workstation_run.sh`; it ships nowhere and
+`deploy/README.md` calls it untried. *Against:* it is a deploy artefact a hardened host would want. *Lost:* nothing.
+*Undo:* a move back. *Would change it:* a deploy on an SELinux host trying it.
+
+**D11, `check_equivalence.sh --cert`: keep.** It checks that a supplied PEM carries its chain, which production's supplied
+certificate needs; an operator runs it by hand. *Against:* no caller. *Would change it:* the host setup running it, which
+would make it a caller.
+
+**D12, the `-stats` tag: remove.** A second name for `-dev`, kept for a host whose `deploy.sh` predates `-dev`;
+`lab/host/deploy.sh` pulls `-dev`. *Against:* an old `deploy.sh` still in use would pull nothing. *Deletes:* one line of
+`image.yml`. *Undo:* that line. *Would change it:* the owner knowing such a host.
+
+**D13, `WS_URL`'s two defaults: keep.** Compose's `wss://127.0.0.1/` serves the deploy; the start script's empty value means
+no `ws_url` in a run outside compose. *Would change it:* the start script run only under compose.
+
+**X1, cross-origin isolation: keep, and restate its reason.** The product no longer needs it (the `timeout` clock,
+transferred frames, single-thread decoders); the lab's arms, the memory measure and the 5 µs timer do. *Against:* every
+deployed page carries headers for the lab's sake. *Lost by dropping it:* C9's measurement on a deployed host, the `wait`
+clock, stamps finer than 100 µs (*theory*). *Deletes if dropped:* the guard (3 lines) and its test. *Would change it:* C9
+settled for transferred frames and C8's sources removed: then isolation's only use is the timer.
+
+## Groups, simplest and surest first
+
+Each builds and reviews alone; none touches another's files.
+
+1. **Text only**, no behaviour: X1's guard message, `client/README.md`'s "The page must be cross-origin isolated", the nginx
+   comment; the stale lab scripts (C12's three, the two `cubic` readings). *Owner:* nothing.
+2. **Build leftovers**: D2, D12, D1, D10 to `lab/`. *Owner:* whether any workstation or host still uses D1 or an old
+   `deploy.sh` (D12).
+3. **One value in the product**: S5, C14, D6. *Owner:* for C14, whether the client API's design keeps a session without a
+   ring.
+4. **Server levers no one runs**: S6's three. *Owner:* that no re-run is wanted.
+5. **C10's two keys**, from `claude/delete-lab-hooks` without its `recycleAtBytes` deletion. *Owner:* that branch's review
+   first.
+6. **C8's sources.** *Owner:* that the GPU run of the clock protocol is not wanted.
+7. **Measure first**: C9 (a phone), S2 (T1: a host, a phone, a real link); X1 follows C9; C2 follows the network-change
+   design. *Owner:* the order and the machines.
 
 ## Found on the way
 
-The first, second, fourth and last bullets are the four stale lines this page named; each was corrected on 2026-12-21 in the
-same change as the proposals. The lab scripts' stale readings are left to their owners.
+The first, second, third and last bullets are the four stale lines this page named; each was corrected on 2026-12-21 (`client/README.md`,
+`transport/design.md` §Decided, `client/design.md`, `CLIENTS.md`). The lab scripts' stale readings are left to their owners.
 
 * `client/README.md` §*A frame can be transferred instead of shared* says `pixels: "transfer"` is "a lab setting, off by
   default": inverted since 2026-12-03 (the setting is `pixels: "shared"`, and transfer is the default).
