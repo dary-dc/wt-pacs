@@ -1,5 +1,5 @@
 //! The local side of a path: which address the OS routes to the server from, and a socket that reports its first
-//! datagram in and its first failed send.
+//! datagram in and each failed send.
 
 use std::io::{self, IoSliceMut};
 use std::net::{IpAddr, SocketAddr, UdpSocket};
@@ -36,8 +36,7 @@ pub fn bind(source: IpAddr, tag: u32, events: UnboundedSender<SocketEvent>) -> i
     let state = UdpSocketState::new((&sender).into())?;
     let runtime = quinn::default_runtime().ok_or_else(|| io::Error::other("no async runtime"))?;
     let inner = runtime.wrap_udp_socket(socket)?;
-    let (heard, failed) = (AtomicBool::new(false), AtomicBool::new(false));
-    Ok(Arc::new(Watched { inner, sender, state, tag, events, heard, failed }))
+    Ok(Arc::new(Watched { inner, sender, state, tag, events, heard: AtomicBool::new(false) }))
 }
 
 /// quinn's own socket logs and drops every send error but `WouldBlock` (quinn-udp 0.5.16 `UdpSocketState::send`), so
@@ -50,7 +49,6 @@ struct Watched {
     tag: u32,
     events: UnboundedSender<SocketEvent>,
     heard: AtomicBool,
-    failed: AtomicBool,
 }
 
 impl AsyncUdpSocket for Watched {
@@ -63,9 +61,7 @@ impl AsyncUdpSocket for Watched {
             Err(err) if err.kind() == io::ErrorKind::WouldBlock => self.inner.try_send(transmit),
             Err(err) if err.raw_os_error() == Some(libc::EMSGSIZE) => Ok(()),
             Err(err) => {
-                if !self.failed.swap(true, Ordering::Relaxed) {
-                    let _ = self.events.send(SocketEvent::SendFailed { socket: self.tag, at: Instant::now(), err });
-                }
+                let _ = self.events.send(SocketEvent::SendFailed { socket: self.tag, at: Instant::now(), err });
                 Ok(())
             }
             Ok(()) => Ok(()),
@@ -101,10 +97,10 @@ impl AsyncUdpSocket for Watched {
 mod tests {
     use super::*;
 
-    /// A send the kernel refuses (a loopback source toward a documentation address) reaches the run as one event,
-    /// the first only, and quinn is told it went, as its own socket would tell it.
+    /// Each send the kernel refuses (a loopback source toward a documentation address) reaches the run as an
+    /// event, and quinn is told it went, as its own socket would tell it.
     #[tokio::test]
-    async fn a_refused_send_is_reported_once() {
+    async fn each_refused_send_is_reported() {
         let (events, mut seen) = tokio::sync::mpsc::unbounded_channel();
         let socket = bind([127, 0, 0, 1].into(), 7, events).unwrap();
         let transmit = Transmit {
@@ -116,7 +112,9 @@ mod tests {
         };
         assert!(socket.try_send(&transmit).is_ok());
         assert!(socket.try_send(&transmit).is_ok());
-        assert!(matches!(seen.try_recv(), Ok(SocketEvent::SendFailed { socket: 7, .. })));
+        for _ in 0..2 {
+            assert!(matches!(seen.try_recv(), Ok(SocketEvent::SendFailed { socket: 7, .. })));
+        }
         assert!(seen.try_recv().is_err());
     }
 }
