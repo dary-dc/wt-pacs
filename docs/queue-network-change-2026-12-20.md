@@ -101,6 +101,8 @@ Closes 2026-12-27 23:59 UTC.
 | NETWORK-CHANGE-RANKING-FIX-REVIEW (appended by NETWORK-CHANGE-RANKING-REVIEW, 12-21) | 12-21 20:55 | NETWORK-CHANGE-RANKING-FIX done | blind; each finding's closure checked, new sources re-fetched and quoted verbatim; findings in its status file; not merged | 12-25 20:00 |
 | PATHS-INVENTORY (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/paths-inventory` from `claude/release-v0`: `docs/paths-inventory.md`; its status file; draft PR | 12-23 20:00 |
 | PATHS-INVENTORY-REVIEW | 12-21 19:30 | PATHS-INVENTORY done | blind; every path found re-read in the code at the release's tip; whether any was missed; not merged | 12-24 20:00 |
+| LOCAL-LINK-PROBE (added 12-21 19:50, the owner: practice after theory) | 12-21 19:50 | LOCAL-LINK-COST-REVIEW done, APP-SHELL-PROBE-FIX-2-REVIEW done | `claude/app-shell-probe` (the probe app), pulled first: its checks extended to what LOCAL-LINK-COST predicts; its status file; the same draft PR | 12-25 20:00 |
+| LOCAL-LINK-PROBE-REVIEW | 12-21 19:50 | LOCAL-LINK-PROBE done | blind; code read whole, the build redone, each check against LOCAL-LINK-COST's prediction and refutation; not merged | 12-26 20:00 |
 | MIGRATING-CLIENT-DESIGN | 12-21 13:00 | MIGRATION-MECHANICS-REVIEW done, MIGRATION-IN-FLIGHT-FIX-REVIEW done, NATIVE-MIGRATION-THEORY-FIX-REVIEW done, APP-SHELL-PROBE-THEORY-FIX-2-REVIEW done, MIGRATION-BY-PLATFORM-FIX-REVIEW done | `claude/migrating-client-design` from `claude/release-v0`: `docs/native/design.md` (Open and Decided as CLAUDE.md gives them) and `docs/native/evidence/migrating-client.md`; its status file; draft PR | 12-26 12:00 |
 | MIGRATING-CLIENT-DESIGN-REVIEW | 12-21 13:00 | MIGRATING-CLIENT-DESIGN done | blind, an advocate for each candidate the design weighs; findings in its status file; not merged | 12-27 12:00 |
 | MIGRATING-CLIENT-DESIGN-FIX (appended by MIGRATING-CLIENT-DESIGN-REVIEW, 12-21: blockers B1, B2; M1, m1, m2, n1, n2) | 12-21 17:30 | MIGRATING-CLIENT-DESIGN-REVIEW done | `claude/migrating-client-design` (PR 587), pulled first: the findings closed in `docs/native/evidence/migrating-client.md` and `docs/native/design.md`; its status file; documents only, not merged | 12-25 12:00 |
@@ -837,6 +839,21 @@ list proposed for settling first with the evidence that decides each. *Rules out
 
 Blind: every place listed re-read in the code at the release's tip; a search for places missed; each "decided" traced to its source.
 Findings; not merged.
+
+### LOCAL-LINK-PROBE (added 2026-12-21, the owner: practice after theory)
+
+*Plan.* Decided: LOCAL-LINK-COST predicts each local link's copies, rate and time per frame and names the measurement that would
+refute it. Extend the probe app's checks (`lab/devices/app-shell-probe/`, its W checks) so one run on the phone measures exactly those
+predictions for every link Android offers: a loopback WebSocket, the app's own scheme, the message channel (ArrayBuffer and, where the
+WebView has it, the SharedArrayBuffer message), at 262 144 B frames and a 34 MB fill, with the CPU time on both sides where readable;
+interleaved, rounds and the verdict rule fixed in the status file before any run (CLAUDE.md §Measurement). The run is the phone
+session's. *Checked by:* the build reproduced; the checks dry-run in desktop Chromium where they can be; tests mutated. *Rules out:*
+iOS (no device); a timed claim from the dry run.
+
+### LOCAL-LINK-PROBE-REVIEW (added 2026-12-21)
+
+Blind: the app's code read whole, the build redone, each check against LOCAL-LINK-COST's prediction and refutation. Findings; not
+merged.
 
 ### MIGRATING-CLIENT-DESIGN (added 2026-12-21)
 
