@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 21:07 UTC
-heartbeat: 2026-12-21 21:08 UTC
+heartbeat: 2026-12-21 21:09 UTC
 by: bAm7YKoQ
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Rules out: trusting the fix's own fetch hashes or claims. Checked by: a findings
 
 ## Resume
 
+2026-12-21 21:09 UTC: 21:35 findings pushed (docs/queue/NETWORK-CHANGE-RANKING-FIX-REVIEW/findings.md): all closed, no blocker, m1-m3 n1-n3. Next: line doc on claude/network-change-ranking, done
 2026-12-21 21:08 UTC: 21:20 S1 (c1c43e964068) and S2 (459c9023550d) re-fetched, every quote verbatim; arithmetic redone. Next: S3/ICNP open-copy search, ADR quotes, residue grep, findings file in docs/queue/NETWORK-CHANGE-RANKING-FIX-REVIEW/
 2026-12-21 21:07 UTC: claimed. Next: the brief.
 
