@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (§In flight, the migrating client), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (§In flight and §Owed runs, the migrating client), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -54,7 +54,9 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
 * **For the migrating client** ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §4): the
   switch client emulated then on the phone (PR 585), the Android WebView probe (PR 584), the split of the browser's wait
   (PR 583), the phone's cells with stock HTTP/3 for B on Android (the fetch arm, PR 586); then a head-to-head on one
-  phone, A or C against B on Android (a request held open) against D, not yet pre-registered.
+  phone, A or C against B on Android (a request held open) against D at its best, pre-registered 2026-12-21
+  ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §5): it waits for B's held request
+  at the pace (the fetch arm) and D's three changes, built and reviewed, and for the runs above.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote

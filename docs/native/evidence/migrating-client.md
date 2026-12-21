@@ -5,7 +5,8 @@ The question: the best viable client that keeps its connection across a network 
 apart), keeping as much of the current browser client as the evidence allows; a design to build, not a recommendation.
 The method is [`CLAUDE.md`](../../../CLAUDE.md) §Measurement's rule for choosing between candidates: survey, eliminate
 only on a sourced hard constraint, a best-effort design per survivor, then the runs. This file does the first three and
-names the runs; the choice stays open until they land ([`../design.md`](../design.md) §Open).*
+names the runs; the choice stays open until they land ([`../design.md`](../design.md) §Open). §5, the head-to-head's
+protocol, is pre-registered by a later session that wrote none of §1–§4 nor any of their evidence.*
 
 **Labels** as the files it reads use them: **source** (a standard, a vendor page or pinned code, quoted in the file
 cited), **measured** (a row timed it), **derived** (arithmetic or a written-out step on those), **theory** (follows, not
@@ -253,7 +254,122 @@ default; desktop's OS signals (not read).
 | **the split of the browser's wait** | *NC* §6 items 1–4 | `observe.js`, `phone_net.py` on `claude/network-change-split-tools` `496f5881c`, PR 583 | `S`, `D_wt` and the dial apart; whether dialling on `change` pays; the viewer's transport-file cost; make-before-break in the browser; a fill across Wi-Fi lost | D at its best, the comparator's line |
 | **the relay's fill against the page's own WebSocket** | *AS* §8 step 2 (interleaved; the relay loses if slower beyond the noise); the noise and the rounds not yet fixed | not built | whether A's loopback hop costs the fill anything | A against C |
 | **the phone's cells, stock HTTP/3 beside WebTransport** | *H3* §The rule for the phone's cells with S (the migration cell at the reading pace; survival H1–H3, a fill in flight at each switch; nginx beside WebTransport, interleaved in blocks) | the fetch arm `lab/session-survival/index.html?arm=fetch` against stock nginx, on `claude/h3-phone-cell` `71907b7cd`, PR 586 (built; its review's two blockers being fixed) | whether Chromium moves a page's `fetch` with a request open at the switch (H1–H3: a fill is a request held open, so it tests §2 B's check, *theory*), its wait against WebTransport's; the unheld lot at the reading pace (the migration cell) | B on Android against D |
-| **the head-to-head on one phone** | **not written**: a session that builds nothing pre-registers it after the runs above, A (or C) against **B on Android with a request held open** against D on the same phone, the switches and states of *NM* §5.3, interleaved | B's arm: the fetch arm above with a held request (a ranged GET read at the pace, or a holding door), not built | the choice | all |
+| **the head-to-head on one phone** | §5, pre-registered 2026-12-21: A (or C) against **B on Android with a request held open** against D at its best on the same phone, the switches and states of *NM* §5.3, interleaved | §5.2: the switch client for A and C's part; the fetch arm with a held request for B and D's three changes, not built | the choice, on Android | all |
+
+## 5. The head-to-head, pre-registered
+
+*Pre-registered 2026-12-21 by a session that builds nothing and wrote none of §1–§4, the design or the evidence they read;
+from the design as reviewed (PR 587 at `393c9ba32`). Nothing here is run or built. The builds it waits for are made by
+other sessions, and the run by a session that wrote neither them nor this section. Every cell is reported against its
+prediction, misses included.* Android only: the lab has no Apple device (§3 item 4), so the choice on iOS stays open.
+
+### 5.1 Preconditions
+
+The head-to-head runs after the runs of §4 that fix how each arm runs at its best, and reads their verdicts; it does not
+redo them:
+
+* *NM* §5.3's phone run, for the QUIC part's mode: re-dial (D1) or move (E-os) on Wi-Fi lost, make-before-break or a move
+  on Wi-Fi appears, by its rules. Its interventions I5, I6 and I8 hold here as written; if I6 fails (no send on mobile
+  while Wi-Fi is the default), the QUIC part runs with `S_b = S` and the verdict says so.
+* *NM* I2, for the server's bind: the product server runs with the bind that keeps the window across a port-only move.
+* *H3*'s phone cells, for B: nginx's settings that let a moved connection reach its worker (`worker_processes 1`, *H3*
+  §The rule for the phone's cells).
+* *NC* §6 items 1–3 (the split of the browser's wait), for D's three changes: each that its item refutes is left out of D
+  and the verdict names it.
+
+### 5.2 The arms, what each run can field, and what each waits for
+
+| arm | stands for | the tool | fieldable 2026-12-21 | waits for |
+| --- | --- | --- | --- | --- |
+| **Q**, the QUIC part | A and C alike: their network part is the same (§2 A, §2 C) | `lab/switch-client` under `adb shell`, bound by `android_setsocknetwork`, in the mode *NM* §5.3 chose; the product server with `--raw-quic` | yes (PR 585), its signal rtnetlink, not an app's callback (*NM* §3) | nothing; A's whole build (the app, the loopback link) and C's (a UI shape) are not needed to time the network part |
+| **B**, the page's HTTP/3 `fetch`, a request held open | B on Android at its best (§2 B) | the fetch arm, `lab/session-survival/index.html?arm=fetch`, Chrome on the phone without flags, against stock nginx | its fill state only: a fill is one ranged GET, a request open throughout (PR 586) | its pace state: a held request, the rest of the series as one ranged GET read at the reading pace (the stock-server form of §2 B; a holding door is product server code) |
+| **D**, the browser at its best | D with *NC*'s three changes and the liveness check (§2 D) | the lab page's WebTransport arm with the changes | no: none of the four is built | a build of each change *NC* §6 does not refute, and `P_h`, `T_h` set by the split's rows |
+| **D-today**, the browser as it is | the anchor to the 2026-12-10 rows (*NC* §5) | the same page, `variant=built` | yes | nothing |
+
+A run with an arm short of its best is a dry run: it checks §5.3 and the rows, and gives no verdict on that arm. A or C
+as a whole are never timed here: A against C is the relay's fill (§4, *AS* §8 step 2) and the owner's UI decision.
+
+### 5.3 The interventions, before any timed round
+
+Each checks a difference theory makes firm; each must pass, or its consequence be applied, before a timed round counts.
+
+| | intervention | predicted | if not |
+| --- | --- | --- | --- |
+| H1 | B at the pace, at each switch: the held response's bytes still to come, from the page's rows | above 0 at every switch: Chromium's receive window holds the body (*theory*; not read, §2 B) | B at the pace is B without a held request: no verdict on B's pace cells until a holding door is built |
+| H2 | B: nginx's log at each switch with a request held | "quic migrated to path" at every switch (*theory*: one open stream is all Chromium's check reads, *CM* §6.2) | **a result, not a halt**: another check stops a page's `fetch` from moving; B runs as it is and the rows say so |
+| H3 | B: every GET before a round's first switch reports `h3` (*H3*'s rule) | yes, after three warm GETs | the round is void and run again once |
+| H4 | no switch: each arm's per-frame wait over the 8 warm frames, the same frames, interleaved | the arms within 0.05 s of each other's median (*theory*: small frames on one path; the servers differ in their stacks) | the switch waits are compared net of each arm's warm median, and the difference is reported as the stacks', not the switch's |
+| H5 | the harness's switch stamp and each arm's rows on one clock: a marker stamped by the harness and by the arm | within 20 ms | *switch to the first frame on the new network* is reported for Q only; the longest wait (within one arm's rows) stands |
+| H6 | both servers on the internet host reachable over UDP from the phone on Wi-Fi and on the carrier, on their own ports | yes | the servers alternate in blocks of four rounds (W S S W, as *H3*'s rule), and the verdict says the interleaving is by block |
+
+### 5.4 Switches, states, interleaving, rounds
+
+* **Fixtures**: the S23 of 2026-12-10 over USB `adb`, its carrier at one place, Chrome without flags, the one internet host
+  (the product server with `--raw-quic` on the bind of §5.1; nginx as *H3*'s phone cells), `usb_cine`'s 64 frames on both
+  servers (the series every arm's tool serves; lossy-sourced, so its sizes are a function check only).
+* **Switches**: Wi-Fi lost (`svc wifi disable` at 8 s) and Wi-Fi appears (`svc wifi enable` at 20 s), the 2026-12-10
+  schedule, so D-today's rows meet *NC* §5's.
+* **States**: *pace*, an ask every 937 ms, both switches; *fill*, Wi-Fi lost only, the series asked as one fill, the switch
+  sent at the arm's warm-up median time to the series' middle frame's first byte on Wi-Fi. A fill round counts only when
+  its rows show a frame begun before the switch and ended after it; one that does not is reported and run again once.
+* **The setting**: `mobile_data_always_on` 1 or 0, as *NM* §5.3 (the settle and the cellular network's presence logged
+  per round, rounds grouped by presence). Q at its best is mobile up (an app holds its own cellular request; the CLI
+  cannot, so the setting stands in, *theory*); B and D cannot hold it, so they are read at the phone's default, read once
+  before the run and logged.
+* **Rounds**: four conditions (pace or fill, the setting 1 or 0), 12 rounds each, in blocks of four that hold each condition
+  once, in an order from a seeded generator (the seed in the rows). In each round every arm runs once, one arm per Wi-Fi
+  off/on cycle, in a fresh seeded permutation, a fresh connection per arm warmed by 8 frames. With four arms: 192 cycles,
+  about three hours (*theory*, as *NM* §5.3). A cell with fewer than 6 rounds is reported and its rule not applied.
+
+### 5.5 The measures
+
+Waits only, never a rate beside them (`CLAUDE.md` §Measurement). Per arm, round and switch, from its own rows:
+
+* **The reader's longest wait**: *pace*, the longest time from an ask to its frame's last byte among the frames asked
+  before the switch and landed after it; *fill*, from the switch to the last byte of the last frame in flight at it.
+* **Bytes received twice**: bytes of a frame received again once it is whole, and of a part dropped and asked again (Q's
+  `twice=`; the page arms row each frame's bytes per attempt, a field the builds owe if a dry run shows it missing).
+* **The first frame on the new network**: from the harness's switch stamp to the last byte of the first frame received
+  over the new path.
+* Beside them, per switch: the arm's outcome (*moved*, *re-dialled*, *died then re-dialled*, *fell back* to `h2`), the
+  OS's default-network events (`adb logcat -b events`), the server's path rows and nginx's migration lines.
+
+### 5.6 Predictions (from §3; each labelled there)
+
+| cell | Q | B | D | D-today |
+| --- | --- | --- | --- | --- |
+| Wi-Fi lost, pace | `S_b + D_os` + 0.24–0.51 s, below D-today by at least 0.05 s (*NC* §4's lower bound) | `S + D_os` + `[2R, 3R] + X(f)`, moved at every switch | between `S` + 0.3 s and D-today | 1.6–2.7 s (*measured*, *NC* §5) |
+| Wi-Fi lost, fill: bytes twice | only the data lost in flight if Q moves; the part-received frame if it re-dials | only the data lost in flight (a range resumes) | the part-received frame | the part-received frame |
+| Wi-Fi appears, pace | 0.13–0.30 s for a new ask, re-dial ≤ move | Chromium probes back to the default network | the pre-switch median, 76–102 ms | 0.25–0.65 s (*measured*) |
+
+**What refutes each**: Q's median above D-today's on Wi-Fi lost (a native part does not notice sooner, *NC* §4's
+assumption `D_os ≤ D_wt`); B dying at more than 2 of 12 held switches (H2's theory); D's Wi-Fi appears median above
+0.2 s (its make-before-break dial does not take the new network, *NC* §6 item 3); any arm's fill bytes twice outside its
+column in more than 3 of 12 rounds; D-today outside 1.6–2.7 s in more than 3 of 12 rounds (the phone, carrier or place
+is not 2026-12-10's: no prediction carried from *NC* §5 is then tested).
+
+### 5.7 The decision rule, fixed now
+
+* **Leads**: in a cell, X leads Y when the median of the paired round differences Y − X exceeds 0.15 s and is positive in
+  at least 9 of 12 rounds; otherwise neither leads. 0.15 s is the top of what theory gives the installed arms for round
+  trips alone (*NC* §4, 0.05–0.17 s), so a lead above it is the noticing term §3 item 1 turns on.
+* **The cells, in order**: Wi-Fi lost at the pace (the reader's common state), then Wi-Fi lost on the fill (the
+  longest wait; bytes twice reported, not ranked), then Wi-Fi appears at the pace. Q's cells are read with mobile up, B's
+  and D's at the phone's default; pairs across the two settings are paired by round.
+* **The choice**: the arm that no other arm leads in any cell. If more than one, the one that builds least, in the
+  order **D, B, Q** (D installs nothing and keeps the client; B keeps the page and adds a door; Q needs an app); among
+  A and C, by the relay's fill and the owner's UI decision. If none, **not decided**: the table goes to the owner.
+* **Each loser re-checked once** for losing to its build: 12 pace rounds of the loser against the winner, interleaved,
+  with the one change its rows point to (Q: its signal, a polled `dumpsys connectivity` against rtnetlink; B: the other
+  form of holding a request; D: the change whose rows lag). The verdict stands if it still loses.
+* **Where the hosts saturate**: the phone records per second the CPU time of the CLI and of Chrome's processes (`top -b
+  -d 1`) and claims nothing from a second above 50 % of one core for the CLI or 80 % for any of Chrome's; the internet
+  host records each server's process and each core (`/proc/stat`) and claims nothing from a second above 80 % of any
+  core, nor any fill above the host's ceiling of about 53 Mbit/s
+  ([`../../transport/evidence/host-ceiling.md`](../../transport/evidence/host-ceiling.md)).
+* **Scope**: one phone, its Chrome, one carrier at one place, one host, `usb_cine`, nginx standing for B's frame door. Q
+  times a CLI's network part, not an app's: no `onLosing` warning, no Doze (*NM* §3). Nothing is claimed for iOS,
+  another phone or a product frame door on HTTP/3.
 
 ## Fixtures and limits
 
@@ -276,3 +392,7 @@ noticing, not the reconnect. Moving the connection, rather than reconnecting, sa
 best the resend of a picture half downloaded. So an app pays off only if it can notice the change sooner and use mobile
 data before the phone has finished switching; the switch-client test measures exactly that, and the probe says whether
 the page runs unchanged inside the app. Neither has run. The design stays open until they do.
+The final test is now written down before anything is built for it (§5): on one Android phone, the app's network piece,
+the page fetching over HTTP/3 with a request always open, and the browser at its best take turns through the same
+network switches, and the one no other beats by more than 0.15 s in any switch wins; at a tie, the one that needs least
+built. Two of its four arms can run today; the held request and the browser's three improvements must be built first.

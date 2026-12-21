@@ -66,8 +66,8 @@ how much sooner a native part hears the OS and sends on mobile, a term no row ha
 open moves on every switch (*theory*, Chromium's check read in source; whether another check stops a page's `fetch` is
 not read) and waits the server's path validation as the others do. *Decides it*: the switch client's phone run (*NM* §5), the Android WebView probe (*AS*
 §9.4), the split of the browser's wait (*NC* §6), the phone's cells with stock HTTP/3 for B on Android (*H3*, the fetch
-arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, **not
-yet pre-registered**. *Evidence so far*: theory only; no candidate built, no switch run for it.
+arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, pre-registered in [`evidence/migrating-client.md`](evidence/migrating-client.md) §5 (Android; the held request and D's changes
+built first). *Evidence so far*: theory only; no candidate built, no switch run for it.
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it. *Theory*: a move ties a re-dial at best and costs up to one `R` for a frame over one datagram; it
