@@ -2,7 +2,7 @@
 
 use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
@@ -17,6 +17,9 @@ pub struct PathSample {
     pub t_ms: u64,
     /// Wall clock, ms since the Unix epoch: joins a row to a phone's own timeline, to the two clocks' offset.
     pub unix_ms: u64,
+    /// The session's last row, taken as it closed: its counters are the session's totals.
+    /// Not a periodic sample, so a loss classifier leaves it out.
+    pub closed: bool,
     /// quinn's current smoothed RTT estimate, microseconds.
     pub rtt_us: u64,
     /// Smallest RTT so far. `rtt_us - min_rtt_us` is the queueing delay — the diagnostic.
@@ -26,6 +29,8 @@ pub struct PathSample {
     pub lost_packets: u64,
     pub lost_bytes: u64,
     pub sent_packets: u64,
+    /// UDP payload bytes sent, retransmissions included.
+    pub sent_bytes: u64,
     /// PLPMTUD losing consecutive large packets. Expected under congestive loss, so it is
     /// not a handover signal and the classifier must not exclude on it.
     pub black_holes_detected: u64,
@@ -49,14 +54,15 @@ impl PathSampler {
     /// Enabled by `WTPACS_PATH_TELEMETRY`. Its own switch, not the frame tap's — see
     /// `record::mod`.
     pub fn for_session(session_id: u64) -> Option<Self> {
-        if !env_enabled("WTPACS_PATH_TELEMETRY") {
-            return None;
-        }
-        Some(Self {
+        env_enabled("WTPACS_PATH_TELEMETRY").then(|| Self::new(session_id))
+    }
+
+    pub fn new(session_id: u64) -> Self {
+        Self {
             session_id,
             started: Instant::now(),
             min_rtt: Duration::MAX,
-        })
+        }
     }
 
     /// Interval from `WTPACS_PATH_TELEMETRY_MS`, default 1000.
@@ -69,8 +75,13 @@ impl PathSampler {
         Duration::from_millis(ms)
     }
 
-    /// Take one sample. `stats` is quinn's `ConnectionStats::path`.
-    pub fn sample(&mut self, path: &wtransport::quinn::PathStats, remote: std::net::SocketAddr) -> PathSample {
+    pub fn sample(
+        &mut self,
+        stats: &wtransport::quinn::ConnectionStats,
+        remote: std::net::SocketAddr,
+        closed: bool,
+    ) -> PathSample {
+        let path = &stats.path;
         // Kept, not derived later: the true minimum may fall between two samples.
         if path.rtt < self.min_rtt {
             self.min_rtt = path.rtt;
@@ -78,7 +89,8 @@ impl PathSampler {
         PathSample {
             session_id: self.session_id,
             t_ms: self.started.elapsed().as_millis() as u64,
-            unix_ms: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
+            unix_ms: SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64),
+            closed,
             rtt_us: path.rtt.as_micros() as u64,
             min_rtt_us: self.min_rtt.as_micros() as u64,
             cwnd: path.cwnd,
@@ -86,6 +98,7 @@ impl PathSampler {
             lost_packets: path.lost_packets,
             lost_bytes: path.lost_bytes,
             sent_packets: path.sent_packets,
+            sent_bytes: stats.udp_tx.bytes,
             black_holes_detected: path.black_holes_detected,
             current_mtu: path.current_mtu,
             remote: remote.to_string(),
@@ -98,26 +111,34 @@ impl PathSampler {
 /// Joining path rows to frame rows therefore needs both switches on.
 static PATH_SESSION_IDS: AtomicU64 = AtomicU64::new(0);
 
-/// Sample `connection` until it closes, appending one JSON line per interval.
+/// Sample `connection` until it closes, appending one JSON line per interval and one at the close.
 pub async fn run(connection: wtransport::quinn::Connection) {
-    let Some(mut sampler) =
+    let Some(sampler) =
         PathSampler::for_session(PATH_SESSION_IDS.fetch_add(1, Ordering::Relaxed))
     else {
         return;
     };
-    let interval = PathSampler::interval();
     let path = std::env::var("WTPACS_PATH_TELEMETRY_PATH")
         .unwrap_or_else(|_| "telemetry-path.jsonl".to_string());
+    sample_until_closed(connection, sampler, PathSampler::interval(), &path).await;
+}
 
+pub async fn sample_until_closed(
+    connection: wtransport::quinn::Connection,
+    mut sampler: PathSampler,
+    interval: Duration,
+    path: &str,
+) {
     loop {
-        tokio::time::sleep(interval).await;
-        // Sampling after close reports a frozen path as a quiet one, biasing toward exogenous.
-        if connection.close_reason().is_some() {
+        // A periodic row after close would report a frozen path as a quiet one, biasing toward exogenous.
+        let closed = tokio::select! {
+            _ = tokio::time::sleep(interval) => connection.close_reason().is_some(),
+            _ = connection.closed() => true,
+        };
+        append_row(path, &sampler.sample(&connection.stats(), connection.remote_address(), closed));
+        if closed {
             return;
         }
-        let stats = connection.stats();
-        let row = sampler.sample(&stats.path, connection.remote_address());
-        append_row(&path, &row);
     }
 }
 
@@ -212,16 +233,15 @@ mod append_row_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::{SystemTime, UNIX_EPOCH};
 
     /// A row carries the address it was given and a wall clock, so a move is one session at two addresses.
     #[test]
     fn a_sample_carries_the_clients_address_and_the_wall_clock() {
         let mut sampler = PathSampler { session_id: 7, started: Instant::now(), min_rtt: Duration::MAX };
         let before = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as u64;
-        let stats = wtransport::quinn::PathStats::default();
-        let first = sampler.sample(&stats, "10.0.0.2:5000".parse().unwrap());
-        let second = sampler.sample(&stats, "100.64.1.9:6000".parse().unwrap());
+        let stats = wtransport::quinn::ConnectionStats::default();
+        let first = sampler.sample(&stats, "10.0.0.2:5000".parse().unwrap(), false);
+        let second = sampler.sample(&stats, "100.64.1.9:6000".parse().unwrap(), false);
         assert_eq!((first.remote.as_str(), second.remote.as_str()), ("10.0.0.2:5000", "100.64.1.9:6000"));
         assert!(first.unix_ms >= before && first.unix_ms < before + 60_000);
     }

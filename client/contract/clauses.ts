@@ -21,7 +21,8 @@ export type ConformantSession = {
     onFrame: (f: ConformantFrame) => void,
     onError?: (frameIndex: number, reason: string) => void,
   ): number;
-  endStream(): Promise<void>;
+  /** Absent on the downloader, which ends no stream of its own. */
+  endStream?(): Promise<void>;
   /** Only the sessions own a ring; the downloader's rig leaves it out. client/contract/ring.ts */
   releaseWireBuffer?(buffer: ArrayBuffer): void;
   stats(): { inFlight: number; mediaReads?: number };
@@ -120,6 +121,7 @@ async function workerSafe(rig: Rig, check: Check) {
 /** A fill can be stopped without ending the session: the ask goes out and the session survives. */
 async function cancellable(rig: Rig, check: Check) {
   const s = await rig.open();
+  if (!s.endStream) return s.close();
   const t = rig.fake();
   s.fillFrames(0, 4, () => {});
   await settle();
@@ -139,9 +141,10 @@ async function cancellable(rig: Rig, check: Check) {
   s.close();
 }
 
-/** `endStream()` is a promise, so the `.catch` the downloader chains on it cannot throw. */
+/** `endStream()` is a promise, so a `.catch` chained on it cannot throw. */
 async function endStreamIsAPromise(rig: Rig, check: Check) {
   const s = await rig.open();
+  if (!s.endStream) return s.close();
   s.fillFrames(0, 1, () => {});
   await settle();
   let threw = "";
@@ -364,6 +367,7 @@ async function pushedFill(rig: Rig, check: Check) {
   check(text(f) === "frame-2", `${rig.name}: an ask during a pushed fill is served on its own promise`);
   await settle();
   check(!got.some((g) => g.frameIndex === 2), `${rig.name}: and is not pushed to the fill as well`);
+  if (!s.endStream) return s.close();
   await s.endStream();
   await settle();
   await t.pushFrame(3, enc.encode("frame-3"));

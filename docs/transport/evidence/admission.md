@@ -1,0 +1,185 @@
+# How many sessions a server admits, and what one past the bound costs
+
+The question: the accept loop spawned a task for every connection with no bound
+([`../transport-conclusions.md`](../transport-conclusions.md) §9 item 9), so one client could exhaust a host. What is
+the smallest bound that keeps a host up, what does a refused page see, and what does the bound cost an admitted
+session? Built and measured 2026-12-06 by queue row ENDPOINT-ADMISSION, from `claude/release-2026-12-07` at
+`972b5fe3b`. The design is [`../../WIRE.md`](../../WIRE.md) §How many sessions a server admits.
+
+## Sources (read 2026-12-06, quoted verbatim)
+
+quinn 0.11.11 `src/incoming.rs`, the version the lock file holds:
+
+* `Incoming::refuse`: "Reject this incoming connection attempt"
+* `Incoming::ignore`: "Ignore this incoming connection attempt, not sending any packet in response"
+* `Incoming::remote_address`: "The peer's UDP address"
+
+quinn-proto 0.11.18 `src/endpoint.rs`: `refuse` returns `self.initial_close(…, TransportError::CONNECTION_REFUSED(""))`,
+a packet built from the Initial keys the `Incoming` already holds, so no TLS work is spent on a refused dial.
+`src/config/mod.rs`, `ServerConfig::max_incoming`: "While this limit is reached, new incoming connection attempts are
+immediately refused." (default 65 536; it bounds dials not yet accepted, not sessions open, so it is no session bound.)
+
+RFC 4291 §2.5.4 (fetched 2026-12-06): "All Global Unicast addresses other than those that start with binary 000 have
+a 64-bit interface ID field (i.e., n + m = 64)", so one link, and in practice one subscriber, holds a whole /64: the bound counts an IPv6 client by its /64.
+
+## What was built
+
+`server/src/transport/admission.rs`: a count in all and a count per client key under one lock; a place is taken in
+the accept loop before `Incoming::accept` and before a WebSocket's TLS, and given back when the session's task ends.
+Defaults 1024 and 64, flags `--max-sessions` and `--max-sessions-per-address` ([`../../defaults.md`](../../defaults.md)).
+Both numbers are **guesses**: nothing here measured where a host runs out.
+
+## Results
+
+**Tests and mutants.** Three unit tests (`admission.rs`) and one end-to-end test on both carriers
+(`server.rs`, `one_session_past_the_bound_is_refused_on_either_carrier`). Ten mutants, each killed by at least one:
+the QUIC dial not checked; the WebSocket not checked; `refuse` replaced by `ignore` (the client waits out its
+five-second test bound); no bound at all; no bound in all; no bound per address; a place never given back; a
+client's count never given back; IPv6 counted by address, not /64; a mapped IPv4 address not made canonical.
+The server suite: 157 + 7 + 1 passed.
+
+**What a refused page sees** (*measured*, headless Chromium 158, loopback, `--max-sessions-per-address 1`;
+[`lab/admission/probe.cjs`](../../../lab/admission/probe.cjs), rows in
+[`lab/admission/results-2026-12-06/probe.txt`](../../../lab/admission/results-2026-12-06/probe.txt)):
+
+| dial | result | ms |
+| --- | --- | ---: |
+| first WebTransport | open | 15 |
+| second WebTransport | `WebTransportError` source `session`, "Opening handshake failed." | 10 |
+| WebSocket | close 1006, no reason (the server logged two refusals: the browser dialled twice) | 16 |
+| third WebTransport, after the first closed | open | 19 |
+
+A page cannot tell a refusal from a server that is down. The downloader's first dial fails at once with that error;
+a re-dial after a lost session tries five times a second apart (`client/transport/downloader.js`, `deadlines`;
+*read*, not run against a bound).
+
+**The bound's cost on an admitted session** (*measured*; [`lab/admission/cell.sh`](../../../lab/admission/cell.sh),
+rows in [`lab/admission/results-2026-12-06/cell.tsv`](../../../lab/admission/results-2026-12-06/cell.tsv)): release
+builds of the parent `972b5fe3b` and the tip, `cold_open` on loopback, 20 triples parent / tip / parent again,
+the order reversed every other triple, 40 cold opens a run, one session open at a time; fixture
+`us_cine_smoke` frame 0 (19 bytes), so the cell times the open, not a transfer.
+
+| variant | session open, median of 20 run medians | first byte, the same |
+| --- | ---: | ---: |
+| parent | 1.9 ms | 2.2 ms |
+| tip | 1.9 ms | 2.2 ms |
+| parent again (A/A) | 1.85 ms | 2.2 ms |
+
+Tip minus parent, median of the 20 paired differences: 0.0 ms on both; the tip slower in 8 of 20 pairs on the open
+and 7 of 20 on the first byte, the A/A pair in 6 and 7. **A tie**, at the harness's 0.1 ms print resolution.
+*Theory*: one uncontended lock and one hash-map insert per accept, well under a microsecond, against a 2 ms
+handshake.
+
+**Where this host saturates**: it was not reached. One session at a time on a 4-vCPU container, loopback, load
+under 1. Nothing is claimed about the lock under a flood of dials, about a real link, or about where a host runs out
+of memory or descriptors; the thousand-stalled-sessions run of §9 item 9 would size the in-all number.
+
+## Fix 2026-12-06: places for unproved addresses (queue row ENDPOINT-ADMISSION-FIX)
+
+The review found the bound counting a session at its first Initial, before its address is proved, and holding the place
+to the handshake's end: four relays each forwarding one client Initial and nothing after held a four-place server for
+quinn's 30 s idle timeout (*measured* by the review, loopback). RFC 9000 §8 (fetched 2026-12-06): "a packet is sent to
+a server with spoofed source address information that identifies a victim"; §8.1.2: "Upon receiving the client's
+Initial packet, the server can request address validation by sending a Retry packet (Section 17.2.5) containing a
+token".
+
+**Sources** (quinn 0.11.11 `src/incoming.rs`, quinn-proto 0.11.18, the lock file's versions, read 2026-12-06):
+`Incoming::retry`, "Respond with a retry packet, requiring the client to retry with address validation", "Errors if
+`may_retry()` is false."; `remote_address_validated`, "This means that the sender of the initial packet has proved that
+they can receive traffic sent to `self.remote_address()`." and "If `self.remote_address_validated()` is false,
+`self.may_retry()` is guaranteed to be true."; `ServerConfig::with_crypto`, "Uses a randomized handshake token key",
+which the server already uses, so nothing is configured; a retry token lives 15 s (`retry_token_lifetime`, "Defaults to
+15 seconds").
+
+**Built** (`claude/endpoint-admission`, from `680dd09d0`): once half of either bound is taken (`Admission::crowded`, in
+all or from the dial's client key), an `Incoming` whose address is not validated is answered with `retry` and takes no
+place; its retried Initial is validated and admitted or refused as before. Options left: retry always (one round trip
+more on every first picture, against `README.md` §Purpose); take the place at the handshake's end (a refused dial then
+costs a TLS handshake). A refusal now only reaches a proved address, so it stays at `info`; a retry logs nothing.
+
+**Tests and mutants.** `silent_initials_do_not_lock_out_an_honest_dial` (`server.rs`) fails on `680dd09d0` with
+`CONNECTION_REFUSED` and passes on the fix; `half_of_either_bound_taken_is_crowded` (`admission.rs`). Seven mutants, each
+killed: no retry; retry even a validated dial; the threshold at the bound, not half; `>=` made `>` in all and per
+client; `||` made `&&`; crowded keyed by the raw address, not the /64. `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted`
+raises its per-address bound: its 40 relayed dials each leave a session held to the idle timeout, so from the 33rd the
+server was crowded and answered with a Retry its relay does not parse. Server suites: 159+7+1, `telemetry` 162+7+1,
+`lab-levers` 166+7+1.
+
+**On the wire** (*measured*, loopback, a UDP relay classing the server's datagrams by their first byte): three
+`cold_open` dials, three Retry packets at `--max-sessions 1` (half the bound is zero places, so always crowded), none
+at the defaults. **In a browser** (*measured*, headless Chromium 158, debug build, `probe.cjs` unchanged at one place
+an address, so every dial was asked to retry; [`lab/admission/results-2026-12-06-fix/probe.txt`](../../../lab/admission/results-2026-12-06-fix/probe.txt)):
+the first and the third WebTransport open, the second is refused with the same "Opening handshake failed.", the
+WebSocket closes 1006: the page sees what it saw before.
+
+**The cost** (*measured*; [`lab/admission/cell.sh`](../../../lab/admission/cell.sh), rows in
+[`lab/admission/results-2026-12-06-fix/cell.tsv`](../../../lab/admission/results-2026-12-06-fix/cell.tsv)): release builds
+of the parent `680dd09d0` and the tip `2e119a6b4`, 20 quadruples parent / tip / tip crowded / parent again, the order
+reversed every other quadruple, 40 cold opens a run, one session at a time, `us_cine_smoke` frame 0 (19 bytes),
+loopback, load under 1 on 4 vCPUs.
+
+| variant | session open, median of 20 run medians | first byte, the same | slower than the parent, of 20 pairs (open) |
+| --- | ---: | ---: | ---: |
+| parent | 2.2 ms | 2.5 ms | |
+| tip | 2.1 ms | 2.5 ms | 4 (faster 9) |
+| tip crowded | 2.4 ms | 2.7 ms | 17 (faster 1) |
+| parent again (A/A) | 2.1 ms | 2.5 ms | 6 (faster 8) |
+
+Paired median differences: tip 0.0 ms, A/A 0.0 ms: **an unloaded open is a tie.** A crowded open pays **+0.2 ms on
+loopback** (open and first byte), the Retry's exchange and its token's sealing and opening. *Theory*: on a real link it
+pays one round trip more, only while the server is crowded and only for a dial with no token. Not measured: a real
+link, spoofed sources (relays stand in for them), a flood of Initials, where the host saturates (not reached).
+
+**Verdict, with its scope.** Initials from unproved addresses hold at most half the places, and an honest dial opens
+while they do (the test, loopback). The cost falls only on a crowded server's new dials. The numbers stay guesses.
+
+## Verdict, with its scope
+
+A dial past the bound is refused before any TLS work, on both carriers, and costs an admitted session nothing this
+cell can see (loopback, one session at a time, one fixture). The numbers 1024 and 64 stay guesses until the stall run
+sizes them. Not merged: for the owner's release.
+
+## 2026-12-08: a port forward that rewrites the source address
+
+The question: the bound keys each session on the address the socket sees (`admission.rs` `client_of`, fed by
+`server.rs`'s `incoming.remote_address()` and the WebSocket's TCP peer). Where a forwarder in front of the server
+rewrites that address, is every client one key? Raised 2026-12-07 by a read-only review of `claude/release-v0`;
+answered from sources, *not run* (no podman on this host). *Corrected 2026-12-08 by its review*: the table's WebSocket
+column read "its own key" under `compose.yml`, true before nginx tunnelled the WebSocket on 443, not after.
+
+**Sources (read 2026-12-08, quoted verbatim).** `podman-run(1)`, docs.podman.io *latest*: "For rootless bridge
+networks, port forwarding uses rootlessport by default, a userspace proxy. It attempts to preserve the original
+client source IP for remote TCP clients when nft or iptables is available in the rootless network namespace; UDP,
+loopback, and same-host connections typically still see a rewritten source address. Setting
+rootless_port_forwarder="pasta" in the [network] section of containers.conf(5) switches to pasta's kernel-level
+forwarding via pesto, which reliably preserves the original client IP for both TCP and UDP. This option is
+experimental and its behavior is subject to change." podman-compose 1.6.0 `podman_compose.py`: a file with no
+`networks:` gets one, `nets["default"] = None`, and a lone network is every service's (`self.default_net =
+list(nets.keys())[0]`), so each service joins a bridge network.
+
+**Which deployments it reaches** (*derived* from the files and the sources above):
+
+| deployment | QUIC (UDP 4433) | WebSocket |
+| --- | --- | --- |
+| rootless podman, `podman-compose -f compose.yml` (deploy/README.md §With podman, rootless) | every client one key | every client one key: nginx's (TCP 443) |
+| docker, `compose.yml` alone, a remote client | its own key (kernel DNAT) | every client one key: nginx's (TCP 443) |
+| either runtime with `compose.host.yml` (the server binds the host's socket) | its own key | its own key (TCP 4433) |
+
+With `compose.yml` the WebSocket reaches the server through nginx's tunnel on 443, so the server sees nginx's address
+for every WebSocket reader under any runtime (deploy/README.md §The WebSocket on 443, *One address behind nginx*).
+
+Where every client is one key, the server's bound is 64 sessions for everyone, and from 32 open sessions every new
+QUIC dial pays a Retry round trip (WIRE.md §How many sessions a server admits).
+
+**Options and their cost.** *Fix in code* (trust a forwarded address): QUIC carries no header naming the client, so
+there is nothing to read under rootlessport; for the WebSocket behind nginx, the PROXY protocol or a bound in nginx
+(deploy/README.md §The WebSocket on 443), not built. *Fix by the deployment*: `compose.host.yml` under rootless podman (not run with
+it, deploy/README.md §Run it), or the experimental pasta forwarder; either a deployer's choice, nothing to build.
+*Document*: one line under §With podman, rootless, naming the effect and both ways out, and that
+`--max-sessions-per-address` set to `--max-sessions` keeps one bound only. *Leave*: a rootless deployer meets a
+64-session server and no log line saying why.
+
+**Verdict, with its scope.** Document in V0. No V0 host runs rootless podman on `compose.yml`: the lab host runs
+docker with `compose.host.yml`. The internet deployment's WebSocket readers are one key behind nginx whatever the
+runtime, a limit of its own already documented there. *Not measured*: the rewritten address itself, under any podman
+version.

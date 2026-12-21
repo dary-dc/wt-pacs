@@ -173,8 +173,8 @@ export function layouts(payload, top) {
   return payload.split ? [own, "g8"] : [own];
 }
 
-/** A keyframe decodes alone; any other unit only right after its predecessor `last`, `{ gen, index }`, of the same request. */
+/** A keyframe decodes alone; any other unit only right after its predecessor `last`, `{ index }`. */
 export function continues(last, unit) {
-  if (unit.key || (last && unit.gen === last.gen && unit.index === last.index + 1)) return;
+  if (unit.key || (last && unit.index === last.index + 1)) return;
   throw new Error(`undecodable: frame ${unit.index - 1} was not decoded before it here`);
 }

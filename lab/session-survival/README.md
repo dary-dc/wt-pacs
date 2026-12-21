@@ -69,3 +69,15 @@ server and relay, Williams-ordered, every frame hashed against its source, runs 
 a phone, Wi-Fi off and back under paced asks (`?pace=MS`), the downloader as built; its verdicts, an outcome a switch,
 join the page's rows with the server's path rows. [`handover_dry.sh`](handover_dry.sh) checks the tool on one host, the
 relay's `rebind` standing for a move and its `cut` for a death.
+
+**The fetch arm** (`?arm=fetch`, [`fetch.js`](fetch.js), `docs/transport/evidence/h3-fetch.md` §The rule for the phone's
+cells with S): the same reader by plain GETs from S (`h3.sh phone`, the origin of `wt_url`), one GET a frame at the pace or
+the fill as one ranged GET (`--pace 0`), each retried from its first byte not read 1 s after an error
+([`fetch-range.js`](fetch-range.js)); a first GET for `Alt-Svc` and three warm GETs before the switches; each GET tagged
+with the round and its number and its `nextHopProtocol` kept. `handover.py run --arms fetch --series <id>` drives it,
+`handover.py fetch-summary rows.jsonl access.log error.log` reads S's labelled logs. W and S share UDP 4434 in blocks of
+two rounds, W S S W: stop W's server, `h3.sh phone <seconds> 1 <series>`, run, and back; the control block is
+`h3.sh phone <seconds> 2 <series>`; `fetch-summary` reads a round whose GETs are not in the logs it is given as `void`, so read
+each block with its own logs. Expect `void` rounds after a death (*theory*): Chromium may retry over TCP and mark `h3` broken for 300 s,
+doubling each time, and nothing between rounds clears it. [`fetch_dry.sh`](fetch_dry.sh) checks it on one host against a local
+nginx with HTTP/3 (`NGINX_BIN`) behind the relay.

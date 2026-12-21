@@ -74,7 +74,7 @@ async function counts(name, config, drive) {
 
 const order = [...Array(N).keys()];
 const got = {
-  ...(await counts("fill", { fill: order }, async () => {})),
+  ...(await counts("fill", { want: order }, async () => {})),
   // A cine on demand: each frame asked once the one before it is shown.
   ...(await counts("cine", {}, async () => {
     for (const i of order) {

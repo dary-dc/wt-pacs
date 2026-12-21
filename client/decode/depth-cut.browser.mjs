@@ -41,7 +41,7 @@ try {
     for (const [i, name] of names.entries()) {
       const bytes = new Uint8Array(await (await fetch(`/${dir}/${name}`)).arrayBuffer());
       try {
-        const r = await av1.decodeFrame(bytes, { key: i % g === 0, index: i, gen: 0 });
+        const r = await av1.decodeFrame(bytes, { key: i % g === 0, index: i });
         const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(r.pixels).slice())), (b) => b.toString(16).padStart(2, "0")).join("");
         out.push({ route: r.route, bits: r.info.bitsPerSample, max: r.range.max, sha });
       } catch (e) {

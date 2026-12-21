@@ -199,6 +199,11 @@ unchanged, the N32 intermediate at `:291`, S). WebGL's 16-bit normalized texture
 `extensions/EXT_texture_norm16/extension.xml` at `39443210`, revision 2020/12/03), so it uploads samples a page
 already holds, never a `VideoFrame`. **Closed**; [`hardware.md`](hardware.md) §13's unknown cell is 8 bits.
 
+*Corrected 2026-12-04:* measured wrong on the phone. A 10-bit hardware frame (Android, Chrome 157) uploaded into
+`RGBA16F` reached the shader with 1024 distinct values, none exact, at most 2.61 codes off; into `RGBA32F` 255 (M,
+[`hardware.md`](hardware.md) §19). So at least one upload path on Android keeps more than 8 bits; which call above ran
+there is not traced. It changes no route: the values are a converted picture, not the samples, and none is exact.
+
 ## 7. Android: MediaCodec frames in Chromium
 
 * **The image has no planes.** Chromium reads MediaCodec's output through an `AImageReader` created with
@@ -266,6 +271,12 @@ by their APIs.
 **Needs a device:** whether the phone's codec lists AV1 Main 10 and `COLOR_FormatYUVP010` in ByteBuffer mode, and
 decodes a 4:2:0 constant-chroma 10-bit unit exactly (row 1); its decode time against software; a Vulkan driver's
 AV1 decode and the GPU hash's time (row 2).
+
+*Corrected 2026-12-04:* row 1's "the S23's is unsettled" is settled: the S23 run here lists and allocates
+`c2.qti.av1.decoder` and decodes 10-bit 4:2:0 constant chroma in hardware through Chrome (M, [`hardware.md`](hardware.md)
+§19). Whether it lists `COLOR_FormatYUVP010` in ByteBuffer mode, natively, is still a device question. The probe's
+prediction below, "`BGRX` on the phone", missed: the frame is `RGBA` (M); the closed row's "8 bits" missed on WebGL2's
+`RGBA16F` (1024 levels, none exact).
 
 **Upstream, where only a missing format blocks a route:**
 

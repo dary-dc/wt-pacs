@@ -7,3 +7,6 @@ description = "SBND series-bundle on-disk format and streaming writer"
 [dependencies]
 anyhow = { workspace = true }
 frame-envelope = { path = "../frame-envelope" }
+
+[dev-dependencies]
+libc = "0.2"

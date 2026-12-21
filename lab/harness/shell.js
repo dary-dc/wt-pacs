@@ -155,7 +155,7 @@ function runFill(fill, client, steps, stats) {
     fill.settle = () => {
       if (stats.delivered + stats.failed === last + 1) resolve(last + 1);
     };
-    client.fill(Array.from({ length: last + 1 }, (_, i) => i));
+    client.want(Array.from({ length: last + 1 }, (_, i) => i));
   });
 }
 
@@ -185,6 +185,7 @@ async function boot() {
     const stats = { delivered: 0, failed: 0, heap_peak: heapBytes() };
     const fill = { settle: () => {} };
     const client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+      port: new Worker("/client/transport/downloader.js", { type: "module" }),
       decode: false,
       decoders: 0,
       transport: transportModule(),

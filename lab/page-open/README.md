@@ -167,8 +167,8 @@ land in the flight that brings `consumer.js`, so `bundle`, `blob` and `both` are
 `inline` at 1×; `bundle` and `both` save 32–70 ms of CPU at 4×, a constant, not a slope. **On the
 HTTP/3 host every rung pays: `bundle` −0.9 to −1.1, `both` −2.1 to −2.3, `page` −3.2 to −3.4**, and
 `page` reaches `dial0`'s slope — a reading of that host's interleaved slow start, not isolated, and
-today's nginx serves no HTTP/3. No default changed; `consumer.js` takes `opts.worker`, the seam the
-rungs need.
+today's nginx serves no HTTP/3. No default changed; `consumer.js` then took `opts.worker`, the seam the
+rungs need (removed 2026-12-09 with the consumer's own Worker, decision 1 of `docs/design/api-v0.md`).
 
 | rung | bytes (gzip) | asks of a deployment |
 | --- | --- | --- |

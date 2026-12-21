@@ -1,0 +1,64 @@
+READY udp=37351 tcp=37351 ctrl=43017 delay_ms=0 jitter_ms=0 rate_kbit=5000 rate_up_kbit=5000 queue=200 loss=0
+REBOUND 127.0.0.1:55248 -> 127.0.0.1:45047
+REBOUND 127.0.0.1:45047 -> 127.0.0.1:50884
+REBOUND 127.0.0.1:45226 -> 127.0.0.1:57129
+REBOUND 127.0.0.1:57129 -> 127.0.0.1:35950
+CUT client port 43689, upstream 127.0.0.1:39071 -> 127.0.0.1:40965
+CUT client port 48610, upstream 127.0.0.1:56205 -> 127.0.0.1:34587
+REBOUND 127.0.0.1:34000 -> 127.0.0.1:37641
+REBOUND 127.0.0.1:44446 -> 127.0.0.1:53093
+REBOUND 127.0.0.1:49468 -> 127.0.0.1:49407
+REBOUND 127.0.0.1:49407 -> 127.0.0.1:33702
+REBOUND 127.0.0.1:49016 -> 127.0.0.1:35885
+REBOUND 127.0.0.1:35885 -> 127.0.0.1:42368
+REBOUND 127.0.0.1:39867 -> 127.0.0.1:54070
+REBOUND 127.0.0.1:54070 -> 127.0.0.1:35254
+REBOUND 127.0.0.1:37919 -> 127.0.0.1:54268
+REBOUND 127.0.0.1:54268 -> 127.0.0.1:58799
+udp :37351 client->server sent 25225 lost 0 overflowed 0 codel 0 | server->client sent 26149 lost 0 overflowed 1060 codel 0 swallowed 0 promoted 0
+tcp connections 2, chunks relayed 6116
+flow upstream udp :37351 127.0.0.1:50311 packets 1175 bytes 60479 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:43243 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:38719 packets 1911 bytes 101071 sojourn p50 0.01 p99 4.59 ms
+flow upstream udp :37351 127.0.0.1:39089 packets 1129 bytes 59357 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:55684 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:52304 packets 1944 bytes 102645 sojourn p50 0.01 p99 5.44 ms
+flow upstream udp :37351 127.0.0.1:43689 packets 1062 bytes 53523 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:45962 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:55600 packets 1985 bytes 104557 sojourn p50 0.01 p99 5.15 ms
+flow upstream udp :37351 127.0.0.1:48610 packets 1056 bytes 53323 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:59112 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:52995 packets 1985 bytes 104580 sojourn p50 0.01 p99 6.35 ms
+flow upstream udp :37351 127.0.0.1:45681 packets 1094 bytes 54205 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:54066 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:42373 packets 1939 bytes 208441 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:54976 packets 1258 bytes 165602 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:43113 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:57090 packets 2497 bytes 235225 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:39951 packets 3 bytes 3750 sojourn p50 0.01 p99 2.00 ms
+flow upstream udp :37351 127.0.0.1:53956 packets 4 bytes 5000 sojourn p50 0.01 p99 2.00 ms
+flow upstream udp :37351 127.0.0.1:54307 packets 1100 bytes 56985 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:38498 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:55463 packets 1994 bytes 104956 sojourn p50 0.01 p99 6.12 ms
+flow upstream udp :37351 127.0.0.1:41538 packets 1114 bytes 58707 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:35731 packets 3 bytes 3750 sojourn p50 0.01 p99 0.01 ms
+flow upstream udp :37351 127.0.0.1:55994 packets 1951 bytes 103003 sojourn p50 0.01 p99 5.34 ms
+flow client udp :37351 127.0.0.1:50311 packets 1242 bytes 1691882 sojourn p50 75.37 p99 163.66 ms
+flow client udp :37351 127.0.0.1:38719 packets 1964 bytes 2828835 sojourn p50 85.26 p99 124.86 ms
+flow client udp :37351 127.0.0.1:39089 packets 1162 bytes 1631479 sojourn p50 42.62 p99 75.85 ms
+flow client udp :37351 127.0.0.1:52304 packets 2002 bytes 2882269 sojourn p50 85.29 p99 125.44 ms
+flow client udp :37351 127.0.0.1:43689 packets 1129 bytes 1580000 sojourn p50 42.76 p99 75.92 ms
+flow client udp :37351 127.0.0.1:55600 packets 2037 bytes 2933499 sojourn p50 87.34 p99 127.20 ms
+flow client udp :37351 127.0.0.1:48610 packets 1161 bytes 1631461 sojourn p50 42.58 p99 75.63 ms
+flow client udp :37351 127.0.0.1:52995 packets 2035 bytes 2930846 sojourn p50 87.35 p99 127.21 ms
+flow client udp :37351 127.0.0.1:45681 packets 1135 bytes 1640796 sojourn p50 61.04 p99 91.99 ms
+flow client udp :37351 127.0.0.1:42373 packets 2012 bytes 2864862 sojourn p50 398.39 p99 467.79 ms
+flow client udp :37351 127.0.0.1:54976 packets 1319 bytes 1872320 sojourn p50 401.65 p99 467.87 ms
+flow client udp :37351 127.0.0.1:57090 packets 2570 bytes 3688564 sojourn p50 412.68 p99 467.71 ms
+flow client udp :37351 127.0.0.1:39951 packets 2 bytes 1251 sojourn p50 0.01 p99 0.01 ms
+flow client udp :37351 127.0.0.1:53956 packets 3 bytes 2451 sojourn p50 0.01 p99 0.01 ms
+flow client udp :37351 127.0.0.1:54307 packets 1172 bytes 1586373 sojourn p50 75.37 p99 163.66 ms
+flow client udp :37351 127.0.0.1:55463 packets 2036 bytes 2933490 sojourn p50 87.45 p99 127.16 ms
+flow client udp :37351 127.0.0.1:41538 packets 1164 bytes 1631735 sojourn p50 42.40 p99 75.81 ms
+flow client udp :37351 127.0.0.1:35731 packets 1 bytes 746 sojourn p50 0.01 p99 0.01 ms
+flow client udp :37351 127.0.0.1:55994 packets 2003 bytes 2882289 sojourn p50 85.40 p99 125.33 ms

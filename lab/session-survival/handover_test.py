@@ -140,5 +140,187 @@ class Verdict(unittest.TestCase):
         self.assertEqual(back["outcomes"], ["kept", "moved"])
 
 
+# The fetch arm: a round whose switches the phone stamps at 10 000 and 22 000 ms, the host's clock equal to it; nginx's
+# error log stamps whole seconds, so epoch 0 is 1970/01/01 00:00:00.
+TAG = "r0-1"
+
+
+def get(g, started, protocol="h3", kind="frame", retry=False, ok=True):
+    return {"g": g, "kind": kind, "startedAt": started, "protocol": protocol, "retry": retry, "ok": ok}
+
+
+def fetch_row(gets, network="wifi", frames=None, done=True):
+    frames = frames if frames is not None else [{"i": n, "askedAt": 1000 * n, "at": 1000 * n + 100} for n in range(30)]
+    result = {"tag": TAG, "issuedAt": 0, "frames": frames, "failures": [], "shaMismatch": [], "gets": gets}
+    return {"began": 0, "ended": 40_000, "network": network, "result": result if done else None,
+            "switches": [{"to": "mobile", "at": 10_000}, {"to": "wifi", "at": 22_000}]}
+
+
+def access(*pairs):
+    """Access-log lines in `h3.sh phone`'s format: (g, "label port")."""
+    return [f'{g}.5 HTTP/3.0 206 77593 0.050 "GET /h3/data/usb_cine/f/{g:03d}?tag={TAG}&g={g}" "bytes=0-" {who}'
+            for g, who in pairs]
+
+
+def migrated(sec, addr):
+    return f"1970/01/01 00:00:{sec:02d} [info] 7#7: *3 quic migrated to path seq:1 addr:{addr} while reading packets"
+
+
+def paced(n=30, retry_at=(), protocol_after=None):
+    """A GET a second from 0 s, every one before 10 s on h3 (and the Alt-Svc one over h2, as on a first visit)."""
+    rows = [get(-1, -500, protocol="h2", kind="alt-svc")]
+    for g in range(n):
+        p = protocol_after if protocol_after and g * 1000 >= 10_000 else "h3"
+        rows.append(get(g, g * 1000, protocol=p, retry=g * 1000 in retry_at))
+    return rows
+
+
+def wifi_then(*later):
+    """Every GET before 10 s at the Wi-Fi address, then `later` as (from_g, "label port")."""
+    pairs, who = [], "remote-1 50001"
+    for g in range(30):
+        for since, w in later:
+            if g >= since:
+                who = w
+        pairs.append((g, who))
+    return access(*pairs)
+
+
+class FetchVerdict(unittest.TestCase):
+    def verdict(self, gets, access_lines, error_lines=(), **kw):
+        return handover.verdict_fetch(fetch_row(gets, **kw), handover.access_addresses(access_lines),
+                                      handover.migrations(error_lines))
+
+    def test_a_logged_move_with_the_gets_following_it_is_moved(self):
+        """nginx's migration line in the switch's span, the GETs after it at that address: moved, then kept."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [migrated(11, "remote-2:40001")])
+        self.assertEqual(v["outcomes"], ["moved", "kept"])
+        self.assertEqual(v["switches"][0]["moved_to"], ["remote-2:40001"])
+
+    def test_a_new_address_no_move_explains_is_a_death(self):
+        """GETs answered at a new address with no migration line: a new connection, died."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")))
+        self.assertEqual(v["outcomes"], ["died", "kept"])
+        self.assertEqual(v["switches"][0]["new_addresses"], ["remote-2:40001"])
+
+    def test_a_retried_get_is_a_death_even_on_one_address(self):
+        """The page asking again is a death the reader saw, whatever the addresses say."""
+        v = self.verdict(paced(retry_at=(12_000,)), wifi_then())
+        self.assertEqual((v["outcomes"], v["switches"][0]["retried"]), (["died", "kept"], 1))
+
+    def test_one_address_no_move_no_retry_is_kept(self):
+        """The switch never reached the connection."""
+        self.assertEqual(self.verdict(paced(), wifi_then())["outcomes"], ["kept", "kept"])
+
+    def test_a_get_over_h2_after_a_switch_fell_back(self):
+        """A GET after the switch over TCP is a fallback, named as such even though its address is new."""
+        v = self.verdict(paced(protocol_after="h2"), wifi_then((11, "remote-2 40001")))
+        self.assertEqual(v["outcomes"], ["fell back", "fell back"])
+        self.assertEqual(v["switches"][0]["protocols"], ["h2"])
+
+    def test_moved_off_wifi_then_died_on_the_return(self):
+        """An outcome a switch: a move at the first and a new connection at the second are told apart."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001"), (23, "remote-1 50077")), [migrated(11, "remote-2:40001")])
+        self.assertEqual(v["outcomes"], ["moved", "died"])
+
+    def test_a_move_logged_up_to_the_slack_before_the_switch_is_its(self):
+        """nginx's whole second and the host's clock may put the move before the phone's stamp, by up to 2 s."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [migrated(8, "remote-2:40001")])
+        self.assertEqual(v["outcomes"], ["moved", "kept"])
+        early = self.verdict(paced(), wifi_then(), [migrated(7, "remote-2:40001")])
+        self.assertEqual((early["outcomes"], early["unclaimed_moves"]), (["kept", "kept"], [[7000, "remote-2:40001"]]))
+
+    def test_a_refused_path_is_counted_and_is_not_a_move(self):
+        """nginx's "no available client ids for new path" names no address and moves nothing: died, one refusal."""
+        line = "1970/01/01 00:00:11 [info] 7#7: *3 quic no available client ids for new path while handling decrypted packet"
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [line, line.replace(":11 ", ":05 ")])
+        self.assertEqual((v["outcomes"], v["switches"][0]["refused_paths"], v["unclaimed_moves"]), (["died", "kept"], 1, []))
+
+    def test_an_ipv6_move_matches_its_gets(self):
+        """nginx brackets an IPv6 address; the access log does not."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [migrated(11, "[remote-2]:40001")])
+        self.assertEqual(v["outcomes"], ["moved", "kept"])
+
+    def test_a_get_before_the_first_switch_not_over_h3_voids_the_round(self):
+        """The rule's round count: every GET before the first switch over h3, the Alt-Svc GET excepted."""
+        gets = paced()
+        gets[3]["protocol"] = "h2"
+        v = self.verdict(gets, wifi_then())
+        self.assertEqual((v["outcomes"], v["why"]), (["void"], "a GET before the first switch over h2"))
+        self.assertEqual(self.verdict(paced(), wifi_then())["outcomes"], ["kept", "kept"])
+
+    def test_unfinished_or_off_wifi_rounds_are_void(self):
+        self.assertEqual(self.verdict(paced(), wifi_then(), done=False)["outcomes"], ["void"])
+        self.assertEqual(self.verdict(paced(), wifi_then(), network="cellular")["outcomes"], ["void"])
+
+    def test_another_rounds_lines_are_not_read(self):
+        """A GET of another tag at a new address, and a move outside the round's time, change nothing."""
+        lines = wifi_then() + [line.replace(TAG, "r1-2").replace("remote-1 50001", "remote-9 1") for line in wifi_then()]
+        v = self.verdict(paced(), lines, [migrated(50, "remote-9:1")])
+        self.assertEqual(v["outcomes"], ["kept", "kept"])
+
+    def test_a_round_with_an_answered_get_not_in_the_access_log_is_void(self):
+        """Another block's logs, or none: a GET the server answered but these logs lack voids the round, never reads kept."""
+        self.assertEqual(self.verdict(paced(), [])["outcomes"], ["void"])
+        v = self.verdict(paced(), wifi_then()[:25])
+        self.assertEqual((v["outcomes"], v["why"]), (["void"], "not in these logs"))
+
+    def test_an_errored_get_missing_from_the_access_log_does_not_void(self):
+        """A GET that errored may never have reached nginx; its absence voids nothing."""
+        gets = paced()
+        gets[16]["ok"] = False
+        lines = [line for line in wifi_then() if "&g=15\"" not in line]
+        self.assertEqual(self.verdict(gets, lines)["outcomes"], ["kept", "kept"])
+
+    def test_a_retry_with_a_logged_move_is_a_death_not_a_move(self):
+        """Precedence, read as written: a retried GET makes the switch died even when nginx logged a move in its span."""
+        v = self.verdict(paced(retry_at=(12_000,)), wifi_then((11, "remote-2 40001")), [migrated(11, "remote-2:40001")])
+        self.assertEqual((v["outcomes"], v["switches"][0]["moved_to"]), (["died", "kept"], ["remote-2:40001"]))
+
+    def test_an_errored_get_after_a_switch_is_not_a_fallback(self):
+        """A GET with no protocol (errored, no Resource Timing entry) is not a GET over another protocol."""
+        gets = paced()
+        gets[13]["protocol"] = None
+        self.assertEqual(self.verdict(gets, wifi_then())["outcomes"], ["kept", "kept"])
+
+    def test_a_move_in_the_slack_before_the_next_switch_is_the_next_switchs(self):
+        """A switch's span ends 2 s before the next one: a move logged at 20 s belongs to the return at 22 s."""
+        v = self.verdict(paced(), wifi_then((22, "remote-2 40001")), [migrated(20, "remote-2:40001")])
+        self.assertEqual(v["outcomes"], ["kept", "moved"])
+
+    def test_a_move_at_the_slack_before_the_first_switch_is_claimed_not_unclaimed(self):
+        """The boundary: a move at the first switch minus the slack is the switch's, not printed as unclaimed."""
+        v = self.verdict(paced(), wifi_then((11, "remote-2 40001")), [migrated(8, "remote-2:40001")])
+        self.assertEqual((v["outcomes"], v["unclaimed_moves"]), (["moved", "kept"], []))
+
+    def test_a_fills_silence_counts_from_the_ask_when_no_frame_came_before_the_switch(self):
+        """The first silence runs from the round's issue, so a fill with no frame before the switch still has its wait."""
+        frames = [{"i": i, "at": t} for i, t in enumerate([13_000, *range(14_000, 22_001, 1000)])]
+        gets = [get(-1, -500, protocol="h2", kind="alt-svc"), get(0, 1000, kind="fill")]
+        v = self.verdict(gets, access((0, "remote-1 50001")), frames=frames)
+        self.assertEqual(v["switches"][0]["longest_silence_ms"], 13_000)
+
+    def test_a_frames_wait_counts_at_the_switch_it_was_asked_in_flight_for(self):
+        """A frame asked up to 2 s before the switch is the switch's wait; one asked earlier is not."""
+        frames = [{"i": n, "askedAt": 1000 * n, "at": 1000 * n + 100} for n in range(30)]
+        frames[8]["at"] = 8000 + 5000
+        frames[7]["at"] = 7000 + 9000
+        v = self.verdict(paced(), wifi_then(), frames=frames)
+        self.assertEqual(v["switches"][0]["longest_wait_ms"], 5000)
+
+    def test_a_get_whose_query_only_ends_in_tag_is_not_the_rounds(self):
+        """Only the page's own `?tag=` or `&tag=` names a round: `?notag=` does not."""
+        lines = wifi_then()[:29] + [wifi_then()[29].replace("?tag=", "?notag=")]
+        self.assertEqual(self.verdict(paced(), lines)["why"], "not in these logs")
+
+    def test_a_fills_silence_spans_the_switch(self):
+        """In a fill the wait at a switch is the longest gap between frames across it, not one after the next switch."""
+        times = [9000, 9500, 12_400, 12_500, *range(13_000, 22_001, 1000), 32_000]
+        frames = [{"i": i, "at": t} for i, t in enumerate(times)]
+        gets = [get(-1, -500, protocol="h2", kind="alt-svc"), get(0, 1000, kind="fill")]
+        v = self.verdict(gets, access((0, "remote-1 50001")), [migrated(10, "remote-2:40001")], frames=frames)
+        self.assertEqual((v["outcomes"][0], [w["longest_silence_ms"] for w in v["switches"]]), ("moved", [2900, 10_000]))
+
+
 if __name__ == "__main__":
     unittest.main()

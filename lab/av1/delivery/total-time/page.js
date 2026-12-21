@@ -69,6 +69,7 @@ const settled = (client) => frames.length + previews.length + failures.length ==
 // The harness slows the CPU here: after the browser's start, before anything timed.
 if (q.get("post")) await fetch(`${q.get("post")}hello`, { method: "POST" });
 const client = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
+  port: new Worker("/client/transport/downloader.js", { type: "module" }),
   ...OPTS,
   onFrame: (f) => {
     const i = f.frameIndex - (LAYERS - 1) * F;
@@ -96,5 +97,5 @@ issuedAt = q.get("origin") === "navigation" ? performance.timeOrigin : at();
 for (const i of q.get("asks")?.split(",").map(Number) ?? []) {
   client.requestFrame(i).then(exact, (e) => failures.push({ i, reason: String(e?.message ?? e) })).then(() => settled(client));
 }
-if (FILL || q.get("asks")) client.fill([...Array(FILL).keys()]);
+if (FILL || q.get("asks")) client.want([...Array(FILL).keys()]);
 else finish(client);

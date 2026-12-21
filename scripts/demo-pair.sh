@@ -30,9 +30,13 @@ for name, port in zip(("lossy", "exact"), ports):
 PY
 
 trap 'trap - EXIT; kill $(jobs -p) 2>/dev/null; wait' EXIT INT TERM
-cert=(--cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem)
-"$SERVER" --port 4433 --series "$DIR/$ID.sbnd" "${cert[@]}" >"$RUN/lossy.log" 2>&1 &
-"$SERVER" --port 4434 --series "$DIR/$EXACT.sbnd" "${cert[@]}" >"$RUN/exact.log" 2>&1 &
+serve=(--cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem)
+# A page on another host than the dialled one is refused unless listed, and a list replaces that default: docs/WIRE.md.
+if [[ "${DIAL:-127.0.0.1}" != "${BIND:-127.0.0.1}" ]]; then
+  for page in "http://${BIND:-127.0.0.1}:8765" http://127.0.0.1:8765 http://localhost:8765; do serve+=(--allow-origin "$page"); done
+fi
+"$SERVER" --port 4433 --series "$DIR/$ID.sbnd" "${serve[@]}" >"$RUN/lossy.log" 2>&1 &
+"$SERVER" --port 4434 --series "$DIR/$EXACT.sbnd" "${serve[@]}" >"$RUN/exact.log" 2>&1 &
 python3 server/dev-server.py --port 8765 --bind "${BIND:-127.0.0.1}" --metadata "$DIR/$ID.metadata.json" \
   --transport "$RUN/lossy-transport.json" \
   --exact-metadata "$DIR/$EXACT.metadata.json" --exact-transport "$RUN/exact-transport.json" >"$RUN/host.log" 2>&1 &

@@ -3,7 +3,8 @@
 **Status:** theory and a proposal for `deploy/`, 2026-11-12 (row HOSTNET-THEORY). Nothing here was measured in a
 forwarded mode: the phone run of 2026-11-11 ran every timed load with `--network host`, and its prod-like check, four
 loads through rootless podman's publish, was not run (`claude/phone-rows:docs/phone-rows/README.md` §Where the run
-departed). Every claim is labelled **sourced** (a quote or a line of source, §Sources), **derived** (reasoned from
+departed). §7 adds one measurement, 2026-12-08: rootful publish against host networking, a client off the host;
+rootless publish is still unmeasured. Every claim is labelled **sourced** (a quote or a line of source, §Sources), **derived** (reasoned from
 sourced facts, not observed) or **measured** (the run's rows, host mode only).
 
 ## The question
@@ -144,6 +145,34 @@ not run it:
 * **What it decides**: any tap drop in a counted load shows host-side loss read as congestion, and settles §5 for host
   networking on its own; with none, the fill times decide whether pasta's hop costs anything at a phone's rates, and
   the default stays published if it does not. One phone and one home link limit either answer to that link.
+
+## 7 · Measured 2026-12-08: rootful publish against host networking, a client off the host
+
+Not §6's check: the lab host runs rootful Docker only, so the arms are host networking (H, `deploy/compose.host.yml`) and
+rootful publish through Docker's bridge (P, `compose.yml` alone, `lab/host/deploy.sh published`); rootless publish, the mode
+§1–§2 argue against, is not an arm. No tap or server loss counter was read: fill times only. Protocol and rule pre-registered
+in the row (`claude/work-ledger:docs/queue/HOST-T7-PUBLISH.md`, 2026-12-08), reviewed blind against the run logs
+(`HOST-T7-PUBLISH-REVIEW.md`); raw rows `claude/work-ledger:docs/queue/HOST-T7-PUBLISH/`.
+
+**Fixtures and limits**: one small host (about 50 Mbit/s up), image `claude/release-v0` `4c07d34da`; six GitHub-hosted runners in
+five US regions, one a block; headless Chromium on SwiftShader; `usb_cine` (64 × 512², 8-bit, 16.8 MB decoded); 3 rounds a block of
+the two WebTransport clients and the WebSocket. The uplink was not shown to bind (at most 54 Mbit/s decoded, **derived**).
+
+| block | arm | RTT ms | WebTransport fill, median [range] ms | first exact picture, median [range] ms |
+| --- | --- | --- | --- | --- |
+| 1 | P | 114 | 2 768 [2 495–3 079] | 1 848 [1 663–2 273] |
+| 2 | H | 117 | 2 890 [2 635–3 171] | 2 050 [1 842–2 289] |
+| 3 | H | 139 | 3 466 [3 069–3 606] | 2 424 [2 022–2 647] |
+| 4 | P | 173 | 4 182 [3 727–4 409] | 2 740 [2 501–3 229] |
+| 5 | P | 197 | 4 446 [3 997–5 027] | 3 136 [2 667–3 611] |
+| 6 | H | 114 | 2 770 [2 489–3 019] | 1 875 [1 673–2 238] |
+
+**Measured**: 54 of 54 checks every frame exact on both arms. The one matched pair (blocks 1 and 6, the same region and RTT)
+ties. The rule's clauses did not fit P's medians split across H's range; the spread follows the runner's RTT in both arms
+(fill per ms of RTT 24.3–25.0 for H, 22.6–24.3 for P, **derived** by the review, not pre-registered). **Verdict, with its
+scope**: no cost of rootful publish detectable at this rate and these RTTs; host networking stays the deploy (decided
+2026-12-01), neither overturned nor newly proven; §5's case against rootless publish stays theory. A rerun pins the region,
+or alternates both arms inside one runner's session.
 
 ## Sources
 
