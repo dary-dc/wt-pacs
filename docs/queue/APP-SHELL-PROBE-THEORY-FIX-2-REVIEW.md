@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:38 UTC
-heartbeat: 2026-12-21 16:38 UTC
+heartbeat: 2026-12-21 16:40 UTC
 by: xtihVuWP
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decided by the brief: blind review of PR 581's second fix (`fc261c2eb` on `claud
 
 ## Resume
 
+2026-12-21 16:40 UTC: every new WebKit/emscripten/Chromium/client line re-read: all hold; Atomics.wait in a dedicated worker now derivable (WebCoreJSClientData.cpp:200). Next: check_links, checks i1/i1b/i1c, write Findings.
 2026-12-21 16:38 UTC: plan pushed; fix diff 612754b11..fc261c2eb read (§9 and line doc only). Next: re-read each new WebKit/emscripten/Chromium/client line at its tag.
 2026-12-21 16:38 UTC: claimed. Next: the brief.
 
