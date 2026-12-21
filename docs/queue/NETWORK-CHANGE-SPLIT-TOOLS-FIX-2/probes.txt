@@ -1,0 +1,5 @@
+The review probes re-run at 646e8ffc5, each appended to downloader.test.mjs before its last console.log (a temporary copy, deleted):
+PROBE 7 idle changes, no frame between: dials after each [2,3,4,5,6,7,8], closed [[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7]]
+PROBE then an ask: dials 8, frame 1 true
+PROBE idle redial: dials 2, closed [[1,1]]
+Before the fix (the fix review, at 496f5881c): dials after each [2,3,4,5,6,6,6].

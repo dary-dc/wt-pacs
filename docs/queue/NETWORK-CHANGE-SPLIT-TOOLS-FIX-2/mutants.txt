@@ -1,0 +1,8 @@
+Mutants at 646e8ffc5 (claude/network-change-split-tools), 2026-12-21, node on this container; client/transport/downloader.test.mjs, each run whole.
+killed  M1 the idle reset removed (the fix undone)                       -> FAIL seven idle changes, seven dials (dials after each 2,3,4,5,6,6,6); FAIL the next ask lands (7 dials)
+killed  M2 a failed idle dial gives the budget back (reset in the catch) -> FAIL one session and five refused re-dials, then nothing (161, then 242 dials)
+killed  M3 the budget reset before each idle try                         -> FAIL one session and five refused re-dials, then nothing (164, then 250 dials)
+killed  M4 `online` runs the redial option only (the fix review's mutant C) -> FAIL online recycled the session ([])
+killed  M5 every successful re-dial gives the budget back, idle or not   -> FAIL the ask fails as lost after five re-dials (97 dials)
+killed  M6 lost()'s default `idle = true` (the fix review's survivor A)  -> FAIL the ask fails as lost after five re-dials (97 dials)
+Unmutated: the whole file passes, three runs in a row.
