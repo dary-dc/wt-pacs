@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 14:28 UTC
-heartbeat: 2026-12-21 14:28 UTC
+heartbeat: 2026-12-21 14:30 UTC
 by: euDHcyq2
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: findings in `docs/queue/RELEASE-MINOR-FIXES-REVIEW/findings.md`.
 
 ## Resume
 
+2026-12-21 14:30 UTC: 2026-12-21 14:50 UTC: diff read, node tests and 4 mutants run on 22729b828; CI gate red (docs/lines/release.md 12 498 bytes > 12 288): blocker B1. Next: findings.md, append RELEASE-MINOR-FIXES-FIX and -FIX-REVIEW, done blocked
 2026-12-21 14:28 UTC: claimed. Next: the brief.
 
 ## Result
