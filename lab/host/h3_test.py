@@ -108,6 +108,58 @@ def test_config_is_the_protocols():
         assert line in h3.CONFIG, line
 
 
+def test_phone_config():
+    """The phone's S: the protocol's tuning kept, `workers` workers, the migration line's level logged, each GET's address."""
+    for workers in (1, 2):
+        conf = h3.phone_config(workers)
+        assert f"worker_processes {workers};" in conf and "worker_processes auto;" not in conf
+        assert "error_log /results/error.log info;" in conf
+        assert '"$http_range" $remote_addr $remote_port\';' in conf
+        for line in ("http3_stream_buffer_size 4m;", "quic_gso on;", "ssl_early_data off;", "listen 4434 quic reuseport;"):
+            assert line in conf, line
+    for bad in (["phone"], ["phone", "10", "3", "s1"], ["phone", "10", "1"], ["phone", "ten", "1", "s1"]):
+        assert h3.main(bad, {}) == 2, bad
+
+
+def test_addresses_labelled_across_both_logs():
+    """One address one label in both logs, v4 and v6, a port kept; a clock or a version is not an address."""
+    access = '1796.1 HTTP/3.0 206 10 0.001 "GET /f/000?tag=r0&g=1" "bytes=0-" 203.0.113.9 50001\n' \
+             '1797.2 HTTP/3.0 206 10 0.001 "GET /f/001?tag=r0&g=2" "bytes=0-" 2001:db8::7 50002\n'
+    error = "2026/12/21 15:43:12 [info] 7#7: *3 quic migrated to path seq:1 addr:[2001:db8::7]:50002 nginx/1.29.8\n" \
+            "2026/12/21 15:43:13 [info] 7#7: *3 client 203.0.113.9:50001 closed\n"
+    a, e = h3.labelled([access, error])
+    assert "203.0.113.9" not in a + e and "2001:db8" not in a + e
+    assert a.split("\n")[0].endswith("remote-1 50001") and a.split("\n")[1].endswith("remote-2 50002")
+    assert "addr:[remote-2]:50002" in e and "client remote-1:50001" in e
+    assert "15:43:12" in e and "nginx/1.29.8" in e
+
+
+def test_a_long_log_is_cut_at_a_line():
+    """The log's tail starts at a line, so no address is cut in two and left unlabelled."""
+    line = b"1796.1 HTTP/3.0 206 10 0.001 \"GET /f/000\" \"bytes=0-\" 198.51.100.23 50001\n"
+    data = line * (h3.LOG_BYTES // len(line) + 3)
+    cut = h3.tail(data)
+    assert len(cut) <= h3.LOG_BYTES and cut.startswith(b"1796.1 ") and cut.endswith(b"\n")
+    assert "198.51.100.23" not in h3.labelled([cut.decode()])[0]
+
+
+def test_phone_logs_written_labelled():
+    """In phone mode both logs reach the results labelled; the host's own runs keep the access log as it is."""
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        logs, results = Path(d, "logs"), Path(d, "results")
+        logs.mkdir()
+        results.mkdir()
+        Path(logs, "access.log").write_text('1.0 HTTP/3.0 206 1 0.0 "GET /x" "-" 192.0.2.4 4000\n')
+        Path(logs, "error.log").write_text("2026/12/21 15:00:00 [info] 1#1: *1 quic migrated to path seq:1 addr:192.0.2.4:4001\n")
+        h3.write_logs(logs, results, phone=True)
+        both = Path(results, "access.log").read_text() + Path(results, "error.log").read_text()
+        assert "192.0.2.4" not in both and both.count("remote-1") == 2
+        h3.write_logs(logs, results, phone=False)
+        assert "192.0.2.4" in Path(results, "access.log").read_text()
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

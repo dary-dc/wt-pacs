@@ -4,9 +4,12 @@ harness page and each series' frames as files beside their SHA-256 manifest; rem
 docs/transport/delivery-prior-art.md §8.1.
 
   h3.sh <seconds> <series>...    each series STUDIES/<id>.sbnd, or lab/host/h3-data/<id>.sbnd; an MP4 beside it is served too
+  h3.sh phone <seconds> <workers> <series>...   the phone's cells: `workers` 1 or 2, the error log at info, both logs'
+                                  client addresses labelled; docs/transport/evidence/h3-fetch.md §The rule for the phone's cells
   h3.sh place                     lab/host/h3-data/'s series copied into STUDIES (never over another), the server restarted
 """
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -18,6 +21,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "net-client"))
+from scrub import IPV4, IPV6  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -61,6 +67,40 @@ http {
     }
 }
 """
+
+
+def phone_config(workers):
+    """CONFIG with `workers` worker processes, nginx's info lines ("quic migrated to path") kept, each GET's client address."""
+    return (CONFIG.replace("worker_processes auto;", f"worker_processes {workers};")
+            .replace("error_log stderr notice;", "error_log /results/error.log info;")
+            .replace('"$http_range"\';', '"$http_range" $remote_addr $remote_port\';'))
+
+
+def labelled(texts):
+    """Each text with every IP address replaced by `remote-N`, one N an address across all of them, in order of first sight."""
+    labels = {}
+
+    def label(m):
+        try:
+            ipaddress.ip_address(m.group())
+        except ValueError:
+            return m.group()
+        return labels.setdefault(m.group(), f"remote-{len(labels) + 1}")
+
+    out = []
+    for text in texts:
+        for form in (IPV4, IPV6):
+            text = form.sub(label, text)
+        out.append(text)
+    return out
+
+
+def tail(data):
+    """The last LOG_BYTES of a log from a line's start, so no address is cut in two."""
+    if len(data) <= LOG_BYTES:
+        return data
+    data = data[-LOG_BYTES:]
+    return data[data.find(b"\n") + 1:]
 
 
 def bundle(path):
@@ -154,7 +194,7 @@ def settings(src):
     print("W quinn " + " ".join(re.findall(r'name = "quinn"\nversion = "([^"]+)"', lock)))
 
 
-def serve(seconds, series, env):
+def serve(seconds, series, env, workers=None):
     if port_taken():
         print(f"h3.sh: {PORT} is taken (the pair's exact server, or ceiling.sh?)")
         return 3
@@ -171,8 +211,9 @@ def serve(seconds, series, env):
             os.chmod(d, 0o755 if d.is_dir() else 0o644)
         (results / "manifests.json").write_text(json.dumps(manifests, indent=1) + "\n")
         conf = Path(scratch, "h3.conf")
-        conf.write_text(CONFIG)
-        print(f"S config\n{CONFIG}")
+        config = CONFIG if workers is None else phone_config(workers)
+        conf.write_text(config)
+        print(f"S config\n{config}")
         logs = Path(scratch, "logs")
         logs.mkdir(mode=0o777)
         os.chmod(logs, 0o777)
@@ -182,19 +223,27 @@ def serve(seconds, series, env):
             docker("run", "-d", "--name", NAME, "--network", "host", "-v", f"{out}:/srv/h3:ro", "-v", f"{conf}:/etc/nginx/h3.conf:ro",
                    "-v", f"{tls}:/tls:ro", "-v", f"{logs}:/results", "--entrypoint", "nginx", IMAGE,
                    "-c", "/etc/nginx/h3.conf", "-g", "daemon off;")
-            print(f"serving {seconds} s from {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)
+            print(f"S started, serving {seconds} s from {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", flush=True)
             time.sleep(1)
             print(own_check(env, series), flush=True)
             time.sleep(max(0, seconds - 1))
         finally:
             print(docker("logs", "--tail", "50", NAME, check=False).stderr.strip())
             docker("rm", "-f", NAME, check=False)
-            log = Path(logs, "access.log")
-            if log.exists():
-                data = log.read_bytes()
-                (results / "access.log").write_bytes(data[-LOG_BYTES:])
+            write_logs(logs, results, workers is not None)
             print(f"ended {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}; {NAME} removed", flush=True)
     return 0
+
+
+def write_logs(logs, results, phone):
+    """access.log as it is, or in phone mode with error.log, both labelled: their addresses are the phone's networks'."""
+    names = ["access.log", "error.log"] if phone else ["access.log"]
+    texts = [tail(Path(logs, n).read_bytes()).decode(errors="replace") if Path(logs, n).exists() else None for n in names]
+    if phone:
+        texts = labelled(t or "" for t in texts)
+    for name, text in zip(names, texts):
+        if text is not None:
+            (results / name).write_text(text)
 
 
 def own_check(env, series):
@@ -236,10 +285,17 @@ def place(env):
 def main(args, env=os.environ):
     if args == ["place"]:
         return place(env)
+    if args[:1] == ["phone"]:
+        if len(args) < 4 or args[2] not in ("1", "2"):
+            print("h3.sh phone <seconds> <workers, 1 or 2> <series>...")
+            return 2
+        args, workers = [args[1], *args[3:]], int(args[2])
+    else:
+        workers = None
     if len(args) < 2 or not args[0].isdigit() or not 1 <= int(args[0]) <= MAX_SECONDS or not all(map(SERIES.fullmatch, args[1:])):
-        print(f"h3.sh <seconds, 1 to {MAX_SECONDS}> <series>...  |  h3.sh place")
+        print(f"h3.sh <seconds, 1 to {MAX_SECONDS}> <series>...  |  h3.sh phone <seconds> <workers> <series>...  |  h3.sh place")
         return 2
-    return serve(int(args[0]), args[1:], env)
+    return serve(int(args[0]), args[1:], env, workers)
 
 
 if __name__ == "__main__":
