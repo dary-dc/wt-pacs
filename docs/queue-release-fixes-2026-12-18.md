@@ -36,6 +36,8 @@ run is read green. A conflict in a `docs/lines/` file keeps both sides; a confli
 | MAIN-BY-PR-DESIGN-FIX-REVIEW (the same) | 12-21 01:20 | MAIN-BY-PR-DESIGN-FIX done | blind; findings in its status file; not merged: the owner reads the design first | 12-23 23:00 |
 | RELEASE-MINOR-FIXES (added 2026-12-21 at the owner's word) | 12-21 13:00 | — | `claude/release-minor-fixes`: the minor findings below, closed or answered; its status file; draft PR into `claude/release-v0` | 12-22 20:00 |
 | RELEASE-MINOR-FIXES-REVIEW | 12-21 13:00 | RELEASE-MINOR-FIXES done | a merging review, as above | 12-23 20:00 |
+| RELEASE-MINOR-FIXES-FIX (appended by RELEASE-MINOR-FIXES-REVIEW, 12-21 14:55: blocker B1) | 12-21 14:55 | — | a commit on `claude/release-minor-fixes` (PR 580); its status file | 12-22 20:00 |
+| RELEASE-MINOR-FIXES-FIX-REVIEW (the same) | 12-21 14:55 | RELEASE-MINOR-FIXES-FIX done | a merging review of PR 580, as above | 12-23 20:00 |
 
 ## Briefs
 
@@ -230,3 +232,15 @@ sends; m2 the lab check's label says `VISIT_REPORTS=0`; m3 `defaults.md`'s `?tel
 `docs/lines/transport.md`: the cellular sitting ran 2026-12-10 (`claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`); it
 leaves the owed list for a pointer to its rows. *Rules out:* anything else. *Checked by:* the gate; each new test mutated; the comment
 budget.
+
+### RELEASE-MINOR-FIXES-FIX
+
+*Plan.* One commit on `claude/release-minor-fixes` (PR 580) closing `docs/queue/RELEASE-MINOR-FIXES-REVIEW/findings.md`:
+B1, `docs/lines/release.md` brought under the gate's 12 288 bytes by `docs/lines/README.md`'s rule (no open PR or row
+dropped), then CI's `gate` on the pushed commit read green, its telemetry step included (the PR's new `telemetry-check.mjs`
+checks never ran in CI). m1 as written. Nothing else changes. *Checked by:* `wc -c docs/lines/*.md`; CI's gate run read.
+
+### RELEASE-MINOR-FIXES-FIX-REVIEW
+
+*Plan.* A blind merging review of PR 580 after the fix: B1 closed (CI's `gate` green on the branch, the telemetry step's
+new checks passing in its log), nothing else changed but m1; then merged into `claude/release-v0` as §How these rows land.
