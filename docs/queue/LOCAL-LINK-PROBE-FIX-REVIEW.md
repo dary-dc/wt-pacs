@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 22:46 UTC
-heartbeat: 2026-12-21 22:51 UTC
+heartbeat: 2026-12-21 22:58 UTC
 by: TLg7ztYe
-outputs: (none yet)
+outputs: review of claude/app-shell-probe 349dd3fed, PR 584; findings in docs/queue/LOCAL-LINK-PROBE-FIX-REVIEW.md; not merged
 
 ## Plan
 
@@ -59,3 +59,11 @@ APK build and the 8 unit tests (no SDK in this container; the Kotlin change is o
 2026-12-21 22:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of LOCAL-LINK-PROBE-FIX on `claude/app-shell-probe` 349dd3fed (PR 584) and the restated protocol (ledger 55cc2a7cf). No blocker; not merged.
+B1 closed (derived): the study's script at dab24ea08 run here gives the restated bands exactly (fill slow ends 224.1 / 360.8 / 113.7 ms at 130 frames).
+m1-m4, n1-n3 closed: the clock-sign and stale-stamp mutants now fail the smoke (measured); the bracket rule restated; the shared buffer gated on isolation; the port feature checked in the aar.
+Run here (measured, cloud, function only): smoke exit 0; comment budget ok. Not redone: APK build, unit tests (no SDK here), gate; nothing on a phone.
+New, none blocks: m1 the smoke's mapping check passes when every frame time is null or shifted one frame (two mutants survive); n1-n3 small. In docs/queue/LOCAL-LINK-PROBE-FIX-REVIEW.md §Findings.
+Ready to merge (§Merges): claude/app-shell-probe at 349dd3fed.
+Owner, in plain words: the fixes to the phone test app are right: the pass/fail numbers for a whole 34 MB window now come from the study's own formula at the app's 130 pictures, and the smaller fixes hold. One leftover weakness in the desktop self-test (it would not notice if the app's timestamps went missing) does not affect the phone run, whose rows show the count. The phone run can go ahead. No decision asked.
