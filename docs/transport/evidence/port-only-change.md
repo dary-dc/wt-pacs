@@ -1,6 +1,6 @@
 # Does the server keep a connection's congestion window when only the client's port changes?
 
-Asked 2026-12-21 (the queue's network-change file). A carrier's NAT rebinding changes a client's UDP port and
+Asked 2026-12-21. A carrier's NAT rebinding changes a client's UDP port and
 nothing else; QUIC lets the sender keep its congestion window and RTT estimate across that change. The source
 reading that raised the question (the migration-mechanics study, draft PR 579, not merged) derived that this server
 resets them every time. Labels: **source**, **derived**, **measured**.
@@ -29,7 +29,7 @@ resets them every time. Labels: **source**, **derived**, **measured**.
 quinn, so `remote.is_ipv4()` is false and every move, port-only included, resets the window and the RTT estimate.
 The reset is in quinn's path layer, so it holds for every controller the server offers.
 
-## Protocol (2026-12-21, the row's brief; written and run by the same session)
+## Protocol (2026-12-21; written and run by the same session)
 
 Two tests in `server/src/transport/server.rs`, on `claude/server-port-change-window`:
 `an_ipv4_clients_port_change_keeps_the_congestion_window` and `an_ipv4_clients_new_address_resets_the_congestion_window`.
@@ -44,8 +44,8 @@ socket is emulated: the test's `DualStackView` wraps an IPv4 socket and maps eve
 receive and back on send, reporting `[::]` as its own, which is what ipv6(7) and quinn-udp's decoding above give
 quinn. A run on a real `[::]` socket is owed (below).
 
-## Results (measured, loopback, one container, 2026-12-21; raw rows on `claude/work-ledger`
-`docs/queue/SERVER-PORT-CHANGE-WINDOW/`)
+## Results (measured, loopback, one container, 2026-12-21; the raw rows are on the work ledger, linked from
+[`../../lines/transport.md`](../../lines/transport.md) §PRs)
 
 | server | socket | port-only change: cwnd before → after (5 runs) | kept |
 | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ unchanged keeps its path state as a plain IPv4 peer does. An IPv6 peer's port-on
 chose upstream (RFC 9000 allows either). Mutants: canonicalising one side only, taking the family from the raw
 address, and comparing the address with itself each fail a test; `||` for `&&` fails the new-address test.
 
-The cause is upstream's: a draft issue for quinn is in the row's status file, not filed.
+The cause is upstream's: a draft issue for quinn is on the work ledger beside the raw rows, not filed.
 
 ## Verdict and scope
 
@@ -81,7 +81,7 @@ on a link: a NAT-rebound phone on a cell link resumes at its old rate rather tha
 RFC 9000 above; unmeasured).
 
 Owed: the two tests on a host with IPv6 against a real `[::]` socket (`cargo test -p series-server --lib
-_congestion_window` with `DualStackView` replaced by `bind: None`), found by this row.
+_congestion_window` with `DualStackView` replaced by `bind: None`), found by this measurement.
 
 ## For the owner, in plain words
 
