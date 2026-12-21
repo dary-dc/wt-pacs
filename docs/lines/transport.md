@@ -99,6 +99,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* T6's cell T, with cells D and J, on the deployed viewer of two hosts on one phone, carrier and hour (2026-12-21):
+  `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR into
+  `claude/release-v0`, not merged.
 
 ## Waits for the owner
 
