@@ -69,6 +69,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
+* **Which network changes matter** (2026-12-21, sources only,
+  [`../transport/evidence/network-change-ranking.md`](../transport/evidence/network-change-ranking.md)): Wi-Fi lost and
+  joined first, then the resume after a cellular outage; one rate rests on a paper not yet read. Draft PR into
+  `claude/release-v0`, its blind review next. Feeds T8.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
