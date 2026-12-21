@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 17:03 UTC
-heartbeat: 2026-12-21 17:12 UTC
+heartbeat: 2026-12-21 17:16 UTC
 by: fuXV8Lmk
-outputs: claude/server-port-change-window e5c58db78
+outputs: claude/server-port-change-window cb9cb82ca, PR 589
 
 ## Resume
 
@@ -12,6 +12,16 @@ outputs: claude/server-port-change-window e5c58db78
 2026-12-21 17:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Confirmed and fixed. Measured (loopback, one container without IPv6, the dual-stack socket emulated by the test's DualStackView, Cubic): the server as built (release-v0 aa8e4958e) reset an IPv4 client's congestion window to 12 000 B on every port-only change on its default dual-stack socket (5 of 5); the IPv4-only socket, the control, kept it (5 of 5).
+Cause (source): quinn-proto 0.11.19 migrate() keeps path state only if remote.is_ipv4(); a dual-stack socket gives IPv4 peers as ::ffff:a.b.c.d (ipv6(7)) and nothing in quinn-udp/quinn canonicalises them.
+Fix: patches/quinn-proto-0.11.19-port-only-mapped.patch (canonical-address compare), the repo's third build-time quinn-proto patch; after it, kept 5 of 5 on both sockets; a new IP still resets (second test). Mutants: four of the patch and one of the emulation, each killed.
+RTT: kept estimators never raised min RTT (20 of 20); on loopback a reset is not visible in RTT, only in the window.
+Outputs: claude/server-port-change-window cb9cb82ca, draft PR 589 into claude/release-v0; docs/transport/evidence/port-only-change.md, a Decided row in docs/transport/design.md, docs/lines/transport.md; raw rows, gate steps and the upstream quinn issue draft (not filed) in docs/queue/SERVER-PORT-CHANGE-WINDOW/ and this file.
+Gate: gate.sh --quick --no-browser stops at prerequisites here (WASM client unbuilt; nothing installed); server, patch, budget, link and lab-patch steps run by hand, pass (3 link misses pre-exist on the base). Client, browser, ingest, deploy-audit and decoder steps not run.
+Limits: no real [::] socket, no real NAT, no timing; the line for migration-mechanics.md §3 is written above for PR 579 (that file is not on release-v0).
+In plain words: when a phone's carrier changes its port, the server threw away the speed it had learned and restarted from 12 kB; a one-line library patch keeps it, and a test holds it.
+Owner: whether to file the drafted quinn issue upstream (text above).
 
 ## Upstream draft (quinn; not filed)
 
