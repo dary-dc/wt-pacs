@@ -56,7 +56,10 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
   (PR 583), the phone's cells with stock HTTP/3 for B on Android (the fetch arm, PR 586); then a head-to-head on one
   phone, A or C against B on Android (a request held open) against D at its best, pre-registered 2026-12-21
   ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §5): it waits for B's held request
-  at the pace (the fetch arm) and D's three changes, built and reviewed, and for the runs above.
+  at the pace (the fetch arm) and D's three changes, built and reviewed, and for the runs above. Its blind review 2026-12-21:
+  two blockers owed before any run (B's held request must carry no frame ahead of the reader's ask; Q's rtnetlink notice,
+  which no app has, ranked against the OS's default-network event), one major (the setting contrast paired and split),
+  four minors, two nits; the fix is queued.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
