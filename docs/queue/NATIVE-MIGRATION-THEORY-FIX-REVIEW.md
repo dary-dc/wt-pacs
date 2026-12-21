@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 15:52 UTC
 heartbeat: 2026-12-21 15:57 UTC
 by: xiuv8XPk
-outputs: (none yet)
+outputs: claude/work-ledger (status file); reviewed claude/native-migration-theory 18a08d1a4, PR 582
 
 ## Plan
 
@@ -87,3 +87,9 @@ above "Until validated it sends at most three times …", the bullet it derives 
 2026-12-21 15:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: no blocker left. Reviewed the fix of PR 582 (`claude/native-migration-theory` 923e1f1f5, 18a08d1a4; `git diff 4b5994f84..` read whole, two files, every hunk tied to a finding); documents only, nothing run, nothing merged, findings in §Findings above.
+Closed: B1-B4, M1, M2, m1-m4, n2, n3, each re-checked at its source (crates, AOSP `main`, Linux v6.12, all sha256 prefixes matching) and every changed derivation redone (E `[2R, 3R] + X(f)`, E - D1 in `[-ΔX, R - ΔX]`, the bands 0.24-0.62 s, the refutation intervals).
+New, none a blocker: M1, the fill's `ΔX̂` (bytes twice / mean rate) is biased high in slow start, so the fill's refutation can fire on a correct §4; read it off D1's byte-arrival rows instead. m1, the "of 12" counts after grouping by presence; m2, the emulator's address binding pins the source only, so the emulated mobile-to-Wi-Fi old path never ends. n1-n6 small (the review's own n4 was wrong: `:262` is right).
+check_links: the same 5 unresolved before and after. The line doc on the study's branch is not this row's to push; this row pushed only the ledger.
+In plain words: the corrections the first review asked for are all made and they check out against the code and the arithmetic. One new point matters before the phone test: the way the test estimates how much a half-downloaded picture costs to resend overestimates it, which could make a correct prediction look wrong; it should be read off the timing rows directly. Nothing else stands in the way of the test or of the client's design.
