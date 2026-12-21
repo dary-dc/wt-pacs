@@ -159,6 +159,8 @@ def close_tab(port, page, target):
             urllib.request.urlopen(f"http://127.0.0.1:{port}/json/close/{target['id']}", timeout=10).close()
         except OSError as e:
             print(f"  tab {target['id']} not closed: {e}", flush=True)
+    finally:
+        page.ws.sock.close()
 
 
 def one_round(device, a, url, nonce):
@@ -176,7 +178,8 @@ def one_round(device, a, url, nonce):
         row["network"] = evaluate(page, "navigator.connection ? navigator.connection.type : null")
         for action, at_s in a.switch:
             time.sleep(max(0, opened + at_s - time.monotonic()))
-            switch = {"action": action, "planned_s": at_s, "at": evaluate(page, NOW), "host_before_ms": host_ms()}
+            switch = {"action": action, "planned_s": at_s, "after_done": bool(evaluate(page, a.done)),
+                      "at": evaluate(page, NOW), "host_before_ms": host_ms()}
             device.switch(action, page)
             switch["host_after_ms"] = host_ms()
             row["switches"].append(switch)
@@ -192,8 +195,10 @@ def one_round(device, a, url, nonce):
         close_tab(device.port, page, target)
 
 
-def stale_tabs(port, page):
-    return [t["url"] for t in devtools.tabs(port) if urllib.parse.urlparse(t.get("url", "")).path == page.split("?")[0]]
+def stale_tabs(port, base, page):
+    want = urllib.parse.urlparse(base + page)
+    return [t["url"] for t in devtools.tabs(port)
+            if urllib.parse.urlparse(t.get("url", ""))[:3] == (want.scheme, want.netloc, want.path)]
 
 
 def kinds(result):
@@ -208,7 +213,7 @@ def run(a):
     plan = round_order(arms, a.rounds, a.order)
     check_transport(a.base, a.transport)
     device = Simulated(a.port) if a.simulate else Phone(a.adb, a.port)
-    stale = stale_tabs(a.port, a.page)
+    stale = stale_tabs(a.port, a.base, a.page)
     if stale:
         raise SystemExit(f"STOP: close the tabs already showing {a.page} first: {stale}")
     end_net = phone_net.start(a.adb, a.net_log) if a.net_log and not a.simulate else None
@@ -220,7 +225,11 @@ def run(a):
                     url = page_url(a.base, a.page, arms[name], a.fill, a.pace, nonce)
                     began = host_ms()
                     row = {"round": r, "arm": name, "query": arms[name], "url": url, "began": began}
-                    row.update(one_round(device, a, url, nonce))
+                    try:
+                        row.update(one_round(device, a, url, nonce))
+                    except Exception as e:
+                        device.restore()
+                        row.update({"result": None, "why": f"raised {e!r}"})
                     row["ended"] = host_ms()
                     out.write(json.dumps(row) + "\n")
                     out.flush()
@@ -241,7 +250,7 @@ def parse(argv=None):
     ap.add_argument("--arm", action="append", type=parse_arm, required=True, help="NAME=QUERY, the page's options")
     ap.add_argument("--rounds", type=int, default=4)
     ap.add_argument("--order", help="each round's arms: A,B;B,A (default: rotated a place a round)")
-    ap.add_argument("--switch", action="append", type=parse_switch, help="ACTION@S, s from the tab's opening")
+    ap.add_argument("--switch", action="append", type=parse_switch, help="ACTION@S, s from the driver finding the tab")
     ap.add_argument("--fill", type=int, default=64, help="frames, 0 to leave the page's own")
     ap.add_argument("--pace", type=int, default=0, help="ms between asks, 0 for a fill")
     ap.add_argument("--settle", type=float, default=20, help="s between rounds")
@@ -255,6 +264,8 @@ def parse(argv=None):
     ap.add_argument("--port", type=int, default=9222)
     ap.add_argument("--simulate", action="store_true", help="desktop Chromium, each switch simulated in the page")
     a = ap.parse_args(argv)
+    if a.net_log and a.simulate:
+        ap.error("--net-log follows a phone's adb; --simulate has none")
     a.switch = sorted(a.switch or [("wifi-off", 8.0), ("wifi-on", 20.0)], key=lambda s: s[1])
     if a.budget is None:
         a.budget = a.fill * a.pace / 1000 + 90
