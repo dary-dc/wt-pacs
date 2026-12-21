@@ -1,0 +1,3 @@
+.dual-stack false: initial PathStats { rtt: 1.594957ms, min_rtt: 1.594957ms, cwnd: 12000, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5, sent_plpmtud_probes: 1, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1200 }
+dual-stack true: initial PathStats { rtt: 1.538459ms, min_rtt: 1.538459ms, cwnd: 12000, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5, sent_plpmtud_probes: 1, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1200 }
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 167 filtered out; finished in 0.89s

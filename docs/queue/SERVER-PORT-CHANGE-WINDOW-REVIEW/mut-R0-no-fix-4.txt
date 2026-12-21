@@ -1,0 +1,5 @@
+.dual-stack false: initial PathStats { rtt: 1.378995ms, min_rtt: 1.378995ms, cwnd: 12000, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5, sent_plpmtud_probes: 1, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1200 }
+dual-stack true: initial PathStats { rtt: 1.761678ms, min_rtt: 1.761678ms, cwnd: 12000, congestion_events: 0, lost_packets: 0, lost_bytes: 0, sent_packets: 5, sent_plpmtud_probes: 1, lost_plpmtud_probes: 0, black_holes_detected: 0, current_mtu: 1200 }
+thread 'transport::server::tests::an_ipv4_clients_port_change_keeps_the_congestion_window' (17071) panicked at server/src/transport/server.rs:1036:13:
+dual-stack true: the port change reset the window from 804281 to 12000
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 167 filtered out; finished in 0.85s

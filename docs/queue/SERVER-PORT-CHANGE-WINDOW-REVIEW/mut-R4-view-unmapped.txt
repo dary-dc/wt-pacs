@@ -1,0 +1,4 @@
+thread 'tokio-rt-worker' (12946) panicked at server/src/transport/server.rs:1122:34:
+quinn sent to an unmapped IPv4 address from a dual-stack socket
+thread 'tokio-rt-worker' (12946) panicked at /tmp/wt-rev/target/debug/build/quinn-a8a592a477eeed2a/out/quinn-0.11.11/src/mutex.rs:138:42:
+thread 'tokio-rt-worker' (12946) panicked at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:233:5:
