@@ -69,6 +69,13 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
+  Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
+  ([`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6), what a move keeps
+  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change costs
+  ([`../transport/evidence/network-change.md`](../transport/evidence/network-change.md)); the handover cell's tool,
+  `lab/session-survival/handover.py`, on the server's path rows (the client's address in each). Owed: the cell's phone run
+  (§5 there); the fix of `network-change.md` §7's protocol and its review; §6's five measurements, the owner's choice; the
+  cell's re-dial-over-move test case at 3 800, not 4 000.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.

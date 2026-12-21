@@ -100,16 +100,9 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **The network-change studies into the release** (2026-12-21): `claude/migration-docs` from this branch's tip, draft
-  PR #592; all eight reviewed study branches merged: PRs 575, 581, 582, 587 (documents only), then `claude/migration-official`
-  with its path rows ported onto the release's sampler (the client's address read at each sample, `path.rs`, a test that
-  the server's rows follow a port change), then PRs 577, 579, 576. Owed: the merging review; SPLIT-RUN-PROTOCOL-FIX-2's
-  fix to PR 576's §7, not yet done; `lab/switch-client/` (PR 585), which two links name.
-
-* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
-  pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
-  from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
-  installed on a host only by a local session. Its link fix, PR #564, merged 2026-12-17.
+* **The network-change studies into the release** (2026-12-21): `claude/migration-docs`, draft PR #592: all eight
+  reviewed study branches, `claude/migration-official`'s path rows ported onto the release's sampler. Owed: its review;
+  the native switch client (PR 585), which two paths name. The studies' own work: [`transport.md`](transport.md) T8.
 
 ## PRs
 

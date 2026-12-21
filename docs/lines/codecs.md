@@ -1,6 +1,6 @@
 # Codecs and lab
 
-Last verified 2026-12-21 for the migration entries (migration by platform: the review's corrections; migration mechanics, data in flight, read on the release's server; the network-change study, its fix and its §7), 2026-12-16 against `claude/release-v0` `71550b59b`, its element entry `e77ad7165` (LINE-DOCS-RELEASE: the file in
+Last verified 2026-12-16 against `claude/release-v0` `71550b59b`, its element entry `e77ad7165` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
 71550b59b:docs/lines/codecs.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The optimal-quality view, the study
@@ -20,35 +20,6 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **Migration by platform** (2026-12-20, `claude/migration-by-platform` from `claude/migration-official`, draft PR into
-  it): which browsers and native stacks keep a connection across a network change, documents only;
-  [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6. Reviewed 2026-12-20, no
-  blocker; its corrections made 2026-12-21 (Cronet's default off, the scope Chromium 159 and 160, Safari's WebTransport).
-  Owed: the corrections' blind review.
-* **Migration mechanics** (2026-12-21, `claude/migration-mechanics` from `claude/migration-official`, draft PR into it):
-  what a migrated connection keeps, by mechanism, per stack and per platform, documents only;
-  [`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md); its §5 (2026-12-21) the data in
-  flight on a move and the order frames complete, theory only; reviewed 2026-12-21 (one blocker: it read a server shape
-  the release removed) and rewritten the same day on `claude/release-v0`'s ranked streams (MIGRATION-IN-FLIGHT-FIX).
-  Owed: the fix's blind review (MIGRATION-IN-FLIGHT-FIX-REVIEW).
-* **What a network change costs** (NETWORK-CHANGE-THEORY, 2026-12-20, `claude/network-change-theory` from
-  `claude/migration-official`): theory and the phone's 2026-12-10 rows re-read, nothing run:
-  [`../transport/evidence/network-change.md`](../transport/evidence/network-change.md). Blind review 2026-12-20: two
-  blockers (a noticing delay assumed equal across stacks; formulas and bands for one switch only), fixed 2026-12-20,
-  PR 576; owed: the fix's review; the five measurements of its §6 wait on the owner's choice. 2026-12-21: §7 fixes how
-  measurements 1 to 4 run (SPLIT-RUN-PROTOCOL; setup checks, two cells, voids, verdict rules); blind review 2026-12-21: three blockers (the transport file over USB, a fixed switch phase, `change` on
-  estimates), fixed the same day (SPLIT-RUN-PROTOCOL-FIX); owed: the fix's review, a switch offset per round in PR 590's
-  driver, an advocate per option, and the lab host serving the page for measurement 2.
-* **The handover cell** (MIGRATION-PHONE-CELL, 2026-12-07, `claude/migration-official`, PR 507's branch): does a
-  WebTransport session move or die when the phone leaves Wi-Fi; the protocol, `lab/session-survival/handover.py` and
-  its dry run in [`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §5.
-  Owed: the phone run (local: the phone and a host), on PHONE-ROUND-PREP's card. Found on the way: at a
-  reading pace the downloader's 3 s stall never fires (§5, *A finding on the way*), not queued. Reviewed
-  (MIGRATION-PHONE-CELL-REVIEW: two blockers); fixed 2026-12-07 (MIGRATION-PHONE-CELL-FIX: an outcome a switch, one
-  arm, the clocks named, the dry run rerun `moved` then `died`); re-reviewed (-FIX-REVIEW: B3, a fast move lost to
-  clock skew); fixed 2026-12-07 (-FIX-2: a move's span 2 s earlier, unclaimed moves printed, four test cases); re-reviewed
-  (-FIX-2-REVIEW: B3 closed, no blocker; owed, no blocker: the re-dial-over-move test's move at 4 000 now falls in the
-  return's span, so nothing tests that a re-dial beats a move at one switch; 3 800 restores it).
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
