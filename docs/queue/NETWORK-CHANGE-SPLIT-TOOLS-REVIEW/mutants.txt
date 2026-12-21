@@ -1,0 +1,12 @@
+Reviewer's mutants at cae490725 (client/transport/downloader.test.mjs; lab/devices/phone_net_test.py, collector_test.py)
+killed  no transport-file read after a refused dial
+killed  that read only after a DialTimeoutError
+killed  recycle on change replaced by lost(true) (break before make)
+killed  phone_net: logcat seconds not turned into ms
+killed  phone_net: a clock check's host bracket swapped
+killed  phone_net: no clock check at the end
+killed  collector: --phone-net never starts the log
+SURVIVED `online` back to watch (the options never run on online)
+SURVIVED `offline` also runs the options
+SURVIVED the recycle guard `!resuming` dropped (recycle() re-checks after its dial: costs a dial only)
+SURVIVED phone_net: logcat without `-v epoch` (the fake adb ignores its arguments)
