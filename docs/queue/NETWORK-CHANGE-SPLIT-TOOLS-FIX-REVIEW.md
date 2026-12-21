@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 16:04 UTC
-heartbeat: 2026-12-21 16:04 UTC
+heartbeat: 2026-12-21 16:05 UTC
 by: sGhr7Mi3
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings and Result in this file.
 
 ## Resume
 
+2026-12-21 16:05 UTC: 16:15 UTC: plan pushed; read fix diff cae490725..496f5881c; tests green; review's probe now prints 2 dials (B1 closed). Next: own mutants in /tmp/claude-0/rv, phone_net tests, gate.
 2026-12-21 16:04 UTC: claimed. Next: the brief.
 
 ## Result
