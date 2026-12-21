@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 14:32 UTC
-heartbeat: 2026-12-21 14:36 UTC
+heartbeat: 2026-12-21 14:37 UTC
 by: gD17qQcM
-outputs: (none yet)
+outputs: claude/work-ledger f01de5ce0 (findings in this status file); reviewed claude/migration-mechanics ea5173268, PR 579, not merged
 
 ## Plan
 
@@ -102,3 +102,12 @@ nginx. No transport recommendation; no private names. The line doc on the output
 2026-12-21 14:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of `docs/transport/evidence/migration-mechanics.md` on `claude/migration-mechanics` at `ea5173268` (PR 579); not merged, nothing run; findings in §Findings above.
+Re-read 2026-12-21: every document quote re-fetched (all verbatim, all six standards' hashes match, RFC 10069 exists); every source cell at its tag (13 stacks, all tags newest that day); the derived labels re-derived.
+No blocker. The dual-stack finding holds from source (quinn-udp keeps IPv4 peers as mapped IPv6; quinn-proto resets on every change it sees as IPv6), corroborated by the product's own `admission.rs` `client_of`.
+M1: Chromium's alternate-network probe is off by default (`migrate_sessions_early_v2 = false`, `quic_context.h:182`), not "on in Chromium on Android"; on by default are the probe back to the default network and a port change on path degrading. No conclusion moves.
+M2: the Apple `.handover` quote is Network.framework's; URLSession's page says "seamless handover", so URLSession HTTP/3's "after the loss" is derived.
+M3: the short answer and §2 count the owner's five benefits differently.
+m1-m10: wrong line or symbol cites (quinn `rebind`, neqo `cid.rs`, nginx `:304`, Cronet's method name, HttpEngine's class, two RFC sections), a truncated quote, scope notes (quiche resend server-side, s2n client "no" derived), missed facts (msquic's client rebind keeps its window; Chromium multi-port; idle sessions do not migrate).
+For the owner, in plain words: the study is sound. What it says a moved connection keeps, and that no browser moves a WebTransport session, both hold. Our server as it listens today never keeps full speed when only the port changes, and that holds too. The fixes are wording and citations. One overstatement is worth knowing: Chrome on Android does not try a new network before the old one fails unless a field trial turns that on. A short fix round on PR 579 would close M1-M3 before MIGRATING-CLIENT-DESIGN cites the study. Whether to have one is the owner's or the coordinator's call.
