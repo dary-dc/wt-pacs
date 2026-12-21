@@ -83,16 +83,14 @@ load. *Never run*: Firefox, WebKit.
 ## In flight
 
 * **Where the product keeps more than one path** (2026-12-21): `docs/paths-inventory.md`, an inventory at `aa8e4958e`, nothing
-  removed; its review's findings closed, a proposal for every place and seven groups to build, simplest first; four stale doc
-  lines corrected. Draft PR #595 into this branch; a blind review of the proposals is next, then the owner reads them; not merged.
+  removed; a proposal for every place and seven groups to build, simplest first; four stale doc lines corrected. Draft PR #595 into
+  this branch; the proposals' review findings closed, a blind review of that fix next, then the owner reads them; not merged.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
   `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
   all 2026-12-18. In `main` and on the demo: PRs 567, 568, 569, 571 (four minor findings open) and 572, each named at
-  `git show 22729b828:docs/lines/release.md` §In flight. Next, for a later `main`: the memory window's share, PR 573,
-  merged here 12-18 (a tie, a jump fixed); the fuller report (steps, who), PR 574, in review. The minor findings of the
-  reports' reviews (the steps' cap tested, a step left for cine keeps no wait, the visit-report lab check current, a hide
-  before the host's answer still sends): PR 580, merged here 2026-12-21 (at `bdf9ac275`, fast-forward).
+  `git show 22729b828:docs/lines/release.md` §In flight. Next, for a later `main`: the fuller report (steps, who), PR 574, in
+  review; PRs 573 and 580 are merged here (`git show aa8e4958e:docs/lines/release.md`).
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
@@ -104,16 +102,13 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
-  pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
-  from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
-  installed on a host only by a local session. Its link fix, PR #564, merged 2026-12-17.
+* **The deploy agent** (`deploy/agent.py`, `deploy/README.md` §Deploying from a session): merged here 2026-12-17; installed on
+  a host only by a local session.
 
 ## PRs
 
 | PR | what | state |
 | --- | --- | --- |
-| #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
