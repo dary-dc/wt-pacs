@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 23:06 UTC
-heartbeat: 2026-12-21 23:09 UTC
+heartbeat: 2026-12-21 23:10 UTC
 by: yhRR7SZA
-outputs: review of claude/network-change-split-tools 41066cd87 (PR 583)
+outputs: review of claude/network-change-split-tools 41066cd87 (PR 583): ready to merge; findings in this file
 
 ## Plan
 
@@ -59,3 +59,12 @@ brief. Blind: I wrote none of PR 583 nor either review. Not merged.
 2026-12-21 23:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-21. No blocker: ready to merge `claude/network-change-split-tools` 41066cd87 (PR 583, draft), at the coordinator's merge (§Merges).
+M1 closed: an idle re-dial that opens gives the re-dial budget back, a refused one still spends it. The fix review's probe now dials at every one of seven changes ([2..8], was [2..6,6,6]); the first review's probe still gives 2 dials.
+m1 closed: `online` recycles under `change=recycle`, tested. The viewer is unchanged with neither key (`client/viewer/` not in the diff; the new line runs only when `idle`).
+Mutants of my own: 7 of 9 killed, the fix review's surviving one among them. Two survive (m1): how much budget a successful idle dial gives back (all of it, or only its own try) is not pinned by a test; they differ only when a change finds the budget already spent or work owed.
+Gate: CI's gate at 41066cd87 green (run 50917515384); here it stops at the WASM prerequisite; by hand the comment budget, downloader and link tests pass.
+Fixtures: the downloader's unit rig only (node 22, fake sessions); no phone, no browser, no timing claim.
+For the owner: the lab's "redial on a network change" option no longer runs out after five quick changes; it still stops trying on a dead network. The fix is one line and is ready to merge.
+Findings, mutants and probes: docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX-2-REVIEW.md and its folder.
