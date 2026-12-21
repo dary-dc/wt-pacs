@@ -69,6 +69,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
+  What 0-RTT would take off a reconnect (2026-12-21, theory and source, `claude/reconnect-0rtt`, a draft PR):
+  [`../transport/evidence/reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md); reviewed blind and corrected
+  2026-12-21 (a crowded server's Retry added); a blind review of the correction is owed.
 * **Which network changes matter** (2026-12-21, sources only,
   [`../transport/evidence/network-change-ranking.md`](../transport/evidence/network-change-ranking.md)): Wi-Fi lost and
   joined first by wait (no readable rate for either), then the session kept through a cellular outage, 70.8% of which
