@@ -1,0 +1,99 @@
+by hand on 496f5881c, 2026-12-21 16:08 UTC
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 412 files, 4525 links, 5009 backticked paths (348 named beside their commit or removal); 3 unresolved
+exit 1
+== python3 scripts/check_links_test.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
+exit 0
+== scripts/check_personal_paths.sh
+no personal path
+exit 0
+== bash client/transport/ts/product_test.sh
+
+added 5 packages, and audited 6 packages in 948ms
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+  dist/session.js  13.9kb
+
+⚡ Done in 4ms
+
+  dist/ws-session.js  12.3kb
+
+⚡ Done in 4ms
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+exit 0
+== node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, on online not offline, recycled, or nothing unless asked, the transport file read after a failed dial: ok
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+exit 0
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+exit 0
+== node lab/devices/plan.test.mjs
+ok: every arm once a round
+ok: predecessors balanced over the period
+ok: one first visit a round
+ok: a schedule resumes at its first round
+ok: quick mode: today's arm, 3 rounds
+ok: void pairs dropped (n 3, void 2)
+ok: median and range of in-round ratios (0.6, 0.5–0.8)
+ok: frame count (3)
+ok: every frame's bytes are its loose file's
+ok: a bundle with another magic is refused
+all tests passed
+exit 0
+== python3 lab/devices/collector_test.py
+ok: no token: the page is refused
+ok: a wrong token: refused
+ok: a wrong cookie: refused
+ok: no token: a post is refused
+ok: the token: the runner page
+ok: the page sets the token's cookie
+ok: cross-origin isolated
+ok: the kit's modules, as JavaScript
+ok: the lab's order
+ok: the rest of the checkout: not served
+ok: a climb out of the kit: not served
+ok: an arm's transport file, merged
+ok: an arm's printed settings, merged
+ok: an arm not started: no URL
+ok: the build
+ok: a bundle
+ok: a bundle name that climbs: refused
+ok: a post that is not rows: refused
+ok: rows: taken
+ok: rows: written whole, stamped
+ok: --phone-net: the phone's log beside the rows, a clock check first
+all tests passed
+exit 0
+== python3 lab/devices/phone_net_test.py
+ok: logcat asked for epoch times from now on (['logcat -v epoch -T 1 -s ConnectivityService'])
+ok: ip monitor asked for its timestamps (['shell ip -timestamp monitor link address route'])
+ok: a clock check at start and end ([{'source': 'clock', 'phone_ms': 1797000000250.0, 'host_before_ms': 1797869316906.33, 'host_after_ms': 1797869316910.1292, 'host_ms': 1797869316910.1362}, {'source': 'clock', 'phone_ms': 1797000000250.0, 'host_before_ms': 1797869317411.1794, 'host_after_ms': 1797869317414.3296, 'host_ms': 1797869317414.337}])
+ok: each clock check is bracketed by the host's
+ok: the logcat line on the phone's clock in ms ([{'source': 'logcat', 'phone_ms': 1797000001234.0, 'line': '1797000001.234  1000  1200 D ConnectivityService: Switching to new default network for: x using y', 'host_ms': 1797869316913.5225}])
+ok: a line without a time kept unparsed
+ok: a refused ip monitor is a row ([{'source': 'ip', 'exit': 2, 'stderr': 'ip: RTNETLINK answers: Permission denied', 'host_ms': 1797869316914.2124}])
+ok: every row carries the host's receipt time
+ok: a missing adb: both clock checks are rows ([{'source': 'clock', 'refused': "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptvbne9ho/no-such-adb'", 'host_before_ms': 1797869317414.827, 'host_after_ms': 1797869317415.2727, 'host_ms': 1797869317415.2825}, {'source': 'clock', 'refused': "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptvbne9ho/no-such-adb'", 'host_before_ms': 1797869317716.049, 'host_after_ms': 1797869317716.9648, 'host_ms': 1797869317716.9792}])
+ok: a missing adb: each follower is a row ({'logcat', 'ip'})
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpxseczdwn/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1797869317718.1404, 'host_after_ms': 1797869317919.3696, 'host_ms': 1797869317919.3801}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpxseczdwn/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1797869317920.644, 'host_after_ms': 1797869318122.9277, 'host_ms': 1797869318122.9426}])
+exit 0

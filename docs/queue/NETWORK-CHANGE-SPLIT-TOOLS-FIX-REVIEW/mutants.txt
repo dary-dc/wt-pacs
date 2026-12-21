@@ -1,0 +1,13 @@
+Fix reviewer's own mutants at 496f5881c, 2026-12-21, node 22 / python 3 on this container (client/transport/downloader.test.mjs; lab/devices/phone_net_test.py)
+killed   B: redial retires and dials through openSession without adopting (the idle session not adopted)  -> 2 FAIL
+killed   D: recycle on change replaced by an idle redial (break before make)                              -> 2 FAIL
+killed   P1: clock_row's timeout hard-coded to 10 s (ADB_TIMEOUT_S ignored)                               -> FAIL (hung adb)
+killed   P2: follow's missing-adb branch returns without a row                                            -> FAIL (missing adb)
+killed   P3: clock_row's caught error leaves an empty `refused`                                           -> 2 FAIL
+SURVIVED A: lost()'s default `idle = true` (every resume dials even with nothing owed) — equivalent today: every other
+         caller (an ask's failure, a fill's refusal, the stall) has an ask or a fill owed when it calls lost()
+SURVIVED C: `online` runs only the redial option (recycle never runs on online) — the online test covers redial only
+The review's survivors re-run here: killed  `online` back to watch -> 1 FAIL; killed  `offline` given the options -> 2 FAIL;
+killed  logcat without `-v epoch` -> FAIL. Equivalence of the
+dropped `!resuming` read and accepted: resume() nulls the session before its first await and re-adopts it microtasks
+before `resuming` clears, so no event sees both.
