@@ -5,11 +5,11 @@ plugins {
 
 android {
     namespace = "net.wtpacs.appshellprobe"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
     defaultConfig {
         applicationId = "net.wtpacs.appshellprobe"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1"
     }

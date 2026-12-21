@@ -18,9 +18,11 @@ function standInEchoes(corrupt) {
     return copy;
   };
   const channel = new MessageChannel();
-  channel.port2.onmessage = (e) => channel.port2.postMessage(echo(e.data));
+  channel.port2.onmessage = (e) => e.data instanceof ArrayBuffer && channel.port2.postMessage(echo(e.data));
   addEventListener("DOMContentLoaded", () => postMessage("echo-port", "*", [channel.port1]));
-  globalThis.probeEcho = { postMessage(buffer) { setTimeout(() => this.onmessage?.({ data: echo(buffer) })); } };
+  globalThis.probeEcho = { postMessage(buffer) {
+    if (buffer instanceof ArrayBuffer) setTimeout(() => this.onmessage?.({ data: echo(buffer) }));
+  } };
 }
 
 const server = spawn("python3", [new URL("serve.py", import.meta.url).pathname, "--port", PORT, "--echo-port", ECHO], { stdio: ["ignore", "pipe", "inherit"] });
