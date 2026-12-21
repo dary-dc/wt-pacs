@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 18:30 UTC
-heartbeat: 2026-12-21 18:32 UTC
+heartbeat: 2026-12-21 18:35 UTC
 by: 2HLhvgx5
-outputs: (none yet)
+outputs: claude/network-change-theory 363ae8df5, PR 576 (draft, not merged)
 
 ## Walk: each finding, then CLAUDE.md §Measurement
 
@@ -41,3 +41,18 @@ candidates — m6's advocates, the early/late/no-fire re-check. Gate not run (do
 2026-12-21 18:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, documents only: §7 of `docs/transport/evidence/network-change.md` on `claude/network-change-theory` (PR 576) at
+`363ae8df5` closes B1-B3, M1-M2, m1-m6, n1-n2; §6 unchanged; nothing built or run; the walk is above.
+B1: page and transport file from the lab host's own HTTPS origin, checked by C9 (both radios off, USB up, the fetch must
+fail); else measurement 2 does not run and a three-arm form runs. The viewer is not an arm (decided). B2: a per-round
+switch offset drawn uniform in [0, 937) ms (seed 20261221), listed, paired across arms. B3: only a type-changing
+`change` counts; early firing re-checked as implementation. M1: "not decided at this n" within 2 SE. M2: Williams order,
+30 s settle. Gate not run (documents only); link and path checks clean.
+Owed before the run: PR 590's driver needs switch times from the page's ready and an offset per round; an advocate per
+option (change=redial, change=recycle, follow=failure) from a session that wrote neither PR 583 nor 590; the lab host
+serving the lab page and its transport file. The fix's blind review is the next row.
+For the owner, in plain words: the plan for the phone evening now fetches the small settings file over the phone's radio
+rather than the USB cable, varies the moment Wi-Fi drops from round to round, and only counts the browser's "network type
+changed" signal. It also says when ten tries are too few to decide. Before it can run, the driver needs a small change,
+each new option gets a defender to put it in its best form, and the lab server must host the test page.
