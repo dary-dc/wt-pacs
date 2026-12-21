@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 16:55 UTC
-heartbeat: 2026-12-21 16:57 UTC
+heartbeat: 2026-12-21 16:58 UTC
 by: 4skYhnb4
-outputs: (none yet)
+outputs: claude/work-ledger: findings in docs/queue/MIGRATING-CLIENT-DESIGN-REVIEW.md; FIX rows appended; claude/migrating-client-design 0fc75ae46 line doc; PR 587 not merged
 
 ## Plan
 
@@ -75,3 +75,19 @@ reference give it, *CM* §6.2; the make-before-break fallback named). The verdic
 2026-12-21 16:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 587 (`86ee4cb6d`) reviewed blind as each candidate's advocate; findings in §Findings above. Two blockers, so
+MIGRATING-CLIENT-DESIGN-FIX and its review are appended, and MIGRATION-HEAD-TO-HEAD-PROTOCOL now also needs the FIX.
+B1: B on Android is written below its best: Chromium skips migration only when no request stream is open (*CM* §6.2, source
+code), so a downloader that holds one request open moves on every switch, not 0.1–0.3 of them (*theory*). B2: no owed run
+can choose B; the head-to-head names A or C against D only. M1: C's UI cost assumes a native UI per platform, while the
+README's §4 lists one-codebase shapes. m1: D has no noticing lever where `change` does not fire (a page liveness check,
+theory). m2: "at most 0.05–0.17 s" inverts *NC*'s lower bound. n1, n2: the drawing owed; the Apple elimination's wording.
+The verdict "theory does not pick one" stands; A, C's network part, D's three changes and B on iOS hold at their best.
+Fixtures: documents and source lines already quoted in reviewed evidence; nothing re-fetched, built or run; gate not run
+(a line-doc edit only).
+
+In plain words: the design is fair to the in-app QUIC client, the full native app and the browser, but undersells the
+cheapest option on Android, fetching frames over HTTP/3 in the browser itself. Chrome moves such a connection to the new
+network whenever a request is open, and the page can simply always keep one open; the design assumed it would happen only
+by luck, and then left that option out of the deciding test. Both are to be fixed before that test is written.
