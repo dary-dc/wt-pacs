@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 15:58 UTC
-heartbeat: 2026-12-21 15:58 UTC
+heartbeat: 2026-12-21 16:01 UTC
 by: NtMWh4fH
-outputs: (none yet)
+outputs: findings in docs/queue/MIGRATION-IN-FLIGHT-FIX-REVIEW.md on claude/work-ledger (d88d6be44); PR 579 not merged
 
 ## Plan
 
@@ -70,3 +70,10 @@ one observation on the release's defaults table. Not merged.
 2026-12-21 15:58 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: blind review of MIGRATION-IN-FLIGHT-FIX (claude/migration-mechanics a5638b470, line doc bfb3a29e2, PR 579): no blocker; not merged. Theory only, nothing run.
+B1 closed: release f76188be3 re-read (link.rs :46, :131-134, :203, :215; stream-shape.md :6-10; tuning.rs default Bbr; downloader.js :542, :569, :291-295); the overtake and the one re-send re-derived; the verdict "delays, at worst re-sends one frame, breaks nothing" holds on the release.
+m1-m3, n1-n3 closed, each at quinn-proto 0.11.18 (crate re-fetched, same sha256): pto_count carried, reset only on newly acked (always validated on a server); ACKs processed before migrate; BBR's default window 240 000 B (the fix's correction of the review is right); every table cell reproduces. Nothing outside the findings changed.
+New: m1 MIGRATION-IN-FLIGHT's own Result still states the retracted "single stream keeps them in order" (correct it in place); n1 a clause on which holes are lost at once; n2 the plain-words band is the mobile one. o1, outside this work: the release's docs/defaults.md:39 says the initial window is quinn's 12 000, but under the default BBR it is 240 000 B.
+Fixtures: documents and code at the commits named; RTT band from one phone, one carrier, one place, one host, eight rounds. Gate not run (docs only, no WASM build here); no CI runs on the branch.
+For the owner: the corrected study now describes the server you actually release, and its conclusion survives: a network switch can make a picture late, or have one picture sent twice, but the viewer never shows anything wrong. Separately, the release's defaults table understates the server's starting send window (it says 12 000 bytes; the code starts at 240 000) and should be corrected by the release line.
