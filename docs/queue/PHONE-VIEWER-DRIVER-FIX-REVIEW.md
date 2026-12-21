@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 20:44 UTC
-heartbeat: 2026-12-21 20:44 UTC
+heartbeat: 2026-12-21 20:46 UTC
 by: aMUCosLM
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Rules out: changing PR 591's code; running on a phone.
 
 ## Resume
 
+2026-12-21 20:46 UTC: 2026-12-21 20:46 UTC: plan pushed; diff bd9fcda2c..a684cfa5a read whole, 23 tests pass; next: build the dry run's prerequisites (ingest/tools.sh, client/transport/ts/build.sh), dry run with reports offered + a send control, own mutants, gate
 2026-12-21 20:44 UTC: claimed. Next: the brief.
 
 ## Result
