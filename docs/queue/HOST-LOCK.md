@@ -3,4 +3,4 @@
 held by: (free)
 since: 2026-12-21 17:01 UTC
 heartbeat: 2026-12-21 17:01 UTC
-last: PHONE-NETWORK-2026-12-21, 2026-12-21 15:42 to 17:05 UTC: arm A (the 12-10 migration cell repeated, 8 rounds); its server on UDP 4434 only during the cell, then removed from /tmp; lab-host/jobs 0777571e4 at start and end; the deploy (a3ac5c27e, host mode) untouched
+last: PHONE-NETWORK-2026-12-21, 2026-12-21 15:42 to 17:01 UTC: arm A (the 12-10 migration cell repeated, 8 rounds); its server on UDP 4434 only during the cell, then removed from /tmp; lab-host/jobs 0777571e4 at start and end; the deploy (a3ac5c27e, host mode) untouched

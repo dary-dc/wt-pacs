@@ -1,12 +1,12 @@
 state: done (arm A); C, B and measurement 1, D/E, P wait on their rows (below)
 started: 2026-12-21 15:42 UTC
-heartbeat: 2026-12-21 17:05 UTC
+heartbeat: 2026-12-21 17:01 UTC
 by: a local run session (the owner's phone)
 outputs: claude/work-ledger docs/phone-rows/raw/2026-12-21/phone-network/a-migration/ (rows), docs/phone-rows/raw/2026-12-21/tools/ (cell-a.sh, handover_am_ctx.py, dial_probe.py)
 
 ## Resume
 
-2026-12-21 17:05 UTC: arm A done, HOST-LOCK freed. Data only: nothing decided here, no other row's state changed.
+2026-12-21 17:01 UTC: arm A done, HOST-LOCK freed. Data only: nothing decided here, no other row's state changed.
 The phone network-change arms (network-change.md §6 on `claude/network-change-theory`; h3-fetch.md on `claude/h3-outage`):
 A ran; C waits on H3-PHONE-CELL-BUILD and its review (queued by the coordinator at 15:42 after this session reported the gap
 below); B and measurement 1 on NETWORK-CHANGE-SPLIT-TOOLS-FIX; D/E on NATIVE-MIGRATION-CLI-FIX and NATIVE-MIGRATION-THEORY-FIX;
@@ -27,7 +27,7 @@ rounds, arm `built`. The page and client at `265ba3a7b`; `series-server` built f
 build, the same binary, sha256 `7b416adcba32b403…`), on the lab host's UDP 4434 for the cell only, the host's CA certificate.
 
 **The host**: the lab host (its ceiling about 53 Mbit/s, `host-ceiling.md`; nothing here is a rate), the release deployed at
-`a3ac5c27e` in host mode, untouched; HOST-LOCK held 15:42-17:05 UTC; `lab-host/jobs` `0777571e4` at the start and the end
+`a3ac5c27e` in host mode, untouched; HOST-LOCK held 15:42-17:01 UTC; `lab-host/jobs` `0777571e4` at the start and the end
 (`heads.txt`), so no runner job during the cell. The server copy and its `/tmp` files removed after.
 
 **The phone**: the Galaxy S23, Android 16, **Chrome 159.0.8154.107** (12-10: 158.0.8127.107), on the laptop's USB charging,
