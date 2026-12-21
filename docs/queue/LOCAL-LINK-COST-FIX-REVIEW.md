@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 21:09 UTC
 heartbeat: 2026-12-21 21:11 UTC
 by: kpQJUKyi
-outputs: (none yet)
+outputs: findings in docs/queue/LOCAL-LINK-COST-FIX-REVIEW.md (PR 593 at dab24ea08, not merged)
 
 ## Plan
 
@@ -54,3 +54,10 @@ No blocker. Every finding of the review is closed or rightly argued; m5 is one o
 2026-12-21 21:09 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21: a blind review of LOCAL-LINK-COST-FIX on PR 593 (`claude/local-link-cost` dab24ea08), findings in this file's §Findings; not merged.
+Checked: every Chromium 153.0.8010.0 line the fix added or kept re-read at the tag; L9 re-fetched (verbatim now); the Android WebSocket band recomputed by hand (6.54 ms a frame, 189.5 ms a fill, binds above 1 435 Mbit/s) and the script's output equal to §3's pasted block; readsize.py re-run (106 reads, 101 small).
+B1, m1-m4, n1, n3 closed as asked; n2 rightly argued (the study's input_stream.cc:121 and :151 are correct at the tag; the review's line numbers were wrong).
+No blocker. Minor m5: the owner's paragraph says a fill takes "a fifth of a second" but for iPhone's message pipe; the next slow end is 246 ms, a quarter. Nits n4 (105 vs the simulation's 106 reads), n5 (the fill's first 100 small reads).
+The line doc lives on the study's branch, not this row's; left as the fix wrote it (owed: this review, then the probe's timed checks).
+Owner, in plain words: the corrections hold. The study now rightly says Android's local socket switches to big reads partway through each picture, its numbers recompute, and its answer stands: none of the three local links slows the viewer. One small wording slip remains in the plain-words paragraph (a fifth of a second should be a quarter). No decision asked.
