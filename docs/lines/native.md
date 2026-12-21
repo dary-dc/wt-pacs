@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 for §In flight's survey, 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -31,6 +31,11 @@ only where it beats the browser on a measurement.
   does). The image still copies the crate, which the workspace needs to resolve.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
+
+* **Which ways keep a reader's frames coming across a network change** (2026-12-21): a survey beyond the design's A–D on
+  `claude/migrating-client-design`, and whether the goal is the reader's wait rather than migration:
+  [`../native/evidence/candidate-discovery.md`](../native/evidence/candidate-discovery.md), `claude/candidate-discovery`,
+  draft into `claude/release-v0`; its blind review is owed.
 
 ## PRs
 
