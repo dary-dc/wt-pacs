@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-21 18:30 UTC
-heartbeat: 2026-12-21 18:30 UTC
+heartbeat: 2026-12-21 18:32 UTC
 by: Xj4tQfb4
 outputs: (none yet)
 
@@ -71,6 +71,7 @@ run. `scripts/gate.sh` not run: documents only, nothing changed in §5.
 
 ## Resume
 
+2026-12-21 18:32 UTC: findings pushed (46899c367): no blocker; M1, m1-m2, n1-n2; next: docs/lines/native.md on claude/migrating-client-design, then done
 2026-12-21 18:30 UTC: claimed. Next: the brief.
 
 ## Result
