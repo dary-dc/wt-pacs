@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-21 15:11 UTC
 heartbeat: 2026-12-21 15:17 UTC
 by: 1tyhJSUh
-outputs: (none yet)
+outputs: findings docs/queue/MIGRATION-IN-FLIGHT-REVIEW/findings.md on claude/work-ledger; fix rows appended; PR 579 not merged
 
 ## Plan
 
@@ -24,3 +24,11 @@ Checked by: each finding cites source text or file:line at a tag. If a blocker: 
 2026-12-21 15:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-21 15:20 UTC: blind review of `migration-mechanics.md` §5 at `ced06ed09` (PR 579); findings in `docs/queue/MIGRATION-IN-FLIGHT-REVIEW/findings.md`; not merged.
+Held: all 17 RFC 9000/9002 quotes verbatim in the sections named (texts re-fetched, same sha256 prefixes); every quinn-proto 0.11.18 line named (crate `a9746dbde176`; 0.11.19's diff touches none of them); every derivation redone (1 024 ms PTO, n = 5, the table's cells); the client at `ea5173268` as described.
+**B1 (blocker)**: §5(c) reads the server at `ea5173268` (`--stream-mode shared`, one stream) and says `claude/release-v0` differs only in the client's generation check. False for the server: the release ships one uni stream a frame, asks ranked above fills, `--stream-mode` removed (`link.rs` :46, `docs/adr/stream-shape.md` "Adopted 2026-12-11"). So on the release a later frame can overtake one begun on the old path, an ask goes before a lost fill's retransmit, and the "per-frame only" re-send applies; the plain-words "none can overtake" is wrong there. The verdict "a move delays, breaks nothing" likely survives but must be re-derived on the release.
+Minor: m1 PTO backoff (`pto_count`, per connection) can carry over from the dead path; m2 holes below the client's highest-received packet are declared lost at t₀+R/2; m3 the controller unnamed (release default `Bbr`). Nits n1–n3.
+Appended: MIGRATION-IN-FLIGHT-FIX and -FIX-REVIEW; MIGRATING-CLIENT-DESIGN now needs the FIX-REVIEW instead of this row.
+Fixtures: a reading only, nothing run; client and server at `ea5173268` and `claude/release-v0` `0318beb2d`; Chromium's receiver not read.
+For the owner: the section's standards and library reading is right — lost bytes are resent over the new network within a few round trips, and a picture is never doubled or scrambled. But it describes the server's old one-stream shape; the release sends each picture on its own stream with requested pictures first, so after a move pictures can arrive out of order. The client files them by number, so this most likely only costs time, but the section must be redone on the release's server before the client design relies on it.
