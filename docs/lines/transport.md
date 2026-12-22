@@ -77,7 +77,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   (§5 there); §6's five measurements, the owner's; before §7's first round, a switch offset per round in PR 590's driver, an advocate per option, the
   lab host serving the page for measurement 2 and the page's build named; the cell's re-dial-over-move test case at
   3 800, not 4 000. Emulator pilot (`claude/emulator-pilot`,
-  [`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md)): failed 12-22 (Wi-Fi back), twice.
+  [`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md)): failed 12-22 (Wi-Fi back), twice;
+  passed 12-22 with `mobile_data_always_on` at 0 (`claude/emulator-data-off`, draft PR into `claude/emulator-pilot`), and
+  the event order ran on it ([`switch-event-order.md`](../transport/evidence/switch-event-order.md)): questions 1 and 2
+  read, question 3 (HTTP/3 `fetch` across a switch) owed, it needs an HTTP/3 server; a review is owed.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
