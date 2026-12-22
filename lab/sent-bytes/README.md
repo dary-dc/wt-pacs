@@ -13,6 +13,7 @@ here is a result.
 | `timeouts.json` | the pilot's visit timeouts per form, amended into the page before the counted rows |
 | `rows/` | the rows, committed as they land |
 | `fix-plan.json`, `fix-timeouts.json`, `fix-rows/` | the same for [`the-window-from-the-delivered-rate.md`](../../docs/transport/evidence/the-window-from-the-delivered-rate.md), run by `.github/workflows/sent-bytes-fix.yml` on a change of `fix-plan.json` |
+| `once-plan.json`, `once-rows/` | the same for [`a-jump-writes-each-frame-once.md`](../../docs/transport/evidence/a-jump-writes-each-frame-once.md), run by `.github/workflows/fill-written-once.yml` on a change of `once-plan.json`, with `fix-timeouts.json`'s timeouts; `summary.py OUT ROWS… --ref WT0` reads it against today's client |
 
 ```bash
 node lab/htj2k-transports/run.mjs --form c150-kernel --pilot --arms "WT,WT',WT-window,WT-bound,WT-burst,WS" --out lab/sent-bytes/rows/x.jsonl

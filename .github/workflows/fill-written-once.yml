@@ -1,0 +1,148 @@
+# A jump writing each frame once, on GitHub's runners: docs/transport/evidence/a-jump-writes-each-frame-once.md, through the transports rig.
+# What runs is lab/sent-bytes/once-plan.json's mode: off, smoke, pilot or counted (lab/sent-bytes/README.md).
+name: fill-written-once
+
+on:
+  push:
+    branches: [claude/fill-written-once]
+    paths: [lab/sent-bytes/once-plan.json]
+
+# A push while a run is going queues the next run behind it rather than cancelling it.
+concurrency:
+  group: fill-written-once
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python3 lab/htj2k-transports/plan.py lab/sent-bytes/once-plan.json | tee -a "$GITHUB_OUTPUT"
+
+  setup:
+    needs: plan
+    if: needs.plan.outputs.mode != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      SERIES: ${{ github.workspace }}/lab/htj2k-transports/.series
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust and Playwright (no browser of its own; the runner's Chrome is used)
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+      - id: series
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.series
+          key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
+      - if: steps.series.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ingest/.build/aom-3.15.1
+            ingest/.build/dav1d
+            ingest/.build/openjph
+          key: coders-${{ hashFiles('ingest/tools.sh') }}
+      - if: steps.series.outputs.cache-hit != 'true'
+        name: The series, coded through the ingest
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nasm meson
+          lab/htj2k-transports/fixture.sh "$SERIES"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.nginx
+          key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
+      - run: lab/htj2k-transports/runner-setup.sh "$SERIES" && lab/sent-bytes/runner-setup.sh
+      - run: ls -l "$SERIES"; playwright --version
+
+  visits:
+    needs: [plan, setup]
+    if: needs.plan.outputs.mode != 'off'
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      SERIES: ${{ github.workspace }}/lab/htj2k-transports/.series
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust and Playwright (no browser of its own; the runner's Chrome is used)
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.series
+          key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.nginx
+          key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
+      - run: lab/htj2k-transports/runner-setup.sh "$SERIES" && lab/sent-bytes/runner-setup.sh
+      - name: Today's client, as arms WT0 and WT0' load it
+        run: |
+          git fetch -q --no-tags --depth=1 origin 56e6a4ddd990fe897bd9ffd22ddb1dd152f9a413
+          mkdir -p lab/htj2k-transports/.base
+          git archive FETCH_HEAD client | tar -x -C lab/htj2k-transports/.base
+      - name: The server with the GET path, telemetry and the lab's levers; the clients' bundles
+        run: |
+          cargo build -q --release -p series-server --features lab-get,telemetry,lab-levers
+          bash lab/htj2k-transports/build.sh
+      - name: The visits
+        env:
+          ARGS: ${{ matrix.args }}
+          NAME: ${{ matrix.name }}
+        run: |
+          # shellcheck disable=SC2086
+          NODE_PATH="$(npm root -g)" node lab/htj2k-transports/run.mjs $ARGS --chrome /opt/google/chrome/chrome \
+            --out "lab/sent-bytes/once-rows/$NAME.jsonl"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rows ${{ matrix.name }}
+          path: lab/sent-bytes/once-rows/
+          if-no-files-found: ignore
