@@ -19,6 +19,13 @@ page="$BUILD/page"
 mkdir -p "$page"
 cp "$HERE"/page/* "$HERE/tiny.ivf" "$ROOT/client/decode/wasm/dav1d/dav1d.mjs" "$DAV1D/simd-mt.js" "$DAV1D/simd-mt.wasm" "$page/"
 
+openssl req -x509 -sha256 -newkey rsa:2048 -nodes -days 2 -subj "/CN=probe CA" -keyout "$BUILD/ca.key" -out "$BUILD/ca.pem" \
+  -addext "basicConstraints=critical,CA:true" -addext "keyUsage=critical,keyCertSign" 2>/dev/null
+openssl req -newkey rsa:2048 -nodes -subj "/CN=$HOST" -keyout "$BUILD/host.key" -out "$BUILD/host.csr" 2>/dev/null
+openssl x509 -req -sha256 -in "$BUILD/host.csr" -CA "$BUILD/ca.pem" -CAkey "$BUILD/ca.key" -CAcreateserial -days 2 \
+  -out "$BUILD/host.pem" -extfile <(printf "subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,digitalSignature,keyEncipherment\n" "$HOST") 2>/dev/null
+openssl x509 -in "$BUILD/ca.pem" -outform der -out "$BUILD/ca.der"
+
 build_app() {
   local name=$1 bundle=$2 localnet=$3 app="$BUILD/$1/Probe.app"
   mkdir -p "$app"
@@ -36,16 +43,12 @@ PY
   xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" \
     "$HERE/Probe.swift" -o "$app/Probe"
   cp -R "$page" "$app/page"
+  cp "$BUILD/ca.der" "$app/"
   codesign --force --sign - "$app"
 }
 build_app plain net.wtpacs.iosshellprobe 0
 build_app localnet net.wtpacs.iosshellprobe.localnet 1
 
-openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=probe CA" -keyout "$BUILD/ca.key" -out "$BUILD/ca.pem" \
-  -addext "basicConstraints=critical,CA:true" -addext "keyUsage=critical,keyCertSign" 2>/dev/null
-openssl req -newkey rsa:2048 -nodes -subj "/CN=$HOST" -keyout "$BUILD/host.key" -out "$BUILD/host.csr" 2>/dev/null
-openssl x509 -req -in "$BUILD/host.csr" -CA "$BUILD/ca.pem" -CAkey "$BUILD/ca.key" -CAcreateserial -days 2 \
-  -out "$BUILD/host.pem" -extfile <(printf "subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\n" "$HOST") 2>/dev/null
 python3 -I "$HERE/serve.py" "$page" "$BUILD/host.pem" "$BUILD/host.key" "$PORT" &
 SERVER=$!
 trap 'kill $SERVER; for d in "${DEVICES[@]:-}"; do xcrun simctl delete "$d" || true; done' EXIT

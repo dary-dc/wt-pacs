@@ -166,6 +166,22 @@ final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     report.write(page: page ?? ["unparsed": message.body])
   }
 
+  /// Trusts the run's throwaway CA, bundled as ca.der, for the https checks.
+  func webView(
+    _ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
+    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+  ) {
+    guard let trust = challenge.protectionSpace.serverTrust,
+      let der = try? Data(contentsOf: Bundle.main.url(forResource: "ca", withExtension: "der")!),
+      let ca = SecCertificateCreateWithData(nil, der as CFData)
+    else { return completionHandler(.performDefaultHandling, nil) }
+    SecTrustSetAnchorCertificates(trust, [ca] as CFArray)
+    var error: CFError?
+    let trusted = SecTrustEvaluateWithError(trust, &error)
+    report.native["trustEvaluated"] = trusted ? "ok" : String(describing: error)
+    completionHandler(trusted ? .useCredential : .performDefaultHandling, trusted ? URLCredential(trust: trust) : nil)
+  }
+
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
     report.write(page: ["navigationError": String(describing: error)])
   }

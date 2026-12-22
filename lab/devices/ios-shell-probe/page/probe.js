@@ -3,8 +3,22 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const within = (ms, promise) => Promise.race([promise, sleep(ms).then(() => "timeout")]);
 const errorText = (e) => `${e?.name}: ${e?.message}`;
 
-function report(fields) {
-  const all = { href: location.href, userAgent: navigator.userAgent, ...fields };
+const errors = [];
+addEventListener("error", (e) => errors.push(e.message));
+addEventListener("unhandledrejection", (e) => errors.push(errorText(e.reason)));
+
+async function ownHeaders() {
+  try {
+    const h = (await fetch(location.href, { cache: "no-store" })).headers;
+    return { coop: h.get("cross-origin-opener-policy"), coep: h.get("cross-origin-embedder-policy") };
+  } catch (e) {
+    return { error: errorText(e) };
+  }
+}
+
+async function report(fields) {
+  const page = { isSecureContext, crossOriginIsolated: self.crossOriginIsolated, ownHeaders: await ownHeaders() };
+  const all = { href: location.href, userAgent: navigator.userAgent, page, errors, ...fields };
   document.getElementById("out").textContent = JSON.stringify(all, null, 1);
   webkit.messageHandlers.result.postMessage(JSON.stringify(all));
 }
@@ -53,6 +67,10 @@ async function threads() {
   const r = { crossOriginIsolated: self.crossOriginIsolated, typeofSharedArrayBufferBefore: typeof SharedArrayBuffer };
   if (query.get("global") === "1") self.SharedArrayBuffer = sharedMemory().buffer.constructor;
   r.typeofSharedArrayBuffer = typeof SharedArrayBuffer;
+  const post = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (...message) {
+    try { return post.apply(this, message); } catch (e) { errors.push(`Worker.postMessage: ${errorText(e)}`); throw e; }
+  };
   const printed = [];
   await loadScript("simd-mt.js");
   const M = await within(20000, Dav1dModule({ print: (s) => printed.push(s), printErr: (s) => printed.push(s) }));
@@ -118,7 +136,7 @@ async function stream() {
 
 const runs = { memory, threads, socket, stream };
 try {
-  report(await runs[query.get("run")]());
+  await report(await runs[query.get("run")]());
 } catch (e) {
-  report({ error: errorText(e), stack: e?.stack });
+  await report({ error: errorText(e), stack: e?.stack });
 }

@@ -107,6 +107,13 @@ nothing in 60 s is a row marked `timeout`, kept. Behaviour should not vary betwe
 Runs before this page's commit, and any run of a commit whose harness differs from it, are **pilots** and not counted;
 the counted run is named below with its commit.
 
+**Pilot, 2026-12-22, not counted** (run `50933844998`, commit `6e92df3bf`, one round). The three https checks never
+loaded: TLS error -1200 on both runtimes, the throwaway CA not trusted (a harness fault). The harness then changed,
+predictions and rules untouched: the app trusts the run's CA through its navigation delegate (`SecTrustSetAnchorCertificates`,
+the outcome recorded as `trustEvaluated`); every row also records `isSecureContext`, the page's own COOP and COEP as a
+same-origin `fetch` of its URL reads them back, uncaught errors, and in i1c each `Worker.postMessage` that throws. The
+pilot's other rows are in the counted run's shape and are not quoted as results.
+
 ## Results
 
 None yet.
