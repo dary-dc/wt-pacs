@@ -124,7 +124,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1 on the phone: the default controller, `bbr` against `cubic-restart` and `bbr-bound`, Wi-Fi then mobile, fill, jump
   and bytes sent: sitting C on that page (pre-registered, 3.5 GB), cell C and `lab/phone/controllers.py` on
-  `claude/phone-controller-cell`, review next. Owed: the lab host's ports 4435–4436 open; not run.
+  `claude/phone-controller-cell` (#653); after its review the rule bounds F and J at a median 1 + δ (re-pushed at
+  `3d48a6e8f`) and the tools carry its fixes; their review next. Owed: the lab host's ports 4435–4436 open; not run.
 
 ## Waits for the owner
 
