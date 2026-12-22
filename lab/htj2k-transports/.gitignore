@@ -1,2 +1,4 @@
 .series/
 .nginx/
+dist/
+rows/

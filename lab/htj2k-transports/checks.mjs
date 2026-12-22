@@ -1,0 +1,137 @@
+/** The run's metrics and checks, as functions of a visit's record. docs/transport/evidence/exact-frames-under-loss.md §6, §8 */
+import crypto from "node:crypto";
+
+export const FILL = [...Array(16).keys()];
+export const JUMP_TO = 40;
+export const DIRECTIONS = ["client->server", "server->client"];
+
+/** Forms, §4: one-way delay in ms, the loss arguments, and the loss each way in percent. */
+export const FORMS = Object.fromEntries(
+  [["c", [], 0], ["r1", ["--loss", "1"], 1], ["r3", ["--loss", "3"], 3],
+    ["b1", ["--loss-model", "ge", "--ge-p", "0.2525", "--ge-r", "25"], 1],
+    ["b3", ["--loss-model", "ge", "--ge-p", "0.7732", "--ge-r", "25"], 3]]
+    .flatMap(([kind, loss, percent]) => [[20, 40], [75, 150]].map(([delay, rtt]) => [
+      kind === "c" ? `c${rtt}` : `${kind}-${rtt}`,
+      { delay, loss, percent, bursty: kind.startsWith("b") },
+    ])),
+);
+
+export function relayArgs(form, mutate) {
+  const f = FORMS[form];
+  const loss = mutate === "ge-r-100" ? f.loss.map((a, k) => (f.loss[k - 1] === "--ge-r" ? "100" : a)) : f.loss;
+  return ["--tun", "--rate-kbit", "20000", "--queue-ms", "100", "--delay-ms", String(f.delay), ...loss, "--self-timing"];
+}
+
+/** A 31-bit seed from (form, run, round, arm, kind): no two visits share a loss draw (§8 Order). */
+export function seedOf(...key) {
+  return crypto.createHash("sha256").update(key.join("|")).digest().readUInt32BE(0) >>> 1;
+}
+
+/**
+ * §6's metrics in ms from the page's epoch stamps; a visit that timed out takes, for each metric it did not reach, the
+ * time at the timeout (§8), J from the ask or, with no ask, the whole limit.
+ */
+export function metrics({ kind, dial, askAt, end, timedOut, lastByte }) {
+  const t = (i) => lastByte[i];
+  const reached = FILL.every((i) => t(i) !== undefined);
+  const fillEnd = reached ? Math.max(...FILL.map(t)) : end;
+  const out = { F0: (t(0) ?? end) - dial };
+  if (kind === "jump") {
+    out.J = (t(JUMP_TO) ?? end) - (askAt ?? dial);
+    out.JF = fillEnd - dial;
+    return out;
+  }
+  out.F = fillEnd - dial;
+  let done = dial;
+  const gaps = [];
+  for (const i of FILL) {
+    if (t(i) === undefined) break;
+    const now = Math.max(done, t(i));
+    if (i > 0) gaps.push(now - done);
+    done = now;
+  }
+  out.gaps = gaps;
+  out.G = Math.max(...gaps, ...(timedOut && !reached ? [end - done] : []));
+  return out;
+}
+
+/** The relay's exit tally each way, and its self-timing guard's p99 in ms. */
+export function tally(log) {
+  const tun = log.match(/tun client->server sent (\d+) lost (\d+) overflowed (\d+) codel (\d+) \| server->client sent (\d+) lost (\d+) overflowed (\d+) codel (\d+)/);
+  const side = (k) => tun && { sent: +tun[k], lost: +tun[k + 1], overflowed: +tun[k + 2], codel: +tun[k + 3] };
+  const p99 = log.match(/self-timing packets \d+ late p50 \S+ p99 (\S+)/);
+  return { [DIRECTIONS[0]]: side(1), [DIRECTIONS[1]]: side(5), guardP99: p99 ? Number(p99[1]) : null };
+}
+
+/** The drop log's lines each way, and its runs: drops at consecutive arrival indices are one run. */
+export function dropRuns(log) {
+  const out = {};
+  for (const dir of DIRECTIONS) {
+    const idx = log.split("\n").map((l) => l.split(" ")).filter((w) => w[1] === dir).map((w) => Number(w[2]));
+    const runs = [];
+    for (let k = 0; k < idx.length; k++) {
+      if (k > 0 && idx[k] === idx[k - 1] + 1) runs[runs.length - 1] += 1;
+      else runs.push(1);
+    }
+    out[dir] = { lines: idx.length, runs: runs.length, meanRun: runs.length ? idx.length / runs.length : null, maxRun: Math.max(0, ...runs) };
+  }
+  return out;
+}
+
+/** The busiest core's busy fraction over a span of two /proc/stat readings. */
+export function busiest(a, b) {
+  return Math.max(...a.map((c, k) => (b[k].busy - c.busy) / Math.max(1, b[k].total - c.total)));
+}
+
+/**
+ * §8's VOID reasons (a machine fault, or check 1, 2 or 3 failing) and why the run stops (checks 4 and 5), or null.
+ * `arm`: `{ quic }` an arm whose banner must read bbr, `{ tcp }` one whose sockets must, `{ proto }` its fetches' protocol.
+ */
+export function judge(row, arm) {
+  const voids = [];
+  if (row.crash) voids.push(`crash: ${row.crash}`);
+  if (!(row.relay.guardP99 <= 1)) voids.push(`relay guard p99 ${row.relay.guardP99} ms`);
+  if (row.busiestCore?.visit > 0.95) voids.push(`a core ${(100 * row.busiestCore.visit).toFixed(0)} % busy`);
+  if (arm.quic && !arm.quic.every((key) => new RegExp(`^${key}=.*congestion=bbr\\b`, "m").test(row.banner))) voids.push("check 1: the banner does not read congestion=bbr");
+  const cc = row.tcpCongestion ?? [];
+  if (arm.tcp && !(cc.length && cc.every((c) => c === "bbr"))) voids.push(`check 1: the server's sockets ran ${cc.join(",") || "nothing read"}`);
+  for (const dir of DIRECTIONS) {
+    const lost = row.relay[dir]?.lost;
+    if (row.relay.log[dir].lines !== lost) voids.push(`check 2: ${dir} drop log ${row.relay.log[dir].lines} lines, tally lost ${lost}`);
+  }
+  const spoke = row.protocols ?? [];
+  if (arm.proto && !(spoke.length && spoke.every((p) => p === arm.proto))) voids.push(`check 3: spoke ${spoke.join(",") || "nothing"}, not ${arm.proto}`);
+  if (arm.ws && !row.upgrade) voids.push("check 3: no WebSocket upgrade read");
+  row.void = voids.length ? voids : undefined;
+  if (row.crash) return null;
+  const owed = row.kind === "jump" ? [...FILL, JUMP_TO] : FILL;
+  const wrong = owed.filter((i) => i in row.lastByte && row.exact?.[i] !== true);
+  if (wrong.length) return `check 5: frame ${wrong.map((i) => `${i} ${row.exact?.[i] ?? "unchecked"}`).join(", ")}`;
+  const missing = owed.filter((i) => !(i in row.lastByte));
+  if (missing.length && !row.timedOut && !row.void) return `frame ${missing.join(", ")} not delivered: ${JSON.stringify(row.failures)}`;
+  if (arm.proto && row.kind === "jump" && !row.void) {
+    const t = row.lastByte;
+    const owedAtAsk = FILL.filter((i) => !(t[i] <= row.askAt));
+    const after = owedAtAsk.slice(1).filter((i) => t[i] <= t[JUMP_TO]);
+    if (after.length) return `check 4: frame ${JUMP_TO} landed after frame ${after.join(", ")}`;
+  }
+  return null;
+}
+
+/** Check 2 pooled over a form's visits: the loss each way within ±20 % of the form's, and on a `b` form runs of 3–5. */
+export function pooledLoss(form, rows) {
+  const f = FORMS[form];
+  const fails = [];
+  const out = {};
+  for (const dir of DIRECTIONS) {
+    const sum = (k) => rows.reduce((n, r) => n + (r.relay[dir]?.[k] ?? 0), 0);
+    const offered = sum("sent") + sum("lost") + sum("overflowed") + sum("codel");
+    const percent = offered ? (100 * sum("lost")) / offered : 0;
+    const lines = rows.reduce((n, r) => n + r.relay.log[dir].lines, 0);
+    const runs = rows.reduce((n, r) => n + r.relay.log[dir].runs, 0);
+    out[dir] = { offered, percent, meanRun: runs ? lines / runs : null };
+    if (Math.abs(percent - f.percent) > 0.2 * f.percent) fails.push(`${dir} loss ${percent.toFixed(3)} %, the form's ${f.percent} %`);
+    if (f.bursty && !(out[dir].meanRun >= 3 && out[dir].meanRun <= 5)) fails.push(`${dir} mean run ${out[dir].meanRun?.toFixed(2)} packets, not 3–5`);
+  }
+  return { ...out, fails };
+}
