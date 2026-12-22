@@ -1,0 +1,28 @@
+{
+ "input": 92,
+ "read": 4022286,
+ "w5m": 0,
+ "w1h": 75580,
+ "out": 25351,
+ "requests": 48,
+ "side_requests": 0,
+ "start_load": 48037,
+ "peak_context": 110086,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.9165,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T18:14:14.871Z",
+ "through": "2026-12-22T18:19:26.545Z",
+ "session_id": "a35ffc5f-cb33-5069-b327-ca91472e8e85",
+ "line": "usage: 48 requests (0 subagent), read 4022k, write 0 5m + 76k 1h, input 92, output 25k, start load 48k, peak context 110k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.92 at list price, claude-opus-5-5, through 2026-12-22 18:19 UTC",
+ "branch": "claude/phone-controller-cell",
+ "remote_session": "cse_01BSzJmwuV9SC1R5FTTyJeja",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
