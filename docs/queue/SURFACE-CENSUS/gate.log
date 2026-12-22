@@ -1,0 +1,11 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== by hand at c27060b0b: the gate stops at its prerequisites (no WASM client build here); the steps this change can move:
+comment budget ok
+line docs within 12 288 bytes
+checked 447 files, 4876 links, 5781 backticked paths (376 named beside their commit or removal); 3 unresolved
+a personal path above: take it from the environment, or make it relative to the repository
+lab/surface-census/jsreport.py:3:ROOT = "/home/user/wt-pacs"
+lab/surface-census scripts parse
+no personal path
