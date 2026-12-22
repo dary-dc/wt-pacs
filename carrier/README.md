@@ -53,7 +53,6 @@ it with `pcs/send-package.sh`; why and how is [`docs/adr/pcs-transfer.md`](../do
 
 ```bash
 cat > profile <<'END'
-transport tcp                     # quic is refused: the upload is the script's, over curl
 metadata  zstd                    # or plain
 carrier   https://pacs.example:443
 cert      pcs.pem

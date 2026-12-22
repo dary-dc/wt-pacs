@@ -109,7 +109,8 @@ PDF, which at this point should agree"; they do not, so:
   only (a member of 8 GiB or more refused); `--profile`, exit 2 for a profile error and 4 for other I/O; the package
   kept in the outbox with what each revision carried until `committed`, checked against its name before each call of
   `send-package.sh` (embedded, unchanged), rebuilt only when it fails or is gone; a late instance makes an addition of
-  the instances no earlier revision carried. `transport quic` is refused (the upload is curl's). tar 0.4.46, zstd
+  the instances no earlier revision carried. `transport quic` is refused (the upload is curl's; *2026-12-22:* the
+  `transport` setting is removed, ADR §15.9). tar 0.4.46, zstd
   0.13.3 (libzstd 1.5.7 bundled), xxhash-rust 0.8.19, locked; 11 tests, 18 mutations, all caught. Found: a lost kept
   file rebuilt after a late instance's bundle conflicts. Its reply word is still #164's `committed` (D3). Built
   **without resend-identity logic, on purpose**, until the update model (§5) is confirmed.

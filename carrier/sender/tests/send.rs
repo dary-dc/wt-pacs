@@ -50,7 +50,7 @@ fn receiver(setup: &Setup, judging: Arc<AtomicBool>, mut judge: Judge) -> Arc<Mu
 fn profile(setup: &Setup, outbox: &Path, extra: &str) -> PathBuf {
     let path = setup.dir.join("profile");
     let text = format!(
-        "transport tcp\nmetadata zstd\ncarrier https://{}\ncert {}\nkey {}\ncacert {}\n\
+        "metadata zstd\ncarrier https://{}\ncert {}\nkey {}\ncacert {}\n\
          stall 5\nbackoff 1\npoll 1\noutbox {}\n{extra}",
         setup.addr,
         setup.site_a.cert_pem.display(),
@@ -172,13 +172,19 @@ async fn a_refusal_resends_the_kept_bytes() {
     );
 }
 
-/// A profile asking for QUIC is refused at start: this sender's upload is the script's, over TCP.
+/// A profile line that is no setting, as the removed `transport tcp`, is refused at start with
+/// nothing built.
 #[tokio::test]
-async fn a_quic_profile_is_refused_at_start() {
-    let setup = Setup::start("sender-quic", Duration::from_secs(5)).await;
-    let exam = exam(&scratch("quic"));
-    let profile = profile(&setup, &setup.dir.join("outbox"), "transport quic\n");
+async fn a_profile_with_an_unknown_setting_is_refused_at_start() {
+    let setup = Setup::start("sender-unknown", Duration::from_secs(5)).await;
+    let exam = exam(&scratch("unknown"));
+    let profile = profile(&setup, &setup.dir.join("outbox"), "transport tcp\n");
     let out = run(&profile, &exam).await;
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(
+        stderr(&out).contains("\"transport tcp\" is not a setting"),
+        "{}",
+        stderr(&out)
+    );
     assert!(!setup.dir.join("outbox").exists(), "built before refusing");
 }

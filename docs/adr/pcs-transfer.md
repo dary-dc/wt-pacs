@@ -798,7 +798,6 @@ One file per deployment, read at start:
 
 | setting | values | default |
 | --- | --- | --- |
-| `transport` | `tcp`; `quic` refused at start (*2026-12-01:* the carrier's HTTP/3 listener, which it once named, is removed: link.md §12.4) | `tcp` |
 | `metadata` | `zstd` (the limited-link profile) or `plain` | `zstd` until a site's link is shown not to gain (§5, design-state §2) |
 | `carrier`, `cert`, `key`, `cacert`, stall, attempts, backoff, poll and wait | as `send-package.sh` reads them (link.md §12.5) | as there |
 | `outbox` | where packages and their records are kept | — (required) |
@@ -808,9 +807,10 @@ The receiver needs no profile: it reads both forms of the metadata member. The c
 *Changed by the build:* the file is one `<setting> <value>` a line, `#` to the end of a line a comment, an unknown
 setting refused (exit 2). `carrier`, `cert`, `key`, `cacert` and `outbox` are required; `stall`, `attempts`,
 `backoff`, `poll` and `wait` become `send-package.sh`'s `STALL_SECS`, `ATTEMPTS`, `BACKOFF_SECS`, `POLL_SECS` and
-`WAIT_SECS`. **`transport quic` is refused at start in every build:** the upload is `send-package.sh` over stock curl,
-which has no HTTP/3 (link.md §12.4), and no new transport was built. A QUIC sender is a client to write when C1 says
-QUIC is worth it.
+`WAIT_SECS`. **There is no `transport` setting:** the upload is `send-package.sh` over stock curl, which has no HTTP/3
+(link.md §12.4). The build had one, `tcp` only and `quic` refused, left from the carrier's removed HTTP/3 listener;
+it was removed 2026-12-22, so a `transport` line is now refused as any unknown setting is. A QUIC sender is a client
+to write when C1 says QUIC is worth it.
 
 ### 15.10 Test plan
 
@@ -845,7 +845,7 @@ failed; the code was then restored.
 | `send::a_stored_package_is_dropped_and_not_sent_again` | through the carrier and the script: exit 0, `<n>.stored` written, the package deleted; a second call uploads nothing | the stored mark (and the deletion) removed |
 | `send::a_lost_package_is_rebuilt_and_not_sent_twice` | no verdict within `wait 2`: exit 4; the kept file deleted; the next call rebuilds the same name, the carrier holds it, one arrival in all | the build time as mtime (the rebuild then conflicts, exit 3) |
 | `send::a_refusal_resends_the_kept_bytes` | a kept file with a flipped byte is rebuilt before it is sent; `refused retry` then `committed`: exit 0, both arrivals the built bytes; then an addition refused twice: exit 3 after exactly one resend, the package still kept | the kept file not checked before sending |
-| `send::a_quic_profile_is_refused_at_start` | `transport quic`: exit 2, no outbox made | `quic` accepted |
+| `send::a_profile_with_an_unknown_setting_is_refused_at_start` | `transport tcp`, the removed setting: exit 2, "is not a setting", no outbox made (*2026-12-22:* was `a_quic_profile_is_refused_at_start`, `transport quic` refused) | an unknown setting ignored |
 
 Not built here, being #163's: the receiver's refusal of a package by its name's hash, a flipped group byte by its
 group's name and a flipped bundle byte by its frame digest; and "the same groups stored" under both profiles, which is

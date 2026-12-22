@@ -55,10 +55,6 @@ impl Profile {
             let (key, value) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
             let value = value.trim().to_string();
             match (key, value.as_str()) {
-                ("transport", "tcp") => {}
-                ("transport", _) => bail!(
-                    "transport {value}: this sender uploads with send-package.sh, over TCP only"
-                ),
                 ("metadata", "zstd" | "plain") => compressed = value == "zstd",
                 ("outbox", _) => outbox = Some(PathBuf::from(value)),
                 _ => match SCRIPT_SETTINGS.iter().find(|(name, _)| *name == key) {
