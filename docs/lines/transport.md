@@ -124,7 +124,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The stop on the viewer and under a keep part (12-22, `claude/stop-keep-reach`, draft PR 664 into `claude/jump-wait`,
   page §8): the cap on the keep reach landed (`1c52edcab`, tested, mutated); §8's rule gave DROP (the stop worse on a
   far jump than none, beyond the A/A gap), so the downloader's call is removed (`2d3613cb3`, 12-22, its review's B1);
-  the reading behind it (*derived*): no effect of the stop on the jump shown either way. Owed: the fix's blind review.
+  the reading behind it (*derived*): no effect of the stop on the jump shown either way. The fix's blind
+  review (12-22): no blocker, ready to merge into `claude/jump-wait`.
 
 ## Waits for the owner
 
