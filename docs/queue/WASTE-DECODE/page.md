@@ -96,7 +96,7 @@ other than the last one painted.
 
 | resource | floor | `dbts_a1` (N 56, B 56) | `dbts_b1` (N 50, B 15) | AV1 view G 1 / G 8 + exact | counted ÷ floor | needed or waste |
 | --- | --- | --: | --: | --: | --: | --- |
-| decodes | frames held + evicted frames shown again | 56 | 57 (51–58); indexed set 58 (57–62) | 56 / 56 | 1.0 / 1.14–1.24 / 1.0 | needed (below) |
+| decodes | frames held + evicted frames shown again | 56 | 57 (51–58); indexed set 58 (57–62); a lower bound (§Corrected) | 56 / 56 | 1.0 / 1.14–1.24 / 1.0 | needed (below) |
 | coded bytes into a decoder's heap, a decode | 1 × coded | 1 | 1 | — (WebCodecs) | 1.0 | needed |
 | samples out of the decoder's heap, a decode | 1 S | 1 S | 1 S | — | 1.0 | needed |
 | samples copied for the XXH3 check, a decode | 0 | 1 S | 1 S | 0 (views carry no digests) | — (floor 0) | **waste**, fix structural |
@@ -147,3 +147,11 @@ back, 5 s idle); no window change, no exact ask, no cine, no colour, no ultrasou
 build), SwiftShader, software decode, 4-core container, loopback, 1024 × 768 at DPR 1. Counts only. Not run: a phone, a GPU,
 Firefox, WebKit, a real link. The session's wait after the fill for the last slice shown is 10 s on `dbts_b1` (it waits for
 slice B − 1, not N − 1): idle time only, no count changed by it.
+
+**Corrected by its review (WASTE-DECODE-REVIEW, 2026-12-22;** `docs/queue/WASTE-DECODE-REVIEW/findings.md` M1, F1).
+On `dbts_b1` the session's two waits read the last progress event, which still showed the window before the jump: the
+fill after `End` was given the 10 s timeout, not its end, and `rows.jsonl` r2 none at all (51 decodes, 24 shown). At
+the counters' read 4 of 6 `dbts_b1` runs had 11 (10) of the window's 15 held and no decode for 4.3–4.7 s, so their
+decode counts are lower bounds and "once the fill has ended nothing is owed" does not hold for them; the run whose fill
+completed decoded 62 (1.24). The verdicts stand (the decodes needed, the 95.2 MB unchanged: a WASM memory only grows).
+Whether the fill stops short is FILL-STOPS-SHORT's question.

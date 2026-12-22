@@ -211,6 +211,8 @@ Closes 2026-12-29 23:59 UTC.
 | WEB-IMAGE-SLIM-REVIEW | 12-22 16:55 | WEB-IMAGE-SLIM done | blind, §Reviews; not merged | 12-28 12:00 |
 | OPENJPH-C-ABI | 12-22 16:55 | WASTE-OPEN-REVIEW done, DECODER-REPIN-REVIEW done | `claude/openjph-c-abi` from `claude/release-v0`; the decoders rebuilt by CI; an interleaved run; draft PR | 12-28 12:00 |
 | OPENJPH-C-ABI-REVIEW | 12-22 16:55 | OPENJPH-C-ABI done | blind, §Reviews; not merged | 12-29 12:00 |
+| FILL-STOPS-SHORT (from here: appended by WASTE-DECODE-REVIEW, 12-22 16:35) | 12-22 16:30 | — | `claude/fill-stops-short` from `claude/release-v0`: the harness's waits fixed, a page pushed before its rows, rows; if the fill stops short, the fix behind a test that fails first; draft PR into `claude/release-v0`, not merged | 12-27 12:00 |
+| FILL-STOPS-SHORT-REVIEW | 12-22 16:30 | FILL-STOPS-SHORT done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -994,6 +996,9 @@ the idle (2), measured on the product's viewer interleaved against today, and th
 `lab/waste-decode/count.mjs`; a longer wait beyond noise rules an option out unless the owner takes the trade. Built as a
 setting, the default unchanged; the page is pushed before its first counted run; a change of default is proposed, not
 made.
+*WASTE-DECODE-REVIEW M1 (12-22):* `count.mjs`'s waits pass at once on `dbts_b1` (they read the last progress event), so its
+counts were read before the fill ended in 4 of 6 runs; count memory after the fill on `dbts_a1`, or on `dbts_b1` with
+FILL-STOPS-SHORT's waits once pushed.
 
 ### IDLE-DECODERS-FIX-REVIEW
 
@@ -1257,3 +1262,27 @@ a lighter decoder start.
 
 Blind, §Reviews: the bit-exactness rerun, a mutant of the new exports killed by a test, the sizes recomputed, the page
 pushed before its rows. Ends "ready to merge: branch, commit" or fix rows.
+
+### FILL-STOPS-SHORT
+
+*Plan.* Appended by WASTE-DECODE-REVIEW (`docs/queue/WASTE-DECODE-REVIEW/findings.md` F1, M1). Decided: whether the
+view's fill stops short of its window after the reader scrolls back on a series larger than the memory window, and if
+so why and its fix. Evidence so far (rows, not reproduced): on `dbts_b1` (50 frames, window 15), 4 of 6 sessions of
+`lab/waste-decode/count.mjs` (open, 20 forward, `End`, 20 back, 5 s idle) end with the last progress at 11 (10) of 15,
+no decode in the last 4.3–4.7 s, the view worker holding its 15-frame budget, and 19–22 wanted, cached and not decoded;
+1 of 6 reaches 15 of 15. Steps, simplest first: (1) on `claude/fill-stops-short`, `count.mjs`'s waits read the view's
+own state (`?strip=1`'s states or the controller's `have` asked at the time), not the last progress event, and wait
+for the jump's slice to be shown; the page (decision, outcomes, prediction: "the fill completes in every round")
+pushed before its first counted row; `dbts_b1` 6 rounds, the window's states read 5 s and 30 s after the scroll back.
+(2) It completes every time: the finding was the stale figure; correct `docs/queue/WASTE-DECODE/page.md` in place and
+end. (3) It stops short: name the function from the code and the view's and downloader's states (`store.js` `want`'s
+`same` short-cut, `downloader.js` `serveKept`'s `unqueue`, the store's eviction on `put` are the first suspects, not
+conclusions); the smallest fix behind a test that fails without it, mutated; `dbts_b1` re-run on the fix, interleaved
+with its parent, 6 rounds each. Fixtures and limits as WASTE-DECODE's page; behaviour, not time. Check by: the rows
+recomputed by the review; `scripts/perf_counts.baseline` unchanged unless the fix changes a count, and then named.
+IDLE-DECODERS-FIX reads `dbts_b1`'s memory after the fill with these waits if they exist by then, else on `dbts_a1` only.
+
+### FILL-STOPS-SHORT-REVIEW
+
+Blind, §Reviews: the page before its rows, the rows recomputed, the test mutated again, nothing outside the brief
+changed; ends "ready to merge: branch, commit" or fix rows.
