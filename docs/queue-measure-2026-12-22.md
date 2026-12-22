@@ -151,6 +151,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-TRANSPORT-FIX | 12-22 16:15 | — | on `claude/waste-transport` (PR 631): the page, `design.md` and the line doc corrected in place | 12-24 20:00 |
 | WASTE-TRANSPORT-FIX-REVIEW | 12-22 16:15 | WASTE-TRANSPORT-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
+| WASTE-TRANSPORT-UNITS | 12-22 16:50 | — | on `claude/waste-transport` (PR 631): the memory's unit, the loopback ratio, the plain words, one rounding, corrected in place | 12-25 12:00 |
+| WASTE-TRANSPORT-UNITS-REVIEW | 12-22 16:50 | WASTE-TRANSPORT-UNITS done | blind, §Reviews; not merged | 12-26 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX | 12-22 16:30 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
@@ -1165,6 +1167,21 @@ first. Checked by: `summary.py` reproducing every number quoted; `scripts/commen
 container can run it, else named.
 
 ### WASTE-TRANSPORT-FIX-REVIEW
+
+By §Reviews.
+
+### WASTE-TRANSPORT-UNITS
+
+Appended by WASTE-TRANSPORT-FIX-REVIEW (`claude/work-ledger:docs/queue/WASTE-TRANSPORT-FIX-REVIEW/findings.md`, read it
+whole; n1–n4). *Plan.* Decides nothing new; no new run. Correct in place on `claude/waste-transport`, each a dated note
+where the text was (`docs/adr/disk-access.md` §2 the model), in `transport-waste.md`, and `design.md` and the line doc
+where they quote the same numbers. n1: `hwm_rise_kb` is KiB (`/proc` `VmHWM`); quote the memory in MB (×1.048576) or
+label it MiB, and recompute the ratios and the 5 000-session products. n2: the loopback ratio on its own floor (the
+frame plus under 0.1 MB), apart from the relay's. n3: the plain words say "memory", not "frames", and "a fresh
+server's session". n4: ACKs 350–354. Simplest first: label MiB where a number is quoted and convert only where it is set
+against a decimal MB. Checked by: every changed number recomputed from `lab/transport-waste/rows`; no other text moved.
+
+### WASTE-TRANSPORT-UNITS-REVIEW
 
 By §Reviews.
 

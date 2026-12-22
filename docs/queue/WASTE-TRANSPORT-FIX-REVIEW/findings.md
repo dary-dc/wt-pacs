@@ -35,8 +35,8 @@ read from those rows; *derived* means arithmetic on them or on the page's source
   convert; the ratios move by 5 %.
 * **n2 · A ratio extended past its floor (the fix's).** "7× (15–19×) the floor of one frame plus the path's
   bandwidth-delay product" now covers loopback, but 0.6 MB is the relay's floor (0.485 MB view frame + 0.1 MB). On
-  loopback the floor is the frame plus under 0.1 MB, so view's loopback ratio runs to about 22× (10.88 MiB = 11.4 MB
-  over 0.485–0.585 MB, *derived*). State the loopback ratio on its own floor.
+  loopback the floor is the frame plus under 0.1 MB, so view's loopback ratio runs 16–23× (9.2–11.4 MB over 0.485–0.585 MB,
+  *derived*). State the loopback ratio on its own floor.
 * **n3 · Plain words state a cause §6 calls theory (the fix's).** "a session parks 9 to 16 MB of frames in the server"
   — §6 now says "that it is the send window there is not shown"; and on loopback only a fresh server's first session
   shows it (the allocator keeps it after). Say "memory", and "a fresh server's session".
