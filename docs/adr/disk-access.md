@@ -2068,7 +2068,7 @@ measured unit costs**)**:
 | hundreds | CPU (~31 a core at 103 Mbit/s) on NVMe; the device on network storage | above |
 | ~940 tile sessions that miss | `RLIMIT_MEMLOCK` at the 8 MiB default; ~7 500 at `deploy/compose.yml`'s 64 MiB. Past it each new ring is refused and the session falls to the pool, warned once (row 254) | **(M)** 8.7 KiB a ring, §6 *Limits* |
 | ~512 misses at once on the pool | tokio's blocking pool (the server keeps tokio's default); past it pool reads queue | **(M)** 125–135 threads at 64 readers, 517 seen at 64 × 16, §2 |
-| thousands, frames ≥ 4.8 MB | memory: a fill holds ~2 frame buffers and a tile session up to 4 while reading, each held until quinn's acknowledgement; ~10 MB a 4.8 MB fill, ~10 GB at a thousand, out of the page cache's share | **(M)** idle cost 75 KB ([`transport-idle-sessions.md`](transport-idle-sessions.md)) and row 255's buffers held; the active figure **(D)** |
+| thousands, ~~frames ≥ 4.8 MB~~ any frame size | memory: ~~a fill holds ~2 frame buffers and a tile session up to 4 while reading, each held until quinn's acknowledgement; ~10 MB a 4.8 MB fill~~ a session whose link is slower than its reads holds up to quinn's 10 MB send window of frames until acknowledged, at any frame size, plus one frame read ahead (a tile session up to 4); ~10 GB at a thousand, out of the page cache's share. *Corrected 2026-12-22: the struck count left out the send window,* [`what-binds-first.md`](../disk-access/evidence/what-binds-first.md) §3 | **(M)** idle cost 75 KB ([`transport-idle-sessions.md`](transport-idle-sessions.md)) and row 255's buffers held; a filling session's peak RSS 10.1–12.1 MB ([`session-cost.md`](../server/session-cost.md)); the active figure **(D)** |
 
 **Series size** decides memory per session and whether read-ahead still covers a frame. CT at ~0.5 MB a frame keeps a
 fill's buffers under 2 MB; mammography at ~4.8 MB coded (`ffdm_d`) needs ~10 MB, and at 16 MB `FILL_WINDOW` covers a
@@ -2145,6 +2145,14 @@ co-tenant and `server_ab --spread`; the stepping and pacing are new lab code (~+
 How many reads at once and ring or pool, kept apart, with the pool's 512 threads against each device and the session
 count where a run can tell the arms apart: theory and a protocol, not run,
 [`../disk-access/evidence/asked-frame-readers.md`](../disk-access/evidence/asked-frame-readers.md).
+
+### What binds first (2026-12-22)
+
+The device, wherever reads are cold, before memory, the CPU or the pool's threads; a shared network volume's card
+first, as it carries cold bytes twice; four reads at once worth their memory only below ~60–250 kB a frame; the fill's
+second buffer predicted redundant beside quinn's send window; read-ahead that outgrows the cache read twice and, by
+refault activation, crowding re-read studies: theory and what the hosts' runs add,
+[`../disk-access/evidence/what-binds-first.md`](../disk-access/evidence/what-binds-first.md).
 
 ### The questions
 

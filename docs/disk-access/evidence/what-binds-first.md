@@ -185,11 +185,14 @@ the change adds after them, on the same hosts:
 | adds | answers | in the script |
 | --- | --- | --- |
 | the device's sectors read, reads and busy time per cell (`/sys/block/<dev>/stat`), and the page cache's refaults and activations (`/proc/vmstat` `workingset_refault_file`, `workingset_activate_file`) | §1's device at each count; §4's double read as device bytes ÷ bytes served | new columns on every row |
-| paced fills past RAM, long enough to reach steady state (64 MiB a session, at 103 Mbit/s by `server_ab --gap-us`), at 1, 16, 64 and 256 sessions, beside one asked session re-reading a region it has read twice | §1 under fills; §4: the co-tenant's miss share, rising past the point the fills' windows outgrow the cache | `--fills` stage, `fills.tsv` |
+| paced fills past RAM, past their first window (8 MiB a session, at 103 Mbit/s by `server_ab --gap-us`), at 1, 16, 64 and 256 sessions, beside one asked session re-reading a region it has read twice | §1 under fills; §4: the co-tenant's miss share, rising past the point the fills' windows outgrow the cache | `run.sh --fills --past-ram`, after the cells above's frames; `fills.tsv` |
 | the send window at 2 MB (`--send-window-bytes`, a product flag) against today's 10 MB, and an A/A | §3: memory a session against the fill's rate | the fill stage's arms |
-| the same stage inside a memory limit where *N* × (10 MB + 4 MiB + *f*) passes it (`MEM_MAX`, a user cgroup by `systemd-run --user --scope`, recorded; skipped where the host has no user manager) | §4 on any host, without a thousand sessions | `MEM_MAX` |
+| the same stage inside a memory limit where *N* × (10 MB + 4 MiB + *f*) passes it (`MEM_MAX`, a second pass in a user cgroup by `systemd-run --user --scope`; the run stops before its cells where the host cannot make one) | §4 on any host, without a thousand sessions | `MEM_MAX` |
 | `FRAME_BYTES` 16 000 and 2 000 000 besides 164 000, forced misses on every host, past RAM where the disk has room (one series at a time) | §2's crossing and the asked frame's wait at 2 MB | env, no code |
 | `lru_gen`, `max_sectors_kb` and `MemAvailable` in `host.txt` | which list rule §4 is under; a 2 MB frame's requests | `host.txt` |
+
+**Its budget,** printed by `--plan` (at 164 kB on a 16 GiB host): the fill stage's fresh frames take the series from
+~103 GiB to ~150 GiB, ~200 GiB with `MEM_MAX`; `FILL_SESSIONS` shrinks it. A smoke run is in §Results.
 
 **Not in the script:** the fill without its second buffer (§3) needs a lab lever in the server, `--fill-one-buffer`,
 built and tested before the hosts run; it is queued as its own row with its review.
