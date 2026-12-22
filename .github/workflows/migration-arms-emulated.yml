@@ -1,0 +1,121 @@
+# The emulated switch of docs/native/evidence/migration-arms-emulated.md on a runner whose kernel has sch_netem:
+# the interventions, then each cell's 20 rounds on its own runner. Rows leave as artifacts; nothing is timed for a phone.
+name: migration-arms-emulated
+
+on:
+  push:
+    branches: [claude/native-switch-emulated]
+    paths: [.github/workflows/migration-arms-emulated.yml, lab/switch-client/emulated.py]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  SIZES: lab/switch-client/dbts_a1-q8-g8-cut.sizes.tsv
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - run: |
+          cargo build --release -p series-server -p pack-series
+          (cd lab && cargo build --release -p switch-client)
+          mkdir bin && cp target/release/{series-server,pack-series,switch-client} bin/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bin
+          path: bin/
+
+  interventions:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bin
+          path: bin
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          chmod +x bin/*
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; ip -V; tc -V; } | tee host.txt
+      - name: I1 to I4, three runs each
+        run: |
+          once() { sudo python3 lab/switch-client/emulated.py out --sizes "$SIZES" --bin bin once "$@" || echo "$* exit $?" >>out/failed; }
+          mkdir -p out
+          for n in 1 2 3; do
+            once --arm C0 --settle-ms 300 --name "I1-settled-$n"
+            once --arm C0 --name "I1-at-once-$n"
+            once --arm E-os --settle-ms 300 --name "I2-new-ip-dual-$n"
+            once --arm E-os --settle-ms 300 --bind 10.9.0.1 --name "I2-new-ip-v4-$n"
+            once --arm C0 --settle-ms 300 --port-change --name "I2-port-dual-$n"
+            once --arm C0 --settle-ms 300 --port-change --bind 10.9.0.1 --name "I2-port-v4-$n"
+            once --arm D1 --settle-ms 300 --zero-rtt --name "I3-$n"
+            once --arm E-err --settle-ms 300 --name "I4-$n"
+          done
+          cp host.txt out/
+          sudo chown -R "$USER" out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: interventions
+          path: out/
+
+  cells:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        cell: [lost-0, lost-500, appears]
+        loss: [0, 1]
+        ask: [pace, fill]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bin
+          path: bin
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          chmod +x bin/*
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; } | tee host.txt
+      - name: 20 rounds
+        run: |
+          seed=$(printf '%s' "$MATRIX_CELL-$MATRIX_LOSS-$MATRIX_ASK" | cksum | cut -d' ' -f1)
+          sudo python3 lab/switch-client/emulated.py out --sizes "$SIZES" --bin bin round \
+            --cell "$MATRIX_CELL" --loss "$MATRIX_LOSS" --ask "$MATRIX_ASK" --rounds 20 --seed "$seed" || echo "exit $?" >out/failed
+          cp host.txt out/
+          sudo chown -R "$USER" out
+        env:
+          MATRIX_CELL: ${{ matrix.cell }}
+          MATRIX_LOSS: ${{ matrix.loss }}
+          MATRIX_ASK: ${{ matrix.ask }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cell-${{ matrix.cell }}-loss${{ matrix.loss }}-${{ matrix.ask }}
+          path: out/

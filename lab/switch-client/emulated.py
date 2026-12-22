@@ -178,7 +178,8 @@ class Bench:
     def start_server(self, log, bind=None):
         """The product with its defaults (the dual-stack bind unless `bind`); its path rows filtered into `log`."""
         self.stop_server()
-        cmd = (f"RUST_LOG=series_server::transport::link=debug,quinn_proto=trace exec ip netns exec sw-srv {self.bin}/series-server "
+        cmd = (f"RUST_LOG=series_server::transport::link=debug,quinn_proto=trace "
+               f"exec ip netns exec sw-srv {self.bin}/series-server "
                f"--series {self.series}/s.sbnd --raw-quic --cert-pem {self.out}/cert.pem --key-pem {self.out}/key.pem"
                + (f" --bind {bind}" if bind else ""))
         self.server = subprocess.Popen(
@@ -200,7 +201,7 @@ class Bench:
         run_dir.mkdir(parents=True, exist_ok=True)
         before(cell)
         rows = run_dir / "rows.tsv"
-        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-i", "r-srv", "-s", "96", "-n",
+        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-Z", "root", "-i", "r-srv", "-s", "96", "-n",
                                     "-w", str(run_dir / "router.pcap"), "udp", *([] if both_ways else ["dst"]),
                                     "port", "4433"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

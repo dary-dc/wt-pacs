@@ -22,7 +22,8 @@ def rows(path):
     out = []
     for line in path.read_text().splitlines()[1:]:
         t, event, frame, size, note = (line.split("\t") + [""] * 5)[:5]
-        out.append((int(t) / 1e6, event, None if frame == "-" else int(frame), None if size == "-" else int(size), note))
+        num = lambda v: None if v == "-" else int(v)  # noqa: E731
+        out.append((int(t) / 1e6, event, num(frame), num(size), note))
     return sorted(out, key=lambda r: r[0])
 
 
@@ -82,7 +83,7 @@ def one(run, server_log):
            "settle_ms": settle.split("=")[1],
            "end": next((n.split()[0] for t, e, f, b, n in r if e == "end"), "none"),
            "conns": next((n.split("conns=")[1] for t, e, f, b, n in r if e == "end"), "?")}
-    switch_steps = [s for s in st if s[2] not in ("start", "end", "switched")]
+    switch_steps = [s for s in st if s[2].split()[0] not in ("start", "end", "switched", "port_change")]
     if not switch_steps:
         return out
     first_kind = {"lost": "del_addr", "appears": "new_addr"}.get(kind)
