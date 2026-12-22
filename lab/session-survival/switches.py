@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""The phone's network switched under a page, round by round: the arms interleaved, each switch at a set time, the OS's
-network log beside them on one time base. README.md §Switches on the phone. Standard library only.
+"""The phone's network switched under a page, round by round: the arms interleaved, each switch at a set time from the
+page's ready shifted by the round's offset, the OS's network log beside them on one time base. README.md §Switches on the
+phone. Standard library only.
 
   switches.py --base URL --transport FILE --out rows.jsonl --arm NAME=QUERY [--arm ...]
               [--rounds 4 | --order A,B;B,A] [--switch wifi-off@8 --switch wifi-on@20] [--fill 64] [--pace 937]
-              [--settle 20] [--budget S] [--page PATH] [--ready JS] [--done JS] [--result JS]
-              [--net-log FILE] [--adb "adb -s SERIAL"] [--port 9222] [--simulate]
+              [--seed N] [--settle 20] [--budget S] [--page PATH] [--ready JS] [--done JS] [--result JS]
+              [--net-log FILE] [--mobile-data-always-on 0|1] [--adb "adb -s SERIAL"] [--port 9222] [--simulate]
 """
 import argparse
 import json
 import os
+import random
 import shlex
 import subprocess
 import sys
@@ -26,9 +28,11 @@ import phone_net  # noqa: E402
 
 NOW = "performance.timeOrigin + performance.now()"
 CONTEXT_LOST = "Cannot find default execution context"
+READY_POLL_S = 0.05
 WIFI = {"wifi-off": False, "wifi-on": True}
 # A simulated switch, posted to observe.js: a lost Wi-Fi closes the sessions, then the connection fires `change`.
 SIMULATED = {"wifi-off": ["close", "change"], "wifi-on": ["change"]}
+ALWAYS_ON = "mobile_data_always_on"
 
 
 def host_ms():
@@ -59,6 +63,14 @@ def round_order(arms, rounds, order):
         return plan
     names = list(arms)
     return [names[r % len(names):] + names[:r % len(names)] for r in range(rounds)]
+
+
+def round_offsets_ms(seed, pace_ms, rounds):
+    """Round r's shift of every switch, the r-th draw uniform in [0, pace): the arms of a round share it."""
+    if seed is None:
+        return [0] * rounds
+    draw = random.Random(seed)
+    return [draw.randrange(pace_ms) for _ in range(rounds)]
 
 
 def page_url(base, page, query, fill, pace, nonce):
@@ -119,6 +131,13 @@ class Phone:
     def restore(self):
         subprocess.run(self.adb + ["shell", "cmd", "wifi", "set-wifi-enabled", "enabled"], check=False)
 
+    def always_on(self):
+        return subprocess.run(self.adb + ["shell", "settings", "get", "global", ALWAYS_ON], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def set_always_on(self, value):
+        subprocess.run(self.adb + ["shell", "settings", "put", "global", ALWAYS_ON, value], check=True)
+
 
 class Simulated:
     """A desktop Chromium started with --remote-debugging-port: no adb, each switch posted to the page's observer."""
@@ -163,7 +182,7 @@ def close_tab(port, page, target):
         page.ws.sock.close()
 
 
-def one_round(device, a, url, nonce):
+def one_round(device, a, url, nonce, offset_ms=0):
     target = open_own_tab(device, url, nonce)
     page = devtools.Page(target["webSocketDebuggerUrl"])
     opened = time.monotonic()
@@ -173,12 +192,16 @@ def one_round(device, a, url, nonce):
             if time.monotonic() - opened > 30:
                 row["why"] = "not ready in 30 s"
                 return row
-            time.sleep(0.2)
-        row["ready_after_ms"] = round((time.monotonic() - opened) * 1000)
+            time.sleep(READY_POLL_S)
+        ready = time.monotonic()
+        row["ready_after_ms"] = round((ready - opened) * 1000)
+        row["ready_seen_at"] = evaluate(page, NOW)
         row["network"] = evaluate(page, "navigator.connection ? navigator.connection.type : null")
         for action, at_s in a.switch:
-            time.sleep(max(0, opened + at_s - time.monotonic()))
-            switch = {"action": action, "planned_s": at_s, "after_done": bool(evaluate(page, a.done)),
+            from_ready_s = at_s + offset_ms / 1000
+            time.sleep(max(0, ready + from_ready_s - time.monotonic()))
+            switch = {"action": action, "planned_s": at_s, "from_ready_s": from_ready_s,
+                      "after_done": bool(evaluate(page, a.done)),
                       "at": evaluate(page, NOW), "host_before_ms": host_ms()}
             device.switch(action, page)
             switch["host_after_ms"] = host_ms()
@@ -208,11 +231,22 @@ def kinds(result):
     return " ".join(f"{k} {n}" for k, n in sorted(counts.items()))
 
 
+def fix_always_on(device, value):
+    """Written then read back before the cell: a phone that does not keep the value stops the run."""
+    device.set_always_on(value)
+    got = device.always_on()
+    if got != value:
+        raise SystemExit(f"STOP: {ALWAYS_ON} reads {got!r} after writing {value!r}")
+
+
 def run(a):
     arms = dict(a.arm)
     plan = round_order(arms, a.rounds, a.order)
+    offsets = round_offsets_ms(a.seed, a.pace, len(plan))
     check_transport(a.base, a.transport)
     device = Simulated(a.port) if a.simulate else Phone(a.adb, a.port)
+    if a.mobile_data_always_on is not None:
+        fix_always_on(device, a.mobile_data_always_on)
     stale = stale_tabs(a.port, a.base, a.page)
     if stale:
         raise SystemExit(f"STOP: close the tabs already showing {a.page} first: {stale}")
@@ -224,9 +258,12 @@ def run(a):
                     nonce = uuid.uuid4().hex[:12]
                     url = page_url(a.base, a.page, arms[name], a.fill, a.pace, nonce)
                     began = host_ms()
-                    row = {"round": r, "arm": name, "query": arms[name], "url": url, "began": began}
+                    row = {"round": r, "arm": name, "query": arms[name], "url": url, "began": began,
+                           "time_base": "ready", "offset_ms": offsets[r]}
                     try:
-                        row.update(one_round(device, a, url, nonce))
+                        if a.mobile_data_always_on is not None:
+                            row[ALWAYS_ON] = device.always_on()
+                        row.update(one_round(device, a, url, nonce, offsets[r]))
                     except Exception as e:
                         device.restore()
                         row.update({"result": None, "why": f"raised {e!r}"})
@@ -250,7 +287,9 @@ def parse(argv=None):
     ap.add_argument("--arm", action="append", type=parse_arm, required=True, help="NAME=QUERY, the page's options")
     ap.add_argument("--rounds", type=int, default=4)
     ap.add_argument("--order", help="each round's arms: A,B;B,A (default: rotated a place a round)")
-    ap.add_argument("--switch", action="append", type=parse_switch, help="ACTION@S, s from the driver finding the tab")
+    ap.add_argument("--switch", action="append", type=parse_switch,
+                    help="ACTION@S, s from the page's ready (the driver's first true --ready), plus the round's offset")
+    ap.add_argument("--seed", type=int, help="draws each round's offset in [0, --pace) ms (default: no offset)")
     ap.add_argument("--fill", type=int, default=64, help="frames, 0 to leave the page's own")
     ap.add_argument("--pace", type=int, default=0, help="ms between asks, 0 for a fill")
     ap.add_argument("--settle", type=float, default=20, help="s between rounds")
@@ -260,12 +299,15 @@ def parse(argv=None):
     ap.add_argument("--done", default="!!globalThis.__wtpacsDone", help="JS, true once the page has its result")
     ap.add_argument("--result", default="globalThis.__wtpacsResult", help="JS, the page's result")
     ap.add_argument("--net-log", help="phone_net.py's rows for the whole run, appended")
+    ap.add_argument("--mobile-data-always-on", choices=["0", "1"], help="written before the cell, read before each try")
     ap.add_argument("--adb", type=shlex.split, default=[os.path.expanduser("~/opt/platform-tools/adb")])
     ap.add_argument("--port", type=int, default=9222)
     ap.add_argument("--simulate", action="store_true", help="desktop Chromium, each switch simulated in the page")
     a = ap.parse_args(argv)
-    if a.net_log and a.simulate:
-        ap.error("--net-log follows a phone's adb; --simulate has none")
+    if a.simulate and (a.net_log or a.mobile_data_always_on):
+        ap.error("--net-log and --mobile-data-always-on follow a phone's adb; --simulate has none")
+    if a.seed is not None and a.pace <= 0:
+        ap.error("--seed draws offsets in [0, --pace): it needs a --pace")
     a.switch = sorted(a.switch or [("wifi-off", 8.0), ("wifi-on", 20.0)], key=lambda s: s[1])
     if a.budget is None:
         a.budget = a.fill * a.pace / 1000 + 90

@@ -148,8 +148,9 @@ class Round(unittest.TestCase):
         self.assertIn("not done", row["why"])
 
 
-    def test_each_switch_is_taken_at_its_time_from_the_tab_found(self):
-        """On a clock the driver alone advances, the switch at 2 s and the one at 5 s run when it reads 2 and 5."""
+    def test_each_switch_is_taken_from_the_pages_ready_plus_the_rounds_offset(self):
+        """A page ready 3 s after its tab is found, the round shifted 400 ms: the switches planned at 2 s and 5 s run
+        at 5.4 s and 8.4 s on the driver's clock, and each row says when from ready it was planned."""
         clock = FakeClock()
         taken = []
 
@@ -162,11 +163,17 @@ class Round(unittest.TestCase):
             def restore(self):
                 pass
 
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--budget", "6",
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--budget", "12",
                             "--switch", "wifi-off@2", "--switch", "wifi-on@5"])
-        with clock.patched(), self.page({a.ready: True, a.done: False}):
-            switches.one_round(Device(), a, "u", "n")
-        self.assertEqual(taken, [("wifi-off", 2.0), ("wifi-on", 5.0)])
+        values = {a.done: False}
+        evaluate = mock.Mock(side_effect=lambda p, e: clock.t >= 3 if e == a.ready else values.get(e))
+        with clock.patched(), self.page(values), mock.patch.object(switches, "evaluate", evaluate):
+            row = switches.one_round(Device(), a, "u", "n", offset_ms=400)
+        self.assertEqual([t[0] for t in taken], ["wifi-off", "wifi-on"])
+        self.assertAlmostEqual(taken[0][1], 5.4, delta=switches.READY_POLL_S)
+        self.assertAlmostEqual(taken[1][1], 8.4, delta=switches.READY_POLL_S)
+        self.assertAlmostEqual(row["ready_after_ms"], 3000, delta=switches.READY_POLL_S * 1000)
+        self.assertEqual([s["from_ready_s"] for s in row["switches"]], [2.4, 5.4])
 
     def test_a_page_never_ready_ends_the_round_at_30_s(self):
         clock = FakeClock()
@@ -192,6 +199,20 @@ class Round(unittest.TestCase):
         target = {"id": "t1", "webSocketDebuggerUrl": "ws://t1"}
         return mock.patch.multiple(switches, open_own_tab=mock.Mock(return_value=target), close_tab=mock.Mock(),
                                    devtools=mock.Mock(), evaluate=mock.Mock(side_effect=lambda p, e: values.get(e)))
+
+
+class Offsets(unittest.TestCase):
+    def test_the_seed_draws_network_change_md_s_offsets(self):
+        """docs/transport/evidence/network-change.md §7's table: Random(20261221).randrange(937), in round order."""
+        self.assertEqual(switches.round_offsets_ms(20261221, 937, 12),
+                         [48, 694, 72, 698, 457, 574, 68, 239, 241, 134, 767, 55])
+
+    def test_no_seed_is_no_offset(self):
+        self.assertEqual(switches.round_offsets_ms(None, 937, 3), [0, 0, 0])
+
+    def test_a_seed_needs_a_pace(self):
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a=", "--seed", "1"])
 
 
 class FakeClock:
@@ -232,6 +253,8 @@ import json, os, sys
 here = os.path.dirname(sys.argv[0])
 with open(os.path.join(here, "argv"), "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\\n")
+if sys.argv[-3:-1] == ["get", "global"] and os.path.exists(os.path.join(here, "says")):
+    print(open(os.path.join(here, "says")).read())
 sys.exit(1 if os.path.exists(os.path.join(here, "fail")) else 0)
 """
 
@@ -268,6 +291,16 @@ class PhoneCommands(unittest.TestCase):
         self.phone.restore()
         self.assertEqual(self.calls()[1:], ["-s S1 shell cmd wifi set-wifi-enabled enabled".split()] * 2)
 
+    def test_the_always_on_setting_is_written_then_read_back(self):
+        """The value written is the value read; a phone that reads back another stops the run before any round."""
+        with open(os.path.join(self.dir, "says"), "w") as f:
+            f.write("0")
+        switches.fix_always_on(self.phone, "0")
+        self.assertEqual(self.calls()[1:], ["-s S1 shell settings put global mobile_data_always_on 0".split(),
+                                            "-s S1 shell settings get global mobile_data_always_on".split()])
+        with self.assertRaises(SystemExit):
+            switches.fix_always_on(self.phone, "1")
+
     def test_the_url_reaches_the_phones_shell_as_one_word(self):
         """`adb shell` joins its arguments into one shell line: an unquoted `&` would end the URL at the first option."""
         url = "http://localhost:8792/p.html?change=redial&follow=failure&run=n1"
@@ -292,6 +325,33 @@ class Run(unittest.TestCase):
     def rows(self):
         with open(self.out) as f:
             return [json.loads(line) for line in f]
+
+    def test_each_round_runs_at_its_own_offset_written_in_each_row(self):
+        """Both arms of a round share its offset; the next round has the next draw; each row names its time base."""
+        a = switches.parse(["--base", "http://h", "--transport", "t", "--out", self.out, "--arm", "a=", "--arm",
+                            "b=x=1", "--rounds", "2", "--settle", "0", "--simulate", "--pace", "937",
+                            "--seed", "20261221"])
+        with mock.patch.object(switches, "check_transport"), \
+                mock.patch.object(switches.devtools, "tabs", return_value=[]), \
+                mock.patch.object(switches, "one_round", return_value={"result": {}}) as one_round:
+            switches.run(a)
+        self.assertEqual([c.args[4] for c in one_round.call_args_list], [48, 48, 694, 694])
+        rows = self.rows()
+        self.assertEqual([(r["offset_ms"], r["time_base"]) for r in rows],
+                         [(48, "ready"), (48, "ready"), (694, "ready"), (694, "ready")])
+
+    def test_the_always_on_setting_is_fixed_before_the_cell_and_read_at_each_try(self):
+        a = switches.parse(["--base", "http://h", "--transport", "t", "--out", self.out, "--arm", "a=",
+                            "--rounds", "2", "--settle", "0", "--mobile-data-always-on", "0"])
+        phone = mock.Mock(port=1)
+        phone.always_on.return_value = "0"
+        with mock.patch.object(switches, "check_transport"), mock.patch.object(switches, "Phone", return_value=phone), \
+                mock.patch.object(switches.devtools, "tabs", return_value=[]), \
+                mock.patch.object(switches, "one_round", return_value={"result": {}}):
+            switches.run(a)
+        phone.set_always_on.assert_called_once_with("0")
+        self.assertEqual(phone.always_on.call_count, 3)
+        self.assertEqual([r["mobile_data_always_on"] for r in self.rows()], ["0", "0"])
 
     def test_the_rounds_run_in_order_and_a_failed_round_is_a_row(self):
         """A round that raises is written with its `why` and the next round runs, so the interleave is kept."""
@@ -322,10 +382,10 @@ class Run(unittest.TestCase):
         check.assert_called_once_with("http://h", "t")
         one_round.assert_not_called()
 
-    def test_net_log_is_refused_under_simulate(self):
-        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
-            switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a=", "--simulate",
-                            "--net-log", "n"])
+    def test_net_log_and_the_setting_are_refused_under_simulate(self):
+        for flag in (["--net-log", "n"], ["--mobile-data-always-on", "0"]):
+            with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+                switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a=", "--simulate", *flag])
 
 
 if __name__ == "__main__":
