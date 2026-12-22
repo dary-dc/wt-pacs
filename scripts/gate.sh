@@ -148,9 +148,9 @@ run 1 bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 &&
   || { echo "the rebuilt dist/session.js is not its pin: commit it and sha256sum dist/session.js >manifest.sha256"; exit 1; }'
 run 1 node client/transport/ts/test/run.mjs
 run 1 bash client/transport/ts/product_test.sh
-run 1 bash lab/client-telemetry/build.sh
-run 1 node lab/client-telemetry/test/run.mjs
-run 1 node lab/client-telemetry/test/session.mjs
+run 1 bash client/telemetry/build.sh
+run 1 node client/telemetry/test/run.mjs
+run 1 node client/telemetry/test/session.mjs
 run 1 node client/decode/htj2k.test.mjs
 run 1 node client/decode/decoder.test.mjs
 run 1 node client/decode/wasm-glue.test.mjs
@@ -217,7 +217,7 @@ if [[ $browser -eq 1 ]]; then
 fi
 
 step "client: type-check (product, the lab's recorder and its tests, contract and transport-ts tests)"
-run 1 bash -c "cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../lab/client-telemetry/tsconfig.json && npx tsc -p ../../../lab/client-telemetry/test/tsconfig.json && npx tsc -p ../../contract/tsconfig.json && echo typed"
+run 1 bash -c "cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../client/telemetry/tsconfig.json && npx tsc -p ../../../client/telemetry/test/tsconfig.json && npx tsc -p ../../contract/tsconfig.json && echo typed"
 
 step "ingest: the split and its merge, every depth, sign and k"
 if [[ $numpy -eq 1 ]]; then

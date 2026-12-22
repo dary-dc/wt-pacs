@@ -5,7 +5,7 @@
 button lets the user download their report; nobody is shown it unasked"), on `claude/visit-report`; **one thing in one step 2026-12-06**
 (§8: the live panel and the report are *telemetry*, `?telemetry=1` turns both on with no question) ·
 **Tags:** telemetry, client, deploy, privacy  
-**Lab side, unchanged:** [`telemetry-instrument-clients-from-outside.md`](telemetry-instrument-clients-from-outside.md)
+**The recorders, product code off by default since 2026-12-22 (the owner):** [`telemetry-instrument-clients-from-outside.md`](telemetry-instrument-clients-from-outside.md)
 (the Tap) and [`telemetry-server-pipeline.md`](telemetry-server-pipeline.md). **Reporting of exactness failures:**
 this record proposes the transport and the receiver that [`exactness-in-production.md`](exactness-in-production.md) §5
 left open; its fields stay §5's.
@@ -19,10 +19,10 @@ instruments. This one puts code in the product page and a receiver in the deploy
 
 ## 0 · What exists, read first
 
-*Corrected from the row's brief.* `client/record` moved to [`lab/client-telemetry/`](../../lab/client-telemetry/) in
-row 264, `de81c89` (R). That recorder, the Tap, does **not** hold dial, first exact frame, fill end or decode times: it patches
+*Corrected from the row's brief.* `client/record` moved to `lab/client-telemetry/` in
+row 264, `de81c89` (R), and back to [`client/telemetry/`](../../client/telemetry/) on 2026-12-22, product code off by default (the owner). That recorder, the Tap, does **not** hold dial, first exact frame, fill end or decode times: it patches
 `WebTransport` and stamps each asked frame's wire stages (`queue`, `serve_plus_path`, `transfer`, `deliver`), with
-`decode_us` and `paint_us` always `null` (R, `lab/client-telemetry/types.ts`). The page-clock milestones are already
+`decode_us` and `paint_us` always `null` (R, `client/telemetry/types.ts`). The page-clock milestones are already
 **in the product**, kept for the status line and handed to a lab harness through `lab.finished` (R):
 
 | milestone | where it is kept today |

@@ -104,12 +104,12 @@ def main() -> int:
 
     # transport-ts dist/ and the recorder's are gitignored — build them when needed.
     ts_js = ROOT / "client/transport/ts/dist/session.js"
-    ts_tel = ROOT / "lab/client-telemetry/dist/session-telemetry.js"
+    ts_tel = ROOT / "client/telemetry/dist/session-telemetry.js"
     want_ts = args.harness in ("ts", "both")
     if want_ts and not ts_js.is_file():
         subprocess.run(["bash", str(ROOT / "client/transport/ts/build.sh")], check=True, cwd=ROOT)
     if want_ts and args.telemetry and not ts_tel.is_file():
-        subprocess.run(["bash", str(ROOT / "lab/client-telemetry/build.sh")], check=True, cwd=ROOT)
+        subprocess.run(["bash", str(ROOT / "client/telemetry/build.sh")], check=True, cwd=ROOT)
 
     # Prefer a local target dir inside the repo for predictability.
     env = os.environ.copy()

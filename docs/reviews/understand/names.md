@@ -26,7 +26,7 @@ distinction the demo exists to show.
   `race.ts`, `ask-during-fill.html`, `refusals.html`. Tests: `transport/downloader.test.mjs` (6), `ts/test/run.ts` (5),
   `view/controller.test.mjs` (3). Docs: `WIRE.md:187`, `CLIENTS.md:27,539`, `ARCHITECTURE.md:468,1324,1326`,
   `adr/frame-path.md` (2), `adr/telemetry-instrument-clients-from-outside.md`, `av1/README.md`, `av1/adr-unit.md` (3),
-  `av1/queue.md`, `decode/README.md`. Lab: 20 files (`lab/harness/`, `lab/client-telemetry/`, `lab/page-open/`, …).
+  `av1/queue.md`, `decode/README.md`. Lab: 20 files (`lab/harness/`, `lab/client-telemetry/` (in `client/telemetry/` since `30328a36f`), `lab/page-open/`, …).
 * **Risk before 11-13:** mechanical but wide (one `sed` over the list, then the full gate); every client of the
   contract moves at once. A docs-only alternative: a glossary line under *ask* saying the method's name predates
   optimal quality.

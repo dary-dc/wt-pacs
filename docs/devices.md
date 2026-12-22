@@ -382,7 +382,7 @@ has its own cache of the page's files) and three quads. Blocks tether, Wi-Fi, Wi
 `bbr` / `cubic-restart` ratios (six under each view).
 
 **The server's reading of each session.** Every arm runs one build, `series-server` with the lab feature `telemetry`
-([`../lab/server-telemetry`](../lab/server-telemetry)), and the same three environment variables:
+([`../server/telemetry`](../server/telemetry)), and the same three environment variables:
 
 * the `session path` line every build prints when a session closes (`server/src/transport/server.rs`,
   `report_path`): `rtt_us` (smoothed, at the close), `cwnd`, `sent`, `lost` (packets), `congestion_events`, `mtu`;

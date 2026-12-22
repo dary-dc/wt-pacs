@@ -26,9 +26,9 @@ client/transport/wasm/pkg/
 # Generated TypeScript client bundles (build with client/transport/ts/build.sh); the page's is committed, pinned by manifest.sha256
 client/transport/ts/dist/*
 !client/transport/ts/dist/session.js
-# The client recorder's bundle and tests (build with lab/client-telemetry/build.sh)
-lab/client-telemetry/dist/
-lab/client-telemetry/test/*.mjs
+# The client recorder's bundle and tests (build with client/telemetry/build.sh)
+client/telemetry/dist/
+client/telemetry/test/*.mjs
 # transport-ts unit tests (build via client/transport/ts/build.sh)
 client/transport/ts/test/run.mjs
 # Contract suite bundles (build via client/transport/ts/build.sh)
