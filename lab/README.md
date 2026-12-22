@@ -26,6 +26,7 @@ server feature names stay in the root's.
 | `cc-classify/` | `--congestion cubic-classify`'s controller (series-server `--features lab-classify`) and its rig — `docs/transport/transport-conclusions.md` §1, *Measured: CLASSIFY* |
 | `telemetry-bench/` | what telemetry costs — `docs/adr/telemetry-*.md` |
 | `av1/` | AV1, the second codec: tools, exactness, bytes, decode and delivery — `av1/README.md` §The folders, by what they measure, `docs/av1/README.md` |
+| `network-mode/` | host networking against rootless publish through pasta, on a CI runner — `docs/transport/evidence/rootless-publish.md` |
 | `opfs-cache/` | the Firefox driver the paint's settle check uses; the client cache's cells ran on its harness at `0920153d` |
 | `viewer/` | the viewer's lab parameters, honoured only where `lab/` is served — `client/README.md` §The viewer |
 | `fixtures/`, `traces/` | series and link traces the cells use |
