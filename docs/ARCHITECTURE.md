@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 The product route carries one `series.sbnd` a package; **nothing on it makes the AV1 view series** (the receiver's
-`Downstream::derive` is not built), so today the view series and its exact series come from `from-parser
+step 9, deriving it, is not built), so today the view series and its exact series come from `from-parser
 --optimal-quality Q --group G` (`ingest/from-parser/src/main.rs`). A bundle is `SBND`, a 12-byte index entry a frame,
 the metadata JSON, then the coded frames (`common/series-bundle`). The frame digest is the XXH3-64 of the decoded
 samples, written by the ingest into the exact series' metadata. `from-parser` checks the source's samples against it
