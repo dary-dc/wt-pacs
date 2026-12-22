@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:43 UTC
-heartbeat: 2026-12-22 20:45 UTC
+heartbeat: 2026-12-22 20:51 UTC
 by: j69SKw4R
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Decides: does PR 650 (`claude/websocket-fallback-build` 3c3a66c82) merge into `c
 
 ## Resume
 
+2026-12-22 20:51 UTC: unit tests pass; 9 mutants, 1 survives (idle change guard); viewer check rerun 11/11 (pushed). Next: blip-at-open check (client/viewer/blip-check.mjs, local scratch), then findings.md
 2026-12-22 20:45 UTC: read the diff (downloader dialEither/lost, session.ts unreached, head.js); candidate findings: a blip at the first dial remembered a day; C moves a reader for the page on any 3 s stall. Next: rerun unit tests, viewer check, mutants; write findings to docs/queue/WEBSOCKET-FALLBACK-REVIEW/findings.md
 2026-12-22 20:43 UTC: claimed. Next: the brief.
 
