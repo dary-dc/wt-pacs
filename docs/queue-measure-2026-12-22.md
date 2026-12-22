@@ -331,6 +331,8 @@ Closes 2026-12-29 23:59 UTC.
 | SURFACE-CENSUS-REVIEW | 12-22 22:05 | SURFACE-CENSUS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PAGE-MESSAGES-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done, LAB-OUT-OF-PRODUCT-FIX done | `claude/page-messages-trim` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
 | PAGE-MESSAGES-TRIM-REVIEW | 12-22 22:35 | PAGE-MESSAGES-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
+| PAGE-MESSAGES-TRIM-FIX (appended by PAGE-MESSAGES-TRIM-REVIEW, 12-22 23:40: B1; m1, m2) | 12-22 23:40 | — | `claude/page-messages-trim`, PR 684 updated; a test that fails first | 12-28 12:00 |
+| PAGE-MESSAGES-TRIM-FIX-REVIEW | 12-22 23:40 | PAGE-MESSAGES-TRIM-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | WIRE-ASKS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/wire-asks-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
@@ -2330,6 +2332,19 @@ By §Reviews; try to find a use for each candidate, another application that emb
 ### PAGE-MESSAGES-TRIM-REVIEW
 
 By §Reviews; for each removal, look for a reader in `lab/`, the device kit and an embedding application.
+
+### PAGE-MESSAGES-TRIM-FIX (appended by PAGE-MESSAGES-TRIM-REVIEW, 12-22 23:40: B1; m1, m2)
+
+*Plan.* From `docs/queue/PAGE-MESSAGES-TRIM-REVIEW/findings.md`, on `claude/page-messages-trim` (PR 684), nothing else.
+B1: `lab/downloader-cost/page.js` takes `resumedAt` from `await c.telemetry()` before it closes, as the four moved pages do;
+`reads.mjs:121` drops the `?.`/`?? 0` so a missing field fails loudly. m1: `DownloaderClient`'s `#ended()` answers
+`resumedAt: null, recycledAt: null`, as `arrivals`; `client/README.md` says so. m2: `View.connect` refuses a fifth argument by
+name, pointing at `join`; `docs/design/api-v0.md` §4's *Today* list names `join`. Each: a test that fails before it, mutated
+(B1's may be a node check of the row builder on a result without `resumedAt`). The gate's node tests, tsc, comment budget.
+
+### PAGE-MESSAGES-TRIM-FIX-REVIEW (appended by PAGE-MESSAGES-TRIM-REVIEW, 12-22 23:40)
+
+By §Reviews; the three findings closed, the mutants redone, nothing else changed; end "ready to merge: branch, commit".
 
 ### WIRE-ASKS-TRIM
 
