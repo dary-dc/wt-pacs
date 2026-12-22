@@ -87,3 +87,10 @@ it, which W shrinks.
 | misses | none | any |
 
 The decision follows §1's table on the counted rows, whatever the predictions' hits.
+
+## Amendment 1 · 2026-12-22 18:20 UTC, before any 5M-loss row
+
+The 5M-loss form's first visit (exact, round 0) hit the rig's 180 s limit on a visit and the run stopped with no row
+written: the exact series at 5 Mbit/s needs 172 s on the wire alone (*derived*), before loss. The limit is now
+`VISIT_TIMEOUT_S` (180 unless set) and the form runs with 900. Nothing else changes; the fast, 20M and 100M-deep rows
+were counted before this and stand.

@@ -109,7 +109,7 @@ async function visit(server, arm) {
   writeFileSync(`/proc/${server.pid}/clear_refs`, "5");
   const before = proc(server.pid);
   await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}${env.IDLE ? `&idle=${env.IDLE}` : ""}${env.FILL_ASKS ? `&fillAsks=${env.FILL_ASKS}` : ""}`);
-  await tab.waitForFunction(() => globalThis.__session, null, { timeout: 180_000 });
+  await tab.waitForFunction(() => globalThis.__session, null, { timeout: Number(env.VISIT_TIMEOUT_S || 180) * 1000 });
   const session = await tab.evaluate(() => globalThis.__session);
   await context.close();
   await new Promise((r) => setTimeout(r, 500));
