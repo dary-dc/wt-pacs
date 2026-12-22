@@ -1,6 +1,6 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route, unspecified, NetId, Path, SocketEvent};
+use crate::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
 use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
 use crate::{Args, Ask, Mode, Switch, Trigger, When};
@@ -8,6 +8,7 @@ use anyhow::{bail, Context, Result};
 use fod::FodMsg;
 use std::collections::HashSet;
 use std::net::SocketAddr;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 use wtransport::quinn;
@@ -24,6 +25,13 @@ pub enum Signal {
     Socket(SocketEvent),
 }
 
+/// The connection a make-before-break reconnect left, until the answers it owes are whole or it fails.
+struct Old {
+    session: Session,
+    conn: u32,
+    owed: Vec<u32>,
+}
+
 struct Run<'a> {
     args: &'a Args,
     rows: Rows,
@@ -37,7 +45,9 @@ struct Run<'a> {
     net: UnboundedSender<Net>,
     conn: u32,
     session: Session,
+    old: Option<Old>,
     frames: Frames,
+    started: HashSet<u32>,
     asked: Vec<u32>,
     refused: HashSet<u32>,
     /// The later of the last media read and the write of the oldest owed ask; the silence counts from it.
@@ -82,7 +92,9 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
         net,
         conn: 0,
         session,
+        old: None,
         frames: Frames::default(),
+        started: HashSet::new(),
         asked: Vec::new(),
         refused: HashSet::new(),
         quiet_since: Instant::now(),
@@ -120,7 +132,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
                 run.fire(|when| matches!(when, When::At(at) if *at <= since));
                 let silent = run.quiet_since.elapsed() > Duration::from_millis(args.silence_ms);
                 if args.trigger == Trigger::Stall && run.owed() && silent {
-                    run.change(Instant::now(), "silence").await;
+                    run.change(Instant::now(), "silence", false).await;
                 }
             }
             _ = &mut deadline => {
@@ -154,7 +166,7 @@ impl Run<'_> {
         if let Err(err) = self.session.send(&msg).await {
             self.rows.row(Instant::now(), "write_error", frame, None, &format!("{err:#}"));
             if self.args.trigger == Trigger::Stall {
-                Box::pin(self.change(Instant::now(), "write_error")).await;
+                Box::pin(self.change(Instant::now(), "write_error", false)).await;
             }
         }
     }
@@ -164,6 +176,7 @@ impl Run<'_> {
             Net::Read { at } => self.quiet_since = self.quiet_since.max(at),
             Net::Handshake { conn, at, note } => self.rows.row(at, "handshake", None, None, &format!("conn={conn} {note}")),
             Net::FirstByte { frame, at } => {
+                self.started.insert(frame);
                 self.rows.row(at, "first_byte", Some(frame), None, "");
                 self.fire(|when| *when == When::FirstByte(frame));
             }
@@ -184,10 +197,34 @@ impl Run<'_> {
             }
             Net::Closed { conn, at, why } => {
                 self.rows.row(at, "closed", None, None, &format!("conn={conn} {why}"));
+                if self.old.as_ref().is_some_and(|old| old.conn == conn) {
+                    self.retire_old().await;
+                }
                 if conn == self.conn && self.args.trigger == Trigger::Stall {
-                    self.change(at, "closed").await;
+                    self.change(at, "closed", false).await;
                 }
             }
+        }
+        self.close_old_once_paid().await;
+    }
+
+    async fn close_old_once_paid(&mut self) {
+        let paid = |old: &Old| old.owed.iter().all(|f| self.frames.has(*f) || self.refused.contains(f));
+        if self.old.as_ref().is_some_and(paid) {
+            self.retire_old().await;
+        }
+    }
+
+    /// Closes the old connection, if any, and asks on the current one what it still owed.
+    async fn retire_old(&mut self) {
+        let Some(old) = self.old.take() else { return };
+        self.rows.row(Instant::now(), "close", None, None, &format!("conn={}", old.conn));
+        old.session.connection.close(0u32.into(), b"moved");
+        self.udp_rx += old.session.connection.stats().udp_rx.bytes;
+        let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
+        let owed: Vec<u32> = old.owed.into_iter().filter(|f| !paid(f)).collect();
+        for frame in owed {
+            self.send(FodMsg::RequestFrame { frame }).await;
         }
     }
 
@@ -197,7 +234,7 @@ impl Run<'_> {
             SocketEvent::SendFailed { socket, at, err } => {
                 self.rows.row(at, "send_error", None, None, &format!("socket={socket} {err}"));
                 if socket == self.sockets && self.args.trigger == Trigger::Stall {
-                    self.change(at, "send_error").await;
+                    self.change(at, "send_error", false).await;
                 }
             }
         }
@@ -208,13 +245,13 @@ impl Run<'_> {
             Signal::Netlink(at, kind) => {
                 self.rows.row(at, "netlink", None, None, kind);
                 if self.args.trigger == Trigger::Os && self.next().is_ok_and(|p| p.source != self.path.source) {
-                    self.change(at, "os").await;
+                    self.change(at, "os", still_assigned(self.path.source)).await;
                 }
             }
             #[cfg(test)]
-            Signal::Force(at) => self.change(at, "forced").await,
+            Signal::Force(at) => self.change(at, "forced", false).await,
             #[cfg(test)]
-            Signal::Appears(at) => self.change(at, "appears").await,
+            Signal::Appears(at) => self.change(at, "appears", true).await,
             #[cfg(test)]
             Signal::Socket(event) => self.on_socket(event).await,
         }
@@ -224,8 +261,8 @@ impl Run<'_> {
         destination(|n| route(self.server, n), self.args.standby)
     }
 
-    async fn change(&mut self, at: Instant, why: &str) {
-        self.move_or_redial(at, why).await;
+    async fn change(&mut self, at: Instant, why: &str, old_stays: bool) {
+        self.move_or_redial(at, why, old_stays).await;
         self.quiet_since = Instant::now();
     }
 
@@ -254,7 +291,7 @@ impl Run<'_> {
 
     /// `self.path` moves only once the session is on the new socket, so a failed dial is retried on the next
     /// message.
-    async fn move_or_redial(&mut self, at: Instant, why: &str) {
+    async fn move_or_redial(&mut self, at: Instant, why: &str, old_stays: bool) {
         let next = match self.next() {
             Ok(next) => next,
             Err(err) => return self.rows.row(at, "change", None, None, &format!("{why} no route: {err}")),
@@ -269,6 +306,10 @@ impl Run<'_> {
             Ok(socket) => socket,
             Err(err) => return self.rows.row(Instant::now(), "error", None, None, &format!("bind {next}: {err}")),
         };
+        self.retire_old().await;
+        if self.args.mode == Mode::Reconnect && old_stays {
+            return self.make_before_break(next, socket).await;
+        }
         if self.args.mode == Mode::Reconnect {
             self.session.connection.close(0u32.into(), b"moved");
         }
@@ -280,37 +321,70 @@ impl Run<'_> {
             self.path = next;
             return self.rows.row(started, "move", None, None, &format!("socket={}", self.sockets));
         }
-        if self.redial(started).await {
+        if let Some(old) = self.redial(started).await {
+            self.udp_rx += old.connection.stats().udp_rx.bytes;
+            let owed: Vec<u32> = self.owed_frames().collect();
+            self.ask_again(owed).await;
             self.path = next;
         }
     }
 
-    async fn redial(&mut self, started: Instant) -> bool {
+    /// The new connection dials from its own endpoint, so the old one stays on the old socket: it keeps what it
+    /// owes now (a pace's asks, a fill's frames begun), and every other owed frame is asked on the new one.
+    async fn make_before_break(&mut self, next: Path, socket: Arc<dyn quinn::AsyncUdpSocket>) {
+        let started = Instant::now();
+        let runtime = quinn::default_runtime().expect("the run's runtime");
+        let config = quinn::EndpointConfig::default();
+        let endpoint = match quinn::Endpoint::new_with_abstract_socket(config, None, socket, runtime) {
+            Ok(endpoint) => endpoint,
+            Err(err) => return self.rows.row(started, "error", None, None, &format!("endpoint: {err}")),
+        };
+        let old_endpoint = std::mem::replace(&mut self.endpoint, endpoint);
+        let Some(session) = self.redial(started).await else {
+            self.endpoint = old_endpoint;
+            return;
+        };
+        self.path = next;
+        let kept: Vec<u32> = match self.args.ask {
+            Ask::Pace => self.owed_frames().collect(),
+            Ask::Fill => self.owed_frames().filter(|f| self.started.contains(f)).collect(),
+        };
+        let note = format!("conn={} frames={kept:?}", self.conn - 1);
+        self.rows.row(Instant::now(), "keep", None, None, &note);
+        let rest: Vec<u32> = self.owed_frames().filter(|f| !kept.contains(f)).collect();
+        self.old = Some(Old { session, conn: self.conn - 1, owed: kept });
+        self.ask_again(rest).await;
+        self.close_old_once_paid().await;
+    }
+
+    /// The old session once the new one is open; `None`, with an error row, when the dial fails.
+    async fn redial(&mut self, started: Instant) -> Option<Session> {
         self.conn += 1;
         self.rows.row(started, "dial", None, None, &format!("conn={} socket={}", self.conn, self.sockets));
         let opened = match self.endpoint.connect_with(self.config.clone(), self.server, &self.host) {
             Ok(connecting) => wire::open(connecting, self.args.zero_rtt, self.conn, self.net.clone()).await,
             Err(err) => Err(err.into()),
         };
-        let old = match opened {
-            Ok(session) => std::mem::replace(&mut self.session, session),
+        match opened {
+            Ok(session) => Some(std::mem::replace(&mut self.session, session)),
             Err(err) => {
                 self.rows.row(Instant::now(), "error", None, None, &format!("dial: {err:#}"));
-                return false;
+                None
             }
-        };
-        self.udp_rx += old.connection.stats().udp_rx.bytes;
-        let owed: Vec<u32> = self.owed_frames().collect();
-        match (self.args.ask, owed.first()) {
+        }
+    }
+
+    /// Asks `frames` on the current session: a fill from the first to the range's end, a pace one by one.
+    async fn ask_again(&mut self, frames: Vec<u32>) {
+        match (self.args.ask, frames.first()) {
             (_, None) => {}
             (Ask::Fill, Some(&from)) => self.send(FodMsg::StreamFrames { from: Some(from), to: Some(self.args.frames.1) }).await,
             (Ask::Pace, _) => {
-                for frame in owed {
+                for frame in frames {
                     self.send(FodMsg::RequestFrame { frame }).await;
                 }
             }
         }
-        true
     }
 
     fn end(&mut self, why: &str) {
@@ -352,7 +426,7 @@ mod tests {
     use super::*;
     use clap::Parser;
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-    use std::sync::{Arc, Mutex};
+    use std::sync::Mutex;
 
     #[derive(Parser)]
     struct Server {
@@ -541,7 +615,7 @@ mod tests {
 
     /// Reconnecting while the old address stays is make-before-break: each answer the old connection owes at the
     /// dial (a pace's asks, a fill's frames begun) finishes on it after the dial and is not asked again, and the old
-    /// connection closes after the last of them.
+    /// connection closes after the last of them (the client's `close` row, or the `closed` one if that comes first).
     #[tokio::test]
     async fn a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish() {
         let pace = ["--ask", "pace", "--frames", "0-39", "--pace-ms", "20"];
@@ -555,7 +629,8 @@ mod tests {
             let in_flight = if asked_old.is_empty() { started } else { asked_old };
             let owed: Vec<u32> = in_flight.into_iter().filter(|f| whole_at(*f).is_none_or(|t| t > dial)).collect();
             assert!(!owed.is_empty(), "nothing owed at the dial");
-            let closed = rows[the(&rows, "closed", "conn=0")].t;
+            let closes = |r: &&Row| (r.event == "close" || r.event == "closed") && r.note.starts_with("conn=0");
+            let closed = rows.iter().find(closes).expect("conn=0 never closed").t;
             for f in &owed {
                 assert!(whole_at(*f).is_some_and(|t| t > dial && t < closed), "frame {f}: dial {dial} closed {closed}");
                 let again = rows.iter().any(|r| r.event == "ask" && r.frame == Some(*f) && r.note == "conn=1");

@@ -13,7 +13,7 @@ use std::time::Instant;
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Mode {
-    /// A new connection after the change, from a new socket.
+    /// A new connection from a new socket; while the old address stays, the old one first finishes what it owes.
     Reconnect,
     /// The same connection moved to a new socket (`Endpoint::rebind_abstract`).
     Migrate,
