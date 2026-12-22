@@ -133,6 +133,8 @@ Closes 2026-12-29 23:59 UTC.
 | KEEP-AHEAD-ONE-WAY-RERUN-REVIEW (appended by KEEP-AHEAD-DEPTH-FIX, 12-22) | 12-22 19:50 | KEEP-AHEAD-ONE-WAY-RERUN done | blind, §Reviews; not merged | 12-29 23:00 |
 | RETURN-SEEN-WAIT (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22: B2) | 12-22 18:45 | — | `claude/return-seen-wait` from `claude/release-v0`; page, rows, the smallest fix behind its test; draft PR | 12-27 20:00 |
 | RETURN-SEEN-WAIT-REVIEW (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22) | 12-22 18:45 | RETURN-SEEN-WAIT done | blind, §Reviews; not merged | 12-28 20:00 |
+| RETURN-SEEN-WAIT-FIX (appended by RETURN-SEEN-WAIT-REVIEW, 12-22: m1-m3, the deciding run) | 12-22 20:15 | RETURN-SEEN-WAIT-REVIEW done | `claude/return-seen-wait`; page corrected, the mode-count run pre-registered and run; PR 663 updated | 12-28 20:00 |
+| RETURN-SEEN-WAIT-FIX-REVIEW (appended by RETURN-SEEN-WAIT-REVIEW, 12-22) | 12-22 20:15 | RETURN-SEEN-WAIT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | GATHER-PRODUCT-REVIEW | 12-22 13:00 | GATHER-PRODUCT done | blind, §Reviews; not merged | 12-24 12:00 |
 | GATHER-STUDIES | 12-22 13:00 | GATHER-PRODUCT done | `claude/release-gather-studies` over `claude/release-gather-product`; draft PR | 12-24 12:00 |
@@ -963,6 +965,28 @@ Coordinate with JUMP-SLOW-MODE: a shared cause is named once.
 ### RETURN-SEEN-WAIT-REVIEW
 
 Blind, §Reviews: the diagnosis from the logs, the page before the rows, the summary recomputed, the test mutated. Ends
+"ready to merge: branch, commit" (not merged) or fix rows.
+
+### RETURN-SEEN-WAIT-FIX
+
+*Plan.* From `docs/queue/RETURN-SEEN-WAIT-REVIEW/findings.md`. *Decided:* the change `278ec340b` and its rig stand; no
+code changes. (1) `docs/client/evidence/return-seen-wait.md` corrected in place (`docs/adr/disk-access.md` §2's
+model): m1 (§4, round 2's three old-run frames in 429 ms of its 559 ms return), m2 (paint 30 to 94), m3 (§6's "the same
+in all three arms" labelled *theory*). (2) The deciding run the page names (§7): a dated section pre-registering it,
+pushed before its first counted visit; cells SCROLL, SIL30, RETURN; arms N, N2, F; 16 rounds in `lab/order.mjs`'s
+order; each cell's slow mode defined from the earlier rows before the run (RETURN over 600 ms; SIL30's step-15 mode;
+SCROLL's tail over 3.3 s, or the page says why another); the rule stated first: F proposed if RETURN's slow-mode count
+falls and neither SIL30's nor SCROLL's rises beyond what N against N2 shows, by a named test. *Options, simplest
+first:* the counts alone; if F's SIL30 or SCROLL slow mode rises, a few stamped visits of F on that cell (`stamps.patch`
+applied to F's tree) to tell chance from the change's predicted risk (§5, a waiting group holding a decoder from a
+keyframe of the want); a cause found there appends its fix row. *Checked by:* the section's push before the rows;
+`summary.py` (or its sibling) reproducing the table; the verdict and `docs/client/design.md`'s paragraph moved in the
+same commit; PR 663's body updated. Fixtures and limits as the page's §3.
+
+### RETURN-SEEN-WAIT-FIX-REVIEW
+
+Blind, §Reviews: m1 to m3 closed and nothing else in the page changed; the pre-registration pushed before the first
+counted visit; the counts and the test recomputed from the rows; a stamped diagnosis, if run, read from its logs. Ends
 "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### GATHER-PRODUCT
