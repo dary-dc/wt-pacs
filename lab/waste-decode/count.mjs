@@ -1,5 +1,6 @@
 // One reading session on the product's viewer, every target counted: docs/queue/WASTE-DECODE/page.md §Method on claude/work-ledger.
-//   node lab/waste-decode/count.mjs --series X.sbnd --label NAME [--out rows.jsonl]
+//   node lab/waste-decode/count.mjs --series X.sbnd [--exact Y.sbnd] --label NAME [--out rows.jsonl]
+//   --exact: X an optimal-quality view, Y its exact series, served as scripts/demo-pair.sh serves them
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { createServer } from "node:http";
@@ -10,6 +11,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
 const SBND = path.resolve(arg("--series"));
+const EXACT = arg("--exact") && path.resolve(arg("--exact"));
 const LABEL = arg("--label", path.basename(SBND));
 const OUT = arg("--out");
 const CHROME = process.env.CHROME_PATH || "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome";
@@ -40,16 +42,22 @@ async function host() {
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
     "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
   const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: execFileSync("openssl", ["x509", "-in", cert, "-outform", "DER"]) }).toString().split(" ")[0];
-  const port = await freeUdpPort();
-  const server = spawn(path.join(ROOT, "target/release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", SBND,
-    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", "64"], { stdio: ["ignore", "pipe", "inherit"] });
-  children.push(server);
-  await started(server, /transport=/);
-  const b = readFileSync(SBND);
-  const at = 16 + 12 * b.readUInt32LE(12);
-  writeFileSync(`${T}/meta.json`, b.subarray(at, at + b.readUInt32LE(8)));
-  writeFileSync(`${T}/transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts" }));
-  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/meta.json`, "--transport", `${T}/transport.json`],
+  const serve = async (sbnd, name) => {
+    const port = await freeUdpPort();
+    const server = spawn(path.join(ROOT, "target/release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
+      "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", "64"], { stdio: ["ignore", "pipe", "inherit"] });
+    children.push(server);
+    await started(server, /transport=/);
+    const b = readFileSync(sbnd);
+    const at = 16 + 12 * b.readUInt32LE(12);
+    writeFileSync(`${T}/${name}-meta.json`, b.subarray(at, at + b.readUInt32LE(8)));
+    writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts" }));
+    return [`${T}/${name}-meta.json`, `${T}/${name}-transport.json`];
+  };
+  const [meta, transport] = await serve(SBND, "view");
+  const exact = EXACT ? await serve(EXACT, "exact") : null;
+  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", meta, "--transport", transport,
+    ...(exact ? ["--exact-metadata", exact[0], "--exact-transport", exact[1]] : [])],
     { stdio: ["ignore", "pipe", "inherit"], cwd: ROOT });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
@@ -158,7 +166,7 @@ for (const [sessionId, info] of targets) {
   const heap = ["page", "worker"].includes(info.type) ? await cdp.send("Runtime.getHeapUsage", {}, sessionId).catch((e) => ({ error: e.message })) : null;
   rows.push({ label: LABEL, type: info.type, url: info.url.replace(url, "/"), heap, ...JSON.parse(snap ?? "{}") });
 }
-const result = { label: LABEL, series: path.basename(SBND), at: new Date().toISOString(), firstPicture: first, steps: steps.length, targets: rows };
+const result = { label: LABEL, series: path.basename(SBND), exact: EXACT && path.basename(EXACT), at: new Date().toISOString(), firstPicture: first, steps: steps.length, targets: rows };
 const line = JSON.stringify(result);
 if (OUT) appendFileSync(OUT, line + "\n");
 console.log(line.slice(0, 400));
