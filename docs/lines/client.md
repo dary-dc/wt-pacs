@@ -25,8 +25,10 @@ commit: `23367a270`, tag `view/page-last`; reviews: PR 466.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
+At `2c19d4a57`, branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+
+2026-12-22: waste counted, 3 fixes queued (the ledger's `docs/queue/WASTE-CLIENT/page.md`).
 
 **Known, not carried by a row:**
 
