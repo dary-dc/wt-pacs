@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 03:17 UTC
-heartbeat: 2026-12-22 03:19 UTC
+heartbeat: 2026-12-22 03:21 UTC
 by: izKWoFhb
-outputs: (none yet)
+outputs: findings docs/queue/NATIVE-SWITCH-EMULATED-REVIEW/findings.md (8236950ef); PR 613 reviewed at 45d4b9475, not merged
 
 ## Plan
 Blind review (§Reviews of queue-measure-2026-12-22.md) of claude/native-switch-emulated 45d4b9475, PR 613: a measurement.
@@ -22,3 +22,12 @@ Ends "ready to merge: branch, commit" or appends -FIX and -FIX-REVIEW rows for b
 2026-12-22 03:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: blind review of claude/native-switch-emulated 45d4b9475 (draft PR 613); not merged. Findings: docs/queue/NATIVE-SWITCH-EMULATED-REVIEW/findings.md.
+Held: page pre-registered at 07621f4bc before the first run, changed after only by labelled corrections; every count recomputed from the raw client rows of the 960 runs (one cell typo, m1); emulated_rows.py reproduces runs.tsv from run 50949525501's captures (two cells); 0/720 bound arms moved passively, with at least the one-way delay of margin; pace bands 462/480 as written; no core above 15 %.
+B1 (blocker): D1 on Wi-Fi appears closes the old connection as it dials (break-before-make, run.rs:226), while the theory times and the phone run decides on make-before-break; the page notes it but its verdict sends the phone run ahead "as planned", against its own decision table.
+M1: C0 dies in 78/80 Wi-Fi-lost fills; the phone run's C0 fill cells are not settled, and the finding is not scoped to a client without keep-alive.
+m1-m5: a 80/80 that is 40/40, C0's appears-fill band unreported, 39+1 written as 40 below, the 30 s idle timeout and the two C0 survivors, captures' expiry.
+Fix rows appended: NATIVE-SWITCH-EMULATED-FIX (D1 make-before-break, Wi-Fi-appears cells rerun, page corrected), NATIVE-SWITCH-EMULATED-FIX-REVIEW.
+Fixtures: GitHub ubuntu-24.04 runners, netem namespaces, quinn 0.11.19, dbts_a1-q8-g8-cut frame sizes; no time here is a phone's. Not run: scripts/gate.sh (the run changes no product code).
+For the owner: the run is honest and its counts check out, but one of the four methods (reconnecting when Wi-Fi comes back) was tested in a cruder form than the one the plan compares, so that comparison on the phone would be unfair to it until the test tool is fixed; and the "do nothing" method stalling during a whole-series download should be dropped from, or capped in, the phone sitting. Coordinator: PHONE-SITTING-PLAN does not wait on this fix; it may want to.
