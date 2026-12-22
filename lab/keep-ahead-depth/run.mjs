@@ -1,5 +1,6 @@
 // The keep-ahead depth's cells, viewer against viewer, through one relay that carries both planes.
-// docs/client/evidence/keep-ahead-depth.md §4; CAP=tree adds arms WC and K2C (§7), ONEWAY=tree arm K2O (§9).
+// docs/client/evidence/keep-ahead-depth.md §4; CAP=tree adds arms WC and K2C (§7), ONEWAY=tree arm K2O (§9);
+// CONGESTION= the servers' controller (§9.2).
 //
 //   BASE=tree STOP=tree DIR=demo-series ID=dbts_b1-q8-g8 ARMS=N,N2,W,NS,WS,K2S CELLS=SCROLL,SIL17,SIL30,JUMP,RETURN \
 //     RUNS=8 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/keep-ahead-depth/run.mjs
@@ -15,6 +16,7 @@ const CELLS_ASKED = (env.CELLS || "SCROLL,SIL17,SIL30,JUMP,RETURN").split(",");
 const RUNS = Number(env.RUNS || 8), FIRST = Number(env.FIRST || 0);
 const OUT = env.OUT || "rows.jsonl";
 const RELAY_CPU = env.RELAY_CPU || "3";
+const CONGESTION = env.CONGESTION ? ["--congestion", env.CONGESTION] : [];
 const CONTROL = 9800;
 // One way 20 ms, 20 Mbit/s each way, a 100 ms queue at that rate, no loss.
 const LINK = ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "170", "--control-port", String(CONTROL)];
@@ -68,8 +70,8 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 const SERVER = path.join(BASE, "target/release/series-server");
 const certArgs = ["--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem")];
 const servers = [
-  run("taskset", ["-c", "0-2", SERVER, "--port", "4433", "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], BASE, path.join(RUN, "lossy.log")),
-  run("taskset", ["-c", "0-2", SERVER, "--port", "4434", "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], BASE, path.join(RUN, "exact.log")),
+  run("taskset", ["-c", "0-2", SERVER, "--port", "4433", ...CONGESTION, "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], BASE, path.join(RUN, "lossy.log")),
+  run("taskset", ["-c", "0-2", SERVER, "--port", "4434", ...CONGESTION, "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], BASE, path.join(RUN, "exact.log")),
 ];
 const HOSTS = { base: [BASE, 8765], stop: [STOP, 8766], ...(env.CAP ? { cap: [env.CAP, 8767] } : {}),
   ...(env.ONEWAY ? { oneway: [env.ONEWAY, 8768] } : {}) };
@@ -107,7 +109,7 @@ async function visit([label, tree, query], cell) {
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
   const browser = await chromium.launch();
-  const row = { label, cell, id: ID };
+  const row = { label, cell, id: ID, ...(env.CONGESTION ? { congestion: env.CONGESTION } : {}) };
   const c = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
