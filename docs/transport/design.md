@@ -128,7 +128,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
   0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, not yet split. A move waits for
   the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed
-  write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* a device reading, the phone cell
+  write, its HTTP/3 pool and a native app are told by the OS (source). On the Android emulator (mobile data's always-on
+  request off), `change` reached the page before the session's `closed` at every switch, 20 of 20 each way (behaviour
+  only, measured 2026-12-22: [`evidence/switch-event-order.md`](evidence/switch-event-order.md)). *Decides:* a device reading, the phone cell
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.

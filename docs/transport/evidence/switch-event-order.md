@@ -98,8 +98,8 @@ with its colour codes stripped). Only the order of events is read; no time below
 | (2) Wi-Fi back, `recycle`, as pre-registered | the first dial after the switch: old socket `CELLULAR` before it, new socket `WIFI` after its ready, ready before the old `closed` | **17 of 20**; in 3 the first dial came on a `change` still naming `cellular` (an estimate change, Wi-Fi not yet the default) and its socket was on `CELLULAR`: **not shown**, by the table |
 | (2), the same 20 switches | the dial on the first `change` naming `wifi` | *not pre-registered*: old socket `CELLULAR`, new socket `WIFI`, ready before the old session was retired (by the page, not by error) in **20 of 20**; in the 3 above it was the second recycle, on the next `change`, which named `wifi` |
 
-*The one return not closed.* `built` round 2: the cellular network (id `110`) stayed up past the round's end, 41 s after
-the return's command (`watch.jsonl`), so the session was still alive when the page closed it. The 30 s linger is not a
+*The one return not closed.* `built` round 2: the cellular network (id `110`) stayed up past the round's end
+(`watch.jsonl`), so the session was still alive when the page closed it. The 30 s linger is not a
 fixed window here: something kept that network longer, not read. Read by the data-off page's rule, this switch is a
 `kept`; the data-off verdict rested on 10 of 10 and is not changed by it, but this run's `built` arm gives 19 of 20 `died`
 at the return, said here.
