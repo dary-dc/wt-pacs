@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 16:14 UTC
+heartbeat: 2026-12-22 16:16 UTC
 by: kzdXMMru
-outputs: claude/jump-wait e1b08c51a
+outputs: claude/jump-wait 0e5fd1813, draft PR 632
 
 ## Resume
 
@@ -23,3 +23,13 @@ outputs: claude/jump-wait e1b08c51a
 2026-12-22 13:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Outcome P: the client's stop of the fill frames in flight that a new want dropped is proposed (draft PR 632 into claude/htj2k-transports, tip 0e5fd1813; client = 4bb4789f9).
+Where the wait went (measured, net logs of the pilot): several fill frames are on the wire at once; the asked frame waited behind them and for room in quinn's 10 MB send window (sourced).
+Counted run 51080786196 (page e939c902b, rows lab/htj2k-transports/rows/jump-wait/): J today 1.81-1.85 s (40 ms), 3.07-3.33 s (150 ms); with the stop 1.09-1.15 s and 2.30-2.41 s, 0.70-0.92 s sooner, aa_rule better on both forms; fill tie; scroll not conclusive, never worse; the return to frames 5-15 x0.86-1.00, fewer packets.
+H2 and H3 still 0.95-1.24 s. A second candidate (late arrivals stopped at their head, d6959ad1c) reaches 1.49-1.50 s at 150 ms; reverted at the tip by the page's simplest-first rule.
+Fixtures and limits: dbts_b1 frames 0-15 and 40; relay model, clean, 20 Mbit/s, 40 and 150 ms; BBRv1; 4-vCPU runners, headless Chrome 158; TypeScript client only (WASM does not stop, named); not a blind run; a move wants frame 40 alone.
+Docs: docs/transport/evidence/a-jump-during-a-fill.md; transport design T3; docs/adr/reject-server-cancel.md corrected in place; WIRE.md, CLIENTS.md; line transport.md.
+Gate: local stops at check_links on 3 links unresolved on the base too; contract 259/259, type-check, tests run by hand (docs/queue/JUMP-WAIT/gate.log).
+Owed: a blind review of the run and the change.
+Owner: whether to take d6959ad1c too (150 ms jump 1.5 s instead of 2.3-2.4 s).
