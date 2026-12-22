@@ -1,0 +1,28 @@
+{
+ "input": 109,
+ "read": 5106279,
+ "w5m": 0,
+ "w1h": 86924,
+ "out": 30719,
+ "requests": 57,
+ "side_requests": 0,
+ "start_load": 47991,
+ "peak_context": 121393,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.3315,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T00:27:42.665Z",
+ "through": "2026-12-22T00:44:28.155Z",
+ "session_id": "bd6b9720-f464-52b9-b43a-c23de1b08937",
+ "line": "usage: 57 requests (0 subagent), read 5106k, write 0 5m + 87k 1h, input 109, output 31k, start load 48k, peak context 121k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$2.33 at list price, claude-opus-5-5, through 2026-12-22 00:44 UTC",
+ "branch": "claude/port-change-ipv6",
+ "remote_session": "cse_01BSzJn173WRe6MNmWLaHxgj",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
