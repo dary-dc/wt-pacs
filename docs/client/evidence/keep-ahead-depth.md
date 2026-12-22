@@ -183,6 +183,65 @@ arrives first), so it fails the rule's 50 ms narrowly. K2C's SCROLL is within th
 nothing while the reader moves one way). *Refuted* if K2C's jump is within 50 ms of N's (then K2C passes), or no sooner
 than K2S's (then the keep group in flight is not the jump's cost).
 
+### 7.1 · Results (M, 2026-12-22, rounds 11 to 18)
+
+From `7c30a56df` (§7 pushed before its first visit); rows `rows/recheck.jsonl`, 96 visits, none void or failed; summary
+`rows/recheck-summary.txt`. Medians of 8.
+
+| cell | N | N2 | NS | K2S | WC | K2C |
+| --- | --- | --- | --- | --- | --- | --- |
+| SCROLL, ms | 3 841 | 4 140 | 3 814 | 3 292 (−548) | 3 449 (−392) | 3 466 (−375) |
+| JUMP, ms | 817 | 839 | 1 120 (+304) | 1 050 (+234) | 1 120 (+302) | **782 (−35)** |
+| JUMP, in the slow mode | 4 of 8 | 4 | 5 | 4 | 5 | 3 |
+| JUMP, the fast mode's median | 585 | 611 | 585 | 697 | 653 | 671 |
+| MB, JUMP | 11.5 | 11.5 | 11.9 | 13.4 | 12.4 | 12.4 |
+
+Against §7's predictions: WC = WS **met** in sign (+302 here, +792 there, both in the slow mode more often than N);
+K2C sooner than K2S by 150 ms or more **met** (−268); K2C later than N by 50 to 150 ms **refuted by the median**
+(−35 ms, so by the letter of §1 K2C passes); K2C's SCROLL within the noise of K2S's **met** (N2's gap 299 ms).
+
+**Why the letter is not the reading** (M, both runs): the jump is bimodal in every arm, and N itself went to the slow
+mode 1 of 8 times in §6 and 4 of 8 here, so a median of 8 counts modes. Within the fast mode, where the two runs agree,
+every K arm is later than N by 60 to 110 ms (W 674, WS 684, K2S 676 and 697, WC 653, K2C 671 against N's 585 to 611),
+the capped stop included: the cost of the keep group in flight is about 80 ms whatever the stop. Pooled over both runs
+the arms with a stop of any kind reach the slow mode 29 of 48 times (K2C 3 of 8), those without 15 of 40 (Fisher,
+one-sided p = 0.03); the slow mode follows a slower fill (median 3.97 s against 3.67 s), a lead, not a diagnosis.
+
+## 8 · Verdict, with its scope
+
+**Outcome Z, provisional**: K = 0 stays the default. On `dbts_b1-q8-g8` at 20 Mbit/s and 40 ms, on this host, every K
+tried removes waits a reader meets, 0.35 to 1.3 s on a scroll past the memory window, a 1.7 s or 3 s silence while
+scrolling and a return to a seen frame, at no extra byte where the reader goes on to see the series and 1 to 4.5 MB where
+not; and every K costs a far jump while it keeps about 80 ms in the jump's usual (fast) mode, past the rule's 50 ms.
+K2C (2 s of link, the stop capped at the keep reach) passes by the median of the re-check, and only by fewer visits
+in the slow mode; it is not proposed on that. Provisional because the jump's slow mode, which every arm reaches and
+today's default too, decides the median more than K does, and is not explained.
+
+**What would change it** (T, from §6 and §7): a K whose keep group yields to a jump within 50 ms, which needs the keep
+part's frames in flight to stop being in the jump's way (the stop does not do it: §7.1's fast mode), or a rule that
+weighs a 1 s scroll wait against an 80 ms jump wait, which is the owner's. Whether K depends on the series (outcome S)
+is theory here: on a cine that fits K moves nothing (§2), and on a series of several GB 10 s of link is a few frames.
+
+**Found on the way, each with its action** (this file's rule, appended to `claude/work-ledger:docs/queue-measure-2026-12-22.md`):
+the stop of `claude/jump-wait` spares the whole keep order under K > 0 (§7), and on the product's viewer the jump goes
+to its slow mode more often with the stop than without (§6, §7.1; PR 632 measured it on the stand-in page, sooner).
+
+**Scope.** One series, `dbts_b1-q8-g8` (50 frames of 2560×3328, W 15, groups of 8, 23.2 MB); one link through the
+relay (20 Mbit/s, 40 ms round trip, a 170-packet queue, no loss; silences as the relay's drop of both directions);
+one 4-vCPU cloud container, browsers on three cores, software AV1 decode, headless Chromium, a fresh browser and empty
+cache each visit; 8 rounds a run, two runs; no phone, no radio, no reader data. The TypeScript client only.
+
+**In plain words, for the owner.** Downloading a little ahead of the frames held in memory (*wider*, or even two
+seconds' worth) makes scrolling through a big tomosynthesis volume and riding out a short network drop clearly
+smoother, often by a second, and costs no extra data when the reader goes through the whole volume anyway. Its price is
+that a jump to a far frame, made while it is downloading ahead, shows about a tenth of a second later. The rule written
+before the test said no jump may get more than a twentieth of a second later, so *nearby* stays the default for now.
+Two things surfaced that matter more than the setting: a far jump sometimes takes twice as long in every setting,
+today's included, and the "stop what is no longer wanted" fix waiting in PR 632 made that happen more often on the
+real viewer. Both are queued to be fixed. If you would trade a tenth of a second on such a jump for a second less waiting
+on scrolls and drops, the setting to choose is *wider*, at up to 4.5 MB more on a volume like this one when the reader
+does not look at all of it.
+
 ## Where it holds
 
 One tomosynthesis series (`dbts_b1-q8-g8`, 50 frames, W 15), one link (20 Mbit/s, 40 ms round trip, no loss), one
