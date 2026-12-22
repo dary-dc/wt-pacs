@@ -137,6 +137,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
   change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
   [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).
+  0-RTT cannot shorten the cold re-dial (no session cache in Chromium's client; draft-17 keeps the CONNECT out of 0-RTT). For
+  a native reconnect it saves one round trip when the answer fits the unvalidated `3×` budget or the client holds an
+  address token for its new IP; past half an admission bound, one for any answer and two with that token (*theory, source*):
+  [`evidence/reconnect-0rtt.md`](evidence/reconnect-0rtt.md).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a

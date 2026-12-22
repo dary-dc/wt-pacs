@@ -35,6 +35,10 @@ only where it beats the browser on a measurement.
   `android_setsocknetwork`, the seeded blocks, Wi-Fi on after every cycle and a cycle without it skipped; the client's
   `cpu` row each second for §5.3's saturation rule; fake adb and aarch64 build only.
 
+* **The local link's cost, page to native part** (2026-12-21; with three other studies on `claude/release-studies`, a draft PR into `claude/release-v0`):
+  [`../native/evidence/local-link-cost.md`](../native/evidence/local-link-cost.md), theory only; none of the three links
+  binds on the 2026-12-10 LTE rows; reviewed blind 2026-12-21 (PR 593), its findings closed the same day (the Android
+  WebSocket's reads after a gap, the checks W1t and W1r restated), the fix reviewed with no blocker and its minors closed; owed: the timed probe checks of its §5.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
@@ -75,6 +79,13 @@ only where it beats the browser on a measurement.
 * 2026-12-22: the native studies' code claims re-read at `claude/release-v0` (`claude/old-base-audit`, draft PR, review
   owed): the app shell's fetch list gains the visit report and the dialling link, which the shell opens without its dialling
   fields; the pinned quinn crates' diffs leave every quote unchanged.
+
+* **Which ways keep a reader's frames coming across a network change** (2026-12-21): a survey beyond the design's A–D on
+  `claude/migrating-client-design`, and whether the goal is the reader's wait rather than migration:
+  [`../native/evidence/candidate-discovery.md`](../native/evidence/candidate-discovery.md), `claude/candidate-discovery` (PR 596)
+  merged into `claude/release-studies`; blind-reviewed and corrected 2026-12-21 (a ninth family, I, a device tunnel
+  that roams; the window's depth per round); the correction reviewed with no blocker and its minors closed 2026-12-21
+  (a family change after the preferred address is a re-dial; the operator's ATSSS named, outside the product's reach).
 
 ## PRs
 

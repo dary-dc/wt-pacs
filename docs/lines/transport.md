@@ -84,6 +84,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `--congestion`; the stale shared-stream lines in this subject's design.md and conclusions corrected. Its review's
   search found more; corrected 2026-12-22 on the same branch (PR 600), among them a pause's bound in
   `../decode/README.md`, now the connection's 15 MiB window (theory); its fix review owed.
+  What 0-RTT would take off a reconnect (2026-12-21, theory and source, `claude/reconnect-0rtt`, PR 588):
+  [`../transport/evidence/reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md); reviewed blind and corrected
+  2026-12-21 (a crowded server's Retry added); the correction reviewed with no blocker, its minors closed.
+* **Which network changes matter** (2026-12-21, sources only,
+  [`../transport/evidence/network-change-ranking.md`](../transport/evidence/network-change-ranking.md)): Wi-Fi lost and
+  joined first by wait (no readable rate for either), then the session kept through a cellular outage, 70.8% of which
+  last under 30 s. PR 594, corrected 2026-12-21 after its blind review; the fix's review found no blocker, its minors
+  closed (PR 594's body footer excepted); the owner is asked for the Wi-Fi-switch paper's PDF. Feeds T8.
+  Both studies are on `claude/release-studies` (2026-12-21), a draft PR into `claude/release-v0`.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
