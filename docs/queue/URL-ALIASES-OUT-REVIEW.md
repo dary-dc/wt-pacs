@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 23:34 UTC
-heartbeat: 2026-12-22 23:41 UTC
+heartbeat: 2026-12-22 23:51 UTC
 by: 8s1JLDAq
-outputs: claude/release-url-aliases-out (CI gate on 4a03ea707), PR 685 reviewed
+outputs: findings (B1, m1); fix rows appended at 733a4a0a4; claude/release-url-aliases-out = 4a03ea707 (CI run 51199521024); PR 685 not merged
 
 ## Plan
 
@@ -26,3 +26,11 @@ Decided: a blind review of `claude/url-aliases-out` (PR 685) against URL-ALIASES
 2026-12-22 23:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blocked from "ready to merge" by one blocker; fix rows appended. Reviewed `claude/url-aliases-out` at `4a03ea707` (PR 685), blind; findings: `docs/queue/URL-ALIASES-OUT-REVIEW/findings.md`.
+B1: CI's gate is red. The tip, pushed unchanged to `claude/release-url-aliases-out` (run 51199521024), fails at its second step: `docs/lines/client.md` is 12 513 bytes, over the 12 288 limit (12 282 on the parent). The gate's later steps never ran on CI: unverified, not failed. `deploy` passed.
+Rerun here (measured, one cloud container, headless Chromium with SwiftShader, loopback, no wasm-pack): the fail-first tests fail on the parent's code and pass at the tip; `node --test` client/view and client/viewer 36 of 36; `crafted.mjs` green except `?client=ws`, which fails the same way on the parent (its bundle is not built here); comment budget ok. Six mutants were redone, both refused names included, `?view=` among them, and each was killed.
+Scope: every file is within the brief, and `swap.sh`'s dropped `--fill 0` is correct. No simpler form was seen. m1 is the leftover `?view=worker` setters, which nothing reads.
+Links shared outside: the README history holds no link with a real host that carries an alias. The only one is the loopback demo `?overlay=1&fill=0`. Old alias links are now refused with a message that names `?preset=`.
+Appended: URL-ALIASES-OUT-FIX (B1, m1) and URL-ALIASES-OUT-FIX-REVIEW. No line doc was edited, because B1 is that file's size.
+In plain words: the change does what it should and its tests prove it. But it made the client's work log slightly too long for the automatic checks, which stopped there before testing the rest. Shortening that file and rerunning the checks is the next row.
