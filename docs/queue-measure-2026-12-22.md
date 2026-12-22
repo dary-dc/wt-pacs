@@ -205,6 +205,8 @@ Closes 2026-12-29 23:59 UTC.
 | SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FILL-WRITTEN-ONCE (appended by SENT-BYTES-FIX, 12-22) | 12-22 19:30 | SENT-BYTES-FIX done | `claude/fill-written-once` from `claude/sent-bytes-fix`: the proposal, then the change behind its tests, an interleaved run's rows; draft PR, not merged | 12-28 12:00 |
 | FILL-WRITTEN-ONCE-REVIEW | 12-22 19:30 | FILL-WRITTEN-ONCE done | blind, §Reviews; not merged | 12-29 12:00 |
+| FILL-WRITTEN-ONCE-FIX (appended by FILL-WRITTEN-ONCE-REVIEW, 12-22 21:45: B1, M1) | 12-22 21:45 | — | `claude/fill-written-once`, PR 667 updated | 12-28 12:00 |
+| FILL-WRITTEN-ONCE-FIX-REVIEW | 12-22 21:45 | FILL-WRITTEN-ONCE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SENT-BYTES-FIX-TEST (appended by SENT-BYTES-FIX-REVIEW, 12-22) | 12-22 19:15 | — | `claude/sent-bytes-fix`: the test only, and m3–m5's wording; PR 658 updated | 12-26 12:00 |
 | SENT-BYTES-FIX-TEST-REVIEW | 12-22 19:15 | SENT-BYTES-FIX-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
 | SENT-BYTES-PAGE-FIX (added 12-22 17:08 by SENT-BYTES-REVIEW) | 12-22 17:05 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
@@ -2067,6 +2069,25 @@ the sent-bytes rig's jump kind, today against the change, interleaved, `c40` and
 
 By §Reviews: the proposal against WIRE.md's other clauses (a refusal, a resumed session, a stopped stream), the tests mutated,
 the run's rows recomputed; ends "ready to merge: branch, commit" or fix rows.
+
+### FILL-WRITTEN-ONCE-FIX
+
+*Plan.* From `claude/work-ledger:docs/queue/FILL-WRITTEN-ONCE-REVIEW/findings.md` (read it whole), on `claude/fill-written-once`
+(PR 667); nothing rerun on the runners. *Decided:* B1 and M1 as the findings word them. *Simplest first:*
+* **B1**: in `fillHandlers`, `onEnded` passes whether the message names this run (`to` is the run's `to`, `next` within
+  `from..=to`); `unwritten` clears the wanted set and `filling` only then, and forgets the ended frames it names either way.
+  The review's probe (`late-fill-ended.patch` there) kept as a downloader test, failing on `de4f1f7bc`; the guard mutated.
+  WIRE.md's *A late `fill_ended`* clause rewritten in place to what the client now does.
+* **M1**: WIRE.md's *A client that does not read it* says what each client before the change does (TS ignores it; WASM's
+  control reader stops at it, so later refusals go unread; native ends its session); corrected in place, not dropped.
+* **m1**: a native-client test that a `fill_ended` on control leaves the session up, mutated. m2, m3 named in the PR.
+*Checked by:* `downloader.test.mjs`, the TS tests and `cargo test -p native-client` green; gate `--brief` log to the ledger,
+the step its container cannot run named.
+
+### FILL-WRITTEN-ONCE-FIX-REVIEW
+
+Blind, §Reviews: B1, M1 and m1 closed, each test failing without its change, nothing else changed; ends "ready to merge:
+branch, commit" (not merged) or fix rows.
 
 ### SENT-BYTES-FIX-TEST
 

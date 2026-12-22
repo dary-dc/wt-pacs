@@ -1,0 +1,28 @@
+diff --git a/client/transport/downloader.test.mjs b/client/transport/downloader.test.mjs
+index 1e073a8cd..601c8663c 100644
+--- a/client/transport/downloader.test.mjs
++++ b/client/transport/downloader.test.mjs
+@@ -1101,6 +1101,23 @@ async function aRunEndedByItsFramesLandingLetsTheNextRunGo() {
+ }
+ await aRunEndedByItsFramesLandingLetsTheNextRunGo();
+ 
++/** Review probe: a `fill_ended` for an earlier run, arriving after the next run was issued, ends that run on the client. */
++async function aLateFillEndedForAnEarlierRun() {
++  const w = await wantWorld("late-fill-ended", { decode: false, decoders: 0 });
++  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
++  await onmessage({ data: { kind: "ask", index: 7 } });
++  for (let i = 0; i < 7; i++) w.onFill(frame(i));
++  await w.serveOne();
++  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 10 + k) } });
++  for (const i of [10, 11]) w.onFill(frame(i));
++  await settle();
++  w.onEnded(7, 7);
++  await settle();
++  check(JSON.stringify(w.fills) === "[[0,7],[10,17]]", `a fill_ended naming 7..=7 leaves the run 10-17 running (runs ${JSON.stringify(w.fills)})`);
++}
++await aLateFillEndedForAnEarlierRun();
++
++
+ // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
+ const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
+ const { existsSync, readFileSync } = await import("node:fs");
