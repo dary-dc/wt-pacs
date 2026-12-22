@@ -119,6 +119,8 @@ Closes 2026-12-29 23:59 UTC.
 | JUMP-WAIT-FIX-REVIEW | 12-22 16:26 | JUMP-WAIT-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | JUMP-WAIT-SCROLL-COST (added 12-22 17:35 by JUMP-WAIT-FIX-REVIEW) | 12-22 17:35 | — | `claude/jump-wait-scroll-cost` from `claude/jump-wait` `d5f18195a`; page section, rows, the owner's words; draft PR | 12-27 12:00 |
 | JUMP-WAIT-SCROLL-COST-REVIEW | 12-22 17:35 | JUMP-WAIT-SCROLL-COST done | blind, §Reviews; not merged | 12-28 12:00 |
+| JUMP-WAIT-SCROLL-COST-FIX (added 12-22 18:20 by JUMP-WAIT-SCROLL-COST-REVIEW) | 12-22 18:20 | — | `claude/jump-wait-scroll-cost`; §7 and the owner's words corrected; PR 654 updated | 12-27 12:00 |
+| JUMP-WAIT-SCROLL-COST-FIX-REVIEW | 12-22 18:20 | JUMP-WAIT-SCROLL-COST-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | KEEP-AHEAD-DEPTH | 12-22 13:00 | JUMP-WAIT-REVIEW done | `claude/keep-ahead-depth`; page, rows, proposal; draft PR | 12-26 12:00 |
 | KEEP-AHEAD-DEPTH-REVIEW | 12-22 13:00 | KEEP-AHEAD-DEPTH done | blind, §Reviews, an advocate for each K; not merged | 12-27 12:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
@@ -814,6 +816,24 @@ Checked by: the stops counted from rows or net logs, the page commit on the remo
 
 Blind, §Reviews: the cause traced from the rows or logs cited, any fix's test mutated, any rerun's page pushed first and
 its verdict recomputed, the owner's words match the numbers. Ends "ready to merge: branch, commit" (not merged) or fix rows.
+
+### JUMP-WAIT-SCROLL-COST-FIX
+
+*Plan.* From `docs/queue/JUMP-WAIT-SCROLL-COST-REVIEW/findings.md`, on `claude/jump-wait-scroll-cost` (PR 654); words
+only, nothing rerun. *Decides:* what §7 and the owner may say about why `WT1` costs a 40 ms scroll and `WT` does not.
+* **B1**: §7's table gains frame 2's two copies for every arm (rounds and streams from `streams.tsv`); the verdict says
+  what the logs separate (frame 1's ask copy whole in `WT1`, 0.35–1.5 MB in `WT`; frame 2's ask copy after the fill's in
+  both) and what they do not; the outcome restated with its scope. The owner's words in the page's plain words, PR 632's
+  owner line, design T3 and the line doc keep the measured scroll tie of `WT` and drop "removes that" as a mechanism,
+  unless a new behaviour-only run (page amended and pushed first) shows one.
+* **m1 to m3** as the findings word them.
+Checked by: each number recomputed from `streams.tsv` (the review's `after_held.py` or the branch's own); the diff touches
+only these.
+
+### JUMP-WAIT-SCROLL-COST-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1–m3 closed, every number recomputed from the rows, any new run's page pushed first, the owner's
+words match the numbers, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### KEEP-AHEAD-DEPTH
 
