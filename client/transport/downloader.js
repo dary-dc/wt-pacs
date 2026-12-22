@@ -860,13 +860,12 @@ async function openSession(opening) {
   return next;
 }
 
-/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial sets the host's memory, by a probe. */
+/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial sets the host's memory. */
 async function dialEither(options, first) {
   const host = new URL(dial.url).hostname;
   if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
   const webTransport = cfg.transport ?? DEFAULT_TRANSPORT;
-  const remembered = overWebSocket;
-  const [primary, other] = remembered ? [cfg.fallback, webTransport] : [webTransport, cfg.fallback];
+  const [primary, other] = overWebSocket ? [cfg.fallback, webTransport] : [webTransport, cfg.fallback];
   let next;
   try {
     next = await (await carrier(primary)).connect(dial.url, dial.certHash, options);
@@ -875,16 +874,17 @@ async function dialEither(options, first) {
     // Both failing is a server down: the first error stands and nothing is remembered.
     next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
     overWebSocket = !overWebSocket;
-    if (first && !overWebSocket) void remember(host, false);
+    if (first) void remember(host, overWebSocket);
   }
-  if (first && overWebSocket) void probe(host, webTransport, remembered);
+  if (first && overWebSocket) void probe(host, webTransport);
   return next;
 }
 
-/** One WebTransport dial beside the WebSocket session, closed at once: a network down at open reaches the server by now. docs/transport/evidence/websocket-fallback.md §Built */
-async function probe(host, webTransport, remembered) {
-  const unreached = await (await carrier(webTransport)).connect(dial.url, dial.certHash, { dialMs }).then((s) => (s.close(), false), (e) => !!e?.unreached);
-  if (unreached !== remembered) await remember(host, unreached);
+/** One WebTransport dial beside the WebSocket session: if it reaches the server, the host is forgotten. docs/transport/evidence/websocket-fallback.md §Built */
+async function probe(host, webTransport) {
+  const reached = await (await carrier(webTransport)).connect(dial.url, dial.certHash, { dialMs }).catch(() => null);
+  reached?.close();
+  if (reached) await remember(host, false);
 }
 
 const DAY_MS = 86_400_000;

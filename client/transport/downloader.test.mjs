@@ -2055,7 +2055,7 @@ async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redi
 }
 const unreached = () => Promise.reject(Object.assign(new Error("WebTransport handshake timed out"), { unreached: true }));
 
-/** A WebTransport dial that never reached the server goes to the WebSocket, which serves the page, and the host is remembered for a day once a WebTransport probe beside it is unreached too. Mutant: the `unreached` test dropped from the fallback's condition, and the remember call removed. */
+/** A WebTransport dial that never reached the server goes to the WebSocket, which serves the page, and the host is remembered for a day while a WebTransport probe beside it is unreached too. Mutant: the `unreached` test dropped from the fallback's condition, and the remember call removed. */
 async function anUnreachedDialGoesToTheWebSocket() {
   idb.clear();
   const w = await carriersWorld("fallback", unreached, async () => true);
@@ -2065,11 +2065,13 @@ async function anUnreachedDialGoesToTheWebSocket() {
 }
 await anUnreachedDialGoesToTheWebSocket();
 
-/** A network down as the page opens: WebTransport unreached, the WebSocket up once it is back, and the probe beside it reaching the server. The page stays on the WebSocket; nothing is remembered. Mutant: the probe's answer ignored. */
+/** A network down as the page opens: WebTransport unreached, the WebSocket up once it is back, and the probe beside it reaching the server. The page stays on the WebSocket; the host is forgotten, the probe's session closed. Mutants: the probe not run on a fallback; its session left open. */
 async function aBlipAtOpenIsNotRemembered() {
   idb.clear();
-  const w = await carriersWorld("blip", (n) => (n === 1 ? unreached() : Promise.resolve({ close() {} })), async () => true);
+  let closed = 0;
+  const w = await carriersWorld("blip", (n) => (n === 1 ? unreached() : Promise.resolve({ close: () => closed++ })), async () => true);
   check(w.dials.join() === "quic,tcp,quic" && posted.some((m) => m.kind === "frame") && idb.size === 0, `a blip at open: ${w.dials}, ${idb.size} remembered`);
+  check(closed === 1, `the probe's session is closed (${closed})`);
   check(posted.findLast((m) => m.kind === "carrier")?.overWebSocket === true, "the page stays on the WebSocket");
 }
 await aBlipAtOpenIsNotRemembered();
@@ -2091,7 +2093,7 @@ async function bothDownRemembersNothing() {
 }
 await bothDownRemembersNothing();
 
-/** A host remembered within the day dials the WebSocket first, then only a WebTransport probe, still unreached: kept as it was; one remembered two days ago dials WebTransport, and is remembered anew if that is unreached. Mutants: the memory not read; the probe taking a stale entry for a remembered host. */
+/** A host remembered within the day dials the WebSocket first, then only a WebTransport probe, still unreached: kept as it was; one remembered two days ago dials WebTransport, and is remembered anew if that is unreached. Mutants: the memory not read; a probe that failed forgetting the host. */
 async function aRememberedHostDialsTheWebSocketFirst() {
   idb.clear();
   const at = Date.now() - 3_600_000;
