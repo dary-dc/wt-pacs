@@ -160,7 +160,7 @@ runner type, frames of `dbts_a1-q8-g8-cut`'s sizes):
   ask, ACK or probe" holds at the reading pace only. I7 on the phone decides it there.
 * *NM* §4's Wi-Fi-appears rows overstate E-os's and C0's cost for a frame already in flight: the old path still delivers
   it. The tool's D1 is not make-before-break; that row's D1 is not what the phone run would measure.
-* The pace waits agree with §4's formulas within one `R` in 462 of 480 runs; the emulation gives no reason to change
+* The pace waits fall inside §4's bands in 462 of 480 runs; the emulation gives no reason to change
   them before the phone run.
 
 ## For the owner, in plain words

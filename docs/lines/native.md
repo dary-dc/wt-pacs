@@ -20,9 +20,10 @@ only where it beats the browser on a measurement.
 
 * **The switch arms on an emulated switch** (2026-12-22, `claude/native-switch-emulated`, draft PR 613 into
   `claude/release-v0`): `native-migration.md` §5.1 I1–I4 and §5.2 run with `lab/switch-client/` at `3687932f5`, netem on
-  GitHub's Linux runner; the page, the rows and the verdict:
-  [`../native/evidence/migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md). Owed after it: the
-  phone run (§5.3), another row's.
+  GitHub's Linux runner, 960 runs: I1–I4 as predicted, every bound arm moves or re-dials and none is moved passively, C0
+  dies during a fill (78 of 80); the page, the rows and the verdict:
+  [`../native/evidence/migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md). Owed: its blind
+  review; the phone run (§5.3), another row's.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
