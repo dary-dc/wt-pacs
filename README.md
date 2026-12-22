@@ -194,7 +194,11 @@ downloader's in [`client/README.md`](client/README.md) §Every decision is held 
 45 of 45; the send path (`planner.rs`, `pipeline.rs`, and `frame_out.rs`, now `link.rs`) 20 of 24, the four alive being log lines
 and a lab-only stall's equivalent sends; the series bundle's reader and writer 10 of 10. Its time, the gate-time measurement
 (queue row GATE, 2026-10-07, 4 cores, warm builds): `--quick` 161 → 106 s once the two timer-bound steps ran side by side; the
-before-and-after table is at `git show 0d293c89^:README.md`, and each step's time is in the gate's own log.
+before-and-after table is at `git show 0d293c89^:README.md`, and each step's time is in the gate's own log. In CI it runs in parts:
+the product part every time, with the absence checks, the deploy's own tests and the host-name guards; the lab tools'
+part and the native client's each as its own job, only when a path it uses changed. Of a runner's 933 s of gate steps
+(2026-12-21, caches warm) the lab part was 99 s and the native 68 s (*measured* per step); the product job's saving is
+*derived* from those, not yet timed.
 
 **What the nightly times and what it claims** — `.github/workflows/perf-nightly.yml` runs `scripts/perf_nightly.mjs`
 when started by hand, on `claude/av1-unified-mainbase` against itself 24 hours earlier unless given two revisions, and on a pull request labelled `perf` against
