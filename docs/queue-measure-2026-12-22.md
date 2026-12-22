@@ -291,10 +291,10 @@ Closes 2026-12-29 23:59 UTC.
 | LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 17:35 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | WINDOW-HELD-CAUSE-FIX (appended by WINDOW-HELD-CAUSE-REVIEW, 12-22 18:38: B1, B2) | 12-22 18:38 | — | `claude/window-held-cause`, PR 655 updated; no new run | 12-27 12:00 |
 | WINDOW-HELD-CAUSE-FIX-REVIEW | 12-22 18:38 | WINDOW-HELD-CAUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| STALL-FROM-OLDEST-ASK-FIX (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:40: B1, m1) | 12-22 21:40 | — | `claude/stall-from-oldest-ask`, PR 668 updated; no new run | 12-27 12:00 |
-| STALL-FROM-OLDEST-ASK-FIX-REVIEW | 12-22 21:40 | STALL-FROM-OLDEST-ASK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| START-UNDER-BLACKOUT (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:40) | 12-22 21:40 | — | `claude/start-under-blackout` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
-| START-UNDER-BLACKOUT-REVIEW | 12-22 21:40 | START-UNDER-BLACKOUT done | blind, §Reviews; not merged | 12-29 12:00 |
+| STALL-FROM-OLDEST-ASK-FIX (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:12: B1, m1) | 12-22 21:12 | — | `claude/stall-from-oldest-ask`, PR 668 updated; no new run | 12-27 12:00 |
+| STALL-FROM-OLDEST-ASK-FIX-REVIEW | 12-22 21:12 | STALL-FROM-OLDEST-ASK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| START-UNDER-BLACKOUT (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:12) | 12-22 21:12 | — | `claude/start-under-blackout` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
+| START-UNDER-BLACKOUT-REVIEW | 12-22 21:12 | START-UNDER-BLACKOUT done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
