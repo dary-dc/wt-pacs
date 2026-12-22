@@ -411,9 +411,17 @@ function serveKept() {
   const owed = (i) => (order.has(i) && cache.has(i) && !held(i)) || ["queued", "reading"].includes(records.get(i)?.state);
   // In groups, a decoder's chain needs its group read whole: the bound slowed the fill, cache-plan.md §11.16.
   const take = cfg.decode && groupLength() === 1 ? decoders.length * cfg.perDecoder : Infinity;
-  const next = [...decodeAt.keys()].filter(owed).slice(0, take);
+  // `order` keeps the want's order, so its walk stops at `take`; frames in hand have left it and are merged in by place.
+  const found = new Set();
+  for (const i of order) {
+    if (found.size === take) break;
+    if (owed(i)) found.add(i);
+  }
+  for (const i of records.keys()) if (decodeAt.has(i) && owed(i)) found.add(i);
+  const next = [...found].sort((a, b) => place(a) - place(b)).slice(0, take);
   const near = new Set(next);
-  for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i)) unqueue(i);
+  const left = [...queue.ask, ...queue.fill].filter((i) => !near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i));
+  if (left.length) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.includes(i)));
   next.forEach((i, at) => {
     const priority = at < cfg.askDepth ? "ask" : "fill";
     if (fromCache(i, priority)) records.get(i).forWant = true;
@@ -423,7 +431,8 @@ function serveKept() {
   const queued = [...queue.ask, ...queue.fill].filter((i) => records.get(i)?.state === "queued");
   queued.sort((a, b) => place(a) - place(b));
   for (const p of ["ask", "fill"]) queue[p].splice(0, Infinity, ...queued.filter((i) => records.get(i).priority === p));
-  keptForWant = [...order].some(cache.has) || [...records.values()].some((r) => r.forWant);
+  keptForWant = [...records.values()].some((r) => r.forWant);
+  for (const i of order) if ((keptForWant ||= cache.has(i))) break;
 }
 
 /** A frame's place in the want's decode part; one it does not name comes after all of them. */
@@ -446,11 +455,11 @@ function groupNear(i, near) {
 /** A decoder is inside `i`'s group, at `i` or before it: its chain reaches `i` only through the queue. */
 const begun = (i) => decoders.some((d) => d.next > i - (i % groupLength()) && d.next <= i);
 
-/** A queued frame read for a want leaves for the cache, still owed if the want holds it. */
+/** A queued frame read for a want leaves for the cache; true when the want holds it, so it is owed again. */
 function unqueue(i) {
-  if (!records.get(i)?.forWant || records.get(i).state !== "queued") return;
+  if (!records.get(i)?.forWant || records.get(i).state !== "queued") return false;
   records.delete(i);
-  if (decodeAt.has(i)) order.add(i);
+  return decodeAt.has(i);
 }
 
 /** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */
