@@ -117,7 +117,9 @@ AB="$ROOT/lab/target/release/server_ab"
 [[ -f "$ROOT/server/dev-cert/cert.pem" ]] || bash "$ROOT/server/scripts/gen_dev_cert.sh" >/dev/null
 echo "build $(( $(date +%s) - t0 )) s" >"$OUT/timing.txt"
 
-dev=$(lsblk -no PKNAME "$(findmnt -no SOURCE -T "$SERIES")" 2>/dev/null | head -1 || true)
+src=$(findmnt -no SOURCE -T "$SERIES")
+dev=$(lsblk -no PKNAME "$src" 2>/dev/null | head -1 || true)
+dev=${dev:-$(basename "$src")}   # a filesystem on the whole disk has no parent
 {
   echo "host $(hostname) $(date -u +%FT%TZ) · commit $(git -C "$ROOT" rev-parse --short HEAD)"
   echo "kernel $(uname -r) · $(uname -m) · cpus $CORES · $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2-)"

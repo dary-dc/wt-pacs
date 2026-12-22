@@ -197,7 +197,22 @@ the change adds after them, on the same hosts:
 **Not in the script:** the fill without its second buffer (§3) needs a lab lever in the server, `--fill-one-buffer`,
 built and tested before the hosts run; it is queued as its own row with its review.
 
+**Two defects of the script, fixed on the way (found by the smoke below):** `--past-ram DIR/NAME.sbnd` made the series
+at `DIR/../NAME/NAME.sbnd`, not at the path given, then a second one under the output directory, then stopped (the
+page's own `/data/past-ram.sbnd` would have written `/past-ram/`); and a filesystem on a whole disk (no partition) left
+the device unnamed, so `host.txt` printed `?` for its scheduler. Both fixed in `run.sh`. Each invocation still reads
+from the same frame on, so a second run on one series is warm by the first's reads, which its miss shares show.
+
 **Limits, named now.** Loopback: no network card, so §1's card column is never measured, and the client shares the
 host. `--gap-us` paces the client's reading, not a link: at quinn's defaults (quoted above) the client takes up to 100
 streams of up to 1.25 MB each before it reads them, so a fill runs that far ahead before the pace holds (**D**, if
 `server_ab` keeps those defaults). One device a host.
+
+## Results
+
+None yet. A smoke run of the fill stage in a 4-vCPU cloud container on 2026-12-22 (`ROUNDS=3 SESSIONS=1 FILL_SESSIONS="1 4"
+FILL_ROUNDS=1 FILL_MIB=4 run.sh --fills --past-ram`, a 20 GiB series on a 16 GiB host, its virtual disk) proved the
+stage runs to its summary with every column filled: device bytes and busy time, refaults and activations, the warm
+asker's rows beside the fills, the three arms in order. Untimed, one round, one host's virtual disk in use by nothing
+else known: no number is taken from it.
+
