@@ -55,6 +55,9 @@ a second host's cells to it.
 
 *Misses so far.* Run 51138057982 (2026-12-22 18:40 UTC) stopped before a counted round: the 4× throttle's cgroup was
 not writable as the runner's user, and the server's controller was not the harness's default; nothing from it is kept. Fixed in
-`eec2a3ceb` and the commit after it, before any round was counted.
+`eec2a3ceb` and the commit after it, before any round was counted. Run 51140876261 (18:58 UTC) failed again: the fill and ask harness's page passed `onPreview`,
+which the release's client refuses (every visit `unknown option "onPreview"`, 0 frames), and `g512` alone found no
+Python environment; cancelled, nothing kept. **Counted:** the rows of the first run in which every job completes; any
+earlier run's rows are misses, reported, not pooled.
 
 None yet. The rows will land under `lab/decode-bench/emsdk/raw/repin/`.

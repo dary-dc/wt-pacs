@@ -29,6 +29,7 @@ for s in "${sets[@]}"; do
   [[ $s == g512 ]] && made+=(g512) || { fetched+=("$s"); made+=("lab/av1/data/$s"); }
 done
 [[ ${#fetched[@]} -eq 0 ]] || lab/av1/fetch_data.sh "${fetched[@]}"
+[[ -x lab/av1/.venv/bin/python ]] || { python3.11 -m venv lab/av1/.venv && lab/av1/.venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt; }
 [[ -x lab/.openjph-build/install/bin/ojph_compress ]] \
   || PATH=lab/av1/.venv/bin:$PATH FRAMES=1 OUT_ROOT="$(mktemp -d)" lab/scripts/gen_htj2k_fixtures.sh g160 >/dev/null
 lab/av1/.venv/bin/python lab/decode-bench/emsdk/make_frames.py "$FRAMES" "${made[@]}"
