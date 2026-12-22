@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-22 00:03 UTC: claimed; branch claude/in-flight-on-release from claude/migration-docs-review 45954012a (the reviewed state of PR 592); next: re-read §5's code claims at claude/release-v0 aa8e4958e and quinn-proto 0.11.19, rewrite (c)
 2026-12-22 00:03 UTC: claimed. Next: the brief.
 
 ## Result
