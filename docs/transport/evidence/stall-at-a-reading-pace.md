@@ -93,12 +93,15 @@ Rows in [`../../../lab/session-survival/rows/stall-pace-2026-12-22/`](../../../l
 | deep, 7 fills (outside the rule) | 0 re-dials, 7 of 7, 41.5 s | 0, 7 of 7, 41.9 s | not predicted; `ARCHITECTURE.md` had one re-dial a fill |
 | dark, 7 fills (outside the rule) | 9–11 re-dials a fill, **7 of 7**, **66.1 s** [59.9–71.7] | 10–12 a fill where completed, **4 of 7**, 155.7–198.1 s | held for `built` (a re-dial a blackout); `release` re-dialled about as often, not once |
 
-*Misses.* In `dark`, `release` delivered nothing in 3 of 7 rounds and the page reported nothing in 600 s (no error, no
-failure); `built` started 7 of 7. Not investigated: the hang is in the start of the code this change replaces, or in
-the page under blackouts; the review is asked to look. `dark`'s first run (`dark-first.txt`, at `cbf18c58d`: it names a checkout path the release's personal-path check refuses; 12 fills printed, then
-stopped by its own 50-minute timeout before writing rows) agrees: `built` 65.5–71.3 s, 10–11 re-dials in its 4
-started pairs, `release` 143.6–215.0 s, 8–13; there a blackout poked at a page's end outlived it into the next page's
-first dial (one `built` and two `release` starts failed), which `run.mjs` now waits out.
+*Misses.* In `dark`, `release` did not finish in 3 of 7 rounds (`done: false`, ended by the 600 s timeout, no error);
+`built` finished 7 of 7. *Corrected 2026-12-22, in place:* this said those pages delivered nothing. Their "0/80
+delivered, 0 resumes" is `run.mjs` reading an unfinished page's missing result as an empty one, so how many frames
+they had is not recorded; where it was, in `docs/transport/evidence/start-under-a-blackout.md` on
+`claude/start-under-blackout` at `b8436ca0f` (#681), two such `release` pages had 56 and 72 of 80 frames at 300 s. `dark`'s first run
+(`dark-first.txt`, at `944864579`: it names a checkout path the release's personal-path check refuses; 12 fills printed, then stopped by its own 50-minute timeout before writing rows) agrees: `built`
+65.5–71.3 s, 10–11 re-dials in its 4 started pairs, `release` 143.6–215.0 s, 8–13; there one `built` page failed to
+start ("Opening handshake failed.", a blackout poked at a page's end outlived it into the next page's first dial,
+which `run.mjs` now waits out) and two `release` pages did not finish in 600 s, with no error.
 
 *How the release spends `dark`* (*measured*, the re-dial times; the cause not traced). Its re-dials come 13, 18, 18,
 10, 20 and 40 s apart in round 0, against about 6 s for `built`: once its wait has doubled past a blackout, a session
@@ -119,11 +122,16 @@ telemetry polls in every round (`?telemetry=1`, by design). Rows: `r11-timers.js
   (b) is not worse there. **The rule had nothing to compare**: neither cell made a false re-dial on this container,
   unlike the 3 of 7 `ARCHITECTURE.md` measured in `radio` on its own day. Where silences longer than the stall were
   forced (`dark`), (b) re-dialled once a blackout and, among fills that completed, finished in about a third of the
-  release's time (66.1 s against 155.7–198.1 s). *Corrected 2026-12-22, in place:* this line gave the release's 4 of 7 as
-  the release's own. Counting both runs (`dark-first.txt`, `dark.txt`), the `release` arm hung silently at the start in
-  5 of 13 starts and `built` in 0 of 13, `built` failing outright in 1 of 13 ("Opening handshake failed."); the cause is not
-  found and may be the rig's: the change does not touch the start, and the `release` arm's `worker.js` was hand-made and
-  never committed, so the arm cannot be rebuilt to check. A link whose silences are long and whose session would have come back by itself without
+  release's time (66.1 s against 155.7–198.1 s). *Corrected 2026-12-22, in place, three times:* this line first gave
+  the release's 4 of 7 as the release's own, then said the `release` arm "hung silently at the start in 5 of 13 starts",
+  then that it "did not hang". *Measured:* counting both runs (`dark-first.txt`, `dark.txt`), 5 of 13 `release` pages
+  were unfinished, with no error, when the 600 s timeout ended them (`built`: none but the one below that failed to
+  start), and `run.mjs` printed each as "0/80 delivered" because an unfinished page publishes no result. That these 5
+  were still loading, not hung, is *inferred*, not shown: their frames were not recorded; in #681's run (that page)
+  the two such pages had 56 and 72 frames. *Theory* (from `downloader.js` at `524e57ed0`, as #681's page labels it): the release's
+  slow fill under repeated blackouts is the wait that (b) resets. `built`
+  failed to start in 1 of 13 ("Opening handshake failed."): a first dial the blackout ended was never tried again, the
+  product's in both revisions, fixed by #681, not by this change. A link whose silences are long and whose session would have come back by itself without
   the transport's backoff is not among these cells.
 * The stall watch no longer fires after a fill (R11 = 0 from the downloader, one series, loopback).
 
@@ -138,7 +146,10 @@ three seconds once the new connection delivers anything. The worry was that this
 eagerly on a flaky but alive link. On the two flaky links the rule named, neither version reconnected at all, so that
 worry was not tested by them; on a link that goes dark for 3.5 seconds every 6 seconds, the new version reconnected
 once per blackout and finished loading in about a minute, while the old one took about three minutes. *Corrected
-2026-12-22:* this paragraph said the old one failed to start in 3 of 7 tries. Counting both runs, the old version's
-copy in the rig hung silently at the start in 5 of 13 tries and the new one in none, though the new one failed
-outright once in 13; why is not found, this change does not touch how a viewer starts, and the old copy was
-assembled by hand and not kept, so the start failures are not shown to be the old version's.
+2026-12-22, three times:* this paragraph first said the old one failed to start in 3 of 7 tries, then that it hung at
+the start in 5 of 13, then that it was still loading in those 5. What was measured: in 5 of 13 tries the old version
+had not finished, with no error, when the test gave up after ten minutes, and the test tool printed that as "nothing
+delivered". That it was still loading rather than stuck is inferred, not shown: those pages' frames were not counted,
+though a later run that counted them found two such pages with most of their frames. If so, it is the same slowness as
+above, which by our reading of the code (theory, not measured) is the old version's wait after each blackout doubling. The new version finished 12 of 13. The 13th failed to start, because a blackout covered its first
+connection attempt and neither version tried that attempt again; that is fixed separately (#681).
