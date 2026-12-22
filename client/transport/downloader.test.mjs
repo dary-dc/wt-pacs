@@ -1607,6 +1607,25 @@ async function aFrameTheReaderLeftIsNotDecoded() {
 if (built) await aFrameTheReaderLeftIsNotDecoded();
 
 /**
+ * Test S1b: a want led by a frame decoded and not yet acknowledged still decodes its kept rest: the frame awaiting its
+ * ack takes no decoder's turn, and nothing else wakes the downloader once the decoders are idle. Mutant: a frame
+ * awaiting its ack counted as owed by the cache.
+ */
+async function aFrameAwaitingItsAckLeavesTheRestTheirTurn() {
+  const { made, ack } = await cacheWorld("scroll-unacked", await storeHolding(range(0, 3)));
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await tick();
+  const decoded = made[0].finish();
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2] } });
+  await tick();
+  await ack(decoded);
+  const seen = await drain(made, ack);
+  check(seen.join() === "1,2", `1 and 2 decoded from the cache though 0 was unacknowledged when they were wanted (${seen})`);
+}
+if (built) await aFrameAwaitingItsAckLeavesTheRestTheirTurn();
+
+/**
  * Test S2: queued frames still wanted are decoded in the latest want's order, its first D_min at ask priority, ahead of
  * the rest. Mutants: no sort; a queued frame keeps the priority it was read at.
  */
