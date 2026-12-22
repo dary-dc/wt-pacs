@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 03:15 UTC
-heartbeat: 2026-12-22 03:16 UTC
+heartbeat: 2026-12-22 03:18 UTC
 by: QVWtLRyM
-outputs: (none yet)
+outputs: claude/work-ledger 77039798c, docs/queue/COMPLEXITY-SUMMARY/page.md, no PR
 
 ## Plan
 
@@ -24,3 +24,13 @@ Checked by: every number traced to the defence or skeptic page it came from; no 
 2026-12-22 03:15 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/queue/COMPLEXITY-SUMMARY/page.md` (work-ledger 77039798c), from the five skeptic pages and the defence, read at `claude/release-v0` `aa8e4958e`; nothing run, built or edited.
+Twelve candidates in full, each with what it is, cost, what a reader loses, proposal, where it falls under the draft bar and the number that would move it.
+Six go with nothing lost to a reader: the second (Rust) ingest and its harness, lab code inside the product, the lab and native steps in the gate (~3 min a push) and the nightly job, `bbr-bound`, the repeated-Initial patch, code with no producer or caller.
+Two need a direction: the QUIC/WebSocket race (remove, or wire an automatic fallback); the lossless AV1 route (serves no series).
+One change passes on both counts: ES-module dav1d glue and dav1d fetched on refusal (drops `'unsafe-eval'`; first picture -128 ms measured on a desktop host).
+Wait on a run: io_uring and its deploy surface (P0 on the deploy target), four tile slots, `cubic-restart` (one Wi-Fi rerun), the resumable upload (a site's drop log).
+Then 14 smaller open questions and the defence's holds, one line each, and the four runs that settle most.
+Limits: no number on a phone over cellular; one home Wi-Fi evening; containers and the relay otherwise; defect counts are floors.
+Owner decision: set the bar (draft: keep a guard of picture, data, security or session; or >= 100 ms / 10 % measured on target links; or a larger cost saved elsewhere), and say which ingest is the product.
