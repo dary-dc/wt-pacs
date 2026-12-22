@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:04 UTC
-heartbeat: 2026-12-22 21:04 UTC
+heartbeat: 2026-12-22 21:09 UTC
 by: WLNkKUCr
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Findings to docs/queue/STALL-FROM-OLDEST-ASK-REVIEW/findings.md.
 
 ## Resume
 
+2026-12-22 21:09 UTC: 2026-12-22 21:09 UTC: both clauses fail on release 524e57ed0, pass on 5992f7db2 (dispatch 757/757); mutants A1 (owedSince per ask) and B1 (no give-back) each killed; A2 (owedSince never cleared) running; next: rows recomputed, then findings.md
 2026-12-22 21:04 UTC: claimed. Next: the brief.
 
 ## Result
