@@ -48,6 +48,7 @@ All drafts; merging or closing each is the owner's.
 
 | PR | what |
 | --- | --- |
+| #685 | `claude/url-aliases-out` (2026-12-22): `?preset=` alone names the data usage; `?fill=` and `?window=` refused by name, `?view=` opens the one view. Owed: the gate where `wasm-pack` is, the WASM arms and `demo-check.mjs` |
 | #367 | the demo tip into `claude/core` |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
