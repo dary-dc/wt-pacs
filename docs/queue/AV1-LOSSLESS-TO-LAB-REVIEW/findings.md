@@ -32,7 +32,8 @@ Tool and raw rows: `same-bytes/` here (`same.py`, `js_decode.mjs`, `native_test.
 * The lab still codes lossless AV1: base and tip `ingest_coded.py --codec av1` (plain and optimized, u8, u10, u12, s10)
   write byte-identical payloads, each frame checked back through `decode.cpp` by the ingest; u16 refused alike on both.
 * CI: run 51180387255 at `7c3ffca03` (GATE OK, only the allowed skip); `7c3ffca03..bb2922223` removes that workflow and
-  edits one line of `docs/lines/codecs.md`, nothing else. This container's `scripts/gate.sh --quick --brief`: `gate.log` here.
+  edits one line of `docs/lines/codecs.md`, nothing else. This container's `scripts/gate.sh --quick --brief` stops at its prerequisites (no
+  `client/transport/wasm/pkg`, which needs wasm-pack: not installed here, by the procedure's step 6): `gate.log` here; CI's run is the gate's evidence.
 * Absence: no `unrct`, `lowChecked`, `optimized_split`, `encoder_args`, `neutral(`, `--grey8`, `preset_for` or `layouts(`
   left in `client/`, `ingest/` or `server/`; `FLAG_RCT` stays in `av1-payload.js` only to refuse it by name.
 
