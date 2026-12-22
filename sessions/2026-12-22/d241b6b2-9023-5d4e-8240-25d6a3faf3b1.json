@@ -1,0 +1,28 @@
+{
+ "input": 305,
+ "read": 23336246,
+ "w5m": 0,
+ "w1h": 178311,
+ "out": 74495,
+ "requests": 157,
+ "side_requests": 0,
+ "start_load": 49816,
+ "peak_context": 214597,
+ "idle_over_5m": 10,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.5849,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T18:17:55.813Z",
+ "through": "2026-12-22T21:02:30.299Z",
+ "session_id": "d241b6b2-9023-5d4e-8240-25d6a3faf3b1",
+ "line": "usage: 157 requests (0 subagent), read 23336k, write 0 5m + 178k 1h, input 305, output 74k, start load 50k, peak context 215k, 0 misses (0 rewritten), 10 waits over 5 min, 0 compactions, ~$7.58 at list price, claude-opus-5-5, through 2026-12-22 21:02 UTC",
+ "branch": "claude/stall-from-oldest-ask",
+ "remote_session": "cse_01BSzJmyBFU9pQZ57faAaVG5",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
