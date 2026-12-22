@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 00:48 UTC
+heartbeat: 2026-12-22 00:55 UTC
 by: fG1cbFx1
 outputs: claude/emulator-pilot 36328bf2f
 
 ## Resume
 
+2026-12-22 00:55 UTC: run 4 setup failure before round 0 (evaluate on a tab not yet loaded); handover.py ready() fix pushed. Checks 1,2 passed in that setup run (not counted). Next: waitrun on the new run = counted if it reaches round 0
 2026-12-22 00:48 UTC: run 3 setup failure (AVD not found by emulator), ANDROID_AVD_HOME set. Next: bash /tmp/claude-0/waitrun.sh
 2026-12-22 00:34 UTC: run 2 setup failure (emulator never reached adb), diagnostics added. Next: bash /tmp/claude-0/waitrun.sh
 2026-12-22 00:19 UTC: run 1 setup failure (no libpulse0), fixed 36328bf2f, counts nothing. Next: bash /tmp/claude-0/waitrun.sh on the new run
