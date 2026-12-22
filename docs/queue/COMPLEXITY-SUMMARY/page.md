@@ -240,6 +240,8 @@ evidence); four are "only an experiment tells", and the experiment is named.
 1. **P0 on the deploy target** (item 2, and the deployment surface): no rebuild, a flag.
 2. **One phone on Wi-Fi**: `bbr` against `cubic-restart`, view against level delivery, HTJ2K against lossless AV1, the
    dav1d-on-refusal first picture (items 4, 6, 11, and two one-liners).
+   *Corrected 2026-12-22 (the owner):* HTJ2K against lossless AV1 is dropped from this run, no phone run for lossless AV1:
+   item 4's route moves to `lab/` without it (AV1-LOSSLESS-TO-LAB).
 3. **One container session**, interleaved: 1 against 4 tile slots, pool on and off, grace 0 and 2 s, ring 8 and 0 (item 9
    and three one-liners); times compared between arms only.
 4. **One site's drop log for two weeks** (item 10).
