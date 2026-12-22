@@ -32,8 +32,8 @@ Closes 2026-12-29 23:59 UTC.
 | SWITCH-ARMS-FIXES-REVIEW | 12-22 00:15 | SWITCH-ARMS-ADVOCATES done | blind, §Reviews; ready to merge into `claude/lab-tools` or its fix rows | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/native-switch-harness`; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW | 12-22 00:00 | NATIVE-SWITCH-PHONE-HARNESS done | blind, §Reviews; not merged | 12-26 12:00 |
-| NATIVE-SWITCH-PHONE-HARNESS-FIX | 12-22 02:00 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW done | `claude/native-switch-harness`; PR 615 updated | 12-25 12:00 |
-| NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW | 12-22 02:00 | NATIVE-SWITCH-PHONE-HARNESS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| NATIVE-SWITCH-PHONE-HARNESS-FIX | 12-22 01:45 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW done | `claude/native-switch-harness`; PR 615 updated | 12-25 12:00 |
+| NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW | 12-22 01:45 | NATIVE-SWITCH-PHONE-HARNESS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | EMULATOR-PILOT | 12-22 00:00 | — | `claude/emulator-pilot`; page, workflow, rows; draft PR | 12-24 12:00 |
 | EMULATOR-PILOT-REVIEW | 12-22 00:00 | EMULATOR-PILOT done | blind, §Reviews; not merged | 12-25 12:00 |
 | EMULATOR-SWITCH-ORDER | 12-22 00:00 | EMULATOR-PILOT-REVIEW done | `claude/emulator-switch-order`; page, rows; draft PR | 12-26 12:00 |
