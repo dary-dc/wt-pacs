@@ -1,0 +1,15 @@
+== tree fd0798a64
+comment budget ok
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 441 files, 4861 links, 5543 backticked paths (380 named beside their commit or removal); 3 unresolved
+quinn 0.11.11: mtu-gso applies
+quinn-proto 0.11.19: probe-every-space port-only-mapped applies
+wtransport 0.7.2: settings-in-handshake applies
+warning: `series-server` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 37s
+OK: no telemetry symbols, no lab controller and no lab lever in default build
+   = note: `#[warn(deprecated)]` on by default
+
+OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
