@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:32 UTC
-heartbeat: 2026-12-22 01:32 UTC
+heartbeat: 2026-12-22 01:33 UTC
 by: Macwfnjg
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blocker: any claim the rows do not carry, or a test that survives its mutant. En
 
 ## Resume
 
+2026-12-22 01:33 UTC: 2026-12-22 01:33 UTC: read diff, run 50935843171 (head 4a427f523, protocol 20f8d682f before it), rows recomputed: every cell as the evidence says. Next: rerun the IPv4 move tests here on claude/port-change-ipv6 and redo two mutants; read the gate log.
 2026-12-22 01:32 UTC: claimed. Next: the brief.
 
 ## Result
