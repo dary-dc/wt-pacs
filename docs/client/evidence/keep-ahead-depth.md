@@ -117,6 +117,49 @@ SIL and JUMP rows were seen before this amendment; §5's predictions were not ch
 So the prediction, overall: **outcome Z** on this series and link, the K arms gaining on SCROLL but failing JUMP, unless
 the stop clears the jump to within 50 ms.
 
+## 6 · Results (M, 2026-12-22, rounds 1 to 8)
+
+Run on `claude/keep-ahead-depth` from `7da6f9951` (the page's commit before the first counted visit), trees
+`55da266aa` and that with `stop-arm.patch`; rows `lab/keep-ahead-depth/rows/rows.jsonl`, 240 visits, 237 kept (3 void
+by the relay's self-timing, none failed); summary `rows/summary.txt` by `summary.py`. Medians of 8 (7 where a visit was
+void); a cell's wait is the summed steps (SCROLL, SIL) or the one step (JUMP, RETURN); MB is what reached the downloader.
+
+| cell | N | N2 (A/A) | W | NS | WS | K2S | prediction (§5) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SCROLL, ms | 4 556 | 4 424 | **3 596 (−960)** | 4 179 | 4 119 (−438) | **3 710 (−846)** | K arms 100 ms+ lower: **met**; W ≈ WS: **missed** |
+| SIL17, ms | 2 006 | 2 275 | 1 642 (−364) | 2 068 | 1 656 (−350) | 1 538 (−467) | a tie: **refuted** |
+| SIL30, ms | 2 826 | 2 739 | **1 582 (−1 244)** | 2 894 | **1 544 (−1 282)** | **1 574 (−1 252)** | a tie: **refuted** |
+| JUMP, ms | 595 | 628 | 694 (**+98**) | 1 076 (+482) | 1 387 (+792) | 1 032 (+436) | W +500 or more: **missed** (+98); WS, K2S +50 to +400: met in sign, past it in size |
+| RETURN, ms | 888 | 906 | 546 (−342) | 830 | 544 (−344) | 558 (−330) | a tie: **refuted** |
+| MB, JUMP / RETURN | 11.0 / 18.7 | 11.0 / 18.7 | 12.4 / 23.2 | 11.9 / 18.7 | 13.1 / 23.2 | 13.8 / 23.2 | W the whole series on cells of 3 s: met on RETURN |
+
+On SCROLL and SIL every arm fetched the whole series (23.2 MB) because the path shows every frame: K moves no byte there,
+only when it arrives. The noise floor: N2's gap is 133 ms (SCROLL), 270 (SIL17), 87 (SIL30), 32 (JUMP), 18 (RETURN).
+
+**Why D did not hide the silence** (D from the rows, refuting §2's "three quarters ahead" at this series): at groups of
+8 and W 15 the decode part is two groups, and it moves a whole group at a time, so when the silence starts at frame 9
+only frames 10 to 15 are held ahead; the reader reaches 16 about 2.3 s later, and the next group (3.7 MB, 1.5 s of
+link) starts only then. Every N and NS visit on SIL waited at frame 16 to 18, 0.2 to 1.4 s; no K arm had a step over
+100 ms on SIL. §2's A ≈ ¾ W holds at groups of 1, not here.
+
+**The jump is bimodal** (M): every arm's jumps fall near 0.6 s or near 1.1 to 1.9 s. In the slow mode: N 1 of 8, N2 3,
+W 3, NS 6, WS 5, K2S 4. The three arms with JUMP-WAIT's stop, 15 of 24; those without, 7 of 24 (Fisher, one-sided
+p = 0.02). In the fast mode W is about 80 ms behind N (670 against 590 ms): the keep group in flight, after the asks
+were ranked; on 12-02 the same jump waited ×3.5 ([`ask-model.md`](ask-model.md) §12.14, LTE). Not diagnosed: what
+sends a jump to the slow mode, and why the stop sends it there more often on the product's viewer, while on the
+stand-in page it made the jump sooner ([`a-jump-during-a-fill.md`](../../transport/evidence/a-jump-during-a-fill.md)).
+
+**The return** (M, not diagnosed): frame 3 is in the device's cache in every arm, yet N waits 0.9 s and the K arms
+0.55 s. Read in the rows only; the K arms' cache holds the frames of the whole series, N's those it decoded.
+
+**Where the host saturates** (M): the browsers have three cores and decode AV1 in software; on SCROLL every arm has
+steps over 100 ms (median 4 to 9 a visit), so the decoder, not the link, bounds much of that cell; the smoke on four
+unpinned cores (not counted) showed W and K2S about 2.5 s lower than N there. SCROLL's gain is a floor on this host.
+
+**By the rule** (§1): each K arm removes a wait of 100 ms or more in four cells a reader meets (SCROLL, both silences,
+the return), and each costs the jump more than 50 ms beyond the noise: W +98, K2S +436, WS +792. **No candidate
+passes.**
+
 ## 7 · The stop under a keep part, re-checked once (pre-registered 2026-12-22, before its counted visits)
 
 *Found reading the code while §4's run ran* (D, `stop-arm.patch` on `downloader.js` `serveWant`): the stop spares every
