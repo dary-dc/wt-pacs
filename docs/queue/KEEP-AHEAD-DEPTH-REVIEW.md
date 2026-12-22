@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 18:40 UTC
-heartbeat: 2026-12-22 18:40 UTC
+heartbeat: 2026-12-22 18:43 UTC
 by: bsoNrJyF
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-22 18:43 UTC: rows recomputed (all §6/§7.1 medians match); advocate findings drafted: one-way K culled on a wrong derivation, return wait without action, fast-mode cost = relay queue. Next: comment budget, design.md line, write findings, append fix rows
 2026-12-22 18:40 UTC: claimed. Next: the brief.
 
 ## Result
