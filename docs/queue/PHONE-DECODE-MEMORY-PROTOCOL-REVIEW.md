@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (-FIX, -FIX-REVIEW) appended t
 
 ## Resume
 
+2026-12-22 02:43 UTC: gate --quick cannot run here (no WASM client build; its toolchain not installed); tests 33 OK, comment budget OK; building the dry run's tools (ingest/tools.sh, client/transport/ts/build.sh) to rerun viewer_cells_dry.sh --cells E,M --pairs 2; then findings.md and done
 2026-12-22 02:43 UTC: read page+driver at f1177f383; 33 tests pass; mutants redone (6 survive on M's rule, cores, the shell); findings drafting; next: gate --quick on f1177f383, findings.md in docs/queue/PHONE-DECODE-MEMORY-PROTOCOL-REVIEW/
 2026-12-22 02:39 UTC: claimed. Next: the brief.
 
