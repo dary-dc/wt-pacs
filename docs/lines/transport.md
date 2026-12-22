@@ -107,7 +107,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   arm's `GET` path (`series-server --features lab-get`, `--lab-get-port P --lab-get-file F`, banner line `lab_get=`,
   `server/README.md` §Lab only); the TUN plane's drop log (`link_impair.py --tun --drop-log`, checked by
   `lab/scripts/tun_check.sh`); the driver (`lab/htj2k-transports/run.mjs`, its checks' mutants, the workflow run by
-  `plan.json`'s mode, `lab/htj2k-transports/README.md`). Run 2026-12-22 (HTJ2K-TRANSPORTS-RUN): pilot, page amended before any counted row (`19613eb90`), two counted runs on runners, rows in `lab/htj2k-transports/rows/counted/`, results in its §11; outcome C on every form. Owed: the run's blind review.
+  `plan.json`'s mode, `lab/htj2k-transports/README.md`). Run 2026-12-22: pilot, page amended before any counted row (`19613eb90`), two counted runs on runners, rows in
+  `lab/htj2k-transports/rows/counted/`, results in its §11; outcome C on every form. Its blind review found one
+  blocker (the QUIC arms' overflow at the relay's queue unreported) and seven minor; §11, `../transport/design.md`
+  (its line and the new *Open* item on quinn's `bbr` or the relay) and this line amended 2026-12-22, docs only, no
+  rerun. Owed: the amendment's blind review.
 
 ## Waits for the owner
 

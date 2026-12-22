@@ -1,6 +1,6 @@
 # The exact frames under loss at mobile round trips: WebTransport against WebSocket, HTTP/2 and HTTP/3 `fetch`
 
-*Pre-registered 2026-12-22 by a session that will neither build nor run it. **Protocol only: nothing here is measured.**
+*Pre-registered 2026-12-22 by a session that will neither build nor run it. **The protocol; what is measured is in §11 alone.**
 Every prediction is **theory** (arithmetic marked **derived**); a number from a run cites its file. **Run 2026-12-22: §11.** This page is pushed
 before the first counted row, and the run cites the commit that holds it. An amendment goes in before a counted row
 or not at all. Amended 2026-12-22, before any row, for its review's four blockers and eight minor findings
@@ -250,15 +250,36 @@ GitHub runners, a workflow file of its own as
 * **The link, not the decode, binds** in every cell by construction (the metrics end at the last byte); whether a
   phone's decode binds first at 20 Mbit/s is not measured.
 
+## 10 · For the owner, in plain words
+
+We want to know whether our own way of sending the exact images (WebTransport) does better than an ordinary web
+server on the kind of link a phone has: a round trip of 40 or 150 ms, with 1 or 3 % of packets lost, either one at a
+time or a few in a row. Earlier tests either had no loss, used a different setting in our server than the one we
+ship now, or raced servers that each used their own congestion control, which a published study shows mostly
+measures that control and not the protocol. So here every contender uses the same kind of congestion control, and we
+time three things a reader feels: how long the whole 34 MB load takes, how long a jump to a far image takes in the
+middle of a load, and the longest wait between one image and the next. The expectation, before anything is run, is
+that the ordinary server ties us on all three, at most losing a little when losses come in bursts on the long round
+trip. An ordinary HTTP/2 server would tie only with two settings made where it runs; an HTTP/3 contender is a path
+inside our own server, so its tie would say HTTP/3 can carry the images, not that we can drop our server. A load that
+stalls counts against whoever stalled; it is not thrown away. If that holds, our server's advantage for these images
+would rest only on what is already measured elsewhere; if
+it does not, we will know on exactly which links it earns its place. The run's answer closes §11.
+
 ## 11 · Results, 2026-12-22 (measured)
 
 Run by a session that wrote neither the page nor its reviews, as amended in §8 before any counted row (rows cite
 `19613eb90`). **Fixtures**: `dbts_b1` frames 0–15 and 40 as §9; two runs, each form one job on its own GitHub-hosted
 `ubuntu-24.04` runner (4 vCPU, 15 GB, kernels `7.0.0-*-azure` and `-aws` seen), headless Chrome 158.0.8127.88, the
-relay's model only. Ten counted rounds a form and run, 2 000 visits, runner run 50978390648 at `c05f6be2d`. Rows:
-`lab/htj2k-transports/rows/counted/` (`FORM-run-N.jsonl`; `summary.md` and `aa/` are `summary.py`'s output and
-`aa_rule.py`'s inputs, recomputable: `python3 lab/htj2k-transports/summary.py OUT rows/counted/*.jsonl`). Pilot rows
-in `rows/pilot-1/`, `rows/pilot-2/`, not counted.
+relay's model only (20 Mbit/s, a 100 ms tail-drop queue each way). The 20 jobs ran at once on 20 runners, not in §8's
+order of forms: a form is one machine and nothing is compared across machines. Ten counted rounds a form and run, 2 000
+visits, runner run 50978390648 at `c05f6be2d`. Rows: `lab/htj2k-transports/rows/counted/` (`FORM-run-N.jsonl`;
+`summary.md` and `aa/` are `summary.py`'s output and `aa_rule.py`'s inputs, recomputable: `python3
+lab/htj2k-transports/summary.py OUT rows/counted/*.jsonl`). Pilot rows in `rows/pilot-1/`, `rows/pilot-2/`, not counted.
+The pilot's amendment set more than the visit timeout §8 allows it: three readings too (a failed visit counts at the
+limit, check 4's frame in flight, check 2's per-visit count). Read strictly instead, none changes a verdict: the
+failed visits dropped give the same verdicts (recomputed twice), and check 4's exclusion applied to 0 of 400 `fetch`
+jump visits (the run's review).
 
 **Interventions.** Check 1: every TCP visit read `bbr` and both sysctls read back; banners `congestion=bbr`. Check 2,
 pooled per form and run (queue overflow counted as offered): 0.98–1.04 % and 2.94–3.04 % each way against 1 and 3 %;
@@ -266,6 +287,22 @@ mean runs 3.93–4.04 on `b` forms and 1.01–1.03 on `r` forms. Check 3: every 
 Checks 4 and 5: no stop. Each check's mutant fired on a runner (run 50968349728). **0 `VOID`**; 3 `failed` visits,
 counted at the limit (§8 amendment): WT′ jump `b3-150` run 2 and WT jump `b3-40` run 1 (WebTransport opening handshake
 failed), H3 plain `b3-40` run 2 (`fetch` failed); no other `TIMEOUT`.
+
+**The two BBRv1 senders do not meet the queue alike** (measured, the relay's `server->client` `overflowed` per visit,
+both runs pooled; the share is overflowed of offered, offered = sent + lost + overflowed). Client→server: no overflow
+on any arm.
+
+| forms | WT, WT′, H3 (quinn's `bbr`) | H2, WS (the kernel's `bbr`) |
+| --- | --- | --- |
+| every 150 ms form | 98–100 % of visits overflow > 5 000 packets; median share 0.48–0.52 (a plain visit: 23–27 k overflowed, 24 k sent) | 0–2 % of visits; median share 0.022–0.029 (a plain visit: 620–950) |
+| 40 ms forms | 15–60 % of visits overflow > 5 000; median share 0.00–0.31 | none overflows |
+
+So at 150 ms the QUIC arms met about half their packets dropped at the queue on top of the form's loss, clean forms
+included, and the TCP arms about 3 %. Check 2 still holds on every arm, because overflow is counted only as offered.
+§5's premise, one controller family so that a cell does not measure the controller, holds in name only: the two
+implementations differ by an order of magnitude on this queue. Whether that is quinn's `bbr` or how the relay meets
+its packets (their bursts on the TUN, for example), the rows cannot tell. Recomputed from the rows by two scripts
+written apart, the run's review's and its fix's, both on the work ledger.
 
 **Where the host saturates.** Not reached: the busiest core over a visit at most 0.28 (medians 0.06–0.14 per form);
 over one second up to 1.00 once (`r3-150`), within no visit's 95 % rule; relay guard p99 at most 0.31 ms. The link,
@@ -289,49 +326,50 @@ over one second up to 1.00 once (`r3-150`), within no visit's 95 % rule; relay g
 
 Median ratios to WT by run are in `summary.md`. **Outcome C on every lossy form** (§1): not A, since H2 and H3 are
 `better` on J everywhere; not B-H2, since H2 is `worse` on F everywhere; not B-H3, since H3's G is never `tie` or
-`better` (`worse` at `b1-150` and `r1-150`, `worse` at `r3-150`'s F, else `not conclusive`). The cells, by metric:
+`better` (`worse` at `b1-150` and `r1-150`, `worse` at `r3-150`'s F, else `not conclusive`). The overflow above changes
+what a cell may be read as, not which outcome the rule gives. The cells, by metric:
 
 * **F, the fill: WT ties H3 and beats the TCP arms.** H2 ×1.01–1.06 at 40 ms, ×1.05–1.23 at 150 ms (×1.19–1.23 at
-  `r3-150`); WS the same; H3 ×1.00–1.03, `tie` but at `r3-150` (`worse`, ×1.02–1.03).
-* **J, the jump: every HTTP arm beats WT, by ×0.30–0.55.** WT's J is 1.8–2.2 s at 40 ms and 3.1–3.9 s at 150 ms, clean
-  included: the ask lands behind frames already sent, against the ~1.0 and ~1.1 s §7 derived. H2 and H3 reach frame 40
-  in 0.95–1.35 s. WS ×0.47–0.96, `better` at 150 ms.
+  `r3-150`); WS ×1.01–1.06 at 40 ms, ×1.05–1.14 at 150 ms (×1.12–1.14 at `r3-150`); H3 ×1.00–1.03, `tie` but at
+  `r3-150` (`worse`, ×1.02–1.03). *Theory*: at 150 ms only the QUIC arms overflow, on every visit, so the two senders'
+  behaviour, not only the transport, may explain all of WT's lead over H2 and WS there, and part of it at 40 ms; WT
+  against H3 is one sender, which the controller does not separate.
+* **J, the jump: every `fetch` arm beats WT, by ×0.30–0.55** (H2 ×0.30–0.53, H3 ×0.32–0.55). WT's J is 1.8–2.2 s at
+  40 ms and 3.1–3.9 s at 150 ms, clean included, against the ~1.0 and ~1.1 s §7 derived. H2 and H3 reach frame 40 in
+  0.95–1.35 s. WS ×0.47–0.98, `better` at 150 ms and at `r3-40`. Overflow adds to WT's J but is not all of it: at the
+  40 ms forms WT's jump visits with overflow > 5 000 have J median 2.21–2.59 s, those without 1.80–2.11 s, and at
+  `c40` without overflow WT's J (1.80 s) is still about one frame's time (0.86 s, §7, derived) longer than H2's
+  (0.95 s). At 150 ms every WT jump overflows, so the senders may explain part of the gap to H2 and WS there; to H3,
+  the same sender, they do not. *Theory, not measured*: the ask lands behind frames already sent on their streams.
 * **G, the worst wait: H3's one fill stream waits longest at 150 ms** (1.9–2.4 s against WT's 1.5–2.0 s); the TCP arms
-  wait least there (×0.66–0.94); at 40 ms nothing is decided.
-* **JF**: every HTTP arm finishes the series after a jump sooner than WT (×0.78–0.92).
+  wait least there (×0.66–0.94); at 40 ms nothing is decided. At 150 ms WT's gaps are irregular (per-gap medians at
+  `c150` 0.16–1.26 s, against H2's 0.83–0.90 s but one of 1.28 s): the QUIC sender's drops at the queue may explain
+  that and the TCP arms' lower G (*theory*); H3 against WT is one sender, so H3's longer wait is not the controller's,
+  though how one stream meets those drops against one per frame is not separated.
+* **JF**: every HTTP arm finishes the series after a jump sooner than WT (×0.78–0.94).
 
-**Against §7's predictions** (median ratios, each run): H3 F holds everywhere (×0.996–1.029). H3 G misses at every
-150 ms form (up to ×1.50) and at the 40 ms forms but `c40` and `r1-40`. H3 J misses everywhere (×0.32–0.55, not
-×0.90–1.10). H2 F holds at the 40 ms forms (but `r3-40` run 2, ×1.051) and `b3-150`, misses at `r1-150` (×1.09), `r3-150` (×1.19–1.23), `b1-150`
-(×1.07) and `c150` run 2 (×1.052). H2 G misses in about half its cells, mostly low (to ×0.68; `b3-150` ×0.72), high at `r3-40` run 1 and `c40` run 2 (×1.14). H2 J
-misses everywhere (×0.30–0.53, not ×0.9–1.3). WS J misses everywhere and in the other direction (×0.47–0.96, not
+**Against §7's predictions** (median ratios, each run): H3 F holds everywhere (×0.996–1.029). H3 G misses in every
+150 ms cell but `b3-150` run 1 (×1.026), up to ×1.50, and at 40 ms in `b3-40` run 2, `r3-40` and `b1-40`; it holds at
+`c40`, `r1-40` and `b3-40` run 1 (×0.978). H3 J misses everywhere (×0.32–0.55, not ×0.90–1.10). H2 F holds at the 40 ms
+forms (but `r3-40` run 2, ×1.051) and `b3-150`, misses at `r1-150` (×1.09), `r3-150` (×1.19–1.23), `b1-150` (×1.07) and
+`c150` run 2 (×1.052). H2 G misses in 15 of its 20 cells: low in every 150 ms cell (to ×0.68; `b3-150` ×0.72) and
+`b3-40` run 2 and `b1-40` run 1, high at `r3-40` run 1 (×1.135), `r1-40` run 1 (×1.109) and `c40` run 2 (×1.143). H2 J
+misses everywhere (×0.30–0.53, not ×0.9–1.3). WS J misses everywhere and in the other direction (×0.47–0.98, not
 ×1.5–2.0). **The page's lean is refuted** on two of its own counts: the TCP arms' F leaves ×0.95–1.05 on `r1-150` and
 `r3-150`, and H3 leaves its bands (J everywhere, G at 150 ms). No TCP arm's G exceeded its `b` band's top.
 
-**What it does not say.** The jump's gap is WT's as the release ships it, not WebTransport's: an ask behind frames
-already on their streams; the clean forms show it too, so loss is not its cause. Nothing here about a phone, a radio,
+**What it does not say.** The jump's gap is WT's as the release ships it, not WebTransport's; the clean forms show it
+too, so loss is not its cause. Where the TCP arms differ from WT at 150 ms, the cell may measure the two BBRv1
+senders, which met the queue an order of magnitude apart, and not the transport. Nothing here about a phone, a radio,
 CUBIC or BBRv3, a rate above 20 Mbit/s, Firefox or Safari, or H3's frame shape on random loss (§9).
 
 **For the owner, in plain words.** On every lossy link we tried, neither our server nor an ordinary web server won
 outright, so nothing changes yet. Our server loads the whole 34 MB series a little faster than an ordinary HTTP/2
-server (1–6 % on the short round trip, 5–23 % on the long one) and as fast as HTTP/3. But when the reader jumps to a
-far image in the middle of a load, every ordinary web contender shows it two to three times sooner than our server
-does, even with no loss at all: our server finishes images it has already started sending before it answers the
-jump. That is a property of how our server queues frames today, and it is the thing to look at next; it is not a
-weakness of WebTransport that this test shows.
-
-## 10 · For the owner, in plain words
-
-We want to know whether our own way of sending the exact images (WebTransport) does better than an ordinary web
-server on the kind of link a phone has: a round trip of 40 or 150 ms, with 1 or 3 % of packets lost, either one at a
-time or a few in a row. Earlier tests either had no loss, used a different setting in our server than the one we
-ship now, or raced servers that each used their own congestion control, which a published study shows mostly
-measures that control and not the protocol. So here every contender uses the same kind of congestion control, and we
-time three things a reader feels: how long the whole 34 MB load takes, how long a jump to a far image takes in the
-middle of a load, and the longest wait between one image and the next. The expectation, before anything is run, is
-that the ordinary server ties us on all three, at most losing a little when losses come in bursts on the long round
-trip. An ordinary HTTP/2 server would tie only with two settings made where it runs; an HTTP/3 contender is a path
-inside our own server, so its tie would say HTTP/3 can carry the images, not that we can drop our server. A load that
-stalls counts against whoever stalled; it is not thrown away. If that holds, our server's advantage for these images
-would rest only on what is already measured elsewhere; if
-it does not, we will know on exactly which links it earns its place. Nothing has been run yet.
+server (1–6 % on the short round trip, 5–23 % on the long one) and as fast as HTTP/3. But on the long round trip our
+server, and the HTTP/3 contender that shares its sending code, pushed about twice what the link could carry, so the
+link's queue threw away about half their packets, even with no loss at all; the ordinary servers lost about 3 % there.
+So on the long round trip some or all of the differences against the ordinary servers may come from how the two
+senders behave, not from the protocols; which of our sender or the test's link model causes it is the next question.
+When the reader jumps to a far image in the middle of a load, every ordinary web contender shows it two to three times
+sooner than our server does, even with no loss and, on the short round trip, without those drops. Our guess, not
+measured, is that our server finishes images it has already started sending before it answers the jump.
