@@ -97,7 +97,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **The lab's tools on one branch** (2026-12-22): `claude/lab-tools` from `claude/release-v0` `aa8e4958e` holds PRs 592,
   583, 590, 591, 586, 585 and 584, each merged at its reviewed commit; later runs name that build. Also pushed as
-  `claude/release-lab-tools` for CI's gate. Its blind review is next; not merged into the release.
+  `claude/release-lab-tools` for CI's gate. Blind-reviewed 2026-12-22, no blocker; not merged into the release.
 
 ## PRs
 
