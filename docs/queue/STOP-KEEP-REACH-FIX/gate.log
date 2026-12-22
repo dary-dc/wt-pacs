@@ -1,0 +1,38 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== Tue Dec 22 20:50:28 UTC 2026 at a50e1e4c8: scripts/gate.sh stops at its prerequisites in this container (no wasm-pack; the procedure forbids installing it); the gate's client steps run by hand below
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== node client/transport/ts/test/run.mjs
+
+Node.js v22.24.0
+exit 1
+== node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's or
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+exit 0
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+exit 0
+== node client/view/controller.test.mjs
+controller: 77/77 passed
+exit 0
+== node client/view/window.test.mjs
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+exit 0
+== node client/decode/decoder.test.mjs
+decoder frame buffer: ok
+exit 0
+note: client/transport/ts/test/run.mjs does not exist on this branch (gate.sh line 149 is guarded: see the gate); this change touches no file under client/transport/ts
+== bash client/transport/ts/build.sh && node client/transport/ts/test/run.mjs
+⚡ Done in 4ms
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+ok: failed ask write: no rejection goes unobserved (none)
+all tests passed
+exit 0
+session.js to its pin
