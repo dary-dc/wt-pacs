@@ -19,7 +19,7 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on every device (PR 466, 2026-12-02); the page view's last commit is
+The view worker is the one view everywhere (PR 466, 2026-12-02); the page view's last commit is
 `23367a270`, tag `view/page-last`.
 
 ## In flight
