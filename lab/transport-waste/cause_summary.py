@@ -11,12 +11,14 @@ import sys
 def asks_on_wall(row):
     """Each ask's server row with its `ask written` wall time, and the offset putting `t_serve_us` on the wall clock."""
     rows = sorted(row["frames"], key=lambda f: f[1])
+    once = [(wall, [f for f in rows if f[0] == frame]) for wall, frame, _, _ in row["asks_written"]]
+    offset = statistics.median(wall - (fs[0][1] + fs[0][2]) / 1000 for wall, fs in once if len(fs) == 1)
+    on_wall = lambda k: offset + (rows[k][1] + rows[k][2]) / 1000
     taken, matched = set(), []
     for wall, frame, cwnd, rtt in row["asks_written"]:
-        k = next(k for k, f in enumerate(rows) if f[0] == frame and k not in taken)
+        k = min((k for k, f in enumerate(rows) if f[0] == frame and k not in taken), key=lambda k: abs(wall - on_wall(k)))
         taken.add(k)
         matched.append((wall, cwnd, rtt, rows[k]))
-    offset = statistics.median(wall - (f[1] + f[2]) / 1000 for wall, _, _, f in matched)
     return rows, taken, matched, offset
 
 
@@ -46,11 +48,16 @@ def visit(row):
         sent, lost = path[-1][4] - path[0][4], path[-1][3] - path[0][3]
         out["loss"] = lost / sent if sent else 0
         out["pkts_per_s"] = sent / ((path[-1][0] - path[0][0]) / 1000)
+        out["fill_mbit_s"] = delivered(path, path[0][0], path[-1][0]) * 8 / ((path[-1][0] - path[0][0]) / 1000)
     out["fill_write_s"] = sum(f[3] for f in fills) / 1e6
     last = row["path_samples"][-1]
     out["wire_net_mb"] = (last[6] - last[7]) / 1e6
     served = collections.Counter(f[0] for f in rows)
     out["served_twice"] = sum(n > 1 for n in served.values())
+    out["twice_mb"] = out["served_twice"] * s["bytes"] / s["frames"] / 1e6
+    far_sent = s["asked"][-n:][asks.index(out["far"])][1]
+    before = [p[1] for p in samples if far_sent - 3000 <= p[0] <= far_sent]
+    out["far_cwnd_3s_mb"] = (min(before) / 1e6, max(before) / 1e6) if before else (float("nan"),) * 2
     return out
 
 
@@ -76,7 +83,9 @@ for name in sys.argv[1:]:
               f"cwnd med/peak {v.get('cwnd_med_mb', 0):5.2f}/{v.get('cwnd_peak_mb', 0):5.2f} loss {v.get('loss', 0):.2f} pkt/s {v.get('pkts_per_s', 0):6.0f} | "
               f"far {a['wait']:6.0f} = queue {a['queue']:6.0f} + admit {a['admit']:6.0f} + wire {a['wire']:6.0f} ms; "
               f"cwnd {a['cwnd_mb']:.2f} rtt {a['rtt_ms']:.0f}; fills handed {a['fills_handed']} arrived {a['fills_arrived']}, {a['net_mb']:.1f} MB delivered; "
-              f"on the wire {v['wire_net_mb']:.2f} MB not lost, {v['served_twice']} frames served twice")
+              f"cwnd 3 s before {v['far_cwnd_3s_mb'][0]:.2f}-{v['far_cwnd_3s_mb'][1]:.2f}; "
+              f"on the wire {v['wire_net_mb']:.2f} MB not lost, {v['served_twice']} frames served twice ({v['twice_mb']:.1f} MB); "
+              f"fill sent not lost {v.get('fill_mbit_s', 0):.2f} Mbit/s")
     for arm in sorted({v["arm"] for v in visits}):
         vs = [v for v in visits if v["arm"] == arm]
         seg = {k: med([v["far"][k] for v in vs]) for k in ("wait", "queue", "admit", "wire", "fills_arrived")}
