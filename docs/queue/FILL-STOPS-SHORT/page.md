@@ -37,9 +37,9 @@ Six rounds of `dbts_b1` (seed 20261224), one arm (today's code): there is nothin
 cloud container, loopback, 1024 × 768 at DPR 1. Behaviour, not time: no time from this container is quoted as a
 reader's wait. Not run: a phone, a GPU, Firefox, WebKit, a real link, another fixture.
 
-**Before this push (said, not hidden):** four uncounted dry runs of the fixed harness, two of them with the
-downloader's and the store's state logged (a local patch, not committed), were run to check the harness works; three of
-the four stopped short at 10 or 11 of 15. The prediction above is the brief's, kept as written; only the counted rows
+**Before this push (said, not hidden):** six uncounted dry runs of the fixed harness, five of them with the
+downloader's and the store's state logged (a local patch, not committed), were run to check the harness works; five of
+the six stopped short at 10 or 11 of 15. The prediction above is the brief's, kept as written; only the counted rows
 below decide, and the dry runs enter no table.
 
 **If it stops short: the fix's run.** Two arms, today's code (`claude/fill-stops-short` before the fix) and the fix,
