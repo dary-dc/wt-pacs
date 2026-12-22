@@ -20,6 +20,7 @@ Outputs: `docs/queue/WEBSOCKET-FALLBACK-FIX-REVIEW/findings.md` and rows, on the
 
 2026-12-22 21:41 UTC: 22:10 fallback-check 18/18, blip-check 20/20 next page WebTransport, rows pushed; next: probe side effects in client/transport/ts, docs diff, gate --quick, findings
 2026-12-22 21:41 UTC: 22:10 fallback-check 18/18, blip-check 20/20 next page WebTransport, rows pushed; next: probe side effects in client/transport/ts, docs diff, gate --quick, findings
+2026-12-22 21:41 UTC: 22:10 fallback-check 18/18, blip-check 20/20 next page WebTransport, rows pushed; next: probe side effects in client/transport/ts, docs diff, gate --quick, findings
 2026-12-22 21:37 UTC: 21:50 tests pass at 52cdc7db3, 5 fail at 3c3a66c82; 11 mutants caught (mutants-52cdc7db3.txt); next: fallback-check.mjs and review's blip-check.mjs on the viewer (worktree /tmp/claude-0/b), then docs diff, findings
 2026-12-22 21:33 UTC: claimed. Next: the brief.
 
