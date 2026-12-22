@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:29 UTC
-heartbeat: 2026-12-22 18:33 UTC
+heartbeat: 2026-12-22 18:36 UTC
 by: 1WhujNCY
-outputs: claude/decoder-repin, 5f33abe9d
+outputs: claude/decoder-repin, bb9b87f78
 
 ## Resume
 
+2026-12-22 18:36 UTC: 8fb40eb8f: built/ + manifest from CI run 51137388750 (6.0.11; both glues read one .wasm; local decode tests ok; ~6 KB gz smaller). bb9b87f78: repin.sh + bench matrix (frame 1 job, ask 2 jobs, fill 6 jobs). Next: read the decoder-repin workflow run on bb9b87f78 (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/decoder-repin), fix harness failures, download rows-* artifacts into lab/decode-bench/emsdk/raw/repin, summarise with summary.mjs
 2026-12-22 18:33 UTC: 366e1eb0e: protocol page docs/decode/evidence/emscripten-6-pin.md pushed before any run. 5f33abe9d: .github/workflows/decoder-repin.yml build job (UPDATE=1 build.sh, artifact 'built'). Next: download artifact, commit built/ + manifest; add bench job (frame, cold ask, fill; arms del, em6, delA)
 2026-12-22 18:31 UTC: 2a32c7b04 on claude/decoder-repin: pins.sh 6.0.11, inside.sh INCOMING_MODULE_JS_API with wasmBinary (both glues), wasm-glue.test.mjs one-.wasm test (mutant: wasmBinary dropped from instantiate fails both). Next: page docs (protocol) pushed before any run; CI workflow building the 6.0.11 decoders (no docker daemon here) and the interleaved bench
 2026-12-22 18:29 UTC: claimed. Next: the brief.
