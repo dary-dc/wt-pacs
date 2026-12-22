@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:18 UTC
-heartbeat: 2026-12-22 20:19 UTC
+heartbeat: 2026-12-22 20:20 UTC
 by: 2jumK3Gb
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ No new run unless a number cannot be recomputed from the rows. Ends "ready to me
 
 ## Resume
 
+2026-12-22 20:20 UTC: rows recomputed (all page numbers reproduce; compare.md's R13 shows writes only), test rerun ok, mutants M1-M6 killed; gate run 51160301651 on claude/release-cache-write-no-copy at 196204a61 in progress. Next: wait for it, write findings, done
 2026-12-22 20:19 UTC: plan pushed; next: page-before-rows times, compare.py recompute, test rerun and mutants on 196204a61
 2026-12-22 20:18 UTC: claimed. Next: the brief.
 
