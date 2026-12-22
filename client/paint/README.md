@@ -158,31 +158,35 @@ synchronous cost of `paint()` on the main thread.
 
 `paint()` returns once its commands are issued. The product stops there: nothing it does waits for the draw, so its
 `drawn` stamp (the controller's `painted`, `firstShownMs` and `shown`) is when the draw was **issued**, before it
-executed and before it is presented. A lab that times a paint names a **settle** (`settle`, the `Painter`'s option,
-the view worker's start, the rig's `?settle=`), and the paint returns, and stamps `drawn`, only once the draw has
-executed:
+executed and before it is presented. A lab that times a paint names a **settle**, a module in
+[`lab/paint-settle/`](../../lab/paint-settle) whose `settle(gl)` the paint awaits (`lab.settle` of the `Painter` and of
+the view worker's start, the rig's `?settle=`; none is loaded in the product since 2026-12-22), and the paint returns,
+and stamps `drawn`, only once the draw has executed:
 
-* `fence` (`settle.js`), the lab's default: `fenceSync`, `flush`, then `clientWaitSync(sync, 0, 0)` polled on a 1 ms
+* `fence` (`fence.js`), the lab's default: `fenceSync`, `flush`, then `clientWaitSync(sync, 0, 0)` polled on a 1 ms
   timer until signalled. A sync's status changes only between tasks, so the stamp is a poll late; the paint's thread
   is free while it waits. A poll every task (a `MessageChannel` turn) spun the thread and slowed SwiftShader's draw
   by a third; on the timer the fence returns 10 ms after the read on an 85 ms draw and 36 ms after it on a 620 ms one
   (SwiftShader, median of 5), 11 ms after it on a 144 ms draw on llvmpipe.
-* `read`: a one-pixel `readPixels`, which blocks the paint's thread until the draw has executed. **In Firefox ≥ 145 it
+* `read` (`read.js`): a one-pixel `readPixels`, which blocks the paint's thread until the draw has executed. **In Firefox ≥ 145 it
   also waits for the page's main thread** (each read asks the page for permission to extract the canvas), so on a busy
   page it waits out the page's long task: [`../../docs/client/evidence/pixel-read-under-busy-page.md`](../../docs/client/evidence/pixel-read-under-busy-page.md). Kept to reproduce §7's run and `check.mjs bench`'s figures.
 
 `gl.finish()` is not a settle: it returns early on SwiftShader (0.1 ms, the draw then left to the next read), though
-it waits on Firefox's llvmpipe. `settle-check.mjs` proves the fence waits on both: a draw heavy enough to take 145–250
+it waits on Firefox's llvmpipe. `lab/paint-settle/check.mjs` proves the fence waits on both: a draw heavy enough to take 145–250
 ms, the draw alone returning in 0.1 ms with the whole draw left to a read after it, and the fence returning at ≥ 0.8 ×
-the read's time with a read after it under 0.2 × (2 ms). Its mutants (one poll and no loop, no wait, `gl.finish()` in
-place of the fence) are each caught on SwiftShader; on llvmpipe the `finish` mutant survives, as it should, since
-`finish` waits there. It also counts the paint module's own calls (`settle-count-worker.js`): unsettled, no
-`readPixels` and no `fenceSync`; one fence under `fence`, one read under `read`. Its two mutants (the read when no
-settle is named, the fence settling by the read) are caught:
+the read's time with a read after it under 0.2 × (2 ms). Its mutants no wait and `gl.finish()` in place of the fence
+are caught on SwiftShader; on llvmpipe the `finish` mutant survives, as it should, since `finish` waits there.
+*Corrected 2026-12-22:* the mutant one poll and no loop **survives** on SwiftShader, at `822bfd511` before the move and
+after it (*measured*, Chromium's SwiftShader in a 4-core container, one run each): one 1 ms turn already outlasts a draw
+SwiftShader defers to the next sync, so the check cannot tell a fence polled once from one polled until signalled.
+It also counts the paint module's own calls (`count-worker.js`): unsettled, no `readPixels` and no `fenceSync`; one
+fence under `fence`, one read under `read`. Its two mutants (a read when no settle is named, the settle not called)
+are caught:
 
 ```bash
-NODE_PATH=$(npm root -g) node client/paint/settle-check.mjs [mutants]
-FIREFOX_PATH=… xvfb-run -a node client/paint/settle-check.mjs --browser firefox [mutants]
+NODE_PATH=$(npm root -g) node lab/paint-settle/check.mjs [mutants]
+FIREFOX_PATH=… xvfb-run -a node lab/paint-settle/check.mjs --browser firefox [mutants]
 ```
 
 ## What reaches the screen

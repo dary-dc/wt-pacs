@@ -18,7 +18,7 @@ run_server         load the TLS identity, print its SHA-256 for the client to pi
    │               --root:   SeriesTree::new — nothing opened until a session names a series
    │               banner::print (wt_url=, cert_sha256=, frames= or root=, read_fast_path=, transport=, …);
    │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1
-   │               Sessions::new { series, read_mode, mode, opening_ask, stall, cwnd_ahead },
+   │               Sessions::new { series, read_mode, mode, opening_ask, lab },
    │                 warning for each lab lever that is on
    ├─▶ WebSocket accept loop (its own task)   one task per TCP connection
    └─▶ QUIC accept loop                       one task per session
@@ -150,7 +150,9 @@ refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dia
 `--stall-after-bytes` (a session that stops sending), `--segmentation-offload false` (netem drops datagrams,
 not GSO batches), `--send-window-follows-cwnd`, `--reply-repeated-initial`,
 `--advise-tile-names` (row 259's arm T1, not adopted) and `--fill-resumes-after-asks` (an
-ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)). Their wiring is `transport/lab_levers.rs`. `--congestion cubic-classify` is not in a default build at all:
+ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)). Their wiring is `transport/lab_levers.rs`;
+since 2026-12-22 the state they set in the product's types (the planner's `served` set, the link's stall and window,
+the tile and fill readers' advice) is compiled only under `lab-levers` too. `--congestion cubic-classify` is not in a default build at all:
 its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature
 compiles in, and the server holds only the flag's wiring. The `telemetry` feature, off by default, compiles in the crate [`telemetry/`](telemetry/) (the Tap and its report, path sampling,
 the controller traces `WTPACS_CC_TRACE` and `WTPACS_LOSS_TRACE`), and the server holds `RecordedPipeline` and the tap's call sites;
