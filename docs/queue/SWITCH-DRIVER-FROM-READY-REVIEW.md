@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:44 UTC
-heartbeat: 2026-12-22 01:44 UTC
+heartbeat: 2026-12-22 01:45 UTC
 by: XTLs4XL7
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ container allows; (6) look for the simpler form; (7) check the one change past t
 
 ## Resume
 
+2026-12-22 01:45 UTC: 2026-12-22 01:45 UTC: diff read against brief; 34 tests pass; 12 of 14 mutants killed (2 equivalent). Next: headless dry run (lab/session-survival/switches_dry.sh <scratch> --seed 20261221 --pace 200 ...), then findings.
 2026-12-22 01:44 UTC: claimed. Next: the brief.
 
 ## Result
