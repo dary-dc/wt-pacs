@@ -1,0 +1,11 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+0 scripts/comment_budget.sh comment budget ok
+1 python3 scripts/check_links.py checked 441 files, 4864 links, 5552 backticked paths (377 named beside their commit or removal); 3 u
+0 node client/decode/decoder.test.mjs decoder frame buffer: ok
+0 node client/decode/av1.test.mjs av1 payload reader: 730 ok
+0 node client/viewer/list.test.mjs list: ok
+0 node client/viewer/viewer-names.test.mjs viewer names: levers, options and headTransport bound once each
+2 bash client/scripts/check_worker_safe.sh missing client/transport/ts/dist/ws-session.js — build both clients first: client/transport/ts/bui
+0 node client/view/view.test.mjs view: 14/14 passed
