@@ -24,9 +24,8 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Branches outside `claude/release-v0` wait for the owner: the two APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
-`claude/phone-run`. Queued 12-22: PAINT-REUSE-FIX, IDLE-DECODERS-FIX, FILL-STOPS-SHORT-REVIEW (the fill short after a
-scroll back, fixed: draft #652).
+12-22: #645, `claude/paint-reuse`. Branches named here and outside `claude/release-v0` wait for the owner: the two
+APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **Known, not carried by a row:**
 
