@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 14:51 UTC
-heartbeat: 2026-12-22 14:53 UTC
+heartbeat: 2026-12-22 14:55 UTC
 by: noeaapxf
-outputs: (none yet)
+outputs: docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md, 487964b66; fix rows appended; PR 626 not merged
 
 ## Plan
 
@@ -23,3 +23,11 @@ Output: findings in `docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md`; ends "rea
 2026-12-22 14:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge; one blocker. Reviewed claude/emulator-data-off at 5630adad8 (PR 626), blind; every count recomputed from the committed rows.
+Holds: both pages pushed before their runs (activity API: data-off page 13:15:31, its run 13:15:45; switch-order page 13:46:26, its run 13:46:36); the seed's arm order and order.jsonl reproduce from the rows; data-off 10 of 10 died each way, setting 0 in all 399 readings; (1) change before closed 20 of 20 each way; (2) as pre-registered 17 of 20; 32 lab tests and the comment budget pass; the workflow keeps the file's CI rules.
+B1: question (2)'s reading is not in the rows. All 24 recycle dials after Wi-Fi's return came on a change naming cellular, none on one naming wifi. The 3 misses were among the 4 earliest dials. So the derived "20 of 20 on the change naming wifi" and "wait for the notice that names Wi-Fi" are withdrawn: (2) stays not shown, 17 of 20.
+Minors m1 to m4: the clock pairing behind "re-dial between the readings" (2 of 10 inside its error); three failed first re-dials at Wi-Fi lost behind "one re-dial each"; two test gaps found by mutants; the data-off page silent on the later run's one kept return.
+Fix rows appended: EMULATOR-DATA-OFF-FIX (pages corrected in place, no run) and its review. Findings: docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md.
+No line doc changed: a blind review pushes nothing to the reviewed branch.
+For the owner: the emulator re-check is sound. It drops the connection at each switch like your phone, and the page hears "network changed" first. The claim that reconnecting early works if the page waits for the notice naming Wi-Fi is not supported. Every reconnect started on a notice saying "cellular", and the three that went over mobile data were just the earliest. A doc correction fixes it, with no rerun.
