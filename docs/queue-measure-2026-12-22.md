@@ -68,6 +68,8 @@ Closes 2026-12-29 23:59 UTC.
 | SHORT-TRANSFER-GAP-FIX-REVIEW | 12-22 02:00 | SHORT-TRANSFER-GAP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-SESSION | 12-22 00:00 | — | `claude/safari-session`; workflow, rows; draft PR | 12-25 12:00 |
 | SAFARI-SESSION-REVIEW | 12-22 00:00 | SAFARI-SESSION done | blind, §Reviews; not merged | 12-26 12:00 |
+| SAFARI-SESSION-FIX | 12-22 02:30 | — | `claude/safari-session`; page section, rows; PR 607 updated | 12-27 12:00 |
+| SAFARI-SESSION-FIX-REVIEW | 12-22 02:30 | SAFARI-SESSION-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | ROOTLESS-PUBLISH-DROPS | 12-22 00:00 | — | `claude/rootless-publish`; rows, results; draft PR | 12-25 12:00 |
 | ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL | 12-22 00:00 | — | `claude/phone-decode-memory`: the page, and its driver if none exists; draft PR | 12-25 12:00 |
@@ -324,6 +326,23 @@ switches or a lab patch, interleaved. *Not in scope:* a product change. The row 
 Safari itself by `safaridriver` on a macOS runner (its version named), the product's server and page on the same machine, a certificate it trusts
 found from Apple's or WebKit's documentation. WebTransport, then the WebSocket fallback; one frame checked by hash; then a series over 16 MB
 to see whether the reported stall appears (observed or not, no claim for an iPhone). Playwright's WebKit is not Safari: say so if used.
+
+### SAFARI-SESSION-FIX
+
+*Plan.* Decides: is the macOS 15 stall bound by frames (streams) a session or by bytes, and so what a WebKit recycle should count.
+From `docs/queue/SAFARI-SESSION-REVIEW/findings.md`, on `claude/safari-session` (PR 607):
+* **B1**, simplest first: correct in place, as `docs/adr/disk-access.md` §2 does, the "one stream" sentence, the P4 verdict, "What
+  follows", the plain words, T9 in `transport/design.md` and the line: one uni stream a frame (`server/src/transport/link.rs:132`);
+  macOS 15 blocked at `open uni` (stream credit), macOS 26 at `write frame` (byte credit), each labelled measured, derived or theory.
+* Then split count from bytes: a dated section pre-registered and pushed before its run, frames of 128 KiB, 40 a session (5 MiB, under
+  the 7 MiB seen), `wt` and `ws` alternating, 3 rounds each, both runners. Theory: count-bound, a stall at frame 7 on macOS 15;
+  byte-bound, none. Same workflow; the result decides the owner's question's unit (frames or bytes a session).
+* **m1 to m3** as the findings word them; nothing else.
+Checked by: rows recompute; the page's new section's commit precedes the counted run; the diff touches only those lines and the lab tool.
+
+### SAFARI-SESSION-FIX-REVIEW
+
+Blind, §Reviews: B1 closed, the new section pushed before its run, its rows what it says, nothing else changed.
 
 ### ROOTLESS-PUBLISH-DROPS
 
