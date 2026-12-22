@@ -555,6 +555,36 @@ async function aLostKeyframeSpendsNoReask() {
 }
 await aLostKeyframeSpendsNoReask();
 
+/** A frame acknowledged late after its decoder was lost is decoded again only when the next frame of its own group waits on it. */
+async function aLateAckNothingWaitsOnIsNotDecodedAgain() {
+  const lateAck = async (name, frameCount, late) => {
+    const { fed, made } = await lossWorld(name, false, { groupLength: 4, frameCount });
+    await onmessage({ data: { kind: "want", indices: [...Array(frameCount).keys()] } });
+    for (let i = 0; i <= late + 1 && i < frameCount; i++) fed.fill(frame(i));
+    for (let i = 0; i < late; i++) {
+      await settle();
+      made[0].finish();
+      await onmessage({ data: { kind: "ack", index: i } });
+    }
+    await settle();
+    made[0].finish();
+    await settle();
+    made[0].crash();
+    await settle();
+    await onmessage({ data: { kind: "ack", index: late } });
+    for (const [i, answer] of fed.asks) answer(frame(i));
+    await settle();
+    const took = [];
+    for (let k = 0; k < 8 && made[1]?.decoding.length; k++) took.push(made[1].finish().index), await settle();
+    return took;
+  };
+  const seriesEnd = await lateAck("late-ack-series-end", 6, 5);
+  check(!seriesEnd.includes(5), `the series' last frame is not decoded again (${seriesEnd})`);
+  const groupEnd = await lateAck("late-ack-group-end", 8, 3);
+  check(!groupEnd.includes(3), `nor a group's last frame, the next group's keyframe in hand (${groupEnd})`);
+}
+await aLateAckNothingWaitsOnIsNotDecodedAgain();
+
 /**
  * A frame the page has is never failed: handed to the page, its decoder lost before the page's ack is back and the
  * next decoder lost too, it reaches `onFrame` alone, and the frame those decoders were lost on fails by name.
