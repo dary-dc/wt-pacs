@@ -56,7 +56,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on real links. Needs a phone on a real link.
 * **T2** initial window 12 000 or 38 400 B; `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
-  streams, interleaved; a wire change is the owner's. The relay.
+  streams; a wire change is the owner's. The relay. The cwnd window as memory default: not adopted (PR 651); its cause next.
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
 * **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
   -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
