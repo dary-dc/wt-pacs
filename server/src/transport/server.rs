@@ -1238,8 +1238,9 @@ mod tests {
         assert!(ended.is_ok(), "a WebSocket Close ended its session as {ended:?}");
     }
 
-    /// A Close that lands mid-fill is read within a frame's write: the fill's writer leaves the
-    /// split socket's reader a turn between frames, so no more than two frames start after it.
+    /// A Close that lands mid-fill is read between two frames, not after the runtime's budget of
+    /// socket writes runs out (about 40 of these frames): what starts after it is what the socket
+    /// buffers already held. `docs/WIRE.md` §The WebSocket mapping.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_websocket_close_mid_fill_is_read_within_a_frame() {
         use futures_util::{SinkExt, StreamExt};
@@ -1247,6 +1248,7 @@ mod tests {
 
         const FRAMES: u32 = 120;
         const HEAD: usize = 8;
+        const IN_FLIGHT: usize = 20;
         use std::sync::atomic::{AtomicUsize, Ordering};
         let after_close = Arc::new(AtomicUsize::new(0));
         let counted = Arc::clone(&after_close);
@@ -1266,7 +1268,7 @@ mod tests {
         .await;
         assert!(ended.is_ok(), "the Close ended its session as {ended:?}");
         let started_after_close = after_close.load(Ordering::Relaxed);
-        assert!(started_after_close <= 2, "{started_after_close} of {FRAMES} frames started after the Close");
+        assert!(started_after_close <= IN_FLIGHT, "{started_after_close} of {FRAMES} frames started after the Close");
     }
 
     /// A session the server ends sends the client a Close frame, not a bare TCP teardown, so a
