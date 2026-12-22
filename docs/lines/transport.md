@@ -117,7 +117,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   a tie (the scroll decided by a rerun, 12-22, 20 rounds a run); outcome P, proposed: [`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md).
   Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test); their review: no
   blocker. The stop's 0.28 s on a 40 ms scroll traced 12-22 (`claude/jump-wait-scroll-cost`, draft PR into
-  `claude/jump-wait`, page §7, net-log visits, behaviour only): the asked frame crosses twice; `d6959ad1c` removes it.
+  `claude/jump-wait`, PR 654, page §7, net-log visits, behaviour only): the asked frame crosses twice; `d6959ad1c` removes it.
   Owed: that PR's blind review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
   stopped too); the WASM client's stop.
 
