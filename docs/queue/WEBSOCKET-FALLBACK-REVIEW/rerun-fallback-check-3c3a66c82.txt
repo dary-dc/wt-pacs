@@ -1,0 +1,18 @@
+a healthy network
+  ok  stays on WebTransport (WebTransport, first picture 230 ms, 40/40 frames exact, 0 re-dials)
+UDP swallowed
+  ok  the first open fills over the WebSocket (WebSocket, first picture 4204 ms, 40/40 frames exact, 0 re-dials)
+  ok  a reopen dials the WebSocket first, without WebTransport's wait (WebSocket, first picture 213 ms, 40/40 frames exact, 0 re-dials)
+  ok  remembered for the day even once UDP passes (WebSocket, first picture 205 ms, 40/40 frames exact, 0 re-dials)
+a session gone silent
+  ok  the page finishes over the WebSocket (WebSocket, first picture 181 ms, 40/40 frames exact, 1 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 200 ms, 40/40 frames exact, 0 re-dials)
+both down
+  ok  the page fails (WebTransport, first picture null ms, 0/40 frames exact, 0 re-dials, error the downloader failed to start: Opening handshake failed.)
+  ok  nothing remembered: the next page dials WebTransport (WebTransport, first picture 193 ms, 40/40 frames exact, 0 re-dials)
+both down for 5 s mid-fill (an outage)
+  ok  the page fills after the outage (WebTransport, first picture 188 ms, 40/40 frames exact, 1 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 184 ms, 40/40 frames exact, 0 re-dials)
+no WebTransport in the browser
+  ok  fills over the WebSocket at once (WebSocket, first picture 301 ms, 40/40 frames exact, 0 re-dials)
+fallback check: ok
