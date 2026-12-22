@@ -30,3 +30,12 @@ for path in sys.argv[1:]:
     for l, t in sorted(lines.items(), key=lambda x: -x[1]): print(f"    line {l}: {t} ({100 * t / total:.1f} % of serveKept)")
     print("  functions it calls, inclusive (name:defining line):")
     for k, t in callees.most_common(): print(f"    {k}: {t} ({100 * t / total:.1f} %)")
+    print("  the tree under serveKept, inclusive (self), samples:")
+    def tree(n, depth):
+        for c in sorted(n.get("children", []), key=lambda c: -incl(nodes[c])):
+            cf = nodes[c]["callFrame"]
+            if incl(nodes[c]) < 2: continue
+            name = f'{cf["functionName"] or "(anonymous)"}:{cf["lineNumber"] + 1} {cf["url"].rsplit("/", 1)[-1]}'
+            print(f'    {"  " * depth}{name}: {incl(nodes[c])} ({nodes[c].get("hitCount", 0)})')
+            tree(nodes[c], depth + 1)
+    for n in tops: tree(n, 0)
