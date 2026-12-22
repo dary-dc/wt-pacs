@@ -172,3 +172,10 @@ A `died` at the return refutes it.
 | any other mix, or a void round | check 3 fails; each round reported as it fell |
 
 Rows: `emulator-network-switch/2026-12-22-recheck/`.
+
+**Setup runs of the re-check** (count nothing; each failed before round 0, and the job went red as m3 asks).
+
+| run | failed at | fixed by |
+| --- | --- | --- |
+| 13 (`170800c4e`) | Chromium `162.0.8232.0` installed and started, but DevTools' `/json/new` answered 500 ("Could not create new page"); `mobile_data_always_on` read `1` | the cell stops with the screen, the activity and DevTools' answer |
+| 14 (`1f8a4951d`) | the screen: Chromium's notification-permission prompt over the tab | the permission granted before launch (`pm grant … POST_NOTIFICATIONS`), Back pressed once if a tab still cannot open |
