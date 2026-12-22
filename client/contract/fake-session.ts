@@ -62,6 +62,7 @@ function run(cmd: string, args: unknown[]): unknown {
   if (cmd === "trickleFrame")
     return void t.trickleFrame(args[0] as number, args[1] as Uint8Array, args[2] as number, args[3] as number);
   if (cmd === "pushRefusal") return void t.pushRefusal(args[0] as number, args[1] as string);
+  if (cmd === "pushFillEnded") return void t.pushFillEnded(args[0] as number, args[1] as number);
   if (cmd === "pushTruncatedFrame")
     return void t.pushTruncatedFrame(args[0] as number, args[1] as Uint8Array, args[2] as number);
   if (cmd === "serverClose")

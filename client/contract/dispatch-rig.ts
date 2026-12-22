@@ -225,8 +225,9 @@ async function boundHoldsPerDecoder(DownloaderClient: DownloaderCtor, check: Che
   c.close();
 }
 
-/** An ask ends the fill on the server, so once the asked frame's head lands the downloader re-issues exactly the
- *  frames still owed as a new run — and the fill completes with every frame once. */
+/** An ask ends the fill on the server, which names what it did not write: nothing is asked again on the asked frame's
+ *  head, the frames it names are asked, and those it wrote land once. docs/WIRE.md §Proposed: the server names what an
+ *  ended fill did not write */
 async function reissuesAfterAsk(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => captured.push(f) });
@@ -236,31 +237,30 @@ async function reissuesAfterAsk(DownloaderClient: DownloaderCtor, check: Check) 
   await until(() => captured.length >= 4);
 
   const askP = c.requestFrame(50);
-  let landed = false;
-  void askP.then(() => (landed = true), () => {});
   await settle();
-  // Its body trickles for 2 s behind its head, so a remainder issued only once it lands comes late.
   await fake.trickleFrame(50, enc.encode("ask-50".repeat(40)), 20, 100);
-  const onHead = (await onTheWire(fake, "stream_frames 4-7")) && !landed;
   const asked = await askP;
   await settle();
-
-  const wire = wireOf((await fake.controlMessages()) as Wire[]);
+  let wire = wireOf((await fake.controlMessages()) as Wire[]);
   const at = wire.indexOf("request_frame 50");
   check(wire[0] === "stream_frames 0-7", `reissue: the fill goes out as one stream_frames run (${wire[0]})`);
-  check(at > 0, `reissue: the ask goes to the wire`);
-  check(onHead, "reissue: the remainder goes out on the asked frame's head, before its body lands");
-  check(wire[at + 1] === "stream_frames 4-7", `reissue: exactly the remainder is re-issued (${wire[at + 1]})`);
-  check(asked.frameIndex === 50, `reissue: the ask was served`);
+  check(at > 0 && asked.frameIndex === 50, `reissue: the ask goes to the wire and is served`);
+  check(wire.length === at + 1, `reissue: nothing is asked again on its head or its landing (${wire.slice(at + 1).join() || "nothing"})`);
 
-  for (const i of [4, 5, 6, 7]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await fake.pushFillEnded(6, 7);
+  await onTheWire(fake, "request_frame 6");
+  for (const i of [4, 5, 6]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await onTheWire(fake, "stream_frames 7-7");
+  await fake.pushFrame(7, enc.encode("fill-7"));
   await until(() => captured.length >= 8);
+  wire = wireOf((await fake.controlMessages()) as Wire[]);
+  check(wire.slice(at + 1).join() === "request_frame 6,stream_frames 7-7", `reissue: only the frames named unwritten go out again (${wire.slice(at + 1).join()})`);
   const order = captured.map((f) => f.frameIndex).join();
   check(order === "0,1,2,3,4,5,6,7", `reissue: the fill completes, every frame once (${order})`);
   c.close();
 }
 
-/** A frame the fill still owes is asked on the wire — the server serves it next — and the runs re-issued after it skip it. */
+/** A frame the fill still owes is asked on the wire — the server serves it next — and what the server then names unwritten, but it, is asked. */
 async function asksTheWireForAnOwedFrame(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => captured.push(f) });
@@ -275,19 +275,16 @@ async function asksTheWireForAnOwedFrame(DownloaderClient: DownloaderCtor, check
   check(wire.includes("request_frame 5"), `owed: an ask for a frame the fill still owes goes to the wire`);
   await fake.pushFrame(5, enc.encode("fill-5"));
   const asked = await askP;
-  await settle();
-  wire = wireOf((await fake.controlMessages()) as Wire[]);
-  const at = wire.indexOf("request_frame 5");
   check(asked.frameIndex === 5, `owed: it is served on the ask's own promise`);
-  check(wire[at + 1] === "stream_frames 2-4", `owed: the re-issued run stops short of it (${wire[at + 1]})`);
-
+  await fake.pushFillEnded(4, 7);
+  await onTheWire(fake, "request_frame 4");
   for (const i of [2, 3, 4]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
-  await until(() => captured.length >= 5);
-  await settle();
-  wire = wireOf((await fake.controlMessages()) as Wire[]);
-  check(wire[at + 2] === "stream_frames 6-7", `owed: the run after it resumes past it (${wire[at + 2]})`);
+  await onTheWire(fake, "stream_frames 6-7");
   for (const i of [6, 7]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => captured.length >= 7);
+  wire = wireOf((await fake.controlMessages()) as Wire[]);
+  const at = wire.indexOf("request_frame 5");
+  check(wire.slice(at + 1).join() === "request_frame 4,stream_frames 6-7", `owed: only the frames named unwritten but it go out again (${wire.slice(at + 1).join()})`);
   const order = captured.map((f) => f.frameIndex).join();
   check(order === "0,1,2,3,4,6,7", `owed: the fill delivers everything else once, in order (${order})`);
   c.close();
@@ -1204,7 +1201,7 @@ async function anAskForAFrameAsksItsWholeGroup(
 }
 
 /**
- * An ask mid-fill is served from its keyframe; the fill's remainder resumes where it was cut, on the
+ * An ask mid-fill is served from its keyframe; the fill's remainder resumes where the server says it was cut, on the
  * decoder still holding that group, and every frame is its source's. docs/av1/adr-unit.md §3
  */
 async function anAskMidFillStartsAtItsKeyframe(
@@ -1227,6 +1224,7 @@ async function askMidFill(DownloaderClient: DownloaderCtor, check: (c: boolean, 
   for (const i of range(0, 3)) await fake.pushFrame(i, await unit(G8, i));
   const asked = c.requestFrame(13);
   await until(async () => (await fake.controlMessages()).length >= 9);
+  await fake.pushFillEnded(4, 19);
   for (const i of range(8, 15)) await fake.pushFrame(i, await unit(G8, i));
   await until(async () => wireOf(await fake.controlMessages()).includes("stream_frames 4-7"));
   for (const i of range(4, 7)) await fake.pushFrame(i, await unit(G8, i));

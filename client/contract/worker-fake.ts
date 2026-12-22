@@ -8,6 +8,7 @@ export type WorkerFake = {
   pushOnOneStream(frames: [number, Uint8Array][]): Promise<void>;
   trickleFrame(index: number, codestream: Uint8Array, chunks: number, everyMs: number): Promise<void>;
   pushRefusal(index: number, reason: string): Promise<void>;
+  pushFillEnded(next: number, to: number): Promise<void>;
   pushTruncatedFrame(index: number, codestream: Uint8Array, sent: number): Promise<void>;
   serverClose(closeCode?: number, reason?: string, endStreams?: boolean): Promise<void>;
   controlMessages(): Promise<{ op: string }[]>;
@@ -68,6 +69,7 @@ export function workerFake(name: string): WorkerFake {
     pushOnOneStream: (frames) => call("pushOnOneStream", frames) as Promise<void>,
     trickleFrame: (i, c, n, ms) => call("trickleFrame", i, c, n, ms) as Promise<void>,
     pushRefusal: (i, reason) => call("pushRefusal", i, reason) as Promise<void>,
+    pushFillEnded: (next, to) => call("pushFillEnded", next, to) as Promise<void>,
     pushTruncatedFrame: (i, c, sent) => call("pushTruncatedFrame", i, c, sent) as Promise<void>,
     serverClose: (code, reason, endStreams) => call("serverClose", code, reason, endStreams) as Promise<void>,
     controlMessages: () => call("controlMessages") as Promise<{ op: string }[]>,
