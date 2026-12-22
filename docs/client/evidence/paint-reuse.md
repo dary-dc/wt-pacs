@@ -47,6 +47,47 @@ worker (`paint`'s `ms`); a round's value is the median of its 10. Reported: each
 rounds, and `after − before` paired by round. Quoted only between the arms: no time from this container is a phone's
 or a GPU's.
 
-## Results
+## Results (2026-12-22)
 
-*Pending: the counted run follows this commit.*
+Protocol pushed at `bbc0a6b5e`, before every counted run.
+
+**Correctness (measured).** `check.mjs`: every 1:1 cell equal to the reference at DPR 1 and 2, the limit held, and
+`tables()`'s five paints each its own table's entry. `check.mjs mutants`: the key without bits caught (a 12-bit frame
+after an 8-bit one painted 0 where its table gives 230), without sign caught (255 for 102), the kept texture not bound
+caught (the samples before shown: 230 for 153). `voi.test.mjs` 15/15. The other mutants' lines are unchanged from
+`55da266aa` (run there too).
+
+**Counts (measured)**, three sessions of `count.mjs` on `dbts_a1`, rows `lab/paint-reuse/rows-count.jsonl`, the same in
+each: 42 switches, 42 frame uploads, 42 window passes, **1 table built and uploaded, 3 `createTexture`, 2 frame-size
+`texStorage2D`** (the frame's and the picture's; the third is the table's). The waste count before the change, the same
+session on the same fixture: 34–42 tables and 102–126 allocations (`WASTE-DECODE/page.md` §Results). At the floor.
+
+**Time (measured, between the arms only)**, ms a switch, median [range] over 15 rounds of each round's median of 10:
+
+| shape | before | after | after − before, paired by round |
+| --- | --: | --: | --: |
+| 1142 × 1785 12-bit | 1.30 [1.18–1.39] | 0.89 [0.82–0.95] | −0.42 [−0.50 – −0.30] |
+| 2560 × 3328 10-bit | 24.26 [22.30–25.69] | 7.47 [7.24–8.28] | −16.79 [−17.83 – −15.06] |
+
+Rows `lab/paint-reuse/rows-quiet.jsonl`. `after` is faster in every round of both shapes. **A miss of the protocol:**
+the first counted run (`rows.jsonl`, same script and seedless Williams order) ran while the ingest's coders were
+building on the same four cores; its 1142 × 1785 difference spanned 0 (−0.42 [−2.40 – 0.70]), its 2560 × 3328 did not
+(−19.24 [−28.93 – −15.52]). The quiet run above is the one quoted; both are kept.
+
+**Verdict.** The first row of the outcome table: counts at the floor, a switch faster in every round, so the draft PR as
+built. *Scope*: SwiftShader in one 4-core container, synthetic frames of two shapes, one window, DPR 1; most of the
+larger shape's saving is SwiftShader's cost of allocating a 17 MB frame texture and a 34 MB picture, which a GPU driver
+may not pay alike. Not
+run: a GPU, a phone, Firefox, WebKit, a window drag (the table is still made again at each new window, as before).
+
+**Fixtures and limits.** Counts: `dbts_a1` (56 × 1142 × 1785, 12-bit, its exact HTJ2K series by
+`from_dicom.py --codec htj2k`, every bundle digest the pinned frame's), `count.mjs`'s one session shape (open, 20
+forward, the jump to the end, the fill, 20 back, 5 s idle), headless Chromium (Playwright's 1243 build), SwiftShader,
+loopback, 1024 × 768 at DPR 1. Time: synthetic gradients of `dbts_a1`'s and `dbts_b1`'s shapes, not their samples (a
+paint's cost does not read the values), the same browser and renderer. Neither run had a GPU.
+
+**In plain words.** Each time the reader moved to another slice, the painter threw away its three GPU textures and
+rebuilt its 65 536-entry brightness table, although none of them had changed; now it keeps them and only pours the
+new slice's pixels in. A 56-slice session builds the table once instead of about 40 times and makes 3 textures
+instead of about 120, and each slice change paints faster in every round on this software renderer (0.4 ms of 1.3
+on a 2-megapixel slice, 17 ms of 24 on an 8.5-megapixel one). What a real GPU or phone saves was not measured.
