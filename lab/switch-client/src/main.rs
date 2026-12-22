@@ -68,6 +68,36 @@ pub struct Args {
     pub rows: Option<std::path::PathBuf>,
     #[arg(long, default_value_t = 120)]
     pub timeout_s: u64,
+    /// Android: the netId the first socket is bound to, by `android_setsocknetwork`; else the default network's.
+    #[arg(long)]
+    pub network: Option<path::NetId>,
+    /// Android: a network up beside the default (mobile kept up), moved to while the default has no route.
+    #[arg(long)]
+    pub standby: Option<path::NetId>,
+    /// `MS=CMD` or `first_byte:F=CMD`: `sh -c CMD` at MS ms on the rows' clock, or at frame F's first byte; repeatable.
+    #[arg(long, value_parser = switch)]
+    pub switch: Vec<Switch>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum When {
+    At(std::time::Duration),
+    FirstByte(u32),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Switch {
+    pub when: When,
+    pub command: String,
+}
+
+fn switch(s: &str) -> Result<Switch> {
+    let (when, command) = s.split_once('=').context("WHEN=CMD")?;
+    let when = match when.strip_prefix("first_byte:") {
+        Some(frame) => When::FirstByte(frame.parse()?),
+        None => When::At(std::time::Duration::from_millis(when.parse()?)),
+    };
+    Ok(Switch { when, command: command.to_string() })
 }
 
 fn frames(s: &str) -> Result<(u32, u32)> {
@@ -106,4 +136,19 @@ fn main() -> Result<()> {
         }
         run::run(&args, rows, watch).await
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A switch is due at a time in ms or at a frame's first byte, and its command keeps any later `=`.
+    #[test]
+    fn a_switch_names_its_moment_then_its_command() {
+        let at = switch("8000=svc wifi disable").unwrap();
+        assert_eq!(at, Switch { when: When::At(std::time::Duration::from_secs(8)), command: "svc wifi disable".into() });
+        let on = switch("first_byte:16=settings put global k=1").unwrap();
+        assert_eq!(on, Switch { when: When::FirstByte(16), command: "settings put global k=1".into() });
+        assert!(switch("soon=x").is_err() && switch("8000").is_err());
+    }
 }
