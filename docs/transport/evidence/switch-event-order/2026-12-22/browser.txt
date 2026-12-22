@@ -1,0 +1,15 @@
+package:com.android.chrome
+package:com.google.android.overlay.googlewebview
+package:com.google.android.webview
+package:org.chromium.chrome
+driven: org.chromium.chrome
+    versionCode=823200079 minSdk=29 targetSdk=37
+    versionName=162.0.8232.0
+Starting: Intent { dat=about: cmp=org.chromium.chrome/com.google.android.apps.chrome.Main }
+Status: ok
+LaunchState: COLD
+Activity: org.chromium.chrome/.browser.ChromeTabbedActivity
+TotalTime: 3318
+WaitTime: 3319
+Complete
+flags: _ --disable-fre --no-default-browser-check --no-first-run
