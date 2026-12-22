@@ -24,11 +24,8 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
-
-2026-12-22: the cache writes a frame's file as two writes, no JavaScript copy (`claude/cache-write-no-copy`, draft PR
-into `claude/release-v0`); the interleaved run and its CPU cost: `claude/work-ledger:docs/queue/CACHE-WRITE-NO-COPY/page.md`.
+PR 638: the cache's write without the copy. Branches named here and outside `claude/release-v0` wait for the
+owner: the two APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **Known, not carried by a row:**
 
