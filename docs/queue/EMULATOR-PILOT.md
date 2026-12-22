@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 01:42 UTC
+heartbeat: 2026-12-22 01:50 UTC
 by: fG1cbFx1
-outputs: claude/emulator-pilot 36328bf2f
+outputs: claude/emulator-pilot b326582f8
 
 ## Resume
 
+2026-12-22 01:50 UTC: counted run 12 done: fails at check 3 (Wi-Fi back: 10/10 kept vs phone 8/8 died); rows+verdict+line doc pushed b326582f8. Next: gate --quick, draft PR, done
 2026-12-22 01:42 UTC: run 12 (fbf355003, android-36 Chrome 133) is in its rounds: the counted run. Next: download its artifact, commit rows to docs/transport/evidence/emulator-network-switch/, verdict
 2026-12-22 01:34 UTC: run 11 setup failure: origin admitted but Chrome 113 closes control stream; android-36 (Chrome 133) + --allow-origin pushed. Next: waitrun = counted if it reaches round 0
 2026-12-22 01:27 UTC: run 9/10: ERR_METHOD_NOT_SUPPORTED was the server's origin rule; --allow-origin added, android-34 restored. Next: waitrun = counted run if it reaches round 0
