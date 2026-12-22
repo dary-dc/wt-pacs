@@ -152,7 +152,7 @@ and the rule's medians of 8 cannot tell a bimodal cell's mode count from a chang
 * **The change** (`278ec340b`): removes that slow mode on the return (F 0 of 8, N 2 of 8) and costs no jump; **not
   proposed by the brief's rule**, which SIL30's mode count fails (4 of 8 against 2, p 0.61) and SCROLL's +38 fails by 3
   ms. What would decide it: SIL30 and RETURN re-run under a protocol that counts modes (pre-registered, by a session
-  that did not run this one).
+  that did not run this one). *Run 2026-12-22, §8 to §10: it did not decide it either; not proposed.*
 * **Scope:** one series (`dbts_b1-q8-g8`, groups of 8, a memory window of 15), one link (20 Mbit/s, 40 ms, a
   userspace relay), this 4-core container with the browsers on three and AV1 in software, headless Chromium; no
   phone. A host with more cores than decoders, or decoding in hardware, would see less of the contention; a phone's
@@ -195,3 +195,48 @@ above both controls'.
 F on that cell (arm FS, `stamps.patch` applied to F's tree, `FIXSTAMPS=` in `run.mjs`), not counted, rows
 `rows/modes-stamped.jsonl`, to read whether a decoder sat on a waiting frame while a keyframe of the want waited for
 one. A cause found there appends its fix row.
+
+## 9 · Results of §8 (M, 2026-12-22, rounds 1 to 16)
+
+Run from `142934590` (§8 and `modes.py` pushed at `b6a222e89`, its SCROLL range at `142934590`, before round 0, the
+smoke, `rows/modes-smoke.jsonl`, not counted); trees `524e57ed0` (N, N2) and `278ec340b` (F); rows `lab/return-seen-wait/rows/modes.jsonl`, 144 visits,
+144 kept (none void, none failed); `rows/modes-summary.txt` by `modes.py`. Every round holds all nine units in
+`lab/order.mjs`'s order. Slow visits of 16 per arm:
+
+| cell | N | N2 | F | bound (§8) | Fisher one-sided p, F against N + N2 | moves |
+| --- | --- | --- | --- | --- | --- | --- |
+| SCROLL (a step over 300 ms) | 9 | 5 | 8 | rises above 13 | 0.458 | no |
+| SIL30 (longest at step 15) | 8 | 5 | 8 | rises above 11 | 0.378 | no |
+| RETURN (over 600 ms) | 9 | 6 | **4** | falls below 6 | **0.125** | **no** |
+
+**By the rule** (§8): RETURN's count falls below both controls' (4 against 9 and 6) but not by the test (p 0.125
+against 0.05); neither SIL30 nor SCROLL rises: **not proposed**. F's SIL30 and SCROLL counts are not above both
+controls', so §8's stamped visits were not run.
+
+* **The risk §5 named is not seen** (M): F meets SIL30's and SCROLL's slow modes as often as N does (8 of 16 each),
+  and N2, the same tree as N, fewer (5). §6's SIL30 lean (F 4 of 8 against N 2) was the spread two copies of one tree
+  show here. On this run the modes are clean: SCROLL's slow visits have a step of 390 to 1 094 ms, its fast ones none
+  over 170; SIL30's silence ends at step 15 (1.28 to 1.44 s) or 17 (0.69 to 0.79 s), three visits at step 16 (1.03 to
+  1.07 s, one per arm, not counted slow).
+* **The return's gain is in the direction §4 predicts and not shown** (M): F's returns 427 to 681 ms against N's 414
+  to 844 and N2's 418 to 809; medians 522 against 611 and 595. This container is slower than §6's (SCROLL's fast
+  visits about 3.0 to 3.2 s here, 2.9 there), and RETURN is not bimodal on it: N's waits run evenly from 414 to 844, so
+  §8's 600 ms line, fixed from §6's rows, cuts through F's own tail (4 visits at 606 to 681) rather than between two
+  modes. The test's power was the risk §8's predictions named; the control's rate (15 of 32) was higher than predicted
+  and F's (4 of 16) too.
+* *Not the rule, for the reader* (D, read after the run): §5's median rule on these rows would propose F (RETURN −90
+  against a noise of 30; SCROLL −120 and SIL30 −19, both under their noise); and §6's and §9's RETURN counts pooled,
+  F 4 of 24 against N and N2's 17 of 47, give p 0.074. Neither was pre-registered for this run; neither decides it.
+
+## 10 · Verdict of the two runs, with its scope
+
+* **Not proposed** by either pre-registered rule (§5 on medians, §8 on mode counts). The change costs nothing that
+  either run could see (SCROLL, SIL17, SIL30, JUMP: no worsening beyond the gap between two copies of today's tree),
+  and both runs lean the return its way (§6: 0 of 8 slow against 2 of 15; §9: 4 of 16 against 15 of 32), but neither
+  shows the return's gain past its pre-registered bar on this container.
+* **What it would take**: a host where the return's slow mode separates (one with fewer cores per decoder, or a phone),
+  or a measure that does not depend on a slow line drawn on another container: the time of the old run's frames on a
+  decoder during the return (§4's split), which the change removes by construction. Neither is run here.
+* **Scope**: as §7: one series (`dbts_b1-q8-g8`), one link (20 Mbit/s, 40 ms, a userspace relay), a 4-core cloud
+  container with the browsers on three and AV1 decoded in software, headless Chromium; §9's container is not §6's.
+  No phone.

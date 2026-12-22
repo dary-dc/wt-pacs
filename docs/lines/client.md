@@ -25,7 +25,7 @@ its last commit `23367a270`, tag `view/page-last`.
 ## In flight
 
 Waiting for the owner: the APIs' (§Waits), §PRs', `claude/device-round-3`, `claude/phone-run`; 12-22
-`claude/return-seen-wait`, [its page](../client/evidence/return-seen-wait.md) §7.
+`claude/return-seen-wait`, [its page](../client/evidence/return-seen-wait.md) §10: not proposed.
 
 **Known, not carried by a row:**
 
