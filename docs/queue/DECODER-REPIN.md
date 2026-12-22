@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:29 UTC
-heartbeat: 2026-12-22 19:09 UTC
+heartbeat: 2026-12-22 19:19 UTC
 by: 1WhujNCY
 outputs: claude/decoder-repin, 2f634178d, draft PR 657
 
 ## Resume
 
+2026-12-22 19:19 UTC: Counted run 51143006908 on 314de397d: 5 of 9 bench jobs complete with exact frames; waiting on frame, ask (projections..), fill g512/dbtproj_ge/dbt12_c. Next as before: download rows-*, summary.mjs --aa delA
 2026-12-22 19:09 UTC: 2f634178d: summary.mjs --aa (its run 51145106107 cancelled, queued, a summary change). Counted run in progress: 51143006908 on 314de397d. Next: when it completes, download each rows-* artifact (gh api repos/dary-dc/wt-pacs/actions/runs/51143006908/artifacts) into lab/decode-bench/emsdk/raw/repin, summary.mjs per measure with --aa delA
 2026-12-22 18:59 UTC: 314de397d: page.js onPreview dropped (client refuses it), venv for g512; counted = first run with every job complete. Waiting on decoder-repin run for this commit
 2026-12-22 18:49 UTC: fa92dd013: harness fixes (root in delegated scope; congestion bbr). Waiting on the decoder-repin workflow run for this commit; then download rows-* artifacts into lab/decode-bench/emsdk/raw/repin and summarise (summary.mjs --ref del/ojph-del-3.1.74 --arms delA,em6 --bar 0.97)
