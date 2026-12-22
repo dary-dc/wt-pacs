@@ -215,6 +215,8 @@ Closes 2026-12-29 23:59 UTC.
 | REPLACED-DECODER-GROUP-REVIEW | 12-22 16:00 | REPLACED-DECODER-GROUP done | blind, §Reviews; not merged | 12-27 12:00 |
 | DAV1D-ON-NEED | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/dav1d-on-need` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DAV1D-ON-NEED-REVIEW | 12-22 16:00 | DAV1D-ON-NEED done | blind, §Reviews; not merged | 12-27 12:00 |
+| DAV1D-ON-NEED-FIX | 12-22 19:00 | DAV1D-ON-NEED-REVIEW done | `claude/dav1d-on-need`, PR 649 updated | 12-27 12:00 |
+| DAV1D-ON-NEED-FIX-REVIEW | 12-22 19:00 | DAV1D-ON-NEED-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | DECODER-REPIN | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/decoder-repin` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DECODER-REPIN-REVIEW | 12-22 16:00 | DECODER-REPIN done | blind, §Reviews; not merged | 12-27 12:00 |
 | LIST-CONNECT-WORKER | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/list-connect-worker` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
@@ -1262,6 +1264,21 @@ not withheld. Neither path is allowed to re-ask a group more than once a failure
 *Plan.* Page row 4; the evidence page's form (c), about 13 lines over `av1.js`, `head.js`, `viewer.js`: no preload, each decoder probes WebCodecs with the layouts the metadata names while the session dials, dav1d
 fetched only on a refusal, no `VideoDecoder`, or depth over 10 bits. Its owed rule (3) is re-read against an A/A pair of the reference arm; interleaved run, both routes (accepted, refused): first picture and bytes.
 What it gives a phone whose WebCodecs refuses AV1: nil, said.
+
+### DAV1D-ON-NEED-FIX (appended by DAV1D-ON-NEED-REVIEW, 12-22)
+
+*Plan.* `docs/queue/DAV1D-ON-NEED-REVIEW/findings.md`. B1: `client/viewer/list.js` `DECODER_CODE.av1` gets dav1d's three files back
+(`av1-dav1d.js`, `wasm/built/dav1d/dav1d.js`, `.wasm`), as on `55da266aa`, and `list.test.mjs`'s exception for `av1-dav1d.js` goes;
+`head.js` and `av1.js` stay as built. The evidence page's scope sentence says an exact series and a view opened from the list keep
+dav1d fetched as before (the list's warm-up); README unchanged then. m1: drop `viewer.js`'s `<= 10` guard (equivalent, shown) or a
+test that holds it, the simpler. m2: one clause in the page's scope (a `--grey8 420` series is hinted `g8`), no code. Checked: the
+list test fails with the files removed (mutant); `av1.test.mjs` and `list.test.mjs`; the gate's runnable steps. No rerun: the
+view's cold path is unchanged by the fix.
+
+### DAV1D-ON-NEED-FIX-REVIEW
+
+By §Reviews: B1, m1, m2 closed as the findings file states them, the mutant redone, nothing else changed. Ends "ready to merge:
+branch, commit" (not merged: this file's rows do not merge).
 
 ### DECODER-REPIN
 
