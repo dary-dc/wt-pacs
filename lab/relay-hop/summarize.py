@@ -47,7 +47,8 @@ def main():
             for (c, _), arm in by.items() if c == cell and (unit, load) in arm and not arm[(unit, load)].get("error")
             for r in [arm[(unit, load)]]
         )
-        timing = [l for l in (logs / f"link-{cell}.log").read_text().splitlines() if l.startswith("self-timing")]
+        log = logs / f"link-{cell.replace(':', '-')}.log"
+        timing = [l for l in log.read_text().splitlines() if l.startswith("self-timing")] if log.exists() else []
         void = any("VOID" in l for l in timing)
         f_lo, f_hi = interval(fill)
         a_lo, a_hi = interval(ask)
