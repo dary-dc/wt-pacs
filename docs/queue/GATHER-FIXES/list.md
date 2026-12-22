@@ -52,5 +52,5 @@ Taken as files, not merged, because the branch also carries code that is not to 
 | 648 | disk-readers `461b927e0` | a plan whose runs need server lab levers; nothing measured, nothing to keep yet |
 | 669 | openjph-c-abi | the C ABI decoder (Out list); its fix row in flight |
 
-Result: `claude/release-gather-fixes` `d03961fde`, draft PR 679 into `claude/release-v0`. One gather commit beyond the
-merges: 629's new test passes a `Planner`, as 637's `drive` takes.
+Result: `claude/release-gather-fixes` `0131c725e`, draft PR 679 into `claude/release-v0`, CI gate green (run 51190757007). Gather commits beyond the
+merges: 629's test given a `Planner` (637's `drive`); the image copies `lab/http3-get` (628); line docs trimmed; rows naming a runner path left at their commits.
