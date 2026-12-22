@@ -78,11 +78,10 @@ checks a G = 8 set and a one-group set (`client/contract/av1/{g8x20,whole12}`) f
 A ≤ 10-bit series in groups decodes through WebCodecs, not flushed inside a group
 ([`docs/decode/README.md`](../docs/decode/README.md) §WebCodecs without a flush).
 
-**A scalable AV1 series.** A unit with a lossy base layer under a lossless top decodes through
-dav1d-WASM to its exact frame, the base decoded and passed over; the preview the base once made was
-removed on 2026-12-01 (the product shows no low-resolution preview; last at `014822c5e`). A unit without its top
-fails by name. WebCodecs returns the exact frame. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the
-dispatch rig checks `client/contract/av1/scalable/`.
+**A scalable AV1 series is refused.** A unit with spatial layers fails by name through dav1d-WASM (`a unit with 2
+spatial layers`), its base never shown as the frame; no ingest writes one. The walk that decoded the top was removed on
+2026-12-22, the preview the base once made on 2026-12-01. WebCodecs still returns the top it is fed.
+[`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the dispatch rig checks `client/contract/av1/scalable/l2g1`.
 
 **Optimal quality, exact on request** (2026-11-09; the product's approach and its status:
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The product). A series whose metadata carries `"codec": "av1"`,
