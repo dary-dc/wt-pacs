@@ -5,6 +5,11 @@ the switch client). It runs `claude/native-migration-theory:docs/native/evidence
 `18a08d1a4`) §5.1 I1–I4 and §5.2 as written, with the switch client `lab/switch-client/` at `3687932f5` (PR 585).
 Labels: **source**, **derived**, **measured**, **theory** as in *NM*.*
 
+*Corrected in place 2026-12-22, after the run's blind review: the switch client's D1 was not make-before-break on Wi-Fi
+appears, so the verdict sent the phone run ahead with an arm below its best. D1 is fixed in the switch client and the
+four Wi-Fi-appears cells are rerun (§The rounds, rerun); C0's fill is scoped and its consequence applied; four counts and
+one cause are corrected. Each correction is marked where it stands; what it replaced follows *Was*.*
+
 ## The decision
 
 Whether each arm of *NM* §4 — C0 (do nothing), D1 (reconnect), E-os (migrate on the OS's word), E-err (migrate on a
@@ -107,7 +112,9 @@ fixed (`neighbours()` in the driver); the rounds run after a second intervention
 
 **Seen beside the predictions.** D1's old connection is closed from the new socket (the client rebinds before it
 closes), so the server logs a migration for the dying connection: harmless, but D1 is not make-before-break, which
-*NM* §4's "mobile to Wi-Fi" row assumes for it.
+*NM* §4's "mobile to Wi-Fi" row assumes for it. *Fixed 2026-12-22*: while the old address stays, D1 now dials from a
+second endpoint on the new socket and leaves the old connection on the old one until what it owes is whole (§The
+rounds, rerun).
 
 ### The interventions, second run (2026-12-22, runner; the one the rounds follow)
 
@@ -126,7 +133,8 @@ one-way delay), and C0's first frame after the switch takes 189–191 ms from it
 **Measured**: 12 cells × 20 rounds × 4 arms, 960 runs, each cell on its own `ubuntu-24.04` runner (4 vCPUs), the arms
 in each round in a permutation from the cell's seed (`order.tsv`). Rows: [`runner-cells/`](../../../lab/switch-client/rows/2026-12-22-emulated/runner-cells/)
 (per cell `runs.tar.gz`, the server's path rows `server.log.gz`, `cpu.tsv`; `runs.tsv` and `summary.tsv` by
-`emulated_rows.py` from the runs and the router's captures, which were not kept). **Where the host saturates**: it did
+`emulated_rows.py` from the runs and the router's captures, which were not committed: they stay in run 50949525501's
+artifacts until 2027-03-22, and the claims read from them say so; the rerun's are committed). **Where the host saturates**: it did
 not; no core above 15 % busy in any second, so no round is set aside. An earlier run of the same cells (at `fc68c784d`)
 lost its rows to a workflow fault and is not read.
 
@@ -134,14 +142,18 @@ lost its rows to a workflow fault and is not read.
 
 | | Wi-Fi lost, pace | Wi-Fi lost, fill | Wi-Fi appears, pace | Wi-Fi appears, fill |
 | --- | --- | --- | --- | --- |
-| C0 | 80/80 `done`, one connection; the server migrated it at its next ask | **78/80 never finished** (the client's 120 s limit); the server never saw it from `cell` | 80/80, migrated at the next ask | 40/40, migrated |
+| C0 | 80/80 `done`, one connection; the server migrated it at its next ask | **78/80 never finished**: the connection closed at quinn's 30 s idle timeout (`closed conn=0 timed out`, 30.25–30.32 s into the run), the run ended at its own 120 s limit (*corrected*; *was*: "the client's 120 s limit"); the server never saw it from `cell` | 40/40, migrated at the next ask (*corrected*; *was*: 80/80, the cell has 40 runs) | 40/40, migrated |
 | D1 | 80/80: dial at the default's move (`S_emul` + 1–3 ms), a resumed 1-RTT connection, owed frames re-asked | 80/80 the same | 40/40: dial at once; the old connection closed, not kept | 40/40 the same |
 | E-os | 80/80: `move` at the default's move | 80/80 | 40/40 | 40/40 |
 | E-err | 80/80: `move` on `ENETUNREACH` at its next send, or on 300 ms of silence when the send came during `S_emul` (no route yet: the move waits for the next trigger) | 80/80: on silence, 302–306 ms after the switch at `S_emul` 0 | 40/40: nothing until `cell`'s default goes at `L` = 5 s, then `move` on `ENETUNREACH` at its next ask | 0/40 moved: every fill ends inside `L`, on the old path |
 
-No bound arm's datagram reached the router from the new address before its own `move` or `dial` (0 of 720; the reader
-first counted one, a link-local address announced 1.5 s into a cell's first run, read as the switch: fixed, the switch's
-row is now picked by its time).
+No bound arm's datagram reached the router from the new address before its own `move` or `dial` (0 of 720, read from
+the router's captures in run 50949525501's artifacts, which expire 2027-03-22; the reader first counted one, a link-local
+address announced 1.5 s into a cell's first run, read as the switch: fixed, the switch's row is now picked by its time).
+
+The two C0 fills that finished on Wi-Fi lost (`lost-0-loss0-fill/10-C0`, `lost-0-loss1-fill/01-C0`) saw the change 1.4–2
+ms after frame 8's first byte. *Theory*, not checked against a capture: a datagram read after the route moved was
+answered by an ACK, which left from `cell` and moved the connection as an ask would.
 
 **The waits against *NM* §4** (*derived* bands from each run's own action time, `R` and `X` as above; a check of the
 formulas only, not a time for a phone): pace, inside the band in 117/120 (C0), 118/120 (D1), 114/120 (E-os), 113/120
