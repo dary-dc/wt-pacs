@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 14:53 UTC
-heartbeat: 2026-12-22 15:03 UTC
+heartbeat: 2026-12-22 15:05 UTC
 by: meR4dejB
-outputs: claude/http3-switch-emulated, 3bf12f86a
+outputs: claude/http3-switch-emulated, 72d573d11
 
 ## Plan
 
@@ -19,6 +19,7 @@ Checked by: per switch, the fetch's bytes after it, its end (complete or error),
 
 ## Resume
 
+2026-12-22 15:05 UTC: Page pre-registered at 5a014bb48; workflow 72d573d11 pushed, run 51090661680 (android-emulator-http3, artifact http3-switch, ~45 min). Next: wait (gh api repos/dary-dc/wt-pacs/actions/runs/51090661680), download artifact into docs/transport/evidence/http3-switch/2026-12-22/, results on the page, transport design line, line doc, draft PR into claude/emulator-data-off, ledger done.
 2026-12-22 15:03 UTC: Tools at 3bf12f86a on claude/http3-switch-emulated (lab/http3-get, page fetch beside the fill, h3_verdict + tests, mutants caught; local Chromium smoke passed). Next: pre-register docs/transport/evidence/http3-switch.md, push, then the workflow android-emulator-http3.yml.
 2026-12-22 14:53 UTC: claimed. Next: the brief.
 
