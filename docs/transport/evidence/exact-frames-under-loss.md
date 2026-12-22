@@ -200,7 +200,7 @@ median (the lower of its two visits; a visit's time is the whole visit, dial to 
 `b3-40` 46.1 / 59.2 · `r3-40` 45.6 / 59.2 · `b1-40` 44.5 / 56.6 · `r1-40` 44.5 / 59.3 · `c40` 44.1 / 59.1.
 *Readings the build makes of this section, fixed now*: a visit whose dial or `fetch` the link failed before its owed
 frames landed (the pilot saw a WebTransport opening handshake fail at `b3-40` and an H3 fill's `fetch` fail at
-`b3-150`) is a machine fault of no kind, so it is not `VOID`: it is kept as `failed` and counted as a `TIMEOUT` at the
+`b3-150`) is the link's doing, not a machine fault, so it is not `VOID`: it is kept as `failed` and counted as a `TIMEOUT` at the
 limit; check 4 excludes the one fill frame in flight at the ask; a TIMEOUT jump visit whose ask never went takes the
 limit as J; check 2's per-visit count (lines = `lost`, each way) voids the visit and its pooled part runs on the pilot.
 
