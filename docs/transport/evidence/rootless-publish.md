@@ -62,7 +62,7 @@ series of 92 frames × 250 000 B (23.0 MB a fill, near `dbts_b1-q8-g8`'s 23.2 MB
 a NIC, a radio or a phone; the native client's receive windows (6 MiB a stream, 15 MiB the connection), not a browser's;
 quinn's stack on both ends. Times are compared only between arms interleaved on that runner, never quoted as a phone's.
 
-Harness: `lab/network-mode/` (`setup.sh`, `run.py`, `ask.json`), run by `.github/workflows/network-mode.yml` on a push of
+Harness: `lab/network-mode/` (`setup.sh`, `run.py`, `ask.json`), run by `.github/workflows/network-mode.yml` (at `110ba2809`, not carried into the release) on a push of
 `ask.json` to `claude/rootless-publish`. Smoke runs (`ask.json` at 1 round, 1 load) precede the counted run to
 make the harness work; their rows are kept and never counted.
 
@@ -80,8 +80,9 @@ rootless cubic-restart, rootless bbr).
 podman 4.9.3, rootless; pasta from Ubuntu's `passt 0.0~git20240220.1e6f92b-1`, preinstalled (nothing installed); the image
 built from `1fc1dd538`; run flags: the production seccomp profile only (`--cpus 2` and the `memlock`/`nofile` limits were
 refused by rootless podman on the runner, so neither arm had them); the series and the client as pre-registered. 168 loads,
-144 counted, every one 92 of 92 frames byte-identical. Raw rows, the run's environment and the last server's log:
-[`lab/network-mode/rows/counted/`](../../../lab/network-mode/rows/counted/); the table is `lab/network-mode/summary.py` on
+144 counted, every one 92 of 92 frames byte-identical. Raw rows and the last server's log:
+[`lab/network-mode/rows/counted/`](../../../lab/network-mode/rows/counted/); the run's environment, each cell's `env.txt`, at
+`110ba2809` only (it names the runner's checkout path, which the gate refuses on a release branch); the table is `lab/network-mode/summary.py` on
 `rows.jsonl`. No load was saturated by the pre-registered rule (pasta at most 0.67 of a core, runner idle at least 0.57).
 
 | link | controller | arm | fill ms, median [range] | loads with a tap drop | tap drops | server's lost packets | netem queue drops | pasta, share of a core |

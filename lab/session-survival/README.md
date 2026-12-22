@@ -69,7 +69,7 @@ server and relay, Williams-ordered, every frame hashed against its source, runs 
 a phone, Wi-Fi off and back under paced asks (`?pace=MS`), the downloader as built; its verdicts, an outcome a switch,
 join the page's rows with the server's path rows. [`handover_dry.sh`](handover_dry.sh) checks the tool on one host, the
 relay's `rebind` standing for a move and its `cut` for a death. [`emulator_switch.sh`](emulator_switch.sh) runs the cell on an Android
-emulator on a CI runner (workflow `android-emulator-switch`), its networks read by
+emulator on a CI runner (workflow `android-emulator-switch`, at `183f9c832`, not carried into the release), its networks read by
 [`emulator_networks.py`](emulator_networks.py): `docs/transport/evidence/emulator-network-switch.md`.
 
 **The fetch arm** (`?arm=fetch`, [`fetch.js`](fetch.js), `docs/transport/evidence/h3-fetch.md` §The rule for the phone's

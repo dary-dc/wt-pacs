@@ -10,5 +10,5 @@ lab/devices/ios-shell-probe/run.sh lab/.av1-build/out iOS-18-6 iOS-26-2   # macO
 ```
 
 `run.sh` needs `probe-host.test` in the hosts file at a non-loopback address of the Mac; the workflow
-`.github/workflows/ios-shell-probe.yml` does all of it on a push to `claude/local-link-ios`. Rows land in `out/rows.jsonl`,
+`.github/workflows/ios-shell-probe.yml` (at `8d6648d3d`, not carried into the release) does all of it on a push to `claude/local-link-ios`. Rows land in `out/rows.jsonl`,
 `verdict.py` reads them. No signing: simulator only.

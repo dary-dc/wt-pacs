@@ -39,7 +39,7 @@ What the protocol leaves open or this host cannot do as written, fixed here befo
 
 * **The host.** This session's container has no `sch_netem` (`Specified qdisc kind is unknown`) and no IPv6, so the
   server's dual-stack bind falls back to IPv4 there. The counted run is on GitHub's standard Linux runner, one runner per
-  cell, all of a cell's rounds on one machine, by `.github/workflows/migration-arms-emulated.yml` on this branch.
+  cell, all of a cell's rounds on one machine, by `.github/workflows/migration-arms-emulated.yml` on this branch (at `176e71c2c`, not carried into the release).
   The container ran dry runs only (no netem); none is counted.
 * **Netem "each way".** One netem qdisc on each end of each link, the router's and the client's, each with the link's
   one-way delay and rate, and the loss on both ends of `cell` (1 % each way).

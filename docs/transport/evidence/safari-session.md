@@ -183,7 +183,7 @@ should count (the owner's question: frames or bytes a session).
 
 **Changes from §Protocol**: frames of **128 KiB** (40 a session, 5 MiB, under the 7 MiB seen), same SHAKE-256 bytes cut
 to that size; arms **alternating**, `wt` first (`wt ws wt ws wt ws`), 3 rounds each, both runners; no viewer load. Same
-workflow, same server build, same certificate path. Raw rows: `lab/safari-session/rows/frame-128k/<runner>/`.
+workflow (`.github/workflows/safari-session.yml` at `f9b459403`, not carried into the release), same server build, same certificate path. Raw rows: `lab/safari-session/rows/frame-128k/<runner>/`.
 
 **Predictions** (*theory*):
 

@@ -48,7 +48,7 @@ only where the page is isolated and `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is true, *
 
 ## Protocol
 
-Fixture: GitHub's `ubuntu-24.04` runner, KVM, the emulator from the SDK, `system-images;android-36;google_apis;x86_64` (the emulator pilot's),
+Fixture: GitHub's `ubuntu-24.04` runner (workflow `.github/workflows/android-emulator-app-shell.yml` at `4818f8abb`, not carried into the release), KVM, the emulator from the SDK, `system-images;android-36;google_apis;x86_64` (the emulator pilot's),
 a Pixel 6 profile, 4 GiB, an 8 GiB data partition, software GPU (`swiftshader_indirect`). Both probe builds at this branch (`349dd3fed` and the smoke's
 fix; one app change, made in setup before the counted run: the echo binds `127.0.0.1`, as the setup run's `/proc/net` record
 showed it listening on `::1` only), built on the runner with JDK 17 and Gradle 8.14.3, the unit tests run once.
