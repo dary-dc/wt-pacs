@@ -1,0 +1,28 @@
+{
+ "input": 277,
+ "read": 23554905,
+ "w5m": 0,
+ "w1h": 212156,
+ "out": 83963,
+ "requests": 146,
+ "side_requests": 0,
+ "start_load": 48048,
+ "peak_context": 246662,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 8.0886,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T17:23:15.258Z",
+ "through": "2026-12-22T17:54:34.097Z",
+ "session_id": "c9609b6d-6b84-57ab-a6c8-6940c86f8c3d",
+ "line": "usage: 146 requests (0 subagent), read 23555k, write 0 5m + 212k 1h, input 277, output 84k, start load 48k, peak context 247k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$8.09 at list price, claude-opus-5-5, through 2026-12-22 17:54 UTC",
+ "branch": "claude/websocket-fallback-build",
+ "remote_session": "cse_01BSzJmzTqtLgFsoXCLBkKSK",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
