@@ -1786,7 +1786,7 @@ mod tests {
     }
 
     /// **The server's path rows follow the client's address**: a client whose port changes mid-session leaves rows at
-    /// its first address, then rows at its new one, in one session.
+    /// its first port, then rows at its new one, in one session, under one address number and with no address written.
     #[cfg(feature = "telemetry")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn path_rows_carry_the_address_the_client_moved_to() {
@@ -1824,9 +1824,16 @@ mod tests {
         tokio::time::timeout(Duration::from_secs(10), sampler).await.expect("the sampler never ended").expect("sampler");
 
         let text = std::fs::read_to_string(&rows_path).expect("no rows written");
-        let remotes: Vec<String> = text.lines().map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON")["remote"].as_str().expect("remote").to_owned()).collect();
-        assert_eq!(remotes.first(), Some(&first.to_string()), "the first row is not at the first address: {remotes:?}");
-        assert_eq!(remotes.last(), Some(&moved.to_string()), "the last row is not at the new address: {remotes:?}");
+        assert!(!text.contains("127.0.0.1"), "a row holds the client's address: {text}");
+        let clients: Vec<(u64, u64, u64)> = text
+            .lines()
+            .map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON"))
+            .map(|r| (r["client_address"].as_u64().unwrap(), r["client_port"].as_u64().unwrap(), r["client_family"].as_u64().unwrap()))
+            .collect();
+        let (address, _, family) = clients[0];
+        assert!(clients.iter().all(|c| (c.0, c.2) == (address, family)), "the address's number changed: {clients:?}");
+        assert_eq!(clients.first().map(|c| c.1), Some(first.port() as u64), "the first row is not at the first port: {clients:?}");
+        assert_eq!(clients.last().map(|c| c.1), Some(moved.port() as u64), "the last row is not at the new port: {clients:?}");
     }
 
     /// The path sampler, on a session shorter than its interval: one row still, taken at the close, holding the

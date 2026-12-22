@@ -72,7 +72,10 @@ def run(a):
 
 
 def client(path_row):
-    """Where the server saw the client: its address's number, port and family (server/telemetry/src/path.rs)."""
+    """Where the server saw the client: its address's number, port and family (server/telemetry/src/path.rs); rows
+    written before 2026-12-22, such as rows/dry-*, hold the address as `remote`."""
+    if "remote" in path_row:
+        return path_row["remote"]
     return path_row["client_address"], path_row["client_port"], path_row["client_family"]
 
 
