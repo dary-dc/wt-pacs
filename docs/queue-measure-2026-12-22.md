@@ -181,6 +181,8 @@ Closes 2026-12-29 23:59 UTC.
 | EXACT-DECODER-ON-ASK-REVIEW | 12-22 17:50 | EXACT-DECODER-ON-ASK done | blind, §Reviews; not merged | 12-29 12:00 |
 | IDLE-DECODERS-FIX-2 (appended by IDLE-DECODERS-FIX-REVIEW, 12-22 18:20) | 12-22 18:20 | — | `claude/idle-decoders`; PR 646 updated | 12-27 12:00 |
 | IDLE-DECODERS-FIX-2-REVIEW | 12-22 18:20 | IDLE-DECODERS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
+| EXACT-DECODER-ON-ASK-FIX (appended by EXACT-DECODER-ON-ASK-REVIEW, 12-22 18:35) | 12-22 18:35 | IDLE-DECODERS-FIX-2 done | `claude/idle-decoders`; PR 646 updated | 12-28 12:00 |
+| EXACT-DECODER-ON-ASK-FIX-REVIEW | 12-22 18:35 | EXACT-DECODER-ON-ASK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | WASTE-OPEN | 12-22 15:20 | — | `docs/queue/WASTE-OPEN/page.md`, §The waste brief; counts on `claude/waste-open` | 12-25 12:00 |
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
@@ -1111,6 +1113,21 @@ Checked by: each new test fails on its reverted fix; the client suites and the g
 
 Blind, §Reviews: B1, m1, m2 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
 branch, commit" or, a second round past, `blocked` for the owner.
+
+### EXACT-DECODER-ON-ASK-FIX
+
+*Plan.* Decides nothing new: closes m1 and m2 of `docs/queue/EXACT-DECODER-ON-ASK-REVIEW/findings.md`, on
+`claude/idle-decoders` (PR 646), after IDLE-DECODERS-FIX-2 (the same branch):
+* **m1**: `Object.hasOwn(LAB_KEYS, k)` (and `PRODUCT_KEYS`) in place of `in`, in `lab/viewer/levers.js` and
+  `client/transport/consumer.js`'s unknown-key check; a test each that `toString` is refused.
+* **m2**: one check that `viewer.js` spreads `levers.exactOpts` into `connectExact`'s options, or one line in the page's
+  §Option 1 saying why none is cheap and that the rows at `172ffda4b` are its evidence.
+Checked by: each new test fails on its reverted fix; the client suites green; nothing else changed; no rerun.
+
+### EXACT-DECODER-ON-ASK-FIX-REVIEW
+
+Blind, §Reviews: m1, m2 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
+branch, commit" or fix rows.
 
 ### WASTE-OPEN
 
