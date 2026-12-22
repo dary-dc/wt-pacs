@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 15:27 UTC
-heartbeat: 2026-12-22 15:27 UTC
+heartbeat: 2026-12-22 15:32 UTC
 by: vM8xuBoG
-outputs: (none yet)
+outputs: claude/waste-transport 8f15a43d2
 
 ## Plan
 
@@ -22,6 +22,7 @@ No perf in the container: CPU per function by code reading and syscall counts on
 
 ## Resume
 
+2026-12-22 15:32 UTC: 15:32 page pushed at 8f15a43d2 (protocol, not run). Next: rig lab/transport-waste (series.py, session.html/js, run.mjs), smoke, then counted
 2026-12-22 15:27 UTC: claimed. Next: the brief.
 
 ## Result
