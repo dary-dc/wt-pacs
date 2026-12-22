@@ -66,9 +66,9 @@ commits. Run 2 is the counted run.
   259 546 → 246 943 raw, 77 846 → 73 095 gz. The ≤ 6 KB gz prediction holds; `-fexceptions` kept.
 * **A cold open** (measured, counted not timed; `open-counts.mjs` at `f70997681`, the TS client, the contract's
   grey-16 frame ×24, headless Chromium on this cloud container, three rounds an arm, identical across rounds): bytes to
-  the first picture 174.6 → **160.7 KB gz (−13.9)**, 542.6 → 492.6 KB raw; the glue 14 645 → 5 174 B and the module
+  the first picture, the document `client/viewer/index.html` (3.7 KB gz) included, 174.6 → **160.7 KB gz (−13.9)**, 542.6 → 492.6 KB raw; the glue 14 645 → 5 174 B and the module
   78 564 → 73 652 B as the page's own gzip counts them; requests unchanged (36 at the host, the glue asked 4 times, once
-  on the wire). `htj2k.js` grew by 0.4 KB gz. Prediction (−8 KB or more) holds. Rows `raw/open-counts-{par,cabi}.json`.
+  on the wire). `htj2k.js` grew by 0.4 KB gz (counted at `d03e1d773`, 51 B gz lighter than `dc3f8878c`'s; no figure moves at one decimal). Prediction (−8 KB or more) holds. Rows `raw/open-counts-{par,cabi}.json`.
 * **Decode time a frame** (measured; `cabi` ÷ `par` paired by round, median [range], beside the A/A arm's median):
 
 | set | 1× | A/A 1× | 4× | A/A 4× |
@@ -86,10 +86,18 @@ commits. Run 2 is the counted run.
 **Verdict** (scope: Chromium 141 on one 4-vCPU runner, these six sets, 10 rounds; no phone, no other engine). Exact, the
 glue under 6 KB gz and the open 13.9 KB gz lighter: those predictions hold. The decode-time prediction is **refuted as
 pre-registered**: two of twelve cells are slower beyond the A/A range, by 0.9 % and 2.5 %, and one is faster by 0.6 %.
-By this page's table the change is **not adopted as is**. *Derived, not measured:* each of the 12 cells is a test whose
-band drops only the extremes of ten A/A ratios, so a few cells resolved by chance on either side are expected; nothing
-in the change touches OpenJPH's code or the wrapper's loops, only the call into them, which is microseconds a frame
-against the 2.6–179 ms here. A second run is not chosen here: it would be a new protocol, pre-registered.
+By this page's table the change is **not adopted as is**. Two slow cells are unlikely to be chance under this rule
+(*derived* from the rows): with the arms exchanged within each round, the rule resolves 0.47 cells of 12 on either side
+and 0.27 on the slow side (0.44 and 0.27 with all three arms exchanged), so two or more slow cells by chance come about
+3 times in 100 (Poisson); `chance.py` beside `run.sh`, its output `raw/chance.txt`. *Corrected 2026-12-22, from the
+review:* this said "a few cells resolved by chance on either side are expected", as if each cell's band were the
+test's spread; the rule tests a median of ten ratios against the band of ten single A/A ratios, and a median rarely
+leaves that band. A candidate mechanism (*theory*, not measured): the wrapper's source loops are unchanged but their
+compiled body is not; in `--profiling-funcs` builds of both sources at otherwise equal flags, the parent's
+`readHeader` and `decodeLevel` are functions of their own and this branch inlines both into `HTJ2KDecoder::decode`, so
+the per-line clamp-and-interleave loop's layout and register allocation can differ; the call into the build is
+microseconds a frame against the 2.6–179 ms here. A second run is not chosen here: it would be a new protocol,
+pre-registered.
 
 **Not changed, and why:** five lab tools call embind on the product's build directly
 (`lab/av1/profiles/decoders.js`, `lab/av1/delivery/residual/{pixel,apart}.js`, `lab/av1/audit/c_arm.js`,
@@ -101,5 +109,9 @@ run on this tree they would stop at `new M.HTJ2KDecoder()` (not a constructor) r
 The decoder's start-up script is now a third of its size, and a first visit to an HTJ2K series downloads about 14 KB
 (gzipped) less: 161 KB instead of 175 KB before the first picture. Every frame still decodes to exactly the same
 pixels. Decoding a frame took the same time within noise in nine of twelve measured cases, 0.6 % less in one and 0.9 %
-and 2.5 % more in two. The rule written before the run says that is enough not to adopt it as is. Whether those two
-cells are chance or real is a choice: take the 14 KB now, or have a second, pre-registered run on those two cells first.
+and 2.5 % more in two. The rule written before the run says that is enough not to adopt it as is. Those two slower
+cells are probably real, not chance: were the two versions equally fast, this test would flag fewer than one of the
+twelve cases on average, and two slower ones about 3 times in 100. A likely reason, not measured, is that the compiler
+laid out the decoding loop differently. So the choice is 13.9 KB gz less on every first HTJ2K open against a decode
+that is probably 1–2.5 % slower on two of six image sets: take it as is, or have a second, pre-registered run on those
+two cells first.
