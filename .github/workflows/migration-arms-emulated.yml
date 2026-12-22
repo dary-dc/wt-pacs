@@ -80,7 +80,7 @@ jobs:
           path: out/
 
   cells:
-    needs: build
+    needs: [build, interventions]  # NM §5.1: no round counts before the interventions
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:

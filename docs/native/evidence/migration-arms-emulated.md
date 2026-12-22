@@ -69,9 +69,42 @@ the browser arm's held response) concerns the phone head-to-head only; none touc
 
 | | predicted |
 | --- | --- |
-| I1 | C0 survives Wi-Fi lost; the server logs a migration to `cell`'s address and its next pace ask's `rtt_us` and `cwnd` start again (the RTT from 333 ms, the window from 12,000 bytes) |
+| I1 | C0 survives Wi-Fi lost; the server logs a migration to `cell`'s address and its next pace ask's `rtt_us` and `cwnd` start again (the RTT from 333 ms, the window from its initial value) |
 | I2 | new IP: one new remote address, the window and RTT reset, on both binds; port-only: on the dual-stack bind the remote printed `::ffff:…` and the window reset, on an IPv4 bind the window kept |
 | I3 | `0rtt_unavailable` or `0rtt_rejected`; a 1-RTT resumption, no certificate in the server's flight |
 | I4 | E-err's socket reports `ENETUNREACH` at the first send after `wifi`'s address goes; quinn reports nothing before it |
 | every round | each arm's rows show its move (E) or dial (D1), C0's the server's migration; no bound arm's datagram from the new address before its own action |
-| waits | *NM* §4 per switch, with `R` 80 ms (`cell`) and 40 ms (`wifi`), `S_b` = `S_emul` (the client's only signal is the default's move), and `X` from a window reset to 12,000 bytes: printed, no claim |
+| waits | *NM* §4 per switch, with `R` 80 ms (`cell`) and 40 ms (`wifi`), `S_b` = `S_emul` (the client's only signal is the default's move), and `X` from a window reset to its initial value: printed, no claim |
+
+*Corrected 2026-12-22, after the first interventions run and before any counted round:* this page first wrote the
+initial value as 12,000 bytes (quinn's Cubic). The server's default controller is BBR (`server/src/transport/tuning.rs`,
+`#[default] Bbr`), whose initial window is "`initial_window: K_MAX_INITIAL_CONGESTION_WINDOW * BASE_DATAGRAM_SIZE`"
+with "`const K_MAX_INITIAL_CONGESTION_WINDOW: u64 = 200;`" (quinn-proto 0.11.19 `congestion/bbr/mod.rs:534`, `:648`,
+sha256 `60cf8196e8c1`): 240,000 bytes, more than any fixture frame. *NM* names no value, so no prediction of it moves;
+the reader's `X` is now a frame paced inside that window (*derived*: `F/rate` to `F/rate + F × 333 ms / 240,000`).
+
+## Results
+
+### The interventions, first run (2026-12-22, runner; not counted for the rounds)
+
+**Measured**, three runs each, `S_emul` 0, the switch 300 ms after the 8th frame (and at once for I1), rows in
+[`runner-interventions-1/`](../../../lab/switch-client/rows/2026-12-22-emulated/runner-interventions-1/) (`runs.tsv`,
+`summary.tsv` by `emulated_rows.py`). Fixtures: GitHub's `ubuntu-24.04` runner, 4 vCPUs (`host.txt`), netem as above,
+the server and client release builds at `5d32299d8`; no core above 16 % busy in any second (`cpu.tsv`).
+
+| | predicted | seen | verdict |
+| --- | --- | --- | --- |
+| I1 | C0 survives; migration; RTT and window start again | 6 of 6 `done`, one connection each; the server's "migration initiated remote=[::ffff:10.2.0.2]:…" at C0's next ask; that ask's row `cwnd=240000 rtt_us=333000` (before: `cwnd≈846,690`, `rtt_us≈48,000`) | as predicted |
+| I2, new IP | reset on both binds | dual-stack: `[::ffff:10.2.0.2]`, IPv4 bind: `10.2.0.2`; on both the next ask after validation `cwnd≈245,650 rtt_us≈80,500` (from `≈846,690`) | as predicted |
+| I2, port only | dual-stack: `::ffff:…`, reset; IPv4 bind: kept | dual-stack: `[::ffff:10.1.0.2]:new`, `cwnd=240000 rtt_us=333000`; IPv4 bind: `10.1.0.2:new`, `cwnd≈933,650 rtt_us≈48,500` (kept, `PathData::from_previous`) | as predicted: *NM* §2's dual-stack reading holds |
+| I3 | 0-RTT refused; a 1-RTT resumption | 3 of 3 `conn=1 0rtt_unavailable` (no ticket allows early data); the resumption read in the container (the runner's capture kept 96 bytes, too few): the server's Initial decrypted, its ServerHello carries `pre_shared_key` on the reconnect and not on the first connection, 3 of 3 ([`container-I3/`](../../../lab/switch-client/rows/2026-12-22-emulated/container-I3/)), so no certificate is sent (RFC 8446 §2.2) | as predicted: D0 does not run |
+| I4 | `ENETUNREACH` at the first send after the address goes; quinn silent before | 3 of 3: the next ask (575–580 ms after the switch) is that first send; `send_error … Network is unreachable (os error 101)`, then `change`, `move` 0.15 ms later; no `closed` or `write_error` row | as predicted |
+
+**Found, an artefact of the emulation, fixed before the rounds.** The first datagram from the new address reached the
+router 120 ms after the client's move (E-os, D1) where the link's one-way delay is 40 ms: the client resolved `cell`'s
+gateway by ARP first, a round trip of the shaped link. A phone's cellular link has no ARP. Every link's neighbour is now
+fixed (`neighbours()` in the driver); the rounds run after a second interventions run on that driver.
+
+**Seen beside the predictions.** D1's old connection is closed from the new socket (the client rebinds before it
+closes), so the server logs a migration for the dying connection: harmless, but D1 is not make-before-break, which
+*NM* §4's "mobile to Wi-Fi" row assumes for it.

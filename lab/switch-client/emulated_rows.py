@@ -4,7 +4,6 @@ docs/native/evidence/migration-arms-emulated.md §Results reads them.
 
   emulated_rows.py RUN_DIR...   each a directory holding a cell's run directories (or one run's files)
 """
-import math
 import re
 import struct
 import sys
@@ -12,7 +11,8 @@ from pathlib import Path
 from statistics import median
 
 RATE_BPS = 50e6
-INITIAL_WINDOW = 12_000
+INITIAL_WINDOW = 240_000  # the server's default controller, quinn's BBR: 200 datagrams of 1,200 bytes
+INITIAL_RTT_S = 0.333
 R_S = {"cell": 0.080, "wifi": 0.040}
 NEW = {"lost": ("10.2.0.2", "cell"), "appears": ("10.1.0.2", "wifi")}
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -91,6 +91,8 @@ def server_hello_psk(path):
         i += 1 + u[i]
         token, i = _varint(u, i)
         length, i = _varint(u, i + token)
+        if len(u) < i + length:
+            continue
         secret = _expand_label(hmac.new(salt, dcids[client], "sha256").digest(), b"server in", 32)
         key, iv, hp = (_expand_label(secret, b"quic " + k, n) for k, n in ((b"key", 16), (b"iv", 12), (b"hp", 16)))
         mask = Cipher(algorithms.AES(hp), modes.ECB()).encryptor().update(u[i + 4:i + 20])
@@ -159,10 +161,6 @@ def _epoch(minute):
     return calendar.timegm(time.strptime(minute, "%Y-%m-%dT%H:%M"))
 
 
-def slow_start_rounds(size):
-    return max(1, math.ceil(math.log2(size / INITIAL_WINDOW + 1)))
-
-
 def one(run, server_log):
     r = rows(run / "rows.tsv")
     st = steps(run / "switch.tsv")
@@ -219,7 +217,8 @@ def one(run, server_log):
         t_ask = t_sw
     t_last, size = last[frame]
     out.update(frame=frame, a_ms=_ms(t_ask, t_sw), wait_ms=_ms(t_last, max(t_ask, t_sw)))
-    lo, hi = predicted(arm, kind, net, size, ask, t_ask, max(t_ask, t_sw), action if arm != "C0" else first_new)
+    sent_new = None if first_new is None else first_new - R_S[net] / 2  # the router's capture is one way downstream
+    lo, hi = predicted(arm, kind, net, size, ask, t_ask, max(t_ask, t_sw), action if arm != "C0" else sent_new)
     out.update(pred_lo_ms=lo, pred_hi_ms=hi,
                inside=int(lo is not None and lo - 5 <= out["wait_ms"] <= hi + 5) if lo is not None else "")
     return out
@@ -231,10 +230,11 @@ def predicted(arm, kind, net, size, ask, t_ask, t_from, t_act):
         return None, None
     rr = R_S[net]
     xfer = size * 8 / RATE_BPS
-    x_lo, x_hi = (xfer if ask == "pace" else 0.0), slow_start_rounds(size) * rr + xfer
+    paced = size * INITIAL_RTT_S / INITIAL_WINDOW  # a frame inside the reset window, paced at window / initial RTT
+    x_lo, x_hi = (xfer if ask == "pace" else 0.0), xfer + paced
     if t_act is None or (kind == "appears" and arm == "E-err"):
         old = R_S["cell"] if kind == "appears" else rr
-        return round((old + xfer) * 1000), round((old + slow_start_rounds(size) * old + xfer) * 1000)
+        return round((old + xfer) * 1000), round((old + xfer + paced) * 1000)
     cost = (2 * rr, 2 * rr) if arm == "D1" else (2 * rr, 3 * rr)
     late = max(0.0, t_ask - t_act)
     before = max(0.0, t_act - t_from)

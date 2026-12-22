@@ -42,6 +42,19 @@ def ip(ns, script):
     subprocess.run(["ip", "-n", ns, "-force", "-batch", "-"], input=script, capture_output=True, text=True)
 
 
+def mac(ns, dev):
+    return sh("ip", "-n", ns, "-br", "link", "show", "dev", dev).split()[2]
+
+
+def neighbours():
+    """Each link's neighbour fixed, so no first send after a switch waits a round trip for ARP (a cellular link has
+    none) and the switch costs what the protocol scripts and nothing else."""
+    ip("sw-cli", f"""neigh replace {WIFI_GW} lladdr {mac("sw-rt", "r-wifi")} dev wifi nud permanent
+neigh replace {CELL_GW} lladdr {mac("sw-rt", "r-cell")} dev cell nud permanent""")
+    ip("sw-rt", f"""neigh replace {WIFI} lladdr {mac("sw-cli", "wifi")} dev r-wifi nud permanent
+neigh replace {CELL} lladdr {mac("sw-cli", "cell")} dev r-cell nud permanent""")
+
+
 def topology(loss, netem):
     for ns in ("sw-cli", "sw-rt", "sw-srv"):
         subprocess.run(["ip", "netns", "del", ns], capture_output=True)
@@ -88,6 +101,7 @@ route flush table {CELL_TABLE}
 route del default
 addr replace {CELL}/24 dev cell
 route add default via {CELL_GW} dev cell table {CELL_TABLE}""")
+    neighbours()
     if cell.startswith("lost"):
         ip("sw-cli", f"""addr add {WIFI}/24 dev wifi
 route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
@@ -111,7 +125,8 @@ def switch(cell, log):
     else:
         step("wifi_appears", f"""addr add {WIFI}/24 dev wifi
 route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
-route replace default via {WIFI_GW} dev wifi""")
+route replace default via {WIFI_GW} dev wifi
+neigh replace {WIFI_GW} lladdr {mac("sw-rt", "r-wifi")} dev wifi nud permanent""")
         time.sleep(OLD_PATH_KEPT_S)
         step("cell_default_removed", f"route flush table {CELL_TABLE}")
     log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tswitched\n")
