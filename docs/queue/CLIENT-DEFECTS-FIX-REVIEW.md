@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:30 UTC
-heartbeat: 2026-12-22 03:30 UTC
+heartbeat: 2026-12-22 03:32 UTC
 by: tz9q7w7E
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decides: whether `claude/client-defects-fix` (PR 621) closes C2 and C3 in the re
 
 ## Resume
 
+2026-12-22 03:32 UTC: 03:45 UTC: suites green on 29f66f1fc; both tests fail on reverted fixes; mutants redone (C3 repaint-on-k survives: test repaints itself); fix row's suspicion reproduced (late level picture after a failed whole is painted) -> B1. Next: gate --quick --brief, findings.md, fix rows.
 2026-12-22 03:30 UTC: claimed. Next: the brief.
 
 ## Result
