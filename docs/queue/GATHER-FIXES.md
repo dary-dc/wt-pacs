@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:11 UTC
-heartbeat: 2026-12-22 22:26 UTC
+heartbeat: 2026-12-22 22:28 UTC
 by: LEAW3y64
-outputs: claude/release-gather-fixes d08360691
+outputs: claude/release-gather-fixes 7d564d6a4
 
 ## Resume
 
+2026-12-22 22:28 UTC: All merges and file sets in at 7d564d6a4 (637 added: its fix review done 22:5x). 648 left out (a plan whose run needs server levers). Running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/GATHER-FIXES/gate.log; then line docs, draft PR, CI's gate on the push.
 2026-12-22 22:26 UTC: Studies merged to d08360691: 615 631 651 655 waste-disk 656 661 626 628 (lab conflicts composed, tests pass, named in each merge). Next: 625 653 630; files of 603 633 648 657; line docs; gate --brief; draft PR.
 2026-12-22 22:23 UTC: Product merges done to e41dee26a: + 640 642 666 670 638 641 665 635 668 647 (no web-base-check.yml). Code conflicts composed: serveKept (642 guard + 652 owed), fail() (636 wakeIfQuiet + 668 watch). Next: the studies (615 631 651 655 waste-disk 656 661 626 628 625 653 630; files from 603 633 648 657), line docs, gate --brief, draft PR.
 2026-12-22 22:18 UTC: List pushed (ledger 059925fc3). Merged on claude/release-gather-fixes to fcb29dc54: 644 622 650 629 waste-decode 652 645 643 639 636 659 649 634 662 660 (conflicts named in each merge's message). Next: 640, 642/666/670, 638, 641, 647 (drop web-base-check.yml), 665, 635, 668; then the studies; then line docs, gate, draft PR into claude/release-v0.
