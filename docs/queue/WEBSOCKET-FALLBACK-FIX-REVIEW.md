@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:33 UTC
-heartbeat: 2026-12-22 21:33 UTC
+heartbeat: 2026-12-22 21:37 UTC
 by: fdnw47aU
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Outputs: `docs/queue/WEBSOCKET-FALLBACK-FIX-REVIEW/findings.md` and rows, on the
 
 ## Resume
 
+2026-12-22 21:37 UTC: 21:50 tests pass at 52cdc7db3, 5 fail at 3c3a66c82; 11 mutants caught (mutants-52cdc7db3.txt); next: fallback-check.mjs and review's blip-check.mjs on the viewer (worktree /tmp/claude-0/b), then docs diff, findings
 2026-12-22 21:33 UTC: claimed. Next: the brief.
 
 ## Result
