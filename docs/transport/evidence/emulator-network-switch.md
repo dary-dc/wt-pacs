@@ -50,8 +50,10 @@ port, so a session that moved inside the guest would still show the server a new
 visible; what the NAT hides is *which* network a packet came over (both arrive from the runner's loopback) and any
 address change that keeps the guest's socket.
 
-**Fixtures and limits.** GitHub's `ubuntu-24.04` runner with KVM; the emulator image, `system-images;android-34;google_apis;x86_64`, its bundled Chrome (no store, so its version is the
-image's); the the
+**Fixtures and limits.** GitHub's `ubuntu-24.04` runner with KVM; the emulator image
+`system-images;android-36;google_apis;x86_64` and its bundled Chrome (no store, so its version is the image's);
+*corrected 2026-12-22 before any counted run* (§Setup runs): *was* "`android-34`", whose Chrome 113 cannot open a
+session with this server; the
 server built `--features telemetry` from this commit, path rows every 200 ms; a synthetic series of 60 frames of
 100 KB, asked one every 500 ms. One runner, one image, one browser build: a pass speaks for this image, not for every
 emulator. No time from it is a phone's. A run that fails before round 0 is a setup failure: fixed and run again, it
@@ -68,11 +70,13 @@ Each failed before round 0; every one is in the workflow's run list on this bran
 | 4 | `handover.py` evaluated a new tab before its page loaded (Chrome 113) | `ready()`: not ready yet, tested and mutated |
 | 5, 6 | the page dialled `127.0.0.1`: `dev-server.py` writes its own transport file unless given one | `--transport` |
 | 7, 9 | `net::ERR_METHOD_NOT_SUPPORTED`: the server refused the page's origin (`http://localhost:8792` is not the host it dials) | `--allow-origin` |
-| 8 | `android-37.2`: no Wi-Fi or connectivity service after boot | back to `android-34`; boot waits for both services |
+| 8 | `android-37.2`, the newest image listed: no Wi-Fi or connectivity service after boot | boot waits for both services |
+| 10 | cancelled when run 9's server log named the cause | — |
+| 11 | `android-34`, origin admitted: Chrome 113 closes the connection's control stream at once (the server logs `ClosedCriticalStreamError`), and the page reads `ERR_METHOD_NOT_SUPPORTED` again | `android-36`, Chrome 133 |
 
-*Corrected 2026-12-22, before any counted run.* Runs 7 to 9 tried newer images (`android-36`, Chrome 133;
-`android-37.2`) on the reading that Chrome 113 could not open a session with this server. **Wrong**: the server's log
-showed the origin refused in both Chromes; the image is back to the pre-registered `android-34`.
+*Corrected 2026-12-22, before any counted run.* After run 9 this page read the failure as the origin alone and put the
+image back to `android-34`. Run 11 showed both: Chrome 113 also fails the HTTP/3 handshake with this server (*measured*,
+one run; which setting it rejects is not read), so the image is `android-36`.
 
 ## Results
 
