@@ -174,6 +174,15 @@ test("the sent-bytes ratio and its split, for a quinn arm", () => {
   assert.equal(s.relayCrossed, 9_000);
 });
 
+/** sent-bytes.md §2: the link's offered bytes count its random losses as well as its overflow, so a lossy form's quinn visit still passes the count check. */
+test("the relay's offered bytes include its random losses", () => {
+  const row = quinnRow();
+  row.relay.bytes["server->client"] = { sent: 9_000, lost: 1_560, overflowed: 10_000, codel: 0 };
+  row.sent = sentBytes(row, ranges);
+  assert.equal(row.sent.relayOffered, 20_560);
+  assert.ok(countsAgree(row));
+});
+
 /** Unshown is what the server wrote past the owed frames when its report says, else the delivered frames that were not owed. */
 test("unshown from the server's report, else from the frames delivered", () => {
   const delivered = quinnRow({ lastByte: { ...stamps((i) => i), 16: 5, 17: 6 } });
