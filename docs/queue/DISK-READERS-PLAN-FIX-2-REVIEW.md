@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:56 UTC
-heartbeat: 2026-12-22 21:56 UTC
+heartbeat: 2026-12-22 21:58 UTC
 by: QFpZd8X3
-outputs: (none yet)
+outputs: claude/disk-readers, 461b927e0 ready (line doc ac7319f44), PR 648; findings on ledger
 
 ## Plan
 
@@ -19,3 +19,13 @@ Ends "ready to merge: claude/disk-readers, <commit>" or fix rows.
 2026-12-22 21:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 648 `claude/disk-readers` at `461b927e0` closes M6, m4, m5 as stated; nothing else changed. Ready to merge:
+`claude/disk-readers`, `461b927e0` (line-doc note `ac7319f44` on top; not merged, by this file's rule). Nothing timed.
+M6 (a): the page says 16-frame fills open with 1-2 misses (6.3-12.5 %, derived, checked in `FillReader::read`) so cannot
+test the 1.1 %; prediction 4 gone; `summary.py` prints the fill share with no verdict (old printed REFUTED on `b1`).
+m4: synthetic rows and outputs byte-identical here; A2's gate reverted kills `b1warm`, `min` resolution kills `aawide`.
+m5: `--plan` forced has no fill's N; past RAM "a fill's 16".
+Gate `--quick` stops at prerequisites (no WASM client); runnable steps by hand all pass, codecs line doc 12 283 bytes.
+Fixtures: one cloud container, synthetic rows, the plan printout. Findings: `docs/queue/DISK-READERS-PLAN-FIX-2-REVIEW/findings.md`.
+For the owner: the disk-readers plan is ready for its three hosts' runs, which the coordinator schedules.
