@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 16:31 UTC
+heartbeat: 2026-12-22 16:35 UTC
 by: EskavAsX
-outputs: (none yet)
+outputs: claude/av1-unused-out 8860d980f
 
 ## Plan
 
@@ -20,6 +20,7 @@ Decided by the brief: COMPLEXITY-SUMMARY item 4's two pieces go now, nothing els
 
 ## Resume
 
+2026-12-22 16:35 UTC: 16:58 UTC: decode JS + node tests done at 8860d980f on claude/av1-unused-out (3 mutants caught). Next: dispatch-rig scalable checks to one refusal, drop l2g8x20/notop fixtures, C av1_next/av1_layer (needs rebuild), docs, gate, PR.
 2026-12-22 16:31 UTC: claimed. Next: the brief.
 
 ## Result
