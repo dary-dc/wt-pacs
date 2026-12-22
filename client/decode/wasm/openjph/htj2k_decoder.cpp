@@ -18,10 +18,11 @@ struct Range {
   int32_t min = 0, max = 0;
 };
 
-// Read by htj2k.js as six uint32 at the returned address: keep the order and the width.
+// Read by htj2k.js as six uint32 at the returned address: keep the order.
 struct FrameInfo {
   uint32_t width = 0, height = 0, bitsPerSample = 0, componentCount = 0, isSigned = 0, isUsingColorTransform = 0;
 };
+static_assert(sizeof(FrameInfo) == 24, "htj2k.js reads six uint32");
 
 // Clamp, narrow and interleave one pulled line into the frame, widening `range` by it when
 // `Ranged`. A single-component frame is contiguous and is the case -msimd128 can take;
