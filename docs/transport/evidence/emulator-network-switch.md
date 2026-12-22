@@ -271,7 +271,7 @@ colour codes stripped; the rest as the run wrote it).
 | check 3, mobile to Wi-Fi | **10 of 10 `died`**, one re-dial each, 34.2 to 35.3 s after the command: **pass** |
 | the cellular network | `101` inside round 0 and then gone; from round 1 none before Wi-Fi off and a new id each round (`106` to `122`, even ids), brought up on demand as predicted (`rounds.jsonl`) |
 | the order at the return | default back on `WIFI` 5.5 to 6.9 s after the command (first reading); the cellular id last seen 32.7 to 34.5 s, first absent 34.7 to 36.5 s; the re-dial falls between those two readings in all 10 rounds |
-| the server | 30 sessions, three a round, all from the runner's loopback |
+| the server | 30 sessions, three a round, all from the runner's loopback (`path.jsonl`); 20 ended "`connection lost: timed out`" (`server.log`), the two deaths a round |
 
 *Derived.* The re-dial at the return comes about 28 to 30 s after Wi-Fi became the default, inside the 2 s gap in which
 the cellular network went away, in every round: the cellular network's teardown at the end of its linger is what ends
