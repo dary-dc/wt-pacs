@@ -2,7 +2,7 @@
 
 *Opened 2026-12-22. Theory (T), derived (D) and measured (M) are labelled.*
 
-[`keep-ahead-depth.md`](keep-ahead-depth.md) §6 and §7.1 on `claude/keep-ahead-depth` (**M**): on the product's
+`claude/keep-ahead-depth:docs/client/evidence/keep-ahead-depth.md` §6 and §7.1 at `155ce6e33` (**M**): on the product's
 viewer, `dbts_b1-q8-g8` at 20 Mbit/s and 40 ms, a jump to frame 49 made 0.5 s after the decode part is held shows near
 0.6 s or near 1.1 to 1.9 s, in every preset, today's default (*nearby*) 5 of 16 times; the slow jumps follow slower fills.
 
