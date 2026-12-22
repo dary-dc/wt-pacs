@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 18:11 UTC
-heartbeat: 2026-12-22 18:12 UTC
+heartbeat: 2026-12-22 18:15 UTC
 by: SFiyiabf
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/minor-defects-fix, <commit>" or appends -FIX and -F
 
 ## Resume
 
+2026-12-22 18:15 UTC: five tests fail at 741f1abf8, pass at f9d6e6557; 8 mutants redone (2 survive: S2 guard, S3 ring guard); next: full server tests + gate on the merged tree, then findings
 2026-12-22 18:12 UTC: diff read against DEFECT-HUNT page and review M1; next: tests at 741f1abf8 and f9d6e6557, then mutants
 2026-12-22 18:12 UTC: diff read against DEFECT-HUNT page and review M1; next: tests at 741f1abf8 and f9d6e6557 (cargo test -p server read_path loss_bound; node client tests), then mutants
 2026-12-22 18:11 UTC: claimed. Next: the brief.
