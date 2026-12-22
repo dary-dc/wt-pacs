@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 14:31 UTC
-heartbeat: 2026-12-22 14:36 UTC
+heartbeat: 2026-12-22 14:43 UTC
 by: 4ZQrZsWy
-outputs: claude/native-switch-harness 4d12ed89b, PR 615
+outputs: claude/native-switch-harness f5433b1d7, PR 615
 
 ## Plan
 Decides: nothing new; ports a known fix. On `claude/native-switch-harness`, `--mode reconnect` closes the old connection before it dials (run.rs:267), so a switch whose old address stays (Wi-Fi appears beside mobile) breaks before it makes.
@@ -14,6 +14,7 @@ Decides: nothing new; ports a known fix. On `claude/native-switch-harness`, `--m
 
 ## Resume
 
+2026-12-22 14:43 UTC: f5433b1d7: fix + close row + CI workflow pushed; cargo test -p switch-client 24 passed, new test 8/8. Next: read CI run of switch-client-android (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/native-switch-harness), mutants M1 close-before-dial restored, M2 old closed at once, M3 kept frames asked again; PR 615 body, line doc, done
 2026-12-22 14:36 UTC: 4d12ed89b: the test, ported from 3cf8ed38b, fails on 33756f7cc's code (frame 6 owed at the dial not whole before conn=0 closed). Next: port the make-before-break fix into run.rs (adapted to Path/NetId), cargo test -p switch-client (from lab/), mutants, then the CI workflow .github/workflows/switch-client-android.yml (written, uncommitted)
 2026-12-22 14:31 UTC: claimed. Next: the brief.
 
