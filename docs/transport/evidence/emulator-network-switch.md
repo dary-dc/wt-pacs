@@ -32,7 +32,9 @@ behaves as the phone did where both can be seen.
 2. `svc wifi disable`, then the default network named by `dumpsys connectivity` polled up to 30 s: it must become the
    `CELLULAR` one; `svc wifi enable`, polled the same way: back to `WIFI`. Three times, before the page runs.
 3. [`handover.py`](../../../lab/session-survival/handover.py) unchanged, as on the phone (§5 of
-   [`connection-migration.md`](connection-migration.md)): the page `built`, a paced fill, Wi-Fi off 8 s after the dial
+   [`connection-migration.md`](connection-migration.md)), but its pace: here 60 asks 500 ms apart, a 30 s fill, where the
+   phone's protocol paces the fill over 60 s (`--pace <60000 / frames>`) (*corrected 2026-12-22*, after the counted run:
+   this read "unchanged" without the pace); the page `built`, a paced fill, Wi-Fi off 8 s after the dial
    and on at 20 s (the tool switches by `cmd wifi set-wifi-enabled`, the phone run's command, which drives the same
    Wi-Fi switch as `svc wifi`); **10 rounds**, so 10 switches each way. Pass: every switch's outcome `died` with
    exactly one re-dial, no round `void`. A `moved`, a `kept`, two re-dials or a void round fails it; misses are
@@ -94,17 +96,79 @@ Run 12 of the workflow, at `fbf355003`; Android 16 image (`android-36`), Chrome 
 all 13 switches and was still up after the last round (`default-switch.jsonl`; after the last round, the closing `dumpsys` still listed
 it beside Wi-Fi): Android never tears it down when Wi-Fi comes back. So the session re-dialled over mobile data keeps working
 on its own network, and nothing ends it while the page reads. On the phone something ended that session at the return:
-mobile data torn down, or Chrome closing it, is **not read here**.
+mobile data torn down, or Chrome closing it, is **not read here**. Three differences from the phone's run could each give
+this `kept` (§Limits): the browser (133 against 158), the window (the re-dialled session watched about 10.7 s after the
+return, the phone's about 39 s; the phone's re-dial came 6.5 s after its command and this emulator's default took 6.0 to
+7.2 s to come back in check 2, so the window probably covers the phone's mechanism, by about 3.5 s, but when the default
+came back inside a round is not recorded), and `mobile_data_always_on`, unread.
+
+`networks.json`'s `distinct_ipv4: 2` rests on the tool, which reads the addresses before masking (and is tested):
+both mask to `10.0.2.x`, so no kept row recomputes it. The closing and opening `dumpsys connectivity`, masked, are kept
+beside the rows (`connectivity-before.txt`, `connectivity-after.txt`, from the run's artifact; *added 2026-12-22*).
+`server.log` is the server's output with its terminal colour codes stripped; every other file is as the run wrote it.
 
 **What the NAT hid** (*measured*). The server saw every session from the runner's loopback, each from its own port:
 22 sessions, one remote each. It cannot tell which network a session came over, nor a guest-side change that keeps its
 socket; a move would still have shown as a new port, and there was none.
 
-**Limits.** One runner, one image, one Chrome; the times in the rows are the runner's and are not quoted. The page's
+**Limits.** One runner, one image, one Chrome; the times in the rows are the runner's and are not quoted. Three
+differences from the phone's run, each able to give the return's `kept` on its own, were neither named nor ruled out
+before the verdict (*added 2026-12-22*, after the review): **the browser**, Chrome 133 here against the phone's Chrome 158
+(`network-change.md` §Fixtures), 25 majors apart in the code that reacts to a default-network change; **the round's
+length**, 30 s fills against the phone protocol's 60 s, so the session re-dialled over mobile data was watched about
+10.7 s after Wi-Fi's return (its path rows end 10.6 to 10.8 s after the return's command) where the phone's was watched
+about 39 s; **mobile data always on**, Android's `mobile_data_always_on`, unread on the emulator and on the phone, which
+alone would keep the cellular network up. §Re-check runs the first two at the phone's and reads the third. The page's
 one diagnosis load, before the rounds, stayed open in its tab: its re-dial falls in round 0 (3 sessions there, 2
 in every other round); it adds no move and changes no outcome.
 
-**Verdict, with its scope.** The pilot **fails at check 3**: Chrome 133 in this emulator dies at Wi-Fi lost as the
+**Verdict, with its scope** (*under re-check, 2026-12-22*: §Re-check decides whether this stands). The pilot **fails at check 3**: Chrome 133 in this emulator dies at Wi-Fi lost as the
 phone does, but rides mobile data through Wi-Fi's return, which the phone did not. So the event-order study does not run
 on the emulator ("not run, the pilot failed"); the in-app study needs checks 1 and 4 only, which pass, and may run on
 this image and this Chrome.
+
+## Re-check, 2026-12-22 (pre-registered, pushed before the run)
+
+*Why.* The verdict above closed the emulator without re-checking it for losing to its build (§Limits: three differences
+from the phone's run, each able to give the return's `kept`). One run re-checks it; check 3 is read as before; misses are
+reported, not rerun. *Rules out:* any claim on time.
+
+**What changes, and nothing else.**
+
+* **The pace: the phone's.** `--fill 60 --pace 1000` (`60000 / frames`, 60 frames): 60 s fills, Wi-Fi off at 8 s and on
+  at 20 s as before, so the session re-dialled over mobile data is watched about 40 s after the return, as the phone's
+  was about 39 s.
+* **The browser: the newest Chromium that installs on an x86_64 image, from a sourced build.** Chromium's snapshot
+  builder `AndroidDesktop_x64`, revision `1779747` (its `REVISIONS`: `got_revision` `c3980b7950b4`), file
+  `chrome-android-desktop/apks/ChromePublic.apk` (package `org.chromium.chrome`) from
+  <https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747/chrome-android-desktop.zip>;
+  that builder's `LAST_CHANGE` read `1779747` at 02:10 UTC, and the bucket has no `Android_x64` builder (its
+  `LAST_CHANGE` is `NoSuchKey`). Chromium, not Google Chrome: the same network stack is *theory*, not checked. Its
+  version is read from the install (`dumpsys package`, DevTools' `/json/version`) with the zip's SHA-256. Chrome 133
+  stays installed and is not started. If the APK does not install or its page cannot open a session, the run is a
+  setup run, and the next one keeps Chrome 133, said so here.
+* **`mobile_data_always_on`: read, not changed.** Android's connectivity service asks for a cellular network always
+  when the setting is on or unset (*source code*, `packages/modules/Connectivity` main at `2519a787`,
+  `service/src/com/android/server/ConnectivityService.java`): "`handleAlwaysOnNetworkRequest(mDefaultMobileDataRequest,
+  ConnectivitySettingsManager.MOBILE_DATA_ALWAYS_ON, true /* defaultValue */);`". So stock Android keeps mobile data up
+  beside Wi-Fi by default; the phone's value is unread and its vendor's default is not read. Turning it off here would
+  make the emulator differ from Android's default, which the phone more likely runs, so it stays as found.
+* **Read through the run.** `emulator_networks.py watch` every 2 s, from before round 0 to the last round's end
+  (`watch.jsonl`): the default network, the cellular and the Wi-Fi network's ids, and `settings get global
+  mobile_data_always_on` (`null` is unset, on by the source above). `emulator_networks.py rounds` (`rounds.jsonl`):
+  per round, the reading before its start, the first after its end, and every cellular id seen inside it.
+* **m3.** The job fails when `handover.jsonl` is empty, so a run that reaches no round is red in the run list.
+
+**Predictions** (*theory*, not sourced past the quote above). Android keeps the cellular network up through the return
+(setting unset or on), and Chromium's WebTransport client creates its socket once and names no network change (§2 of
+[`connection-migration.md`](connection-migration.md)); so the return is expected `kept` again, the cellular id unchanged.
+A `died` at the return refutes it.
+
+| outcome | what it leads to |
+| --- | --- |
+| 10 of 10 each way `died`, one re-dial each | check 3 passes on this Chromium at the phone's pace: the event-order study runs on the emulator, with this build |
+| the return `kept` (any round), the cellular id unchanged inside it | the fail stands, now for two browsers (133 and this Chromium) and both paces: the event-order study is not run on the emulator |
+| the return `died` only after the cellular id changed or vanished | check 3 fails on the emulator's network, not the browser: said so, the study not run |
+| any other mix, or a void round | check 3 fails; each round reported as it fell |
+
+Rows: `emulator-network-switch/2026-12-22-recheck/`.
