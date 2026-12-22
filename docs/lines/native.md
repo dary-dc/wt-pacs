@@ -25,7 +25,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Where the page's boundary with a native part sits** (2026-12-22, survey, nothing run): six options by boundary;
   the wire (a), one Rust source (d) and, on Android only, shared memory (b) worth a trial, each named on an emulator;
   a shipped engine and a helper app ruled out on iOS by sourced constraints
-  ([`../native/evidence/native-parts.md`](../native/evidence/native-parts.md), `claude/native-parts-survey`).
+  ([`../native/evidence/native-parts.md`](../native/evidence/native-parts.md), `claude/native-parts-survey`, draft PR 630);
+  corrected 12-22 after its blind review (iOS's binary route by the app's scheme restored), its fix review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
   owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page

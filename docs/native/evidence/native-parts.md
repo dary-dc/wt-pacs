@@ -9,7 +9,7 @@ working while the transport, or any other module, is native, **without a bridge*
 native code written and kept by hand for each platform. Organised by where the boundary sits, not by framework, as the
 brief asks. Eliminated only on a sourced hard constraint (`CLAUDE.md` §Measurement).*
 
-**Labels.** **source**: quoted verbatim from a page fetched 2026-12-22 (§Sources, N1–N38); **derived**: a step written
+**Labels.** **source**: quoted verbatim from a page fetched 2026-12-22 (§Sources, N1–N43 and N26b); **derived**: a step written
 out from sources or from this repository's code at `55da266aa`; **theory**: follows, not checked; **not found**: looked
 for in the source named and absent; **measured**: a row of another study, cited at its place.
 
@@ -21,8 +21,8 @@ for in the source named and absent; **measured**: a row of another study, cited 
   TypeScript over a WebSocket, Rust compiled to WASM, chosen by the transport file's `client`); and the downloader
   worker's `want`/`ack`/`frame` messages ([`../../client/design.md`](../../client/design.md) §What it is). A native part
   that speaks one of these needs nothing new in the page. **At the wire, nothing new at all**: option (a).
-* **Eliminated on a sourced constraint:** an engine of our own on iOS (c), outside the EU and Japan and, inside them,
-  for an app whose primary focus is not browsing (N19–N21); the browser with a helper app on iOS (e), since a
+* **Eliminated on a sourced constraint:** an engine of our own on iOS (c), outside the EU and Japan and, inside the EU,
+  for an app whose primary focus is not browsing (N19–N21; Japan's condition not read); the browser with a helper app on iOS (e), since a
   backgrounded app is suspended (N26); `addJavascriptInterface` as a frame's link, since an `ArrayBuffer` arrives as
   `null` and arrays cannot be returned (N1).
 * **Worth a trial, in order:** **(a)** the page unchanged in an app shell over the loopback WebSocket, a cache of coded
@@ -76,6 +76,9 @@ JavaScript, where the JavaScript is not in a browser.
 * Web messages with `ArrayBuffer` (`WEB_MESSAGE_ARRAY_BUFFER`, "Added in 1.8.0", N3): "Even with byte arrays, the system
   copies data across the inter-process communication (IPC) boundary"; "The listener callback runs on the application's
   main (UI) thread" (N4). Copies and times: *LL* §2.1, §3.
+* **The app's scheme** (`shouldInterceptRequest`, `WebViewAssetLoader`): the page `fetch`es a URL the app answers with a
+  stream of bytes; binary, **4–5 copies** and **0.30–2.8 ms** a 262 144-byte frame, 4 KiB a JNI call, a frame's tail held
+  until the next 64 KiB or the response's end, a new carrier reading a streamed body (*LL* §2.1, §3, theory).
 * **Shared memory** (`androidx.webkit` 1.19.0-alpha04, `WEB_MESSAGE_SHARED_ARRAY_BUFFER`): "writes performed on one side
   are visible on the other side without copying the data or posting another message"; "Web content that is not
   cross-origin isolated cannot use a `SharedArrayBuffer`"; the native side gets "a direct `ByteBuffer` that gives access
@@ -84,8 +87,13 @@ JavaScript, where the JavaScript is not in a browser.
 
 iOS: page to native, "Allowed types are NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (N6, also the
 reply, N7); native to page, "Supported value types are NSNumber, NSString, NSDate, NSArray, NSDictionary, or NSNull"
-(N8). No binary type, so base64 (*LL* §2.2); an API sharing memory with the page: **not found** (WKWebView's reference
-searched for "buffer" and "shared memory").
+(N8). No binary type, so base64 on these messages (*LL* §2.2). Binary goes by **the app's scheme**
+(`WKURLSchemeHandler`): the page `fetch`es a URL the app answers with `Data`; **3–4 copies** and **0.17–1.8 ms** a
+262 144-byte frame, each delivery on the app's main thread with the caller waiting (`callOnMainRunLoopAndWait`), so a
+busy main thread adds its longest task, about a display frame (*LL* §2.2, §3, theory); ranked second on both platforms,
+after the loopback WebSocket (*LL* §3's verdict). An API sharing memory with the page: **not found** (WKWebView's
+reference searched for "buffer" and "shared memory"). (*Corrected 2026-12-22, after this page's review:* this
+paragraph said only "No binary type, so base64", which dropped the scheme.)
 
 **In a JavaScript engine with native modules** (the page's JavaScript runs in the app's engine, not a WebView):
 
@@ -102,8 +110,9 @@ searched for "buffer" and "shared memory").
 | --- | --- | --- |
 | built and kept by | us: a `TransportSession` or downloader carrier in the page, a native writer and its ring protocol | us: the client's modules ported off the browser's APIs; the engine by Meta, Expo or the NativeScript project |
 | copies a frame | one, the native write (source N5, derived) | zero, a native buffer wrapped (N10, N12) |
-| Android / iOS | Android only; iOS: no binary, base64 (N6–N8) | both |
+| Android / iOS | Android only; iOS: no shared memory; binary by the app's scheme, 3–4 copies; messages base64 (*LL* §2.2) | both |
 | what may move later | anything at the downloader's boundary, decoders included (§0) | anything, each module separately |
+| size | the WebView is the system's; the carrier's and the native writer's: **not found** | the engines': **not found** |
 | store rules | as (a) | as (a); the code bundled (N29) |
 | lost | on iOS, the copy-free path; the feature is alpha | **the page** (theory): the client uses `Worker`, WebGL2, OPFS, WebCodecs and WebTransport, browser APIs that a JavaScript engine without a browser does not provide (not read in these engines' docs); the paint, the cache and the workers would be rewritten |
 | to the browser | the same page, the carrier not chosen | a second client to keep beside the browser's |
@@ -129,7 +138,8 @@ So the engines are not eliminated, but they do not keep the page: they belong wi
   for an entitlement to use an alternative web browser engine in your app" (N19). The entitlements are "available to EU
   users on devices running a minimum of iOS 17.4 or iPadOS 18" (N20); the embedded one requires "The primary focus of
   your app while providing in-app browsing must be to provide web browsing functionality" (N21). **Eliminated on iOS**
-  (source): a viewer's focus is not browsing, and outside the EU and Japan there is no entitlement.
+  (source): a viewer's focus is not browsing, and outside the EU and Japan there is no entitlement. N21's focus
+  condition is the EU page's; Japan's condition was not read.
 
 | | |
 | --- | --- |
@@ -157,7 +167,8 @@ Rust"; "the core must request it from the shell as an `Effect`" (N34).
 | | |
 | --- | --- |
 | built and kept by | us: one crate where there are two sessions; the generators by their projects |
-| copies a frame | in the browser, a slice "is copied into a JavaScript TypedArray from the Wasm linear memory when returning a boxed slice" (N36), unless the page reads a view, which "does not copy" but is "only valid so long as the backing buffer isn't resized" (N37); natively, UniFFI's `&[u8]` "no copy is made", foreign to Rust only (N38) |
+| copies a frame | in the browser, "The contents of the slice are copied into a JavaScript TypedArray from the Wasm linear memory when returning a boxed slice to JavaScript" (N36), unless the page reads a view, which "does not copy" but is "only valid so long as the backing buffer isn't resized" (N37); natively, UniFFI's `&[u8]` "no copy is made", foreign to Rust only (N38) |
+| size | the WASM module's and the native library's: **not found** |
 | what it is not | a boundary: in an app, the native build still reaches the page through (a) or (b), or replaces it (f) (theory) |
 | what may move later | each module ported to the crate serves both targets |
 | Android / iOS / store | both; native code in the bundle (N29) |
@@ -186,6 +197,7 @@ The page in the reader's browser dials a helper app on `127.0.0.1`, which holds 
 | --- | --- |
 | built and kept by | us: a helper app, its certificate, the page's choice between it and its own WebTransport |
 | copies, CPU | as (a)'s loopback link, plus the browser's (theory) |
+| size | the helper app's: **not found** |
 | lost | iOS; the reader installs two things; Chrome may prompt |
 | to the browser | the page is the browser's; it falls back to its own WebTransport when no helper answers |
 
@@ -200,7 +212,7 @@ weighed again.
 | | the page kept | bridge written by hand | copies a frame (the link) | Android | iOS | what moves later at no new boundary | eliminated by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | (a) link on the device | whole | none: the wire | 4–6 / 4–5 (*LL*) | yes | yes | transport, cache of coded frames | — |
-| (b) WebView messages | whole, plus a carrier | a native poster a platform | Android 1 shared, more copied; iOS base64 | yes | base64 only | Android shared: decoders too | `addJavascriptInterface` as a link (N1) |
+| (b) WebView messages | whole, plus a carrier | a native poster a platform | Android 1 shared, more copied; iOS 3–4 by the app's scheme (*LL*) | yes | yes, by the app's scheme; no shared memory | Android shared: decoders too | `addJavascriptInterface` as a link (N1) |
 | (b) engine with native modules | no | generated or by type | 0 (N10, N12) | yes | yes | anything | — |
 | (c) engine shipped | whole | none; an engine patch | the browser's | yes | **no** (N19–N21) | nothing | iOS |
 | (d) one Rust source | whole | generated (N28, N33) | WASM: a copy unless a view (N36, N37) | yes | yes | each ported module | — (with (a), (b) or (f)) |
@@ -302,8 +314,8 @@ code on both sides, by hand, for each phone platform.
   over a WebSocket, and holds the real QUIC connection to our server. The page is told "your server is at this local
   address" and never knows. Later the app can keep frames it already has and answer from them; the page still never knows.
 * **(b) Calling native code from the page.** Android and iOS let a page send messages to the app. Android can also give
-  both sides one piece of memory, so a native decoder writes a picture and the page paints it without copying. iOS sends
-  only text, so pictures must be turned into text and back. Apps written in React Native and similar tools share memory
+  both sides one piece of memory, so a native decoder writes a picture and the page paints it without copying. iOS has no
+  shared memory, but the app can answer the page's requests with bytes, so pictures still cross, with a few copies. Apps written in React Native and similar tools share memory
   freely, but their JavaScript is not running in a browser, so our page's drawing, storage and workers would have to be
   rebuilt.
 * **(c) Shipping our own browser engine.** On Android the app could carry Firefox's or Chrome's engine and change how
