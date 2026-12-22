@@ -31,8 +31,8 @@ WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=
   target/release/series-server --port 4433 --bind 127.0.0.1 --series "$T/series.sbnd" \
   --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$OUT/server.log" 2>&1 &
 PIDS+=("$!")
-echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"}" > client/dev-transport.json
-python3 server/dev-server.py --port 8792 > /dev/null 2>&1 &
+echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"}" > "$T/transport.json"
+python3 server/dev-server.py --port 8792 --transport "$T/transport.json" > /dev/null 2>&1 &
 PIDS+=("$!")
 adb reverse tcp:8792 tcp:8792
 
