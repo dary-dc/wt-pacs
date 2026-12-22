@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 14:55 UTC
-heartbeat: 2026-12-22 15:01 UTC
+heartbeat: 2026-12-22 15:02 UTC
 by: b9fw9Koe
-outputs: (none yet)
+outputs: docs/queue/NATIVE-HARNESS-CLOSE-FIX-REVIEW/findings.md; ready to merge claude/native-switch-harness 8cf66ed85 (PR 615)
 
 ## Plan
 Decides: whether `claude/native-switch-harness` `8cf66ed85` (PR 615) closes NATIVE-HARNESS-CLOSE-FIX's brief: run.rs's close-before-dial fixed, a test that fails first, the client built in CI with its checksum. Blind: written by 4ZQrZsWy, reviewed by b9fw9Koe.
@@ -19,3 +19,11 @@ Decides: whether `claude/native-switch-harness` `8cf66ed85` (PR 615) closes NATI
 2026-12-22 14:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of `claude/native-switch-harness` `33756f7cc..8cf66ed85` (PR 615). No blocker. Ready to merge: `claude/native-switch-harness`, `8cf66ed85` (not merged here).
+* Scope: the fix is `claude/native-switch-emulated` `3cf8ed38b` line for line, adapted to `Path`, plus a `close` row; nothing outside the brief.
+* Test first: at `4d12ed89b` the new test fails 3/3 (run.rs:560). At `8cf66ed85`: `cargo test -p switch-client` 25 passed, the new test 10/10 (this container, x86_64 loopback, no phone, no emulator).
+* Mutants redone, all killed: close-before-dial, old closed at once, kept frames asked again, fill keeps nothing, close regardless of paid, make-before-break skipped; `still_assigned` constant true/false.
+* CI: the workflow keeps this file's rules (own branch, contents: read, pinned, no secret); runs 51086276713 and 51086969229 give the same sha256 `e96136e5…a9a5e1`, as claimed.
+* Minor m1 to m4 (an inherited double ask on a second change, the `close` row's meaning after a peer close, the 3-in-6 flake not reproduced, the libandroid claim not in the CI log): `docs/queue/NATIVE-HARNESS-CLOSE-FIX-REVIEW/findings.md`. Line doc not touched: a review pushes no output branch.
+For the owner: the fix works as described. When Wi-Fi appears beside mobile data, the phone test tool now opens the new connection first and lets the old one finish what it started. The test failed before the fix, passes after it, and catches six deliberate breakages. Nothing has run on a phone or emulator yet.
