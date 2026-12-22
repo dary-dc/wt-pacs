@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 14:31 UTC
-heartbeat: 2026-12-22 14:45 UTC
+heartbeat: 2026-12-22 14:52 UTC
 by: 4ZQrZsWy
-outputs: claude/native-switch-harness 6b7c7a89a, PR 615
+outputs: claude/native-switch-harness 8cf66ed85, draft PR 615
 
 ## Plan
 Decides: nothing new; ports a known fix. On `claude/native-switch-harness`, `--mode reconnect` closes the old connection before it dials (run.rs:267), so a switch whose old address stays (Wi-Fi appears beside mobile) breaks before it makes.
@@ -20,3 +20,12 @@ Decides: nothing new; ports a known fix. On `claude/native-switch-harness`, `--m
 2026-12-22 14:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done on `claude/native-switch-harness` `8cf66ed85`, draft PR 615 (into `claude/lab-tools`) body updated.
+* Fault: at `33756f7cc` `--mode reconnect` closed the old connection before it dialled (`run.rs:267`). Ported `claude/native-switch-emulated` `3cf8ed38b`'s fix: while the old address stays (`still_assigned`), the new connection dials from its own endpoint, the old keeps what it owes at the dial and closes once those frames are whole; the rest is asked on the new one. New rows `keep`, `close`.
+* Test first: `a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish`, committed alone at `4d12ed89b`, fails there (frame 6 owed at the dial, conn 0 closed 1 ms later). One change from the ported test: its close time also takes the client's own `close` row, because `closed` alone flaked 3 in 6 (the run can end before the old connection's close event is read).
+* Measured, this container (x86_64 loopback, no phone, no emulator): `cargo test -p switch-client` 25 passed; the new test passed 8 of 8 runs in a row.
+* Mutants, all killed: close-before-dial restored; old closed at once; kept frames asked again; fill keeps nothing; `still_assigned` always true or always false (its new host test). No test covers the OS trigger passing `still_assigned`, because loopback has no netlink.
+* CI: new `.github/workflows/switch-client-android.yml` (push to this branch only, contents: read, pinned actions). It used the runner's NDK 27.3.13750724, where the README's own build used r27c, and Rust 1.97.0. Runs 51086276713 (`6b7c7a89a`) and 51086969229 (`8cf66ed85`) gave the same sha256 `e96136e54dfcdffeef325c09e7991f0885ac90e060b3001fa232a6d6e7a9a5e1`; the binary needs `libandroid.so` and imports `android_setsocknetwork`.
+* Not run: an emulator or a phone. `scripts/gate.sh --quick --no-browser` stops at its prerequisite (no WASM build); log `docs/queue/NATIVE-HARNESS-CLOSE-FIX/gate.log`. NATIVE-HARNESS-CLOSE-FIX-REVIEW next.
+For the owner: when Wi-Fi appears beside mobile data, the phone test tool no longer drops its old connection before the new one is open. The old connection finishes the pictures it was already sending, then closes. This is the same fix the emulator run needed. The phone build is now made by GitHub with a fixed checksum, so you can check that the program on the phone is this one.
