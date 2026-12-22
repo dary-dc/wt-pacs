@@ -15,7 +15,7 @@ here: **how many reads at once** (one, or four, or one plus the kernel told of t
 
 | outcome, on every host that ran | leads to |
 | --- | --- |
-| pool·1 ties ring·4 on the reader's wait (p50 and p99) at every session count, and the pool's threads stay under its cap where the device is not already full | one reader for both uses: the fill's probe-then-pool; the ring, its deployment surface and the slots go; the planner names nothing to an asked frame, so it may hold one ask |
+| both factors tie on the reader's wait (p50 and p99) at every session count — reads at once (pool·4 against pool·1, ring·4 against ring·1) and ring or pool (ring·1 against pool·1, ring·4 against pool·4) — and the pool's threads stay under its cap where the device is not already full | one reader for both uses: the fill's probe-then-pool; the ring, its deployment surface and the slots go; the planner names nothing to an asked frame, so it may hold one ask |
 | more reads at once wins below saturation (pool·4 or ring·4 over pool·1 or ring·1), ring and pool tie | the slots stay, the ring goes: the pool with four slots |
 | pool·1 with the names advised ties pool·4 and beats pool·1 | the slots go, the kernel gets the depth: one reader that advises the planner's names, no ring |
 | the ring beats the pool (wait, CPU a frame or threads past the device's own limit) | the ring stays; its deployment surface with it |
@@ -47,12 +47,13 @@ So threads ≈ outstanding misses, capped at 512, and a thread idle 10 s exits. 
 A real reader is not closed-loop: the link paces it. At a link rate *L* and frame *f* a session asks *L/f* frames a
 second, so the pool holds *L/f × t* threads for a read time *t* (Little's law) **(D)**:
 
-| storage | read time *t* | frames a second the device gives, 164 kB | sessions at 103 Mbit/s it feeds | pool threads then |
+| storage | read time *t* | frames a second the device gives, 164 kB | sessions at 103 Mbit/s it feeds | pool threads then: reads in flight at that rate |
 | --- | --- | --- | --- | --- |
 | throttled network volume | 1.3 ms p50 in burst, 4.9 ms after **(M** §11 *A series past RAM*, 256 KiB**)** | ~310 at 51 MB/s **(D)** | ~4 **(D)** | ~1–2 **(D)** |
-| workstation NVMe | not measured at 164 kB; ~0.2–0.5 ms assumed **(D)** | ~5 100 at 840 MB/s **(M** §2, saturated at ~64 in flight**)** | ~65 **(D)** | ~2–3 **(D)** |
+| workstation NVMe | not measured at 164 kB | ~5 100 at 840 MB/s **(M** §2, saturated at ~64 in flight; §2 names no read size for it, the workstation's runs were 4 KiB to 250 kB, so it is not a 164 kB rate**)** | ~65 **(D)** | ~64 **(D)**: the rate was measured at ~64 in flight, so by Little's law the reads that give it are ~64 |
 
-**So the pool's 512 threads never bind before the device does, at frame-sized reads, on either class (D).** They bind
+**So the pool's 512 threads never bind before the device does, at frame-sized reads, on either class (D):** ~64 < 512
+on the workstation, ~1–2 on the volume. They bind
 only once the device is full and reads queue: then the queue sits in tokio's instead of the device's, the device's
 throughput is the same, and by Little's law so is the mean wait. What a full device costs the pool is threads: up to
 512 of them, each a kernel task and the stack it touches (not measured here; the run's RSS a session shows it), and two
@@ -137,9 +138,11 @@ and *fill*: **`AskReader`** beside `FillReader`, and **`ASK_SLOTS`** for `TILE_S
 | pool·4 (`A3`) | `pool` | `--ask-slots 4` | 4 | probe, then the pool |
 | ring·1 (`A4`) | `auto` | `--ask-slots 1` | 1 | probe, then the ring |
 | ring·4, today (`A5`), and its copy (`A5aa`) | `auto` | — | 4 | probe, then the ring |
+| pool·1's copy (`A1aa`) | `pool` | `--ask-slots 1` | 1 | probe, then the pool |
 
-The four that are not today pair into a 2 × 2 (reads at once × ring or pool), so each question is one factor of one
-pair; `A2` against `A1` and `A3` is the third question. The fill is today's on every arm.
+`A1`, `A3`, `A4` and `A5` pair into a 2 × 2 (reads at once × ring or pool), so each question is one factor of one
+pair; `A2` against `A1` and `A3` is the third question. The fill is today's on every arm. Each path has its A/A:
+`A1aa` ÷ `A1` for the pool, `A5aa` ÷ `A5` for the ring.
 
 **Cold.** Two regimes, never page-cache eviction (`CLAUDE.md` §Measurement): **forced misses**, `--force-misses`, which
 reads every probe as a miss and, unlike `--force-pool-reads`, leaves `RWF_NOWAIT` as probed so the ring arms take the
@@ -148,23 +151,36 @@ and **past RAM**, a series ≥ 1.25 × RAM whose every cell reads frames no earl
 bdi's `read_ahead_kb` apart and cells a 4 MiB gap apart. Forced misses measure the mechanism (CPU a frame, threads);
 only past RAM measures the device.
 
-**The cells.** `server_ab` (`lab/disk-access-bench`), on-demand at depth 8 (`ASKS_AHEAD`), 32 asks a session (16 past
-RAM), sessions disjoint, at **1, 16, 64 and 256 sessions**; the arms in `lab/scripts/order.py`'s order inside each
-(round, sessions) cell; 6 rounds (4 past RAM). Past RAM also a fill cell at each count on `A5` and `A5aa`. Frames of
-164 000 B of incompressible bytes (`gen_live_cell_fixture.sh`).
+**The cells.** `server_ab` (`lab/disk-access-bench`), on-demand at depth 8 (`ASKS_AHEAD`), at **1, 16, 64 and 256
+sessions**, 32 asks a session (16 past RAM) raised so that every on-demand cell holds at least 256 waits: 256 asks at 1
+session, 32 (16 past RAM) from 16 sessions. Sessions disjoint up to 64 sessions; past that the forced regime's 2048
+frames wrap (`(start + i·step) % frames`), which forced misses make harmless, and past RAM every session reads frames
+no other read. The arms in `lab/scripts/order.py`'s order inside each (round, sessions) cell; 6 rounds in both regimes.
+Past RAM also a fill cell at each count on `A5` and `A5aa`, 16 frames a session. Frames of 164 000 B of incompressible
+bytes (`gen_live_cell_fixture.sh`).
 
 **Per row:** the reader's wait at the client, p50 and p99 (ask sent to frame received); server CPU a frame (`schedstat`
-over its threads ÷ frames); peak threads (`/proc/PID/status`, 20 ms samples, io_uring's workers included, as they
-are threads of the process); RSS a session (peak over the start ÷ sessions); hits, misses and sessions with a ring,
-from the server's `session reads` lines.
+over its threads ÷ frames); the client's CPU (its own `schedstat`, as the server's); peak threads (`/proc/PID/status`,
+20 ms samples, io_uring's workers included, as they are threads of the process); RSS a session (peak over the start ÷
+sessions); hits, misses, the peak `named` and sessions with a ring, from the server's `session reads` lines; the miss
+share, a result column for `A2` and the fill.
 
-**Left out, by rule:** a row whose miss share is under 1.00 (forced) or 0.95 (past RAM), or whose ring count is not
-its arm's (every session for `A4`, `A5`, `A5aa`; none for the pool arms; a ring refused on the host makes the ring
-arms pool arms, and the summary says so row by row).
+**Left out, by rule:** a row of an arm that warms nothing ahead (`A1`, `A1aa`, `A3`, `A4`, `A5`, `A5aa`) whose miss
+share is under 1.00 (forced) or 0.95 (past RAM); an `A2` row whose (round, sessions) cell's `A1` row was left out by
+that floor, since `A2`'s advice that lands counts as hits; a row whose ring count is not its arm's (every session for
+`A4`, `A5`, `A5aa`; none for the pool arms or a fill); and an asked row whose peak `named` passes its arm's slots
+(1, or 4 for `A3`, `A5`, `A5aa`), the sign that `--ask-slots` did not reach the reader. A host that refuses io_uring
+leaves every ring row out; the pool contrasts are still judged, on the pool's A/A.
 
-**The rule** (the ADR's §2): each contrast paired a round at a time; the resolution is the p90 of |`A5aa` ÷ `A5` − 1|
-over the rounds of that cell; a contrast is RESOLVED when its median ratio passes the resolution and ≥ 80 % of rounds
-agree in sign, else a tie. Wait is judged on p50 and p99, never with throughput beside it.
+**Saturation.** Per row, the server's use is CPU a frame × frames ÷ wall ÷ its pinned cores, the client's its CPU ÷
+wall ÷ its pinned cores. A session count where any row reaches 0.9 of either is `SATURATED`: no wait contrast is
+judged at it, and CPU a frame and threads are reported as measured.
+
+**The rule** (the ADR's §2): each contrast paired a round at a time; the resolution is the p90 of |copy ÷ arm − 1|
+over the rounds of that cell for the A/A of the path both arms take (`A1aa` ÷ `A1` for the pool, `A5aa` ÷ `A5` for
+the ring), the larger of the two where a contrast crosses paths; a contrast is RESOLVED when its median ratio passes
+the resolution and ≥ 80 % of rounds agree in sign, else a tie. Outcome 1 is read from the four contrasts of the
+2 × 2, all four a tie. Wait is judged on p50 and p99, never with throughput beside it.
 
 **Predictions (D), each refuted by its contrast going the other way, resolved, on the host named:**
 
@@ -173,7 +189,8 @@ agree in sign, else a tie. Wait is judged on p50 and p99, never with throughput 
 2. Past RAM, workstation NVMe: at 1 session the four-slot arms beat the one-slot arms on p50, and pool·1 advised falls
    between; at 256 every wait contrast ties; pool·4 reaches ~512 threads at 256 sessions and the ring arms stay flat.
 3. Past RAM, a throttled network volume: every wait contrast ties from 16 sessions; only threads separate.
-4. Past RAM, fill misses ≤ 1.1 % at every count; more is the window question's signal, not this page's verdict.
+4. Past RAM, fill misses ≤ 1.1 % at every count, read from the summary's fill miss-share line; more is the window
+   question's signal, not this page's verdict.
 
 **Hosts** (the coordinator schedules them; none is this row's): a workstation with NVMe, the lab host, and an ARM cloud
 host, the last with its network volume as the series volume. One command each:
@@ -181,14 +198,18 @@ host, the last with its network volume as the series volume. One command each:
 ```bash
 lab/disk-readers/run.sh --plan                         # the budget, then exit
 lab/disk-readers/run.sh                                 # forced misses, ~20 min
-lab/disk-readers/run.sh --past-ram /data/past-ram.sbnd  # makes the series if absent: ~60 GiB on 16 GiB of RAM
+lab/disk-readers/run.sh --past-ram /data/past-ram.sbnd  # makes the series if absent: ~100 GiB on 16 GiB of RAM
 ```
 
 It prints its time and disk budget first, runs the server and the client at `nice` 10 pinned to a quarter of the cores
 each (`SERVER_CPUS`, `CLIENT_CPUS`), never as root, and writes `host.txt` (kernel, device, scheduler, `nr_requests`,
 `read_ahead_kb`, `ulimit -l`, `io_uring_disabled`, load), `rows.tsv`, `summary.txt` and `timing.txt` under
-`.local/disk-readers/<UTC>/`. Pinned to a quarter of the cores, the server's CPU is where a forced run saturates: the
-summary's results claim nothing past it.
+`.local/disk-readers/<UTC>/`. Pinned to a quarter of the cores (one each on a 4-vCPU host), the server or the client
+may saturate in the forced regime from 16 sessions (**D**, not measured): the summary marks such a count `SATURATED`
+and judges no wait there. `nice` limits CPU only: a past-RAM run fills the device's queue and evicts the machine's
+page cache while it runs, so a machine in use feels it; `ionice` is not the fix, as the device's order is what is
+measured.
+
 
 **Limits, named now.** Loopback: no link, so the wait is the server's and the device's, never a reader's on a phone.
 Closed-loop sessions at depth 8: the worst case for the pool's threads, not a paced reader's. One frame size. The

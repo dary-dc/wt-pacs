@@ -106,7 +106,7 @@ def main(path, regime):
     rows = load(path)
     bad = checks(rows, regime)
     for r, why in bad:
-        print(f"LEFT OUT {r['label']} {r['arm']} r{r['round']}: {why}")
+        print(f"LEFT OUT {r['label']} {r['arm']} {r['round']}: {why}")
     rows = [r for r in rows if all(r is not b[0] for b in bad)]
     labels = sorted({r["label"] for r in rows}, key=lambda l: (l.startswith("fill"), int(l.lstrip("sfil"))))
     saturated = saturated_counts(rows)
