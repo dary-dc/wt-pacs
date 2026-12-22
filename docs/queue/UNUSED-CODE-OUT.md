@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 16:46 UTC
+heartbeat: 2026-12-22 16:50 UTC
 by: H4emFuCQ
-outputs: claude/unused-code-out 56346fb4c
+outputs: claude/unused-code-out 4d87ce1ff, PR 639
 
 ## Plan
 
@@ -27,3 +27,19 @@ A piece that turns out reached is left and named in the Result.
 2026-12-22 16:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/unused-code-out` 4d87ce1ff, draft PR 639 into `claude/release-v0`; ingest, carrier, server +312 / −675 lines.
+Taken out, each first grepped for a caller across the repository, lab/ included:
+- receiver: `kind update`, a `series` past revision 1 and plain metadata refused by name; the `Downstream` hook, WAL and `busy_timeout` gone.
+- carrier: DELETE gone; the one-shot POST refused.
+- sender: the `transport` and `metadata` settings gone.
+- server: `?digest=` refused before any open.
+Kept and named:
+- `check-fastpath`: three lab scripts run it.
+- One store a series: disk-access.md §7 decides one index per series and a test pins it; the shared open file carries the read-ahead state.
+- `Seen::Stored{latest:false}` and `audit.changes`.
+- The Rust ingest needs none of the removed pieces.
+Fixtures: tests on one 4-core cloud container, nothing timed. Tests: each removed or rewritten test is named in its commit. Six new refusal tests, each failed under a mutation. Crate suites are green.
+Gate: `scripts/gate.sh` stops at its prerequisites here (no WASM build). The reachable steps were run by hand and are green: `docs/queue/UNUSED-CODE-OUT/gate.log`. check_links reports the base's three missing links, none of them new.
+CI: gate.yml does not run on a PR into `claude/release-v0`, so CI's gate runs only after the merge.
+For the owner, in plain words: code that nothing sent to or called is gone, and what it would have received is now refused with a clear reason. The live viewer's server behaves the same, except that a link carrying a digest is turned away without touching the disk. Two pieces turned out to be in use and stayed.
