@@ -78,7 +78,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
   ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
   run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
-* **A viewer opened under a blackout** (`claude/start-under-blackout`, draft PR into the release): a first dial
+* **A viewer opened under a blackout** (`claude/start-under-blackout`, draft #681 into the release): a first dial
   Chromium's 4 s handshake idle timeout ends is now tried again, as a re-dial is (failed to start 14 of 14 before, started
   7 of 7 after; [`start-under-a-blackout.md`](../transport/evidence/start-under-a-blackout.md)); the `dark` cell's silent
   starts were the rig's. Review next; the stall page's "5 of 13 hung" line is corrected on its own branch.
