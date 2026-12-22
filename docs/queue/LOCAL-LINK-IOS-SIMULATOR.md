@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 01:17 UTC
+heartbeat: 2026-12-22 01:41 UTC
 by: ybJ7FLMe
-outputs: claude/local-link-ios d5f5e1215
+outputs: claude/local-link-ios 8d6648d3d, PR 616
 
 ## Resume
 
@@ -15,3 +15,12 @@ outputs: claude/local-link-ios d5f5e1215
 2026-12-22 00:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The iOS checks of app-shell-options.md §9.4 ran on a macOS runner's iPhone 16 simulator, iOS 18.6 and 26.2: counted run 50941651719 at d5f5e1215 (page pushed before it at 6e92df3bf, two pilots disclosed), 54 rows, 3 rounds, one outcome per check throughout, no timeout.
+Measured (behaviour only): i3 E: the app-scheme page opens ws://127.0.0.1 and echoes 64 KiB and 4 MiB exactly, with and without NSAllowsLocalNetworking. i5 E: a scheme response is read piece by piece. i1b, i2 and i4 E.
+i1 R: the app-scheme page is a secure context with COOP and COEP, yet crossOriginIsolated is false, and posting shared WebAssembly.Memory to a worker throws DataCloneError. i1c R in both arms: no dav1d thread starts, with or without the global defined (the glue's pool posts fail).
+Meaning (derived): on iOS the app-served page gets the loopback relay but no shared memory; the https page gets shared memory but no relay. The design stands with the client's isolation guard relaxed and single-threaded decoders only.
+Not claimed: speed, memory, background behaviour, network change, a device (Apple: simulators "don’t replicate the performance or features of a physical device").
+Gate: local --quick stops at a container prerequisite (the WASM transport build); gate.yml does not run on this branch. No product file changed.
+Outputs: docs/native/evidence/ios-shell.md, lab/devices/ios-shell-probe/, .github/workflows/ios-shell-probe.yml; draft PR 616 into claude/release-v0.
+Owner's decision: whether the client's start-up check may drop its isolation requirement inside an iOS app, accepting single-threaded decoding there.
