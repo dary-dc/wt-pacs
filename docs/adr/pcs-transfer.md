@@ -864,7 +864,8 @@ asserted at the sender instead (the inner tars equal) until the plain profile wa
    study is the header's.
 3. **Three outer members**, in order: `package`, `metadata`, `<S>/series.sbnd`; anything else refused.
 4. **The `metadata` member:** a zstd frame (told by its magic) decompressed as a stream, bounded in total (*default:*
-   1 GiB, a placeholder until M1's largest series), else read as it is; then read as a pax tar with every check
+   1 GiB, a placeholder until M1's largest series); anything else is refused (2026-12-22: plain metadata gained on no
+   link, `pacs-receive-design.md`); then read as a pax tar with every check
    `stage()` applies to members now (regular files only, no duplicate, layout names, a group's hash and UID). A group
    inside is never compressed on its own: a group file begins with its key length, 8 (contract.md §Group files), so
    one that begins with the magic is refused.

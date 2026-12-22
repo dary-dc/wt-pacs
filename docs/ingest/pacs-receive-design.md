@@ -329,7 +329,8 @@ Proposed steps (async; one worker per study at a time, so one writer per study D
   test forks only while no test holds a lock; 20 full runs and 40 parallel runs, 0 failures); steps 6b and 8 are
   tested at their call sites (`33ffdaf`, three mutations caught); 6b and 8 read through `common/from-disk`, the one
   helper D2 chose (`3471fb9`); **layout 2 and the addition merge are built** (`5d0ae2c`: one `metadata` member, zstd
-  or plain; kinds `series`, `addition`, `update`; a `layout 1` header refused; the merge in display order by Instance
+  or plain; kinds `series`, `addition`, `update` — since 2026-12-22 zstd only, and `update` and a `series` past revision 1
+  refused by name, none having a sender; a `layout 1` header refused; the merge in display order by Instance
   Number then coded UID, written in the work directory, read back whole from disk and renamed; the crash test adds an
   addition in the middle of its series), so the per-member compression flaw is gone. Built **without resend-identity
   logic, on purpose**, until the update model (§5) is confirmed: what it has is #149's (unit, revision) order per unit,
