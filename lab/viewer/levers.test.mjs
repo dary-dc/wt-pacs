@@ -59,7 +59,12 @@ function settingsTheViewCannotHonourAreRefused() {
     [{ opts: JSON.stringify({ shortRuns: true }) }, "refused: shortRuns — the one start order now, no setting"],
     [{ opts: JSON.stringify({ pixels: "transfer" }) }, 'refused: pixels "transfer" — "shared", the lab\'s old arm; transferred frames are the default'],
   ]) check(refusal(query) === said, `${JSON.stringify(query)}: ${refusal(query)}`);
-  check(refusal({ opts: JSON.stringify({ pixels: "shared" }) }) === null, "pixels shared taken");
+  globalThis.crossOriginIsolated = true;
+  check(refusal({ opts: JSON.stringify({ pixels: "shared" }) }) === null, "pixels shared taken on an isolated page");
+  globalThis.crossOriginIsolated = false;
+  const said = refusal({ opts: JSON.stringify({ pixels: "shared" }) });
+  check(said === 'refused: pixels "shared" on a page not cross-origin isolated — its frames are SharedArrayBuffers', `pixels shared refused on a page not isolated: ${said}`);
+  delete globalThis.crossOriginIsolated;
 }
 settingsTheViewCannotHonourAreRefused();
 

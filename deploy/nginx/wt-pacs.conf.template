@@ -42,8 +42,7 @@ server {
     charset      utf-8;
     server_tokens off;
 
-    # Cross-origin isolation. The page needs SharedArrayBuffer and a 5 us performance.now();
-    # losing these degrades the client silently rather than failing, so `always`.
+    # Cross-origin isolation: the product runs without it; docs/client/evidence/isolation-need.md.
     add_header Cross-Origin-Opener-Policy   same-origin   always;
     add_header Cross-Origin-Embedder-Policy require-corp  always;
     add_header Cross-Origin-Resource-Policy same-origin   always;

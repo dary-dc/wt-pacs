@@ -17,6 +17,7 @@ export function levers(q) {
   if (removed) throw new Error(`refused: ${removed} — removed from the product; its last commit is 014822c5e`);
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
   if ("pixels" in opts && opts.pixels !== "shared") throw new Error(`refused: pixels ${JSON.stringify(opts.pixels)} — "shared", the lab's old arm; transferred frames are the default`);
+  if (opts.pixels === "shared" && !globalThis.crossOriginIsolated) throw new Error('refused: pixels "shared" on a page not cross-origin isolated — its frames are SharedArrayBuffers');
   const start = STARTS.find((k) => k in opts);
   if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
   for (const k of ["settle", "after"]) if (q.has(k) && !q.get("post")) throw new Error(`refused: ?${k} without ?post — the rig's`);
