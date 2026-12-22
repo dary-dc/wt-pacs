@@ -86,9 +86,9 @@ function headLinks(meta) {
   return new Promise((r) => setTimeout(() => r(links), 10));
 }
 
-/** The list fetches every file of the viewer's code but the strip's (opened by a lab setting), the probe's reference (on a request) and dav1d's (on WebCodecs' refusal), and nothing it does not serve. */
+/** The list fetches every file of the viewer's code but the strip's (opened by a lab setting) and the probe's reference (on a request), and nothing it does not serve. */
 const code = new Set(codeOf([exact, view(8)]));
-const graph = [...viewerGraph()].filter((f) => !["/client/viewer/strip.js", "/client/paint/reference.js", "/client/decode/av1-dav1d.js"].includes(f));
+const graph = [...viewerGraph()].filter((f) => !["/client/viewer/strip.js", "/client/paint/reference.js"].includes(f));
 assert.deepEqual(graph.filter((f) => !code.has(f)), []);
 for (const f of code) assert.ok(fs.existsSync(path.join(ROOT, f)) || f.includes("/ts/dist/"), f);
 
@@ -99,12 +99,16 @@ assert.deepEqual(preloads.filter((f) => !code.has(f)), []);
 /** The decoder manifest is preloaded as the page's `fetch()` asks it, with `crossorigin`, else that fetch asks again: docs/client/evidence/manifest-preload.md */
 assert.match(read("client/viewer/index.html"), /<link rel="preload" href="\/client\/decode\/wasm\/build\/manifest\.sha256" as="fetch" crossorigin>/);
 
-/** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not. */
+/** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not but dav1d's, which the list warms and the view leaves to its worker. */
+const dav1d = ["/client/decode/av1-dav1d.js", "/client/decode/wasm/built/dav1d/dav1d.js", "/client/decode/wasm/built/dav1d/dav1d.wasm"];
 for (const meta of [view(8), exact, undigested]) {
   const linked = (await headLinks(meta)).filter((f) => f.startsWith("/client/decode/"));
   assert.deepEqual(linked.filter((f) => !codeOf([meta]).includes(f)), []);
-  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f)), []);
+  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f) && !dav1d.includes(f)), []);
 }
+
+/** The view preloads no dav1d file, for any series: its decoder worker fetches dav1d at start or on WebCodecs' refusal (docs/client/evidence/dav1d-fetched-on-need.md). */
+for (const meta of [view(8), exact]) assert.deepEqual((await headLinks(meta)).filter((f) => dav1d.includes(f)), []);
 
 /** Where the host's transport is trusted, each AV1 view's link dials at once (viewer/dial-link.js); the exact series' and the preview's never do. */
 const dialling = "port=4433&n=50&size=2560x3328&bits=10&lossy=8.8.10&fp=0123456789abcdef";

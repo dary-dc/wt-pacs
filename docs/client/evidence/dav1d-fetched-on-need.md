@@ -153,4 +153,20 @@ link (20 Mbit/s, 60 ms round trip, the page's TCP sharing it), the dev host unco
 to save, by the 2026-11-12 count), cold loads only. The host was not shown to saturate, nor shown not to: each load
 decodes on the same 4 cores the servers and the relay run on, the same for every arm. Not claimed: a phone's time, a
 phone's WebCodecs AV1 (no phone has been probed here; a phone that refuses gains nothing from (c) and, by rule 2's
-result, loses nothing), other engines, an exact AV1 series (it fetches dav1d at start as before), warm loads.
+result, loses nothing), other engines, warm loads, and two paths that keep dav1d fetched as before: an exact AV1 series (its worker fetches dav1d
+at start) and a view opened from the series list (the list's warm-up still fetches dav1d's three files while it is read,
+§The review's fix). A series ingested with `--grey8 420` is coded `g8f` but hinted `g8`: an engine that passes one probe
+and fails the other fetches dav1d where unused, or at the first payload; no served series is so coded (*theory*).
+
+## 2026-12-22: the review's fix
+
+The blind review found that (c) as run also took dav1d's three files out of the series list's warm-up
+([`list-preload.md`](list-preload.md) §1), so a reader whose WebCodecs refuses, and every exact AV1 series, would fetch
+dav1d cold after a click from the list where it had been cached (*theory*; the run opened each view directly, cold, and
+did not cover the list path). The fix puts the three files back in `client/viewer/list.js` and its test as on
+`55da266aa`; `av1.js` and `head.js` stay as run, so the view's cold path, the one measured above, is unchanged and not
+rerun. The hint now names `g<depth>` for any optimal-quality depth: a depth with no probe (12 bits and over) fails its
+probe and fetches dav1d at start, as the dropped `<= 10` guard did by another route. Cutting the list's dav1d bytes too
+would be a new measured question (the list path, a refusing engine), not this change.
+`client/viewer/list.test.mjs` holds both halves: the list fetches dav1d's three files (fails with them removed), and
+the view preloads none of them for any series (fails with `head.js`'s dav1d module or glue and WASM preloaded again).

@@ -72,7 +72,7 @@ const VIEWER_CODE = [
   "paint/paint-worker.js", "paint/settle.js", "paint/voi.js",
 ];
 const DECODER_CODE = {
-  av1: ["av1.js", "av1-payload.js", "av1-frame.js", "av1-webcodecs.js", "av1-probe.js"],
+  av1: ["av1.js", "av1-payload.js", "av1-frame.js", "av1-dav1d.js", "av1-webcodecs.js", "av1-probe.js", "wasm/built/dav1d/dav1d.js", "wasm/built/dav1d/dav1d.wasm"],
   htj2k: ["htj2k.js", "wasm/built/openjph/openjph.js", "wasm/built/openjph/openjph.wasm"],
   digests: ["wasm/built/xxh3/xxh3.wasm"],
 };

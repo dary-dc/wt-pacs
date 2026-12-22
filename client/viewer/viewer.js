@@ -285,7 +285,7 @@ async function startOf(m, url, file, levels) {
   const { refuseWebCodecs, ...forDownloader } = options;
   // An optimal-quality series is grey and unsplit at its depth: docs/av1/payload-format.md §Optimal quality
   const decoder = forDownloader.decoder ?? (m.codec === "av1"
-    ? { codec: "av1", refuseWebCodecs, ...(m.lossy?.depth <= 10 && { layouts: [`g${m.lossy.depth}`] }), ...(await builds.dav1d) }
+    ? { codec: "av1", refuseWebCodecs, ...(m.lossy?.depth && { layouts: [`g${m.lossy.depth}`] }), ...(await builds.dav1d) }
     : { ...(await builds.openjph), levels });
   const n = m.frameCount;
   // By entry: a level series' level pictures have none, its wholes their frame's.
