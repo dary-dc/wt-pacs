@@ -20,6 +20,7 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Server flags trimmed** (2026-12-22): `--send-window-bytes`, `--initial-rtt-ms` lab-only; draft PR into `claude/release-v0`.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
