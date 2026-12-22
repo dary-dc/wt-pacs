@@ -125,6 +125,11 @@ banner names another controller than its arm's is VOID and reported; a visit pas
 counted as its timeout. Timeouts: 3 × the slowest arm's pilot median per form and kind, from this page's pilot
 (`lab/sent-bytes/fix-timeouts.json`), amended in before the counted run.
 
+*Amended 2026-12-22, before any counted row:* the pilot (run 51123895812 at `e3a24094d`, 2 rounds per form, 100
+visits, none VOID; rows `lab/sent-bytes/fix-rows/pilot/`) set the timeouts in ms, plain / jump: `c150` 47 405 / 60 948,
+`c150-kernel` 46 799 / 62 024, `c150-q400` 47 414 / 58 475, `c40` 44 096 / 59 558, `r1-150` 49 126 / 64 067. Nothing
+else is changed; the pilot's numbers are not results.
+
 ## 7 · The run
 
 `.github/workflows/sent-bytes-fix.yml`, `lab/sent-bytes/fix-plan.json` set to `counted` with this page's commit; rows
