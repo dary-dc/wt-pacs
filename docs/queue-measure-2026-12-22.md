@@ -1433,6 +1433,7 @@ By §Reviews; look for a reader who is moved to the WebSocket for no reason, and
 
 *The owner, 2026-12-22:* no phone run for lossless AV1; its code goes to the lab. *Plan.* COMPLEXITY-SUMMARY item 4, what AV1-UNUSED-OUT left: the ingest's lossless AV1 options and the decoder's paths only they need, into `lab/`. First list each path and who uses it: **the lossy AV1 view stays whole**,
 and any path it shares (the split high and low payload, the colour transforms, the 12-bit decode) stays and is named. A lossless AV1 payload then fails by name in the product. The lab can still encode and decode one. Lines removed, the absence shown, CI's gate green. Any phone plan that still lists the run drops it.
+*From AV1-UNUSED-OUT-REVIEW* (`docs/queue/AV1-UNUSED-OUT-REVIEW/findings.md` m1–m3), inputs here: dav1d's refusal of a 4:2:0 stream gets a test (a mutant survives today); the native client's 4:2:0 grey read through `decode.cpp`'s `neutral()` is named and moved or tested; `lab/av1/decode/grey-path/products.mjs` no longer finds its line.
 
 ### AV1-LOSSLESS-TO-LAB-REVIEW
 
