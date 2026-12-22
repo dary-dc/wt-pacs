@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 13:54 UTC
-heartbeat: 2026-12-22 13:54 UTC
+heartbeat: 2026-12-22 13:55 UTC
 by: 7BVv1uPT
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows (GATHER-PRODUCT-FIX and its re
 
 ## Resume
 
+2026-12-22 13:55 UTC: five merges at the reviewed commits, each review says ready; conflict resolutions read (server.rs dial_raw_from, transport line doc) and correct; workflow left out, pointer verified; next: tests at 822bfd511 in a worktree, mutants on the resolved code, CI read
 2026-12-22 13:54 UTC: claimed. Next: the brief.
 
 ## Result
