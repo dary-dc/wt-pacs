@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 02:29 UTC
+heartbeat: 2026-12-22 02:51 UTC
 by: FcUsSZFG
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 02:51 UTC: stage 1+2 done: 9/70 survive the gate (rows.tsv, rows-stage2.tsv); tests on claude/test-gaps: decoder (C01-C04), dial-link identity (C11, C12), server goodbye (S22), each failing on its mutant; next: maybe C19/C18, then page, line doc, gate, PR
 2026-12-22 02:29 UTC: stage 2 running (rows-stage2.tsv): C01 C02 C04 C26 killed by the browser contract; C35 C12 C16 C19 survive; tests on claude/test-gaps: decoder (93580dc00, may be dropped as the contract holds it), dial-link identity (uncommitted); next: rest of stage 2, tests, page, PR
 2026-12-22 02:09 UTC: stage 1 done: 17/70 survive (rows.tsv); stage 2 running on them (mutate.py --stage2 /home/user/mut <ids>, rows-stage2.tsv; needs pkg touched after copy); next: tests for the worst, page, PR
 2026-12-22 01:54 UTC: stage 1 at 65/70 rows; next: stage 2 on survivors (contract run.mjs, run_browser.sh, run_check.sh, run_wire.sh; native-client, telemetry), tests on claude/test-gaps
