@@ -50,7 +50,8 @@ only where the page is isolated and `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is true, *
 
 Fixture: GitHub's `ubuntu-24.04` runner, KVM, the emulator from the SDK, `system-images;android-36;google_apis;x86_64` (the emulator pilot's),
 a Pixel 6 profile, 4 GiB, an 8 GiB data partition, software GPU (`swiftshader_indirect`). Both probe builds at this branch (`349dd3fed` and the smoke's
-fix, no app change), built on the runner with JDK 17 and Gradle 8.14.3, the unit tests run once.
+fix; one app change, made in setup before the counted run: the echo binds `127.0.0.1`, as the setup run's `/proc/net` record
+showed it listening on `::1` only), built on the runner with JDK 17 and Gradle 8.14.3, the unit tests run once.
 
 Two arms, in this order, on one booted emulator:
 
@@ -90,6 +91,7 @@ counted one; a later run is not substituted for it. No check above changes after
 | 50956252876 | `aaef67d1b` | installed; the image's WebView is `com.google.android.webview` 149.0.7827.5; the first `am start` found no activity service and the keyboard died on `Failed to initialize display event receiver`, no row: 4 GiB of guest memory, the driver waits for the activity service before each load, the crash and full logs kept |
 | 50957892609 | `d61a7673f` | the snapshot's WebView 162.0.8232.0 became the provider; on both arms every `am start` failed: the Android 17 image's system server restarted six times in 130 s from boot, each after the launcher's `Couldn't removeRegionSamplingListener`: the image is the pilot's Android 16 |
 | 50959532793 | `addd19838` | Android 16, the image's WebView 133.0.6943.137, the snapshot's 162.0.8232.0 made the provider; two loads of five wrote a row in each arm: from targetSdk 35 the app is laid out edge to edge and the action bar covers the first two buttons, so the driver's taps missed them (a phone's user meets the same): the driver presses each button by keyboard focus; every WebSocket closed before `open` (1006) with cleartext permitted: the driver records the echo's listening socket from `/proc/net/tcp` and `tcp6` |
+| 50970365854 | `060ca50fd` | every load wrote a row in both arms; the echo listened on `::1` only (`/proc/net/tcp6`, local address `…01000000`, state `0A`, four of four loads), so the page's `ws://127.0.0.1` could not reach it: Android's `InetAddress.getLoopbackAddress()` is IPv6, the JVM's (where the unit tests pass) IPv4. The probe's build, not the platform: the echo binds `127.0.0.1` (the one app change, below) |
 
 ## Results
 
