@@ -1,0 +1,112 @@
+# The app shell probe's functional checks on an Android emulator; behaviour only, no time from it is a phone's.
+# docs/native/evidence/app-shell-emulator.md
+name: android-emulator-app-shell
+
+on:
+  push:
+    branches: [claude/local-link-emulator]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-emulator-app-shell-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  IMAGE: system-images;android-37.2;google_apis;x86_64
+  GRADLE: gradle-8.14.3
+  SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+  TYPED_URL: https://10.0.2.2:8460/dip/index.html
+  LINKS: '--no-links'
+  ANDROID_USER_HOME: /home/runner/.android
+  ANDROID_AVD_HOME: /home/runner/.android/avd
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, image and AVD
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n probe -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
+            -camera-back none > emulator.log 2>&1 &
+          emulator -accel-check | tail -2
+      - name: Build both APKs and the unit tests
+        working-directory: lab/devices/app-shell-probe
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          "/tmp/$GRADLE/bin/gradle" -q assembleDebug testCleartextAllowedDebugUnitTest
+      - name: The Chromium snapshot's WebView
+        run: |
+          curl -sSL "$SNAPSHOT/REVISIONS" -o webview-revisions.json
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
+          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee webview-apk.sha256
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          sleep 20
+      - name: Install the probe, serve the typed URL's page
+        run: |
+          D=lab/devices/app-shell-probe
+          adb install -r "$D/app/build/outputs/apk/cleartextAllowed/debug/app-cleartextAllowed-debug.apk"
+          adb install -r "$D/app/build/outputs/apk/cleartextDefault/debug/app-cleartextDefault-debug.apk"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=10.0.2.2 -addext subjectAltName=IP:10.0.2.2 \
+            -keyout /tmp/key.pem -out /tmp/cert.pem 2> /dev/null
+          nohup python3 "$D/serve.py" --bind 0.0.0.0 --port 8460 --cert /tmp/cert.pem --key /tmp/key.pem > serve.log 2>&1 &
+          sleep 2 && curl -sk -o /dev/null -w '%{http_code}\n' "https://127.0.0.1:8460/dip/index.html"
+      - name: The image's own WebView
+        run: |
+          mkdir -p out/stock
+          { for p in ro.build.fingerprint ro.build.version.sdk ro.debuggable; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+          adb shell dumpsys webviewupdate > out/stock/webviewupdate.txt
+          python3 lab/devices/app-shell-probe/emulator_run.py out/stock --typed-url "$TYPED_URL" $LINKS || echo "stock: a load failed"
+      - name: The Chromium snapshot's WebView, made the provider
+        run: |
+          mkdir -p out/snapshot && cp webview-revisions.json webview-apk.sha256 out/snapshot/
+          adb install -r /tmp/SystemWebView.apk 2>&1 | tee out/snapshot/install.txt
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview 2>&1 | tee out/snapshot/set-provider.txt
+          adb shell dumpsys webviewupdate > out/snapshot/webviewupdate.txt
+          if grep -q "Current WebView package (name, version): (com.android.webview" out/snapshot/webviewupdate.txt; then
+            python3 lab/devices/app-shell-probe/emulator_run.py out/snapshot --typed-url "$TYPED_URL" $LINKS || echo "snapshot: a load failed"
+          else
+            echo "the snapshot is not the provider: arm not run" | tee out/snapshot/not-run.txt
+          fi
+      - name: The rows exist
+        run: |
+          ls out/stock/*.json out/snapshot/*.json 2>/dev/null
+          test -s out/stock/coop.json
+      - if: always()
+        run: mkdir -p out && cp emulator.log serve.log out/ 2> /dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: app-shell-emulator
+          path: out/
