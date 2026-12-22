@@ -18,7 +18,7 @@ second viewer host's, `$ADB` = `adb -s <serial>`, `$OUT` a fresh directory outsi
 | P2 | An HTTPS origin on the lab host for the lab page and its transport file: `server/dev-server.py` serves HTTP only (no TLS option at `0e3174c89`) | **open: a gap, named below (G1)** | §7's own rule: measurement 2 does not run, said; the reading cell runs its three-arm form (O, R, C, 12 rounds); the fill does not run; the decode and memory cells do not run |
 | P3 | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done | fix pushed (`fc0254a88`), review not yet run | decode and memory cells do not run |
 | P4 | The owner's decision on HTTP/3 fetch, after EMULATOR-SWITCH-ORDER | not taken; that row has not run | step 9 does not run |
-| P5 | The builds below match their checksums on the laptop | — | the cell that uses the build does not run |
+| P5 | The builds below match their checksums on the laptop, and the server image's on the host | — | the cell that uses the build does not run |
 
 ## Builds (CI, `claude/phone-sitting-builds` `301c21848`, workflow `phone-sitting-builds.yml`, run 50958338669, both jobs green)
 
@@ -28,7 +28,22 @@ second viewer host's, `$ADB` = `adb -s <serial>`, `$OUT` a fresh directory outsi
 | `probe-apks/app-cleartextDefault-debug.apk` | the same | the same | `a010273fa7d083b02a710f3a32d45cf0fd39b50083ce5728157deed58e84c028` |
 | `switch-client-aarch64/switch-client` | `claude/native-switch-harness` `33756f7ccc0bce1d690518cf63afd43d29e3d6ac` | rustc 1.97.0, `ndk;27.2.12479018` (r27c), `aarch64-linux-android`, API 24 clang | `79c3b84b069c1aa07af396444056f29b8bb5d39dd63e0509cc5f35b9b2c5ad6b` |
 
-Fetch: `gh run download 50958338669 -R dary-dc/wt-pacs -D $OUT/builds`, then `sha256sum -c SHA256SUMS` in each directory.
+The server of steps 1–3 (§The lab host), workflow `phone-sitting-server.yml` on the same branch at `7c0c06083`, run
+50968218403, both jobs green; `docker compose -f deploy/compose.yml build server` with `SERVER_FEATURES="telemetry lab-levers
+lab-classify lab-frame-cache"` (`image.yml`'s dev set), one runner per platform, `docker save | gzip -n`:
+
+| artifact | from | image id (`build.txt`) | SHA-256 |
+| --- | --- | --- | --- |
+| `server-dev-image-amd64/wt-pacs-server-dev-amd64.tar.gz` | `claude/lab-tools` `0e3174c896317c770c3e8779ad699c26646902d0`, tag `wt-pacs-server:0e3174c896317c770c3e8779ad699c26646902d0-dev` | `sha256:a3fa273b0c7a8909d6419fef64d4b1f37e73c3c8fcab143e6c1abc2c2bb07ffd` | `21f22a480bc206c4b2166f0694743409b4ba956121595985d30c9e1146bd6484` |
+| `server-dev-image-arm64/wt-pacs-server-dev-arm64.tar.gz` | the same | `sha256:7291e9a309dad0374dcf8bccf725e72b7fb63dbbe1d906df7524e6ac8492a129` | `284fa43bcb919b4ebc4b503cd94dd8bb41483cf1a4137e24a60d9d348f2fe369` |
+
+Checked (*measured*, 2026-12-22): both jobs' logs print `39:    pub remote: String,` from `path.rs` at the built commit;
+both artifacts downloaded here pass `sha256sum -c`; the amd64 image's `series-server`, taken from its layer, lists
+`--raw-quic` in `--help` and carries `remote` among the path row's field names. The arm64 binary was not run here. Not
+loaded or run under docker here; on the host, the loaded image's id is compared with `build.txt`'s.
+
+Fetch: `gh run download 50958338669 -R dary-dc/wt-pacs -D $OUT/builds` and `gh run download 50968218403 -R dary-dc/wt-pacs
+-D $OUT/builds`, then `sha256sum -c SHA256SUMS` in each directory.
 The artifacts expire 90 days after the run (GitHub's default); a rebuild is a push to the branch, and new checksums are
 new builds. The APKs are debug builds signed with the runner's throwaway key: any copy of the probe already on the phone
 is uninstalled first (Android refuses an update signed by another key: *theory*, not tried).
