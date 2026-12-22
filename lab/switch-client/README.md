@@ -138,6 +138,10 @@ adb push ../target/aarch64-linux-android/release/switch-client /data/local/tmp/
 adb shell /data/local/tmp/switch-client --url ... --rows /data/local/tmp/rows.tsv
 ```
 
+CI builds it the same way on each push to `claude/native-switch-harness` that touches it
+(`.github/workflows/switch-client-android.yml`, the runner's NDK 27): the binary and its sha256 are the run's artifact
+and summary.
+
 Not run on a device. Run from `adb shell` it is the shell user, not an app: whether an app may open the rtnetlink watch
 is not checked here (`--trigger stall` needs none).
 
