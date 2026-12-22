@@ -3,6 +3,7 @@
 Last verified 2026-12-22 (the phone harness), 2026-12-21 (the app shell, the migrating client, `lab/switch-client/`, the app shell probe), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 Last verified 2026-12-22 for the emulated switch run and its fix (§In flight), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 Last verified 2026-12-22 for the iOS shell entry; 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its timed local links), on an emulator 2026-12-22 (fixed after review the same day). **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -78,6 +79,27 @@ only where it beats the browser on a measurement.
   the iOS checks of the app-shell probe run on a macOS runner's simulator, iOS 18.6 and 26.2;
   [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md). Owed: its blind review; a device to confirm;
   the owner's word on relaxing the client's isolation guard inside an iOS app.
+* **The app shell probe** (2026-12-21, draft #584 into `claude/release-v0`): [`lab/devices/app-shell-probe/`](../../lab/devices/app-shell-probe/README.md),
+  an Android app with a plain `WebView` that records isolation (with and without the allowlist), a streamed app
+  response, and the cost of a loopback WebSocket, a message port and a reply proxy for the client inside an app (the
+  unknowns of #575), in two builds targeting API 37 (cleartext allowed by config, and the platform default). Built and
+  smoke-tested in the cloud; both reviews' findings closed 2026-12-21; owed: the review of the second fixes, then the run on the owner's phone,
+  judged by the checks pre-registered in a dated section of the app shell study. iOS is not probed.
+  Extended 2026-12-21 with *Local links, timed* (`page/links.js`): every Android link (loopback WebSocket, the app's
+  scheme, the reply proxy idle and behind a busy UI thread, the message port, the shared-buffer message where offered)
+  timed at 262 144 B frames and a 34 MB fill, interleaved by round, against the local link cost study's §5 checks
+  (branch `claude/local-link-cost`); its protocol and verdict rule fixed in the work ledger before any run. Built,
+  unit tests and desktop smoke green, mutants caught. Reviewed 2026-12-21: one blocker (the fill thresholds were the
+  study's 16-frame bands for a 130-frame fill) and minor findings, all closed 2026-12-21: the thresholds restated from the
+  study's script at 130 frames, the frame rule allowing half the clock bracket, the clock mapping tested in the smoke.
+  Owed: the review of those fixes, then the run on the phone.
+  On an Android 16 emulator in CI (2026-12-22, draft #618 into `claude/app-shell-probe`, branch `claude/local-link-emulator`):
+  every functional check of the probe and of the local links, behaviour only, on the image's WebView and a Chromium
+  snapshot's; results in [`../native/evidence/app-shell-emulator.md`](../native/evidence/app-shell-emulator.md). It found
+  the echo listening on `::1` only (fixed there: it binds `127.0.0.1`) and the first two buttons under the action bar from
+  targetSdk 35 (not fixed: the phone's run needs it fixed or another way to press them).
+  Reviewed 2026-12-22: one blocker (a personal path in the workflow, failing the gate's check), fixed 2026-12-22 with the
+  page's three wording findings; owes the fix's review.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
@@ -116,6 +138,7 @@ only where it beats the browser on a measurement.
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
 | #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft; the local links' review fixes owe their review |
+| #618 | the probe on an Android emulator in CI; the echo's IPv4 bind; the smoke's stamp check | draft; review's blocker fixed, owes the fix's review |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
