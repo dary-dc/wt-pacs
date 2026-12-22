@@ -74,6 +74,8 @@ Closes 2026-12-29 23:59 UTC.
 | ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL | 12-22 00:00 | — | `claude/phone-decode-memory`: the page, and its driver if none exists; draft PR | 12-25 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL-REVIEW | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL done | blind, §Reviews; not merged | 12-26 12:00 |
+| PHONE-DECODE-MEMORY-PROTOCOL-FIX | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `claude/phone-decode-memory`, PR 606 | 12-25 12:00 |
+| PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-FIX-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
 | PHONE-SITTING-PLAN-REVIEW | 12-22 00:00 | PHONE-SITTING-PLAN done | blind, §Reviews | 12-29 12:00 |
 | TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
@@ -103,7 +105,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
-| the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done; the loss mix rides on the server's rows of the cells above |
+| the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done (its review's B1, 12-22); the loss mix rides on the server's rows of the cells above |
 
 *Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
 min: about 5 h before the viewer cells, checks and reruns. PHONE-SITTING-PLAN fixes the order and where it may be cut in two.
@@ -356,6 +358,19 @@ runner or a cloud container, whichever has rootless podman without installing a 
 the decoder on a phone (`docs/transport/design.md`, *The target links*). *Plan.* One short cell: the exact frame's decode time per frame by size, and the
 renderer's peak memory and the fill's time with shared against transferred frames, interleaved, the rule as C9 proposes it with its frame sizes
 named. Reuse `lab/devices` and the viewer's own reports; build only what is missing, tested by a dry run on desktop Chromium.
+
+### PHONE-DECODE-MEMORY-PROTOCOL-FIX
+
+*Plan.* Close `docs/queue/PHONE-DECODE-MEMORY-PROTOCOL-REVIEW/findings.md` on `claude/phone-decode-memory` (PR 606), before any
+counted run: B1, Chrome's renderers only in the phone's PSS sum (a test with another app's WebView renderer in the listing);
+M1, the page's thermal pause in the driver, noted in the rows, tested (or the page says, before the run, that the operator
+does it); M2, a test for each surviving mutant the findings list, each mutated; m1 to m3 in `--read` (Q1's refutation tests,
+`view.linkFrames`, the achieved sampling interval). The page's predictions and rule are not changed; a change to its text says
+what changed and why, dated. Desktop dry run as before.
+
+### PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW
+
+Blind, §Reviews: each finding closed, the mutants redone, the page's predictions and rule unchanged.
 
 ### PHONE-SITTING-PLAN
 
