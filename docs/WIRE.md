@@ -287,11 +287,16 @@ as the replacement wrote none.
   stopped it itself and no longer owes it, or the want still holds it and the client asks it again as today.
 * **The WebSocket.** The same message; the socket is ordered, so it arrives after every frame the fill wrote.
 * **A late `fill_ended`** (theory, not seen in any row): one that reaches the client after it issued a later run, every
-  frame of the ended one having landed or been asked meanwhile, marks that run's frames from `next` unwritten; they are
-  asked again and cross twice, as every re-ask did before. No frame is lost.
-* **A client that does not read it.** The TypeScript client ignores an op it does not know; the WASM client's control
-  reader skips one; the native client ends the session on any server message but `frame_error`, so it learns
-  `fill_ended` in the same change. A page loaded before the change ignores the message and pays the duplicate, as today.
+  frame of the ended one having landed or been asked meanwhile. The session hands it to the running fill, which acts
+  on its run only when the message names it (`to` the run's last frame, `next` within the run); otherwise it asks
+  again only the frames of an ended run it names unwritten, and the later run goes on. An earlier version of this
+  clause had the later run end, its frames in flight written twice; corrected 2026-12-22 by review.
+* **A client built before the change.** The TypeScript client ignores an op it does not know and pays the duplicate, as
+  today. The WASM client's control reader fails to decode the op and stops: after its first jump mid-fill it reads no
+  `frame_error`, so a refused ask waits for its timeout. The native client ends its session on it. All three read it
+  from this change on. An earlier version of this clause said every page loaded before the change ignores the message;
+  that holds for the TypeScript client only (corrected 2026-12-22 by review). Whether a server sending it may meet the
+  older WASM and native clients is open for the owner.
 
 **Checked by:** a planner test (an ask mid-fill yields the ended range before the ask is served) and a downloader
 test (a late frame of an ended run is kept, and only the frames named unwritten are asked again), each failing

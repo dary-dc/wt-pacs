@@ -478,11 +478,13 @@ const waitedOn = (index) => {
   return false;
 };
 
-/** The server wrote none of `next..=to`: an ended frame among them is asked again, and an ask ended the run it recited. */
-function unwritten(next, to) {
-  if (filling) for (const i of wanted) i < next ? ended.add(i) : forget(i);
-  if (filling) wanted.clear();
-  filling = false;
+/** The server wrote none of `next..=to`: an ended frame among them is asked again, and the run it names, if still running, has ended. */
+function unwritten(next, to, running) {
+  if (running) {
+    for (const i of wanted) i < next ? ended.add(i) : forget(i);
+    wanted.clear();
+    filling = false;
+  }
   for (const i of ended) if (i >= next && i <= to) forget(i);
   serveWant();
 }
@@ -582,7 +584,7 @@ function fillHandlers(from, to) {
       filling = false;
       issueFill();
     },
-    onEnded: (next, last) => ep === epoch && unwritten(next, last),
+    onEnded: (next, last) => ep === epoch && unwritten(next, last, filling && last === to && next >= from && next <= to),
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
       if (ep !== epoch || lost()) return;
