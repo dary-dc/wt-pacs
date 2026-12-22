@@ -48,7 +48,7 @@ echo "{\"wt_url\": \"https://127.0.0.1:$IN/\", \"cert_sha256\": \"$HASH\"}" > "$
 sleep 2
 
 run() { NODE_PATH="${NODE_PATH:-$(npm root -g)}" node lab/session-survival/handover_dry.mjs --base "http://127.0.0.1:$HTTP" \
-  --control "$CTRL" --rounds "$ROUNDS" --out "$OUT/rows.jsonl" "$@"; }
+  --control "$CTRL" --rounds "$ROUNDS" --out "$OUT/rows.jsonl" ${DRY_ARGS:-} "$@"; }
 run --events rebind,rebind --at 3,6
 run --events cut --at 3
 run --events rebind,cut --at 3,6
