@@ -201,6 +201,8 @@ Closes 2026-12-29 23:59 UTC.
 | LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
 | FINDINGS-WITHOUT-ACTION-FIX (appended by FINDINGS-WITHOUT-ACTION-REVIEW, 12-22 15:41: B1, B2; M1, M2; m1 to m4) | 12-22 15:40 | — | the four briefs and `docs/queue/FINDINGS-WITHOUT-ACTION/page.md` corrected in place; three doc lines on `claude/findings-docs-fix` from `claude/release-v0`, draft PR | 12-23 20:00 |
 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW | 12-22 15:40 | FINDINGS-WITHOUT-ACTION-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
+| MENDED-FRAME-TEST (appended by FINDINGS-WITHOUT-ACTION-FIX, 12-22 17:10) | 12-22 17:00 | — | `claude/mended-frame-test` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
+| MENDED-FRAME-TEST-REVIEW | 12-22 17:00 | MENDED-FRAME-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
 | WANT-ORDER-ONCE (from here: appended by WASTE-CLIENT, 12-22 15:50) | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/want-order-once` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |
 | WANT-ORDER-ONCE-REVIEW | 12-22 15:50 | WANT-ORDER-ONCE done | blind, §Reviews; not merged | 12-28 12:00 |
 | KEPT-PASS-ON-NEED | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/kept-pass-on-need` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |
@@ -1139,6 +1141,19 @@ today's code and keep, row or exclude each with its reason. The three stale doc 
 ### FINDINGS-WITHOUT-ACTION-FIX-REVIEW
 
 By §Reviews: each finding closed as the findings file states it, the four briefs against their sources, nothing else changed.
+
+### MENDED-FRAME-TEST
+
+*Plan.* `docs/queue/FINDINGS-WITHOUT-ACTION/page.md` §The integrity check's six findings, row 2. `client/decode/decoder.js` `checked` decodes a
+mismatched frame once more on another route and keeps that picture; no test holds it: the mutant returning the first route's samples as exact
+(`return { ...r, exact: true }` on the second match) passes every client test (12-22). Smallest change: one test in `decoder.test.mjs` with a stub codec
+whose first route gives wrong samples and whose second gives the right ones: the consumer gets the second picture, `exact: true`, `mismatchOn` the first
+route; and one where both are wrong: `exact: false`, both routes named. Mutate: the first-route mutant, `exact` flipped, `mismatchOn` dropped, the avoided
+route not passed; each fails. No product change. Gate `--brief`; CI read after the push.
+
+### MENDED-FRAME-TEST-REVIEW
+
+By §Reviews: each mutant re-run fails the new test; the test's claim as its doc comment states it; nothing but tests changed.
 
 ### The client's wastes (appended by WASTE-CLIENT, 12-22 15:50)
 
