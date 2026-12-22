@@ -2,6 +2,8 @@
 """switches.py's choices without a phone: the arms, order and switch times as given, its own tab and no other, the
 first evaluate retried past a missing context, the transport file kept outside client/, and the phone's adb commands
 read off a fake adb."""
+import contextlib
+import io
 import json
 import os
 import shlex
@@ -224,6 +226,12 @@ class Offsets(unittest.TestCase):
     def test_no_seed_is_no_offset(self):
         self.assertEqual(switches.round_offsets_ms(None, 937, 3), [0, 0, 0])
 
+    def test_offsets_are_refused_with_a_seed_or_below_zero(self):
+        """Offsets are either drawn from --seed or given, never both, and none is negative."""
+        for extra in (["--pace", "937", "--seed", "1", "--offsets", "48"], ["--offsets", "48,-1"]):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a=", *extra])
+
     def test_a_seed_needs_a_pace(self):
         with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
             switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a=", "--seed", "1"])
@@ -353,6 +361,27 @@ class Run(unittest.TestCase):
         rows = self.rows()
         self.assertEqual([(r["offset_ms"], r["time_base"]) for r in rows],
                          [(48, "ready"), (48, "ready"), (694, "ready"), (694, "ready")])
+
+    def test_given_offsets_reach_each_round_and_its_rows(self):
+        """--offsets sets round r's offset as given, so a void try can be run again at the void round's o_r."""
+        a = switches.parse(["--base", "http://h", "--transport", "t", "--out", self.out, "--arm", "a=", "--arm",
+                            "b=x=1", "--order", "a,b;b", "--settle", "0", "--simulate", "--offsets", "694,457"])
+        with mock.patch.object(switches, "check_transport"), \
+                mock.patch.object(switches.devtools, "tabs", return_value=[]), \
+                mock.patch.object(switches, "one_round", return_value={"result": {}}) as one_round:
+            switches.run(a)
+        self.assertEqual([c.args[4] for c in one_round.call_args_list], [694, 694, 457])
+        self.assertEqual([(r["arm"], r["offset_ms"]) for r in self.rows()], [("a", 694), ("b", 694), ("b", 457)])
+
+    def test_offsets_must_be_one_a_round(self):
+        """A count of offsets other than the rounds' stops the run before any round."""
+        a = switches.parse(["--base", "http://h", "--transport", "t", "--out", self.out, "--arm", "a=",
+                            "--rounds", "2", "--settle", "0", "--simulate", "--offsets", "48"])
+        with mock.patch.object(switches, "check_transport"), \
+                mock.patch.object(switches, "one_round") as one_round:
+            with self.assertRaises(SystemExit):
+                switches.run(a)
+        one_round.assert_not_called()
 
     def test_the_always_on_setting_is_fixed_before_the_cell_and_read_at_each_try(self):
         a = switches.parse(["--base", "http://h", "--transport", "t", "--out", self.out, "--arm", "a=",

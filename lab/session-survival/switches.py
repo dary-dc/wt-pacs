@@ -5,7 +5,7 @@ phone. Standard library only.
 
   switches.py --base URL --transport FILE --out rows.jsonl --arm NAME=QUERY [--arm ...]
               [--rounds 4 | --order A,B;B,A] [--switch wifi-off@8 --switch wifi-on@20] [--fill 64] [--pace 937]
-              [--seed N] [--settle 20] [--budget S] [--page PATH] [--ready JS] [--ready-at JS] [--done JS] [--result JS]
+              [--seed N | --offsets MS,...] [--settle 20] [--budget S] [--page PATH] [--ready JS] [--ready-at JS] [--done JS] [--result JS]
               [--net-log FILE] [--mobile-data-always-on 0|1] [--adb "adb -s SERIAL"] [--port 9222] [--simulate]
 """
 import argparse
@@ -63,6 +63,13 @@ def round_order(arms, rounds, order):
         return plan
     names = list(arms)
     return [names[r % len(names):] + names[:r % len(names)] for r in range(rounds)]
+
+
+def parse_offsets(text):
+    offsets = [int(ms) for ms in text.split(",")]
+    if any(ms < 0 for ms in offsets):
+        raise ValueError(f"--offsets {text!r} has a negative offset")
+    return offsets
 
 
 def round_offsets_ms(seed, pace_ms, rounds):
@@ -253,7 +260,9 @@ def fix_always_on(device, value):
 def run(a):
     arms = dict(a.arm)
     plan = round_order(arms, a.rounds, a.order)
-    offsets = round_offsets_ms(a.seed, a.pace, len(plan))
+    offsets = a.offsets or round_offsets_ms(a.seed, a.pace, len(plan))
+    if len(offsets) != len(plan):
+        raise SystemExit(f"STOP: --offsets gives {len(offsets)} offsets for {len(plan)} rounds")
     check_transport(a.base, a.transport)
     device = Simulated(a.port) if a.simulate else Phone(a.adb, a.port)
     if a.mobile_data_always_on is not None:
@@ -301,6 +310,8 @@ def parse(argv=None):
     ap.add_argument("--switch", action="append", type=parse_switch,
                     help="ACTION@S, s from the page's ready (--ready-at, else the driver's first true --ready), plus the round's offset")
     ap.add_argument("--seed", type=int, help="draws each round's offset in [0, --pace) ms (default: no offset)")
+    ap.add_argument("--offsets", type=parse_offsets,
+                    help="MS,... each round's offset as given, one a round; a void re-run is --order ARM --offsets O_R")
     ap.add_argument("--fill", type=int, default=64, help="frames, 0 to leave the page's own")
     ap.add_argument("--pace", type=int, default=0, help="ms between asks, 0 for a fill")
     ap.add_argument("--settle", type=float, default=20, help="s between rounds")
@@ -319,6 +330,8 @@ def parse(argv=None):
     a = ap.parse_args(argv)
     if a.simulate and (a.net_log or a.mobile_data_always_on):
         ap.error("--net-log and --mobile-data-always-on follow a phone's adb; --simulate has none")
+    if a.seed is not None and a.offsets:
+        ap.error("--seed draws the offsets and --offsets gives them: one or the other")
     if a.seed is not None and a.pace <= 0:
         ap.error("--seed draws offsets in [0, --pace): it needs a --pace")
     a.switch = sorted(a.switch or [("wifi-off", 8.0), ("wifi-on", 20.0)], key=lambda s: s[1])
