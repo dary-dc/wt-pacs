@@ -61,7 +61,7 @@ downloads "everything" and the owner's worry is met by the seconds' cap itself.
 | a fixed number of frames or MB | not a separate arm | at one link rate it is a number of seconds (D): 2 s at 20 Mbit/s is 5 MB, 11 frames, which **K2S** carries; they differ only across rates (§2's table), which one link cannot show |
 | the rest of the series when under a size | not a separate arm | on `dbts_b1` at 20 Mbit/s the rest, 16 MB, is under 10 s of link (25 MB): it is **WS** (D) |
 | K = 2 s of link | arm **K2S** (with the stop) | the smallest K that covers a group in flight past D at 20 Mbit/s |
-| K only while the reader moves one way | not run | on every cell below the reader moves one way or jumps, so it equals its parent K (T); it saves only the bytes behind a turn; left for the review's advocate |
+| K only while the reader moves one way | not run in §6 or §7; run once in §9 | *Corrected 2026-12-22 (review, B1):* culled here as "on every cell below the reader moves one way or jumps, so it equals its parent K" (T), which is wrong: on JUMP the reader is still from the open to the jump (`run.mjs` `JUMP: { afterMs: 500, path: [N - 1], dwell: 0 }`), so a K gated on a one-way move has nothing kept in flight there and equals N (T); no sourced hard constraint eliminates it |
 
 **The stop** is `claude/jump-wait`'s client change at `16f37f70d` (`a-jump-during-a-fill.md`, PR 632, not merged): on a
 want that leaves its run, the frames in flight the new want dropped are stopped. It is in every arm whose name ends in
@@ -91,8 +91,9 @@ round. Eight rounds, 6 arms × 5 cells = 240 visits.
 shown" is that minus the distinct frames the path shows × their mean (D).
 
 **Run.** The driver and the browsers on cores 0 to 2 (`taskset -c 0-2`), the relay alone on core 3; a visit whose relay
-timed itself late (`--self-timing`, p99 over its bound) is void and left out. *Amended 2026-12-22, after the smoke and
-before any counted visit:* the smoke (round 0, `rows/smoke.jsonl`, not counted) ran the driver unpinned, so its browsers
+timed itself late (`--self-timing`, p99 over its bound) is void and left out. *Amended 2026-12-22, after the smoke, pushed as round 1
+began* (its first counted visit started about 9 s before the push; the decision, outcomes and predictions were pushed
+17 minutes earlier, and the amendment states only the pinning the run used): the smoke (round 0, `rows/smoke.jsonl`, not counted) ran the driver unpinned, so its browsers
 shared the relay's core and 4 of its first 20 visits were void; the counted run is rounds 1 to 8. The smoke's SCROLL,
 SIL and JUMP rows were seen before this amendment; §5's predictions were not changed after it.
 
@@ -144,8 +145,13 @@ link) starts only then. Every N and NS visit on SIL waited at frame 16 to 18, 0.
 
 **The jump is bimodal** (M): every arm's jumps fall near 0.6 s or near 1.1 to 1.9 s. In the slow mode: N 1 of 8, N2 3,
 W 3, NS 6, WS 5, K2S 4. The three arms with the stop, 15 of 24; those without, 7 of 24 (Fisher, one-sided
-p = 0.02). In the fast mode W is about 80 ms behind N (670 against 590 ms): the keep group in flight, after the asks
-were ranked; on 12-02 the same jump waited ×3.5 ([`ask-model.md`](ask-model.md) §12.14, LTE). Not diagnosed: what
+p = 0.02). In the fast mode W is about 80 ms behind N (674 against 594 ms, medians of the
+jumps under 900 ms): the asks are ranked, so what is ahead of the jump's frames is what already sits in the bottleneck,
+the relay's standing queue, which the product's BBR sender keeps standing ([`transport-conclusions.md`](../../transport/transport-conclusions.md),
+the congestion controller's line: "it stands 27–294 ms of queue"); this relay holds 170 packets, 102 ms at 20 Mbit/s (D). So the 80 ms is the
+fixture's queue depth filled by the keep part, not a property of K: on a phone link it is that link's standing queue,
+longer behind a deep radio buffer, shorter under queue management (T). *Corrected 2026-12-22 (review, m1); it was given as
+"the keep group in flight".* On 12-02 the same jump waited ×3.5 ([`ask-model.md`](ask-model.md) §12.14, LTE). Not diagnosed: what
 sends a jump to the slow mode, and why the stop sends it there more often on the product's viewer, while on the
 stand-in page it made the jump sooner (`a-jump-during-a-fill.md` on `claude/jump-wait` `16f37f70d`).
 
@@ -193,7 +199,7 @@ From `7c30a56df` (§7 pushed before its first visit); rows `rows/recheck.jsonl`,
 | SCROLL, ms | 3 841 | 4 140 | 3 814 | 3 292 (−548) | 3 449 (−392) | 3 466 (−375) |
 | JUMP, ms | 817 | 839 | 1 120 (+304) | 1 050 (+234) | 1 120 (+302) | **782 (−35)** |
 | JUMP, in the slow mode | 4 of 8 | 4 | 5 | 4 | 5 | 3 |
-| JUMP, the fast mode's median | 585 | 611 | 585 | 697 | 653 | 671 |
+| JUMP, the fast mode's median (jumps under 900 ms) | 584 | 601 | 585 | 682.5 | 653 | 671 |
 | MB, JUMP | 11.5 | 11.5 | 11.9 | 13.4 | 12.4 | 12.4 |
 
 Against §7's predictions: WC = WS **met** in sign (+302 here, +792 there, both in the slow mode more often than N);
@@ -202,17 +208,23 @@ K2C sooner than K2S by 150 ms or more **met** (−268); K2C later than N by 50 t
 
 **Why the letter is not the reading** (M, both runs): the jump is bimodal in every arm, and N itself went to the slow
 mode 1 of 8 times in §6 and 4 of 8 here, so a median of 8 counts modes. Within the fast mode, where the two runs agree,
-every K arm is later than N by 60 to 110 ms (W 674, WS 684, K2S 676 and 697, WC 653, K2C 671 against N's 585 to 611),
-the capped stop included: the cost of the keep group in flight is about 80 ms whatever the stop. Pooled over both runs
-the arms with a stop of any kind reach the slow mode 29 of 48 times (K2C 3 of 8), those without 15 of 40 (Fisher,
-one-sided p = 0.03); the slow mode follows a slower fill (median 3.97 s against 3.67 s), a lead, not a diagnosis.
+every K arm is later than N by 52 to 99 ms (W 674, WS 684, K2S 674 and 682.5, WC 653, K2C 671 against N's 584 to 601;
+medians of the jumps under 900 ms, the split no jump falls near: none between 877 and 1 028 ms), the capped stop
+included: what the keep part has put in the relay's standing queue (§6) costs about 80 ms whatever the stop. *Corrected
+2026-12-22 (review, m2): it gave the upper middle of an even count (K2S 697, N2 611, N 585) as the median, and 60 to 110 ms.*
+Pooled over both runs the arms with a stop of any kind reach the slow mode 32 of 56 times with K2C (one-sided Fisher
+against 15 of 40 without a stop, p = 0.045) and 29 of 48 without it (p = 0.027). *Corrected 2026-12-22 (review, m3): it
+gave 29 of 48 as "any kind", which leaves K2C out.* The slow mode follows a slower fill (median 3.97 s against 3.67 s),
+and in every one of the 96 jumps of both runs it comes with the relay's queue overflowing (4 040 to 16 857 datagrams
+dropped a visit) while no fast-mode jump overflowed more than 730 (M): a lead for its own row, not a diagnosis.
 
 ## 8 · Verdict, with its scope
 
 **Outcome Z, provisional**: K = 0 stays the default. On `dbts_b1-q8-g8` at 20 Mbit/s and 40 ms, on this host, every K
 tried removes waits a reader meets, 0.35 to 1.3 s on a scroll past the memory window, a 1.7 s or 3 s silence while
 scrolling and a return to a seen frame, at no extra byte where the reader goes on to see the series and 1 to 4.5 MB where
-not; and every K costs a far jump while it keeps about 80 ms in the jump's usual (fast) mode, past the rule's 50 ms.
+not; and every K costs a far jump while it keeps about 80 ms in the jump's usual (fast) mode, past the rule's 50 ms: the
+relay's standing queue the keep part fills, so the size of that cost is this link's queue depth (§6), not K's.
 K2C (2 s of link, the stop capped at the keep reach) passes by the median of the re-check, and only by fewer visits
 in the slow mode; it is not proposed on that. Provisional because the jump's slow mode, which every arm reaches and
 today's default too, decides the median more than K does, and is not explained.
