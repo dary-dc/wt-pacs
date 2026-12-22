@@ -5,6 +5,9 @@ for the protocol of `docs/design/exact-behind-fill.md` §5 (`claude/exact-behind
 which leaves them to "the protocol row … written by a session that will not run it" (D:146-147). No counted run of
 EXACT-PAUSES-FILL exists at this writing: no status file, no `docs/queue/EXACT-PAUSES-FILL/` but this page, no
 `claude/exact-pauses-fill` branch (read 21:40 UTC). The run cites this page at its commit and writes no predictions of its own.
+*Corrected 2026-12-22 by EXACT-PAUSES-PREDICT-FIX* (`docs/queue/EXACT-PAUSES-PREDICT-REVIEW/findings.md`, B1, B2, m1 to m3), each in
+place with its first wording quoted, by a session that will not run EXACT-PAUSES-FILL; still no run, status file or branch of it
+(read 22:00 UTC).
 
 Labels: **measured** (a row timed it, named), **read**, **derived** (computed here from measured or read inputs, the
 arithmetic shown), **theory** (argued from §2 and §4, untested). Every Δ is an arm against the release, same round, cell
@@ -21,8 +24,8 @@ contain zero.
 | the release's press, read-ahead | CLEAN 935, LTE 1 284, LOSS 2 674, DEEP18 2 177 ms | measured, READ-AHEAD-O1, LC:150 |
 | the press with the fill over | LOSS 1 091, DEEP18 1 199, LTE 574 ms; CLEAN not measured (floor 193 ms, its excess the decode, LC:226) | measured, LC:147 |
 | E, the excess behind the fill (window) | LOSS 1 533, DEEP18 1 119, LTE 64 ms; CLEAN ≤ 170 ms | derived: the two rows above |
-| D, fill bytes already handed to quinn at the press | ≥ 1.9 MB (derived by EXACT-LEVERS, D:72-75); 5.1 MB written ahead on one connection (measured, D:75-77); ≤ 10 MB, the send window (read, D:63) | as given |
-| W, the view's bytes in the network | from 2 BDP (BBR's cwnd gain, D:50-51, theory) to the measured standing queue's 294 ms (D:51), capped by the form's queue: LOSS 200-400 kB, DEEP18 207-662 kB, LTE 475 kB-1.84 MB, CLEAN 240 kB (BBR's initial window, LC:428)-450 kB | derived |
+| D, fill bytes already handed to quinn at the press | about 1.9 MB (derived by EXACT-LEVERS, D:72-75; *corrected (m3)*, first written "≥ 1.9 MB"); 5.1 MB written ahead on one connection (measured, D:75-77); ≤ 10 MB, the send window (read, D:63) | as given |
+| W, the view's bytes in the network | one BDP in the pipe plus what stands in the queue: from one BDP queued (2 BDP, BBR's cwnd gain, D:50-51, theory) to the measured standing queue's 294 ms (D:51), the queue capped by the form's (LC:78-82). BDP = rate × round trip: LOSS 2.5 MB/s × 40 ms = 100 kB, queue min(735, 300) kB, W 200-400 kB; DEEP18 2.25 MB/s × 46 ms = 104 kB, queue min(662 kB, 1.8 MB), W 207-765 kB; LTE 6.25 MB/s × 38 ms = 238 kB, queue min(1.84, 4.95) MB, W 475 kB-2.08 MB; CLEAN 11.25 MB/s × 2 ms = 23 kB, queue min(3.3 MB, 450 kB), W 240 kB (BBR's initial window, LC:428, above 2 BDP's 45 kB)-473 kB. *Corrected (m2)*: first written "capped by the form's queue: LOSS 200-400 kB, DEEP18 207-662 kB, LTE 475 kB-1.84 MB, CLEAN 240 kB (BBR's initial window, LC:428)-450 kB", the upper end taken as the queue alone except LOSS's | derived |
 | N, fill streams buffered at the press | D ÷ 464 166 B (the mean view frame, LC:137): 4 (1.9 MB) to 11 (5.1 MB) | derived |
 | the keep part at a 1 s press | not started on LOSS and DEEP18; running on CLEAN and LTE | measured, `claude/work-ledger:docs/queue/READ-AHEAD-O1.md` at `ecf047fbd` :34 |
 
@@ -37,7 +40,9 @@ new fill frames but not D (D:66-72), so cause 2 lasts while D drains. Over the e
   D ≥ F**, and at D = 1.9 MB LOSS 0.10, DEEP18 0.11, LTE 0.04, CLEAN 0.02 s (derived). This is D:116-118's "P alone may gain
   little of the excess".
 * **P with B**: only W is left beside the exact frame (D:95, D:118-119), so the gain is (F − W) ÷ rate: LOSS 0.70-0.78,
-  DEEP18 0.66-0.86, LTE 0.05-0.27, CLEAN 0.15-0.17 s (derived), and never more than E (D:113-114, the bound).
+  DEEP18 0.61-0.86, LTE 0.01-0.27, CLEAN 0.15-0.17 s (derived), and never more than E, this page's derived bound (the press
+  less the press with the fill over, LC:147), tighter than D:113-114's bound, the 1.3-1.7 s excess over the link floor.
+  *Corrected (m1, m2)*: first written "DEEP18 0.66-0.86, LTE 0.05-0.27" and "never more than E (D:113-114, the bound)".
 * **P with R**: R drops what quinn buffers for a stream the client has cancelled; W still arrives (D:96). The client cancels
   only a stream it has seen (D:96); the fill's streams go one after another in rank order (D:17, S6 at D:190-191), so each
   of the N buffered streams starts, reaches the client and is stopped a round trip plus the standing queue later, at the
@@ -54,13 +59,13 @@ misses is evidence about that rest, not a refutation of the model's direction.
 
 | cell | arm | press to *✓ Lossless*, Δ | label | refuted if |
 | --- | --- | --- | --- | --- |
-| LOSS | P | 0 to −0.10 s: tie | derived (D ≥ 1.9 MB) | median Δ below −0.25 s, or P's interval excludes zero |
+| LOSS | P | 0 to −0.10 s: tie | derived (D 1.9-5.1 MB; *corrected (m3)*, first written "D ≥ 1.9 MB") | median Δ below −0.25 s, or P's interval excludes zero |
 | LOSS | B | tie | theory | B's interval excludes zero on the faster side |
 | LOSS | P with B | −0.70 to −0.78 s, beyond its interval | derived | interval contains zero, or median above −0.35 s |
 | LOSS | P with R | between P's and P with B's: −0.65 s to 0 | derived | median faster than P with B's by more than P with B's half-interval, or slower than P's beyond its interval |
 | DEEP18 | P | 0 to −0.11 s: tie | derived | median below −0.25 s, or interval excludes zero |
 | DEEP18 | B | tie | theory | interval excludes zero on the faster side |
-| DEEP18 | P with B | −0.66 to −0.86 s, beyond its interval | derived | interval contains zero, or median above −0.33 s |
+| DEEP18 | P with B | −0.61 to −0.86 s, beyond its interval (*corrected (m2)*, first written "−0.66 to −0.86 s") | derived | interval contains zero, or median above −0.31 s, half the gain's lower end as LOSS's (first written "−0.33 s") |
 | DEEP18 | P with R | between P's and P with B's: −0.71 s to 0 | derived | as LOSS |
 | LTE | every arm | tie (E = 64 ms is all there is to gain) | derived from measured | any arm's median below −0.15 s with its interval excluding zero |
 | CLEAN | every arm | tie (the press is the decode, LC:226) | derived from measured | any arm's median below −0.10 s with its interval excluding zero |
@@ -87,7 +92,7 @@ Both readings are predicted, so neither is written after a run:
 | CLEAN, LTE | P, P′ | tie, P′ tied with P (D far above F) | derived | either's interval excludes zero on the faster side by more than 0.10 s |
 | CLEAN, LTE | B | tie | theory | interval excludes zero on the faster side |
 | CLEAN | P with B | −0.15 to −0.17 s from the link | derived | slower than the release beyond its interval; a gain beyond −0.25 s says the rest above is the share or the client, not the link |
-| LTE | P with B | −0.05 to −0.27 s | derived | interval contains zero with median above −0.03 s |
+| LTE | P with B | −0.01 to −0.27 s: a tie is inside it (*corrected (m2)*, first written "−0.05 to −0.27 s") | derived | slower than the release beyond its interval; a gain beyond −0.27 s is the rest above, as CLEAN's (first written "interval contains zero with median above −0.03 s", which the corrected range no longer supports) |
 | CLEAN, LTE | P with R | between P's and P with B's | derived | as the window table |
 | LOSS, DEEP18 under (b) | P, P′, P with B, P with R | as the window rows of their form, P′ tied with P | derived | as there |
 
@@ -100,9 +105,10 @@ Both readings are predicted, so neither is written after a run:
 | first picture | B, P with B | tie: a send window that follows cwnd keeps the pipe full (theory); on one connection the window alone cost the fill +13 to +108 ms (measured, D:95) | theory | slower beyond its interval |
 | refill end after the press | P, P′ | +1 round trip (the resume's ask) to +0.93 s: from +0.04-0.05 s (derived, LOSS, DEEP18, LTE) to EXACT-LEVERS' +0.37 to +0.93 s under Cubic (measured, D:41-42) | derived, measured bound | earlier than the release beyond its interval, or later by over 1.5 s |
 | refill end | B | 0 to +0.11 s | measured analog, D:95 | later by over 0.3 s |
+| refill end | P with B | P's plus B's: +0.04 s to +1.04 s (P's +0.04 s to +0.93 s, derived and measured, D:41-42; B's 0 to +0.11 s, measured analog, D:95) | derived from two bounds; that the two costs add is theory | earlier than the release beyond its interval, or later by over 1.8 s (P's 1.5 s plus B's 0.3 s). *Added (B2)*: first written with no row for P with B |
 | refill end | P with R | P's, plus the bytes sent twice ÷ rate | derived | earlier than P's beyond its interval |
 | bytes sent twice | P, P′, B, P with B | 0: no stream is reset; what was written still arrives (D:66-72) | read | any arm but P with R above zero beyond the release's |
-| bytes sent twice | P with R | N × (RTT + q) × rate ÷ 2 plus at most one frame in progress: LOSS 0.34-2.2 MB, DEEP18 0.37-2.2 MB (derived; never above D) | derived | above D, or zero |
+| bytes sent twice | P with R | N × (RTT + q) × rate ÷ 2 plus at most one frame in progress: LOSS 4 × 67 ms × 1.25 MB/s = 0.34 to 11 × 160 ms × 1.25 MB/s = 2.2 MB, DEEP18 4 × 73 ms × 1.125 MB/s = 0.33 to 11 × 340 ms × 1.125 MB/s = 4.2 MB, as its time cost: 1.87 s × 2.25 MB/s (derived; never above D, 5.1 MB at N = 11). *Corrected (B1)*: first written "DEEP18 0.37-2.2 MB", LOSS's rate and upper end | derived | above D, or zero |
 
 ## Fixtures and limits (§5's, D:148-150)
 
