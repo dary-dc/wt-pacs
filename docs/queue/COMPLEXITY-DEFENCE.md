@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:02 UTC
-heartbeat: 2026-12-22 03:02 UTC
+heartbeat: 2026-12-22 03:03 UTC
 by: EhQbPeUz
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Checked by: every mark cites a commit or a doc path at `aa8e4958e`; a spot-check
 
 ## Resume
 
+2026-12-22 03:03 UTC: 03:15 plan pushed; five defenders (one per skeptic page) writing docs/queue/COMPLEXITY-DEFENCE/{server,client,decode,ingest,build}.md in the ledger work tree /tmp/wt-ledger, read at aa8e4958e (repo unshallowed). Next: push each section as it lands, assemble page.md, spot-check five citations, ledger.py done.
 2026-12-22 03:02 UTC: claimed. Next: the brief.
 
 ## Result
