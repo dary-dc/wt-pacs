@@ -66,7 +66,7 @@ All drafts; merging or closing each is the owner's.
 
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
-  #606, gathered into #NNN); the phone sitting runs it.
+  #606, gathered into #624); the phone sitting runs it.
 * **The next phone round** (amendment by a session that will not run it, [`devices.md`](../devices.md) §7): records
   the decoder route and per-frame arrivals, varies the decoder count; decides the target view and what bounds a fill.
   Its cells: the device model's prediction ([`device-model.md`](../decode/mobile/device-model.md)), G-scroll
