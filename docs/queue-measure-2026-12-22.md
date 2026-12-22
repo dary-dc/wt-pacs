@@ -337,6 +337,8 @@ Closes 2026-12-29 23:59 UTC.
 | PAGE-MESSAGES-TRIM-REVIEW | 12-22 22:35 | PAGE-MESSAGES-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-MESSAGES-TRIM-FIX (appended by PAGE-MESSAGES-TRIM-REVIEW, 12-22 23:40: B1; m1, m2) | 12-22 23:40 | — | `claude/page-messages-trim`, PR 684 updated; a test that fails first | 12-28 12:00 |
 | PAGE-MESSAGES-TRIM-FIX-REVIEW | 12-22 23:40 | PAGE-MESSAGES-TRIM-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| PAGE-MESSAGES-TRIM-FIX-2 (appended by PAGE-MESSAGES-TRIM-FIX-REVIEW, 12-23 00:05: m1) | 12-23 00:05 | — | `claude/page-messages-trim`, PR 684 updated; docs only | 12-28 12:00 |
+| PAGE-MESSAGES-TRIM-FIX-2-REVIEW | 12-23 00:05 | PAGE-MESSAGES-TRIM-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | WIRE-ASKS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/wire-asks-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
@@ -2369,6 +2371,18 @@ name, pointing at `join`; `docs/design/api-v0.md` §4's *Today* list names `join
 ### PAGE-MESSAGES-TRIM-FIX-REVIEW (appended by PAGE-MESSAGES-TRIM-REVIEW, 12-22 23:40)
 
 By §Reviews; the three findings closed, the mutants redone, nothing else changed; end "ready to merge: branch, commit".
+
+### PAGE-MESSAGES-TRIM-FIX-2 (appended by PAGE-MESSAGES-TRIM-FIX-REVIEW, 12-23 00:05: m1)
+
+*Plan.* From `docs/queue/PAGE-MESSAGES-TRIM-FIX-REVIEW/findings.md` m1, on `claude/page-messages-trim` (PR 684), nothing else.
+`docs/design/api-v0.md` §3's *Today*: the out list drops `resumed`, `recycled` and the count says what the downloader now says,
+read from `client/transport/downloader.js`'s `toConsumer` kinds at the branch's tip (and the in count, re-read the same way);
+any other line of `api-v0.md` naming the two kinds as sent today, corrected in place. Docs only: no test; the comment budget and
+the gate's node tests rerun.
+
+### PAGE-MESSAGES-TRIM-FIX-2-REVIEW (appended by PAGE-MESSAGES-TRIM-FIX-REVIEW, 12-23 00:05)
+
+By §Reviews; the lists recounted from `downloader.js` at the tip, nothing else changed; end "ready to merge: branch, commit".
 
 ### WIRE-ASKS-TRIM
 
