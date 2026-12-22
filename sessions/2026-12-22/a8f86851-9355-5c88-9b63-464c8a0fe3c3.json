@@ -1,0 +1,28 @@
+{
+ "input": 159,
+ "read": 9640338,
+ "w5m": 0,
+ "w1h": 136781,
+ "out": 54533,
+ "requests": 84,
+ "side_requests": 0,
+ "start_load": 48009,
+ "peak_context": 171251,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.1136,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T00:10:57.430Z",
+ "through": "2026-12-22T00:40:33.321Z",
+ "session_id": "a8f86851-9355-5c88-9b63-464c8a0fe3c3",
+ "line": "usage: 84 requests (0 subagent), read 9640k, write 0 5m + 137k 1h, input 159, output 55k, start load 48k, peak context 171k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$4.11 at list price, claude-opus-5-5, through 2026-12-22 00:40 UTC",
+ "branch": "claude/rootless-publish",
+ "remote_session": "cse_01BSzJn1DWha7V8JisDzi4eN",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
