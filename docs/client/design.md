@@ -354,3 +354,9 @@ stills are a stack of exact frames once the ingest admits a real series (mixed s
 source: refused today). Over 12 bits waits with tiles (2026-10-10). A frame larger than the device's largest texture
 is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothing and said nothing;
 [`../../client/paint/README.md`](../../client/paint/README.md) §The contract). *Decides:* the `non-cine-series` page, then the owner.
+
+**One name per concept in the page's start messages.** *transport* names the transport file's URL, its contents and
+the client's module; `levels` reaches the decoder apart from `groupLength`; *decode* is D in the view's start and
+"deliver coded" in the downloader's. Options per item: rename, leave. *Proposed 2026-12-22, read, nothing built:* the
+URL one name and `levels` once, about 17 lines, nothing a deployment sees; the rest optional or left
+([`transport-and-decode-names.md`](evidence/transport-and-decode-names.md)). *Decides:* the owner's review.
