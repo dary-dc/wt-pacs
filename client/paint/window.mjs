@@ -16,6 +16,7 @@ import { paintReference } from "./reference.js";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const BIN = path.join(process.env.CARGO_TARGET_DIR ?? path.join(ROOT, "target"), "debug");
 const PLAIN = path.join(ROOT, "client/contract/av1/payloads/plain");
+const FRAMES = path.join(ROOT, "client/contract/frames");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8" }).trim();
 
@@ -54,8 +55,8 @@ const grey = (id) => [
   ["F, 1:1 again", [["key", "f"]], { frame: 0, fit: false }],
 ];
 const SERIES = [
-  ["window_grey16", ["g9", "g10", "g12", "g14"], grey],
-  ["window_rgb8", ["c8"], () => [["open, the surface's channel order", [], { frame: 0 }]]],
+  ["window_grey16", ["g8", "g9", "g10", "g9"].map((p) => path.join(PLAIN, `${p}.av1`)), grey],
+  ["window_rgb8", [path.join(FRAMES, "colour-8.j2c")], () => [["open, the surface's channel order", [], { frame: 0 }]]],
 ];
 // A budget of two grey frames makes steps miss; the second cache run reads what the first wrote.
 const small = (cache) => ["--budget", 12288, "--cache", cache, "--series", "s", "--version", "v1", "--cache-write-delay-ms", 50];
@@ -189,7 +190,7 @@ try {
   for (const [name, payloads, steps] of SERIES) {
     const frames = path.join(T, name);
     fs.mkdirSync(frames, { recursive: true });
-    payloads.forEach((p, i) => fs.symlinkSync(path.join(PLAIN, `${p}.av1`), path.join(frames, `${String(i).padStart(3, "0")}.av1`)));
+    payloads.forEach((p, i) => fs.symlinkSync(p, path.join(frames, `${String(i).padStart(3, "0")}.${p.endsWith(".av1") ? "av1" : "htj2k"}`)));
     run(`${BIN}/pack-series`, ["--metadata", path.join(ROOT, "lab/fixtures", name, "metadata.json"), "--frames", frames, "--output", `${frames}/series.sbnd`]);
     for (const [thread, flags] of PAINT_THREADS) await visit(name, frames, thread, flags(name), steps);
   }
@@ -201,7 +202,7 @@ try {
   meta.digests.frames = Array.from({ length: 12 }, (_, i) => meta.digests.frames[i % 4]);
   fs.writeFileSync(`${long}.json`, JSON.stringify(meta));
   fs.mkdirSync(long);
-  for (let i = 0; i < 12; i++) fs.symlinkSync(path.join(PLAIN, `${SERIES[0][1][i % 4]}.av1`), path.join(long, `${String(i).padStart(3, "0")}.av1`));
+  for (let i = 0; i < 12; i++) fs.symlinkSync(SERIES[0][1][i % 4], path.join(long, `${String(i).padStart(3, "0")}.av1`));
   run(`${BIN}/pack-series`, ["--metadata", `${long}.json`, "--frames", long, "--output", `${long}/series.sbnd`]);
   for (const [thread, flags, check, read] of LAB) {
     const stdout = await visit("window_grey16", long, `lab: ${thread}`, flags, () => [["the lab's run", 5500, null]], read);

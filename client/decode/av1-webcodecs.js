@@ -1,5 +1,5 @@
 /**
- * One AV1 stream's unit through WebCodecs, as a picture av1-frame.js merges, as av1-dav1d.js: a keyframe
+ * One AV1 stream's unit through WebCodecs, as a picture av1-frame.js places, as av1-dav1d.js: a keyframe
  * decodes alone, any other unit only after its predecessor, here. Only ≤ 10 bits, where it is exact.
  * docs/decode/README.md §AV1
  */
@@ -7,7 +7,8 @@ import { codecString, continues, sequence } from "./av1-payload.js";
 import { PROBES } from "./av1-probe.js";
 
 let groupLength = 1;
-const streams = {};
+let units = null;
+let probeDecoder = null;
 const probed = {};
 
 export async function init(d) {
@@ -20,7 +21,7 @@ export function probe(layout) {
     const p = PROBES[layout];
     if (!p) return false;
     try {
-      const pic = await stream("probe").picture(Uint8Array.from(atob(p.unit), (c) => c.charCodeAt(0)), { key: true });
+      const pic = await (probeDecoder ??= decoder(1)).picture(Uint8Array.from(atob(p.unit), (c) => c.charCodeAt(0)), { key: true });
       return pic.width === p.width && pic.height === p.height && checksum(pic) === p.fnv;
     } catch {
       return false;
@@ -28,8 +29,8 @@ export function probe(layout) {
   })());
 }
 
-/** The decoder of a stream (`top`, `low`): a split frame's two units decode side by side. `out()`: the next unit of its group may be sent. */
-export const picture = (bytes, unit, which = "top", out) => stream(which).picture(bytes, unit, out);
+/** The unit's picture; `out()`: the next unit of its group may be sent. */
+export const picture = (bytes, unit, out) => (units ??= decoder(groupLength)).picture(bytes, unit, out);
 
 /** FNV-1a over every sample of every plane, row by row: av1-probe.js's `fnv`. */
 function checksum({ width, height, planes }) {
@@ -44,8 +45,6 @@ function checksum({ width, height, planes }) {
 
 /** A unit with no frame and no error would hold its group's decoder forever; past this it is flushed. */
 const STALL_MS = 2000;
-
-const stream = (which) => (streams[which] ??= decoder(which === "top" ? groupLength : 1));
 
 /**
  * Flushed at a group's end and before a keyframe while it holds one, never inside it. Inside a group the next unit is
@@ -158,42 +157,20 @@ function decoder(length) {
   };
 }
 
-const FORMATS = { I420: [8, 1], I420P10: [10, 1], I444: [8, 3], I444P10: [10, 3], RGBX: [8, 3], BGRX: [8, 3] };
-// The byte of G, B and R in a pixel: Firefox returns an identity stream as RGB, its samples untouched. docs/decode/README.md §Why, and what would make it exact
-const RGB = { RGBX: [1, 2, 0], BGRX: [1, 0, 2] };
+const FORMATS = { I420: 8, I420P10: 10 };
 
-/** The frame's planes as a picture, if it is grey (4:0:0) or 4:4:4 identity; `seq` its sequence header's fields. */
+/** The frame's grey plane as a picture; `seq` its sequence header's fields. */
 async function readFrame(frame, seq) {
-  const [bits, components] = FORMATS[frame.format] ?? [];
-  if (!bits) throw new Error(`format ${frame.format}`);
-  if (RGB[frame.format] && seq.ss[0]) throw new Error(`a subsampled stream returned as ${frame.format}`);
+  const bits = FORMATS[frame.format];
+  if (!bits) throw new Error(`format ${frame.format}, not grey`);
   // mono_chrome: "does not contain U and V color planes" (AV1 §Color config semantics), so its 4:2:0 chroma is the decoder's own.
-  if (components === 1 && !seq.mono) throw new Error("4:2:0 without mono_chrome");
-  // From the header, as dav1d's path: the frame's colorSpace echoes the codec string, not the stream.
-  if (components === 3 && seq.mc !== 0) throw new Error(`4:4:4 with matrix ${seq.mc}`);
-  if (RGB[frame.format]) return planar(frame, RGB[frame.format]);
+  if (!seq.mono) throw new Error("4:2:0 without mono_chrome");
   const size = frame.allocationSize();
   const buf = new ArrayBuffer(size);
-  const layout = await frame.copyTo(buf);
+  const [{ offset, stride }] = await frame.copyTo(buf);
   const shift = bits > 8 ? 1 : 0;
   const heap = new (bits > 8 ? Uint16Array : Uint8Array)(buf, 0, size >> shift);
   // copyTo's layout is in bytes.
-  const planes = layout.map(({ offset, stride }) => ({ heap, offset: offset >> shift, stride: stride >> shift }));
   const { width, height } = frame.visibleRect;
-  return { width, height, bits, planes: planes.slice(0, components) };
-}
-
-/** An 8-bit RGB frame as the G, B and R planes the stream was coded in. */
-async function planar(frame, at) {
-  const { width, height } = frame.visibleRect;
-  const px = new Uint8Array(frame.allocationSize());
-  const [{ offset, stride }] = await frame.copyTo(px);
-  const planes = at.map((c) => {
-    const heap = new Uint8Array(width * height);
-    for (let y = 0, o = 0; y < height; y++) {
-      for (let s = offset + y * stride + c, x = 0; x < width; x++, s += 4) heap[o++] = px[s];
-    }
-    return { heap, offset: 0, stride: width };
-  });
-  return { width, height, bits: 8, planes };
+  return { width, height, bits, planes: [{ heap, offset: offset >> shift, stride: stride >> shift }] };
 }

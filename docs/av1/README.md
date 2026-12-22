@@ -2030,7 +2030,7 @@ any better than AV1_XFORM_QUANT_B." Neither release touches `tx_search.c`, and m
 
 **Not re-pinned.** Neither release changes the decoder, the lossless path or the alt-ref fault; the one fix on the
 product's path cannot arise one frame per run. A re-pin for the encoder's fuzz fixes would go straight to 3.15.3 and
-must first re-run: the client's golden payloads (`ingest/coded-frames/make_golden.py`, compared by the gate), row
+must first re-run: the client's golden payloads (`lab/av1/tools/make_golden.py`, moved 2026-12-22, compared by the gate), row
 VERSIONS' 22 cells (`lab/av1/tools/newer/aom_bytes.py`) against the new pin, row TOOL's synthetic matrix
 ([`lab/av1`](../../lab/av1/README.md) §The cells, the only inter cells), and, for 3.15.3, the `allintra` 7 bytes
 (the projections of rows 14 and 33, DBTSCALE) and row 15's 12-bit layers. Byte-identical there, every other byte and exactness result carries

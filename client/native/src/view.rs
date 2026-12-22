@@ -290,19 +290,16 @@ mod tests {
     use std::path::Path;
     use std::time::Duration;
 
-    const PAYLOADS: [&str; 4] = ["g9", "g10", "g12", "g14"];
+    const PAYLOADS: [&str; 4] = ["g8", "g9", "g10", "g9"];
 
-    /// The window check's grey series, its four AV1 payloads repeated to `count` frames, with each frame's digest.
+    /// A grey series of the lossy view's form, the four AV1 payloads repeated to `count` frames, with each frame's digest.
     fn series(count: usize) -> (String, Vec<Bytes>) {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let metadata = std::fs::read_to_string(root.join("lab/fixtures/window_grey16/metadata.json")).unwrap();
-        let mut metadata: serde_json::Value = serde_json::from_str(&metadata).unwrap();
-        let digests = metadata["digests"]["frames"].as_array().unwrap().clone();
-        metadata["frameCount"] = count.into();
-        metadata["digests"]["frames"] = (0..count).map(|i| digests[i % 4].clone()).collect();
-        let plain = root.join("client/contract/av1/payloads/plain");
-        let frames = (0..count).map(|i| std::fs::read(plain.join(format!("{}.av1", PAYLOADS[i % 4]))).unwrap().into()).collect();
-        (metadata.to_string(), frames)
+        let plain = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../client/contract/av1/payloads/plain");
+        let read = |name: &str, ext: &str| std::fs::read(plain.join(format!("{name}.{ext}"))).unwrap();
+        let digests: Vec<_> = (0..count).map(|i| String::from_utf8(read(PAYLOADS[i % 4], "xxh3")).unwrap().trim().to_string()).collect();
+        let metadata = serde_json::json!({"frameCount": count, "width": 64, "height": 48, "channels": 1, "codec": "av1",
+            "lossy": {"q": 8, "g": 1, "depth": 10}, "digests": {"algorithm": "xxh3-64", "frames": digests}});
+        (metadata.to_string(), (0..count).map(|i| read(PAYLOADS[i % 4], "av1").into()).collect())
     }
 
     fn digests(metadata: &str) -> Option<Vec<u64>> {

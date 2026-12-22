@@ -182,7 +182,7 @@ phone's web view isolates the page and allows loopback: [`evidence/app-shell-opt
 Rust's iOS and Android targets are Tier 2: guaranteed to build, tests not run by the Rust project, so the core's tests
 run on a simulator or device in this project's CI.
 
-* **The smallest shape, built 2026-10-28** (`native-window`, `client/native/src/window.rs`, feature `window`): winit 0.30 and M1's painter on the wgpu surface. It opens a series over `wt-pacs/1`, decodes and checks every frame, steps with the wheel and arrows without wrapping, sets the window by drag, and toggles 1:1 and fitted with F. Under Xvfb on lavapipe, `client/paint/window.mjs` drives it with xdotool over a committed 4-frame grey series (`lab/fixtures/window_grey16`) and one RGB frame (`window_rgb8`), since grey cannot show the surface's channel order. All 7 grey 1:1 paints, read back from the surface across the 4 frames, and the RGB one have |Δ| = 0; the fitted one is within 1 code, the bound it is held to, as M1 measured. An off-by-one window fails all 7; a channel swap in the shader or in the read-back fails the RGB paint (|Δ| 76); F ignored fails the fitted one (|Δ| 62).
+* **The smallest shape, built 2026-10-28** (`native-window`, `client/native/src/window.rs`, feature `window`): winit 0.30 and M1's painter on the wgpu surface. It opens a series over `wt-pacs/1`, decodes and checks every frame, steps with the wheel and arrows without wrapping, sets the window by drag, and toggles 1:1 and fitted with F. Under Xvfb on lavapipe, `client/paint/window.mjs` drives it with xdotool over a committed 4-frame grey series (`lab/fixtures/window_grey16`) and one RGB frame (`window_rgb8`), since grey cannot show the surface's channel order. All 7 grey 1:1 paints, read back from the surface across the 4 frames, and the RGB one have |Δ| = 0; the fitted one is within 1 code, the bound it is held to, as M1 measured. An off-by-one window fails all 7; a channel swap in the shader or in the read-back fails the RGB paint (|Δ| 76); F ignored fails the fitted one (|Δ| 62). *Corrected 2026-12-22:* with lossless AV1 to the lab, the grey series is the lossy view's form (plain `g8`, `g9`, `g10`, `g9`) and the RGB frame HTJ2K (`client/contract/frames/colour-8.j2c`); the |Δ| above are of the old frames, not rerun here.
 * **What it took:** 302 lines of Rust plus 40 changed in `paint.rs` so it draws into any texture, and 128 of check. winit brings 37 crates on Linux (92 `Cargo.lock` entries across every target), and `libxkbcommon-x11` at run time. A clean dev build of the crate on 4 cores goes from 56 s to 75–80 s. Only X11 was run; Wayland is built and untried.
 * **What it leaves for decision 2:** everything a toolkit or native UI is chosen for — text, menus, layout, accessibility, persistence — and the mobile window, untried. It shows that the core and the painter need nothing from the shape but a surface, so any row of the table can host them.
 
@@ -545,8 +545,9 @@ opened), and on `tokio`. Modules, each added by the step that needs it:
   hash-wasm and Python's `xxhash` already wrote (`client/decode/xxh3.test.mjs`'s lengths; the goldens'
   `NAME.xxh3`, 109 files).
 * **`decode`** (step 2): OpenJPH 0.31.0 and dav1d 1.5.4 at the WASM builds' pins (`client/decode/wasm/build/pins.sh`),
-  and the AV1 payload reader and split merge ported from `av1-payload.js` and `av1-frame.js`
-  ([`../av1/payload-format.md`](../av1/payload-format.md)). Behind a cargo feature, so the default build stays C-free.
+  and the AV1 payload reader ported from `av1-payload.js` and `av1-frame.js`
+  ([`../av1/payload-format.md`](../av1/payload-format.md)); *corrected 2026-12-22:* the split merge, the inverse RCT and
+  plain RGB are gone with lossless AV1 to the lab, refused by name. Behind a cargo feature, so the default build stays C-free.
   *Corrected 2026-10-28, found in #201:* not compiled from the WASM wrappers, which are emscripten bindings, but linked
   through the ingest's native shim `ingest/coded-frames/decode.cpp`; and every native decode opens a fresh decoder, so
   a mismatch is `false` at once rather than decoded again.
@@ -1005,7 +1006,7 @@ raw QUIC reach the store once each and the downloader ends owing none.
 | `view` | 3 | 4 | 2 | 1 intent + 1 `shown`, 1 upload |
 | `core` | 2 | 4 | 2 | 1 intent + 1 `shown`, 1 upload |
 
-Two copies because AV1 merges into `out` first; HTJ2K makes one. With the two-frame budget, evicted frames come back
+Two copies because AV1 merges into `out` first (*corrected 2026-12-22:* the merge is gone, AV1 offsets into `out` first); HTJ2K makes one. With the two-frame budget, evicted frames come back
 (from the wire or the cache) and the means rise: `view` 3.25–3.50 threads, 5.50 messages, 3.00 copies.
 
 **Where it departed from the mapping.**

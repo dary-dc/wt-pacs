@@ -1,6 +1,6 @@
-"""A series as AV1 payloads (docs/av1/payload-format.md), plain or optimized, or as the served HTJ2K, and
-nothing at all unless every frame decodes back, in-process, to the samples its checksum was written from;
-or as optimal quality, lossy AV1 whose every frame decodes from its group's keyframe (§Optimal quality).
+"""A series as the served HTJ2K, nothing at all unless every frame decodes back, in-process, to the samples its
+checksum was written from; or as optimal quality, lossy AV1 whose every frame decodes from its group's keyframe
+(docs/av1/payload-format.md §Optimal quality). Lossless AV1 is the lab's: lab/av1/tools/lossless.py.
 
 `coded()` is the entry: ingest/from-dicom codes through it; the lab's command is lab/av1/tools/ingest_coded.py.
 """
@@ -19,8 +19,8 @@ import xxhash
 ROOT = Path(__file__).resolve().parents[2]
 AOM = "3.15.1"
 DECODERS = "dav1d 1.5.4-0-g54706fc, openjph 0.31.0"
-FLAG_SIGNED, FLAG_RCT = 1, 2
-MAX_BITS, MAX_SPLIT = 16, 8
+FLAG_SIGNED = 1
+MAX_BITS = 16
 MAX_Q = 63
 CUT_DEPTH = 10
 HTJ2K_ARGS = ["-num_decomps", "5", "-block_size", "{64,64}", "-prog_order", "RPCL", "-reversible", "true"]
@@ -35,43 +35,6 @@ def container(bits):
 
 class Refused(Exception):
     pass
-
-
-def optimized_split(bits):
-    """k by depth after the offset: docs/av1/payload-format.md §Representation at ingest."""
-    return 0 if bits <= 9 else 3 if bits == 13 else 2
-
-
-def plan(s, representation, split=None, grey8="400"):
-    """The header and the streams: [(depth, layout, frame → int array h×w×c in coded planes)], layout "444",
-    "400" or "420" (grey with mid-grey chroma, full range: docs/av1/payload-format.md). `split` forces grey's k; None takes
-    the representation's."""
-    v = functools.lru_cache(1)(lambda i: s.frame(i).astype(np.int32) + s.offset)
-    bits = max(1, int(s.hi + s.offset).bit_length())
-    if s.ch == 3:
-        if bits > 8:
-            raise Refused(f"RGB of {bits} bits: no modality needs it and aomenc 3.15.1 cannot")
-        if representation == "plain":
-            return dict(bits=8, depth=8, split=0, flags=0), [(8, "444", lambda i: v(i)[..., [1, 2, 0]])]
-
-        def rct(i):
-            r, g, b = (v(i)[..., c] for c in range(3))
-            return np.stack([(r + 2 * g + b) >> 2, b - g + 256, r - g + 256], -1)
-        return dict(bits=8, depth=10, split=0, flags=FLAG_RCT), [(10, "444", rct)]
-    if bits > MAX_BITS:
-        raise Refused(f"grey of {bits} bits after the offset, over {MAX_BITS}")
-    if split is None and bits > 14:
-        raise Refused(f"grey of {bits} bits after the offset: no default layout over 14 bits, serve HTJ2K or --split")
-    if split is None:
-        split = max(0, bits - 12) if representation == "plain" else optimized_split(bits)
-    if not 0 <= split <= MAX_SPLIT:
-        raise Refused(f"split {split}, not 0 to {MAX_SPLIT}: the low stream is 8-bit")
-    depth = container(bits - split)
-    streams = [(depth, grey8 if bits <= 8 else "400", lambda i: v(i) >> split)]
-    if split:
-        streams.append((8, "400", lambda i: v(i) & ((1 << split) - 1)))
-    flags = FLAG_SIGNED if s.signed else 0
-    return dict(bits=bits, depth=depth, split=split, flags=flags), streams
 
 
 def ivf_units(path):
@@ -116,11 +79,6 @@ def pinned(build, codec):
     return True
 
 
-def wide(bits, signed, offset):
-    """Whether decodeFrame hands on two bytes a sample of an AV1 payload: client/decode/av1-frame.js's rule."""
-    return bits > 8 or bool(signed) and not (offset <= 128 and (1 << bits) - 1 - offset <= 127)
-
-
 def frame_digest(px, wide):
     """XXH3-64 of a frame as decodeFrame hands it on: docs/FIXTURES.md §Frame digests."""
     signed = px.dtype.kind == "i"
@@ -128,33 +86,16 @@ def frame_digest(px, wide):
     return xxhash.xxh3_64_hexdigest(np.ascontiguousarray(px, dt).tobytes())
 
 
-def encoder_args(preset, representation, depth, layout):
-    kind, _, n = preset.partition(":")
-    speed = ["--cpu-used=0"] if kind == "cpu0" else (["--allintra"] if kind == "allintra" else []) + [f"--cpu-used={n}"]
-    profile = 2 if depth == 12 else (1 if layout == "444" else 0)
-    args = ["--ivf", "--lossless=1", f"--bit-depth={depth}", f"--input-bit-depth={depth}", "--kf-max-dist=0",
-            "--threads=1", f"--profile={profile}", *speed]
-    if representation == "optimized":
-        args += ["--tune-content=screen", "--sb-size=64"]
-    # Identity under BT.709 primaries and the sRGB transfer is AV1's RGB signal: WebCodecs reports no matrix.
-    rgb = ["--color-primaries=bt709", "--transfer-characteristics=srgb", "--matrix-coefficients=identity"]
-    return args + {"400": ["--monochrome"], "420": [], "444": rgb}[layout]
-
-
-def write_y4m(path, frames, depth, layout):
-    """Grey as 4:2:0 with neutral chroma, which --monochrome drops; three channels as 4:4:4, the first as luma."""
+def write_y4m(path, frames, depth):
+    """Grey as 4:2:0 with neutral chroma, which --monochrome drops."""
     h, w = frames[0].shape[:2]
-    tag = ("444" if layout == "444" else "420") + ("" if depth == 8 else f"p{depth}")
-    # Firefox expands limited-range grey on its way to RGB; at full range Y comes back as R = G = B. lab/av1/exact/engine-readback
-    full = " XCOLORRANGE=FULL" if layout == "420" else ""
+    tag = "420" + ("" if depth == 8 else f"p{depth}")
     dt = "u1" if depth == 8 else "<u2"
     neutral = np.full(((h + 1) // 2, (w + 1) // 2), 1 << (depth - 1), dt)
     with open(path, "wb") as fh:
-        fh.write(f"YUV4MPEG2 W{w} H{h} F25:1 Ip A1:1 C{tag}{full}\n".encode())
+        fh.write(f"YUV4MPEG2 W{w} H{h} F25:1 Ip A1:1 C{tag}\n".encode())
         for px in frames:
-            px = px.astype(dt)
-            planes = [px[..., c] for c in range(3)] if layout == "444" else [px[..., 0], neutral, neutral]
-            fh.write(b"FRAME\n" + b"".join(np.ascontiguousarray(q).tobytes() for q in planes))
+            fh.write(b"FRAME\n" + b"".join(np.ascontiguousarray(q).tobytes() for q in (px[..., 0].astype(dt), neutral, neutral)))
 
 
 class Shape(ctypes.Structure):
@@ -189,48 +130,6 @@ def payload(header, frames):
     head = struct.pack("<BBBBB3xII", 1, header["bits"], header["depth"], header["split"], header["flags"],
                        header["offset"], len(frames))
     return head + b"".join(struct.pack("<I", len(f)) for f in frames) + b"".join(frames)
-
-
-def merge(header, pictures):
-    top = pictures[0]
-    if header["flags"] & FLAG_RCT:
-        y, cb, cr = top[..., 0], top[..., 1] - 256, top[..., 2] - 256
-        g = y - ((cb + cr) >> 2)
-        return np.stack([cr + g, g, cb + g], -1)
-    if top.shape[2] == 3:
-        return top[..., [2, 0, 1]]
-    return (top << header["split"]) | pictures[1] if header["split"] else top
-
-
-def encode(build, work, px, depth, layout, preset, representation):
-    """One frame's stream as one unit, in an encoder run of its own: libaom carries state across keyframes,
-    so a run of several would make a frame's bytes depend on --jobs (lab/av1/exact/coded-frame/README.md §One pipeline)."""
-    y4m, ivf = work / "in.y4m", work / "out.ivf"
-    write_y4m(y4m, [px], depth, layout)
-    subprocess.run([build / f"aom-{AOM}/bin/aomenc", "-q", "-o", ivf, "--limit=1",
-                    *encoder_args(preset, representation, depth, layout), y4m], check=True, capture_output=True)
-    (unit,) = ivf_units(ivf)
-    return unit
-
-
-def av1(build, s, work, a, b, representation, split, preset, grey8):
-    """Frames [a, b) as payloads, every frame checked alone."""
-    header, streams = plan(s, representation, split, grey8)
-    header["offset"] = s.offset
-    out = []
-    for i in range(a, b):
-        units = [encode(build, work, plane(i), depth, layout, preset, representation) for depth, layout, plane in streams]
-        pictures = []
-        for j, unit in enumerate(units):
-            px, shape = decoded(build, "av1", unit, s.h * s.w * s.ch)
-            if shape.bits != streams[j][0]:
-                raise Refused(f"frame {i}: stream {j} decoded at {shape.bits} bits, coded at {streams[j][0]}")
-            pictures.append(px)
-        if not matches(s, raw_digest(s.frame(i)), merge(header, pictures)[:s.h, :s.w]):
-            raise Refused(f"frame {i} does not decode back to its source")
-        frame = struct.pack("<I", len(units[0])) + units[0] + units[1] if len(units) == 2 else units[0]
-        out.append((i, payload(header, [frame])))
-    return out
 
 
 def htj2k(build, s, work, a, b, *_):
@@ -307,7 +206,7 @@ def lossy(build, s, work, a, b, q, g):
     out = []
     for k in range(a, b, g):
         n = min(g, b - k)
-        write_y4m(y4m, [coded_from(s.frame(i).astype(np.int32)) for i in range(k, k + n)], depth, "400")
+        write_y4m(y4m, [coded_from(s.frame(i).astype(np.int32)) for i in range(k, k + n)], depth)
         subprocess.run([build / f"aom-{AOM}/bin/aomenc", "-q", "-o", ivf, f"--limit={n}", *lossy_args(q, g, depth), y4m],
                        check=True, capture_output=True)
         units = ivf_units(ivf)
@@ -321,7 +220,7 @@ def lossy(build, s, work, a, b, q, g):
     return out
 
 
-CODECS = {"av1": av1, "htj2k": htj2k, "lossy": lossy}
+CODECS = {"htj2k": htj2k, "lossy": lossy}
 
 
 def chunk(job):
@@ -332,41 +231,37 @@ def chunk(job):
         return CODECS[codec](build, s, Path(tmp), *rest)
 
 
-def coded(build, s, n, codec, jobs, representation="optimized", split=None, preset="cpu0", grey8="400", lossy=None):
+def coded(build, s, n, codec, jobs, lossy=None):
     """Frames [0, n) of a series coded, every one checked, in frame order; Refused if any is not exact.
-    `lossy` (q, g) codes optimal quality instead, whole groups to a worker."""
+    `lossy` (q, g) codes optimal quality, codec "av1", whole groups to a worker."""
+    if codec == "av1" and not lossy:
+        raise Refused("lossless AV1 is the lab's: lab/av1/tools/lossless.py")
     g = lossy[1] if lossy else 1
     if lossy:
         lossy_header(s, *lossy)
     per = -(-n // jobs)
     per += -per % g
     piece = s.part if hasattr(s, "part") else lambda a, b: s
-    rest = lossy or (representation, split, preset, grey8)
-    work = [(build.resolve(), piece(i, min(i + per, n)), "lossy" if lossy else codec, i, min(i + per, n), *rest)
+    work = [(build.resolve(), piece(i, min(i + per, n)), "lossy" if lossy else codec, i, min(i + per, n), *(lossy or ()))
             for i in range(0, n, per)]
     pinned(build.resolve(), codec)
-    if codec == "av1" and not lossy:
-        plan(s, representation, split, grey8)
     with ProcessPoolExecutor(jobs) as pool:
         return [x for part in pool.map(chunk, work) for x in part]
 
 
-def digests(s, n, codec, representation="optimized", split=None, grey8="400"):
-    """`metadata.json`'s `digests`; decodeFrame hands on two bytes a sample over 8 bits, for AV1 the payload's bits."""
-    two = wide(plan(s, representation, split, grey8)[0]["bits"], s.signed, s.offset) if codec == "av1" else s.stored > 8
-    return dict(algorithm="xxh3-64", frames=[frame_digest(s.frame(i), two) for i in range(n)])
+def digests(s, n):
+    """`metadata.json`'s `digests` of an HTJ2K series: two bytes a sample over 8 bits stored."""
+    return dict(algorithm="xxh3-64", frames=[frame_digest(s.frame(i), s.stored > 8) for i in range(n)])
 
 
 def source_fingerprint(s, n, exact=None):
     """XXH3-64 over the source's frame digests as its HTJ2K series carries them (`exact`, else hashed): docs/av1/payload-format.md §Source fingerprint."""
-    frames = exact or digests(s, n, "htj2k")["frames"]
+    frames = exact or digests(s, n)["frames"]
     return xxhash.xxh3_64_hexdigest("".join(frames).encode())
 
 
-def metadata(s, display, codec, preset=None):
-    """A bundle's `metadata.json`: the series' `display` keys, then what its coded frames decide."""
-    d = digests(s, s.n, codec)
-    return {"frameCount": s.n, **display, "min": s.lo, "max": s.hi, "codec": codec,
-            **({"representation": "optimized", "preset": preset} if codec == "av1" else {}),
-            "digests": d, "sourceFingerprint": source_fingerprint(s, s.n, d["frames"] if codec == "htj2k" else None)}
-
+def metadata(s, display):
+    """An HTJ2K bundle's `metadata.json`: the series' `display` keys, then what its coded frames decide."""
+    d = digests(s, s.n)
+    return {"frameCount": s.n, **display, "min": s.lo, "max": s.hi, "codec": "htj2k",
+            "digests": d, "sourceFingerprint": source_fingerprint(s, s.n, d["frames"])}

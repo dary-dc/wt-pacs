@@ -7,6 +7,14 @@ low bits apart, JPEG 2000's reversible colour transform), so the representation 
 
 Today G = 1: one frame per payload (n = 1). The format still carries n so G > 1 needs no format change.
 
+**The product and the lab (2026-12-22, the owner's word).** The product's client decodes the view's form only: grey,
+`depth` 8 or 10, `split` 0, no `rct`, one plane (§Optimal quality). Both representations below as lossless AV1 — a
+split, the colour transform, plain RGB, a 12-bit top — are the lab's: `lab/av1/tools/lossless.py` writes them and checks
+every frame through the in-process decoder (`ingest/coded-frames/decode.cpp`) and its own merge. The browser client
+refuses them by name before decoding (`split K: lossless AV1, decoded in the lab only`, likewise `rct`, `depth 12`, and
+`three planes: lossless AV1 colour …` after it), and refuses a series of codec `"av1"` without `lossy`. The format
+below stays the lab's reference.
+
 ## Payload
 
 ```
@@ -35,7 +43,9 @@ frame  := one temporal unit                       when split = 0
   unless bits 8, depth 8, split 0, unsigned; without `rct`, `bits` > `depth + split`, or a `depth` other than the
   smallest of 8, 10, 12 holding the top's `bits − split` (*was* `bits` ≤ 8 with `depth + split` > 8 *until the split exactness check*,
   which refused every split 8-bit source); a non-zero `offset` without `signed`. *Built, and also refused:* a payload under 16 bytes, a pad byte not 0, a `depth` other than 8, 10
-  or 12, and bytes past the last frame.
+  or 12, and bytes past the last frame. *Corrected 2026-12-22:* the product's reader (`client/decode/av1-payload.js`)
+  refuses besides, by name as lossless AV1, `rct`, `split` > 0 and `depth` 12, then `depth` ∉ {8, 10}, `bits` over
+  `depth`, and `depth` 10 for ≤ 8 bits; a stream other than grey 4:0:0 after decoding. The rules above stay the lab's.
 * HTJ2K coded frames stay bare codestreams (the series' metadata, `codec`, says which; the bundle has no codec field,
   [`../disk-layout/README.md`](../disk-layout/README.md)).
 
@@ -81,10 +91,12 @@ the frame.
 
 ## Decoder choice, per payload
 
-* **WebCodecs** (`hardwareAcceleration: 'prefer-software'`, `optimizeForLatency: true`, `copyTo`) when every
-  stream of the payload is ≤ 10 bits, `VideoDecoder` exists, and a per-worker, per-layout probe (one tiny bundled unit,
-  checksum checked) passes.
-* **A group probes once, at its keyframe**: a frame inside a group (G > 1) has no sequence header, so it takes its
+* **WebCodecs** (`hardwareAcceleration: 'prefer-software'`, `optimizeForLatency: true`, `copyTo`) when
+  `VideoDecoder` exists and a per-worker probe of the payload's depth, `g8` or `g10` (one tiny bundled unit, checksum
+  checked), passes. *Corrected 2026-12-22:* before, every stream of a lossless payload was probed, 4:4:4 `c8` and `c10`
+  among them, and a 12-bit one went to dav1d alone; the product now decodes neither.
+* **A group probes once, at its keyframe** — *until 2026-12-22, when the probe became the header's depth, the same for
+  every frame of a group*: a frame inside a group (G > 1) has no sequence header, so it took its
   keyframe's layouts and its route. *Corrected 2026-12-01 (RELEASE-FIX-LAYOUT):* before, such a frame was probed as
   `g8` whatever its keyframe's layout; on Firefox, which refuses `g8` and passes `c8`, every inter frame of an 8-bit
   colour group left its keyframe's decoder and failed by name (`claude/page-runs:docs/reviews/page-runs.md` §3a).
@@ -100,8 +112,9 @@ the frame.
   (`refusal` beside `path`), which the overlay shows. The owner's decision of 2026-11-09; §Depth cut. A WebCodecs
   failure on a frame inside a group (G > 1) after its keyframe decoded there is not recovered: dav1d never saw the
   keyframe, so that frame and the rest of its group fail by name, up to the next keyframe (read from the code, not run).
-* **dav1d-WASM** (dav1d 1.5.4, emscripten 3.1.74, SIMD build) otherwise — an exact series' 12-bit top streams, no
-  `VideoDecoder`, a failed probe, or a frame WebCodecs refused.
+  *Corrected 2026-12-22:* an optimal-quality series is ≤ 10 bits (§Depth cut); the try over 10 bits went on 2026-12-01.
+* **dav1d-WASM** (dav1d 1.5.4, emscripten 3.1.74, SIMD build) otherwise — no `VideoDecoder`, a failed probe, or a
+  frame WebCodecs refused (*until 2026-12-22* also a lossless series' 12-bit top streams).
 * Both imported, and dav1d's glue and WASM fetched, when an AV1 series' decoder starts; each initialised on first use, memoised; an HTJ2K page fetches no AV1 code ([`lab/page-open/README.md`](../../lab/page-open/README.md) §Cold round trips by codec).
 
 ## Built (`20c3674`)
@@ -116,6 +129,10 @@ decoded by the reader to their sources; optimized over plain matches the AV1-alo
 (`lab/av1/{speed,fill,total,decspeed,wcbase,xbrowser,footprint,rep14}`), are not ported: on this branch they would
 need their frames written as payloads; their readings stand as measured before it.
 
+*Corrected 2026-12-22:* the reader this section and the next name is now the lab's; the client's takes the view's form
+only (§The product and the lab), and the golden matrix the next paragraph checks, `client/contract/av1/payloads/matrix/`,
+is removed (in git before `claude/av1-lossless-to-lab`).
+
 **Widened (the split exactness check, queue row SPLITOK, [`lab/av1/exact/split`](../../lab/av1/exact/split/README.md)).** The writer (`ingest.py --split K`)
 and the reader take grey of 8–16 bits after the offset, unsigned and signed, at any k ≤ 8 whose top fits a 12-bit
 stream; the defaults above are unchanged until the per-depth split measurement (queue row SPLITTIME). Checked exact at every b = 8…16 and every k = max(0, b − 12) …
@@ -126,7 +143,7 @@ shown exact, and wrapped in Int8 (§Is the split safe?, P4), its frame digest wr
 is 9 bits, Int16, in the reader (`av1-frame.js`) and the digest (`ingest.py`'s `wide`). *Corrected 2026-11-10:* that
 rule still left a signed source under 8 bits whose offset passes 128 (−200…−100) in Int8; the rule is now whether
 −offset … 2^bits − 1 − offset fits a byte, in the reader, the digest and the native decode (`decode.rs`'s `wide`).
-Checked on the reader's merge (`client/decode/av1.test.mjs`), the digest (`ingest/coded-frames/merge_test.py`) and the
+Checked on the reader's merge (`client/decode/av1.test.mjs`), the digest (`lab/av1/tools/merge_test.py`) and the
 native rule, not through a decoder. The
 from-DICOM reader refuses High Bit < Bits Stored − 1 by name (PS3.5 §8.1.1). The reader's signed mask is now the output container's (0xFF, 0xFFFF): the old
 2^(depth + split) − 1 reports a wrong range for signed 8-bit with a split and for signed 16-bit at k = 5 and 7.
@@ -260,7 +277,7 @@ numbers in the source's type, not as bytes.
 
 1. *P4:* signed 16-bit sources spanning −10…200, 0…200, −200…0 and −128…127 (the control), k = 0 and 1, through every
    path. Prediction: the first three wrong, the control exact. *Run* on the reader's merge (`client/decode/av1.test.mjs`)
-   and the digest (`ingest/coded-frames/merge_test.py`), not through a decoder: as predicted, then all four exact.
+   and the digest (`lab/av1/tools/merge_test.py`), not through a decoder: as predicted, then all four exact.
    *Run* 2026-11-21 through the receiver (`ingest/receiver/src/test/signed.rs`): it never types a sample, carries each
    payload byte for byte and merges an addition's range as signed 64-bit integers; it needs no range check of its own.
 2. *P5:* a source with High Bit < Bits Stored − 1: the ingest must refuse it by name. *Run*: it was not; it is now
@@ -299,7 +316,8 @@ mid-grey chroma check (`neutral()`), Firefox's RGB read of a subsampled stream, 
 golden payload were removed on the owner's decision on the complexity review (no ingest the product runs writes it): a
 one-plane frame of a stream without `mono_chrome` is refused by name in WebCodecs (`4:2:0 without mono_chrome`) and in
 dav1d-WASM (`layout 1 … neither grey nor 4:4:4`). `ingest.py --grey8 420` stays for the lab's tools; a series written
-with it no longer decodes in the client. Serving it again means restoring those paths from `claude/release-v0` at
+with it no longer decodes in the client. *Corrected 2026-12-22:* `--grey8 420` is gone too, and `decode.cpp` reads 4:2:0
+as neither grey nor 4:4:4 (`-3`); the browser's dav1d says `layout 1, not grey 4:0:0`. Serving it again means restoring those paths from `claude/release-v0` at
 `55da266aa`.
 
 ## For the PCS team: coding AV1 for this PACS
@@ -448,7 +466,7 @@ exception — the samples from 1023 · 2^(D−10) + 2^(D−11) up round to 1024 
   sample under the cursor are at full depth.
 * **Decoded** through WebCodecs where its 10-bit probe passed, dav1d-WASM otherwise, as any 10-bit series:
   `client/decode/depth-cut.browser.mjs` decodes a G 4 fixture (`client/contract/av1/payloads/depth-cut`, from
-  `ingest/coded-frames/make_golden.py --depth-cut`) on the WebCodecs path in headless Chromium, every frame dav1d's codes.
+  `lab/av1/tools/make_golden.py --depth-cut`) on the WebCodecs path in headless Chromium, every frame dav1d's codes.
   The same check hands a 12-bit stored-form frame (`plain/g12`, 64 × 48) to WebCodecs first: headless Chrome for
   Testing 153 accepts the config in `isConfigSupported` and then refuses the unit at `decode` (*marked as type `key`
   but wasn't a key frame*), so the refusal is known only by trying; the frame and the next go to dav1d with it named.

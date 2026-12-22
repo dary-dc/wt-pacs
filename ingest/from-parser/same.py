@@ -51,7 +51,7 @@ def python_bundle(build, s, meta, jobs, out):
         coded = ingest.coded(build, s, s.n, "htj2k", jobs)
     except ingest.Refused as e:
         return f"refused: {e}"
-    pack(coded, ingest.metadata(s, display(s, meta), "htj2k"), "htj2k", out)
+    pack(coded, ingest.metadata(s, display(s, meta)), "htj2k", out)
     return None
 
 

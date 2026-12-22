@@ -1,8 +1,9 @@
 /** An optimal-quality series and the HTJ2K series its exact frames come from: client/README.md §Optimal quality, exact on request */
 import { CUT_DEPTH } from "../decode/depth-cut.js";
 
-/** Where the exact series of `meta` is served, or null when `meta` is not an optimal-quality series; a malformed one is refused by name. */
+/** Where the exact series of `meta` is served, or null when `meta` is not an optimal-quality series; a malformed one, or lossless AV1, is refused by name. */
 export function pairOf(meta) {
+  if (meta.lossy === undefined && meta.codec === "av1") throw new Error('refused: a lossless AV1 series (codec "av1" without "lossy"), decoded in the lab only');
   if (meta.lossy === undefined) return null;
   const { q, g, depth, bitsStored } = meta.lossy ?? {};
   if (meta.codec !== "av1") throw new Error(`refused: an optimal-quality series of codec ${JSON.stringify(meta.codec)} — av1`);

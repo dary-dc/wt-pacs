@@ -1,7 +1,7 @@
 // node client/decode/av1.test.mjs — the AV1 payload reader: golden payloads through dav1d-WASM (when
 // client/decode/wasm/build/build.sh has run), every refusal payload-format.md names, and the decoder choice.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -39,191 +39,75 @@ const refusal = async (decode, bytes) => decode(bytes).then(() => "decoded", (e)
 
 const { parsePayload } = await import("./av1-payload.js");
 
-/** Every header case payload-format.md lists is refused by name before anything decodes. */
+/** Every header case payload-format.md lists is refused by name before anything decodes, the lab's lossless forms named as such. */
 {
-  const g12 = golden("optimized", "g12");
-  const c8 = golden("optimized", "c8");
+  const g10 = golden("plain", "g10");
   const parse = async (b, n = 1) => parsePayload(b, n);
   const cases = [
-    [g12.subarray(0, 15), /under the 16-byte header/, "a short payload"],
-    [edit(g12, 0, 2), /version 2, not 1/, "version ≠ 1"],
-    [edit(g12, 4, 4), /unknown flag bits 0x4/, "an unknown flag bit"],
-    [edit(g12, 6, 1), /pad bytes not zero/, "a pad byte set"],
-    [edit(g12, 2, 9), /depth 9, not 8, 10 or 12/, "a depth no stream has"],
-    [edit(g12, 3, 9), /split 9, over 8/, "split over 8, the low stream's depth"],
-    [edit(g12, 1, 17), /bits 17, over 16/, "bits over 16"],
-    [edit(g12, 4, 2), /rct with split 2/, "rct with split > 0"],
-    [u32(g12, 8, 5), /offset 5 without signed/, "an offset without signed"],
-    [edit(g12, 1, 13), /bits 13 over depth 10 \+ split 2/, "bits > depth + split"],
-    [edit(edit(g12, 1, 8), 3, 0), /depth 10 for a top of 8 bits, not 8/, "a depth not the smallest holding the top"],
-    [u32(g12, 12, 2), /2 frames, 1 expected/, "n ≠ the count expected"],
-    [u32(g12, 16, 1e6), /frame 0 overruns the payload/, "a length past the payload"],
-    [u32(g12, 12, 1e6), /frame lengths overrun the payload/, "a frame count whose lengths overrun", 1e6],
-    [Uint8Array.of(...g12, 0), /1 bytes past the last frame/, "bytes after the last frame"],
+    [g10.subarray(0, 15), /under the 16-byte header/, "a short payload"],
+    [edit(g10, 0, 2), /version 2, not 1/, "version ≠ 1"],
+    [edit(g10, 4, 4), /unknown flag bits 0x4/, "an unknown flag bit"],
+    [edit(g10, 6, 1), /pad bytes not zero/, "a pad byte set"],
+    [edit(g10, 2, 9), /depth 9, not 8 or 10/, "a depth no stream has"],
+    [u32(g10, 8, 5), /offset 5 without signed/, "an offset without signed"],
+    [edit(g10, 1, 11), /bits 11 over depth 10/, "bits over the depth"],
+    [edit(g10, 1, 8), /depth 10 for 8 bits, not 8/, "a depth not the smallest holding the samples"],
+    [u32(g10, 12, 2), /2 frames, 1 expected/, "n ≠ the count expected"],
+    [u32(g10, 16, 1e6), /frame 0 overruns the payload/, "a length past the payload"],
+    [u32(g10, 12, 1e6), /frame lengths overrun the payload/, "a frame count whose lengths overrun", 1e6],
+    [Uint8Array.of(...g10, 0), /1 bytes past the last frame/, "bytes after the last frame"],
+    [golden("optimized", "g12"), /split 2: lossless AV1, decoded in the lab only/, "a split payload (lossless AV1)"],
+    [golden("optimized", "c8"), /rct: lossless AV1, decoded in the lab only/, "an rct payload (lossless AV1)"],
+    [golden("plain", "g12"), /depth 12: lossless AV1, decoded in the lab only/, "a 12-bit payload (lossless AV1)"],
   ];
   for (const [bytes, want, what, n] of cases) {
     const got = await refusal((b) => parse(b, n), bytes);
     check(want.test(got), `header: ${what} is refused by name (${got})`);
   }
-  check((await refusal(parse, c8)) === "decoded", "header: the optimized colour payload parses");
-  check((await refusal((b) => parse(b, 1), golden("plain", "g14"))) === "decoded", "header: the plain 14-bit payload parses");
+  for (const [rep, name] of [["plain", "g8"], ["plain", "g9"], ["plain", "g10"], ["plain", "c8"]]) {
+    check((await refusal(parse, golden(rep, name))) === "decoded", `header: ${rep} ${name} parses`);
+  }
 }
 
-/** Every sample of 8–16 bits, unsigned and signed, split at every k of 0–8 and merged by av1-frame.js, is itself. */
+/** Every sample of 8–10 bits, unsigned and signed, placed by av1-frame.js at its depth, is itself. */
 {
   const { begin, end } = await import("./av1-frame.js");
   let wrong = 0;
-  for (let bits = 8; bits <= 16; bits++) {
+  for (let bits = 1; bits <= 10; bits++) {
     for (const signed of [false, true]) {
       const offset = signed ? 2 ** (bits - 1) : 0;
       const n = 2 ** bits;
-      for (let split = 0; split <= 8; split++) {
-        const top = new Uint16Array(n);
-        const low = new Uint16Array(n);
-        for (let u = 0; u < n; u++) [top[u], low[u]] = [u >> split, u & (2 ** split - 1)];
-        // As the writer codes it: the smallest of 8, 10, 12 holding the top, and wider only in this test.
-        const depth = [8, 10, 12].find((d) => bits - split <= d) ?? bits - split;
-        const pic = (heap, b) => ({ width: n, height: 1, bits: b, planes: [{ heap, offset: 0, stride: n }] });
-        const payload = { bits, depth, split, signed, rct: false, offset };
-        const got = end(begin(pic(top, depth), payload), split ? pic(low, 8) : null);
-        const out = bits > 8 ? (signed ? new Int16Array(got.pixels) : new Uint16Array(got.pixels)) : signed ? new Int8Array(got.pixels) : new Uint8Array(got.pixels);
-        let bad = got.range.min !== -offset || got.range.max !== n - 1 - offset;
-        for (let u = 0; u < n && !bad; u++) bad = out[u] !== u - offset;
-        if (bad) wrong++;
-        check(!bad, `merge: ${bits}-bit ${signed ? "signed" : "unsigned"} at split ${split} is every sample back`);
-      }
+      const depth = bits <= 8 ? 8 : 10;
+      const heap = Uint16Array.from({ length: n }, (_, u) => u);
+      const got = end(begin({ width: n, height: 1, bits: depth, planes: [{ heap, offset: 0, stride: n }] }, { bits, depth, signed, offset }));
+      const out = got.info.bitsPerSample > 8 ? (signed ? new Int16Array(got.pixels) : new Uint16Array(got.pixels)) : signed ? new Int8Array(got.pixels) : new Uint8Array(got.pixels);
+      let bad = got.range.min !== -offset || got.range.max !== n - 1 - offset;
+      for (let u = 0; u < n && !bad; u++) bad = out[u] !== u - offset;
+      if (bad) wrong++;
+      check(!bad, `place: ${bits}-bit ${signed ? "signed" : "unsigned"} is every sample back`);
     }
   }
-  check(wrong === 0, `merge: ${wrong} of 162 (bits, sign, split) cells wrong`);
+  check(wrong === 0, `place: ${wrong} of 20 (bits, sign) cells wrong`);
 }
 
 /**
  * A signed 16-bit source of ≤ 8 bits after its offset comes back as its own numbers, read in the type the frame
- * reports, at k = 0 and 1, under 8 bits too when its offset passes 128 (docs/av1/payload-format.md §Built,
+ * reports, under 8 bits too when its offset passes 128 (docs/av1/payload-format.md §Built,
  * *Corrected 2026-10-30*); −128…127 is the control.
  */
 {
-  const { begin, end, merge } = await import("./av1-frame.js");
+  const { begin, end } = await import("./av1-frame.js");
   for (const [lo, hi] of [[-10, 200], [0, 200], [-200, 0], [-200, -100], [-129, -100], [-128, 127]]) {
     const offset = lo < 0 ? -lo : 0;
     const bits = Math.max(1, (hi + offset).toString(2).length);
     const n = hi - lo + 1;
-    for (const split of [0, 1]) {
-      const top = new Uint16Array(n);
-      const low = new Uint16Array(n);
-      for (let i = 0; i < n; i++) [top[i], low[i]] = [(lo + i + offset) >> split, (lo + i + offset) & ((1 << split) - 1)];
-      const pic = (heap, b) => ({ width: n, height: 1, bits: b, planes: [{ heap, offset: 0, stride: n }] });
-      const payload = { bits, depth: 8, split, signed: true, rct: false, offset };
-      const got = end(begin(pic(top, 8), payload), split ? pic(low, 8) : null);
-      const out = got.info.bitsPerSample > 8 ? new Int16Array(got.pixels) : new Int8Array(got.pixels);
-      let bad = got.range.min !== lo || got.range.max !== hi;
-      for (let i = 0; i < n && !bad; i++) bad = out[i] !== lo + i;
-      check(!bad, `signed range: ${lo}…${hi} at split ${split} is every value back`);
-      if (split) {
-        const one = merge(pic(top, 8), pic(low, 8), payload);
-        check(sha(one.pixels) === sha(got.pixels) && one.range.min === lo && one.range.max === hi, `signed range: ${lo}…${hi} merged in one pass is the two passes'`);
-      }
-    }
+    const heap = Uint16Array.from({ length: n }, (_, i) => lo + i + offset);
+    const got = end(begin({ width: n, height: 1, bits: 8, planes: [{ heap, offset: 0, stride: n }] }, { bits, depth: 8, signed: true, offset }));
+    const out = got.info.bitsPerSample > 8 ? new Int16Array(got.pixels) : new Int8Array(got.pixels);
+    let bad = got.range.min !== lo || got.range.max !== hi;
+    for (let i = 0; i < n && !bad; i++) bad = out[i] !== lo + i;
+    check(!bad, `signed range: ${lo}…${hi} is every value back`);
   }
-}
-
-/**
- * merge() is begin() and end() in one pass, byte for byte and range for range: every 8–16 bits, signed and
- * unsigned with the signed offset, split 1–8, over tops past `bits − split` (the two passes' wrap) and padded rows.
- */
-{
-  const { begin, end, merge } = await import("./av1-frame.js");
-  let wrong = 0;
-  let seed = 7;
-  const rnd = (n) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 8) % n;
-  const [w, h, pad, at] = [37, 5, 3, 2];
-  const pic = (bits, max) => {
-    const heap = bits > 8 ? new Uint16Array(at + (w + pad) * h) : new Uint8Array(at + (w + pad) * h);
-    for (let i = 0; i < heap.length; i++) heap[i] = rnd(max);
-    return { width: w, height: h, bits, planes: [{ heap, offset: at, stride: w + pad }] };
-  };
-  for (let bits = 8; bits <= 16; bits++) {
-    for (const signed of [false, true]) {
-      for (let split = 1; split <= 8; split++) {
-        const depth = [8, 10, 12].find((d) => bits - split <= d) ?? bits - split;
-        const payload = { bits, depth, split, signed, rct: false, offset: signed ? 2 ** (bits - 1) : 0 };
-        for (const [top, low] of [[pic(depth, 2 ** (bits - split)), pic(8, 2 ** split)], [pic(depth, 2 ** depth), pic(8, 256)]]) {
-          const two = end(begin(top, payload), low);
-          const one = merge(top, low, payload);
-          const same = sha(two.pixels) === sha(one.pixels) && two.range.min === one.range.min && two.range.max === one.range.max;
-          if (!same) wrong++;
-          check(same && JSON.stringify(two.info) === JSON.stringify(one.info), `merge in one pass: ${bits}-bit ${signed ? "signed" : "unsigned"} split ${split} is the two passes' bytes and range`);
-        }
-      }
-    }
-  }
-  check(wrong === 0, `merge in one pass: ${wrong} of 288 cells unlike the two passes`);
-  const payload = { bits: 12, depth: 10, split: 2, signed: false, rct: false, offset: 0 };
-  const said = (f) => { try { f(); return "merged"; } catch (e) { return e.message; } };
-  const low = (width, height, bits, n = 1) => ({ width, height, bits, planes: Array.from({ length: n }, () => ({ heap: new Uint8Array(width * height), offset: 0, stride: width })) });
-  const top = { ...low(w, h, 10), planes: [{ heap: new Uint16Array(w * h), offset: 0, stride: w }] };
-  for (const [what, t, l, want] of [
-    ["a low of another size", top, low(w, h + 1, 8), /a low picture of 37x6x1 under 37x5/],
-    ["a low of two planes", top, low(w, h, 8, 2), /a low picture of 37x5x2/],
-    ["a 10-bit low", top, low(w, h, 10), /low stream 10-bit, not 8/],
-    ["a top of another depth", { ...top, bits: 8 }, low(w, h, 8), /top stream 8-bit, header says 10/],
-  ]) {
-    const got = said(() => merge(t, l, payload));
-    check(want.test(got) && got === said(() => end(begin(t, payload), l)), `merge in one pass: ${what} is refused as the two passes refuse it (${got})`);
-  }
-}
-
-/** A WebCodecs split frame is read in one pass, through merge(), and every other payload in two, whatever a config's retired `onePass` says. */
-{
-  const reads = [];
-  const make = async (onePass) => {
-    const pics = {};
-    const pic = (bits, n, which) => (pics[`${which}${bits}x${n}`] ??= (() => {
-      let seed = bits * 31 + n + (which === "low" ? 1000 : 0);
-      const max = which === "low" ? 4 : 2 ** bits;
-      const planes = Array.from({ length: n }, () => {
-        const heap = bits > 8 ? new Uint16Array(6 * 4) : new Uint8Array(6 * 4);
-        for (let i = 0; i < heap.length; i++) heap[i] = (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) % max;
-        // Each read logged by its picture: the two passes read every top sample before any low one.
-        const logged = new Proxy(heap, { get: (a, k) => (typeof k === "string" && /^\d+$/.test(k) && reads.push(which), typeof a[k] === "function" ? a[k].bind(a) : a[k]) });
-        return { heap: logged, offset: 0, stride: 6 };
-      });
-      return { width: 5, height: 4, bits, planes };
-    })());
-    let current = null;
-    const stubs = {
-      "./av1-webcodecs.js": {
-        init: async () => {},
-        probe: async () => true,
-        picture: async (bytes, unit, which) => (which === "low" ? pic(8, 1, "low") : pic(current.depth, current.rct || current.colour ? 3 : 1, "top")),
-      },
-      "./av1-dav1d.js": { init: async () => {}, picture: () => { throw new Error("dav1d reached"); } },
-    };
-    const av1 = await import(`./av1.js?one-pass-${onePass}`);
-    await av1.init({ onePass }, async (path) => stubs[path]);
-    return async (rep, name) => {
-      const bytes = golden(rep, name);
-      current = { ...parsePayload(bytes), colour: name === "c8" };
-      reads.length = 0;
-      const r = await av1.decodeFrame(bytes, { key: true });
-      const interleaved = reads.slice(0, 4).join() === "top,low,top,low";
-      return `${interleaved ? "one pass" : "two passes"} ${r.route} ${sha(r.pixels)} ${r.range.min} ${r.range.max} ${JSON.stringify(r.info)}`;
-    };
-  };
-  globalThis.VideoDecoder = class {};
-  const [before, after, unset] = [await make(false), await make(true), await make(undefined)];
-  for (const [rep, name, what] of [
-    ["optimized", "g10", "split, an 8-bit top"], ["optimized", "g12", "split, a 10-bit top"],
-    ["optimized", "s11", "split and signed"], ["optimized", "s13", "split, signed, offset 2048"],
-    ["optimized", "c8", "rct"], ["optimized", "g9", "unsplit"], ["plain", "g10", "unsplit, 10-bit"], ["plain", "c8", "plain colour"],
-  ]) {
-    const [a, b, c] = [await before(rep, name), await after(rep, name), await unset(rep, name)];
-    const split = parsePayload(golden(rep, name)).split > 0;
-    const passes = (r) => r.slice(0, r.indexOf(" av1-"));
-    check(b.includes(" av1-webcodecs ") && a === b && c === b, `one pass: ${what} (${rep} ${name}) is read alike under every config`);
-    check(passes(b) === (split ? "one pass" : "two passes"), `one pass: ${what} is read ${split ? "in one pass" : "in two"} (${passes(b)})`);
-  }
-  delete globalThis.VideoDecoder;
 }
 
 /** A one-plane frame is read only from a `mono_chrome` stream, its chroma unchecked; a 4:2:0 stream without `mono_chrome` is refused by name, its planes never copied. */
@@ -303,7 +187,7 @@ const { parsePayload } = await import("./av1-payload.js");
   check(sequence(hex("12003200")) === null, "codec string: a unit with no sequence header has none");
 }
 
-/** The decoder chosen per payload: WebCodecs only where every stream is ≤ 10 bits and its probe passed. */
+/** The decoder chosen per payload: WebCodecs where its probe of the payload's depth passed; lossless AV1 reaches no decoder. */
 {
   const calls = [];
   let [depth, planes] = [8, 1];
@@ -316,14 +200,13 @@ const { parsePayload } = await import("./av1-payload.js");
     "./av1-webcodecs.js": {
       init: async () => {},
       probe: async (layout) => (calls.push(`probe ${layout}`), probeOk),
-      picture: async (bytes, unit, which) => {
+      picture: async () => {
         calls.push("webcodecs");
         if (wcFails) throw new Error("undecodable: closed");
-        return which === "low" ? pic(8, 1) : pic(depth, planes);
+        return pic(depth, planes);
       },
     },
-    // A payload's second dav1d unit is its low one.
-    "./av1-dav1d.js": { init: async () => {}, picture: () => (calls.push("dav1d"), calls.filter((c) => c === "dav1d").length === 2 ? pic(8, 1) : pic(depth, planes)) },
+    "./av1-dav1d.js": { init: async () => {}, picture: () => (calls.push("dav1d"), pic(depth, planes)) },
   };
   const load = async (path) => {
     if (path === "./av1-dav1d.js" && importFails-- > 0) throw new Error("import failed");
@@ -346,10 +229,10 @@ const { parsePayload } = await import("./av1-payload.js");
   wcFails = true;
   await take("WebCodecs failing falls back to dav1d", "plain", "g8", 8, 1, "probe g8,webcodecs,dav1d");
   wcFails = false;
-  await take("a 12-bit payload never reaches WebCodecs", "plain", "g12", 12, 1, "dav1d");
-  await take("a split payload's two streams are both probed", "optimized", "g12", 10, 1, "probe g10,probe g8,webcodecs,webcodecs");
-  await take("an rct payload probes 4:4:4 10-bit", "optimized", "c8", 10, 3, "probe c10,webcodecs");
-  await take("a plain colour payload is told from grey by its profile", "plain", "c8", 8, 3, "probe c8,webcodecs");
+  await take("a 12-bit payload reaches no decoder", "plain", "g12", 12, 1, "", "undecodable: av1 payload: depth 12: lossless AV1");
+  await take("a split payload reaches no decoder", "optimized", "g12", 10, 1, "", "undecodable: av1 payload: split 2: lossless AV1");
+  await take("an rct payload reaches no decoder", "optimized", "c8", 10, 3, "", "undecodable: av1 payload: rct: lossless AV1");
+  await take("a plain colour payload's three planes are refused from either decoder", "plain", "c8", 8, 3, "probe g8,webcodecs,dav1d", "undecodable: av1 payload: three planes: lossless AV1 colour");
   // The second decode after a digest mismatch takes another route, or none: docs/adr/exactness-in-production.md §2
   const again = async (what, name, d, avoid, want, outcome, unit = { key: true }) => {
     [depth, planes] = [d, 1];
@@ -358,10 +241,8 @@ const { parsePayload } = await import("./av1-payload.js");
     check(calls.join() === want && got.startsWith(outcome), `second decode: ${what} (${calls.join()}; ${got.slice(0, 40)})`);
   };
   await again("a first decode names WebCodecs as its route", "g10", 10, undefined, "probe g10,webcodecs", "av1-webcodecs");
-  await again("a first decode names dav1d as its route", "g12", 12, undefined, "dav1d", "av1-dav1d");
   await again("after WebCodecs, dav1d", "g10", 10, "av1-webcodecs", "dav1d", "av1-dav1d");
   await again("after dav1d, WebCodecs", "g10", 10, "av1-dav1d", "probe g10,webcodecs", "av1-webcodecs");
-  await again("after dav1d over 10 bits, none", "g12", 12, "av1-dav1d", "", "no WebCodecs decoder");
   wcFails = true;
   await again("after dav1d, a failing WebCodecs is not dav1d again", "g10", 10, "av1-dav1d", "probe g10,webcodecs", "undecodable");
   wcFails = false;
@@ -370,10 +251,10 @@ const { parsePayload } = await import("./av1-payload.js");
   await take("no VideoDecoder, no WebCodecs", "plain", "g10", 10, 1, "dav1d");
 }
 
-/** A frame WebCodecs fails or cannot take goes to dav1d, the reason named on the frame; a frame over 10 bits goes to dav1d alone. */
+/** A frame WebCodecs fails or cannot take goes to dav1d, the reason named on the frame. */
 {
   const calls = [];
-  let [depth, wcFails, probeOk] = [12, false, true];
+  let [depth, wcFails, probeOk] = [10, false, true];
   const pic = () => ({ width: 1, height: 1, bits: depth, planes: [{ heap: Uint16Array.of(7), offset: 0, stride: 1 }] });
   const stubs = {
     "./av1-webcodecs.js": {
@@ -400,7 +281,6 @@ const { parsePayload } = await import("./av1-payload.js");
     check(calls.join() === want && f.route === route && why.test(f.refusal ?? ""), `route: ${what} (${calls.join()}; ${f.route}; ${f.refusal})`);
   };
   const taken = await make("taken");
-  await take(taken, "a 12-bit frame goes to dav1d alone, WebCodecs untouched, the depth named", "g12", 12, "dav1d", "av1-dav1d", /12 bits, over WebCodecs' 10/);
   await take(taken, "a 10-bit frame takes WebCodecs after its probe", "g10", 10, "probe g10,webcodecs", "av1-webcodecs", /^$/);
   wcFails = true;
   const refused = await make("refused");
@@ -469,43 +349,32 @@ const { parsePayload } = await import("./av1-payload.js");
   check(asked.join() === "./av1-dav1d.js", `warm: without VideoDecoder only dav1d is imported (${asked.join()})`);
 }
 
-/** Golden payloads from the writer decode to their sources' samples; decoded-stream refusals, a scalable unit's among them, by name. */
+/**
+ * Golden payloads of the view's forms decode to their sources' samples; the lab's lossless forms, a 4:2:0 or 4:4:4
+ * stream, a 4:2:0 grey one with mid-grey chroma among them, and a scalable unit are refused by name.
+ */
 if (!existsSync(`${OUT}/dav1d.js`)) console.log(`SKIPPED: golden payloads — no ${OUT} (client/decode/wasm/build/build.sh)`);
 else {
   const av1 = await import("./av1.js?golden");
   await av1.init({ glue: `${OUT}/dav1d.js`, wasm: `${OUT}/dav1d.wasm`, dir: OUT });
-  for (const rep of ["plain", "optimized"]) {
-    for (const file of readdirSync(`${PAYLOADS}/${rep}`).filter((f) => f.endsWith(".av1"))) {
-      const name = file.slice(0, -4);
-      const want = readFileSync(`${PAYLOADS}/${rep}/${name}.sha256`, "utf8").trim();
-      const f = await av1.decodeFrame(golden(rep, name)).catch((e) => ({ error: e.message }));
-      check(f.pixels && sha(f.pixels) === want, `golden: ${rep} ${name} decodes to its source (${f.error ?? sha(f.pixels).slice(0, 12)})`);
-      const shape = f.info && `${f.info.componentCount}x${f.info.bitsPerSample}${f.info.isSigned ? "s" : ""}`;
-      const bits = { g8: 8, g9: 9, g10: 10, g12: 12, s11: 11, s13: 13, g14: 14, c8: 8 }[name];
-      const expect = `${name === "c8" ? 3 : 1}x${bits}${name.startsWith("s") ? "s" : ""}`;
-      check(shape === expect, `golden: ${rep} ${name} says what it is (${shape}, want ${expect})`);
-    }
+  for (const [rep, name, shape] of [["plain", "g8", "1x8"], ["plain", "g9", "1x9"], ["plain", "g10", "1x10"], ["optimized", "g8", "1x8"], ["optimized", "g9", "1x9"]]) {
+    const want = readFileSync(`${PAYLOADS}/${rep}/${name}.sha256`, "utf8").trim();
+    const f = await av1.decodeFrame(golden(rep, name)).catch((e) => ({ error: e.message }));
+    check(f.pixels && sha(f.pixels) === want, `golden: ${rep} ${name} decodes to its source (${f.error ?? sha(f.pixels).slice(0, 12)})`);
+    const got = f.info && `${f.info.componentCount}x${f.info.bitsPerSample}${f.info.isSigned ? "s" : ""}`;
+    check(got === shape, `golden: ${rep} ${name} says what it is (${got}, want ${shape})`);
   }
-  const matrix = readdirSync(`${PAYLOADS}/matrix`).filter((f) => f.endsWith(".av1"));
-  let exact = 0;
-  for (const file of matrix) {
-    const [, bits, split, sign] = file.match(/^b(\d+)k(\d)([us])\.av1$/);
-    const payload = new Uint8Array(readFileSync(`${PAYLOADS}/matrix/${file}`));
-    const f = await av1.decodeFrame(payload).catch((e) => ({ error: e.message }));
-    const said = `${payload[1]}/${payload[3]}/${payload[4] & 1 ? "s" : "u"}`;
-    const ok = f.pixels && sha(f.pixels) === readFileSync(`${PAYLOADS}/matrix/${file.replace(".av1", ".sha256")}`, "utf8").trim()
-      && said === `${bits}/${split}/${sign}` && f.info.bitsPerSample === Number(bits) && f.info.isSigned === (sign === "s");
-    exact += ok;
-    check(ok, `golden: matrix ${file} decodes to its source as ${bits} bits, split ${split} (${f.error ?? said})`);
-  }
-  check(matrix.length === 90 && exact === 90, `golden: the matrix's 90 payloads, ${exact} exact`);
   const decode = (b) => av1.decodeFrame(b);
+  const bare = (file) => {
+    const unit = readFileSync(`${ROOT}client/contract/av1/${file}`);
+    return Uint8Array.from([...u32(golden("plain", "g8").subarray(0, 20), 16, unit.length), ...unit]);
+  };
   const streamCases = [
-    [edit(edit(golden("plain", "g8"), 1, 10), 2, 10), /top stream 8-bit, header says 10/, "a top stream of another depth"],
-    [edit(edit(golden("plain", "g12"), 3, 1), 2, 12), /not a split frame|low stream/, "split said, not coded"],
-    [edit(golden("plain", "g10"), 4, 2), /top stream of 1 planes under rct, not three/, "rct on a grey stream"],
-    [edit(golden("plain", "c8"), 4, 1), /three planes without rct/, "three planes, signed, without rct"],
-    [edit(edit(golden("optimized", "c8"), 4, 0), 1, 10), /three planes without rct/, "10-bit colour without rct"],
+    [edit(edit(golden("plain", "g8"), 1, 10), 2, 10), /stream 8-bit, header says 10/, "a stream of another depth"],
+    [edit(golden("plain", "c8"), 4, 1), /three planes: lossless AV1 colour, decoded in the lab only/, "a three-plane stream"],
+    [bare("grey420.av1"), /layout 1, not grey 4:0:0/, "a 4:2:0 grey stream with mid-grey chroma"],
+    [bare("yuv420.av1"), /layout 1, not grey 4:0:0/, "a 4:2:0 colour stream"],
+    [bare("yuv444.av1"), /three planes: lossless AV1 colour/, "a 4:4:4 colour stream"],
   ];
   for (const [bytes, want, what] of streamCases) {
     const got = await refusal(decode, bytes);
@@ -514,90 +383,33 @@ else {
   const scalable = readFileSync(`${ROOT}client/contract/av1/scalable/l2g1/001.av1`);
   const layered = await refusal(decode, Uint8Array.from([...u32(golden("plain", "g10").subarray(0, 20), 16, scalable.length), ...scalable]));
   check(/a unit with 2 spatial layers/.test(layered), `stream: a unit with spatial layers is refused by name, its base never returned (${layered})`);
-  const g12 = golden("optimized", "g12");
-  const low16 = Uint8Array.from(g12);
-  // The low unit replaced by a 10-bit unit: the low stream must be 8-bit.
-  const top = new DataView(g12.buffer, g12.byteOffset).getUint32(20, true);
-  const lowAt = 24 + top;
-  const ten = golden("plain", "g10").subarray(20);
-  const swapped = new Uint8Array(lowAt + ten.length);
-  swapped.set(low16.subarray(0, lowAt));
-  swapped.set(ten, lowAt);
-  new DataView(swapped.buffer).setUint32(16, swapped.length - 20, true);
-  const got = await refusal(decode, swapped);
-  check(/low stream 10-bit, not 8/.test(got), `stream: a low stream not 8-bit is refused by name (${got})`);
-  check(sha((await av1.decodeFrame(g12)).pixels) === readFileSync(`${PAYLOADS}/optimized/g12.sha256`, "utf8").trim(),
+  check(sha((await av1.decodeFrame(golden("plain", "g10"))).pixels) === readFileSync(`${PAYLOADS}/plain/g10.sha256`, "utf8").trim(),
     "stream: the decoder that refused them still decodes the next payload exactly");
 }
 
 /**
- * An 8-bit RGB frame, as Firefox returns an identity stream, is read back as the G, B, R planes it was coded in; a
- * subsampled stream returned as RGB is refused by name.
- */
-{
-  const { PROBES } = await import("./av1-probe.js");
-  const unit = (layout) => Uint8Array.from(atob(PROBES[layout].unit), (c) => c.charCodeAt(0));
-  const [w, h, pad] = [3, 2, 2];
-  const plane = (k) => Uint8Array.from({ length: w * h }, (_, i) => (i * 37 + k * 91) & 255);
-  let [g, b, r] = [plane(0), plane(1), plane(2)];
-  let format = "BGRX";
-  globalThis.EncodedVideoChunk = class { constructor(c) { Object.assign(this, c); } };
-  globalThis.VideoDecoder = class {
-    constructor({ output }) { this.output = output; this.state = "unconfigured"; }
-    configure() { this.state = "configured"; }
-    async flush() {}
-    close() { this.state = "closed"; }
-    decode(chunk) {
-      const order = format === "BGRX" ? [b, g, r] : [r, g, b];
-      const stride = 4 * w + pad;
-      this.output({ format, timestamp: chunk.timestamp, visibleRect: { width: w, height: h }, close() {},
-        allocationSize: () => stride * h,
-        copyTo: async (px) => {
-          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) px[y * stride + 4 * x + c] = order[c][y * w + x];
-          return [{ offset: 0, stride }];
-        } });
-    }
-  };
-  const wc = await import("./av1-webcodecs.js?rgb");
-  for (const f of ["BGRX", "RGBX"]) {
-    format = f;
-    const pic = await wc.picture(unit("c8"), { key: true, index: 0 });
-    const same = (p, want) => want.every((v, i) => p.heap[p.offset + Math.floor(i / w) * p.stride + (i % w)] === v);
-    check(pic.bits === 8 && pic.planes.length === 3 && same(pic.planes[0], g) && same(pic.planes[1], b) && same(pic.planes[2], r),
-      `rgb: ${f} read back as the G, B, R planes`);
-  }
-  [b, r] = [g, g];
-  const got = await wc.picture(unit("g8"), { key: true, index: 0 }).then(() => "decoded", (e) => e.message);
-  check(/a subsampled stream returned as RGBX/.test(got), `rgb: a grey stream returned as RGB is refused, even where R = G = B (${got})`);
-  delete globalThis.VideoDecoder;
-  delete globalThis.EncodedVideoChunk;
-}
-
-/**
- * The native pack places every unsplit unsigned frame with no offset, sample for sample and its range, at 8 and 10 bits, a plane
- * with a stride wider than the picture and an offset into its heap, by a native copy a row; a signed, offset or split frame is
+ * The native pack places every unsigned frame with no offset, sample for sample and its range, at 8 and 10 bits, a plane
+ * with a stride wider than the picture and an offset into its heap, by a native copy a row; a signed or offset frame is
  * placed sample by sample, with no native copy, to the same reference.
  */
 {
   const { begin, end } = await import("./av1-frame.js");
   const cells = [];
-  for (const [bits, signed, split, unsignedOffset] of [[8, false, 0, 0], [10, false, 0, 0], [10, true, 0, 0], [12, false, 2, 0], [10, false, 0, 4]]) {
+  for (const [bits, signed, unsignedOffset] of [[8, false, 0], [10, false, 0], [10, true, 0], [10, false, 4]]) {
     const [w, h, stride, at] = [7, 5, 9, 3];
     const Heap = bits > 8 ? Uint16Array : Uint8Array;
     const heap = new Heap(at + stride * h);
-    for (let i = 0; i < heap.length; i++) heap[i] = (i * 37 + 11) % (1 << (bits - split));
-    const low = new Uint8Array(w * h).map((_, i) => (i * 5) % (1 << split));
+    for (let i = 0; i < heap.length; i++) heap[i] = (i * 37 + 11) % (1 << bits);
     const offset = signed ? 1 << (bits - 1) : unsignedOffset;
-    const payload = { bits, depth: bits - split, split, signed, rct: false, offset };
-    const pic = { width: w, height: h, bits: bits - split, planes: [{ heap, offset: at, stride }] };
-    const lowPic = split ? { width: w, height: h, bits: 8, planes: [{ heap: low, offset: 0, stride: w }] } : null;
+    const payload = { bits, depth: bits, signed, offset };
+    const pic = { width: w, height: h, bits, planes: [{ heap, offset: at, stride }] };
     let copies = 0;
     heap.subarray = (...a) => (copies++, Heap.prototype.subarray.apply(heap, a));
-    const r = end(begin(pic, payload), lowPic);
-    const want = Array.from({ length: w * h }, (_, i) => ((heap[at + Math.floor(i / w) * stride + (i % w)] << split) | low[i]) - offset);
+    const r = end(begin(pic, payload));
+    const want = Array.from({ length: w * h }, (_, i) => heap[at + Math.floor(i / w) * stride + (i % w)] - offset);
     const Out = bits > 8 ? (signed ? Int16Array : Uint16Array) : Uint8Array;
     const got = Array.from(new Out(r.pixels));
-    const native = !signed && !split && !unsignedOffset;
+    const native = !signed && !unsignedOffset;
     cells.push(JSON.stringify(got) === JSON.stringify(want) && r.range.min === Math.min(...want) && r.range.max === Math.max(...want) && copies === (native ? h : 0));
   }
   check(cells.every(Boolean), `native pack: every sample and the range as the reference gives them, a native copy a row only where it applies (${cells})`);
@@ -605,7 +417,7 @@ else {
 
 /**
  * Every frame reads back its own samples through sizes and depths that change, into a copy buffer new every frame; a buffer a
- * picture still views is never written, and a split frame's top and low never share one.
+ * picture still views is never written.
  */
 {
   const { PROBES } = await import("./av1-probe.js");
@@ -657,12 +469,6 @@ else {
   shape = { ...shapes[0], seed: 9 };
   await wc.picture(unit("g8"), { key: true, index: 0 });
   check(into[0] !== into[1] && JSON.stringify(samples(held)) === JSON.stringify(want(shapes[0])), "a picture still viewed keeps its samples, the next frame copied elsewhere");
-  into.length = 0;
-  shape = shapes[0];
-  await Promise.all([wc.picture(unit("g8"), { key: true, index: 0 }), wc.picture(unit("g8"), { key: true, index: 0 }, "low")]);
-  await Promise.all([wc.picture(unit("g8"), { key: true, index: 0 }), wc.picture(unit("g8"), { key: true, index: 0 }, "low")]);
-  const [t1, l1, t2, l2] = into;
-  check(t1 !== l1 && t2 !== l2 && t1 !== l2 && l1 !== t2, "a split frame's top and low are copied into buffers of their own");
   delete globalThis.VideoDecoder;
   delete globalThis.EncodedVideoChunk;
 }
@@ -717,7 +523,7 @@ const watchdog = setTimeout(() => {
   const ask = (i) => {
     let said;
     outs[i] = new Promise((r) => (said = r));
-    return wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, index: i }, "top", said).then((p) => p.planes[0].heap[0]);
+    return wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, index: i }, said).then((p) => p.planes[0].heap[0]);
   };
   const p0 = ask(0);
   await outs[0];
@@ -775,65 +581,21 @@ const watchdog = setTimeout(() => {
   delete globalThis.EncodedVideoChunk;
 }
 clearTimeout(watchdog);
-/** av1.js hands WebCodecs the caller's `out()` for a payload of one stream. */
+/** av1.js hands WebCodecs the caller's `out()`. */
 {
   const seen = [];
   const stub = {
     init: async () => {},
     probe: async () => true,
-    picture: async (bytes, unit, which, out) => (seen.push(`${which} ${typeof out}`), { width: 1, height: 1, bits: 10, planes: [{ heap: Uint16Array.of(7), offset: 0, stride: 1 }] }),
+    picture: async (bytes, unit, out) => (seen.push(typeof out), { width: 1, height: 1, bits: 10, planes: [{ heap: Uint16Array.of(7), offset: 0, stride: 1 }] }),
   };
   const av1 = await import("./av1.js?out");
   await av1.init({}, async (path) => (path === "./av1-webcodecs.js" ? stub : { init: async () => {} }));
   globalThis.VideoDecoder = class {};
   await av1.decodeFrame(golden("plain", "g10"), { key: true, index: 0 }, undefined, () => {});
-  check(seen.join() === "top function", `out: the top unit's decoder is handed out() (${seen})`);
+  check(seen.join() === "function", `out: the unit's decoder is handed out() (${seen})`);
   delete globalThis.VideoDecoder;
 }
-
-
-/**
- * A frame inside a group carries no sequence header: it takes its keyframe's layouts, so it probes and routes as its
- * keyframe did. An engine that passes the keyframe's `c8` and refuses `g8` keeps the whole group on WebCodecs; one that
- * refuses `c8` and passes `g8` keeps it on dav1d.
- */
-{
-  const calls = [];
-  let passes = "c8";
-  const pic = () => ({ width: 1, height: 1, bits: 8, planes: [{ heap: Uint8Array.of(7), offset: 0, stride: 1 }] });
-  const stubs = {
-    "./av1-webcodecs.js": {
-      init: async () => {},
-      probe: async (layout) => (calls.push(`probe ${layout}`), layout === passes),
-      picture: async () => (calls.push("webcodecs"), pic()),
-    },
-    "./av1-dav1d.js": { init: async () => {}, picture: () => (calls.push("dav1d"), pic()) },
-  };
-  const unit = (i) => {
-    const frame = new Uint8Array(readFileSync(`${ROOT}client/contract/av1/g8x20/${String(i).padStart(3, "0")}.av1`));
-    const out = new Uint8Array(20 + frame.length);
-    out.set([1, 8, 8]);
-    new DataView(out.buffer).setUint32(12, 1, true);
-    new DataView(out.buffer).setUint32(16, frame.length, true);
-    out.set(frame, 20);
-    return out;
-  };
-  globalThis.VideoDecoder = class {};
-  for (const [engine, route] of [["c8", "webcodecs"], ["g8", "dav1d"]]) {
-    passes = engine;
-    const av1 = await import(`./av1.js?group-${engine}`);
-    await av1.init({}, async (path) => stubs[path]);
-    const routes = [];
-    for (const i of [0, 1, 2, 8, 9]) {
-      calls.length = 0;
-      await av1.decodeFrame(unit(i), { key: i % 8 === 0, index: i });
-      routes.push(calls.at(-1));
-    }
-    check(routes.every((r) => r === route), `group: an engine passing ${engine} alone takes every frame of a c8 group to ${route} (${routes})`);
-  }
-  delete globalThis.VideoDecoder;
-}
-
 
 console.log(failed ? `${failed} of ${failed + passed} failed` : `av1 payload reader: ${passed} ok`);
 process.exit(failed ? 1 : 0);
