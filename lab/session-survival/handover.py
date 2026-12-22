@@ -34,12 +34,21 @@ def wifi(adb, on):
     subprocess.run([adb, "shell", "cmd", "wifi", "set-wifi-enabled", "enabled" if on else "disabled"], check=True)
 
 
+def ready(page):
+    try:
+        return devtools.evaluate(page, "!!globalThis.__wtpacsReady")
+    except RuntimeError as e:
+        if "execution context" in str(e):  # a new tab before its page has loaded
+            return False
+        raise
+
+
 def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
-    tab = devtools.open_tab(port, url)
+    tab = devtools.open_tab(port, url, adb)
     page = devtools.Page(tab["webSocketDebuggerUrl"])
     try:
         start = time.monotonic()
-        while not devtools.evaluate(page, "!!globalThis.__wtpacsReady"):
+        while not ready(page):
             if time.monotonic() - start > 30:
                 raise RuntimeError("the page never dialled")
             time.sleep(0.2)

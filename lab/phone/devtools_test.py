@@ -3,6 +3,7 @@
 calls each command makes."""
 import base64
 import hashlib
+import http.server
 import io
 import json
 import socket
@@ -11,6 +12,8 @@ import sys
 import threading
 import time
 import unittest
+import urllib.error
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -192,6 +195,54 @@ class Commands(unittest.TestCase):
     def setUp(self):
         import tempfile
         self.tmp = tempfile.mkdtemp()
+
+
+class OpenTab(unittest.TestCase):
+    URL = "http://localhost:8792/p.html?a=1&b=2"
+
+    def stand_in(self, intents):
+        url = self.URL
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def send(self, code, body):
+                self.send_response(code)
+                self.end_headers()
+                self.wfile.write(json.dumps(body).encode())
+
+            def do_PUT(self):
+                self.send(500, "Could not create new page")
+
+            def do_GET(self):
+                if self.path == "/json/version":
+                    self.send(200, {"Android-Package": "org.chromium.chrome"})
+                else:
+                    self.send(200, [{"type": "page", "url": "about:blank", "id": "B"}] + (
+                        [{"type": "page", "url": url, "id": "T"}] if intents else []))
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        return server.server_address[1]
+
+    def test_a_refused_new_tab_is_opened_by_an_intent_to_the_browser_devtools_names(self):
+        """When DevTools refuses a new tab, the URL goes by a VIEW intent to the package DevTools reports, quoted for
+        the device's shell, and the tab returned is the one at that URL."""
+        intents = []
+        port = self.stand_in(intents)
+        with mock.patch.object(devtools.subprocess, "run", lambda args, **_: intents.append(args)):
+            tab = devtools.open_tab(port, self.URL, "adb")
+        self.assertEqual(tab["id"], "T")
+        self.assertEqual(intents[0][:2], ["adb", "shell"])
+        self.assertIn(f"-d '{self.URL}'", intents[0][2])
+        self.assertIn("-n org.chromium.chrome/", intents[0][2])
+
+    def test_without_adb_a_refused_new_tab_raises(self):
+        """Without adb the refusal is the caller's: nothing is sent to the device."""
+        port = self.stand_in([])
+        with self.assertRaises(urllib.error.HTTPError):
+            devtools.open_tab(port, self.URL)
 
 
 if __name__ == "__main__":

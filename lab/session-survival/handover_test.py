@@ -334,5 +334,26 @@ class FetchVerdict(unittest.TestCase):
         self.assertEqual((v["outcomes"][0], [w["longest_silence_ms"] for w in v["switches"]]), ("moved", [2900, 10_000]))
 
 
+class Ready(unittest.TestCase):
+    def evaluate_raising(self, message):
+        def evaluate(page, expression):
+            raise RuntimeError(message)
+        return evaluate
+
+    def test_a_tab_without_its_page_yet_is_not_ready_and_any_other_error_still_raises(self):
+        """A new tab's evaluate before the page loads (Chrome 113 in the emulator) is "not ready yet", not a failed
+        round; every other DevTools error still ends the run."""
+        real = handover.devtools.evaluate
+        try:
+            handover.devtools.evaluate = self.evaluate_raising(
+                "Runtime.evaluate: {'code': -32000, 'message': 'Cannot find default execution context'}")
+            self.assertFalse(handover.ready(None))
+            handover.devtools.evaluate = self.evaluate_raising("Runtime.evaluate: {'code': -32601}")
+            with self.assertRaises(RuntimeError):
+                handover.ready(None)
+        finally:
+            handover.devtools.evaluate = real
+
+
 if __name__ == "__main__":
     unittest.main()
