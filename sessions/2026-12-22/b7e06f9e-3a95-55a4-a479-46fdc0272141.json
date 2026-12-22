@@ -1,0 +1,28 @@
+{
+ "input": 198,
+ "read": 12616827,
+ "w5m": 0,
+ "w1h": 142226,
+ "out": 56371,
+ "requests": 104,
+ "side_requests": 0,
+ "start_load": 44211,
+ "peak_context": 171637,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.7894,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T22:11:52.189Z",
+ "through": "2026-12-22T22:28:19.747Z",
+ "session_id": "b7e06f9e-3a95-55a4-a479-46fdc0272141",
+ "line": "usage: 104 requests (0 subagent), read 12617k, write 0 5m + 142k 1h, input 198, output 56k, start load 44k, peak context 172k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$4.79 at list price, claude-opus-5-5, through 2026-12-22 22:28 UTC",
+ "branch": "claude/gate-lab-aside",
+ "remote_session": "cse_01BSzJmxKzYHxbt7PaENfLYG",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
