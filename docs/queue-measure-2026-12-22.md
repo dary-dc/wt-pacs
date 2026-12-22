@@ -341,6 +341,8 @@ Closes 2026-12-29 23:59 UTC.
 | SERVER-FLAGS-TRIM-REVIEW | 12-22 22:35 | SERVER-FLAGS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-EXACT-WEBSOCKET (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | — | `claude/deploy-exact-websocket` from `claude/release-v0`; a check that fails first; draft PR | 12-27 12:00 |
 | DEPLOY-EXACT-WEBSOCKET-REVIEW | 12-22 22:35 | DEPLOY-EXACT-WEBSOCKET done | blind, §Reviews; not merged | 12-28 12:00 |
+| DEPLOY-EXACT-WEBSOCKET-FIX (appended by DEPLOY-EXACT-WEBSOCKET-REVIEW, 12-22 23:50: m1, m3) | 12-22 23:50 | — | `claude/deploy-exact-websocket`, pulled first; the TCP check's target, `docs/defaults.md`'s row; PR 682 updated | 12-28 12:00 |
+| DEPLOY-EXACT-WEBSOCKET-FIX-REVIEW (appended by DEPLOY-EXACT-WEBSOCKET-REVIEW, 12-22) | 12-22 23:50 | DEPLOY-EXACT-WEBSOCKET-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SESSION-CLOSE-ON-LEAVE (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | — | `claude/session-close-on-leave` from `claude/release-v0`; a check that fails first; draft PR | 12-27 12:00 |
 | SESSION-CLOSE-ON-LEAVE-REVIEW | 12-22 22:35 | SESSION-CLOSE-ON-LEAVE done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRANSPORT-NAMES-PROPOSAL (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/transport-names-proposal`: a page; nothing built; draft PR | 12-28 12:00 |
@@ -2377,6 +2379,14 @@ By §Reviews.
 ### DEPLOY-EXACT-WEBSOCKET-REVIEW
 
 By §Reviews.
+
+### DEPLOY-EXACT-WEBSOCKET-FIX
+
+*From DEPLOY-EXACT-WEBSOCKET-REVIEW* (`docs/queue/DEPLOY-EXACT-WEBSOCKET-REVIEW/findings.md` m1, m3; neither holds the merge of `8eeea3e50`). *Plan.* On `claude/deploy-exact-websocket` (PR 682), pulled first. (m1) `deploy/compose_test.py`'s `test_exact_publishes_its_tcp` also asserts the publish's `target` is 4433, the container port the server binds with no `--port`; shown first by the mutant `4434:4434/tcp`, which passes at `8eeea3e50` and must fail after. (m3) `docs/defaults.md` §Deploy's first row: under `compose.yml` both services pass `--websocket` too, and its quote "`server-start.sh` passes no `--websocket`", no longer in `deploy/README.md`, replaced by the README's current sentence; corrected in place, its `set at` lines re-read. Nothing else.
+
+### DEPLOY-EXACT-WEBSOCKET-FIX-REVIEW
+
+By §Reviews: the mutant redone, the row's quote found verbatim in `deploy/README.md`, nothing else changed.
 
 ### SESSION-CLOSE-ON-LEAVE
 

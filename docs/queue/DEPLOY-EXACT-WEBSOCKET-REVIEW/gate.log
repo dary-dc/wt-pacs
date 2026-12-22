@@ -1,0 +1,30 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== the steps this change touches, on the merged tree 5547cbaf4 (release-v0 524e57ed0 + 8eeea3e50 --no-ff), run one by one because gate.sh stops at its prerequisites here
+-- python3 deploy/compose_test.py
+Ran 3 tests in 0.298s
+
+OK
+exit 0
+-- sh deploy/server_start_test.sh
+ok: compose.host.yml: no ws_url, so the page dials the server's own TCP 4433
+ok: compose.host.yml: no tunnel to a server off web's network
+all tests passed
+exit 0
+-- sh deploy/entrypoint_test.sh
+ok: VISIT_REPORTS=0: no receiver
+ok: VISIT_REPORTS=false: the container refuses to start
+ok: and says why
+exit 0
+-- python3 deploy/visit_kept_test.py
+Ran 2 tests in 0.002s
+
+OK
+exit 0
+-- bash scripts/comment_budget.sh
+comment budget ok
+exit 0
+-- bash -n scripts/gate.sh
+exit 0
+(exit codes read directly: entrypoint_test 0, server_start_test 0, compose_test 0 — the 'exit' lines above are tail's)
