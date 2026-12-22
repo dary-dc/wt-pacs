@@ -28,7 +28,7 @@ A session moves *B* bytes of frames the reader asked, each frame once. Per MB (1
 | bytes on the wire | 1.015–1.029 × *B* (UDP payload) | a 1452-byte UDP payload (quinn's MTU discovery bound, *source*: `quinn-proto` 0.11.19 `MtuDiscoveryConfig::default`, `upper_bound: 1452`) carries 1411–1430 bytes of stream: short header 1 + CID 0–8 + packet number 1–4, STREAM frame 4–12, AEAD tag 16 (*corrected 2026-12-22*: the sum was given as 1412–1422) |
 | datagrams | 699–709 a MB | 10⁶ ÷ 1411–1430 (*corrected 2026-12-22*: was 704–708) |
 | `sendmsg` | 29.1–29.5 a MB | datagrams ÷ 24 segments a call (quinn 0.11.11 `src/connection.rs` with `patches/quinn-0.11.11-mtu-gso.patch`, `MAX_TRANSMIT_SEGMENTS = 24`, `65 527 ÷ 1452` = 45 capped at 24) |
-| ACKs received (`recvmsg`, AEAD opens) | none needed per byte; RFC 9000 §13.2.2 has the receiver "send an ACK frame after receiving at least two ack-eliciting packets": 350–355 a MB | the client's choice; the ACK-frequency extension that would let the server ask for fewer is not offered by a browser ([`../../CLIENTS.md`](../../CLIENTS.md) §ACK frequency, by browser) |
+| ACKs received (`recvmsg`, AEAD opens) | none needed per byte; RFC 9000 §13.2.2 has the receiver "send an ACK frame after receiving at least two ack-eliciting packets": 350–354 a MB (*corrected 2026-12-22*: was 350–355; half of 699.3–708.7 is 349.7–354.4) | the client's choice; the ACK-frequency extension that would let the server ask for fewer is not offered by a browser ([`../../CLIENTS.md`](../../CLIENTS.md) §ACK frequency, by browser) |
 | AEAD seals, header protections | 699–709 each a MB | one each a packet |
 | copies of a frame's bytes in the process | 1 | into the datagram, sealed in place; the reader's buffer is handed to quinn as `Bytes` ([`../transport-conclusions.md`](../transport-conclusions.md) §3, §4); the kernel's copy on `sendmsg` is the second, outside the process |
 | wake-ups | one a `sendmsg` batch | an ACK opens the window, one task runs, one batch leaves |
@@ -178,13 +178,13 @@ cores; through the relay the relay's 20 Mbit/s binds. **Fixtures:** §3, with th
 | frames delivered | 50 | 51 (51) | 1.02 | 51 (51) | the session's own repeat ask of frame 12, served again by the downloader: the client's question |
 | datagrams | 699–709 | 701.4 (701.8) | 1.00 | — | at the floor: 1 426 bytes of frame a datagram (*derived*), under the 1 430 at most (§2); `counted.jsonl`, whose loopback lost little; `split.jsonl`'s WT 759.7 (706.5), up to 1.22× (1.27×), with loss (§3) |
 | `sendmsg` | 29.1–29.5 | 54.4–60.4 (56.7–59.3) | 1.9–2.1 | 23 `writev` (*strace*) | needed: below |
-| datagrams received | none needed; 350–355 by RFC 9000's every second | 71.4 (70.5–74.5) | 0.2 of the RFC's | 0 | the browser's: one ACK per 9.4–9.8 datagrams sent |
+| datagrams received | none needed; 350–354 by RFC 9000's every second (*corrected 2026-12-22*: was 350–355) | 71.4 (70.5–74.5) | 0.2 of the RFC's | 0 | the browser's: one ACK per 9.4–9.8 datagrams sent |
 | context switches | one a batch: 54–60 | 54–66 (60–105) | 1.0–1.1 (1.0–1.8) | 1.9 (2.8) | needed: one wake an ACK-clocked batch |
 | syscalls (*under strace*) | — | 149 (182) | — | 27 (32) | futex 35 (48), `epoll_wait` 40 (43), eventfd `write` 9.3–9.6: the runtime's hand-offs, below |
 | CPU, ms (schedstat) | — | 3.34–3.53 (4.30–5.07) | — | 0.81–0.83 (0.96–0.98) | WT ÷ WS 4.1–4.3 (4.4–5.3): below |
 | of it, user ms | — | 1.69 (2.05) | — | 0.36 (0.33) | split run, user ticks ÷ all; 10 ms ticks: WS has 8–9 a visit on exact, 2–3 on view (user 0–1, a share of 0–0.5), so its split is coarse |
 | of it, kernel ms | — | 1.65 (2.25) | — | 0.45 (0.65) | on loopback, the receiving socket's side included, both arms |
-| memory held a session, a fresh server | one frame plus the path's bandwidth-delay product: 2.3 (0.6) | 16.1 (11.3) MB through the relay; 15.3–16.3 (8.8–10.9) on loopback | 7× (15–19×) | — | **waste**, on both paths: below |
+| memory held a session, a fresh server | one frame plus the path's bandwidth-delay product: 2.3 (0.6) | 16.9 (11.8) MB through the relay; 16.0–17.1 (9.2–11.4) MB on loopback (*corrected 2026-12-22*: these were MiB quoted as MB, 16.1 (11.3) and 15.3–16.3 (8.8–10.9)) | 7× (20×) through the relay; 7–8× (16–24×) on loopback, against its own floor of one frame plus under 0.1 MB (*corrected 2026-12-22*: was 7× (15–19×), the relay's floor set under both paths) | — | **waste**, on both paths: below |
 
 **`sendmsg` at twice its floor: needed.** *Theory, from the code:* `quinn::Connection`'s driver (quinn 0.11.11
 `src/connection.rs` with `patches/quinn-0.11.11-mtu-gso.patch`) asks `poll_transmit` for up to 24 datagrams a call, and
@@ -217,9 +217,9 @@ threads. One endpoint a core removed them and won every single-session CPU cell,
 rebinds killed its sessions ([`../transport-conclusions.md`](../transport-conclusions.md) §6): needed by that decision.
 
 **Memory held: waste, with a fix measured on one path.** A server started for each visit, through the relay at 20 Mbit/s and 40 ms
-(`memory.jsonl`, peak RSS above the RSS before the visit): WT holds 11.3 MB (11.1–12.0), L-on 11.2 MB (11.1–11.8),
-L-cwnd 3.7 MB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); on exact WT 16.1 MB (16.0–16.4), L-on 16.2 (15.8–18.1),
-L-cwnd 12.0 (11.8–12.2), the fill 46.1–46.2 s on all three. The fill times are quoted only to say no arm was starved.
+(`memory.jsonl`, peak RSS above the RSS before the visit): WT holds 11.3 MiB (11.1–12.0), L-on 11.2 MiB (11.1–11.8),
+L-cwnd 3.7 MiB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); on exact WT 16.1 MiB (16.0–16.4), L-on 16.2 (15.8–18.1),
+L-cwnd 12.0 (11.8–12.2), the fill 46.1–46.2 s on all three (*corrected 2026-12-22*: `hwm_rise_kb` is `/proc` `VmHWM` in KiB, so these are MiB, first quoted as MB; in MB the medians are 11.8, 11.7, 3.9 on view and 16.9, 17.0, 12.5 on exact). The fill times are quoted only to say no arm was starved.
 *The relay's fixture* (*corrected 2026-12-22*, it was named only by its rate and delay): `link_impair.py` at its defaults
 but those two dropped much of what the server sent. The server declared lost 46–77 % of the datagrams it sent on view and
 58–64 % on exact (exact: 118 571–159 937 of 206 347–251 528 datagrams), sending 2 101–2 205 datagrams a MB on exact
@@ -231,15 +231,16 @@ frames until its 10 MB `send_window` is full, so wherever the server writes fast
 the server's memory up to that bound, and more where slices of larger allocations are retained (§Amendment 4's source;
 why exact holds above 10 MB plus a frame is not attributed). *Corrected 2026-12-22*: this paragraph said "on any link
 slower than the server", as if the slow link caused it. The loopback rows refute that scope: a fresh server's first
-loopback session rises as much, 15.5, 16.3, 15.5, 15.3 MB on exact (WT in `counted.jsonl`; WT, L-off, L-on in
+loopback session rises as much, 15.5, 16.3, 15.5, 15.3 MiB on exact (WT in `counted.jsonl`; WT, L-off, L-on in
 `split.jsonl`, round 0) and 10.8, 10.9, 8.8, 10.1 on view, against 16.1 and 11.3 through the relay; a one-frame session
-rises 2.6 (`idle.jsonl`, round 0), so the rise is not a fixed start cost (*measured*). On loopback the reader is the
+rises 2.6 (`idle.jsonl`, round 0; *corrected 2026-12-22*: MiB, first quoted as MB), so the rise is not a fixed start cost (*measured*). On loopback the reader is the
 headless browser, slower than the server (a session's 1.6–2.3 s are the browser's, above), so the same theory covers it;
-that it is the send window there is not shown. The held memory is a fresh server's on both paths measured, 7× (15–19×)
-the floor of one frame plus the path's bandwidth-delay product. At 5 000 sessions it would be 81 GB against 60 GB on
-exact, 56 GB against 19 GB on view, with the window following cwnd (*derived*, on the assumption, not measured, that
+that it is the send window there is not shown. The held memory is a fresh server's on both paths measured: in MB, 7× (20×) the relay's floor of one frame plus its
+bandwidth-delay product, and 7–8× (16–24×) loopback's of one frame plus under 0.1 MB. At 5 000 sessions it would be 85 GB
+against 63 GB on exact, 59 GB against 19 GB on view, with the window following cwnd (*corrected 2026-12-22*: the ratios were 7× (15–19×) on
+the relay's floor for both paths, and the products 81, 60, 56 and 19 GB, from MiB taken as MB; *derived*, on the assumption, not measured, that
 each of 5 000 concurrent sessions holds what one session held alone through the relay). What the lever leaves on exact,
-12 MB, is its own two frames ahead (4.4 MB) and the window, and buffers the read path holds, which the disk's own count
+12.5 MB (12.0 MiB; *corrected 2026-12-22*: was 12 MB), is its own two frames ahead (4.4 MB) and the window, and buffers the read path holds, which the disk's own count
 owns: not attributed here. The fix, built as a lab lever (`link-conditions.md`, the send window that follows the
 congestion window) and measured there for the ask (×0.32–0.90) and the fill (up to +45 ms in one cell), is the window
 following cwnd: its memory is measured here for the first time, through the relay only; **on loopback or any fast link
@@ -251,12 +252,14 @@ foretold); datagrams 1.00–1.08× the floor hit (1.00); `sendmsg` 2–6× **mis
 under 2, none at the 1.2 that refutes); `recvmsg` 70–360 a MB **missed**: the calls are `recvmmsg`, 34–42 a MB under
 strace, each taking about two of the 70–75 datagrams; CPU WT ÷ WS 3–7 hit (4.1–5.3); switches WT ÷ WS above 3 hit (21–37);
 VmHWM rise 2–25 MB **missed** on both arms (≈ 0 after a server's first session: the allocator keeps what that session
-took, 8.8–16.3 MB on WT and the lab-levers build, 0.1–0.2 on WS; *corrected 2026-12-22*: was 10.8–15.5 on WT), which is
+took, 8.8–16.3 MiB on WT and the lab-levers build, 0.1–0.2 on WS; *corrected 2026-12-22*: was 10.8–15.5 on WT, and MiB
+were quoted as MB), which is
 what amendment 4 then measured; every frame delivered hit. Amendment 2:
 L-off above L-on by 15 % hit (+59 % exact, +59 % view); the kernel's share of WT at least 40 % hit (49–52 %); WT ÷ WS
 within 25 % of the first run hit (4.12 against 4.25 exact, 4.41 against 5.26 view). Amendment 3: an idle WT session under
-5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: WT and L-on 8–12 MB **missed on exact** (16.1, 16.2:
-the bound and more), hit on view (11.3, 11.2); L-cwnd under 4 MB on view hit (3.7), under 6 MB on exact **missed** (12.0);
+5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: WT and L-on 8–12 MB **missed on exact** (16.9, 17.0:
+the bound and more), hit on view (11.8, 11.7); L-cwnd under 4 MB on view hit (3.9), under 6 MB on exact **missed** (12.5;
+*corrected 2026-12-22*: these were quoted in MiB, 16.1, 16.2, 11.3, 11.2, 3.7, 12.0; no verdict moves);
 neither refutation met (WT above 5 MB; L-cwnd 26 % under L-on on exact, 67 % on view).
 
 **In plain words, for the owner.** On a fast link the server sends almost exactly the packets the frames need, and it is
@@ -264,8 +267,9 @@ not wasting CPU on anything a fix could remove: a WebTransport MB costs four to 
 handles every 1.4 kB packet in the server's own code, where TCP hands the kernel 64 kB at a time. That is the price of
 WebTransport itself, already trimmed by earlier work (GSO, the uncopied send path), and the remaining levers were decided
 earlier for good reasons (one runtime per core kills sessions on NAT rebinds; the browser decides how often it
-acknowledges). The one real waste is memory: a session parks 9 to 16 MB of frames in the server, where about one frame
-would keep the link just as busy. This page first said that happens on a slow link; it was corrected the same day,
+acknowledges). The one real waste is memory: a fresh server's session holds 9 to 17 MB of memory in the server, where about
+one frame would keep the link just as busy (corrected 2026-12-22: it said "a session parks 9 to 16 MB of frames"; the
+numbers were MiB, that the memory is frames is theory, and on a fast link only a server's first session shows it). This page first said that happens on a slow link; it was corrected the same day,
 because the fast in-machine runs hold just as much, so it is not the slow link's doing, and it likely happens on every
 link where the browser reads slower than the server writes. A lever that already exists cut it to a third on the
 smaller frames and by a quarter on the large ones on one lossy, slow test link, with the fill no slower there; whether it

@@ -114,11 +114,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
   ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
   [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md).
-* **The memory a session holds:** a fresh server's session holds 9–16 MB above its start, up to quinn's 10 MB send window
+* **The memory a session holds:** a fresh server's session holds 9–17 MB (8.8–16.3 MiB; *corrected 2026-12-22*: was 9–16 MB, MiB taken as MB) above its start, up to quinn's 10 MB send window
   and more, on loopback and through the relay alike, against a floor of about one frame (**measured**, one session at a
   time, synthetic `dbts_b1`-sized series, the product's downloader; [`evidence/transport-waste.md`](evidence/transport-waste.md)
-  §6 *Memory held*). The send window that follows cwnd cut it to 3.7 MB from 11.3 (view series) and 12.0 from 16.1
-  (exact), the fill no slower, through the relay only (20 Mbit/s, 40 ms, 46–77 % of datagrams lost, MTU 1 200); on a
+  §6 *Memory held*). The send window that follows cwnd cut it to 3.9 MB from 11.8 (view series) and 12.5 from 16.9
+  (exact; *corrected 2026-12-22*: was 3.7, 11.3, 12.0, 16.1, in MiB), the fill no slower, through the relay only (20 Mbit/s, 40 ms, 46–77 % of datagrams lost, MTU 1 200); on a
   fast link unmeasured. *Decides:* a run of it as the default on a fast and a slow link, interleaved; then the owner, with
   the ask above.
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
