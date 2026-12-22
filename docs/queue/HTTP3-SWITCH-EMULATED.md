@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 14:53 UTC
-heartbeat: 2026-12-22 15:47 UTC
+heartbeat: 2026-12-22 15:49 UTC
 by: meR4dejB
-outputs: claude/http3-switch-emulated, 2a1357ceb
+outputs: claude/http3-switch-emulated, d54e77984, PR 628
 
 ## Plan
 
@@ -27,3 +27,16 @@ Checked by: per switch, the fetch's bytes after it, its end (complete or error),
 2026-12-22 14:53 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The HTTP/3 `fetch` survived every switch. Page `docs/transport/evidence/http3-switch.md`, pre-registered at 5a014bb48. Run 51090661680 at 72d573d11, 20 rounds, none void. Rows are in `http3-switch/2026-12-22/`.
+Chromium's source (*theory*, c3980b7950b4): pooled HTTP sessions migrate on Android by default (`kMigrateSessionsOnNetworkChangeV2`). They migrate at once when the network is lost and probe-then-move when a network becomes default. Only sessions with an active request stream migrate, and only when the server does not disable migration. WebTransport's own session never migrates.
+Server: `lab/http3-get`, a lab stand-in (h3 over the workspace's quinn, `migration(true)`). The product has no HTTP/3 `GET` path.
+Result (*measured*, behaviour only): the fetch carried 20 of 20 switches each way, and the server saw one move per switch. Every body arrived whole. WebTransport beside it died at every Wi-Fi drop.
+Not as predicted: the cellular network never went down. A background app's cellular request kept it up while `mobile_data_always_on` read 0. So a drop with no alternate network up yet (Chromium's 10 s wait) was not exercised, and WebTransport was `kept` at every return.
+The reading tool was corrected after the run. Chromium reused one connection over 19 rounds. No outcome changed, and the page shows both readings.
+A second run (51100456294), started by the rows' push, was cancelled in setup and is not counted.
+Fixtures: one ubuntu-24.04 runner, android-36 x86_64 emulator NAT, Chromium 162 snapshot 1779747. No time here is a phone's.
+Gate: in this container it stops at the WASM prerequisite. Lab tests and the comment budget pass. The log is on the ledger.
+Outputs: claude/http3-switch-emulated at d54e77984, draft PR 628 into claude/emulator-data-off. HTTP3-SWITCH-EMULATED-REVIEW is next.
+For the owner: on the Android emulator, a download over HTTP/3 kept going through 40 of 40 Wi-Fi drops and returns. The browser moved the connection itself. The WebTransport session beside it died at every drop. So HTTP/3 has a real advantage at a switch and is worth one phone cell. The one thing untested: a drop while mobile data is not yet connected.
+Owner decision: whether HTTP/3's phone cell goes into the next phone sitting.
