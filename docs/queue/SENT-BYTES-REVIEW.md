@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:03 UTC
-heartbeat: 2026-12-22 17:04 UTC
+heartbeat: 2026-12-22 17:06 UTC
 by: KWitcmSx
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings: `docs/queue/SENT-BYTES-REVIEW/findings.md`.
 
 ## Resume
 
+2026-12-22 17:06 UTC: order checked (81fd58b36 pushed 15:14:22, counted run 15:14:42); every table number recomputed from rows (all match); 12/13 mutants killed; B1 candidate: 40 ms overflow dropped from design.md. Next: gate --quick --no-browser, findings.md
 2026-12-22 17:04 UTC: plan pushed; next: run order via API, recompute from rows, rig tests and mutants
 2026-12-22 17:03 UTC: claimed. Next: the brief.
 
