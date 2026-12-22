@@ -80,3 +80,55 @@ Rows: `switch-event-order/2026-12-22/`.
 **A run not counted.** Run 51073121544 started on the push of the tools' commit (`0d33aaf0b`), before this study's
 workflow change, as the data-off cell; it was cancelled while installing the emulator, before any round. No row of it
 exists.
+
+## Results, 2026-12-22 (*measured*, the counted run)
+
+Run 51073353299 of `android-emulator-data-off.yml` at `e696a266c`, the study's first and only run; `android-36`, Chromium
+`162.0.8232.0` (tabs by intent), `mobile_data_always_on` found `1`, set `0`, `0` after the rounds (`always-on.txt`);
+checks 1 and 2 as before (two networks, two addresses; 3 of 3 each way). 20 rounds × 2 arms in the seed's order, no
+round void, no page failure, 60 frames each; 80 switches. Raw rows:
+[`switch-event-order/2026-12-22/`](switch-event-order/2026-12-22/) (`order.jsonl` is the table's source; `server.log`
+with its colour codes stripped). Only the order of events is read; no time below is a phone's.
+
+| question | read | result |
+| --- | --- | --- |
+| (1) Wi-Fi lost, `built` | `change` before the session's `closed` | **20 of 20**; every `closed` an error ("Connection lost."); no `online` |
+| (1) Wi-Fi back, `built` | `change` before the session's `closed` | **20 of 20**; 19 closed by error at the cellular network's teardown, 1 not closed before the round ended (below); no `online` |
+| (1) both arms | any `online` | none in 80 switches: only `change` reaches the worker |
+| (2) Wi-Fi back, `recycle`, as pre-registered | the first dial after the switch: old socket `CELLULAR` before it, new socket `WIFI` after its ready, ready before the old `closed` | **17 of 20**; in 3 the first dial came on a `change` still naming `cellular` (an estimate change, Wi-Fi not yet the default) and its socket was on `CELLULAR`: **not shown**, by the table |
+| (2), the same 20 switches | the dial on the first `change` naming `wifi` | *not pre-registered*: old socket `CELLULAR`, new socket `WIFI`, ready before the old session was retired (by the page, not by error) in **20 of 20**; in the 3 above it was the second recycle, under a second after the first |
+
+*The one return not closed.* `built` round 2: the cellular network (id `110`) stayed up past the round's end, 41 s after
+the return's command (`watch.jsonl`), so the session was still alive when the page closed it. The 30 s linger is not a
+fixed window here: something kept that network longer, not read. Read by the data-off page's rule, this switch is a
+`kept`; the data-off verdict rested on 10 of 10 and is not changed by it, but this run's `built` arm gives 19 of 20 `died`
+at the return, said here.
+
+*Wi-Fi lost in the `recycle` arm* (not a question here): the first `change` started a dial that failed in 16 of 20
+switches, the network then being none; a later `change` naming `cellular` dialled the session that carried on.
+
+**Answers, with their scope** (the emulator with `mobile_data_always_on` at 0; one runner, one image, Chromium 162 from a
+snapshot builder; 20 switches each way per arm).
+
+* **(1) Before.** `change` reached the page's worker before `transport.closed` at every switch both ways; `online` never
+  came. By the brief, dialling on the event can pay, and the phone measures how much. *Source* (`c3980b7950b4`): the
+  session's socket is made once, "`CreateDatagramClientSocket( DatagramSocket::DEFAULT_BIND, target_network_, …)`", and
+  the client file names no network-change observer, so the session learns of the switch only by its own failure, while
+  `change` comes from the browser's network notice (`network_information.cc`, "`DispatchEvent(*Event::Create(event_type_names::kChange));`").
+  The order is *measured*; that the notice wins the race on a phone is not.
+* **(2) Not shown as pre-registered (17 of 20).** A page that recycles on **any** `change` dialled over cellular in 3 of 20
+  returns, because a `change` that still named `cellular` came before Wi-Fi was the default. Dialling on the `change`
+  that names `wifi` left over Wi-Fi while the old session still answered in 20 of 20 (*derived* from the same rows, not
+  pre-registered). So connect first, then let go, looks buildable if it waits for `navigator.connection.type` to name the
+  new network. A run that registers that trigger in advance would decide it.
+* **(3) Not run** (§The questions).
+
+## For the owner, in plain words
+
+The Android emulator now acts like your phone when Wi-Fi drops and comes back, once its "mobile data always active"
+setting is off. With that setting, two things were seen in 80 switches on the emulator. First, when Wi-Fi goes or comes
+back, the page is told the network changed before the connection breaks, every time, so reacting to that notice could
+save the reader a wait (how much is a phone question). Second, opening a new connection when Wi-Fi comes back, before
+dropping the old one, works, but only if the page waits for the notice that says "Wi-Fi": reacting to the first notice
+sometimes reconnects over mobile data instead. The third question, HTTP/3 downloads across a switch, was not run: it
+needs a different test server.
