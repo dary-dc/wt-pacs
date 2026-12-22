@@ -14,6 +14,11 @@ layout is our input contract. Depth over breadth; theory and a pre-registered me
 
 No row runs on this line (2026-11-20).
 
+* **Defects found, not fixed** (2026-12-22, DEFECT-HUNT): four in the ingest, two of them must-fix (an update to Number
+  of Frames makes the next merge drop a served frame; an addition omitting a key such as `codec` is merged), each held by
+  an ignored failing test on `claude/defect-hunt`; the server's three and the client's four with them. The list:
+  `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`; its review appends the fix rows.
+
 * **Built, draft**: the sender at the PCS, the receiver, `pacs-verify` and `common/from-disk`, serve-by-UID, the
   carrier; metadata, SQLite and study-index labs; ADRs. No resend-identity logic anywhere, on purpose. Its branch,
   `claude/line-pacs`, and `pacs-design-state`, `pacs-disk-layout-measure`, `pcs-pacs-options`, `rsync-options`,
