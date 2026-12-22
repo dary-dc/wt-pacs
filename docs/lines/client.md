@@ -49,6 +49,7 @@ All drafts; merging or closing each is the owner's.
 | PR | what |
 | --- | --- |
 | #367 | the demo tip into `claude/core` |
+| #665 | into `claude/release-v0`: a page not cross-origin isolated starts; the lab's `pixels: "shared"` refused without isolation ([`isolation-need.md`](../client/evidence/isolation-need.md), 2026-12-22); review owed; whether the deploy keeps the headers waits for the owner |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
 | #370 | the client load report, superseded by the visit report (in `claude/release-v0`) |
