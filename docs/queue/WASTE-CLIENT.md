@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 15:30 UTC
-heartbeat: 2026-12-22 15:48 UTC
+heartbeat: 2026-12-22 15:53 UTC
 by: zv6m1v1p
-outputs: claude/waste-client 8a5abc31b; page docs/queue/WASTE-CLIENT/page.md
+outputs: claude/waste-client 0acec6f46 (rows 8a5abc31b); docs/queue/WASTE-CLIENT/page.md; no PR (the brief names none)
 
 ## Plan
 
@@ -26,3 +26,11 @@ committed on `claude/waste-client`; the table recomputed by a script from them; 
 2026-12-22 15:30 UTC: claimed. Next: the brief.
 
 ## Result
+
+Counted (not timed) one reading session (open, 30 steps, jump, fill, 5 s still; then a warm reopen), 5 rounds, on the product unchanged, probed over CDP: `docs/queue/WASTE-CLIENT/page.md` (pushed 15:38 before the counted run 15:41), rows `lab/waste-client/rows/2026-12-22.jsonl` on `claude/waste-client` `8a5abc31b`, table by `lab/waste-client/table.py`.
+Fixture: 600 synthetic CT-like 512² 12-bit lossless HTJ2K frames (158.2 MB), loopback, 4-core container, Chromium 159 headless, TS client, preset nearby; no phone, no lossy link, no WASM client, no AV1 or exact pair.
+Within 1.05× of the floor: frames and bytes on the wire (600, 158.2 MB; 631 once, the ended run's frames resent), decodes = puts (600), wants (1 for the whole scroll), memory (264 MiB vs 256), OPFS writes/reads (600/600).
+Waste, fix rows appended with reviews (need this row's review): WANT-ORDER-ONCE — `controller.js` `#arrived` re-sorts the whole order 2–3× a frame landed (1 792 `wantOrder` calls vs 33; 57 % of the view worker's busy CPU samples); KEPT-PASS-ON-NEED — `downloader.js` `serveKept` scans the whole decode order on every event (1 803 passes, 810 776 callbacks; 26 % cold, 38 % reopen of the downloader's busy samples); CACHE-WRITE-NO-COPY — `cache.js` `store` copies every frame's bytes to append the 8-byte digest (158 MB a cold visit).
+Needed or below the bar: `take` copy (open owner decision on BYOB), the cache's hash (decided), the `cached` message (5th a frame), the stall watch re-armed each arrival (3 %); prediction R11 refuted: one stall-watch wake-up ≈3 s after the fill (left to the stall row already queued). Paint's window table rebuilt every paint is WASTE-DECODE's P6.
+Gate not run here: its prerequisites need the WASM client build (wasm-pack), absent in this container; CI does not run on this branch. Comment budget passed; the line doc is 12 286 bytes.
+Plain words: the data the client moves, decodes and keeps is what the session needs. The CPU is not: the view worker re-sorts the series' order for every arriving frame (over half its work during a fill, on the thread that paints), the downloader re-scans its want on every event, and the cache makes one needless copy a frame. Each fix must prove by an interleaved run that it slows nothing. Container counts only; no phone time is claimed.
