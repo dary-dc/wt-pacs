@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:23 UTC
-heartbeat: 2026-12-22 16:23 UTC
+heartbeat: 2026-12-22 16:28 UTC
 by: TCPmNVYs
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Output: docs/queue/WASTE-DECODE-REVIEW/findings.md on the ledger; ends "ready to
 
 ## Resume
 
+2026-12-22 16:28 UTC: 16:50 rows recomputed independently (all cells match), page before rows checked, code read; found: dbts_b1's harness waits read a stale progress and its fill read short at the counters (4 of 6). Next: findings.md, append FILL-STOPS-SHORT + review rows, done.
 2026-12-22 16:23 UTC: claimed. Next: the brief.
 
 ## Result
