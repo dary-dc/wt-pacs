@@ -5,7 +5,7 @@ phone. Standard library only.
 
   switches.py --base URL --transport FILE --out rows.jsonl --arm NAME=QUERY [--arm ...]
               [--rounds 4 | --order A,B;B,A] [--switch wifi-off@8 --switch wifi-on@20] [--fill 64] [--pace 937]
-              [--seed N] [--settle 20] [--budget S] [--page PATH] [--ready JS] [--done JS] [--result JS]
+              [--seed N] [--settle 20] [--budget S] [--page PATH] [--ready JS] [--ready-at JS] [--done JS] [--result JS]
               [--net-log FILE] [--mobile-data-always-on 0|1] [--adb "adb -s SERIAL"] [--port 9222] [--simulate]
 """
 import argparse
@@ -182,6 +182,18 @@ def close_tab(port, page, target):
         page.ws.sock.close()
 
 
+def page_ready(page, ready_at_js, row):
+    """The page's ready on the driver's clock: its own stamp when it gives one, else the moment the driver saw it."""
+    before = time.monotonic()
+    row["ready_seen_at"], row["ready_at"] = evaluate(page, f"[{NOW}, {ready_at_js}]")
+    seen = (before + time.monotonic()) / 2
+    if not isinstance(row["ready_at"], (int, float)):
+        row["ready_from"] = "seen"
+        return seen
+    row["ready_from"] = "page"
+    return seen - max(0, row["ready_seen_at"] - row["ready_at"]) / 1000
+
+
 def one_round(device, a, url, nonce, offset_ms=0):
     target = open_own_tab(device, url, nonce)
     page = devtools.Page(target["webSocketDebuggerUrl"])
@@ -193,9 +205,8 @@ def one_round(device, a, url, nonce, offset_ms=0):
                 row["why"] = "not ready in 30 s"
                 return row
             time.sleep(READY_POLL_S)
-        ready = time.monotonic()
+        ready = page_ready(page, a.ready_at, row)
         row["ready_after_ms"] = round((ready - opened) * 1000)
-        row["ready_seen_at"] = evaluate(page, NOW)
         row["network"] = evaluate(page, "navigator.connection ? navigator.connection.type : null")
         for action, at_s in a.switch:
             from_ready_s = at_s + offset_ms / 1000
@@ -288,7 +299,7 @@ def parse(argv=None):
     ap.add_argument("--rounds", type=int, default=4)
     ap.add_argument("--order", help="each round's arms: A,B;B,A (default: rotated a place a round)")
     ap.add_argument("--switch", action="append", type=parse_switch,
-                    help="ACTION@S, s from the page's ready (the driver's first true --ready), plus the round's offset")
+                    help="ACTION@S, s from the page's ready (--ready-at, else the driver's first true --ready), plus the round's offset")
     ap.add_argument("--seed", type=int, help="draws each round's offset in [0, --pace) ms (default: no offset)")
     ap.add_argument("--fill", type=int, default=64, help="frames, 0 to leave the page's own")
     ap.add_argument("--pace", type=int, default=0, help="ms between asks, 0 for a fill")
@@ -296,6 +307,8 @@ def parse(argv=None):
     ap.add_argument("--budget", type=float, help="s from the tab's opening to done (default fill x pace + 90)")
     ap.add_argument("--page", default="/lab/session-survival/index.html")
     ap.add_argument("--ready", default="!!globalThis.__wtpacsReady", help="JS, true once the page has dialled")
+    ap.add_argument("--ready-at", default="globalThis.__wtpacsReadyAt",
+                    help="JS, the page's ready on its own clock (ms, as performance.timeOrigin + now); null if it has none")
     ap.add_argument("--done", default="!!globalThis.__wtpacsDone", help="JS, true once the page has its result")
     ap.add_argument("--result", default="globalThis.__wtpacsResult", help="JS, the page's result")
     ap.add_argument("--net-log", help="phone_net.py's rows for the whole run, appended")

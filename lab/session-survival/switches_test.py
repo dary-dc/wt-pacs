@@ -134,7 +134,7 @@ class Round(unittest.TestCase):
 
         a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--budget", "0",
                             "--switch", "wifi-on@0.02", "--switch", "wifi-off@0.01"])
-        values = {a.ready: True, a.done: False, switches.NOW: 123.0}
+        values = {a.ready: True, a.done: False, switches.NOW: 123.0, f"[{switches.NOW}, {a.ready_at}]": [123.0, 123.0]}
         target = {"id": "t1", "webSocketDebuggerUrl": "ws://t1"}
         with mock.patch.object(switches, "open_own_tab", return_value=target), \
                 mock.patch.object(switches.devtools, "Page"), \
@@ -148,9 +148,9 @@ class Round(unittest.TestCase):
         self.assertIn("not done", row["why"])
 
 
-    def test_each_switch_is_taken_from_the_pages_ready_plus_the_rounds_offset(self):
-        """A page ready 3 s after its tab is found, the round shifted 400 ms: the switches planned at 2 s and 5 s run
-        at 5.4 s and 8.4 s on the driver's clock, and each row says when from ready it was planned."""
+    def late_ready(self, ready_at):
+        """A page the driver sees ready 3 s after its tab is found, the round shifted 400 ms, switches planned at 2 s
+        and 5 s; the page's clock reads 10 000 ms when the driver sees it ready, and its own stamp is `ready_at`."""
         clock = FakeClock()
         taken = []
 
@@ -165,15 +165,28 @@ class Round(unittest.TestCase):
 
         a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--budget", "12",
                             "--switch", "wifi-off@2", "--switch", "wifi-on@5"])
-        values = {a.done: False}
+        values = {a.done: False, f"[{switches.NOW}, {a.ready_at}]": [10_000.0, ready_at]}
         evaluate = mock.Mock(side_effect=lambda p, e: clock.t >= 3 if e == a.ready else values.get(e))
         with clock.patched(), self.page(values), mock.patch.object(switches, "evaluate", evaluate):
             row = switches.one_round(Device(), a, "u", "n", offset_ms=400)
         self.assertEqual([t[0] for t in taken], ["wifi-off", "wifi-on"])
-        self.assertAlmostEqual(taken[0][1], 5.4, delta=switches.READY_POLL_S)
-        self.assertAlmostEqual(taken[1][1], 8.4, delta=switches.READY_POLL_S)
-        self.assertAlmostEqual(row["ready_after_ms"], 3000, delta=switches.READY_POLL_S * 1000)
         self.assertEqual([s["from_ready_s"] for s in row["switches"]], [2.4, 5.4])
+        return [t[1] for t in taken], row
+
+    def test_each_switch_is_taken_from_the_pages_own_ready_plus_the_rounds_offset(self):
+        """The page stamped its ready 1 s before the driver saw it: ready is 2 s after the tab, so 4.4 s and 7.4 s."""
+        times, row = self.late_ready(9_000.0)
+        self.assertAlmostEqual(times[0], 4.4, delta=switches.READY_POLL_S)
+        self.assertAlmostEqual(times[1], 7.4, delta=switches.READY_POLL_S)
+        self.assertEqual(row["ready_from"], "page")
+        self.assertAlmostEqual(row["ready_after_ms"], 2000, delta=switches.READY_POLL_S * 1000)
+
+    def test_a_page_without_its_own_stamp_is_timed_from_the_driver_seeing_it_ready(self):
+        """No stamp (`--page` another page): ready is when the driver saw it, 3 s, so 5.4 s and 8.4 s, and the row says so."""
+        times, row = self.late_ready(None)
+        self.assertAlmostEqual(times[0], 5.4, delta=switches.READY_POLL_S)
+        self.assertAlmostEqual(times[1], 8.4, delta=switches.READY_POLL_S)
+        self.assertEqual(row["ready_from"], "seen")
 
     def test_a_page_never_ready_ends_the_round_at_30_s(self):
         clock = FakeClock()
@@ -196,6 +209,7 @@ class Round(unittest.TestCase):
 
     @staticmethod
     def page(values):
+        values = {f"[{switches.NOW}, globalThis.__wtpacsReadyAt]": [123.0, None], **values}
         target = {"id": "t1", "webSocketDebuggerUrl": "ws://t1"}
         return mock.patch.multiple(switches, open_own_tab=mock.Mock(return_value=target), close_tab=mock.Mock(),
                                    devtools=mock.Mock(), evaluate=mock.Mock(side_effect=lambda p, e: values.get(e)))
