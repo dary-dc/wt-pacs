@@ -170,7 +170,7 @@ function counterDelta(a, b) {
 async function blasts(link) {
   const serve = start("nsenter", [`--net=${link.netns}`, "taskset", "-c", "0,1", "python3", "lab/host/ceiling.py", "serve", "--port", String(CEILING_PORT), "--for", "180"], `${T}/ceiling-serve.log`);
   await sleep(500);
-  const out = sh(`python3 lab/host/ceiling.py client --host ${SERVER_IP} --port ${CEILING_PORT} --rounds 1 --secs 10 --rates ${mbps} --gso 40 --wait 10`);
+  const out = sh(`python3 lab/host/ceiling.py client --host ${SERVER_IP} --port ${CEILING_PORT} --rounds 1 --secs 25 --rates ${mbps} --gso 40 --wait 10`);
   await stop(serve);
   const rows = out.split("\n").filter(Boolean).map((l) => JSON.parse(l));
   return { ...blastVerdict(rows, mbps), rows };
