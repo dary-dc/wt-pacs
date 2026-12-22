@@ -178,7 +178,10 @@ The build's readings of the text above, each one a choice the text left open:
 * **Check 4** also records the server's UDP datagrams and each direction's qdisc packets, bytes and drops, per visit.
 * **WT′** is predicted as WT. A prediction's band is applied to each arm's range over its round trips to the first byte.
 * **P4 is not in this build**: it needs the product's viewer filling `dbts_b1` as V and as E behind this shaper, and
-  no harness here does that yet. It is owed, apart from the four transport cells.
+  no harness here does that yet. It is owed, apart from the four transport cells. (Found after the seed was fixed, so
+  apart from it: §3's "E's wire ~3.0 s" is the whole series, 107.4 MB at 277 Mbit/s, but the viewer's fill is its memory
+  window, 15 or 16 of `dbts_b1`'s 50 exact frames, [`client/README.md`](../../../client/README.md) *Deliveries, timed*;
+  P4 is to be restated against what the viewer fills before it runs.)
 
 **Stage B, a real path to a host of 1 Gbit/s or more**, only for a prediction stage A confirmed: the same arms and visits
 from a runner to the host the owner names at the run (nothing here names, reaches or changes one). First the path's
