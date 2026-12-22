@@ -66,6 +66,8 @@ Closes 2026-12-29 23:59 UTC.
 | HTJ2K-TRANSPORTS-PROTOCOL-FIX-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | HTJ2K-TRANSPORTS-RUN | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-FIX-REVIEW done | the same branch: harness, rows, results | 12-27 12:00 |
 | HTJ2K-TRANSPORTS-RUN-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-RUN done | blind, §Reviews; not merged | 12-28 12:00 |
+| HTJ2K-TRANSPORTS-RUN-FIX | 12-22 06:00 | HTJ2K-TRANSPORTS-RUN-REVIEW done | `claude/htj2k-transports`: §11, `design.md`, the line doc amended, B1 and m1-m7; PR 603 | 12-27 20:00 |
+| HTJ2K-TRANSPORTS-RUN-FIX-REVIEW | 12-22 06:00 | HTJ2K-TRANSPORTS-RUN-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | SHORT-TRANSFER-GAP | 12-22 00:00 | — | `claude/short-transfer-gap`; page, rows; draft PR | 12-25 12:00 |
 | SHORT-TRANSFER-GAP-REVIEW | 12-22 00:00 | SHORT-TRANSFER-GAP done | blind, §Reviews; not merged | 12-26 12:00 |
 | SHORT-TRANSFER-GAP-FIX | 12-22 02:00 | SHORT-TRANSFER-GAP-REVIEW done | `claude/short-transfer-gap`; page, rows; PR 610 updated | 12-27 12:00 |
@@ -363,6 +365,23 @@ Blind, §Reviews: each of B1-B4 closed and m1-m8 handled, nothing else changed. 
 
 Run the reviewed protocol as written, by a session that wrote neither it nor its review. Interventions first; every cell against its
 prediction; the saturation point of the machine stated.
+
+### HTJ2K-TRANSPORTS-RUN-FIX
+
+*Plan.* Decides nothing new, no rerun: the run's page passes its review. Read `docs/queue/HTJ2K-TRANSPORTS-RUN-REVIEW/findings.md`
+and amend on `claude/htj2k-transports` (PR 603), from the rows as committed:
+* **B1**: §11 reports the server→client queue overflow per arm and form (the review's table, recomputed from `relay`'s
+  `overflowed`); F, G and J's lines say which cells the two BBRv1 senders' behaviour may explain; *What it does not say*, the
+  plain-words paragraph and `design.md`'s line carry it; `design.md` *Open* gains "quinn's `bbr` or the relay", what decides it.
+* **m1-m7** as the findings word them (figures, theory labels, the stale head and §10, the row name in the line doc, "WT and H3
+  fill fastest", the amendment's readings, the forms run at once).
+Checked by: every figure changed recomputed (`docs/queue/HTJ2K-TRANSPORTS-RUN-REVIEW/recompute.py` or the fixer's own); outcome C
+unchanged; nothing outside the three files. By a session that wrote neither the run nor its review.
+
+### HTJ2K-TRANSPORTS-RUN-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1-m7 closed, every changed figure recomputed from the rows, nothing else changed; ends "ready to merge:
+branch, commit" or, a second round past, `blocked` for the owner.
 
 ### SHORT-TRANSFER-GAP
 
