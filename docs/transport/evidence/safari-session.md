@@ -88,7 +88,10 @@ The first run on each runner that completes every round is the counted run.
   `sha256sum` has no `--status`); `1506813e1` puts GNU coreutils and sed first on the runner's path.
 * **Counted**: run `50935132395` at `1506813e1`, 2026-12-22 00:30–00:33 UTC, both jobs through every round. This page
   was pushed at `2a2c320e9`, before it. Raw rows: [`lab/safari-session/rows/`](../../../lab/safari-session/rows/), one
-  folder a runner (`rows.jsonl` a row a round, `where.txt`, `server.log`, the viewer's screenshots).
+  folder a runner (`rows.jsonl` a row a round, `where.txt`, `server.log`, the viewer's screenshots). `server.log` and
+  `where.txt` are the artifact's with its ANSI colour codes stripped; the rest are byte-identical to it.
+* The seeded order put the three `wt` rounds first (orders 1 to 3) on both runners, as registered: shuffled, not
+  alternating. Behaviour only, so no verdict moves; the rerun below alternates.
 
 ## Results (*measured*, behaviour only)
 
@@ -104,10 +107,22 @@ Both runners: Safari 27.2, arm64. `macos-15`: macOS 15.8.3 (24H241), Safari buil
 | `macos-26` | `ws` | 3 | 3 | 3 | none |
 
 A stall is the client's own `FrameTimeoutError`, "no byte for 15000 ms"; no frame delivered was ever inexact. The
-server's `session path` line agrees: a full 40 MiB session sent 29 413–29 438 datagrams, each `macos-15` `wt` session
-5 158–5 160 and the `macos-26` stall 17 102, none lost; the peer closed each stalled session when the round ended.
-*Derived* from those counts (about 735 datagrams a MiB): the server stopped at about 7.0 MiB of stream on `macos-15`
-and 23.3 MiB on `macos-26`, so the bytes stopped at the sender, not in transit.
+server's `session path` line agrees (its `sent=` field; `datagrams_tx` differs by at most 4): a full 40 MiB session
+sent 29 413–29 438 datagrams, each `macos-15` `wt` session 5 158–5 160 (`datagrams_tx` 5 160–5 164) and the `macos-26`
+stall 17 102, none lost; the peer closed each stalled session when the round ended. *Derived* from those counts (about
+735 datagrams a MiB): the server stopped at about 7.0 MiB on `macos-15` and 23.3 MiB on `macos-26`, so the bytes
+stopped at the sender, not in transit.
+
+Where the server waited, from its close line (*measured*, `server.log`): every stalled `macos-15` session, the three
+rounds and the viewer's three, ends `session closed by peer err=open uni: connection locally closed`, after
+`misses=8` (frame 7 read from the store); the `macos-26` stall ends `err=write frame: connection lost: closed`. The
+product opens **one unidirectional stream a frame** (`server/src/transport/link.rs:132`, `connection.open_uni()` in
+`Media::send`), and `open uni` is the context of its first await (`link.rs:165`), which in wtransport 0.7.2 is
+quinn's wait for the peer's stream credit (*derived* from their source by the blind review). So on `macos-15` the
+server sent frames 0 to 6 whole and waited to **open** frame 7's stream: Safari did not raise the server's
+unidirectional stream limit (*derived*; counting wtransport's control stream, the 9th server uni stream). On
+`macos-26` it waited **writing**: a byte credit, the stream's or the connection's (*theory*, the connection's, since
+22 earlier 1 MiB streams passed).
 
 **The viewer** (one load a client a runner): with the default client and with `?client=ws` its status line ended
 `error: frame <n>: <number>` on both runners, the fixture not decoding, as expected; P5 is not decided by it. The
@@ -120,24 +135,39 @@ re-dialled ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Recycling before 
 * **P1, P2, P3 hold**: Safari 27.2 on macOS 15.8.3 and on macOS 26.7.3 opens our WebTransport session with a
   certificate it trusts, without a hash, and delivers frame 0 exact in 6 of 6 rounds; the WebSocket fallback delivers
   all 40 MiB exact in 6 of 6. T9's first cell is answered for those two, on loopback.
-* **P4, mixed**: a stall appears on both, but not as predicted. On macOS 15 the session stops at the same byte count
-  every time, near **7 MiB**, well under the 16 MB the design read from the bug; on macOS 26 it stopped once in three,
-  at 23 MiB. The same Safari version behaves differently on the two systems. *Theory, not tested here*: the QUIC
+* **P4, mixed**: a stall appears on both, but not as predicted, and not on one axis. On macOS 15 every session stops
+  after **7 frames**, the server waiting to open the 8th frame's stream (*measured* close line; stream credit,
+  *derived*); with 1 MiB frames that is also 7 MiB, so these rows cannot say whether the bound is the frame count or
+  the bytes. On macOS 26 it stopped once in three, after 23 frames, the server blocked writing (a byte credit,
+  *derived*). The same Safari version behaves differently on the two systems. *Theory, not tested here*: the QUIC
   stack under Safari is the system's, so the macOS version, not Safari's, decides; and a fixed count is the shape of a
-  flow-control credit never refilled (bug 319818). Our media rides one stream, so a stream's credit and the
-  connection's cannot be told apart from these rows.
-* **What follows**: `recycleAtBytes: 16 MiB` would not have prevented any stall seen here; on macOS 15 it would
-  have to sit under 7 MiB. Whether to turn recycling on for WebKit, and at what size, is the owner's decision.
+  credit never refilled (bug 319818, which does not say which credit).
+* **What follows**: `recycleAtBytes: 16 MiB` would not have prevented any stall seen here. If macOS 15's bound is a
+  stream count, a session stalls after about 7 frames whatever their size, and no byte threshold prevents it: frames
+  of a few hundred KB would stall near 2 MiB; a recycle by frames a session would. If it is bytes, under 7 MiB would.
+  The rerun below decides which; whether to turn recycling on for WebKit, and in which unit and at what size, is the
+  owner's decision.
 * **Scope**: two GitHub-hosted macOS runners, one Safari version, loopback (no loss, about 1–3 ms), 3 rounds an arm a
   runner, one frame size (1 MiB), frames asked one at a time on one session (not the fill), the server built with
   pool reads in place of Linux's (§The server on macOS). Nothing here is an iPhone's or iOS's: the stall on an
   iPhone stays open.
 
+### Corrected 2026-12-22 (after the blind review)
+
+| Retracted | What is true |
+| --- | --- |
+| "Our media rides one stream, so a stream's credit and the connection's cannot be told apart" | the product opens one stream a frame; the server's close lines tell the two stalls apart: macOS 15 waits for stream credit, macOS 26 for byte credit (*derived*, §Results) |
+| "On macOS 15 the session stops at the same byte count every time, near 7 MiB" | it stops after 7 frames, which with 1 MiB frames is also 7 MiB: frames and bytes confounded until the rerun |
+| "on macOS 15 it would have to sit under 7 MiB" | a byte threshold prevents the stall only if the bound is bytes; if it is a stream count, only a recycle by frames does |
+
 ## In plain words
 
 We drove the real Safari on two of GitHub's Mac machines against our own server on the same machine. Safari opens
 our connection and gets a picture back byte for byte, both on the newer and the older macOS, and the slower
-WebSocket backup works every time. But on the older macOS (15) every WebTransport connection froze after about 7 MB,
-every time, and on the newer one (26) one connection in three froze after 23 MB. A big study is well over 7 MB, so on
-those Macs today's viewer would freeze, wait, reconnect and carry on, again every 7 MB. The "reconnect before 16 MB" safety valve we
-built would come too late for macOS 15. Nothing here was run on an iPhone.
+WebSocket backup works every time. But on the older macOS (15) every WebTransport connection froze after 7 pictures
+(7 MB here, each picture 1 MB), every time, and on the newer one (26) one connection in three froze after 23 MB. Our
+server sends each picture on its own lane, and on macOS 15 Safari stopped granting new lanes after 7; on macOS 26 it
+stopped granting room on the lanes it had. A big study is far more than 7 pictures, so on those Macs today's viewer
+would freeze, wait, reconnect and carry on, again and again. The "reconnect before 16 MB" safety valve we built would
+come too late for macOS 15, and if the limit there is a number of pictures, not of bytes, no byte-sized valve would
+help: the rerun with smaller pictures decides which. Nothing here was run on an iPhone.
