@@ -47,7 +47,7 @@ touches no product code; the comment budget, the one gate step that reads its fi
 **M1 (procedure, not a blocker).** `network-mode.md` §6 asks for the check "written by a session that will not run it",
 and `CLAUDE.md` §Measurement for a protocol pre-registered by "a session that builds nothing"; the page's protocol is
 "pre-registered ... by the session that runs it". Why it does not block: the outcome that decided (A, any tap drop in a
-counted rootless load) is §6's own rule, written 2026-12-0x by another session; the running session's own thresholds
+counted rootless load) is §6's own rule, in `network-mode.md` since `a7a6e2d02` (2026-12-09), written before this row existed; the running session's own thresholds
 (B's 15 of 18 and 1.05) decided nothing, since A held. The page should say so in one line.
 
 **M2 (scope, not a blocker).** The verdict's scope sentence and `design.md`'s Decided row and T7 row give the drop rate
