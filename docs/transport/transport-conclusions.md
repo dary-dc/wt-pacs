@@ -1942,7 +1942,12 @@ dials with the first flight swallowed and fails at quinn's 333 ms. Until the own
 333 ms and R stays a flag, off by default; `git cherry-pick 7b4519c5` restores the proposal. *Corrected 2026-12-22:* R's flag, its
 quinn-proto patch and its two tests are removed at the owner's word, a carried patch fewer for a lever no deployment
 pulls; the server keeps quinn's 333 ms. The last tree that carries R is `524e57ed0`; its patch is
-`patches/quinn-proto-0.11.19-reply-repeated-initial.patch` there. The A/A caveat stands: R's cells A and C ran every
+`patches/quinn-proto-0.11.19-reply-repeated-initial.patch` there. The default build is unchanged by it: the patched quinn-proto
+source loses exactly the patch's 36 added lines, which with the flag off only compute and return (**derived**), and
+on loopback with the test relay above (25 ms each way, debug builds, one container, 30 dials an arm, the two trees
+interleaved six rounds) the handshake took a median 58.4 ms before and 58.7 after with nothing swallowed, and 1 059.2
+and 1 059.1 ms with the first flight swallowed, every repeated Initial answered by an ACK under 100 B in both
+(**measured**; a loopback relay, not a link or a browser). The A/A caveat stands: R's cells A and C ran every
 arm at a 38 400-byte initial window, against today's 12 000; IRTTMEASURE's H ran at 12 000.
 
 ### After a blink, 2026-09-19
