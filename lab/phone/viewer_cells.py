@@ -575,7 +575,7 @@ def across_switch(row):
     """Cell S: the reader's steps from Wi-Fi off to the walk's end, on the steps' clock, against the steps before it;
     steps painted, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
     phase = next(ph for ph in row["phases"] if ph["step"][0] == "f")
-    times = {s["what"]: phase["startMs"] + s["s"] * 1000 for s in row.get("switches") or []}
+    times = {s["what"]: phase["startMs"] + s["issued"] * 1000 for s in row.get("switches") or []}
     if not {"disable", "enable"} <= times.keys():
         return {"S: switches done": len(times)}
     steps = row["report"]["steps"][phase["from"]:phase["to"]]

@@ -196,14 +196,16 @@ shuffled by `--seed`. C runs alone and warms up with its own open, one a server 
 ```bash
 python3 lab/phone/viewer_cells.py --origin bbr=https://$LAB_HOST:4434 --origin cubic-restart=https://$LAB_HOST:4435 \
   --origin bbr-bound=https://$LAB_HOST:4436 --out rows-c.jsonl --cells C --pairs 12 --series dbts_a1 [--wifi]
-python3 lab/phone/controllers.py rows-c.jsonl --path bbr=bbr.jsonl --path cubic-restart=cubic-restart.jsonl --path bbr-bound=bbr-bound.jsonl
+python3 lab/phone/controllers.py rows-c.jsonl --path bbr=bbr.jsonl --path cubic-restart=cubic-restart.jsonl --path bbr-bound=bbr-bound.jsonl [--offset S]
 ```
 
 `controllers.py` reads each server's path rows (`WTPACS_PATH_TELEMETRY`, one server process a file) and gives each
 session to the open of that origin it started in, on the host's clock against the laptop's: from 2 s before the open's
-`at` to 10 s after its end; a session in none is counted, not dropped. Per open: the fill (`report.fillMs`, from the
-session's start), the jump's wait to paint slice 40 (the report's step), **sent** (the sessions' last `sent_bytes` + 28 B
-× `sent_packets`, the server's IP bytes), **sent ÷ received** over the page's `report.view.bytes`, and lost ÷ sent.
-Each controller against `bbr` within each pair, a pair with a failed open left out: the ratio's median, and *lower* or
-*higher* when a one-sided sign test at 2.5 % says so (10 of 12 pairs), else *no difference shown*. Checked by
+`at` to 10 s after its end, the host's clock less `--offset` (the host's minus the laptop's, read at the sitting's
+start); a session in none is counted, not dropped. Per open: the fill (`report.fillMs`, from the
+session's start), the jump's wait to paint slice 40 (the report's step), **sent** (the sessions' last `sent_bytes` + 28 B,
+48 B over IPv6 (`client_family`), × `sent_packets`, the server's IP bytes), **sent ÷ received** over the page's `report.view.bytes`, and lost ÷ sent.
+Each controller against `bbr` within each pair, a pair with a failed open left out: the pairs above and below 1, the
+ratio's median and whether it is within 1 + δ (`DELTA`, the page's rule), and *lower* or *higher* when a one-sided sign
+test at 2.5 % says so (10 of 12 pairs), else *no difference shown*; each controller's failed opens. Checked by
 `controllers_test.py`, each test broken on purpose once; not run on a phone or against a server.

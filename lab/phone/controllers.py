@@ -3,7 +3,7 @@
 rows and each server's path rows; each controller against `bbr` pair by pair, by the sign rule the cell's page fixes.
 lab/phone/README.md §Cell C. Standard library only.
 
-  controllers.py ROWS --path bbr=PATH --path cubic-restart=PATH --path bbr-bound=PATH
+  controllers.py ROWS --path bbr=PATH --path cubic-restart=PATH --path bbr-bound=PATH [--offset SECONDS]
 """
 import argparse
 import json
@@ -11,9 +11,10 @@ import math
 import statistics
 
 BASE = "bbr"
-HEADER_B = 28  # IPv4 and UDP headers a datagram: sent-bytes.md's count of a server's IP bytes
+HEADER_B = {4: 28, 6: 48}  # IP and UDP headers a datagram by `client_family`: sent-bytes.md's count of a server's IP bytes
 KEYS = ("fill, ms", "jump, ms", "sent, MB", "sent / received", "lost / sent")
 EARLY_S, LATE_S = 2.0, 10.0  # the host's clock against the laptop's, and the tab's close after the open's end
+DELTA = 0.05  # the most a median F or J ratio may exceed 1: the page's §Sitting C rule
 
 
 def sessions(lines):
@@ -28,17 +29,18 @@ def sessions(lines):
     return list(out.values())
 
 
-def sent(opens, server):
-    """Each open's (sent IP bytes, lost bytes) summed over the sessions that started inside it, and the sessions no open holds."""
+def sent(opens, server, offset_s=0.0):
+    """Each open's (sent IP bytes, lost bytes) summed over the sessions that started inside it, and the sessions no open holds;
+    offset_s is the host's clock minus the laptop's."""
     totals, orphans = {id(o): [0, 0] for o in opens}, 0
     for s in server:
-        at = s["start"] / 1000
+        at = s["start"] / 1000 - offset_s
         owner = next((o for o in opens if o["at"] - EARLY_S <= at <= o["at"] + o.get("seconds", 0) + LATE_S), None)
         if owner is None:
             orphans += 1
             continue
         last = s["last"]
-        totals[id(owner)][0] += last["sent_bytes"] + HEADER_B * last["sent_packets"]
+        totals[id(owner)][0] += last["sent_bytes"] + HEADER_B[last["client_family"]] * last["sent_packets"]
         totals[id(owner)][1] += last["lost_bytes"]
     return totals, orphans
 
@@ -79,26 +81,28 @@ def verdict(ratios):
     return f"no difference shown at {n}"
 
 
-def read(rows, paths):
+def read(rows, paths, offset_s=0.0):
     opens = [r for r in rows if r.get("kind") == "open" and r.get("cell") == "C"]
     measured, orphans = {}, {}
     for name, lines in paths.items():
         mine = [r for r in rows if r.get("kind") == "open" and r["origin"] == name]
-        totals, orphans[name] = sent(mine, sessions(lines))
+        totals, orphans[name] = sent(mine, sessions(lines), offset_s)
         measured.update({(r["pair"], name): measures(r, totals) for r in opens if r["origin"] == name and r["ok"]})
     out = {"failed opens": sum(not r["ok"] for r in opens), "sessions outside every open": orphans, "controllers": {}, "against bbr": {}}
     names = sorted({r["origin"] for r in opens})
     for name in names:
         mine = [m for (_, n), m in measured.items() if n == name]
-        out["controllers"][name] = {"opens": len(mine), **{k: median([m[k] for m in mine]) for k in KEYS}}
+        failed = sum(not r["ok"] for r in opens if r["origin"] == name)
+        out["controllers"][name] = {"opens": len(mine), "failed opens": failed, **{k: median([m[k] for m in mine]) for k in KEYS}}
     pairs = sorted({p for p, _ in measured})
     for name in (n for n in names if n != BASE):
         side = {}
         for k in ("fill, ms", "jump, ms", "sent / received"):
             ratios = [measured[p, name][k] / measured[p, BASE][k] for p in pairs
                       if (p, BASE) in measured and (p, name) in measured and measured[p, name][k] and measured[p, BASE][k]]
-            side[k] = {"pairs": len(ratios), "below 1": sum(r < 1 for r in ratios), "median ratio": median(ratios),
-                       "verdict": verdict(ratios)}
+            mid = median(ratios)
+            side[k] = {"pairs": len(ratios), "below 1": sum(r < 1 for r in ratios), "above 1": sum(r > 1 for r in ratios),
+                       "median ratio": mid, "within 1 + delta": mid is not None and mid <= 1 + DELTA, "verdict": verdict(ratios)}
         out["against bbr"][name] = side
     return out
 
@@ -107,6 +111,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("rows")
     p.add_argument("--path", action="append", default=[], help="NAME=FILE, a server's path rows by its --origin name")
+    p.add_argument("--offset", type=float, default=0.0, help="the host's clock minus the laptop's, seconds")
     a = p.parse_args(argv)
     with open(a.rows) as f:
         rows = [json.loads(line) for line in f if line.strip()]
@@ -115,7 +120,7 @@ def main(argv=None):
         name, _, file = spec.partition("=")
         with open(file) as f:
             paths[name] = [line for line in f if line.strip()]
-    print(json.dumps(read(rows, paths), indent=1))
+    print(json.dumps(read(rows, paths, a.offset), indent=1))
 
 
 if __name__ == "__main__":

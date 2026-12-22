@@ -442,7 +442,8 @@ class Switch(unittest.TestCase):
         steps = [[1000 + 937 * k, k + 1, 20] for k in range(40)]
         steps[10][2], steps[12][2], steps[30][2], steps[38][2] = 60, 2400, None, 900
         row = {"phases": [{"step": "f937", "from": 0, "to": 40, "startMs": 1000, "presses": []}],
-               "switches": [{"what": "disable", "s": 8.0}, {"what": "enable", "s": 20.0}], "report": {"steps": steps, "errors": {"session": 1}}}
+               "switches": [{"what": "disable", "issued": 7.9, "s": 8.0}, {"what": "enable", "issued": 19.9, "s": 20.0}],
+               "report": {"steps": steps, "errors": {"session": 1}}}
         m = v.across_switch(row)
         self.assertEqual(m["S: longest wait before the switch, ms"], 20)
         self.assertEqual(m["S: longest wait across it, ms"], 2400)
@@ -450,9 +451,20 @@ class Switch(unittest.TestCase):
         self.assertEqual(m["S: steps across it passed by unpainted"], 1)
         self.assertEqual(m["S: steps painted after Wi-Fi off"], 3)
         self.assertEqual(m["S: errors"], 1)
-        self.assertEqual(v.across_switch({**row, "switches": [{"what": "disable", "s": 8.0}]}), {"S: switches done": 1})
+        self.assertEqual(v.across_switch({**row, "switches": [{"what": "disable", "issued": 7.9, "s": 8.0}]}), {"S: switches done": 1})
         steps[11][2] = None
         self.assertEqual(v.across_switch(row)["S: steps painted after Wi-Fi off"], 2, "an unpainted step ends the steps painted")
+
+    def test_a_wait_asked_while_the_switch_ran_is_counted_after_it(self):
+        """The split is at the command's issue, not its return: a step asked between the two counts across the switch."""
+        steps = [[1000 + 160 * k, k + 1, 20] for k in range(60)]
+        steps[41][2] = 2400
+        row = {"phases": [{"step": "f160", "from": 0, "to": 60, "startMs": 1000, "presses": []}],
+               "switches": [{"what": "disable", "issued": 6.4, "s": 6.9}, {"what": "enable", "issued": 8.0, "s": 8.2}],
+               "report": {"steps": steps}}
+        m = v.across_switch(row)
+        self.assertEqual((steps[41][0] - 1000) / 1000, 6.56)
+        self.assertEqual((m["S: longest wait before the switch, ms"], m["S: longest wait across it, ms"]), (20, 2400))
 
 
 class Drive(unittest.TestCase):
