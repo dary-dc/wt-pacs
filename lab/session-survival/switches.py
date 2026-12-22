@@ -198,7 +198,7 @@ def page_ready(page, ready_at_js, row):
         row["ready_from"] = "seen"
         return seen
     row["ready_from"] = "page"
-    return seen - max(0, row["ready_seen_at"] - row["ready_at"]) / 1000
+    return seen - (row["ready_seen_at"] - row["ready_at"]) / 1000
 
 
 def one_round(device, a, url, nonce, offset_ms=0):
