@@ -799,7 +799,9 @@ server's (with no `ulimits` set they are the daemon's). **Proposed, not built:**
   of them tries `io_uring_setup`. *Corrected 2026-10-16:* this also promised the per-session warning would go; row 254
   made it once per process instead.
 * the same probe in `check-fastpath`, shipped in the server image, so `docker compose exec server check-fastpath
-  /studies` gates a rollout: 0 with both fast paths, 1 with either lost.
+  /studies` gates a rollout: 0 with both fast paths, 1 with either lost. *Corrected 2026-12-22:* this read as if
+  `check-fastpath` shipped there; it is built from `tools/check-fastpath` and run from a checkout, and the server image
+  copies only `series-server` and `series-probe`. Shipping it is part of the proposal.
 * compose's health check stays blind to the fast paths. A slow path is not an unhealthy one, and failing it would hold
   `web` from starting. *Corrected 2026-12-06:* it read "stays the transport file"; it is now §Health's handshake.
 
