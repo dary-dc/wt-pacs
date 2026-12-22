@@ -317,6 +317,20 @@ Closes 2026-12-29 23:59 UTC.
 | ONE-DOWNLOADER-REVIEW | 12-22 22:05 | ONE-DOWNLOADER done | blind, an advocate for each option; not merged | 12-25 20:00 |
 | SURFACE-CENSUS | 12-22 22:05 | — | `claude/surface-census`: a page and its lists; draft PR; a fix row for each removal it proposes | 12-25 12:00 |
 | SURFACE-CENSUS-REVIEW | 12-22 22:05 | SURFACE-CENSUS done | blind, §Reviews; not merged | 12-26 12:00 |
+| PAGE-MESSAGES-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done, LAB-OUT-OF-PRODUCT-FIX done | `claude/page-messages-trim` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
+| PAGE-MESSAGES-TRIM-REVIEW | 12-22 22:35 | PAGE-MESSAGES-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
+| WIRE-ASKS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/wire-asks-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
+| WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
+| URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
+| URL-ALIASES-OUT-REVIEW | 12-22 22:35 | URL-ALIASES-OUT done | blind, §Reviews; not merged | 12-29 12:00 |
+| SERVER-FLAGS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/server-flags-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
+| SERVER-FLAGS-TRIM-REVIEW | 12-22 22:35 | SERVER-FLAGS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
+| DEPLOY-EXACT-WEBSOCKET (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | — | `claude/deploy-exact-websocket` from `claude/release-v0`; a check that fails first; draft PR | 12-27 12:00 |
+| DEPLOY-EXACT-WEBSOCKET-REVIEW | 12-22 22:35 | DEPLOY-EXACT-WEBSOCKET done | blind, §Reviews; not merged | 12-28 12:00 |
+| SESSION-CLOSE-ON-LEAVE (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | — | `claude/session-close-on-leave` from `claude/release-v0`; a check that fails first; draft PR | 12-27 12:00 |
+| SESSION-CLOSE-ON-LEAVE-REVIEW | 12-22 22:35 | SESSION-CLOSE-ON-LEAVE done | blind, §Reviews; not merged | 12-28 12:00 |
+| TRANSPORT-NAMES-PROPOSAL (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/transport-names-proposal`: a page; nothing built; draft PR | 12-28 12:00 |
+| TRANSPORT-NAMES-PROPOSAL-REVIEW | 12-22 22:35 | TRANSPORT-NAMES-PROPOSAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-FRAMEWORKS | 12-22 22:05 | — | `claude/app-frameworks`: a page; draft PR | 12-24 12:00 |
 | APP-FRAMEWORKS-REVIEW | 12-22 22:05 | APP-FRAMEWORKS done | blind, an advocate for each option; not merged | 12-25 12:00 |
 | FAST-LINK-RUN | 12-22 22:05 | — | `claude/fast-link-run` from `claude/fast-link-design`: its §4 on a CI runner; rows; draft PR | 12-25 12:00 |
@@ -2248,6 +2262,62 @@ Each candidate: lines and message kinds gone, what a reader loses (nothing, or i
 ### SURFACE-CENSUS-REVIEW
 
 By §Reviews; try to find a use for each candidate, another application that embeds the page included.
+
+### PAGE-MESSAGES-TRIM
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) §Candidates P1–P6, the lists in `docs/surface-census/page.md` and `client.md`). *Plan.* Each item first re-read at `claude/release-v0`'s tip (LAB-OUT-OF-PRODUCT's gather moves the same files): still unread, still no product caller. Simplest first: (1) the four unread fields go (`progress.at`, decoder `done.byteCount`, coded `frame.decoded`, `closed.reason`); (2) `connect`'s `url`, `certHash`, `opts` on the dialled path and `View.dial`'s `worker` option go, `View.connect` takes what it uses; (3) `perDecoder`, `askDepth` move to the lab's keys; (4) the consumer's per-route exact tally goes, the lab reads the controller's `seen`; (5) `resumed`/`recycled` become stamps in the downloader's `telemetry` reply; (6) the paint worker's own `onmessage` moves to a worker beside `client/paint/check.html`. Any item whose review (SURFACE-CENSUS-REVIEW) found a use stays, named. Each change: a test that fails before it where behaviour is claimed, mutated; the viewer check green. No frame path moves, so nothing is timed; if one does, it is timed interleaved against its parent. Lines and message kinds gone counted.
+
+### PAGE-MESSAGES-TRIM-REVIEW
+
+By §Reviews; for each removal, look for a reader in `lab/`, the device kit and an embedding application.
+
+### WIRE-ASKS-TRIM
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) W1–W4, `docs/surface-census/wire.md` C1, C3, C5, C7–C9). *Plan.* (1) `end_session` goes from the FoD set, the server's dispatch and planner; `lab/window-harness` closes its connection instead; (2) the opening ask's `frame:N` form goes (`server.rs` `parse_opening_ask`), its tests move to `fill:N-N`; (3) `stream_frames`' `from` and `to` become required, the three lab harnesses that omit them send the banner's frame count; (4) TS `decodeFodMsg` moves into `client/contract/fake-transport.ts`, `stats().inFlight` and its clause go, dev-server's `/harness` alias goes (README's links to `/lab/harness/`); `docs/CLIENTS.md`'s `endStream()` line corrected in place; `docs/WIRE.md` says each. `end_stream` stays (R3's wake arm). Each removal refused by name where a peer could still send it, with a test that fails first. Old clients: none deployed send these (the census's reading); the review checks the device kit and the native client. Nothing on the send path's timing moves; if it does, timed interleaved.
+
+### WIRE-ASKS-TRIM-REVIEW
+
+By §Reviews.
+
+### URL-ALIASES-OUT
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) U1, `docs/surface-census/client.md` C3–C4). *Plan.* `?view=`'s refusal goes (the option died with the page view; a stale link then opens the one view); `?fill=0` and `?window=v0`, aliases of `?preset=`, go once every setter (README, `client/README.md`, `check.mjs`, `demo-check.mjs`, `series-check.mjs`, `level-check.mjs`, `crafted.mjs`, `lab/`'s order trace, levers and check page) is rewritten to `?preset=`; `docs/design/api-v0.md` D3's "`?window=v0` stays" is about the preset, not its alias: quote it and say so. A crafted link with an old alias: refused by name or ignored, whichever `crafted.mjs` makes the rule, with a test that fails first. The viewer check green on every arm that used an alias.
+
+### URL-ALIASES-OUT-REVIEW
+
+By §Reviews; look for the aliases in links outside the repository the owner may have shared (the README's history is the evidence).
+
+### SERVER-FLAGS-TRIM
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) S1–S2, `docs/surface-census/server.md` C1–C5). *Plan.* (1) `--initial-rtt-ms` and `--send-window-bytes` compile only under `lab-levers`, as LAB-OUT-OF-PRODUCT did for its levers; the gate's `client/contract/run_wire.sh` drops `--send-window-bytes` or builds with the feature, whichever its reason (read it first) needs; `docs/defaults.md` and `docs/levers.md` follow; (2) `series-probe --timeout-ms` becomes a constant, its test drops it; (3) carrier's `--cert`/`--key` become `--cert-pem`/`--key-pem`, the server's names; (4) `pub` narrowed to what another crate uses (the census's list, each re-checked with `cargo build --workspace` and the lab's crates). `check_lab_absent.sh` extended to the two flags, failing first. No flag a deploy passes changes.
+
+### SERVER-FLAGS-TRIM-REVIEW
+
+By §Reviews.
+
+### DEPLOY-EXACT-WEBSOCKET
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) D1). *Plan.* First show it: under `deploy/compose.yml` alone, is the `exact` service started without `--websocket` while its TCP 4434 is published, and does an optimal-quality pair's `?client=ws` then fail on its exact frames (a check over the compose file's resolved config, or the deploy image's check if CI can run it; it fails first)? Then the simplest fix: `command: ["--websocket"]` on `exact`, or the TCP publish dropped with the README saying `?client=ws` has no exact series in that mode, whichever the deploy's README already promises. Also `deploy/README.md`'s line that `check-fastpath` ships in the server image, which copies only `series-server` and `series-probe`: corrected in place. Nothing on the lab host or a deployment.
+
+### DEPLOY-EXACT-WEBSOCKET-REVIEW
+
+By §Reviews.
+
+### SESSION-CLOSE-ON-LEAVE
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) D2; `docs/transport/evidence/admission.md` §2026-12-16). *Plan.* The page never closes its sessions when the reader leaves; under Chromium 141 the server holds each to the idle timeout. Options, simplest first: (a) `pagehide` closes both downloaders' sessions (`View`'s close path already exists for the lab); (b) leave it, the browser's newer versions close it. First a check that fails at `claude/release-v0`: a page opened and closed under playwright's Chromium 141, the server's place for that address given back within 1 s (the admission page's patched print, or the banner's count). Then (a), unless it costs the back-forward cache a reader uses (say which, with a source). The phone check's `--max-sessions-per-address 64` stays (the check opens pages faster than a reader). A reader's wait on reopening is not timed here; if the close path delays a new page's dial, time it interleaved.
+
+### SESSION-CLOSE-ON-LEAVE-REVIEW
+
+By §Reviews.
+
+### TRANSPORT-NAMES-PROPOSAL
+
+*From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) §Merges, `docs/surface-census/client.md` C8, C12, `page.md` M7). *Plan.* A page, nothing built (CLAUDE.md: a structural rename is proposed first): *transport* names the transport file, its URL key and the session module; the transport file's URL is spelt in four places; `levels` rides the decoder's start apart from `groupLength`; *decode* is a count in the view's start and a yes-or-no in the downloader's. For each: the names today with file:line, one name per concept from `docs/glossary.md` or a new entry, what each rename touches (lines, files, lab scripts, docs), and whether any is visible to a deployment (the transport file's keys are). Options per item: rename, leave. End with the smallest set worth doing and its cost.
+
+### TRANSPORT-NAMES-PROPOSAL-REVIEW
+
+By §Reviews.
 
 ### APP-FRAMEWORKS
 
