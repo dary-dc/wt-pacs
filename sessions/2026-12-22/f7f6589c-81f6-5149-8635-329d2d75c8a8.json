@@ -1,0 +1,28 @@
+{
+ "input": 76,
+ "read": 3329414,
+ "w5m": 0,
+ "w1h": 78491,
+ "out": 24403,
+ "requests": 40,
+ "side_requests": 0,
+ "start_load": 48003,
+ "peak_context": 112961,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.7822,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T06:22:55.768Z",
+ "through": "2026-12-22T06:28:02.585Z",
+ "session_id": "f7f6589c-81f6-5149-8635-329d2d75c8a8",
+ "line": "usage: 40 requests (0 subagent), read 3329k, write 0 5m + 78k 1h, input 76, output 24k, start load 48k, peak context 113k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.78 at list price, claude-opus-5-5, through 2026-12-22 06:28 UTC",
+ "branch": "claude/htj2k-transports",
+ "remote_session": "cse_01BSzJmyCDkaNcLgFHzstP2H",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
