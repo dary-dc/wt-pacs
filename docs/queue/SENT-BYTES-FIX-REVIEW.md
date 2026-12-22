@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 19:00 UTC
-heartbeat: 2026-12-22 19:00 UTC
+heartbeat: 2026-12-22 19:07 UTC
 by: dtAyw3M6
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: commands' output in findings.md under `docs/queue/SENT-BYTES-FIX-REV
 
 ## Resume
 
+2026-12-22 19:07 UTC: 19:20 UTC: page before counted run checked (86b7c4009/ea82b86d3 < run at 7a3822edc); summary.md, aa/*.json, medians.md recomputed byte-identical from rows; arms' banners right; overflow counts, F/G medians match. Next: cargo test delivered_window (building), mutants, quinn source quote, findings.md under docs/queue/SENT-BYTES-FIX-REVIEW/.
 2026-12-22 19:00 UTC: claimed. Next: the brief.
 
 ## Result
