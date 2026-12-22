@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:46 UTC
-heartbeat: 2026-12-22 15:46 UTC
+heartbeat: 2026-12-22 15:47 UTC
 by: 71NVR2UH
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Ends "ready to merge: branch, commit" or fix rows appended. Not merged (row says
 
 ## Resume
 
+2026-12-22 15:47 UTC: page at c40cae002 pushed 15:36:26, rows 15:38:25 (GitHub activity); page above §Result unchanged since; every table number recomputed from rows.jsonl and holds; forward/steps code claim confirmed. Next: rebuild at b11678b9c in /tmp/wd (cargo build --release -p series-server -p pack-series --features series-server/lab-levers; client/transport/ts/build.sh) and rerun the stop cells to check the late reads reproduce; then findings.
 2026-12-22 15:46 UTC: claimed. Next: the brief.
 
 ## Result
