@@ -6,8 +6,14 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const BUILT = `${ROOT}client/decode/wasm/built`;
 // The glue is evaluated as a classic script, which in node reaches for require and for fetch on paths.
-globalThis.require = createRequire(import.meta.url);
-globalThis.fetch = async (url) => new Response(readFileSync(String(url).replace(/^file:\/\//, "")));
+const wasmReads = [];
+const noted = (path) => (String(path).endsWith(".wasm") && wasmReads.push(String(path)), path);
+const nodeRequire = createRequire(import.meta.url);
+const fs = nodeRequire("node:fs");
+const watchedFs = { ...fs, readFileSync: (p, ...a) => fs.readFileSync(noted(p), ...a), readFile: (p, ...a) => fs.readFile(noted(p), ...a) };
+watchedFs.promises = { ...fs.promises, readFile: (p, ...a) => fs.promises.readFile(noted(p), ...a) };
+globalThis.require = (id) => (id === "fs" || id === "node:fs" ? watchedFs : nodeRequire(id));
+globalThis.fetch = async (url) => new Response(readFileSync(String(noted(url)).replace(/^file:\/\//, "")));
 const { built, instantiate } = await import("./wasm-glue.js");
 
 let failed = 0;
@@ -32,6 +38,14 @@ const other = `${BUILT}/openjph/openjph.wasm`;
 check(/openjph\.wasm is not the pinned build/.test(await refusal({ ...d, wasm: other })), "another build's wasm is refused");
 check(/dav1d\.wasm is not the pinned build/.test(await refusal({ ...d, sha256: { ...d.sha256, wasm: "0".repeat(64) } })), "a wasm the manifest does not name is refused");
 check(/openjph\.js is not the pinned build/.test(await refusal({ ...d, glue: `${BUILT}/openjph/openjph.js` })), "another build's glue is refused");
+/** Each glue reads one .wasm, the one checked against the manifest: none of its own (a 6.0.2+ build needs wasmBinary in INCOMING_MODULE_JS_API). */
+for (const [name, factory] of [["dav1d", "Dav1dModule"], ["openjph", "OpenJPHModule"]]) {
+  const b = await built(name);
+  globalThis.__dirname = b.dir;
+  wasmReads.length = 0;
+  await instantiate(b, factory);
+  check(wasmReads.length === 1 && wasmReads[0] === b.wasm, `${name}'s glue reads one .wasm, the checked one: ${wasmReads.join(", ")}`);
+}
 check(await built("nothing").then(() => false, (e) => /no nothing\/nothing\.js in the decoder manifest/.test(e.message)), "a build the manifest lacks is refused");
 
 console.log(failed ? `${failed} failed` : "decoder manifest check: ok");

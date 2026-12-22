@@ -33,6 +33,11 @@ grep -qF "version: '$DAV1D_TAG'" "$CACHE/dav1d/meson.build" || refuse "dav1d is 
 
 rm -rf "$WORK" "$OUT/openjph" "$OUT/dav1d" "$OUT/xxh3" "$OUT/THIRD_PARTY_NOTICES"
 mkdir -p "$WORK" "$OUT/openjph" "$OUT/dav1d" "$OUT/xxh3"
+# Emscripten 6.0.11's default INCOMING_MODULE_JS_API plus wasmBinary and mainScriptUrlOrBlob, which 6.0.2 dropped:
+# without them a glue ignores the bytes wasm-glue.js checked and fetches its own .wasm (docs/decode/README.md §P-EMSDK).
+API=ENVIRONMENT,arguments,canvas,dynamicLibraries,elementPointerLock,instantiateWasm,locateFile,monitorRunDependencies
+API+=,noExitRuntime,noInitialRun,onAbort,onExit,onRuntimeInitialized,postRun,preInit,preRun,print,printErr,setStatus
+API+=,statusMessage,stderr,stdin,stdout,thisProgram,wasm,websocket,wasmBinary,mainScriptUrlOrBlob
 MAP="-ffile-prefix-map=$WORK=/build -ffile-prefix-map=$ROOT=/wt-pacs -ffile-prefix-map=$CACHE=/src"
 
 # OpenJPH single-threaded at a 4 MB heap: docs/decode/README.md §The build, as delivered.
@@ -46,7 +51,7 @@ em++ -O3 -std=c++17 --bind "$ROOT/client/decode/wasm/openjph/htj2k_decoder.cpp" 
   "$(find "$WORK/openjph" -name 'libopenjph*.a' | head -1)" \
   -msimd128 -fexceptions $MAP \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=$((4 * 1024 * 1024)) \
-  -sMODULARIZE=1 -sEXPORT_NAME=OpenJPHModule -sENVIRONMENT=web,worker,node -o "$OUT/openjph/openjph.js"
+  -sINCOMING_MODULE_JS_API=$API -sMODULARIZE=1 -sEXPORT_NAME=OpenJPHModule -sENVIRONMENT=web,worker,node -o "$OUT/openjph/openjph.js"
 cp "$CACHE/openjph/LICENSE" "$OUT/openjph/LICENSE"
 
 # dav1d's SIMD arm, as client/decode/wasm/dav1d/build.sh builds it.
@@ -68,7 +73,7 @@ meson setup "$WORK/dav1d" "$CACHE/dav1d" --cross-file "$WORK/emscripten.cross" -
 ninja -C "$WORK/dav1d" src/libdav1d.a >/dev/null
 # shellcheck disable=SC2086
 emcc -O3 -msimd128 $MAP "$ROOT/client/decode/wasm/dav1d/dav1d_wrap.c" -I"$CACHE/dav1d/include" -I"$WORK/dav1d/include" \
-  "$WORK/dav1d/src/libdav1d.a" -sMODULARIZE=1 -sEXPORT_NAME=Dav1dModule -sENVIRONMENT=node,worker,web \
+  "$WORK/dav1d/src/libdav1d.a" -sINCOMING_MODULE_JS_API=$API -sMODULARIZE=1 -sEXPORT_NAME=Dav1dModule -sENVIRONMENT=node,worker,web \
   -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU16 \
   -o "$OUT/dav1d/dav1d.js"
 cp "$CACHE/dav1d/COPYING" "$OUT/dav1d/COPYING"

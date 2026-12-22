@@ -1,0 +1,96 @@
+# The decoders under the branch's emscripten pin, built where docker runs, and P-EMSDK's interleaved run on one runner.
+# docs/decode/evidence/emscripten-6-pin.md
+name: decoder-repin
+
+on:
+  push:
+    branches: [claude/decoder-repin]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decoder-repin-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      committed: ${{ steps.same.outputs.committed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - run: UPDATE=1 bash client/decode/wasm/build/build.sh
+      - id: same
+        name: The build against what the branch commits
+        run: |
+          git status --porcelain client/decode/wasm
+          [[ -z "$(git status --porcelain client/decode/wasm)" ]] && echo committed=1 >>"$GITHUB_OUTPUT" || echo committed=0 >>"$GITHUB_OUTPUT"
+      - run: node client/decode/wasm-glue.test.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: built
+          path: |
+            client/decode/wasm/built
+            client/decode/wasm/build/manifest.sha256
+
+  bench:
+    needs: build
+    if: needs.build.outputs.committed == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { measure: frame, sets: 'g512,dbt12_ea1141,dbt12_c,dbtproj_ge,syn2d_d,ffdm_a' }
+          - { measure: ask, sets: 'g512,dbt12_ea1141,dbt12_c' }
+          - { measure: ask, sets: 'dbtproj_ge,syn2d_d,ffdm_a' }
+          - { measure: fill, sets: g512 }
+          - { measure: fill, sets: dbt12_ea1141 }
+          - { measure: fill, sets: dbt12_c }
+          - { measure: fill, sets: dbtproj_ge }
+          - { measure: fill, sets: syn2d_d }
+          - { measure: fill, sets: ffdm_a }
+    env:
+      RUST_VERSION: 1.97.0
+      PLAYWRIGHT_VERSION: 1.56.1
+      DEL_REV: 524e57ed0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust, Playwright's Chromium, the build tools
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          sudo apt-get update -q && sudo apt-get install -y -q ninja-build cmake
+          npm i -g "playwright@$PLAYWRIGHT_VERSION" && npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+      # Root for the relay's real-time priority; a delegated scope for lab/scripts/cpu_throttle.mjs's cgroups.
+      - name: The run
+        run: |
+          nproc; lscpu | grep -E 'Model name|^CPU\(s\)'
+          sudo --preserve-env env PATH="$PATH" HOME="$HOME" systemd-run --scope -p Delegate=yes --quiet \
+            lab/decode-bench/emsdk/repin.sh "${{ matrix.measure }}" "${{ matrix.sets }}"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rows-${{ matrix.measure }}-${{ strategy.job-index }}
+          path: lab/decode-bench/emsdk/raw/repin
