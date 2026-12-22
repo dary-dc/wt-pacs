@@ -27,9 +27,6 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-2026-12-22: PR 642 (`claude/kept-pass-on-need`, draft into `claude/release-v0`): the downloader's kept pass only on need,
-cold (cache-plan.md §11.17); the reopen's pass (option (b)) owed, its row KEEP-SET-BESIDE-ORDER.
-
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
@@ -47,10 +44,9 @@ cold (cache-plan.md §11.17); the reopen's pass (option (b)) owed, its row KEEP-
 
 ## PRs
 
-All drafts; merging or closing each is the owner's.
-
 | PR | what |
 | --- | --- |
+| #642 | the kept pass on need, cache-plan.md §11.17 |
 | #367 | the demo tip into `claude/core` |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
