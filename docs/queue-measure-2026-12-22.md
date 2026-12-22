@@ -117,6 +117,8 @@ Closes 2026-12-29 23:59 UTC.
 | JUMP-WAIT-REVIEW | 12-22 13:00 | JUMP-WAIT done | blind, §Reviews; not merged | 12-25 12:00 |
 | JUMP-WAIT-FIX (added 12-22 16:26 by JUMP-WAIT-REVIEW) | 12-22 16:26 | — | `claude/jump-wait`; page amended, scroll rerun, rows; PR 632 updated | 12-25 20:00 |
 | JUMP-WAIT-FIX-REVIEW | 12-22 16:26 | JUMP-WAIT-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| JUMP-WAIT-SCROLL-COST (added 12-22 17:35 by JUMP-WAIT-FIX-REVIEW) | 12-22 17:35 | — | `claude/jump-wait-scroll-cost` from `claude/jump-wait` `d5f18195a`; page section, rows, the owner's words; draft PR | 12-27 12:00 |
+| JUMP-WAIT-SCROLL-COST-REVIEW | 12-22 17:35 | JUMP-WAIT-SCROLL-COST done | blind, §Reviews; not merged | 12-28 12:00 |
 | KEEP-AHEAD-DEPTH | 12-22 13:00 | JUMP-WAIT-REVIEW done | `claude/keep-ahead-depth`; page, rows, proposal; draft PR | 12-26 12:00 |
 | KEEP-AHEAD-DEPTH-REVIEW | 12-22 13:00 | KEEP-AHEAD-DEPTH done | blind, §Reviews, an advocate for each K; not merged | 12-27 12:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
@@ -779,6 +781,25 @@ Checked by: the page commit on the remote before the run; the summary recomputed
 
 Blind, §Reviews: B1, B2 and m1–m3 closed, the page pushed before the scroll rows, the verdict recomputed, the new tests
 mutated, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
+
+### JUMP-WAIT-SCROLL-COST
+
+*Plan.* From `docs/queue/JUMP-WAIT-FIX-REVIEW/findings.md` m1. *Decides:* whether `WT1` (the proposed stop, `4bb4789f9`)
+costs a scroll at 40 ms for a cause the client can remove, and what the owner is told when choosing between `WT1` and
+`WT` (`d6959ad1c`). *Found (measured, `a-jump-during-a-fill.md` §6 and its rerun):* `WT1` ends a `c40` scroll 0.28–0.29 s
+after `WT0` in all four runs; A/A 3 / −7 ms; `WT` 21 / 36 ms; inside the 5 % bar, so P stands. Simplest first: (1) read
+the rows already held (per visit: does `WT1` stop a frame during a scroll; which frame; its `switches`, `lastByte`);
+(2) if they do not say, the page amended and pushed first, then `--netlog` scroll visits at `c40`, `WT0`, `WT1`, `WT`
+interleaved, a few rounds, behaviour only: which stop fires and what is asked again. Outcomes: a stop that fires on a
+frame the scroll still wants (fixed behind its test, mutated, and the scroll rerun as §6's rerun ran, against `WT0`);
+a cost inherent to the stop (named, and the owner's choice line carries it); not found (said so, with what was ruled
+out). In every outcome the page's plain words and PR 632's owner line say the 0.28 s plainly rather than "noise".
+Checked by: the stops counted from rows or net logs, the page commit on the remote before any counted row.
+
+### JUMP-WAIT-SCROLL-COST-REVIEW
+
+Blind, §Reviews: the cause traced from the rows or logs cited, any fix's test mutated, any rerun's page pushed first and
+its verdict recomputed, the owner's words match the numbers. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### KEEP-AHEAD-DEPTH
 
