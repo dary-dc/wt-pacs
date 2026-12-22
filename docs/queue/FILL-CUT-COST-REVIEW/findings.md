@@ -43,3 +43,11 @@ Blind review (this session wrote none of the work) of `claude/fill-cut-cost` at 
 Lab and docs only: `lab/fill-cut/` (new), the evidence page, one *Open* entry in `docs/transport/design.md`, one entry
 in `docs/lines/transport.md`. No product file changed. `scripts/comment_budget.sh` ok. The tool is small and plain;
 no test is claimed, so none to mutate.
+
+## Gate
+
+CI's `gate` on `df3eadc59`: completed, success (actions run 50940569731). `deploy` success. PR 612 mergeable.
+
+## Verdict
+
+No blocker. **ready to merge: claude/fill-cut-cost, df3eadc59** (not merged here: the row's output says so).
