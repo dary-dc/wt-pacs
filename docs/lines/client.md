@@ -27,6 +27,10 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+**Decoders held once nothing is owed** (2026-12-22): `claude/idle-decoders`, draft PR into `claude/release-v0`, waits for
+its review; lab settings `idleDecoderMs` and `decodersAtStart`, off; ending idle decoders proposed as the default, not made
+([`idle-decoders.md`](../client/evidence/idle-decoders.md)). Owed: the exact decoder's first-ask run; the same session on a phone.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
