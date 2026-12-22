@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 16:37 UTC
-heartbeat: 2026-12-22 16:53 UTC
+heartbeat: 2026-12-22 17:02 UTC
 by: VUuvbdkU
-outputs: claude/keep-ahead-depth c767208e5
+outputs: claude/keep-ahead-depth 7da6f9951
 
 ## Plan
 
@@ -21,6 +21,7 @@ than 50 ms, its extra MB shown beside it); no product change; the product's view
 
 ## Resume
 
+2026-12-22 17:02 UTC: 7da6f9951: protocol amended and pushed before counting. Counted run started: RUNS=8 FIRST=1 OUT=lab/keep-ahead-depth/rows/rows.jsonl (README command); on resume, FIRST=<next round> appends
 2026-12-22 16:53 UTC: Fixtures built (demo-series/dbts_b1-q8-g8 23.2 MB, not committed); smoke round 0 running (rows/smoke.jsonl). Next: check the smoke, amend page §4 if the rig changes, push, then counted RUNS=8 FIRST=1 to rows/rows.jsonl
 2026-12-22 16:45 UTC: c767208e5: theory and protocol page, rig lab/keep-ahead-depth/run.mjs, stop-arm.patch pushed. Next: fixtures (lab/av1/fetch_data.sh dbts_b1; ingest/tools.sh; scripts/demo-series.sh demo-series dbts_b1), a smoke round, then the counted run per lab/keep-ahead-depth/README.md
 2026-12-22 16:37 UTC: claimed. Next: the brief.
