@@ -178,3 +178,7 @@ Each row adds `switches` (each command's seconds after the steps' start, when it
 trip. `--read` gives per arm: the longest wait before Wi-Fi off; the longest wait, the steps over 100 ms and those
 passed by unpainted from Wi-Fi off to the walk's end (26 s after Wi-Fi is back on a 50-frame series); **frames held**, the steps after Wi-Fi off before the first
 that waited over 100 ms or went unpainted; and the report's error count.
+
+Dry run (2026-12-22, `viewer_cells_dry.sh OUT --cells S --pairs 1 --wifi`, headless Chromium, the 20-frame synthetic pair,
+Wi-Fi switched by nothing): both arms opened on both hosts, each row's `report.series.preset` the arm's, *on-demand* with no
+fill; the walk of 20 frames ended before 20 s, so one switch is listed. It checks the driver and its rows and times nothing.
