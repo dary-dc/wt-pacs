@@ -129,7 +129,7 @@ snapshot builder; 20 switches each way per arm).
   dialling on the `change` naming `wifi` left over Wi-Fi in 20 of 20 and that connect first, then let go, looks buildable
   if the page waits for that notice; no dial was made on such a `change`, so both are withdrawn. A trigger for it is a
   new question.
-* **(3) Not run** (§The questions).
+* **(3) Not run** (§The questions); run 2026-12-22 by its own row: [`http3-switch.md`](http3-switch.md), yes on that fixture.
 
 ## For the owner, in plain words
 

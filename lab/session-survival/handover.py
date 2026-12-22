@@ -4,11 +4,12 @@ how long does the reader wait. docs/transport/evidence/connection-migration.md Â
 
   handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built|fetch] [--seed N] [--fill 60] [--pace 500]
                   [--series usb_cine] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
-  handover.py summary rows.jsonl path-rows.jsonl
+  handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
   handover.py fetch-summary rows.jsonl access.log error.log
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
-(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch. `fetch-summary` does the same
+(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch; with http3-get's rows, the
+HTTP/3 fetch beside the fill as well (docs/transport/evidence/http3-switch.md). `fetch-summary` does the same
 for the fetch arm from S's two logs (`h3.sh phone`, addresses labelled): docs/transport/evidence/h3-fetch.md Â§The rule for
 the phone's cells with S. `--pace 0` is a fill: W's as one `want`, the fetch arm's as one ranged GET.
 """
@@ -234,11 +235,37 @@ def fetch_summary(a):
                               **verdict_fetch(row, addresses, moves)}))
 
 
+def h3_verdict(row, h3_rows):
+    """The HTTP/3 fetch beside the fill at each switch: `ended` before it, `failed` in error before the next switch, else
+    `carried`, with the parts of the body that landed after it; `moves` are the peer-address changes at the server, in the
+    switch's span, of the connections that took a request in the round (Chromium reuses one across rounds); `void` the
+    whole round when not read."""
+    res = row["result"]
+    h3 = res and res.get("h3")
+    if not h3 or row["network"] not in (None, "wifi"):
+        return {"h3": "void"}
+    asked = {p["conn"] for p in h3_rows if "request" in p and row["began"] <= p["unix_ms"] <= row["ended"]}
+    peers = {}
+    for p in sorted((p for p in h3_rows if "remote" in p and p["conn"] in asked), key=lambda p: p["unix_ms"]):
+        peers.setdefault(p["conn"], []).append(p)
+    changes = [b["unix_ms"] for r in peers.values() for a, b in zip(r, r[1:])]
+    at = [s["at"] for s in row["switches"]]
+    switches = []
+    for s, start, end in zip(row["switches"], at, at[1:] + [row["ended"] + CLOCK_SLACK_MS]):
+        after = [b for t, b in h3["parts"] if t >= start]
+        outcome = "ended" if h3["endedAt"] < start else "failed" if h3["error"] and h3["endedAt"] < end else "carried"
+        switches.append({"to": s["to"], "h3": outcome, "parts_after": len(after),
+                         "moves": sum(start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS for t in changes)})
+    return {"h3_bytes": h3["bytes"], "h3_error": h3["error"], "h3_connections": len(peers), "h3_switches": switches}
+
+
 def summary(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
+    h3_rows = [json.loads(l) for l in open(a.h3_rows) if l.strip()] if a.h3_rows else None
     for row in rows:
-        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows)}))
+        h3 = h3_verdict(row, h3_rows) if h3_rows is not None else {}
+        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows), **h3}))
 
 
 def main(argv=None):
@@ -261,6 +288,7 @@ def main(argv=None):
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")
+    s.add_argument("h3_rows", nargs="?", help="http3-get's stdout")
     f = sub.add_parser("fetch-summary")
     f.add_argument("rows")
     f.add_argument("access_log")
