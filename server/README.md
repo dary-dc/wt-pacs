@@ -91,7 +91,8 @@ registered that store's file and its slots key on that store's offsets.
 
 ## How a session ends
 
-* The client sends `EndSession`, or closes the control stream: the loop ends when it next waits.
+* The client sends `EndSession`, finishes the control stream or sends a WebSocket Close: the loop ends
+  before its next frame, mid-fill too.
 * A write fails because the client went — it closed the session or stopped the stream: logged at
   info, `session closed by peer`. Any other failure: a WARN, `session ended`. Both print the whole
   error chain; what counts as the client going is [`docs/WIRE.md`](../docs/WIRE.md) §FoD messages.
