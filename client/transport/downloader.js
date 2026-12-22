@@ -709,9 +709,10 @@ async function again(index, rec, reason) {
 }
 
 async function toWire(index, rec, reason) {
-  const s = await live().catch(() => null);
+  let lost = false;
+  const s = await live().catch((err) => void (lost = err instanceof DialError));
   if (records.get(index) !== rec) return;
-  if (!s) return fail(index, reason);
+  if (!s) return fail(index, reason, lost);
   rec.priority = "ask";
   ask(index, s);
 }
