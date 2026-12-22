@@ -143,11 +143,11 @@ link) starts only then. Every N and NS visit on SIL waited at frame 16 to 18, 0.
 100 ms on SIL. §2's A ≈ ¾ W holds at groups of 1, not here.
 
 **The jump is bimodal** (M): every arm's jumps fall near 0.6 s or near 1.1 to 1.9 s. In the slow mode: N 1 of 8, N2 3,
-W 3, NS 6, WS 5, K2S 4. The three arms with JUMP-WAIT's stop, 15 of 24; those without, 7 of 24 (Fisher, one-sided
+W 3, NS 6, WS 5, K2S 4. The three arms with the stop, 15 of 24; those without, 7 of 24 (Fisher, one-sided
 p = 0.02). In the fast mode W is about 80 ms behind N (670 against 590 ms): the keep group in flight, after the asks
 were ranked; on 12-02 the same jump waited ×3.5 ([`ask-model.md`](ask-model.md) §12.14, LTE). Not diagnosed: what
 sends a jump to the slow mode, and why the stop sends it there more often on the product's viewer, while on the
-stand-in page it made the jump sooner ([`a-jump-during-a-fill.md`](../../transport/evidence/a-jump-during-a-fill.md)).
+stand-in page it made the jump sooner (`a-jump-during-a-fill.md` on `claude/jump-wait` `16f37f70d`).
 
 **The return** (M, not diagnosed): frame 3 is in the device's cache in every arm, yet N waits 0.9 s and the K arms
 0.55 s. Read in the rows only; the K arms' cache holds the frames of the whole series, N's those it decoded.
