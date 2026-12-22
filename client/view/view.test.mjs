@@ -135,6 +135,34 @@ test("a downloader dialled before the view is the one joined", async () => {
   assert.equal(connect.port, dialled.port);
 });
 
+/** The view worker's reply to a join, by the join's kind. */
+const reply = (worker, kind, data) => worker.onmessage({ data: { id: worker.sent.find((m) => m.kind === kind).id, ...data } });
+
+/** A connect or an exact connect the view worker refuses stops that downloader only; the other keeps running. */
+for (const [failing, kept, failingDownloader, keptDownloader] of [["connect", "connectExact", downloader, exactDownloader], ["connectExact", "connect", exactDownloader, downloader]]) {
+  test(`a failed ${failing} stops its downloader and not the other`, async () => {
+    const { view, worker } = rig();
+    const joins = { connect: view.connect("https://x.invalid/", "ab", {}, 0), connectExact: view.connectExact("https://y.invalid/", "cd", {}) };
+    reply(worker, failing, { error: "no session" });
+    reply(worker, kept, { value: undefined });
+    await assert.rejects(joins[failing], /no session/);
+    await joins[kept];
+    assert.equal(failingDownloader().terminated, true);
+    assert.equal(keptDownloader().terminated, undefined);
+  });
+}
+
+/** A join that succeeds keeps its downloader running: the view worker reads from it from then on. */
+test("joins that succeed keep their downloaders", async () => {
+  const { view, worker } = rig();
+  const joins = [view.connect("https://x.invalid/", "ab", {}, 0), view.connectExact("https://y.invalid/", "cd", {})];
+  reply(worker, "connect", { value: undefined });
+  reply(worker, "connectExact", { value: undefined });
+  await Promise.all(joins);
+  assert.equal(downloader().terminated, undefined);
+  assert.equal(exactDownloader().terminated, undefined);
+});
+
 /** A configuration no downloader can start with is refused before any downloader Worker is made. */
 test("an unstartable config makes no Worker", () => {
   made.length = 0;
