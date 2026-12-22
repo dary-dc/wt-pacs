@@ -45,7 +45,7 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
   const send = (what, body) => fetch(`${post}${what}`, { method: "POST", body: body && JSON.stringify(body) });
   return {
     // The rig times "shown", so each paint waits for its draw: client/paint/README.md §When a paint has executed.
-    settle,
+    settle: `/lab/paint-settle/${settle}.js`,
     steps: Array.from({ length: after }, (_, k) => k + 1),
     started: () => send("hello"),
     filled: () => send("filled"),

@@ -80,8 +80,8 @@ theFrameCheckStaysOn();
 
 /** The rig's paint settles by a fence unless a visit names the read; anything else is refused, and a page without the rig has none. */
 function theRigsSettle() {
-  check(lab({}).settle === "fence", `the rig's settle by default: ${lab({}).settle}`);
-  check(lab({ settle: "read" }).settle === "read", `settle read: ${lab({ settle: "read" }).settle}`);
+  check(lab({}).settle === "/lab/paint-settle/fence.js", `the rig's settle by default: ${lab({}).settle}`);
+  check(lab({ settle: "read" }).settle === "/lab/paint-settle/read.js", `settle read: ${lab({ settle: "read" }).settle}`);
   let said = null;
   try {
     lab({ settle: "finish" });

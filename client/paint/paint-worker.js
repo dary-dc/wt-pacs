@@ -3,7 +3,6 @@
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
-import { settled } from "./settle.js";
 import { tableShape, windowTable } from "./voi.js";
 import { now } from "../view/clock.js";
 
@@ -211,8 +210,8 @@ export function start(offscreen, onLost) {
 }
 
 /**
- * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's `settle`
- * returns once drawn: `fence`, or `read`, which waits on a busy page in Firefox. README §When a paint has executed
+ * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's
+ * `settle(gl)` returns once drawn: README §When a paint has executed
  */
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
   if (lost) throw new Error(lost);
@@ -241,8 +240,7 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   }
   placePass(display, width, height, dpr);
   const pixels = read ? readback(width, height) : null;
-  if (!read && settle === "fence") await settled(gl);
-  if (!read && settle === "read") gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  if (!read && settle) await settle(gl);
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
   return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }
@@ -258,7 +256,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   try {
-    const r = await paint(data);
+    const r = await paint({ ...data, settle: data.settle && (await import(data.settle)).settle });
     self.postMessage({ kind: "painted", id: data.id, ...r }, r.pixels ? [r.pixels.buffer] : []);
   } catch (e) {
     self.postMessage({ kind: "painted", id: data.id, error: e.message });

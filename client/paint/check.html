@@ -68,7 +68,7 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
     c.style.height = `${css.h}px`;
     document.body.append(c);
     // The bench's figures were taken settling by the read: README §What it costs.
-    const p = new Painter(c, { settle: "read" });
+    const p = new Painter(c, { lab: { settle: new URL("../../lab/paint-settle/read.js", import.meta.url).href } });
     await p.renderer;
     timed.set(key, { p, current: null });
   }

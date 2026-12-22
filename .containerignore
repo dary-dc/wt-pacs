@@ -16,6 +16,8 @@ lab/
 !lab/viewer/check-view.js
 !lab/frame-clock/busy.js
 !lab/frame-clock/phase.js
+!lab/paint-settle/fence.js
+!lab/paint-settle/read.js
 !lab/noise-ingest/Cargo.toml
 !lab/noise-ingest/src
 !lab/disk-access-bench/src/frame_cache.rs
