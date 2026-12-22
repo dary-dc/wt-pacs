@@ -280,6 +280,8 @@ fi
 
 step "lab: the variant order and its predecessor split"
 run 1 node lab/order.test.mjs
+step "lab: the downloader-cost row counts each resume, a result without them refused"
+run 1 node lab/downloader-cost/row.test.mjs
 
 step "perf: each arm of the nightly's campaign, and the value a round it judges"
 run 1 node scripts/perf_campaign.test.mjs
