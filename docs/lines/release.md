@@ -100,11 +100,6 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **The network-change studies into the release** (2026-12-21): `claude/migration-docs`, draft PR #592: all eight
-  reviewed study branches, `claude/migration-official`'s path rows ported onto the release's sampler. Reviewed 12-21:
-  its fixes on `claude/migration-docs-review` (§7's last fix, three pointers); owed: their review, then the owner's word.
-  The studies' own work: [`transport.md`](transport.md) T8.
-
 ## PRs
 
 | PR | what | state |
