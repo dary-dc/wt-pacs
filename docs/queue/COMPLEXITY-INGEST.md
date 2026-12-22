@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 00:12 UTC
+heartbeat: 2026-12-22 00:13 UTC
 by: djvPCh8X
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked: each line count rerun by `wc -l`, each commit cited resolved by `git sh
 
 ## Resume
 
+2026-12-22 00:13 UTC: 00:25 plan pushed (01f110a13); two read-only inventories running (ingest/; carrier+tools+common study-db) at release-v0 aa8e4958e. Next: write docs/queue/COMPLEXITY-INGEST/page.md on claude/work-ledger from them.
 2026-12-22 00:12 UTC: claimed. Next: the brief.
 
 ## Result
