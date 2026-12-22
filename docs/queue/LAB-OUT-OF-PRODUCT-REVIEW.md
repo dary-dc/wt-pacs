@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:22 UTC
-heartbeat: 2026-12-22 17:22 UTC
+heartbeat: 2026-12-22 17:27 UTC
 by: AkuZCHR6
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decided: blind review (§Reviews) of PR 637, `claude/lab-out-of-product` b1c7a99
 
 ## Resume
 
+2026-12-22 17:27 UTC: 17:45 UTC: reran cargo test 159 default / 177 lab-levers (match), node clock/sources/view/levers, web-files_test, comment budget: all pass; server diff read, default paths equivalent. Next: mutants (sources.test, paint-settle, own on the server seam), check_lab_absent here and at 822bfd511, then verdict.
 2026-12-22 17:22 UTC: claimed. Next: the brief.
 
 ## Result
