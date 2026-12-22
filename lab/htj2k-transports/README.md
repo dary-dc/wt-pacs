@@ -28,6 +28,14 @@ node lab/htj2k-transports/run.mjs --form b3-40 --mutate NAME --rounds 1     # ex
 python3 lab/htj2k-transports/summary.py OUT rows/b3-150-1.jsonl rows/b3-150-2.jsonl
 ```
 
+**A jump during a fill** ([`docs/transport/evidence/a-jump-during-a-fill.md`](../../docs/transport/evidence/a-jump-during-a-fill.md)),
+`.github/workflows/jump-wait.yml` from `jump-wait.json` (`plan.py` appends its `args` to every job): arm `WT0` is the
+client before that page's change, unpacked into `.base/` by the workflow, `WT1` the stop of frames in flight into `.base1/`,
+and `WT` the stop of late arrivals at their head too, unpacked over `client/`; kinds `move` (at frame 4's landing the want
+becomes frame 40: J), `back` (then, once 40 lands, frames 5–15: B, to the last of them), `scroll` (the want `[k..15]`, `k`
+one up a second from the dial: S, to frame 15). `--netlog DIR`: each visit's Chrome net log and the server's
+`series_server::transport::link` debug lines into `DIR`.
+
 Flags: `--rounds N`, `--arms A,B` (also `WT-window`, `WT-bound`, `WT-burst`: [`sent-bytes.md`](../../docs/transport/evidence/sent-bytes.md) §4), `--kinds plain,jump`, `--limit-ms` (the visit timeout without `--timeouts`, 180 000),
 `--idle-ms`, `--series DIR`, `--server PATH`, `--chrome PATH` (default Playwright's Chromium), `--page COMMIT`
 (default `97962bda9`), `--out FILE`. Mutants (`--mutate`), each with the check it must fire: `cubic` (the kernel's

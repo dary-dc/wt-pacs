@@ -4,6 +4,8 @@ import crypto from "node:crypto";
 export const FILL = [...Array(16).keys()];
 export const JUMP_TO = 40;
 export const DIRECTIONS = ["client->server", "server->client"];
+/** The frames a visit of each kind waits for, as `page.js` has them. */
+export const OWED = { plain: FILL, jump: [...FILL, JUMP_TO], move: [...FILL.slice(0, 5), JUMP_TO], back: [...FILL, JUMP_TO], scroll: [FILL.at(-1)] };
 
 /** Forms, §4: one-way delay in ms, the loss arguments, and the loss each way in percent. */
 export const FORMS = Object.fromEntries(
@@ -35,14 +37,23 @@ export function seedOf(...key) {
  * §6's metrics in ms from the page's epoch stamps; a visit that timed out takes, for each metric it did not reach, the
  * time at the timeout (§8), J from the ask or, with no ask, the whole limit.
  */
-export function metrics({ kind, dial, askAt, end, timedOut, lastByte }) {
+export function metrics({ kind, dial, askAt, backAt, end, timedOut, lastByte }) {
   const t = (i) => lastByte[i] ?? (timedOut ? end : null);
-  const fillEnd = FILL.some((i) => t(i) === null) ? null : Math.max(...FILL.map(t));
+  const lastOf = (frames) => (frames.some((i) => t(i) === null) ? null : Math.max(...frames.map(t)));
   const since = (from, to) => (to === null ? null : to - from);
   const out = { F0: since(dial, t(0)) };
   if (kind === "jump") {
     out.J = since(askAt ?? dial, t(JUMP_TO));
-    out.JF = since(dial, fillEnd);
+    out.JF = since(dial, lastOf(FILL));
+    return out;
+  }
+  if (kind === "move" || kind === "back") {
+    out.J = since(askAt ?? dial, t(JUMP_TO));
+    if (kind === "back") out.B = since(backAt ?? askAt ?? dial, lastOf(FILL.slice(5)));
+    return out;
+  }
+  if (kind === "scroll") {
+    out.S = since(dial, t(FILL.at(-1)));
     return out;
   }
   out.F = since(dial, t(FILL.at(-1)));
@@ -100,7 +111,7 @@ export function countsAgree({ server, sent }) {
 
 /** Why a visit that ended early without every owed frame failed (a dial or `fetch` lost to the link), else null: it counts against its arm as a `TIMEOUT` does (§8). */
 export function failedVisit({ kind, timedOut, error, failures, lastByte }) {
-  const owed = kind === "jump" ? [...FILL, JUMP_TO] : FILL;
+  const owed = OWED[kind];
   if (timedOut || owed.every((i) => i in lastByte)) return null;
   return error ?? failures?.[0]?.reason ?? null;
 }
@@ -163,8 +174,8 @@ export function judge(row, arm) {
   if (arm.ws && !row.upgrade && !row.failed) voids.push("check 3: no WebSocket upgrade read");
   row.void = voids.length ? voids : undefined;
   if (row.crash) return null;
-  const owed = row.kind === "jump" ? [...FILL, JUMP_TO] : FILL;
-  const wrong = owed.filter((i) => i in row.lastByte && row.exact?.[i] !== true);
+  const owed = OWED[row.kind];
+  const wrong = Object.keys(row.lastByte).map(Number).filter((i) => i in row.lastByte && row.exact?.[i] !== true);
   if (wrong.length) return `check 5: frame ${wrong.map((i) => `${i} ${row.exact?.[i] ?? "unchecked"}`).join(", ")}`;
   const missing = owed.filter((i) => !(i in row.lastByte));
   if (missing.length && !row.timedOut && !row.void) return `frame ${missing.join(", ")} not delivered: ${JSON.stringify(row.failures)}`;

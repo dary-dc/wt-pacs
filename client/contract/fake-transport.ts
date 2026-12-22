@@ -185,6 +185,20 @@ export class FakeTransport {
     return () => cancelled;
   }
 
+  /** A frame's head and half its body on a stream left open, as one still in flight; whether the client cancelled it. */
+  pushFrameInFlight(index: number, codestream: Uint8Array): () => boolean {
+    const whole = frameBytes(index, codestream);
+    let cancelled = false;
+    this.uni.enqueue(
+      new ReadableStream({
+        type: "bytes",
+        start: (c) => c.enqueue(whole.slice(0, 8 + (codestream.length >> 1))),
+        cancel: () => void (cancelled = true),
+      }),
+    );
+    return () => cancelled;
+  }
+
   /** Several frames on one uni stream in one chunk — the shared mode. */
   pushOnOneStream(frames: [number, Uint8Array][]) {
     const parts = frames.map(([i, c]) => frameBytes(i, c));

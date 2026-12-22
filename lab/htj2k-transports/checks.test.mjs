@@ -270,3 +270,18 @@ test("ss's counters, summed over connections", () => {
     + "ESTAB 0 0 10.77.0.2:4433 10.77.0.1:5001\n\t bbr wscale:7,7 bytes_sent:500 segs_out:2 data_segs_out:1";
   assert.deepEqual(tcpCounts(ss), { connections: 2, bytesSent: 1500, bytesRetrans: 10, segsOut: 7, dataSegsOut: 5 });
 });
+
+/** A move's J runs from the want's move to frame 40's last byte; a back's B from the want's return to the last of frames 5–15. */
+test("J of a move and B of a back, and a timed-out back takes its end", () => {
+  const lastByte = { ...stamps((i) => 100 * (i + 1)), [JUMP_TO]: 900 };
+  assert.equal(metrics({ kind: "move", dial: 0, askAt: 500, end: 1000, lastByte }).J, 400);
+  const back = metrics({ kind: "back", dial: 0, askAt: 500, backAt: 900, end: 2000, lastByte: { ...lastByte, 15: 1950 } });
+  assert.deepEqual([back.J, back.B], [400, 1050]);
+  const { 12: _, ...short } = lastByte;
+  assert.equal(metrics({ kind: "back", dial: 0, askAt: 500, backAt: 900, end: 5000, timedOut: true, lastByte: short }).B, 4100);
+});
+
+/** A scroll's S ends at frame 15's last byte, whatever the frames passed. */
+test("S of a scroll", () => {
+  assert.equal(metrics({ kind: "scroll", dial: 0, end: 3000, lastByte: { 3: 400, 15: 2500 } }).S, 2500);
+});
