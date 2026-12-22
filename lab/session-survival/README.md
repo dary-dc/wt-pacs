@@ -99,3 +99,49 @@ connection); `--query` passes the options. Each row was seen once in the cut cel
 first re-dial failed and the file was read before the next. Rows: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS/headless/`; each
 seen again with the `close` row, 2026-12-21, same cell and host: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX/headless/`.
 They show the rows exist and are ordered; they time nothing (loopback, one host).
+
+`pace=MS` asks for the frames one every MS ms (a reader stepping through, each frame's `askedAt` kept) instead of a fill;
+from the migration study's page on `claude/migration-official`.
+
+## Switches on the phone
+
+[`switches.py`](switches.py) runs this page on the phone's Chrome over adb and DevTools, round by round: each round opens
+its own tab with `am start`, switches Wi-Fi off and on with `cmd wifi` at the times given (s from the driver finding
+the tab in DevTools' listing, which is after the page's start: 0.26-0.28 s in the dry run, more after a phone's `am start`),
+waits for the page's result, puts Wi-Fi back and closes its tab. `--net-log` runs `lab/devices/phone_net.py` for the
+whole run, so the OS's network rows sit beside the page's: the page's `events` and switch `at` are on the page's clock,
+its `clock` pairs that with the phone's wall clock, and every switch carries the host's clock before and after its adb
+command, so a switch's place in the page's timeline is its `at`, not its `planned_s`. A switch planned after the page is
+done is still taken and carries `after_done: true`. One JSON row a round: `arm`, `query`, `url`, `began`, `ended`,
+`network`, `ready_after_ms`, `switches`, `result` (null with a `why` when it never finished, or when the round raised: the
+next round still runs, so the interleave holds).
+
+```bash
+python3 server/dev-server.py --port 8792 --transport ~/cell/transport.json &   # a file outside client/
+adb reverse tcp:8792 tcp:8792
+python3 lab/session-survival/switches.py --base http://localhost:8792 --transport ~/cell/transport.json \
+  --out rows.jsonl --net-log phone-net.jsonl --arm off= --arm redial=change=redial \
+  --arm 'failure=change=redial&follow=failure' --rounds 8 --fill 64 --pace 937 \
+  --switch wifi-off@8 --switch wifi-on@20
+```
+
+Every arm (`--arm NAME=QUERY`, the page's options), the rounds, the order (rotated a place a round, or `--order
+A,B;B,A` as written), the switch times, the reading (`--pace`, 0 for a fill) and the page itself (`--page`, with
+`--ready`, `--done` and `--result` as JavaScript expressions for a page that is not this one) are parameters: a protocol
+sets them at the run, not here. `--fill` defaults to 64 and is appended to any `--page`: another page takes `--fill 0`.
+`--net-log` needs the phone's adb, so `--simulate` refuses it.
+
+What the 2026-12-21 phone round met, each closed here: a round takes only a target new since its `am start` that
+carries its own `run=` nonce, and a run refuses to start while another tab shows the page (a frozen background tab was
+taken by its URL); an evaluate answered `Cannot find default execution context` (Chrome 159, a tab listed before its
+context) is retried for 10 s; the transport file is given with `--transport`, must lie outside `client/` (the dev
+server's certificate step rewrites `client/dev-transport.json`) and must be what the page is served, or the run stops.
+
+**The dry run**, [`switches_dry.sh`](switches_dry.sh), runs the same driver on one host against desktop Chromium with
+`--simulate`: no adb, the tab opened over DevTools, and a switch posted to `observe.js` instead (`wifi-off` closes every
+open session and then fires `change`; `wifi-on` fires `change`). The order of close and `change` there is the driver's,
+not a phone's. Seen 2026-12-21 on one host: off, `change=redial` and `change=redial&follow=failure` paced, and off and
+`change=recycle` as a fill, each arm's rows present and ordered (rows:
+`claude/work-ledger:docs/queue/PHONE-SPLIT-DRIVER/dry/`). They time nothing (loopback, one host, desktop Chromium, no
+`navigator.connection.type`), and the fill there could end before its switch. Another page (the viewer, through
+`--page`, `--ready`, `--done` and `--result`) has not been dry-run.

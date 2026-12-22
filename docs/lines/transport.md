@@ -103,6 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #583 | a network change's split: the lab page's worker rows, the phone's network log (`lab/devices/phone_net.py`), and `change=redial|recycle`, `follow=always|failure` off unless asked (`claude/network-change-split-tools`, 2026-12-21) | draft; blind review's B1, M1, m1–m5 closed 2026-12-21 (an idle `change=redial` now dials at once); its fix review's M1 and m1 closed 2026-12-21 (an idle re-dial that opens gives the re-dial budget back, so every change dials; five refused ones still end it), that fix's review next |
+| #590 | the phone driver for the split page: `lab/session-survival/switches.py` (arms, order, switch times, reading and page as parameters; its own tab, the context retry, the transport file outside `client/`), the page's `pace=`, a dry run on desktop Chromium (`claude/phone-split-driver`, into `claude/network-change-split-tools`, 2026-12-21) | draft; blind review 2026-12-21: no blocker, M1-M3 (the phone's adb commands, `run()`'s refusals, switch timing untested) closed 2026-12-21 with the minors and nits, each new test mutated; gate owed (no `wasm-pack` in the worker's container, no CI on this base); its fix review next |
 
 ## Owed runs
 
@@ -111,7 +112,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * A network change split on a phone (`claude/network-change-theory:docs/transport/evidence/network-change.md` §6,
   measurements 1–3), with PR 583's tools: the worker's rows beside `phone_net.py`'s log, then `follow=` and
-  `change=recycle`. Not yet run: the logcat line and `ip monitor` are unseen on a phone.
+  `change=recycle`, driven by PR 590's `switches.py`. Not yet run: the logcat line and `ip monitor` are unseen on a phone.
 
 ## Waits for the owner
 

@@ -14,7 +14,7 @@ const SURVIVAL = { today: false, built: undefined, quick: { stallMs: 1000 } };
 const FILL = Number(q.get("fill") || 80);
 /** `asks=K` asks for frames 0..K-1 at once instead of filling: each settles its own promise. */
 const ASKS = Number(q.get("asks") || 0);
-/** `pace=MS` asks for frame 0..fill-1 one every MS ms, a reader stepping through: the session is busy across a handover. */
+/** `pace=MS` asks for frames 0..fill-1 one every MS ms, a reader stepping through: the session is busy across a handover or a switch. */
 const PACE = Number(q.get("pace") || 0);
 /** `recycle=N` swaps the session before N bytes; `sha=1` hashes every frame once the fill is done. */
 const RECYCLE = Number(q.get("recycle") || 0) || undefined;
