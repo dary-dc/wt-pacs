@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 01:20 UTC
+heartbeat: 2026-12-22 01:26 UTC
 by: fG1cbFx1
 outputs: claude/emulator-pilot 36328bf2f
 
 ## Resume
 
+2026-12-22 01:26 UTC: run 9 setup failure: android-36 Chrome 133 also ERR_METHOD_NOT_SUPPORTED; checks 1,2 passed again (not counted). Trying android-37.2 with service wait. Next: waitrun
 2026-12-22 01:20 UTC: run 8 setup failure: android-37.2 had no connectivity/wifi service; now android-36 + service wait. Next: waitrun
 2026-12-22 01:14 UTC: run 7 setup failure: android-34's Chrome 113 gets ERR_METHOD_NOT_SUPPORTED dialling the server; workflow now takes the newest google_apis image. Next: waitrun
 2026-12-22 01:07 UTC: run 6 setup failure: page dialled 127.0.0.1 (dev-server.py wrote its own transport file); --transport fix pushed. Next: waitrun
