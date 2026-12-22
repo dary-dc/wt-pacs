@@ -147,6 +147,8 @@ Closes 2026-12-29 23:59 UTC.
 | FINDINGS-WITHOUT-ACTION-REVIEW | 12-22 15:20 | FINDINGS-WITHOUT-ACTION done | blind, §Reviews; not merged | 12-25 12:00 |
 | WASTE-TRANSPORT | 12-22 15:20 | — | `docs/queue/WASTE-TRANSPORT/page.md`, §The waste brief; counts on `claude/waste-transport` | 12-25 12:00 |
 | WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
+| WINDOW-FOLLOWS-CWND-FIX | 12-22 17:00 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
+| WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
 | WASTE-DISK-REVIEW | 12-22 15:20 | WASTE-DISK done | blind, §Reviews; not merged | 12-26 12:00 |
 | GOODBYE-ENDS-FILL | 12-22 15:50 | — | `claude/goodbye-ends-fill` from `claude/release-v0`, draft PR into it; its status file; not merged | 12-25 12:00 |
@@ -1065,6 +1067,27 @@ writable, the bytes then the 8-byte big-endian digest; `close` still commits the
 so a crash between them leaves no listed frame. Checks: the stored file byte-identical to the parent's; a refused
 or full store still falls back to memory; the copy counter (`lab/waste-client/probe.js`) shows `cache.js` gone.
 
+
+### WINDOW-FOLLOWS-CWND-FIX
+
+Appended by WASTE-TRANSPORT (`claude/waste-transport:docs/transport/evidence/transport-waste.md` §6): by default a
+session holds up to quinn's 10 MB `send_window` of frames on any link slower than the server (11.3 MB measured at
+20 Mbit/s, 40 ms, view series), where its floor is the bandwidth-delay product plus a frame; the lab lever
+`--send-window-follows-cwnd` held 3.7 MB with the fill no slower there.
+*Plan.* Decides: whether the window that follows cwnd becomes the product's default for the memory a session holds.
+Options, simplest first: (1) a smaller fixed `send_window`: ruled out unless it keeps the fill at the loaded round trips
+of `link-conditions.md` (a 100 Mbit/s link at 0.7–0.8 s holds about 9 MB in flight); (2) the lever as the default
+(cwnd plus the series' two largest frames before each frame). Checked by: a page pushed before the first counted run
+(decision, outcomes, predictions); `lab/transport-waste/run.mjs` (`FRESH=1`, `RELAY=`) on three forms at least
+(20 Mbit/s 40 ms; 100 Mbit/s with a deep queue at a loaded round trip; 5 Mbit/s with 1 % loss), arms default and
+lever interleaved, counting peak memory a session, the fill's time and each ask's wait; adopted only if memory falls and
+neither the fill nor an ask is worse beyond the arms' spread on any form. If adopted: the default flipped in
+`server/src/transport/`, a test that fails without it (mutated), the gate green; the merge waits on the owner's word on
+T3 (`docs/transport/design.md`). Not adopted: the page says why, and nothing changes.
+
+### WINDOW-FOLLOWS-CWND-FIX-REVIEW
+
+By §Reviews.
 
 ### Reviews
 
