@@ -1810,8 +1810,11 @@ Chromium nor QUIC's idle timeout ends it. An overloaded server that stalls a CON
 
 **The deadline.** The TS and WebSocket clients take `dialMs`: a dial whose `ready` has not settled is
 closed and rejected as a `DialTimeoutError`. The downloader passes 5 s — two lost handshake flights,
-derived, not measured — and retries `tries` times, the first dial included; a dial refused outright is
-reported at once. **Chrome's `close()` on a connecting dial rejects `ready` at once**, so the deadline
+derived, not measured — and retries `tries` times, the first dial included. *Corrected 2026-12-22, in place:* this
+said a dial refused outright is reported at once; Chromium fails a handshake that heard nothing for 4 s with the same
+"Opening handshake failed." as a refusal, so a viewer opened under a 3.5 s blackout failed to start, 14 of 14; every
+first dial that fails is now tried as a re-dial is, and starts, 7 of 7
+([`transport/evidence/start-under-a-blackout.md`](transport/evidence/start-under-a-blackout.md)). **Chrome's `close()` on a connecting dial rejects `ready` at once**, so the deadline
 must reject before it closes; the fake transport rejects the same way. Against the held server the
 downloader fails at **29.1 s**, five dials 1 s apart, naming the deadline. Not built: `dialMs` in the
 WASM client.
