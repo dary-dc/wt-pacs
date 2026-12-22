@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 19:33 UTC
-heartbeat: 2026-12-22 21:12 UTC
+heartbeat: 2026-12-22 21:24 UTC
 by: bW9GnCB6
 outputs: claude/fill-written-once, 3b74cda4d, PR 667
 
 ## Resume
 
+2026-12-22 21:24 UTC: F0 re-check run 51167148428 still in its visits. Next: rows, §8.1, Result, done
 2026-12-22 21:12 UTC: F0 re-check run 51167148428 still in its visits (started 20:55). Next: rows, §8.1, Result, done
 2026-12-22 20:58 UTC: F0 re-check run 51167148428 (c150 plain, runs 3,4) in its visits. Next: rows -> once-rows/counted/c150-run-3/4.jsonl, summary F0/F, §8.1, Result, ledger done
 2026-12-22 20:54 UTC: draft PR 667 into claude/sent-bytes-fix; line doc and design.md updated. F0 re-check run 51167148428 at aa195ec14 running. Next: on its end rows -> once-rows/counted (c150-run-3/4), summary, §8.1, then ledger done
