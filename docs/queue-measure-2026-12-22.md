@@ -9,6 +9,8 @@ Closes 2026-12-29 23:59 UTC.
 
 ## Rules of this file
 
+* **The real thing (the owner, 2026-12-22).** A claim about what a reader sees is measured on the product's viewer; one about the product's transport, on its client and server. A stand-in is for isolating a cause: its page says
+  what it lacks, and its number is never given as the reader's wait.
 * **A measurement earns its row by a decision.** Its page opens with the decision, each possible outcome and what each leads to, the
   predictions and what refutes them, and that page is **pushed before the first counted run** (the commit is cited in the result).
   Arms interleaved in a seeded order; misses reported; fixtures and limits named. An existing protocol is run as written, not rewritten.
@@ -123,6 +125,16 @@ Closes 2026-12-29 23:59 UTC.
 | EMULATOR-DATA-OFF-REVIEW | 12-22 13:00 | EMULATOR-DATA-OFF done | blind, §Reviews; not merged | 12-25 12:00 |
 | WEBSOCKET-FALLBACK-DESIGN | 12-22 13:00 | — | `claude/websocket-fallback`: a design page, nothing built; draft PR | 12-24 12:00 |
 | WEBSOCKET-FALLBACK-DESIGN-REVIEW | 12-22 13:00 | WEBSOCKET-FALLBACK-DESIGN done | blind, an advocate for each option; not merged | 12-25 12:00 |
+| SENT-BYTES (from here: added 12-22 14:40) | 12-22 14:30 | — | `claude/sent-bytes`; page, the metric in the telemetry build and the rig, rows; draft PR | 12-25 12:00 |
+| SENT-BYTES-REVIEW | 12-22 14:30 | SENT-BYTES done | blind, §Reviews; not merged | 12-26 12:00 |
+| FAST-LINK-DESIGN | 12-22 14:30 | — | `claude/fast-link-design`: a design page and its tools, nothing on a host; draft PR | 12-24 20:00 |
+| FAST-LINK-DESIGN-REVIEW | 12-22 14:30 | FAST-LINK-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
+| HTTP3-SWITCH-EMULATED | 12-22 14:30 | EMULATOR-DATA-OFF done | `claude/http3-switch-emulated` over `claude/emulator-data-off`; rows; draft PR | 12-25 12:00 |
+| HTTP3-SWITCH-EMULATED-REVIEW | 12-22 14:30 | HTTP3-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
+| NATIVE-HARNESS-CLOSE-FIX | 12-22 14:30 | — | on `claude/native-switch-harness` (PR 615), a test that fails first | 12-23 20:00 |
+| NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:30 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
+| STAND-IN-AUDIT | 12-22 14:30 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
+| STAND-IN-AUDIT-REVIEW | 12-22 14:30 | STAND-IN-AUDIT done | blind, §Reviews | 12-25 12:00 |
 
 ## The phone: one sitting
 
@@ -683,15 +695,18 @@ over GATHER-PRODUCT but PR 583's and 602's lab options, named.
 
 ### PHONE-SHORT-SITTING
 
-*Decided by the owner, 2026-12-22:* the plan of about 8 h is too long; one short sitting now, **at most 90 minutes and 1 GB of mobile data**.
-*Plan.* From `docs/queue/PHONE-SITTING-PLAN/page.md`, cut, not rewritten. In this order: (0) checks, 15 min: `mobile_data_always_on` as the phone
-has it, and whether the mobile network stays up when Wi-Fi returns (`dumpsys connectivity`): it explains the emulator's difference. (1) **new, first because
-it decides what the rest is worth**, 20 min: the product's own viewer on *nearby*, scrolling at reading pace, Wi-Fi lost and back: does the reader see any wait at all, and
-how many frames were held; `on demand` as the other arm, interleaved. (2) the browser's switch, `network-change.md` §7, its smallest form that still supports a verdict, or
-said to be provisional. (3) if time is left, the local links, 25 min, no data. *Out, with what each waits for:* the native arms (the app's design; and
-`claude/native-switch-harness` still closes before it dials, NATIVE-SWITCH-EMULATED-FIX's last line), the viewer cells on two hosts, decode and memory, HTTP/3.
-*Build what is missing:* the driver for (1); the HTTPS origin of the page (PHONE-SITTING-PLAN's G1), simplest form, tried on a machine that is not the phone.
-A local session must be able to follow the page without deciding anything. The PHONE-SITTING-PLAN page stays for later.
+*Decided by the owner, 2026-12-22, corrected 14:40:* no artificial limit on time. What is truly important, and only what a phone alone can answer, over
+several short sittings (the owner cannot give 5 h a day); **at most 25 GB of mobile data for everything**, page loads and reruns counted. Native, decode and
+memory, and HTTP/3 are important: not dropped, made as small as their decision allows.
+*Theory first:* each cell states what theory predicts, what the emulator or a cloud run already showed, and which result would change a decision. A cell whose
+every outcome leads to the same decision is dropped; one that an emulator with `mobile_data_always_on` at 0 can answer goes there, and the phone only confirms it.
+*Plan.* From `docs/queue/PHONE-SITTING-PLAN/page.md`, re-cut into sittings of 60 to 120 minutes, each complete by itself, ordered by what it decides. The
+first: checks (`mobile_data_always_on` as the phone has it; whether mobile stays up when Wi-Fi returns, and for how long), then **the product's own viewer** on
+*nearby* against *on demand*, at reading pace, Wi-Fi lost and back: does the reader see a wait, how many frames were held. Then, in the order the page argues for:
+the browser's switch, native reconnect against migration, decode and memory, the local links, the viewer cells, HTTP/3 (after HTTP3-SWITCH-EMULATED).
+For native, use the binding theory of `native-migration.md` and NATIVE-SWITCH-EMULATED to say the fewest rounds that still decide. One table: sitting, minutes, GB, the decision.
+*Build what is missing:* the viewer's driver; the HTTPS origin of the page (PHONE-SITTING-PLAN's G1), simplest form, tried on a machine that is not the phone.
+A local session must be able to follow the page without deciding anything.
 
 ### EMULATOR-DATA-OFF
 
@@ -707,6 +722,42 @@ swallows UDP leaves the viewer blank for 4 s and then failing; the client's race
 *Plan.* First, what the product does today in each case, by running or reading it. Then the options, simplest first: a fixed rule by browser; the WebSocket after a failed or late dial,
 remembered for the host; after a stalled session; the race. Per option: what a reader waits, what is lost (independent
 streams), who is sent to the WebSocket for no reason, code added and removed. One recommendation. Nothing is built: the owner chooses.
+
+### SENT-BYTES
+
+*The owner, 2026-12-22:* a metric for how efficient the server-to-client transport is: the bytes the server sends, to be brought down while the time stays or improves.
+*Seen already* (*measured*, plain visits of `exact-frames-under-loss.md`'s counted rows, medians of (sent + lost + overflowed) ÷ sent at the relay): at `c150`, a link with no loss set, our QUIC
+sender offers 2.0 packets for each one that crosses, HTTP/3 on the same sender 2.1, TCP with the kernel's `bbr` 1.03; at `c40` all 1.00. `session-cost.md` counted delivered bytes only, so it could not show this.
+*Decides:* (a) the metric's definition; (b) whether the excess is our sender's or the relay's, and its fix. *Plan.* (1) Define, with its floor in theory: UDP bytes sent ÷ frame bytes the
+reader needed, split into headers, resent after loss, and frames nobody showed; server CPU beside it, because fewer bytes is not always less work (packets, crypto, reads). In
+`docs/glossary.md` once. (2) The numbers from quinn's own counters (`udp_tx`, lost bytes), in the telemetry build and in the transport rig, checked against
+the relay's count. (3) The cause at 150 ms: quinn's `bbr` start-up and its bursts against the kernel's, theory from both sources first; then the same visit
+through `netem` or a second shaper, at queues of 100 and 400 ms, and with the send window and pacing varied one at a time. *Rule:* a change is proposed if it
+brings the bytes down by 10 % or more with F, J and G tied or better. No change of default here.
+
+### FAST-LINK-DESIGN
+
+*The owner, 2026-12-22:* why not a host with more bandwidth. *Decides:* which open transport claims a link above 100 Mbit/s would change, and the smallest run that settles them. *Theory
+first:* per arm at 100, 300 and 1 000 Mbit/s and at 5, 40 and 150 ms: what binds (link, windows: `STREAM_RWND`, the send window, Chrome's; the controller; Chrome's receive path, `rig-limits.md` §1; decode), and
+the floor in time for a fill, a jump and the gap. Then the rig: arms, order, checks that the host and the client are not the limit, bytes sent (SENT-BYTES's definition), a real path's own queue against the relay's. The host is one with 1 Gbit/s or more
+that the owner names at the run: nothing here names, reaches or changes a host. If theory says every arm ties, say so and propose no run.
+
+### HTTP3-SWITCH-EMULATED
+
+*Owed by* `switch-event-order.md` question (3): does a page's HTTP/3 `fetch` in progress survive a switch, on a server that accepts a moved connection.
+*Plan.* Chromium's source first (which sessions migrate, on which signal, behind which flags and defaults), then the emulator with `mobile_data_always_on` at 0: the rig's HTTP/3 `GET` path
+in our server, 20 switches each way, WebTransport beside it. *No* closes HTTP/3's phone cell; *yes* keeps it, with its smallest form.
+
+### NATIVE-HARNESS-CLOSE-FIX
+
+`claude/native-switch-harness` `run.rs:267` closes the old connection before it dials the new one: the fault NATIVE-SWITCH-EMULATED fixed on its own branch. The same fix, a test that fails without it, the
+client rebuilt in CI with its checksum.
+
+### STAND-IN-AUDIT
+
+*The owner, 2026-12-22:* use the real thing whenever the question is about it. *Plan.* Over the decisions still open and those the release rests on (`docs/defaults.md`, `docs/transport/design.md`, `docs/client/design.md`,
+the last three queues): which rest on a stand-in (a lab page, a lab client, a relay's link) for a claim about the product's viewer or a real network. Per case: what the stand-in lacks, whether theory says it changes
+the verdict, the cheapest run on the real one. Ranked; at most ten; no new run here.
 
 ### Reviews
 

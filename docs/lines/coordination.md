@@ -71,8 +71,9 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
 **Start here; it replaces §00:30 below where they differ.**
 * **Done and reviewed overnight:** every row of `docs/queue-measure-2026-12-22.md` opened at 00:05; read each status file's Result.
   Nothing merged. GATHER-PRODUCT and GATHER-STUDIES put what is ready on two branches for one word each.
-* **Queued 12:59:** JUMP-WAIT, then KEEP-AHEAD-DEPTH (the owner's question on *nearby*'s K); the two gathers; PHONE-SHORT-SITTING (the owner: 5 h
-  is too long; at most 90 min now); EMULATOR-DATA-OFF; WEBSOCKET-FALLBACK-DESIGN.
+* **Queued 12:59:** JUMP-WAIT, then KEEP-AHEAD-DEPTH (the owner's question on *nearby*'s K); the two gathers; PHONE-SHORT-SITTING; EMULATOR-DATA-OFF; WEBSOCKET-FALLBACK-DESIGN.
+* **Queued 14:40 (the owner's reading of the night's results):** SENT-BYTES, FAST-LINK-DESIGN, HTTP3-SWITCH-EMULATED, NATIVE-HARNESS-CLOSE-FIX, STAND-IN-AUDIT.
+  PHONE-SHORT-SITTING corrected: several sittings by importance, 25 GB in all, native, decode and HTTP/3 kept. PR 623 (GATHER-PRODUCT) is reviewed and waits for the word.
 * **The owner's, on the phone:** installing the test apps and clearing the two sites' data in Chrome are allowed.
 * **Waits for the owner:** the word for each gather when its review passes; COMPLEXITY-SUMMARY's twelve items and its bar.
 
