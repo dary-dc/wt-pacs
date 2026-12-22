@@ -293,6 +293,8 @@ Closes 2026-12-29 23:59 UTC.
 | DISK-READERS-PLAN-FIX-2-REVIEW (appended by DISK-READERS-PLAN-FIX-REVIEW, 12-22) | 12-22 21:45 | DISK-READERS-PLAN-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | IMAGE-PUSH-RETRY | 12-22 17:20 | — | `claude/image-push-retry` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
+| IMAGE-PUSH-RETRY-FIX | 12-22 22:00 | IMAGE-PUSH-RETRY-REVIEW done | `claude/image-push-retry`'s README paragraph corrected in place; PR 644 updated | 12-24 20:00 |
+| IMAGE-PUSH-RETRY-FIX-REVIEW | 12-22 22:00 | IMAGE-PUSH-RETRY-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
 | EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
 | LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 17:35) | 12-22 17:35 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
@@ -2018,6 +2020,18 @@ branch, commit" (not merged: this file's rows do not merge).
 ### IMAGE-PUSH-RETRY-REVIEW
 
 By §Reviews; a push that always fails must still end red.
+
+### IMAGE-PUSH-RETRY-FIX (appended by IMAGE-PUSH-RETRY-REVIEW, 2026-12-22: m1)
+
+*Plan.* From `docs/queue/IMAGE-PUSH-RETRY-REVIEW/findings.md`. The code is ready to merge at `5a67c7180` and this row does
+not hold it. On `claude/image-push-retry`: m1, `deploy/README.md` §Dev and prod images' counts corrected in place to what
+the Actions API gives (53 runs from 2026-12-16 02:55 to 12-22 17:19 UTC, 8 ended failed at a push on `unknown blob`; two
+runs tried again by hand, 49796100354 and 49898471930, each passing at its commit), and the line doc. Nothing else.
+Checked by: the counts recomputed from the API; `comment_budget.sh`.
+
+### IMAGE-PUSH-RETRY-FIX-REVIEW (appended by IMAGE-PUSH-RETRY-REVIEW, 2026-12-22)
+
+Blind, §Reviews: m1's counts recomputed from the API, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### EXACT-PAUSES-PREDICT
 
