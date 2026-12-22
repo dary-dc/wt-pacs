@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:28 UTC
-heartbeat: 2026-12-22 21:34 UTC
+heartbeat: 2026-12-22 21:37 UTC
 by: fH4P7AP5
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Decided: a blind review of `claude/fill-written-once` (PR 667) against its brief
 
 ## Resume
 
+2026-12-22 21:37 UTC: 2026-12-22 22:15 UTC: planner+downloader+TS session mutants killed; run_wire ts/ws/downloader pass (wasm pkg absent); counted rows recomputed: medians, ratios, aa inputs and verdicts match. Push of the head to claude/release-fill-written-once for CI's gate refused by auto mode. Next: summary.py diff, findings.md, Result
 2026-12-22 21:34 UTC: 2026-12-22 21:55 UTC: read WIRE proposal, planner, downloader, sessions; planner tests pass, 3 mutants killed; downloader+window tests pass. Next: downloader mutants, late fill_ended reproduction, rows recomputed, findings.md
 2026-12-22 21:28 UTC: claimed. Next: the brief.
 
