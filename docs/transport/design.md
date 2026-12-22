@@ -105,7 +105,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   on the TUN): an artefact of the rig, absent on a real link. *Decides:* the same arms through a second link model (a
   kernel qdisc) with quinn's own loss, window and pacing counters beside the relay's per visit. *Evidence so far:*
   [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11 (measured, runners, the relay only);
-  its rows cannot tell the two apart.
+  its rows cannot tell the two apart. On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop
+  at the 100 ms queue (WT a median 364 packets a fill, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
@@ -139,11 +140,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
-* **A link above 100 Mbit/s:** every number on file is at or below it. Up to 300 Mbit/s the link holds every arm
-  (*theory*); at 1 Gbit/s and ≤ 40 ms Chromium's receive path holds QUIC below TCP (478–816 against ~900 Mbit/s, not from one machine), so
-  the fill's lead over HTTP/2 and the WebSocket may reverse, and at 150 ms the 6 MiB stream window holds HTTP/3 `fetch`
-  at 336 Mbit/s. *Decides:* four kernel-shaped cells on a CI runner, predicted from each arm's measured receive cost, then a real path only for what moved.
-  [`evidence/fast-link.md`](evidence/fast-link.md) (theory, a proposed run).
+* **A link above 100 Mbit/s:** up to 300 Mbit/s the link holds every arm (*theory*). On a CI runner (*measured*, one run,
+  **provisional**: its P1 failed) Chrome 158 read QUIC at 1.5–2.4 Gbit/s, so at 1 Gbit/s the link held every arm: WT tied
+  the WebSocket at 5 ms and 150 ms and led it ×1.27 at 40 ms; at 300 Mbit/s and 40 ms the WebSocket led ×0.88 while the
+  QUIC arms overflowed the queue. *Decides:* the review's ruling on P1, then a real path only for what moved.
+  [`evidence/fast-link.md`](evidence/fast-link.md) §7.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).

@@ -101,6 +101,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * Above 100 Mbit/s (2026-12-22, FAST-LINK-DESIGN, draft PR 625): four kernel-shaped cells on a CI runner, proposed in
   [`../transport/evidence/fast-link.md`](../transport/evidence/fast-link.md) §4; a host of 1 Gbit/s only after them. Corrected after its review (2026-12-22): P2 and P3 predicted from
   each arm's measured receive cost, the model's 20 mutants listed and killed.
+  Run 2026-12-22 on `claude/fast-link-run` (from the design's branch with the exact-frames harness merged in): the four
+  cells, ten rounds, rows and §7 in the page; P1 failed, so its verdicts are provisional until the run's review rules on
+  it. Owed: P4 (the viewer's V and E fills at 300 · 40), restated against the viewer's memory-window fill first; stage B.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
