@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:58 UTC
-heartbeat: 2026-12-22 02:58 UTC
+heartbeat: 2026-12-22 03:00 UTC
 by: eMR1KDSz
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Brief: §Reviews (blind; claims rerun, mutants redone, nothing outside the brief
 
 ## Resume
 
+2026-12-22 03:00 UTC: findings re-checked at b32a2cc05: M1, M2, m1-m4, n1-n3 closed; check_links 0 unresolved; one minor (dotted import, command vs count); next: gate --quick, findings.md, done
 2026-12-22 02:58 UTC: claimed. Next: the brief.
 
 ## Result
