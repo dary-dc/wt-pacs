@@ -496,10 +496,10 @@ function forget(i) {
   else records.delete(i);
 }
 
-/** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
+/** A run waits for an ask's head; what of a running fill the ask ended, the server names (`unwritten`). docs/WIRE.md §An ask during a fill */
 async function ask(index, s) {
   const ep = epoch;
-  // Released once: a second `stream_frames` for the same remainder ends the first and re-sends what it wrote.
+  // Released once: a second release would issue a run the first already issued.
   let holding = true;
   const release = () => {
     if (!holding || ep !== epoch) return;
