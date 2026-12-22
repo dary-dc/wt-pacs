@@ -1,0 +1,145 @@
+== scripts/comment_budget.sh
+comment budget ok
+== node client/decode/decoder.test.mjs
+decoder frame buffer: ok
+== node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+== node client/view/controller.test.mjs
+controller: 79/79 passed
+== node client/view/window.test.mjs
+ok a pass over a series in groups puts each frame on the wire once
+ok a sawtooth across a group boundary fetches no group twice
+ok rocking over any adjacent pair fetches no frame twice
+ok a backward pass wants the group behind G − 1 steps ahead of its last frame
+ok a group in flight when the want moves is not asked again from its keyframe
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+== node client/view/view.test.mjs
+view: 14/14 passed
+== node client/view/view-worker.test.mjs
+view worker: 3/3 passed
+== node client/view/presets.test.mjs
+TAP version 13
+# Subtest: a link names its preset, else the default
+ok 1 - a link names its preset, else the default
+  ---
+  duration_ms: 0.794255
+  type: 'test'
+  ...
+# Subtest: two presets, or an unknown one, are refused
+ok 2 - two presets, or an unknown one, are refused
+  ---
+  duration_ms: 0.501818
+  type: 'test'
+  ...
+# Subtest: the device's choice is kept, under the link's
+ok 3 - the device's choice is kept, under the link's
+  ---
+  duration_ms: 0.165977
+  type: 'test'
+  ...
+# Subtest: the presets in order of data used
+ok 4 - the presets in order of data used
+  ---
+  duration_ms: 0.64358
+  type: 'test'
+  ...
+# Subtest: every preset cuts the one order
+ok 5 - every preset cuts the one order
+  ---
+  duration_ms: 30.405328
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.598266
+== bash client/scripts/check_worker_safe.sh
+OK: no client artifact reaches for window (4 bundles + the wasm)
+== node client/contract/run.mjs
+
+transport-ts
+
+transport-wasm
+
+transport-ws
+
+transport-race
+
+  not applicable, and not counted as passing:
+    transport-ws: every frame of a fill arrives in the order asked, per-frame mode — one ordered stream carries every frame
+    transport-ws: a pushed fill lands once, in order, per-frame mode — one ordered stream carries every frame
+    transport-ws: a frame slow on its own stream holds no other — one ordered stream carries every frame
+    transport-ws: an empty hash dials unpinned, a hash pins — a WebSocket cannot pin; the browser's trust store decides
+    transport-ws: an unreadable envelope stops its own stream — one ordered stream carries every frame
+
+contract: 252/252 checks passed across 3 implementations and the race; 5 not applicable
+== bash client/contract/run_browser.sh
+-- dispatch
+dispatch over ts: 755/755 checks passed through the downloader
+
+-- downloader
+contract over ts: 52/52 checks passed through the downloader
+
+-- downloader-wasm
+contract over wasm: 52/52 checks passed through the downloader
+
+-- dispatch-wasm
+dispatch over wasm: 85/85 checks passed through the downloader
+
+== bash client/viewer/run_check.sh
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 105 ms, first exact on screen 127 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 102 ms, readbacks 0:0 1:0 2:0 2:0, page heard 19 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 150 ms, first exact on screen 149 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 30 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 170 ms, readbacks 0:0 1:0 2:0 2:0, page heard 18 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 154 ms, first exact on screen 154 ms, readbacks 0:0 1:0 2:0 2:0, page heard 23 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 96 ms, first exact on screen 116 ms, readbacks 0:0 1:0 2:0 2:0, page heard 21 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 117 ms, readbacks 0:0 1:0 2:0 2:0, page heard 25 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 114 ms, first exact on screen 113 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), first tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 75 ms, first exact on screen 91 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 0 of 3 read
+series (htj2k), second tab, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 72 ms, first exact on screen 87 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 84 ms, first exact on screen 84 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened with 1 corrupted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 70 ms, first exact on screen 85 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 2 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+level check: level pictures first, then 24 exact wholes, and again from the cache; wider refused under it; a canvas that does not need them, the exact series by name
+finger check: ok
+ok: the list offers telemetry
+ok: opened from the list ticked: the viewer's box shows it sends
+ok: the list's telemetry, the tab hidden: visit 259f0374-2c03-4e23-976c-5a610f4cbcce kept
+ok: and kept as a user's
+ok: the viewer's Send, the tab hidden: visit e88c4de5-b7a0-4f35-9443-081776e0d3c4 kept
+ok: ?telemetry=1 hidden before the host answered whether it keeps reports: sent at the hide (1 sends before it)
+telemetry check: ok
+ok: the list offers no telemetry
+ok: the viewer neither asks nor shows a box
+ok: ?telemetry=1 by hand: the live panel shows
+ok: and no box claims it sends
+ok: and no line is kept for visit 2a48a806-9f29-4e35-a67c-a54d147ceec5
+telemetry check: ok
+series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; the data usage setting on the list, kept and run, ?preset= winning; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
