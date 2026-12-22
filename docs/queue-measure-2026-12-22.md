@@ -1447,7 +1447,7 @@ this file runs nothing on the lab host, and the page says so as a limit. William
 if the press improves beyond its interval on at least two of LOSS, DEEP18, LTE under window, no cell's J1 or first picture slower beyond its interval, the
 refill cost reported; B and R each only if it adds to P on the same terms; P′ against P in the read-ahead cells). §4 is why R and B are run: "P alone may
 gain little of the excess". The per-cell predictions are EXACT-PAUSES-PREDICT's, written by a session that runs nothing:
-`docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger` at `0a45b742e`; the page cites them at that commit and writes none of its own,
+`docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger` at `ecc286040` (*corrected (EXACT-PAUSES-PREDICT-FIX, 12-22)*: first written at `0a45b742e`, before the review's B1, B2); the page cites them at that commit and writes none of its own,
 and its §5 press under read-ahead is one of the two readings they cover. *Corrected (EXACT-PAUSES-PREDICT, 12-22)*: first written "The per-cell
 predictions are on the page, pushed before the first counted run (§5 asks them of a session that does not run the row: a worker that writes them
 itself says so as a limit)." §5's fixtures and limits are named in the result.
