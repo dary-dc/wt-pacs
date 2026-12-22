@@ -26,6 +26,8 @@ export type ConformantSession = {
   /** Only the sessions own a ring; the downloader's rig leaves it out. client/contract/ring.ts */
   releaseWireBuffer?(buffer: ArrayBuffer): void;
   stats(): { inFlight: number; mediaReads?: number };
+  /** WebTransport's TypeScript session alone. docs/CLIENTS.md §The seam */
+  stopFrames?(keep: (frameIndex: number) => boolean): number[];
   close(): void;
 };
 
@@ -77,6 +79,10 @@ export type SessionRig = Rig & {
   dialOptions(): { serverCertificateHashes?: unknown[] } | undefined;
   /** `FakeTransport.pushUnreadableFrame` on the latest dial. */
   pushUnreadableFrame(index: number): () => boolean;
+  /** `FakeTransport.pushFrameInFlight` on the latest dial. */
+  pushFrameInFlight(index: number, codestream: Uint8Array): () => boolean;
+  /** A clause the session's surface does not offer reports itself here. */
+  lacks?: (what: string) => void;
   /** Set where the carrier cannot pin a certificate, as a WebSocket cannot: the pinning clause reports itself here. */
   cannotPin?: (what: string) => void;
 };
@@ -653,6 +659,37 @@ async function anUnreadableEnvelopeStopsItsStreamAlone(rig: SessionRig, check: C
   s.close();
 }
 
+/** **A frame the want dropped stops its own stream**: the fill's other frames, an ask in flight and the session go on,
+ *  and the stopped frame fails nothing. docs/WIRE.md §A stop on a media stream ends that stream only */
+async function aFrameStoppedOnPurposeEndsItsStreamAlone(rig: SessionRig, check: Check) {
+  if (rig.oneStream) return rig.oneStream(`${rig.name}: a frame stopped on purpose ends its own stream`);
+  const s = await rig.open();
+  if (!s.stopFrames) {
+    rig.lacks?.(`${rig.name}: a frame stopped on purpose ends its own stream — no stopFrames (docs/CLIENTS.md §The seam)`);
+    return s.close();
+  }
+  const got: number[] = [];
+  const named: number[] = [];
+  s.fillFrames(3, 5, (f) => got.push(f.frameIndex), (i) => named.push(i));
+  const asked = s.requestFrame(9);
+  await settle();
+  const body = enc.encode("in-flight".repeat(20));
+  const [four, five, nine] = [4, 5, 9].map((i) => rig.pushFrameInFlight(i, body));
+  await settle();
+  const stopped = s.stopFrames((i) => i === 5);
+  await settle();
+  check(stopped.join() === "4", `${rig.name}: only the refused frame with no ask on it is stopped (${stopped})`);
+  check(four() && !five() && !nine(), `${rig.name}: its stream alone is cancelled (4 ${four()}, 5 ${five()}, 9 ${nine()})`);
+  await rig.fake().pushFrame(3, enc.encode("three"));
+  await settle();
+  check(got.join() === "3" && named.length === 0, `${rig.name}: the fill goes on and the stopped frame fails nothing (got ${got}, failed ${named})`);
+  check(!(await rig.fake().didClose()), `${rig.name}: the session stays open`);
+  asked.catch(() => {});
+  s.close();
+  await settle();
+  check(!named.includes(4), `${rig.name}: the session's end names what the fill still owed, not the stopped frame (${named})`);
+}
+
 /** **A refused series is named by its code and reason**, whichever carrier refused it and
  *  whether the dial or the first ask is what fails: a page tells "not found" from "busy" by them. */
 async function aRefusedSeriesIsNamedByItsCode(rig: SessionRig, check: Check) {
@@ -683,6 +720,7 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
     mediaReadsCountsTheMediaReads,
     aRefusedSeriesIsNamedByItsCode,
     anUnreadableEnvelopeStopsItsStreamAlone,
+    aFrameStoppedOnPurposeEndsItsStreamAlone,
   ]);
 }
 
