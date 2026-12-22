@@ -6,7 +6,7 @@ Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FI
 
 ## Plan
 
-Not written: the owner's design session writes it (worker-usage.md N2) from the open items below.
+Not written: the owner's design session writes it (worker-usage.md N2) from the items below.
 
 ## Goal
 
@@ -19,24 +19,25 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
-its last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view on every device (PR 466, 2026-12-02); the page view's last commit is
+`23367a270`, tag `view/page-last`.
 
 ## In flight
 
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`. 12-22: the census,
+[`surface-census.md`](../surface-census.md).
 
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
-* `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
+* `again()`'s failed re-dial on a decoder loss: named, not changed (PR 438 §Re-review 2).
 * `claude/device-round-3:lab/devices/release-page.js`'s `losslessTwice` waits for a second lossless press, a button
   gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty (element shelved, minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).

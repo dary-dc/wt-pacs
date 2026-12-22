@@ -24,7 +24,7 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `--initial-window-bytes` | tuning.rs:74 | none | `first_ask_cells.sh`, `lab/proposals/{p4,r4}.sh`, `lab/devices/arms.json`, `lab/host/arms_test.py` | lab; owner made it "proposed, opt-in" 2026-10-13 (`docs/defaults.md:39`) |
 | `--send-window-bytes` | tuning.rs:61 | none | `client/contract/run_wire.sh:34` (gate), `lab/asks-first/run.mjs:67`, `lab/scripts/lossy_link_levers.sh:22`, `telemetry_e2e_baseline.sh:26` | lab + test; "windows stay at quinn's defaults" (`docs/defaults.md:35`) |
 | `--initial-rtt-ms` | tuning.rs:78 | none | `lab/scripts/controller_cells.sh:126` only | lab; "not changed" (`docs/defaults.md:40`) |
-| `--congestion` `bbr` (default) / `cubic` / `cubic-restart` / `bbr-bound` | tuning.rs:12-25,70 | none (default `bbr`) | many lab scripts and rows | product default; the others lab (COMPLEXITY-SUMMARY item 6; S2) |
+| `--congestion` `bbr` (default) / `cubic` / `cubic-restart` / `bbr-bound` | tuning.rs:12-25,70 | none (default `bbr`) | many lab scripts and rows | product default; the others lab (the complexity summary item 6; S2) |
 | `--congestion cubic-classify` | tuning.rs:22-24 | — | `lab/cc-classify/run.sh` | lab (feature `lab-classify`) |
 | `--opening-ask [true\|false]` | server.rs:58 | none (default on) | bare flag only: `lab/scripts/first_ask_cells.sh:211,226,255-256,292-293`, `lab/page-open/run.mjs:197`; nothing passes `false` | none for `false` (S5) |
 | `--raw-quic` | server.rs:64 | none (`deploy/README.md:280`) | `lab/switch-client/*`, `lab/loopback-relay/run.sh`, `client/paint/window.mjs`, `client/native/src/transport.rs` | lab / paused native client (S4) |
@@ -33,7 +33,7 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `--stall-after-bytes` | lab_levers.rs:18 | — | `lab/session-survival/recycle_cells.sh` | lab |
 | `--segmentation-offload` | lab_levers.rs:22 | — | `lab/scripts/lossy_link_levers.sh:24`, `README.md:563` | lab |
 | `--send-window-follows-cwnd` | lab_levers.rs:26 | — | `lab/ranked-deep-cause/run.mjs`, `lab/host/arms_test.py` | lab (branch lab-out-of-product touches it) |
-| `--reply-repeated-initial` | lab_levers.rs:30 | — | none outside `server/` and docs | none (S6; COMPLEXITY-SUMMARY item 7) |
+| `--reply-repeated-initial` | lab_levers.rs:30 | — | none outside `server/` and docs | none (S6; the complexity summary item 7) |
 | `--advise-tile-names` | lab_levers.rs:33 | — | `lab/disk-access-bench/tile_advice_ab.py` | lab (already covered: lab-out-of-product) |
 | `--fill-resumes-after-asks` | lab_levers.rs:36 | — | none outside `server/` and docs | none (S6) |
 
@@ -48,20 +48,20 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `from_dicom.py BUILD INPUT OUT --jobs` | `ingest/from-dicom/from_dicom.py:35-40` | `README.md:161`, `scripts/stacks_end_to_end.sh:23` | product |
 | `from_dicom.py --codec --preset` | from_dicom.py:38-39 | tests, lab | already covered (av1-lossless-to-lab removes both) |
 | `stack_fixture.py` (subcommands, `--size --channels --modality --cine-rate`) | `ingest/from-dicom/stack_fixture.py:79-89` | not checked who calls each option | not checked |
-| `from-parser SERIES OUTPUT --jobs --optimal-quality --group` | `ingest/from-parser/src/main.rs:20-34` | `ingest/from-parser/same.py:75` (harness), `lab/noise-ingest/run.py:24`; no deploy | test/lab — COMPLEXITY-SUMMARY item 1 |
+| `from-parser SERIES OUTPUT --jobs --optimal-quality --group` | `ingest/from-parser/src/main.rs:20-34` | `ingest/from-parser/same.py:75` (harness), `lab/noise-ingest/run.py:24`; no deploy | test/lab — the complexity summary item 1 |
 | `pacs-receiver ROOT INCOMING` (positional, no clap) | `ingest/receiver/src/main.rs:7-11` | no deploy, script or systemd unit runs it; tests use the library | product binary with no deployed caller (none in `deploy/`) |
 | `carrier --root --tcp --cert --key --allow` | `carrier/src/main.rs:16-26` | `carrier/README.md:27-28` only; no deploy unit | product binary, no deployed caller |
 | `carrier --max-size --stall-secs` | carrier/src/main.rs:27-30 | `carrier/README.md:29-30` (documented); tests build `Limits` directly (`carrier/tests/common/mod.rs:74-75`) | product (operator knob, default everywhere) |
 | `sender --profile EXAM SERIES…` | `carrier/sender/src/main.rs:28-36` | `carrier/sender/tests/*` | product; profile keys `transport`/`metadata` already covered (unused-code-out) |
-| `pacs-verify PATHS --json` | `tools/pacs-verify/src/main.rs:16-20` | none outside its crate | product tool, no caller (COMPLEXITY-SUMMARY item 12: waits for a deployed study DB) |
-| `check-fastpath TARGET` | `tools/check-fastpath/src/main.rs:11` | `lab/container-bench/Containerfile.dockerread:24` only | lab — COMPLEXITY-SUMMARY item 12; see §6 for the README's claim |
+| `pacs-verify PATHS --json` | `tools/pacs-verify/src/main.rs:16-20` | none outside its crate | product tool, no caller (the complexity summary item 12: waits for a deployed study DB) |
+| `check-fastpath TARGET` | `tools/check-fastpath/src/main.rs:11` | `lab/container-bench/Containerfile.dockerread:24` only | lab — the complexity summary item 12; see §6 for the README's claim |
 
 ## 2. Environment variables read by product code
 
 | variable | read at | set by | verdict |
 | --- | --- | --- | --- |
 | `RUST_LOG` | `server/src/main.rs:15`, `carrier/src/main.rs:36` (`EnvFilter::from_default_env`) | operator; `lab/scripts/workstation_run.sh:215` | product |
-| `WTPACS_READ_PATH` (`auto`/`pool`) | `server/src/transport/server.rs:185` → `media/read_path.rs:40-46` | `lab/scripts/workstation_run.sh:215` only; **no compose `environment:` passes it** (`deploy/compose.yml:14-20`) | product (documented kill switch, `docs/adr/disk-access.md:51,1299`); in a container it needs a compose edit. S1; COMPLEXITY-SUMMARY item 2 |
+| `WTPACS_READ_PATH` (`auto`/`pool`) | `server/src/transport/server.rs:185` → `media/read_path.rs:40-46` | `lab/scripts/workstation_run.sh:215` only; **no compose `environment:` passes it** (`deploy/compose.yml:14-20`) | product (documented kill switch, `docs/adr/disk-access.md:51,1299`); in a container it needs a compose edit. S1; the complexity summary item 2 |
 | `WTPACS_TELEMETRY`, `_PATH`, `_SUMMARY_MS` | `server/telemetry/src/tap.rs:212,215`, `sink.rs:123` | `lab/scripts/telemetry_e2e_baseline.sh`, `telemetry_kill_test.sh`, `verify_e2e.py` | lab (feature `telemetry`) |
 | `WTPACS_PATH_TELEMETRY`, `_MS`, `_PATH` | `server/telemetry/src/path.rs:64,77,142` | `lab/host/compose.stats.yml`, `lab/scripts/deep_queue_cells.sh`, `lab/session-survival/*` | lab |
 | `WTPACS_CC_TRACE`, `WTPACS_LOSS_TRACE` | `server/telemetry/src/cc_trace.rs:231` | `lab/av1/delivery/*/run.mjs`, `lab/loss-class/run.py`, `lab/phone/losses.py` | lab |
@@ -80,7 +80,7 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 
 | crate / feature | gated code | enabled by | verdict |
 | --- | --- | --- | --- |
-| server `uring` (default) | `media/read_path.rs` 29 cfg, `media/mod.rs:6`, `frame_store.rs` 1 | every default build; off: `scripts/gate.sh:367` (`--no-default-features` check) | product — COMPLEXITY-SUMMARY item 2 (S1) |
+| server `uring` (default) | `media/read_path.rs` 29 cfg, `media/mod.rs:6`, `frame_store.rs` 1 | every default build; off: `scripts/gate.sh:367` (`--no-default-features` check) | product — the complexity summary item 2 (S1) |
 | server `telemetry` | 27 cfg: `server.rs` 15, `pipeline.rs` 7, `banner.rs` 2, `lib.rs:2`, `main.rs:28`, `tuning.rs:125` | `.github/workflows/image.yml:57` (dev image), `scripts/gate.sh:349`, lab scripts (`deep_queue_cells.sh:35`, `session-survival/*`, `short-transfer-gap/build.sh:12`, `lab/av1/delivery/*/run.mjs`) | lab (S8) |
 | server `lab-levers` | 21 cfg: `server.rs` 15, `transport/mod.rs` 2, `lib.rs:6`, `main.rs` 3; `lab_levers.rs` (112 lines) | image.yml:57, `gate.sh:394,396`, `README.md:557`, lab scripts | lab, by design |
 | server `lab-classify` | `tuning.rs` 4, `main.rs` 2; dep `lab/cc-classify` (a workspace member) | image.yml:57, `gate.sh:393`, `lab/cc-classify/run.sh:25` | lab (item 6) |
@@ -136,7 +136,7 @@ sampled only (the last three: their `pub` serves their own binary and integratio
 | # | the two | evidence | verdict |
 | --- | --- | --- | --- |
 | M1 | `TransportTuning.{segmentation_offload, reply_repeated_initial}` `#[arg(skip)]` fields and `LabLevers`' same-named flags | `tuning.rs:81-86` "set by `--…`, a flag of the `lab-levers` build"; `lab_levers.rs:22,30` | already proposed: `docs/paths-inventory.md` S6 ("their product-build fields merge into one") |
-| M2 | feature `uring` off and `WTPACS_READ_PATH=pool` | both put every tile on the pool (`read_path.rs:342-343`; `docs/merge-readiness.md:843` U10) | two off switches for one path; COMPLEXITY-SUMMARY item 2 decides both |
+| M2 | feature `uring` off and `WTPACS_READ_PATH=pool` | both put every tile on the pool (`read_path.rs:342-343`; `docs/merge-readiness.md:843` U10) | two off switches for one path; the complexity summary item 2 decides both |
 | M3 | `--cert`/`--key` (carrier, `carrier/src/main.rs:20-22`) and `--cert-pem`/`--key-pem` (series-server `server.rs:45-48`, series-probe `:24`) | the same concept, a PEM certificate and key, under two flag names in one product | rename carrier's to `--cert-pem`/`--key-pem` (no deployed caller: only `carrier/README.md:27-28`) |
 | M4 | `--opening-ask` bare form and its default | `server.rs:58` `num_args 0..=1, default_missing_value "true"` exists so the lab's bare flag still parses (`main.rs:94-99`) | S5 (remove the flag) |
 | — | `--force-pool-reads` and `WTPACS_READ_PATH=pool` | look alike, are not: a forced miss vs which reader takes a miss (S1, `lab_levers.rs:11`) | not a merge |
@@ -150,7 +150,7 @@ sampled only (the last three: their `pub` serves their own binary and integratio
    (inferred; nginx's `/id/` goes to `WS_UPSTREAM: server:4433` only, `compose.yml:70`). Fix: `command: ["--websocket"]`
    on `exact`, or drop `:57` and say so.
 2. **`deploy/README.md:801` says `check-fastpath` is "shipped in the server image"**; `deploy/Containerfile:45,52-53`
-   builds and copies only `series-server` and `series-probe`. Either the line or the image is wrong (COMPLEXITY-SUMMARY
+   builds and copies only `series-server` and `series-probe`. Either the line or the image is wrong (the complexity summary
    item 12 already proposes dropping `check-fastpath`; the README line goes with it).
 
 ## 7. CANDIDATES
@@ -178,6 +178,6 @@ Owner-decided, so **not** candidates: `--keep-alive-interval-ms` (ADR proposed, 
 * av1-lossless-to-lab: `from_dicom.py --codec`, `--preset` (`from_dicom.py:38-39`).
 * `docs/paths-inventory.md`: S5 `--opening-ask` (remove), S6 `--hold-sessions`, `--reply-repeated-initial`,
   `--fill-resumes-after-asks` (remove), S7 `lab-frame-cache` (keep), S9 `cert-compression` (keep), S4 `--raw-quic`.
-* COMPLEXITY-SUMMARY item 1 (from-parser and its flags, `INGEST_BUILD`/`INGEST_AOMENC`), item 2 (`uring`,
+* the complexity summary item 1 (from-parser and its flags, `INGEST_BUILD`/`INGEST_AOMENC`), item 2 (`uring`,
   `WTPACS_READ_PATH`), item 6 (`--congestion` variants, `lab-classify`), item 7 (`--reply-repeated-initial`'s patch),
   item 12 (`check-fastpath`, `nowait_supported_at`, `pacs-verify`).

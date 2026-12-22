@@ -84,7 +84,7 @@ Defined `common/frame-envelope/src/lib.rs:1-42`; written `server/src/transport/l
 | `/client/…` | `:77` | `SERVED` `:19` | page | product |
 | `/series/metadata`, `/wt/dev-transport.json` | `:80-87` | `:69-72` | `client/viewer/head.js:9,15,30` | product |
 | `/series/<id>/metadata`, `/wt/<id>/dev-transport.json` | `:89-104` | `:36,67-68,180` | `head.js:10`, `pair.js:17,50`, `viewer.js:363` | product |
-| `/series/<id>-level/…` (`--level-metadata/-transport`) | none | `:184` | `pair.js:49` (delivery `level`) | product switch, deploy serves none (owner's switch: COMPLEXITY-SUMMARY "Level delivery") |
+| `/series/<id>-level/…` (`--level-metadata/-transport`) | none | `:184` | `pair.js:49` (delivery `level`) | product switch, deploy serves none (owner's switch: the complexity summary "Level delivery") |
 | `/series/index.json` | `:106-108` | `:65-66` | `client/viewer/list.js:106` | product |
 | `/visit-report` GET 204 / POST | `visit-report.conf:2-20` | `:78-101` | `client/viewer/telemetry.js:4-8` | product |
 | `/id/…` WebSocket tunnel | `websocket.conf:2-15` | — | `ws-session.ts:27-29` via `ws_url` | product |
@@ -128,7 +128,7 @@ by `downloader.js:824`, `viewer.js:346,366`; `client` by `head.js:39`, `list.js:
 | C3 | `?ask=frame:N` (test) | `server.rs:458-462` (5) and its doc line `:57,454`; tests `server.rs:1315,1322-1323` and the two `?ask=frame:3` loops `:1777,1828` move to `fill:3-3`. ~5 product, ~4 test | 1 URL form | nothing: no client builds it | "The opening ask is a fill only: drop `ask=frame:N`" |
 | C4 | `--opening-ask` flag (none) | `server.rs:57-59,172,194`, `.then(...)` at `:358` and `websocket.rs:171`; test fixtures `server.rs:602,623,804`; lab args `lab/page-open/run.mjs:196-197`, `first_ask_cells.sh:211,226,255,256`. ~8 product | 1 flag | nothing: `false` only strands the shipped client's opening fill (`ARCHITECTURE.md:1497-1499`) | "Always honour `?ask=`; drop `--opening-ask`" |
 | C5 | `stream_frames` with omitted ends (lab) | `lib.rs:17-21` (`Option` + serde attrs -> `u32`); `planner.rs:13,155-158`; `server.rs:530`; opening ask `server.rs:465`; ~12 `from: None/to: None` in server tests; 3 lab harnesses ask `0..=frames-1` (they would need the count: banner `frames=`). ~8 product | the `{}` form | nothing: every product client sends both ends | "Make `from`/`to` required on `stream_frames`" |
-| C6 | raw QUIC `wt-pacs/1`, `--raw-quic` (lab: the paused native client) | `server.rs:63-65,77-78,288-290,332-338,391-409`; `link.rs:35-44,158,167,176` (enums collapse to wtransport types). ~40 product; tests `server.rs:964-1035`, and the migration tests `paths_across_a_move` `:1105-` and `:1978-` dial raw QUIC and would need a WebTransport client (~120, *not counted exactly*) | 1 ALPN, 1 protocol path | nothing for a page (`deploy/README.md:280`); the native client and `lab/switch-client`, `lab/loopback-relay`, `client/paint/window.mjs` lose their server path unless it moves behind `lab-levers`. Owner's call: the native client is paused, not dropped | "Move `--raw-quic` behind `lab-levers` (or remove with the native client)"; related to COMPLEXITY-SUMMARY item 5 (native steps in the gate), the wire path itself is new |
+| C6 | raw QUIC `wt-pacs/1`, `--raw-quic` (lab: the paused native client) | `server.rs:63-65,77-78,288-290,332-338,391-409`; `link.rs:35-44,158,167,176` (enums collapse to wtransport types). ~40 product; tests `server.rs:964-1035`, and the migration tests `paths_across_a_move` `:1105-` and `:1978-` dial raw QUIC and would need a WebTransport client (~120, *not counted exactly*) | 1 ALPN, 1 protocol path | nothing for a page (`deploy/README.md:280`); the native client and `lab/switch-client`, `lab/loopback-relay`, `client/paint/window.mjs` lose their server path unless it moves behind `lab-levers`. Owner's call: the native client is paused, not dropped | "Move `--raw-quic` behind `lab-levers` (or remove with the native client)"; related to the complexity summary item 5 (native steps in the gate), the wire path itself is new |
 | C7 | dev-server `/harness` alias (lab) | `server/dev-server.py:73-75` (3); `README.md:107,117,121` links -> `/lab/harness/` | 1 route | nothing: `/lab/harness/…` is already served | "Drop the `/harness` alias; link `/lab/harness/`" |
 | C8 | TS `decodeFodMsg` (test) | `wire.ts:20-25` (6) -> into `client/contract/fake-transport.ts` | — | nothing | "Move `decodeFodMsg` into the contract fake" |
 | C9 | `stats().inFlight` (test) | `frame-session.ts:285`; WASM `session.rs:681`; clause `reportsStats` `clauses.ts:300-314` | 1 seam field | nothing: the downloader never reads it | "Drop `inFlight` from the session's stats and its clause" |
@@ -141,11 +141,11 @@ fields, ask-over-fill ranking, `wt-pacs-probe`, codes 1-5, `STOPPING`, origin/ad
 
 * `?digest=` and refusal code 3's only trigger — origin/claude/unused-code-out ("server `?digest=` refused").
 * Planner `served` set / `fill_resumes` (`planner.rs:44,57,70-73`), link `stall_left` and `cwnd_ahead` (`link.rs:22-25`),
-  tile-name advice (`server.rs:175`) — origin/claude/lab-out-of-product; also COMPLEXITY-SUMMARY item 3.
-* The QUIC-or-WebSocket race `client/transport/ts/race-session.ts:1-40` — COMPLEXITY-SUMMARY item 8.
-* Tile slots / `Next::Tiles` named upcoming frames — COMPLEXITY-SUMMARY item 9.
-* `cubic-restart` (`restart.rs`), `bbr-bound` (`loss_bound.rs`) — COMPLEXITY-SUMMARY item 6.
-* `readMin` (BYOB) — COMPLEXITY-SUMMARY "smaller open questions".
-* Two sessions for lossy + exact — the ONE-DOWNLOADER question, not proposed.
+  tile-name advice (`server.rs:175`) — origin/claude/lab-out-of-product; also the complexity summary item 3.
+* The QUIC-or-WebSocket race `client/transport/ts/race-session.ts:1-40` — the complexity summary item 8.
+* Tile slots / `Next::Tiles` named upcoming frames — the complexity summary item 9.
+* `cubic-restart` (`restart.rs`), `bbr-bound` (`loss_bound.rs`) — the complexity summary item 6.
+* `readMin` (BYOB) — the complexity summary "smaller open questions".
+* Two sessions for lossy + exact — the *one downloader* question, not proposed.
 
 Count: **9 candidates** (C1-C9), of which C2 waits on R3 and C6 is the owner's call on the native client.
