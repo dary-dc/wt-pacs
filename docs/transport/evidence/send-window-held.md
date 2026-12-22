@@ -176,7 +176,7 @@ per frame and has no ceiling — and a follow-up row finds the cause before anyo
 value statement: memory is what caps how many readers one server holds, and a fix that costs a reader a second on a
 far jump is not one to ship.
 
-## The cause of W's three failures · pre-registered 2026-12-22 18:25 UTC, before any of its rows
+## The cause of W's three failures · pre-registered 2026-12-22 18:11 UTC (`89f3f8ca7`), before any of its rows
 
 *By the session that runs it. Labels as above.* §Results left two failures unattributed — the far ask on **20M exact**
 (+58 %) and the fill on **5M-loss view** (+13 %) — and named the third's likely cause: on **100M-deep view** W's
@@ -226,3 +226,79 @@ Fixtures §2's. Misses reported.
 Refuted: (1) on 20M exact if W's queue + admit is within D's rounds' range; (2) if W's queue + admit exceeds D's
 slowest round by more than half the far-ask gap. On 100M-deep, (1) is refuted if a visit's memory reaches D's with W's
 peak cwnd under 9 MB.
+
+*Corrected 2026-12-22, with the results below: this heading said 18:25 UTC; the section was pushed at 18:11 UTC, its first
+row written at 18:12.*
+
+## The cause · results · 2026-12-22 (measured unless labelled)
+
+**Rows** (`lab/transport-waste/rows/`): `cause-20M.jsonl`, `cause-100M-deep.jsonl`, `cause-5M-loss.jsonl` (rig at
+`89f3f8ca7`), 6 visits each; every number below is in `cause-summary.txt`, from `cause_summary.py` at `b81cd4b3a`. The
+path samples' byte counters were added to the rows after the run from the same runs' path files, matched by their first
+sample's time. **Misses:** none. On **100M-deep** two W visits made one ask during the fill, not two: the fill was done
+before the second was due; their far ask is that one. **Alignment:** one D visit's wire segment came out −72 ms, so a
+segment carries up to about 0.1 s of error from putting server rows on the wall clock (*measured* by that row).
+
+**All three failures reproduced at 3 rounds**, medians with the range of rounds:
+
+| cell | D | W |
+| --- | --- | --- |
+| 20M exact, far ask | 1.68 s (1.44–2.66) | 2.88 s (2.75–2.89) |
+| 5M-loss view, fill | 25.3 s (25.27–25.29) | 28.3 s (28.3–29.7) |
+| 100M-deep view, memory | 11.7 MB (11.5–11.8) | 12.3 MB (7.5–12.3) |
+
+**100M-deep view, memory: cause (1), the window's missing ceiling.** In the two W visits whose memory reached D's (12.3
+MB) cwnd peaked at 12.1 MB during the fill; in the one that saved (7.5 MB) it peaked at 7.8 MB. D's peaks were 1.1–4.0 MB.
+(1)'s prediction (above 9 MB where W's memory is D's) **hit**. In those two visits the far ask also waited 821 ms against
+D's 301–501, with 21 fill frames (about 9 MB) reaching the reader during it while the server handed quinn one: bytes
+already in flight in the deep queue, ahead of the ask. *Theory:* a 10 MB ceiling caps the memory at D's by construction,
+but still lets about 9 MB sit in flight ahead of an ask.
+
+**20M exact, the far ask: (1) refuted by its test, (2) not refuted.** The far ask in three segments (ms, medians, range):
+
+| arm | queue | admit | wire | MB delivered during the wait | fill frames that reached the reader during it |
+| --- | --- | --- | --- | --- | --- |
+| D | 426 (183–1 389) | 758 (714–765) | 511 (494–542) | 3.6–5.7 | 0–2 |
+| W | 634 (479–744) | 1 148 (1 126–1 153) | 996 (991–1 252) | 6.9–7.2 | 1–2 |
+
+W's queue + admit, 1.63–1.90 s, lies within D's 0.90–2.15 s: by the rule written before the rows, (1) is refuted. W is
+held in a different place — its admit alone is above D's range, its queue below — but not for longer in sum. The cwnd
+at W's far ask was 0.33–0.35 MB and had been no higher in the 3 s before (0.34–0.35), so no window shrank under the ask:
+the per-frame re-set cannot have held it (*derived*). W's extra time is in wire (+485 ms at the median) and in admit
+(+390 ms), and during the wait W delivered 1.5–3 MB more than the ask itself: fill bytes shared the link with it. The
+link delivered 2.5 MB/s in both arms (*derived* from the path samples). Why fill bytes go out beside an ask ranked above
+them is not attributed here.
+
+**5M-loss view, the fill: neither option — the frames written twice.** (1)'s prediction (W's send rate lower at a like
+cwnd) is **refuted**: W sent 445–891 packets a second against D's 433–434, at a higher cwnd (0.10–0.21 MB against
+0.09). The gap is in bytes. W put 25.99–27.00 MB on the wire that were not declared lost, D 24.20–24.22: +1.78 MB at the
+median, which at the 4.4 Mbit/s the fill ran at is 3.2 s (*derived*), the whole gap. The series' fill is 23.2 MB at
+most. The server wrote 22 frames twice in each D visit (10.2 MB) and 5–7 in W's (2.3–3.3 MB): D wrote more twice and sent
+less. *Theory, not measured:* a frame written again waits in D's 10 MB queue long enough for the reader's stop to cancel
+it, and goes out at once in W's window of cwnd + 0.97 MB. On **20M exact** the same count runs the other way: D wrote 9
+frames twice (19.4 MB) and W 6 (12.9 MB), D put 129.3–129.7 MB not lost on the wire and W 123.0–123.1, and W's fill was the
+faster by 2.6 s, the time 6.6 MB takes at 2.5 MB/s (*derived*). On both lossy forms the fill's gap between the arms is the
+bytes of frames written twice. That waste is already queued for a fix (the server writing a frame asked again twice,
+in the work ledger), so none is added here; these rows are its evidence on two more forms.
+
+**Verdict** (§The cause's table, on these forms and fixtures): a bounded, finer-grained window that follows cwnd is
+**not worth a rerun now.** Its ceiling would remove only the 100M-deep memory failure. The 20M far ask is not the window's
+re-set (refuted) and stays unattributed past "fill bytes share the link with the ask"; the 5M-loss fill is the frames
+written twice, which no window removes. **The memory stays at quinn's default 10 MB**, for the reason that the window
+that follows cwnd, as built or as a bounded variant, costs a far ask on a lossy link, by causes no window change was
+shown to fix. What would reopen it: the frames written twice removed, then the 20M far ask measured again.
+
+**Fixtures and limits.** §2's, and: the lab build with `telemetry` added in both arms; 3 rounds a cell, not 6; one
+series a form; the segments carry up to 0.1 s of alignment error; packets and bytes sent are quinn's counters, not the
+relay's; "the reader's stop cancels a frame written twice" is theory from the byte counts, not traced. No time here is a
+phone's.
+
+**In plain words, for the owner.** The earlier test found that a lighter memory setting failed in three places. This
+looked at why, with timings for every frame. One failure (no memory saved behind a deep 100 Mbit/s buffer) is the setting
+having no ceiling: easy to fix, but fixing it alone does not help. The other two are not the setting's construction.
+The slower download on a very slow lossy link is the server sending some frames twice: with the normal setting those
+second copies happen to be cancelled before they leave, with the lighter one they go out and use the link. That
+duplicate sending is already queued to be fixed elsewhere, and on another link it costs the normal setting 2.6 s of a
+36 s download. The longer wait for a far jump on a lossy 20 Mbit/s link is real (about 2.9 s instead of 1.7 s), and its
+cause is narrowed — the frame waits while other frames share the link — but not pinned down. So the memory setting
+stays as it is; it is worth trying again only after the duplicate sending is fixed.
