@@ -237,6 +237,8 @@ Closes 2026-12-29 23:59 UTC.
 | DECODER-REPIN-REVIEW | 12-22 16:00 | DECODER-REPIN done | blind, §Reviews; not merged | 12-27 12:00 |
 | LIST-CONNECT-WORKER | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/list-connect-worker` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
+| EXACT-CONNECT-WORKER | 12-22 20:00 | LIST-CONNECT-WORKER-REVIEW done | `claude/exact-connect-worker` from `claude/list-connect-worker`; a test that fails first; draft PR | 12-27 12:00 |
+| EXACT-CONNECT-WORKER-REVIEW | 12-22 20:00 | EXACT-CONNECT-WORKER done | blind, §Reviews; not merged | 12-28 12:00 |
 | FINDINGS-WITHOUT-ACTION-FIX (appended by FINDINGS-WITHOUT-ACTION-REVIEW, 12-22 15:41: B1, B2; M1, M2; m1 to m4) | 12-22 15:40 | — | the four briefs and `docs/queue/FINDINGS-WITHOUT-ACTION/page.md` corrected in place; three doc lines on `claude/findings-docs-fix` from `claude/release-v0`, draft PR | 12-23 20:00 |
 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW | 12-22 15:40 | FINDINGS-WITHOUT-ACTION-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
 | MENDED-FRAME-TEST (appended by FINDINGS-WITHOUT-ACTION-FIX, 12-22 16:36) | 12-22 16:30 | — | `claude/mended-frame-test` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
@@ -1410,6 +1412,21 @@ pin stays and the cells go to the owner.
 ### LIST-CONNECT-WORKER
 
 *Plan.* Page row 6. A failed connect on a page opened from the series list ends that view's downloaders, as a failed dial already does (IDLE-WORKER-FIX). Test first: a connect that rejects leaves no downloader worker.
+
+### EXACT-CONNECT-WORKER
+
+*Plan.* Appended by LIST-CONNECT-WORKER-REVIEW (`docs/queue/LIST-CONNECT-WORKER-REVIEW/findings.md` m1, n1). Decided: a failed
+`View.connectExact` stops its downloader, as a failed `connect` does. Simplest first: the `terminate()` moves from `connect`'s
+`catch` into `#join`'s rejection, one place for both; ruled out only if a joined downloader must outlive a failed join (then say
+which). Test first: a lossless connect that rejects leaves only the view's own downloader (by `lab/page-open/stale-port.mjs`'s
+counting, or a unit test with a stub worker), failing before the fix; and a join that succeeds keeps its downloader (n1). Mutants:
+the move undone; `.finally` for `.catch`. Checked: `stale-port.mjs`'s three cases still ok, the client unit tests, the comment budget.
+What it gives a reader: nil on screen; no idle worker left on a page whose lossless series failed to connect.
+
+### EXACT-CONNECT-WORKER-REVIEW
+
+Blind, §Reviews: the test fails before and passes after, both mutants killed, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### FINDINGS-WITHOUT-ACTION-FIX
 
