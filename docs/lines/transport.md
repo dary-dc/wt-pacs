@@ -56,7 +56,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on real links. Needs a phone on a real link.
 * **T2** initial window 12 000 or 38 400 B; `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
-  streams, interleaved; a wire change is the owner's. The relay.
+  streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
 * **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
   -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
@@ -122,6 +122,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #622 | the WebSocket fallback: options and a recommendation (`claude/websocket-fallback`) | reviewed, no blocker; merged into `claude/websocket-fallback-build` |
 | #650 | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft; fixed 12-22, fix review next |
 | #629 | a goodbye ends the session at the next frame (`claude/goodbye-ends-fill`; `claude/work-ledger:docs/queue/GOODBYE-ENDS-FILL/page.md`) | draft, review next |
+| #631 | what the transport spends above a session's floor: CPU a MB 4–5× a WebSocket's, needed; memory held a session up to the 10 MB send window and more, on loopback and the relay alike, its fix queued for both links (`claude/waste-transport`, 2026-12-22; corrected in place 2026-12-22 after its blind review: the memory not the slow link's, the relay's loss named, a source quoted verbatim) | draft; the correction reviewed blind 2026-12-22: ready to merge at `3574a5314`; a unit (KiB quoted as MB), the loopback ratio, the plain words and one rounding corrected in place 2026-12-22 at `055d20e08`, reviewed blind 2026-12-22: ready to merge at `65855e8c4`; two roundings (17.0 for 16.9, 16.0 for 15.9) corrected in place 2026-12-22 at `2a81b3626`, reviewed blind 2026-12-22: right, but this file was over the gate's 12 288 bytes; trimmed 2026-12-22 at `dab7b1743`, reviewed blind 2026-12-22: ready to merge |
 
 ## Owed runs
 
