@@ -8,6 +8,7 @@ import sys
 from collections import defaultdict
 
 BUDGET = 256 * 2**20
+FRAMES = {"dbts_a1": 56, "dbts_b1": 50}  # docs/FIXTURES.md §AV1 data
 
 
 def kind(t):
@@ -32,7 +33,7 @@ def summarise(r):
     decoders = by["decoder"]
     size = next(k for k in view["gl"] if k.startswith("texSubImage2D") and not k.startswith("texSubImage2D 256x"))
     w, h = map(int, size.split()[1].split("x"))
-    frames = max(page["shown"]) + 1
+    frames = FRAMES[r["series"].split("-")[0].split(".")[0]]
     sample = w * h * (2 if r["series"].startswith("dbts") else 1)
     budget = min(frames, BUDGET // sample)
     shown = page["shown"]
