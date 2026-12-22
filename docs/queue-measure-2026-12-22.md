@@ -29,6 +29,7 @@ Closes 2026-12-29 23:59 UTC.
 | SWITCH-DRIVER-FROM-READY | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/switch-driver-from-ready`; draft PR | 12-24 20:00 |
 | SWITCH-DRIVER-FROM-READY-REVIEW | 12-22 00:00 | SWITCH-DRIVER-FROM-READY done | blind, §Reviews; not merged | 12-25 20:00 |
 | SWITCH-ARMS-ADVOCATES | 12-22 00:00 | — | `docs/queue/SWITCH-ARMS-ADVOCATES/page.md`; a branch only if a fix is needed | 12-24 12:00 |
+| SWITCH-ARMS-FIXES-REVIEW | 12-22 00:40 | SWITCH-ARMS-ADVOCATES done | blind, §Reviews; ready to merge into `claude/lab-tools` or its fix rows | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/native-switch-harness`; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW | 12-22 00:00 | NATIVE-SWITCH-PHONE-HARNESS done | blind, §Reviews; not merged | 12-26 12:00 |
 | EMULATOR-PILOT | 12-22 00:00 | — | `claude/emulator-pilot`; page, workflow, rows; draft PR | 12-24 12:00 |
@@ -83,7 +84,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 
 | cell | ready when |
 | --- | --- |
-| the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-REVIEW and SWITCH-ARMS-ADVOCATES done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's |
+| the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-REVIEW, SWITCH-ARMS-ADVOCATES and SWITCH-ARMS-FIXES-REVIEW done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's and PR 602's |
 | native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW done |
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
@@ -122,6 +123,16 @@ readings, one per option, each arguing only for its option from the code at PR 5
 it lose for a reason that is not its idea, the smallest fix. This session wrote none of them. A fix is a page query or a change to that
 option alone, on `claude/switch-arms-fixes` from `claude/lab-tools` when that exists, with its test; no fix needed is a valid
 result, argued. A code fix appends its own review row.
+
+### SWITCH-ARMS-FIXES-REVIEW
+
+*Plan.* Appended by SWITCH-ARMS-ADVOCATES (2026-12-22): draft PR 602, `claude/switch-arms-fixes` `ecd39bce5` (and its line-doc commit)
+into `claude/lab-tools`; the argument is `docs/queue/SWITCH-ARMS-ADVOCATES/page.md`. Decided: each fix changes one option alone
+(`change=` acts only when `navigator.connection.type` moves to a type other than `none`, every event where the type is unknown;
+`follow=failure`'s read not awaited). Check, blind (§Reviews): the page's three faults read against the code at `41066cd87`; the four
+mutants redone; `O` and `follow=always` unchanged; nothing outside `client/transport/downloader.js`, its test and the line doc; the
+simpler form looked for; the gate's first step run if the container can build the WASM client, else said. Ends "ready to merge:
+`claude/switch-arms-fixes`, commit" (the merge into `claude/lab-tools` is the phone sitting's build) or the fix rows.
 
 ### NATIVE-SWITCH-PHONE-HARNESS
 
