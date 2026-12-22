@@ -125,16 +125,16 @@ Closes 2026-12-29 23:59 UTC.
 | EMULATOR-DATA-OFF-REVIEW | 12-22 13:00 | EMULATOR-DATA-OFF done | blind, §Reviews; not merged | 12-25 12:00 |
 | WEBSOCKET-FALLBACK-DESIGN | 12-22 13:00 | — | `claude/websocket-fallback`: a design page, nothing built; draft PR | 12-24 12:00 |
 | WEBSOCKET-FALLBACK-DESIGN-REVIEW | 12-22 13:00 | WEBSOCKET-FALLBACK-DESIGN done | blind, an advocate for each option; not merged | 12-25 12:00 |
-| SENT-BYTES (from here: added 12-22 14:40) | 12-22 14:30 | — | `claude/sent-bytes`; page, the metric in the telemetry build and the rig, rows; draft PR | 12-25 12:00 |
-| SENT-BYTES-REVIEW | 12-22 14:30 | SENT-BYTES done | blind, §Reviews; not merged | 12-26 12:00 |
-| FAST-LINK-DESIGN | 12-22 14:30 | — | `claude/fast-link-design`: a design page and its tools, nothing on a host; draft PR | 12-24 20:00 |
-| FAST-LINK-DESIGN-REVIEW | 12-22 14:30 | FAST-LINK-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
-| HTTP3-SWITCH-EMULATED | 12-22 14:30 | EMULATOR-DATA-OFF done | `claude/http3-switch-emulated` over `claude/emulator-data-off`; rows; draft PR | 12-25 12:00 |
-| HTTP3-SWITCH-EMULATED-REVIEW | 12-22 14:30 | HTTP3-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
-| NATIVE-HARNESS-CLOSE-FIX | 12-22 14:30 | — | on `claude/native-switch-harness` (PR 615), a test that fails first | 12-23 20:00 |
-| NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:30 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
-| STAND-IN-AUDIT | 12-22 14:30 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
-| STAND-IN-AUDIT-REVIEW | 12-22 14:30 | STAND-IN-AUDIT done | blind, §Reviews | 12-25 12:00 |
+| SENT-BYTES (from here: added 12-22 14:26) | 12-22 14:20 | — | `claude/sent-bytes`; page, the metric in the telemetry build and the rig, rows; draft PR | 12-25 12:00 |
+| SENT-BYTES-REVIEW | 12-22 14:20 | SENT-BYTES done | blind, §Reviews; not merged | 12-26 12:00 |
+| FAST-LINK-DESIGN | 12-22 14:20 | — | `claude/fast-link-design`: a design page and its tools, nothing on a host; draft PR | 12-24 20:00 |
+| FAST-LINK-DESIGN-REVIEW | 12-22 14:20 | FAST-LINK-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
+| HTTP3-SWITCH-EMULATED | 12-22 14:20 | EMULATOR-DATA-OFF done | `claude/http3-switch-emulated` over `claude/emulator-data-off`; rows; draft PR | 12-25 12:00 |
+| HTTP3-SWITCH-EMULATED-REVIEW | 12-22 14:20 | HTTP3-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
+| NATIVE-HARNESS-CLOSE-FIX | 12-22 14:20 | — | on `claude/native-switch-harness` (PR 615), a test that fails first | 12-23 20:00 |
+| NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:20 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
+| STAND-IN-AUDIT | 12-22 14:20 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
+| STAND-IN-AUDIT-REVIEW | 12-22 14:20 | STAND-IN-AUDIT done | blind, §Reviews | 12-25 12:00 |
 
 ## The phone: one sitting
 
