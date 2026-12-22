@@ -237,8 +237,8 @@ Closes 2026-12-29 23:59 UTC.
 | IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
 | EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
 | EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
-| LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 18:20) | 12-22 18:20 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
-| LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 18:20 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 17:35) | 12-22 17:35 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
+| LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 17:35 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
