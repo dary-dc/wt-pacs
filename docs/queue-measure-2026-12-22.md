@@ -187,6 +187,8 @@ Closes 2026-12-29 23:59 UTC.
 | SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:05 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
 | PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
 | PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
+| PHONE-CONTROLLER-CELL-FIX | 12-22 18:45 | PHONE-CONTROLLER-CELL-REVIEW done | `claude/phone-controller-cell`, PR 653 updated; §Sitting C re-pushed | 12-26 12:00 |
+| PHONE-CONTROLLER-CELL-FIX-REVIEW | 12-22 18:45 | PHONE-CONTROLLER-CELL-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
 | NATIVE-PARTS-SURVEY-REVIEW | 12-22 15:20 | NATIVE-PARTS-SURVEY done | blind, §Reviews; not merged | 12-25 20:00 |
 | NATIVE-PARTS-SURVEY-FIX | 12-22 16:10 | — | `claude/native-parts-survey`; page lines; PR 630 updated | 12-25 20:00 |
@@ -1123,6 +1125,22 @@ mutated, nothing else changed. Ends "ready to merge: branch, commit" or fix rows
 *From* STAND-IN-AUDIT case 1: `bbr` is the default from simulated links with random loss, while the one real phone link favoured `cubic-restart` in 9 of 10. *Plan.* The smallest cell that settles the default on the phone, with ranked streams:
 `bbr`, `cubic-restart` and what SENT-BYTES's result proposes, on Wi-Fi first (no mobile data), then mobile inside the 25 GB; fill, jump, bytes sent. Theory first. Added to the sittings' page by importance; also there, the minor
 findings m1 to m3 of PHONE-SHORT-SITTING-REVIEW.
+
+### PHONE-CONTROLLER-CELL-FIX
+
+*From* PHONE-CONTROLLER-CELL-REVIEW's B1, B2 and m1–m4 (`docs/queue/PHONE-CONTROLLER-CELL-REVIEW/findings.md`). *Plan.* Decided: the page's
+rule and the tools only; the cell, its arms and predictions stay. B1: §Sitting C's rule bounds the times as well as testing them, simplest first
+(a) median F and J ratios against `bbr` at most 1 + δ on each link, δ named with its reason, (b) also refused when slower in more than half the
+pairs; the page says what each does on a true tie; `controllers.py` reports what the rule reads; §Sitting C re-pushed, its commit cited. B2:
+`across_switch()` splits at `issued`, as README §Cell S and the page say, with a test whose step falls between `issued` and `s`. m1 tests for
+`EARLY_S` both ways and the earliest row not first; m2 the header from `client_family` (48 B IPv6); m3 a clock-offset check at the sitting's
+start or `--offset`; m4 which of `--most-mb` and the derived 3.5 GB binds. Checked by: each new test broken once; the three test files and
+the comment budget pass; nothing outside the findings changed.
+
+### PHONE-CONTROLLER-CELL-FIX-REVIEW
+
+Blind, §Reviews: B1's rule re-read against the owner's "not slower on any of the times" and pushed before any row; B2's test mutated; m1–m4
+each traced. Ends "ready to merge: branch, commit" or fix rows.
 
 ### NATIVE-PARTS-SURVEY
 
