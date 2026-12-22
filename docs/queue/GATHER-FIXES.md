@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:11 UTC
-heartbeat: 2026-12-22 22:23 UTC
+heartbeat: 2026-12-22 22:26 UTC
 by: LEAW3y64
-outputs: claude/release-gather-fixes e41dee26a
+outputs: claude/release-gather-fixes d08360691
 
 ## Resume
 
+2026-12-22 22:26 UTC: Studies merged to d08360691: 615 631 651 655 waste-disk 656 661 626 628 (lab conflicts composed, tests pass, named in each merge). Next: 625 653 630; files of 603 633 648 657; line docs; gate --brief; draft PR.
 2026-12-22 22:23 UTC: Product merges done to e41dee26a: + 640 642 666 670 638 641 665 635 668 647 (no web-base-check.yml). Code conflicts composed: serveKept (642 guard + 652 owed), fail() (636 wakeIfQuiet + 668 watch). Next: the studies (615 631 651 655 waste-disk 656 661 626 628 625 653 630; files from 603 633 648 657), line docs, gate --brief, draft PR.
 2026-12-22 22:18 UTC: List pushed (ledger 059925fc3). Merged on claude/release-gather-fixes to fcb29dc54: 644 622 650 629 waste-decode 652 645 643 639 636 659 649 634 662 660 (conflicts named in each merge's message). Next: 640, 642/666/670, 638, 641, 647 (drop web-base-check.yml), 665, 635, 668; then the studies; then line docs, gate, draft PR into claude/release-v0.
 2026-12-22 22:13 UTC: claude/release-gather-fixes from claude/release-v0 524e57ed0, PR 644 merged first (a5427fdc3). Classifying 46 candidates (scratch list); next: the list in docs/queue/GATHER-FIXES/list.md, then merges in stack order.
