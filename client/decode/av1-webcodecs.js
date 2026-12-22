@@ -3,7 +3,6 @@
  * decodes alone, any other unit only after its predecessor, here. Only ≤ 10 bits, where it is exact.
  * docs/decode/README.md §AV1
  */
-import { neutral } from "./av1-frame.js";
 import { codecString, continues, sequence } from "./av1-payload.js";
 import { PROBES } from "./av1-probe.js";
 
@@ -163,11 +162,13 @@ const FORMATS = { I420: [8, 1], I420P10: [10, 1], I444: [8, 3], I444P10: [10, 3]
 // The byte of G, B and R in a pixel: Firefox returns an identity stream as RGB, its samples untouched. docs/decode/README.md §Why, and what would make it exact
 const RGB = { RGBX: [1, 2, 0], BGRX: [1, 0, 2] };
 
-/** The frame's planes as a picture, if it is grey (4:0:0, or 4:2:0 with mid-grey chroma) or 4:4:4 identity; `seq` its sequence header's fields. */
+/** The frame's planes as a picture, if it is grey (4:0:0) or 4:4:4 identity; `seq` its sequence header's fields. */
 async function readFrame(frame, seq) {
   const [bits, components] = FORMATS[frame.format] ?? [];
   if (!bits) throw new Error(`format ${frame.format}`);
-  if (RGB[frame.format] && seq.ss[0]) return grey(frame, seq);
+  if (RGB[frame.format] && seq.ss[0]) throw new Error(`a subsampled stream returned as ${frame.format}`);
+  // mono_chrome: "does not contain U and V color planes" (AV1 §Color config semantics), so its 4:2:0 chroma is the decoder's own.
+  if (components === 1 && !seq.mono) throw new Error("4:2:0 without mono_chrome");
   // From the header, as dav1d's path: the frame's colorSpace echoes the codec string, not the stream.
   if (components === 3 && seq.mc !== 0) throw new Error(`4:4:4 with matrix ${seq.mc}`);
   if (RGB[frame.format]) return planar(frame, RGB[frame.format]);
@@ -179,11 +180,6 @@ async function readFrame(frame, seq) {
   // copyTo's layout is in bytes.
   const planes = layout.map(({ offset, stride }) => ({ heap, offset: offset >> shift, stride: stride >> shift }));
   const { width, height } = frame.visibleRect;
-  // 4:0:0 comes back as 4:2:0 with every chroma sample mid-grey; colour 4:2:0 is not lossless.
-  // mono_chrome: "does not contain U and V color planes" (AV1 §Color config semantics), so its 4:2:0 chroma is the decoder's own.
-  if (components === 1 && !seq.mono && !neutral(planes.slice(1), (width + 1) >> 1, (height + 1) >> 1, 1 << (bits - 1))) {
-    throw new Error("4:2:0 with chroma");
-  }
   return { width, height, bits, planes: planes.slice(0, components) };
 }
 
@@ -200,20 +196,4 @@ async function planar(frame, at) {
     return { heap, offset: 0, stride: width };
   });
   return { width, height, bits: 8, planes };
-}
-
-/** A grey stream returned as RGB, as Firefox returns 4:2:0: exact only at full range, where R = G = B = Y. */
-async function grey(frame, seq) {
-  if (!seq.range) throw new Error("grey at limited range returned as RGB");
-  const { width, height } = frame.visibleRect;
-  const px = new Uint8Array(frame.allocationSize());
-  const [{ offset, stride }] = await frame.copyTo(px);
-  const heap = new Uint8Array(width * height);
-  for (let y = 0, o = 0; y < height; y++) {
-    for (let s = offset + y * stride, x = 0; x < width; x++, s += 4) {
-      if (px[s] !== px[s + 1] || px[s] !== px[s + 2]) throw new Error("4:2:0 with chroma");
-      heap[o++] = px[s];
-    }
-  }
-  return { width, height, bits: 8, planes: [{ heap, offset: 0, stride: width }] };
 }

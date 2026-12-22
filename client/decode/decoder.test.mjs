@@ -10,7 +10,7 @@ const GLUE = `var OpenJPHModule = () => ({ HTJ2KDecoder: class {
 } });`;
 // A 1×1 10-bit grey dav1d: every unit decodes to sample 7.
 const DAV1D = `var Dav1dModule = () => ({ HEAPU8: new Uint8Array(1 << 16), HEAPU16: Uint16Array.of(7), _malloc: () => 0, _free() {},
-  _av1_open: () => 0, _av1_flush() {}, _av1_decode: () => 0, _av1_top_layer: () => 0, _av1_layer: () => 0, _av1_layout: () => 0,
+  _av1_open: () => 0, _av1_flush() {}, _av1_decode: () => 0, _av1_top_layer: () => 0, _av1_layout: () => 0,
   _av1_bits: () => 10, _av1_plane: () => 0, _av1_stride: () => 1, _av1_width: () => 1, _av1_height: () => 1, _av1_matrix: () => 0 });`;
 // The digest check's hasher and its manifest are the built ones, read from disk.
 const BUILT = /manifest\.sha256$|xxh3\.wasm$/;
