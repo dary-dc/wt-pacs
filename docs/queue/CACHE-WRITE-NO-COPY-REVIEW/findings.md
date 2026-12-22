@@ -30,7 +30,15 @@ work. Read: `claude/cache-write-no-copy` at `196204a61` (PR 638, draft, into `cl
 * The full-store and no-store fallbacks keep their tests and pass. A failure between the two writes leaves the writable
   unclosed, so nothing is committed: the same as the parent's failed single write (pre-existing, not new).
 * Simpler form: none simpler found; the fix is four lines.
-* Comment budget ok. Gate: GATE_LINE
+* Comment budget ok. Gate: **red**, B1 below.
+
+## Blocker
+
+* **B1. CI's gate fails on `196204a61`.** Run 51160301651 (branch `claude/release-cache-write-no-copy`, the same commit),
+  job `gate`, step "every line doc in docs/lines/ is at most 12 288 bytes": "docs/lines/client.md is 12527 bytes, over
+  12 288". The parent's file is 12 282 bytes; the row's three-line entry adds 245. The gate stops there, so its later
+  steps (client tests in the browser, server tests, decoders) did not run on this commit. The `deploy` job passed.
+  Fix: CACHE-WRITE-NO-COPY-FIX, appended.
 
 ## Minors (no fix row)
 
@@ -43,4 +51,7 @@ work. Read: `claude/cache-write-no-copy` at `196204a61` (PR 638, draft, into `cl
 
 ## Verdict
 
-VERDICT_LINE
+Not ready to merge: one blocker (B1, the line doc's size; the code, its test and the measurement hold as checked
+above). Appended to `docs/queue-measure-2026-12-22.md`: CACHE-WRITE-NO-COPY-FIX and CACHE-WRITE-NO-COPY-FIX-REVIEW; no
+other row needed this review. The trade the page reports (the JavaScript copy gone, about 12 % more downloader CPU on
+this host) stays the owner's decision, as the row's Result asks.

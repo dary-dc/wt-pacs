@@ -259,6 +259,8 @@ Closes 2026-12-29 23:59 UTC.
 | KEEP-SET-BESIDE-ORDER-REVIEW | 12-22 17:40 | KEEP-SET-BESIDE-ORDER done | blind, §Reviews; not merged | 12-29 12:00 |
 | CACHE-WRITE-NO-COPY | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/cache-write-no-copy` from `claude/release-v0`; a test that fails first; an interleaved run; draft PR | 12-27 12:00 |
 | CACHE-WRITE-NO-COPY-REVIEW | 12-22 15:50 | CACHE-WRITE-NO-COPY done | blind, §Reviews; not merged | 12-28 12:00 |
+| CACHE-WRITE-NO-COPY-FIX (appended by CACHE-WRITE-NO-COPY-REVIEW, 12-22 20:45) | 12-22 20:45 | — | `claude/cache-write-no-copy`, PR 638 updated; pushed to `claude/release-cache-write-no-copy` too | 12-27 12:00 |
+| CACHE-WRITE-NO-COPY-FIX-REVIEW | 12-22 20:45 | CACHE-WRITE-NO-COPY-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WEBSOCKET-CLOSE-LAG (from here: appended by GOODBYE-ENDS-FILL, 12-22 16:05) | 12-22 16:05 | — | `claude/websocket-close-lag` from `claude/release-v0`; page pushed before its run; rows; the fix behind a test that fails first; draft PR | 12-27 12:00 |
 | WEBSOCKET-CLOSE-LAG-REVIEW | 12-22 16:05 | WEBSOCKET-CLOSE-LAG done | blind, §Reviews; not merged | 12-28 12:00 |
 | WEB-IMAGE-SLIM (from here: appended by WASTE-OPEN, 12-22 16:55) | 12-22 16:55 | WASTE-OPEN-REVIEW done | `claude/web-image-slim` from `claude/release-v0`; CI's image and gate runs; draft PR | 12-27 12:00 |
@@ -1592,6 +1594,20 @@ writable, the bytes then the 8-byte big-endian digest; `close` still commits the
 so a crash between them leaves no listed frame. Checks: the stored file byte-identical to the parent's; a refused
 or full store still falls back to memory; the copy counter (`lab/waste-client/probe.js`) shows `cache.js` gone.
 
+
+### CACHE-WRITE-NO-COPY-FIX
+
+Appended by CACHE-WRITE-NO-COPY-REVIEW (`claude/work-ledger:docs/queue/CACHE-WRITE-NO-COPY-REVIEW/findings.md`, read it
+whole). *Plan.* B1 only: CI's gate on `196204a61` (run 51160301651, branch `claude/release-cache-write-no-copy`) fails at
+"every line doc in docs/lines/ is at most 12 288 bytes": the row's entry takes `docs/lines/client.md` from 12 282 to
+12 527 bytes, and no later gate step ran. Simplest: say the entry in one short line, or fold it into the file's PR list,
+so the file is at most 12 288 bytes; the code and test untouched. Checked by: `wc -c`; the commit pushed to both
+`claude/cache-write-no-copy` and `claude/release-cache-write-no-copy`, and CI's gate there read green on that commit.
+
+### CACHE-WRITE-NO-COPY-FIX-REVIEW
+
+Blind, §Reviews: B1 closed, CI's gate green on the new tip, nothing else changed. Ends "ready to merge: branch, commit" or
+fix rows.
 
 ### WASTE-TRANSPORT-FIX
 
