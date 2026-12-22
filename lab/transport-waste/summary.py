@@ -20,6 +20,8 @@ def plain(rows):
         if "user_ticks" in r:
             out.setdefault("user share of ticks", []).append(r["user_ticks"] / max(r["cpu_ticks"], 1))
         out.setdefault("cpu ms/MB (schedstat)", []).append(per_mb(r["run_ns"] / 1e6, r))
+        out.setdefault("cpu ms a session (schedstat)", []).append(r["run_ns"] / 1e6)
+        out.setdefault("session s", []).append(r["session"]["ms"] / 1000)
         out.setdefault("switches/MB", []).append(per_mb(r["voluntary"] + r["involuntary"], r))
         out.setdefault("HWM rise MB", []).append(r["hwm_rise_kb"] / 1024)
         # The host's InDatagrams misses what the browser's socket dropped: read only where the server lost none.

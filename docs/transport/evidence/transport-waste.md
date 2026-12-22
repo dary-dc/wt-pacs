@@ -17,7 +17,7 @@ WebTransport MB costs the server 5.7–7.9 times a stock HTTP/2 MB of process CP
 | ≤ 1.5× | the gap to HTTP/2 lies above the transport or in the reference's rig, not in QUIC: a row to find where |
 | between | both, in the shares §6 can attribute |
 
-Out of the area by the brief: the sender's excess on a lossy link (SENT-BYTES' `sent-bytes.md`), the disk, the client.
+Out of the area by the brief: the sender's excess on a lossy link (its own study, `sent-bytes.md`), the disk, the client.
 
 ## 2 · Theory: the least one session needs
 
@@ -101,7 +101,7 @@ The smoke (`lab/transport-waste/rows/smoke.jsonl`, one round a series, not count
 
 * `want(0–49)` after the scroll re-sent the 18 frames already delivered (68 frames for 50, view): the fill now wants the
   frames not yet delivered, as a viewer holding them would. Whether the viewer's want re-asks what it holds is the client's
-  question (WASTE-CLIENT), not this row's.
+  question, not this page's.
 * The jump to 12, a frame the scroll delivered, is asked again and served again: 51 frames for 50. Kept as written (the
   asking trace jumps to ⌊n/4⌋ = 12 too); bytes are read against the 51 frames asked as well as the 50 unique, and the
   bytes prediction of §5 stands as written: it will miss by this one frame (1.02), as the smoke already shows.
@@ -145,10 +145,94 @@ the frame being written: at 20 Mbit/s and 40 ms, 0.1 MB plus one frame.
 
 `rows/memory.jsonl`: a server started for each visit (`FRESH=1`), its peak RSS above its RSS before the visit; the UDP
 plane through `lab/scripts/link_impair.py --rate-kbit 20000 --delay-ms 20` (the relay's defaults otherwise, its queue
-included, so it drops: retransmissions are SENT-BYTES' subject, not counted here). Arms in a Williams square: **WT**;
+included, so it drops: retransmissions are `sent-bytes.md`'s subject, not counted here). Arms in a Williams square: **WT**;
 **L-on**, the lab-levers build as it is (the control for the build); **L-cwnd**, the same with
 `--send-window-follows-cwnd` (the window before each frame is cwnd plus the series' two largest frames,
-`docs/transport/link-conditions.md` §ASKAHEAD). 6 rounds on view, then 6 on exact. Predictions: WT and L-on hold 8–12 MB
+`docs/transport/link-conditions.md`, the send window that follows the congestion window). 6 rounds on view, then 6 on exact. Predictions: WT and L-on hold 8–12 MB
 above their start on both series (*theory*: the 10 MB bound reached by a fill longer than it); L-cwnd under 6 MB on exact
 and under 4 MB on view. Refuted by WT under 5 MB, or L-cwnd within 25 % of L-on. The fill's time is recorded and not
 quoted (a relay on a shared container; `ms` beside each row only to say no arm was starved).
+
+## 6 · Results, 2026-12-22 (measured unless labelled)
+
+**Rows** (`lab/transport-waste/rows/`): `counted.jsonl` (48 visits, rig at `a28b16173`), `split.jsonl` (48, `508389a3f`),
+`idle.jsonl` (12, `5bcd5d601`), `memory.jsonl` (36, `b2f0a814f`); `summary.py` recomputes every median below from
+them. **Misses:** none: every visit delivered every frame it asked. **Where the host saturates:** nowhere the counts
+depend on: on loopback a session's 1.6–2.3 s are the browser's, the server is on CPU 0.1–0.4 s of them on one of four
+cores; through the relay the relay's 20 Mbit/s binds. **Fixtures:** §3, with their limits; the exact series' round 4 of
+`counted.jsonl` overlapped a compile, and its medians move by under 1.2 % without it (WT 3.53 → 3.57, WS 0.831 → 0.834).
+
+**The table**, per MB of frames delivered (10⁶ bytes), medians over six rounds, exact series (view in brackets):
+
+| resource | floor (§2) | WT counted | ratio | WS counted | needed or waste |
+| --- | --- | --- | --- | --- | --- |
+| frames delivered | 50 | 51 (51) | 1.02 | 51 (51) | the session's own repeat ask of frame 12, served again by the downloader: the client's question |
+| datagrams | 704–708 | 701.4 (701.8) | 1.00 | — | at the floor: 1 426 bytes of frame a datagram (*derived*) |
+| `sendmsg` | 29.3–29.5 | 54.4–60.4 (56.7–59.3) | 1.9–2.1 | 23 `writev` (*strace*) | needed: below |
+| datagrams received | none needed; 352–354 by RFC 9000's every second | 71.4 (70.5–74.5) | 0.2 of the RFC's | 0 | the browser's: one ACK per 9.4–9.8 datagrams sent |
+| context switches | one a batch: 54–60 | 54–66 (60–105) | 1.0–1.1 (1.0–1.8) | 1.9 (2.8) | needed: one wake an ACK-clocked batch |
+| syscalls (*under strace*) | — | 149 (182) | — | 27 (32) | futex 35 (48), `epoll_wait` 40 (43), eventfd `write` 9.3–9.6: the runtime's hand-offs, below |
+| CPU, ms (schedstat) | — | 3.34–3.53 (4.30–5.07) | — | 0.81–0.83 (0.96–0.98) | WT ÷ WS 4.1–4.3 (4.4–5.3): below |
+| of it, user ms | — | 1.69 (2.05) | — | 0.36 (0.33) | split run, user ticks ÷ all |
+| of it, kernel ms | — | 1.65 (2.25) | — | 0.45 (0.65) | on loopback, the receiving socket's side included, both arms |
+| memory held a session at 20 Mbit/s | 0.1 MB + one frame | 11.3 MB (view) | ≈ 20× | — | **waste**: below |
+
+**`sendmsg` at twice its floor: needed.** `quinn::Connection`'s driver (`patched/quinn/src/connection.rs`) asks
+`poll_transmit` for up to 24 datagrams a call, and `quinn_proto::Connection::poll_transmit` stops where the congestion
+window is full. The window opens by what an ACK acknowledges, and the browser acknowledges every 9.4–9.8 datagrams, so a
+batch averages 11.7–13.8 (`segments/sendmsg`). The cause arm prices a call: GSO off (701 calls a MB) against on costs
+2.98 µs a call more on exact, 3.81 on view (*derived*, L-off − L-on ÷ their calls), so the calls above the floor cost
+0.08–0.11 ms a MB, 2–3 % of WT's CPU. Filling every batch to 24 would hold each one up to an ACK's interval: no fix.
+
+**Why WebTransport costs 4–5 times the same server's WebSocket a MB.** Above the transport both arms run the same
+pipeline, reader and envelope. In user space WT spends 1.33–1.73 ms a MB more than WS, 1.9–2.5 µs a datagram (*derived*):
+`quinn_proto::Connection::poll_transmit` builds, seals and header-protects each 1 452-byte packet (701 a MB, against 61
+TLS records a MB on WS: §2), records each sent packet, and for each ACK walks its ranges and retires each packet it names,
+telling the controller. In the kernel WT spends 1.2–1.6 ms a MB more, 1.7–2.3 µs a datagram: each datagram is cut from its
+GSO batch in software and carried through UDP to the browser's socket, where loopback's TCP moves 64 kB segments. The
+crypto's work per byte is in both arms. **The ratio is QUIC's per-packet work at the path's MTU, in user space and through
+UDP, against TCP's large segments: needed by the choice of WebTransport.** The WS arm's 0.81–0.98 ms a MB sits beside
+`session-cost.md`'s 0.84 for its HTTP/2 reference (another rig, CLEAN, *derived*): order only, not a ratio. What this
+rig cannot show: a NIC's TSO gives TCP its large segments on a real path too, and its receive side moves to the client;
+a NIC's UDP segmentation offload would move WT's GSO cut; neither is measured here.
+
+**A session's start.** A session that moves one frame and stays idle costs WT 20–33 ms and WS 3 ms; 1 s or 10 s idle cost
+the same, so nothing runs while a session idles. The start is the handshake and the first frame's slow start (1 490
+datagrams in 211 calls, seven a call, one ACK per 5.8 datagrams: `idle.jsonl`, and two uncounted probes at 1 s and 10 s
+idle, `rows/probes/`): the protocol's, needed.
+
+**Wake-ups.** Under strace WT makes 45–57 futex and eventfd calls a MB that WS does not: tokio's multi-thread runtime
+hands each batch of ACKs from the endpoint's task to the connection's and on to the frame's writer, often across
+threads. One endpoint a core removed them and won every single-session CPU cell, and is parked because 12 of 16 NAT
+rebinds killed its sessions ([`../transport-conclusions.md`](../transport-conclusions.md) §6): needed by that decision.
+
+**Memory held: waste, with a fix.** A server started for each visit, through the relay at 20 Mbit/s and 40 ms
+(`memory.jsonl`, peak RSS above the RSS before the visit): WT holds 11.3 MB (11.1–12.0), L-on 11.2 MB (11.1–11.8),
+L-cwnd 3.7 MB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); EXACT_MEM. The default lets
+`ProductPipeline::write` (`server/src/transport/link.rs`, `Link::send_frame`) hand quinn whole frames until its 10 MB
+`send_window` is full, so on any link slower than the server a fill sits in the server's memory up to that bound, about
+twenty times the 0.1 MB this link's bandwidth-delay product needs plus a frame. At 5 000 sessions that is 56 GB against
+19 GB with the window following cwnd (*derived*). The fix, built as a lab lever (`link-conditions.md`, the send window that follows the congestion window)
+and measured there for the ask (×0.32–0.90) and the fill (up to +45 ms in one cell), is the window following cwnd: its
+memory is measured here for the first time. A fix and its review are queued;
+its adoption is an interleaved run, and the default waits on the owner's word on T3 ([`../design.md`](../design.md)).
+
+**The predictions** (§5 and the amendments), each against its row: bytes 1.00–1.01 **missed** (1.02, as amendment 1
+foretold); datagrams 1.00–1.08× the floor hit (1.00); `sendmsg` 2–6× **missed at its edge** (1.85–2.05: two of four medians
+under 2, none at the 1.2 that refutes); `recvmsg` 70–360 a MB **missed**: the calls are `recvmmsg`, 34–42 a MB under
+strace, each taking about two of the 70–75 datagrams; CPU WT ÷ WS 3–7 hit (4.1–5.3); switches WT ÷ WS above 3 hit (21–37);
+VmHWM rise 2–25 MB **missed** on both arms (≈ 0 after a server's first session: the allocator keeps what that session
+took, 10.8–15.5 MB on WT, 0.1–0.2 on WS), which is what amendment 4 then measured; every frame delivered hit. Amendment 2:
+L-off above L-on by 15 % hit (+59 % exact, +59 % view); the kernel's share of WT at least 40 % hit (49–52 %); WT ÷ WS
+within 25 % of the first run hit (4.12 against 4.25 exact, 4.41 against 5.26 view). Amendment 3: an idle WT session under
+5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: EXACT_PRED
+
+**In plain words, for the owner.** On a fast link the server sends almost exactly the packets the frames need, and it is
+not wasting CPU on anything a fix could remove: a WebTransport MB costs four to five times a WebSocket MB because QUIC
+handles every 1.4 kB packet in the server's own code, where TCP hands the kernel 64 kB at a time. That is the price of
+WebTransport itself, already trimmed by earlier work (GSO, the uncopied send path), and the remaining levers were decided
+earlier for good reasons (one runtime per core kills sessions on NAT rebinds; the browser decides how often it
+acknowledges). The one real waste is memory: on a slow link each session parks up to 10 MB of frames in the server
+waiting for the link, where a fraction of a megabyte would keep the link just as busy. A lever that already exists
+cuts it to about a third with the fill no slower here; a fix row measures it properly and makes it the default if it
+holds, once you say yes to it under T3.
