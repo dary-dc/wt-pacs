@@ -84,7 +84,7 @@ this branch, the first push to `claude/release-*` after the merge is the check.
 **What B2 costs in runs.** *Measured* from the repository's run list (`gh api .../workflows/gate.yml/runs?event=push`,
 276 finished push runs, 2026-10-14 to 2026-12-22): 94 cancelled (34%; 72 of 192 on `claude/release-*`), median 0.8 min
 before the cancel; successes median 16.8 min. *Derived*: those 94 would now run to their end, at most about
-94 × 16.8 − 280 ≈ 1300 runner-minutes over the ten weeks, about +40% on the 3030 minutes the push runs used. An upper
+94 × 16.8 − 280 ≈ 1300 runner-minutes over the ten weeks, about +43% on the 3030 minutes the push runs used. An upper
 bound: the old figures are the whole gate, and a docs-only push now runs the product part alone. Runs on the same branch
 now overlap instead of replacing each other.
 
