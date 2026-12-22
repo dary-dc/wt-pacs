@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 17:42 UTC
-heartbeat: 2026-12-22 17:44 UTC
+heartbeat: 2026-12-22 17:46 UTC
 by: VHAfBM7y
-outputs: (none yet)
+outputs: claude/jump-wait-scroll-cost 603bf1af0
 
 ## Resume
 
+2026-12-22 17:46 UTC: Page §7 pushed 296b14d65 before any visit; net-log run 51127097771 (workflow jump-wait-scroll-cost at 603bf1af0, c40 pilot, WT0/WT1/WT, 6 rounds) in progress; next: download its artifact (gh api repos/dary-dc/wt-pacs/actions/runs/51127097771/artifacts), read per-stream bytes and stops from netlogs, write §7 results
 2026-12-22 17:44 UTC: Step 1 (rows read): WT1 stops frames 0 and 2 in a c40 scroll (as WT does) yet sends ~300-400 more server->client packets than WT0 and WT; rows cannot say which frame; next: page amended, netlog scroll visits c40 WT0/WT1/WT on claude/jump-wait-scroll-cost
 2026-12-22 17:42 UTC: claimed. Next: the brief.
 
