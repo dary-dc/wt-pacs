@@ -1,6 +1,6 @@
 # Should the decoders be built by emscripten 6.0.11 instead of 3.1.74?
 
-Protocol written 2026-12-22 by the session that builds the candidate (queue row DECODER-REPIN), pushed before the first
+Protocol written 2026-12-22 by the session that builds the candidate, pushed before the first
 counted run. The rule is P-EMSDK's, as written in [`../README.md`](../README.md) §P-EMSDK; nothing here rewrites it.
 
 ## The decision
@@ -55,7 +55,8 @@ a second host's cells to it.
 
 *Misses.* Run 51138057982 (2026-12-22 18:40 UTC) stopped before a counted round: the 4× throttle's cgroup was
 not writable as the runner's user, and the server's controller was not the harness's default; nothing from it is kept. Fixed in
-`eec2a3ceb` and the commit after it, before any round was counted. Run 51140876261 (18:58 UTC) failed again: the fill and ask harness's page passed `onPreview`,
+`eec2a3ceb` and the commit after it, before any round was counted. Run 51140787368 (18:49 UTC, at `eec2a3ceb`) was
+cancelled within a minute, before any round; nothing kept. Run 51140876261 (18:58 UTC) failed again: the fill and ask harness's page passed `onPreview`,
 which the release's client refuses (every visit `unknown option "onPreview"`, 0 frames), and `g512` alone found no
 Python environment; cancelled, nothing kept. **Counted:** the rows of the first run in which every job completes; any
 earlier run's rows are misses, reported, not pooled.
@@ -71,7 +72,10 @@ reader's wait. The 4 cores hold the page, one decoder and the relay; nothing pas
 
 *Exactness.* Every frame delivered was exact: 12 060 timed frames, and 24 623 through the relay (cold asks and fills). `--mutate sample` failed 201 of 201. *Misses:* 9 of 1 440 visits ended with no
 frame because the throttle's cgroup could not be removed (`EBUSY`, all at 4×, spread over the three arms); the relay
-voided 1 of 720 cold asks and 78 of 120 `g512` fills (synthetic, deciding nothing), none elsewhere.
+voided 1 of 720 cold asks and 78 of 120 `g512` fills (synthetic, deciding nothing), none elsewhere. Every `g512` fill cell
+is over 20 % `VOID` (13–26 of 30 visits), the bar at which a cell is dropped and said
+([`../README.md`](../README.md) §An ask behind the decoders), with both readings reported
+([`../../av1/queue.md`](../../av1/queue.md) §Protocol).
 
 **A frame** (em6 ÷ del, median of rounds, rounds ≤ ×0.97; A/A: delA's median):
 
@@ -85,18 +89,24 @@ voided 1 of 720 cold asks and 78 of 120 `g512` fills (synthetic, deciding nothin
 | full-field (`ffdm_a`) | ×0.940, 7/10 (×0.993), resolved | ×1.003, 2/10 (×1.021) |
 
 **A cold ask** (`decodedMs`): ×0.963–1.053 over the 24 cells, at most 5 of 10 rounds ≤ ×0.97; within A/A in 23, and the
-one resolved (931×2124, 50 Mbit, 1×) reads ×0.992. **A fill:** ×0.987–1.007 on every sound cell, within A/A in every
-one; `g512`'s fill cells are mostly void.
+one resolved (931×2124, 50 Mbit, 1×) reads ×0.992. *Corrected 2026-12-22:* that cell resolves on the slow side: em6's
+×0.992 lies above delA's trimmed band, ×0.944–0.991, which excludes 1.00 — an identical build reads under ×0.992 of
+`del` in 9 of 10 rounds there, so the cell shows this runner's bias between arms, not a toolchain gain or loss. **A
+fill:** ×0.987–1.007 on every sound cell, within A/A in every one; `g512`'s fill cells are mostly void, and dropped by
+the 20 % `VOID` bar above. Both readings, for the record: strict, `g512` 50 Mbit 4× reads em6 ×1.020 on 6 pairs;
+round-paired, ×1.001 on 10. Strict alone would put that cell over the rule's ×1.01; the bar is why it does not count.
 
 **Verdict by P-EMSDK's rule: not adopted; the pin stays at 3.1.74.** No frame or cold-ask cell is ≤ ×0.97 in 8 of 10
 rounds (the best, full-field at 1×, 7 of 10), so the rule fails on every set, as predicted. No fill is over ×1.01, and no
-cell is worse beyond the A/A arm. *Refuted:* the projections' gain (predicted ×0.85–0.93) is not seen here, ×1.008 at 1×
+cell is worse beyond the A/A arm. Three 1× frame cells are faster beyond it, each median under delA's trimmed band:
+931×2124 ×0.982 (band ×0.987–1.011), synthesized 2D ×0.977 (×0.978–1.019), full-field ×0.940 (×0.948–1.045). *Refuted:* the projections' gain (predicted ×0.85–0.93) is not seen here, ×1.008 at 1×
 and ×0.971 at 4×, within A/A; this run differs from EMSDKNET in OpenJPH (0.33.0, not 0.31.0), the host (a runner, not the
 lab's 4-core VM) and the server's controller, and does not say which of them moved it. *Scope:* one runner a job, ten
 rounds, Chromium 141; Firefox and phones not measured.
 
-**For the owner.** EMSDKNET's call stands, now with a second host's cells: on this runner the newer toolchain is neither
-faster nor slower beyond its spread on any set. What it would still give is smaller decoders (measured on the built
+**For the owner.** EMSDKNET's call stands, now with a second host's cells: ~~on this runner the newer toolchain is neither
+faster nor slower beyond its spread on any set.~~ *Corrected 2026-12-22:* that contradicted the frame table. On this
+runner the newer toolchain is faster beyond the A/A arm on three 1× frame cells, by 2–6 % (931×2124, synthesized 2D,
+full-field), short of the rule's 8 of 10 rounds; it is slower beyond it nowhere that em6 ÷ del exceeds 1. What it would still give is smaller decoders (measured on the built
 files, gzip -9): 6.0.11's five files are 6.4 KB smaller compressed than 3.1.74's (dav1d glue −0.7 KB, dav1d −3.6 KB,
 OpenJPH glue −0.4 KB, OpenJPH −1.7 KB, the hasher −0.05 KB). Adopting it for that alone is a choice the rule does not make.
- The rows will land under `lab/decode-bench/emsdk/raw/repin/`.
