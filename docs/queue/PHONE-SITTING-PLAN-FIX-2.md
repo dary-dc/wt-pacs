@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 04:00 UTC
-heartbeat: 2026-12-22 04:04 UTC
+heartbeat: 2026-12-22 04:05 UTC
 by: 5ssNs9iU
-outputs: claude/phone-sitting-builds 7c0c06083
+outputs: ledger 0b47cdb92 (page.md); claude/phone-sitting-builds ce0d855ac (phone-sitting-server.yml, run 50968218403); no PR
 
 ## Plan
 
@@ -24,3 +24,18 @@ paragraph, `up`, `docker pull`/seccomp lines and the native-arms reason correcte
 2026-12-22 04:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1, m1, m2, n1 of `docs/queue/PHONE-SITTING-PLAN-FIX-REVIEW/findings.md` corrected in place in
+`docs/queue/PHONE-SITTING-PLAN/page.md` (ledger `33d0b553e`, `0b47cdb92`). B1: option (b). The server of steps 1-3 is the
+dev image of P1's server, `claude/lab-tools` `0e3174c89` (PRs 614 and 602 touch no server, telemetry, deploy or Cargo
+file: read), built by the new `phone-sitting-server.yml` on `claude/phone-sitting-builds` `7c0c06083`, run 50968218403,
+amd64 and arm64 green, each a `docker save` artifact with its SHA-256 and image id in §Builds; the host checks and
+`docker load`s it and `up` runs that tag. (a) was not taken: no row pushes to `claude/release-v0`, so it would wait on an
+unscheduled merge. The "adds only server tests" sentence is replaced by the three commits it missed. Measured here: both
+job logs print `pub remote: String` (path.rs line 39) at the built commit; both artifacts pass `sha256sum -c`; the amd64
+binary lists `--raw-quic` and carries `remote` among the path row's fields. Not run under docker, not on the host or a
+phone. m1: each check has its own `--net-log` under `$OUT/checks/`. m2: C7 adds `--pace 937`. n1: `up` waits for the
+transport file. Line doc: `docs/lines/transport.md` on the builds branch (`ce0d855ac`).
+For the owner: the sitting's server is now a file built by CI from the exact code the page is tested with, which records
+the phone's address in each row; it is copied to the lab host and loaded there, so nothing waits on a release merge.
+Its review, PHONE-SITTING-PLAN-FIX-2-REVIEW, is next.
