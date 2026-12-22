@@ -168,6 +168,13 @@ laptop, home Wi-Fi). The largest fixture is `dbts_b1`, 107 MB exact, while large
 verdict here reaches a multi-gigabyte series. Transport itself (HTJ2K alone against TCP-based
 stacks, WebSocket included) is another subject (the owner, 2026-11-14).
 
+**One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
+downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
+session naming the series, the second session opened on the first press. *So far, theory:* only one session changes what
+the press waits for (one controller, the exact stream ranked first), at a wire, server and client cost; the other two give the
+reader nothing or add a dial to the press. *Decides:* the lab's one-connection C re-run under BBR against the pause's winner,
+after the pause measurement ([`one-downloader.md`](evidence/one-downloader.md) §5).
+
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
 (`claude/link-profiles-map:docs/transport/link-profiles.md` §5–§7, 2026-12-02): on the round's phone with `dbts_b1`
