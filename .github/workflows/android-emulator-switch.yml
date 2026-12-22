@@ -47,7 +47,8 @@ jobs:
         run: |
           nohup emulator -avd switch -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
             -camera-back none > emulator.log 2>&1 &
-          emulator -version | head -1
+          emulator -accel-check | tail -2
+          sleep 30 && tail -5 emulator.log
       - name: Rust
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
@@ -66,13 +67,13 @@ jobs:
           cargo build -q -p pack-series
       - name: Wait for boot
         run: |
-          timeout 600 adb wait-for-device
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
           timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
           adb shell getprop ro.build.fingerprint
       - name: The cell
         run: lab/session-survival/emulator_switch.sh out 10
       - if: always()
-        run: cp emulator.log out/ 2>/dev/null || true
+        run: mkdir -p out && cp emulator.log out/
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
