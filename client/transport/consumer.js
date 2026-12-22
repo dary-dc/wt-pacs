@@ -34,6 +34,8 @@ export const LAB_KEYS = {
   survival: "false, or deadlines in ms and a re-dial count",
   readMin: "bytes",
   startOnNeed: "boolean",
+  decodersAtStart: "false: no decoder until a frame is queued",
+  idleDecoderMs: "ms with nothing owed before the decoders end; the next frame queued starts them again",
   recycleAtBytes: "bytes",
   networkChange: '"redial" or "recycle": a session dialled at a network change',
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",

@@ -317,6 +317,51 @@ async function startOnNeed() {
 }
 await startOnNeed();
 
+/** Under `decodersAtStart: false` no decoder starts before a frame is queued; the first one queued starts `decoders` and is decoded. */
+async function decodersStartOnTheFirstFrame() {
+  const fed = handFed();
+  const made = handDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // first-frame`;
+  await import("./downloader.js?first-frame");
+  await onmessage({ data: { kind: "start", config: { decodersAtStart: false, decoders: 2, transport, decoderWorker: "x", survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  check(made.length === 0, `no frame queued, ${made.length} decoders, not 0`);
+  fed.fill(frame(0));
+  await settle();
+  check(made.length === 2 && made[0].decoding[0]?.index === 0, `the first frame starts 2 decoders and is decoded (${made.length}, ${made[0]?.decoding.map((m) => m.index)})`);
+}
+await decodersStartOnTheFirstFrame();
+
+/**
+ * Under `idleDecoderMs` the decoders end once nothing has been queued, decoding or unacknowledged for that long, not
+ * before the last frame is acknowledged, and the next frame queued starts the pool again and is decoded.
+ */
+async function idleDecodersEndAndStartAgain() {
+  const fed = handFed();
+  const made = handDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // idle`;
+  await import("./downloader.js?idle");
+  await onmessage({ data: { kind: "start", config: { idleDecoderMs: 20, decoders: 2, transport, decoderWorker: "x", survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  fed.fill(frame(0));
+  await settle();
+  made[0].finish();
+  await new Promise((r) => setTimeout(r, 60));
+  check(made.every((w) => !w.terminated), "a frame not yet acknowledged keeps its decoders");
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  await new Promise((r) => setTimeout(r, 60));
+  check(made.length === 2 && made.every((w) => w.terminated), `idle past idleDecoderMs, ${made.filter((w) => w.terminated).length} of 2 decoders ended`);
+  const ask = onmessage({ data: { kind: "ask", index: 5 } });
+  await settle();
+  fed.asks.get(5)(frame(5));
+  await ask;
+  await settle();
+  check(made.length === 4 && made[2].decoding[0]?.index === 5, `the next frame starts 2 new decoders and is decoded (${made.length}, ${made[2]?.decoding.map((m) => m.index)})`);
+}
+await idleDecodersEndAndStartAgain();
+
 /** The lab's `pixels` reaches every decoder the downloader starts. */
 async function pixelsReachTheDecoders() {
   handFed();
@@ -2015,5 +2060,5 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, decoders started by the first frame, idle decoders ended and started again, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
 process.exit(failed ? 1 : 0);
