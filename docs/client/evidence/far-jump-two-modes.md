@@ -101,9 +101,9 @@ given kept and over every finished visit; the verdict reads both.
 ### 4.1 · Results (M, 2026-12-22, rounds 21 to 28)
 
 From `103f4dd65`, the base tree `524e57ed0`, servers `--congestion bbr` (N, N2), `cubic-restart` (C), `bbr-bound` (B);
-rows `lab/far-jump/rows/arms.jsonl`, 160 visits, none failed, 10 void (N2 4, B 3, N 1, C 1, plus N2's one JUMP);
+rows `lab/far-jump/rows/arms.jsonl`, 160 visits, none failed, 10 void (N2 5, one of them on JUMP; B 3; N 1; C 1);
 summary `rows/arms-summary.txt` (`summary.py arms`). Medians of 8 (6 or 7 where void), kept visits; every finished
-visit's in the summary, the same in sign and within the noise in every cell.
+visit's are in the summary, C's and B's differences to N the same in sign in every cell.
 
 | cell | N | N2 (A/A) | C | B |
 | --- | --- | --- | --- | --- |
@@ -130,7 +130,7 @@ that never overflows.
 
 **Outcome L** (M): the far jump's slow mode is the link's. A session under the server's default controller (`bbr`)
 either crosses its first second without overflowing the relay's 170-packet queue, or overflows it from 0.8 s after the
-dial to its end, dropping a third to a half of the server's datagrams (29 and 27 of 40 sessions here); in such a
+dial to its end, thousands of the server's datagrams dropped (29 and 27 of 40 sessions here); in such a
 session the four frames a jump asks finish together, 0.78 to 0.97 s after the input instead of 0.41 s, and the decoders
 and the paint add nothing that matters (+87 and +6 ms). Nothing on the client is in the way; no client change is made.
 

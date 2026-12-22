@@ -27,6 +27,11 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+**The far jump's slow mode** (2026-12-22): `claude/jump-slow-mode`, page [`far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md),
+rig and rows `lab/far-jump/`; the link's: `bbr` sessions that overflow the relay's queue from their first second, none under
+`cubic-restart`; no product change, the controller is the transport's T1 (the owner's); draft PR into `claude/release-v0`, its blind
+review next.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
