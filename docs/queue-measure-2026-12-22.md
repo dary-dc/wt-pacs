@@ -195,7 +195,7 @@ Closes 2026-12-29 23:59 UTC.
 | STAND-IN-AUDIT-FIX-REVIEW | 12-22 14:45 | STAND-IN-AUDIT-FIX done | blind, §Reviews | 12-26 12:00 |
 | STALL-FROM-OLDEST-ASK (from here: appended by FINDINGS-WITHOUT-ACTION, 12-22 16:15) | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/stall-from-oldest-ask` from `claude/release-v0`; tests that fail first; draft PR | 12-26 12:00 |
 | STALL-FROM-OLDEST-ASK-REVIEW | 12-22 16:00 | STALL-FROM-OLDEST-ASK done | blind, §Reviews; not merged | 12-27 12:00 |
-| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done, EXACT-PAUSES-PREDICT-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | EXACT-PAUSES-FILL-REVIEW | 12-22 16:00 | EXACT-PAUSES-FILL done | blind, §Reviews; not merged | 12-27 12:00 |
 | REPLACED-DECODER-GROUP | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/replaced-decoder-group` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | REPLACED-DECODER-GROUP-REVIEW | 12-22 16:00 | REPLACED-DECODER-GROUP done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -235,6 +235,8 @@ Closes 2026-12-29 23:59 UTC.
 | DISK-READERS-PLAN-REVIEW | 12-22 17:20 | DISK-READERS-PLAN done | blind, an advocate for each arm; not merged | 12-26 12:00 |
 | IMAGE-PUSH-RETRY | 12-22 17:20 | — | `claude/image-push-retry` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
+| EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
+| EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
 
 ## The phone: one sitting
 
@@ -1483,3 +1485,17 @@ By §Reviews, an advocate for each arm: is any arm below its best, can the proto
 ### IMAGE-PUSH-RETRY-REVIEW
 
 By §Reviews; a push that always fails must still end red.
+
+### EXACT-PAUSES-PREDICT
+
+*Plan.* `docs/queue/FINDINGS-WITHOUT-ACTION-FIX-REVIEW/findings.md` B1. A session that builds and runs nothing writes the per-cell predictions
+`docs/design/exact-behind-fill.md` §5 (`claude/exact-behind-fill` `050087d5b`) asks of "the protocol row", as `docs/queue/EXACT-PAUSES-FILL/predictions.md`:
+for each of §5's cells (LOSS, DEEP18, LTE, CLEAN; window and read-ahead; no host cell) and arms (the release, P, B, P with B, P with R, P′ in read-ahead),
+the predicted Δ against the release for the press to *✓ Lossless*, J1, the first picture and the refill, each labelled theory or derived from §2 and §4
+with its source line, and what result refutes it. Then EXACT-PAUSES-FILL's sentence "(§5 asks them of a session that does not run the row: a worker
+that writes them itself says so as a limit)" corrected in place: its page cites these predictions at their commit and writes none of its own.
+Checked: each number traced to its source line; no prediction written after a counted run exists (none does today).
+
+### EXACT-PAUSES-PREDICT-REVIEW
+
+By §Reviews: every cell and arm of §5 has a prediction and a refutation, each traced to its source; the brief's sentence corrected; nothing else changed.
