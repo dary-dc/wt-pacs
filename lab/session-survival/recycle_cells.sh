@@ -51,6 +51,7 @@ target/debug/pack-series --metadata "$T/m.json" --frames "$T/frames" --output "$
 
 mkdir -p "$MUTANT"
 cp client/transport/*.js "$MUTANT/"
+printf 'import "/lab/session-survival/observe.js";\nimport "./downloader.js";\n' > "$MUTANT/worker.js"
 python3 - "$MUTANT/downloader.js" <<'PY'
 import sys
 p = sys.argv[1]

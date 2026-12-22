@@ -24,6 +24,9 @@ const ARMS = arg("--arms", "built").split(",");
 const FILL = Number(arg("--fill", 40));
 const PACE = Number(arg("--pace", 250));
 const SERIES = arg("--series", "dry");
+/** `--clients release=/client/arm-release/consumer.js`: that variant loads another copy of the client, a past revision. */
+const CLIENTS = Object.fromEntries(arg("--clients", "").split(",").filter(Boolean).map((kv) => kv.split("=")));
+const clientOf = (v) => (CLIENTS[v] ? `&client=${CLIENTS[v]}` : "");
 
 const sock = dgram.createSocket("udp4");
 const poke = (m) => new Promise((r) => sock.send(m, CONTROL, "127.0.0.1", () => r()));
@@ -36,7 +39,7 @@ async function oneRound(arm, round) {
   if (process.env.DEBUG) page.on("console", (m) => console.log(`  [page] ${m.text()}`)).on("pageerror", (e) => console.log(`  [error] ${e.message}`));
   const began = Date.now();
   const fetchArm = arm === "fetch" ? `&arm=fetch&series=${SERIES}&tag=r${round}-${began}` : "";
-  await page.goto(`${BASE}/lab/session-survival/index.html?variant=${arm}&fill=${FILL}&pace=${PACE}${fetchArm}`);
+  await page.goto(`${BASE}/lab/session-survival/index.html?variant=${arm}${clientOf(arm)}&fill=${FILL}&pace=${PACE}${fetchArm}`);
   await page.waitForFunction(() => globalThis.__wtpacsReady, null, { timeout: 30000 });
   const start = Date.now();
   const switches = [];

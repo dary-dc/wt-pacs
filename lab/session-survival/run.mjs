@@ -31,6 +31,9 @@ const BLINK_AT = Number(arg("--blink-at", 0));
 const ASKS = Number(arg("--asks", 0));
 /** Appended to the page's query: `recycle=N`, `sha=1`. */
 const QUERY = arg("--query", "");
+/** `--clients release=/client/arm-release/consumer.js`: that variant loads another copy of the client, a past revision. */
+const CLIENTS = Object.fromEntries(arg("--clients", "").split(",").filter(Boolean).map((kv) => kv.split("=")));
+const clientOf = (v) => (CLIENTS[v] ? `&client=${CLIENTS[v]}` : "");
 /** `--change`: at the cut, the worker's connection fires `change`, as a phone's would on a switch. */
 const CHANGE = process.argv.includes("--change");
 
@@ -64,7 +67,7 @@ async function runOne(variant) {
     page.on("worker", (w) => w.on("console", say(w.url().split("/").pop())));
   }
   const startAt = Date.now();
-  await page.goto(`${BASE}/lab/session-survival/index.html?variant=${variant}&fill=${FILL}&asks=${ASKS}${QUERY ? `&${QUERY}` : ""}`);
+  await page.goto(`${BASE}/lab/session-survival/index.html?variant=${variant}${clientOf(variant)}&fill=${FILL}&asks=${ASKS}${QUERY ? `&${QUERY}` : ""}`);
   let cutAt = Infinity;
   if (!NO_CUT) {
     await page.waitForFunction((n) => (globalThis.__wtpacsFrames ?? 0) >= n, CUT_AFTER, { timeout: 60000 });

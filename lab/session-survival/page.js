@@ -5,8 +5,9 @@
  * fill is gone. docs/ARCHITECTURE.md §The measurement this owes
  */
 const q = new URLSearchParams(location.search);
-/** `client=` loads another copy of the downloader — a mutant a cell built. */
+/** `client=` loads another copy of the client — a mutant a cell built, or a past revision — and its downloader by the `worker.js` beside it. */
 const { DownloaderClient } = await import(q.get("client") || "/client/transport/consumer.js");
+const WORKER = q.get("client") ? new URL("worker.js", new URL(q.get("client"), location.href)).pathname : "/lab/session-survival/worker.js";
 const variant = q.get("variant") || "built";
 /** `quick` is the same code with a tighter wait: what the default costs, not a proposed default. */
 const SURVIVAL = { today: false, built: undefined, quick: { stallMs: 1000 } };
@@ -78,7 +79,7 @@ async function finish() {
 
 const cfg = await (await fetch("/wt/dev-transport.json")).json();
 client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
-  port: new Worker("/lab/session-survival/worker.js", { type: "module" }),
+  port: new Worker(WORKER, { type: "module" }),
   decode: false,
   decoders: 0,
   survival: SURVIVAL[variant],
