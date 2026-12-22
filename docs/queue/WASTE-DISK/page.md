@@ -81,3 +81,76 @@ cache's own read-ahead (bytes the device read) is not observable without evictio
 lever. The WebSocket carries the same asks and the same planner and readers as QUIC (`transport/websocket.rs`
 `sessions.pipeline`), so the disk counts are the product's; how far a fill runs ahead of the reader at a stop is
 the link's queue, which differs between TCP and QUIC (named, not claimed for QUIC).
+
+## Result (2026-12-22, counted after this page's push at `c40cae002`)
+
+Runs: `lab/waste-disk/count.mjs` at `eb27d9b4e` (3 rounds, every cell; rows `lab/waste-disk/rows.jsonl`), and at
+`d247fefd8` the stop cells again with 5 s after the close (`rows-stop-5s.jsonl`, 3 rounds each: an added check, not
+pre-registered). Host: this 4-vCPU cloud container, kernel 6.18, loopback, one session at a time, far below
+saturation (not measured). Every warm and miss cell but stop gave the same count in all three rounds. Values below are
+round 0/1/2 where they differ. *The rows' `wire_frames` at `eb27d9b4e` is wrong (a frame is several 64 KiB messages);
+frames on the wire are `wire_bytes ÷ (frame + 8)`, fixed in `d247fefd8`; no claim here uses the field.*
+
+### Predictions against the counts
+
+| # | verdict | counted |
+| --- | --- | --- |
+| P1 | holds | warm fill, scroll, open: frame reads = frames sent (200, 24, 1), all `preadv2(RWF_NOWAIT)`; frame bytes read ÷ sent 1.000 |
+| P2 | holds | miss: blocking `pread64` = frames sent; ratio 1.000 |
+| P3 | holds | fill: 29 and 23 `fadvise64`; advised and never sent 0 |
+| P4 | holds | open: 8 calls on the bundle besides the frame's read; prefix bytes read 7 420 and 1 259 |
+| P5 | holds | jump: 201 reads for 200 frames sent (s164k), 25 for 24 (s2500k): exactly the one dropped named frame |
+| P6 | **refuted** (its bound) | stop: advised and never sent 3.7–21.7 MB, over the predicted ≤ 5.2 MB, because the fill ran on after the reader left (next table) |
+| P7 | holds | `io_uring_setup` 0 in every row |
+| P8 | holds | `clone*` 0 in every warm row, ≤ 1 in a miss row |
+
+### The table: resource, floor, counted, ratio
+
+| resource | floor | counted | ratio | needed or waste |
+| --- | --- | --- | --- | --- |
+| frame bytes read, open/fill/scroll | bytes sent | bytes sent | 1.00 | at the floor |
+| frame bytes read, jump | 200 / 24 frames | 201 / 25 | 1.005 / 1.042 | waste under 1.2: `FillReader::settle` drops the named frame when the next fill starts elsewhere; no row (below the rule's 1.2) |
+| frame bytes read, **stop** | frames the reader got (50–56 / 6) | s164k 1.29–2.30 warm, 1.06–1.60 miss; s2500k 1.67–2.17 | **up to 2.30** | **waste**: below |
+| frame reads a frame, warm | 1 | 1 (`preadv2` hits whole) | 1.00 | at the floor |
+| frame reads a frame, miss | 1 | 1 under the lever; 2 on a real miss (derived: an `EAGAIN` probe, then `pread64`) | 2 (derived) | needed: the probe keeps every hit on the executor with no hop (`docs/adr/disk-access.md` §1 item 1) |
+| copies a frame | 1 | 1 (bytes read = bytes sent; `frame_pool::hand_off` gives quinn the buffer itself, its unit test) | 1.00 | at this design's floor; 0 needs `mmap`, ruled out (`disk-access.md` §5) |
+| `fadvise64` a fill | 0 if the kernel's read-ahead sufficed | 29 / 23 | — | needed: measured, the kernel's window alone loses a walk of frames wider than it (`disk-access.md` §2 retracted claim, §9 row 260). A few calls past the end of the file advise nothing (derived: about 4 a full s164k fill); too small to act on |
+| advised and never sent, fill and jump | 0 | 0 | — | at the floor. Derived, not counted: a fill run that ends before the series' end advises up to 4 MiB past it (`FillReader::advise` does not know the run's end); no reader waits on it and no byte crosses the wire, and the gestures here never end a run early, so nothing is acted on until a count of the viewer's runs shows them |
+| open: calls on the bundle | 3 | 8 (2 `statx` of the path, `openat`, `statx` of the fd, `pread64` 16 B, `pread64` of the prefix, a 1 B probe, `close`) | 2.7 | waste in part: `SeriesTree::current` and `SeriesTree::open` each stat the path; `read_layout` reads the header twice; nothing done: five calls and a few kB once a series opens, beside 33–60 MB of frames, move nothing a reader or the server can feel |
+| open: bytes before the first frame | 16 + 12·N (2 416 / 304) | 7 420 / 1 259 | 3.07 / 4.14 | waste in part: `read_layout` reads and copies the metadata section, which the server drops (`FrameStore::open` keeps only the index); nothing done, for the reason above |
+| threads started a session | 0 | 0 warm, ≤ 1 miss | — | at the floor |
+| `mmap` a session (whole process) | 0 a frame | 0–4 a session, none a frame | — | at the floor a frame |
+| buffers held | 1 a frame in flight | fill 2, tile 4 (`named`, `in_flight` in the server's line) | 2 / 4 | needed: `disk-access.md` §1 items 2–3; idle sessions hold none (§9 row 255, measured) |
+
+### The waste: a fill reads on after its reader has gone
+
+Counted: at **stop** the server read 3–73 frames the reader never got (s164k), 4–7 (s2500k); of them 1–66 were read
+**after** the client's close, and the 5 s check gives the same scale (0–36 after the close; the session then ended, its line logged).
+Frame bytes read ÷ sent reached 2.30.
+
+From the code: the WebSocket reader sees the client's Close and `forward` (`server/src/transport/server.rs`) returns
+`Break` with no ask, by design ("`None`, the peer's goodbye, stops it with no ask, so the loop ends when it next
+waits"). A fill never waits: `steps` polls with `asks.try_recv().ok()`, which reads a closed channel as "no ask", so the
+fill reads and writes on until a write to the socket fails. `docs/WIRE.md` (*A goodbye is not an error*) calls that Close, and a FIN on the
+control stream, a goodbye that ends the session. On QUIC a browser's `close()` reaches the reader as an error, which
+the planner ends on at the next frame (`Command::Failed`); that the QUIC path is free of this is **theory**, not counted
+here. The fix: the goodbye is an end, `Ok(None) => Command::EndSession` in `forward` (one line), or `steps` reading a
+closed channel as an end. It gives the server back the disk reads and the bytes on the socket after a reader leaves
+mid-fill over the WebSocket: up to 66 frames, 10.8 MB, in these cells; the reader sees nothing different. Risk: a client
+that finishes its control stream right after asking and still wants the fill would lose it; `docs/WIRE.md` already
+says that is a goodbye. Row **GOODBYE-ENDS-FILL** and its review are appended to the queue file.
+
+Frames read before the close and never received (0–7) sat in the socket's buffers when the reader left: that is the
+link's queue, not the disk's, and is the transport area's (handed to WASTE-TRANSPORT and SENT-BYTES).
+
+### In plain words
+
+For one reader, the server's disk side does almost exactly the least it can: every frame it sends it reads once, in
+one call, copied once, with no thread hop when the frame is in memory, and it starts no thread and holds no buffer a
+session does not need. The one real waste is at the end of a session: when a reader leaves in the middle of a fill
+over the WebSocket, the server does not stop at the next frame, as its own wire contract says it should, but keeps
+reading and sending until the socket refuses, which here was up to 66 frames (10.8 MB) of disk and network for a
+reader who is gone. A one-line change fixes it and is queued with its review. Two small costs were found and left
+alone because they cannot be felt: opening a series makes five more calls and reads a few kB more than it needs, and a
+jump mid-fill reads one frame twice. All of this is on synthetic series, one session at a time, on one cloud
+container, counted, not timed; nothing here says where a host saturates or how many sessions it holds.

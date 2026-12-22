@@ -147,6 +147,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
 | WASTE-DISK-REVIEW | 12-22 15:20 | WASTE-DISK done | blind, §Reviews; not merged | 12-26 12:00 |
+| GOODBYE-ENDS-FILL | 12-22 15:50 | — | `claude/goodbye-ends-fill` from `claude/release-v0`, draft PR into it; its status file; not merged | 12-25 12:00 |
+| GOODBYE-ENDS-FILL-REVIEW | 12-22 15:50 | GOODBYE-ENDS-FILL done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-CLIENT | 12-22 15:20 | — | `docs/queue/WASTE-CLIENT/page.md`, §The waste brief; counts on `claude/waste-client` | 12-25 12:00 |
 | WASTE-CLIENT-REVIEW | 12-22 15:20 | WASTE-CLIENT done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-DECODE | 12-22 15:20 | — | `docs/queue/WASTE-DECODE/page.md`, §The waste brief; counts on `claude/waste-decode` | 12-25 12:00 |
@@ -872,6 +874,28 @@ By §The waste brief of this file (read it whole); area TRANSPORT.
 ### WASTE-DISK
 
 By §The waste brief of this file (read it whole); area DISK.
+
+### GOODBYE-ENDS-FILL
+
+*Plan.* Appended by WASTE-DISK (`docs/queue/WASTE-DISK/page.md` §Result): a fill reads and sends on after a
+WebSocket reader's Close, up to 66 frames (10.8 MB) in its stop cells, because `forward` in `server/src/transport/server.rs`
+turns the goodbye into no ask and `steps` polls with `asks.try_recv().ok()`, which reads a closed channel as "no ask".
+Decides: whether the goodbye ends the session at the next frame. Options, simplest first: (a) `Ok(None) =>
+Command::EndSession` in `forward`; (b) `steps` ends when `try_recv` says `Disconnected` (also covers a reader that
+stopped any other way). Ruled out by: a client that finishes its control stream while still wanting a fill
+(`docs/WIRE.md` *A goodbye is not an error* says that is a goodbye; grep both clients for a FIN or a Close sent before
+leaving). Checked by: a server test that a goodbye mid-fill ends it within one frame, on the WebSocket and on QUIC's
+control-stream FIN, mutated (revert the line: it fails); `scripts/perf_counts.baseline` unchanged; then
+`lab/waste-disk/count.mjs --only <fixture>/<cache>/stop` on the parent and on the fix, interleaved in `lab/order.mjs`
+order, s164k and s2500k, warm and miss, 6 rounds each, its page pushed before the first counted row with the
+prediction (frames read after the close ≤ 1 on the fix). Correct in place the comment on `forward` and
+`docs/WIRE.md`'s line if either changes. The QUIC path's behaviour on a browser `close()` is counted if a browser
+harness reaches it here (`lab/harness/cellcheck.sh`), else named as theory.
+
+### GOODBYE-ENDS-FILL-REVIEW
+
+Blind, §Reviews: the test mutated again, the stop counts recomputed from the rows, the page pushed before its rows,
+nothing outside the brief changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### WASTE-CLIENT
 
