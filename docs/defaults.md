@@ -32,18 +32,20 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | `--opening-ask` | on | `server.rs:58` | `docs/ARCHITECTURE.md` §The opening ask: "**On by default** since 2026-10-02 (a measured win with no cell against it)" | measured |
 | `--websocket` | off | `server.rs:61` | `docs/WIRE.md` §The WebSocket mapping: "Off by default"; **harmless**: QUIC is the product's link and "one process serves both", so off only leaves the TCP port closed until a deploy asks for it; no measurement chose off | none |
 | `--congestion` | `bbr` | `server/src/transport/tuning.rs:15–17` | `docs/adr/stream-shape.md` §Adopted: ranked streams under `bbr` cost in none of 30 readings on the five relay forms and help in 18; `cubic-restart`, the default from 2026-10-02 (`docs/transport/transport-conclusions.md` §3 *After a blink*), stays a flag | measured |
-| `--send-window-bytes` | quinn's default | `tuning.rs:60–61` | `transport-conclusions.md` §3 *Flow-control windows*: "Windows stay at quinn's defaults." | measured |
 | stream receive windows | quinn's default (not set in `server/`) | — | `docs/adr/transport-quic-stream-receive-window-defaults.md`: "**Ship and measure with quinn / wtransport stack defaults for stream flow control.**" | measured |
 | `--max-idle-timeout-ms` | quinn's default (30 s by the ADR; quinn's source not read) | `tuning.rs:63–64` | `docs/adr/transport-idle-sessions.md` (proposed): "The current default is the library's 30 s, which is below the browser's own and leaves no margin." It proposes 60 s, not accepted | none |
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
 | `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for this release, the link work later (Amendment 2) | owner |
-| `--initial-rtt-ms` | quinn's 333 ms | `tuning.rs:77–78` | `transport-conclusions.md` §3 *The first timeout, at 1 % loss*: "**Not changed**: the right number is the target's round trip, which this rig cannot stand in for" | none |
 | `--max-sessions` | 256 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the owner's quarter (2026-12-15) of the first guess, 1024, the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold; neither measured on one (*corrected 2026-12-16*: 1024 until then) | none |
 | `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then) | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
+`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`, `--send-window-bytes`, `--initial-rtt-ms`;
+`--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
+window, as `transport-conclusions.md` §3 *Flow-control windows* chose ("Windows stay at quinn's defaults.", measured),
+and quinn's 333 ms initial RTT, which §3 *The first timeout, at 1 % loss* left "**Not changed**: the right number is the
+target's round trip, which this rig cannot stand in for" (*corrected 2026-12-22*: both were default-build flags until then).
 
 ## Server: environment, build and constants
 

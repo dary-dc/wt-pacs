@@ -59,7 +59,8 @@ at `6e9c126`.
 | **Runtime shape** | **One endpoint on the multi-thread runtime.** One endpoint per core won every single-session cell and most saturation cells, and **12 of 16 NAT rebinds kill the session** on it. Parked at `d9ebe32` (§6) |
 
 `--congestion cubic | bbr`, `--initial-window-bytes`, `--initial-rtt-ms`
-and `--opening-ask false` are flags, each for the cell named where it is measured below.
+and `--opening-ask false` are flags, each for the cell named where it is measured below; `--initial-rtt-ms` and
+`--send-window-bytes` only in a `lab-levers` build since 2026-12-22 ([`../defaults.md`](../defaults.md)).
 `--packet-threshold`, `--persistent-congestion-threshold` and `--ack-frequency-max-delay-ms` were
 removed with their variants once closed (§3, [`../CLIENTS.md`](../CLIENTS.md) §ACK frequency, by browser);
 code: `git show archive/arms-2026-10-03:server/src/transport/tuning.rs`.

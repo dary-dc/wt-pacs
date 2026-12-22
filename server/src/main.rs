@@ -110,20 +110,18 @@ mod tests {
     #[test]
     fn every_transport_flag_the_lab_passes_parses() {
         let flags = [
-            "--send-window-bytes", "1",
             "--max-idle-timeout-ms", "2",
             "--keep-alive-interval-ms", "3",
             "--congestion", "bbr",
             "--initial-window-bytes", "4",
-            "--initial-rtt-ms", "5",
         ];
         let tuning = TransportTuning {
-            send_window: Some(1),
+            send_window: None,
             max_idle_timeout_ms: Some(2),
             keep_alive_interval_ms: Some(3),
             congestion: Congestion::Bbr,
             initial_window: Some(4),
-            initial_rtt_ms: Some(5),
+            initial_rtt_ms: None,
             reply_repeated_initial: false,
             segmentation_offload: true,
         };
@@ -138,6 +136,7 @@ mod tests {
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
             &["--advise-tile-names"], &["--fill-resumes-after-asks"],
+            &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -164,6 +163,7 @@ mod tests {
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial",
             "--advise-tile-names", "--fill-resumes-after-asks",
+            "--send-window-bytes", "1", "--initial-rtt-ms", "5",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -174,6 +174,8 @@ mod tests {
             reply_repeated_initial: true,
             advise_tile_names: true,
             fill_resumes_after_asks: true,
+            send_window_bytes: Some(1),
+            initial_rtt_ms: Some(5),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);

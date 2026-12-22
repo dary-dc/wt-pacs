@@ -2172,6 +2172,20 @@ mod tests {
         }
     }
 
+    /// `--send-window-bytes` and `--initial-rtt-ms` reach the transport tuning the endpoint is built from, and its banner.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_send_window_and_initial_rtt_reach_the_tuning() {
+        let fx = Fixture::new(1);
+        let lab = LabLevers { send_window_bytes: Some(2_000_000), initial_rtt_ms: Some(100), ..LabLevers::default() };
+        let applied = lab_levers::apply(ServeConfig { lab, ..fx.config() });
+        assert_eq!((applied.tuning.send_window, applied.tuning.initial_rtt_ms), (Some(2_000_000), Some(100)));
+        let banner = applied.tuning.describe();
+        assert!(banner.contains("send_window=2000000") && banner.contains("initial_rtt_ms=100"), "{banner}");
+        let unset = lab_levers::apply(fx.config());
+        assert_eq!((unset.tuning.send_window, unset.tuning.initial_rtt_ms), (None, None));
+    }
+
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the
     /// same series unforced reads it from the page cache it was just written into.
     #[cfg(feature = "lab-levers")]
