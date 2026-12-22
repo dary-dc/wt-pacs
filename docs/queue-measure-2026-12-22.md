@@ -169,9 +169,11 @@ Closes 2026-12-29 23:59 UTC.
 | IDLE-DECODERS-FIX-REVIEW | 12-22 16:30 | IDLE-DECODERS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-OPEN | 12-22 15:20 | — | `docs/queue/WASTE-OPEN/page.md`, §The waste brief; counts on `claude/waste-open` | 12-25 12:00 |
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
-| SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
+| SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
 | SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
-| PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
+| SENT-BYTES-PAGE-FIX (added 12-22 17:55 by SENT-BYTES-REVIEW) | 12-22 17:55 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
+| SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:55 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
+| PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
 | PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
 | NATIVE-PARTS-SURVEY-REVIEW | 12-22 15:20 | NATIVE-PARTS-SURVEY done | blind, §Reviews; not merged | 12-25 20:00 |
@@ -1023,6 +1025,22 @@ re-run. `bbr-bound` is an arm there: COMPLEXITY-SUMMARY item 6's removal waits f
 *Added 12-22 16:35, from SENT-BYTES's result:* the excess is ours (2.11 through the relay, 2.05 through a kernel qdisc, the kernel's `bbr` 1.07). Arms: today; `bbr-bound` (half the bytes and CPU, jump and gap better, the whole fill 1.5 to 1.8 % slower on the kernel link); and **the cause itself**, the pacer
 following BBR's own rate and not 1.25 × window ÷ round trip. `transport-conclusions.md` set "a pacer patch alone" aside before this was measured: say from its text whether that reason still holds, before building. Theory first on 40 and 150 ms, shallow and deep queues, random loss. The trade between a slower whole fill and half the bytes is shown to the owner, not decided.
 Also here: a jump makes the server write about 29 % more frame bytes, because frames asked again are written twice; with JUMP-WAIT-FIX's change in, count it again, and fix what is left.
+
+### SENT-BYTES-PAGE-FIX
+
+*Plan.* From `docs/queue/SENT-BYTES-REVIEW/findings.md` B1, M1, m1 to m6. Decided: the page and `design.md` only, on
+`claude/sent-bytes` (PR 633), no new run. Simplest first: (1) B1: `docs/transport/design.md`'s `bbr` option states the
+40 ms overflow as measured (share of QUIC visits, their ratio, `exact-frames-under-loss.md` §11 and its `c40` rows) in
+place of "none at 40 ms"; `sent-bytes.md` §9 gets a dated correction of §1's, §3's and the scope's 40 ms reading
+(measured, from those rows), saying §3's 2 × BDP theory misses those visits; §1–§8 stay as pre-registered. (2) M1: P7
+reads refuted (favourably). (3) m1 to m5 in the page's words; m6 a test that fails when the relay's `lost` term is
+dropped, mutated. Checked by: the review recomputing the 40 ms counts from the rows; `checks.test.mjs`; nothing else
+changed.
+
+### SENT-BYTES-PAGE-FIX-REVIEW
+
+Blind, §Reviews: B1, M1 and m1 to m6 closed as the findings ask, the 40 ms counts recomputed from the rows, the new test
+mutated, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PHONE-CONTROLLER-CELL
 
