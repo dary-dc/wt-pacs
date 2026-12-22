@@ -8,6 +8,15 @@ fetched 2026-12-22), **measured** (a row timed or saw it, the rows named), **der
 §6 (what each platform migrates, read 2026-12-20) and [`network-change.md`](network-change.md) §4–§5 (what a change costs,
 the phone's rows), and repeats neither.*
 
+**The answer in short.** Safari does not migrate HTTP/3 (WebKit never opts in, *source*), but that is not why a reader
+on Safari loses the session: the product's session is WebTransport, which no browser migrates, Chromium on Android
+included. On two macOS runners Safari 27.2 ended its WebTransport session 0.04–0.18 s after the session's address was
+removed, and a 3 s loss ended it as surely as a 20 s one, while the WebSocket rode out 3 s (*measured*, loopback, 12 of
+12 and 6 of 6). So on Safari the re-dial starts at once, and every loss costs one. On the product's numbers a move would
+save the re-dial's round trips and the transport file, 0.2–0.56 s of a 1.6–2.7 s wait, and a better re-dial takes back
+part of that on the web (*derived*). The share of readers on Apple devices is not known. "The product must be native"
+does not follow; what would make it follow is in §5.
+
 ## The chain, link by link
 
 The claim as given: *"many readers use Apple devices; Safari does not migrate HTTP/3; so the web cannot serve them across a
@@ -18,7 +27,7 @@ network change, and the product must be native."* Taken apart:
 | L1 | many readers use Apple devices | **not known here** | the missing number (§5) |
 | L2 | Safari does not migrate HTTP/3 | source (WebKit) and theory (beneath it) | §1 |
 | L3 | the product's session would migrate if Safari migrated HTTP/3 | source | no: the session is WebTransport, which no browser migrates; HTTP/3 `fetch` is not the product's wire (§1) |
-| L4 | without migration the web "cannot serve them across a network change" | measured on Android Chrome, run below on Safari | §2, §3 |
+| L4 | without migration the web "cannot serve them across a network change" | measured on Android Chrome; on Safari, measured on macOS runners | it serves them by a re-dial, which Safari starts at once; the cost is §3's |
 | L5 | a native app would serve them better, by enough to be the product | theory | §4 |
 
 ## 1. What Safari does with each connection when the network changes (sources, re-read 2026-12-22)
@@ -146,6 +155,9 @@ not counted. The first run on each runner that completes every round with dials 
   one folder a runner (`rows.jsonl` a row a round, `where.txt`, `server.log`, `page.log`; the logs with their ANSI colour
   codes stripped, `rows.jsonl` byte-identical to the artifact's); the setup run's in `setup-51183971548/`.
 
+* Not counted: run `51188955135` at `da2c1b3bc`, started by the push of these rows (the workflow takes every path under
+  `lab/apple-network-change/`), cancelled before its rounds.
+
 ### Results (*measured*, behaviour only)
 
 Both runners: Safari 27.2, arm64; `macos-15` is macOS 15.8.3 (24H241), Safari build 20625.2.8.18.4; `macos-26` is macOS
@@ -206,12 +218,14 @@ client that moves its connection (both *theory*, the bands of §4 there):
 The difference is `(D_wt − D_os) + T + 2.1R` (*derived*). On the phone's mobile path (`R` 49–111 ms at the server,
 *measured*): the dial `2.1R` is 0.10–0.23 s and the transport file `T` (`2R`–`3R`) 0.10–0.33 s (*derived*), together 0.2–0.56 s
 of the 1.6–2.7 s the reader waited (*measured*). The rest is the phone's switch `S` and the noticing `D`, which a move pays
-too for `S` (*theory*), and for `D` only in the part where the OS tells a native app sooner than the page learns (§2's run
-reads Safari's part). A half-received frame, sent again whole on a re-dial, is the one more loss (`X(F)` against `X(f)`).
+too for `S` (*theory*), and for `D` only in the part where the OS tells a native app sooner than the page learns. On
+Safari that part is small where §2's run reaches: Safari closed the session 0.04–0.18 s after its address went
+(*measured*, macOS, loopback), so the product's re-dial starts then, not after its 3 s timer; on an iPhone it is not
+measured. A half-received frame, sent again whole on a re-dial, is the one more loss (`X(F)` against `X(f)`).
 
 **What a better re-dial removes on Safari** (*theory*): `T`, by not fetching the transport file again before a re-dial
 (0.10–0.33 s here); the dial's second round trip, with 0-RTT where Safari offers it (not read for Safari's WebTransport,
-reconnect-0rtt.md); and the noticing, by a shorter silence timer, since Safari gives the page no network-type signal:
+reconnect-0rtt.md); and, where Safari does not close the session itself, the noticing, by a shorter silence timer, since Safari gives the page no network-type signal:
 MDN's browser-compat-data (`main` at `f1c5d4cde171`, read 2026-12-22) lists `api.NetworkInformation` for Safari as
 `"version_added": false` and Safari on iOS as its mirror (*source*). What it cannot remove is `S`, the device's own switch,
 and the dial's first round trip. So the most a move saves over the best re-dial on Safari is about one to two round trips,
@@ -250,11 +264,20 @@ is true but is not the reason:
 5. **The web cannot do as well some other way.** Every browser re-dials, Chromium on Android too (L3), so this is a
    reason for native on every platform or on none.
 
-**What would refute it.** A count of visits where Apple devices are a small share; §2's run showing Safari rides out a
-short loss on the same session (then the common keep-the-address changes, cell to cell and short outages, cost a Safari
-reader nothing); a device reading where a better re-dial on Safari comes within one or two round trips of a native move.
-**What would strengthen it**: Safari ending a session late on a real Wi-Fi loss (a long `D` the page cannot shorten), a
-large Apple share in the visit reports, and a measured rate of Wi-Fi-lost changes during readings.
+**What would refute it.** A count of visits where Apple devices are a small share; a device reading where a better
+re-dial on Safari comes within one or two round trips of a native move. §2's run took one candidate refuter off the
+table: Safari does **not** ride out a short loss on the same session (a 3 s loss ended it, 6 of 6), so on Safari a short
+outage that a moved or a patient connection would survive costs a re-dial; it also showed Safari tells the page at once,
+so the re-dial is not late. **What would strengthen it**: the same early close on an iPhone for losses that keep the
+address (a short outage; a cell-to-cell change, which by network-change-ranking.md keeps it and should not touch the
+local address at all, *theory*), a large Apple share in the visit reports, and a measured rate of Wi-Fi-lost changes
+during readings.
+
+**As it stands** (scope: WebKit `main` 2026-12-22, Safari 27.2 on two macOS runners, the product's numbers from one
+Android phone): L2 holds and is beside the point; L3 fails (no browser migrates the product's session); L4 holds in
+the weak sense that every browser re-dials, and Safari re-dials early, not late; L5 is unproven: the measured gap
+between a re-dial and a move on the product's numbers is a fraction of a second against a wait dominated by the device's
+own switch, and L1 is unknown. The claim "the product must be native" does not follow from it today.
 
 ## Fixtures and limits
 
@@ -263,3 +286,20 @@ loopback (no loss, no real radio, no interface going down), one address removed 
 ends losing it at once, 3 rounds a cell, one frame size (128 KiB, 40-frame synthetic series, `lab/safari-session/make_series.py`),
 the server built for macOS with pool reads (`lab/safari-session/macos_build.py`). Nothing here is an iPhone's or iPad's:
 iOS's Network.framework may act on a lost Wi-Fi interface differently from macOS on a removed loopback alias.
+
+## For the owner, in plain words
+
+The claim was: many of our readers have Apple devices, Safari cannot carry a connection across a network change, so the
+web cannot serve them and we must go native. The middle step is true but is not what matters: our viewer's connection
+is of a kind that no browser carries across a change, Chrome on Android included, so every browser reconnects, and that
+is already how the viewer works. We then drove the real Safari on two of GitHub's Macs and pulled the network address out
+from under a live connection. Safari dropped our connection within a fifth of a second and told the page at once, so the
+viewer can reconnect straight away rather than wait for its own 3-second timer; but Safari dropped it even when the
+address came back after 3 seconds, so on Safari every short drop costs a reconnect (the slower WebSocket backup rode out
+the 3 seconds). On our own measured numbers, a reconnect costs about a fifth to half a second more than a moved
+connection would, out of the 1.6 to 2.7 seconds a reader waited when a phone left Wi-Fi; most of that wait is the phone
+switching networks, which a native app pays too. A native Apple app could move its connection only with Apple's
+"handover" setting on Apple's own networking, which does not speak our viewer's protocol, or with our own QUIC code in
+the app. Two things are not known and would decide it: how many readers use Apple devices (the visit reports' browser and
+system fields can count it, minding that an iPad's Safari calls itself a Mac), and whether an iPhone behaves as these
+Macs did. Nothing here ran on an iPhone or an iPad.

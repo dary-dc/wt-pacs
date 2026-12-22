@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; Apple readers and a network change); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -100,6 +100,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
+
+* **Apple readers and a network change**: the chain "Safari does not migrate, so native" taken apart; Safari closes a
+  session at once on a lost address and on a 3 s loss (two macOS runners): [`../transport/evidence/apple-network-change.md`](../transport/evidence/apple-network-change.md),
+  `claude/apple-network-change`, its blind review next. Owed: the same on an iPhone; the Apple share from the visit reports.
 
 ## PRs
 
