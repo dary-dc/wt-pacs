@@ -420,8 +420,9 @@ function serveKept() {
   for (const i of records.keys()) if (decodeAt.has(i) && owed(i)) found.add(i);
   const next = [...found].sort((a, b) => place(a) - place(b)).slice(0, take);
   const near = new Set(next);
-  const left = [...queue.ask, ...queue.fill].filter((i) => !near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i));
-  if (left.length) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.includes(i)));
+  const left = new Set();
+  for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i)) left.add(i);
+  if (left.size) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.has(i)));
   next.forEach((i, at) => {
     const priority = at < cfg.askDepth ? "ask" : "fill";
     if (fromCache(i, priority)) records.get(i).forWant = true;

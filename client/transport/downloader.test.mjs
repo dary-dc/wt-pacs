@@ -2054,6 +2054,28 @@ async function aReopenLooksOnlyAtTheNextFrames() {
 if (built) await aReopenLooksOnlyAtTheNextFrames();
 
 /**
+ * Test S16: frames read for the want and pushed out of the queue by frames landing from the wire, none read for it left,
+ * are still read in their turn. Mutant: a kept, unread frame of the want not counted as kept for it.
+ */
+async function keptFramesPushedOutAreStillRead() {
+  const { w, made, ack } = await cacheWorld("pushed-out-read", await storeHolding(range(5, 10)));
+  await onmessage({ data: { kind: "want", indices: range(0, 11) } });
+  land(w, [0]);
+  await tick();
+  land(w, [1]);
+  await tick();
+  const seen = [];
+  for (const i of [2, 3, 4, 10]) {
+    seen.push(...(await drain(made, ack)));
+    land(w, [i]);
+    await tick();
+  }
+  seen.push(...(await drain(made, ack)));
+  check(seen.slice().sort((a, b) => a - b).join() === range(0, 11).join(), `all 11 frames decoded, 5-9 read (${seen})`);
+}
+if (built) await keptFramesPushedOutAreStillRead();
+
+/**
  * A frame asked of the wire again after its decoder was lost, the session having closed while idle and its re-dial
  * failing, is a lost ask: failed as `lost`, so the view wants it again, as every other frame whose dial failed
  * (docs/client/design.md §Decided), not withheld for the session.
