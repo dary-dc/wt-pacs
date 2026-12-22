@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:47 UTC
-heartbeat: 2026-12-22 17:47 UTC
+heartbeat: 2026-12-22 17:48 UTC
 by: 8pgZHsqB
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ form, where the container runs it. Ends "ready to merge: branch, commit" or fix 
 
 ## Resume
 
+2026-12-22 17:48 UTC: 17:58: diff read (2 files, 5 lines), m1 m2 recomputed from memory.jsonl: both right, every other number on lines 220-222 and 260-262 rechecked. Next: gate --quick --no-browser on 5fde34b7a in /tmp/wt-rev, then findings and done.
 2026-12-22 17:47 UTC: claimed. Next: the brief.
 
 ## Result
