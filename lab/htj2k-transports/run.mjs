@@ -187,6 +187,7 @@ async function visit(round, name, kind, prev) {
       const ss = sh(`nsenter --net=${netns} ss -tin state established '( sport = :${WT_PORT} or sport = :${H2_PORT} )' || true`);
       row.tcpCongestion = [...new Set([...ss.matchAll(/(\S+) wscale:/g)].map((m) => m[1]))];
       if (arm.ws) row.upgrade = new RegExp(`${SERVER_IP}:${WT_PORT}\\s`).test(ss) ? "websocket" : null;
+      if (r.timedOut) row.ss = ss;
     }
     const at = (t) => (t === null || t === undefined ? t : t - r.dial);
     Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), end: at(r.end),
