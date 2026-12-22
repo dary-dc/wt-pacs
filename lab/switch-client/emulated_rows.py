@@ -219,7 +219,11 @@ def one(run, server_log):
     t_last, size = last[frame]
     out.update(frame=frame, a_ms=_ms(t_ask, t_sw), wait_ms=_ms(t_last, max(t_ask, t_sw)))
     sent_new = None if first_new is None else first_new - R_S[net] / 2  # the router's capture is one way downstream
-    lo, hi = predicted(arm, kind, net, size, ask, t_ask, max(t_ask, t_sw), action if arm != "C0" else sent_new)
+    kept = [n for t, e, f, b, n in r if e == "keep" and t >= t_sw]
+    if kept and frame in {int(f) for f in re.findall(r"\d+", kept[0].split("frames=")[1])}:
+        lo, hi = kept_on_old(size, ask, t_ask - t_sw)
+    else:
+        lo, hi = predicted(arm, kind, net, size, ask, t_ask, max(t_ask, t_sw), action if arm != "C0" else sent_new)
     out.update(pred_lo_ms=lo, pred_hi_ms=hi,
                inside=int(lo is not None and lo - 5 <= out["wait_ms"] <= hi + 5) if lo is not None else "")
     return out
@@ -242,6 +246,16 @@ def predicted(arm, kind, net, size, ask, t_ask, t_from, t_act):
     lo = before + max(cost[0] - late, rr) + x_lo
     hi = before + max(cost[1] - late, rr) + x_hi
     return round(lo * 1000), round(hi * 1000)
+
+
+def kept_on_old(size, ask, asked_s):
+    """NM §4's make-before-break row: a frame in flight finishes on the old path as if nothing had changed. From the
+    switch: a pace's ask, `asked_s` from it, took the old path's whole cost; a fill's frame, anything up to it."""
+    xfer = size * 8 / RATE_BPS
+    whole = (R_S["cell"] + xfer, R_S["cell"] + xfer + size * INITIAL_RTT_S / INITIAL_WINDOW)
+    if ask == "fill":
+        return 0, round(whole[1] * 1000)
+    return tuple(round(max(0.0, w + asked_s) * 1000) for w in whole)
 
 
 def _ms(t, origin):
