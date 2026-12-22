@@ -1065,6 +1065,12 @@ fixtures and limits named. Rows touching `client/transport/downloader.js` (the f
 *Plan.* Page row 1. (a) The stall measures silence from the oldest work still owed, not the last ask: `issuedAt` set only when nothing was owed; (b) `quietMs` back to `deadlines.stallMs` once a new session delivers a byte,
 as the dial's deadline already returns. Tests: at a reading pace (an ask every 250 ms, no byte) the stall fires by 3 s; after a re-dial that delivers, the next dead path is found at 3 s. Then the handover tool's dry run
 (`connection-migration.md` §its cell, loopback) re-run, both arms interleaved: the re-dial at ≈3 s, not 6.45 s. Risk named: a slow frame on a slow link wrongly called dead (`ARCHITECTURE.md` §Detection by the bytes).
+*Corrected (FINDINGS-WITHOUT-ACTION-REVIEW M1, 12-22)*: (b) changes the documented rule "each re-dial that silence causes doubles the wait for the next"
+(`ARCHITECTURE.md:1665-1666` at `claude/release-v0` `55da266aa`). What it removes is measured there: "three stalls, each waiting out `stallMs`, and the wait
+doubles after each re-dial it caused … so the third costs 12.8 s", +22.5 to +25.4 s on a ~25 s, 61 MB fill (`:1753`, `:1757-1760`). The risk it adds, first left
+unnamed: the `radio` cell's false re-dials ("a false re-dial in 3 of 7, all completed", `:1683`) recur at 3 s instead of backing off. So the interleaved run
+also runs the `radio` and `slow` cells of `lab/session-survival/cells.sh`, both arms; rule, written before any row: (b) is kept only if false re-dials and
+completions are not worse in either cell (count and completed of 7, each round paired), else (a) ships alone and (b) goes to the owner with its cells.
 *WASTE-CLIENT-REVIEW M2 (12-22):* also clear `watch`'s timer when nothing is owed: it fires once ≈3 s after a fill
 (`docs/queue/WASTE-CLIENT/page.md` R11); `lab/waste-client/count.mjs` counts R11 = 0 cold on the fix.
 
@@ -1073,12 +1079,28 @@ as the dial's deadline already returns. Tests: at a reading pace (an ask every 2
 *Plan.* Page row 2; EXACT-BEHIND-FILL's §5 is the protocol's start, the owner's Amendment 12 the decision. The view's downloader pauses its fill while an exact frame is owed and resumes when it lands or fails; a jump's ask
 is never held. Options simplest first: P (pause the fill's asks), P′ (pause only the keep part), B (bound the fill's bytes in flight) as the second arm. Interleaved against the release on the relay's LOSS, DEEP18, LTE and
 CLEAN forms: the lossless picture's wait and the view's refill, rule written before any row. Adopted only if the wait falls and the refill's cost is named for the owner.
+*Corrected (FINDINGS-WITHOUT-ACTION-REVIEW B1, 12-22)*: the plan above left out R, the owner's route, and rewrote an existing protocol. This row runs
+`docs/design/exact-behind-fill.md` §5 (`claude/exact-behind-fill` `050087d5b`) as written: **arms** the release; P; B; P with B; P with R; and, in the
+read-ahead cells only, P′ (P pauses the whole fill, P′ the keep part only). R is built on the client by the owner's call of 2026-12-12 (that file's §8): at
+the pause each fill stream's reader is cancelled, a stream stop that ends that stream only; the server's half is in (`600b96832`, `docs/WIRE.md:31`).
+**Cells** X during the fill (window preset) and during the keep part (read-ahead) on the relay's LOSS, DEEP18, LTE, CLEAN; the host cell is left out, as
+this file runs nothing on the lab host, and the page says so as a limit. Williams order, 10 rounds a cell; §5's readings; **§5's rule unchanged** (P adopted
+if the press improves beyond its interval on at least two of LOSS, DEEP18, LTE under window, no cell's J1 or first picture slower beyond its interval, the
+refill cost reported; B and R each only if it adds to P on the same terms; P′ against P in the read-ahead cells). §4 is why R and B are run: "P alone may
+gain little of the excess". The per-cell predictions are on the page, pushed before the first counted run (§5 asks them of a session that does not run
+the row: a worker that writes them itself says so as a limit). §5's fixtures and limits are named in the result.
 
 ### REPLACED-DECODER-GROUP
 
 *Plan.* Page row 3. In `replace`, a frame of the dead decoder that is not a keyframe is dispatched again from its group's keyframe (from the cache or its copy, else asked of the wire), so the new decoder decodes the group
 through. Test first: G > 1, frame 0 decoded, the decoder lost holding frame 1; frame 1 must arrive, not be withheld. The contract rig's pin changes (`hidden-page-decode.md:71-73` names it): the PR names the changed
 expectation for the owner.
+*Corrected (FINDINGS-WITHOUT-ACTION-REVIEW M2, 12-22)*: a second way the same group is lost, first left out. `docs/av1/README.md:1722-1726`: "At G > 1 a
+fixed bound loses whole groups on any CPU slow enough for one frame to take 2 s … Re-asking the group from its keyframe after a mid-group flush also
+works" (proposed, not built); at 4× CPU "six slices stayed on their previews for the rest of the visit" (`:1729-1730`). Still holds: `client/decode/av1-webcodecs.js:47`
+`STALL_MS = 2000`, the race at `:100`. The row covers both with one mechanism, the group asked again from its keyframe on the decoder that decodes next,
+and one test each that fails first: (i) a decoder replaced mid-group, as above; (ii) a group flushed mid-way by the stall bound: its later frames arrive,
+not withheld. Neither path is allowed to re-ask a group more than once a failure (no loop on a frame that never decodes).
 
 ### DAV1D-ON-NEED
 
@@ -1090,6 +1112,12 @@ What it gives a phone whose WebCodecs refuses AV1: nil, said.
 
 *Plan.* Page row 5. Re-pin emscripten to the 6.0.x of the measured `em6` glue with `wasmBinary` restored (the codecs page's recipe fix); a test that the glue asks one `.wasm`. Interleaved against today's build with an
 A/A arm on one GitHub runner (§CI machines): decode time a frame on the projections and `ffdm_d`; adopted only where A/A spread is under the effect. The decoders' rebuild is in the gate (docker): CI's run read after the push.
+*Corrected (FINDINGS-WITHOUT-ACTION-REVIEW B2, 12-22)*: "adopted only where A/A spread is under the effect" adopts per cell, and a pin is one build for every
+set; it also replaced the written rule. The row runs P-EMSDK's rule as written, `docs/decode/README.md:3055-3056` (at `claude/release-v0` `55da266aa`; the review
+cited `:3046-3048` at `822bfd511`): "adopt when ≤ ×0.97 on every set at 1× and 4× in ≥ 8 of 10 rounds and no fill over ×1.01", over P-EMSDK's sets, a frame,
+a cold ask and a fill. The A/A arm only names the cells the runner can resolve; it adopts nothing. The page also names the owner's pending call: EMSDKNET's
+verdict "the cells, for the owner" (`:3281`), not adopted on the codecs page "by its every-set rule" (`docs/codecs/README.md:163`). Where the rule fails, the
+pin stays and the cells go to the owner.
 
 ### LIST-CONNECT-WORKER
 
