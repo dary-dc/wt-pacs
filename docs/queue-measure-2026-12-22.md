@@ -48,6 +48,8 @@ Closes 2026-12-29 23:59 UTC.
 | LOCAL-LINK-IOS-SIMULATOR-REVIEW | 12-22 00:00 | LOCAL-LINK-IOS-SIMULATOR done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELAY-HOP-COST | 12-22 00:00 | — | `claude/relay-hop-cost`; page, lab relay, rows; draft PR | 12-26 12:00 |
 | RELAY-HOP-COST-REVIEW | 12-22 00:00 | RELAY-HOP-COST done | blind, §Reviews; not merged | 12-27 12:00 |
+| RELAY-HOP-COST-FIX | 12-22 02:00 | RELAY-HOP-COST-REVIEW done | `claude/relay-hop-cost`; PR 611 updated | 12-26 20:00 |
+| RELAY-HOP-COST-FIX-REVIEW | 12-22 02:00 | RELAY-HOP-COST-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | HTJ2K-TRANSPORTS-PROTOCOL | 12-22 00:00 | — | `claude/htj2k-transports`: the page only; draft PR | 12-24 12:00 |
 | HTJ2K-TRANSPORTS-PROTOCOL-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL done | blind, §Reviews, an advocate for each transport; not merged | 12-25 12:00 |
 | HTJ2K-TRANSPORTS-RUN | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-REVIEW done | the same branch: harness, rows, results | 12-27 12:00 |
@@ -212,6 +214,22 @@ loopback WebSocket, copying bytes, no cache. The product's page and the relay's 
 emulated link (50 and 200 Mbit/s, 40 ms, loss 0 and 1 %), a whole series, an ask, and the first frame. *Rule, fixed now:* the relay loses if its
 median fill is more than 5 % slower, or an ask more than 10 ms, beyond the pairs' 95 % interval. A phone's CPU is slower: say what this
 machine cannot show. No product code changes.
+
+### RELAY-HOP-COST-FIX
+
+*Plan.* Decides: whether PR 611 can carry its result unchanged in verdict but correct in its claims. From
+`docs/queue/RELAY-HOP-COST-REVIEW/findings.md`, on `claude/relay-hop-cost`:
+* **B1**, simplest first: correct the first-frame claim in place (Results bullet, verdict, plain words, the prediction), as
+  `docs/adr/disk-access.md` §2 does: the direct arm ran without the product's opening ask, which `docs/WIRE.md` §The raw QUIC
+  mapping's table says removes that round trip; with the product's dial theory predicts a tie; not measured here. A rerun with the
+  opening ask in both arms only if a measured first frame is wanted, then pre-registered as a dated section first.
+* **B2**: the two unresolved paths `scripts/check_links.py` reports (`lab/loopback-relay/README.md:5`, `docs/lines/native.md:36`).
+* **m1 to m4** as the findings word them; nothing else.
+Checked by: the gate green on CI at the pushed commit; the diff touches only those lines.
+
+### RELAY-HOP-COST-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1 to m4 closed, nothing else changed, CI's gate green; ends "ready to merge: branch, commit" or fix rows.
 
 ### HTJ2K-TRANSPORTS-PROTOCOL
 
