@@ -203,7 +203,7 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
-  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `resumedAt` and `recycledAt` (epoch ms), and `cached`. */
+  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `resumedAt` and `recycledAt` (epoch ms; null once closed), and `cached`. */
   telemetry() {
     if (this.#closedReason) return Promise.resolve(this.#ended());
     const answer = new Promise((r) => this.#telemetry.push(r));
@@ -212,7 +212,7 @@ export class DownloaderClient {
   }
 
   #ended() {
-    return { link: null, arrivals: null, cached: { ...this.#cached } };
+    return { link: null, arrivals: null, resumedAt: null, recycledAt: null, cached: { ...this.#cached } };
   }
 
   close() {
