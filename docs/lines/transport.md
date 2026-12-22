@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; the controller's sitting C); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -121,7 +121,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
-  `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, review next.
+  `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
+* T1 on the phone: the default controller, `bbr` against `cubic-restart` and `bbr-bound`, Wi-Fi then mobile, fill, jump
+  and bytes sent: sitting C on that page (pre-registered, 3.5 GB), cell C and `lab/phone/controllers.py` on
+  `claude/phone-controller-cell`, review next. Owed: the lab host's ports 4435–4436 open; not run.
 
 ## Waits for the owner
 
