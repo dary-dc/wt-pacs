@@ -97,8 +97,11 @@ load. *Never run*: Firefox, WebKit.
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
-  longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
+* ~~**One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
+  longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.~~
+  *Corrected 2026-12-22: fixed in the release on 2026-12-07; a frame lost with the connection is wanted again after a
+  pause, never withheld (`client/view/controller.js` `refused`,
+  [`a-frame-lost-in-an-outage.md`](../client/evidence/a-frame-lost-in-an-outage.md)).*
 
 ## PRs
 
