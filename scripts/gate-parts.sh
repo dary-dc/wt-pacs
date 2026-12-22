@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# The gate's parts a change needs: product always, lab and native when a path they build or test from changed.
+#   scripts/gate-parts.sh BASE [HEAD]   prints a JSON list; all three when BASE is not a commit here (a new branch)
+set -euo pipefail
+base=${1:-}
+head=${2:-HEAD}
+lab='^(lab|server|client|common|patched|patches|fixtures|scripts)/|^Cargo\.(toml|lock)$|^\.github/workflows/(gate|image)\.yml$'
+native='^(client/native|client/paint|common|server|lab/cc-classify|patched|patches)/|^ingest/tools\.sh$|^scripts/gate\.sh$|^Cargo\.(toml|lock)$|^\.github/workflows/gate\.yml$'
+if [[ -z $base ]] || ! changed=$(git diff --name-only "$base...$head" 2>/dev/null); then
+  echo '["product","lab","native"]'
+  exit 0
+fi
+parts='"product"'
+grep -qE "$lab" <<<"$changed" && parts+=',"lab"'
+grep -qE "$native" <<<"$changed" && parts+=',"native"'
+echo "[$parts]"

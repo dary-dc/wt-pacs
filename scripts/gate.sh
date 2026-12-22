@@ -138,6 +138,9 @@ if part product; then
     skip "the start guard's test reads the workflow with PyYAML"
   fi
 
+  step "scripts: CI runs the gate's lab and native parts exactly when a path they use changed"
+  run 1 bash scripts/gate-parts_test.sh
+
   step "scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name"
   if "$PYTHON" -c "import numpy, xxhash" 2>/dev/null; then
     run 1 env PYTHON="$PYTHON" bash scripts/demo-series_test.sh

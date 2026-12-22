@@ -82,12 +82,13 @@ cargo run --release -p series-server -- \
 #    Terminal 2 — the static host
 python3 server/dev-server.py --port 8765 --series us_cine_smoke
 
-# 5. Before pushing: the gate (about 330 s on 4 cores, warm builds, 150 s of it the decoders' rebuild); --no-browser skips the browser steps, --quick the rebuild and three absence checks
+# 5. Before pushing: the gate (about 330 s on 4 cores, warm builds, 150 s of it the decoders' rebuild); --no-browser skips the browser steps, --quick the rebuild and three absence checks, --parts product the lab tools' and the native client's
 scripts/gate.sh
 ```
 
 The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `main` and the
-older integration branches the workflow lists, and on every push to a `claude/release-*` branch: every prerequisite
+older integration branches the workflow lists, and on every push to a `claude/release-*` branch: its product part every
+time, its lab and native parts each as its own job when a path they use changed (`scripts/gate-parts.sh`); every prerequisite
 above present, so a skip not on the workflow's list fails it, and the deploy image built with
 `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
 runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
@@ -196,7 +197,7 @@ and a lab-only stall's equivalent sends; the series bundle's reader and writer 1
 before-and-after table is at `git show 0d293c89^:README.md`, and each step's time is in the gate's own log.
 
 **What the nightly times and what it claims** — `.github/workflows/perf-nightly.yml` runs `scripts/perf_nightly.mjs`
-nightly on `claude/av1-unified-mainbase` against itself 24 hours earlier, and on a pull request labelled `perf` against
+when started by hand, on `claude/av1-unified-mainbase` against itself 24 hours earlier unless given two revisions, and on a pull request labelled `perf` against
 its base: both trees built, the gate's grey codestream 48 times filled through the downloader on the total-time
 harness (`r50000`, 1×, Chromium; [`lab/av1/delivery/total-time/README.md`](lab/av1/delivery/total-time/README.md)),
 the base, the head and the base again in `lab/order.mjs`'s order, 12 rounds and 12 confirming, the fill and the first
@@ -207,7 +208,7 @@ a 10 ms sleep a frame in the server's send path worse on both cells (fill ×1.15
 frame ×1.015 worse, fill ×0.988 better). The fill there follows the link to 200 Mbit/s (0.51, 0.45, 0.38 s at 50,
 100, 200) and no further (0.37 at 400 and 800), so the host is not what bounds `r50000`. It claims a difference
 between two trees that repeats on that runner, that series and that link: no number for another host, a series that
-decodes longer, a slower CPU or another engine; a schedule fires from the default branch's copy of the workflow only. By hand it takes more cells (`--impairs`, `--throttles`), an asked-frame cell (`--asks K`), the product's viewer in every arm with the head's under a view (`--view worker`), and keeps its rows (`--out DIR`), a visit already there not run again ([`scripts/perf_campaign.mjs`](scripts/perf_campaign.mjs)).
+decodes longer, a slower CPU or another engine. It has no schedule: that branch is frozen since 2026-11-04. By hand it takes more cells (`--impairs`, `--throttles`), an asked-frame cell (`--asks K`), the product's viewer in every arm with the head's under a view (`--view worker`), and keeps its rows (`--out DIR`), a visit already there not run again ([`scripts/perf_campaign.mjs`](scripts/perf_campaign.mjs)).
 
 ## Demo
 
