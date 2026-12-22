@@ -62,6 +62,7 @@ const BASE = "/lab/htj2k-transports/.base/client/transport";
 const ARMS = {
   WT,
   WT0: { ...WT, transport: `${BASE}/ts/dist/session.js`, downloader: `${BASE}/downloader.js` },
+  "WT0'": { ...WT, transport: `${BASE}/ts/dist/session.js`, downloader: `${BASE}/downloader.js` },
   "WT'": WT,
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
