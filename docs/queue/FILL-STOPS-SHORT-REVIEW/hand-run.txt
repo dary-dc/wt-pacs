@@ -1,0 +1,5 @@
+Hand-run at claude/fill-stops-short 819aec0d5, 2026-12-22 (the gate stops at its prerequisites: no WASM client build in this container, and no tool is installed to change that):
+* 38 node suites the gate names (scripts/gate.sh's 'run 1 node ...test.mjs'): all exit 0.
+* client/transport/downloader.test.mjs on the fix: ok; on the parent's downloader.js (3c77dbb6b): 'FAIL 1 and 2 decoded from the cache though 0 was unacknowledged when they were wanted ()'.
+* node scripts/perf_counts.mjs (after client/transport/ts/build.sh): 'perf counts: 9 as in the baseline, on 24 frames'.
+* scripts/comment_budget.sh: ok. git diff --check a3f519a4e..819aec0d5: clean.
