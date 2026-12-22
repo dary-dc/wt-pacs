@@ -77,11 +77,12 @@ Measured results (this repository) are kept apart, in §10, and named with their
   delay or 1 ms (quinn, msquic and picoquic obey the server's ACK_FREQUENCY), 0-RTT (which saves its RTT only with an
   address token), and how it notices and survives a network change.
 * **Streams (§9):** one stream is enough for throughput at the measured links; what decides the design is the ask
-  during a fill. Today's `per-frame` flag leaves more ahead of an ask than `shared` (10 MB against 6 MiB). A send
+  during a fill. `per-frame` as a flag, the fill above the ask, left more ahead of an ask than `shared` (10 MB against 6 MiB). A send
   window that follows the congestion window is net. `per-frame` with the ask above the fill is a trade-off: faster
-  behind short queues, slower behind deep ones. WebTransport's `sendOrder` orders only a browser's own sends.
+  behind short queues, slower behind deep ones. *Corrected 2026-12-22: that shape is the release's only one since
+  2026-12-11, under `bbr` ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted); `shared` and the flag are gone.* WebTransport's `sendOrder` orders only a browser's own sends.
 * **Throughput's best window and latency's part.** A client window far above the BDP lets a fill queue more ahead of
-  an ask on the shared stream (§8.2); an auto-tuned window that grows with the reader approximates the BDP by itself.
+  an ask on the shared stream, the reading to 2026-12-11 (§8.2); an auto-tuned window that grows with the reader approximates the BDP by itself.
 
 ## 2. Glossary
 

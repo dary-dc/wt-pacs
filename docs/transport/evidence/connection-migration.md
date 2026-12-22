@@ -147,13 +147,13 @@ round refutes the theory for this phone and this Chrome.
 ```bash
 # the host: the series, its UDP port open; the cert's cert_sha256 is in the client/dev-transport.json this writes
 server/scripts/gen_dev_cert.sh
+# corrected 2026-12-22: at the release the server also wants --allow-origin http://localhost:8792 (its origin check)
 WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=path.jsonl \
   cargo run --release -p series-server --features telemetry -- --port 4433 --series <series>.sbnd \
-  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem
+  --cert-pem server/dev-cert/cert.pem --key-pem server/dev-cert/key.pem --allow-origin http://localhost:8792
 # the laptop: the page over USB, so it is localhost (a secure context); the session goes over the air to the host
 echo '{"wt_url": "https://<host>:4433/", "cert_sha256": "<the host's cert_sha256>"}' > client/dev-transport.json
 python3 server/dev-server.py --port 8792 &
-# corrected 2026-12-22: at the release the server also wants --allow-origin http://localhost:8792 (its origin check)
 adb reverse tcp:8792 tcp:8792
 # the clocks: the phone's and the host's, printed together, should agree within a few hundred ms (2 s at most)
 adb shell date +%s%3N; ssh <host> date +%s%3N

@@ -456,7 +456,7 @@ prints each frame's last-byte time and checks each frame against the bundle.
 | goodbye | `CLOSE_WEBTRANSPORT_SESSION` capsule, or the connection's close | the connection's application close; the server's stop is `STOPPING`, 0x100, defined by this ALPN |
 | certificate | pinned by SHA-256, ≤ 14 days (the browser's rule) | the same pin and rule, through wtransport's `ServerHashVerification` (`tls.rs:785–795`), so one certificate serves both |
 
-Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes, a fill and asks reach the native client
+Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes until 2026-12-11, in the one shape since, a fill and asks reach the native client
 exactly as they reach a WebTransport client of the same server, each frame the bundle's) and
 `an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `the_default_server_refuses_the_native_alpn`
 (`server.rs`), the same refusal without the flag; `a_raw_session_closed_before_its_control_stream_ends_cleanly`

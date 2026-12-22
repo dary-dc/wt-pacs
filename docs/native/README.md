@@ -501,7 +501,8 @@ same quinn and the server's own `fod`, `frame-envelope` and `series-bundle` crat
 *Built 2026-10-27 (step 1):* the table that stood here is [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping.
 
 What drops is the HTTP/3 and WebTransport layers and nothing of the session: the server never used datagrams, and
-the stream mode stays process-wide and untold. The token is unregistered, as the PCS
+the stream mode stays process-wide and untold (*corrected 2026-12-22*: since 2026-12-11 there is no stream mode, one
+stream a frame for both ALPNs, [`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted). The token is unregistered, as the PCS
 line's is (RFC 9308 §8; PR #182, `docs/ingest/link.md` §14.6 question 2): an owner's call, the same for both. The two
 tokens must differ.
 
@@ -592,13 +593,13 @@ Estimated: step 1 ≈ 300 lines of client and CLI, ≈ 150 of tests.
 * **New, in `server.rs`'s tests** (a raw client is a few lines on `wtransport::quinn`; no dependency on the client
   crate):
   * *the two ALPNs get the same bytes*: one server, a WebTransport and a raw session, each asking three frames and
-    a fill, in `shared` and in `per-frame`; every envelope, head included, identical between the two and to the
+    a fill, in `shared` and in `per-frame` (*corrected 2026-12-22*: in the release's one shape since 2026-12-11); every envelope, head included, identical between the two and to the
     bundle. Mutants: a stray byte before the raw media stream; the raw path's envelope head dropped; `h3` routed to
     the raw handler (the WebTransport session never opens).
   * *an unknown ALPN is refused in the handshake*: 0x178, by name. Mutant: an empty server ALPN list.
   * the close classification for raw sessions: the existing tests' client half run on both ALPNs.
 * **New, in the client crate:** a fill and asks against an in-process `series_server::run_server`, byte-identical
-  to the bundle in both stream modes; an out-of-range ask names its `frame_error`; with `lab-levers`,
+  to the bundle in both stream modes (*corrected 2026-12-22*: in the release's one shape); an out-of-range ask names its `frame_error`; with `lab-levers`,
   `--stall-after-bytes` gives a truncated frame named; XXH3 against hash-wasm's and Python's digests. Each mutated
   once (CLAUDE.md §Measurement).
 * **One lab check, interleaved:** `native-fill` and `window-harness` (`fill_load`) on one server build behind the

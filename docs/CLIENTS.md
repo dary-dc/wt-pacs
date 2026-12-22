@@ -330,10 +330,10 @@ complete.
 Both clients read the **index ahead of the codestream**, so a loss can be named. A stream that
 ends short reports `truncated: G of D bytes` for that index through the refusal path a server
 `frame_error` takes: an asked frame rejects its promise, a fill frame reaches `onError`. The reader
-then stops on that stream. Over WebTransport that stream carries one frame, the only shape since 2026-12-02
-([`adr/stream-shape.md`](adr/stream-shape.md) §Asks first); over WebSocket it carries the whole run, so whatever was
+then stops on that stream. Over WebTransport that stream carries one frame, the only shape in the release since 2026-12-11
+([`adr/stream-shape.md`](adr/stream-shape.md) §Asks first, §Adopted); over WebSocket it carries the whole run, so whatever was
 behind the lost frame is gone too. *Corrected 2026-12-22: this paragraph read the shared stream as the default, removed
-2026-12-02; what follows is that reading.* The report is **not
+from the release 2026-12-11; what follows is that reading.* The report is **not
 narrowed** by mode: nothing on the wire says which mode is in force, and a stream that ends
 mid-frame looks the same under all of them, so narrowing would need a wire field and a server
 change.
