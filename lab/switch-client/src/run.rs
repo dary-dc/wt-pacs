@@ -17,6 +17,9 @@ pub enum Signal {
     /// A change whatever the routes say, so a test can move a session on loopback.
     #[cfg(test)]
     Force(Instant),
+    /// A forced change whose old address stays, as when Wi-Fi appears beside mobile data.
+    #[cfg(test)]
+    Appears(Instant),
     #[cfg(test)]
     Socket(SocketEvent),
 }
@@ -210,6 +213,8 @@ impl Run<'_> {
             }
             #[cfg(test)]
             Signal::Force(at) => self.change(at, "forced").await,
+            #[cfg(test)]
+            Signal::Appears(at) => self.change(at, "appears").await,
             #[cfg(test)]
             Signal::Socket(event) => self.on_socket(event).await,
         }
@@ -429,6 +434,7 @@ mod tests {
     enum Then {
         Nothing,
         Force,
+        Appears,
         Netlink,
         Dark(Duration),
         Slow,
@@ -471,6 +477,7 @@ mod tests {
                     }
                 }
                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
+                Then::Appears => signals.send(Signal::Appears(Instant::now())).unwrap(),
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
@@ -530,6 +537,34 @@ mod tests {
         assert_eq!(count(&rows, "last_byte", ""), 40);
         assert_eq!(count(&rows, "end", "done"), 1);
         assert_eq!(count(&rows, "end", "conns=2"), 1);
+    }
+
+    /// Reconnecting while the old address stays is make-before-break: each answer the old connection owes at the
+    /// dial (a pace's asks, a fill's frames begun) finishes on it after the dial and is not asked again, and the old
+    /// connection closes after the last of them.
+    #[tokio::test]
+    async fn a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish() {
+        let pace = ["--ask", "pace", "--frames", "0-39", "--pace-ms", "20"];
+        for ask in [&pace[..], &FILL[..]] {
+            let rows = rows_of(40, 1 << 20, &[ask, &["--mode", "reconnect"]].concat(), Then::Appears).await;
+            let dial = rows[the(&rows, "dial", "conn=1")].t;
+            let whole_at = |f: u32| rows.iter().find(|r| r.event == "last_byte" && r.frame == Some(f)).map(|r| r.t);
+            let frames = |keep: &dyn Fn(&Row) -> bool| rows.iter().filter(|r| keep(r)).filter_map(|r| r.frame).collect();
+            let started: HashSet<u32> = frames(&|r| r.event == "first_byte" && r.t < dial);
+            let asked_old: HashSet<u32> = frames(&|r| r.event == "ask" && r.note == "conn=0");
+            let in_flight = if asked_old.is_empty() { started } else { asked_old };
+            let owed: Vec<u32> = in_flight.into_iter().filter(|f| whole_at(*f).is_none_or(|t| t > dial)).collect();
+            assert!(!owed.is_empty(), "nothing owed at the dial");
+            let closed = rows[the(&rows, "closed", "conn=0")].t;
+            for f in &owed {
+                assert!(whole_at(*f).is_some_and(|t| t > dial && t < closed), "frame {f}: dial {dial} closed {closed}");
+                let again = rows.iter().any(|r| r.event == "ask" && r.frame == Some(*f) && r.note == "conn=1");
+                assert!(!again, "frame {f} asked again");
+            }
+            assert_eq!(count(&rows, "last_byte", ""), 40);
+            assert_eq!(count(&rows, "end", "done"), 1);
+            assert_eq!(count(&rows, "end", "conns=2"), 1);
+        }
     }
 
     /// Reconnecting a paced run asks again, on the new connection, each frame asked and not yet whole, and every
