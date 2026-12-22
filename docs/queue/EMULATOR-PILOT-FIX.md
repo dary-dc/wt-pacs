@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 02:06 UTC
-heartbeat: 2026-12-22 02:54 UTC
+heartbeat: 2026-12-22 03:03 UTC
 by: juCyfaLJ
-outputs: claude/emulator-pilot 170800c4e, PR 617
+outputs: claude/emulator-pilot 183f9c832, PR 617 (draft, not merged)
 
 ## Resume
 
@@ -15,3 +15,11 @@ outputs: claude/emulator-pilot 170800c4e, PR 617
 2026-12-22 02:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-22. `claude/emulator-pilot` 183f9c832, PR 617 (draft, into `claude/lab-tools`, not merged).
+B1: page corrected in place (Chrome 133 vs 158, 30 s vs 60 s rounds, `mobile_data_always_on` unread) in Limits, "Why the return differs" and check 3's "unchanged" line; re-check pre-registered at 3b1bd42ab before any run.
+Re-check (*measured*, run 16 at 96af735fa; runs 13-15 setup, listed): Chromium 162.0.8232.0 (snapshot `AndroidDesktop_x64` r1779747, sourced, SHA-256 kept), `--pace 1000` (the phone's 60 s), 10 rounds: Wi-Fi lost 10/10 `died`, return 10/10 `kept`, as predicted. `mobile_data_always_on` read `1` and cellular id 101 in all 397 readings: never torn down. Kept as found, by AOSP's source (default on), decided before the run.
+Verdict: fail at check 3 stands for two browsers and both paces; the event-order study is not run on the emulator; checks 1 and 4 pass (the in-app study may run).
+m1: run 12's masked dumps committed. m2: `distinct_ipv4` stated as the tool's. m3: the job is red with no round (runs 13-15 show it). n1 said. New code: `emulator_networks.py watch/rounds`, `devtools.open_tab` intent fallback, tested; 9 mutants killed.
+Fixtures: one GitHub ubuntu-24.04 runner, `android-36` google_apis x86_64, Chromium snapshot (not Google Chrome); no time quoted. Local gate stops at its prerequisites (no WASM build here) and no CI gate runs on this branch: comment budget, links (3 unresolved, as before) and the Python tests run here, green.
+In plain words: the emulator, unlike the phone, keeps a session alive when Wi-Fi comes back, and that is not because of an old browser or short rounds; it keeps mobile data switched on beside Wi-Fi. So it cannot stand in for the phone on what happens at a network switch. Whether the phone turns mobile data off when Wi-Fi returns was not read, since nothing here ran on a phone.
