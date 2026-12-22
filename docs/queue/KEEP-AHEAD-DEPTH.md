@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 16:37 UTC
-heartbeat: 2026-12-22 18:26 UTC
+heartbeat: 2026-12-22 18:38 UTC
 by: VUuvbdkU
-outputs: claude/keep-ahead-depth 7c30a56df
+outputs: claude/keep-ahead-depth 155ce6e33, PR 656 (draft, into claude/release-v0); fix rows c54e27d6a
 
 ## Plan
 
@@ -33,3 +33,14 @@ than 50 ms, its extra MB shown beside it); no product change; the product's view
 2026-12-22 16:37 UTC: claimed. Next: the brief.
 
 ## Result
+
+Outcome Z, provisional: K = 0 (nearby) stays the default; draft PR 656 into claude/release-v0 (claude/keep-ahead-depth 155ce6e33), no product change.
+Page docs/client/evidence/keep-ahead-depth.md: theory table (§2), protocol pushed before counting (7da6f9951; re-check §7 at 7c30a56df), rows lab/keep-ahead-depth/rows/ (240 + 96 visits, 3 void).
+Measured: every K (wider 10 s, with and without the JUMP-WAIT stop; 2 s with it; 2 s with a capped stop) removes 0.35-1.3 s on a scroll past the memory window, a 1.7/3 s silence and a return; no extra byte where the reader sees the whole series, 1-4.5 MB where not.
+Each costs a far jump while keeping ~80 ms in the jump's fast mode (W 674 vs N 590 ms), past the 50 ms rule; K2C passes by the re-check's median only through fewer slow-mode visits.
+Refuted: D hides a silence (at G 8, W 15 only 6 frames are held ahead); the return ties (K arms 0.33 s sooner, not diagnosed).
+Found: the jump is bimodal in every arm (0.6 vs 1.1-1.9 s); the PR 632 stop raises the slow-mode share on the viewer (29/48 vs 15/40, p 0.03) and spares the whole keep order under K > 0.
+Actions: JUMP-SLOW-MODE and STOP-KEEP-REACH with their reviews appended (c54e27d6a).
+Fixtures and limits: dbts_b1-q8-g8 only (50 fr, W 15, 23.2 MB); relay 20 Mbit/s, 40 ms, no loss; 4-vCPU container, browsers on 3 cores, software decode (SCROLL partly decode-bound), headless Chromium, TS client; no phone.
+Gate: --quick stops at the WASM client prerequisite; comment budget and links by hand ok (3 unresolved on the base).
+Owner, in plain words: downloading a little ahead makes scrolling and short drops about a second smoother, at about a tenth of a second on a far jump made while it downloads; the pre-set rule says no, so nearby stays. If you prefer that trade, choose wider (up to 4.5 MB more on a volume like this).
