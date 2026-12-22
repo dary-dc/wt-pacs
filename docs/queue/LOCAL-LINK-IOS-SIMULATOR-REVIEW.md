@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-22 01:45 UTC: claimed; reading PR 616 (claude/local-link-ios 8d6648d3d) against §Reviews. Next: review page docs/queue/LOCAL-LINK-IOS-SIMULATOR-REVIEW/review.md.
 2026-12-22 01:45 UTC: claimed. Next: the brief.
 
 ## Result
