@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:28 UTC
-heartbeat: 2026-12-22 16:30 UTC
+heartbeat: 2026-12-22 16:33 UTC
 by: t7sovzWM
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Checked by: the recompute script and its output pushed beside the findings.
 
 ## Resume
 
+2026-12-22 16:33 UTC: 16:55 image manifests and glue sizes confirmed; build done. Next: rerun NODE_PATH=$(npm root -g) node lab/page-open/open-counts.mjs $SCRATCH/rerun 1, then findings
 2026-12-22 16:30 UTC: 16:40 plan pushed; rows read: raw 541.2 KB, JS 122.1/202.0 recomputed; cold gz recomputes 174.1 not 176.0; visit-report counted inside 'to first'; list-first variant missing. Next: image manifests, glue sizes, rerun script, findings
 2026-12-22 16:28 UTC: claimed. Next: the brief.
 
