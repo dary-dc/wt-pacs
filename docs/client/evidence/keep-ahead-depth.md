@@ -254,6 +254,43 @@ real viewer. Both are queued to be fixed. If you would trade a tenth of a second
 on scrolls and drops, the setting to choose is *wider*, at up to 4.5 MB more on a volume like this one when the reader
 does not look at all of it.
 
+## 9 · The one-way K, run once (pre-registered 2026-12-22, before its counted visits)
+
+*Why* (§3, corrected): the candidate "K only while the reader moves one way" was culled on a wrong derivation and is
+owed one run, as §7's arms were. Its fair cells are the still jump (JUMP), where theory says it has nothing kept in
+flight, and a jump made during a one-way move, where it keeps as its parent does.
+
+**The arm** (`one-way-arm.patch`, on top of `stop-arm.patch` and `cap-arm.patch`, lab only, not proposed here): **K2O**,
+a lab preset `keep-2s-one-way` (`keepMs: 2000`, `oneWay`); the controller sends the keep part only after two steps of
+one frame the same way, and a turn or a jump drops it (the want falls back to the decode part, so the capped stop stops
+the keep frames in flight). Its opening want is N's. Its parent is K2C (2 s of link, the capped stop), the best K of §7.1.
+
+**Protocol.** As §4 and §7, `ONEWAY=` the fourth tree; arms N, N2, K2C, K2O in `lab/order.mjs`'s Williams order over
+four; cells SCROLL, SIL17, JUMP as §4, and **JUMPMOVE**: 0.5 s after the decode part is held, frames 1 to 12 at 300 ms a
+step, then to frame 49; it reads the jump's wait (the last step), the move's summed wait beside it. Rounds 21 to 28, 128
+visits, rows `rows/one-way.jsonl`; one smoke round (round 0, `rows/one-way-smoke.jsonl`) first, not counted. The noise
+floor and voids as §4; the rule as §1, on all four cells, by the median; the fast-mode medians and slow-mode counts
+(`summary.py`, a jump of 900 ms or more) reported beside, and a pass carried by fewer slow-mode visits named as such (§7.1).
+
+**Outcomes.** K2O removes a wait of 100 ms or more (SCROLL or SIL17) and costs neither JUMP nor JUMPMOVE more than 50 ms
+over N: outcome **K** for it, proposed to the owner with its MB, and `design.md`'s line moves. It fails only on JUMPMOVE:
+**Z** stands, and the one-way K's price is scoped to a jump made while moving. It fails on JUMP: against theory, so its
+patch is read once for a loss to its implementation before any verdict.
+
+**Predictions** (T):
+* **JUMP**: K2O has nothing kept in flight (the reader is still), so its fast-mode median is within 30 ms of N's; it
+  carries the stop, so its slow-mode count is an arm-with-a-stop's (NS 6 and 5 of 8), and its median may be set by modes.
+* **JUMPMOVE**: K2O keeps from the second step on, as K2C keeps from the open: both have keep frames in the relay's queue
+  at the jump, so both are later than N in the fast mode by 50 to 110 ms (§6's standing queue), K2O within the noise of
+  K2C. *Refuted* if K2O's fast-mode jump is within 50 ms of N's.
+* **SCROLL**: K2O within the noise of K2C (its keep starts 0.2 s into the scroll), both 100 ms or more below N.
+* **SIL17**: K2O keeps for 2.1 s before the silence (steps 2 to 8), enough for the group after the decode part
+  (3.7 MB, 1.5 s of link): 100 ms or more below N, within the noise of K2C. *Refuted* if within 100 ms of N.
+* **Bytes**: K2O as N on JUMP (11.0 to 11.5 MB), as K2C on SCROLL and SIL17 (the whole series, 23.2 MB).
+
+So the prediction, overall: K2O passes JUMP and fails JUMPMOVE, **outcome Z stands**, with the one-way K's cost scoped to
+a jump made while the reader moves.
+
 ## Where it holds
 
 One tomosynthesis series (`dbts_b1-q8-g8`, 50 frames, W 15), one link (20 Mbit/s, 40 ms round trip, no loss), one
