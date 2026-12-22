@@ -313,6 +313,8 @@ Closes 2026-12-29 23:59 UTC.
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
 | GATE-LAB-ASIDE-REVIEW | 12-22 22:05 | GATE-LAB-ASIDE done | blind, §Reviews; not merged | 12-25 12:00 |
+| GATE-LAB-ASIDE-FIX (appended by GATE-LAB-ASIDE-REVIEW, 12-22 23:35) | 12-22 23:35 | GATE-LAB-ASIDE-REVIEW done | `claude/gate-lab-aside`, PR 676 updated; tests that fail first | 12-25 12:00 |
+| GATE-LAB-ASIDE-FIX-REVIEW | 12-22 23:35 | GATE-LAB-ASIDE-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | QUIC-PATCH-OUT | 12-22 22:05 | — | `claude/quic-patch-out`; draft PR | 12-24 12:00 |
 | QUIC-PATCH-OUT-REVIEW | 12-22 22:05 | QUIC-PATCH-OUT done | blind, §Reviews; not merged | 12-25 12:00 |
 | ONE-DOWNLOADER | 12-22 22:05 | — | `claude/one-downloader`: a page; nothing built; draft PR | 12-24 20:00 |
@@ -2252,6 +2254,19 @@ By §Reviews: every merge is at its reviewed commit, nothing left out silently, 
 ### GATE-LAB-ASIDE-REVIEW
 
 By §Reviews; look for a product change that no longer runs a check it needs.
+
+### GATE-LAB-ASIDE-FIX
+
+*Plan.* From `docs/queue/GATE-LAB-ASIDE-REVIEW/findings.md`. B1: add to `scripts/gate-parts.sh`'s native set the data its
+tests read (`client/contract/`, `fixtures/`, `lab/fixtures/window_grey16/`, `lab/scripts/gen_frame_pnm.py`,
+`lab/av1/requirements.txt`), one test line each in `gate-parts_test.sh`, failing first. B2, simplest first: in gate.yml
+`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`; ruled out only if a sourced GitHub rule says the
+expression is not allowed there, then option (b) of the findings. m1 to m3 as worded. Checked by: the test failing on
+3e1ccc0fc and passing after, mutated; the page updated with what B2 costs in runs.
+
+### GATE-LAB-ASIDE-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1 to m3 closed, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### QUIC-PATCH-OUT
 

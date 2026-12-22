@@ -1,0 +1,15 @@
+
+running 17 tests
+test cache::tests::a_flipped_byte_is_refused_and_its_entry_removed ... ok
+test cache::tests::a_killed_writer_leaves_each_frame_absent_or_whole ... ok
+test cache::tests::concurrent_writers_of_one_frame_both_succeed_and_leave_it_whole ... ok
+test cache::tests::kill_child_writes_frames ... ignored
+test cache::tests::only_a_true_frame_is_stored_and_read_back ... ok
+test cache::tests::the_key_is_series_version_and_index ... ok
+test clock::tests::a_paint_is_on_time_only_before_the_next_is_due ... ok
+test clock::tests::the_busy_loop_blocks_and_keeps_its_schedule ... ok
+test clock::tests::the_cine_shows_the_frame_due_and_counts_those_passed_over ... ok
+test count::tests::a_hop_stamps_its_send_to_receive ... ok
+test count::tests::quantiles_are_nearest_rank ... ok
+test transport::tests::an_envelope_is_read_whole_or_named_as_truncated ... ok
+test transport::tests::an_unknown_alpn_is_refused_in_the_handshake ... 
