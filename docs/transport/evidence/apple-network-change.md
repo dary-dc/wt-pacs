@@ -132,6 +132,68 @@ the host's wall clock (`Date.now()` and the driver's `time.time()`, one clock).
 **Where the host saturates.** Nothing here is a rate or a latency; times are only ordering (before or after 15 s, within
 1 s or 3 s of the restore). A GitHub runner's scheduling can delay an event by tens of ms, below every bound used.
 
+### Runs
+
+Runs that fail before the first counted round (the build, the certificate, the server's checks) are setup, listed here,
+not counted. The first run on each runner that completes every round with dials that open is the counted run.
+
+* Setup, not counted: run `51183971548` at `b7322b869`, both runners through all 18 rounds, every dial refused: the server
+  answered `session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"` (its origin
+  check wants `--allow-origin` once the session's host is not the page's). Its `where.txt` is kept (below): the runner's
+  interfaces did not depend on the dial.
+* **Counted**: run `51186222014` at `718bf0b63`, 2026-12-22 22:30–22:39 UTC, both runners through all 18 rounds, every
+  dial open. This page was pushed at `fe9aa98e0`, before it. Raw rows: [`lab/apple-network-change/rows/`](../../../lab/apple-network-change/rows/),
+  one folder a runner (`rows.jsonl` a row a round, `where.txt`, `server.log`, `page.log`; the logs with their ANSI colour
+  codes stripped, `rows.jsonl` byte-identical to the artifact's); the setup run's in `setup-51183971548/`.
+
+### Results (*measured*, behaviour only)
+
+Both runners: Safari 27.2, arm64; `macos-15` is macOS 15.8.3 (24H241), Safari build 20625.2.8.18.4; `macos-26` is macOS
+26.7.3 (25G342), build 21625.2.8.18.4 (`where.txt`). Every round armed, every frame served was exact. Times from the
+cut (`removedAt`) or, marked R, from the restore (`restoredAt`); 3 rounds a cell, `macos-15` then `macos-26`.
+
+| arm | cut | what the page saw | `macos-15` | `macos-26` |
+| --- | --- | --- | --- | --- |
+| `wt` | none | 3 frames after the cut, 0.51–0.53 s apart | 3 of 3 | 3 of 3 |
+| `wt` | blip (3 s) | the session **closed by Safari** (`WebTransportError`, empty message), the pending ask failing "session closed"; never served again | 3 of 3, closed at 0.04–0.07 s | 3 of 3, closed at 0.07–0.12 s |
+| `wt` | lost (20 s) | as blip | 3 of 3, closed at 0.05–0.18 s | 3 of 3, closed at 0.06–0.15 s |
+| `ws` | none | 3 frames after the cut | 3 of 3 | 3 of 3 |
+| `ws` | blip (3 s) | the session **rode it out**: the ask pending across the gap served, then two more | 3 of 3, first at R+0.06, R+2.10, R+2.11 s | 3 of 3, first at R+0.10, R+2.06, R+2.11 s |
+| `ws` | lost (20 s) | no close: the ask ended by the client's own `FrameTimeoutError` at 15.0 s; the retry after the restore (R+4.8–4.9 s) failed at once, "session closed (code 1006)" | 3 of 3 | 3 of 3 |
+
+In the closed rounds the close came with the page's next ask (within 0.03 s of it) in 11 of 12; in one (`macos-15`, order 4)
+it came 0.03 s before that ask, so Safari closes without waiting for the page to write. The server did not hear the cut
+sessions close: 10 of the 12 ended on its side `connection lost: timed out`, 30–31 s after their cut (its idle timeout;
+*theory* for the 30 s: quinn's default, not set by the server), and none was resumed when the address came back. The
+other two, each runner's last cut round, ended `closed by peer` 7–8 s after their cut, 4–5 s after the restore, as the
+run ended and the driver let Safari go (*theory*: Safari's close on quitting, sent once the address was back). The WebSocket sessions cut for 20 s ended on the server `Connection reset by peer` when the
+retry was made.
+
+`where.txt` on both: interfaces `lo0 gif0 stf0 anpi0 XHC12 en1 en0 utun0`–`utun3`; `en0` holds `192.168.64.2/24`, `en1`
+is an Ethernet port that is up with no IPv4 address; a `feth` pair can be created (`feth0` made and destroyed); the route
+to the session's address is `interface: lo0`, and `route get` on `en0`'s own address names `en0` (the theory said `lo0`:
+*not held* as `route` prints it; whether the packets still loop back inside the host is not read).
+
+### Verdict, with its scope
+
+* **P1 held**: 12 of 12 control rounds served; the other cells stand.
+* **P2 refuted**: Safari's WebTransport session is not left hanging when its path dies; Safari ends it within
+  0.04–0.18 s of the address's removal (6 of 6), and the product's client fails its asks "session closed" at once. On
+  this kind of loss, the noticing `D_wt` on Safari is about a tenth of a second, not the client's 3 s timer.
+* **P3 held**: the WebSocket is not closed within 15 s (6 of 6).
+* **P4 refuted**: a 3 s loss of the address ends Safari's WebTransport session every time (6 of 6); the session does not
+  wait for the path to come back. So on Safari every short loss costs a re-dial, where the stack allowed otherwise
+  (the same addresses came back; the server would have kept the connection to its idle timeout).
+* **P5 held**: the WebSocket rides a 3 s loss, served 0.06–2.11 s after the restore (6 of 6; four of six near 2.1 s,
+  TCP's retransmission backoff, *theory*).
+* **P6** (behaviour only): no session was usable after 20 s: WebTransport was already closed, the WebSocket reset.
+* **Scope**: two GitHub-hosted macOS runners, Safari 27.2 on macOS 15.8.3 and 26.7.3, loopback, one address removed
+  from an interface that stays up, both ends losing it, 3 rounds a cell. Not an interface going down, not a new
+  interface coming up, not iOS or iPadOS, not a real radio. *Theory*, not tested: WebKit fails the session only on the
+  framework's `failed` (§1), so it was Network.framework that failed the group on a lost local address; whether iOS's does
+  the same on Wi-Fi lost is the device reading this cannot replace. A switch to a second interface was not built: the
+  runner has a second port (`en1`) but no second path to a server on the same host (§2).
+
 ## 3. What a reader on Safari feels: a new dial against a moved connection
 
 On the product's own numbers (network-change.md §4's terms, §5's rows: one Android phone, Chrome 158, its carrier, `usb_cine`;
@@ -193,16 +255,6 @@ short loss on the same session (then the common keep-the-address changes, cell t
 reader nothing); a device reading where a better re-dial on Safari comes within one or two round trips of a native move.
 **What would strengthen it**: Safari ending a session late on a real Wi-Fi loss (a long `D` the page cannot shorten), a
 large Apple share in the visit reports, and a measured rate of Wi-Fi-lost changes during readings.
-
-## Runs
-
-Runs that fail before the first counted round (the build, the certificate, the server's checks) are setup, listed here,
-not counted. The first run on each runner that completes every round with dials that open is the counted run.
-
-* Setup, not counted: run `51183971548` at `b7322b869`, both runners through all 18 rounds, every dial refused: the server
-  answered `session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"` (its origin
-  check wants `--allow-origin` once the session's host is not the page's). Its `where.txt` is kept (below): the runner's
-  interfaces did not depend on the dial.
 
 ## Fixtures and limits
 
