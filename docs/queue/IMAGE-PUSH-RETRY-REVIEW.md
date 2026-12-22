@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:34 UTC
-heartbeat: 2026-12-22 21:36 UTC
+heartbeat: 2026-12-22 21:41 UTC
 by: khtPCmGW
-outputs: (none yet)
+outputs: findings docs/queue/IMAGE-PUSH-RETRY-REVIEW/findings.md at 37cf3e17f; ready to merge claude/image-push-retry 5a67c7180 (PR 644); fix rows appended
 
 ## Plan
 
@@ -23,3 +23,12 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 2026-12-22 21:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: claude/image-push-retry, 5a67c7180 (draft PR 644 into claude/release-v0). No blocker. Findings: docs/queue/IMAGE-PUSH-RETRY-REVIEW/findings.md.
+Cause (measured, Actions API and job logs): all 8 failed image.yml runs since 12-16 failed at a push on "unknown blob"; two runs rerun by hand (49796100354, 49898471930) each hit it once more and passed at the same commit.
+A push that always fails ends red: the script exits 1 after four pushes, and in the step's own shell (bash -eo pipefail) with an always-refusing stub docker the step exits 1; the manifest job is then skipped.
+Test passes; 7 mutants redone, 6 killed; set -e → set -u survives (n1, harmless). comment_budget ok. No new permission or secret; 30 min timeout holds.
+Dev server: cargo check with the dev features passes (one deprecation warning), as reported.
+Not run here: the full gate (stops at the WASM prerequisite, gate.log), docker builds, arm64; no CI gate runs on PRs into claude/release-v0, so the gate first runs at the merge.
+m1 (minor): deploy/README.md says 40 runs and one rerun; the API gives 53 runs and two reruns. Fix row IMAGE-PUSH-RETRY-FIX and its review appended; it does not hold the merge.
+For the owner: the retry change is correct and does what it says. Uploads that the image registry refuses and then accepts will now go through after a short wait, and an upload that keeps failing still turns the run red. One sentence in the deploy notes gives the wrong number of runs; a small follow-up row corrects it. The change can be merged now; the next run on the release branch is the real check.
