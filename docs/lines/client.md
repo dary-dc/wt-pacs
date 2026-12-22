@@ -87,7 +87,7 @@ All drafts; merging or closing each is the owner's.
 * **The delivery comparison** ([the design](../client/design.md) §Open; no protocol yet). Theory only
   ([`link-profiles.md`](../transport/link-profiles.md), 2026-11-14): the view decode-bound above ~83 Mbit/s, HTJ2K
   wire-bound below ~470–660 if its unmeasured phone decode keeps the cloud's ratio; that decode is the first phone cell.
-* dav1d on need: run 12-22, rules met; review fix 12-22 (the list warms dav1d again), its review next; draft PR (`claude/dav1d-on-need`, 12-22); a wake before `l` asks (its
+* dav1d on need: run 12-22, rules met; review fix 12-22 (the list warms dav1d again) and its second (the list test holds each dav1d file), its review next; draft PR (`claude/dav1d-on-need`, 12-22); a wake before `l` asks (its
   phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
 * **Local**: PHONE-PROBE-RUN (the phone's AV1 codec list, whether `logcat` names the component and `adb` reads
   Chrome's `/proc`; needs the phone on the laptop) and PHONE-DRY-RUN, no status file; `dev-server.py --revalidate`,
