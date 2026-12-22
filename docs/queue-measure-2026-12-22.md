@@ -201,8 +201,8 @@ Closes 2026-12-29 23:59 UTC.
 | LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
 | FINDINGS-WITHOUT-ACTION-FIX (appended by FINDINGS-WITHOUT-ACTION-REVIEW, 12-22 15:41: B1, B2; M1, M2; m1 to m4) | 12-22 15:40 | — | the four briefs and `docs/queue/FINDINGS-WITHOUT-ACTION/page.md` corrected in place; three doc lines on `claude/findings-docs-fix` from `claude/release-v0`, draft PR | 12-23 20:00 |
 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW | 12-22 15:40 | FINDINGS-WITHOUT-ACTION-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
-| MENDED-FRAME-TEST (appended by FINDINGS-WITHOUT-ACTION-FIX, 12-22 17:10) | 12-22 17:00 | — | `claude/mended-frame-test` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
-| MENDED-FRAME-TEST-REVIEW | 12-22 17:00 | MENDED-FRAME-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
+| MENDED-FRAME-TEST (appended by FINDINGS-WITHOUT-ACTION-FIX, 12-22 16:36) | 12-22 16:30 | — | `claude/mended-frame-test` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
+| MENDED-FRAME-TEST-REVIEW | 12-22 16:30 | MENDED-FRAME-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
 | WANT-ORDER-ONCE (from here: appended by WASTE-CLIENT, 12-22 15:50) | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/want-order-once` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |
 | WANT-ORDER-ONCE-REVIEW | 12-22 15:50 | WANT-ORDER-ONCE done | blind, §Reviews; not merged | 12-28 12:00 |
 | KEPT-PASS-ON-NEED | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/kept-pass-on-need` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |

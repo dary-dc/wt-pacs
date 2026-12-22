@@ -72,7 +72,7 @@ covers the exact frame only (`client/decode/decoder.js` `checked`).
 | # | finding | today | verdict |
 | --- | --- | --- | --- |
 | 1 | a refused frame leaves the previous frame's green ✓ | a withheld frame paints nothing (`controller.js` `repaint`, `paint(null)`) and the label is reset (`viewer.js` `unshown`); no ✓ on the view | **excluded**: fixed in the product |
-| 2 | the gate does not hold the mended frame (M3: the first route's samples labelled exact) | `decoder.js` `checked` decodes a mismatch once more and keeps `again`; **M3 at today's code** (`return { ...r, exact: true }` for the second match) passes every `client/**/*.test.mjs` (run here, 16:55 UTC; a control mutant of the first match fails `decoder.test.mjs`) | **kept, rowed**: MENDED-FRAME-TEST, with its review |
+| 2 | the gate does not hold the mended frame (M3: the first route's samples labelled exact) | `decoder.js` `checked` decodes a mismatch once more and keeps `again`; **M3 at today's code** (`return { ...r, exact: true }` for the second match) passes every `client/**/*.test.mjs` (run here, 12-22 about 16:34 UTC; a control mutant of the first match fails `decoder.test.mjs`) | **kept, rowed**: MENDED-FRAME-TEST, with its review |
 | 3 | the gate does not hold the page's wiring | the wiring it named (`reconstruction`, *Optimal quality ✓*) is not in the product; the lossless labels are held by `screen.test.mjs:38-42` and `demo-check.mjs:143,162,214` | **excluded**: its code is not in the product |
 | 4 | a `coding_error.py` mutant survives | no `coding_error.py` in the tree | **excluded**: PR 368 only |
 | 5 | the inter-unit byte-flip row does not show the digest at work | PR 368's lab rows | **excluded**: PR 368's evidence, not the product |
