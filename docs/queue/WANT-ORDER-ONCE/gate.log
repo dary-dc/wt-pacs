@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+The gate stops at its prerequisites in this container: client/transport/wasm/pkg is not built (wasm-pack and the wasm32 target are not installed, and the worker installs no tool), so the gate did not run past them. Run instead, on 38b09a1ba: the 27 client node test files the gate names (js-tests.log, every one exit 0) and scripts/comment_budget.sh (ok). Not run: the type-check (no node_modules under client/transport/ts), the server tests, the browser steps. CI's gate does not run on this branch nor on a PR into claude/release-v0 (gate.yml triggers).

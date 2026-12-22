@@ -39,6 +39,35 @@ shares of samples only: no time is quoted, and samples are compared only between
 (4 vCPU) running both the browser and the servers on the loopback: no link, no phone. Groups of g > 1 (AV1 view series)
 and the level series are covered by the unit tests only, not by this run.
 
-## Results
+## Results (measured, 2026-12-22 16:51–16:58 UTC)
 
-(after the run)
+Run as written: the page pushed at `be7122044` before the first counted round; P F F P P F F P, one round each
+(`run.sh`, `run.log`); every visit shown and filled. Raw rows: `rows-parent.jsonl`, `rows-change.jsonl` here; the
+tables by `lab/waste-client/table.py` (at `8a5abc31b`) on each file, the per-round figures by `pairs.py`.
+
+| per visit, median of 4 (range) | parent `55da266aa` | change `38b09a1ba` | WASTE-CLIENT's floor |
+| --- | --- | --- | --- |
+| `wantOrder` calls, cold | 1 838 (1 792–1 884) | **32** (32–32) | 33 (shows + 2) |
+| `wantOrder` calls, reopen | 1 798 (1 796–1 798) | **32** (32–32) | 33 |
+| view worker busy samples, cold | 4 004.5 (3 846–5 173) | **1 483.5** (1 292–1 639) | – |
+| of them `wantOrder` inclusive, cold | 2 330 (2 212–2 735) | **44.5** (31–50) | – |
+| view worker busy samples, reopen | 4 197 (3 774–4 987) | **1 536.5** (1 321–1 648) | – |
+| of them `wantOrder` inclusive, reopen | 2 441.5 (2 153–2 917) | **55** (48–64) | – |
+
+Every change round's view worker busy samples (most 1 648) are below every parent round's (least 3 774). Unchanged
+between the arms, both visits: frames on the wire (600 cold, 0 reopen), decodes and puts (600), wants sent (1, the
+dial's; the session's steps are inside the window), messages a frame, memory held (264 MiB). Want indices carried,
+cold: parent 89 (88–212), change 88: one parent round carried 212, the dial's want racing the first frames (timing,
+not the order: the unit test pins the order).
+
+**Verdict (scope: this fixture, one scripted session on the loopback, a 4-vCPU container, counts and sample shares
+only).** Adopt. The order is computed once a want (32, one under WASTE-CLIENT's shows + 2; not traced), `wantOrder`
+falls from 58 % of the view worker's busy samples to 3 %, and the view worker's busy samples fall by 63 % cold and
+63 % reopen, past the predicted half (theory, not measured apart: the per-frame `want()` also built the held-group set
+and the want's array). Option (b), a held count, is not built: what is left of the order's cost is 3 %. Groups of
+g > 1 and the level series: the unit tests only. Prediction held; nothing refuted.
+
+**In plain words.** Every time a frame arrived, the viewer re-worked out, from scratch and two or three times over,
+the order in which it wants the whole series, though that order only changes when the reader moves. It now works it
+out once each time the reader moves and reuses it. On this test series the viewer's background thread does about a
+third of the work it did, with the same frames fetched, decoded and shown.
