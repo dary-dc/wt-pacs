@@ -1,0 +1,17 @@
+rows.jsonl JUMP visits 48 kept 48
+  K2S fast median 674.0
+  N fast median 594
+  N2 fast median 596
+  NS fast median 575.0
+  W fast median 674
+  WS fast median 684
+  slow 22 overflow 4040 16857 zero-overflow slow: 0 | fast 26 max overflow 730
+recheck.jsonl JUMP visits 48 kept 48
+  K2C fast median 671
+  K2S fast median 682.5
+  N fast median 584.0
+  N2 fast median 601.0
+  NS fast median 585
+  WC fast median 653
+  slow 25 overflow 5905 16066 zero-overflow slow: 0 | fast 23 max overflow 596
+§9.1 void jumps: [(21, 'K2C', 'JUMP', 1143, 12947), (22, 'K2O', 'JUMPMOVE', 1170, 23055), (23, 'N', 'JUMP', 625, 5), (23, 'K2C', 'JUMP', 1065, 14573), (23, 'N2', 'JUMP', 588, 0), (23, 'N', 'JUMPMOVE', 1008, 14100), (24, 'K2O', 'JUMP', 734, 8778), (24, 'K2C', 'JUMP', 1201, 8793)]

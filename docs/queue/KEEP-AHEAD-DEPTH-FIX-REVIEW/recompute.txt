@@ -1,0 +1,30 @@
+128 visits; rounds [21, 22, 23, 24, 25, 26, 27, 28]
+void/failed 14 by arm {'K2C': 5, 'N': 4, 'K2O': 4, 'N2': 1} by cell {'SCROLL': 3, 'SIL17': 3, 'JUMP': 6, 'JUMPMOVE': 2}
+first t 2026-12-22T19:02:28.953Z last t 2026-12-22T19:34:55.808Z
+step counts {('SCROLL', 49): 32, ('SIL17', 49): 32, ('JUMP', 1): 32, ('JUMPMOVE', 13): 32}
+SCROLL   N    n=7 median 4102 (−N +0) MB 23.2
+SCROLL   N2   n=8 median 3881 (−N -221) MB 23.2
+SCROLL   K2C  n=6 median 3160 (−N -942) MB 23.2
+SCROLL   K2O  n=8 median 3379 (−N -723) MB 23.2
+SCROLL   floor |N2−N| = 221
+SIL17    N    n=7 median 2566 (−N +0) MB 23.2
+SIL17    N2   n=8 median 2376 (−N -190) MB 23.2
+SIL17    K2C  n=8 median 1626 (−N -940) MB 23.2
+SIL17    K2O  n=6 median 1600 (−N -966) MB 23.2
+SIL17    floor |N2−N| = 190
+JUMP     N    n=7 median 999 (−N +0) MB 11.5 slow 4 of 7; fast median 593; jumps [580, 593, 599, 999, 1117, 1172, 1258]
+JUMP     N2   n=7 median 1075 (−N +76) MB 11.9 slow 4 of 7; fast median 602; jumps [587, 602, 604, 1075, 1095, 1160, 1166]
+JUMP     K2C  n=5 median 700 (−N -299) MB 12.0 slow 2 of 5; fast median 670; jumps [654, 670, 700, 1188, 1203]
+JUMP     K2O  n=7 median 1096 (−N +97) MB 11.9 slow 5 of 7; fast median 610.0; jumps [583, 637, 1040, 1096, 1152, 1162, 1186]
+JUMP     floor |N2−N| = 76
+JUMPMOVE N    n=7 median 1113 (−N +0) MB 15.7 slow 4 of 7; fast median 574; jumps [570, 574, 585, 1113, 1156, 1166, 1187]; move sum median 378
+JUMPMOVE N2   n=8 median 888 (−N -226) MB 15.7 slow 4 of 8; fast median 649.0; jumps [572, 574, 724, 748, 1027, 1131, 1140, 1233]; move sum median 378.5
+JUMPMOVE K2C  n=8 median 1224 (−N +112) MB 23.2 slow 7 of 8; fast median 619; jumps [619, 1012, 1176, 1202, 1247, 1459, 1513, 1528]; move sum median 410.5
+JUMPMOVE K2O  n=7 median 1118 (−N +5) MB 19.5 slow 5 of 7; fast median 597.0; jumps [592, 602, 1108, 1118, 1133, 1150, 1169]; move sum median 390
+JUMPMOVE floor |N2−N| = 226
+
+jump vs overflow (kept):
+  mismatch 22 N2 JUMPMOVE 748 12849
+  mismatch 28 N2 JUMPMOVE 724 17495
+ slow jumps 35 overflow range 4707 31146 ; fast jumps 21 overflow [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 91, 316, 12849, 17495]
+ jumps between 800 and 1100: [999, 1012, 1027, 1040, 1075, 1095, 1096]

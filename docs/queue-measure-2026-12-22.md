@@ -936,6 +936,9 @@ fix (JUMP-SLOW-MODE, as its review leaves it) applied under every arm; if that r
 this row ends saying so and runs nothing. *Options:* none beyond §9's protocol, pushed as §9.2 before its counted
 visits, rounds 31 to 38. *Rule:* §1's, by the median; outcome K for K2O moves `design.md`'s line, else Z stands, no
 longer provisional if the slow mode is gone from N.
+*Added by KEEP-AHEAD-DEPTH-FIX-REVIEW, 12-22 (`docs/queue/KEEP-AHEAD-DEPTH-FIX-REVIEW/page.md` §4 to §6):* K2O and K2C
+carry the stop STOP-KEEP-REACH leaves (none if it removes it), since on JUMP the stop is all that separates K2O from N;
+and §9.2's commit corrects §7.1 and §9.1 in place for that page's m1, n1 and n2 and updates `docs/lines/client.md`.
 
 ### KEEP-AHEAD-ONE-WAY-RERUN-REVIEW
 
