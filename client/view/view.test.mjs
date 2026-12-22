@@ -137,6 +137,16 @@ test("a downloader dialled before the view is the one joined", async () => {
   assert.equal(connect.issuedAt, 7);
 });
 
+/** The old call that passed a dialled downloader as `connect`'s fifth argument is refused by name, and dials no second downloader. */
+test("connect refuses a dialled downloader and points at join", async () => {
+  const dialled = View.dial("https://x.invalid/id/62", "", {});
+  made.length = 0;
+  const view = new View(View.boot(), canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: () => {} });
+  const connecting = view.connect("https://x.invalid/id/62", "", {}, 7, dialled).then(() => "connected", (e) => e.message);
+  assert.match(await Promise.race([connecting, new Promise((r) => setTimeout(() => r("still connecting"), 50))]), /view\.join\(dialled, issuedAt\)/);
+  assert.equal(made.filter((w) => /downloader/.test(w.url)).length, 0);
+});
+
 /** A configuration no downloader can start with is refused before any downloader Worker is made. */
 test("an unstartable config makes no Worker", () => {
   made.length = 0;

@@ -74,7 +74,8 @@ export class View {
   }
 
   /** `View.dial`, then `join`. */
-  connect(url, certHash, opts, issuedAt) {
+  connect(url, certHash, opts, issuedAt, dialled) {
+    if (dialled !== undefined) return Promise.reject(new Error("View.connect dials its own downloader: one already dialled is joined with view.join(dialled, issuedAt)"));
     return this.join(View.dial(url, certHash, opts), issuedAt);
   }
 

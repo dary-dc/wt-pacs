@@ -77,7 +77,7 @@ minors; `ARCHITECTURE.md` §Messages lists the 10 in and 11 out.
 
 ## 4 · D2, `View`'s surface
 
-**Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `connectExact`, `show`, `exact`,
+**Today** (read): the page calls `View.boot`, `View.dial`, the constructor, `connect`, `join`, `connectExact`, `show`, `exact`,
 `setDisplay`, `resize`, `play`, `pause`, `playing`, `telemetry`, `strip` and reads `current`. **Lab and tests only**:
 `ledger`, `check`, `cine`, `repaint`, `close`, `valueAt`, `tick`, and the constructor's `lab {watch, settle, check}`, which reach the view
 worker's `ledger`, `check` (it imports the module a URL names), `cine`, `settle`. `close`'s one caller is the lab's harness
