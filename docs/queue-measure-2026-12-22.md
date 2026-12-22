@@ -339,6 +339,8 @@ Closes 2026-12-29 23:59 UTC.
 | WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | URL-ALIASES-OUT-REVIEW | 12-22 22:35 | URL-ALIASES-OUT done | blind, §Reviews; not merged | 12-29 12:00 |
+| URL-ALIASES-OUT-FIX (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52: B1; m1) | 12-22 23:52 | — | `claude/url-aliases-out`, PR 685 updated; CI's gate green | 12-28 12:00 |
+| URL-ALIASES-OUT-FIX-REVIEW | 12-22 23:52 | URL-ALIASES-OUT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SERVER-FLAGS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/server-flags-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | SERVER-FLAGS-TRIM-REVIEW | 12-22 22:35 | SERVER-FLAGS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-EXACT-WEBSOCKET (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | — | `claude/deploy-exact-websocket` from `claude/release-v0`; a check that fails first; draft PR | 12-27 12:00 |
@@ -2381,6 +2383,20 @@ By §Reviews.
 ### URL-ALIASES-OUT-REVIEW
 
 By §Reviews; look for the aliases in links outside the repository the owner may have shared (the README's history is the evidence).
+
+### URL-ALIASES-OUT-FIX (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52: B1; m1)
+
+*Plan.* From `docs/queue/URL-ALIASES-OUT-REVIEW/findings.md`, on `claude/url-aliases-out` (PR 685), nothing else.
+B1: `docs/lines/client.md` is 12 513 bytes at `4a03ea707`, over the gate's 12 288 (`docs/lines/README.md`); CI's gate
+(run 51199521024 on `claude/release-url-aliases-out`) stops there, so no later step ran on CI. Simplest first: the PR's
+new line shortened and a finished entry of the file moved to its git history as the README asks, to 12 288 or less.
+m1: `lab/window-strip/time.mjs`'s and `total-time/run.mjs`'s `?view=worker` dropped, or left with a word why. Then push
+the tip to `claude/release-url-aliases-out` as well (§Merges of `queue-network-change-2026-12-20.md`) and read CI's
+whole gate on it: every step green, or each red one shown red on `524e57ed0` too.
+
+### URL-ALIASES-OUT-FIX-REVIEW (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52)
+
+By §Reviews; B1 closed with CI's gate green on the tip, nothing else changed; end "ready to merge: branch, commit".
 
 ### SERVER-FLAGS-TRIM
 

@@ -50,7 +50,17 @@ carries `fill=`, `window=` or `view=` is loopback, `http://127.0.0.1:8765/?overl
 now stops with `refused: ?fill — ?preset= names the data usage: on-demand, nearby, wider, whole-series`, which
 names its replacement; an old `?view=page` link opens the viewer.
 
-## Minors (no blocker)
+## Minors
 
 * m1. `lab/window-strip/time.mjs` and `total-time/run.mjs` (`view: a.view`) still send `?view=worker`, now read by
   nothing. Harmless; left for whoever next edits them.
+
+## Blocker
+
+* **B1. CI's gate is red.** `4a03ea707` pushed unchanged to `claude/release-url-aliases-out` (§Merges): run
+  51199521024, job `gate` failed at its second step: `docs/lines/client.md is 12513 bytes, over 12 288` (12 282 on
+  the parent `524e57ed0`; the PR's new line adds 231). The `deploy` job passed. Because the gate stops at the first
+  failure, none of its later steps (the client bundles, tsc, server tests, the viewer checks, the WASM arms the
+  work row could not run) has run on CI for this change: they are unverified, not failed.
+
+Fix rows appended: URL-ALIASES-OUT-FIX (B1, m1) and URL-ALIASES-OUT-FIX-REVIEW.
