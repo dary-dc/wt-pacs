@@ -4,6 +4,17 @@ heartbeat: 2026-12-22 18:11 UTC
 by: SFiyiabf
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews of `docs/queue-measure-2026-12-22.md`) of PR 636, `claude/minor-defects-fix` `f9d6e6557`, against
+MINOR-DEFECTS-FIX's plan: the five minor defects of `docs/queue/DEFECT-HUNT/page.md` (S1, S2, S3, C1, C4).
+1. Read each finding on the page and confirm it at `claude/release-v0` `55da266aa` (the parent).
+2. Diff parent..f9d6e6557: nothing outside the five fixes, their tests, the ADR correction and the line doc.
+3. Rerun: tests at `741f1abf8` (tests only) fail, at `f9d6e6557` pass; server and client tests.
+4. Mutants redone: revert each fix alone on the fix tree, its test fails.
+5. Simpler form looked for, per fix; comments within budget, names per `docs/glossary.md`.
+Ends "ready to merge: claude/minor-defects-fix, <commit>" or appends -FIX and -FIX-REVIEW rows.
+
 ## Resume
 
 2026-12-22 18:11 UTC: claimed. Next: the brief.
