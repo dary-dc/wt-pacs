@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 15:25 UTC
+heartbeat: 2026-12-22 15:51 UTC
 by: kzdXMMru
 outputs: claude/jump-wait e1b08c51a
 
 ## Resume
 
+2026-12-22 15:51 UTC: counted run 51080786196 still running (~95 min); waiting
 2026-12-22 15:25 UTC: counted run 51080786196 ~75 min in; waiting (background poll). Next as before
 2026-12-22 14:56 UTC: counted run 51080786196 ~35 of ~90 min. Local gate stops at check_links on 3 links unresolved on the base too (docs/av1/queue.md:180, docs/cloud-queue.md:9,230); contract 259/259 (wasm built), type-check, downloader and checks tests pass by hand
 2026-12-22 14:31 UTC: counted run 51080786196 in flight (started ~15:00 UTC by the runner clock); waiting in 30-min blocks. Next: artifacts into lab/htj2k-transports/rows/jump-wait/, jump_wait_summary.py, page §6, transport design T3 line, the ADR note, line doc, draft PR into claude/htj2k-transports
