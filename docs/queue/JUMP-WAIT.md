@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 14:06 UTC
+heartbeat: 2026-12-22 14:21 UTC
 by: kzdXMMru
-outputs: claude/jump-wait
+outputs: claude/jump-wait e1b08c51a
 
 ## Resume
 
+2026-12-22 14:21 UTC: e1b08c51a: counted run 51080786196 (c40, c150 x runs 1, 2; 6 arms x 4 kinds x 10 rounds; ~90 min) in flight; smoke 51077501673 green. Next: download its artifacts into lab/htj2k-transports/rows/jump-wait/, python3 lab/htj2k-transports/jump_wait_summary.py OUT rows..., results into the page §6, design.md's line, the line doc, PR
 2026-12-22 14:06 UTC: e939c902b: page amended before counted (pilot net logs; candidates WT1 4bb4789f9, WT d6959ad1c). Smoke run in flight; then jump-wait.json mode counted (2 forms x 2 runs), then jump_wait_summary.py on the rows, results in the page §6
 2026-12-22 13:48 UTC: pilot run 51069583218 still in flight (started ~13:56); local commits a summary script and the workflow's path filter pushed. Next: read the pilot, set mode counted
 2026-12-22 13:29 UTC: pilot run 51069583218 (c40, c150, 5 arms x 5 kinds x 2 rounds, net logs) in flight; jump_wait_summary.py committed locally (push waits: a push re-runs the workflow). Next: read the pilot, set mode counted with its timeouts
