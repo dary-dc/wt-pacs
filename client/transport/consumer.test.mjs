@@ -1,5 +1,5 @@
 // node client/transport/consumer.test.mjs — what `connect` refuses before it starts the downloader; acks and unreadable deliveries; a delivered frame not failed.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DownloaderClient, LAB_KEYS, PRODUCT_KEYS } from "./consumer.js";
 
 let failed = 0;
@@ -33,6 +33,16 @@ function theListsAreTheKeysTheDownloaderReads() {
   check(Object.keys(PRODUCT_KEYS).every((k) => !(k in LAB_KEYS)), "no key in both lists");
 }
 theListsAreTheKeysTheDownloaderReads();
+
+/** A product key is one the product's page or view sets; a key only a lab or a test sets is the lab's. */
+function theProductKeysAreTheProductsOwn() {
+  const view = new URL("../view/", import.meta.url);
+  const files = readdirSync(view).filter((f) => f.endsWith(".js")).map((f) => new URL(f, view));
+  const product = [...files, new URL("../viewer/viewer.js", import.meta.url)].map((u) => readFileSync(u, "utf8")).join("\n");
+  const unset = Object.keys(PRODUCT_KEYS).filter((k) => !new RegExp(`\\b${k}\\b`).test(product));
+  check(unset.length === 0, `every product key is named by the product (only a lab's or a test's: ${unset})`);
+}
+theProductKeysAreTheProductsOwn();
 
 // The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
 globalThis.crossOriginIsolated = false;

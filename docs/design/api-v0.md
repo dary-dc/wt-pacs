@@ -137,7 +137,8 @@ type-checks the client's JS, and a test holds the lists equal to the `cfg.<key>`
 `refuseUnstartable` and refuses an unlisted key by name; `View.dial` and `connect` call it before anything starts, so every key
 the downloader copies into `cfg` is listed. The copy itself is unchanged: it skips an unset key, which direct starts rely on. The viewer's decoder levers (`refuseWebCodecs`, `copyBuffer`, `pack`) go to the
 decoder only. Keys a lab page sends are not refused by where they come from: the deployed host refuses `?opts`, and the lab's pages
-are not deployed.
+are not deployed. Since 2026-12-22 `perDecoder` and `askDepth` are lab keys: nothing in the product sets them, and a test
+holds every product key to one the page or the view names.
 
 ## 6 · D4, the exact path: A or C
 

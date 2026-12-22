@@ -18,8 +18,6 @@ export const PRODUCT_KEYS = {
   wsUrl: "URL of the WebSocket fallback",
   decoder: "the decoder's own options, handed to each decoder whole",
   decoders: "decoder workers",
-  perDecoder: "frames outstanding on one decoder",
-  askDepth: "frames of a want asked at once",
   digests: "xxh3-64 hex per frame index, null where a frame has none",
   groupLength: "frames per coded group",
   frameCount: "frames in the series",
@@ -40,6 +38,8 @@ export const LAB_KEYS = {
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",
   pixels: '"shared"',
+  perDecoder: "frames outstanding on one decoder",
+  askDepth: "frames of a want asked at once",
 };
 
 export class DownloaderClient {
