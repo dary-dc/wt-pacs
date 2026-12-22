@@ -1,0 +1,53 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+
+== repo: comment budget
+comment budget ok
+   (0 s)
+
+== repo: every line doc in docs/lines/ is at most 12 288 bytes (docs/lines/README.md)
+line docs within 12 288 bytes
+   (0 s)
+
+== repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+checked 412 files, 4522 links, 5006 backticked paths (348 named beside their commit or removal); 0 unresolved
+   (2 s)
+OK
+   (0 s)
+
+== repo: no personal path in a tracked file
+no personal path
+   (1 s)
+
+== quinn: the GSO patch of the default build still applies to crates.io quinn
+quinn 0.11.11: mtu-gso applies
+   (0 s)
+
+== lab: each closed arm's patch still applies to server/
+arms apply
+   (0 s)
+
+== deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else
+seccomp-uring.json: default profile + io_uring, current
+   (0 s)
+
+== deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed
+deploy/THIRD_PARTY_NOTICES is current: 164 crates, 120 distinct licence texts
+   (2 s)
+
+== deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks
+SKIPPED: the dependency audit (cargo install cargo-audit --locked)
+
+== deploy: every module the web image's files name is in it
+every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the seven
+   (1 s)
+
+== deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value
+ok: and says why
+   (0 s)
+
+== deploy: the web host keeps a report of schema 1 to 4, never an automated visit's
+OK
+   (0 s)
+
+== scripts: README §Demo's pair starter serves the pair whole and stops with it
