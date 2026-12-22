@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """phone.py's claims against a fake adb that keeps a phone's state (Wi-Fi, the setting, its networks) in a file: the
 schedule's blocks and orders, the networks read from `dumpsys connectivity`'s format, each arm's binding and switches, the
-settle, the fill's rerun, and the phone's settings restored on a normal end, on a hung adb and on SIGTERM.
+settle against a cellular network that lags the setting, Wi-Fi back after every cycle and a cycle without it skipped, the
+fill's rerun, and the phone's settings restored on a normal end, on a hung adb and on SIGTERM.
 Run: python3 lab/switch-client/phone_test.py"""
 
 import json
@@ -33,22 +34,32 @@ with (home / "calls").open("a") as f:
 def wifi(cmd):
     state["wifi_on"] = "1" if cmd == "enable" else "0"
     save()
+def take(key):
+    if state.get(key, 0) > 0:
+        state[key] -= 1; save()
+        return True
+    return False
 if cmd[0] == "date":
     print(f"{time.time():.9f}")
 elif cmd[:2] == ["settings", "get"]:
     print(state.get(cmd[3], "null"))
 elif cmd[:2] == ["settings", "put"]:
+    if cmd[3] == "mobile_data_always_on":
+        state.setdefault("always_on_shown", state.get(cmd[3])); state["lag_left"] = state.get("cell_lag", 0)
     state[cmd[3]] = cmd[4]; save()
 elif cmd[:2] == ["settings", "delete"]:
     state.pop(cmd[3], None); save()
 elif cmd[:2] == ["svc", "wifi"]:
-    wifi(cmd[2])
+    if not (cmd[2] == "enable" and take("enable_ignored")):
+        wifi(cmd[2])
 elif cmd[0] == "dumpsys":
     state["dumpsys"] = state.get("dumpsys", 0) + 1; save()
     if state["dumpsys"] > state.get("hang_after", 1 << 30):
         time.sleep(5)
     on = state["wifi_on"] == "1"
-    cell = state.get("mobile_data_always_on") == "1" or not on
+    if not take("lag_left"):
+        state["always_on_shown"] = state.get("mobile_data_always_on"); save()
+    cell = state.get("always_on_shown", state.get("mobile_data_always_on")) == "1" or not on
     print("Active default network: " + ("100" if on else "101" if cell else "none"))
     print("Current Networks:")
     if on:
@@ -62,8 +73,9 @@ elif cmd[0].endswith("switch-client"):
     rows = ["t_us\tevent\tframe\tbytes\tnote"]
     t = 1000
     late = state.get("no_straddle", 0) > 0
+    early = any(not s.startswith("first_byte:") for s in switches) and take("pace_ends_early")
     for when, command in (s.split("=", 1) for s in switches):
-        if not when.startswith("first_byte:"):
+        if not when.startswith("first_byte:") and not (early and command.endswith("enable")):
             rows.append(f"{int(when) * 1000}\tswitch\t-\t-\t{command}")
             wifi(command.split()[-1])
     for frame in range(a, b + 1):
@@ -117,6 +129,10 @@ def rows(tmp: Path) -> list:
     return [json.loads(l) for l in (tmp / "out" / "rounds.jsonl").read_text().splitlines()]
 
 
+def flag(flags: list, name: str):
+    return flags[flags.index(name) + 1] if name in flags else None
+
+
 def fast():
     phone.SETTLE_MAX_S, phone.SETTLE_EXTRA_S, phone.WIFI_BACK_MAX_S, phone.POLL_S = 2.0, 0.0, 2.0, 0.01
 
@@ -158,8 +174,8 @@ def a_whole_run():
     reruns = [r for r in cycles if r["attempt"] == 2]
     check(len(reruns) == 1 and reruns[0]["ask"] == "fill" and reruns[0]["straddles"], f"the fill that missed ran once more and counted ({reruns})")
     flags = {(r["arm"], r["ask"], r["always_on"]): r["flags"] for r in cycles}
-    bound = [f for (arm, _, _), f in flags.items() if arm != "C0"]
-    check(all(f[f.index("--network") + 1] == "100" for f in bound), "bound arms on Wi-Fi's netId")
+    for arm in phone.BOUND:
+        check(all(flag(f, "--network") == "100" for (a, _, _), f in flags.items() if a == arm), f"{arm} bound to Wi-Fi's netId")
     check(all(("--standby" in f) == (k[2] == 1) for k, f in flags.items() if k[0] != "C0"), "the standby is the cellular netId while it is up")
     check(all("--network" not in f and "--standby" not in f for (arm, _, _), f in flags.items() if arm == "C0"), "C0 is bound to nothing")
     pace = [f for (_, ask, _), f in flags.items() if ask == "pace"]
@@ -174,6 +190,45 @@ def a_whole_run():
     check(all(r["wifi_default_before"] for r in cycles), "each cycle starts with Wi-Fi the default")
     check("mobile_data_always_on" not in after and after["wifi_on"] == "1", f"the setting unset again, Wi-Fi on ({after})")
     check(out[-1]["event"] == "restored", "the restore is the last row")
+
+
+def a_settle_that_waits_for_cellular():
+    """Cellular shows the setting's change only some polls later: each settle waits for it, so every bound arm's first
+    cycle after a change has the standby exactly when the setting is 1."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        code = phone.main(args(tmp, fake(tmp, cell_lag=4)))
+        out = rows(tmp)
+    settles = [r for r in out if r["event"] == "settle"]
+    check(code == 0 and settles and all(r["held"] and r["settle_s"] > 0 for r in settles), f"each settle waited and held ({settles and [r['settle_s'] for r in settles]})")
+    cycles = [r for r in out if r["event"] == "cycle" and r["arm"] in phone.BOUND]
+    check(len(cycles) >= 12 and all((flag(r["flags"], "--standby") == "101") == (r["always_on"] == 1) for r in cycles),
+          "every bound arm's standby follows the setting")
+
+
+def wifi_back_after_a_pace_that_ends_early():
+    """A pace client that ends before it turns Wi-Fi on again leaves no later cycle waiting for Wi-Fi: the harness turns it
+    on after every cycle."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        code = phone.main(args(tmp, fake(tmp, pace_ends_early=1)))
+        out = rows(tmp)
+    cycles = [r for r in out if r["event"] == "cycle"]
+    check(code == 0 and len(cycles) >= 16 and all(r["wifi_default_before"] for r in cycles), "every cycle starts with Wi-Fi the default")
+    check(not [r for r in out if r["event"] == "skipped"], "no cycle skipped")
+
+
+def a_cycle_without_wifi_is_skipped():
+    """When Wi-Fi does not come back, that cycle is a `skipped` row and no client runs; the next cycle runs."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        adb = fake(tmp, pace_ends_early=1, enable_ignored=1)
+        code = phone.main(args(tmp, adb))
+        out, clients = rows(tmp), [c for c in calls(tmp) if c[0].endswith("switch-client")]
+    skipped, cycles = [r for r in out if r["event"] == "skipped"], [r for r in out if r["event"] == "cycle"]
+    check(code == 0 and len(skipped) == 1 and not skipped[0]["networks"]["wifi_default"], f"one cycle skipped, Wi-Fi not the default ({skipped})")
+    check(len(clients) == len(cycles) and all(r["wifi_default_before"] for r in cycles), "no client ran without Wi-Fi the default")
+    check(bool(skipped) and out.index(skipped[0]) < out.index(cycles[-1]), "the cycles after it ran")
 
 
 def a_hung_adb():
@@ -218,6 +273,9 @@ def main():
     the_schedule()
     the_networks()
     a_whole_run()
+    a_settle_that_waits_for_cellular()
+    wifi_back_after_a_pace_that_ends_early()
+    a_cycle_without_wifi_is_skipped()
     a_hung_adb()
     a_sigterm_with_wifi_off()
     sys.exit(1 if failed else 0)

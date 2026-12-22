@@ -108,6 +108,11 @@ class Run:
 
     def cycle(self, entry: dict, arm: str, attempt: int) -> dict:
         back, waited, seen = self.phone.wait(lambda n: n["wifi_default"], WIFI_BACK_MAX_S)
+        about = {"block": entry["block"], "ask": entry["ask"], "always_on": entry["always_on"], "arm": arm, "attempt": attempt}
+        if not back:
+            self.phone.sh("svc", "wifi", "enable")
+            self.row(event="skipped", **about, why="Wi-Fi not the default", wifi_wait_s=waited, networks=seen)
+            return {"straddles": None}
         a, b = self.args.pace_frames if entry["ask"] == "pace" else self.args.fill_frames
         flags = ["--url", self.args.url, "--cert-sha256", self.args.cert_sha256, "--frames", f"{a}-{b}", "--timeout-s", str(CLIENT_TIMEOUT_S)]
         flags += ARMS[arm]
@@ -128,12 +133,10 @@ class Run:
             exit, stdout, stderr = "timeout", e.stdout or "", e.stderr or ""
             stdout, stderr = (s.decode() if isinstance(s, bytes) else s for s in (stdout, stderr))
         rows.write_text(stdout)
-        if entry["ask"] == "fill":
-            self.phone.sh("svc", "wifi", "enable")
+        self.phone.sh("svc", "wifi", "enable")
         straddles = straddled(stdout) if entry["ask"] == "fill" else None
         result = {
-            "event": "cycle", "cycle": self.cycles, "block": entry["block"], "ask": entry["ask"], "always_on": entry["always_on"],
-            "arm": arm, "order": entry["arms"], "attempt": attempt, "wifi_default_before": back, "wifi_wait_s": waited,
+            "event": "cycle", "cycle": self.cycles, **about, "order": entry["arms"], "wifi_default_before": back, "wifi_wait_s": waited,
             "default": seen["default"], "cellular": seen["cellular"], "cellular_present": seen["cellular"] is not None,
             "flags": flags, "exit": exit, "stderr": stderr.strip()[-500:], "rows": str(rows.relative_to(self.out)),
             "switches": switch_rows(stdout), "straddles": straddles,

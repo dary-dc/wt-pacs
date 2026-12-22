@@ -60,6 +60,7 @@ stamp): sort by `t_us`.
 | `send_error` | a datagram's send failed on a socket | `socket=N`, the OS's error |
 | `switch`, `switch_exit` | a `--switch` command started (its frame for `first_byte:F`), and ended | the command; its exit status and output |
 | `refused`, `closed`, `write_error`, `error` | as named | the reason |
+| `cpu` | each second from the run's start, read apart from the run so a dial does not delay it | `us=`: the process's user+system CPU time since the last `cpu` row (`getrusage(RUSAGE_SELF)`, every thread) |
 | `end` | the run ended | `twice=` bytes received twice (frames `again`, and a `broken` part once its frame is whole), `udp_rx=` UDP bytes in over every connection, `conns=` |
 
 ## The emulated switch (`emulate.sh`)
@@ -144,11 +145,11 @@ is not checked here (`--trigger stall` needs none).
 arms (C0 `--mode none`; D1 `reconnect --trigger os`; E-os `migrate --trigger os`; E-err `migrate --trigger stall`) in
 a fresh order, both orders from `--seed`, one arm per Wi-Fi off/on cycle. After each change of the setting it waits until
 `dumpsys connectivity` shows the cellular network present (1) or absent (0) while Wi-Fi is the default, at most 60 s, then
-10 s more. Before each cycle it waits for Wi-Fi to be the default again (at most 60 s) and reads the default and cellular
-`netId`s: the bound arms get `--network` the default's and, while cellular is up, `--standby` its. The client sends the
+10 s more. Before each cycle it waits for Wi-Fi to be the default again (at most 60 s); if it is not, the cycle is a `skipped` row and
+no client runs. It reads the default and cellular `netId`s: the bound arms get `--network` the default's and, while cellular is up, `--standby` its. The client sends the
 Wi-Fi command itself, so the switch is on its clock: pace `--switch 8000='svc wifi disable' --switch 20000='svc wifi
-enable'`; fill `--switch first_byte:M='svc wifi disable'`, `M` the middle of `--fill-frames`, and Wi-Fi turned on by the
-harness after the client ends. A fill cycle whose rows show no frame with its first byte before the switch and its last
+enable'`; fill `--switch first_byte:M='svc wifi disable'`, `M` the middle of `--fill-frames`; after every cycle the harness turns
+Wi-Fi on (`svc wifi enable`), so a client that ends early does not leave it off. A fill cycle whose rows show no frame with its first byte before the switch and its last
 after is run once more; both are rows. The setting and Wi-Fi are put back as they were on every exit (an error, a hung
 adb, SIGTERM, SIGHUP, ctrl-C). `phone_net.py` runs beside it (logcat's `ConnectivityService`, `ip monitor`, clock checks).
 
@@ -157,7 +158,7 @@ python3 lab/switch-client/phone.py --out DIR --url https://HOST:4433/ --cert-sha
   --pace-frames 0-35 --fill-frames 0-63 [--adb "adb -s SERIAL"] [--rounds 12]
 ```
 
-Out: `DIR/rounds.jsonl` (the plan, each settle, each cycle: arm, condition, `netId`s, cellular present before it, flags,
+Out: `DIR/rounds.jsonl` (the plan, each settle, each skipped cycle, each cycle: arm, condition, `netId`s, cellular present before it, flags,
 exit, the switches the rows show, whether a fill straddled), `DIR/rows/NNN-ask-setting-arm.tsv` (the client's rows),
 `DIR/phone-net.jsonl`. `--pace-frames` must outlast the 20 s switch at 937 ms a frame (at least 0-31 with the dial).
 
@@ -184,7 +185,8 @@ exit, the switches the rows show, whether a fill straddled), `DIR/rows/NNN-ask-s
 
 **What it does not do.** The Wi-Fi network that comes back has a new `netId` the harness cannot know before the cycle;
 the client reads it from the probe's mark (above), so a run where the mark reads 0 binds the move on Wi-Fi appears by
-address only. The protocol's `adb logcat -b events` lines and the CLI's CPU time per second are not collected (no
-source here names the events buffer's connectivity tags). Cellular presence is read before each cycle, up to 8 s before a pace's
+address only. The protocol's `adb logcat -b events` lines are not collected (no source here names the events
+buffer's connectivity tags). The CLI's CPU time per second is in its rows (`cpu`), for §5.3's rule on a second above 50 %
+of one core. Cellular presence is read before each cycle, up to 8 s before a pace's
 switch and a fill's first frames before its switch, not at the switch itself. Checked here only against a fake adb
 (`phone_test.py`) and by the aarch64 build; not run on an emulator or a phone.
