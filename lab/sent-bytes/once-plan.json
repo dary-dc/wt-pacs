@@ -1,1 +1,1 @@
-{"mode": "smoke", "forms": ["c40", "c150"], "runs": ["1", "2"], "page": "5bf85f8ec", "timeouts": "lab/sent-bytes/fix-timeouts.json", "args": ["--arms", "WT0,WT0',WT", "--kinds", "plain,jump"]}
+{"mode": "smoke", "forms": ["c40", "c150"], "runs": ["1", "2"], "page": "92cdcfbb1", "timeouts": "lab/sent-bytes/fix-timeouts.json", "args": ["--arms", "WT0,WT0',WT", "--kinds", "plain,jump"]}
