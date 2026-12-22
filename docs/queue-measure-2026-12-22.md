@@ -68,8 +68,8 @@ Closes 2026-12-29 23:59 UTC.
 | SHORT-TRANSFER-GAP-FIX-REVIEW | 12-22 02:00 | SHORT-TRANSFER-GAP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-SESSION | 12-22 00:00 | — | `claude/safari-session`; workflow, rows; draft PR | 12-25 12:00 |
 | SAFARI-SESSION-REVIEW | 12-22 00:00 | SAFARI-SESSION done | blind, §Reviews; not merged | 12-26 12:00 |
-| SAFARI-SESSION-FIX | 12-22 02:30 | — | `claude/safari-session`; page section, rows; PR 607 updated | 12-27 12:00 |
-| SAFARI-SESSION-FIX-REVIEW | 12-22 02:30 | SAFARI-SESSION-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| SAFARI-SESSION-FIX | 12-22 02:00 | — | `claude/safari-session`; page section, rows; PR 607 updated | 12-27 12:00 |
+| SAFARI-SESSION-FIX-REVIEW | 12-22 02:00 | SAFARI-SESSION-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | ROOTLESS-PUBLISH-DROPS | 12-22 00:00 | — | `claude/rootless-publish`; rows, results; draft PR | 12-25 12:00 |
 | ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL | 12-22 00:00 | — | `claude/phone-decode-memory`: the page, and its driver if none exists; draft PR | 12-25 12:00 |
