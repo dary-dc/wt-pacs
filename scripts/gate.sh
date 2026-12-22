@@ -182,6 +182,7 @@ run 1 node client/view/view-worker.test.mjs
 run 1 node client/view/presets.test.mjs
 run 1 node client/view/clock.test.mjs
 run 1 node lab/frame-clock/measure.test.mjs
+run 1 node lab/frame-clock/sources.test.mjs
 run 1 node lab/viewer/start-summary.test.mjs
 
 step "client: worker-safe (no artifact reaches for window)"
@@ -207,7 +208,7 @@ if [[ $browser -eq 1 ]]; then
   step "client: a dialling link whose port went stale refused by name once the transport file lands (headless Chromium)"
   run 2 node lab/page-open/stale-port.mjs
   step "client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)"
-  run 6 node client/paint/settle-check.mjs
+  run 6 node lab/paint-settle/check.mjs
   step "client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)"
   if [[ $numpy -eq 1 ]]; then
     run 1 env PYTHON="$PYTHON" node client/paint/check.mjs --zoom1
