@@ -1047,11 +1047,13 @@ test("a scroll through a group after a jump into it asks nothing", async () => {
 
 /**
  * Under keep-ahead the store is sent the whole series, the frames to decode first and counted; a frame past the
- * budget is let go from outside the decode part only. Mutant: the store's wanted set is the whole order.
+ * budget is let go from outside the decode part only, and the fill is the decode part. Mutant: the store's wanted set is the whole order.
  */
 test("keep-ahead sends the series with its decode count, and the store holds the decode part", () => {
   const sent = [];
-  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, decode: Infinity, keepMs: 10_000, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit: () => {}, paint: () => ({}) });
+  const progress = [];
+  const emit = (type, e) => type === "progress" && progress.push(`${e.have}/${e.total}`);
+  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, decode: Infinity, keepMs: 10_000, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit, paint: () => ({}) });
   c.store.downloader = { want: (misses, decodeFirst) => sent.push([misses.length, decodeFirst]) };
   c.show(5);
   assert.deepEqual(sent.at(-1), [12, 3]);
@@ -1061,6 +1063,8 @@ test("keep-ahead sends the series with its decode count, and the store holds the
   assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [5, 6, 7]);
   c.show(7);
   assert.deepEqual(sent.at(-1), [9, 1]);
+  c.take(frame(9));
+  assert.deepEqual(progress, ["1/3", "2/3", "3/3", "3/3", "2/3"], "a frame held past the decode part is not counted");
 });
 
 let failed = 0;
@@ -1364,6 +1368,66 @@ test("a lost whole is named by its slice", () => {
   const { c, events } = rig({ frames: 3, level: 1, retryMs: 1 });
   c.refused(4, "the session was lost and could not be re-dialled", true);
   assert.equal(events.filter(([t]) => t === "failed").at(-1)[1].i, 1);
+});
+
+/** A scripted session (a walk, a turn of one step, a jump, a lost frame wanted again, an exact slice failed), single and in groups, as the store's wants and the progress events: `log(g)`. */
+async function wantSession(g) {
+  const r = walkRig({ g, budget: g === 1 ? 4 : 12, retryMs: 5 });
+  await r.walk(0, 6);
+  await r.step(5);
+  await r.step(6);
+  const [lost, ...rest] = (r.c.show(17), r.c.store.asked);
+  r.c.refused(lost, "lost with the connection", true);
+  const group = (i) => Math.floor(i / g);
+  for (const i of rest) for (let k = group(i) * g; k < (group(i) + 1) * g; k++) if (group(k) !== group(lost)) r.c.take(frame(k));
+  await new Promise((done) => setTimeout(done, 20));
+  await r.step(17);
+  r.c.exactClient.requestFrame = () => Promise.reject(new Error("refused"));
+  await r.c.showExact();
+  await r.walk(17, 14);
+  const progress = r.events.filter(([t]) => t === "progress").map(([, e]) => `${e.have}/${e.total}`);
+  return { wants: r.wants, progress };
+}
+
+/** What `wantSession` gave on the controller that computed the order on every frame landed (55da266aa). */
+const SESSION_WANTS = {
+  1: ["1,2,0,3", "4", "5", "6", "7", "8", "17,18,16,19", "17", "15,14,13", "12"],
+  4: ["1,0,2,3,4,5,6,7,8,9,10,11", "17,16,18,19,20,21,22,23,12,13,14,15", "17,16,18,19", "8,9,10,11"],
+};
+const SESSION_PROGRESS = {
+  1: "1/4 2/4 3/4 4/4 4/4 4/4 4/4 4/4 4/4 1/4 2/4 3/4 4/4 2/4 3/4 4/4 4/4",
+  4: [...Array(12).keys(), ...Array(12).keys(), 8, 9, 10, 11].map((k) => `${k + 1}/12`).join(" "),
+};
+
+/** The want order is computed on a want, not on a frame landed: the store's wants and the progress events of a scripted session are those of computing it on every frame. */
+test("a scripted session's wants and progress are unchanged, single and in groups", async () => {
+  for (const g of [1, 4]) {
+    const { wants, progress } = await wantSession(g);
+    assert.deepEqual(wants, SESSION_WANTS[g], `g ${g}: wants`);
+    assert.deepEqual(progress.join(" "), SESSION_PROGRESS[g], `g ${g}: progress`);
+  }
+});
+
+/** A frame landed sorts no order: only a want does. */
+test("frames landing compute no want order", async () => {
+  for (const g of [1, 4]) {
+    const r = walkRig({ g, budget: g === 1 ? 4 : 12 });
+    await r.walk(0, 3);
+    r.c.show(4 * g);
+    const sort = Array.prototype.sort;
+    let sorts = 0;
+    Array.prototype.sort = function (...a) {
+      sorts += 1;
+      return sort.apply(this, a);
+    };
+    try {
+      for (const i of r.c.store.asked) r.c.take(frame(i));
+    } finally {
+      Array.prototype.sort = sort;
+    }
+    assert.ok(r.events.at(-1)[0] === "progress", `g ${g}: no frame landed`);
+    assert.equal(sorts, 0, `g ${g}`);
+  }
 });
 
 for (const [name, fn] of tests) {

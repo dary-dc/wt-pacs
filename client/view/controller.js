@@ -102,6 +102,8 @@ export class Controller {
   #group;
   /** The groups the last want decoded: wantOrder's `held`. */
   #heldGroups = new Set();
+  /** The last want's decoded part: the fill. */
+  #fill = null;
   /** The last step's sign; wantOrder's `toward`, set once two steps in a row agree and kept through a stop or a turn of one step. */
   #lastStep = 0;
   #toward = 0;
@@ -296,6 +298,7 @@ export class Controller {
   want() {
     const { order, decode } = this.#parts();
     this.#heldGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
+    this.#fill = order.slice(0, decode);
     if (!this.#level) {
       this.decodeFirst = decode;
       return order;
@@ -357,11 +360,17 @@ export class Controller {
   /** The fill's frames here: the window's held. */
   #have() {
     if (this.#oneFrame) return this.#wholes;
-    return this.want().slice(0, this.decodeFirst).filter((k) => k === this.#whole(k % this.#n) && this.store.has(k)).length;
+    return this.#filling().filter((i) => this.store.has(this.#whole(i))).length;
   }
 
   #fillSize() {
-    return this.#parts().decode;
+    return this.#filling().length;
+  }
+
+  /** The order moves only on a want, so the fill is the last want's. */
+  #filling() {
+    if (!this.#fill) this.want();
+    return this.#fill;
   }
 
   /** Held, or withheld and so painted as nothing. */
