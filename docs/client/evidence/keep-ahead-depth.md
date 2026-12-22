@@ -333,6 +333,45 @@ the relay's queue overflowing (4 707 to 31 146 datagrams dropped a visit); of th
 748 ms) overflowed and none other dropped more than 316. With §7.1's 96 that is one lead for the slow mode's own row:
 the jump is slow when the sender has overflowed the bottleneck and is recovering lost packets, not when K is deep.
 
+### 9.2 · The one-way K on the slow mode's fix, run once more (pre-registered 2026-12-22, before its counted visits)
+
+*Why* (M, §9.1): K2O failed the rule on JUMP by one more slow-mode visit than N, and every slow jump came with the
+relay's queue overflowing. Since then `claude/jump-slow-mode:docs/client/evidence/far-jump-two-modes.md` (PR 661,
+reviewed blind) found that slow mode to be the link's: under the server's default `bbr` a session either never
+overflows the relay's queue or overflows it from 0.8 s after the dial; `--congestion cubic-restart` took JUMP's slow
+mode from 5 of 8 to 0 of 8 and made no cell slower (M there). And `claude/stop-keep-reach:docs/transport/evidence/a-jump-during-a-fill.md`
+§8 (PR 664) ends by its rule's letter in **DROP**: the stop is not proposed for the
+product's viewer. So the one thing §9.1 found between K2O and N on the still jump is gone from both sides.
+
+**What changes from §9, and nothing else:** (1) every arm's two servers run `--congestion cubic-restart`
+(`run.mjs`'s `CONGESTION=`, recorded in each row); (2) K2C and K2O carry **no stop**: their trees are §9's with
+`no-stop-arm.patch` on top, which removes the `stopFrames` call (so K2C is the plain 2 s keep part; the label is kept
+for the run's continuity). N and N2 are §9's base tree, which has no stop. Rig, cells (SCROLL, SIL17, JUMP, JUMPMOVE),
+Williams order, noise floor, voids, slow-mode split (900 ms) and summary as §9. Rounds 31 to 38, 128 visits, rows
+`rows/one-way-rerun.jsonl`; one smoke round first (round 30, `rows/one-way-rerun-smoke.jsonl`), not counted.
+
+**Outcomes** (§9's, by §1's rule on the median): K2O removes a wait of 100 ms or more (SCROLL or SIL17) and costs
+neither JUMP nor JUMPMOVE more than 50 ms over N past the floor: outcome **K** for it, and `design.md`'s line moves.
+Otherwise **Z** stands, and is no longer provisional if N reaches the slow mode on neither jump cell (none of N's
+kept JUMP and JUMPMOVE visits at 900 ms or more); if N still does, Z stays provisional and the slow mode is named
+as not removed by the fix on this rig.
+
+**Predictions** (T):
+* **The slow mode**: none in any arm on JUMP (the fix's 0 of 8); on JUMPMOVE, where the keep part runs for 3.6 s
+  before the jump, none either, since the mode is set in the session's first second (far-jump §5).
+* **JUMP**: K2O's want is N's throughout and it now carries nothing else: within the floor of N (a tie). K2C, which
+  keeps from the open, later than N by about §6's 80 ms of standing queue, if `cubic-restart` keeps a queue standing;
+  within 50 ms of N if it does not. *Refuted* if K2O is more than the floor from N.
+* **JUMPMOVE**: K2O keeps from the second step, so at the jump it has keep frames queued as K2C does: both later than N,
+  K2O within the noise of K2C. *Refuted* if K2O is within 50 ms of N there.
+* **SCROLL, SIL17**: both K arms 100 ms or more below N (N is sooner under `cubic-restart` too, far-jump §4: the gain
+  may shrink, but §9.1's 723 and 966 ms are far past the floor).
+* **Bytes**: as §9.1.
+
+So the prediction, overall: K2O ties N on JUMP and loses JUMPMOVE by more than 50 ms if the link keeps a queue standing
+under `cubic-restart`; then **Z stands, no longer provisional**, with the one-way K's price scoped to a jump made while
+the reader moves. If `cubic-restart` keeps no standing queue, K2O passes both and outcome **K** follows.
+
 ## Where it holds
 
 One tomosynthesis series (`dbts_b1-q8-g8`, 50 frames, W 15), one link (20 Mbit/s, 40 ms round trip, no loss), one
