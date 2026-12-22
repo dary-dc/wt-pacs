@@ -1,6 +1,6 @@
 # KEEP-SET-BESIDE-ORDER-FIX-REVIEW: findings
 
-Blind review, 2026-12-22 21:50–22:20 UTC, session t5EbAj9Z (the row was written by BAbS5S6X). PR 670, draft into `claude/release-v0`,
+Blind review, 2026-12-22 21:50–21:55 UTC, session t5EbAj9Z (the row was written by BAbS5S6X). PR 670, draft into `claude/release-v0`,
 `claude/keep-set-beside-order-fix` at `3a2d7d7e5` (parent `claude/keep-set-beside-order` `d7fcae08b`, PR 666, reviewed ready). The
 branch merges into `claude/release-v0` without conflict (`git merge-tree`). Read against the brief, the row's plan and §Reviews.
 
