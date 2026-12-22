@@ -1,0 +1,92 @@
+count 0 parent round 0 cold: shown true filled true
+count 0 parent round 0 reopen: shown true filled true
+count 0 change round 0 cold: shown true filled true
+count 0 change round 0 reopen: shown true filled true
+count 1 change round 0 cold: shown true filled true
+count 1 change round 0 reopen: shown true filled true
+count 1 parent round 0 cold: shown true filled true
+count 1 parent round 0 reopen: shown true filled true
+count 2 change round 0 cold: shown true filled true
+count 2 change round 0 reopen: shown true filled true
+count 2 parent round 0 cold: shown true filled true
+count 2 parent round 0 reopen: shown true filled true
+count 3 parent round 0 cold: shown true filled true
+count 3 parent round 0 reopen: shown true filled true
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/waste-client-txUyqq/profile-eDactB/Default'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/tmp/waste-client-txUyqq/profile-eDactB/Default'
+}
+
+Node.js v22.24.0
+count 3 change round 0 cold: shown true filled true
+count 3 change round 0 reopen: shown true filled true
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/waste-client-XMaBDk/profile-I1xhVM/Default'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/tmp/waste-client-XMaBDk/profile-I1xhVM/Default'
+}
+
+Node.js v22.24.0
+count 4 change round 0 cold: shown true filled true
+count 4 change round 0 reopen: shown true filled true
+count 4 parent round 0 cold: shown true filled true
+count 4 parent round 0 reopen: shown true filled true
+time 0 change {"arm":"change","round":0,"label":"cold","firstPictureMs":315,"fillMs":1810}
+time 0 change {"arm":"change","round":0,"label":"reopen","firstPictureMs":232,"fillMs":1406}
+time 0 parent {"arm":"parent","round":0,"label":"cold","firstPictureMs":202,"fillMs":1439}
+time 0 parent {"arm":"parent","round":0,"label":"reopen","firstPictureMs":236,"fillMs":1478}
+time 1 change {"arm":"change","round":1,"label":"cold","firstPictureMs":245,"fillMs":1732}
+time 1 change {"arm":"change","round":1,"label":"reopen","firstPictureMs":229,"fillMs":1511}
+time 1 parent {"arm":"parent","round":1,"label":"cold","firstPictureMs":267,"fillMs":1531}
+time 1 parent {"arm":"parent","round":1,"label":"reopen","firstPictureMs":201,"fillMs":1462}
+time 2 change {"arm":"change","round":2,"label":"cold","firstPictureMs":216,"fillMs":1724}
+time 2 change {"arm":"change","round":2,"label":"reopen","firstPictureMs":263,"fillMs":1643}
+time 2 parent {"arm":"parent","round":2,"label":"cold","firstPictureMs":277,"fillMs":1806}
+time 2 parent {"arm":"parent","round":2,"label":"reopen","firstPictureMs":231,"fillMs":1423}
+time 3 parent {"arm":"parent","round":3,"label":"cold","firstPictureMs":204,"fillMs":1575}
+time 3 parent {"arm":"parent","round":3,"label":"reopen","firstPictureMs":218,"fillMs":1474}
+time 3 change {"arm":"change","round":3,"label":"cold","firstPictureMs":242,"fillMs":1835}
+time 3 change {"arm":"change","round":3,"label":"reopen","firstPictureMs":248,"fillMs":1511}
+time 4 change {"arm":"change","round":4,"label":"cold","firstPictureMs":243,"fillMs":1578}
+time 4 change {"arm":"change","round":4,"label":"reopen","firstPictureMs":222,"fillMs":1382}
+time 4 parent {"arm":"parent","round":4,"label":"cold","firstPictureMs":244,"fillMs":1621}
+time 4 parent {"arm":"parent","round":4,"label":"reopen","firstPictureMs":235,"fillMs":1344}
+time 5 parent {"arm":"parent","round":5,"label":"cold","firstPictureMs":216,"fillMs":1573}
+time 5 parent {"arm":"parent","round":5,"label":"reopen","firstPictureMs":242,"fillMs":1358}
+time 5 change {"arm":"change","round":5,"label":"cold","firstPictureMs":276,"fillMs":1924}
+time 5 change {"arm":"change","round":5,"label":"reopen","firstPictureMs":247,"fillMs":1560}
+time 6 change {"arm":"change","round":6,"label":"cold","firstPictureMs":226,"fillMs":1629}
+time 6 change {"arm":"change","round":6,"label":"reopen","firstPictureMs":276,"fillMs":1569}
+time 6 parent {"arm":"parent","round":6,"label":"cold","firstPictureMs":215,"fillMs":1594}
+time 6 parent {"arm":"parent","round":6,"label":"reopen","firstPictureMs":261,"fillMs":1534}

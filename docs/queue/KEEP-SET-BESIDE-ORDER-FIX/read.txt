@@ -1,0 +1,15 @@
+## cold
+parent: n 5; serveKept calls 1803 (1795–1803); owed 600 (600–828); dispatch 600 (600–600); read 0 (0–0); arrived 600 (600–600); busy 4107 (3466–4190); serveKept incl 1 (0–3); share % 0 (0–0.1)
+change: n 5; serveKept calls 1802 (1799–1804); owed 600 (600–694); dispatch 600 (600–600); read 0 (0–0); arrived 600 (600–600); busy 3871 (3513–4473); serveKept incl 2 (0–3); share % 0.1 (0–0.1)
+## reopen
+parent: n 5; serveKept calls 1798 (1798–1798); owed 128415 (124253–162781); dispatch 600 (600–600); read 1200 (1200–1200); arrived 0 (0–0); busy 2001 (1744–2093); serveKept incl 322 (276–360); share % 17 (15.4–17.5)
+change: n 5; serveKept calls 1798 (1798–1798); owed 20504 (20475–20514); dispatch 600 (600–600); read 1200 (1200–1200); arrived 0 (0–0); busy 1853 (1678–1915); serveKept incl 246 (221–255); share % 13.2 (12.3–14.7)
+cold firstPictureMs: parent 216 (202–277), change 243 (216–315); change slower in 4 of 7; ratio 1.125
+cold fillMs: parent 1575 (1439–1806), change 1732 (1578–1924); change slower in 5 of 7; ratio 1.100
+reopen firstPictureMs: parent 235 (201–261), change 247 (222–276); change slower in 5 of 7; ratio 1.051
+reopen fillMs: parent 1462 (1344–1534), change 1511 (1382–1643); change slower in 6 of 7; ratio 1.034
+
+reopen parent n=5: serveKept 17.0 (15.4-17.5) %; own part 9.1 (8.8-9.4) %; reads 7.9 (6.0-8.5) %
+reopen change n=5: serveKept 13.2 (12.3-14.7) %; own part 5.8 (4.8-6.1) %; reads 7.5 (7.0-8.9) %
+cold parent n=4: serveKept 0.0 (0.0-0.1) %; own part 0.0 (0.0-0.1) %; reads 0.0 (0.0-0.0) %
+cold change n=4: serveKept 0.1 (0.0-0.1) %; own part 0.1 (0.0-0.1) %; reads 0.0 (0.0-0.0) %
