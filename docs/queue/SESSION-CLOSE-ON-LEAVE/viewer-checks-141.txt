@@ -1,0 +1,5 @@
+--cine: viewer check: every frame complete, exact and drawn (chromium, ts)
+--fill 0: viewer check: every frame complete, exact and drawn (chromium, ts)
+--phones: viewer check: every frame complete, exact and drawn (chromium, ts)
+--cine --tabs: viewer check: every frame complete, exact and drawn (chromium, ts)
+--strip: viewer check: every frame complete, exact and drawn (chromium, ts)
