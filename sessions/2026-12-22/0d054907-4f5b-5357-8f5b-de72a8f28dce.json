@@ -1,0 +1,28 @@
+{
+ "input": 218,
+ "read": 15010024,
+ "w5m": 0,
+ "w1h": 155575,
+ "out": 60143,
+ "requests": 114,
+ "side_requests": 0,
+ "start_load": 48026,
+ "peak_context": 190081,
+ "idle_over_5m": 8,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.4503,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T18:29:07.941Z",
+ "through": "2026-12-22T19:59:58.265Z",
+ "session_id": "0d054907-4f5b-5357-8f5b-de72a8f28dce",
+ "line": "usage: 114 requests (0 subagent), read 15010k, write 0 5m + 156k 1h, input 218, output 60k, start load 48k, peak context 190k, 0 misses (0 rewritten), 8 waits over 5 min, 0 compactions, ~$5.45 at list price, claude-opus-5-5, through 2026-12-22 19:59 UTC",
+ "branch": "claude/decoder-repin",
+ "remote_session": "cse_01BSzJn1n1oCoDRS1WhujNCY",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
