@@ -99,8 +99,8 @@ page sends intents and hears events, never a frame (`client/view/view.js`, `view
 by name. The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
 series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
 worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
-the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources are a lab's
-(`lab/frame-clock/sources.js`).
+the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources (`raf`, `channel`,
+`wait`) were deleted 2026-12-22, never run since 2026-11-19; the last commit holding them is `b1c7a996f`.
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
 once by the decoder into an `ArrayBuffer` it transfers, decoder → view worker, on a port the downloader handed out, so
@@ -983,7 +983,7 @@ the dwell: a constant that matches the estimator ships, the rule [`adr/client-wi
   time, counted by the collector (*corrected 2026-12-03*: a `SharedArrayBuffer` until then;
   [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Cross-origin
   isolation is still required: `connect` refuses without it. Its stated reason, the cine's `wait` clock
-  (`Atomics.wait` on a shared cell), is a lab's since 2026-12-22 (`lab/frame-clock/sources.js`); whether the
+  (`Atomics.wait` on a shared cell), was deleted 2026-12-22 (last at `b1c7a996f`), so it no longer holds; whether the
   product needs isolation for anything else is not yet checked.
 * **Sign extension and the sample range in one pass**, or in the decoder's own pack where the build
   provides it ([`decode/README.md`](decode/README.md) §The range in the pack).

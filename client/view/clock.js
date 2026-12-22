@@ -39,7 +39,7 @@ export class Cine {
   }
 }
 
-/** The tick source the worker runs on its own; a lab's others tick a `posted` cine: lab/frame-clock/sources.js. */
+/** The tick source the worker runs on its own; a lab's others were deleted unrun, last at b1c7a996f: docs/client/evidence/frame-clock-in-a-worker.md. */
 export const SOURCES = {
   timeout(c) {
     const next = () => {

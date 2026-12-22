@@ -36,7 +36,7 @@ pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and 
 of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
 since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
 The cine runs on the view worker's own timer (`client/view/clock.js`, source `timeout`); the other tick sources
-are a lab's only: the page's posted ticks, and `raf`, `channel` and `wait` in `lab/frame-clock/sources.js` (2026-12-22). Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
+are a lab's only: the page's posted ticks. `raf`, `channel` and `wait` were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`). Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
