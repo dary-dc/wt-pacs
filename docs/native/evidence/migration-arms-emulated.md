@@ -151,9 +151,10 @@ No bound arm's datagram reached the router from the new address before its own `
 the router's captures in run 50949525501's artifacts, which expire 2027-03-22; the reader first counted one, a link-local
 address announced 1.5 s into a cell's first run, read as the switch: fixed, the switch's row is now picked by its time).
 
-The two C0 fills that finished on Wi-Fi lost (`lost-0-loss0-fill/10-C0`, `lost-0-loss1-fill/01-C0`) saw the change 1.4–2
-ms after frame 8's first byte. *Theory*, not checked against a capture: a datagram read after the route moved was
-answered by an ACK, which left from `cell` and moved the connection as an ask would.
+The two C0 fills that finished on Wi-Fi lost (`lost-0-loss0-fill/10-C0`, `lost-0-loss1-fill/01-C0`) saw the change 5.8
+and 6.6 ms after frame 8's first byte (**measured**, from `rows.tsv`), inside the 3.3–509 ms of the 78 that did not, so
+the moment of the switch does not set them apart. *Theory*, not checked against a capture: a datagram of frame 8 read
+after the route moved was answered by an ACK, which left from `cell` and moved the connection as an ask would.
 
 **The waits against *NM* §4** (*derived* bands from each run's own action time, `R` and `X` as above; a check of the
 formulas only, not a time for a phone): pace, inside the band in 117/120 (C0), 118/120 (D1), 114/120 (E-os), 113/120
