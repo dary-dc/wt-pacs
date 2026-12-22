@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 20:28 UTC
-heartbeat: 2026-12-22 20:39 UTC
+heartbeat: 2026-12-22 20:41 UTC
 by: voVZxrWE
-outputs: (none yet)
+outputs: review of PR 652 at 819aec0d5: ready to merge; findings docs/queue/FILL-STOPS-SHORT-REVIEW/findings.md
 
 ## Plan
 
@@ -23,3 +23,14 @@ Ends "ready to merge: branch, commit" or fix rows + their reviews appended to th
 2026-12-22 20:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Blind review of FILL-STOPS-SHORT (PR 652, `claude/fill-stops-short` `819aec0d5`); findings `docs/queue/FILL-STOPS-SHORT-REVIEW/findings.md`.
+Page before rows: protocol `8d22d7e72` (17:40:57 UTC) precedes the first counted row (17:41:45); seed 20261225's draw is the rows' order.
+Recomputed from both rows files: every window (9–11 of 15 today's code; parent 11 × 5 and 15; fix 15 × 6 at 5 s and 30 s) and every decode count on the page, in §11.16 and in its Result match.
+Test S1b rerun: fails on the parent's `downloader.js`, passes on the fix. Mutants: a wrong-state exclusion killed; theirs killed; `!== "decoding"` survives, equivalent.
+The fix's form: a new want put held frames back into `order` for one `serveKept`; the fix counts them as every later call already did. No extra reads past today's steady state. It is the simplest form.
+Nothing outside the brief changed. `perf_counts`: 9 as in the baseline. All 38 node suites of the gate and the comment budget pass by hand. The gate itself stops at its prerequisites here (no WASM client build; nothing installed). No CI runs on this branch; the merge runs it.
+Minors, none blocking, no fix row: m1 S1b covers one held frame, so a head-only mutant survives (the measured run covers six). m2 "four or five slices short" should be 4 to 6. m3 `arms.sh` leaves the fix's file in the tree and the page names `run.sh` as the drawer.
+Fixtures as the row's: `dbts_b1` exact HTJ2K, headless Chromium, SwiftShader, software decode, loopback, one 4-core container. Behaviour, not time.
+ready to merge: claude/fill-stops-short, 819aec0d5 (it brings claude/waste-decode with it).
+In plain words: the earlier session found that after a jump to the end of a large study and a scroll back, the viewer stopped loading a few slices short. It fixed that with a one-line change. I checked their numbers against the raw records and reran their test on the old and new code, and both hold up. The fix is the smallest correct one, and it can go in.
