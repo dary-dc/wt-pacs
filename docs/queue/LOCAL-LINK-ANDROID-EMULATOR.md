@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 02:01 UTC
-heartbeat: 2026-12-22 02:41 UTC
+heartbeat: 2026-12-22 02:52 UTC
 by: oMC7bDz8
-outputs: claude/local-link-emulator aaef67d1b, draft PR 618
+outputs: claude/local-link-emulator d61a7673f, draft PR 618
 
 ## Resume
 
+2026-12-22 02:52 UTC: setup run 4: stock WebView 149.0.7827.5; system services died at the first am start; memory 4096 + service wait at d61a7673f; setup run 5 50957892609 running; next: read it, then LINKS '' for the counted run
 2026-12-22 02:41 UTC: setup run 3: install found no space; -partition-size 8192 at aaef67d1b; setup run 4 50956252876 running; next: read its rows, then LINKS '' for the counted run
 2026-12-22 02:31 UTC: setup run 2 (50953118124): Maven Central 429; mirror init script at e8cbd5833; setup run 3 50954681063 running; next: read run 3 rows (python3 /tmp summ), then LINKS '' for the counted run
 2026-12-22 02:21 UTC: setup run 1 (50951250440): APKs built, install hit the package service before it was up; fixed at bfe319943; setup run 2 50953118124 running; draft PR 618 into claude/app-shell-probe; next: read run 2, then LINKS '' for the counted run
