@@ -1,0 +1,15 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== FILL-WRITTEN-ONCE-FIX, 2026-12-22: the gate stopped at its prerequisites step (exit 2): client/transport/wasm/pkg/ is
+missing and this container has neither wasm-pack nor the wasm32 target, so the gate's later steps did not run under it.
+Run by hand at 59227036b instead: client/transport/ts/build.sh (session.js rebuilt to its pin), node client/transport/ts/test/run.mjs
+(all tests passed), downloader, consumer, cache, window, controller tests ok, scripts/comment_budget.sh ok,
+scripts/check_links.py (see below), cargo test -p native-client 17 passed. Not run: the WASM client's build and tests, the browser steps.
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 436 files, 4714 links, 5159 backticked paths (367 named beside their commit or removal); 3 unresolved
+check_links exit=1
+The same 3 unresolved at de4f1f7bc (before this row): none in a file this row changed.
