@@ -1,0 +1,48 @@
+count 0 parent round 0 cold: shown true filled true
+count 0 parent round 0 reopen: shown true filled true
+count 0 change round 0 cold: shown true filled true
+count 0 change round 0 reopen: shown true filled true
+count 1 change round 0 cold: shown true filled true
+count 1 change round 0 reopen: shown true filled true
+count 1 parent round 0 cold: shown true filled true
+count 1 parent round 0 reopen: shown true filled true
+count 2 change round 0 cold: shown true filled true
+count 2 change round 0 reopen: shown true filled true
+count 2 parent round 0 cold: shown true filled true
+count 2 parent round 0 reopen: shown true filled true
+count 3 parent round 0 cold: shown true filled true
+count 3 parent round 0 reopen: shown true filled true
+count 3 change round 0 cold: shown true filled true
+count 3 change round 0 reopen: shown true filled true
+count 4 change round 0 cold: shown true filled true
+count 4 change round 0 reopen: shown true filled true
+count 4 parent round 0 cold: shown true filled true
+count 4 parent round 0 reopen: shown true filled true
+time 0 change {"arm":"change","round":0,"label":"cold","firstPictureMs":303,"fillMs":1915}
+time 0 change {"arm":"change","round":0,"label":"reopen","firstPictureMs":182,"fillMs":1192}
+time 0 parent {"arm":"parent","round":0,"label":"cold","firstPictureMs":183,"fillMs":1425}
+time 0 parent {"arm":"parent","round":0,"label":"reopen","firstPictureMs":182,"fillMs":1219}
+time 1 change {"arm":"change","round":1,"label":"cold","firstPictureMs":174,"fillMs":1401}
+time 1 change {"arm":"change","round":1,"label":"reopen","firstPictureMs":207,"fillMs":1113}
+time 1 parent {"arm":"parent","round":1,"label":"cold","firstPictureMs":170,"fillMs":1325}
+time 1 parent {"arm":"parent","round":1,"label":"reopen","firstPictureMs":185,"fillMs":1152}
+time 2 change {"arm":"change","round":2,"label":"cold","firstPictureMs":157,"fillMs":1281}
+time 2 change {"arm":"change","round":2,"label":"reopen","firstPictureMs":186,"fillMs":1133}
+time 2 parent {"arm":"parent","round":2,"label":"cold","firstPictureMs":199,"fillMs":1294}
+time 2 parent {"arm":"parent","round":2,"label":"reopen","firstPictureMs":193,"fillMs":1170}
+time 3 parent {"arm":"parent","round":3,"label":"cold","firstPictureMs":155,"fillMs":1306}
+time 3 parent {"arm":"parent","round":3,"label":"reopen","firstPictureMs":161,"fillMs":1128}
+time 3 change {"arm":"change","round":3,"label":"cold","firstPictureMs":160,"fillMs":1257}
+time 3 change {"arm":"change","round":3,"label":"reopen","firstPictureMs":195,"fillMs":1219}
+time 4 change {"arm":"change","round":4,"label":"cold","firstPictureMs":181,"fillMs":1297}
+time 4 change {"arm":"change","round":4,"label":"reopen","firstPictureMs":194,"fillMs":1098}
+time 4 parent {"arm":"parent","round":4,"label":"cold","firstPictureMs":168,"fillMs":1332}
+time 4 parent {"arm":"parent","round":4,"label":"reopen","firstPictureMs":214,"fillMs":1360}
+time 5 parent {"arm":"parent","round":5,"label":"cold","firstPictureMs":196,"fillMs":1567}
+time 5 parent {"arm":"parent","round":5,"label":"reopen","firstPictureMs":171,"fillMs":1128}
+time 5 change {"arm":"change","round":5,"label":"cold","firstPictureMs":165,"fillMs":1384}
+time 5 change {"arm":"change","round":5,"label":"reopen","firstPictureMs":188,"fillMs":1114}
+time 6 change {"arm":"change","round":6,"label":"cold","firstPictureMs":193,"fillMs":1295}
+time 6 change {"arm":"change","round":6,"label":"reopen","firstPictureMs":195,"fillMs":1173}
+time 6 parent {"arm":"parent","round":6,"label":"cold","firstPictureMs":161,"fillMs":1305}
+time 6 parent {"arm":"parent","round":6,"label":"reopen","firstPictureMs":169,"fillMs":1111}

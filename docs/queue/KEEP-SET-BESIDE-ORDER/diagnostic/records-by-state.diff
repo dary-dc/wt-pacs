@@ -1,0 +1,13 @@
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index 074c2db30..22b06772b 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -411,7 +411,7 @@ function serveKept() {
+     if (found.size === take) break;
+     if (owed(i)) found.add(i);
+   }
+-  for (const i of records.keys()) if (decodeAt.has(i) && owed(i)) found.add(i);
++  for (const [i, r] of records) if ((r.state === "queued" || r.state === "reading") && decodeAt.has(i)) found.add(i);
+   const next = [...found].sort((a, b) => place(a) - place(b)).slice(0, take);
+   const near = new Set(next);
+   const left = [...queue.ask, ...queue.fill].filter((i) => !near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i));
