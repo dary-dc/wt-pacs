@@ -27,6 +27,10 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+**Session close on leave** (2026-12-22): `claude/session-close-on-leave`, draft PR into `claude/release-v0`: the page
+closes its sessions on `pagehide` and reloads from the back-forward cache; `check.mjs --leave` red under Chromium 141
+before it. Its review is next (the ledger's row). [`admission.md`](../transport/evidence/admission.md) §2026-12-22.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
