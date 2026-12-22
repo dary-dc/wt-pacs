@@ -44,8 +44,8 @@ Closes 2026-12-29 23:59 UTC.
 | EMULATOR-SWITCH-ORDER-REVIEW | 12-22 00:00 | EMULATOR-SWITCH-ORDER done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-SWITCH-EMULATED | 12-22 00:00 | — | `claude/native-switch-emulated`; rows, results; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-EMULATED-REVIEW | 12-22 00:00 | NATIVE-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
-| NATIVE-SWITCH-EMULATED-FIX | 12-22 03:45 | — | `claude/native-switch-emulated`, PR 613 updated | 12-26 12:00 |
-| NATIVE-SWITCH-EMULATED-FIX-REVIEW | 12-22 03:45 | NATIVE-SWITCH-EMULATED-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-SWITCH-EMULATED-FIX | 12-22 03:20 | — | `claude/native-switch-emulated`, PR 613 updated | 12-26 12:00 |
+| NATIVE-SWITCH-EMULATED-FIX-REVIEW | 12-22 03:20 | NATIVE-SWITCH-EMULATED-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FILL-CUT-COST | 12-22 00:00 | — | `claude/fill-cut-cost`; page, rows; draft PR | 12-25 12:00 |
 | FILL-CUT-COST-REVIEW | 12-22 00:00 | FILL-CUT-COST done | blind, §Reviews; not merged | 12-26 12:00 |
 | PORT-CHANGE-IPV6 | 12-22 00:00 | — | `claude/port-change-ipv6` over `claude/server-port-change-window-review`; draft PR | 12-24 12:00 |
