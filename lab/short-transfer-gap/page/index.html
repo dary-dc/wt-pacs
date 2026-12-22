@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>wt-pacs lab: one short transfer, WebTransport against HTTP/3</title>
+</head>
+<body>
+  <p>Driven by <code>lab/short-transfer-gap/run.mjs</code>; the W and S calls of <code>claude/h3-host-build:lab/net-client/h3/index.html</code>.
+  Times are epoch ms on this page's clock; a frame is in hand at its last byte.</p>
+  <script type="module">
+    import { TransportSession } from "./session.js";
+
+    const now = () => performance.timeOrigin + performance.now();
+    const epoch = (t) => performance.timeOrigin + t;
+    const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const sha256 = async (bytes) => hex(await crypto.subtle.digest("SHA-256", bytes));
+    let session = null;
+
+    globalThis.wOpen = async (url) => {
+      const t0 = now();
+      session = await TransportSession.connect(url, "");
+      return { dialMs: now() - t0 };
+    };
+
+    globalThis.wFill = async (from, to, limitMs) => {
+      const got = new Map();
+      const errors = [];
+      const ask = now();
+      session.fillFrames(from, to, (f) => got.set(f.frameIndex, { at: epoch(f.timing.lastChunkMs), bytes: f.bytes }),
+        (i, reason) => errors.push(`${i}: ${reason}`));
+      while (got.size + errors.length < to - from + 1 && now() - ask < limitMs) await sleep(2);
+      const frames = [];
+      for (let i = from; i <= to; i++) frames.push(got.has(i) ? { i, at: got.get(i).at, sha256: await sha256(got.get(i).bytes) } : { i });
+      session.close();
+      return { ask, frames, errors };
+    };
+
+    /** One GET read as a stream; frame k is in hand when the running byte count passes ends[k]. */
+    globalThis.sGet = async (url, ends) => {
+      const ask = now();
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+      const reader = response.body.getReader();
+      const chunks = [];
+      const stamps = [];
+      let have = 0;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        have += value.byteLength;
+        while (stamps.length < ends.length && have >= ends[stamps.length]) stamps.push(now());
+      }
+      const body = new Uint8Array(have);
+      let at = 0;
+      for (const c of chunks) body.set(c, (at += c.byteLength) - c.byteLength);
+      const protocol = performance.getEntriesByName(new URL(url, location.href).href).at(-1)?.nextHopProtocol;
+      return { ask, stamps, end: now(), bytes: have, sha256: await sha256(body), protocol };
+    };
+
+    /** S0: the same GET as the first request of a fresh connection; `ready` is the handshake's end, where its clock starts. */
+    globalThis.s0Get = async (url, ends) => {
+      const r = await sGet(url, ends);
+      const t = performance.getEntriesByName(url).at(-1);
+      return { ...r, ready: epoch(t.connectEnd), connectMs: t.connectEnd - t.connectStart };
+    };
+
+    globalThis.__ready = true;
+  </script>
+</body>
+</html>

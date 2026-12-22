@@ -101,6 +101,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
   `claude/design-congestion-controller:docs/transport/transport-conclusions.md` §Proposed: the congestion controller, on real links.
+* **Short transfers against a stock HTTP/3 server.** On a namespace rig (relay, 120 ms, 50 Mbit/s, no loss) a cold
+  nginx (the series the first request of a fresh connection) finished the 467 kB AV1 series 5.4 % sooner than
+  `cubic-restart`, and quinn's pacer is all of it: unpaced, W tied it (−0.5 %); both start at 12 000 B. The 17.9 % first
+  measured was nginx's connection warmed by its page (*corrected 2026-12-22*: first read as a 16 kB start of nginx's).
+  A 19 200 B start unpaced beat both, and `bbr`'s 240 kB start beat the warm nginx by 39 % (**measured**, 2026-12-22).
+  W's frame 0 waits behind every frame's first packet there (511 against 245 ms; the cause *theory*). *Decides:* the
+  owner, with T2 and pacing; the real path not rerun. [`evidence/short-transfers-against-http3.md`](evidence/short-transfers-against-http3.md).
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3

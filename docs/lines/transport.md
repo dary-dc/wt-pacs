@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
+Short-transfer entry added 2026-12-22 and corrected the same day by stage 4 (draft PR, `claude/short-transfer-gap`); the rest last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
 71550b59b:docs/lines/transport.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The design is
@@ -110,6 +110,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   clean links; after a 5 s silence the TCP arms ×1.35–1.70; H3 and H2 `fetch` answer an ask during a fill faster than
   WebTransport's TS client (0.50–0.68) (**measured**, one 4-core container, the TUN relay ≤ 90 Mbit/s, `dbts_b1` HTJ2K,
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
+* **Short transfers against nginx's HTTP/3** (`claude/short-transfer-gap`, 2026-12-22, a namespace rig, not the real
+  path): the gap reproduced (−17.9 %) against a page-warmed nginx; against a cold one W is 5.4 % behind, all of it
+  pacing (stage 4, the review's fix); W's frame 0 behind every frame's first packet (511 against 245 ms).
+  [`../transport/evidence/short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md). Next: the fix's blind review; the owner's T2 and pacing call.
 * **The lab host's results not yet read**: the `-stats` image's path rows (RTT, cwnd, loss per session; no session's
   rows read); `lab/host/arms.sh` (nothing run against the host). Its minor open point: a deploy key's body printed
   without its armour lines passes the scrub's second pass (LAB-HOST-DEPLOY-KEY-REVIEW).

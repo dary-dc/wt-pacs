@@ -1,0 +1,6 @@
+QUIC_S 23 span 941 ms pkts 347 acks 77  bursts(start ms:kB): 0:3 141:11 243:4 416:16 538:32 660:63 781:127 902:233
+QUIC_S 58 span 624 ms pkts 334 acks 76  bursts(start ms:kB): 0:12 121:23 243:49 364:98 486:184 564:12 609:93
+QUIC_S 86 span 624 ms pkts 335 acks 76  bursts(start ms:kB): 0:12 121:23 242:49 364:98 486:184 564:12 609:93
+QUIC_S 98 span 952 ms pkts 346 acks 77  bursts(start ms:kB): 0:3 142:11 242:4 425:16 549:32 671:63 792:127 913:233
+QUIC_S 119 span 952 ms pkts 346 acks 77  bursts(start ms:kB): 0:3 144:11 243:4 427:16 549:32 670:63 792:127 914:233
+QUIC_S 154 span 624 ms pkts 335 acks 76  bursts(start ms:kB): 0:12 122:23 243:49 365:98 486:184 565:12 609:93
