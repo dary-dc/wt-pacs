@@ -104,7 +104,7 @@ A mutation is the named check removed or inverted unless the row says otherwise.
 | `package.rs` | bundle path not checked | `an_outer_member_out_of_its_place_is_refused` |
 | `package.rs` | member after the bundle accepted | `a_package_missing_what_its_kind_needs_is_refused, an_outer_member_out_of_its_place_is_refused` |
 | `package.rs` | group directory not coded | `a_group_outside_the_layout_is_refused` |
-| `package.rs` | zstd metadata not detected | `a_package_missing_what_its_kind_needs_is_refused, a_zstd_bomb_is_refused, zstd_compressed_metadata_is_stored_as_the_plain_metadata` |
+| `package.rs` | plain metadata accepted, as before 2026-12-22 | `plain_metadata_is_refused` (2026-12-22) |
 | `package.rs` | metadata not bounded | `a_zstd_bomb_is_refused` |
 | `package.rs` | group compressed on its own accepted | `a_group_compressed_on_its_own_is_refused` |
 | `package.rs` | non-regular member | `an_outer_member_out_of_its_place_is_refused` |

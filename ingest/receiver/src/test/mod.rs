@@ -146,7 +146,6 @@ pub struct Package {
     pub members: Vec<(String, Vec<u8>)>,
     pub unit: String,
     pub revision: u32,
-    pub zstd: bool,
 }
 
 impl Package {
@@ -187,7 +186,6 @@ impl Package {
             members: Vec::new(),
             unit: unit.to_owned(),
             revision,
-            zstd: false,
         }
     }
 
@@ -197,7 +195,7 @@ impl Package {
             .push((format!("{prefix}.{:016x}", xxh3_64(&bytes)), bytes));
     }
 
-    /// The groups' inner tar in byte order of their paths, compressed when `zstd`.
+    /// The groups' inner tar in byte order of their paths, as one zstd frame.
     pub fn metadata(&self) -> Vec<u8> {
         let mut groups: Vec<_> = self
             .members
@@ -206,11 +204,7 @@ impl Package {
             .cloned()
             .collect();
         groups.sort_by(|a, b| a.0.cmp(&b.0));
-        let inner = tar_of(&groups);
-        match self.zstd {
-            true => zstd::encode_all(inner.as_slice(), 3).unwrap(),
-            false => inner,
-        }
+        zstd::encode_all(tar_of(&groups).as_slice(), 3).unwrap()
     }
 
     /// `package`, `metadata`, then each bundle.

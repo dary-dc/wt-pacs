@@ -269,18 +269,17 @@ pub fn stage(package: &Path, header: &Header, work: &Path) -> Result<Staged> {
     Ok(staged)
 }
 
-/// The metadata member: an inner tar of the groups, as it is or as one zstd frame.
+/// The metadata member: an inner tar of the groups, as one zstd frame.
 fn stage_groups(member: &mut impl Read, header: &Header, work: &Path) -> Result<Vec<Group>> {
     let mut magic = [0u8; 4];
     member
         .read_exact(&mut magic)
         .context("the metadata member is cut short")?;
-    let whole = Cursor::new(magic).chain(member);
-    let inner: Box<dyn Read + '_> = if magic == ZSTD_MAGIC {
-        Box::new(zstd::stream::read::Decoder::new(whole)?)
-    } else {
-        Box::new(whole)
-    };
+    ensure!(
+        magic == ZSTD_MAGIC,
+        "the metadata member is not a zstd frame"
+    );
+    let inner = zstd::stream::read::Decoder::new(Cursor::new(magic).chain(member))?;
     let mut archive = Archive::new(Bounded {
         inner,
         left: MAX_METADATA_LEN,

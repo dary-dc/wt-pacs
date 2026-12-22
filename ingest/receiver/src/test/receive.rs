@@ -263,18 +263,24 @@ fn a_group_not_hashing_to_its_name_is_refused() {
     refused(&site.receive(&p), "does not hash to its name");
 }
 
-/// The metadata sent as one zstd frame is stored as the plain metadata is: the same rows. The
-/// switch is the sender's alone.
+/// The metadata member as a plain inner tar, not one zstd frame, is refused by name, though every
+/// group in it is whole and hashes to its name; nothing is placed.
 #[test]
-fn zstd_compressed_metadata_is_stored_as_the_plain_metadata() {
-    let plain = Site::new("plain");
-    assert_eq!(plain.receive(&first()), Outcome::Stored);
-    let zstd = Site::new("zstd");
-    let mut p = first();
-    p.zstd = true;
-    assert!(p.metadata().starts_with(&[0x28, 0xB5, 0x2F, 0xFD]));
-    assert_eq!(zstd.receive(&p), Outcome::Stored);
-    assert_eq!(zstd.rows(), plain.rows());
+fn plain_metadata_is_refused() {
+    let site = Site::new("plain");
+    let p = first();
+    let plain = zstd::decode_all(p.metadata().as_slice()).unwrap();
+    let bytes = tar_of(&[
+        ("package".into(), p.header.clone().into_bytes()),
+        ("metadata".into(), plain),
+        p.members.last().unwrap().clone(),
+    ]);
+    let name = site.arrive_bytes(&p.name_of(&bytes), &bytes);
+    refused(
+        &site.receiver().receive(&name).unwrap(),
+        "the metadata member is not a zstd frame",
+    );
+    assert!(Site::files(&site.root).is_empty());
 }
 
 /// A group inside the metadata compressed on its own is refused, even hashing to its name.
@@ -305,8 +311,7 @@ fn a_group_past_the_limit_is_refused_unread() {
 fn a_zstd_bomb_is_refused() {
     let site = Site::new("bomb");
     let patient = "J".repeat(crate::package::MAX_METADATA_LEN as usize + 1);
-    let mut p = Package::series(SERIES, 1, &patient, &[(I1, 1)], 10);
-    p.zstd = true;
+    let p = Package::series(SERIES, 1, &patient, &[(I1, 1)], 10);
     assert!(p.tar().len() < 1 << 20, "the test needs a small package");
     refused(&site.receive(&p), "decompresses past");
 }

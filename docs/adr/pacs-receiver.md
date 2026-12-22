@@ -22,7 +22,7 @@ format is #149's (`docs/adr/pcs-transfer.md`, commit `a197b23` on `claude/pcs-tr
 | --- | --- | --- |
 | unit | one package per series, and one per addition of late instances (*corrected 2026-12-22:* and small packages for updates, which no sender writes and which are refused, §2); its XXH3-64 in its name | Decided 10-25; reopened 10-28 (§1) |
 | format | a pax tar of three members: a five-line header, `metadata` (an inner tar of the group files), the bundle; layout 2 (§2) | Proposed (#149 §15), narrowed here |
-| compression | the `metadata` member may be one zstd frame, told by its magic number; frames never; the switch is the sender's | Decided 10-26; default on or off Open |
+| compression | the `metadata` member is one zstd frame, told by its magic number, and a plain one is refused; frames never (*corrected 2026-12-22:* plain or zstd, the switch the sender's, until one form was kept) | Decided 10-26; zstd only 12-22 |
 | late instance | an `addition` package, merged into the series' one bundle by a rewrite in staging, read back from disk, renamed over (§5) | Decided 10-26 |
 | staging | `incoming/<f>.work/`, on the root's filesystem (checked at start: `EXDEV`) | Decided 10-25 |
 | checks | two: the package against its name (3), and every staged file read back **from disk** (6b, 8), by the one helper the verify tool uses too, [`common/from-disk`](../../common/from-disk/) | Decided 10-25; one helper Decided 10-26 |
@@ -69,7 +69,7 @@ anything is placed):
 | member | is |
 | --- | --- |
 | `package` | the header, at most 4 KiB, exactly five lines (below) |
-| `metadata` | a pax tar of the group files, as it is or as one zstd frame (magic `28 B5 2F FD`) |
+| `metadata` | a pax tar of the group files, as one zstd frame (magic `28 B5 2F FD`); a plain one is refused (*corrected 2026-12-22:* accepted until then) |
 | `<S>/series.sbnd` | the series' bundle, in a series package and in an addition |
 
 ```text
@@ -263,8 +263,9 @@ that did nothing, read only by a test; they are removed, and the call goes where
 
 ## 8 · Tests, and the mutations that hold them
 
-`cargo test -p pacs-receiver` runs 48 tests (`scripts/gate.sh` runs them; *corrected 2026-10-26:* this said 40 where
-the suite ran 42); the crash test alone kills a child process at 32 points. "From disk" is observed, not assumed: a test reads `read_bytes` of `/proc/thread-self/io` (bytes this
+`cargo test -p pacs-receiver` runs 53 tests (`scripts/gate.sh` runs them; *corrected 2026-10-26:* this said 40 where
+the suite ran 42; *corrected 2026-12-22:* 48 until the update kind, a series' later revision, the downstream hook and
+plain metadata went, with their tests); the crash test alone kills a child process at 24 points (32 until then). "From disk" is observed, not assumed: a test reads `read_bytes` of `/proc/thread-self/io` (bytes this
 thread had read from the device) across the read-back and the study DB's verification, after the write that cached
 them.
 
