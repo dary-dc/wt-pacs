@@ -192,6 +192,18 @@ round. Then **ten counted rounds a form, in each of two runs** on two machines o
 same kind (two GitHub-hosted `ubuntu-24.04` runners, or two cloud containers; one kind for both, named). A form is one
 job on one machine, so its arms are always interleaved on one machine; no time is compared across machines.
 
+**Amendment, 2026-12-22, from the pilot, before any counted row** (by the run's session; pilot rows
+`lab/htj2k-transports/rows/pilot-1/` from runner run 50973892182 at `18561f4c3`, and `pilot-2/` for `b3-150` and `b3-40`
+from run 50976195540 at `a76b78393`; not counted). *Visit timeouts*, plain / jump in s, 3× the slowest arm's pilot
+median (the lower of its two visits; a visit's time is the whole visit, dial to its end; `lab/htj2k-transports/timeouts.json`):
+`b3-150` 49.6 / 61.2 · `r3-150` 51.0 / 58.7 · `b1-150` 47.8 / 59.0 · `r1-150` 48.7 / 61.2 · `c150` 47.4 / 58.3 ·
+`b3-40` 46.1 / 59.2 · `r3-40` 45.6 / 59.2 · `b1-40` 44.5 / 56.6 · `r1-40` 44.5 / 59.3 · `c40` 44.1 / 59.1.
+*Readings the build makes of this section, fixed now*: a visit whose dial or `fetch` the link failed before its owed
+frames landed (the pilot saw a WebTransport opening handshake fail at `b3-40` and an H3 fill's `fetch` fail at
+`b3-150`) is a machine fault of no kind, so it is not `VOID`: it is kept as `failed` and counted as a `TIMEOUT` at the
+limit; check 4 excludes the one fill frame in flight at the ask; a TIMEOUT jump visit whose ask never went takes the
+limit as J; check 2's per-visit count (lines = `lost`, each way) voids the visit and its pooled part runs on the pilot.
+
 **A visit past its timeout counts against its arm, never `VOID`.** It is stopped, kept as `TIMEOUT`, and each metric
 it did not reach takes the time at the timeout (G: the larger of the gaps seen and the time since the last in-order
 frame), so its ratio is a lower bound on the arm's, ranked slowest; a WT visit timed out makes the round's other ratios
