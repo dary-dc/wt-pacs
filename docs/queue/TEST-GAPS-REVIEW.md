@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 03:19 UTC
-heartbeat: 2026-12-22 03:23 UTC
+heartbeat: 2026-12-22 03:36 UTC
 by: QzWWoGyS
-outputs: (none yet)
+outputs: docs/queue/TEST-GAPS-REVIEW/findings.md; ready to merge claude/test-gaps 1a0b0fecf (PR 619)
 
 ## Plan
 
@@ -21,3 +21,10 @@ Ends "ready to merge: claude/test-gaps, <commit>" or fix rows appended to the qu
 2026-12-22 03:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of TEST-GAPS: no blocker. ready to merge: claude/test-gaps, 1a0b0fecf (draft PR 619 into claude/release-v0, base aa8e4958e, still its tip).
+Diff is tests only (decoder, dial-link, the server's mod tests) and one line-doc row; no product code.
+Mutants redone from mutants.py: C01-C04, C11, C12 fail the new tests and pass the base's; S22's test 10/10 on the product, 5/5 failing on the mutant. Sample of killed ones (I01, S03, C06) killed again. 70/53/17/8/9 recomputed from the rows. C35 and S21 equivalent, agreed by reading.
+Gate not runnable here (no transport WASM pkg; wasm-pack and the wasm32 target absent, building them is an install); ran the 28 node unit tests, series-server default (168) and telemetry (173), comment budget, link check: all green.
+m1: the page says CI runs the gate's later steps on the PR; gate.yml does not run on PRs into claude/release-v0, only on the push after merge. m2: C18, C19 untracked. docs/queue/TEST-GAPS-REVIEW/findings.md.
+For the owner: the new tests do what the page says: each one fails when its planted fault is put back and passes on the real code, and nothing but tests changed. It can be merged; CI will first run the full gate on it after the merge, not before.
