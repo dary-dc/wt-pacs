@@ -171,7 +171,9 @@ pilot's rows in `pilot/`.
 
 J sooner than `WT0`, difference of medians: `WT1` 696 / 721 ms at `c40`, 924 / 769 ms at `c150`; `WT` 686 / 726 and
 1 825 / 1 577 ms. The server→client packets of a `back` visit, ratio to `WT0`: `WT1` ×0.87 (`c40`) and ×0.95–0.96
-(`c150`), `WT` ×0.78–0.88 and ×0.90–0.91: the stop sends fewer packets, not more.
+(`c150`), `WT` ×0.78–0.88 and ×0.90–0.91: the stop sends fewer packets, not more. This is a proxy for the brief's count, the bytes
+of a stopped frame sent again: the rows hold the relay's packets of the whole visit, not bytes per frame, so the re-sent
+bytes are not separated from the late frames today's client takes whole (not measured).
 
 **The rule** (§1): both candidates pass on both forms (J at least 0.69 s sooner in every run, `better`; F `tie`; S
 `not conclusive`, never `worse`). **Outcome P.** By §1 the simpler, `WT1` (the stop of frames in flight,
