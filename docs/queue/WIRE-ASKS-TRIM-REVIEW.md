@@ -4,6 +4,17 @@ heartbeat: 2026-12-22 23:44 UTC
 by: JeUSLQcJ
 outputs: (none yet)
 
+## Plan
+
+Blind review of `claude/wire-asks-trim` d4f6a7a2a (PR 687) against WIRE-ASKS-TRIM's brief and §Reviews; nothing merged.
+1. Diff against its base `claude/release-v0` 524e57ed0: each of items 1-4 done as planned, nothing outside the brief.
+2. Claims rerun: server, fod, native-client tests; TS type-check and unit tests; dev-server tests; comment budget.
+3. Mutants redone: each new refusal test fails with its removal reverted.
+4. Old clients: grep the device kit and the native client for `end_session`, `frame:`, `stream_frames` without `to`, `/harness`.
+5. Kept `stats().inFlight`: the two readers checked.
+6. Gate on the merge tree with `claude/release-v0`'s tip as far as the container reaches; unreachable steps named.
+7. Simpler form looked for. Ends "ready to merge: branch, commit" or fix rows appended.
+
 ## Resume
 
 2026-12-22 23:44 UTC: claimed. Next: the brief.
