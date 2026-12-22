@@ -537,7 +537,7 @@ opened), and on `tokio`. Modules, each added by the step that needs it:
 
 * **`transport`** (step 1): `dial(addr, cert_sha256, windows)`, `ask(frame)`, `fill(from, to)`, `end_stream()`; a
   stream of `(index, Bytes)` read from every uni the server opens, envelope by envelope as `frame-envelope`
-  defines them, whichever stream mode is in force; refusals from the control stream; a stream that ends inside an
+  defines them, whatever frames each stream carries; refusals from the control stream; a stream that ends inside an
   envelope names the frame ([`../CLIENTS.md`](../CLIENTS.md) §A truncated frame is a failure).
 * **`verify`** (step 1): the frame's XXH3-64 over its samples as `decodeFrame` hands them on, against the
   metadata's `digests` ([`../FIXTURES.md`](../FIXTURES.md) §Frame digests); `exact` is `true`, `false` or

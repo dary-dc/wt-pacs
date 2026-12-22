@@ -325,7 +325,8 @@ frame checked against the encoder's input, each arm's full settings printed and 
     0.57 MB asked frame, 46 ms at 103/92**. A frame of 250 kB covers the gap up to 18 Mbit/s at 92 ms, a 32 kB one
     almost nowhere above 5 Mbit/s; at 300 ms most of it stays, 46–286 ms at 18 Mbit/s and 222–300 above; under 1 % loss Cubic's own rate
     leaves 0 ms everywhere in row 193's range (D, the tables). Exact on the shared stream and the WebSocket; on
-    `per-frame` streams fill frames can land after the ask's head, so there it keeps today's trigger.
+    `per-frame` streams fill frames can land after the ask's head, so there it keeps today's trigger (*corrected 2026-12-22*:
+    `per-frame`'s case is the release's, one stream a frame since 2026-12-11, [`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted).
     *On the frame before it*: the client cannot tell which fill frame is the last before the ask without the server
     saying so, which is a wire change.
   * **What the head trigger needs** (for the measuring row, beside today's path behind a downloader flag): the

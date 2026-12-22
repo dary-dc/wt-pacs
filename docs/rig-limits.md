@@ -440,7 +440,8 @@ A 61 MB fill the server completes in 184 ms natively was credited 677 ms of `ser
 browser, which sat inside `send` while the page decoded. **Compare wall time, and name the client.**
 
 To re-run the cells: `server_ab --mode fill --asks 87` and `server_ab --mode on-demand --depth 1
---asks 10` against `series-server --stream-mode shared` built with `--features telemetry`
+--asks 10` against `series-server --stream-mode shared` (*corrected 2026-12-22*: the release has no `--stream-mode`, one stream a
+frame since 2026-12-11, [`adr/stream-shape.md`](adr/stream-shape.md) §Adopted; these cells re-run only on a build before it) built with `--features telemetry`
 (`WTPACS_TELEMETRY=1`), one server and one session per run; in a browser,
 `/harness/cell.html?autorun=1&stream_mode=shared&frames=87&cell=fill` (or `&cell=ondemand&d=1&n=10`) on
 `server/dev-server.py`, after `server/scripts/gen_dev_cert.sh` — Chromium refuses a dev certificate

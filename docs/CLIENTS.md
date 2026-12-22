@@ -68,7 +68,7 @@ TypeScript's alone. Every other option, `onHead` and `stats().mediaReads` are bo
 
 **Over WebTransport, TypeScript and WASM.** One bidirectional control stream, which the client
 opens; media on every unidirectional stream the server opens, each read as a sequence of envelopes,
-so every server stream mode is read by the same code. The certificate is pinned by
+so every shape the server has sent, one stream a frame since 2026-12-11 or one for many, is read by the same code. The certificate is pinned by
 `serverCertificateHashes`. No `congestionControl` hint is requested: it shapes only the browser's
 send side, which carries only asks, Chrome does not expose it, and it is not measured elsewhere
 (the `"low-latency"` request was removed 2026-10-03; code:

@@ -344,5 +344,6 @@ the one thing the read path is built not to do.
 
 - [`client-window-depth.md`](client-window-depth.md) — the architecture comparison must be
   labelled as measuring a misplaced `await`, not framing
-- the August cleanup plan's §4b (retired) — the shared-stream default stands, now on the measured
-  decision in [`stream-shape.md`](stream-shape.md), not the measurement it cited
+- the August cleanup plan's §4b (retired) — the shared-stream default stood, on the measured
+  decision in [`stream-shape.md`](stream-shape.md), not the measurement it cited (*corrected 2026-12-22*: one stream a
+  frame since 2026-12-11, its §Adopted)

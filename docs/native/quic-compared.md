@@ -1,7 +1,11 @@
 # The QUIC implementations, compared
 
 *Queue rows 156, QUICCOMPARE, and 157, QUICREWRITE, 2026-10-12, 158, QUICLATENCY, and 174, QUICSTREAMS,
-2026-10-13, and 193, STREAMSWIDE, 2026-10-14. Theory and writing: nothing built or timed. How each stack works, lever by lever, how the stacks compare
+2026-10-13, and 193, STREAMSWIDE, 2026-10-14. Theory and writing: nothing built or timed. *Corrected 2026-12-22:
+written while the server had two stream modes, `shared` the default and `per-frame` a flag; since 2026-12-11 the release
+sends one stream a frame with every ask ranked above the fill (§9's second lever) and has no stream mode
+([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted). Every "today", "the default" and "the flag" about stream
+modes below is the reading to 2026-12-11.* How each stack works, lever by lever, how the stacks compare
 when each is at its best, what each does to a frame's latency (§8), and how each treats many streams (§9). Every
 choice stays the owner's ([`quic.md`](quic.md) §5, §7.7).*
 
@@ -140,7 +144,8 @@ rate ≤ min( link rate,
             CPU per byte on either end )              (§3.3)
 ```
 
-The window that binds depends on the server's `stream_mode`: one shared media stream binds on the stream window; a
+The window that binds depended on the server's `stream_mode` (*corrected 2026-12-22*: one stream a frame since
+2026-12-11, so the connection's window): one shared media stream binds on the stream window; a
 stream per frame spreads the bytes over many streams and binds on the connection window.
 
 ### 3.1 The window term
@@ -656,7 +661,7 @@ At p = 1e-2:
 
 * **Between streams: none.** Each stream is ordered on its own (RFC 9000 §2.2), so a loss on one stream holds no other.
 * **Within one stream:** a lost packet holds every later byte of that stream until it is repaired, about 9/8 × RTT
-  after the loss, or a PTO for a lost last packet (§8.2, D). In the default `shared` mode every frame behind the gap
+  after the loss, or a PTO for a lost last packet (§8.2, D). In the default `shared` mode, to 2026-12-11, every frame behind the gap
   waits; in `per-frame` mode only the frame with the gap does ([`../WIRE.md`](../WIRE.md), the stream modes;
   [`../adr/stream-shape.md`](../adr/stream-shape.md) prices it). That choice is the server's.
 * **The client's lever: out-of-order delivery** (RFC 9000 §2.2 allows it). quinn's `read_chunk(…, ordered: false)`
@@ -820,8 +825,8 @@ checks, so the quinn row holds for the product.
 * **Safari**: Network.framework is closed; nothing read.
 
 **For the product:** the client sends only small messages on its control stream, so `sendOrder` has nothing to order.
-A server stream's priority is quinn's `set_priority`, which the `per-frame` mode already uses
-(`server/src/transport/link.rs`). Chromium's 100 streams, re-raised at half, bound a stream-per-frame design at 50–100 × F in flight. On
+A server stream's priority is quinn's `set_priority`, which the release's one stream a frame uses
+(`server/src/transport/link.rs`; *corrected 2026-12-22*: the `per-frame` mode until 2026-12-11). Chromium's 100 streams, re-raised at half, bound a stream-per-frame design at 50–100 × F in flight. On
 the volume's frames that is at least 12–27 MB, above every cwnd here (D), and a page could raise it with the hint.
 
 ### 9.3 Several streams against one, and several connections

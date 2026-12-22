@@ -584,7 +584,7 @@ Each subject has one owner; a claim lives there, corrected in place when it is w
 | doc | owns |
 | --- | --- |
 | [`docs/glossary.md`](docs/glossary.md) | every project term, defined once |
-| [`docs/WIRE.md`](docs/WIRE.md) | the wire: FoD messages, the envelope, stream modes, an ask during a fill, the WebSocket mapping |
+| [`docs/WIRE.md`](docs/WIRE.md) | the wire: FoD messages, the envelope, the media streams, an ask during a fill, the WebSocket mapping |
 | [`docs/CLIENTS.md`](docs/CLIENTS.md) | the client contract: the transport seam, its implementations, the contract suite |
 | [`docs/FIXTURES.md`](docs/FIXTURES.md) | the fixtures and how each is made |
 | [`server/README.md`](server/README.md) | the server's map: how a session's data flows, which object does what, what runs where |
