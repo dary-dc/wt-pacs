@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 14:38 UTC
-heartbeat: 2026-12-22 14:42 UTC
+heartbeat: 2026-12-22 14:43 UTC
 by: JJ53r63g
-outputs: (none yet)
+outputs: claude/work-ledger a360a11bc, docs/queue/STAND-IN-AUDIT-REVIEW/findings.md
 
 ## Plan
 
@@ -23,3 +23,10 @@ Outcome: no blocker -> "ready to merge" does not apply (a page on the ledger): t
 2026-12-22 14:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: blind paper review of `docs/queue/STAND-IN-AUDIT/page.md` at e071ad929; findings in `docs/queue/STAND-IN-AUDIT-REVIEW/findings.md` (a360a11bc). Nothing run.
+Checked: every quote verbatim at its named commit or branch (all hold); F1 against `tuning.rs` (holds); F2 (holds); the derived data figures recomputed (hold); labels and the public-repo rule.
+B1 (blocker): the ranking breaks the page's own rule ("first what ships as a default, then open decisions"): shipped defaults 5 (pacing) and 6 (`decoders`) sit below open decisions 2 to 4, so the plain-words top three is not the rule's.
+m1: case 1's 1.6 GB counts Wi-Fi fills (mobile about 0.8 GB). m2: JUMP-WAIT quoted more strongly than its brief. m3: the native pack (decided on a cloud host) and `optimizeForLatency` missed, both unlikely to turn. m4: T2's `--initial-rtt-ms` half is not moot; F1 also hits transport-conclusions §9 item 3. m5: status-file sources unnamed in What was read.
+STAND-IN-AUDIT-FIX and STAND-IN-AUDIT-FIX-REVIEW appended to `docs/queue-measure-2026-12-22.md`.
+For the owner: the audit's facts are right; its order is not the one its own rule gives, and a short fix makes them agree.
