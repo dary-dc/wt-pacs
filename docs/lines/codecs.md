@@ -47,6 +47,7 @@ measured, and every result names its fixtures.
 | #332 | the noise ratio (`claude/av1-noise-ratio`) | draft; branch in the release |
 | #405 | the decision pages, "do not merge" (`claude/reviews-2026-11-28`, outside the release) | draft |
 | #526, #536 | the element bench; the element shelved | drafts into `claude/release-v0` |
+| #669 | HTJ2K decoder on a C ABI ([evidence](../decode/evidence/htj2k-binding.md)), not adopted as is; reviewed 2026-12-22, its fix (the page's chance sentence corrected, `openjph.test.mjs` in the gate) under blind review | draft into `claude/release-v0`; then the owner's choice: 13.9 KB gz a first open against a probable 1–2.5 % slower decode on two of six sets |
 
 ## Owed runs
 

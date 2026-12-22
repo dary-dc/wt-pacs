@@ -1,12 +1,9 @@
-// A decoder with the same surface as the prebuilt package's, so one can stand in for the
-// other, built from OpenJPH source with the heap size a link-time parameter.
-// docs/decode/README.md §A build of our own says what it is for and what it costs.
-#include <emscripten/bind.h>
-#include <emscripten/val.h>
+// OpenJPH behind a C ABI, called by client/decode/htj2k.js; built from source with the heap size a link-time
+// parameter. docs/decode/README.md §A build of our own says what it is for and what it costs.
+#include <emscripten/emscripten.h>
 
 #include <cstdint>
 #include <cstring>
-#include <string>
 #include <vector>
 
 #include <openjph/ojph_codestream.h>
@@ -14,25 +11,18 @@
 #include <openjph/ojph_mem.h>
 #include <openjph/ojph_message.h>
 #include <openjph/ojph_params.h>
-#include <openjph/ojph_version.h>
 
 namespace {
-
-struct Point {
-  uint32_t x = 0, y = 0;
-};
-struct Size {
-  uint32_t width = 0, height = 0;
-};
 
 struct Range {
   int32_t min = 0, max = 0;
 };
 
+// Read by htj2k.js as six uint32 at the returned address: keep the order.
 struct FrameInfo {
-  uint32_t width = 0, height = 0, bitsPerSample = 0, componentCount = 0;
-  bool isSigned = false, isUsingColorTransform = false;
+  uint32_t width = 0, height = 0, bitsPerSample = 0, componentCount = 0, isSigned = 0, isUsingColorTransform = 0;
 };
+static_assert(sizeof(FrameInfo) == 24, "htj2k.js reads six uint32");
 
 // Clamp, narrow and interleave one pulled line into the frame, widening `range` by it when
 // `Ranged`. A single-component frame is contiguous and is the case -msimd128 can take;
@@ -73,16 +63,13 @@ class HTJ2KDecoder {
   // A level series' prefix ends early by design, which OpenJPH reports as info on every level picture.
   HTJ2KDecoder() { ojph::set_info_stream(nullptr); }
 
-  emscripten::val getEncodedBuffer(size_t n) {
+  uint8_t* encodedBuffer(size_t n) {
     encoded_.resize(n);
-    return emscripten::val(emscripten::typed_memory_view(n, encoded_.data()));
+    return encoded_.data();
   }
 
-  emscripten::val getDecodedBuffer() {
-    return emscripten::val(emscripten::typed_memory_view(decoded_.size(), decoded_.data()));
-  }
-
-  void readHeader() {
+  // At resolution level `level`, each side halved `level` times, rounded up: a resolution preview.
+  void decode(uint32_t level) {
     in_.close();
     in_.open(encoded_.data(), encoded_.size());
     cs_.restart();
@@ -90,27 +77,15 @@ class HTJ2KDecoder {
     cs_.set_planar(false);
 
     ojph::param_siz siz = cs_.access_siz();
-    ojph::param_cod cod = cs_.access_cod();
-    frame_.width = siz.get_recon_width(0);
-    frame_.height = siz.get_recon_height(0);
     frame_.componentCount = siz.get_num_components();
     frame_.bitsPerSample = siz.get_bit_depth(0);
     frame_.isSigned = siz.is_signed(0);
-    frame_.isUsingColorTransform = cod.is_using_color_transform();
-    headerValid_ = true;
-  }
-
-  void decode() { decodeLevel(0); }
-
-  // At resolution level `level`, each side halved `level` times, rounded up: a resolution preview.
-  void decodeLevel(uint32_t level) {
-    if (!headerValid_) readHeader();
+    frame_.isUsingColorTransform = cs_.access_cod().is_using_color_transform();
     // Every call, level 0 too: a reused codestream must not keep the last frame's level.
     cs_.restrict_input_resolution(level, level);
     frame_.width = cs_.access_siz().get_recon_width(0);
     frame_.height = cs_.access_siz().get_recon_height(0);
     cs_.create();
-
     const uint32_t comps = frame_.componentCount, w = frame_.width, h = frame_.height;
     const uint32_t wide = frame_.bitsPerSample > 8 ? 2 : 1;
     // A signed component's range is centred on zero; the clamp must not saturate its negatives.
@@ -135,42 +110,12 @@ class HTJ2KDecoder {
       }
     }
     cs_.close();
-    headerValid_ = false;
   }
 
-  FrameInfo getFrameInfo() const { return frame_; }
+  const FrameInfo& frame() const { return frame_; }
+  const std::vector<uint8_t>& decoded() const { return decoded_; }
   // The samples' own values, sign already in place; empty (min > max) for an unranged frame.
-  Range getRange() const { return range_; }
-  bool getIsHeaderValid() const { return headerValid_; }
-  uint32_t getNumDecompositions() { return cs_.access_cod().get_num_decompositions(); }
-  bool getIsReversible() { return cs_.access_cod().is_reversible(); }
-  int getProgressionOrder() { return cs_.access_cod().get_progression_order(); }
-  int getNumLayers() { return cs_.access_cod().get_num_layers(); }
-
-  Point getDownSample(uint32_t c) {
-    ojph::point p = cs_.access_siz().get_downsampling(c);
-    return {(uint32_t)p.x, (uint32_t)p.y};
-  }
-  Point getImageOffset() {
-    ojph::point p = cs_.access_siz().get_image_offset();
-    return {(uint32_t)p.x, (uint32_t)p.y};
-  }
-  Point getTileOffset() {
-    ojph::point p = cs_.access_siz().get_tile_offset();
-    return {(uint32_t)p.x, (uint32_t)p.y};
-  }
-  Size getTileSize() {
-    ojph::size s = cs_.access_siz().get_tile_size();
-    return {(uint32_t)s.w, (uint32_t)s.h};
-  }
-  Size getBlockDimensions() {
-    ojph::size s = cs_.access_cod().get_block_dims();
-    return {(uint32_t)s.w, (uint32_t)s.h};
-  }
-  Size getPrecinct(uint32_t level) {
-    ojph::size s = cs_.access_cod().get_precinct_size(level);
-    return {(uint32_t)s.w, (uint32_t)s.h};
-  }
+  const Range& range() const { return range_; }
 
  private:
   std::vector<uint8_t> encoded_, decoded_;
@@ -178,56 +123,28 @@ class HTJ2KDecoder {
   ojph::codestream cs_;
   FrameInfo frame_;
   Range range_;
-  bool headerValid_ = false;
 };
 
-std::string getVersion() {
-  return std::to_string(OPENJPH_VERSION_MAJOR) + "." + std::to_string(OPENJPH_VERSION_MINOR) +
-         "." + std::to_string(OPENJPH_VERSION_PATCH);
+extern "C" {
+
+EMSCRIPTEN_KEEPALIVE HTJ2KDecoder* htj2k_new() { return new HTJ2KDecoder(); }
+EMSCRIPTEN_KEEPALIVE void htj2k_delete(HTJ2KDecoder* d) { delete d; }
+// Where the caller writes the next codestream's `n` bytes; moves at every call.
+EMSCRIPTEN_KEEPALIVE uint8_t* htj2k_encoded(HTJ2KDecoder* d, size_t n) { return d->encodedBuffer(n); }
+
+// 0, or -1 when OpenJPH refused the codestream: docs/decode/README.md §A frame that did not decode.
+EMSCRIPTEN_KEEPALIVE int htj2k_decode(HTJ2KDecoder* d, uint32_t level) {
+  try {
+    d->decode(level);
+    return 0;
+  } catch (...) {
+    return -1;
+  }
 }
 
-// This wrapper's own -msimd128, not the library's: OpenJPH's CMake sets its SIMD flags itself.
-int getSIMDLevel() {
-#ifdef __wasm_simd128__
-  return 1;
-#else
-  return 0;
-#endif
-}
+EMSCRIPTEN_KEEPALIVE const FrameInfo* htj2k_info(HTJ2KDecoder* d) { return &d->frame(); }
+EMSCRIPTEN_KEEPALIVE const uint8_t* htj2k_decoded(HTJ2KDecoder* d) { return d->decoded().data(); }
+EMSCRIPTEN_KEEPALIVE size_t htj2k_decoded_size(HTJ2KDecoder* d) { return d->decoded().size(); }
+EMSCRIPTEN_KEEPALIVE const Range* htj2k_range(HTJ2KDecoder* d) { return &d->range(); }
 
-EMSCRIPTEN_BINDINGS(htj2k_decoder) {
-  emscripten::value_object<Point>("Point").field("x", &Point::x).field("y", &Point::y);
-  emscripten::value_object<Range>("Range").field("min", &Range::min).field("max", &Range::max);
-  emscripten::value_object<Size>("Size").field("width", &Size::width).field("height", &Size::height);
-  emscripten::value_object<FrameInfo>("FrameInfo")
-      .field("width", &FrameInfo::width)
-      .field("height", &FrameInfo::height)
-      .field("bitsPerSample", &FrameInfo::bitsPerSample)
-      .field("componentCount", &FrameInfo::componentCount)
-      .field("isSigned", &FrameInfo::isSigned)
-      .field("isUsingColorTransform", &FrameInfo::isUsingColorTransform);
-
-  emscripten::class_<HTJ2KDecoder>("HTJ2KDecoder")
-      .constructor<>()
-      .function("getEncodedBuffer", &HTJ2KDecoder::getEncodedBuffer)
-      .function("getDecodedBuffer", &HTJ2KDecoder::getDecodedBuffer)
-      .function("readHeader", &HTJ2KDecoder::readHeader)
-      .function("decode", &HTJ2KDecoder::decode)
-      .function("decodeLevel", &HTJ2KDecoder::decodeLevel)
-      .function("getFrameInfo", &HTJ2KDecoder::getFrameInfo)
-      .function("getRange", &HTJ2KDecoder::getRange)
-      .function("getIsHeaderValid", &HTJ2KDecoder::getIsHeaderValid)
-      .function("getNumDecompositions", &HTJ2KDecoder::getNumDecompositions)
-      .function("getIsReversible", &HTJ2KDecoder::getIsReversible)
-      .function("getProgressionOrder", &HTJ2KDecoder::getProgressionOrder)
-      .function("getNumLayers", &HTJ2KDecoder::getNumLayers)
-      .function("getDownSample", &HTJ2KDecoder::getDownSample)
-      .function("getImageOffset", &HTJ2KDecoder::getImageOffset)
-      .function("getTileOffset", &HTJ2KDecoder::getTileOffset)
-      .function("getTileSize", &HTJ2KDecoder::getTileSize)
-      .function("getBlockDimensions", &HTJ2KDecoder::getBlockDimensions)
-      .function("getPrecinct", &HTJ2KDecoder::getPrecinct);
-
-  emscripten::function("getVersion", &getVersion);
-  emscripten::function("getSIMDLevel", &getSIMDLevel);
-}
+}  // extern "C"

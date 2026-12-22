@@ -1,0 +1,16 @@
+dbt12_c 1x observed within; P(slow) 0.000 / 0.032; P(either) 0.000 / 0.039
+dbt12_c 4x observed within; P(slow) 0.000 / 0.016; P(either) 0.000 / 0.037
+dbt12_ea1141 1x observed slow; P(slow) 0.062 / 0.031; P(either) 0.062 / 0.039
+dbt12_ea1141 4x observed within; P(slow) 0.000 / 0.015; P(either) 0.000 / 0.031
+dbtproj_ge 1x observed within; P(slow) 0.062 / 0.024; P(either) 0.109 / 0.035
+dbtproj_ge 4x observed within; P(slow) 0.000 / 0.024; P(either) 0.055 / 0.040
+ffdm_a 1x observed within; P(slow) 0.000 / 0.034; P(either) 0.000 / 0.042
+ffdm_a 4x observed slow; P(slow) 0.047 / 0.021; P(either) 0.047 / 0.033
+g512 1x observed fast; P(slow) 0.000 / 0.023; P(either) 0.039 / 0.038
+g512 4x observed within; P(slow) 0.000 / 0.010; P(either) 0.000 / 0.032
+syn2d_d 1x observed within; P(slow) 0.047 / 0.028; P(either) 0.047 / 0.040
+syn2d_d 4x observed within; P(slow) 0.062 / 0.011; P(either) 0.109 / 0.030
+observed of 12: 2 slow, 1 fast
+expected resolved cells under null 1 / null 2: slow 0.28 / 0.27, either side 0.47 / 0.44
+P(2 or more slow cells | expected 0.28), Poisson: 0.033
+P(2 or more slow cells | expected 0.27), Poisson: 0.030

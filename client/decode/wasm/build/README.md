@@ -56,7 +56,7 @@ Every pin is in [`pins.sh`](pins.sh) and [`requirements.txt`](requirements.txt);
 
 | output | from | flags |
 | --- | --- | --- |
-| `openjph/openjph.{js,wasm}` | [`../openjph/htj2k_decoder.cpp`](../openjph/htj2k_decoder.cpp) over OpenJPH | `-O3 -msimd128 -fexceptions -sINITIAL_MEMORY=4MB -sALLOW_MEMORY_GROWTH=1`, one thread |
+| `openjph/openjph.{js,wasm}` | [`../openjph/htj2k_decoder.cpp`](../openjph/htj2k_decoder.cpp) over OpenJPH | `-O3 -msimd128 -fexceptions -sINITIAL_MEMORY=4MB -sALLOW_MEMORY_GROWTH=1`, one thread, a C ABI (no embind) |
 | `dav1d/dav1d.{js,wasm}` | [`../dav1d/dav1d_wrap.c`](../dav1d/dav1d_wrap.c) over dav1d | the lab's `simd` arm: `-O3 -msimd128`, `-Dbitdepths=8,16 -Denable_asm=false` |
 | `xxh3/xxh3.wasm` | [`../xxh3/xxh3.c`](../xxh3/xxh3.c) over xxHash's `xxhash.h`: the frame check's XXH3-64 | `-O3 -msimd128`, a bare module (`-sSTANDALONE_WASM`), 128 KiB fixed |
 | `THIRD_PARTY_NOTICES` | every licence the page's code ships under | [`docs/av1/licensing.md`](../../../../docs/av1/licensing.md) §What it obliges |
