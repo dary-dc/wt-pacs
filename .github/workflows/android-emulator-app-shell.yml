@@ -51,7 +51,7 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Boot the emulator
         run: |
-          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
+          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 \
             -camera-back none > emulator.log 2>&1 &
           emulator -accel-check | tail -2
       - name: Build both APKs and the unit tests
