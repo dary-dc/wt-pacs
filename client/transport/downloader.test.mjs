@@ -635,6 +635,24 @@ async function aWantThatLeavesItsRunStopsWhatItDropped() {
 }
 await aWantThatLeavesItsRunStopsWhatItDropped();
 
+/** A frame of an inter-coded group that a later frame in hand waits on is not stopped when the want drops it: its successor decodes from it. */
+async function aFrameItsHeldSuccessorNeedsIsNotStopped() {
+  globalThis.Worker = class {
+    postMessage(m) {
+      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
+    }
+    terminate() {}
+  };
+  const w = await wantWorld("want-stops-waited", { decoders: 1, perDecoder: 8, decoderWorker: "x", groupLength: 4, frameCount: 64 });
+  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+  for (const i of [0, 1, 3]) w.onFill(frame(i));
+  await settle();
+  await onmessage({ data: { kind: "want", indices: [40] } });
+  const stopped = [2, 4, 5, 6, 7].filter((i) => w.stops.length === 1 && !w.stops[0](i));
+  check(stopped.join() === "4,5,6,7", `frame 2, which held frame 3 needs, is kept; the rest stopped (${stopped})`);
+}
+await aFrameItsHeldSuccessorNeedsIsNotStopped();
+
 /**
  * A want replaced while its run is decoding and in flight: no index is dispatched to a decoder twice, no frame the run
  * delivered is asked again, and nothing fails.
@@ -1763,5 +1781,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, a want leaving its run stopping what it dropped, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, a want leaving its run stopping what it dropped, a frame its held successor needs not stopped, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
 process.exit(failed ? 1 : 0);
