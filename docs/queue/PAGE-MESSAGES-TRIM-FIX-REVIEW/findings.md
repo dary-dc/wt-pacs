@@ -41,8 +41,9 @@ seven lines. `connect` keeping a parameter only to refuse it is the smallest way
 ## Minor
 
 * **m1. `docs/design/api-v0.md` §3 still lists `resumed` and `recycled` among the downloader's out kinds** ("hears 12 kinds and
-  says 12", line 38–42), which PR 684 removed: `downloader.js` says 10 (`started`, `pixel-port`, `frame`, `failed`,
-  `cancelled`, `kept`, `cached`, `uncached`, `telemetry`, `closed`; read by grep, `cancelled` from the base's list). Outside the
+  says 12", line 38–42), which PR 684 removed: by grep of the literal `kind:` in `downloader.js`'s `toConsumer` calls it now says 9 (`started`,
+  `pixel-port`, `frame`, `failed`, `kept`, `cached`, `uncached`, `telemetry`, `closed`). `cancelled` was already absent at
+  the base `524e57ed0` (no `cancel` in the file there either), so the list was stale before the trim; FIX-2 recounts both lists. Outside the
   fix's brief (the fix worker named it as seen, not changed), so not held against it; a design page that names kinds the code no
   longer sends is a defect by `CLAUDE.md` §Docs. Action: PAGE-MESSAGES-TRIM-FIX-2 (that one line and its count) and its review,
   appended.
