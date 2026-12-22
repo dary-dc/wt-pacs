@@ -9,6 +9,8 @@ import statistics
 
 ROWS = os.path.join(os.path.dirname(__file__), "rows")
 ARMS = {"L-on": "D", "L-cwnd": "W"}
+SIZES = json.load(open(os.path.join(os.path.dirname(__file__), "sizes.json")))
+ASKED_FIRST = {*range(16), 25}
 
 
 def cell(values):
@@ -28,7 +30,8 @@ def main():
                 s = [r["session"] for r in got]
                 p = [r["path"] for r in got]
                 mb = lambda kb: round(kb / 1000, 1)
-                mbit = [round(r["session"]["bytes"] * 8 / r["session"]["ms"] / 1000, 1) for r in got]
+                filled = sum(n for i, n in enumerate(SIZES[series]) if i not in ASKED_FIRST)
+                mbit = [round(filled * 8 / x["fill_ms"] / 1000, 1) for x in s]
                 print(
                     f"{series:5} {name}  memory MB {cell([mb(r['hwm_rise_kb']) for r in got])}"
                     f" | fill ms {cell([x['fill_ms'] for x in s])}"
@@ -38,7 +41,7 @@ def main():
                     f" | rtt ms {cell([round(x['rtt_us'] / 1000) for x in p])}"
                     f" | lost % {cell([round(100 * x['lost'] / x['sent']) for x in p])}"
                     f" | mtu {sorted({x['mtu'] for x in p})}"
-                    f" | session Mbit/s {cell(mbit)}"
+                    f" | fill Mbit/s {cell(mbit)}"
                 )
 
 
