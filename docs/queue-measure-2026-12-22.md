@@ -259,6 +259,8 @@ Closes 2026-12-29 23:59 UTC.
 | EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
 | LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 17:35) | 12-22 17:35 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
 | LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 17:35 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| WINDOW-HELD-CAUSE-FIX (appended by WINDOW-HELD-CAUSE-REVIEW, 12-22 18:50: B1, B2) | 12-22 18:50 | — | `claude/window-held-cause`, PR 655 updated; no new run | 12-27 12:00 |
+| WINDOW-HELD-CAUSE-FIX-REVIEW | 12-22 18:50 | WINDOW-HELD-CAUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -1512,6 +1514,28 @@ so. Checked by: the server's `ask written` debug line (cwnd, rtt a frame) and pe
 rows with what each option predicts; no product default changes here.
 
 ### WINDOW-HELD-CAUSE-REVIEW
+
+By §Reviews.
+
+### WINDOW-HELD-CAUSE-FIX
+
+*Plan.* Decides nothing new: closes B1, B2 and m1–m4 of `docs/queue/WINDOW-HELD-CAUSE-REVIEW/findings.md` on
+`claude/window-held-cause` (PR 655), on the rows already pushed; no new run, the verdict's scope unchanged unless a
+corrected number moves it. Options, simplest first:
+* **B1**: `cause_summary.py` matches each `ask written` line to the row of its frame nearest it on the wall clock, the
+  offset taken from asks with one row (the review's `cause_summary_nearest.py` is one way); `cause-summary.txt`
+  regenerated; §Alignment's sentence restated from the corrected wire segments.
+* **B2**: the 20M paragraph, the verdict and the plain words say what each segment shows: admit +390 ms is the ask
+  waiting for room in W's window (smaller than the frame; its size, not its re-set), wire is fill bytes beside the ask;
+  and, labelled *theory*, whether the bounded variant changes the admit.
+* **m1–m4**: 5M-loss's summed fill `write_us` and loss ÷ sent reported against (1)'s prediction; the fill's measured
+  rate (4.96–4.98 Mbit/s) for "4.4"; derived numbers labelled or added to the summary; the path bytes' join named as not
+  reproducible from the branch.
+Ruled out by: a corrected number that moves the verdict, which then says so in place. Checked by: the summary rerun
+from the rows matches the committed one; every number on the page found in it or labelled *derived*; nothing outside
+the page, the script, its output and the line doc changed.
+
+### WINDOW-HELD-CAUSE-FIX-REVIEW
 
 By §Reviews.
 
