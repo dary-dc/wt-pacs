@@ -20,13 +20,8 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **The readers of asked frames** (2026-12-22, `claude/disk-readers`, draft PR into `claude/release-v0`): theory,
-  protocol and the arms behind lab levers (`--force-misses`, `--ask-slots`), one command a host,
-  [`../disk-access/evidence/asked-frame-readers.md`](../disk-access/evidence/asked-frame-readers.md); nothing timed.
-  PR 648. Its blind review (12-22): one blocker, the summary dropped `A2` and the fills past RAM, five majors (one
-  A/A, saturation unchecked, too few waits at 1 session, the NVMe thread count, `--ask-slots` unchecked), three minors;
-  all fixed 12-22 (a pool A/A `A1aa`, `SATURATED`, 256 waits a cell and 6 rounds, the peak `named` checked, a test
-  of the lever); its fix review is next. The past-RAM series is now ~100 GiB on 16 GiB of RAM.
+* **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): review's 1 blocker, 5
+  majors, 3 minors fixed 12-22; next its review, 3 hosts' runs.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
@@ -57,8 +52,6 @@ measured, and every result names its fixtures.
 
 ## Owed runs
 
-* **The readers of asked frames**: `lab/disk-readers/run.sh` and `--past-ram` on a workstation with NVMe, the lab
-  host and an ARM cloud host with its network volume; the coordinator schedules them.
 * **G at equal quality** (`claude/av1-groups`): shard 2 (`dbts_a1`, `dbts_c1`, TRUS; about 4.3 h on one 4-core host)
   and the collect without `--partial`; the settings shard S2 (A, C cut); a structure-only source with no coding error
   of its own; a finer ladder at Q 8–12. Decode time in order matters more than jumps. No G is decided for DBT.
