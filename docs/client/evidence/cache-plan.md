@@ -1730,3 +1730,39 @@ downloader's busy samples. Bounding that needs the set of the want's kept, unrea
 (b)), owed. Limits: one series shape (600 frames, 512 × 512 12-bit lossless HTJ2K, CT-like, a 512-frame window), the
 loopback, a 4-core cloud container, headless Chromium, the default preset; counts and shares between arms on one
 machine, never a phone's time.
+
+### 11.18 · The reopen's pass bounded to the decoders' take (2026-12-22)
+
+**The change** (`client/transport/downloader.js`, `serveKept`; option (a) of §11.17's owed bound). The pass no longer
+filters the want's whole decode order: it walks `order`, the want's frames not in hand, now kept in the want's order (a
+frame leaving the queue is put back at its place, not at the end), and stops once it holds as many frames as the
+decoders take; the frames in hand that the want names are merged in by their place. Which frames are read and in what
+order is unchanged (theory: the first `take` of a union are among the first `take` of each part, `order` being sorted).
+
+**Tested** (`client/transport/downloader.test.mjs`, S15): a reopen of 200 kept frames looks 1 795 times with one decoder
+(the parent 120 200), decoded in order; S1–S14 unchanged. Mutants each failing a test: the parent (S15); a frame put back
+at the end of `order` (S8); no merge of the frames in hand (test 1, the kept head before queued fill frames); no stop at
+the take (S15).
+
+**Measured** (protocol pushed before the run: `claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER/page.md`,
+`2fbf32930`; rows and `read.txt` beside it). Parent `170fe89bb` against the change `7bee3ca59`, §11.17's harness and
+driver unchanged, interleaved in its seeded order, 2026-12-22. Medians (range), 5 rounds:
+
+| visit | `owed` calls: parent → change | `serveKept` share of the downloader's busy samples |
+| --- | --- | --- |
+| cold | 600 → 600 | 0 % → 0.1 % |
+| reopen | 808 216 → **115 495** (103 853–135 816) | 22.4 % (21.1–22.9) → **15.4 %** (14.2–16.0) |
+
+Frames on the wire, decodes (600), cache reads (1 200 reopen) and `serveKept` calls (1 798 reopen) equal in both arms.
+First picture and fill, 7 pairs, medians, ms: cold 170 → 174 and 1 325 → 1 297; reopen 182 → 194 and 1 152 → 1 133;
+the pre-registered slowdown (above 10 % with the change slower in 5 pairs or more) is met by no cell.
+
+**Verdict, with its scope.** The looks fell by 86 %, the share by about a third, short of the 5 % the protocol set:
+option (a) is not enough by its own rule. A diagnostic variant, not pre-registered and not interleaved (the in-hand
+frames picked by state before any look; 2 rounds; rows beside the counted ones), looks 10 444 times, 6 a pass, and
+still shows 14.4 %: the looks are no longer the cost, so a set of the kept, unread frames beside the order (option (b))
+would not remove what is left. What is left is `serveKept`'s own self time (81 samples of 265 in the median reopen
+round) and what it starts, unattributed between the scans over every record and both queues that each pass makes and
+the cache reads it begins; locating it is owed. Limits as §11.17: one series shape (600 frames, 512 × 512 12-bit
+lossless HTJ2K, CT-like), the loopback, a 4-core cloud container, headless Chromium, the default preset; counts and
+shares between arms on one machine, never a phone's time.
