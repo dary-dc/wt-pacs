@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its timed local links), on an emulator 2026-12-22. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its timed local links), on an emulator 2026-12-22 (fixed after review the same day). **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -48,6 +48,8 @@ only where it beats the browser on a measurement.
   snapshot's; results in [`../native/evidence/app-shell-emulator.md`](../native/evidence/app-shell-emulator.md). It found
   the echo listening on `::1` only (fixed there: it binds `127.0.0.1`) and the first two buttons under the action bar from
   targetSdk 35 (not fixed: the phone's run needs it fixed or another way to press them).
+  Reviewed 2026-12-22: one blocker (a personal path in the workflow, failing the gate's check), fixed 2026-12-22 with the
+  page's three wording findings; owes the fix's review.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 
@@ -58,7 +60,7 @@ only where it beats the browser on a measurement.
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
 | #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft; the local links' review fixes owe their review |
-| #618 | the probe on an Android emulator in CI; the echo's IPv4 bind; the smoke's stamp check | draft; owes its review |
+| #618 | the probe on an Android emulator in CI; the echo's IPv4 bind; the smoke's stamp check | draft; review's blocker fixed, owes the fix's review |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
