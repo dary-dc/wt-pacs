@@ -973,7 +973,7 @@ them):
 | --- | --- |
 | V1: "a `frame` comes from a decoder on the pixel port, not the downloader" | both: with `decode: false` the downloader posts `frame` itself (`downloader.js:207`), and `#fromDownloader` takes it (`consumer.js:93`). V1's change stands |
 | V6: the probe ask "is in `decode/README.md` §Warming the decoders or the queue" | it is in `ARCHITECTURE.md:1029`, retracted in place there; nothing is lost |
-| V7's site list | also `lab/client-telemetry/wrap-session.ts:15` (`): number;`), which forwards the value and reads none |
+| V7's site list | also `lab/client-telemetry/wrap-session.ts:15` (in `client/telemetry/` since `30328a36f`) (`): number;`), which forwards the value and reads none |
 | V14 found every stale "decoder.js's `unranged`" | `client/decode/wasm/openjph/htj2k_decoder.cpp:113` says it too, and `lab/decode-bench/copy/wrapper.patch:79` carries that line as context, so both change together · 2: the patch must still apply |
 
 **Kept, with the reason.**
