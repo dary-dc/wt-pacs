@@ -16,6 +16,7 @@ branch, commit" or fix rows appended to `queue-measure-2026-12-22.md`. Outputs i
 
 ## Resume
 
+2026-12-22 19:40 UTC: plan pushed; next: read the corrected page (B1, m1-m3, n1), §9 order, recompute one-way.jsonl
 2026-12-22 19:40 UTC: claimed. Next: the brief.
 
 ## Result
