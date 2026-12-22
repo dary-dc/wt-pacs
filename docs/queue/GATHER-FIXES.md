@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-22 22:11 UTC
-heartbeat: 2026-12-22 23:10 UTC
+heartbeat: 2026-12-22 23:36 UTC
 by: LEAW3y64
 outputs: claude/release-gather-fixes 0131c725e, draft PR 679
 
@@ -20,3 +20,13 @@ outputs: claude/release-gather-fixes 0131c725e, draft PR 679
 2026-12-22 22:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/release-gather-fixes` `0131c725e`, draft PR 679 into `claude/release-v0`. CI's gate and deploy pass on it (run 51190757007; on the first attempt, the timing test `an_ask_finishes_ahead_of_the_fill_queued_before_it` failed once and passed when the job was re-run).
+The list, with why each PR is in or out: `docs/queue/GATHER-FIXES/list.md`. Each merge is `--no-ff` at its reviewed commit, #644 first. Every conflict is named in its merge message.
+In (product): 622, 650, 629, 652 (with waste-decode), 645, 643, 639, 636, 659, 649, 634, 662, 660, 640, 642, 666, 670, 638, 641, 647 (without its one-run check), 665, 635, 668, 637.
+In (studies, documents and lab tools): 615, 631, 651, 655, waste-disk, 656, 661, 626, 628, 625, 653, 630. Taken as files, without their code: 603 and 633 (the server's lab-get path), and 657 (the compiler pin it did not adopt).
+Out: 632, 654 and 664 (which stop on a jump), and 658 and 667, which hold that stop; 646 (its page did not adopt it; idleDecoderMs); 669 (the C ABI decoder); 663 (not ready); 648 (a plan whose runs need server levers).
+Two code conflicts were composed. In serveKept, 642's guard sits beside 652's rule for frames awaiting their ack. fail() calls both 636's wake and 668's watch. The client tests pass.
+Gather commits: 629's test passes a Planner, as 637's drive now takes. The image copies lab/http3-get, which 628 made a workspace member. Four line docs are trimmed under their size limit. Rows that record a runner's path stay at their reviewed commits, and each page that cites them points there.
+Not run here: the full local gate. It stops at the WASM prerequisite, and installing is not allowed; CI's gate is the check.
+For the owner, in plain words: every reviewed fix and study from the 12-22 queue is now in one branch that passes CI. Merging that one PR brings them into the release. Left out and waiting for you: which stop on a jump (and the two PRs built on it), the idle-decoder settings, and the C ABI decoder. #638 (no copy on a cache write) is in, but its page leaves you free to revert it.
