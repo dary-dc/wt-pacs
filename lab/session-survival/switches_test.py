@@ -42,9 +42,9 @@ class Parameters(unittest.TestCase):
 
     def test_switches_are_sorted_and_default_to_the_migration_cell(self):
         """Wi-Fi off at 8 s and on at 20 s, as the 2026-12-10 and 2026-12-21 rounds ran, when none is given."""
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off="])
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--mobile-data-always-on", "0", "--arm", "off="])
         self.assertEqual(a.switch, [("wifi-off", 8.0), ("wifi-on", 20.0)])
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=",
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--mobile-data-always-on", "0", "--arm", "off=",
                             "--switch", "wifi-on@9", "--switch", "wifi-off@2", "--fill", "10", "--pace", "500"])
         self.assertEqual(a.switch, [("wifi-off", 2.0), ("wifi-on", 9.0)])
         self.assertEqual(a.budget, 95)
@@ -134,7 +134,7 @@ class Round(unittest.TestCase):
             def restore(self):
                 calls.append("restore")
 
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--budget", "0",
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--mobile-data-always-on", "0", "--arm", "off=", "--budget", "0",
                             "--switch", "wifi-on@0.02", "--switch", "wifi-off@0.01"])
         values = {a.ready: True, a.done: False, switches.NOW: 123.0, f"[{switches.NOW}, {a.ready_at}]": [123.0, 123.0]}
         target = {"id": "t1", "webSocketDebuggerUrl": "ws://t1"}
@@ -165,7 +165,7 @@ class Round(unittest.TestCase):
             def restore(self):
                 pass
 
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--budget", "12",
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--mobile-data-always-on", "0", "--arm", "off=", "--budget", "12",
                             "--switch", "wifi-off@2", "--switch", "wifi-on@5"])
         values = {a.done: False, f"[{switches.NOW}, {a.ready_at}]": [10_000.0, ready_at]}
         evaluate = mock.Mock(side_effect=lambda p, e: clock.t >= 3 if e == a.ready else values.get(e))
@@ -193,7 +193,7 @@ class Round(unittest.TestCase):
     def test_a_page_never_ready_ends_the_round_at_30_s(self):
         clock = FakeClock()
         device = mock.Mock(port=1)
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off="])
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--mobile-data-always-on", "0", "--arm", "off="])
         with clock.patched(), self.page({a.ready: False}):
             row = switches.one_round(device, a, "u", "n")
         self.assertEqual(row["why"], "not ready in 30 s")
@@ -202,7 +202,7 @@ class Round(unittest.TestCase):
 
     def test_a_finished_round_carries_the_result_and_marks_a_switch_after_done(self):
         """A fill can end before its switch: the switch is still taken, and its row says it came after done."""
-        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "off=", "--switch", "wifi-off@0"])
+        a = switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--mobile-data-always-on", "0", "--arm", "off=", "--switch", "wifi-off@0"])
         with self.page({a.ready: True, a.done: True, a.result: {"events": []}}):
             row = switches.one_round(mock.Mock(port=1), a, "u", "n")
         self.assertEqual(row["result"], {"events": []})
@@ -231,6 +231,11 @@ class Offsets(unittest.TestCase):
         for extra in (["--pace", "937", "--seed", "1", "--offsets", "48"], ["--offsets", "48,-1"]):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
                 switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a=", *extra])
+
+    def test_a_phone_run_needs_the_always_on_setting(self):
+        """Without --simulate the run must fix mobile_data_always_on, or §7's void rule has nothing to read."""
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            switches.parse(["--base", "b", "--transport", "t", "--out", "o", "--arm", "a="])
 
     def test_a_seed_needs_a_pace(self):
         with self.assertRaises(SystemExit), mock.patch("sys.stderr"):

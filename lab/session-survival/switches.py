@@ -323,13 +323,15 @@ def parse(argv=None):
     ap.add_argument("--done", default="!!globalThis.__wtpacsDone", help="JS, true once the page has its result")
     ap.add_argument("--result", default="globalThis.__wtpacsResult", help="JS, the page's result")
     ap.add_argument("--net-log", help="phone_net.py's rows for the whole run, appended")
-    ap.add_argument("--mobile-data-always-on", choices=["0", "1"], help="written before the cell, read before each try")
+    ap.add_argument("--mobile-data-always-on", choices=["0", "1"], help="written before the cell, read before each try; a phone run needs it")
     ap.add_argument("--adb", type=shlex.split, default=[os.path.expanduser("~/opt/platform-tools/adb")])
     ap.add_argument("--port", type=int, default=9222)
     ap.add_argument("--simulate", action="store_true", help="desktop Chromium, each switch simulated in the page")
     a = ap.parse_args(argv)
     if a.simulate and (a.net_log or a.mobile_data_always_on):
         ap.error("--net-log and --mobile-data-always-on follow a phone's adb; --simulate has none")
+    if not a.simulate and a.mobile_data_always_on is None:
+        ap.error(f"a phone run fixes {ALWAYS_ON}: give --mobile-data-always-on")
     if a.seed is not None and a.offsets:
         ap.error("--seed draws the offsets and --offsets gives them: one or the other")
     if a.seed is not None and a.pace <= 0:
