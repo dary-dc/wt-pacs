@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 18:04 UTC
-heartbeat: 2026-12-22 18:04 UTC
+heartbeat: 2026-12-22 18:07 UTC
 by: zQEVikzZ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or appends fix rows with their review.
 
 ## Resume
 
+2026-12-22 18:07 UTC: 2026-12-22 18:25 UTC: page before rows (8e63ccd9e 16:34, first row 16:41; amendment 17:08 before 5M-loss 17:12); every median, range and percent recomputed independently from rows/window-*.jsonl and matches; links/comment budget same as release-v0; no CI run on ef631c40a. Next: rig code read (session.js fill asks, run.mjs), smoke rerun of fast form if build fits, then verdict.
 2026-12-22 18:04 UTC: claimed. Next: the brief.
 
 ## Result
