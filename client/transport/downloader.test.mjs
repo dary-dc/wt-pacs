@@ -1133,6 +1133,43 @@ async function aWantOfKeptFramesAsksNothing() {
 if (built) await aWantOfKeptFramesAsksNothing();
 
 /**
+ * A return to kept frames while an earlier run still lands: the landed frame the want has left waits for a decoder until
+ * the want's frames are decoded, so it does not share the cores with them; an ask does not wait. Mutants: `pump` ignores
+ * `waitsForWant`; no `decoded` mark; asks wait too.
+ */
+async function aLeftFrameWaitsForTheWant() {
+  const { w, made, dispatched, ack } = await cacheWorld("left", await storeHolding([0, 1, 2, 3]), { groupLength: 4, frameCount: 16, decoders: 2 });
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11] } });
+  w.onFill(frame(8));
+  await tick();
+  const first = made.find((d) => d.decoding.length);
+  await ack(first.finish());
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+  await tick();
+  w.onFill(frame(9));
+  await tick();
+  check(!dispatched().includes(9), `frame 9 waits while 0 to 3 decode (${dispatched()})`);
+  for (let k = 0; k < 4; k++) {
+    const d = made.find((x) => x.decoding.some((m) => m.index < 4));
+    if (d) await ack(d.finish());
+    await tick();
+  }
+  check(dispatched().includes(9), `frame 9 is dispatched once they are decoded (${dispatched()})`);
+  const asked = await cacheWorld("left-asked", await storeHolding([0, 1, 2, 3]), { groupLength: 4, frameCount: 16, decoders: 2 });
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11] } });
+  asked.w.onFill(frame(8));
+  await tick();
+  await asked.ack(asked.made.find((d) => d.decoding.length).finish());
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+  await tick();
+  asked.w.onFill(frame(9));
+  await onmessage({ data: { kind: "ask", index: 9 } });
+  await tick();
+  check(asked.dispatched().includes(9), `frame 9, asked, does not wait (${asked.dispatched()})`);
+}
+if (built) await aLeftFrameWaitsForTheWant();
+
+/**
  * At G = 8, a want from frame 3 that a decoder had taken on, run only after that decoder is lost, restarts the group
  * from its keyframe: frames 0-2, kept, are read from the cache and the run asks 3-7 alone. Mutant: `addToFill` ignores
  * the cache.
