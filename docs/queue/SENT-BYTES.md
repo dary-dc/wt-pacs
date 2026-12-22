@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 14:28 UTC
-heartbeat: 2026-12-22 16:25 UTC
+heartbeat: 2026-12-22 16:28 UTC
 by: XfcQ81dr
-outputs: claude/sent-bytes 5596b4e10
+outputs: claude/sent-bytes 79fb22b18, draft PR 633
 
 ## Resume
 
@@ -22,3 +22,13 @@ outputs: claude/sent-bytes 5596b4e10
 2026-12-22 14:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: `claude/sent-bytes` 79fb22b18, draft PR 633 into `claude/release-v0` (carries `claude/htj2k-transports` 3f1c108eb and `claude/telemetry-into-product` 401704b4d, both reviewed ready; one Cargo.toml conflict resolved).
+Page `docs/transport/evidence/sent-bytes.md`: pre-registered at cb774ec28, pilot timeouts amended at 81fd58b36, counted run 51092858650 cites it; 720 visits on runners, none VOID or TIMEOUT, every frame exact; rows `lab/sent-bytes/rows/counted/` with summary.md and medians.md.
+(a) Metric defined (glossary): sent-bytes ratio = bytes on the wire to one reader / frame bytes it needed, split headers / resent / unshown, floor 1.04 (met: 1.038). Server's count = link's count to 0.0 % on every visit. CPU per visit beside it.
+(b) Outcome S (measured): the 150 ms overflow is quinn's bbr, not the relay: ratio 2.11 through the relay, 2.05 through a kernel qdisc (netem+tbf in a router namespace), kernel bbr 1.07. Offered/crossed tracks window/path (2.03 vs 2.03). Not Startup (1.8 % of lost bytes).
+Fix rule: bbr-bound halves bytes (x0.53) and server CPU (705 -> 290 ms), F/G/J better through the relay; through the kernel link F worse by 1.5-1.8 % (G, J better), so nothing proposed by the rule; no default changed. Send window cap: F x2.1 worse. GSO off: no byte change.
+Refuted: P4 (400 ms queue still 1.63), P5 (send window), P10 (CPU falls faster than packets). Also measured: a jump makes WT's server write ~29 % extra frame bytes (re-asked frames written twice); WS does not.
+Fixtures: GitHub ubuntu-24.04 runners, headless Chrome, dbts_b1 HTJ2K, 20 Mbit/s, 150 ms, tail-drop 100/400 ms, no random loss; busiest core <= 0.16. Not a phone, not 40 ms.
+Checks: rig tests 23 pass, 10 mutants killed; cargo test (telemetry, lab-get, lab-levers) 199 pass; check_links same 3 pre-existing; gate.sh cannot run here (WASM package missing; log in docs/queue/SENT-BYTES/).
+Owner: whether bbr-bound's half the bytes and CPU and faster jump are worth a 1.5-1.8 % slower full fill on one link model (the rule as written says no); the duplicate frames on a jump are a separate wire question.
