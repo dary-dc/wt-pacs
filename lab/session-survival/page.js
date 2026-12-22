@@ -61,7 +61,7 @@ let issuedAt = 0;
 
 async function finish() {
   clock.push({ at: at(), wall: Date.now() });
-  const { resumedAt, recycledAt } = client.stats();
+  const { resumedAt, recycledAt } = await client.telemetry();
   const last = Math.max(...frames.map((f) => f.at));
   const sha = {};
   for (const [i, b] of bodies) {

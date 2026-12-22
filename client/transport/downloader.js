@@ -45,6 +45,9 @@ let epoch = 0;
 let resuming = null;
 /** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
+/** Epoch ms of each resume and each recycle, answered in `telemetry`. */
+const resumedAt = [];
+const recycledAt = [];
 let stall = null;
 /** When the owed work last went on the wire, and the silence after it that condemns the session. */
 let issuedAt = 0;
@@ -632,7 +635,7 @@ async function recycle() {
   adopt(next);
   reaskOwed();
   issueFill();
-  toConsumer({ kind: "recycled" });
+  recycledAt.push(now());
 }
 
 function startRecycle() {
@@ -666,7 +669,7 @@ async function resume(idle) {
       await connect();
       if (idle) redials = 0;
       reaskOwed();
-      return void toConsumer({ kind: "resumed" });
+      return void resumedAt.push(now());
     } catch {
       await sleep(deadlines.redialMs);
     }
@@ -940,7 +943,7 @@ async function command(e) {
       return void setWant(m.indices, m.decodeFirst);
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void records.delete(m.index);
     if (m.kind === "undelivered") {

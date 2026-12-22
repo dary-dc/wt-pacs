@@ -517,7 +517,7 @@ clock: the last byte the transport delivered. **No byte for `stallMs` while fram
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
-told is when each resume happened, as `stats().resumedAt`. `survival: false` turns it off; an object overrides
+told is when each resume happened, as `telemetry()`'s `resumedAt`. `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`, where `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
@@ -553,7 +553,7 @@ reasons and what a cut costs today against built.
 **A session can be recycled before a byte budget runs out** — `recycleAtBytes: N`, off by default.
 Past three quarters of N delivered on one session, the next is dialled in the background; once it is
 ready the old one is closed and the records' remainder is issued on the new one, exactly as a resume
-issues it, and the page is told as `stats().recycledAt`. It is for WebKit's session that stalls after
+issues it, and the page is told as `telemetry()`'s `recycledAt`. It is for WebKit's session that stalls after
 16 MB; what it costs, and against what, is `docs/ARCHITECTURE.md` §Recycling before the stall.
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
@@ -581,7 +581,7 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
+| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
 | `groupLength` a whole number ≥ 1; cross-origin isolation unless `decode: false` | `consumer.test.mjs` | not checked |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a

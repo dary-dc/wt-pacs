@@ -503,9 +503,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `kept` | the indices the cache holds | once the cache is open, before the first want |
 | `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
 | `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
-| `telemetry` | the session's counters (`link`), `arrivals` | the answer to `telemetry` |
-| `resumed` | — | a re-dial after a lost session succeeded |
-| `recycled` | — | a session swapped for its replacement before a byte budget |
+| `telemetry` | the session's counters (`link`), `arrivals`, `resumedAt` and `recycledAt` (epoch ms of each resume and recycle) | the answer to `telemetry` |
 | `closed` | — : the consumer names the reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
@@ -1701,7 +1699,7 @@ the fill's remainder as a run, any outstanding ask again. Frames delivered, deco
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
 sits behind the records rather than behind a session-level retry. **A resume is the same request**: a session
 **epoch** private to the worker fences the dead session's callbacks, and the page learns only when each
-resume happened, as `stats().resumedAt`.
+resume happened, as `telemetry()`'s `resumedAt`.
 
 Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`; `survival: false` turns it off,
 an object overrides them; nothing runs when nothing dies. **`tries` bounds the re-dials since a frame
