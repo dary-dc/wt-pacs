@@ -94,6 +94,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   closed (PR 594's body footer excepted); the owner is asked for the Wi-Fi-switch paper's PDF. Feeds T8.
   Both studies are on `claude/release-studies` (2026-12-21), a draft PR into `claude/release-v0`.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
+* **T9** WebKit: one Safari session measured 2026-12-22 on two macOS runners (`claude/safari-session`, its draft PR; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). macOS 15 stalls after 7 frames a session whatever their size (1 MiB and 128 KiB, 2026-12-22), waiting for stream credit. Owed: the stall on an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
@@ -132,7 +133,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 ## Owed runs
 
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
-  host); a device trace for survival (T8); one Safari session (T9).
+  host); a device trace for survival (T8); the stall on an iPhone (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * A network change split on a phone (`claude/network-change-theory:docs/transport/evidence/network-change.md` §6,
   measurements 1–3), with PR 583's tools: the worker's rows beside `phone_net.py`'s log, then `follow=` and
