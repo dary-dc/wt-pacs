@@ -221,3 +221,38 @@ stop those images, and the jump shows about 0.7 s sooner on a short round trip a
 with no cost beyond the noise to a normal load or a scroll (a second run decided the scroll: within 2 %, at most 0.3 s). Stopping also the images that start arriving just after the jump (one more
 commit) brings the long round trip to 1.5 s, close to an ordinary web server's 1.1 s; that commit is your choice. No
 server change was needed.
+
+## 7 · The scroll's 0.28 s under `WT1` at `c40`
+
+Opened 2026-12-22 by a session that built neither candidate nor the rig, before any visit of its own. **Decides**
+whether `WT1` costs a `c40` scroll for a cause the client can remove, and what the owner is told when choosing between
+`WT1` and `WT`. **Outcomes:** **R**, a stop fires on a frame the scroll still wants: fixed behind its test, mutated,
+and the scroll rerun as §6's rerun ran, against `WT0`; **I**, a cost inherent to the stop of frames in flight alone:
+named, and the owner's choice carries it; **X**, not found: said so, with what was ruled out.
+
+**The rows already held (measured, read 2026-12-22;** §6's rerun, `rows/jump-wait/scroll/c40-run-{1,2}.jsonl`, 40 visits
+an arm). A frame's absence from `lastByte` is a stop (the page records any frame's first delivery, wanted or not):
+
+* `WT1` and `WT` stop the same frames: frame 0 (38 and 36 of 40 visits; it would land at 1.08 s, the want leaves it at
+  1.0 s) and frame 2 (29 and 30; it would land at 3.03 s, the want leaves it at 3.0 s). No stop of a frame the scroll
+  still wants shows in any row: every frame 1 and 3–15 lands in every visit of both.
+* Two modes in every arm: S at 14.8–15.2 s, and S at 15.4–18.1 s. In `WT1` the slow mode (11 visits) is exactly the
+  visits where frame 2 is not stopped and lands whole at 3.6–5.0 s, after the want left it: a late arrival, which `WT`
+  stops at its head. `WT0` and `WT0'` show the slow mode too (15 and 14 visits), so it is not the stop's (not separated).
+* In the fast mode, `WT1`'s S is 15.15–15.20 s and `WT`'s 14.79–14.94 s with the same frames stopped; frame 3 lands
+  0.09 s later than `WT`'s and frame 6 0.24 s later, the rest keep that 0.28 s. The relay carried 26 431 server→client
+  packets in `WT1`'s fast visits (median), 26 113 in `WT0`'s and 26 029 in `WT`'s; no packet overflowed in any of them.
+  At `c150`, all visits: 30 486, 30 109 and 29 663. `WT1` receives two frames fewer whole and the link carries about
+  320–400 packets more, ~0.4 MB at the rows' ~1.3 kB a packet, ~0.17 s of 20 Mbit/s (*derived*): about the gap.
+
+The rows do not say which frame those bytes belong to. **Net-log visits (behaviour only, no time from them is a
+result):** form `c40`, arms `WT0`, `WT1`, `WT`, kind `scroll`, four rounds, Williams order, §3's rig, `--netlog` (Chrome's
+net log and the server's `link` debug lines, which slow a visit), as the workflow's `pilot` mode on
+`claude/jump-wait-scroll-cost`. Read per visit: each QUIC stream's frame (its envelope head), bytes received, whether
+the client stopped it and when, and what the server wrote, ended or re-sent.
+
+**Prediction (theory).** The fast mode's extra ~0.4 MB in `WT1` are bytes of a frame the want no longer holds or the
+client already holds (a second copy, or a fill frame arriving after the stop), which `WT` stops at its head and `WT0`
+does not receive because the run it belongs to is not cut short. Outcome **I** if so (the late arrivals are what `WT`
+adds), **R** if a stop lands on a frame the scroll still wants. **Refuted** if, in `WT1`'s fast-mode visits, no stream
+carries more than 0.2 MB to frames neither wanted nor first copies, or if `WT0` receives the same bytes.
