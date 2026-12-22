@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:06 UTC
-heartbeat: 2026-12-22 01:08 UTC
+heartbeat: 2026-12-22 01:09 UTC
 by: 3fTqC4SZ
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or appends FILL-CUT-COST-FIX and -FIX-REVI
 
 ## Resume
 
+2026-12-22 01:09 UTC: 01:40 UTC: findings pushed (docs/queue/FILL-CUT-COST-REVIEW/findings.md), no blocker. Next: CI gate on df3eadc59 (polling check-runs), then the CI line in findings, ledger.py done.
 2026-12-22 01:08 UTC: 01:35 UTC: page pushed 00:39:17 before the first try 00:39:34 (void run) and its note 00:43:50 before the counted 00:44:04 (GitHub activity API); plan.py reproduces all 180 rows; table recomputes; no blocker so far. Local gate stops at the WASM prerequisite (no wasm-pack, no install). Next: CI gate on df3eadc59, findings.md, done.
 2026-12-22 01:08 UTC: 01:25 UTC: every table cell recomputed from rows-2026-12-22 by an independent script (identical); 15 rounds x 12 arms, 15 distinct orders. Next: pre-registration timing vs void rows, read granularity, design.md diff, code diff, gate, then findings.
 2026-12-22 01:06 UTC: claimed. Next: the brief.
