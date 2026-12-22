@@ -72,9 +72,8 @@ adb pull /sdcard/Android/data/net.wtpacs.appshellprobe.cleartextdefault/files/ro
 ## Local links
 
 *Local links, timed* loads `/dip/links.html` and times every link Android offers from the app to the page, against the
-local link cost study's predictions (`docs/native/evidence/local-link-cost.md` §3 and §5 on branch `claude/local-link-cost`).
-The protocol, rounds and verdict rule are fixed before any run in `docs/queue/LOCAL-LINK-PROBE.md` §Protocol on branch
-`claude/work-ledger` (its dated restatement holds the fill thresholds); the tool takes no verdict.
+local link cost study's predictions (`claude/local-link-cost:docs/native/evidence/local-link-cost.md` §3 and §5).
+The protocol, rounds and verdict rule are fixed before any run in `claude/work-ledger:docs/queue/LOCAL-LINK-PROBE.md` §Protocol (its dated restatement holds the fill thresholds); the tool takes no verdict.
 The page sends a text ask; the app answers with binary frames of 262 144 B and stamps each frame's first write
 (`System.nanoTime`), which the page maps to its own clock through `probeApp.nowUs()` (the smallest of 30 brackets,
 resynced each visit; the row keeps the bracket).
