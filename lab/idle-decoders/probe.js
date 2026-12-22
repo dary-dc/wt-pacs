@@ -1,7 +1,7 @@
 // Evaluated in every target before its own scripts: docs/client/evidence/idle-decoders.md §Protocol.
 (() => {
   if (globalThis.__idle) return;
-  const P = (globalThis.__idle = { shown: [], keys: [], decodes: [], progress: null });
+  const P = (globalThis.__idle = { shown: [], keys: [], clicks: [], decodes: [], progress: null });
   const memories = new Set();
   const Memory = WebAssembly.Memory;
   const keep = (instance) => Object.values(instance.exports).forEach((x) => x instanceof Memory && memories.add(x));
@@ -16,13 +16,14 @@
     addEventListener("message", (e) => e.data?.kind === "decode" && P.decodes.push([e.data.index, at()]));
   } else {
     addEventListener("keydown", (e) => P.keys.push([e.key, at()]), true);
+    addEventListener("click", (e) => P.clicks.push([e.target.id, at()]), true);
     const Worker0 = Worker;
     globalThis.Worker = new Proxy(Worker0, {
       construct: (t, a, nt) => {
         const w = Reflect.construct(t, a, nt);
         w.addEventListener("message", ({ data }) => {
           if (data?.kind !== "event") return;
-          if (data.type === "shown") P.shown.push([data.i, at()]);
+          if (data.type === "shown") P.shown.push([data.i, at(), data.quality]);
           if (data.type === "progress") P.progress = { have: data.have, total: data.total };
         });
         return w;

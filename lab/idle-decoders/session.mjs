@@ -1,5 +1,7 @@
 // One session on the product's viewer: the fill, an idle, the decoders and their heaps, a jump: docs/client/evidence/idle-decoders.md §Protocol.
 //   node lab/idle-decoders/session.mjs --series X.sbnd --arm today|idle --label NAME [--out rows.jsonl]
+// With --exact, the series is a view, the jump is the lossless ask of the slice shown: §Option 1, its protocol.
+//   node lab/idle-decoders/session.mjs --series VIEW.sbnd --exact EXACT.sbnd --arm today|on-ask --label NAME [--out rows.jsonl]
 // Its host and DevTools plumbing are lab/waste-decode/count.mjs's (claude/waste-decode), the counters left out.
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
@@ -12,7 +14,8 @@ const ROOT = path.resolve(import.meta.dirname, "../..");
 const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
 const SBND = path.resolve(arg("--series"));
 const ARM = arg("--arm");
-if (!["today", "idle"].includes(ARM)) throw new Error("--arm today|idle");
+const EXACT = arg("--exact") && path.resolve(arg("--exact"));
+if (!(EXACT ? ["today", "on-ask"] : ["today", "idle"]).includes(ARM)) throw new Error("--arm today|idle, or with --exact today|on-ask");
 const LABEL = arg("--label", path.basename(SBND));
 /** ms: the setting's, the idle after the fill (past it), and the silence that ends the fill. */
 const IDLE_DECODER_MS = 5000;
@@ -60,7 +63,9 @@ async function host() {
     return [`${T}/${name}-meta.json`, `${T}/${name}-transport.json`];
   };
   const [meta, transport] = await serve(SBND, "view");
-  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", meta, "--transport", transport],
+  const exact = EXACT ? await serve(EXACT, "exact") : null;
+  const pair = exact ? ["--exact-metadata", exact[0], "--exact-transport", exact[1]] : [];
+  const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", meta, "--transport", transport, ...pair],
     { stdio: ["ignore", "pipe", "inherit"], cwd: ROOT });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
@@ -112,6 +117,7 @@ async function devtools() {
 
 const AUTO = { autoAttach: true, waitForDebuggerOnStart: false, flatten: true, filter: [{ type: "browser", exclude: true }, { type: "tab", exclude: true }, {}] };
 const OPTS = ARM === "idle" ? { idleDecoderMs: IDLE_DECODER_MS } : {};
+const EXACT_OPTS = ARM === "on-ask" ? { decodersAtStart: false } : {};
 
 const url = await host();
 const total = JSON.parse(readFileSync(`${T}/view-meta.json`, "utf8")).frameCount;
@@ -136,7 +142,7 @@ cdp.on(async (m) => {
 await cdp.send("Target.setAutoAttach", AUTO);
 made.resolve(await cdp.send("Target.createTarget", { url: "about:blank" }));
 while (!page) await sleep(20);
-await cdp.send("Page.navigate", { url: `${url}?opts=${encodeURIComponent(JSON.stringify(OPTS))}` }, page);
+await cdp.send("Page.navigate", { url: `${url}?opts=${encodeURIComponent(JSON.stringify(OPTS))}&exactOpts=${encodeURIComponent(JSON.stringify(EXACT_OPTS))}` }, page);
 
 const value = async (expression, sessionId = page) => (await cdp.send("Runtime.evaluate", { expression, returnByValue: true }, sessionId)).result.value;
 const until = async (expression, ms) => {
@@ -167,6 +173,7 @@ const press = async (key) => {
   for (const type of ["keyDown", "keyUp"]) await cdp.send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: CODES[key] }, page);
 };
 
+if (EXACT) await exactAsk();
 const first = await until("globalThis.__idle?.shown.length > 0", 60_000);
 const filled = await settled(90_000);
 await sleep(IDLE_MS);
@@ -183,3 +190,24 @@ const row = { label: LABEL, arm: ARM, opts: OPTS, series: path.basename(SBND), a
 if (OUT) appendFileSync(OUT, JSON.stringify(row) + "\n");
 console.log(JSON.stringify(row));
 process.exit(0);
+
+/** The view's fill, the idle, the exact downloader's decoders, the lossless ask of the slice shown and its wait to the exact frame. */
+async function exactAsk() {
+  const first = await until("globalThis.__idle?.shown.length > 0", 60_000);
+  const filled = await until(`globalThis.__idle.progress?.have === ${total}`, 90_000);
+  await sleep(IDLE_MS);
+  const beforeAsk = await decoders();
+  const askable = await until("!document.getElementById('lossless').hidden", 30_000);
+  const slice = await value("globalThis.__idle.shown.at(-1)[0]");
+  await value("document.getElementById('lossless').click()");
+  const lossless = `globalThis.__idle.shown.find(([i, t, q]) => i === ${slice} && q === "lossless" && t >= globalThis.__idle.clicks.at(-1)[1])`;
+  const exact = askable && (await until(lossless, 30_000));
+  const askMs = exact ? await value(`${lossless}[1] - globalThis.__idle.clicks.at(-1)[1]`) : null;
+  const afterAsk = await decoders();
+  const errors = await value("document.querySelector('#error, .error')?.textContent ?? null").catch(() => null);
+  const row = { label: LABEL, arm: ARM, exactOpts: EXACT_OPTS, series: path.basename(SBND), exact: path.basename(EXACT), at: new Date().toISOString(),
+    firstPicture: first, filled, idleMs: IDLE_MS, beforeAsk, askable, slice, total, askMs, afterAsk, errors };
+  if (OUT) appendFileSync(OUT, JSON.stringify(row) + "\n");
+  console.log(JSON.stringify(row));
+  process.exit(0);
+}
