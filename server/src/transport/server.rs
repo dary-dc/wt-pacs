@@ -1011,13 +1011,16 @@ mod tests {
 
     /// A raw QUIC dial of the fixture's server, offering `wt-pacs/1` alone.
     async fn dial_raw(fx: &Fixture) -> Result<quinn::Connection, quinn::ConnectionError> {
+        dial_raw_from(&quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client"), fx, fx.port).await
+    }
+
+    async fn dial_raw_from(client: &quinn::Endpoint, fx: &Fixture, port: u16) -> Result<quinn::Connection, quinn::ConnectionError> {
         use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
         let pin = ServerHashVerification::new([wtransport::tls::Sha256Digest::new(fx.cert_hash)]);
         let mut tls = build_default_tls_config(Arc::new(rustls::RootCertStore::empty()), Some(Arc::new(pin)));
         tls.alpn_protocols = vec![NATIVE_ALPN.to_vec()];
         let quic = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls).expect("tls")));
-        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
-        let server_addr = SocketAddr::from(([127, 0, 0, 1], fx.port));
+        let server_addr = SocketAddr::from(([127, 0, 0, 1], port));
         client.connect_with(quic, server_addr, "localhost").expect("dial").await
     }
 
@@ -1780,6 +1783,50 @@ mod tests {
             matches!(records.last(), Some(Record::Session(_))),
             "the session row is missing"
         );
+    }
+
+    /// **The server's path rows follow the client's address**: a client whose port changes mid-session leaves rows at
+    /// its first address, then rows at its new one, in one session.
+    #[cfg(feature = "telemetry")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn path_rows_carry_the_address_the_client_moved_to() {
+        use crate::record::path::{sample_until_closed, PathSampler};
+        let fx = Fixture::new(1);
+        let config = ServeConfig { raw_quic: true, ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            (endpoint, server)
+        });
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, port).await.expect("raw QUIC");
+        let (_endpoint, server) = accepted.await.expect("accept task");
+        let rows_path = fx.series.with_extension("path.jsonl");
+        let path = rows_path.to_string_lossy().into_owned();
+        let quic = server.clone();
+        let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), Duration::from_millis(50), &path).await });
+        tokio::time::sleep(Duration::from_millis(200)).await;
+
+        let first = server.remote_address();
+        client.rebind(std::net::UdpSocket::bind("127.0.0.1:0").expect("new port")).expect("rebind");
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while server.remote_address() == first {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the server never saw the new port");
+        let moved = server.remote_address();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        connection.close(0u32.into(), b"done");
+        tokio::time::timeout(Duration::from_secs(10), sampler).await.expect("the sampler never ended").expect("sampler");
+
+        let text = std::fs::read_to_string(&rows_path).expect("no rows written");
+        let remotes: Vec<String> = text.lines().map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON")["remote"].as_str().expect("remote").to_owned()).collect();
+        assert_eq!(remotes.first(), Some(&first.to_string()), "the first row is not at the first address: {remotes:?}");
+        assert_eq!(remotes.last(), Some(&moved.to_string()), "the last row is not at the new address: {remotes:?}");
     }
 
     /// The path sampler, on a session shorter than its interval: one row still, taken at the close, holding the

@@ -35,6 +35,8 @@ pub struct PathSample {
     /// not a handover signal and the classifier must not exclude on it.
     pub black_holes_detected: u64,
     pub current_mtu: u16,
+    /// The client's address as the server sees it now: a change within one session is a migration.
+    pub remote: String,
     /// Rows this process failed to write since the last one it did, across all connections.
     /// Rides in the data, not a log: non-zero means this series has holes.
     pub dropped_since_last: u64,
@@ -73,7 +75,7 @@ impl PathSampler {
         Duration::from_millis(ms)
     }
 
-    pub fn sample(&mut self, stats: &wtransport::quinn::ConnectionStats, closed: bool) -> PathSample {
+    pub fn sample(&mut self, stats: &wtransport::quinn::ConnectionStats, remote: std::net::SocketAddr, closed: bool) -> PathSample {
         let path = &stats.path;
         // Kept, not derived later: the true minimum may fall between two samples.
         if path.rtt < self.min_rtt {
@@ -94,6 +96,7 @@ impl PathSampler {
             sent_bytes: stats.udp_tx.bytes,
             black_holes_detected: path.black_holes_detected,
             current_mtu: path.current_mtu,
+            remote: remote.to_string(),
             dropped_since_last: DROPPED.swap(0, Ordering::Relaxed),
         }
     }
@@ -127,7 +130,7 @@ pub async fn sample_until_closed(
             _ = tokio::time::sleep(interval) => connection.close_reason().is_some(),
             _ = connection.closed() => true,
         };
-        append_row(path, &sampler.sample(&connection.stats(), closed));
+        append_row(path, &sampler.sample(&connection.stats(), connection.remote_address(), closed));
         if closed {
             return;
         }
@@ -219,5 +222,23 @@ mod append_row_tests {
             );
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    /// A row carries the address it was given and a wall clock, so a move is one session at two addresses.
+    #[test]
+    fn a_sample_carries_the_clients_address_and_the_wall_clock() {
+        let mut sampler = PathSampler::new(7);
+        let before = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as u64;
+        let stats = wtransport::quinn::ConnectionStats::default();
+        let first = sampler.sample(&stats, "10.0.0.2:5000".parse().unwrap(), false);
+        let second = sampler.sample(&stats, "100.64.1.9:6000".parse().unwrap(), false);
+        assert_eq!((first.remote.as_str(), second.remote.as_str()), ("10.0.0.2:5000", "100.64.1.9:6000"));
+        assert!(first.unix_ms >= before && first.unix_ms < before + 60_000);
     }
 }
