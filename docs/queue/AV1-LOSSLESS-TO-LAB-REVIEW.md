@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 22:34 UTC
-heartbeat: 2026-12-22 22:36 UTC
+heartbeat: 2026-12-22 22:43 UTC
 by: ZbnCywuw
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or the fix rows appended. Not merged (Rows
 
 ## Resume
 
+2026-12-22 22:43 UTC: 23:35 same bytes: 21/21 lossy ingests identical, 718/718 JS and 718/718 native decodes identical (rows c79fa32e6); mutants 5/5 redone killed, mine: native offset survives (m1); gate --quick running in /tmp/rv/tip; next: findings, fix row
 2026-12-22 22:36 UTC: 22:50 plan pushed; worktrees /tmp/rv/{base=d8dffb3f0,tip=bb2922223}; ingest tools building into /tmp/rv/ibuild; next: same-bytes script over lossy fixtures, base vs tip, JS and native
 2026-12-22 22:34 UTC: claimed. Next: the brief.
 
