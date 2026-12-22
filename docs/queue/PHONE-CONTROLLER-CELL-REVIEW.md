@@ -4,6 +4,18 @@ heartbeat: 2026-12-22 18:07 UTC
 by: eZg8q8fv
 outputs: (none yet)
 
+## Plan
+
+Blind review of PHONE-CONTROLLER-CELL (by eZg8q8fv; the work by 9Lv2dwPT) by §Reviews of `queue-measure-2026-12-22.md`.
+Decided: no merge (row says not merged); ends "ready to merge: branch, commit" or fix rows plus their reviews.
+Measurement half (Sitting C on `docs/queue/PHONE-SHORT-SITTING/page.md`): no counted run yet, so check the page is a complete
+pre-registration (decision, outcomes, predictions with refutations, rule, fixtures) and pushed before any run; the theory's
+sources quoted verbatim; arms at their best (each controller's server as the product runs it); the rule decidable from the rows the tools write;
+the data budget recomputed.
+Code half (PR 653, `claude/phone-controller-cell`): the tests rerun (viewer_cells, controllers, phone_test), the mutants redone,
+diff against `claude/release-v0` limited to the brief (cell C, controllers.py, m1-m3), the simpler form looked for, comment budget.
+Checked by: commands' output quoted in `docs/queue/PHONE-CONTROLLER-CELL-REVIEW/findings.md`.
+
 ## Resume
 
 2026-12-22 18:07 UTC: claimed. Next: the brief.
