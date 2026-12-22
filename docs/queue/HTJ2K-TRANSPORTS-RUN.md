@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 02:08 UTC
-heartbeat: 2026-12-22 02:08 UTC
+heartbeat: 2026-12-22 02:12 UTC
 by: BjVnCZyY
-outputs: (none yet)
+outputs: claude/htj2k-transports 1758071e0+ (probe workflow), PR 603
 
 ## Plan
 
@@ -19,6 +19,7 @@ Checked by: the mutants firing; check 2's tallies; the page's commit cited in ev
 
 ## Resume
 
+2026-12-22 02:12 UTC: probe on ubuntu-24.04 runners (1758071e0, then the modprobe fix): user netns, /dev/net/tun, bbr (after modprobe tcp_bbr) and tcp_notsent_lowat 16384 writable in the netns; nginx 1.24 stock there, product ships 1.29. Next: the build owed by §8 (server lab-get H3 with Range + TUN drop log; fixture + nginx; driver), then the pilot workflow.
 2026-12-22 02:08 UTC: claimed. Next: the brief.
 
 ## Result
