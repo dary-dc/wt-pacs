@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:25 UTC
-heartbeat: 2026-12-22 16:38 UTC
+heartbeat: 2026-12-22 16:43 UTC
 by: gerqzdDw
 outputs: claude/lab-out-of-product aa2578212, no PR yet
 
@@ -15,6 +15,7 @@ Checked by: lines removed per area, the tests that covered each and where they n
 
 ## Resume
 
+2026-12-22 16:43 UTC: 2026-12-22 18:50 UTC: pushed through 5a-docs commit (docs, absence check). Range pass, throttle, GL deferral left with reasons (Result). Running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/LAB-OUT-OF-PRODUCT/gate.log; next: draft PR into claude/release-v0, line doc release.md PR row, ledger done.
 2026-12-22 16:38 UTC: 2026-12-22 18:00 UTC: pushed claude/lab-out-of-product 19dcd7db5 (server arms under lab-levers), 30f625017 (clock sources to lab/), aa2578212 (settle to lab/paint-settle, painter.js out of the image). Next: the JS range pass, then docs and line doc, gate --brief, draft PR into claude/release-v0.
 2026-12-22 16:29 UTC: 2026-12-22 17:00 UTC: plan pushed; server's lab arms gated under lab-levers in the work tree (planner, link, pipeline, read_path, server, lab_levers), building. Next: cargo test both builds, commit, push claude/lab-out-of-product; then the client's lab code (clock sources, settle, painter.js, range pass).
 2026-12-22 16:25 UTC: claimed. Next: the brief.
