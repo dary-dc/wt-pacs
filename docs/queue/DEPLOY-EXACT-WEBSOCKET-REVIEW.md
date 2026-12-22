@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:30 UTC
-heartbeat: 2026-12-22 23:30 UTC
+heartbeat: 2026-12-22 23:31 UTC
 by: 5kL4Upgi
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-22 23:31 UTC: 2026-12-22 23:31 UTC: claim rerun (fails at 4eff70d82 on exact, passes at 8eeea3e50, docker compose v5.8.1); mutants m2,m3,tcp-dropped,server-flag caught; container-port mutant (4434:4434/tcp) passes. Next: merged-tree gate --quick --brief, then findings and result.
 2026-12-22 23:30 UTC: claimed. Next: the brief.
 
 ## Result
