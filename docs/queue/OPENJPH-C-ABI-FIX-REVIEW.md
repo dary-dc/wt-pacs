@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 22:39 UTC
-heartbeat: 2026-12-22 22:39 UTC
+heartbeat: 2026-12-22 22:40 UTC
 by: yL6Rhev5
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-22 22:40 UTC: 2026-12-22 22:50 UTC: diff 4ea11248f..22618409e read (7 files, inside the brief); B1 recomputed: chance.py reproduces raw/chance.txt, exact null-1 P(>=2 slow)=0.028; page says 0.27 slow under null 1 where its chance.txt says 0.28 (minor). Next: emsdk 3.1.74 install in scratchpad, rebuild A/D from OPENJPH-C-ABI-REVIEW/mutants.diff, run openjph.test.mjs with exit codes
 2026-12-22 22:39 UTC: claimed. Next: the brief.
 
 ## Result
