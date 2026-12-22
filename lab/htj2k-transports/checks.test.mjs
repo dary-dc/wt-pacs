@@ -27,6 +27,13 @@ test("F, F0 and G from the frames' last bytes, in order of completion", () => {
   assert.equal(m.gaps[5], 0);
 });
 
+/** F ends at frame 15's last byte (§6), even when an earlier frame lands after it. */
+test("F is frame 15's last byte, not the fill's last", () => {
+  const lastByte = stamps((i) => 100 * (i + 1));
+  lastByte[14] = 1700;
+  assert.equal(metrics({ kind: "plain", dial: 0, end: 1800, lastByte }).F, 1600);
+});
+
 /** A timed-out visit's unreached metrics take the time at the timeout; G counts the wait since the last in-order frame. */
 test("a TIMEOUT takes the time at the timeout for what it did not reach", () => {
   const lastByte = { 0: 100, 1: 200, 2: 300 };

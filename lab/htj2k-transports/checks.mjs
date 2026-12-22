@@ -41,7 +41,7 @@ export function metrics({ kind, dial, askAt, end, timedOut, lastByte }) {
     out.JF = since(dial, fillEnd);
     return out;
   }
-  out.F = since(dial, fillEnd);
+  out.F = since(dial, t(FILL.at(-1)));
   let done = dial;
   const gaps = [];
   for (const i of FILL) {

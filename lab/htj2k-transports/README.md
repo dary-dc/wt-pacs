@@ -43,8 +43,7 @@ and `F G gaps` (plain) or `J JF` (jump); `exact` by frame index; `protocols` (ea
 `tcpCongestion` (`ss -tin` in the server's namespace, TCP arms) and `upgrade` (WS); `relay` `{args, client->server,
 server->client, guardP99, log}`, each way's tally and drop-log `lines runs meanRun maxRun`; `void` reasons, `crash`.
 
-**Where the build departs from §8's text.** F ends at the last of frames 0–15's last bytes (frame 15's, when they land
-in order). A `TIMEOUT` jump visit whose ask never went takes J as the whole limit. Check 4 is read as: frame 40's last
+**Where the build departs from §8's text.** A `TIMEOUT` jump visit whose ask never went takes J as the whole limit. Check 4 is read as: frame 40's last
 byte before every fill frame owed at the ask but the one then in flight (an HTTP/2 or HTTP/3 `GET` of the rest may
 share the link with frame 40 while that frame finishes). A frame not delivered in a visit that is neither `VOID` nor
 `TIMEOUT` stops the run, as a failed check 5 does. Check 2's per-visit part (lines = the tally's `lost`, each way)
