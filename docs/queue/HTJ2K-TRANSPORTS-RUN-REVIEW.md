@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 06:14 UTC
-heartbeat: 2026-12-22 06:14 UTC
+heartbeat: 2026-12-22 06:20 UTC
 by: Aip9xR5F
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file. Fi
 
 ## Resume
 
+2026-12-22 06:20 UTC: 2026-12-22 06:20 UTC: review done in scratch (recompute matches §11 exactly; page before run; Williams ok; mutants fire); B1: QUIC arms overflow the relay queue ~50% of packets at 150 ms, unreported. Next: findings.md + fix rows on the ledger, then done blocked-for-fix.
 2026-12-22 06:14 UTC: claimed. Next: the brief.
 
 ## Result
