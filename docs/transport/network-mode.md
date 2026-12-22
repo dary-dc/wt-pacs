@@ -4,7 +4,8 @@
 forwarded mode: the phone run of 2026-11-11 ran every timed load with `--network host`, and its prod-like check, four
 loads through rootless podman's publish, was not run (`claude/phone-rows:docs/phone-rows/README.md` §Where the run
 departed). §7 adds one measurement, 2026-12-08: rootful publish against host networking, a client off the host;
-rootless publish is still unmeasured. Every claim is labelled **sourced** (a quote or a line of source, §Sources), **derived** (reasoned from
+rootless publish was measured 2026-12-22 by §6's check on a CI runner, in
+[`evidence/rootless-publish.md`](evidence/rootless-publish.md): tap drops read as loss at 0.8–2.9 Gbit/s, none at 218 Mbit/s. Every claim is labelled **sourced** (a quote or a line of source, §Sources), **derived** (reasoned from
 sourced facts, not observed) or **measured** (the run's rows, host mode only).
 
 ## The question
