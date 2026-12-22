@@ -169,18 +169,20 @@ Closes 2026-12-29 23:59 UTC.
 | MINOR-DEFECTS-FIX-REVIEW | 12-22 15:20 | MINOR-DEFECTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
 | STAND-IN-AUDIT-FIX | 12-22 14:45 | STAND-IN-AUDIT-REVIEW done | `docs/queue/STAND-IN-AUDIT/page.md` corrected in place | 12-25 12:00 |
 | STAND-IN-AUDIT-FIX-REVIEW | 12-22 14:45 | STAND-IN-AUDIT-FIX done | blind, §Reviews | 12-26 12:00 |
-| STALL-FROM-OLDEST-ASK (from here: appended by FINDINGS-WITHOUT-ACTION, 12-22 16:15) | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/stall-from-oldest-ask` from `claude/release-v0`; tests that fail first; draft PR | 12-26 12:00 |
+| STALL-FROM-OLDEST-ASK (from here: appended by FINDINGS-WITHOUT-ACTION, 12-22 16:15) | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/stall-from-oldest-ask` from `claude/release-v0`; tests that fail first; draft PR | 12-26 12:00 |
 | STALL-FROM-OLDEST-ASK-REVIEW | 12-22 16:00 | STALL-FROM-OLDEST-ASK done | blind, §Reviews; not merged | 12-27 12:00 |
-| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | EXACT-PAUSES-FILL-REVIEW | 12-22 16:00 | EXACT-PAUSES-FILL done | blind, §Reviews; not merged | 12-27 12:00 |
-| REPLACED-DECODER-GROUP | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/replaced-decoder-group` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
+| REPLACED-DECODER-GROUP | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/replaced-decoder-group` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | REPLACED-DECODER-GROUP-REVIEW | 12-22 16:00 | REPLACED-DECODER-GROUP done | blind, §Reviews; not merged | 12-27 12:00 |
 | DAV1D-ON-NEED | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/dav1d-on-need` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DAV1D-ON-NEED-REVIEW | 12-22 16:00 | DAV1D-ON-NEED done | blind, §Reviews; not merged | 12-27 12:00 |
-| DECODER-REPIN | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/decoder-repin` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| DECODER-REPIN | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/decoder-repin` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DECODER-REPIN-REVIEW | 12-22 16:00 | DECODER-REPIN done | blind, §Reviews; not merged | 12-27 12:00 |
 | LIST-CONNECT-WORKER | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/list-connect-worker` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
+| FINDINGS-WITHOUT-ACTION-FIX (appended by FINDINGS-WITHOUT-ACTION-REVIEW, 12-22 16:10: B1, B2; M1, M2; m1 to m4) | 12-22 16:10 | — | the four briefs and `docs/queue/FINDINGS-WITHOUT-ACTION/page.md` corrected in place; three doc lines on `claude/findings-docs-fix` from `claude/release-v0`, draft PR | 12-23 20:00 |
+| FINDINGS-WITHOUT-ACTION-FIX-REVIEW | 12-22 16:10 | FINDINGS-WITHOUT-ACTION-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
 
 ## The phone: one sitting
 
@@ -962,6 +964,23 @@ A/A arm on one GitHub runner (§CI machines): decode time a frame on the project
 ### LIST-CONNECT-WORKER
 
 *Plan.* Page row 6. A failed connect on a page opened from the series list ends that view's downloaders, as a failed dial already does (IDLE-WORKER-FIX). Test first: a connect that rejects leaves no downloader worker.
+
+### FINDINGS-WITHOUT-ACTION-FIX
+
+*Plan.* Each finding of `docs/queue/FINDINGS-WITHOUT-ACTION-REVIEW/findings.md`, in place, first wording kept where it was a claim
+(the model `docs/adr/disk-access.md` §2). B1: EXACT-PAUSES-FILL's brief runs `docs/design/exact-behind-fill.md` §5 as written
+(`claude/exact-behind-fill`): the release, P, B, P with B, P with R (R's client route: each fill stream's reader cancelled at the
+pause), P′ in the read-ahead cells; §5's rule; the host cell left out as this file's limit, said. B2: DECODER-REPIN's brief runs
+P-EMSDK's rule as written (`docs/decode/README.md:3046-3048`), the A/A arm only to name the cells the runner resolves; the page
+names the owner's call on the EMSDKNET cells. M1: STALL-FROM-OLDEST-ASK's brief cites `ARCHITECTURE.md:1753-1760` and adds the
+`radio` and `slow` cells, rule: false re-dials and completions not worse. M2: REPLACED-DECODER-GROUP covers a group flushed
+mid-way (`av1-webcodecs.js` `STALL_MS`), one test each. m1 to m3 on the page; m4: read the integrity check's six findings at
+today's code and keep, row or exclude each with its reason. The three stale doc lines (m2) on `claude/findings-docs-fix`. Checked:
+`scripts/check_links.py` on the branch; each brief re-read against its source.
+
+### FINDINGS-WITHOUT-ACTION-FIX-REVIEW
+
+By §Reviews: each finding closed as the findings file states it, the four briefs against their sources, nothing else changed.
 
 ### Reviews
 
