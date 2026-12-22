@@ -1,0 +1,26 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=9df0ffafbacb51086be0d843a7bdaa3cbacfabe08a3a4ed561feb7a20f7581dd
+series=lab/safari-session/run/series.sbnd
+frames=40
+2026-12-22T02:40:59.239175Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+2026-12-22T02:40:59.239264Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=lab/safari-session/run/series.sbnd
+2026-12-22T02:41:00.498303Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: WebSocket protocol error: No "Connection: upgrade" header: No "Connection: upgrade" header
+2026-12-22T02:41:39.023456Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=8 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:41:39.024327Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3856 cwnd=1283931 sent=656 lost=0 congestion_events=0 datagrams_tx=660 sendmsg=660
+2026-12-22T02:41:39.024360Z  INFO series_server::transport::server: session closed by peer err=open uni: connection locally closed
+2026-12-22T02:41:42.712733Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:42:00.838820Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=8 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:42:00.839213Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=6321 cwnd=1180233 sent=655 lost=0 congestion_events=0 datagrams_tx=656 sendmsg=656
+2026-12-22T02:42:00.839326Z  INFO series_server::transport::server: session closed by peer err=open uni: connection locally closed
+2026-12-22T02:42:03.031042Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:42:20.927972Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=8 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:42:20.928119Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=6967 cwnd=259427 sent=657 lost=0 congestion_events=0 datagrams_tx=658 sendmsg=658
+2026-12-22T02:42:20.928143Z  INFO series_server::transport::server: session closed by peer err=open uni: connection locally closed
+2026-12-22T02:42:23.609620Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:42:24.639386Z  INFO series_server: shutdown signal received
