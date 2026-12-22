@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-22 (the boundary survey; the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -22,6 +22,11 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
   commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
+* **Where the page's boundary with a native part sits** (2026-12-22, survey, nothing run): six options by boundary;
+  the wire (a), one Rust source (d) and, on Android only, shared memory (b) worth a trial, each named on an emulator;
+  a shipped engine and a helper app ruled out on iOS by sourced constraints
+  ([`../native/evidence/native-parts.md`](../native/evidence/native-parts.md), `claude/native-parts-survey`, draft PR 630);
+  corrected 12-22 after its blind review (iOS's binary route by the app's scheme restored), its fix review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
   owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page

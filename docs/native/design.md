@@ -82,6 +82,9 @@ none run; the switch client is built (PR 585).
 into a `fetch` body, a message channel (each a new file in the client). *Derived from source*: the loopback socket opens
 in the Android WebView (no mixed content, Local Network Access off) and from an app-scheme page in WKWebView (*AS* §9.2).
 *Decides it*: the probe's W1–W3, S1, M1 (Android) and i3–i5 (iOS, no device).
+Where the boundary sits, six ways (the wire, the page's own calls, a shipped engine, one Rust source, a helper app,
+all native; *survey*, nothing run): the wire keeps the page unchanged and lets a native cache move behind it later;
+decoders move only at the downloader's messages ([`evidence/native-parts.md`](evidence/native-parts.md)).
 
 **5. The server for a moving client.** On the default dual-stack bind quinn resets the window and RTT on every move, a
 port-only one included (*MM* §3, *NM* §2, derived). Options: bind an IPv4 address, or map the peer to its canonical form
