@@ -1,0 +1,171 @@
+# The web stage on nginx's alpine-slim base: the gate's deploy job and the image job (no push) on this branch, and the
+# web container's start to the first 200 on `/`, parent base against this one, interleaved; behaviour and order only.
+name: web-base-check
+
+on:
+  push:
+    branches: [claude/web-image-slim]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-base-check-${{ github.sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  PARENT_BASE: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
+  FIX_BASE: nginx:1.29-alpine-slim@sha256:c9366b8c560169b101ca0e5422ed063b20779e6454c2326b9c9704225c9b0c08
+
+jobs:
+  image:
+    strategy:
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, arch: amd64 }
+          - { runner: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    env:
+      COMPOSE_BAKE: "false"
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - run: bash client/decode/wasm/fetch_xxh3.sh
+      - run: docker compose -f deploy/compose.yml build
+      - run: |
+          found=$(docker run --rm --entrypoint find wt-pacs-web /srv/wt-pacs \( -path '*/lab/*' -o -name 'check*.js' \) -print)
+          [ -z "$found" ] || { echo "the prod web image carries lab or check modules:"; echo "$found"; exit 1; }
+      - name: The parent's web image, its base the only difference
+        run: |
+          grep -qF "FROM \${REGISTRY}/$FIX_BASE AS web" deploy/Containerfile
+          sed "s#/$FIX_BASE AS web#/$PARENT_BASE AS web#" deploy/Containerfile > deploy/Containerfile.parent
+          cp deploy/Containerfile.dockerignore deploy/Containerfile.parent.dockerignore
+          docker build -q -f deploy/Containerfile.parent --target web -t wt-pacs-web-parent .
+          for i in wt-pacs-web-parent wt-pacs-web; do
+            echo "$i $(docker image inspect -f '{{.Size}}' "$i") B unpacked; nginx: $(docker run --rm --entrypoint nginx "$i" -v 2>&1)"
+          done
+          diff <(docker run --rm --entrypoint nginx wt-pacs-web-parent -V 2>&1) <(docker run --rm --entrypoint nginx wt-pacs-web -V 2>&1)
+      - name: Start to the first 200 on /, 10 each, interleaved in a seeded order
+        run: |
+          out="$RUNNER_TEMP/start-$ARCH.csv"
+          echo "arch,run,arm,ms,status" > "$out"
+          order=$(python3 -c 'import random; a=["parent","fix"]*10; random.Random(20261222).shuffle(a); print(*a)')
+          n=0
+          for arm in $order; do
+            n=$((n+1)); image=wt-pacs-web; [ "$arm" = parent ] && image=wt-pacs-web-parent
+            t0=$(date +%s%N)
+            docker run -d --rm --name start-check -p 127.0.0.1:18765:8765 "$image" >/dev/null
+            code=000
+            for _ in $(seq 1000); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18765/ || true)
+              [ "$code" = 200 ] && break
+              sleep 0.01
+            done
+            t1=$(date +%s%N)
+            echo "$ARCH,$n,$arm,$(( (t1 - t0) / 1000000 )),$code" >> "$out"
+            docker rm -f start-check >/dev/null
+          done
+          cat "$out"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: start-${{ matrix.arch }}
+          path: ${{ runner.temp }}/start-${{ matrix.arch }}.csv
+
+  # gate.yml's deploy job, its steps unchanged.
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      COMPOSE_BAKE: "false"
+      RUNTIME: docker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - run: bash client/decode/wasm/fetch_xxh3.sh
+      - run: docker compose -f deploy/compose.yml build
+      - run: bash deploy/check_equivalence.sh
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: cargo-deploy-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+      # A series the page decodes, as client/viewer/run_check.sh makes it: the smoke series' frames are placeholders.
+      - name: The viewer's page check through the deployment
+        run: |
+          cargo build -q --release -p pack-series
+          S="$RUNNER_TEMP/studies"
+          mkdir -p "$S/frames"
+          for i in 000 001 002; do cp client/contract/frames/grey-16.j2c "$S/frames/$i.htj2k"; done
+          d="$(cat client/contract/frames/grey-16.xxh3)"
+          cat >"$S/grey.metadata.json" <<JSON
+          {"frameCount": 3, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT",
+           "window": {"center": [30000], "width": [60000], "function": "LINEAR"},
+           "digests": {"algorithm": "xxh3-64", "frames": ["$d", "$d", "$d"]}}
+          JSON
+          "$CARGO_TARGET_DIR/release/pack-series" --metadata "$S/grey.metadata.json" --frames "$S/frames" --output "$S/grey.sbnd" >/dev/null
+          STUDIES="$S" SERIES=grey VISIT_REPORTS=0 docker compose -f deploy/compose.yml up -d --wait
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k
+          STUDIES="$S" SERIES=grey CLIENT=wasm VISIT_REPORTS=0 docker compose -f deploy/compose.yml up -d --wait
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k --client wasm
+      - name: With a certificate, HSTS on 443 and plain HTTP closed outside the container
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$T/key.pem" -out "$T/cert.pem"
+          chmod 0644 "$T/key.pem"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey VISIT_REPORTS=0 TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
+          curl -sSk -D- -o /dev/null https://127.0.0.1/ | grep -i '^strict-transport-security: max-age=31536000'
+          if curl -sS -m 5 -o /dev/null http://127.0.0.1:8765/; then echo "::error::8765 answers beside 443"; exit 1; fi
+      # deploy/README.md §The WebSocket on 443: through nginx, the page's own origin, and nothing on the host's TCP 4433.
+      - name: The WebSocket through nginx on 443, TCP 4433 closed
+        run: |
+          T="$RUNNER_TEMP/tls"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 VISIT_REPORTS=0 TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
+          curl -sSk https://127.0.0.1/wt/grey/dev-transport.json | grep -F '"ws_url": "wss://127.0.0.1/id/67726579"'
+          if timeout 5 bash -c '</dev/tcp/127.0.0.1/4433'; then echo "::error::TCP 4433 accepts beside 443"; exit 1; fi
+          spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
+          CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" \
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey&client=ws" --decoder htj2k --client ws
+      # deploy/README.md §Visit reports: kept unless VISIT_REPORTS=0, and kept across the web container made anew.
+      - name: Telemetry offered and kept by default, neither at VISIT_REPORTS=0; an automated visit never, a team's marked
+        run: |
+          up() { STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d --wait "$@"; }
+          lines='docker compose -f deploy/compose.yml exec -T web cat /reports/visits.log'
+          check() { NODE_PATH="$(npm root -g)" node client/viewer/telemetry-check.mjs --url http://127.0.0.1:8765/ --series grey --lines "$lines" "$@"; }
+          up
+          check --kept 1
+          kept=$(eval "$lines" | wc -l)
+          up --force-recreate web
+          [ "$(eval "$lines" | wc -l)" = "$kept" ] && [ "$kept" -ge 2 ] || { echo "::error::$kept lines before the web container was made anew, not kept after"; exit 1; }
+          # Made anew, its rate limits start fresh for the next four sends.
+          check --kept 1 --who
+          kept=$(eval "$lines" | wc -l)
+          VISIT_REPORTS=0 up
+          check --kept 0
+          [ "$(eval "$lines" | wc -l)" = "$kept" ] || { echo "::error::a line kept at VISIT_REPORTS=0"; exit 1; }
+      - if: always()
+        run: docker compose -f deploy/compose.yml logs --no-color && docker compose -f deploy/compose.yml down -v
