@@ -151,8 +151,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-TRANSPORT-FIX | 12-22 16:15 | — | on `claude/waste-transport` (PR 631): the page, `design.md` and the line doc corrected in place | 12-24 20:00 |
 | WASTE-TRANSPORT-FIX-REVIEW | 12-22 16:15 | WASTE-TRANSPORT-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
-| WASTE-TRANSPORT-UNITS | 12-22 16:50 | — | on `claude/waste-transport` (PR 631): the memory's unit, the loopback ratio, the plain words, one rounding, corrected in place | 12-25 12:00 |
-| WASTE-TRANSPORT-UNITS-REVIEW | 12-22 16:50 | WASTE-TRANSPORT-UNITS done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-TRANSPORT-UNITS | 12-22 16:30 | — | on `claude/waste-transport` (PR 631): the memory's unit, the loopback ratio, the plain words, one rounding, corrected in place | 12-25 12:00 |
+| WASTE-TRANSPORT-UNITS-REVIEW | 12-22 16:30 | WASTE-TRANSPORT-UNITS done | blind, §Reviews; not merged | 12-26 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX | 12-22 16:30 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
