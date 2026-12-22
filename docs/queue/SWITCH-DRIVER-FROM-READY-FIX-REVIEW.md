@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:37 UTC
-heartbeat: 2026-12-22 02:37 UTC
+heartbeat: 2026-12-22 02:40 UTC
 by: 8dSGme84
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-22 02:40 UTC: diff e1d28c350..5b917b0dc read; 38 tests pass; 13 mutants redone: the seed/offsets and negative refusals' test is vacuous at the tip (m2 masks it; killed at 1afbe5d2b). Next: refusals by hand with --simulate, headless dry run --offsets, findings
 2026-12-22 02:37 UTC: claimed. Next: the brief.
 
 ## Result
