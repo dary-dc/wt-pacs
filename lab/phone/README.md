@@ -170,7 +170,7 @@ network-change §7's schedule, in a thread beside them, and turns it on at the o
 alone and with `--wifi`, since each open starts on Wi-Fi; the start row reads `mobile_data_always_on` as the phone has it.
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1 --wifi
+python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1-q8-g8 --wifi
 ```
 
 Each row adds `switches` (each command's seconds after the steps' start, when it returned) and the step's `startMs`
