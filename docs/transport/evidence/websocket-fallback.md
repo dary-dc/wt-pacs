@@ -17,7 +17,7 @@ Three findings meet:
 * **A network that swallows UDP** leaves a QUIC dial pending for Chromium's handshake timeout, **4 004 ms**
   (**measured**, headless Chromium, `lab/scripts/udp_reject_time.mjs`, [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
   §The TCP fallback). By report 3–5 % of networks impair UDP (**source**, 2016; [`../design.md`](../design.md) T6).
-* **The race of both transports** (`client/transport/ts/race-session.ts`) is built and reached by no page: 40 product
+* **The race of both transports** (`client/transport/ts/race-session.ts`, removed by PR 650) is built and reached by no page: 40 product
   lines and 136 of contract checks (`claude/work-ledger:docs/queue/COMPLEXITY-SUMMARY/page.md` item 8).
 
 The server side is not in question: the deployed server runs with `--websocket` (`deploy/compose.yml`), and the

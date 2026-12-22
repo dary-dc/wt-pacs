@@ -138,6 +138,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   and bytes sent: sitting C on that page (pre-registered, 3.5 GB), cell C and `lab/phone/controllers.py` on
   `claude/phone-controller-cell` (#653); after its review the rule bounds F and J at a median 1 + δ (re-pushed at
   `3d48a6e8f`) and the tools carry its fixes; their review next. Owed: the lab host's ports 4435–4436 open; not run.
+* The exact frames under loss (#603): run and reviewed, outcome C on every form, [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md);
+  its documents and lab files are in the release, its server `lab-get` path stays on `claude/htj2k-transports` `3f1c108eb`.
 
 ## Waits for the owner
 
