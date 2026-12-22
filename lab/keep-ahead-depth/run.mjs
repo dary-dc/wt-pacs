@@ -2,7 +2,7 @@
 // docs/client/evidence/keep-ahead-depth.md §3.
 //
 //   BASE=tree STOP=tree DIR=demo-series ID=dbts_b1-q8-g8 ARMS=N,N2,W,NS,WS,K2S CELLS=SCROLL,SIL17,SIL30,JUMP,RETURN \
-//     RUNS=8 OUT=rows.jsonl NODE_PATH=$(npm root -g) node lab/keep-ahead-depth/run.mjs
+//     RUNS=8 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/keep-ahead-depth/run.mjs
 import { spawn } from "node:child_process";
 import dgram from "node:dgram";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -162,6 +162,7 @@ async function visit([label, tree, query], cell) {
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   row.void = /VOID/.test(tally);
   row.blackout = /BLACKOUT/.test(tally);
+  row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   row.udp = tally.match(/udp :5433 [^\n]*/)?.[0];
   return row;
 }

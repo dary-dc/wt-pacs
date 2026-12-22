@@ -8,6 +8,6 @@ lab preset `keep-2s`. Neither is proposed here.
 git worktree add --detach /tmp/kad/stop 55da266aa && git -C /tmp/kad/stop apply "$PWD/lab/keep-ahead-depth/stop-arm.patch"
 cargo build --release -p series-server
 BASE=$PWD STOP=/tmp/kad/stop DIR=demo-series RUNS=8 OUT=lab/keep-ahead-depth/rows/rows.jsonl \
-  NODE_PATH=$(npm root -g) node lab/keep-ahead-depth/run.mjs
+  NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/keep-ahead-depth/run.mjs
 python3 lab/keep-ahead-depth/summary.py lab/keep-ahead-depth/rows/rows.jsonl
 ```

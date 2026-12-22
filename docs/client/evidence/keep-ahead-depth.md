@@ -90,6 +90,12 @@ round. Eight rounds, 6 arms × 5 cells = 240 visits.
 (`arrivals.bytes`, read from the view worker's telemetry 1 s after the last step) against N's; "fetched and never
 shown" is that minus the distinct frames the path shows × their mean (D).
 
+**Run.** The driver and the browsers on cores 0 to 2 (`taskset -c 0-2`), the relay alone on core 3; a visit whose relay
+timed itself late (`--self-timing`, p99 over its bound) is void and left out. *Amended 2026-12-22, after the smoke and
+before any counted visit:* the smoke (round 0, `rows/smoke.jsonl`, not counted) ran the driver unpinned, so its browsers
+shared the relay's core and 4 of its first 20 visits were void; the counted run is rounds 1 to 8. The smoke's SCROLL,
+SIL and JUMP rows were seen before this amendment; §5's predictions were not changed after it.
+
 **Noise.** The larger of 30 ms and N2's gap to N on the same cell is the floor under which a difference is a tie.
 
 ## 5 · Predictions, per cell (T, written before any counted visit)
