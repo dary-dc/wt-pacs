@@ -28,7 +28,7 @@ target/debug/pack-series --metadata "$T/m.json" --frames "$T/frames" --output "$
 
 # 10.0.2.2 is the emulator's alias for this host's loopback.
 WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH="$OUT/path.jsonl" \
-  target/release/series-server --port 4433 --bind 127.0.0.1 --series "$T/series.sbnd" \
+  target/release/series-server --port 4433 --bind 127.0.0.1 --allow-origin http://localhost:8792 --series "$T/series.sbnd" \
   --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$OUT/server.log" 2>&1 &
 PIDS+=("$!")
 echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"}" > "$T/transport.json"

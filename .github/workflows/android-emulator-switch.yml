@@ -20,7 +20,7 @@ defaults:
 env:
   RUST_VERSION: 1.97.0
   CARGO_TERM_COLOR: never
-  IMAGE: system-images;android-37.2;google_apis;x86_64
+  IMAGE: system-images;android-34;google_apis;x86_64
   ANDROID_USER_HOME: /home/runner/.android
   ANDROID_AVD_HOME: /home/runner/.android/avd
 
