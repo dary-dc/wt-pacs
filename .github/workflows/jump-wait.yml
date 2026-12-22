@@ -118,11 +118,13 @@ jobs:
           path: lab/htj2k-transports/.nginx
           key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
       - run: lab/htj2k-transports/runner-setup.sh "$SERIES"
-      - name: The client before the change, as arm WT0 loads it
+      - name: The earlier clients, as arms WT0 (before the change) and WT1 (frames in flight stopped only) load them
         run: |
-          git fetch -q --no-tags --depth=1 origin 3f1c108eb89da87c414650ba51ac8008e1af307b
-          mkdir -p lab/htj2k-transports/.base
-          git archive FETCH_HEAD client | tar -x -C lab/htj2k-transports/.base
+          for pair in .base:3f1c108eb89da87c414650ba51ac8008e1af307b .base1:4bb4789f9c488ace0a8331b774243aa7127b9774; do
+            git fetch -q --no-tags --depth=1 origin "${pair#*:}"
+            mkdir -p "lab/htj2k-transports/${pair%%:*}"
+            git archive FETCH_HEAD client | tar -x -C "lab/htj2k-transports/${pair%%:*}"
+          done
       - name: The server with the GET path, the clients' bundles
         run: |
           cargo build -q --release -p series-server --features lab-get

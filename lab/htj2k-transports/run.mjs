@@ -57,12 +57,14 @@ const INDEX = `http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/dist/series.in
 const fetchUrl = (port) => `https://${SERVER_IP}:${port}/series.bin?index=${encodeURIComponent(INDEX)}${MUTATE === "await-restored" ? "&mutate=await-restored" : ""}`;
 /** §5. `quic`: the banner lines that must read bbr; `tcp`: the server's sockets must; `proto`: every fetch's protocol. */
 const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${SERVER_IP}:${WT_PORT}/`, quic: ["transport"] };
-/** The client before this branch's change, served from `.base/` (the workflow unpacks it): its downloader and session. */
-const BASE = "/lab/htj2k-transports/.base/client/transport";
+/** An earlier client, unpacked by the workflow into `.base/` (before the change) or `.base1/` (the stop of frames in flight only). */
+const earlier = (dir) => ({ ...WT, transport: `/lab/htj2k-transports/${dir}/client/transport/ts/dist/session.js`,
+  downloader: `/lab/htj2k-transports/${dir}/client/transport/downloader.js` });
 const ARMS = {
   WT,
-  WT0: { ...WT, transport: `${BASE}/ts/dist/session.js`, downloader: `${BASE}/downloader.js` },
-  "WT0'": { ...WT, transport: `${BASE}/ts/dist/session.js`, downloader: `${BASE}/downloader.js` },
+  WT0: earlier(".base"),
+  "WT0'": earlier(".base"),
+  WT1: earlier(".base1"),
   "WT'": WT,
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },

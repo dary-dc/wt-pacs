@@ -9,7 +9,10 @@ included.
 ## 1 · The decision
 
 Whether the TypeScript client stops, on a jump, the media streams of the fill's frames the new want dropped
-(`stopFrames`, `client/transport/ts/frame-session.ts`, called by the downloader when a want leaves its run).
+(`stopFrames`, `client/transport/ts/frame-session.ts`, called by the downloader when a want leaves its run). Two
+candidates, simplest first: **WT1** stops the frames in flight at the jump (`4bb4789f9`); **WT** also stops, at its
+head, each such frame that arrives after the jump and before the next fill (`d6959ad1c`), added after the pilot (§2).
+The rule is applied to each; the simplest that passes is proposed.
 
 | outcome | leads to |
 | --- | --- |
@@ -51,6 +54,26 @@ round trip, ~1.75 s at 40 ms: §11's 1.8 s. At 150 ms the queue overflows (§11)
 the wait for room is longer. The HTTP/3 arm uses the same sender and is fast because aborting a `fetch` resets its
 request stream, which returns the window.
 
+**Pilot, 2026-12-22 (measured, not counted)**: run 51069583218 at `6da0e0e11`, `c40` and `c150`, two rounds, Chrome's
+net log and the server's `link` debug lines on every visit (they slow it; no time from it is a result). In the net
+logs of the `move` visits, several fill streams carry bytes at once well before the jump: at `c40` frame 5's stream
+started 3.4 s and frame 6's 2.5 s before frame 4's last byte; at `c150` frames 5–9 were all in flight. Today's client
+(`WT0`): frame 40's first byte comes 0.76 s (`c40`) and 1.0 s (`c150`) after the jump, and the fill frames in flight
+take 2.1 MB (`c40`) and 5.5 MB (`c150`) of the link before frame 40's last byte. With the stop of frames in flight (the
+pilot's `WT`, the client `WT1` runs below): frame 40's first byte at 0.28 s and 0.50 s, and at `c150` the stopped
+frames' last bytes come 0.25 s after the jump, but fill frames the server had buffered and not yet started then start, and share the link with frame
+40: 0.9 MB (`c40`) and 2.9 MB (`c150`) of them before frame 40's last byte. The server's log says the fill read frames
+0–11 before the jump ended it (`fill_hits=12`) and no stop reached a frame while the server was writing it: every
+frame stopped had been written into quinn whole. Rows and logs: artifact of that run, not committed (131 MB). J in
+the pilot: that client 1.39 and 1.07 s against `WT0` 1.78 and 1.80 at `c40`; 2.32 and 2.37 s against 2.46–3.51 at `c150`;
+H2 and H3 0.95–1.25 s.
+
+**Theory, from the pilot.** Fill frames interleave on the wire although each later one ranks below the earlier: a
+stream is held to the receive window the browser grants it, and quinn fills the rest of the congestion window from
+the streams below (not measured: Chrome's per-stream window is not read here). The frames that started after the stop
+are why `WT1` leaves most of the gap at 150 ms; stopping each at its head (`WT`) takes their bytes off the link one
+round trip after they start.
+
 **What the client's stop can reach.** Only frames whose stream has delivered its envelope head: the one being sent,
 and any whose first bytes arrived. Frames buffered at the server but not yet sent have no stream the client sees. The
 stop frees the frame in flight's unsent bytes (~2 MB at the ask, since the ask goes as frame 4 lands), which is the
@@ -64,31 +87,35 @@ way 20 ms (`c40`) and 75 ms (`c150`) (§4 of `exact-frames-under-loss.md`), BBRv
 | arm | client | server |
 | --- | --- | --- |
 | `WT0`, `WT0'` | the client before the change (`client/` at `3f1c108eb`, = `claude/release-v0` `aa8e4958e`), reference and A/A | the series-server at this branch's tip (unchanged) |
-| `WT` | this branch's client: the stop | the same |
+| `WT1` | the stop of frames in flight (`client/` at `4bb4789f9`) | the same |
+| `WT` | this branch's client: the stop, in flight and at the head of a late arrival (`d6959ad1c`) | the same |
 | `H2`, `H3` | the fetch carrier, as §5 there | nginx, the server's HTTP/3 path, as §5 there |
 
 | kind | the visit | metric |
 | --- | --- | --- |
 | `plain` | the want 0–15 | **F**: dial → frame 15's last byte |
-| `jump` | §11's: at frame 4's landing frame 40 is **asked**, the want unchanged | J (informs: the stop is not on this path) |
 | `move` | at frame 4's landing the **want becomes frame 40**, as the viewer's jump does | **J**: the want's move → frame 40's last byte |
 | `back` | as `move`, then at frame 40's landing the want becomes 5–15 | **B**: the want's return → the last of 5–15; the server→client packets the relay carried over the visit |
 | `scroll` | the want `[k..15]`, `k` one up a second from the dial | **S**: dial → frame 15's last byte |
 
-Ten counted rounds a run, two runs a form, arms in a Williams order (`lab/order.mjs`), 10 s idle between visits, a
+Ten counted rounds a run, two runs a form, six arms (`WT0`, `WT0'`, `WT1`, `WT`, `H2`, `H3`) and four kinds, arms in a Williams order (`lab/order.mjs`), 10 s idle between visits, a
 fresh relay, server and browser a visit, visit timeouts from the pilot (3× the slowest arm's median).
 
 ## 4 · Predictions (theory), and what refutes each
 
 | cell | prediction, median ratio `WT` ÷ `WT0` | refuted by |
 | --- | --- | --- |
-| J (`move`), `c40` | ×0.45–0.65 (≈ 0.95–1.1 s against ≈ 1.8 s) | a ratio above 0.80 in either run |
-| J (`move`), `c150` | ×0.30–0.55 | a ratio above 0.80 |
-| J (`jump`), both | ×0.95–1.05: nothing is stopped on the ask path | outside |
-| F, both | ×0.97–1.03 | outside |
-| S, both | ×0.97–1.03 | outside |
-| B, both | ×0.9–1.2: frames 5–15 are fetched again either way; the stopped frame's bytes are sent twice | outside |
-| server→client packets, `back` | `WT` at most ~1 500 packets (one frame, ~2 MB) above `WT0` | more |
+| J (`move`), `c40`, `WT1` | ×0.55–0.80 (the pilot's ×0.6–0.78) | a ratio above 0.85 in either run |
+| J (`move`), `c40`, `WT` | ×0.50–0.65 (≈ 0.95–1.1 s, H2's) | above 0.75 |
+| J (`move`), `c150`, `WT1` | ×0.65–0.85 | above 0.90 |
+| J (`move`), `c150`, `WT` | ×0.35–0.55 | above 0.70 |
+| F, both forms, both | ×0.97–1.03: a plain fill stops nothing | outside |
+| S, both forms, both | ×0.95–1.03: a scroll stops a frame only when it passes it in flight | above 1.03 |
+| B, both forms, both | ×0.75–1.0: frames 5–15 are fetched again either way, and the frames not stopped come late and are dropped | above 1.05 |
+| server→client packets, `back`, both | within ±10 % of `WT0`: today's late frames, dropped, cost about what the stop's re-sent bytes cost | outside |
+
+The informing kind `jump` (§11's ask, the want unchanged) is not run: the stop is not on that path, and the pilot's
+stop of frames in flight reads 1.88 and 2.68 s there against 1.81 and 1.78 for `WT0` at `c40` (two visits, no claim).
 
 ## 5 · Fixtures and limits
 

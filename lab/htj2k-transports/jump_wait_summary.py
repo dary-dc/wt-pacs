@@ -11,9 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-REF, AA, ARMS = "WT0", "WT0'", ["WT", "H2", "H3"]
+REF, AA, ARMS = "WT0", "WT0'", ["WT1", "WT", "H2", "H3"]
 # metric: (kind, the row's field); `packets`: the server->client packets the relay carried.
-METRICS = {"F": ("plain", "F"), "J": ("move", "J"), "B": ("back", "B"), "S": ("scroll", "S"), "J-ask": ("jump", "J"),
+METRICS = {"F": ("plain", "F"), "J": ("move", "J"), "B": ("back", "B"), "S": ("scroll", "S"),
            "packets": ("back", "packets")}
 AA_RULE = Path(__file__).resolve().parent.parent / "scripts" / "aa_rule.py"
 
