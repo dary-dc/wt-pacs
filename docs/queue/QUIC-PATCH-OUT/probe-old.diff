@@ -1,0 +1,22 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 8aec44bf6..163ac97d0 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -2552,6 +2552,17 @@ mod tests {
+         assert!(bytes_after[2] < 1200, "the second repeat drew {} bytes, more than an ACK", bytes_after[2]);
+     }
+ 
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    #[ignore]
++    async fn default_handshake_probe() {
++        let rounds: usize = std::env::var("PROBE_ROUNDS").unwrap().parse().unwrap();
++        let swallow: u64 = std::env::var("PROBE_SWALLOW_MS").unwrap().parse().unwrap();
++        for _ in 0..rounds {
++            let (h, b) = dial_with_first_answers_swallowed(TransportTuning::default(), Duration::from_millis(25), Duration::from_millis(swallow)).await;
++            println!("PROBE {} {:?}", h.as_micros(), b);
++        }
++    }
++
+     /// A client whose ClientHello spans two datagrams, the second arriving after the server has
+     /// answered the first, still gets a session: the stream budget the client's transport
+     /// parameters grant is there when it opens. Opened from the first datagram, as
