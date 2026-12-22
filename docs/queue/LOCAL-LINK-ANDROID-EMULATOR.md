@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 02:01 UTC
 heartbeat: 2026-12-22 05:14 UTC
 by: oMC7bDz8
-outputs: claude/local-link-emulator 29aa477f9, draft PR 618
+outputs: claude/local-link-emulator 40105b1a1, draft PR 618
 
 ## Resume
 
@@ -26,3 +26,15 @@ outputs: claude/local-link-emulator 29aa477f9, draft PR 618
 2026-12-22 02:01 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: the app shell probe's functional checks on an Android 16 x86_64 emulator in CI, behaviour only. Page pushed at 83950d003 before the counted run 50971992653 (eeb73a6e3). Rows are in docs/native/evidence/app-shell-emulator/2026-12-22/ on claude/local-link-emulator (40105b1a1, draft PR 618 into claude/app-shell-probe).
+Two WebViews were run: the image's 133.0.6943.137 and Chromium snapshot 1779747's 162.0.8232.0, made the provider.
+Measured: I0, I1, I3, I4, W1, W2 (refused on API 36), W3, S1 and M1 all hold. The /dip/ page is isolated, with shared memory and Atomics.wait, only on WebView 162 with the allowlist.
+Measured: the local links' 25 of 25 visits (stock) and 30 of 30 (snapshot) completed, each with 170 stamps.
+Measured: S1t is refuted on both WebViews. All of /held/ reaches the reader within 10 ms; only the end waits 2 s.
+m1 closed: the smoke now fails on lost or shifted stamps (both mutants exit 1).
+Probe defects found in setup: the echo listened on ::1 only, so every WebSocket failed. Fixed: it binds 127.0.0.1, confirmed in /proc/net.
+Also found: from targetSdk 35 the action bar covers the first two buttons. Not fixed; the phone run needs that fix first.
+Not shown: Android 17 (its image restarted its system server in a loop on the runner), a store WebView, any time.
+Gate: --quick --no-browser stops at its prerequisites here (no WASM client build). Comment budget, links and smoke are green.
+Owner, in plain words: inside an Android app, a current web view gives our viewer the shared memory it can use. All three ways for the app to hand pictures to the page work. The test app needed two fixes before the phone session: one is made, and the hidden buttons are still to fix. No decision asked.
