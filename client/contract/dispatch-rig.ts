@@ -63,6 +63,8 @@ type OpenOpts = {
   /** A frame whose bytes begin `lose` crashes its stand-in, or is never answered, `times` times in all. */
   lose?: { how: "crash" | "hang"; times: number };
   readMin?: number;
+  /** The client holds a port linked to the downloader, as the view worker's does, so closing it does not end the worker. */
+  linked?: boolean;
 };
 
 /** The stand-ins' hold, seen from the page; only a stand-in already holding is sure to hear the release. */
@@ -83,7 +85,8 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   const ch = `wtpacs-dispatch-${++world}`;
   const fake = workerFake(ch);
   const hold = decoderHold(ch);
-  const port = new Worker("/client/transport/downloader.js", { type: "module" });
+  const worker = new Worker("/client/transport/downloader.js", { type: "module" });
+  const port = opts.linked ? linkedPort(worker) : worker;
   const connect = DownloaderClient.connect((opts.url ?? "https://contract.invalid/") as string, CERT, {
     port,
     decode: opts.decode ?? true,
@@ -110,8 +113,14 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     onError: opts.onError,
   });
   // A connect refused before the client exists leaves the worker made for it to the rig.
-  connect.catch(() => port.terminate());
-  return { connect, fake, hold };
+  connect.catch(() => worker.terminate());
+  return { connect, fake, hold, worker, port };
+}
+
+function linkedPort(worker: Worker) {
+  const { port1, port2 } = new MessageChannel();
+  worker.postMessage({ kind: "link", port: port1 }, [port1]);
+  return port2;
 }
 
 async function open(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
@@ -1957,6 +1966,18 @@ async function aFailedFirstDialIsTriedAsARedialIs(DownloaderClient: DownloaderCt
   check(/dial refused/.test(always), `dial: a first dial failed ${QUICK.tries} times fails connect and names why (${always})`);
 }
 
+/** A first dial that fails after the client is closed is not tried again, though the downloader's worker lives on. */
+async function aClosedClientTriesNoFurtherFirstDial(DownloaderClient: DownloaderCtor, check: Check) {
+  const survival = { ...QUICK, dialMs: 150 };
+  const { fake, worker, port } = begin(DownloaderClient, { decode: false, survival, hangDials: 1, linked: true });
+  await until(async () => (await fake.dials().catch(() => 0)) >= 1);
+  port.postMessage({ kind: "close" });
+  await settle(survival.dialMs + survival.redialMs + 400);
+  const dials = await fake.dials();
+  check(dials === 1, `dial: a first dial that fails after close is not tried again (${dials} dials)`);
+  worker.terminate();
+}
+
 /** A command during a resumption waits for it rather than dialling beside it: one session, and the ask on it. */
 async function aCommandDuringAResumeDialsNoSessionOfItsOwn(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake } = await stalledFill(DownloaderClient, { survival: { ...QUICK, redialMs: 400, stallMs: 30_000 } });
@@ -2081,6 +2102,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     theRedialsAreGivenBackOnceSpent,
     anUndefinedOptionKeepsItsDefault,
     aFailedFirstDialIsTriedAsARedialIs,
+    aClosedClientTriesNoFurtherFirstDial,
     aCommandDuringAResumeDialsNoSessionOfItsOwn,
   ];
   /** The decoders' and the downloader's own, whichever client carried the bytes. */
