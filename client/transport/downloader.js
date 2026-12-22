@@ -611,7 +611,7 @@ function lost(proved, { idle = false } = {}) {
   if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
   // A silent session is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
-  if (proved && !idle && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
+  if (proved && !idle && cfg.fallback) overWebSocket = true;
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
 }
@@ -852,6 +852,7 @@ async function openSession(opening) {
     throw e;
   });
   boot.sessionOpen ??= now();
+  if (cfg.fallback) toConsumer({ kind: "carrier", overWebSocket });
   if (closed) {
     next.close();
     throw new Error("closed by the consumer");
@@ -872,7 +873,6 @@ async function dialEither(options, first) {
     const next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
     overWebSocket = !overWebSocket;
     if (first) void remember(host, overWebSocket);
-    toConsumer({ kind: "carrier", overWebSocket });
     return next;
   }
 }
