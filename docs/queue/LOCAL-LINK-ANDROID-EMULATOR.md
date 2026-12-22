@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 02:01 UTC
-heartbeat: 2026-12-22 02:31 UTC
+heartbeat: 2026-12-22 02:41 UTC
 by: oMC7bDz8
-outputs: claude/local-link-emulator e8cbd5833, draft PR 618
+outputs: claude/local-link-emulator aaef67d1b, draft PR 618
 
 ## Resume
 
+2026-12-22 02:41 UTC: setup run 3: install found no space; -partition-size 8192 at aaef67d1b; setup run 4 50956252876 running; next: read its rows, then LINKS '' for the counted run
 2026-12-22 02:31 UTC: setup run 2 (50953118124): Maven Central 429; mirror init script at e8cbd5833; setup run 3 50954681063 running; next: read run 3 rows (python3 /tmp summ), then LINKS '' for the counted run
 2026-12-22 02:21 UTC: setup run 1 (50951250440): APKs built, install hit the package service before it was up; fixed at bfe319943; setup run 2 50953118124 running; draft PR 618 into claude/app-shell-probe; next: read run 2, then LINKS '' for the counted run
 2026-12-22 02:10 UTC: page pushed at 83950d003 (docs/native/evidence/app-shell-emulator.md); setup run 50951250440 in CI; next: read it, fix, then LINKS '' for the counted run; wait with: until run completes (gh api repos/dary-dc/wt-pacs/actions/runs/<id>)
