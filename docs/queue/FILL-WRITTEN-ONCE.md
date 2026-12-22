@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 19:33 UTC
-heartbeat: 2026-12-22 20:53 UTC
+heartbeat: 2026-12-22 20:54 UTC
 by: bW9GnCB6
-outputs: claude/fill-written-once, aa195ec14
+outputs: claude/fill-written-once, 3b74cda4d, PR 667
 
 ## Resume
 
+2026-12-22 20:54 UTC: draft PR 667 into claude/sent-bytes-fix; line doc and design.md updated. F0 re-check run 51167148428 at aa195ec14 running. Next: on its end rows -> once-rows/counted (c150-run-3/4), summary, §8.1, then ledger done
 2026-12-22 20:53 UTC: counted run 51159746210 done: WT unshown 0.000 (WT0 0.235-0.294), JF better 0.77/0.82, F tie, J not conclusive both forms, F0 c150 worse (unpredicted); page §8 at cea4541e3. F0 re-check (c150 plain, 20 rounds x runs 3,4) pre-registered and running at aa195ec14. Next: design.md, line doc, draft PR into claude/sent-bytes-fix; on re-check end §8.1 and Result
 2026-12-22 20:36 UTC: counted run 51159746210 still in its visits (4 jobs, ~60 visits each). Next: artifacts -> lab/sent-bytes/once-rows/counted/, summary.py --ref WT0, analyse.py, page §8, design.md, line doc, PR
 2026-12-22 20:28 UTC: counted run 51159746210 visits in progress (4 jobs). Next: artifacts -> lab/sent-bytes/once-rows/counted/, summary.py --ref WT0, analyse.py, page §8, design.md, line doc, PR
