@@ -285,6 +285,8 @@ Closes 2026-12-29 23:59 UTC.
 | WEBSOCKET-FALLBACK-FIX-REVIEW | 12-22 21:00 | WEBSOCKET-FALLBACK-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | AV1-LOSSLESS-TO-LAB | 12-22 17:20 | AV1-UNUSED-OUT-REVIEW done | `claude/av1-lossless-to-lab` from `claude/release-v0`, `claude/av1-unused-out` merged in; draft PR | 12-26 12:00 |
 | AV1-LOSSLESS-TO-LAB-REVIEW | 12-22 17:20 | AV1-LOSSLESS-TO-LAB done | blind, §Reviews; not merged | 12-27 12:00 |
+| AV1-LOSSLESS-TO-LAB-FIX | 12-22 23:50 | AV1-LOSSLESS-TO-LAB-REVIEW done | `claude/av1-lossless-to-lab-fix` from `claude/av1-lossless-to-lab` `bb2922223`; draft PR into `claude/release-v0` | 12-28 20:00 |
+| AV1-LOSSLESS-TO-LAB-FIX-REVIEW | 12-22 23:50 | AV1-LOSSLESS-TO-LAB-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-READERS-PLAN | 12-22 17:20 | — | `claude/disk-readers`: a page and the arms behind lab levers, nothing timed for a verdict; draft PR | 12-25 12:00 |
 | DISK-READERS-PLAN-REVIEW | 12-22 17:20 | DISK-READERS-PLAN done | blind, an advocate for each arm; not merged | 12-26 12:00 |
 | DISK-READERS-PLAN-FIX (appended by DISK-READERS-PLAN-REVIEW, 12-22 21:10) | 12-22 21:10 | — | `claude/disk-readers`, PR 648 updated | 12-27 12:00 |
@@ -2012,6 +2014,22 @@ and any path it shares (the split high and low payload, the colour transforms, t
 ### AV1-LOSSLESS-TO-LAB-REVIEW
 
 By §Reviews; show that every lossy AV1 series still decodes to the same bytes.
+
+### AV1-LOSSLESS-TO-LAB-FIX (appended by AV1-LOSSLESS-TO-LAB-REVIEW, 2026-12-22: m1)
+
+*Plan.* From `docs/queue/AV1-LOSSLESS-TO-LAB-REVIEW/findings.md` m1: the native client's sample − offset (`decode.rs`
+`payload`, `wrapping_sub(p.offset)`) lost its only test with the lossless `s11`/`s13`. Decided: a test, no product change.
+Simplest first: (1) one committed signed grey payload of the view's own form (4:0:0, 8 or 10 bits, offset ≠ 0, no split),
+made by `lab/av1/tools/make_golden.py` or the ingest's `--lossy` on a small signed set, with its digest, added to
+`every_committed_frame_decodes_to_its_digest` or a test of its own; (2) the review's mutant (`wrapping_sub(p.offset)` →
+`wrapping_sub(0)`) fails it, and the browser client's `av1.test.mjs` still fails under its own offset mutant; (3)
+`docs/FIXTURES.md` names the fixture; `docs/lines/codecs.md`. Ruled out: re-adding a lossless payload to test a lossy
+path. Checked by: the mutant killed, CI's run on the branch read.
+
+### AV1-LOSSLESS-TO-LAB-FIX-REVIEW (appended by AV1-LOSSLESS-TO-LAB-REVIEW, 2026-12-22)
+
+Blind, §Reviews: the mutant redone, the fixture's form the lossy view's, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### DISK-READERS-PLAN
 
