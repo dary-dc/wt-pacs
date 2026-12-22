@@ -55,7 +55,7 @@ const grey = (id) => [
   ["F, 1:1 again", [["key", "f"]], { frame: 0, fit: false }],
 ];
 const SERIES = [
-  ["window_grey16", ["g8", "g9", "g10", "g9"].map((p) => path.join(PLAIN, `${p}.av1`)), grey],
+  ["window_grey16", ["g9", "g10", "g9", "g10"].map((p) => path.join(PLAIN, `${p}.av1`)), grey],
   ["window_rgb8", [path.join(FRAMES, "colour-8.j2c")], () => [["open, the surface's channel order", [], { frame: 0 }]]],
 ];
 // A budget of two grey frames makes steps miss; the second cache run reads what the first wrote.
