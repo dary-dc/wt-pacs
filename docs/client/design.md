@@ -292,6 +292,15 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
 ([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)).
 
+**The default's keep depth** (the owner, 2026-12-22: is K = 0 the best default). Options: K = 0 (*nearby*), seconds of
+link (*wider*, 10 s; 2 s), frames or MB, the rest under a size, K only one way. *Theory:* K moves nothing where the series
+fits its memory window; on several GB, seconds of link are a few frames. *Decides:* a K that removes a wait of 100 ms or
+more and costs no jump over 50 ms. *Evidence (measured, one series and link, 2026-12-22):* every K removes 0.35 to 1.3 s on
+a scroll, a silence and a return, and costs a far jump while it keeps about 80 ms; K only one way (2 s, after two steps the
+same way) removes 0.8 s on a scroll at no cost to either jump under `cubic-restart`, so it is proposed to the owner as
+the default, its MB beside it, scoped to that controller (T1); under `bbr` K = 0 stands
+([`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1).
+
 **On demand past the decoder's rate** (§Known limits; the owner, 2026-12-18: documented now, designed later). Options,
 each *theory*, nothing run: (a) a late frame painted when it is nearer the reader's position than the one shown, so a
 fast scroll shows more of its path, at a paint each; (b) the frames passed let go at once, so on demand holds about one

@@ -1,0 +1,123 @@
+diff --git a/client/view/controller.js b/client/view/controller.js
+index f2a9cb934..bd1157457 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -66,8 +66,8 @@ export function decodedCount(order, d, g) {
+ }
+ 
+ /** The want the page dials with, frame 0's under preset `{ decode, keepMs }` and memory window `w`; none where a keep part shapes it. */
+-export function openingWant(n, { decode, keepMs }, w, g = 1) {
+-  if (keepMs > 0) return undefined;
++export function openingWant(n, { decode, keepMs, oneWay }, w, g = 1) {
++  if (keepMs > 0 && !oneWay) return undefined;
+   const order = wantOrder(0, n, g);
+   return order.slice(0, decodedCount(order, Math.min(decode, w), g));
+ }
+@@ -116,6 +116,9 @@ export class Controller {
+   #decode;
+   /** A keep part, where the memory window holds less than the series: the want is the whole order, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
+   #keepAhead;
++  /** Under `oneWay`, the keep part is sent only after two steps of one frame the same way; a turn or a jump drops it. */
++  #oneWay;
++  #sameWay = 0;
+   decodeFirst = Infinity;
+   #emit;
+   #voi = null;
+@@ -146,7 +149,7 @@ export class Controller {
+   #fromCache = 0;
+ 
+   /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames; `decode`, `keepMs`: view/presets.js. */
+-  constructor({ meta, decode, keepMs = 0, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
++  constructor({ meta, decode, keepMs = 0, oneWay = false, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
+     this.#retryMs = retryMs;
+     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
+     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
+@@ -157,6 +160,7 @@ export class Controller {
+     this.#oneFrame = decode === 1;
+     this.#decode = Math.min(decode, budget);
+     this.#keepAhead = keepMs > 0 && budget < this.#n;
++    this.#oneWay = oneWay;
+     this.paint = paint;
+     this.#emit = emit;
+     this.size = size;
+@@ -276,6 +280,7 @@ export class Controller {
+     const n = this.#n;
+     const step = (i + n) % n - this.current;
+     const sign = Math.sign(step);
++    if (sign) this.#sameWay = Math.abs(step) !== 1 ? 0 : sign === this.#lastStep ? this.#sameWay + 1 : 1;
+     if (sign) {
+       const against = sign !== this.#lastStep;
+       this.#turned = against && Math.abs(step) === 1;
+@@ -314,7 +319,8 @@ export class Controller {
+   #parts() {
+     const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
+     const decode = decodedCount(order, this.#decode, this.#group);
+-    return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
++    const keep = this.#keepAhead && (!this.#oneWay || this.#sameWay >= 2);
++    return { order: keep ? order : order.slice(0, decode), decode };
+   }
+ 
+   #time(kind, ms) {
+diff --git a/client/view/presets.js b/client/view/presets.js
+index 5f3e976de..9b7b8c382 100644
+--- a/client/view/presets.js
++++ b/client/view/presets.js
+@@ -9,6 +9,7 @@ export const PRESETS = {
+   nearby: { decode: Infinity, keepMs: 0, says: "Nearby: the frames around you that fit in memory, ready to show" },
+   wider: { decode: Infinity, keepMs: 10_000, says: "Wider: also ten seconds of the link further on, kept on this device" },
+   "keep-2s": { decode: Infinity, keepMs: 2_000, says: "Lab arm: two seconds of the link kept further on" },
++  "keep-2s-one-way": { decode: Infinity, keepMs: 2_000, oneWay: true, says: "Lab arm: two seconds kept, only after two steps the same way" },
+   "whole-series": { decode: Infinity, keepMs: Infinity, says: "Whole series: every frame kept on this device; the most data" },
+ };
+ export const DEFAULT_PRESET = "nearby";
+diff --git a/client/view/view-worker.js b/client/view/view-worker.js
+index cb86d5a86..ad2c0b95b 100644
+--- a/client/view/view-worker.js
++++ b/client/view/view-worker.js
+@@ -48,9 +48,9 @@ function paint(frame, display, { read = false } = {}) {
+   return gl.ready ? draw() : gl.promise.then(draw);
+ }
+ 
+-function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
++function start({ canvas, meta, decode, keepMs, oneWay, size, lab = {} }) {
+   boot.viewStart = now();
+-  controller = new Controller({ meta, decode, keepMs, paint, emit, size });
++  controller = new Controller({ meta, decode, keepMs, oneWay, paint, emit, size });
+   settle = lab.settle;
+   checks = lab.check && import(lab.check);
+   gl.canvas = canvas;
+diff --git a/client/view/view.js b/client/view/view.js
+index cb42ef647..a64605621 100644
+--- a/client/view/view.js
++++ b/client/view/view.js
+@@ -31,7 +31,7 @@ export class View {
+    * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}` and failed `{scope: frame | series | cache | worker, reason}`.
+    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
+    */
+-  constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
++  constructor(booted, canvas, { meta, decode, keepMs, oneWay, size, emit, lab = {} }) {
+     const { watch, settle, check } = lab;
+     this.#n = meta.frameCount;
+     this.#worker = booted;
+@@ -51,7 +51,7 @@ export class View {
+       else r.resolve(data.value);
+     };
+     const offscreen = canvas.transferControlToOffscreen();
+-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check } }, [offscreen]);
++    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, oneWay, size, lab: { settle, check } }, [offscreen]);
+     this.#emit = emit;
+     this.#watch = watch;
+     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
+diff --git a/client/viewer/viewer.js b/client/viewer/viewer.js
+index 1ef8c6301..6ada9d479 100644
+--- a/client/viewer/viewer.js
++++ b/client/viewer/viewer.js
+@@ -99,7 +99,7 @@ const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && togg
+ const on = viewEvents();
+ 
+ boot.viewWorker = now();
+-view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
++view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, oneWay: preset.oneWay, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+ await connectView();
+ // A refused pair leaves the view, the reason on the status line and no lossless button.
+ const pair = await pairing.catch((e) => {
