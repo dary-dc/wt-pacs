@@ -1,7 +1,7 @@
 # The exact frames under loss at mobile round trips: WebTransport against WebSocket, HTTP/2 and HTTP/3 `fetch`
 
 *Pre-registered 2026-12-22 by a session that will neither build nor run it. **Protocol only: nothing here is measured.**
-Every prediction is **theory** (arithmetic marked **derived**); a number from a run cites its file. This page is pushed
+Every prediction is **theory** (arithmetic marked **derived**); a number from a run cites its file. **Run 2026-12-22: §11.** This page is pushed
 before the first counted row, and the run cites the commit that holds it. An amendment goes in before a counted row
 or not at all. Amended 2026-12-22, before any row, for its review's four blockers and eight minor findings
 (`claude/work-ledger:docs/queue/HTJ2K-TRANSPORTS-PROTOCOL-REVIEW/findings.md`) by a session that wrote neither.*
@@ -249,6 +249,76 @@ GitHub runners, a workflow file of its own as
   against HTTP/3, and the frame shape is the follow-up.
 * **The link, not the decode, binds** in every cell by construction (the metrics end at the last byte); whether a
   phone's decode binds first at 20 Mbit/s is not measured.
+
+## 11 · Results, 2026-12-22 (measured)
+
+Run by a session that wrote neither the page nor its reviews, as amended in §8 before any counted row (rows cite
+`19613eb90`). **Fixtures**: `dbts_b1` frames 0–15 and 40 as §9; two runs, each form one job on its own GitHub-hosted
+`ubuntu-24.04` runner (4 vCPU, 15 GB, kernels `7.0.0-*-azure` and `-aws` seen), headless Chrome 158.0.8127.88, the
+relay's model only. Ten counted rounds a form and run, 2 000 visits, runner run 50978390648 at `c05f6be2d`. Rows:
+`lab/htj2k-transports/rows/counted/` (`FORM-run-N.jsonl`; `summary.md` and `aa/` are `summary.py`'s output and
+`aa_rule.py`'s inputs, recomputable: `python3 lab/htj2k-transports/summary.py OUT rows/counted/*.jsonl`). Pilot rows
+in `rows/pilot-1/`, `rows/pilot-2/`, not counted.
+
+**Interventions.** Check 1: every TCP visit read `bbr` and both sysctls read back; banners `congestion=bbr`. Check 2,
+pooled per form and run (queue overflow counted as offered): 0.98–1.04 % and 2.94–3.04 % each way against 1 and 3 %;
+mean runs 3.93–4.04 on `b` forms and 1.01–1.03 on `r` forms. Check 3: every completed fetch spoke its arm's protocol.
+Checks 4 and 5: no stop. Each check's mutant fired on a runner (run 50968349728). **0 `VOID`**; 3 `failed` visits,
+counted at the limit (§8 amendment): WT′ jump `b3-150` run 2 and WT jump `b3-40` run 1 (WebTransport opening handshake
+failed), H3 plain `b3-40` run 2 (`fetch` failed); no other `TIMEOUT`.
+
+**Where the host saturates.** Not reached: the busiest core over a visit at most 0.28 (medians 0.06–0.14 per form);
+over one second up to 1.00 once (`r3-150`), within no visit's 95 % rule; relay guard p99 at most 0.31 ms. The link,
+20 Mbit/s, binds every cell. Nothing is claimed past 20 Mbit/s, four cores, or Chrome.
+
+**Medians in s, both runs pooled (WT / H2 / H3 / WS)**, and `aa_rule.py --confirm` verdicts against WT (`W` worse,
+`B` better, `T` tie, `n` not conclusive), H2 · H3 · WS:
+
+| form | F | G | J | F verdict | G verdict | J verdict | JF verdict | outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `b3-150` | 15.1 / 16.6 / 15.3 / 16.6 | 1.96 / 1.40 / 2.05 / 1.39 | 3.90 / 1.21 / 1.26 / 1.94 | W · T · W | n · n · B | B · B · B | n · B · B | C |
+| `r3-150` | 15.1 / 18.6 / 15.5 / 17.0 | 1.55 / 1.36 / 2.28 / 1.36 | 3.51 / 1.24 / 1.35 / 1.82 | W · W · W | B · n · B | B · B · B | T · B · B | C |
+| `b1-150` | 15.1 / 16.1 / 15.3 / 16.1 | 1.68 / 1.30 / 2.42 / 1.35 | 3.68 / 1.10 / 1.25 / 1.81 | W · T · W | B · W · B | B · B · B | B · B · B | C |
+| `r1-150` | 15.0 / 16.4 / 15.2 / 16.4 | 1.58 / 1.35 / 2.10 / 1.32 | 3.13 / 1.19 / 1.27 / 1.79 | W · T · W | n · W · B | B · B · B | B · B · B | C |
+| `c150` | 15.0 / 15.7 / 15.1 / 15.8 | 1.50 / 1.28 / 1.93 / 1.35 | 3.18 / 1.06 / 1.23 / 1.77 | W · T · W | n · W · n | B · B · B | B · B · B | (control) |
+| `b3-40` | 14.5 / 15.3 / 14.5 / 15.3 | 1.28 / 1.17 / 1.27 / 1.17 | 2.23 / 0.98 / 1.03 / 1.80 | W · T · W | n · n · n | B · B · n | B · B · B | C |
+| `r3-40` | 14.5 / 15.2 / 14.4 / 15.2 | 1.13 / 1.15 / 1.11 / 1.15 | 2.05 / 1.01 / 1.06 / 1.82 | W · T · W | n · n · n | B · B · B | B · B · B | C |
+| `b1-40` | 14.5 / 14.8 / 14.5 / 14.8 | 1.22 / 1.14 / 1.23 / 1.14 | 1.90 / 0.96 / 1.02 / 1.79 | W · T · W | n · n · n | B · B · n | B · B · B | C |
+| `r1-40` | 14.4 / 14.8 / 14.4 / 14.8 | 1.07 / 1.14 / 1.16 / 1.15 | 2.13 / 0.97 / 1.03 / 1.77 | W · T · W | n · n · n | B · B · n | B · B · B | C |
+| `c40` | 14.4 / 14.7 / 14.5 / 14.7 | 0.99 / 1.13 / 0.99 / 1.13 | 1.81 / 0.95 / 1.00 / 1.77 | W · T · W | n · n · n | B · B · n | B · B · B | (control) |
+
+Median ratios to WT by run are in `summary.md`. **Outcome C on every lossy form** (§1): not A, since H2 and H3 are
+`better` on J everywhere; not B-H2, since H2 is `worse` on F everywhere; not B-H3, since H3's G is never `tie` or
+`better` (`worse` at `b1-150` and `r1-150`, `worse` at `r3-150`'s F, else `not conclusive`). The cells, by metric:
+
+* **F, the fill: WT ties H3 and beats the TCP arms.** H2 ×1.01–1.06 at 40 ms, ×1.05–1.23 at 150 ms (×1.19–1.23 at
+  `r3-150`); WS the same; H3 ×1.00–1.03, `tie` but at `r3-150` (`worse`, ×1.02–1.03).
+* **J, the jump: every HTTP arm beats WT, by ×0.30–0.55.** WT's J is 1.8–2.2 s at 40 ms and 3.1–3.9 s at 150 ms, clean
+  included: the ask lands behind frames already sent, against the ~1.0 and ~1.1 s §7 derived. H2 and H3 reach frame 40
+  in 0.95–1.35 s. WS ×0.47–0.96, `better` at 150 ms.
+* **G, the worst wait: H3's one fill stream waits longest at 150 ms** (1.9–2.4 s against WT's 1.5–2.0 s); the TCP arms
+  wait least there (×0.66–0.94); at 40 ms nothing is decided.
+* **JF**: every HTTP arm finishes the series after a jump sooner than WT (×0.78–0.92).
+
+**Against §7's predictions** (median ratios, each run): H3 F holds everywhere (×0.996–1.029). H3 G misses at every
+150 ms form (up to ×1.50) and at the 40 ms forms but `c40` and `r1-40`. H3 J misses everywhere (×0.32–0.55, not
+×0.90–1.10). H2 F holds at the 40 ms forms (but `r3-40` run 2, ×1.051) and `b3-150`, misses at `r1-150` (×1.09), `r3-150` (×1.19–1.23), `b1-150`
+(×1.07) and `c150` run 2 (×1.052). H2 G misses in about half its cells, mostly low (to ×0.68; `b3-150` ×0.72), high at `r3-40` run 1 and `c40` run 2 (×1.14). H2 J
+misses everywhere (×0.30–0.53, not ×0.9–1.3). WS J misses everywhere and in the other direction (×0.47–0.96, not
+×1.5–2.0). **The page's lean is refuted** on two of its own counts: the TCP arms' F leaves ×0.95–1.05 on `r1-150` and
+`r3-150`, and H3 leaves its bands (J everywhere, G at 150 ms). No TCP arm's G exceeded its `b` band's top.
+
+**What it does not say.** The jump's gap is WT's as the release ships it, not WebTransport's: an ask behind frames
+already on their streams; the clean forms show it too, so loss is not its cause. Nothing here about a phone, a radio,
+CUBIC or BBRv3, a rate above 20 Mbit/s, Firefox or Safari, or H3's frame shape on random loss (§9).
+
+**For the owner, in plain words.** On every lossy link we tried, neither our server nor an ordinary web server won
+outright, so nothing changes yet. Our server loads the whole 34 MB series a little faster than an ordinary HTTP/2
+server (1–6 % on the short round trip, 5–23 % on the long one) and as fast as HTTP/3. But when the reader jumps to a
+far image in the middle of a load, every ordinary web contender shows it two to three times sooner than our server
+does, even with no loss at all: our server finishes images it has already started sending before it answers the
+jump. That is a property of how our server queues frames today, and it is the thing to look at next; it is not a
+weakness of WebTransport that this test shows.
 
 ## 10 · For the owner, in plain words
 

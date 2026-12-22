@@ -92,8 +92,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   assumed. The comparison's brief: `claude/work-ledger:docs/transport-session-2026-11-14.md` question 2.
   *Theory and a prediction per profile, 2026-11-17:* [`evidence/stacks.md`](evidence/stacks.md) (the fill ties where the wire
   binds; setup, the ask during a fill and CPU part the arms; the protocol is TRANSPORT-PROTOCOL's).
-  *Pre-registered 2026-12-22, not run:* 1 and 3 % loss, random and in bursts, at 40 and 150 ms, on the release's `bbr`
-  with every arm on BBRv1: [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md).
+  *Measured 2026-12-22* (1 and 3 % loss, random and in bursts, at 40 and 150 ms, every arm on BBRv1, runners and the
+  relay's model only): undecided on every form; WT fills fastest (HTTP/2 ×1.02–1.23), every HTTP arm jumps ×0.30–0.55
+  of WT's time, clean included: [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
