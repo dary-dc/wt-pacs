@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 02:01 UTC
-heartbeat: 2026-12-22 02:52 UTC
+heartbeat: 2026-12-22 03:03 UTC
 by: oMC7bDz8
-outputs: claude/local-link-emulator d61a7673f, draft PR 618
+outputs: claude/local-link-emulator addd19838, draft PR 618
 
 ## Resume
 
+2026-12-22 03:03 UTC: setup run 5: snapshot WebView 162 became provider; android-37.2 system_server restart loop; image now android-36 at addd19838; setup run 6 50959532793 running; next: read it, then LINKS '' for the counted run
 2026-12-22 02:52 UTC: setup run 4: stock WebView 149.0.7827.5; system services died at the first am start; memory 4096 + service wait at d61a7673f; setup run 5 50957892609 running; next: read it, then LINKS '' for the counted run
 2026-12-22 02:41 UTC: setup run 3: install found no space; -partition-size 8192 at aaef67d1b; setup run 4 50956252876 running; next: read its rows, then LINKS '' for the counted run
 2026-12-22 02:31 UTC: setup run 2 (50953118124): Maven Central 429; mirror init script at e8cbd5833; setup run 3 50954681063 running; next: read run 3 rows (python3 /tmp summ), then LINKS '' for the counted run
