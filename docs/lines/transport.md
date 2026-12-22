@@ -111,6 +111,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
+| #622 | the WebSocket fallback: options and a recommendation, nothing built (`claude/websocket-fallback`) | draft, its review next |
 
 ## Owed runs
 
@@ -131,6 +132,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
+* The WebSocket fallback (T6): which of the four options, or none; the recommendation is the WebSocket after a failed dial,
+  remembered a day, and after a stalled session, the race removed ([`../transport/evidence/websocket-fallback.md`](../transport/evidence/websocket-fallback.md), 2026-12-22, nothing built).
 
 ## Pointers
 
