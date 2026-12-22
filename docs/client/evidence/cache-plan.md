@@ -1687,3 +1687,15 @@ parent `b390ad038` with an A/A, interleaved, 7 pairs a cell (5 for the other sto
 Every cell a tie, the A/A within 3 ms. What the fix gives back: the unfixed change's sooner first picture in the 8–49 cell
 (432 → 276 ms at 143 ms a decode) came from decoders left idle for the head; it now waits behind kept frames already with a
 decoder, as in the parent. The scroll cells of the table above, re-timed on the fix: `claude/work-ledger:docs/queue/SCROLL-BACKLOG-FIX/read.txt`.
+
+**Corrected 2026-12-22: the bound stopped the fill short** (page, protocol and rows:
+`claude/work-ledger:docs/queue/FILL-STOPS-SHORT/page.md`, raw rows `lab/waste-decode/rows-fill.jsonl` and
+`rows-fill-fix.jsonl`). The bound counted, as owed, a frame the want held that was decoded and not yet acknowledged by the
+page. A want led by such frames (the reader scrolling back over frames just decoded) spent its `decoders × perDecoder` turns
+on them, left its kept rest out, and the frames were then dropped from the order as held; once the decoders were idle nothing
+read the rest, and the acks that followed wake nothing. The window stayed short until the reader moved again. Fixed: a frame
+awaiting its ack takes no turn (`serveKept`'s `owed`); test S1b fails without it. *Measured* on the product's viewer, headless
+Chromium, SwiftShader, software decode, loopback, one 4-core container, `dbts_b1` exact HTJ2K (50 frames, window 15; open,
+20 forward, `End`, 20 back), the window as the view worker counts it 5 s and 30 s after the last key: before the fix 9 to 11
+of 15 in 6 of 6 rounds, then interleaved with the fix 11 of 15 in 5 of 6 rounds; the fix 15 of 15 at 5 s in 6 of 6.
+Behaviour, not time; one fixture, one session shape; not run on a phone, a GPU, another browser or a real link.

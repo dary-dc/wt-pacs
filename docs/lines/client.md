@@ -1,7 +1,7 @@
 # Client
 
-Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FIX); removed entries: each a line of
-`claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md`, `.../CLIENT-TRIM/map.md` or `.../CLIENT-TRIM-FIX/map.md`. The product:
+Last verified 2026-12-22 (FILL-STOPS-SHORT); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+`LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
@@ -24,20 +24,19 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`. Queued
-12-22 by WASTE-DECODE: PAINT-REUSE-FIX, IDLE-DECODERS-FIX.
+Branches outside `claude/release-v0` wait for the owner: the two APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
+`claude/phone-run`. Queued 12-22: PAINT-REUSE-FIX, IDLE-DECODERS-FIX, FILL-STOPS-SHORT-REVIEW (the fill short after a
+scroll back, fixed: draft #652).
 
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
-* `claude/device-round-3:lab/devices/release-page.js`'s `losslessTwice` waits for a second lossless press, a button
-  gone since LOSSLESS-STAYS.
+* `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty since the element's shelving (minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).

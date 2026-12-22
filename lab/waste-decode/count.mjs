@@ -137,7 +137,7 @@ while (!page) await sleep(20);
 await cdp.send("Page.navigate", { url }, page);
 log("navigated");
 
-const value = async (expression, sessionId = page) => (await cdp.send("Runtime.evaluate", { expression, returnByValue: true }, sessionId)).result.value;
+const value = async (expression, sessionId = page) => (await cdp.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId)).result.value;
 const until = async (expression, ms) => {
   const end = Date.now() + ms;
   while (Date.now() < end) { if (await value(expression).catch(() => false)) return true; await sleep(20); }
@@ -152,13 +152,26 @@ const step = async (key, n, everyMs) => {
   for (let k = 0; k < n; k++) { await press(key); steps.push(key); await sleep(everyMs); }
 };
 
+/** The window as the view worker holds it now: its `have` of `total`, and each frame's state (`controller.js` `strip`). */
+const viewWindow = async () => {
+  const [t, s] = await Promise.all([value("globalThis.__waste.ask('telemetry')"), value("globalThis.__waste.ask('strip')")]);
+  return { at: Date.now(), have: t?.have, total: t?.total, current: s?.current, states: s?.states?.join("") };
+};
+const filled = "globalThis.__waste.ask('telemetry').then((t) => t.have >= t.total)";
+const shownAt = (i) => `globalThis.__waste.shown.at(-1) === ${i}`;
+
 const first = await until("globalThis.__waste?.shown.length > 0", 60000);
+const n = (await viewWindow()).states.length;
 await step("ArrowDown", 20, 40);
 await step("End", 1, 0);
-await until("(() => { const p = globalThis.__waste.progress; return p && p.have >= p.total; })()", 60000);
-await until("globalThis.__waste.shown.at(-1) === globalThis.__waste.progress.total - 1", 10000);
+const jump = { shown: await until(shownAt(n - 1), 60000), filled: await until(filled, 60000) };
 await step("ArrowUp", 20, 40);
-await sleep(5000);
+const back = Date.now();
+const windows = [];
+for (const after of [5000, 30000]) {
+  await sleep(back + after - Date.now());
+  windows.push({ after, shown: await value(shownAt(n - 21)), ...(await viewWindow()) });
+}
 
 const rows = [];
 for (const [sessionId, info] of targets) {
@@ -168,7 +181,7 @@ for (const [sessionId, info] of targets) {
   const heap = ["page", "worker"].includes(info.type) ? await cdp.send("Runtime.getHeapUsage", {}, sessionId).catch((e) => ({ error: e.message })) : null;
   rows.push({ label: LABEL, type: info.type, url: info.url.replace(url, "/"), heap, ...JSON.parse(snap ?? "{}") });
 }
-const result = { label: LABEL, series: path.basename(SBND), exact: EXACT && path.basename(EXACT), at: new Date().toISOString(), firstPicture: first, steps: steps.length, targets: rows };
+const result = { label: LABEL, series: path.basename(SBND), exact: EXACT && path.basename(EXACT), at: new Date().toISOString(), firstPicture: first, steps: steps.length, jump, windows, targets: rows };
 const line = JSON.stringify(result);
 if (OUT) appendFileSync(OUT, line + "\n");
 console.log(line.slice(0, 400));
