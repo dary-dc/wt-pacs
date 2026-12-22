@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:04 UTC
-heartbeat: 2026-12-22 02:06 UTC
+heartbeat: 2026-12-22 02:12 UTC
 by: k9KFijWB
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-22 02:12 UTC: mutants: Python 6/6 killed; Rust 7 killed, 3 survived (sys time dropped, us->ms, stamp at write). Next: gate log, findings, verdict
 2026-12-22 02:06 UTC: 02:20 UTC: diff read (7 files, all in brief); tip reruns 23 cargo, 32 ok. Next: new tests on cf055bf29, mutants in worktree /tmp/rv
 2026-12-22 02:04 UTC: claimed. Next: the brief.
 
