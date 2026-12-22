@@ -195,6 +195,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
 | SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| FILL-WRITTEN-ONCE (appended by SENT-BYTES-FIX, 12-22) | 12-22 19:30 | SENT-BYTES-FIX done | `claude/fill-written-once` from `claude/sent-bytes-fix`: the proposal, then the change behind its tests, an interleaved run's rows; draft PR, not merged | 12-28 12:00 |
+| FILL-WRITTEN-ONCE-REVIEW | 12-22 19:30 | FILL-WRITTEN-ONCE done | blind, §Reviews; not merged | 12-29 12:00 |
 | SENT-BYTES-PAGE-FIX (added 12-22 17:08 by SENT-BYTES-REVIEW) | 12-22 17:05 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
 | SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:05 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
 | PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
@@ -1764,3 +1766,24 @@ comment budget; what the container cannot run named.
 
 By §Reviews: m1's absence of callers checked again, nothing outside m1 to m5 changed; ends "ready to merge: branch, commit" or fix rows.
 
+### FILL-WRITTEN-ONCE
+
+Appended by SENT-BYTES-FIX (`docs/transport/evidence/the-window-from-the-delivered-rate.md` §9 on `claude/sent-bytes-fix`, its
+jump count). *The defect (measured there):* on a jump during a fill the server writes the frames in flight at the ask twice,
+24–29 % of the frame bytes needed, on every QUIC arm and every form, clean `c40` included; WS writes them once; the stop of
+JUMP-WAIT-FIX does not touch it (those frames stay in the want). *The cause (read, theory):* the downloader forgets an ended
+run's frames when the ask lands (`forgetEnded`, "what the run wrote is here by then", `client/transport/downloader.js`), an
+invariant of the shared stream; since ranked streams (12-11) the ask's frame overtakes the run's, so the re-ask names frames the
+run already wrote, and their late copies are dropped on arrival. *Plan.* Decided: the defect and its count. Simplest first:
+(1) client only — keep an ended run's frames owed until each lands, re-ask only what the run cannot have written; rule it out if
+the client cannot tell which those are without the server; (2) the fill skips frames the session already wrote and was not asked
+to stop (the server finishes every stream it wrote, `docs/adr/stream-shape.md`), an ask is always served, and the client keeps a
+late frame of an ended run: a wire change, so `docs/WIRE.md` §An ask during a fill is rewritten as a proposal first and pushed
+before building. Checked by: a planner test and a downloader test that fail without the change (mutated); the contract suites;
+the sent-bytes rig's jump kind, today against the change, interleaved, `c40` and `c150`: BJ's unshown share 0.24–0.29 to under
+0.02, J and F `tie` or `better` by `aa_rule.py --bar 0.05`. A page that opens with the decision, pushed before the counted run.
+
+### FILL-WRITTEN-ONCE-REVIEW
+
+By §Reviews: the proposal against WIRE.md's other clauses (a refusal, a resumed session, a stopped stream), the tests mutated,
+the run's rows recomputed; ends "ready to merge: branch, commit" or fix rows.
