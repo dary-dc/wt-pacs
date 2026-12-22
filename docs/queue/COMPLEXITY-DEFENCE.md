@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:02 UTC
-heartbeat: 2026-12-22 03:10 UTC
+heartbeat: 2026-12-22 03:11 UTC
 by: EhQbPeUz
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Checked by: every mark cites a commit or a doc path at `aa8e4958e`; a spot-check
 
 ## Resume
 
+2026-12-22 03:11 UTC: build, ingest, decode, server pushed (d3ba2c1ae); client defender still writing. Spot-checks 1-3 ok. Next: push client.md, assemble page.md, done.
 2026-12-22 03:10 UTC: build, ingest, decode pushed (194ad390b); server, client still writing. Spot-check 1 ok (DECODE-OVERLAP-MEASURE fill -15/-12/-19 %). Next: push the rest, assemble page.md, spot-check, done.
 2026-12-22 03:09 UTC: build.md, ingest.md pushed; server, client, decode defenders still writing. Next: push each, assemble page.md, spot-check, done.
 2026-12-22 03:09 UTC: build.md pushed (ade41b7d2); four defenders (server, client, decode, ingest) still writing in /tmp/wt-ledger/docs/queue/COMPLEXITY-DEFENCE/. Next: push each, assemble page.md, spot-check, done.
