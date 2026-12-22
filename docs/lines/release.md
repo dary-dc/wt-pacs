@@ -73,8 +73,8 @@ load. *Never run*: Firefox, WebKit.
 **Open, and whose.** *The owner's*: who may open a study (ACCESS-OPTIONS) and the DNS-rebinding gap
 ([origin-rebinding](../transport/evidence/origin-rebinding.md)); the API page's decisions; telemetry's M2 ([`client.md`](client.md)
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
-`claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed dial from the list
-(V0-TEST-GAPS-CLIENT-2-REVIEW m2); the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
+`claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed connect from the list: fixed and
+tested on `claude/list-connect-worker` (2026-12-22, draft PR into this branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
 
 **Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
 (`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
