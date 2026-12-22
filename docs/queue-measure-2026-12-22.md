@@ -339,6 +339,8 @@ Closes 2026-12-29 23:59 UTC.
 | SESSION-CLOSE-ON-LEAVE-REVIEW | 12-22 22:35 | SESSION-CLOSE-ON-LEAVE done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRANSPORT-NAMES-PROPOSAL (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/transport-names-proposal`: a page; nothing built; draft PR | 12-28 12:00 |
 | TRANSPORT-NAMES-PROPOSAL-REVIEW | 12-22 22:35 | TRANSPORT-NAMES-PROPOSAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| SURFACE-CENSUS-FIX (appended by SURFACE-CENSUS-REVIEW, 12-22 23:50) | 12-22 23:50 | — | `claude/surface-census`: the page corrected in place; PR 677 updated | 12-27 12:00 |
+| SURFACE-CENSUS-FIX-REVIEW | 12-22 23:50 | SURFACE-CENSUS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-FRAMEWORKS | 12-22 22:05 | — | `claude/app-frameworks`: a page; draft PR | 12-24 12:00 |
 | APP-FRAMEWORKS-REVIEW | 12-22 22:05 | APP-FRAMEWORKS done | blind, an advocate for each option; not merged | 12-25 12:00 |
 | FAST-LINK-RUN | 12-22 22:05 | — | `claude/fast-link-run` from `claude/fast-link-design`: its §4 on a CI runner; rows; draft PR | 12-25 12:00 |
@@ -2527,3 +2529,20 @@ by: the rows' `done` field in `dark*.jsonl` read again, the corrected counts rec
 
 Blind, §Reviews: the counts recomputed from the rows, nothing but the page changed; ends "ready to merge: branch, commit"
 or fix rows.
+
+### SURFACE-CENSUS-FIX
+
+*From SURFACE-CENSUS-REVIEW* (`docs/queue/SURFACE-CENSUS-REVIEW/findings.md`). *Plan.* Docs only, on
+`claude/surface-census`, each claim corrected in place (CLAUDE.md §Docs, `docs/adr/disk-access.md` §2 the model), not
+dropped: (1) B1: `surface-census/page.md` C5 and M2 and the page's P4 row say that `check-view.js:97` reads
+`stats().exact`, that `seen` holds no per-route exactness, name the lab readers, and P4 becomes "stays unless the lab
+counts the split itself"; (2) M2: P2's row says `View.connect`'s one-call form is the app's (`docs/design/client.md:21`,
+`viewer.js:350`) and stays, `client.md` C7 to match; M1: U1's row says an old alias is refused by name; (3) m2: P6's
+"never run" scoped to the viewer checks, the paint check named; (4) m4: the plain-words paragraph says exact and a drop
+were not run; (5) m5: the row and arm names replaced by what each is, and `docs/lines/client.md`'s "everywhere" back to
+"on phones and desktops". Checked by: `git grep` of each corrected file:line; comment budget; nothing outside `docs/`.
+
+### SURFACE-CENSUS-FIX-REVIEW
+
+Blind, §Reviews: each finding of `docs/queue/SURFACE-CENSUS-REVIEW/findings.md` the fix names is closed in place,
+nothing else changed; ends "ready to merge: branch, commit" or fix rows (the census itself is not merged by any row).
