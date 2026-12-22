@@ -980,9 +980,9 @@ the dwell: a constant that matches the estimator ships, the rule [`adr/client-wi
   ([`decode/README.md`](decode/README.md) §A frame that did not decode).
 * **Pixels written once, into an `ArrayBuffer` the decoder transfers** to the consumer: one owner at a
   time, counted by the collector (*corrected 2026-12-03*: a `SharedArrayBuffer` until then;
-  [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Cross-origin
-  isolation is still required, by the cine's `wait` clock (`client/view/clock.js`, `Atomics.wait` on a
-  shared cell), and `connect` refuses without it.
+  [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Nothing the product
+  runs needs cross-origin isolation; the lab's `wait` clock and `pixels: "shared"` do
+  ([`client/evidence/isolation-need.md`](client/evidence/isolation-need.md)).
 * **Sign extension and the sample range in one pass**, or in the decoder's own pack where the build
   provides it ([`decode/README.md`](decode/README.md) §The range in the pack).
 * `frame` goes to the consumer; `done` goes to the downloader, carrying the wire buffer back to the

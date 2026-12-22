@@ -34,12 +34,16 @@ function theListsAreTheKeysTheDownloaderReads() {
 }
 theListsAreTheKeysTheDownloaderReads();
 
-// The cine's clock waits on a SharedArrayBuffer, so a page that is not cross-origin isolated is refused.
-globalThis.crossOriginIsolated = false;
-check(/cross-origin isolated/.test(await refusal({})), "a page not cross-origin isolated is refused");
-// Undecoded bytes need no shared memory: that start gets as far as starting the downloader.
-const isolated = await Promise.race([refusal({ decode: false }), new Promise((r) => setTimeout(() => r("no start in 1 s"), 1000))]);
-check(/start posted/.test(isolated), `decode: false is not refused for isolation (${isolated})`);
+/** Nothing the product runs needs shared memory, so a page that is not cross-origin isolated starts, decoding or not: docs/client/evidence/isolation-need.md. */
+async function aPageNotIsolatedStarts() {
+  globalThis.crossOriginIsolated = false;
+  for (const opts of [{}, { decode: false }]) {
+    const got = await Promise.race([refusal(opts), new Promise((r) => setTimeout(() => r("no start in 1 s"), 1000))]);
+    check(got === "start posted", `${JSON.stringify(opts)} starts on a page not isolated (${got})`);
+  }
+  globalThis.crossOriginIsolated = true;
+}
+await aPageNotIsolatedStarts();
 
 /** The page acknowledges every frame it is handed, and reports an unreadable delivery with its decoder's id. */
 async function acksAndUnreadable() {

@@ -581,7 +581,7 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
 | `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
-| `groupLength` a whole number ≥ 1; cross-origin isolation unless `decode: false` | `consumer.test.mjs` | not checked |
+| `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
 frame waits in a queue only while no decoder can take it, and moving it frees none), the record's
@@ -603,9 +603,9 @@ python3 server/dev-server.py --port 8765
 # then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
 ```
 
-**The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`
-(`view/clock.js`), and `DownloaderClient.connect` refuses without it. Pixels are an `ArrayBuffer` the
-decoder transfers (a `SharedArrayBuffer` under the lab's `pixels: "shared"`). `dev-server.py` and `deploy/nginx` both send the headers.
+**Cross-origin isolation is the lab's**: its `wait` clock blocks on a `SharedArrayBuffer`, and its `pixels: "shared"`
+makes frames of them (refused on a page not isolated). The product's pixels are an `ArrayBuffer` the decoder transfers,
+and it runs without isolation ([`isolation-need.md`](../docs/client/evidence/isolation-need.md)). `dev-server.py` and `deploy/nginx` both send the headers.
 
 **The transport is a seam.** `config.transport` is a module URL exporting `TransportSession`,
 defaulting to `client/transport/ts/dist/session.js`. A third implementation plugs in there without

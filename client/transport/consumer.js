@@ -242,9 +242,6 @@ export function configOf(opts) {
   if (!Number.isInteger(g) || g < 1 || (g > 1 && !Number.isInteger(opts.frameCount))) {
     throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
   }
-  if (!globalThis.crossOriginIsolated && opts.decode !== false) {
-    throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
-  }
   return opts;
 }
 

@@ -354,3 +354,8 @@ stills are a stack of exact frames once the ingest admits a real series (mixed s
 source: refused today). Over 12 bits waits with tiles (2026-10-10). A frame larger than the device's largest texture
 is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothing and said nothing;
 [`../../client/paint/README.md`](../../client/paint/README.md) §The contract). *Decides:* the `non-cine-series` page, then the owner.
+
+**Whether the deploy keeps the cross-origin isolation headers.** Nothing the product runs needs isolation (2026-12-22,
+read, not run: [`isolation-need.md`](evidence/isolation-need.md)); the lab's `wait` clock and `pixels: "shared"` do.
+Keeping them costs a viewer framed by, or opened from, another origin's page (derived from the browsers' rules) and buys
+the product nothing. *Decides:* the owner.
