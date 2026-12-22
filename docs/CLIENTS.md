@@ -89,6 +89,8 @@ that never reached the server (`ready` rejected or past its deadline, or no `Web
 error `unreached`) is followed at once by a WebSocket dial; a series refused behind `ready` is not. If the WebSocket
 opens, the page stays on it, and when that was the page's first dial the host is remembered a day (IndexedDB, in the
 worker), so the next page dials the WebSocket first; if that fails, WebTransport is dialled and the host forgotten.
+Beside a first dial's WebSocket session, one WebTransport dial is made and closed: if it reaches the server, the host
+is forgotten (a network down as the page opened, or UDP that passes again).
 Both failing throws WebTransport's error and remembers nothing. A session proved silent (the stall watch, an ask's
 timeout) re-dials over the WebSocket for the rest of the page, unremembered. The race of both, built before, was
 removed (its last commit `524e57ed0`). Why, and what each case costs:

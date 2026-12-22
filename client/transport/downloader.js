@@ -860,7 +860,7 @@ async function openSession(opening) {
   return next;
 }
 
-/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial sets the host's memory. */
+/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
 async function dialEither(options, first) {
   const host = new URL(dial.url).hostname;
   if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;

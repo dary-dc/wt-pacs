@@ -149,6 +149,8 @@ B and C are separate commits, so C reverts alone.
   waits on nothing; a re-dial's fallback (an outage, a network change) is not remembered.
 * Both failing: WebTransport's error stands, nothing is remembered.
 * A remembered host dials the WebSocket first; if that fails, WebTransport, and on success the host is forgotten.
+* Beside a first dial's WebSocket session (a fallback or a remembered host), one WebTransport dial is made and closed at
+  once; if it reaches the server, the host is forgotten (§A network down as the page opens, below).
 * A session proved silent (the stall watch, an ask's 15 s timeout) re-dials over the WebSocket for the rest of the page,
   unremembered; a lab network-change re-dial and a closed session do not move it.
 * The downloader tells its consumer the carrier at each dial; the lab's result carries it (`overWebSocket`).
@@ -184,8 +186,9 @@ a behaviour's, never a reader's on a link. Rows: [`lab/websocket-fallback/rows/`
 | no `WebTransport` in the worker | fails: "WebTransport is not defined" | WebSocket at once, 40/40, 191 ms |
 
 In the outage the page ended on WebTransport: its WebSocket re-dial failed while both relays were down, and the
-WebTransport dial after it answered once they came back. Which answers first is a matter of timing; either way nothing is
-remembered.
+WebTransport dial after it answered once they came back. *Corrected 2026-12-22:* that relay *refused* TCP while down,
+which is a server down, not a network down, so this row shows no network change kept on WebTransport. With TCP held
+unanswered instead, the same outage ends on the WebSocket (below). Either way nothing is remembered.
 
 **What the stand-ins lack.** The silent session is a relay that stops passing UDP, not Safari: no Safari, no macOS 15
 ran here, so C's effect on the 7-frame stall is **derived**, not measured. The outage is not a network change: no new
@@ -193,9 +196,52 @@ address, no `change` event, no radio. No phone, no real link, no field rate: who
 is still the **theory** of §B and §C. "No `WebTransport`" is the global deleted in the worker, not a browser without it.
 
 **Who is moved for no reason, and how they come back.** A reader whose first dial of the day failed for a passing
-reason while the WebSocket answered: a day on the WebSocket, back the next day, or at once if the WebSocket fails. A
+reason while the WebSocket answered: that page on the WebSocket, back on the next once the probe reaches the server
+(before 2026-12-22's fix: a day, measured below). A
 reader whose session went silent 3 s for a passing reason: the rest of that page, back on the next. A re-dial's fallback
 (an outage, a network change) is the page's only. A refused series and a server down move no one.
+
+### A network down as the page opens (fix, 2026-12-22)
+
+The review of #650 (**measured**, its rows at `3c3a66c82`) found that a network down for 3 s or more as a page opened
+remembered the host for a day: 20 of 20 rows with *D* from 3 000 to 8 000 ms, the next page on the WebSocket. Its
+relay held TCP unanswered while down (a dropped SYN's stand-in), where the check above refused it.
+
+**The fix** (`claude/websocket-fallback-build` `4e6d4fb90`, the review's option A in the order that loses nothing): the
+host is remembered at the fallback as before, and a WebTransport dial beside the WebSocket session forgets it if it
+reaches the server; the same dial on a page opened over the WebSocket from memory is the way back sooner than a day. A
+first form that remembered only after the probe was also unreached (`587a29812`) lost the memory on a page closed
+within the probe's wait, Chromium's ~4 s handshake timeout behind a UDP block: in this check IndexedDB was empty when
+the first page's fill ended and written 4 to 6 s later only while the page stayed open, and in two runs the page opened
+once UDP passed dialled WebTransport, no host having been remembered. Product +14 −4 (the downloader); its tests +35 −9; the viewer's check +25 −10.
+
+**Tests, failed first and mutated.** Against `3c3a66c82`'s downloader the changed tests fail 5 checks (an unreached
+dial's probe; a blip at open forgotten and the probe's session closed; a remembered host's unreached probe keeping the
+memory; a probe that reaches forgetting). Eight mutants each fail one or more: the probe not run, run on every dial,
+never forgetting, forgetting on a failed probe, its session left open, the fallback's memory removed, the idle guard on
+C dropped (the review's m1: now asserted in the idle network-change test), the way back on a failed WebSocket removed.
+
+**On the product's viewer** (**measured**, same fixtures as above but TCP held while down; one run each, a behaviour,
+never a reader's time). `fallback-check.mjs` 18 of 18 ([rows](../../../lab/websocket-fallback/rows/2026-12-22-fix-be09e0471.txt)):
+
+| case | built (`3c3a66c82`) | fixed |
+| --- | --- | --- |
+| UDP swallowed, first open; reopen | WebSocket 4 148 ms; WebSocket first, 137 ms | WebSocket 4 211 ms; WebSocket first, 198 ms |
+| … once UDP passes again | the WebSocket, the day's memory | that page the WebSocket, its probe forgets; the next WebTransport |
+| both down 1 s / 3 s / 5 s as the page opens | not run | WebTransport / WebSocket / WebSocket; each next page WebTransport |
+| both down 5 s mid-fill (TCP held) | not run (TCP refused: WebTransport) | WebSocket, 1 re-dial; the next page WebTransport |
+
+The review's `blip-check.mjs`, run unchanged (both paths down 0 to 8 000 ms from navigation, two rounds in ascending
+order, not interleaved): the next page on WebTransport in **20 of 20** rows, the page itself on the WebSocket for
+*D* ≥ 3 000 ms as before ([rows](../../../lab/websocket-fallback/rows/2026-12-22-blip-at-open-94b5a705d.txt)). Fixture
+limits: loopback, headless Chromium, a held connection accepts at once where a real dropped SYN is resent at about 1,
+3, 7 s (**theory**); no `change` event, no new address, no phone. The check waits 6 s after the reopen before UDP
+passes, so the reopen's probe cannot forget the host a page early; on a real link that earlier forgetting is the
+intended behaviour.
+
+**What is left (theory).** A page closed within the probe's own wait after a blip (the network back, the probe not yet
+answered: one round trip on a healthy link) keeps the day's memory; the probe adds one WebTransport handshake to the
+server per first dial over the WebSocket.
 
 ## Scope
 
@@ -225,3 +271,9 @@ that failed before now works: with UDP blocked the first page waits about 4 seco
 and every page after that the same day opens at once; a browser without WebTransport fills at once; a connection that
 goes silent mid-fill finishes over the WebSocket. A server that is down, or a series it refuses, still fails as before
 and is not remembered, so it cannot strand anyone on the WebSocket. Not yet seen: a real Safari, a phone, a real network.
+
+*Fixed, 2026-12-22.* The review found that a network down for three seconds or more just as a page opened (a laptop
+waking, a phone between networks) moved the reader to the backup for a whole day. Now, once the backup is up, the viewer
+quietly tries the fast connection once; if it gets through, the server is forgotten and the next page uses the fast
+connection again. On our test machine that held in all 20 tries, and a network that really blocks UDP is still
+remembered. The same try also brings a reader back the day their network stops blocking UDP, not the day after.
