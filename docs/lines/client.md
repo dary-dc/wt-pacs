@@ -28,7 +28,7 @@ Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/r
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **The default's keep depth** (2026-12-22): `claude/keep-ahead-depth`, page [`keep-ahead-depth.md`](../client/evidence/keep-ahead-depth.md),
-rows `lab/keep-ahead-depth/rows/`; draft PR into `claude/release-v0`, no product change; outcome Z provisional; its blind review
+rows `lab/keep-ahead-depth/rows/`; draft PR 656 into `claude/release-v0`, no product change; outcome Z provisional; its blind review
 with an advocate per K is next. The far jump's slow mode and the stop's effect on the viewer are queued as fix rows.
 
 **Known, not carried by a row:**
