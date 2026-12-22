@@ -56,7 +56,9 @@ Closes 2026-12-29 23:59 UTC.
 | RELAY-HOP-COST-FIX-REVIEW | 12-22 02:00 | RELAY-HOP-COST-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | HTJ2K-TRANSPORTS-PROTOCOL | 12-22 00:00 | — | `claude/htj2k-transports`: the page only; draft PR | 12-24 12:00 |
 | HTJ2K-TRANSPORTS-PROTOCOL-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL done | blind, §Reviews, an advocate for each transport; not merged | 12-25 12:00 |
-| HTJ2K-TRANSPORTS-RUN | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-REVIEW done | the same branch: harness, rows, results | 12-27 12:00 |
+| HTJ2K-TRANSPORTS-PROTOCOL-FIX | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-REVIEW done | `claude/htj2k-transports`: the page amended, B1-B4 and m1-m8; PR 603 | 12-24 20:00 |
+| HTJ2K-TRANSPORTS-PROTOCOL-FIX-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
+| HTJ2K-TRANSPORTS-RUN | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-FIX-REVIEW done | the same branch: harness, rows, results | 12-27 12:00 |
 | HTJ2K-TRANSPORTS-RUN-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-RUN done | blind, §Reviews; not merged | 12-28 12:00 |
 | SHORT-TRANSFER-GAP | 12-22 00:00 | — | `claude/short-transfer-gap`; page, rows; draft PR | 12-25 12:00 |
 | SHORT-TRANSFER-GAP-REVIEW | 12-22 00:00 | SHORT-TRANSFER-GAP done | blind, §Reviews; not merged | 12-26 12:00 |
@@ -272,6 +274,18 @@ frames, and on which links. *Plan.* The codec fixed (HTJ2K, stored bytes); WebTr
 the cells nobody has: loss of 1 and 3 %, random and in bursts, at mobile round trips, a fill, a jump during a fill, the
 wait between frames at p99. The metric, the noise rule, the rounds and the verdict's rule fixed on the page. The same congestion
 controller on every arm, or its difference named as the thing measured. State first which published result would make a cell needless.
+
+### HTJ2K-TRANSPORTS-PROTOCOL-FIX
+
+*Plan.* Decides nothing new: the page passes its review. Read `docs/queue/HTJ2K-TRANSPORTS-PROTOCOL-REVIEW/findings.md`; amend
+`docs/transport/evidence/exact-frames-under-loss.md` in place for B1 (a TUN-plane drop log owed by the build, or another run-length
+check), B2 (relay seeded per visit, or a pilot check with mutant that WT and WT′ drop different packets), B3 (a timed-out visit
+counts against its arm, never `VOID`), B4 (outcome B split by arm, each with its conditions), then m1-m8. Docs only; the amended
+commit is the one the run cites. By a session that wrote neither the page nor its review.
+
+### HTJ2K-TRANSPORTS-PROTOCOL-FIX-REVIEW
+
+Blind, §Reviews: each of B1-B4 closed and m1-m8 handled, nothing else changed. Ends "ready to run: branch, commit" or fix rows.
 
 ### HTJ2K-TRANSPORTS-RUN
 
