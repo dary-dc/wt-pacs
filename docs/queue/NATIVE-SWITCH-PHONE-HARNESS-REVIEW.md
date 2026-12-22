@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:38 UTC
-heartbeat: 2026-12-22 01:38 UTC
+heartbeat: 2026-12-22 01:41 UTC
 by: xKDwiEFj
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ fix row and its review; else "ready to merge: branch, commit". Not merged (row s
 
 ## Resume
 
+2026-12-22 01:41 UTC: 2026-12-22 01:41 UTC: diff read against §5.3; cargo test -p switch-client 19/19 and phone_test.py 23 ok rerun at cf055bf29 (worktree /tmp/wt-rev); next: mutants, findings.md in docs/queue/NATIVE-SWITCH-PHONE-HARNESS-REVIEW/
 2026-12-22 01:38 UTC: claimed. Next: the brief.
 
 ## Result
