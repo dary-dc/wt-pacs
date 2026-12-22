@@ -11,8 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ARMS = ["WT", "WT'", "WS", "H2", "H3"]
-METRICS = {"F": "plain", "G": "plain", "J": "jump", "JF": "jump", "F0": "plain"}
+METRICS = {"F": "plain", "G": "plain", "J": "jump", "JF": "jump", "F0": "plain", "B": "plain", "BJ": "jump"}
 AA_RULE = Path(__file__).resolve().parent.parent / "scripts" / "aa_rule.py"
 
 
@@ -22,12 +21,17 @@ def by_round(rows, arm, metric, rounds, strict):
     return [val.get(k) for k in range(rounds)]
 
 
-def cells(rows, form, metric, strict):
+def arms_of(rows):
+    """WT, WT', then every other arm as the rows first name it."""
+    return ["WT", "WT'"] + [a for a in dict.fromkeys(r["arm"] for r in rows) if a not in ("WT", "WT'")]
+
+
+def cells(rows, form, metric, strict, arms):
     kind = METRICS[metric]
     rows = [r for r in rows if r["kind"] == kind]
     rounds = max((r["round"] for r in rows), default=-1) + 1
     return {f"{form}/{metric}/{a}": {"ref": by_round(rows, "WT", metric, rounds, strict), "aa": by_round(rows, "WT'", metric, rounds, strict),
-                                     "arm": by_round(rows, a, metric, rounds, strict)} for a in ARMS[2:]}
+                                     "arm": by_round(rows, a, metric, rounds, strict)} for a in arms[2:]}
 
 
 def verdicts(paths):
@@ -53,6 +57,7 @@ def main(out_dir, files):
     rows = [json.loads(line) for f in files for line in Path(f).read_text().splitlines() if line.strip()]
     for form in dict.fromkeys(r["form"] for r in rows):
         fr = [r for r in rows if r["form"] == form]
+        arms = arms_of(fr)
         runs = sorted(dict.fromkeys(r["run"] for r in fr))
         voids = [r for r in fr if r.get("void") or r.get("crash")]
         core = [r["busiestCore"]["visit"] for r in fr if r.get("busiestCore")]
@@ -60,19 +65,19 @@ def main(out_dir, files):
         print(f"### {form} · runs {', '.join(runs)}\n\n{len(fr)} visits, {len(voids)} VOID; busiest core over a visit: median "
               f"{statistics.median(core):.2f}, max {max(core):.2f}; over a second: max {max(peak):.2f}\n" if core else f"### {form}\n")
         readings = [True, False] if len(voids) > 0.25 * len(fr) else [True]
-        for metric in METRICS:
+        for metric in [m for m in METRICS if any(r.get(m) is not None for r in fr)]:
             for strict in readings:
                 paths = []
                 for run in runs:
                     path = out_dir / f"{form}.{metric}.run{run}{'' if strict else '.paired'}.aa.json"
-                    path.write_text(json.dumps(cells([r for r in fr if r["run"] == run], form, metric, strict)) + "\n")
+                    path.write_text(json.dumps(cells([r for r in fr if r["run"] == run], form, metric, strict, arms)) + "\n")
                     paths.append(path)
                 said = verdicts(paths)
                 label = "" if len(readings) == 1 else (" — strict" if strict else " — round-paired")
                 print(f"{metric}{label}\n\n| arm | median ratio to WT, by run | TIMEOUT | VOID | aa_rule |{' G99 ms |' if metric == 'G' else ''}\n"
                       f"| --- | --- | --- | --- | --- |{' --- |' if metric == 'G' else ''}")
                 of_kind = [r for r in fr if r["kind"] == METRICS[metric]]
-                for arm in ARMS:
+                for arm in arms:
                     mine = [r for r in of_kind if r["arm"] == arm]
                     ratios = " / ".join(ratio([r for r in of_kind if r["run"] == run], metric, arm, strict) for run in runs)
                     g99 = ""

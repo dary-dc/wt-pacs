@@ -1,7 +1,11 @@
 // The run's metrics and checks against hand-made visits:  node lab/htj2k-transports/checks.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FILL, JUMP_TO, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
+import { FILL, JUMP_TO, countsAgree, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
+import { ccSummary, pathTotals, tcpCounts } from "./server-counts.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const stamps = (f) => Object.fromEntries(FILL.map((i) => [i, f(i)]));
 const relay = (lost = [0, 0], lines = lost) => ({
@@ -149,4 +153,111 @@ test("a visit whose dial or fetches failed counts against its arm", () => {
   const ws = plain({ lastByte: {}, failed: "Opening handshake failed.", timedOut: true, tcpCongestion: [] });
   assert.equal(judge(ws, { tcp: true, ws: true }), null);
   assert.equal(ws.void, undefined);
+});
+
+const ranges = Array.from({ length: 50 }, (_, i) => [i * 1000, 1000 + i]);
+const quinnRow = (over = {}) => plain({ server: { sentBytes: 20_000, sentPackets: 20, lostBytes: 2_500 },
+  relay: { ...relay(), bytes: { "client->server": { sent: 1, lost: 0, overflowed: 0, codel: 0 },
+    "server->client": { sent: 9_000, lost: 0, overflowed: 11_560, codel: 0 } }, unread: { "client->server": 0, "server->client": 0 } }, ...over });
+
+/** sent-bytes.md §2: the ratio is the server's IP bytes (UDP payload + 28 B a datagram) over the owed frames' envelopes, split into resent, unshown and headers. */
+test("the sent-bytes ratio and its split, for a quinn arm", () => {
+  const s = sentBytes(quinnRow(), ranges);
+  const needed = FILL.reduce((n, i) => n + 1000 + i, 0);
+  assert.equal(s.needed, needed);
+  assert.equal(s.server, 20_000 + 28 * 20);
+  assert.equal(s.ratio, (20_000 + 28 * 20) / needed);
+  assert.equal(s.resent, 2_500);
+  assert.equal(s.unshown, 0);
+  assert.equal(s.headers, 20_560 - needed - 2_500);
+  assert.equal(s.relayOffered, 20_560);
+  assert.equal(s.relayCrossed, 9_000);
+});
+
+/** Unshown is what the server wrote past the owed frames when its report says, else the delivered frames that were not owed. */
+test("unshown from the server's report, else from the frames delivered", () => {
+  const delivered = quinnRow({ lastByte: { ...stamps((i) => i), 16: 5, 17: 6 } });
+  assert.equal(sentBytes(delivered, ranges).unshown, 1016 + 1017);
+  const written = Object.fromEntries([...FILL, 16, 16].map((i) => [i, 1000 + i]));
+  delivered.server.frames = { ...written, 16: 2 * 1016 };
+  assert.equal(sentBytes(delivered, ranges).unshown, 2 * 1016);
+});
+
+/** A kernel arm counts `ss`'s bytes_sent plus 52 B a segment, and bytes_retrans as resent; a jump owes frame 40 too. */
+test("the sent-bytes ratio for a kernel arm on a jump", () => {
+  const row = plain({ kind: "jump", tcp: { bytesSent: 30_000, bytesRetrans: 100, segsOut: 25 } });
+  const s = sentBytes(row, ranges);
+  assert.equal(s.needed, FILL.reduce((n, i) => n + 1000 + i, 0) + 1040);
+  assert.equal(s.server, 30_000 + 52 * 25);
+  assert.equal(s.resent, 100);
+});
+
+/** §2's count check voids a quinn visit whose sent bytes and the link's offered bytes differ by more than 1 %, and only a quinn visit. */
+test("the count check", () => {
+  const row = quinnRow();
+  row.sent = sentBytes(row, ranges);
+  assert.equal(countsAgree(row), true);
+  judge(row, {});
+  assert.equal(row.void, undefined);
+  const off = quinnRow({ server: { sentBytes: 21_000, sentPackets: 20, lostBytes: 0 } });
+  off.sent = sentBytes(off, ranges);
+  judge(off, {});
+  assert.match(off.void.join(), /count check/);
+  const unread = quinnRow({ server: { sentBytes: 21_000, sentPackets: 20, lostBytes: 0 } });
+  unread.relay.unread["server->client"] = 1;
+  unread.sent = sentBytes(unread, ranges);
+  assert.equal(countsAgree(unread), true);
+  const tcp = plain({ tcp: { bytesSent: 1e6, bytesRetrans: 0, segsOut: 10 }, tcpCongestion: ["bbr"] });
+  tcp.sent = sentBytes(tcp, ranges);
+  assert.equal(countsAgree(tcp), true);
+});
+
+test("the relay's byte tally and its unread packets, each way", () => {
+  const t = tally("tun client->server sent 10 lost 2 overflowed 0 codel 0 | server->client sent 30 lost 4 overflowed 1 codel 0 promoted 0 not-ipv4 0 | unread 7 9\n"
+    + "tun bytes client->server sent 500 lost 100 overflowed 0 codel 0 | server->client sent 42000 lost 5000 overflowed 1400 codel 3");
+  assert.deepEqual(t.bytes["server->client"], { sent: 42000, lost: 5000, overflowed: 1400, codel: 3 });
+  assert.deepEqual(t.unread, { "client->server": 7, "server->client": 9 });
+});
+
+/** Check 1 reads the controller each arm asks for: `bbr-bound` passes for WT-bound and fails for an arm that wants bbr. */
+test("check 1 reads the arm's own controller", () => {
+  const bound = plain({ banner: "transport=congestion=bbr-bound\ntelemetry=present" });
+  judge(bound, { quic: ["transport"], cc: "bbr-bound" });
+  assert.equal(bound.void, undefined);
+  judge(bound, { quic: ["transport"] });
+  assert.match(bound.void.join(), /check 1/);
+});
+
+/** The kernel link takes the rate, queue and delay alone, and its visits skip the relay's self-timing guard. */
+test("the queue and kernel forms", () => {
+  assert.deepEqual(relayArgs("c150-q400").slice(0, 5), ["--tun", "--rate-kbit", "20000", "--queue-ms", "400"]);
+  assert.deepEqual(relayArgs("c150-kernel"), ["--rate-kbit", "20000", "--queue-ms", "100", "--delay-ms", "75"]);
+  const row = plain({ relay: { ...relay(), guardP99: undefined, kernel: true } });
+  judge(row, {});
+  assert.equal(row.void, undefined);
+});
+
+/** The controller trace's summary: bytes and time under each mode, counted under the mode after each batch, and the late window. */
+test("the controller trace by mode", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cc-"));
+  const row = (conn, t, mode, delivered, lost, window) => JSON.stringify({ conn, t_us: t, window, pacing: 1, in_flight: window, delivered, lost,
+    srtt_us: 200, min_rtt_us: 150, mode });
+  fs.writeFileSync(`${dir}/cc.jsonl`, [row(1, 0, "Startup", 0, 0, 10), row(1, 1000, "Startup", 100, 5, 20), row(1, 3000, "Drain", 150, 25, 30),
+    row(1, 4000, "ProbeBw", 300, 25, 40), row(2, 0, "Startup", 0, 0, 1)].join("\n") + "\n");
+  const c = ccSummary(`${dir}/cc.jsonl`);
+  assert.deepEqual(c.byMode, { Startup: { ms: 1, delivered: 100, lost: 5 }, Drain: { ms: 2, delivered: 50, lost: 20 }, ProbeBw: { ms: 1, delivered: 150, lost: 0 } });
+  assert.equal(c.startupEndMs, 3);
+  assert.equal(c.windowMax, 40);
+  assert.equal(c.late.window, 30);
+  assert.equal(c.conns, 2);
+  fs.writeFileSync(`${dir}/path.jsonl`, [{ closed: false, sent_bytes: 1 }, { closed: true, sent_bytes: 900, sent_packets: 3, lost_bytes: 7,
+    lost_packets: 1, current_mtu: 1452 }].map((r) => JSON.stringify(r)).join("\n"));
+  assert.deepEqual(pathTotals(`${dir}/path.jsonl`), { sessions: 1, sentBytes: 900, sentPackets: 3, lostBytes: 7, lostPackets: 1, mtu: 1452 });
+  assert.deepEqual(pathTotals(`${dir}/none.jsonl`), {});
+});
+
+test("ss's counters, summed over connections", () => {
+  const ss = "ESTAB 0 0 10.77.0.2:4433 10.77.0.1:5000\n\t bbr wscale:7,7 bytes_sent:1000 bytes_retrans:10 segs_out:5 data_segs_out:4\n"
+    + "ESTAB 0 0 10.77.0.2:4433 10.77.0.1:5001\n\t bbr wscale:7,7 bytes_sent:500 segs_out:2 data_segs_out:1";
+  assert.deepEqual(tcpCounts(ss), { connections: 2, bytesSent: 1500, bytesRetrans: 10, segsOut: 7, dataSegsOut: 5 });
 });

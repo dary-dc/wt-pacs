@@ -222,7 +222,9 @@ class FqCodel:
             self.new.append(f)
         while limit and self.packets > limit or limit_bytes and self.bytes > limit_bytes:
             fattest = max(self.flows.values(), key=lambda x: x.bytes)
-            self._pop(fattest)[2].overflowed += 1
+            item = self._pop(fattest)
+            item[2].overflowed += 1
+            item[2].bytes[2] += item[1]
 
     def _pop(self, f):
         item = f.q.popleft()
@@ -237,6 +239,7 @@ class FqCodel:
             if not f.codel.drop(now, now - item[0], f.bytes):
                 return item
             item[2].managed += 1
+            item[2].bytes[3] += item[1]
         return None
 
     def dequeue(self, now):
@@ -307,6 +310,8 @@ class Pipe:
         self.pending = []
         self.seq = 0
         self.sent = self.lost = self.overflowed = self.managed = self.arrived = 0
+        # IP bytes each way, for the tun plane's `bytes` line: sent, lost, overflowed, codel.
+        self.bytes = [0, 0, 0, 0]
         self.drop_log = None
         # Set on the tun plane's pipes: the log then holds the model's drops, by arrival index.
         self.direction = None
@@ -331,6 +336,7 @@ class Pipe:
         self.arrived += 1
         if self.lossy and (blacked_out or self._drop()):
             self.lost += 1
+            self.bytes[1] += len(payload)
             self._dropped(now, "blackout" if blacked_out else "loss", len(payload))
             return
         link = self.link
@@ -345,11 +351,13 @@ class Pipe:
         if (self.limit and len(link.tx) >= self.limit
                 or self.limit_bytes and link.queued + size > self.limit_bytes):
             self.overflowed += 1
+            self.bytes[2] += size
             self._dropped(now, "overflow", size)
             return
         dequeue = max(now, link.next_free)
         if self.lossy and link.codel and link.codel.drop(dequeue, dequeue - now, link.queued):
             self.managed += 1
+            self.bytes[3] += size
             self._dropped(now, "codel", size)
             return
         link.count(flow, size, dequeue - now)
@@ -380,6 +388,7 @@ class Pipe:
             due, _, payload, to = heapq.heappop(self.pending)
             out.append((due, payload, to))
         self.sent += len(out)
+        self.bytes[0] += sum(len(p) for _, p, _ in out)
         return out
 
 
@@ -724,7 +733,9 @@ class TunPlane:
                 "sent %d lost %d overflowed %d codel %d promoted %d not-ipv4 %d | unread %d %d"
                 % (a.sent, a.lost, a.overflowed, a.managed, b.sent, b.lost, b.overflowed,
                    b.managed, self.promoted, self.not_ipv4, self._unread([], "wtc"),
-                   self._unread(["nsenter", "--net=" + self.netns], "wts")))
+                   self._unread(["nsenter", "--net=" + self.netns], "wts"))
+                + "\ntun bytes client->server sent %d lost %d overflowed %d codel %d | server->client sent %d lost %d overflowed %d codel %d"
+                % (*a.bytes, *b.bytes))
 
 
 def parse_pair(s):

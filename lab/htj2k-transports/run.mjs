@@ -13,7 +13,8 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
-import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
+import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
+import { ccSummary, pathTotals, reportFrames, serverCpuMs, tcpCounts } from "./server-counts.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const HERE = path.join(ROOT, "lab/htj2k-transports");
@@ -63,8 +64,12 @@ const ARMS = {
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
     switches: MUTATE === "no-force-quic" ? [] : [`--origin-to-force-quic-on=${SERVER_IP}:${GET_PORT}`] },
+  // docs/transport/evidence/sent-bytes.md §4: WT with one server setting changed each.
+  "WT-window": { ...WT, serverArgs: ["--send-window-bytes", "625000"] },
+  "WT-bound": { ...WT, serverArgs: ["--congestion", "bbr-bound"], cc: "bbr-bound" },
+  "WT-burst": { ...WT, serverArgs: ["--segmentation-offload", "false"] },
 };
-const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? Object.keys(ARMS).join(",")).split(",");
+const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
 const KINDS = (arg("--kinds") ?? MUTANTS[MUTATE]?.kinds.join(",") ?? "plain,jump").split(",");
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "htj2k-transports-"));
@@ -104,6 +109,7 @@ const median = (v) => [...v].sort((a, b) => a - b)[(v.length - 1) >> 1];
 sh(`taskset -a -p -c 2,3 ${process.pid} >/dev/null; ip link set lo up`);
 const meta = JSON.parse(fs.readFileSync(path.join(SERIES, "metadata.json"), "utf8"));
 const digests = [...meta.digests.frames];
+const ranges = JSON.parse(fs.readFileSync(path.join(SERIES, "series.index.json"), "utf8")).ranges;
 if (MUTATE === "digest") digests[0] = digests[0].replace(/^./, (c) => (c === "0" ? "1" : "0"));
 fs.mkdirSync(path.join(HERE, "dist"), { recursive: true });
 fs.copyFileSync(path.join(SERIES, "series.index.json"), path.join(HERE, "dist/series.index.json"));
@@ -142,8 +148,10 @@ async function startServer(arm, netns) {
   }
   const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "1", SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
-    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
-  `${T}/server.log`);
+    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin"),
+    ...(arm.serverArgs ?? [])],
+  `${T}/server.log`, { WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_PATH: `${T}/path.jsonl`, WTPACS_CC_TRACE: `${T}/cc.jsonl`,
+    WTPACS_TELEMETRY: "1", WTPACS_TELEMETRY_PATH: `${T}/report.json` });
   await until(`${T}/server.log`, "telemetry=");
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
@@ -152,8 +160,9 @@ async function visit(round, name, kind, prev) {
   const arm = ARMS[name];
   const seed = seedOf(FORM, RUN, round, name, kind);
   const row = { form: FORM, run: RUN, round, arm: name, kind, prev, seed, pilot: PILOT, mutate: MUTATE || undefined, page: PAGE_COMMIT, at: new Date().toISOString() };
-  const relay = start("taskset", ["-c", "0", "python3", "lab/scripts/link_impair.py", ...relayArgs(FORM, MUTATE), "--seed", String(seed),
-    "--drop-log", `${T}/drops.log`], `${T}/relay.log`);
+  for (const f of ["path.jsonl", "cc.jsonl", "report.json", "drops.log"]) fs.rmSync(`${T}/${f}`, { force: true });
+  const link = FORMS[FORM].kernel ? ["lab/sent-bytes/kernel_link.py"] : ["lab/scripts/link_impair.py", "--seed", String(seed), "--drop-log", `${T}/drops.log`];
+  const relay = start("taskset", ["-c", "0", "python3", ...link, ...relayArgs(FORM, MUTATE)], `${T}/relay.log`);
   let server, browser;
   let closing = false;
   try {
@@ -185,6 +194,7 @@ async function visit(round, name, kind, prev) {
     row.busiestCore = { visit: busiest(samples[0], samples.at(-1)), median: median(each), max: Math.max(...each) };
     if (arm.tcp) {
       const ss = sh(`nsenter --net=${netns} ss -tin state established '( sport = :${WT_PORT} or sport = :${H2_PORT} )' || true`);
+      row.tcp = tcpCounts(ss);
       row.tcpCongestion = [...new Set([...ss.matchAll(/(\S+) wscale:/g)].map((m) => m[1]))];
       if (arm.ws) row.upgrade = new RegExp(`${SERVER_IP}:${WT_PORT}\\s`).test(ss) ? "websocket" : null;
       if (r.timedOut) row.ss = ss;
@@ -208,13 +218,21 @@ async function visit(round, name, kind, prev) {
   } finally {
     closing = true;
     await browser?.close().catch(() => {});
-    if (server) await stop(server.k);
+    if (server) {
+      if (arm.quic) await until(`${T}/path.jsonl`, '"closed":true', 5_000).catch(() => (row.server = { noClosingRow: true }));
+      row.server = { ...row.server, cpuMs: serverCpuMs(server.k.pid) };
+      await stop(server.k);
+      Object.assign(row.server, pathTotals(`${T}/path.jsonl`), { frames: reportFrames(`${T}/report.json`) }, { cc: ccSummary(`${T}/cc.jsonl`) });
+    }
     await stop(relay);
   }
   const relayLog = fs.readFileSync(`${T}/relay.log`, "utf8");
   let drops = fs.existsSync(`${T}/drops.log`) ? fs.readFileSync(`${T}/drops.log`, "utf8") : "";
   if (MUTATE === "one-direction-log") drops = drops.split("\n").filter((l) => !l.includes(" client->server ")).join("\n");
-  row.relay = { args: relayArgs(FORM, MUTATE), ...tally(relayLog), log: dropRuns(drops) };
+  row.relay = { args: relayArgs(FORM, MUTATE), kernel: FORMS[FORM].kernel, ...tally(relayLog), log: dropRuns(drops) };
+  row.kernel = os.release();
+  row.sent = sentBytes(row, ranges);
+  if (row.sent.ratio !== undefined) row[row.kind === "plain" ? "B" : "BJ"] = row.sent.ratio;
   return row;
 }
 
