@@ -7,6 +7,7 @@ use std::rc::Rc;
 const I1: &str = "1.2.826.0.1.7.1.1";
 const I2: &str = "1.2.826.0.1.7.1.2";
 const I3: &str = "1.2.826.0.1.7.1.3";
+const I4: &str = "1.2.826.0.1.7.1.4";
 
 fn first() -> Package {
     Package::series(SERIES, 1, "DOE^JANE", &[(I1, 2), (I2, 1)], 10)
@@ -496,43 +497,24 @@ fn a_study_db_reading_back_wrong_is_undone() {
     let site = Site::new("db-stored");
     assert_eq!(site.receive(&first()), Outcome::Stored);
     let (rows, bundle_before) = (site.rows(), fs::read(site.bundle_path(SERIES)).unwrap());
-    let reinsert_i2 = |site: &Site| {
-        let i2 = rows.iter().find(|r| r.1 == c(I2)).unwrap();
-        site.db()
-            .execute(
-                "INSERT INTO instance VALUES (?1, ?2, ?3, ?4)",
-                rusqlite::params![i2.1, c(SERIES), format!("{:016x}", xxh3_64(&i2.2)), i2.2],
-            )
-            .unwrap();
-    };
-    type Harm<'a> = &'a dyn Fn(&Site);
-    let cases: [(Package, Harm, &str); 3] = [
+    let cases = [
+        (Package::addition(SERIES, 2, &[(I3, 1)], 50), I3.as_bytes()),
         (
-            Package::addition(SERIES, 2, &[(I3, 1)], 50),
-            &|site| corrupt_row(site, I3.as_bytes()),
-            "reads back as",
-        ),
-        (
-            Package::series(SERIES, 2, "ROE^JACK", &[(I3, 1)], 50),
-            &|site| corrupt_row(site, b"ROE^JACK"),
-            "reads back as",
-        ),
-        (
-            Package::series(SERIES, 2, "ROE^JILL", &[(I1, 1)], 60),
-            &reinsert_i2,
-            "was removed and reads back",
+            Package::series(SERIES_B, 1, "ROE^JACK", &[(I3, 1)], 50),
+            b"ROE^JACK",
         ),
     ];
-    for (package, harm, says) in cases {
+    for (package, needle) in cases {
         let name = site.arrive(&package);
         let outcome = site.receiver().receive_at(&name, &mut |s| {
             if s == Step::Recorded {
-                harm(&site)
+                corrupt_row(&site, needle)
             }
         });
-        refused(&outcome.unwrap(), says);
+        refused(&outcome.unwrap(), "reads back as");
         assert_eq!(site.rows(), rows);
         assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), bundle_before);
+        assert!(!site.bundle_path(SERIES_B).exists());
         assert_eq!(site.audit().len(), 1);
     }
 }
@@ -629,15 +611,16 @@ fn a_resend_of_a_stored_revision_is_stored_without_change() {
     assert_eq!(site.receive(&first()), Outcome::Stored);
     assert_eq!((site.rows(), site.audit().len()), (rows.clone(), 1));
     assert_eq!(
-        site.receive(&Package::series(SERIES, 2, "DOE^JANE", &[(I1, 1)], 50)),
+        site.receive(&Package::addition(SERIES, 2, &[(I3, 1)], 50)),
         Outcome::Stored
     );
+    let merged = fs::read(site.bundle_path(SERIES)).unwrap();
     let name = site.arrive(&first());
     let outcome = site.receiver().receive_at(&name, &mut |s| {
         assert_ne!(s, Step::Staged, "an old revision was staged")
     });
     assert_eq!(outcome.unwrap(), Outcome::Stored);
-    assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), bundle(1, 50));
+    assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), merged);
 }
 
 /// Two packages for one (unit, revision) are an operator's: quarantined at once, never refused.
@@ -661,10 +644,10 @@ fn another_package_for_a_stored_revision_is_quarantined() {
 fn a_revision_out_of_order_is_refused_until_its_predecessor_is_stored() {
     let site = Site::new("gap");
     assert_eq!(site.receive(&first()), Outcome::Stored);
-    let third = Package::series(SERIES, 3, "DOE^JANE", &[(I1, 1)], 30);
+    let third = Package::addition(SERIES, 3, &[(I4, 1)], 30);
     refused(&site.receive(&third), "after stored revision 1");
     assert_eq!(
-        site.receive(&Package::series(SERIES, 2, "DOE^JANE", &[(I1, 1)], 20)),
+        site.receive(&Package::addition(SERIES, 2, &[(I3, 1)], 20)),
         Outcome::Stored
     );
     let name = site.arrive(&third);
@@ -672,35 +655,17 @@ fn a_revision_out_of_order_is_refused_until_its_predecessor_is_stored() {
     assert!(Site::files(&site.incoming.join("refused")).is_empty());
 }
 
-/// A series' next revision replaces it whole: an instance it no longer holds leaves the study DB,
-/// the bundle is the new one, and the audit lists the removal.
+/// A series package past revision 1, a whole-series replacement no sender writes, is refused by
+/// name; the series stays as stored.
 #[test]
-fn a_series_revision_replaces_the_series_whole() {
+fn a_series_package_past_revision_1_is_refused() {
     let site = Site::new("revision");
     assert_eq!(site.receive(&first()), Outcome::Stored);
+    let (rows, bundle_before) = (site.rows(), fs::read(site.bundle_path(SERIES)).unwrap());
     let second = Package::series(SERIES, 2, "DOE^JANE", &[(I1, 2), (I3, 1)], 40);
-    assert_eq!(site.receive(&second), Outcome::Stored);
-    let uids: Vec<String> = site
-        .rows()
-        .into_iter()
-        .filter(|r| r.0 == "instance")
-        .map(|r| r.1)
-        .collect();
-    let mut want = vec![c(I1), c(I3)];
-    want.sort();
-    assert_eq!(uids, want);
-    assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), bundle(3, 40));
-    let changes = site.audit().pop().unwrap().2;
-    let hash = |bytes: &[u8]| format!("{:016x}", xxh3_64(bytes));
-    let want = [
-        format!("instance {} - {}", c(I3), hash(&instance_group(I3, 1))),
-        format!("instance {} {} -", c(I2), hash(&instance_group(I2, 1))),
-    ];
-    assert_eq!(
-        changes,
-        want.join("\n"),
-        "the audit lists exactly what changed"
-    );
+    refused(&site.receive(&second), "no sender replaces a stored series");
+    assert_eq!((site.rows(), site.audit().len()), (rows, 1));
+    assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), bundle_before);
 }
 
 /// The same content refused a second time goes to quarantine and an operator: a bug, not the network.

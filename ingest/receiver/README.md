@@ -16,7 +16,7 @@ cargo test -p pacs-receiver                       # every step, refusal and cras
 
 `src/test/receive.rs` holds a test per step and per refusal; `src/test/addition.rs` the merge of an addition (a late
 instance in the middle and at the end, a resend, each refusal, the read-back from the device); `src/test/crash.rs` kills
-a child process (the test binary itself, re-run on `crash_child`) after each of the eight points between steps, in four
+a child process (the test binary itself, re-run on `crash_child`) after each of the eight points between steps, in three
 cases, and restarts; `src/test/signed.rs` runs case 1 of [`docs/av1/payload-format.md`](../../docs/av1/payload-format.md)
 §5 (P4's signed sources) through a series package and an addition. The metadata's bound is 8 MiB under test (1 GiB built), so the zstd bomb test stays small. The read-back
 tests read `/proc/thread-self/io` and so need Linux; the `EXDEV` test needs `/dev/shm` on another filesystem than the
@@ -55,16 +55,15 @@ A mutation is the named check removed or inverted unless the row says otherwise.
 | `package.rs` | bundle of another series | `a_package_missing_what_its_kind_needs_is_refused` |
 | `package.rs` | staged hash skips bytes | 16 tests, among them `a_bundle_not_matching_its_instances_or_not_v1_is_refused` |
 | `study_db.rs` | a recorded package recorded again | 3 tests, among them `a_crash_between_any_two_steps_leaves_the_serving_tree_whole` |
-| `study_db.rs` | series revision keeps old instances | 5 tests, among them `a_crash_between_any_two_steps_leaves_the_serving_tree_whole` |
 | `study_db.rs` | row moved between series | `an_instance_of_another_series_is_refused` (2026-12-22) |
 | `study_db.rs` | a resend verified against its own rows, not the stored ones | `a_resend_after_another_series_replaced_the_exam_group_is_stored` (2026-12-22) |
-| `study_db.rs` | audit lists unchanged rows | `a_series_revision_replaces_the_series_whole` |
+| `study_db.rs` | audit lists unchanged rows | `an_addition_is_merged_into_the_series_bundle_in_display_order` (2026-12-22) |
 | `study_db.rs` | verify reads the cache | `the_study_db_is_verified_from_the_device` |
 | `study_db.rs` | integrity_check ignored | `a_study_db_failing_its_integrity_check_is_refused` |
 | `study_db.rs` | row hash read-back ignored | `a_failed_read_back_of_a_resend_keeps_the_stored_rows, a_study_db_reading_back_wrong_is_undone` |
-| `study_db.rs` | removed row read-back ignored | `a_study_db_reading_back_wrong_is_undone` |
 | `study_db.rs` | restore undoes a resend | `a_failed_read_back_of_a_resend_keeps_the_stored_rows` |
 | `study_db.rs` | restore keeps written rows | `a_study_db_reading_back_wrong_is_undone` |
+| `study_db.rs` | restore puts back no prior row | `a_study_db_reading_back_wrong_is_undone` (2026-12-22) |
 | `study_db.rs` | restore keeps the audit record | `a_study_db_reading_back_wrong_is_undone` |
 | `study_db.rs` | study DB pages not dropped | `the_study_db_is_verified_from_the_device` |
 | `merge.rs` | merged range cast to `i8` | `an_addition_with_another_offset_merges_to_the_signed_union` (2026-11-21) |
@@ -88,6 +87,7 @@ A mutation is the named check removed or inverted unless the row says otherwise.
 | `lib.rs` | addition to a study not stored | `an_addition_that_does_not_fit_its_series_is_refused` (2026-12-22) |
 | `lib.rs` | conflict not quarantined | `another_package_for_a_stored_revision_is_quarantined` |
 | `lib.rs` | old revision staged again | `a_resend_of_a_stored_revision_is_stored_without_change` |
+| `lib.rs` | series package past revision 1 accepted | `a_series_package_past_revision_1_is_refused` (2026-12-22) |
 | `lib.rs` | revision gap accepted | `a_revision_out_of_order_is_refused_until_its_predecessor_is_stored` |
 | `lib.rs` | group read-back ignored | `a_staged_file_changed_after_its_write_is_refused_by_the_read_back` |
 | `lib.rs` | pixels placed after metadata (with line 321) | `a_crash_between_any_two_steps_leaves_the_serving_tree_whole, a_study_db_reading_back_wrong_is_undone` |

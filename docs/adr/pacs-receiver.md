@@ -96,11 +96,12 @@ measured (pcs-transfer §15.11), which bounds a zstd bomb; a group past 64 MiB i
 the parser's of 2026-10-11 with XXH3 in place of BLAKE3; whether they stay or the PDF's `d/<n>` and `p/` replace them is
 #149's question 3 (§7, 2).
 
-**A series package** holds one exam group, one series group of its unit, at least one instance group, private groups
+**A series package**, at revision 1 only, holds one exam group, one series group of its unit, at least one instance group, private groups
 only beside their instance group, and one bundle of its unit. **An addition** holds the same set, its instance groups
 those of the late instances only and its bundle their frames only (§5). *Corrected 2026-12-22:* a third kind,
 `update` (groups and no bundle), was built and no sender writes it: the sender writes `series` at revision 1 and
-`addition` (`carrier/sender/src/package.rs`). A header of kind `update` is now refused by name, and its code is removed (§5).
+`addition` (`carrier/sender/src/package.rs`). A header of kind `update` is now refused by name, and its code is removed (§5). So is a `series` package past
+revision 1, which replaced the series whole: no sender writes one either.
 
 ## 3 · The steps, and why each exists
 
@@ -112,13 +113,13 @@ mutations in the crate's README (§8).
 | 1 arrive | nothing: the carrier writes `<f>.partial` and renames it to `<f>`; a `.partial` is never taken | the package's existence declares it complete (#149); a reader never sees half a file |
 | 2 pick up | every complete file in `incoming/`, by name, a file whose header does not read after every one that does (*corrected 2026-12-22:* updates first, until the kind was refused) | a package that can be stored is not held behind one that will be refused |
 | 3 check | the file's XXH3-64 against its name | the one check over the bytes as sent: a bad resume splice, a disk fault on either side |
-| 4 open | the header, first; its unit and revision against the name; the revision against the study DB; an addition only to a stored study and a stored unit | identity before work: a conflict (another package for a stored revision) or a gap is answered without staging |
+| 4 open | the header, first; its unit and revision against the name; the revision against the study DB; an addition only to a stored study and a stored unit; a series package at revision 1 only (*2026-12-22*) | identity before work: a conflict (another package for a stored revision) or a gap is answered without staging |
 | 5 check | the three members in order; every group's path in the layout, its XXH3 against its name and its UID against its path; the set the kind needs | the groups name the objects the pixels belong to; a member outside the layout is untrusted input |
 | 6 stage | every group and the bundle written under `incoming/<f>.work/`, each file `fsync`ed | never the serving tree; `fsync` because the read-back that follows must find the bytes on the device, not dirty pages (`DONTNEED` keeps those) |
 | 6b verify | each staged file read back from the device ([`common/from-disk`](../../common/from-disk/): `fdatasync`, `posix_fadvise(DONTNEED)`, then the read): the groups re-hashed, the bundle re-hashed against its hash as extracted, opened as v1, its `frameCount` against its index and against the instance groups' Number of Frames, its codec known. An addition then: its exam and series groups against the stored ones, its instances new to the study, and the merge (§5): a new bundle written in the work directory, read back from disk whole and checked as above against every instance of the series | proves what will be served, not what the page cache holds: our write bugs and media errors at write time; a merged bundle is read back whole because every old frame was copied. v1 carries no coded-frame hash, so the per-frame check is the version's to add; a v2 bundle is refused by the reader until it is |
 | 6c place | a new study: its staged directory (bundle + a study DB with its schema) renamed into the root, the root `fsync`ed; a stored study: the bundle (an addition's: the merged one) renamed over its place, the replaced one kept as a hard link in the work directory, the study directory `fsync`ed | a rename is atomic for every reader at once; it survives a power cut only once the directory is flushed |
-| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package replaces its series' rows whole and upserts the exam group; an addition inserts its instance and private groups; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
-| 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored), every removed row absent | as 6b, for the metadata |
+| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package writes its series' rows and replaces the exam group (*corrected 2026-12-22:* it replaced its series' rows whole, until a series package past revision 1 was refused); an addition inserts its instance and private groups; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
+| 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored) (*corrected 2026-12-22:* and every removed row absent, until no package removed one) | as 6b, for the metadata |
 | 9 derive | `Downstream::derive`, nothing behind it | Open (§6) |
 | 10 index | `Downstream::index`, nothing behind it; its failure never undoes 6–9 | Open (§6) |
 | 11 confirm | `incoming/status/<f>` written by `.partial`, `fsync`, rename, directory `fsync` | "stored" is a promise the PCS acts on by deleting its copy; it is made only after 8 |
@@ -138,12 +139,13 @@ of its unit (1 for a unit not seen); a later one is refused until its predecesso
 
 **Crash.** At start the receiver takes `incoming/` alone (an exclusive lock), deletes every `*.work/` and every partial
 status, and `run` takes every package left from step 3. Partial state only ever sits in `incoming/`. The crash test
-kills the process after each of the eight points between steps, in four cases (a new study, a series' next revision,
-an update, an addition in the middle of its series), and checks at the kill that the bundle served is the old or the new one, the rows all old or all new, and
+kills the process after each of the eight points between steps, in three cases (a new study, an addition at the end
+of its series, an addition in the middle; *corrected 2026-12-22:* a series' next revision and an update were two of four
+cases, until both were refused), and checks at the kill that the bundle served is the old or the new one, the rows all old or all new, and
 new rows never beside the old bundle; then that a restart ends where an uninterrupted run ends.
 
-**What a crash can still leave.** Between 6c and 7 of a series' next revision the new bundle is served with the old
-rows (pixels before metadata, by design); #142's `?digest=` pairing is what keeps a viewer from mixing them. A crash
+**What a crash can still leave.** Between 6c and 7 of an addition (*corrected 2026-12-22:* this said a series' next
+revision, now refused) the new bundle is served with the old rows (pixels before metadata, by design); #142's `?digest=` pairing is what keeps a viewer from mixing them. A crash
 inside that window followed, on the restart, by a failure at 7 or 8 puts back the bundle the restart found, which is
 the new one; the rows stay old. Neither is tested beyond the kill points.
 
@@ -153,7 +155,8 @@ One SQLite file per study, `study.db` beside the study's bundles, never served t
 shape, `exam`, `series`, `instance`, `private`: `uid` (the coded UID, primary key), `series` (the group's series; NULL
 for the exam group), `xxh3` (16 hex), `bytes` (the group as the parser wrote it); the level is the table, since the
 coded UID does not carry it. `audit`: when, the package's name, kind, unit, revision and hash, and one line per row
-changed (`<level> <uid> <old hash or -> <new hash or ->`); (unit, revision) is unique, which is what step 4 reads.
+changed (`<level> <uid> <old hash or -> <new hash>`; *corrected 2026-12-22:* a new hash of `-`, a row removed, came
+only from a series package past revision 1, now refused); (unit, revision) is unique, which is what step 4 reads.
 Engine: rusqlite 0.41 with SQLite bundled, as the design state's §4 chose (#147, #151); WAL so a reader never waits on
 the writer, until #157 reports how two processes collide (Open).
 

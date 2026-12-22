@@ -1,7 +1,7 @@
 //! The study DB: a table per level, a group's bytes and XXH3 keyed by its coded UID, and an audit
 //! table (docs/adr/pacs-receiver.md §4).
 
-use crate::package::{Group, Header, Kind, Level};
+use crate::package::{Group, Header, Level};
 use ::study_db::hash_text;
 pub use ::study_db::FILE_NAME;
 use anyhow::{bail, ensure, Context, Result};
@@ -42,7 +42,6 @@ impl Row {
 pub struct Change {
     pub prior: Vec<Row>,
     pub written: Vec<Row>,
-    pub removed: Vec<(Level, String)>,
     pub unit: String,
     pub revision: u32,
     /// False when the package was already recorded: nothing to undo.
@@ -92,7 +91,7 @@ pub fn seen(db: &Connection, unit: &str, revision: u32) -> Result<Seen> {
     })
 }
 
-/// Step 7, in one transaction. A series package replaces its series' rows whole. The same (unit, revision, hash) already recorded writes nothing.
+/// Step 7, in one transaction: a row per group, the exam group replaced. The same (unit, revision, hash) already recorded writes nothing.
 pub fn record(
     db: &mut Connection,
     header: &Header,
@@ -128,17 +127,6 @@ pub fn record(
             prior.insert((row.level.table(), row.uid.clone()), old);
         }
     }
-    if header.kind == Kind::Series {
-        for level in [Level::Instance, Level::Private] {
-            for old in in_series(&tx, level, &header.unit)? {
-                prior.entry((level.table(), old.uid.clone())).or_insert(old);
-            }
-            tx.execute(
-                &format!("DELETE FROM {} WHERE series = ?1", level.table()),
-                [&header.unit],
-            )?;
-        }
-    }
     for row in &written {
         if let Some(old) = prior.get(&(row.level.table(), row.uid.clone())) {
             ensure!(
@@ -165,15 +153,6 @@ pub fn record(
                 old.as_deref().unwrap_or("-"),
                 hash_text(row.hash)
             ));
-        }
-    }
-    for ((table, uid), old) in &prior {
-        if !written
-            .iter()
-            .any(|w| w.level == old.level && &w.uid == uid)
-        {
-            lines.push(format!("{table} {uid} {} -", hash_text(old.hash)));
-            change.removed.push((old.level, uid.clone()));
         }
     }
     let kind = header.kind.name();
@@ -226,13 +205,6 @@ pub fn verify(path: &Path, change: &Change) -> Result<()> {
             hash_text(got.hash),
             hash_text(xxh3_64(&got.bytes)),
             hash_text(row.hash)
-        );
-    }
-    for (level, uid) in &change.removed {
-        ensure!(
-            current(&db, *level, uid)?.is_none(),
-            "{} {uid} was removed and reads back",
-            level.table()
         );
     }
     Ok(())

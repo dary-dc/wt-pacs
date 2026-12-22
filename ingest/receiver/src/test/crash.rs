@@ -83,9 +83,9 @@ fn scenarios() -> Vec<(&'static str, Vec<Package>, Package)> {
     vec![
         ("a new study", vec![], first.clone()),
         (
-            "a series' next revision",
+            "an addition at the end",
             vec![first.clone()],
-            Package::series(SERIES, 2, "DOE^JANE", &[("1.2.826.0.1.7.1.3", 2)], 40),
+            Package::addition(SERIES, 2, &[("1.2.826.0.1.7.1.3", 2)], 40),
         ),
         (
             "an addition in the middle",

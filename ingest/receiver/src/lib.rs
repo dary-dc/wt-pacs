@@ -242,6 +242,11 @@ impl Receiver {
             named.unit,
             named.revision
         );
+        ensure!(
+            header.kind != Kind::Series || header.revision == 1,
+            "a series package at revision {}: no sender replaces a stored series",
+            header.revision
+        );
         let study_dir = self.root.join(&header.study);
         let db_path = study_dir.join(study_db::FILE_NAME);
         let existing = study_dir.exists();
