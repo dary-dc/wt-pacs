@@ -4,6 +4,12 @@ heartbeat: 2026-12-22 21:29 UTC
 by: 1runfkjd
 outputs: (none yet)
 
+## Plan
+
+Decided: whether PR 648 at `ead8c7e55` closes B1, M1-M5 and m1-m3 of `docs/queue/DISK-READERS-PLAN-REVIEW/findings.md` as stated, and nothing else changed.
+Checks, simplest first: (1) the diff `b178be614..ead8c7e55` read against each finding's fix; files outside the six named rule a blocker. (2) the lab-levers tests rerun; the mutants redone: `onto` dropping `ask_slots` (M5's), the reader built with 4 slots, `read_at_nowait` ignoring the forced miss. (3) `summary.py` on the fix's synthetic rows, old and new, then each fix reverted in turn to see its synthetic row fail. (4) `run.sh --plan` both regimes. (5) the page's M2 rule, M4 restatement, m1-m3 read. (6) an advocate per arm (A1, A1aa, A2, A3, A4, A5, A5aa, the fill). (7) comment budget and the gate's runnable steps. Nothing timed.
+Ends "ready to merge: claude/disk-readers, <commit>" or fix rows.
+
 ## Resume
 
 2026-12-22 21:29 UTC: claimed. Next: the brief.
