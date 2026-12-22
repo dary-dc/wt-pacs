@@ -14,7 +14,7 @@ scheme the app answers, a message channel (the reply proxy and the message port)
 | isolation (I1) holds on a WebView that offers the allowlist | the app shell keeps the client as is; the phone's run checks the same on its WebView and times the links |
 | I1 fails where I0 is true | the client runs without isolation by the guard's one line (`app-shell-options.md` §9.4); the phone's run says whether it is the emulator |
 | a link fails a functional check on both WebViews | that link leaves the phone's run unless the phone's WebView differs; the others carry the frames |
-| every link works | the phone's run decides between them on time alone (`docs/queue/LOCAL-LINK-PROBE.md` §Protocol restated) |
+| every link works | the phone's run decides between them on time alone (`claude/work-ledger:docs/queue/LOCAL-LINK-PROBE.md` §Protocol restated) |
 
 ## Predictions
 
@@ -39,7 +39,7 @@ is Android 16 (API 36), so W2's E is *refused* (*corrected in setup, before any 
 *opens*; the Android 17 image restarted its system server every 15 to 35 s on this runner, setup run 50957892609). Where a WebView lacks the allowlist (I0 false), I1's E becomes
 `crossOriginIsolated` false: a WebView below 153 has no route to isolation (derived from I0's row).
 
-The local links, functional only (`docs/queue/LOCAL-LINK-PROBE.md` §Protocol, `links.html` under `/dip/`, five rounds,
+The local links, functional only (`claude/work-ledger:docs/queue/LOCAL-LINK-PROBE.md` §Protocol, `links.html` under `/dip/`, five rounds,
 the rotation, 40 paced frames of 262 144 B and one fill of 130 per visit, all unchanged). Per link, E: every visit
 answers its 40 frames and its fill with no error, and counts 170 stamps (the app marks every frame of every link, the
 scheme's included: `Stamps.mark` in `EchoServer.kt` and `MainActivity.kt`); R: a visit's error, or a count other than 170. The shared buffer is E *offered*
