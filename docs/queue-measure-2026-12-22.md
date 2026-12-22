@@ -187,8 +187,8 @@ Closes 2026-12-29 23:59 UTC.
 | SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:05 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
 | PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
 | PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
-| PHONE-CONTROLLER-CELL-FIX | 12-22 18:45 | PHONE-CONTROLLER-CELL-REVIEW done | `claude/phone-controller-cell`, PR 653 updated; §Sitting C re-pushed | 12-26 12:00 |
-| PHONE-CONTROLLER-CELL-FIX-REVIEW | 12-22 18:45 | PHONE-CONTROLLER-CELL-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| PHONE-CONTROLLER-CELL-FIX | 12-22 18:10 | PHONE-CONTROLLER-CELL-REVIEW done | `claude/phone-controller-cell`, PR 653 updated; §Sitting C re-pushed | 12-26 12:00 |
+| PHONE-CONTROLLER-CELL-FIX-REVIEW | 12-22 18:10 | PHONE-CONTROLLER-CELL-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
 | NATIVE-PARTS-SURVEY-REVIEW | 12-22 15:20 | NATIVE-PARTS-SURVEY done | blind, §Reviews; not merged | 12-25 20:00 |
 | NATIVE-PARTS-SURVEY-FIX | 12-22 16:10 | — | `claude/native-parts-survey`; page lines; PR 630 updated | 12-25 20:00 |
