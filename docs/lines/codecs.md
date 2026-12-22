@@ -34,6 +34,7 @@ measured, and every result names its fixtures.
   runs), whether it is acceptable (§Waits).
 * **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
   recipe key and a pin file; release assets on this repository lead. Who uploads waits for the owner.
+* **Disk work a session costs**, counted 2026-12-22 (`lab/waste-disk/`): at the floor but a fill read on after its reader left.
 * The review nits of NOISE-AND-QUALITY: the glossary's *speckle* to quote its dependence on the scanner's settings;
   the raw rows copied into `lab/av1/`.
 
