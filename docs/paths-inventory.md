@@ -233,7 +233,7 @@ patch of quinn-proto for it) and `--fill-resumes-after-asks`. Each was a lab arm
 (`transport-conclusions.md` §3, `ask-during-a-fill.md`, `adr/disk-access.md` §9). *Against:* re-running any of them needs a
 re-port, and two `lab/disk-access-bench/arms/*.patch` name `--hold-sessions` (whether they still apply was not tried).
 *Lost:* three closed measurements' cheap re-run. *Deletes:* each flag's branch and fields, some of them in the product build
-(m3); for `--reply-repeated-initial`, `patches/quinn-proto-0.11.19-reply-repeated-initial.patch`, its word in
+(m3); for `--reply-repeated-initial`, `patches/quinn-proto-0.11.19-reply-repeated-initial.patch` (removed; at `524e57ed0`), its word in
 `scripts/patch_crate.sh`'s `WHAT`, and its lines in `patched/quinn-proto/{build.rs,Cargo.toml}`. That patch is applied to the
 quinn-proto every build compiles, so this changes the shipped binary's dependency; for it, one patch fewer to carry at the
 next quinn-proto bump. *Undo:* a revert while the transport stands still. *Would change it:* a queued re-run. *Done for
