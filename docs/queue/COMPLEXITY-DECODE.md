@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 00:11 UTC
-heartbeat: 2026-12-22 00:14 UTC
+heartbeat: 2026-12-22 00:21 UTC
 by: DAUvuEse
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decides: which mechanisms in decode, paint, the workers and the frame memory ear
 
 ## Resume
 
+2026-12-22 00:21 UTC: two of three evidence reads in (pool/exactness, AV1), spot-checked; waiting on HTJ2K/paint/view worker; then write page.md
 2026-12-22 00:14 UTC: mechanisms listed (about 30); three read-only evidence reads running (pool/exactness, AV1, HTJ2K/paint/view worker); next: write docs/queue/COMPLEXITY-DECODE/page.md
 2026-12-22 00:13 UTC: plan pushed (ef2471873); reading code at claude/release-v0 aa8e4958e (work tree /tmp/rel); next: evidence per mechanism, then docs/queue/COMPLEXITY-DECODE/page.md on claude/work-ledger
 2026-12-22 00:11 UTC: claimed. Next: the brief.
