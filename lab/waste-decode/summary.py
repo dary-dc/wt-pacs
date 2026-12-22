@@ -75,8 +75,12 @@ def summarise(r):
 
 def main(path):
     cells = defaultdict(list)
+    misses = []
     for line in open(path):
         r = json.loads(line)
+        if not r["firstPicture"]:
+            misses.append(r["label"])
+            continue
         cells[r["label"].rsplit("/", 1)[0]].append(summarise(r))
     names = list(cells)
     print("| resource | " + " | ".join(names) + " |")
@@ -91,7 +95,7 @@ def main(path):
             m = statistics.median(xs)
             row.append(f"{m:g}" if min(xs) == max(xs) else f"{m:g} ({min(xs):g}–{max(xs):g})")
         print(f"| {key} | " + " | ".join(row) + " |")
-    print(f"\nrounds: " + ", ".join(f"{n} {len(cells[n])}" for n in names))
+    print("\nrounds: " + ", ".join(f"{n} {len(cells[n])}" for n in names) + "; misses (no first picture): " + (", ".join(misses) or "none"))
 
 
 if __name__ == "__main__":

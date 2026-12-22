@@ -115,6 +115,8 @@ const cdp = await devtools();
 log("devtools");
 const targets = new Map();
 let page = null;
+/** The tab this session drives: the browser's own first tab is counted but never driven. */
+const made = Promise.withResolvers();
 cdp.on(async (m) => {
   if (m.method !== "Target.attachedToTarget") return;
   const { sessionId, targetInfo } = m.params;
@@ -123,14 +125,14 @@ cdp.on(async (m) => {
   if (targetInfo.type === "page") {
     await cdp.send("Page.enable", {}, sessionId);
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: COUNTERS }, sessionId);
-    page = sessionId;
+    if (targetInfo.targetId === (await made.promise).targetId) page = sessionId;
   }
   await cdp.send("Target.setAutoAttach", AUTO, sessionId);
   await cdp.send("Runtime.runIfWaitingForDebugger", {}, sessionId);
   log("counted", targetInfo.url);
 });
 await cdp.send("Target.setAutoAttach", AUTO);
-await cdp.send("Target.createTarget", { url: "about:blank" });
+made.resolve(await cdp.send("Target.createTarget", { url: "about:blank" }));
 while (!page) await sleep(20);
 await cdp.send("Page.navigate", { url }, page);
 log("navigated");
