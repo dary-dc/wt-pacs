@@ -23,7 +23,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
   commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
 * **The app frameworks as routes** (2026-12-22): WebKit in a native app, React Native, Compose Multiplatform and Flutter,
-  read: [`../native/evidence/app-frameworks.md`](../native/evidence/app-frameworks.md), `claude/app-frameworks`, its draft PR;
+  read: [`../native/evidence/app-frameworks.md`](../native/evidence/app-frameworks.md), `claude/app-frameworks`, draft PR #671;
   its blind review next. Owed: the viewer in WKWebView on the simulator (its §6).
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
