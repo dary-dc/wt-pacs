@@ -167,7 +167,7 @@ Alliance for Open Media Patent License 1.0
       License was issued.
 
 
-==== Emscripten 3.1.74 runtime (MIT / University of Illinois NCSA) ====
+==== Emscripten 6.0.11 runtime (MIT / University of Illinois NCSA) ====
 
 Emscripten is available under 2 licenses, the MIT license and the
 University of Illinois/NCSA Open Source License.
@@ -272,7 +272,7 @@ used by default, but certain options use it (e.g., the optional closure compiler
 flag will run closure compiler from third_party/).
 
 
-==== musl libc, as Emscripten 3.1.74 carries it (MIT) ====
+==== musl libc, as Emscripten 6.0.11 carries it (MIT) ====
 
 musl as a whole is licensed under the following standard MIT license:
 
@@ -350,6 +350,7 @@ Kylie McClain
 Leah Neukirchen
 Luca Barbato
 Luka Perkov
+Lynn Ochs
 M Farkas-Dyck (Strake)
 Mahesh Bodapati
 Markus Wichmann
@@ -379,7 +380,6 @@ Stefan O'Rear
 Szabolcs Nagy
 Timo Teräs
 Trutz Behn
-Valentin Ochs
 Will Dietz
 William Haddon
 William Pitcock
@@ -419,7 +419,7 @@ domain. The code also comes with a fallback permissive license for use
 in jurisdictions that may not recognize the public domain.
 
 The smoothsort implementation (src/stdlib/qsort.c) is Copyright © 2011
-Valentin Ochs and is licensed under an MIT-style license.
+Lynn Ochs and is licensed under an MIT-style license.
 
 The x86_64 port was written by Nicholas J. Kain and is licensed under
 the standard MIT terms.
@@ -468,7 +468,7 @@ negated the permissions granted in the license. In the spirit of
 permissive licensing, and of not having licensing issues being an
 obstacle to adoption, that text has been removed.
 
-==== libc++, as Emscripten 3.1.74 carries it (Apache-2.0 WITH LLVM-exception) ====
+==== libc++, as Emscripten 6.0.11 carries it (Apache-2.0 WITH LLVM-exception) ====
 
 ==============================================================================
 The LLVM Project is under the Apache License v2.0 with LLVM Exceptions:
@@ -782,7 +782,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-==== libc++abi, as Emscripten 3.1.74 carries it (Apache-2.0 WITH LLVM-exception) ====
+==== libc++abi, as Emscripten 6.0.11 carries it (Apache-2.0 WITH LLVM-exception) ====
 
 ==============================================================================
 The LLVM Project is under the Apache License v2.0 with LLVM Exceptions:
@@ -1096,7 +1096,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-==== compiler-rt, as Emscripten 3.1.74 carries it (Apache-2.0 WITH LLVM-exception) ====
+==== compiler-rt, as Emscripten 6.0.11 carries it (Apache-2.0 WITH LLVM-exception) ====
 
 ==============================================================================
 The LLVM Project is under the Apache License v2.0 with LLVM Exceptions:
