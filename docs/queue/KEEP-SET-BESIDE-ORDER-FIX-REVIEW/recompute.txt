@@ -1,0 +1,9 @@
+('cold', 'change') n 4 whole 0.1 own 0.1 reads 0.0 [0.1, 0.1, 0.0, 0.1]
+('cold', 'parent') n 4 whole 0.05 own 0.05 reads 0.0 [0.1, 0.0, 0.0, 0.1]
+('reopen', 'change') n 5 whole 13.2 own 5.8 reads 7.5 [5.8, 4.8, 5.8, 6.1, 5.2]
+('reopen', 'parent') n 5 whole 17.0 own 9.1 reads 7.9 [9.1, 9.1, 8.8, 9.4, 9.0]
+parent cold owed [600, 600, 600, 764, 828] median 600
+parent reopen owed [124253, 124973, 128415, 145075, 162781] median 128415
+change cold owed [600, 600, 600, 600, 694] median 600
+change reopen owed [20475, 20486, 20504, 20506, 20514] median 20504
+locate busy 1539 serveKept 223 own 120 reads 103
