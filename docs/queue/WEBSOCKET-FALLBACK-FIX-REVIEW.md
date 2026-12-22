@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:33 UTC
-heartbeat: 2026-12-22 21:41 UTC
+heartbeat: 2026-12-22 21:42 UTC
 by: fdnw47aU
-outputs: (none yet)
+outputs: claude/work-ledger 0c167af8d: docs/queue/WEBSOCKET-FALLBACK-FIX-REVIEW/findings.md; ready to merge claude/websocket-fallback-build 52cdc7db3
 
 ## Plan
 
@@ -25,3 +25,13 @@ Outputs: `docs/queue/WEBSOCKET-FALLBACK-FIX-REVIEW/findings.md` and rows, on the
 2026-12-22 21:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-22. B1, m1, m2 closed on `claude/websocket-fallback-build` `52cdc7db3` (PR 650); nothing outside the brief changed (product +14 −4, tests +35 −9, viewer check +25 −10, as reported).
+B1 (**measured**): the review's `blip-check.mjs` run unchanged: next page on WebTransport 20 of 20 (was the WebSocket 14 of 20 at `3c3a66c82`); `fallback-check.mjs` 18 of 18, UDP swallowed still remembered, its probe forgetting the host once UDP passes.
+Tests: ok at the tip; 5 checks fail with `3c3a66c82`'s downloader; 11 mutants by hand, 11 caught (m1's `!idle` included).
+Fixtures: headless Chromium, loopback, relays adding no delay, held TCP accepting at once, one run a case; behaviour only, no phone, no real link.
+Not run: the gate stops at the missing WASM package (`gate.log`), as for the PR and its reviews; CI's gate runs on the release push.
+Nits, no fix row: the viewer check lost its server-down (refused TCP) case, still unit-tested; the two IndexedDB writes' order is theory.
+Findings and rows: `docs/queue/WEBSOCKET-FALLBACK-FIX-REVIEW/` on `claude/work-ledger`.
+ready to merge: claude/websocket-fallback-build, 52cdc7db3
+In plain words: the fix works as claimed. After a short network drop as a study opens, the viewer now checks the fast connection once in the background and goes back to it from the next page, in all 20 reruns; a network that really blocks it is still remembered. Every deliberate break of the code was caught by the tests.
