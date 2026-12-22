@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:17 UTC
-heartbeat: 2026-12-22 03:17 UTC
+heartbeat: 2026-12-22 03:19 UTC
 by: izKWoFhb
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or appends -FIX and -FIX-REVIEW rows for b
 
 ## Resume
 
+2026-12-22 03:19 UTC: counts recomputed from raw rows (match but C0 Wi-Fi-appears pace 80/80 is 40/40); B1 found: D1 break-before-make on Wi-Fi appears vs NM §4 make-before-break, verdict says go ahead. Next: rerun reader on run 50949525501 artifacts' pcaps for bound_early, then findings + fix rows.
 2026-12-22 03:17 UTC: plan pushed; reviewing claude/native-switch-emulated 45d4b9475 (PR 613): page diff since 07621f4bc, recompute from runner-cells rows, C0 fill at its best. Notes in scratchpad only so far.
 2026-12-22 03:17 UTC: claimed. Next: the brief.
 
