@@ -78,7 +78,7 @@ const LINKS = {
   check: { check: "1" },
   trace: { trace: "sawtooth" },
   settle: { settle: "read" },
-  after: { fill: "0", after: "3" },
+  after: { preset: "on-demand", after: "3" },
 };
 
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -137,14 +137,14 @@ client = undefined;
   if (!ok) failures.push(`?client=rust was not refused by name with nothing loaded`);
 }
 
-/** The page's own refusals, each by its words, and in their order: the series' name, the view, the data usage preset, the dialling link. */
+/** The page's own refusals, each by its words, and in their order: the series' name, the data usage preset, the dialling link. */
+const RETIRED = (name) => `refused: ?${name} — ?preset= names the data usage: on-demand, nearby, wider, whole-series`;
 const ORDER = [
-  [{ view: "page" }, `refused: view "page" — the view worker is the one view`],
-  [{ window: "v0", fill: "0" }, "refused: on-demand and wider — one data usage preset at a time"],
+  [{ fill: "0" }, RETIRED("fill")],
+  [{ window: "v0" }, RETIRED("window")],
   [{ port: "4433" }, "refused: a dialling link without n, size, bits, lossy, fp"],
-  [{ series: "a b", view: "page" }, `refused: series "a b" — one name of letters, digits, _ and -`],
-  [{ view: "page", window: "v0", fill: "0" }, `refused: view "page" — the view worker is the one view`],
-  [{ window: "v0", fill: "0", port: "4433" }, "refused: on-demand and wider — one data usage preset at a time"],
+  [{ series: "a b", fill: "0" }, `refused: series "a b" — one name of letters, digits, _ and -`],
+  [{ window: "v0", fill: "0", port: "4433" }, RETIRED("fill")],
 ];
 for (const [query, want] of ORDER) {
   const r = await open(query);
@@ -152,6 +152,12 @@ for (const [query, want] of ORDER) {
   console.log(`${ok ? "ok  " : "FAIL"} ?${new URLSearchParams(query)} refused as "${want}": ${JSON.stringify(r)}`);
   if (!ok) failures.push(`?${new URLSearchParams(query)} was not refused as "${want}"`);
 }
+
+// A link from before the one view opens the one view.
+const stale = await open({ view: "page" });
+const opens = stale.honest && !/refused/.test(stale.status);
+console.log(`${opens ? "ok  " : "FAIL"} ?view=page opens the one view: ${JSON.stringify(stale)}`);
+if (!opens) failures.push(`?view=page did not open the one view`);
 
 serveLab = true;
 for (const name of ["wt", "metadata"]) {

@@ -269,8 +269,6 @@ function refuse(why, hooks) {
 }
 /** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
 function dialChecked(transport) {
-  // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
-  if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
   return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
 }
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
