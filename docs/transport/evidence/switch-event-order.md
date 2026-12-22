@@ -96,7 +96,7 @@ with its colour codes stripped). Only the order of events is read; no time below
 | (1) Wi-Fi back, `built` | `change` before the session's `closed` | **20 of 20**; 19 closed by error at the cellular network's teardown, 1 not closed before the round ended (below); no `online` |
 | (1) both arms | any `online` | none in 80 switches: only `change` reaches the worker |
 | (2) Wi-Fi back, `recycle`, as pre-registered | the first dial after the switch: old socket `CELLULAR` before it, new socket `WIFI` after its ready, ready before the old `closed` | **17 of 20**; in 3 the first dial came on a `change` still naming `cellular` (an estimate change, Wi-Fi not yet the default) and its socket was on `CELLULAR`: **not shown**, by the table |
-| (2), the same 20 switches | the dial on the first `change` naming `wifi` | *not pre-registered*: old socket `CELLULAR`, new socket `WIFI`, ready before the old session was retired (by the page, not by error) in **20 of 20**; in the 3 above it was the second recycle, 0.7 to 1.2 s after the first on the runner's clock |
+| (2), the same 20 switches | the dial on the first `change` naming `wifi` | *not pre-registered*: old socket `CELLULAR`, new socket `WIFI`, ready before the old session was retired (by the page, not by error) in **20 of 20**; in the 3 above it was the second recycle, on the next `change`, which named `wifi` |
 
 *The one return not closed.* `built` round 2: the cellular network (id `110`) stayed up past the round's end, 41 s after
 the return's command (`watch.jsonl`), so the session was still alive when the page closed it. The 30 s linger is not a
