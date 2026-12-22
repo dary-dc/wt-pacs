@@ -80,13 +80,22 @@ export class DownloaderClient {
     });
   }
 
-  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/client/evidence/frame-store-owner.md §3). */
+  /** Every option but the page's own goes to the downloader, so must survive structured clone. */
   static async connect(url, certHash, opts) {
-    const { onFrame, onError, port, heldAcks, dialled, ...rest } = opts;
+    const { onFrame, onError, port, heldAcks, ...rest } = opts;
     const config = configOf(rest);
-    const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
+    return DownloaderClient.#open({ onFrame, onError, port, heldAcks }, () => startAndDial(port, url, certHash, config));
+  }
+
+  /** A downloader the page already started and dialled (`View.dial`): docs/client/evidence/frame-store-owner.md §3. */
+  static join(opts) {
+    return DownloaderClient.#open(opts, () => {});
+  }
+
+  static async #open(opts, dial) {
+    const c = new DownloaderClient(opts);
     try {
-      if (!dialled) await startAndDial(c.#worker, url, certHash, config);
+      await dial();
       await c.#ready;
     } catch (e) {
       // No client comes back to close, so what it started ends here.

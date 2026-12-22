@@ -120,7 +120,7 @@ test("the page starts and dials the downloader; the exact series' is the view wo
   assert.deepEqual(exactDownloader().sent.map((m) => m.kind), ["link"]);
 });
 
-/** A downloader dialled before the view exists, as a dialling link's, is the one the view worker joins: no second is made. */
+/** A downloader dialled before the view exists, as a dialling link's, is the one the view worker joins: no second is made, and the join carries only what the view worker uses. */
 test("a downloader dialled before the view is the one joined", async () => {
   made.length = 0;
   const dialled = View.dial("https://x.invalid/id/61", "", { firstWant: [0, 1] });
@@ -128,11 +128,13 @@ test("a downloader dialled before the view is the one joined", async () => {
   assert.deepEqual(downloader().sent.map((m) => m.kind), ["link", "start", "dial"]);
   const booted = View.boot();
   const view = new View(booted, canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: () => {} });
-  view.connect("https://x.invalid/id/61", "", {}, 0, dialled);
+  view.join(dialled, 7);
   assert.equal(made.filter((w) => /downloader/.test(w.url)).length, 1);
   const connect = booted.sent.find((m) => m.kind === "connect");
+  assert.deepEqual(Object.keys(connect).sort(), ["id", "issuedAt", "kind", "port", "sent"]);
   assert.deepEqual(connect.sent, [0, 1]);
   assert.equal(connect.port, dialled.port);
+  assert.equal(connect.issuedAt, 7);
 });
 
 /** A configuration no downloader can start with is refused before any downloader Worker is made. */

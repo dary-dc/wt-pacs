@@ -226,5 +226,16 @@ async function closedIsTheConsumersReason() {
 }
 await closedIsTheConsumersReason();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason: ok");
+/** Joining a downloader the page started and dialled posts it nothing, and is ready at its `started`. */
+async function aJoinPostsNothing() {
+  const posted = [];
+  const port = { postMessage: (m) => posted.push(m.kind), terminate() {} };
+  const joining = DownloaderClient.join({ port });
+  port.onmessage({ data: { kind: "started" } });
+  const client = await joining;
+  check(client instanceof DownloaderClient && posted.length === 0, `a join posts nothing to the downloader (${posted})`);
+}
+await aJoinPostsNothing();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok");
 process.exit(failed ? 1 : 0);

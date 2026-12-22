@@ -424,6 +424,7 @@ before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-p
 `DownloaderClient.connect(url, certHash, opts)` passes on only the keys `consumer.js` lists in `PRODUCT_KEYS` and
 `LAB_KEYS`, each with its unit, and refuses any other by name (`docs/design/api-v0.md` §5). `opts.want` is the first want's
 indices, sent in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
+`DownloaderClient.join({ port, … })` takes a downloader the page already started and dialled (`View.dial`) and posts it nothing.
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
