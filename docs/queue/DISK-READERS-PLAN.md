@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 17:24 UTC
-heartbeat: 2026-12-22 17:39 UTC
+heartbeat: 2026-12-22 17:41 UTC
 by: EVkKbGnB
-outputs: claude/disk-readers b178be614
+outputs: claude/disk-readers b178be614, PR 648
 
 ## Plan
 
@@ -23,3 +23,16 @@ Checked by: unit tests per lever, `run.sh --plan` and a `--quick` smoke here (un
 2026-12-22 17:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 648, `claude/disk-readers` at `b178be614` into `claude/release-v0`. Page: `docs/disk-access/evidence/asked-frame-readers.md`. Nothing timed.
+Arms, all from existing code and two lab levers: `--force-misses` (a forced miss that keeps the ring) and `--ask-slots N`. They are pool·1, pool·1 with the names advised, pool·4, ring·1, and ring·4 (today) with an A/A copy. The 2×2 keeps "reads at once" apart from "ring or pool". Each new test was mutated and fails.
+One command a host: `lab/disk-readers/run.sh` (`--plan`, `--quick`, `--past-ram SERIES`). It prints its budget first and runs nice and pinned at 1/16/64/256 sessions. A `--quick` smoke here ran to its summary, every row cold and on its path. It was untimed.
+Found and fixed: `server_ab` was stale against the wire (it expected one media stream a session). No product defect was found, so no fix row.
+Theory (derived): at frame-sized reads the device fills long before the pool's 512 threads, on NVMe (~64 in flight) and on a throttled volume (~1).
+Reads at once can separate only below that: NVMe at 1–16 sessions, a volume at 1. Ring against pool shows in CPU a frame (≤ ~9 % of the whole) and in threads.
+The fill gets no arm: its window gives the device depth. The past-RAM run records the fill's misses as the signal for a smaller window.
+With one ask in hand, the one-slot arms lose nothing and the others lose their depth. A channel of one reads the goodbye later.
+Name: `AskReader` and `ASK_SLOTS`. The rename waits for the decision.
+Not run: `scripts/gate.sh`, which stopped at prerequisites (no wasm-pack). Server tests pass with and without lab-levers, and the comment budget passes. CI's gate does not run on PRs into `claude/release-v0`.
+In plain words: the page explains why one simple reader may do as well as today's four-at-once ring reader. It also says at which loads a test could tell them apart. The test is ready to run on three machines.
+Owner decision: none yet. The runs on the workstation, the lab host and an ARM cloud host decide items 2 and 9.
