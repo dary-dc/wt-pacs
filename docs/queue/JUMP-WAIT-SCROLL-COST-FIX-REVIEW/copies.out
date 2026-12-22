@@ -1,0 +1,76 @@
+r0-scroll-WT f0stop 875 f0last 881 | ask·fill 0.00·0.38
+    f1 fill s11 0.94 0.00-3.40 ah0.38
+    f1 ask s27 2.12W 1.01-2.03 ah0.00
+    f2 ask s31 2.12W 2.03-2.91 ah0.00
+r1-scroll-WT f0stop - f0last 880 | ask·fill 0.00·0.00
+    f1 fill s11 2.12W 0.00-1.76 ah0.00
+    f2 fill s15 2.12W 0.00-2.64 ah0.00
+r2-scroll-WT f0stop 885 f0last 986 | ask·fill 0.91·0.00
+    f1 fill s11 2.12W 0.00-2.02 ah0.00
+    f2 fill s15 2.12W 0.00-4.10 ah0.00
+    f2 ask s35 2.12W 3.21-4.78 ah0.91
+r3-scroll-WT f0stop 883 f0last 1021 | ask·fill 0.89·0.00
+    f1 fill s11 2.12W 0.00-2.02 ah0.00
+    f2 fill s15 2.12W 0.00-4.02 ah0.00
+    f2 ask s35 2.12W 3.20-4.61 ah0.89
+r4-scroll-WT f0stop 889 f0last 1013 | ask·fill 0.99·0.00
+    f1 fill s11 2.12W 0.00-2.16 ah0.00
+    f2 fill s15 2.12W 0.00-4.16 ah0.00
+    f2 ask s35 2.12W 3.41-4.82 ah0.99
+r5-scroll-WT f0stop 884 f0last 1022 | ask·fill 0.00·1.32
+    f1 fill s11 2.12W 0.00-1.89 ah0.00
+    f2 fill s15 2.12W 0.00-9.82 ah1.32
+    f2 ask s35 2.12W 2.17-3.70 ah0.00
+r0-scroll-WT0 f0stop - f0last 959 | ask·fill 0.00·2.44
+    f1 fill s11 2.12W 0.00-15.30 ah1.84
+    f1 ask s27 2.12W 1.05-2.02 ah0.00
+    f2 fill s15 0.74 0.00-15.60 ah0.60
+    f2 ask s31 2.12W 2.02-2.90 ah0.00
+r1-scroll-WT0 f0stop - f0last 1205 | ask·fill 0.00·2.78
+    f1 fill s11 2.12W 0.00-6.08 ah1.15
+    f1 ask s27 2.12W 1.34-2.78 ah0.00
+    f2 fill s15 2.12W 0.00-16.06 ah1.63
+    f2 ask s31 2.12W 2.38-3.73 ah0.00
+r2-scroll-WT0 f0stop - f0last 1402 | ask·fill 0.00·1.68
+    f1 fill s11 2.12W 0.00-3.04 ah0.08
+    f1 ask s27 2.12W 1.54-2.92 ah0.00
+    f2 fill s15 2.12W 0.00-16.16 ah1.60
+    f2 ask s31 2.12W 2.65-3.96 ah0.00
+r3-scroll-WT0 f0stop - f0last 880 | ask·fill 0.00·0.00
+    f1 fill s11 2.12W 0.00-1.76 ah0.00
+    f2 fill s15 2.12W 0.00-2.64 ah0.00
+r4-scroll-WT0 f0stop - f0last 1264 | ask·fill 0.67·1.59
+    f1 fill s11 2.12W 0.00-2.66 ah0.00
+    f1 ask s27 2.12W 1.40-3.24 ah0.67
+    f2 fill s15 2.12W 0.00-16.23 ah1.59
+    f2 ask s31 2.12W 2.87-4.08 ah0.00
+r5-scroll-WT0 f0stop - f0last 1328 | ask·fill 0.00·1.62
+    f1 fill s11 2.12W 0.00-3.09 ah0.01
+    f1 ask s27 2.12W 1.47-3.08 ah0.00
+    f2 fill s15 2.12W 0.00-16.44 ah1.61
+    f2 ask s31 2.12W 2.71-3.93 ah0.00
+r0-scroll-WT1 f0stop 887 f0last 986 | ask·fill 2.49·0.00
+    f1 fill s11 2.12W 0.00-2.09 ah0.00
+    f1 ask s31 2.12W 2.23-3.92 ah2.12
+    f2 fill s15 2.12W 0.00-4.71 ah0.00
+    f2 ask s35 2.12W 3.52-4.97 ah0.37
+r1-scroll-WT1 f0stop - f0last 880 | ask·fill 0.00·0.00
+    f1 fill s11 2.12W 0.00-1.76 ah0.00
+    f2 fill s15 2.12W 0.00-2.64 ah0.00
+r2-scroll-WT1 f0stop 890 f0last 980 | ask·fill 3.46·0.00
+    f1 fill s11 2.12W 0.00-2.08 ah0.00
+    f1 ask s31 2.12W 2.22-4.32 ah2.12
+    f2 fill s15 2.12W 0.00-4.31 ah0.00
+    f2 ask s35 2.12W 3.51-5.69 ah1.34
+r3-scroll-WT1 f0stop 874 f0last 880 | ask·fill 2.12·0.00
+    f1 fill s11 2.12W 0.00-1.76 ah0.00
+    f1 ask s31 2.12W stop2874 1.90-2.91 ah2.12
+    f2 fill s15 0.89 stop2873 0.00-3.01 ah0.00
+r4-scroll-WT1 f0stop - f0last 880 | ask·fill 0.00·0.00
+    f1 fill s11 2.12W 0.00-1.76 ah0.00
+    f2 fill s15 2.12W 0.00-2.64 ah0.00
+r5-scroll-WT1 f0stop 887 f0last 1026 | ask·fill 4.24·0.00
+    f1 fill s11 2.12W 0.00-2.81 ah0.00
+    f1 ask s31 2.12W 2.95-5.48 ah2.12
+    f2 fill s15 2.12W 0.00-4.13 ah0.00
+    f2 ask s35 2.12W 4.40-6.32 ah2.12
