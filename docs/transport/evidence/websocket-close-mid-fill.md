@@ -49,11 +49,22 @@ when the socket is full or when tokio's budget of 128 socket operations a poll i
 it runs before the next frame, and once the reader has read the Close, tungstenite refuses the next write (the 0.28
 source: `// Do not write after sending a close frame.` … `SendAfterClosing`) and the session ends.
 
-Test `a_websocket_close_mid_fill_is_read_within_a_frame` (`server.rs`): a fill of 120 frames (64–185 kB) on a
-two-worker runtime, the client's Close after the fourth frame's head, counting frame heads that arrive after it.
-**Measured:** without the yield, 41 of 120 in each of 4 runs (**derived**: the budget of 128 socket writes at about
-three a frame); with it, 1–5 in 70 of 71 runs and 13 in one. What still arrives is what the socket buffers already held, which
-the client cannot tell apart from late sends, so the test's bound is 20.
+Test `a_websocket_close_mid_fill_is_read_within_a_frame` (`server.rs`): a fill of 120 frames (64–185 kB), the client's
+Close after the fourth frame's head, counting frame heads that arrive after it; at most 2 pass. **Measured:**
+
+* *First form, two worker threads* (commit `4aa9cfbce`): without the yield, 41 of 120 in each of 4 runs (**derived**:
+  the budget of 128 socket writes at about three a frame); with it, 1–5 in 70 of 71 runs alone and 13 in one, but 42 in
+  2 of 4 runs inside the whole suite (four cores shared by every test). *Corrected the same day:* this page first gave
+  that form's bound as 20, for what the socket buffers hold; the client cannot tell buffered frames from late sends,
+  and on a loaded host the idle worker that polls the socket may not run either, so that form tests the host as much as
+  the change.
+* *The test as kept, one thread* (`current_thread`, so the order is tokio's scheduler's alone): without the yield, 41 in
+  5 of 5 runs (3 alone, 2 in the suite); with it, 1 in each of 13 runs it printed (8 alone, 5 in the suite) and
+  within the bound in 10 more runs of the suite.
+
+*Theory:* on one thread the yield sends the writer behind the I/O driver's poll, which wakes the reader first. On many
+threads it lets the reader run only once the driver has woken it, which an idle worker does at once on an idle host
+(the traces above) and later on a saturated one; the counts below are on an idle host.
 
 ## Protocol (pre-registered 2026-12-22, before the first counted run)
 

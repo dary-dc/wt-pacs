@@ -435,9 +435,8 @@ the client's socket within 1.6 ms in each of 7 traced sessions, and in the 3 whe
 read of it came 10–13 ms later, its writes running meanwhile. Why the woken reader waits that long is theory: behind
 the lock, then in the writer's thread's next-task slot, until the socket is full or tokio's budget of 128 socket
 writes is spent ([`transport/evidence/websocket-close-mid-fill.md`](transport/evidence/websocket-close-mid-fill.md),
-with the counts before and after). Test: `a_websocket_close_mid_fill_is_read_within_a_frame` (41 of 120 frames
-started after the Close without the yield, 4 of 4 runs; 1–5, once 13, in 71 runs with it: what the socket buffers
-held).
+with the counts before and after). Test: `a_websocket_close_mid_fill_is_read_within_a_frame` (one thread: 41 of 120
+frames started after the Close without the yield, 5 of 5 runs; 1 with it, 13 of 13).
 
 One ordered byte stream gives up what QUIC's streams give: a slow or lost frame holds every frame
 behind it, and a retransmit stalls everything. The contract suite reports the independent-
