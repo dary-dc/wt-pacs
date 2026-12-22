@@ -28,7 +28,8 @@ Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/r
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 2026-12-22: #684 (`claude/page-messages-trim`, draft into `claude/release-v0`) takes out the page messages and fields the
-surface census found unread. Its blind review comes next. It overlaps #637 on `paint-worker.js` and `web-files.sh`.
+surface census found unread. Its blind review found one blocker (the downloader-cost page lost its resume count) and
+two minors; all three are fixed on the branch, and the fixes' blind review comes next. It overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
 
