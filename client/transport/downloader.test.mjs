@@ -1925,6 +1925,99 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
+const { Session } = await import("node:inspector/promises");
+
+/** Calls of each function named `name` in the downloader loaded with `tag` in its URL while `run` runs, by V8's precise coverage. */
+async function callsOf(name, tag, run) {
+  const s = new Session();
+  s.connect();
+  await s.post("Profiler.enable");
+  await s.post("Profiler.startPreciseCoverage", { callCount: true, detailed: true });
+  await run();
+  const { result } = await s.post("Profiler.takePreciseCoverage");
+  await s.post("Profiler.stopPreciseCoverage");
+  s.disconnect();
+  const fns = result.filter((r) => r.url.includes(tag)).flatMap((r) => r.functions);
+  return fns.filter((f) => f.functionName === name).reduce((n, f) => n + f.ranges[0].count, 0);
+}
+
+/** Lands each frame of `indices` in turn: its ask if one is owed, else on the run. */
+const land = (w, indices) => { for (const i of indices) w.owed.shift()?.() ?? w.onFill?.(frame(i)); };
+
+/**
+ * Test S11: with nothing of the want kept, a cold fill of 200 frames looks through the want's frames for kept ones once
+ * for its want, not once for every frame landed or decoded. Mutant: `serveKept` looks on every call (the parent).
+ */
+async function aColdFillLooksForKeptFramesOnce() {
+  let seen = [];
+  const looks = await callsOf("owed", "cache-cold-looks", async () => {
+    const { w, made, ack } = await cacheWorld("cold-looks", standInRoot());
+    await onmessage({ data: { kind: "want", indices: range(0, 200) } });
+    await tick();
+    land(w, range(0, 200));
+    seen = await drain(made, ack);
+  });
+  check(seen.join() === range(0, 200).join(), `the 200 frames decoded in order (${seen.length})`);
+  check(looks <= 200, `at most one look at each frame of the want (${looks})`);
+}
+if (built) await aColdFillLooksForKeptFramesOnce();
+
+/**
+ * Test S12: cold, frames that land out of the want's order and a want that reverses what is queued are both decoded in
+ * the want's order. Mutants: a landed frame pushed at its queue's end; no pass when the want changes.
+ */
+async function aColdQueueFollowsTheWant() {
+  const landed = await cacheWorld("cold-landed", standInRoot());
+  await onmessage({ data: { kind: "want", indices: range(0, 4) } });
+  await tick();
+  for (const i of [3, 2, 1, 0]) landed.w.onFill(frame(i));
+  await tick();
+  const first = await drain(landed.made, landed.ack);
+  check(first.join() === "3,0,1,2", `the first to land, then the rest in the want's order (${first})`);
+  const jumped = await cacheWorld("cold-jump", standInRoot());
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await tick();
+  land(jumped.w, range(0, 10));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(0, 10).reverse() } });
+  const then = await drain(jumped.made, jumped.ack);
+  check(then.join() === `0,${range(1, 10).reverse()}`, `0 with the decoder, then the reversed want (${then})`);
+}
+if (built) await aColdQueueFollowsTheWant();
+
+/** Test S13: a reopen that jumps reads the kept frames in the same order as before passes ran only on need. Mutant: no pass when the want changes. */
+async function aReopenAndAJumpReadInTheirOrder() {
+  const root = await storeHolding(range(0, 30));
+  const reads = await countReads(root);
+  const { made, ack } = await cacheWorld("reopen-jump", root, { decoders: 2, perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 30) } });
+  await tick();
+  for (let k = 0; k < 3; k++) await ack(made.find((d) => d.decoding.length).finish());
+  await onmessage({ data: { kind: "want", indices: range(15, 30).reverse() } });
+  const seen = await drain(made, ack);
+  check(reads.join() === `${range(0, 11)},${range(15, 30).reverse()}`, `0-10 read for the first want, then the jump's in its order (${reads})`);
+  // The stand-in's drain finishes the first decoder's frames first: 1 and 3 wait on the second.
+  check(seen.join() === `5,6,${range(15, 30).reverse()},1,3`, `the jump's frames in its order (${seen})`);
+}
+if (built) await aReopenAndAJumpReadInTheirOrder();
+
+/**
+ * Test S14: with no kept frame left unread, frames read for the want still leave the queue when frames landing from the
+ * wire take their place in what the decoders take, and are read again in their turn. Mutant: a frame read for the want
+ * not counted as kept for it.
+ */
+async function aReadFramePushedPastTheBoundLeavesTheQueue() {
+  const root = await storeHolding(range(5, 9));
+  const reads = await countReads(root);
+  const { w, made, ack } = await cacheWorld("bound-after-reads", root, { perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await tick();
+  land(w, [0, 1]);
+  const seen = await drain(made, ack);
+  check(reads.join() === "5,6,7,8,7,8", `7 and 8 read again in their turn (${reads})`);
+}
+if (built) await aReadFramePushedPastTheBoundLeavesTheQueue();
+
 /**
  * A kept copy waits for the downloader to fall quiet, and reaches the disk once it has, however it got there: a run whose
  * stream ends short after its one decoded frame leaves nothing owed, and frame 0 is still written.

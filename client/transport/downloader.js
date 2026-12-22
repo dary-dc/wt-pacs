@@ -72,8 +72,10 @@ const queue = { ask: [], fill: [] };
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/client/evidence/frame-store-owner.md §3, *Built* */
 let order = new Set();
-/** The want's decode part, whole and in its order: `order` loses each frame as it comes in hand, this does not. */
-let decodeOrder = [];
+/** The want's decode part, whole, each frame to its place in it: `order` loses each frame as it comes in hand, this does not. */
+let decodeAt = new Map();
+/** False only while no frame of the want is kept and unread and none was read for one: `serveKept` then has nothing to do. */
+let keptForWant = false;
 /** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
 const prefixes = new Map();
 const parked = new Map();
@@ -120,7 +122,7 @@ function promote(index) {
   const at = queue.fill.indexOf(index);
   if (at < 0) return;
   queue.fill.splice(at, 1);
-  queue.ask.push(index);
+  enqueue(index, "ask");
   records.get(index).priority = "ask";
 }
 
@@ -316,7 +318,7 @@ function inHand(index, rec, bytes) {
   }
   rec.bytes = bytes;
   rec.state = "queued";
-  queue[rec.priority].push(index);
+  enqueue(index, rec.priority);
   serveWant();
   pump();
 }
@@ -348,7 +350,8 @@ async function read(index, rec) {
 /** A want replaces the order and nothing else: what is owed stays owed. */
 function setWant(indices, decodeFirst = indices.length) {
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
-  decodeOrder = [...order];
+  decodeAt = new Map([...order].map((i, at) => [i, at]));
+  keptForWant = true;
   keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
 }
@@ -393,6 +396,7 @@ function unkeep(index) {
 
 function toCache(index, bytes, ahead) {
   cache.write(index, bytes);
+  keptForWant ||= order.has(index);
   toConsumer({ kind: "cached", index, ahead, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
@@ -402,12 +406,12 @@ function toCache(index, bytes, ahead) {
  * still kept: docs/client/evidence/cache-plan.md §11.16
  */
 function serveKept() {
-  if (!cache) return;
+  if (!cache || !keptForWant) return;
   // Neither frames the wire owes nor frames awaiting their ack take a decoder's turn: counted, they would leave the decoders idle.
   const owed = (i) => (order.has(i) && cache.has(i) && !held(i)) || ["queued", "reading"].includes(records.get(i)?.state);
   // In groups, a decoder's chain needs its group read whole: the bound slowed the fill, cache-plan.md §11.16.
   const take = cfg.decode && groupLength() === 1 ? decoders.length * cfg.perDecoder : Infinity;
-  const next = decodeOrder.filter(owed).slice(0, take);
+  const next = [...decodeAt.keys()].filter(owed).slice(0, take);
   const near = new Set(next);
   for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i)) unqueue(i);
   next.forEach((i, at) => {
@@ -417,9 +421,20 @@ function serveKept() {
   });
   // In place: `pump` may be iterating these arrays.
   const queued = [...queue.ask, ...queue.fill].filter((i) => records.get(i)?.state === "queued");
-  const rank = (i) => (near.has(i) ? next.indexOf(i) : next.length);
-  queued.sort((a, b) => rank(a) - rank(b));
+  queued.sort((a, b) => place(a) - place(b));
   for (const p of ["ask", "fill"]) queue[p].splice(0, Infinity, ...queued.filter((i) => records.get(i).priority === p));
+  keptForWant = [...order].some(cache.has) || [...records.values()].some((r) => r.forWant);
+}
+
+/** A frame's place in the want's decode part; one it does not name comes after all of them. */
+const place = (i) => decodeAt.get(i) ?? Infinity;
+
+/** Into its queue in the want's order, behind every frame placed before it. */
+function enqueue(index, priority) {
+  const q = queue[priority];
+  let at = q.length;
+  while (at > 0 && place(q[at - 1]) > place(index)) at -= 1;
+  q.splice(at, 0, index);
 }
 
 /** A frame of its group from `i` on is among `near`: dropping `i` would leave that one without its predecessor. */
@@ -435,7 +450,7 @@ const begun = (i) => decoders.some((d) => d.next > i - (i % groupLength()) && d.
 function unqueue(i) {
   if (!records.get(i)?.forWant || records.get(i).state !== "queued") return;
   records.delete(i);
-  if (decodeOrder.includes(i)) order.add(i);
+  if (decodeAt.has(i)) order.add(i);
 }
 
 /** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */

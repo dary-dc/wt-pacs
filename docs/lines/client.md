@@ -46,10 +46,9 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 ## PRs
 
-All drafts; merging or closing each is the owner's.
-
 | PR | what |
 | --- | --- |
+| #642 | the kept pass on need, cache-plan.md §11.17 |
 | #367 | the demo tip into `claude/core` |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
