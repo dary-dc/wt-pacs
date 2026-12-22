@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 14:28 UTC
-heartbeat: 2026-12-22 15:07 UTC
+heartbeat: 2026-12-22 15:15 UTC
 by: XfcQ81dr
-outputs: claude/sent-bytes c716aaabc
+outputs: claude/sent-bytes 613655ef1
 
 ## Resume
 
+2026-12-22 15:15 UTC: counted run 51092858650 at 4ca20cf5b (page 81fd58b36 = protocol with timeouts), 6 jobs, ~70-90 min; branch plan now off (613655ef1), later pushes queue an idle run. Next: download artifacts into lab/sent-bytes/rows/counted/, summary.py + analyse.py, §9 results, design.md, glossary done, line doc, PR
 2026-12-22 15:07 UTC: pilot run 51088944865 at c716aaabc in progress. Next: timeouts.json from its artifacts, amend page §7, counted
 2026-12-22 14:57 UTC: smoke green (rows/smoke, run 51086017736): count check exact, every form ran incl. the kernel link. Pilot running at c716aaabc (plan pilot). Next: timeouts.json from pilot artifacts, amend page §7, then counted (plan counted, then a plan-off push)
 2026-12-22 14:44 UTC: smoke run 51086017736 at d8306c82c (3 forms x 6 arms x 1 round). Next: read its logs/rows; fix; pilot (sets timeouts, amended into page); counted 2 runs x 3 forms
