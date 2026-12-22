@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 20:59 UTC
-heartbeat: 2026-12-22 21:15 UTC
+heartbeat: 2026-12-22 21:16 UTC
 by: HeDsPBju
-outputs: claude/av1-lossless-to-lab b34edb8d1
+outputs: claude/av1-lossless-to-lab dcfc34a6a
 
 ## Resume
 
+2026-12-22 21:16 UTC: CI run 51171906140 (one-off gate + mutants) at dcfc34a6a in progress; next: read it (gh api runs/51171906140), fix, remove the workflow, line doc, draft PR into claude/release-v0
 2026-12-22 21:15 UTC: Pushed b34edb8d1 (the move, all three areas); next: one-off CI gate workflow on the branch, read it, line doc, PR
 2026-12-22 21:04 UTC: Fixture grey420.av1 pushed; three forks editing ingest/lab (A), browser client (B), native client (C); next: review, commit, one-off CI gate workflow
 2026-12-22 21:02 UTC: Pushed branch (merge of av1-unused-out) and docs/queue/AV1-LOSSLESS-TO-LAB/paths.md (99994be5d); next: ingest to lab, JS client, native client refusals
