@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:09 UTC
-heartbeat: 2026-12-22 21:09 UTC
+heartbeat: 2026-12-22 21:16 UTC
 by: BAbS5S6X
 outputs: claude/keep-set-beside-order-fix d7fcae08b
 
@@ -15,6 +15,7 @@ The brief's own plan, kept. From `claude/keep-set-beside-order` `d7fcae08b` with
 
 ## Resume
 
+2026-12-22 21:16 UTC: 21:20 first finding pushed (docs/queue/KEEP-SET-BESIDE-ORDER-FIX/finding.md): scans 54 %, reads 46 % (6.7 % of busy, cannot be cut by the pass). Review fixes m1, m4 on the branch. Next: option (a), bound the records walk and keptForWant's scan to queues + reads in flight; m2, m3; test; protocol page; run.
 2026-12-22 21:09 UTC: branch claude/keep-set-beside-order-fix pushed at d7fcae08b (from claude/keep-set-beside-order). Next: locate serveKept's cost with a line-level profile on one reopen, push as first finding; m1-m4 of the review.
 2026-12-22 21:09 UTC: claimed. Next: the brief.
 
