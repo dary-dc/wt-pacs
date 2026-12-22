@@ -323,8 +323,8 @@ Not proposed here; counted so the owner sees what each ruling frees.
 
 `scripts/comment_budget.sh` passes; no product file is over 0.18. Nearest the line (comment lines, and the file's
 budget used): `client/transport/ts/ws-session.ts` 10 (100 % of its floor), `client/decode/av1.js` 10 (99 %),
-`client/decode/av1-frame.js` 13 (96 %), `client/decode/htj2k.js` 10 (96 %), `server/src/record/path.rs` 27 (94 %; at `0ee0c1f2`, now `lab/server-telemetry/`),
-`client/record/types.ts` 26 (93 %; at `0ee0c1f2`, now `lab/client-telemetry/`), `server/src/media/frame_pool.rs` 9 (90 %), `client/transport/consumer.js` 27
+`client/decode/av1-frame.js` 13 (96 %), `client/decode/htj2k.js` 10 (96 %), `server/src/record/path.rs` 27 (94 %; at `0ee0c1f2`, now `server/telemetry/`),
+`client/record/types.ts` 26 (93 %; at `0ee0c1f2`, now `client/telemetry/`), `server/src/media/frame_pool.rs` 9 (90 %), `client/transport/consumer.js` 27
 (90 %). Each comment read there is a contract, a unit or a pointer; none is cut by this round. The next comment any
 of them gains must displace one.
 

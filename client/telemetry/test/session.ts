@@ -1,6 +1,6 @@
 /**
  * Tests for the recorder around the TypeScript client, against its Node stub — run with:
- *   bash lab/client-telemetry/build.sh && node lab/client-telemetry/test/session.mjs
+ *   bash client/telemetry/build.sh && node client/telemetry/test/session.mjs
  */
 
 import { install, uninstall } from "../install.ts";

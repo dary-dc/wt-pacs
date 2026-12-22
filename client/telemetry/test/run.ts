@@ -1,7 +1,7 @@
 /**
- * Unit tests for lab/client-telemetry/ — run with:
- *   bash lab/client-telemetry/build.sh && node lab/client-telemetry/test/run.mjs
- * or: node --experimental-strip-types lab/client-telemetry/test/run.ts
+ * Unit tests for client/telemetry/ — run with:
+ *   bash client/telemetry/build.sh && node client/telemetry/test/run.mjs
+ * or: node --experimental-strip-types client/telemetry/test/run.ts
  */
 
 import { StreamAttributor } from "../attribution.ts";
