@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:46 UTC
-heartbeat: 2026-12-22 19:12 UTC
+heartbeat: 2026-12-22 19:22 UTC
 by: BLyPY8qU
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 19:22 UTC: run at 75/128 visits 19:22 UTC, 14 void; rows pushed as they land. Next: summary, §9 results, verdict
 2026-12-22 19:12 UTC: run at 37/128 visits 19:12 UTC, 7 void by the relay's self-timing; ends about 19:40. Next: summary, §9 results, verdict
 2026-12-22 19:02 UTC: counted run started 19:02 UTC (rounds 21-28, 128 visits, rows/one-way.jsonl, local job in this session); smoke 4/16 void. Next: summary, §9 results, verdict
 2026-12-22 18:51 UTC: §9 pre-registered at 9a7fffc2a (pushed 18:51); next: series built, smoke round 0, then rounds 21-28 into rows/one-way.jsonl
