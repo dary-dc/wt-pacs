@@ -99,6 +99,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* The phone sitting (2026-12-22): its run sheet is `claude/work-ledger:docs/queue/PHONE-SITTING-PLAN/page.md`; the probe's
+  APKs and the aarch64 switch client are built with checksums by `phone-sitting-builds.yml` on `claude/phone-sitting-builds`.
+  Waits on the page build's two merges, an HTTPS origin for the lab page on the host, and the decode protocol's fix review.
 
 ## Waits for the owner
 
