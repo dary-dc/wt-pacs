@@ -18,6 +18,7 @@ Output: findings in `docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md`; ends "rea
 
 ## Resume
 
+2026-12-22 14:51 UTC: 2026-12-22 14:51 UTC: pre-registration checked (both pages pushed before their runs, by the activity API). Next: recompute both results from rows on origin/claude/emulator-data-off 5630adad8; review the code diff vs claude/emulator-pilot; findings in docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md.
 2026-12-22 14:51 UTC: claimed. Next: the brief.
 
 ## Result
