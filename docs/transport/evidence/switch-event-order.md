@@ -95,8 +95,8 @@ with its colour codes stripped). Only the order of events is read; no time below
 | (1) Wi-Fi lost, `built` | `change` before the session's `closed` | **20 of 20**; every `closed` an error ("Connection lost."); no `online` |
 | (1) Wi-Fi back, `built` | `change` before the session's `closed` | **20 of 20**; 19 closed by error at the cellular network's teardown, 1 not closed before the round ended (below); no `online` |
 | (1) both arms | any `online` | none in 80 switches: only `change` reaches the worker |
-| (2) Wi-Fi back, `recycle`, as pre-registered | the first dial after the switch: old socket `CELLULAR` before it, new socket `WIFI` after its ready, ready before the old `closed` | **17 of 20**; in 3 the first dial came on a `change` still naming `cellular` (an estimate change, Wi-Fi not yet the default) and its socket was on `CELLULAR`: **not shown**, by the table |
-| (2), the same 20 switches | the dial on the first `change` naming `wifi` | *not pre-registered*: old socket `CELLULAR`, new socket `WIFI`, ready before the old session was retired (by the page, not by error) in **20 of 20**; in the 3 above it was the second recycle, on the next `change`, which named `wifi` |
+| (2) Wi-Fi back, `recycle`, as pre-registered | the first dial after the switch: old socket `CELLULAR` before it, new socket `WIFI` after its ready, ready before the old `closed` | **17 of 20**; in 3 (rounds 1, 6, 15) the new socket was on `CELLULAR`: **not shown**, by the table |
+| (2), the same 20 switches, every dial | the type the latest `change` before each dial named, and its socket (`emulator_networks.py dials`, `dials.jsonl`) | *not pre-registered*, order only: 24 dials, **every one directly after a `change` naming `cellular`, none after one naming `wifi`** (the `wifi`-naming `change` came after the dial each time). The 3 misses are among the 4 earliest first dials after the return (rounds 1, 5, 6, 15, ordered by the readings' clock); round 5's left on `WIFI`. Those 4 rounds dialled again on a later `change`, also naming `cellular`, and that dial left on `WIFI`; the 16 other first dials left on `WIFI`. *Corrected 2026-12-22, on review:* this row said the 3 misses came "on a `change` still naming `cellular`" and that "the dial on the first `change` naming `wifi`" left over Wi-Fi in 20 of 20; no dial in the run was made on a `change` naming `wifi`, so both are withdrawn |
 
 *The one return not closed.* `built` round 2: the cellular network (id `110`) stayed up past the round's end
 (`watch.jsonl`), so the session was still alive when the page closed it. The 30 s linger is not a
@@ -117,11 +117,18 @@ snapshot builder; 20 switches each way per arm).
   the client file names no network-change observer, so the session learns of the switch only by its own failure, while
   `change` comes from the browser's network notice (`network_information.cc`, "`DispatchEvent(*Event::Create(event_type_names::kChange));`").
   The order is *measured*; that the notice wins the race on a phone is not.
-* **(2) Not shown as pre-registered (17 of 20).** A page that recycles on **any** `change` dialled over cellular in 3 of 20
-  returns, because a `change` that still named `cellular` came before Wi-Fi was the default. Dialling on the `change`
-  that names `wifi` left over Wi-Fi while the old session still answered in 20 of 20 (*derived* from the same rows, not
-  pre-registered). So connect first, then let go, looks buildable if it waits for `navigator.connection.type` to name the
-  new network. A run that registers that trigger in advance would decide it.
+* **(2) Not shown (17 of 20).** A page that recycles on `change` dialled over cellular in 3 of 20 returns. Every dial
+  after a return, 24 in all, came on a `change` naming `cellular`, so the type the event names does not separate the 3
+  from the 17; what the rows show is that the 3 were among the 4 earliest first dials, and that a later dial in the same
+  rounds left over Wi-Fi (*measured*, order only). No trigger that avoids an early dial over cellular is shown.
+  *Source* (*theory*, `c3980b7950b4`): the network service asks for no network, passing "`net::handles::kInvalidNetworkHandle,`"
+  as the target network (`services/network/web_transport.cc`), "`// An invalid NetworkHandle.`" (`net/base/network_handle.h`);
+  the socket is made at the dial, "`CreateDatagramClientSocket( DatagramSocket::DEFAULT_BIND, target_network_, …)`"
+  (`dedicated_web_transport_http3_client.cc`), so it takes the route the system holds at that moment, which
+  `navigator.connection.type` read at the event does not report. *Corrected 2026-12-22, on review:* this answer said
+  dialling on the `change` naming `wifi` left over Wi-Fi in 20 of 20 and that connect first, then let go, looks buildable
+  if the page waits for that notice; no dial was made on such a `change`, so both are withdrawn. A trigger for it is a
+  new question.
 * **(3) Not run** (§The questions).
 
 ## For the owner, in plain words
@@ -130,6 +137,8 @@ The Android emulator now acts like your phone when Wi-Fi drops and comes back, o
 setting is off. With that setting, two things were seen in 80 switches on the emulator. First, when Wi-Fi goes or comes
 back, the page is told the network changed before the connection breaks, every time, so reacting to that notice could
 save the reader a wait (how much is a phone question). Second, opening a new connection when Wi-Fi comes back, before
-dropping the old one, works, but only if the page waits for the notice that says "Wi-Fi": reacting to the first notice
-sometimes reconnects over mobile data instead. The third question, HTTP/3 downloads across a switch, was not run: it
+dropping the old one, went over Wi-Fi in 17 of 20 returns and over mobile data in 3, and those 3 were among the
+earliest reconnects after the switch. Every reconnect was started on a notice that still said "cellular", so waiting for
+a notice that says "Wi-Fi" was never tried, and no rule for when to start is shown yet (corrected 2026-12-22: this said
+waiting for that notice works). The third question, HTTP/3 downloads across a switch, was not run: it
 needs a different test server.
