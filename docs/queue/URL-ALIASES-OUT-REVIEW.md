@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:34 UTC
-heartbeat: 2026-12-22 23:35 UTC
+heartbeat: 2026-12-22 23:37 UTC
 by: 8s1JLDAq
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Decided: a blind review of `claude/url-aliases-out` (PR 685) against URL-ALIASES
 
 ## Resume
 
+2026-12-22 23:37 UTC: fail-first rerun (presets, levers fail on parent code), 5 mutants + ?view= mutant killed, crafted.mjs at tip green but ?client=ws (also red on parent: ws-session.js unbuilt); next: gate attempt, CI read, README history
 2026-12-22 23:35 UTC: diff read (24 files, base 524e57ed0 = release-v0 tip); grep of the tip for aliases clean outside lab pages' own ?fill=; next: rerun the fail-first tests parent/tip in /tmp/wt-rev, mutants, crafted.mjs, README history
 2026-12-22 23:34 UTC: claimed. Next: the brief.
 
