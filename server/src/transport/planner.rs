@@ -49,10 +49,13 @@ struct Fill {
 
 impl Fill {
     fn new(frame: u32, to: u32) -> Self {
-        #[cfg(feature = "lab-levers")]
-        return Self { frame, to, first: true, served: BTreeSet::new() };
-        #[cfg(not(feature = "lab-levers"))]
-        Self { frame, to, first: true }
+        Self {
+            frame,
+            to,
+            first: true,
+            #[cfg(feature = "lab-levers")]
+            served: BTreeSet::new(),
+        }
     }
 
     #[cfg(feature = "lab-levers")]
