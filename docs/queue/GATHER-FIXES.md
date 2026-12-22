@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:11 UTC
-heartbeat: 2026-12-22 22:28 UTC
+heartbeat: 2026-12-22 22:31 UTC
 by: LEAW3y64
-outputs: claude/release-gather-fixes 7d564d6a4
+outputs: claude/release-gather-fixes d03961fde
 
 ## Resume
 
+2026-12-22 22:31 UTC: Tip d03961fde pushed: all merges, file sets of 603 633 657, a fix to 629's test for 637's drive (series-server tests pass in three feature sets), line docs. Local gate stops at its prerequisites (no WASM client build here; installing is not allowed): CI's gate on d03961fde is the check. Next: wait for CI's gate run on d03961fde, then the draft PR into claude/release-v0 and ledger.py done.
 2026-12-22 22:28 UTC: All merges and file sets in at 7d564d6a4 (637 added: its fix review done 22:5x). 648 left out (a plan whose run needs server levers). Running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/GATHER-FIXES/gate.log; then line docs, draft PR, CI's gate on the push.
 2026-12-22 22:26 UTC: Studies merged to d08360691: 615 631 651 655 waste-disk 656 661 626 628 (lab conflicts composed, tests pass, named in each merge). Next: 625 653 630; files of 603 633 648 657; line docs; gate --brief; draft PR.
 2026-12-22 22:23 UTC: Product merges done to e41dee26a: + 640 642 666 670 638 641 665 635 668 647 (no web-base-check.yml). Code conflicts composed: serveKept (642 guard + 652 owed), fail() (636 wakeIfQuiet + 668 watch). Next: the studies (615 631 651 655 waste-disk 656 661 626 628 625 653 630; files from 603 633 648 657), line docs, gate --brief, draft PR.
