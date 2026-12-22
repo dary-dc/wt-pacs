@@ -186,6 +186,14 @@ mobile per open, 20 opens 0.46 GB; the warm-ups and page loads are on Wi-Fi; ste
 the steps' clock to within one DevTools round trip over USB (the driver's README); battery temperature at each cell's start
 only (the run sheet's G4).
 
+*Corrected 2026-12-22 (PHONE-CONTROLLER-CELL), PHONE-SHORT-SITTING-REVIEW's minor findings, on
+`claude/phone-controller-cell`:* **m1** `phone_test.py`'s `a_cut_run` runs `phone.py` with `--conditions pace-1 --arms D1`
+and checks the one cycle it plans (the mutant that drops them now fails), so sitting 3's cut rests on a tested line. **m2**
+each Wi-Fi switch in cell S's rows keeps `issued` beside `s`: the command's own time bounds where the phone lost Wi-Fi, and
+a wait asked inside it is counted after the switch. **m3** the measure sitting 1's prediction reads is now named "steps
+painted after Wi-Fi off": with no wait it is every remaining step, not the frames held, which `report.view.decodedAhead`
+gives; the prediction ("at least 13") and the rule are unchanged.
+
 ## Sitting C: the server's congestion controller on the phone (about 90 min, at most 3.5 GB)
 
 *Added 2026-12-22 by PHONE-CONTROLLER-CELL, from STAND-IN-AUDIT's case 1; this section is its pre-registration, pushed
