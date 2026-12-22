@@ -1,6 +1,6 @@
 # The client's waste: what one reading session makes `client/transport`, `client/view` and `client/viewer` do, against the least it needs
 
-Row WASTE-CLIENT, `docs/queue-measure-2026-12-22.md` §The waste brief, area CLIENT. Written 2026-12-22 16:40 UTC by the
+Row WASTE-CLIENT, `docs/queue-measure-2026-12-22.md` §The waste brief, area CLIENT. Written 2026-12-22 15:37 UTC by the
 row's session, **pushed before the first counted run**. Harness and fixture: `lab/waste-client/` on `claude/waste-client`
 at `c17bfbb2e` (from `claude/release-v0` `822bfd511`).
 
@@ -65,7 +65,7 @@ N = 600 frames, W = 512 the window, S = 30 steps; cold unless marked.
 
 ## Predictions, before the run, and what refutes each
 
-An uncounted smoke run of this harness on this fixture (1 round, 16:20 UTC, to make the harness work) preceded this
+An uncounted smoke run of this harness on this fixture (1 round, about 15:35 UTC, to make the harness work) preceded this
 page; the predictions are from the code and that smoke, and are said so.
 
 * R1, R2, R3, R12, R13 within 1.05×. Refuted by any above 1.2×.
@@ -86,7 +86,7 @@ page; the predictions are from the code and that smoke, and are said so.
 
 ## Results
 
-**Harness change before the counted run (17:05 UTC).** A first counted start at 16:46 UTC on `c17bfbb2e` was stopped
+**Harness change before the counted run (15:40 UTC).** A first counted start at about 15:38 UTC on `c17bfbb2e` was stopped
 inside its first visit, no row kept, because its CPU samples were self-only; a second uncounted smoke then checked
 the change. The counted run is on `94178ce35`: the same probe, coverage and session, the samples also inclusive and
 each target named by its CDP session. Nothing above changed.
