@@ -123,3 +123,10 @@ matter: the viewer's cache would keep showing an old version of a lossy series a
 different source, or coded at a different quality, because nothing tested that the cache's name for a series changes
 with those; and the server could cut off the last frames of a client that hangs up right after asking. Each now has a
 test that fails when the break is put back. No product code changed.
+
+## Gate on the branch
+
+`claude/test-gaps` `1a0b0fecf`, full gate in this container ([`gate.log`](gate.log)): every step green through the
+client's browser steps and type-check, then it stops at `ingest/coded-frames/merge_test.py`, which needs `xxhash`, not
+installed here (the gate checks numpy alone before it). The server's tests, which hold the new server test, were run
+apart: 168 passed. The steps after the stop are CI's to run on the PR.

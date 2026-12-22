@@ -10,14 +10,14 @@ line docs within 12 288 bytes
    (0 s)
 
 == repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
-checked 412 files, 4522 links, 5006 backticked paths (348 named beside their commit or removal); 0 unresolved
+checked 412 files, 4522 links, 5006 backticked paths (347 named beside their commit or removal); 0 unresolved
    (2 s)
 OK
-   (0 s)
+   (1 s)
 
 == repo: no personal path in a tracked file
 no personal path
-   (1 s)
+   (0 s)
 
 == quinn: the GSO patch of the default build still applies to crates.io quinn
 quinn 0.11.11: mtu-gso applies
@@ -33,7 +33,7 @@ seccomp-uring.json: default profile + io_uring, current
 
 == deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed
 deploy/THIRD_PARTY_NOTICES is current: 164 crates, 120 distinct licence texts
-   (2 s)
+   (1 s)
 
 == deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks
 SKIPPED: the dependency audit (cargo install cargo-audit --locked)
@@ -51,3 +51,189 @@ OK
    (0 s)
 
 == scripts: README §Demo's pair starter serves the pair whole and stops with it
+ok: the pair served whole, each transport file naming its server, and stopped with its starter
+   (1 s)
+
+== scripts: the worker start fires each ready row once, at most two running, and only from the ledger's own push
+ok   token-off-argv
+   (1 s)
+ok   all at once, in order: 'FREE ONTIME REVIEW-A BOTH LATE STUCK'
+   (1 s)
+ok   no cache; only start names the environment
+   (0 s)
+
+== scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name
+SKIPPED: the demo's series plan reads its sets through the ingest (PYTHON=... with ingest/requirements.txt)
+
+== client: build bundles + unit tests
+wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+   (1 s)
+session.js rebuilt to its pin
+   (0 s)
+all tests passed
+   (1 s)
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+   (0 s)
+wrote dist/session-telemetry.js test/run.mjs test/session.mjs
+   (0 s)
+all tests passed
+   (0 s)
+all tests passed
+   (0 s)
+decoder range pass: ok
+   (0 s)
+decoder frame buffer: ok
+   (0 s)
+decoder manifest check: ok
+   (0 s)
+the frame check's hasher: ok
+   (0 s)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok
+   (6 s)
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+   (0 s)
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+   (0 s)
+av1 payload reader: 720 ok
+   (1 s)
+OK
+   (1 s)
+gen_dev_cert.sh runs its openssl from OPENSSL
+   (0 s)
+voi: 15/15 passed
+   (0 s)
+controller: 77/77 passed
+   (0 s)
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+   (63 s)
+list: ok
+   (0 s)
+dial-link: ok
+   (0 s)
+pair: ok
+   (0 s)
+pair-source: ok
+   (0 s)
+fullscreen: ok
+   (0 s)
+ok: every pair the page would refuse, and every bundle not its metadata's, refused by name and left out
+   (0 s)
+screen: ok
+   (0 s)
+strip: ok
+   (0 s)
+slider: ok
+   (0 s)
+touch: ok
+   (0 s)
+# duration_ms 21.023118
+   (0 s)
+viewer names: levers, options and headTransport bound once each
+   (0 s)
+depth-cut: ok
+   (0 s)
+view: 14/14 passed
+   (0 s)
+view worker: 3/3 passed
+   (1 s)
+# duration_ms 45.83561
+   (0 s)
+clock: 6/6 passed
+   (0 s)
+frame-clock measure: 13/13 passed
+   (0 s)
+start summary: busy share, ties, later and sooner, the fill after the first frame, one frame, A/A, saturation, dropped visits, steps: ok
+   (0 s)
+
+== client: worker-safe (no artifact reaches for window)
+OK: no client artifact reaches for window (4 bundles + the wasm)
+   (0 s)
+
+== client: the page's HTML preloads the TS client, ahead of the transport file (docs/CLIENTS.md §Choosing the client)
+<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>
+   (0 s)
+
+== client: transport contract (every implementation, and the race)
+
+contract: 252/252 checks passed across 3 implementations and the race; 5 not applicable
+   (19 s)
+
+== client: the downloader in headless Chromium, over each client — the clauses through it, and its dispatch order and per-decoder bound
+-- dispatch
+dispatch over ts: 755/755 checks passed through the downloader
+
+-- downloader
+contract over ts: 52/52 checks passed through the downloader
+
+-- downloader-wasm
+contract over wasm: 52/52 checks passed through the downloader
+
+-- dispatch-wasm
+dispatch over wasm: 85/85 checks passed through the downloader
+
+   (49 s)
+
+== client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)
+series (htj2k), reopened, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 109 ms, first exact on screen 108 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 30 messages, 0 with pixels, cache: 3 of 3 read
+series (htj2k), reopened with 1 corrupted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 96 ms, first exact on screen 96 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 31 messages, 0 with pixels, cache: 2 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+level check: level pictures first, then 24 exact wholes, and again from the cache; wider refused under it; a canvas that does not need them, the exact series by name
+finger check: ok
+ok: the list offers telemetry
+ok: opened from the list ticked: the viewer's box shows it sends
+ok: the list's telemetry, the tab hidden: visit cd069ab4-2db8-4133-8f89-46c14253826a kept
+ok: and kept as a user's
+ok: the viewer's Send, the tab hidden: visit 935ccd93-6b8a-47ab-9b8e-3e3ded04f615 kept
+ok: ?telemetry=1 hidden before the host answered whether it keeps reports: sent at the hide (1 sends before it)
+telemetry check: ok
+ok: the list offers no telemetry
+ok: the viewer neither asks nor shows a box
+ok: ?telemetry=1 by hand: the live panel shows
+ok: and no box claims it sends
+ok: and no line is kept for visit 7d923810-02b2-457c-88ee-8bed92affed8
+telemetry check: ok
+series check: two series of one --root server, each filled exact by ?series= and read again from the cache; each linking back to the list; a host of one series opened at / with no way back; the data usage setting on the list, kept and run, ?preset= winning; a restart followed; a dotted, slashed or unknown id refused by name; / lists both and a study as one row, its exact and resolution-preview links filled exact; a refused pair two rows, its exact series opened from its own
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+   (110 s)
+
+== client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)
+depth cut through WebCodecs: 8 frames, every one dav1d's codes; the 12-bit stored form dav1d's alone
+   (1 s)
+
+== scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)
+ok: the check passes the fixture's group and fails a short frame, a wrong size and dav1d's route
+   (1 s)
+
+== client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)
+crafted links: 10 refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; 6 page refusals in their order; ?client=ws over a WebSocket
+   (27 s)
+
+== client: a dialling link whose port went stale refused by name once the transport file lands (headless Chromium)
+ok: link port 4999, served 4433: error: refused: the link dials https://127.0.0.1:4999/id/73312d7138, the transport file names "https://127.0.0.1:4433/id/73312d7138": open the series from the list again; downloaders left 0
+ok: link port 4433, served 4433: error: connect: the downloader failed to start: Opening handshake failed.; downloaders left 0
+   (3 s)
+
+== client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)
+  finish settle     0.1 ms, a read after it   384.2 ms  RETURNS EARLY
+  none   settle     0.1 ms, a read after it   395.1 ms
+  the draw alone is deferred to the next read: the check can tell
+  paint, settle none: {"readPixels":0,"fenceSync":0}
+  paint, settle fence: {"readPixels":0,"fenceSync":1}
+  paint, settle read: {"readPixels":1,"fenceSync":0}
+   (9 s)
+
+== client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)
+a frame over 8192 pixels a side is refused by name; one at it paints
+   (2 s)
+
+== client: type-check (product, the lab's recorder and its tests, contract and transport-ts tests)
+typed
+   (4 s)
+
+== ingest: the split and its merge, every depth, sign and k
+Traceback (most recent call last):
+  File "/home/user/wt-pacs/ingest/coded-frames/merge_test.py", line 14, in <module>
+    import xxhash
+ModuleNotFoundError: No module named 'xxhash'
+
+GATE FAILED: python3 ingest/coded-frames/merge_test.py
