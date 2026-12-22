@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 17:25 UTC
-heartbeat: 2026-12-22 17:54 UTC
+heartbeat: 2026-12-22 18:05 UTC
 by: 1ScFKrJC
 outputs: claude/sent-bytes-fix 7a3822edc
 
 ## Resume
 
+2026-12-22 18:05 UTC: Counted run 51128907800 at 7a3822edc: visits running. Then: artifacts -> lab/sent-bytes/fix-rows/counted/, summary.py OUT, aa_rule --confirm --bar 0.05, analyse.py; §9; design.md; line doc; PR; append fix rows FILL-WRITTEN-ONCE(+REVIEW) for the jump's re-written frames (cause: ended run forgotten when the ask lands, ranked streams since 12-11).
 2026-12-22 17:54 UTC: Pilot done (rows fix-rows/pilot, matches theory: WT-delivered B 1.24 c150, 1.04 q400/c40; jump unshown 0.24-0.29 unchanged with the stop in). Page amended ea82b86d3; counted run 51128907800 at 7a3822edc running (10 jobs x 100 visits). Next: on end, artifacts -> lab/sent-bytes/fix-rows/counted/, summary.py, aa_rule --confirm, analyse.py, §9; meanwhile look into the jump re-ask duplicates (client refill head).
 2026-12-22 17:44 UTC: Waiting on pilot run 51123895812 (setup/visits). Page 86b7c4009 pushed. Next: pilot rows -> lab/sent-bytes/fix-rows/pilot/, fix-timeouts.json, amend §6, counted.
 2026-12-22 17:33 UTC: Page pushed 86b7c4009 (theory, protocol; pacer-at-BBR-rate not built: rate 3x link). Pilot run 51123895812 running. Next: on its end, gh run artifacts -> lab/sent-bytes/fix-rows/pilot/, fix-timeouts.json, amend page §6, set fix-plan counted with page commit, push.
