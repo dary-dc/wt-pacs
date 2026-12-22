@@ -14,7 +14,6 @@ COLD_FLOOR_ARMS = {"A1", "A1aa", "A3", "A4", "A5", "A5aa"}
 # Each path's A/A: the copy, then the arm it copies.
 AA = {"pool": ("A1aa", "A1"), "ring": ("A5aa", "A5")}
 SATURATED = 0.9
-FILL_MISSES_MEASURED = 0.011
 # Each contrast answers one question; a pair differs in that factor alone.
 CONTRASTS = [
     ("reads at once, pool: 4 against 1", "A3", "A1"),
@@ -131,10 +130,10 @@ def main(path, regime):
                 print(f"{label}\t{name}\t{title}\t{verdict}")
     fills = [l for l in labels if l.startswith("fill")]
     if fills:
-        print(f"\nprediction 4: fill miss share ≤ {FILL_MISSES_MEASURED:.1%} at every count")
+        print("\nfill miss share, no verdict: a 16-frame session opens with 1 to 2 misses (page §The fill)")
         for label in fills:
             share = statistics.median(float(r["miss_share"]) for r in rows if r["label"] == label)
-            print(f"{label}\tmiss share {share:.2%}\t{'held' if share <= FILL_MISSES_MEASURED else 'REFUTED'}")
+            print(f"{label}\tmiss share {share:.2%}")
 
 
 if __name__ == "__main__":

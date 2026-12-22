@@ -102,8 +102,11 @@ Today's fill has one read in flight and 4 MiB advised ahead a quarter at a time;
 **(M** §2**)**. The advised window already gives the device ~25 frames of 164 kB of depth without a thread, so neither
 more reads at once nor a ring can beat it below saturation (**D**; a ring for the fill was rejected, §11 *Fill at
 scale*). What can beat it is a smaller window, and only where *N* fills × (4 MiB + a frame) passes the page cache that
-is free: ~1.1 GB at 256 fills **(D)**, the ADR's *S3*. No fill arm is built: the run records the fill's misses at each
-session count past RAM, and misses above the 1.1 % measured are the signal that builds the window arm.
+is free: ~1.1 GB at 256 fills **(D)**, the ADR's *S3*. No fill arm is built, and this run cannot test the 1.1 %: a
+fill session here reads 16 frames, and its first one or two are read before any advice, on a region kept cold, so each
+session opens with 1 to 2 misses, 6.3–12.5 % of its reads at every count **(D)**; the 0.7–1.1 % is a long walk's steady
+state. The run records the fill's miss share at each count past RAM, without a verdict; the window question needs fills
+long enough to reach that steady state, which this page does not propose.
 
 ### The planner and the ask channel
 
@@ -189,8 +192,7 @@ the resolution and ≥ 80 % of rounds agree in sign, else a tie. Outcome 1 is re
 2. Past RAM, workstation NVMe: at 1 session the four-slot arms beat the one-slot arms on p50, and pool·1 advised falls
    between; at 256 every wait contrast ties; pool·4 reaches ~512 threads at 256 sessions and the ring arms stay flat.
 3. Past RAM, a throttled network volume: every wait contrast ties from 16 sessions; only threads separate.
-4. Past RAM, fill misses ≤ 1.1 % at every count, read from the summary's fill miss-share line; more is the window
-   question's signal, not this page's verdict.
+No prediction is made for the fill: its miss share is printed, not judged (§The fill).
 
 **Hosts** (the coordinator schedules them; none is this row's): a workstation with NVMe, the lab host, and an ARM cloud
 host, the last with its network volume as the series volume. One command each:

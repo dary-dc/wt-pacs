@@ -61,7 +61,7 @@ READ_BYTES=$(( ROUNDS * FRAME_BYTES * (SUM_ASKED * ${#ARMS[@]} + SUM_S * ASKS * 
 EST_S=$(( ROUNDS * (${#ARMS[@]} + ${#FILL_ARMS[@]}) * N_S * 2 + READ_BYTES / (200 << 20) ))
 {
   echo "disk-readers $( [[ -n $PAST_RAM ]] && echo "past RAM: $PAST_RAM" || echo "forced misses" ) · out $OUT"
-  echo "rounds $ROUNDS · sessions $SESSIONS · asks a session $(for s in $SESSIONS; do printf '%s ' "$(asks_at "$s")"; done)at depth $DEPTH, a fill's $ASKS · frames of $FRAME_BYTES B, step $STEP"
+  echo "rounds $ROUNDS · sessions $SESSIONS · asks a session $(for s in $SESSIONS; do printf '%s ' "$(asks_at "$s")"; done)at depth $DEPTH$( [[ -n $PAST_RAM ]] && echo ", a fill's $ASKS") · frames of $FRAME_BYTES B, step $STEP"
   echo "series $FRAMES frames, $((SERIES_BYTES >> 20)) MiB$( [[ -n $PAST_RAM ]] && echo " (≥ 1.25 × RAM $((MEM_KIB >> 10)) MiB and the $NEED frames the rounds read once each)")"
   echo "disk: the series, ~3 GiB of build under target/, rows under $OUT · reads ~$((READ_BYTES >> 20)) MiB over the run"
   echo "time: ~$((EST_S / 60 + 6)) min (two release builds ~5 min the first time, then ~2 s a cell and the bytes at 200 MiB/s: a guess; timing.txt has the real one)"
