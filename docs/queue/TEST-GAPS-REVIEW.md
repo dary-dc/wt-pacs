@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:19 UTC
-heartbeat: 2026-12-22 03:19 UTC
+heartbeat: 2026-12-22 03:20 UTC
 by: QzWWoGyS
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: claude/test-gaps, <commit>" or fix rows appended to the qu
 
 ## Resume
 
+2026-12-22 03:20 UTC: 03:35 UTC: diff read (tests + line doc only); C01-C04, C11, C12 rerun: new tests pass on 1a0b0fecf, fail on each mutant; base tests pass on each mutant. Next: S22 (cargo test -p series-server a_goodbye in /home/user/rv, worktree of claude/test-gaps), then sample of killed mutants, survivors' equivalence, findings
 2026-12-22 03:19 UTC: claimed. Next: the brief.
 
 ## Result
