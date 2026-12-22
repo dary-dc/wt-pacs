@@ -4,6 +4,16 @@ heartbeat: 2026-12-22 01:32 UTC
 by: Macwfnjg
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 609 (`claude/port-change-ipv6` 517c43bc9 over `claude/server-port-change-window-review`) is ready to merge.
+Checks, simplest first: (1) the diff touches only what the brief names (tests, lab script, workflow on this branch only, docs);
+(2) the protocol commit 20f8d682f precedes the run's commit and the run 50935843171 ran at 4a427f523; (3) the raw rows say what the
+evidence section says, counts recomputed from them; (4) the claim stays inside one runner, loopback, no NAT; (5) the workflow obeys
+the file's CI rules (push to own branch only, contents: read, no secret, actions pinned); (6) the new tests rerun here (IPv4 ones;
+IPv6 ones are ignored without IPv6) and two mutants of the patch redone; (7) a simpler form looked for; CI's gate read on the tip.
+Blocker: any claim the rows do not carry, or a test that survives its mutant. Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-22 01:32 UTC: claimed. Next: the brief.
