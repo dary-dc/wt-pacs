@@ -44,6 +44,8 @@ Closes 2026-12-29 23:59 UTC.
 | EMULATOR-SWITCH-ORDER-REVIEW | 12-22 00:00 | EMULATOR-SWITCH-ORDER done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-SWITCH-EMULATED | 12-22 00:00 | — | `claude/native-switch-emulated`; rows, results; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-EMULATED-REVIEW | 12-22 00:00 | NATIVE-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
+| NATIVE-SWITCH-EMULATED-FIX | 12-22 03:45 | — | `claude/native-switch-emulated`, PR 613 updated | 12-26 12:00 |
+| NATIVE-SWITCH-EMULATED-FIX-REVIEW | 12-22 03:45 | NATIVE-SWITCH-EMULATED-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FILL-CUT-COST | 12-22 00:00 | — | `claude/fill-cut-cost`; page, rows; draft PR | 12-25 12:00 |
 | FILL-CUT-COST-REVIEW | 12-22 00:00 | FILL-CUT-COST done | blind, §Reviews; not merged | 12-26 12:00 |
 | PORT-CHANGE-IPV6 | 12-22 00:00 | — | `claude/port-change-ipv6` over `claude/server-port-change-window-review`; draft PR | 12-24 12:00 |
@@ -236,6 +238,27 @@ events per switch, not their times; Chromium's source at that version quoted bes
 (`docs/queue/`, the last MIGRATING-CLIENT protocol review: one major, two minors) where it touches this run. *Decides:* whether each
 arm does what the theory says (moves, re-dials, starts its window again), so the phone's sitting spends its rounds on time and not on
 finding a broken arm. The waits are a check of the formulas only.
+
+### NATIVE-SWITCH-EMULATED-FIX
+
+*Plan.* Close B1 and M1 of `docs/queue/NATIVE-SWITCH-EMULATED-REVIEW/findings.md`, and m1 to m5, on
+`claude/native-switch-emulated` (PR 613). *Decided*: D1 on Wi-Fi appears is make-before-break, as *NM* §4 times it.
+*Options, simplest first*: (a) in `lab/switch-client/`, D1 keeps the old connection until its owed answers are whole
+(or it fails), asks new frames on the new one, then closes the old; a test of the order (old answers finish after the
+dial, the close after them), mutated; (b) if (a) cannot be built in the client without changing what D1 does on Wi-Fi
+lost, the page strikes §5.3's make-before-break decision for the phone and says why. *Rerun*: the four Wi-Fi-appears
+cells, all four arms interleaved as written, by the same workflow, captures kept (headers only); the Wi-Fi-lost cells
+stand (D1 there is unchanged; show it by the diff). The page corrected in place (§2 of `docs/adr/disk-access.md` is
+the model): the arms table, the verdict, M1's scoping (a client with no keep-alive; what the phone run does with C0's
+fill), m1 to m5, the plain prose. If the phone harness (`claude/native-switch-harness`) carries the same D1, name it in
+the result for its own row. *Checked by*: the new test failing on 45d4b9475's D1; D1's `closed conn=0` after its owed
+`last_byte` rows in every rerun Wi-Fi-appears run.
+
+### NATIVE-SWITCH-EMULATED-FIX-REVIEW
+
+*Plan.* Blind, §Reviews: B1, M1 and m1 to m5 closed as the findings ask; the new test rerun and mutated; the
+Wi-Fi-appears rows recounted from the raw rows; nothing else changed. End "ready to merge: branch, commit" or blocked
+for the owner (second round).
 
 ### FILL-CUT-COST
 
