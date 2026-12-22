@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-22 14:52 UTC: Claimed 14:52; reading the findings and the page on claude/fast-link-design 667a42e17; next: floors.py (WT dial range, WIRE per transport, predict from a measured ms/MB), tests for the 5 survivors, page fixes B1 M1-M3 m1-m4
 2026-12-22 14:52 UTC: claimed. Next: the brief.
 
 ## Result
