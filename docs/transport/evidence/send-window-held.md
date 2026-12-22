@@ -175,3 +175,54 @@ it is and nothing in the server changes. The likely reasons are in how the setti
 per frame and has no ceiling — and a follow-up row finds the cause before anyone tries a better-built version. On the
 value statement: memory is what caps how many readers one server holds, and a fix that costs a reader a second on a
 far jump is not one to ship.
+
+## The cause of W's three failures · pre-registered 2026-12-22 18:25 UTC, before any of its rows
+
+*By the session that runs it. Labels as above.* §Results left two failures unattributed — the far ask on **20M exact**
+(+58 %) and the fill on **5M-loss view** (+13 %) — and named the third's likely cause: on **100M-deep view** W's
+window has no upper bound.
+
+**The decision.** Whether a bounded, finer-grained window that follows cwnd is worth a rerun of §1–§4 on the same four
+forms, or the memory stays at quinn's default with the reason written here. No product default changes in this section.
+
+| cause found | leads to |
+| --- | --- |
+| (1) **the lever's build**: W's extra time is spent with the server's writer held by the window — a frame waiting for room in a window of cwnd + two frames — or W's window rose past quinn's 10 MB | a variant `min(cwnd + ahead, 10 MB)` re-set as quinn takes each chunk, rerun on the same four forms by §1's rule |
+| (2) **the far ask itself**: the ask waits behind fill frames the server has already handed to quinn or is writing when it arrives, by about the same in both arms, and W's extra time is not in the window | no window fixes it; this page says so and the memory stays at quinn's default |
+| neither: W's and D's segments differ by no more than their rounds' spread | the +58 % and +13 % are not reproduced at 3 rounds; the page says so and the memory stays at quinn's default until a larger run |
+
+**What is recorded** (`TRACE=1` in `lab/transport-waste/run.mjs`; the lab build with `telemetry` added,
+`--features series-server/lab-levers,series-server/telemetry`, in both arms). Per visit: the server's per-frame rows
+(`t_serve_us`, `read_us`, `write_us`: until quinn accepted the frame's last byte,
+[`../../adr/telemetry-server-pipeline.md`](../../adr/telemetry-server-pipeline.md) §What a row records); its path every
+50 ms (cwnd, RTT, packets sent and lost); its `ask written` debug line for every ask (cwnd and RTT as the server starts
+writing the ask); in the browser, each frame's arrival and each ask's send and answer, on the wall clock. Server rows
+are put on the wall clock by the median offset between each ask's `ask written` line and its row's
+`t_serve_us + read_us` (*derived*, to about a millisecond; the host's one clock serves both sides).
+
+**Each ask during the fill, in three segments** (wall clock): **queue**, from the browser's send to the server's
+`ask written` (the ask's trip, plus the writer finishing the fill frame in hand, which waits for room in the window);
+**admit**, `ask written` to quinn accepting the ask's last byte (the ask's own wait for room); **wire**, from there to
+the browser's answer (transmission, behind any bytes quinn sends first, and retransmission). Also: the fill frames the
+server handed to quinn, and those the browser received, between the ask's send and its answer.
+
+**The fill, 5M-loss view**: the sum of the fill frames' `write_us` (the time the writer was held by the window), the
+bytes sent per second from the path samples, packets lost ÷ sent, and cwnd over the fill.
+
+**100M-deep view**: cwnd's peak over the fill (path samples) against the memory rise, per visit.
+
+**Arms, forms, rounds:** D (`L-on`) and W (`L-cwnd`), a fresh server a visit, alternated by `lab/order.mjs`; **20M exact**,
+**5M-loss view** (`VISIT_TIMEOUT_S=900`), **100M-deep view**, each with §2's relay arguments and `FILL_ASKS=2`; 3 rounds.
+Fixtures §2's. Misses reported.
+
+**Predictions** (*theory*, written before the rows):
+
+| cell | if (1) | if (2) |
+| --- | --- | --- |
+| 20M exact, far ask | W's queue + admit exceed D's by most of the gap between the arms' far-ask medians; wire about equal | queue + admit about equal in the arms (both bounded by one fill frame's room, ≈ 1 s at the link's 2 MB/s); W's extra time in wire, with as many or more fill bytes arriving before the ask |
+| 5M-loss view, the fill | W's summed fill `write_us` exceeds D's by about the fill's gap (3 s), with W's send rate lower at a like cwnd | — (no ask is in the fill's time); a gap with like `write_us` is the path's draw (loss) |
+| 100M-deep view, memory | in the visits where W's memory is D's, W's peak cwnd during the fill exceeds 10 MB − 0.97 MB ≈ 9 MB | — |
+
+Refuted: (1) on 20M exact if W's queue + admit is within D's rounds' range; (2) if W's queue + admit exceeds D's
+slowest round by more than half the far-ask gap. On 100M-deep, (1) is refuted if a visit's memory reaches D's with W's
+peak cwnd under 9 MB.

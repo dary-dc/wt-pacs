@@ -10,6 +10,7 @@ import { order } from "../order.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const env = process.env;
+const TRACE = env.TRACE === "1";
 const ROUNDS = Number(env.ROUNDS || 6);
 const OUT = env.OUT || path.join(ROOT, "lab/transport-waste/rows/counted.jsonl");
 const T = mkdtempSync(path.join(tmpdir(), "transport-waste-"));
@@ -35,9 +36,15 @@ const until = (child, re, what) =>
 async function serve(series, bin, args) {
   const port = 20000 + ((Math.random() * 25000) | 0);
   const log = `${T}/${series}.${port}.server.log`;
+  // TRACE=1: the lab build's telemetry (per-frame rows, the path every 50 ms) and its debug lines, per server.
+  const telemetry = TRACE && {
+    WTPACS_TELEMETRY: "1", WTPACS_TELEMETRY_PATH: `${T}/${port}.telemetry.json`,
+    WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "50", WTPACS_PATH_TELEMETRY_PATH: `${T}/${port}.path.jsonl`,
+  };
   const server = spawn("bash", ["-c", `exec ${bin} ${args} --port ${port} --bind 127.0.0.1 --series ${T}/${series}.sbnd --cert-pem ${T}/cert.pem --key-pem ${T}/key.pem --websocket > ${log} 2>&1`], {
-    env: { ...env, RUST_LOG: "series_server=info", NO_COLOR: "1" },
+    env: { ...env, ...telemetry, RUST_LOG: TRACE ? "series_server::transport::link=debug" : "series_server=info", NO_COLOR: "1" },
   });
+  const exited = new Promise((r) => server.once("exit", r));
   children.push(server);
   for (let i = 0; i < 100 && !/transport=/m.test(safeRead(log)); i++) await new Promise((r) => setTimeout(r, 100));
   // RELAY: the UDP plane through lab/scripts/link_impair.py with these arguments (amendment 4).
@@ -52,7 +59,20 @@ async function serve(series, bin, args) {
   const host = spawn("python3", [`${ROOT}/server/dev-server.py`, "--port", "0", "--metadata", `${T}/${series}.metadata.json`, "--transport", `${T}/${port}.transport.json`]);
   children.push(host);
   const [, staticPort] = await until(host, /port=(\d+)/, "the static host");
-  return { pid: server.pid, log, base: `http://127.0.0.1:${staticPort}`, banner: safeRead(log).match(/transport=.*/)?.[0], stop: () => [server, host, relay].forEach((c) => c?.kill()) };
+  return { pid: server.pid, port, log, exited, base: `http://127.0.0.1:${staticPort}`, banner: safeRead(log).match(/transport=.*/)?.[0], stop: () => [server, host, relay].forEach((c) => c?.kill()) };
+}
+
+/** After the server has exited: its frame rows, its path samples and its `ask written` lines, for one fresh visit. */
+function harvest(server) {
+  const lines = (f) => safeRead(f).split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const report = JSON.parse(safeRead(`${T}/${server.port}.telemetry.json`) || "{}");
+  const frames = (report.server_frames ?? []).map((r) => [r.frame_index, r.t_serve_us, r.read_us, r.write_us]);
+  const path = lines(`${T}/${server.port}.path.jsonl`)
+    .map((r) => [r.unix_ms, r.cwnd, r.rtt_us, r.lost_packets, r.sent_packets, r.closed]);
+  const asks = safeRead(server.log).split("\n").filter((l) => l.includes("ask written")).map((l) => [
+    Date.parse(l.split(/\s+/)[0]), Number(l.match(/frame=(\d+)/)[1]), Number(l.match(/cwnd=(\d+)/)[1]), Number(l.match(/rtt_us=(\d+)/)[1]),
+  ]);
+  return { frames, path_samples: path, asks_written: asks };
 }
 
 const safeRead = (f) => {
@@ -108,7 +128,7 @@ async function visit(server, arm) {
   const logAt = safeRead(server.log).length;
   writeFileSync(`/proc/${server.pid}/clear_refs`, "5");
   const before = proc(server.pid);
-  await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}${env.IDLE ? `&idle=${env.IDLE}` : ""}${env.FILL_ASKS ? `&fillAsks=${env.FILL_ASKS}` : ""}`);
+  await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}${env.IDLE ? `&idle=${env.IDLE}` : ""}${env.FILL_ASKS ? `&fillAsks=${env.FILL_ASKS}` : ""}${TRACE ? "&trace=1" : ""}`);
   await tab.waitForFunction(() => globalThis.__session, null, { timeout: Number(env.VISIT_TIMEOUT_S || 180) * 1000 });
   const session = await tab.evaluate(() => globalThis.__session);
   await context.close();
@@ -132,7 +152,7 @@ async function visit(server, arm) {
 
 // WT and WS: the product's build. L-on and L-off: the lab-levers build (CARGO_TARGET_DIR=target/levers), GSO on and off,
 // a cause arm for what a sendmsg costs (amendment 2).
-const PRODUCT = `${ROOT}/target/release/series-server`, LEVERS = `${ROOT}/target/levers/release/series-server`;
+const PRODUCT = `${ROOT}/target/release/series-server`, LEVERS = env.LEVERS_BIN || `${ROOT}/target/levers/release/series-server`;
 const BUILDS = {
   WT: [PRODUCT, ""],
   WS: [PRODUCT, ""],
@@ -142,6 +162,7 @@ const BUILDS = {
 };
 // FRESH=1: a server started for each visit, so its peak RSS is that one session's (amendment 4).
 const FRESH = env.FRESH === "1";
+if (TRACE && !FRESH) throw new Error("TRACE=1 needs FRESH=1: a visit's rows are its server's");
 const ARMS = (env.ARMS || "WT,WS").split(",");
 const TRACED = (env.TRACED ?? "WT,WS").split(",").filter((a) => ARMS.includes(a));
 for (const series of (env.SERIES || "exact,view").split(",")) {
@@ -156,7 +177,12 @@ for (const series of (env.SERIES || "exact,view").split(",")) {
       const server = FRESH ? await serve(series, ...BUILDS[arm]) : servers[arm];
       if (FRESH) await new Promise((r) => setTimeout(r, 500));
       const go = () => visit(server, arm);
-      const row = mode === "traced" ? await traced(server.pid, go) : await go();
+      let row = mode === "traced" ? await traced(server.pid, go) : await go();
+      if (TRACE) {
+        server.stop();
+        await server.exited;
+        row = { ...row, ...harvest(server) };
+      }
       const out = { t: new Date().toISOString(), commit, banner: server.banner, series, round, arm, mode, form: env.FORM ?? null, relay: env.RELAY ?? null, ...row };
       appendFileSync(OUT, JSON.stringify(out) + "\n");
       console.log(series, round, arm, mode, JSON.stringify(row.session), "ticks", row.cpu_ticks, "dgrams", row.path?.datagrams_tx ?? "-", "hwm rise kB", row.hwm_rise_kb);
