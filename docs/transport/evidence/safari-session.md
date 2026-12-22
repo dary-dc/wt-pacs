@@ -171,3 +171,36 @@ stopped granting room on the lanes it had. A big study is far more than 7 pictur
 would freeze, wait, reconnect and carry on, again and again. The "reconnect before 16 MB" safety valve we built would
 come too late for macOS 15, and if the limit there is a number of pictures, not of bytes, no byte-sized valve would
 help: the rerun with smaller pictures decides which. Nothing here was run on an iPhone.
+
+## Rerun 2026-12-22: frames or bytes (pre-registered before its run)
+
+Pre-registered 2026-12-22 by the session that runs it, pushed before its first counted run (the result cites both
+commits). The protocol above holds but for what this section changes.
+
+**Decides**: is the macOS 15 stall bound by frames (streams) a session or by bytes, and so in which unit a WebKit recycle
+should count (the owner's question: frames or bytes a session).
+
+**Changes from §Protocol**: frames of **128 KiB** (40 a session, 5 MiB, under the 7 MiB seen), same SHAKE-256 bytes cut
+to that size; arms **alternating**, `wt` first (`wt ws wt ws wt ws`), 3 rounds each, both runners; no viewer load. Same
+workflow, same server build, same certificate path. Raw rows: `lab/safari-session/rows/frame-128k/<runner>/`.
+
+**Predictions** (*theory*):
+
+| # | prediction | from | refuted by |
+| --- | --- | --- | --- |
+| R1 | count-bound: on `macos-15` every `wt` round stalls at frame 7 (896 KiB delivered), the server's close line `open uni` | 7 frames each time, waiting for stream credit (§Results) | any `macos-15` `wt` round delivering all 40 frames |
+| R2 | byte-bound: on `macos-15` no `wt` round stalls over 40 frames (5 MiB < 7 MiB) | the same 7 MiB read as bytes | any `macos-15` `wt` round stalling |
+| R3 | `ws` all 40 exact in every round on both runners | §Results | any `ws` round not exact |
+
+R1 and R2 exclude each other; the rows decide. `macos-26`'s one stall was at write (byte credit), so no stall there is
+expected at 5 MiB; a stall at frame 23 there would say its bound counts streams too.
+
+**Outcomes and what each leads to**:
+
+* **R1 holds**: the unit is frames (streams) a session: a WebKit recycle on macOS 15 counts frames, under 7 a session,
+  whatever their size; `recycleAtBytes` cannot prevent it. The owner's question becomes "recycle after how many frames,
+  and is a session that short worth WebTransport there".
+* **R2 holds**: the unit is bytes: a recycle under 7 MiB a session prevents it; the original verdict's number stands.
+* **Neither** (a stall at another frame, or mixed rounds): reported as is, the unit undecided, no recycle recommended.
+
+**Runs**: the first run on each runner that completes every round counts; failures before the first round are setup.
