@@ -311,6 +311,8 @@ Closes 2026-12-29 23:59 UTC.
 | START-UNDER-BLACKOUT-REVIEW | 12-22 21:12 | START-UNDER-BLACKOUT done | blind, §Reviews; not merged | 12-29 12:00 |
 | STALL-PAGE-HANG-FIX (appended by START-UNDER-BLACKOUT, 12-22 22:59) | 12-22 22:59 | — | `claude/stall-from-oldest-ask`, its own PR #668 | 12-28 12:00 |
 | STALL-PAGE-HANG-FIX-REVIEW | 12-22 22:59 | STALL-PAGE-HANG-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| STALL-PAGE-HANG-FIX-2 (appended by STALL-PAGE-HANG-FIX-REVIEW, 12-22 23:15: B1; m1, m2) | 12-22 23:15 | — | `claude/stall-from-oldest-ask`, PR 668 updated; docs only | 12-28 12:00 |
+| STALL-PAGE-HANG-FIX-2-REVIEW | 12-22 23:15 | STALL-PAGE-HANG-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-FIXES | 12-22 22:05 | LAB-OUT-OF-PRODUCT-FIX done | `claude/release-gather-fixes` from `claude/release-v0`: the reviewed fixes, one draft PR, CI green | 12-24 12:00 |
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
@@ -2530,6 +2532,22 @@ by: the rows' `done` field in `dark*.jsonl` read again, the corrected counts rec
 Blind, §Reviews: the counts recomputed from the rows, nothing but the page changed; ends "ready to merge: branch, commit"
 or fix rows.
 
+
+### STALL-PAGE-HANG-FIX-2
+
+*From STALL-PAGE-HANG-FIX-REVIEW* (`docs/queue/STALL-PAGE-HANG-FIX-REVIEW/findings.md`). *Plan.* Docs only, on
+`claude/stall-from-oldest-ask`. (1) B1: `docs/lines/transport.md` to at most 12 288 bytes (`scripts/gate.sh:88-89`),
+measured with `wc -c` on the branch and on `git merge-tree --write-tree origin/claude/release-v0 <tip>`; simplest first:
+shorten the entries this PR grew, then older finished entries; never drop an open PR or an owed run (the
+LINE-DOCS-RELEASE-REVIEW blocker). (2) m1: the page's Verdict line and plain-words paragraph say the 5 pages are not
+shown to have hung, unfinished at 600 s being measured and "still loading" inferred from #681's run; (3) m2: the
+doubling wait labelled *theory*, as #681's page does. Corrected in place, nothing else changed. Checked by: `wc -c`
+on both trees, `scripts/check_links.py` unchanged (3 unresolved), `git diff --stat` two files.
+
+### STALL-PAGE-HANG-FIX-2-REVIEW
+
+Blind, §Reviews: B1 measured on the merged tree, m1 and m2 as worded, no open PR or owed run dropped from the line
+doc, nothing else changed; ends "ready to merge: branch, commit" or blocked for the owner (second round).
 ### SURFACE-CENSUS-FIX
 
 *From SURFACE-CENSUS-REVIEW* (`docs/queue/SURFACE-CENSUS-REVIEW/findings.md`). *Plan.* Docs only, on

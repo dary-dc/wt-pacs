@@ -19,7 +19,7 @@ Blind review, 2026-12-22, of `claude/stall-from-oldest-ask` `cbf18c58d..a34f6de0
   the history kept ("Corrected 2026-12-22, in place, twice"). The dropped clause on the hand-made `release` arm still
   stands in the page's method (line 37).
 * `scripts/check_links.py`: 3 unresolved at `a34f6de0f` and at `cbf18c58d`, the same 3, none on this page.
-  The branch merges into `claude/release-v0` (`b` at fetch time) without conflict.
+  The branch merges into `claude/release-v0` (`524e57ed0` at fetch time) without conflict.
 
 ## Blocker
 
