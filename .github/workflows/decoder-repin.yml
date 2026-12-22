@@ -1,0 +1,46 @@
+# The decoders under the branch's emscripten pin, built where docker runs, and P-EMSDK's interleaved run on one runner.
+# docs/decode/evidence/emscripten-6-pin.md
+name: decoder-repin
+
+on:
+  push:
+    branches: [claude/decoder-repin]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decoder-repin-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      committed: ${{ steps.same.outputs.committed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - run: UPDATE=1 bash client/decode/wasm/build/build.sh
+      - id: same
+        name: The build against what the branch commits
+        run: |
+          git status --porcelain client/decode/wasm
+          [[ -z "$(git status --porcelain client/decode/wasm)" ]] && echo committed=1 >>"$GITHUB_OUTPUT" || echo committed=0 >>"$GITHUB_OUTPUT"
+      - run: node client/decode/wasm-glue.test.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: built
+          path: |
+            client/decode/wasm/built
+            client/decode/wasm/build/manifest.sha256
