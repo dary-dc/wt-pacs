@@ -204,7 +204,9 @@ Medians of S in s, runs 1 / 2, and the median ratio to `WT0` by round. **S is a 
 outcome P stands, for `WT1` and for `WT`.** Against the rerun's prediction (×0.97–1.03): it holds in all eight cells.
 `WT1` ends a scroll at `c40` 0.28 s later in each run (×1.019), here and in the first run (×1.02): inside the 5 % bar, so
 the rule calls it a tie; `WT` does not show it (×1.00). *Corrected 2026-12-22:* this said "why `WT1` alone does is not
-explained"; it is a reproduced cost of that stop, traced in §7: the asked frame crosses the link twice.
+explained"; it is a reproduced cost of that stop, no stop falling on a wanted frame (§7). §7's visits show an asked
+frame crossing the link twice in `WT1` and, less, in `WT`, so why `WT` does not pay it is not explained (§7, outcome X
+for that difference).
 
 **Where the wait goes, now.** Of today's gap to H2 (0.85–0.90 s at `c40`, 2.0–2.3 s at `c150`) the stop closes 0.70–0.72 s
 at `c40` and, at `c150`, 0.77–0.92 s (`WT1`) or 1.58–1.83 s (`WT`). What is left to H2 (`WT` 0.12–0.21 s at `c40`, 0.43–0.44 at `c150`) is not
@@ -220,9 +222,10 @@ window is kept and goes on taking the link (not measured). The run was not blind
 downloading the images it had already started and showed the new one only after them. Now it tells the server to
 stop those images, and the jump shows about 0.7 s sooner on a short round trip and 0.8–0.9 s sooner on a long one,
 at no cost to a normal load. A slow scroll on the short round trip ends 0.28 s later (15.2 s instead of 14.9 s) in all four
-runs: not noise, but a real cost of this stop. Stopping an image the server had in fact already sent lets the server
-move on, and the image asked next then comes down twice (§7). Stopping also the images that start arriving just after
-the jump (one more commit) removes that cost (the scroll ties today's) and brings the long round trip's jump to 1.5 s,
+runs: not noise, but a real cost of this stop. We looked for its cause (§7): the stop never drops an image the scroll
+still needs, and after it some images come down twice, but that happens too, a little less, with the next commit, so
+we cannot yet say why the 0.28 s is there. Stopping also the images that start arriving just after the jump (one more
+commit) measured a scroll tied with today's, without the 0.28 s, and brings the long round trip's jump to 1.5 s,
 close to an ordinary web server's 1.1 s; that commit is your choice. No
 server change was needed.
 
@@ -265,36 +268,75 @@ carries more than 0.2 MB to frames neither wanted nor first copies, or if `WT0` 
 
 Run 51127097771 at `603bf1af0`, every row citing this section's protocol at `296b14d65` (on the remote before the run);
 one `ubuntu-24.04` runner, Chrome 158.0.8127.88; 18 visits, six rounds × `WT0`, `WT1`, `WT` in a Williams order, kind
-`scroll`, no `VOID`, no `TIMEOUT`. The net log slows a visit: 11 of 18 overflowed the relay's queue, against none of
+`scroll` (six, not the protocol's four: `--rounds 6` in `jump-wait-scroll-cost.json` at `603bf1af0`, set after the
+protocol and before the run, and not recorded in it; more visits, the same arms, order and kind), no `VOID`, no `TIMEOUT`. The net log slows a visit: 11 of 18 overflowed the relay's queue, against none of
 `WT1`'s fast-mode visits in §6's rerun, so no S here is a result. Rows, the server's logs and each stream of each visit
 (`netlog_streams.py`'s table): `lab/htj2k-transports/rows/jump-wait/scroll-cost/`; the net logs are the run's artifact,
 not committed (24 MB). A stream's frame is read by its size (each of frames 0–15 has its own, from `WT0`'s fill).
 
-| arm | round | frame 0 stopped | fill frames read (server) | stream 27, bytes | frame 1's streams, first–last byte, s | S (slowed) |
-| --- | --- | --- | --- | --- | --- | --- |
-| `WT0` | 0, 2, 4, 5, 1 | no | 5 | 2 117 346 (frame 1, asked) | fill's 11 and the ask's 27 both whole: 27 at 2.0–3.2 s, 11 at 2.7–15.3 s | 14.9–16.0 |
-| `WT1` | 0, 2, 3, 5 | yes, at 0.87–0.89 s, after its last byte | 6 (7 in round 3) | 1 410–1 589 603 (a sixth fill frame, ranked last) | fill's 11 whole at 1.76–2.81 s, then the ask's 31 **whole again** at 1.90–5.48 s | 15.2–17.7 |
-| `WT` | 2, 3, 4, 5 | yes, at 0.88–0.89 s, after its last byte | 6 | 1 410–1 411 | fill's 11 whole at 1.89–2.16 s; the ask's 31 stopped at its head, 0.35–1.50 MB of it crossing before its reset | 15.9–16.7 |
-| `WT` | 0 | yes, at 0.88 s | 5 | 2 117 346 (frame 1, asked) | the ask's 27 alone | 14.80 |
-| all three | 1 (and `WT0` 3, `WT1` 4) | no: frame 0 lands at 1.00 s, before the move | 15 | a fill frame | the fill's 11 alone | 16.8 (the slow mode above, every arm) |
+Each frame's two copies, by visit (first–last byte at the client, s; "whole" when the stream ended with the frame's
+size; the copy that landed first marked ¹). The last column is the bytes of a frame's later copy received after its
+first copy was held, frames 1 and 2 summed, ask's copies · fill's copies (*derived*: uniform rate within a stream;
+the review's `after_held.py` on `claude/work-ledger`, `docs/queue/JUMP-WAIT-SCROLL-COST-REVIEW/`, reproduces it):
+
+| arm · round | frame 0 stopped (client), s | fill frames read (server) | frame 1, fill's (11) | frame 1, ask's | frame 2, fill's (15) | frame 2, ask's | MB after held: ask's · fill's | S (slowed), s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `WT0` 0 | no | 5 | whole, to 15.30 | 27, 1.05–2.02¹ | 0.74 MB, to 15.60 | 31, 2.02–2.90¹ | 0 · 2.44 | 14.94 |
+| `WT0` 1 | no | 5 | whole, to 6.08 | 27, 1.34–2.78¹ | whole, to 16.06 | 31, 2.38–3.73¹ | 0 · 2.78 | 15.46 |
+| `WT0` 2 | no | 5 | whole, to 3.04 | 27, 1.54–2.92¹ | whole, to 16.16 | 31, 2.65–3.96¹ | 0 · 1.68 | 15.58 |
+| `WT0` 4 | no | 5 | whole, to 2.66¹ | 27, 1.40–3.24 | whole, to 16.23 | 31, 2.87–4.08¹ | 0.67 · 1.59 | 15.84 |
+| `WT0` 5 | no | 5 | whole, to 3.09 | 27, 1.47–3.08¹ | whole, to 16.44 | 31, 2.71–3.93¹ | 0 · 1.62 | 16.01 |
+| `WT1` 0 | 0.887 | 6 | whole, to 2.09¹ | 31, whole, 2.23–3.92 | whole, to 4.71¹ | 35, whole, 3.52–4.97 | 2.49 · 0 | 16.71 |
+| `WT1` 2 | 0.890 | 6 | whole, to 2.08¹ | 31, whole, 2.22–4.32 | whole, to 4.31¹ | 35, whole, 3.51–5.69 | 3.46 · 0 | 17.52 |
+| `WT1` 3 | 0.874 | 7 | whole, to 1.76¹ | 31, whole, 1.90–2.91 | stopped at 2.87, 0.89 MB | none | 2.12 · 0 | 15.18 |
+| `WT1` 5 | 0.887 | 6 | whole, to 2.81¹ | 31, whole, 2.95–5.48 | whole, to 4.13¹ | 35, whole, 4.40–6.32 | 4.24 · 0 | 17.70 |
+| `WT` 0 | 0.875 | 5 | 0.94 MB, to 3.40 | 27, 1.01–2.03¹ | none | 31, 2.03–2.91¹ | 0 · 0.38 | 14.80 |
+| `WT` 2 | 0.885 | 6 | whole, to 2.02¹ | 31, stopped at its head, 1.50 MB, 2.16–3.07 | whole, to 4.10¹ | 35, whole, 3.21–4.78 | 2.41 · 0 | 16.35 |
+| `WT` 3 | 0.883 | 6 | whole, to 2.02¹ | 31, stopped at its head, 1.50 MB, 2.17–3.06 | whole, to 4.02¹ | 35, whole, 3.20–4.61 | 2.39 · 0 | 16.69 |
+| `WT` 4 | 0.889 | 6 | whole, to 2.16¹ | 31, stopped at its head, 1.50 MB, 2.30–3.27 | whole, to 4.16¹ | 35, whole, 3.41–4.82 | 2.49 · 0 | 16.44 |
+| `WT` 5 | 0.884 | 6 | whole, to 1.89¹ | 31, stopped at its head, 0.35 MB, 2.03–2.17 | whole, to 9.82 | 35, whole, 2.17–3.70¹ | 0.35 · 1.32 | 15.90 |
+| `WT` 1, `WT1` 1 and 4, `WT0` 3 | no: frame 0 lands at 0.88 s, before the move | 15 | whole, to 1.76¹ | none | whole, to 2.64¹ | none | 0 · 0 | 16.83–16.84 |
 
 **What it shows (measured, these 18 visits).** No stop fell on a frame the scroll still wanted: every stop was of frame
-0 at the first move, of frame 2 at the third, or of a copy of a frame already held. The stop of frame 0 frees nothing
-(every stopped frame 0 had arrived whole: the reset's size is its whole size), but once its stream ends the server's fill
-goes on past it ("counts it served (a fill goes on past it)", `docs/WIRE.md`) and writes a sixth frame into the send
-window. The ask for frame 1 then waits for room behind it (§2's mechanism), frame 1 lands from the fill's copy, and the
-ask's copy follows it. `WT1` takes that second copy whole, 2.1 MB during the scroll, in all four of its stopped visits;
-`WT` stops it at its head, but quinn keeps sending what the server had buffered until the server drops the stream
-(§2's sources), so 0.35–1.5 MB of it still cross. `WT0` sends frame 1 twice too, but in the other order: its ask is written before the fill moves on, so the
-copy it pays for is the fill's, ranked below every ask (*theory*: it takes only the room the asks leave, where `WT1`'s
-second copy is an ask's and goes ahead of the frames the scroll wants next). How many of those bytes land in S is not separated here (the visits are slowed).
+0 at the first move, of frame 2 at the third, or of a copy of a frame already held. The client's stop of frame 0
+(0.874–0.890 s) came before frame 0's last byte reached it (0.880–1.026 s), but the server had already written all of
+it (the reset's final size is the whole frame), so the stop frees nothing; once its stream ends the server's fill goes
+on past it ("counts it served (a fill goes on past it)", `docs/WIRE.md`) and reads a sixth frame (a seventh in `WT1`'s
+round 3) in every stopped visit but `WT`'s round 0. What the logs separate:
 
-**Outcome I** (*derived* from the above with §6's rows; nothing rerun): `WT1`'s 0.28 s at `c40` is the stop's own cost,
-not a stop on a wanted frame: the stop of a frame already sent lets the fill move on, and the asked frame then crosses the
-link twice. `WT` removes most of it (S ×1.00 in §6's rerun). Two further client changes would also reach it, neither
-built nor measured (*theory*): not stopping a frame whose envelope says few bytes are left, or dropping an ask whose
-frame has landed from the fill. The owner's choice between `WT1` and `WT` carries it.
+* **Frame 1.** In `WT1` the fill's copy lands first and the ask's copy then crosses whole, 2.12 MB, in 4 of 4 stopped
+  visits. `WT` stops that copy at its head, but quinn keeps sending what the server had buffered until the server drops
+  the stream (§2's sources), so 0.35–1.50 MB of it cross (4 of 4). In `WT0` the ask's copy lands first in 4 of 5.
+* **Frame 2.** In both stopping arms the fill's copy lands first and the ask's copy crosses after it: `WT1` 0.37–2.12 MB
+  after the frame was held (rounds 0, 2, 5; round 3 stopped frame 2), `WT` 0.89–0.99 MB (rounds 2–4). `WT0`'s ask's
+  copy lands first in 5 of 5.
+* **Per stopped visit**, ask's copies after held: `WT1` 2.1–4.2 MB, `WT` 2.4–2.5 MB (rounds 2–4) and 0.35 MB (round 5),
+  `WT0` 0–0.67 MB.
+
+What they do not separate: `WT1` and `WT` differ by degree, not by kind (`WT1`'s round 3, 2.12 MB, is below `WT`'s
+rounds 2–4). The visits are slowed, so how many of these bytes land in S, and whether `WT1`'s difference from `WT`'s
+(−0.4 to +1.8 MB a visit) is the 0.28 s, cannot be read from them; nor why `WT`'s scroll ties `WT0` (×1.00, §6).
+
+**The protocol's refutation clause**, "or if `WT0` receives the same bytes": met in part. `WT0` receives a second copy of
+frame 1 whole in 5 of 5 visits and of frame 2 in 4 of 5 (0.74 MB of it in round 0), 1.6–2.8 MB a visit after the frame
+was held (*derived*), the same order as `WT1`'s 2.1–4.2 MB. Its second copies are the fill's, not an ask's, and frame
+2's ends at 15.6–16.4 s, at or after S. The reading by rank (*theory*: a fill's copy, ranked below every ask, takes only
+the room the asks leave, where an ask's copy goes ahead of the frames the scroll wants next) is kept because it is the
+one difference in kind between `WT0` and the stopping arms these logs show; it does not separate `WT1` from `WT`, whose
+later copies are asks' in both.
+
+**Outcome, with its scope** (*derived* from the above with §6's rows; nothing rerun). **Not R**: no stop fell on a
+wanted frame. **I** for `WT1` against `WT0`: the 0.28 s is the stop's own cost (§6; the stop is the arms' one
+difference), and its visits show a candidate mechanism, an ask's copy crossing after the fill's copy landed (2.1–4.2 MB
+a visit, against `WT0`'s 0–0.67). **X** for `WT1` against `WT`: `WT`'s visits show the same mechanism, less of it
+(0.35–2.5 MB), and its scroll ties; what makes the difference is not found. Ruled out: a stop on a wanted frame; a
+second ask's copy only `WT1` sends. Two client changes would cut the ask's copies in both arms, neither built nor
+measured (*theory*): not stopping a frame whose envelope says few bytes are left, or dropping an ask whose frame has
+landed from the fill. The owner's choice between `WT1` and `WT` carries the measured scroll, `WT1` 0.28 s later at
+`c40` and `WT` a tie, with its reason not known.
 
 **Limits.** One runner, one form (`c40`), 18 visits slowed by the net log (11 overflowed the queue), four `WT1` visits
-with a stop; the stream's frame read from its size; the server's buffered bytes read from its fill count, not from
-quinn. Behaviour only: no time here is a result.
+with a stop; the stream's frame read from its size (a stopped one's from its reset's final size); frames 1 and 2 only
+(the fill's later copies of frames 3 and 4, whole in `WT1` and `WT` and never whole in `WT0`, land at 15.5–18.2 s and are not
+counted); the server's buffered bytes read from its fill count, not from quinn. Behaviour only: no time here is a
+result.
