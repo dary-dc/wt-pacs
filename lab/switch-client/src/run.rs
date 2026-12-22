@@ -644,11 +644,11 @@ mod tests {
     /// status and output come back as a row of their own.
     #[tokio::test]
     async fn each_switch_runs_once_at_its_time_or_frame() {
-        let flags = ["--ask", "pace", "--frames", "0-39", "--pace-ms", "20", "--mode", "migrate"];
-        let switches = ["--switch", "100=echo at", "--switch", "first_byte:5=echo frame; exit 3"];
-        let rows = rows_of(40, 1 << 10, &[&flags[..], &switches[..]].concat(), Then::Nothing).await;
+        let flags = ["--ask", "pace", "--frames", "0-59", "--pace-ms", "50", "--mode", "migrate"];
+        let switches = ["--switch", "2000=echo at", "--switch", "first_byte:5=echo frame; exit 3"];
+        let rows = rows_of(60, 1 << 10, &[&flags[..], &switches[..]].concat(), Then::Nothing).await;
         assert_eq!(count(&rows, "switch", "echo at"), 1);
-        assert!(rows[the(&rows, "switch", "echo at")].t >= 100_000);
+        assert!(rows[the(&rows, "switch", "echo at")].t >= 2_000_000);
         let on_frame = the(&rows, "switch", "echo frame");
         assert_eq!(rows[on_frame].frame, Some(5));
         assert_eq!((rows[on_frame - 1].event.as_str(), rows[on_frame - 1].frame), ("first_byte", Some(5)));

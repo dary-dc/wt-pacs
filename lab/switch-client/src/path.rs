@@ -39,7 +39,7 @@ impl std::fmt::Display for Path {
 
 /// The path the OS would use toward `server` now, on `network` or else the default one; an error while it has no
 /// route. On Android netd marks an unmarked socket at `connect` with the default network's number
-/// (`docs/native/evidence/native-switch-harness.md`).
+/// (`lab/switch-client/README.md` §The phone).
 pub fn route(server: SocketAddr, network: Option<NetId>) -> io::Result<Path> {
     let probe = UdpSocket::bind((unspecified(server), 0))?;
     if let Some(n) = network {
