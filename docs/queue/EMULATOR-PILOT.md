@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 01:01 UTC
+heartbeat: 2026-12-22 01:07 UTC
 by: fG1cbFx1
 outputs: claude/emulator-pilot 36328bf2f
 
 ## Resume
 
+2026-12-22 01:07 UTC: run 6 setup failure: page dialled 127.0.0.1 (dev-server.py wrote its own transport file); --transport fix pushed. Next: waitrun
 2026-12-22 01:01 UTC: run 5 setup failure: the page never dialled (no session at the server); console capture added. Next: waitrun, read console.jsonl in the artifact
 2026-12-22 00:55 UTC: run 4 setup failure before round 0 (evaluate on a tab not yet loaded); handover.py ready() fix pushed. Checks 1,2 passed in that setup run (not counted). Next: waitrun on the new run = counted if it reaches round 0
 2026-12-22 00:48 UTC: run 3 setup failure (AVD not found by emulator), ANDROID_AVD_HOME set. Next: bash /tmp/claude-0/waitrun.sh
