@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:42 UTC
-heartbeat: 2026-12-22 19:24 UTC
+heartbeat: 2026-12-22 19:48 UTC
 by: 4A5fo37t
-outputs: claude/jump-slow-mode 7c32bcce2
+outputs: claude/jump-slow-mode d139e7dcf
 
 ## Resume
 
+2026-12-22 19:48 UTC: results and verdict pushed d139e7dcf (outcome L; cubic-restart and bbr-bound remove the slow mode, no cell worse; no product change, T1 the owner's); next: gate --quick, draft PR into claude/release-v0, ledger.py done
 2026-12-22 19:24 UTC: §4 arms 88 of 160 visits, rows pushed; run continues in background (rounds to 28); next: summary.py arms, page §4.1, transport design T1 line, line doc, draft PR
 2026-12-22 19:05 UTC: diagnosis written 7c32bcce2 (outcome L: the session overflows the relay's queue from 0.8 s after the dial or never; the slow jump's four asked frames finish together). §4 arms running (rounds 21-28), partial rows pushed; next: summary.py arms, page §4.1, verdict, line doc, draft PR into claude/release-v0
 2026-12-22 19:04 UTC: §4 arms running in background (rounds 21-28, ~40 min from 18:57), rows to lab/far-jump/rows/arms.jsonl; voids from the relay's self-timing fall on BBR's overshooting visits: report kept and all; next: summary script lab/far-jump/summary.py, then page §3/§4 results
