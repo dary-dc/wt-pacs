@@ -195,6 +195,8 @@ Closes 2026-12-29 23:59 UTC.
 | KEPT-PASS-ON-NEED-REVIEW | 12-22 15:50 | KEPT-PASS-ON-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
 | CACHE-WRITE-NO-COPY | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/cache-write-no-copy` from `claude/release-v0`; a test that fails first; an interleaved run; draft PR | 12-27 12:00 |
 | CACHE-WRITE-NO-COPY-REVIEW | 12-22 15:50 | CACHE-WRITE-NO-COPY done | blind, §Reviews; not merged | 12-28 12:00 |
+| WEBSOCKET-CLOSE-LAG (from here: appended by GOODBYE-ENDS-FILL, 12-22 16:05) | 12-22 16:05 | — | `claude/websocket-close-lag` from `claude/release-v0`; page pushed before its run; rows; the fix behind a test that fails first; draft PR | 12-27 12:00 |
+| WEBSOCKET-CLOSE-LAG-REVIEW | 12-22 16:05 | WEBSOCKET-CLOSE-LAG done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -1092,6 +1094,28 @@ T3 (`docs/transport/design.md`). Not adopted: the page says why, and nothing cha
 ### WINDOW-FOLLOWS-CWND-FIX-REVIEW
 
 By §Reviews.
+
+### WEBSOCKET-CLOSE-LAG
+
+*Plan.* Appended by GOODBYE-ENDS-FILL (`docs/queue/GOODBYE-ENDS-FILL/page.md` §Result): over the WebSocket the server
+reads and sends 0–61 frames (s164k) after the reader's `close()`, on the parent and on the goodbye fix alike; one traced
+session shows the fill running at the link's pace for 19 ms after the `close()`, then stopping at once. Decides: where
+those milliseconds go, and the fix. Options, simplest first: (a) the client's Close leaves late (undici's `close()`
+behind its own receive work: a client-side `ss`/`strace` of the Close's write against the server's socket read shows
+it); (b) the server's reader starves on the split stream's lock (`futures_util` `BiLock` in `websocket.rs`'s
+`split`) while the writer never pauses: shown by the reader's own receipt time (a lab-only trace line or `strace -e
+recvfrom,read` on the socket fd) landing well after the Close's arrival on the socket; fix candidates then: the
+writer yields between messages, or reads the socket itself between frames. Ruled out by: the lag gone once timed at
+the server's socket (then the client owns it; a page and no server change). Checked by: the cause shown on traced
+sessions; the fix behind a test that fails first (a Close mid-fill read within one frame's write, server side);
+then `lab/waste-disk/count.mjs --only <fixture>/<cache>/stop` (`claude/waste-disk`) parent against fix, interleaved
+as GOODBYE-ENDS-FILL's `run.mjs` does, s164k and s2500k, warm and miss, 6 rounds, page pushed first with the
+prediction (frames read after the close at the median ≤ 2 on the fix).
+
+### WEBSOCKET-CLOSE-LAG-REVIEW
+
+Blind, §Reviews: the cause's trace reread, the test mutated again, the counts recomputed from the rows, the page pushed
+before its rows; ends "ready to merge: branch, commit" or fix rows.
 
 ### Reviews
 

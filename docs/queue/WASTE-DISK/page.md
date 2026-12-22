@@ -128,6 +128,11 @@ Counted: at **stop** the server read 3–73 frames the reader never got (s164k),
 **after** the client's close, and the 5 s check gives the same scale (0–36 after the close; the session then ended, its line logged).
 Frame bytes read ÷ sent reached 2.30.
 
+*Corrected 2026-12-22 (GOODBYE-ENDS-FILL, `docs/queue/GOODBYE-ENDS-FILL/page.md` §Result): the cause below is wrong for
+the WebSocket. With the one-line fix the stop cells read as many frames after the close as before (0–61, 6 rounds
+interleaved); a write after the peer's Close already fails in tungstenite, and the frames are read before the server
+reads the Close, about 19 ms after the client's `close()` in a traced session. Kept as written:*
+
 From the code: the WebSocket reader sees the client's Close and `forward` (`server/src/transport/server.rs`) returns
 `Break` with no ask, by design ("`None`, the peer's goodbye, stops it with no ask, so the loop ends when it next
 waits"). A fill never waits: `steps` polls with `asks.try_recv().ok()`, which reads a closed channel as "no ask", so the
