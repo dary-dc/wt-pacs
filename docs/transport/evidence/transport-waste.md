@@ -218,8 +218,8 @@ rebinds killed its sessions ([`../transport-conclusions.md`](../transport-conclu
 
 **Memory held: waste, with a fix measured on one path.** A server started for each visit, through the relay at 20 Mbit/s and 40 ms
 (`memory.jsonl`, peak RSS above the RSS before the visit): WT holds 11.3 MiB (11.1–12.0), L-on 11.2 MiB (11.1–11.8),
-L-cwnd 3.7 MiB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); on exact WT 16.1 MiB (16.0–16.4), L-on 16.2 (15.8–18.1),
-L-cwnd 12.0 (11.8–12.2), the fill 46.1–46.2 s on all three (*corrected 2026-12-22*: `hwm_rise_kb` is `/proc` `VmHWM` in KiB, so these are MiB, first quoted as MB; in MB the medians are 11.8, 11.7, 3.9 on view and 16.9, 17.0, 12.5 on exact). The fill times are quoted only to say no arm was starved.
+L-cwnd 3.7 MiB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); on exact WT 16.1 MiB (15.9–16.4; *corrected 2026-12-22*: first 16.0–16.4, the smallest row is 16 328 KiB = 15.95 MiB), L-on 16.2 (15.8–18.1),
+L-cwnd 12.0 (11.8–12.2), the fill 46.1–46.2 s on all three (*corrected 2026-12-22*: `hwm_rise_kb` is `/proc` `VmHWM` in KiB, so these are MiB, first quoted as MB; in MB the medians are 11.8, 11.7, 3.9 on view and 16.9, 16.9, 12.5 on exact; *corrected 2026-12-22*: L-on's first given as 17.0, rounded twice, its median 16 552 KiB = 16.949 MB). The fill times are quoted only to say no arm was starved.
 *The relay's fixture* (*corrected 2026-12-22*, it was named only by its rate and delay): `link_impair.py` at its defaults
 but those two dropped much of what the server sent. The server declared lost 46–77 % of the datagrams it sent on view and
 58–64 % on exact (exact: 118 571–159 937 of 206 347–251 528 datagrams), sending 2 101–2 205 datagrams a MB on exact
@@ -257,8 +257,8 @@ were quoted as MB), which is
 what amendment 4 then measured; every frame delivered hit. Amendment 2:
 L-off above L-on by 15 % hit (+59 % exact, +59 % view); the kernel's share of WT at least 40 % hit (49–52 %); WT ÷ WS
 within 25 % of the first run hit (4.12 against 4.25 exact, 4.41 against 5.26 view). Amendment 3: an idle WT session under
-5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: WT and L-on 8–12 MB **missed on exact** (16.9, 17.0:
-the bound and more), hit on view (11.8, 11.7); L-cwnd under 4 MB on view hit (3.9), under 6 MB on exact **missed** (12.5;
+5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: WT and L-on 8–12 MB **missed on exact** (16.9, 16.9:
+the bound and more; *corrected 2026-12-22*: L-on's first given as 17.0, its median 16 552 KiB = 16.949 MB), hit on view (11.8, 11.7); L-cwnd under 4 MB on view hit (3.9), under 6 MB on exact **missed** (12.5;
 *corrected 2026-12-22*: these were quoted in MiB, 16.1, 16.2, 11.3, 11.2, 3.7, 12.0; no verdict moves);
 neither refutation met (WT above 5 MB; L-cwnd 26 % under L-on on exact, 67 % on view).
 
