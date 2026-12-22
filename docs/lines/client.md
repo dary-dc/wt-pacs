@@ -24,7 +24,7 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-12-22: #645, `claude/paint-reuse`. Branches named here and outside `claude/release-v0` wait for the owner: the two
+12-22: the reviewed client fixes (#645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650) gathered on `claude/release-gather-fixes` (`../lines/release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 2026-12-22: `claude/mended-frame-test`, draft PR 660 into `claude/release-v0`: a test in `client/decode/decoder.test.mjs` holds

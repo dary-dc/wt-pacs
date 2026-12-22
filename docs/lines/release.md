@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-22 (the reviewed fixes gathered, §In flight); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 and PR 509's
@@ -95,6 +95,14 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   passes on a later try (`deploy/README.md` §Dev and prod images); each push tried again, neither platform cancelling the
   other: draft PR 644, reviewed ready to merge at `5a67c7180` (2026-12-22), its README counts corrected after. Owed:
   its first run on this branch after the merge.
+
+* **The reviewed fixes gathered** (2026-12-22): `claude/release-gather-fixes`, over this branch at `524e57ed0`, holds
+  every PR of the 12-22 queue whose last review said ready to merge, each at its reviewed commit, PR 644 first: product
+  changes 622, 650, 629, 652, 645, 643, 639, 636, 659, 649, 634, 662, 660, 640, 642, 666, 670, 638, 641, 647, 665, 635,
+  668, 637; studies 615, 631, 651, 655, 656, 661, 626, 628, 625, 653, 630, and the documents and lab files of 603, 633
+  and 657 without their code. Out, the owner's: the stop on a jump (632, 654, 664, and 658, 667 that hold it), 646's
+  idle decoders, 669's C ABI decoder; not ready: 663; a plan whose run needs server levers: 648. The list, conflicts
+  and why: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`. Draft PR into this branch; its blind review next.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
