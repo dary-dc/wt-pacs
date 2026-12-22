@@ -137,8 +137,8 @@ Closes 2026-12-29 23:59 UTC.
 | FAST-LINK-DESIGN-FIX-REVIEW | 12-22 14:45 | FAST-LINK-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | HTTP3-SWITCH-EMULATED | 12-22 14:20 | EMULATOR-DATA-OFF done | `claude/http3-switch-emulated` over `claude/emulator-data-off`; rows; draft PR | 12-25 12:00 |
 | HTTP3-SWITCH-EMULATED-REVIEW | 12-22 14:20 | HTTP3-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
-| HTTP3-SWITCH-EMULATED-FIX | 12-22 16:00 | HTTP3-SWITCH-EMULATED-REVIEW done | `claude/http3-switch-emulated`; a dated section, rows; PR 628 updated | 12-26 12:00 |
-| HTTP3-SWITCH-EMULATED-FIX-REVIEW | 12-22 16:00 | HTTP3-SWITCH-EMULATED-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| HTTP3-SWITCH-EMULATED-FIX | 12-22 15:56 | HTTP3-SWITCH-EMULATED-REVIEW done | `claude/http3-switch-emulated`; a dated section, rows; PR 628 updated | 12-26 12:00 |
+| HTTP3-SWITCH-EMULATED-FIX-REVIEW | 12-22 15:56 | HTTP3-SWITCH-EMULATED-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-HARNESS-CLOSE-FIX | 12-22 14:20 | — | on `claude/native-switch-harness` (PR 615), a test that fails first | 12-23 20:00 |
 | NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:20 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
 | STAND-IN-AUDIT | 12-22 14:20 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
