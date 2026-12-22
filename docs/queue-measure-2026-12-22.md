@@ -985,6 +985,8 @@ fixtures and limits named. Rows touching `client/transport/downloader.js` (the f
 *Plan.* Page row 1. (a) The stall measures silence from the oldest work still owed, not the last ask: `issuedAt` set only when nothing was owed; (b) `quietMs` back to `deadlines.stallMs` once a new session delivers a byte,
 as the dial's deadline already returns. Tests: at a reading pace (an ask every 250 ms, no byte) the stall fires by 3 s; after a re-dial that delivers, the next dead path is found at 3 s. Then the handover tool's dry run
 (`connection-migration.md` §its cell, loopback) re-run, both arms interleaved: the re-dial at ≈3 s, not 6.45 s. Risk named: a slow frame on a slow link wrongly called dead (`ARCHITECTURE.md` §Detection by the bytes).
+*WASTE-CLIENT-REVIEW M2 (12-22):* also clear `watch`'s timer when nothing is owed: it fires once ≈3 s after a fill
+(`docs/queue/WASTE-CLIENT/page.md` R11); `lab/waste-client/count.mjs` counts R11 = 0 cold on the fix.
 
 ### EXACT-PAUSES-FILL
 
@@ -1058,6 +1060,8 @@ read for a want (cold: none ever); (b) a pass only when the want changes, a cach
 frees: the set of the order's kept, unheld frames kept beside `decodeOrder`. Rules kept: cache-plan.md §11.16 (the
 want's next frames read in its order, at most as many as the decoders take). Checks: the downloader's cache tests,
 the order of reads unchanged on a scripted reopen and a jump; a test counting passes, failing on the parent.
+*WASTE-CLIENT-REVIEW M1 (12-22):* `serveKept` is also the only re-rank of the queued frames by a new want
+(`downloader.js` `queued.sort`): (a) keeps it on a want change, and a test checks the decode queue's order after a cold jump.
 
 ### CACHE-WRITE-NO-COPY
 
