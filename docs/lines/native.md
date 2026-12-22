@@ -56,6 +56,13 @@ only where it beats the browser on a measurement.
   and busy, message port, shared-buffer message) at 262 144 B frames and a 34 MB fill, interleaved by round, against
   `claude/local-link-cost` §5's pre-registered checks. Built, unit tests and desktop smoke green. iOS is not probed.
   Owed: the run on the owner's phone.
+* **The page in an app, its local link timed** (2026-12-22, `claude/relay-hop-cost`, draft PR into `claude/release-v0`):
+  `lab/loopback-relay` relays the page's WebSocket onto raw QUIC; the product's page over it against its own session
+  in headless Chromium, four emulated links. Results and limits:
+  [`../native/evidence/relayed-page-cost.md`](../native/evidence/relayed-page-cost.md). Reviewed 12-22: the first-frame claim corrected in place (the direct arm lacked the opening ask), the minor
+  findings folded in. Owed: its line in
+  [the native design](https://github.com/dary-dc/wt-pacs/blob/claude/lab-tools/docs/native/design.md)'s §Open 4 (on `claude/lab-tools`, PR 601, not on this branch); the gate's run on
+  CI (this container lacks `wasm-pack`).
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at

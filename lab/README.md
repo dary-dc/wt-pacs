@@ -29,6 +29,7 @@ server feature names stay in the root's.
 | `network-mode/` | host networking against rootless publish through pasta, on a CI runner — `docs/transport/evidence/rootless-publish.md` |
 | `opfs-cache/` | the Firefox driver the paint's settle check uses; the client cache's cells ran on its harness at `0920153d` |
 | `viewer/` | the viewer's lab parameters, honoured only where `lab/` is served — `client/README.md` §The viewer |
+| `loopback-relay/` | the page relayed through a native part, timed against its own session — `docs/native/evidence/relayed-page-cost.md` |
 | `fixtures/`, `traces/` | series and link traces the cells use |
 
 Older campaign drivers are on tag `archive/transport-lab-2026-09`. The 36 directories no owed run or kept code read were
