@@ -73,7 +73,7 @@ const n = meta.frameCount;
 /** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
 const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
 const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
-const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module } : headTransport;
+const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module, fallback: headTransport.fallback } : headTransport;
 const pairing = pairFetched(meta);
 // Handled here too: a refusal usually settles while the session dials, and is reported after it.
 pairing.catch(() => {});
@@ -291,6 +291,7 @@ async function startOf(m, url, file, levels) {
   const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
   return {
     transport: headTransport.module,
+    fallback: headTransport.fallback,
     // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
     transportFile: levers.transport ? undefined : new URL(file, location).href,
     digests,
@@ -360,6 +361,7 @@ async function connectView() {
 async function connectExact(pair) {
   const opts = {
     transport: transport.module,
+    fallback: transport.fallback,
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
     digests: pair.meta.digests.frames,
     cache: cacheOf(pair.transport.wt_url, pair.meta),

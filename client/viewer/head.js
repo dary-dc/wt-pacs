@@ -39,7 +39,7 @@
     const client = q.get("client") ?? t.client ?? "ts";
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
-    return { ...t, client, module: CLIENTS[client][0] };
+    return { ...t, client, module: CLIENTS[client][0], fallback: client === "ts" ? CLIENTS.ws[0] : undefined };
   });
   const preloadCodec = (m) => {
     const dec = "/client/decode";

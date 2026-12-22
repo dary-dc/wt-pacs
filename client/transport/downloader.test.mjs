@@ -2015,5 +2015,99 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
+/** IndexedDB as far as the downloader's memory of failed hosts uses it, the hosts in `idb`. */
+const idb = new Map();
+const done = (f) => {
+  const r = {};
+  setTimeout(() => ((r.result = f()), r.onsuccess?.()));
+  return r;
+};
+globalThis.indexedDB = {
+  open: () => done(() => ({
+    createObjectStore() {},
+    transaction: () => ({ objectStore: () => ({
+      getAllKeys: () => done(() => [...idb.keys()]),
+      getAll: () => done(() => [...idb.values()]),
+      put: (at, host) => done(() => idb.set(host, at)),
+      delete: (host) => done(() => idb.delete(host)),
+    }) }),
+  })),
+};
+
+/** A page with a WebTransport carrier and the WebSocket one, each answering its nth dial with `quic(n)` and `tcp(n)`; asks frame 0. */
+async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redialMs: 1, tries: 2 }) {
+  const w = { dials: [] };
+  // A session that serves nothing also sends nothing: the stall watch finds it silent.
+  const session = (frames) => ({ ...alive(frames), close() {}, ...(!frames && { stats: () => ({ closed: null, lastByteAt: 0 }) }) });
+  globalThis.fakeQuic = { connect: async () => (w.dials.push("quic"), session(await quic(w.dials.filter((d) => d === "quic").length))) };
+  globalThis.fakeTcp = { connect: async () => (w.dials.push("tcp"), session(await tcp(w.dials.filter((d) => d === "tcp").length))) };
+  const of = (g) => `data:text/javascript,export const TransportSession = globalThis.${g}; // ${name}`;
+  posted.length = 0;
+  await import(`./downloader.js?${name}`);
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport: of("fakeQuic"), fallback: of("fakeTcp"), survival } } });
+  await onmessage({ data: { kind: "dial", url: "https://pacs.invalid:4433/", certHash: "ab" } });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
+  await new Promise((r) => setTimeout(r, 20));
+  return w;
+}
+const unreached = () => Promise.reject(Object.assign(new Error("WebTransport handshake timed out"), { unreached: true }));
+
+/** A WebTransport dial that never reached the server goes to the WebSocket, which serves the page, and the host is remembered for a day. Mutant: the `unreached` test dropped from the fallback's condition, and the remember call removed. */
+async function anUnreachedDialGoesToTheWebSocket() {
+  idb.clear();
+  const w = await carriersWorld("fallback", unreached, async () => true);
+  check(w.dials.join() === "quic,tcp" && posted.some((m) => m.kind === "frame" && m.index === 0), `an unreached dial is followed by the WebSocket, which serves (${w.dials})`);
+  check(posted.some((m) => m.kind === "carrier" && m.overWebSocket === true), "the consumer hears the page is on the WebSocket");
+  check(Date.now() - (idb.get("pacs.invalid") ?? 0) < 1000, `the host is remembered (${[...idb.keys()]})`);
+}
+await anUnreachedDialGoesToTheWebSocket();
+
+/** A series refused behind WebTransport's `ready` is not a failed dial: no WebSocket, nothing remembered. Mutant: any WebTransport error falls back. */
+async function aRefusalIsNoFailedDial() {
+  idb.clear();
+  const w = await carriersWorld("refused", () => Promise.reject(new Error("session closed (code 4)")), async () => true);
+  check(!w.dials.includes("tcp") && posted.some((m) => m.kind === "failed") && idb.size === 0, `a refusal fails without the WebSocket (${w.dials}, ${idb.size} remembered)`);
+}
+await aRefusalIsNoFailedDial();
+
+/** Both carriers failing is a server down: the WebTransport error stands and nothing is remembered. Mutant: the remember call moved ahead of the WebSocket's dial. */
+async function bothDownRemembersNothing() {
+  idb.clear();
+  const w = await carriersWorld("both-down", unreached, () => Promise.reject(new Error("the WebSocket dial failed (code 1006)")));
+  const f = posted.find((m) => m.kind === "failed");
+  check(w.dials.slice(0, 2).join() === "quic,tcp" && /handshake timed out/.test(f?.reason) && idb.size === 0, `both down: ${w.dials}, "${f?.reason}", ${idb.size} remembered`);
+}
+await bothDownRemembersNothing();
+
+/** A host remembered within the day dials the WebSocket first and WebTransport not at all; one remembered two days ago dials WebTransport. Mutant: the memory not read. */
+async function aRememberedHostDialsTheWebSocketFirst() {
+  idb.clear();
+  idb.set("pacs.invalid", Date.now() - 3_600_000);
+  const fresh = await carriersWorld("remembered", async () => true, async () => true);
+  check(fresh.dials.join() === "tcp" && posted.some((m) => m.kind === "frame"), `remembered an hour ago: ${fresh.dials}`);
+  idb.set("pacs.invalid", Date.now() - 2 * 86_400_000);
+  const stale = await carriersWorld("remembered-stale", async () => true, async () => true);
+  check(stale.dials.join() === "quic", `remembered two days ago: ${stale.dials}`);
+}
+await aRememberedHostDialsTheWebSocketFirst();
+
+/** A remembered host whose WebSocket fails dials WebTransport, and on success is forgotten: the way back. Mutant: the WebSocket's failure thrown as is. */
+async function aRememberedWebSocketThatFailsComesBack() {
+  idb.clear();
+  idb.set("pacs.invalid", Date.now());
+  const w = await carriersWorld("come-back", async () => true, () => Promise.reject(new Error("the WebSocket dial failed (code 1006)")));
+  check(w.dials.join() === "tcp,quic" && posted.some((m) => m.kind === "frame") && idb.size === 0, `back on WebTransport: ${w.dials}, ${idb.size} remembered`);
+}
+await aRememberedWebSocketThatFailsComesBack();
+
+/** A re-dial that falls back to the WebSocket (a network change, an outage) keeps the page on it but remembers nothing. Mutant: every fallback remembered. */
+async function aRedialsFallbackIsNotRemembered() {
+  idb.clear();
+  const w = await carriersWorld("redial-fallback", (n) => (n === 1 ? Promise.resolve(false) : unreached()), async () => true, { stallMs: 20, redialMs: 1, tries: 3 });
+  check(w.dials.slice(0, 2).join() === "quic,quic" && w.dials.includes("tcp") && posted.some((m) => m.kind === "frame") && idb.size === 0, `a re-dial's fallback: ${w.dials}, ${idb.size} remembered`);
+}
+await aRedialsFallbackIsNotRemembered();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, both down, a remembered host and its way back, a re-dial's fallback not remembered: ok");
 process.exit(failed ? 1 : 0);

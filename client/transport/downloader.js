@@ -7,7 +7,10 @@ import { openCache } from "./cache.js";
 
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
 const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
-let TransportSession = null;
+const carriers = new Map();
+const carrier = async (url) => carriers.get(url) ?? carriers.set(url, (await import(url)).TransportSession).get(url);
+/** Set once this page's dials go to `cfg.fallback`, the WebSocket: docs/transport/evidence/websocket-fallback.md §Built */
+let overWebSocket = false;
 
 /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
 const now = () => performance.timeOrigin + performance.now();
@@ -805,6 +808,7 @@ async function start(m) {
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
   quietMs = deadlines.stallMs;
   dialMs = deadlines.dialMs;
+  if (cfg.fallback) failedHosts = readFailedHosts();
   cache = await opened;
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
   // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
@@ -830,8 +834,8 @@ async function followTransportFile() {
 
 async function openSession(opening) {
   if (dialled && cfg.transportFile && !cfg.transportFileOnFailure) await followTransportFile();
+  const first = !dialled;
   dialled = true;
-  TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
@@ -839,7 +843,7 @@ async function openSession(opening) {
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
-  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
+  const next = await dialEither(options, first).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
     // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
     if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
@@ -851,6 +855,55 @@ async function openSession(opening) {
     throw new Error("closed by the consumer");
   }
   return next;
+}
+
+/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
+async function dialEither(options, first) {
+  const host = new URL(dial.url).hostname;
+  if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
+  const [primary, other] = overWebSocket ? [cfg.fallback, cfg.transport ?? DEFAULT_TRANSPORT] : [cfg.transport ?? DEFAULT_TRANSPORT, cfg.fallback];
+  try {
+    return await (await carrier(primary)).connect(dial.url, dial.certHash, options);
+  } catch (e) {
+    if (!cfg.fallback || !(overWebSocket || e?.unreached)) throw e;
+    // Both failing is a server down: the first error stands and nothing is remembered.
+    const next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
+    overWebSocket = !overWebSocket;
+    if (first) void remember(host, overWebSocket);
+    toConsumer({ kind: "carrier", overWebSocket });
+    return next;
+  }
+}
+
+const DAY_MS = 86_400_000;
+/** host → epoch ms its WebTransport dial failed; read at the start, so the first dial waits on nothing. */
+let failedHosts = Promise.resolve(new Map());
+const requested = (r) => new Promise((resolve, reject) => {
+  r.onsuccess = () => resolve(r.result);
+  r.onerror = () => reject(r.error);
+});
+/** IndexedDB, as a worker has no localStorage. */
+async function hostsStore(mode) {
+  const open = indexedDB.open("wt-pacs.over-websocket", 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("hosts");
+  return (await requested(open)).transaction("hosts", mode).objectStore("hosts");
+}
+async function readFailedHosts() {
+  try {
+    const hosts = await hostsStore("readonly");
+    const [keys, ats] = await Promise.all([requested(hosts.getAllKeys()), requested(hosts.getAll())]);
+    return new Map(keys.map((k, i) => [k, ats[i]]));
+  } catch {
+    return new Map();
+  }
+}
+async function remember(host, failed) {
+  try {
+    const hosts = await hostsStore("readwrite");
+    await requested(failed ? hosts.put(Date.now(), host) : hosts.delete(host));
+  } catch {
+    /* unkept: the next page dials WebTransport first */
+  }
 }
 
 function adopt(next) {
