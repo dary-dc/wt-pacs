@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:55 UTC
-heartbeat: 2026-12-22 17:56 UTC
+heartbeat: 2026-12-22 18:05 UTC
 by: AbuAatc8
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-22 18:05 UTC: 18:15: callers re-grepped (none found beyond what PR 639 names); cargo fetch + crate suites running in /tmp/rv; next: mutants of the refusal tests, docs diff, merge with release-v0 tip
 2026-12-22 17:56 UTC: plan pushed; next: crate tests and mutants in /tmp/rv (detached at 4d87ce1ff)
 2026-12-22 17:55 UTC: claimed. Next: the brief.
 
