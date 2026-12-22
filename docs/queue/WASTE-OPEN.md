@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 15:42 UTC
-heartbeat: 2026-12-22 16:22 UTC
+heartbeat: 2026-12-22 16:24 UTC
 by: sFsi7nbX
-outputs: claude/waste-open f70997681
+outputs: claude/waste-open 10e7fff00; docs/queue/WASTE-OPEN/page.md; no PR
 
 ## Plan
 
@@ -28,3 +28,17 @@ Checked by: the counts' raw rows on claude/waste-open, the script that made them
 2026-12-22 15:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/queue/WASTE-OPEN/page.md`; counts on `claude/waste-open` `10e7fff00` (`lab/page-open/open-counts.mjs`, rows
+`lab/page-open/rows/open-counts-2026-12-22.json`), method pushed at `19e251635` before the first count.
+Counted on the product's page (TS client, HTJ2K grey-16 ×24, headless Chromium, dev host): cold, 36 requests at the host
+(74 in the browser, the rest realms' cache hits), 176.0 KB gz to the first picture, nothing fetched twice, nothing unused
+but the reports' offer after the picture; warm, 4 requests. 60 % of the JS runs before the first picture (the rest is the
+session's). Ratios over 1.2 explained: requests ×4.0 by unbundled modules (measured free on HTTP/2), warm ×1.33 by the
+offer, JS by later actions, the server image by openssl's certificate: needed.
+Waste, two fix rows appended with reviews: WEB-IMAGE-SLIM (the web image's nginx base carries a 20.25 MB layer of modules
+never loaded; alpine-slim, 26.56 → ~6.31 MB) and OPENJPH-C-ABI (the HTJ2K glue on embind, 14.6 KB gz against ~3.4 on a
+C ABI; after DECODER-REPIN). AV1's dav1d and the dial's lookup cited to their rows, not redone.
+Limits: counted not timed; AV1 and the WASM client not counted; image start not timed (no daemon); bytes gz derived; server
+datagram counts unreliable, unused. Gate stopped at prerequisites (wasm-pack absent); its checks of the change run by hand.
+Owner: nothing to decide; the server image's base (29 MB) stays unless a host's first pull matters (page §5).
