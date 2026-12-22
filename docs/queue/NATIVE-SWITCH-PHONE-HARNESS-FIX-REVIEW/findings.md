@@ -22,9 +22,9 @@ here checks the Android-only code (`set_network`, the mark read on a phone); the
 
 * Python, 6, all killed: the enable after fill cycles only (m1); the skip removed (m2); the skip without its enable; `if not back` → `if back is None`;
   E-err unbound (m3); the settle ignoring cellular presence (m3).
-* Rust, 10: killed 7 (the `cpu` arm dropped; the first `cpu` row at the start rather than at 1 s; each row cumulative rather than since the last;
-  the mask dropped; the move always to the default; the move to the standby whenever one is given; the next() mutants). Survived 3:
-  * **R2** system time dropped (`[ru_utime, ru_stime]` → user twice, or only the first summed): the test burns user time only.
+* Rust, 10: killed 6 (the `cpu` arm dropped; the first `cpu` row at the start rather than at 1 s; each row cumulative rather than since the last;
+  the mask dropped; the move always to the default; the move to the standby whenever one is given). Survived 4, three distinct:
+  * **R2** system time dropped, two forms (`[ru_utime, ru_stime]` → user twice; only the first summed): the test burns user time only.
   * **R6** the row in ms rather than µs (`as_micros` → `as_millis`): the row test checks the value parses, not its size.
   * **R5** the row stamped at write rather than at read: inside the test's 200 ms window; named by the author in PR 615.
 
@@ -51,5 +51,5 @@ ready to merge: `claude/native-switch-harness`, `33756f7cc` (into `claude/lab-to
 
 The fixes asked for are in and do what they say: the phone tool now records each second how much processor time the test program used,
 turns Wi-Fi back on after every run, and skips with a note any run where Wi-Fi did not return. I broke the code on purpose sixteen ways;
-the tests caught thirteen. The three they miss are small: whether the processor time includes time spent inside the phone's system, its
+the tests caught twelve. The three they miss are small: whether the processor time includes time spent inside the phone's system, its
 unit, and a stamp a fraction of a second late. The code itself is right on all three. Still only tried against a pretend phone.
