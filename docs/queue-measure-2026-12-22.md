@@ -52,6 +52,8 @@ Closes 2026-12-29 23:59 UTC.
 | PORT-CHANGE-IPV6-REVIEW | 12-22 00:00 | PORT-CHANGE-IPV6 done | blind, §Reviews; not merged | 12-25 12:00 |
 | LOCAL-LINK-ANDROID-EMULATOR | 12-22 00:00 | EMULATOR-PILOT-REVIEW done | `claude/local-link-emulator`; rows; draft PR | 12-26 12:00 |
 | LOCAL-LINK-ANDROID-EMULATOR-REVIEW | 12-22 00:00 | LOCAL-LINK-ANDROID-EMULATOR done | blind, §Reviews; not merged | 12-27 12:00 |
+| LOCAL-LINK-ANDROID-EMULATOR-FIX | 12-22 05:00 | — | `claude/local-link-emulator`; PR 618 updated | 12-27 12:00 |
+| LOCAL-LINK-ANDROID-EMULATOR-FIX-REVIEW | 12-22 05:00 | LOCAL-LINK-ANDROID-EMULATOR-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | LOCAL-LINK-IOS-SIMULATOR | 12-22 00:00 | — | `claude/local-link-ios`; the probe app, rows; draft PR | 12-26 12:00 |
 | LOCAL-LINK-IOS-SIMULATOR-REVIEW | 12-22 00:00 | LOCAL-LINK-IOS-SIMULATOR done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELAY-HOP-COST | 12-22 00:00 | — | `claude/relay-hop-cost`; page, lab relay, rows; draft PR | 12-26 12:00 |
@@ -286,6 +288,21 @@ runner. A failure is fixed with its failing test first, on this row's branch.
 message channel. *Plan.* Build `lab/devices/app-shell-probe/` at `claude/app-shell-probe` `349dd3fed` and run every functional check of
 `app-shell-options.md` §9.4 and of the restated local-link protocol; close LOCAL-LINK-PROBE-FIX-REVIEW's m1 (the smoke passes with
 shifted or null times) first. Every answer beside its prediction. Speeds stay the phone's.
+
+### LOCAL-LINK-ANDROID-EMULATOR-FIX
+
+*Appended by LOCAL-LINK-ANDROID-EMULATOR-REVIEW (B1; M1, n1 to n3: `docs/queue/LOCAL-LINK-ANDROID-EMULATOR-REVIEW/findings.md`).*
+*Decides:* whether PR 618 can merge with a green gate. *Plan.* (1) B1: `scripts/check_personal_paths.sh` exits 1 on
+`.github/workflows/android-emulator-app-shell.yml` lines 27 and 28 (`/home/runner/...`). Simplest first: drop both variables if the
+runner's defaults find the AVD; else write them from `$HOME` to `$GITHUB_ENV` in a step. Checked: the script exits 0; the push
+runs the workflow once more, and that run must reach the stock arm's first row (it shows the AVD found); its rows are a later run,
+not the counted one, and are not committed over it. (2) n1 to n3 in the page, in place. M1 is the coordinator's (the phone
+sitting's line, a row for the buttons): not here. *Rules out:* any change to a check, a row or the verdict.
+
+### LOCAL-LINK-ANDROID-EMULATOR-FIX-REVIEW
+
+Blind, §Reviews: B1 closed (the script's exit on the new tip and on `40105b1a1`), the extra run's rows not substituted, nothing
+else changed; ends "ready to merge: branch, commit" or, a second round past, `blocked` for the owner.
 
 ### LOCAL-LINK-IOS-SIMULATOR
 
