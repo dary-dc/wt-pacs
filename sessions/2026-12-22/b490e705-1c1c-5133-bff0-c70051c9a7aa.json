@@ -1,0 +1,28 @@
+{
+ "input": 236,
+ "read": 21033461,
+ "w5m": 0,
+ "w1h": 225298,
+ "out": 75320,
+ "requests": 122,
+ "side_requests": 0,
+ "start_load": 48029,
+ "peak_context": 259803,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.5164,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T14:47:32.567Z",
+ "through": "2026-12-22T15:06:50.017Z",
+ "session_id": "b490e705-1c1c-5133-bff0-c70051c9a7aa",
+ "line": "usage: 122 requests (0 subagent), read 21033k, write 0 5m + 225k 1h, input 236, output 75k, start load 48k, peak context 260k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$7.52 at list price, claude-opus-5-5, through 2026-12-22 15:06 UTC",
+ "branch": "claude/phone-short-sitting",
+ "remote_session": "cse_01BSzJmza1xUVMqH25aWY7i9",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
