@@ -4,6 +4,17 @@ heartbeat: 2026-12-22 21:34 UTC
 by: khtPCmGW
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews) of PR 644, `claude/image-push-retry` at 5a67c7180, against its brief.
+1. Cause: reread the failed image.yml runs' logs cited (unknown blob, run 49898471930 attempts 2/3).
+2. Diff: only deploy/push-image.sh, its test, image.yml (fail-fast false), README line; nothing else changed; no new permission or secret.
+3. A push that always fails ends red: read the script's exit path, run the test, add a stub that always fails and check exit non-zero.
+4. Mutants redone: the 4 named, plus any the test misses.
+5. Simpler form looked for (e.g. a shell loop inline in the workflow vs a script).
+6. Dev-image claims: rebuild the dev server set and web set as the row did, where this container can.
+Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
+
 ## Resume
 
 2026-12-22 21:34 UTC: claimed. Next: the brief.
