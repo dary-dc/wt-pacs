@@ -72,7 +72,9 @@ function packaged(d) {
 function built(d) {
   return {
     decode(bytes, level) {
-      M.HEAPU8.set(bytes, M._htj2k_encoded(d, bytes.length));
+      // Not M.HEAPU8.set(bytes, M._htj2k_encoded(…)): that reads the view before the call can grow the heap.
+      const at = M._htj2k_encoded(d, bytes.length);
+      M.HEAPU8.set(bytes, at);
       if (M._htj2k_decode(d, level) !== 0) throw new Error("undecodable: OpenJPH refused the codestream");
       // Views taken after the decode: a heap that grew has a new buffer.
       const heap = M.HEAPU8.buffer;

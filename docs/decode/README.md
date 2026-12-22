@@ -261,7 +261,8 @@ builds OpenJPH through this wrapper (0.33.0 since 2026-11-21; 0.31.0 for every m
 dav1d 1.5.4's `simd` arm in a Debian container pinned by digest,
 with no network, every input checked by commit or sha256, every embedded path mapped. The page and the gate load
 only what [`manifest.sha256`](../../client/decode/wasm/build/manifest.sha256) pins. The OpenJPH build, `-O3
--msimd128 -fexceptions`, `INITIAL_MEMORY=4MB`, one thread, with the range in the pack (these two lines are the
+-msimd128 -fexceptions`, `INITIAL_MEMORY=4MB`, one thread, with the range in the pack, on a C ABI since 2026-12-22
+([`evidence/htj2k-binding.md`](evidence/htj2k-binding.md): no embind, its glue 14.6 → 5.2 KB gz) (these two lines are the
 0.31.0 build's; the manifest holds today's):
 
 ```
