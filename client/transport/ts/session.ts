@@ -69,7 +69,7 @@ export class TransportSession extends FrameSession {
         if (done || !stream) break;
         // Both stream modes write `[4B BE len][envelope]` per frame. Per-frame mode
         // ends the uni after one frame; shared mode keeps delivering frames on one uni.
-        void this.pumpFramedStream(stream);
+        void this.pumpFramedStream(stream, true);
       }
     } catch {
       /* session closed */

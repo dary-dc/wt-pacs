@@ -60,6 +60,8 @@ var FrameSession = class {
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   lastByteAt = 0;
   reads = 0;
+  /** A WebTransport media stream's stop, by the frame its envelope head named; none over a WebSocket. */
+  carrying = /* @__PURE__ */ new Map();
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   closedReason = null;
   wire;
@@ -128,12 +130,16 @@ var FrameSession = class {
     return new ByteAccumulator(() => this.lastByteAt = performance.now());
   }
   /** Read envelopes until the stream ends. docs/CLIENTS.md#a-truncated-frame-is-a-failure */
-  async pumpFramedStream(stream) {
+  async pumpFramedStream(stream, stoppable = false) {
     const onRead = () => {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
+    let carried = -1;
+    const stop = () => cancel();
+    const release = () => this.carrying.get(carried) === stop && this.carrying.delete(carried);
     const onHead = (index) => {
+      if (stoppable) this.carrying.set(carried = index, stop);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -159,6 +165,7 @@ var FrameSession = class {
       for (; ; ) {
         const env = await next();
         if (!env) break;
+        release();
         if (env.ok) {
           this.deliver(env.index, env.codestream, performance.now());
           continue;
@@ -168,8 +175,25 @@ var FrameSession = class {
       }
     } catch {
     }
+    release();
     await cancel().catch(() => {
     });
+  }
+  /**
+   * Stops the media stream of every frame in flight that `keep` refuses and no ask waits on, owed by nothing so its cut
+   * fails nothing; the server drops its rest and serves on. Returns the frames stopped. docs/WIRE.md §A stop on a media stream ends that stream only
+   */
+  stopFrames(keep) {
+    const stopped = [];
+    for (const [index, stop] of this.carrying) {
+      if (keep(index) || this.waiters.has(index)) continue;
+      this.carrying.delete(index);
+      this.fill?.pending.delete(index);
+      stopped.push(index);
+      void stop().catch(() => {
+      });
+    }
+    return stopped;
   }
   /** `onHead` runs once the frame's envelope head is read, before its body. */
   async requestFrame(frameIndex, onHead) {
@@ -363,7 +387,7 @@ var TransportSession = class _TransportSession extends FrameSession {
       for (; ; ) {
         const { value: stream, done } = await reader.read();
         if (done || !stream) break;
-        void this.pumpFramedStream(stream);
+        void this.pumpFramedStream(stream, true);
       }
     } catch {
     } finally {

@@ -103,6 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #633 | the sent-bytes ratio defined and measured: at 150 ms the QUIC overflow is quinn's `bbr`, not the relay; `bbr-bound` halves the bytes, misses the rule on one link's fill (`claude/sent-bytes`, 2026-12-22; carries #603's and #604's branches) | draft, reviewed; its correction's review owed |
+| #658 | `bbr-delivered`: quinn's BBR with its window from the delivered rate, measured on five forms; bytes 0.59–0.61 of `bbr`'s at 150 ms, nothing slower; proposed as the default to the owner (`claude/sent-bytes-fix` into `claude/sent-bytes`, 2026-12-22; carries #632); the review's test gap (the best of the rounds, the floor) and three wordings closed 12-22 | draft, its fix review owed |
 | #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | draft, its review owed; the dev image's build owed at the merge |
 
 ## Owed runs
@@ -129,6 +130,17 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   item now `bbr` or `bbr-bound`, the owner's. Reviewed 2026-12-22 (one blocker: the 40 ms overflow stated as absent);
   corrected the same day, docs and one test, no rerun: §9's correction and the design's `bbr` option. Owed: the
   correction's blind review; the same on a phone.
+* Run 2026-12-22 on runners: the window from the delivered rate (`bbr-delivered`) against `bbr`, `bbr-bound` and WS on
+  five forms, 1 000 visits: [`../transport/evidence/the-window-from-the-delivered-rate.md`](../transport/evidence/the-window-from-the-delivered-rate.md)
+  §9; no outcome by the letter (five cells `not conclusive`, none `worse`), `bbr-delivered` proposed as the default to the
+  owner. The jump's frames written twice (1.24–1.29) are not touched by the stop; cause read, fix queued (FILL-WRITTEN-ONCE).
+  Owed: its blind review; the owner's choice of default; the same on a phone.
+* A jump during a fill (2026-12-22, `claude/jump-wait`, draft PR 632 into `claude/htj2k-transports`): the client stops the
+  fill frames in flight a new want dropped; measured on runners, c40 and c150, J 0.70–0.92 s sooner, fill and scroll
+  a tie (the scroll decided by a rerun, 12-22, 20 rounds a run); outcome P, proposed: [`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md).
+  Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test). Owed: their blind
+  review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
+  stopped too); the WASM client's stop.
 
 ## Waits for the owner
 
