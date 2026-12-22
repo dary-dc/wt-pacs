@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 05:16 UTC
-heartbeat: 2026-12-22 05:35 UTC
+heartbeat: 2026-12-22 05:36 UTC
 by: KFwS74yX
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: whether PR 618 (claude/local-link-emulator 40105b1a1, into claude/app-s
 
 ## Resume
 
+2026-12-22 05:36 UTC: B1 found: check_personal_paths.sh exits 1 at 40105b1a1 (/home/runner in the workflow), 0 at 349dd3fed; next: findings, fix rows appended, done
 2026-12-22 05:35 UTC: m1 verified: its two mutants exit 0 on 349dd3fed's smoke, 1 at 40105b1a1; next: emulator_run.py read, gate --quick, findings
 2026-12-22 05:26 UTC: 05:35 UTC: rows byte-identical to run 50971992653's artifact; every claim recomputed; m1's four mutants fail the smoke at 40105b1a1; next: old smoke under the shift mutant, emulator_run.py, gate --quick, findings
 2026-12-22 05:16 UTC: claimed. Next: the brief.
