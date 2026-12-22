@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:29 UTC
-heartbeat: 2026-12-22 19:29 UTC
+heartbeat: 2026-12-22 19:46 UTC
 by: 1WhujNCY
 outputs: claude/decoder-repin, 2f634178d, draft PR 657
 
 ## Resume
 
+2026-12-22 19:46 UTC: Gate cannot run here: client/transport/wasm/pkg needs wasm-pack and the wasm32 target, not installed (procedure step 6); gate.yml does not run on PRs into claude/release-*. Decode tests + depth-cut.browser.mjs ok on 6.0.11 locally. Waiting on fill dbt12_c
 2026-12-22 19:29 UTC: Rows of 7 of 9 jobs read locally (not yet committed): rule fails on frame and ask (no cell ≥8/10 ≤×0.97), nothing worse beyond A/A, projections gain not reproduced. Waiting on fill dbtproj_ge, dbt12_c of run 51143006908; then commit raw/repin, write Results + verdict on docs/decode/evidence/emscripten-6-pin.md, line doc, ledger done
 2026-12-22 19:19 UTC: Counted run 51143006908 on 314de397d: 5 of 9 bench jobs complete with exact frames; waiting on frame, ask (projections..), fill g512/dbtproj_ge/dbt12_c. Next as before: download rows-*, summary.mjs --aa delA
 2026-12-22 19:09 UTC: 2f634178d: summary.mjs --aa (its run 51145106107 cancelled, queued, a summary change). Counted run in progress: 51143006908 on 314de397d. Next: when it completes, download each rows-* artifact (gh api repos/dary-dc/wt-pacs/actions/runs/51143006908/artifacts) into lab/decode-bench/emsdk/raw/repin, summary.mjs per measure with --aa delA
