@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:49 UTC
-heartbeat: 2026-12-22 19:55 UTC
+heartbeat: 2026-12-22 20:08 UTC
 by: pxBqi9eC
-outputs: claude/return-seen-wait 2c661eff4
+outputs: claude/return-seen-wait 7183d705a, PR 663
 
 ## Resume
 
@@ -17,3 +17,12 @@ outputs: claude/return-seen-wait 2c661eff4
 2026-12-22 18:49 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Branch claude/return-seen-wait 7183d705a, draft PR 663 into claude/release-v0, page docs/client/evidence/return-seen-wait.md.
+Diagnosis (measured, 18 stamped visits, page pushed first at 0f3f0baf4): the return's wait is four serial decodes of frames 0-3; under nearby the old run's frames (31-35), landing outside the want, decode on the third decoder beside them and double each decode on three cores (D 4 of 6 visits over 600 ms, DW 0). Not the link, cache, decoder hand-off or paint.
+Change 278ec340b (downloader.js waitsForWant): a left fill frame waits while the decode part decodes; asks never wait; test fails on parent and 3 mutants.
+Run (pre-registered c68934fb1, N/N2/F x 5 cells x 8 rounds, 119 of 120 kept): RETURN 554 -> 476 ms (noise 44), slow mode 2/8 -> 0/8; JUMP, SIL17 ties; SIL30 +338 (noise 148), a bimodal cell's mode count 4/8 vs 2/8 (p 0.61); SCROLL +38 (noise 35). Not proposed by the rule.
+Fixtures and limits: dbts_b1-q8-g8 only; one 20 Mbit/s 40 ms relay link; one 4-core cloud container, browsers on 3 cores, software AV1, headless Chromium; no phone. N here 462-554 ms, not the keep-ahead page's 888 (another container).
+Gate: --quick stops at check_links on three misses already on release-v0 (docs/av1/queue.md:180, docs/cloud-queue.md:9, :230); the client steps run by hand pass (docs/queue/RETURN-SEEN-WAIT/).
+For the owner, plainly: going back to a frame you already saw is slow under the default because the viewer is still decoding frames you scrolled away from, competing for the same processor. A small change makes those wait their turn; it removed the slow returns, but one other test case (a 3 s network silence) looked worse by its median, most likely chance in a two-speed case, so by the rule it is not proposed yet.
+Owner decision: whether to run a pre-registered confirmation of SIL30 and RETURN that counts slow-mode visits (16 rounds, by a session that ran neither), before the review RETURN-SEEN-WAIT-REVIEW's word decides PR 663.
