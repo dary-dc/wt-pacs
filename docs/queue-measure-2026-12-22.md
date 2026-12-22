@@ -123,6 +123,8 @@ Closes 2026-12-29 23:59 UTC.
 | PHONE-SHORT-SITTING-REVIEW | 12-22 13:00 | PHONE-SHORT-SITTING done | blind, §Reviews; not merged | 12-26 12:00 |
 | EMULATOR-DATA-OFF | 12-22 13:00 | — | `claude/emulator-data-off` over `claude/emulator-pilot`; rows; draft PR | 12-24 12:00 |
 | EMULATOR-DATA-OFF-REVIEW | 12-22 13:00 | EMULATOR-DATA-OFF done | blind, §Reviews; not merged | 12-25 12:00 |
+| EMULATOR-DATA-OFF-FIX | 12-22 15:00 | EMULATOR-DATA-OFF-REVIEW done | `claude/emulator-data-off`; the two pages corrected in place, no run; PR 626 updated | 12-25 12:00 |
+| EMULATOR-DATA-OFF-FIX-REVIEW | 12-22 15:00 | EMULATOR-DATA-OFF-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | WEBSOCKET-FALLBACK-DESIGN | 12-22 13:00 | — | `claude/websocket-fallback`: a design page, nothing built; draft PR | 12-24 12:00 |
 | WEBSOCKET-FALLBACK-DESIGN-REVIEW | 12-22 13:00 | WEBSOCKET-FALLBACK-DESIGN done | blind, an advocate for each option; not merged | 12-25 12:00 |
 | SENT-BYTES (from here: added 12-22 14:26) | 12-22 14:20 | — | `claude/sent-bytes`; page, the metric in the telemetry build and the rig, rows; draft PR | 12-25 12:00 |
@@ -718,6 +720,18 @@ A local session must be able to follow the page without deciding anything.
 network was never torn down (`mobile_data_always_on` read 1). *Plan.* The pilot's re-check once more with the setting at 0, read before and after, everything else unchanged, 10
 rounds, pre-registered. If every session dies on the return, as on the phone, the emulator is usable **with that setting** and EMULATOR-SWITCH-ORDER's three
 questions run at once on the same branch, by its brief; if not, the emulator is closed for switches.
+
+### EMULATOR-DATA-OFF-FIX
+
+*Appended by EMULATOR-DATA-OFF-REVIEW (B1, m1 to m4: `docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md`).* *Decides:* what question
+(2) of `docs/transport/evidence/switch-event-order.md` may say from the counted run's rows. *Plan.* (1) B1: correct in place, a
+dated correction as `docs/adr/disk-access.md` §2 does: every return dial in the recycle arm (24) came after a `change` naming
+`cellular`; the "derived 20 of 20 on the `change` naming `wifi`" and "wait for the notice that names Wi-Fi" withdrawn in the
+results table, Answer (2), §For the owner and the line doc; (2) stays "not shown, 17 of 20", the 3 misses named as the earliest
+dials, no trigger claimed; a Chromium source quote beside Answer (2). Recount from `handover.jsonl` with a script committed
+beside the rows or in `emulator_networks.py` (tested, mutated). (2) m1, m2, m4 on `emulator-network-switch.md`'s data-off
+section; m3's two tests, each failing on its mutant. No run: a trigger for "connect first" is a new question for the owner.
+*Rules out:* any claim on time; any change to the counted rows.
 
 ### WEBSOCKET-FALLBACK-DESIGN
 
