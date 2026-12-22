@@ -62,6 +62,9 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 ## Owed runs
 
+* **One downloader or two** ([`one-downloader.md`](../client/evidence/one-downloader.md) §5, 2026-12-22, theory): the lab's
+  one-connection C (`claude/exact-race-run` `6941f78f6`) re-run under BBR (the relay's `--congestion bbr` too) against A and A with the pause's adopted arm, ported onto the
+  pause's tree, once the pause measurement has a verdict; nothing to build before it. Page corrected 2026-12-22 (B1, m1-m5 of its review).
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
   #606, gathered into #624); the phone sitting runs it.
