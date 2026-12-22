@@ -51,7 +51,7 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Boot the emulator
         run: |
-          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 \
+          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
             -camera-back none > emulator.log 2>&1 &
           emulator -accel-check | tail -2
       - name: Build both APKs and the unit tests
@@ -112,7 +112,10 @@ jobs:
           ls out/stock/*.json out/snapshot/*.json 2>/dev/null
           test -s out/stock/coop.json
       - if: always()
-        run: mkdir -p out && cp emulator.log serve.log out/ 2> /dev/null || true
+        run: |
+          mkdir -p out && cp emulator.log serve.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d -b all > out/logcat-all.txt 2>&1 || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

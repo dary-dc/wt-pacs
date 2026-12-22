@@ -61,7 +61,16 @@ def tap(match):
     adb("shell", "input", "tap", str(x), str(y))
 
 
+def wait_for_system():
+    for _ in range(60):
+        if ": found" in adb("shell", "service", "check", "activity", check=False):
+            return
+        time.sleep(2)
+    raise RuntimeError("the activity service is gone")
+
+
 def run_load(name, package, button, typed_url, out):
+    wait_for_system()
     adb("shell", "rm", "-f", FLAGS_FILE)
     if typed_url:
         adb("shell", f"echo '{TYPED_URL_FLAGS}' > {FLAGS_FILE}")
