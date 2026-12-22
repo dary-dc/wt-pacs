@@ -135,6 +135,8 @@ Closes 2026-12-29 23:59 UTC.
 | NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:20 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
 | STAND-IN-AUDIT | 12-22 14:20 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
 | STAND-IN-AUDIT-REVIEW | 12-22 14:20 | STAND-IN-AUDIT done | blind, §Reviews | 12-25 12:00 |
+| STAND-IN-AUDIT-FIX | 12-22 14:45 | STAND-IN-AUDIT-REVIEW done | `docs/queue/STAND-IN-AUDIT/page.md` corrected in place | 12-25 12:00 |
+| STAND-IN-AUDIT-FIX-REVIEW | 12-22 14:45 | STAND-IN-AUDIT-FIX done | blind, §Reviews | 12-26 12:00 |
 
 ## The phone: one sitting
 
@@ -758,6 +760,19 @@ client rebuilt in CI with its checksum.
 *The owner, 2026-12-22:* use the real thing whenever the question is about it. *Plan.* Over the decisions still open and those the release rests on (`docs/defaults.md`, `docs/transport/design.md`, `docs/client/design.md`,
 the last three queues): which rest on a stand-in (a lab page, a lab client, a relay's link) for a claim about the product's viewer or a real network. Per case: what the stand-in lacks, whether theory says it changes
 the verdict, the cheapest run on the real one. Ranked; at most ten; no new run here.
+
+### STAND-IN-AUDIT-FIX
+
+*Plan.* Close B1 of `docs/queue/STAND-IN-AUDIT-REVIEW/findings.md`: the page's ranking rule and its order disagree (shipped
+defaults 5 and 6 sit below open decisions 2 to 4). Simplest first: reorder by the stated rule; or, if the order as given is
+the better one, restate the rule as applied with its reason. Renumber the table and sections; the plain-words section
+follows the new top three. m1 to m5 in the same edit where each is a line. Checked by the review reading the rule against
+every row's *decision* column. No new case beyond m3's, no run.
+
+### STAND-IN-AUDIT-FIX-REVIEW
+
+Blind: B1 closed (the rule and the order agree, row by row), m1 to m5 each closed or said why not, nothing else changed
+(`git diff` of the page against `e071ad929`).
 
 ### Reviews
 
