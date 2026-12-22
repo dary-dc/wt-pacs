@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 01:06 UTC
-heartbeat: 2026-12-22 01:09 UTC
+heartbeat: 2026-12-22 01:19 UTC
 by: 3fTqC4SZ
-outputs: (none yet)
+outputs: claude/fill-cut-cost, df3eadc59, PR 612 (reviewed, not merged); findings docs/queue/FILL-CUT-COST-REVIEW/findings.md
 
 ## Plan
 
@@ -24,3 +24,13 @@ Ends "ready to merge: branch, commit" or appends FILL-CUT-COST-FIX and -FIX-REVI
 2026-12-22 01:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker: ready to merge: claude/fill-cut-cost, df3eadc59 (PR 612, into claude/release-v0; not merged by this row).
+Page pushed 00:39:17 UTC, before the first try (00:39:34); its void note and collection fix pushed 00:43:50, before the counted run (00:44:04).
+plan.py reproduces all 180 rows (15 rounds x 12 arms, 15 distinct orders); 170 kept, 7 whole before the cut, 3 relay voids.
+An independent script rebuilds savedMs from the raw read events: 0 mismatches, every table cell identical; the stopped run moves no verdict.
+Claim stays inside its fixtures (one container, userspace relay with tail drop only, random-byte frames, one ask at a time, derived counterfactual).
+Minor: m1 the cut trigger counts late warm-frame reads (5 tries, cut earlier than seeded; savedMs unaffected); m2 savedMs quantised by loss-recovery bursts, so the two arms at 100.5-106 ms could fall either side; m3 the row's Result says 6 whole-before-cut voids, the rows say 7; m4 local gate needs wasm-pack.
+CI gate on df3eadc59 green; local gate stops at the WASM prerequisite. Findings: docs/queue/FILL-CUT-COST-REVIEW/findings.md.
+In plain words: the measurement was registered before it ran, its numbers recompute from its raw rows, and its verdict (resuming a cut frame by offset saves over 100 ms on 262 kB-1 MB frames on slow or far links, so it goes to Open for a design) holds within its fixtures.
+Owner: merge PR 612 into claude/release-v0, and decide whether to design resume-by-offset.
