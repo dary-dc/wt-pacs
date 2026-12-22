@@ -108,3 +108,15 @@ fixed (`neighbours()` in the driver); the rounds run after a second intervention
 **Seen beside the predictions.** D1's old connection is closed from the new socket (the client rebinds before it
 closes), so the server logs a migration for the dying connection: harmless, but D1 is not make-before-break, which
 *NM* §4's "mobile to Wi-Fi" row assumes for it.
+
+### The interventions, second run (2026-12-22, runner; the one the rounds follow)
+
+**Measured**, as the first run with every link's neighbour fixed and the capture at 400 bytes for the single runs, at
+`fc68c784d`, rows in [`runner-interventions-2/`](../../../lab/switch-client/rows/2026-12-22-emulated/runner-interventions-2/);
+the same runner type, no core above 19 % busy in any second. Every verdict of the first run holds, 3 of 3 or 6 of 6:
+I1 `cwnd=240000 rtt_us=333000` at C0's next ask after its migration to `[::ffff:10.2.0.2]`; I2 the reset on a new IP on
+both binds, on a port-only change the reset on the dual-stack bind (`[::ffff:10.1.0.2]:new`, `cwnd=240000`) and the
+window kept on the IPv4 bind (`cwnd≈933,650`); I3 `0rtt_unavailable` and, now read on the runner, a ServerHello with
+`pre_shared_key` on the reconnect only; I4 `ENETUNREACH` at the next ask, nothing from quinn before it. With the
+neighbours fixed the first datagram from the new address reaches the router 43 ms after the move (E-os, D1: the 40 ms
+one-way delay), and C0's first frame after the switch takes 189–191 ms from its ask where it took 269–271 ms.
