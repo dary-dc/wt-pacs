@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:13 UTC
-heartbeat: 2026-12-22 03:13 UTC
+heartbeat: 2026-12-22 03:19 UTC
 by: rAZSFkB8
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Blind review of DEFECT-HUNT (by RN7hRQ3d; this session wrote none of it), §Revi
 
 ## Resume
 
+2026-12-22 03:19 UTC: 2026-12-22 03:19 UTC: scope test-only confirmed; all 11 tests fail at 928f7183e with the page's messages; all 11 fixes redone and pass with suites green (server 170, receiver 55, sender, client). Finding: S3's stated fix (ignore wait's error) unsafe on the ring path; C3's fix needs the failed-check mark too. Next: findings.md, fix rows, done
 2026-12-22 03:13 UTC: claimed. Next: the brief.
 
 ## Result
