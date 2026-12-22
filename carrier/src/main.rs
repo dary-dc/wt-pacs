@@ -62,8 +62,17 @@ mod tests {
     #[test]
     fn the_pem_flags_are_the_server_s_names() {
         let base = ["carrier", "--root", "r", "--allow", "a"];
-        let config = Config::try_parse_from([&base[..], &["--cert-pem", "c.pem", "--key-pem", "k.pem"]].concat()).expect("parses");
-        assert_eq!((config.cert_pem.to_str(), config.key_pem.to_str()), (Some("c.pem"), Some("k.pem")));
-        assert!(Config::try_parse_from([&base[..], &["--cert", "c.pem", "--key", "k.pem"]].concat()).is_err());
+        let config = Config::try_parse_from(
+            [&base[..], &["--cert-pem", "c.pem", "--key-pem", "k.pem"]].concat(),
+        )
+        .expect("parses");
+        assert_eq!(
+            (config.cert_pem.to_str(), config.key_pem.to_str()),
+            (Some("c.pem"), Some("k.pem"))
+        );
+        assert!(Config::try_parse_from(
+            [&base[..], &["--cert", "c.pem", "--key", "k.pem"]].concat()
+        )
+        .is_err());
     }
 }
