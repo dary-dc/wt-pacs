@@ -291,6 +291,10 @@ Closes 2026-12-29 23:59 UTC.
 | LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 17:35 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | WINDOW-HELD-CAUSE-FIX (appended by WINDOW-HELD-CAUSE-REVIEW, 12-22 18:38: B1, B2) | 12-22 18:38 | — | `claude/window-held-cause`, PR 655 updated; no new run | 12-27 12:00 |
 | WINDOW-HELD-CAUSE-FIX-REVIEW | 12-22 18:38 | WINDOW-HELD-CAUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| STALL-FROM-OLDEST-ASK-FIX (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:40: B1, m1) | 12-22 21:40 | — | `claude/stall-from-oldest-ask`, PR 668 updated; no new run | 12-27 12:00 |
+| STALL-FROM-OLDEST-ASK-FIX-REVIEW | 12-22 21:40 | STALL-FROM-OLDEST-ASK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| START-UNDER-BLACKOUT (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:40) | 12-22 21:40 | — | `claude/start-under-blackout` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
+| START-UNDER-BLACKOUT-REVIEW | 12-22 21:40 | START-UNDER-BLACKOUT done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -2014,3 +2018,39 @@ Result; `cargo test -p series-server` green; `comment_budget.sh` ok.
 ### SENT-BYTES-FIX-TEST-REVIEW
 
 Blind, §Reviews: B1 and m1, m3–m5 closed, the mutants redone, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
+
+
+### STALL-FROM-OLDEST-ASK-FIX
+
+Appended by STALL-FROM-OLDEST-ASK-REVIEW (`docs/queue/STALL-FROM-OLDEST-ASK-REVIEW/findings.md`). *Plan.* Decided: the code
+stays; one test and two wordings change on `claude/stall-from-oldest-ask` (PR 668). **B1:** `docs/transport/evidence/stall-at-a-reading-pace.md`'s
+owner paragraph and the verdict's `dark` line stop giving the release arm's start failures as the release's: both runs
+together, `release` hung silently at the start in 5 of 11 starts and `built` in 0 of 11 (with 1 of 11 failing outright,
+"Opening handshake failed."), cause not found, the `release` arm's hand-made `worker.js` uncommitted; the 66 s against
+155–198 s stays, scoped to completed fills; corrected in place, not dropped. **m1:** the findings' probe clause
+`aPauseWithNothingOwedIsNotSilence` added to `client/contract/dispatch-rig.ts`, shown failing with `owedSince` never cleared
+and passing on the branch. Nothing else. Checked by: the dispatch rig green on the TS client (and the WASM one where built);
+the mutant named in the Result; `comment_budget.sh` ok.
+
+### STALL-FROM-OLDEST-ASK-FIX-REVIEW
+
+Blind, §Reviews: B1's wording against the rows of `dark-first.txt` and `dark.txt`, m1's clause and its mutant redone, nothing
+else changed; ends "ready to merge: branch, commit" or fix rows.
+
+### START-UNDER-BLACKOUT
+
+Appended by STALL-FROM-OLDEST-ASK-REVIEW (findings, *A problem found*). *Plan.* Decided: why a viewer opened while its path
+is dark either never loads and reports nothing (`release` arm, 5 of 11 starts in `lab/session-survival` `dark`, 600 s with
+0 frames, 0 resumes, no error: `lab/session-survival/rows/stall-pace-2026-12-22/dark*.txt` on `claude/stall-from-oldest-ask`)
+or fails at once without a retry (`built` arm, 1 of 11, "the downloader failed to start: Opening handshake failed."), and its
+fix. Simplest first: (1) reproduce on the branch's tip and on `524e57ed0` with a blackout placed over the first dial (a
+`--blink-at` at 0 rather than a free-running cycle), the arms' `worker.js` written by a script, not by hand; (2) trace from
+the downloader's `start`/`openSession`/`resume` which wait never ends or which failure is not retried; (3) the smallest change
+behind a rig clause that fails first (mutated). Ruled out: a cause in the rig (then the rig is fixed and the Result says the
+product is not at fault, with the rows). Checked by: the reproduction's rows, interleaved, before and after; fixtures named
+(loopback, the userspace relay, headless Chromium; behaviour and order only, no reader's time).
+
+### START-UNDER-BLACKOUT-REVIEW
+
+Blind, §Reviews: the reproduction rerun, the clause and its mutant redone, nothing outside the start path changed; ends
+"ready to merge: branch, commit" or fix rows.
