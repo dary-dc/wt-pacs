@@ -727,6 +727,7 @@ function again(index, rec, reason) {
 
 /** The new decoder holds none of the group: its frames before `index` that no record holds are decoded again, and the page given them twice. */
 function fromKeyframe(index, reason) {
+  if (isKey(index)) return;
   const key = index - (index % groupLength());
   regrouped.add(key);
   for (let j = key; j < index; j++) {

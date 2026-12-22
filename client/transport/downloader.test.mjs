@@ -531,6 +531,30 @@ async function aGroupBrokenMidwayIsDecodedAgainOnce() {
 }
 await aGroupBrokenMidwayIsDecodedAgainOnce();
 
+/** A decoder lost holding only its group's keyframe re-asks nothing before it, so a later mid-group failure there is still decoded again from the keyframe. */
+async function aLostKeyframeSpendsNoReask() {
+  const { fed, made, failed } = await lossWorld("group-key-lost", false, inGroups);
+  fed.fill(frame(0));
+  await settle();
+  made[0].crash();
+  await settle();
+  fed.asks.get(0)?.(frame(0));
+  for (const i of [1, 2, 3]) fed.fill(frame(i));
+  await settle();
+  for (const i of [0, 1]) {
+    made[1].finish();
+    await onmessage({ data: { kind: "ack", index: i } });
+    await settle();
+  }
+  fed.asks.clear();
+  made[1].fail();
+  await settle();
+  check(made.length === 3, `the decoder whose group broke is replaced (${made.length} made)`);
+  check([0, 1, 2].every((i) => fed.asks.has(i)), `the group is asked again from its keyframe (${[...fed.asks.keys()]})`);
+  check(failed().length === 0, `frame 2 is not failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+await aLostKeyframeSpendsNoReask();
+
 /**
  * A frame the page has is never failed: handed to the page, its decoder lost before the page's ack is back and the
  * next decoder lost too, it reaches `onFrame` alone, and the frame those decoders were lost on fails by name.
