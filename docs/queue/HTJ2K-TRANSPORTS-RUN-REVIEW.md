@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 06:14 UTC
-heartbeat: 2026-12-22 06:20 UTC
+heartbeat: 2026-12-22 06:21 UTC
 by: Aip9xR5F
-outputs: (none yet)
+outputs: claude/work-ledger 3d182ea5c: docs/queue/HTJ2K-TRANSPORTS-RUN-REVIEW/findings.md; PR 603 not merged
 
 ## Plan
 
@@ -21,3 +21,14 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file. Fi
 2026-12-22 06:14 UTC: claimed. Next: the brief.
 
 ## Result
+
+1. **Reviewed, one blocker, not merged**: `claude/htj2k-transports` `1c5d953ea` (PR 603), `exact-frames-under-loss.md` §11; findings `docs/queue/HTJ2K-TRANSPORTS-RUN-REVIEW/findings.md`.
+2. Holds: page `97962bda9` and its amendment `19613eb90` pushed before the one counted run (50978390648 at `c05f6be2d`, created 05:09:46); no counted run discarded; 2 000 rows, each cell 10 rounds, Williams-balanced, distinct seeds, every frame exact.
+3. Recomputed with the reviewer's own code (`recompute.py` there): every stored metric, every §11 median and every verdict letter match exactly; check 2, cores, guard and failed visits too. Outcome C on every lossy form stands.
+4. Mutants: the runner's logs show checks 1, 2, 4 firing; three more mutants of `checks.mjs` redone here, each fails a test.
+5. **B1 (measured, from the rows)**: at 150 ms the QUIC arms (WT, WT′, H3, quinn `bbr`) have the relay's 100 ms queue drop about half the packets they offer (median 0.48-0.52, every visit, clean forms too); the TCP arms 0.02-0.03; at 40 ms the QUIC arms in 15-60 % of visits. §11 and `design.md` say nothing of it while attributing F, G and part of J to the transports under "one controller family".
+6. Minor m1-m7: a few §11 ranges off (WS J to ×0.98, JF to ×0.94, H2 G misses 15 of 20), the jump's cause stated as fact (theory), a stale head and §10, a row name in the line doc, "WT fills fastest" (ties H3), the amendment's extra readings (change no verdict), forms run at once.
+7. Gate: `check_links.py`'s 3 failures are the release's own; the rest of the gate not rerun here.
+8. HTJ2K-TRANSPORTS-RUN-FIX (docs only, no rerun) and its review appended to the queue file.
+
+**For the owner, in plain words:** the run's numbers are right and its verdict (no winner, nothing changes) stands. But the rows show something the write-up missed: on the long round trip, our server's sender pushes about twice what the link can carry, so the link's queue throws away about half of its packets, while the ordinary web servers lose about 3 %. So "every contender on the same kind of congestion control" did not hold in practice, and part of the gaps the page credits to the protocols may come from the two senders instead. The fix row adds this to the page. Whether our server's sender or the test link causes it is still open.
