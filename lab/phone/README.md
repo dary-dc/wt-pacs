@@ -65,3 +65,79 @@ with one exact series' server stopped the run must stop at its first load, say w
 README §The viewer on an Android phone, step 8: on the laptop, each `srv-*` container's read path and its sessions'
 rings, from its own log, and SELinux's mode; exit 1 when the servers disagree. `read-path_test.sh` runs it against a
 stub `podman`. Not run against a real container under SELinux: that is the phone session's, on the laptop.
+
+## The viewer's cells, `viewer_cells.py`
+
+Cells T, D and J of `docs/phone-rows/round-3-mobile.md` (on `claude/phone-host-cells`, `5c98c4978`) on the
+**deployed** viewer, each host's page on its own origin, so no host lists another page's origin (`docs/WIRE.md` §Which
+pages may dial) and nothing on a host changes. Two hosts are interleaved inside every pair, so they share one phone,
+carrier and hour. The arms use only the product's own parameters: T `client=ws` against the transport file's, D
+`delivery=view|exact|level`, J Lossless on frame 0 after the fill or while it runs. Each pair is one open of every arm
+on every origin, the arms in turn: each block of as many pairs as the cell has arms puts every arm first once, in an
+order `--seed` shuffles a block, and the origins take turns leading each arm's opens (the round's *Order*, so no arm
+always follows another); a cell's pairs are best a whole number of blocks. Two warm-ups an origin (`ts` and `ws`, a
+jump to 20) lead.
+
+```bash
+adb devices                                     # the phone on USB, Chrome open once, Wi-Fi off
+python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --origin second=https://$SECOND_HOST \
+  --out rows.jsonl --cells T,D,J --pairs 6 [--series ID] [--most-mb 2000] [--wifi]
+python3 lab/phone/viewer_cells.py --read rows.jsonl
+```
+
+Rerun on the same `--out`, it opens only what has no passing row. A row names each host by its `--origin` name, never
+its address. The cells are cellular: the start is refused while the phone's Wi-Fi is on, unless `--wifi`. `--series`
+is needed on a host of several series, whose `/` without it is their list: the first open there fails naming the page
+that loaded, and the run stops, refused. It stops too after 4 failed opens in a row, and starts no open once the
+opens' bytes pass `--most-mb`. An open:
+
+1. a **tab of its own**: `am start` of `/viewer-cells-<nonce>` on the origin (the web image answers 404), found as a
+   DevTools target that was not listed before and carries the nonce, never by URL alone; its first evaluate retried
+   while Chrome answers "Cannot find default execution context";
+2. on that page, the origin's local storage, cache storage and origin-private files removed (none left, or the open
+   fails) and the telemetry choice set to *keep*: **no report is sent** (no `?telemetry=1`, the box never ticked);
+   the tab's HTTP cache off, so every open loads the page as a first visit;
+3. the viewer opened in the tab, a watcher installed before its scripts; the page's report read through its
+   **report** button the moment the fill shows, the file kept instead of saved; the cell's steps driven through the
+   page's own controls (the slice slider, the Lossless button); then the report read again.
+
+What each row holds, and where it comes from:
+
+* `firstPictureMs`, `fillMs` — *measured* from the navigation, on the page's main thread: the slice number losing its
+  `· …`, and `fill N ms` on the status line. The 2026-12-10 rows' fields of the same names, which a lab hook timed
+  from the navigation too.
+* `fillView` — the report's `view.bytes` and `view.at` when the fill showed: the view session's bytes on the wire
+  then, and when the page read them, in milliseconds from the page's start. An open's **goodput** (the 2026-12-10
+  `goodputMbps`, its own bytes over its own session until its fill) is *derived* as `fillView.bytes` × 8 ÷
+  `report.fillMs`, the fill's time from the session's start; `--read` gives it. The end's `report.view.bytes`
+  is no substitute: D's and T's pass fetch past the window. A press during the fill (J's *filling*) can take the
+  report the fill asked, so its `fillView` may be read a moment before the fill; `fillView.at` says when.
+* `report` — the viewer's own telemetry report at the end of the open (`docs/adr/telemetry-in-production.md` §8):
+  its times from the session's start (the 2026-12-10 `connectAtMs` is their difference from the two above,
+  *derived*), bytes on the wire, frames by route and from the cache, decode, and every step with its wait to paint.
+* `phases` — each step's slice of the report's steps (`f106`: every slice to the last, one every 106 ms; `j20`;
+  `p0`), and each press's milliseconds to the *Lossless* label with whether the fill had ended.
+* `pageBytes` — the page's own transfer, navigation and resources; `device`, `deviceAfter` — battery, thermal
+  status, available memory, Wi-Fi on or off, the data SIM's technology and signal (no operator, cell or place).
+
+Not exposed by the product, so not in the rows: where a pressed exact frame or a painted step came from (wire or
+cache), which the 2026-12-10 kit's `source` and `paints` read. No cell's read-out needs them.
+
+**The data budget undercounts.** `--most-mb` sums each passed open's `report.view.bytes`, the view session's
+arrivals only: a Lossless press's exact frame (the exact client's), a failed open's bytes (it has no report), an
+open whose view session had closed (`bytes` null) and the page's own load (`pageBytes`, in the row) count nothing.
+Leave a margin under the SIM's allowance.
+
+**`--read` is a first look, not the round's read.** It gives each cell, arm and origin's median and range; not the
+round's paired differences with their interval and the size from which a difference matters, nor host against host
+pair by pair. Those are read from the rows.
+
+**Checked**: `viewer_cells_test.py`, each test broken on purpose once. `viewer_cells_dry.sh` runs the driver against
+`server/dev-server.py`, the web image's static shape, on desktop Chromium: a 20-frame 90×70 pair (a monochrome AV1
+view from ffmpeg's libaom, its exact series from OpenJPH's `ojph_compress`, `OJPH_COMPRESS=`, and its level series),
+every server on loopback with a WebSocket, as one series and again as a host of several (`dev-server.py
+--series-dir`, the shape `deploy` takes with `EVERY_SERIES`), where it checks that the start without `--series` is
+refused. Both hosts offer visit reports (`--visit-reports`), and the run fails if any arrives. It checks the driver
+and its rows and times nothing: on so small a frame `delivery=level` falls back to the exact series, which the row's
+`report.series.delivery` says, and on loopback the fill ends before J's *filling* press lands, so that arm is not
+exercised as itself (its `presses[].filled` says so); no phone, `am start`, radio or deploy image was run.

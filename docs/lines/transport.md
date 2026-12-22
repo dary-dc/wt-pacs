@@ -113,6 +113,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * A network change split on a phone (`claude/network-change-theory:docs/transport/evidence/network-change.md` §6,
   measurements 1–3), with PR 583's tools: the worker's rows beside `phone_net.py`'s log, then `follow=` and
   `change=recycle`, driven by PR 590's `switches.py`. Not yet run: the logcat line and `ip monitor` are unseen on a phone.
+* T6's cell T, with cells D and J, on the deployed viewer of two hosts on one phone, carrier and hour (2026-12-21):
+  `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR 591 into
+  `claude/release-v0`, not merged. Its review's blocker and findings closed 2026-12-21 (each open's view bytes at the
+  fill, for its goodput); the fix's review is owed before the phone runs it.
 
 ## Waits for the owner
 
