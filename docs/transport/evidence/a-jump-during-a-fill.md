@@ -117,6 +117,25 @@ fresh relay, server and browser a visit, visit timeouts from the pilot (3× the 
 The informing kind `jump` (§11's ask, the want unchanged) is not run: the stop is not on that path, and the pilot's
 stop of frames in flight reads 1.88 and 2.68 s there against 1.81 and 1.78 for `WT0` at `c40` (two visits, no claim).
 
+### The scroll, decided: a rerun (amended 2026-12-22, before its rows)
+
+§6's first run left S `not conclusive` for both candidates (n = 10: `aa_rule.py`'s smallest decidable difference 6.55 %
+at the A/A's sd 0.035, above the 5 % bar), so it did not decide §1's "S not worse beyond the noise". This rerun decides it,
+nothing else.
+
+* **Kind** `scroll` only; **arms** `WT0`, `WT0'`, `WT1`, `WT` (H2 and H3 are not in the rule); `WT` is `d6959ad1c`'s
+  client, unpacked over `client/` by the workflow since the branch's tip reverted it (the server is the tip's, unchanged).
+* **Forms** `c40` and `c150`, two runs each, **20 rounds a run** (`mdl` 4.4 % at sd 0.035, derived), arms in a Williams
+  order (period 4: five squares a run); the rig, the 10 s idle and the visit timeouts of §3 unchanged.
+* **Verdict** per form and arm: `aa_rule.py --confirm --bar 0.05` against `WT0`, `WT0'` the A/A, run 2 confirming run 1.
+  `tie` or `better` on both forms: P stands for that arm. `worse` on a form: outcome W for that arm, its cost named and
+  the stop narrowed, nothing proposed as is. `not conclusive`: P stays provisional on S, said so wherever it is claimed.
+* **Prediction (theory)**: a tie, ×0.97–1.03, both arms, both forms. The want moves one frame a second, the fill lands one
+  every ~0.9 s, so the frame a move drops has nearly always landed and the stop seldom fires. Refuted by a median ratio
+  outside ×0.97–1.03 in either run, or by any `worse`. §6's first run already sits at its edge (`WT1` ×1.02 at `c40`, ×1.038
+  at `c150` run 2).
+* Rows: `lab/htj2k-transports/rows/jump-wait/scroll/`; `summary.md` and `aa/` from `jump_wait_summary.py` as in §6.
+
 ## 5 · Fixtures and limits
 
 `dbts_b1`, one series of one dataset, HTJ2K lossless, frames of ~2.1 MB; GitHub's `ubuntu-24.04` runners (4 vCPU),

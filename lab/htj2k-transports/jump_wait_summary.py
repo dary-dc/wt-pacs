@@ -43,21 +43,24 @@ def main(out_dir, files):
         runs = sorted(dict.fromkeys(r["run"] for r in fr))
         print(f"### {form} · runs {', '.join(runs)} · {len(fr)} visits, {sum(1 for r in fr if r.get('void') or r.get('crash'))} VOID, "
               f"{sum(1 for r in fr if r.get('timedOut'))} TIMEOUT\n")
+        arms = [a for a in ARMS if any(r["arm"] == a for r in fr)]
         print("| metric | arm | median ms (packets), by run | ratio to WT0, by run | WT0 − arm, by run | aa_rule |\n| --- | --- | --- | --- | --- | --- |")
         for metric, (kind, field) in METRICS.items():
+            if not any(r["kind"] == kind for r in fr):
+                continue
             paths = []
             for run in runs:
                 kr = [r for r in fr if r["run"] == run and r["kind"] == kind]
                 rounds = max((r["round"] for r in kr), default=-1) + 1
                 cells = {f"{form}/{metric}/{a}": {"ref": by_round(kr, REF, field, rounds), "aa": by_round(kr, AA, field, rounds),
-                                                  "arm": by_round(kr, a, field, rounds)} for a in ARMS}
+                                                  "arm": by_round(kr, a, field, rounds)} for a in arms}
                 path = out_dir / f"{form}.{metric}.run{run}.aa.json"
                 path.write_text(json.dumps(cells) + "\n")
                 paths.append(path)
             args = [sys.executable, str(AA_RULE), str(paths[0]), "--bar", "0.05"] + (["--confirm", str(paths[1])] if len(paths) > 1 else [])
             out = subprocess.run(args, capture_output=True, text=True, check=True).stdout
             said = {l.split(" ", 1)[0].rsplit("/", 1)[1]: json.loads(l.split(" ", 1)[1])["verdict"] for l in out.splitlines()}
-            for arm in [REF, AA, *ARMS]:
+            for arm in [REF, AA, *arms]:
                 meds, ratios, diffs = [], [], []
                 for run in runs:
                     kr = [r for r in fr if r["run"] == run and r["kind"] == kind]

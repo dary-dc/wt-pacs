@@ -125,6 +125,10 @@ jobs:
             mkdir -p "lab/htj2k-transports/${pair%%:*}"
             git archive FETCH_HEAD client | tar -x -C "lab/htj2k-transports/${pair%%:*}"
           done
+      - name: Arm WT's client, the stop of late arrivals at their head too, which the branch's tip reverted
+        run: |
+          git fetch -q --no-tags --depth=1 origin d6959ad1c3ea0e17cc8cc8b20f886aba8464e464
+          git archive FETCH_HEAD client | tar -x
       - name: The server with the GET path, the clients' bundles
         run: |
           cargo build -q --release -p series-server --features lab-get
