@@ -83,8 +83,9 @@ load. *Never run*: Firefox, WebKit.
 ## In flight
 
 * **Where the product keeps more than one path** (2026-12-21): `docs/paths-inventory.md` at `aa8e4958e`, draft PR #595;
-  its §Product and lab (the crossings, one proposal each) on `claude/product-lab-boundary`, draft PR #598.
-  Each waits for its blind review, then the owner.
+  its §Product and lab (the crossings, one proposal each) on `claude/product-lab-boundary`, draft PR #598, reviewed
+  blind 12-21 and corrected 12-22 (B1's commit, the gate's third search, counts, quotes; B1 decided by the owner).
+  #595 waits for its blind review, #598 for the review of its corrections; then the owner.
 
 * **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
   `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
