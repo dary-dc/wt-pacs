@@ -51,10 +51,17 @@ adb shell dumpsys package "$BROWSER" | grep -E 'versionName|versionCode' | sort 
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
 adb shell am force-stop com.android.chrome
 adb shell am set-debug-app --persistent "$BROWSER"
-adb shell am start -W -n "$BROWSER/com.google.android.apps.chrome.Main" -d about:blank > /dev/null
+adb shell am start -W -n "$BROWSER/com.google.android.apps.chrome.Main" -d about:blank | tee -a "$OUT/browser.txt"
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version > "$OUT/devtools-version.json" && break; sleep 1; done
 cat "$OUT/devtools-version.json"
+if ! curl -sf -X PUT "http://127.0.0.1:9222/json/new?about:blank" > /dev/null; then
+  log "DevTools cannot open a tab: $(curl -s -X PUT 'http://127.0.0.1:9222/json/new?about:blank')"
+  curl -s http://127.0.0.1:9222/json/list | tee -a "$OUT/driver.log"
+  adb shell dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | tee -a "$OUT/driver.log"
+  adb exec-out screencap -p > "$OUT/screen.png"
+  exit 1
+fi
 echo "flags: $(adb shell cat /data/local/tmp/chrome-command-line)" | tee -a "$OUT/browser.txt"
 
 log "diagnosis load, not counted: the page's console for 20 s"
