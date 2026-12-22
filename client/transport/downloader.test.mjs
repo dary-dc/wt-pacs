@@ -1747,5 +1747,44 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
+/**
+ * A frame asked of the wire again after its decoder was lost, the session having closed while idle and its re-dial
+ * failing, is a lost ask: failed as `lost`, so the view wants it again, as every other frame whose dial failed
+ * (docs/client/design.md §Decided), not withheld for the session.
+ */
+async function aLostDecodeWhoseRedialFailsIsLost() {
+  let closed = null;
+  let dials = 0;
+  const fed = { fill: null };
+  globalThis.fakeTransport = {
+    connect: async () => {
+      if (++dials > 1) throw new Error("the network is gone");
+      return {
+        requestFrame: () => new Promise(() => {}),
+        stats: () => ({ closed, lastByteAt: performance.now() }),
+        fillFrames: (from, to, onFrame) => (fed.fill = onFrame),
+        endStream: async () => {},
+        releaseWireBuffer() {},
+        close() {},
+      };
+    },
+  };
+  const made = handDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // lost-decode-redial-fails`;
+  await import("./downloader.js?lost-decode-redial-fails");
+  await onmessage({ data: { kind: "start", config: { decoders: 1, perDecoder: 2, transport, decoderWorker: "x" } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+  fed.fill(frame(0));
+  await settle();
+  closed = "session closed (code 0)";
+  posted.length = 0;
+  made[0].crash();
+  for (let k = 0; k < 5; k++) await settle();
+  const zero = posted.find((m) => m.kind === "failed" && m.index === 0);
+  check(zero?.lost === true, `frame 0, its re-dial failed, is failed as lost (${JSON.stringify(zero)})`);
+}
+await aLostDecodeWhoseRedialFailsIsLost();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a lost decode whose re-dial fails: ok");
 process.exit(failed ? 1 : 0);

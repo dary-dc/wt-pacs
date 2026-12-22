@@ -170,6 +170,7 @@ export class Controller {
     }
     const k = f.frameIndex;
     const i = k % this.#n;
+    if (this.#failedChecks.has(k)) return void (this.#count(f.info), f.ack?.());
     if (this.store.exactSlices.has(k)) return void (this.#count(f.info), f.ack?.());
     if (f.info.exact === false) return this.#failedCheck(k, f);
     const whole = this.#whole(i);
@@ -469,14 +470,18 @@ export class Controller {
     if (i % this.#n === this.current) this.repaint();
   }
 
-  /** A frame whose check read false: counted, withheld for the session, never painted nor asked again. */
+  /** A frame whose check read false: counted, withheld for the session with its slice's level picture, never painted nor asked again. */
   #failedCheck(k, f) {
     this.#count(f.info);
     f.ack?.();
-    this.#failedChecks.add(k);
-    this.store.withhold(k, f.info.reason);
-    this.#emit("failed", { scope: "frame", i: k % this.#n, reason: `not exact: ${f.info.reason}, not shown` });
-    if (k % this.#n === this.current) this.repaint();
+    const i = k % this.#n;
+    if (k !== i) this.store.drop(i);
+    for (const j of new Set([k, i])) {
+      this.#failedChecks.add(j);
+      this.store.withhold(j, f.info.reason);
+    }
+    this.#emit("failed", { scope: "frame", i, reason: `not exact: ${f.info.reason}, not shown` });
+    if (i === this.current) this.repaint();
   }
 
   /** Any of `window` (null: the metadata's), `invert`, `pose`; the current frame painted again. */
