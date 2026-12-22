@@ -52,7 +52,7 @@
   if (globalThis.DedicatedWorkerGlobalScope) {
     addEventListener("message", (e) => {
       add(W.got, String(e.data?.kind ?? typeof e.data));
-      if (e.data?.kind === "decode") (W.decodes ??= []).push(Math.round(performance.timeOrigin + performance.now()));
+      if (e.data?.kind === "decode") (W.decodes ??= []).push([e.data.index, Math.round(performance.timeOrigin + performance.now())]);
     });
   }
 
