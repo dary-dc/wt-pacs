@@ -1,6 +1,6 @@
 # KEEP-SET-BESIDE-ORDER-REVIEW: findings
 
-Blind review, 2026-12-22 20:53–21:30 UTC, session 786Aun1T (the row was written by Nwp6szpN). PR 666, `claude/keep-set-beside-order`
+Blind review, 2026-12-22 20:53–21:07 UTC, session 786Aun1T (the row was written by Nwp6szpN). PR 666, `claude/keep-set-beside-order`
 at `d7fcae08b` (parent `claude/kept-pass-on-need` `170fe89bb`, PR 642, itself not yet in `claude/release-v0`; the branch merges into
 `claude/release-v0` `524e57ed0` without conflict, `git merge-tree`). Read against the brief's option (a), the row's protocol and §Reviews.
 
