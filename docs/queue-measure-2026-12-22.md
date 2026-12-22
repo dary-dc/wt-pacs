@@ -32,6 +32,8 @@ Closes 2026-12-29 23:59 UTC.
 | SWITCH-ARMS-FIXES-REVIEW | 12-22 00:15 | SWITCH-ARMS-ADVOCATES done | blind, §Reviews; ready to merge into `claude/lab-tools` or its fix rows | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/native-switch-harness`; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW | 12-22 00:00 | NATIVE-SWITCH-PHONE-HARNESS done | blind, §Reviews; not merged | 12-26 12:00 |
+| NATIVE-SWITCH-PHONE-HARNESS-FIX | 12-22 02:00 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW done | `claude/native-switch-harness`; PR 615 updated | 12-25 12:00 |
+| NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW | 12-22 02:00 | NATIVE-SWITCH-PHONE-HARNESS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | EMULATOR-PILOT | 12-22 00:00 | — | `claude/emulator-pilot`; page, workflow, rows; draft PR | 12-24 12:00 |
 | EMULATOR-PILOT-REVIEW | 12-22 00:00 | EMULATOR-PILOT done | blind, §Reviews; not merged | 12-25 12:00 |
 | EMULATOR-SWITCH-ORDER | 12-22 00:00 | EMULATOR-PILOT-REVIEW done | `claude/emulator-switch-order`; page, rows; draft PR | 12-26 12:00 |
@@ -62,7 +64,7 @@ Closes 2026-12-29 23:59 UTC.
 | ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL | 12-22 00:00 | — | `claude/phone-decode-memory`: the page, and its driver if none exists; draft PR | 12-25 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL-REVIEW | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL done | blind, §Reviews; not merged | 12-26 12:00 |
-| PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
+| PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
 | PHONE-SITTING-PLAN-REVIEW | 12-22 00:00 | PHONE-SITTING-PLAN done | blind, §Reviews | 12-29 12:00 |
 | TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
 | TELEMETRY-INTO-PRODUCT-REVIEW | 12-22 00:00 | TELEMETRY-INTO-PRODUCT done | blind, §Reviews; not merged | 12-25 12:00 |
@@ -87,7 +89,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | cell | ready when |
 | --- | --- |
 | the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-REVIEW, SWITCH-ARMS-ADVOCATES and SWITCH-ARMS-FIXES-REVIEW done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's and PR 602's |
-| native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW done |
+| native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done |
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
@@ -144,6 +146,24 @@ conditions in seeded blocks, or times the fill's switch at the middle frame's fi
 reusing `lab/devices/phone_net.py`; the phone's settings are restored on every exit. If a command-line program under `adb shell`
 cannot do one of them, say so with the source and what the protocol loses; do not replace it silently. *Checked by:* a fake adb; the
 binary cross-compiled for `aarch64-linux-android`; in an emulator if EMULATOR-PILOT has passed.
+
+### NATIVE-SWITCH-PHONE-HARNESS-FIX
+
+*Plan.* Appended by NATIVE-SWITCH-PHONE-HARNESS-REVIEW (2026-12-22): on `claude/native-switch-harness`, PR 615, from
+`docs/queue/NATIVE-SWITCH-PHONE-HARNESS-REVIEW/findings.md`:
+* **B1**, simplest first: the client writes a `cpu` row each second, its own user+system time since the last row
+  (`getrusage(RUSAGE_SELF)`), on the rows' clock, so §5.3's "claims nothing from a second above 50 % of one core" can be
+  applied; a host test holds the rows. Polling `/proc/<pid>/stat` over adb only if the client cannot.
+* **m1** `svc wifi enable` after every cycle; **m2** a cycle whose Wi-Fi did not come back is skipped with a row, not run;
+  **m3** a fake adb whose cellular lags the setting, and all three bound arms' flags asserted; **m5** `next()`'s choice and
+  the mark's mask as pure functions with a host test. m4 is PHONE-SITTING-PLAN's to state; nothing else.
+Checked by: each new test fails on `cf055bf29` and on a named mutant; `cargo test -p switch-client` and `phone_test.py`;
+the diff touches only those lines, the README and the line doc.
+
+### NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW
+
+Blind, §Reviews: B1, m1 to m3 and m5 closed, the mutants redone, nothing else changed; ends "ready to merge: branch,
+commit" or fix rows.
 
 ### EMULATOR-PILOT
 
