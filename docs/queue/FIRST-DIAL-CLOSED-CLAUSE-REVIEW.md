@@ -4,6 +4,16 @@ heartbeat: 2026-12-22 23:46 UTC
 by: vg2d77HT
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of `claude/first-dial-closed-clause` 2078a05de (PR 686) against FIRST-DIAL-CLOSED-CLAUSE's brief,
+its plan and §Reviews; nothing merged (§Merges). Steps, simplest first: (1) the diff over b8436ca0f: only the dispatch
+rig and the line doc change, no product file; (2) the clause rerun on the tip over TS (dispatch rig whole); (3) the mutant
+redone: `closed ||` dropped in `firstDial`, the clause must fail and nothing else; (4) two more mutants the clause should
+kill or say why not (the `close` sent but ignored by the downloader; the linked-port flag ignored); (5) the departure
+(hung dial, linked port) checked against the rig's code; (6) the simpler form looked for. Blockers append a fix row and
+its review; else "ready to merge: branch, commit". Gate where the container runs it, else named.
+
 ## Resume
 
 2026-12-22 23:46 UTC: claimed. Next: the brief.
