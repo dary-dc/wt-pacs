@@ -362,6 +362,75 @@ async function idleDecodersEndAndStartAgain() {
 }
 await idleDecodersEndAndStartAgain();
 
+/** Under `idleDecoderMs` and `startOnNeed` the next frame after the pool ended starts one decoder, not `decoders`. */
+async function idleDecodersStartAgainOnNeed() {
+  const fed = handFed();
+  const made = handDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // idle-need`;
+  await import("./downloader.js?idle-need");
+  await onmessage({ data: { kind: "start", config: { idleDecoderMs: 20, startOnNeed: true, decoders: 2, transport, decoderWorker: "x", survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  fed.fill(frame(0));
+  await settle();
+  made[0].finish();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  await new Promise((r) => setTimeout(r, 60));
+  check(made.length === 1 && made[0].terminated, `idle past idleDecoderMs, the one decoder ended (${made.length}, ${made[0].terminated})`);
+  const ask = onmessage({ data: { kind: "ask", index: 5 } });
+  await settle();
+  fed.asks.get(5)(frame(5));
+  await ask;
+  await settle();
+  check(made.length === 2 && made[1].decoding[0]?.index === 5, `the next frame starts 1 new decoder and is decoded (${made.length - 1} new)`);
+}
+await idleDecodersStartAgainOnNeed();
+
+/** Under `idleDecoderMs` a frame queued while the countdown runs keeps the pool past it, and is decoded. */
+async function aFrameQueuedDuringTheCountdownKeepsThePool() {
+  const fed = handFed();
+  const made = handDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // countdown`;
+  await import("./downloader.js?countdown");
+  await onmessage({ data: { kind: "start", config: { idleDecoderMs: 40, decoders: 1, transport, decoderWorker: "x", survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  fed.fill(frame(0));
+  await settle();
+  made[0].finish();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  await new Promise((r) => setTimeout(r, 10));
+  fed.fill(frame(1));
+  await settle();
+  await new Promise((r) => setTimeout(r, 80));
+  check(made.length === 1 && !made[0].terminated && made[0].decoding[0]?.index === 1, `a frame queued inside idleDecoderMs is decoding past it (${made[0].terminated ? "ended" : made[0].decoding.map((m) => m.index)})`);
+}
+await aFrameQueuedDuringTheCountdownKeepsThePool();
+
+/** Under `idleDecoderMs` a decoder owed the next frame of its group is not idle: that frame, on the wire past it, is decoded, not failed. */
+async function aGroupsNextFrameLatePastTheCountdownIsDecoded() {
+  posted.length = 0;
+  const fed = handFed();
+  const made = handDecoders();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // group-late`;
+  await import("./downloader.js?group-late");
+  await onmessage({ data: { kind: "start", config: { idleDecoderMs: 20, decoders: 1, groupLength: 4, frameCount: 8, transport, decoderWorker: "x", survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  fed.fill(frame(0));
+  await settle();
+  made[0].finish();
+  await settle();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  await new Promise((r) => setTimeout(r, 60));
+  fed.fill(frame(1));
+  await settle();
+  await settle();
+  const failed = posted.filter((m) => m.kind === "failed").map((m) => m.index);
+  check(made.length === 1 && made[0].decoding[0]?.index === 1 && failed.length === 0, `frame 1 late past idleDecoderMs is decoded (${made.length} decoders, decoding ${made.flatMap((w) => w.decoding.map((m) => m.index))}, failed ${failed})`);
+}
+await aGroupsNextFrameLatePastTheCountdownIsDecoded();
+
 /** The lab's `pixels` reaches every decoder the downloader starts. */
 async function pixelsReachTheDecoders() {
   handFed();
@@ -2060,5 +2129,5 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, decoders started by the first frame, idle decoders ended and started again, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, decoders started by the first frame, idle decoders ended and started again (one on need), kept by a frame queued in the countdown or owed to a group, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
 process.exit(failed ? 1 : 0);

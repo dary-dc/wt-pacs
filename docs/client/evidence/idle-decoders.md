@@ -28,10 +28,15 @@ setting, fixed before any proposal.
 
 * `decodersAtStart: false`: no decoder at the start; the first frame queued starts the pool as the start would have.
 * `idleDecoderMs: T`: once no frame is queued, decoding, or decoded and not yet acknowledged by the view for T ms, every
-  decoder is terminated; the next frame queued starts the pool again. A frame in flight to the view keeps its decoder.
+  decoder is terminated; the next frame queued starts the pool again (one decoder under `startOnNeed`). A frame in
+  flight to the view keeps its decoder, and so does a decoder owed the next frame of its group (`groupLength` > 1): that
+  frame, still on the wire past T, would otherwise find no decoder holding its predecessor and fail. Corrected
+  2026-12-22: the pool as first built ended such a decoder; the rows below are at `groupLength` 1, where nothing changes.
 
-`client/transport/downloader.test.mjs` *decodersStartOnTheFirstFrame*, *idleDecodersEndAndStartAgain*; five mutants
-killed (the pool not marked ended, an unacknowledged frame ignored, `decodersAtStart` ignored, no restart, no terminate).
+`client/transport/downloader.test.mjs` *decodersStartOnTheFirstFrame*, *idleDecodersEndAndStartAgain*,
+*idleDecodersStartAgainOnNeed*, *aFrameQueuedDuringTheCountdownKeepsThePool*, *aGroupsNextFrameLatePastTheCountdownIsDecoded*;
+mutants killed: the pool not marked ended, an unacknowledged frame ignored, `decodersAtStart` ignored, no restart, no
+terminate, all `decoders` restarted under `startOnNeed`, the countdown not rechecked when it fires, a group's owed frame ignored.
 
 ## Predictions (theory), and what refutes each
 
@@ -106,7 +111,8 @@ slower compile, so the proposal carries a check on one: the same session on the 
 
 Scope: two DBT volumes of one dataset, one session shape (open, fill, 8 s idle, one jump to the end), one container
 (4 cores, SwiftShader, software decode, loopback), headless Chromium. Not run: a phone, Firefox, WebKit, a real link, an
-idle shorter than T, a jump during a decoder's start, the AV1 view's G 8 groups.
+idle shorter than T, a jump during a decoder's start, the AV1 view's G 8 groups (a group's frame late past T is
+held by its decoder since the correction above, shown by test only).
 
 ## Option 1: the exact series' decoder started on its first ask
 

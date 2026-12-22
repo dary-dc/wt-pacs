@@ -211,7 +211,7 @@ function startPool() {
   for (let i = 0; i < count; i++) decoders.push(spawn());
 }
 
-/** Lab setting `idleDecoderMs`: the pool ended once nothing is queued, decoding or unacknowledged for that long. docs/client/evidence/idle-decoders.md */
+/** Lab setting `idleDecoderMs`: the pool ended once nothing is queued, decoding, unacknowledged or owed to a group for that long. docs/client/evidence/idle-decoders.md */
 function endPoolWhenIdle() {
   clearTimeout(idleTimer);
   if (cfg.idleDecoderMs === undefined || !idle()) return;
@@ -225,10 +225,9 @@ function endPoolWhenIdle() {
     poolEnded = true;
   }, cfg.idleDecoderMs);
 }
-const idle = () => decoders.length > 0 && !growing && decoders.every((d) => d.live && d.outstanding === 0) && queue.ask.length + queue.fill.length === 0 && ![...records.values()].some((r) => r.state === "decoding");
+const idle = () => decoders.length > 0 && !growing && decoders.every((d) => d.live && d.outstanding === 0 && !holdsAGroup(d)) && queue.ask.length + queue.fill.length === 0 && ![...records.values()].some((r) => r.state === "decoding");
 
 function dispatch(d, index, rec) {
-  clearTimeout(idleTimer);
   rec.state = "decoding";
   rec.decoder = d;
   rec.stamps.dispatched = now();
