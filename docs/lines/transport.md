@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; #673); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -13,7 +13,7 @@ Not written: it comes from the owner's design session (worker-usage.md N2); its 
 
 ## Goal
 
-V0's transport: a phone on a lossy wireless link gets a faster fill and a lower latency on every ask, both, from one
+V0's transport: a phone on a lossy wireless link gets a faster fill and a lower latency on every ask from one
 WebTransport wire whose open choices are each decided by evidence on a real link.
 
 ## One view
@@ -50,10 +50,10 @@ UDP-blocked network, a device's paint, rootless publish or a field rate.
 
 ## In flight
 
-The questions, one line each (the evidence: [`../transport/design.md`](../transport/design.md) §The questions by number;
+The questions, one line each (the evidence: the design's §The questions by number;
 their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
-* **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on real links. Needs a phone on a real link.
+* **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links.
 * **T2** initial window 12 000 or 38 400 B; `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay.
@@ -110,6 +110,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
+| #673 | the repeated-Initial reply's patch out | draft, review next |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 
 ## Owed runs
