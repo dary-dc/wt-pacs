@@ -2,6 +2,8 @@
 """python3 server/dev-server.test.py — what dev-server.py serves, and how a browser may cache it."""
 
 import importlib.util
+import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -278,6 +280,34 @@ class Binding(unittest.TestCase):
         run = subprocess.run([*COMMAND, "--bind", "0.0.0.0"], capture_output=True, text=True, timeout=10)
         self.assertEqual(run.returncode, 2)
         self.assertIn("one address", run.stderr)
+
+    def test_cert_serves_https_alone(self):
+        """--cert and --key serve the page over TLS with that certificate; plain http on the port gets no page, and a
+        connection that never speaks does not hold the next one."""
+        with tempfile.TemporaryDirectory() as d:
+            cert, key = Path(d, "cert.pem"), Path(d, "key.pem")
+            subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
+                            "-keyout", key, "-out", cert, "-days", "1", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1"],
+                           check=True, capture_output=True)
+            with started("--cert", str(cert), "--key", str(key)) as url:
+                self.assertTrue(url.startswith("https://127.0.0.1:"), url)
+                trusted = ssl.create_default_context(cafile=cert)
+                with urllib.request.urlopen(url, timeout=5, context=trusted) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertEqual(r.headers["Cross-Origin-Opener-Policy"], "same-origin")
+                with self.assertRaises((urllib.error.URLError, ConnectionError)):
+                    urllib.request.urlopen(url.replace("https:", "http:"), timeout=5)
+                host, port = url.split("//")[1].rstrip("/").split(":")
+                with socket.create_connection((host, int(port))):
+                    with urllib.request.urlopen(url, timeout=5, context=trusted) as r:
+                        self.assertEqual(r.status, 200, "a silent connection held the next one")
+
+    def test_cert_without_key_refused(self):
+        """--cert alone, or --key alone, is refused before anything is served."""
+        for flag in ("--cert", "--key"):
+            run = subprocess.run([*COMMAND, flag, "/dev/null"], capture_output=True, text=True, timeout=10)
+            self.assertEqual(run.returncode, 2)
+            self.assertIn("go together", run.stderr)
 
 
 if __name__ == "__main__":

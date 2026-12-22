@@ -293,7 +293,8 @@ kOsAll, …}`, `kOsAll = kOsMac | kOsWin | kOsLinux | kOsCrOS | kOsAndroid`, des
 as secure origins. Multiple origins can be supplied as a comma-separated list. Origins must have their protocol
 specified e.g. "http://example.com"" ([Chromium, `about_flags.cc`](https://chromium.googlesource.com/chromium/src/+/463745830f5ed9085d719a959b967c2fcca172b1/chrome/browser/about_flags.cc)
 and [`flag_descriptions.h`](https://chromium.googlesource.com/chromium/src/+/463745830f5ed9085d719a959b967c2fcca172b1/chrome/browser/flag_descriptions.h)).
-`dev-server.py --bind` serves the page on that address alone, and its policy connects there. The certificate is made by
+`dev-server.py --bind` serves the page on that address alone, and its policy connects there; with `--cert` and `--key`
+(a certificate the phone already trusts, for a host with a public name) it serves https, and no flag is needed. The certificate is made by
 the `rust` image's `openssl` (`OPENSSL=` in `gen_dev_cert.sh`) and its hash read from the transport file it writes.
 The series are coded on a machine with §Prerequisites, `scripts/demo-series.sh`, and copied. What §What to show
 needs, from one run on a 4-core cloud host (2026-12-03, 884 s, every set's 40 series 1.4 GB in all; its table

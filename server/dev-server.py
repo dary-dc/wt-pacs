@@ -5,6 +5,7 @@ import argparse
 import ipaddress
 import json
 import re
+import ssl
 import subprocess
 import sys
 import threading
@@ -152,7 +153,11 @@ def main():
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
     parser.add_argument("--visit-reports", type=Path, help="offer visit reports and append them here (deploy/README.md §Visit reports)")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")
+    parser.add_argument("--cert", type=Path, help="a PEM certificate chain: serve https, as a phone's page on a named host needs")
+    parser.add_argument("--key", type=Path, help="the private key of --cert")
     args = parser.parse_args()
+    if bool(args.cert) != bool(args.key):
+        parser.error("--cert and --key go together")
     if args.bind.is_unspecified:
         parser.error("--bind takes one address: 0.0.0.0 would serve the page on every network the host is on")
     if not args.transport:
@@ -180,8 +185,13 @@ def main():
     elif args.level_metadata or args.level_transport:
         parser.error("--level-metadata and --level-transport need the exact series' --exact-metadata and --exact-transport")
     server = ThreadingHTTPServer((str(args.bind), args.port), Handler)
+    if args.cert:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(args.cert, args.key)
+        # The handshake in the request's own thread: one silent connection must not hold the accepting loop.
+        server.socket = context.wrap_socket(server.socket, server_side=True, do_handshake_on_connect=False)
     port = server.server_address[1]
-    print(f"port={port} http://{args.bind}:{port}/ series={args.series}", flush=True)
+    print(f"port={port} {'https' if args.cert else 'http'}://{args.bind}:{port}/ series={args.series}", flush=True)
     server.serve_forever()
 
 
