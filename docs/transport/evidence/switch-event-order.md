@@ -122,7 +122,7 @@ snapshot builder; 20 switches each way per arm).
   that names `wifi` left over Wi-Fi while the old session still answered in 20 of 20 (*derived* from the same rows, not
   pre-registered). So connect first, then let go, looks buildable if it waits for `navigator.connection.type` to name the
   new network. A run that registers that trigger in advance would decide it.
-* **(3) Not run** (§The questions).
+* **(3) Not run** (§The questions); run 2026-12-22 by its own row: [`http3-switch.md`](http3-switch.md), yes on that fixture.
 
 ## For the owner, in plain words
 

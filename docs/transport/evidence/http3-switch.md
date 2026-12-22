@@ -98,3 +98,49 @@ the phone's is unread. A body paced at one part a second keeps the stream active
 connection would close on any switch (above), and is not tested.
 
 Rows: `http3-switch/2026-12-22/`.
+
+## Results (2026-12-22, *measured*, behaviour only)
+
+Run 51090661680 at `72d573d11` (this page pushed at `5a014bb48` before it), 20 rounds, none void; rows
+[`http3-switch/2026-12-22/`](http3-switch/2026-12-22/). A second run (51100456294, started by the push of the rows at
+`2a1357ceb`) was cancelled in setup and is not counted.
+
+| switch | HTTP/3 fetch | its connection at the server | WebTransport beside it |
+| --- | --- | --- | --- |
+| Wi-Fi lost | `carried` 20 of 20 | one move in each (a new port) | `died`, one re-dial, 20 of 20 |
+| Wi-Fi back | `carried` 20 of 20 | one move in each | `kept` 20 of 20 (below) |
+
+Every body ended whole, 6 144 000 bytes, no error, with at least 721 parts landing after each switch. Each move came
+after its switch by the two clocks (the emulator's 589 ms behind the host's, `clocks.txt`). 42 peer rows: two
+connection starts and the 40 moves.
+
+**Read as pre-registered, with one correction to the reading tool.** `summary.txt`, as run, counted 0 connections in 18
+rounds: Chromium carried rounds 1–19 on one connection (19 requests; round 0's timed out idle), and the verdict took
+only connections that began in the round. `h3_verdict` now takes the connection that carried the round's request, and
+the return's span ends with the round (else a reused connection's later moves landed on it); both have tests whose
+mutants fail. `summary-h3.txt` is the same rows read by the corrected tool. No outcome changed: every switch read
+`carried` both ways; only the connection count and the moves were misread.
+
+**Not as predicted: the cellular network never went down.** `watch.jsonl` shows cellular up in 792 of 793 readings.
+`connectivity-after.txt` names why: a background app (the system image's search app) held a `REQUEST` for `CELLULAR`
+through the run, released and registered again every few minutes; `mobile_data_always_on` read 0 throughout. So:
+
+* Wi-Fi lost found cellular already up, and the fetch took `MigrateNetworkImmediately`'s path. The path where no
+  alternate network exists yet (`OnNoNewNetwork`, 10 s) was not exercised.
+* WebTransport was `kept` at every return, not killed at the cellular network's teardown 30 s later: there was no
+  teardown. The same app's request explains the one return of 20 that `switch-event-order.md` saw not closed.
+* HTTP/3's move at the return does not depend on that teardown: by source it is `OnNetworkMadeDefault`'s probe of the
+  new default, and each return here had a move while cellular still lived.
+
+## Verdict
+
+**Yes**, on this fixture: a page's HTTP/3 `fetch` with its body arriving survived 20 of 20 switches each way, its
+connection moved at the server each time (Chromium 162 snapshot, Android 16 emulator, a quinn server with migration on,
+cellular up throughout). HTTP/3's phone cell stays, in its smallest form: one body fetched across a switch, with the
+server's peer row beside it. Not shown: a switch where the alternate network is not yet up; an idle connection (closed
+on any switch, by source); Google Chrome or the phone's 158; any time a reader would wait.
+
+For the owner: on the Android emulator, a download over HTTP/3 kept going through every Wi-Fi drop and return, 40 of
+40; the browser moved the connection itself and the server accepted it. The WebTransport session beside it died at
+every Wi-Fi drop, as before. So HTTP/3 downloads have a real advantage at a network switch and are worth trying on your
+phone, where the one thing this test could not show is a drop with mobile data not yet connected.
