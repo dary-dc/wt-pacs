@@ -101,7 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
-  fix review, then the run, which cites that commit or a later reviewed one):
+  fix review found every blocker closed, ready to run at that commit; the run cites it):
   [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md).
 
 ## Waits for the owner
