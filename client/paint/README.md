@@ -56,7 +56,9 @@ image the canvas is opaque black.
 **How it paints.** Pass 1 windows the frame through the table into an RGBA8 texture at source size
 (`texelFetch`, one table lookup per sample). Pass 2 draws one quad that samples that texture `LINEAR`,
 `CLAMP_TO_EDGE`. WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
-window change repeats pass 1 without an upload; a view change repeats only pass 2.
+window change repeats pass 1 without an upload; a view change repeats only pass 2. The textures are kept while the
+frame's size and format hold, a new frame uploading into them; the table is built and uploaded again only when its key
+changes: the window, the photometric, the rescale, and the frame's bits, sign, components and depth cut, never its samples.
 
 **A frame larger than the GPU paints.** Pass 1 uploads the frame and windows it whole, so neither side may exceed
 `MAX_TEXTURE_SIZE` nor `MAX_VIEWPORT_DIMS` (WebGL2 promises a texture of 2048, and "If width, height, or depth exceed the
@@ -117,6 +119,7 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | the quad moved by 1/512 px | nothing on SwiftShader: it needs a fractional cell judged against a GPU's reference |
 | no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
+| the table's key without bits; without sign; the kept frame texture not bound before its upload | the table probe (`tables()` in `check.html`, five 4 × 4 frames of other bits, sign or samples in a row, each against its own table's entry) |
 
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the
 renderer string first (headless defaults to software). Every exact cell must still equal the

@@ -82,6 +82,39 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
   return { page, worker: ms, roundTrip: performance.now() - t0, uploaded };
 };
 /**
+ * The claim: each paint in a run of 4 × 4 frames, one value each, shows that value through its own window table at
+ * the centre, so a table kept from the frame before (other bits, sign or samples) is seen.
+ */
+globalThis.tables = async () => {
+  const { start, paint } = await import("./paint-worker.js");
+  const { tableShape, windowTable } = await import("./voi.js");
+  const canvas = new OffscreenCanvas(4, 4);
+  start(canvas, () => {});
+  const gl = canvas.getContext("webgl2");
+  const display = { photometric: "MONOCHROME2", voi: { center: 0, width: 1000, function: "LINEAR" }, view: { fit: true } };
+  const frame = (bits, signed, value) => {
+    const View = bits > 8 ? (signed ? Int16Array : Uint16Array) : signed ? Int8Array : Uint8Array;
+    const pixels = new SharedArrayBuffer(16 * View.BYTES_PER_ELEMENT);
+    new View(pixels).fill(value);
+    return [{ pixels, width: 4, height: 4, bits, components: 1, signed }, value];
+  };
+  const run = [
+    ["8-bit unsigned", frame(8, false, 200)],
+    ["12-bit unsigned after 8-bit", frame(12, false, 400)],
+    ["another 12-bit frame", frame(12, false, 100)],
+    ["12-bit signed after unsigned", frame(12, true, -100)],
+    ["8-bit unsigned after signed", frame(8, false, 50)],
+  ];
+  const out = [];
+  for (const [name, [f, value]] of run) {
+    await paint({ frame: f, same: false, display, width: 4, height: 4, dpr: 1 });
+    const p = new Uint8Array(4);
+    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+    out.push({ name, got: p[0], want: windowTable(f, display)[value + tableShape(f).offset] });
+  }
+  return out;
+};
+/**
  * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
  * cleared so the frame before it does not stand in for it; a frame at the limit paints.
  */
