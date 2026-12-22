@@ -83,7 +83,8 @@ async function runOne(variant) {
   clearInterval(blinks);
   clearTimeout(blink);
   const tookMs = Date.now() - startAt;
-  const r = await page.evaluate(() => globalThis.__wtpacsResult ?? { frames: [], failures: [], resumedAt: [] });
+  // A page that has not finished has published no result, only how many frames it has.
+  const r = await page.evaluate(() => globalThis.__wtpacsResult ?? { frames: [], failures: [], resumedAt: [], landed: globalThis.__wtpacsFrames ?? 0 });
   await page.close();
   // A blackout poked just before the end outlives the page: the next page's first dial would land in it.
   if (BLINK_EVERY || BLINK_AT !== null) await new Promise((r) => setTimeout(r, BLINK_MS));
@@ -96,7 +97,7 @@ async function runOne(variant) {
     noticedMs: noticed.length ? Math.round(Math.min(...noticed) - cutAt) : null,
     firstAfterMs: after.length ? Math.round(Math.min(...after)) : null,
     before: r.frames.length - after.length,
-    delivered: r.frames.length,
+    delivered: r.landed ?? r.frames.length,
     failures: r.failures.length,
     reason: r.failures[0]?.reason ?? "",
     resumes: (r.resumedAt ?? []).length,
@@ -123,7 +124,7 @@ for (let round = 0; round < ROUNDS; round++) {
     console.log(
       `round ${round} ${row.variant.padEnd(5)} noticed ${String(row.noticedMs ?? "never").padStart(6)} ms` +
         `  first frame after the cut ${String(row.firstAfterMs ?? "never").padStart(6)} ms` +
-        `  (${row.before} before, ${row.delivered}/${ASKS || FILL} delivered, ${row.failures} failed, ${row.resumes} resumes, ${row.tookMs} ms)` +
+        `  (${row.before} before, ${row.delivered}/${ASKS || FILL} delivered${row.done ? "" : " and unfinished"}, ${row.failures} failed, ${row.resumes} resumes, ${row.tookMs} ms)` +
         (row.reason ? `  ${row.reason}` : "") +
         (row.errors.length ? `  page error: ${row.errors[0]}` : ""),
     );
