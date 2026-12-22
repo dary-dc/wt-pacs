@@ -93,6 +93,75 @@ userspace relay, not a radio and not a phone. One server build for all arms: tod
 WT0 runs beside one control message of about 40 bytes a jump that it ignores. Times are compared only between arms interleaved on
 the same runner. `c40` and `c150` only; deep queues, random loss and the kernel qdisc are not run here.
 
-## 8 · Results
+## 8 · Results, 2026-12-22 (measured)
 
-*Not yet run.*
+**Run.** Run 51159746210 on `ubuntu-24.04` runners at `48002a354` (the change at `92cdcfbb1` and its test-only commits),
+every row naming this page at `92cdcfbb1`. Four jobs (two forms × two runs), ten rounds each, three arms × plain and
+jump: **240 visits, none VOID, none TIMEOUT, no frame failed, every frame exact.** Rows, verdicts and medians:
+[`lab/sent-bytes/once-rows/counted/`](../../../lab/sent-bytes/once-rows/counted/) (`summary.md` from
+`lab/htj2k-transports/summary.py … --ref WT0`, `aa_rule.py --confirm --bar 0.05`; `medians.md` from
+`lab/sent-bytes/analyse.py`). Two smoke runs before it, one round each, uncounted
+([`once-rows/smoke/`](../../../lab/sent-bytes/once-rows/smoke/)): the first, at `9f56f1128`, had WT's share unchanged
+(0.235–0.294), which found the re-issue on the asked frame's head (§3's correction); the second, at `c98db352a`, 0.000.
+The count check held on every visit. **Saturation:** the busiest core over a visit, median 0.07 (`c40`) and 0.15
+(`c150`), at most 0.18; over a second at most 0.50. Nothing is near a full core.
+
+**Medians of 20 visits** (jump visits for the share, BJ, J and JF; plain for F; CPU the server's per jump visit):
+
+| form | arm | unshown share | BJ | J ms | JF ms | F ms | CPU ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `c40` | WT0 | 0.294 | 1.343 | 1 794 | 19 763 | 14 461 | 365 |
+| | WT0′ | 0.294 | 1.343 | 1 798 | 19 772 | 14 456 | 360 |
+| | WT | **0.000** | 1.037 | 1 802 | 15 300 | 14 399 | 285 |
+| `c150` | WT0 | 0.235 | 2.605 | 2 985 | 19 465 | 15 018 | 1 495 |
+| | WT0′ | 0.265 | 2.686 | 3 018 | 19 911 | 15 028 | 1 505 |
+| | WT | **0.000** | 2.125 | 2 969 | 15 889 | 15 045 | 1 185 |
+
+WT's share is 0.000 on every one of its 40 jump visits; WT0's and WT0′'s run 0.235–0.294.
+
+**Verdicts against WT0** (round-paired median ratio, run 1 / run 2, and `aa_rule.py`'s word):
+
+| form | F | J | JF | BJ | F0 (not in the rule) |
+| --- | --- | --- | --- | --- | --- |
+| `c40` | 1.000 / 0.998 tie | 1.083 / 1.005 not conclusive | **0.774 / 0.776 better** | 0.868 / 0.773 tie | 0.963 / 0.986 not conclusive |
+| `c150` | 1.001 / 1.002 tie | 0.818 / 1.043 not conclusive | **0.818 / 0.817 better** | 0.817 / 0.818 better | **1.044 / 1.117 worse** |
+
+**Each prediction (§5):**
+
+* Q1 **held**: 0.000 on both forms, WT0 0.235–0.294.
+* Q2 **held in direction, its bound missed at `c40`**: JF `better` on both forms, 4.46 s sooner at `c40` and 3.58 s at
+  `c150`; the bound was 4.2 s, so at `c40` the re-issue cost more than its duplicated bytes' link time.
+* Q3 **missed by the letter**: J `not conclusive` on both forms, not `tie`; its medians are within 0.5 % of WT0's
+  (1 802 against 1 794 ms; 2 969 against 2 985), and WT0′ itself is 1.02–1.11 × WT0 by run.
+* Q4 **held**: F `tie` on both forms.
+* Q5 **held**: BJ 0.31 lower at `c40` and 0.48 at `c150` (medians); `aa_rule` reads `c40`'s `tie`, `c150`'s `better`.
+* Q6 **held**: no failed frame, no timeout, in any arm.
+
+**Not predicted:** the first frame of a plain visit, F0, `worse` at `c150` (1.044 / 1.117; medians 2 406 against
+2 197 ms; WT0′ 0.893 / 1.025) and `not conclusive` at `c40`. A plain visit takes the same path in both clients by
+reading (no fill ends, no `fill_ended` is sent); what differs is where the page loads the client from. Its cause is not
+read here; the review is asked to.
+
+**The verdict.** None of §1's outcomes by the letter: the share is 0.000 and nothing in F, J or JF is `worse`, but J is
+`not conclusive` rather than `tie` or `better` on both forms. **What is measured, scoped to these fixtures:** the server
+naming what an ended fill did not write removes the second copy of every frame in flight at a jump's ask — 0.24–0.29
+of the needed bytes on these two links — and the fill's end on a jump comes 3.6–4.5 s (18–23 %) sooner, with the
+server's CPU on a jump 0.78–0.79 of today's and the plain fill unchanged. **Proposed for review, not merged:** the wire
+change and the client as built; J's `not conclusive` on both forms and F0's `worse` at `c150` named as the cells the
+review weighs.
+
+**F0's re-check (pre-registered 2026-12-22, before its run).** The same three arms, plain visits only, on `c150`, 20
+rounds a run, runs 3 and 4, interleaved as above (`once-plan.json` at the commit after this one); F0 and F by
+`aa_rule.py --bar 0.05`, run 3 confirmed by run 4. *Theory:* `tie` (the same path). *Outcomes:* F0 `worse` again →
+a fix row reads the cause before the change merges; anything else → the first run's `worse` is read as its spread and
+nothing is to be done. Results: §8.1.
+
+**For the owner, in plain words.** When the reader jumps while the series is still downloading, our server was sending
+the few images already on their way a second time — about a quarter of all the bytes on such a visit — because the
+client could no longer tell which of them were coming since asked images began to overtake the download. The server
+now tells the client exactly where it stopped, so the client asks again only for what was never sent. On the test
+runners at 40 and 150 ms that removed the duplicates entirely and finished the download after a jump about 4 seconds
+(about a fifth) sooner; a download without a jump is unchanged. Two readings did not come back as clean as the rule
+asks: the time to the jumped-to image is the same to within half a percent but reads "not conclusive" statistically,
+and the first image of a plain visit at 150 ms came back slower (about 0.2 s), which the code paths do not explain; I
+recommend the change, with that one reading checked by the review before it merges.
