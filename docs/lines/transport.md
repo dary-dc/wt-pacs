@@ -133,7 +133,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
-  `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, review next.
+  `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
+* T1 on the phone: the default controller, `bbr` against `cubic-restart` and `bbr-bound`, Wi-Fi then mobile, fill, jump
+  and bytes sent: sitting C on that page (pre-registered, 3.5 GB), cell C and `lab/phone/controllers.py` on
+  `claude/phone-controller-cell` (#653); after its review the rule bounds F and J at a median 1 + δ (re-pushed at
+  `3d48a6e8f`) and the tools carry its fixes; their review next. Owed: the lab host's ports 4435–4436 open; not run.
 
 ## Waits for the owner
 
