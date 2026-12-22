@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 15:31 UTC
-heartbeat: 2026-12-22 15:33 UTC
+heartbeat: 2026-12-22 15:51 UTC
 by: fctiKcCw
-outputs: (none yet)
+outputs: claude/waste-decode
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: rows committed raw on `claude/waste-decode`, the counts recomputable
 
 ## Resume
 
+2026-12-22 15:51 UTC: 16:00 harness lab/waste-decode (count.mjs, counters.js) pushed on claude/waste-decode; HTJ2K series of dbts_a1, dbts_b1 made in /tmp/claude-0/series by from_dicom.py --codec htj2k. Next: counter mutation check, then 3 interleaved rounds: node lab/waste-decode/count.mjs --series S --label L --out lab/waste-decode/rows.jsonl
 2026-12-22 15:33 UTC: 15:58 dbts_a1 fetched (56 × 1142×1785, 12-bit); server and TS client built; ingest/tools.sh building. Next: the page with theory and predictions pushed, then counters injected over CDP into page and workers, count on the exact HTJ2K series (and the AV1 pair if demo-series.sh builds it).
 2026-12-22 15:31 UTC: claimed. Next: the brief.
 
