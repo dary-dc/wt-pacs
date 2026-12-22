@@ -1,0 +1,119 @@
+# How deep the keep part should go by default
+
+*The owner's question, 2026-12-22:* is K = 0, *nearby*'s, the best default; downloading everything is not, for a large
+series. *Decides:* the default preset's K (`keepMs` in [`client/view/presets.js`](../../../client/view/presets.js)), and
+whether it depends on the series. Labels: (T) theory, (D) derived from code or cited rows, (M) measured here, (N) not
+measured. Written 2026-12-22 by the row that runs it; the protocol (§3, §4) pushed before the first counted visit.
+
+## 1 · The decision and its outcomes
+
+| outcome | what it means | leads to |
+| --- | --- | --- |
+| **Z** | no candidate removes a wait of 100 ms or more in a cell a reader meets, or each that does costs a jump more than 50 ms | K = 0 stays the default; the page says where a K > 0 would earn its MB |
+| **K** | a candidate removes such a wait and costs no jump more than 50 ms | proposed to the owner as the default, its extra MB beside it, for the owner to judge (a phone pays for them) |
+| **S** | it passes only on series or links of one kind | a K that depends on the series (by n − W or by MB), proposed with its scope |
+
+*The rule, fixed by the brief:* a new default must remove a wait of 100 ms or more in a case a reader meets, cost no
+jump more than 50 ms, and show its extra MB beside it. No product change here.
+
+## 2 · Theory first
+
+**What K is in the code** (D, `claude/release-v0` `55da266aa`). The want is one order around the reader; its first D
+frames are decoded and held (D at most the memory window W, `memoryWindow`: the whole decoded frames that fit in
+256 MiB); past them `keepMs` of the measured goodput is fetched one group a run and kept coded (`downloader.js`
+`serveKeep`), only once the decode part owes nothing, and only while `budget < n` (`Controller`, `#keepAhead`): **where
+the series fits its memory window K moves nothing**. A kept frame is fetched, not decoded: it hides the link's wait,
+not the decoder's.
+
+**What D alone hides** (T). Once D is held and the reader moves one way, about three quarters of it lies ahead
+(`AHEAD_PER_BEHIND`, [`ask-model.md`](ask-model.md) §15): a silence of the link shorter than A ÷ pace is hidden, A the
+frames held ahead. While the reader moves no faster than the link refills D, D stays full. K earns only (a) when the
+reader outruns the link, (b) when a silence lands while D is refilling, (c) on a jump into what is kept.
+
+**One table** (T; coded frame bytes from the bundles where named, else assumed; paces assumed: reading 1 frame/s, scroll
+3/s, cine 15/s; "+ s" is the extra silence hidden at scroll pace; K's frames are `goodput × keepMs ÷ b̄`, capped at n − W):
+
+| series kind | Mbit/s | D, MB | D full, s | silence D hides, s (read / scroll / cine) | K = 2 s of link adds | K = 10 s adds | the rest of the series |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| cine that fits (`usb_cine`, 64 fr, ≈0.05 MB, W ≥ n) | 5 / 20 / 100 | 3.2 | 5.1 / 1.3 / 0.3 | all: held whole | **nothing** (K clamped to 0) | nothing | 0 |
+| DBT of W 27 (2457×1996, n 60, ≈0.27 MB assumed) | 5 | 7.3 | 11.7 | 20 / 6.8 / 1.4 | 5 fr, 1.3 MB, +1.5 s | 23 fr, 6.2 MB, +7.7 s | 9 MB, 14 s |
+| | 20 | 7.3 | 2.9 | 20 / 6.8 / 1.4 | 19 fr, 5.0 MB, +6.2 s | 33 fr (all), 8.9 MB, +11 s | 9 MB, 4 s |
+| | 100 | 7.3 | 0.6 | 20 / 6.8 / 1.4 | 33 fr (all), 8.9 MB | all | 9 MB, 1 s |
+| `dbts_b1-q8-g8` (2560×3328, n 50, W 15, 0.463 MB, §12.14) | 5 | 6.9 | 11.1 | 11 / 3.8 / 0.8 | 3 fr, 1.2 MB, +0.9 s | 13 fr, 6.2 MB, +4.5 s | 16 MB, 26 s |
+| | 20 | 6.9 | 2.8 | 11 / 3.8 / 0.8 | 11 fr, 5.0 MB, +3.6 s | 35 fr (all), 16 MB, +12 s | 16 MB, 6 s |
+| | 100 | 6.9 | 0.6 | 11 / 3.8 / 0.8 | 35 fr (all), 16 MB | all | 16 MB, 1 s |
+| several GB (n 2 000, 2 MB coded, W 64, assumed) | 5 | 128 | 205 | 48 / 16 / 3.2 | 1 fr, 1.2 MB, +0.2 s | 3 fr, 6.2 MB, +1 s | 3.9 GB, 1.7 h |
+| | 20 | 128 | 51 | 48 / 16 / 3.2 | 2 fr, 5 MB, +0.8 s | 12 fr, 25 MB, +4.2 s | 3.9 GB, 26 min |
+| | 100 | 128 | 10 | 48 / 16 / 3.2 | 12 fr, 25 MB, +4.2 s | 62 fr, 125 MB, +21 s | 3.9 GB, 5 min |
+
+Read off the table (T): at reading and scroll pace D alone hides a 1.7 s or 3 s silence on every kind, once full; at
+cine pace it does not on a DBT, but there the decoder, not the link, bounds a software decode (§2 above), so kept coded
+frames help a cine less than the table says. K's gain is largest on a volume between W and a few W on a fast link,
+where 10 s of link is the whole rest; on a series of several GB, 10 s of link is a few frames, so no K of seconds
+downloads "everything" and the owner's worry is met by the seconds' cap itself.
+
+## 3 · Candidates, and the survivors
+
+| candidate | kept or not | why (label) |
+| --- | --- | --- |
+| K = 0 (*nearby*) | the reference, arm **N** (and **N2**, its A/A) | today's default |
+| a number of seconds of link (*wider*: 10 s) | arm **W** (as refused on 12-02) and **WS** (with the stop) | the existing preset; its K scales with the link |
+| a fixed number of frames or MB | not a separate arm | at one link rate it is a number of seconds (D): 2 s at 20 Mbit/s is 5 MB, 11 frames, which **K2S** carries; they differ only across rates (§2's table), which one link cannot show |
+| the rest of the series when under a size | not a separate arm | on `dbts_b1` at 20 Mbit/s the rest, 16 MB, is under 10 s of link (25 MB): it is **WS** (D) |
+| K = 2 s of link | arm **K2S** (with the stop) | the smallest K that covers a group in flight past D at 20 Mbit/s |
+| K only while the reader moves one way | not run | on every cell below the reader moves one way or jumps, so it equals its parent K (T); it saves only the bytes behind a turn; left for the review's advocate |
+
+**The stop** is `claude/jump-wait`'s client change at `16f37f70d` (`a-jump-during-a-fill.md`, PR 632, not merged): on a
+want that leaves its run, the frames in flight the new want dropped are stopped. It is in every arm whose name ends in
+S, applied to `claude/release-v0` `55da266aa` unchanged; **NS** is K = 0 with it, so its effect on the default is
+read apart. K2S needs a preset the product lacks: the arm's tree only gains `keep-2s` (`keepMs: 2000`) in `presets.js`.
+
+## 4 · Protocol
+
+**Rig** (`lab/keep-ahead-depth/run.mjs`, from `lab/window-v0/jump.mjs`): the product's viewer, worker view, a fresh
+headless Chromium each visit; one series server pair and one static host per tree; both planes through
+`lab/scripts/link_impair.py` on its own core: 20 ms one way, 20 Mbit/s, a 170-packet queue, no loss; a **silence** is
+the relay's `blackout <ms>` (both directions dropped), sent when the cell's step is shown. Series `dbts_b1-q8-g8`
+(n 50, W 15, groups of 8). Arms per §3: N, N2, W, NS, WS, K2S, in `lab/order.mjs`'s Williams order, one order a cell a
+round. Eight rounds, 6 arms × 5 cells = 240 visits.
+
+**Cells** (from the decode part held; a step's wait is input to the frame shown, the paint included):
+
+| cell | what the reader does | reads |
+| --- | --- | --- |
+| SCROLL | 3 s still, then frame 1 to 49, a step 100 ms after each frame is shown (past the memory window, faster than the link) | summed wait, steps over 100 ms |
+| SIL17, SIL30 | 3 s still, then 1 to 49 at 300 ms a step; a silence of 1.7 s / 3 s once step 8 is shown | summed wait, steps over 100 ms |
+| JUMP | 0.5 s after the decode part is held, to frame 49 (a jump while the keep part is in flight) | the jump's wait |
+| RETURN | 3 s still, 1 to 30 at 100 ms, then back to frame 3 (seen, outside D) | the return's wait |
+
+**Reported, per arm and cell:** medians of the waits the reader sees, and the bytes that reached the downloader
+(`arrivals.bytes`, read from the view worker's telemetry 1 s after the last step) against N's; "fetched and never
+shown" is that minus the distinct frames the path shows × their mean (D).
+
+**Noise.** The larger of 30 ms and N2's gap to N on the same cell is the floor under which a difference is a tie.
+
+## 5 · Predictions, per cell (T, written before any counted visit)
+
+* **SCROLL**: N refills each frame past D on the link while the reader outruns it (6/s against 5.4/s, §2) and on the
+  decoder; W, WS and K2S hold 3 s of fetched frames ahead, so their summed wait is **lower by 100 ms or more** than N's.
+  K2S's gain is smaller than WS's. W ≈ WS (no jump). NS ≈ N. *Refuted* if no K arm is 100 ms lower.
+* **SIL17, SIL30**: at 300 ms a step D holds about 4 s ahead; every arm hides the silence: **a tie** (within the noise),
+  no arm with a step over 100 ms caused by it. *Refuted* if N's summed wait exceeds a K arm's by 100 ms or more.
+* **JUMP**: N has nothing in flight (D held, K 0): the jump waits a round trip, two frames and a decode. W has a keep
+  group in flight (up to 3.7 MB, 1.5 s of link) and waits behind it: **later than N by 500 ms or more**. WS and K2S stop
+  it, but what is already in the relay's queue and quinn's send window still arrives first: **later than N by 50 to
+  400 ms**, failing the rule's 50 ms. NS ≈ N. *Refuted* (in the K arms' favour) if WS or K2S is within 50 ms of N.
+* **RETURN**: the cache keeps a decoded frame's coded bytes under every preset (D, `downloader.js` `toCache`), so frame 3
+  is read from the device in every arm: **a tie**. *Refuted* if N is later by 100 ms or more.
+* **Bytes**: N ≈ NS ≈ the frames shown plus D; W and WS the whole series (about 23 MB) on cells of 3 s or more; K2S
+  about 5 MB more than N.
+
+So the prediction, overall: **outcome Z** on this series and link, the K arms gaining on SCROLL but failing JUMP, unless
+the stop clears the jump to within 50 ms.
+
+## Where it holds
+
+One tomosynthesis series (`dbts_b1-q8-g8`, 50 frames, W 15), one link (20 Mbit/s, 40 ms round trip, no loss), one
+4-vCPU cloud container without a GPU (software decode and paint, headless Chromium), a fresh browser and an empty cache
+each visit; paces fixed by the cells, no reader data. No phone, no radio; the "phone's silence" is the relay's drop of
+both directions for 1.7 s and 3 s. The table in §2 is theory beyond `dbts_b1`.
