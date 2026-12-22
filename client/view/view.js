@@ -73,10 +73,13 @@ export class View {
     return { downloader, port: port2, url, certHash, config, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 
-  /** The view worker joins a downloader `View.dial` started, dialling here unless given one; after this the page never talks to it. */
+  /** The view worker joins a downloader `View.dial` started, dialling here unless given one; after this the page never talks to it, and a failed connect stops it. */
   connect(url, certHash, opts, issuedAt, dialled = View.dial(url, certHash, opts)) {
     watchPage(() => this.#worker.postMessage({ kind: "trigger" }), this.#triggers.signal);
-    return this.#join("connect", dialled, issuedAt);
+    return this.#join("connect", dialled, issuedAt).catch((e) => {
+      dialled.downloader.terminate();
+      throw e;
+    });
   }
 
   /** An optimal-quality series' exact series, on a second downloader linked the same way, which the view worker dials. */

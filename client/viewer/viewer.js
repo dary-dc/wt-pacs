@@ -352,7 +352,6 @@ async function connectView() {
       await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
     }
   } catch (e) {
-    dialled?.downloader?.terminate();
     fail(`connect: ${e.message}`);
     hooks?.failed(String(e.message));
     throw e;
