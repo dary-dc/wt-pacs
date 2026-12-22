@@ -3,7 +3,8 @@
 # against the server on this host. The emulator is booted and the only adb device.
 # docs/transport/evidence/emulator-network-switch.md
 #
-#   BROWSER=<package> lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
+#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [ARMS=a,b] [SEED=n] [SOCKETS=1] \
+#     lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -18,6 +19,9 @@ trap 'for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$
 log() { echo "$(date -u +%H:%M:%S) $*" | tee -a "$OUT/driver.log"; }
 mask() { sed -E 's/([0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+/\1.x/g'; }
 
+if [[ -n "${SOCKETS:-}" ]]; then  # /proc/net/udp names the sockets' local addresses to root only
+  adb root && adb wait-for-device && adb shell id
+fi
 cargo build -q --release -p series-server --features telemetry
 cargo build -q -p pack-series
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/key.pem" -out "$T/cert.pem" \
@@ -41,6 +45,13 @@ adb reverse tcp:8792 tcp:8792
 log "networks"
 python3 $HERE/emulator_networks.py networks | tee "$OUT/networks.json"
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-before.txt"
+always_on() { echo "$1: mobile_data_always_on $(adb shell settings get global mobile_data_always_on | tr -d '\r')" \
+  "persist.netmon.linger '$(adb shell getprop persist.netmon.linger | tr -d '\r')'" | tee -a "$OUT/always-on.txt"; }
+if [[ -n "${MOBILE_DATA_ALWAYS_ON:-}" ]]; then
+  always_on "found"
+  adb shell settings put global mobile_data_always_on "$MOBILE_DATA_ALWAYS_ON"
+  always_on "set"
+fi
 log "default following svc wifi"
 python3 $HERE/emulator_networks.py switch --cycles 3 | tee "$OUT/default-switch.jsonl"
 
@@ -68,11 +79,19 @@ head -c 4000 "$OUT/console.jsonl"
 echo "clocks: emulator $(adb shell date +%s%3N) host $(date +%s%3N)" | tee "$OUT/clocks.txt"
 python3 $HERE/emulator_networks.py watch > "$OUT/watch.jsonl" &
 PIDS+=("$!")
+if [[ -n "${SOCKETS:-}" ]]; then
+  python3 $HERE/emulator_networks.py sockets > "$OUT/sockets.jsonl" &
+  PIDS+=("$!")
+fi
 log "handover run"
 python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
-  --rounds "$ROUNDS" --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
+  --rounds "$ROUNDS" --arms "${ARMS:-built}" ${SEED:+--seed "$SEED"} --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
 sleep 5
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-after.txt"
+[[ -z "${MOBILE_DATA_ALWAYS_ON:-}" ]] || always_on "after the rounds"
 [[ -s "$OUT/handover.jsonl" ]] || { log "no round reached: a setup run"; exit 1; }
 python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" | tee "$OUT/rounds.jsonl"
 python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" | tee "$OUT/summary.txt"
+if [[ -n "${SOCKETS:-}" ]]; then
+  python3 $HERE/emulator_networks.py order "$OUT/handover.jsonl" "$OUT/sockets.jsonl" "$OUT/clocks.txt" | tee "$OUT/order.jsonl"
+fi

@@ -9,6 +9,14 @@ on. docs/transport/evidence/emulator-network-switch.md. Standard library only.
                                                      id, and mobile_data_always_on
   emulator_networks.py rounds HANDOVER WATCH         a JSON line a round of handover.py's rows: the reading before it,
                                                      the first after it, the cellular ids seen inside it
+  emulator_networks.py order HANDOVER SOCKETS CLOCKS  a JSON line a switch: the page's events after it in the order they
+                                                     came, and the networks of the sockets before and after the first
+                                                     dial it brought
+  emulator_networks.py dials HANDOVER SOCKETS CLOCKS  a JSON line a dial after a switch: the link type of the `change`
+                                                     before it, and its sockets' networks as `order` reads them
+  emulator_networks.py [--adb PATH] sockets [--port 4433] [--every 1]
+                                                     a JSON line a reading, until killed: each UDP socket to that port,
+                                                     the network its local address is on (adbd as root)
 """
 import argparse
 import json
@@ -21,8 +29,9 @@ def mask(address):
     return address.rsplit(".", 1)[0] + ".x"
 
 
-def parse(dump):
-    networks, seen = [], set()
+def agents(dump):
+    """Each network once, its IPv4 addresses unmasked."""
+    networks = []
     for line in dump.splitlines():
         if "NetworkAgentInfo{" not in line or "network{" not in line:
             continue
@@ -32,14 +41,20 @@ def parse(dump):
         transports = re.search(r"Transports: ([A-Z_|]+)", line)
         iface = re.search(r"InterfaceName: (\S+)", line)
         addresses = re.search(r"LinkAddresses: \[([^\]]*)\]", line)
-        ipv4 = re.findall(r"(\d+\.\d+\.\d+\.\d+)/\d+", addresses.group(1)) if addresses else []
         networks.append({
             "net": net,
             "transports": transports.group(1).split("|") if transports else [],
             "interface": iface.group(1) if iface else None,
-            "ipv4": [mask(a) for a in ipv4],
+            "ipv4": re.findall(r"(\d+\.\d+\.\d+\.\d+)/\d+", addresses.group(1)) if addresses else [],
         })
-        seen.update(ipv4)
+    return networks
+
+
+def parse(dump):
+    networks = agents(dump)
+    seen = {a for n in networks for a in n["ipv4"]}
+    for n in networks:
+        n["ipv4"] = [mask(a) for a in n["ipv4"]]
     default = re.search(r"Active default network: (\d+)", dump)
     return {"default": int(default.group(1)) if default else None, "distinct_ipv4": len(seen), "networks": networks}
 
@@ -83,6 +98,106 @@ def watch(a):
         time.sleep(a.every)
 
 
+def udp_sockets(proc_net_udp, port):
+    """(local IPv4, local port) of each socket whose remote port is `port`; /proc/net/udp's little-endian hex, and
+    udp6's IPv4-mapped form, read alike."""
+    out = []
+    for line in proc_net_udp.splitlines():
+        cols = line.split()
+        if len(cols) < 3 or ":" not in cols[2] or int(cols[2].rsplit(":", 1)[1], 16) != port:
+            continue
+        address, local_port = cols[1].rsplit(":", 1)
+        out.append((".".join(str(b) for b in bytes.fromhex(address[-8:])[::-1]), int(local_port, 16)))
+    return out
+
+
+def socket_reading(networks, sockets, unix_ms):
+    def owner(ip):
+        return next(("|".join(n["transports"]) for n in networks if ip in n["ipv4"]), "unbound" if ip == "0.0.0.0" else "other")
+    return {"unix_ms": unix_ms, "sockets": [{"port": p, "network": owner(ip), "net": next(
+        (n["net"] for n in networks if ip in n["ipv4"]), None)} for ip, p in sockets]}
+
+
+def watch_sockets(a):
+    while True:
+        dump = subprocess.run([a.adb, "shell", "dumpsys", "connectivity"], check=True, capture_output=True, text=True).stdout
+        udp = subprocess.run([a.adb, "shell", "cat", "/proc/net/udp", "/proc/net/udp6"], check=True, capture_output=True,
+                             text=True).stdout
+        print(json.dumps(socket_reading(agents(dump), udp_sockets(udp, a.port), round(time.time() * 1000))), flush=True)
+        time.sleep(a.every)
+
+
+def offset_ms(clocks):
+    """The emulator's clock (the page's) less the host's (the readings'), from `clocks: emulator <ms> host <ms>`."""
+    emulator, host = re.search(r"emulator (\d+) host (\d+)", clocks).groups()
+    return int(emulator) - int(host)
+
+
+def switch_order(row, readings, offset):
+    """Per switch, from the page's events after it (in the order the worker posted them, not by time): the first
+    `change`, `online` and `closed` of the session open at it, by index; the first dial it brought, whether that dial was
+    ready before the open session's `closed`, and the sockets' networks in the last reading before that dial and the
+    first after its ready that holds a port the earlier did not. Page times less `offset` are the readings' clock."""
+    events = row["result"]["events"] if row.get("result") else []
+    ats = [s["at"] for s in row["switches"]] + [float("inf")]
+    out = []
+    for k, sw in enumerate(row["switches"]):
+        after = [(i, e) for i, e in enumerate(events) if sw["at"] <= e["at"] < ats[k + 1]]
+        dialled = {e["dial"] for e in events if e["kind"] == "dial" and e["at"] < sw["at"]}
+        ended = {e["dial"] for e in events if e["kind"] == "closed" and e["at"] < sw["at"]}
+        open_dial = max(dialled - ended, default=None)
+        first = lambda pred: next((i for i, e in after if pred(e)), None)
+        closed = first(lambda e: e["kind"] == "closed" and e["dial"] == open_dial)
+        dial_i = first(lambda e: e["kind"] == "dial")
+        new = events[dial_i]["dial"] if dial_i is not None else None
+        ready_i = first(lambda e: e["kind"] == "dial-ready" and e["dial"] == new)
+        line = {"round": row["round"], "arm": row["arm"], "to": sw["to"], "open_dial": open_dial,
+                "change": first(lambda e: e["kind"] == "change"), "online": first(lambda e: e["kind"] == "online"),
+                "closed": closed, "closed_by": None if closed is None else
+                ("error" if "error" in events[closed] else "code"),
+                "dial": dial_i, "ready": ready_i, "ready_before_closed": None if ready_i is None else
+                (closed is None or ready_i < closed), "before": None, "after": None}
+        if ready_i is not None:
+            line["before"], line["after"] = socket_networks(
+                readings, events[dial_i]["at"] - offset, events[ready_i]["at"] - offset)
+        out.append(line)
+    return out
+
+
+def socket_networks(readings, dial_at, ready_at):
+    """The sockets' networks in the last reading before the dial, and the new sockets' in the first reading after its
+    ready that holds a port the earlier did not; None for a reading missing."""
+    earlier = [r for r in readings if r["unix_ms"] < dial_at]
+    if not earlier:
+        return None, None
+    old = {s["port"] for s in earlier[-1]["sockets"]}
+    later = next((r for r in readings if r["unix_ms"] > ready_at and {s["port"] for s in r["sockets"]} - old), None)
+    return (sorted(s["network"] for s in earlier[-1]["sockets"]),
+            later and sorted(s["network"] for s in later["sockets"] if s["port"] not in old))
+
+
+def switch_dials(row, readings, offset):
+    """Per switch, every dial it brought, in the worker's order: the link type the latest `change` since the switch
+    named (None before any), how many `change`s since the switch came before it, its time after the switch on the
+    readings' clock (to order dials across rounds, not a phone's time), and its sockets as `switch_order` reads them."""
+    events = row["result"]["events"] if row.get("result") else []
+    ats = [s["at"] for s in row["switches"]] + [float("inf")]
+    out = []
+    for k, sw in enumerate(row["switches"]):
+        named, changes = None, 0
+        for e in (e for e in events if sw["at"] <= e["at"] < ats[k + 1]):
+            if e["kind"] == "change":
+                named, changes = e["link"]["type"], changes + 1
+            elif e["kind"] == "dial":
+                ready = next((r for r in events if r["kind"] == "dial-ready" and r["dial"] == e["dial"]), None)
+                before, after = socket_networks(readings, e["at"] - offset, ready["at"] - offset) if ready else (None, None)
+                out.append({"round": row["round"], "arm": row["arm"], "to": sw["to"], "dial": e["dial"],
+                            "on_change_naming": named, "changes_before": changes,
+                            "after_switch_ms": round(e["at"] - offset - sw["at"]), "ready": ready is not None,
+                            "before": before, "after": after})
+    return out
+
+
 def per_round(rounds, readings):
     """`began` and `ended` are handover.py's host-clock milliseconds, as is each reading's `unix_ms`."""
     out = []
@@ -114,6 +229,13 @@ def main(argv=None):
     s.add_argument("--cycles", type=int, default=3)
     s.add_argument("--timeout", type=float, default=30)
     sub.add_parser("watch").add_argument("--every", type=float, default=2)
+    for cmd in ("order", "dials"):
+        o = sub.add_parser(cmd)
+        for name in ("handover", "sockets", "clocks"):
+            o.add_argument(name)
+    k = sub.add_parser("sockets")
+    k.add_argument("--port", type=int, default=4433)
+    k.add_argument("--every", type=float, default=1)
     r = sub.add_parser("rounds")
     r.add_argument("handover")
     r.add_argument("watch")
@@ -124,9 +246,17 @@ def main(argv=None):
         switch(a)
     elif a.cmd == "watch":
         watch(a)
+    elif a.cmd == "sockets":
+        watch_sockets(a)
     else:
         rows = lambda path: [json.loads(l) for l in open(path) if l.strip()]
-        for line in per_round(rows(a.handover), rows(a.watch)):
+        if a.cmd in ("order", "dials"):
+            readings, offset = rows(a.sockets), offset_ms(open(a.clocks).read())
+            per_row = switch_order if a.cmd == "order" else switch_dials
+            lines = [line for row in rows(a.handover) for line in per_row(row, readings, offset)]
+        else:
+            lines = per_round(rows(a.handover), rows(a.watch))
+        for line in lines:
             print(json.dumps(line))
 
 
