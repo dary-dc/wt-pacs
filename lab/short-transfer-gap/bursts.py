@@ -1,3 +1,9 @@
+#!/usr/bin/env python3
+"""Each large transfer in a Chromium net log (over 400 kB of stream data in one session) as its round-trip bursts:
+arrivals more than 40 ms apart start a new one; the acknowledgements Chromium sent over it.
+
+  bursts.py NETLOG.json
+"""
 import json,sys,collections
 d=json.load(open(sys.argv[1]))
 types={v:k for k,v in d['constants']['logEventTypes'].items()}

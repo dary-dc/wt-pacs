@@ -88,6 +88,66 @@ before stage 1:
 * Predictions: WIP finishes in five bursts and ties S, S ÷ WIP − 1 inside −5 % to +5 %; WI between W and WIP,
   WI ÷ W − 1 between −15 % and −5 %. Refuted if WIP keeps S ÷ WIP − 1 below −5 %.
 
-## Results
+## Results (2026-12-22, **measured** unless labelled)
 
-*Not yet run.*
+The protocol above was pushed at `6d2538a4a`, stage 3's addendum at `64db478f5`, each before its first counted row.
+The W arms ran the binary `lab/short-transfer-gap/build.sh` made from `dee89ed29` (the server's code is
+`claude/release-v0`'s `aa8e4958e`). Rows: [`lab/short-transfer-gap/rows/`](../../../lab/short-transfer-gap/rows/),
+read by `read.py`; 16 rounds each after round 0, no void check in any stage. Medians of the time from the ask to
+the last frame in hand, ms; X ÷ Y − 1 with its 95 % interval.
+
+| stage | arms (median ms) | the rule's statistics |
+| --- | --- | --- |
+| 1 | W 788, W′ 788, S 648 | S ÷ W − 1 **−17.9 % [−18.0, −17.7]**; W′ ÷ W − 1 +0.2 % [−0.2, +0.4], so m = 0.5 % |
+| 2 | W 788, S 648, WP 750, WB 466 | WP ÷ W − 1 **−4.8 % [−4.9, −4.6]**; S ÷ WP − 1 −13.6 % [−13.7, −13.5]; WB ÷ W − 1 −41.1 % [−50.9, −33.7] |
+| 3 | W 790, S 648, WI 712, WIP 642 | WI ÷ W − 1 **−9.9 % [−10.1, −9.6]**; WIP ÷ W − 1 −18.7 % [−18.9, −18.7]; S ÷ WIP − 1 **+1.1 % [+1.0, +1.1]** |
+
+* **The gap appears** in the namespace, at the real path's size: −17.9 % against −18.8 % and −20.8 % there.
+* **Pacing is part of it, not all**: WP closes 38 of the 140 ms (by the rule, *partly*). The prediction (−20 % to
+  −8 %) is refuted.
+* **The first flight and pacing together close it**: WIP is 1.1 % *ahead* of S. WI alone closes 78 ms. Stage 3 was
+  added after stages 1 and 2 were read (its addendum), so it is a test of a reading, not of a prediction made blind.
+* **The slow-start exit is not it**: no congestion event in any traced W or WP fill, and the relay dropped or
+  overflowed nothing in any stage (its tally: 0 lost, 0 overflowed on every port).
+* **Acknowledgement handling is not it, as far as the client shows**: Chromium sent 77 acknowledgements over each S
+  transfer and 81-85 over each W one (net log), and every arm's bytes arrive doubling each round trip.
+* **The mechanism, from the traced pass's net log** (`rows/traced/bursts.txt`, three checks an arm): S's MP4 arrives in
+  five round-trip bursts, 16, 32, 63, 126 and 233 kB; unpaced W's in six, 10, 22, 45, 92, 177 and 112 kB. Both double;
+  S starts from 16 kB and W from 10 kB (*derived*: 12 000 B of window less the packets' and 64 streams' framing),
+  so W needs a sixth round trip for its last 112 kB. Paced, W spreads each round over the next, and the bursts merge.
+* **WB** (`--congestion bbr`, the product's default) finished in 466 ms, 39 % ahead of S. *Source read*: quinn's
+  `BbrConfig` starts at 200 × 1 200 = 240 000 B (`congestion/bbr/mod.rs`, `K_MAX_INITIAL_CONGESTION_WINDOW`), so half
+  the series leaves in the first flight; the arm informs and decides nothing.
+* **Frame 0** (informs): W's first frame took 511 ms against S's 245, in every stage and unchanged by WP. The net log
+  shows the first packet of every one of the 64 frames' streams before frame 0 ends. *Theory, from quinn's source*:
+  a stream joins the send queue at priority 0 when wtransport writes its header, and the server's `set_priority`
+  acts only once that entry is sent, so each frame's first packet goes round-robin before the ranks hold. On the
+  real path W's frame 0 tied S's (243 / 246 ms), so either that build did not do this or the path hid it; not tested
+  here.
+
+**Verdict, with its scope.** On this rig (one namespace, the userspace relay at 120 ms and 50 Mbit/s with no loss,
+headless Chromium, the 467 kB AV1 series), the short-transfer gap is **two costs of our server, measured**: a first
+flight of 10 kB against nginx's 16 kB, which costs one round trip on a 467 kB transfer (−9.9 % when removed), and
+quinn's pacer, which spreads each slow-start round into the next (−4.8 % alone; with the larger window, the two
+together remove the whole gap). Neither is a protocol cost. Not shown: that the real path's gap has the same cause
+(the arithmetic of five against six doublings holds there in theory; its frame-0 tie is consistent with it, since a
+16 kB frame needs two flights from 10 kB or 16 kB alike), that nginx's 16 kB comes from its own window rather than
+the page that warmed its connection (no cold S arm), or anything at another size, path or loss.
+
+**Where the host saturates.** Load average 0.3-0.5 on 4 cores through every stage; the fastest arm's last round
+(233 kB) crosses the 50 Mbit/s link in about 37 ms (*derived*); relay sojourn p99 17-19 ms for the unpaced arms,
+3 ms for the paced; nothing claimed above 50 Mbit/s.
+
+**Instrument note.** A first stage 2 ran with the pacing patch silently not applied (`git apply` skips a git-style
+patch inside a work tree): WP tied W, 0.0 % [−0.3, +0.5]. Found by checking the built source for the patch; its rows
+are kept as `stage2-pacer-not-patched-2026-12-22.jsonl`, read as two W arms; `build.sh` now fails when the patch is
+missing; stage 2 was rerun whole.
+
+**What it means for the owner.** Our server is a round trip slower than an ordinary HTTP/3 server on a transfer of
+half a megabyte because it starts by sending 10 kB where nginx sends 16 kB: both then double every round trip, so we
+need six round trips where it needs five. Our sending is also spread evenly over time (paced), which on top costs
+about 40 ms more. Starting with a 19 200-byte window and not pacing made our server 1 % faster than nginx here. These
+are settings and a library behaviour, not the protocol, and a product change (the initial window is the owner's open
+question T2; pacing is inside quinn) is a separate decision: pacing protects shallow-buffered links (*theory*), which this rig,
+with a 500-packet queue and no loss, does not test. Under BBR, the current default, our server already beats nginx
+here by 39 %, because quinn's BBR starts with a 240 kB window.
