@@ -349,7 +349,7 @@ any keep part (`keepMs` > 0) the stop spared the whole keep order, every frame p
 frame; and on the product's viewer the jump went to its slow mode with a stop of either kind 29 of 48 times, without
 15 of 40 (§7.1 there, Fisher one-sided p 0.03).
 
-**The change** (`client/transport/downloader.js`, `keepReach()`): the stop spares the decode part, the whole groups of the
+**The change** (`1c52edcab`, `client/transport/downloader.js`, `keepReach()`; gone with the call by the outcome below): the stop spares the decode part, the whole groups of the
 keep order's head that goodput × `keepMs` covers (what the keep part fetches), and what an ask waits on; past that reach
 it stops the keep part's frames in flight. Under *nearby* (`keepMs` 0) it is the stop as before. Its test
 (`downloader.test.mjs`, *a jump stops the keep part past its reach*) fails on the parent `c795c2248` and with the reach not
@@ -430,12 +430,14 @@ rule's weakness. So: **no effect of the stop on the jump is shown on the product
 reaches every arm about half the time and decides each median, and its cause is the jump's slow-mode diagnosis's
 (`claude/jump-slow-mode`), not named here.
 
-**What lands, and what follows.** The cap (`keepReach()`) lands behind its test: under a keep part the stop no longer
-spares the whole keep order, and here it changes nothing measurable because at 20 Mbit/s the reach is the whole rest
-(§8's prediction, met). By the rule the stop is **not proposed for the product's viewer**: PR 632's case for it rests on
-the stand-in page (§6), and on the viewer it shows no gain on the jump in either preset. §8's outcome table said the
-call is then removed; the brief behind this section says the cap lands if its test holds, and removing the call would
-remove the cap, so the call stays on this branch and the choice is the owner's with PR 632 (below).
+**What lands, and what follows.** By the rule the outcome is **DROP**, and as §8's table says, the call is removed from
+the downloader (`2d3613cb3`): the diff from `c795c2248` is `lab/jump-stop-viewer/no-stop.patch`, the stop's downloader
+tests go with it, and the TypeScript session's `stopFrames` and its contract clauses stay, with no caller in the
+downloader. The stop is not proposed for the product's viewer: PR 632's case for it rests on the stand-in page (§6), and on
+the viewer it showed no gain on the jump in either preset. *Corrected 2026-12-22, by this section's review:* this
+paragraph said "the cap (`keepReach()`) lands behind its test" and "the call stays on this branch and the choice is the
+owner's", reading the brief's two steps as exclusive. They are in sequence: the cap landed at `1c52edcab` behind its
+test (mutated, killed), then §8's rule decided whether the stop stays at all, and it does not.
 
 **Scope.** One series, `dbts_b1-q8-g8` (50 frames of 2560×3328, W 15, groups of 8; this build's bundle 23 208 296
 bytes); one link through the relay (20 Mbit/s, 40 ms round trip, a 170-packet queue, no loss); one 4-vCPU cloud container,
@@ -448,6 +450,6 @@ jumps per setting. With today's setting the jumps with the stop were slower more
 more often, by about as much. Put together, the stop makes no difference to how long a far jump takes on the viewer: about
 half of all jumps, with it or without, take the slow path of 1 to 2 seconds instead of about 0.6, and that slow path is
 what is being diagnosed separately. The stop was also fixed so that, with *wider*, it really does stop downloads ahead
-that the jump left far behind; on this link it made no measurable change. The rule written before the test says the
-stop is not proposed for the viewer, since it showed no gain there; whether to keep it for the gain the earlier
-stand-in test showed, or to remove it, is your call on PR 632.
+that the jump left far behind; on this link it made no measurable change. The rule written before the test says that
+when the stop does no better on the viewer it comes out, so the viewer's downloader no longer calls it; the session keeps
+the ability to stop a frame, unused. PR 632's stop is not proposed for the viewer.

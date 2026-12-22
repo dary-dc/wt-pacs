@@ -27,7 +27,7 @@ and the downloader takes any module exporting `TransportSession` as `config.tran
 | `requestFrame(i)` | one frame, the interactive path; a promise per ask |
 | `fillFrames(from, to, onFrame, onError?)` | a fill **pushed** as it lands, no waiter per frame — §Fills are pushed |
 | `endStream()` | **stop a running fill without ending the session** |
-| `stopFrames(keep)` | stop the media stream of each frame in flight that `keep` refuses and no ask waits on; WebTransport's TypeScript session alone, which the downloader calls when a want leaves its run ([`transport/evidence/a-jump-during-a-fill.md`](transport/evidence/a-jump-during-a-fill.md)) |
+| `stopFrames(keep)` | stop the media stream of each frame in flight that `keep` refuses and no ask waits on; WebTransport's TypeScript session alone; the downloader does not call it (on the viewer it showed no gain: [`transport/evidence/a-jump-during-a-fill.md`](transport/evidence/a-jump-during-a-fill.md) §8) |
 | `releaseWireBuffer(buffer)` | hand a delivered frame's buffer back to the session's ring ([`decode/README.md`](decode/README.md) §The wire buffer ring) |
 | `stats()` / `close()` | `closed`, `inFlight`, `lastByteAt`, … / end the session now |
 
