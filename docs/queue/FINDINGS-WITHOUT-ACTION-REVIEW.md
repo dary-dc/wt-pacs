@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:37 UTC
-heartbeat: 2026-12-22 15:37 UTC
+heartbeat: 2026-12-22 15:40 UTC
 by: pXMoVEEn
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends with "no blocker" (nothing to merge: the output is the ledger page) or bloc
 
 ## Resume
 
+2026-12-22 15:40 UTC: 15:58 UTC: six rows read against sources and code at 822bfd511; B1 (EXACT-PAUSES-FILL drops the owner's route R and P+B from the §5 protocol), B2 (DECODER-REPIN's per-cell adoption of one compiler pin), M1, M2, m1-m4 found; next: docs/queue/FINDINGS-WITHOUT-ACTION-REVIEW/findings.md, fix row and review appended, affected rows' needs moved
 2026-12-22 15:37 UTC: claimed. Next: the brief.
 
 ## Result
