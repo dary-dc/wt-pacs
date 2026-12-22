@@ -10,4 +10,6 @@ cp "$HERE/quinn-proto-0.11.19-lab-no-pacing.patch" "$DIR/patches/"
 sed -i 's/WHAT="probe-every-space reply-repeated-initial"/WHAT="probe-every-space reply-repeated-initial lab-no-pacing"/' "$DIR/scripts/patch_crate.sh"
 grep -q 'lab-no-pacing"' "$DIR/scripts/patch_crate.sh"
 (cd "$DIR" && cargo build --release -q -p series-server --features lab-levers,telemetry)
+# git apply skips, silently, a git-style patch for a path outside the directory it runs in, so the build is checked.
+grep -q WTPACS_LAB_NO_PACING "$DIR"/target/release/build/quinn-proto-*/out/quinn-proto-0.11.19/src/connection/pacing.rs
 echo "$DIR/target/release/series-server"
