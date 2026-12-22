@@ -165,12 +165,12 @@ async function visit(round, name, kind, prev) {
     "--drop-log", `${T}/drops.log`], `${T}/relay.log`);
   let server, browser;
   let closing = false;
+  const netlog = NETLOG && path.join(path.resolve(NETLOG), `${FORM}-${RUN}-r${round}-${kind}-${name}`);
   try {
     const netns = (await until(`${T}/relay.log`, "READY")).match(/server_netns=(\S+)/)[1];
     row.tcpSettings = tcpSettings(netns);
     server = await startServer(arm, netns);
     row.banner = server.banner;
-    const netlog = NETLOG && path.join(path.resolve(NETLOG), `${FORM}-${RUN}-r${round}-${kind}-${name}`);
     const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? []),
       ...(netlog ? [`--log-net-log=${netlog}.netlog.json`, "--net-log-capture-mode=Default"] : [])];
     browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
