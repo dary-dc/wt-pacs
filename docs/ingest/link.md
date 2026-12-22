@@ -987,10 +987,11 @@ packer's: the script resends the same bytes) and deletes nothing.
 
 ### 12.6 Metadata compression
 
-The owner's 2026-10-26 direction: configurable per site at the sender; the receiver accepts both by the zstd magic
-number. **The carrier never opens a package**, so nothing in it depends on the choice: the switch is the PCS's packer's
-setting per site, and the check — a zstd frame begins with the bytes `28 B5 2F FD` (RFC 8878 §3.1.1) — is the
-receiver's when it opens the metadata member (design-state §3 step 4).
+The owner's 2026-10-26 direction was configurable per site at the sender, the receiver telling the two forms by the
+zstd magic number. *2026-12-22:* the sender's `plain` setting is removed, no link having been found where it gains
+(ADR §15.9); the sender writes one zstd frame always. **The carrier never opens a package**, so nothing in it depends
+on the form: the check — a zstd frame begins with the bytes `28 B5 2F FD` (RFC 8878 §3.1.1) — is the receiver's when
+it opens the metadata member (design-state §3 step 4).
 
 ### 12.7 Tests, each mutated
 

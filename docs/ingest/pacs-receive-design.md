@@ -99,7 +99,8 @@ PDF, which at this point should agree"; they do not, so:
   for updates (removals and previous hashes), the "something" the 10-25 decision above waits for.
 * **Proposed (#177), the sender's build** (pcs-transfer §15, theory): layout 2 — a 5-line header `package` (`layout 2`,
   `kind series|addition`, `study`, `unit`, `revision`; `update` reserved), one inner pax tar `metadata` holding every
-  group (one zstd frame on the limited-link profile, plain otherwise, told by the magic), `<S>/series.sbnd` as it is;
+  group (one zstd frame on the limited-link profile, plain otherwise, told by the magic;
+  *2026-12-22:* always zstd, the plain profile removed, pcs-transfer §15.9), `<S>/series.sbnd` as it is;
   an allow list, exit 5 on a tree it cannot pack; deterministic bytes (sorted, mode 0644, uid/gid 0, mtime 0, crates
   locked), so a rebuild keeps its name; `sender EXAM_DIR SERIES...` idempotent, kept revisions sent oldest first; a
   refusal resends the kept bytes, a rebuild only when they fail their name. The receiver's changes are its §15.11

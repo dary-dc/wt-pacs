@@ -37,14 +37,13 @@ struct Args {
 
 struct Profile {
     outbox: PathBuf,
-    compressed: bool,
     script_env: Vec<(&'static str, String)>,
 }
 
 impl Profile {
     fn read(path: &Path) -> Result<Profile> {
         let text = fs::read_to_string(path).with_context(|| format!("{}", path.display()))?;
-        let (mut outbox, mut compressed, mut script_env) = (None, true, Vec::new());
+        let (mut outbox, mut script_env) = (None, Vec::new());
         for line in text
             .lines()
             .map(|l| l.split('#').next().unwrap_or("").trim())
@@ -55,7 +54,6 @@ impl Profile {
             let (key, value) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
             let value = value.trim().to_string();
             match (key, value.as_str()) {
-                ("metadata", "zstd" | "plain") => compressed = value == "zstd",
                 ("outbox", _) => outbox = Some(PathBuf::from(value)),
                 _ => match SCRIPT_SETTINGS.iter().find(|(name, _)| *name == key) {
                     Some((_, var)) => script_env.push((*var, value)),
@@ -71,7 +69,6 @@ impl Profile {
         }
         Ok(Profile {
             outbox: outbox.context("the profile sets no outbox")?,
-            compressed,
             script_env,
         })
     }
@@ -114,7 +111,7 @@ fn series(profile: &Profile, exam: &Path, unit: &str) -> Result<u8> {
             }
         }
     }
-    match sender::next(&outbox, exam, unit, profile.compressed)? {
+    match sender::next(&outbox, exam, unit)? {
         Some(n) => send(profile, &outbox, exam, unit, n),
         None => Ok(0),
     }

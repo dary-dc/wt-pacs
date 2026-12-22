@@ -50,7 +50,7 @@ fn receiver(setup: &Setup, judging: Arc<AtomicBool>, mut judge: Judge) -> Arc<Mu
 fn profile(setup: &Setup, outbox: &Path, extra: &str) -> PathBuf {
     let path = setup.dir.join("profile");
     let text = format!(
-        "metadata zstd\ncarrier https://{}\ncert {}\nkey {}\ncacert {}\n\
+        "carrier https://{}\ncert {}\nkey {}\ncacert {}\n\
          stall 5\nbackoff 1\npoll 1\noutbox {}\n{extra}",
         setup.addr,
         setup.site_a.cert_pem.display(),
@@ -143,7 +143,7 @@ async fn a_refusal_resends_the_kept_bytes() {
     let outbox_dir = setup.dir.join("outbox");
     let profile = profile(&setup, &outbox_dir, "");
     let outbox = Outbox::open(&outbox_dir).unwrap();
-    sender::next(&outbox, &exam, UNIT, true).unwrap();
+    sender::next(&outbox, &exam, UNIT).unwrap();
     let good = fs::read(kept(&outbox_dir)).unwrap();
     let mut bad = good.clone();
     bad[2000] ^= 1;
