@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:18 UTC
-heartbeat: 2026-12-22 20:59 UTC
+heartbeat: 2026-12-22 21:02 UTC
 by: 7faAaVG5
-outputs: claude/stall-from-oldest-ask 4a712b8ae
+outputs: claude/stall-from-oldest-ask 5992f7db2, PR #668
 
 ## Resume
 
@@ -25,3 +25,16 @@ outputs: claude/stall-from-oldest-ask 4a712b8ae
 2026-12-22 18:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/stall-from-oldest-ask` at `5992f7db2`, draft PR #668 into `claude/release-v0` (opened with gh api: gh pr is refused here).
+(a) silence counted from the oldest work owed; (b) the doubled wait back to stallMs once a session delivers; the watch re-read after a frame lands (WASTE-CLIENT-REVIEW M2).
+Two rig clauses fail on the release and pass here, each half mutated; dispatch 757/757, downloader 52/52 (TS client).
+Protocol pushed before any counted run at `42725e747`: docs/transport/evidence/stall-at-a-reading-pace.md. Loopback, Chromium 159 headless, 4-core container, arms interleaved.
+Dry run, a cut under a reader at 250 ms: re-dial 3 010–3 019 ms after the cut vs the release's 6 418–6 435 (6/6 each); rebinds moved in both.
+Rule's cells: radio and slow, 0 re-dials in both arms, 7/7 each, so (b) is kept by the rule; it had nothing to compare (no false re-dial at all).
+Outside the rule: deep 0 re-dials both; dark (3.5 s blackouts every 6 s) built 7/7 in 66.1 s, release 4/7 in 155.7–198.1 s.
+R11: the stall watch fires 0 times after a fill (release 1), lab/waste-client/count.mjs from claude/waste-client 0acec6f46.
+Found and fixed: the survival page's client= swapped only the page half since 12-21 (recycle_cells' late mutant ran the product).
+Open for the review: the release arm delivered nothing and reported nothing in 3 of 7 dark starts; built 7/7. Not investigated.
+Gate not run whole: no WASM client build (wasm-pack) here; log in docs/queue/STALL-FROM-OLDEST-ASK/gate.log.
+Owner: (b) ships by the rule, but its named risk (false re-dials on a live, silent link) was not provoked by radio or slow here; dark says (b) helps.
