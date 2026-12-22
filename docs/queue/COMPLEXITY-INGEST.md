@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 00:13 UTC
+heartbeat: 2026-12-22 00:21 UTC
 by: djvPCh8X
-outputs: (none yet)
+outputs: claude/work-ledger, a4c0f3d38, docs/queue/COMPLEXITY-INGEST/page.md; no PR
 
 ## Plan
 
@@ -24,3 +24,13 @@ Checked: each line count rerun by `wc -l`, each commit cited resolved by `git sh
 2026-12-22 00:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Page: docs/queue/COMPLEXITY-INGEST/page.md (a4c0f3d38), read-only at claude/release-v0 aa8e4958e; one cloud container, nothing timed; receiver 52 and carrier/sender/study-db/from-disk/pacs-verify 59 tests passed.
+15 rows in full by cost over benefit, 23 in one line. Highest cost for least shown: the second (Rust) ingest and its parity harness;
+lossless AV1 (adopted for no series, measured) and the off-by-default lossy mode in the product ingest; receiver branches for `update`
+and series revisions > 1 that no producer writes; the empty `Downstream` hook; check-fastpath (0 tests, not shipped).
+Pays: the package checks (security, data loss), metadata zstd (measured 0.12–10.8 s saved on emulated links), the exactness check.
+Unproven: device read-back and integrity_check per package (cost estimated, no fault ever caught), resumable upload (M never measured).
+Defect, derived from reading, not run: joined as built, carrier and receiver disagree on the status file's place and words, so
+send-package.sh's 404 path would resend forever; one test (receiver over a carrier root) settles it.
+No line doc touched: the row's only output is on claude/work-ledger. Next: COMPLEXITY-DEFENCE.
