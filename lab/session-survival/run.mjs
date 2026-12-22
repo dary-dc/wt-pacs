@@ -31,6 +31,8 @@ const BLINK_AT = Number(arg("--blink-at", 0));
 const ASKS = Number(arg("--asks", 0));
 /** Appended to the page's query: `recycle=N`, `sha=1`. */
 const QUERY = arg("--query", "");
+/** `--change`: at the cut, the worker's connection fires `change`, as a phone's would on a switch. */
+const CHANGE = process.argv.includes("--change");
 
 const sock = dgram.createSocket("udp4");
 const poke = (m) => new Promise((r) => sock.send(m, CONTROL, "127.0.0.1", () => r()));
@@ -47,6 +49,9 @@ const browser = await chromium.launch({
     "--disable-backgrounding-occluded-windows",
   ],
 });
+
+/** Headless Chromium fires no `change` for DevTools' emulated connection, so the worker is handed one: observe.js. */
+const changeNetwork = (page) => page.evaluate(() => new BroadcastChannel("wtpacs-emulate").postMessage("change"));
 
 async function runOne(variant) {
   const page = await browser.newPage();
@@ -65,6 +70,7 @@ async function runOne(variant) {
     await page.waitForFunction((n) => (globalThis.__wtpacsFrames ?? 0) >= n, CUT_AFTER, { timeout: 60000 });
     cutAt = Date.now();
     await cut();
+    if (CHANGE) await changeNetwork(page);
   }
   const blinks = BLINK_EVERY ? setInterval(() => poke(`blackout ${BLINK_MS}`), BLINK_EVERY) : null;
   const blink = BLINK_AT ? setTimeout(() => poke(`blackout ${BLINK_MS}`), BLINK_AT) : null;
@@ -97,6 +103,8 @@ async function runOne(variant) {
     resumedAtMs: (r.resumedAt ?? []).map((t) => Math.round(t - r.issuedAt)),
     recycledAtMs: (r.recycledAt ?? []).map((t) => Math.round(t - r.issuedAt)),
     sha: r.sha ?? {},
+    events: r.events ?? [],
+    clock: r.clock ?? [],
   };
 }
 

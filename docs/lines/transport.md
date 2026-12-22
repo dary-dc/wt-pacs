@@ -102,12 +102,16 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
+| #583 | a network change's split: the lab page's worker rows, the phone's network log (`lab/devices/phone_net.py`), and `change=redial|recycle`, `follow=always|failure` off unless asked (`claude/network-change-split-tools`, 2026-12-21) | draft; blind review's B1, M1, m1–m5 closed 2026-12-21 (an idle `change=redial` now dials at once); its fix review's M1 and m1 closed 2026-12-21 (an idle re-dial that opens gives the re-dial budget back, so every change dials; five refused ones still end it), that fix's review next |
 
 ## Owed runs
 
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* A network change split on a phone (`claude/network-change-theory:docs/transport/evidence/network-change.md` §6,
+  measurements 1–3), with PR 583's tools: the worker's rows beside `phone_net.py`'s log, then `follow=` and
+  `change=recycle`. Not yet run: the logcat line and `ip monitor` are unseen on a phone.
 
 ## Waits for the owner
 

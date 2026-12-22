@@ -69,3 +69,33 @@ server and relay, Williams-ordered, every frame hashed against its source, runs 
 a phone, Wi-Fi off and back under paced asks (`?pace=MS`), the downloader as built; its verdicts, an outcome a switch,
 join the page's rows with the server's path rows. [`handover_dry.sh`](handover_dry.sh) checks the tool on one host, the
 relay's `rebind` standing for a move and its `cut` for a death.
+
+## The worker's rows
+
+The page's worker is [`worker.js`](worker.js): [`observe.js`](observe.js), then the product's downloader unchanged.
+`observe.js` wraps `WebTransport` and `fetch` and listens as the downloader does, and posts a row for each `online`,
+`offline` and `change` (with `navigator.connection`'s fields), each dial's start (`dial`, its number and opening ask),
+`dial-ready` and `dial-failed`, `close` when the downloader closes a session itself (a resume's or a recycle's
+retire), `closed` with the close's code and reason or the error, and each fetch (the transport
+file's). Every row's `at` is `performance.timeOrigin + performance.now()`, the clock the page's frames are on; the
+result's `events` holds them and `clock` pairs `at` with `Date.now()` at the start and the end, so a phone's own log
+on its wall clock (`lab/devices/phone_net.py`) can be laid beside them. The wrappers add handlers and change nothing
+the downloader does.
+
+**Options, off unless asked** (lab keys, `client/transport/consumer.js` `LAB_KEYS`; the viewer passes neither):
+
+* `change=redial` — a `change` or `online` resumes the session at once instead of waiting for the stall, even
+  between asks with nothing owed (`offline` only watches); an idle re-dial that opens gives the re-dial budget back,
+  so every change dials, and five refused re-dials in a row still end it;
+  `change=recycle` — dials the replacement while the old session still delivers and swaps (make before break).
+* `follow=always` — reads the transport file before each re-dial, as the viewer does; `follow=failure` — re-dials
+  with the pair in hand and reads the file only after a dial fails.
+
+Any other value of `change=` or `follow=` is refused by name: the page throws and records nothing.
+
+`run.mjs --change` hands the worker a `change` at the cut (headless Chromium fires none for DevTools' emulated
+connection); `--query` passes the options. Each row was seen once in the cut cell on one host, 2026-12-21: off,
+`change=redial`, `change=recycle`, `follow=always`, and `change=redial&follow=failure` behind a 7 s blackout, where the
+first re-dial failed and the file was read before the next. Rows: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS/headless/`; each
+seen again with the `close` row, 2026-12-21, same cell and host: `claude/work-ledger:docs/queue/NETWORK-CHANGE-SPLIT-TOOLS-FIX/headless/`.
+They show the rows exist and are ordered; they time nothing (loopback, one host).

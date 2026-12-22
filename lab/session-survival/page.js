@@ -19,10 +19,23 @@ const PACE = Number(q.get("pace") || 0);
 /** `recycle=N` swaps the session before N bytes; `sha=1` hashes every frame once the fill is done. */
 const RECYCLE = Number(q.get("recycle") || 0) || undefined;
 const SHA = q.get("sha") === "1";
+/** One of `allowed`, or absent; any other value refuses the run by name, so a typo cannot run as the baseline. */
+function option(key, allowed) {
+  const value = q.get(key);
+  if (value !== null && !allowed.includes(value)) throw new Error(`${key}=${value} is not one of ${allowed.join(", ")}`);
+  return value ?? undefined;
+}
+/** `change=redial|recycle` dials at a network change; `follow=always|failure` reads the transport file before each re-dial, or only after a failed one. Absent, the client as it is. */
+const CHANGE = option("change", ["redial", "recycle"]);
+const FOLLOW = option("follow", ["always", "failure"]);
 const bodies = new Map();
 
 const at = () => performance.timeOrigin + performance.now();
 const frames = [];
+/** The worker's rows (observe.js) and pairs of the shared clock with the wall clock, which the phone's own log is on. */
+const events = [];
+new BroadcastChannel("wtpacs-events").onmessage = (e) => events.push(e.data);
+const clock = [{ at: at(), wall: Date.now() }];
 const failures = [];
 const logEl = document.getElementById("log");
 const log = (s) => { logEl.textContent += s + "\n"; };
@@ -47,6 +60,7 @@ function askAgain() {
 let issuedAt = 0;
 
 async function finish() {
+  clock.push({ at: at(), wall: Date.now() });
   const { resumedAt, recycledAt } = client.stats();
   const last = Math.max(...frames.map((f) => f.at));
   const sha = {};
@@ -55,7 +69,7 @@ async function finish() {
     sha[i] = [...d].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
   globalThis.__wtpacsResult = {
-    variant, frames, failures, resumedAt, recycledAt, issuedAt, sha, spanMs: frames.length ? Math.round(last - issuedAt) : null,
+    variant, frames, failures, resumedAt, recycledAt, issuedAt, sha, events, clock, spanMs: frames.length ? Math.round(last - issuedAt) : null,
   };
   globalThis.__wtpacsDone = true;
   client.close();
@@ -64,11 +78,14 @@ async function finish() {
 
 const cfg = await (await fetch("/wt/dev-transport.json")).json();
 client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
-  port: new Worker("/client/transport/downloader.js", { type: "module" }),
+  port: new Worker("/lab/session-survival/worker.js", { type: "module" }),
   decode: false,
   decoders: 0,
   survival: SURVIVAL[variant],
   recycleAtBytes: RECYCLE,
+  networkChange: CHANGE,
+  transportFile: FOLLOW ? new URL("/wt/dev-transport.json", location.href).href : undefined,
+  transportFileOnFailure: FOLLOW === "failure" || undefined,
   onFrame: (f) => {
     frames.push({ i: f.frameIndex, at: at() });
     if (SHA) bodies.set(f.frameIndex, f.bytes);

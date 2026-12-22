@@ -9,12 +9,15 @@ import hmac
 import json
 import os
 import re
+import shlex
 import ssl
 import sys
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+
+import phone_net
 
 HERE = Path(__file__).resolve().parent
 BUNDLE = re.compile(r"^/bundles/([A-Za-z0-9_.-]+)\.sbnd$")
@@ -128,6 +131,7 @@ def main():
     p.add_argument("--port", type=int, default=8443, help="0 picks a free one")
     p.add_argument("--tls", type=Path, help="a directory with cert.pem and key.pem; without it, HTTP (localhost only)")
     p.add_argument("--log", action="store_true")
+    p.add_argument("--phone-net", metavar="ADB", help='the phone\'s network events too, over e.g. "adb -s SERIAL": phone_net.py')
     args = p.parse_args()
     args.token = os.environ.get("DEVICES_TOKEN", "")
     if len(args.token) < 16:
@@ -141,8 +145,13 @@ def main():
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(args.tls / "cert.pem", args.tls / "key.pem")
         server.socket = ctx.wrap_socket(server.socket, server_side=True)
+    end = phone_net.start(shlex.split(args.phone_net), args.out / f"phone-net-{time.strftime('%Y-%m-%d')}.jsonl") if args.phone_net else None
     print(f"port={server.server_address[1]}", flush=True)
-    server.serve_forever()
+    try:
+        server.serve_forever()
+    finally:
+        if end:
+            end()
 
 
 if __name__ == "__main__":
