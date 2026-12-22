@@ -175,6 +175,8 @@ Closes 2026-12-29 23:59 UTC.
 | IDLE-DECODERS-FIX-REVIEW | 12-22 16:30 | IDLE-DECODERS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | EXACT-DECODER-ON-ASK (appended by IDLE-DECODERS-FIX, 12-22 17:50) | 12-22 17:50 | IDLE-DECODERS-FIX-REVIEW done | on `claude/idle-decoders`: the exact downloader's lab options reachable, the page's option (1) pre-registered and run; rows; no PR of its own | 12-28 12:00 |
 | EXACT-DECODER-ON-ASK-REVIEW | 12-22 17:50 | EXACT-DECODER-ON-ASK done | blind, §Reviews; not merged | 12-29 12:00 |
+| IDLE-DECODERS-FIX-2 (appended by IDLE-DECODERS-FIX-REVIEW, 12-22 18:20) | 12-22 18:20 | — | `claude/idle-decoders`; PR 646 updated | 12-27 12:00 |
+| IDLE-DECODERS-FIX-2-REVIEW | 12-22 18:20 | IDLE-DECODERS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-OPEN | 12-22 15:20 | — | `docs/queue/WASTE-OPEN/page.md`, §The waste brief; counts on `claude/waste-open` | 12-25 12:00 |
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
@@ -1068,6 +1070,23 @@ Fixtures and limits as the page's. Default unchanged; a change proposed, not mad
 ### EXACT-DECODER-ON-ASK-REVIEW
 
 By §Reviews: the page's addition before its rows, the rows recomputed, the lever refused outside `LAB_KEYS`, the claim inside its fixtures.
+
+### IDLE-DECODERS-FIX-2
+
+*Plan.* Decides nothing new: closes B1, m1 and m2 of `docs/queue/IDLE-DECODERS-FIX-REVIEW/findings.md`, on `claude/idle-decoders` (PR 646):
+* **B1**: a decoder owed the next frame of its group is not idle: `&& !holdsAGroup(d)` in `idle()`'s `decoders.every(...)`
+  (tried in the review), with a test "a group's next frame on the wire past `idleDecoderMs` is decoded, not failed"
+  (`groupLength: 4`, frame 0 decoded and acknowledged, frame 1 held on the wire past T; the review's `group-probe.mjs`).
+* **m1**: a test that a frame queued inside T keeps the pool and is decoded; then one of the two guards (`dispatch`'s
+  `clearTimeout`, the timer's `idle()` recheck) dropped if the test still kills the other's removal.
+* **m2**: one check that `startOnNeed: true` restarts one decoder, or the clause dropped.
+* The page's §The settings and its scope name the group case; no rerun (nothing changes at `groupLength` 1).
+Checked by: each new test fails on its reverted fix; the client suites and the gate green; nothing else changed.
+
+### IDLE-DECODERS-FIX-2-REVIEW
+
+Blind, §Reviews: B1, m1, m2 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
+branch, commit" or, a second round past, `blocked` for the owner.
 
 ### WASTE-OPEN
 
