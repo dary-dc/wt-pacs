@@ -1,6 +1,6 @@
 # PACS receive and metadata
 
-Last verified 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
+Last verified 2026-12-22 (open defects); 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
 conflicts and the owner's decisions on it: [`../ingest/README.md`](../ingest/README.md) §4a; the ingest's decisions
 table: §4 there.
 
@@ -14,7 +14,7 @@ layout is our input contract. Depth over breadth; theory and a pre-registered me
 
 No row runs on this line (2026-11-20).
 
-* **Defects found, not fixed** (2026-12-22, DEFECT-HUNT): four in the ingest, two of them must-fix (an update to Number
+* **Defects found, not fixed** (2026-12-22): four in the ingest, two of them must-fix (an update to Number
   of Frames makes the next merge drop a served frame; an addition omitting a key such as `codec` is merged), each held by
   an ignored failing test on `claude/defect-hunt`; the server's three and the client's four with them. The list:
   `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`; its review appends the fix rows.
