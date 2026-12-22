@@ -234,7 +234,7 @@ export class DownloaderClient {
 
 /** `opts` as the downloader's configuration; throws what no downloader can start with, before anything starts. */
 export function configOf(opts) {
-  const unknown = Object.keys(opts).find((k) => !(k in PRODUCT_KEYS) && !(k in LAB_KEYS));
+  const unknown = Object.keys(opts).find((k) => !Object.hasOwn(PRODUCT_KEYS, k) && !Object.hasOwn(LAB_KEYS, k));
   if (unknown !== undefined) throw new Error(`unknown option "${unknown}"`);
   // A frame handed to the wrong decoder can decode to something.
   const codec = opts.decoder?.codec ?? "htj2k";

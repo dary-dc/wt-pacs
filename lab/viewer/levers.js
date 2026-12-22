@@ -19,7 +19,7 @@ export function levers(q) {
   if ("digests" in opts && !(Array.isArray(opts.digests) && opts.digests.length)) throw new Error("refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off");
   if ("pixels" in opts && opts.pixels !== "shared") throw new Error(`refused: pixels ${JSON.stringify(opts.pixels)} — "shared", the lab's old arm; transferred frames are the default`);
   const exactOpts = q.get("exactOpts") ? JSON.parse(q.get("exactOpts")) : {};
-  const notLab = Object.keys(exactOpts).find((k) => !(k in LAB_KEYS));
+  const notLab = Object.keys(exactOpts).find((k) => !Object.hasOwn(LAB_KEYS, k));
   if (notLab !== undefined) throw new Error(`refused: exactOpts.${notLab} — the exact downloader's lab keys only`);
   const start = STARTS.find((k) => k in opts);
   if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
