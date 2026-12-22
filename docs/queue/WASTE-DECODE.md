@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:31 UTC
-heartbeat: 2026-12-22 15:31 UTC
+heartbeat: 2026-12-22 15:33 UTC
 by: fctiKcCw
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: rows committed raw on `claude/waste-decode`, the counts recomputable
 
 ## Resume
 
+2026-12-22 15:33 UTC: 15:58 dbts_a1 fetched (56 × 1142×1785, 12-bit); server and TS client built; ingest/tools.sh building. Next: the page with theory and predictions pushed, then counters injected over CDP into page and workers, count on the exact HTJ2K series (and the AV1 pair if demo-series.sh builds it).
 2026-12-22 15:31 UTC: claimed. Next: the brief.
 
 ## Result
