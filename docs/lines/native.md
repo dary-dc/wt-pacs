@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (the app shell, §9 corrected; §In flight and §Owed runs, the migrating client; `lab/switch-client/` after its second fix; the app shell probe, its timed local links), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (the app shell, the migrating client, `lab/switch-client/`, the app shell probe), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -18,29 +18,18 @@ only where it beats the browser on a measurement.
 
 ## In flight
 
-* **An app shell around the page** (2026-12-20): the options read, Tauri 2 with a loopback relay recommended
-  provisionally, a two-phone probe proposed and not queued: [`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md);
-  draft PR 575 into `claude/release-v0`; blind-reviewed 2026-12-20 and corrected the same day (the relay also answers the
-  page's metadata and transport-file fetches and needs the server's `--raw-quic`; App Review 2.5.2 and 4.7; Capacitor's
-  desktop not found; WebSockets' Local Network Access state; quinn untested on iOS); the correction's blind review owed.
-  2026-12-21: the two unknowns read in Chromium 153 and WebKit source, with the probe's pre-registered checks (§9 of the
-  same file; branch `claude/app-shell-probe-theory`, draft PR 581 into `claude/app-shell-options`); blind-reviewed and
-  corrected the same day (B1: in WKWebView an app-scheme page reads `crossOriginIsolated` true without
-  `SharedArrayBuffer`, i1 now tests the memory and i1b the https page; threaded decoders need isolation; the allowlist
-  sits behind a flag on by default); the fix's blind review found that page still shares memory through a shared
-  `WebAssembly.Memory`, corrected the same day (B2); its review owed.
+* **An app shell around the page** (2026-12-20): Tauri 2 with a loopback relay recommended provisionally:
+  [`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), draft PR 575 into `claude/release-v0`;
+  its two unknowns read in Chromium 153 and WebKit source with the probe's pre-registered checks (§9; draft PR 581 into
+  `claude/app-shell-options`); each blind review's blockers corrected the same day (B1, B2), the last review owed.
   Android isolates with the allowlist on WebView 153+ and a `Document-Isolation-Policy` header; WKWebView installs the
   `SharedArrayBuffer` global only on a page loaded through the network, while an app-scheme page still shares memory with
-  workers through a shared `WebAssembly.Memory` (emscripten 3.1.74 starts threads only with the global); WebView does not gate loopback, WKWebView blocks it from an `https` page; the
-  product's cine needs no `SharedArrayBuffer` (only `configOf`'s guard does). The Android probe app is its own row.
-* **`lab/switch-client/`** (2026-12-21, `claude/native-migration-cli`, draft PR 585; reviewed twice, each review's findings
-  closed the same day, the second fix's review next): the tool for native reconnect against native migration and the do-nothing
-  control (`--mode reconnect|migrate|none`), rtnetlink or stall trigger (silence, a failed send, a closed connection),
-  paced or fill asks, one row per event; built for Linux x86_64 and Android aarch64; an emulated switch in network
-  namespaces ran here three times (it works, no time claimed; C0 died on a fill, README), its eleven cells checked by
-  `cells.sh`; the stall trigger's silence ends at every media read, so a slow link with no switch is no change. Against today's server `--zero-rtt`
-  reconnects in 1-RTT (no ticket allows early data). Owed: a run on a device, by the protocol of
-  `docs/native/evidence/native-migration.md` (another row's).
+  workers through a shared `WebAssembly.Memory`; WebView does not gate loopback, WKWebView blocks it from an `https` page;
+  the product's cine needs no `SharedArrayBuffer` (only `configOf`'s guard does).
+* **`lab/switch-client/`** (2026-12-21, draft PR 585, reviewed, no blocker): native reconnect against native migration
+  and the do-nothing control (`--mode reconnect|migrate|none`), rtnetlink or stall trigger, paced or fill asks, a row per
+  event; Linux x86_64 and Android aarch64; an emulated switch in network namespaces ran here (it works, no time claimed;
+  README). Owed: a run on a device by `docs/native/evidence/native-migration.md`'s protocol (another row's).
 
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
@@ -53,20 +42,12 @@ only where it beats the browser on a measurement.
 * **Off the default paths** (2026-12-05, `claude/native-off`, draft #496 into `claude/release-2026-12-04`, for the release after, unreviewed): the server offers
   `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
   does). The image still copies the crate, which the workspace needs to resolve.
-* **The app shell probe** (2026-12-21, draft #584 into `claude/release-v0`): [`lab/devices/app-shell-probe/`](../../lab/devices/app-shell-probe/README.md),
-  an Android app with a plain `WebView` that records isolation (with and without the allowlist), a streamed app
-  response, and the cost of a loopback WebSocket, a message port and a reply proxy for the client inside an app (the
-  unknowns of #575), in two builds targeting API 37 (cleartext allowed by config, and the platform default). Built and
-  smoke-tested in the cloud; both reviews' findings closed 2026-12-21; owed: the review of the second fixes, then the run on the owner's phone,
-  judged by the checks pre-registered in a dated section of the app shell study. iOS is not probed.
-  Extended 2026-12-21 with *Local links, timed* (`page/links.js`): every Android link (loopback WebSocket, the app's
-  scheme, the reply proxy idle and behind a busy UI thread, the message port, the shared-buffer message where offered)
-  timed at 262 144 B frames and a 34 MB fill, interleaved by round, against the local link cost study's §5 checks
-  (branch `claude/local-link-cost`); its protocol and verdict rule fixed in the work ledger before any run. Built,
-  unit tests and desktop smoke green, mutants caught. Reviewed 2026-12-21: one blocker (the fill thresholds were the
-  study's 16-frame bands for a 130-frame fill) and minor findings, all closed 2026-12-21: the thresholds restated from the
-  study's script at 130 frames, the frame rule allowing half the clock bracket, the clock mapping tested in the smoke.
-  Owed: the review of those fixes, then the run on the phone.
+* **The app shell probe** (2026-12-21, draft #584 into `claude/release-v0`, reviewed, no blocker):
+  [`lab/devices/app-shell-probe/`](../../lab/devices/app-shell-probe/README.md), an Android `WebView` app recording
+  isolation, a streamed app response, and the cost of each local link (loopback WebSocket, app scheme, reply proxy idle
+  and busy, message port, shared-buffer message) at 262 144 B frames and a 34 MB fill, interleaved by round, against
+  `claude/local-link-cost` §5's pre-registered checks. Built, unit tests and desktop smoke green. iOS is not probed.
+  Owed: the run on the owner's phone.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
