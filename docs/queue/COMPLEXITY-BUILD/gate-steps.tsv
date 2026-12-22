@@ -1,0 +1,135 @@
+# gate run 50850980975 (job 156947635466), claude/release-v0 aa8e4958e, 2026-12-21, ubuntu-24.04 GitHub runner, caches warm; seconds per run() call, from the gate's own '(N s)' lines
+seconds	step
+1	repo: comment budget
+0	repo: every line doc in docs/lines/ is at most 12 288 bytes (docs/lines/README.md)
+2	repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+0	repo: every doc link, anchor, backticked path and cited archive tag resolves, the docs/ pages' links included
+2	repo: no personal path in a tracked file
+0	quinn: the GSO patch of the default build still applies to crates.io quinn
+0	lab: each closed arm's patch still applies to server/
+0	deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else
+1	deploy: the server's THIRD_PARTY_NOTICES, written again from Cargo.lock, is the one committed
+5	deploy: no known vulnerability in a shipped dependency, the patched crates audited as their crates.io originals; the lab's and the build tools' reported; lab/Cargo.lock names no crate at a version Cargo.lock lacks
+1	deploy: every module the web image's files name is in it
+0	deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value
+0	deploy: the web host keeps a report of schema 1 to 4, never an automated visit's
+47	scripts: README §Demo's pair starter serves the pair whole and stops with it
+1	scripts: the worker start fires each ready row once, at most two running, and only from the ledger's own push
+1	scripts: the worker start fires each ready row once, at most two running, and only from the ledger's own push
+0	scripts: the worker start fires each ready row once, at most two running, and only from the ledger's own push
+2	scripts: the demo's series, planned: the row's sets, each exact, level and Q 8 views, refusals by name
+2	client: build bundles + unit tests
+0	client: build bundles + unit tests
+1	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+1	client: build bundles + unit tests
+0	client: build bundles + unit tests
+5	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+1	client: build bundles + unit tests
+1	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+1	client: build bundles + unit tests
+60	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+1	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+1	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: build bundles + unit tests
+0	client: worker-safe (no artifact reaches for window)
+0	client: the page's HTML preloads the TS client, ahead of the transport file (docs/CLIENTS.md §Choosing the client)
+19	client: transport contract (every implementation, and the race)
+51	client: the downloader in headless Chromium, over each client — the clauses through it, and its dispatch order and per-decoder bound
+133	client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)
+1	client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)
+3	scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)
+29	client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)
+3	client: a dialling link whose port went stale refused by name once the transport file lands (headless Chromium)
+7	client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)
+4	client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)
+6	client: type-check (product, the lab's recorder and its tests, contract and transport-ts tests)
+0	ingest: the split and its merge, every depth, sign and k
+1	ingest: the DICOM reader — order, planes, sign, functional groups, refusals
+11	ingest: the Rust ingest against the Python one — every layout byte-identical at --jobs 1, 2 and 4
+1	ingest: the Rust ingest against the Python one — every layout byte-identical at --jobs 1, 2 and 4
+1	ingest: the Rust ingest against the Python one — every layout byte-identical at --jobs 1, 2 and 4
+7	ingest: a synthetic DICOM series to .sbnd, every frame out of the bundle as written, HTJ2K and AV1
+2	ingest: a synthetic DICOM series to .sbnd, every frame out of the bundle as written, HTJ2K and AV1
+13	ingest to page: a breast ultrasound clip, its colour form and a DBT volume through the DICOM ingest, served, every frame exact in the page and the view worker (headless Chromium)
+4	ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16; the product's value matrix and pair, known gaps named
+1	ingest: optimal quality — its metadata and pairing, every frame from its keyframe, close and not exact, at G 1, 8 and 16; the product's value matrix and pair, known gaps named
+4	client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over
+0	lab: the variant order and its predecessor split
+0	perf: each arm of the nightly's campaign, and the value a round it judges
+0	lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+0	lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+0	lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+0	lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+0	lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+0	lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows
+1	lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check
+0	lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check
+3	lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host
+7	lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host
+24	lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host
+26	lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM
+0	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+0	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+0	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+0	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+2	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+0	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+3	lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's
+1	lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
+0	lab: the AV1 fetch refuses a lossy source its set does not mark
+1	lab: the AV1 fetch writes the frame rate its source states
+0	lab: row 258's verdict rule
+18	server: tests, default features
+20	server: tests, telemetry feature
+3	client: the native core over raw QUIC, against the server and a WebTransport client
+4	client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+2	client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+55	client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
+2	server: compiles without io_uring (the pool path alone)
+1	server: compiles with cert-compression
+11	carrier: the resumable upload, mutual TLS, refusals, and the PCS's script through a proxy that cuts and stalls
+4	sender: the package build from an exam tree, and the sender through the carrier and the PCS's script
+2	common, ingest and tools: wire, envelope, reads from disk, series bundle, study DB, pack-series, check-fastpath and pacs-verify
+6	ingest: the PACS receiver — every step, refusal and crash point (docs/adr/pacs-receiver.md)
+0	tools: pack-series packs the smoke bundle again to the same bytes
+3	lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+7	lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+2	lab: the Go and h3 clients compile
+0	lab: the Go and h3 clients compile
+1	lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+3	lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+20	lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+4	lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+40	perf: counts, not clocks — the client's asks, the server's disk reads and the bytes, against scripts/perf_counts.baseline
+16	client: against the real server, over QUIC and the WebSocket — refusals, an ask during a fill (headless Chromium)
+2	deploy: the web host's nginx answers as dev-server.py, and serves the page's files alone
+200	client: the decoders rebuilt from their pins are the committed bytes (docker, ~3 min)
+0	client: absence check (default bundle carries no telemetry)
+1	server: absence check (default release binary carries no Tap and no lab controller)
+0	absence check (the images and the default build carry no lab code)
