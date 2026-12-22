@@ -169,6 +169,18 @@ Closes 2026-12-29 23:59 UTC.
 | MINOR-DEFECTS-FIX-REVIEW | 12-22 15:20 | MINOR-DEFECTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
 | STAND-IN-AUDIT-FIX | 12-22 14:45 | STAND-IN-AUDIT-REVIEW done | `docs/queue/STAND-IN-AUDIT/page.md` corrected in place | 12-25 12:00 |
 | STAND-IN-AUDIT-FIX-REVIEW | 12-22 14:45 | STAND-IN-AUDIT-FIX done | blind, §Reviews | 12-26 12:00 |
+| STALL-FROM-OLDEST-ASK (from here: appended by FINDINGS-WITHOUT-ACTION, 12-22 16:15) | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/stall-from-oldest-ask` from `claude/release-v0`; tests that fail first; draft PR | 12-26 12:00 |
+| STALL-FROM-OLDEST-ASK-REVIEW | 12-22 16:00 | STALL-FROM-OLDEST-ASK done | blind, §Reviews; not merged | 12-27 12:00 |
+| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| EXACT-PAUSES-FILL-REVIEW | 12-22 16:00 | EXACT-PAUSES-FILL done | blind, §Reviews; not merged | 12-27 12:00 |
+| REPLACED-DECODER-GROUP | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/replaced-decoder-group` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
+| REPLACED-DECODER-GROUP-REVIEW | 12-22 16:00 | REPLACED-DECODER-GROUP done | blind, §Reviews; not merged | 12-27 12:00 |
+| DAV1D-ON-NEED | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/dav1d-on-need` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| DAV1D-ON-NEED-REVIEW | 12-22 16:00 | DAV1D-ON-NEED done | blind, §Reviews; not merged | 12-27 12:00 |
+| DECODER-REPIN | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/decoder-repin` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| DECODER-REPIN-REVIEW | 12-22 16:00 | DECODER-REPIN done | blind, §Reviews; not merged | 12-27 12:00 |
+| LIST-CONNECT-WORKER | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/list-connect-worker` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
+| LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -911,6 +923,45 @@ By §The removals brief of this file.
 ### MINOR-DEFECTS-FIX
 
 *Plan.* The defects DEFECT-HUNT found and no row fixed (its page, the five minor ones): each still true in the release's code, a test that fails first, the fix, or the reason to leave it.
+
+### The findings' fixes
+
+*From* FINDINGS-WITHOUT-ACTION (`docs/queue/FINDINGS-WITHOUT-ACTION/page.md`, read it first: the finding, its source and the code lines are its row there). Each: the smallest change, behind a
+test that fails without it (mutated); a fix that claims a reader's time is adopted only by an interleaved run on the product, its page pushed before the first counted run; no change of default made, only proposed;
+fixtures and limits named. Rows touching `client/transport/downloader.js` (the first three) say in their PR what they share with JUMP-WAIT and MINOR-DEFECTS-FIX.
+
+### STALL-FROM-OLDEST-ASK
+
+*Plan.* Page row 1. (a) The stall measures silence from the oldest work still owed, not the last ask: `issuedAt` set only when nothing was owed; (b) `quietMs` back to `deadlines.stallMs` once a new session delivers a byte,
+as the dial's deadline already returns. Tests: at a reading pace (an ask every 250 ms, no byte) the stall fires by 3 s; after a re-dial that delivers, the next dead path is found at 3 s. Then the handover tool's dry run
+(`connection-migration.md` §its cell, loopback) re-run, both arms interleaved: the re-dial at ≈3 s, not 6.45 s. Risk named: a slow frame on a slow link wrongly called dead (`ARCHITECTURE.md` §Detection by the bytes).
+
+### EXACT-PAUSES-FILL
+
+*Plan.* Page row 2; EXACT-BEHIND-FILL's §5 is the protocol's start, the owner's Amendment 12 the decision. The view's downloader pauses its fill while an exact frame is owed and resumes when it lands or fails; a jump's ask
+is never held. Options simplest first: P (pause the fill's asks), P′ (pause only the keep part), B (bound the fill's bytes in flight) as the second arm. Interleaved against the release on the relay's LOSS, DEEP18, LTE and
+CLEAN forms: the lossless picture's wait and the view's refill, rule written before any row. Adopted only if the wait falls and the refill's cost is named for the owner.
+
+### REPLACED-DECODER-GROUP
+
+*Plan.* Page row 3. In `replace`, a frame of the dead decoder that is not a keyframe is dispatched again from its group's keyframe (from the cache or its copy, else asked of the wire), so the new decoder decodes the group
+through. Test first: G > 1, frame 0 decoded, the decoder lost holding frame 1; frame 1 must arrive, not be withheld. The contract rig's pin changes (`hidden-page-decode.md:71-73` names it): the PR names the changed
+expectation for the owner.
+
+### DAV1D-ON-NEED
+
+*Plan.* Page row 4; the evidence page's form (c), about 13 lines over `av1.js`, `head.js`, `viewer.js`: no preload, each decoder probes WebCodecs with the layouts the metadata names while the session dials, dav1d
+fetched only on a refusal, no `VideoDecoder`, or depth over 10 bits. Its owed rule (3) is re-read against an A/A pair of the reference arm; interleaved run, both routes (accepted, refused): first picture and bytes.
+What it gives a phone whose WebCodecs refuses AV1: nil, said.
+
+### DECODER-REPIN
+
+*Plan.* Page row 5. Re-pin emscripten to the 6.0.x of the measured `em6` glue with `wasmBinary` restored (the codecs page's recipe fix); a test that the glue asks one `.wasm`. Interleaved against today's build with an
+A/A arm on one GitHub runner (§CI machines): decode time a frame on the projections and `ffdm_d`; adopted only where A/A spread is under the effect. The decoders' rebuild is in the gate (docker): CI's run read after the push.
+
+### LIST-CONNECT-WORKER
+
+*Plan.* Page row 6. A failed connect on a page opened from the series list ends that view's downloaders, as a failed dial already does (IDLE-WORKER-FIX). Test first: a connect that rejects leaves no downloader worker.
 
 ### Reviews
 
