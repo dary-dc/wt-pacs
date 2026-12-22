@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 23:07 UTC
-heartbeat: 2026-12-22 23:19 UTC
+heartbeat: 2026-12-22 23:21 UTC
 by: udEZamAt
-outputs: claude/page-messages-trim 05a3b0edc
+outputs: claude/page-messages-trim, b79ccae91, PR 684
 
 ## Resume
 
@@ -14,3 +14,13 @@ outputs: claude/page-messages-trim 05a3b0edc
 2026-12-22 23:07 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/page-messages-trim` b79ccae91, draft PR 684 into `claude/release-v0`, not merged. Read at `claude/release-v0` 524e57ed0 (PR 637 not in it).
+Gone: done.byteCount, coded frame.decoded, closed.reason (the consumer names its own); View.connect's fifth argument becomes View.join(dialled, issuedAt) and the `connect` call carries port, issuedAt, sent only; DownloaderClient.join; View.dial/connectExact `worker` option; perDecoder, askDepth to LAB_KEYS; the `resumed`/`recycled` kinds (stamps now in the downloader's telemetry reply; lab pages, ledger and dispatch contract read them there); paint-worker.js's own onmessage (now painter-worker.js beside the check; painter.js leaves the product web image).
+Kept, by SURFACE-CENSUS-REVIEW: P4's per-route exact tally (B1), progress.at (m1), the one-call View.connect (M2).
+Counted: 2 message kinds gone (resumed, recycled); 11 fields or options gone (3 unread; the connect call's url, certHash, opts; View.dial's returned url, certHash, config; worker ×2); shipped JS −10 lines net in the files changed, plus painter.js (62) out of the product image; node tests +60 net.
+Checks (measured, a cloud container, Node 22, headless Chromium/SwiftShader): the gate's 39 node tests, both tsc checks, the paint check, web-files_test, comment budget pass; 7 tests fail before their change (checks.md). Not run: scripts/gate.sh (stops at the missing WASM build), the dispatch browser contract (its two moved checks type-checked only).
+No frame path moved: nothing timed. Overlap: PR 637 touches the same handler and web-files line; the second to merge resolves by hand.
+Fixtures and limits: no series data used; unit tests on stand-in workers, the paint check's synthetic frames; one container.
+Next: PAGE-MESSAGES-TRIM-REVIEW.
+For the owner, in plain words: the viewer's internal messages lost the parts nothing read, and a few lab-only counters moved to where the lab asks for them. What a reader sees and what an embedding app calls are unchanged, except that the app gets an optional `join` for a link that dialled early. Nothing for you to decide until the review.
