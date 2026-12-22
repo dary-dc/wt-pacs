@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 15:30 UTC
-heartbeat: 2026-12-22 15:34 UTC
+heartbeat: 2026-12-22 15:39 UTC
 by: zv6m1v1p
-outputs: (none yet)
+outputs: claude/waste-client c17bfbb2e; page docs/queue/WASTE-CLIENT/page.md 4d3275440
 
 ## Plan
 
@@ -19,6 +19,7 @@ committed on `claude/waste-client`; the table recomputed by a script from them; 
 
 ## Resume
 
+2026-12-22 15:39 UTC: 16:45 UTC: page pushed (4d3275440) before any counted run; harness c17bfbb2e on claude/waste-client; next: counted run, 5 rounds: NODE_PATH=$(npm root -g) node lab/waste-client/count.mjs --series <ct600>/ct.sbnd --rounds 5 --out lab/waste-client/rows/2026-12-22.jsonl (fixture: lab/waste-client/make_series.sh <dir> 600)
 2026-12-22 15:34 UTC: 16:05 UTC: plan pushed; built server, fixture generator lab/waste-client/make_series.sh (600 frames 512² CT, running), writing the CDP count harness lab/waste-client/count.mjs; next: page.md pushed before the first counted run
 2026-12-22 15:30 UTC: claimed. Next: the brief.
 
