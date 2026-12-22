@@ -148,7 +148,7 @@ W 3, NS 6, WS 5, K2S 4. The three arms with the stop, 15 of 24; those without, 7
 p = 0.02). In the fast mode W is about 80 ms behind N (674 against 594 ms, medians of the
 jumps under 900 ms): the asks are ranked, so what is ahead of the jump's frames is what already sits in the bottleneck,
 the relay's standing queue, which the product's BBR sender keeps standing ([`transport-conclusions.md`](../../transport/transport-conclusions.md),
-the congestion controller's line: "it stands 27–294 ms of queue"); this relay holds 170 packets, 102 ms at 20 Mbit/s (D). So the 80 ms is the
+the congestion controller's line: "it stands 27–294 ms of queue"); this relay holds 170 packets, 82 to 102 ms at 20 Mbit/s for packets of 1 200 to 1 500 bytes (D). *Corrected 2026-12-22 (second review, n2): it gave 102 ms, which takes 1 500-byte packets without saying so.* So the 80 ms is the
 fixture's queue depth filled by the keep part, not a property of K: on a phone link it is that link's standing queue,
 longer behind a deep radio buffer, shorter under queue management (T). *Corrected 2026-12-22 (review, m1); it was given as
 "the keep group in flight".* On 12-02 the same jump waited ×3.5 ([`ask-model.md`](ask-model.md) §12.14, LTE). Not diagnosed: what
@@ -208,10 +208,10 @@ K2C sooner than K2S by 150 ms or more **met** (−268); K2C later than N by 50 t
 
 **Why the letter is not the reading** (M, both runs): the jump is bimodal in every arm, and N itself went to the slow
 mode 1 of 8 times in §6 and 4 of 8 here, so a median of 8 counts modes. Within the fast mode, where the two runs agree,
-every K arm is later than N by 52 to 99 ms (W 674, WS 684, K2S 674 and 682.5, WC 653, K2C 671 against N's 584 to 601;
+every K arm is later than N by 69 to 99 ms (W 674, WS 684, K2S 674 and 682.5, WC 653, K2C 671 against N's 594 in §6 and 584 here;
 medians of the jumps under 900 ms, the split no jump falls near: none between 877 and 1 028 ms), the capped stop
 included: what the keep part has put in the relay's standing queue (§6) costs about 80 ms whatever the stop. *Corrected
-2026-12-22 (review, m2): it gave the upper middle of an even count (K2S 697, N2 611, N 585) as the median, and 60 to 110 ms.*
+2026-12-22 (review, m2): it gave the upper middle of an even count (K2S 697, N2 611, N 585) as the median, and 60 to 110 ms.* *Corrected 2026-12-22 (second review, n1): it gave 52 to 99 ms against "N's 584 to 601", where 601 is N2's.*
 Pooled over both runs the arms with a stop of any kind reach the slow mode 32 of 56 times with K2C (one-sided Fisher
 against 15 of 40 without a stop, p = 0.045) and 29 of 48 without it (p = 0.027). *Corrected 2026-12-22 (review, m3): it
 gave 29 of 48 as "any kind", which leaves K2C out.* The slow mode follows a slower fill (median 3.97 s against 3.67 s),
@@ -326,7 +326,7 @@ before the jump, so K2O's want is N's want throughout (the patch sends the keep 
 differs from N is the capped stop, which NS also carried and which §6 and §7.1 saw reach the slow mode more often. Its
 fast mode is N's (+17 ms); its median is one more slow-mode visit than N's (5 of 7 against 4 of 7). So it loses to the
 slow mode, not to its keep. K2C passes by the median again (−299 ms) and again by fewer slow-mode visits (2 of 5, with 3
-void), and on JUMPMOVE it goes to the slow mode 7 of 8 times: its keep from the open is what the jump meets.
+void), and on JUMPMOVE it goes to the slow mode 7 of 8 times: its keep from the open is what the jump meets. By the letter K2C passes all four cells (JUMPMOVE +112 inside its 226 ms floor), but its JUMP pass rests on the voids: its three voided JUMP visits were all slow (1 065, 1 143, 1 201 ms). The void rule is not independent of the mode here (5 of the 8 voided jumps were slow, each overflowing the relay's queue); with the voids kept, as a sensitivity only, K2C costs JUMP +292 ms and K2O +256, both fail, and Z holds either way. JUMPMOVE's floor (226 ms) is wider than the rule's 50 ms, so by the median that cell cannot show a 50 ms cost at 7 visits. *Corrected 2026-12-22 (second review, m1): it left K2C's reading by the rule unstated and read its JUMPMOVE slow-mode count as a loss.*
 
 **The slow mode and the relay's queue** (M, all three runs): of the 56 jumps here, every one at 900 ms or more came with
 the relay's queue overflowing (4 707 to 31 146 datagrams dropped a visit); of the fast ones, two (N2 on JUMPMOVE, 724 and
