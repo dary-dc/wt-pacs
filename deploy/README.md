@@ -449,6 +449,14 @@ the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab
 **not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
 server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
 
+The registry at times refuses a push with `unknown blob` and takes the same image later: of `image.yml`'s 53 runs from
+2026-12-16 02:55 to 12-22 17:19 UTC, 8 ended failed, every one at a push so (measured, from the Actions API and the runs'
+logs), and the two runs tried again by hand each passed at the same commit, one on its second attempt after a refusal on
+its first, one on its third after a refusal on its second. `deploy/push-image.sh` therefore pushes each
+image up to four times, 10, 30 and 60 s apart, and neither platform's failure cancels the other's pushes. A refusal that
+lasts still fails its job, and the manifests, which need both platforms, are not made. Not yet seen: a run with the
+retry in place (theory: a refusal that passes within about 100 s no longer fails the run).
+
 The checks: `deploy/web-files_test.sh` (both sets: every module named is carried; prod has no `lab/`; dev's `client/` equals
 prod's and its `lab/` is exactly `head.js`'s seven, each let through both ignore files), `scripts/check_lab_absent.sh` (prod's
 recipe, and its whole file set, not only `client/`), and in
