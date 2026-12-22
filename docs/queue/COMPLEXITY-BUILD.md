@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:11 UTC
 heartbeat: 2026-12-22 00:16 UTC
 by: DoKASMTQ
-outputs: (none yet)
+outputs: claude/work-ledger 53e8351da, docs/queue/COMPLEXITY-BUILD/page.md, no PR
 
 ## Plan
 
@@ -25,3 +25,15 @@ Decides: which mechanisms in `deploy/`, `scripts/`, `.github/`, the gate and the
 2026-12-22 00:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/queue/COMPLEXITY-BUILD/page.md` (skeptic's page, `claude/release-v0` `aa8e4958e`), raw step times in `gate-steps.tsv` (one gate run on a GitHub ubuntu-24.04 runner, 50850980975, caches warm, one run, no repeat). Nothing edited or decided.
+Gate 934 s on the runner (measured): decoders' rebuild 200 s (a supply-chain guard, pays), lab steps 108 s, native-client steps 68 s.
+Does not show its worth today, in order:
+1. perf-nightly times nothing since 2026-11-04: its BRANCH `claude/av1-unified-mainbase` stopped (derived; the 12-21 run's build steps skipped, measured).
+2. io_uring's deploy surface (883-line seccomp profile, limits, SELinux module, podman-compose) widens what Docker >= 25 refuses by default; the measured benefit is on NVMe misses, a tie on streaming; the deploy target is unmeasured (ADR's P0, a flag, no rebuild).
+3. The dev image's arm64 push: 4 of the last 5 red image.yml runs.
+4. scripts/pgo_build.sh: -13 % server CPU per MB measured, called by nothing.
+5. wtcompat.py/quic_peek.py: a guard against a browser's WebTransport change that runs nowhere.
+6-9. Lab and native steps in the product gate; two servers for the page's files; the decoders' rebuild (pays; a path filter would keep it).
+Limits: defect counts are a floor (history enters through merges); step times from one run.
+Owner: whether server CPU matters at release scale (row 4), and whether to schedule the browser check (row 5).
