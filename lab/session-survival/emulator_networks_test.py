@@ -52,5 +52,87 @@ class Rounds(unittest.TestCase):
         self.assertIsNone(got[0]["after"])
 
 
+UDP = """  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+ 1: 1002000A:D3A1 0202000A:1151 01 00000000:00000000 00:00000000 00000000 10123        0 4242 2 0 0
+ 2: 0F02000A:9C40 0202000A:1151 01 00000000:00000000 00:00000000 00000000 10123        0 4243 2 0 0
+ 3: 0F02000A:9C41 0202000A:0050 01 00000000:00000000 00:00000000 00000000 10123        0 4244 2 0 0
+  sl  local_address                         remote_address                        st
+ 4: 0000000000000000FFFF00001002000A:A000 0000000000000000FFFF00000202000A:1151 01 0 0
+ 5: 00000000000000000000000000000000:A001 0000000000000000FFFF00000202000A:1151 01 0 0
+"""
+
+
+class Sockets(unittest.TestCase):
+    def test_sockets_to_the_port_by_local_address_ipv4_and_mapped(self):
+        """Only sockets whose remote port is the server's are kept; the local address reads the same from udp and from
+        udp6's IPv4-mapped form, byte order reversed."""
+        self.assertEqual(en.udp_sockets(UDP, 4433),
+                         [("10.0.2.16", 54177), ("10.0.2.15", 40000), ("10.0.2.16", 40960), ("0.0.0.0", 40961)])
+
+    def test_each_socket_named_by_the_network_that_holds_its_address(self):
+        """A socket is on the network whose address it holds; an unbound one is said so, and an address no network
+        holds is other, not guessed."""
+        got = en.socket_reading(en.agents(WIFI + "\n" + CELL), [("10.0.2.16", 1), ("10.0.2.15", 2), ("0.0.0.0", 3),
+                                                              ("10.0.2.99", 4)], 7)
+        self.assertEqual(got, {"unix_ms": 7, "sockets": [
+            {"port": 1, "network": "WIFI", "net": 101}, {"port": 2, "network": "CELLULAR", "net": 100},
+            {"port": 3, "network": "unbound", "net": None}, {"port": 4, "network": "other", "net": None}]})
+
+
+def ev(kind, at, **f):
+    return {"kind": kind, "at": at, **f}
+
+
+ROW = {"round": 3, "arm": "built&change=recycle", "switches": [{"to": "mobile", "at": 100}, {"to": "wifi", "at": 200}],
+       "result": {"events": [
+           ev("dial", 10, dial=1), ev("dial-ready", 11, dial=1),
+           ev("closed", 105, dial=1, error="WebTransportError"), ev("change", 105), ev("dial", 106, dial=2),
+           ev("dial-ready", 107, dial=2),
+           ev("change", 210), ev("online", 211), ev("dial", 212, dial=3), ev("dial-ready", 214, dial=3),
+           ev("closed", 215, dial=2, code=0)]}}
+SOCKS = [{"unix_ms": 205, "sockets": [{"port": 7, "network": "CELLULAR"}]},
+         {"unix_ms": 213, "sockets": [{"port": 7, "network": "CELLULAR"}, {"port": 9, "network": "WIFI"}]},
+         {"unix_ms": 216, "sockets": [{"port": 7, "network": "CELLULAR"}]},
+         {"unix_ms": 220, "sockets": [{"port": 9, "network": "WIFI"}]}]
+
+
+class Order(unittest.TestCase):
+    def test_events_after_each_switch_by_the_order_they_came(self):
+        """A `closed` that came before the `change` at the same instant is first: order is the worker's, not the
+        clock's; each switch reads only its own events and the session open at it."""
+        off, back = en.switch_order(ROW, [], 0)
+        self.assertEqual((off["open_dial"], off["closed"], off["change"], off["closed_by"]), (1, 2, 3, "error"))
+        self.assertEqual((back["open_dial"], back["change"], back["online"], back["closed"], back["closed_by"]),
+                         (2, 6, 7, 10, "code"))
+        self.assertIsNone(off["online"])
+        self.assertFalse(off["ready_before_closed"])
+        self.assertTrue(back["ready_before_closed"])
+
+    def test_the_new_dials_socket_against_the_one_before_it_on_the_readings_clock(self):
+        """The reading before the dial gives the old socket's network; the first after the dial's ready with a new port
+        gives the new one's, skipping a reading with no new port; page times move by the offset first."""
+        back = en.switch_order(ROW, SOCKS, 0)[1]
+        self.assertEqual((back["before"], back["after"]), (["CELLULAR"], ["WIFI"]))
+        self.assertIsNone(en.switch_order(ROW, SOCKS, 10)[1]["before"])  # the dial at 202 on the readings' clock
+        self.assertIsNone(en.switch_order(ROW, SOCKS[:3], 0)[1]["after"])
+
+    def test_the_open_session_is_the_newest_not_yet_closed(self):
+        """A later dial already closed at the switch is not the session open at it."""
+        row = {**ROW, "switches": ROW["switches"][:1], "result": {"events": [
+            ev("dial", 10, dial=1), ev("dial-ready", 11, dial=1), ev("dial", 50, dial=2),
+            ev("closed", 60, dial=2, error="WebTransportError"), ev("closed", 105, dial=1, error="WebTransportError")]}}
+        self.assertEqual(en.switch_order(row, [], 0)[0]["open_dial"], 1)
+
+    def test_a_round_with_no_result_has_its_switches_and_nothing_else(self):
+        """A round the page never finished still yields a line a switch, every event none."""
+        lines = en.switch_order({**ROW, "result": None}, SOCKS, 0)
+        self.assertEqual([(l["to"], l["change"], l["closed"], l["dial"]) for l in lines],
+                         [("mobile", None, None, None), ("wifi", None, None, None)])
+
+    def test_the_offset_is_the_emulators_clock_less_the_hosts(self):
+        """`clocks.txt` as the cell writes it."""
+        self.assertEqual(en.offset_ms("clocks: emulator 1000 host 1271\n"), -271)
+
+
 if __name__ == "__main__":
     unittest.main()

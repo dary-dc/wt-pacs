@@ -161,5 +161,20 @@ class Ready(unittest.TestCase):
             handover.devtools.evaluate = real
 
 
+class ArmOrders(unittest.TestCase):
+    def test_a_seed_shuffles_each_round_the_same_way_every_run(self):
+        """With a seed every round holds each arm once, the order is the seed's every run, and not one fixed order."""
+        arms = ["built", "built&change=recycle"]
+        got = handover.arm_orders(arms, 20, 7)
+        self.assertEqual(got, handover.arm_orders(arms, 20, 7))
+        self.assertTrue(all(sorted(o) == sorted(arms) for o in got))
+        self.assertGreater(len({tuple(o) for o in got}), 1)
+
+    def test_no_seed_rotates_by_one_a_round(self):
+        """Without a seed the arms rotate, as the runs before the seed did."""
+        self.assertEqual(handover.arm_orders(["a", "b", "c"], 4, None),
+                         [["a", "b", "c"], ["b", "c", "a"], ["c", "a", "b"], ["a", "b", "c"]])
+
+
 if __name__ == "__main__":
     unittest.main()
