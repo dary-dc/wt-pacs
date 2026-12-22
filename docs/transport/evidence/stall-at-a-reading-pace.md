@@ -118,8 +118,12 @@ telemetry polls in every round (`?telemetry=1`, by design). Rows: `r11-timers.js
 * **(b) is kept by the rule as written:** in `radio` and `slow` neither arm re-dialled and both completed 7 of 7, so
   (b) is not worse there. **The rule had nothing to compare**: neither cell made a false re-dial on this container,
   unlike the 3 of 7 `ARCHITECTURE.md` measured in `radio` on its own day. Where silences longer than the stall were
-  forced (`dark`), (b) re-dialled once a blackout and finished every fill in about a third of the release's time, the
-  release finishing 4 of 7. A link whose silences are long and whose session would have come back by itself without
+  forced (`dark`), (b) re-dialled once a blackout and, among fills that completed, finished in about a third of the
+  release's time (66.1 s against 155.7–198.1 s). *Corrected 2026-12-22, in place:* this line gave the release's 4 of 7 as
+  the release's own. Counting both runs (`dark-first.txt`, `dark.txt`), the `release` arm hung silently at the start in
+  5 of 13 starts and `built` in 0 of 13, `built` failing outright in 1 of 13 ("Opening handshake failed."); the cause is not
+  found and may be the rig's: the change does not touch the start, and the `release` arm's `worker.js` was hand-made and
+  never committed, so the arm cannot be rebuilt to check. A link whose silences are long and whose session would have come back by itself without
   the transport's backoff is not among these cells.
 * The stall watch no longer fires after a fill (R11 = 0 from the downloader, one series, loopback).
 
@@ -133,5 +137,8 @@ wait again, so a page that lost its network three times waited 3, then 6, then 1
 three seconds once the new connection delivers anything. The worry was that this would make the viewer reconnect too
 eagerly on a flaky but alive link. On the two flaky links the rule named, neither version reconnected at all, so that
 worry was not tested by them; on a link that goes dark for 3.5 seconds every 6 seconds, the new version reconnected
-once per blackout and finished loading in about a minute, while the old one took about three minutes and failed to
-start in 3 of 7 tries.
+once per blackout and finished loading in about a minute, while the old one took about three minutes. *Corrected
+2026-12-22:* this paragraph said the old one failed to start in 3 of 7 tries. Counting both runs, the old version's
+copy in the rig hung silently at the start in 5 of 13 tries and the new one in none, though the new one failed
+outright once in 13; why is not found, this change does not touch how a viewer starts, and the old copy was
+assembled by hand and not kept, so the start failures are not shown to be the old version's.
