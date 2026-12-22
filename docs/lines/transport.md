@@ -103,7 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #633 | the sent-bytes ratio defined and measured: at 150 ms the QUIC overflow is quinn's `bbr`, not the relay; `bbr-bound` halves the bytes, misses the rule on one link's fill (`claude/sent-bytes`, 2026-12-22; carries #603's and #604's branches) | draft, reviewed; its correction's review owed |
-| #658 | `bbr-delivered`: quinn's BBR with its window from the delivered rate, measured on five forms; bytes 0.59–0.61 of `bbr`'s at 150 ms, nothing slower; proposed as the default to the owner (`claude/sent-bytes-fix` into `claude/sent-bytes`, 2026-12-22; carries #632) | draft, its review owed |
+| #658 | `bbr-delivered`: quinn's BBR with its window from the delivered rate, measured on five forms; bytes 0.59–0.61 of `bbr`'s at 150 ms, nothing slower; proposed as the default to the owner (`claude/sent-bytes-fix` into `claude/sent-bytes`, 2026-12-22; carries #632); the review's test gap (the best of the rounds, the floor) and three wordings closed 12-22 | draft, its fix review owed |
 | #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | draft, its review owed; the dev image's build owed at the merge |
 
 ## Owed runs
