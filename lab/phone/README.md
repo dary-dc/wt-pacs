@@ -173,12 +173,37 @@ alone and with `--wifi`, since each open starts on Wi-Fi; the start row reads `m
 python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1-q8-g8 --wifi
 ```
 
-Each row adds `switches` (each command's seconds after the steps' start, when it returned) and the step's `startMs`
+Each row adds `switches` (each command's seconds after the steps' start, when it was issued and when it returned) and the step's `startMs`
 (the report's `openMs` as the steps began), so the switches sit on the steps' own clock to within one DevTools round
 trip. `--read` gives per arm: the longest wait before Wi-Fi off; the longest wait, the steps over 100 ms and those
-passed by unpainted from Wi-Fi off to the walk's end (26 s after Wi-Fi is back on a 50-frame series); **frames held**, the steps after Wi-Fi off before the first
-that waited over 100 ms or went unpainted; and the report's error count.
+passed by unpainted from Wi-Fi off to the walk's end (26 s after Wi-Fi is back on a 50-frame series); **steps painted after
+Wi-Fi off**, the steps after it before the first that waited over 100 ms or went unpainted (with no wait, every remaining step:
+not the frames held, which the report's `view.decodedAhead` gives); and the report's error count. A wait asked between a
+switch's `issued` and its return is counted after the switch: the command's own time bounds where the phone lost Wi-Fi.
 
 Dry run (2026-12-22, `viewer_cells_dry.sh OUT --cells S --pairs 1 --wifi`, headless Chromium, the 20-frame synthetic pair,
 Wi-Fi switched by nothing): both arms opened on both hosts, each row's `report.series.preset` the arm's, *on-demand* with no
 fill; the walk of 20 frames ended before 20 s, so one switch is listed. It checks the driver and its rows and times nothing.
+
+### Cell C: the server's congestion controller
+
+One arm, the product's viewer on the exact series (`delivery=exact`), slice 40 asked the moment the first picture shows
+(the jump of `docs/transport/evidence/sent-bytes.md`, PR 633), then the fill. Its **origins are the arms**: three servers on one host, the same image and series,
+each started with its own `--congestion` and its own page origin, named by the controller (`--origin bbr=…`). Each pair
+opens every server once, and each block of six pairs opens them in each of their six orders once, the block's orders
+shuffled by `--seed`. C runs alone and warms up with its own open, one a server (the dev image has no WebSocket).
+
+```bash
+python3 lab/phone/viewer_cells.py --origin bbr=https://$LAB_HOST:4434 --origin cubic-restart=https://$LAB_HOST:4435 \
+  --origin bbr-bound=https://$LAB_HOST:4436 --out rows-c.jsonl --cells C --pairs 12 --series dbts_a1 [--wifi]
+python3 lab/phone/controllers.py rows-c.jsonl --path bbr=bbr.jsonl --path cubic-restart=cubic-restart.jsonl --path bbr-bound=bbr-bound.jsonl
+```
+
+`controllers.py` reads each server's path rows (`WTPACS_PATH_TELEMETRY`, one server process a file) and gives each
+session to the open of that origin it started in, on the host's clock against the laptop's: from 2 s before the open's
+`at` to 10 s after its end; a session in none is counted, not dropped. Per open: the fill (`report.fillMs`, from the
+session's start), the jump's wait to paint slice 40 (the report's step), **sent** (the sessions' last `sent_bytes` + 28 B
+× `sent_packets`, the server's IP bytes), **sent ÷ received** over the page's `report.view.bytes`, and lost ÷ sent.
+Each controller against `bbr` within each pair, a pair with a failed open left out: the ratio's median, and *lower* or
+*higher* when a one-sided sign test at 2.5 % says so (10 of 12 pairs), else *no difference shown*. Checked by
+`controllers_test.py`, each test broken on purpose once; not run on a phone or against a server.
