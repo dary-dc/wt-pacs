@@ -1,7 +1,7 @@
 // The run's metrics and checks against hand-made visits:  node lab/htj2k-transports/checks.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FILL, JUMP_TO, dropRuns, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
+import { FILL, JUMP_TO, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
 
 const stamps = (f) => Object.fromEntries(FILL.map((i) => [i, f(i)]));
 const relay = (lost = [0, 0], lines = lost) => ({
@@ -135,4 +135,18 @@ test("each visit's seed is its own, and the mutant ge-r-100 changes only --ge-r"
   const b = relayArgs("b3-40", "ge-r-100");
   assert.deepEqual(b.map((v, k) => (v === a[k] ? null : [a[k], v])).filter(Boolean), [["25", "100"]]);
   assert.deepEqual(relayArgs("r3-150").slice(0, 9), ["--tun", "--rate-kbit", "20000", "--queue-ms", "100", "--delay-ms", "75", "--loss", "3"]);
+});
+
+/** A dial or fetch lost to the link fails the visit against its arm, at the timeout, and is neither VOID nor a stop. */
+test("a visit whose dial or fetches failed counts against its arm", () => {
+  assert.equal(failedVisit({ kind: "plain", error: "Opening handshake failed.", failures: [], lastByte: {} }), "Opening handshake failed.");
+  assert.equal(failedVisit({ kind: "plain", failures: [{ i: 0, reason: "Failed to fetch" }], lastByte: {} }), "Failed to fetch");
+  assert.equal(failedVisit({ kind: "plain", failures: [], lastByte: stamps(() => 1) }), null);
+  assert.equal(failedVisit({ kind: "plain", timedOut: true, failures: [{ i: 0, reason: "aborted" }], lastByte: {} }), null);
+  const row = plain({ lastByte: {}, protocols: ["", ""], failed: "Failed to fetch", timedOut: true });
+  assert.equal(judge(row, { proto: "h3" }), null);
+  assert.equal(row.void, undefined);
+  const ws = plain({ lastByte: {}, failed: "Opening handshake failed.", timedOut: true, tcpCongestion: [] });
+  assert.equal(judge(ws, { tcp: true, ws: true }), null);
+  assert.equal(ws.void, undefined);
 });

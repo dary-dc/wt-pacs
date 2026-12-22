@@ -13,7 +13,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
-import { FILL, FORMS, JUMP_TO, busiest, dropRuns, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
+import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const HERE = path.join(ROOT, "lab/htj2k-transports");
@@ -193,6 +193,8 @@ async function visit(round, name, kind, prev) {
     Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), end: at(r.end),
       lastByte: Object.fromEntries(Object.entries(r.lastByte).map(([i, t]) => [i, at(t)])), failures: r.failures,
       error: r.error ?? undefined });
+    row.failed = failedVisit(row) ?? undefined;
+    if (row.failed) Object.assign(row, { timedOut: true, end: limitMs });
     Object.assign(row, metrics({ ...row, dial: 0 }));
     const checked = await page.evaluate((d) => globalThis.check(d), digests);
     row.exact = checked.exact ?? {};

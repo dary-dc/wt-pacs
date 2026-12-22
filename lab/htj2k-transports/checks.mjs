@@ -56,6 +56,13 @@ export function metrics({ kind, dial, askAt, end, timedOut, lastByte }) {
   return out;
 }
 
+/** Why a visit that ended early without every owed frame failed (a dial or `fetch` lost to the link), else null: it counts against its arm as a `TIMEOUT` does (§8). */
+export function failedVisit({ kind, timedOut, error, failures, lastByte }) {
+  const owed = kind === "jump" ? [...FILL, JUMP_TO] : FILL;
+  if (timedOut || owed.every((i) => i in lastByte)) return null;
+  return error ?? failures?.[0]?.reason ?? null;
+}
+
 /** The relay's exit tally each way, and its self-timing guard's p99 in ms. */
 export function tally(log) {
   const tun = log.match(/tun client->server sent (\d+) lost (\d+) overflowed (\d+) codel (\d+) \| server->client sent (\d+) lost (\d+) overflowed (\d+) codel (\d+)/);
@@ -95,14 +102,14 @@ export function judge(row, arm) {
   if (row.busiestCore?.visit > 0.95) voids.push(`a core ${(100 * row.busiestCore.visit).toFixed(0)} % busy`);
   if (arm.quic && !arm.quic.every((key) => new RegExp(`^${key}=.*congestion=bbr\\b`, "m").test(row.banner))) voids.push("check 1: the banner does not read congestion=bbr");
   const cc = row.tcpCongestion ?? [];
-  if (arm.tcp && !(cc.length && cc.every((c) => c === "bbr"))) voids.push(`check 1: the server's sockets ran ${cc.join(",") || "nothing read"}`);
+  if (arm.tcp && !(row.failed && !cc.length) && !(cc.length && cc.every((c) => c === "bbr"))) voids.push(`check 1: the server's sockets ran ${cc.join(",") || "nothing read"}`);
   for (const dir of DIRECTIONS) {
     const lost = row.relay[dir]?.lost;
     if (row.relay.log[dir].lines !== lost) voids.push(`check 2: ${dir} drop log ${row.relay.log[dir].lines} lines, tally lost ${lost}`);
   }
-  const spoke = row.protocols ?? [];
-  if (arm.proto && !(spoke.length && spoke.every((p) => p === arm.proto))) voids.push(`check 3: spoke ${spoke.join(",") || "nothing"}, not ${arm.proto}`);
-  if (arm.ws && !row.upgrade) voids.push("check 3: no WebSocket upgrade read");
+  const spoke = (row.protocols ?? []).filter(Boolean);
+  if (arm.proto && !(row.failed && !spoke.length) && !(spoke.length && spoke.every((p) => p === arm.proto))) voids.push(`check 3: spoke ${spoke.join(",") || "nothing"}, not ${arm.proto}`);
+  if (arm.ws && !row.upgrade && !row.failed) voids.push("check 3: no WebSocket upgrade read");
   row.void = voids.length ? voids : undefined;
   if (row.crash) return null;
   const owed = row.kind === "jump" ? [...FILL, JUMP_TO] : FILL;
