@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 19:46 UTC
-heartbeat: 2026-12-22 19:47 UTC
+heartbeat: 2026-12-22 19:51 UTC
 by: jPS33aWA
-outputs: (none yet)
+outputs: review of claude/want-order-once ace786db8, PR 640; ready to merge; docs/queue/WANT-ORDER-ONCE-REVIEW/findings.md
 
 ## Plan
 Blind review of PR 640 (`claude/want-order-once`, by qJdYoTPF) against WANT-ORDER-ONCE's brief and §Reviews; this session wrote none of it.
@@ -19,3 +19,11 @@ Ends "ready to merge: branch, commit" or appends WANT-ORDER-ONCE-FIX and -FIX-RE
 2026-12-22 19:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-22, no blocker. Ready to merge: `claude/want-order-once`, `ace786db8` (draft PR 640 into `claude/release-v0`, not merged). Findings: `docs/queue/WANT-ORDER-ONCE-REVIEW/findings.md`.
+Scope: `controller.js` (+13), its tests, the client line doc; all in the brief. Merges cleanly into `claude/release-v0` `524e57ed0`; controller tests pass on the merged tree.
+Claims rerun (measured, this container): controller tests 81/81; on the parent only the new sort test fails; the scripted session's wants and progress match. Six mutants of the change (stale fill, whole order, wrong key, recompute each call, fill short, count length) each killed.
+Measurement: page `be7122044` pushed before the run; every figure recomputed from the rows (wantOrder 1 838 → 32 cold; view worker busy samples −63 % cold and reopen; every change round below every parent round). Fixture: one 600-frame synthetic lossless HTJ2K CT series, one scripted session, loopback, 4-vCPU container, counts and sample shares only; groups and level series by unit tests only.
+Read (theory): the only order input the parent's per-frame recompute moved, the held groups after a turn, reaches a fixed set in one recompute, so counts are unchanged; the level-series difference is unreachable (`viewer.js:322` refuses a keep part there).
+Not run: the whole gate (WASM client unbuilt here, `gate.log`); no CI on the branch. Minors n1, n2: no action.
+Plain words: the change does what it claims. The viewer now works out its fetch order once each time the reader moves instead of on every frame that arrives, and I checked from the code and by rerunning its tests that nothing it fetches, shows or reports changes. I broke the change six ways and the tests caught each. Its background thread does about a third of the work it did. Safe to merge.
