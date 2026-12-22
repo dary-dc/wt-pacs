@@ -109,7 +109,7 @@ Closes 2026-12-29 23:59 UTC.
 | CLIENT-DEFECTS-FIX-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | CLIENT-DEFECTS-FIX-2 | 12-22 03:00 | — | `claude/client-defects-fix`; PR 621 updated | 12-27 12:00 |
 | CLIENT-DEFECTS-FIX-2-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
-| JUMP-WAIT (from here: added 12-22 13:10) | 12-22 13:00 | — | `claude/jump-wait`; page, rows, the smallest fix behind its test; draft PR | 12-24 12:00 |
+| JUMP-WAIT (from here: added 12-22 12:59) | 12-22 13:00 | — | `claude/jump-wait`; page, rows, the smallest fix behind its test; draft PR | 12-24 12:00 |
 | JUMP-WAIT-REVIEW | 12-22 13:00 | JUMP-WAIT done | blind, §Reviews; not merged | 12-25 12:00 |
 | KEEP-AHEAD-DEPTH | 12-22 13:00 | JUMP-WAIT-REVIEW done | `claude/keep-ahead-depth`; page, rows, proposal; draft PR | 12-26 12:00 |
 | KEEP-AHEAD-DEPTH-REVIEW | 12-22 13:00 | KEEP-AHEAD-DEPTH done | blind, §Reviews, an advocate for each K; not merged | 12-27 12:00 |
