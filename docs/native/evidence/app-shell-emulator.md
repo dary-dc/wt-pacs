@@ -1,6 +1,6 @@
 # Does a page inside an Android app run the client's needs, and which local links work, on an emulator?
 
-Pre-registered 2026-12-22 02:40 UTC, before the first counted run, by the session that built the driver (a measuring
+Pre-registered 2026-12-22 02:10 UTC (`83950d003`), before the first counted run, by the session that built the driver (a measuring
 row; the checks are the probe's, written apart from this tool). Behaviour only: no time from an emulator is a phone's.
 
 ## The decision
@@ -93,6 +93,48 @@ counted one; a later run is not substituted for it. No check above changes after
 | 50959532793 | `addd19838` | Android 16, the image's WebView 133.0.6943.137, the snapshot's 162.0.8232.0 made the provider; two loads of five wrote a row in each arm: from targetSdk 35 the app is laid out edge to edge and the action bar covers the first two buttons, so the driver's taps missed them (a phone's user meets the same): the driver presses each button by keyboard focus; every WebSocket closed before `open` (1006) with cleartext permitted: the driver records the echo's listening socket from `/proc/net/tcp` and `tcp6` |
 | 50970365854 | `060ca50fd` | every load wrote a row in both arms; the echo listened on `::1` only (`/proc/net/tcp6`, local address `…01000000`, state `0A`, four of four loads), so the page's `ws://127.0.0.1` could not reach it: Android's `InetAddress.getLoopbackAddress()` is IPv6, the JVM's (where the unit tests pass) IPv4. The probe's build, not the platform: the echo binds `127.0.0.1` (the one app change, below) |
 
-## Results
+Counted: run 50971992653 at `eeb73a6e3` (this page's protocol at `83950d003`, pushed before it), 2026-12-22 04:26-05:08 UTC.
 
-Not yet run.
+## Results (2026-12-22, measured, behaviour only)
+
+Run 50971992653 at `eeb73a6e3`; rows in [`app-shell-emulator/2026-12-22/`](app-shell-emulator/2026-12-22/) (`run.txt`
+names the artifact; its full logcat and emulator log stay there). Fixture as §Protocol: Android 16
+(`sdk_gphone64_x86_64`, `BE2A.250530.026.F3`, userdebug), the image's WebView `com.google.android.webview`
+133.0.6943.137 (*stock*), then Chromium's `com.android.webview` 162.0.8232.0 made the provider (*snapshot*). Every load
+of both arms wrote its row; no miss.
+
+| check | E | stock (133) | snapshot (162) |
+| --- | --- | --- | --- |
+| I0 | false below 153, true from 153 | false: holds | true: holds |
+| I1 (`/dip/`, allowlisted) | true on ≥ 153; false without the allowlist | `crossOriginIsolated` false, no `SharedArrayBuffer`: holds | true, `"function"`, shared Wasm memory, `Atomics.wait` returns `timed-out` in a module worker: holds |
+| I3 (empty allowlist) | false | false (no allowlist API): holds | false, the profile's list `[]`: holds |
+| I4 (COOP + COEP, allowlisted) | false | false: holds | false: holds |
+| W1 | opens, 64 KiB–4 MiB echo | opens, 4 of 4 sizes byte-exact: holds | the same: holds |
+| W2 (API 36) | refused | 1006 before `open`, `cleartextToLoopbackPermitted` false: holds | the same: holds |
+| W3 (private address, certificate errors ignored) | opens | opens, 4 of 4 exact: holds | the same, page isolated through its allowlisted origin: holds |
+| S1 | chunks before the end | 1 MiB in 28-31 reads (the typed URL's 62), the first long before the end, every load: holds | the same: holds |
+| M1 | arrives, sizes exact | 4 of 4 byte-exact, every load: holds | the same: holds |
+| local links | every visit answers 40 frames and a fill; 170 stamps | 25 of 25 visits, no error, 170 stamps each; the shared buffer not offered (not isolated): holds | 30 of 30, 170 each, the shared buffer offered and answered: holds |
+| S1t (`/held/`) | 64 KiB before the 2 s pause, the rest only at the end | all 102 400 B read within 10 ms in 5 of 5 rounds, the end at 2.0 s: **refuted** | the same, 5 of 5: **refuted** |
+
+Before the counted run the probe's own build failed two things the phone's run would also have met (setup runs above):
+the echo listened on `::1` only, so every WebSocket died with 1006 (fixed, then `::ffff:127.0.0.1`, 12 of 12 loads), and the first two
+buttons sit under the action bar from targetSdk 35 (not fixed in the app; the driver presses by focus).
+
+**Verdict, scope: one x86_64 Android 16 emulator, two WebViews, CI.** A page in a plain `WebView` runs the client's
+needs once the WebView offers the allowlist: on 162 the `/dip/` page is isolated with shared memory and workers that
+wait, and on 133 it is not, as §9.4 predicts; COOP and COEP alone isolate nothing. All three local links work: the
+loopback WebSocket (when cleartext to loopback is allowed by config on Android 16; the platform default refuses it),
+the app's scheme, and both message channels, byte-exact to 4 MiB, and every timed-link visit completes. The one
+refutation is the scheme's holdback: the app's response reaches the page's reader as written, with no 64 KiB held back
+until the end. Not shown here: Android 17's cleartext default (the image would not run), a phone's WebView from the
+store, any time.
+
+**For the owner, in plain words.** We ran the phone test app inside an Android emulator on GitHub's machines, twice:
+with the emulator's old built-in web view, and with a current one from Chromium. With the current one, the app's own
+page gets the shared memory and threads our viewer can use, exactly as the paper study said; the old one cannot. All
+three ways for the app's native part to hand pictures to the page work, and every size arrived intact. One prediction
+was wrong in a harmless direction: data the app sends arrives at the page at once, not held back. Before it could run,
+the test app had two faults that would also have spoiled the phone session: its local server listened on the wrong
+loopback address (fixed), and on new Android versions the top two buttons hide under the title bar (still to fix, or
+the phone session cannot press them). No speeds are claimed; the phone still measures those.
