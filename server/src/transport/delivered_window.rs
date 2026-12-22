@@ -202,4 +202,22 @@ mod tests {
         }
         assert_eq!(w.window(), 100 * PKT, "a round eleven back still holds the window");
     }
+
+    /// A round delivering less than one before it, inside the ten, leaves the window at the earlier round's
+    /// 2 × BDP: neither the least round nor the last one sets it.
+    #[test]
+    fn a_smaller_round_leaves_the_best() {
+        let mut w = wide();
+        let now = round(&mut w, Instant::now(), 100, false);
+        round(&mut w, now, 50, false);
+        assert_eq!(w.window(), 200 * PKT);
+    }
+
+    /// A round delivering one packet is a 2-packet window, held up to the 4-packet floor.
+    #[test]
+    fn one_packet_delivered_gives_the_floor() {
+        let mut w = wide();
+        round(&mut w, Instant::now(), 1, false);
+        assert_eq!(w.window(), MIN_PACKETS * PKT);
+    }
 }
