@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 00:39 UTC
+heartbeat: 2026-12-22 00:40 UTC
 by: isDzi4eN
-outputs: claude/rootless-publish 110ba2809
+outputs: claude/rootless-publish 110ba2809, draft PR 608
 
 ## Resume
 
@@ -14,3 +14,13 @@ outputs: claude/rootless-publish 110ba2809
 2026-12-22 00:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 2026-12-22: §6's check run as written with rootless podman on a GitHub-hosted runner (podman 4.9.3, pasta from passt 0.0~git20240220.1e6f92b-1, preinstalled); page docs/transport/evidence/rootless-publish.md pre-registered at 2c1f3589b, amended after the smoke run at 1fc1dd538, counted run = workflow run 50935241662 on 1fc1dd538, raw rows lab/network-mode/rows/counted/.
+Measured: rootless publish dropped datagrams at pasta's tap in 14 of 36 counted loads at 0.8-2.9 Gbit/s (bbr 8 of 18, cubic-restart 6 of 18), the runner unsaturated (pasta at most 0.67 of a core); the server counted them as loss; host arm had none.
+At 218 Mbit/s, 10 ms (home Wi-Fi median): no tap drop, fills tie (rootless slower in 7 of 18 under each controller, median ratio 0.974, 0.999).
+Not predicted: rootless cubic-restart lost ~2 830 packets a fill at the rig's own netem queue on the sending host (pasta un-batches GSO, derived), ~1 490 congestion events a fill against 0; a rig placement, not shown for a deploy.
+Verdict: outcome A at the unshaped link, C at Wi-Fi rate; host networking kept (owner's 2026-12-01 choice), now measured; T7 moved to Decided in docs/transport/design.md.
+Fixtures and limits: one 4-vCPU runner, one veth + netem, a native quinn client on the same machine, one synthetic 23 MB series; not a NIC, radio, browser or phone; where between 218 Mbit/s and 0.8 Gbit/s drops begin is unmeasured.
+Gate: scripts/gate.sh --quick stops at its WASM prerequisite in this container (log docs/queue/ROOTLESS-PUBLISH-DROPS/gate.log); no product code changed; comment budget passes.
+Outputs: claude/rootless-publish 110ba2809, draft PR 608 into claude/release-v0; ROOTLESS-PUBLISH-DROPS-REVIEW next.
+Owner: no decision needed.
