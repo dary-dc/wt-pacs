@@ -122,10 +122,14 @@ alone would keep the cellular network up. §Re-check runs the first two at the p
 one diagnosis load, before the rounds, stayed open in its tab: its re-dial falls in round 0 (3 sessions there, 2
 in every other round); it adds no move and changes no outcome.
 
-**Verdict, with its scope** (*under re-check, 2026-12-22*: §Re-check decides whether this stands). The pilot **fails at check 3**: Chrome 133 in this emulator dies at Wi-Fi lost as the
-phone does, but rides mobile data through Wi-Fi's return, which the phone did not. So the event-order study does not run
-on the emulator ("not run, the pilot failed"); the in-app study needs checks 1 and 4 only, which pass, and may run on
-this image and this Chrome.
+**Verdict, with its scope** (*rewritten 2026-12-22* after §Re-check). The pilot **fails at check 3**, on two browsers and
+both paces: Chrome 133 in 30 s rounds and Chromium 162 in the phone's 60 s rounds each die at Wi-Fi lost as the phone
+does (20 of 20) and ride mobile data through Wi-Fi's return (20 of 20 `kept`), which the phone did not (8 of 8 `died`).
+The browser and the round's length are ruled out as the cause; the emulator keeps its cellular network up beside Wi-Fi
+(`mobile_data_always_on` `1`, one cellular id throughout), so the return never reaches the session. So the event-order
+study does not run on the emulator ("not run, the pilot failed"); the in-app study needs checks 1 and 4 only, which pass,
+and may run on this image with either browser. Whether the phone's cellular network was torn down at the return, or
+its setting differs, is **not read**: nothing here ran on the phone.
 
 ## Re-check, 2026-12-22 (pre-registered, pushed before the run)
 
@@ -183,3 +187,31 @@ Rows: `emulator-network-switch/2026-12-22-recheck/`.
 
 *Pre-registered before run 16:* if it too fails before round 0, the next run keeps Chrome 133 (`android-36`'s own) at the
 phone's pace, said so here, and the browser difference stays unchecked.
+
+### Results of the re-check, 2026-12-22 (*measured*, the counted run)
+
+Run 16 of the workflow, at `96af735fa`, the first of the re-check to reach round 0; `android-36`; Chromium
+`162.0.8232.0` (`org.chromium.chrome`, the zip's SHA-256 `3772a701…f6883a` in `chromium.sha256`), its tabs opened by
+a VIEW intent since it refuses DevTools' new tab (each intent landed in the running instance, `driver.log`); `--fill 60
+--pace 1000`; 10 rounds, no round void, no page failure, 60 frames each. Raw rows:
+[`emulator-network-switch/2026-12-22-recheck/`](emulator-network-switch/2026-12-22-recheck/) (`server.log` with its
+colour codes stripped; the rest as the run wrote it).
+
+| read | result |
+| --- | --- |
+| check 1 | `WIFI` on `wlan0`, `CELLULAR` on `eth0`, `distinct_ipv4: 2` (the tool's count, masked rows) |
+| check 2 | 3 of 3 each way |
+| check 3, Wi-Fi to mobile | **10 of 10 `died`**, one re-dial each |
+| check 3, mobile to Wi-Fi | **10 of 10 `kept`**, no re-dial, no move: **fail**, as predicted |
+| `mobile_data_always_on` | `1` in all 397 readings (`watch.jsonl`), before rounds 1 to 9 and after rounds 0 to 9; round 0 has no reading before it (the watch's first came 37 ms after its start) |
+| the cellular network | id `101` in all 397 readings, inside every round and after it (`rounds.jsonl`): never torn down |
+| the window | the default back on `WIFI` 4.6 to 6.8 s after the return's command (first reading on `WIFI`); the re-dialled session's path rows run on to 40.1 to 40.8 s after it, past the phone's re-dial at 6.5 s |
+| the server | 20 sessions, one remote each, all from the runner's loopback |
+
+*Derived.* At the phone's pace the session was watched about 34 s after the default came back to Wi-Fi and was never
+ended; a newer browser made no difference. The setting reads `1` explicitly, and Android's own default would be on
+(the source quoted above), so the emulator holds mobile data up by design; the phone's network state at the return is the
+one difference left, unread.
+
+**Limits.** One runner, one image, Chromium from a snapshot builder (not Google Chrome, not the phone's 158); tabs by
+intent, not DevTools; the times are the runner's and only place events in order. Misses: none; no round rerun.
