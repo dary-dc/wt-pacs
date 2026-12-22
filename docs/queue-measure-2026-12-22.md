@@ -205,6 +205,10 @@ Closes 2026-12-29 23:59 UTC.
 | CACHE-WRITE-NO-COPY-REVIEW | 12-22 15:50 | CACHE-WRITE-NO-COPY done | blind, §Reviews; not merged | 12-28 12:00 |
 | WEBSOCKET-CLOSE-LAG (from here: appended by GOODBYE-ENDS-FILL, 12-22 16:05) | 12-22 16:05 | — | `claude/websocket-close-lag` from `claude/release-v0`; page pushed before its run; rows; the fix behind a test that fails first; draft PR | 12-27 12:00 |
 | WEBSOCKET-CLOSE-LAG-REVIEW | 12-22 16:05 | WEBSOCKET-CLOSE-LAG done | blind, §Reviews; not merged | 12-28 12:00 |
+| WEB-IMAGE-SLIM (from here: appended by WASTE-OPEN, 12-22 16:55) | 12-22 16:55 | WASTE-OPEN-REVIEW done | `claude/web-image-slim` from `claude/release-v0`; CI's image and gate runs; draft PR | 12-27 12:00 |
+| WEB-IMAGE-SLIM-REVIEW | 12-22 16:55 | WEB-IMAGE-SLIM done | blind, §Reviews; not merged | 12-28 12:00 |
+| OPENJPH-C-ABI | 12-22 16:55 | WASTE-OPEN-REVIEW done, DECODER-REPIN-REVIEW done | `claude/openjph-c-abi` from `claude/release-v0`; the decoders rebuilt by CI; an interleaved run; draft PR | 12-28 12:00 |
+| OPENJPH-C-ABI-REVIEW | 12-22 16:55 | OPENJPH-C-ABI done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -1196,3 +1200,37 @@ Blind, §Reviews: B1 and m1–m4 closed, nothing else changed. Ends "ready to me
 
 Blind: the reviewer wrote none of the work. For a measurement: was the page pushed before the first counted run; are the rows what the page says; can the numbers be recomputed from them; does the claim stay inside the fixtures; is any arm below its best. For code: the claims rerun, the mutants
 redone, nothing outside the brief changed, the simpler form looked for. End with "ready to merge: branch, commit" or the fix rows.
+
+### WEB-IMAGE-SLIM
+
+*Plan.* From `docs/queue/WASTE-OPEN/page.md` fix A. Decided: the web stage's base only. Simplest first: `deploy/Containerfile`
+`web` stage `FROM ${REGISTRY}/nginx:1.29-alpine-slim@sha256:c9366b8c560169b101ca0e5422ed063b20779e6454c2326b9c9704225c9b0c08`
+(1.29.8, the same release as today's pin); nothing else changes. Ruled out if the image's `RUN`, `entrypoint.sh` or
+`deploy/check_equivalence.sh` needs a tool the slim base lacks: then name the tool, add it with `apk add --no-cache` and
+the size it costs, or end with why not. Checked by: CI's image job and the gate's deploy-image check green on the branch
+(no daemon is started here); the amd64 and arm64 compressed sizes read from the registry's manifests, parent against fix;
+the container's start to the first `200` on `/`, parent and fix interleaved, 10 each, in a new workflow on the row's branch
+(§Rules of this file, *CI machines*), as behaviour and relative order only. What it gives a reader: nil; a host 20 MB less
+on its first pull and less unused code in the web container.
+
+### WEB-IMAGE-SLIM-REVIEW
+
+Blind, §Reviews: the base's digest is the index of 1.29.8-alpine-slim, the CI runs read, the sizes recomputed from the
+manifests, nothing else in `deploy/` changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### OPENJPH-C-ABI
+
+*Plan.* From `docs/queue/WASTE-OPEN/page.md` fix B, after DECODER-REPIN (the same build). Decided: the HTJ2K decoder's
+binding only. Simplest first: `htj2k_decoder.cpp`'s `EMSCRIPTEN_BINDINGS` replaced by `extern "C"` exports in
+`dav1d_wrap.c`'s form, `--bind` dropped from `inside.sh`, `htj2k.js` calling them, the manifest repinned from CI's
+rebuild. Ruled out if `-fexceptions` or the C++ runtime keeps the glue above ~6 KB gz: then report the size and stop.
+Checked by: the frame check bit-exact on the contract frames and the gate's decoder steps; the page pushed with its
+prediction before the run (`openjph.js` ≤ 6 KB gz; a cold HTJ2K open's bytes −8 KB gz or more by
+`lab/page-open/open-counts.mjs` at `claude/waste-open`); parent and fix interleaved on one cloud host, the decode time a
+frame by `lab/decode-bench` not slower beyond its A/A spread. What it gives a reader: ~11 KB less on a first visit (theory),
+a lighter decoder start.
+
+### OPENJPH-C-ABI-REVIEW
+
+Blind, §Reviews: the bit-exactness rerun, a mutant of the new exports killed by a test, the sizes recomputed, the page
+pushed before its rows. Ends "ready to merge: branch, commit" or fix rows.
