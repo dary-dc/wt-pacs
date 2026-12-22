@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:43 UTC
-heartbeat: 2026-12-22 21:43 UTC
+heartbeat: 2026-12-22 21:45 UTC
 by: j5cFk3sj
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ corrects the brief's sentence in place, and that the three commits touch nothing
 
 ## Resume
 
+2026-12-22 21:45 UTC: Read 0a45b742e, 92b07b3b0, 716ff3cde against D 050087d5b, LC 708615b98, READ-AHEAD-O1 ecf047fbd; two blockers (DEEP18 bytes sent twice mis-derived; P with B refill unpredicted); next: findings.md, append FIX rows, done blocked
 2026-12-22 21:43 UTC: claimed. Next: the brief.
 
 ## Result
