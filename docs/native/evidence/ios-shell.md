@@ -114,6 +114,12 @@ the outcome recorded as `trustEvaluated`); every row also records `isSecureConte
 same-origin `fetch` of its URL reads them back, uncaught errors, and in i1c each `Worker.postMessage` that throws. The
 pilot's other rows are in the counted run's shape and are not quoted as results.
 
+**Pilot 2, 2026-12-22, not counted** (run `50937221163`, commit `f9d93890e`, three rounds). The https checks failed
+again on the CA: "“probe CA” certificate is not standards compliant … Multiple extensions with the same extension ID"
+(`trustEvaluated`; the runner's `openssl -addext` added a second basic-constraints extension). The CA and the leaf are
+now made from an explicit configuration with each extension once. No other change; the counted run is the next commit's.
+Raw rows of both pilots: [`ios-shell/`](ios-shell/).
+
 ## Results
 
 None yet.

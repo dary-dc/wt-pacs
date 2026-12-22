@@ -19,11 +19,24 @@ page="$BUILD/page"
 mkdir -p "$page"
 cp "$HERE"/page/* "$HERE/tiny.ivf" "$ROOT/client/decode/wasm/dav1d/dav1d.mjs" "$DAV1D/simd-mt.js" "$DAV1D/simd-mt.wasm" "$page/"
 
-openssl req -x509 -sha256 -newkey rsa:2048 -nodes -days 2 -subj "/CN=probe CA" -keyout "$BUILD/ca.key" -out "$BUILD/ca.pem" \
-  -addext "basicConstraints=critical,CA:true" -addext "keyUsage=critical,keyCertSign" 2>/dev/null
+cat >"$BUILD/ca.cnf" <<CNF
+[req]
+distinguished_name = dn
+x509_extensions = ca
+prompt = no
+[dn]
+CN = probe CA
+[ca]
+basicConstraints = critical,CA:true
+keyUsage = critical,keyCertSign
+subjectKeyIdentifier = hash
+CNF
+printf "subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,digitalSignature,keyEncipherment\nauthorityKeyIdentifier=keyid\n" \
+  "$HOST" >"$BUILD/host.ext"
+openssl req -x509 -sha256 -newkey rsa:2048 -nodes -days 2 -config "$BUILD/ca.cnf" -keyout "$BUILD/ca.key" -out "$BUILD/ca.pem"
 openssl req -newkey rsa:2048 -nodes -subj "/CN=$HOST" -keyout "$BUILD/host.key" -out "$BUILD/host.csr" 2>/dev/null
 openssl x509 -req -sha256 -in "$BUILD/host.csr" -CA "$BUILD/ca.pem" -CAkey "$BUILD/ca.key" -CAcreateserial -days 2 \
-  -out "$BUILD/host.pem" -extfile <(printf "subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,digitalSignature,keyEncipherment\n" "$HOST") 2>/dev/null
+  -extfile "$BUILD/host.ext" -out "$BUILD/host.pem"
 openssl x509 -in "$BUILD/ca.pem" -outform der -out "$BUILD/ca.der"
 
 build_app() {
