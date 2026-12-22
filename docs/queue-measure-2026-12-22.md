@@ -57,6 +57,10 @@ Closes 2026-12-29 23:59 UTC.
 | SAFARI-SESSION-REVIEW | 12-22 00:00 | SAFARI-SESSION done | blind, §Reviews; not merged | 12-26 12:00 |
 | ROOTLESS-PUBLISH-DROPS | 12-22 00:00 | — | `claude/rootless-publish`; rows, results; draft PR | 12-25 12:00 |
 | ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
+| PHONE-DECODE-MEMORY-PROTOCOL | 12-22 00:00 | — | `claude/phone-decode-memory`: the page, and its driver if none exists; draft PR | 12-25 12:00 |
+| PHONE-DECODE-MEMORY-PROTOCOL-REVIEW | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL done | blind, §Reviews; not merged | 12-26 12:00 |
+| PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
+| PHONE-SITTING-PLAN-REVIEW | 12-22 00:00 | PHONE-SITTING-PLAN done | blind, §Reviews | 12-29 12:00 |
 | TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
 | TELEMETRY-INTO-PRODUCT-REVIEW | 12-22 00:00 | TELEMETRY-INTO-PRODUCT done | blind, §Reviews; not merged | 12-25 12:00 |
 | PRODUCT-LAB-BOUNDARY-FIX | 12-22 00:00 | — | `claude/product-lab-boundary` | 12-23 12:00 |
@@ -84,7 +88,10 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
-| the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | the server's rows ride on the cells above; decode and memory need their protocol, written before the sitting |
+| the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done; the loss mix rides on the server's rows of the cells above |
+
+*Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
+min: about 5 h before the viewer cells, checks and reruns. PHONE-SITTING-PLAN fixes the order and where it may be cut in two.
 
 ## Briefs
 
@@ -104,7 +111,8 @@ Both sides kept in every conflict. Push also as `claude/release-lab-tools` for C
 *Plan.* Decided: `network-change.md` §7 (`claude/network-change-theory` `059adb62b`) times each switch from the page's ready and shifts it
 per round; `lab/session-survival/switches.py` times from finding the tab, one list for every round. From `claude/lab-tools`: time from
 ready, a per-round offset from the seed as §7 fixes it, both written in each row; say in §7 which clock `t_ip` is read from
-(SPLIT-RUN-PROTOCOL-FIX-2-REVIEW m2) and name the page's build. Nothing else changes. *Checked by:* tests with a fake device where the
+(SPLIT-RUN-PROTOCOL-FIX-2-REVIEW m2) and name the page's build. §7 also
+says nothing of `mobile_data_always_on`, which the native arms flip: fix its value there, read and written before each cell. Nothing else changes. *Checked by:* tests with a fake device where the
 page is ready late; mutants (time from the tab; one offset for all rounds) killed; a dry run in headless Chromium.
 
 ### SWITCH-ARMS-ADVOCATES
@@ -229,6 +237,25 @@ to see whether the reported stall appears (observed or not, no claim for an iPho
 *Decides:* T7: whether the deploy must use host networking. *Plan.* The check of `docs/transport/network-mode.md` §6 as written, with rootless
 podman (its version and its network helper named), host networking against published ports, interleaved, the tap's drops counted. On a CI
 runner or a cloud container, whichever has rootless podman without installing a daemon.
+
+### PHONE-DECODE-MEMORY-PROTOCOL
+
+*Decides:* C9 of `docs/paths-inventory.md` §Proposals (shared against transferred frame memory: one of the two paths goes) and which links are bound by the wire or by
+the decoder on a phone (`docs/transport/design.md`, *The target links*). *Plan.* One short cell: the exact frame's decode time per frame by size, and the
+renderer's peak memory and the fill's time with shared against transferred frames, interleaved, the rule as C9 proposes it with its frame sizes
+named. Reuse `lab/devices` and the viewer's own reports; build only what is missing, tested by a dry run on desktop Chromium.
+
+### PHONE-SITTING-PLAN
+
+*Plan.* One page a local session follows without deciding anything: every cell of §The phone: one sitting, its command, build, time and
+stop rule. Decide and give the reason for: the order (proposed: checks, the browser's switch, the fill, the native arms, the viewer cells
+with Wi-Fi off throughout, the app shell and local links, HTTP/3 last if it runs, because Chromium may mark it broken for minutes after a
+death), and the one point where the sitting may be cut in two; the lab host's server swaps on its one UDP port under a single
+HOST-LOCK; how the lab page, its transport file and `dbts_a1` are served from the host's own HTTPS origin, and the probe's `serve.py` under a trusted name; the phone's
+settings saved and restored (`mobile_data_always_on` included), battery temperature at each cell's start. *Gaps to close or name:* no load answers the
+probe's I2, M2 is not probed, W1r needs a net log taken outside the probe. *Builds:* the probe's two APKs and the `aarch64`
+switch client, built on a CI runner, each with its commit and checksum. *For the owner, in five lines:* the time, the mobile data, what is
+installed and removed, what saved data is cleared. No host name, address or serial in the repository.
 
 ### TELEMETRY-INTO-PRODUCT
 
