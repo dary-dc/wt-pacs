@@ -10,14 +10,18 @@ let cfg = null;
 let importer = (path) => import(path);
 const loaded = {};
 
-/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
+/** `d`: dav1d's `glue`, `wasm` and `dir`, `groupLength`, the series' `layouts` when known; the demo check's `refuseWebCodecs`: docs/decode/README.md §JS passes protocol. */
 export async function init(d, load) {
   cfg = d;
   if (load) importer = load;
-  // Fetched while the session dials, compiled only on first use: docs/av1/payload-format.md §Decoder choice, per payload
-  importer("./av1-dav1d.js").catch(() => {});
   if (typeof VideoDecoder === "function") importer("./av1-webcodecs.js").catch(() => {});
-  for (const url of [d.glue, d.wasm]) if (url) fetch(url).then((r) => r.arrayBuffer()).catch(() => {});
+  // Fetched while the session dials, only where WebCodecs may refuse; compiled on first use: docs/client/evidence/dav1d-fetched-on-need.md
+  const dav1d = () => {
+    importer("./av1-dav1d.js").catch(() => {});
+    for (const url of [d.glue, d.wasm]) if (url) fetch(url).then((r) => r.arrayBuffer()).catch(() => {});
+  };
+  if (!d.layouts) dav1d();
+  else webcodecs(d.layouts).then((r) => r.refusal && dav1d());
 }
 
 /** Imported and initialised on first use; a failed import is not remembered, so the next payload tries again. */

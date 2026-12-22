@@ -459,7 +459,7 @@ const { parsePayload } = await import("./av1-payload.js");
   globalThis.VideoDecoder = class {};
   const av1 = await import("./av1.js?warm");
   await av1.init({ glue: "/g.js", wasm: "/g.wasm" }, load);
-  check(asked.join() === "./av1-dav1d.js,./av1-webcodecs.js", `warm: init imports both decoders before any payload (${asked.join()})`);
+  check(asked.join() === "./av1-webcodecs.js,./av1-dav1d.js", `warm: init imports both decoders before any payload (${asked.join()})`);
   check(fetched.join() === "/g.js,/g.wasm", `warm: init fetches dav1d's glue and WASM before any payload (${fetched.join()})`);
   globalThis.fetch = realFetch;
   await new Promise((r) => setTimeout(r));
@@ -471,6 +471,40 @@ const { parsePayload } = await import("./av1-payload.js");
   asked.length = 0;
   await none.init({}, load);
   check(asked.join() === "./av1-dav1d.js", `warm: without VideoDecoder only dav1d is imported (${asked.join()})`);
+}
+
+/** With the series' layouts named, init fetches dav1d only when WebCodecs may refuse one: no VideoDecoder, the lab's refusal, a failed load or a failed probe. */
+{
+  const realFetch = globalThis.fetch;
+  const pic = { width: 1, height: 1, bits: 8, planes: [{ heap: Uint8Array.of(7), offset: 0, stride: 1 }] };
+  const cases = [
+    ["every probe passes", { decoder: true, probe: true }, false],
+    ["a probe fails", { decoder: true, probe: false }, true],
+    ["no VideoDecoder", { decoder: false, probe: true }, true],
+    ["the lab refuses WebCodecs", { decoder: true, probe: true, refuseWebCodecs: true }, true],
+    ["WebCodecs' module fails to load", { decoder: true, probe: true, broken: true }, true],
+  ];
+  for (const [name, c, wanted] of cases) {
+    const asked = [];
+    const fetched = [];
+    globalThis.fetch = async (url) => (fetched.push(url), new Response(new Uint8Array(1)));
+    const load = async (path) => {
+      asked.push(path);
+      if (path === "./av1-webcodecs.js" && c.broken) throw new Error("import failed");
+      return { init: async () => {}, probe: async () => c.probe, picture: path === "./av1-dav1d.js" ? () => pic : async () => pic };
+    };
+    if (c.decoder) globalThis.VideoDecoder = class {};
+    const av1 = await import(`./av1.js?on-need-${cases.findIndex((k) => k[0] === name)}`);
+    await av1.init({ glue: "/g.js", wasm: "/g.wasm", layouts: ["g8"], refuseWebCodecs: c.refuseWebCodecs }, load);
+    await new Promise((r) => setTimeout(r, 10));
+    const got = asked.includes("./av1-dav1d.js") && fetched.join() === "/g.js,/g.wasm";
+    const none = !asked.includes("./av1-dav1d.js") && fetched.length === 0;
+    check(wanted ? got : none, `on need, ${name}: dav1d ${wanted ? "fetched" : "not fetched"} at init (imports ${asked.join()}; fetches ${fetched.join()})`);
+    const f = await av1.decodeFrame(golden("plain", "g8"));
+    check(f.route === (wanted ? "av1-dav1d" : "av1-webcodecs"), `on need, ${name}: the first payload decodes on ${f.route}`);
+    delete globalThis.VideoDecoder;
+  }
+  globalThis.fetch = realFetch;
 }
 
 /** Golden payloads from the writer decode to their sources' samples; decoded-stream refusals by name. */

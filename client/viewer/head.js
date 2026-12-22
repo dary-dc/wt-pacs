@@ -44,11 +44,10 @@
   const preloadCodec = (m) => {
     const dec = "/client/decode";
     const av1 = m.codec === "av1";
-    const name = av1 ? "dav1d" : "openjph";
-    const modules = av1 ? ["av1.js", "av1-payload.js", "av1-frame.js", "av1-dav1d.js", "av1-webcodecs.js", "av1-probe.js"] : ["htj2k.js"];
+    const modules = av1 ? ["av1.js", "av1-payload.js", "av1-frame.js", "av1-webcodecs.js", "av1-probe.js"] : ["htj2k.js"];
     for (const f of [...modules, "wasm-glue.js", ...(m.digests ? ["xxh3.js"] : [])]) link("preload", `${dec}/${f}`, "script");
-    link("preload", `${dec}/wasm/built/${name}/${name}.js`, "fetch");
-    link("preload", `${dec}/wasm/built/${name}/${name}.wasm`, "fetch");
+    // dav1d is the decoder workers' to fetch, on a refusal alone: docs/client/evidence/dav1d-fetched-on-need.md
+    if (!av1) for (const f of ["openjph.js", "openjph.wasm"]) link("preload", `${dec}/wasm/built/openjph/${f}`, "fetch");
     if (m.digests) link("preload", `${dec}/wasm/built/xxh3/xxh3.wasm`, "fetch");
   };
   // A dialling link is an AV1 view's, which carries no digests.
