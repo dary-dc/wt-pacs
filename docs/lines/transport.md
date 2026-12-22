@@ -37,9 +37,8 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 
 Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
-[`../transport/design.md`](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
-only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline that doubles up to 120 s
-(`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
+[`../transport/design.md`](../transport/design.md) §Decided. In the release: a stop on a media stream ends that stream
+only (PR 527); a dial deadline doubling to 120 s ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue).
 
 **The lab host** (since 2026-12-08, [`../design/lab-host.md`](../design/lab-host.md)): one small VM, rootful Docker, about
 53 Mbit/s each way over UDP and 45–47 over TCP from GitHub-hosted runners at RTT 114–161 ms, capped outside both kernels
@@ -58,31 +57,30 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay.
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
-* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
-  -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
+* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06, three runs, each reviewed
+  (`claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
   `dbts_b1`: C about half A's first press during a download on every link the host carries; not decided by the
   protocol's rule; provisional on reading B, which the owner has not chosen; the loss cells in its §The loss cells' results.
 * **T6** the WebSocket as default, fallback or race: a field rate of UDP failures; the WebSocket on a phone's real link
   (the cellular sitting's cell T). Off the host its fill was no slower on clean datacenter paths (a reading, not a rate).
-* **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
-  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
-  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+* **T7** host networking: decided 2026-12-22 (#608, in #624; [`rootless-publish.md`](../transport/evidence/rootless-publish.md)).
+  Owed if ever wanted: where tap drops begin, between 218 Mbit/s and 0.8 Gbit/s.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
-  at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
+  at 10 Mbit/s or 80 ms, so open for a design ([`fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol. Its studies: which stacks migrate ([`connection-migration.md`](../transport/evidence/connection-migration.md)
-  §6), what a move keeps ([`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), §5 redone against the
-  release, #599), what a change costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes
-  off a reconnect ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
+  §6), what a move keeps ([`migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change
+  costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes off a reconnect
+  ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
   ([`network-change-ranking.md`](../transport/evidence/network-change-ranking.md); the owner is asked for the Wi-Fi-switch
-  paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
-  ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
-  run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+  paper's PDF). The emulator pilot failed at Wi-Fi's return, twice
+  ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's
+  phone run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
-  runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
+  runners, #607; [`safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release
+  (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
@@ -100,12 +98,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
-
-* **The stall at a reading pace** (2026-12-22): silence counted from the oldest work owed, the doubled wait given
-  back once a session delivers, the watch not left armed after a fill; `claude/stall-from-oldest-ask`, draft #668,
-  reviewed, its fix pushed (the start failures in `dark` no longer given as the release's; a clause for a pause with
-  nothing owed; the "hang" corrected: unfinished pages, not hung), its review next. Evidence:
-  [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md); the start without a retry is #681's.
+* **The stall at a reading pace** (#668, `claude/stall-from-oldest-ask`): silence counted from the oldest work owed;
+  [`stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md). Its fix's review next.
 
 ## PRs
 
@@ -116,7 +110,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
-| #668 | the stall at a reading pace (`claude/stall-from-oldest-ask`, into the release) | draft, fix pushed, its review next |
+| #668 | the stall at a reading pace (into the release) | draft, its fix's review next |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 
 ## Owed runs
