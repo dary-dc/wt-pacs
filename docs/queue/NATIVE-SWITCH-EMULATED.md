@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:23 UTC
-heartbeat: 2026-12-22 01:48 UTC
+heartbeat: 2026-12-22 01:58 UTC
 by: d1Vd17Qn
 outputs: claude/native-switch-emulated fc68c784d, draft PR 613
 
 ## Resume
 
+2026-12-22 01:58 UTC: b76b09bcc: run 50942214642's cells lost their artifacts (root-owned out/, workflow bug) and were cancelled; rerun 50949525501 started ~02:02 (cells ~03:25). Next: /tmp/claude-0/fetch_cells.sh, reader, rows, results
 2026-12-22 01:48 UTC: a1e0bb33c: page has both interventions runs. Waiting on the 12 cells of run 50942214642; then /tmp/claude-0/fetch_cells.sh (gh api artifacts), emulated_rows.py per cell, commit rows.tsv/switch.tsv/server logs (no pcaps), results
 2026-12-22 01:39 UTC: 84c01e96a: interventions run 2 (ARP fixed) all as predicted, rows runner-interventions-2/; I3 resumption now read on the runner too. 12 cells of run 50942214642 running (~03:00). Next: download cell artifacts, reader, commit rows without pcaps, results in the page
 2026-12-22 01:11 UTC: draft PR 613 opened (into claude/release-v0). Waiting on run 50942214642 (interventions then 12 cells)
