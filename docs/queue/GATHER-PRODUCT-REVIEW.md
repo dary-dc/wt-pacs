@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 13:54 UTC
-heartbeat: 2026-12-22 13:58 UTC
+heartbeat: 2026-12-22 14:01 UTC
 by: 7BVv1uPT
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows (GATHER-PRODUCT-FIX and its re
 
 ## Resume
 
+2026-12-22 14:01 UTC: findings pushed (no blocker, ready to merge 822bfd511); next: ledger.py done
 2026-12-22 13:58 UTC: tests rerun at 822bfd511: series-server 170/176 (+4 IPv6 ignored), receiver/carrier/sender/server-telemetry, client node suites, handover_test green; 621 mutants (4) killed; next: mutants 620, 604, 609 in /tmp/wt-rev, then findings
 2026-12-22 13:55 UTC: five merges at the reviewed commits, each review says ready; conflict resolutions read (server.rs dial_raw_from, transport line doc) and correct; workflow left out, pointer verified; next: tests at 822bfd511 in a worktree, mutants on the resolved code, CI read
 2026-12-22 13:54 UTC: claimed. Next: the brief.
