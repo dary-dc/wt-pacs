@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 17:25 UTC
-heartbeat: 2026-12-22 17:31 UTC
+heartbeat: 2026-12-22 17:33 UTC
 by: 1ScFKrJC
-outputs: claude/sent-bytes-fix e3a24094d
+outputs: claude/sent-bytes-fix 86b7c4009
 
 ## Resume
 
+2026-12-22 17:33 UTC: Page pushed 86b7c4009 (theory, protocol; pacer-at-BBR-rate not built: rate 3x link). Pilot run 51123895812 running. Next: on its end, gh run artifacts -> lab/sent-bytes/fix-rows/pilot/, fix-timeouts.json, amend page §6, set fix-plan counted with page commit, push.
 2026-12-22 17:31 UTC: Pilot run 51123895812 (sent-bytes-fix.yml, e3a24094d, 5 forms, arms WT,WT',WT-bound,WT-delivered,WS) running. Writing the page docs/transport/evidence/the-window-from-the-delivered-rate.md (theory + protocol); then commit pilot rows + fix-timeouts.json, push the page, set fix-plan.json mode counted with page commit.
 2026-12-22 17:31 UTC: c1: bbr-delivered (server/src/transport/delivered_window.rs, 3 tests, 3 mutants killed), arm WT-delivered. Next: page docs/transport/evidence/the-window-from-the-delivered-rate.md (pacer reason, theory 40/150 shallow/deep/random loss, protocol), new workflow sent-bytes-fix.yml + lab/sent-bytes/fix-plan.json, smoke, push page, counted run.
 2026-12-22 17:26 UTC: Branch claude/sent-bytes-fix = claude/sent-bytes ff95d10b7 + claude/jump-wait d5f18195a merged (825b93463). Next: read transport-conclusions' pacer-patch reason, quinn's pacer and bbr in server/, write theory section in docs/transport/evidence/sent-bytes.md.
