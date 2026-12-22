@@ -230,7 +230,7 @@ async function visit(round, name, kind, prev) {
   let drops = fs.existsSync(`${T}/drops.log`) ? fs.readFileSync(`${T}/drops.log`, "utf8") : "";
   if (MUTATE === "one-direction-log") drops = drops.split("\n").filter((l) => !l.includes(" client->server ")).join("\n");
   row.relay = { args: relayArgs(FORM, MUTATE), kernel: FORMS[FORM].kernel, ...tally(relayLog), log: dropRuns(drops) };
-  row.kernel = os.release();
+  row.kernel = os.release().split("-")[0];
   row.sent = sentBytes(row, ranges);
   if (row.sent.ratio !== undefined) row[row.kind === "plain" ? "B" : "BJ"] = row.sent.ratio;
   return row;
