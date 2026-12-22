@@ -192,7 +192,7 @@ needed; offered ÷ crossed at the link toward the client):
 | `c150-kernel` | WT | 2.05 | 1.00 | 0 | 0.058 | 1.98 | 2.66 | 15.25 | 1.58 | 2.66 | 1 025 |
 | | WT-window | 1.27 | 0.23 | 0 | 0.042 | 1.22 | 1.35 | 26.56 | 2.51 | 3.00 | 310 |
 | | WT-burst | 2.22 | 1.16 | 0 | 0.061 | 2.14 | 2.73 | 15.01 | 2.67 | 2.79 | 1 185 |
-| | WT-bound | 1.12 | 0.09 | 0 | 0.039 | 1.08 | 1.43 | 15.53 | 1.24 | 2.01 | 300 |
+| | WT-bound | 1.12 | 0.08 | 0 | 0.039 | 1.08 | 1.43 | 15.53 | 1.24 | 2.01 | 300 |
 | | WS | 1.07 | 0.03 | 0 | 0.039 | 1.03 | 1.06 | 15.61 | 0.91 | 1.79 | 180 |
 | `c150-q400` | WT | 1.63 | 0.56 | 0 | 0.049 | 1.55 | 2.20 | 14.97 | 2.55 | 3.39 | 545 |
 | | WT-window | 1.04 | 0 | 0 | 0.038 | 1.00 | 1.10 | 15.59 | 1.04 | 1.77 | 255 |
@@ -239,7 +239,8 @@ there is `not conclusive` for every arm.
   40 × P), so it leaves as one burst into the 250 kB queue.
 * P6 **held**: WT-burst's B 1.02 / 1.00 of WT's at `c150` (`tie`); through the kernel link 1.07 / 1.12, `worse`,
   inside the predicted ×0.9–1.1 on run 1 only. Its fill is 1–2 % faster on every form (`better`).
-* P7 **held on bytes, missed on time favourably**: WT-bound's B 1.13 at `c150`; F, G and J `better`, not `tie`.
+* P7 **refuted, favourably**: WT-bound's B 1.13 at `c150` is under 1.20, but F, G and J are `better`, not `tie` as
+  predicted.
   Through the kernel link its F is **1.5–1.8 % slower** (`worse`).
 * P8 **held, outcome S**: through the kernel qdisc WT's B is 2.05 against the relay's 2.11 (×0.97); the overflow is
   our sender's, not the relay's.
@@ -254,8 +255,8 @@ sends' rate and the last two acknowledgements' rate (`bw_estimation.rs`, sha256 
 `let bandwidth = send_rate.min(ack_rate);` then `self.max_filter.update_max(round, bandwidth)`), not a delivery rate over
 a flight; and after the first loss quinn stays in recovery while losses continue, its recovery window losing the bytes
 lost and gaining the bytes acknowledged (`self.recovery_window -= bytes_lost;` … `self.recovery_window += bytes_acked;`,
-floored at `in_flight + bytes_acked`). The traces show the BBR pacing rate it computes at a median 59.5 Mbit/s over the
-second half (3 × the link) and the min RTT right (151 ms). Which of the two holds the window at about 2 P is not
+floored at `in_flight + bytes_acked`). The traces show the BBR pacing rate it computes at a median, over the second half, of 59.5 Mbit/s at `c150` (3 × the
+link), 38.9 through the kernel link and 20.4 at `c150-q400`, and the min RTT right (151 ms). Which of the two holds the window at about 2 P is not
 separated here.
 
 **The jump's duplicate frames (measured).** On a jump WT's server writes 45.0–47.1 MB of frames (median per form)
@@ -264,6 +265,22 @@ for WT-window, whose capped window leaves less of the fill written at the ask): 
 reader re-asks them, as [`../../client/evidence/ask-during-a-fill.md`](../../client/evidence/ask-during-a-fill.md)
 found for its scroll ("T's re-asks resend frames"). WS's server writes exactly the frames needed (unshown 0). This
 costs bytes on any link, also where nothing overflows.
+
+**Corrected 2026-12-22, after the run's review** (§1–§8 stay as pre-registered; no new run):
+
+* **40 ms.** §1's "at `c40` every arm 1.00", §3's "At `c40` … no overflow, as measured" and the scope's "where the
+  transports page saw 1.00" read a median. *Measured*, from the transports page's clean `c40` rows
+  (`lab/htj2k-transports/rows/counted/c40-run-*.jsonl`, 20 plain visits an arm, offered ÷ crossed at the relay toward
+  the client): WT 6 visits of 20 over 1.001, the largest 2.00; WT′ 5 of 20, 2.09; H3 4 of 20, 2.06; WS and H2 0 of
+  20. So about a quarter to a third of quinn's visits at 40 ms send about twice what crosses, as
+  [`exact-frames-under-loss.md`](exact-frames-under-loss.md) §11 reads for its 40 ms forms (15–60 % of visits). §3's
+  theory (2 × BDP under what the path holds) does not explain those visits; why they overflow is not measured here.
+* **§2's kernel count** is `bytes_sent` + 52 B × `segs_out` (the code, `checks.mjs` `sentBytes`), not `data_segs_out`:
+  `segs_out` includes the server's pure acknowledgements and is what agrees with the link to 0.004 %.
+* **Headers** in the table above is the remainder (sent − needed − unshown − resent), so on a lossy arm it carries the
+  28 B IP and UDP headers of every lost packet: WT at `c150`, one visit, 24 861 × 28 B = 0.70 MB, 0.020 of needed,
+  most of WT's 0.059 against WT-bound's 0.039.
+* The table's `c150-kernel` WT-bound resent is 0.08 (median 0.0846), printed 0.09 before.
 
 **Verdict.**
 
@@ -276,13 +293,14 @@ costs bytes on any link, also where nothing overflows.
   at `c150-q400`, where B is `not conclusive`. **So nothing is proposed as a default by the rule as written; `bbr-bound`
   is the candidate, for the owner (below).** No default changed.
 * **Scope**: one rate (20 Mbit/s), one round trip (150 ms), no random loss, tail-drop queues of 100 and 400 ms, the
-  `dbts_b1` HTJ2K series, headless Chrome on runners. Not a phone, not a radio link, not cross traffic, not 40 ms (where
-  the transports page saw 1.00).
+  `dbts_b1` HTJ2K series, headless Chrome on runners. Not a phone, not a radio link, not cross traffic, not 40 ms (a
+  quarter to a third of QUIC visits overflow there: the correction above).
 
 **For the owner, in plain words.** We now have one number for how wasteful the server is on the wire: bytes it sends ÷
 bytes the reader needed, with 1.04 as the floor (packet headers). On a 150 ms round trip our server's congestion
-control sends about twice what reaches the phone — half its packets are thrown away at the bottleneck — and it does so
-through two different link models, so it is the server, not the test rig; the ordinary kernel sender on the same link
+control sends about twice what reaches the reader's browser — half its packets are thrown away at the bottleneck — and it does so
+through two different link models, so it is the server, not the test rig; at a 40 ms round trip about a quarter to
+a third of its visits do the same; the ordinary kernel sender on the same link
 wastes 3–7 %. The server already ships an alternative controller setting (`bbr-bound`) that cuts the bytes sent by
 almost half (2.1 → 1.13) and the server's CPU per visit by more than half, and on the test relay it was also faster
 on every time we measure. On the kernel link it made the whole fill 1.5–1.8 % slower (about a quarter of a second in
