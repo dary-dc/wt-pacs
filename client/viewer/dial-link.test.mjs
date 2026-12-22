@@ -78,6 +78,12 @@ for (const wt_url of ["https://h.example:443/id/62312d7138", "https://H.example/
   assert.deepEqual(cacheOf(wt_url, view), cacheOf(d.url, d.meta), wt_url);
 }
 
+/** A series ingested again from another source, or coded at another Q, G or depth, keeps none of the old frames. */
+const url = "https://h.example/id/62312d7138";
+for (const other of [{ sourceFingerprint: "fedcba9876543210" }, { lossy: { ...view.lossy, q: 9 } }, { lossy: { ...view.lossy, g: 16 } }, { lossy: { ...view.lossy, depth: 8 } }]) {
+  assert.notEqual(cacheOf(url, { ...view, ...other }).identity, cacheOf(url, view).identity, JSON.stringify(other));
+}
+
 /** Two writers of the same object in another key order are the same identity. */
 assert.equal(canonical([1, { q: 8, g: 8, depth: 10 }]), canonical([1, { depth: 10, g: 8, q: 8 }]));
 

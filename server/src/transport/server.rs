@@ -2741,6 +2741,20 @@ mod tests {
         server.abort();
     }
 
+    /// A client that asks the whole series and says goodbye at once still gets every frame:
+    /// the session's end waits for its frames' streams to be acknowledged.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_goodbye_right_after_the_asks_still_gets_every_frame() {
+        let frames = 24u32;
+        wire_test(frames, |mut control, mut media| async move {
+            let ask = fod::encode_fod_msg(&FodMsg::StreamFrames { from: None, to: None }).unwrap();
+            control.write_all(&ask).await.expect("ask");
+            control.finish().await.expect("finish");
+            assert_eq!(media.whole(frames).await, (0..frames).collect::<Vec<_>>(), "a frame was lost at the goodbye");
+        })
+        .await;
+    }
+
     /// `StreamFrames { from, to }` recites that range, nothing outside it.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn stream_frames_range_arrives_whole_and_alone() {
