@@ -1,0 +1,63 @@
+# GATHER-FIXES-REVIEW: findings (2026-12-22)
+
+Blind review of `claude/release-gather-fixes` `0131c725e` (draft PR 679 into `claude/release-v0` `524e57ed0`), against
+GATHER-FIXES' brief and `docs/queue/GATHER-FIXES/list.md`. This session wrote none of it. Read with git and the GitHub
+API in one cloud container; nothing built or run but `git merge`'s re-merge (`git show --remerge-diff`).
+
+**Verdict: not ready to merge.** Two blockers; fix row GATHER-FIXES-FIX and its review appended.
+
+## What holds (checked)
+
+* **Every merge's second parent is the commit the list names** (37 `--no-ff` merges on the first-parent line, #644 first),
+  and each named commit is the one the PR's last review on `claude/work-ledger` passed, but #668 (B1). #656 at
+  `eb3780dff` is KEEP-AHEAD-ONE-WAY-RERUN-REVIEW's (20:55), which superseded KEEP-AHEAD-DEPTH-FIX-REVIEW's `aff8798f5`.
+* **Every other ready PR of this file is already in `claude/release-v0`** (ancestor check): 598, 602, 604, 606, 607, 608,
+  609, 610, 612, 613, 614, 616, 617, 618, 619, 620, 621, 624, `relay-hop-cost` `d487a748b`. Out as the list says: 632,
+  654, 664, 658, 667 (the stop on a jump), 646 (`idleDecoderMs`), 669 (the C ABI decoder), 663 (not ready), 648 (its fix
+  review asks a second fix first).
+* **Studies bring no product code**: each study merge's diff to its first parent touches only `docs/`, `lab/`, its own
+  workflow, `scripts/gate.sh` (lab tests added) and, for #628, `Cargo.toml`'s workspace member. The one workflow left in
+  the tree, `switch-client-android.yml` (#615), runs only on a push to `claude/native-switch-harness`.
+* **#603, #633, #657 as files**: 170, 74 and 25 files; every one equals its reviewed commit's blob but the shared pages
+  (`docs/lines/*`, `docs/transport/design.md`, `websocket-fallback.md`), where the PR's own hunks were applied on the
+  gathered text (read).
+* **The two code conflicts are composed as named**: `serveKept` keeps 642's `!keptForWant` guard and 652's
+  awaiting-ack term in `owed`; `fail()` calls 636's `wakeIfQuiet()` and 668's `watch()`. Test-file conflicts (636, 640,
+  649, 666) keep both sides' cases (636's summary line holds both sides' phrases).
+* **CI**: run 51190757007 on `0131c725e`, `claude/release-gather-fixes`, attempt 2: `gate` and `deploy` success.
+* **Owner choices**: #665 keeps the three isolation headers in the deploy (its review: "no default changed"); #668 (b)
+  kept by its registered rule; #649 met its rules; #647 without `web-base-check.yml`.
+
+## Blockers
+
+* **B1. #668 is merged at `cbf18c58d`; its last review passed `944864579`.** STALL-PAGE-HANG-FIX-REVIEW (23:12) found
+  `cbf18c58d`'s page wrong (the release's 5 of 13 dark starts were unfinished at the timeout, not hung), and
+  STALL-PAGE-HANG-FIX-2-REVIEW (23:28, before GATHER-FIXES ended at 23:36) passed the correction at `944864579`
+  (`git diff cbf18c58d 944864579`: `docs/transport/evidence/stall-at-a-reading-pace.md` and `docs/lines/transport.md`
+  only). The gathered tree carries the claim a review found false. Fix: merge `944864579` `--no-ff` on top.
+* **B2. Four PRs of this file whose review ended "ready to merge" before GATHER-FIXES ended are neither in nor in the
+  list's Out:** #673 `claude/quic-patch-out` `fd0798a64` (QUIC-PATCH-OUT-REVIEW 23:04, the owner's row, "with m1's two
+  doc lines"); #672 `claude/one-downloader` `e5015c2c8` (ONE-DOWNLOADER-FIX-REVIEW 23:12, a page, nothing built); #681
+  `claude/start-under-blackout` `b8436ca0f` (START-UNDER-BLACKOUT-REVIEW 23:21; its m1 test is FIRST-DIAL-CLOSED-CLAUSE,
+  which does not hold the merge); #682 `claude/deploy-exact-websocket` `8eeea3e50` (DEPLOY-EXACT-WEBSOCKET-REVIEW 23:32;
+  its fix row was appended at 23:50). The list says "every PR … whose last review ended ready" with no cut time, so
+  they are left out silently. Fix: each merged at its reviewed commit, or named Out with why (a fix row in flight).
+
+## Minor, no fix row of their own (folded into GATHER-FIXES-FIX where cheap)
+
+* **M1, for the owner: #638 is in, and its reviews leave keep-or-revert to the owner** ("Whether to take it is still
+  your call", CACHE-WRITE-NO-COPY-FIX-REVIEW). It went in by its registered rule ("adopt") and PR 679's body names
+  the choice, so it is not in silently; the owner reads it at the merge.
+* **m1. The line-doc trim (`7694681e7`) dropped the only line naming open PR 502** (the owner dropped it from V0,
+  "PR 502 left open") and the handover cell's owed test case "at 3 800, not 4 000". Restore both in one clause each.
+* **m2. `an_ask_finishes_ahead_of_the_fill_queued_before_it` failed once on CI** (attempt 1 of run 51190757007). The
+  test dates from 12-03 and is unchanged here; it times with two 300 ms sleeps on a 2-thread runtime. Whether the gather
+  made it flakier is not known: count failures in 20 runs on each of `524e57ed0` and the gather's tip, interleaved, on
+  one container.
+* **n1. PR 679's body ends with a "Generated by" line**, which `CLAUDE.md` §Agents forbids in a PR body.
+
+## Fixtures and limits
+
+Git objects at the commits named, the ledger's status files and `DONE.log` at its tip of 2026-12-22 23:40, the GitHub
+API for PR 679 and run 51190757007. No gate, browser or test run here (the container has no WASM client); conflict
+resolutions read, not executed; CI's run is the only execution cited.
