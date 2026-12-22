@@ -1858,6 +1858,53 @@ async function aReopenLooksOnlyAtTheNextFrames() {
 if (built) await aReopenLooksOnlyAtTheNextFrames();
 
 /**
+ * Test S16: on a reopen whose decoded frames the page has not yet acknowledged, the pass looks only at the frames queued
+ * or reading, not at every record held. Mutant: the merge walks every record (KEEP-SET-BESIDE-ORDER's pass).
+ */
+async function aReopenLooksPastNoFrameAwaitingItsAcknowledgement() {
+  let seen = [];
+  const root = await storeHolding(range(0, 200));
+  const looks = await callsOf("owed", "cache-reopen-unacknowledged", async () => {
+    const { made } = await cacheWorld("reopen-unacknowledged", root);
+    await onmessage({ data: { kind: "want", indices: range(0, 200) } });
+    seen = await drain(made, async () => {});
+  });
+  check(seen.join() === range(0, 200).join(), `the 200 frames decoded in order (${seen.length})`);
+  check(looks <= 2_000, `at most ten looks a frame, however many wait for their acknowledgement (${looks})`);
+}
+if (built) await aReopenLooksPastNoFrameAwaitingItsAcknowledgement();
+
+/**
+ * Test S17: a frame whose read for the want was in flight when the reader left for frames nothing keeps is not decoded
+ * once it lands. Mutant: a read in flight not counted as kept for the want.
+ */
+async function aReadInFlightForALeftWantIsNotDecoded() {
+  const { made, ack } = await cacheWorld("read-left-uncached", await storeHolding(range(0, 10)));
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await onmessage({ data: { kind: "want", indices: range(20, 30) } });
+  const seen = await drain(made, ack);
+  check(seen.length === 0, `nothing decoded, the read of 0 dropped (${seen})`);
+}
+if (built) await aReadInFlightForALeftWantIsNotDecoded();
+
+/**
+ * Test S18: a frame read for the want whose decoder is lost after the reader left for frames nothing keeps is read again
+ * and then dropped, not decoded. Mutant: a frame back from a lost decoder not counted as kept for the want.
+ */
+async function aLostDecodeOfALeftWantIsNotDecodedAgain() {
+  const { made, ack } = await cacheWorld("lost-left-uncached", await storeHolding(range(0, 10)));
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(20, 30) } });
+  check(made[0].decoding.map((m) => m.index).join() === "0", `frame 0 with the decoder (${made[0].decoding.map((m) => m.index)})`);
+  made[0].crash();
+  made[0].decoding.length = 0;
+  const seen = await drain(made, ack);
+  check(seen.length === 0, `frame 0 not decoded again (${seen})`);
+}
+if (built) await aLostDecodeOfALeftWantIsNotDecodedAgain();
+
+/**
  * A frame asked of the wire again after its decoder was lost, the session having closed while idle and its re-dial
  * failing, is a lost ask: failed as `lost`, so the view wants it again, as every other frame whose dial failed
  * (docs/client/design.md §Decided), not withheld for the session.

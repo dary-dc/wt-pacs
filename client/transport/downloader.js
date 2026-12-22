@@ -64,6 +64,8 @@ const decoders = [];
 let growing = null;
 /** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
 const records = new Map();
+/** Frames whose cache read was started; a pass drops those no longer reading. */
+const reads = new Set();
 const queue = { ask: [], fill: [] };
 /** Fill frames the consumer wants and the wire has not delivered; never one an ask carries, which the ask settles. */
 const wanted = new Set();
@@ -71,7 +73,7 @@ const wanted = new Set();
 let order = new Set();
 /** The want's decode part, whole, each frame to its place in it: `order` loses each frame as it comes in hand, this does not. */
 let decodeAt = new Map();
-/** False only while no frame of the want is kept and unread and none was read for one: `serveKept` then has nothing to do. */
+/** False only while no frame of the want is kept and unread and none read for one waits for a decoder: `serveKept` then has nothing to do. */
 let keptForWant = false;
 /** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
 const prefixes = new Map();
@@ -328,6 +330,7 @@ function fromCache(index, priority) {
 /** A read refused (gone, or its digest wrong) sends the frame to the wire once. */
 async function read(index, rec) {
   rec.state = "reading";
+  reads.add(index);
   const bytes = await cache.read(index);
   if (records.get(index) !== rec) return;
   if (bytes) {
@@ -405,17 +408,19 @@ function serveKept() {
   const owed = (i) => (order.has(i) && cache.has(i)) || ["queued", "reading"].includes(records.get(i)?.state);
   // In groups, a decoder's chain needs its group read whole: the bound slowed the fill, cache-plan.md §11.16.
   const take = cfg.decode && groupLength() === 1 ? decoders.length * cfg.perDecoder : Infinity;
-  // `order` keeps the want's order, so its walk stops at `take`; frames in hand have left it and are merged in by place.
+  // `order` keeps the want's order, so its walk stops at `take`; frames in hand, queued or reading, are merged in by place.
   const found = new Set();
   for (const i of order) {
     if (found.size === take) break;
     if (owed(i)) found.add(i);
   }
-  for (const i of records.keys()) if (decodeAt.has(i) && owed(i)) found.add(i);
+  for (const i of reads) if (records.get(i)?.state !== "reading") reads.delete(i);
+  for (const i of [...queue.ask, ...queue.fill, ...reads]) if (decodeAt.has(i) && owed(i)) found.add(i);
   const next = [...found].sort((a, b) => place(a) - place(b)).slice(0, take);
   const near = new Set(next);
-  const left = [...queue.ask, ...queue.fill].filter((i) => !near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i));
-  if (left.length) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.includes(i)));
+  const left = new Set();
+  for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i)) left.add(i);
+  if (left.size) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.has(i)));
   next.forEach((i, at) => {
     const priority = at < cfg.askDepth ? "ask" : "fill";
     if (fromCache(i, priority)) records.get(i).forWant = true;
@@ -425,7 +430,7 @@ function serveKept() {
   const queued = [...queue.ask, ...queue.fill].filter((i) => records.get(i)?.state === "queued");
   queued.sort((a, b) => place(a) - place(b));
   for (const p of ["ask", "fill"]) queue[p].splice(0, Infinity, ...queued.filter((i) => records.get(i).priority === p));
-  keptForWant = [...records.values()].some((r) => r.forWant);
+  keptForWant = [...queue.ask, ...queue.fill, ...reads].some((i) => records.get(i)?.forWant);
   for (const i of order) if ((keptForWant ||= cache.has(i))) break;
 }
 
@@ -743,6 +748,7 @@ async function again(index, rec, reason) {
   if (rec.attempts >= ATTEMPTS) return fail(index, `${reason} (lost ${rec.attempts} times)`);
   rec.decoder = null;
   rec.priority = "ask";
+  if (rec.forWant) keptForWant = true;
   const copy = copies.get(index);
   copies.delete(index);
   if (copy) return inHand(index, rec, copy);
