@@ -109,6 +109,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
+* The WebSocket fallback (T6): which of the four options, or none; the recommendation is the WebSocket after a failed dial,
+  remembered a day, and after a stalled session, the race removed ([`../transport/evidence/websocket-fallback.md`](../transport/evidence/websocket-fallback.md), 2026-12-22, nothing built).
 
 ## Pointers
 
