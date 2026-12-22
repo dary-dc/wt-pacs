@@ -611,7 +611,7 @@ function lost(proved, { idle = false } = {}) {
   if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
   // A silent session is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
-  if (proved && !idle && cfg.fallback) overWebSocket = true;
+  if (proved && !idle && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
 }
