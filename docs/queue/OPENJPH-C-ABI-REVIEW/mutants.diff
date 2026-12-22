@@ -1,0 +1,43 @@
+--- client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:16:59.695735830 +0000
++++ mutant-A/client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:21:15.678100412 +0000
+@@ -137,7 +137,7 @@
+     d->decode(level);
+     return 0;
+   } catch (...) {
+-    return -1;
++    return 0;
+   }
+ }
+ 
+--- client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:16:59.695735830 +0000
++++ mutant-B/client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:21:24.688851478 +0000
+@@ -20,7 +20,7 @@
+ 
+ // Read by htj2k.js as six uint32 at the returned address: keep the order and the width.
+ struct FrameInfo {
+-  uint32_t width = 0, height = 0, bitsPerSample = 0, componentCount = 0, isSigned = 0, isUsingColorTransform = 0;
++  uint32_t width = 0, height = 0, bitsPerSample = 0, isSigned = 0, componentCount = 0, isUsingColorTransform = 0;
+ };
+ 
+ // Clamp, narrow and interleave one pulled line into the frame, widening `range` by it when
+--- client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:16:59.695735830 +0000
++++ mutant-C/client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:21:34.314373820 +0000
+@@ -134,7 +134,7 @@
+ // 0, or -1 when OpenJPH refused the codestream: docs/decode/README.md §A frame that did not decode.
+ EMSCRIPTEN_KEEPALIVE int htj2k_decode(HTJ2KDecoder* d, uint32_t level) {
+   try {
+-    d->decode(level);
++    d->decode(0);
+     return 0;
+   } catch (...) {
+     return -1;
+--- client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:16:59.695735830 +0000
++++ mutant-D/client/decode/wasm/openjph/htj2k_decoder.cpp	2026-12-22 21:23:50.708904233 +0000
+@@ -144,6 +144,6 @@
+ EMSCRIPTEN_KEEPALIVE const FrameInfo* htj2k_info(HTJ2KDecoder* d) { return &d->frame(); }
+ EMSCRIPTEN_KEEPALIVE const uint8_t* htj2k_decoded(HTJ2KDecoder* d) { return d->decoded().data(); }
+ EMSCRIPTEN_KEEPALIVE size_t htj2k_decoded_size(HTJ2KDecoder* d) { return d->decoded().size(); }
+-EMSCRIPTEN_KEEPALIVE const Range* htj2k_range(HTJ2KDecoder* d) { return &d->range(); }
++EMSCRIPTEN_KEEPALIVE const Range* htj2k_range(HTJ2KDecoder* d) { static Range r; r = {d->range().max, d->range().min}; return &r; }
+ 
+ }  // extern "C"

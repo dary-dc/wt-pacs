@@ -1,0 +1,3 @@
+frames 50; outcomes equal 800 (decoded 342, refused 458); different 0
+mutant C: frames 50; outcomes equal 427 (decoded 122, refused 305); different 373
+mutant D: frames 50; outcomes equal 496 (decoded 38, refused 458); different 304

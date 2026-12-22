@@ -271,6 +271,8 @@ Closes 2026-12-29 23:59 UTC.
 | WEB-IMAGE-SLIM-REVIEW | 12-22 16:55 | WEB-IMAGE-SLIM done | blind, §Reviews; not merged | 12-28 12:00 |
 | OPENJPH-C-ABI | 12-22 16:55 | WASTE-OPEN-REVIEW done, DECODER-REPIN-REVIEW done | `claude/openjph-c-abi` from `claude/release-v0`; the decoders rebuilt by CI; an interleaved run; draft PR | 12-28 12:00 |
 | OPENJPH-C-ABI-REVIEW | 12-22 16:55 | OPENJPH-C-ABI done | blind, §Reviews; not merged | 12-29 12:00 |
+| OPENJPH-C-ABI-FIX | 12-22 22:10 | OPENJPH-C-ABI-REVIEW done | `claude/openjph-c-abi`'s page corrected in place; the line doc; PR 669 updated | 12-28 20:00 |
+| OPENJPH-C-ABI-FIX-REVIEW | 12-22 22:10 | OPENJPH-C-ABI-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | FILL-STOPS-SHORT (from here: appended by WASTE-DECODE-REVIEW, 12-22 16:35) | 12-22 16:30 | — | `claude/fill-stops-short` from `claude/release-v0`: the harness's waits fixed, a page pushed before its rows, rows; if the fill stops short, the fix behind a test that fails first; draft PR into `claude/release-v0`, not merged | 12-27 12:00 |
 | FILL-STOPS-SHORT-REVIEW | 12-22 16:30 | FILL-STOPS-SHORT done | blind, §Reviews; not merged | 12-28 12:00 |
 | ISOLATION-NEED (appended by LAB-OUT-OF-PRODUCT, 12-22 19:45) | 12-22 19:45 | LAB-OUT-OF-PRODUCT-REVIEW done | `claude/isolation-need` from `claude/release-v0`; a page; a draft PR only if a change is proposed | 12-27 12:00 |
@@ -1853,6 +1855,25 @@ a lighter decoder start.
 Blind, §Reviews: the bit-exactness rerun, a mutant of the new exports killed by a test, the sizes recomputed, the page
 pushed before its rows. Ends "ready to merge: branch, commit" or fix rows.
 
+
+### OPENJPH-C-ABI-FIX (appended by OPENJPH-C-ABI-REVIEW, 2026-12-22: blocker B1; m1, n1-n3)
+
+*Plan.* From `docs/queue/OPENJPH-C-ABI-REVIEW/findings.md`. Decided: the page's text and the owner's choice, not the code's
+verdict ("not adopted as is" stands). On `claude/openjph-c-abi`, simplest first: (1) B1: the Verdict's *derived* chance
+sentence corrected in place, as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim):
+the rule's null rate computed from `frame.json` by a script committed beside the rows (the review's `chance.py` is one;
+expected resolved cells of 12 about 0.45, slow side about 0.27; two slow cells about 0.03), the compiled-body difference
+(`readHeader` and `decodeLevel` inlined into one `decode`) named as theory, the owner paragraph restated (13.9 KB gz on
+every first HTJ2K open against a probable 1-2.5 % slower decode on two of six sets); (2) m1: a node check that an empty
+codestream throws and `grey-16.j2c`'s range equals `finish()`'s through the product's build, mutated (the review's
+mutants A and D in `mutants.diff`); (3) n1-n3 if each stays one line; (4) `docs/lines/codecs.md`. Ruled out: a new
+timing run (that is the owner's choice, pre-registered first). Checked by: the script reproduces the review's numbers;
+the new check fails on mutants A and D; `comment_budget.sh`; CI's run on the branch read.
+
+### OPENJPH-C-ABI-FIX-REVIEW (appended by OPENJPH-C-ABI-REVIEW, 2026-12-22)
+
+Blind, §Reviews: B1's correction recomputed from the rows, m1's check mutated (A and D), nothing else changed. Ends
+"ready to merge: branch, commit" or fix rows.
 ### FILL-STOPS-SHORT
 
 *Plan.* Appended by WASTE-DECODE-REVIEW (`docs/queue/WASTE-DECODE-REVIEW/findings.md` F1, M1). Decided: whether the
