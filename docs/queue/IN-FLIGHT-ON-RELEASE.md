@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:03 UTC
-heartbeat: 2026-12-22 00:19 UTC
+heartbeat: 2026-12-22 00:29 UTC
 by: fRJMes23
-outputs: claude/in-flight-on-release 16d3d984f, PR 599
+outputs: claude/in-flight-on-release 16d3d984f (§5 fbbe4295c), PR 599 (draft, into claude/release-v0), CI gate green run 50932224153
 
 ## Resume
 
@@ -14,3 +14,14 @@ outputs: claude/in-flight-on-release 16d3d984f, PR 599
 2026-12-22 00:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22. §5 of `docs/transport/evidence/migration-mechanics.md` (data in flight) is redone against `claude/release-v0` `aa8e4958e` and quinn-proto 0.11.19, the release's pin. It is on `claude/in-flight-on-release` `16d3d984f` (§5 in `fbbe4295c`), branched from `claude/migration-docs-review` `45954012a`, in draft PR 599 into `claude/release-v0`. CI's gate is green: run 50932224153 on `claude/release-in-flight-on-release`. The local gate stops at its prerequisites in this container because the WASM client is not built. `check_links` shows 3 unresolved before and after the change. Theory only; nothing was run.
+Every code claim is cited by file and line at `aa8e4958e`. The release's `client/transport/` and `server/src/transport/` are unchanged since `f76188be3`. quinn's lines are moved to 0.11.19, and the reset of `pto_count` now states its condition (always met on a server).
+(c) is rewritten for one stream a frame with asks ranked first (*derived*):
+- A frame can be overtaken only in the round trip before the old tail is declared lost. An ask whose tail was lost can be overtaken too.
+- After that, the order is lost asks, then new asks, then lost fill frames, then the rest.
+- The client keys every frame by index.
+- The one assumption about order (the next fill starts when the run's last frame lands) then sends the overtaken frame twice. The second copy is dropped, and the next run waits one frame's bytes behind it. Nothing breaks.
+The first text's reading of the shared stream is corrected in place with a dated note. `design.md`'s line and the transport line doc are updated.
+For the review: §3 (lines 166 and 213) still says the server ships quinn-proto 0.11.18, and `client/transport/ts/session.ts:70–71`'s comment still names "shared mode". Both are outside this row.
+In plain words: after a move, for about one round trip a later picture can arrive before one caught mid-way, even one the reader asked for. After that, the asked pictures come first again. A picture is never delivered twice or scrambled. At worst one picture is sent twice, which costs that picture's time on the new network.
