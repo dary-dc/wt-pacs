@@ -9,6 +9,8 @@ Closes 2026-12-29 23:59 UTC.
 
 ## Rules of this file
 
+* **A problem found gets its action the same day (the owner, 2026-12-22).** A row that measures or reads a defect or a waste the reader, the server or the network pays for appends its fix row and that row's review before it ends,
+  or says in its Result why nothing is to be done. "Open" and "noted" are not actions.
 * **The real thing (the owner, 2026-12-22).** A claim about what a reader sees is measured on the product's viewer; one about the product's transport, on its client and server. A stand-in is for isolating a cause: its page says
   what it lacks, and its number is never given as the reader's wait.
 * **A measurement earns its row by a decision.** Its page opens with the decision, each possible outcome and what each leads to, the
@@ -139,6 +141,32 @@ Closes 2026-12-29 23:59 UTC.
 | NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:20 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
 | STAND-IN-AUDIT | 12-22 14:20 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
 | STAND-IN-AUDIT-REVIEW | 12-22 14:20 | STAND-IN-AUDIT done | blind, §Reviews | 12-25 12:00 |
+| FINDINGS-WITHOUT-ACTION (from here: added 12-22 15:30) | 12-22 15:20 | — | `docs/queue/FINDINGS-WITHOUT-ACTION/page.md`; fix rows appended here | 12-24 12:00 |
+| FINDINGS-WITHOUT-ACTION-REVIEW | 12-22 15:20 | FINDINGS-WITHOUT-ACTION done | blind, §Reviews; not merged | 12-25 12:00 |
+| WASTE-TRANSPORT | 12-22 15:20 | — | `docs/queue/WASTE-TRANSPORT/page.md`, §The waste brief; counts on `claude/waste-transport` | 12-25 12:00 |
+| WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
+| WASTE-DISK-REVIEW | 12-22 15:20 | WASTE-DISK done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-CLIENT | 12-22 15:20 | — | `docs/queue/WASTE-CLIENT/page.md`, §The waste brief; counts on `claude/waste-client` | 12-25 12:00 |
+| WASTE-CLIENT-REVIEW | 12-22 15:20 | WASTE-CLIENT done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-DECODE | 12-22 15:20 | — | `docs/queue/WASTE-DECODE/page.md`, §The waste brief; counts on `claude/waste-decode` | 12-25 12:00 |
+| WASTE-DECODE-REVIEW | 12-22 15:20 | WASTE-DECODE done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-OPEN | 12-22 15:20 | — | `docs/queue/WASTE-OPEN/page.md`, §The waste brief; counts on `claude/waste-open` | 12-25 12:00 |
+| WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
+| SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
+| SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
+| PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
+| NATIVE-PARTS-SURVEY-REVIEW | 12-22 15:20 | NATIVE-PARTS-SURVEY done | blind, §Reviews; not merged | 12-25 20:00 |
+| LAB-OUT-OF-PRODUCT | 12-22 15:20 | — | `claude/lab-out-of-product`; draft PR | 12-24 20:00 |
+| LAB-OUT-OF-PRODUCT-REVIEW | 12-22 15:20 | LAB-OUT-OF-PRODUCT done | blind, §Reviews; not merged | 12-25 20:00 |
+| AV1-UNUSED-OUT | 12-22 15:20 | — | `claude/av1-unused-out`; draft PR | 12-24 12:00 |
+| AV1-UNUSED-OUT-REVIEW | 12-22 15:20 | AV1-UNUSED-OUT done | blind, §Reviews; not merged | 12-25 12:00 |
+| UNUSED-CODE-OUT | 12-22 15:20 | — | `claude/unused-code-out`; draft PR | 12-24 20:00 |
+| UNUSED-CODE-OUT-REVIEW | 12-22 15:20 | UNUSED-CODE-OUT done | blind, §Reviews; not merged | 12-25 20:00 |
+| MINOR-DEFECTS-FIX | 12-22 15:20 | — | `claude/minor-defects-fix`; tests that fail first; draft PR | 12-24 12:00 |
+| MINOR-DEFECTS-FIX-REVIEW | 12-22 15:20 | MINOR-DEFECTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
 | STAND-IN-AUDIT-FIX | 12-22 14:45 | STAND-IN-AUDIT-REVIEW done | `docs/queue/STAND-IN-AUDIT/page.md` corrected in place | 12-25 12:00 |
 | STAND-IN-AUDIT-FIX-REVIEW | 12-22 14:45 | STAND-IN-AUDIT-FIX done | blind, §Reviews | 12-26 12:00 |
 
@@ -804,6 +832,85 @@ every row's *decision* column. No new case beyond m3's, no run.
 
 Blind: B1 closed (the rule and the order agree, row by row), m1 to m5 each closed or said why not, nothing else changed
 (`git diff` of the page against `e071ad929`).
+
+### FINDINGS-WITHOUT-ACTION
+
+*The owner, 2026-12-22:* a problem is found and nothing follows. *Example:* `transport-conclusions.md` already said quinn's pacer makes any BBR window-limited; the doubled packets at
+150 ms may be that. *Plan.* Sweep `docs/` at `claude/release-v0`, the studies on `claude/release-gather-studies` and the Results of `docs/queue/`: each measured or sourced finding that says the
+product wastes or loses something (time, bytes, CPU, memory, a failure) and has no fix, no row and no decision against. Checked in today's code that it still holds. Ranked by what a reader gains. Append the fix rows, with reviews, of
+those whose fix is clear, at most eight; the rest one line each with what decides them.
+
+### The waste brief
+
+*The owner, 2026-12-22:* the server sending twice the packets that arrive was found by chance; look for others on purpose, project-wide and inside each part. *Method.* For the area, **theory first**: the least work a
+reading session can need (bytes, packets, requests, round trips, reads, copies, wake-ups, allocations, CPU, memory held, idle time while the next stage waits). Then what the product does, **counted, not timed**, on the real product
+with its own telemetry, `strace`, `perf` or the browser's trace, over the same session: open, scroll, jump, fill, stop. One table: resource, floor, counted, ratio. Every ratio above 1.2 is explained from the code: needed (why), or waste (its fix, what it
+gives a reader or the server, its risk). Go down to the module: name the function. What an earlier study already explains is cited, not redone. A waste with a clear fix gets a fix row and its review (at most three an area); a
+fix is adopted only by an interleaved run. *Areas:* **TRANSPORT** `server/src/transport`, quinn's settings, CPU a MB against a stock HTTP/2 server (`session-cost.md`: 5 to 7 times; why), buffers held a session; not the sender's excess (SENT-BYTES).
+**DISK** `server/src/media`, `common/`: reads, read-ahead never used, copies, threads, each reader the product can pick. **CLIENT** `client/transport`, `client/view`, `client/viewer`: asks,
+messages between workers, copies of a frame, frames fetched and never shown, the persistent cache. **DECODE** `client/decode`, `client/paint`, frame memory: decodes thrown away, idle decoders, copies to the GPU. **OPEN** from the link to the first
+picture: requests, round trips, bytes of scripts and WASM, what is fetched and not used; the images' size and start. Ingest is left out (the owner: not now).
+
+### WASTE-TRANSPORT
+
+By §The waste brief of this file (read it whole); area TRANSPORT.
+
+### WASTE-DISK
+
+By §The waste brief of this file (read it whole); area DISK.
+
+### WASTE-CLIENT
+
+By §The waste brief of this file (read it whole); area CLIENT.
+
+### WASTE-DECODE
+
+By §The waste brief of this file (read it whole); area DECODE.
+
+### WASTE-OPEN
+
+By §The waste brief of this file (read it whole); area OPEN.
+
+### SENT-BYTES-FIX
+
+*Plan.* What SENT-BYTES's result says, by its rule: the smallest change that passes it, behind a test that fails without it; if the excess is the relay's, the relay is corrected and the transport pages' verdicts that rested on it are named and
+re-run. `bbr-bound` is an arm there: COMPLEXITY-SUMMARY item 6's removal waits for this. A change of default is proposed, not made.
+
+### PHONE-CONTROLLER-CELL
+
+*From* STAND-IN-AUDIT case 1: `bbr` is the default from simulated links with random loss, while the one real phone link favoured `cubic-restart` in 9 of 10. *Plan.* The smallest cell that settles the default on the phone, with ranked streams:
+`bbr`, `cubic-restart` and what SENT-BYTES's result proposes, on Wi-Fi first (no mobile data), then mobile inside the 25 GB; fill, jump, bytes sent. Theory first. Added to the sittings' page by importance; also there, the minor
+findings m1 to m3 of PHONE-SHORT-SITTING-REVIEW.
+
+### NATIVE-PARTS-SURVEY
+
+*The owner, 2026-12-22:* the list of app routes is short; how can the page's code keep working while the transport, or any other module, is native, **without building a bridge**. *Start from*
+`candidate-discovery.md` and `local-link-cost.md` on `claude/release-gather-studies`; do not redo them. *Plan.* Organised by where the boundary sits, not by framework: (a) the page unchanged and a link on the device; (b) native functions called from the page's own JavaScript, memory shared or copied (each WebView's
+own means, and engines whose native modules share memory with JavaScript); (c) an engine we ship (GeckoView, a Chromium build, others) whose own WebTransport is made to move, the page unchanged; (d) one source for both: the client's modules in Rust, to WASM for the browser and native for
+the app, with the page's or a shared UI; (e) the browser and a helper app; (f) all native. These are leads, not facts: official sources verbatim. Per option: what is built and by whom it is maintained, copies and CPU a frame, what may move to
+native later without redoing the boundary, Android and iOS each, app store rules, size, what is lost, how it falls back to the browser. Eliminate only on a sourced hard constraint. End: the two or three worth a trial, the smallest trial of each on an emulator, and one plain page that teaches how each works.
+
+### The removals brief
+
+*Decided by the owner, 2026-12-22:* COMPLEXITY-SUMMARY's items 3, 4 and 12, as recommended there. **LAB-OUT-OF-PRODUCT**: item 3's list behind `lab-levers` or into `lab/`, the stall arm kept in the lab build; what JUMP-WAIT and
+SENT-BYTES run on keeps working. **AV1-UNUSED-OUT**: only what item 4 says goes now, 4:2:0 grey and the spatial-layer walk. **UNUSED-CODE-OUT**: item 12's list; first check again that nothing reaches each piece; what the Rust ingest will need (it becomes the
+product's one, later) stays and is named. Each: lines removed, the tests that covered it, the absence shown, CI's gate green; no behaviour of the product changes.
+
+### LAB-OUT-OF-PRODUCT
+
+By §The removals brief of this file.
+
+### AV1-UNUSED-OUT
+
+By §The removals brief of this file.
+
+### UNUSED-CODE-OUT
+
+By §The removals brief of this file.
+
+### MINOR-DEFECTS-FIX
+
+*Plan.* The defects DEFECT-HUNT found and no row fixed (its page, the five minor ones): each still true in the release's code, a test that fails first, the fix, or the reason to leave it.
 
 ### Reviews
 
