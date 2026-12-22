@@ -99,6 +99,19 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
+  BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
+  fix review found every blocker closed, ready to run at that commit; the run cites it):
+  [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md). Its build is
+  on `claude/htj2k-transports`: the fixture, nginx and the runner's setup in `lab/htj2k-transports/`; the H3
+  arm's `GET` path (`series-server --features lab-get`, `--lab-get-port P --lab-get-file F`, banner line `lab_get=`,
+  `server/README.md` §Lab only); the TUN plane's drop log (`link_impair.py --tun --drop-log`, checked by
+  `lab/scripts/tun_check.sh`); the driver (`lab/htj2k-transports/run.mjs`, its checks' mutants, the workflow run by
+  `plan.json`'s mode, `lab/htj2k-transports/README.md`). Run 2026-12-22: pilot, page amended before any counted row (`19613eb90`), two counted runs on runners, rows in
+  `lab/htj2k-transports/rows/counted/`, results in its §11; outcome C on every form. Its blind review found one
+  blocker (the QUIC arms' overflow at the relay's queue unreported) and seven minor; §11, `../transport/design.md`
+  (its line and the new *Open* item on quinn's `bbr` or the relay) and this line amended 2026-12-22, docs only, no
+  rerun. Owed: the amendment's blind review.
 
 ## Waits for the owner
 
