@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:51 UTC
-heartbeat: 2026-12-22 20:51 UTC
+heartbeat: 2026-12-22 20:52 UTC
 by: hTkmbQBu
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/keep-ahead-depth, <commit>" (not merged) or fix row
 
 ## Resume
 
+2026-12-22 20:52 UTC: 2026-12-22 20:52 UTC: checks 1-4 pass (page pushed 20:12:10 before 20:16:18; 128 rows recomputed, all medians match; cubic-restart all rows, one shared server pair; patches apply on 55da266aa, no stopFrames in K2O). Next: docs diff (design.md, corrections m1 n1 n2), budget, links; then result.
 2026-12-22 20:51 UTC: claimed. Next: the brief.
 
 ## Result
