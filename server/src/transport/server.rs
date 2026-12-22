@@ -691,6 +691,7 @@ mod tests {
         for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3)] {
             tx.try_send(ask).expect("queue ask");
         }
+        drop(tx);
         drive(&mut rec, &mut rx, false).await.expect("drive");
         let tiles = |names: &[u32]| Next::Tiles(names.to_vec());
         assert_eq!(
