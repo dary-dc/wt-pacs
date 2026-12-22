@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 14:30 UTC
-heartbeat: 2026-12-22 14:36 UTC
+heartbeat: 2026-12-22 14:39 UTC
 by: vgNCJRix
-outputs: claude/fast-link-design 6b6b25632
+outputs: claude/fast-link-design 0efbd7688
 
 ## Plan
 
@@ -18,6 +18,7 @@ Checked by: the script reproduces every number on the page; nothing names, reach
 
 ## Resume
 
+2026-12-22 14:39 UTC: 15:10 UTC: page docs/transport/evidence/fast-link.md + design.md Open line + line doc pushed (0efbd7688). Next: scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/FAST-LINK-DESIGN/gate.log; draft PR into claude/release-v0; ledger.py done.
 2026-12-22 14:36 UTC: 14:55 UTC: floors.py + tests pushed (6b6b25632, claude/fast-link-design). Next: docs/transport/evidence/fast-link.md (theory table from lab/fast-link/floors.txt, claims changed, the rig), design.md Open line, docs/lines/transport.md; then draft PR into claude/release-v0.
 2026-12-22 14:30 UTC: claimed. Next: the brief.
 
