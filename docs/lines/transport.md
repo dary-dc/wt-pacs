@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; a start under a blackout); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -78,6 +78,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
   ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
   run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+* **A viewer opened under a blackout** (`claude/start-under-blackout`, draft PR into the release): a first dial
+  Chromium's 4 s handshake idle timeout ends is now tried again, as a re-dial is (failed to start 14 of 14 before, started
+  7 of 7 after; [`start-under-a-blackout.md`](../transport/evidence/start-under-a-blackout.md)); the `dark` cell's silent
+  starts were the rig's. Review next; the stall page's "5 of 13 hung" line is corrected on its own branch.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
