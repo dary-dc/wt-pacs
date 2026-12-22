@@ -63,7 +63,7 @@ function derive(t, r) {
 }
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || chromium.executablePath(),
-  args: ["--disable-background-networking", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
+  args: ["--no-proxy-server", "--disable-background-networking", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
 const plan = fs.readFileSync(PLAN, "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const done = new Set(fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l).try) : []);
 for (const t of plan) {
