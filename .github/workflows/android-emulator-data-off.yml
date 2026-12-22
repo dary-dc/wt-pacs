@@ -1,5 +1,5 @@
 # The emulator switch cell with mobile_data_always_on at 0; behaviour only, no time from it is a phone's.
-# docs/transport/evidence/emulator-network-switch.md
+# docs/transport/evidence/emulator-network-switch.md (data off), switch-event-order.md (the arms and sockets)
 name: android-emulator-data-off
 
 on:
@@ -29,7 +29,7 @@ env:
 jobs:
   switch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,11 +86,12 @@ jobs:
       - name: The cell
         run: |
           adb install -r ChromePublic.apk
-          BROWSER=org.chromium.chrome MOBILE_DATA_ALWAYS_ON=0 lab/session-survival/emulator_switch.sh out 10 1000
+          BROWSER=org.chromium.chrome MOBILE_DATA_ALWAYS_ON=0 ARMS='built,built&change=recycle' SEED=20261222 SOCKETS=1 \
+            lab/session-survival/emulator_switch.sh out 20 1000
       - if: always()
         run: mkdir -p out && cp emulator.log out/ && cp chromium.sha256 out/ || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: emulator-data-off
+          name: switch-event-order
           path: out/
