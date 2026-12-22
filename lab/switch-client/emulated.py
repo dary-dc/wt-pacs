@@ -201,7 +201,8 @@ class Bench:
         run_dir.mkdir(parents=True, exist_ok=True)
         before(cell)
         rows = run_dir / "rows.tsv"
-        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-Z", "root", "-i", "r-srv", "-s", "400" if both_ways else "96",
+        snap = "400" if both_ways else "96"
+        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-Z", "root", "-i", "r-srv", "-s", snap,
                                     "-n", "-w", str(run_dir / "router.pcap"), "udp",
                                     *([] if both_ways else ["dst"]), "port", "4433"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

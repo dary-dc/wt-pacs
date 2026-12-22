@@ -5,7 +5,7 @@ name: migration-arms-emulated
 on:
   push:
     branches: [claude/native-switch-emulated]
-    paths: [.github/workflows/migration-arms-emulated.yml, lab/switch-client/emulated.py]
+    paths: [.github/workflows/migration-arms-emulated.yml]  # a run is asked by changing this file
 
 permissions:
   contents: read
