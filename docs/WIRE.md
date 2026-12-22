@@ -286,6 +286,9 @@ as the replacement wrote none.
 * **A stopped stream.** A stopped frame counts served on the server (§FoD messages), so it lies before `N`; the client
   stopped it itself and no longer owes it, or the want still holds it and the client asks it again as today.
 * **The WebSocket.** The same message; the socket is ordered, so it arrives after every frame the fill wrote.
+* **A late `fill_ended`** (theory, not seen in any row): one that reaches the client after it issued a later run, every
+  frame of the ended one having landed or been asked meanwhile, marks that run's frames from `next` unwritten; they are
+  asked again and cross twice, as every re-ask did before. No frame is lost.
 * **A client that does not read it.** The TypeScript client ignores an op it does not know; the WASM client's control
   reader skips one; the native client ends the session on any server message but `frame_error`, so it learns
   `fill_ended` in the same change. A page loaded before the change ignores the message and pays the duplicate, as today.
