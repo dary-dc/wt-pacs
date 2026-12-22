@@ -257,6 +257,8 @@ Closes 2026-12-29 23:59 UTC.
 | KEPT-PASS-ON-NEED-REVIEW | 12-22 15:50 | KEPT-PASS-ON-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
 | KEEP-SET-BESIDE-ORDER | 12-22 17:40 | KEPT-PASS-ON-NEED-REVIEW done | `claude/keep-set-beside-order` from `claude/kept-pass-on-need` (its review's fixes in); tests that fail first; an interleaved run; draft PR into `claude/release-v0` | 12-28 12:00 |
 | KEEP-SET-BESIDE-ORDER-REVIEW | 12-22 17:40 | KEEP-SET-BESIDE-ORDER done | blind, §Reviews; not merged | 12-29 12:00 |
+| KEEP-SET-BESIDE-ORDER-FIX | 12-22 20:46 | KEEP-SET-BESIDE-ORDER-REVIEW done | `claude/keep-set-beside-order-fix` from `claude/keep-set-beside-order` (its review's fixes in); locate first, then tests that fail first; an interleaved run; draft PR into `claude/release-v0` | 12-29 12:00 |
+| KEEP-SET-BESIDE-ORDER-FIX-REVIEW | 12-22 20:46 | KEEP-SET-BESIDE-ORDER-FIX done | blind, §Reviews; not merged | 12-29 18:00 |
 | CACHE-WRITE-NO-COPY | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/cache-write-no-copy` from `claude/release-v0`; a test that fails first; an interleaved run; draft PR | 12-27 12:00 |
 | CACHE-WRITE-NO-COPY-REVIEW | 12-22 15:50 | CACHE-WRITE-NO-COPY done | blind, §Reviews; not merged | 12-28 12:00 |
 | CACHE-WRITE-NO-COPY-FIX (appended by CACHE-WRITE-NO-COPY-REVIEW, 12-22 20:45) | 12-22 20:45 | — | `claude/cache-write-no-copy`, PR 638 updated; pushed to `claude/release-cache-write-no-copy` too | 12-27 12:00 |
@@ -1585,6 +1587,21 @@ and reading frames, not `decodeAt`; (b) only if (a) still shows: the want's kept
 order, updated where `order`, a read and a cache write change it. Rules kept: cache-plan.md §11.16 and §11.17. Checks: the
 downloader's tests (S1–S14 unchanged); a test counting `owed` on a reopen of 200 kept frames, failing on the parent; the read
 order on a scripted reopen and a jump unchanged. Expected: reopen `serveKept` below 5 % of the downloader's busy samples.
+
+### KEEP-SET-BESIDE-ORDER-FIX
+
+Appended by KEEP-SET-BESIDE-ORDER (12-22 20:46): its (a) cut the reopen's `owed` looks 808 216 → 115 495 but `serveKept` only
+22.4 % → 15.4 % of the downloader's busy samples, short of its 5 % (`claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER/read.txt`;
+cache-plan.md §11.18 on `claude/keep-set-beside-order`). A diagnostic variant at 6 looks a pass still showed 14.4 %
+(`.../KEEP-SET-BESIDE-ORDER/diagnostic/`): the looks are no longer the cost, so §11.17's option (b), a set of kept, unread
+frames, would not remove what is left. *Plan.* First locate it: one reopen of the waste count's harness with a line-level
+CPU profile of `serveKept` (its own scans over every record and both queues, the queues' sort and rebuild, `keptForWant`'s
+scan of the records) against what it starts (`fromCache`, the cache read's synchronous part), pushed as the row's first
+finding. Then, simplest first: (a) if the scans dominate, bound each to the frames in hand the want names (the queues and
+the reads in flight, not every record); (b) if the reads it starts dominate, that is the read's cost, not the pass's: say so
+in cache-plan.md and end with nothing to cut. Rules kept: cache-plan.md §11.16 to §11.18. Checks: S1–S15 unchanged; a test
+failing on the parent for whatever is bounded; the protocol of `KEEP-SET-BESIDE-ORDER/page.md` with its own decision, pushed
+before the counted run. Expected under (a): reopen `serveKept` below 5 %.
 
 ### CACHE-WRITE-NO-COPY
 
