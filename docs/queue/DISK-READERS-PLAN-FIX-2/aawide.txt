@@ -1,0 +1,55 @@
+
+medians over rounds (past-ram); use is CPU ÷ wall ÷ pinned cores, SATURATED at ≥ 0.9
+cell	arm	rounds	p50 ms	p99 ms	CPU µs/frame	threads	RSS KiB/session	miss share	server use	client use
+s1	A1	6	1.98	3.97	30	11	1e+03	1	0.00768	0.2
+s1	A1aa	6	1.99	3.99	30	11	1e+03	1	0.00768	0.2
+s1	A2	6	1.2	2.4	30	11	1e+03	0.375	0.00768	0.2
+s1	A3	6	1.2	2.41	30	11	1e+03	1	0.00768	0.2
+s1	A4	6	1.6	3.2	30	11	1e+03	1	0.00768	0.2
+s1	A5	6	1.2	2.4	30	11	1e+03	1	0.00768	0.2
+s1	A5aa	6	1.2	2.4	30	11	1e+03	1	0.00768	0.2
+s16	A1	6	2.01	4.02	30	26	1e+03	1	0.00768	0.2
+s16	A1aa	6	2	3.99	30	26	1e+03	1	0.00768	0.2
+s16	A2	6	1.2	2.4	30	26	1e+03	0.375	0.00768	0.2
+s16	A3	6	1.21	2.42	30	26	1e+03	1	0.00768	0.2
+s16	A4	6	1.6	3.2	30	26	1e+03	1	0.00768	0.2
+s16	A5	6	1.21	2.41	30	26	1e+03	1	0.00768	0.2
+s16	A5aa	6	1.19	2.37	30	26	1e+03	1	0.00768	0.2
+
+contrasts, each round paired; each path's A/A (A1aa ÷ A1, A5aa ÷ A5) sets the resolution
+s1	reads at once, pool: 4 against 1	p50 ms	RESOLVED -39.3% (resolution 1.8%, signs 100%)
+s1	reads at once, pool: 4 against 1	p99 ms	RESOLVED -39.3% (resolution 1.8%, signs 100%)
+s1	reads at once, pool: 4 against 1	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s1	reads at once, ring: 4 against 1	p50 ms	tie -25.1% (resolution 30.8%, signs 100%)
+s1	reads at once, ring: 4 against 1	p99 ms	tie -25.1% (resolution 30.8%, signs 100%)
+s1	reads at once, ring: 4 against 1	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s1	ring against pool, 1 at once	p50 ms	tie -19.3% (resolution 30.8%, signs 100%)
+s1	ring against pool, 1 at once	p99 ms	tie -19.3% (resolution 30.8%, signs 100%)
+s1	ring against pool, 1 at once	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s1	ring against pool, 4 at once	p50 ms	tie +0.1% (resolution 30.8%, signs 50%)
+s1	ring against pool, 4 at once	p99 ms	tie +0.1% (resolution 30.8%, signs 50%)
+s1	ring against pool, 4 at once	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s1	names advised against none, pool, 1 at once	p50 ms	RESOLVED -39.5% (resolution 1.8%, signs 100%)
+s1	names advised against none, pool, 1 at once	p99 ms	RESOLVED -39.5% (resolution 1.8%, signs 100%)
+s1	names advised against none, pool, 1 at once	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s1	names advised (1 at once) against 4 slots, pool	p50 ms	tie +0.0% (resolution 1.8%, signs 67%)
+s1	names advised (1 at once) against 4 slots, pool	p99 ms	tie +0.0% (resolution 1.8%, signs 67%)
+s1	names advised (1 at once) against 4 slots, pool	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s16	reads at once, pool: 4 against 1	p50 ms	RESOLVED -39.7% (resolution 2.7%, signs 100%)
+s16	reads at once, pool: 4 against 1	p99 ms	RESOLVED -39.7% (resolution 2.7%, signs 100%)
+s16	reads at once, pool: 4 against 1	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s16	reads at once, ring: 4 against 1	p50 ms	tie -24.6% (resolution 29.8%, signs 100%)
+s16	reads at once, ring: 4 against 1	p99 ms	tie -24.6% (resolution 29.8%, signs 100%)
+s16	reads at once, ring: 4 against 1	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s16	ring against pool, 1 at once	p50 ms	tie -20.3% (resolution 29.8%, signs 100%)
+s16	ring against pool, 1 at once	p99 ms	tie -20.3% (resolution 29.8%, signs 100%)
+s16	ring against pool, 1 at once	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s16	ring against pool, 4 at once	p50 ms	tie -0.1% (resolution 29.8%, signs 50%)
+s16	ring against pool, 4 at once	p99 ms	tie -0.1% (resolution 29.8%, signs 50%)
+s16	ring against pool, 4 at once	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s16	names advised against none, pool, 1 at once	p50 ms	RESOLVED -40.3% (resolution 2.7%, signs 100%)
+s16	names advised against none, pool, 1 at once	p99 ms	RESOLVED -40.3% (resolution 2.7%, signs 100%)
+s16	names advised against none, pool, 1 at once	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
+s16	names advised (1 at once) against 4 slots, pool	p50 ms	tie -0.3% (resolution 2.7%, signs 67%)
+s16	names advised (1 at once) against 4 slots, pool	p99 ms	tie -0.3% (resolution 2.7%, signs 67%)
+s16	names advised (1 at once) against 4 slots, pool	CPU µs/frame	tie +0.0% (resolution 0.0%, signs 0%)
