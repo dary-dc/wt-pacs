@@ -1,5 +1,5 @@
 // The transport's counts over one reading session, WT and WS interleaved: docs/transport/evidence/transport-waste.md §4.
-//   ROUNDS=6 SERIES=exact,view OUT=lab/transport-waste/rows/counted.jsonl NODE_PATH=$(npm root -g) node lab/transport-waste/run.mjs
+//   ROUNDS=6 SERIES=exact,view [ARMS=WT,WS,L-on,L-off TRACED=WT,WS] OUT=lab/transport-waste/rows/counted.jsonl NODE_PATH=$(npm root -g) node lab/transport-waste/run.mjs
 // Needs target/release/{series-server,pack-series}, the TS bundles (client/transport/ts/build.sh) and strace.
 import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,17 +31,17 @@ const until = (child, re, what) =>
     child.once("exit", (c) => reject(new Error(`${what} exited ${c}: ${out}`)));
   });
 
-/** One server per series, logging its `session path` line, which carries datagrams and sendmsg per session. */
-async function serve(series) {
+/** One server per series and build, logging its `session path` line, which carries datagrams and sendmsg per session. */
+async function serve(series, bin, args) {
   const port = 20000 + ((Math.random() * 25000) | 0);
-  const log = `${T}/${series}.server.log`;
-  const server = spawn("bash", ["-c", `exec ${ROOT}/target/release/series-server --port ${port} --bind 127.0.0.1 --series ${T}/${series}.sbnd --cert-pem ${T}/cert.pem --key-pem ${T}/key.pem --websocket > ${log} 2>&1`], {
+  const log = `${T}/${series}.${port}.server.log`;
+  const server = spawn("bash", ["-c", `exec ${bin} ${args} --port ${port} --bind 127.0.0.1 --series ${T}/${series}.sbnd --cert-pem ${T}/cert.pem --key-pem ${T}/key.pem --websocket > ${log} 2>&1`], {
     env: { ...env, RUST_LOG: "series_server=info", NO_COLOR: "1" },
   });
   children.push(server);
   for (let i = 0; i < 100 && !/transport=/m.test(safeRead(log)); i++) await new Promise((r) => setTimeout(r, 100));
-  writeFileSync(`${T}/${series}.transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: certHash }));
-  const host = spawn("python3", [`${ROOT}/server/dev-server.py`, "--port", "0", "--metadata", `${T}/${series}.metadata.json`, "--transport", `${T}/${series}.transport.json`]);
+  writeFileSync(`${T}/${port}.transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: certHash }));
+  const host = spawn("python3", [`${ROOT}/server/dev-server.py`, "--port", "0", "--metadata", `${T}/${series}.metadata.json`, "--transport", `${T}/${port}.transport.json`]);
   children.push(host);
   const [, staticPort] = await until(host, /port=(\d+)/, "the static host");
   return { pid: server.pid, log, base: `http://127.0.0.1:${staticPort}`, banner: safeRead(log).match(/transport=.*/)?.[0], stop: () => [server, host].forEach((c) => c.kill()) };
@@ -122,12 +122,22 @@ async function visit(server, arm) {
   };
 }
 
-const ARMS = ["WT", "WS"];
+// WT and WS: the product's build. L-on and L-off: the lab-levers build (CARGO_TARGET_DIR=target/levers), GSO on and off,
+// a cause arm for what a sendmsg costs (amendment 2).
+const PRODUCT = `${ROOT}/target/release/series-server`, LEVERS = `${ROOT}/target/levers/release/series-server`;
+const BUILDS = { WT: [PRODUCT, ""], WS: [PRODUCT, ""], "L-on": [LEVERS, ""], "L-off": [LEVERS, "--segmentation-offload false"] };
+const ARMS = (env.ARMS || "WT,WS").split(",");
+const TRACED = (env.TRACED ?? "WT,WS").split(",").filter((a) => ARMS.includes(a));
 for (const series of (env.SERIES || "exact,view").split(",")) {
-  const server = await serve(series);
+  const servers = {};
+  for (const arm of ARMS) {
+    const key = BUILDS[arm].join(" ");
+    servers[arm] = servers[Object.keys(servers).find((a) => BUILDS[a].join(" ") === key)] ?? (await serve(series, ...BUILDS[arm]));
+  }
   for (let round = 0; round < ROUNDS; round++) {
-    const runs = [...order(ARMS, round).map((arm) => ({ arm, mode: "plain" })), ...order(ARMS, round).map((arm) => ({ arm, mode: "traced" }))];
+    const runs = [...order(ARMS, round).map((arm) => ({ arm, mode: "plain" })), ...(TRACED.length ? order(TRACED, round) : []).map((arm) => ({ arm, mode: "traced" }))];
     for (const { arm, mode } of runs) {
+      const server = servers[arm];
       const go = () => visit(server, arm);
       const row = mode === "traced" ? await traced(server.pid, go) : await go();
       const out = { t: new Date().toISOString(), commit, banner: server.banner, series, round, arm, mode, ...row };
@@ -135,7 +145,7 @@ for (const series of (env.SERIES || "exact,view").split(",")) {
       console.log(series, round, arm, mode, JSON.stringify(row.session), "ticks", row.cpu_ticks, "dgrams", row.path?.datagrams_tx ?? "-");
     }
   }
-  server.stop();
+  new Set(Object.values(servers)).forEach((s) => s.stop());
 }
 await browser.close();
 process.exit(0);

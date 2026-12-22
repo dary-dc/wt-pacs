@@ -108,3 +108,19 @@ The smoke (`lab/transport-waste/rows/smoke.jsonl`, one round a series, not count
 * Added to every visit: the threads' time on CPU from `task/*/schedstat` (ns, beside the 10 ms ticks), and the host's UDP
   `InDatagrams` from `/proc/net/snmp`, whose rise less the server's `datagrams_tx` is the datagrams the server received
   (the browser's ACKs: no other UDP runs on the container's loopback; the WS arm's rise is the check, 0 in the smoke).
+
+## Amendment 2 · 2026-12-22, after the first counted run, before its rows
+
+The first run (`rows/counted.jsonl`, 6 rounds, at `a28b16173`) gives CPU as one number; with no `perf` in the container,
+where it goes is split by counts instead. A second run, `rows/split.jsonl`, plain visits only, 6 rounds a series, four arms
+in a Williams square: **WT**, **WS** (as before) and **L-on**, **L-off**: the lab-levers build
+(`--features series-server/lab-levers`, its own target directory), GSO on, and off (`--segmentation-offload false`, one
+`sendmsg` a datagram). L-on against L-off prices a `sendmsg` call: (CPU L-off − CPU L-on) ÷ (their `sendmsg` difference),
+*derived*. Every visit now records user ticks beside the total, so the kernel's share is read too. On loopback the kernel's
+share includes the receiving socket's side, run in the sender's context, on both arms alike.
+
+Predictions: L-off's CPU a MB above L-on's by at least 15 % (the GSO ceiling's −16 to −21 %,
+`transport-conclusions.md` §4); the kernel's share of WT's ticks at least 40 %; WT ÷ WS as in the first run, within ±25 %.
+
+A limit of the first run: a compile ran beside it for about 20 s, over the exact series' round 4 (its four rows end
+15:37:00–15:37:14 UTC); §6 gives the exact medians with and without that round.
