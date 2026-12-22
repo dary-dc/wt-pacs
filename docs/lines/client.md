@@ -27,6 +27,9 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+2026-12-22: `claude/mended-frame-test`, draft PR 660 into `claude/release-v0`: a test in `client/decode/decoder.test.mjs` holds
+`checked`'s second-route decode of a frame that misses its digest; no product change; its review is MENDED-FRAME-TEST-REVIEW.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
