@@ -1,0 +1,81 @@
+# Decoders with nothing owed: end them, and start the exact series' decoder on its first ask?
+
+Opened 2026-12-22 by the queue row that builds the settings (`claude/idle-decoders`, from `claude/release-v0` `55da266aa`).
+The waste was counted by the decode area's waste count (`claude/work-ledger` `docs/queue/WASTE-DECODE/page.md` §Results,
+*Idle decoders*): after the fill, 3 decoders hold 38.7 MB (`dbts_a1`) to 95.2 MB (`dbts_b1`) of WASM heap that never
+shrinks, and the exact series' downloader starts its decoder at the dial though no exact frame may be asked (4.3 MB).
+The pool's resizing was measured for pace and not adopted ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §The
+decoders, *Follow the queue, measured*); memory after the fill was not counted there.
+
+## The decision
+
+Whether decoders with nothing owed are ended and started again on need. Options, simplest first:
+
+1. **The exact series' decoder started on its first ask** — `decodersAtStart: false` on its downloader.
+2. **A downloader's decoders ended once nothing has been owed for T** — `idleDecoderMs: T`, the pool started again by
+   the next frame queued.
+3. **Nothing.**
+
+What rules an option out: a longer wait beyond noise — of the first exact frame for (1), of a jump after the idle for (2) —
+on the product's viewer, interleaved against today, unless the owner takes the trade. Both are lab settings
+(`client/transport/consumer.js` `LAB_KEYS`), off by default; a change of default is proposed here, not made.
+
+Outcomes: (2) holds memory down and costs no wait beyond noise → proposed as the default, T as run; (2) costs a wait →
+the trade (MB held against ms) put to the owner, default unchanged; (2) does not free the memory → a defect in the
+setting, fixed before any proposal.
+
+## The settings (built, `544b52fa5`)
+
+* `decodersAtStart: false`: no decoder at the start; the first frame queued starts the pool as the start would have.
+* `idleDecoderMs: T`: once no frame is queued, decoding, or decoded and not yet acknowledged by the view for T ms, every
+  decoder is terminated; the next frame queued starts the pool again. A frame in flight to the view keeps its decoder.
+
+`client/transport/downloader.test.mjs` *decodersStartOnTheFirstFrame*, *idleDecodersEndAndStartAgain*; five mutants
+killed (the pool not marked ended, an unacknowledged frame ignored, `decodersAtStart` ignored, no restart, no terminate).
+
+## Predictions (theory), and what refutes each
+
+The floor of decoders alive once nothing is owed is 0 (WASTE-DECODE's page, §Floor). A decoder's start is a module
+worker (`decoder.js`, `htj2k.js`, `wasm-glue.js` from the HTTP cache), `openjph.wasm` (260 KB) compiled and
+instantiated, and its heap grown again by its first frame.
+
+| | what | `today` | `idle` (T = 5 000 ms) | refuted by |
+| --- | --- | --- | --- | --- |
+| P1 | decoders alive 8 s after the fill's last decode, and their WASM bytes | 3; ≈ 38.7 MB `dbts_a1`, ≈ 95.2 MB `dbts_b1` | 0; 0 | `idle` holding any decoder |
+| P2 | jump to the last slice, `dbts_a1` (all 56 held: no decode) | — | the same as `today`; no decoder started | a decoder started, or the wait longer beyond noise |
+| P3 | jump to the last slice, `dbts_b1` (budget 15 of 50: decoded on the jump) | — | longer by one decoder's start: + 20 to + 300 ms | no difference beyond noise (then the start costs nothing seen), or over + 300 ms |
+| P4 | decoders alive after the jump's decodes, `dbts_b1` | 3 | 3, started again | fewer than 3 |
+
+*Beyond noise*: paired by round, `idle` slower in at least 5 of 6 pairs **and** the median of the paired differences
+over half the range of `today`'s six waits.
+
+Option (1) is not run here (§Not run).
+
+## Protocol
+
+`lab/idle-decoders/session.mjs`, its host and DevTools plumbing taken from `lab/waste-decode/count.mjs`
+(`claude/waste-decode`): the product's viewer page, unmodified, served by `series-server` and `server/dev-server.py` on
+loopback, in headless Chromium driven over the DevTools protocol; the arm by the viewer's lab `?opts`
+(`{}` or `{"idleDecoderMs":5000}`). A probe (`lab/idle-decoders/probe.js`) is put before every target's own script: each
+WASM memory's size, each `decode` a decoder receives with its time, the view's `shown` and `progress` events and the page's
+key presses with their times (epoch ms, comparable across targets).
+
+**The session**: open; first picture; the fill ends when no decode has begun for 2 s (limit 90 s); 8 s idle; the decoder
+targets still attached and their WASM bytes read; `End`; the jump's wait, from the page's `keydown` to the view's `shown`
+of the last slice (limit 30 s); the decodes settle again (limit 30 s); the decoders read again.
+
+**Cells and order**: `dbts_a1` and `dbts_b1` × `today` and `idle`, 6 rounds, each round's four cells in an order shuffled
+by seed 20261222 (`lab/idle-decoders/run.sh`). Rows: `lab/idle-decoders/rows.jsonl`; summary
+`python3 lab/idle-decoders/summary.py lab/idle-decoders/rows.jsonl`. A session whose first picture, fill end or jump
+missed its limit is a miss, reported and left out of the medians, never re-run in place.
+
+**Fixtures and limits**: `dbts_a1` (56 × 1142 × 1785, 12-bit; all 56 inside the memory window) and `dbts_b1`
+(50 × 2560 × 3328, 10-bit; window 15), each the exact HTJ2K series by `from_dicom.py --codec htj2k` (`docs/FIXTURES.md`).
+Headless Chromium (Playwright's 1243 build), SwiftShader, software decode, one 4-core cloud container, loopback,
+1024 × 768 at DPR 1. Times are quoted only between the two arms interleaved on this machine, never as a reader's wait on a
+phone or desktop. The probe wraps WASM instantiation in every target, in both arms alike.
+
+## Not run
+
+Option (1): its measure is the first exact frame's wait in the optimal-quality view, which needs the AV1 view pair built
+(`scripts/demo-series.sh`) and the exact downloader's options reachable from the lab; `connectExact` takes none today.
