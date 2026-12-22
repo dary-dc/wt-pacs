@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 16:34 UTC
+heartbeat: 2026-12-22 16:38 UTC
 by: H4emFuCQ
-outputs: (none yet)
+outputs: claude/unused-code-out 29c1c1716
 
 ## Plan
 
@@ -21,6 +21,7 @@ A piece that turns out reached is left and named in the Result.
 
 ## Resume
 
+2026-12-22 16:38 UTC: 17:10: claude/unused-code-out 29c1c1716 pushed: digest refused at once. One store a series LEFT: disk-access.md §7 decides 'one index per series, never per session' with a pinning test, and read-ahead state is shared per open file. Receiver and carrier+sender pieces in flight; then docs, gate, draft PR.
 2026-12-22 16:34 UTC: 16:55: plan pushed; branch claude/unused-code-out from release-v0 55da266aa (local). check-fastpath is reached by lab scripts (dockerread.py, workstation_run.sh, server_ab.sh): left, named. Next: receiver, carrier+sender, server pieces in parallel worktrees, then docs, gate, PR.
 2026-12-22 16:31 UTC: claimed. Next: the brief.
 
