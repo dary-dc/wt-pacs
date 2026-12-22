@@ -132,8 +132,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
-  What a move would keep, by mechanism and stack, and that this server's dual-stack quinn keeps no window on a port-only
-  change (*derived*): [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md).
+  What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
+  change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
+  [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a

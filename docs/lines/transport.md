@@ -71,7 +71,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   protocol.
   Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
   ([`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6), what a move keeps
-  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change costs
+  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md); its §5, data in flight,
+  redone 2026-12-22 against the release at `aa8e4958e`, draft PR into `claude/release-v0`, its review owed), what a change costs
   ([`../transport/evidence/network-change.md`](../transport/evidence/network-change.md)); the handover cell's tool,
   `lab/session-survival/handover.py`, on the server's path rows (the client's address in each). Owed: the cell's phone run
   (§5 there; found there: at a reading pace the downloader's 3 s stall never fires, not queued); §6's five measurements,
