@@ -52,14 +52,17 @@ exists, and the probe for each stream's layout — grey 8 or 10-bit, 4:4:4 8 or 
 before decoding by the header and the unit's `seq_profile` — returned its samples, once per worker;
 dav1d-WASM otherwise, and for a payload WebCodecs fails on. An optimal-quality series (`decoder.optimal`) takes WebCodecs first
 at any depth and dav1d only after WebCodecs refused the frame; over 10 bits the first refusal holds for the worker
-([`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Decoder choice, per payload). Both modules are imported, and dav1d's
-glue and WASM fetched, when the decoder starts, beside the dial; each is initialised on first use,
-and an import that fails is tried again on the next payload. Before, the first payload waited for all of
+([`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Decoder choice, per payload). WebCodecs' module is imported when the decoder starts, beside the dial,
+and probes the layout an optimal-quality series names (`g` and its depth); dav1d's module, glue and WASM are fetched
+then only on a refusal there (no `VideoDecoder`, a failed probe, the lab's lever) or for a series that names none,
+else on a payload's refusal: −253 to −263 ms to the first picture where WebCodecs takes the series, no cost where it
+refuses ([`dav1d-fetched-on-need.md`](../docs/client/evidence/dav1d-fetched-on-need.md) §2026-12-22, one cloud host).
+Each module is initialised on first use, and an import that fails is tried again on the next payload. Before, the first payload waited for all of
 it: **−1.0 serial round trips to the first exact frame through WebCodecs and −3.0 through dav1d on
 100–300 ms links, cold, every paired round** (10.02 → 8.98 and 11.93 → 8.96; HTJ2K 7.99); warm,
 nothing moves. On a link under 20 ms a ≤ 10-bit series pays for the fallback's 238 KB arriving
-beside its first frame (+26 ms at 10 ms, +67 on loopback), dav1d wins from 10 ms (a depth hint that fetches dav1d only
-after WebCodecs refuses `g{depth}` resolves it on a branch, not here:
+beside its first frame (+26 ms at 10 ms, +67 on loopback), dav1d wins from 10 ms (the probe above, fetching dav1d only
+after WebCodecs refuses `g{depth}`, is that depth hint:
 [`docs/client/evidence/av1-cold-open-depth-hint.md`](../docs/client/evidence/av1-cold-open-depth-hint.md)). A page that knows
 the series is AV1 can `preload` the seven AV1 modules, the glue and the WASM, as `lab/page-open/codec.html`
 does: AV1 then reaches HTJ2K's 8.0. [`lab/page-open/README.md`](../lab/page-open/README.md)
