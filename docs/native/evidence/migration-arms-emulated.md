@@ -7,8 +7,8 @@ Labels: **source**, **derived**, **measured**, **theory** as in *NM*.*
 
 *Corrected in place 2026-12-22, after the run's blind review: the switch client's D1 was not make-before-break on Wi-Fi
 appears, so the verdict sent the phone run ahead with an arm below its best. D1 is fixed in the switch client and the
-four Wi-Fi-appears cells are rerun (§The rounds, rerun); C0's fill is scoped and its consequence applied; four counts and
-one cause are corrected. Each correction is marked where it stands; what it replaced follows *Was*.*
+four Wi-Fi-appears cells are rerun (§The rounds, rerun); C0's fill is scoped and its consequence applied; two counts and
+one cause are corrected and one count added. Each correction is marked where it stands; what it replaced follows *Was*.*
 
 ## The decision
 
@@ -143,7 +143,7 @@ lost its rows to a workflow fault and is not read.
 | | Wi-Fi lost, pace | Wi-Fi lost, fill | Wi-Fi appears, pace | Wi-Fi appears, fill |
 | --- | --- | --- | --- | --- |
 | C0 | 80/80 `done`, one connection; the server migrated it at its next ask | **78/80 never finished**: the connection closed at quinn's 30 s idle timeout (`closed conn=0 timed out`, 30.25–30.32 s into the run), the run ended at its own 120 s limit (*corrected*; *was*: "the client's 120 s limit"); the server never saw it from `cell` | 40/40, migrated at the next ask (*corrected*; *was*: 80/80, the cell has 40 runs) | 40/40, migrated |
-| D1 | 80/80: dial at the default's move (`S_emul` + 1–3 ms), a resumed 1-RTT connection, owed frames re-asked | 80/80 the same | 40/40: dial at once; the old connection closed, not kept | 40/40 the same |
+| D1 | 80/80: dial at the default's move (`S_emul` + 1–3 ms), a resumed 1-RTT connection, owed frames re-asked | 80/80 the same | 40/40: dial at once; the old connection closed, not kept. **Fixed and rerun** (§The rounds, rerun): 40/40 make-before-break | 40/40 the same. **Fixed and rerun**: 40/40 make-before-break |
 | E-os | 80/80: `move` at the default's move | 80/80 | 40/40 | 40/40 |
 | E-err | 80/80: `move` on `ENETUNREACH` at its next send, or on 300 ms of silence when the send came during `S_emul` (no route yet: the move waits for the next trigger) | 80/80: on silence, 302–306 ms after the switch at `S_emul` 0 | 40/40: nothing until `cell`'s default goes at `L` = 5 s, then `move` on `ENETUNREACH` at its next ask | 0/40 moved: every fill ends inside `L`, on the old path |
 
@@ -159,31 +159,92 @@ after the route moved was answered by an ACK, which left from `cell` and moved t
 **The waits against *NM* §4** (*derived* bands from each run's own action time, `R` and `X` as above; a check of the
 formulas only, not a time for a phone): pace, inside the band in 117/120 (C0), 118/120 (D1), 114/120 (E-os), 113/120
 (E-err); of the 18 misses, 11 above it (8 of them at 1 % loss, a lost packet's resend) and 7 below. Fill: D1 inside in
-117/120; E-os and E-err inside in 80/120 each, the 40 below the band all on Wi-Fi appears, where the frame in flight at
-the switch kept arriving over `cell` (a median 22 ms to its last byte) instead of restarting from a reset window on
-`wifi` as *NM* §4's "mobile to Wi-Fi" row has it for E-os. C0's fill is the 78 runs above.
+117/120; E-os and E-err inside in 80/120 each: 39 below the band on Wi-Fi appears, where the frame in flight at the
+switch kept arriving over `cell` (a median 22 ms to its last byte) instead of restarting from a reset window on `wifi`
+as *NM* §4's "mobile to Wi-Fi" row has it for E-os, and 1 above at `S_emul` 500 ms (*corrected*; *was*: "the 40 below
+the band all on Wi-Fi appears"). C0's fill: on Wi-Fi appears inside in 6 of 40 and below in 34, for the same reason as
+E-os (*added*: this page reported E-os's and E-err's and not C0's); on Wi-Fi lost, the 78 runs above.
+
+### The rounds, rerun: Wi-Fi appears with D1 make-before-break (2026-12-22, runner run 50964160084, at `3cf8ed38b`)
+
+**What changed.** The switch client's D1, at `3cf8ed38b`: while the old address is still the host's (`still_assigned`
+in `lab/switch-client/src/path.rs`), a second endpoint dials from the new socket and the old connection stays on the
+old one, keeping what it owes when the dial returns (a pace's asks not yet whole; a fill's frames begun); every other
+owed frame is asked on the new connection, and the old one closes once its frames are whole, or asks them on the new
+one if it fails first. Its test (`a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish`, pace and fill)
+fails on `45d4b9475`'s D1 and on three mutants (the old closed at once; nothing kept for the pace; nothing kept for the
+fill). When the old address is gone, as on Wi-Fi lost, where `wifi`'s address is flushed before the default moves, D1
+takes the branch it took at `45d4b9475` (close, rebind, dial, every owed frame asked again, now through `ask_again` with
+the same list), and the existing reconnect tests pass unchanged: **the Wi-Fi-lost cells stand**. The reader holds a
+frame D1 kept on the old connection to the old path's cost (*derived* from *NM* §4's "mobile to Wi-Fi" row: from the
+switch, a pace's ask takes `R_c + X(F)` less the time it was already asked; a fill's frame anything from 0 to it, a wide
+band that checks only that nothing extra is paid); its output on rows with no `keep` row is unchanged (checked on the
+first run's Wi-Fi-appears rows).
+
+**Measured**: the four Wi-Fi-appears cells as written, 20 rounds × 4 arms, 320 runs, the same seeds and so the same
+orders (`order.tsv` identical), each cell on its own `ubuntu-24.04` runner (4 vCPUs), by the same workflow. Rows, the
+router's captures (`captures.tar.gz`, 96-byte snap: headers only), `runs.tsv` and `summary.tsv`:
+[`runner-cells-appears-2/`](../../../lab/switch-client/rows/2026-12-22-emulated/runner-cells-appears-2/). **Where the
+host saturates**: it did not; no core above 11 % busy in any second.
+
+| Wi-Fi appears | pace | fill |
+| --- | --- | --- |
+| D1 | 40/40 `done`, dial at once; the old connection kept frame 8 (in flight) in 4 runs and nothing in 36, and closed 41–149 ms after the dial, after every kept frame's last byte, in 40/40; no kept frame asked again; the server saw no migration of the old connection (*was*: one per run, its close sent from the new socket) | 40/40: frame 8 kept, its last byte before the old connection's close in 40/40, the new fill asked from the next frame; no migration of the old connection |
+| C0, E-os, E-err | as the first run: 40/40 each; C0 migrated at its next ask, E-os moved at once, E-err nothing until `L` then `move` on `ENETUNREACH` | as the first run: 40/40 each, E-err 0/40 moved |
+
+No bound arm's datagram reached the router from the new address before its own action (0 of 240, read from the
+committed captures). Waits (*derived* bands, a check of the formulas only): pace inside in 39/40 (C0), 40/40 (D1), 39/40
+(E-os), 35/40 (E-err); fill D1 40/40, the frame in flight now finishing over `cell` in a median 17 ms (loss 0) and 25 ms
+(1 %) from the switch, where the first run's D1 fetched it again over `wifi` in a median 100 ms. C0, E-os and E-err on
+the fill as the first run: 4, 2 and 2 of 40 inside, the rest below.
+
+**Found, a limit of the fix.** The client's loop is held while it dials (as before the fix), so the keep list is read
+from the events handled before the dial returned. On the fill, frame 8 was already whole in 38 of 40 runs when it was
+kept, and the new fill asked from a frame the old connection had also delivered: a frame received twice (a median
+87 KB per run, `twice=` in each run's `end` row). The pace is not touched (an ask owed at the dial is not answered
+twice). It touches the fill on Wi-Fi appears only, which the phone run (*NM* §5.3) does not run.
 
 **Verdict, scoped to this emulation** (Linux namespaces, quinn 0.11.19 at the lab's pin, the server's defaults, one
 runner type, frames of `dbts_a1-q8-g8-cut`'s sizes):
 
 * I1–I4 as predicted; D0 does not run (I3).
-* D1, E-os and E-err each move or re-dial as the theory says on every switch, and the binding holds (no passive move).
-* **C0 is a dead arm during a fill** (*NM* §5.1 I1's consequence, for that state): with nothing of its own to send the
-  client sends no probe, the server's data goes to the old address, and nothing moves the connection. §4's C0 "next
-  ask, ACK or probe" holds at the reading pace only. I7 on the phone decides it there.
+* E-os and E-err move as the theory says on every switch. D1 re-dials on every switch and, since the fix, is
+  make-before-break on Wi-Fi appears as *NM* §4 times it: the old connection finished what it owed and closed after it in
+  80 of 80 rerun runs. The binding holds: no passive move (0 of 720 in the first run, 0 of 240 in the rerun).
+  (*Corrected*; *was*: "D1, E-os and E-err each move or re-dial as the theory says on every switch", which held for D1
+  on Wi-Fi lost only: by the decision table's third row D1 is fixed in the switch client, and that fix's review comes
+  before the phone run.)
+* **C0 is a dead arm during a fill on Wi-Fi lost, in a client that sends no keep-alive** (the switch client sets none;
+  quinn's default is none): with nothing ack-eliciting in flight the client sends no probe, the server's data goes to
+  the old address, and nothing moves the connection until quinn's 30 s idle timeout closes it. *NM* §5.1 I1's
+  consequence is applied for that state: §4's C0 column is struck for the fill, and the phone run (§5.3, whose fill is
+  on Wi-Fi lost) runs no C0 fill round, each of which would spend up to the run's limit on a stall already shown here
+  (78 of 80). At the reading pace C0 survives (I1) and stays an arm; I7 decides it on the phone. *Theory*, not run: a
+  keep-alive under the idle timeout would move C0 at its first PING. (*Corrected*; *was*: "I7 on the phone decides it
+  there", which left §5.3's C0 fill rounds in and did not scope the finding to a client with no keep-alive.)
 * *NM* §4's Wi-Fi-appears rows overstate E-os's and C0's cost for a frame already in flight: the old path still delivers
-  it. The tool's D1 is not make-before-break; that row's D1 is not what the phone run would measure.
-* The pace waits fall inside §4's bands in 462 of 480 runs; the emulation gives no reason to change
-  them before the phone run.
+  it. Make-before-break D1 pays nothing extra for it either (the fill's frame in flight: a median 17–25 ms where the
+  first run's D1 took 100 ms). (*Corrected*; *was*: "The tool's D1 is not make-before-break; that row's D1 is not what
+  the phone run would measure.")
+* The pace waits fall inside §4's bands in 462 of 480 runs of the first run and in 153 of 160 of the rerun; the
+  emulation gives no reason to change them before the phone run.
+* What goes to the phone run: D1 as fixed here (make-before-break while the old network stays), no C0 fill round, the
+  rest as pre-registered. The phone harness carries the switch client's earlier D1 and needs the same fix.
 
 ## For the owner, in plain words
 
 We built a small fake network inside one machine, with a pretend Wi-Fi and a pretend mobile link, and switched between
 them 960 times while a test program downloaded the demo series in four different ways: doing nothing, reconnecting,
 moving the connection when the system says the network changed, and moving it when sending fails. The point was to
-find broken methods before spending time on the phone. Three of the four behaved exactly as predicted, every time. The
-"do nothing" method works while the viewer keeps asking for pictures, but if a whole series is downloading when Wi-Fi
-drops, it gets stuck almost every time, because nothing tells the other end where it went. Two smaller surprises: the
-server starts a moved connection at a much larger speed allowance than the paper assumed, and when Wi-Fi comes back
-the picture already on its way still arrives over mobile data, so moving costs less there than predicted. No timing
-here is a phone's; the phone test can now go ahead as planned.
+find broken methods before spending time on the phone. The review of that run found one: when Wi-Fi comes back, the
+"reconnect" method threw away the old mobile connection the moment it started the new one, instead of letting the
+picture already on its way finish first, which is what the paper assumed and what the phone test would compare. We
+fixed the test program and ran the Wi-Fi-comes-back cases again, 320 more switches: the picture on its way now
+finishes over mobile data, the old connection is then closed, and everything new goes over Wi-Fi, every time. The
+other methods behaved as predicted. The "do nothing" method works while the viewer keeps asking for pictures, but if a
+whole series is downloading when Wi-Fi drops it gets stuck almost every time, because nothing tells the other end
+where it went; so the phone test will not try it during a download, only while reading. Two smaller surprises: the
+server starts a moved connection at a much larger speed allowance than the paper assumed, and when Wi-Fi comes back the
+picture already on its way still arrives over mobile data, so moving costs less there than predicted. No timing here is
+a phone's. The phone test can go ahead once this fix has been reviewed and the phone's copy of the program has the same
+fix.
