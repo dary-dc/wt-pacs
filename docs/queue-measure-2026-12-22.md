@@ -29,7 +29,7 @@ Closes 2026-12-29 23:59 UTC.
 | SWITCH-DRIVER-FROM-READY | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/switch-driver-from-ready`; draft PR | 12-24 20:00 |
 | SWITCH-DRIVER-FROM-READY-REVIEW | 12-22 00:00 | SWITCH-DRIVER-FROM-READY done | blind, §Reviews; not merged | 12-25 20:00 |
 | SWITCH-ARMS-ADVOCATES | 12-22 00:00 | — | `docs/queue/SWITCH-ARMS-ADVOCATES/page.md`; a branch only if a fix is needed | 12-24 12:00 |
-| SWITCH-ARMS-FIXES-REVIEW | 12-22 00:40 | SWITCH-ARMS-ADVOCATES done | blind, §Reviews; ready to merge into `claude/lab-tools` or its fix rows | 12-25 12:00 |
+| SWITCH-ARMS-FIXES-REVIEW | 12-22 00:15 | SWITCH-ARMS-ADVOCATES done | blind, §Reviews; ready to merge into `claude/lab-tools` or its fix rows | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/native-switch-harness`; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW | 12-22 00:00 | NATIVE-SWITCH-PHONE-HARNESS done | blind, §Reviews; not merged | 12-26 12:00 |
 | EMULATOR-PILOT | 12-22 00:00 | — | `claude/emulator-pilot`; page, workflow, rows; draft PR | 12-24 12:00 |
