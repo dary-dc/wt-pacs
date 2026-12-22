@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:46 UTC
-heartbeat: 2026-12-22 22:58 UTC
+heartbeat: 2026-12-22 22:59 UTC
 by: NkjNTtuT
-outputs: claude/start-under-blackout
+outputs: claude/start-under-blackout, b8436ca0f, PR #681
 
 ## Resume
 
@@ -16,3 +16,11 @@ outputs: claude/start-under-blackout
 2026-12-22 21:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Draft PR #681 (`claude/start-under-blackout` into `claude/release-v0`, tip b8436ca0f); page `docs/transport/evidence/start-under-a-blackout.md`, protocol pushed at d37c621ef before the first counted run.
+Failure to start: the product's, in both 524e57ed0 and 1b9e2b0a3. Chromium ends a first dial that hears nothing for 4 s with "Opening handshake failed.", like a refusal, and `firstDial` retried only its own DialTimeoutError. Fix: a first dial is tried as a re-dial is (tries dials, 1 s apart). Measured, `dark-start` (a 3.5 s blackout over the first dial), 7 rounds interleaved: both old arms failed to start 7 of 7, the fix started 7 of 7 in 2 dials.
+Clause aFailedFirstDialIsTriedAsARedialIs failed first; a one-try-too-many mutant is caught. dispatch ts 756/756, downloader ts 52/52, node tests, type-check, comment budget green; the full gate not run here (no wasm-pack for the WASM build): CI's.
+Silent "hang": the rig's. run.mjs printed a page its timeout ended as "0/80 delivered"; two such release pages had 56 and 72 frames (dark, 4 rounds added after the protocol's 3 showed none). Fixed in run.mjs; also the dev server now serves the cell's own transport file, and past_client.sh writes arms.
+Fixtures: loopback, link_impair.py drop mode, headless Chromium, one 4-core container; behaviour and order only.
+Appended STALL-PAGE-HANG-FIX and its review: the stall page's "5 of 13 hung" counts done:false rows as hangs.
+For the owner: a viewer opened during a few seconds of total silence used to give up for good; it now retries and loaded every time. The trade: a server that truly refuses is reported about 4 s later than before (ARCHITECTURE.md's rule changed in place) — yours to accept or reverse.
