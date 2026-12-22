@@ -4,6 +4,21 @@ heartbeat: 2026-12-22 16:37 UTC
 by: VUuvbdkU
 outputs: (none yet)
 
+## Plan
+
+*Decided by the brief:* the rule (a new default removes a wait of 100 ms or more in a case a reader meets, costs no jump more
+than 50 ms, its extra MB shown beside it); no product change; the product's viewer, not a stand-in.
+1. Theory table first (T, from the fixtures' sizes and the code's K unit, `keepMs` × the measured goodput): per series kind
+   and pace, the silence D hides, D's fill time at 5, 20, 100 Mbit/s, what each K adds in s and MB. Page pushed.
+2. Candidates (K = 0; s of link; frames/MB; the rest under a size; K only while moving one way) cut to at most three
+   survivors by the table, each a lab lever on the arm's tree only (a URL key for `keepMs`, not a preset), the JUMP-WAIT
+   stop (`claude/jump-wait`'s client change) taken into the K > 0 arms as the brief asks.
+3. The page's decision, outcomes and predictions pushed before any counted visit; then `lab/window-v0/jump.mjs` extended
+   (silence through the relay's `blackout`, jump while keeping, return, scroll past the window), arms interleaved in
+   Williams order, `dbts_b1-q8-g8` on this 4-vCPU container, LTE-like link at 20 Mbit/s; the A/A arm for noise.
+4. Verdict by the rule, proposal for the owner, fix rows for any defect found (this file's rule).
+*Checked by:* the page's commit before the first counted row; the summary recomputed from the rows by a second script.
+
 ## Resume
 
 2026-12-22 16:37 UTC: claimed. Next: the brief.
