@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:28 UTC
-heartbeat: 2026-12-22 21:28 UTC
+heartbeat: 2026-12-22 21:34 UTC
 by: fH4P7AP5
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Decided: a blind review of `claude/fill-written-once` (PR 667) against its brief
 
 ## Resume
 
+2026-12-22 21:34 UTC: 2026-12-22 21:55 UTC: read WIRE proposal, planner, downloader, sessions; planner tests pass, 3 mutants killed; downloader+window tests pass. Next: downloader mutants, late fill_ended reproduction, rows recomputed, findings.md
 2026-12-22 21:28 UTC: claimed. Next: the brief.
 
 ## Result
