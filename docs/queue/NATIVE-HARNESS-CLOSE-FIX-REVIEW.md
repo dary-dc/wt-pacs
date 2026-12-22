@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 14:55 UTC
-heartbeat: 2026-12-22 14:55 UTC
+heartbeat: 2026-12-22 14:58 UTC
 by: b9fw9Koe
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decides: whether `claude/native-switch-harness` `8cf66ed85` (PR 615) closes NATI
 
 ## Resume
 
+2026-12-22 14:58 UTC: diff 33756f7cc..8cf66ed85 read (a faithful port of 3cf8ed38b plus a close row); at 8cf66ed85 cargo test -p switch-client 25 passed, the new test 10/10. Next: 4d12ed89b fails, mutants M1-M4 + still_assigned, CI runs, findings (worktree /tmp/wt-rev)
 2026-12-22 14:55 UTC: claimed. Next: the brief.
 
 ## Result
