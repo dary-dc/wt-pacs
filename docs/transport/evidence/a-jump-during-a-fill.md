@@ -277,7 +277,7 @@ not committed (24 MB). A stream's frame is read by its size (each of frames 0–
 Each frame's two copies, by visit (first–last byte at the client, s; "whole" when the stream ended with the frame's
 size; the copy that landed first marked ¹). The last column is the bytes of a frame's later copy received after its
 first copy was held, frames 1 and 2 summed, ask's copies · fill's copies (*derived*: uniform rate within a stream;
-the review's `after_held.py` on `claude/work-ledger`, `docs/queue/JUMP-WAIT-SCROLL-COST-REVIEW/`, reproduces it):
+this section's review reproduced it with its own script):
 
 | arm · round | frame 0 stopped (client), s | fill frames read (server) | frame 1, fill's (11) | frame 1, ask's | frame 2, fill's (15) | frame 2, ask's | MB after held: ask's · fill's | S (slowed), s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
