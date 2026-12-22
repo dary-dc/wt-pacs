@@ -115,6 +115,8 @@ Closes 2026-12-29 23:59 UTC.
 | CLIENT-DEFECTS-FIX-2-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | JUMP-WAIT (from here: added 12-22 12:59) | 12-22 13:00 | — | `claude/jump-wait`; page, rows, the smallest fix behind its test; draft PR | 12-24 12:00 |
 | JUMP-WAIT-REVIEW | 12-22 13:00 | JUMP-WAIT done | blind, §Reviews; not merged | 12-25 12:00 |
+| JUMP-WAIT-FIX (added 12-22 16:26 by JUMP-WAIT-REVIEW) | 12-22 16:26 | — | `claude/jump-wait`; page amended, scroll rerun, rows; PR 632 updated | 12-25 20:00 |
+| JUMP-WAIT-FIX-REVIEW | 12-22 16:26 | JUMP-WAIT-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | KEEP-AHEAD-DEPTH | 12-22 13:00 | JUMP-WAIT-REVIEW done | `claude/keep-ahead-depth`; page, rows, proposal; draft PR | 12-26 12:00 |
 | KEEP-AHEAD-DEPTH-REVIEW | 12-22 13:00 | KEEP-AHEAD-DEPTH done | blind, §Reviews, an advocate for each K; not merged | 12-27 12:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
@@ -737,6 +739,24 @@ it does not close the gap. (3) Interleaved: today, the change, H2, H3; a jump, a
 the bytes sent twice), a steady scroll and a plain fill, which must tie. *Rule, fixed now:* it is proposed for the product if the jump is at least 100 ms
 sooner on every form, and neither the fill nor the scroll worsens beyond the noise. The TypeScript and WASM clients alike or
 the difference named; the ADR corrected in place. No server change without saying why the client's is not enough.
+
+### JUMP-WAIT-FIX
+
+*Plan.* Decides whether the scroll costs the stop anything, so outcome P stands or turns W (`a-jump-during-a-fill.md` §1).
+From `docs/queue/JUMP-WAIT-REVIEW/findings.md`, on `claude/jump-wait` (PR 632):
+* **B2 first**: the page amended and pushed before any counted row: a scroll-only run, kind `scroll`, arms `WT0`, `WT0'`, `WT1`, `WT`,
+  `c40` and `c150`, two runs, 20 rounds a run (mdl 4.4 % at the A/A's sd), Williams order, the same rig and timeouts; the
+  verdict by `aa_rule.py --confirm --bar 0.05` as §1 has it; the rows committed, §6 gains a dated section.
+* **B1**: wherever the scroll is claimed unchanged (design T3, the page's rule paragraph and plain words, the line doc), the
+  words follow the new verdict; §4's refuted S cell (`c150` run 2, ×1.038) stated as refuted. If S is worse: outcome W, the cost
+  named, the stop narrowed (the brief's W row), nothing proposed as is.
+* **m1 to m3** as the findings word them, each new test mutated; nothing else.
+Checked by: the page commit on the remote before the run; the summary recomputed from the rows; the diff touches only these.
+
+### JUMP-WAIT-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1–m3 closed, the page pushed before the scroll rows, the verdict recomputed, the new tests
+mutated, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### KEEP-AHEAD-DEPTH
 
