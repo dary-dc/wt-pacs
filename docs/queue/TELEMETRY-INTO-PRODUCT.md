@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-22 00:11 UTC
-heartbeat: 2026-12-22 00:55 UTC
+heartbeat: 2026-12-22 01:04 UTC
 by: hufeGuoA
 outputs: claude/telemetry-into-product 401704b4d, draft PR 604
 
@@ -17,3 +17,17 @@ outputs: claude/telemetry-into-product 401704b4d, draft PR 604
 2026-12-22 00:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+TELEMETRY-INTO-PRODUCT done: draft PR 604 into claude/release-v0, branch claude/telemetry-into-product at 401704b4d (release tip + claude/migration-docs-review 45954012a).
+(1)(2) lab/server-telemetry -> server/telemetry/, lab/client-telemetry -> client/telemetry/ by git mv; both off by default; server absence check passes, the client's now also matches a bundle's ../telemetry/ source path.
+(3) Path rows hold no client address: client_address (a number per distinct address, order of first sight in the process, IPv4-mapped counted as IPv4), client_port, client_family. handover.py compares all three and still reads the old dry-run rows.
+Mutants killed: a row writing the raw address; no canonical form for a mapped address; handover.py comparing the number only.
+(4) Paths updated (workspace, Containerfile + both ignore files, gate.sh, READMEs, ADRs, lab tools); git grep finds no lab tool naming the old paths; five dated reviews annotated beside the move's commit.
+(5) docs/adr/telemetry-server-pipeline.md §Read as product code: each output's users and a proposal; nothing removed.
+Checked: series-server tests with and without telemetry, server-telemetry tests, dev feature set builds, recorder tests and type-check; CI gate + deploy green, run 50936934680.
+Not run: scripts/gate.sh here (no WASM toolchain, no container daemon); the dev image is built only by image.yml on claude/release-v0, so its build is owed at the merge.
+Fixtures: unit fixtures only (documentation-range addresses, loopback), no device or network.
+For the owner, plainly: the telemetry code now lives with the product, still switched off unless built in, and the
+server's per-second connection rows no longer record where a user connects from, only "address 0, 1, 2…" plus port, so a
+network switch is still visible without storing anyone's IP.
+Owner decision: whether to remove the per-ACK controller trace (WTPACS_CC_TRACE), used only by the finished AV1 delivery runs.
