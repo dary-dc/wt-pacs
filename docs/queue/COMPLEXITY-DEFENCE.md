@@ -4,6 +4,20 @@ heartbeat: 2026-12-22 03:02 UTC
 by: EhQbPeUz
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a defence page, no code edited, nothing run on a phone or the lab host.
+1. Inputs: the five skeptic pages (`docs/queue/COMPLEXITY-{SERVER,CLIENT,DECODE,INGEST,BUILD}/page.md`) and only them for the
+   skeptics' reasons; the code and history at `claude/release-v0` `aa8e4958e` (the tip they read).
+2. Scope: every mechanism a skeptic says does not pay, or whose benefit it says is missing (full rows and one-liners alike);
+   "pays, proof on file" one-liners are not argued.
+3. Per mechanism: the commit that added it (`git log -S`/`--follow`), the row or evidence file that measured it, the case the
+   skeptic missed, what broke before it existed; a mark: skeptic holds / defence holds / only an experiment tells (which one).
+4. Numbers in both pages checked against their source; each wrong one corrected with the source quoted.
+5. One section per area, written in parallel (one subagent per page), each pushed as it lands under
+   `docs/queue/COMPLEXITY-DEFENCE/`; then `page.md` assembles a verdict table (mark counts, the experiments named) for COMPLEXITY-SUMMARY.
+Checked by: every mark cites a commit or a doc path at `aa8e4958e`; a spot-check of five cited commits and numbers by this session.
+
 ## Resume
 
 2026-12-22 03:02 UTC: claimed. Next: the brief.
