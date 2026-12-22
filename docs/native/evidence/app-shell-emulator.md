@@ -73,7 +73,7 @@ private-to-loopback request, not the phone's public-to-loopback one.
 
 **Counted run.** Runs before this page's commit, and runs with `LINKS: '--no-links'`, are setup runs, listed below with
 what each changed. The first run after it with the timed links on, which reaches the last load of the stock arm, is the
-counted one; a later run is not substituted for it. No check above changes after this commit.
+counted one; a later run is not substituted for it. No check's rule above changes after this commit.
 
 ## Limits
 
@@ -98,7 +98,7 @@ Counted: run 50971992653 at `eeb73a6e3` (this page's protocol at `83950d003`, pu
 ## Results (2026-12-22, measured, behaviour only)
 
 Run 50971992653 at `eeb73a6e3`; rows in [`app-shell-emulator/2026-12-22/`](app-shell-emulator/2026-12-22/) (`run.txt`
-names the artifact; its full logcat and emulator log stay there). Fixture as §Protocol: Android 16
+names the artifact; its full logcat and emulator log stay there, and the artifact expires 2027-03-22). Fixture as §Protocol: Android 16
 (`sdk_gphone64_x86_64`, `BE2A.250530.026.F3`, userdebug), the image's WebView `com.google.android.webview`
 133.0.6943.137 (*stock*), then Chromium's `com.android.webview` 162.0.8232.0 made the provider (*snapshot*). Every load
 of both arms wrote its row; no miss.
@@ -115,7 +115,7 @@ of both arms wrote its row; no miss.
 | S1 | chunks before the end | 1 MiB in 28-31 reads (the typed URL's 62), the first long before the end, every load: holds | the same: holds |
 | M1 | arrives, sizes exact | 4 of 4 byte-exact, every load: holds | the same: holds |
 | local links | every visit answers 40 frames and a fill; 170 stamps | 25 of 25 visits, no error, 170 stamps each; the shared buffer not offered (not isolated): holds | 30 of 30, 170 each, the shared buffer offered and answered: holds |
-| S1t (`/held/`) | 64 KiB before the 2 s pause, the rest only at the end | all 102 400 B read within 10 ms in 5 of 5 rounds, the end at 2.0 s: **refuted** | the same, 5 of 5: **refuted** |
+| S1t (`/held/`) | 64 KiB before the 2 s pause, the rest only at the end | all 102 400 B read within 10.13 ms in 5 of 5 rounds, the end at 2.0 s: **refuted** | the same, 5 of 5: **refuted** |
 
 Before the counted run the probe's own build failed two things the phone's run would also have met (setup runs above):
 the echo listened on `::1` only, so every WebSocket died with 1006 (fixed, then `::ffff:127.0.0.1`, 12 of 12 loads), and the first two
