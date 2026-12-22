@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 00:14 UTC
+heartbeat: 2026-12-22 00:19 UTC
 by: fG1cbFx1
-outputs: claude/emulator-pilot f9b178485
+outputs: claude/emulator-pilot 36328bf2f
 
 ## Resume
 
+2026-12-22 00:19 UTC: run 1 setup failure (no libpulse0), fixed 36328bf2f, counts nothing. Next: bash /tmp/claude-0/waitrun.sh on the new run
 2026-12-22 00:14 UTC: workflow pushed f9b178485 (page 2bfdad4ae first). Next: read run of android-emulator-switch on claude/emulator-pilot via gh api; fix setup failures (count nothing); counted run = first reaching round 0
 2026-12-22 00:13 UTC: page pushed 2bfdad4ae on claude/emulator-pilot (from claude/lab-tools f59e09e95). Next: lab script + workflow .github/workflows/android-emulator-switch.yml, push, read run via gh api
 2026-12-22 00:10 UTC: claimed. Next: the brief.
