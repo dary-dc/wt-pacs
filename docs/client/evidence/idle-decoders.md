@@ -75,6 +75,39 @@ Headless Chromium (Playwright's 1243 build), SwiftShader, software decode, one 4
 1024 × 768 at DPR 1. Times are quoted only between the two arms interleaved on this machine, never as a reader's wait on a
 phone or desktop. The probe wraps WASM instantiation in every target, in both arms alike.
 
+## Results (measured, 2026-12-22)
+
+Rows: `lab/idle-decoders/rows.jsonl`, 24 sessions (6 rounds × 4 cells, seed 20261222), run on `116739af4`, the page
+pushed before them at that commit; recomputed by `python3 lab/idle-decoders/summary.py lab/idle-decoders/rows.jsonl`.
+**Misses: none.** Median (range) over the six rounds; MB = 10⁶ bytes.
+
+| | `dbts_a1` `today` | `dbts_a1` `idle` | `dbts_b1` `today` | `dbts_b1` `idle` |
+| --- | --: | --: | --: | --: |
+| decoders alive 8 s after the fill, their WASM bytes | 3, 38.7 MB | **0, 0** | 3, 95.2 MB | **0, 0** |
+| jump to the last slice | 10.2 (7.6–13.6) ms | 9.8 (8.1–10.3) ms | 313.8 (102.0–358.6) ms | 378.9 (184.8–427.0) ms |
+| decoders alive after the jump's decodes, their WASM bytes | 3, 38.7 MB | 0, 0 | 3, 95.2 MB | 3, 95.2 MB |
+
+`idle` − `today` by round: `dbts_a1` −4, −0, −0, +1, −0, −1 ms; `dbts_b1` +251, +96, +100, +5, +83, −119 ms (median
++89.2, `idle` slower in 5 of 6, half `today`'s range 128.3 ms).
+
+* **P1 held**: every `idle` session held no decoder and no decoder heap 8 s after the fill; every `today` session held 3,
+  the same bytes as the waste count's.
+* **P2 held**: on `dbts_a1` the jump decoded nothing in either arm, no decoder was started, the waits alike.
+* **P3 refuted as registered**: on `dbts_b1` the start's cost is not beyond noise by the page's rule — `idle` slower in 5
+  of 6 pairs, but the median difference (+89 ms) under half `today`'s range (`today`'s jumps are spread 102–359 ms
+  on this host). The direction agrees with theory; the size is not resolved here.
+* **P4 held**: the jump started 3 decoders again, and their heaps grew back to 95.2 MB with the jump's window.
+
+**Verdict, inside its scope.** Ending the decoders after 5 s with nothing owed frees all their WASM memory (38.7 and
+95.2 MB) for as long as the reader stays inside what is held, at no jump wait beyond this rig's noise; a jump outside
+the memory window takes the memory back. By §The decision, option (2) is **proposed as the default, T = 5 000 ms, not
+made**; the cost this rig cannot resolve (a decoder's start, +89 ms in the paired median here) is larger on a phone's
+slower compile, so the proposal carries a check on one: the same session on the phone with both arms interleaved.
+
+Scope: two DBT volumes of one dataset, one session shape (open, fill, 8 s idle, one jump to the end), one container
+(4 cores, SwiftShader, software decode, loopback), headless Chromium. Not run: a phone, Firefox, WebKit, a real link, an
+idle shorter than T, a jump during a decoder's start, the AV1 view's G 8 groups.
+
 ## Not run
 
 Option (1): its measure is the first exact frame's wait in the optimal-quality view, which needs the AV1 view pair built
