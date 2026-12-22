@@ -1841,6 +1841,23 @@ async function aReadFramePushedPastTheBoundLeavesTheQueue() {
 if (built) await aReadFramePushedPastTheBoundLeavesTheQueue();
 
 /**
+ * Test S15: a reopen of 200 kept frames looks at no more than ten frames of the want for each frame it
+ * decodes, not at the whole want on every frame read or decoded. Mutant: the pass filters the whole decode order (the parent).
+ */
+async function aReopenLooksOnlyAtTheNextFrames() {
+  let seen = [];
+  const root = await storeHolding(range(0, 200));
+  const looks = await callsOf("owed", "cache-reopen-looks", async () => {
+    const { made, ack } = await cacheWorld("reopen-looks", root);
+    await onmessage({ data: { kind: "want", indices: range(0, 200) } });
+    seen = await drain(made, ack);
+  });
+  check(seen.join() === range(0, 200).join(), `the 200 frames decoded in order (${seen.length})`);
+  check(looks <= 2_000, `at most ten looks a frame, not the parent's 120 200 (${looks})`);
+}
+if (built) await aReopenLooksOnlyAtTheNextFrames();
+
+/**
  * A frame asked of the wire again after its decoder was lost, the session having closed while idle and its re-dial
  * failing, is a lost ask: failed as `lost`, so the view wants it again, as every other frame whose dial failed
  * (docs/client/design.md §Decided), not withheld for the session.
