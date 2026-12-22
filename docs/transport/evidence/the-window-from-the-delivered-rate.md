@@ -236,8 +236,8 @@ them a loss. `bbr-bound`'s case is then a further 6 % of bytes against a fill on
 had written. Since ranked streams (2026-12-11) the asked frame's stream outranks the fill's, so it lands first; the
 re-ask then names frames the run had already written, and their late copies are dropped on arrival ("A late frame of an
 ended run, its record forgotten, is dropped but stays wanted"). WS keeps one ordered stream and writes each frame once
-(1.00). The fix touches the wire's §An ask during a fill (which frames a re-ask may skip), so it is proposed first:
-queue row FILL-WRITTEN-ONCE on the work ledger.
+(1.00). The fix touches the wire's §An ask during a fill (which frames a re-ask may skip), so it is proposed first, as
+its own row on the work ledger.
 
 **For the owner, in plain words.** Our server's congestion control sends about twice the bytes the reader needs on a
 150 ms link because it overestimates how fast the link is: it measures speed from pairs of acknowledgements that
