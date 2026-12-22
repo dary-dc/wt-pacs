@@ -204,7 +204,7 @@ PDF, which at this point should agree"; they do not, so:
   each scored against resumable, fast, simple, with a reply; no recommendation beyond its table. The carrier choice
   after it is open with the owner (§14, D4).
 * **Built (#164, proposed):** the carrier crate at `9bb1c53` — draft-14, interop version 10, careful creation, one-shot
-  on the same endpoint, mutual TLS pinned per site, replies `received` then `committed`/`refused`, polled; TCP always,
+  on the same endpoint (*2026-12-22:* removed, with `DELETE`: no client sent either, link.md §12.1), mutual TLS pinned per site, replies `received` then `committed`/`refused`, polled; TCP always,
   HTTP/3 experimental; the PCS's script with a stall timeout. 17 tests (18 with `quic`); offset and script-timeout
   mutations caught. QUIC is a cargo feature, so the default binary cannot choose it by config at start, which
   the owner accepted 10-26 (§14, D4). **Does not match §3:** its reply is "committed" where §3 decided "stored", and it reads
