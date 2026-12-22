@@ -570,14 +570,13 @@ await portsOutliveCollection();
 
 /** A transport that serves asks in the order they were sent, as the server does, when the test says so; fills are only recorded. */
 function servedInOrder() {
-  const w = { fills: [], asks: [], owed: [], onFill: null, stops: [] };
+  const w = { fills: [], asks: [], owed: [], onFill: null };
   globalThis.fakeTransport = {
     connect: async () => ({
       requestFrame: (i) => new Promise((resolve) => (w.asks.push(i), w.owed.push(() => resolve(frame(i))))),
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
       endStream: async () => {},
-      stopFrames: (keep) => (w.stops.push(keep), []),
       releaseWireBuffer() {},
       close() {},
     }),
@@ -619,39 +618,6 @@ async function aWantArrivesInItsOrder() {
   check(w.fills.length === 1, `a want ascending fewer than D_min frames, or behind a run, is no new run (${JSON.stringify(w.fills)})`);
 }
 await aWantArrivesInItsOrder();
-
-/** A want that leaves its run stops what the run has in flight and the want dropped, and keeps what it still wants. */
-async function aWantThatLeavesItsRunStopsWhatItDropped() {
-  const w = await wantWorld("want-stops", { decode: false, decoders: 0 });
-  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
-  for (const i of [0, 1, 2, 3, 4]) w.onFill(frame(i));
-  await settle();
-  check(w.stops.length === 0, `a want inside its run stops nothing (${w.stops.length})`);
-  await onmessage({ data: { kind: "want", indices: [40, 12] } });
-  const inFlight = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-  const stopped = inFlight.filter((i) => w.stops.length === 1 && !w.stops[0](i));
-  check(w.asks.join() === "40", `the jump's head is asked (${w.asks})`);
-  check(stopped.join() === "5,6,7,8,9,10,11,13,14,15", `the run's frames the want dropped are stopped, 12 kept (${stopped})`);
-}
-await aWantThatLeavesItsRunStopsWhatItDropped();
-
-/** A frame of an inter-coded group that a later frame in hand waits on is not stopped when the want drops it: its successor decodes from it. */
-async function aFrameItsHeldSuccessorNeedsIsNotStopped() {
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-    }
-    terminate() {}
-  };
-  const w = await wantWorld("want-stops-waited", { decoders: 1, perDecoder: 8, decoderWorker: "x", groupLength: 4, frameCount: 64 });
-  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
-  for (const i of [0, 1, 3]) w.onFill(frame(i));
-  await settle();
-  await onmessage({ data: { kind: "want", indices: [40] } });
-  const stopped = [2, 4, 5, 6, 7].filter((i) => w.stops.length === 1 && !w.stops[0](i));
-  check(stopped.join() === "4,5,6,7", `frame 2, which held frame 3 needs, is kept; the rest stopped (${stopped})`);
-}
-await aFrameItsHeldSuccessorNeedsIsNotStopped();
 
 /**
  * A want replaced while its run is decoding and in flight: no index is dispatched to a decoder twice, no frame the run
@@ -1418,23 +1384,6 @@ async function theKeepPartAsksAWholeGroupARun() {
 if (built) await theKeepPartAsksAWholeGroupARun();
 
 /**
- * A jump stops the keep part's frames in flight past the keep reach, the whole groups of that reach spared: in groups of 4,
- * the keep run 8-11 in flight, a jump to 38 keeps 36-39 decoded and reaches five frames, 35 to 31, so groups 28-35 are
- * spared and 8 and 27 stopped. Mutants: the whole keep order spared; the reach not widened to whole groups.
- */
-async function aJumpStopsTheKeepPartPastItsReach() {
-  const { w } = await keepAheadWorld("keep-stop", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
-  check(ranges(w.fills) === "0-7,8-11", `the keep run 8-11 in flight (${ranges(w.fills)})`);
-  const want = [38];
-  for (let d = 1; want.length < 40; d++) for (const i of [38 + d, 38 - d]) if (i >= 0 && i < 40) want.push(i);
-  await onmessage({ data: { kind: "want", indices: want, decodeFirst: 2 } });
-  const stopped = [8, 11, 27, 28, 31, 35, 36, 39].filter((i) => w.stops.length === 1 && !w.stops[0](i));
-  check(stopped.join() === "8,11,27", `the keep run and frame 27 stopped, the reach's groups and the jump spared (${stopped})`);
-  performance.now = realNow;
-}
-if (built) await aJumpStopsTheKeepPartPastItsReach();
-
-/**
  * Test K2: a keep-part frame the decode part wants by its arrival is decoded, not kept; one kept earlier is read and
  * dispatched, never asked. Mutants: every keep-part frame kept; kept frames not read for the decode part.
  */
@@ -1798,5 +1747,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, a want leaving its run stopping what it dropped, a frame its held successor needs not stopped, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a jump stopping what is past its reach, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again: ok");
 process.exit(failed ? 1 : 0);

@@ -347,18 +347,13 @@ function setWant(indices, decodeFirst = indices.length) {
   serveWant();
 }
 
-/** The keep order's head that goodput × `cfg.keepMs` bytes covers: what the keep part fetches, and all of it a new want spares. */
-function keepReach() {
-  return keepOrder.slice(0, goodput && Math.floor((goodput * cfg.keepMs) / (arrivals.bytes / arrivals.frames)));
-}
-
 /** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as goodput × `cfg.keepMs` bytes. */
 function serveKeep() {
   if (keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
   const frameBytes = arrivals.bytes / arrivals.frames;
   if (cache.room() < groupLength() * frameBytes) return;
   const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
-  const next = keepReach().find(askable);
+  const next = keepOrder.slice(0, goodput && Math.floor((goodput * cfg.keepMs) / frameBytes)).find(askable);
   if (next === undefined) return;
   for (const i of wholeGroups([next]).filter(askable)) {
     record(i, "keep", now());
@@ -453,9 +448,6 @@ function serveWant() {
     // The run no longer serves the head: the next ask ends it on the server.
     for (const i of wanted) ended.add(i);
     wanted.clear();
-    // What it has in flight that the want dropped stops there, so the ask waits behind none of it. docs/transport/evidence/a-jump-during-a-fill.md
-    const reach = new Set(wholeGroups(keepReach()));
-    session?.stopFrames?.((i) => order.has(i) || reach.has(i) || waitedOn(i));
   }
   // The head is asked at once, so a head the ended run had in flight crosses twice.
   if (ended.delete(head)) records.delete(head);
