@@ -337,6 +337,8 @@ Closes 2026-12-29 23:59 UTC.
 | FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-22 22:20 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
 | ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
 | ON-DEMAND-FROM-KEPT-REVIEW | 12-22 22:20 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
+| FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-22 22:35 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
+| FILL-ONE-BUFFER-REVIEW | 12-22 22:35 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -2369,3 +2371,21 @@ row and review.
 ### ON-DEMAND-FROM-KEPT-REVIEW
 
 Blind, §Reviews, with an advocate for each option before the verdict is read.
+
+### FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35)
+
+*Plan.* `docs/disk-access/evidence/what-binds-first.md` §3 (on `claude/disk-fills-first`) predicts, in theory, that the
+fill's second buffer (`FillReader`'s `Ahead`, the next frame's read started while the current one is written) ties
+today's fill below saturation, because quinn's send window already queues ~10 MB ahead of the link; no arm can test it.
+Decided: a lab lever, not a product change. Simplest first: (a) `--fill-one-buffer` under `lab-levers`, which makes
+`FillReader::read` read only the named frame and keep the advice as today (no `Ahead::Named`); (b) a constant flip
+needs a rebuild per arm and is ruled out by the run's one-build rule. Checked by a test that the lever leaves no read in
+flight after `read` returns and today's path still starts one (mutate both), the gate, and a fourth arm `F1` (today's
+send window, one buffer) in `run.sh`'s fill stage with the page's §What the runs add and its prediction updated. Nothing
+timed for a verdict; a `--plan` and, if the container allows, a smoke of the stage, untimed.
+
+### FILL-ONE-BUFFER-REVIEW
+
+By §Reviews; check the lever reaches the fill on every path (the planner's fill, not the asked reader) and changes
+nothing in the default build.
+
