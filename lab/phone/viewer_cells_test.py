@@ -48,6 +48,26 @@ class Plan(unittest.TestCase):
         self.assertEqual(opens[:len(warm)], warm)
         self.assertEqual(sorted((o["origin"], o["client"]) for o in warm), [("lab", "ts"), ("lab", "ws"), ("second", "ts"), ("second", "ws")])
 
+    def test_exact_decode_reads_each_series_cold_then_cached(self):
+        """Cell E opens each series cold and then cached, side by side, so no other open's wipe empties the cache between them."""
+        opens = v.plan(["E"], 4, ["lab"], "s", ["a1", "c1", "b1"])
+        for p in range(4):
+            pair = sorted((o for o in opens if o["cell"] == "E" and o["pair"] == p), key=lambda o: o["place"])
+            self.assertEqual([o["arm"] for o in pair], ["cold", "cached"] * 3)
+            self.assertEqual([o["series"] for o in pair[0::2]], [o["series"] for o in pair[1::2]])
+            self.assertEqual(sorted(o["series"] for o in pair[0::2]), ["a1", "b1", "c1"])
+        self.assertGreater(len({next(o["series"] for o in opens if o["cell"] == "E" and o["pair"] == p) for p in range(4)}), 1)
+
+    def test_frame_memory_pairs_hold_every_arm_on_every_series_and_lead_with_each_arm(self):
+        """Each pair of M opens both arms on each series once; each block of two pairs leads with each arm once."""
+        opens = v.plan(["M"], 6, ["lab"], "s", ["a1", "b1"])
+        for p in range(6):
+            got = sorted((o["arm"], o["series"]) for o in opens if o["cell"] == "M" and o["pair"] == p)
+            self.assertEqual(got, sorted((a, s) for a in ("shared", "transferred") for s in ("a1", "b1")))
+        firsts = [next(o["arm"] for o in opens if o["cell"] == "M" and o["pair"] == p and o["place"] == 0) for p in range(6)]
+        for block in range(3):
+            self.assertEqual(sorted(firsts[2 * block:2 * block + 2]), ["shared", "transferred"])
+
     def test_an_unknown_cell_is_refused(self):
         with self.assertRaises(SystemExit):
             v.plan(["Q"], 1, ["lab"], "s")
@@ -60,6 +80,12 @@ class Url(unittest.TestCase):
         self.assertEqual(url, "https://h/?client=ws&run=n1")
         self.assertEqual(v.page_url("https://h", v.CELLS["D"][2], "s1", "n2"), "https://h/?series=s1&delivery=level&run=n2")
         self.assertEqual(v.page_url("https://h", v.CELLS["T"][0], None, "n3"), "https://h/?run=n3")
+
+    def test_frame_memory_arms_differ_by_pixels_alone(self):
+        """Both of M's arms pass the lab's opts, so both take the lab's path; only `pixels` differs."""
+        shared, transferred = (v.page_url("https://h", a, "b1", "n") for a in (v.CELLS["M"][1], v.CELLS["M"][0]))
+        self.assertEqual(shared, "https://h/?series=b1&opts=%7B%22pixels%22%3A%22shared%22%7D&run=n")
+        self.assertEqual(transferred, "https://h/?series=b1&opts=%7B%7D&run=n")
 
     def test_an_origin_is_a_scheme_and_host_only(self):
         self.assertEqual(v.parse_origin("lab=https://a.example:8443"), ("lab", "https://a.example:8443"))
@@ -107,6 +133,66 @@ class Rows(unittest.TestCase):
         self.assertEqual(m["Lossless on frame 0, ms"], 42.0)
         self.assertEqual((m["first picture, ms"], m["fill of the window, ms"]), (900.0, 1500.0))
 
+    def test_pss_sums_each_renderer_in_either_dumpsys_form(self):
+        """`TOTAL PSS:` of the app summary, else the table's TOTAL row, one a process; nothing read is None, not 0."""
+        dumps = ("pid 11\n** MEMINFO in pid 11 [x] **\n        TOTAL    51200    40000\n App Summary\n           TOTAL PSS:   51234   TOTAL RSS: 9\n"
+                 "pid 12\n                TOTAL   20480    1000\n")
+        self.assertEqual(v.total_pss_kib(dumps), 51234 + 20480)
+        self.assertIsNone(v.total_pss_kib("pid 13\nNo process found for: 13\n"))
+        self.assertIsNone(v.total_pss_kib(""))
+
+    def test_sampling_keeps_each_answer_and_a_failed_one_as_none(self):
+        answers = iter([100, OSError("adb"), 300])
+
+        def pss():
+            a = next(answers, 300)
+            if isinstance(a, Exception):
+                raise a
+            return a
+        rows, stop = v.sampling(pss, every_s=0.01)
+        while len(rows) < 3:
+            v.time.sleep(0.01)
+        stop()
+        self.assertEqual([kib for _, kib in rows[:3]], [100, None, 300])
+        self.assertEqual([t for t, _ in rows], sorted(t for t, _ in rows))
+
+    def test_an_interval_for_the_median_covers_95_percent_or_is_none(self):
+        """6 to 8 differences: the extremes (96.9 to 99.2 %); 9: the second from each end (96.1 %); 5: none (93.8 %)."""
+        self.assertEqual(v.median_interval([3, -1, 4, 1, 5, 9]), (-1, 9))
+        self.assertEqual(v.median_interval([3, -1, 4, 1, 5, 9, 2, 6]), (-1, 9))
+        self.assertEqual(v.median_interval([3, -1, 4, 1, 5, 9, 2, 6, 0]), (0, 6))
+        self.assertIsNone(v.median_interval([1, 2, 3, 4, 5]))
+
+    def test_frame_memory_rule_keeps_shared_only_when_lower_in_every_pair_and_no_slower(self):
+        """Shared lower in all six pairs and its fill not shown slower: stays. One pair the other way, a tie, a killed shared
+        renderer, or a fill slower in every pair: goes. Five pairs, or five with both fills: nothing."""
+        def rows(shared_mib, fill_shared=1000, kill=None, pairs=6):
+            out = []
+            for p in range(pairs):
+                for name, mib, fill in (("transferred", 900, 1000), ("shared", shared_mib[p], fill_shared)):
+                    r = {"kind": "open", "cell": "M", "pair": p, "origin": "lab", "series": "b1", "arm": name, "ok": True,
+                         "pss": [[0, 100 * 1024], [1, mib * 1024]], "report": {"fillMs": fill}}
+                    if kill == (p, name):
+                        r.update(ok=False, failure="Target crashed", report=None)
+                    out.append(r)
+            return out
+        verdict = lambda opens: v.frame_memory_rule(opens)[0]
+        self.assertTrue(verdict(rows([800] * 6)).endswith("shared stays"))
+        self.assertTrue(verdict(rows([800] * 5 + [950])).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, kill=(2, "shared"))).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, fill_shared=1100)).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, pairs=5)).endswith("rules nothing"))
+        self.assertTrue(verdict(rows([900] * 6)).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, kill=(0, "transferred"))).endswith("under 6 pairs with both fills, rules nothing"))
+
+    def test_crossover_is_the_cold_bits_over_the_cached_decode(self):
+        """2 MB a frame cold, 90 ms a frame cached at three decoders: 16 Mbit over 30 ms, 533 Mbit/s."""
+        opens = [{"cell": "E", "origin": "lab", "series": "b1", "arm": "cold", "ok": True,
+                  "report": {"view": {"bytes": 30e6, "decodeMs": {"exact": 50}}, "frames": {"received": 15}, "device": {"cores": 8}}},
+                 {"cell": "E", "origin": "lab", "series": "b1", "arm": "cached", "ok": True,
+                  "report": {"view": {"bytes": 0, "decodeMs": {"exact": 90}}, "frames": {"received": 15}, "device": {"cores": 8}}}]
+        self.assertIn("crossover 533 Mbit/s", v.crossover(opens)[0])
+
     def test_wire_counts_the_opens_own_bytes(self):
         rows = [{"kind": "open", "report": {"view": {"bytes": 3e6}}}, {"kind": "open", "failure": "x"}, {"kind": "start"}]
         self.assertEqual(v.wire_mb(rows), 3.0)
@@ -130,8 +216,8 @@ END_REPORT = {"fillMs": 1400, "steps": [[0, 0, 5]], "view": {"bytes": 9e6, "at":
 class FakePage:
     """The page an open drives, answering each of the driver's expressions as the viewer would."""
 
-    def __init__(self, wiped_left=0, viewer=True, seen=None):
-        self.calls, self.wiped_left, self.viewer = [], wiped_left, viewer
+    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT):
+        self.calls, self.wiped_left, self.viewer, self.report = [], wiped_left, viewer, report
         self.seen = seen or {"firstPictureMs": 900.0, "fillMs": 1500.0, "errors": [], "hidden": False}
 
     def call(self, method, **params):
@@ -144,7 +230,7 @@ class FakePage:
         if e in answers:
             return {"result": {"value": answers[e]}}
         if e.startswith("(async () =>"):
-            return {"result": {"value": END_REPORT if e.endswith("return await report(); })()") else {"step": "j20", "from": 0, "to": 1, "presses": []}}}
+            return {"result": {"value": self.report if e.endswith("return await report(); })()") else {"step": "j20", "from": 0, "to": 1, "presses": []}}}
         return {"result": {"value": True}}
 
 
@@ -152,7 +238,11 @@ class FakeBrowser:
     port = 1
 
     def __init__(self, wifi=False):
-        self.urls, self.wifi = [], wifi
+        self.urls, self.wifi, self.pss_calls = [], wifi, 0
+
+    def pss(self):
+        self.pss_calls += 1
+        return 1024
 
     def open(self, url):
         self.urls.append(url)
@@ -164,8 +254,8 @@ class FakeBrowser:
         return None
 
 
-def opened(page, arm=v.WARM_UPS[0]):
-    browser = FakeBrowser()
+def opened(page, arm=v.WARM_UPS[0], browser=None):
+    browser = browser or FakeBrowser()
     tabs = lambda port: [{"id": "mine", "url": u, "webSocketDebuggerUrl": "ws://mine"} for u in browser.urls]
     with mock.patch.object(v.devtools, "tabs", tabs), mock.patch.object(v.devtools, "Page", lambda url, timeout: page):
         return v.run_open(browser, "https://h", arm, None)
@@ -182,6 +272,23 @@ class Open(unittest.TestCase):
         row = opened(FakePage(wiped_left=1))
         self.assertFalse(row["ok"])
         self.assertIn("not emptied", row["failure"])
+
+    def test_a_cached_open_keeps_the_origins_storage_and_fails_unless_every_frame_came_from_it(self):
+        """E's cached arm runs no wipe; a report with fewer frames from the cache than received fails the open."""
+        page = FakePage(report={**END_REPORT, "view": {"fromCache": 15}, "frames": {"received": 15}})
+        self.assertTrue(opened(page, v.CELLS["E"][1])["ok"])
+        self.assertNotIn(v.WIPE_JS, [p.get("expression") for _, p in page.calls])
+        row = opened(FakePage(report={**END_REPORT, "view": {"fromCache": 3}, "frames": {"received": 15}}), v.CELLS["E"][1])
+        self.assertEqual(row["failure"], "not from the cache: 3 of 15 frames")
+
+    def test_a_memory_open_samples_the_renderers_from_before_the_navigation(self):
+        page = FakePage()
+        browser = FakeBrowser()
+        row = opened(page, v.CELLS["M"][1], browser)
+        self.assertTrue(row["ok"])
+        self.assertGreaterEqual(browser.pss_calls, 1)
+        self.assertEqual(row["pss"][0][1], 1024)
+        self.assertNotIn("pss", opened(FakePage()))
 
     def test_the_view_bytes_at_the_fill_are_kept_beside_the_ends(self):
         """The row keeps the report read when the fill was seen, apart from the one read at the end of the open."""
