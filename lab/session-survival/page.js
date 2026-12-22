@@ -59,6 +59,26 @@ function askAgain() {
 
 let issuedAt = 0;
 
+/** The transport file's `h3_url`, fetched beside the fill: when each part of its body landed, and how it ended. */
+async function readBeside(url) {
+  const read = { url, startedAt: at(), parts: [], bytes: 0, endedAt: null, error: null };
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(new Error("not done in 150 s")), 150000);
+  try {
+    const reader = (await fetch(url, { cache: "no-store", signal: stop.signal })).body.getReader();
+    for (let r = await reader.read(); !r.done; r = await reader.read()) {
+      read.bytes += r.value.byteLength;
+      read.parts.push([Math.round(at()), read.bytes]);
+    }
+  } catch (e) {
+    read.error = String(e?.message ?? e);
+  }
+  clearTimeout(limit);
+  read.endedAt = at();
+  return read;
+}
+let beside = null;
+
 async function finish() {
   clock.push({ at: at(), wall: Date.now() });
   const { resumedAt, recycledAt } = client.stats();
@@ -68,8 +88,9 @@ async function finish() {
     const d = new Uint8Array(await crypto.subtle.digest("SHA-256", b));
     sha[i] = [...d].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
+  const h3 = beside && await beside;
   globalThis.__wtpacsResult = {
-    variant, frames, failures, resumedAt, recycledAt, issuedAt, sha, events, clock, spanMs: frames.length ? Math.round(last - issuedAt) : null,
+    variant, h3, frames, failures, resumedAt, recycledAt, issuedAt, sha, events, clock, spanMs: frames.length ? Math.round(last - issuedAt) : null,
   };
   globalThis.__wtpacsDone = true;
   client.close();
@@ -77,6 +98,7 @@ async function finish() {
 }
 
 const cfg = await (await fetch("/wt/dev-transport.json")).json();
+if (cfg.h3_url) beside = readBeside(cfg.h3_url);
 client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
   port: new Worker("/lab/session-survival/worker.js", { type: "module" }),
   decode: false,

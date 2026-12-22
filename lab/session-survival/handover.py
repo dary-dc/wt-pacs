@@ -4,10 +4,11 @@ how long does the reader wait. docs/transport/evidence/connection-migration.md Â
 
   handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built] [--seed N] [--fill 60] [--pace 500]
                   [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
-  handover.py summary rows.jsonl path-rows.jsonl
+  handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
-(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch.
+(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch; with http3-get's rows, the
+HTTP/3 fetch beside the fill as well (docs/transport/evidence/http3-switch.md).
 """
 import argparse
 import json
@@ -130,11 +131,36 @@ def verdict(row, path_rows):
     }
 
 
+def h3_verdict(row, h3_rows):
+    """The HTTP/3 fetch beside the fill at each switch: `ended` before it, `failed` in error before the next switch, else
+    `carried`, with the parts of the body that landed after it; `moves` are its connections' peer-address changes at the
+    server in the switch's span; `void` the whole round when not read."""
+    res = row["result"]
+    h3 = res and res.get("h3")
+    if not h3 or row["network"] not in (None, "wifi"):
+        return {"h3": "void"}
+    peers = {}
+    for p in sorted((p for p in h3_rows if "remote" in p), key=lambda p: p["unix_ms"]):
+        peers.setdefault(p["conn"], []).append(p)
+    peers = {c: r for c, r in peers.items() if row["began"] <= r[0]["unix_ms"] <= row["ended"]}
+    changes = [b["unix_ms"] for r in peers.values() for a, b in zip(r, r[1:])]
+    at = [s["at"] for s in row["switches"]]
+    switches = []
+    for s, start, end in zip(row["switches"], at, at[1:] + [float("inf")]):
+        after = [b for t, b in h3["parts"] if t >= start]
+        outcome = "ended" if h3["endedAt"] < start else "failed" if h3["error"] and h3["endedAt"] < end else "carried"
+        switches.append({"to": s["to"], "h3": outcome, "parts_after": len(after),
+                         "moves": sum(start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS for t in changes)})
+    return {"h3_bytes": h3["bytes"], "h3_error": h3["error"], "h3_connections": len(peers), "h3_switches": switches}
+
+
 def summary(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
+    h3_rows = [json.loads(l) for l in open(a.h3_rows) if l.strip()] if a.h3_rows else None
     for row in rows:
-        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows)}))
+        h3 = h3_verdict(row, h3_rows) if h3_rows is not None else {}
+        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows), **h3}))
 
 
 def main(argv=None):
@@ -156,6 +182,7 @@ def main(argv=None):
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")
+    s.add_argument("h3_rows", nargs="?", help="http3-get's stdout")
     a = ap.parse_args(argv)
     run(a) if a.cmd == "run" else summary(a)
 

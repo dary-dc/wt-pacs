@@ -3,7 +3,7 @@
 # against the server on this host. The emulator is booted and the only adb device.
 # docs/transport/evidence/emulator-network-switch.md
 #
-#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [ARMS=a,b] [SEED=n] [SOCKETS=1] \
+#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [ARMS=a,b] [SEED=n] [SOCKETS=1] [H3=1] \
 #     lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -37,7 +37,18 @@ WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=
   target/release/series-server --port 4433 --bind 127.0.0.1 --allow-origin http://localhost:8792 --series "$T/series.sbnd" \
   --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$OUT/server.log" 2>&1 &
 PIDS+=("$!")
-echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"}" > "$T/transport.json"
+FLAGS='_ --disable-fre --no-default-browser-check --no-first-run'
+H3_URL=
+if [[ -n "${H3:-}" ]]; then  # one slow HTTP/3 body fetched beside each fill: docs/transport/evidence/http3-switch.md
+  cargo build -q --release -p http3-get
+  target/release/http3-get --port 4443 --bind 127.0.0.1 --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" \
+    > "$OUT/h3-path.jsonl" 2> "$OUT/h3-server.log" &
+  PIDS+=("$!")
+  SPKI=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | base64)
+  FLAGS="$FLAGS --origin-to-force-quic-on=10.0.2.2:4443 --ignore-certificate-errors-spki-list=$SPKI"
+  H3_URL=', "h3_url": "https://10.0.2.2:4443/body"'
+fi
+echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"$H3_URL}" > "$T/transport.json"
 python3 server/dev-server.py --port 8792 --transport "$T/transport.json" > /dev/null 2>&1 &
 PIDS+=("$!")
 adb reverse tcp:8792 tcp:8792
@@ -59,7 +70,7 @@ log "browser"
 adb shell pm list packages | grep -E 'chrome|chromium|webview' | sort | tee "$OUT/browser.txt"
 echo "driven: $BROWSER" | tee -a "$OUT/browser.txt"
 adb shell dumpsys package "$BROWSER" | grep -E 'versionName|versionCode' | sort -u | tee -a "$OUT/browser.txt"
-adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+adb shell "echo '$FLAGS' > /data/local/tmp/chrome-command-line"
 adb shell am force-stop com.android.chrome
 adb shell am set-debug-app --persistent "$BROWSER"
 adb shell pm grant "$BROWSER" android.permission.POST_NOTIFICATIONS  # else its prompt blocks DevTools' new tab
@@ -91,7 +102,7 @@ adb shell dumpsys connectivity | mask > "$OUT/connectivity-after.txt"
 [[ -z "${MOBILE_DATA_ALWAYS_ON:-}" ]] || always_on "after the rounds"
 [[ -s "$OUT/handover.jsonl" ]] || { log "no round reached: a setup run"; exit 1; }
 python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" | tee "$OUT/rounds.jsonl"
-python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" | tee "$OUT/summary.txt"
+python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" ${H3:+"$OUT/h3-path.jsonl"} | tee "$OUT/summary.txt"
 if [[ -n "${SOCKETS:-}" ]]; then
   python3 $HERE/emulator_networks.py order "$OUT/handover.jsonl" "$OUT/sockets.jsonl" "$OUT/clocks.txt" | tee "$OUT/order.jsonl"
 fi

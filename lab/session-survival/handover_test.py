@@ -140,6 +140,46 @@ class Verdict(unittest.TestCase):
         self.assertEqual(back["outcomes"], ["kept", "moved"])
 
 
+def with_h3(row, error=None, ended_at=8000, parts=((1000, 1), (5000, 2), (7000, 3))):
+    row["result"]["h3"] = {"bytes": 3, "error": error, "endedAt": ended_at, "parts": [list(p) for p in parts]}
+    return row
+
+
+def peer(conn, remote, unix_ms):
+    return {"conn": conn, "remote": remote, "unix_ms": unix_ms}
+
+
+class H3Verdict(unittest.TestCase):
+    def test_a_fetch_whole_past_both_switches_carried_each_with_the_servers_moves(self):
+        """A body that ended whole after both switches carried each; the server's peer changes count at the switch whose
+        span holds them."""
+        got = handover.h3_verdict(with_h3(round_row()), [peer(1, "a", 500), peer(1, "b", 3000), peer(1, "c", 6500)])
+        self.assertEqual([(s["h3"], s["parts_after"], s["moves"]) for s in got["h3_switches"]],
+                         [("carried", 2, 1), ("carried", 1, 1)])
+        self.assertEqual(got["h3_connections"], 1)
+
+    def test_an_error_between_the_switches_fails_the_first_and_ends_before_the_second(self):
+        """An error after Wi-Fi is lost and before it returns is the first switch's failure; the return finds it ended."""
+        got = handover.h3_verdict(with_h3(round_row(), error="Failed to fetch", ended_at=5000, parts=((1000, 1),)), [])
+        self.assertEqual([s["h3"] for s in got["h3_switches"]], ["failed", "ended"])
+
+    def test_an_error_after_the_return_carried_the_first_switch_and_failed_the_second(self):
+        """A fetch that lived through Wi-Fi lost and died after its return carried the first switch, not failed it."""
+        got = handover.h3_verdict(with_h3(round_row(), error="Failed to fetch", ended_at=9000), [])
+        self.assertEqual([s["h3"] for s in got["h3_switches"]], ["carried", "failed"])
+
+    def test_a_connection_opened_in_another_round_is_not_this_rounds(self):
+        """A peer row whose connection began outside the round is not counted, nor are its changes."""
+        got = handover.h3_verdict(with_h3(round_row()), [peer(9, "a", -500), peer(9, "b", 4000)])
+        self.assertEqual(got["h3_connections"], 0)
+        self.assertEqual([s["moves"] for s in got["h3_switches"]], [0, 0])
+
+    def test_a_round_without_the_fetch_or_started_off_wifi_is_void(self):
+        """No fetch beside the fill, or a round not started on Wi-Fi, reads void."""
+        self.assertEqual(handover.h3_verdict(round_row(), []), {"h3": "void"})
+        self.assertEqual(handover.h3_verdict(with_h3(round_row(network="cellular")), []), {"h3": "void"})
+
+
 class Ready(unittest.TestCase):
     def evaluate_raising(self, message):
         def evaluate(page, expression):

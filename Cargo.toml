@@ -18,6 +18,7 @@ members = [
     "lab/cc-classify",
     "lab/server-telemetry",
     "lab/noise-ingest",
+    "lab/http3-get",
 ]
 # A bare `cargo build` or `cargo test`: from-parser links ingest/tools.sh's build, the WASM client is wasm-pack's,
 # the paused native client is `-p native-client`'s (docs/native/README.md).
