@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 15:27 UTC
-heartbeat: 2026-12-22 15:42 UTC
+heartbeat: 2026-12-22 15:46 UTC
 by: vM8xuBoG
-outputs: claude/waste-transport 508389a3f
+outputs: claude/waste-transport 5bcd5d601
 
 ## Plan
 
@@ -22,6 +22,7 @@ No perf in the container: CPU per function by code reading and syscall counts on
 
 ## Resume
 
+2026-12-22 15:46 UTC: 15:46 split rows + amendment 3 at 5bcd5d601; idle run: ROUNDS=6 SERIES=exact ARMS=WT,WS TRACED= IDLE=3000 OUT=lab/transport-waste/rows/idle.jsonl node lab/transport-waste/run.mjs. Next: §6 results
 2026-12-22 15:42 UTC: 15:42 amendment 2 at 508389a3f; split run going: ROUNDS=6 SERIES=exact,view ARMS=WT,WS,L-on,L-off TRACED= OUT=lab/transport-waste/rows/split.jsonl node lab/transport-waste/run.mjs (needs target/levers build). Next: §6
 2026-12-22 15:39 UTC: 15:39 counted rows pushed at 1a99ddacb. Next: amendment 2 (user/system split, a GSO-off cause arm from the lab-levers build), its run, then §6
 2026-12-22 15:35 UTC: 15:35 rig + smoke + amendment 1 at a28b16173. Next: counted run: ROUNDS=6 SERIES=exact,view NODE_PATH=$(npm root -g) node lab/transport-waste/run.mjs (OUT rows/counted.jsonl), then §6 table
