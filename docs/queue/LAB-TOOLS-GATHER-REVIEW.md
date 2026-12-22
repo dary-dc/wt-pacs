@@ -15,6 +15,7 @@ Decided by the brief: a blind review of `claude/lab-tools` `20fbb0c42` (PR 601) 
 
 ## Resume
 
+2026-12-22 01:08 UTC: 01:20 UTC: parents and reviewed commits match (all seven); remerge-diffs of 583..584 merges read, both sides kept. Next: PR 586's merge 8a059af28 (53 files), scope diff, tests, mutants.
 2026-12-22 01:08 UTC: claimed. Next: the brief.
 
 ## Result
