@@ -26,8 +26,8 @@ const VARIANTS = arg("--variants", "today,built,quick").split(",");
 const NO_CUT = process.argv.includes("--no-cut");
 const BLINK_EVERY = Number(arg("--blink-every", 0));
 const BLINK_MS = Number(arg("--blink-ms", 1000));
-/** One blink, this long after the page loads, rather than a train of them. */
-const BLINK_AT = Number(arg("--blink-at", 0));
+/** One blink, this long after the page loads, rather than a train of them; at 0, from before the page opens, over its first dial. */
+const BLINK_AT = process.argv.includes("--blink-at") ? Number(arg("--blink-at")) : null;
 const ASKS = Number(arg("--asks", 0));
 /** Appended to the page's query: `recycle=N`, `sha=1`. */
 const QUERY = arg("--query", "");
@@ -66,6 +66,7 @@ async function runOne(variant) {
     page.on("console", say("page"));
     page.on("worker", (w) => w.on("console", say(w.url().split("/").pop())));
   }
+  if (BLINK_AT === 0) await poke(`blackout ${BLINK_MS}`);
   const startAt = Date.now();
   await page.goto(`${BASE}/lab/session-survival/index.html?variant=${variant}${clientOf(variant)}&fill=${FILL}&asks=${ASKS}${QUERY ? `&${QUERY}` : ""}`);
   let cutAt = Infinity;
@@ -85,7 +86,7 @@ async function runOne(variant) {
   const r = await page.evaluate(() => globalThis.__wtpacsResult ?? { frames: [], failures: [], resumedAt: [] });
   await page.close();
   // A blackout poked just before the end outlives the page: the next page's first dial would land in it.
-  if (BLINK_EVERY || BLINK_AT) await new Promise((r) => setTimeout(r, BLINK_MS));
+  if (BLINK_EVERY || BLINK_AT !== null) await new Promise((r) => setTimeout(r, BLINK_MS));
   const after = r.frames.filter((f) => f.at > cutAt).map((f) => f.at - cutAt);
   // What noticed: this client resuming, or — with no resumption — the transport failing the run.
   const noticed = [...(r.resumedAt ?? []), ...r.failures.map((f) => f.at)].filter((t) => t > cutAt);

@@ -3,7 +3,8 @@
 # a radio, a slow link, a standing queue, blinks, a burst of asks. Variants interleaved, order rotated
 # each round. docs/ARCHITECTURE.md §Detection by the bytes
 #
-#   lab/session-survival/cells.sh cut|radio|slow|deep|blinks|dark|asks [rounds]   [VARIANTS=built,quick]
+#   lab/session-survival/cells.sh cut|radio|slow|deep|blinks|dark|dark-start|asks [rounds]   [VARIANTS=built,quick]
+#     [PAST="NAME=REV ..."]: each a variant running that revision's client (past_client.sh)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -11,10 +12,12 @@ CELL="${1:?cell}"
 ROUNDS="${2:-7}"
 T="$(mktemp -d)"
 PIDS=()
+ARMS=()
 CFG=client/dev-transport.json
 [[ -f $CFG ]] && cp "$CFG" "$T/cfg.bak"
 cleanup() {
   for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done
+  for a in "${ARMS[@]:-}"; do [[ -n $a ]] && rm -rf "client/arm-$a"; done
   if [[ -f $T/cfg.bak ]]; then cp "$T/cfg.bak" "$CFG"; else rm -f "$CFG"; fi
   rm -rf "$T"
 }
@@ -31,6 +34,9 @@ case "$CELL" in
   # Blackouts longer than the 3 s stall on a path that comes back: every re-dial is a false one.
   dark)   RELAY=(--delay-ms 40 --rate-kbit 20000 --queue-pkts 200)
           RUN=(--fill 80 --no-cut --blink-every 6000 --blink-ms 3500) ;;
+  # One blackout, from before the page opens, over its first dial.
+  dark-start) RELAY=(--delay-ms 40 --rate-kbit 20000 --queue-pkts 200)
+          RUN=(--fill 80 --no-cut --blink-at 0 --blink-ms 3500 --timeout 120000) ;;
   # 700 kbit: a 428 KB frame is 4.9 s on the wire. 50 packets queue 0.9 s, 240 queue 4.1 s.
   slow)   RELAY=(--delay-ms 40 --rate-kbit 700 --queue-pkts 50); RUN=(--fill 8 --no-cut) ;;
   deep)   RELAY=(--delay-ms 40 --rate-kbit 700 --queue-pkts 240); RUN=(--fill 8 --no-cut) ;;
@@ -62,8 +68,16 @@ PIDS+=("$!")
 echo "{\"wt_url\": \"https://127.0.0.1:$IN/\", \"cert_sha256\": \"$HASH\"}" > "$CFG"
 sleep 2
 
+CLIENTS=()
+for kv in ${PAST:-}; do
+  ARMS+=("${kv%%=*}")
+  CLIENTS+=("${kv%%=*}=$(lab/session-survival/past_client.sh "${kv%%=*}" "${kv#*=}")")
+done
+CLIENTS_ARG=$(IFS=,; echo "${CLIENTS[*]:-}")
+
 echo "cell $CELL: relay ${RELAY[*]}"
 NODE_PATH="${NODE_PATH:-$(npm root -g)}" node lab/session-survival/run.mjs --rounds "$ROUNDS" \
-  --base "http://127.0.0.1:$HTTP" --control "$CTRL" --variants "${VARIANTS:-built}" "${RUN[@]}" ${RUN_ARGS:-}
+  --base "http://127.0.0.1:$HTTP" --control "$CTRL" --variants "${VARIANTS:-built}" "${RUN[@]}" \
+  ${CLIENTS_ARG:+--clients "$CLIENTS_ARG"} ${RUN_ARGS:-}
 [[ -n "${KEEP_SERVER_LOG:-}" ]] && cp "$T/server.log" "$KEEP_SERVER_LOG"
 exit 0
