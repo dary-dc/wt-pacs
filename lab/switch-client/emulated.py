@@ -119,14 +119,14 @@ route replace default via {WIFI_GW} dev wifi""")
 
 def port_change(log):
     """A NAT rebinding seen by the server: the client's one socket's port rewritten in the router, both ways."""
-    port = next(line.split()[3].rsplit(":", 1)[1] for line in
-                sh("ip", "netns", "exec", "sw-cli", "ss", "-uanH").splitlines() if ":4433" in line.split()[4])
-    new = str(40000 + (int(port) % 20000))
+    port = sh("ip", "netns", "exec", "sw-cli", "ss", "-uanH").split()[3].rsplit(":", 1)[1]  # the client's one socket
+    new = str(30000 + (int(port) + 7) % 10000)
     log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tport_change {port}->{new}\n")
     rules = f"""table ip rebind {{
   chain pre {{ type filter hook prerouting priority -300;
     ip daddr {SERVER} udp sport {port} udp sport set {new}
-    ip saddr {SERVER} udp dport {new} udp dport set {port} }}
+    ip saddr {SERVER} udp dport {new} udp dport set {port}
+  }}
 }}"""
     subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "-f", "-"], input=rules, check=True, text=True)
 
@@ -178,7 +178,7 @@ class Bench:
     def start_server(self, log, bind=None):
         """The product with its defaults (the dual-stack bind unless `bind`); its path rows filtered into `log`."""
         self.stop_server()
-        cmd = (f"RUST_LOG=series_server=debug,quinn_proto=trace exec ip netns exec sw-srv {self.bin}/series-server "
+        cmd = (f"RUST_LOG=series_server::transport::link=debug,quinn_proto=trace exec ip netns exec sw-srv {self.bin}/series-server "
                f"--series {self.series}/s.sbnd --raw-quic --cert-pem {self.out}/cert.pem --key-pem {self.out}/key.pem"
                + (f" --bind {bind}" if bind else ""))
         self.server = subprocess.Popen(
@@ -195,13 +195,14 @@ class Bench:
             self.server.wait()
             self.server = None
 
-    def run(self, run_dir, cell, arm, ask, extra=(), port_change_only=False):
-        """One arm across one switch: a fresh connection, warmed by WARM_FRAMES frames, then the switch."""
+    def run(self, run_dir, cell, arm, ask, settle_s=0.0, extra=(), port_change_only=False, both_ways=False):
+        """One arm across one switch: a fresh connection, warmed by WARM_FRAMES frames, `settle_s` later the switch."""
         run_dir.mkdir(parents=True, exist_ok=True)
         before(cell)
         rows = run_dir / "rows.tsv"
-        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-i", "any", "-s", "96", "-n",
-                                    "-w", str(run_dir / "router.pcap"), "udp", "port", "4433"],
+        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-i", "r-srv", "-s", "96", "-n",
+                                    "-w", str(run_dir / "router.pcap"), "udp", *([] if both_ways else ["dst"]),
+                                    "port", "4433"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(0.3)
         ask_args = ["--ask", "pace", "--pace-ms", str(PACE_MS)] if ask == "pace" else ["--ask", "fill"]
@@ -210,19 +211,30 @@ class Bench:
              "--cert-sha256", self.cert_hash(), "--rows", str(rows), "--frames", FRAMES, "--timeout-s", "120",
              *ARMS[arm], *ask_args, *extra],
             stdout=subprocess.DEVNULL, stderr=open(run_dir / "client.log", "w"))
+        try:
+            self.drive(client, rows, run_dir, f"{cell} {arm} {ask}", settle_s, port_change_only)
+        finally:
+            client.kill() if client.poll() is None else None
+            time.sleep(0.3)
+            capture.terminate()
+            capture.wait()
+            subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "rebind"],
+                           capture_output=True)
+        return client.wait()
+
+    def drive(self, client, rows, run_dir, what, settle_s, port_change_only):
+        cell = what.split()[0]
         with open(run_dir / "switch.tsv", "w") as log:
+            log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tstart {what} settle_ms={settle_s * 1000:.0f}\n")
             while client.poll() is None and sum(
                     1 for line in (rows.read_text().splitlines() if rows.exists() else []) if "\tlast_byte\t" in line
             ) < WARM_FRAMES:
                 time.sleep(0.005)
+            time.sleep(settle_s)
             if client.poll() is None:
                 port_change(log) if port_change_only else switch(cell, log)
             client.wait()
-        time.sleep(0.3)
-        capture.terminate()
-        capture.wait()
-        subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "rebind"], capture_output=True)
-        return client.returncode
+            log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tend\n")
 
 
 def main():
@@ -246,6 +258,7 @@ def main():
     o.add_argument("--bind")
     o.add_argument("--zero-rtt", action="store_true")
     o.add_argument("--port-change", action="store_true")
+    o.add_argument("--settle-ms", type=int, default=0)
     o.add_argument("--name", required=True)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -259,7 +272,8 @@ def main():
             d = a.out / a.name
             d.mkdir(parents=True, exist_ok=True)
             bench.start_server(d / "server.log", a.bind)
-            failed = bench.run(d, a.cell, a.arm, a.ask, ["--zero-rtt"] if a.zero_rtt else [], a.port_change) != 0
+            extra = ["--zero-rtt"] if a.zero_rtt else []
+            failed = bench.run(d, a.cell, a.arm, a.ask, a.settle_ms / 1000, extra, a.port_change, True) != 0
         else:
             cell = f"{a.cell}-loss{a.loss}-{a.ask}"
             d = a.out / cell
@@ -272,8 +286,9 @@ def main():
                     arms = list(ARMS)
                     rng.shuffle(arms)
                     for arm in arms:
-                        code = bench.run(d / f"{n:02d}-{arm}", a.cell, arm, a.ask)
-                        order.write(f"{n}\t{arm}\t{code}\t{time.monotonic_ns()}\n")
+                        settle_s = rng.uniform(0, PACE_MS / 1000) if a.ask == "pace" else 0.0
+                        code = bench.run(d / f"{n:02d}-{arm}", a.cell, arm, a.ask, settle_s)
+                        order.write(f"{n}\t{arm}\t{settle_s * 1000:.0f}\t{code}\n")
                         order.flush()
                         failed += code != 0
     finally:
