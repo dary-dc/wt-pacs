@@ -127,6 +127,8 @@ Closes 2026-12-29 23:59 UTC.
 | JUMP-SLOW-MODE-REVIEW | 12-22 18:40 | JUMP-SLOW-MODE done | blind, §Reviews; not merged | 12-28 20:00 |
 | STOP-KEEP-REACH (added 12-22 18:40 by KEEP-AHEAD-DEPTH) | 12-22 18:40 | — | `claude/stop-keep-reach` from `claude/jump-wait-scroll-cost` `c795c2248`; the stop's spare set, its test, rows on the viewer; draft PR into `claude/jump-wait` | 12-27 20:00 |
 | STOP-KEEP-REACH-REVIEW | 12-22 18:40 | STOP-KEEP-REACH done | blind, §Reviews; not merged | 12-28 20:00 |
+| STOP-KEEP-REACH-FIX (appended by STOP-KEEP-REACH-REVIEW, 12-22 20:45: B1) | 12-22 20:45 | — | `claude/stop-keep-reach`; §8's DROP enacted, the page and line corrected; PR 664 updated | 12-27 20:00 |
+| STOP-KEEP-REACH-FIX-REVIEW | 12-22 20:45 | STOP-KEEP-REACH-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | KEEP-AHEAD-DEPTH-FIX (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22: B1; m1-m3, n1) | 12-22 18:45 | KEEP-AHEAD-DEPTH-REVIEW done | `claude/keep-ahead-depth`, pulled first; page corrected, the one-way K arm run once, rows; PR 656 updated | 12-27 20:00 |
 | KEEP-AHEAD-DEPTH-FIX-REVIEW (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22) | 12-22 18:45 | KEEP-AHEAD-DEPTH-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | KEEP-AHEAD-ONE-WAY-RERUN (appended by KEEP-AHEAD-DEPTH-FIX, 12-22) | 12-22 19:50 | JUMP-SLOW-MODE-REVIEW done | `claude/keep-ahead-depth`, pulled first; §9 re-run once on the slow mode's fix, rows; PR 656 updated | 12-29 20:00 |
@@ -911,6 +913,24 @@ than without it beyond the A/A gap. Coordinate with JUMP-SLOW-MODE: a shared cau
 
 Blind, §Reviews: the test fails on the parent and on a mutant, the page before the rows, the verdict recomputed. Ends
 "ready to merge: branch, commit" (not merged) or fix rows.
+
+### STOP-KEEP-REACH-FIX
+
+*Plan.* From `claude/work-ledger:docs/queue/STOP-KEEP-REACH-REVIEW/findings.md` (read it whole), on `claude/stop-keep-reach`
+(PR 664); nothing rerun. *Decided:* §8's outcome is DROP (recomputed by the review). *Simplest first:*
+* **B1**: §8's DROP as its protocol says: the `stopFrames` call removed from `serveWant` (as `lab/jump-stop-viewer/no-stop.patch`),
+  `keepReach()` inlined back into `serveKeep` unless that is less simple; the downloader tests that test only the stop
+  removed, each named in the commit; the transport's `stopFrames` (session, contract clauses) left, and named on the page as
+  having no caller in the downloader. The page's *What lands* paragraph corrected in place (the cap landed at `1c52edcab`,
+  then the call went by the rule), design T3 and the line doc follow; PR 632's owner line says the stop is not proposed.
+* **m2** as the findings word it; m1 closes with B1.
+*Checked by:* `downloader.test.mjs` and the client tests green; `git diff c795c2248 -- client/transport/downloader.js`
+equal to `no-stop.patch` but for the inlining; gate `--brief` log to the ledger.
+
+### STOP-KEEP-REACH-FIX-REVIEW
+
+Blind, §Reviews: B1 and m2 closed, the downloader without the call, nothing else changed, the page's correction in place.
+Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### KEEP-AHEAD-DEPTH-FIX
 
