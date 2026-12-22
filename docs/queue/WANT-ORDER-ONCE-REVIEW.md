@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 19:46 UTC
-heartbeat: 2026-12-22 19:46 UTC
+heartbeat: 2026-12-22 19:47 UTC
 by: jPS33aWA
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or appends WANT-ORDER-ONCE-FIX and -FIX-RE
 
 ## Resume
 
+2026-12-22 19:47 UTC: 19:58 UTC: plan pushed f7a00229a; read diff (controller.js +13, tests +68, line doc); controller tests 81/81 on ace786db8; new sort test fails on parent 55da266aa, session test passes there; 6 mutants killed. Next: all client node tests, comment budget, recompute the run's numbers from docs/queue/WANT-ORDER-ONCE/rows-*.jsonl, page commit order, then result
 2026-12-22 19:46 UTC: claimed. Next: the brief.
 
 ## Result
