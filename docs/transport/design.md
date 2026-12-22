@@ -132,7 +132,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   request off), `change` reached the page before the session's `closed` at every switch, 20 of 20 each way (behaviour
   only, measured 2026-12-22: [`evidence/switch-event-order.md`](evidence/switch-event-order.md)); there a page's HTTP/3 `fetch`
   with its body arriving moved and lived through 20 of 20 switches each way, against a quinn server with migration on,
-  cellular up throughout (measured 2026-12-22: [`evidence/http3-switch.md`](evidence/http3-switch.md)). *Decides:* a device reading, the phone cell
+  with and without a cellular network up at the drop (measured 2026-12-22: [`evidence/http3-switch.md`](evidence/http3-switch.md)). *Decides:* a device reading, the phone cell
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.

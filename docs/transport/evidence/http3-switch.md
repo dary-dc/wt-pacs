@@ -141,7 +141,8 @@ through the run, released and registered again every few minutes; `mobile_data_a
 **Yes**, on this fixture: a page's HTTP/3 `fetch` with its body arriving survived 20 of 20 switches each way, its
 connection moved at the server each time (Chromium 162 snapshot, Android 16 emulator, a quinn server with migration on,
 cellular up throughout). HTTP/3's phone cell stays, in its smallest form: one body fetched across a switch, with the
-server's peer row beside it. Not shown: a switch where the alternate network is not yet up; an idle connection (closed
+server's peer row beside it. Not shown here: a switch where the alternate network is not yet up (shown since, below: §No cellular network up at the
+drop); an idle connection (closed
 on any switch, by source); Google Chrome or the phone's 158; any time a reader would wait.
 
 For the owner: on the Android emulator, a download over HTTP/3 kept going through every Wi-Fi drop and return, 40 of
@@ -192,3 +193,40 @@ network brought up in the 2 s before a drop is missed by the check. The time cel
 emulator's, not a carrier's.
 
 Rows: `http3-switch/2026-12-22-no-cellular/`.
+
+### Results (2026-12-22, *measured*, behaviour only)
+
+Run 51103658323 at `2b89e601a` (this section pushed at `73966e23c` before it), 20 rounds; rows
+[`http3-switch/2026-12-22-no-cellular/`](http3-switch/2026-12-22-no-cellular/). The image's `mobile_data_always_on` read 1
+and was set to 0 (`always-on.txt`); one package held a `REQUEST` for `CELLULAR`, the search app, and was disabled
+(`cellular-holders.txt`); cellular was down before round 0 (`driver.log`). No drop void: the last reading before each
+had Wi-Fi the default and no cellular network (`rounds.jsonl`), and each round brought up a new one (ids 107 to 145).
+
+| switch | HTTP/3 fetch | its connection at the server | WebTransport beside it |
+| --- | --- | --- | --- |
+| Wi-Fi lost, no cellular up | `carried` 20 of 20 | one move in each | `died` 20 of 20 |
+| Wi-Fi back | `carried` 20 of 20 | one move in each | `died` 20 of 20 |
+
+Every body whole, 6 144 000 bytes, no error, at least 319 parts after each switch; one connection a round, 40 moves
+(`summary.txt`, `handover.py summary` at the run's commit; reproduced). *Derived* by the two clocks (the emulator's
+1 200 ms behind, `clocks.txt`): each drop's move 333 to 543 ms after the page stamped it, against 206 to 433 ms with
+cellular already up above; the first reading with a cellular network 0.6 to 1.9 s after it (readings 2 s apart); each
+return's move 4.1 to 4.8 s after it. The cellular network was gone about 35 s after the return (rounds 0 to 2: 34.8 to
+36.3 s), and WebTransport's return `died` with it, as predicted, unlike the run above.
+
+What the rows do not show: which of Chromium's paths took the drop. That cellular was absent at the last reading (at most
+about 2 s before) and new each round is *measured*; that the fetch therefore met `OnNoNewNetwork`'s wait is *theory*.
+
+### Verdict
+
+**Carried**, on this fixture: with no cellular network up when Wi-Fi went, a page's HTTP/3 `fetch` with its body arriving
+survived 20 of 20 drops and 20 of 20 returns, its connection moved at the server each time. The verdict above holds for
+the drop the phone meets, on the emulator, whose cellular network comes up within 2 s; a carrier's slower than 10 s is
+not shown, nor any time a reader would wait.
+
+For the owner: the earlier emulator test had mobile data already connected when Wi-Fi went, which your phone does not.
+This time a background app that kept mobile data up was switched off, so each Wi-Fi drop found no mobile network
+and the phone had to bring one up. The HTTP/3 download still kept going every time, 20 drops and 20 returns; the
+WebTransport session died at both. On a real phone the one open question is a mobile network that takes longer than
+10 seconds to connect, where by Chromium's source the download would fail.
+
