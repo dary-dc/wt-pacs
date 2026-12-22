@@ -281,6 +281,10 @@ fi
 step "lab: the variant order and its predecessor split"
 run 1 node lab/order.test.mjs
 
+step "lab: the exact frames under loss — its metrics and checks; the fill shape resumes from the first byte not received"
+run 1 node lab/htj2k-transports/checks.test.mjs
+run 1 bash -c "bash lab/htj2k-transports/build.sh && node lab/htj2k-transports/dist/fetch-session.test.mjs"
+
 step "perf: each arm of the nightly's campaign, and the value a round it judges"
 run 1 node scripts/perf_campaign.test.mjs
 
