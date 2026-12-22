@@ -104,8 +104,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The stall at a reading pace** (2026-12-22): silence counted from the oldest work owed, the doubled wait given
   back once a session delivers, the watch not left armed after a fill; `claude/stall-from-oldest-ask`, draft #668,
   reviewed, its fix pushed (the start failures in `dark` no longer given as the release's; a clause for a pause with
-  nothing owed), the fix's review next. Evidence: [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md);
-  owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts) or fails without a retry (1 of 13 `built`).
+  nothing owed), then the page's "hung silently" corrected in place (5 of 13 `release` pages unfinished at the timeout,
+  not hung; `run.mjs` printed them as "0/80 delivered"), its review next. Evidence: [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md);
+  the start that fails without a retry (1 of 13 `built`) is #681's (`claude/start-under-blackout`).
 
 ## PRs
 
