@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 17:24 UTC
-heartbeat: 2026-12-22 17:58 UTC
+heartbeat: 2026-12-22 18:04 UTC
 by: HEcirUmL
-outputs: (none yet)
+outputs: claude/fill-stops-short 819aec0d5, PR 652 (draft, into claude/release-v0); page docs/queue/FILL-STOPS-SHORT/page.md
 
 ## Resume
 
@@ -14,3 +14,15 @@ outputs: (none yet)
 2026-12-22 17:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The fill stopped short, and is fixed. Page `docs/queue/FILL-STOPS-SHORT/page.md`: protocol 8d22d7e72, pushed before the first counted row; results 716c6be1a.
+Harness: `count.mjs` now waits on and reads the view worker's own window (`telemetry`, `strip`) asked at the time. It reads the window 5 s and 30 s after the scroll back.
+Today's code on `dbts_b1`, 6 rounds: the window held 9–11 of 15 at both reads in every round. The prediction is refuted.
+Cause: `downloader.js` `serveKept` counted frames decoded and awaiting the page's ack as owed. Its 6-frame read bound went to those frames, and the kept rest was never read. Once the decoders were idle nothing woke it, because an ack only deletes its record. It was not the store's `same` short-cut and not its eviction.
+Fix 50eb37444: `owed` gains `&& !held(i)`. Test S1b fails on the parent and passes on the fix. A second mutant fails another test. All client node suites pass, and `perf_counts` is unchanged.
+Interleaved, 6 rounds each (seed 20261225): the parent was short (11 of 15) in 5 of 6 rounds. The fix held 15 of 15 at 5 s in 6 of 6.
+Miss: a first interleaved attempt was voided by a driver typo (its fix arm ran the parent's code) and rerun.
+Fixtures and limits: `dbts_b1` exact HTJ2K, headless Chromium, SwiftShader, software decode, loopback, one 4-core container, one session shape. These are behaviour counts, not times; a phone's race frequency was not measured.
+Gate: `--quick` stops at prerequisites (no WASM client build here), and the suites were run by hand. The evidence is in `docs/client/evidence/cache-plan.md` §11.16 (dated correction). The client line doc is updated and back within its size limit.
+Outputs: `claude/fill-stops-short` 819aec0d5, draft PR 652 into `claude/release-v0`, not merged. It includes `claude/waste-decode`, merged in for the harness. FILL-STOPS-SHORT-REVIEW is next.
+In plain words: after a jump to the end of a large study and a scroll back, the viewer often stopped loading four or five slices short of what it should hold around the reader. It stayed that way until the reader moved again. The downloader counted slices already decoded as still owed, gave their turns away, and then had nothing to wake it. A one-line change fixes it, and every run since fills completely within five seconds.
