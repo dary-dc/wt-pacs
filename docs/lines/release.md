@@ -100,11 +100,6 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **4:2:0 grey and the spatial-layer walk out of the AV1 decoders** (the owner's decision on the complexity review,
-  item 4; 2026-12-22): `claude/av1-unused-out`, draft PR into this branch, its blind review next. A non-`mono_chrome`
-  one-plane frame and a scalable unit now fail by name; no product series reaches either. Owed: `av1_next` and
-  `av1_layer` in `dav1d_wrap.c`, left for the next decoder rebuild (docker).
-
 ## PRs
 
 | PR | what | state |
