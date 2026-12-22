@@ -396,3 +396,58 @@ whole rest here).
 **Shared with the jump's slow mode.** Why a jump reaches its slow mode at all, in every arm, is the subject of its own
 diagnosis on `claude/jump-slow-mode`; this section counts the mode and does not explain it, and names a cause only once
 that diagnosis has.
+
+### Results, 2026-12-22 (measured)
+
+From `819153f2f` (this section's protocol, pushed before the smoke and the counted visits); rows
+`lab/jump-stop-viewer/rows/rows.jsonl`, rounds 1 to 16, 192 visits, 190 kept (two SCROLL visits void by the relay's
+self-timing, `N` round 4 and `N2` round 8; none failed); summary `rows/summary.txt` by `summary.py`. Medians of 16.
+
+| cell | `N` | `N2` (A/A) | `S` | `W` | `WS` | `WC` |
+| --- | --- | --- | --- | --- | --- | --- |
+| JUMP, ms | 722 | 579 | 1 051 | 1 241 | 666 | 664 |
+| JUMP, in the slow mode (≥ 900 ms), of 16 | 7 | 6 | 11 | 11 | 6 | 5 |
+| JUMP, the fast mode's median, ms | 567 | 568 | 561 | 642 | 657 | 649 |
+| SCROLL, ms (15 for `N`, `N2`) | 3 660 | 3 547 | 3 532 | 2 226 | 2 251 | 2 196 |
+| MB, JUMP | 11.0 | 11.0 | 11.9 | 12.9 | 12.4 | 12.4 |
+
+JUMP's noise by §8: 144 ms on the median (`N2`'s gap), 2 on the slow-mode count. **By the rule: `S` against `N` +328 ms
+and +4: worse; `WC` against `W` −576 ms and −6: no worse (`WS` the same). Outcome DROP.**
+
+Against the predictions: `S` worse than `N` by 3 or more and 150 ms or more, **met**; `WC` and `WS` within the noise of
+each other, **met** (664, 666: at 20 Mbit/s the reach is the whole rest, as §7 there said); both worse than `W`,
+**refuted** (both better, by the same 5 to 6 visits in the slow mode); SCROLL within the noise in each preset, **met**.
+
+**Why the letter is not the reading** (*derived* from these rows). The stop moved the slow-mode count +4 under *nearby*
+and −6 under *wider*: opposite signs, each of a size two arms that are the same reach by chance at 16 visits and a share
+near one half (Fisher one-sided: `S` against `N` p 0.14, `W` against `WC` p 0.04, two comparisons). Pooled, the arms with
+a stop went to the slow mode 22 of 48 times, those without 24 of 48 (p 0.73 for "more with the stop"); with the two runs
+behind §8, 51 of 96 against 39 of 88 (p 0.15). The fast mode is the same with and without the stop in each preset (561
+against 567 ms; 649 and 657 against 642), and *wider*'s fast mode is 75 to 90 ms behind *nearby*'s with the cap or
+without. The §8 rule's slow-mode floor (the A/A count gap, at least 2) is below what a share near one half moves at 16
+visits (an sd of about 2.8 between two such arms, *derived*): written before the rows, kept, and named here as the
+rule's weakness. So: **no effect of the stop on the jump is shown on the product's viewer, either way**; the slow mode
+reaches every arm about half the time and decides each median, and its cause is the jump's slow-mode diagnosis's
+(`claude/jump-slow-mode`), not named here.
+
+**What lands, and what follows.** The cap (`keepReach()`) lands behind its test: under a keep part the stop no longer
+spares the whole keep order, and here it changes nothing measurable because at 20 Mbit/s the reach is the whole rest
+(§8's prediction, met). By the rule the stop is **not proposed for the product's viewer**: PR 632's case for it rests on
+the stand-in page (§6), and on the viewer it shows no gain on the jump in either preset. §8's outcome table said the
+call is then removed; the brief behind this section says the cap lands if its test holds, and removing the call would
+remove the cap, so the call stays on this branch and the choice is the owner's with PR 632 (below).
+
+**Scope.** One series, `dbts_b1-q8-g8` (50 frames of 2560×3328, W 15, groups of 8; this build's bundle 23 208 296
+bytes); one link through the relay (20 Mbit/s, 40 ms round trip, a 170-packet queue, no loss); one 4-vCPU cloud container,
+the browsers on three cores with software AV1 decode, the relay on the fourth; headless Chromium, a fresh browser and
+empty cache each visit; the TypeScript client only. No phone, no radio, no loss; times are this container's, compared
+only between interleaved arms.
+
+**In plain words, for the owner.** The "stop what the jump no longer wants" change was checked on the real viewer, 16
+jumps per setting. With today's setting the jumps with the stop were slower more often; with *wider* they were faster
+more often, by about as much. Put together, the stop makes no difference to how long a far jump takes on the viewer: about
+half of all jumps, with it or without, take the slow path of 1 to 2 seconds instead of about 0.6, and that slow path is
+what is being diagnosed separately. The stop was also fixed so that, with *wider*, it really does stop downloads ahead
+that the jump left far behind; on this link it made no measurable change. The rule written before the test says the
+stop is not proposed for the viewer, since it showed no gain there; whether to keep it for the gain the earlier
+stand-in test showed, or to remove it, is your call on PR 632.
