@@ -4,6 +4,16 @@ heartbeat: 2026-12-22 00:11 UTC
 by: xqGDxYWt
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a skeptic's page, no code change, no run. Output `docs/queue/COMPLEXITY-SERVER/page.md` here.
+1. Fix the tree: `claude/release-v0`'s tip; list mechanisms in `server/`, `common/`, `patched/`, `patches/`.
+2. Read what is on file (paths inventory PR 595, product/lab page PR 598, COMPLEXITY-AUDIT-report, `docs/reviews/`) and repeat none of it.
+3. Per mechanism: plain words; cost (lines, tests, states, options, defects from `git log`); benefit with its label and
+   condition against the product's case; simplest replacement and loss; cheapest settling experiment.
+4. Order by cost over benefit; 15 in full, rest one line. Correctness/data-loss/security judged by the failure it stops.
+Checked by: every number traced to a file:line, a commit or an evidence file; every label present.
+
 ## Resume
 
 2026-12-22 00:11 UTC: claimed. Next: the brief.
