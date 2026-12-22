@@ -198,8 +198,7 @@ fn the_merged_bundle_is_read_back_from_the_device() {
 /// §5: every key but `frameCount`, `min`, `max` and `digests` equal): one that leaves `codec` out,
 /// which the receiver reads as HTJ2K, is not merged into an AV1 series.
 #[test]
-#[ignore = "defect: a key the addition omits is never compared, so HTJ2K frames merge into an AV1 series"]
-fn defect_addition_omitting_a_key_is_merged() {
+fn an_addition_omitting_a_key_is_refused() {
     let site = Site::new("addition-omits");
     let mut first = Package::series(SERIES, 1, "DOE^JANE", &[(I1, 2), (I3, 1)], 10);
     first.members.last_mut().unwrap().1 =
@@ -219,8 +218,7 @@ fn defect_addition_omitting_a_key_is_merged() {
 /// Number of Frames leaves rows that no longer describe the bundle (docs/adr/pacs-receiver.md §3
 /// step 7), and must be refused, or the next addition is read as one already merged.
 #[test]
-#[ignore = "defect: after an update to Number of Frames, an addition drops a served frame and is stored"]
-fn defect_an_update_to_number_of_frames_makes_a_merge_drop_a_frame() {
+fn an_update_to_number_of_frames_is_refused_and_no_merge_drops_a_frame() {
     let site = Site::new("addition-after-frames-update");
     stored(&site);
     let mut update = Package::new("update", &c(SERIES), 2);
@@ -229,6 +227,7 @@ fn defect_an_update_to_number_of_frames_makes_a_merge_drop_a_frame() {
         instance_group(I1, 1),
     );
     let updated = site.receive(&update);
+    refused(&updated, "Number of Frames");
     let outcome = site.receive(&Package::addition(SERIES, 3, &[(I2, 1)], 50));
     let served = read_bundle(&site.bundle_path(SERIES)).0;
     let old = frames(3, 10);
@@ -238,4 +237,21 @@ fn defect_an_update_to_number_of_frames_makes_a_merge_drop_a_frame() {
         old.len(),
         "update {updated:?}, then addition {outcome:?}"
     );
+}
+
+/// An update may not change an instance's Instance Number either: the bundle's frames would no
+/// longer be in display order.
+#[test]
+fn an_update_to_instance_number_is_refused() {
+    let site = Site::new("update-instance-number");
+    stored(&site);
+    let mut update = Package::new("update", &c(SERIES), 2);
+    let renumbered = [
+        record(SOP_INSTANCE_UID, b"UI", &ui(I1)),
+        record(INSTANCE_NUMBER, b"IS", b"9"),
+        record(NUMBER_OF_FRAMES, b"IS", b"2"),
+    ]
+    .concat();
+    update.group(format!("{}/{}/----", c(SERIES), c(I1)), renumbered);
+    refused(&site.receive(&update), "Instance Number");
 }

@@ -130,11 +130,12 @@ fn merged_metadata(
     order: &[(bool, std::ops::Range<usize>)],
 ) -> Result<Vec<u8>> {
     let (mut merged, added) = (old.metadata()?, new.metadata()?);
-    for (key, value) in &added {
+    for key in merged.keys().chain(added.keys()) {
         if !matches!(key.as_str(), "frameCount" | "min" | "max" | "digests") {
             ensure!(
-                merged.get(key) == Some(value),
-                "the addition's {key} is {value}, the series' {:?}",
+                merged.get(key) == added.get(key),
+                "the addition's {key} is {:?}, the series' {:?}",
+                added.get(key),
                 merged.get(key)
             );
         }

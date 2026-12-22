@@ -838,8 +838,7 @@ fn derive_then_index_are_told_what_was_stored() {
 /// Idempotent), even when a study-level update has since replaced its exam group: the resend's
 /// rows are not the ones to verify, the stored ones are.
 #[test]
-#[ignore = "defect: a resend after a study-level update fails step 8 and is refused, then quarantined"]
-fn defect_resend_after_study_update_is_refused() {
+fn a_resend_after_a_study_update_is_stored() {
     let site = Site::new("resend-after-update");
     assert_eq!(site.receive(&first()), Outcome::Stored);
     assert_eq!(site.receive(&exam_update(1, "ROE^JOHN")), Outcome::Stored);

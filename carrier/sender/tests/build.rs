@@ -279,8 +279,7 @@ fn a_build_killed_before_its_record_is_built_again() {
 /// earlier revision carried"), so its first instances later make revision 1, a `series`: the
 /// receiver refuses a series package without instance groups, and an addition to it for good.
 #[test]
-#[ignore = "defect: a series with no instance records revision 1, which no receiver stores"]
-fn defect_a_series_without_instances_builds_revision_1() {
+fn a_series_without_instances_builds_nothing_until_its_first_instance() {
     let dir = scratch("no-instance");
     let exam = dir.join("PbPb").join(STUDY);
     group(&exam, "--", b"\x08exam group");
