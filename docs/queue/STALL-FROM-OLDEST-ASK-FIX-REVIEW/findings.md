@@ -48,7 +48,7 @@ the rig's four vendor clauses ran (740/740 without them).
 ## Notes (none blocks)
 
 **n1.** The corrected `dark` verdict line takes its 66.1 s and 155.7–198.1 s from `dark.txt` alone, and the next
-sentence counts both runs. With `dark-first.txt`'s completed fills (in §Misses) the ranges are 65.5–71.7 s against
+sentence counts both runs. With `dark-first.txt`'s completed fills (in §Misses) the ranges are 59.9–71.7 s against
 143.6–215.0 s; "about a third" holds either way. Naming the run beside the figures would remove the doubt.
 
 **n2.** §Misses still traces `dark-first.txt`'s start failures to a blackout outliving one page into the next page's
