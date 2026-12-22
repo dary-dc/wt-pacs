@@ -100,15 +100,17 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   be the senders', not the transport's (next item): [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
   The jump's gap is mostly the fill frames in flight; the client's stop of them closes 0.7–0.9 s of it on clean links:
   [`evidence/a-jump-during-a-fill.md`](evidence/a-jump-during-a-fill.md).
-* **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, or `bbr-bound`.** The excess is our sender's
-  (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's `bbr`
-  1.07. *Options:* keep `bbr` (twice the bytes and 2.4–3.4 × the server's CPU at 150 ms; at 40 ms 4–6 of 20 QUIC visits
-  an arm send up to 2.1 × what crosses, none of the TCP arms', [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md)
-  §11's clean `c40` rows); `bbr-bound`
-  (ratio 1.13, F, G, J better through the relay; through the kernel link F +1.5–1.8 %, G and J better); a fix of quinn's
-  bandwidth sampler or recovery window (theory, not built). *Decides:* the owner, on the rule's miss of F on one link;
-  then the same on a phone. *Evidence:* [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §9 (measured, runners,
-  20 Mbit/s, 150 ms, tail drop, no random loss).
+* **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, `bbr-delivered` or `bbr-bound`.** The excess is
+  our sender's (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's
+  `bbr` 1.07; its cause, a bandwidth estimate from pairs of acknowledgements kept at its maximum (theory, from the source).
+  *Options:* keep `bbr` (twice the bytes and about 2 × the server's CPU at 150 ms; at 40 ms and on a 400 ms queue 3–12 of 20
+  visits send up to 2.6 × what crosses); `bbr-delivered`, its window held to 2 × the BDP a round delivered (ratio 1.23–1.25
+  at 150 ms, 1.04 where 2 × BDP fits the path, no overflowing visit at 40 ms or on the deep queue, CPU 0.48; F `tie` on
+  five forms, nothing `worse`; five cells `not conclusive` under the rule); `bbr-bound` (ratio 1.11–1.16; the fill on a
+  jump 2–5 % slower on two forms). *Proposed:* `bbr-delivered` as the default, to the owner, not made. *Decides:* the
+  owner; then the same on a phone. *Evidence:* [`evidence/the-window-from-the-delivered-rate.md`](evidence/the-window-from-the-delivered-rate.md)
+  §9 (measured, runners, 20 Mbit/s, 40 and 150 ms, tail drop 100/400 ms and a kernel qdisc, 1 % random loss on one
+  form), [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §9.
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
