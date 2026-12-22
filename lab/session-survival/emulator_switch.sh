@@ -51,11 +51,13 @@ adb shell dumpsys package "$BROWSER" | grep -E 'versionName|versionCode' | sort 
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
 adb shell am force-stop com.android.chrome
 adb shell am set-debug-app --persistent "$BROWSER"
+adb shell pm grant "$BROWSER" android.permission.POST_NOTIFICATIONS  # else its prompt blocks DevTools' new tab
 adb shell am start -W -n "$BROWSER/com.google.android.apps.chrome.Main" -d about:blank | tee -a "$OUT/browser.txt"
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version > "$OUT/devtools-version.json" && break; sleep 1; done
 cat "$OUT/devtools-version.json"
-if ! curl -sf -X PUT "http://127.0.0.1:9222/json/new?about:blank" > /dev/null; then
+opens_tab() { curl -sf -X PUT "http://127.0.0.1:9222/json/new?about:blank" > /dev/null; }
+if ! opens_tab && ! { adb shell input keyevent KEYCODE_BACK; sleep 2; opens_tab; }; then
   log "DevTools cannot open a tab: $(curl -s -X PUT 'http://127.0.0.1:9222/json/new?about:blank')"
   curl -s http://127.0.0.1:9222/json/list | tee -a "$OUT/driver.log"
   adb shell dumpsys activity activities | grep -E 'ResumedActivity|topResumed' | tee -a "$OUT/driver.log"
