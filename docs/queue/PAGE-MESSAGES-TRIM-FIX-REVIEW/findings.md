@@ -56,5 +56,5 @@ seven lines. `connect` keeping a parameter only to refuse it is the smallest way
 ## Verdict
 
 No blocker; B1, m1, m2 closed, the mutants redone, nothing outside the brief changed.
-ready to merge: `claude/page-messages-trim`, `4c5e9fe92` — or its tip after PAGE-MESSAGES-TRIM-FIX-2-REVIEW, which is the
+ready to merge: `claude/page-messages-trim`, `1959f1853` (`4c5e9fe92` plus this review's line-doc line, docs only) — or its tip after PAGE-MESSAGES-TRIM-FIX-2-REVIEW, which is the
 better merge (api-v0 §3 true).
