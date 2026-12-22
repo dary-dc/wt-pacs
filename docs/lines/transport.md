@@ -98,6 +98,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
+* Above 100 Mbit/s (2026-12-22, FAST-LINK-DESIGN, PR to come): four kernel-shaped cells on a CI runner, proposed in
+  [`../transport/evidence/fast-link.md`](../transport/evidence/fast-link.md) §4; a host of 1 Gbit/s only after them.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 
 ## Waits for the owner

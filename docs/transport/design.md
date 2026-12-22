@@ -125,6 +125,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
+* **A link above 100 Mbit/s:** every number on file is at or below it. Up to 300 Mbit/s the link holds every arm
+  (*theory*); at 1 Gbit/s and ≤ 40 ms Chromium's receive path holds QUIC below TCP (478–816 against ~900 Mbit/s), so
+  the fill's lead over HTTP/2 and the WebSocket may reverse, and at 150 ms the 6 MiB stream window holds HTTP/3 `fetch`
+  at 336 Mbit/s. *Decides:* four kernel-shaped cells on a CI runner, then a real path only for what moved.
+  [`evidence/fast-link.md`](evidence/fast-link.md) (theory, a proposed run).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).
