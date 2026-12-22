@@ -34,6 +34,7 @@ class DevServer(unittest.TestCase):
             "client/viewer/list.html": "<p>list",
             "client/module.js": "export {};",
             "lab/bench.html": "<p>bench",
+            "lab/harness/cell.html": "<p>cell",
             "fixtures/us_cine_smoke/metadata.json": '{"frameCount": 1}',
         }.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -69,6 +70,13 @@ class DevServer(unittest.TestCase):
         for path in ["/client/page.html", "/client/module.js", "/lab/bench.html", "/series/metadata"]:
             with self.subTest(path=path):
                 self.assertEqual(self.get(path)[0], 200)
+
+    def test_the_harness_answers_at_its_own_path_alone(self):
+        """The lab's harness is `/lab/harness/`; the retired `/harness/` alias answers 404."""
+        self.assertEqual(self.get("/lab/harness/cell.html")[0], 200)
+        for path in ["/harness/cell.html", "/harness/", "/harness"]:
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path)[0], 404)
 
     def post(self, path, body, origin=None):
         headers = {"Content-Type": "text/plain", **({"Origin": origin} if origin else {})}

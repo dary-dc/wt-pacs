@@ -330,7 +330,7 @@ mod tests {
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
         let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
         asks_tx.try_send(Command::Frame(1)).expect("queue ask");
-        asks_tx.try_send(Command::Fill { from: Some(6), to: Some(9) }).expect("queue fill");
+        asks_tx.try_send(Command::Fill { from: 6, to: 9 }).expect("queue fill");
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
         drop(asks_tx);
         let rt = tokio::runtime::Builder::new_current_thread().build().expect("rt");

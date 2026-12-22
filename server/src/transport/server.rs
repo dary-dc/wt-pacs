@@ -7,7 +7,7 @@ use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
 use crate::transport::pipeline::{FramePipeline, ProductPipeline};
-use crate::transport::planner::{fill_range, frame_in_range, Command, Planner, Step, ASKS_AHEAD};
+use crate::transport::planner::{fill_range, Command, Planner, Step, ASKS_AHEAD};
 use crate::transport::tuning::TransportTuning;
 use crate::transport::origin::{parse_origin, Origins};
 use crate::transport::{banner, websocket};
@@ -54,7 +54,7 @@ pub struct ServeConfig {
     pub tuning: TransportTuning,
     #[command(flatten)]
     pub admission: AdmissionLimits,
-    /// Honour `?ask=frame:N` / `?ask=fill:A-B` in the session URL; `--opening-ask false` turns it off. docs/ARCHITECTURE.md
+    /// Honour `?ask=fill:A-B` in the session URL; `--opening-ask false` turns it off. docs/ARCHITECTURE.md
     #[arg(long, default_value_t = true, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
     pub opening_ask: bool,
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
@@ -451,20 +451,19 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
     stopped || (gone && closed)
 }
 
-/// `?ask=frame:N` or `?ask=fill:A-B`. `None` for absent, malformed, or out of range — the
-/// session then proceeds as without it.
+/// `?ask=fill:A-B`. `None` for absent, malformed, or out of range — the session then proceeds as
+/// without it.
 pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
     match query(path, "ask")?.split_once(':')? {
-        ("frame", n) => {
-            let frame = n.parse().ok()?;
-            frame_in_range(frame, frames).ok()?;
-            Some(Command::Frame(frame))
-        }
         ("fill", range) => {
             let (from, to) = range.split_once('-')?;
-            let (from, to) = (Some(from.parse().ok()?), Some(to.parse().ok()?));
+            let (from, to) = (from.parse().ok()?, to.parse().ok()?);
             fill_range(from, to, frames).ok()?;
             Some(Command::Fill { from, to })
+        }
+        ("frame", _) => {
+            info!(url = path, "opening ask ignored: `frame:N` is retired, ask `fill:N-N`");
+            None
         }
         _ => None,
     }
@@ -513,7 +512,6 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
                 Some(ask) => plan.push(ask),
                 None => return Ok(()),
             },
-            Step::End => return Ok(()),
         }
     }
 }
@@ -529,7 +527,6 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
-        Ok(Some(FodMsg::EndSession)) => Command::EndSession,
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => return ControlFlow::Break(()),
         Err(err) => Command::Failed(err),
@@ -691,7 +688,7 @@ mod tests {
             drained: false,
         };
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
-        for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3), Command::EndSession] {
+        for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3)] {
             tx.try_send(ask).expect("queue ask");
         }
         drive(&mut rec, &mut rx, false).await.expect("drive");
@@ -709,15 +706,11 @@ mod tests {
             drained: false,
         };
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
-        tx.try_send(Command::Fill {
-            from: Some(1),
-            to: Some(3),
-        })
-        .expect("queue fill");
-        tx.try_send(Command::EndSession).expect("queue end");
+        tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
+        tx.try_send(Command::EndStream).expect("queue end");
         drop(tx);
         drive(&mut rec, &mut rx, false).await.expect("drive fill");
-        assert_eq!(rec.fills, 0, "a fill cancelled by EndSession was counted");
+        assert_eq!(rec.fills, 0, "a fill cancelled by EndStream was counted");
 
         let mut rec = LoopRecorder {
             store: Arc::clone(rec.store()),
@@ -726,11 +719,7 @@ mod tests {
             drained: false,
         };
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
-        tx.try_send(Command::Fill {
-            from: Some(1),
-            to: Some(3),
-        })
-        .expect("queue fill");
+        tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
         drop(tx);
         drive(&mut rec, &mut rx, false).await.expect("drive fill");
         let fill = |after, first| Next::Fill { after, first };
@@ -811,8 +800,7 @@ mod tests {
         }
     }
 
-    /// **A goodbye is not an error.** No client sends `end_session`: a session ends with the
-    /// client closing it, and that is a normal end, not a WARN. `docs/WIRE.md` §FoD messages.
+    /// **A goodbye is not an error.** A session ends with the client closing it, and that is a normal end, not a WARN. `docs/WIRE.md` §FoD messages.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_client_that_closes_after_its_frames_ends_its_session_cleanly() {
         let ended = one_session(TransportTuning::default(), |connection| async move {
@@ -868,7 +856,7 @@ mod tests {
             .expect("write series");
         let ended = one_session_of(fx, TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let fill = FodMsg::StreamFrames { from: Some(0), to: Some(2) };
+            let fill = FodMsg::StreamFrames { from: 0, to: 2 };
             control.write_all(&fod::encode_fod_msg(&fill).unwrap()).await.expect("fill");
             let mut media = connection.accept_uni().await.expect("accept frame 0's uni");
             let mut head = [0u8; 8];
@@ -1239,15 +1227,15 @@ mod tests {
     }
 
     /// A session the server ends sends the client a Close frame, not a bare TCP teardown, so a
-    /// client can tell an end from a broken link. `docs/WIRE.md` §The WebSocket mapping.
+    /// client can tell an end from a broken link; here it ends on the retired `end_session`,
+    /// refused by name. `docs/WIRE.md` §The WebSocket mapping.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_websocket_session_ends_with_a_close_frame() {
         use futures_util::{SinkExt, StreamExt};
         use tokio_tungstenite::tungstenite::Message;
 
         let ended = ws_session(|mut ws| async move {
-            let end = serde_json::to_string(&FodMsg::EndSession).unwrap();
-            ws.send(Message::text(end)).await.expect("end_session");
+            ws.send(Message::text(r#"{"op":"end_session"}"#)).await.expect("end_session");
             let last = tokio::time::timeout(Duration::from_secs(10), ws.next())
                 .await
                 .expect("the session never ended");
@@ -1257,7 +1245,8 @@ mod tests {
             );
         })
         .await;
-        assert!(ended.is_ok(), "end_session ended the session as {ended:?}");
+        let err = format!("{:#}", ended.expect_err("the retired end_session was taken"));
+        assert!(err.contains("end_session"), "refused without its name: {err}");
     }
 
     /// A WebSocket frame announcing more than `MAX_FOD_LEN` ends the session at its header, before
@@ -1311,8 +1300,9 @@ mod tests {
     #[test]
     fn an_opening_ask_is_taken_only_whole_and_in_range() {
         for (path, want) in [
-            ("/?ask=fill:0-3", Some("Fill { from: Some(0), to: Some(3) }")),
-            ("/?x=1&ask=frame:2", Some("Frame(2)")),
+            ("/?ask=fill:0-3", Some("Fill { from: 0, to: 3 }")),
+            ("/?x=1&ask=fill:2-2", Some("Fill { from: 2, to: 2 }")),
+            ("/?ask=frame:2", None),
             ("/?ask=fill:abc-xyz", None),
             ("/?ask=fill:-", None),
             ("/?ask=fill:3-x", None),
@@ -1774,7 +1764,7 @@ mod tests {
     /// waits for the control stream instead of being dropped. `docs/ARCHITECTURE.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_opening_ask_is_served_behind_the_accept() {
-        for (query, want) in [("?ask=frame:3", Some(3u32)), ("?ask=frame:99", None)] {
+        for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
             let server = tokio::spawn(run_server(ServeConfig { opening_ask: true, ..fx.config() }));
             let connection = dial(fx.port, fx.cert_hash, query).await;
@@ -1825,7 +1815,7 @@ mod tests {
     async fn an_opening_ask_rides_the_websocket_upgrade() {
         use futures_util::StreamExt;
         use tokio_tungstenite::tungstenite::Message;
-        for (query, want) in [("?ask=frame:3", Some(3u32)), ("?ask=frame:99", None)] {
+        for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
             let server = tokio::spawn(run_server(ServeConfig {
                 opening_ask: true,
@@ -2133,7 +2123,7 @@ mod tests {
         let connection = dial(fx.port, fx.cert_hash, "").await;
         let (mut send, _recv) =
             connection.open_bi().await.expect("open control").await.expect("control");
-        write_fod_msg(&mut send, &FodMsg::StreamFrames { from: Some(0), to: Some(frames - 1) })
+        write_fod_msg(&mut send, &FodMsg::StreamFrames { from: 0, to: frames - 1 })
             .await
             .expect("ask the fill");
         let mut streams = Vec::new();
@@ -2260,7 +2250,7 @@ mod tests {
             .expect("session");
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
         tokio::time::sleep(Duration::from_millis(300)).await;
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: frames - 1 }).await.expect("ask");
         tokio::time::sleep(Duration::from_millis(300)).await;
@@ -2747,7 +2737,7 @@ mod tests {
     async fn a_goodbye_right_after_the_asks_still_gets_every_frame() {
         let frames = 24u32;
         wire_test(frames, |mut control, mut media| async move {
-            let ask = fod::encode_fod_msg(&FodMsg::StreamFrames { from: None, to: None }).unwrap();
+            let ask = fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: frames - 1 }).unwrap();
             control.write_all(&ask).await.expect("ask");
             control.finish().await.expect("finish");
             assert_eq!(media.whole(frames).await, (0..frames).collect::<Vec<_>>(), "a frame was lost at the goodbye");
@@ -2761,10 +2751,7 @@ mod tests {
         wire_test(6, |mut control, mut media| async move {
             control
                 .write_all(
-                    &fod::encode_fod_msg(&FodMsg::StreamFrames {
-                        from: Some(1),
-                        to: Some(3),
-                    })
+                    &fod::encode_fod_msg(&FodMsg::StreamFrames { from: 1, to: 3 })
                     .unwrap(),
                 )
                 .await
@@ -2773,30 +2760,6 @@ mod tests {
             let extra =
                 tokio::time::timeout(Duration::from_millis(200), media.next()).await;
             assert!(extra.is_err(), "fill sent a frame past `to`");
-        })
-        .await;
-    }
-
-    /// `StreamFrames {}` recites the whole series and nothing past it.
-    /// `docs/adr/disk-access.md`.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn empty_stream_frames_is_the_whole_series() {
-        let frames = 4u32;
-        wire_test(frames, |mut control, mut media| async move {
-            control
-                .write_all(
-                    &fod::encode_fod_msg(&FodMsg::StreamFrames {
-                        from: None,
-                        to: None,
-                    })
-                    .unwrap(),
-                )
-                .await
-                .expect("ask");
-            assert_eq!(media.whole(frames).await, Vec::from_iter(0..frames), "the fill missed a frame");
-            let extra =
-                tokio::time::timeout(Duration::from_millis(200), media.next()).await;
-            assert!(extra.is_err(), "fill sent a frame past the series");
         })
         .await;
     }
@@ -2810,10 +2773,7 @@ mod tests {
         wire_test(frames, |mut control, mut media| async move {
             control
                 .write_all(
-                    &fod::encode_fod_msg(&FodMsg::StreamFrames {
-                        from: None,
-                        to: None,
-                    })
+                    &fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: frames - 1 })
                     .unwrap(),
                 )
                 .await
@@ -2879,7 +2839,7 @@ mod tests {
         let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
         tokio::time::sleep(Duration::from_millis(300)).await;
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
         tokio::time::sleep(Duration::from_millis(300)).await;
@@ -2908,10 +2868,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn request_frame_during_fill_switches_to_on_demand() {
         wire_test(6, |mut control, mut media| async move {
-            let mut bytes = fod::encode_fod_msg(&FodMsg::StreamFrames {
-                from: None,
-                to: None,
-            })
+            let mut bytes = fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: 5 })
             .unwrap();
             bytes.extend(fod::encode_fod_msg(&FodMsg::RequestFrame { frame: 5 }).unwrap());
             control.write_all(&bytes).await.expect("fill+switch");
@@ -2951,7 +2908,7 @@ mod tests {
         let connection = dial(fx.port, fx.cert_hash, "").await;
         let (mut control, _control_recv) = open_control(&connection).await;
         let mut media = Frames(connection.clone());
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
         // Unaccepted, the client's 100 concurrent streams hold the fill well short of the asked frame.
         tokio::time::sleep(Duration::from_millis(200)).await;
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
@@ -2988,7 +2945,7 @@ mod tests {
             let mut ws = ws_dial(fx.port, &fx.cert_pem, "").await;
 
             let ask = |msg: FodMsg| Message::text(serde_json::to_string(&msg).unwrap());
-            ws.send(ask(FodMsg::StreamFrames { from: Some(0), to: Some(frames - 1) }))
+            ws.send(ask(FodMsg::StreamFrames { from: 0, to: frames - 1 }))
                 .await
                 .expect("fill");
             let (mut wire, mut messages) = (Vec::new(), 0);

@@ -171,7 +171,7 @@ by name while the rest still run.
 | --- | --- |
 | `workerSafe` | every timestamp is a real reading, `lastChunkMs ≥ askMs` — asserted on the value, so silent zeros fail |
 | `cancellable` | `end_stream` goes out, the session is not closed, and a frame asked afterwards is served |
-| `endStreamIsAPromise` | `endStream()` returns a promise, so the downloader's `.catch` on it cannot throw |
+| `endStreamIsAPromise` | `endStream()` returns a promise, so a caller's `.catch` on it cannot throw. *Corrected 2026-12-22:* this said "the downloader's"; the downloader no longer calls `endStream()` |
 | `transferable` | transferring a frame's buffer detaches it, and does not detach a frame delivered beside it on the same stream |
 | `noticesClose` | §A closed session is noticed at once, driven by the stream ending and by `closed` alone |
 | `bothStreamModes` | every frame of a run arrives in the order asked, on one stream and on a stream per frame |

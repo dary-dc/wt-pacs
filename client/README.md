@@ -600,7 +600,7 @@ against the fixture's `.sha256`; `lab/harness/cell.html` runs a lab cell over an
 ./server/scripts/gen_dev_cert.sh
 cargo run --release -p series-server -- --port 4433 --series <series>.sbnd
 python3 server/dev-server.py --port 8765
-# then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
+# then open http://127.0.0.1:8765/lab/harness/ in a cross-origin-isolated context
 ```
 
 **The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`

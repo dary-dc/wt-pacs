@@ -41,7 +41,7 @@ async fn one_round(endpoint: &Endpoint<wtransport::endpoint::endpoint_side::Clie
     let switch_at = (args.frames * args.at_pct / 100).max(1);
     let target = args.target.unwrap_or(args.frames - 1);
 
-    bi.0.write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: None, to: None })?)
+    bi.0.write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: args.frames - 1 })?)
         .await
         .context("stream_frames")?;
 

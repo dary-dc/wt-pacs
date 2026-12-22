@@ -45,7 +45,7 @@ QUIC: handle_incoming                            WebSocket: websocket::session
                                  ▼
 Sessions::serve(pipeline, opening ask, reader)
    ask reader task:  control stream ─ read_fod_msg ─ forward ─▶ Command ─▶ mpsc channel (ASKS_AHEAD)
-                     RequestFrame → Frame · StreamFrames → Fill · EndStream · EndSession
+                     RequestFrame → Frame · StreamFrames → Fill · EndStream
                      a clean end of the stream stops the reader; a bad message becomes Command::Failed
    session task:     drive → steps, the loop below; then finish; then the reader is stopped
 ```
@@ -91,7 +91,7 @@ registered that store's file and its slots key on that store's offsets.
 
 ## How a session ends
 
-* The client sends `EndSession`, or closes the control stream: the loop ends when it next waits.
+* The client closes the control stream or the session: the loop ends when it next waits.
 * A write fails because the client went — it closed the session or stopped the stream: logged at
   info, `session closed by peer`. Any other failure: a WARN, `session ended`. Both print the whole
   error chain; what counts as the client going is [`docs/WIRE.md`](../docs/WIRE.md) §FoD messages.

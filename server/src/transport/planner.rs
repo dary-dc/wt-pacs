@@ -6,13 +6,12 @@ use std::collections::{BTreeSet, VecDeque};
 /// Asks the server holds, the frame being served among them. A tile reader takes what fits (`slots − 1`).
 pub const ASKS_AHEAD: usize = 8;
 
-/// What the loop consumes. `EndSession` and `Failed` end it; every other ask carries frames.
+/// What the loop consumes. `Failed` ends it; every other ask but `EndStream` carries frames.
 #[derive(Debug)]
 pub enum Command {
     Frame(u32),
-    Fill { from: Option<u32>, to: Option<u32> },
+    Fill { from: u32, to: u32 },
     EndStream,
-    EndSession,
     Failed(anyhow::Error),
 }
 
@@ -24,7 +23,6 @@ pub enum Step {
     /// The only source of refusal text.
     Refuse { frame: u32, reason: String },
     Wait,
-    End,
 }
 
 /// What follows the served frame, which also picks its reader. `docs/adr/disk-access.md`.
@@ -98,12 +96,11 @@ impl Planner {
                 self.fill = None;
             }
             match ask {
-                Command::EndSession => return Ok(Step::End),
                 Command::Failed(err) => return Err(err),
                 Command::EndStream => continue,
                 Command::Fill { from, to } => match fill_range(from, to, self.frames) {
                     Ok((frame, to)) => self.fill = Some(Fill { frame, to, first: true, served: BTreeSet::new() }),
-                    Err(reason) => return Ok(Step::Refuse { frame: from.unwrap_or(0), reason }),
+                    Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
                 },
                 Command::Frame(frame) => {
                     if let Err(reason) = frame_in_range(frame, self.frames) {
@@ -152,10 +149,8 @@ pub fn frame_in_range(frame: u32, frames: u32) -> Result<(), String> {
     }
 }
 
-pub fn fill_range(from: Option<u32>, to: Option<u32>, frames: u32) -> Result<(u32, u32), String> {
+pub fn fill_range(from: u32, to: u32, frames: u32) -> Result<(u32, u32), String> {
     let last = frames.saturating_sub(1);
-    let from = from.unwrap_or(0);
-    let to = to.unwrap_or(last);
     if frames == 0 {
         Err("series is empty".into())
     } else if from > to || to >= frames {
@@ -199,7 +194,7 @@ mod tests {
     #[test]
     fn a_fill_recites_from_to_inclusive_in_order() {
         let mut plan = Planner::new(8);
-        plan.push(Command::Fill { from: Some(3), to: Some(7) });
+        plan.push(Command::Fill { from: 3, to: 7 });
         let mut served = Vec::new();
         loop {
             match plan.next(|| None).unwrap() {
@@ -224,7 +219,7 @@ mod tests {
     #[test]
     fn end_stream_stops_a_fill_before_the_next_frame() {
         let mut plan = Planner::new(10);
-        plan.push(Command::Fill { from: Some(3), to: Some(7) });
+        plan.push(Command::Fill { from: 3, to: 7 });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 3, .. }));
         let mut arrived = Some(Command::EndStream);
         assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Wait));
@@ -234,42 +229,31 @@ mod tests {
     #[test]
     fn a_data_request_during_a_fill_ends_it_and_is_served_next() {
         let mut plan = Planner::new(10);
-        plan.push(Command::Fill { from: Some(0), to: Some(5) });
+        plan.push(Command::Fill { from: 0, to: 5 });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         let mut arrived = Some(Command::Frame(9));
         assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 9, next: tiles(&[]) });
     }
 
-    /// `EndSession` mid-fill: nothing more is served.
-    #[test]
-    fn end_session_during_a_fill_ends_the_session() {
-        let mut plan = Planner::new(6);
-        plan.push(Command::Fill { from: Some(0), to: Some(5) });
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
-        let mut arrived = Some(Command::EndSession);
-        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::End));
-        assert!(matches!(plan.next(|| None).unwrap(), Step::Wait));
-    }
-
     /// `from > to`, or `to` past the series: `refuse` with `from`, no frame served.
     #[test]
     fn a_bad_range_is_refused_with_from() {
-        for (from, to) in [(Some(7), Some(3)), (Some(0), Some(9))] {
+        for (from, to) in [(7, 3), (0, 9)] {
             let mut p = Planner::new(4);
             p.push(Command::Fill { from, to });
             match p.next(|| None).unwrap() {
-                Step::Refuse { frame, .. } => assert_eq!(frame, from.unwrap_or(0)),
+                Step::Refuse { frame, .. } => assert_eq!(frame, from),
                 other => panic!("served {other:?}"),
             }
             assert!(matches!(p.next(|| None).unwrap(), Step::Wait));
         }
     }
 
-    /// An empty series refuses `StreamFrames {}` with `from` 0.
+    /// An empty series refuses a fill from 0 with `from` 0.
     #[test]
     fn an_empty_series_is_refused_with_from() {
         let mut plan = Planner::new(0);
-        plan.push(Command::Fill { from: None, to: None });
+        plan.push(Command::Fill { from: 0, to: 0 });
         match plan.next(|| None).unwrap() {
             Step::Refuse { frame, reason } => {
                 assert_eq!(frame, 0);
@@ -312,16 +296,16 @@ mod tests {
             }
             firsts
         };
-        assert_eq!(firsts(vec![Command::Fill { from: Some(2), to: Some(5) }]), 1);
-        assert_eq!(firsts(vec![Command::Fill { from: None, to: None }, Command::EndStream]), 0);
+        assert_eq!(firsts(vec![Command::Fill { from: 2, to: 5 }]), 1);
+        assert_eq!(firsts(vec![Command::Fill { from: 0, to: 9 }, Command::EndStream]), 0);
     }
 
     /// Both refusal texts are the ones `docs/WIRE.md` §FoD messages documents, word for word.
     #[test]
     fn the_refusal_texts_are_the_documented_ones() {
         assert_eq!(frame_in_range(9, 4), Err("frame index 9 out of range (4)".into()));
-        assert_eq!(fill_range(Some(2), Some(9), 4), Err("StreamFrames 2..=9 outside 0..=3".into()));
-        assert_eq!(fill_range(None, None, 0), Err("series is empty".into()));
+        assert_eq!(fill_range(2, 9, 4), Err("StreamFrames 2..=9 outside 0..=3".into()));
+        assert_eq!(fill_range(0, 0, 0), Err("series is empty".into()));
     }
 
     /// A flood of asks holds at most `ASKS_AHEAD`, the frame being served among them; the rest stay in `poll`.
@@ -365,7 +349,7 @@ mod tests {
     fn upcoming_stops_at_the_first_ask_that_is_not_a_frame() {
         let mut plan = Planner::new(10);
         plan.push(Command::Frame(5));
-        plan.push(Command::Fill { from: Some(7), to: Some(9) });
+        plan.push(Command::Fill { from: 7, to: 9 });
         plan.push(Command::Frame(9));
         assert_eq!(
             plan.next(|| None).unwrap(),
@@ -390,7 +374,7 @@ mod tests {
     /// A fill of `from..=to` that has served its first frame, with `fill_resumes` on.
     fn resuming_fill(frames: u32, from: u32, to: u32) -> Planner {
         let mut plan = Planner::new(frames).fill_resumes(true);
-        plan.push(Command::Fill { from: Some(from), to: Some(to) });
+        plan.push(Command::Fill { from: from, to: to });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame, .. } if frame == from));
         plan
     }
@@ -432,22 +416,19 @@ mod tests {
     #[test]
     fn with_fill_resumes_a_new_fill_replaces_the_running_one() {
         let mut plan = resuming_fill(10, 0, 5);
-        let mut arrived = Some(Command::Fill { from: Some(7), to: Some(8) });
+        let mut arrived = Some(Command::Fill { from: 7, to: 8 });
         assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 7, .. }));
         assert_eq!(frames_of(&served(&mut plan)), vec![8]);
     }
 
-    /// With `fill_resumes`, `end_stream` and `end_session` still end the fill, also behind an ask.
+    /// With `fill_resumes`, `end_stream` still ends the fill, also behind an ask.
     #[test]
-    fn with_fill_resumes_end_stream_and_end_session_still_end_the_fill() {
-        let ends: [fn() -> Command; 2] = [|| Command::EndStream, || Command::EndSession];
-        for end in ends {
-            let mut plan = resuming_fill(10, 0, 5);
-            let mut arrived = vec![Command::Frame(8), end()].into_iter();
-            assert!(matches!(plan.next(|| arrived.next()).unwrap(), Step::Serve { frame: 8, .. }));
-            assert!(matches!(plan.next(|| None).unwrap(), Step::Wait | Step::End));
-            assert!(served(&mut plan).is_empty(), "the fill outlived {:?}", end());
-        }
+    fn with_fill_resumes_end_stream_still_ends_the_fill() {
+        let mut plan = resuming_fill(10, 0, 5);
+        let mut arrived = vec![Command::Frame(8), Command::EndStream].into_iter();
+        assert!(matches!(plan.next(|| arrived.next()).unwrap(), Step::Serve { frame: 8, .. }));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Wait));
+        assert!(served(&mut plan).is_empty(), "the fill outlived end_stream");
     }
 
     /// An `Err` in hand makes `next` return it.

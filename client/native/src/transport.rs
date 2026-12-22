@@ -85,7 +85,7 @@ impl Session {
     }
 
     pub async fn fill(&mut self, from: u32, to: u32) -> Result<()> {
-        self.send(&FodMsg::StreamFrames { from: Some(from), to: Some(to) }).await
+        self.send(&FodMsg::StreamFrames { from, to }).await
     }
 
     /// `None` once the session has ended and every frame read has been handed on.
@@ -267,7 +267,7 @@ pub(crate) mod tests {
     /// order; and how many frames each brings.
     fn phases() -> [(FodMsg, usize); 4] {
         let ask = |frame| (FodMsg::RequestFrame { frame }, 1);
-        [(FodMsg::StreamFrames { from: Some(0), to: Some(2) }, 3), ask(2), ask(0), ask(1)]
+        [(FodMsg::StreamFrames { from: 0, to: 2 }, 3), ask(2), ask(0), ask(1)]
     }
 
     /// `(index, codestream)` in phase order; per-frame streams may land in any order within a fill.
