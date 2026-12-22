@@ -2,7 +2,7 @@
 
 Last verified 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
-71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
+71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
@@ -58,26 +58,22 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
-* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
-  -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
-  `dbts_b1`: C about half A's first press during a download on every link the host carries; not decided by the
-  protocol's rule; provisional on reading B, which the owner has not chosen; the loss cells in its §The loss cells' results.
-* **T6** the WebSocket as default, fallback or race: a field rate of UDP failures; the WebSocket on a phone's real link
-  (the cellular sitting's cell T). Off the host its fill was no slower on clean datacenter paths (a reading, not a rate).
+* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (`claude/exact-race-run:lab/exact-race/README.md`,
+  outside the release). *Measured*, one cloud host, `dbts_b1`: C about half A's first press during a download; not decided
+  by the protocol's rule; provisional on reading B, which the owner has not chosen.
+* **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
+  (the cellular sitting's cell T).
 * **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
-  protocol. Its studies: which stacks migrate ([`connection-migration.md`](../transport/evidence/connection-migration.md)
-  §6), what a move keeps ([`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), §5 redone against the
-  release, #599), what a change costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes
-  off a reconnect ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
-  ([`network-change-ranking.md`](../transport/evidence/network-change-ranking.md); the owner is asked for the Wi-Fi-switch
-  paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
-  ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
-  run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+  protocol. Its studies: [`connection-migration.md`](../transport/evidence/connection-migration.md) §6,
+  [`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), [`network-change.md`](../transport/evidence/network-change.md),
+  [`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md), [`network-change-ranking.md`](../transport/evidence/network-change-ranking.md),
+  the emulator's ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), [`http3-switch.md`](../transport/evidence/http3-switch.md)).
+  Owed: the handover cell's phone run; network-change.md §6's five measurements, the owner's.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
@@ -88,25 +84,17 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
-* **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
-  during a fill faster than WebTransport's TS client (**measured**, one container;
-  `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
+* **The transport stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster than WebTransport's
+  TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
-  `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
-* **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
-  583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
-  #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
-* **WebSocket Close read late** (#641): [fixed](../transport/evidence/websocket-close-mid-fill.md).
+* **Gathered** (2026-12-22): the lab's tools and studies in the release (#623, #624); the 12-22 fixes and studies on
+  `claude/release-gather-fixes`, draft #679 ([`release.md`](release.md) §In flight).
 
-* **The stall at a reading pace** (2026-12-22): silence counted from the oldest work owed, the doubled wait given
-  back once a session delivers, the watch not left armed after a fill; `claude/stall-from-oldest-ask`, draft #668,
-  reviewed, its fix pushed (the start failures in `dark` no longer given as the release's; a clause for a pause with
-  nothing owed), the fix's review next. Evidence: [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md);
-  owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts) or fails without a retry (1 of 13 `built`).
+* **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
+  Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 
 ## PRs
 
@@ -115,15 +103,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
-| #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
-| #668 | the stall at a reading pace (`claude/stall-from-oldest-ask`, into the release) | draft, fix pushed, its review next |
-| #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
-| #622 | the WebSocket fallback: options and a recommendation (`claude/websocket-fallback`) | reviewed, no blocker; merged into `claude/websocket-fallback-build` |
-| #650 | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft; fixed 12-22, fix review next |
-| #629 | a goodbye ends the session at the next frame (`claude/goodbye-ends-fill`; `claude/work-ledger:docs/queue/GOODBYE-ENDS-FILL/page.md`) | draft, review next |
-| #631 | what the transport spends above a session's floor: CPU a MB 4–5× a WebSocket's, needed; memory held a session up to the 10 MB send window and more, on loopback and the relay alike, its fix queued for both links (`claude/waste-transport`, 2026-12-22; corrected in place 2026-12-22 after its blind review: the memory not the slow link's, the relay's loss named, a source quoted verbatim) | draft; the correction reviewed blind 2026-12-22: ready to merge at `3574a5314`; a unit (KiB quoted as MB), the loopback ratio, the plain words and one rounding corrected in place 2026-12-22 at `055d20e08`, reviewed blind 2026-12-22: ready to merge at `65855e8c4`; two roundings (17.0 for 16.9, 16.0 for 15.9) corrected in place 2026-12-22 at `2a81b3626`, reviewed blind 2026-12-22: right, but this file was over the gate's 12 288 bytes; trimmed 2026-12-22 at `dab7b1743`, reviewed blind 2026-12-22: ready to merge |
-| #633 | the sent-bytes ratio defined and measured: at 150 ms the QUIC overflow is quinn's `bbr`, not the relay; `bbr-bound` halves the bytes, misses the rule on one link's fill (`claude/sent-bytes`, 2026-12-22; carries #603's and #604's branches) | draft, reviewed; its correction's review owed |
+| #589, #609, #604, #619, #601 | the port-only change, telemetry, the test gaps, the lab's tools and studies | in the release (#623, #624) |
+| #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 
 ## Owed runs
 
@@ -135,16 +116,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
-* T1 on the phone: the default controller, `bbr` against `cubic-restart` and `bbr-bound`, Wi-Fi then mobile, fill, jump
-  and bytes sent: sitting C on that page (pre-registered, 3.5 GB), cell C and `lab/phone/controllers.py` on
-  `claude/phone-controller-cell` (#653); after its review the rule bounds F and J at a median 1 + δ (re-pushed at
-  `3d48a6e8f`) and the tools carry its fixes; their review next. Owed: the lab host's ports 4435–4436 open; not run.
-* The exact frames under loss (#603): run and reviewed, outcome C on every form, [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md);
-  its documents and lab files are in the release, its server `lab-get` path stays on `claude/htj2k-transports` `3f1c108eb`.
-* Run 2026-12-22 on runners: the sent-bytes ratio (bytes on the wire ÷ frame bytes needed) at 150 ms through the relay
-  (queues 100 and 400 ms) and through a kernel qdisc, six arms, 720 visits:
-  [`../transport/evidence/sent-bytes.md`](../transport/evidence/sent-bytes.md) §9; outcome S, the design's *Open*
-  item now `bbr` or `bbr-bound`, the owner's. Reviewed, corrected, reviewed again: no blocker (#633). Owed: the same on a phone.
+* T1 on the phone: `bbr` against `cubic-restart` and `bbr-bound`, sitting C of the short sittings' page, cell C and
+  `lab/phone/controllers.py` (#653). Owed: the lab host's ports 4435–4436 open; not run.
+* The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [`../transport/evidence/sent-bytes.md`](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner
 

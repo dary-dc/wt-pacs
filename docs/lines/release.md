@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-22 (the reviewed fixes gathered, §In flight); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-22 (the reviewed fixes gathered, §In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 and PR 509's
@@ -83,26 +83,14 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
-  `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
-  all 2026-12-18. In `main` and on the demo: PRs 567, 568, 569, 571 (four minor findings open) and 572, each named at
-  `git show 22729b828:docs/lines/release.md` §In flight. Next, for a later `main`: the memory window's share, PR 573,
-  merged here 12-18 (a tie, a jump fixed); the fuller report (steps, who), PR 574, in review. The minor findings of the
-  reports' reviews (the steps' cap tested, a step left for cine keeps no wait, the visit-report lab check current, a hide
-  before the host's answer still sends): PR 580, merged here 2026-12-21 (at `bdf9ac275`, fast-forward).
+* **Fixes from the owner's use of the demo** (2026-12-18): in `main` and on the demo, PRs 567, 568, 569, 571 and 572;
+  here, PRs 573 and 580; PR 574 in review (`git show 22729b828:docs/lines/release.md` §In flight).
 
-* **The images' pushes** (2026-12-22): `image.yml` failed at its pushes on the registry's `unknown blob`, a refusal that
-  passes on a later try (`deploy/README.md` §Dev and prod images); each push tried again, neither platform cancelling the
-  other: draft PR 644, reviewed ready to merge at `5a67c7180` (2026-12-22), its README counts corrected after. Owed:
-  its first run on this branch after the merge.
 
-* **The reviewed fixes gathered** (2026-12-22): `claude/release-gather-fixes`, over this branch at `524e57ed0`, holds
-  every PR of the 12-22 queue whose last review said ready to merge, each at its reviewed commit, PR 644 first: product
-  changes 622, 650, 629, 652, 645, 643, 639, 636, 659, 649, 634, 662, 660, 640, 642, 666, 670, 638, 641, 647, 665, 635,
-  668, 637; studies 615, 631, 651, 655, 656, 661, 626, 628, 625, 653, 630, and the documents and lab files of 603, 633
-  and 657 without their code. Out, the owner's: the stop on a jump (632, 654, 664, and 658, 667 that hold it), 646's
-  idle decoders, 669's C ABI decoder; not ready: 663; a plan whose run needs server levers: 648. The list, conflicts
-  and why: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`. Draft PR into this branch; its blind review next.
+* **The reviewed fixes gathered** (2026-12-22): `claude/release-gather-fixes`, draft #679 into this branch: every PR
+  of the 12-22 queue whose last review said ready to merge, each at its reviewed commit, #644 first; studies as
+  documents and lab tools. Out, the owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders,
+  669's C ABI decoder; 663 not ready; 648 a plan. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
@@ -111,20 +99,14 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* ~~**One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
-  longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.~~
-  *Corrected 2026-12-22: fixed in the release on 2026-12-07; a frame lost with the connection is wanted again after a
-  pause, never withheld (`client/view/controller.js` `refused`,
-  [`a-frame-lost-in-an-outage.md`](../client/evidence/a-frame-lost-in-an-outage.md)).*
 
 ## PRs
 
 | PR | what | state |
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
-| #647 | the web image on nginx's alpine-slim base (`claude/web-image-slim`): 20 MB less on a host's first pull | draft 2026-12-22, its blind review next |
-| #623 | the 12-22 product changes gathered (`claude/release-gather-product`): #609 with #589, #604 with #592, #620, #621, #619, each at its reviewed commit | draft into this branch 2026-12-22, its blind review next, then the owner's word |
-| #624 | the 12-22 lab tools and studies gathered (`claude/release-gather-studies`) over #623; #603 left out | draft, its blind review next |
+| #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
+| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | draft 2026-12-22, its blind review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
