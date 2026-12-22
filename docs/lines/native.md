@@ -64,6 +64,10 @@ only where it beats the browser on a measurement.
   interventions first: it binds by source address, so the phone's binding by `netId` (§4, I8) is owed by it.
   network-change.md's native-migrating row (`R + X(F)`) carries the same amplification-limit gap, for that file's line.
 
+* 2026-12-22: the native studies' code claims re-read at `claude/release-v0` (`claude/old-base-audit`, draft PR, review
+  owed): the app shell's fetch list gains the visit report and the dialling link, which the shell opens without its dialling
+  fields; the pinned quinn crates' diffs leave every quote unchanged.
+
 ## PRs
 
 | PR | what | state |
