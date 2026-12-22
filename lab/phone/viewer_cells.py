@@ -8,6 +8,7 @@ cells. Standard library only.
   viewer_cells.py --read rows.jsonl
 """
 import argparse
+import itertools
 import json
 import math
 import os
@@ -56,6 +57,8 @@ CELLS = {
     "M": [arm("transferred", "c30", opts={}, memory=True), arm("shared", "c30", opts={"pixels": "shared"}, memory=True)],
     # The product's viewer at reading pace across Wi-Fi lost and back; on-demand has no fill to wait for.
     "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
+    # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
+    "C": [arm("jump", "", delivery="exact", during="j40")],
 }
 # A cell whose arms run in their written order, each series' arms together: E's cached open reads its cold open's frames.
 IN_ORDER = {"E"}
@@ -190,8 +193,10 @@ def plan(cells, pairs, origins, seed, series=(None,)):
     """Warm-ups first, one an origin a client; then each cell's pairs, every arm on every origin and series, the arms in turn.
 
     Each block of as many pairs as arms puts each arm first once, in an order `seed` shuffles a block; the origins and
-    series take turns leading each arm's opens. A cell of IN_ORDER keeps its arms' order, each series' arms together."""
-    out = [{"cell": "warm-up", "pair": 0, "origin": o, "series": series[0], **a} for a in WARM_UPS for o in origins]
+    series take turns leading each arm's opens. A cell of IN_ORDER keeps its arms' order, each series' arms together.
+    Cell C opens its places in each of their orders once a block, the block's orders shuffled by `seed`, and warms up with its own arm."""
+    warm_ups = CELLS["C"] if cells == ["C"] else WARM_UPS
+    out = [{"cell": "warm-up", "pair": 0, "origin": o, "series": series[0], **a} for a in warm_ups for o in origins]
     places = [(o, s) for s in series for o in origins]
     for c in cells:
         if c not in CELLS:
@@ -202,6 +207,10 @@ def plan(cells, pairs, origins, seed, series=(None,)):
             random.Random(f"{seed}:{c}:{p // len(arms)}").shuffle(turns)
             k, r = turns[p % len(arms)], p % len(places)
             rotated = places[r:] + places[:r]
+            if c == "C":
+                orders = list(itertools.permutations(places))
+                random.Random(f"{seed}:{c}:{p // len(orders)}").shuffle(orders)
+                rotated = list(orders[p % len(orders)])
             turned = ([(a, pl) for pl in rotated for a in arms] if c in IN_ORDER
                       else [(a, pl) for a in arms[k:] + arms[:k] for pl in rotated])
             opens = [{"cell": c, "pair": p, "origin": o, "series": s, **a} for a, (o, s) in turned]
@@ -362,7 +371,7 @@ def wait_for(page, expression, seconds, what):
 
 def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
     """Wi-Fi switched at each (seconds, what) of `schedule` from now, in a thread; the returned join gives each
-    switch's seconds when its command returned. A schedule left early still ends with Wi-Fi enabled."""
+    switch's seconds when its command was issued and when it returned. A schedule left early still ends with Wi-Fi enabled."""
     done, stop, t0 = [], threading.Event(), clock()
 
     def loop():
@@ -370,8 +379,9 @@ def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
             for at, what in schedule:
                 if stop.wait(max(0.0, at - (clock() - t0))):
                     break
+                issued = round(clock() - t0, 3)
                 browser.switch_wifi(what)
-                done.append({"what": what, "s": round(clock() - t0, 3)})
+                done.append({"what": what, "issued": issued, "s": round(clock() - t0, 3)})
         finally:
             if not done or done[-1]["what"] != "enable":
                 browser.switch_wifi("enable")
@@ -486,6 +496,8 @@ def drive(a):
     browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
     if "S" in a.cells.split(",") and not (a.wifi and a.cells == "S"):
         raise SystemExit("refused: cell S switches the phone's Wi-Fi itself, starting each open on it: --cells S --wifi, alone")
+    if "C" in a.cells.split(",") and a.cells != "C":
+        raise SystemExit("refused: cell C's origins are controllers, not hosts: --cells C, alone")
     if browser.state().get("wifi") and not a.wifi:
         raise SystemExit("refused: the phone's Wi-Fi is on and the cells are cellular; --wifi runs them on it")
     try:
@@ -561,7 +573,7 @@ def measures(row):
 
 def across_switch(row):
     """Cell S: the reader's steps from Wi-Fi off to the walk's end, on the steps' clock, against the steps before it;
-    frames held, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
+    steps painted, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
     phase = next(ph for ph in row["phases"] if ph["step"][0] == "f")
     times = {s["what"]: phase["startMs"] + s["s"] * 1000 for s in row.get("switches") or []}
     if not {"disable", "enable"} <= times.keys():
@@ -570,10 +582,10 @@ def across_switch(row):
     before = [w for at, _, w in steps if at < times["disable"] and w is not None]
     during = [w for at, _, w in steps if at >= times["disable"]]
     painted = [w for w in during if w is not None]
-    held = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
+    painted_in_a_row = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
     return {"S: longest wait before the switch, ms": before and max(before), "S: longest wait across it, ms": painted and max(painted),
             "S: steps across it over 100 ms": sum(w > 100 for w in painted), "S: steps across it passed by unpainted": during.count(None),
-            "S: frames held at Wi-Fi off": held, "S: errors": sum((row["report"].get("errors") or {}).values())}
+            "S: steps painted after Wi-Fi off": painted_in_a_row, "S: errors": sum((row["report"].get("errors") or {}).values())}
 
 
 def decode_ms(row):

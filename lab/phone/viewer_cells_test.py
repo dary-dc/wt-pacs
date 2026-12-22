@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import io
+import itertools
 import json
 import os
 import shutil
@@ -69,6 +70,17 @@ class Plan(unittest.TestCase):
         for block in range(3):
             self.assertEqual(sorted(firsts[2 * block:2 * block + 2]), ["shared", "transferred"])
 
+    def test_controller_cell_opens_its_servers_in_every_order_once_a_block(self):
+        """Cell C: each pair one open a server, each block of six pairs every order of the three once, its own arm as warm-up."""
+        servers = ["bbr", "bbr-bound", "cubic-restart"]
+        p = v.plan(["C"], 12, servers, "s", ["dbts_a1"])
+        self.assertEqual([o["origin"] for o in p[:3]], servers)
+        self.assertEqual({o["arm"] for o in p}, {"jump"})
+        orders = [tuple(o["origin"] for o in p if o["cell"] == "C" and o["pair"] == k) for k in range(12)]
+        for block in (orders[:6], orders[6:]):
+            self.assertEqual(sorted(block), sorted(itertools.permutations(servers)))
+        self.assertNotEqual(orders[:6], orders[6:], "each block's orders shuffled again")
+
     def test_an_unknown_cell_is_refused(self):
         with self.assertRaises(SystemExit):
             v.plan(["Q"], 1, ["lab"], "s")
@@ -81,6 +93,10 @@ class Url(unittest.TestCase):
         self.assertEqual(url, "https://h/?client=ws&run=n1")
         self.assertEqual(v.page_url("https://h", v.CELLS["D"][2], "s1", "n2"), "https://h/?series=s1&delivery=level&run=n2")
         self.assertEqual(v.page_url("https://h", v.CELLS["T"][0], None, "n3"), "https://h/?run=n3")
+
+    def test_the_controller_cell_reads_the_exact_series(self):
+        self.assertIn("delivery=exact", v.page_url("https://h", v.CELLS["C"][0], "dbts_a1", "n"))
+        self.assertEqual(v.CELLS["C"][0]["during"], "j40")
 
     def test_frame_memory_arms_differ_by_pixels_alone(self):
         """Both of M's arms pass the lab's opts, so both take the lab's path; only `pixels` differs."""
@@ -397,6 +413,15 @@ class Switch(unittest.TestCase):
             done()
             self.assertEqual(b.switched[-1], "enable")
 
+    def test_each_switch_keeps_when_its_command_was_issued_and_returned(self):
+        """The command's own time is bounded: issued before it ran, returned after."""
+        b = FakeBrowser()
+        b.switch_wifi = lambda what: (time.sleep(0.05), b.switched.append(what))
+        done = v.switching(b, ((0.0, "disable"),))
+        time.sleep(0.3)
+        first = done()[0]
+        self.assertGreaterEqual(first["s"] - first["issued"], 0.05)
+
     def test_on_demand_opens_without_a_fill_and_carries_its_preset(self):
         """S's on-demand arm waits for the first picture alone, names its preset in the URL, and keeps its switches."""
         b = FakeBrowser()
@@ -413,7 +438,7 @@ class Switch(unittest.TestCase):
         self.assertIn("preset=nearby", v.page_url("https://h", v.CELLS["S"][0], None, "n"))
 
     def test_across_the_switch_reads_the_steps_from_wifi_off_to_the_walks_end(self):
-        """Waits before Wi-Fi off are the baseline; the frames held are the steps after it until one waits over 100 ms or goes unpainted."""
+        """Waits before Wi-Fi off are the baseline; the steps painted are those after it until one waits over 100 ms or goes unpainted."""
         steps = [[1000 + 937 * k, k + 1, 20] for k in range(40)]
         steps[10][2], steps[12][2], steps[30][2], steps[38][2] = 60, 2400, None, 900
         row = {"phases": [{"step": "f937", "from": 0, "to": 40, "startMs": 1000, "presses": []}],
@@ -423,11 +448,11 @@ class Switch(unittest.TestCase):
         self.assertEqual(m["S: longest wait across it, ms"], 2400)
         self.assertEqual(m["S: steps across it over 100 ms"], 2)
         self.assertEqual(m["S: steps across it passed by unpainted"], 1)
-        self.assertEqual(m["S: frames held at Wi-Fi off"], 3)
+        self.assertEqual(m["S: steps painted after Wi-Fi off"], 3)
         self.assertEqual(m["S: errors"], 1)
         self.assertEqual(v.across_switch({**row, "switches": [{"what": "disable", "s": 8.0}]}), {"S: switches done": 1})
         steps[11][2] = None
-        self.assertEqual(v.across_switch(row)["S: frames held at Wi-Fi off"], 2, "an unpainted step ends the frames held")
+        self.assertEqual(v.across_switch(row)["S: steps painted after Wi-Fi off"], 2, "an unpainted step ends the steps painted")
 
 
 class Drive(unittest.TestCase):
@@ -501,6 +526,12 @@ class Drive(unittest.TestCase):
         self.assertEqual(sorted(self.drive(ok, phone_wifi=True, cells="S", wifi=True)[-2:]), ["nearby", "on-demand"])
         with open(self.out) as f:
             self.assertIn('"mobileDataAlwaysOn": "0"', f.readline())
+
+    def test_controller_cell_runs_alone(self):
+        """Cell C's origins are servers, not hosts: refused beside another cell."""
+        with self.assertRaises(SystemExit):
+            self.drive(lambda k: {"ok": True, "failure": None}, cells="C,J")
+        self.assertEqual(self.drive(lambda k: {"ok": True, "failure": None}, cells="C"), ["jump", "jump"])
 
     def test_wifi_on_refuses_the_run(self):
         """The cells are cellular: a phone with Wi-Fi on is refused unless --wifi says so."""
