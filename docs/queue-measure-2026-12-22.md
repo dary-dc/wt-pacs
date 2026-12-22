@@ -101,6 +101,8 @@ Closes 2026-12-29 23:59 UTC.
 | INGEST-DEFECTS-FIX-REVIEW | 12-22 03:00 | INGEST-DEFECTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | CLIENT-DEFECTS-FIX | 12-22 03:00 | DEFECT-HUNT-REVIEW done | `claude/client-defects-fix` from `claude/release-v0`; draft PR into it | 12-27 12:00 |
 | CLIENT-DEFECTS-FIX-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| CLIENT-DEFECTS-FIX-2 | 12-22 03:00 | — | `claude/client-defects-fix`; PR 621 updated | 12-27 12:00 |
+| CLIENT-DEFECTS-FIX-2-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -554,6 +556,20 @@ a line it states moves; nothing else changed.
 
 Blind, §Reviews: C2 and C3 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
 branch, commit" or fix rows.
+
+### CLIENT-DEFECTS-FIX-2
+
+*Plan.* Decides nothing new: closes B1 and m1 of `docs/queue/CLIENT-DEFECTS-FIX-REVIEW/findings.md`, on `claude/client-defects-fix` (PR 621):
+* **B1**: a level picture of a slice whose whole checked false is not put: in `take`, `if (this.#failedChecks.has(k)) return void
+  (this.#count(f.info), f.ack?.());` (tried in the review), with a test "a late level picture of a whole checked false is not painted"
+  that takes the whole first, then the level picture.
+* **m1**: C3's test also holds the controller's own repaint (the `i === current` mutant fails it).
+Checked by: the new test fails on `29f66f1fc` and on its reverted fix; the client suites green; nothing else changed.
+
+### CLIENT-DEFECTS-FIX-2-REVIEW
+
+Blind, §Reviews: B1 and m1 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
+branch, commit" or, a second round past, `blocked` for the owner.
 
 ### Reviews
 
