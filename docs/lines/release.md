@@ -107,6 +107,7 @@ load. *Never run*: Firefox, WebKit.
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #592 | the network-change studies (`claude/migration-docs`), all eight | reviewed with its fixes; gathered with #604 into #623 (2026-12-22) |
 | #623 | the 12-22 product changes gathered (`claude/release-gather-product`): #609 with #589, #604 with #592, #620, #621, #619, each at its reviewed commit | draft into this branch 2026-12-22, its blind review next, then the owner's word |
+| #624 | the 12-22 lab tools and studies gathered (`claude/release-gather-studies`) over #623; #603 left out | draft, its blind review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |

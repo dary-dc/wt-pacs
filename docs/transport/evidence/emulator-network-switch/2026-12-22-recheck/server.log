@@ -1,0 +1,71 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=4affe5522dc449f97f1b4a7177008fe6dde5865cfc3cf102dbab3bb0158d8c64
+series=/tmp/tmp.LE2xzJbmmA/series.sbnd
+frames=60
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=compile-time
+2026-12-22T02:47:32.650315Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=/tmp/tmp.LE2xzJbmmA/series.sbnd
+2026-12-22T02:48:31.488432Z  INFO series_server::transport::pipeline: session reads hits=8 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=8 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:48:31.488453Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3204 cwnd=65855 sent=592 lost=0 congestion_events=0 datagrams_tx=591 sendmsg=63
+2026-12-22T02:48:31.488478Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:48:53.505827Z  INFO series_server::transport::pipeline: session reads hits=52 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=52 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:48:53.505853Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1262 cwnd=5665113 sent=3800 lost=0 congestion_events=0 datagrams_tx=3800 sendmsg=212
+2026-12-22T02:48:53.505860Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:49:51.417289Z  INFO series_server::transport::pipeline: session reads hits=8 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=8 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:49:51.417316Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=4393 cwnd=976087 sent=597 lost=0 congestion_events=0 datagrams_tx=596 sendmsg=48
+2026-12-22T02:49:51.417351Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:50:13.430097Z  INFO series_server::transport::pipeline: session reads hits=52 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=52 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:50:13.430117Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1402 cwnd=5665111 sent=3801 lost=0 congestion_events=0 datagrams_tx=3801 sendmsg=213
+2026-12-22T02:50:13.430122Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:51:11.519688Z  INFO series_server::transport::pipeline: session reads hits=8 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=8 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:51:11.519710Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=4715 cwnd=1080189 sent=597 lost=0 congestion_events=0 datagrams_tx=596 sendmsg=48
+2026-12-22T02:51:11.519735Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:51:33.528866Z  INFO series_server::transport::pipeline: session reads hits=52 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=52 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:51:33.528896Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1085 cwnd=5664979 sent=3796 lost=0 congestion_events=0 datagrams_tx=3796 sendmsg=208
+2026-12-22T02:51:33.528902Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:52:31.112839Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=7 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:52:31.112859Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3480 cwnd=871871 sent=520 lost=0 congestion_events=0 datagrams_tx=519 sendmsg=38
+2026-12-22T02:52:31.112880Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:52:54.126225Z  INFO series_server::transport::pipeline: session reads hits=53 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=53 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:52:54.126249Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1211 cwnd=5769515 sent=3880 lost=0 congestion_events=0 datagrams_tx=3880 sendmsg=223
+2026-12-22T02:52:54.126254Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:53:51.834399Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=7 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:53:51.834425Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2276 cwnd=80097 sent=520 lost=0 congestion_events=0 datagrams_tx=519 sendmsg=57
+2026-12-22T02:53:51.834449Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:54:14.848507Z  INFO series_server::transport::pipeline: session reads hits=53 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=53 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:54:14.848532Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1137 cwnd=5769508 sent=3913 lost=33 congestion_events=1 datagrams_tx=3913 sendmsg=225
+2026-12-22T02:54:14.848538Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:55:13.069580Z  INFO series_server::transport::pipeline: session reads hits=8 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=8 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:55:13.069605Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3514 cwnd=111911 sent=594 lost=0 congestion_events=0 datagrams_tx=593 sendmsg=53
+2026-12-22T02:55:13.069634Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:55:35.087232Z  INFO series_server::transport::pipeline: session reads hits=52 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=52 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:55:35.087266Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1216 cwnd=5561014 sent=3802 lost=0 congestion_events=0 datagrams_tx=3802 sendmsg=215
+2026-12-22T02:55:35.087272Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:56:32.965088Z  INFO series_server::transport::pipeline: session reads hits=8 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=8 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:56:32.965108Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3967 cwnd=975982 sent=591 lost=0 congestion_events=0 datagrams_tx=590 sendmsg=45
+2026-12-22T02:56:32.965134Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:56:54.981297Z  INFO series_server::transport::pipeline: session reads hits=52 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=52 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:56:54.981316Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=999 cwnd=5665246 sent=3805 lost=0 congestion_events=0 datagrams_tx=3805 sendmsg=217
+2026-12-22T02:56:54.981320Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:57:52.859021Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=7 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:57:52.859041Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2576 cwnd=100398 sent=520 lost=0 congestion_events=0 datagrams_tx=519 sendmsg=68
+2026-12-22T02:57:52.859065Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:58:15.875623Z  INFO series_server::transport::pipeline: session reads hits=53 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=53 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:58:15.875646Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=908 cwnd=5769478 sent=3880 lost=0 congestion_events=0 datagrams_tx=3880 sendmsg=222
+2026-12-22T02:58:15.875651Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T02:59:13.449417Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=7 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T02:59:13.449442Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3418 cwnd=104390 sent=517 lost=0 congestion_events=0 datagrams_tx=516 sendmsg=54
+2026-12-22T02:59:13.449470Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T02:59:36.467367Z  INFO series_server::transport::pipeline: session reads hits=53 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=53 tile_misses=0 named=2 in_flight=0 ring=false fills=0
+2026-12-22T02:59:36.467404Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1113 cwnd=5769333 sent=3907 lost=33 congestion_events=4 datagrams_tx=3907 sendmsg=221
+2026-12-22T02:59:36.467410Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T03:00:34.293492Z  INFO series_server::transport::pipeline: session reads hits=8 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=8 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T03:00:34.293515Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3622 cwnd=1080217 sent=596 lost=0 congestion_events=0 datagrams_tx=595 sendmsg=43
+2026-12-22T03:00:34.293544Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-22T03:00:56.311863Z  INFO series_server::transport::pipeline: session reads hits=52 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=52 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-22T03:00:56.311886Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1054 cwnd=5665263 sent=3806 lost=0 congestion_events=0 datagrams_tx=3806 sendmsg=218
+2026-12-22T03:00:56.311891Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-22T03:01:21.482064Z  INFO series_server: shutdown signal received

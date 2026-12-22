@@ -163,8 +163,8 @@ before break); "port-only keeps" means a change of the peer's port alone keeps t
 
 | stack (tag) | fresh connection ID on a new path | probe first, then move | move without a probe | as server: accepts a move, validates, 3× limit | port-only keeps the window | preferred address | multipath (RFC 10069) | learns of a network change from the OS | WebTransport over the same connection |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **quinn** as this server uses it (quinn 0.11.11, quinn-proto 0.11.18, quinn-udp 0.5.15) | on: `update_rem_cid`, "Switch to a previously unused remote connection ID, if possible", after a peer's move ("// Break linkability, if possible") | **no** client probe API: `local_address_changed()` is `update_rem_cid(); ping()` (*derived*: nothing validates before the switch) | on: `Endpoint::rebind` (`quinn/src/endpoint.rs:243`), "Allows the endpoint's address to be updated live, affecting all active connections": the whole endpoint, not one connection | **on**: `migration: true`, "Enabled by default." (`config/mod.rs`); a new path gets a challenge and `validated: false`; 3×: `paths.rs` `self.total_recvd * 3 < self.total_sent + bytes_to_send`; this server sets `quic.migration(true)` | **IPv4 only, by IP, not port**: `migrate()`, "// Reset rtt/congestion state for new path unless it looks like a NAT rebinding." `if remote.is_ipv4() && remote.ip() == self.path.remote.ip()` → `PathData::from_previous`; an IPv6 change, port-only included, resets. **On this server's dual-stack socket every IPv4 peer is an IPv6 address** (quinn-udp `unix.rs`, `AF_INET6` → `SocketAddr::V6`, no unmapping; ipv6(7): "When you get an IPv4 connection or packet to an IPv6 socket, its source address will be mapped to v6."), so **every change resets** (*derived*) unless the server is bound to an IPv4 address (`--bind`, or the IPv4 fallback) | server advertises (`preferred_address_v4`/`_v6`); client **not found** using it (only the ID is stored) | not found (grep `multipath`, `initial_max_path_id`) | not found (grep netlink, `NotifyIpInterfaceChange`, `nw_path_monitor`): the app calls `rebind` | wtransport 0.7.2 (this server) and web-transport-quinn 0.14.0: `remote_address()` reads the live connection; nothing pins the address (*derived*: the session rides the `Connection`) |
-| **quinn** newest (quinn-proto 0.11.19, quinn 0.11.12) | as above | as above | as above | as above | as above (the 0.11.18 → 0.11.19 diff of `connection/mod.rs` leaves `migrate()` unchanged) | as above | not found; the fork noq is not read here | not found | as above |
+| **quinn** as this server uses it (read at quinn 0.11.11, quinn-proto 0.11.18, quinn-udp 0.5.15; *corrected 2026-12-22*: the release pins quinn-proto 0.11.19 and quinn-udp 0.5.16, quinn and quinn-proto patched, and neither diff touches the code read, §3) | on: `update_rem_cid`, "Switch to a previously unused remote connection ID, if possible", after a peer's move ("// Break linkability, if possible") | **no** client probe API: `local_address_changed()` is `update_rem_cid(); ping()` (*derived*: nothing validates before the switch) | on: `Endpoint::rebind` (`quinn/src/endpoint.rs:243`), "Allows the endpoint's address to be updated live, affecting all active connections": the whole endpoint, not one connection | **on**: `migration: true`, "Enabled by default." (`config/mod.rs`); a new path gets a challenge and `validated: false`; 3×: `paths.rs` `self.total_recvd * 3 < self.total_sent + bytes_to_send`; this server sets `quic.migration(true)` | **IPv4 only, by IP, not port**: `migrate()`, "// Reset rtt/congestion state for new path unless it looks like a NAT rebinding." `if remote.is_ipv4() && remote.ip() == self.path.remote.ip()` → `PathData::from_previous`; an IPv6 change, port-only included, resets. **On this server's dual-stack socket every IPv4 peer is an IPv6 address** (quinn-udp `unix.rs`, `AF_INET6` → `SocketAddr::V6`, no unmapping; ipv6(7): "When you get an IPv4 connection or packet to an IPv6 socket, its source address will be mapped to v6."), so **every change resets** (*derived*) unless the server is bound to an IPv4 address (`--bind`, or the IPv4 fallback) | server advertises (`preferred_address_v4`/`_v6`); client **not found** using it (only the ID is stored) | not found (grep `multipath`, `initial_max_path_id`) | not found (grep netlink, `NotifyIpInterfaceChange`, `nw_path_monitor`): the app calls `rebind` | wtransport 0.7.2 (this server) and web-transport-quinn 0.14.0: `remote_address()` reads the live connection; nothing pins the address (*derived*: the session rides the `Connection`) |
+| **quinn** newest (quinn 0.11.12; quinn-proto 0.11.19, which the release already pins) | as above | as above | as above | as above | as above (the 0.11.18 → 0.11.19 diff of `connection/mod.rs` leaves `migrate()` unchanged) | as above | not found; the fork noq is not read here | not found | as above |
 | **Google QUICHE as Chromium ships it** (Chromium `160.0.8195.60`, QUICHE `848d07c2`) | on, server-issued only: the client sets no client ID (`quic_connection.cc:6754`); `UpdateConnectionIdsOnMigration` takes an unused one (`:7372`) | **on in Chromium on Android** (the feature's default, `features.cc:492–497`): "// Probe the alternative network, session will migrate to the probed" (`quic_chromium_client_session.cc:3602`), switching on success; also back to the default network: "// Stay on the current network. Try to migrate back to default network" (`:3155`) | on, Android: "// Current network is being disconnected, migrate immediately to the" → `MaybeMigrateWithoutProbing` (`:3106`, `:3236`) | QUICHE's server (not shipped in Chromium): reverse path validation (`quic_connection.cc:5908`), the anti-amplification factor `3` (`quiche_protocol_flags_list.h:175`) | **on, port-only exactly**: client `if (version().IsIetfQuic() && !is_port_change) { … OnConnectionMigration(/*reset_send_algorithm=*/true);` (`quic_connection.cc:1219–1220`); server "// Update congestion controller if the address change type is not PORT_CHANGE." (`:5777`) | **on**: `bool allow_server_migration = true;` (`quic_context.h:213`); the client probes the address after the handshake | **no** (*derived*: no multipath frame type or parameter in five core files; only the old tag `MPTH`) | **Android only**: `network_change_notifier.h:328`, "// Only implemented for Android (Lollipop and newer), no callbacks issued when"; the pool's `OnNetworkDisconnected`, `OnNetworkSoonToDisconnect` (notifies only), `OnNetworkMadeDefault` | **no**: Chromium's WebTransport client opens its socket once in `DoConnect` (`dedicated_web_transport_http3_client.cc:815`), no `migrat` symbol |
 | **Cronet** (same tag) | as Chromium | **off**: "// Explicitly disable network-change migration on Cronet." (`url_request_context_config.cc:963–965`); on with `setEnableDefaultNetworkMigration` | off, as the previous | client only | as Chromium | on (inherits `allow_server_migration`) | no (as Chromium) | Android hooks, migration off by default | **not found**: no WebTransport class in the Java API, none in `components/cronet/android/BUILD.gn` |
 | **HttpEngine** (`android.net.http`, reference "Last updated 2026-12-17 UTC", *document*) | not documented | an option, `setDefaultNetworkMigration`: "If enabled, active QUIC connections will be migrated onto the new network when the platform indicates that the default network is changing."; default "platform default value", not stated (*theory*: off, as Cronet) | as the previous | client only | not documented | not documented | not documented | the platform's signal, by the quoted option | **not found** in the package |
@@ -179,7 +179,7 @@ before break); "port-only keeps" means a change of the peer's port alone keeps t
 
 **The quinn row's port-only cell, measured** 2026-12-21 (loopback, dual-stack emulated, `port-only-change.md`): as built, every
 port-only change of an IPv4 client on the dual-stack socket reset the window to 12 000 B (5 of 5), the IPv4 socket kept it
-(5 of 5); PR 589's quinn-proto patch keeps it on both.
+(5 of 5); PR 589's quinn-proto patch (not in `claude/release-v0`) keeps it on both.
 
 **nginx across workers** (nginx.org, `ngx_http_v3_module`, Last-Modified 15 Dec 2026, *document*): "Default: quic_bpf off;
 Context: main … Enables routing of QUIC packets using eBPF. When enabled, this allows supporting QUIC connection
@@ -195,7 +195,10 @@ one by one (sha256 prefixes: `quic_connection.cc` `968dde89e1d4`, `quic_chromium
 `quic_session_pool.cc` `759e96f51033`, `quic_context.h` `a6efb8f6292c`, `features.cc` `a5f37c0cc8ca`,
 `network_change_notifier.h` `7fd6f43561aa`, `dedicated_web_transport_http3_client.cc` `a78377e91093`,
 `url_request_context_config.cc` `1417eaabc543`, `quic_sent_packet_manager.cc` `eacd2175c5bb`); quinn-proto 0.11.18's
-`connection/mod.rs` `8b5665fa7dc8`, quinn-udp 0.5.15's `unix.rs` `3fecd984d264`.
+`connection/mod.rs` `8b5665fa7dc8`, quinn-udp 0.5.15's `unix.rs` `3fecd984d264`. *Re-read 2026-12-22 against the release's pins,
+quinn-proto 0.11.19 and quinn-udp 0.5.16 (crate sha256 `0e750cca55fe`, `af66907df186`):* `diff -r` of each pair of crates.io
+tarballs leaves `migrate()`, `update_rem_cid`, the path checks and `unix.rs`'s `AF_INET6` conversion unchanged; past the padding
+hunks `connection/mod.rs`'s lines sit 3 lower in 0.11.19 (`migrate` :3063), and `unix.rs`'s past :540 14 higher (:781).
 
 **Streams across a move** (the first benefit's premise, at the same tags). No stack resets a stream when it migrates:
 quinn's `migrate()` changes only the path and its timers; neqo's `path_migrated` and quiche's `complete_peer_migration`
@@ -210,8 +213,8 @@ reset at a move (`stream->Reset(quic::QUIC_STREAM_CANCELLED)`, `quic_chromium_cl
 
 *Derived* from §3 and PR 577's table (connection-migration.md §6.3), each row at the versions named there. "Yes" needs
 the connection to migrate at all; the third column holds the session's server state and its admission place together,
-as both ride the connection (§2). **The server's column**: against this server as it ships (quinn 0.11.18 on a
-dual-stack socket) no client gets the port-only benefit, since quinn resets on every change it sees as IPv6 (§3); a
+as both ride the connection (§2). **The server's column**: against this server as it ships (quinn-proto 0.11.19, patched, on a
+dual-stack socket; *corrected 2026-12-22*, it said 0.11.18) no client gets the port-only benefit, since quinn resets on every change it sees as IPv6 (§3); a
 server bound to an IPv4 address keeps it for IPv4 clients whose IP is unchanged; QUICHE, msquic, ngtcp2 and nginx as
 servers keep it by port; quiche, s2n-quic, neqo and quic-go never.
 
@@ -235,14 +238,21 @@ give it as it binds today.
 
 ## 5. The data in flight when the connection moves, and the order frames complete
 
-*Added 2026-12-21 at the owner's question. **Theory from the standards and the code; nothing was run.** Sources: RFC 9000
-and RFC 9002 as fetched above (same sha256 prefixes, re-fetched 2026-12-21); quinn-proto **0.11.18**, the version this
-branch's `Cargo.lock` pins (crate sha256 `a9746dbde176`), lines below at that version; `claude/release-v0` pins 0.11.19
-(crate `0e750cca55fe`), whose diff from 0.11.18 touches padding to the MTU, the room kept for CONNECTION_CLOSE and two
-stream-limit checks, none of the functions read here (*source code*, `diff -r` of the two crates). The client and server
-are read at `claude/release-v0`'s `f76188be3` (2026-12-21), the product a migrating client starts from; this branch's
-`ea5173268` runs a server shape the release removed, said apart in (c) only. The brief's "RFC 9002 §9.4" is RFC 9000
-§9.4: RFC 9002's §9 is its references.*
+*Added 2026-12-21 at the owner's question; **redone 2026-12-22 against `claude/release-v0` at `aa8e4958e`** (the note
+below says what moved). **Theory from the standards and the code; nothing was run.** Sources: RFC 9000 and RFC 9002 as
+fetched above (same sha256 prefixes, re-fetched 2026-12-21); quinn-proto **0.11.19**, the version the release's
+`Cargo.lock` pins (crate sha256 `0e750cca55fe`, fetched again 2026-12-22), lines below at that version; the client and
+server at `aa8e4958e`, whose `client/transport/` and `server/src/transport/` are unchanged since `f76188be3` (`git diff
+--stat`, empty). The brief's "RFC 9002 §9.4" is RFC 9000 §9.4: RFC 9002's §9 is its references.*
+
+*Corrected 2026-12-22.* The first text of this section (2026-12-21, on `claude/migration-mechanics` at `ea5173268`, from
+`claude/migration-official`) read a server whose default was "`shared`: one stream" for every frame, and concluded that
+nothing overtakes; the release has no such shape ("`--stream-mode` is removed", `docs/adr/stream-shape.md:7` at
+`aa8e4958e`), and that conclusion does not hold for it. Its fix of 2026-12-21 read the release at `f76188be3` and quinn
+at 0.11.18 (the version `claude/migration-official`'s `Cargo.lock` pins, crate sha256 `a9746dbde176`) and cited 0.11.18's lines; those lines are moved here to 0.11.19 (`connection/mod.rs` three lines earlier past
+its line 817, `streams/state.rs:728` now `:732`, `config/transport.rs` one later; the functions read are otherwise the
+same, `diff -r` of the two crates), the reset of `pto_count` now says the condition it sits under, and (c) is rewritten
+for ranked per-frame streams with every line named.
 
 **(a) How the old path's unacknowledged packets are found lost and their data sent again, and after how long.**
 
@@ -263,40 +273,44 @@ copies of the packets: RFC 9000 §13.3, "QUIC packets that are determined to be 
 for that stream." The reset (RFC 9000 §9.4, quoted in §1) puts the new path's RTT estimator at its initial value;
 RFC 9002 §6.2.2: "When no previous RTT is available, the initial RTT SHOULD be set to 333 milliseconds."
 
-quinn 0.11.18 (*source code*):
+quinn-proto 0.11.19 (*source code*; `mod.rs` is `connection/mod.rs`):
 
-* The server moves on the client's packet: `connection/mod.rs:3046–3057` calls `migrate` for a non-probing packet from a
-  new address that is the highest numbered yet. `migrate` (`:3066`) keeps RTT and congestion only when `remote.is_ipv4()
-  && remote.ip() == self.path.remote.ip()` (`:3072`), else builds a fresh `PathData` (RTT at `initial_rtt`, 333 ms by
-  default, `config/transport.rs:383`; the release's server sets none by default, `server/src/transport/tuning.rs:96`,
-  `:118`) and a fresh congestion controller (`paths.rs:67`); either way the new
-  path's `in_flight` starts empty (`paths.rs:102`, `:131`) and the old path is kept as `prev_path` (`:3099`).
+* The server moves on the client's packet: a non-probing packet from a new address that is the highest numbered yet
+  (`mod.rs:3043–3045`) calls `migrate` (`:3054`). `migrate` (`:3063`) keeps RTT and congestion only when
+  `remote.is_ipv4() && remote.ip() == self.path.remote.ip()` (`:3069`), else builds a fresh `PathData` (RTT at
+  `initial_rtt`, 333 ms by default, `config/transport.rs:384`; the release's server sets none unless
+  `initial_rtt_ms` is given, `server/src/transport/tuning.rs:96`, `:118–119`) and a fresh congestion controller
+  (`paths.rs:67`); either way the new path's `in_flight` starts empty (`paths.rs:102`, `:131`) and the old path is kept as
+  `prev_path` (`mod.rs:3096`).
 * Sent packets live in the packet-number space, not the path, so the old path's packets are judged by the new path's
-  acknowledgments: `detect_lost_packets` (`:1695`) declares lost every packet below the largest acknowledged one with
-  `largest_acked_packet >= packet + packet_threshold` (3, `transport.rs:381`) or sent at least `loss_delay` ago,
-  `max(conservative_rtt * 9/8, 1 ms)` (`:1700`, `:1727`), the RTT being the new path's (`self.path.rtt`).
-* The client's first packet from the new address carries its ACK frames, and quinn handles them (`process_payload`,
-  `Frame::Ack`, `:2817`) before it migrates (`:3057`), on the old path's RTT: old-path packets lost **below** the
-  highest one the client received are declared lost on its arrival, at `t₀ + R/2`, and their data can go again on the
-  new path a round trip before the tail's, within the amplification limit below (*derived*). The times that follow are
-  the tail's, the usual case when Wi-Fi is lost.
-* Each lost packet's stream ranges go back on their streams (`self.streams.retransmit(frame)`, `:1791`;
-  `streams/state.rs:728`), and a stream sends its retransmissions before new data (`send_buffer.rs:97`, "Retransmit sent
-  data"); across streams the highest `priority` goes first (`streams/state.rs:613`).
-* The old path's losses cost the new path's window nothing: they leave the old path's `in_flight`
-  (`remove_in_flight`, `:3733`, matched by path generation, `paths.rs:181`), and a congestion event is raised only when
-  the current path's bytes in flight fell (`lost_ack_eliciting`, `:1806`) (*derived* from the three lines).
+  acknowledgments: `detect_lost_packets` (`mod.rs:1692`) declares lost every packet below the largest acknowledged one
+  with `largest_acked_packet >= packet + packet_threshold` (3, `config/transport.rs:382`) or sent at least `loss_delay`
+  ago, `max(rtt * 9/8, 1 ms)` (`mod.rs:1697`, the test at `:1723–1724`), the RTT being the current path's
+  (`self.path.rtt`).
+* The client's first packet from the new address carries its ACK frames, and quinn handles them (`Frame::Ack`,
+  `mod.rs:2814`) before it migrates (`:3054`), on the old path's RTT: old-path packets lost **below** the highest one the
+  client received are declared lost on its arrival, at `t₀ + R/2`, and their data can go again on the new path a round
+  trip before the tail's, within the amplification limit below (*derived*). The times that follow are the tail's, the
+  usual case when Wi-Fi is lost.
+* Each lost packet's stream ranges go back on their streams (`self.streams.retransmit(frame)`, `mod.rs:1788`;
+  `streams/state.rs:732`, which re-queues the stream at its own `priority`, `:742`), and a stream sends its
+  retransmissions before new data (`send_buffer.rs:97–98`, "Retransmit sent data"); across streams the highest
+  `priority` with data pending goes first (`streams/state.rs:613`).
+* The old path's losses cost the new path's window nothing: they leave the old path's `in_flight` (`remove_in_flight`,
+  `mod.rs:3730`, matched by path generation, `paths.rs:181–182`), and a congestion event is raised only when the current
+  path's bytes in flight fell (`lost_ack_eliciting`, `mod.rs:1803`) (*derived* from the three lines).
 * Until the client's new address is validated the server may send three times what it received there
-  (`anti_amplification_blocked`, `paths.rs:159`); the PTO uses the current path's estimator (`pto`, `:1923`), so before the
-  new path's first sample it is `333 + 4 × 166.5 + 25 = 1 024 ms` (`RttEstimator::new`, `paths.rs:303`: `var =
-  initial_rtt / 2`; 25 ms is RFC 9000 §18.2's default `max_ack_delay`) (*derived*).
+  (`anti_amplification_blocked`, `paths.rs:159`); the PTO uses the current path's estimator (`pto`, `mod.rs:1920`), so
+  before the new path's first sample it is `333 + 4 × 166.5 + 25 = 1 024 ms` (`RttEstimator::new`, `paths.rs:303`:
+  `var = initial_rtt / 2`; 25 ms is RFC 9000 §18.2's default `max_ack_delay`) (*derived*).
 
 The time (*derived* from the above; one-way delay taken as half the RTT, *theory*). Let `t₀` be when the client's first
 packet leaves from its new address, `R` the new path's RTT, `d` the client's ACK delay (at most `max_ack_delay`, 25 ms),
-`W₀` the new path's initial window, its fresh controller's, and `L` the bytes the old path lost. On the release the
-default controller is BBR (`server/src/transport/tuning.rs`, `#[default] Bbr`), whose quinn default is `200 × 1200 =
-240 000` B (`congestion/bbr/mod.rs:534`, `:648`); on this branch it is `CubicRestart`, cubic's `14720.clamp(2·1200,
-10·1200) = 12 000` B (`congestion/cubic.rs:266`); neither server sets one by default (`--initial-window-bytes`).
+`W₀` the new path's initial window, its fresh controller's, and `L` the bytes the old path lost. The release's default
+controller is BBR (`server/src/transport/tuning.rs:16–17`, `#[default] Bbr`), whose quinn default is `200 × 1200 =
+240 000` B (`congestion/bbr/mod.rs:534`, `:648`); `CubicRestart`, the earlier default and still a choice (`:19`), starts
+at cubic's `14720.clamp(2·1200, 10·1200) = 12 000` B (`congestion/cubic.rs:266`); the server sets neither unless
+`--initial-window-bytes` is given (`tuning.rs:28–33`, `:95`).
 The server migrates at `t₀ + R/2` and sends its PATH_CHALLENGE with what the amplification limit allows;
 the client's ACK of it reaches the server at `t₀ + 3R/2 + d`. That ACK makes every old-path packet three or
 more numbers below it lost at once; the last two old-path packets, sent just before the server moved, go lost by the time
@@ -306,24 +320,25 @@ rounds (*theory*: the window doubles each round, as both controllers grow it by 
 loss, cubic in slow start, `cubic.rs:113`, BBR in startup, `bbr/mod.rs:330`; pacing and ACK timing are ignored). If the
 new path's first flight is lost, nothing is declared lost until a later ACK; the PTO fires at `1 024 · 2^k` ms, then
 doubles, `k` being the connection's `pto_count` at the move. quinn keeps one per connection, not per path
-(`connection/mod.rs:224`), raises it at each PTO fired, the dead old path's included (`:1691`), multiplies the PTO by
-`2^k` (`pto_time_and_space`, `:1835`), and resets it only on an ACK that newly acknowledges a packet (the early return at
-`:1502–1503`, the reset at `:1561–1562`). So a client whose first packet from the new address acknowledges something new
-starts the new path at `k` = 0; one that acknowledges nothing new inherits the old path's backoff, and three PTOs fired
-on the dead old path make the new path's first one 8 192 ms (*derived*). Where quinn keeps the old path's state (an IPv4
-client, same IP; never on this server's dual-stack socket, §3) the window is the old one and `n` is 1 for any `L` within
-it.
+(`mod.rs:224`), raises it at each PTO fired, the dead old path's included (`:1688`), multiplies the PTO by `2^k`
+(`pto_time_and_space`, `:1831–1832`, `k` capped at 16, `:4053`), and sets it back to 0 only on an ACK that newly
+acknowledges a packet (the early return at `:1499–1500`) and, on a client, once the peer has validated its address
+(`:1558–1559`; `peer_completed_address_validation` is always true on a server, `:1869–1871`). So on this server a client
+whose first packet from the new address acknowledges something new starts the new path at `k` = 0; one that
+acknowledges nothing new inherits the old path's backoff, and three PTOs fired on the dead old path make the new path's
+first one 8 192 ms (*derived*). Where quinn keeps the old path's state (an IPv4 client, same IP; never on this server's
+dual-stack socket, §3) the window is the old one and `n` is 1 for any `L` within it.
 
-| | `R` (min – median – max) | first bytes again, `2R + d` | a whole 262 144 B frame lost, release (BBR, `W₀` 240 000 B, `n` = 2): `3R + d` | the same, this branch (`CubicRestart`, `W₀` 12 000 B, `n` = 5): `6R + d` |
+| | `R` (min – median – max) | first bytes again, `2R + d` | a whole 262 144 B frame lost, BBR (the default; `W₀` 240 000 B, `n` = 2): `3R + d` | the same, `CubicRestart` (`W₀` 12 000 B, `n` = 5): `6R + d` |
 | --- | --- | --- | --- | --- |
 | to mobile, Wi-Fi lost | 49 – 62 – 111 ms | 98 – 124 – 222 ms, +0–25 ms | 147 – 186 – 333 ms, +0–25 ms | 294 – 372 – 666 ms, +0–25 ms |
 | back to Wi-Fi | 33 – 37 – 48 ms | 66 – 74 – 96 ms, +0–25 ms | 99 – 111 – 144 ms, +0–25 ms | 198 – 222 – 288 ms, +0–25 ms |
 
 `R` is the server's first RTT sample on the new path in the phone's rows of 2026-12-10
-(`claude/network-change-theory:docs/transport/evidence/network-change.md` §5, *measured* there; those were re-dials, so
-the band borrows a new path's RTT from a reconnect's, *theory*); the rest is *derived*. Fixtures: one phone, one carrier
-at one place, one host, eight rounds (there). The band counts from `t₀`: the time before the client sends from the new
-network (it noticed, it bound a socket) is the client's, not QUIC's (§1, *The OS's signal*), and is not in it.
+([`network-change.md`](network-change.md) §5, *measured* there; those were re-dials, so the band borrows a new path's
+RTT from a reconnect's, *theory*); the rest is *derived*. Fixtures: one phone, one carrier at one place, one host, eight
+rounds (there). The band counts from `t₀`: the time before the client sends from the new network (it noticed, it bound a
+socket) is the client's, not QUIC's (§1, *The OS's signal*), and is not in it.
 
 **(b) Twice, or out of order?**
 
@@ -336,70 +351,110 @@ old-path packet that was only late, after its data was sent again) is the same b
 quinn's receiver does exactly this (*source code*, `connection/assembler.rs:60–73`): an ordered read returns nothing while
 the next chunk starts past the read position, and pops a chunk whose end is at or before it ("Next chunk is useless as the
 read index is beyond its end"). Chromium's receiver (QUICHE's stream sequencer) is not read here; RFC 9000 §2.2's MUST
-covers it (*theory* for that stack). A frame begun on the old path therefore completes, intact, after its lost bytes are
-sent again; nothing behind it on the same stream completes first.
+covers it (*theory* for that stack). On the release a stream carries one frame, so a frame begun on the old path
+completes, intact, after its lost bytes are sent again.
 
 *Across streams: yes, a later frame can complete first.* RFC 9000 §2 (*document*): "QUIC does not provide any means of
 ensuring ordering between bytes on different streams." and §13: "When a packet loss occurs, only streams with data in
 that packet are blocked waiting for a retransmission to be received, while other streams can continue making progress."
-With the old path's tail lost, a frame on another stream whose bytes all go out on the new path, between the move and the
-ACK that declares the old ones lost (about one `R`, within the amplification limit and `W₀`), can finish before the old
-frame's retransmission lands (*derived*). After that ACK the release's ranks decide (*source code*, `claude/release-v0`
-`f76188be3`, `server/src/transport/link.rs`): a retransmission keeps its stream's rank, since quinn schedules streams,
-not packets (`streams/state.rs:613`); a fill frame's stream ranks below every earlier fill's (`fill_priority`, :203,
-"Earlier fill frames outrank later ones, so quinn sends a lost frame's retransmit before newer frames' data instead of
-behind every stream already queued."); every ask's ranks above every fill's (`take_ask_priority`, :215, "Above every
-fill's rank (≤ 0), earlier asks above later ones."). So a later fill frame can overtake a lost earlier one only in that
-first round trip; a lost ask's retransmission goes before later asks; and an ask, written before or after the move,
-goes before a lost fill frame's retransmission at any time, as it goes before any fill: that is the asks-first design
-(`docs/adr/stream-shape.md` §Asks first), not the move's doing (*derived*).
+quinn ranks only the data it holds as pending (`streams/state.rs:613`), and an old-path packet's data is not pending
+again until that packet is declared lost (`mod.rs:1788`). So in the round trip between the move and the ACK that
+declares the old tail lost (about one `R`, within the amplification limit and `W₀`), any frame whose bytes all go out on
+the new path can finish before the old frame's retransmission lands, whatever the two frames' ranks (*derived*). After
+that ACK the ranks decide; (c) reads them.
 
 **(c) What the client and server assume about the order frames complete, and whether (b) breaks it.**
 
-The server's sending on the release (*source code*, `link.rs` at `f76188be3`: "A uni stream a frame, every ask's ranked
-above every fill's.", `struct Media`, :46; `Media::send` opens the stream and sets its rank, :131–134): every frame, ask
-or fill, is a uni stream of its own, ranked as in (b). `docs/adr/stream-shape.md` there (*document*): "**Superseded
-2026-12-02** by [§Asks first](../../adr/stream-shape.md#asks-first-2026-12-02): one stream a frame, every ask ranked above the fill, is the only
-shape; `--stream-mode` is removed" and "**Adopted 2026-12-11** with `bbr` as the default controller and the downloader's
-fix […]: the release ships ranked streams." So frames complete in rank order only while nothing is lost; after any loss,
-a move included, a later fill frame can complete before an earlier one, by (b). This branch's server at `ea5173268`
-(from `claude/migration-official`) still defaults to `--stream-mode shared`, one uni stream for every frame of the
-session, under which nothing overtakes; the release removed that shape, and the rest of (c) reads the release.
+*The server* (*source code*, `server/src/transport/link.rs` at `aa8e4958e`): "A uni stream a frame, every ask's ranked
+above every fill's." (`:46`). `Media::send` opens a uni stream for each frame, ask or fill (`:132`), sets its rank
+(`:133–134`) and writes the frame whole (`write_frame`, `:222–228`). Fill frames rank `-seq`, one below the last
+(`fill_priority`, `:203–205`, "Earlier fill frames outrank later ones, so quinn sends a lost frame's retransmit before
+newer frames' data instead of behind every stream already queued."; `take_priority`, `:208–212`); asks rank from
+`i32::MAX` down, one an ask (`take_ask_priority`, `:214–219`, "Above every fill's rank (≤ 0), earlier asks above later
+ones."). A written frame's stream is left to quinn to deliver: the server resets none, and drops a frame only when the
+peer stops its stream (`:135–139`). The planner holds the fill as a range: a new `stream_frames` replaces it with one
+that has served nothing (`server/src/transport/planner.rs:97–98`, `:104–105`), and frames of the old fill already
+written stay on their streams. `docs/adr/stream-shape.md` there (*document*), superseded 2026-12-02: "one stream a frame, every ask ranked above the
+fill, is the only shape; `--stream-mode` is removed" (`:6–7`); "**Adopted 2026-12-11** with `bbr` as the default
+controller and the downloader's fix […]: the release ships ranked streams." (`:8–10`).
 
-The client (*source code*): frames are keyed by the index in their envelope, never by arrival order.
-`client/transport/ts/frame-session.ts` `deliver` settles the waiter or the fill entry for that index; `downloader.js`
-`landed` drops a second copy ("so is a second copy of a frame in hand"; `rec?.state !== "wire"`); `arrived` joins a
-frame's prefix and rest in either order (`parked`); `decoderFor` gives a non-key frame only to the decoder whose `next`
-it is, so an inter frame that lands early waits in the queue; `consumer.js` holds one waiter per index and the worker's
-messages are ordered. One place assumes order: `fillHandlers` issues the next fill when the run's **last** index lands
-(`frame.frameIndex === to`, `downloader.js:569`). If the run's last frame overtakes an earlier one still wanted, the next
-fill is issued from the lowest frame still wanted (`nextRun`), which the code's own comment says "would end the first on
-the server and send its head again": the earlier frame's bytes go twice, once as its old stream's retransmission and
-once on the new fill's stream, and the second copy to land is dropped (*derived*; whether the client stops the old
-stream first is not read). So (b) **only delays a frame, or sends an overtaken frame again; it breaks nothing**. Under
-this branch's `shared` the last index lands last and the re-send cannot happen.
+*Which frames can complete out of order after a move* (*derived* from (a), (b) and the lines above). While nothing is
+lost, frames complete in rank order: the asks, earliest first, then the fill, in index order. A move breaks that in two
+windows and no third:
 
-One interaction is timing, not order (*derived* from `watch`, `downloader.js:595`): the downloader re-dials after
-`quietMs` with no byte while frames are owed, 3 s (`deadlines.stallMs`) until the first stall, doubled at each one
-(:601) and set back only at `start` (:786). A move whose first bytes come back later than that after the last old ones
+1. *The first round trip* after the server moves, before the declaring ACK: frames whose bytes all leave on the new path
+   complete ahead of frames whose tail was lost on the old path. These are an ask written after the move (it ranks above
+   every fill) and fill frames later in the run whose bytes were still queued at the move. An ask begun before the move
+   with its tail lost is overtaken here too: its lost bytes are not pending, so its rank does not yet count.
+2. *From the declaring ACK on*: the lost data rejoins its own stream at that stream's rank (`streams/state.rs:742`), and
+   quinn sends, in this order, the lost asks' retransmissions, earliest first; asks not yet sent; the lost fill frames'
+   retransmissions, earliest first; the later fill frames' unsent data. A lost ask now completes before every fill frame
+   still owed bytes, and a lost fill frame before every later fill frame not yet complete. What overtook in window 1
+   stays overtaken; nothing new overtakes.
+
+*How the client takes them* (*source code*, at `aa8e4958e`). Arrival order never names a frame:
+
+* Each incoming uni stream is read on its own (`client/transport/ts/session.ts:64–72`, `pumpFramedStream`,
+  `frame-session.ts:183–228`), and each envelope is delivered by the index it carries (`deliver`, `:147–155`): to the
+  ask's waiter for that index if one is armed, else to the current fill's callback if the index is still in the fill's
+  `pending`, and otherwise dropped there.
+* `arrived` (`downloader.js:254–270`) takes the index out of `wanted` (`:257`); `landed` (`:291–296`) keeps a frame only
+  while its record is on the wire (`rec?.state !== "wire"`): "so is a second copy of a frame in hand" (`:294`). A level
+  series' rest that lands before its prefix is held in `parked` (`:76`, `:267`) and joined when the prefix lands
+  (`prefixed`, `:274–279`).
+* `decoderFor` (`:146–147`) gives a non-key frame only to the decoder whose `next` it is, so an inter frame that overtook
+  waits in the queue for its predecessor; a keyframe that overtook goes to any free decoder. The page holds one waiter per
+  index (`consumer.js:44`, `:175–181`), settled by the index in the message (`:132`).
+
+*The one place that assumes an order*: the next fill is issued when the run's **last** index lands
+(`fillHandlers`, `downloader.js:569`). If, in window 1, the run's last frame `to` completes while an earlier frame `k` of
+the run still owes its lost tail: `nextRun` (`:542–546`) starts at the lowest index still wanted, `k`, and runs to the
+frame before the first one already landed; `fillFrames` replaces the session's fill with that range (`armFill`,
+`frame-session.ts:264–274`) and sends `stream_frames` (`:260`), stopping none of the old run's streams. The server's
+planner starts a new fill at `k` and writes `k` again on a new stream ranked below every earlier fill's, the old `k`'s
+stream included (`link.rs:203–212`). So the old stream's retransmission is sent first and lands first; its index is in
+the new fill's `pending`, so it is delivered and lands. The second copy then finds no waiter and no pending index and is
+dropped in `deliver` (`frame-session.ts:149–155`), its stream read to its end (`:211–227`). The cost (*derived*): frame
+`k`'s bytes cross the new path twice, and the copy ranks above the run issued after `k` lands, so that run's first frame
+waits behind it, by one frame's bytes at the path's rate. The comment at `downloader.js:568` names this case: "A second
+fill of the same run would end the first on the server and send its head again."
+
+*Whether the ranking changes what the reader sees first after a move* (*derived*). Yes, by one round trip at most. From
+the declaring ACK on, the asked frames come first, as on any path: that is the asks-first design
+(`docs/adr/stream-shape.md` §Asks first), not the move's doing. In window 1 an ask begun before the move whose tail was
+lost completes after fill frames that went out whole on the new path, about `t₀ + 2R + d` by (a); an ask written after
+the move still completes ahead of every fill. A fill frame that overtook is in hand but is not shown before the frames
+ahead of it in its group, by `decoderFor`.
+
+*So (b) only delays a frame, or sends one frame again; it breaks nothing.* The first text's "Default `shared`: one
+stream" at `ea5173268`, under which nothing overtook and the re-send could not happen, is not the release's shape (the
+note at the head of this section).
+
+One interaction is timing, not order (*derived* from `watch`, `downloader.js:595–602`): the downloader re-dials after
+`quietMs` with no byte while frames are owed, 3 s (`deadlines.stallMs`, `:29`) until the first stall, doubled at each one
+(`:601`) and set back only at `start` (`:786`). A move whose first bytes come back later than that after the last old ones
 (a slow client to notice; two lost probes on the new path, 1 024 + 2 048 ms at `k` = 0; one probe at an inherited `k` of
-2 or more, (a)) would be thrown away for a reconnect; within the band of (a) it is not.
+2 or more, (a)) would be thrown away for a reconnect; within the band of (a) it is not. An ask's own timeout is later,
+15 s without a byte on the session (`FRAME_TIMEOUT_MS`, `frame-session.ts:9`, `:134–140`).
 
 **(d) The same three for a reconnect.**
 
 (a) *Nothing is found lost or sent again by QUIC*: the old connection's unacknowledged data dies with it (on this server
 it lingers until its idle timeout; the old session's last server row came 28.7–29.0 s after the switch,
-network-change.md §5, *measured* there). The client asks again what it is owed: `resume` dials, and `connect` puts
-the fill from the lowest frame still wanted on the session URL, then `reaskOwed` asks each ask still on the wire whole
-(`downloader.js`). The time is network-change.md's: the dial (2.1–2.5 `R` for a browser); for the fill no more, since it
-"rides the session URL and is served behind the accept rather than a round trip later" (`connect`, :846–847); one `R`
-for each re-asked ask; and the frame's slow-start rounds from `W₀` on a fresh connection, with no `t₀ + R/2` move and no ACK wait first; the phone's
+[`network-change.md`](network-change.md) §5, *measured* there). The client asks again what it is owed: `resume`
+(`downloader.js:639–651`) retires the session and dials, `connect` (`:844–858`) puts the fill from the lowest frame still
+wanted on the session URL, then `reaskOwed` (`:617`) asks each ask still on the wire whole (`owedAsks`, `:614–615`). The
+time is network-change.md's: the dial (2.1–2.5 `R` for a browser); for the fill no more, since it "rides the session URL
+and is served behind the accept rather than a round trip later" (`:846–847`); one `R` for each re-asked ask; and the
+frame's slow-start rounds from `W₀` on a fresh connection, with no `t₀ + R/2` move and no ACK wait first; the phone's
 first frame landed 191–397 ms after the new session was ready (§5 there, *measured*, the same fixtures). A half-received
-frame is asked again from its first byte (`request_frame` names no offset).
-(b) *Twice*: a frame can be sent twice, once on each connection; it is never delivered twice: `retire` steps the `epoch`
-and every handler of the old session returns on `ep !== epoch`, and `landed` drops a second copy. *Out of order*: within
-the new session as in (b); the old session's late frames are not delivered at all.
-(c) Nothing new: the client's index keys and the epoch gate cover it; the new session's streams start empty.
+frame is asked again from its first byte (`request_frame` names no offset, `frame-session.ts:236`).
+(b) *Twice*: a frame can be sent twice, once on each connection; it is never delivered twice: `retire` (`:619–623`)
+steps the `epoch` (`:44`) and closes the old session, every handler of the old session returns on `ep !== epoch` (`:493`,
+`:504`, `:561`, `:573`), and `landed` drops a second copy. *Out of order*: within the new session as in (b) and (c), from
+an empty start; the old session's late frames are not delivered at all.
+(c) Nothing new: the client's index keys and the epoch gate cover it; the new session's streams start empty, and its
+first fill is a fresh range, so the re-send of (c) above cannot cross sessions.
 
 ## Fixtures and limits
 
@@ -414,14 +469,14 @@ the new session as in (b); the old session's late frames are not delivered at al
   address use), named in the cell; a feature under another name would be missed.
 * **The dual-stack finding** (quinn resets on a port-only change from an IPv4 client) is *derived* from quinn-proto's
   `migrate()`, quinn-udp's receive path and ipv6(7); no packet was captured to show it. Found by this row.
-* **§5 (data in flight)** reads quinn-proto 0.11.18's sender and receiver (the release pins 0.11.19, the functions read
-  unchanged) and the client and server of `claude/release-v0` at `f76188be3`; this branch's `shared` stream at
-  `ea5173268` is said apart in (c) only. Chromium's receiver is not read. Its times are *derived* from the standards'
-  formulas and the code, with one-way delay taken as half the RTT, the window's doubling per round *theory*, and the RTT
-  band borrowed from the phone's re-dials of 2026-12-10 (one phone, one carrier, one place, one host, eight rounds); the
-  client's time to notice the change is not in them, nor an inherited PTO backoff. Found here: on the release's ranked
-  streams the one order assumption, the fill's next run issued on its last index, can send an overtaken frame again;
-  nothing breaks.
+* **§5 (data in flight)** reads quinn-proto 0.11.19's sender and receiver, the release's pin, and the client and server
+  of `claude/release-v0` at `aa8e4958e` (redone 2026-12-22; the first text's `shared` stream at `ea5173268` is corrected
+  at the head of §5). Chromium's receiver is not read. Its times are *derived* from the standards' formulas and the code,
+  with one-way delay taken as half the RTT, the window's doubling per round *theory*, and the RTT band borrowed from the
+  phone's re-dials of 2026-12-10 (one phone, one carrier, one place, one host, eight rounds); the client's time to notice
+  the change is not in them, nor an inherited PTO backoff. Found here: on the release's ranked streams a frame can be
+  overtaken only in the round trip before the old tail is declared lost, and the one order assumption, the fill's next
+  run issued on its last index, then sends the overtaken frame twice; nothing breaks.
 * **The admission rows** read `claude/release-v0` at `0318beb2d`; `claude/migration-official`, this branch's base, has no
   admission bound.
 
@@ -443,7 +498,9 @@ missing as soon as the reader's first acknowledgment comes back over the new net
 phone's measured round trips that is roughly a tenth to a quarter of a second after the reader starts using the new
 network, longer for a whole large picture because the new network starts slowly. A picture is never delivered twice or
 scrambled. Our released server sends each picture on its own stream, the ones the reader asked for ahead of the
-ones fetched ahead, so a later picture can arrive before one that was caught mid-way by the move; our client files
-every picture by its number and throws away a second copy, so a move can only make a picture late, and at worst makes
-the server send that one picture again. A new connection instead
+ones fetched ahead. For about one round trip after the move, until the server learns what was lost, a later picture can
+arrive before one that was caught mid-way, even one the reader asked for; after that the asked pictures come first
+again. Our client files every picture by its number and throws away a second copy, so a move can only make a picture
+late, and at worst makes the server send that one picture twice, which costs one picture's worth of time on the new
+network. A new connection instead
 throws those bytes away and asks for the pictures again, which our client already does without getting any twice.

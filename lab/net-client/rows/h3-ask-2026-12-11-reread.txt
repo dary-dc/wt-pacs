@@ -1,0 +1,14 @@
+# lab/net-client/rows/h3-ask-2026-12-11-rerun1.txt
+C3 ask Sa÷W            n 16  X÷base−1 +16.8% [+5.5%, +30.6%]     m 11.9%  void S 0 W 0  not decided
+C3 fill Sa÷W           n 16  X÷base−1 +11.4% [+1.2%, +19.0%]     m 2.8%  void S 0 W 0  not decided
+C3 frame 0 Sa÷W        n 16  X÷base−1 -22.4% [-24.0%, -20.6%]    m 3.4%  void S 0 W 0  S better
+C3 ask Sb÷W            n 16  X÷base−1 +33.4% [+10.7%, +47.0%]    m 11.9%  void S 0 W 0  not decided
+C3 fill Sb÷W           n 16  X÷base−1 -4.1% [-6.4%, -1.6%]       m 2.8%  void S 0 W 0  not decided
+C3 frame 0 Sb÷W        n 16  X÷base−1 -21.1% [-23.2%, -19.5%]    m 3.4%  void S 0 W 0  S better
+# lab/net-client/rows/h3-ask-2026-12-11-rerun2.txt
+C3 ask Sa÷W            n 16  X÷base−1 -15.5% [-21.8%, +79.8%]    m 20.5%  void S 0 W 0  not decided
+C3 fill Sa÷W           n 16  X÷base−1 +14.8% [+8.2%, +21.0%]     m 6.4%  void S 0 W 0  S worse
+C3 frame 0 Sa÷W        n 16  X÷base−1 -21.0% [-23.8%, -18.8%]    m 6.5%  void S 0 W 0  S better
+C3 ask Sb÷W            n 16  X÷base−1 -22.3% [-44.5%, -1.8%]     m 20.5%  void S 0 W 0  not decided
+C3 fill Sb÷W           n 16  X÷base−1 -0.7% [-5.6%, +3.8%]       m 6.4%  void S 0 W 0  tie
+C3 frame 0 Sb÷W        n 16  X÷base−1 -21.2% [-24.3%, -18.5%]    m 6.5%  void S 0 W 0  S better

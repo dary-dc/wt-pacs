@@ -19,9 +19,8 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on phones and desktops (VIEW-DECISION; PR 466, 2026-12-02); `?view=page`, the page
-view's path, the ask-by-ask path, the four start settings and the page's cine timer are gone. The page view's last
-commit: `23367a270`, tag `view/page-last`; reviews: PR 466.
+The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
+its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
@@ -37,13 +36,11 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
   gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor;
-  TELEMETRY-V0-3's status file).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).
-* The documentation round's next fold (codecs, transport, server and disk, metadata, other client ADRs) and round 1's
-  leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
+* The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
 
 ## PRs
 
@@ -67,6 +64,9 @@ All drafts; merging or closing each is the owner's.
 
 ## Owed runs
 
+* **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
+  ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
+  #606, gathered into #624); the phone sitting runs it.
 * **The next phone round** (amendment by a session that will not run it, [`devices.md`](../devices.md) §7): records
   the decoder route and per-frame arrivals, varies the decoder count; decides the target view and what bounds a fill.
   Its cells: the device model's prediction ([`device-model.md`](../decode/mobile/device-model.md)), G-scroll

@@ -1,0 +1,167 @@
+//! The page's WebSocket on loopback, each one relayed onto its own raw QUIC session to the server.
+//! The WebSocket side is `docs/WIRE.md` §The WebSocket mapping; the QUIC side §The raw QUIC mapping.
+//! Why it exists: `docs/native/evidence/relayed-page-cost.md`.
+
+use anyhow::{Context, Result};
+use clap::Parser;
+use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
+use futures_util::{SinkExt, StreamExt};
+use native_client::transport::{cert_hash, ALPN};
+use std::sync::Arc;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::mpsc;
+use tokio_tungstenite::tungstenite::Message;
+use wtransport::quinn;
+use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
+use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
+
+/// The server's own split of a frame into WebSocket messages.
+const MESSAGE_BYTES: usize = 64 * 1024;
+
+#[derive(Parser)]
+struct Args {
+    /// `https://host:port/`, the server's QUIC endpoint (or a link in front of it).
+    #[arg(long)]
+    server: String,
+    #[arg(long)]
+    cert_sha256: String,
+    #[arg(long, default_value = "127.0.0.1:0")]
+    listen: String,
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
+    let args = Args::parse();
+    let pin = cert_hash(&args.cert_sha256)?;
+    let addr = tokio::net::lookup_host(
+        args.server
+            .trim_start_matches("https://")
+            .trim_end_matches('/'),
+    )
+    .await?
+    .next()
+    .context("no address for --server")?;
+    let endpoint = quinn::Endpoint::client("0.0.0.0:0".parse()?)?;
+    let listener = TcpListener::bind(&args.listen).await?;
+    println!("ws_url=ws://{}/", listener.local_addr()?);
+    loop {
+        let (tcp, _) = listener.accept().await?;
+        let (endpoint, config) = (endpoint.clone(), client_config(pin)?);
+        tokio::spawn(async move {
+            if let Err(err) = relay(tcp, endpoint, config, addr).await {
+                eprintln!("session ended: {err:#}");
+            }
+        });
+    }
+}
+
+/// The receive windows are native-client's, which are Chromium's: the same credit as the direct page.
+fn client_config(pin: [u8; 32]) -> Result<quinn::ClientConfig> {
+    let verifier = ServerHashVerification::new([Sha256Digest::new(pin)]);
+    let mut tls =
+        build_default_tls_config(Arc::new(RootCertStore::empty()), Some(Arc::new(verifier)));
+    tls.alpn_protocols = vec![ALPN.to_vec()];
+    let windows = native_client::transport::Windows::default();
+    let mut transport = quinn::TransportConfig::default();
+    transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
+    transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
+    let mut config = quinn::ClientConfig::new(Arc::new(
+        quinn::crypto::rustls::QuicClientConfig::try_from(tls)?,
+    ));
+    config.transport_config(Arc::new(transport));
+    Ok(config)
+}
+
+async fn relay(
+    tcp: TcpStream,
+    endpoint: quinn::Endpoint,
+    config: quinn::ClientConfig,
+    addr: std::net::SocketAddr,
+) -> Result<()> {
+    tcp.set_nodelay(true)?;
+    let ws = tokio_tungstenite::accept_async(tcp)
+        .await
+        .context("WebSocket upgrade")?;
+    let connection = endpoint
+        .connect_with(config, addr, "localhost")?
+        .await
+        .context("QUIC handshake")?;
+    let (mut control_tx, control_rx) = connection.open_bi().await?;
+    let (mut ws_tx, mut ws_rx) = ws.split();
+    let (to_page, mut outbox) = mpsc::channel::<Vec<Message>>(64);
+
+    tokio::spawn(server_fod(control_rx, to_page.clone()));
+    tokio::spawn(media(connection.clone(), to_page));
+    let writer = tokio::spawn(async move {
+        while let Some(messages) = outbox.recv().await {
+            for message in messages {
+                if ws_tx.feed(message).await.is_err() {
+                    return;
+                }
+            }
+            if ws_tx.flush().await.is_err() {
+                return;
+            }
+        }
+    });
+
+    while let Some(message) = ws_rx.next().await {
+        match message? {
+            Message::Text(json) => {
+                let mut framed = (json.len() as u32).to_le_bytes().to_vec();
+                framed.extend_from_slice(json.as_bytes());
+                control_tx.write_all(&framed).await?;
+            }
+            Message::Close(_) => break,
+            _ => {}
+        }
+    }
+    connection.close(0u32.into(), b"done");
+    writer.abort();
+    Ok(())
+}
+
+/// `[4B LE len][JSON]` on the control stream, one text message each.
+async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<Vec<Message>>) -> Result<()> {
+    loop {
+        let mut len = [0u8; 4];
+        rx.read_exact(&mut len).await?;
+        let len = u32::from_le_bytes(len) as usize;
+        fod::check_fod_len(len)?;
+        let mut body = vec![0u8; len];
+        rx.read_exact(&mut body).await?;
+        to_page
+            .send(vec![Message::text(String::from_utf8(body)?)])
+            .await?;
+    }
+}
+
+/// Each uni read on its own; an envelope goes to the writer as one item, so two never interleave on the one socket.
+async fn media(connection: quinn::Connection, to_page: mpsc::Sender<Vec<Message>>) {
+    while let Ok(mut uni) = connection.accept_uni().await {
+        let to_page = to_page.clone();
+        tokio::spawn(async move {
+            while let Ok(envelope) = read_envelope(&mut uni).await {
+                let messages = envelope
+                    .chunks(MESSAGE_BYTES)
+                    .map(|c| Message::binary(c.to_vec()))
+                    .collect();
+                if to_page.send(messages).await.is_err() {
+                    return;
+                }
+            }
+        });
+    }
+}
+
+/// Errs at a clean end too: the stream is done either way.
+async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
+    let mut head = [0u8; FRAME_HEAD_LEN];
+    uni.read_exact(&mut head).await?;
+    let len = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?;
+    let mut envelope = head.to_vec();
+    envelope.resize(FRAME_HEAD_LEN + len - INDEX_LEN, 0);
+    uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
+    Ok(envelope)
+}

@@ -1,0 +1,25 @@
+cell	ask	run	arm	settle_ms	end	conns	S_ms	change_ms	action_ms	send_error_ms	first_new_ms	bound_early	server_migrations	migrated_to	frame	a_ms	wait_ms	pred_lo_ms	pred_hi_ms	inside	cpu_max	resumed	note
+lost-0	pace	I1-at-once-1	C0	0	done	1	2	1			919	0	1	[::ffff:10.2.0.2]:49853	8	877	190	176	376	1	0.13	10.1.0.2:49853=0	
+lost-0	pace	I1-at-once-2	C0	0	done	1	2	1			917	0	1	[::ffff:10.2.0.2]:47123	8	875	190	176	376	1	0.12	10.1.0.2:47123=0	
+lost-0	pace	I1-at-once-3	C0	0	done	1	2	2			918	0	1	[::ffff:10.2.0.2]:32962	8	876	189	176	376	1	0.12	10.1.0.2:32962=0	
+lost-0	pace	I1-settled-1	C0	300	done	1	2	1			617	0	1	[::ffff:10.2.0.2]:36423	8	575	190	176	376	1	0.08	10.1.0.2:36423=0	
+lost-0	pace	I1-settled-2	C0	300	done	1	2	1			622	0	1	[::ffff:10.2.0.2]:43827	8	580	189	176	376	1	0.03	10.1.0.2:43827=0	
+lost-0	pace	I1-settled-3	C0	300	done	1	2	2			620	0	1	[::ffff:10.2.0.2]:47867	8	578	191	176	376	1	0.16	10.1.0.2:47867=0	
+lost-0	pace	I2-new-ip-dual-1	E-os	300	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:50686	8	576	108	94	214	1	0.11	10.1.0.2:53855=0	
+lost-0	pace	I2-new-ip-dual-2	E-os	300	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:35959	8	579	107	94	214	1	0.12	10.1.0.2:45224=0	
+lost-0	pace	I2-new-ip-dual-3	E-os	300	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:58927	8	576	107	94	214	1	0.03	10.1.0.2:42037=0	
+lost-0	pace	I2-new-ip-v4-1	E-os	300	done	1	2	1	1		43	0	1	10.2.0.2:48997	8	575	107	94	214	1	0.04	10.1.0.2:55512=0	
+lost-0	pace	I2-new-ip-v4-2	E-os	300	done	1	2	1	2		43	0	1	10.2.0.2:42407	8	576	108	94	214	1	0.16	10.1.0.2:50061=0	
+lost-0	pace	I2-new-ip-v4-3	E-os	300	done	1	2	1	2		43	0	1	10.2.0.2:48193	8	578	107	94	214	1	0.11	10.1.0.2:55662=0	
+port	pace	I2-port-dual-1	C0	300	done	1															0.10		
+port	pace	I2-port-dual-2	C0	300	done	1															0.13		
+port	pace	I2-port-dual-3	C0	300	done	1															0.11		
+port	pace	I2-port-v4-1	C0	300	done	1															0.04		
+port	pace	I2-port-v4-2	C0	300	done	1															0.03		
+port	pace	I2-port-v4-3	C0	300	done	1															0.18		
+lost-0	pace	I3-1	D1	300	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:49699	8	577	107	94	214	1	0.11	10.1.0.2:42803=0;10.2.0.2:49699=1	
+lost-0	pace	I3-2	D1	300	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:35989	8	577	106	94	214	1	0.12	10.1.0.2:46896=0;10.2.0.2:35989=1	
+lost-0	pace	I3-3	D1	300	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:32806	8	576	107	94	214	1	0.04	10.1.0.2:60111=0;10.2.0.2:32806=1	
+lost-0	pace	I4-1	E-err	300	done	1	2	579	579	579	621	0	1	[::ffff:10.2.0.2]:57777	8	579	200	174	375	1	0.13	10.1.0.2:57401=0	
+lost-0	pace	I4-2	E-err	300	done	1	2	576	576	576	617	0	1	[::ffff:10.2.0.2]:41203	8	575	198	174	375	1	0.13	10.1.0.2:48289=0	
+lost-0	pace	I4-3	E-err	300	done	1	2	578	578	578	620	0	1	[::ffff:10.2.0.2]:59888	8	578	198	174	375	1	0.12	10.1.0.2:53043=0	

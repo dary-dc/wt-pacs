@@ -43,7 +43,7 @@ let spawned = 0;
 /** The session's identity: `+1` when one is declared dead, so its callbacks become no-ops. */
 let epoch = 0;
 let resuming = null;
-/** Re-dials since a frame last arrived: a session that dies before delivering spends them too. */
+/** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
 let stall = null;
 /** When the owed work last went on the wire, and the silence after it that condemns the session. */
@@ -261,7 +261,7 @@ function arrived(index, frame) {
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) recycling ??= recycle().finally(() => { recycling = null; });
+  if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
   if (!cfg.levels) return landed(index, frame, since);
   const F = cfg.levels.frames;
   if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
@@ -604,10 +604,10 @@ function watch() {
 
 /** True once the session is being resumed. Silence — the stall's, or a transport's frame timeout — is the
  *  only proof a caller may bring of its own; every other one must see the session already closed. */
-function lost(proved) {
+function lost(proved, { idle = false } = {}) {
   if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
-  resuming ??= resume().finally(() => { resuming = null; });
+  resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
 }
 
@@ -635,17 +635,36 @@ async function recycle() {
   toConsumer({ kind: "recycled" });
 }
 
-/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. */
-async function resume() {
+function startRecycle() {
+  recycling ??= recycle().finally(() => { recycling = null; });
+}
+
+/** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
+let linkType = navigator.connection?.type;
+
+/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
+function networkChanged() {
+  const type = navigator.connection?.type;
+  // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
+  const moved = type === undefined || (type !== linkType && type !== "none");
+  linkType = type;
+  if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
+  if (moved && cfg.networkChange === "recycle" && session) startRecycle();
+  watch();
+}
+
+/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. `idle` dials even when nothing is owed. */
+async function resume(idle) {
   clearTimeout(stall);
   retire();
   session = null;
   dialling = null;
   while (redials < deadlines.tries) {
-    if (closed || (wanted.size === 0 && owedAsks().length === 0)) return;
+    if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
     redials += 1;
     try {
       await connect();
+      if (idle) redials = 0;
       reaskOwed();
       return void toConsumer({ kind: "resumed" });
     } catch {
@@ -810,7 +829,7 @@ async function followTransportFile() {
 }
 
 async function openSession(opening) {
-  if (dialled && cfg.transportFile) await followTransportFile();
+  if (dialled && cfg.transportFile && !cfg.transportFileOnFailure) await followTransportFile();
   dialled = true;
   TransportSession ??= (await import(cfg.transport ?? DEFAULT_TRANSPORT)).TransportSession;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
@@ -822,6 +841,8 @@ async function openSession(opening) {
   boot.dial ??= now();
   const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
+    // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
+    if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
     throw e;
   });
   boot.sessionOpen ??= now();
@@ -891,8 +912,9 @@ class DialError extends Error {
 }
 
 // The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
-for (const ev of ["online", "offline"]) addEventListener(ev, watch);
-navigator.connection?.addEventListener?.("change", watch);
+addEventListener("online", networkChanged);
+addEventListener("offline", watch);
+navigator.connection?.addEventListener?.("change", networkChanged);
 
 onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
 

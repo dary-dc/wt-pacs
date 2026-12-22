@@ -290,15 +290,23 @@ run 1 node lab/phone/beacon.test.mjs
 run 1 sh lab/phone/read-path_test.sh
 run 1 "$PYTHON" lab/phone/link_test.py
 run 1 "$PYTHON" lab/phone/fill_test.py
+run 1 "$PYTHON" lab/phone/viewer_cells_test.py
 run 1 node lab/viewer/trace.test.mjs
 
 step "lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check"
 run 1 python3 lab/net-client/scrub_test.py
 run 1 python3 lab/net-client/assign_test.py
+run 1 node lab/net-client/h3.test.mjs
+run 1 node lab/net-client/h3-ask.test.mjs
+run 1 python3 lab/net-client/h3_read_test.py
+step "lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry"
+run 1 python3 lab/session-survival/handover_test.py
+run 1 node lab/session-survival/fetch-range.test.mjs
 step "lab: the lab host's runner takes only an allowed script of a wt-pacs branch and pushes nothing that names the host"
 run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
 run 1 python3 lab/host/ceiling_test.py
+run 1 python3 lab/host/h3_test.py
 
 step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
 as=()
@@ -309,9 +317,10 @@ else
   skip "the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)"
 fi
 
-step "lab: the device kit's plan, bundle reader, collector and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's"
+step "lab: the device kit's plan, bundle reader, collector, the phone's network log and server start, the renewal hook, the deploy command, the host's setup and its agent; the prebuilt recipe's server stage is the Containerfile's"
 run 1 node lab/devices/plan.test.mjs
 run 1 python3 lab/devices/collector_test.py
+run 1 python3 lab/devices/phone_net_test.py
 run 1 sh deploy/server_start_test.sh
 run 1 sh deploy/renew_test.sh
 run 1 sh deploy/deploy_test.sh

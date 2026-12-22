@@ -1,0 +1,27 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=4e7b966595232f7238eaec4cb5fe2eb851ae780d5da073a47ca093fbcec47bb8
+series=lab/safari-session/run/series.sbnd
+frames=40
+2026-12-22T02:40:33.552440Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+2026-12-22T02:40:33.552548Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=lab/safari-session/run/series.sbnd
+2026-12-22T02:40:34.626218Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: WebSocket protocol error: No "Connection: upgrade" header: No "Connection: upgrade" header
+2026-12-22T02:40:47.665709Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T02:40:49.223878Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:40:49.224020Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1606 cwnd=491066 sent=3706 lost=0 congestion_events=0 datagrams_tx=3706 sendmsg=3706
+2026-12-22T02:40:49.224097Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-22T02:40:52.604431Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:40:55.985223Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:40:55.987554Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1424 cwnd=737906 sent=3694 lost=0 congestion_events=0 datagrams_tx=3696 sendmsg=3696
+2026-12-22T02:40:55.987580Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-22T02:40:58.731879Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:41:02.171757Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:41:02.171827Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1024 cwnd=218639 sent=3691 lost=0 congestion_events=0 datagrams_tx=3690 sendmsg=3690
+2026-12-22T02:41:02.171840Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-22T02:41:05.292419Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=40 named=1 in_flight=1 ring=false fills=0
+2026-12-22T02:41:06.188547Z  INFO series_server: shutdown signal received

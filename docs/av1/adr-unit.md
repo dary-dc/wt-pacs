@@ -182,7 +182,9 @@ round trip. The client already owns which frames it wants; the group is that dec
   it back before the next goes in ([`client/decode/wasm/dav1d`](../../client/decode/wasm/dav1d/README.md)). What
   it changes is size: a group's bytes are not even across its frames.
 * **The fill's order** is still ascending, one `stream_frames` run. Groups land one after another on
-  the shared stream, so the first G frames decode serially on one decoder: frame G−1 of a fill shows
+  the shared stream (*corrected 2026-12-22*: each frame on a stream of its own since 2026-12-11,
+  [`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted; a group's frames still decode in order on one decoder,
+  so what follows stands, theory), so the first G frames decode serially on one decoder: frame G−1 of a fill shows
   after about G decodes, not one. Decoders run in parallel across groups only, so parallelism is at
   most `min(decoders, groups in flight)`.
 * **The downloader's record** gains, per group, the decoder bound to it and the last index decoded
