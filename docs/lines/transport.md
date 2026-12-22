@@ -112,6 +112,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   blocker (the QUIC arms' overflow at the relay's queue unreported) and seven minor; §11, `../transport/design.md`
   (its line and the new *Open* item on quinn's `bbr` or the relay) and this line amended 2026-12-22, docs only, no
   rerun. Owed: the amendment's blind review.
+* A jump during a fill (2026-12-22, `claude/jump-wait`, draft PR 632 into `claude/htj2k-transports`): the client stops the
+  fill frames in flight a new want dropped; measured on runners, c40 and c150, J 0.70–0.92 s sooner, fill and scroll
+  a tie (the scroll decided by a rerun, 12-22, 20 rounds a run); outcome P, proposed: [`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md).
+  Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test). Owed: their blind
+  review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
+  stopped too); the WASM client's stop.
 
 ## Waits for the owner
 
