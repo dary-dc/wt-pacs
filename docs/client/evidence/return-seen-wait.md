@@ -173,7 +173,7 @@ between the modes):
 * **RETURN**: the return's wait over 600 ms (§4's slow mode; §6: N 2 of 8, N2 0 of 7, F 0 of 8).
 * **SIL30**: the longest step is step 15 (the silence's wait at about 1.4 s rather than step 17's 0.7 s; §6: N 2,
   N2 3, F 4 of 8). N2's round 1, its longest at step 16 (1 082 ms), is not counted slow, as §6 did not.
-* **SCROLL**: any step over 300 ms (§6: N 2, N2 2, F 3 of 8; fast visits' longest step is under 300 ms, slow ones' 469
+* **SCROLL**: any step over 300 ms (§6: N 2, N2 2, F 3 of 8; fast visits' longest step is under 300 ms, slow ones' 549
   to 1 027 ms). Not the brief's "over 3.3 s" in total: N's round 8 has two steps over 700 ms and a total of 3 217 ms,
   so that threshold would call a stalled visit fast; on §6's rows any total over 3.1 s gives the same split as this.
 
