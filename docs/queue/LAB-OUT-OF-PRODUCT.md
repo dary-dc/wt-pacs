@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:25 UTC
-heartbeat: 2026-12-22 16:25 UTC
+heartbeat: 2026-12-22 16:29 UTC
 by: gerqzdDw
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: lines removed per area, the tests that covered each and where they n
 
 ## Resume
 
+2026-12-22 16:29 UTC: 2026-12-22 17:00 UTC: plan pushed; server's lab arms gated under lab-levers in the work tree (planner, link, pipeline, read_path, server, lab_levers), building. Next: cargo test both builds, commit, push claude/lab-out-of-product; then the client's lab code (clock sources, settle, painter.js, range pass).
 2026-12-22 16:25 UTC: claimed. Next: the brief.
 
 ## Result
