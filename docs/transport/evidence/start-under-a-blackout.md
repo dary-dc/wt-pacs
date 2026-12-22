@@ -56,3 +56,42 @@ hang is real and is traced.
 `run.mjs` launches it, one 4-core cloud container, nothing else running; 87 frames of 428 KiB random bytes, 80
 filled. Behaviour and order only: no time here is a reader's wait. Chromium's 4 s handshake idle timeout is this
 build's; another browser's handshake on a dark path is not measured.
+
+## Results (2026-12-22, *measured*; protocol at `d37c621ef`; Chromium as `run.mjs` launches it, headless, the 4-core container, nothing else running)
+
+Rows in [`../../../lab/session-survival/rows/start-blackout-2026-12-22/`](../../../lab/session-survival/rows/start-blackout-2026-12-22/).
+
+| cell | `release` | `stall` | `built` | prediction |
+| --- | --- | --- | --- | --- |
+| dark-start, 7 rounds | failed to start **7 of 7**, "Opening handshake failed." | failed to start **7 of 7**, the same | started **7 of 7**, 2 dials each, 80/80, 19.8–20.0 s | held |
+| dark, 3 rounds | completed 3 of 3, 132.0–149.8 s, 8 re-dials each | completed 3 of 3, 65.5–71.8 s | — | not held: no page unfinished |
+| dark, 4 more rounds (*added after the protocol's three gave no unfinished page*) | completed 2 of 4 (161.7, 162.1 s); **2 unfinished at 300 s with 56 and 72 of 80 frames** | completed 4 of 4, 60.0–66.0 s | — | held: no unfinished page had 0 frames |
+
+*Misses.* None: every page ran to its end or its timeout. A page's time includes the 60 s or 300 s timeout when it did
+not finish, so `took` is not a fill time for those.
+
+## Verdict (scope: loopback, the userspace relay in drop mode, headless Chromium on one container)
+
+* **The failure to start is the product's, in both revisions**: a first dial that Chromium's 4 s handshake idle timeout
+  ends was never tried again, so a viewer opened while its path is dark for longer than that does not start. Fixed
+  (`client/transport/downloader.js` `firstDial`): a first dial is tried as a re-dial is, `tries` dials 1 s apart.
+  Clause `aFailedFirstDialIsTriedAsARedialIs` (`client/contract/dispatch-rig.ts`) failed on the unchanged code, and
+  catches a mutant that tries one dial too many. *Its cost (derived):* a dial the server or the certificate truly
+  refuses is reported after 5 dials and 4 s of waits rather than at once.
+* **The silent "hang" is the rig's**: `run.mjs` counted a page its timeout ended as "0/80 delivered"; the two such pages
+  here had 56 and 72 frames. `run.mjs` now prints the frames an unfinished page had and says it is unfinished. What is
+  the product's is the release's slow fill under repeated blackouts (its wait doubling without a reset), which the
+  change on `claude/stall-from-oldest-ask` already addresses; its page's "5 of 13 hung silently at the start" is to be
+  corrected there.
+* Rig fixes on the way: a cell's dev server now serves the cell's own transport file (a first run in a fresh
+  container had it rewritten to the dev certificate's port 4433 and every dial missed the relay); a past revision's
+  client is written by `past_client.sh`, never by hand.
+
+## For the owner, in plain words
+
+If the network is completely silent for a few seconds at the moment someone opens a viewer, the browser gives up on
+the first connection attempt after 4 seconds and reports it the same way it reports a server that refuses. The viewer
+used to treat that as final and never loaded. It now tries again, as it already did for later reconnections, and in
+every trial it loaded in about 20 seconds instead of not at all. The price is that a server that really refuses is
+reported about 4 seconds later than before. The other symptom, a viewer that "never loaded", was the test tool's
+mistake: those pages were loading slowly and had most of their frames when the tool stopped them.
