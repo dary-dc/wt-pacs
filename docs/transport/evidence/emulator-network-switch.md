@@ -179,3 +179,7 @@ Rows: `emulator-network-switch/2026-12-22-recheck/`.
 | --- | --- | --- |
 | 13 (`170800c4e`) | Chromium `162.0.8232.0` installed and started, but DevTools' `/json/new` answered 500 ("Could not create new page"); `mobile_data_always_on` read `1` | the cell stops with the screen, the activity and DevTools' answer |
 | 14 (`1f8a4951d`) | the screen: Chromium's notification-permission prompt over the tab | the permission granted before launch (`pm grant … POST_NOTIFICATIONS`), Back pressed once if a tab still cannot open |
+| 15 (`56a4ae65c`) | no prompt, Chromium's tab on screen, and DevTools' `/json/new` still 500; Back then closed the browser | a refused new tab opens by a VIEW intent to the package DevTools names (`devtools.py` `open_tab`, tested and mutated); no Back |
+
+*Pre-registered before run 16:* if it too fails before round 0, the next run keeps Chrome 133 (`android-36`'s own) at the
+phone's pace, said so here, and the browser difference stays unchecked.

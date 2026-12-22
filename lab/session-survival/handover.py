@@ -39,7 +39,7 @@ def ready(page):
 
 
 def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
-    tab = devtools.open_tab(port, url)
+    tab = devtools.open_tab(port, url, adb)
     page = devtools.Page(tab["webSocketDebuggerUrl"])
     try:
         start = time.monotonic()

@@ -18,6 +18,7 @@ import struct
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -146,11 +147,27 @@ def tabs(port: int) -> list:
         return [t for t in json.load(r) if t.get("type") == "page"]
 
 
-def open_tab(port: int, url: str) -> dict:
+def open_tab(port: int, url: str, adb: str | None = None) -> dict:
+    """With `adb`, a browser that refuses DevTools' new tab gets the URL by a VIEW intent instead."""
     req = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?{urllib.parse.quote(url, safe='')}",
                                  method="PUT")
-    with urllib.request.urlopen(req, timeout=10) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.load(r)
+    except urllib.error.HTTPError:
+        if adb is None:
+            raise
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=10) as r:
+        package = json.load(r)["Android-Package"]
+    subprocess.run([adb, "shell", f"am start -a android.intent.action.VIEW -d '{url}' "
+                    f"-n {package}/com.google.android.apps.chrome.Main"], check=True, stdout=subprocess.DEVNULL)
+    until = time.monotonic() + 15
+    while time.monotonic() < until:
+        tab = next((t for t in tabs(port) if t["url"] == url), None)
+        if tab:
+            return tab
+        time.sleep(0.5)
+    raise RuntimeError(f"no tab at {url} after its intent")
 
 
 def console(page: Page, seconds: float, out=sys.stdout) -> None:
