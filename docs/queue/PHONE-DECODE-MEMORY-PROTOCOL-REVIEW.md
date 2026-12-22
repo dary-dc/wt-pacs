@@ -4,6 +4,16 @@ heartbeat: 2026-12-22 02:39 UTC
 by: hUsGy6c6
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 606 (claude/phone-decode-memory f1177f383, the page and cells E, M) is ready to merge or needs fix rows.
+Read: the diff a684cfa5a..f1177f383 against its brief (queue-measure-2026-12-22 §PHONE-DECODE-MEMORY-PROTOCOL) and §Reviews.
+Checks, simplest first: (1) the page pushed before any counted run (008750ca1 precedes the code; no rows exist yet);
+(2) the page holds the decision, outcomes, predictions and refutations, C9's rule with frame sizes named, fixtures and limits;
+(3) the driver measures what the page says (cells E, M, the rule in --read computed as written); (4) the claims rerun: tests, mutants
+redone, the desktop dry run if this container can; (5) no arm below its best; nothing outside the brief changed; the simpler form.
+Ends "ready to merge: branch, commit" or fix rows (-FIX, -FIX-REVIEW) appended to the queue file. Not merged.
+
 ## Resume
 
 2026-12-22 02:39 UTC: claimed. Next: the brief.
