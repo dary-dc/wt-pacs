@@ -1,0 +1,961 @@
+cell	ask	run	arm	settle_ms	end	conns	S_ms	change_ms	action_ms	send_error_ms	first_new_ms	bound_early	server_migrations	migrated_to	frame	a_ms	wait_ms	pred_lo_ms	pred_hi_ms	inside	cpu_max	resumed	note
+appears-loss0-fill	fill	00-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:50385	8	0	24	84	258	0	0.03		
+appears-loss0-fill	fill	00-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:36105	8	0	100	80	215	1	0.04		
+appears-loss0-fill	fill	00-E-err	E-err	0	done	1	0					0	0		8	0	16	94	214	0	0.07		
+appears-loss0-fill	fill	00-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:35080	8	0	19	80	255	0	0.03		
+appears-loss0-fill	fill	01-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:40859	8	0	10	82	256	0	0.03		
+appears-loss0-fill	fill	01-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:53273	8	0	99	80	215	1	0.04		
+appears-loss0-fill	fill	01-E-err	E-err	0	done	1	0					0	0		8	0	27	94	214	0	0.05		
+appears-loss0-fill	fill	01-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:37762	8	0	15	80	255	0	0.04		
+appears-loss0-fill	fill	02-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:36057	8	0	13	82	256	0	0.04		
+appears-loss0-fill	fill	02-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:58230	8	0	99	80	214	1	0.05		
+appears-loss0-fill	fill	02-E-err	E-err	0	done	1	0					0	0		8	0	18	94	214	0	0.05		
+appears-loss0-fill	fill	02-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:38416	8	0	18	80	255	0	0.03		
+appears-loss0-fill	fill	03-C0	C0	0	done	1	0	0			21	0	1	[::ffff:10.1.0.2]:40159	8	0	19	81	256	0	0.04		
+appears-loss0-fill	fill	03-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:44025	8	0	98	80	215	1	0.02		
+appears-loss0-fill	fill	03-E-err	E-err	0	done	1	0					0	0		8	0	18	94	214	0	0.04		
+appears-loss0-fill	fill	03-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:51966	8	0	41	80	255	0	0.04		
+appears-loss0-fill	fill	04-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:49541	8	0	20	83	257	0	0.02		
+appears-loss0-fill	fill	04-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:48960	8	0	100	80	215	1	0.03		
+appears-loss0-fill	fill	04-E-err	E-err	0	done	1	0					0	0		8	0	26	94	214	0	0.03		
+appears-loss0-fill	fill	04-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:45520	8	0	18	80	255	0	0.03		
+appears-loss0-fill	fill	05-C0	C0	0	done	1	0	0			26	0	1	[::ffff:10.1.0.2]:44223	8	0	24	86	260	0	0.02		
+appears-loss0-fill	fill	05-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:56376	8	0	101	80	215	1	0.04		
+appears-loss0-fill	fill	05-E-err	E-err	0	done	1	0					0	0		8	0	17	94	214	0	0.04		
+appears-loss0-fill	fill	05-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:34159	8	0	20	80	255	0	0.04		
+appears-loss0-fill	fill	06-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:33183	8	0	17	83	258	0	0.04		
+appears-loss0-fill	fill	06-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:44399	8	0	102	80	215	1	0.03		
+appears-loss0-fill	fill	06-E-err	E-err	0	done	1	0					0	0		8	0	21	94	214	0	0.05		
+appears-loss0-fill	fill	06-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:40652	8	0	22	80	255	0	0.03		
+appears-loss0-fill	fill	07-C0	C0	0	done	1	0	0			21	0	1	[::ffff:10.1.0.2]:52633	8	0	17	81	256	0	0.03		
+appears-loss0-fill	fill	07-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:41545	8	0	99	80	215	1	0.03		
+appears-loss0-fill	fill	07-E-err	E-err	0	done	1	0					0	0		8	0	26	94	214	0	0.03		
+appears-loss0-fill	fill	07-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:59223	8	0	13	80	255	0	0.03		
+appears-loss0-fill	fill	08-C0	C0	0	done	1	0	0			21	0	1	[::ffff:10.1.0.2]:38607	8	0	23	81	256	0	0.04		
+appears-loss0-fill	fill	08-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:56553	8	0	101	80	215	1	0.02		
+appears-loss0-fill	fill	08-E-err	E-err	0	done	1	0					0	0		8	0	23	94	214	0	0.03		
+appears-loss0-fill	fill	08-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:32888	8	0	41	80	255	0	0.04		
+appears-loss0-fill	fill	09-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:56740	8	0	22	83	257	0	0.04		
+appears-loss0-fill	fill	09-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:52887	8	0	102	80	215	1	0.04		
+appears-loss0-fill	fill	09-E-err	E-err	0	done	1	0					0	0		8	0	19	94	214	0	0.02		
+appears-loss0-fill	fill	09-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:58897	8	0	19	80	255	0	0.03		
+appears-loss0-fill	fill	10-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:53923	8	0	15	83	257	0	0.07		
+appears-loss0-fill	fill	10-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:52121	8	0	99	80	215	1	0.04		
+appears-loss0-fill	fill	10-E-err	E-err	0	done	1	0					0	0		8	0	25	94	214	0	0.06		
+appears-loss0-fill	fill	10-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:58142	8	0	30	80	255	0	0.03		
+appears-loss0-fill	fill	11-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:53528	8	0	25	82	257	0	0.03		
+appears-loss0-fill	fill	11-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:42247	8	0	100	80	215	1	0.03		
+appears-loss0-fill	fill	11-E-err	E-err	0	done	1	0					0	0		8	0	26	94	214	0	0.03		
+appears-loss0-fill	fill	11-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:48369	8	0	25	80	255	0	0.03		
+appears-loss0-fill	fill	12-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:56406	8	0	23	83	257	0	0.03		
+appears-loss0-fill	fill	12-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:57719	8	0	100	80	215	1	0.03		
+appears-loss0-fill	fill	12-E-err	E-err	0	done	1	0					0	0		8	0	24	94	214	0	0.03		
+appears-loss0-fill	fill	12-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:55939	8	0	26	80	255	0	0.03		
+appears-loss0-fill	fill	13-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:39248	8	0	24	82	256	0	0.03		
+appears-loss0-fill	fill	13-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:42962	8	0	102	80	215	1	0.03		
+appears-loss0-fill	fill	13-E-err	E-err	0	done	1	0					0	0		8	0	23	94	214	0	0.03		
+appears-loss0-fill	fill	13-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:46330	8	0	24	80	255	0	0.03		
+appears-loss0-fill	fill	14-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:51477	8	0	27	82	256	0	0.03		
+appears-loss0-fill	fill	14-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:44953	8	0	99	80	215	1	0.03		
+appears-loss0-fill	fill	14-E-err	E-err	0	done	1	0					0	0		8	0	27	94	214	0	0.03		
+appears-loss0-fill	fill	14-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:35576	8	0	27	80	255	0	0.04		
+appears-loss0-fill	fill	15-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:33513	8	0	22	84	258	0	0.02		
+appears-loss0-fill	fill	15-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:34151	8	0	102	80	215	1	0.03		
+appears-loss0-fill	fill	15-E-err	E-err	0	done	1	0					0	0		8	0	24	94	214	0	0.03		
+appears-loss0-fill	fill	15-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:39687	8	0	22	80	255	0	0.03		
+appears-loss0-fill	fill	16-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:43512	8	0	19	82	257	0	0.03		
+appears-loss0-fill	fill	16-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:45485	8	0	102	80	215	1	0.04		
+appears-loss0-fill	fill	16-E-err	E-err	0	done	1	0					0	0		8	0	22	94	214	0	0.04		
+appears-loss0-fill	fill	16-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:57980	8	0	41	80	255	0	0.04		
+appears-loss0-fill	fill	17-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:42354	8	0	21	84	258	0	0.03		
+appears-loss0-fill	fill	17-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:50401	8	0	100	80	215	1	0.03		
+appears-loss0-fill	fill	17-E-err	E-err	0	done	1	0					0	0		8	0	25	94	214	0	0.03		
+appears-loss0-fill	fill	17-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:48100	8	0	22	80	255	0	0.06		
+appears-loss0-fill	fill	18-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:39623	8	0	25	84	259	0	0.08		
+appears-loss0-fill	fill	18-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:43168	8	0	102	80	215	1	0.03		
+appears-loss0-fill	fill	18-E-err	E-err	0	done	1	0					0	0		8	0	30	94	214	0	0.03		
+appears-loss0-fill	fill	18-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:52811	8	0	24	80	255	0	0.03		
+appears-loss0-fill	fill	19-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:42338	8	0	24	82	256	0	0.04		
+appears-loss0-fill	fill	19-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:54891	8	0	99	80	215	1	0.03		
+appears-loss0-fill	fill	19-E-err	E-err	0	done	1	0					0	0		8	0	24	94	214	0	0.03		
+appears-loss0-fill	fill	19-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:53571	8	0	16	80	255	0	0.03		
+appears-loss0-pace	pace	00-C0	C0	716	done	1	0	0			137	0	1	[::ffff:10.1.0.2]:47410	8	114	99	97	258	1	0.03		
+appears-loss0-pace	pace	00-D1	D1	478	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:35137	8	357	57	54	174	1	0.08		
+appears-loss0-pace	pace	00-E-err	E-err	760	done	1	0	5699	5700	5699	5721	0	1	[::ffff:10.1.0.2]:49179	8	77	95	94	214	1	0.04		
+appears-loss0-pace	pace	00-E-os	E-os	417	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:37396	8	419	58	54	174	1	0.02		
+appears-loss0-pace	pace	01-C0	C0	453	done	1	0	0			403	0	1	[::ffff:10.1.0.2]:57509	8	382	98	95	256	1	0.03		
+appears-loss0-pace	pace	01-D1	D1	910	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:47754	8	41	58	54	174	1	0.04		
+appears-loss0-pace	pace	01-E-err	E-err	647	done	1	0	5809	5809	5809	5830	0	1	[::ffff:10.1.0.2]:54433	8	187	95	94	214	1	0.06		
+appears-loss0-pace	pace	01-E-os	E-os	235	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:42694	8	603	58	54	174	1	0.07		
+appears-loss0-pace	pace	02-C0	C0	1	done	1	0	0			856	0	1	[::ffff:10.1.0.2]:38642	8	835	98	95	256	1	0.05		
+appears-loss0-pace	pace	02-D1	D1	127	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:43465	8	709	58	54	174	1	0.03		
+appears-loss0-pace	pace	02-E-err	E-err	44	done	1	0	5475	5475	5475	5497	0	1	[::ffff:10.1.0.2]:38519	8	790	95	94	214	1	0.02		
+appears-loss0-pace	pace	02-E-os	E-os	405	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:40802	8	432	56	54	174	1	0.12		
+appears-loss0-pace	pace	03-C0	C0	797	done	1	0	0			63	0	1	[::ffff:10.1.0.2]:56846	8	42	97	95	255	1	0.03		
+appears-loss0-pace	pace	03-D1	D1	103	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:56947	8	733	58	54	174	1	0.04		
+appears-loss0-pace	pace	03-E-err	E-err	118	done	1	0	5403	5403	5403	5424	0	1	[::ffff:10.1.0.2]:50215	8	718	95	94	214	1	0.03		
+appears-loss0-pace	pace	03-E-os	E-os	762	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:59296	8	74	101	54	181	1	0.03		
+appears-loss0-pace	pace	04-C0	C0	82	done	1	0	0			775	0	1	[::ffff:10.1.0.2]:36781	8	754	97	95	255	1	0.02		
+appears-loss0-pace	pace	04-D1	D1	764	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:34043	8	72	63	54	174	1	0.08		
+appears-loss0-pace	pace	04-E-err	E-err	371	done	1	0	5151	5152	5151	5173	0	1	[::ffff:10.1.0.2]:33130	8	466	95	94	214	1	0.08		
+appears-loss0-pace	pace	04-E-os	E-os	644	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:37809	8	194	57	54	174	1	0.03		
+appears-loss0-pace	pace	05-C0	C0	38	done	1	0	0			822	0	1	[::ffff:10.1.0.2]:48544	8	801	98	95	255	1	0.02		
+appears-loss0-pace	pace	05-D1	D1	506	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:54009	8	332	57	54	174	1	0.02		
+appears-loss0-pace	pace	05-E-err	E-err	549	done	1	0	5096	5096	5096	5117	0	1	[::ffff:10.1.0.2]:33678	8	287	95	94	214	1	0.02		
+appears-loss0-pace	pace	05-E-os	E-os	870	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:49649	8	-31	98	94	255	1	0.04		
+appears-loss0-pace	pace	06-C0	C0	204	done	1	0	0			656	0	1	[::ffff:10.1.0.2]:34743	8	635	99	95	256	1	0.04		
+appears-loss0-pace	pace	06-D1	D1	848	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:56964	8	41	59	54	174	1	0.04		
+appears-loss0-pace	pace	06-E-err	E-err	417	done	1	0	5103	5103	5103	5125	0	1	[::ffff:10.1.0.2]:34290	8	418	95	94	214	1	0.02		
+appears-loss0-pace	pace	06-E-os	E-os	759	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:40402	8	78	174	54	176	1	0.04		
+appears-loss0-pace	pace	07-C0	C0	466	done	1	0	0			393	0	1	[::ffff:10.1.0.2]:42722	8	372	98	95	256	1	0.02		
+appears-loss0-pace	pace	07-D1	D1	187	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:46166	8	650	59	54	174	1	0.03		
+appears-loss0-pace	pace	07-E-err	E-err	72	done	1	0	5453	5453	5453	5474	0	1	[::ffff:10.1.0.2]:47489	8	767	95	94	214	1	0.08		
+appears-loss0-pace	pace	07-E-os	E-os	43	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:37532	8	795	58	54	174	1	0.04		
+appears-loss0-pace	pace	08-C0	C0	810	done	1	0	0			47	0	1	[::ffff:10.1.0.2]:53393	8	26	98	95	255	1	0.02		
+appears-loss0-pace	pace	08-D1	D1	778	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:59587	8	59	58	54	174	1	0.02		
+appears-loss0-pace	pace	08-E-err	E-err	603	done	1	0	5046	5046	5046	5067	0	1	[::ffff:10.1.0.2]:40068	8	233	95	94	214	1	0.06		
+appears-loss0-pace	pace	08-E-os	E-os	313	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:58290	8	524	59	54	174	1	0.02		
+appears-loss0-pace	pace	09-C0	C0	936	done	1	0	0			857	0	1	[::ffff:10.1.0.2]:37603	9	836	97	95	251	1	0.07		
+appears-loss0-pace	pace	09-D1	D1	96	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:59804	8	742	58	54	174	1	0.02		
+appears-loss0-pace	pace	09-E-err	E-err	170	done	1	0	5353	5353	5353	5374	0	1	[::ffff:10.1.0.2]:53759	8	669	95	94	214	1	0.02		
+appears-loss0-pace	pace	09-E-os	E-os	314	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:59494	8	522	57	54	174	1	0.04		
+appears-loss0-pace	pace	10-C0	C0	460	done	1	0	0			398	0	1	[::ffff:10.1.0.2]:36288	8	377	100	95	256	1	0.03		
+appears-loss0-pace	pace	10-D1	D1	506	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:42086	8	329	58	54	174	1	0.04		
+appears-loss0-pace	pace	10-E-err	E-err	92	done	1	0	5425	5425	5425	5448	0	1	[::ffff:10.1.0.2]:52847	8	741	95	94	214	1	0.02		
+appears-loss0-pace	pace	10-E-os	E-os	665	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:55644	8	172	57	54	174	1	0.09		
+appears-loss0-pace	pace	11-C0	C0	49	done	1	0	0			809	0	1	[::ffff:10.1.0.2]:58131	8	787	99	95	256	1	0.04		
+appears-loss0-pace	pace	11-D1	D1	117	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:34529	8	719	58	54	174	1	0.03		
+appears-loss0-pace	pace	11-E-err	E-err	243	done	1	0	5281	5281	5281	5302	0	1	[::ffff:10.1.0.2]:45786	8	596	95	94	214	1	0.02		
+appears-loss0-pace	pace	11-E-os	E-os	463	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:37740	8	374	58	54	174	1	0.04		
+appears-loss0-pace	pace	12-C0	C0	531	done	1	0	0			325	0	1	[::ffff:10.1.0.2]:54386	8	304	99	95	256	1	0.02		
+appears-loss0-pace	pace	12-D1	D1	674	done	2	0	0	1		25	0	1	[::ffff:10.1.0.2]:36992	8	157	98	54	174	1	0.03		
+appears-loss0-pace	pace	12-E-err	E-err	671	done	1	0	5786	5786	5786	5807	0	1	[::ffff:10.1.0.2]:39597	8	163	95	94	214	1	0.04		
+appears-loss0-pace	pace	12-E-os	E-os	145	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:43937	8	691	58	54	174	1	0.04		
+appears-loss0-pace	pace	13-C0	C0	195	done	1	0	0			663	0	1	[::ffff:10.1.0.2]:52255	8	642	99	95	256	1	0.02		
+appears-loss0-pace	pace	13-D1	D1	332	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:58819	8	504	58	54	174	1	0.03		
+appears-loss0-pace	pace	13-E-err	E-err	627	done	1	0	5833	5833	5833	5854	0	1	[::ffff:10.1.0.2]:33893	8	211	95	94	214	1	0.03		
+appears-loss0-pace	pace	13-E-os	E-os	452	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:34740	8	385	58	54	174	1	0.02		
+appears-loss0-pace	pace	14-C0	C0	161	done	1	0	0			697	0	1	[::ffff:10.1.0.2]:55909	8	676	98	95	256	1	0.04		
+appears-loss0-pace	pace	14-D1	D1	516	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:37434	8	320	58	54	174	1	0.03		
+appears-loss0-pace	pace	14-E-err	E-err	312	done	1	0	5209	5209	5209	5230	0	1	[::ffff:10.1.0.2]:48275	8	524	95	94	214	1	0.02		
+appears-loss0-pace	pace	14-E-os	E-os	849	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:57009	8	-13	175	94	255	1	0.05		
+appears-loss0-pace	pace	15-C0	C0	71	done	1	0	0			787	0	1	[::ffff:10.1.0.2]:49078	8	766	98	95	256	1	0.03		
+appears-loss0-pace	pace	15-D1	D1	759	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:34048	8	80	62	54	174	1	0.02		
+appears-loss0-pace	pace	15-E-err	E-err	895	done	1	0	5562	5562	5562	5583	0	1	[::ffff:10.1.0.2]:55717	8	-60	36	94	214	0	0.04		
+appears-loss0-pace	pace	15-E-os	E-os	213	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:49426	8	623	58	54	174	1	0.03		
+appears-loss0-pace	pace	16-C0	C0	28	done	1	0	0			827	0	1	[::ffff:10.1.0.2]:53639	8	806	98	95	256	1	0.03		
+appears-loss0-pace	pace	16-D1	D1	824	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:54653	8	41	58	54	174	1	0.03		
+appears-loss0-pace	pace	16-E-err	E-err	550	done	1	0	5101	5101	5101	5122	0	1	[::ffff:10.1.0.2]:47248	8	288	95	94	214	1	0.03		
+appears-loss0-pace	pace	16-E-os	E-os	612	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:47390	8	222	57	54	174	1	0.05		
+appears-loss0-pace	pace	17-C0	C0	94	done	1	0	0			762	0	1	[::ffff:10.1.0.2]:53597	8	741	99	95	256	1	0.02		
+appears-loss0-pace	pace	17-D1	D1	242	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:46385	8	591	58	54	174	1	0.02		
+appears-loss0-pace	pace	17-E-err	E-err	850	done	1	0	5607	5607	5607	5628	0	1	[::ffff:10.1.0.2]:47399	8	-16	79	94	214	0	0.03		
+appears-loss0-pace	pace	17-E-os	E-os	694	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:49174	8	143	59	54	174	1	0.04		
+appears-loss0-pace	pace	18-C0	C0	839	done	1	0	0			104	0	1	[::ffff:10.1.0.2]:56587	8	-2	94	178	338	0	0.06		
+appears-loss0-pace	pace	18-D1	D1	524	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:33015	8	310	59	54	174	1	0.02		
+appears-loss0-pace	pace	18-E-err	E-err	293	done	1	0	5229	5229	5229	5251	0	1	[::ffff:10.1.0.2]:48641	8	544	95	94	214	1	0.06		
+appears-loss0-pace	pace	18-E-os	E-os	447	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:46267	8	390	58	54	174	1	0.03		
+appears-loss0-pace	pace	19-C0	C0	271	done	1	0	0			589	0	1	[::ffff:10.1.0.2]:56415	8	568	98	95	256	1	0.02		
+appears-loss0-pace	pace	19-D1	D1	804	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:38717	8	41	57	54	174	1	0.02		
+appears-loss0-pace	pace	19-E-err	E-err	781	done	1	0	5679	5679	5679	5700	0	1	[::ffff:10.1.0.2]:46071	8	57	95	94	214	1	0.03		
+appears-loss0-pace	pace	19-E-os	E-os	207	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:40519	8	628	58	54	174	1	0.11		
+appears-loss1-fill	fill	00-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:54856	8	0	20	82	256	0	0.09		
+appears-loss1-fill	fill	00-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:42585	8	0	99	80	215	1	0.04		
+appears-loss1-fill	fill	00-E-err	E-err	0	done	1	0					0	0		8	0	35	94	214	0	0.05		
+appears-loss1-fill	fill	00-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:55674	8	0	12	80	255	0	0.08		
+appears-loss1-fill	fill	01-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:46057	9	0	86	83	253	1	0.07		
+appears-loss1-fill	fill	01-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:58279	8	0	99	80	215	1	0.03		
+appears-loss1-fill	fill	01-E-err	E-err	0	done	1	0					0	0		8	0	22	94	214	0	0.03		
+appears-loss1-fill	fill	01-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:59326	8	0	27	80	255	0	0.05		
+appears-loss1-fill	fill	02-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:34433	8	0	92	82	257	1	0.05		
+appears-loss1-fill	fill	02-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:38250	8	0	101	80	215	1	0.04		
+appears-loss1-fill	fill	02-E-err	E-err	0	done	1	0					0	0		8	0	21	94	214	0	0.04		
+appears-loss1-fill	fill	02-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:40123	8	0	27	80	255	0	0.05		
+appears-loss1-fill	fill	03-C0	C0	0	done	1	0	0			25	0	1	[::ffff:10.1.0.2]:38853	6	0	34	85	256	0	0.05		
+appears-loss1-fill	fill	03-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:50106	8	0	101	80	215	1	0.08		
+appears-loss1-fill	fill	03-E-err	E-err	0	done	1	0					0	0		8	0	20	94	214	0	0.03		
+appears-loss1-fill	fill	03-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:33185	8	0	16	80	255	0	0.04		
+appears-loss1-fill	fill	04-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:51859	8	0	19	82	256	0	0.03		
+appears-loss1-fill	fill	04-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:45033	8	0	98	80	215	1	0.04		
+appears-loss1-fill	fill	04-E-err	E-err	0	done	1	0					0	0		8	0	20	94	214	0	0.05		
+appears-loss1-fill	fill	04-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:33173	8	0	22	80	255	0	0.06		
+appears-loss1-fill	fill	05-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:60298	8	0	19	83	257	0	0.05		
+appears-loss1-fill	fill	05-D1	D1	0	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:35200	9	0	162	80	210	1	0.06		
+appears-loss1-fill	fill	05-E-err	E-err	0	done	1	0					0	0		8	0	16	94	214	0	0.05		
+appears-loss1-fill	fill	05-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:47466	8	0	18	80	255	0	0.03		
+appears-loss1-fill	fill	06-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:49524	8	0	31	84	258	0	0.04		
+appears-loss1-fill	fill	06-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:58166	8	0	99	80	215	1	0.04		
+appears-loss1-fill	fill	06-E-err	E-err	0	done	1	0					0	0		8	0	39	94	214	0	0.04		
+appears-loss1-fill	fill	06-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:58411	8	0	13	80	255	0	0.04		
+appears-loss1-fill	fill	07-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:59529	8	0	14	84	259	0	0.05		
+appears-loss1-fill	fill	07-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:35326	9	0	155	80	210	1	0.05		
+appears-loss1-fill	fill	07-E-err	E-err	0	done	1	0					0	0		9	0	29	93	210	0	0.04		
+appears-loss1-fill	fill	07-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:53418	8	0	15	80	255	0	0.05		
+appears-loss1-fill	fill	08-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:59401	8	0	16	84	258	0	0.04		
+appears-loss1-fill	fill	08-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:48349	8	0	99	80	215	1	0.05		
+appears-loss1-fill	fill	08-E-err	E-err	0	done	1	0					0	0		8	0	14	94	214	0	0.04		
+appears-loss1-fill	fill	08-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:50476	8	0	22	80	255	0	0.03		
+appears-loss1-fill	fill	09-C0	C0	0	done	1	0	0			25	0	1	[::ffff:10.1.0.2]:57156	8	0	15	85	259	0	0.03		
+appears-loss1-fill	fill	09-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:58640	8	0	100	80	215	1	0.05		
+appears-loss1-fill	fill	09-E-err	E-err	0	done	1	0					0	0		8	0	23	94	214	0	0.03		
+appears-loss1-fill	fill	09-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:49282	8	0	27	80	255	0	0.04		
+appears-loss1-fill	fill	10-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:41823	8	0	16	83	257	0	0.08		
+appears-loss1-fill	fill	10-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:39984	8	0	98	80	215	1	0.05		
+appears-loss1-fill	fill	10-E-err	E-err	0	done	1	0					0	0		8	0	19	94	214	0	0.08		
+appears-loss1-fill	fill	10-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:40043	9	0	19	80	250	0	0.08		
+appears-loss1-fill	fill	11-C0	C0	0	done	1	0	0			27	0	1	[::ffff:10.1.0.2]:48748	8	0	90	87	261	1	0.05		
+appears-loss1-fill	fill	11-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:52128	8	0	98	80	215	1	0.05		
+appears-loss1-fill	fill	11-E-err	E-err	0	done	1	0					0	0		6	0	21	94	211	0	0.05		
+appears-loss1-fill	fill	11-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:54957	8	0	20	80	255	0	0.05		
+appears-loss1-fill	fill	12-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:40701	8	0	15	83	258	0	0.06		
+appears-loss1-fill	fill	12-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:49420	8	0	100	80	215	1	0.05		
+appears-loss1-fill	fill	12-E-err	E-err	0	done	1	0					0	0		8	0	17	94	214	0	0.04		
+appears-loss1-fill	fill	12-E-os	E-os	0	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:59589	8	0	26	80	255	0	0.03		
+appears-loss1-fill	fill	13-C0	C0	0	done	1	0	0			28	0	1	[::ffff:10.1.0.2]:40406	8	0	91	88	263	1	0.05		
+appears-loss1-fill	fill	13-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:40589	9	0	143	80	210	1	0.04		
+appears-loss1-fill	fill	13-E-err	E-err	0	done	1	0					0	0		7	0	53	94	212	0	0.04		
+appears-loss1-fill	fill	13-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:32876	6	0	17	80	252	0	0.07		
+appears-loss1-fill	fill	14-C0	C0	0	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:40526	8	0	13	83	257	0	0.04		
+appears-loss1-fill	fill	14-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:40860	8	0	99	80	215	1	0.04		
+appears-loss1-fill	fill	14-E-err	E-err	0	done	1	0					0	0		8	0	15	94	214	0	0.05		
+appears-loss1-fill	fill	14-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:59609	8	0	15	80	255	0	0.05		
+appears-loss1-fill	fill	15-C0	C0	0	done	1	0	0			25	0	1	[::ffff:10.1.0.2]:49506	8	0	87	85	259	1	0.04		
+appears-loss1-fill	fill	15-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:45586	8	0	100	80	215	1	0.05		
+appears-loss1-fill	fill	15-E-err	E-err	0	done	1	0					0	0		8	0	38	94	214	0	0.03		
+appears-loss1-fill	fill	15-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:53408	8	0	41	80	255	0	0.06		
+appears-loss1-fill	fill	16-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:41237	8	0	12	84	258	0	0.04		
+appears-loss1-fill	fill	16-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:58504	8	0	99	80	215	1	0.05		
+appears-loss1-fill	fill	16-E-err	E-err	0	done	1	0					0	0		8	0	15	94	214	0	0.05		
+appears-loss1-fill	fill	16-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:52248	7	0	85	80	252	1	0.03		
+appears-loss1-fill	fill	17-C0	C0	0	done	1	0	0			24	0	1	[::ffff:10.1.0.2]:35588	8	0	20	84	259	0	0.06		
+appears-loss1-fill	fill	17-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:38960	8	0	100	80	215	1	0.06		
+appears-loss1-fill	fill	17-E-err	E-err	0	done	1	0					0	0		8	0	94	94	214	1	0.07		
+appears-loss1-fill	fill	17-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:32812	8	0	15	80	255	0	0.04		
+appears-loss1-fill	fill	18-C0	C0	0	done	1	0	0			22	0	1	[::ffff:10.1.0.2]:54697	8	0	15	82	256	0	0.02		
+appears-loss1-fill	fill	18-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:56717	8	0	99	80	215	1	0.12		
+appears-loss1-fill	fill	18-E-err	E-err	0	done	1	0					0	0		8	0	22	94	214	0	0.03		
+appears-loss1-fill	fill	18-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:33406	8	0	27	80	255	0	0.06		
+appears-loss1-fill	fill	19-C0	C0	0	done	1	0	0			25	0	1	[::ffff:10.1.0.2]:41715	8	0	88	85	260	1	0.06		
+appears-loss1-fill	fill	19-D1	D1	0	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:49365	8	0	101	80	215	1	0.04		
+appears-loss1-fill	fill	19-E-err	E-err	0	done	1	0					0	0		8	0	20	94	214	0	0.06		
+appears-loss1-fill	fill	19-E-os	E-os	0	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:45922	8	0	19	80	255	0	0.04		
+appears-loss1-pace	pace	00-C0	C0	928	done	1	0	0			23	0	1	[::ffff:10.1.0.2]:47840	8	-91	4	97	257	0	0.13		
+appears-loss1-pace	pace	00-D1	D1	304	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:58631	8	529	58	54	174	1	0.03		
+appears-loss1-pace	pace	00-E-err	E-err	530	done	1	0	5112	5113	5112	5134	0	1	[::ffff:10.1.0.2]:47159	8	307	95	94	214	1	0.04		
+appears-loss1-pace	pace	00-E-os	E-os	710	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:59348	8	126	59	54	174	1	0.03		
+appears-loss1-pace	pace	01-C0	C0	328	done	1	0	0			531	0	1	[::ffff:10.1.0.2]:41698	8	510	99	95	256	1	0.08		
+appears-loss1-pace	pace	01-D1	D1	265	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:53386	8	568	58	54	174	1	0.03		
+appears-loss1-pace	pace	01-E-err	E-err	583	done	1	0	5065	5065	5065	5086	0	1	[::ffff:10.1.0.2]:50318	8	253	169	94	214	1	0.03		
+appears-loss1-pace	pace	01-E-os	E-os	406	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:54583	8	432	58	54	174	1	0.04		
+appears-loss1-pace	pace	02-C0	C0	353	done	1	0	0			505	0	1	[::ffff:10.1.0.2]:34698	8	484	99	95	256	1	0.03		
+appears-loss1-pace	pace	02-D1	D1	603	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:37539	8	235	57	54	174	1	0.11		
+appears-loss1-pace	pace	02-E-err	E-err	289	done	1	0	5148	5148	5148	5170	0	1	[::ffff:10.1.0.2]:35473	8	463	95	94	214	1	0.05		
+appears-loss1-pace	pace	02-E-os	E-os	137	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:54970	8	700	58	54	174	1	0.03		
+appears-loss1-pace	pace	03-C0	C0	248	done	1	0	0			612	0	1	[::ffff:10.1.0.2]:57427	8	591	99	95	256	1	0.02		
+appears-loss1-pace	pace	03-D1	D1	30	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:60613	8	806	58	54	174	1	0.03		
+appears-loss1-pace	pace	03-E-err	E-err	912	done	1	0	5546	5547	5546	5568	0	1	[::ffff:10.1.0.2]:55987	8	-76	20	94	214	0	0.03		
+appears-loss1-pace	pace	03-E-os	E-os	29	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:37523	8	808	57	54	174	1	0.03		
+appears-loss1-pace	pace	04-C0	C0	420	done	1	0	0			438	0	1	[::ffff:10.1.0.2]:42528	8	417	99	95	256	1	0.03		
+appears-loss1-pace	pace	04-D1	D1	441	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:36569	8	397	58	54	174	1	0.06		
+appears-loss1-pace	pace	04-E-err	E-err	735	done	1	0	5722	5722	5722	5743	0	1	[::ffff:10.1.0.2]:55984	8	100	95	94	214	1	0.03		
+appears-loss1-pace	pace	04-E-os	E-os	160	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:56747	8	676	58	54	174	1	0.09		
+appears-loss1-pace	pace	05-C0	C0	292	done	1	0	0			567	0	1	[::ffff:10.1.0.2]:40792	8	545	100	95	256	1	0.03		
+appears-loss1-pace	pace	05-D1	D1	455	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:46443	8	380	57	54	174	1	0.03		
+appears-loss1-pace	pace	05-E-err	E-err	355	done	1	0	5165	5165	5165	5186	0	1	[::ffff:10.1.0.2]:57667	8	480	96	94	214	1	0.04		
+appears-loss1-pace	pace	05-E-os	E-os	143	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:53445	8	694	59	54	174	1	0.03		
+appears-loss1-pace	pace	06-C0	C0	127	done	1	0	0			730	0	1	[::ffff:10.1.0.2]:41550	8	709	99	95	256	1	0.03		
+appears-loss1-pace	pace	06-D1	D1	856	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:34757	8	42	59	54	174	1	0.10		
+appears-loss1-pace	pace	06-E-err	E-err	407	done	1	0	5115	5115	5115	5136	0	1	[::ffff:10.1.0.2]:48380	8	430	95	94	214	1	0.03		
+appears-loss1-pace	pace	06-E-os	E-os	85	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:47204	8	753	57	54	174	1	0.04		
+appears-loss1-pace	pace	07-C0	C0	738	done	1	0	0			120	0	1	[::ffff:10.1.0.2]:40920	8	99	99	95	256	1	0.03		
+appears-loss1-pace	pace	07-D1	D1	9	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:36308	8	827	59	54	174	1	0.04		
+appears-loss1-pace	pace	07-E-err	E-err	245	done	1	0	5275	5275	5275	5296	0	1	[::ffff:10.1.0.2]:45394	8	590	95	94	214	1	0.03		
+appears-loss1-pace	pace	07-E-os	E-os	458	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:59901	8	381	58	54	174	1	0.04		
+appears-loss1-pace	pace	08-C0	C0	229	done	1	0	0			627	0	1	[::ffff:10.1.0.2]:56879	8	605	100	95	256	1	0.05		
+appears-loss1-pace	pace	08-D1	D1	763	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:50794	8	74	68	54	174	1	0.09		
+appears-loss1-pace	pace	08-E-err	E-err	868	done	1	0	5516	5516	5516	5537	0	1	[::ffff:10.1.0.2]:35493	9	831	95	93	210	1	0.04		
+appears-loss1-pace	pace	08-E-os	E-os	251	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:55435	8	586	58	54	174	1	0.04		
+appears-loss1-pace	pace	09-C0	C0	624	done	1	0	0			235	0	1	[::ffff:10.1.0.2]:58192	8	214	100	95	256	1	0.02		
+appears-loss1-pace	pace	09-D1	D1	590	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:47132	8	248	58	54	174	1	0.03		
+appears-loss1-pace	pace	09-E-err	E-err	803	done	1	0	5655	5655	5655	5676	0	1	[::ffff:10.1.0.2]:60285	8	33	95	94	214	1	0.04		
+appears-loss1-pace	pace	09-E-os	E-os	417	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:42922	8	420	58	54	174	1	0.11		
+appears-loss1-pace	pace	10-C0	C0	554	done	1	0	0			302	0	1	[::ffff:10.1.0.2]:60704	8	281	98	95	256	1	0.04		
+appears-loss1-pace	pace	10-D1	D1	710	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:39907	8	125	59	54	174	1	0.09		
+appears-loss1-pace	pace	10-E-err	E-err	118	done	1	0	5405	5406	5405	5427	0	1	[::ffff:10.1.0.2]:39484	8	720	97	94	214	1	0.03		
+appears-loss1-pace	pace	10-E-os	E-os	724	done	1	0	0	6		30	0	1	[::ffff:10.1.0.2]:33285	8	112	57	54	174	1	0.04		
+appears-loss1-pace	pace	11-C0	C0	407	done	1	0	0			449	0	1	[::ffff:10.1.0.2]:60223	8	428	99	95	256	1	0.03		
+appears-loss1-pace	pace	11-D1	D1	604	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:54978	8	236	58	54	174	1	0.02		
+appears-loss1-pace	pace	11-E-err	E-err	706	done	1	0	5751	5751	5751	5773	0	1	[::ffff:10.1.0.2]:38691	8	130	95	94	214	1	0.03		
+appears-loss1-pace	pace	11-E-os	E-os	769	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:43515	8	65	85	54	189	1	0.04		
+appears-loss1-pace	pace	12-C0	C0	204	done	1	0	0			653	0	1	[::ffff:10.1.0.2]:55816	8	632	99	95	256	1	0.03		
+appears-loss1-pace	pace	12-D1	D1	433	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:42541	8	402	58	54	174	1	0.04		
+appears-loss1-pace	pace	12-E-err	E-err	683	done	1	0	5773	5773	5773	5794	0	1	[::ffff:10.1.0.2]:49870	8	151	95	94	214	1	0.02		
+appears-loss1-pace	pace	12-E-os	E-os	55	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:53896	8	781	58	54	174	1	0.04		
+appears-loss1-pace	pace	13-C0	C0	596	done	1	0	0			260	0	1	[::ffff:10.1.0.2]:43104	8	238	98	95	256	1	0.05		
+appears-loss1-pace	pace	13-D1	D1	228	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:45090	8	608	58	54	174	1	0.03		
+appears-loss1-pace	pace	13-E-err	E-err	602	done	1	0	5046	5046	5046	5067	0	1	[::ffff:10.1.0.2]:44674	8	233	95	94	214	1	0.04		
+appears-loss1-pace	pace	13-E-os	E-os	237	done	1	0	0	0		22	0	1	[::ffff:10.1.0.2]:53522	8	598	58	54	174	1	0.05		
+appears-loss1-pace	pace	14-C0	C0	746	done	1	0	0			110	0	1	[::ffff:10.1.0.2]:40091	8	88	97	95	256	1	0.03		
+appears-loss1-pace	pace	14-D1	D1	915	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:36572	8	42	59	54	174	1	0.10		
+appears-loss1-pace	pace	14-E-err	E-err	646	done	1	0	5812	5812	5812	5833	0	1	[::ffff:10.1.0.2]:34567	8	190	95	94	214	1	0.02		
+appears-loss1-pace	pace	14-E-os	E-os	571	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:38892	8	264	57	54	174	1	0.03		
+appears-loss1-pace	pace	15-C0	C0	84	done	1	0	0			773	0	1	[::ffff:10.1.0.2]:56798	8	752	98	95	256	1	0.03		
+appears-loss1-pace	pace	15-D1	D1	538	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:38852	8	299	58	54	174	1	0.03		
+appears-loss1-pace	pace	15-E-err	E-err	390	done	1	0	5131	5131	5131	5152	0	1	[::ffff:10.1.0.2]:36773	8	447	95	94	214	1	0.03		
+appears-loss1-pace	pace	15-E-os	E-os	150	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:43814	8	684	58	54	174	1	0.03		
+appears-loss1-pace	pace	16-C0	C0	150	done	1	0	0			706	0	1	[::ffff:10.1.0.2]:53721	8	685	99	95	256	1	0.04		
+appears-loss1-pace	pace	16-D1	D1	64	done	2	0	0	0		21	0	1	[::ffff:10.1.0.2]:34472	8	772	58	54	174	1	0.04		
+appears-loss1-pace	pace	16-E-err	E-err	246	done	1	0	5274	5274	5274	5295	0	1	[::ffff:10.1.0.2]:48184	8	589	96	94	214	1	0.03		
+appears-loss1-pace	pace	16-E-os	E-os	567	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:58977	8	269	58	54	174	1	0.06		
+appears-loss1-pace	pace	17-C0	C0	63	done	1	0	0			793	0	1	[::ffff:10.1.0.2]:57799	8	771	99	95	256	1	0.03		
+appears-loss1-pace	pace	17-D1	D1	923	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:44804	8	42	58	54	174	1	0.04		
+appears-loss1-pace	pace	17-E-err	E-err	676	done	1	0	5781	5781	5781	5802	0	1	[::ffff:10.1.0.2]:40644	8	159	96	94	214	1	0.04		
+appears-loss1-pace	pace	17-E-os	E-os	517	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:45442	8	321	58	54	174	1	0.04		
+appears-loss1-pace	pace	18-C0	C0	107	done	1	0	0			752	0	1	[::ffff:10.1.0.2]:56365	8	730	98	95	256	1	0.07		
+appears-loss1-pace	pace	18-D1	D1	548	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:51117	8	290	57	54	174	1	0.03		
+appears-loss1-pace	pace	18-E-err	E-err	314	done	1	0	5207	5207	5207	5229	0	1	[::ffff:10.1.0.2]:58513	8	522	95	94	214	1	0.03		
+appears-loss1-pace	pace	18-E-os	E-os	578	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:34051	8	259	58	54	174	1	0.02		
+appears-loss1-pace	pace	19-C0	C0	25	done	1	0	0			831	0	1	[::ffff:10.1.0.2]:48483	8	809	99	95	256	1	0.03		
+appears-loss1-pace	pace	19-D1	D1	515	done	2	0	0	0		22	0	1	[::ffff:10.1.0.2]:34498	8	322	57	54	174	1	0.12		
+appears-loss1-pace	pace	19-E-err	E-err	803	done	1	0	5656	5656	5656	5678	0	1	[::ffff:10.1.0.2]:34428	8	34	95	94	214	1	0.04		
+appears-loss1-pace	pace	19-E-os	E-os	414	done	1	0	0	0		21	0	1	[::ffff:10.1.0.2]:38206	8	424	58	54	174	1	0.03		
+lost-0-loss0-fill	fill	00-C0	C0	0	timeout	1	2	2				0	0								0.13		
+lost-0-loss0-fill	fill	00-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:58225	8	0	194	162	296	1	0.05		
+lost-0-loss0-fill	fill	00-E-err	E-err	0	done	1	2	297	297		339	0	1	[::ffff:10.2.0.2]:51985	8	0	484	457	672	1	0.04		
+lost-0-loss0-fill	fill	00-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:59333	8	0	183	162	376	1	0.04		
+lost-0-loss0-fill	fill	01-C0	C0	0	timeout	1	2	2				0	0								0.07		
+lost-0-loss0-fill	fill	01-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:52980	8	0	191	162	296	1	0.05		
+lost-0-loss0-fill	fill	01-E-err	E-err	0	done	1	2	299	299		341	0	1	[::ffff:10.2.0.2]:53159	8	0	485	459	673	1	0.04		
+lost-0-loss0-fill	fill	01-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:55610	8	0	185	162	376	1	0.04		
+lost-0-loss0-fill	fill	02-C0	C0	0	timeout	1	2	1				0	0								0.03		
+lost-0-loss0-fill	fill	02-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:36352	8	0	194	162	296	1	0.03		
+lost-0-loss0-fill	fill	02-E-err	E-err	0	done	1	2	302	302		344	0	1	[::ffff:10.2.0.2]:32781	8	0	483	462	676	1	0.04		
+lost-0-loss0-fill	fill	02-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:50003	8	0	184	162	376	1	0.03		
+lost-0-loss0-fill	fill	03-C0	C0	0	timeout	1	2	1				0	0								0.10		
+lost-0-loss0-fill	fill	03-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:42245	8	0	193	162	296	1	0.03		
+lost-0-loss0-fill	fill	03-E-err	E-err	0	done	1	2	302	302		344	0	1	[::ffff:10.2.0.2]:48085	8	0	484	462	676	1	0.04		
+lost-0-loss0-fill	fill	03-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:41816	8	0	188	162	376	1	0.04		
+lost-0-loss0-fill	fill	04-C0	C0	0	timeout	1	2	2				0	0								0.03		
+lost-0-loss0-fill	fill	04-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:42467	8	0	194	162	296	1	0.05		
+lost-0-loss0-fill	fill	04-E-err	E-err	0	done	1	2	302	302		344	0	1	[::ffff:10.2.0.2]:55783	8	0	483	462	677	1	0.04		
+lost-0-loss0-fill	fill	04-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:44722	8	0	179	162	376	1	0.03		
+lost-0-loss0-fill	fill	05-C0	C0	0	timeout	1	2	2				0	0								0.04		
+lost-0-loss0-fill	fill	05-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:53445	8	0	195	162	296	1	0.04		
+lost-0-loss0-fill	fill	05-E-err	E-err	0	done	1	2	299	299		341	0	1	[::ffff:10.2.0.2]:54692	8	0	486	459	673	1	0.03		
+lost-0-loss0-fill	fill	05-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:41238	8	0	184	162	376	1	0.04		
+lost-0-loss0-fill	fill	06-C0	C0	0	timeout	1	2	2				0	0								0.05		
+lost-0-loss0-fill	fill	06-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:49189	8	0	196	162	296	1	0.04		
+lost-0-loss0-fill	fill	06-E-err	E-err	0	done	1	2	299	299		341	0	1	[::ffff:10.2.0.2]:57511	8	0	486	459	673	1	0.05		
+lost-0-loss0-fill	fill	06-E-os	E-os	0	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:38892	8	0	187	162	376	1	0.04		
+lost-0-loss0-fill	fill	07-C0	C0	0	timeout	1	2	1				0	0								0.10		
+lost-0-loss0-fill	fill	07-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:47097	8	0	194	162	296	1	0.04		
+lost-0-loss0-fill	fill	07-E-err	E-err	0	done	1	2	298	298		340	0	1	[::ffff:10.2.0.2]:52523	8	0	485	458	672	1	0.04		
+lost-0-loss0-fill	fill	07-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:57065	8	0	183	162	376	1	0.05		
+lost-0-loss0-fill	fill	08-C0	C0	0	timeout	1	2	2				0	0								0.05		
+lost-0-loss0-fill	fill	08-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:54756	8	0	193	162	296	1	0.03		
+lost-0-loss0-fill	fill	08-E-err	E-err	0	done	1	2	298	298		339	0	1	[::ffff:10.2.0.2]:35508	8	0	483	458	672	1	0.05		
+lost-0-loss0-fill	fill	08-E-os	E-os	0	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:44761	8	0	184	162	376	1	0.04		
+lost-0-loss0-fill	fill	09-C0	C0	0	timeout	1	2	2				0	0								0.05		
+lost-0-loss0-fill	fill	09-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:48257	8	0	193	162	296	1	0.03		
+lost-0-loss0-fill	fill	09-E-err	E-err	0	done	1	2	307	307		349	0	1	[::ffff:10.2.0.2]:52376	8	0	491	467	682	1	0.03		
+lost-0-loss0-fill	fill	09-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:54215	8	0	184	162	376	1	0.04		
+lost-0-loss0-fill	fill	10-C0	C0	0	done	1	2	1			65	0	1	[::ffff:10.2.0.2]:34713	8	0	210	185	399	1	0.03		
+lost-0-loss0-fill	fill	10-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:48408	8	0	194	162	296	1	0.03		
+lost-0-loss0-fill	fill	10-E-err	E-err	0	done	1	2	303	303		344	0	1	[::ffff:10.2.0.2]:47939	8	0	489	463	677	1	0.03		
+lost-0-loss0-fill	fill	10-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:55888	8	0	185	162	376	1	0.04		
+lost-0-loss0-fill	fill	11-C0	C0	0	timeout	1	2	2				0	0								0.03		
+lost-0-loss0-fill	fill	11-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:49483	8	0	194	162	296	1	0.04		
+lost-0-loss0-fill	fill	11-E-err	E-err	0	done	1	2	302	303		344	0	1	[::ffff:10.2.0.2]:41345	8	0	489	463	677	1	0.03		
+lost-0-loss0-fill	fill	11-E-os	E-os	0	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:60538	8	0	188	162	376	1	0.03		
+lost-0-loss0-fill	fill	12-C0	C0	0	timeout	1	2	1				0	0								0.03		
+lost-0-loss0-fill	fill	12-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:54315	8	0	193	162	296	1	0.04		
+lost-0-loss0-fill	fill	12-E-err	E-err	0	done	1	2	302	303		344	0	1	[::ffff:10.2.0.2]:38748	8	0	488	463	677	1	0.03		
+lost-0-loss0-fill	fill	12-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:57991	8	0	190	162	376	1	0.04		
+lost-0-loss0-fill	fill	13-C0	C0	0	timeout	1	2	1				0	0								0.02		
+lost-0-loss0-fill	fill	13-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:49898	8	0	194	162	296	1	0.03		
+lost-0-loss0-fill	fill	13-E-err	E-err	0	done	1	2	303	303		345	0	1	[::ffff:10.2.0.2]:45400	8	0	490	463	677	1	0.04		
+lost-0-loss0-fill	fill	13-E-os	E-os	0	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:46540	8	0	187	162	376	1	0.03		
+lost-0-loss0-fill	fill	14-C0	C0	0	timeout	1	2	1				0	0								0.05		
+lost-0-loss0-fill	fill	14-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:35871	8	0	193	162	296	1	0.03		
+lost-0-loss0-fill	fill	14-E-err	E-err	0	done	1	2	303	303		344	0	1	[::ffff:10.2.0.2]:40315	8	0	494	463	677	1	0.02		
+lost-0-loss0-fill	fill	14-E-os	E-os	0	done	1	3	2	2		44	0	1	[::ffff:10.2.0.2]:45893	8	0	184	162	376	1	0.04		
+lost-0-loss0-fill	fill	15-C0	C0	0	timeout	1	2	1				0	0								0.02		
+lost-0-loss0-fill	fill	15-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:39223	8	0	193	162	296	1	0.04		
+lost-0-loss0-fill	fill	15-E-err	E-err	0	done	1	2	308	308		350	0	1	[::ffff:10.2.0.2]:54266	8	0	492	468	683	1	0.05		
+lost-0-loss0-fill	fill	15-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:50797	8	0	179	162	376	1	0.04		
+lost-0-loss0-fill	fill	16-C0	C0	0	timeout	1	2	2				0	0								0.08		
+lost-0-loss0-fill	fill	16-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:42429	8	0	193	162	296	1	0.04		
+lost-0-loss0-fill	fill	16-E-err	E-err	0	done	1	2	304	304		346	0	1	[::ffff:10.2.0.2]:48425	8	0	480	464	678	1	0.04		
+lost-0-loss0-fill	fill	16-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:57294	8	0	187	162	376	1	0.02		
+lost-0-loss0-fill	fill	17-C0	C0	0	timeout	1	2	2				0	0								0.03		
+lost-0-loss0-fill	fill	17-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:58508	8	0	193	162	296	1	0.04		
+lost-0-loss0-fill	fill	17-E-err	E-err	0	done	1	2	303	303		344	0	1	[::ffff:10.2.0.2]:49728	8	0	484	463	677	1	0.03		
+lost-0-loss0-fill	fill	17-E-os	E-os	0	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:50161	8	0	184	161	376	1	0.04		
+lost-0-loss0-fill	fill	18-C0	C0	0	timeout	1	2	1				0	0								0.10		
+lost-0-loss0-fill	fill	18-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:57975	8	0	195	162	296	1	0.03		
+lost-0-loss0-fill	fill	18-E-err	E-err	0	done	1	2	26	26	26	68	0	1	[::ffff:10.2.0.2]:54659	8	0	202	186	400	1	0.04		
+lost-0-loss0-fill	fill	18-E-os	E-os	0	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:46418	8	0	184	162	376	1	0.04		
+lost-0-loss0-fill	fill	19-C0	C0	0	timeout	1	2	2				0	0								0.03		
+lost-0-loss0-fill	fill	19-D1	D1	0	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:55668	8	0	194	162	296	1	0.03		
+lost-0-loss0-fill	fill	19-E-err	E-err	0	done	1	2	307	307		349	0	1	[::ffff:10.2.0.2]:58798	8	0	490	467	682	1	0.04		
+lost-0-loss0-fill	fill	19-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:39547	8	0	190	162	376	1	0.03		
+lost-0-loss0-pace	pace	00-C0	C0	873	done	1	2	2			48	0	1	[::ffff:10.2.0.2]:42724	8	6	189	176	376	1	0.06		
+lost-0-loss0-pace	pace	00-D1	D1	310	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:57259	8	566	107	94	214	1	0.06		
+lost-0-loss0-pace	pace	00-E-err	E-err	628	done	1	2	251	251	251	293	0	1	[::ffff:10.2.0.2]:42013	8	251	199	174	375	1	0.05		
+lost-0-loss0-pace	pace	00-E-os	E-os	222	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:47390	8	653	107	94	214	1	0.04		
+lost-0-loss0-pace	pace	01-C0	C0	837	done	1	2	2			86	0	1	[::ffff:10.2.0.2]:55449	8	44	190	176	376	1	0.06		
+lost-0-loss0-pace	pace	01-D1	D1	688	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:36787	8	190	106	94	214	1	0.04		
+lost-0-loss0-pace	pace	01-E-err	E-err	837	done	1	2	42	42	42	84	0	1	[::ffff:10.2.0.2]:47478	8	42	199	174	375	1	0.04		
+lost-0-loss0-pace	pace	01-E-os	E-os	585	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:51594	8	292	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	02-C0	C0	589	done	1	2	2			332	0	1	[::ffff:10.2.0.2]:53001	8	290	190	176	376	1	0.04		
+lost-0-loss0-pace	pace	02-D1	D1	711	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:41413	8	167	110	94	214	1	0.03		
+lost-0-loss0-pace	pace	02-E-err	E-err	590	done	1	2	290	290	290	332	0	1	[::ffff:10.2.0.2]:60280	8	290	198	174	375	1	0.11		
+lost-0-loss0-pace	pace	02-E-os	E-os	748	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:40980	8	131	107	94	245	1	0.03		
+lost-0-loss0-pace	pace	03-C0	C0	482	done	1	2	2			438	0	1	[::ffff:10.2.0.2]:49572	8	396	189	176	376	1	0.03		
+lost-0-loss0-pace	pace	03-D1	D1	386	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:55297	8	490	106	94	214	1	0.02		
+lost-0-loss0-pace	pace	03-E-err	E-err	159	done	1	2	720	720	720	762	0	1	[::ffff:10.2.0.2]:39111	8	720	200	174	375	1	0.04		
+lost-0-loss0-pace	pace	03-E-os	E-os	937	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:54596	9	880	105	93	210	1	0.03		
+lost-0-loss0-pace	pace	04-C0	C0	171	done	1	2	2			746	0	1	[::ffff:10.2.0.2]:41226	8	704	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	04-D1	D1	60	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:53232	8	820	107	94	214	1	0.13		
+lost-0-loss0-pace	pace	04-E-err	E-err	468	done	1	2	411	411	411	453	0	1	[::ffff:10.2.0.2]:39717	8	411	199	174	375	1	0.04		
+lost-0-loss0-pace	pace	04-E-os	E-os	813	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:36227	8	67	124	109	309	1	0.05		
+lost-0-loss0-pace	pace	05-C0	C0	635	done	1	2	2			287	0	1	[::ffff:10.2.0.2]:56664	8	245	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	05-D1	D1	425	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:49244	8	452	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	05-E-err	E-err	930	done	1	2	45	45	45	87	0	1	[::ffff:10.2.0.2]:53087	8	-52	213	219	420	0	0.04		
+lost-0-loss0-pace	pace	05-E-os	E-os	91	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:33195	8	785	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	06-C0	C0	368	done	1	2	2			549	0	1	[::ffff:10.2.0.2]:48788	8	507	189	176	376	1	0.04		
+lost-0-loss0-pace	pace	06-D1	D1	443	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:59181	8	437	108	94	214	1	0.03		
+lost-0-loss0-pace	pace	06-E-err	E-err	901	done	1	2	75	75	75	117	0	1	[::ffff:10.2.0.2]:54488	8	-22	263	249	449	1	0.02		
+lost-0-loss0-pace	pace	06-E-os	E-os	469	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:47162	8	406	107	94	214	1	0.04		
+lost-0-loss0-pace	pace	07-C0	C0	110	done	1	2	2			808	0	1	[::ffff:10.2.0.2]:56912	8	766	189	176	376	1	0.02		
+lost-0-loss0-pace	pace	07-D1	D1	589	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:46119	8	292	106	94	214	1	0.03		
+lost-0-loss0-pace	pace	07-E-err	E-err	819	done	1	2	56	57	56	99	0	1	[::ffff:10.2.0.2]:49943	8	56	199	174	375	1	0.04		
+lost-0-loss0-pace	pace	07-E-os	E-os	255	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:53723	8	625	107	94	214	1	0.02		
+lost-0-loss0-pace	pace	08-C0	C0	835	done	1	2	2			87	0	1	[::ffff:10.2.0.2]:35483	8	45	190	176	376	1	0.07		
+lost-0-loss0-pace	pace	08-D1	D1	366	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:48162	8	512	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	08-E-err	E-err	817	done	1	2	61	62	61	103	0	1	[::ffff:10.2.0.2]:38002	8	61	199	174	375	1	0.03		
+lost-0-loss0-pace	pace	08-E-os	E-os	217	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:47841	8	663	106	94	214	1	0.03		
+lost-0-loss0-pace	pace	09-C0	C0	307	done	1	2	2			613	0	1	[::ffff:10.2.0.2]:42240	8	571	189	176	376	1	0.03		
+lost-0-loss0-pace	pace	09-D1	D1	112	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:38349	8	766	106	94	214	1	0.03		
+lost-0-loss0-pace	pace	09-E-err	E-err	709	done	1	2	171	171	171	213	0	1	[::ffff:10.2.0.2]:52153	8	171	200	174	375	1	0.03		
+lost-0-loss0-pace	pace	09-E-os	E-os	716	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:39924	8	160	267	94	216	0	0.08		
+lost-0-loss0-pace	pace	10-C0	C0	538	done	1	2	2			380	0	1	[::ffff:10.2.0.2]:40326	8	338	189	176	376	1	0.05		
+lost-0-loss0-pace	pace	10-D1	D1	300	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:53529	8	576	107	94	214	1	0.10		
+lost-0-loss0-pace	pace	10-E-err	E-err	197	done	1	2	678	678	678	720	0	1	[::ffff:10.2.0.2]:53189	8	678	199	174	375	1	0.03		
+lost-0-loss0-pace	pace	10-E-os	E-os	831	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:34140	8	44	146	132	332	1	0.03		
+lost-0-loss0-pace	pace	11-C0	C0	165	done	1	2	2			754	0	1	[::ffff:10.2.0.2]:45122	8	712	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	11-D1	D1	96	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:37741	8	782	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	11-E-err	E-err	869	done	1	2	11	11	11	53	0	1	[::ffff:10.2.0.2]:56058	8	11	199	174	375	1	0.04		
+lost-0-loss0-pace	pace	11-E-os	E-os	758	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:50434	8	120	107	94	256	1	0.04		
+lost-0-loss0-pace	pace	12-C0	C0	585	done	1	2	2			338	0	1	[::ffff:10.2.0.2]:37326	8	296	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	12-D1	D1	138	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:53904	8	738	107	94	214	1	0.04		
+lost-0-loss0-pace	pace	12-E-err	E-err	815	done	1	2	64	65	64	106	0	1	[::ffff:10.2.0.2]:59566	8	64	197	174	375	1	0.04		
+lost-0-loss0-pace	pace	12-E-os	E-os	585	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:52922	8	295	107	94	214	1	0.04		
+lost-0-loss0-pace	pace	13-C0	C0	9	done	1	2	2			911	0	1	[::ffff:10.2.0.2]:41106	8	869	188	176	376	1	0.04		
+lost-0-loss0-pace	pace	13-D1	D1	137	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:45606	8	741	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	13-E-err	E-err	429	done	1	2	446	446	446	488	0	1	[::ffff:10.2.0.2]:44823	8	446	198	174	375	1	0.03		
+lost-0-loss0-pace	pace	13-E-os	E-os	459	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:39464	8	419	108	94	214	1	0.03		
+lost-0-loss0-pace	pace	14-C0	C0	39	done	1	2	2			883	0	1	[::ffff:10.2.0.2]:49869	8	841	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	14-D1	D1	709	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:33536	8	169	106	94	214	1	0.03		
+lost-0-loss0-pace	pace	14-E-err	E-err	786	done	1	2	90	90	90	132	0	1	[::ffff:10.2.0.2]:60152	8	90	198	174	375	1	0.03		
+lost-0-loss0-pace	pace	14-E-os	E-os	413	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:47826	8	467	107	94	214	1	0.09		
+lost-0-loss0-pace	pace	15-C0	C0	671	done	1	2	2			246	0	1	[::ffff:10.2.0.2]:49896	8	204	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	15-D1	D1	583	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:59591	8	295	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	15-E-err	E-err	877	done	1	2	3	3	3	45	0	1	[::ffff:10.2.0.2]:58293	8	3	199	174	375	1	0.03		
+lost-0-loss0-pace	pace	15-E-os	E-os	443	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:33203	8	432	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	16-C0	C0	813	done	1	2	1			106	0	1	[::ffff:10.2.0.2]:57101	8	64	190	176	376	1	0.05		
+lost-0-loss0-pace	pace	16-D1	D1	834	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:47555	8	83	109	94	214	1	0.04		
+lost-0-loss0-pace	pace	16-E-err	E-err	779	done	1	2	100	100	100	142	0	1	[::ffff:10.2.0.2]:46306	8	100	199	174	375	1	0.03		
+lost-0-loss0-pace	pace	16-E-os	E-os	550	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:46049	8	328	107	94	214	1	0.03		
+lost-0-loss0-pace	pace	17-C0	C0	457	done	1	2	2			461	0	1	[::ffff:10.2.0.2]:48560	8	419	189	176	376	1	0.03		
+lost-0-loss0-pace	pace	17-D1	D1	719	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:44159	8	160	432	94	214	0	0.04		
+lost-0-loss0-pace	pace	17-E-err	E-err	52	done	1	2	825	825	825	867	0	1	[::ffff:10.2.0.2]:49514	8	825	199	174	375	1	0.04		
+lost-0-loss0-pace	pace	17-E-os	E-os	615	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:47990	8	262	106	94	214	1	0.04		
+lost-0-loss0-pace	pace	18-C0	C0	490	done	1	2	2			428	0	1	[::ffff:10.2.0.2]:38996	8	386	190	176	376	1	0.04		
+lost-0-loss0-pace	pace	18-D1	D1	16	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:52234	8	863	107	94	214	1	0.04		
+lost-0-loss0-pace	pace	18-E-err	E-err	859	done	1	2	20	20	20	62	0	1	[::ffff:10.2.0.2]:40252	8	20	198	174	375	1	0.06		
+lost-0-loss0-pace	pace	18-E-os	E-os	537	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:46689	8	343	107	94	214	1	0.05		
+lost-0-loss0-pace	pace	19-C0	C0	612	done	1	2	2			309	0	1	[::ffff:10.2.0.2]:35575	8	267	190	176	376	1	0.03		
+lost-0-loss0-pace	pace	19-D1	D1	623	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:48163	8	255	106	94	214	1	0.13		
+lost-0-loss0-pace	pace	19-E-err	E-err	828	done	1	2	49	49	49	91	0	1	[::ffff:10.2.0.2]:52861	8	49	199	174	375	1	0.02		
+lost-0-loss0-pace	pace	19-E-os	E-os	223	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:59477	8	655	108	94	214	1	0.03		
+lost-0-loss1-fill	fill	00-C0	C0	0	timeout	1	2	2				0	0								0.07		
+lost-0-loss1-fill	fill	00-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:51422	8	0	196	162	297	1	0.07		
+lost-0-loss1-fill	fill	00-E-err	E-err	0	done	1	2	25	25	25	67	0	1	[::ffff:10.2.0.2]:37668	8	0	202	185	399	1	0.06		
+lost-0-loss1-fill	fill	00-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:48442	8	0	188	162	376	1	0.15		
+lost-0-loss1-fill	fill	01-C0	C0	0	done	1	2	2			67	0	1	[::ffff:10.2.0.2]:44712	8	0	207	187	401	1	0.05		
+lost-0-loss1-fill	fill	01-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:57862	8	0	192	162	296	1	0.05		
+lost-0-loss1-fill	fill	01-E-err	E-err	0	done	1	3	307	307		349	0	1	[::ffff:10.2.0.2]:46755	8	0	485	467	681	1	0.07		
+lost-0-loss1-fill	fill	01-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:38268	8	0	184	162	376	1	0.07		
+lost-0-loss1-fill	fill	02-C0	C0	0	timeout	1	2	2				0	0								0.09		
+lost-0-loss1-fill	fill	02-D1	D1	0	done	2	3	2	2		44	0	1	[::ffff:10.2.0.2]:56697	8	0	195	162	297	1	0.04		
+lost-0-loss1-fill	fill	02-E-err	E-err	0	done	1	2	296	296		338	0	1	[::ffff:10.2.0.2]:52091	8	0	483	456	670	1	0.04		
+lost-0-loss1-fill	fill	02-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:51629	8	0	184	162	376	1	0.05		
+lost-0-loss1-fill	fill	03-C0	C0	0	timeout	1	2	2				0	0								0.06		
+lost-0-loss1-fill	fill	03-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:36346	8	0	191	162	296	1	0.05		
+lost-0-loss1-fill	fill	03-E-err	E-err	0	done	1	2	300	301		342	0	1	[::ffff:10.2.0.2]:55756	8	0	482	461	675	1	0.05		
+lost-0-loss1-fill	fill	03-E-os	E-os	0	done	1	3	2	2		45	0	1	[::ffff:10.2.0.2]:48941	8	0	185	162	377	1	0.05		
+lost-0-loss1-fill	fill	04-C0	C0	0	timeout	1	2	2				0	0								0.15		
+lost-0-loss1-fill	fill	04-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:47043	8	0	194	162	297	1	0.04		
+lost-0-loss1-fill	fill	04-E-err	E-err	0	done	1	2	302	303		344	0	1	[::ffff:10.2.0.2]:40040	8	0	489	463	677	1	0.05		
+lost-0-loss1-fill	fill	04-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:55055	8	0	185	162	376	1	0.05		
+lost-0-loss1-fill	fill	05-C0	C0	0	timeout	1	2	2				0	0								0.07		
+lost-0-loss1-fill	fill	05-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:49310	8	0	195	162	297	1	0.06		
+lost-0-loss1-fill	fill	05-E-err	E-err	0	done	1	2	306	306		348	0	1	[::ffff:10.2.0.2]:44424	8	0	607	466	681	1	0.05		
+lost-0-loss1-fill	fill	05-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:43412	8	0	189	162	376	1	0.05		
+lost-0-loss1-fill	fill	06-C0	C0	0	timeout	1	2	2				0	0								0.06		
+lost-0-loss1-fill	fill	06-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:33805	8	0	191	162	296	1	0.04		
+lost-0-loss1-fill	fill	06-E-err	E-err	0	done	1	2	307	307		349	0	1	[::ffff:10.2.0.2]:52531	8	0	493	467	681	1	0.04		
+lost-0-loss1-fill	fill	06-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:43520	8	0	188	162	376	1	0.05		
+lost-0-loss1-fill	fill	07-C0	C0	0	timeout	1	2	2				0	0								0.06		
+lost-0-loss1-fill	fill	07-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:58237	8	0	301	162	296	1	0.07		
+lost-0-loss1-fill	fill	07-E-err	E-err	0	done	1	2	308	308		350	0	1	[::ffff:10.2.0.2]:41937	8	0	603	468	683	1	0.03		
+lost-0-loss1-fill	fill	07-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:37448	8	0	188	162	376	1	0.05		
+lost-0-loss1-fill	fill	08-C0	C0	0	timeout	1	2	2				0	0								0.13		
+lost-0-loss1-fill	fill	08-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:37334	8	0	302	162	296	0	0.05		
+lost-0-loss1-fill	fill	08-E-err	E-err	0	done	1	2	308	308		350	0	1	[::ffff:10.2.0.2]:43783	8	0	491	468	683	1	0.04		
+lost-0-loss1-fill	fill	08-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:34080	8	0	184	162	376	1	0.07		
+lost-0-loss1-fill	fill	09-C0	C0	0	timeout	1	2	2				0	0								0.07		
+lost-0-loss1-fill	fill	09-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:60978	8	0	194	162	296	1	0.04		
+lost-0-loss1-fill	fill	09-E-err	E-err	0	done	1	2	308	308		350	0	1	[::ffff:10.2.0.2]:44506	8	0	493	468	683	1	0.04		
+lost-0-loss1-fill	fill	09-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:55947	8	0	184	162	376	1	0.04		
+lost-0-loss1-fill	fill	10-C0	C0	0	timeout	1	2	2				0	0								0.07		
+lost-0-loss1-fill	fill	10-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:44649	8	0	195	162	296	1	0.04		
+lost-0-loss1-fill	fill	10-E-err	E-err	0	done	1	2	307	307		349	0	1	[::ffff:10.2.0.2]:50637	8	0	484	467	682	1	0.07		
+lost-0-loss1-fill	fill	10-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:55037	8	0	184	162	376	1	0.04		
+lost-0-loss1-fill	fill	11-C0	C0	0	timeout	1	2	2				0	0								0.05		
+lost-0-loss1-fill	fill	11-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:50122	8	0	191	162	296	1	0.03		
+lost-0-loss1-fill	fill	11-E-err	E-err	0	done	1	2	301	302		343	0	1	[::ffff:10.2.0.2]:37099	8	0	488	462	676	1	0.05		
+lost-0-loss1-fill	fill	11-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:59646	8	0	189	162	376	1	0.05		
+lost-0-loss1-fill	fill	12-C0	C0	0	timeout	1	2	2				0	0								0.06		
+lost-0-loss1-fill	fill	12-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:42260	8	0	195	162	296	1	0.04		
+lost-0-loss1-fill	fill	12-E-err	E-err	0	done	1	2	306	306		348	0	1	[::ffff:10.2.0.2]:33423	8	0	493	466	680	1	0.04		
+lost-0-loss1-fill	fill	12-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:35869	8	0	183	162	376	1	0.03		
+lost-0-loss1-fill	fill	13-C0	C0	0	timeout	1	2	2				0	0								0.07		
+lost-0-loss1-fill	fill	13-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:59170	8	0	194	162	296	1	0.04		
+lost-0-loss1-fill	fill	13-E-err	E-err	0	done	1	2	308	309		350	0	1	[::ffff:10.2.0.2]:54372	8	0	494	469	683	1	0.04		
+lost-0-loss1-fill	fill	13-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:44566	8	0	188	162	376	1	0.04		
+lost-0-loss1-fill	fill	14-C0	C0	0	timeout	1	2	2				0	0								0.08		
+lost-0-loss1-fill	fill	14-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:50613	8	0	195	162	297	1	0.05		
+lost-0-loss1-fill	fill	14-E-err	E-err	0	done	1	2	303	303		345	0	1	[::ffff:10.2.0.2]:53671	8	0	485	463	677	1	0.05		
+lost-0-loss1-fill	fill	14-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:55388	8	0	188	162	376	1	0.03		
+lost-0-loss1-fill	fill	15-C0	C0	0	timeout	1	2	2				0	0								0.06		
+lost-0-loss1-fill	fill	15-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:59292	8	0	195	162	296	1	0.04		
+lost-0-loss1-fill	fill	15-E-err	E-err	0	done	1	2	25	25	25	67	0	1	[::ffff:10.2.0.2]:46093	8	0	207	185	400	1	0.05		
+lost-0-loss1-fill	fill	15-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:39496	8	0	179	162	376	1	0.04		
+lost-0-loss1-fill	fill	16-C0	C0	0	timeout	1	2	2				0	0								0.10		
+lost-0-loss1-fill	fill	16-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:38123	8	0	194	162	296	1	0.04		
+lost-0-loss1-fill	fill	16-E-err	E-err	0	done	1	2	306	307		348	0	1	[::ffff:10.2.0.2]:59863	8	0	493	467	681	1	0.05		
+lost-0-loss1-fill	fill	16-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:41706	8	0	188	162	376	1	0.10		
+lost-0-loss1-fill	fill	17-C0	C0	0	timeout	1	2	2				0	0								0.05		
+lost-0-loss1-fill	fill	17-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:49275	8	0	193	162	296	1	0.04		
+lost-0-loss1-fill	fill	17-E-err	E-err	0	done	1	2	297	297		339	0	1	[::ffff:10.2.0.2]:57778	8	0	599	457	671	1	0.03		
+lost-0-loss1-fill	fill	17-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:56144	8	0	184	162	376	1	0.05		
+lost-0-loss1-fill	fill	18-C0	C0	0	timeout	1	2	2				0	0								0.14		
+lost-0-loss1-fill	fill	18-D1	D1	0	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:35779	8	0	194	162	296	1	0.07		
+lost-0-loss1-fill	fill	18-E-err	E-err	0	done	1	2	306	306		348	0	1	[::ffff:10.2.0.2]:37465	8	0	488	466	680	1	0.05		
+lost-0-loss1-fill	fill	18-E-os	E-os	0	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:47351	8	0	183	162	376	1	0.06		
+lost-0-loss1-fill	fill	19-C0	C0	0	timeout	1	2	2				0	0								0.05		
+lost-0-loss1-fill	fill	19-D1	D1	0	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:50004	8	0	194	162	296	1	0.05		
+lost-0-loss1-fill	fill	19-E-err	E-err	0	done	1	2	303	303		345	0	1	[::ffff:10.2.0.2]:54069	8	0	489	463	677	1	0.04		
+lost-0-loss1-fill	fill	19-E-os	E-os	0	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:59036	8	0	192	162	376	1	0.05		
+lost-0-loss1-pace	pace	00-C0	C0	623	done	1	2	1			296	0	1	[::ffff:10.2.0.2]:34170	8	254	189	176	377	1	0.03		
+lost-0-loss1-pace	pace	00-D1	D1	183	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:33242	8	695	109	94	214	1	0.03		
+lost-0-loss1-pace	pace	00-E-err	E-err	392	done	1	2	484	484	484	526	0	1	[::ffff:10.2.0.2]:50948	8	483	199	174	375	1	0.06		
+lost-0-loss1-pace	pace	00-E-os	E-os	494	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:50001	8	385	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	01-C0	C0	720	done	1	2	2			199	0	1	[::ffff:10.2.0.2]:59697	8	157	190	176	377	1	0.05		
+lost-0-loss1-pace	pace	01-D1	D1	15	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:33238	8	862	107	94	214	1	0.06		
+lost-0-loss1-pace	pace	01-E-err	E-err	877	done	1	2	93	93	93	134	0	1	[::ffff:10.2.0.2]:43088	8	-1	282	267	467	1	0.02		
+lost-0-loss1-pace	pace	01-E-os	E-os	44	done	1	2	1	2		44	0	1	[::ffff:10.2.0.2]:52047	8	834	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	02-C0	C0	330	done	1	2	1			586	0	1	[::ffff:10.2.0.2]:56564	8	544	189	176	376	1	0.04		
+lost-0-loss1-pace	pace	02-D1	D1	761	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:33817	8	118	109	94	214	1	0.02		
+lost-0-loss1-pace	pace	02-E-err	E-err	847	done	1	2	33	34	33	76	0	3	[::ffff:10.2.0.2]:33734,[::ffff:10.2.0.2]:41727,[::ffff:10.2.0.2]:46768	8	33	199	174	375	1	0.04		
+lost-0-loss1-pace	pace	02-E-os	E-os	795	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:48669	8	83	108	94	293	1	0.06		
+lost-0-loss1-pace	pace	03-C0	C0	813	done	1	2	1			106	0	1	[::ffff:10.2.0.2]:45197	8	64	269	176	376	1	0.02		
+lost-0-loss1-pace	pace	03-D1	D1	239	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:45159	8	637	109	94	214	1	0.04		
+lost-0-loss1-pace	pace	03-E-err	E-err	696	done	1	2	183	183	183	225	0	1	[::ffff:10.2.0.2]:54516	8	183	198	174	375	1	0.02		
+lost-0-loss1-pace	pace	03-E-os	E-os	362	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:47719	8	516	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	04-C0	C0	26	done	1	2	1			895	0	1	[::ffff:10.2.0.2]:38191	8	854	190	176	376	1	0.02		
+lost-0-loss1-pace	pace	04-D1	D1	352	done	2	2	1	1		44	0	1	[::ffff:10.2.0.2]:60172	8	527	111	94	214	1	0.04		
+lost-0-loss1-pace	pace	04-E-err	E-err	511	done	1	2	368	369	368	410	0	2	[::ffff:10.2.0.2]:35571,[::ffff:10.2.0.2]:50800	8	368	459	174	375	0	0.12		
+lost-0-loss1-pace	pace	04-E-os	E-os	761	done	1	2	1	2		43	0	1	[::ffff:10.2.0.2]:37380	8	119	107	94	257	1	0.03		
+lost-0-loss1-pace	pace	05-C0	C0	588	done	1	2	2			334	0	1	[::ffff:10.2.0.2]:46340	8	292	189	175	376	1	0.02		
+lost-0-loss1-pace	pace	05-D1	D1	469	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:45377	8	411	108	94	214	1	0.03		
+lost-0-loss1-pace	pace	05-E-err	E-err	434	done	1	2	442	442	442	484	0	1	[::ffff:10.2.0.2]:50705	8	442	199	174	375	1	0.02		
+lost-0-loss1-pace	pace	05-E-os	E-os	373	done	1	2	2	2		44	0	1	[::ffff:10.2.0.2]:36399	8	505	109	94	214	1	0.03		
+lost-0-loss1-pace	pace	06-C0	C0	523	done	1	2	1			396	0	1	[::ffff:10.2.0.2]:38639	8	355	270	175	376	1	0.03		
+lost-0-loss1-pace	pace	06-D1	D1	690	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:43167	8	185	107	94	214	1	0.02		
+lost-0-loss1-pace	pace	06-E-err	E-err	595	done	1	2	285	285	285	326	0	1	[::ffff:10.2.0.2]:42769	8	285	199	174	374	1	0.03		
+lost-0-loss1-pace	pace	06-E-os	E-os	127	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:44829	8	752	385	94	214	0	0.03		
+lost-0-loss1-pace	pace	07-C0	C0	910	done	1	2	2			105	0	1	[::ffff:10.2.0.2]:35177	8	-31	253	238	439	1	0.03		
+lost-0-loss1-pace	pace	07-D1	D1	918	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:40910	8	83	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	07-E-err	E-err	815	done	1	2	62	62	62	105	0	1	[::ffff:10.2.0.2]:54268	8	62	199	174	374	1	0.03		
+lost-0-loss1-pace	pace	07-E-os	E-os	515	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:49188	8	362	107	94	214	1	0.02		
+lost-0-loss1-pace	pace	08-C0	C0	166	done	1	2	1			755	0	1	[::ffff:10.2.0.2]:52534	8	713	190	176	376	1	0.03		
+lost-0-loss1-pace	pace	08-D1	D1	749	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:49584	8	127	108	94	214	1	0.04		
+lost-0-loss1-pace	pace	08-E-err	E-err	6	done	1	2	871	871	871	913	0	1	[::ffff:10.2.0.2]:43838	8	871	198	174	375	1	0.02		
+lost-0-loss1-pace	pace	08-E-os	E-os	591	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:35140	8	284	110	94	214	1	0.04		
+lost-0-loss1-pace	pace	09-C0	C0	758	done	1	2	1			161	0	1	[::ffff:10.2.0.2]:52377	8	120	190	175	376	1	0.02		
+lost-0-loss1-pace	pace	09-D1	D1	102	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:56785	8	778	106	94	214	1	0.07		
+lost-0-loss1-pace	pace	09-E-err	E-err	564	done	1	2	314	314	314	356	0	1	[::ffff:10.2.0.2]:37322	8	314	198	174	374	1	0.03		
+lost-0-loss1-pace	pace	09-E-os	E-os	263	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:50704	8	615	108	94	214	1	0.03		
+lost-0-loss1-pace	pace	10-C0	C0	388	done	1	2	1			531	0	1	[::ffff:10.2.0.2]:35741	8	489	270	175	376	1	0.06		
+lost-0-loss1-pace	pace	10-D1	D1	924	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:58817	8	82	108	94	214	1	0.02		
+lost-0-loss1-pace	pace	10-E-err	E-err	210	done	1	2	666	666	666	707	0	2	[::ffff:10.2.0.2]:48677,[::ffff:10.2.0.2]:51767	8	665	493	174	375	0	0.02		
+lost-0-loss1-pace	pace	10-E-os	E-os	680	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:53117	8	198	108	94	214	1	0.02		
+lost-0-loss1-pace	pace	11-C0	C0	811	done	1	1	1			110	0	1	[::ffff:10.2.0.2]:57776	8	68	189	175	376	1	0.02		
+lost-0-loss1-pace	pace	11-D1	D1	111	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:40580	8	767	107	94	214	1	0.02		
+lost-0-loss1-pace	pace	11-E-err	E-err	525	done	1	1	351	351	351	393	0	1	[::ffff:10.2.0.2]:39582	8	351	269	174	374	1	0.04		
+lost-0-loss1-pace	pace	11-E-os	E-os	18	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:57151	8	859	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	12-C0	C0	517	done	1	2	1			403	0	1	[::ffff:10.2.0.2]:58671	8	361	191	176	376	1	0.03		
+lost-0-loss1-pace	pace	12-D1	D1	674	done	2	2	2	2		43	0	1	[::ffff:10.2.0.2]:47138	8	206	107	94	214	1	0.02		
+lost-0-loss1-pace	pace	12-E-err	E-err	815	done	1	2	63	64	63	105	0	2	[::ffff:10.2.0.2]:40016,[::ffff:10.2.0.2]:40136	8	63	199	175	375	1	0.03		
+lost-0-loss1-pace	pace	12-E-os	E-os	896	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:46205	8	-18	191	175	376	1	0.03		
+lost-0-loss1-pace	pace	13-C0	C0	6	done	1	2	1			912	0	1	[::ffff:10.2.0.2]:51138	8	870	189	176	376	1	0.04		
+lost-0-loss1-pace	pace	13-D1	D1	819	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:35107	8	83	108	94	214	1	0.03		
+lost-0-loss1-pace	pace	13-E-err	E-err	237	done	1	2	639	639	639	681	0	1	[::ffff:10.2.0.2]:45372	8	639	199	174	375	1	0.03		
+lost-0-loss1-pace	pace	13-E-os	E-os	364	done	1	2	2	2		43	0	1	[::ffff:10.2.0.2]:58868	8	515	108	94	214	1	0.03		
+lost-0-loss1-pace	pace	14-C0	C0	157	done	1	2	1			762	0	1	[::ffff:10.2.0.2]:35167	8	720	190	176	376	1	0.07		
+lost-0-loss1-pace	pace	14-D1	D1	575	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:45389	8	1083	111	94	214	1	0.02		
+lost-0-loss1-pace	pace	14-E-err	E-err	725	done	1	2	153	153	153	195	0	1	[::ffff:10.2.0.2]:57511	8	153	267	174	375	1	0.03		
+lost-0-loss1-pace	pace	14-E-os	E-os	293	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:36468	8	586	387	94	214	0	0.02		
+lost-0-loss1-pace	pace	15-C0	C0	793	done	1	2	1			127	0	1	[::ffff:10.2.0.2]:45320	8	85	190	176	376	1	0.03		
+lost-0-loss1-pace	pace	15-D1	D1	593	done	2	2	2	2		44	0	1	[::ffff:10.2.0.2]:39358	8	282	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	15-E-err	E-err	696	done	1	2	181	181	181	223	0	1	[::ffff:10.2.0.2]:60180	8	181	199	174	375	1	0.03		
+lost-0-loss1-pace	pace	15-E-os	E-os	584	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:37295	8	293	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	16-C0	C0	266	done	1	2	1			656	0	1	[::ffff:10.2.0.2]:35313	8	614	190	176	376	1	0.04		
+lost-0-loss1-pace	pace	16-D1	D1	394	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:60738	8	486	107	94	214	1	0.04		
+lost-0-loss1-pace	pace	16-E-err	E-err	430	done	1	2	448	448	448	490	0	1	[::ffff:10.2.0.2]:49954	8	448	198	174	375	1	0.04		
+lost-0-loss1-pace	pace	16-E-os	E-os	139	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:50824	8	738	107	94	214	1	0.03		
+lost-0-loss1-pace	pace	17-C0	C0	742	done	1	2	1			174	0	1	[::ffff:10.2.0.2]:33298	8	133	261	176	376	1	0.03		
+lost-0-loss1-pace	pace	17-D1	D1	122	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:49948	8	756	107	94	214	1	0.02		
+lost-0-loss1-pace	pace	17-E-err	E-err	689	done	1	2	189	189	189	231	0	1	[::ffff:10.2.0.2]:53782	8	189	199	174	374	1	0.03		
+lost-0-loss1-pace	pace	17-E-os	E-os	865	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:34793	8	13	180	163	363	1	0.03		
+lost-0-loss1-pace	pace	18-C0	C0	401	done	1	2	1			516	0	1	[::ffff:10.2.0.2]:44930	8	474	189	176	376	1	0.03		
+lost-0-loss1-pace	pace	18-D1	D1	218	done	2	2	1	1		43	0	1	[::ffff:10.2.0.2]:48228	8	660	108	94	214	1	0.02		
+lost-0-loss1-pace	pace	18-E-err	E-err	464	done	1	2	414	414	414	456	0	1	[::ffff:10.2.0.2]:34770	8	414	199	174	375	1	0.02		
+lost-0-loss1-pace	pace	18-E-os	E-os	569	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:52128	8	311	340	94	214	0	0.04		
+lost-0-loss1-pace	pace	19-C0	C0	83	done	1	2	1			836	0	1	[::ffff:10.2.0.2]:42398	8	794	190	176	376	1	0.03		
+lost-0-loss1-pace	pace	19-D1	D1	805	done	2	2	1	2		43	0	1	[::ffff:10.2.0.2]:43223	8	83	109	94	214	1	0.02		
+lost-0-loss1-pace	pace	19-E-err	E-err	446	done	1	2	434	434	434	476	0	1	[::ffff:10.2.0.2]:40416	8	434	199	174	375	1	0.09		
+lost-0-loss1-pace	pace	19-E-os	E-os	689	done	1	2	1	1		43	0	1	[::ffff:10.2.0.2]:56429	8	187	107	94	214	1	0.03		
+lost-500-loss0-fill	fill	00-C0	C0	0	timeout	1	502	502				0	0								0.07		
+lost-500-loss0-fill	fill	00-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:51499	8	0	693	662	797	1	0.04		
+lost-500-loss0-fill	fill	00-E-err	E-err	0	done	1	502	607	607		649	0	1	[::ffff:10.2.0.2]:52609	8	0	794	767	982	1	0.12		
+lost-500-loss0-fill	fill	00-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:32970	8	0	684	662	877	1	0.04		
+lost-500-loss0-fill	fill	01-C0	C0	0	timeout	1	502	502				0	0								0.04		
+lost-500-loss0-fill	fill	01-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:44868	8	0	695	662	797	1	0.03		
+lost-500-loss0-fill	fill	01-E-err	E-err	0	done	1	502	601	601		643	0	1	[::ffff:10.2.0.2]:41986	8	0	783	761	976	1	0.04		
+lost-500-loss0-fill	fill	01-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:37548	8	0	689	662	877	1	0.02		
+lost-500-loss0-fill	fill	02-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss0-fill	fill	02-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:43738	8	0	694	662	797	1	0.04		
+lost-500-loss0-fill	fill	02-E-err	E-err	0	done	1	502	597	597		639	0	1	[::ffff:10.2.0.2]:38930	8	0	785	757	972	1	0.04		
+lost-500-loss0-fill	fill	02-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:46573	8	0	684	662	877	1	0.03		
+lost-500-loss0-fill	fill	03-C0	C0	0	timeout	1	502	502		22		0	0								0.12		
+lost-500-loss0-fill	fill	03-D1	D1	0	done	2	502	502	502	26	544	0	1	[::ffff:10.2.0.2]:47127	8	0	693	662	797	1	0.03		
+lost-500-loss0-fill	fill	03-E-err	E-err	0	done	1	502	637	637	22	679	0	1	[::ffff:10.2.0.2]:41007	8	0	824	797	1011	1	0.03		
+lost-500-loss0-fill	fill	03-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:54518	8	0	689	662	877	1	0.04		
+lost-500-loss0-fill	fill	04-C0	C0	0	timeout	1	502	502				0	0								0.06		
+lost-500-loss0-fill	fill	04-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:48911	8	0	695	662	797	1	0.03		
+lost-500-loss0-fill	fill	04-E-err	E-err	0	done	1	502	646	646	26	688	0	1	[::ffff:10.2.0.2]:39785	8	0	830	806	1021	1	0.06		
+lost-500-loss0-fill	fill	04-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:51733	8	0	684	662	877	1	0.06		
+lost-500-loss0-fill	fill	05-C0	C0	0	timeout	1	502	502				0	0								0.05		
+lost-500-loss0-fill	fill	05-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:55271	8	0	693	662	797	1	0.05		
+lost-500-loss0-fill	fill	05-E-err	E-err	0	done	1	502	612	612		654	0	1	[::ffff:10.2.0.2]:51229	8	0	799	772	987	1	0.04		
+lost-500-loss0-fill	fill	05-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:40144	8	0	684	662	877	1	0.05		
+lost-500-loss0-fill	fill	06-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss0-fill	fill	06-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:54092	8	0	694	662	797	1	0.05		
+lost-500-loss0-fill	fill	06-E-err	E-err	0	done	1	502	601	602		643	0	1	[::ffff:10.2.0.2]:51083	8	0	784	762	976	1	0.03		
+lost-500-loss0-fill	fill	06-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:45660	8	0	689	662	877	1	0.04		
+lost-500-loss0-fill	fill	07-C0	C0	0	timeout	1	502	502				0	0								0.07		
+lost-500-loss0-fill	fill	07-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:37695	8	0	694	662	797	1	0.04		
+lost-500-loss0-fill	fill	07-E-err	E-err	0	done	1	502	601	601		643	0	1	[::ffff:10.2.0.2]:34696	8	0	785	761	976	1	0.04		
+lost-500-loss0-fill	fill	07-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:49993	8	0	685	662	877	1	0.04		
+lost-500-loss0-fill	fill	08-C0	C0	0	timeout	1	502	502		26		0	0								0.03		
+lost-500-loss0-fill	fill	08-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:52820	8	0	695	662	797	1	0.02		
+lost-500-loss0-fill	fill	08-E-err	E-err	0	done	1	502	608	608		649	0	1	[::ffff:10.2.0.2]:37130	8	0	789	768	982	1	0.03		
+lost-500-loss0-fill	fill	08-E-os	E-os	0	done	1	502	502	502	23	544	0	1	[::ffff:10.2.0.2]:45767	8	0	694	662	877	1	0.03		
+lost-500-loss0-fill	fill	09-C0	C0	0	timeout	1	502	502				0	0								0.04		
+lost-500-loss0-fill	fill	09-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:47503	8	0	693	662	797	1	0.04		
+lost-500-loss0-fill	fill	09-E-err	E-err	0	done	1	502	610	610		652	0	1	[::ffff:10.2.0.2]:50573	8	0	792	770	984	1	0.04		
+lost-500-loss0-fill	fill	09-E-os	E-os	0	done	1	502	502	502	24	544	0	1	[::ffff:10.2.0.2]:50458	8	0	685	662	877	1	0.05		
+lost-500-loss0-fill	fill	10-C0	C0	0	timeout	1	502	502				0	0								0.04		
+lost-500-loss0-fill	fill	10-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:38227	8	0	694	662	797	1	0.04		
+lost-500-loss0-fill	fill	10-E-err	E-err	0	done	1	502	602	602		644	0	1	[::ffff:10.2.0.2]:38673	8	0	790	762	977	1	0.04		
+lost-500-loss0-fill	fill	10-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:60102	8	0	681	662	877	1	0.03		
+lost-500-loss0-fill	fill	11-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss0-fill	fill	11-D1	D1	0	done	2	502	502	503		544	0	1	[::ffff:10.2.0.2]:46030	8	0	693	663	797	1	0.04		
+lost-500-loss0-fill	fill	11-E-err	E-err	0	done	1	502	601	602		643	0	1	[::ffff:10.2.0.2]:39153	8	0	783	762	976	1	0.03		
+lost-500-loss0-fill	fill	11-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:48597	8	0	686	662	877	1	0.03		
+lost-500-loss0-fill	fill	12-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss0-fill	fill	12-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:43159	8	0	693	662	797	1	0.03		
+lost-500-loss0-fill	fill	12-E-err	E-err	0	done	1	502	613	613		655	0	1	[::ffff:10.2.0.2]:48248	8	0	794	773	987	1	0.03		
+lost-500-loss0-fill	fill	12-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:57641	8	0	690	662	877	1	0.04		
+lost-500-loss0-fill	fill	13-C0	C0	0	timeout	1	502	502				0	0								0.05		
+lost-500-loss0-fill	fill	13-D1	D1	0	done	2	502	502	502	24	544	0	1	[::ffff:10.2.0.2]:44058	8	0	694	662	797	1	0.03		
+lost-500-loss0-fill	fill	13-E-err	E-err	0	done	1	502	613	613		654	0	1	[::ffff:10.2.0.2]:42642	8	0	799	773	987	1	0.04		
+lost-500-loss0-fill	fill	13-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:44911	8	0	689	662	877	1	0.04		
+lost-500-loss0-fill	fill	14-C0	C0	0	timeout	1	502	502				0	0								0.02		
+lost-500-loss0-fill	fill	14-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:56993	8	0	695	662	797	1	0.05		
+lost-500-loss0-fill	fill	14-E-err	E-err	0	done	1	502	612	612		653	0	1	[::ffff:10.2.0.2]:37042	8	0	799	772	986	1	0.04		
+lost-500-loss0-fill	fill	14-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:46835	8	0	690	662	877	1	0.04		
+lost-500-loss0-fill	fill	15-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss0-fill	fill	15-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:60217	8	0	693	662	797	1	0.03		
+lost-500-loss0-fill	fill	15-E-err	E-err	0	done	1	502	612	612		653	0	1	[::ffff:10.2.0.2]:57984	8	0	799	772	986	1	0.03		
+lost-500-loss0-fill	fill	15-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:58021	8	0	689	662	877	1	0.03		
+lost-500-loss0-fill	fill	16-C0	C0	0	timeout	1	502	502				0	0								0.02		
+lost-500-loss0-fill	fill	16-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:57233	8	0	694	662	797	1	0.03		
+lost-500-loss0-fill	fill	16-E-err	E-err	0	done	1	502	608	609		650	0	1	[::ffff:10.2.0.2]:34908	8	0	795	769	983	1	0.03		
+lost-500-loss0-fill	fill	16-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:35783	8	0	678	662	877	1	0.03		
+lost-500-loss0-fill	fill	17-C0	C0	0	timeout	1	502	502				0	0								0.11		
+lost-500-loss0-fill	fill	17-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:48106	8	0	694	662	797	1	0.04		
+lost-500-loss0-fill	fill	17-E-err	E-err	0	done	1	502	597	597		639	0	1	[::ffff:10.2.0.2]:40865	8	0	784	757	972	1	0.03		
+lost-500-loss0-fill	fill	17-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:54898	8	0	684	662	877	1	0.04		
+lost-500-loss0-fill	fill	18-C0	C0	0	timeout	1	502	502		22		0	0								0.04		
+lost-500-loss0-fill	fill	18-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:50478	8	0	694	662	797	1	0.03		
+lost-500-loss0-fill	fill	18-E-err	E-err	0	done	1	502	601	601		643	0	1	[::ffff:10.2.0.2]:35702	8	0	779	761	976	1	0.04		
+lost-500-loss0-fill	fill	18-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:58212	8	0	689	662	877	1	0.04		
+lost-500-loss0-fill	fill	19-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss0-fill	fill	19-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:52319	8	0	692	662	797	1	0.03		
+lost-500-loss0-fill	fill	19-E-err	E-err	0	done	1	502	611	612		653	0	1	[::ffff:10.2.0.2]:46417	8	0	799	772	986	1	0.04		
+lost-500-loss0-fill	fill	19-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:38105	8	0	685	662	877	1	0.04		
+lost-500-loss0-pace	pace	00-C0	C0	667	done	1	502	502		212	902	0	1	[::ffff:10.2.0.2]:33645	8	211	840	825	1025	1	0.04		
+lost-500-loss0-pace	pace	00-D1	D1	478	done	2	502	502	502	399	544	0	1	[::ffff:10.2.0.2]:38744	8	584	108	94	214	1	0.07		
+lost-500-loss0-pace	pace	00-E-err	E-err	135	done	1	502	743	743	743	785	0	1	[::ffff:10.2.0.2]:36438	8	743	198	174	375	1	0.03		
+lost-500-loss0-pace	pace	00-E-os	E-os	778	done	1	502	502	502	102	544	0	1	[::ffff:10.2.0.2]:54264	8	101	591	575	775	1	0.05		
+lost-500-loss0-pace	pace	01-C0	C0	507	done	1	502	502		369	687	0	1	[::ffff:10.2.0.2]:38479	8	369	466	452	653	1	0.04		
+lost-500-loss0-pace	pace	01-D1	D1	580	done	2	502	502	502	299	544	0	1	[::ffff:10.2.0.2]:55832	8	583	109	94	214	1	0.03		
+lost-500-loss0-pace	pace	01-E-err	E-err	120	done	1	502	759	759	759	801	0	1	[::ffff:10.2.0.2]:48256	8	759	198	174	375	1	0.03		
+lost-500-loss0-pace	pace	01-E-os	E-os	303	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:46280	8	574	118	103	303	1	0.05		
+lost-500-loss0-pace	pace	02-C0	C0	332	done	1	502	502			588	0	1	[::ffff:10.2.0.2]:60716	8	546	190	176	376	1	0.03		
+lost-500-loss0-pace	pace	02-D1	D1	15	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:46143	8	863	107	94	214	1	0.04		
+lost-500-loss0-pace	pace	02-E-err	E-err	268	done	1	502	609	610	609	651	0	1	[::ffff:10.2.0.2]:42615	8	609	198	174	375	1	0.07		
+lost-500-loss0-pace	pace	02-E-os	E-os	659	done	1	502	502	502	220	544	0	1	[::ffff:10.2.0.2]:45141	8	219	472	457	657	1	0.02		
+lost-500-loss0-pace	pace	03-C0	C0	676	done	1	502	502		205	899	0	1	[::ffff:10.2.0.2]:49009	8	205	843	829	1029	1	0.02		
+lost-500-loss0-pace	pace	03-D1	D1	487	done	2	502	502	502	392	544	0	1	[::ffff:10.2.0.2]:54287	8	584	108	94	214	1	0.02		
+lost-500-loss0-pace	pace	03-E-err	E-err	873	done	1	502	591	591	7	633	0	1	[::ffff:10.2.0.2]:59254	8	7	773	758	958	1	0.04		
+lost-500-loss0-pace	pace	03-E-os	E-os	809	done	1	502	502	502	69	544	0	1	[::ffff:10.2.0.2]:51388	8	69	622	607	807	1	0.03		
+lost-500-loss0-pace	pace	04-C0	C0	186	done	1	502	502			735	0	1	[::ffff:10.2.0.2]:38517	8	693	190	176	376	1	0.03		
+lost-500-loss0-pace	pace	04-D1	D1	32	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:54246	8	843	110	94	214	1	0.02		
+lost-500-loss0-pace	pace	04-E-err	E-err	385	done	1	502	586	587	493	629	0	1	[::ffff:10.2.0.2]:52280	8	493	283	267	468	1	0.12		
+lost-500-loss0-pace	pace	04-E-os	E-os	357	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:51971	8	522	169	154	354	1	0.03		
+lost-500-loss0-pace	pace	05-C0	C0	232	done	1	502	502			688	0	1	[::ffff:10.2.0.2]:57687	8	646	190	176	376	1	0.03		
+lost-500-loss0-pace	pace	05-D1	D1	631	done	2	502	502	502	250	544	0	1	[::ffff:10.2.0.2]:60778	8	584	109	94	214	1	0.03		
+lost-500-loss0-pace	pace	05-E-err	E-err	628	done	1	502	534	534	250	576	0	1	[::ffff:10.2.0.2]:34085	8	250	475	458	659	1	0.03		
+lost-500-loss0-pace	pace	05-E-os	E-os	7	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:40234	8	869	109	94	214	1	0.03		
+lost-500-loss0-pace	pace	06-C0	C0	458	done	1	502	502		418	554	0	1	[::ffff:10.2.0.2]:59193	8	418	285	270	470	1	0.02		
+lost-500-loss0-pace	pace	06-D1	D1	256	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:48944	8	620	108	94	214	1	0.04		
+lost-500-loss0-pace	pace	06-E-err	E-err	224	done	1	502	655	655	655	697	0	1	[::ffff:10.2.0.2]:48774	8	655	200	174	375	1	0.03		
+lost-500-loss0-pace	pace	06-E-os	E-os	840	done	1	502	502	502	40	544	0	1	[::ffff:10.2.0.2]:51699	8	40	652	636	836	1	0.03		
+lost-500-loss0-pace	pace	07-C0	C0	932	done	1	502	502		42	651	0	1	[::ffff:10.2.0.2]:45508	8	-54	773	785	986	0	0.03		
+lost-500-loss0-pace	pace	07-D1	D1	503	done	2	502	502	502	375	544	0	1	[::ffff:10.2.0.2]:45185	8	584	109	94	214	1	0.03		
+lost-500-loss0-pace	pace	07-E-err	E-err	336	done	1	502	540	540	540	582	0	1	[::ffff:10.2.0.2]:44210	8	540	200	174	375	1	0.02		
+lost-500-loss0-pace	pace	07-E-os	E-os	570	done	1	502	502	502	306	544	0	1	[::ffff:10.2.0.2]:51166	8	306	387	370	571	1	0.03		
+lost-500-loss0-pace	pace	08-C0	C0	757	done	1	502	502		123	819	0	1	[::ffff:10.2.0.2]:41365	8	122	846	831	1031	1	0.03		
+lost-500-loss0-pace	pace	08-D1	D1	36	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:47311	8	840	107	94	214	1	0.03		
+lost-500-loss0-pace	pace	08-E-err	E-err	582	done	1	502	577	577	294	619	0	1	[::ffff:10.2.0.2]:45480	8	294	473	457	658	1	0.02		
+lost-500-loss0-pace	pace	08-E-os	E-os	200	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:44737	8	677	107	94	214	1	0.06		
+lost-500-loss0-pace	pace	09-C0	C0	172	done	1	502	502			748	0	1	[::ffff:10.2.0.2]:53817	8	706	189	176	376	1	0.02		
+lost-500-loss0-pace	pace	09-D1	D1	802	done	2	502	502	502	75	544	0	1	[::ffff:10.2.0.2]:46560	8	584	107	94	214	1	0.07		
+lost-500-loss0-pace	pace	09-E-err	E-err	921	done	1	502	540	540	49	582	0	1	[::ffff:10.2.0.2]:36460	8	-44	730	714	914	1	0.02		
+lost-500-loss0-pace	pace	09-E-os	E-os	261	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:49142	8	618	107	94	258	1	0.03		
+lost-500-loss0-pace	pace	10-C0	C0	254	done	1	502	502			666	0	1	[::ffff:10.2.0.2]:33670	8	625	190	176	376	1	0.04		
+lost-500-loss0-pace	pace	10-D1	D1	131	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:40969	8	746	107	94	214	1	0.09		
+lost-500-loss0-pace	pace	10-E-err	E-err	344	done	1	502	534	534	534	576	0	1	[::ffff:10.2.0.2]:39971	8	534	199	174	375	1	0.04		
+lost-500-loss0-pace	pace	10-E-os	E-os	179	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:44656	8	698	107	94	214	1	0.03		
+lost-500-loss0-pace	pace	11-C0	C0	564	done	1	502	502		313	628	0	1	[::ffff:10.2.0.2]:43136	8	312	464	450	650	1	0.03		
+lost-500-loss0-pace	pace	11-D1	D1	910	done	2	502	502	502	58	544	0	1	[::ffff:10.2.0.2]:34823	8	584	108	94	214	1	0.02		
+lost-500-loss0-pace	pace	11-E-err	E-err	256	done	1	502	623	623	623	665	0	1	[::ffff:10.2.0.2]:56392	8	623	200	174	375	1	0.02		
+lost-500-loss0-pace	pace	11-E-os	E-os	562	done	1	502	502	502	317	544	0	1	[::ffff:10.2.0.2]:48590	8	317	376	360	560	1	0.04		
+lost-500-loss0-pace	pace	12-C0	C0	51	done	1	502	502			868	0	1	[::ffff:10.2.0.2]:38468	8	826	191	176	376	1	0.02		
+lost-500-loss0-pace	pace	12-D1	D1	124	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:54290	8	750	107	94	214	1	0.03		
+lost-500-loss0-pace	pace	12-E-err	E-err	1	done	1	502	877	877	877	919	0	1	[::ffff:10.2.0.2]:51209	8	877	199	174	374	1	0.03		
+lost-500-loss0-pace	pace	12-E-os	E-os	147	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:38711	8	732	190	94	214	1	0.03		
+lost-500-loss0-pace	pace	13-C0	C0	564	done	1	502	502		316	636	0	1	[::ffff:10.2.0.2]:50527	8	316	469	455	655	1	0.03		
+lost-500-loss0-pace	pace	13-D1	D1	177	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:54262	8	701	107	94	214	1	0.03		
+lost-500-loss0-pace	pace	13-E-err	E-err	200	done	1	502	681	681	681	723	0	1	[::ffff:10.2.0.2]:46139	8	681	199	174	375	1	0.02		
+lost-500-loss0-pace	pace	13-E-os	E-os	102	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:38624	8	776	110	94	214	1	0.03		
+lost-500-loss0-pace	pace	14-C0	C0	131	done	1	502	502			787	0	1	[::ffff:10.2.0.2]:38708	8	745	190	176	376	1	0.03		
+lost-500-loss0-pace	pace	14-D1	D1	420	done	2	502	502	502	458	544	0	1	[::ffff:10.2.0.2]:54362	8	583	107	94	214	1	0.03		
+lost-500-loss0-pace	pace	14-E-err	E-err	143	done	1	502	735	735	735	777	0	1	[::ffff:10.2.0.2]:39566	8	735	199	174	375	1	0.05		
+lost-500-loss0-pace	pace	14-E-os	E-os	140	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:39162	8	737	383	94	214	0	0.03		
+lost-500-loss0-pace	pace	15-C0	C0	240	done	1	502	502			681	0	1	[::ffff:10.2.0.2]:46556	8	639	190	176	376	1	0.03		
+lost-500-loss0-pace	pace	15-D1	D1	827	done	2	502	502	502	50	544	0	1	[::ffff:10.2.0.2]:51719	8	583	109	94	214	1	0.02		
+lost-500-loss0-pace	pace	15-E-err	E-err	867	done	1	502	598	598	13	640	0	1	[::ffff:10.2.0.2]:53624	8	13	774	759	959	1	0.02		
+lost-500-loss0-pace	pace	15-E-os	E-os	650	done	1	502	502	502	230	544	0	1	[::ffff:10.2.0.2]:60598	8	230	462	446	647	1	0.03		
+lost-500-loss0-pace	pace	16-C0	C0	474	done	1	502	502		406	718	0	1	[::ffff:10.2.0.2]:38110	8	406	461	446	647	1	0.04		
+lost-500-loss0-pace	pace	16-D1	D1	329	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:46613	8	584	108	94	214	1	0.05		
+lost-500-loss0-pace	pace	16-E-err	E-err	809	done	1	502	664	664	70	706	0	1	[::ffff:10.2.0.2]:46424	8	70	785	768	969	1	0.03		
+lost-500-loss0-pace	pace	16-E-os	E-os	262	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:37425	8	618	108	94	259	1	0.03		
+lost-500-loss0-pace	pace	17-C0	C0	704	done	1	502	502		175	876	0	1	[::ffff:10.2.0.2]:48345	8	175	850	835	1035	1	0.02		
+lost-500-loss0-pace	pace	17-D1	D1	80	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:58933	8	797	106	94	214	1	0.03		
+lost-500-loss0-pace	pace	17-E-err	E-err	115	done	1	502	763	764	763	805	0	1	[::ffff:10.2.0.2]:59170	8	763	200	174	375	1	0.02		
+lost-500-loss0-pace	pace	17-E-os	E-os	144	done	1	502	502	503		544	0	1	[::ffff:10.2.0.2]:44325	8	731	191	94	214	1	0.03		
+lost-500-loss0-pace	pace	18-C0	C0	529	done	1	502	502		350	678	0	1	[::ffff:10.2.0.2]:46957	8	350	477	462	663	1	0.03		
+lost-500-loss0-pace	pace	18-D1	D1	852	done	2	502	502	502	24	544	0	1	[::ffff:10.2.0.2]:56639	8	583	108	94	214	1	0.03		
+lost-500-loss0-pace	pace	18-E-err	E-err	592	done	1	502	564	564	287	606	0	1	[::ffff:10.2.0.2]:40116	8	287	467	451	652	1	0.02		
+lost-500-loss0-pace	pace	18-E-os	E-os	504	done	1	502	502	502	373	544	0	1	[::ffff:10.2.0.2]:35884	8	373	318	304	504	1	0.03		
+lost-500-loss0-pace	pace	19-C0	C0	592	done	1	502	501		289	608	0	1	[::ffff:10.2.0.2]:39837	8	289	468	453	654	1	0.02		
+lost-500-loss0-pace	pace	19-D1	D1	733	done	2	502	502	502	144	544	0	1	[::ffff:10.2.0.2]:49142	8	584	108	94	214	1	0.04		
+lost-500-loss0-pace	pace	19-E-err	E-err	820	done	1	502	642	642	58	684	0	1	[::ffff:10.2.0.2]:35598	8	58	773	758	958	1	0.07		
+lost-500-loss0-pace	pace	19-E-os	E-os	328	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:36296	8	550	141	126	326	1	0.02		
+lost-500-loss1-fill	fill	00-C0	C0	0	timeout	1	502	502				0	0								0.05		
+lost-500-loss1-fill	fill	00-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:59643	8	0	695	662	797	1	0.03		
+lost-500-loss1-fill	fill	00-E-err	E-err	0	done	1	502	612	612		654	0	1	[::ffff:10.2.0.2]:59402	8	0	799	772	987	1	0.10		
+lost-500-loss1-fill	fill	00-E-os	E-os	0	done	1	502	502	502	26	544	0	1	[::ffff:10.2.0.2]:41623	8	0	689	662	876	1	0.02		
+lost-500-loss1-fill	fill	01-C0	C0	0	timeout	1	502	502		0		0	0								0.07		
+lost-500-loss1-fill	fill	01-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:32944	8	0	789	662	797	1	0.04		
+lost-500-loss1-fill	fill	01-E-err	E-err	0	done	1	502	616	616		658	0	1	[::ffff:10.2.0.2]:52167	8	0	804	776	990	1	0.03		
+lost-500-loss1-fill	fill	01-E-os	E-os	0	done	1	502	502	502		543	0	1	[::ffff:10.2.0.2]:35569	8	0	685	662	876	1	0.03		
+lost-500-loss1-fill	fill	02-C0	C0	0	timeout	1	502	502		26		0	0								0.03		
+lost-500-loss1-fill	fill	02-D1	D1	0	done	2	502	502	502	25	544	0	1	[::ffff:10.2.0.2]:58726	8	0	694	662	797	1	0.02		
+lost-500-loss1-fill	fill	02-E-err	E-err	0	done	1	502	610	610		652	0	1	[::ffff:10.2.0.2]:58569	8	0	789	770	984	1	0.03		
+lost-500-loss1-fill	fill	02-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:52686	8	0	685	662	877	1	0.03		
+lost-500-loss1-fill	fill	03-C0	C0	0	timeout	1	502	502				0	0								0.07		
+lost-500-loss1-fill	fill	03-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:47471	8	0	694	662	797	1	0.03		
+lost-500-loss1-fill	fill	03-E-err	E-err	0	done	1	502	615	615		656	0	1	[::ffff:10.2.0.2]:44010	8	0	802	775	989	1	0.02		
+lost-500-loss1-fill	fill	03-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:41769	8	0	690	662	876	1	0.04		
+lost-500-loss1-fill	fill	04-C0	C0	0	timeout	1	502	502				0	0								0.04		
+lost-500-loss1-fill	fill	04-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:35218	8	0	695	662	797	1	0.03		
+lost-500-loss1-fill	fill	04-E-err	E-err	0	done	1	502	617	617		659	0	2	[::ffff:10.2.0.2]:40077,[::ffff:10.2.0.2]:47148	8	0	1114	777	991	0	0.03		
+lost-500-loss1-fill	fill	04-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:36683	8	0	833	662	877	1	0.04		
+lost-500-loss1-fill	fill	05-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss1-fill	fill	05-D1	D1	0	done	2	502	502	502		543	0	1	[::ffff:10.2.0.2]:53569	8	0	693	662	796	1	0.04		
+lost-500-loss1-fill	fill	05-E-err	E-err	0	done	1	502	610	610		652	0	1	[::ffff:10.2.0.2]:38627	8	0	791	770	984	1	0.03		
+lost-500-loss1-fill	fill	05-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:40008	8	0	690	662	877	1	0.03		
+lost-500-loss1-fill	fill	06-C0	C0	0	timeout	1	502	502				0	0								0.04		
+lost-500-loss1-fill	fill	06-D1	D1	0	done	2	502	502	502	26	544	0	1	[::ffff:10.2.0.2]:48022	8	0	694	662	797	1	0.03		
+lost-500-loss1-fill	fill	06-E-err	E-err	0	done	1	502	603	603		644	0	1	[::ffff:10.2.0.2]:44927	8	0	785	763	977	1	0.02		
+lost-500-loss1-fill	fill	06-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:60758	8	0	826	662	877	1	0.03		
+lost-500-loss1-fill	fill	07-C0	C0	0	timeout	1	502	502				0	0								0.12		
+lost-500-loss1-fill	fill	07-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:57626	8	0	694	662	797	1	0.04		
+lost-500-loss1-fill	fill	07-E-err	E-err	0	done	1	502	611	611		653	0	1	[::ffff:10.2.0.2]:53407	8	0	797	771	986	1	0.04		
+lost-500-loss1-fill	fill	07-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:44715	8	0	690	662	877	1	0.03		
+lost-500-loss1-fill	fill	08-C0	C0	0	timeout	1	502	502		26		0	0								0.03		
+lost-500-loss1-fill	fill	08-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:45703	8	0	695	662	797	1	0.03		
+lost-500-loss1-fill	fill	08-E-err	E-err	0	done	1	502	611	611		652	0	1	[::ffff:10.2.0.2]:37658	8	0	793	771	985	1	0.03		
+lost-500-loss1-fill	fill	08-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:35180	8	0	685	662	877	1	0.03		
+lost-500-loss1-fill	fill	09-C0	C0	0	timeout	1	502	502				0	0								0.02		
+lost-500-loss1-fill	fill	09-D1	D1	0	done	2	502	502	502		543	0	1	[::ffff:10.2.0.2]:56004	8	0	692	662	796	1	0.02		
+lost-500-loss1-fill	fill	09-E-err	E-err	0	done	1	501	612	612		653	0	1	[::ffff:10.2.0.2]:49413	8	0	794	772	986	1	0.02		
+lost-500-loss1-fill	fill	09-E-os	E-os	0	done	1	501	502	502		543	0	1	[::ffff:10.2.0.2]:52340	8	0	685	662	876	1	0.02		
+lost-500-loss1-fill	fill	10-C0	C0	0	timeout	1	501	502		0		0	0								0.02		
+lost-500-loss1-fill	fill	10-D1	D1	0	done	2	501	502	502		543	0	1	[::ffff:10.2.0.2]:43751	8	0	693	662	796	1	0.03		
+lost-500-loss1-fill	fill	10-E-err	E-err	0	done	1	502	611	611		653	0	1	[::ffff:10.2.0.2]:60351	8	0	794	771	986	1	0.02		
+lost-500-loss1-fill	fill	10-E-os	E-os	0	done	1	501	501	502		543	0	1	[::ffff:10.2.0.2]:42513	8	0	683	662	876	1	0.03		
+lost-500-loss1-fill	fill	11-C0	C0	0	timeout	1	502	502		25		0	0								0.03		
+lost-500-loss1-fill	fill	11-D1	D1	0	done	2	502	502	502		543	0	1	[::ffff:10.2.0.2]:53332	8	0	693	662	796	1	0.03		
+lost-500-loss1-fill	fill	11-E-err	E-err	0	done	1	502	615	615		656	0	1	[::ffff:10.2.0.2]:35729	8	0	796	775	989	1	0.04		
+lost-500-loss1-fill	fill	11-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:51509	8	0	686	662	877	1	0.02		
+lost-500-loss1-fill	fill	12-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss1-fill	fill	12-D1	D1	0	done	2	502	502	502	24	543	0	1	[::ffff:10.2.0.2]:60269	8	0	694	662	797	1	0.03		
+lost-500-loss1-fill	fill	12-E-err	E-err	0	done	1	501	642	642	25	683	0	1	[::ffff:10.2.0.2]:41040	8	0	825	802	1016	1	0.04		
+lost-500-loss1-fill	fill	12-E-os	E-os	0	done	1	502	502	502	0	544	0	1	[::ffff:10.2.0.2]:50378	8	0	679	662	877	1	0.03		
+lost-500-loss1-fill	fill	13-C0	C0	0	timeout	1	502	502				0	0								0.05		
+lost-500-loss1-fill	fill	13-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:41955	8	0	694	662	797	1	0.03		
+lost-500-loss1-fill	fill	13-E-err	E-err	0	done	1	502	608	608		649	0	1	[::ffff:10.2.0.2]:39080	8	0	793	768	982	1	0.04		
+lost-500-loss1-fill	fill	13-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:36453	8	0	696	662	877	1	0.03		
+lost-500-loss1-fill	fill	14-C0	C0	0	timeout	1	502	502				0	0								0.07		
+lost-500-loss1-fill	fill	14-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:50203	8	0	694	662	797	1	0.03		
+lost-500-loss1-fill	fill	14-E-err	E-err	0	done	1	502	632	632	26	673	0	1	[::ffff:10.2.0.2]:60073	8	0	813	792	1006	1	0.04		
+lost-500-loss1-fill	fill	14-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:60763	8	0	685	662	877	1	0.04		
+lost-500-loss1-fill	fill	15-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss1-fill	fill	15-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:40603	8	0	694	662	797	1	0.04		
+lost-500-loss1-fill	fill	15-E-err	E-err	0	done	1	502	618	618		660	0	1	[::ffff:10.2.0.2]:43793	8	0	801	778	993	1	0.03		
+lost-500-loss1-fill	fill	15-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:38577	8	0	685	662	877	1	0.03		
+lost-500-loss1-fill	fill	16-C0	C0	0	timeout	1	501	502		26		0	0								0.04		
+lost-500-loss1-fill	fill	16-D1	D1	0	done	2	502	502	502		543	0	1	[::ffff:10.2.0.2]:44357	8	0	693	662	796	1	0.04		
+lost-500-loss1-fill	fill	16-E-err	E-err	0	done	1	502	607	607		648	0	1	[::ffff:10.2.0.2]:54352	8	0	794	767	981	1	0.03		
+lost-500-loss1-fill	fill	16-E-os	E-os	0	done	1	502	502	502		543	0	1	[::ffff:10.2.0.2]:33723	8	0	689	662	877	1	0.03		
+lost-500-loss1-fill	fill	17-C0	C0	0	timeout	1	502	502				0	0								0.07		
+lost-500-loss1-fill	fill	17-D1	D1	0	done	2	502	502	502	25	544	0	1	[::ffff:10.2.0.2]:39195	8	0	1693	662	796	0	0.03		
+lost-500-loss1-fill	fill	17-E-err	E-err	0	done	1	502	631	631	25	673	0	1	[::ffff:10.2.0.2]:44381	8	0	812	791	1005	1	0.04		
+lost-500-loss1-fill	fill	17-E-os	E-os	0	done	1	502	502	502		544	0	2	[::ffff:10.2.0.2]:45172	8	0	4846	662	876	0	0.04		
+lost-500-loss1-fill	fill	18-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss1-fill	fill	18-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:41236	8	0	694	662	797	1	0.04		
+lost-500-loss1-fill	fill	18-E-err	E-err	0	done	1	502	605	606		647	0	1	[::ffff:10.2.0.2]:41096	8	0	789	766	980	1	0.04		
+lost-500-loss1-fill	fill	18-E-os	E-os	0	done	1	502	502	502	23	544	0	1	[::ffff:10.2.0.2]:47301	8	0	810	662	877	1	0.03		
+lost-500-loss1-fill	fill	19-C0	C0	0	timeout	1	502	502				0	0								0.03		
+lost-500-loss1-fill	fill	19-D1	D1	0	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:54595	8	0	1694	662	796	0	0.03		
+lost-500-loss1-fill	fill	19-E-err	E-err	0	done	1	502	600	600		642	0	1	[::ffff:10.2.0.2]:60532	8	0	782	760	975	1	0.03		
+lost-500-loss1-fill	fill	19-E-os	E-os	0	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:43662	8	0	684	662	877	1	0.03		
+lost-500-loss1-pace	pace	00-C0	C0	357	done	1	502	502			562	0	1	[::ffff:10.2.0.2]:48651	8	520	189	176	376	1	0.03		
+lost-500-loss1-pace	pace	00-D1	D1	654	done	2	502	502	503	226	545	0	1	[::ffff:10.2.0.2]:48645	8	584	110	94	214	1	0.05		
+lost-500-loss1-pace	pace	00-E-err	E-err	277	done	1	502	599	599	599	640	0	1	[::ffff:10.2.0.2]:40516	8	599	200	174	375	1	0.12		
+lost-500-loss1-pace	pace	00-E-os	E-os	469	done	1	503	502	503	411	545	0	1	[::ffff:10.2.0.2]:59471	8	411	282	266	466	1	0.04		
+lost-500-loss1-pace	pace	01-C0	C0	937	done	1	502	503			919	0	1	[::ffff:10.2.0.2]:51188	9	877	185	175	372	1	0.04		
+lost-500-loss1-pace	pace	01-D1	D1	168	done	2	502	503	503		545	0	1	[::ffff:10.2.0.2]:40871	8	708	106	94	214	1	0.04		
+lost-500-loss1-pace	pace	01-E-err	E-err	763	done	1	502	700	701	117	742	0	1	[::ffff:10.2.0.2]:39104	8	117	773	758	958	1	0.03		
+lost-500-loss1-pace	pace	01-E-os	E-os	514	done	1	502	502	502	362	544	0	1	[::ffff:10.2.0.2]:44186	8	361	330	315	515	1	0.07		
+lost-500-loss1-pace	pace	02-C0	C0	367	done	1	502	502			553	0	1	[::ffff:10.2.0.2]:54544	8	511	189	176	376	1	0.03		
+lost-500-loss1-pace	pace	02-D1	D1	27	done	2	502	503	503		545	0	1	[::ffff:10.2.0.2]:33217	8	849	107	94	214	1	0.03		
+lost-500-loss1-pace	pace	02-E-err	E-err	0	done	1	502	876	876	876	918	0	2	[::ffff:10.2.0.2]:57500,[::ffff:10.2.0.2]:57896	8	876	492	174	375	0	0.04		
+lost-500-loss1-pace	pace	02-E-os	E-os	677	done	1	502	502	502	199	545	0	2	[::ffff:10.2.0.2]:50092	8	199	3939	478	678	0	0.07		
+lost-500-loss1-pace	pace	03-C0	C0	39	done	1	502	502			882	0	1	[::ffff:10.2.0.2]:33824	8	840	190	176	376	1	0.02		
+lost-500-loss1-pace	pace	03-D1	D1	7	done	2	502	502	503		545	0	1	[::ffff:10.2.0.2]:36969	8	869	107	94	214	1	0.03		
+lost-500-loss1-pace	pace	03-E-err	E-err	857	done	1	502	603	603	18	644	0	1	[::ffff:10.2.0.2]:39935	8	18	774	759	959	1	0.03		
+lost-500-loss1-pace	pace	03-E-os	E-os	886	done	1	502	502	503	88	545	0	1	[::ffff:10.2.0.2]:48186	8	-6	693	677	877	1	0.04		
+lost-500-loss1-pace	pace	04-C0	C0	360	done	1	502	502			559	0	1	[::ffff:10.2.0.2]:43498	8	517	189	176	377	1	0.11		
+lost-500-loss1-pace	pace	04-D1	D1	51	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:54997	8	826	495	94	214	0	0.03		
+lost-500-loss1-pace	pace	04-E-err	E-err	784	done	1	502	684	684	91	726	0	1	[::ffff:10.2.0.2]:58982	8	91	782	767	968	1	0.03		
+lost-500-loss1-pace	pace	04-E-os	E-os	236	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:59880	8	640	107	94	237	1	0.03		
+lost-500-loss1-pace	pace	05-C0	C0	320	done	1	502	502			600	0	1	[::ffff:10.2.0.2]:33071	8	558	190	176	377	1	0.03		
+lost-500-loss1-pace	pace	05-D1	D1	588	done	2	503	502	503	286	545	0	1	[::ffff:10.2.0.2]:35176	8	584	109	94	214	1	0.02		
+lost-500-loss1-pace	pace	05-E-err	E-err	638	done	1	502	518	519	239	560	0	1	[::ffff:10.2.0.2]:47812	8	239	470	454	654	1	0.03		
+lost-500-loss1-pace	pace	05-E-os	E-os	413	done	1	502	503	503	463	545	0	1	[::ffff:10.2.0.2]:42628	8	463	231	214	414	1	0.03		
+lost-500-loss1-pace	pace	06-C0	C0	76	done	1	502	502			842	0	1	[::ffff:10.2.0.2]:53767	8	800	190	176	376	1	0.03		
+lost-500-loss1-pace	pace	06-D1	D1	114	done	2	503	502	502		545	0	1	[::ffff:10.2.0.2]:58981	8	762	179	94	214	1	0.04		
+lost-500-loss1-pace	pace	06-E-err	E-err	599	done	1	502	560	560	279	602	0	1	[::ffff:10.2.0.2]:50375	8	279	472	455	655	1	0.02		
+lost-500-loss1-pace	pace	06-E-os	E-os	629	done	1	502	502	503	250	545	0	1	[::ffff:10.2.0.2]:51045	8	250	444	427	627	1	0.04		
+lost-500-loss1-pace	pace	07-C0	C0	617	done	1	502	502		262	588	0	1	[::ffff:10.2.0.2]:38498	8	262	474	461	661	1	0.02		
+lost-500-loss1-pace	pace	07-D1	D1	73	done	2	502	502	503		545	0	1	[::ffff:10.2.0.2]:34281	8	803	182	94	214	1	0.03		
+lost-500-loss1-pace	pace	07-E-err	E-err	490	done	1	502	672	672	387	714	0	2	[::ffff:10.2.0.2]:36126,[::ffff:10.2.0.2]:53422	8	387	476	459	660	1	0.03		
+lost-500-loss1-pace	pace	07-E-os	E-os	585	done	1	502	502	502	292	545	0	1	[::ffff:10.2.0.2]:46359	8	292	401	385	585	1	0.02		
+lost-500-loss1-pace	pace	08-C0	C0	339	done	1	502	502			580	0	1	[::ffff:10.2.0.2]:57533	8	537	189	176	376	1	0.04		
+lost-500-loss1-pace	pace	08-D1	D1	204	done	2	503	503	503		545	0	1	[::ffff:10.2.0.2]:51980	8	673	107	94	214	1	0.06		
+lost-500-loss1-pace	pace	08-E-err	E-err	355	done	1	502	520	521	520	562	0	2	[::ffff:10.2.0.2]:36597,[::ffff:10.2.0.2]:44349	8	520	199	174	375	1	0.03		
+lost-500-loss1-pace	pace	08-E-os	E-os	874	done	1	502	502	502	2	544	0	1	[::ffff:10.2.0.2]:54135	8	2	690	674	874	1	0.04		
+lost-500-loss1-pace	pace	09-C0	C0	280	done	1	502	502			638	0	1	[::ffff:10.2.0.2]:33110	8	596	190	176	376	1	0.03		
+lost-500-loss1-pace	pace	09-D1	D1	746	done	2	502	502	502	130	545	0	1	[::ffff:10.2.0.2]:56044	8	584	109	94	214	1	0.03		
+lost-500-loss1-pace	pace	09-E-err	E-err	76	done	1	502	802	803	802	844	0	1	[::ffff:10.2.0.2]:38527	8	802	275	174	375	1	0.08		
+lost-500-loss1-pace	pace	09-E-os	E-os	483	done	1	503	502	503	392	545	0	1	[::ffff:10.2.0.2]:40143	8	392	300	285	485	1	0.03		
+lost-500-loss1-pace	pace	10-C0	C0	51	done	1	502	502			866	0	1	[::ffff:10.2.0.2]:39181	8	824	189	176	376	1	0.03		
+lost-500-loss1-pace	pace	10-D1	D1	304	done	2	502	502	503		544	0	1	[::ffff:10.2.0.2]:41872	8	584	108	94	214	1	0.02		
+lost-500-loss1-pace	pace	10-E-err	E-err	329	done	1	502	547	547	547	589	0	1	[::ffff:10.2.0.2]:34306	8	547	198	174	375	1	0.03		
+lost-500-loss1-pace	pace	10-E-os	E-os	184	done	1	502	502	503		545	0	1	[::ffff:10.2.0.2]:34251	8	691	107	94	214	1	0.07		
+lost-500-loss1-pace	pace	11-C0	C0	649	done	1	502	502		226	554	0	1	[::ffff:10.2.0.2]:37954	8	226	476	462	662	1	0.04		
+lost-500-loss1-pace	pace	11-D1	D1	864	done	2	502	502	502	14	544	0	1	[::ffff:10.2.0.2]:53148	8	584	108	94	214	1	0.03		
+lost-500-loss1-pace	pace	11-E-err	E-err	167	done	1	502	712	712	712	754	0	1	[::ffff:10.2.0.2]:48992	8	712	199	174	375	1	0.03		
+lost-500-loss1-pace	pace	11-E-os	E-os	894	done	1	502	502	503	75	544	0	1	[::ffff:10.2.0.2]:39579	8	-19	693	676	877	1	0.04		
+lost-500-loss1-pace	pace	12-C0	C0	599	done	1	502	502		277	599	0	1	[::ffff:10.2.0.2]:55268	8	277	470	457	657	1	0.03		
+lost-500-loss1-pace	pace	12-D1	D1	785	done	2	502	502	502	94	544	0	1	[::ffff:10.2.0.2]:59194	8	584	172	94	214	1	0.04		
+lost-500-loss1-pace	pace	12-E-err	E-err	822	done	1	502	640	640	56	682	0	1	[::ffff:10.2.0.2]:50167	8	56	774	758	959	1	0.04		
+lost-500-loss1-pace	pace	12-E-os	E-os	791	done	1	502	502	503	85	545	0	1	[::ffff:10.2.0.2]:38255	8	84	608	592	793	1	0.03		
+lost-500-loss1-pace	pace	13-C0	C0	511	done	1	502	503		368	695	0	1	[::ffff:10.2.0.2]:40736	8	368	534	461	662	1	0.03		
+lost-500-loss1-pace	pace	13-D1	D1	372	done	2	502	502	503		544	0	1	[::ffff:10.2.0.2]:44817	8	584	108	94	214	1	0.03		
+lost-500-loss1-pace	pace	13-E-err	E-err	253	done	1	502	625	625	625	667	0	1	[::ffff:10.2.0.2]:38898	8	625	198	174	375	1	0.03		
+lost-500-loss1-pace	pace	13-E-os	E-os	413	done	1	502	502	503	463	545	0	1	[::ffff:10.2.0.2]:50575	8	463	229	214	414	1	0.02		
+lost-500-loss1-pace	pace	14-C0	C0	464	done	1	502	502		411	548	0	1	[::ffff:10.2.0.2]:46782	8	411	418	271	471	1	0.02		
+lost-500-loss1-pace	pace	14-D1	D1	489	done	2	503	502	503	391	545	0	1	[::ffff:10.2.0.2]:56922	8	584	108	94	214	1	0.03		
+lost-500-loss1-pace	pace	14-E-err	E-err	563	done	1	502	600	601	317	642	0	1	[::ffff:10.2.0.2]:51807	8	316	474	458	659	1	0.03		
+lost-500-loss1-pace	pace	14-E-os	E-os	660	done	1	502	502	502	218	544	0	1	[::ffff:10.2.0.2]:53815	8	217	474	459	659	1	0.06		
+lost-500-loss1-pace	pace	15-C0	C0	311	done	1	502	503			611	0	1	[::ffff:10.2.0.2]:52700	8	569	270	176	376	1	0.03		
+lost-500-loss1-pace	pace	15-D1	D1	613	done	2	502	502	503	263	544	0	1	[::ffff:10.2.0.2]:60607	8	585	109	94	214	1	0.03		
+lost-500-loss1-pace	pace	15-E-err	E-err	686	done	1	502	774	774	190	816	0	1	[::ffff:10.2.0.2]:38555	8	190	774	758	958	1	0.02		
+lost-500-loss1-pace	pace	15-E-os	E-os	214	done	1	502	503	503		545	0	1	[::ffff:10.2.0.2]:56785	8	662	107	94	215	1	0.02		
+lost-500-loss1-pace	pace	16-C0	C0	70	done	1	502	502			851	0	1	[::ffff:10.2.0.2]:57061	8	809	189	176	376	1	0.03		
+lost-500-loss1-pace	pace	16-D1	D1	572	done	2	502	502	502	305	544	0	1	[::ffff:10.2.0.2]:45018	8	584	108	94	214	1	0.06		
+lost-500-loss1-pace	pace	16-E-err	E-err	767	done	1	502	696	696	112	738	0	1	[::ffff:10.2.0.2]:45726	8	112	775	759	959	1	0.03		
+lost-500-loss1-pace	pace	16-E-os	E-os	414	done	1	502	502	502	463	544	0	1	[::ffff:10.2.0.2]:40892	8	463	228	213	414	1	0.04		
+lost-500-loss1-pace	pace	17-C0	C0	593	done	1	502	502		285	613	0	1	[::ffff:10.2.0.2]:33508	8	285	476	462	662	1	0.03		
+lost-500-loss1-pace	pace	17-D1	D1	439	done	2	502	502	503	441	544	0	1	[::ffff:10.2.0.2]:44709	8	584	109	94	214	1	0.03		
+lost-500-loss1-pace	pace	17-E-err	E-err	349	done	1	502	526	526	526	567	0	1	[::ffff:10.2.0.2]:37511	8	526	198	174	375	1	0.03		
+lost-500-loss1-pace	pace	17-E-os	E-os	229	done	1	502	502	502		544	0	1	[::ffff:10.2.0.2]:46495	8	648	107	94	229	1	0.03		
+lost-500-loss1-pace	pace	18-C0	C0	123	done	1	502	502			795	0	1	[::ffff:10.2.0.2]:55252	8	754	190	176	376	1	0.03		
+lost-500-loss1-pace	pace	18-D1	D1	36	done	2	502	503	503		545	0	1	[::ffff:10.2.0.2]:46137	8	840	107	94	214	1	0.04		
+lost-500-loss1-pace	pace	18-E-err	E-err	425	done	1	502	546	546	451	587	0	2	[::ffff:10.2.0.2]:40347,[::ffff:10.2.0.2]:57123	8	451	285	269	469	1	0.06		
+lost-500-loss1-pace	pace	18-E-os	E-os	562	done	1	503	503	503	314	545	0	1	[::ffff:10.2.0.2]:46605	8	313	379	363	564	1	0.03		
+lost-500-loss1-pace	pace	19-C0	C0	329	done	1	502	502			587	0	1	[::ffff:10.2.0.2]:53513	8	546	190	176	376	1	0.03		
+lost-500-loss1-pace	pace	19-D1	D1	180	done	2	502	502	502		544	0	1	[::ffff:10.2.0.2]:34253	8	695	107	94	214	1	0.03		
+lost-500-loss1-pace	pace	19-E-err	E-err	818	done	1	502	654	654	60	696	0	2	[::ffff:10.2.0.2]:49249,[::ffff:10.2.0.2]:51090	8	60	783	768	969	1	0.10		
+lost-500-loss1-pace	pace	19-E-os	E-os	343	done	1	502	502	502		545	0	1	[::ffff:10.2.0.2]:32801	8	535	157	142	342	1	0.03		

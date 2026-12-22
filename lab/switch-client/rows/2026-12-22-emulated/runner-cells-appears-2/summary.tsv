@@ -1,0 +1,17 @@
+# cell	arm	runs	done	moved_or_dialled	bound_early	saturated	inside	median_action_ms	median_wait_ms	median_pred_lo_hi_ms
+appears-loss0-fill	C0	20	20	20	0	0	0/20	24	18	84-258
+appears-loss0-fill	D1	20	20	20	0	0	20/20	0	17	0-214
+appears-loss0-fill	E-err	20	20	0	0	0	0/20		16	94-214
+appears-loss0-fill	E-os	20	20	20	0	0	0/20	0	18	80-255
+appears-loss0-pace	C0	20	20	20	0	0	20/20	658	99	95-255
+appears-loss0-pace	D1	20	20	20	0	0	20/20	0	58	54-174
+appears-loss0-pace	E-err	20	20	20	0	0	18/20	5415	95	94-214
+appears-loss0-pace	E-os	20	20	20	0	0	19/20	0	58	54-174
+appears-loss1-fill	C0	20	20	20	0	0	4/20	24	24	84-258
+appears-loss1-fill	D1	20	20	20	0	0	20/20	0	25	0-214
+appears-loss1-fill	E-err	20	20	0	0	0	2/20		23	94-214
+appears-loss1-fill	E-os	20	20	20	0	0	2/20	0	23	80-254
+appears-loss1-pace	C0	20	20	20	0	0	19/20	547	99	95-256
+appears-loss1-pace	D1	20	20	20	0	0	20/20	0	58	54-174
+appears-loss1-pace	E-err	20	20	20	0	0	17/20	5341	95	94-214
+appears-loss1-pace	E-os	20	20	20	0	0	20/20	0	58	54-174

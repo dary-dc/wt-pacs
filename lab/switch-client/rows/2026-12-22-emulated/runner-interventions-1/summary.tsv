@@ -1,0 +1,7 @@
+
+# cell	arm	runs	done	moved_or_dialled	bound_early	saturated	inside	median_action_ms	median_wait_ms	median_pred_lo_hi_ms
+lost-0	C0	6	6	6	0	0	6/6	849	270	256-456
+lost-0	D1	3	3	3	0	0	3/3	2	107	94-214
+lost-0	E-err	3	3	3	0	0	3/3	579	289	174-375
+lost-0	E-os	6	6	6	0	0	6/6	2	107	94-214
+port	C0	6	6	0	0	0	0/0			-

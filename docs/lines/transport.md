@@ -1,9 +1,8 @@
 # Transport
 
-Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
-`claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
-of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
-71550b59b:docs/lines/transport.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The design is
+Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624 over #623); the rest
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
+71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
@@ -65,35 +64,42 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   protocol's rule; provisional on reading B, which the owner has not chosen; the loss cells in its §The loss cells' results.
 * **T6** the WebSocket as default, fallback or race: a field rate of UDP failures; the WebSocket on a phone's real link
   (the cellular sitting's cell T). Off the host its fill was no slower on clean datacenter paths (a reading, not a rate).
-* **T7** host networking in the deploy: rootful publish ties host networking off the host (one matched pair, 2 768
-  against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
+* **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
+  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
+  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+* **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
+  at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
-  protocol.
-  Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
-  ([`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6), what a move keeps
-  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change costs
-  ([`../transport/evidence/network-change.md`](../transport/evidence/network-change.md)); the handover cell's tool,
-  `lab/session-survival/handover.py`, on the server's path rows (the client's address in each). Owed: the cell's phone run
-  (§5 there; found there: at a reading pace the downloader's 3 s stall never fires, not queued); §6's five measurements,
-  the owner's choice; before §7's first round, a switch offset per round in PR 590's driver, an advocate per option, the
-  lab host serving the page for measurement 2 and the page's build named; the cell's re-dial-over-move test case at
-  3 800, not 4 000.
-* **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
+  protocol. Its studies: which stacks migrate ([`connection-migration.md`](../transport/evidence/connection-migration.md)
+  §6), what a move keeps ([`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), §5 redone against the
+  release, #599), what a change costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes
+  off a reconnect ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
+  ([`network-change-ranking.md`](../transport/evidence/network-change-ranking.md); the owner is asked for the Wi-Fi-switch
+  paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
+  ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
+  run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+* **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
+  runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
+  an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
-* **The exact frame pauses the background download** (the owner, 2026-12-03): not built in any release; an off switch
-  on `claude/exact-levers` (outside the release), timed there.
-* **The transport stacks compared** (`claude/transport-arms`, PR 403; run 2026-11-18/19): every frame exact; fills tie on
-  clean links; after a 5 s silence the TCP arms ×1.35–1.70; H3 and H2 `fetch` answer an ask during a fill faster than
-  WebTransport's TS client (0.50–0.68) (**measured**, one 4-core container, the TUN relay ≤ 90 Mbit/s, `dbts_b1` HTJ2K,
+* **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
+* **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
+  during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
-* **The lab host's results not yet read**: the `-stats` image's path rows (RTT, cwnd, loss per session; no session's
-  rows read); `lab/host/arms.sh` (nothing run against the host). Its minor open point: a deploy key's body printed
-  without its armour lines passes the scrub's second pass (LAB-HOST-DEPLOY-KEY-REVIEW).
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
+  behind, all of it pacing; W's frame 0 behind every frame's first packet
+  ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
+* **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
+  `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
+* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
+* **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
+  583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
+  #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
 
 ## PRs
 
@@ -102,21 +108,23 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #589 | a port-only change keeps the window on the dual-stack socket: quinn-proto patch and two tests (`claude/server-port-change-window`, into the release; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md); raw rows and the upstream draft: `claude/work-ledger:docs/queue/SERVER-PORT-CHANGE-WINDOW/` and its status file) | reviewed blind 2026-12-21, no blocker; gathered with #609 into #623 (`claude/release-gather-product`), the owner's word owed |
-| #609 | the port-only change on a real `[::]` socket, IPv4 and IPv6 clients: four tests ignored without IPv6, their one-run CI workflow at `4a427f523`, not carried into the release (`claude/port-change-ipv6`, over #589's review branch; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md) §IPv6; raw rows: `claude/work-ledger:docs/queue/PORT-CHANGE-IPV6/rows/`) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
-| #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623; the dev image's build still owed |
-| #619 | tests where planted faults passed the gate: the cache's series identity, the server's goodbye grace, the digest check (`claude/test-gaps`; survivors listed in `claude/work-ledger:docs/queue/TEST-GAPS/page.md`, 2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
+| #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
+| #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
+| #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 
 ## Owed runs
 
-* The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
-  host); a device trace for survival (T8); one Safari session (T9).
+* The congestion controller on real links (T1); a device trace for survival (T8); the stall on an iPhone (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* A network change split on a phone (network-change.md §6, measurements 1–3) with #583's tools, driven by `switches.py`
+  timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
+* T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
+  decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
+  the phone's migration and H1–H3 cells with S (#586). Dry runs only; each the phone sitting's.
 
 ## Waits for the owner
 
-* The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11. A host running rootless podman, for T7's
-  last arm, only if rootless is ever the deploy.
+* The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).

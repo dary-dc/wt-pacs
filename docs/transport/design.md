@@ -26,7 +26,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | carriers | one session's bytes over WebTransport, WebSocket, or the race of the two; the same frame session above each | `client/transport/ts/`, `client/transport/wasm/` |
 | endpoint | QUIC and TLS, the ALPN routing, the controller, the windows, the opening ask | `server/src/transport/server.rs`, `tuning.rs` |
 | planner | asks in hand, a fill recited between them, the read-ahead | `server/src/transport/planner.rs` |
-| link | the envelope head then the frame as `Bytes` from the pool; one shared uni stream | `server/src/transport/link.rs`, `server/src/media/frame_pool.rs` |
+| link | the envelope head then the frame as `Bytes` from the pool; one uni stream a frame, every ask ranked above the fill | `server/src/transport/link.rs`, `server/src/media/frame_pool.rs` |
 | native mapping | the same FoD and envelopes on a raw QUIC connection, no HTTP/3 | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping, [`../native/README.md`](../native/README.md) §8 |
 
 ## Rules
@@ -47,10 +47,10 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 
 | choice | date | whose | evidence |
 | --- | --- | --- | --- |
-| `cubic-restart` (Cubic, slow start restarted after a silence) the default controller; `bbr`, `bbr-bound` options; real-world runs decide | 2026-10-02; kept 2026-11-11 | measured rule; the owner | [`transport-conclusions.md`](transport-conclusions.md) §The answer, §1, §3 *After a blink*; [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md) |
+| `bbr` the default controller, with ranked streams; `cubic-restart` (Cubic, slow start restarted after a silence; the default 2026-10-02 to 2026-12-11), `cubic`, `bbr-bound` options; real-world runs decide | 2026-12-11 | measured rule; adopted for the release | [`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted; [`transport-conclusions.md`](transport-conclusions.md) §The answer, §1, §3 *After a blink*; [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md) |
 | Initial window: quinn's default (12 000 B); 32 packets stays an opt-in proposal | 2026-09-19; 2026-10-13 | measured; the owner | [`transport-conclusions.md`](transport-conclusions.md) §3 *The first ask on an idle session*; [`link-conditions.md`](link-conditions.md) §Re-measured, proposed |
 | The opening ask in the session URL (`?ask=`), on by default | 2026-10-02 | measured | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The opening ask; [`../WIRE.md`](../WIRE.md) §The opening ask |
-| One shared media stream (`shared`); `per-frame` a flag | 2026-09-26 | measured | [`../adr/stream-shape.md`](../adr/stream-shape.md); [`transport-conclusions.md`](transport-conclusions.md) §2 |
+| One uni stream a frame, every ask ranked above the fill, no other shape and no setting (the shared stream, the default from 2026-09-26, and `--stream-mode` removed) | 2026-12-02; adopted 2026-12-11 | measured; the owner | [`../adr/stream-shape.md`](../adr/stream-shape.md) §Asks first, §Adopted; [`transport-conclusions.md`](transport-conclusions.md) §2 |
 | The fill and the ask: `stream_frames` for a fill, `request_frame` per ask, an ask ends the fill; one queue with a send window that follows cwnd measured a trade-off, flags off | 2026-10-03; 2026-10-22 | measured; the owner's call open | [`../WIRE.md`](../WIRE.md) §An ask during a fill; [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md) |
 | Flow-control windows: quinn's defaults (a stalled client costs 180 kB) | 2026-09-04 | measured | [`../adr/transport-quic-stream-receive-window-defaults.md`](../adr/transport-quic-stream-receive-window-defaults.md); [`transport-conclusions.md`](transport-conclusions.md) §3 |
 | Early SETTINGS and a probe in every handshake space, build-time crate patches, on | by 2026-10-02 | measured | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Early SETTINGS; [`upstream-wtransport-settings.md`](upstream-wtransport-settings.md) |
@@ -61,6 +61,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
 | The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
 | The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
+| Host networking for the servers (`deploy/compose.host.yml`), rootless: rootless publish through pasta dropped datagrams at its tap, read as loss, in 14 of 36 loads at 0.8–2.9 Gbit/s; none at 218 Mbit/s and 10 ms, where the fills tie | 2026-12-01; measured 2026-12-22 | the owner; measured | [`evidence/rootless-publish.md`](evidence/rootless-publish.md); [`network-mode.md`](network-mode.md) §1, §2, §7 |
 | A stop on a media stream ends that stream only; leaving is the session's close or the control stream's end. A wire change: before, any stream stop was a goodbye | 2026-12-12 | the owner | [`../WIRE.md`](../WIRE.md) §FoD messages; the owner's call on EXACT-BEHIND-FILL (PR 524) |
 
 ## Open
@@ -75,7 +76,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ~83 Mbit/s, HTJ2K wire-bound almost everywhere if its phone decode keeps the cloud's ratio (unmeasured).
   *Decides:* the phone's HTJ2K decode per frame, the loss a radio leaves, loaded RTT per profile.
   *Evidence:* `claude/link-targets:docs/transport/link-profiles.md` (theory, sources; a draft PR), building on
-  [`link-conditions.md`](link-conditions.md).
+  [`link-conditions.md`](link-conditions.md). The phone's HTJ2K decode a frame: pre-registered, not run
+  ([`../client/evidence/exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q1).
 * **HTJ2K alone over WebTransport against TCP-based stacks (HTTP/2 `fetch`, WebSocket) and HTTP/3 `fetch`**, on the
   profiles above, the codec fixed so only the transport varies. *Theory so far, not measured:* HTTP/3 `fetch` in
   Chromium runs the same QUIC stack with the same 6 MB stream window, so on a clean link it should tie, gaining a
@@ -99,13 +101,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
   `claude/design-congestion-controller:docs/transport/transport-conclusions.md` §Proposed: the congestion controller, on real links.
-* **Host networking for the servers.** `deploy/compose.yml` publishes ports; the phone run used `--network host`.
-  *Theory, not measured in a forwarded mode:* rootless publish walks the host stack once a datagram (~16 600 a fill
-  against 750–1 200 sendmsg calls) through a 726 kB tap ring whose drops read as congestion; the proposal is an
-  override with `network_mode: host`, the default unchanged until a check from a client off the host, arms
-  interleaved, tap drops counted. *Measured 2026-12-08, from off the host:* rootful publish ties host networking at one
-  region and 114 ms on a small series; rootless publish unmeasured (the lab host runs rootful only). *Evidence:*
-  [`network-mode.md`](network-mode.md) §1, §2, §5, §6, §7.
+* **Short transfers against a stock HTTP/3 server.** On a namespace rig (relay, 120 ms, 50 Mbit/s, no loss) a cold
+  nginx (the series the first request of a fresh connection) finished the 467 kB AV1 series 5.4 % sooner than
+  `cubic-restart`, and quinn's pacer is all of it: unpaced, W tied it (−0.5 %); both start at 12 000 B. The 17.9 % first
+  measured was nginx's connection warmed by its page (*corrected 2026-12-22*: first read as a 16 kB start of nginx's).
+  A 19 200 B start unpaced beat both, and `bbr`'s 240 kB start beat the warm nginx by 39 % (**measured**, 2026-12-22).
+  W's frame 0 waits behind every frame's first packet there (511 against 245 ms; the cause *theory*). *Decides:* the
+  owner, with T2 and pacing; the real path not rerun. [`evidence/short-transfers-against-http3.md`](evidence/short-transfers-against-http3.md).
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3
@@ -116,9 +118,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
   browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace.
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).
-* **Browsers beyond Chromium:** draft-02 and draft-07 negotiate in Chrome and Firefox; Safari unmeasured, and by
-  report iOS stalls a WebTransport session after 16 MB (recycling measured in the lab only). *Decides:* one Safari
-  session and one frame, and a device check of the stall. [`transport-conclusions.md`](transport-conclusions.md) §9
+* **Browsers beyond Chromium:** draft-02 and draft-07 negotiate in Chrome and Firefox; Safari 27.2 on macOS 15 and 26
+  negotiates and delivers exact, but its session stalls, at about 7 MiB every time on macOS 15 and once in three at
+  23 MiB on macOS 26 (**measured**, loopback, [`evidence/safari-session.md`](evidence/safari-session.md)); by report
+  iOS stalls too (recycling measured in the lab only). *Decides:* a device check of the stall on an iPhone; the
+  owner's choice of recycling for WebKit and its size. [`transport-conclusions.md`](transport-conclusions.md) §9
   items 1, 12; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback.
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP, and a swallowed dial costs 4 s; whether
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
@@ -133,8 +137,17 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
-  What a move would keep, by mechanism and stack, and that this server's dual-stack quinn keeps no window on a port-only
-  change (*derived*): [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md).
+  What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
+  change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
+  [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).
+  0-RTT cannot shorten the cold re-dial (no session cache in Chromium's client; draft-17 keeps the CONNECT out of 0-RTT). For
+  a native reconnect it saves one round trip when the answer fits the unvalidated `3×` budget or the client holds an
+  address token for its new IP; past half an admission bound, one for any answer and two with that token (*theory, source*):
+  [`evidence/reconnect-0rtt.md`](evidence/reconnect-0rtt.md).
+* **Continuing a half-received frame by offset** after a cut, instead of asking it whole again: would save a median
+  of 0.10–0.55 s after the re-dial on 262 kB and 1 MB frames at 10 Mbit/s or 80 ms, under 0.1 s at 50 Mbit/s and
+  40 ms, ~10 ms on 30 kB (*measured*, relay, one container, a derived counterfactual); over the 100 ms bar, so open
+  for a design (wire, server, client). *Decides:* the owner. [`evidence/fill-cut-cost.md`](evidence/fill-cut-cost.md).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
@@ -159,9 +172,9 @@ plane, [`../rig-limits.md`](../rig-limits.md) §3), one DBT volume `dbts_b1` and
 | T4 | the window's kept part on by default | a far jump during the download waited ×3.51 on emulated LTE, ×4.59 on the lossy form (**measured**, [`../design/client.md`](../design/client.md) §3) | after T3; whether one mode (the window) replaces the fill and on-demand modes | the relay, then a phone |
 | T5 | the exact frame on its own session (A) or first in the view's (C) | C's floor ×0.15–0.49 of A's during a download (**derived**, `dbts_b1`; `claude/work-ledger:docs/queue/EXACT-PATH-OPTIONS/page.md` §1); C needs the series named on the wire and a server session over several stores | a race of A against C built and timed (in flight) | the relay |
 | T6 | the WebSocket as default, fallback or race | 90 Mbit/s, 2 ms: fill and scroll tie, first picture not conclusive; 20 Mbit/s, 40 ms, 1 % loss: first picture ties, fill not conclusive (**measured**, 11 rounds a profile, [`../design/wire.md`](../design/wire.md) §1 *Timed since*); a swallowed UDP dial costs 4 s (**measured**); 3–5 % of networks impair UDP (**source**, 2016); off the host, 2026-12-08: the WebSocket and both WebTransport clients reach the lab host and deliver `usb_cine` whole and exact from GitHub-hosted runners at 114–197 ms, the WebSocket's fill no slower there (**measured**, a reading, not a comparison: §In flight *The lab host's first results*) | a field rate of UDP failures; the WebSocket on a phone's real link | a phone on the lab host (the cellular sitting's cell T) |
-| T7 | host networking in the deploy | rootless publish drops at the tap, read as congestion (**theory**, [`../transport/network-mode.md`](network-mode.md) §1, §2); rootful publish against host networking from off the host: 54 of 54 checks exact, the one matched pair a tie, fill 2 768 against 2 770 ms (**measured**, 2026-12-08, one small series, the same §7) | its §6 check with rootless publish, tap drops counted | a host running rootless podman (the lab host runs rootful Docker only) |
+| T7 | host networking in the deploy | rootless publish drops at the tap, read as congestion: **measured** at 0.8–2.9 Gbit/s on one runner's veth (14 of 36 loads), none at 218 Mbit/s and 10 ms, fills tie there ([`evidence/rootless-publish.md`](evidence/rootless-publish.md), 2026-12-22); rootful publish ties host networking from off the host (**measured**, 2026-12-08, [`network-mode.md`](network-mode.md) §7) | decided: host networking kept | the rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin; a NIC and a phone |
 | T8 | survival on a device: handover, screen lock, the idle radio, 3 s and 5 s on a phone, a long outage | relay cells (**measured**, [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival); Chromium keeps a failed dial pending for 5 minutes, so a server back after a short outage is not reached until then (**source**, Chromium's throttle read; without the fix, back 7 s after a 300 s outage and not within 200 s after a 60 s one, **measured**, headless Chromium 141, loopback; `claude/release-2026-12-07:docs/ARCHITECTURE.md` §Re-dial and re-issue). The fix, a dial deadline that doubles up to 120 s, is gathered in PR 494, not on `main` | a device trace, by a pre-registered protocol | a phone, a real link |
-| T9 | WebKit: does Safari negotiate; the iOS stall after 16 MB; `recycleAtBytes` | none on a device; the stall read from WebKit bug 319818, recycling measured in the lab only ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback) | one Safari session and one frame; the stall on an iPhone | an iPhone or a Mac |
+| T9 | WebKit: the iOS stall; `recycleAtBytes` and its size | Safari 27.2 on macOS 15.8.3 and 26.7.3 negotiates and delivers frame 0 exact, 6 of 6 rounds; the WebSocket all 40 MiB exact, 6 of 6; WebTransport stalls after 7 frames of 1 MiB in 3 of 3 rounds on macOS 15, the server waiting for stream credit, and after 23 MiB in 1 of 3 on macOS 26, waiting for byte credit (**measured**; the credits **derived** from the server's close lines; loopback, two macOS runners, [`evidence/safari-session.md`](evidence/safari-session.md)); on macOS 15 the bound is 7 frames a session whatever their size (7 × 128 KiB stalled the same way, 3 of 3, **measured**), so no byte threshold prevents it; recycling measured in the lab only ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback) | the stall on an iPhone; the owner: on macOS 15, a recycle after fewer than 7 frames or the WebSocket | an iPhone |
 | T10 | the open path: a dial before the metadata (PR 491), the viewer's code fetched from the list (PR 492), both gathered in PR 494 | PR 491: 0.97 round trips fewer to frame 0's last byte, 0.90 to its paint; PR 492: a first visit 2.8 round trips sooner, a second a tie, 434 KB on a list visit with an empty cache (**measured**, synthetic study, no loss, 100 and 4 Mbit/s) | the owner: the data cost on a metered link | — |
 | T11 | which delivery on which link | crossovers at 77, 97 and 357 Mbit/s on the round's phone (**derived**, [`../design/delivery.md`](../design/delivery.md) §1 *Open*, eight predictions P1–P8) | real links | a phone |
 

@@ -85,7 +85,7 @@ envelope_len = 4 + coded frame bytes
 
 The coded frame is the bundle's entry as stored, whatever its codec: an HTJ2K codestream or an AV1 payload
 ([`av1/payload-format.md`](av1/payload-format.md)); the series' metadata names the codec, not the envelope.
-Every frame is length-prefixed in every stream mode. `common/frame-envelope` is the one definition:
+Every frame is length-prefixed, in every stream shape the server has had. `common/frame-envelope` is the one definition:
 the server streams its `frame_head` before the codestream, clients `unwrap`, and
 `the_head_is_the_envelope_length_then_the_index_big_endian` pins the bytes. A frame is
 identified by its index, never by the stream it came on. Clients fail the frame and stop a stream whose
@@ -450,13 +450,13 @@ prints each frame's last-byte time and checks each frame against the bundle.
 | session id | the CONNECT stream's id, written into every stream's header | none: one connection, one session |
 | control stream | client bidi, prefixed `0x41` + session id (`wtransport-proto` `frame.rs:464`) | client bidi, from byte 0 |
 | media streams | server uni, prefixed `0x54` + session id (`stream_header.rs:331`) | server uni, from byte 0 |
-| FoD, envelope, stream modes, priorities | above | the same bytes, the same rules |
+| FoD, envelope, media streams, priorities | above | the same bytes, the same rules |
 | the opening ask | `?ask=` in the CONNECT's path | dropped: the client's first FoD message rides its first 1-RTT flight, the flight a WebTransport client's CONNECT rides, so it reaches the server when `?ask=` does: a cold fill's first frame ties (+0.6 and +1.1 ms at 20 and 50 Mbit, inside the A/A; [`client/evidence/native-client-wire-parity.md`](client/evidence/native-client-wire-parity.md), the lab check of [`native/README.md`](native/README.md) §8.5, run 2026-10-28 on `claude/native-step1-check`). *Corrected 2026-11-14:* this said read, not measured, the check not run |
 | datagrams | negotiated, unused by the server | the same: both sides' quinn defaults offer them (read from quinn-proto 0.11.18, not observed). *Corrected 2026-10-27:* the design said not negotiated |
 | goodbye | `CLOSE_WEBTRANSPORT_SESSION` capsule, or the connection's close | the connection's application close; the server's stop is `STOPPING`, 0x100, defined by this ALPN |
 | certificate | pinned by SHA-256, ≤ 14 days (the browser's rule) | the same pin and rule, through wtransport's `ServerHashVerification` (`tls.rs:785–795`), so one certificate serves both |
 
-Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes, a fill and asks reach the native client
+Tests: `the_native_client_gets_webtransports_bytes` (in both stream modes until 2026-12-11, in the one shape since, a fill and asks reach the native client
 exactly as they reach a WebTransport client of the same server, each frame the bundle's) and
 `an_unknown_alpn_is_refused_in_the_handshake`, both in `client/native`; `the_default_server_refuses_the_native_alpn`
 (`server.rs`), the same refusal without the flag; `a_raw_session_closed_before_its_control_stream_ends_cleanly`

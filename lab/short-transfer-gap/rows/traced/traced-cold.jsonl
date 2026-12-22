@@ -1,0 +1,6 @@
+{"round":0,"pos":0,"arm":"S","prev":null,"utc":"2026-12-22T02:22:52.532Z","frame0":245.599853515625,"last":647.89990234375,"bytes":472941,"protocol":"h3","void":null}
+{"round":0,"pos":1,"arm":"S0","prev":"S","utc":"2026-12-22T02:22:53.780Z","void":"page.evaluate: TypeError: Cannot read properties of undefined (reading 'connectEnd')\n    at globalThis.s0Get (https://127.0.0.1:4439/h3/:67:37)\n    at async <anonymous>:337:30"}
+{"round":1,"pos":0,"arm":"S0","prev":null,"utc":"2026-12-22T02:22:54.756Z","handshakeMs":125.099853515625,"frame0":244.800048828125,"last":747.60009765625,"bytes":472941,"protocol":"h3","void":null}
+{"round":1,"pos":1,"arm":"S","prev":"S0","utc":"2026-12-22T02:22:55.724Z","frame0":248.400146484375,"last":651.5,"bytes":472941,"protocol":"h3","void":null}
+{"round":2,"pos":0,"arm":"S","prev":null,"utc":"2026-12-22T02:22:56.970Z","frame0":245.800048828125,"last":648.60009765625,"bytes":472941,"protocol":"h3","void":null}
+{"round":2,"pos":1,"arm":"S0","prev":"S","utc":"2026-12-22T02:22:58.217Z","handshakeMs":127.800048828125,"frame0":244.800048828125,"last":747.5,"bytes":472941,"protocol":"h3","void":null}

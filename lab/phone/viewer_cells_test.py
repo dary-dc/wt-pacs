@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+import argparse
+import contextlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import viewer_cells as v  # noqa: E402
+
+
+class Plan(unittest.TestCase):
+    def test_each_pair_holds_every_origin_arm_once(self):
+        """Every pair of a cell opens each arm on each origin exactly once, so the hosts share the pair's hour."""
+        opens = v.plan(["D"], 4, ["lab", "second"], "s")
+        for p in range(4):
+            got = sorted((o["origin"], o["arm"]) for o in opens if o["cell"] == "D" and o["pair"] == p)
+            self.assertEqual(got, sorted((o, a["arm"]) for o in ("lab", "second") for a in v.CELLS["D"]))
+            self.assertEqual(sorted(o["place"] for o in opens if o["cell"] == "D" and o["pair"] == p), list(range(6)))
+
+    def test_seed_fixes_the_order_and_pairs_differ(self):
+        """The same seed gives the same order; the pairs are not all in one order."""
+        a, b = v.plan(["T"], 6, ["lab", "second"], "s"), v.plan(["T"], 6, ["lab", "second"], "s")
+        self.assertEqual(a, b)
+        orders = {tuple((o["origin"], o["arm"]) for o in a if o["cell"] == "T" and o["pair"] == p) for p in range(6)}
+        self.assertGreater(len(orders), 1)
+
+    def test_each_block_puts_every_arm_first_once_and_the_origins_take_turns(self):
+        """A block of as many pairs as the cell has arms leads with each arm once; each arm's opens alternate which origin goes first."""
+        opens = v.plan(["D"], 6, ["lab", "second"], "s")
+        firsts = [next(o for o in opens if o["cell"] == "D" and o["pair"] == p and o["place"] == 0) for p in range(6)]
+        for block in (firsts[:3], firsts[3:]):
+            self.assertEqual(sorted(o["arm"] for o in block), ["exact", "level", "view"])
+        self.assertEqual([o["origin"] for o in firsts], ["lab", "second"] * 3)
+        pair = sorted((o for o in opens if o["cell"] == "D" and o["pair"] == 1), key=lambda o: o["place"])
+        self.assertEqual([o["arm"] for o in pair[0::2]], [o["arm"] for o in pair[1::2]])
+
+    def test_warm_ups_first_one_an_origin_a_client(self):
+        """The warm-ups lead, one view open per origin per client, before any counted cell."""
+        opens = v.plan(["J"], 2, ["lab", "second"], "s")
+        warm = [o for o in opens if o["cell"] == "warm-up"]
+        self.assertEqual(opens[:len(warm)], warm)
+        self.assertEqual(sorted((o["origin"], o["client"]) for o in warm), [("lab", "ts"), ("lab", "ws"), ("second", "ts"), ("second", "ws")])
+
+    def test_exact_decode_reads_each_series_cold_then_cached(self):
+        """Cell E opens each series cold and then cached, side by side, so no other open's wipe empties the cache between them."""
+        opens = v.plan(["E"], 4, ["lab"], "s", ["a1", "c1", "b1"])
+        for p in range(4):
+            pair = sorted((o for o in opens if o["cell"] == "E" and o["pair"] == p), key=lambda o: o["place"])
+            self.assertEqual([o["arm"] for o in pair], ["cold", "cached"] * 3)
+            self.assertEqual([o["series"] for o in pair[0::2]], [o["series"] for o in pair[1::2]])
+            self.assertEqual(sorted(o["series"] for o in pair[0::2]), ["a1", "b1", "c1"])
+        self.assertGreater(len({next(o["series"] for o in opens if o["cell"] == "E" and o["pair"] == p) for p in range(4)}), 1)
+
+    def test_frame_memory_pairs_hold_every_arm_on_every_series_and_lead_with_each_arm(self):
+        """Each pair of M opens both arms on each series once; each block of two pairs leads with each arm once."""
+        opens = v.plan(["M"], 6, ["lab"], "s", ["a1", "b1"])
+        for p in range(6):
+            got = sorted((o["arm"], o["series"]) for o in opens if o["cell"] == "M" and o["pair"] == p)
+            self.assertEqual(got, sorted((a, s) for a in ("shared", "transferred") for s in ("a1", "b1")))
+        firsts = [next(o["arm"] for o in opens if o["cell"] == "M" and o["pair"] == p and o["place"] == 0) for p in range(6)]
+        for block in range(3):
+            self.assertEqual(sorted(firsts[2 * block:2 * block + 2]), ["shared", "transferred"])
+
+    def test_an_unknown_cell_is_refused(self):
+        with self.assertRaises(SystemExit):
+            v.plan(["Q"], 1, ["lab"], "s")
+
+
+class Url(unittest.TestCase):
+    def test_the_arm_by_the_viewers_own_parameters(self):
+        """An arm is only the product's own `client` and `delivery`, plus the open's nonce; no lab parameter."""
+        url = v.page_url("https://h", v.CELLS["T"][1], None, "n1")
+        self.assertEqual(url, "https://h/?client=ws&run=n1")
+        self.assertEqual(v.page_url("https://h", v.CELLS["D"][2], "s1", "n2"), "https://h/?series=s1&delivery=level&run=n2")
+        self.assertEqual(v.page_url("https://h", v.CELLS["T"][0], None, "n3"), "https://h/?run=n3")
+
+    def test_frame_memory_arms_differ_by_pixels_alone(self):
+        """Both of M's arms pass the lab's opts, so both take the lab's path; only `pixels` differs."""
+        shared, transferred = (v.page_url("https://h", a, "b1", "n") for a in (v.CELLS["M"][1], v.CELLS["M"][0]))
+        self.assertEqual(shared, "https://h/?series=b1&opts=%7B%22pixels%22%3A%22shared%22%7D&run=n")
+        self.assertEqual(transferred, "https://h/?series=b1&opts=%7B%7D&run=n")
+
+    def test_an_origin_is_a_scheme_and_host_only(self):
+        self.assertEqual(v.parse_origin("lab=https://a.example:8443"), ("lab", "https://a.example:8443"))
+        for bad in ("lab=https://a.example/x", "https://a.example", "Lab=https://a.example"):
+            with self.assertRaises(ValueError):
+                v.parse_origin(bad)
+
+
+class Tab(unittest.TestCase):
+    def test_own_tab_is_new_and_carries_the_nonce(self):
+        """A tab listed before the open, even one showing the nonce, is never taken; nor a new tab without it."""
+        listing = [
+            {"id": "old", "url": "https://h/viewer-cells-n1", "webSocketDebuggerUrl": "ws://old"},
+            {"id": "other", "url": "https://h/", "webSocketDebuggerUrl": "ws://other"},
+            {"id": "mine", "url": "https://h/viewer-cells-n1", "webSocketDebuggerUrl": "ws://mine"},
+        ]
+        self.assertEqual(v.own_target({"old"}, listing, "n1")["id"], "mine")
+        self.assertIsNone(v.own_target({"old", "mine"}, listing, "n1"))
+
+
+class Rows(unittest.TestCase):
+    def test_no_host_name_in_a_row(self):
+        """Each origin's host is written as its name, wherever in the row it appears."""
+        row = {"failure": "refused: https://pacs.example.org/series/x answered 404", "report": {"errors": {"pacs.example.org": 1}}}
+        text = json.dumps(v.named(row, {"lab": "https://pacs.example.org"}))
+        self.assertNotIn("pacs.example.org", text)
+        self.assertIn("https://lab/series/x", text)
+
+    def test_radio_reads_the_data_sim_and_drops_unavailable(self):
+        registry = ("Phone Id=0 mDataRegState=1(OUT_OF_SERVICE) getRilDataRadioTechnology=13(LTE)\n"
+                    "Phone Id=1 mDataRegState=0(IN_SERVICE) getRilDataRadioTechnology=20(NR) nrState=CONNECTED "
+                    "CellSignalStrengthLte: rssi=-60 rsrp=-95 ssRsrp = 2147483647")
+        self.assertEqual(v.radio(registry), {"technology": "NR", "nrState": "CONNECTED", "lteRsrpDbm": -95, "nrSsRsrpDbm": None})
+
+    def test_measures_from_the_reports_own_steps(self):
+        """A scroll's waits are its phase's slice of the report's steps; a step with no wait passed by unpainted; 100 ms is not over."""
+        steps = [[0, 20, 5]] + [[k, k, w] for k, w in enumerate([10, 100, 150, None, 30], start=1)]
+        row = {"firstPictureMs": 900.0, "fillMs": 1500.0, "report": {"steps": steps},
+               "phases": [{"step": "f106", "from": 1, "to": 6, "presses": []}, {"step": "p0", "from": 6, "to": 6, "presses": [{"ms": 42.0}]}]}
+        m = v.measures(row)
+        self.assertEqual(m["scroll: median wait, ms"], 65)
+        self.assertEqual(m["scroll: longest wait, ms"], 150)
+        self.assertEqual(m["scroll: steps over 100 ms"], 1)
+        self.assertEqual(m["scroll: frames passed by unpainted"], 1)
+        self.assertEqual(m["Lossless on frame 0, ms"], 42.0)
+        self.assertEqual((m["first picture, ms"], m["fill of the window, ms"]), (900.0, 1500.0))
+
+    def test_pss_sums_each_renderer_in_either_dumpsys_form(self):
+        """`TOTAL PSS:` of the app summary, else the table's TOTAL row, one a process; nothing read is None, not 0."""
+        dumps = ("pid 11\n** MEMINFO in pid 11 [x] **\n        TOTAL    51200    40000\n App Summary\n           TOTAL PSS:   51234   TOTAL RSS: 9\n"
+                 "pid 12\n                TOTAL   20480    1000\n")
+        self.assertEqual(v.total_pss_kib(dumps), 51234 + 20480)
+        self.assertIsNone(v.total_pss_kib("pid 13\nNo process found for: 13\n"))
+        self.assertIsNone(v.total_pss_kib(""))
+
+    def test_sampling_keeps_each_answer_and_a_failed_one_as_none(self):
+        answers = iter([100, OSError("adb"), 300])
+
+        def pss():
+            a = next(answers, 300)
+            if isinstance(a, Exception):
+                raise a
+            return a
+        rows, stop = v.sampling(pss, every_s=0.01)
+        while len(rows) < 3:
+            v.time.sleep(0.01)
+        stop()
+        self.assertEqual([kib for _, kib in rows[:3]], [100, None, 300])
+        self.assertEqual([t for t, _ in rows], sorted(t for t, _ in rows))
+
+    def test_an_interval_for_the_median_covers_95_percent_or_is_none(self):
+        """6 to 8 differences: the extremes (96.9 to 99.2 %); 9: the second from each end (96.1 %); 5: none (93.8 %)."""
+        self.assertEqual(v.median_interval([3, -1, 4, 1, 5, 9]), (-1, 9))
+        self.assertEqual(v.median_interval([3, -1, 4, 1, 5, 9, 2, 6]), (-1, 9))
+        self.assertEqual(v.median_interval([3, -1, 4, 1, 5, 9, 2, 6, 0]), (0, 6))
+        self.assertIsNone(v.median_interval([1, 2, 3, 4, 5]))
+
+    def test_frame_memory_rule_keeps_shared_only_when_lower_in_every_pair_and_no_slower(self):
+        """Shared lower in all six pairs and its fill not shown slower: stays. One pair the other way, a tie, a killed shared
+        renderer, or a fill slower in every pair: goes. Five pairs, or five with both fills: nothing."""
+        def rows(shared_mib, fill_shared=1000, kill=None, pairs=6):
+            out = []
+            for p in range(pairs):
+                for name, mib, fill in (("transferred", 900, 1000), ("shared", shared_mib[p], fill_shared)):
+                    r = {"kind": "open", "cell": "M", "pair": p, "origin": "lab", "series": "b1", "arm": name, "ok": True,
+                         "pss": [[0, 100 * 1024], [1, mib * 1024]], "report": {"fillMs": fill}}
+                    if kill == (p, name):
+                        r.update(ok=False, failure="Target crashed", report=None)
+                    out.append(r)
+            return out
+        verdict = lambda opens: v.frame_memory_rule(opens)[0]
+        self.assertTrue(verdict(rows([800] * 6)).endswith("shared stays"))
+        self.assertTrue(verdict(rows([800] * 5 + [950])).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, kill=(2, "shared"))).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, fill_shared=1100)).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, pairs=5)).endswith("rules nothing"))
+        self.assertTrue(verdict(rows([900] * 6)).endswith("shared goes"))
+        self.assertTrue(verdict(rows([800] * 6, kill=(0, "transferred"))).endswith("under 6 pairs with both fills, rules nothing"))
+
+    def test_crossover_is_the_cold_bits_over_the_cached_decode(self):
+        """2 MB a frame cold (the link's 15 frames, not the page's 20), 90 ms a frame cached at three decoders: 16 Mbit over
+        30 ms, 533 Mbit/s."""
+        opens = [{"cell": "E", "origin": "lab", "series": "b1", "arm": "cold", "ok": True,
+                  "report": {"view": {"bytes": 30e6, "linkFrames": 15, "decodeMs": {"exact": 50}}, "frames": {"received": 20},
+                             "device": {"cores": 8}}},
+                 {"cell": "E", "origin": "lab", "series": "b1", "arm": "cached", "ok": True,
+                  "report": {"view": {"bytes": 0, "decodeMs": {"exact": 90}}, "frames": {"received": 15}, "device": {"cores": 8}}}]
+        self.assertIn("crossover 533 Mbit/s", v.crossover(opens)[0])
+
+    def test_frame_memory_rule_reads_each_pairs_first_counted_open_and_the_fill_by_its_lower_bound(self):
+        """A pair's arm is its first open that passed or was killed: a later open, or an earlier failed one not killed,
+        does not move it. A pair with both renderers killed is void, not a loss. A fill interval straddling zero keeps
+        shared."""
+        def m(pair, arm, mib, fill=1000, ok=True, failure=None):
+            return {"kind": "open", "cell": "M", "pair": pair, "origin": "lab", "series": "b1", "arm": arm, "ok": ok, "failure": failure,
+                    "pss": [[0, 100 * 1024], [1, mib * 1024]], "report": {"fillMs": fill}}
+        six = [r for p in range(6) for r in (m(p, "transferred", 900), m(p, "shared", 800))]
+        verdict = lambda opens: v.frame_memory_rule(opens)[0]
+        self.assertTrue(verdict(six + [m(0, "shared", 950)]).endswith("shared stays"))
+        self.assertTrue(verdict([m(0, "shared", 950, ok=False, failure="x")] + six).endswith("shared stays"))
+        killed = [m(6, a, 0, ok=False, failure="Target crashed") for a in ("transferred", "shared")]
+        self.assertRegex(verdict(six + killed), r"^M b1 on lab: 6 pairs \(1 void.*shared stays$")
+        straddling = [r for p, d in enumerate((-50, 10, 20, 30, 40, 50)) for r in (m(p, "transferred", 900), m(p, "shared", 800, 1000 + d))]
+        self.assertTrue(verdict(straddling).endswith("interval -50 to 50; shared stays"))
+
+    def test_decoders_are_the_cores_up_to_three(self):
+        """client/transport/downloader.js's count: two cores, two decoders; eight, three; none given, three."""
+        row = lambda cores: {"report": {"device": {"cores": cores} if cores else {}}}
+        self.assertEqual([v.decoders(row(c)) for c in (2, 8, None)], [2, 3, 3])
+
+    def test_decode_predictions_test_the_pages_three_refutations(self):
+        """dbts_b1's cached decode inside 78–109 ms holds and outside refutes; the volumes' decode a megapixel over 25 %
+        apart refutes it as constant; a cold dbts_b1 open's decode floor over 0.8 of its fill refutes, another series' is
+        only counted."""
+        def e(series, arm, ms, fill=1000, frames=10, cores=8):
+            return {"cell": "E", "origin": "lab", "series": series, "arm": arm, "ok": True,
+                    "report": {"view": {"decodeMs": {"exact": ms}}, "frames": {"received": frames}, "fillMs": fill, "device": {"cores": cores}}}
+        per_mpix = 9.0
+        same = [e(s, "cached", per_mpix * v.MEGAPIXELS[s]) for s in v.MEGAPIXELS]
+        lines = v.decode_predictions(same + [e("dbts_b1", "cold", 90, fill=1000), e("dbts_a1", "cold", 90, fill=100)])
+        self.assertEqual(lines[0], "E dbts_b1 on lab: cached decode a frame, median 77 ms, outside 78–109: refuted")
+        self.assertTrue(lines[1].endswith("most over least 0%: holds"))
+        self.assertEqual(lines[2], "E dbts_a1 on lab: cold decode floor ÷ fill, median 3.00, most 3.00, over 0.8 in 1 of 1")
+        self.assertEqual(lines[3], "E dbts_b1 on lab: cold decode floor ÷ fill, median 0.30, most 0.30, over 0.8 in 0 of 1: holds")
+        apart = [e("dbts_b1", "cached", 90), e("dbts_a1", "cached", 1.26 * 90 / v.MEGAPIXELS["dbts_b1"] * v.MEGAPIXELS["dbts_a1"]),
+                 e("dbts_c1", "cached", 90 / v.MEGAPIXELS["dbts_b1"] * v.MEGAPIXELS["dbts_c1"]), e("dbts_b1", "cold", 90, fill=300)]
+        lines = v.decode_predictions(apart)
+        self.assertTrue(lines[0].endswith("inside 78–109: holds"))
+        self.assertTrue(lines[1].endswith("most over least 26%: refuted as constant"))
+        self.assertTrue(lines[2].endswith("over 0.8 in 1 of 1: refuted"))
+
+    def test_memory_measures_carry_the_sampling_gaps(self):
+        """The renderers' PSS sampled at 0, 1.2, 2.2 and 4.2 s: a median gap of 1 s, the longest 2 s."""
+        row = {"cell": "M", "firstPictureMs": 1, "fillMs": 2, "phases": [], "report": {"fillMs": 2},
+               "pss": [[0, 1], [1.2, 2], [2.2, None], [4.2, 3]]}
+        m = v.measures(row)
+        self.assertAlmostEqual(m["PSS samples: median gap, s"], 1.2)
+        self.assertAlmostEqual(m["PSS samples: longest gap, s"], 2.0)
+
+    def test_the_phone_sums_chromes_renderers_and_no_other_apps(self):
+        """Run on a `ps` listing holding Chrome's renderer, its GPU process and another app's WebView renderer, the
+        phone's command reads only Chrome's renderer."""
+        bin_ = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, bin_)
+        listing = ("  PID NAME\n 101 com.android.chrome\n 102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
+                   " 103 com.android.chrome:privileged_process0\n 104 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
+                   " 105 com.example.app:sandboxed_process0\n")
+        for name, body in (("ps", f"cat <<'EOF'\n{listing}EOF"), ("dumpsys", 'echo "TOTAL PSS: $2"')):
+            with open(os.path.join(bin_, name), "w") as f:
+                f.write(f"#!/bin/sh\n{body}\n")
+            os.chmod(os.path.join(bin_, name), 0o755)
+        out = subprocess.run(["sh", "-c", v.RENDERERS_PSS_SH], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
+        self.assertEqual(v.total_pss_kib(out), 102)
+
+    def test_wire_counts_the_opens_own_bytes(self):
+        rows = [{"kind": "open", "report": {"view": {"bytes": 3e6}}}, {"kind": "open", "failure": "x"}, {"kind": "start"}]
+        self.assertEqual(v.wire_mb(rows), 3.0)
+
+
+class Evaluate(unittest.TestCase):
+    def test_a_missing_context_is_retried_and_other_errors_are_not(self):
+        """Chrome lists a tab before its page's context exists: that answer is retried, any other exception raised at once."""
+        answers = [{"exceptionDetails": {"text": v.CONTEXT_LOST}}, {"result": {"value": 7}}]
+        page = mock.Mock(call=lambda *a, **k: answers.pop(0))
+        with mock.patch.object(v.time, "sleep"):
+            self.assertEqual(v.evaluate(page, "x"), 7)
+        page = mock.Mock(call=lambda *a, **k: {"exceptionDetails": {"text": "Uncaught"}})
+        with self.assertRaises(RuntimeError):
+            v.evaluate(page, "x")
+
+
+END_REPORT = {"fillMs": 1400, "steps": [[0, 0, 5]], "view": {"bytes": 9e6, "at": 5000}, "series": {"delivery": "view"}}
+
+
+class FakePage:
+    """The page an open drives, answering each of the driver's expressions as the viewer would."""
+
+    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT):
+        self.calls, self.wiped_left, self.viewer, self.report = [], wiped_left, viewer, report
+        self.seen = seen or {"firstPictureMs": 900.0, "fillMs": 1500.0, "errors": [], "hidden": False}
+
+    def call(self, method, **params):
+        self.calls.append((method, params))
+        if method != "Runtime.evaluate":
+            return {}
+        e = params["expression"]
+        answers = {v.WIPE_JS: self.wiped_left, "globalThis.__cells?.watching === true": self.viewer, v.LOADED_JS: '"wt-pacs series" at /?run=n',
+                 "__cells": self.seen, v.FILL_VIEW_JS: {"bytes": 2.5e6, "at": 1420}, v.PAGE_BYTES_JS: 1000}
+        if e in answers:
+            return {"result": {"value": answers[e]}}
+        if e.startswith("(async () =>"):
+            return {"result": {"value": self.report if e.endswith("return await report(); })()") else {"step": "j20", "from": 0, "to": 1, "presses": []}}}
+        return {"result": {"value": True}}
+
+
+class FakeBrowser:
+    port = 1
+
+    def __init__(self, wifi=False):
+        self.urls, self.wifi, self.pss_calls = [], wifi, 0
+
+    def pss(self):
+        self.pss_calls += 1
+        return 1024
+
+    def open(self, url):
+        self.urls.append(url)
+
+    def state(self):
+        return {"wifi": self.wifi}
+
+    def version(self):
+        return None
+
+
+def opened(page, arm=v.WARM_UPS[0], browser=None):
+    browser = browser or FakeBrowser()
+    tabs = lambda port: [{"id": "mine", "url": u, "webSocketDebuggerUrl": "ws://mine"} for u in browser.urls]
+    with mock.patch.object(v.devtools, "tabs", tabs), mock.patch.object(v.devtools, "Page", lambda url, timeout: page):
+        return v.run_open(browser, "https://h", arm, None)
+
+
+class Open(unittest.TestCase):
+    def test_an_open_wipes_its_origin_and_loads_with_the_cache_off(self):
+        """The tab's HTTP cache is off before the viewer loads; storage left after the wipe fails the open."""
+        page = FakePage()
+        self.assertTrue(opened(page)["ok"])
+        methods = [m for m, p in page.calls if m != "Runtime.evaluate"]
+        self.assertLess(methods.index("Network.setCacheDisabled"), methods.index("Page.navigate"))
+        self.assertIn(("Network.setCacheDisabled", {"cacheDisabled": True}), page.calls)
+        row = opened(FakePage(wiped_left=1))
+        self.assertFalse(row["ok"])
+        self.assertIn("not emptied", row["failure"])
+
+    def test_a_cached_open_keeps_the_origins_storage_and_fails_unless_every_frame_came_from_it(self):
+        """E's cached arm runs no wipe; a report with fewer frames from the cache than received fails the open."""
+        page = FakePage(report={**END_REPORT, "view": {"fromCache": 15}, "frames": {"received": 15}})
+        self.assertTrue(opened(page, v.CELLS["E"][1])["ok"])
+        self.assertNotIn(v.WIPE_JS, [p.get("expression") for _, p in page.calls])
+        row = opened(FakePage(report={**END_REPORT, "view": {"fromCache": 3}, "frames": {"received": 15}}), v.CELLS["E"][1])
+        self.assertEqual(row["failure"], "not from the cache: 3 of 15 frames")
+
+    def test_a_memory_open_samples_the_renderers_from_before_the_navigation(self):
+        page = FakePage()
+        browser = FakeBrowser()
+        row = opened(page, v.CELLS["M"][1], browser)
+        self.assertTrue(row["ok"])
+        self.assertGreaterEqual(browser.pss_calls, 1)
+        self.assertEqual(row["pss"][0][1], 1024)
+        self.assertNotIn("pss", opened(FakePage()))
+
+    def test_the_view_bytes_at_the_fill_are_kept_beside_the_ends(self):
+        """The row keeps the report read when the fill was seen, apart from the one read at the end of the open."""
+        row = opened(FakePage())
+        self.assertEqual(row["fillView"], {"bytes": 2.5e6, "at": 1420})
+        self.assertEqual(row["report"]["view"]["bytes"], 9e6)
+        self.assertAlmostEqual(v.goodput(row), 2.5e6 * 8 / 1400e3)
+
+    def test_a_page_that_is_not_the_viewer_is_named(self):
+        """On a host whose / is its list, the open fails saying which page loaded."""
+        row = opened(FakePage(viewer=False))
+        self.assertTrue(row["failure"].startswith(v.NOT_THE_VIEWER))
+        self.assertIn("wt-pacs series", row["failure"])
+
+    def test_a_garbled_answer_fails_the_open_not_the_run(self):
+        row = opened(FakePage(seen={"errors": [], "hidden": False}))
+        self.assertFalse(row["ok"])
+
+
+class Drive(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.out = os.path.join(self.dir, "rows.jsonl")
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def drive(self, run_open, phone_wifi=False, **flags):
+        a = argparse.Namespace(origin=["lab=https://h"], out=self.out, cells="J", pairs=1, seed="s", series=None, most_mb=2000,
+                               desktop=True, port=1, adb="adb", wifi=False, read=None)
+        a.__dict__.update(flags)
+        opens = []
+
+        def counted(browser, base, arm, series):
+            opens.append(arm["arm"])
+            return run_open(len(opens))
+
+        with mock.patch.object(v, "Desktop", lambda port: FakeBrowser(phone_wifi)), mock.patch.object(v, "run_open", counted), \
+             mock.patch.object(v, "GAP_S", 0), contextlib.redirect_stdout(io.StringIO()):
+            v.drive(a)
+        return opens
+
+    def test_a_rerun_opens_only_what_has_no_passing_row(self):
+        """Rerun on the same rows, the failed opens are opened again and the passed ones are not."""
+        self.drive(lambda k: {"ok": k % 2 == 0, "failure": None if k % 2 == 0 else "x"})
+        failed = [o["arm"] for o in v.plan(["J"], 1, ["lab"], "s")][0::2]
+        self.assertEqual(self.drive(lambda k: {"ok": True, "failure": None}), failed)
+
+    def test_four_failures_in_a_row_stop_the_run(self):
+        self.assertEqual(len(self.drive(lambda k: {"ok": False, "failure": "x"}, pairs=3)), v.FAILED_IN_A_ROW)
+
+    def test_no_open_starts_past_the_data_budget(self):
+        """Once the opens' bytes pass --most-mb, no further open starts."""
+        opens = self.drive(lambda k: {"ok": True, "failure": None, "report": {"view": {"bytes": 6e6}}}, most_mb=10)
+        self.assertEqual(len(opens), 2)
+
+    def test_the_viewer_missing_refuses_the_run(self):
+        with self.assertRaises(SystemExit) as e:
+            self.drive(lambda k: {"ok": False, "failure": f"{v.NOT_THE_VIEWER}: \"wt-pacs series\" at /"})
+        self.assertIn("--series", str(e.exception))
+
+    def test_a_hot_battery_pauses_the_pair_until_cool_and_says_so(self):
+        """Over 40 °C at a pair's start: no open until under 38 °C, and the pause is a row; at 40 °C or none read, no pause."""
+        temps = iter([41, 39, 37.5])
+        hot = FakeBrowser()
+        hot.state = lambda: {"batteryC": next(temps)}
+        rows, slept = [], []
+        v.cool_down(hot, rows.append, slept.append)
+        self.assertEqual(len(slept), 2)
+        self.assertEqual((rows[0]["kind"], rows[0]["batteryC"]), ("pause", [41, 37.5]))
+        for c in (40, None):
+            calm, rows, read = FakeBrowser(), [], iter([c, 30])
+            calm.state = lambda: {"batteryC": next(read)}
+            v.cool_down(calm, rows.append, slept.append)
+            self.assertEqual(rows, [])
+
+    def test_the_battery_is_read_at_each_pairs_start(self):
+        """One check a pair (the warm-ups are pair 0 of their own cell), none between a pair's opens."""
+        checks = []
+        with mock.patch.object(v, "cool_down", lambda browser, write: checks.append(1)):
+            opens = self.drive(lambda k: {"ok": True, "failure": None}, pairs=3)
+        self.assertEqual((len(checks), len(opens)), (4, 8))
+
+    def test_wifi_on_refuses_the_run(self):
+        """The cells are cellular: a phone with Wi-Fi on is refused unless --wifi says so."""
+        with self.assertRaises(SystemExit):
+            self.drive(lambda k: {"ok": True, "failure": None}, phone_wifi=True)
+        self.assertEqual(len(self.drive(lambda k: {"ok": True, "failure": None}, phone_wifi=True, wifi=True)), 4)
+
+
+NODE = r"""
+const { choice, download } = await import(process.env.TELEMETRY);
+const store = new Map();
+globalThis.localStorage = { clear: () => store.clear(), setItem: (k, x) => store.set(k, String(x)), getItem: (k) => store.get(k) ?? null };
+store.set("wt-pacs.telemetry-steps", "send");
+globalThis.caches = { keys: async () => ["c"], delete: async () => true };
+const files = new Map([["frames", 1]]);
+Object.defineProperty(globalThis, "navigator", { configurable: true, value: { storage: { getDirectory: async () => ({
+  async *entries() { yield* [...files].map(([k]) => [k]); }, removeEntry: async (k) => files.delete(k) }) } } });
+const left = await eval(process.env.WIPE);
+
+let saved = 0;
+globalThis.HTMLAnchorElement = class { click() { saved += 1; } };
+const observers = [];
+globalThis.MutationObserver = class { constructor(f) { this.f = f; observers.push(this); } observe() {} disconnect() {} };
+const on = {};
+let made = 0;
+const el = { status: { textContent: "filling" }, number: { textContent: "1 / 20" } };
+el.report = { click: () => download({ visit: "v", made: ++made }, document) };
+globalThis.document = { visibilityState: "visible", addEventListener: (t, f) => (on[t] = f), getElementById: (id) => el[id],
+  createElement: () => new HTMLAnchorElement() };
+globalThis.addEventListener = () => {};
+eval(process.env.SEEN);
+on.readystatechange();
+el.status.textContent = "view · fill 120 ms";
+observers[1].f();
+el.report.click();
+console.log(JSON.stringify({ left, choice: choice(localStorage), saved, fill: await __cells.fillReport, report: await __cells.report }));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "node")
+class PageScripts(unittest.TestCase):
+    def test_the_page_keeps_its_reports_and_sends_none(self):
+        """Against the product's own telemetry.js: the wipe leaves the choice *keep*, nothing is saved, and the report the fill
+        asks lands in its own slot, the next one in the step's."""
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
+        env = {**os.environ, "WIPE": v.WIPE_JS, "SEEN": v.SEEN, "TELEMETRY": "file://" + os.path.abspath(os.path.join(root, "client/viewer/telemetry.js"))}
+        r = subprocess.run(["node", "--input-type=module", "-e", NODE], env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = json.loads(r.stdout)
+        self.assertEqual((got["left"], got["choice"], got["saved"]), (0, False, 0))
+        self.assertEqual((got["fill"]["made"], got["report"]["made"]), (1, 2))
+
+
+if __name__ == "__main__":
+    unittest.main()

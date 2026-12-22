@@ -1,0 +1,9 @@
+QUIC_S 44 span 934 ms pkts 347 acks 77  bursts(start ms:kB): 0:3 138:11 243:4 409:16 530:32 652:63 774:126 895:233
+QUIC_S 107 span 938 ms pkts 347 acks 77  bursts(start ms:kB): 0:3 138:11 242:4 412:16 534:32 656:63 777:126 899:233
+QUIC_S 149 span 938 ms pkts 347 acks 77  bursts(start ms:kB): 0:3 144:11 243:4 413:16 535:32 656:63 778:126 899:233
+WEB_TR 28 span 662 ms pkts 334 acks 82  bursts(start ms:kB): 0:10 122:22 244:425
+WEB_TR 70 span 629 ms pkts 333 acks 81  bursts(start ms:kB): 0:10 122:22 244:45 366:92 488:177 612:111
+WEB_TR 91 span 629 ms pkts 332 acks 81  bursts(start ms:kB): 0:10 122:22 244:45 365:92 487:177 611:112
+WEB_TR 133 span 669 ms pkts 332 acks 82  bursts(start ms:kB): 0:10 122:22 244:425
+WEB_TR 175 span 629 ms pkts 333 acks 83  bursts(start ms:kB): 0:10 122:22 243:45 365:92 487:289
+WEB_TR 196 span 671 ms pkts 334 acks 85  bursts(start ms:kB): 0:10 122:22 244:424

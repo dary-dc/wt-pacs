@@ -870,6 +870,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
+name = "loopback-relay"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "fod",
+ "frame-envelope",
+ "futures-util",
+ "native-client",
+ "tokio",
+ "tokio-tungstenite",
+ "wtransport",
+]
+
+[[package]]
 name = "lru-slab"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1634,6 +1649,21 @@ name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+
+[[package]]
+name = "switch-client"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "fod",
+ "frame-envelope",
+ "libc",
+ "series-bundle",
+ "series-server",
+ "tokio",
+ "wtransport",
+]
 
 [[package]]
 name = "syn"

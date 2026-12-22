@@ -6,7 +6,7 @@
 > **§4 and §5 superseded 2026-08-26** by [`reject-server-ordering.md`](reject-server-ordering.md).
 > Three of §4's four flip conditions are wrong — only RTT changes the answer. §5's retained two-task
 > queue shape has since been removed: the server has no ask queue.
-> **Measured on one stream per frame.** The viewer integration target uses one shared stream. The
+> **Measured on one stream per frame.** The viewer integration target used one shared stream (*corrected 2026-12-22*: one stream a frame since 2026-12-11, [`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted). The
 > *mechanism* in §3 (bytes committed to the transport before cancel lands) is **stronger** on a shared
 > stream, not weaker — frames commit to a single stream strictly in order, so there is even less sitting
 > in the deque for cancel to reach. The rejection holds on both architectures. See §3e of

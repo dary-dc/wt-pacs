@@ -1,0 +1,673 @@
+#!/usr/bin/env python3
+"""The viewer timed on its host's own origin: cells T, D, J, E and M opened in Chrome over DevTools, each open's
+measures read from the page itself, hosts and series interleaved within each pair. lab/phone/README.md §The viewer's
+cells. Standard library only.
+
+  viewer_cells.py --origin NAME=URL [--origin ...] --out rows.jsonl [--cells T,D,J] [--pairs 6] [--seed S]
+                  [--series ID[,ID...]] [--most-mb 2000] [--adb ADB | --desktop] [--port 9222] [--wifi]
+  viewer_cells.py --read rows.jsonl
+"""
+import argparse
+import json
+import math
+import os
+import random
+import re
+import shlex
+import statistics
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+import uuid
+
+import devtools
+
+CONTEXT_LOST = "Cannot find default execution context"
+OPEN_S = 240
+GAP_S = 5
+FAILED_IN_A_ROW = 4
+UNAVAILABLE = 2147483647
+CHROME = "com.android.chrome"
+HOT_C, COOL_C, COOL_POLL_S = 40, 38, 30
+# docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md: §3's frame sizes by the fixtures' names; §2's refutation bounds.
+MEGAPIXELS = {"dbts_a1": 1142 * 1785 / 1e6, "dbts_c1": 976 * 2513 / 1e6, "dbts_b1": 2560 * 3328 / 1e6}
+PREDICTED_B1_DECODE_MS, MOST_MEGAPIXEL_SPREAD, MOST_FLOOR_OF_FILL = (78, 109), 0.25, 0.8
+
+
+def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=True, memory=False):
+    return {"arm": name, "steps": steps, "client": client, "delivery": delivery, "during": during, "opts": opts, "wipe": wipe, "memory": memory}
+
+
+# The cells of docs/phone-rows/round-3-mobile.md; a step of 106 ms is a reader's 9.4 slices a second.
+CELLS = {
+    "T": [arm("webtransport", "f106"), arm("websocket", "f106", client="ws")],
+    "D": [arm("view", "f106"), arm("exact", "f106", delivery="exact"), arm("level", "f106", delivery="level")],
+    "J": [arm("filled", "p0"), arm("filling", "", during="p0")],
+    # docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md §3; E and M need an origin that serves lab/.
+    "E": [arm("cold", "", delivery="exact"), arm("cached", "", delivery="exact", wipe=False)],
+    "M": [arm("transferred", "c30", opts={}, memory=True), arm("shared", "c30", opts={"pixels": "shared"}, memory=True)],
+}
+# A cell whose arms run in their written order, each series' arms together: E's cached open reads its cold open's frames.
+IN_ORDER = {"E"}
+WARM_UPS = [arm("view", "j20"), arm("websocket", "j20", client="ws")]
+
+# Installed before the page's own scripts: what the page shows, timed from its navigation, and its report captured
+# from the report button instead of saved.
+SEEN = r"""(() => {
+  const seen = (globalThis.__cells = { firstPictureMs: null, fillMs: null, errors: [], hidden: false, blob: null, report: null, fillReport: null });
+  let fillWanted = false;
+  addEventListener("error", (e) => seen.errors.push(`uncaught: ${e.message}`));
+  addEventListener("unhandledrejection", (e) => seen.errors.push(`unhandled: ${e.reason?.message ?? e.reason}`));
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && (seen.hidden = true));
+  const create = URL.createObjectURL;
+  URL.createObjectURL = (blob) => ((seen.blob = blob), create(blob));
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!this.download.startsWith("telemetry-")) return click.call(this);
+    const report = seen.blob.text().then(JSON.parse);
+    if (fillWanted) (fillWanted = false), (seen.fillReport = report);
+    else seen.report = report;
+  };
+  document.addEventListener("readystatechange", () => {
+    const status = document.getElementById("status");
+    const number = document.getElementById("number");
+    if (!status || !number || seen.watching) return;
+    seen.watching = true;
+    // The slice number loses its " · …" when the frame under the hand is painted: client/viewer/screen.js, numberOf.
+    const first = new MutationObserver(() => /^\d+ \/ \d+$/.test(number.textContent) && ((seen.firstPictureMs = performance.now()), first.disconnect()));
+    first.observe(number, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => {
+      const t = status.textContent;
+      if (seen.fillMs === null && /· fill \d+ ms/.test(t)) {
+        seen.fillMs = performance.now();
+        fillWanted = true;
+        document.getElementById("report").click();
+      }
+      if (/error: /.test(t)) seen.status = t.slice(t.indexOf("error: "));
+    }).observe(status, { childList: true, characterData: true, subtree: true });
+  });
+})()"""
+
+PAGE_JS = r"""
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (done, ms, what) => {
+  for (const t0 = performance.now(); !(await done()); await sleep(20)) if (performance.now() - t0 > ms) throw new Error(`${what}: not in ${ms / 1000} s`);
+};
+const slider = document.getElementById("slice");
+const show = (i) => ((slider.value = String(i)), slider.dispatchEvent(new Event("input")));
+async function report() {
+  __cells.report = null;
+  document.getElementById("report").click();
+  await until(() => __cells.report, 10000, "the report");
+  return await __cells.report;
+}
+"""
+
+# One step of an open, as the 2026-12-10 rows name them: `fMS` each slice to the last, one every MS; `jI` a jump to I;
+# `pI` Lossless on I, the press to its label; `cS` the cine for S seconds, then 5 s paused. Each returns its count of the report's steps and its presses.
+STEP_JS = PAGE_JS + r"""
+const n = Number(slider.max) + 1;
+const step = %s;
+const value = Number(step.slice(1));
+const from = (await report()).steps.length;
+const presses = [];
+if (step[0] === "f" || step[0] === "j") {
+  const frames = step[0] === "j" ? [value] : Array.from({ length: n - 1 }, (_, k) => k + 1);
+  const t0 = performance.now();
+  for (const [k, i] of frames.entries()) {
+    const wait = t0 + k * (step[0] === "f" ? value : 0) - performance.now();
+    if (wait > 0) await sleep(wait);
+    show(i);
+  }
+  await until(async () => (await report()).steps.at(-1)?.[2] != null, 60000, `frame ${frames.at(-1)} painted`);
+} else if (step[0] === "p") {
+  const quality = document.getElementById("quality");
+  const button = document.getElementById("lossless");
+  if (Number(slider.value) !== value) show(value);
+  await until(() => !button.hidden && quality.className === "optimal", 60000, "the Lossless button");
+  const at = performance.now();
+  const labelled = new Promise((resolve) => {
+    const o = new MutationObserver(() => ["lossless", "failed"].includes(quality.className) && (o.disconnect(), resolve(performance.now())));
+    o.observe(quality, { attributes: true, attributeFilter: ["class"] });
+  });
+  const filled = /· fill \d+ ms/.test(document.getElementById("status").textContent);
+  button.click();
+  const ms = (await Promise.race([labelled, sleep(60000).then(() => Infinity)])) - at;
+  if (quality.className !== "lossless") throw new Error(`Lossless: ${quality.textContent}`);
+  presses.push({ ms, filled });
+} else if (step[0] === "c") {
+  const cine = document.getElementById("cine");
+  cine.click();
+  await sleep(value * 1000);
+  cine.click();
+  await sleep(5000);
+} else throw new Error(`no step ${step}`);
+return { step, from, to: (await report()).steps.length, presses };
+"""
+
+# On the origin's own error page, before the viewer: its stored frames and choices gone, the telemetry's answer kept no.
+WIPE_JS = r"""(async () => {
+  localStorage.clear();
+  localStorage.setItem("wt-pacs.telemetry-steps", "keep");
+  for (const k of await caches.keys()) await caches.delete(k);
+  const root = await navigator.storage.getDirectory();
+  for await (const [name] of root.entries()) await root.removeEntry(name, { recursive: true });
+  let left = 0;
+  for await (const _ of root.entries()) left += 1;
+  return left;
+})()"""
+
+FILL_VIEW_JS = "__cells.fillReport.then((r) => r.view && { bytes: r.view.bytes, at: r.view.at })"
+LOADED_JS = "`${JSON.stringify(document.title)} at ${location.pathname}${location.search}`"
+NOT_THE_VIEWER = "not the viewer"
+
+PAGE_BYTES_JS = "[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((a, e) => a + e.transferSize, 0)"
+
+
+def page_fn(body):
+    return f"(async () => {{ {body} }})()"
+
+
+def parse_origin(text):
+    name, sep, url = text.partition("=")
+    if not sep or not re.fullmatch(r"[a-z][a-z0-9-]*", name) or not re.fullmatch(r"https?://[^/?#]+", url):
+        raise ValueError(f"--origin {text!r} is not NAME=https://HOST[:PORT]")
+    return name, url
+
+
+def plan(cells, pairs, origins, seed, series=(None,)):
+    """Warm-ups first, one an origin a client; then each cell's pairs, every arm on every origin and series, the arms in turn.
+
+    Each block of as many pairs as arms puts each arm first once, in an order `seed` shuffles a block; the origins and
+    series take turns leading each arm's opens. A cell of IN_ORDER keeps its arms' order, each series' arms together."""
+    out = [{"cell": "warm-up", "pair": 0, "origin": o, "series": series[0], **a} for a in WARM_UPS for o in origins]
+    places = [(o, s) for s in series for o in origins]
+    for c in cells:
+        if c not in CELLS:
+            raise SystemExit(f"refused: no cell {c} ({', '.join(CELLS)})")
+        arms = CELLS[c]
+        for p in range(pairs):
+            turns = list(range(len(arms)))
+            random.Random(f"{seed}:{c}:{p // len(arms)}").shuffle(turns)
+            k, r = turns[p % len(arms)], p % len(places)
+            rotated = places[r:] + places[:r]
+            turned = ([(a, pl) for pl in rotated for a in arms] if c in IN_ORDER
+                      else [(a, pl) for a in arms[k:] + arms[:k] for pl in rotated])
+            opens = [{"cell": c, "pair": p, "origin": o, "series": s, **a} for a, (o, s) in turned]
+            out += [{**o, "place": j} for j, o in enumerate(opens)]
+    return out
+
+
+def key(row):
+    return (row["cell"], row["pair"], row["origin"], row.get("series"), row["arm"])
+
+
+def page_url(base, arm, series, nonce):
+    query = {"series": series, "client": arm["client"] if arm["client"] != "ts" else None,
+             "delivery": arm["delivery"] if arm["delivery"] != "view" else None,
+             "opts": json.dumps(arm["opts"], separators=(",", ":")) if arm.get("opts") is not None else None, "run": nonce}
+    return f"{base}/?{urllib.parse.urlencode({k: v for k, v in query.items() if v})}"
+
+
+def own_target(before_ids, listing, nonce):
+    """The tab this open made: not listed before it and carrying its nonce, never one found by URL alone."""
+    for t in listing:
+        if t.get("id") not in before_ids and nonce in t.get("url", "") and t.get("webSocketDebuggerUrl"):
+            return t
+    return None
+
+
+def evaluate(page, expression, patience_s=10.0):
+    """A tab is listed before its page's context exists, which answers `Cannot find default execution context`."""
+    until = time.monotonic() + patience_s
+    while True:
+        try:
+            return devtools.evaluate(page, expression)
+        except RuntimeError as e:
+            if CONTEXT_LOST not in str(e) or time.monotonic() > until:
+                raise
+            time.sleep(0.2)
+
+
+def number(pattern, text):
+    m = re.search(pattern, text)
+    return None if m is None or abs(int(m[1])) == UNAVAILABLE else int(m[1])
+
+
+def total_pss_kib(dumps):
+    """The PSS summed over each process's `dumpsys meminfo PID`, the dumps split at `pid N` lines; None if none reads."""
+    found = [re.search(r"TOTAL PSS:\s+(\d+)", d) or re.search(r"^\s*TOTAL\s+(\d+)", d, re.M) for d in re.split(r"^pid \d+$", dumps, flags=re.M)[1:]]
+    found = [int(m[1]) for m in found if m]
+    return sum(found) if found else None
+
+
+# Chrome's own renderers, its `sandboxed_process` services by the NAME column: another app's WebView renderers are not counted.
+RENDERERS_PSS_SH = ("for p in $(ps -A -o PID,NAME | awk '$2 ~ /^com[.]android[.]chrome:sandboxed_process/ {print $1}'); "
+                    "do echo \"pid $p\"; dumpsys meminfo $p; done")
+
+
+def sampling(pss, every_s=1.0):
+    """[seconds, KiB] from `pss()` as often as it answers, at most once every `every_s`, until the returned stop is called."""
+    rows, stop, t0 = [], threading.Event(), time.monotonic()
+
+    def loop():
+        while not stop.is_set():
+            at = time.monotonic()
+            try:
+                kib = pss()
+            except (OSError, subprocess.SubprocessError, ValueError):
+                kib = None
+            rows.append([round(at - t0, 2), kib])
+            stop.wait(max(0.0, every_s - (time.monotonic() - at)))
+
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    return rows, lambda: (stop.set(), thread.join())
+
+
+def radio(registry):
+    """The data SIM's technology and signal from `dumpsys telephony.registry`; no operator, cell or place is read."""
+    phone = next((p for p in registry.split("Phone Id=") if "mDataRegState=0(" in p), "")
+    tech = re.search(r"getRilDataRadioTechnology=\d+\((\w+)\)", phone)
+    nr = re.search(r"nrState=(\w+)", phone)
+    return {"technology": tech and tech[1], "nrState": nr and nr[1],
+            "lteRsrpDbm": number(r"CellSignalStrengthLte: rssi=\S+ rsrp=(-?\d+)", phone), "nrSsRsrpDbm": number(r"ssRsrp = (-?\d+)", phone)}
+
+
+class Phone:
+    """Chrome on the phone over adb: each open a new tab by `am start`, its DevTools over a forwarded port."""
+
+    def __init__(self, adb, port):
+        self.adb, self.port = shlex.split(adb), port
+        subprocess.run(self.adb + ["forward", f"tcp:{port}", "localabstract:chrome_devtools_remote"], check=True, stdout=subprocess.DEVNULL)
+
+    def shell(self, *args):
+        return subprocess.run(self.adb + ["shell", shlex.join(args)], capture_output=True, text=True, timeout=60).stdout
+
+    def open(self, url):
+        self.shell("am", "start", "-a", "android.intent.action.VIEW", "-d", url, CHROME)
+
+    def state(self):
+        battery = number(r"temperature: (\d+)", self.shell("dumpsys", "battery"))
+        memory = number(r"MemAvailable:\s+(\d+) kB", self.shell("cat", "/proc/meminfo"))
+        return {"batteryC": battery and battery / 10, "thermal": number(r"Thermal Status: (\d+)", self.shell("dumpsys", "thermalservice")),
+                "memAvailableMiB": memory and memory // 1024,
+                "wifi": "Wifi is enabled" in self.shell("cmd", "wifi", "status"), **radio(self.shell("dumpsys", "telephony.registry"))}
+
+    def version(self):
+        m = re.search(r"versionName=([\d.]+)", self.shell("dumpsys", "package", CHROME))
+        return m and m[1]
+
+    def pss(self):
+        return total_pss_kib(subprocess.run(self.adb + ["shell", RENDERERS_PSS_SH], capture_output=True, text=True, timeout=30).stdout)
+
+
+class Desktop:
+    """A desktop Chromium started with --remote-debugging-port, for the dry run."""
+
+    def __init__(self, port):
+        self.port = port
+
+    def open(self, url):
+        devtools.open_tab(self.port, url)
+
+    def state(self):
+        return {}
+
+    def version(self):
+        return None
+
+    def pss(self):
+        dumps = ""
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                if b"--type=renderer" in open(f"/proc/{pid}/cmdline", "rb").read():
+                    kib = re.search(r"^Pss:\s+(\d+)", open(f"/proc/{pid}/smaps_rollup").read(), re.M)
+                    dumps += f"pid {pid}\nTOTAL PSS: {kib[1]}\n"
+            except (OSError, TypeError):
+                pass
+        return total_pss_kib(dumps)
+
+
+def wait_for(page, expression, seconds, what):
+    until = time.monotonic() + seconds
+    while not evaluate(page, expression):
+        if time.monotonic() > until:
+            raise TimeoutError(f"{what}: not in {seconds} s")
+        time.sleep(0.1)
+
+
+def run_open(browser, base, arm, series):
+    """One open: a tab of its own on the origin's error page, wiped; the viewer opened in it; its steps; its report."""
+    nonce = uuid.uuid4().hex[:12]
+    before = {t["id"] for t in devtools.tabs(browser.port)}
+    browser.open(f"{base}/viewer-cells-{nonce}")
+    for _ in range(100):
+        target = own_target(before, devtools.tabs(browser.port), nonce)
+        if target:
+            break
+        time.sleep(0.1)
+    else:
+        raise RuntimeError("the open's own tab did not appear")
+    page = devtools.Page(target["webSocketDebuggerUrl"], timeout=OPEN_S)
+    row = {"device": browser.state()}
+    stop = None
+    try:
+        if arm.get("wipe", True) and evaluate(page, WIPE_JS):
+            raise RuntimeError("the origin's storage was not emptied")
+        if arm.get("memory"):
+            row["pss"], stop = sampling(browser.pss)
+        page.call("Page.enable")
+        page.call("Network.enable")
+        page.call("Network.setCacheDisabled", cacheDisabled=True)
+        page.call("Page.addScriptToEvaluateOnNewDocument", source=SEEN)
+        page.call("Page.navigate", url=page_url(base, arm, series, nonce))
+        t0 = time.monotonic()
+        wait_for(page, f"location.search.includes('run={nonce}') && (globalThis.__cells?.watching === true || document.readyState === 'complete')",
+                 30, "the page")
+        if not evaluate(page, "globalThis.__cells?.watching === true"):
+            raise RuntimeError(f"{NOT_THE_VIEWER}: {evaluate(page, LOADED_JS)}")
+        phases = []
+        if arm["during"]:
+            wait_for(page, "__cells.firstPictureMs !== null || __cells.status !== undefined", 120, "the first picture")
+            phases.append({**evaluate(page, page_fn(STEP_JS % json.dumps(arm["during"]))), "during": True})
+        wait_for(page, "(__cells.fillMs !== null && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
+                 120, "the fill and the first picture")
+        seen = evaluate(page, "__cells")
+        if seen.get("status") or seen["errors"]:
+            raise RuntimeError(seen.get("status") or seen["errors"][0])
+        wait_for(page, "__cells.fillReport !== null", 10, "the report at the fill")
+        row.update(firstPictureMs=round(seen["firstPictureMs"], 1), fillMs=round(seen["fillMs"], 1), fillView=evaluate(page, FILL_VIEW_JS))
+        for step in filter(None, arm["steps"].split(",")):
+            phases.append(evaluate(page, page_fn(STEP_JS % json.dumps(step))))
+        seen = evaluate(page, "__cells")
+        report = evaluate(page, page_fn(PAGE_JS + "return await report();"))
+        cached = None if arm.get("wipe", True) else not_cached(report)
+        row.update(phases=phases, report=report, pageBytes=evaluate(page, PAGE_BYTES_JS), seconds=round(time.monotonic() - t0, 1),
+                   failure=(seen.get("status") or (seen["errors"] or [None])[0] or ("the page was hidden" if seen["hidden"] else None) or cached))
+    except (RuntimeError, TimeoutError, TypeError, ValueError, KeyError, OSError, EOFError) as e:
+        row["failure"] = str(e)
+    finally:
+        if stop:
+            stop()
+        row["deviceAfter"] = browser.state()
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{browser.port}/json/close/{target['id']}", timeout=10).close()
+        except OSError:
+            pass
+    row["ok"] = row["failure"] is None
+    return row
+
+
+def not_cached(report):
+    """Why an open meant to read every frame from the downloader's cache did not, or None."""
+    got, of = (report.get("view") or {}).get("fromCache"), (report.get("frames") or {}).get("received")
+    return None if got is not None and of and got >= of else f"not from the cache: {got} of {of} frames"
+
+
+def named(row, origins):
+    """A row fit for a public repository: each origin's host by its name."""
+    text = json.dumps(row)
+    for name, url in origins.items():
+        text = text.replace(urllib.parse.urlsplit(url).hostname, name)
+    return json.loads(text)
+
+
+def cool_down(browser, write, sleep=time.sleep):
+    """The page's stop rule at a pair's start: a battery over HOT_C waits until under COOL_C, the pause written as a row."""
+    hot = browser.state().get("batteryC")
+    if hot is None or hot <= HOT_C:
+        return
+    t0, now = time.time(), hot
+    while now is not None and now >= COOL_C:
+        sleep(COOL_POLL_S)
+        now = browser.state().get("batteryC")
+    write({"kind": "pause", "at": t0, "seconds": round(time.time() - t0), "batteryC": [hot, now]})
+
+
+def wire_mb(rows):
+    return sum((r.get("report") or {}).get("view", {}).get("bytes") or 0 for r in rows if r.get("kind") == "open") / 1e6
+
+
+def drive(a):
+    origins = dict(parse_origin(o) for o in a.origin)
+    browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
+    if browser.state().get("wifi") and not a.wifi:
+        raise SystemExit("refused: the phone's Wi-Fi is on and the cells are cellular; --wifi runs them on it")
+    try:
+        with open(a.out) as f:
+            rows = [json.loads(line) for line in f if line.strip()]
+    except FileNotFoundError:
+        rows = []
+    done = {key(r) for r in rows if r.get("kind") == "open" and r["ok"]}
+    seed = a.seed or uuid.uuid4().hex
+    out = open(a.out, "a")
+
+    def write(row):
+        out.write(json.dumps(named(row, origins)) + "\n")
+        out.flush()
+        rows.append(row)
+
+    series = a.series.split(",") if a.series else [None]
+    write({"kind": "start", "at": time.time(), "chrome": browser.version(), "origins": sorted(origins), "series": series,
+           "cells": a.cells, "pairs": a.pairs, "seed": seed})
+    failed, pair = 0, None
+    for o in plan(a.cells.split(","), a.pairs, sorted(origins), seed, series):
+        if key(o) in done:
+            continue
+        if (o["cell"], o["pair"]) != pair:
+            pair = (o["cell"], o["pair"])
+            cool_down(browser, write)
+        if wire_mb(rows) > a.most_mb:
+            print(f"stopped: {wire_mb(rows):.0f} MB on the wire, over --most-mb {a.most_mb}", flush=True)
+            break
+        r = {"kind": "open", "at": time.time(), **o, **run_open(browser, origins[o["origin"]], o, o["series"])}
+        write(r)
+        print(f"{o['cell']} {o['pair']} {o['origin']} {o['series'] or ''} {o['arm']}: {'ok' if r['ok'] else r['failure']}", flush=True)
+        if not r["ok"] and r["failure"].startswith(NOT_THE_VIEWER):
+            out.close()
+            raise SystemExit(f"refused: {o['origin']}'s / is {r['failure'][len(NOT_THE_VIEWER) + 2:]}; a host of several series wants --series")
+        failed = 0 if r["ok"] else failed + 1
+        if failed == FAILED_IN_A_ROW:
+            print(f"stopped: {failed} opens failed in a row", flush=True)
+            break
+        time.sleep(GAP_S)
+    write({"kind": "end", "at": time.time(), "wireMb": round(wire_mb(rows), 1)})
+    out.close()
+
+
+def goodput(row):
+    """The view session's bytes at the fill over its time from the session's start to the fill: the round's goodputMbps."""
+    bytes_, fill_ms = (row.get("fillView") or {}).get("bytes"), row["report"].get("fillMs")
+    return bytes_ * 8 / (fill_ms * 1000) if bytes_ and fill_ms else None
+
+
+def measures(row):
+    """An open's numbers as the 2026-12-10 read names them, from its own rows."""
+    rep = row["report"]
+    m = {"first picture, ms": row["firstPictureMs"], "fill of the window, ms": row["fillMs"], "goodput to the fill, Mbit/s": goodput(row)}
+    for ph in row["phases"]:
+        if ph["step"][0] == "f":
+            waits = [s[2] for s in rep["steps"][ph["from"]:ph["to"]]]
+            painted = [w for w in waits if w is not None]
+            m.update({"scroll: median wait, ms": painted and statistics.median(painted), "scroll: longest wait, ms": painted and max(painted),
+                      "scroll: steps over 100 ms": sum(w > 100 for w in painted), "scroll: frames passed by unpainted": waits.count(None)})
+        m.update({f"Lossless on frame {ph['step'][1:]}, ms": p["ms"] for p in ph["presses"]})
+    if row.get("cell") == "E":
+        m.update({"decode a frame, ms": decode_ms(row), "decoders": decoders(row), "coded kB a frame": coded_bytes(row) and coded_bytes(row) / 1e3})
+    if row.get("cell") == "M":
+        at = [t for t, _ in row.get("pss") or []]
+        gaps = [b - a for a, b in zip(at, at[1:])]
+        m.update({"renderer peak, MiB": peak_kib(row) and peak_kib(row) / 1024, "fill from the session, ms": rep.get("fillMs"),
+                  "PSS samples: median gap, s": gaps and statistics.median(gaps), "PSS samples: longest gap, s": gaps and max(gaps)})
+    return m
+
+
+def decode_ms(row):
+    return ((row["report"].get("view") or {}).get("decodeMs") or {}).get("exact")
+
+
+def decoders(row):
+    """client/transport/downloader.js: min(3, hardwareConcurrency), 3 where the browser gives none."""
+    return min(3, (row["report"].get("device") or {}).get("cores") or 3)
+
+
+def coded_bytes(row):
+    """A frame's bytes on the wire, over the frames those bytes brought: a cold open's; a cached one reads none."""
+    view = row["report"].get("view") or {}
+    got, n = view.get("bytes"), view.get("linkFrames")
+    return got / n if got and n else None
+
+
+def decode_floor(row):
+    """The decode's share of the fill had the decoders never waited on the wire: the mean × the frames ÷ the decoders ÷ the fill."""
+    d, n, fill = decode_ms(row), (row["report"].get("frames") or {}).get("received"), row["report"].get("fillMs")
+    return d * n / decoders(row) / fill if d and n and fill else None
+
+
+def peak_kib(row):
+    return max((kib for _, kib in row.get("pss") or [] if kib is not None), default=None)
+
+
+def killed(row):
+    return "Target crashed" in (row.get("failure") or "")
+
+
+def median_interval(diffs):
+    """The distribution-free interval for the median of `diffs` covering at least 95 %, or None under 6 of them."""
+    n, below, k = len(diffs), 0.0, 0
+    while k < n // 2:
+        below += math.comb(n, k) / 2 ** n
+        if 1 - 2 * below < 0.95:
+            break
+        k += 1
+    xs = sorted(diffs)
+    return (xs[k - 1], xs[n - k]) if k else None
+
+
+def crossover(opens):
+    """Cell E, per origin and series: the cached opens' decode a frame over the decoders, the cold opens' bits a frame,
+    and their quotient, the goodput above which the decode binds the fill (docs/transport/link-profiles.md §The rule)."""
+    lines = []
+    for o, s in sorted({(r["origin"], r.get("series") or "") for r in opens if r["cell"] == "E"}):
+        own = [r for r in opens if r["cell"] == "E" and r["ok"] and (r["origin"], r.get("series") or "") == (o, s)]
+        d = [decode_ms(r) / decoders(r) for r in own if r["arm"] == "cached" and decode_ms(r)]
+        bits = [coded_bytes(r) * 8 for r in own if r["arm"] == "cold" and coded_bytes(r)]
+        if d and bits:
+            lines.append(f"E {s} on {o}: {statistics.median(d):.1f} ms a frame over the decoders ({len(d)} cached opens), "
+                         f"{statistics.median(bits) / 8e6:.3g} MB a frame, crossover {statistics.median(bits) / statistics.median(d) / 1e3:.0f} Mbit/s")
+    return lines
+
+
+def decode_predictions(opens):
+    """Cell E against the page's §2 Q1, per origin: dbts_b1's cached decode a frame, the decode a megapixel across the
+    three volumes, and the cold opens' decode floor over their fill."""
+    lines = []
+    for o in sorted({r["origin"] for r in opens if r["cell"] == "E"}):
+        own = [r for r in opens if r["cell"] == "E" and r["ok"] and r["origin"] == o]
+        cached = {}
+        for s in MEGAPIXELS:
+            d = [decode_ms(r) for r in own if r["arm"] == "cached" and r.get("series") == s and decode_ms(r)]
+            if d:
+                cached[s] = statistics.median(d)
+        if "dbts_b1" in cached:
+            lo, hi = PREDICTED_B1_DECODE_MS
+            inside = lo <= cached["dbts_b1"] <= hi
+            lines.append(f"E dbts_b1 on {o}: cached decode a frame, median {cached['dbts_b1']:.0f} ms, "
+                         f"{'inside' if inside else 'outside'} {lo}–{hi}: {'holds' if inside else 'refuted'}")
+        if len(cached) == len(MEGAPIXELS):
+            per = {s: cached[s] / MEGAPIXELS[s] for s in cached}
+            spread = max(per.values()) / min(per.values()) - 1
+            lines.append(f"E on {o}: cached decode a megapixel, ms: {', '.join(f'{s} {x:.1f}' for s, x in per.items())}; "
+                         f"most over least {spread:.0%}: {'refuted as constant' if spread > MOST_MEGAPIXEL_SPREAD else 'holds'}")
+        for s in sorted({r.get("series") or "" for r in own if r["arm"] == "cold"}):
+            f = [x for r in own if r["arm"] == "cold" and (r.get("series") or "") == s and (x := decode_floor(r)) is not None]
+            if f:
+                over = sum(x > MOST_FLOOR_OF_FILL for x in f)
+                lines.append(f"E {s} on {o}: cold decode floor ÷ fill, median {statistics.median(f):.2f}, most {max(f):.2f}, "
+                             f"over {MOST_FLOOR_OF_FILL} in {over} of {len(f)}" + (f": {'refuted' if over else 'holds'}" if s == "dbts_b1" else ""))
+    return lines
+
+
+def frame_memory_rule(opens):
+    """Cell M, per origin and series: C9's rule as docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md §1 Q2
+    states it. A pair's arm is its first open that passed or whose renderer was killed; a killed renderer's peak is infinite."""
+    lines = []
+    for o, s in sorted({(r["origin"], r.get("series") or "") for r in opens if r["cell"] == "M"}):
+        first = {}
+        for r in opens:
+            if r["cell"] == "M" and (r["origin"], r.get("series") or "") == (o, s) and (r["ok"] or killed(r)):
+                first.setdefault((r["pair"], r["arm"]), r)
+        pairs = sorted({p for p, _ in first if (p, "shared") in first and (p, "transferred") in first})
+        peak = {k: math.inf if killed(r) else peak_kib(r) for k, r in first.items()}
+        both_killed = [p for p in pairs if math.isinf(peak[p, "shared"]) and math.isinf(peak[p, "transferred"])]
+        pairs = [p for p in pairs if p not in both_killed]
+        lower = [peak[p, "transferred"] - peak[p, "shared"] for p in pairs]
+        fills = [first[p, "shared"]["report"]["fillMs"] - first[p, "transferred"]["report"]["fillMs"]
+                 for p in pairs if first[p, "shared"]["ok"] and first[p, "transferred"]["ok"]]
+        mem, fill = median_interval(lower), median_interval(fills)
+        head = f"M {s} on {o}: {len(pairs)} pairs ({len(both_killed)} void, both renderers killed)"
+        if mem is None:
+            lines.append(f"{head}: under 6 pairs, rules nothing")
+            continue
+        head += f"; transferred − shared peak, MiB: interval {mem[0] / 1024:.0f} to {mem[1] / 1024:.0f}, shared lower in {sum(x > 0 for x in lower)}"
+        if not (all(x > 0 for x in lower) and mem[0] > 0):
+            lines.append(f"{head}; shared goes")
+        elif fill is None:
+            lines.append(f"{head}; under 6 pairs with both fills, rules nothing")
+        else:
+            lines.append(f"{head}; shared − transferred fill, ms: interval {fill[0]:.0f} to {fill[1]:.0f}; {'shared goes' if fill[0] > 0 else 'shared stays'}")
+    return lines
+
+
+def figure(x):
+    return f"{x:.0f}" if abs(x) >= 100 else f"{x:.3g}"
+
+
+def read(path):
+    rows = [json.loads(line) for line in open(path) if line.strip()]
+    opens = [r for r in rows if r.get("kind") == "open" and r["cell"] != "warm-up"]
+    lines = [f"{len(opens)} opens, {sum(not r['ok'] for r in opens)} failed"]
+    groups = {}
+    for r in opens:
+        if r["ok"]:
+            groups.setdefault((r["cell"], r["arm"], r["origin"], r.get("series") or ""), []).append(measures(r))
+    for (cell, name, origin, series), ms in sorted(groups.items()):
+        delivered = {r["report"]["series"]["delivery"] for r in opens
+                     if r["ok"] and (r["cell"], r["arm"], r["origin"], r.get("series") or "") == (cell, name, origin, series)}
+        lines.append(f"{cell} {name} on {origin}{' ' + series if series else ''}, {len(ms)} opens, delivered {', '.join(sorted(delivered))}")
+        for label in ms[0]:
+            values = [x[label] for x in ms if x.get(label) not in (None, [])]
+            lines.append(f"  {label}: median {figure(statistics.median(values))}, {figure(min(values))} to {figure(max(values))}" if values else f"  {label}: none")
+    return "\n".join(lines + crossover(opens) + decode_predictions(opens) + frame_memory_rule(opens))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--origin", action="append", default=[], help="NAME=https://HOST, its viewer at /; NAME stands for HOST in the rows")
+    ap.add_argument("--out")
+    ap.add_argument("--cells", default="T,D,J")
+    ap.add_argument("--pairs", type=int, default=6)
+    ap.add_argument("--seed")
+    ap.add_argument("--series", help="series ids of the hosts' list, by commas, each a place of every pair; a host of one series needs none, one of several refuses the start without it")
+    ap.add_argument("--most-mb", type=float, default=2000, help="no open starts past this many MB on the wire")
+    ap.add_argument("--adb", default="adb")
+    ap.add_argument("--desktop", action="store_true", help="a desktop Chromium on --port, not a phone")
+    ap.add_argument("--port", type=int, default=9222)
+    ap.add_argument("--wifi", action="store_true", help="run with the phone's Wi-Fi on")
+    ap.add_argument("--read")
+    a = ap.parse_args(argv)
+    if a.read:
+        print(read(a.read))
+        return 0
+    if not a.origin or not a.out:
+        ap.error("--origin and --out, or --read")
+    drive(a)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

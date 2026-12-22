@@ -1,0 +1,1 @@
+run 50971992653, head eeb73a6e3, artifact app-shell-emulator 17513771885; logcat-all.txt and emulator.log left in the artifact

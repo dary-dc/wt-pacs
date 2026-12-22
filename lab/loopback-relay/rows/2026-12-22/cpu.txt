@@ -1,0 +1,5 @@
+50000:20:0 relay_cpu       14
+200000:20:0 relay_cpu        7
+50000:20:1 relay_cpu       13
+200000:20:1 relay_cpu        7
+more 200000:20:0 relay_cpu        7

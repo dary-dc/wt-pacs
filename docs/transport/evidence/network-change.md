@@ -54,7 +54,7 @@ login, if one is added to the URL (§2).
 | owed asks | asked again, one RTT after the session is ready | stay on the wire; the server's answers resume on the new path | `downloader.js` |
 | the server's place for the old session | held to the idle timeout, 30 s (*source* above; *measured* 28.7–29.0 s on the phone) | none: one connection | quinn default; rows |
 | several server processes | any process can take the new connection | the moved packets must reach the process that holds the connection: with per-core endpoints "12 of 16 rebinds killed it at four endpoints, 0 of 6 at one" (*measured*); nginx needs `quic_bpf` (h3-fetch.md) | [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival |
-| a new network without UDP | the WebTransport re-dials fail (a swallowed dial costs 4 004 ms, *measured*, ARCHITECTURE §The TCP fallback), the viewer does not switch to its WebSocket on its own (the transport is fixed at page load, `viewer.js`); `fetch()` over HTTP/3 reached by `Alt-Svc` is retried by Chromium over HTTP/2 (h3-fetch.md, *source*) | impossible: QUIC needs UDP on the new path too | ARCHITECTURE; h3-fetch.md |
+| a new network without UDP | the WebTransport re-dials fail (a swallowed dial costs 4 004 ms, *measured*, ARCHITECTURE §The TCP fallback), the viewer does not switch to its WebSocket on its own (the transport is fixed at page load, `client/viewer/head.js` `CLIENTS`; *corrected 2026-12-22*, it said `viewer.js`); `fetch()` over HTTP/3 reached by `Alt-Svc` is retried by Chromium over HTTP/2 (h3-fetch.md, *source*) | impossible: QUIC needs UDP on the new path too | ARCHITECTURE; h3-fetch.md |
 | a login per session | repeated at each dial, if one is added: a single-use or short-lived credential in the URL would refuse the re-dial (*theory*; ARCHITECTURE §Resumption and 0-RTT: "safe until the URL carries a credential") | presented once | ARCHITECTURE |
 | the series' identity | re-checked (`?digest=`) | not re-checked | §1 |
 | a restarted server | followed (transport file) | the connection dies with the server: a re-dial anyway | `downloader.js` |
@@ -159,7 +159,7 @@ does set are `migrate_sessions_early_v2 = false` (moves on a poor path, off) and
 (`net/quic/quic_context.h`, sha256 `a6efb8f6292c`, *source*).
 
 **A half-received large frame** (*derived*): reconnecting costs `X(F) − X(f)` more than migrating. For a 1 MB frame at
-`R` = 60 ms, half received, with quinn's 12 000 B initial window, the link's rate ignored, `X(F)` is about
+`R` = 60 ms, half received, with `cubic-restart`'s 12 000 B initial window (the server of 2026-12-10; *corrected 2026-12-22*: the release's default `bbr` starts at 240 000 B, [`../../adr/stream-shape.md`](../../adr/stream-shape.md) §Adopted, and takes about 3 `R` and 2 `R`, still one round trip apart), the link's rate ignored, `X(F)` is about
 7 `R` and `X(F/2)` about 6 `R` (doubling rounds, RFC 9002 §7.3.1): one round trip, 60 ms. Slow start makes the second
 half cost almost as much as the whole; the window reset, not the resend, is the larger term, and both kinds of change
 pay it (RFC 9000 §9.4).
@@ -168,7 +168,9 @@ pay it (RFC 9000 §9.4).
 unless marked). Each other stack takes the same term change in its Wi-Fi-lost row above; their bands exist for Wi-Fi
 lost only, as upper bounds. `L`: the old path's life after the switch when it is still alive. A "half a large frame"
 band takes the frame at most 262 144 B, `usb_cine`'s decoded size (512² × 8 bits): five slow-start rounds from 12 000 B, at most three past the
-measured first frame's 2.2–3.3 (§5).
+measured first frame's 2.2–3.3 (§5). *Corrected 2026-12-22:* 12 000 B is `cubic-restart`'s; under the release's default `bbr`
+(240 000 B) the frame takes about two rounds, so the "+ up to 3R" terms below are the old server's bound and about +1R at the
+release; a run against the release names its `--congestion`.
 
 | switch | formula | reading pace | nothing asked | half a large frame received | a download running |
 | --- | --- | --- | --- | --- | --- |
@@ -264,9 +266,14 @@ The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failu
 583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver and the page run are PR 590's `claude/phone-split-driver` (PR 583 beneath it): its driver `switches.py`, and its page and
 `observe.js`, all three in `lab/session-survival/`, which add `pace=`, each frame's `askedAt` and the `fetch-done` and `fetch-failed` rows; every value below is one of the driver's parameters.*
 
-**What the tools owe before the run.** PR 590's driver times switches from the tab's opening, one list for every round; this
-protocol times them from the page's ready (below) and shifts them per round, so the driver owes a switch time from ready and
-an offset per round, or the reading cell does not run. CLAUDE.md §Measurement wants an advocate per candidate from a session
+**What the tools owe before the run.** PR 590's driver timed switches from the tab's opening, one list for every round; this
+protocol times them from the page's ready (below) and shifts them per round. Paid 2026-12-22 on
+`claude/switch-driver-from-ready` (from `claude/lab-tools`): `switches.py --seed 20261221 --pace 937` takes each switch at its
+time from the page's own ready stamp (`__wtpacsReadyAt`, set in the tick of the first ask) plus the round's `o_r`, and writes
+`time_base`, `offset_ms`, `ready_at` and each switch's `from_ready_s` in every row. In the dry run (headless Chromium, each
+switch simulated, `--pace 200`) the page was ready 0.25–0.27 s before the driver found its tab, so timing from the driver's
+first sight of ready put the switches that much late; from the stamp each switch's `at` minus the first ask was 1–4 ms
+past its plan (*measured*, 6 tries, a desktop's clock, behaviour only). CLAUDE.md §Measurement wants an advocate per candidate from a session
 that wrote none of them: `change=redial`, `change=recycle` and `follow=failure` are candidate designs, and before any round
 each gets one, a session that wrote neither PR 583 nor PR 590, that reads the option's code and fixes its best form; the run
 waits on them, and each fix is a page query or a change to that option alone.
@@ -281,6 +288,18 @@ For measurement 4 a fill of a DBT volume (`dbts_a1`) if the cell's server serves
 scoped to frames of at most 262 144 B (the product-size question then stays open). The server is the telemetry build on the
 lab host's UDP 4434, alone on the host (its lock held, no runner job between the cell's first and last `heads`). Nothing is
 claimed past these.
+
+**The page's build** is one commit: `claude/lab-tools` (PR 601) at the commit its blind review passes, with the driver above
+and the advocates' fixes of the three options (PR 602) merged, and nothing else. Its hash and `git status --porcelain` of the
+tree the page is served from are written beside the rows before the first round; a tree with local changes does not run.
+
+**`mobile_data_always_on` is 0** in both cells (decided 2026-12-22, before any run): written and read back before each cell
+(the driver's `--mobile-data-always-on 0`, which stops on another read-back) and read again at each try's start, into the
+row. The native arms flip it ([`native-migration.md`](../../native/evidence/native-migration.md) §5.3), so a sitting that runs them first
+leaves it unknown; its default on the phone is not sourced. Why 0 (*theory*): with 1, mobile is up when Wi-Fi drops, so `S`
+would time the OS's notice instead of mobile's attach, and at Wi-Fi back the mobile session need not die, so measurement 3's
+`O` would have no wait to cut; §5's rows, the model for §6's predictions, show the mobile session dying 5.4–5.5 s after
+Wi-Fi back, which 1 does not predict.
 
 **The viewer is not an arm** (decided 2026-12-21, by this correction): PR 590's driver reads the lab page's frames, not the
 viewer's, and the viewer differs from the lab page by more than one query, so an arm of it would lose or win on things §4
@@ -357,12 +376,14 @@ back in `O` against `C`.
 
 A void try keeps its rows and is named; it is run again once, in the next round, just before its arm's own slot and with
 the void round's `o_r`, so it stays interleaved and paired; a void in the last round is run after it and scored apart (beside
-the median, not in it). Three voids in one arm stop the cell.
+the median, not in it). Three voids in one arm stop the cell. The re-run is its own invocation, before round r+1's:
+`switches.py ... --order <arm> --offsets <o_r>` (the cell's other flags unchanged, `--offsets` in place of `--seed`).
 
 * not done in its budget (`fill × pace + 90 s`), or the page never ready (the 2026-12-21 repeat's tries);
 * started on a network other than Wi-Fi, or Wi-Fi not back before the next try;
 * a switch command that exited non-zero, or a switch the phone's log does not show (C1's line absent for that switch);
 * a tab not the driver's own (C4); the transport file changed (C3); a runner job on the host during the try;
+* `mobile_data_always_on` read at the try's start other than 0;
 * for the change arms only: no type-changing `change` row within the switch's window, `t_end` (at Wi-Fi back `t_on`) to
   `t_default` + 5 s (the option could not act; reported, not a loss);
 * the fill cell only: the fill done before the switch (no frame in flight).
@@ -370,12 +391,15 @@ the median, not in it). Three voids in one arm stop the cell.
 ### Derived per switch (from the rows, on the phone's own clock unless marked)
 
 `t_end`, the old path's end, read twice: `t_ip`, `ip monitor`'s removal of the Wi-Fi address, and `t_cmd`, the driver's
-switch stamp put on the phone's clock by C6's offset. `t_default`: logcat's switch line. `S = t_default − t_end`, on each
+switch stamp put on the phone's clock by C6's offset. `t_ip` is the phone's wall clock in the `Timestamp:` line that
+`ip -timestamp monitor` prints before the removal (local time to the microsecond, read with the phone's time zone;
+`phone_net.py`'s `ip` rows keep each line), not the row's `host_ms`, which adds adb's pipe; a removal with no `Timestamp:`
+line before it takes `host_ms` put on the phone's clock by C6's offset, marked. `t_default`: logcat's switch line. `S = t_default − t_end`, on each
 reading. `t_change`: the first `change` row after `t_end` whose `type` differs from the row before (Chrome's `change` also
 fires on its rtt and downlink estimates, the WICG draft's "change in effective downlink or rtt estimates"); `t_change+`: the
 first such row to a type other than `none`, the first at which a dial has a network; `t_closed`: the first `closed` after
 `t_end`. Other `change` rows are counted per switch, and so are `online` rows (PR 583's `networkChanged()` runs on both,
-`downloader.js:905-907`), each with the dials they start and the `dial-failed` rows those dials end in. The dial: the first `dial` after `t_end` to its `dial-ready`; in `C` at Wi-Fi back, the dial started at the
+`downloader.js:906-908` there, `:905-907` on PR 590; the release has none, its `change` and `online` only re-check the stall), each with the dials they start and the `dial-failed` rows those dials end in. The dial: the first `dial` after `t_end` to its `dial-ready`; in `C` at Wi-Fi back, the dial started at the
 type-changing `change`, placed against `t_default`. `R`: the new session's first RTT sample at the server (host clock; a
 duration needs no offset). The reader's longest wait: as `handover.py`'s summary takes it. `T`: a `fetch` row's end row's
 (`fetch-done` or `fetch-failed`, the next with its `url`) `at` minus the `fetch` row's `at`. The fill's silence (the fill cell): the longest gap between frames' arrivals spanning the switch; `D = t_closed −
@@ -442,7 +466,8 @@ Sources: RFC 9000, RFC 9002, RFC 9308 (rfc-editor.org text, fetched 2026-12-20);
 `connection-migration.md` read; `net/quic/quic_session_pool.cc` `1ea765b9c160` and
 `net/quic/quic_chromium_client_session.cc` `829f8af76ce4`, added by the fix of 2026-12-20); Android's
 `ConnectivityManager.NetworkCallback` and `Network.bindSocket` references and the WICG Network Information draft
-(fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`. The
+(fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`; re-read at `claude/release-v0` `aa8e4958e` with PR 592 on
+2026-12-22, each difference corrected in place and dated (the list of claims in the work ledger, `claude/work-ledger`). The
 phone's rows are one phone, one Chrome, one carrier at one place, one host, reading pace only; RTTs are the server's first
 samples. Nothing was run; every band past §5's table is derived or theory. Safari and Firefox are not covered.
 

@@ -4,7 +4,7 @@
 `claude/network-change-theory:docs/transport/evidence/network-change.md` (cited below as *network-change*; its terms `S`,
 `D`, `R`, `X`, `F`, `f`, `a`, `P`, `L` are used unchanged), [`../quic-compared.md`](../quic-compared.md) §4.5 and §8.5, and
 [`../quic.md`](../quic.md) §2 *Mobility*, and repeats none of them. It fixes the protocol that the switch client (the
-command-line tool built beside it, `lab/switch-client/` on PR 585 at `3687932f5`) is run by. Labels: **source** (an official page, a standard or
+command-line tool built beside it, `lab/switch-client/` on PR 585 at `3687932f5`, not in `claude/release-v0`) is run by. Labels: **source** (an official page, a standard or
 pinned code, quoted verbatim, fetched 2026-12-21 unless dated), **derived** (arithmetic on measured or sourced terms),
 **measured** (a row timed it, named), **theory** (follows from sources, not checked).*
 
@@ -64,7 +64,8 @@ locked); `quinn` and `quinn-proto` come through `patched/` shims that apply `pat
 `quinn-proto-0.11.19-probe-every-space.patch` and `-reply-repeated-initial.patch` to the crates.io tarballs, whose
 sha256 `scripts/patch_crate.sh` pins (`0c1a41e437b6…`, `0e750cca55fe…`, the tarballs read here match); none of the three touches the lines below (*source*, the patches' hunks read). The
 workspace's server pins the same `quinn-proto`. Line numbers are the unpatched tarballs'; the two `quinn-proto` patches
-add lines at `connection/mod.rs:222` and `:1685`, so in the built file the lines past each are shifted.
+add lines at `connection/mod.rs:222`, `:344`, `:1685`, `:2704`, `:2720` and `:2745` and to `config/transport.rs`, so in the
+built file the lines past each are shifted (*corrected 2026-12-22*: it named `:222` and `:1685` only).
 
 **What the client does** (*source*):
 

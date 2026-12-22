@@ -1,0 +1,7 @@
+package:com.android.chrome
+package:com.google.android.overlay.googlewebview
+package:com.google.android.webview
+    versionCode=694313738 minSdk=26 targetSdk=34
+    versionCode=694313738 minSdk=29 targetSdk=34
+    versionName=133.0.6943.137
+flags: _ --disable-fre --no-default-browser-check --no-first-run
