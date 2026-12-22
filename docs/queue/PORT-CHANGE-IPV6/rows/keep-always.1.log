@@ -1,0 +1,40 @@
+
+running 4 tests
+test transport::server::tests::an_ipv6_clients_new_address_resets_the_window ... DualStack: [::1]:52226 -> [fd00::2]:35610
+DualStack reset: cwnd initial 12000 before 6967921 after 6967921
+
+thread 'transport::server::tests::an_ipv6_clients_new_address_resets_the_window' (10266) panicked at server/src/transport/server.rs:1099:9:
+assertion `left == right` failed: DualStack: the move kept the window
+  left: 6967921
+ right: 12000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test transport::server::tests::an_ipv6_clients_port_change_resets_the_window ... DualStack: [::1]:37425 -> [::1]:47689
+DualStack reset: cwnd initial 12000 before 3375673 after 3375673
+
+thread 'transport::server::tests::an_ipv6_clients_port_change_resets_the_window' (10270) panicked at server/src/transport/server.rs:1099:9:
+assertion `left == right` failed: DualStack: the move kept the window
+  left: 3375673
+ right: 12000
+FAILED
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window ... DualStack: [::ffff:127.0.0.1]:53487 -> [::ffff:127.0.0.2]:42864
+DualStack reset: cwnd initial 12000 before 6819953 after 6819953
+
+thread 'transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window' (10274) panicked at server/src/transport/server.rs:1099:9:
+assertion `left == right` failed: DualStack: the move kept the window
+  left: 6819953
+ right: 12000
+FAILED
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window ... DualStack: [::ffff:127.0.0.1]:53407 -> [::ffff:127.0.0.1]:39675
+DualStack port-only: cwnd initial 12000 before 3198163 after 3198163
+ok
+
+failures:
+
+failures:
+    transport::server::tests::an_ipv6_clients_new_address_resets_the_window
+    transport::server::tests::an_ipv6_clients_port_change_resets_the_window
+    transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.80s
+

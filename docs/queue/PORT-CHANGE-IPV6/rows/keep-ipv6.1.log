@@ -1,0 +1,28 @@
+
+running 4 tests
+test transport::server::tests::an_ipv6_clients_new_address_resets_the_window ... DualStack: [::1]:52041 -> [fd00::2]:39002
+DualStack reset: cwnd initial 12000 before 5883086 after 12000
+ok
+test transport::server::tests::an_ipv6_clients_port_change_resets_the_window ... DualStack: [::1]:46784 -> [::1]:36853
+DualStack reset: cwnd initial 12000 before 3906518 after 3906518
+
+thread 'transport::server::tests::an_ipv6_clients_port_change_resets_the_window' (10251) panicked at server/src/transport/server.rs:1099:9:
+assertion `left == right` failed: DualStack: the move kept the window
+  left: 3906518
+ right: 12000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window ... DualStack: [::ffff:127.0.0.1]:43166 -> [::ffff:127.0.0.2]:51034
+DualStack reset: cwnd initial 12000 before 8326993 after 12000
+ok
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window ... DualStack: [::ffff:127.0.0.1]:50145 -> [::ffff:127.0.0.1]:46207
+DualStack port-only: cwnd initial 12000 before 6088353 after 6088353
+ok
+
+failures:
+
+failures:
+    transport::server::tests::an_ipv6_clients_port_change_resets_the_window
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.79s
+

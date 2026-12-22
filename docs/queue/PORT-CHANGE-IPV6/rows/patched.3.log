@@ -1,0 +1,17 @@
+
+running 4 tests
+test transport::server::tests::an_ipv6_clients_new_address_resets_the_window ... DualStack: [::1]:33845 -> [fd00::2]:41132
+DualStack reset: cwnd initial 12000 before 3689305 after 12000
+ok
+test transport::server::tests::an_ipv6_clients_port_change_resets_the_window ... DualStack: [::1]:35099 -> [::1]:36277
+DualStack reset: cwnd initial 12000 before 5975020 after 12000
+ok
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window ... DualStack: [::ffff:127.0.0.1]:55124 -> [::ffff:127.0.0.2]:32956
+DualStack reset: cwnd initial 12000 before 5550645 after 12000
+ok
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window ... DualStack: [::ffff:127.0.0.1]:60117 -> [::ffff:127.0.0.1]:57009
+DualStack port-only: cwnd initial 12000 before 7132980 after 7132980
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.76s
+

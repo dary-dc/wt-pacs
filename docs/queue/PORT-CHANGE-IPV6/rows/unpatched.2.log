@@ -1,0 +1,26 @@
+
+running 4 tests
+test transport::server::tests::an_ipv6_clients_new_address_resets_the_window ... DualStack: [::1]:53174 -> [fd00::2]:46339
+DualStack reset: cwnd initial 12000 before 5152226 after 12000
+ok
+test transport::server::tests::an_ipv6_clients_port_change_resets_the_window ... DualStack: [::1]:48355 -> [::1]:42959
+DualStack reset: cwnd initial 12000 before 7208953 after 12000
+ok
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window ... DualStack: [::ffff:127.0.0.1]:46744 -> [::ffff:127.0.0.2]:49949
+DualStack reset: cwnd initial 12000 before 4633105 after 12000
+ok
+test transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window ... DualStack: [::ffff:127.0.0.1]:47443 -> [::ffff:127.0.0.1]:57122
+DualStack port-only: cwnd initial 12000 before 4482178 after 12000
+
+thread 'transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window' (10087) panicked at server/src/transport/server.rs:1093:9:
+DualStack: the port change reset the window from 4482178 to 12000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    transport::server::tests::on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 169 filtered out; finished in 1.15s
+
