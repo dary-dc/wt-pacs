@@ -1,0 +1,28 @@
+{
+ "input": 175,
+ "read": 10474202,
+ "w5m": 0,
+ "w1h": 128226,
+ "out": 51329,
+ "requests": 90,
+ "side_requests": 0,
+ "start_load": 47998,
+ "peak_context": 162696,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.1479,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T02:05:44.748Z",
+ "through": "2026-12-22T03:03:25.871Z",
+ "session_id": "5c759aa4-b8e4-5229-b096-c27939e8131e",
+ "line": "usage: 90 requests (0 subagent), read 10474k, write 0 5m + 128k 1h, input 175, output 51k, start load 48k, peak context 163k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$4.15 at list price, claude-opus-5-5, through 2026-12-22 03:03 UTC",
+ "branch": "claude/emulator-pilot",
+ "remote_session": "cse_01BSzJmyQF4KyrMDjuCyfaLJ",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
