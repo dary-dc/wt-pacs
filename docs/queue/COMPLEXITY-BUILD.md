@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 00:11 UTC
-heartbeat: 2026-12-22 00:14 UTC
+heartbeat: 2026-12-22 00:16 UTC
 by: DoKASMTQ
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Decides: which mechanisms in `deploy/`, `scripts/`, `.github/`, the gate and the
 
 ## Resume
 
+2026-12-22 00:16 UTC: 01:05 page.md pushed. Next: line doc update, then ledger.py done
 2026-12-22 00:14 UTC: 00:45 gate-steps.tsv pushed (CI step times). Findings so far: perf-nightly times nothing since 11-04 (BRANCH frozen); io_uring deploy surface vs measured tie. Next: Containerfile wasm stage, image.yml dev image, write page.md
 2026-12-22 00:12 UTC: 00:25 plan pushed; reading release-v0 aa8e4958e (worktree /tmp/wt-rel). Next: CI step times from gate run logs, then page.md
 2026-12-22 00:11 UTC: claimed. Next: the brief.
