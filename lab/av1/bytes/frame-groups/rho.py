@@ -16,7 +16,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "ingest/coded-frames"))
-import ingest  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import lossless  # noqa: E402
 import size  # noqa: E402
 
 BLOCK, REACH = 64, 8
@@ -72,7 +73,7 @@ def pair(r0, r1):
 
 
 def stream_planes(s):
-    _, streams = ingest.plan(s, "optimized")
+    _, streams = lossless.plan(s, "optimized")
     return [(name, plane) for name, (_, _, plane) in zip(("top", "low"), streams)]
 
 

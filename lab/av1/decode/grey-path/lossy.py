@@ -40,7 +40,7 @@ def flipped(raw):
 
 def encode(build, work, frames, depth):
     y4m, ivf = work / "in.y4m", work / "out.ivf"
-    ingest.write_y4m(y4m, frames, depth, "400")
+    ingest.write_y4m(y4m, frames, depth)
     cmd = [build / f"aom-{size.AOM}/bin/aomenc", "-q", "--ivf", "-o", ivf, "--end-usage=q", f"--cq-level={Q}",
            "--cpu-used=6", "--good", f"--limit={len(frames)}", f"--bit-depth={depth}", f"--input-bit-depth={depth}",
            "--profile=0", "--monochrome", "--kf-max-dist=0", y4m]

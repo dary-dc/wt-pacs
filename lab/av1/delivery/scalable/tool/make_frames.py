@@ -27,9 +27,10 @@ sys.path.insert(0, str(HERE.parent / "encoder"))
 sys.path.insert(0, str(LAB))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(LAB.parent / "ingest/coded-frames"))
+sys.path.insert(0, str(LAB / "tools"))
 import svc  # noqa: E402
 from size import Set  # noqa: E402
-import ingest  # noqa: E402
+import lossless  # noqa: E402
 from shapes import payload_parts  # noqa: E402
 from units import drop_top, ivf_units  # noqa: E402
 
@@ -69,7 +70,7 @@ def predicted_low(build, s, dst, tmp, coding):
         return [None] * s.n, None
     if not (s.h % 2 or s.w % 2):
         return [payload_parts(dst / f"{i:03d}.k2.av1")[1] for i in range(s.n)], None
-    low = [ingest.encode(build, tmp, padded(s, i).astype(np.int32) & 3, 8, "400", "allintra:7", "optimized") for i in range(s.n)]
+    low = [lossless.encode(build, tmp, padded(s, i).astype(np.int32) & 3, 8, "400", "allintra:7", "optimized") for i in range(s.n)]
     return low, [hashlib.sha256(padded(s, i).tobytes()).hexdigest() for i in range(s.n)]
 
 

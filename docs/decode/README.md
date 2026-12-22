@@ -271,7 +271,7 @@ f6f5dce5a61e3db0d4b0e2e13357a73a21224fff9f77422195200300735315a4  openjph.js    
 
 * **Exact.** `parity.mjs` on nine sets, 783 frames — 8-bit colour ×2, 8-bit grey, 16-bit unsigned ×3, 16-bit
   signed, 12-bit signed ×2 — byte-identical to the package, to the encoder's input, on every getter, and its packed
-  range identical to the JS pass. The 107 AV1 payloads of the contract set decode exact through the dav1d build in
+  range identical to the JS pass. The 107 AV1 payloads of the contract set (most of them lossless AV1, refused by the client since 2026-12-22) decoded exact through the dav1d build in
   Chromium 141, Firefox 157.0.1 and WebKitGTK 2.52.6 with `SharedArrayBuffer` on
   (`lab/decode-bench/av1-engines/run.mjs`); WebKitGTK as shipped has none, the known limit (§AV1 in WebKit and Firefox).
 * **Reproducible.** Built from two clones at different paths with different caches, all eight outputs are
@@ -1980,6 +1980,10 @@ truncation (117/120 contract). The TypeScript client's `readMin` is a separate p
 ([`../CLIENTS.md`](../CLIENTS.md) §Reading a frame whole).
 
 ## AV1
+
+*What the product takes of it (2026-12-22):* grey 4:0:0 at 8 or 10 bits, one unit a frame, the optimal-quality view.
+The 4:2:0, 4:2:2 and 4:4:4 cells, 12 bits and the split payload are lossless AV1, the lab's, refused by name in the
+client ([`../av1/payload-format.md`](../av1/payload-format.md) §The product and the lab); the measurements below stand as run.
 
 ### WebCodecs, what it decodes exactly
 

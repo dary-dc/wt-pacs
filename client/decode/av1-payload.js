@@ -5,17 +5,15 @@
 const HEADER = 16;
 const FLAG_SIGNED = 1;
 const FLAG_RCT = 2;
-/** The low stream is 8-bit; samples are at most 16 bits. */
-const MAX_SPLIT = 8;
-const MAX_BITS = 16;
 
 const refuse = (why) => {
   throw new Error(`undecodable: av1 payload: ${why}`);
 };
 
-const container = (bits) => (bits <= 8 ? 8 : bits <= 10 ? 10 : 12);
+/** The lab's lossless AV1 (lab/av1/tools/lossless.py): the product decodes none of it. */
+const lossless = (what) => refuse(`${what}: lossless AV1, decoded in the lab only`);
 
-/** `{ bits, depth, split, signed, rct, offset, frames }`, each frame its bytes; `n` is the count expected. */
+/** `{ bits, depth, signed, offset, frames }`, each frame one unit, its bytes; `n` is the count expected. */
 export function parsePayload(bytes, n = 1) {
   if (bytes.length < HEADER) refuse(`${bytes.length} bytes, under the ${HEADER}-byte header`);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -23,17 +21,16 @@ export function parsePayload(bytes, n = 1) {
   if (version !== 1) refuse(`version ${version}, not 1`);
   if (flags & ~(FLAG_SIGNED | FLAG_RCT)) refuse(`unknown flag bits 0x${flags.toString(16)}`);
   if (bytes[5] | bytes[6] | bytes[7]) refuse("pad bytes not zero");
+  if (flags & FLAG_RCT) lossless("rct");
+  if (split) lossless(`split ${split}`);
+  if (depth === 12) lossless("depth 12");
+  if (depth !== 8 && depth !== 10) refuse(`depth ${depth}, not 8 or 10`);
   const signed = (flags & FLAG_SIGNED) !== 0;
-  const rct = (flags & FLAG_RCT) !== 0;
   const offset = view.getUint32(8, true);
   const count = view.getUint32(12, true);
-  if (![8, 10, 12].includes(depth)) refuse(`depth ${depth}, not 8, 10 or 12`);
-  if (split > MAX_SPLIT) refuse(`split ${split}, over ${MAX_SPLIT}`);
-  if (bits > MAX_BITS) refuse(`bits ${bits}, over ${MAX_BITS}`);
-  if (rct && split) refuse(`rct with split ${split}`);
   if (offset && !signed) refuse(`offset ${offset} without signed`);
-  if (!rct && bits > depth + split) refuse(`bits ${bits} over depth ${depth} + split ${split}`);
-  if (!rct && depth !== container(bits - split)) refuse(`depth ${depth} for a top of ${bits - split} bits, not ${container(bits - split)}`);
+  if (bits > depth) refuse(`bits ${bits} over depth ${depth}`);
+  if (depth === 10 && bits <= 8) refuse(`depth 10 for ${bits} bits, not 8`);
   if (count !== n) refuse(`${count} frames, ${n} expected`);
   let at = HEADER + 4 * count;
   if (at > bytes.length) refuse("frame lengths overrun the payload");
@@ -45,15 +42,7 @@ export function parsePayload(bytes, n = 1) {
     at += len;
   }
   if (at !== bytes.length) refuse(`${bytes.length - at} bytes past the last frame`);
-  return { bits, depth, split, signed, rct, offset, frames };
-}
-
-/** A split frame is `[u32le top length][top unit][low unit]`. */
-export function units(frame, split) {
-  if (!split) return [frame, null];
-  const n = frame.length >= 4 ? new DataView(frame.buffer, frame.byteOffset).getUint32(0, true) : -1;
-  if (n < 1 || 4 + n >= frame.length) refuse(`not a split frame (${frame.length} bytes)`);
-  return [frame.subarray(4, 4 + n), frame.subarray(4 + n)];
+  return { bits, depth, signed, offset, frames };
 }
 
 /** The payload of a unit's sequence header OBU, or null. */
@@ -162,14 +151,6 @@ export function codecString(s) {
   const tier = s.tier ? "H" : "M";
   const chroma = `${s.ss[0]}${s.ss[1]}${s.ss[0] && s.ss[1] ? s.csp : 0}`;
   return `av01.${s.profile}.${two(s.level)}${tier}.${two(s.bits)}.${s.mono}.${chroma}.${two(s.cp)}.${two(s.tc)}.${two(s.mc)}.${s.range}`;
-}
-
-/** The stream layouts a payload's frame decodes as, before decoding: what a WebCodecs probe must pass. */
-export function layouts(payload, top) {
-  if (payload.rct) return ["c10"];
-  const seq = payload.depth === 8 && sequence(top);
-  const own = !seq ? `g${payload.depth}` : seq.profile === 1 ? "c8" : "g8";
-  return payload.split ? [own, "g8"] : [own];
 }
 
 /** A keyframe decodes alone; any other unit only right after its predecessor `last`, `{ index }`. */

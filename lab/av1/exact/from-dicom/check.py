@@ -117,7 +117,9 @@ def expanded(meta):
 
 
 def ingest(build, src, out, codec, jobs):
-    subprocess.run([PY, ROOT / "ingest/from-dicom/from_dicom.py", build, src, out, "--codec", codec, "--jobs", str(jobs)],
+    if codec != "htj2k":
+        raise SystemExit("from_dicom.py codes HTJ2K only since lossless AV1 moved to lab/: run the AV1 arm at 524e57ed0")
+    subprocess.run([PY, ROOT / "ingest/from-dicom/from_dicom.py", build, src, out, "--jobs", str(jobs)],
                    check=True, capture_output=True)
     return json.loads(out.with_suffix(".metadata.json").read_text())
 
@@ -216,7 +218,7 @@ def main():
                         ingest(a.build, source(part, a.work), a.work / part / "t.sbnd", "htj2k", 4)
                 elif arm == "together":
                     runs = [subprocess.Popen([PY, ROOT / "ingest/from-dicom/from_dicom.py", a.build, source(part, a.work),
-                                              a.work / part / "c.sbnd", "--codec", "htj2k", "--jobs", "1"], stdout=subprocess.DEVNULL)
+                                              a.work / part / "c.sbnd", "--jobs", "1"], stdout=subprocess.DEVNULL)
                             for part in sets[name]]
                     if any(r.wait() for r in runs):
                         raise SystemExit(f"{name}: a command failed")

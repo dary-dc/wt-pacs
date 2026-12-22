@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """A set as lab/av1/fetch_data.py writes it (NNN.raw, NNN.sha256, metadata.json), coded through the product's
-ingest (ingest/coded-frames/ingest.py's `coded()`): OUT/NNN.av1 or OUT/NNN.htj2k, OUT/NNN.sha256 and
+ingest (ingest/coded-frames/ingest.py's `coded()`), or as lossless AV1 through the lab's (lossless.py): OUT/NNN.av1 or OUT/NNN.htj2k, OUT/NNN.sha256 and
 OUT/metadata.json ("codec": "av1" for AV1), which pack-series bundles; nothing unless every frame decodes back.
 With --lossy Q G, optimal quality paired with the exact series --exact-series names; unsigned D over 10 is its 10-bit depth cut.
 
 usage: ingest_coded.py BUILD SET_DIR OUT [--codec av1|htj2k] [--representation plain|optimized] [--split K]
-                       [--grey8 400|420] [--preset cpu0|good:N|allintra:N] [--frames N] [--jobs N]
+                       [--preset cpu0|good:N|allintra:N] [--frames N] [--jobs N]
                        [--lossy Q G --exact-series ID]   — ingest/coded-frames/README.md
 """
 import argparse
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "ingest/coded-frames"))
 sys.path.insert(0, str(ROOT / "lab/av1"))
 import ingest  # noqa: E402
+import lossless  # noqa: E402
 import size  # noqa: E402
 
 
@@ -30,7 +31,6 @@ def main():
     ap.add_argument("--codec", choices=["av1", "htj2k"], default="av1")
     ap.add_argument("--representation", choices=["plain", "optimized"], default="optimized")
     ap.add_argument("--split", type=int)
-    ap.add_argument("--grey8", choices=["400", "420"], default="400")
     ap.add_argument("--preset", default="cpu0")
     ap.add_argument("--frames", type=int)
     ap.add_argument("--jobs", type=int, default=4)
@@ -42,7 +42,10 @@ def main():
     s = size.Set(a.set_dir)
     n = min(a.frames or s.n, s.n)
     try:
-        payloads = ingest.coded(a.build, s, n, a.codec, a.jobs, a.representation, a.split, a.preset, a.grey8, a.lossy and tuple(a.lossy))
+        if a.codec == "av1" and not a.lossy:
+            payloads = lossless.coded(a.build, s, n, a.jobs, a.representation, a.split, a.preset)
+        else:
+            payloads = ingest.coded(a.build, s, n, a.codec, a.jobs, a.lossy and tuple(a.lossy))
     except ingest.Refused as e:
         sys.exit(f"{a.set_dir.name}: nothing written — {e}")
     a.out.mkdir(parents=True, exist_ok=True)
@@ -60,7 +63,7 @@ def main():
             lossy["bitsStored"] = s.stored
         meta.update(codec="av1", lossy=lossy, exactSeries=a.exact_series, sourceFingerprint=ingest.source_fingerprint(s, n))
     else:
-        d = ingest.digests(s, n, a.codec, a.representation, a.split, a.grey8)
+        d = lossless.digests(s, n, a.representation, a.split) if a.codec == "av1" else ingest.digests(s, n)
         meta.update(digests=d, sourceFingerprint=ingest.source_fingerprint(s, n, d["frames"] if a.codec == "htj2k" else None))
     if a.codec == "av1" and not a.lossy:
         meta.update(codec="av1", representation=a.representation)

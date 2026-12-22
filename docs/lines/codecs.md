@@ -9,7 +9,7 @@ branches, the harvest and the owner's decisions: [`../av1/README.md`](../av1/REA
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: it comes from the owner's design session (worker-usage.md N2).
 
 ## Goal
 
@@ -23,6 +23,7 @@ measured, and every result names its fixtures.
 * **Gathered** (12-22, draft #679): the unused AV1 shapes out (#643; `dav1d_wrap.c`'s two unused exports owed), the
   pin study (#657), the disk work a session costs, a far jump ×2 (#661: `bbr` overflows the relay's queue,
   `cubic-restart` not, [page](../client/evidence/far-jump-two-modes.md)).
+* **Lossless AV1 to the lab** (#675, gathered in #679): refused by name in the product; `lab/av1/tools/lossless.py` codes one.
 * **The emscripten pin** stays 3.1.74: 6.0.11 not adopted ([`../decode/evidence/emscripten-6-pin.md`](../decode/evidence/emscripten-6-pin.md));
   its 6.4 KB gz saved is the owner's call.
 * **Element playback, shelved** (the owner, 12-15): reverted (`fda592905`, `040f763a1`); its
@@ -31,8 +32,8 @@ measured, and every result names its fixtures.
 * **HTJ2K A1** (D+T3's Lossless gain attributed, [`../htj2k-tiles.md`](../htj2k-tiles.md) §A1): its decision page
   `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md` (PR 405; branch `claude/htj2k-a1`).
 * **An 8-bit depth cut for hardware** ([`../av1/depth-cut-8.md`](../av1/depth-cut-8.md), measured 2026-11-15 on all
-  19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times today's bytes and buys a checked
-  hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU (§Owed
+  19 volumes): it meets the noise rule at Q 3–11 at 1.14–1.86 times the bytes; its hardware path (4:2:0 grey) left
+  the client 12-22. Open: its exactness and speed on a desktop GPU (§Owed
   runs), whether it is acceptable (§Waits).
 * **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
   recipe key and a pin file; release assets on this repository lead. Who uploads waits for the owner.

@@ -52,12 +52,12 @@ The product's ingest: one series to a served bundle, and nothing at all unless e
 
 ```bash
 cargo build --release -p pack-series && ingest/tools.sh   # the bundler; the coders and the in-process decoders
-python3 ingest/from-dicom/from_dicom.py BUILD INPUT OUT.sbnd [--codec htj2k|av1|auto] [--preset P] [--jobs N]
+python3 ingest/from-dicom/from_dicom.py BUILD INPUT OUT.sbnd [--jobs N]
 ```
 
 It writes `OUT.sbnd` and `OUT.metadata.json`, the metadata the bundle carries. `BUILD` is what `ingest/tools.sh`
 built (`ingest/.build` by default): libaom 3.15.1, dav1d, OpenJPH and `payload/libdecode.so`; libaom is asked for
-only when a series is coded as AV1. Python needs `pydicom`, `numpy` and `xxhash`, hash-pinned in
+only when a series is coded as AV1 (the optimal-quality view, `lab/av1/tools/ingest_coded.py --lossy`). Python needs `pydicom`, `numpy` and `xxhash`, hash-pinned in
 `ingest/requirements.txt` for CPython 3.11–3.13.
 
 **Input.** `INPUT` is one object or a folder of single-frame objects of one series, ordered by InstanceNumber.
@@ -79,9 +79,10 @@ RLE goes through pydicom's own decoder.
 A frame that does not decode back to its samples is refused by number, and an encoder or in-process decoder that
 does not report its pinned version is refused before anything runs.
 
-**The codec.** `auto` is HTJ2K: the per-series codec rule (queue row TOTAL4) adopted AV1 for no series ([`av1/README.md`](av1/README.md) §Total time).
-AV1's preset defaults by content to the fastest, in the encode-time measurement (queue row ENC), within 2 % of the
-slowest's bytes:
+**The codec** is HTJ2K: the per-series codec rule (queue row TOTAL4) adopted AV1 for no series ([`av1/README.md`](av1/README.md) §Total time).
+*Corrected 2026-12-22:* `--codec av1|auto` and `--preset` are gone; lossless AV1 is the lab's (`lab/av1/tools/lossless.py`
+through `ingest_coded.py`), and the product refuses it by name. Its preset by content, the fastest in the
+encode-time measurement (queue row ENC) within 2 % of the slowest's bytes, is now `ingest_coded.py --preset`'s to pass:
 
 | content | preset |
 | --- | --- |
@@ -89,8 +90,6 @@ slowest's bytes:
 | CT | `allintra:6` |
 | fluoroscopy and angiography | `allintra:7` |
 | RGB, and anything else | `cpu0` |
-
-`--preset` overrides it.
 
 **The metadata**, per series:
 
@@ -101,11 +100,11 @@ slowest's bytes:
 * `window` `{center: [...], width: [...], function}`: every value, the first the default, and the function
   LINEAR when absent;
 * `min` and `max` of the stored samples;
-* `codec`, and for AV1 `representation` and `preset`;
+* `codec`, `"htj2k"`;
 * `digests` (§Frame digests);
 * `sourceFingerprint`, XXH3-64 over the source's frame digests, the same in every series of one source
   ([`av1/payload-format.md`](av1/payload-format.md) §Source fingerprint);
-* for an optimal-quality series instead of `representation`, `preset` and `digests`: `lossy` `{q, g, depth}` and
+* for an optimal-quality series, `codec` `"av1"` and instead of `digests`: `lossy` `{q, g, depth}` and
   `exactSeries`, the name of its exact series ([`av1/payload-format.md`](av1/payload-format.md) §Optimal quality).
   `lab/av1/tools/ingest_coded.py --lossy Q G --exact-series ID` writes them; this ingest does not code one yet.
 
@@ -126,7 +125,7 @@ is the owner's design call.
 ### Stacks end to end
 
 The gate's step from a real stack to the page (`scripts/stacks_end_to_end.sh`): `usb_cine`, `usb_cine_rgb` and
-`dbts_a1` of §AV1 data, each through `from_dicom.py --codec htj2k`, its bundle's `digests` held to the set's pin in
+`dbts_a1` of §AV1 data, each through `from_dicom.py`, its bundle's `digests` held to the set's pin in
 `lab/av1/data.json` (every frame's XXH3-64 the fetched frame's), then served and opened by the viewer's page check
 (`client/viewer/check.mjs`) in the page and in the view worker, failing unless every pinned frame is received and
 exact. `dbts_a1` enters as its pinned DICOM object; the two clips are AVI, so each enters as one multi-frame US object
@@ -351,7 +350,7 @@ pydicom 3.0.1):
 
 **What `check.py` does with each**, every result measured on 2026-12-03 (one 4-vCPU container, 2 min 13 s for all):
 
-* `from_dicom.py --codec htj2k`: every frame decodes back exactly, or the set is refused by name;
+* `from_dicom.py` (HTJ2K): every frame decodes back exactly, or the set is refused by name;
 * both ingests on the frames it read, at `--jobs` 1, 2 and 4 (`ingest/from-parser/same.py`): six bundles byte-identical;
 * a second reader, written for the lab (`read()`: explicit VR little endian parsed from the file's bytes, not through
   pydicom), the files ordered by their own InstanceNumber: each frame's stored samples and its rescale and window, by
@@ -405,7 +404,7 @@ profile the project serves: reversible 5/3, 5 levels, 64×64 blocks, RPCL, one l
 | `cine512` | 512², 3 × 8-bit | `cine`: compresses like an ultrasound cine |
 | `ct512` | 512², 1 × 12-bit signed | `ct`: compresses like CT |
 | `rig_c`, `rig_g` | 160², colour / 16-bit grey, one frame | the dispatch rig's real codestreams (`client/contract/frames/`); the warm-up frames until 2026-10-03 |
-| `client/contract/av1/` | AV1 payloads, each with the generator's `.sha256` | `client/decode/wasm/dav1d/make_client_frames.sh` (the units), `ingest/coded-frames/make_golden.py` (`payloads/`), `lab/av1/delivery/scalable/client/make_frames.sh` (`scalable/`) |
+| `client/contract/av1/` | AV1 payloads, each with the generator's `.sha256`: the view's grey 8- and 10-bit forms decode; the lossless ones (split, `rct`, 12-bit, colour, `grey420.av1`'s 4:2:0 grey) stay only as the client's refusal inputs; `g8x20` an 8-bit grey G = 8 set | `client/decode/wasm/dav1d/make_client_frames.sh` (the units), `lab/av1/tools/make_golden.py` (`payloads/`), `lab/av1/delivery/scalable/client/make_frames.sh` (`scalable/`) |
 
 **Content decides the numbers.** `field` compresses about 1.25:1, which no modality does, and skews
 every decode number toward block decoding; `cine` and `ct` land near the ratios their modalities

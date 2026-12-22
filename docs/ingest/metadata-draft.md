@@ -67,7 +67,7 @@ database, no slower than today, and the dev host, the fixtures and the gate stop
 | `digests` {algorithm, frames[]} | the exactness check; **moves into the `.sbnd` entry** under the target |
 
 The ingest also writes `width`, `height`, `channels`, `bitsAllocated`, `bitsStored`, `highBit`, `signed`,
-`modality`, `min`, `max` and, for AV1, `representation` and `preset`; the viewer reads none of them. It writes no
+`modality`, `min`, `max`; the viewer reads none of them. It writes no
 patient or study identifier, on purpose (`ingest/from-dicom/dicom_series.py`, `display`).
 
 **Measured** (`lab/page-open/README.md` §The order the page's files leave in, PORD `37d2af7`, synthetic 300-frame

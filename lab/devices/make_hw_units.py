@@ -3,8 +3,8 @@
 
   usage: make_hw_units.py BUILD          writes lab/devices/hw-units.json; BUILD is ingest/tools.sh's build
 
-Each unit is coded by libaom as the ingest codes it (ingest/coded-frames/ingest.py) and decoded back by native
-dav1d before it is written. The samples follow `pattern` and `ramp`, which hwdecode.js computes the same way.
+Each unit is coded by libaom as lab/av1/tools/lossless.py codes it and decoded back by native dav1d before it is
+written; the 4:2:0 forms decode back only with 55da266aa's decode.cpp, which read them as grey. The samples follow `pattern` and `ramp`, which hwdecode.js computes the same way.
 """
 import base64
 import json
@@ -18,7 +18,9 @@ import xxhash
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "ingest/coded-frames"))
+sys.path.insert(0, str(ROOT / "lab/av1/tools"))
 import ingest  # noqa: E402
+import lossless  # noqa: E402
 
 # name: depth, ingest's stream layout, sizes, samples
 FORMS = {
@@ -50,9 +52,9 @@ def digest(plane, depth):
 def unit(build, work, name, depth, layout, size, samples):
     px = {"pattern": pattern, "ramp": ramp}[samples](size, size, depth)
     y4m, ivf = work / f"{name}.y4m", work / f"{name}.ivf"
-    ingest.write_y4m(y4m, [px[..., None]], depth, layout)
+    lossless.write_y4m(y4m, [px[..., None]], depth, layout)
     subprocess.run([build / f"aom-{ingest.AOM}/bin/aomenc", "-q", "-o", ivf, "--limit=1",
-                    *ingest.encoder_args("cpu0", "plain", depth, layout), y4m], check=True, capture_output=True)
+                    *lossless.encoder_args("cpu0", "plain", depth, layout), y4m], check=True, capture_output=True)
     data = ingest.ivf_units(ivf)[0]
     got, at = ingest.decode(build, data, work)
     if at != depth or not np.array_equal(got[..., 0], px):

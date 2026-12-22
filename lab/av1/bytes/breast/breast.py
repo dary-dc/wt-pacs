@@ -22,6 +22,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parents[3] / "ingest/coded-frames"))
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
 import ingest  # noqa: E402
 import size  # noqa: E402
 
@@ -122,7 +123,7 @@ def inter_job(job):
     """One set, one preset, one group length: the optimized streams coded group by group, every frame checked."""
     build, path, ivf_dir, n, preset, g = job
     s = size.Set(Path(path))
-    header, streams = ingest.plan(s, "optimized")
+    header, streams = lossless.plan(s, "optimized")
     header["offset"] = s.offset
     rep = "rct" if s.ch == 3 else (f"low{header['split']}" if header["split"] else "direct")
     cell = ivf_dir / f"{s.name}.{rep}.g{g}-{preset.replace(':', '')}"
@@ -136,8 +137,8 @@ def inter_job(job):
             pictures = []
             for j, (depth, layout, plane) in enumerate(streams):
                 y4m, ivf = work / f"{j}.y4m", work / f"{j}.ivf"
-                ingest.write_y4m(y4m, [plane(i) for i in range(a, b)], depth, layout)
-                args = [x for x in ingest.encoder_args(preset, "optimized", depth, layout) if x != "--kf-max-dist=0"]
+                lossless.write_y4m(y4m, [plane(i) for i in range(a, b)], depth, layout)
+                args = [x for x in lossless.encoder_args(preset, "optimized", depth, layout) if x != "--kf-max-dist=0"]
                 if g > 1:
                     args += [f"--kf-min-dist={g}", f"--kf-max-dist={g}", "--auto-alt-ref=0"]
                 else:
@@ -149,7 +150,7 @@ def inter_job(job):
                 pictures.append(decode_all(build, b"".join(group), work) if len(group) == b - a else [])
             for k, i in enumerate(range(a, b)):
                 if all(len(p) == b - a for p in pictures):
-                    merged = ingest.merge(header, [p[k] for p in pictures])[:s.h, :s.w]
+                    merged = lossless.merge(header, [p[k] for p in pictures])[:s.h, :s.w]
                     exact += size.exact(s, i, merged)
         for j, us in enumerate(units):
             (cell / f"{j}.ivf").write_bytes(ivf_file(us, s.w, s.h))
