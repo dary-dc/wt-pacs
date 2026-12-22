@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:39 UTC
-heartbeat: 2026-12-22 02:39 UTC
+heartbeat: 2026-12-22 02:43 UTC
 by: hUsGy6c6
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (-FIX, -FIX-REVIEW) appended t
 
 ## Resume
 
+2026-12-22 02:43 UTC: read page+driver at f1177f383; 33 tests pass; mutants redone (6 survive on M's rule, cores, the shell); findings drafting; next: gate --quick on f1177f383, findings.md in docs/queue/PHONE-DECODE-MEMORY-PROTOCOL-REVIEW/
 2026-12-22 02:39 UTC: claimed. Next: the brief.
 
 ## Result
