@@ -102,6 +102,13 @@ every run records its kernel.
   ([`lab-host.md`](lab-host.md) §5), `assign.py SWITCH_LOG ROWS` gives each check the arm whose slot holds it whole,
   `--margin-ms` (default 1 000) clear of the slot's ends for the two clocks' offset, and drops the rest, saying why. The
   workflow's 60 minutes bound `minutes`; the workflow runs from `claude/net-check`, which needs these files.
+* **HTTP/3 against WebTransport** (added 2026-12-10, H3-HOST-BUILD): `"check": "h3"` with `rounds` (17: one warm-up and 16)
+  runs `h3.mjs` against a host job of `lab/host/h3.sh` ([`lab-host.md`](lab-host.md) §5): every cell of
+  [`../transport/delivery-prior-art.md`](../transport/delivery-prior-art.md) §8.1 every round, the arms in `lab/order.mjs`'s
+  order, each check a fresh context in a Chromium launched with `--origin-to-force-quic-on=<name>:4434`, one `h3 {…}` line a
+  check (readings in epoch ms on the page's clock, the runner's `RcvbufErrors` delta, the reason a check is void), and
+  `h3_read.py RUN...` applies the protocol's rule to the rows of each run. The element's checks launch a browser of their own
+  with `--log-net-log`, read by `netlog.mjs`. `series` in `ask.json` may rename the three series (`dbt`, `av1`, `exact`).
 
 ## 5 · What it can claim, and never
 

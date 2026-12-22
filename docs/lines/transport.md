@@ -104,6 +104,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #583 | a network change's split: the lab page's worker rows, the phone's network log (`lab/devices/phone_net.py`), and `change=redial|recycle`, `follow=always|failure` off unless asked (`claude/network-change-split-tools`, 2026-12-21) | draft; blind review's B1, M1, m1–m5 closed 2026-12-21 (an idle `change=redial` now dials at once); its fix review's M1 and m1 closed 2026-12-21 (an idle re-dial that opens gives the re-dial budget back, so every change dials; five refused ones still end it), that fix's review next |
 | #590 | the phone driver for the split page: `lab/session-survival/switches.py` (arms, order, switch times, reading and page as parameters; its own tab, the context retry, the transport file outside `client/`), the page's `pace=`, a dry run on desktop Chromium (`claude/phone-split-driver`, into `claude/network-change-split-tools`, 2026-12-21) | draft; blind review 2026-12-21: no blocker, M1-M3 (the phone's adb commands, `run()`'s refusals, switch timing untested) closed 2026-12-21 with the minors and nits, each new test mutated; gate owed (no `wasm-pack` in the worker's container, no CI on this base); its fix review next |
+| #586 | the phone's cells with S: the fetch arm `?arm=fetch`, `h3.sh phone`, `handover.py fetch-summary`, with the HTTP/3 comparison's lab line (`claude/h3-outage`) merged (`claude/h3-phone-cell`, into `claude/migration-official`, 2026-12-21) | draft; fix reviewed 2026-12-21, no blocker; M1 the owner's |
 
 ## Owed runs
 
@@ -117,6 +118,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR 591 into
   `claude/release-v0`, not merged. Its review's blocker and findings closed 2026-12-21 (each open's view bytes at the
   fill, for its goodput); the fix's review is owed before the phone runs it.
+* The phone's migration and H1-H3 cells with S (the sitting; tools from PR 586).
 
 ## Waits for the owner
 
