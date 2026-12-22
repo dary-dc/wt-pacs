@@ -104,7 +104,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 ## Waits for the owner
 
-* The product's modules revalidated on every open (`no-cache`, one line) or served under a build key: a browser can
+* ~~The product's modules revalidated on every open (`no-cache`, one line) or served under a build key~~ *corrected
+  2026-12-22: the owner dropped it from V0 on 2026-12-15 (CODE-FRESH, PR 502 left open); no longer waiting.* A browser can
   run client code older than the server's for a tenth of the build's age (2026-11-23,
   [`stale-client-code.md`](../client/evidence/stale-client-code.md)).
 * Any merge, close or removal (the frame clock's: `git revert 24b80bcd`, [`release.md`](release.md) §Open 7); which
