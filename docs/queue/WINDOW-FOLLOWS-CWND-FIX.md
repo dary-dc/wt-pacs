@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 17:08 UTC
+heartbeat: 2026-12-22 17:18 UTC
 by: MAMC93ey
 outputs: claude/window-follows-cwnd, f41755f9e
 
 ## Resume
 
+2026-12-22 17:18 UTC: 2026-12-22 18:45 UTC: 5M-loss running (about 5 min an exact visit, ~70 min in all), rows committed when it lands; summary f29be3e59. Next: §Results on the page, design.md's line, the cause row appended.
 2026-12-22 17:08 UTC: 2026-12-22 18:22 UTC: fast, 20M, 100M-deep rows pushed (c265b251a); amendment 1 f41755f9e (visit limit 900 s); 5M-loss running in background (~50 min), committed when it lands. 20M exact already fails the rule (W's ask during the fill 3.16 s against D's slowest 2.87 s): not adopted unless the page says otherwise. Next: summary, §Results, design.md line, the cause row appended.
 2026-12-22 16:49 UTC: 2026-12-22 17:45 UTC: fast rows e415cae94, summary 9a6d998b5; 20M running, then 100M-deep and 5M-loss (background, each committed and pushed as it lands). Next: python3 lab/transport-waste/window_summary.py, verdict on the page.
 2026-12-22 16:43 UTC: 2026-12-22 17:20 UTC: fast form's rows pushed. Running in background: 20M, 100M-deep, 5M-loss forms, each pushed as it lands (rows lab/transport-waste/rows/window-<form>.jsonl; runner scratch form.sh = FRESH=1 ROUNDS=6 SERIES=exact,view ARMS=L-on,L-cwnd TRACED= FILL_ASKS=2 FORM=<f> RELAY='<args>' node lab/transport-waste/run.mjs). Next: summary, verdict, the flip if adopted.
