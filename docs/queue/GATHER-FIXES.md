@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:11 UTC
-heartbeat: 2026-12-22 22:41 UTC
+heartbeat: 2026-12-22 22:54 UTC
 by: LEAW3y64
-outputs: claude/release-gather-fixes 7694681e7, draft PR 679
+outputs: claude/release-gather-fixes 0131c725e, draft PR 679
 
 ## Resume
 
+2026-12-22 22:54 UTC: CI gate on 7694681e7 failed at the personal-path check (runner paths in 603/633 rows, 668's dark-first.txt, two emulator workflows): left at their reviewed commits in 0131c725e, pages pointing there (as 55da266aa did). Local checks through the repo/deploy/lab/server steps pass. Waiting on CI's gate on 0131c725e.
 2026-12-22 22:41 UTC: CI gate on d03961fde failed at the line-doc size step (fail-fast) and the deploy job at lab/http3-get's manifest: fixed in 7694681e7 (Containerfile copies it; four line docs trimmed). Waiting on CI's gate on 7694681e7, PR 679 open.
 2026-12-22 22:33 UTC: Draft PR 679 opened (claude/release-gather-fixes d03961fde into claude/release-v0). Waiting on CI gate run 51187133962; then ledger.py done.
 2026-12-22 22:31 UTC: Tip d03961fde pushed: all merges, file sets of 603 633 657, a fix to 629's test for 637's drive (series-server tests pass in three feature sets), line docs. Local gate stops at its prerequisites (no WASM client build here; installing is not allowed): CI's gate on d03961fde is the check. Next: wait for CI's gate run on d03961fde, then the draft PR into claude/release-v0 and ledger.py done.
