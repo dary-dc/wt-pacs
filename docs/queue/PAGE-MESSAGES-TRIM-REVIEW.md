@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:24 UTC
-heartbeat: 2026-12-22 23:24 UTC
+heartbeat: 2026-12-22 23:26 UTC
 by: PFypx6Ed
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of PR 684 (`claude/page-messages-trim` b79ccae91, base `claude/rele
 
 ## Resume
 
+2026-12-22 23:26 UTC: Diff read; readers grepped. Found: lab/downloader-cost reads stats().resumedAt (now silently 0); #ended() lacks resumedAt; View.connect's dropped 5th arg silently re-dials; api-v0 §4 lacks join. Next: rerun node tests/tsc/paint/budget, redo mutants from docs/queue/PAGE-MESSAGES-TRIM/checks.md.
 2026-12-22 23:24 UTC: claimed. Next: the brief.
 
 ## Result
