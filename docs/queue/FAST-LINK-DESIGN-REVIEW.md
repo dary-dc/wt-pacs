@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 14:43 UTC
-heartbeat: 2026-12-22 14:43 UTC
+heartbeat: 2026-12-22 14:46 UTC
 by: uZUs5JHG
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: findings file `docs/queue/FAST-LINK-DESIGN-REVIEW/findings.md`; end 
 
 ## Resume
 
+2026-12-22 14:46 UTC: 15:05 UTC: sources verified (Chromium 141/158 windows, quinn 0.11.19 send window, PR 603 medians), script reproduces floors.txt, 15 mutants run (5 survive). Next: findings.md in docs/queue/FAST-LINK-DESIGN-REVIEW/, then the fix rows and ledger.py done.
 2026-12-22 14:43 UTC: claimed. Next: the brief.
 
 ## Result
