@@ -274,3 +274,25 @@ fn a_build_killed_before_its_record_is_built_again() {
     assert_eq!(kept(outbox.path()), first);
     assert!(!outbox.path().join("Se01.1.partial").exists());
 }
+
+/// A series with no instance yet builds nothing (`sender::next`: "if the tree has instances no
+/// earlier revision carried"), so its first instances later make revision 1, a `series`: the
+/// receiver refuses a series package without instance groups, and an addition to it for good.
+#[test]
+#[ignore = "defect: a series with no instance records revision 1, which no receiver stores"]
+fn defect_a_series_without_instances_builds_revision_1() {
+    let dir = scratch("no-instance");
+    let exam = dir.join("PbPb").join(STUDY);
+    group(&exam, "--", b"\x08exam group");
+    group(&exam.join(UNIT), "---", b"\x08series group");
+    fs::write(exam.join(UNIT).join("series.sbnd"), b"bundle").unwrap();
+    let outbox = Outbox::open(&dir.join("out")).unwrap();
+    let built = sender::next(&outbox, &exam, UNIT, true);
+    assert!(
+        matches!(built, Ok(None) | Err(_)),
+        "{built:?}: recorded revisions {:?}",
+        outbox.revisions(UNIT).unwrap()
+    );
+    instance(&exam, UNIT, "In01", false);
+    assert_eq!(sender::next(&outbox, &exam, UNIT, true).unwrap(), Some(1));
+}
