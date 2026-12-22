@@ -1,0 +1,10 @@
+comment budget ok
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 442 files, 4863 links, 5548 backticked paths (377 named beside their commit or removal); 3 unresolved
+no personal path
+voi: 15/15 passed
+  paint, settle fence: {"readPixels":0,"fenceSync":1}
+  paint, settle read: {"readPixels":1,"fenceSync":0}
+every 1:1 whole-pixel cell equals the reference to the code
+a frame over 8192 pixels a side is refused by name; one at it paints
+a frame of other bits, sign or samples paints through its own window table
