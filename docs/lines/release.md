@@ -100,16 +100,17 @@ load. *Never run*: Firefox, WebKit.
 * **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
   longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
-* **The deploy agent** (2026-12-17): `deploy/agent.py` deploys a commit of `claude/release-v0` or `main` that a session
-  pushes as a request, by the clone's `deploy.sh` (PR 571), and pushes back the scrubbed output (`deploy/README.md` §Deploying
-  from a session); reviewed with no blocker and merged into `claude/release-v0` 2026-12-17 (DEPLOY-AGENT-REVIEW);
-  installed on a host only by a local session. Its link fix, PR #564, merged 2026-12-17.
+* **The network-change studies into the release** (2026-12-21): `claude/migration-docs`, draft PR #592: all eight
+  reviewed study branches, `claude/migration-official`'s path rows ported onto the release's sampler. Reviewed 12-21:
+  its fixes on `claude/migration-docs-review` (§7's last fix, three pointers); owed: their review, then the owner's word.
+  The studies' own work: [`transport.md`](transport.md) T8.
 
 ## PRs
 
 | PR | what | state |
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
+| #592 | the network-change studies (`claude/migration-docs`), all eight | draft into this branch, its merging review owed |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |

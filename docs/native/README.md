@@ -4,6 +4,8 @@
 experimenting with it"). `client/native` rides the merges as an experimental crate, off the served path as today; no
 row builds or measures it until the owner resumes it. Since 2026-12-05 the server offers its ALPN only under `--raw-quic`
 (§8.1), and a bare `cargo build` or `cargo test` leaves the crate out: `-p native-client` builds it.
+The current design in one page, with the open choice of a client that keeps its connection across a network change:
+[`design.md`](design.md).
 
 ## Status
 
@@ -172,6 +174,10 @@ device kind: [`../client/evidence/what-the-cache-leaves-on-a-device.md`](../clie
 | **Tauri 2** | yes | the app is Rust | the UI is the system web view; a wgpu window under a child web view only on macOS, Windows and X11 — **not Wayland, iOS or Android** | MIT/Apache; updater desktop only | a web UI again |
 | Compose Multiplatform | yes (desktop on the JVM) | UniFFI's third-party KMP bindings | iOS: UIKit interop; desktop and Android: not read | Apache-2.0; iOS stable since 1.8.0 (2025-05) | Kotlin; a JVM on desktop |
 | .NET MAUI · React Native | **no Linux** | C# or C++ | not read | MIT | fails "desktop first" on Linux |
+
+**A shell around the page instead** (2026-12-20, read, nothing built): the page in Tauri 2's web view, a Rust relay
+holding native QUIC and handing frames over a loopback WebSocket the client already speaks; provisional on whether each
+phone's web view isolates the page and allows loopback: [`evidence/app-shell-options.md`](evidence/app-shell-options.md).
 
 Rust's iOS and Android targets are Tier 2: guaranteed to build, tests not run by the Rust project, so the core's tests
 run on a simulator or device in this project's CI.

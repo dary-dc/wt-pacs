@@ -121,8 +121,19 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   items 1, 12; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback.
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP, and a swallowed dial costs 4 s; whether
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
-* **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried), so every handover
-  is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+* **A handover:** no browser's WebTransport migrates (Chromium 159–160, Firefox 162, WebKit *derived*, read 2026-12-20; HTTP/3 `fetch`
+  only in Chromium on Android with a request open; Apple's and Android's native stacks only when an app opts in, with no
+  WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
+  is a cold re-dial: on one phone every switch did, the reader waiting 1.6–2.7 s off Wi-Fi and 0.25–0.65 s back
+  (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
+  0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, not yet split. A move waits for
+  the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed
+  write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* a device reading, the phone cell
+  written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
+  ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
+  [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  What a move would keep, by mechanism and stack, and that this server's dual-stack quinn keeps no window on a port-only
+  change (*derived*): [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a

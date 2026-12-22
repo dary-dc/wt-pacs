@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (the app shell, §9 corrected; §In flight and §Owed runs, the migrating client), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -18,6 +18,21 @@ only where it beats the browser on a measurement.
 
 ## In flight
 
+* **An app shell around the page** (2026-12-20): the options read, Tauri 2 with a loopback relay recommended
+  provisionally, a two-phone probe proposed and not queued: [`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md);
+  draft PR 575 into `claude/release-v0`; blind-reviewed 2026-12-20 and corrected the same day (the relay also answers the
+  page's metadata and transport-file fetches and needs the server's `--raw-quic`; App Review 2.5.2 and 4.7; Capacitor's
+  desktop not found; WebSockets' Local Network Access state; quinn untested on iOS); the correction's blind review owed.
+  2026-12-21: the two unknowns read in Chromium 153 and WebKit source, with the probe's pre-registered checks (§9 of the
+  same file; branch `claude/app-shell-probe-theory`, draft PR 581 into `claude/app-shell-options`); blind-reviewed and
+  corrected the same day (B1: in WKWebView an app-scheme page reads `crossOriginIsolated` true without
+  `SharedArrayBuffer`, i1 now tests the memory and i1b the https page; threaded decoders need isolation; the allowlist
+  sits behind a flag on by default); the fix's blind review found that page still shares memory through a shared
+  `WebAssembly.Memory`, corrected the same day (B2); its review owed.
+  Android isolates with the allowlist on WebView 153+ and a `Document-Isolation-Policy` header; WKWebView installs the
+  `SharedArrayBuffer` global only on a page loaded through the network, while an app-scheme page still shares memory with
+  workers through a shared `WebAssembly.Memory` (emscripten 3.1.74 starts threads only with the global); WebView does not gate loopback, WKWebView blocks it from an `https` page; the
+  product's cine needs no `SharedArrayBuffer` (only `configOf`'s guard does). The Android probe app is its own row.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
@@ -31,6 +46,23 @@ only where it beats the browser on a measurement.
   does). The image still copies the crate, which the workspace needs to resolve.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
+* **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
+  its best, the runs that choose, the choice open: [`../native/design.md`](../native/design.md) §Open 1–5,
+  [`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md); `claude/migrating-client-design`, draft PR 587,
+  reviewed blind 2026-12-21 (an advocate per candidate); its findings closed on the same PR 2026-12-21: B on Android
+  written with a request held open and put in the runs that choose, C's UI cost per app shape, D's liveness check
+  (theory), the bound's and the Apple elimination's wording. The fixes' blind review 2026-12-21: all closed, no blocker; one minor (C on a phone re-opens the shape the owner decided 2026-10-29, say so) and four nits, owed at the next edit. Owed: a `design.html` beside [`design.md`](../native/design.md),
+  the design drawn (`CLAUDE.md` §Docs), once the review holds.
+
+* **Reconnect against migrate, theory and protocol** (2026-12-21, `claude/native-migration-theory`, draft PR into
+  `claude/release-v0`, unreviewed): [`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
+  the OS signals, quinn's rebind at the lab's pin, what a command-line client over `adb` can reproduce, the predicted
+  waits per arm and switch, and the pre-registered emulated and phone runs. PR 582; reviewed blind 2026-12-21 (four
+  blockers), fixed 2026-12-21 in place: arm E's cost under the server's amplification limit, the arms' sockets bound
+  before the switch, a fill state on the phone with its own rule, the always-on setting interleaved, the dual-stack
+  reset. Owed: the fix's blind review; the switch client (`lab/switch-client/` on PR 585 at `3687932f5`, built beside it) run by that protocol,
+  interventions first: it binds by source address, so the phone's binding by `netId` (§4, I8) is owed by it.
+  network-change.md's native-migrating row (`R + X(F)`) carries the same amplification-limit gap, for that file's line.
 
 ## PRs
 
@@ -44,6 +76,18 @@ only where it beats the browser on a measurement.
 
 All paused with the line; the order to resume them is [`../native/README.md`](../native/README.md) §Status.
 
+* **For the migrating client** ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §4): the
+  switch client emulated then on the phone (PR 585), the Android WebView probe (PR 584), the split of the browser's wait
+  (PR 583), the phone's cells with stock HTTP/3 for B on Android (the fetch arm, PR 586); then a head-to-head on one
+  phone, A or C against B on Android (a request held open) against D at its best, pre-registered 2026-12-21
+  ([`../native/evidence/migrating-client.md`](../native/evidence/migrating-client.md) §5): it waits for B's held request
+  at the pace (the fetch arm) and D's three changes, built and reviewed, and for the runs above. Its blind review 2026-12-21
+  found two blockers, one major, four minors and two nits; all closed in §5 the same day (B's held request carries no
+  frame, the frames one GET per ask; Q ranked with the lag from its rtnetlink notice to the OS's default-network event;
+  the setting contrast paired within a block and split; D's liveness check fixed and dry-run first; a refuter per ranked
+  cell; a lead above 0.17 s; a commanded switch only). The fixes' blind review 2026-12-21: all closed, no blocker;
+  one major (H7's polled fallback adds the poll period to a wait that already holds it), two minors (Q's lag stated in
+  §5.7 and the refuters; the held response's rate fixed and in H4) and two nits, owed before any run.
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
