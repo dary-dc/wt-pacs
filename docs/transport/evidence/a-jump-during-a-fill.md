@@ -340,3 +340,59 @@ with a stop; the stream's frame read from its size (a stopped one's from its res
 (the fill's later copies of frames 3 and 4, whole in `WT1` and `WT` and never whole in `WT0`, land at 15.5–18.2 s and are not
 counted); the server's buffered bytes read from its fill count, not from quinn. Behaviour only: no time here is a
 result.
+
+## 8 · The stop under a keep part, and on the product's viewer
+
+Protocol written 2026-12-22, pushed before its first counted visit, by the session that built the change. Behind it:
+[`keep-ahead-depth.md`](../../client/evidence/keep-ahead-depth.md) §7 on `claude/keep-ahead-depth` (*derived*): under
+any keep part (`keepMs` > 0) the stop spared the whole keep order, every frame past the decode part, so it stopped no keep
+frame; and on the product's viewer the jump went to its slow mode with a stop of either kind 29 of 48 times, without
+15 of 40 (§7.1 there, Fisher one-sided p 0.03).
+
+**The change** (`client/transport/downloader.js`, `keepReach()`): the stop spares the decode part, the whole groups of the
+keep order's head that goodput × `keepMs` covers (what the keep part fetches), and what an ask waits on; past that reach
+it stops the keep part's frames in flight. Under *nearby* (`keepMs` 0) it is the stop as before. Its test
+(`downloader.test.mjs`, *a jump stops the keep part past its reach*) fails on the parent `c795c2248` and with the reach not
+widened to whole groups.
+
+**The decision.** Whether the stop belongs in the product at all, judged on the product's viewer.
+
+| outcome | when | leads to |
+| --- | --- | --- |
+| **KEEP** | `S` against `N` and `WC` against `W` each no worse on JUMP (below) | the stop, capped, stays proposed with PR 632 |
+| **NEARBY** | `S` no worse, `WC` worse | the stop stays proposed; under a keep part its cost is named and a fix row appended |
+| **DROP** | `S` worse | the stop is not proposed for the product's viewer; the call is removed from the downloader, the reason named |
+
+*No worse on JUMP*: the arm's median less the reference's at most the larger of 30 ms and the A/A gap (`N2`'s median
+less `N`'s, absolute), **and** its count of visits in the slow mode (a JUMP wait of 900 ms or more, between §7.1's two
+modes) at most the reference's plus the larger of 2 and the A/A count gap (`N2`'s less `N`'s, absolute).
+
+**Arms** (three client trees, one server; the stop changes no server file):
+
+| arm | client | preset |
+| --- | --- | --- |
+| `N`, `N2` | `c795c2248` with the `stopFrames` call removed (`lab/jump-stop-viewer/no-stop.patch`): no stop; reference and A/A | *nearby* |
+| `S` | `c795c2248`: the stop (under *nearby*, the same as the capped one) | *nearby* |
+| `W` | the no-stop tree | *wider* |
+| `WS` | `c795c2248`: the stop sparing the whole keep order | *wider* |
+| `WC` | this branch: the capped stop | *wider* |
+
+**Rig** as `keep-ahead-depth.md` §4 (`lab/jump-stop-viewer/run.mjs`, from `claude/keep-ahead-depth`
+`lab/keep-ahead-depth/run.mjs`): the product's viewer, worker view, a fresh headless Chromium a visit; both planes through
+`lab/scripts/link_impair.py` on core 3 (20 ms one way, 20 Mbit/s, a 170-packet queue, no loss), the driver and browsers
+on cores 0 to 2; series `dbts_b1-q8-g8` (n 50, W 15, groups of 8). Cells **JUMP** (0.5 s after the decode part is held,
+to frame 49; its wait) and **SCROLL** (3 s still, 1 to 49 a step 100 ms after each frame shows; summed wait, reported
+only). **16 rounds**, the six arms in `lab/order.mjs`'s Williams order a cell a round, 192 visits; a visit the relay
+timed late is void and left out. One smoke round first (round 0, `rows/smoke.jsonl`, not counted, to check the rig);
+the counted rounds are 1 to 16, rows `lab/jump-stop-viewer/rows/rows.jsonl`, summary by `summary.py` there.
+
+**Predictions** (*theory*, from the pooled rows behind this section). `S` worse than `N` on the slow-mode count by 3 of
+16 or more, and on the median by 150 ms or more: **DROP**. `WC` and `WS` within the noise of each other (at 20 Mbit/s
+the reach of 10 s is about the whole rest of `dbts_b1`, so the cap spares what the uncapped stop spares) and both worse
+than `W`. SCROLL within the noise across `N`, `S` (*nearby*) and across `W`, `WS`, `WC` (*wider*). *Refuted* if `S` is no
+worse than `N` (then KEEP or NEARBY), or if `WC`'s JUMP is sooner than `WS`'s beyond the noise (then the reach is not the
+whole rest here).
+
+**Shared with the jump's slow mode.** Why a jump reaches its slow mode at all, in every arm, is the subject of its own
+diagnosis on `claude/jump-slow-mode`; this section counts the mode and does not explain it, and names a cause only once
+that diagnosis has.
