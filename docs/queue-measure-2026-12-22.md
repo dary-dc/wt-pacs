@@ -78,6 +78,8 @@ Closes 2026-12-29 23:59 UTC.
 | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-FIX-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
 | PHONE-SITTING-PLAN-REVIEW | 12-22 00:00 | PHONE-SITTING-PLAN done | blind, §Reviews | 12-29 12:00 |
+| PHONE-SITTING-PLAN-FIX | 12-22 03:45 | PHONE-SITTING-PLAN-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md` corrected in place | 12-27 12:00 |
+| PHONE-SITTING-PLAN-FIX-REVIEW | 12-22 03:45 | PHONE-SITTING-PLAN-FIX done | blind, §Reviews | 12-28 12:00 |
 | TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
 | TELEMETRY-INTO-PRODUCT-REVIEW | 12-22 00:00 | TELEMETRY-INTO-PRODUCT done | blind, §Reviews; not merged | 12-25 12:00 |
 | PRODUCT-LAB-BOUNDARY-FIX | 12-22 00:00 | — | `claude/product-lab-boundary` | 12-23 12:00 |
@@ -383,6 +385,22 @@ settings saved and restored (`mobile_data_always_on` included), battery temperat
 probe's I2, M2 is not probed, W1r needs a net log taken outside the probe. *Builds:* the probe's two APKs and the `aarch64`
 switch client, built on a CI runner, each with its commit and checksum. *For the owner, in five lines:* the time, the mobile data, what is
 installed and removed, what saved data is cleared. No host name, address or serial in the repository.
+
+### PHONE-SITTING-PLAN-FIX
+
+*Plan.* Decides: the sheet's server route on the lab host and the sitting's mobile data. From
+`docs/queue/PHONE-SITTING-PLAN-REVIEW/findings.md`, on the run sheet only, corrected in place:
+* **B1**: the server of steps 1–3 named by image and commit, simplest first the registry's `-dev` image under docker,
+  one `docker run` line doing what `run-env.sh`'s `serve` does (host network, loss and path rows, `--port 4434 --congestion
+  bbr`, `--raw-quic` for step 3), where its rows land and how they leave the host. Ruled out: a build on the host (it cannot).
+* **B2**: data per step in the order table and the total, derived from the series' sizes; the owner's line 2 corrected;
+  where a smaller allowance cuts.
+* **m1–m6, n1** as the findings word them; nothing else.
+Checked by: each command's flags read at the cited commit; the data recomputed by the review.
+
+### PHONE-SITTING-PLAN-FIX-REVIEW
+
+Blind, §Reviews: B1 and B2 closed, the minors as worded, nothing else changed.
 
 ### TELEMETRY-INTO-PRODUCT
 
