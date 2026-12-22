@@ -133,20 +133,21 @@ def verdict(row, path_rows):
 
 def h3_verdict(row, h3_rows):
     """The HTTP/3 fetch beside the fill at each switch: `ended` before it, `failed` in error before the next switch, else
-    `carried`, with the parts of the body that landed after it; `moves` are its connections' peer-address changes at the
-    server in the switch's span; `void` the whole round when not read."""
+    `carried`, with the parts of the body that landed after it; `moves` are the peer-address changes at the server, in the
+    switch's span, of the connections that took a request in the round (Chromium reuses one across rounds); `void` the
+    whole round when not read."""
     res = row["result"]
     h3 = res and res.get("h3")
     if not h3 or row["network"] not in (None, "wifi"):
         return {"h3": "void"}
+    asked = {p["conn"] for p in h3_rows if "request" in p and row["began"] <= p["unix_ms"] <= row["ended"]}
     peers = {}
-    for p in sorted((p for p in h3_rows if "remote" in p), key=lambda p: p["unix_ms"]):
+    for p in sorted((p for p in h3_rows if "remote" in p and p["conn"] in asked), key=lambda p: p["unix_ms"]):
         peers.setdefault(p["conn"], []).append(p)
-    peers = {c: r for c, r in peers.items() if row["began"] <= r[0]["unix_ms"] <= row["ended"]}
     changes = [b["unix_ms"] for r in peers.values() for a, b in zip(r, r[1:])]
     at = [s["at"] for s in row["switches"]]
     switches = []
-    for s, start, end in zip(row["switches"], at, at[1:] + [float("inf")]):
+    for s, start, end in zip(row["switches"], at, at[1:] + [row["ended"] + CLOCK_SLACK_MS]):
         after = [b for t, b in h3["parts"] if t >= start]
         outcome = "ended" if h3["endedAt"] < start else "failed" if h3["error"] and h3["endedAt"] < end else "carried"
         switches.append({"to": s["to"], "h3": outcome, "parts_after": len(after),

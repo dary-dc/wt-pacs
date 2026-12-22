@@ -149,11 +149,16 @@ def peer(conn, remote, unix_ms):
     return {"conn": conn, "remote": remote, "unix_ms": unix_ms}
 
 
+def asked(conn, unix_ms):
+    return {"conn": conn, "request": "https://host/body", "unix_ms": unix_ms}
+
+
 class H3Verdict(unittest.TestCase):
     def test_a_fetch_whole_past_both_switches_carried_each_with_the_servers_moves(self):
         """A body that ended whole after both switches carried each; the server's peer changes count at the switch whose
         span holds them."""
-        got = handover.h3_verdict(with_h3(round_row()), [peer(1, "a", 500), peer(1, "b", 3000), peer(1, "c", 6500)])
+        got = handover.h3_verdict(with_h3(round_row()),
+                                  [peer(1, "a", 500), asked(1, 510), peer(1, "b", 3000), peer(1, "c", 6500)])
         self.assertEqual([(s["h3"], s["parts_after"], s["moves"]) for s in got["h3_switches"]],
                          [("carried", 2, 1), ("carried", 1, 1)])
         self.assertEqual(got["h3_connections"], 1)
@@ -168,11 +173,20 @@ class H3Verdict(unittest.TestCase):
         got = handover.h3_verdict(with_h3(round_row(), error="Failed to fetch", ended_at=9000), [])
         self.assertEqual([s["h3"] for s in got["h3_switches"]], ["carried", "failed"])
 
-    def test_a_connection_opened_in_another_round_is_not_this_rounds(self):
-        """A peer row whose connection began outside the round is not counted, nor are its changes."""
-        got = handover.h3_verdict(with_h3(round_row()), [peer(9, "a", -500), peer(9, "b", 4000)])
-        self.assertEqual(got["h3_connections"], 0)
-        self.assertEqual([s["moves"] for s in got["h3_switches"]], [0, 0])
+    def test_a_connection_reused_from_an_earlier_round_is_this_rounds_when_it_took_its_request(self):
+        """Chromium keeps one connection across rounds: one opened before the round that took the round's request is the
+        round's, its moves before the round are not counted, and a connection that took no request in it is not."""
+        got = handover.h3_verdict(with_h3(round_row()), [
+            peer(9, "a", -900), peer(9, "b", -500), asked(9, 300), peer(9, "c", 3000),
+            peer(8, "x", 100), peer(8, "y", 3000), asked(8, -400)])
+        self.assertEqual(got["h3_connections"], 1)
+        self.assertEqual([s["moves"] for s in got["h3_switches"]], [1, 0])
+
+    def test_a_reused_connections_moves_after_the_round_are_not_the_returns(self):
+        """The last switch's span ends with the round: the same connection's moves in a later round are that round's."""
+        got = handover.h3_verdict(with_h3(round_row()), [
+            peer(9, "a", 100), asked(9, 300), peer(9, "b", 7000), peer(9, "c", 30_000)])
+        self.assertEqual([s["moves"] for s in got["h3_switches"]], [0, 1])
 
     def test_a_round_without_the_fetch_or_started_off_wifi_is_void(self):
         """No fetch beside the fill, or a round not started on Wi-Fi, reads void."""
