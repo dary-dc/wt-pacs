@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:45 UTC
-heartbeat: 2026-12-22 20:45 UTC
+heartbeat: 2026-12-22 20:47 UTC
 by: ymS31oAT
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file wit
 
 ## Resume
 
+2026-12-22 20:47 UTC: needs traced (claims hold; WASM memory flags 1 re-derived), 5 mutants killed (parent refusal, decode:false-only, guard deleted, inverted, guard unconditional); next: gate --brief on claude/isolation-need 77c8ed5b8 in /tmp/claude-0/mut, then result
 2026-12-22 20:45 UTC: claimed. Next: the brief.
 
 ## Result
