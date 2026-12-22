@@ -33,7 +33,7 @@ def steps(path):
 
 
 def pcap(path):
-    """(realtime s, source address, UDP payload bytes) of each IPv4 datagram on an Ethernet capture."""
+    """(realtime s, source, destination:port, UDP payload bytes, long header) per IPv4 datagram on Ethernet."""
     data = path.read_bytes() if path.exists() else b""
     out, at = [], 24
     while at + 16 <= len(data):
@@ -42,10 +42,100 @@ def pcap(path):
         at += 16 + cap
         if len(pkt) >= 42 and pkt[12:14] == b"\x08\x00":
             ihl = (pkt[14] & 15) * 4
-            src = ".".join(map(str, pkt[26:30]))
-            length = struct.unpack_from(">H", pkt, 14 + ihl + 4)[0] - 8
-            out.append((sec + usec / 1e6, src, length))
+            src, dst = ".".join(map(str, pkt[26:30])), ".".join(map(str, pkt[30:34]))
+            port, length = struct.unpack_from(">HH", pkt, 14 + ihl + 2)
+            long_header = len(pkt) > 14 + ihl + 8 and pkt[14 + ihl + 8] & 0x80
+            out.append((sec + usec / 1e6, src, f"{dst}:{port}", length - 8, bool(long_header)))
     return out
+
+
+def _varint(b, i):
+    n = 1 << (b[i] >> 6)
+    return int.from_bytes(bytes([b[i] & 0x3F]) + b[i + 1:i + n], "big"), i + n
+
+
+def _expand_label(secret, label, length):
+    from cryptography.hazmat.primitives.hashes import SHA256
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDFExpand
+    full = b"tls13 " + label
+    info = length.to_bytes(2, "big") + bytes([len(full)]) + full + b"\x00"
+    return HKDFExpand(SHA256(), length, info).derive(secret)
+
+
+def server_hello_psk(path):
+    """Per client address:port, whether the server's ServerHello carries pre_shared_key (41), i.e. a resumption:
+    its Initial decrypted with the keys every observer can derive from the client's first DCID (RFC 9001 §5.2)."""
+    import hmac
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt = bytes.fromhex("38762cf7f55934b34d179ae6a4c80cadccbb7f0a")
+    data, at, dcids, out = (path.read_bytes() if path.exists() else b""), 24, {}, {}
+    while at + 16 <= len(data):
+        cap = struct.unpack_from("<IIII", data, at)[2]
+        pkt = data[at + 16:at + 16 + cap]
+        at += 16 + cap
+        ihl = (pkt[14] & 15) * 4
+        src, dst = ".".join(map(str, pkt[26:30])), ".".join(map(str, pkt[30:34]))
+        sport, dport = struct.unpack_from(">HH", pkt, 14 + ihl)
+        u = pkt[14 + ihl + 8:]
+        if not u or u[0] & 0xB0 != 0x80:  # long header, Initial; the fixed bit may be greased (RFC 9287)
+            continue
+        dcid = u[6:6 + u[5]]
+        client = f"{src}:{sport}" if dport == 4433 else f"{dst}:{dport}"
+        if dport == 4433:
+            dcids.setdefault(client, dcid)
+            continue
+        if client not in dcids or client in out:
+            continue
+        i = 6 + u[5]
+        i += 1 + u[i]
+        token, i = _varint(u, i)
+        length, i = _varint(u, i + token)
+        secret = _expand_label(hmac.new(salt, dcids[client], "sha256").digest(), b"server in", 32)
+        key, iv, hp = (_expand_label(secret, b"quic " + k, n) for k, n in ((b"key", 16), (b"iv", 12), (b"hp", 16)))
+        mask = Cipher(algorithms.AES(hp), modes.ECB()).encryptor().update(u[i + 4:i + 20])
+        first = u[0] ^ (mask[0] & 0x0F)
+        pn_len = (first & 3) + 1
+        pn = bytes(x ^ m for x, m in zip(u[i:i + pn_len], mask[1:]))
+        header = bytes([first]) + u[1:i] + pn
+        nonce = bytes(x ^ y for x, y in zip(iv, int.from_bytes(pn, "big").to_bytes(12, "big")))
+        plain = AESGCM(key).decrypt(nonce, u[i + pn_len:i + length], header)
+        out[client] = 41 in _server_hello_extensions(plain)
+    return out
+
+
+def _server_hello_extensions(frames):
+    i, crypto = 0, b""
+    while i < len(frames):
+        kind = frames[i]
+        if kind == 0x06:
+            _, j = _varint(frames, i + 1)
+            n, j = _varint(frames, j)
+            crypto += frames[j:j + n]
+            i = j + n
+        elif kind in (0x02, 0x03):
+            j = i + 1
+            for _ in range(2):
+                _, j = _varint(frames, j)
+            ranges, j = _varint(frames, j)
+            _, j = _varint(frames, j)
+            for _ in range(2 * ranges):
+                _, j = _varint(frames, j)
+            if kind == 0x03:
+                for _ in range(3):
+                    _, j = _varint(frames, j)
+            i = j
+        else:
+            i += 1
+    j = 4 + 2 + 32
+    j += 1 + crypto[j] + 2 + 1
+    end = j + 2 + int.from_bytes(crypto[j:j + 2], "big")
+    j += 2
+    kinds = []
+    while j < end:
+        kinds.append(int.from_bytes(crypto[j:j + 2], "big"))
+        j += 4 + int.from_bytes(crypto[j + 2:j + 4], "big")
+    return kinds
 
 
 def server_lines(path, real_from, real_to):
@@ -102,7 +192,9 @@ def one(run, server_log):
     out["action_ms"] = _ms(action, t_sw)
     out["send_error_ms"] = _ms(next((t for t, e, n in acts if e == "send_error"), None), t_sw)
     new_addr, net = NEW.get(kind, ("", "cell"))
-    first_new = next((to_client(real + real_to_mono) for real, src, _ in pcap(run / "router.pcap") if src == new_addr
+    captured = pcap(run / "router.pcap")
+    out["resumed"] = ";".join(f"{c}={int(r)}" for c, r in server_hello_psk(run / "router.pcap").items())
+    first_new = next((to_client(real + real_to_mono) for real, src, *_ in captured if src == new_addr
                       and to_client(real + real_to_mono) > t_sw - 1), None)
     out["first_new_ms"] = _ms(first_new, t_sw)
     out["bound_early"] = int(arm in ("D1", "E-os", "E-err") and first_new is not None and
@@ -166,7 +258,7 @@ def cpu_max(cpu_file, mono_from, mono_to):
 
 COLS = ["cell", "ask", "run", "arm", "settle_ms", "end", "conns", "S_ms", "change_ms", "action_ms", "send_error_ms",
         "first_new_ms", "bound_early", "server_migrations", "migrated_to", "frame", "a_ms", "wait_ms", "pred_lo_ms",
-        "pred_hi_ms", "inside", "cpu_max", "note"]
+        "pred_hi_ms", "inside", "cpu_max", "resumed", "note"]
 
 
 def main():
