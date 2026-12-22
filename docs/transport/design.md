@@ -55,6 +55,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | Flow-control windows: quinn's defaults (a stalled client costs 180 kB) | 2026-09-04 | measured | [`../adr/transport-quic-stream-receive-window-defaults.md`](../adr/transport-quic-stream-receive-window-defaults.md); [`transport-conclusions.md`](transport-conclusions.md) §3 |
 | Early SETTINGS and a probe in every handshake space, build-time crate patches, on | by 2026-10-02 | measured | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Early SETTINGS; [`upstream-wtransport-settings.md`](upstream-wtransport-settings.md) |
 | GSO cap 24 segments a `sendmsg` in the default build | 2026-10-14 | the owner | [`transport-conclusions.md`](transport-conclusions.md) §4, §9 item 6 |
+| What the transport spends above its floor is needed: datagrams at the floor (701 a MB); a WebTransport MB 4.1–5.3× the same server's WebSocket MB of CPU, QUIC's per-packet work in user space and through UDP; `sendmsg` at twice its floor, clocked by the browser's ACKs, 2–3 % of the CPU. No fix row; the memory is *Open* | 2026-12-22 | measured, on loopback, synthetic series, the product's downloader not its viewer | [`evidence/transport-waste.md`](evidence/transport-waste.md) §6 |
 | One endpoint on the multi-thread runtime; per-core endpoints parked (they drop rebinds) | 2026-09 | measured | [`transport-conclusions.md`](transport-conclusions.md) §6 |
 | An IPv4 client whose port alone changes keeps its congestion window and RTT on the dual-stack socket too (a build-time quinn-proto patch); a new address resets them; an IPv6 client's port-only change resets them, as quinn has it | 2026-12-21 | measured, loopback, dual-stack emulated; reviewed blind 2026-12-21, no blocker; on a real `[::]` socket with IPv4 and IPv6 clients 2026-12-22 | [`evidence/port-only-change.md`](evidence/port-only-change.md) |
 | Raw QUIC (`wt-pacs/1`) for the native client, beside WebTransport on the same endpoint | 2026-10-26 | the owner | [`../native/quic.md`](../native/quic.md) §5; [`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md) (a tie) |
@@ -112,15 +113,14 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   *A 32-packet initial window*, *A 100 ms initial RTT*.
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
   ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
-  [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md). It also bounds the memory a
-  session holds on a slow link: 3.7 MB against the default's 11.3 (view series), 12.0 against 16.1 (exact), the fill
-  no slower, through the relay at 20 Mbit/s (**measured**, [`evidence/transport-waste.md`](evidence/transport-waste.md) §6);
-  a run deciding it as the default is queued.
-* **What the transport spends above its floor:** on the wire, the floor (701 datagrams a MB); a WebTransport MB costs
-  the server 4.1–5.3 times the same server's WebSocket MB of CPU, QUIC's per-packet work in user space and through UDP,
-  needed by the choice of WebTransport; `sendmsg` at twice its floor, clocked by the browser's ACKs, 2–3 % of the CPU
-  (**measured** on loopback, synthetic `dbts_b1`-sized series, the product's downloader not its viewer,
-  [`evidence/transport-waste.md`](evidence/transport-waste.md) §6). *Decides:* nothing open here but the memory above.
+  [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md).
+* **The memory a session holds:** a fresh server's session holds 9–16 MB above its start, up to quinn's 10 MB send window
+  and more, on loopback and through the relay alike, against a floor of about one frame (**measured**, one session at a
+  time, synthetic `dbts_b1`-sized series, the product's downloader; [`evidence/transport-waste.md`](evidence/transport-waste.md)
+  §6 *Memory held*). The send window that follows cwnd cut it to 3.7 MB from 11.3 (view series) and 12.0 from 16.1
+  (exact), the fill no slower, through the relay only (20 Mbit/s, 40 ms, 46–77 % of datagrams lost, MTU 1 200); on a
+  fast link unmeasured. *Decides:* a run of it as the default on a fast and a slow link, interleaved; then the owner, with
+  the ask above.
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
   browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace.
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).
