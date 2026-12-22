@@ -28,8 +28,10 @@ Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/r
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **The default's keep depth** (2026-12-22): `claude/keep-ahead-depth`, page [`keep-ahead-depth.md`](../client/evidence/keep-ahead-depth.md),
-rows `lab/keep-ahead-depth/rows/`; draft PR 656 into `claude/release-v0`, no product change; outcome Z provisional; its blind review
-with an advocate per K is next. The far jump's slow mode and the stop's effect on the viewer are queued as fix rows.
+rows `lab/keep-ahead-depth/rows/`; draft PR 656 into `claude/release-v0`, no product change; outcome Z provisional. Reviewed
+blind 12-22 (not merged); its fixes done 12-22: the page corrected in place, the one-way K run once (§9, it fails by one
+slow jump); the fix's blind review is next. Owed: the one-way K re-run once the far jump's slow mode is fixed. The slow
+mode, the stop's effect on the viewer and the return's wait are queued as rows.
 
 **Known, not carried by a row:**
 

@@ -226,8 +226,10 @@ scrolling and a return to a seen frame, at no extra byte where the reader goes o
 not; and every K costs a far jump while it keeps about 80 ms in the jump's usual (fast) mode, past the rule's 50 ms: the
 relay's standing queue the keep part fills, so the size of that cost is this link's queue depth (§6), not K's.
 K2C (2 s of link, the stop capped at the keep reach) passes by the median of the re-check, and only by fewer visits
-in the slow mode; it is not proposed on that. Provisional because the jump's slow mode, which every arm reaches and
-today's default too, decides the median more than K does, and is not explained.
+in the slow mode; it is not proposed on that. The one-way K (§9, run once after the review) fails by the same letter,
++97 ms on the still jump through one more slow-mode visit than N, while in the fast mode it is N's on both jump cells
+(+17 and +23 ms, 2 visits each). Provisional because the jump's slow mode, which every arm reaches and today's default
+too, decides the median more than K does, and is not explained.
 
 **What would change it** (T, from §6 and §7): a K whose keep group yields to a jump within 50 ms, which needs the keep
 part's frames in flight to stop being in the jump's way (the stop does not do it: §7.1's fast mode), or a rule that
@@ -241,14 +243,17 @@ to its slow mode more often with the stop than without (§6, §7.1; PR 632 measu
 **Scope.** One series, `dbts_b1-q8-g8` (50 frames of 2560×3328, W 15, groups of 8, 23.2 MB); one link through the
 relay (20 Mbit/s, 40 ms round trip, a 170-packet queue, no loss; silences as the relay's drop of both directions);
 one 4-vCPU cloud container, browsers on three cores, software AV1 decode, headless Chromium, a fresh browser and empty
-cache each visit; 8 rounds a run, two runs; no phone, no radio, no reader data. The TypeScript client only.
+cache each visit; 8 rounds a run, three runs (the third a rebuilt bundle, §9.1); no phone, no radio, no reader data. The TypeScript client only.
 
 **In plain words, for the owner.** Downloading a little ahead of the frames held in memory (*wider*, or even two
 seconds' worth) makes scrolling through a big tomosynthesis volume and riding out a short network drop clearly
 smoother, often by a second, and costs no extra data when the reader goes through the whole volume anyway. Its price is
 that a jump to a far frame, made while it is downloading ahead, shows about a tenth of a second later. The rule written
 before the test said no jump may get more than a twentieth of a second later, so *nearby* stays the default for now.
-Two things surfaced that matter more than the setting: a far jump sometimes takes twice as long in every setting,
+A third setting, which downloads ahead only once the reader has moved two frames the same way, was tried after a
+review: it removes as much waiting, and when the far jump is quick it is as quick as today's, but it lost the rule by
+one slow jump in seven, so it is not proposed until the slow jump is fixed. Two things surfaced that matter more than
+the setting: a far jump sometimes takes twice as long in every setting,
 today's included, and the "stop what is no longer wanted" fix waiting in PR 632 made that happen more often on the
 real viewer. Both are queued to be fixed. If you would trade a tenth of a second on such a jump for a second less waiting
 on scrolls and drops, the setting to choose is *wider*, at up to 4.5 MB more on a volume like this one when the reader
@@ -290,6 +295,43 @@ patch is read once for a loss to its implementation before any verdict.
 
 So the prediction, overall: K2O passes JUMP and fails JUMPMOVE, **outcome Z stands**, with the one-way K's cost scoped to
 a jump made while the reader moves.
+
+### 9.1 · Results (M, 2026-12-22, rounds 21 to 28)
+
+From `9a7fffc2a` (§9 pushed 18:51 UTC; the first counted visit began 19:02); trees `55da266aa` (N, N2), with the
+three patches (K2O) and without the last (K2C); rows `rows/one-way.jsonl`, 128 visits, 114 kept, 14 void by the relay's
+self-timing (none failed; 4 of 16 in the smoke too, against 3 of 240 in §6), so some medians are of 5 to 7; summary
+`rows/one-way-summary.txt`. The series rebuilt for this run by `scripts/demo-series.sh` (23 208 296 bytes against §6's
+23 206 924: the encode is not byte-identical across builds; 50 frames, the total within 0.01 %).
+
+| cell | N | N2 (A/A) | K2C | K2O | noise floor |
+| --- | --- | --- | --- | --- | --- |
+| SCROLL, ms | 4 102 | 3 881 | 3 160 (−942) | **3 379 (−723)** | 221 |
+| SIL17, ms | 2 566 | 2 376 | 1 626 (−940) | **1 600 (−966)** | 190 |
+| JUMP, ms | 999 | 1 075 | 700 (−299) | 1 096 (**+97**) | 76 |
+| JUMP, slow mode; fast-mode median | 4 of 7; 593 | 4 of 7; 602 | 2 of 5; 670 | 5 of 7; 610 | |
+| JUMPMOVE, the jump, ms | 1 113 | 888 | 1 224 (+112) | 1 118 (+5) | 226 |
+| JUMPMOVE, slow mode; fast-mode median | 4 of 7; 574 | 4 of 8; 649 | 7 of 8; 619 | 5 of 7; 597 | |
+| JUMPMOVE, the move's summed wait, ms | 378 | 379 | 411 | 390 | |
+| MB, JUMP / JUMPMOVE | 11.5 / 15.7 | 11.9 / 15.7 | 12.0 / 23.2 | 11.9 / 19.5 | |
+
+Against §9's predictions: JUMP, K2O's fast mode within 30 ms of N's **met** (+17, on 2 visits), its slow-mode count an
+arm-with-a-stop's **met** (5 of 7), and its median set by the modes **met**; JUMPMOVE, K2O and K2C later than N by 50 to
+110 ms in the fast mode **refuted** (+23 on 2 visits, +45 on 1: too few to carry either way); SCROLL within the noise of
+K2C and 100 ms or more below N **met**; SIL17 100 ms or more below N and within the noise of K2C **met**; bytes **met**.
+
+**By the rule** (§1, the median): K2O removes 723 ms (SCROLL) and 966 ms (SIL17) and costs JUMP +97 ms over a floor of
+76: **it fails**, on JUMP. §9 says a loss on JUMP is read once for its implementation: on JUMP the reader takes no step
+before the jump, so K2O's want is N's want throughout (the patch sends the keep part only from a second step); what
+differs from N is the capped stop, which NS also carried and which §6 and §7.1 saw reach the slow mode more often. Its
+fast mode is N's (+17 ms); its median is one more slow-mode visit than N's (5 of 7 against 4 of 7). So it loses to the
+slow mode, not to its keep. K2C passes by the median again (−299 ms) and again by fewer slow-mode visits (2 of 5, with 3
+void), and on JUMPMOVE it goes to the slow mode 7 of 8 times: its keep from the open is what the jump meets.
+
+**The slow mode and the relay's queue** (M, all three runs): of the 56 jumps here, every one at 900 ms or more came with
+the relay's queue overflowing (4 707 to 31 146 datagrams dropped a visit); of the fast ones, two (N2 on JUMPMOVE, 724 and
+748 ms) overflowed and none other dropped more than 316. With §7.1's 96 that is one lead for the slow mode's own row:
+the jump is slow when the sender has overflowed the bottleneck and is recovering lost packets, not when K is deep.
 
 ## Where it holds
 
