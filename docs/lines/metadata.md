@@ -1,6 +1,6 @@
 # PACS receive and metadata
 
-Last verified 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
+Last verified 2026-12-22 (open defects); 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
 conflicts and the owner's decisions on it: [`../ingest/README.md`](../ingest/README.md) §4a; the ingest's decisions
 table: §4 there.
 
@@ -13,6 +13,14 @@ layout is our input contract. Depth over breadth; theory and a pre-registered me
 ## In flight
 
 No row runs on this line (2026-11-20).
+
+* **Defects found** (2026-12-22): the ingest's four are fixed on `claude/ingest-defects-fix` (draft PR into
+  `claude/release-v0`, under review), each held by a test that failed before its fix: an update changing an instance's
+  Number of Frames or Instance Number is refused (it made the next merge drop a served frame); an addition's metadata is
+  compared over both bundles' keys (one omitting `codec` was merged); a resend of the latest revision verifies the rows as
+  stored (after a study-level update it was refused); the sender builds nothing for a series without instances (its
+  revision 1 was never storable). The server's three and the client's four stay open, held by tests on
+  `claude/defect-hunt`. The list: `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
 
 * **Built, draft**: the sender at the PCS, the receiver, `pacs-verify` and `common/from-disk`, serve-by-UID, the
   carrier; metadata, SQLite and study-index labs; ADRs. No resend-identity logic anywhere, on purpose. Its branch,

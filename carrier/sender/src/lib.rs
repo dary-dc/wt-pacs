@@ -50,7 +50,7 @@ pub fn next(outbox: &Outbox, exam: &Path, unit: &str, compressed: bool) -> Resul
         .iter()
         .filter(|(instance, _)| !carried.contains(*instance))
         .peekable();
-    if !revisions.is_empty() && new.peek().is_none() {
+    if new.peek().is_none() {
         return Ok(None);
     }
     let mut groups = vec![series.exam_group.clone(), series.series_group.clone()];

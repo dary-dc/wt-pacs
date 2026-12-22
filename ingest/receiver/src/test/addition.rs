@@ -193,3 +193,65 @@ fn the_merged_bundle_is_read_back_from_the_device() {
         "the device served {read} of {merged} merged bytes"
     );
 }
+
+/// An addition's bundle must carry every frame attribute of the served one (docs/adr/pacs-receiver.md
+/// §5: every key but `frameCount`, `min`, `max` and `digests` equal): one that leaves `codec` out,
+/// which the receiver reads as HTJ2K, is not merged into an AV1 series.
+#[test]
+fn an_addition_omitting_a_key_is_refused() {
+    let site = Site::new("addition-omits");
+    let mut first = Package::series(SERIES, 1, "DOE^JANE", &[(I1, 2), (I3, 1)], 10);
+    first.members.last_mut().unwrap().1 =
+        bundle_with(3, 10, r#"{"frameCount": 3, "codec": "av1"}"#);
+    assert_eq!(site.receive(&first), Outcome::Stored);
+    let mut addition = Package::addition(SERIES, 2, &[(I2, 1)], 50);
+    addition.members.last_mut().unwrap().1 = bundle_with(1, 50, r#"{"frameCount": 1}"#);
+    let outcome = site.receive(&addition);
+    assert!(
+        matches!(outcome, Outcome::Refused(_)),
+        "{outcome:?}: the served bundle now says codec {}",
+        read_bundle(&site.bundle_path(SERIES)).1["codec"]
+    );
+}
+
+/// No frame of the served bundle is lost to a merge: an update that changes a stored instance's
+/// Number of Frames leaves rows that no longer describe the bundle (docs/adr/pacs-receiver.md §3
+/// step 7), and must be refused, or the next addition is read as one already merged.
+#[test]
+fn an_update_to_number_of_frames_is_refused_and_no_merge_drops_a_frame() {
+    let site = Site::new("addition-after-frames-update");
+    stored(&site);
+    let mut update = Package::new("update", &c(SERIES), 2);
+    update.group(
+        format!("{}/{}/----", c(SERIES), c(I1)),
+        instance_group(I1, 1),
+    );
+    let updated = site.receive(&update);
+    refused(&updated, "Number of Frames");
+    let outcome = site.receive(&Package::addition(SERIES, 3, &[(I2, 1)], 50));
+    let served = read_bundle(&site.bundle_path(SERIES)).0;
+    let old = frames(3, 10);
+    let kept = old.iter().filter(|f| served.contains(f)).count();
+    assert_eq!(
+        kept,
+        old.len(),
+        "update {updated:?}, then addition {outcome:?}"
+    );
+}
+
+/// An update may not change an instance's Instance Number either: the bundle's frames would no
+/// longer be in display order.
+#[test]
+fn an_update_to_instance_number_is_refused() {
+    let site = Site::new("update-instance-number");
+    stored(&site);
+    let mut update = Package::new("update", &c(SERIES), 2);
+    let renumbered = [
+        record(SOP_INSTANCE_UID, b"UI", &ui(I1)),
+        record(INSTANCE_NUMBER, b"IS", b"9"),
+        record(NUMBER_OF_FRAMES, b"IS", b"2"),
+    ]
+    .concat();
+    update.group(format!("{}/{}/----", c(SERIES), c(I1)), renumbered);
+    refused(&site.receive(&update), "Instance Number");
+}

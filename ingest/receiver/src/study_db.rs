@@ -1,6 +1,7 @@
 //! The study DB: a table per level, a group's bytes and XXH3 keyed by its coded UID, and an audit
 //! table (docs/adr/pacs-receiver.md §4).
 
+use crate::group;
 use crate::package::{Group, Header, Kind, Level};
 use ::study_db::hash_text;
 pub use ::study_db::FILE_NAME;
@@ -110,7 +111,10 @@ pub fn record(
     };
     match seen(&tx, &header.unit, header.revision)? {
         Seen::Stored { hash: stored, .. } if stored == hash => {
-            change.written = written;
+            change.written = written
+                .iter()
+                .filter_map(|row| current(&tx, row.level, &row.uid).transpose())
+                .collect::<Result<_>>()?;
             return Ok(change);
         }
         Seen::New { last } if last + 1 == header.revision => change.recorded = true,
@@ -123,6 +127,9 @@ pub fn record(
     let mut prior = BTreeMap::new();
     for row in &written {
         if let Some(old) = current(&tx, row.level, &row.uid)? {
+            if header.kind == Kind::Update && row.level == Level::Instance {
+                keeps_bundle_layout(&old, row)?;
+            }
             prior.insert((row.level.table(), row.uid.clone()), old);
         } else if header.kind == Kind::Update {
             bail!("no current {} {} to update", row.level.table(), row.uid);
@@ -185,6 +192,17 @@ pub fn record(
     change.prior = prior.into_values().collect();
     change.written = written;
     Ok(change)
+}
+
+/// The series' bundle holds an instance's frames in display order, so an update may not change either.
+fn keeps_bundle_layout(old: &Row, new: &Row) -> Result<()> {
+    ensure!(
+        group::number_of_frames(&old.bytes)? == group::number_of_frames(&new.bytes)?
+            && group::instance_number(&old.bytes)? == group::instance_number(&new.bytes)?,
+        "an update changes instance {}'s Number of Frames or Instance Number, which its series' bundle follows",
+        new.uid
+    );
+    Ok(())
 }
 
 /// Step 6b for an addition: the exam and series groups are the stored ones, and its instances
