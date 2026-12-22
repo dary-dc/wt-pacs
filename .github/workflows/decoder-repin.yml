@@ -83,11 +83,12 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
           sudo apt-get update -q && sudo apt-get install -y -q ninja-build cmake
           npm i -g "playwright@$PLAYWRIGHT_VERSION" && npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
-      - name: The run, the relay allowed its real-time priority
+      # Root for the relay's real-time priority; a delegated scope for lab/scripts/cpu_throttle.mjs's cgroups.
+      - name: The run
         run: |
-          sudo prlimit --pid $$ --rtprio=99
           nproc; lscpu | grep -E 'Model name|^CPU\(s\)'
-          lab/decode-bench/emsdk/repin.sh "${{ matrix.measure }}" "${{ matrix.sets }}"
+          sudo --preserve-env env PATH="$PATH" HOME="$HOME" systemd-run --scope -p Delegate=yes --quiet \
+            lab/decode-bench/emsdk/repin.sh "${{ matrix.measure }}" "${{ matrix.sets }}"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
