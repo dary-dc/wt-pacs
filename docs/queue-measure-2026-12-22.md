@@ -313,8 +313,8 @@ Closes 2026-12-29 23:59 UTC.
 | STALL-PAGE-HANG-FIX-REVIEW | 12-22 22:59 | STALL-PAGE-HANG-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | STALL-PAGE-HANG-FIX-2 (appended by STALL-PAGE-HANG-FIX-REVIEW, 12-22 23:15: B1; m1, m2) | 12-22 23:15 | — | `claude/stall-from-oldest-ask`, PR 668 updated; docs only | 12-28 12:00 |
 | STALL-PAGE-HANG-FIX-2-REVIEW | 12-22 23:15 | STALL-PAGE-HANG-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
-| FIRST-DIAL-CLOSED-CLAUSE (appended by START-UNDER-BLACKOUT-REVIEW, 12-22 23:45: m1) | 12-22 23:45 | — | `claude/first-dial-closed-clause` from `claude/start-under-blackout` `b8436ca0f`; a test that fails first; draft PR into `claude/release-v0` | 12-28 12:00 |
-| FIRST-DIAL-CLOSED-CLAUSE-REVIEW | 12-22 23:45 | FIRST-DIAL-CLOSED-CLAUSE done | blind, §Reviews; not merged | 12-29 12:00 |
+| FIRST-DIAL-CLOSED-CLAUSE (appended by START-UNDER-BLACKOUT-REVIEW, 12-22 23:20: m1) | 12-22 23:20 | — | `claude/first-dial-closed-clause` from `claude/start-under-blackout` `b8436ca0f`; a test that fails first; draft PR into `claude/release-v0` | 12-28 12:00 |
+| FIRST-DIAL-CLOSED-CLAUSE-REVIEW | 12-22 23:20 | FIRST-DIAL-CLOSED-CLAUSE done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-FIXES | 12-22 22:05 | LAB-OUT-OF-PRODUCT-FIX done | `claude/release-gather-fixes` from `claude/release-v0`: the reviewed fixes, one draft PR, CI green | 12-24 12:00 |
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
