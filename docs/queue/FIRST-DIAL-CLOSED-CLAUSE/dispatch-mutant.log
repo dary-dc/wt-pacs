@@ -1,0 +1,4 @@
+-- dispatch
+  FAIL: dial: a first dial that fails after close is not tried again (3 dials)
+dispatch over ts: 756/757 checks passed through the downloader
+
