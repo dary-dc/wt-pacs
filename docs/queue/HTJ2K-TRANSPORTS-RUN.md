@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:08 UTC
-heartbeat: 2026-12-22 05:10 UTC
+heartbeat: 2026-12-22 05:35 UTC
 by: BjVnCZyY
 outputs: claude/htj2k-transports c05f6be2d, PR 603
 
@@ -19,6 +19,7 @@ Checked by: the mutants firing; check 2's tallies; the page's commit cited in ev
 
 ## Resume
 
+2026-12-22 05:35 UTC: counted runs 1 and 2 in progress (run 50978390648 at c05f6be2d; do NOT push the branch until it ends). Next: artifacts, rows committed with plan off, summary, results.
 2026-12-22 05:10 UTC: pilot done (rows/pilot-1, pilot-2); page amended with timeouts at 855df79fc/19613eb90 before any counted row. Counted runs 1 and 2, 20 jobs, at c05f6be2d (plan.json counted: do NOT push the branch until it ends, a push re-runs it). Next: download artifacts, commit rows with plan off, summary + aa_rule, results.
 2026-12-22 04:54 UTC: pilot run 50973892182 (18561f4c3): 8 forms clean; b3-40 stopped on a WT handshake failure, b3-150 VOIDed an H3 visit whose fetches all failed. Fixed: such a visit counts against its arm at the limit. Pilot re-run at b3-150, b3-40. Next: commit pilot rows, timeouts amendment, counted.
 2026-12-22 04:39 UTC: build done (driver, workflow, mutants fired on runners run 50968349728; F per §6 at 18561f4c3). Pilot running on runners, 10 forms, at 18561f4c3. Next: collect pilot rows + timeouts, commit, amend page with timeouts, counted mode.
