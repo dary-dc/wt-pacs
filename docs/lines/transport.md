@@ -102,6 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
+| #633 | the sent-bytes ratio defined and measured: at 150 ms the QUIC overflow is quinn's `bbr`, not the relay; `bbr-bound` halves the bytes, misses the rule on one link's fill (`claude/sent-bytes`, 2026-12-22; carries #603's and #604's branches) | draft, its blind review owed |
 | #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | draft, its review owed; the dev image's build owed at the merge |
 
 ## Owed runs
@@ -122,6 +123,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   blocker (the QUIC arms' overflow at the relay's queue unreported) and seven minor; §11, `../transport/design.md`
   (its line and the new *Open* item on quinn's `bbr` or the relay) and this line amended 2026-12-22, docs only, no
   rerun. Owed: the amendment's blind review.
+* Run 2026-12-22 on runners: the sent-bytes ratio (bytes on the wire ÷ frame bytes needed) at 150 ms through the relay
+  (queues 100 and 400 ms) and through a kernel qdisc, six arms, 720 visits:
+  [`../transport/evidence/sent-bytes.md`](../transport/evidence/sent-bytes.md) §9; outcome S, the design's *Open*
+  item now `bbr` or `bbr-bound`, the owner's. Owed: its blind review; the same on a phone.
 
 ## Waits for the owner
 
