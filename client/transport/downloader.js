@@ -119,12 +119,13 @@ function fail(index, reason, lost = false) {
 
 /** Asks come before fill frames; a frame already in hand moves up rather than being re-asked. */
 function promote(index) {
-  // No pump: a frame waits in a queue only while no decoder can take it, and moving it frees none.
   const at = queue.fill.indexOf(index);
   if (at < 0) return;
   queue.fill.splice(at, 1);
   enqueue(index, "ask");
   records.get(index).priority = "ask";
+  // A left frame waiting for the want waits no more.
+  pump();
 }
 
 /** Frames per group, a keyframe at every multiple of it. docs/av1/adr-unit.md §3 */
@@ -165,6 +166,10 @@ function decoderFor(index) {
 /** A frame whose predecessor will never reach a decoder cannot decode: it fails by name. */
 const orphaned = (index) => !isKey(index) && !records.has(index - 1) && !decoders.some((d) => d.next === index);
 
+/** A fill frame the decode part has left waits while one of its frames decodes: docs/client/evidence/return-seen-wait.md */
+const waitsForWant = (index, rec) =>
+  rec.priority === "fill" && !decodeOrder.includes(index) && decodeOrder.some((i) => records.get(i)?.state === "decoding" && !records.get(i).decoded);
+
 /** Never leave a decoder idle: up to `perDecoder` outstanding each. docs/decode/README.md §Dispatch */
 function pump() {
   if (!decodersUp) return;
@@ -182,7 +187,7 @@ function pump() {
         fail(index, `frame ${index - 1} of its group did not decode`);
         continue;
       }
-      const d = decoderFor(index);
+      const d = !waitsForWant(index, rec) && decoderFor(index);
       if (!d) {
         at += 1;
         continue;
@@ -839,6 +844,8 @@ function spawn() {
     if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
     if (e.data.kind === "done") {
       keep(e.data);
+      const rec = records.get(e.data.index);
+      if (rec) rec.decoded = true;
       onDone(d);
     }
     else if (e.data.kind === "ready") {
