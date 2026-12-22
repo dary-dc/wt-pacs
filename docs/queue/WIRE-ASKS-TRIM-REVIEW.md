@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:44 UTC
-heartbeat: 2026-12-22 23:50 UTC
+heartbeat: 2026-12-22 23:53 UTC
 by: JeUSLQcJ
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Blind review of `claude/wire-asks-trim` d4f6a7a2a (PR 687) against WIRE-ASKS-TRI
 
 ## Resume
 
+2026-12-22 23:53 UTC: By hand on d4f6a7a2a: TS build/pin/tests, telemetry, downloader, consumer, dev-server, type-check, comment budget, native-client 16, lab window-harness/switch-client tests, lab build green. gate.sh stops at the WASM prereq (no pkg/, no wasm32 target); contract run.mjs needs pkg/. check_links' 3 misses identical on the base. Next: findings file, verdict.
 2026-12-22 23:50 UTC: series-server 168 pass, fod 6 pass on d4f6a7a2a; mutants redone, each killed: EndSession restored, from/to defaulted (fod retired_asks test), frame: arm restored (opening-ask table), /harness alias (dev-server test). Next: scripts/gate.sh --brief on /tmp/wat (merge tree = branch tip; release-v0 still 524e57ed0), clippy, findings.
 2026-12-22 23:45 UTC: Diff read (35 files, items 1-4); old senders grepped: none in lab/devices or the clients; lab/README.md:17 and CLIENTS.md:672 still name the dev host's /harness/ route (m1). Running: cargo test -p fod, -p series-server in /tmp/wat (origin/claude/wire-asks-trim). Next: mutants, TS tests, gate on the merge tree.
 2026-12-22 23:44 UTC: claimed. Next: the brief.
