@@ -1,0 +1,8 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+WASTE-OPEN, 2026-12-22: the gate stopped at its prerequisites (the WASM client's pkg/ needs wasm-pack, absent here; not
+installed). Run by hand on claude/waste-open 10e7fff00 instead: scripts/comment_budget.sh (ok), the line docs' 12 288-byte
+check (ok, client.md at 12 288), node --check on lab/page-open/open-counts.mjs (ok). The change is a lab script, its rows
+and one line-doc line; no product file changed.
