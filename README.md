@@ -183,7 +183,7 @@ python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.jso
 
 Open `http://127.0.0.1:8765/`. The wheel and the arrow keys step; space or the button runs the cine; a drag moves
 window and level, a shift or right drag pans, ctrl-wheel and `+`/`-` zoom; `r` turns, `h` and `v` flip, `i`
-inverts, `0` resets, `l` on an optimal-quality series shows the frame lossless and back; `?fill=0` asks each frame as it is stepped to instead of filling the series. Its check is
+inverts, `0` resets, `l` on an optimal-quality series shows the frame lossless and back; `?preset=on-demand` asks each frame as it is stepped to instead of filling the series. Its check is
 `client/viewer/check.mjs` ([`client/README.md`](client/README.md) §The viewer, *`?telemetry=1`*).
 
 Both clients and the TCP fallback are [`docs/CLIENTS.md`](docs/CLIENTS.md); the bytes they speak, [`docs/WIRE.md`](docs/WIRE.md).
@@ -364,7 +364,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
    anywhere.
 3. `dbts_b1-q8-g8`: a 10-bit volume coded at its own depth, 2560 × 3328, the largest frame.
 4. `usb_cine_long-q8-g8`: the whole 515-frame breast ultrasound clip `usb_cine` is cut from, in cine.
-5. At `http://127.0.0.1:8765/?overlay=1&fill=0`, nothing is asked ahead: a jump decodes its group from the keyframe and lands it whole,
+5. At `http://127.0.0.1:8765/?overlay=1&preset=on-demand`, nothing is asked ahead: a jump decodes its group from the keyframe and lands it whole,
    and stepping through that group asks nothing more.
 6. The bytes: `scripts/demo-series.sh`'s last table, each series as a fraction of its exact series' bundle.
 
@@ -393,7 +393,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
   frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does
   not count here); frames per decode route; the codec; the GPU renderer, *(software)* when it is not a GPU; the fill's
-  time from the connect to the last frame received, or *on demand* under `?fill=0`; the last error. On a phone the line is cut at
+  time from the connect to the last frame received, or *on demand* under `?preset=on-demand`; the last error. On a phone the line is cut at
   the screen's width: a tap on the label or the status line shows it whole, wrapped, and another tap folds it.
 
 **What a headless container cannot show**, and where the demo's own numbers come from: no GPU (Chromium paints on
