@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 18:32 UTC
-heartbeat: 2026-12-22 18:32 UTC
+heartbeat: 2026-12-22 18:33 UTC
 by: KZZ6WGK7
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-22 18:33 UTC: 18:50 UTC: diff read; every §7 number recomputed from streams.tsv, c40-netlog.jsonl, server logs (own script /tmp/r2/mine.py): all hold; two minor word slips found; next: PR 632/654 bodies, gate --quick, findings
 2026-12-22 18:32 UTC: claimed. Next: the brief.
 
 ## Result
