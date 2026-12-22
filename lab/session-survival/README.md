@@ -121,7 +121,8 @@ from the migration study's page on `claude/migration-official`.
 its own tab with `am start`, switches Wi-Fi off and on with `cmd wifi` at the times given (s from the page's ready, the
 page's own stamp `--ready-at`, `__wtpacsReadyAt`, set in the first ask's tick, or else when the driver first sees `--ready`
 true, plus the round's offset: `--seed N` draws round r's as the r-th `random.Random(N).randrange(--pace)`, shared by
-the round's arms; no seed, no offset), waits for the page's result, puts Wi-Fi back and closes its tab. `--net-log` runs
+the round's arms; `--offsets MS,...` gives each round's instead, one a round, as a void try's re-run needs:
+`--order ARM --offsets O_R`; neither, no offset), waits for the page's result, puts Wi-Fi back and closes its tab. `--net-log` runs
 `lab/devices/phone_net.py` for the whole run, so the OS's network rows sit beside the page's: the page's `events` and switch `at` are on the page's clock,
 its `clock` pairs that with the phone's wall clock, and every switch carries the host's clock before and after its adb
 command, so a switch's place in the page's timeline is its `at`, not its `planned_s`. A switch planned after the page is

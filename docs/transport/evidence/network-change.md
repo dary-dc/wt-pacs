@@ -374,7 +374,8 @@ back in `O` against `C`.
 
 A void try keeps its rows and is named; it is run again once, in the next round, just before its arm's own slot and with
 the void round's `o_r`, so it stays interleaved and paired; a void in the last round is run after it and scored apart (beside
-the median, not in it). Three voids in one arm stop the cell.
+the median, not in it). Three voids in one arm stop the cell. The re-run is its own invocation, before round r+1's:
+`switches.py ... --order <arm> --offsets <o_r>` (the cell's other flags unchanged, `--offsets` in place of `--seed`).
 
 * not done in its budget (`fill × pace + 90 s`), or the page never ready (the 2026-12-21 repeat's tries);
 * started on a network other than Wi-Fi, or Wi-Fi not back before the next try;
