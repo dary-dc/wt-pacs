@@ -1,0 +1,28 @@
+{
+ "input": 76,
+ "read": 3230139,
+ "w5m": 0,
+ "w1h": 63746,
+ "out": 14482,
+ "requests": 40,
+ "side_requests": 0,
+ "start_load": 48032,
+ "peak_context": 98252,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.4459,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T18:24:06.096Z",
+ "through": "2026-12-22T18:31:29.637Z",
+ "session_id": "efdb56e1-6608-5b2f-8ac9-7a89d2770f9c",
+ "line": "usage: 40 requests (0 subagent), read 3230k, write 0 5m + 64k 1h, input 76, output 14k, start load 48k, peak context 98k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.45 at list price, claude-opus-5-5, through 2026-12-22 18:31 UTC",
+ "branch": "claude/idle-decoders",
+ "remote_session": "cse_01BSzJmyq441B2cmzwibgTCE",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
