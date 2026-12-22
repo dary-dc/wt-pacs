@@ -61,6 +61,9 @@ record.
 
 Raw rows: `claude/proposals:lab/proposals/rows/` (`r5-summary.txt`).
 
+*Re-read 2026-12-22 (below):* rule (3) holds against an A/A pair, and (c), built, meets all three rules on the
+product's viewer of `claude/release-v0`; the phone's probe is still owed.
+
 ## 2026-12-22: form (c) built, run on the product's viewer
 
 ### Protocol (written and pushed before any counted run, by the session that built (c))
@@ -117,3 +120,37 @@ failure costs the same in every form, the dav1d route refusing a unit whose pred
 
 Pilots (uncounted, not reported as results) ran the driver on `dbts_a1-q8-g1-cut` and `dbts_a1-q8-g8-cut` to fix how an
 unshown frame is read.
+
+### Results (measured, 2026-12-22 16:41–17:28 UTC, the protocol above at `c4d370904`)
+
+162 loads, none missed. Raw rows: [`lab/dav1d-fetch/rows/2026-12-22.jsonl`](../../../lab/dav1d-fetch/rows/2026-12-22.jsonl);
+the reading: `python3 lab/dav1d-fetch/summary.py` over them. First picture, median of 9 rounds, ms from navigation:
+
+| route | series | a | aa | c | c − a, median of pairs | aa − a | T | over T | dav1d asked (a / c) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| accepted | `dbts_a1-q8-g8-cut` | 1771 | 1774 | 1508 | **−263** | +2 | 33 | 0 of 9 | 12 asks, 636 450 B / none |
+| accepted | `dbts_b1-q8-g8` | 2065 | 2087 | 1834 | **−253** | +20 | 33 | 0 of 9 | 12 asks, 636 450 B / none |
+| refused | `dbts_a1-q8-g8-cut` | 2221 | 2222 | 2154 | **−67** | +10 | 63 | 0 of 9 | 18 / 15 asks, 636 450 B each |
+| refused | `dbts_b1-q8-g8` | 2567 | 2561 | 2324 | **−195** | +10 | 63 | 0 of 9 | 14–16 / 11–13 asks, 636 450 B each |
+
+* **Rule 1 holds:** no (c) load asked a dav1d file; every first picture on `av1-webcodecs`; (c) − (a) −253 and
+  −263 ms against a tolerance of 33 ms (the A/A spread, over the registered 10).
+* **Rule 2 holds:** every first picture on `av1-dav1d` in every arm; (c) − (a) −67 and −195 ms against 63 ms. The
+  prediction (−50 to +50 ms) is **refuted on the good side** for `dbts_b1`: a refusing load was not slower but faster.
+  Why is not shown; (c) asks dav1d's files fewer times than (a), and (a)'s page preload shares the link with the first
+  frames' asks. Theory, not measured.
+* **Rule 3 holds:** in every arm and round, the forced failure of frame 3 left frames 3 to 7 unshown (the rest of its
+  group of 8), `|F(c) △ F(a)|` = `|F(aa) △ F(a)|` = 0 on both series. The 2026-11-12 variation did not recur on this
+  build. That a failure withholds the rest of its group in every form is the open question of a decoder lost
+  mid-group, not this one's.
+* Not registered, read for scope: the status line's fill, (c) / (a) 0.90 and 0.95 accepted, 0.93 and 0.98 refused
+  (A/A 0.98–1.03).
+
+**Verdict, scope.** Form (c) as built meets the three registered rules on the product's viewer: **−253 to −263 ms to
+the first picture where WebCodecs takes the series, 636 450 B not fetched, and no cost where it refuses**, on two DBT
+volumes (10-bit and a 12-bit depth cut), one 4-core cloud container with software rendering, headless Chromium, one
+link (20 Mbit/s, 60 ms round trip, the page's TCP sharing it), the dev host uncompressed (gzip would leave about 244 kB
+to save, by the 2026-11-12 count), cold loads only. The host was not shown to saturate, nor shown not to: each load
+decodes on the same 4 cores the servers and the relay run on, the same for every arm. Not claimed: a phone's time, a
+phone's WebCodecs AV1 (no phone has been probed here; a phone that refuses gains nothing from (c) and, by rule 2's
+result, loses nothing), other engines, an exact AV1 series (it fetches dav1d at start as before), warm loads.
