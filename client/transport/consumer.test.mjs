@@ -165,7 +165,7 @@ async function telemetryIsAnswered() {
   check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
   worker.mute = true;
   const waiting = client.telemetry();
-  worker.onmessage({ data: { kind: "closed", reason: "gone" } });
+  worker.onmessage({ data: { kind: "closed" } });
   const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
   const late = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
@@ -195,5 +195,26 @@ async function keptFollowsTheCache() {
 }
 await keptFollowsTheCache();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok");
+/** The downloader's `closed` names no reason: a frame still waiting is refused with the consumer's own. */
+async function closedIsTheConsumersReason() {
+  let worker;
+  globalThis.Worker = class {
+    constructor() {
+      worker = this;
+    }
+    postMessage(m) {
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
+  const waiting = client.requestFrame(4).catch((e) => e.message);
+  worker.onmessage({ data: { kind: "closed" } });
+  const said = await waiting;
+  check(said === "frame 4 unavailable: closed by the consumer", `a frame waiting at the close is refused with the consumer's reason (${said})`);
+  check(client.stats().closed === "closed by the consumer", `and the client says it closed (${client.stats().closed})`);
+}
+await closedIsTheConsumersReason();
+
+console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason: ok");
 process.exit(failed ? 1 : 0);

@@ -305,7 +305,7 @@ function landed(index, frame, since) {
 function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
-    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
+    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps }, [bytes.buffer]);
     return void serveWant();
   }
   rec.bytes = bytes;
@@ -952,7 +952,7 @@ async function command(e) {
       clearTimeout(stall);
       session?.close();
       // The decoders end with this worker; ending them here first can strand it. docs/ARCHITECTURE.md §Closing a client
-      return void toConsumer({ kind: "closed", reason: "closed by the consumer" });
+      return void toConsumer({ kind: "closed" });
     }
   } catch (err) {
     const reason = String(err?.message ?? err);

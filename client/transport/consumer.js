@@ -7,6 +7,7 @@ import { now } from "../view/clock.js";
 
 /** How long a closed client waits for the downloader's answer before ending it anyway. */
 export const CLOSE_DEADLINE_MS = 1_000;
+const CLOSED = "closed by the consumer";
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
 const CODECS = ["htj2k", "av1"];
 
@@ -121,7 +122,7 @@ export class DownloaderClient {
       if (m.index < 0) return;
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
-    if (m.kind === "closed") return void this.#end(m.reason);
+    if (m.kind === "closed") return void this.#end(CLOSED);
   }
 
   #cache({ index, ahead, kept, waitingPeak }) {
@@ -212,9 +213,9 @@ export class DownloaderClient {
   }
 
   close() {
-    this.#closedReason ??= "closed by the consumer";
+    this.#closedReason ??= CLOSED;
     this.#worker.postMessage({ kind: "close" });
-    this.#ending ??= setTimeout(() => this.#end("closed by the consumer"), CLOSE_DEADLINE_MS);
+    this.#ending ??= setTimeout(() => this.#end(CLOSED), CLOSE_DEADLINE_MS);
   }
 
   /** Nested workers end with the worker that started them, so this ends the decoders too; a port's worker is the page's to end. */
