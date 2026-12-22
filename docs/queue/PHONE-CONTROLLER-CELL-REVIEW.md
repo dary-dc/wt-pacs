@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 18:07 UTC
-heartbeat: 2026-12-22 18:07 UTC
+heartbeat: 2026-12-22 18:10 UTC
 by: eZg8q8fv
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: commands' output quoted in `docs/queue/PHONE-CONTROLLER-CELL-REVIEW/
 
 ## Resume
 
+2026-12-22 18:10 UTC: 2026-12-22 18:35 UTC: read page Sitting C (ledger da2c5ecc5) and PR 653 daec7367f; tests rerun 48/5/35 pass; 17 mutants redone, 3 survive (EARLY_S both ways, min start); found B1 rule's 'not higher' guard is absence of evidence, B2 across_switch splits at return not issued (README/page say issued). Next: gate --quick on the branch, findings.md, fix rows appended to the queue file, done.
 2026-12-22 18:07 UTC: claimed. Next: the brief.
 
 ## Result
