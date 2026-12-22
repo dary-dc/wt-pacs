@@ -82,7 +82,19 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
           rustup default "$RUST_VERSION"
           sudo apt-get update -q && sudo apt-get install -y -q nasm meson nginx strace mesa-vulkan-drivers xvfb xdotool libxkbcommon-x11-0 ffmpeg
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # Saved by the product part alone, which builds the most: a shorter part saving first would leave it out.
+      - if: matrix.part == 'product'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-${{ env.RUST_VERSION }}-${{ hashFiles('**/Cargo.lock', 'patches/**') }}
+          restore-keys: cargo-${{ env.RUST_VERSION }}-
+      - if: matrix.part != 'product'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
