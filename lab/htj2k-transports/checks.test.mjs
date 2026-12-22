@@ -107,7 +107,7 @@ test("check 5 stops on a frame not exact", () => {
   assert.equal(judge(plain({ lastByte: missing, timedOut: true }), {}), null);
 });
 
-/** Check 2 pooled: the loss each way within ±20 % of the form's, and on a `b` form a mean run of 3 to 5. */
+/** Check 2 pooled: the loss each way within ±20 % of the form's, and on a `b` form a mean run of 3 to 5; a visit VOID by another check is left out. */
 test("check 2 pooled over a form's visits", () => {
   const ok = { relay: { "client->server": { sent: 970, lost: 30, overflowed: 0, codel: 0 }, "server->client": { sent: 9700, lost: 300, overflowed: 0, codel: 0 },
     log: { "client->server": { lines: 30, runs: 8 }, "server->client": { lines: 300, runs: 75 } } } };
@@ -116,6 +116,8 @@ test("check 2 pooled over a form's visits", () => {
   ones.relay.log["server->client"].runs = 300;
   assert.match(pooledLoss("b3-40", [ones]).fails.join(), /server->client mean run 1.00/);
   assert.match(pooledLoss("r1-40", [ok]).fails.join(), /loss 3.000 %, the form's 1 %/);
+  const voided = { void: ["check 3: spoke nothing, not h3"], relay: structuredClone(ones.relay) };
+  assert.deepEqual(pooledLoss("b3-40", [ok, voided]).fails, []);
 });
 
 test("each visit's seed is its own, and the mutant ge-r-100 changes only --ge-r", () => {

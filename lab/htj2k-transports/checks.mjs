@@ -32,26 +32,27 @@ export function seedOf(...key) {
  * time at the timeout (§8), J from the ask or, with no ask, the whole limit.
  */
 export function metrics({ kind, dial, askAt, end, timedOut, lastByte }) {
-  const t = (i) => lastByte[i];
-  const reached = FILL.every((i) => t(i) !== undefined);
-  const fillEnd = reached ? Math.max(...FILL.map(t)) : end;
-  const out = { F0: (t(0) ?? end) - dial };
+  const t = (i) => lastByte[i] ?? (timedOut ? end : null);
+  const fillEnd = FILL.some((i) => t(i) === null) ? null : Math.max(...FILL.map(t));
+  const since = (from, to) => (to === null ? null : to - from);
+  const out = { F0: since(dial, t(0)) };
   if (kind === "jump") {
-    out.J = (t(JUMP_TO) ?? end) - (askAt ?? dial);
-    out.JF = fillEnd - dial;
+    out.J = since(askAt ?? dial, t(JUMP_TO));
+    out.JF = since(dial, fillEnd);
     return out;
   }
-  out.F = fillEnd - dial;
+  out.F = since(dial, fillEnd);
   let done = dial;
   const gaps = [];
   for (const i of FILL) {
-    if (t(i) === undefined) break;
-    const now = Math.max(done, t(i));
+    if (lastByte[i] === undefined) break;
+    const now = Math.max(done, lastByte[i]);
     if (i > 0) gaps.push(now - done);
     done = now;
   }
   out.gaps = gaps;
-  out.G = Math.max(...gaps, ...(timedOut && !reached ? [end - done] : []));
+  const waits = [...gaps, ...(timedOut && gaps.length < FILL.length - 1 ? [end - done] : [])];
+  out.G = waits.length ? Math.max(...waits) : null;
   return out;
 }
 
@@ -109,7 +110,7 @@ export function judge(row, arm) {
   if (wrong.length) return `check 5: frame ${wrong.map((i) => `${i} ${row.exact?.[i] ?? "unchecked"}`).join(", ")}`;
   const missing = owed.filter((i) => !(i in row.lastByte));
   if (missing.length && !row.timedOut && !row.void) return `frame ${missing.join(", ")} not delivered: ${JSON.stringify(row.failures)}`;
-  if (arm.proto && row.kind === "jump" && !row.void) {
+  if (arm.proto && row.kind === "jump" && !missing.length) {
     const t = row.lastByte;
     const owedAtAsk = FILL.filter((i) => !(t[i] <= row.askAt));
     const after = owedAtAsk.slice(1).filter((i) => t[i] <= t[JUMP_TO]);
@@ -118,8 +119,9 @@ export function judge(row, arm) {
   return null;
 }
 
-/** Check 2 pooled over a form's visits: the loss each way within ±20 % of the form's, and on a `b` form runs of 3–5. */
-export function pooledLoss(form, rows) {
+/** Check 2 pooled over a form's visits, but those crashed or VOID by another check: the loss each way within ±20 % of the form's, and on a `b` form runs of 3–5. */
+export function pooledLoss(form, visits) {
+  const rows = visits.filter((r) => !r.crash && !(r.void ?? []).some((v) => !v.startsWith("check 2")));
   const f = FORMS[form];
   const fails = [];
   const out = {};

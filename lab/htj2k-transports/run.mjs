@@ -117,14 +117,15 @@ await sleep(500);
 const { chromium } = createRequire(import.meta.url)("playwright");
 const CHROME = arg("--chrome");
 
-const TCP_SETTINGS = { tcp_congestion_control: MUTATE === "cubic" ? "cubic" : "bbr", tcp_notsent_lowat: "16384" };
-/** §5: written in the server's namespace before its servers start and read back; refused, the run stops. */
+/** §5: written in the server's namespace before its servers start and read back; refused, the run stops. The mutant `cubic` leaves the kernel's default. */
 function tcpSettings(netns) {
+  const settings = { tcp_congestion_control: "bbr", tcp_notsent_lowat: "16384" };
   const read = {};
-  for (const [k, v] of Object.entries(TCP_SETTINGS)) {
-    const r = spawnSync("nsenter", [`--net=${netns}`, "sh", "-c", `echo ${v} > /proc/sys/net/ipv4/${k} && cat /proc/sys/net/ipv4/${k}`]);
+  for (const [k, v] of Object.entries(settings)) {
+    const write = MUTATE === "cubic" && k === "tcp_congestion_control" ? "" : `echo ${v} > /proc/sys/net/ipv4/${k} && `;
+    const r = spawnSync("nsenter", [`--net=${netns}`, "sh", "-c", `${write}cat /proc/sys/net/ipv4/${k}`]);
     read[k] = r.stdout.toString().trim();
-    if (read[k] !== v) throw new Error(`STOP: the server's namespace refused ${k}=${v} (read ${read[k] || r.stderr.toString().trim()}): the TCP arms are not run on another setting (§5)`);
+    if (write && read[k] !== v) throw new Error(`STOP: the server's namespace refused ${k}=${v} (read ${read[k] || r.stderr.toString().trim()}): the TCP arms are not run on another setting (§5)`);
   }
   return read;
 }
@@ -166,15 +167,18 @@ async function visit(round, name, kind, prev) {
     Object.assign(row, { browser: browser.version(), switches });
     const page = await browser.newPage();
     page.on("crash", () => (row.crash ??= "the page crashed"));
+    page.on("pageerror", (e) => (row.pageErrors ??= []).push(String(e?.message ?? e)));
+    if (process.env.DEBUG_CONSOLE) page.on("console", (m) => console.error("console:", m.text()));
     await page.goto(`http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/page.html`);
     await page.waitForFunction(() => globalThis.__ready);
     const limitMs = limitOf(kind);
     const samples = [cores()];
     const sampler = setInterval(() => samples.push(cores()), 1000);
+    let guard;
     const r = await Promise.race([
       page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, url: arm.url, hash: certHash, kind, limitMs }),
-      sleep(limitMs + 60_000).then(() => { throw new Error("the page never returned"); }),
-    ]);
+      new Promise((_, reject) => (guard = setTimeout(() => reject(new Error("the page never returned")), limitMs + 60_000))),
+    ]).finally(() => clearTimeout(guard));
     clearInterval(sampler);
     samples.push(cores());
     const each = samples.slice(1).map((s, k) => busiest(samples[k], s));
@@ -187,11 +191,13 @@ async function visit(round, name, kind, prev) {
     const at = (t) => (t === null || t === undefined ? t : t - r.dial);
     Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), end: at(r.end),
       lastByte: Object.fromEntries(Object.entries(r.lastByte).map(([i, t]) => [i, at(t)])), failures: r.failures,
-      protocols: r.protocols, error: r.error ?? undefined });
+      error: r.error ?? undefined });
     Object.assign(row, metrics({ ...row, dial: 0 }));
     const checked = await page.evaluate((d) => globalThis.check(d), digests);
     row.exact = checked.exact ?? {};
+    row.protocols = checked.protocols;
     if (checked.error) row.checkError = checked.error;
+    if (r.timedOut) row.serverLog = sh(`tail -c 2000 ${T}/server.log; tail -c 2000 ${T}/nginx/error.log 2>/dev/null || true`);
     for (const [k, what] of [[relay, "the relay"], [server.k, "the server"]]) if (k.exitCode !== null || k.signalCode !== null) row.crash ??= `${what} exited`;
   } catch (e) {
     row.crash ??= String(e?.message ?? e);
@@ -241,7 +247,7 @@ outer: for (let round = 0; round < ROUNDS; round++) {
 }
 await stop(pageServer);
 
-const loss = pooledLoss(FORM, rows.filter((r) => !r.crash));
+const loss = pooledLoss(FORM, rows);
 console.log(`check 2, pooled over ${rows.length} visits: ${JSON.stringify(loss)}`);
 if (PILOT && loss.fails.length) stopped ??= `check 2: ${loss.fails.join("; ")}`;
 if (PILOT && RUN === "pilot") {

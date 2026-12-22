@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""plan.json as the workflow's matrix: `mode=` and `matrix=` lines for $GITHUB_OUTPUT, one job per form (and per run
+label when counted; per mutant, on the first form, under mutants). lab/htj2k-transports/README.md
+
+    python3 lab/htj2k-transports/plan.py [PLAN]
+"""
+import json
+import sys
+from pathlib import Path
+
+MUTANTS = ["cubic", "ge-r-100", "one-direction-log", "no-force-quic", "await-restored", "digest"]
+MINUTES = {"smoke": 40, "pilot": 60, "mutants": 35, "counted": 180}
+
+
+def jobs(plan):
+    mode, forms, page = plan["mode"], plan["forms"], ["--page", plan["page"]]
+    if mode == "off":
+        return []
+    if mode == "smoke":
+        return [{"name": f"{f} smoke", "args": ["--form", f, "--pilot", "--run", "smoke", "--rounds", "1", *page]} for f in forms]
+    if mode == "pilot":
+        return [{"name": f"{f} pilot", "args": ["--form", f, "--pilot", *page]} for f in forms]
+    if mode == "mutants":
+        return [{"name": f"{forms[0]} {m}", "args": ["--form", forms[0], "--mutate", m, "--rounds", "1", *page]} for m in MUTANTS]
+    if mode == "counted":
+        return [{"name": f"{f} run {r}", "args": ["--form", f, "--run", r, "--timeouts", plan["timeouts"], *page]}
+                for f in forms for r in plan["runs"]]
+    raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot, mutants or counted")
+
+
+def main(path):
+    plan = json.loads(Path(path).read_text())
+    include = [{**j, "args": " ".join(j["args"]), "minutes": MINUTES[plan["mode"]]} for j in jobs(plan)]
+    print(f"mode={plan['mode']}")
+    print("matrix=" + json.dumps({"include": include or [{"name": "none", "args": "", "minutes": 1}]}))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).with_name("plan.json"))

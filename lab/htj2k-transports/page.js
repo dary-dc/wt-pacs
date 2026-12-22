@@ -46,12 +46,11 @@ globalThis.visit = async ({ transport, url, hash, kind, limitMs }) => {
   ready.then((c) => (client = c), (e) => ((error = String(e?.message ?? e)), finish(false)));
   const timedOut = await finished;
   clearTimeout(timer);
-  return { dial, askAt, end: at(), timedOut, lastByte, failures, protocols: [...protocols], error };
+  return { dial, askAt, end: at(), timedOut, lastByte, failures, error };
 };
 
-/** Each frame decoded by the product's decoder and its samples' XXH3-64 checked: index → true, false or a reason. */
+/** Each frame decoded by the product's decoder and its samples' XXH3-64 checked: index → true, false or a reason; and each GET's protocol, by now reported. */
 globalThis.check = async (digests) => {
-  client?.close();
   const worker = new Worker("/client/decode/decoder.js", { type: "module" });
   const answers = [];
   worker.onmessage = (e) => answers.shift()?.(e.data);
@@ -61,7 +60,7 @@ globalThis.check = async (digests) => {
   worker.postMessage({ kind: "init", toConsumer: port1, digests,
     decoder: { glue: `${OPENJPH}/openjph.js`, wasm: `${OPENJPH}/openjph.wasm`, dir: OPENJPH } }, [port1]);
   const up = await next();
-  if (up.kind !== "ready") return { error: up.reason };
+  if (up.kind !== "ready") return { error: up.reason, protocols };
   const exact = {};
   for (const [index, bytes] of [...coded].sort((a, b) => a[0] - b[0])) {
     worker.postMessage({ kind: "decode", index, key: true, bytes, stamps: {} }, [bytes.buffer]);
@@ -69,6 +68,7 @@ globalThis.check = async (digests) => {
     exact[index] = m.kind === "done" ? m.exact : m.reason;
   }
   worker.terminate();
-  return { exact };
+  client?.close();
+  return { exact, protocols };
 };
 globalThis.__ready = true;
