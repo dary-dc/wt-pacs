@@ -1,0 +1,43 @@
+pass client/decode/av1.test.mjs
+pass client/decode/decoder.test.mjs
+pass client/decode/htj2k.test.mjs
+pass client/decode/wasm-glue.test.mjs
+pass client/decode/xxh3.test.mjs
+pass client/paint/voi.test.mjs
+pass client/transport/cache.test.mjs
+pass client/transport/consumer.test.mjs
+pass client/transport/downloader.test.mjs
+pass client/view/clock.test.mjs
+pass client/view/controller.test.mjs
+pass client/view/depth-cut.test.mjs
+pass client/view/presets.test.mjs
+pass client/view/view-worker.test.mjs
+pass client/view/view.test.mjs
+pass client/view/window.test.mjs
+pass client/viewer/dial-link.test.mjs
+pass client/viewer/fullscreen.test.mjs
+pass client/viewer/list.test.mjs
+pass client/viewer/pair-source.test.mjs
+pass client/viewer/pair.test.mjs
+pass client/viewer/screen.test.mjs
+pass client/viewer/slider.test.mjs
+pass client/viewer/strip.test.mjs
+pass client/viewer/telemetry.test.mjs
+pass client/viewer/touch.test.mjs
+pass client/viewer/viewer-names.test.mjs
+pass lab/devices/plan.test.mjs
+pass lab/downloader-cost/row.test.mjs
+pass lab/frame-clock/measure.test.mjs
+pass lab/net-client/h3-ask.test.mjs
+pass lab/net-client/h3.test.mjs
+pass lab/order.test.mjs
+pass lab/phone/beacon.test.mjs
+pass lab/session-survival/fetch-range.test.mjs
+pass lab/viewer/levers.test.mjs
+pass lab/viewer/start-summary.test.mjs
+pass lab/viewer/trace.test.mjs
+pass scripts/pair-check.test.mjs
+pass scripts/perf_campaign.test.mjs
+typed
+comment budget ok
+paint check exit 0
