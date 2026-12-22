@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 17:24 UTC
-heartbeat: 2026-12-22 17:34 UTC
+heartbeat: 2026-12-22 17:49 UTC
 by: XCLBkKSK
-outputs: claude/websocket-fallback-build baf90804f
+outputs: claude/websocket-fallback-build 5a4864d87
 
 ## Resume
 
+2026-12-22 17:49 UTC: 19:05 viewer check pushed (client/viewer/fallback-check.mjs; rows in lab/websocket-fallback/rows/: release-v0 fails 5 of 11, built passes 11). Next: docs (evidence §Built, transport design.md line, ARCHITECTURE race section, CLIENTS.md), line doc, gate, PR.
 2026-12-22 17:34 UTC: 18:25 race removed baf90804f. Next: client/viewer/fallback-check.mjs (UDP swallowed via a node UDP relay, no WebTransport, silent session, both down, an outage), then docs and the line doc.
 2026-12-22 17:34 UTC: 18:15 C pushed 0e309fc54. Next: remove the race (race-session.ts, contract/race.ts, adapters, build.sh, absence lists), then the viewer check, docs.
 2026-12-22 17:32 UTC: 18:05 B pushed: claude/websocket-fallback-build 0620ec59d (downloader fallback + IndexedDB memory, contract clause, 6 unit tests failed-first and mutated). Next: C (lost(proved) sets overWebSocket), then race removal, then viewer check (client/viewer/fallback-check.mjs), docs.
