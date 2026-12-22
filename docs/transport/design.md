@@ -112,7 +112,15 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   *A 32-packet initial window*, *A 100 ms initial RTT*.
 * **The ask during a fill as the product:** one server queue with a send window that follows cwnd moved the ask to
   ×0.32–0.90, at a fill cost up to +45 ms in one cell. *Decides:* the owner.
-  [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md).
+  [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md). It also bounds the memory a
+  session holds on a slow link: 3.7 MB against the default's 11.3 (view series), 12.0 against 16.1 (exact), the fill
+  no slower, through the relay at 20 Mbit/s (**measured**, [`evidence/transport-waste.md`](evidence/transport-waste.md) §6);
+  a run deciding it as the default is queued.
+* **What the transport spends above its floor:** on the wire, the floor (701 datagrams a MB); a WebTransport MB costs
+  the server 4.1–5.3 times the same server's WebSocket MB of CPU, QUIC's per-packet work in user space and through UDP,
+  needed by the choice of WebTransport; `sendmsg` at twice its floor, clocked by the browser's ACKs, 2–3 % of the CPU
+  (**measured** on loopback, synthetic `dbts_b1`-sized series, the product's downloader not its viewer,
+  [`evidence/transport-waste.md`](evidence/transport-waste.md) §6). *Decides:* nothing open here but the memory above.
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
   browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace.
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).

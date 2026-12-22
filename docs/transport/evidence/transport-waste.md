@@ -175,7 +175,7 @@ cores; through the relay the relay's 20 Mbit/s binds. **Fixtures:** §3, with th
 | CPU, ms (schedstat) | — | 3.34–3.53 (4.30–5.07) | — | 0.81–0.83 (0.96–0.98) | WT ÷ WS 4.1–4.3 (4.4–5.3): below |
 | of it, user ms | — | 1.69 (2.05) | — | 0.36 (0.33) | split run, user ticks ÷ all |
 | of it, kernel ms | — | 1.65 (2.25) | — | 0.45 (0.65) | on loopback, the receiving socket's side included, both arms |
-| memory held a session at 20 Mbit/s | 0.1 MB + one frame | 11.3 MB (view) | ≈ 20× | — | **waste**: below |
+| memory held a session at 20 Mbit/s | 0.1 MB + one frame: 2.3 (0.6) | 16.1 (11.3) MB | 7× (19×) | — | **waste**: below |
 
 **`sendmsg` at twice its floor: needed.** `quinn::Connection`'s driver (`patched/quinn/src/connection.rs`) asks
 `poll_transmit` for up to 24 datagrams a call, and `quinn_proto::Connection::poll_transmit` stops where the congestion
@@ -208,11 +208,14 @@ rebinds killed its sessions ([`../transport-conclusions.md`](../transport-conclu
 
 **Memory held: waste, with a fix.** A server started for each visit, through the relay at 20 Mbit/s and 40 ms
 (`memory.jsonl`, peak RSS above the RSS before the visit): WT holds 11.3 MB (11.1–12.0), L-on 11.2 MB (11.1–11.8),
-L-cwnd 3.7 MB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); EXACT_MEM. The default lets
+L-cwnd 3.7 MB (3.6–5.7) on view, the fill done in the same 11.0–11.1 s (medians); on exact WT 16.1 MB (16.0–16.4), L-on 16.2 (15.8–18.1),
+L-cwnd 12.0 (11.8–12.2), the fill 46.1–46.2 s on all three. The fill times are quoted only to say no arm was starved. The default lets
 `ProductPipeline::write` (`server/src/transport/link.rs`, `Link::send_frame`) hand quinn whole frames until its 10 MB
-`send_window` is full, so on any link slower than the server a fill sits in the server's memory up to that bound, about
-twenty times the 0.1 MB this link's bandwidth-delay product needs plus a frame. At 5 000 sessions that is 56 GB against
-19 GB with the window following cwnd (*derived*). The fix, built as a lab lever (`link-conditions.md`, the send window that follows the congestion window)
+`send_window` is full, so on any link slower than the server a fill sits in the server's memory up to that bound: 7 to 19 times the 0.1 MB
+this link's bandwidth-delay product needs plus a frame. At 5 000 sessions that is 81 GB against 60 GB on exact, 56 GB
+against 19 GB on view, with the window following cwnd (*derived*). What the lever leaves on exact, 12 MB, is its own
+two frames ahead (4.4 MB) and the window, and buffers the read path holds, which the disk's own count owns: not
+attributed here. The fix, built as a lab lever (`link-conditions.md`, the send window that follows the congestion window)
 and measured there for the ask (×0.32–0.90) and the fill (up to +45 ms in one cell), is the window following cwnd: its
 memory is measured here for the first time. A fix and its review are queued;
 its adoption is an interleaved run, and the default waits on the owner's word on T3 ([`../design.md`](../design.md)).
@@ -225,7 +228,9 @@ VmHWM rise 2–25 MB **missed** on both arms (≈ 0 after a server's first sessi
 took, 10.8–15.5 MB on WT, 0.1–0.2 on WS), which is what amendment 4 then measured; every frame delivered hit. Amendment 2:
 L-off above L-on by 15 % hit (+59 % exact, +59 % view); the kernel's share of WT at least 40 % hit (49–52 %); WT ÷ WS
 within 25 % of the first run hit (4.12 against 4.25 exact, 4.41 against 5.26 view). Amendment 3: an idle WT session under
-5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: EXACT_PRED
+5 ticks and within 3 of WS hit (2–3 against 0–1). Amendment 4: WT and L-on 8–12 MB **missed on exact** (16.1, 16.2:
+the bound and more), hit on view (11.3, 11.2); L-cwnd under 4 MB on view hit (3.7), under 6 MB on exact **missed** (12.0);
+neither refutation met (WT above 5 MB; L-cwnd 26 % under L-on on exact, 67 % on view).
 
 **In plain words, for the owner.** On a fast link the server sends almost exactly the packets the frames need, and it is
 not wasting CPU on anything a fix could remove: a WebTransport MB costs four to five times a WebSocket MB because QUIC
@@ -234,5 +239,5 @@ WebTransport itself, already trimmed by earlier work (GSO, the uncopied send pat
 earlier for good reasons (one runtime per core kills sessions on NAT rebinds; the browser decides how often it
 acknowledges). The one real waste is memory: on a slow link each session parks up to 10 MB of frames in the server
 waiting for the link, where a fraction of a megabyte would keep the link just as busy. A lever that already exists
-cuts it to about a third with the fill no slower here; a fix row measures it properly and makes it the default if it
+cuts it to a third on the smaller frames and by a quarter on the large ones, with the fill no slower here; a fix row measures it properly and makes it the default if it
 holds, once you say yes to it under T3.
