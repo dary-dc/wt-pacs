@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:08 UTC
-heartbeat: 2026-12-22 01:13 UTC
+heartbeat: 2026-12-22 01:23 UTC
 by: Wv5v26qe
 outputs: claude/lab-tools 0e3174c89 (also claude/release-lab-tools), PR 601 not merged; findings docs/queue/LAB-TOOLS-GATHER-REVIEW/findings.md
 
@@ -15,6 +15,7 @@ Decided by the brief: a blind review of `claude/lab-tools` `20fbb0c42` (PR 601) 
 
 ## Resume
 
+2026-12-22 01:23 UTC: 01:23 UTC: still waiting on CI gate run 50942395939 at 0e3174c89; then ledger.py done.
 2026-12-22 01:13 UTC: 01:13 UTC: review written, no blocker; waiting on CI gate run 50942395939 at 0e3174c89 (line-doc note only); then ledger.py done with /tmp result.
 2026-12-22 01:12 UTC: 01:50 UTC: review done, no blocker (findings in LAB-TOOLS-GATHER-REVIEW/findings.md); line doc note pushed as 0e3174c89 to claude/lab-tools and claude/release-lab-tools. Next: read CI's gate on 0e3174c89, then ledger.py done.
 2026-12-22 01:08 UTC: 01:20 UTC: parents and reviewed commits match (all seven); remerge-diffs of 583..584 merges read, both sides kept. Next: PR 586's merge 8a059af28 (53 files), scope diff, tests, mutants.
