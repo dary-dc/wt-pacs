@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:11 UTC
-heartbeat: 2026-12-22 18:18 UTC
+heartbeat: 2026-12-22 18:21 UTC
 by: SFiyiabf
-outputs: (none yet)
+outputs: docs/queue/MINOR-DEFECTS-FIX-REVIEW/findings.md; reviewed claude/minor-defects-fix f9d6e6557, PR 636; not merged
 
 ## Plan
 
@@ -24,3 +24,12 @@ Ends "ready to merge: claude/minor-defects-fix, <commit>" or appends -FIX and -F
 2026-12-22 18:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker in PR 636 (`claude/minor-defects-fix` `f9d6e6557`, into `claude/release-v0`); ready to merge: claude/minor-defects-fix, f9d6e6557.
+The five tests fail at `741f1abf8` with the DEFECT-HUNT page's texts and pass on the fix; the merged tree `b8192b70e` (release-v0 `524e57ed0`, no conflict) passes series-server (173 with io_uring, 160 without), downloader, controller tests and the comment budget.
+Eight mutants redone: six killed. M1 (no blocker): the tile fix's guard against reusing a slot under a live ring read (DEFECT-HUNT-REVIEW M1) has no test on the branch; a ring test that kills the unsafe mutant is shown here, `docs/queue/MINOR-DEFECTS-FIX-REVIEW/ring-recycle-test.patch`, ready to take. m1: S2's own-frame guard untested, either form right. n1 (theory): a resubmit error dropped with the slot's own failure is harmless.
+Not run: gate `--quick` stops at the missing transport WASM (no wasm32 target, not installed); client type-check (no node_modules); no CI run on the branch.
+Nothing outside the brief changed. Line doc not touched: a review has no output branch.
+Fixtures: unit tests only (synthetic 2–5-frame bundles, fail-reads and FAILED_WAITS levers, a pipe as the ring's file, stand-ins); one cloud container; no browser, network, phone or lab host.
+For the owner: the five small bugs are fixed correctly and can be merged. One safety check in the fix is right but no test guards it yet; a ready test is attached. No decision is asked.
+Findings: `docs/queue/MINOR-DEFECTS-FIX-REVIEW/findings.md`.
