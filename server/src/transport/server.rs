@@ -26,7 +26,7 @@ use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::{quinn, Identity, VarInt};
 
 #[cfg(feature = "lab-levers")]
-use crate::transport::lab_levers::{self, LabLevers};
+use crate::transport::lab_levers::{self, LabLevers, SessionLevers};
 #[cfg(feature = "telemetry")]
 use crate::record::tap::Tap;
 #[cfg(feature = "telemetry")]
@@ -152,6 +152,7 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
     Ok(())
 }
 
+#[cfg(feature = "lab-levers")]
 pub(super) fn largest_frame(store: &FrameStore) -> u64 {
     (0..store.frame_count()).map(|i| u64::from(store.frame_span(i).len)).max().unwrap_or(0)
 }
@@ -171,11 +172,8 @@ pub(super) struct Sessions {
     read_mode: ReadMode,
     pub(super) opening_ask: bool,
     pub(super) origins: Origins,
-    // Lab levers, all off unless `lab_levers.rs` sets them.
-    pub(super) advise_tile_names: bool,
-    pub(super) stall: Option<u64>,
-    pub(super) cwnd_follows: bool,
-    pub(super) fill_resumes: bool,
+    #[cfg(feature = "lab-levers")]
+    pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
     taps: Arc<dyn Fn() -> Option<Tap> + Send + Sync>,
 }
@@ -193,10 +191,8 @@ impl Sessions {
             read_mode,
             opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
-            advise_tile_names: false,
-            stall: None,
-            cwnd_follows: false,
-            fill_resumes: false,
+            #[cfg(feature = "lab-levers")]
+            lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
             taps: Arc::new(Tap::for_session),
         };
@@ -205,13 +201,20 @@ impl Sessions {
         sessions
     }
 
-    /// Bytes the send window holds beyond cwnd for a session on `store`: two of its largest frames, when the lever is on.
-    pub(super) fn cwnd_ahead(&self, store: &FrameStore) -> Option<u64> {
-        self.cwnd_follows.then(|| 2 * largest_frame(store))
+    pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
+        #[cfg(feature = "lab-levers")]
+        let link = link.with_levers(self.lab.link(&store));
+        let pipeline = ProductPipeline::new(store, link, self.read_mode);
+        #[cfg(feature = "lab-levers")]
+        let pipeline = pipeline.advising_past_slots(self.lab.advise_tile_names);
+        pipeline
     }
 
-    pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
-        ProductPipeline::new(store, link, self.read_mode, self.advise_tile_names)
+    fn planner(&self, store: &FrameStore) -> Planner {
+        let plan = Planner::new(store.frame_count());
+        #[cfg(feature = "lab-levers")]
+        let plan = plan.fill_resumes(self.lab.fill_resumes);
+        plan
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -243,13 +246,14 @@ impl Sessions {
             tx.send(ask).await.ok();
         }
         let reader = tokio::spawn(read(tx));
+        let plan = self.planner(product.store());
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
-            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, self.fill_resumes).await,
-            None => drive(&mut product, &mut asks, self.fill_resumes).await,
+            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, plan).await,
+            None => drive(&mut product, &mut asks, plan).await,
         };
         #[cfg(not(feature = "telemetry"))]
-        let result = drive(&mut product, &mut asks, self.fill_resumes).await;
+        let result = drive(&mut product, &mut asks, plan).await;
         reader.abort();
         let _ = reader.await;
         result
@@ -361,8 +365,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
 
     let session = || QuicSession::WebTransport(connection.clone());
-    let ahead = sessions.cwnd_ahead(&store);
-    let link = |control| Link::quic(session(), control, sessions.stall, ahead);
+    let link = |control| Link::quic(session(), control);
     let result = async {
         match opening {
             Some(ask) => {
@@ -402,8 +405,7 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
-    let ahead = sessions.cwnd_ahead(&store);
-    let link = Link::quic(session, control, sessions.stall, ahead);
+    let link = Link::quic(session, control);
     let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
     sessions.serve(sessions.pipeline(store, link), None, read).await
 }
@@ -496,15 +498,14 @@ fn report_path(connection: &quinn::Connection) {
 pub(super) async fn drive<P: FramePipeline>(
     pipeline: &mut P,
     asks: &mut mpsc::Receiver<Command>,
-    fill_resumes: bool,
+    plan: Planner,
 ) -> Result<()> {
-    let result = steps(pipeline, asks, fill_resumes).await;
+    let result = steps(pipeline, asks, plan).await;
     pipeline.finish().await;
     result
 }
 
-async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, fill_resumes: bool) -> Result<()> {
-    let mut plan = Planner::new(pipeline.store().frame_count()).fill_resumes(fill_resumes);
+async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
     loop {
         match plan.next(|| asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
@@ -694,7 +695,8 @@ mod tests {
         for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3), Command::EndSession] {
             tx.try_send(ask).expect("queue ask");
         }
-        drive(&mut rec, &mut rx, false).await.expect("drive");
+        let plan = Planner::new(rec.store.frame_count());
+        drive(&mut rec, &mut rx, plan).await.expect("drive");
         let tiles = |names: &[u32]| Next::Tiles(names.to_vec());
         assert_eq!(
             rec.seen,
@@ -716,7 +718,8 @@ mod tests {
         .expect("queue fill");
         tx.try_send(Command::EndSession).expect("queue end");
         drop(tx);
-        drive(&mut rec, &mut rx, false).await.expect("drive fill");
+        let plan = Planner::new(rec.store.frame_count());
+        drive(&mut rec, &mut rx, plan).await.expect("drive fill");
         assert_eq!(rec.fills, 0, "a fill cancelled by EndSession was counted");
 
         let mut rec = LoopRecorder {
@@ -732,7 +735,8 @@ mod tests {
         })
         .expect("queue fill");
         drop(tx);
-        drive(&mut rec, &mut rx, false).await.expect("drive fill");
+        let plan = Planner::new(rec.store.frame_count());
+        drive(&mut rec, &mut rx, plan).await.expect("drive fill");
         let fill = |after, first| Next::Fill { after, first };
         assert_eq!(
             rec.seen,
@@ -752,7 +756,8 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
         tx.try_send(Command::Frame(0)).expect("queue ask");
         tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
-        assert!(drive(&mut rec, &mut rx, false).await.is_err(), "the failure was swallowed");
+        let plan = Planner::new(rec.store.frame_count());
+        assert!(drive(&mut rec, &mut rx, plan).await.is_err(), "the failure was swallowed");
         assert!(rec.drained, "a session that ended in error skipped the finishes' grace");
     }
 
@@ -800,12 +805,10 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            advise_tile_names: false,
             opening_ask: false,
             origins: Origins::SameHost,
-            stall: None,
-            cwnd_follows: false,
-            fill_resumes: false,
+            #[cfg(feature = "lab-levers")]
+            lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
             taps: Arc::new(|| None),
         }
@@ -1932,12 +1935,10 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            advise_tile_names: false,
             opening_ask: true,
             origins: Origins::SameHost,
-            stall: None,
-            cwnd_follows: false,
-            fill_resumes: false,
+            #[cfg(feature = "lab-levers")]
+            lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
         };
         let config = fx.config();
@@ -2063,12 +2064,10 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            advise_tile_names: false,
             opening_ask: true,
             origins: Origins::SameHost,
-            stall: None,
-            cwnd_follows: false,
-            fill_resumes: false,
+            #[cfg(feature = "lab-levers")]
+            lab: SessionLevers::default(),
             taps: Arc::new(|| None),
         };
         let config = fx.config();
@@ -2207,9 +2206,9 @@ mod tests {
             let lab = LabLevers { send_window_follows_cwnd: on, ..LabLevers::default() };
             let tree = Sessions::new(&ServeConfig { lab: lab.clone(), ..root() }, Series::Tree(Arc::new(SeriesTree::new(fx.root()))));
             let store = tree.store_for("/TOMG/TOMG").await.expect("the root's series");
-            assert_eq!(tree.cwnd_ahead(&store), want, "--root, lever {on}");
+            assert_eq!(tree.lab.cwnd_ahead(&store), want, "--root, lever {on}");
             let one = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(Arc::clone(&store)));
-            assert_eq!(one.cwnd_ahead(&store), want, "--series, lever {on}");
+            assert_eq!(one.lab.cwnd_ahead(&store), want, "--series, lever {on}");
         }
     }
 
