@@ -70,6 +70,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T7** host networking in the deploy: decided 2026-12-22 by §6's check on a CI runner (`claude/rootless-publish`, draft PR
   into `claude/release-v0`, its blind review owed; [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)).
   Owed if ever wanted: the rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+* **T7** host networking in the deploy: rootful publish ties host networking off the host (one matched pair, 2 768
+  against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
+* **Fill cut cost** (2026-12-22): what re-asking a cut frame whole costs against resuming it by offset;
+  over 100 ms on 262 kB–1 MB frames at 10 Mbit/s or 80 ms, so open for a design. `claude/fill-cut-cost`, draft PR;
+  [`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); the tool `lab/fill-cut/`.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
   Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
