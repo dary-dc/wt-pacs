@@ -275,6 +275,8 @@ Closes 2026-12-29 23:59 UTC.
 | ISOLATION-NEED-REVIEW | 12-22 19:45 | ISOLATION-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
 | WEBSOCKET-FALLBACK (from here: added by the owner's word) | 12-22 17:20 | WEBSOCKET-FALLBACK-DESIGN-REVIEW done | `claude/websocket-fallback-build` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | WEBSOCKET-FALLBACK-REVIEW | 12-22 17:20 | WEBSOCKET-FALLBACK done | blind, §Reviews; not merged | 12-27 12:00 |
+| WEBSOCKET-FALLBACK-FIX (appended by WEBSOCKET-FALLBACK-REVIEW, 12-22 21:00: B1, m1, m2) | 12-22 21:00 | — | `claude/websocket-fallback-build`, PR 650 updated | 12-27 20:00 |
+| WEBSOCKET-FALLBACK-FIX-REVIEW | 12-22 21:00 | WEBSOCKET-FALLBACK-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | AV1-LOSSLESS-TO-LAB | 12-22 17:20 | AV1-UNUSED-OUT-REVIEW done | `claude/av1-lossless-to-lab` from `claude/release-v0`, `claude/av1-unused-out` merged in; draft PR | 12-26 12:00 |
 | AV1-LOSSLESS-TO-LAB-REVIEW | 12-22 17:20 | AV1-LOSSLESS-TO-LAB done | blind, §Reviews; not merged | 12-27 12:00 |
 | DISK-READERS-PLAN | 12-22 17:20 | — | `claude/disk-readers`: a page and the arms behind lab levers, nothing timed for a verdict; draft PR | 12-25 12:00 |
@@ -1870,6 +1872,28 @@ dial, and nothing is remembered then. The product's own viewer shows each case: 
 ### WEBSOCKET-FALLBACK-REVIEW
 
 By §Reviews; look for a reader who is moved to the WebSocket for no reason, and for how they come back.
+
+### WEBSOCKET-FALLBACK-FIX
+
+*Plan.* Decides nothing new: closes B1, m1 and m2 of `docs/queue/WEBSOCKET-FALLBACK-REVIEW/findings.md` on
+`claude/websocket-fallback-build` (PR 650). B1: a network down for 3 s or more as a page opens is remembered for a day
+(20 of 20 rows, `blip-at-open-3c3a66c82.txt`). Options, simplest first:
+* **A probe before the memory**: once a page's first dial has fallen back and the WebSocket session is up, dial
+  WebTransport once in the background and close it; remember the host only if that dial is also `unreached`. The same
+  probe on a page opened over the WebSocket from memory forgets the host when it succeeds (the way back, sooner than a
+  day), if that costs no more than a few lines; otherwise say so and leave it out.
+* **Two failures before the memory** (two pages' first dials in a day): ruled out if the probe works, as it costs a
+  blocked reader a second 4 s wait.
+m1: the `!idle` guard gets an assertion that fails without it. m2: `docs/transport/evidence/websocket-fallback.md`
+§Built no longer cites the refused-TCP outage as a network change kept on WebTransport.
+Checked by: the review's `blip-check.mjs` (both paths held 0–8 s from navigation) shows no remembered host for any
+outage while UDP swallowed still remembers; `fallback-check.mjs`'s TCP relay holds instead of refusing while down, and
+its checks pass; the new tests fail first and are mutated; lines added and removed reported.
+
+### WEBSOCKET-FALLBACK-FIX-REVIEW
+
+Blind, §Reviews: B1, m1 and m2 closed, the blip rows rerun, the mutants redone, nothing else changed; ends "ready to
+merge: branch, commit" or fix rows.
 
 ### AV1-LOSSLESS-TO-LAB
 
