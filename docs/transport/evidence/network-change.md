@@ -264,9 +264,14 @@ The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failu
 583's `claude/network-change-split-tools:lab/devices/phone_net.py`; the driver and the page run are PR 590's `claude/phone-split-driver` (PR 583 beneath it): its driver `switches.py`, and its page and
 `observe.js`, all three in `lab/session-survival/`, which add `pace=`, each frame's `askedAt` and the `fetch-done` and `fetch-failed` rows; every value below is one of the driver's parameters.*
 
-**What the tools owe before the run.** PR 590's driver times switches from the tab's opening, one list for every round; this
-protocol times them from the page's ready (below) and shifts them per round, so the driver owes a switch time from ready and
-an offset per round, or the reading cell does not run. CLAUDE.md §Measurement wants an advocate per candidate from a session
+**What the tools owe before the run.** PR 590's driver timed switches from the tab's opening, one list for every round; this
+protocol times them from the page's ready (below) and shifts them per round. Paid 2026-12-22 on
+`claude/switch-driver-from-ready` (from `claude/lab-tools`): `switches.py --seed 20261221 --pace 937` takes each switch at its
+time from the page's own ready stamp (`__wtpacsReadyAt`, set in the tick of the first ask) plus the round's `o_r`, and writes
+`time_base`, `offset_ms`, `ready_at` and each switch's `from_ready_s` in every row. In the dry run (headless Chromium, each
+switch simulated, `--pace 200`) the page was ready 0.25–0.27 s before the driver found its tab, so timing from the driver's
+first sight of ready put the switches that much late; from the stamp each switch's `at` minus the first ask was 1–4 ms
+past its plan (*measured*, 6 tries, a desktop's clock, behaviour only). CLAUDE.md §Measurement wants an advocate per candidate from a session
 that wrote none of them: `change=redial`, `change=recycle` and `follow=failure` are candidate designs, and before any round
 each gets one, a session that wrote neither PR 583 nor PR 590, that reads the option's code and fixes its best form; the run
 waits on them, and each fix is a page query or a change to that option alone.
@@ -281,6 +286,18 @@ For measurement 4 a fill of a DBT volume (`dbts_a1`) if the cell's server serves
 scoped to frames of at most 262 144 B (the product-size question then stays open). The server is the telemetry build on the
 lab host's UDP 4434, alone on the host (its lock held, no runner job between the cell's first and last `heads`). Nothing is
 claimed past these.
+
+**The page's build** is one commit: `claude/lab-tools` (PR 601) at the commit its blind review passes, with the driver above
+and the advocates' fixes of the three options (PR 602) merged, and nothing else. Its hash and `git status --porcelain` of the
+tree the page is served from are written beside the rows before the first round; a tree with local changes does not run.
+
+**`mobile_data_always_on` is 0** in both cells (decided 2026-12-22, before any run): written and read back before each cell
+(the driver's `--mobile-data-always-on 0`, which stops on another read-back) and read again at each try's start, into the
+row. The native arms flip it ([`native-migration.md`](../../native/evidence/native-migration.md) §5.3), so a sitting that runs them first
+leaves it unknown; its default on the phone is not sourced. Why 0 (*theory*): with 1, mobile is up when Wi-Fi drops, so `S`
+would time the OS's notice instead of mobile's attach, and at Wi-Fi back the mobile session need not die, so measurement 3's
+`O` would have no wait to cut; §5's rows, the model for §6's predictions, show the mobile session dying 5.4–5.5 s after
+Wi-Fi back, which 1 does not predict.
 
 **The viewer is not an arm** (decided 2026-12-21, by this correction): PR 590's driver reads the lab page's frames, not the
 viewer's, and the viewer differs from the lab page by more than one query, so an arm of it would lose or win on things §4
@@ -357,12 +374,14 @@ back in `O` against `C`.
 
 A void try keeps its rows and is named; it is run again once, in the next round, just before its arm's own slot and with
 the void round's `o_r`, so it stays interleaved and paired; a void in the last round is run after it and scored apart (beside
-the median, not in it). Three voids in one arm stop the cell.
+the median, not in it). Three voids in one arm stop the cell. The re-run is its own invocation, before round r+1's:
+`switches.py ... --order <arm> --offsets <o_r>` (the cell's other flags unchanged, `--offsets` in place of `--seed`).
 
 * not done in its budget (`fill × pace + 90 s`), or the page never ready (the 2026-12-21 repeat's tries);
 * started on a network other than Wi-Fi, or Wi-Fi not back before the next try;
 * a switch command that exited non-zero, or a switch the phone's log does not show (C1's line absent for that switch);
 * a tab not the driver's own (C4); the transport file changed (C3); a runner job on the host during the try;
+* `mobile_data_always_on` read at the try's start other than 0;
 * for the change arms only: no type-changing `change` row within the switch's window, `t_end` (at Wi-Fi back `t_on`) to
   `t_default` + 5 s (the option could not act; reported, not a loss);
 * the fill cell only: the fill done before the switch (no frame in flight).
@@ -370,7 +389,10 @@ the median, not in it). Three voids in one arm stop the cell.
 ### Derived per switch (from the rows, on the phone's own clock unless marked)
 
 `t_end`, the old path's end, read twice: `t_ip`, `ip monitor`'s removal of the Wi-Fi address, and `t_cmd`, the driver's
-switch stamp put on the phone's clock by C6's offset. `t_default`: logcat's switch line. `S = t_default − t_end`, on each
+switch stamp put on the phone's clock by C6's offset. `t_ip` is the phone's wall clock in the `Timestamp:` line that
+`ip -timestamp monitor` prints before the removal (local time to the microsecond, read with the phone's time zone;
+`phone_net.py`'s `ip` rows keep each line), not the row's `host_ms`, which adds adb's pipe; a removal with no `Timestamp:`
+line before it takes `host_ms` put on the phone's clock by C6's offset, marked. `t_default`: logcat's switch line. `S = t_default − t_end`, on each
 reading. `t_change`: the first `change` row after `t_end` whose `type` differs from the row before (Chrome's `change` also
 fires on its rtt and downlink estimates, the WICG draft's "change in effective downlink or rtt estimates"); `t_change+`: the
 first such row to a type other than `none`, the first at which a dial has a network; `t_closed`: the first `closed` after
