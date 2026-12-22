@@ -74,10 +74,37 @@ Each failed before round 0; every one is in the workflow's run list on this bran
 | 10 | cancelled when run 9's server log named the cause | — |
 | 11 | `android-34`, origin admitted: Chrome 113 closes the connection's control stream at once (the server logs `ClosedCriticalStreamError`), and the page reads `ERR_METHOD_NOT_SUPPORTED` again | `android-36`, Chrome 133 |
 
-*Corrected 2026-12-22, before any counted run.* After run 9 this page read the failure as the origin alone and put the
+*Corrected 2026-12-22, before the counted run.* After run 9 this page read the failure as the origin alone and put the
 image back to `android-34`. Run 11 showed both: Chrome 113 also fails the HTTP/3 handshake with this server (*measured*,
 one run; which setting it rejects is not read), so the image is `android-36`.
 
-## Results
+## Results, 2026-12-22 (*measured*, the counted run)
 
-Not yet run.
+Run 12 of the workflow, at `fbf355003`; Android 16 image (`android-36`), Chrome `133.0.6943.137`; 10 rounds, one arm
+(`built`), no round void, no page failure. Raw rows: [`emulator-network-switch/2026-12-22/`](emulator-network-switch/2026-12-22/).
+
+| check | read | verdict |
+| --- | --- | --- |
+| 1. two networks | `WIFI` on `wlan0` and `CELLULAR` on `eth0`, two distinct IPv4 addresses | pass |
+| 2. default follows `svc wifi` | 3 of 3 off: default `CELLULAR`; 3 of 3 on: default `WIFI`, each within the 30 s poll | pass |
+| 3. every switch dies and is re-dialled once | Wi-Fi to mobile: **10 of 10 `died`**, one re-dial each, as the phone's 8 of 8. Mobile to Wi-Fi: **10 of 10 `kept`**, no re-dial and no move, where the phone's were 8 of 8 `died` | **fail** |
+| 4. browser and certificate route | `com.android.chrome` 133.0.6943.137, the image's own; `serverCertificateHashes`, no certificate flag (the only flags skip Chrome's first-run screens); the server had to admit the page's origin (`--allow-origin`), since the page comes over `adb reverse` from `localhost`; Chrome 113 (`android-34`) cannot open a session with this server | recorded, pass |
+
+**Why the return differs** (*measured*, then *derived*). The emulator's cellular network kept one network id through
+all 13 switches and was still up after the last round (`default-switch.jsonl`; after the last round, the closing `dumpsys` still listed
+it beside Wi-Fi): Android never tears it down when Wi-Fi comes back. So the session re-dialled over mobile data keeps working
+on its own network, and nothing ends it while the page reads. On the phone something ended that session at the return:
+mobile data torn down, or Chrome closing it, is **not read here**.
+
+**What the NAT hid** (*measured*). The server saw every session from the runner's loopback, each from its own port:
+22 sessions, one remote each. It cannot tell which network a session came over, nor a guest-side change that keeps its
+socket; a move would still have shown as a new port, and there was none.
+
+**Limits.** One runner, one image, one Chrome; the times in the rows are the runner's and are not quoted. The page
+loaded once for its console before the rounds stayed open in its tab: its re-dial falls in round 0 (3 sessions there, 2
+in every other round); it adds no move and changes no outcome.
+
+**Verdict, with its scope.** The pilot **fails at check 3**: Chrome 133 in this emulator dies at Wi-Fi lost as the
+phone does, but rides mobile data through Wi-Fi's return, which the phone did not. So the event-order study does not run
+on the emulator ("not run, the pilot failed"); the in-app study needs checks 1 and 4 only, which pass, and may run on
+this image and this Chrome.
