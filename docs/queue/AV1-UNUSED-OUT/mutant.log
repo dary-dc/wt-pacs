@@ -1,0 +1,6 @@
+-- dispatch
+  FAIL: scalable: frame 1 fails, nothing shown for it (f0,f2,f1)
+  FAIL: scalable: by name (no failure)
+  FAIL: scalable: the keyframes either side are exact (0,2,1)
+dispatch over ts: 741/744 checks passed through the downloader
+
