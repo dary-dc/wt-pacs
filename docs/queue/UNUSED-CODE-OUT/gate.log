@@ -1,0 +1,52 @@
+== Tue Dec 22 16:46:35 UTC 2026 claude/unused-code-out 56346fb4c: scripts/gate.sh stops at its prerequisites in this container (no client/transport/wasm/pkg: wasm-pack and the wasm32 target are not installed, and the worker installs nothing); the steps the change can reach, run by hand as gate.sh runs them:
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+exit 1
+== scripts/check_personal_paths.sh
+exit 0
+== bash -c 'for p in lab/disk-access-bench/arms/*.patch; do git apply --check $p || exit 1; done; echo arms apply'
+arms apply
+exit 0
+== cargo test -p series-server --quiet
+test result: ok. 170 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.35s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.74s
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+test result: ok. 176 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.59s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+exit 0
+== cargo check -p series-server --no-default-features --all-targets --quiet
+exit 0
+== cargo test -p carrier --quiet
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.28s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+exit 0
+== cargo test -p sender --quiet
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s
+exit 0
+== cargo test -p fod -p frame-envelope -p from-disk -p series-bundle -p study-db -p pack-series -p check-fastpath -p pacs-verify --quiet
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p pacs-receiver --quiet
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+exit 0
+== cargo test -p series-server --features lab-levers --quiet
+test result: ok. 177 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.19s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+exit 0
+== check_links.py: the same 3 unresolved links (docs/av1/queue.md:180, docs/cloud-queue.md:9 and :230) on the base 55da266aa, none from this change.
