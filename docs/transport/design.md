@@ -99,7 +99,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   about half their packets dropped at the relay's queue and the TCP arms about 3 %, so a TCP arm's difference there may
   be the senders', not the transport's (next item): [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
   The jump's gap is mostly the fill frames in flight; the client's stop of them closes 0.7–0.9 s of it on clean links:
-  [`evidence/a-jump-during-a-fill.md`](evidence/a-jump-during-a-fill.md).
+  [`evidence/a-jump-during-a-fill.md`](evidence/a-jump-during-a-fill.md). Those frames were written twice on a jump
+  (0.24–0.29 of the bytes); the server naming what an ended fill did not write removes the copy and ends the fill on a
+  jump 18–23 % sooner at 40 and 150 ms, J `not conclusive`, the plain fill a tie (*proposed*, a wire change, not merged):
+  [`evidence/a-jump-writes-each-frame-once.md`](evidence/a-jump-writes-each-frame-once.md) §8.
 * **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, `bbr-delivered` or `bbr-bound`.** The excess is
   our sender's (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's
   `bbr` 1.07; its cause, a bandwidth estimate from pairs of acknowledgements kept at its maximum (theory, from the source).
