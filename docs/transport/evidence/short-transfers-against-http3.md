@@ -74,6 +74,20 @@ directions, so its timer is the rig's clock ([`../../rig-limits.md`](../../rig-l
 the same 4 cores as both servers and the relay. Times are quoted only between arms interleaved here, never as the real
 path's or a phone's. One series, one size; nothing claimed for transfers past one bandwidth-delay product.
 
+### Addendum, 2026-12-22, before stage 3's first row (same session; written after stages 1 and 2 were read)
+
+Stage 2 left most of the gap (S ÷ WP − 1 about −14 %), and the traced pass's net log (three checks an arm, after the
+counted rounds) shows why to try next: every S transfer arrives in five round-trip bursts of 16, 32, 63, 126 and
+233 kB, every unpaced W transfer in six, of 10, 22, 45, 92, 177 and 112 kB. Both double each round trip; S's first
+flight is larger. No loss in any traced W fill (`WTPACS_LOSS_TRACE` empty). So a third stage, not pre-registered
+before stage 1:
+
+* **WI**: W with `--initial-window-bytes 19200` (16 datagrams of 1 200 B), so its first flight carries about S's 16 kB.
+* **WIP**: WI with the pacer off as WP.
+* Stage 3: W, S, WI, WIP, 17 rounds, the same rule.
+* Predictions: WIP finishes in five bursts and ties S, S ÷ WIP − 1 inside −5 % to +5 %; WI between W and WIP,
+  WI ÷ W − 1 between −15 % and −5 %. Refuted if WIP keeps S ÷ WIP − 1 below −5 %.
+
 ## Results
 
 *Not yet run.*
