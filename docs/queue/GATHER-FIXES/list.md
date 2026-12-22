@@ -26,6 +26,7 @@ Every PR of `docs/queue-measure-2026-12-22.md` whose last review ended "ready to
 | 647 | web-image-slim `c8622f8a6` | server image: the web container on slim nginx, ≈20 MB smaller | adopted; **without `.github/workflows/web-base-check.yml`** (its review, m1) |
 | 665 | isolation-need `77c8ed5b8` | code: the viewer no longer refuses to start without the isolation headers; the headers stay deployed | the headers' default is unchanged |
 | 635 | findings-docs-fix `f9844830f` | docs: four outdated lines corrected | docs fix |
+| 637 | lab-out-of-product `fa51d36bc` | code: lab-only code taken out of the product | its fix's review done 12-22 (added after this list's first push) |
 | 668 | stall-from-oldest-ask `cbf18c58d` | reader: a dead path is found ≈3 s after it goes silent at a reading pace, not 6.4 s | (a) and (b) kept by its registered rule |
 
 ## Studies: documents (with their lab tools and rows, no product code)
@@ -37,8 +38,8 @@ window-held-cause `4b82eb978`; waste-disk `b11678b9c`; 656 keep-ahead-depth `eb3
 member); 625 fast-link-design `568ff31cb`; 653 phone-controller-cell `cd5b6c9e8`; 630 native-parts-survey `0e2e88df9`.
 
 Taken as files, not merged, because the branch also carries code that is not to ship: 603 htj2k-transports
-`3f1c108eb` (the server's `lab-get` feature); 633 sent-bytes `ff95d10b7` (holds 603); 648 disk-readers `461b927e0`
-(server lab levers; a plan, nothing measured); 657 decoder-repin `585c0c96b` (the rebuilt decoders it did not adopt).
+`3f1c108eb` (the server's `lab-get` feature); 633 sent-bytes `ff95d10b7` (holds 603); 657 decoder-repin `585c0c96b`
+(the rebuilt decoders it did not adopt).
 
 ## Out
 
@@ -48,5 +49,8 @@ Taken as files, not merged, because the branch also carries code that is not to 
 | 658, 667 | sent-bytes-fix `56e6a4ddd`, fill-written-once `a86e91d9b` | both hold jump-wait's stop (`d5f18195a` is in each); `bbr-delivered` would have come opt-in with 658 |
 | 646 | idle-decoders `ff0a8361f` | its page did not adopt it: both settings off, `idleDecoderMs` the owner's |
 | 663 | return-seen-wait `941e0aac1` | not ready: its last review says not ready, RETURN-SEEN-WAIT-FIX-2 in flight |
+| 648 | disk-readers `461b927e0` | a plan whose runs need server lab levers; nothing measured, nothing to keep yet |
 | 669 | openjph-c-abi | the C ABI decoder (Out list); its fix row in flight |
-| 637 | lab-out-of-product | its fix's review not done when this list was made |
+
+Result: `claude/release-gather-fixes` `d03961fde`, draft PR 679 into `claude/release-v0`. One gather commit beyond the
+merges: 629's new test passes a `Planner`, as 637's `drive` takes.
