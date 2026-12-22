@@ -215,3 +215,41 @@ one difference left, unread.
 
 **Limits.** One runner, one image, Chromium from a snapshot builder (not Google Chrome, not the phone's 158); tabs by
 intent, not DevTools; the times are the runner's and only place events in order. Misses: none; no round rerun.
+
+## Re-check with `mobile_data_always_on` at 0, 2026-12-22 (pre-registered, pushed before the run)
+
+*Why.* Both counted runs kept the session at Wi-Fi's return, and in both the emulator's cellular network was never torn
+down (`mobile_data_always_on` read `1`, cellular id `101` throughout). The phone's session died at the return. One
+difference is left that the emulator can change: whether Android holds mobile data up beside Wi-Fi. *Decides:* whether
+the emulator can stand in for the phone at a switch after all. *Rules out:* any claim on time.
+
+**What changes, and nothing else.** The re-check above as run (run 16's code at `183f9c832`: `android-36`, Chromium
+`1779747`, tabs by intent, `--fill 60 --pace 1000`, 10 rounds), with one step added after check 1's reading
+(`networks.json`, `connectivity-before.txt`) and before check 2: `settings put global mobile_data_always_on 0`. The
+setting and `persist.netmon.linger` are read before the change, after it and after the rounds (`always-on.txt`), and
+`watch.jsonl` reads the setting and both networks' ids every 2 s through the rounds, as before. Check 2 therefore runs
+with the setting at 0; its 3 cycles each way are its result under this setting. The workflow is a new file
+(`android-emulator-data-off.yml`, this branch only); the pilot's is unchanged. Rows:
+`emulator-network-switch/2026-12-22-data-off/`.
+
+**Predictions** (*theory*; *source code*, `packages/modules/Connectivity` at `2519a787`,
+`service/src/com/android/server/ConnectivityService.java`). With the setting at 0 the always-on mobile request is released
+(`handleAlwaysOnNetworkRequest(mDefaultMobileDataRequest, ConnectivitySettingsManager.MOBILE_DATA_ALWAYS_ON, true /*
+defaultValue */)` then takes its `handleReleaseNetworkRequest` branch). When Wi-Fi returns and becomes the default, the
+cellular network no longer serves a request, lingers and is torn down when its linger ends: "`private static final int
+DEFAULT_LINGER_DELAY_MS = 30_000;`", overridden by the property "`persist.netmon.linger`"; at its end "`if
+(unneeded(oldNetwork, UnneededFor.TEARDOWN)) { // Tear the network down. teardownUnneededNetwork(oldNetwork);`". The
+session's socket keeps the cellular address; with that network gone it has no path, so the session is expected to die
+about 30 s after the return, inside the round's watch of about 40 s, and be re-dialled once over Wi-Fi. Wi-Fi off is
+expected `died` as before, the cellular network brought up on demand (a new id per round). Refuted by: the cellular id
+unchanged through a return (something else still requests it), or the session `kept` with the cellular id gone. That
+the death comes later than the phone's (6.5 s) is expected and not a criterion: only the order of events is read here.
+
+| outcome | what it leads to |
+| --- | --- |
+| 10 of 10 each way `died`, one re-dial each | the emulator stands in for the phone at a switch **with the setting at 0**; EMULATOR-SWITCH-ORDER's three questions run on this branch, by their brief |
+| the return `kept` in any round | the emulator is closed for switches |
+| any other mix, a void round, or no round reached after the setup runs | the emulator is closed for switches; each round reported as it fell |
+
+Read beside the outcome, per round: the cellular ids seen (`rounds.jsonl`), and whether the return's death followed the
+cellular id's disappearance.
