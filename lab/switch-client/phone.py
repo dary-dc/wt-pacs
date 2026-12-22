@@ -4,7 +4,7 @@ cycle, `mobile_data_always_on` set and settled, the networks' numbers read befor
 restored on every exit. docs/native/evidence/native-migration.md §5.3; lab/switch-client/README.md §The phone
 
   phone.py --out DIR --url https://HOST:PORT/ --cert-sha256 HEX --pace-frames A-B --fill-frames A-B --seed N
-           [--adb "adb -s SERIAL"] [--client /data/local/tmp/switch-client] [--rounds 12]
+           [--adb "adb -s SERIAL"] [--client /data/local/tmp/switch-client] [--rounds 12] [--conditions pace-1,...] [--arms D1,...]
 """
 
 import argparse
@@ -38,13 +38,13 @@ ADB_TIMEOUT_S = 30
 CLIENT_TIMEOUT_S = 120
 
 
-def schedule(seed: int, rounds: int) -> list:
+def schedule(seed: int, rounds: int, conditions=CONDITIONS, arms=tuple(ARMS)) -> list:
     """`rounds` blocks, each holding every condition once in a seeded order; each round's arms in a seeded order."""
     rng = random.Random(seed)
     plan = []
     for block in range(rounds):
-        for condition in rng.sample(CONDITIONS, len(CONDITIONS)):
-            plan.append({"block": block, "ask": condition[0], "always_on": condition[1], "arms": rng.sample(list(ARMS), len(ARMS))})
+        for condition in rng.sample(conditions, len(conditions)):
+            plan.append({"block": block, "ask": condition[0], "always_on": condition[1], "arms": rng.sample(list(arms), len(arms))})
     return plan
 
 
@@ -60,6 +60,21 @@ def networks(dumpsys: str) -> dict:
         "cellular": cellular[0] if cellular else None,
         "transports": found,
     }
+
+
+def conditions(s: str) -> tuple:
+    """`pace-1,fill-1`: conditions of CONDITIONS by their ask and setting."""
+    picked = tuple((ask, int(on)) for ask, _, on in (c.partition("-") for c in s.split(",")))
+    if not picked or not set(picked) <= set(CONDITIONS):
+        raise argparse.ArgumentTypeError(f"{s}: each of {', '.join(f'{a}-{o}' for a, o in CONDITIONS)}")
+    return picked
+
+
+def arms(s: str) -> tuple:
+    picked = tuple(s.split(","))
+    if not set(picked) <= set(ARMS):
+        raise argparse.ArgumentTypeError(f"{s}: each of {', '.join(ARMS)}")
+    return picked
 
 
 def frames(s: str) -> tuple:
@@ -200,7 +215,9 @@ def main(argv=None) -> int:
     p.add_argument("--pace-frames", required=True, type=frames, help="A-B, long enough to outlast the 20 s switch")
     p.add_argument("--fill-frames", required=True, type=frames)
     p.add_argument("--seed", required=True, type=int)
-    p.add_argument("--rounds", type=int, default=12, help="blocks of the four conditions")
+    p.add_argument("--rounds", type=int, default=12, help="blocks of the conditions")
+    p.add_argument("--conditions", type=conditions, default=CONDITIONS, help="a subset, e.g. pace-1,fill-1,pace-0")
+    p.add_argument("--arms", type=arms, default=tuple(ARMS), help="a subset, e.g. D1,E-os")
     p.add_argument("--adb", default="adb", help='the adb command, e.g. "adb -s SERIAL"')
     p.add_argument("--client", default="/data/local/tmp/switch-client")
     args = p.parse_args(argv)
@@ -211,8 +228,8 @@ def main(argv=None) -> int:
     always_on = phone.sh("settings", "get", "global", "mobile_data_always_on")
     wifi_on = phone.sh("settings", "get", "global", "wifi_on")
     run = Run(args, phone, args.out)
-    plan = schedule(args.seed, args.rounds)
-    run.row(event="start", seed=args.seed, rounds=args.rounds, always_on_was=always_on, wifi_on_was=wifi_on, plan=plan)
+    plan = schedule(args.seed, args.rounds, args.conditions, args.arms)
+    run.row(event="start", seed=args.seed, rounds=args.rounds, conditions=args.conditions, arms=args.arms, always_on_was=always_on, wifi_on_was=wifi_on, plan=plan)
     end = phone_net.start(phone.adb, args.out / "phone-net.jsonl")
     try:
         run.run(plan)

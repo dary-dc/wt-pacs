@@ -155,8 +155,10 @@ adb, SIGTERM, SIGHUP, ctrl-C). `phone_net.py` runs beside it (logcat's `Connecti
 
 ```bash
 python3 lab/switch-client/phone.py --out DIR --url https://HOST:4433/ --cert-sha256 HEX --seed N \
-  --pace-frames 0-35 --fill-frames 0-63 [--adb "adb -s SERIAL"] [--rounds 12]
+  --pace-frames 0-35 --fill-frames 0-63 [--adb "adb -s SERIAL"] [--rounds 12] [--conditions pace-1,fill-1,pace-0] [--arms D1,E-os]
 ```
+
+`--conditions` and `--arms` run a subset, each block still holding each named condition once; the start row names them.
 
 Out: `DIR/rounds.jsonl` (the plan, each settle, each skipped cycle, each cycle: arm, condition, `netId`s, cellular present before it, flags,
 exit, the switches the rows show, whether a fill straddled), `DIR/rows/NNN-ask-setting-arm.tsv` (the client's rows),
