@@ -160,3 +160,21 @@ phone's. Its `websocket` warm-up failed once on the several-series host ("Uncaug
 the same way after the protocol's review (2026-12-22): 20 opens on both hosts, none failed; `--read` printed the cold
 opens' decode floor ÷ fill and M's sampling gaps (about 1 s); the series are not the fixtures', so no Q1 test printed, and
 a desktop has no battery, so no pause.
+
+### Cell S: the reader across Wi-Fi lost and back
+
+Two arms, the product's own presets by `?preset=`: *nearby* (the default) and *on-demand*. Each open reads every slice
+to the last at a reader's pace, one every 937 ms (`f937`), from its fill (*nearby*) or its first picture (*on-demand*,
+which has no fill); the driver turns the phone's Wi-Fi off (`svc wifi disable`) 8 s and on 20 s after the steps start,
+network-change §7's schedule, in a thread beside them, and turns it on at the open's end whatever happened. S runs
+alone and with `--wifi`, since each open starts on Wi-Fi; the start row reads `mobile_data_always_on` as the phone has it.
+
+```bash
+python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1 --wifi
+```
+
+Each row adds `switches` (each command's seconds after the steps' start, when it returned) and the step's `startMs`
+(the report's `openMs` as the steps began), so the switches sit on the steps' own clock to within one DevTools round
+trip. `--read` gives per arm: the longest wait before Wi-Fi off; the longest wait, the steps over 100 ms and those
+passed by unpainted from Wi-Fi off to 10 s after it is back; **frames held**, the steps after Wi-Fi off before the first
+that waited over 100 ms or went unpainted; and the report's error count.

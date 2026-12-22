@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -305,7 +306,13 @@ class FakeBrowser:
     port = 1
 
     def __init__(self, wifi=False):
-        self.urls, self.wifi, self.pss_calls = [], wifi, 0
+        self.urls, self.wifi, self.pss_calls, self.switched = [], wifi, 0, []
+
+    def switch_wifi(self, what):
+        self.switched.append(what)
+
+    def setting(self, name):
+        return "0"
 
     def pss(self):
         self.pss_calls += 1
@@ -375,6 +382,54 @@ class Open(unittest.TestCase):
         self.assertFalse(row["ok"])
 
 
+class Switch(unittest.TestCase):
+    def test_wifi_is_switched_on_schedule_and_left_enabled(self):
+        """The schedule's switches in order, each timed; one left early by the open's end still leaves Wi-Fi enabled."""
+        b = FakeBrowser()
+        done = v.switching(b, ((0.01, "disable"), (0.02, "enable")))
+        time.sleep(0.2)
+        self.assertEqual([s["what"] for s in done()], ["disable", "enable"])
+        self.assertEqual(b.switched, ["disable", "enable"])
+        for gone in (((0.0, "disable"), (30, "enable")), ((30, "disable"), (40, "enable"))):
+            b = FakeBrowser()
+            done = v.switching(b, gone)
+            time.sleep(0.1)
+            done()
+            self.assertEqual(b.switched[-1], "enable")
+
+    def test_on_demand_opens_without_a_fill_and_carries_its_preset(self):
+        """S's on-demand arm waits for the first picture alone, names its preset in the URL, and keeps its switches."""
+        b = FakeBrowser()
+        page = FakePage(seen={"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": False})
+        with mock.patch.object(v, "WIFI_SWITCH", ()):
+            row = opened(page, {**v.CELLS["S"][1], "switch": ((0.0, "disable"), (0.0, "enable"))}, b)
+        self.assertTrue(row["ok"], row.get("failure"))
+        self.assertIsNone(row["fillMs"])
+        self.assertFalse([p for m, p in page.calls if "__cells.fillMs !== null" in p.get("expression", "")], "no wait for a fill")
+        self.assertEqual(b.switched, ["disable", "enable"])
+        self.assertEqual([s["what"] for s in row["switches"]], ["disable", "enable"])
+        url = next(p["url"] for m, p in page.calls if m == "Page.navigate")
+        self.assertIn("preset=on-demand", url)
+        self.assertIn("preset=nearby", v.page_url("https://h", v.CELLS["S"][0], None, "n"))
+
+    def test_across_the_switch_reads_the_steps_between_wifi_off_and_ten_seconds_after_it_is_back(self):
+        """Waits before Wi-Fi off are the baseline; the frames held are the steps after it until one waits over 100 ms or goes unpainted."""
+        steps = [[1000 + 937 * k, k + 1, 20] for k in range(40)]
+        steps[10][2], steps[12][2], steps[30][2], steps[38][2] = 60, 2400, None, 900
+        row = {"phases": [{"step": "f937", "from": 0, "to": 40, "startMs": 1000, "presses": []}],
+               "switches": [{"what": "disable", "s": 8.0}, {"what": "enable", "s": 20.0}], "report": {"steps": steps, "errors": {"session": 1}}}
+        m = v.across_switch(row)
+        self.assertEqual(m["S: longest wait before the switch, ms"], 20)
+        self.assertEqual(m["S: longest wait across it, ms"], 2400)
+        self.assertEqual(m["S: steps across it over 100 ms"], 1)
+        self.assertEqual(m["S: steps across it passed by unpainted"], 1)
+        self.assertEqual(m["S: frames held at Wi-Fi off"], 3)
+        self.assertEqual(m["S: errors"], 1)
+        self.assertEqual(v.across_switch({**row, "switches": [{"what": "disable", "s": 8.0}]}), {"S: switches done": 1})
+        steps[11][2] = None
+        self.assertEqual(v.across_switch(row)["S: frames held at Wi-Fi off"], 2, "an unpainted step ends the frames held")
+
+
 class Drive(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -436,6 +491,16 @@ class Drive(unittest.TestCase):
         with mock.patch.object(v, "cool_down", lambda browser, write: checks.append(1)):
             opens = self.drive(lambda k: {"ok": True, "failure": None}, pairs=3)
         self.assertEqual((len(checks), len(opens)), (4, 8))
+
+    def test_switch_cell_runs_alone_on_wifi(self):
+        """Cell S switches Wi-Fi itself: refused without --wifi or beside another cell; alone with --wifi it runs, the setting read."""
+        ok = lambda k: {"ok": True, "failure": None}
+        for flags in ({"cells": "S"}, {"cells": "S,J", "wifi": True}):
+            with self.assertRaises(SystemExit):
+                self.drive(ok, phone_wifi=True, **flags)
+        self.assertEqual(sorted(self.drive(ok, phone_wifi=True, cells="S", wifi=True)[-2:]), ["nearby", "on-demand"])
+        with open(self.out) as f:
+            self.assertIn('"mobileDataAlwaysOn": "0"', f.readline())
 
     def test_wifi_on_refuses_the_run(self):
         """The cells are cellular: a phone with Wi-Fi on is refused unless --wifi says so."""

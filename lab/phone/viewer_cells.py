@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The viewer timed on its host's own origin: cells T, D, J, E and M opened in Chrome over DevTools, each open's
-measures read from the page itself, hosts and series interleaved within each pair. lab/phone/README.md §The viewer's
+measures read from the page itself, hosts and series interleaved within each pair; cell S across Wi-Fi lost and back. lab/phone/README.md §The viewer's
 cells. Standard library only.
 
   viewer_cells.py --origin NAME=URL [--origin ...] --out rows.jsonl [--cells T,D,J] [--pairs 6] [--seed S]
@@ -37,8 +37,15 @@ MEGAPIXELS = {"dbts_a1": 1142 * 1785 / 1e6, "dbts_c1": 976 * 2513 / 1e6, "dbts_b
 PREDICTED_B1_DECODE_MS, MOST_MEGAPIXEL_SPREAD, MOST_FLOOR_OF_FILL = (78, 109), 0.25, 0.8
 
 
-def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=True, memory=False):
-    return {"arm": name, "steps": steps, "client": client, "delivery": delivery, "during": during, "opts": opts, "wipe": wipe, "memory": memory}
+def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=True, memory=False, preset=None, switch=()):
+    return {"arm": name, "steps": steps, "client": client, "delivery": delivery, "during": during, "opts": opts, "wipe": wipe, "memory": memory,
+            "preset": preset, "switch": switch}
+
+
+# Seconds into the steps, the phone's Wi-Fi off then on: network-change §7's schedule.
+WIFI_SWITCH = ((8, "disable"), (20, "enable"))
+# What the reader sees around a switch: from Wi-Fi off to this long after it is back.
+AFTER_SWITCH_MS = 10_000
 
 
 # The cells of docs/phone-rows/round-3-mobile.md; a step of 106 ms is a reader's 9.4 slices a second.
@@ -49,6 +56,8 @@ CELLS = {
     # docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md §3; E and M need an origin that serves lab/.
     "E": [arm("cold", "", delivery="exact"), arm("cached", "", delivery="exact", wipe=False)],
     "M": [arm("transferred", "c30", opts={}, memory=True), arm("shared", "c30", opts={"pixels": "shared"}, memory=True)],
+    # The product's viewer at reading pace across Wi-Fi lost and back; on-demand has no fill to wait for.
+    "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
 }
 # A cell whose arms run in their written order, each series' arms together: E's cached open reads its cold open's frames.
 IN_ORDER = {"E"}
@@ -112,7 +121,8 @@ STEP_JS = PAGE_JS + r"""
 const n = Number(slider.max) + 1;
 const step = %s;
 const value = Number(step.slice(1));
-const from = (await report()).steps.length;
+const atStart = await report();
+const from = atStart.steps.length;
 const presses = [];
 if (step[0] === "f" || step[0] === "j") {
   const frames = step[0] === "j" ? [value] : Array.from({ length: n - 1 }, (_, k) => k + 1);
@@ -145,7 +155,7 @@ if (step[0] === "f" || step[0] === "j") {
   cine.click();
   await sleep(5000);
 } else throw new Error(`no step ${step}`);
-return { step, from, to: (await report()).steps.length, presses };
+return { step, from, to: (await report()).steps.length, presses, startMs: atStart.openMs };
 """
 
 # On the origin's own error page, before the viewer: its stored frames and choices gone, the telemetry's answer kept no.
@@ -206,7 +216,7 @@ def key(row):
 
 
 def page_url(base, arm, series, nonce):
-    query = {"series": series, "client": arm["client"] if arm["client"] != "ts" else None,
+    query = {"series": series, "preset": arm.get("preset"), "client": arm["client"] if arm["client"] != "ts" else None,
              "delivery": arm["delivery"] if arm["delivery"] != "view" else None,
              "opts": json.dumps(arm["opts"], separators=(",", ":")) if arm.get("opts") is not None else None, "run": nonce}
     return f"{base}/?{urllib.parse.urlencode({k: v for k, v in query.items() if v})}"
@@ -290,6 +300,12 @@ class Phone:
     def open(self, url):
         self.shell("am", "start", "-a", "android.intent.action.VIEW", "-d", url, CHROME)
 
+    def switch_wifi(self, what):
+        self.shell("svc", "wifi", what)
+
+    def setting(self, name):
+        return self.shell("settings", "get", "global", name).strip()
+
     def state(self):
         battery = number(r"temperature: (\d+)", self.shell("dumpsys", "battery"))
         memory = number(r"MemAvailable:\s+(\d+) kB", self.shell("cat", "/proc/meminfo"))
@@ -313,6 +329,12 @@ class Desktop:
 
     def open(self, url):
         devtools.open_tab(self.port, url)
+
+    def switch_wifi(self, what):
+        pass
+
+    def setting(self, name):
+        return None
 
     def state(self):
         return {}
@@ -338,6 +360,27 @@ def wait_for(page, expression, seconds, what):
         if time.monotonic() > until:
             raise TimeoutError(f"{what}: not in {seconds} s")
         time.sleep(0.1)
+
+
+def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
+    """Wi-Fi switched at each (seconds, what) of `schedule` from now, in a thread; the returned join gives each
+    switch's seconds when its command returned. A schedule left early still ends with Wi-Fi enabled."""
+    done, stop, t0 = [], threading.Event(), clock()
+
+    def loop():
+        try:
+            for at, what in schedule:
+                if stop.wait(max(0.0, at - (clock() - t0))):
+                    break
+                browser.switch_wifi(what)
+                done.append({"what": what, "s": round(clock() - t0, 3)})
+        finally:
+            if not done or done[-1]["what"] != "enable":
+                browser.switch_wifi("enable")
+
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    return lambda: (stop.set(), thread.join(), done)[2]
 
 
 def run_open(browser, base, arm, series):
@@ -374,15 +417,23 @@ def run_open(browser, base, arm, series):
         if arm["during"]:
             wait_for(page, "__cells.firstPictureMs !== null || __cells.status !== undefined", 120, "the first picture")
             phases.append({**evaluate(page, page_fn(STEP_JS % json.dumps(arm["during"]))), "during": True})
-        wait_for(page, "(__cells.fillMs !== null && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
-                 120, "the fill and the first picture")
+        fills = arm.get("preset") != "on-demand"
+        wait_for(page, f"(({'__cells.fillMs !== null' if fills else 'true'}) && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
+                 120, "the fill and the first picture" if fills else "the first picture")
         seen = evaluate(page, "__cells")
         if seen.get("status") or seen["errors"]:
             raise RuntimeError(seen.get("status") or seen["errors"][0])
-        wait_for(page, "__cells.fillReport !== null", 10, "the report at the fill")
-        row.update(firstPictureMs=round(seen["firstPictureMs"], 1), fillMs=round(seen["fillMs"], 1), fillView=evaluate(page, FILL_VIEW_JS))
+        row.update(firstPictureMs=round(seen["firstPictureMs"], 1), fillMs=None, fillView=None)
+        if fills:
+            wait_for(page, "__cells.fillReport !== null", 10, "the report at the fill")
+            row.update(fillMs=round(seen["fillMs"], 1), fillView=evaluate(page, FILL_VIEW_JS))
         for step in filter(None, arm["steps"].split(",")):
-            phases.append(evaluate(page, page_fn(STEP_JS % json.dumps(step))))
+            joined = switching(browser, arm["switch"]) if arm.get("switch") else None
+            try:
+                phases.append(evaluate(page, page_fn(STEP_JS % json.dumps(step))))
+            finally:
+                if joined:
+                    row["switches"] = joined()
         seen = evaluate(page, "__cells")
         report = evaluate(page, page_fn(PAGE_JS + "return await report();"))
         cached = None if arm.get("wipe", True) else not_cached(report)
@@ -435,6 +486,8 @@ def wire_mb(rows):
 def drive(a):
     origins = dict(parse_origin(o) for o in a.origin)
     browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
+    if "S" in a.cells.split(",") and not (a.wifi and a.cells == "S"):
+        raise SystemExit("refused: cell S switches the phone's Wi-Fi itself, starting each open on it: --cells S --wifi, alone")
     if browser.state().get("wifi") and not a.wifi:
         raise SystemExit("refused: the phone's Wi-Fi is on and the cells are cellular; --wifi runs them on it")
     try:
@@ -453,7 +506,7 @@ def drive(a):
 
     series = a.series.split(",") if a.series else [None]
     write({"kind": "start", "at": time.time(), "chrome": browser.version(), "origins": sorted(origins), "series": series,
-           "cells": a.cells, "pairs": a.pairs, "seed": seed})
+           "cells": a.cells, "pairs": a.pairs, "seed": seed, "mobileDataAlwaysOn": browser.setting("mobile_data_always_on")})
     failed, pair = 0, None
     for o in plan(a.cells.split(","), a.pairs, sorted(origins), seed, series):
         if key(o) in done:
@@ -496,6 +549,8 @@ def measures(row):
             m.update({"scroll: median wait, ms": painted and statistics.median(painted), "scroll: longest wait, ms": painted and max(painted),
                       "scroll: steps over 100 ms": sum(w > 100 for w in painted), "scroll: frames passed by unpainted": waits.count(None)})
         m.update({f"Lossless on frame {ph['step'][1:]}, ms": p["ms"] for p in ph["presses"]})
+    if row.get("cell") == "S":
+        m.update(across_switch(row))
     if row.get("cell") == "E":
         m.update({"decode a frame, ms": decode_ms(row), "decoders": decoders(row), "coded kB a frame": coded_bytes(row) and coded_bytes(row) / 1e3})
     if row.get("cell") == "M":
@@ -504,6 +559,23 @@ def measures(row):
         m.update({"renderer peak, MiB": peak_kib(row) and peak_kib(row) / 1024, "fill from the session, ms": rep.get("fillMs"),
                   "PSS samples: median gap, s": gaps and statistics.median(gaps), "PSS samples: longest gap, s": gaps and max(gaps)})
     return m
+
+
+def across_switch(row):
+    """Cell S: the reader's steps from Wi-Fi off to AFTER_SWITCH_MS past Wi-Fi back, on the steps' clock, against the
+    steps before the switch; frames held, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
+    phase = next(ph for ph in row["phases"] if ph["step"][0] == "f")
+    times = {s["what"]: phase["startMs"] + s["s"] * 1000 for s in row.get("switches") or []}
+    if not {"disable", "enable"} <= times.keys():
+        return {"S: switches done": len(times)}
+    steps = row["report"]["steps"][phase["from"]:phase["to"]]
+    before = [w for at, _, w in steps if at < times["disable"] and w is not None]
+    during = [w for at, _, w in steps if times["disable"] <= at <= times["enable"] + AFTER_SWITCH_MS]
+    painted = [w for w in during if w is not None]
+    held = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
+    return {"S: longest wait before the switch, ms": before and max(before), "S: longest wait across it, ms": painted and max(painted),
+            "S: steps across it over 100 ms": sum(w > 100 for w in painted), "S: steps across it passed by unpainted": during.count(None),
+            "S: frames held at Wi-Fi off": held, "S: errors": sum((row["report"].get("errors") or {}).values())}
 
 
 def decode_ms(row):
