@@ -217,6 +217,8 @@ Closes 2026-12-29 23:59 UTC.
 | OPENJPH-C-ABI-REVIEW | 12-22 16:55 | OPENJPH-C-ABI done | blind, §Reviews; not merged | 12-29 12:00 |
 | FILL-STOPS-SHORT (from here: appended by WASTE-DECODE-REVIEW, 12-22 16:35) | 12-22 16:30 | — | `claude/fill-stops-short` from `claude/release-v0`: the harness's waits fixed, a page pushed before its rows, rows; if the fill stops short, the fix behind a test that fails first; draft PR into `claude/release-v0`, not merged | 12-27 12:00 |
 | FILL-STOPS-SHORT-REVIEW | 12-22 16:30 | FILL-STOPS-SHORT done | blind, §Reviews; not merged | 12-28 12:00 |
+| ISOLATION-NEED (appended by LAB-OUT-OF-PRODUCT, 12-22 19:45) | 12-22 19:45 | LAB-OUT-OF-PRODUCT-REVIEW done | `claude/isolation-need` from `claude/release-v0`; a page; a draft PR only if a change is proposed | 12-27 12:00 |
+| ISOLATION-NEED-REVIEW | 12-22 19:45 | ISOLATION-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -1346,3 +1348,20 @@ IDLE-DECODERS-FIX reads `dbts_b1`'s memory after the fill with these waits if th
 
 Blind, §Reviews: the page before its rows, the rows recomputed, the test mutated again, nothing outside the brief
 changed; ends "ready to merge: branch, commit" or fix rows.
+
+### ISOLATION-NEED
+
+*Found* by LAB-OUT-OF-PRODUCT (PR 637): `client/transport/consumer.js` `connect` refuses a page that is not cross-origin
+isolated, saying "the cine's clock waits on a SharedArrayBuffer"; that clock (`wait`) is a lab's since PR 637
+(`lab/frame-clock/sources.js`), and `docs/ARCHITECTURE.md` now says so and that nothing else is checked. *Plan.* (1) From the
+code and the sources, quoted: what in the product still needs isolation (a threaded WASM build, `SharedArrayBuffer`,
+`Atomics.wait`, the timer's resolution, the lab's `pixels: "shared"`), each with where it is reached. (2) What isolation costs
+the deployment and a reader (the headers the deploy sets, what they refuse), from `deploy/`. (3) Then either the refusal's
+reason corrected to the true one, or dropping the refusal and its headers proposed, behind a test that fails first; no
+change of default made without the owner's word. Nothing run on a phone or the lab host.
+
+### ISOLATION-NEED-REVIEW
+
+Blind, §Reviews: each need traced to the code and its source, the test mutated, nothing outside the brief changed; ends
+"ready to merge: branch, commit" or fix rows.
+
