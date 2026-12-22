@@ -285,10 +285,13 @@ export abstract class FrameSession {
     return askMs;
   }
 
-  /** `stop`: each of the fill's streams still owed is stopped too, which ends that stream only. docs/WIRE.md#fod-messages */
-  async endStream({ stop = false } = {}) {
+  /**
+   * `keep`: what the fill already wrote is still delivered to it. `stop`: each of its streams still owed is stopped,
+   * which ends that stream only. docs/WIRE.md#fod-messages
+   */
+  async endStream({ keep = false, stop = false } = {}) {
     const owed = this.fill?.pending;
-    this.fill = null;
+    if (!keep) this.fill = null;
     await this.sendFod({ op: "end_stream" });
     if (!stop || !owed) return;
     this.stopping = owed;

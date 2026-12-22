@@ -171,12 +171,14 @@ async function visit(label, form, { preset, cell }) {
       }
       for (;;) {
         const e = globalThis.__events;
-        const x = e.find((v) => v.type === "shown" && v.exact === true && v.t >= press);
-        const j = jumpAt === null || e.find((v) => v.type === "shown" && v.i === jumpTo && v.t >= jumpAt);
-        if (x && j) return { pressDelay: Math.round(press - start), press, xMs: x.t - press, xFrame: x.i, ...(jumpAt !== null && { jumpMs: j.t - jumpAt }) };
+        // XJ leaves the pressed slice, so its reading is the jump's alone.
+        const x = jumpAt === null && e.find((v) => v.type === "shown" && v.exact === true && v.t >= press);
+        if (x) return { pressDelay: Math.round(press - start), press, xMs: x.t - press, xFrame: x.i };
+        const j = jumpAt !== null && e.find((v) => v.type === "shown" && v.i === jumpTo && v.t >= jumpAt);
+        if (j) return { pressDelay: Math.round(press - start), press, jumpMs: j.t - jumpAt };
         const bad = e.find((v) => v.type === "failed" && v.t >= press);
         if (bad) return { error: `${bad.scope}: ${bad.reason}` };
-        if (performance.now() - press > 60000) return { error: `no ${x ? "jump" : "exact"} paint in 60 s` };
+        if (performance.now() - press > 60000) return { error: `no ${jumpAt === null ? "exact" : "jump"} paint in 60 s` };
         await new Promise((ok) => setTimeout(ok, 2));
       }
     }, { start, jumpTo: cell === "XJ" ? N - 1 : null, jumpAfter: JUMP_AFTER_MS });

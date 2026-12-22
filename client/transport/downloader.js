@@ -95,6 +95,7 @@ const refetched = new Set();
 /** Lab key `pause`: set while an exact frame is owed; `stepped` once a want moves its head meanwhile. docs/design/exact-behind-fill.md §5 */
 let paused = false;
 let stepped = false;
+let wantHead;
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
@@ -344,9 +345,9 @@ async function read(index, rec) {
 
 /** A want replaces the order and nothing else: what is owed stays owed. */
 function setWant(indices, decodeFirst = indices.length) {
-  const head = [...order][0];
+  stepped ||= paused && indices[0] !== wantHead;
+  wantHead = indices[0];
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
-  stepped ||= paused && [...order][0] !== head;
   decodeOrder = [...order];
   keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
@@ -590,16 +591,16 @@ function fillHandlers(from, to) {
 
 const fillPaused = () => paused && cfg.pause !== "keep";
 
-/** The running run ends at the pause, its frames owed again; `keep` ends a keep part's run only, `stop` also stops its streams. */
+/** The running run ends at the pause as an ask ends it, what it wrote still taken; `keep` ends a keep part's run only, `stop` also stops its streams. */
 function pause(on) {
   paused = on;
   stepped = false;
   if (!on) return void serveWant();
   const keepRun = [...wanted].every((i) => records.get(i)?.priority === "keep");
   if (!wanted.size || !session || (cfg.pause === "keep" && !keepRun)) return;
-  for (const i of wanted) records.delete(i);
+  for (const i of wanted) ended.add(i);
   wanted.clear();
-  session.endStream({ stop: cfg.pause === "stop" }).catch(() => {});
+  session.endStream({ keep: true, stop: cfg.pause === "stop" }).catch(() => {});
 }
 
 function issueFill() {

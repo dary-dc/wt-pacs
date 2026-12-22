@@ -112,7 +112,7 @@ async function aFailedAskWriteDisarmsItsWaiter() {
 /**
  * `endStream({ stop: true })` sends `end_stream` and stops each stream of the fill still owed: one being read at once,
  * one whose head comes later when it comes; never a stream an ask waits on, nothing after the next fill, and nothing
- * under a plain `endStream()`.
+ * under a plain `endStream()`. `keep` still delivers what the ended fill wrote.
  */
 async function aStoppedFillStopsItsStreams() {
   StubTransport.link = { rttMs: 60_000, tfMs: 0, bytes: 16 };
@@ -138,7 +138,13 @@ async function aStoppedFillStopsItsStreams() {
   await session.endStream();
   stub.openStream(6, 10);
   await tick();
-  assert(stub.ops.filter((op) => op === "end_stream").length === 2, `a stopped fill: end_stream sent each time (${stub.ops})`);
+  const kept: number[] = [];
+  session.fillFrames(7, 8, (f) => kept.push(f.frameIndex));
+  await session.endStream({ keep: true });
+  stub.openStream(7, 24);
+  await tick();
+  assert(kept.join() === "7", `a kept fill: a frame it wrote after the end is still delivered (${kept})`);
+  assert(stub.ops.filter((op) => op === "end_stream").length === 3, `a stopped fill: end_stream sent each time (${stub.ops})`);
   assert(atStop === "0", `a stopped fill: the stream being read is stopped at once (${atStop})`);
   assert(later === "0,1", `a stopped fill: a later head of it is stopped, an asked frame's is not (${later})`);
   assert(stub.stopped.join() === "0,1", `a stopped fill: the next fill's streams and a plain end's are read (${stub.stopped})`);

@@ -678,7 +678,7 @@ async function pauseWorld(name, pause) {
   const w = servedInOrder();
   const connect = globalThis.fakeTransport.connect;
   w.ends = [];
-  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), endStream: async ({ stop = false } = {}) => w.ends.push(stop) });
+  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), endStream: async ({ keep, stop }) => w.ends.push(`${keep}:${stop}`) });
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
   await import(`./downloader.js?${name}`);
   await onmessage({ data: { kind: "start", config: { transport, survival: false, decode: false, decoders: 0, ...(pause && { pause }) } } });
@@ -698,8 +698,11 @@ async function aPauseHoldsTheFillNotAStep() {
     await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
     w.onFill(frame(0));
     await onmessage({ data: { kind: "pause", on: true } });
-    check(w.ends.join() === String(mode === "stop"), `${mode}: the pause ends the run (${w.ends})`);
-    await onmessage({ data: { kind: "want", indices: [1, 2, 3, 4, 5, 6, 7, 8, 9] } });
+    check(w.ends.join() === `true:${mode === "stop"}`, `${mode}: the pause ends the run, what it wrote still taken (${w.ends})`);
+    w.onFill(frame(1));
+    await settle();
+    check(posted.some((m) => m.kind === "frame" && m.index === 1), `${mode}: a frame the ended run wrote is taken`);
+    await onmessage({ data: { kind: "want", indices: [0, 2, 3, 4, 5, 6, 7, 8, 9] } });
     check(w.asks.length === 0 && w.fills.length === 1, `${mode}: the fill asks nothing while paused (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
     await onmessage({ data: { kind: "want", indices: [6, 7, 8, 9, 5, 4, 3, 2, 1] } });
     check(w.asks.join() === "6,7,8,9" && w.fills.length === 1, `${mode}: a step's head is asked, no run (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
