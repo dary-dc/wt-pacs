@@ -14,6 +14,7 @@
   const at = () => performance.timeOrigin + performance.now();
   if (globalThis.DedicatedWorkerGlobalScope) {
     addEventListener("message", (e) => e.data?.kind === "decode" && P.decodes.push([e.data.index, at()]));
+    addEventListener("message", (e) => e.data?.kind === "init" && (P.codec = e.data.decoder?.codec ?? "htj2k"));
   } else {
     addEventListener("keydown", (e) => P.keys.push([e.key, at()]), true);
     addEventListener("click", (e) => P.clicks.push([e.target.id, at()]), true);

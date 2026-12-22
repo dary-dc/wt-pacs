@@ -152,9 +152,9 @@ const until = async (expression, ms) => {
 };
 const decoderTargets = () => [...targets].filter(([, t]) => t.type === "worker" && t.url.includes("/client/decode/decoder.js")).map(([s]) => s);
 const snaps = async (sessions) => Promise.all(sessions.map(async (s) => JSON.parse((await value("globalThis.__idle?.snap()", s).catch(() => null)) ?? "{}")));
-/** The decoders alive and the bytes of their WASM memories. */
-const decoders = async () => {
-  const s = await snaps(decoderTargets());
+/** The decoders alive and the bytes of their WASM memories; with `codec`, only those of that codec (the exact series' HTJ2K beside an AV1 view's). */
+const decoders = async (codec) => {
+  const s = (await snaps(decoderTargets())).filter((x) => !codec || x.codec === codec);
   return { alive: s.length, wasmBytes: s.reduce((n, x) => n + (x.wasm ?? []).reduce((a, b) => a + b, 0), 0), lastDecode: Math.max(0, ...s.flatMap((x) => (x.decodes ?? []).map((d) => d[1]))) };
 };
 /** No decode began for QUIET_MS, or the limit passed. */
@@ -196,14 +196,14 @@ async function exactAsk() {
   const first = await until("globalThis.__idle?.shown.length > 0", 60_000);
   const filled = await until(`globalThis.__idle.progress?.have === ${total}`, 90_000);
   await sleep(IDLE_MS);
-  const beforeAsk = await decoders();
+  const beforeAsk = await decoders("htj2k");
   const askable = await until("!document.getElementById('lossless').hidden", 30_000);
   const slice = await value("globalThis.__idle.shown.at(-1)[0]");
   await value("document.getElementById('lossless').click()");
   const lossless = `globalThis.__idle.shown.find(([i, t, q]) => i === ${slice} && q === "lossless" && t >= globalThis.__idle.clicks.at(-1)[1])`;
   const exact = askable && (await until(lossless, 30_000));
   const askMs = exact ? await value(`${lossless}[1] - globalThis.__idle.clicks.at(-1)[1]`) : null;
-  const afterAsk = await decoders();
+  const afterAsk = await decoders("htj2k");
   const errors = await value("document.querySelector('#error, .error')?.textContent ?? null").catch(() => null);
   const row = { label: LABEL, arm: ARM, exactOpts: EXACT_OPTS, series: path.basename(SBND), exact: path.basename(EXACT), at: new Date().toISOString(),
     firstPicture: first, filled, idleMs: IDLE_MS, beforeAsk, askable, slice, total, askMs, afterAsk, errors };

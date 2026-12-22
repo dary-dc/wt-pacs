@@ -49,7 +49,7 @@ instantiated, and its heap grown again by its first frame.
 *Beyond noise*: paired by round, `idle` slower in at least 5 of 6 pairs **and** the median of the paired differences
 over half the range of `today`'s six waits.
 
-Option (1) is not run here (§Not run).
+Option (1) has its own predictions and protocol below (§Option 1).
 
 ## Protocol
 
@@ -108,7 +108,42 @@ Scope: two DBT volumes of one dataset, one session shape (open, fill, 8 s idle, 
 (4 cores, SwiftShader, software decode, loopback), headless Chromium. Not run: a phone, Firefox, WebKit, a real link, an
 idle shorter than T, a jump during a decoder's start, the AV1 view's G 8 groups.
 
-## Not run
+## Option 1: the exact series' decoder started on its first ask
 
-Option (1): its measure is the first exact frame's wait in the optimal-quality view, which needs the AV1 view pair built
-(`scripts/demo-series.sh`) and the exact downloader's options reachable from the lab; `connectExact` takes none today.
+Added 2026-12-22, pushed before its first counted row. The setting reaches the exact series' downloader by the
+viewer's lab `?exactOpts` (`lab/viewer/levers.js`, any key outside `LAB_KEYS` refused; spread into `connectExact`'s
+options in `client/viewer/viewer.js`).
+
+**Outcomes.** `on-ask` holds no exact decoder before the ask and its first exact frame waits no longer beyond noise →
+`decodersAtStart: false` on the exact series' downloader proposed as the default, not made; it waits longer beyond noise
+→ the trade (MB held from the dial against ms on the first lossless ask) put to the owner, default unchanged; it holds a
+decoder before the ask → a defect in the setting, fixed before any proposal.
+
+**Predictions (theory), and what refutes each.** A decoder's start as in §Predictions: a module worker, `openjph.wasm`
+compiled and instantiated. The first exact frame's wait is its frame's fetch over the exact series' session, its decode
+and its paint, and in `on-ask` also that start.
+
+| | what | `today` | `on-ask` | refuted by |
+| --- | --- | --- | --- | --- |
+| E1 | the exact series' HTJ2K decoders alive 8 s after the view's fill, before any ask, and their WASM bytes | 1; ≈ 4.3 MB | 0; 0 | `on-ask` holding one |
+| E2 | the lossless ask of the slice shown to its exact frame shown | — | longer by one decoder's start: + 20 to + 300 ms | no difference beyond noise (then the start is hidden or costs nothing seen), or over + 300 ms |
+| E3 | the exact series' decoders after the ask, their WASM bytes | 1; the heap grown by one frame | the same | any other count, or the bytes differing |
+
+*Beyond noise*: §Predictions' rule, `on-ask` in place of `idle`.
+
+**Protocol.** `lab/idle-decoders/session.mjs --exact`: the view `dbts_a1-q8-g8-cut` (AV1, Q 8, G 8, depth cut) and its
+exact series `dbts_a1` (HTJ2K), both built by `scripts/demo-series.sh demo-series dbts_a1` at the pins of
+`ingest/tools.sh`, each on its own `series-server`, `server/dev-server.py --exact-metadata --exact-transport` serving the
+pair; the arm by `?exactOpts` (`{}` or `{"decodersAtStart":false}`), `?opts` `{}` in both. **The session**: open; first
+picture; the view's fill ends when its progress holds all 56 (limit 90 s); 8 s idle; the exact series' decoders (those
+whose `init` named HTJ2K: the view's decoders are AV1's) and their WASM bytes read; the lossless button once shown
+(limit 30 s) clicked for the slice shown; the wait from the page's `click` to the view's `shown` of that slice with
+quality `lossless` (limit 30 s); the exact decoders read again. **Cells and order**: the two arms, 6 rounds, each round's
+order shuffled by seed 20261222 (`EXACT=demo-series/dbts_a1.sbnd ARMS="today on-ask" lab/idle-decoders/run.sh OUT
+dbts_a1=demo-series/dbts_a1-q8-g8-cut.sbnd`). Rows: `lab/idle-decoders/exact-rows.jsonl`; summary
+`python3 lab/idle-decoders/summary.py lab/idle-decoders/exact-rows.jsonl`. Misses as §Protocol's. One uncounted pilot
+per arm checked the harness before this was written (`today` 1 decoder, 4.3 MB; `on-ask` 0) and enters no row.
+
+**Fixtures and limits**: §Protocol's host, browser and screen; one DBT volume, its first slice asked once per session,
+cold (a new browser profile each session, so no cached exact frame). Times are quoted only between the two arms
+interleaved on this machine.
