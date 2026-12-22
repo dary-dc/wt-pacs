@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:28 UTC
-heartbeat: 2026-12-22 21:37 UTC
+heartbeat: 2026-12-22 21:41 UTC
 by: fH4P7AP5
-outputs: (none yet)
+outputs: docs/queue/FILL-WRITTEN-ONCE-REVIEW/findings.md at 99bbbd6f3; fix rows appended; PR 667 not merged
 
 ## Plan
 
@@ -22,3 +22,12 @@ Decided: a blind review of `claude/fill-written-once` (PR 667) against its brief
 2026-12-22 21:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: blind review of `claude/fill-written-once` at `de4f1f7bc` (PR 667 into `claude/sent-bytes-fix`); not merged, not ready: fix rows FILL-WRITTEN-ONCE-FIX and its review appended. Findings: `docs/queue/FILL-WRITTEN-ONCE-REVIEW/findings.md`.
+B1 (read, then reproduced in the downloader's fake): a `fill_ended` for an earlier run that lands after the next run was issued is taken as that run's; the client re-issues it, which ends it on the server and writes its frames in flight again. Probe `late-fill-ended.patch`: runs [[0,7],[10,17]] become [[0,7],[10,17],[12,17]]. Needs the control message late behind the ask's frame (theory); not seen in the 240 counted visits. Fix: the handler acts only on a message naming its run.
+M1 (read, probed): WIRE.md's "a page loaded before the change ignores the message" holds for TS only; an old WASM page's control reader stops at the first `fill_ended` (decode error, break), so later refusals go unread.
+m1 the native client's skip is untested (mutant survives); m2 the WASM change compiled nowhere and no CI gate ran on the branch (this review's push to `claude/release-fill-written-once` refused by auto mode); m3 the run measured the ask path only.
+Cleared: page `92cdcfbb1` pushed 20:07 before the counted run (20:18, `48002a354`), no product change after; every median, ratio, aa input and verdict of §8 recomputed from the rows and equal; planner (3), downloader (5) and TS session (1) mutants fail tests; server, fod, native, TS, window tests and run_wire ts/ws/downloader pass; refusal, resumed session, stopped stream clauses hold.
+Fixtures as the page's: GitHub ubuntu-24.04 runners, headless Chrome, dbts_b1 frames 0-15 and 40, relay 20 Mbit/s at 40/150 ms; tests on this container, no WASM build.
+For the owner, plainly: the measurement is sound and the change does what it says on the runners; two small things need fixing first — a rare late message can still cause the resend it was meant to remove, and the wire text overstates how older WASM pages cope.
+Owner decision: may a server that sends `fill_ended` meet clients built before it (a cached WASM page stops reading refusals; an old native client ends its session)? The default TS page is unaffected.
