@@ -44,6 +44,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
+* In groups (G > 1), a decoder lost mid-group or a decode failing inside a group has the group decoded again from its keyframe on a new decoder, once a group; its earlier frames reach the page twice, the store keeping the first, and a frame acknowledged late stays owed while a later frame of its group waits on it (*changed 2026-12-22*, draft `claude/replaced-decoder-group`; it read: the rest of the group fails by name, [`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md) §3).
 * The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact series' downloader itself, `#fetchExact`, and reads the counters for `?telemetry=1`).
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.

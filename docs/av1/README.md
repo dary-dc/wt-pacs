@@ -1718,13 +1718,14 @@ are in [`lab/av1/delivery/scalable/tool`](../../lab/av1/delivery/scalable/tool/R
 * **Fixed, lab path only.** `av1-webcodecs.js` reads `stallMs` from the decoder config. The default stays 2 000 ms,
   so the product is unchanged. The tool's worker sets 10 000 ms, the downloader's `decodeMs`. At 4×: 16/16 in each
   of 3 rounds, interleaved with the 2 s runs. A unit with no frame still fails by name, with the rest of its group,
-  and the next group is exact.
+  and the next group is exact (*since 2026-12-22*, `claude/replaced-decoder-group`: after its group is decoded again from the keyframe, once).
 * **Proposed, not built (the product's, structural).** (a) At G > 1 a fixed bound loses whole groups on any CPU
   slow enough for one frame to take 2 s. That is a phone on `dbts_b1`-sized frames (*derived*). The bound would need
   to tell a slow frame from one that never comes. Whether WebCodecs can tell them apart is *unverified*:
   `decodeQueueSize` is "The number of pending decode requests. This number will decrease as the underlying codec is
   ready to accept new input" [P3], which is not a completion signal. Re-asking the group from its keyframe after a
-  mid-group flush also works. (b) Where dav1d-WASM refuses a delta unit it never held, `av1.js` should report the
+  mid-group flush also works. *Built 2026-12-22* (`claude/replaced-decoder-group`, a draft): once a group, on a new decoder. A CPU that
+  stalls on the same frame again still loses the group's rest (*derived*; not run under `cpu_throttle.mjs`). (b) Where dav1d-WASM refuses a delta unit it never held, `av1.js` should report the
   WebCodecs error instead.
 * **Safety: none on exactness.** No wrong frame was shown, and the per-frame check was not involved. It bears on
   availability: six slices stayed on their previews for the rest of the visit, since the downloader does not re-ask

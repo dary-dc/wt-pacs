@@ -736,6 +736,9 @@ function fromKeyframe(index, reason) {
   }
 }
 
+/** Asked again since its decoder was lost, and a later frame of its group waits on it. */
+const isReference = (index) => records.get(index)?.decoder === null && !isKey(index + 1) && records.has(index + 1);
+
 function bytesAgain(index, rec, reason) {
   const copy = copies.get(index);
   copies.delete(index);
@@ -961,8 +964,8 @@ async function command(e) {
     }
     if (m.kind === "check") return void watch();
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
-    // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
-    if (m.kind === "ack") return void records.delete(m.index);
+    // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
+    if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {
       const d = decoders.find((x) => x.id === m.decoder);
       return void (d && replace(d, `a frame from decoder ${d.id} could not be read on the page`));

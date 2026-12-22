@@ -466,6 +466,27 @@ async function aGroupLostWithItsDecoderIsDecodedAgain() {
 }
 await aGroupLostWithItsDecoderIsDecodedAgain();
 
+/** A frame the page acknowledges only after its decoder was lost is still decoded again when a later frame of its group needs it. */
+async function aLateAckKeepsTheGroupsReference() {
+  const { fed, made, failed } = await lossWorld("group-late-ack", false, inGroups);
+  for (const i of [0, 1, 2]) fed.fill(frame(i));
+  await settle();
+  made[0].finish();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  made[0].finish();
+  await settle();
+  made[0].crash();
+  await settle();
+  await onmessage({ data: { kind: "ack", index: 1 } });
+  for (const i of [0, 1, 2]) fed.asks.get(i)?.(frame(i));
+  await settle();
+  for (let k = 0; k < 2 && made[1]?.decoding.length; k++) made[1].finish();
+  await settle();
+  check(made[1]?.decoding.map((m) => m.index).join() === "2", `frame 2 reaches the new decoder after 0 and 1 (${made[1]?.decoding.map((m) => m.index)})`);
+  check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+await aLateAckKeepsTheGroupsReference();
+
 /**
  * A decode failing mid-group, as one the stall bound flushed: the group is decoded again from its keyframe on a new
  * decoder, once, so its later frames arrive; failing again, it and the rest of its group fail by name and nothing is asked a third time.

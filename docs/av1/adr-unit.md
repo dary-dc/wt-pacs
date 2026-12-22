@@ -135,6 +135,9 @@ proposal below:
 * **A failure fails the rest of its group by name** (invariant 4): a frame that does not decode
   drops its decoder's state, so each later frame is refused; a frame whose predecessor never
   reached a decoder is failed by the downloader. A frame refused for its order leaves the state.
+  *Changed 2026-12-22 (`claude/replaced-decoder-group`, a draft):* first, once a group, the group is decoded again from its
+  keyframe on a new decoder, as for a decoder lost mid-group (`downloader.js` `fromKeyframe`); the rest fails
+  by name only if it fails again. Its earlier frames reach the page twice; the store keeps the first.
 * **A series in groups decodes through dav1d-WASM**, whatever its depth: the WebCodecs module
   flushes after every frame, and a flush makes the next chunk a keyframe. A split series is G = 1.
   *Changed since: WebCodecs keeps a decoder a stream and decodes the top in groups, the low intra
