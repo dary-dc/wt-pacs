@@ -60,6 +60,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
 | The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
 | The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
+| The sent-bytes ratio is the transport's efficiency metric (bytes on the wire ÷ frame bytes the reader needed, floor ≈ 1.04); at 150 ms the QUIC overflow is our sender's (quinn's `bbr`), not the relay's | 2026-12-22 | measured | [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §2, §9 |
 | A stop on a media stream ends that stream only; leaving is the session's close or the control stream's end. A wire change: before, any stream stop was a goodbye | 2026-12-12 | the owner | [`../WIRE.md`](../WIRE.md) §FoD messages; the owner's call on EXACT-BEHIND-FILL (PR 524) |
 
 ## Open
@@ -97,15 +98,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ×1.01–1.23), every HTTP `fetch` arm jumps in ×0.30–0.55 of WT's time, clean included; at 150 ms the QUIC arms have
   about half their packets dropped at the relay's queue and the TCP arms about 3 %, so a TCP arm's difference there may
   be the senders', not the transport's (next item): [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
-* **quinn's `bbr` or the relay: why the QUIC arms overflow the queue.** Through the relay's 100 ms tail-drop queue at
-  20 Mbit/s, quinn's `bbr` (WT, H3) offers about twice what the link delivers at 150 ms, on clean forms too; the
-  kernel's `bbr` does not; at 40 ms 15–60 % of QUIC visits overflow, no TCP visit does. *Options (theory):* quinn's
-  `bbr`, a port of quiche's BBRv1, overshoots the path's capacity: a real queue drops the same, and the product's
-  sender loses about half its packets at long round trips; or the relay meets QUIC's packets unlike TCP's (their bursts
-  on the TUN): an artefact of the rig, absent on a real link. *Decides:* the same arms through a second link model (a
-  kernel qdisc) with quinn's own loss, window and pacing counters beside the relay's per visit. *Evidence so far:*
-  [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11 (measured, runners, the relay only);
-  its rows cannot tell the two apart. Being decided by [`evidence/sent-bytes.md`](evidence/sent-bytes.md) (protocol, not run).
+* **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, or `bbr-bound`.** The excess is our sender's
+  (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's `bbr`
+  1.07. *Options:* keep `bbr` (twice the bytes and 2.4–3.4 × the server's CPU at 150 ms; none at 40 ms); `bbr-bound`
+  (ratio 1.13, F, G, J better through the relay; through the kernel link F +1.5–1.8 %, G and J better); a fix of quinn's
+  bandwidth sampler or recovery window (theory, not built). *Decides:* the owner, on the rule's miss of F on one link;
+  then the same on a phone. *Evidence:* [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §9 (measured, runners,
+  20 Mbit/s, 150 ms, tail drop, no random loss).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
