@@ -76,14 +76,17 @@ Medians of 6, ms:
 | DW (*wider*, stamped) | 485 | 30 | 405 | 50 |
 
 * **H1 refuted**: frame 0 is dispatched 13 to 55 ms after the step in every visit; no decoder holds it back.
-* **H3, H4, H5 refuted**: frame 0's cache read 9 to 37 ms; none of 0 to 3 crossed the link; the paint 28 to 94 ms
+* **H3, H4, H5 refuted**: frame 0's cache read 9 to 37 ms; none of 0 to 3 crossed the link; the paint 30 to 94 ms (*corrected 2026-12-22*: was 28)
   in both arms.
 * **H2 found, with its client cause**: the return's wait is four serial decodes (frames 0 to 3, one chain). In DW
   two decoders work through it, group 0 and the decode part's second group (8 to 15), at 104 to 191 ms a frame. In D
   the old run's group 4 (frames 31 to 35) is still landing, outside the return's want, and the third decoder decodes
   it beside them: three decoders on the browsers' three cores, and frames 0 to 3 take 218 to 377 ms each in the three
-  visits where group 4 decoded through the whole return (rounds 3, 4, 6: waits 993, 777, 909). In the other three it
-  decoded one frame or none in that time (waits 509 to 601).
+  visits where group 4 decoded through the whole return (rounds 3, 4, 6: waits 993, 777, 909; 830 to 915 ms of
+  old-run decode in the window). In the other three it decoded less: rounds 1 and 5 one frame each (139 and 79 ms of
+  overlap, waits 601 and 509), round 2 three frames, 31 to 33, in 429 ms of its 559 ms return (*corrected 2026-12-22*:
+  this line said "one frame or none" for all three, which round 2 refutes; the finding stands, the split is less
+  clean). No DW visit has an old-run frame decoding in the window.
 * N's median here, 462 ms (one visit of 6 over 600), is below the keep-ahead page's 888: this container's three
   cores are not that run's; the slow mode is the same (D, 4 of 6 over 600).
 
@@ -133,7 +136,8 @@ no ask).
 
 **SIL30 is bimodal in every arm** (M): the silence's wait falls at step 17, about 0.7 s, or at step 15, about 1.4 s,
 and the median of 8 sits on the edge between them: the slow mode in N 2 of 8, N2 3 of 8, F 4 of 8 (Fisher two-sided,
-N against F, p = 0.61). Not diagnosed here; what sends the silence to step 15 is the same in all three arms.
+N against F, p = 0.61). Not diagnosed here: that what sends the silence to step 15 is the same in all three arms is *theory* (*corrected
+2026-12-22*: this line stated it unlabelled; no SIL30 visit was stamped, and §5's predicted risk would show there).
 
 **By the rule** (§5): RETURN falls beyond the noise (−78 against 44), but SIL30's median is worse beyond its noise
 (+338 against 148) and SCROLL's by 3 ms past it: **not proposed**. The return's slow mode is the one this page found,
