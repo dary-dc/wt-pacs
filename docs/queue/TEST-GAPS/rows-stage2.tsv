@@ -1,1 +1,18 @@
 id	focus	suite	file	outcome	seconds	by
+C04	identity	js	client/decode/decoder.js	killed	140	bash client/contract/run_browser.sh | chrome run failed: page.waitForFunction: Timeout 120000ms exceeded.
+C26	re-dial	js	client/transport/downloader.js	killed	72	bash client/contract/run_browser.sh |   FAIL: refusal: a refused ask rejects its own promise (still pending) /   FAIL: group: frame 3 refused, 3..7 each fail by name (none of 0)
+C01	integrity	js	client/decode/decoder.js	killed	69	bash client/contract/run_browser.sh |   FAIL: exact, the package: a mismatch is decoded again, and still false names both decodes (htj2k true ) /   FAIL: exact, the package: stats() counts each per path ({"htj2k":{"true":3,"false":0,"unchecked":1}})
+C35	identity	js	client/view/controller.js	survived	202	
+C12	cache key	js	client/viewer/dial-link.js	survived	202	
+C16	re-dial	js	client/transport/downloader.js	survived	202	
+C19	re-asks	js	client/transport/downloader.js	survived	204	
+C02	integrity	js	client/decode/decoder.js	killed	69	bash client/contract/run_browser.sh |   FAIL: exact, the package: a mismatch is decoded again, and still false names both decodes (htj2k true ) /   FAIL: exact, the package: stats() counts each per path ({"htj2k":{"true":3,"false":0,"unchecked":1}})
+C07	cache key	js	client/transport/cache.js	survived	203	
+C11	cache key	js	client/viewer/dial-link.js	survived	203	
+S21	integrity	envelope	common/fod/src/lib.rs	survived	43	
+C29	session	ts	client/transport/ts/frame-session.ts	killed	23	node client/contract/run.mjs |   FAIL: transport-ts: every frame the dead session still owed is named (none) /   FAIL: transport-ts: each of them once (none)
+C28	cancel	ts	client/transport/ts/frame-session.ts	killed	21	node client/contract/run.mjs |   FAIL: transport-ts: every frame of a pushed shared fill lands once, in order (got 0,1,2,9) /   FAIL: transport-ts: every frame of a pushed per-frame fill lands once, in order (got 0,1,2,9)
+S22	session	server	server/src/transport/link.rs	survived	50	
+C33	cancel	ts	client/transport/ts/frame-session.ts	killed	21	node client/contract/run.mjs |   FAIL: transport-ts: after endStream a late fill frame is dropped, not pushed /   FAIL: transport-ws: after endStream a late fill frame is dropped, not pushed
+C18	re-asks	js	client/transport/downloader.js	survived	265	
+C03	identity	js	client/decode/decoder.js	killed	69	bash client/contract/run_browser.sh |   FAIL: exact, the package: a 16-bit grey frame matching its digest is true (htj2k false htj2k gave 750932eabd34755e, not 0123456789abcdef; htj2k gave 750932eabd34755e) /   FAIL: exact, the package: an 8-bit colour frame matching its digest is true (htj2k unchecked )

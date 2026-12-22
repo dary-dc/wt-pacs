@@ -43,7 +43,7 @@ def run(tree, cmd):
 
 def outcome(tree, mut, suites):
     path = Path(tree) / mut["file"]
-    src = path.read_text()
+    src, times = path.read_text(), path.stat()
     if src.count(mut["old"]) != 1:
         return "not-planted", f"old text occurs {src.count(mut['old'])} times", 0
     path.write_text(src.replace(mut["old"], mut["new"]))
@@ -61,6 +61,8 @@ def outcome(tree, mut, suites):
         return "survived", "", spent
     finally:
         path.write_text(src)
+        # Its old time too: the browser steps refuse a WASM build older than its sources (client/contract/browser_env.sh).
+        os.utime(path, ns=(times.st_atime_ns, times.st_mtime_ns))
         if mut["suite"] == "ts":
             run(tree, TS_BUILD)
 
