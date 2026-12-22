@@ -1,0 +1,78 @@
+# At a network switch, what does a page hear first, and can a new session leave over Wi-Fi while the old one answers?
+
+*Pre-registered 2026-12-22 by the queue row that ran the emulator's data-off re-check, before any run of this study; the
+questions and their decisions are the queue's, quoted below. Behaviour only: no time here is a phone's.*
+
+## Why on the emulator, and its scope
+
+[`emulator-network-switch.md`](emulator-network-switch.md) §Re-check with `mobile_data_always_on` at 0: with that
+setting at 0 the emulator ended the session at both switches, one re-dial each, 10 of 10 each way, as the phone did. So
+these questions run on it **with the setting at 0**, and their answers hold for that setup only: one runner, `android-36`
+x86_64, Chromium `162.0.8232.0` from the snapshot builder (revision `1779747`, not Google Chrome, not the phone's 158),
+the emulator's NAT (the server sees one address for both networks). At Wi-Fi's return the emulator keeps the cellular
+network for its linger, 30 s; the phone's window is unread.
+
+## The questions (the queue's brief, quoted)
+
+> (1) Does `change` (or `online`) reach the page before `transport.closed`? Before: dialling on the event can pay, and the
+> phone measures how much. After or never: `change=redial` cannot win on Wi-Fi lost. (2) When Wi-Fi returns while mobile
+> lives, does a session dialled on the event leave over Wi-Fi while the old session still answers? Yes: connect first,
+> then let go, is buildable in the page. (3) Does a page's HTTP/3 `fetch` with a response in progress survive the switch,
+> on a server that accepts a moved connection (name it; stock nginx is expected to refuse)? No: HTTP/3 `fetch` has no
+> advantage here and its phone cell is dropped. Yes: it stays a candidate. *Checked by:* 20 switches each way per
+> question; the order of events per switch, not their times; Chromium's source at that version quoted beside each answer.
+
+**(3) is not run here.** It needs a server that answers an HTTP/3 `GET` slowly and accepts a moved connection, and
+Chromium told to use QUIC for that origin under a test certificate; the repository has neither (its server speaks
+WebTransport only). It stays open, owed to a row of its own.
+
+## Protocol
+
+The data-off cell as run (`android-emulator-data-off.yml`, `emulator_switch.sh` with `MOBILE_DATA_ALWAYS_ON=0`,
+`--fill 60 --pace 1000`, Wi-Fi off at 8 s and on at 20 s of each round), with three additions:
+
+* **Two arms, interleaved.** `built` (the client as it is) and `built&change=recycle` (on `change` or `online` the
+  downloader dials a second session while the first still delivers, then retires the first:
+  `client/transport/downloader.js` `recycle()`). 20 rounds, each arm once a round in an order shuffled by seed
+  `20261222` (`handover.py --seed`): 20 switches each way per arm.
+* **The sockets.** adbd as root; every 1 s, each UDP socket to the server's port from `/proc/net/udp` and `udp6`, named
+  by the network whose address it holds (`emulator_networks.py sockets`, `sockets.jsonl`).
+* **The order.** `emulator_networks.py order` (`order.jsonl`): per switch, the page's events after it **by the order the
+  worker posted them** (`observe.js`, not their times): the first `change`, the first `online`, the `closed` of the
+  session open at the switch and how it closed (error or code); the first dial after the switch, whether it was ready
+  before that `closed`, and the sockets' networks in the last reading before that dial and in the first reading after its
+  ready that holds a new port.
+
+**Prior look, not counted.** The data-off run's 10 rounds (arm `built`) read this way before this page was written:
+Wi-Fi to mobile, `change` first in 9 of 10, `closed` first in 1; the return, `change` first in 10 of 10, the `closed`
+about 30 s later; no `online` in any. This study counts only its own run.
+
+**Predictions** (*theory*; Chromium at `c3980b7950b4`, the snapshot's `got_revision`). WebTransport's client opens one
+connected UDP socket per session on the default network at the dial and watches no network change:
+`net/quic/dedicated_web_transport_http3_client.cc` creates it as "`CreateDatagramClientSocket( DatagramSocket::DEFAULT_BIND,
+target_network_, …)`" then "`socket_->ConnectAsync( server_address, …)`", and names no network-change observer. A lost
+connection reaches the page as `third_party/blink/renderer/modules/webtransport/web_transport.cc`'s "`WebTransportError::Create(
+isolate, /*stream_error_code=*/std::nullopt, "Connection lost.", …)`"; `change` comes from
+`third_party/blink/renderer/modules/netinfo/network_information.cc`'s "`DispatchEvent(*Event::Create(event_type_names::kChange));`".
+The two travel by separate paths, so:
+
+* (1) Wi-Fi lost: a race between the socket's failure and the browser's network notice; mostly `change` first, as in
+  the prior look. Wi-Fi back: `change` first in every switch, since the old session lives until the cellular network's
+  teardown 30 s later.
+* (2) At Wi-Fi's return the recycle arm's new session is dialled on the new default, Wi-Fi, and is ready while the old
+  session's socket is still on the cellular network and has not closed with an error.
+
+| question | outcome | what it leads to |
+| --- | --- | --- |
+| (1), Wi-Fi lost | `change` before `closed` in 20 of 20 | dialling on the event can pay: the phone measures how much |
+| (1), Wi-Fi lost | `closed` first in 20 of 20, or no `change` | `change=redial` cannot win on Wi-Fi lost |
+| (1), Wi-Fi lost | a mix | a race: dialling on the event can pay only in the share where `change` came first, said with the count |
+| (1), Wi-Fi back | `change` before `closed` in 20 of 20 | the event comes while the old session lives: (2) decides what to do with it |
+| (2) | 20 of 20: the new socket on `WIFI`, the old on `CELLULAR` in the reading before the dial, the new session ready before the old one's `closed` | yes: connect first, then let go, is buildable in the page (on the emulator's 30 s window) |
+| (2) | any switch without a new dial, with the new socket not on `WIFI`, or the old closed by error first | not shown: each switch reported as it fell |
+
+A void round (not started on Wi-Fi, or not done in its budget) is reported and not rerun. A switch whose socket reading
+is missing (none before the dial, or none with a new port after its ready) is counted as unread for (2), not as either
+answer.
+
+Rows: `switch-event-order/2026-12-22/`.
