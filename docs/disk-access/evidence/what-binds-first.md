@@ -45,7 +45,7 @@ Frame size moves only memory and the operations, below:
 | shared network volume, *m* = 0.1 | **NIC 455** | **NIC 88** | **NIC 30** |
 
 Memory carries ~1 400–1 800 filling sessions on that host at every link rate (§3), so it is never first there. It is
-first on a small host: with 3 GiB to sessions **(A)**, ~210 fills at 164 kB, below NVMe's 336 at 20 Mbit/s and the
+first on a small host: with 3 GiB to sessions **(A)**, ~220 fills at 164 kB, below NVMe's 336 at 20 Mbit/s and the
 card's 500 **(D)**.
 
 **The operations, by frame size (D):** a cold session asks *L* ÷ *f* frames a second: at 103 Mbit/s 805 at 16 kB, 79
@@ -88,13 +88,13 @@ One session, the planner's eight asks served (`ASKS_AHEAD`), the device idle oth
 **Across session counts (D):** each extra read in flight is worth something only while the device has room for it:
 NVMe fills at ~64 reads in flight **(M)**, so four at once gains at 1 and 16 sessions, less at 16 than at 1 (16 × 4
 already fills it), nothing from 64; the volume fills at 1 + *B* · *t*<sub>lat</sub> ÷ *f* reads, ~5 at 16 kB and 1–2 at
-164 kB and over, so from 2 to 4 sessions on. Past that point four at once only holds memory: 3 × *f* more a session
+164 kB and over, so from 2 to 5 sessions on. Past that point four at once only holds memory: 3 × *f* more a session
 for the read's time, which at saturation is the device's queue wait, growing with sessions. At 256 sessions of 2 MB
 frames, 1.5 GB held for no gain; at 16 kB, 12 MB.
 
 **The crossing (D):** four at once is worth its memory below ~60–250 kB a frame and below the device's own depth in
 sessions; above either, it gains under ~10 % and, if the device shares its bandwidth rather than serving in order, makes
-the asked frame itself land ×1.6–3.9 later at 164 kB to 2 MB. Whether the devices share or serve in order is not known
+the asked frame itself land ×2.2–3.9 later at 164 kB to 2 MB. Whether the devices share or serve in order is not known
 here, and it decides the sign at large frames: a run at 2 MB frames does.
 
 ## 3 · The fill's own depth
@@ -135,7 +135,7 @@ a fill (≤ 2 MB) and the `Ahead` state. No such arm exists: it needs a lab leve
   at 300**; today's 10 MB is 5× and 1.9× that;
 * the kernel's window ≥ *L* × the device's latency, by Little's law, so the device always has the next reads queued:
   63 kB at 103 Mbit/s and 184 kB at 300 on the volume's 4.9 ms, ~1 MB for a 2 MB frame's own transfer. Today's 4 MiB
-  is 4–60× that. A smaller window has never been run: row 260 ran a larger one (2 × the frame) and tied **(M**, the
+  is 4–66× that. A smaller window has never been run: row 260 ran a larger one (2 × the frame) and tied **(M**, the
   ADR's §9**)**.
 
 So the memory lever of a fill is the send window, ~10 MB a session, not its second frame buffer. This corrects the
@@ -160,7 +160,7 @@ The page cache keeps file pages on two lists:
 
 1. Advised pages and frames already served sit together on the inactive list, oldest evicted first. A fill reads each
    frame once, so what it has served goes first: the right order, while the inactive list holds more than every fill's
-   advised-but-unread bytes, ~*N* × (4 MiB + *f*), 1.1 GB at 256 fills of 164 kB, 4.6 GB at a thousand.
+   advised-but-unread bytes, ~*N* × (4 MiB + *f*), 1.1 GB at 256 fills of 164 kB, 4.4 GB at a thousand.
 2. Below that, advised pages leave before their fill reaches them: 4 MiB is 0.33 s of a fill at 103 Mbit/s, 1.7 s at
    20. The fill then reads them again: the device reads those bytes twice, on the resource that is already first (§1),
    and the slower device keeps the next advised pages waiting longer, so more of them go. This feeds itself.
