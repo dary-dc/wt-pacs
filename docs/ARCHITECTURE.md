@@ -1662,8 +1662,11 @@ at 10 s and 30 s idle timeouts alike. Not modelled: a new IP address.
 
 ### Detection by the bytes
 
-**No byte for `stallMs` (3 s) while frames are owed means the path is dead**, and each re-dial that
-silence causes doubles the wait for the next. Both transports stamp `stats().lastByteAt` on every chunk
+**No byte for `stallMs` (3 s) since the oldest work still owed means the path is dead**, and each re-dial
+that silence causes doubles the wait for the next until a session delivers a byte, when it is `stallMs` again.
+*Corrected 2026-12-22:* the silence was counted from the last ask, so a reader asking every 250 ms held it off until
+Chromium's own close at 6.4 s, and the doubled wait never came back
+([`transport/evidence/stall-at-a-reading-pace.md`](transport/evidence/stall-at-a-reading-pace.md)). Both transports stamp `stats().lastByteAt` on every chunk
 any stream delivers, so a frame slower than the wait is not a death while its bytes keep coming. Every
 trigger — `online` / `offline` and `navigator.connection` `change` in the worker; `visibilitychange`,
 `pageshow`, `freeze`, `resume` from the page — re-reads the silence and decides nothing else; on one
@@ -1757,7 +1760,8 @@ bit-exact in every variant. Fill time, median ms, and the lead over `none`; ever
 
 * **Today, the stall nearly doubles a 61 MB fill** (+22.5 to +25.4 s on ~25 s): three stalls, each
   waiting out `stallMs`, and the wait doubles after each re-dial it caused (§Detection by the
-  bytes), so the third costs 12.8 s.
+  bytes), so the third costs 12.8 s. Since 2026-12-22 a session that delivered gives the wait back, so each
+  stall here would wait 3 s (*theory*, not rerun).
 * **Recycling takes that to +2.1 s at 40–80 ms and +4.8 s at 160** — four swaps, ~0.53 s each at
   40–80 and ~1.2 s at 160: the frame in progress thrown away, the old session's standing queue, an
   ask's round trip and a fresh slow start (the decomposition is arithmetic, not measured).

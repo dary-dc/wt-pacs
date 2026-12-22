@@ -1499,6 +1499,58 @@ async function theWaitDoublesAfterEachRedialItCauses(DownloaderClient: Downloade
   c.close();
 }
 
+/**
+ * A reader stepping through a dead path keeps asking, and an ask is not a byte: silence is counted from the
+ * oldest work still owed, so the path is re-dialled at stallMs however often the reader asks.
+ */
+async function aReaderAskingAtAPaceStillFindsADeadPath(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const pace = stallMs / 4;
+  const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs } });
+  let asks = 0;
+  const asking = setInterval(() => void c.requestFrame(100 + asks++).catch(() => null), pace);
+  const redialled = await until(async () => (await fake.dials()) >= 2, 4 * stallMs);
+  clearInterval(asking);
+  check(redialled, `survival: a reader asking every ${pace} ms on a silent session is re-dialled by ${4 * stallMs} ms (${asks} asks, ${await fake.dials()} dials)`);
+  c.close();
+}
+
+/**
+ * The doubled wait is for a path that never delivers: once the re-dialled session delivers a byte, its own
+ * silence is judged against stallMs again, not against the doubled wait.
+ */
+async function aRedialThatDeliversGivesTheWaitBack(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const { c, fake, got } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs } });
+  if (!(await until(async () => (await fake.dials()) >= 2))) {
+    check(false, `survival: the silent session is re-dialled (${await fake.dials()} dials)`);
+    return c.close();
+  }
+  await fake.pushFrame(2, enc.encode("fill-2"));
+  await until(() => got.length >= 3);
+  const third = await until(async () => (await fake.dials()) >= 3, 6 * stallMs);
+  const at = await fake.dialledAt();
+  const gap = Math.round(at[2] - at[1]);
+  check(third && gap < 1.5 * stallMs, `survival: after a re-dial that delivered, the next silence is judged against stallMs (third dial ${gap} ms after the second, stallMs ${stallMs})`);
+  c.close();
+}
+
+/** A reader who pauses longer than stallMs with nothing owed, then asks, is not re-dialled for the pause. */
+async function aPauseWithNothingOwedIsNotSilence(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const got: Frame[] = [];
+  const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs }, onFrame: (f) => got.push(f) });
+  c.want([0, 1]);
+  await settle();
+  for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await until(() => got.length >= 2);
+  await new Promise((r) => setTimeout(r, 3 * stallMs));
+  void c.requestFrame(1).catch(() => null);
+  await new Promise((r) => setTimeout(r, stallMs / 2));
+  check((await fake.dials()) === 1, `survival: an ask after a ${3 * stallMs} ms pause with nothing owed keeps its session (${await fake.dials()} dials)`);
+  c.close();
+}
+
 /** A session the API itself calls closed needs no silence to prove it. The fill is resumed rather than failed:
  *  naming what was owed is what happens when resumption runs out, not what happens first. */
 async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor, check: Check) {
@@ -2059,6 +2111,9 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aSessionWhoseBytesKeepComingIsKept,
     aSilentSessionIsRedialled,
     theWaitDoublesAfterEachRedialItCauses,
+    aReaderAskingAtAPaceStillFindsADeadPath,
+    aRedialThatDeliversGivesTheWaitBack,
+    aPauseWithNothingOwedIsNotSilence,
     aDeadSessionIsResumedNotReported,
     aRedialAfterTheHashChangedConnects,
     anOwedAskIsReaskedAfterAResume,

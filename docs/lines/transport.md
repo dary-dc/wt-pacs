@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built); the rest
+Last verified 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -102,6 +102,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
 * **WebSocket Close read late** (#641): [fixed](../transport/evidence/websocket-close-mid-fill.md).
 
+* **The stall at a reading pace** (2026-12-22): silence counted from the oldest work owed, the doubled wait given
+  back once a session delivers, the watch not left armed after a fill; `claude/stall-from-oldest-ask`, draft #668,
+  reviewed, its fix pushed (the start failures in `dark` no longer given as the release's; a clause for a pause with
+  nothing owed), the fix's review next. Evidence: [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md);
+  owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts) or fails without a retry (1 of 13 `built`).
+
 ## PRs
 
 | PR | what | state |
@@ -111,6 +117,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
+| #668 | the stall at a reading pace (`claude/stall-from-oldest-ask`, into the release) | draft, fix pushed, its review next |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 | #622 | the WebSocket fallback: options and a recommendation (`claude/websocket-fallback`) | reviewed, no blocker; merged into `claude/websocket-fallback-build` |
 | #650 | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft; fixed 12-22, fix review next |

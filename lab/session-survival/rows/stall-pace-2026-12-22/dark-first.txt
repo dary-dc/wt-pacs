@@ -1,0 +1,32 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+cell dark: relay --delay-ms 40 --rate-kbit 20000 --queue-pkts 200
+round 0 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 66057 ms)
+round 0 release noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 13 resumes, 198001 ms)
+round 1 release noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 12 resumes, 215005 ms)
+round 1 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 66095 ms)
+round 2 built noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered, 0 failed, 0 resumes, 600064 ms)  page error: the downloader failed to start: Opening handshake failed.
+round 2 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered, 0 failed, 0 resumes, 600065 ms)
+round 3 release noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 11 resumes, 197428 ms)
+round 3 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 11 resumes, 71344 ms)
+round 4 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 65535 ms)
+round 4 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered, 0 failed, 0 resumes, 600069 ms)
+round 5 release noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 8 resumes, 143553 ms)
+round 5 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 66139 ms)
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at runOne (/home/user/wt-pacs/lab/session-survival/run.mjs:85:24)
+    at async file:///home/user/wt-pacs/lab/session-survival/run.mjs:117:30 {
+  log: []
+}
+
+Node.js v22.24.0
