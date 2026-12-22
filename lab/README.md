@@ -28,6 +28,7 @@ server feature names stay in the root's.
 | `av1/` | AV1, the second codec: tools, exactness, bytes, decode and delivery — `av1/README.md` §The folders, by what they measure, `docs/av1/README.md` |
 | `opfs-cache/` | the Firefox driver the paint's settle check uses; the client cache's cells ran on its harness at `0920153d` |
 | `viewer/` | the viewer's lab parameters, honoured only where `lab/` is served — `client/README.md` §The viewer |
+| `relay-hop/` | the page relayed through a native part, timed against its own session — `docs/native/evidence/relay-hop-cost.md` |
 | `fixtures/`, `traces/` | series and link traces the cells use |
 
 Older campaign drivers are on tag `archive/transport-lab-2026-09`. The 36 directories no owed run or kept code read were

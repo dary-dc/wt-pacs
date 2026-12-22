@@ -1,0 +1,16 @@
+[package]
+name = "relay-hop"
+version = "0.1.0"
+edition = "2021"
+description = "A loopback WebSocket in front of a raw QUIC session: the page-in-an-app's hop, copied bytes, no cache"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+fod = { path = "../../common/fod" }
+frame-envelope = { path = "../../common/frame-envelope" }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+native-client = { path = "../../client/native" }
+tokio = { workspace = true }
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+wtransport = { version = "0.7", default-features = false, features = ["quinn", "ring"] }

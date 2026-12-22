@@ -1298,6 +1298,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
+name = "relay-hop"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "fod",
+ "frame-envelope",
+ "futures-util",
+ "native-client",
+ "tokio",
+ "tokio-tungstenite",
+ "wtransport",
+]
+
+[[package]]
 name = "ring"
 version = "0.17.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
