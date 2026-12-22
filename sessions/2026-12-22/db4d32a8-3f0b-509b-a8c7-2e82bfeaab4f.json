@@ -1,0 +1,28 @@
+{
+ "input": 203,
+ "read": 13926095,
+ "w5m": 0,
+ "w1h": 167238,
+ "out": 61833,
+ "requests": 105,
+ "side_requests": 0,
+ "start_load": 44231,
+ "peak_context": 196649,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.3606,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T22:08:48.031Z",
+ "through": "2026-12-22T22:43:49.477Z",
+ "session_id": "db4d32a8-3f0b-509b-a8c7-2e82bfeaab4f",
+ "line": "usage: 105 requests (0 subagent), read 13926k, write 0 5m + 167k 1h, input 203, output 62k, start load 44k, peak context 197k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$5.36 at list price, claude-opus-5-5, through 2026-12-22 22:43 UTC",
+ "branch": "claude/apple-network-change",
+ "remote_session": "cse_01BSzJn1ZAtR7WyPqohzMtpH",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
