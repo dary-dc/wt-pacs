@@ -107,6 +107,9 @@ for (const meta of [view(8), exact, undigested]) {
   assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f) && !dav1d.includes(f)), []);
 }
 
+/** The list warms dav1d's three files for an AV1 view: its module, glue and WASM. */
+assert.deepEqual(dav1d.filter((f) => !codeOf([view(8)]).includes(f)), []);
+
 /** The view preloads no dav1d file, for any series: its decoder worker fetches dav1d at start or on WebCodecs' refusal (docs/client/evidence/dav1d-fetched-on-need.md). */
 for (const meta of [view(8), exact]) assert.deepEqual((await headLinks(meta)).filter((f) => dav1d.includes(f)), []);
 

@@ -166,7 +166,7 @@ dav1d cold after a click from the list where it had been cached (*theory*; the r
 did not cover the list path). The fix puts the three files back in `client/viewer/list.js` and its test as on
 `55da266aa`; `av1.js` and `head.js` stay as run, so the view's cold path, the one measured above, is unchanged and not
 rerun. The hint now names `g<depth>` for any optimal-quality depth: a depth with no probe (12 bits and over) fails its
-probe and fetches dav1d at start, as the dropped `<= 10` guard did by another route. Cutting the list's dav1d bytes too
-would be a new measured question (the list path, a refusing engine), not this change.
-`client/viewer/list.test.mjs` holds both halves: the list fetches dav1d's three files (fails with them removed), and
-the view preloads none of them for any series (fails with `head.js`'s dav1d module or glue and WASM preloaded again).
+probe and fetches dav1d once `av1-webcodecs.js` has loaded, where the dropped `<= 10` guard fetched it at `init`
+(*theory*; no served series is lossy over 10 bits). Cutting the list's dav1d bytes too would be a new measured
+question (the list path, a refusing engine), not this change. `client/viewer/list.test.mjs` holds both halves: the
+list fetches dav1d's three files (fails with any one of them removed, or the glue and WASM together), and the view preloads none of them for any series (fails with `head.js`'s dav1d module or glue and WASM preloaded again).
