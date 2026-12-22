@@ -1,0 +1,18 @@
+id	focus	suite	file	outcome	seconds	by
+C04	identity	js	client/decode/decoder.js	survived	65	
+C24	order	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C30	integrity	ts	client/transport/ts/frame-session.ts	killed	17	node client/transport/ts/test/run.mjs | ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset" / ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+C26	re-dial	js	client/transport/downloader.js	survived	65	
+C05	integrity	js	client/transport/cache.js	killed	6	bash /tmp/wt-ledger/docs/queue/TEST-GAPS/js_unit.sh . | FAIL client/transport/cache.test.mjs / FAIL client/transport/downloader.test.mjs
+I13	integrity	ingest	ingest/receiver/src/merge.rs	killed	3	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::addition::an_addition_sent_again_merges_nothing_twice --- FAILED
+C22	integrity	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C13	integrity	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+S10	integrity	server	server/src/media/read_path.rs	killed	20	cargo test --quiet -p series-server | media::read_path::tests::a_fill_that_names_nothing_holds_no_buffer --- FAILED / media::read_path::tests::an_abandoned_read_ahead_gives_its_buffer_back_to_the_pool --- FAILED
+S09	session	server	server/src/transport/server.rs	killed-timeout	900	cargo test --quiet -p series-server
+I06	verification	ingest	ingest/receiver/src/lib.rs	killed	5	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::receive::a_header_the_name_or_layout_disagrees_with_is_refused --- FAILED
+C01	integrity	js	client/decode/decoder.js	survived	63	
+I08	verification	ingest	ingest/receiver/src/lib.rs	killed	6	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::receive::a_staged_file_changed_after_its_write_is_refused_by_the_read_back --- FAILED
+I03	verification	ingest	ingest/receiver/src/study_db.rs	killed	5	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::addition::an_addition_that_does_not_fit_its_series_is_refused --- FAILED
+C35	identity	js	client/view/controller.js	survived	63	
+C12	cache key	js	client/viewer/dial-link.js	survived	63	
+C16	re-dial	js	client/transport/downloader.js	survived	63	
