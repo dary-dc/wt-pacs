@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:18 UTC
-heartbeat: 2026-12-22 19:03 UTC
+heartbeat: 2026-12-22 19:09 UTC
 by: 7faAaVG5
 outputs: claude/stall-from-oldest-ask 4096e611e
 
 ## Resume
 
+2026-12-22 19:09 UTC: dark running (bph8o2kdo, ~30 min): round 0 built 10 re-dials 66.1 s, release 13 re-dials 198.0 s, both 80/80; rows to lab/session-survival/rows/stall-pace-2026-12-22/dark*.; next: R11 count with lab/waste-client (copied from claude/waste-client 0acec6f46, untracked), page results, ARCHITECTURE rule, line doc, draft PR
 2026-12-22 19:03 UTC: deep rows pushed 4096e611e: 0 re-dials either arm, 7/7. Running dark (3.5 s blackout every 6 s; outside the rule; exercises (b)'s named risk): VARIANTS=built,release RUN_ARGS='--clients release=/client/arm-release/consumer.js --out $R/dark-rows.jsonl' cells.sh dark 7
 2026-12-22 18:52 UTC: slow rows pushed e27ab90f9: 0 re-dials, 7/7 each arm. Rule met. Running deep (outside the rule: radio gave no false re-dial, so (b)'s risk unexercised): VARIANTS=built,release RUN_ARGS='--clients release=/client/arm-release/consumer.js --out $R/deep-rows.jsonl' cells.sh deep 7; next: R11 count, page results, ARCHITECTURE rule, line doc, PR
 2026-12-22 18:44 UTC: radio rows pushed 459710341: 0 re-dials either arm, 7/7 completed each; slow running; next: slow rows, then R11 count, then the page's results and ARCHITECTURE's rule, line doc, draft PR into claude/release-v0
