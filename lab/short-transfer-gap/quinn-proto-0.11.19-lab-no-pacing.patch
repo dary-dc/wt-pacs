@@ -1,0 +1,15 @@
+diff --git a/src/connection/pacing.rs b/src/connection/pacing.rs
+index 2e46994..0001f39 100644
+--- a/src/connection/pacing.rs
++++ b/src/connection/pacing.rs
+@@ -57,6 +57,10 @@ impl Pacer {
+             window, 0,
+             "zero-sized congestion control window is nonsense"
+         );
++        static UNPACED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if *UNPACED.get_or_init(|| std::env::var_os("WTPACS_LAB_NO_PACING").is_some()) {
++            return None;
++        }
+ 
+         if window != self.last_window || mtu != self.last_mtu {
+             self.capacity = optimal_capacity(smoothed_rtt, window, mtu);
