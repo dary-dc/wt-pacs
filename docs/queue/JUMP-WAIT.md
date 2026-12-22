@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 16:08 UTC
+heartbeat: 2026-12-22 16:14 UTC
 by: kzdXMMru
 outputs: claude/jump-wait e1b08c51a
 
 ## Resume
 
+2026-12-22 16:14 UTC: rows committed (c40, c150, 2 runs); both candidates pass; by the page's rule the simplest (WT1, stop in flight) is proposed: d6959ad1c reverted at the tip. Next: page §6, design T3, ADR note, line doc, draft PR
 2026-12-22 16:08 UTC: c40 counted rows committed (WT and WT1 J x0.59-0.64, about 0.7 s sooner; F tie; S not conclusive); c150 jobs still running. Next: c150 rows, summary, page §6
 2026-12-22 15:51 UTC: counted run 51080786196 still running (~95 min); waiting
 2026-12-22 15:25 UTC: counted run 51080786196 ~75 min in; waiting (background poll). Next as before
