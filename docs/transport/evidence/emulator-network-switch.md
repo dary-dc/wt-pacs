@@ -50,8 +50,10 @@ port, so a session that moved inside the guest would still show the server a new
 visible; what the NAT hides is *which* network a packet came over (both arrive from the runner's loopback) and any
 address change that keeps the guest's socket.
 
-**Fixtures and limits.** GitHub's `ubuntu-24.04` runner with KVM; the emulator image
-`system-images;android-34;google_apis;x86_64`, its bundled Chrome (no store, so its version is the image's); the
+**Fixtures and limits.** GitHub's `ubuntu-24.04` runner with KVM; the emulator image, the newest
+`system-images;android-<N>;google_apis;x86_64` the SDK lists, its bundled Chrome (no store, so its version is the
+image's); *corrected 2026-12-22 before any counted run* (setup run 7, below): *was* "`android-34`", whose Chrome 113
+cannot open a session with this server; the
 server built `--features telemetry` from this commit, path rows every 200 ms; a synthetic series of 60 frames of
 100 KB, asked one every 500 ms. One runner, one image, one browser build: a pass speaks for this image, not for every
 emulator. No time from it is a phone's. A run that fails before round 0 is a setup failure: fixed and run again, it

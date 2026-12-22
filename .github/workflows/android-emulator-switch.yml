@@ -19,7 +19,6 @@ defaults:
 
 env:
   RUST_VERSION: 1.97.0
-  IMAGE: system-images;android-34;google_apis;x86_64
   CARGO_TERM_COLOR: never
   ANDROID_USER_HOME: /home/runner/.android
   ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -41,6 +40,8 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          IMAGE=$("$SDK/sdkmanager" --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;google_apis;x86_64' | sort -uV | tail -1)
+          echo "image: $IMAGE"
           "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$SDK/avdmanager" create avd -n switch -k "$IMAGE" -d pixel_6
