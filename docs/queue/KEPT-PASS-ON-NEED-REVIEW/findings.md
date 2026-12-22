@@ -20,7 +20,7 @@ without conflict). Read against the brief (a), WASTE-CLIENT-REVIEW M1 and the ro
 
 * Tests rerun on the branch: downloader, consumer, cache, controller, window, voi, list, htj2k, decoder all pass.
 * Mutants redone, each against the branch's test file: the parent's `downloader.js` (S11: 120 200 looks); `enqueue` → `push` (S12);
-  no `keptForWant = true` in `setWant` (S8's existing check); no `forWant` term in the recompute (S14); always pass (S11) — each fails.
+  no `keptForWant = true` in `setWant` (an existing test: the kept head dispatched before the queued fill frames); no `forWant` term in the recompute (S14); always pass (S11) — each fails.
   Two of mine: the `queued.sort` removed fails an existing test (the reversed want's order); the `toCache` flag line removed survives,
   as the row declares.
 * The flag's soundness, read: `order` grows only in `setWant` (sets the flag) and in `unqueue` (inside the pass, before its
