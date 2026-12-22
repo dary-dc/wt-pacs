@@ -228,7 +228,7 @@ from the delivered rate removes the overflow on every form where BBR's 2 × BDP 
 BBRv1's own window predicts where it does not, with the whole fill unchanged; it sends 0.59–0.61 of today's bytes with
 0.48 of the CPU at 150 ms, against `bbr-bound`'s 0.53–0.55 and its slower fill on a jump on two forms. **Proposed to the
 owner, not made:** `bbr-delivered` as the default in place of `bbr`; the rule's five `not conclusive` cells named, none of
-them a loss. `bbr-bound`'s case is then a further 6 % of bytes against a fill on a jump 2–5 % slower on two of five forms.
+them a loss. `bbr-bound`'s case is then a further 6 points of today's bytes (about 10 % of `bbr-delivered`'s) against a fill on a jump 2–5 % slower on two of five forms.
 
 **The jump's frames written twice (read, theory).** The downloader forgets an ended run's frames when the ask lands
 (`forgetEnded`; "A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then",
@@ -244,7 +244,7 @@ its own row on the work ledger.
 sometimes arrive bunched together, and keeps the highest reading. A small change (`bbr-delivered`, one file) measures the
 speed over a whole round trip instead and caps the amount in flight at twice that. On the test runners it cut the bytes
 sent by about 40 % and the server's CPU by half at 150 ms, removed the occasional doubling at 40 ms and on a deep queue
-entirely, and made no time we measure slower — the full fill is the same to within half a percent on all five links.
+(it came back in none of 20 visits per form), and made no time we measure slower — the full fill is the same to within half a percent on all five links.
 The older alternative, `bbr-bound`, cuts a little more (about 46 %) but makes the fill after a jump 2–5 % slower on two
 links. My recommendation is to make `bbr-delivered` the default; by the letter of the rule you set, five comparisons came
 back "not conclusive" rather than "tie or better" (none came back worse), so the call is yours. Separately, a jump still

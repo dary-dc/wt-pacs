@@ -103,8 +103,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, `bbr-delivered` or `bbr-bound`.** The excess is
   our sender's (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's
   `bbr` 1.07; its cause, a bandwidth estimate from pairs of acknowledgements kept at its maximum (theory, from the source).
-  *Options:* keep `bbr` (twice the bytes and about 2 × the server's CPU at 150 ms; at 40 ms and on a 400 ms queue 3–12 of 20
-  visits send up to 2.6 × what crosses); `bbr-delivered`, its window held to 2 × the BDP a round delivered (ratio 1.23–1.25
+  *Options:* keep `bbr` (twice the bytes and about 2 × `bbr-delivered`'s server CPU at 150 ms, 3.5–4 × `bbr-bound`'s;
+  at 40 ms and on a 400 ms queue 3–12 of 20 visits send up to 2.6 × what crosses); `bbr-delivered`, its window held to 2 × the BDP a round delivered (ratio 1.23–1.25
   at 150 ms, 1.04 where 2 × BDP fits the path, no overflowing visit at 40 ms or on the deep queue, CPU 0.48; F `tie` on
   five forms, nothing `worse`; five cells `not conclusive` under the rule); `bbr-bound` (ratio 1.11–1.16; the fill on a
   jump 2–5 % slower on two forms). *Proposed:* `bbr-delivered` as the default, to the owner, not made. *Decides:* the
