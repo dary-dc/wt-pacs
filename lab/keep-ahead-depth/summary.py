@@ -7,7 +7,9 @@ import statistics
 import sys
 
 ONE_STEP = {"JUMP", "RETURN"}
+FRAME_MB = 23_206_924 / 50 / 1e6  # dbts_b1-q8-g8: the bundle's frame bytes, mean
 CANDIDATES = ("W", "WS", "K2S")
+SHOWN = {"SCROLL": 50, "SIL17": 50, "SIL30": 50, "JUMP": 2, "RETURN": 31}  # distinct frames each path shows, frame 0 included
 
 
 def wait(row):
@@ -21,7 +23,7 @@ def main(paths):
     cells = sorted({r["cell"] for r in kept}, key=["SCROLL", "SIL17", "SIL30", "JUMP", "RETURN"].index)
     arms = [a for a in ("N", "N2", "W", "NS", "WS", "K2S") if any(r["label"] == a for r in kept)]
     med = {}
-    print("\n| cell | arm | n | wait ms | − N | steps ≥ 100 ms | MB | − N MB |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("\n| cell | arm | n | wait ms | − N | steps ≥ 100 ms | MB | − N MB | never shown MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for c in cells:
         for a in arms:
             got = [r for r in kept if r["cell"] == c and r["label"] == a]
@@ -30,9 +32,10 @@ def main(paths):
             w = statistics.median(wait(r) for r in got)
             slow = statistics.median(sum(s >= 100 for s in r["steps"]) for r in got)
             mb = statistics.median((r.get("arrivals") or {}).get("bytes", 0) / 1e6 for r in got)
+            unseen = mb - SHOWN[c] * FRAME_MB
             med[c, a] = (w, mb)
             n_w, n_mb = med.get((c, "N"), (w, mb))
-            print(f"| {c} | {a} | {len(got)} | {w:.0f} | {w - n_w:+.0f} | {slow:.0f} | {mb:.1f} | {mb - n_mb:+.1f} |")
+            print(f"| {c} | {a} | {len(got)} | {w:.0f} | {w - n_w:+.0f} | {slow:.0f} | {mb:.1f} | {mb - n_mb:+.1f} | {unseen:.1f} |")
     print("\nThe rule (§1): a wait of 100 ms or more removed in a cell, no jump more than 50 ms later, beyond the noise floor.")
     for a in CANDIDATES:
         if a not in arms:
