@@ -28,6 +28,11 @@ commit: `23367a270`, tag `view/page-last`; reviews: PR 466.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+2026-12-22: two client defects from the release's defect read closed on `claude/client-defects-fix` (draft PR into
+`claude/release-v0`, under review): a lost decode whose re-dial fails is failed as lost (`downloader.js` `toWire`), and a
+level series' whole checked false clears its slice (`controller.js` `#failedCheck`); each held by a test that fails on its
+reverted fix.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
