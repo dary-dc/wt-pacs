@@ -81,3 +81,66 @@ Counts, not time: no time from this container is quoted. Limits: SwiftShader, no
 loopback; a window of 1024 × 768 at DPR 1.
 
 **Counter check**: one run with `upload` made to call `texSubImage2D` twice must count twice the frame uploads; reverted after.
+
+## Results (counted, 2026-12-22)
+
+Rows: `claude/waste-decode:lab/waste-decode/rows.jsonl` (three rounds a fixture, seed 20261222, every round with its first
+picture), recomputed by `python3 lab/waste-decode/summary.py lab/waste-decode/rows.jsonl`; a second set with each decode's
+index, `rows-indexed.jsonl` (seed 20261223), for which frames were decoded twice. The counter check
+(`rows-mutation.jsonl`): a doubled `texSubImage2D` counted 84 uploads for 42 shown, a doubled copy out of the heap 2 S a
+decode. **Misses**: in the indexed set, 7 of its first 14 runs read the browser's own first tab instead of the one the
+session drove (no first picture seen; left out and named by `summary.py`); fixed in the harness and those cells run again.
+Nothing in `rows.jsonl` missed. Median (range) over the rounds; S = a frame's sample bytes; a *switch* is a paint of a frame
+other than the last one painted.
+
+| resource | floor | `dbts_a1` (N 56, B 56) | `dbts_b1` (N 50, B 15) | AV1 view G 1 / G 8 + exact | counted ÷ floor | needed or waste |
+| --- | --- | --: | --: | --: | --: | --- |
+| decodes | frames held + evicted frames shown again | 56 | 57 (51–58) | 56 / 56 | 1.0 / 1.14–1.16 / 1.0 | needed (below) |
+| coded bytes into a decoder's heap, a decode | 1 × coded | 1 | 1 | — (WebCodecs) | 1.0 | needed |
+| samples out of the decoder's heap, a decode | 1 S | 1 S | 1 S | — | 1.0 | needed |
+| samples copied for the XXH3 check, a decode | 0 | 1 S | 1 S | 0 (views carry no digests) | — (floor 0) | **waste**, fix structural |
+| buffers made a decode (AV1 view) | 1 S | — | — | 2.5 S | 2.5 | cited: `copying-a-frame-out-of-the-decoder.md` §1, decided there |
+| frame uploads to the GPU | 1 a switch | 41 (39–42) for 41 | 34 (24–34) for 34 | 42 for 42 | 1.0 | needed |
+| texture allocations (`createTexture` + `texStorage2D`) | 3 a session | 123 (117–126) | 102 (72–102) | 126 | 34–42 | **waste**: fix row |
+| window tables built (65 536 entries) and uploaded (64 KiB) | 1 a session | 41 (39–42) | 34 (24–34) | 42 | 34–42 | **waste**: fix row |
+| window passes | 1 a switch | 41 | 34 | 42 | 1.0 | needed |
+| decoders alive once nothing is owed, their WASM heaps | 0 | 3, 38.7 MB | 3, 95.2 MB | 4, 4.3 MB (the exact series' decoder, never used) | — (floor 0) | **waste with a trade-off**: fix row with its run |
+| decoded frame memory held (view worker's `ArrayBuffer` bytes ÷ min(N, B)·S) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | needed |
+
+**Decodes** (`rows-indexed.jsonl`, `dbts_b1`): every frame decoded once, and frames 23–30 (7 or 8 of them) twice: decoded
+ahead while the reader scrolled forward to slice 20, let go over the budget when the reader jumped to 49, decoded again as the
+reader scrolled back toward them. Their coded bytes came from the downloader's cache, not the wire. Of the decodes, 21–23
+were of frames the session never showed (`dbts_a1`: 14–15): the fill's window ahead, the design's rule
+(`docs/client/design.md` §Rules, the fill to the window). Needed by the budget and the fill as designed.
+
+**The check's copy** (`client/decode/decoder.js` `hash` → `xxh3.js` `update`): the samples are copied into xxh3's own heap,
+16 KiB at a time, after OpenJPH has copied them out of its own: two writes of S where one is needed. The fix is a decoder
+build that hashes in OpenJPH's heap before the copy out (xxh3 compiled into the OpenJPH build, or the pack's range pass taking
+the hash), a structural change to the decoders' build (`CLAUDE.md`: proposed before built). No fix row; proposed for the owner.
+Its size (theory, not measured): one memory pass of S beside a decode that writes S at least twice.
+
+**The table and the textures** (`client/paint/paint-worker.js` `upload`, `windowPass`): on every switch `upload` deletes and
+re-allocates the frame's and the picture's textures at the same size, and `paint` runs `windowPass`, which builds the window
+table again (`voi.js` `windowTable`: 65 536 evaluations of the VOI function for any frame above 8 bits) and deletes,
+re-allocates and uploads the table's texture, though its key (`cached.table`) has not changed. The table depends on the
+frame's bits, sign, components and depth cut and on the display, never on its samples. *Exploratory*, node 22 on this host,
+not the product's time: one `windowTable` of a 12-bit frame took 0.75 ms (median of 15 × 20, range 0.68–1.16), on the view
+worker that paints. Fix row PAINT-REUSE-FIX.
+
+**Idle decoders** (`client/transport/downloader.js`: `min(3, hardwareConcurrency)` started at the dial, kept to the end; the
+exact series' downloader starts its one decoder at the dial too). Once the fill has ended nothing is owed, yet each OpenJPH
+heap keeps its high-water mark (WASM memory does not shrink): 12.9 MB a decoder on `dbts_a1`, 31.7 MB on `dbts_b1`. The
+trade: a decoder ended must start again on the next want (fetch from the HTTP cache, compile, instantiate). The pool's
+resizing was measured for pace before (`docs/ARCHITECTURE.md` §The decoders, *Follow the queue, measured*: not adopted); the
+memory held after the fill was not counted there. Fix row IDLE-DECODERS-FIX, built as a setting and decided by its run.
+
+**Outside this area, for WASTE-CLIENT**: the downloader copies each coded frame twice in JS (`js<-js` = 2.0 × the coded bytes
+on every fixture) and once more into a WASM heap on every cache write or read (its XXH3); counted here, not explained here.
+
+**Fixtures and limits**: `dbts_a1` (56 × 1142 × 1785, 12-bit) and `dbts_b1` (50 × 2560 × 3328, 10-bit), exact HTJ2K by
+`from_dicom.py --codec htj2k`; `dbts_a1`'s AV1 views at Q 8, G 1 and G 8, depth-cut, by `scripts/demo-series.sh`, served with
+the exact series as `scripts/demo-pair.sh` serves them. One session shape (open, 20 forward, jump to the end, the fill, 20
+back, 5 s idle); no window change, no exact ask, no cine, no colour, no ultrasound. Headless Chromium (Playwright's 1243
+build), SwiftShader, software decode, 4-core container, loopback, 1024 × 768 at DPR 1. Counts only. Not run: a phone, a GPU,
+Firefox, WebKit, a real link. The session's wait after the fill for the last slice shown is 10 s on `dbts_b1` (it waits for
+slice B − 1, not N − 1): idle time only, no count changed by it.
