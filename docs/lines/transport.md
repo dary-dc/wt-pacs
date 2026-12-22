@@ -99,6 +99,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
+  BBRv1 (pre-registered 2026-12-22, draft PR into `claude/release-v0`; its review, then the run):
+  [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md).
 
 ## Waits for the owner
 
