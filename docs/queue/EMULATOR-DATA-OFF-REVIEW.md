@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 14:51 UTC
-heartbeat: 2026-12-22 14:51 UTC
+heartbeat: 2026-12-22 14:53 UTC
 by: noeaapxf
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Output: findings in `docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md`; ends "rea
 
 ## Resume
 
+2026-12-22 14:53 UTC: 2026-12-22 14:53 UTC: order.jsonl and the seed order reproduce; B1 found: every recycle dial at the return (24) followed a change naming cellular, so the page's (2) 'names wifi' reading and the owner line are unsupported. Next: (1) Wi-Fi lost by named type, data-off numbers, tests+mutants, comment budget; findings.md.
 2026-12-22 14:51 UTC: 2026-12-22 14:51 UTC: pre-registration checked (both pages pushed before their runs, by the activity API). Next: recompute both results from rows on origin/claude/emulator-data-off 5630adad8; review the code diff vs claude/emulator-pilot; findings in docs/queue/EMULATOR-DATA-OFF-REVIEW/findings.md.
 2026-12-22 14:51 UTC: claimed. Next: the brief.
 
