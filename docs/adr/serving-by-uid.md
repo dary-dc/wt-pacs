@@ -39,6 +39,7 @@ UID (`contract.md` §The layout; `<E>` and `<S>` there).
    │      hit:  stat(path) is the held file's (st_dev, st_ino)?  no → open again
    │      miss: open, read header and index, check them (§3)        ← blocking pool, not the executor
    ├─ 3 digest given and ≠ the store's → open again once → still ≠ → refuse "changed"
+   │      built (v1): any digest is refused "changed" before step 2 — nothing is stat'ed or opened
    ├─ 4 accept; serve the opening ask against this store's frame count
    └─ the session holds Arc<FrameStore>; the map holds a Weak; the last session out closes the file
 ```
@@ -181,7 +182,7 @@ on `wtransport` (`patches/`), the owner's call. Over a WebSocket the same refusa
 | --- | ---: | --- | --- | --- |
 | a segment fails the UID grammar | 1 | `bad series name` | not retry | INFO |
 | no file at the name; only a `.partial` there; the study directory missing | 2 | `series not found` | not retry; tell the user | INFO |
-| the digest differs after one reopen; a digest against a v1 file | 3 | `series changed` | refetch metadata, dial again | INFO |
+| the digest differs after one reopen (v2); a digest against a v1 file, refused before any open | 3 | `series changed` | refetch metadata, dial again | INFO |
 | bad magic, unknown version, codec or layout; index past the end; a frame over the cap; a header UID not the URL's | 4 | `series unreadable` | not retry; tell the user | WARN: an operator's problem |
 | `EMFILE` / `ENFILE`; out of memory reading the index | 5 | `server busy` | retry with backoff | WARN |
 | `EACCES`, `EIO` at open | 4 | `series unreadable` | as 4 | WARN |
@@ -203,7 +204,7 @@ break is reverted.
 | sessions on one series share a store | extend `sessions_share_one_store_rather_than_opening_their_own` (`server/src/transport/pipeline.rs`): two sessions, `Arc::ptr_eq`; two series, not | open per session |
 | the last session out closes the file | after both close, the `Weak` does not upgrade; the process's fd count is back | the map holds an `Arc` |
 | a rename publishes to new sessions only | session A open on pattern A; rename pattern B over; A still reads A, a new B reads B | remove the `stat` comparison |
-| a digest pairs metadata and bundle | wrong digest → code 3 after exactly one reopen; right digest → served | skip the reopen; compare the wrong bytes |
+| a digest pairs metadata and bundle | wrong digest → code 3 after exactly one reopen; right digest → served; under v1, any digest → code 3 with zero opens | skip the reopen; compare the wrong bytes; under v1, refuse after the lookup |
 | a misplaced v2 file is refused | a v2 file whose header names another series → code 4 | drop the UID comparison |
 | a `.partial` is never served | only `<S>.sbnd.partial` present → code 2 | accept a `.partial` suffix |
 | running out of descriptors refuses, never stops | `prlimit --nofile` low, more distinct series than fit → code 5; a series already open still serves | `?` the error out of the accept loop |
@@ -215,7 +216,9 @@ break is reverted.
 the length bound, the even length, allow `.`), `a_series_lives_at_its_study_folder_and_its_own_name`,
 `sessions_on_one_series_share_its_store`, `the_last_session_out_closes_the_file` (the `Weak` alone; the fd count is
 not read, since parallel tests open files), `a_renamed_in_series_reaches_new_sessions_only`,
-`a_withdrawn_series_refuses_new_sessions_only`, `a_digest_against_a_v1_bundle_is_refused_after_one_reopen`,
+`a_withdrawn_series_refuses_new_sessions_only`, `a_digest_against_a_v1_bundle_is_refused_without_an_open` (*corrected
+2026-12-22, the owner's:* a digest against v1 was refused after one reopen, a reopen that could never pair; it is now
+refused before the lookup, with no open and no `stat`; mutations: the check after the `stat`, the check removed),
 `a_partial_is_never_served`, `a_file_that_is_no_bundle_is_unreadable`,
 `running_out_of_descriptors_is_busy_and_an_open_series_still_serves` (an open lever failing `EMFILE`/`ENFILE` in place
 of `prlimit`, which is process-wide in a test binary that runs in parallel; mutation: `EMFILE` not busy),
