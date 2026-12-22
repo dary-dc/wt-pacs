@@ -1,0 +1,28 @@
+{
+ "input": 134,
+ "read": 7012008,
+ "w5m": 0,
+ "w1h": 97027,
+ "out": 35183,
+ "requests": 70,
+ "side_requests": 0,
+ "start_load": 49790,
+ "peak_context": 133277,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.8828,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T02:46:27.412Z",
+ "through": "2026-12-22T03:06:23.828Z",
+ "session_id": "c281f2d0-38ec-5b7e-a075-339e8a9589dd",
+ "line": "usage: 70 requests (0 subagent), read 7012k, write 0 5m + 97k 1h, input 134, output 35k, start load 50k, peak context 133k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$2.88 at list price, claude-opus-5-5, through 2026-12-22 03:06 UTC",
+ "branch": "claude/phone-decode-memory",
+ "remote_session": "cse_01BSzJmxfgTxXtH8ESkSvMAb",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
