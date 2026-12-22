@@ -97,6 +97,7 @@ client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
     if (variant === "today") askAgain();
   },
 });
+globalThis.__wtpacsReadyAt = at();
 globalThis.__wtpacsReady = true;
 if (PACE) {
   log(`variant ${variant}, one ask every ${PACE} ms for ${FILL} frames`);
