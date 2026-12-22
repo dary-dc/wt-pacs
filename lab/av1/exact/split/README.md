@@ -67,7 +67,7 @@ bits, dav1d-WASM otherwise and in the two others.
   through dav1d-WASM, each as expected. Not coded at cpu0 (3–20 min a projection frame there, below);
   the real projections were.
 * **The golden matrix.** 90 payloads (32×24, b = 8…16, every k, both signs) in
-  `client/contract/av1/payloads/matrix/`, exact in Node and through the downloader in Chromium, by
+  `client/contract/av1/payloads/matrix/` (removed 12-22), exact in Node and through the downloader in Chromium, by
   WebCodecs and by dav1d-WASM; every refusal of `payload-format.md`, old and new, matched by its message
   in both.
 * **The real series.** All nine of `docs/FIXTURES.md` §AV1 data, every frame, at every k of its

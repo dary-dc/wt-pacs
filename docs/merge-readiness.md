@@ -43,7 +43,7 @@ From the merge note (queue row MERGEPREP, 2026-10-10), what still holds.
   `common/series-bundle`; the client as `client/transport/`, `client/decode/` and `client/contract/` (retired:
   `client/conformance/`).
 * **Not code**: synthetic AV1 golden payloads under `client/contract/av1/` (483 kB of content, the 2.2 MB above on
-  disk), each with its `.sha256`, made by `ingest/coded-frames/make_golden.py`; raw measurement rows under `lab/`. No
+  disk), each with its `.sha256`, made by `ingest/coded-frames/make_golden.py` (at `55da266aa`; in `lab/av1/tools/` since 12-22); raw measurement rows under `lab/`. No
   fetched data, no built binary, no secret, as the merge note checked them on 2026-10-10; not re-checked here.
 
 ## Completely functional: what was run
