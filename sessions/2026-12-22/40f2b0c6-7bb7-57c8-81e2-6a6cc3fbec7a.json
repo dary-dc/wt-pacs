@@ -1,0 +1,28 @@
+{
+ "input": 208,
+ "read": 15948542,
+ "w5m": 0,
+ "w1h": 196024,
+ "out": 72267,
+ "requests": 107,
+ "side_requests": 0,
+ "start_load": 49826,
+ "peak_context": 232310,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 6.2041,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T17:23:15.670Z",
+ "through": "2026-12-22T17:41:14.103Z",
+ "session_id": "40f2b0c6-7bb7-57c8-81e2-6a6cc3fbec7a",
+ "line": "usage: 107 requests (0 subagent), read 15949k, write 0 5m + 196k 1h, input 208, output 72k, start load 50k, peak context 232k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$6.20 at list price, claude-opus-5-5, through 2026-12-22 17:41 UTC",
+ "branch": "claude/disk-readers",
+ "remote_session": "cse_01BSzJn11G1LoBEQEVkKbGnB",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
