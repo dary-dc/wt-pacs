@@ -153,6 +153,10 @@ and after each visit. If the runner refuses a qdisc or a namespace, the form is 
 * **Saturation.** The busiest core per visit and the server process's CPU time are in every row; a form whose server
   core exceeds 0.95 over a visit claims nothing about time.
 * Raw rows are committed under `lab/sent-bytes/rows/` as they land.
+* **Amended 2026-12-22, after the pilot and before any counted row:** the visit timeouts, 3 × the slowest arm's pilot
+  median (`lab/sent-bytes/timeouts.json`; pilot rows `lab/sent-bytes/rows/pilot/`, run 51088944865, 72 visits, none
+  VOID): `c150` plain 96 905 ms, jump 63 439; `c150-q400` 47 364, 58 571; `c150-kernel` 54 949, 74 033. Nothing else
+  changes. The smoke (`rows/smoke/`, one round a form) and the pilot are not counted and no claim rests on them.
 
 ## 8 · Fixtures and limits
 
