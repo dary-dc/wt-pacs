@@ -69,7 +69,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
-* **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
+* **T9** WebKit: one Safari session measured 2026-12-22 on two macOS runners (`claude/safari-session`, its draft PR; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on an iPhone; the owner's call on recycling for WebKit and its size.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
@@ -97,7 +97,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 ## Owed runs
 
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
-  host); a device trace for survival (T8); one Safari session (T9).
+  host); a device trace for survival (T8); the stall on an iPhone (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 
 ## Waits for the owner
