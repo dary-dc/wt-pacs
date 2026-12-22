@@ -4,6 +4,18 @@ heartbeat: 2026-12-22 23:34 UTC
 by: 8s1JLDAq
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of `claude/url-aliases-out` (PR 685) against URL-ALIASES-OUT's brief and §Reviews; not merged.
+1. Read the diff from its base on `claude/release-v0`; anything outside the brief named.
+2. Rerun the claims: the three fail-first tests on parent and tip; `node --test` on client/view, client/viewer; the
+   gate here (no wasm-pack: the step named, not installed; CI's gate on the branch read if any).
+3. Redo the mutants: drop each refused alias (`fill`, `window`) and the `?view=` change; each must fail a test.
+4. Grep the tree at the tip for `?fill=`, `?window=`, `fill=0`, `window=v0`, `--fill`, `--window` left outside pinned history.
+5. The brief's extra: the README's history (`git log -p -- README.md client/README.md`) for alias links the owner may
+   have shared outside; each found link's fate under the change (refused by name or opened) stated.
+6. The simpler form looked for. Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-22 23:34 UTC: claimed. Next: the brief.
