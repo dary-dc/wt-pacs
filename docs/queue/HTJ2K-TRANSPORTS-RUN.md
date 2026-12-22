@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:08 UTC
-heartbeat: 2026-12-22 04:39 UTC
+heartbeat: 2026-12-22 04:54 UTC
 by: BjVnCZyY
 outputs: claude/htj2k-transports 18561f4c3, PR 603
 
@@ -19,6 +19,7 @@ Checked by: the mutants firing; check 2's tallies; the page's commit cited in ev
 
 ## Resume
 
+2026-12-22 04:54 UTC: pilot run 50973892182 (18561f4c3): 8 forms clean; b3-40 stopped on a WT handshake failure, b3-150 VOIDed an H3 visit whose fetches all failed. Fixed: such a visit counts against its arm at the limit. Pilot re-run at b3-150, b3-40. Next: commit pilot rows, timeouts amendment, counted.
 2026-12-22 04:39 UTC: build done (driver, workflow, mutants fired on runners run 50968349728; F per §6 at 18561f4c3). Pilot running on runners, 10 forms, at 18561f4c3. Next: collect pilot rows + timeouts, commit, amend page with timeouts, counted mode.
 2026-12-22 04:37 UTC: driver, workflow, smoke and mutants on runners pushed (up to bb84e7727); builder finishing. Next: pilot on runners, timeouts amended into the page, then two counted runs.
 2026-12-22 04:12 UTC: driver in build (8a2f5fe36 wip pushed). Next: pilot on runners, timeouts amended into the page, then two counted runs.
