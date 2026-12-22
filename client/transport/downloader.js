@@ -106,6 +106,7 @@ function fail(index, reason, lost = false) {
   order.delete(index);
   toConsumer({ kind: "failed", index, reason, lost });
   serveWant();
+  wakeIfQuiet();
 }
 
 /** Asks come before fill frames; a frame already in hand moves up rather than being re-asked. */
@@ -681,10 +682,14 @@ function onDone(d) {
   d.outstanding -= 1;
   arm(d);
   pump();
-  if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
+  wakeIfQuiet();
 }
 
 const isQuiet = () => [...wanted].every((i) => records.get(i)?.priority === "keep") && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
+
+function wakeIfQuiet() {
+  if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
+}
 
 async function quiet() {
   while (!isQuiet()) await (quietNow ??= Promise.withResolvers()).promise;

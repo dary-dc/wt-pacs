@@ -78,7 +78,7 @@ impl LossBound {
             self.inflight_hi = Some(self.in_flight.max(floor));
             self.growth = 1;
         } else if let Some(hi) = self.inflight_hi {
-            self.inflight_hi = Some(hi.saturating_add(self.growth * u64::from(self.mtu)));
+            self.inflight_hi = Some(hi.saturating_add(self.growth.saturating_mul(u64::from(self.mtu))));
             self.growth = self.growth.saturating_mul(2);
         }
         self.round_start = Some(now);

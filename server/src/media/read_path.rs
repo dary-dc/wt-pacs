@@ -163,7 +163,7 @@ impl FillReader {
     /// The whole of `span`, handed off to the wire. `next` is the frame the planner will ask
     /// for after it, and its read is running by the time this returns.
     pub async fn read(&mut self, span: FrameSpan, next: Option<FrameSpan>) -> Result<Bytes> {
-        let (held, spare) = self.settle().await?;
+        let (held, spare) = self.settle(span).await?;
         let spare = match held {
             Some((s, missed)) if s == span => {
                 self.stats.count(missed);
@@ -197,14 +197,15 @@ impl FillReader {
     }
 
     /// Awaits whatever the last call started, so its buffer can be reused whether or not
-    /// this frame is the one it holds.
-    async fn settle(&mut self) -> Result<(Option<(FrameSpan, bool)>, Vec<u8>)> {
+    /// this frame is the one it holds. A failed read of another frame was abandoned: it fails nothing.
+    async fn settle(&mut self, span: FrameSpan) -> Result<(Option<(FrameSpan, bool)>, Vec<u8>)> {
         match mem::replace(&mut self.ahead, Ahead::Idle) {
             Ahead::Idle => Ok((None, Vec::new())),
-            Ahead::Named(span, fetch) => {
-                let (buf, missed) = fetch.land().await?;
-                Ok((Some((span, missed)), buf))
-            }
+            Ahead::Named(named, fetch) => match fetch.land().await {
+                Ok((buf, missed)) => Ok((Some((named, missed)), buf)),
+                Err(_) if named != span => Ok((None, Vec::new())),
+                Err(err) => Err(err),
+            },
         }
     }
 
@@ -367,7 +368,13 @@ impl TileReader {
         for &want in iter::once(&span).chain(upcoming).take(named) {
             if self.holding(want).is_none() {
                 let w = self.free_slot(span, upcoming);
-                self.wait(w).await?;
+                if let Err(err) = self.wait(w).await {
+                    // Only a failure of w's own abandoned read is dropped: a ring read still in w is not.
+                    let abandoned = self.slots[w].read.is_none() && self.slots[w].key.is_none();
+                    if !abandoned {
+                        return Err(err);
+                    }
+                }
                 self.begin(w, want)?;
             }
         }

@@ -19,8 +19,11 @@ No row runs on this line (2026-11-20).
   Number of Frames or Instance Number is refused (it made the next merge drop a served frame); an addition's metadata is
   compared over both bundles' keys (one omitting `codec` was merged); a resend of the latest revision verifies the rows as
   stored (after a study-level update it was refused); the sender builds nothing for a series without instances (its
-  revision 1 was never storable). The server's three and the client's four stay open, held by tests on
-  `claude/defect-hunt`. The list: `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
+  revision 1 was never storable). The client's two worst are fixed in `claude/release-v0`; the five minor ones
+  (2026-12-22) on `claude/minor-defects-fix` (draft PR into `claude/release-v0`), each held by a test that failed first:
+  a read abandoned by a seek or a recycled tile slot no longer fails the frame asked next; the loss bound's growth
+  saturates; a run ending by failure wakes the cache's writes; a lost level frame is named by its slice. The list:
+  `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
 
 * **Built, draft**: the sender at the PCS, the receiver, `pacs-verify` and `common/from-disk`, serve-by-UID, the
   carrier; metadata, SQLite and study-index labs; ADRs. No resend-identity logic anywhere, on purpose. Its branch,
