@@ -237,6 +237,8 @@ Closes 2026-12-29 23:59 UTC.
 | DAV1D-ON-NEED-FIX-2-REVIEW | 12-22 19:50 | DAV1D-ON-NEED-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | DECODER-REPIN | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/decoder-repin` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DECODER-REPIN-REVIEW | 12-22 16:00 | DECODER-REPIN done | blind, §Reviews; not merged | 12-27 12:00 |
+| DECODER-REPIN-FIX | 12-22 20:05 | — | `claude/decoder-repin`; the page corrected; PR 657 updated | 12-27 12:00 |
+| DECODER-REPIN-FIX-REVIEW | 12-22 20:05 | DECODER-REPIN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | LIST-CONNECT-WORKER | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/list-connect-worker` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
 | EXACT-CONNECT-WORKER | 12-22 20:00 | LIST-CONNECT-WORKER-REVIEW done | `claude/exact-connect-worker` from `claude/list-connect-worker`; a test that fails first; draft PR | 12-27 12:00 |
@@ -1429,6 +1431,22 @@ cited `:3046-3048` at `822bfd511`): "adopt when ≤ ×0.97 on every set at 1× a
 a cold ask and a fill. The A/A arm only names the cells the runner can resolve; it adopts nothing. The page also names the owner's pending call: EMSDKNET's
 verdict "the cells, for the owner" (`:3281`), not adopted on the codecs page "by its every-set rule" (`docs/codecs/README.md:163`). Where the rule fails, the
 pin stays and the cells go to the owner.
+
+### DECODER-REPIN-FIX
+
+*Plan.* Appended by DECODER-REPIN-REVIEW (`docs/queue/DECODER-REPIN-REVIEW/findings.md` M1, m1, n1 to n3, n5). Decided: the
+verdict stands (not adopted, the pin stays at 3.1.74); only the page's words change, in place, the first wording kept where
+it was a claim (`docs/adr/disk-access.md` §2). M1: the owner paragraph says three 1× frame cells are faster beyond A/A
+(931×2124 ×0.982, synthesized 2D ×0.977, full-field ×0.940), short of 8 of 10 rounds, none slower beyond it. m1: the
+resolved cold-ask cell's direction (above delA's band) and that its band excludes 1.00. n1 the stray last line; n2 the
+`VOID` rule that drops `g512`'s fills, both readings; n3 run 51140787368; n5 no queue row name on the page. The line
+doc's sentence and the codecs row follow M1 if they repeat it. No run, no code. Checked: `scripts/check_links.py`, each
+number re-read against the findings' recomputation.
+
+### DECODER-REPIN-FIX-REVIEW
+
+Blind, §Reviews: each finding closed as the findings file states it, nothing else changed. Ends "ready to merge: branch,
+commit" (not merged: the branch is not the pin) or fix rows.
 
 ### LIST-CONNECT-WORKER
 
