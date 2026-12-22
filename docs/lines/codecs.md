@@ -24,6 +24,8 @@ measured, and every result names its fixtures.
   `dav1d_wrap.c`'s 2 unused exports owed.
 * **Lossless AV1 to the lab** (12-22): `claude/av1-lossless-to-lab` (with PR 643's branch), draft PR 675; refused by name in
   the product; `lab/av1/tools/lossless.py` codes one.
+* **The native client's offset tested again** (12-22): `claude/av1-lossless-to-lab-fix`, a signed lossy golden
+  (`payloads/lossy/s10`) in `every_committed_frame_decodes_to_its_digest`; draft PR into `claude/release-v0`.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
