@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:18 UTC
-heartbeat: 2026-12-22 20:38 UTC
+heartbeat: 2026-12-22 20:52 UTC
 by: 7faAaVG5
-outputs: claude/stall-from-oldest-ask fef24e0f2
+outputs: claude/stall-from-oldest-ask 8f235feb7
 
 ## Resume
 
+2026-12-22 20:52 UTC: dark rows pushed 8f235feb7: built 7/7, 66.1 s median [59.9-71.7], 9-11 re-dials; release 4/7 (3 never started, nothing reported in 600 s), 155.7-198.1 s, 10-12 re-dials. Next: R11 count (lab/waste-client from claude/waste-client 0acec6f46, untracked), then page results, line doc, PR
 2026-12-22 20:38 UTC: dark rerun 9 of 14 fills; release failed to start (0 frames, nothing reported, 600 s) in rounds 1 and 3; next as before
 2026-12-22 20:18 UTC: dark rerun 6 of 14 fills (byxplfkam); next as before
 2026-12-22 20:08 UTC: dark rerun 2 of 14 fills (byxplfkam), rows land in dark-rows.jsonl as they come; next as before
