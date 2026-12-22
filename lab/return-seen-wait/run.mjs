@@ -20,7 +20,7 @@ const CONTROL = 9800;
 const LINK = ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "170", "--control-port", String(CONTROL)];
 const ARMS = {
   N: ["base", ""], N2: ["base", ""], W: ["base", "&preset=wider"], D: ["stamps", ""], DW: ["stamps", "&preset=wider"],
-  F: ["fix", ""], F2: ["fix", ""],
+  F: ["fix", ""], F2: ["fix", ""], FS: ["fixstamps", ""],
 };
 const UNITS = (env.ARMS || "N,N2,D").split(",").map((a) => [a, ...ARMS[a]]);
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
@@ -68,7 +68,8 @@ const servers = [
   run("taskset", ["-c", "0-2", SERVER, "--port", "4433", "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], BASE, path.join(RUN, "lossy.log")),
   run("taskset", ["-c", "0-2", SERVER, "--port", "4434", "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], BASE, path.join(RUN, "exact.log")),
 ];
-const HOSTS = { base: [BASE, 8765], ...(env.STAMPS ? { stamps: [env.STAMPS, 8766] } : {}), ...(env.FIX ? { fix: [env.FIX, 8767] } : {}) };
+const HOSTS = { base: [BASE, 8765], ...(env.STAMPS ? { stamps: [env.STAMPS, 8766] } : {}), ...(env.FIX ? { fix: [env.FIX, 8767] } : {}),
+  ...(env.FIXSTAMPS ? { fixstamps: [env.FIXSTAMPS, 8768] } : {}) };
 const hosts = Object.entries(HOSTS).map(([name, [root, port]]) => run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", String(port),
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
@@ -157,7 +158,7 @@ async function visit([label, tree, query], cell) {
       const m = globalThis.__telemetry;
       return m && JSON.parse(JSON.stringify(m.value?.arrivals ?? m.result?.arrivals ?? m.arrivals ?? m));
     });
-    if (tree === "stamps") {
+    if (tree === "stamps" || tree === "fixstamps") {
       row.stamps = await page.evaluate(async () => {
         globalThis.__view.postMessage({ kind: "stamps", id: 1e9 + 1 });
         for (let k = 0; k < 500 && !globalThis.__stamps; k++) await new Promise((ok) => setTimeout(ok, 10));

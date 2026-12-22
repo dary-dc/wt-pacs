@@ -157,3 +157,41 @@ and the rule's medians of 8 cannot tell a bimodal cell's mode count from a chang
   userspace relay), this 4-core container with the browsers on three and AV1 in software, headless Chromium; no
   phone. A host with more cores than decoders, or decoding in hardware, would see less of the contention; a phone's
   cores are slower. The keep-ahead page's 888 ms was another container's: here N's median was 462 to 554.
+
+## 8 · The deciding run, by slow-mode counts: pre-registered 2026-12-22 before its first counted visit
+
+Written by a session that ran none of §4 to §6, from their rows. §6 shows SCROLL, SIL30 and RETURN bimodal in every
+arm, so a median of 8 says which mode it landed on, not what the change does. This run counts the modes instead.
+
+**Arms** N, N2 (`524e57ed0`) and F (`278ec340b`), as §5; **cells** SCROLL, SIL30, RETURN as written in `run.mjs`;
+`lab/order.mjs`'s order; rounds 1 to 16 (round 0 a smoke, `rows/modes-smoke.jsonl`, not counted); rows
+`lab/return-seen-wait/rows/modes.jsonl`; counted by `modes.py`, pushed with this section. Rig and fixtures as §3.
+
+**Slow modes**, fixed from §6's 119 rows before this run (*derived*; on them each splits the arms' visits with no visit
+between the modes):
+
+* **RETURN**: the return's wait over 600 ms (§4's slow mode; §6: N 2 of 8, N2 0 of 7, F 0 of 8).
+* **SIL30**: the longest step is step 15 (the silence's wait at about 1.4 s rather than step 17's 0.7 s; §6: N 2,
+  N2 3, F 4 of 8). N2's round 1, its longest at step 16 (1 082 ms), is not counted slow, as §6 did not.
+* **SCROLL**: any step over 300 ms (§6: N 2, N2 2, F 3 of 8; fast visits' longest step is under 300 ms, slow ones' 469
+  to 1 027 ms). Not the brief's "over 3.3 s" in total: N's round 8 has two steps over 700 ms and a total of 3 217 ms,
+  so that threshold would call a stalled visit fast; on §6's rows any total over 3.1 s gives the same split as this.
+
+**Rule** (stated before the run; N and N2 are the same tree, so their gap is the noise and their sum the control):
+
+* **RETURN falls** when F's count is below both N's and N2's and Fisher's exact test, one-sided, F's visits against N's
+  and N2's pooled, gives p < 0.05.
+* **SCROLL or SIL30 rises** when F's count exceeds the larger of N's and N2's by more than their gap and the same test,
+  one-sided the other way, gives p < 0.10 (the looser bar on the side of the change's risk).
+* **F is proposed** if RETURN falls and neither SCROLL nor SIL30 rises; otherwise not proposed, with the counts.
+
+**Predictions** (T): RETURN, F 0 to 1 slow of 16 against N and N2 together at about a quarter (§6, 2 of 15), which
+passes the test only if the control meets its slow mode in 8 of 32 or more (at F 0 of 16, p = 0.028); **a fall too
+small to pass is as likely as a pass** on this container. SIL30 and SCROLL: a tie, unless §5's risk (a waiting group
+keeps its decoder from a keyframe of the want, `holdsAGroup`) is real, which would show as F's SIL30 or SCROLL count
+above both controls'.
+
+**If F's SIL30 or SCROLL count is above both N's and N2's** (whether or not it passes the rule): 4 stamped visits of
+F on that cell (arm FS, `stamps.patch` applied to F's tree, `FIXSTAMPS=` in `run.mjs`), not counted, rows
+`rows/modes-stamped.jsonl`, to read whether a decoder sat on a waiting frame while a keyframe of the want waited for
+one. A cause found there appends its fix row.
