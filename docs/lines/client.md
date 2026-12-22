@@ -143,3 +143,4 @@ All drafts; merging or closing each is the owner's.
 `claude/phone-protocol:docs/phone-rows/next-round.md`, the last run's `claude/work-ledger:docs/queue/PHONE-RUN.md`.
 Links: [`transport-conclusions.md`](../transport/transport-conclusions.md) §1 (measured),
 [`which-links-a-phone-meets.md`](../client/evidence/which-links-a-phone-meets.md), [`link-profiles.md`](../transport/link-profiles.md).
+What an open fetches, counted: `lab/page-open/open-counts.mjs` (12-22).
