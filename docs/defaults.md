@@ -43,7 +43,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
+`--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
 
 ## Server: environment, build and constants
 

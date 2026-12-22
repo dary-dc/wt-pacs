@@ -145,11 +145,11 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 ## Lab only
 
 Off in a deployment, and documented where they are measured: the `lab-frame-cache` feature
-(`LAB_FRAME_CACHE_BYTES`). Eight flags exist only in a build with the `lab-levers` feature
+(`LAB_FRAME_CACHE_BYTES`). Seven flags exist only in a build with the `lab-levers` feature
 (`cargo build -p series-server --features lab-levers`, as every rig that passes one does), and a default build
 refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dial that never settles),
 `--stall-after-bytes` (a session that stops sending), `--segmentation-offload false` (netem drops datagrams,
-not GSO batches), `--send-window-follows-cwnd`, `--reply-repeated-initial`,
+not GSO batches), `--send-window-follows-cwnd`,
 `--advise-tile-names` (row 259's arm T1, not adopted) and `--fill-resumes-after-asks` (an
 ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)). Their wiring is `transport/lab_levers.rs`;
 since 2026-12-22 the state they set in the product's types (the planner's `served` set, the link's stall and window,
