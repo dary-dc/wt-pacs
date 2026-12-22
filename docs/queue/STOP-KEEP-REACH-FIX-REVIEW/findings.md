@@ -8,7 +8,7 @@ none of the work.
 
 * **B1, the downloader without the call.** `git diff c795c2248 a50e1e4c8 -- client/transport/downloader.js` is byte for byte
   `lab/jump-stop-viewer/no-stop.patch` (the two lines of the `stopFrames` call and its comment). `keepReach()` is gone
-  (inlined back: no difference left from `c795c2248`); `waitedOn` keeps its other caller (`serveKeep`'s priority), so nothing
+  (inlined back: no difference left from `c795c2248`); `waitedOn` keeps its other caller (`forgetEnded`), so nothing
   is left dead in the downloader. The session's `stopFrames` (`client/transport/ts/frame-session.ts`, built `session.js`) and
   `client/contract/clauses.ts` are unchanged, as the brief says.
 * **The tests removed test only the stop.** `downloader.test.mjs` on `a50e1e4c8` is byte-identical to `4bb4789f9~1` (before
