@@ -63,7 +63,10 @@
         const w = Reflect.construct(t, a, nt);
         W.workers.made += 1;
         if (!globalThis.DedicatedWorkerGlobalScope) {
-          w.addEventListener("message", ({ data }) => {
+          if (String(a[0]).includes("view-worker")) W.view = w;
+          w.addEventListener("message", (e) => {
+            const { data } = e;
+            if (data?.kind === "reply" && asked.has(data.id)) return void (e.stopImmediatePropagation(), asked.get(data.id)(data), asked.delete(data.id));
             if (data?.kind !== "event") return;
             if (data.type === "shown") W.shown.push(data.i);
             if (data.type === "progress") W.progress = { have: data.have, total: data.total };
@@ -76,5 +79,12 @@
     Worker0.prototype.terminate = function () { W.workers.ended += 1; return terminate.call(this); };
   }
 
+  const asked = new Map();
+  /** The view worker's own answer to `kind` (`strip`, `telemetry`), asked now, under an id the page's view never uses. */
+  W.ask = (kind) => new Promise((resolve) => {
+    const id = `lab-${asked.size}-${Math.random()}`;
+    asked.set(id, ({ value, error }) => resolve(error ? { error } : value));
+    W.view.postMessage({ kind, id });
+  });
   W.snap = () => JSON.stringify({ ...W, wasm: [...memories].map((m) => m.buffer.byteLength) });
 })();
