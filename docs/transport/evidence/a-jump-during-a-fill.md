@@ -203,7 +203,8 @@ The relay's queue overflowed in all 160 `c150` visits and 34 of 160 at `c40`, as
 Medians of S in s, runs 1 / 2, and the median ratio to `WT0` by round. **S is a tie for both candidates on both forms:
 outcome P stands, for `WT1` and for `WT`.** Against the rerun's prediction (×0.97–1.03): it holds in all eight cells.
 `WT1` ends a scroll at `c40` 0.28 s later in each run (×1.019), here and in the first run (×1.02): inside the 5 % bar, so
-the rule calls it a tie; `WT` does not show it (×1.00). Why `WT1` alone does is not explained (not measured).
+the rule calls it a tie; `WT` does not show it (×1.00). *Corrected 2026-12-22:* this said "why `WT1` alone does is not
+explained"; it is a reproduced cost of that stop, traced in §7: the asked frame crosses the link twice.
 
 **Where the wait goes, now.** Of today's gap to H2 (0.85–0.90 s at `c40`, 2.0–2.3 s at `c150`) the stop closes 0.70–0.72 s
 at `c40` and, at `c150`, 0.77–0.92 s (`WT1`) or 1.58–1.83 s (`WT`). What is left to H2 (`WT` 0.12–0.21 s at `c40`, 0.43–0.44 at `c150`) is not
@@ -218,8 +219,11 @@ window is kept and goes on taking the link (not measured). The run was not blind
 **For the owner, in plain words.** When the reader jumps to a far image while a series is loading, our viewer kept
 downloading the images it had already started and showed the new one only after them. Now it tells the server to
 stop those images, and the jump shows about 0.7 s sooner on a short round trip and 0.8–0.9 s sooner on a long one,
-with no cost beyond the noise to a normal load or a scroll (a second run decided the scroll: within 2 %, at most 0.3 s). Stopping also the images that start arriving just after the jump (one more
-commit) brings the long round trip to 1.5 s, close to an ordinary web server's 1.1 s; that commit is your choice. No
+at no cost to a normal load. A slow scroll on the short round trip ends 0.28 s later (15.2 s instead of 14.9 s) in all four
+runs: not noise, but a real cost of this stop. Stopping an image the server had in fact already sent lets the server
+move on, and the image asked next then comes down twice (§7). Stopping also the images that start arriving just after
+the jump (one more commit) removes that cost (the scroll ties today's) and brings the long round trip's jump to 1.5 s,
+close to an ordinary web server's 1.1 s; that commit is your choice. No
 server change was needed.
 
 ## 7 · The scroll's 0.28 s under `WT1` at `c40`
