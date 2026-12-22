@@ -24,6 +24,11 @@ pub fn route_source(server: SocketAddr) -> io::Result<IpAddr> {
     Ok(probe.local_addr()?.ip())
 }
 
+/// Whether `source` is still one of this host's addresses: false once its network is gone.
+pub fn still_assigned(source: IpAddr) -> bool {
+    UdpSocket::bind((source, 0)).is_ok()
+}
+
 /// The address that binds a socket to no network, so the OS picks its source per datagram.
 pub fn unspecified(server: SocketAddr) -> IpAddr {
     if server.is_ipv6() { [0u16; 8].into() } else { [0u8; 4].into() }

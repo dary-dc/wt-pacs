@@ -40,6 +40,7 @@ jobs:
           path: bin/
 
   interventions:
+    if: false  # the rerun of Wi-Fi appears with D1 make-before-break: I1-I4 stand at the second run (fc68c784d)
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -86,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cell: [lost-0, lost-500, appears]
+        cell: [appears]  # lost-0 and lost-500 stand at run 50949525501: D1 there is unchanged
         loss: [0, 1]
         ask: [pace, fill]
     steps:
