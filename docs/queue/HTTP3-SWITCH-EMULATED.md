@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 14:53 UTC
-heartbeat: 2026-12-22 14:53 UTC
+heartbeat: 2026-12-22 15:03 UTC
 by: meR4dejB
-outputs: (none yet)
+outputs: claude/http3-switch-emulated, 3bf12f86a
 
 ## Plan
 
@@ -19,6 +19,7 @@ Checked by: per switch, the fetch's bytes after it, its end (complete or error),
 
 ## Resume
 
+2026-12-22 15:03 UTC: Tools at 3bf12f86a on claude/http3-switch-emulated (lab/http3-get, page fetch beside the fill, h3_verdict + tests, mutants caught; local Chromium smoke passed). Next: pre-register docs/transport/evidence/http3-switch.md, push, then the workflow android-emulator-http3.yml.
 2026-12-22 14:53 UTC: claimed. Next: the brief.
 
 ## Result
