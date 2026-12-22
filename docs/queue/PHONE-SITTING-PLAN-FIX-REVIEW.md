@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 03:55 UTC
-heartbeat: 2026-12-22 03:55 UTC
+heartbeat: 2026-12-22 03:56 UTC
 by: wjfwX8XC
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Blind review of PHONE-SITTING-PLAN-FIX (page.md 1a0dcdd4c -> f1a6045ee) against 
 Verdict: no blocker -> "ready to merge: ledger page, commit" (nothing to merge on a branch); blockers -> fix rows appended with their review.
 ## Resume
 
+2026-12-22 03:56 UTC: 2026-12-22 03:56 UTC: B1 read: the named image aa8e4958e lacks the path rows' remote (added by 9d1c98fe4 on lab-tools, not 'only tests'): C5, m3 refutation, native I1/I2 need it -> blocker. Next: B2 recompute, minors, nothing-else diff, then findings.md in docs/queue/PHONE-SITTING-PLAN-FIX-REVIEW/
 2026-12-22 03:55 UTC: claimed. Next: the brief.
 
 ## Result
