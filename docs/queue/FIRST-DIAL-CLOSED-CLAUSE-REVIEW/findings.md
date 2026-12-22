@@ -49,7 +49,7 @@ The departure above points at it: `firstDial` checks `closed` only when a dial f
 A probe (scratch, not pushed; text below): first dial refused, `redialMs` 600, `close` posted 100 ms after the refusal,
 dials counted 1000 ms later: **2 dials, 3 of 3 runs**. The second dial reaches the server; it is refused here, and in the
 product, if it opens, `openSession`'s `closed` test closes it (one handshake for nothing). With
-`if (closed) throw e;` after the sleep in `firstDial` (`client/transport/downloader.js:891`), the probe passes 2 of 2
+`if (closed) throw e;` after the sleep in `firstDial` (`client/transport/downloader.js:891`), the probe passes 1 of 1
 runs and the clause still passes. What it costs a reader: nothing seen; the server and the network pay one handshake for
 a viewer closed during a failing start. Appended: FIRST-DIAL-CLOSED-WAIT-FIX and its review.
 

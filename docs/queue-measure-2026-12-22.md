@@ -315,8 +315,8 @@ Closes 2026-12-29 23:59 UTC.
 | STALL-PAGE-HANG-FIX-2-REVIEW | 12-22 23:15 | STALL-PAGE-HANG-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | FIRST-DIAL-CLOSED-CLAUSE (appended by START-UNDER-BLACKOUT-REVIEW, 12-22 23:20: m1) | 12-22 23:20 | — | `claude/first-dial-closed-clause` from `claude/start-under-blackout` `b8436ca0f`; a test that fails first; draft PR into `claude/release-v0` | 12-28 12:00 |
 | FIRST-DIAL-CLOSED-CLAUSE-REVIEW | 12-22 23:20 | FIRST-DIAL-CLOSED-CLAUSE done | blind, §Reviews; not merged | 12-29 12:00 |
-| FIRST-DIAL-CLOSED-WAIT-FIX (appended by FIRST-DIAL-CLOSED-CLAUSE-REVIEW, 12-23 00:20: m1) | 12-23 00:20 | — | `claude/first-dial-closed-wait` from `claude/first-dial-closed-clause` `2078a05de`; a test that fails first; draft PR into `claude/release-v0` | 12-28 12:00 |
-| FIRST-DIAL-CLOSED-WAIT-FIX-REVIEW | 12-23 00:20 | FIRST-DIAL-CLOSED-WAIT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| FIRST-DIAL-CLOSED-WAIT-FIX (appended by FIRST-DIAL-CLOSED-CLAUSE-REVIEW, 12-22 23:52: m1) | 12-22 23:50 | — | `claude/first-dial-closed-wait` from `claude/first-dial-closed-clause` `2078a05de`; a test that fails first; draft PR into `claude/release-v0` | 12-28 12:00 |
+| FIRST-DIAL-CLOSED-WAIT-FIX-REVIEW | 12-22 23:50 | FIRST-DIAL-CLOSED-WAIT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-FIXES | 12-22 22:05 | LAB-OUT-OF-PRODUCT-FIX done | `claude/release-gather-fixes` from `claude/release-v0`: the reviewed fixes, one draft PR, CI green | 12-24 12:00 |
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATHER-FIXES-FIX (appended by GATHER-FIXES-REVIEW, 12-22 23:45: B1, B2; m1, m2, n1) | 12-22 23:45 | — | `claude/release-gather-fixes`, pulled first; draft PR 679 updated, CI green | 12-25 12:00 |
@@ -2647,7 +2647,7 @@ Blind, §Reviews: the clause's mutant redone, nothing but the rig changed; ends 
 Appended by FIRST-DIAL-CLOSED-CLAUSE-REVIEW (m1, `docs/queue/FIRST-DIAL-CLOSED-CLAUSE-REVIEW/findings.md`). *Plan.* Decided:
 `firstDial` in `client/transport/downloader.js` tests `closed` only when a dial fails, so a `close` during its
 `sleep(redialMs)` still sends one more dial (measured: 2 dials, 3 of 3 runs, the dispatch rig's fake transport). Simplest:
-`if (closed) throw e;` after the sleep (the probe passed 2 of 2 with it); no other loop touched. First the clause, from the
+`if (closed) throw e;` after the sleep (the probe passed with it, 1 of 1 runs); no other loop touched. First the clause, from the
 findings' probe, beside `aClosedClientTriesNoFurtherFirstDial`: a first dial refused, `redialMs` 600, `close` during the
 wait, 1 dial counted; it fails on `2078a05de`. Ruled out if the clause cannot land its `close` inside the wait on the rig
 (then it says so and a longer `redialMs` is used). Checked by: the clause fails without the line and passes with it;
