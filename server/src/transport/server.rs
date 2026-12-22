@@ -771,7 +771,8 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
         tx.try_send(Command::Fill { from: None, to: None }).expect("queue fill");
         assert!(forward(Ok(None), &tx).await.is_break(), "the reader read on after the goodbye");
-        tokio::time::timeout(Duration::from_secs(5), drive(&mut rec, &mut rx, false))
+        let plan = Planner::new(rec.store.frame_count());
+        tokio::time::timeout(Duration::from_secs(5), drive(&mut rec, &mut rx, plan))
             .await
             .expect("the goodbye did not end the loop")
             .expect("drive");
