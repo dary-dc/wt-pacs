@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-22 00:13 UTC: claude/lab-tools = claude/release-lab-tools cdb7ab7ab; node/python tests of the seven pass here (12 suites). Running: scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/LAB-TOOLS-GATHER/gate.log; cd lab && cargo test -p switch-client. Then read CI's gate on claude/release-lab-tools.
 2026-12-22 00:13 UTC: All seven merged on claude/lab-tools cdb7ab7ab, pushed. Next: each tool's tests, the gate, push as claude/release-lab-tools, read CI.
 2026-12-22 00:11 UTC: Merged 592, 583, 590, 591 on claude/lab-tools (pushed). PR 586 (8e88798cf) is on an older base (h3-outage line, 52 commits not in release): its merge conflicts in 52 files; resolving as release's version for every file the line's own commits never touched, by hand for the rest. Next: finish 586, then 585, 584.
 2026-12-22 00:09 UTC: Claimed; all seven commits match their reviews (H3: reviewed 5ef59f0dc + reviewer's line-doc commit 8e88798cf). Next: claude/lab-tools from release-v0 aa8e4958e, merge --no-ff in brief order, push after each, then also as claude/release-lab-tools.
