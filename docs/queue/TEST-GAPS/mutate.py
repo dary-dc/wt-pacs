@@ -1,5 +1,5 @@
 """TEST-GAPS: plant each mutant in a work tree, run its suite, put the file back, append a row to rows.tsv.
-usage: python3 mutate.py WORKTREE [ID...]   (no ID: every mutant, in the seeded order)"""
+usage: python3 mutate.py [--stage2] WORKTREE [ID...]   (no ID: every mutant, in the seeded order)"""
 import os, random, re, signal, subprocess, sys, time
 from pathlib import Path
 
@@ -15,6 +15,15 @@ SUITES = {
     "js": [f"bash {HERE}/js_unit.sh ."],
     "ts": ["bash client/transport/ts/build.sh >/dev/null", "node client/transport/ts/test/run.mjs", "bash client/transport/ts/product_test.sh"],
     "ingest": [CARGO + "pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series"],
+}
+BROWSER = ["node client/contract/run.mjs", "bash client/contract/run_browser.sh", "bash client/viewer/run_check.sh", "bash client/contract/run_wire.sh"]
+TS_BUILD = "bash client/transport/ts/build.sh >/dev/null"
+# Stage 2, survivors only: the gate's further steps that reach the mutant's code (page.md §Method).
+SUITES2 = {
+    "envelope": [CARGO + "native-client", "cargo test --quiet -p series-server --features telemetry", BROWSER[3]],
+    "server": [CARGO + "native-client", "cargo test --quiet -p series-server --features telemetry", BROWSER[3]],
+    "js": BROWSER,
+    "ts": [TS_BUILD] + BROWSER,
 }
 TIMEOUT = 600
 
@@ -32,7 +41,7 @@ def run(tree, cmd):
     return code, round(time.monotonic() - t), out
 
 
-def outcome(tree, mut):
+def outcome(tree, mut, suites):
     path = Path(tree) / mut["file"]
     src = path.read_text()
     if src.count(mut["old"]) != 1:
@@ -40,7 +49,7 @@ def outcome(tree, mut):
     path.write_text(src.replace(mut["old"], mut["new"]))
     spent = 0
     try:
-        for cmd in SUITES[mut["suite"]]:
+        for cmd in suites[mut["suite"]]:
             code, secs, out = run(tree, cmd)
             spent += secs
             if code == "timeout":
@@ -53,21 +62,22 @@ def outcome(tree, mut):
     finally:
         path.write_text(src)
         if mut["suite"] == "ts":
-            run(tree, "bash client/transport/ts/build.sh >/dev/null")
+            run(tree, TS_BUILD)
 
 
 def main():
-    tree, ids = sys.argv[1], set(sys.argv[2:])
+    stage2 = sys.argv[1] == "--stage2"
+    tree, ids = sys.argv[1 + stage2], set(sys.argv[2 + stage2:])
     order = list(M)
     random.Random(SEED).shuffle(order)
-    rows = HERE / "rows.tsv"
+    rows = HERE / ("rows-stage2.tsv" if stage2 else "rows.tsv")
     if not rows.exists():
         rows.write_text("id\tfocus\tsuite\tfile\toutcome\tseconds\tby\n")
     done = {line.split("\t")[0] for line in rows.read_text().splitlines()[1:]}
     for mut in order:
         if (ids and mut["id"] not in ids) or mut["id"] in done:
             continue
-        got, by, secs = outcome(tree, mut)
+        got, by, secs = outcome(tree, mut, SUITES2 if stage2 else SUITES)
         line = "\t".join([mut["id"], mut["focus"], mut["suite"], mut["file"], got, str(secs), by.replace("\t", " ").replace("\n", " ")])
         with rows.open("a") as f:
             f.write(line + "\n")
