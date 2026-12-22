@@ -1,0 +1,28 @@
+{
+ "input": 280,
+ "read": 23379927,
+ "w5m": 0,
+ "w1h": 204526,
+ "out": 92470,
+ "requests": 147,
+ "side_requests": 0,
+ "start_load": 48023,
+ "peak_context": 239031,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 8.1627,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T15:30:22.785Z",
+ "through": "2026-12-22T16:20:18.577Z",
+ "session_id": "f9c78acd-3b33-58f7-8127-feff7fe93869",
+ "line": "usage: 147 requests (0 subagent), read 23380k, write 0 5m + 205k 1h, input 280, output 92k, start load 48k, peak context 239k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$8.16 at list price, claude-opus-5-5, through 2026-12-22 16:20 UTC",
+ "branch": "claude/waste-decode",
+ "remote_session": "cse_01BSzJmwgUKarBsLfctiKcCw",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
