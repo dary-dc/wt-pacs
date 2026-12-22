@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:34 UTC
-heartbeat: 2026-12-22 02:34 UTC
+heartbeat: 2026-12-22 02:35 UTC
 by: 5p1ySR8C
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: claude/relay-hop-cost, <commit>" or fix rows appended to t
 
 ## Resume
 
+2026-12-22 02:35 UTC: 2026-12-22 02:50 UTC: findings pushed (docs/queue/RELAY-HOP-COST-FIX-REVIEW/findings.md): all closed, ready to merge at d487a748b; next: ledger.py done
 2026-12-22 02:34 UTC: claimed. Next: the brief.
 
 ## Result
