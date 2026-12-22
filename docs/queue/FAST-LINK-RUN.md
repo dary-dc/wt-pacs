@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:13 UTC
-heartbeat: 2026-12-22 22:57 UTC
+heartbeat: 2026-12-22 23:03 UTC
 by: qVNMZA5R
 outputs: claude/fast-link-run, b61580703
 
 ## Resume
 
+2026-12-22 23:03 UTC: counted run 51191549660 still running (four cells); waiting with a background poll. Next: rows, summary, results.
 2026-12-22 22:57 UTC: b61580703 (plan off): counted run 51191549660 at 169db3816 running, four cells. The gate cannot run whole here (client/transport/wasm/pkg missing; wasm-pack not installed): its fast-link, ceiling, floors and htj2k checks run and pass. Next: rows into lab/fast-link/rows/, summary, results.
 2026-12-22 22:55 UTC: 169db3816: counted run (run 51191549660) of four cells, ten rounds, page 5d04828ef. Next: when done, download artifacts into lab/fast-link/rows/, summary.py, results section in fast-link.md, design.md line, line doc, PR.
 2026-12-22 22:45 UTC: 5d04828ef: the page's §4 as built (seed fast-link-2026-12-22) pushed before any counted row; smoke at 1000-150 again. Next: plan.json counted (seed, page 5d04828ef), push, wait for the four cells, summary.py, results into fast-link.md.
