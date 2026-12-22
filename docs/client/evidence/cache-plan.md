@@ -1758,7 +1758,9 @@ First picture and fill, 7 pairs, medians, ms: cold 170 → 174 and 1 325 → 1 2
 the pre-registered slowdown (above 10 % with the change slower in 5 pairs or more) is met by no cell.
 
 **Verdict, with its scope.** The looks fell by 86 %, the share by about a third, short of the 5 % the protocol set:
-option (a) is not enough by its own rule. A diagnostic variant, not pre-registered and not interleaved (the in-hand
+option (a) is not enough by its own rule. Its prediction of the looks (at most 5 % of the parent's, about 20 a pass) is
+refuted too: 14.3 %, about 64 a pass, because the merge of the frames in hand calls `owed` on every record the want
+names, decoded ones included (the diagnostic's diff). A diagnostic variant, not pre-registered and not interleaved (the in-hand
 frames picked by state before any look; 2 rounds; rows beside the counted ones), looks 10 444 times, 6 a pass, and
 still shows 14.4 %: the looks are no longer the cost, so a set of the kept, unread frames beside the order (option (b))
 would not remove what is left. What is left is `serveKept`'s own self time (81 samples of 265 in the median reopen

@@ -52,7 +52,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
 | #370 | the client load report, superseded by the visit report (in `claude/release-v0`) |
 | #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
-| #369 | a proposal kept out of the unified branch |
+| #369 | a separate proposal, kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
