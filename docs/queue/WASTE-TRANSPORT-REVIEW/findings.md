@@ -30,9 +30,9 @@ Blind review (this session wrote none of the work) of `claude/waste-transport` a
   `design.md` line and the line doc all say "slow link". Whether the lever cuts it on loopback is not measured. The
   queued fix's forms then need a fast link too (added to its brief).
 * **B2 · The relay run's fixture is not named.** Through `link_impair.py` at its defaults the server declared lost
-  47–64 % of what it sent (exact 119 000–160 000 of 206 000–252 000 datagrams; 2 101–2 205 datagrams a MB, 3× the floor;
-  view 1 473–1 665 a MB, up to 3 357) and ran at MTU 1 200 in 32 of 36 visits (1 452 in L-cwnd view r0, r3, r5, and
-  nowhere else). "20 Mbit/s, 40 ms" alone is not the link measured.
+  46–77 % of what it sent on view and 58–64 % on exact (exact 119 000–160 000 of 206 000–252 000 datagrams; medians
+  2 101–2 205 datagrams a MB, 3× the floor; view 1 473–1 665, up to 3 357) and ran at MTU 1 200 in 33 of 36 visits
+  (1 452 in L-cwnd view r0, r3, r5 only). "20 Mbit/s, 40 ms" alone is not the link measured.
 * **B3 · A source not verbatim.** §Amendment 4 quotes `send_window` as "Maximum number of bytes to transmit to a peer
   without acknowledgment"; quinn-proto 0.11.19 `config/transport.rs` reads: "Maximum number of bytes retained from
   application writes across all streams of a connection", and further "Slices of larger allocations can retain more

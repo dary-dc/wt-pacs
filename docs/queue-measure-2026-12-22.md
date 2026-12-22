@@ -147,6 +147,8 @@ Closes 2026-12-29 23:59 UTC.
 | FINDINGS-WITHOUT-ACTION-REVIEW | 12-22 15:20 | FINDINGS-WITHOUT-ACTION done | blind, §Reviews; not merged | 12-25 12:00 |
 | WASTE-TRANSPORT | 12-22 15:20 | — | `docs/queue/WASTE-TRANSPORT/page.md`, §The waste brief; counts on `claude/waste-transport` | 12-25 12:00 |
 | WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-TRANSPORT-FIX | 12-22 16:50 | — | on `claude/waste-transport` (PR 631): the page, `design.md` and the line doc corrected in place | 12-24 20:00 |
+| WASTE-TRANSPORT-FIX-REVIEW | 12-22 16:50 | WASTE-TRANSPORT-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX | 12-22 17:00 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
@@ -1076,6 +1078,24 @@ so a crash between them leaves no listed frame. Checks: the stored file byte-ide
 or full store still falls back to memory; the copy counter (`lab/waste-client/probe.js`) shows `cache.js` gone.
 
 
+### WASTE-TRANSPORT-FIX
+
+Appended by WASTE-TRANSPORT-REVIEW (`claude/work-ledger:docs/queue/WASTE-TRANSPORT-REVIEW/findings.md`, read it whole).
+*Plan.* Decides nothing new: the page says only what its rows show. Simplest first, no new run: correct in place on
+`claude/waste-transport`, each correction a dated note where the text was (`docs/adr/disk-access.md` §2 the model).
+B1: the memory rise against a fresh server's first loopback session (15.3–16.3 MB exact, 8.8–10.9 view, from
+`counted.jsonl` and `split.jsonl`), so the held memory is not shown to be the slow link's; rescope the floor, the
+ratios, the 5 000-session products, the plain words, the `design.md` line and the line doc; the lever's effect on a fast
+link unmeasured. B2: the relay's loss (46–77 % view, 58–64 % exact, of datagrams sent) and MTU 1 200 (33 of 36 visits)
+named as the fixture. B3: the `send_window` quote verbatim from quinn-proto 0.11.19, with its "Slices of larger
+allocations" sentence. m1–m6 as listed. A new run only if a correction cannot be stated from the rows; then its page
+first. Checked by: `summary.py` reproducing every number quoted; `scripts/comment_budget.sh`; the gate where the
+container can run it, else named.
+
+### WASTE-TRANSPORT-FIX-REVIEW
+
+By §Reviews.
+
 ### WINDOW-FOLLOWS-CWND-FIX
 
 Appended by WASTE-TRANSPORT (`claude/waste-transport:docs/transport/evidence/transport-waste.md` §6): by default a
@@ -1092,6 +1112,8 @@ lever interleaved, counting peak memory a session, the fill's time and each ask'
 neither the fill nor an ask is worse beyond the arms' spread on any form. If adopted: the default flipped in
 `server/src/transport/`, a test that fails without it (mutated), the gate green; the merge waits on the owner's word on
 T3 (`docs/transport/design.md`). Not adopted: the page says why, and nothing changes.
+
+*Added by WASTE-TRANSPORT-REVIEW (12-22 16:45):* the default's rise is the same on a fresh server's first loopback session (15.3–16.3 MB exact, 8.8–10.9 view) as through the relay, and that relay dropped 46–77 % of what was sent at MTU 1 200; so add a fast form (loopback, or 1 Gbit/s at 1 ms, no loss) to the three, and name each form's loss and MTU.
 
 ### WINDOW-FOLLOWS-CWND-FIX-REVIEW
 
