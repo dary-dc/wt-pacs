@@ -121,10 +121,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   twice in `WT1` and, less, in `d6959ad1c`'s visits, so why `d6959ad1c`'s scroll ties is not found (its review's B1 and
   m1–m3 fixed 12-22, words only). Owed: that fix's blind review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
   stopped too); the WASM client's stop.
-* The stop on the product's viewer and under a keep part (2026-12-22, `claude/stop-keep-reach` from
-  `claude/jump-wait-scroll-cost`, draft PR into `claude/jump-wait`, page §8): the stop now spares only the keep reach's
-  whole groups (`keepReach()`, tested, mutated); on the viewer no effect of the stop on a far jump is shown, so by §8's
-  rule it is not proposed there. Owed: its blind review; the owner's choice on PR 632 (keep the stop or remove it).
+* The stop on the viewer and under a keep part (12-22, `claude/stop-keep-reach`, draft PR into `claude/jump-wait`,
+  page §8): the stop spares only the keep reach's groups (`keepReach()`, tested, mutated); on the viewer no effect of
+  the stop on a far jump is shown, so by §8's rule it is not proposed there. Owed: its blind review; the owner's
+  choice on PR 632 (keep or remove the stop).
 
 ## Waits for the owner
 

@@ -344,7 +344,7 @@ result.
 ## 8 · The stop under a keep part, and on the product's viewer
 
 Protocol written 2026-12-22, pushed before its first counted visit, by the session that built the change. Behind it:
-[`keep-ahead-depth.md`](../../client/evidence/keep-ahead-depth.md) §7 on `claude/keep-ahead-depth` (*derived*): under
+`docs/client/evidence/keep-ahead-depth.md` §7 on `claude/keep-ahead-depth` `155ce6e33` (*derived*): under
 any keep part (`keepMs` > 0) the stop spared the whole keep order, every frame past the decode part, so it stopped no keep
 frame; and on the product's viewer the jump went to its slow mode with a stop of either kind 29 of 48 times, without
 15 of 40 (§7.1 there, Fisher one-sided p 0.03).
@@ -378,7 +378,7 @@ modes) at most the reference's plus the larger of 2 and the A/A count gap (`N2`'
 | `WC` | this branch: the capped stop | *wider* |
 
 **Rig** as `keep-ahead-depth.md` §4 (`lab/jump-stop-viewer/run.mjs`, from `claude/keep-ahead-depth`
-`lab/keep-ahead-depth/run.mjs`): the product's viewer, worker view, a fresh headless Chromium a visit; both planes through
+`155ce6e33` `lab/keep-ahead-depth/run.mjs`): the product's viewer, worker view, a fresh headless Chromium a visit; both planes through
 `lab/scripts/link_impair.py` on core 3 (20 ms one way, 20 Mbit/s, a 170-packet queue, no loss), the driver and browsers
 on cores 0 to 2; series `dbts_b1-q8-g8` (n 50, W 15, groups of 8). Cells **JUMP** (0.5 s after the decode part is held,
 to frame 49; its wait) and **SCROLL** (3 s still, 1 to 49 a step 100 ms after each frame shows; summed wait, reported
