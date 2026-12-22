@@ -167,8 +167,10 @@ arm, so a median of 8 says which mode it landed on, not what the change does. Th
 `lab/order.mjs`'s order; rounds 1 to 16 (round 0 a smoke, `rows/modes-smoke.jsonl`, not counted); rows
 `lab/return-seen-wait/rows/modes.jsonl`; counted by `modes.py`, pushed with this section. Rig and fixtures as §3.
 
-**Slow modes**, fixed from §6's 119 rows before this run (*derived*; on them each splits the arms' visits with no visit
-between the modes):
+**Slow modes**, fixed from §6's 119 rows before this run (*derived*; on them SIL30's and SCROLL's lines each split the
+arms' visits with no visit between the modes; RETURN's does not: *corrected 2026-12-22*, this line said so of all three,
+but RETURN's 600 ms sits 1 ms under N's 601 ms visit, the next below it 578, so RETURN is not cleanly bimodal on §6's
+rows either):
 
 * **RETURN**: the return's wait over 600 ms (§4's slow mode; §6: N 2 of 8, N2 0 of 7, F 0 of 8).
 * **SIL30**: the longest step is step 15 (the silence's wait at about 1.4 s rather than step 17's 0.7 s; §6: N 2,
@@ -240,3 +242,36 @@ controls', so §8's stamped visits were not run.
 * **Scope**: as §7: one series (`dbts_b1-q8-g8`), one link (20 Mbit/s, 40 ms, a userspace relay), a 4-core cloud
   container with the browsers on three and AV1 decoded in software, headless Chromium; §9's container is not §6's.
   No phone.
+
+## 11 · The deciding run, by ranks: pre-registered 2026-12-22 before its first counted visit
+
+Written by the session that runs it, which ran none of §4 to §9, from the review of §8 to §10
+(`claude/work-ledger:docs/queue/RETURN-SEEN-WAIT-FIX-REVIEW/findings.md` §4). §9 shows RETURN's waits continuous on
+this container, so a slow line drawn elsewhere discards most of the signal; this run compares the waits by rank.
+SCROLL and SIL30 showed no rise in two runs (§6, §9) and are not run again; JUMP, the other one-step cell, is the guard.
+
+**Arms** N, N2 (`524e57ed0`) and F (`278ec340b`), as §5; **cells** RETURN and JUMP as written in `run.mjs`;
+`lab/order.mjs`'s order; rounds 1 to 32 (round 0 a smoke, `rows/ranks-smoke.jsonl`, not counted); rows
+`lab/return-seen-wait/rows/ranks.jsonl`; computed by `ranks.py`, pushed with this section. The wait of a visit is its
+last step (the return, or the jump). Rig and fixtures as §3.
+
+**The test**: a one-sided Mann-Whitney rank-sum test, mid-ranks for ties, its p by permutation (200 000 relabelings,
+seed 1, p = (hits + 1) / (draws + 1)); the effect is P(first faster) = 1 − U / (n₁ n₂).
+
+**Rule** (stated before the run; N and N2 are the same tree, so they are pooled as the control and their mutual test
+is the noise):
+
+* **RETURN falls** when F's 32 returns rank below N's and N2's 64 pooled at p < 0.05.
+* **JUMP rises** when N's and N2's 64 jumps pooled rank below F's 32 at p < 0.10 (the looser bar on the side of the
+  change's risk).
+* **F is proposed** if RETURN falls and JUMP does not rise; otherwise not proposed.
+* N against N2, both ways and on both cells, is reported as the noise; it changes nothing in the rule.
+
+**Predictions** (D, from §9's rows resampled, the review's §4): power about 0.87 for RETURN at 32 against 64, P(F
+faster) near 0.66 if §9's effect holds. JUMP (§6): a tie, F as fast as N or faster (§5); N2's jumps met a slow mode
+near 1.1 s in 6 of 8 visits there against N's 3, so the control's jumps may spread wide. *Refuted* if RETURN's P(F
+faster) is 0.5 or less, or JUMP rises.
+
+**What each outcome leads to**: F proposed, the branch is ready to merge at its tip with the change; not proposed,
+`278ec340b`'s change and its test are reverted on the branch by a revert commit and the evidence merges alone.
+
