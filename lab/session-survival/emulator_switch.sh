@@ -53,6 +53,10 @@ for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version > "$OUT/devto
 cat "$OUT/devtools-version.json"
 echo "flags: $(adb shell cat /data/local/tmp/chrome-command-line)" | tee -a "$OUT/browser.txt"
 
+log "diagnosis load, not counted: the page's console for 20 s"
+python3 lab/phone/devtools.py --adb "$(command -v adb)" console --seconds 20 \
+  --url "http://localhost:8792/$HERE/index.html?variant=built&fill=60&pace=500" > "$OUT/console.jsonl" || true
+head -c 4000 "$OUT/console.jsonl"
 echo "clocks: emulator $(adb shell date +%s%3N) host $(date +%s%3N)" | tee "$OUT/clocks.txt"
 log "handover run"
 python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
