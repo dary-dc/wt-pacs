@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:30 UTC
-heartbeat: 2026-12-22 15:30 UTC
+heartbeat: 2026-12-22 15:34 UTC
 by: zv6m1v1p
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ committed on `claude/waste-client`; the table recomputed by a script from them; 
 
 ## Resume
 
+2026-12-22 15:34 UTC: 16:05 UTC: plan pushed; built server, fixture generator lab/waste-client/make_series.sh (600 frames 512² CT, running), writing the CDP count harness lab/waste-client/count.mjs; next: page.md pushed before the first counted run
 2026-12-22 15:30 UTC: claimed. Next: the brief.
 
 ## Result
