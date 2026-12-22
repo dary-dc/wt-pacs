@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:55 UTC
-heartbeat: 2026-12-22 14:16 UTC
+heartbeat: 2026-12-22 14:26 UTC
 by: XHh2uu2J
 outputs: claude/release-gather-studies 55da266aa, draft PR 624
 
 ## Resume
 
+2026-12-22 14:26 UTC: 2026-12-22 14:26 UTC: waiting on CI gate at 55da266aa (PR 624); next: on green, done; on red, fix and push
 2026-12-22 14:16 UTC: 2026-12-22 14:16 UTC: CI gate red at 502de48dd on check_personal_paths (one-run workflows, rootless env.txt); left out at 55da266aa, docs point at the commits; next: wait CI gate, then done
 2026-12-22 14:04 UTC: 2026-12-22 14:04 UTC: draft PR 624 open at 502de48dd; local gate cannot run (no built WASM transport); next: wait CI gate on 502de48dd, then done
 2026-12-22 14:03 UTC: 2026-12-22 14:03 UTC: line docs rewritten at 8da10a37f (PR number placeholder #NNN); next: gate --brief, draft PR into claude/release-gather-product, replace #NNN
