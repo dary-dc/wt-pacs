@@ -41,6 +41,7 @@ measured, and every result names its fixtures.
 
 | PR | what | state |
 | --- | --- | --- |
+| #637 | lab code out of the product: server arms under `lab-levers`; clock sources, paint settle to `lab/` | draft into `claude/release-v0` 12-22; review next |
 | #490 | hardware decode on one screen ([`../decode/hardware.md`](../decode/hardware.md) §On one screen, §19), reviewed, its fix reviewed, no blocker | draft into `main`; the owner's word |
 | #398 | stage A1: this line's 34 branches into `claude/unified-codecs` (five by `-s ours`, call M1: [`../av1/README.md`](../av1/README.md) §Paths kept in history only); blind review in its body, no blocker | draft; its branch in the release; `av1-paint-depth` (#309, open, outside the release) stays out (call M6) |
 | #408 | HTJ2K A1 | draft into `claude/unified`; branch outside the release |
