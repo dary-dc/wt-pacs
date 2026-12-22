@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 13:48 UTC
+heartbeat: 2026-12-22 14:06 UTC
 by: kzdXMMru
 outputs: claude/jump-wait
 
 ## Resume
 
+2026-12-22 14:06 UTC: e939c902b: page amended before counted (pilot net logs; candidates WT1 4bb4789f9, WT d6959ad1c). Smoke run in flight; then jump-wait.json mode counted (2 forms x 2 runs), then jump_wait_summary.py on the rows, results in the page §6
 2026-12-22 13:48 UTC: pilot run 51069583218 still in flight (started ~13:56); local commits a summary script and the workflow's path filter pushed. Next: read the pilot, set mode counted
 2026-12-22 13:29 UTC: pilot run 51069583218 (c40, c150, 5 arms x 5 kinds x 2 rounds, net logs) in flight; jump_wait_summary.py committed locally (push waits: a push re-runs the workflow). Next: read the pilot, set mode counted with its timeouts
 2026-12-22 13:26 UTC: e558cdbeb: page pushed (decision, sources, predictions) before any counted run. Pilot run 51068530014 (c40, c150, net logs) in flight; 51069050698 cancelled (a page push re-ran the pilot). Next: read the pilot, set jump-wait.json to counted with WT0' and its timeouts
