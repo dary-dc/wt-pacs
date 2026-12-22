@@ -2,7 +2,8 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
+//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones] [--leave]
+//   --leave: one place for the address; a page left, by another page or by closing its tab, gives it back within 1 s
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
@@ -55,7 +56,7 @@ function metadataOf(sbnd) {
 }
 
 /** A series served: the server on a fresh cert, the static host told its metadata and transport, every request logged. */
-async function host(sbnd, name) {
+async function host(sbnd, name, perAddress = 64) {
   const key = `${T}/${name}-key.pem`;
   const cert = `${T}/${name}-cert.pem`;
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
@@ -65,7 +66,7 @@ async function host(sbnd, name) {
   const port = await freeUdpPort();
   // Every page dials from one address, and a closed page's session can stay counted: docs/transport/evidence/admission.md §2026-12-16.
   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
-    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", "64"], { stdio: ["ignore", "pipe", "inherit"] });
+    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", String(perAddress)], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
@@ -479,6 +480,28 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
   return runs;
 }
 
+/** With one place for the address, a page left by either way gives it back within 1 s: the next page fills, exact. */
+async function onLeaving(name, url, codec, decoder) {
+  const { browser, context } = await chromium();
+  const runs = [];
+  try {
+    for (const [way, leave] of [["left for another page", (tab) => tab.goto("about:blank")], ["its tab closed", (tab) => tab.close()]]) {
+      const before = await tabOf(context, url);
+      judge(`${name}, before ${way}`, before.r, null, codec, decoder);
+      await leave(before.tab);
+      await new Promise((r) => setTimeout(r, 1000));
+      const after = await tabOf(context, url);
+      judge(`${name}, 1 s after a page ${way}`, after.r, null, codec, decoder);
+      await after.tab.close();
+      await new Promise((r) => setTimeout(r, 1000));
+      runs.push([`${name}, 1 s after a page ${way}`, after.r]);
+    }
+  } finally {
+    await browser.close();
+  }
+  return runs;
+}
+
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 
 /** Every way the page can fall short, each by name. */
@@ -565,6 +588,11 @@ if (process.argv.includes("--tabs")) {
   const codec = metadataOf(sbnd).codec ?? "htj2k";
   const { url, requests, key } = await host(sbnd, "series");
   runs.push(...(await acrossTabs(`series (${codec})`, url, key, requests, codec, arg("--decoder"))));
+} else if (process.argv.includes("--leave")) {
+  const sbnd = path.resolve(arg("--series"));
+  const codec = metadataOf(sbnd).codec ?? "htj2k";
+  const { url } = await host(sbnd, "series", 1);
+  runs.push(...(await onLeaving(`series (${codec})`, url, codec, arg("--decoder"))));
 } else if (arg("--restart")) {
   await acrossARestart(arg("--url"), arg("--restart"));
 } else if (arg("--url")) {
