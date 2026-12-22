@@ -48,5 +48,5 @@ that wrote none of it. Fixes made by this review on its own branch, `claude/migr
 
 ## Verdict
 
-No blocker open on `claude/migration-docs-review` `69c3fa164` (CI: see the status file). The two fix commits are this review's
+No blocker open on `claude/migration-docs-review` `45954012a`: CI gate and deploy green there (run 50926717318, on `claude/release-migration-docs-review`). The three fix commits are this review's
 own and want a reader before the merge (MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW).
