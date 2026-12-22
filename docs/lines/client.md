@@ -32,6 +32,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 `claude/release-v0`, under review): a lost decode whose re-dial fails is failed as lost (`downloader.js` `toWire`), and a
 level series' whole checked false clears its slice (`controller.js` `#failedCheck`); each held by a test that fails on its
 reverted fix.
+2026-12-22: the review's blocker closed on the same branch: a level picture arriving after its whole checked false is not
+put (`controller.js` `take`), with its own test; the slice-clearing test now holds the controller's own repaint.
 
 **Known, not carried by a row:**
 
