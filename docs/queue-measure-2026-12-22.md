@@ -237,6 +237,8 @@ Closes 2026-12-29 23:59 UTC.
 | IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
 | EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
 | EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
+| LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 18:20) | 12-22 18:20 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
+| LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 18:20 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -1499,3 +1501,19 @@ Checked: each number traced to its source line; no prediction written after a co
 ### EXACT-PAUSES-PREDICT-REVIEW
 
 By §Reviews: every cell and arm of §5 has a prediction and a refutation, each traced to its source; the brief's sentence corrected; nothing else changed.
+
+### LAB-OUT-OF-PRODUCT-FIX
+
+*Plan.* Appended by LAB-OUT-OF-PRODUCT-REVIEW (`docs/queue/LAB-OUT-OF-PRODUCT-REVIEW/findings.md`, m1 to m5; no blocker).
+Decided: the lab clock sources no one runs go. (1) m1: `git grep` again that nothing but its test reaches `lab/frame-clock/sources.js`;
+if so delete it, its test and its gate step, and point `clock.js`'s line and `docs/client/evidence/frame-clock-in-a-worker.md` at the
+commit that last held them; if a caller is found, keep it and do m2 (a test that `raf` stops, its mutant killed). Tell ISOLATION-NEED's
+status file that its `wait` reason is gone. (2) m3: `client/paint/README.md`'s correction says the mutant survives most runs, not always.
+(3) m4: `docs/paths-inventory.md` C8 follows. (4) m5, optional: `Fill::new` as one literal with the `cfg`'d field. Each its own commit;
+no behaviour of the product changes. *Checked by:* `cargo test` both builds, the node steps the gate runs, `check_lab_absent.sh`,
+comment budget; what the container cannot run named.
+
+### LAB-OUT-OF-PRODUCT-FIX-REVIEW
+
+By §Reviews: m1's absence of callers checked again, nothing outside m1 to m5 changed; ends "ready to merge: branch, commit" or fix rows.
+
