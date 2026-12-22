@@ -91,5 +91,61 @@ inside its first visit, no row kept, because its CPU samples were self-only; a s
 the change. The counted run is on `94178ce35`: the same probe, coverage and session, the samples also inclusive and
 each target named by its CDP session. Nothing above changed.
 
-Not yet run. The rows will be at `lab/waste-client/rows/` on `claude/waste-client`, the table recomputed from them by
-`lab/waste-client/table.py`.
+**Run.** 2026-12-22 15:41–15:45 UTC, `94178ce35`, 5 rounds × (cold, reopen), every visit shown and filled. Rows:
+`lab/waste-client/rows/2026-12-22.jsonl` on `claude/waste-client` (`8a5abc31b`); the table below is
+`python3 lab/waste-client/table.py` on them, median (range) of 5. *Measured* are counts; *theory* is the floor column.
+CPU is in 200 µs samples of the thread's busy time (idle and the probe's own frames out), a share on this container.
+
+**The session's shape moved with timing.** On the loopback the window (512 frames) filled in about a second, so in
+rounds 1–4 the 30 steps ended after the fill and the jump asked 88 misses; only in round 0 did the jump land inside the
+fill (89 frames held), asking 511. The counts below are the same in both shapes but where said.
+
+| # | resource | floor (theory) | cold, counted | reopen, counted | ratio | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 | frames on the wire | 600 / 0 | 600 (600–631) | 0 | 1.0 (1.05 in round 0) | needed: the 31 are the ended run's frames in flight when the jump's ask ended it, sent again (`downloader.js` `serveWant`, *a head the ended run had in flight crosses twice*; `re-asking-the-fill-after-an-ask.md`) |
+| R2 | MB received | 158.2 / 0 | 158.2 (158.2–166.3) | 0.0 | 1.0 (1.05) | as R1 |
+| R3 | decodes ÷ `FrameStore.put` | 600 ÷ 600 | 600 ÷ 600 | 600 ÷ 600 | 1.0 | nothing |
+| R4 | wants sent / indices | 2 / the misses | 1 / 88 (88–511) | 1 / 88 | ≤ 1 | nothing: the store's dedup held the whole scroll to no want |
+| R5 | messages a frame | 4 | 5.0 | 4.0 | 1.25 cold | needed-ish: the fifth is `cached` (`downloader.js` `toCache`), the telemetry's counts and `?strip=1`'s kept cells; a few hundred bytes a frame, below the bar |
+| R6 | JS copies of each coded byte, downloader | 1 | 3.0: `take` 0.99, `dispatch` 1.0, `store` 1.0 | 0 | 3.0 | `take`: the default reader's assembly, the open owner decision on BYOB (`docs/CLIENTS.md` §Reading a frame whole); `dispatch`: needed (the bytes are transferred to a decoder); **`cache.js` `store`: waste**, one whole copy (158 MB a cold visit) to put the 8-byte digest after the bytes in one buffer |
+| R7 | hash passes over coded bytes | 1 / 1 | 0.99 | 0.99 | 1.0 | needed (decided 2026-10-11); `cache.js` `digest` is 654 of the downloader's 2 852 busy samples cold, 378 of 1 075 reopen |
+| R8 | `wantOrder` calls | 33 | 1 792 (1 786–1 884) | 1 794 | **54** | **waste**: `controller.js` `#arrived` runs `#have` (→ `want()` → `#parts` → `wantOrder`) and `#fillSize` twice (→ `#parts` → `wantOrder`) for every frame landed, each a sort of all 600 frames; the order moves only when the reader does. **2 091 (1 850–2 221) of the view worker's 3 655 busy samples, 57 %** cold, 2 022 of 3 517 reopen |
+| R9 | `serveKept` passes / `owed` callbacks | 602 / O(frames) | 1 803 / 810 776 | 1 798 / 808 216 | 3.0 / ≈ 450 a pass | **waste**: `downloader.js` `serveKept` runs from every `pump` and `serveWant` and filters the whole decode order each time, cold too when the cache holds none of it; **740 (411–851) of 2 852 busy samples, 26 %** cold, 412 of 1 075 (38 %) reopen |
+| R10 | timers set, downloader | ~1 a dispatch + 1 a run | deadline 600, stall watch 688 (688–1 143) | 600, 0 | 1.1 a frame for the watch | needed to slide the stall deadline; `watch` 75 busy samples cold (3 %): below the bar |
+| R11 | wake-ups while still (5 s) | 0 | 1 stall watch + 5 telemetry polls | 5 telemetry polls | — | the polls are `?telemetry=1`'s panel, once a second by design (`viewer.js` `poll`; off by default). **The one stall-watch firing refutes the prediction of 0**: `watch`'s timer, armed while the last frames were owed, fires once about 3 s after the last byte, finds nothing owed and arms nothing. By the bar as written a wake-up while still is material; it is one callback a fill, and the stall's arming is being rewritten already (the queue's row on the stall's start, appended 2026-12-22), so no row of its own here |
+| R12 | memory held after the stop | 256 MiB | 264 (view worker 257.0, downloader 2.8) | 264 | 1.03 | nothing |
+| R13 | OPFS writes / reads | 600 / 600 | 600 written (the reopen lists 600 kept) | 600 reads | 1.0 | nothing. The probe's OPFS-handle wrappers counted nothing (its defect, not the product's); writes are counted by the reopen's listing, reads by `Blob.arrayBuffer` |
+
+Seen here, owned by another area: the paint rebuilds and uploads the 65 536-entry window table on every paint
+(`paint-worker.js` `windowPass`, 716 of the view worker's busy samples), the DECODE area's page row P6.
+
+**Predictions against the result.** R1–R4, R12, R13 as predicted. R5, R6 (4 copies counted as 3 in JS plus the hash's
+copy into WASM, as predicted), R8 (54×, predicted ≈ 50×) and R9 as predicted, and R8 and R9 are past the 5 % bar.
+R10 as predicted. R11 refuted: one wake-up, not zero.
+
+## Actions
+
+Three fix rows, each with its review, appended to `docs/queue-measure-2026-12-22.md` (each needs this row's review):
+
+1. **The want order once a want** (R8): `controller.js` computes the order and its decoded part when the want changes,
+   and `#arrived` reads them; expected `wantOrder` calls ≈ 33 and the view worker's busy samples about halved.
+2. **The kept pass on need** (R9): `serveKept` does no pass over the decode order when nothing of it is kept and not in
+   hand; expected `owed` callbacks O(frames) and a quarter to a third of the downloader's busy samples gone.
+3. **The cache's write without the copy** (R6): `cache.js` `store` writes the bytes, then the 8-byte digest, through
+   the one writable; expected copies 2 (`take`, `dispatch`), 158 MB less garbage a cold visit, the file format unchanged.
+
+Not acted on, with why: R5's `cached` message (below the bar); R6's `take` copy (an open owner decision);
+R7 (decided); R10's watch (3 %); R11's one firing (above).
+
+## For the owner, in plain words
+
+One reading session on a 600-slice CT-like series (a cold open, 30 steps, a jump to the end, the fill, five seconds
+still, then the same again with the cache warm) was counted function by function from outside the product. The
+bytes, frames, decodes, memory and disk files are what the session needs and no more (each within 5 %). Two places
+burn CPU for nothing: the view worker re-sorts the whole series' order two or three times for every frame that
+arrives, though the order only changes when the reader moves (about 1 800 sorts where 33 do; more than half of that
+thread's work during a fill, the thread that also paints), and the downloader re-scans its whole want for kept frames
+on every event (a quarter to a third of its work). And the cache copies every frame once more than it needs to, to
+append an 8-byte checksum. Each has a fix row with a review; each must show by an interleaved run that it slows
+nothing. These are counts on a cloud container over the loopback: on a phone the same work costs more time, but no
+phone time is claimed here.
