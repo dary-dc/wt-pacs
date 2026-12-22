@@ -445,7 +445,7 @@ Sources: RFC 9000, RFC 9002, RFC 9308 (rfc-editor.org text, fetched 2026-12-20);
 `net/quic/quic_chromium_client_session.cc` `829f8af76ce4`, added by the fix of 2026-12-20); Android's
 `ConnectivityManager.NetworkCallback` and `Network.bindSocket` references and the WICG Network Information draft
 (fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`; re-read at `claude/release-v0` `aa8e4958e` with PR 592 on
-2026-12-22, each difference corrected in place and dated (the list: `claude/work-ledger:docs/queue/OLD-BASE-AUDIT/audit.md`). The
+2026-12-22, each difference corrected in place and dated (the list of claims in the work ledger, `claude/work-ledger`). The
 phone's rows are one phone, one Chrome, one carrier at one place, one host, reading pace only; RTTs are the server's first
 samples. Nothing was run; every band past §5's table is derived or theory. Safari and Firefox are not covered.
 
