@@ -153,6 +153,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-FIX-REVIEW | 12-22 16:15 | WASTE-TRANSPORT-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
 | WASTE-TRANSPORT-UNITS | 12-22 16:30 | — | on `claude/waste-transport` (PR 631): the memory's unit, the loopback ratio, the plain words, one rounding, corrected in place | 12-25 12:00 |
 | WASTE-TRANSPORT-UNITS-REVIEW | 12-22 16:30 | WASTE-TRANSPORT-UNITS done | blind, §Reviews; not merged | 12-26 12:00 |
+| WASTE-TRANSPORT-ROUNDING | 12-22 17:30 | — | on `claude/waste-transport` (PR 631): two roundings corrected in place | 12-26 12:00 |
+| WASTE-TRANSPORT-ROUNDING-REVIEW | 12-22 17:30 | WASTE-TRANSPORT-ROUNDING done | blind, §Reviews; not merged | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX | 12-22 16:30 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
@@ -1259,6 +1261,18 @@ server's session". n4: ACKs 350–354. Simplest first: label MiB where a number 
 against a decimal MB. Checked by: every changed number recomputed from `lab/transport-waste/rows`; no other text moved.
 
 ### WASTE-TRANSPORT-UNITS-REVIEW
+
+By §Reviews.
+
+### WASTE-TRANSPORT-ROUNDING
+
+Appended by WASTE-TRANSPORT-UNITS-REVIEW (`claude/work-ledger:docs/queue/WASTE-TRANSPORT-UNITS-REVIEW/findings.md` m1,
+m2). *Plan.* Decides nothing; no run. On `claude/waste-transport`, in `docs/transport/evidence/transport-waste.md` only,
+each a dated note where the text was: m1, L-on's exact median in MB is 16.9 (16 552 KiB = 16.949 MB), not 17.0, at the
+two places it is quoted; m2, WT's exact range on the relay is 15.9–16.4 MiB (smallest row 16 328 KiB), not 16.0–16.4.
+Checked by: both recomputed from `lab/transport-waste/rows/memory.jsonl`; no other text moved.
+
+### WASTE-TRANSPORT-ROUNDING-REVIEW
 
 By §Reviews.
 
