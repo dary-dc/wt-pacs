@@ -89,13 +89,14 @@ picture), recomputed by `python3 lab/waste-decode/summary.py lab/waste-decode/ro
 index, `rows-indexed.jsonl` (seed 20261223), for which frames were decoded twice. The counter check
 (`rows-mutation.jsonl`): a doubled `texSubImage2D` counted 84 uploads for 42 shown, a doubled copy out of the heap 2 S a
 decode. **Misses**: in the indexed set, 7 of its first 14 runs read the browser's own first tab instead of the one the
-session drove (no first picture seen; left out and named by `summary.py`); fixed in the harness and those cells run again.
+session drove (no first picture seen; left out and named by `summary.py`); fixed in the harness, and four cells run again
+(`r4`, `r5`), every one with its first picture; G 8 has two rounds there.
 Nothing in `rows.jsonl` missed. Median (range) over the rounds; S = a frame's sample bytes; a *switch* is a paint of a frame
 other than the last one painted.
 
 | resource | floor | `dbts_a1` (N 56, B 56) | `dbts_b1` (N 50, B 15) | AV1 view G 1 / G 8 + exact | counted ÷ floor | needed or waste |
 | --- | --- | --: | --: | --: | --: | --- |
-| decodes | frames held + evicted frames shown again | 56 | 57 (51–58) | 56 / 56 | 1.0 / 1.14–1.16 / 1.0 | needed (below) |
+| decodes | frames held + evicted frames shown again | 56 | 57 (51–58); indexed set 58 (57–62) | 56 / 56 | 1.0 / 1.14–1.24 / 1.0 | needed (below) |
 | coded bytes into a decoder's heap, a decode | 1 × coded | 1 | 1 | — (WebCodecs) | 1.0 | needed |
 | samples out of the decoder's heap, a decode | 1 S | 1 S | 1 S | — | 1.0 | needed |
 | samples copied for the XXH3 check, a decode | 0 | 1 S | 1 S | 0 (views carry no digests) | — (floor 0) | **waste**, fix structural |
@@ -107,9 +108,11 @@ other than the last one painted.
 | decoders alive once nothing is owed, their WASM heaps | 0 | 3, 38.7 MB | 3, 95.2 MB | 4, 4.3 MB (the exact series' decoder, never used) | — (floor 0) | **waste with a trade-off**: fix row with its run |
 | decoded frame memory held (view worker's `ArrayBuffer` bytes ÷ min(N, B)·S) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | needed |
 
-**Decodes** (`rows-indexed.jsonl`, `dbts_b1`): every frame decoded once, and frames 23–30 (7 or 8 of them) twice: decoded
-ahead while the reader scrolled forward to slice 20, let go over the budget when the reader jumped to 49, decoded again as the
-reader scrolled back toward them. Their coded bytes came from the downloader's cache, not the wire. Of the decodes, 21–23
+**Decodes** (`rows-indexed.jsonl`, `dbts_b1`, three rounds): every frame decoded once, and 7, 8 or 12 frames (of 19–30)
+twice: decoded ahead while the reader scrolled forward to slice 16–20, let go over the budget when the reader jumped to 49,
+decoded again when the reader came back to 29 and the fill's window reached below it. Only slice 29 of them was shown again;
+the rest were the window ahead of the reader, as the first time. One round of six crosses 1.2 (62 ÷ 50 = 1.24). Their coded
+bytes came from the downloader's cache, not the wire. Of the decodes, 21–23
 were of frames the session never showed (`dbts_a1`: 14–15): the fill's window ahead, the design's rule
 (`docs/client/design.md` §Rules, the fill to the window). Needed by the budget and the fill as designed.
 
