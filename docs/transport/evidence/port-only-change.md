@@ -83,6 +83,31 @@ RFC 9000 above; unmeasured).
 Owed: the two tests on a host with IPv6 against a real `[::]` socket (`cargo test -p series-server --lib
 _congestion_window` with `DualStackView` replaced by `bind: None`), found by this measurement.
 
+## IPv6: a real `[::]` socket (protocol 2026-12-22, written and run by the same session)
+
+**Decides** whether the fix above is complete: whether what the emulation showed holds on the kernel's own
+dual-stack socket, and what an IPv6 client gets. Outcomes: (a) every prediction below holds: the fix is complete as
+scoped, and the IPv6 port-only reset stands as quinn's choice, recorded for the owner; (b) the IPv4-mapped port-only
+change resets with the fix, or a new address keeps the window: the fix is incomplete, fixed here with its failing test
+first; (c) the tests cannot run (no IPv6 on the runner): owed again, scope unchanged.
+
+**Fixture**: a GitHub-hosted `ubuntu-24.04` runner (IPv6 on loopback; `fd00::2/128` added to `lo`), the workflow
+`.github/workflows/ipv6-port-change.yml` driving `lab/port-change/run.sh`; loopback only, no NAT, no timing quoted.
+The server is `build_endpoint` with no `--bind` (the default `[::]`, `IPV6_V6ONLY` off), raw QUIC, Cubic; the move
+is the one above (8 MiB, then the client's endpoint rebinds with nothing in flight). Four tests in
+`server/src/transport/server.rs`, ignored where IPv6 is missing:
+
+| test | client: from → to | prediction, with the fix | prediction, without it |
+| --- | --- | --- | --- |
+| `on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window` | 127.0.0.1 → 127.0.0.1, new port | kept | reset to 12 000 B (fails) |
+| `on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window` | 127.0.0.1 → 127.0.0.2 | reset | reset |
+| `an_ipv6_clients_port_change_resets_the_window` | ::1 → ::1, new port | reset (quinn keeps IPv4 only) | reset |
+| `an_ipv6_clients_new_address_resets_the_window` | ::1 → fd00::2 | reset | reset |
+
+Each arm (with the fix, without it) is built once and run 5 times, the 10 runs in an order seeded `20261222`.
+Refuted by any cell off its prediction, each reported. Two mutants of the fix, run once: comparing addresses without
+the IPv4 condition must fail the third test; keeping the window always must fail the second, third and fourth.
+
 ## For the owner, in plain words
 
 When a phone's carrier quietly changes the port its traffic leaves from, the server is allowed to keep sending at
