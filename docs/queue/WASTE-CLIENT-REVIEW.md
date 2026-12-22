@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:56 UTC
-heartbeat: 2026-12-22 15:56 UTC
+heartbeat: 2026-12-22 15:58 UTC
 by: sc7iQreC
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ command); ends "ready to merge" or blockers with fix rows appended to the queue 
 
 ## Resume
 
+2026-12-22 15:58 UTC: 16:15 UTC: history, table.py recompute and code read done (claude/waste-client 0acec6f46); next: findings.md, M1/M2 notes on KEPT-PASS-ON-NEED and STALL-FROM-OLDEST-ASK briefs, done
 2026-12-22 15:56 UTC: claimed. Next: the brief.
 
 ## Result
