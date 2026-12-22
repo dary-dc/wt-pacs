@@ -22,6 +22,12 @@ No row runs on this line (2026-11-20).
   revision 1 was never storable). The server's three and the client's four stay open, held by tests on
   `claude/defect-hunt`. The list: `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
 
+* **Unused code out** (2026-12-22, `claude/unused-code-out`, draft PR into `claude/release-v0`): the receiver refuses
+  `kind update`, a `series` past revision 1 and plain metadata by name, its `Downstream` hook and the study DB's WAL are
+  gone; the carrier refuses the one-shot POST and has no DELETE; the sender has no `transport` or `metadata` setting;
+  the server refuses a `?digest=` before any open. Kept and named: `check-fastpath` (lab scripts run it) and one store
+  a series (`docs/adr/disk-access.md` §7). Its overlap with `claude/ingest-defects-fix` (the update paths) is the merge's.
+
 * **Built, draft**: the sender at the PCS, the receiver, `pacs-verify` and `common/from-disk`, serve-by-UID, the
   carrier; metadata, SQLite and study-index labs; ADRs. No resend-identity logic anywhere, on purpose. Its branch,
   `claude/line-pacs`, and `pacs-design-state`, `pacs-disk-layout-measure`, `pcs-pacs-options`, `rsync-options`,
