@@ -124,6 +124,60 @@ headless Chrome as the runner has it; the relay's model, no loss, two round trip
 stop is the TypeScript client's alone: the WASM client does not stop (`docs/CLIENTS.md` §The seam), and nothing here
 measures it. Nothing about a phone, a radio, loss, Firefox or Safari.
 
-## 6 · Results
+## 6 · Results, 2026-12-22 (measured)
 
-None yet.
+Run by the session that built the arms and wrote this page (a limit: no blind run). Counted run 51080786196 at
+`e1b08c51a`, every row citing the page at `e939c902b`; each form and run one job on its own GitHub-hosted
+`ubuntu-24.04` runner (4 vCPU), the four jobs at once, nothing compared across machines; headless Chrome
+158.0.8127.88. 960 visits, 10 rounds × 6 arms × 4 kinds a job; 0 `TIMEOUT`; 1 `VOID` (`c150` run 2 round 5, H3
+`move`: relay guard p99 1.33 ms). The busiest core over a visit: median 0.11, max 0.43. As in §11 of the exact-frames
+page, at 150 ms every QUIC visit overflows the relay's queue and every H2 visit too (a few hundred packets); at 40 ms
+6–9 of 20 WT `move` visits do. Rows: `lab/htj2k-transports/rows/jump-wait/` (`FORM-run-N.jsonl`; `summary.md` and
+`aa/` recomputable: `python3 lab/htj2k-transports/jump_wait_summary.py OUT rows/jump-wait/c*-run-*.jsonl`); the
+pilot's rows in `pilot/`.
+
+**Medians in s, runs 1 / 2; ratio to `WT0`; `aa_rule.py --confirm` against `WT0` with `WT0'` as A/A** (`B` better,
+`T` tie, `n` not conclusive, `W` worse):
+
+| form | metric | `WT0` | `WT1` | `WT` | H2 | H3 | `WT1` · `WT` · H2 · H3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `c40` | J | 1.85 / 1.81 | 1.15 / 1.09 (×0.60–0.61) | 1.16 / 1.08 (×0.59–0.64) | 0.95 / 0.96 | 1.02 / 0.98 | B · B · B · B |
+| `c40` | F | 14.46 / 14.53 | 14.42 / 14.41 | 14.40 / 14.41 | 14.73 / 14.72 | 14.43 / 14.50 | T · T · W · T |
+| `c40` | S | 14.89 / 14.88 | 15.19 / 15.17 (×1.02) | 15.61 / 14.91 (×1.00–1.01) | 15.70 / 15.69 | 15.66 / 15.69 | n · n · n · n |
+| `c40` | B | 13.18 / 13.43 | 11.54 / 11.62 (×0.86–0.87) | 9.93 / 9.97 (×0.74–0.76) | 10.12 / 10.12 | 9.96 / 9.94 | B · B · B · B |
+| `c150` | J | 3.33 / 3.07 | 2.41 / 2.30 (×0.73–0.79) | 1.50 / 1.49 (×0.46–0.49) | 1.06 / 1.06 | 1.21 / 1.24 | B · B · B · B |
+| `c150` | F | 15.04 / 14.88 | 15.04 / 14.88 | 14.99 / 14.91 | 15.74 / 15.75 | 14.93 / 15.52 | T · T · W · T |
+| `c150` | S | 18.26 / 17.90 | 18.10 / 18.52 (×1.01–1.04) | 18.10 / 17.82 (×0.98–0.99) | 15.20 / 15.12 | 15.99 / 16.06 | n · n · B · B |
+| `c150` | B | 10.75 / 11.35 | 10.90 / 11.04 (×0.99–1.00) | 10.13 / 10.12 (×0.89–0.94) | 10.42 / 10.42 | 10.20 / 10.20 | n · B · B · B |
+
+J sooner than `WT0`, difference of medians: `WT1` 696 / 721 ms at `c40`, 924 / 769 ms at `c150`; `WT` 686 / 726 and
+1 825 / 1 577 ms. The server→client packets of a `back` visit, ratio to `WT0`: `WT1` ×0.87 (`c40`) and ×0.95–0.96
+(`c150`), `WT` ×0.78–0.88 and ×0.90–0.91: the stop sends fewer packets, not more.
+
+**The rule** (§1): both candidates pass on both forms (J at least 0.69 s sooner in every run, `better`; F `tie`; S
+`not conclusive`, never `worse`). **Outcome P.** By §1 the simpler, `WT1` (the stop of frames in flight,
+`4bb4789f9`), is proposed; the branch's tip is that client (`d6959ad1c` reverted). `WT` (frames arriving after the jump
+stopped at their head too) is a further 0.85 s at `c150` and ties `WT1` at `c40`; its back is ×0.89–0.94 where `WT1`'s
+is not decided: the owner's choice, one commit.
+
+**Against §4's predictions** (median ratios, each run): J holds in all four cells (`WT1` `c40` 0.60–0.61, `c150`
+0.73–0.79; `WT` `c40` 0.59–0.64, `c150` 0.46–0.49). F holds (0.994–1.001). S holds but `WT1` at `c150` run 2 (×1.038,
+above 1.03). B holds, `WT` at `c40` a little below the band (×0.74). Packets miss at `c40` (`WT1` ×0.87, `WT` ×0.78–0.88,
+not ±10 %): today's client takes the late frames whole and drops them, which costs more than the stop's re-sent frame.
+
+**Where the wait goes, now.** Of today's gap to H2 (0.85–0.90 s at `c40`, 2.0–2.3 s at `c150`) the stop closes 0.70–0.72 s
+at `c40` and, at `c150`, 0.77–0.92 s (`WT1`) or 1.58–1.83 s (`WT`). What is left to H2 (`WT` 0.12–0.21 s at `c40`, 0.43–0.44 at `c150`) is not
+separated here (*theory*: the frames the server had buffered and not started reach the client a round trip after the
+jump and are stopped a round trip later, and the asked frame's room in the send window).
+
+**Limits.** One series, `dbts_b1`; two clean forms of the relay's model at 20 Mbit/s; BBRv1; runners, not a phone;
+Chrome 158 only; the TypeScript client only (the WASM client does not stop, `docs/CLIENTS.md` §The seam); a
+`move` is a want of frame 40 alone, where the viewer's want is a window around it, so a frame in flight inside that
+window is kept and goes on taking the link (not measured). The run was not blind (§6's first line).
+
+**For the owner, in plain words.** When the reader jumps to a far image while a series is loading, our viewer kept
+downloading the images it had already started and showed the new one only after them. Now it tells the server to
+stop those images, and the jump shows about 0.7 s sooner on a short round trip and 0.8–0.9 s sooner on a long one,
+with no measured cost to a normal load or a scroll. Stopping also the images that start arriving just after the jump (one more
+commit) brings the long round trip to 1.5 s, close to an ordinary web server's 1.1 s; that commit is your choice. No
+server change was needed.
