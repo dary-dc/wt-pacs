@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (the app shell, §9 corrected; §In flight and §Owed runs, the migrating client; `lab/switch-client/` after its second fix), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-21 (the app shell, §9 corrected; §In flight and §Owed runs, the migrating client; `lab/switch-client/` after its second fix; the app shell probe, its timed local links), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -53,6 +53,20 @@ only where it beats the browser on a measurement.
 * **Off the default paths** (2026-12-05, `claude/native-off`, draft #496 into `claude/release-2026-12-04`, for the release after, unreviewed): the server offers
   `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
   does). The image still copies the crate, which the workspace needs to resolve.
+* **The app shell probe** (2026-12-21, draft #584 into `claude/release-v0`): [`lab/devices/app-shell-probe/`](../../lab/devices/app-shell-probe/README.md),
+  an Android app with a plain `WebView` that records isolation (with and without the allowlist), a streamed app
+  response, and the cost of a loopback WebSocket, a message port and a reply proxy for the client inside an app (the
+  unknowns of #575), in two builds targeting API 37 (cleartext allowed by config, and the platform default). Built and
+  smoke-tested in the cloud; both reviews' findings closed 2026-12-21; owed: the review of the second fixes, then the run on the owner's phone,
+  judged by the checks pre-registered in a dated section of the app shell study. iOS is not probed.
+  Extended 2026-12-21 with *Local links, timed* (`page/links.js`): every Android link (loopback WebSocket, the app's
+  scheme, the reply proxy idle and behind a busy UI thread, the message port, the shared-buffer message where offered)
+  timed at 262 144 B frames and a 34 MB fill, interleaved by round, against the local link cost study's §5 checks
+  (branch `claude/local-link-cost`); its protocol and verdict rule fixed in the work ledger before any run. Built,
+  unit tests and desktop smoke green, mutants caught. Reviewed 2026-12-21: one blocker (the fill thresholds were the
+  study's 16-frame bands for a 130-frame fill) and minor findings, all closed 2026-12-21: the thresholds restated from the
+  study's script at 130 frames, the frame rule allowing half the clock bracket, the clock mapping tested in the smoke.
+  Owed: the review of those fixes, then the run on the phone.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
@@ -79,6 +93,7 @@ only where it beats the browser on a measurement.
 | --- | --- | --- |
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
+| #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft; the local links' review fixes owe their review |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
@@ -97,6 +112,9 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
   cell; a lead above 0.17 s; a commanded switch only). The fixes' blind review 2026-12-21: all closed, no blocker;
   one major (H7's polled fallback adds the poll period to a wait that already holds it), two minors (Q's lag stated in
   §5.7 and the refuters; the held response's rate fixed and in H4) and two nits, owed before any run.
+* **The local links on the phone** (the phone session's, after the review of its fixes): *Local links, timed* once, on
+  charge, about 25 minutes; W1r's read sizes need a WebView net log taken outside the probe.
+
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
   saturation guard, `VmHWM`) and the synthetic 3328 × 4096 series; a build, then the run by a session that wrote
