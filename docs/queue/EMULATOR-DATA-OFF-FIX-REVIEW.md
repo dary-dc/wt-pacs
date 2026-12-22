@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:10 UTC
-heartbeat: 2026-12-22 15:10 UTC
+heartbeat: 2026-12-22 15:13 UTC
 by: Bf6oNEyM
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checks, by §Reviews and the fix brief:
 
 ## Resume
 
+2026-12-22 15:13 UTC: 15:35 UTC: diff, B1 wording, recount (own script), m1/m2/m4 numbers, Chromium quotes checked; one new minor (round 17's dial 4 windowed by unpaired clocks). Next: mutants, comment budget, findings to docs/queue/EMULATOR-DATA-OFF-FIX-REVIEW/findings.md, ledger done.
 2026-12-22 15:10 UTC: claimed. Next: the brief.
 
 ## Result
