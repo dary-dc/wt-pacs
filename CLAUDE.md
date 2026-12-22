@@ -75,6 +75,8 @@ Every agent working here, supervised or not:
   A study's document goes into the release as soon as its review passes; then its branch is removed.
 * Push only your own branch; never force-push; `git pull --rebase` before pushing.
 * Open PRs as drafts. Never merge: nothing reaches `main` without review.
+* **GitHub where there is no `gh`:** read PRs from api.github.com without a credential. To open one, use the stored git credential;
+  never print it or put it in a command line, file or log. Merge only a PR the owner names. If something blocks you, stop and say so; do not work around it.
 * Name the fixtures and their limits in every result.
 
 ## Before pushing

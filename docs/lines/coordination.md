@@ -35,6 +35,7 @@ The workers read these in order, each until its closing time, and take the first
 7. `docs/queue-release-fixes-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes on the V0 release from the owner's use of the demo (the owner, 12-18); each review merges into `claude/release-v0`, nothing into `main`; nothing on the lab host.
 8. `docs/queue-deploy-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes from the first deploy (the owner, 12-18), kept by the deploy session; merges into `claude/release-v0`, one at a time with file 7's; nothing on the lab host.
 9. `docs/queue-network-change-2026-12-20.md`, closes 2026-12-27 23:59 UTC: what a network change costs and what connection migration is worth; the browser client inside an app; from 12-21 the mechanisms, a theory and a lab tool for each empirical arm, the tools that split a switch's wait, and the design of a client that migrates. Three rows build lab tools; nothing runs on a device, nothing merges; nothing on the lab host.
+10. `docs/queue-measure-2026-12-22.md`, closes 2026-12-29 23:59 UTC: measurements that decide something the theory leaves open (network change, the local link, transports), telemetry as product code, and skeptics on what each piece of complexity earns; emulators and CI runners for behaviour, never for a phone's times; nothing on the lab host or a phone.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -59,6 +60,19 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 (D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
+
+## Resume 2026-12-22, 00:30 UTC (measurements, skeptics and the telemetry move queued)
+
+**Start here; §22:45 below still holds where this says nothing.**
+* **Queued at the owner's word:** `docs/queue-measure-2026-12-22.md`. Usage is plentiful: what the starter leaves is fired by hand once.
+* **Decided by the owner:** the server's telemetry is product code (TELEMETRY-INTO-PRODUCT); the phone waits for **one complete
+  sitting** (that file's §The phone: one sitting), so no phone run starts before; the GitHub rule is in `CLAUDE.md` §Agents.
+* **Corrected:** §22:45's "ready" for measurements 1, 2 and 4 and for D/E is wrong: the tools were read against their protocols at 23:52
+  (`client.md` and `native.md` §Open 0) and each has gaps, now rows. P's build is `claude/app-shell-probe` `349dd3fed`, reviewed since.
+* **Ready to merge, waiting for the owner's word per PR:** 589 `claude/server-port-change-window-review` `ec0fd59ab`; 597
+  `claude/release-studies` `f491dead8`; 595 `claude/paths-inventory` `720399b03`. After its fix review: 592, from
+  `claude/migration-docs-review` `45954012a`.
+* **Waits for the owner:** what counts as a significant benefit (draft in COMPLEXITY-SUMMARY's brief), read with that row's page.
 
 ## Resume 2026-12-21, 22:45 UTC (every ready row running; the merges wait for a word)
 

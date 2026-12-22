@@ -1,0 +1,314 @@
+# 2026-12-22: measured ground under the theory, and what complexity earns
+
+Opened by the coordinating session at the owner's word. The standing rules of [`queue-2026-11-30.md`](queue-2026-11-30.md), its
+amendments, the worker's procedure ([`queue-2026-11-24.md`](queue-2026-11-24.md)) and §Merges of
+[`queue-network-change-2026-12-20.md`](queue-network-change-2026-12-20.md) hold here unchanged: no row pushes to `claude/release-v0`;
+a review ends "ready to merge: branch, commit"; a review's blockers append their fix row and its review.
+
+Closes 2026-12-29 23:59 UTC.
+
+## Rules of this file
+
+* **A measurement earns its row by a decision.** Its page opens with the decision, each possible outcome and what each leads to, the
+  predictions and what refutes them, and that page is **pushed before the first counted run** (the commit is cited in the result).
+  Arms interleaved in a seeded order; misses reported; fixtures and limits named. An existing protocol is run as written, not rewritten.
+* **Behaviour or time.** Emulators, simulators and CI runners show what happens and in what order. No time from one is quoted as a
+  phone's. A cloud container's or a runner's times are quoted only between arms interleaved on the same machine.
+* **CI machines.** GitHub's standard runners: Linux with Android emulator acceleration, macOS. The job is a new workflow file on the row's own branch, triggered by a
+  push to that branch only, `permissions: contents: read`, no secret, no change to an existing workflow, actions pinned by commit as
+  `gate.yml` does. Raw rows leave as a workflow artifact and are committed by the session. If the push of a workflow file is
+  refused, the row ends `blocked` with the refusal quoted: no other way round it.
+* Nothing here runs on a phone or on the lab host. Client data and addresses never enter the repository.
+
+## Rows
+
+| row | not before | needs | output | latest |
+| --- | --- | --- | --- | --- |
+| LAB-TOOLS-GATHER | 12-22 00:00 | — | `claude/lab-tools` from `claude/release-v0`; its status file; draft PR | 12-24 12:00 |
+| LAB-TOOLS-GATHER-REVIEW | 12-22 00:00 | LAB-TOOLS-GATHER done | blind, §Reviews; not merged | 12-25 12:00 |
+| SWITCH-DRIVER-FROM-READY | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/switch-driver-from-ready`; draft PR | 12-24 20:00 |
+| SWITCH-DRIVER-FROM-READY-REVIEW | 12-22 00:00 | SWITCH-DRIVER-FROM-READY done | blind, §Reviews; not merged | 12-25 20:00 |
+| SWITCH-ARMS-ADVOCATES | 12-22 00:00 | — | `docs/queue/SWITCH-ARMS-ADVOCATES/page.md`; a branch only if a fix is needed | 12-24 12:00 |
+| NATIVE-SWITCH-PHONE-HARNESS | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/native-switch-harness`; draft PR | 12-25 12:00 |
+| NATIVE-SWITCH-PHONE-HARNESS-REVIEW | 12-22 00:00 | NATIVE-SWITCH-PHONE-HARNESS done | blind, §Reviews; not merged | 12-26 12:00 |
+| EMULATOR-PILOT | 12-22 00:00 | — | `claude/emulator-pilot`; page, workflow, rows; draft PR | 12-24 12:00 |
+| EMULATOR-PILOT-REVIEW | 12-22 00:00 | EMULATOR-PILOT done | blind, §Reviews; not merged | 12-25 12:00 |
+| EMULATOR-SWITCH-ORDER | 12-22 00:00 | EMULATOR-PILOT-REVIEW done | `claude/emulator-switch-order`; page, rows; draft PR | 12-26 12:00 |
+| EMULATOR-SWITCH-ORDER-REVIEW | 12-22 00:00 | EMULATOR-SWITCH-ORDER done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-SWITCH-EMULATED | 12-22 00:00 | — | `claude/native-switch-emulated`; rows, results; draft PR | 12-25 12:00 |
+| NATIVE-SWITCH-EMULATED-REVIEW | 12-22 00:00 | NATIVE-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
+| FILL-CUT-COST | 12-22 00:00 | — | `claude/fill-cut-cost`; page, rows; draft PR | 12-25 12:00 |
+| FILL-CUT-COST-REVIEW | 12-22 00:00 | FILL-CUT-COST done | blind, §Reviews; not merged | 12-26 12:00 |
+| PORT-CHANGE-IPV6 | 12-22 00:00 | — | `claude/port-change-ipv6` over `claude/server-port-change-window-review`; draft PR | 12-24 12:00 |
+| PORT-CHANGE-IPV6-REVIEW | 12-22 00:00 | PORT-CHANGE-IPV6 done | blind, §Reviews; not merged | 12-25 12:00 |
+| LOCAL-LINK-ANDROID-EMULATOR | 12-22 00:00 | EMULATOR-PILOT-REVIEW done | `claude/local-link-emulator`; rows; draft PR | 12-26 12:00 |
+| LOCAL-LINK-ANDROID-EMULATOR-REVIEW | 12-22 00:00 | LOCAL-LINK-ANDROID-EMULATOR done | blind, §Reviews; not merged | 12-27 12:00 |
+| LOCAL-LINK-IOS-SIMULATOR | 12-22 00:00 | — | `claude/local-link-ios`; the probe app, rows; draft PR | 12-26 12:00 |
+| LOCAL-LINK-IOS-SIMULATOR-REVIEW | 12-22 00:00 | LOCAL-LINK-IOS-SIMULATOR done | blind, §Reviews; not merged | 12-27 12:00 |
+| RELAY-HOP-COST | 12-22 00:00 | — | `claude/relay-hop-cost`; page, lab relay, rows; draft PR | 12-26 12:00 |
+| RELAY-HOP-COST-REVIEW | 12-22 00:00 | RELAY-HOP-COST done | blind, §Reviews; not merged | 12-27 12:00 |
+| HTJ2K-TRANSPORTS-PROTOCOL | 12-22 00:00 | — | `claude/htj2k-transports`: the page only; draft PR | 12-24 12:00 |
+| HTJ2K-TRANSPORTS-PROTOCOL-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL done | blind, §Reviews, an advocate for each transport; not merged | 12-25 12:00 |
+| HTJ2K-TRANSPORTS-RUN | 12-22 00:00 | HTJ2K-TRANSPORTS-PROTOCOL-REVIEW done | the same branch: harness, rows, results | 12-27 12:00 |
+| HTJ2K-TRANSPORTS-RUN-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-RUN done | blind, §Reviews; not merged | 12-28 12:00 |
+| SHORT-TRANSFER-GAP | 12-22 00:00 | — | `claude/short-transfer-gap`; page, rows; draft PR | 12-25 12:00 |
+| SHORT-TRANSFER-GAP-REVIEW | 12-22 00:00 | SHORT-TRANSFER-GAP done | blind, §Reviews; not merged | 12-26 12:00 |
+| SAFARI-SESSION | 12-22 00:00 | — | `claude/safari-session`; workflow, rows; draft PR | 12-25 12:00 |
+| SAFARI-SESSION-REVIEW | 12-22 00:00 | SAFARI-SESSION done | blind, §Reviews; not merged | 12-26 12:00 |
+| ROOTLESS-PUBLISH-DROPS | 12-22 00:00 | — | `claude/rootless-publish`; rows, results; draft PR | 12-25 12:00 |
+| ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
+| TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
+| TELEMETRY-INTO-PRODUCT-REVIEW | 12-22 00:00 | TELEMETRY-INTO-PRODUCT done | blind, §Reviews; not merged | 12-25 12:00 |
+| PRODUCT-LAB-BOUNDARY-FIX | 12-22 00:00 | — | `claude/product-lab-boundary` | 12-23 12:00 |
+| PRODUCT-LAB-BOUNDARY-FIX-REVIEW | 12-22 00:00 | PRODUCT-LAB-BOUNDARY-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
+| COMPLEXITY-SERVER | 12-22 00:00 | — | `docs/queue/COMPLEXITY-SERVER/page.md` | 12-24 12:00 |
+| COMPLEXITY-CLIENT | 12-22 00:00 | — | `docs/queue/COMPLEXITY-CLIENT/page.md` | 12-24 12:00 |
+| COMPLEXITY-DECODE | 12-22 00:00 | — | `docs/queue/COMPLEXITY-DECODE/page.md` | 12-24 12:00 |
+| COMPLEXITY-INGEST | 12-22 00:00 | — | `docs/queue/COMPLEXITY-INGEST/page.md` | 12-24 12:00 |
+| COMPLEXITY-BUILD | 12-22 00:00 | — | `docs/queue/COMPLEXITY-BUILD/page.md` | 12-24 12:00 |
+| COMPLEXITY-DEFENCE | 12-22 00:00 | COMPLEXITY-SERVER done, COMPLEXITY-CLIENT done, COMPLEXITY-DECODE done, COMPLEXITY-INGEST done, COMPLEXITY-BUILD done | `docs/queue/COMPLEXITY-DEFENCE/page.md` | 12-25 12:00 |
+| COMPLEXITY-SUMMARY | 12-22 00:00 | COMPLEXITY-DEFENCE done | `docs/queue/COMPLEXITY-SUMMARY/page.md` | 12-26 12:00 |
+| TEST-GAPS | 12-22 00:00 | — | `docs/queue/TEST-GAPS/page.md`; tests on `claude/test-gaps`, draft PR | 12-25 12:00 |
+| TEST-GAPS-REVIEW | 12-22 00:00 | TEST-GAPS done | blind, §Reviews; not merged | 12-26 12:00 |
+| DEFECT-HUNT | 12-22 00:00 | — | `docs/queue/DEFECT-HUNT/page.md`; a failing test per defect on `claude/defect-hunt` | 12-25 12:00 |
+| DEFECT-HUNT-REVIEW | 12-22 00:00 | DEFECT-HUNT done | blind, §Reviews; not merged | 12-26 12:00 |
+
+## The phone: one sitting
+
+The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
+
+| cell | ready when |
+| --- | --- |
+| the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-REVIEW and SWITCH-ARMS-ADVOCATES done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's |
+| native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-REVIEW done |
+| the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
+| the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
+| HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
+| the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | the server's rows ride on the cells above; decode and memory need their protocol, written before the sitting |
+
+## Briefs
+
+### LAB-TOOLS-GATHER
+
+*Plan.* Decided: one branch holds every reviewed lab tool, so each later run names one build. From the release's tip, merge
+`--no-ff`, each at its last reviewed commit: `claude/migration-docs-review` `45954012a` (PR 592), then PR 583
+`claude/network-change-split-tools` `41066cd87`, PR 590 `claude/phone-split-driver` `c31d7bc7e`, PR 591 `claude/phone-viewer-driver`
+`a684cfa5a`, PR 586 `claude/h3-phone-cell` `8e88798cf`, PR 585 `claude/native-migration-cli` `3687932f5`, PR 584
+`claude/app-shell-probe` `349dd3fed`. PR 590 must end with PR 583's re-dial budget (`56f32614f`) in the page it runs. Verify each
+commit against its review's status file first; a mismatch is named and the reviewed commit taken.
+Both sides kept in every conflict. Push also as `claude/release-lab-tools` for CI's gate and read that run.
+*Checked by:* each tool's own tests run here, listed; nothing outside `lab/`, `docs/`, `scripts/gate.sh` and PR 592's files changes.
+
+### SWITCH-DRIVER-FROM-READY
+
+*Plan.* Decided: `network-change.md` §7 (`claude/network-change-theory` `059adb62b`) times each switch from the page's ready and shifts it
+per round; `lab/session-survival/switches.py` times from finding the tab, one list for every round. From `claude/lab-tools`: time from
+ready, a per-round offset from the seed as §7 fixes it, both written in each row; say in §7 which clock `t_ip` is read from
+(SPLIT-RUN-PROTOCOL-FIX-2-REVIEW m2) and name the page's build. Nothing else changes. *Checked by:* tests with a fake device where the
+page is ready late; mutants (time from the tab; one offset for all rounds) killed; a dry run in headless Chromium.
+
+### SWITCH-ARMS-ADVOCATES
+
+*Plan.* `network-change.md` §7 wants an advocate for each of `change=redial`, `change=recycle` and `follow=failure` before any round. Three
+readings, one per option, each arguing only for its option from the code at PR 583 `41066cd87`: is it at its best form, what would make
+it lose for a reason that is not its idea, the smallest fix. This session wrote none of them. A fix is a page query or a change to that
+option alone, on `claude/switch-arms-fixes` from `claude/lab-tools` when that exists, with its test; no fix needed is a valid
+result, argued. A code fix appends its own review row.
+
+### NATIVE-SWITCH-PHONE-HARNESS
+
+*Plan.* `native-migration.md` §5.3 (`claude/native-migration-theory`) cannot run: `lab/switch-client/` has the client and its loopback cells,
+and nothing sets or checks `mobile_data_always_on`, sends a Wi-Fi command, binds a socket by `android_setsocknetwork`, runs the four
+conditions in seeded blocks, or times the fill's switch at the middle frame's first byte. Build exactly those, on `claude/lab-tools`,
+reusing `lab/devices/phone_net.py`; the phone's settings are restored on every exit. If a command-line program under `adb shell`
+cannot do one of them, say so with the source and what the protocol loses; do not replace it silently. *Checked by:* a fake adb; the
+binary cross-compiled for `aarch64-linux-android`; in an emulator if EMULATOR-PILOT has passed.
+
+### EMULATOR-PILOT
+
+*Question.* Does Chrome (or Chromium, or the WebView, said which) in an Android emulator on a CI runner react to a Wi-Fi to mobile
+switch as the phone did? *Decides:* whether EMULATOR-SWITCH-ORDER and LOCAL-LINK-ANDROID-EMULATOR may rest on it.
+*Plan.* Pre-registered pass, all of: (1) the emulator has Wi-Fi and mobile data as two networks with two addresses, read from `dumpsys connectivity`; (2) Wi-Fi off by `svc wifi disable` moves the default to mobile, and
+back; (3) the lab page's WebTransport session **dies and is re-dialled once at every switch**, as the phone's did in 8 of 8 rounds
+on 2026-12-21 (`docs/phone-rows/raw/2026-12-21/phone-network/a-migration/`), in at least 10 switches each way; (4) the browser's
+version and the certificate route it needed are recorded. Fail any: say which, stop, and the two rows that need it end "not run".
+A server on the runner may see one address for both networks (the emulator's NAT): find out and say what that hides.
+*Rules out:* any claim on time.
+
+### EMULATOR-SWITCH-ORDER
+
+*Needs a pass.* If EMULATOR-PILOT-REVIEW says the pilot failed, end `done`: "not run, the pilot failed".
+*Questions, each with its decision.* (1) Does `change` (or `online`) reach the page before `transport.closed`? Before: dialling on the
+event can pay, and the phone measures how much. After or never: `change=redial` cannot win on Wi-Fi lost. (2) When Wi-Fi returns
+while mobile lives, does a session dialled on the event leave over Wi-Fi while the old session still answers? Yes: connect first, then
+let go, is buildable in the page. (3) Does a page's HTTP/3 `fetch` with a response in progress survive the switch, on a server that
+accepts a moved connection (name it; stock nginx is expected to refuse)? No: HTTP/3 `fetch` has no
+advantage here and its phone cell is dropped. Yes: it stays a candidate. *Checked by:* 20 switches each way per question; the order of
+events per switch, not their times; Chromium's source at that version quoted beside each answer.
+
+### NATIVE-SWITCH-EMULATED
+
+*Plan.* Run `native-migration.md` §5.2 (`claude/native-migration-theory`) as written, with its interventions I1 to I4 first, using
+`lab/switch-client/` at PR 585 `3687932f5` in network namespaces. First close what the head-to-head's last review owes
+(`docs/queue/`, the last MIGRATING-CLIENT protocol review: one major, two minors) where it touches this run. *Decides:* whether each
+arm does what the theory says (moves, re-dials, starts its window again), so the phone's sitting spends its rounds on time and not on
+finding a broken arm. The waits are a check of the formulas only.
+
+### FILL-CUT-COST
+
+*Decides:* whether to build the continuation of a half-received frame (design candidate F). A cut in a download loses the frame in
+flight and asks it again. *Plan.* Existing client and server, no product change; namespaces, 10 and 50 Mbit/s, 40 and 80 ms; frames of
+about 30, 260 and 1 000 KB; the link cut at a seeded moment. Measure the bytes received twice and the time from the re-dial to the first
+whole frame, against the arithmetic of `network-change.md` §4. *Rule, fixed now:* resuming by offset is worth a design only if it would save a
+median of more than 100 ms on a frame size the product really serves; otherwise the candidate is closed.
+
+### PORT-CHANGE-IPV6
+
+*Decides:* whether PR 589 is complete. It keeps a connection's speed when only the client's port changes, tested on one machine over
+IPv4. *Plan.* Test the same change, and a true address change (which must reset), on the server's default dual-stack socket with an IPv4
+client seen as `::ffff:`, and with an IPv6 client. Cloud containers have no IPv6: check IPv6 inside a namespace first, else a CI
+runner. A failure is fixed with its failing test first, on this row's branch.
+
+### LOCAL-LINK-ANDROID-EMULATOR
+
+*Needs a pass* of the pilot's points 1 and 4 only (no switch is used here). *Decides:* whether a page inside an Android app can run the current client
+(cross-origin isolation, threads) and which of the three links to the native part work: loopback WebSocket, a scheme the app answers, a
+message channel. *Plan.* Build `lab/devices/app-shell-probe/` at `claude/app-shell-probe` `349dd3fed` and run every functional check of
+`app-shell-options.md` §9.4 and of the restated local-link protocol; close LOCAL-LINK-PROBE-FIX-REVIEW's m1 (the smoke passes with
+shifted or null times) first. Every answer beside its prediction. Speeds stay the phone's.
+
+### LOCAL-LINK-IOS-SIMULATOR
+
+*Decides:* whether the same design can exist on iOS. *Plan.* Checks i1, i1b, i1c, i2 to i5 of `app-shell-options.md` §9.4, never built because
+they need a Mac: the smallest WKWebView app, on a macOS runner's simulator. Theory first: from Apple's documentation, which of these
+answers a simulator can give and which only a device can (say it per check, quoted). *Not claimed:* speed, memory limits, background
+behaviour, any network change.
+
+### RELAY-HOP-COST
+
+*Decides:* whether the design "page in an app over a native network part" (candidate A) costs the download anything against the page's own
+session. *Theory on file:* `docs/native/evidence/local-link-cost.md` (PR 597): none of the links binds on the measured network.
+*Plan.* The simplest relay that could work, in `lab/`: a local process that holds the server session and serves the page over a
+loopback WebSocket, copying bytes, no cache. The product's page and the relay's page interleaved in headless Chromium over an
+emulated link (50 and 200 Mbit/s, 40 ms, loss 0 and 1 %), a whole series, an ask, and the first frame. *Rule, fixed now:* the relay loses if its
+median fill is more than 5 % slower, or an ask more than 10 ms, beyond the pairs' 95 % interval. A phone's CPU is slower: say what this
+machine cannot show. No product code changes.
+
+### HTJ2K-TRANSPORTS-PROTOCOL
+
+*Read first, and repeat nothing on file:* `docs/transport/evidence/h3-fetch.md` §8.1 and `docs/queue/H3-HOST-RUN-FIX.md` (HTTP/3 `fetch`
+against WebTransport on a real link: large fills within a few per cent, short transfers faster on HTTP/3), H3-ASK-FILL-RERUN, `wire.md` §1
+*Timed since* (WebSocket on two profiles), `transport/design.md`. *Decides:* whether the WebTransport server earns its place over a standard HTTP server for the exact
+frames, and on which links. *Plan.* The codec fixed (HTJ2K, stored bytes); WebTransport, WebSocket, HTTP/2 and HTTP/3 `fetch`, each at its best and argued so;
+the cells nobody has: loss of 1 and 3 %, random and in bursts, at mobile round trips, a fill, a jump during a fill, the
+wait between frames at p99. The metric, the noise rule, the rounds and the verdict's rule fixed on the page. The same congestion
+controller on every arm, or its difference named as the thing measured. State first which published result would make a cell needless.
+
+### HTJ2K-TRANSPORTS-RUN
+
+Run the reviewed protocol as written, by a session that wrote neither it nor its review. Interventions first; every cell against its
+prediction; the saturation point of the machine stated.
+
+### SHORT-TRANSFER-GAP
+
+*Question.* On the real link HTTP/3 on nginx delivered transfers under 1 MB one to three round trips sooner than our server (467 KB: 621
+to 643 ms against 782 to 784), both starting alike; the cause is untested (H3-HOST-RUN-FIX item 2). *Decides:* whether our server has a
+fixable cost on every short transfer. *Plan.* In namespaces at 120 ms and 50 Mbit/s, reproduce the gap first; if it does not appear, say so and stop.
+Then remove one candidate at a time in our server (pacing, the slow-start exit, acknowledgement handling) through its own lab
+switches or a lab patch, interleaved. *Not in scope:* a product change. The row ends with the cause, measured, or with what it is not.
+
+### SAFARI-SESSION
+
+*Decides:* T9 of `transport/design.md`: does Safari open our session and deliver one exact frame, and what does the page do when it cannot. *Plan.*
+Safari itself by `safaridriver` on a macOS runner (its version named), the product's server and page on the same machine, a certificate it trusts
+found from Apple's or WebKit's documentation. WebTransport, then the WebSocket fallback; one frame checked by hash; then a series over 16 MB
+to see whether the reported stall appears (observed or not, no claim for an iPhone). Playwright's WebKit is not Safari: say so if used.
+
+### ROOTLESS-PUBLISH-DROPS
+
+*Decides:* T7: whether the deploy must use host networking. *Plan.* The check of `docs/transport/network-mode.md` §6 as written, with rootless
+podman (its version and its network helper named), host networking against published ports, interleaved, the tap's drops counted. On a CI
+runner or a cloud container, whichever has rootless podman without installing a daemon.
+
+### TELEMETRY-INTO-PRODUCT
+
+*Decided by the owner, 2026-12-22:* the server's telemetry is product code, not an experiment. *Plan.* From the release's tip, merge
+`claude/migration-docs-review` `45954012a` in. (1) `lab/server-telemetry` moves to `server/telemetry/` by `git mv`; the feature stays **off by default** and `check_telemetry_absent.sh` still holds
+the product build to it. (2) The client's recorder, `lab/client-telemetry`, moves to `client/telemetry/` the same way; its absence check
+stays. (3) **No client address in a row**: each distinct address becomes a number in order of first sight in that process, the port and the address
+family kept, so a reader still tells a port change, an address change and a re-dial from another network apart; `handover.py`
+follows. (4) Paths updated everywhere (Containerfile, its dockerignore, `gate.sh`, `Cargo.toml` files, READMEs, the ADR, lab tools).
+(5) The crate read once as product code, by `CLAUDE.md`: what only a closed experiment used (the controller trace included) listed with its last
+user and a proposal; nothing removed here. *Checked by:* the tests with and without the feature, both absence checks, the dev image's
+build in CI, a mutant that writes the raw address killed, a grep that no lab tool names the old path.
+
+### PRODUCT-LAB-BOUNDARY-FIX
+
+Close PRODUCT-LAB-BOUNDARY-REVIEW's M1 and M2 and its minors on `claude/product-lab-boundary` (PR 598); mark B1 decided (see
+TELEMETRY-INTO-PRODUCT). The gate check proposed must catch B13's import, built as "lab" / "host", or say that it cannot.
+
+### COMPLEXITY-SERVER
+
+`server/`, `common/`, `patched/`, `patches/` at the release's tip, by §The skeptic's brief below.
+
+### COMPLEXITY-CLIENT
+
+`client/viewer`, `client/view`, `client/transport`, `client/contract` at the release's tip, by §The skeptic's brief below.
+
+### COMPLEXITY-DECODE
+
+`client/decode`, `client/paint`, the workers and the frame memory at the release's tip, by §The skeptic's brief below.
+
+### COMPLEXITY-INGEST
+
+`ingest/`, `carrier/`, `tools/` and the study database at the release's tip, by §The skeptic's brief below.
+
+### COMPLEXITY-BUILD
+
+`deploy/`, `scripts/`, `.github/`, the gate and the image builds at the release's tip, by §The skeptic's brief below.
+
+### The skeptic's brief
+
+*You are the skeptic.* For each mechanism in the area (a cache, thread, buffer, option, fallback, patch, protocol message, retry, state
+machine, check), ask: if it were gone, what would a reader or an operator notice? Assume it does not pay until its evidence says so.
+*Start from what is on file and repeat none of it:* `docs/paths-inventory.md` (PR 595), the product and lab page (PR 598),
+`docs/queue/COMPLEXITY-AUDIT-report.md`, `docs/reviews/`. These list places; this asks what each **earns**.
+*One row per mechanism:* what it does, in plain words; its cost: lines with tests, states, options, and the defects it has caused, from
+`git log`; its benefit: the number, its label (measured, derived, theory, source) and the condition it was measured on, against the product's
+real case (a phone on wireless, breast ultrasound and tomosynthesis); the simplest replacement and what is lost; the cheapest
+experiment that would settle it when the evidence is missing. *Order* by cost over benefit. At most 15 rows in full; the rest in one line each.
+*Do not* decide what is significant, delete, or edit code. A mechanism that guards correctness, data loss or security is judged by the failure it stops, never by speed. "It pays, here is the
+proof" is as good a finding as "it does not".
+
+### COMPLEXITY-DEFENCE
+
+Blind to the skeptics' authors' reasons beyond their pages. For each mechanism a skeptic says does not pay, argue the other side at its strongest: read the commit that
+added it and the row that measured it; the case the skeptic missed; what broke before it existed. Mark each: the skeptic holds, the
+defence holds, or only an experiment tells (and which). Correct wrong numbers in both.
+
+### COMPLEXITY-SUMMARY
+
+One page for the owner, plain words, no file read needed: at most 12 candidates where the skeptic held or an experiment decides, each with
+what it is, what it costs, what a reader would lose, and the proposal. Then the ones worth keeping whose worth was in doubt, one
+line each. *The owner sets what "significant" means*; the page shows where each candidate falls under this draft and which move if the
+numbers move: keep when it prevents a wrong picture, lost data, a security hole or a dead session; or when it saves a reader at least 100
+ms or 10 % of a wait on the target links, measured; or when a cost it saves elsewhere is larger than its own.
+
+### TEST-GAPS
+
+*Decides:* which product behaviour can break with the gate still green. *Plan.* Break the product on purpose, one small change at a time, in the parts where a silent error reaches the
+reader or the data: frame identity and integrity, order and re-asks, cancel, session loss and re-dial, cache keys, ingest's
+verification. About 60 seeded mutants, shared between server, client and ingest, each run against its own suite. Report every survivor, sorted by what a reader would suffer; write
+tests for the worst ones only (at most 10), each shown failing on its mutant. Equivalent mutants said so.
+
+### DEFECT-HUNT
+
+*Plan.* Read the product at the release's tip for real defects, not style: races and lost wake-ups, unbounded growth, an error swallowed, a frame
+painted for the wrong place, a session that never ends, arithmetic at the limits of a series. A finding counts only with a
+failing test or a reproduced run; the rest is listed apart as suspicion. No fix here: each confirmed defect says its smallest fix, and the review
+appends the fix rows for the serious ones. *Read first:* `docs/reviews/` and the known open defects in the line docs, to repeat none.
+
+### Reviews
+
+Blind: the reviewer wrote none of the work. For a measurement: was the page pushed before the first counted run; are the rows what the page says; can the numbers be recomputed from them; does the claim stay inside the fixtures; is any arm below its best. For code: the claims rerun, the mutants
+redone, nothing outside the brief changed, the simpler form looked for. End with "ready to merge: branch, commit" or the fix rows.
