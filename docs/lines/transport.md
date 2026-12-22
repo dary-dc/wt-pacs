@@ -93,6 +93,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
+| #619 | tests where planted faults passed the gate: the cache's series identity, the server's goodbye grace, the digest check (`claude/test-gaps`; survivors listed in `claude/work-ledger:docs/queue/TEST-GAPS/page.md`, 2026-12-22) | draft, its blind review next |
 
 ## Owed runs
 
