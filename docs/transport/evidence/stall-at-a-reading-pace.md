@@ -122,12 +122,14 @@ telemetry polls in every round (`?telemetry=1`, by design). Rows: `r11-timers.js
   (b) is not worse there. **The rule had nothing to compare**: neither cell made a false re-dial on this container,
   unlike the 3 of 7 `ARCHITECTURE.md` measured in `radio` on its own day. Where silences longer than the stall were
   forced (`dark`), (b) re-dialled once a blackout and, among fills that completed, finished in about a third of the
-  release's time (66.1 s against 155.7–198.1 s). *Corrected 2026-12-22, in place, twice:* this line first gave the
-  release's 4 of 7 as the release's own, then said the `release` arm "hung silently at the start in 5 of 13 starts".
-  It did not hang: counting both runs (`dark-first.txt`, `dark.txt`), 5 of 13 `release` pages were unfinished, with no
-  error, when the 600 s timeout ended them (`built`: none but the one below that failed to start), and `run.mjs` printed each as "0/80 delivered" because an
-  unfinished page publishes no result (that page, #681, where two such
-  pages had 56 and 72 frames). The release's slow fill under repeated blackouts is the wait that (b) resets. `built`
+  release's time (66.1 s against 155.7–198.1 s). *Corrected 2026-12-22, in place, three times:* this line first gave
+  the release's 4 of 7 as the release's own, then said the `release` arm "hung silently at the start in 5 of 13 starts",
+  then that it "did not hang". *Measured:* counting both runs (`dark-first.txt`, `dark.txt`), 5 of 13 `release` pages
+  were unfinished, with no error, when the 600 s timeout ended them (`built`: none but the one below that failed to
+  start), and `run.mjs` printed each as "0/80 delivered" because an unfinished page publishes no result. That these 5
+  were still loading, not hung, is *inferred*, not shown: their frames were not recorded; in #681's run (that page)
+  the two such pages had 56 and 72 frames. *Theory* (from `downloader.js` at `524e57ed0`, as #681's page labels it): the release's
+  slow fill under repeated blackouts is the wait that (b) resets. `built`
   failed to start in 1 of 13 ("Opening handshake failed."): a first dial the blackout ended was never tried again, the
   product's in both revisions, fixed by #681, not by this change. A link whose silences are long and whose session would have come back by itself without
   the transport's backoff is not among these cells.
@@ -144,9 +146,10 @@ three seconds once the new connection delivers anything. The worry was that this
 eagerly on a flaky but alive link. On the two flaky links the rule named, neither version reconnected at all, so that
 worry was not tested by them; on a link that goes dark for 3.5 seconds every 6 seconds, the new version reconnected
 once per blackout and finished loading in about a minute, while the old one took about three minutes. *Corrected
-2026-12-22, twice:* this paragraph first said the old one failed to start in 3 of 7 tries, then that it hung at the
-start in 5 of 13. Neither is right. In 5 of 13 tries the old version was still loading when the test gave up after ten
-minutes, and the test tool printed that as "nothing delivered"; a later run that counted properly found such pages
-had most of their frames. That is the same slowness as above: the old version's wait after each blackout kept
-doubling. The new version finished 12 of 13. The 13th failed to start, because a blackout covered its first
+2026-12-22, three times:* this paragraph first said the old one failed to start in 3 of 7 tries, then that it hung at
+the start in 5 of 13, then that it was still loading in those 5. What was measured: in 5 of 13 tries the old version
+had not finished, with no error, when the test gave up after ten minutes, and the test tool printed that as "nothing
+delivered". That it was still loading rather than stuck is inferred, not shown: those pages' frames were not counted,
+though a later run that counted them found two such pages with most of their frames. If so, it is the same slowness as
+above, which by our reading of the code (theory, not measured) is the old version's wait after each blackout doubling. The new version finished 12 of 13. The 13th failed to start, because a blackout covered its first
 connection attempt and neither version tried that attempt again; that is fixed separately (#681).
