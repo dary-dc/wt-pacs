@@ -1,0 +1,16 @@
+# node client/decode/openjph.test.mjs with OPENJPH_DIR at each build (build.sh), stderr dropped; the unmutated glue is 747cde54…, the committed bytes
+== orig
+ok grey-16's range 1310..59289 is its samples' 1310..59289
+ok an empty codestream after a decoded frame is undecodable
+ok a sixteenth of a codestream after a decoded frame is undecodable
+openjph build: ok
+exit 0
+== A
+ok grey-16's range 1310..59289 is its samples' 1310..59289
+2 failed
+exit 1
+== D
+ok an empty codestream after a decoded frame is undecodable
+ok a sixteenth of a codestream after a decoded frame is undecodable
+1 failed
+exit 1

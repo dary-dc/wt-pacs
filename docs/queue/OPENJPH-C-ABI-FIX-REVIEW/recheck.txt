@@ -1,0 +1,4 @@
+cells 12 obs slow 2 fast 1
+E slow 0.2812  E either 0.4688
+exact P(>=2 slow) 0.0281  P(>=3 resolved either) ...
+exact P(>=3 resolved) 0.0080
