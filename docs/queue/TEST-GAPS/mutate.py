@@ -1,6 +1,6 @@
 """TEST-GAPS: plant each mutant in a work tree, run its suite, put the file back, append a row to rows.tsv.
 usage: python3 mutate.py WORKTREE [ID...]   (no ID: every mutant, in the seeded order)"""
-import os, random, re, subprocess, sys, time
+import os, random, re, signal, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -16,15 +16,18 @@ SUITES = {
     "ts": ["bash client/transport/ts/build.sh >/dev/null", "node client/transport/ts/test/run.mjs", "bash client/transport/ts/product_test.sh"],
     "ingest": [CARGO + "pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series"],
 }
-TIMEOUT = 900
+TIMEOUT = 600
 
 
 def run(tree, cmd):
     t = time.monotonic()
+    # Its own process group, so a hung test binary goes with its suite and starves no later mutant.
+    p = subprocess.Popen(cmd, shell=True, cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
-        r = subprocess.run(cmd, shell=True, cwd=tree, capture_output=True, text=True, timeout=TIMEOUT)
-        code, out = r.returncode, r.stdout + r.stderr
+        out, code = p.communicate(timeout=TIMEOUT)[0], p.returncode
     except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        p.communicate()
         code, out = "timeout", ""
     return code, round(time.monotonic() - t), out
 
@@ -60,8 +63,9 @@ def main():
     rows = HERE / "rows.tsv"
     if not rows.exists():
         rows.write_text("id\tfocus\tsuite\tfile\toutcome\tseconds\tby\n")
+    done = {line.split("\t")[0] for line in rows.read_text().splitlines()[1:]}
     for mut in order:
-        if ids and mut["id"] not in ids:
+        if (ids and mut["id"] not in ids) or mut["id"] in done:
             continue
         got, by, secs = outcome(tree, mut)
         line = "\t".join([mut["id"], mut["focus"], mut["suite"], mut["file"], got, str(secs), by.replace("\t", " ").replace("\n", " ")])
