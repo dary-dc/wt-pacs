@@ -84,6 +84,8 @@ async function runOne(variant) {
   const tookMs = Date.now() - startAt;
   const r = await page.evaluate(() => globalThis.__wtpacsResult ?? { frames: [], failures: [], resumedAt: [] });
   await page.close();
+  // A blackout poked just before the end outlives the page: the next page's first dial would land in it.
+  if (BLINK_EVERY || BLINK_AT) await new Promise((r) => setTimeout(r, BLINK_MS));
   const after = r.frames.filter((f) => f.at > cutAt).map((f) => f.at - cutAt);
   // What noticed: this client resuming, or — with no resumption — the transport failing the run.
   const noticed = [...(r.resumedAt ?? []), ...r.failures.map((f) => f.at)].filter((t) => t > cutAt);
@@ -116,6 +118,7 @@ for (let round = 0; round < ROUNDS; round++) {
   for (const variant of VARIANTS.map((_, k) => VARIANTS[(k + round) % VARIANTS.length])) {
     const row = { round, ...(await runOne(variant)) };
     rows.push(row);
+    if (OUT) fs.writeFileSync(OUT, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
     console.log(
       `round ${round} ${row.variant.padEnd(5)} noticed ${String(row.noticedMs ?? "never").padStart(6)} ms` +
         `  first frame after the cut ${String(row.firstAfterMs ?? "never").padStart(6)} ms` +
@@ -127,7 +130,6 @@ for (let round = 0; round < ROUNDS; round++) {
 }
 await browser.close();
 sock.close();
-if (OUT) fs.writeFileSync(OUT, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
 
 const median = (a) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] : null);
 const cell = (rs, k) => {
