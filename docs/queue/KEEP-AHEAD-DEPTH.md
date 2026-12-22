@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 16:37 UTC
-heartbeat: 2026-12-22 16:37 UTC
+heartbeat: 2026-12-22 16:45 UTC
 by: VUuvbdkU
-outputs: (none yet)
+outputs: claude/keep-ahead-depth c767208e5
 
 ## Plan
 
@@ -21,6 +21,7 @@ than 50 ms, its extra MB shown beside it); no product change; the product's view
 
 ## Resume
 
+2026-12-22 16:45 UTC: c767208e5: theory and protocol page, rig lab/keep-ahead-depth/run.mjs, stop-arm.patch pushed. Next: fixtures (lab/av1/fetch_data.sh dbts_b1; ingest/tools.sh; scripts/demo-series.sh demo-series dbts_b1), a smoke round, then the counted run per lab/keep-ahead-depth/README.md
 2026-12-22 16:37 UTC: claimed. Next: the brief.
 
 ## Result
