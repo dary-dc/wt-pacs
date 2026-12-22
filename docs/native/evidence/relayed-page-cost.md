@@ -73,7 +73,11 @@ the median of each and its distribution-free 95 % interval (order statistics of 
   0.1–7 ms a frame on a phone). Refuted by a loss.
 * **First frame: ws earlier**, by about a round trip: the relay's raw QUIC session opens in one round trip with no
   HTTP/3 CONNECT after it (`docs/WIRE.md` §The raw QUIC mapping), and the loopback WebSocket's open costs nothing
-  comparable. Not judged.
+  comparable. Not judged. *Corrected 2026-12-22, on review:* the round trip this predicts is the opening ask's, not
+  the relay's. Neither arm used it, so the direct arm paid CONNECT and then a `want` a round trip later; with the
+  product's dial the `want` rides the CONNECT as `?ask=`, and `docs/WIRE.md` §The raw QUIC mapping's table (row *the
+  opening ask*, measured 2026-10-28) has a raw QUIC client's first message arrive when `?ask=` does: theory predicts
+  a tie.
 
 **Disclosed before the runs:** one pilot round on 50 Mbit 0 % and one on 200 Mbit 1 % while building the tools, not
 counted. At 200 Mbit 1 % the link reported `VOID` (p99 1.44 ms late), and ws's fill was 2.28 s against wt's 1.74 s;
@@ -106,18 +110,24 @@ first in round 0.
 | 200 Mbit · 20 ms · 0 % | 20 + 20 | 1 650 · 1 649 | 1.000 [0.968, 1.045] | 52.5 · 54.7 | +2.2 [+2.1, +2.3] | −44 [−50, −40] | **ties** (undecided at 20: [0.950, 1.053]) |
 | 200 Mbit · 20 ms · 1 % | 20 | 1 759 · 1 665 | 0.955 [0.917, 1.020] | 89.7 · 92.0 | +2.3 [+1.5, +3.0] | −55 [−71, −26] | **ties** |
 
-Medians over rounds; an ask's figure is the median of medians of each load's 20.
+Medians over rounds; an ask's figure is the median of medians of each load's 20. 200 Mbit 0 %'s 20 more rounds reuse
+the first 20's seeds and order (1–20; rounds restart at 0) and are pooled with them after the undecided look; the
+40-round interval does not correct for that look.
 
-* **The relay ties on every cell; both predictions on the rule's terms hold.** The fill costs at most 1.6 % (its
-  interval's top 2.1 %), the ask 2.2–2.4 ms on a clean link and 7.5 ms at 50 Mbit and 1 % loss, inside the 10 ms bound
+* **The relay ties on every cell; both predictions on the rule's terms hold.** The fill's median costs at most 1.6 %;
+  its intervals top at 1.8–2.1 % on three cells and 4.5 % at 200 Mbit 0 % (5.3 % at 20 rounds), the ask 2.2–2.4 ms on a clean link and 7.5 ms at 50 Mbit and 1 % loss, inside the 10 ms bound
   but with an interval reaching 9.5.
-* **The hop's own cost is about 2.2 ms an ask (measured, this host):** the clean cells' ask difference, tight at both
-  rates, is the same 2.2–2.4 ms at 50 and 200 Mbit, so it does not scale with the wire time: a fixed cost a 256 KiB
-  frame, the relay's whole-envelope wait plus the page's WebSocket path. Inside `local-link-cost.md` §3's 0.1–7 ms band
+* **The relayed arm's extra is about 2.2 ms an ask (measured, this host):** the clean cells' ask difference, tight at
+  both rates, is the same 2.2–2.4 ms at 50 and 200 Mbit, so it does not scale with the wire time: a fixed cost a
+  256 KiB frame. It holds the hop (the relay's whole-envelope wait plus the page's WebSocket path) and the difference
+  between the relay's QUIC stack, quinn, and Chromium's; not split here. Inside `local-link-cost.md` §3's 0.1–7 ms band
   for a phone (theory), at its desktop end.
-* **First frame: ws earlier by 44–55 ms, as predicted** (about the 40 ms round trip): the relay's raw QUIC session
-  opens without the HTTP/3 CONNECT. Not judged by the rule; in an app the native part may hold its session before the
-  page asks, which this does not model.
+* **First frame: ws earlier by 44–55 ms** (about the 40 ms round trip), from the direct arm run without the
+  product's opening ask, not from the relay's path. *Corrected 2026-12-22, on review:* this said the relay's raw QUIC
+  session gives the round trip; the direct arm's `want` went a round trip after its CONNECT, which the product's dial
+  does not do (§Predictions' correction). With the opening ask in both arms theory predicts a tie; not measured here.
+  Not judged by the rule; in an app the native part may hold its session before the page asks, which this does not
+  model.
 * **Seen, not judged: a longer ask tail under loss on ws.** Asks' p90 over all loads, wt · ws: 136.8 · 157.4 ms at
   50 Mbit 1 %, 112.2 · 128.8 at 200 Mbit 1 %; the clean cells' p90s tie or favour ws. The arms differ there in more
   than the hop: the relay's QUIC stack is quinn, the page's is Chromium's, so their acknowledgements, and the server's
@@ -133,12 +143,14 @@ Medians over rounds; an ask's figure is the median of medians of each load's 20.
 
 **Verdict, scoped (measured):** on one desktop-class container, in headless Chromium on Linux, through a userspace link
 of 50 and 200 Mbit/s with a 40 ms round trip and 0 or 1 % loss, a page relayed through a native part over a loopback
-WebSocket loses nothing the rule counts against the page's own WebTransport session: the fill ties within 2 %, an ask
-costs about 2 ms more (7.5 under loss, its interval below 10), and the first frame comes a round trip sooner.
+WebSocket loses nothing the rule counts against the page's own WebTransport session: the fill's medians tie within 2 %
+(every interval below the 5 % bound), an ask costs about 2 ms more (7.5 under loss, its interval below 10). The first
+frame came a round trip sooner only because the direct arm ran without the opening ask (*corrected 2026-12-22*; with
+it, theory predicts a tie, not measured).
 
-**What this machine cannot show.** A phone's CPU is slower and its WebView is not this Chromium: the 2.2 ms an ask and
-the relay's 9–18 ms a MB grow with the core's slowness, by a factor this run does not measure. At 50 Mbit and 1 % loss
-the ask already sits at 7.5 ms of the 10 ms bound: if the hop's 2.2 ms scales with the core, a core twice as slow adds
+**What this machine cannot show.** A phone's CPU is slower and its WebView is not this Chromium: the relayed arm's
+2.2 ms an ask and the relay's 9–18 ms a MB grow with the core's slowness, by a factor this run does not measure. At
+50 Mbit and 1 % loss the ask already sits at 7.5 ms of the 10 ms bound: if that 2.2 ms scales with the core, a core twice as slow adds
 about 2 ms and reaches the bound there (derived). `local-link-cost.md` §5's W1t on the Android probe is the run that decides it.
 
 ## In plain words, for the owner
@@ -147,9 +159,10 @@ The question was whether putting the viewer page inside an app, with the app's o
 and handing them to the page through a local socket, slows the viewer compared with the page fetching for itself. I
 built the simplest such go-between (it takes each picture from the server and passes it on unchanged) and timed the
 real viewer code both ways, alternating, 20 to 40 times each, over a simulated network at 50 and 200 Mbit/s with a
-40 ms round trip, with and without 1 % packet loss. A whole 34 MB series took the same time both ways, within 2 %.
-Asking for one picture took about 2 ms longer through the go-between, and 7.5 ms longer on the lossy 50 Mbit network,
-under the 10 ms the test allowed. The first picture arrived about 45 ms sooner through it, because its connection
-to the server opens in one fewer round trip. So on this computer the extra hop costs nothing that matters. A phone is
-slower than this machine, so the 2 ms grows there; the timed check on the Android test app would show by how much.
+40 ms round trip, with and without 1 % packet loss. A whole 34 MB series took the same time both ways, within 2 %
+at the median. Asking for one picture took about 2 ms longer through the go-between, and 7.5 ms longer on the lossy
+50 Mbit network, under the 10 ms the test allowed. The first picture arrived about 45 ms sooner through it, but that
+was my test's doing, not the go-between's: the direct page asked for its first picture after connecting instead of
+with the connection, as the real viewer does; done as the viewer does it, theory says they tie (not measured;
+corrected after review). So on this computer the extra hop costs nothing that matters. A phone is slower than this machine, so the 2 ms grows there; the timed check on the Android test app would show by how much.
 **Owner's decision:** none.

@@ -47,15 +47,16 @@ def main():
             for (c, *_), arm in by.items() if c == cell and (unit, load) in arm and not arm[(unit, load)].get("error")
             for r in [arm[(unit, load)]]
         )
-        log = logs / f"link-{cell.replace(':', '-')}.log"
-        timing = [l for l in log.read_text().splitlines() if l.startswith("self-timing")] if log.exists() else []
+        name = f"link-{cell.replace(':', '-')}"
+        timing = [l for log in [logs / f"{name}.log", *sorted(logs.glob(f"{name}-*.log"))] if log.exists()
+                  for l in log.read_text().splitlines() if l.startswith("self-timing")]
         void = any("VOID" in l for l in timing)
         f_lo, f_hi = interval(fill)
         a_lo, a_hi = interval(ask)
         p_lo, p_hi = interval(first)
         fv, av = verdict(f_lo, f_hi, 1.05), verdict(a_lo, a_hi, 10)
         overall = "void (host)" if void else "loses" if "loses" in (fv, av) else "ties" if fv == av == "ties" else "undecided"
-        print(f"cell {cell} (kbit:one-way ms:loss %): {len(fill)} rounds, {bad} dropped; link {timing[0] if timing else 'no tally'}")
+        print(f"cell {cell} (kbit:one-way ms:loss %): {len(fill)} rounds, {bad} dropped; link {'; '.join(timing) or 'no tally'}")
         print(f"  fill ms, median: wt {med('wt', 'fill', 'fill_ms'):.0f}  ws {med('ws', 'fill', 'fill_ms'):.0f}"
               f"  ratio ws/wt {statistics.median(fill):.3f} [{f_lo:.3f}, {f_hi:.3f}]  {fv}")
         print(f"  ask ms, median of medians: wt {med('wt', 'asks', 'ask_ms'):.1f}  ws {med('ws', 'asks', 'ask_ms'):.1f}"
