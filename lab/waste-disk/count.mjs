@@ -20,6 +20,9 @@ const arg = (name, fallback) => {
 const ROUNDS = Number(arg("--rounds", 3));
 const OUT = arg("--out", null);
 const PILOT = process.argv.includes("--pilot");
+// How long after a close its reads still count as the session's; `--only fixture/cache/gesture` runs that cell alone.
+const SETTLE_MS = Number(arg("--settle-ms", 400));
+const ONLY = arg("--only", null);
 const T = mkdtempSync(path.join(tmpdir(), "waste-disk-"));
 let server = null;
 // The group, not strace alone: a tracer killed leaves its tracee serving.
@@ -174,7 +177,7 @@ globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 let arrivals = [];
 // The wire: frames and bytes the server put on the WebSocket, whether or not the downloader kept them.
-const wire = { messages: 0, bytes: 0, frameMessages: 0, minFrame: 0 };
+const wire = { messages: 0, bytes: 0 };
 globalThis.WebSocket = class extends WebSocket {
   constructor(url) {
     super(url);
@@ -182,7 +185,6 @@ globalThis.WebSocket = class extends WebSocket {
       if (typeof e.data === "string") return;
       wire.messages++;
       wire.bytes += e.data.byteLength;
-      if (e.data.byteLength >= wire.minFrame) wire.frameMessages++;
     });
   }
 };
@@ -229,7 +231,7 @@ let sessionNo = 0;
 async function session(srv, fx, gesture) {
   const n = layout[fx].n;
   arrivals = [];
-  Object.assign(wire, { messages: 0, bytes: 0, frameMessages: 0, minFrame: FIXTURES.find((f) => f.name === fx).bytes });
+  Object.assign(wire, { messages: 0, bytes: 0 });
   const t0 = Date.now() / 1000;
   await import(`${pathToFileURL(path.join(ROOT, "client/transport/downloader.js"))}?s${sessionNo++}`);
   const transport = pathToFileURL(path.join(ROOT, "client/transport/ts/dist/ws-session.js")).href;
@@ -241,11 +243,12 @@ async function session(srv, fx, gesture) {
   const tClose = Date.now() / 1000;
   await send({ kind: "close" });
   // A read the session started may land after it closed; it is the session's.
-  await sleep(400);
+  await sleep(SETTLE_MS);
   const t1 = Date.now() / 1000;
   await sleep(100);
   return { ...tally(calls(srv.dir, t0, t1), fx, [...arrivals], tClose),
-    wire_messages: wire.messages, wire_bytes: wire.bytes, wire_frames: wire.frameMessages };
+    // A frame is split over several messages (64 KiB each, docs/WIRE.md), so frames are counted by bytes: 8 B of head each.
+    wire_messages: wire.messages, wire_bytes: wire.bytes, wire_frames: wire.bytes / (layout[fx].spans[0][1] + 8) };
 }
 
 const CACHES = ["warm", "miss"];
@@ -255,15 +258,17 @@ for (let round = 0; round < ROUNDS; round++) {
   let prev = null;
   for (const unit of order(UNITS, round)) {
     const [fx, cache] = unit.split("/");
+    if (ONLY && !ONLY.startsWith(`${unit}/`)) continue;
     const tag = `r${round}-${fx}-${cache}`;
     const srv = { ...(await startServer(cache, fx, tag)), root: cache === "warm" };
     // The server's own banner and per-session telemetry line.
     const banner = srv.log.join("").match(/read_fast_path=\S+/)?.[0] ?? null;
     for (const gesture of order(GESTURE_NAMES, round + UNITS.indexOf(unit))) {
+      if (ONLY && ONLY !== `${unit}/${gesture}`) continue;
       const logFrom = srv.log.length;
       const counts = await session(srv, fx, gesture);
       const telemetry = srv.log.slice(logFrom).join("").replace(/\x1b\[[0-9;]*m/g, "").match(/session reads.*$/m)?.[0]?.slice(0, 400) ?? null;
-      const row = { pilot: PILOT || undefined, round, unit, prev, fixture: fx, cache, gesture, frames: layout[fx].n,
+      const row = { pilot: PILOT || undefined, settle_ms: SETTLE_MS, round, unit, prev, fixture: fx, cache, gesture, frames: layout[fx].n,
         frame_bytes: FIXTURES.find((f) => f.name === fx).bytes, metadata_bytes: layout[fx].metaLen, index_bytes: layout[fx].indexEnd,
         banner, telemetry, ...counts };
       console.log(JSON.stringify(row));
