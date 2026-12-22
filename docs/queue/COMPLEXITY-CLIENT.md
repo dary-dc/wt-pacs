@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 00:15 UTC
+heartbeat: 2026-12-22 00:19 UTC
 by: G2Pxx8sN
-outputs: (none yet)
+outputs: claude/work-ledger 7d3ea4345, docs/queue/COMPLEXITY-CLIENT/page.md, no PR
 
 ## Plan
 
@@ -24,3 +24,16 @@ Checked by: every number cites a file, commit or doc; nothing unsourced unlabell
 2026-12-22 00:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/queue/COMPLEXITY-CLIENT/page.md` (work-ledger 7d3ea4345), read at `claude/release-v0` aa8e4958e; nothing built, run or edited.
+15 rows in full, ranked cost over benefit; about 30 more in one line each, most of them "pays, proof on file".
+Top of the list: the QUIC/WebSocket race (no caller: only the contract loads it); `startOnNeed` (off, its own run failed it);
+the clock's three lab sources (theory only); the preset aliases and the `?view=` refusal; `PROGRESS_MS` (no number, caused a flake);
+the 15 s per-ask waiter (mostly covered by the 3 s stall watch).
+Larger, container-measured only, each with the experiment that would settle it: keep-ahead, the level delivery, `readMin`,
+`recycleAtBytes` (decided kept), the two queues, `askDepth` 4, the 256 MiB window (labelled Assumed), the coded-frame cache,
+and seven dispatch-rig clauses that duplicate `downloader.test.mjs`.
+Found in passing: `docs/ARCHITECTURE.md:1812` says WASM `dialMs` is not built; `session.rs:32` has it (3fa735cb8).
+Limits: no client number was measured on a phone link; defect counts are from commit messages, and the merges that re-imported the files hide older defects.
+No line doc changed: the output is on the ledger, with no output branch.
+Owner: decide what "significant" means (COMPLEXITY-SUMMARY's draft); COMPLEXITY-DEFENCE argues the other side next.
