@@ -28,6 +28,8 @@ Closes 2026-12-29 23:59 UTC.
 | LAB-TOOLS-GATHER-REVIEW | 12-22 00:00 | LAB-TOOLS-GATHER done | blind, §Reviews; not merged | 12-25 12:00 |
 | SWITCH-DRIVER-FROM-READY | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/switch-driver-from-ready`; draft PR | 12-24 20:00 |
 | SWITCH-DRIVER-FROM-READY-REVIEW | 12-22 00:00 | SWITCH-DRIVER-FROM-READY done | blind, §Reviews; not merged | 12-25 20:00 |
+| SWITCH-DRIVER-FROM-READY-FIX | 12-22 02:00 | SWITCH-DRIVER-FROM-READY-REVIEW done | `claude/switch-driver-from-ready`, PR 614 updated | 12-25 12:00 |
+| SWITCH-DRIVER-FROM-READY-FIX-REVIEW | 12-22 02:00 | SWITCH-DRIVER-FROM-READY-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | SWITCH-ARMS-ADVOCATES | 12-22 00:00 | — | `docs/queue/SWITCH-ARMS-ADVOCATES/page.md`; a branch only if a fix is needed | 12-24 12:00 |
 | SWITCH-ARMS-FIXES-REVIEW | 12-22 00:15 | SWITCH-ARMS-ADVOCATES done | blind, §Reviews; ready to merge into `claude/lab-tools` or its fix rows | 12-25 12:00 |
 | NATIVE-SWITCH-PHONE-HARNESS | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/native-switch-harness`; draft PR | 12-25 12:00 |
@@ -64,7 +66,7 @@ Closes 2026-12-29 23:59 UTC.
 | ROOTLESS-PUBLISH-DROPS-REVIEW | 12-22 00:00 | ROOTLESS-PUBLISH-DROPS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL | 12-22 00:00 | — | `claude/phone-decode-memory`: the page, and its driver if none exists; draft PR | 12-25 12:00 |
 | PHONE-DECODE-MEMORY-PROTOCOL-REVIEW | 12-22 00:00 | PHONE-DECODE-MEMORY-PROTOCOL done | blind, §Reviews; not merged | 12-26 12:00 |
-| PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
+| PHONE-SITTING-PLAN | 12-22 00:00 | SWITCH-DRIVER-FROM-READY-FIX-REVIEW done, SWITCH-ARMS-ADVOCATES done, NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done, PHONE-DECODE-MEMORY-PROTOCOL-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md`; the builds as CI artifacts from `claude/phone-sitting-builds` | 12-28 12:00 |
 | PHONE-SITTING-PLAN-REVIEW | 12-22 00:00 | PHONE-SITTING-PLAN done | blind, §Reviews | 12-29 12:00 |
 | TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
 | TELEMETRY-INTO-PRODUCT-REVIEW | 12-22 00:00 | TELEMETRY-INTO-PRODUCT done | blind, §Reviews; not merged | 12-25 12:00 |
@@ -88,7 +90,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 
 | cell | ready when |
 | --- | --- |
-| the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-REVIEW, SWITCH-ARMS-ADVOCATES and SWITCH-ARMS-FIXES-REVIEW done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's and PR 602's |
+| the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-FIX-REVIEW, SWITCH-ARMS-ADVOCATES and SWITCH-ARMS-FIXES-REVIEW done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's and PR 602's |
 | native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done |
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
@@ -119,6 +121,16 @@ ready, a per-round offset from the seed as §7 fixes it, both written in each ro
 (SPLIT-RUN-PROTOCOL-FIX-2-REVIEW m2) and name the page's build. §7 also
 says nothing of `mobile_data_always_on`, which the native arms flip: fix its value there, read and written before each cell. Nothing else changes. *Checked by:* tests with a fake device where the
 page is ready late; mutants (time from the tab; one offset for all rounds) killed; a dry run in headless Chromium.
+
+### SWITCH-DRIVER-FROM-READY-FIX
+
+*Plan.* Appended by SWITCH-DRIVER-FROM-READY-REVIEW (B1, `docs/queue/SWITCH-DRIVER-FROM-READY-REVIEW/findings.md`). Decided: §7's
+void re-run ("with the void round's `o_r`") must be runnable by the driver, so the build need not change mid-sitting. Simplest:
+`switches.py --offsets MS[,MS...]`, one per round, refused with `--seed`, written as `offset_ms` as now; a void is re-run as its own
+invocation `--order <arm> --offsets <o_r>` before round r+1, the command named in the README and §7's void paragraph. Optional,
+each its own commit: m1 (drop the unreachable `max(0, ...)`), m2 (`--mobile-data-always-on` required without `--simulate`).
+Nothing else changes. *Checked by:* a test that the given offsets reach `one_round` and the rows; a mutant (the list ignored) killed;
+the 34 existing tests still pass.
 
 ### SWITCH-ARMS-ADVOCATES
 
