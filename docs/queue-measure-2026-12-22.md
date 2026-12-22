@@ -171,8 +171,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
 | SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
-| SENT-BYTES-PAGE-FIX (added 12-22 17:55 by SENT-BYTES-REVIEW) | 12-22 17:55 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
-| SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:55 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
+| SENT-BYTES-PAGE-FIX (added 12-22 17:08 by SENT-BYTES-REVIEW) | 12-22 17:05 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
+| SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:05 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
 | PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
 | PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
