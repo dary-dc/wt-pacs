@@ -145,8 +145,8 @@ re-dialled ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Recycling before 
 * **What follows**: `recycleAtBytes: 16 MiB` would not have prevented any stall seen here. If macOS 15's bound is a
   stream count, a session stalls after about 7 frames whatever their size, and no byte threshold prevents it: frames
   of a few hundred KB would stall near 2 MiB; a recycle by frames a session would. If it is bytes, under 7 MiB would.
-  The rerun below decides which; whether to turn recycling on for WebKit, and in which unit and at what size, is the
-  owner's decision.
+  The rerun below decided it: **frames** (7 frames of 128 KiB, 896 KiB, stalled the same way). Whether to turn
+  recycling on for WebKit, and after how many frames, is the owner's decision.
 * **Scope**: two GitHub-hosted macOS runners, one Safari version, loopback (no loss, about 1–3 ms), 3 rounds an arm a
   runner, one frame size (1 MiB), frames asked one at a time on one session (not the fill), the server built with
   pool reads in place of Linux's (§The server on macOS). Nothing here is an iPhone's or iOS's: the stall on an
@@ -158,7 +158,7 @@ re-dialled ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Recycling before 
 | --- | --- |
 | "Our media rides one stream, so a stream's credit and the connection's cannot be told apart" | the product opens one stream a frame; the server's close lines tell the two stalls apart: macOS 15 waits for stream credit, macOS 26 for byte credit (*derived*, §Results) |
 | "On macOS 15 the session stops at the same byte count every time, near 7 MiB" | it stops after 7 frames, which with 1 MiB frames is also 7 MiB: frames and bytes confounded until the rerun |
-| "on macOS 15 it would have to sit under 7 MiB" | a byte threshold prevents the stall only if the bound is bytes; if it is a stream count, only a recycle by frames does |
+| "on macOS 15 it would have to sit under 7 MiB" | the bound is 7 frames a session whatever their size (§Rerun, *measured*): no byte threshold prevents it; a recycle by frames does |
 
 ## In plain words
 
@@ -169,8 +169,9 @@ WebSocket backup works every time. But on the older macOS (15) every WebTranspor
 server sends each picture on its own lane, and on macOS 15 Safari stopped granting new lanes after 7; on macOS 26 it
 stopped granting room on the lanes it had. A big study is far more than 7 pictures, so on those Macs today's viewer
 would freeze, wait, reconnect and carry on, again and again. The "reconnect before 16 MB" safety valve we built would
-come too late for macOS 15, and if the limit there is a number of pictures, not of bytes, no byte-sized valve would
-help: the rerun with smaller pictures decides which. Nothing here was run on an iPhone.
+come too late for macOS 15, and a second run with pictures one eighth the size froze after 7 pictures again: the limit
+there is a number of pictures, not of bytes, so no byte-sized valve helps. Reconnecting every 6 pictures, or using the
+WebSocket backup on that macOS, would; that choice is the owner's. Nothing here was run on an iPhone.
 
 ## Rerun 2026-12-22: frames or bytes (pre-registered before its run)
 
@@ -204,3 +205,37 @@ expected at 5 MiB; a stall at frame 23 there would say its bound counts streams 
 * **Neither** (a stall at another frame, or mixed rounds): reported as is, the unit undecided, no recycle recommended.
 
 **Runs**: the first run on each runner that completes every round counts; failures before the first round are setup.
+
+### Rerun: runs
+
+* **Counted**: run `50955671007` at `1e8540f01`, 2026-12-22 02:37–02:42 UTC, both jobs through every round, the first
+  run of this section (no setup run). This section was pushed at `61faa8148`, before it. Raw rows:
+  [`lab/safari-session/rows/frame-128k/`](../../../lab/safari-session/rows/frame-128k/), one folder a runner, `server.log`
+  and `where.txt` with the artifact's ANSI colour codes stripped.
+
+### Rerun: results (*measured*, behaviour only)
+
+Same machines as §Results: Safari 27.2 on macOS 15.8.3 (build 20625.2.8.18.4) and 26.7.3 (21625.2.8.18.4); every dial
+`ready`, `typeof WebTransport` `"function"`, `isSecureContext` true. Order as registered, `wt ws wt ws wt ws`.
+
+| runner | arm | rounds | all 40 frames exact | a stall: frame, bytes delivered before it | the server's close line |
+| --- | --- | --- | --- | --- | --- |
+| `macos-15` | `wt` | 3 | 0 | 3 of 3: frame 7, 917 504 B (7 × 128 KiB), every round | `open uni: connection locally closed`, after `misses=8`, 3 of 3 |
+| `macos-15` | `ws` | 3 | 3 | none | — |
+| `macos-26` | `wt` | 3 | 3 | none | `stream reset by peer` at the round's end, 3 of 3 |
+| `macos-26` | `ws` | 3 | 3 | none | — |
+
+A stall is again the client's `FrameTimeoutError`, "no byte for 15000 ms"; no delivered frame was inexact. The stalled
+`macos-15` sessions `sent=` 655–657 datagrams (`datagrams_tx` 656–660), the full `macos-26` ones 3 691–3 706.
+
+### Rerun: verdict, with its scope
+
+* **R1 holds, R2 refuted; R3 holds.** On macOS 15 the stall comes after **7 frames a session whatever their size**:
+  7 MiB at 1 MiB frames, 896 KiB at 128 KiB frames, the server waiting each time to open the 8th frame's stream. The
+  unit is frames (streams) a session, not bytes (*measured* count; stream credit *derived*, §Results).
+* **What follows**: on macOS 15 no `recycleAtBytes` prevents it; a WebKit recycle there would count frames, under 7 a
+  session, so at 6 frames a session a 200-frame series takes 34 sessions in turn (*derived*). The owner's question becomes
+  whether to recycle after how many frames, or to send WebKit on macOS 15 the WebSocket. macOS 26 did not stall in
+  3 of 3 at 5 MiB, consistent with its one earlier stall being byte-bound (one stall, so not established).
+* **Scope**: as §Verdict's, at one more frame size (128 KiB); two runners, one Safari version, loopback, 3 rounds an
+  arm a runner. Nothing about an iPhone or iOS.

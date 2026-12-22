@@ -69,7 +69,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
-* **T9** WebKit: one Safari session measured 2026-12-22 on two macOS runners (`claude/safari-session`, its draft PR; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). macOS 15 stalls after 7 frames waiting for stream credit (one stream a frame), so frames and bytes are confounded; a 128 KiB rerun decides which (in flight, same branch). Owed: the stall on an iPhone; the owner's call on recycling for WebKit, its unit and its size.
+* **T9** WebKit: one Safari session measured 2026-12-22 on two macOS runners (`claude/safari-session`, its draft PR; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). macOS 15 stalls after 7 frames a session whatever their size (1 MiB and 128 KiB, 2026-12-22), waiting for stream credit. Owed: the stall on an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
