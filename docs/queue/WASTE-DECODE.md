@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 15:31 UTC
 heartbeat: 2026-12-22 16:20 UTC
 by: fctiKcCw
-outputs: claude/waste-decode c1991bcc0; page docs/queue/WASTE-DECODE/page.md
+outputs: claude/waste-decode c1991bcc0 (no PR); page docs/queue/WASTE-DECODE/page.md; fix rows PAINT-REUSE-FIX, IDLE-DECODERS-FIX
 
 ## Plan
 
@@ -26,3 +26,12 @@ Checked by: rows committed raw on `claude/waste-decode`, the counts recomputable
 2026-12-22 15:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Decode and paint counted against their floor on the product's viewer (headless Chromium, SwiftShader, loopback; `dbts_a1` and `dbts_b1` exact HTJ2K, `dbts_a1`'s AV1 views G 1 and G 8 with the exact series; 3 rounds each, seeded, counts only): page `docs/queue/WASTE-DECODE/page.md` (theory pushed 181b3ea3e before any run, results f1d35ee0a), rows and harness `claude/waste-decode:lab/waste-decode/` (c1991bcc0).
+At the floor (ratio 1.0): frame uploads, copies into and out of the decoder's heap, window passes, frame memory held; decodes 1.0 (`dbts_a1`) and 1.14–1.24 (`dbts_b1`: frames decoded ahead, let go at the jump, decoded again on the way back; the fill's window rule, needed).
+Waste, fix rows appended with reviews: the paint rebuilds a 65 536-entry window table and re-makes 3 textures on every frame change, 34–42 times where once is the floor (PAINT-REUSE-FIX); 3 decoders keep 38.7–95.2 MB of WASM heap after the fill and the exact series' decoder starts unused (IDLE-DECODERS-FIX, a setting decided by its run).
+Waste without a row: the frame check copies each frame into xxh3's heap (1 S a decode, floor 0); the fix is a decoder build change, structural, proposed below. The AV1 view's copies are cited, not redone.
+For WASTE-CLIENT: the downloader copies each coded frame twice in JS and once into a WASM heap on every cache write or read.
+Misses: 7 of the indexed set's first 14 runs read the wrong tab (harness), fixed and re-run. Gate: stopped at its prerequisites (no WASM client build here; not installed by the procedure's rule); comment budget and line-doc size pass. No CI runs on this branch.
+Owner: whether the decoders' build should hash the frame in OpenJPH's heap (removes one copy of every frame; structural).
+In plain words: the viewer does almost exactly the least work it can to decode and keep frames. Two things it does more than needed: every time the reader moves to another slice, the painter rebuilds a colour table and GPU textures it already had, which costs the painting thread about a millisecond on this machine and likely more on a phone; and after the study is loaded, the three decoders sit idle holding 40–95 MB of memory. Both have queued fixes, each checked before it is adopted.
