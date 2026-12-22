@@ -185,6 +185,12 @@ Closes 2026-12-29 23:59 UTC.
 | LIST-CONNECT-WORKER-REVIEW | 12-22 16:00 | LIST-CONNECT-WORKER done | blind, §Reviews; not merged | 12-27 12:00 |
 | FINDINGS-WITHOUT-ACTION-FIX (appended by FINDINGS-WITHOUT-ACTION-REVIEW, 12-22 15:41: B1, B2; M1, M2; m1 to m4) | 12-22 15:40 | — | the four briefs and `docs/queue/FINDINGS-WITHOUT-ACTION/page.md` corrected in place; three doc lines on `claude/findings-docs-fix` from `claude/release-v0`, draft PR | 12-23 20:00 |
 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW | 12-22 15:40 | FINDINGS-WITHOUT-ACTION-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
+| WANT-ORDER-ONCE (from here: appended by WASTE-CLIENT, 12-22 15:50) | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/want-order-once` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |
+| WANT-ORDER-ONCE-REVIEW | 12-22 15:50 | WANT-ORDER-ONCE done | blind, §Reviews; not merged | 12-28 12:00 |
+| KEPT-PASS-ON-NEED | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/kept-pass-on-need` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |
+| KEPT-PASS-ON-NEED-REVIEW | 12-22 15:50 | KEPT-PASS-ON-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
+| CACHE-WRITE-NO-COPY | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/cache-write-no-copy` from `claude/release-v0`; a test that fails first; an interleaved run; draft PR | 12-27 12:00 |
+| CACHE-WRITE-NO-COPY-REVIEW | 12-22 15:50 | CACHE-WRITE-NO-COPY done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -1005,6 +1011,44 @@ today's code and keep, row or exclude each with its reason. The three stale doc 
 ### FINDINGS-WITHOUT-ACTION-FIX-REVIEW
 
 By §Reviews: each finding closed as the findings file states it, the four briefs against their sources, nothing else changed.
+
+### The client's wastes (appended by WASTE-CLIENT, 12-22 15:50)
+
+The counts, the functions and the harness: `docs/queue/WASTE-CLIENT/page.md` (R6, R8, R9) and `lab/waste-client/` on
+`claude/waste-client` at `8a5abc31b`. Each row: the change behind tests that fail on its parent (mutated); the page's
+harness re-run on parent and change, interleaved in a seeded order, 5 rounds or more, the resource's count and the
+thread's busy samples; first picture and fill timed interleaved against the parent on the same host, and a slowdown
+blocks it (the standing rules); `docs/client/design.md` and the evidence it moves updated in the same commit.
+
+### WANT-ORDER-ONCE
+
+*Plan.* `client/view/controller.js`: `#arrived` computes the want order (`#have` → `want()` → `#parts` → `wantOrder`, and
+`#fillSize` → `#parts`) two to three times a frame landed: 1 792 sorts a session where 33 do, 57 % of the view
+worker's busy samples. Simplest first: (a) `want()` keeps the order and its decoded count it computed, and `#have` and
+`#fillSize` read them; `#have` stops calling `want()`, whose `#heldGroups` side effect then happens only on a want;
+(b) only if (a) leaves `#have`'s filter visible, a held count kept as frames are put and let go. Checks: a test that the
+store's want sequence and the progress events are unchanged over a scripted session (groups of 1 and of g > 1, a turn,
+a lost frame's rewant, an exact slice failed); a test that `wantOrder` runs once a want, failing on the parent.
+Expected: `wantOrder` ≈ shows + 2; the view worker's busy samples about halved.
+
+### KEPT-PASS-ON-NEED
+
+*Plan.* `client/transport/downloader.js` `serveKept` runs from every `pump` and `serveWant` (1 803 passes a session,
+3 a frame) and each filters the whole decode order (`owed`, 810 776 callbacks), 26 % of the downloader's busy samples
+cold, 38 % reopen. Simplest first: (a) no pass when no frame of the decode order is kept and not in hand, and none was
+read for a want (cold: none ever); (b) a pass only when the want changes, a cache write or read ends, or a decoder
+frees: the set of the order's kept, unheld frames kept beside `decodeOrder`. Rules kept: cache-plan.md §11.16 (the
+want's next frames read in its order, at most as many as the decoders take). Checks: the downloader's cache tests,
+the order of reads unchanged on a scripted reopen and a jump; a test counting passes, failing on the parent.
+
+### CACHE-WRITE-NO-COPY
+
+*Plan.* `client/transport/cache.js` `store` allocates the file (bytes + 8) and copies every frame's coded bytes into it
+to append the digest: one whole copy, 158 MB a cold visit of the page's series. Simplest: two `write` calls on the one
+writable, the bytes then the 8-byte big-endian digest; `close` still commits the file whole (the writable's swap file),
+so a crash between them leaves no listed frame. Checks: the stored file byte-identical to the parent's; a refused
+or full store still falls back to memory; the copy counter (`lab/waste-client/probe.js`) shows `cache.js` gone.
+
 
 ### Reviews
 
