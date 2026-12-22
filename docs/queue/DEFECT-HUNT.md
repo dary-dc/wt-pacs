@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:11 UTC
-heartbeat: 2026-12-22 00:27 UTC
+heartbeat: 2026-12-22 00:29 UTC
 by: RN7hRQ3d
-outputs: claude/defect-hunt
+outputs: claude/defect-hunt, 928f7183e, PR 605; docs/queue/DEFECT-HUNT/page.md
 
 ## Resume
 
@@ -15,3 +15,12 @@ outputs: claude/defect-hunt
 2026-12-22 00:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Eleven defects found at `claude/release-v0` `aa8e4958e`. Each has a failing test on `claude/defect-hunt` `928f7183e` (draft PR 605 into `claude/release-v0`, not to merge as is). Rust tests are ignored and client tests run under `DEFECTS=1`, so the gate stays green. Each fix was applied, its test seen passing, then reverted. The list, worst first, with 15 suspicions: `docs/queue/DEFECT-HUNT/page.md`.
+Must-fix (ingest): an update to Number of Frames makes the next merge drop a served frame (I4); an addition that omits a key such as `codec` is merged under the series' label (I2).
+Should-fix: a resend refused after a study update (I1); an empty series that never arrives (I3); a client slice withheld for the session after a lost decode whose re-dial failed (C2); a level series' preview left painted after a failed check (C3).
+Low: an abandoned read's error fails the next frame, fill and tile (S2, S3); cache writes never woken after a failure (C1); the lab loss bound's overflow (S1). Nit: C4.
+Fixtures: unit and module tests only (synthetic bundles of 1–5 frames, stand-in transport and decoders). No browser, network or phone; the io_uring path was not exercised.
+Gate: `--quick` stopped at its wasm prerequisite (not built, no target in the container). Ran instead: cargo test for the server, receiver and sender, the two client test files, and the comment budget, all green.
+The PR body carries a footer the environment's GitHub tool appends.
+For the owner: two ingest bugs can corrupt what the viewer serves; the review appends their fix rows. No decision is asked.
