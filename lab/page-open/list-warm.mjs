@@ -146,7 +146,7 @@ const LAB = { opts: JSON.stringify({ cache: false }), post: POST, origin: "navig
 // The lab hook's modules and what they import, fetched on the list in both arms so that the hook adds no round trip to either;
 // six of them are the viewer's own, so the release's first visit is that much warmer than a real one.
 const HOOK = ["/lab/viewer/levers.js", "/lab/viewer/hooks.js", "/lab/viewer/trace.js", "/lab/viewer/check-page.js", "/lab/viewer/check-view.js",
-  "/lab/frame-clock/busy.js", "/lab/frame-clock/phase.js", "/client/view/controller.js", "/client/view/store.js", "/client/view/clock.js",
+  "/lab/frame-clock/busy.js", "/lab/frame-clock/phase.js", "/lab/paint-settle/fence.js", "/client/view/controller.js", "/client/view/store.js", "/client/view/clock.js",
   "/client/decode/depth-cut.js", "/client/decode/wasm-glue.js", "/client/paint/reference.js", "/client/paint/voi.js"];
 
 /** The list, a dwell, the AV1 view's link with the lab's hook clicked; the page's report, and what the list had fetched by the click. */

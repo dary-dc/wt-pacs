@@ -139,7 +139,7 @@ const LAB = { opts: JSON.stringify({ cache: false }), post: POST, origin: "navig
 // The lab hook's modules and what they import, fetched before the cold open in both arms so that the hook adds no round trip to either;
 // seven are the client's, so the module graph's second level is warm and the cold open's saving is the manifest's alone.
 const HOOK = ["/lab/viewer/levers.js", "/lab/viewer/hooks.js", "/lab/viewer/trace.js", "/lab/viewer/check-page.js", "/lab/viewer/check-view.js",
-  "/lab/frame-clock/busy.js", "/lab/frame-clock/phase.js", "/client/view/controller.js", "/client/view/store.js", "/client/view/clock.js",
+  "/lab/frame-clock/busy.js", "/lab/frame-clock/phase.js", "/lab/paint-settle/fence.js", "/client/view/controller.js", "/client/view/store.js", "/client/view/clock.js",
   "/client/decode/depth-cut.js", "/client/decode/wasm-glue.js", "/client/paint/reference.js", "/client/paint/voi.js"];
 
 /** The AV1 view's dialling link as the list writes it, read once from the list in a profile of its own. */

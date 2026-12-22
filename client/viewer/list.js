@@ -69,7 +69,7 @@ const VIEWER_CODE = [
   "view/view.js", "view/view-worker.js", "view/controller.js", "view/presets.js", "view/store.js", "view/clock.js",
   "transport/consumer.js", "transport/downloader.js", "transport/cache.js", "transport/ts/dist/session.js",
   "decode/decoder.js", "decode/frame-buffer.js", "decode/xxh3.js", "decode/depth-cut.js", "decode/wasm-glue.js", "decode/wasm/build/manifest.sha256",
-  "paint/paint-worker.js", "paint/settle.js", "paint/voi.js",
+  "paint/paint-worker.js", "paint/voi.js",
 ];
 const DECODER_CODE = {
   av1: ["av1.js", "av1-payload.js", "av1-frame.js", "av1-dav1d.js", "av1-webcodecs.js", "av1-probe.js", "wasm/built/dav1d/dav1d.js", "wasm/built/dav1d/dav1d.wasm"],
