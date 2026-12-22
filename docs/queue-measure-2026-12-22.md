@@ -129,6 +129,8 @@ Closes 2026-12-29 23:59 UTC.
 | STOP-KEEP-REACH-REVIEW | 12-22 18:40 | STOP-KEEP-REACH done | blind, §Reviews; not merged | 12-28 20:00 |
 | KEEP-AHEAD-DEPTH-FIX (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22: B1; m1-m3, n1) | 12-22 18:45 | KEEP-AHEAD-DEPTH-REVIEW done | `claude/keep-ahead-depth`, pulled first; page corrected, the one-way K arm run once, rows; PR 656 updated | 12-27 20:00 |
 | KEEP-AHEAD-DEPTH-FIX-REVIEW (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22) | 12-22 18:45 | KEEP-AHEAD-DEPTH-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| KEEP-AHEAD-ONE-WAY-RERUN (appended by KEEP-AHEAD-DEPTH-FIX, 12-22) | 12-22 19:50 | JUMP-SLOW-MODE-REVIEW done | `claude/keep-ahead-depth`, pulled first; §9 re-run once on the slow mode's fix, rows; PR 656 updated | 12-29 20:00 |
+| KEEP-AHEAD-ONE-WAY-RERUN-REVIEW (appended by KEEP-AHEAD-DEPTH-FIX, 12-22) | 12-22 19:50 | KEEP-AHEAD-ONE-WAY-RERUN done | blind, §Reviews; not merged | 12-29 23:00 |
 | RETURN-SEEN-WAIT (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22: B2) | 12-22 18:45 | — | `claude/return-seen-wait` from `claude/release-v0`; page, rows, the smallest fix behind its test; draft PR | 12-27 20:00 |
 | RETURN-SEEN-WAIT-REVIEW (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22) | 12-22 18:45 | RETURN-SEEN-WAIT done | blind, §Reviews; not merged | 12-28 20:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
@@ -923,6 +925,22 @@ four cells. The verdict's line in `design.md` moves only if the outcome does. Fi
 
 Blind, §Reviews: each of B1, m1-m3, n1 closed or answered; the new arm's page before its rows, its summary recomputed,
 the arm below its best looked for. Ends "ready to merge: branch, commit" (not merged) or fix rows.
+
+### KEEP-AHEAD-ONE-WAY-RERUN
+
+*Plan.* *Found:* `claude/keep-ahead-depth:docs/client/evidence/keep-ahead-depth.md` §9.1 (*measured*): the one-way K (K2O)
+removes 723 ms (SCROLL) and 966 ms (SIL17), is N's in the jump's fast mode on JUMP and JUMPMOVE (+17, +23 ms, 2 visits
+each), and fails §1's median on JUMP by one more slow-mode visit than N (+97 ms over a 76 ms floor); every slow jump came
+with the relay's queue overflowing. *Decided:* §9's rig, arms, cells and rule unchanged, run once more with the slow mode's
+fix (JUMP-SLOW-MODE, as its review leaves it) applied under every arm; if that row ends with no change (a host cause),
+this row ends saying so and runs nothing. *Options:* none beyond §9's protocol, pushed as §9.2 before its counted
+visits, rounds 31 to 38. *Rule:* §1's, by the median; outcome K for K2O moves `design.md`'s line, else Z stands, no
+longer provisional if the slow mode is gone from N.
+
+### KEEP-AHEAD-ONE-WAY-RERUN-REVIEW
+
+Blind, §Reviews: the page before the rows, the summary recomputed, the fix applied to every arm, K2O below its best
+looked for. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### RETURN-SEEN-WAIT
 
