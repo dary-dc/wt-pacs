@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 23:02 UTC
-heartbeat: 2026-12-22 23:08 UTC
+heartbeat: 2026-12-22 23:21 UTC
 by: Ebgo6QB7
-outputs: (none yet)
+outputs: docs/queue/START-UNDER-BLACKOUT-REVIEW/findings.md; reviewed claude/start-under-blackout b8436ca0f, PR #681; FIRST-DIAL-CLOSED-CLAUSE appended
 
 ## Plan
 
@@ -20,3 +20,12 @@ Decided: a blind review of PR #681 (`claude/start-under-blackout`, b8436ca0f) ag
 2026-12-22 23:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind, no blocker. ready to merge: claude/start-under-blackout, b8436ca0f (PR #681, draft into claude/release-v0, base 524e57ed0 still its tip). Not merged.
+Clause rerun: dispatch rig over TS 756/756; the parent's firstDial, one dial too many and one too few each caught; downloader rig 52/52, node tests, type-check, comment budget green.
+Reproduction rerun, dark-start 5 rounds interleaved: release (524e57ed0) failed to start 5 of 5 "Opening handshake failed."; the fix started 5 of 5, 2 dials, 80/80. Matches the page's 7/7. The page's counts recomputed from its rows: all as written; protocol d37c621ef precedes the first counted rows and is unchanged.
+Fixtures: loopback, link_impair.py drop mode, headless Chromium, one 4-core container; behaviour and order only.
+m1: the new `closed ||` guard survives its mutant (no clause sees it): FIRST-DIAL-CLOSED-CLAUSE and its review appended. m2: merging with #668 conflicts in cells.sh and the transport line doc (the second merge resolves). m3: the refusal cost is derived, labelled so.
+Not run: the full gate (no wasm-pack here; CI gates only claude/release-* pushes): owed on the merge's tree. The line doc is the author's branch's, not pushed by this review.
+Findings and rows: docs/queue/START-UNDER-BLACKOUT-REVIEW/.
+For the owner: the fix does what it says. A viewer opened while the network is silent for a few seconds used to give up; with the fix it retried and loaded in every trial here, as the author found. One small safety check in the change (stop retrying once the viewer is closed) has no test yet; a row to add one is queued. Merging is yours.
