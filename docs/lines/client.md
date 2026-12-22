@@ -24,8 +24,8 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+2026-12-22: PR 659, a group lost mid-way decoded again from its keyframe (the rig's group pins changed: the owner's). Outside `claude/release-v0`, for the owner: the two APIs' (§Waits),
+§PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **Known, not carried by a row:**
 
@@ -36,7 +36,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
   gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty (minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).
@@ -51,7 +51,7 @@ All drafts; merging or closing each is the owner's.
 | #367 | the demo tip into `claude/core` |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
-| #370 | the client load report, superseded by the visit report (in `claude/release-v0`) |
+| #370 | the client load report, superseded by the visit report |
 | #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
 | #369 | a separate proposal, kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
