@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 02:08 UTC
 heartbeat: 2026-12-22 06:12 UTC
 by: BjVnCZyY
-outputs: claude/htj2k-transports 1c5d953ea, PR 603
+outputs: claude/htj2k-transports 1c5d953ea, PR 603 (draft, not merged)
 
 ## Plan
 
@@ -38,3 +38,14 @@ Checked by: the mutants firing; check 2's tallies; the page's commit cited in ev
 2026-12-22 02:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+1. **Run, outcome C on every lossy form** (measured, 2026-12-22): `claude/htj2k-transports` `1c5d953ea`, `docs/transport/evidence/exact-frames-under-loss.md` §11; rows `lab/htj2k-transports/rows/counted/` (2 000 visits, runner run 50978390648), page amended from the pilot before any counted row at `19613eb90`.
+2. Build owed by §8, on the branch: the H3 `GET` path (`--features lab-get`, Range), the TUN drop log, nginx 1.29.8 from the web image's digest, the `dbts_b1` fixture, the driver and a plan-driven workflow; each check's mutant fired on a runner (run 50968349728).
+3. Fill: WT ties H3 and beats HTTP/2 and WS (H2 ×1.01–1.06 at 40 ms, ×1.05–1.23 at 150 ms). Jump: every HTTP arm reaches frame 40 in ×0.30–0.55 of WT's time, clean forms included (WT 1.8–3.9 s, HTTP 0.95–1.35 s). Worst wait: H3 longest at 150 ms; nothing decided at 40 ms.
+4. Against §7: the page's lean refuted (TCP F out of band at `r1-150`, `r3-150`; H3 J and G out of band); WT's J was predicted ~1.0–1.1 s.
+5. Interventions: bbr read back every TCP visit; loss 0.98–1.04 / 2.94–3.04 % each way, runs ~4 on `b`; 0 VOID; 3 visits failed by the link (2 WT handshakes, 1 H3 fetch), counted at the limit. Host never saturated (busiest core ≤0.28 a visit).
+6. Fixtures: two GitHub `ubuntu-24.04` runners a form, Chrome 158, the relay's model at 20 Mbit/s; nothing for a phone, a radio, CUBIC/BBRv3 or Firefox/Safari.
+7. Gate `--quick`: fails only at `check_links.py` on 3 links already broken on `claude/release-v0` (`docs/cloud-queue.md` 9, 230; `docs/av1/queue.md` 180), files this branch does not touch; log `docs/queue/HTJ2K-TRANSPORTS-RUN/gate.log`. Steps after it did not run here.
+8. PR 603 (draft) carries it; not merged. HTJ2K-TRANSPORTS-RUN-REVIEW is next.
+
+**For the owner, in plain words:** no contender won outright, so nothing changes yet. Our server loads the series a little faster than an ordinary HTTP/2 server, but a jump to a far image mid-load shows two to three times sooner on every ordinary web server, even without loss, because our server finishes frames it has already started before answering. That queueing is the thing to look at next.
