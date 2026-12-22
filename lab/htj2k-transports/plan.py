@@ -13,7 +13,7 @@ MINUTES = {"smoke": 40, "pilot": 60, "mutants": 35, "counted": 180}
 
 
 def jobs(plan):
-    mode, forms, page = plan["mode"], plan["forms"], ["--page", plan["page"]]
+    mode, forms, page = plan["mode"], plan["forms"], ["--page", plan["page"], *plan.get("args", [])]
     if mode == "off":
         return []
     if mode == "smoke":

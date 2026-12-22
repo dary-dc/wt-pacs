@@ -4,7 +4,8 @@
  * visits then its jump visits. Rows go to `--out` as they land. lab/htj2k-transports/README.md
  *
  *   node lab/htj2k-transports/run.mjs --form b3-150 [--run 1] [--rounds 10] [--pilot] [--timeouts FILE] [--limit-ms MS]
- *     [--mutate cubic|ge-r-100|one-direction-log|no-force-quic|await-restored|digest] [--arms A,B] [--kinds plain,jump]
+ *     [--mutate cubic|ge-r-100|one-direction-log|no-force-quic|await-restored|digest] [--arms A,B] [--kinds plain,jump,move,back,scroll]
+ *     [--netlog DIR]
  *     [--series DIR] [--server PATH] [--chrome PATH] [--page COMMIT] [--idle-ms 10000] [--out FILE]
  */
 import fs from "node:fs";
@@ -56,15 +57,22 @@ const INDEX = `http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/dist/series.in
 const fetchUrl = (port) => `https://${SERVER_IP}:${port}/series.bin?index=${encodeURIComponent(INDEX)}${MUTATE === "await-restored" ? "&mutate=await-restored" : ""}`;
 /** §5. `quic`: the banner lines that must read bbr; `tcp`: the server's sockets must; `proto`: every fetch's protocol. */
 const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${SERVER_IP}:${WT_PORT}/`, quic: ["transport"] };
+/** The client before this branch's change, served from `.base/` (the workflow unpacks it): its downloader and session. */
+const BASE = "/lab/htj2k-transports/.base/client/transport";
 const ARMS = {
   WT,
+  WT0: { ...WT, transport: `${BASE}/ts/dist/session.js`, downloader: `${BASE}/downloader.js` },
   "WT'": WT,
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
     switches: MUTATE === "no-force-quic" ? [] : [`--origin-to-force-quic-on=${SERVER_IP}:${GET_PORT}`] },
 };
-const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? Object.keys(ARMS).join(",")).split(",");
+const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
+if (NAMES.some((a) => !ARMS[a])) throw new Error(`--arms: of ${Object.keys(ARMS).join(" ")}`);
+/** Lab only: Chrome's net log of each visit, and the server's debug log, into this directory. */
+const NETLOG = arg("--netlog");
+if (NETLOG) fs.mkdirSync(NETLOG, { recursive: true });
 const KINDS = (arg("--kinds") ?? MUTANTS[MUTATE]?.kinds.join(",") ?? "plain,jump").split(",");
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "htj2k-transports-"));
@@ -140,7 +148,7 @@ async function startServer(arm, netns) {
     }
     return { k, banner: nginxVersion };
   }
-  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "1", SERVER, "--series", path.join(SERIES, "series.sbnd"),
+  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "1", ...(NETLOG ? ["env", "RUST_LOG=series_server::transport::link=debug"] : []), SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
     "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
   `${T}/server.log`);
@@ -161,7 +169,9 @@ async function visit(round, name, kind, prev) {
     row.tcpSettings = tcpSettings(netns);
     server = await startServer(arm, netns);
     row.banner = server.banner;
-    const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
+    const netlog = NETLOG && path.join(path.resolve(NETLOG), `${FORM}-${RUN}-r${round}-${kind}-${name}`);
+    const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? []),
+      ...(netlog ? [`--log-net-log=${netlog}.netlog.json`, "--net-log-capture-mode=Default"] : [])];
     browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
     browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
     Object.assign(row, { browser: browser.version(), switches });
@@ -176,7 +186,7 @@ async function visit(round, name, kind, prev) {
     const sampler = setInterval(() => samples.push(cores()), 1000);
     let guard;
     const r = await Promise.race([
-      page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, url: arm.url, hash: certHash, kind, limitMs }),
+      page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, downloader: arm.downloader, url: arm.url, hash: certHash, kind, limitMs }),
       new Promise((_, reject) => (guard = setTimeout(() => reject(new Error("the page never returned")), limitMs + 60_000))),
     ]).finally(() => clearTimeout(guard));
     clearInterval(sampler);
@@ -190,7 +200,7 @@ async function visit(round, name, kind, prev) {
       if (r.timedOut) row.ss = ss;
     }
     const at = (t) => (t === null || t === undefined ? t : t - r.dial);
-    Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), end: at(r.end),
+    Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), backAt: at(r.backAt) ?? undefined, end: at(r.end),
       lastByte: Object.fromEntries(Object.entries(r.lastByte).map(([i, t]) => [i, at(t)])), failures: r.failures,
       error: r.error ?? undefined });
     row.failed = failedVisit(row) ?? undefined;
@@ -210,6 +220,7 @@ async function visit(round, name, kind, prev) {
     await browser?.close().catch(() => {});
     if (server) await stop(server.k);
     await stop(relay);
+    if (netlog && fs.existsSync(`${T}/server.log`)) fs.copyFileSync(`${T}/server.log`, `${netlog}.server.log`);
   }
   const relayLog = fs.readFileSync(`${T}/relay.log`, "utf8");
   let drops = fs.existsSync(`${T}/drops.log`) ? fs.readFileSync(`${T}/drops.log`, "utf8") : "";
@@ -239,7 +250,7 @@ outer: for (let round = 0; round < ROUNDS; round++) {
       stopped = judge(row, ARMS[name]);
       rows.push(row);
       fs.appendFileSync(OUT, JSON.stringify(row) + "\n");
-      const m = kind === "plain" ? `F ${row.F?.toFixed(0)} G ${row.G?.toFixed(0)}` : `J ${row.J?.toFixed(0)} JF ${row.JF?.toFixed(0)}`;
+      const m = ["F", "G", "J", "JF", "B", "S"].filter((k) => row[k] !== undefined && row[k] !== null).map((k) => `${k} ${row[k].toFixed(0)}`).join(" ");
       console.log(`r${round} ${kind.padEnd(5)} ${name.padEnd(3)} ${m} ms F0 ${row.F0?.toFixed(0)} wall ${row.end?.toFixed(0)}` +
         ` core ${row.busiestCore?.visit?.toFixed(2)}/${row.busiestCore?.max?.toFixed(2)} ${row.protocols?.join(",") ?? ""}${row.tcpCongestion ? ` ${row.tcpCongestion}` : ""}` +
         `${row.timedOut ? "  TIMEOUT" : ""}${row.void ? `  VOID ${row.void.join("; ")}` : ""}`);
