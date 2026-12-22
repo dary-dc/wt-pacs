@@ -82,13 +82,15 @@ cargo run --release -p series-server -- \
 #    Terminal 2 — the static host
 python3 server/dev-server.py --port 8765 --series us_cine_smoke
 
-# 5. Before pushing: the gate (about 330 s on 4 cores, warm builds, 150 s of it the decoders' rebuild); --no-browser skips the browser steps, --quick the rebuild and three absence checks, --parts product the lab tools' and the native client's
+# 5. Before pushing: the gate (about 330 s on 4 cores, warm builds, 150 s of it the decoders' rebuild); --no-browser skips the browser steps, --quick the rebuild and three absence checks, --parts product skips the lab tools' and the native client's
 scripts/gate.sh
 ```
 
 The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `main` and the
 older integration branches the workflow lists, and on every push to a `claude/release-*` branch: its product part every
-time, its lab and native parts each as its own job when a path they use changed (`scripts/gate-parts.sh`); every prerequisite
+time, its lab and native parts each as its own job when a path they use changed (`scripts/gate-parts.sh`, against the PR's base or
+the push before). A push's run is never cancelled or replaced by the next, so no push's change escapes those parts, and a
+branch's last run alone no longer says the branch is whole: a red lab or native job stays on its own push. Every prerequisite
 above present, so a skip not on the workflow's list fails it, and the deploy image built with
 `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
 runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
@@ -198,7 +200,7 @@ before-and-after table is at `git show 0d293c89^:README.md`, and each step's tim
 the product part every time, with the absence checks, the deploy's own tests and the host-name guards; the lab tools'
 part and the native client's each as its own job, only when a path it uses changed. Of a runner's 933 s of gate steps
 (2026-12-21, caches warm) the lab part was 99 s and the native 68 s (*measured* per step); the product job's saving is
-*derived* from those, not yet timed.
+*derived* from those, not yet timed, and each extra job pays a runner's setup again (165 s in that run).
 
 **What the nightly times and what it claims** — `.github/workflows/perf-nightly.yml` runs `scripts/perf_nightly.mjs`
 when started by hand, on `claude/av1-unified-mainbase` against itself 24 hours earlier unless given two revisions, and on a pull request labelled `perf` against

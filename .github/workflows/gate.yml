@@ -11,9 +11,10 @@ on:
 permissions:
   contents: read
 
+# A push's parts come from its diff with the push before, so no push run may be cancelled or replaced (README.md §5).
 concurrency:
-  group: gate-${{ github.ref }}
-  cancel-in-progress: true
+  group: gate-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
