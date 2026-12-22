@@ -28,7 +28,7 @@ await aFillCarriesItsTimeAndReads();
 
 /** On demand, the steps are frames 1 … after, each timed from its step to its frame held, with its hand-off; no fill frame is reported. */
 async function onDemandStepsAreTimed() {
-  const l = lab({ opts: "{}", fill: "0", after: "3" });
+  const l = lab({ opts: "{}", preset: "on-demand", after: "3" });
   check(l.steps.join() === "1,2,3", `the steps (${l.steps})`);
   const frames = [frame(0, 10, 2), frame(1, 120, 4), frame(2, 260, 6), frame(3, 300, 8)];
   const r = await finished(l, { fillMs: null, frames, stepped: [{ i: 1, at: 100 }, { i: 2, at: 200 }, { i: 3, at: 290 }] });
@@ -90,7 +90,7 @@ function theRigsSettle() {
   }
   check(said === 'refused: settle "finish" — fence or read', `settle finish: ${said}`);
   check(levers(new URLSearchParams({})).settle === undefined, "no rig, no settle");
-  for (const query of [{ settle: "read" }, { fill: "0", after: "3" }]) {
+  for (const query of [{ settle: "read" }, { preset: "on-demand", after: "3" }]) {
     let refused = null;
     try {
       levers(new URLSearchParams(query));

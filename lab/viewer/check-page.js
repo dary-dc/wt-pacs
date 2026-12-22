@@ -20,7 +20,7 @@ async function stripShown() {
 export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
   // Before the protocol asks anything of the downloader.
   const cache = await check("cache");
-  const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("fill") === "0" })), errors: [...errors], renderer: rendererName,
+  const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("preset") === "on-demand" })), errors: [...errors], renderer: rendererName,
     status: document.getElementById("status").textContent,
     preloaded: performance.getEntriesByType("resource").filter((e) => e.initiatorType === "link").map((e) => new URL(e.name).pathname) };
 

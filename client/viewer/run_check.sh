@@ -24,10 +24,10 @@ JSON
 "${CARGO_TARGET_DIR:-target}/release/pack-series" --metadata "$T/metadata.json" --frames "$T/frames" --output "$T/grey.sbnd" >/dev/null
 for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
-  node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --fill 0
+  node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --preset on-demand
 done
-# The window strip, `?strip=1`, under a fill, window v0 and on demand: client/README.md §The viewer.
-for arm in "" "--window v0" "--fill 0"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
+# The window strip, `?strip=1`, under nearby, wider and on demand: client/README.md §The viewer.
+for arm in "" "--preset wider" "--preset on-demand"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
 # The folded bar at a phone's width, 320 and 412 px, strip off and on: client/README.md §The viewer.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --phones
 # The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.

@@ -1316,7 +1316,7 @@ async function theConsumerHearsWhatIsKept() {
 }
 if (built) await theConsumerHearsWhatIsKept();
 
-// Keep-ahead, `?window=v0`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
+// Keep-ahead, `?preset=wider`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
 const realNow = performance.now.bind(performance);
 let clock = 0;
 const ranges = (fills) => fills.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join();
