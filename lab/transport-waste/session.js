@@ -8,6 +8,9 @@ const transport = query.get("transport") || "ts";
 const idle = Number(query.get("idle") || 0);
 // fillAsks=<n>: during the fill, n asks for the last frame not yet arrived, evenly spaced over its frames (send-window-held.md).
 const fillAsks = Number(query.get("fillAsks") || 0);
+// trace=1: each frame's arrival and each ask's send and answer, wall-clock ms, to lay beside the server's rows.
+const trace = query.get("trace") === "1";
+const wall = () => Math.round((performance.timeOrigin + performance.now()) * 10) / 10;
 const MODULES = { ts: undefined, ws: "/client/transport/ts/dist/ws-session.js" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -15,9 +18,11 @@ async function run() {
   const cfg = await fetch("/wt/dev-transport.json").then((r) => r.json());
   const frames = Number((await fetch("/series/metadata").then((r) => r.json())).frameCount);
   const got = { frames: 0, bytes: 0, failed: 0, each: new Map() };
+  const traced = { arrived: [], asked: [] };
   const settle = [];
   const arrived = (index, bytes) => {
     got.frames++;
+    if (trace) traced.arrived.push([index, wall()]);
     got.bytes += bytes.length;
     got.each.set(index, (got.each.get(index) ?? 0) + 1);
     settle.splice(0).forEach((f) => f());
@@ -36,8 +41,10 @@ async function run() {
   const waits = [];
   const ask = async (i) => {
     const at = performance.now();
+    const sent = wall();
     const r = await client.requestFrame(i);
     waits.push(Math.round(performance.now() - at));
+    if (trace) traced.asked.push([i, sent, wall()]);
     arrived(i, r.bytes);
   };
   const until = (done) => new Promise((resolve) => {
@@ -65,6 +72,7 @@ async function run() {
   const waitAll = until(filled);
   const owed = all.filter((i) => !got.each.has(i));
   const fillAt = performance.now();
+  const fillWall = wall();
   client.want(owed);
   for (let k = 1; k <= fillAsks; k++) {
     await until(() => filled() || got.each.size >= frames - owed.length + Math.floor((owed.length * k) / (fillAsks + 1)));
@@ -78,6 +86,7 @@ async function run() {
   return {
     frames: got.frames, unique: got.each.size, bytes: got.bytes, failed: got.failed,
     ms: Math.round(done - t0), fill_ms: Math.round(done - fillAt), asks, fill_asks: waits,
+    ...(trace && { fill_wall: fillWall, ...traced }),
   };
 }
 
