@@ -32,8 +32,8 @@ done
 [[ -x lab/.openjph-build/install/bin/ojph_compress ]] \
   || PATH=lab/av1/.venv/bin:$PATH FRAMES=1 OUT_ROOT="$(mktemp -d)" lab/scripts/gen_htj2k_fixtures.sh g160 >/dev/null
 lab/av1/.venv/bin/python lab/decode-bench/emsdk/make_frames.py "$FRAMES" "${made[@]}"
-for v in "$FRAMES"/*/variants.json; do  # every arm by its copy, as the frame harness has them
-  python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["variants"]={a: dict(ext="htj2k", codec="htj2k", openjph=a) for a in ("del","delA","em6")}; json.dump(d, open(p,"w"), indent=1)' "$v"
+for v in "$FRAMES"/*/variants.json; do  # every arm by its copy, as the frame harness has them; the release server's controller
+  python3 -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["variants"]={a: dict(ext="htj2k", codec="htj2k", openjph=a, congestion="bbr") for a in ("del","delA","em6")}; json.dump(d, open(p,"w"), indent=1)' "$v"
 done
 
 export NODE_PATH; NODE_PATH="$(npm root -g)"

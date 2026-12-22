@@ -32,7 +32,8 @@ a second host's cells to it.
   ([`../../FIXTURES.md`](../../FIXTURES.md)); the cell is the protocol's "full-field" on another detector, said.
 * **Measures.** A frame (`lab/av1/tools/newer/decode.mjs`), a cold ask (`--fill 1`) and a fill
   (`lab/av1/delivery/total-time/run.mjs`) at 50 Mbit (`r50000`) and `lte-good`, 1× and 4× CPU throttle, 10 rounds,
-  Williams-ordered by the harnesses, the three arms inside each cell. Every frame checked exact against the set's
+  Williams-ordered by the harnesses, the three arms inside each cell. The server runs the release's default controller,
+  BBR, in every arm (EMSDKNET ran `cubic-restart`, then the lab's); the toolchain is the only difference between arms. Every frame checked exact against the set's
   checksum; `--mutate sample` run once and must fail every frame.
 * **Machine.** GitHub's standard `ubuntu-24.04` runner (4 vCPU), Playwright 1.56.1's Chromium. One job holds every arm
   of its cells, so the arms of a cell are always on one machine; cells in different jobs are not compared. Runner
@@ -51,5 +52,9 @@ a second host's cells to it.
   picture), or if any cell is worse beyond A/A (a toolchain loss the earlier hosts did not see).
 
 ## Results
+
+*Misses so far.* Run 51138057982 (2026-12-22 18:40 UTC) stopped before a counted round: the 4× throttle's cgroup was
+not writable as the runner's user, and the server's controller was not the harness's default; nothing from it is kept. Fixed in
+`eec2a3ceb` and the commit after it, before any round was counted.
 
 None yet. The rows will land under `lab/decode-bench/emsdk/raw/repin/`.
