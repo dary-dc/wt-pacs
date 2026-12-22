@@ -1533,6 +1533,22 @@ async function aRedialThatDeliversGivesTheWaitBack(DownloaderClient: DownloaderC
   c.close();
 }
 
+/** A reader who pauses longer than stallMs with nothing owed, then asks, is not re-dialled for the pause. */
+async function aPauseWithNothingOwedIsNotSilence(DownloaderClient: DownloaderCtor, check: Check) {
+  const stallMs = 300;
+  const got: Frame[] = [];
+  const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs }, onFrame: (f) => got.push(f) });
+  c.want([0, 1]);
+  await settle();
+  for (const i of [0, 1]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await until(() => got.length >= 2);
+  await new Promise((r) => setTimeout(r, 3 * stallMs));
+  void c.requestFrame(1).catch(() => null);
+  await new Promise((r) => setTimeout(r, stallMs / 2));
+  check((await fake.dials()) === 1, `survival: an ask after a ${3 * stallMs} ms pause with nothing owed keeps its session (${await fake.dials()} dials)`);
+  c.close();
+}
+
 /** A session the API itself calls closed needs no silence to prove it. The fill is resumed rather than failed:
  *  naming what was owed is what happens when resumption runs out, not what happens first. */
 async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor, check: Check) {
@@ -2095,6 +2111,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     theWaitDoublesAfterEachRedialItCauses,
     aReaderAskingAtAPaceStillFindsADeadPath,
     aRedialThatDeliversGivesTheWaitBack,
+    aPauseWithNothingOwedIsNotSilence,
     aDeadSessionIsResumedNotReported,
     aRedialAfterTheHashChangedConnects,
     anOwedAskIsReaskedAfterAResume,
