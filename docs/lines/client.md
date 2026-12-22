@@ -24,7 +24,7 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-2026-12-22: `claude/want-order-once` (draft PR into `claude/release-v0`): the view computes its want order on a want, not
+2026-12-22: `claude/want-order-once` (draft PR 640 into `claude/release-v0`): the view computes its want order on a want, not
 on every frame landed; interleaved against its parent the view worker's busy samples fell 63 %
 (`claude/work-ledger:docs/queue/WANT-ORDER-ONCE/page.md`); its blind review is next.
 
