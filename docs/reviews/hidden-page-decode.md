@@ -51,8 +51,8 @@ run on a phone; the fix's evidence is the node test below.
    three decoders, so three groups were lost; the groups dispatched after the page ran again were not.
 3. **What the client does when a decoder is lost mid-group** (unchanged by this fix, and pinned by the contract rig's *group*
    checks in `client/contract/dispatch-rig.ts`): every later frame of that group fails by name, and is not asked
-   again; the next group decodes from its keyframe. A real loss (a crash, a hang) still ends this way.
-   *Changed 2026-12-22* (`claude/replaced-decoder-group`, a draft): the new decoder is given the group from its keyframe, once a group, and the rig pins that. A WebCodecs
+   again; the next group decodes from its keyframe. ~~A real loss (a crash, a hang) still ends this way.~~
+   *Retracted 2026-12-22* (`claude/replaced-decoder-group`): the new decoder is given the group from its keyframe, once a group a visit, and the rig pins that. A WebCodecs
    decoder closed between groups (reclaimed, where a browser does) is reopened by `av1-webcodecs.js` only after the
    next keyframe has failed on it, so that one keyframe goes to dav1d, named by its `refusal`; not changed here.
 
@@ -71,9 +71,9 @@ measured from arming rather than from the due time; always given again; no defau
 
 Not fixed, proposed: a decoder replaced mid-group, for a real loss, could have its group asked again from the
 keyframe on the new decoder instead of failing the rest. That changes what the contract rig pins, so it is a
-proposal for the owner, not part of this fix. *Built 2026-12-22* (`claude/replaced-decoder-group`, a draft for review): `again()` gives
+proposal for the owner, not part of this fix. *Built 2026-12-22* (`claude/replaced-decoder-group`): `again()` gives
 the new decoder the group's earlier frames from the keyframe (copy, cache, else the wire), and a decode failing
-inside a group replaces its decoder the same way, once a group; tests `aGroupLostWithItsDecoderIsDecodedAgain`,
+inside a group replaces its decoder the same way, once a group a visit; tests `aGroupLostWithItsDecoderIsDecodedAgain`,
 `aGroupBrokenMidwayIsDecodedAgainOnce`.
 
 ## The beacon records visibility

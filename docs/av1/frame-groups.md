@@ -91,8 +91,8 @@ Four steps, each its own queue row, so that the answer could not shape the quest
 ### What a group costs, and the rule registered before the data
 
 The verdict is the numbers of §1 against these costs. A group is not free: an ask decodes up to G frames instead of
-one, the fill runs in parallel only across groups, and a failed frame fails the rest of its group, once its group
-decoded again from the keyframe fails too ([`adr-unit.md`](adr-unit.md) §3, *Invariants this breaks*). The decode trade-off is wire time saved against decode
+one, the fill runs in parallel only across groups, and a failed frame fails the rest of its group, once its group,
+decoded again from the keyframe once a visit, fails too ([`adr-unit.md`](adr-unit.md) §3, *Invariants this breaks*). The decode trade-off is wire time saved against decode
 added; its inputs are the bytes a group saves, the link's rate, and the serial decode of (G + 1)/2 frames on average
 against one HTJ2K frame. On DBT at 20 Mbit/s and 4× a mid-group ask took 4.6–24.6× one HTJ2K decode plus the wire
 time its saved bytes buy (row 100).

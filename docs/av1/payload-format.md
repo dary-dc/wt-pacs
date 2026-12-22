@@ -99,7 +99,7 @@ the frame.
   one, and that refusal sends the worker's later frames to dav1d. Every dav1d frame of it carries the refusal
   (`refusal` beside `path`), which the overlay shows. The owner's decision of 2026-11-09; §Depth cut. A WebCodecs
   failure on a frame inside a group (G > 1) after its keyframe decoded there: dav1d never saw the keyframe, so the
-  frame fails, and the downloader decodes the group again from its keyframe on a new decoder, once; failing again,
+  frame fails, and the downloader decodes the group again from its keyframe on a new decoder, once a group a visit; failing again,
   it and the rest of its group fail by name (*changed 2026-12-22*, `claude/replaced-decoder-group`: [`adr-unit.md`](adr-unit.md) §3).
 * **dav1d-WASM** (dav1d 1.5.4, emscripten 3.1.74, SIMD build) otherwise — an exact series' 12-bit top streams, no
   `VideoDecoder`, a failed probe, or a frame WebCodecs refused.
