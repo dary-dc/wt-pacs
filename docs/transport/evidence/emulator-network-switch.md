@@ -253,3 +253,34 @@ the death comes later than the phone's (6.5 s) is expected and not a criterion: 
 
 Read beside the outcome, per round: the cellular ids seen (`rounds.jsonl`), and whether the return's death followed the
 cellular id's disappearance.
+
+### Results of the data-off re-check, 2026-12-22 (*measured*, the counted run)
+
+Run 51066923732 of `android-emulator-data-off.yml` at `e81f54200`, the first and only run (no setup run); `android-36`;
+Chromium `162.0.8232.0` (`org.chromium.chrome`, `chromium.sha256`), tabs by intent as before; `--fill 60 --pace 1000`;
+10 rounds, no round void, no page failure, 60 frames each. Raw rows:
+[`emulator-network-switch/2026-12-22-data-off/`](emulator-network-switch/2026-12-22-data-off/) (`server.log` with its
+colour codes stripped; the rest as the run wrote it).
+
+| read | result |
+| --- | --- |
+| the setting (`always-on.txt`) | found `1`, set `0`, `0` after the rounds; `0` in all 399 readings of `watch.jsonl`; `persist.netmon.linger` unset (so 30 s, by the source quoted above) |
+| check 1 | `WIFI` on `wlan0`, `CELLULAR` on `eth0`, `distinct_ipv4: 2` (read before the change) |
+| check 2, setting at 0 | 3 of 3 each way; the cellular network `101` stayed up through its fast cycles (Wi-Fi back 4.8 to 5.7 s each, inside the linger) |
+| check 3, Wi-Fi to mobile | **10 of 10 `died`**, one re-dial each, 0.3 to 1.3 s after the command |
+| check 3, mobile to Wi-Fi | **10 of 10 `died`**, one re-dial each, 34.2 to 35.3 s after the command: **pass** |
+| the cellular network | `101` inside round 0 and then gone; from round 1 none before Wi-Fi off and a new id each round (`106` to `122`, even ids), brought up on demand as predicted (`rounds.jsonl`) |
+| the order at the return | default back on `WIFI` 5.5 to 6.9 s after the command (first reading); the cellular id last seen 32.7 to 34.5 s, first absent 34.7 to 36.5 s; the re-dial falls between those two readings in all 10 rounds |
+| the server | 30 sessions, three a round, all from the runner's loopback |
+
+*Derived.* The re-dial at the return comes about 28 to 30 s after Wi-Fi became the default, inside the 2 s gap in which
+the cellular network went away, in every round: the cellular network's teardown at the end of its linger is what ends
+the session, as predicted. The watch reads every 2 s, so it does not order the two inside that gap. The phone's death at
+the return came at 6.5 s; whether the phone runs with the setting off, or ends the session by another path, is not read.
+
+**Verdict, with its scope.** By the table pre-registered above, the emulator stands in for the phone at a switch **with
+`mobile_data_always_on` at 0**: each switch ends the session and one re-dial follows, as on the phone. Scope: one runner,
+one `android-36` x86_64 image, Chromium 162 from a snapshot builder (not Google Chrome, not the phone's 158), the
+emulator's NAT (the server sees one address for both networks), 10 rounds at the phone's pace. At Wi-Fi's return the
+emulator gives a 30 s window, the linger, in which both networks are up and the old session still answers; the phone's
+window is unread. No time here is a phone's. Misses: none; no round rerun.
