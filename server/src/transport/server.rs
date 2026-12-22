@@ -4,7 +4,7 @@
 use crate::media::frame_store::FrameStore;
 use crate::transport::admission::{Admission, AdmissionLimits};
 use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
-use crate::media::read_path::ReadMode;
+use crate::media::read_path::{ReadMode, TILE_SLOTS};
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
 use crate::transport::pipeline::{FramePipeline, ProductPipeline};
 use crate::transport::planner::{fill_range, frame_in_range, Command, Planner, Step, ASKS_AHEAD};
@@ -173,6 +173,7 @@ pub(super) struct Sessions {
     pub(super) origins: Origins,
     // Lab levers, all off unless `lab_levers.rs` sets them.
     pub(super) advise_tile_names: bool,
+    pub(super) ask_slots: usize,
     pub(super) stall: Option<u64>,
     pub(super) cwnd_follows: bool,
     pub(super) fill_resumes: bool,
@@ -194,6 +195,7 @@ impl Sessions {
             opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
             advise_tile_names: false,
+            ask_slots: TILE_SLOTS,
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
@@ -211,7 +213,7 @@ impl Sessions {
     }
 
     pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
-        ProductPipeline::new(store, link, self.read_mode, self.advise_tile_names)
+        ProductPipeline::new(store, link, self.read_mode, self.ask_slots, self.advise_tile_names)
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -801,6 +803,7 @@ mod tests {
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
+            ask_slots: TILE_SLOTS,
             opening_ask: false,
             origins: Origins::SameHost,
             stall: None,
@@ -1933,6 +1936,7 @@ mod tests {
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
+            ask_slots: TILE_SLOTS,
             opening_ask: true,
             origins: Origins::SameHost,
             stall: None,
@@ -2064,6 +2068,7 @@ mod tests {
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
             advise_tile_names: false,
+            ask_slots: TILE_SLOTS,
             opening_ask: true,
             origins: Origins::SameHost,
             stall: None,
@@ -2190,6 +2195,25 @@ mod tests {
             let lab = LabLevers { force_pool_reads, ..LabLevers::default() };
             assert_eq!(read(lab.forcing_misses(open())), want, "force_pool_reads={force_pool_reads}");
         }
+    }
+
+    /// `--force-misses` reads every frame as a miss but leaves the store's `RWF_NOWAIT` support as probed,
+    /// so a tile miss still takes the ring; `--force-pool-reads` turns it off.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_force_misses_keeps_the_ring_wanted() {
+        let fx = Fixture::new(1);
+        let open = || FrameStore::open(&fx.series).expect("open");
+        let span = open().frame_span(0);
+        if !open().nowait_supported() {
+            eprintln!("SKIPPED: lab_lever_force_misses_keeps_the_ring_wanted: no RWF_NOWAIT on this mount");
+            return;
+        }
+        let misses = LabLevers { force_misses: true, ..LabLevers::default() }.forcing_misses(open());
+        assert_eq!(misses.read_at_nowait(&mut vec![0u8; span.len as usize], span.offset).expect("read"), 0);
+        assert!(misses.nowait_supported(), "--force-misses turned the ring off");
+        let pooled = LabLevers { force_pool_reads: true, ..LabLevers::default() }.forcing_misses(open());
+        assert!(!pooled.nowait_supported(), "--force-pool-reads left the ring on");
     }
 
     /// Under `--root`, `--send-window-follows-cwnd` gives each session two of its own series' largest frames, the bytes

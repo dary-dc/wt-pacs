@@ -11,6 +11,14 @@ pub struct LabLevers {
     /// Lab only: serve every frame as a miss, for measuring a series nobody has read. docs/adr/disk-access.md
     #[arg(long, default_value_t = false, conflicts_with = "root")]
     pub force_pool_reads: bool,
+    /// Lab only: serve every frame as a miss and keep the ring for tile misses where it is allowed.
+    /// docs/disk-access/evidence/asked-frame-readers.md
+    #[arg(long, default_value_t = false, conflicts_with_all = ["root", "force_pool_reads"])]
+    pub force_misses: bool,
+    /// Lab only: frames a tile session reads at once, and its ring's depth, in place of `TILE_SLOTS`.
+    /// docs/disk-access/evidence/asked-frame-readers.md
+    #[arg(long, value_name = "N", value_parser = clap::value_parser!(u16).range(1..=64))]
+    pub ask_slots: Option<u16>,
     /// Lab only: take each CONNECT and never answer it. docs/ARCHITECTURE.md §A dial that never settles
     #[arg(long, default_value_t = false)]
     pub hold_sessions: bool,
@@ -41,6 +49,8 @@ impl Default for LabLevers {
     fn default() -> Self {
         Self {
             force_pool_reads: false,
+            force_misses: false,
+            ask_slots: None,
             hold_sessions: false,
             stall_after_bytes: None,
             segmentation_offload: true,
@@ -66,6 +76,9 @@ impl LabLevers {
             sessions.cwnd_follows = true;
         }
         sessions.advise_tile_names = self.advise_tile_names;
+        if let Some(slots) = self.ask_slots {
+            sessions.ask_slots = usize::from(slots);
+        }
         sessions.stall = self.stall_after_bytes;
         sessions.fill_resumes = self.fill_resumes_after_asks;
         sessions
@@ -74,6 +87,9 @@ impl LabLevers {
     pub(super) fn forcing_misses(&self, mut store: FrameStore) -> FrameStore {
         if self.force_pool_reads {
             store.force_pool_reads();
+        }
+        if self.force_misses {
+            store.force_misses();
         }
         store
     }
@@ -84,6 +100,12 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     let lab = &config.lab;
     if lab.force_pool_reads {
         warn!("--force-pool-reads: every read reports a miss; this is a lab flag, not a deployment one");
+    }
+    if lab.force_misses {
+        warn!("--force-misses: every read reports a miss, the ring kept; this is a lab flag, not a deployment one");
+    }
+    if let Some(slots) = lab.ask_slots {
+        warn!(slots, "--ask-slots: a tile session reads this many frames at once; a lab flag, not a deployment one");
     }
     if lab.hold_sessions {
         warn!("--hold-sessions: no session is answered; this is a lab flag, not a deployment one");
