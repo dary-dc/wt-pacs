@@ -147,6 +147,20 @@ def the_schedule():
     check(len({tuple(e["arms"]) for e in plan}) > 1, "the arms' order varies by round")
 
 
+def a_cut_schedule():
+    """--conditions and --arms keep only the conditions and arms named, every block still holding each named condition once."""
+    plan = phone.schedule(7, 6, phone.conditions("pace-1,fill-1,pace-0"), phone.arms("D1,E-os"))
+    blocks = [{(e["ask"], e["always_on"]) for e in plan if e["block"] == b} for b in range(6)]
+    check(len(plan) == 18 and all(b == {("pace", 1), ("fill", 1), ("pace", 0)} for b in blocks), "6 blocks of the three conditions")
+    check(all(sorted(e["arms"]) == ["D1", "E-os"] for e in plan), "each round runs the two arms named, once each")
+    for bad, parse in (("fill-2", phone.conditions), ("walk-1", phone.conditions), ("D2", phone.arms)):
+        try:
+            parse(bad)
+            check(False, f"{bad} refused")
+        except phone.argparse.ArgumentTypeError:
+            pass
+
+
 def the_networks():
     """The default network and the cellular one are read from AOSP's `NetworkAgentInfo` lines; `none` is no default."""
     text = ("Active default network: 100\n\nCurrent Networks:\n"
@@ -271,6 +285,7 @@ def a_sigterm_with_wifi_off():
 def main():
     fast()
     the_schedule()
+    a_cut_schedule()
     the_networks()
     a_whole_run()
     a_settle_that_waits_for_cellular()
