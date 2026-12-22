@@ -80,7 +80,7 @@ jobs:
           path: out/
 
   cells:
-    needs: [build, interventions]  # NM §5.1: no round counts before the interventions
+    needs: build  # after the interventions' second run at the same driver (fc68c784d): NM §5.1
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     strategy:
@@ -105,11 +105,13 @@ jobs:
           { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; } | tee host.txt
       - name: 20 rounds
         run: |
+          mkdir -p out
           seed=$(printf '%s' "$MATRIX_CELL-$MATRIX_LOSS-$MATRIX_ASK" | cksum | cut -d' ' -f1)
           sudo python3 lab/switch-client/emulated.py out --sizes "$SIZES" --bin bin round \
-            --cell "$MATRIX_CELL" --loss "$MATRIX_LOSS" --ask "$MATRIX_ASK" --rounds 20 --seed "$seed" || echo "exit $?" >out/failed
-          cp host.txt out/
+            --cell "$MATRIX_CELL" --loss "$MATRIX_LOSS" --ask "$MATRIX_ASK" --rounds 20 --seed "$seed" || echo "exit $?" >>failed
           sudo chown -R "$USER" out
+          cp host.txt out/
+          [[ ! -f failed ]] || cp failed out/
         env:
           MATRIX_CELL: ${{ matrix.cell }}
           MATRIX_LOSS: ${{ matrix.loss }}
