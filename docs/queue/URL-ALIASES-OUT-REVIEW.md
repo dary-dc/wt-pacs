@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:34 UTC
-heartbeat: 2026-12-22 23:38 UTC
+heartbeat: 2026-12-22 23:40 UTC
 by: 8s1JLDAq
 outputs: claude/release-url-aliases-out (CI gate on 4a03ea707), PR 685 reviewed
 
@@ -18,6 +18,7 @@ Decided: a blind review of `claude/url-aliases-out` (PR 685) against URL-ALIASES
 
 ## Resume
 
+2026-12-22 23:40 UTC: README history read: no non-loopback link with an alias; node --test client/view+viewer 36/36 at tip; comment budget ok; next: CI run 51199521024's verdict, then findings + done
 2026-12-22 23:38 UTC: 4a03ea707 pushed to claude/release-url-aliases-out for CI's gate (run 51199521024, in progress); next: README history for shared alias links while it runs
 2026-12-22 23:37 UTC: fail-first rerun (presets, levers fail on parent code), 5 mutants + ?view= mutant killed, crafted.mjs at tip green but ?client=ws (also red on parent: ws-session.js unbuilt); next: gate attempt, CI read, README history
 2026-12-22 23:35 UTC: diff read (24 files, base 524e57ed0 = release-v0 tip); grep of the tip for aliases clean outside lab pages' own ?fill=; next: rerun the fail-first tests parent/tip in /tmp/wt-rev, mutants, crafted.mjs, README history
