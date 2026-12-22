@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:18 UTC
-heartbeat: 2026-12-22 18:24 UTC
+heartbeat: 2026-12-22 18:33 UTC
 by: 7faAaVG5
-outputs: claude/stall-from-oldest-ask 9daad5fca
+outputs: claude/stall-from-oldest-ask 42725e747
 
 ## Resume
 
+2026-12-22 18:33 UTC: protocol pushed 42725e747 (docs/transport/evidence/stall-at-a-reading-pace.md); counted runs: client/arm-release/ = release 524e57ed0 transport/*.js + worker.js; dry: DRY_ARGS='--arms built,release --clients release=/client/arm-release/consumer.js' bash lab/session-survival/handover_dry.sh 3 OUT; cells: VARIANTS=built,release RUN_ARGS='--clients release=/client/arm-release/consumer.js' bash lab/session-survival/cells.sh radio|slow 7; rows to lab/session-survival/rows/stall-pace-2026-12-22/
 2026-12-22 18:24 UTC: fix and two rig clauses (fail on the release, pass on the fix, each half mutated) at 9daad5fca on claude/stall-from-oldest-ask; next: protocol page pushed, then the dry run and the radio/slow cells interleaved, release vs fix (client= copy)
 2026-12-22 18:20 UTC: claimed 18:20; reading downloader.js watch(); next: branch claude/stall-from-oldest-ask from release-v0 524e57ed0, tests first in client/contract/dispatch-rig.ts, then the fix
 2026-12-22 18:18 UTC: claimed. Next: the brief.
