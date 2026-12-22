@@ -1,0 +1,45 @@
+== gate.sh stops at prerequisites in this container (no wasm-pack, no wasm32 target: client/transport/wasm/pkg not built); the steps below run by hand at ad333f40f
+[0] sh deploy/web-files_test.sh :: every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the seven
+[0] bash deploy/deploy_test.sh :: all tests passed
+[0] bash scripts/check_lab_absent.sh :: OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate
+[0] bash scripts/comment_budget.sh :: comment budget ok
+[1] node client/transport/ts/test/run.mjs :: Node.js v22.24.0
+[1] node client/telemetry/test/run.mjs :: Node.js v22.24.0
+[1] node client/telemetry/test/session.mjs :: Node.js v22.24.0
+[0] node client/decode/decoder.test.mjs :: decoder frame buffer: ok
+[0] node client/decode/wasm-glue.test.mjs :: decoder manifest check: ok
+[0] node client/transport/downloader.test.mjs :: downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lo
+[0] node client/transport/consumer.test.mjs :: consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, 
+[0] node client/transport/cache.test.mjs :: the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a
+[0] node client/paint/voi.test.mjs :: voi: 15/15 passed
+[0] node client/view/controller.test.mjs :: controller: 79/79 passed
+[0] node client/view/window.test.mjs :: ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+[0] node client/viewer/list.test.mjs :: list: ok
+[0] node client/viewer/dial-link.test.mjs :: dial-link: ok
+[0] node client/viewer/pair.test.mjs :: pair: ok
+[0] node client/viewer/pair-source.test.mjs :: pair-source: ok
+[0] node client/viewer/fullscreen.test.mjs :: fullscreen: ok
+[0] node scripts/pair-check.test.mjs :: ok: every pair the page would refuse, and every bundle not its metadata's, refused by name and left out
+[0] node client/viewer/screen.test.mjs :: screen: ok
+[0] node client/viewer/strip.test.mjs :: strip: ok
+[0] node client/viewer/slider.test.mjs :: slider: ok
+[0] node client/viewer/touch.test.mjs :: touch: ok
+[0] node client/viewer/telemetry.test.mjs :: # duration_ms 24.189232
+[0] node client/viewer/viewer-names.test.mjs :: viewer names: levers, options and headTransport bound once each
+[0] node client/view/depth-cut.test.mjs :: depth-cut: ok
+[0] node client/view/view.test.mjs :: view: 14/14 passed
+[0] node client/view/view-worker.test.mjs :: view worker: 3/3 passed
+[0] node client/view/presets.test.mjs :: # duration_ms 55.769719
+[0] node client/view/clock.test.mjs :: clock: 6/6 passed
+[0] node lab/frame-clock/measure.test.mjs :: frame-clock measure: 13/13 passed
+[0] node lab/viewer/start-summary.test.mjs :: start summary: busy share, ties, later and sooner, the fill after the first frame, one frame, A/A, saturation, dropped visits, steps: ok
+[1] node client/contract/run.mjs :: Node.js v22.24.0
+[0] node lab/viewer/levers.test.mjs :: levers: a fill's time and reads, steps on demand, the refusals, the settle: ok
+[0] bash client/transport/ts/build.sh :: wrote dist/session.js dist/ws-session.js dist/race-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js
+[0] node client/transport/ts/test/run.mjs :: all tests passed
+[0] bash client/telemetry/build.sh :: wrote dist/session-telemetry.js test/run.mjs test/session.mjs
+[0] node client/telemetry/test/run.mjs :: all tests passed
+[0] node client/telemetry/test/session.mjs :: all tests passed
+[1] node client/contract/run.mjs :: contract: -4/0 checks passed across 3 implementations and the race; 0 not applicable
+not run here: cargo tests (no product Rust changed), the browser steps, the decoders' rebuild, the server absence checks; CI's run on the push is read instead
+contract run: needs client/transport/wasm/pkg (wasm-pack absent here): not a result of this change
