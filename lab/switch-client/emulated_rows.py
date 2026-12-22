@@ -175,7 +175,8 @@ def one(run, server_log):
     if not switch_steps:
         return out
     first_kind = {"lost": "del_addr", "appears": "new_addr"}.get(kind)
-    netlinks = [t for t, e, f, b, n in r if e == "netlink" and n == first_kind]
+    since_start = switch_steps[0][0] - start[0]  # the client starts after `start`, so its clock reads less
+    netlinks = [t for t, e, f, b, n in r if e == "netlink" and n == first_kind and t > since_start - 1.0]
     if not netlinks:
         out["note"] = "no netlink row for the switch"
         return out
