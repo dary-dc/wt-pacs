@@ -100,6 +100,6 @@ run on this tree they would stop at `new M.HTJ2KDecoder()` (not a constructor) r
 
 The decoder's start-up script is now a third of its size, and a first visit to an HTJ2K series downloads about 14 KB
 (gzipped) less: 161 KB instead of 175 KB before the first picture. Every frame still decodes to exactly the same
-pixels. Decoding a frame took the same time within noise in ten of twelve measured cases, 0.6 % less in one and 0.9 %
+pixels. Decoding a frame took the same time within noise in nine of twelve measured cases, 0.6 % less in one and 0.9 %
 and 2.5 % more in two. The rule written before the run says that is enough not to adopt it as is. Whether those two
 cells are chance or real is a choice: take the 14 KB now, or have a second, pre-registered run on those two cells first.
