@@ -56,3 +56,50 @@ taking the address first; `htj2k.test.mjs` now decodes over a stand-in whose buf
 old order (mutated: 2 checks fail). Node's `level.test.mjs` had passed on the real build because its frames never grew
 the 4 MB heap. The same run's gate stopped at `check_links.py` on two of this page's paths, named since beside their
 commits. Run 2 is the counted run.
+
+**Run 2, counted** (GitHub run 51166697996 at `dc3f8878c`; one `ubuntu-24.04` runner, 4 vCPU AMD EPYC 9V45, Chromium
+141.0.7390.37; rows `lab/decode-bench/c-abi/raw/frame.json`, read in `frame-summary.txt` beside it). Arms' sha256 in
+`arms.sha256`: `par`/`parA` `1ad0196b…`/`b0ced178…`, `cabi` `747cde54…`/`7ff1a87e…`, the bytes committed here.
+
+* **Exact** (measured): 12 060 of 12 060 frames, every arm, every cell; the `--mutate sample` run 0 of 201.
+* **Glue and module** (measured, gzip -6): `openjph.js` 55 574 → 16 869 B raw, 14 532 → 5 155 gz; `openjph.wasm`
+  259 546 → 246 943 raw, 77 846 → 73 095 gz. The ≤ 6 KB gz prediction holds; `-fexceptions` kept.
+* **A cold open** (measured, counted not timed; `open-counts.mjs` at `f70997681`, the TS client, the contract's
+  grey-16 frame ×24, headless Chromium on this cloud container, three rounds an arm, identical across rounds): bytes to
+  the first picture 174.6 → **160.7 KB gz (−13.9)**, 542.6 → 492.6 KB raw; the glue 14 645 → 5 174 B and the module
+  78 564 → 73 652 B as the page's own gzip counts them; requests unchanged (36 at the host, the glue asked 4 times, once
+  on the wire). `htj2k.js` grew by 0.4 KB gz. Prediction (−8 KB or more) holds. Rows `raw/open-counts-{par,cabi}.json`.
+* **Decode time a frame** (measured; `cabi` ÷ `par` paired by round, median [range], beside the A/A arm's median):
+
+| set | 1× | A/A 1× | 4× | A/A 4× |
+| --- | ---: | ---: | ---: | ---: |
+| `g512` (87 × 512² 16-bit) | ×0.994 [0.988–1.006] **faster, resolved** | ×0.999 | ×1.029 [0.657–1.266] | ×1.035 |
+| `dbt12_ea1141` (29 × 614×1359 12-bit) | ×1.009 [0.993–1.022] **slower, resolved** | ×1.000 | ×1.028 [0.878–1.148] | ×1.017 |
+| `dbt12_c` (68 × 931×2124 12-bit) | ×1.004 [0.993–1.018] | ×0.999 | ×1.007 [0.949–1.044] | ×1.008 |
+| `dbtproj_ge` (9 × 1914×2572 14-bit) | ×1.001 [0.993–1.020] | ×0.999 | ×0.994 [0.926–1.037] | ×1.014 |
+| `syn2d_d` (4 × 2394×2850 12-bit) | ×1.005 [0.978–1.021] | ×1.000 | ×0.991 [0.952–1.089] | ×1.001 |
+| `ffdm_a` (4 × 2560×3328 12-bit) | ×1.004 [0.963–1.040] | ×1.002 | ×1.025 [0.914–1.115] **slower, resolved** | ×1.006 |
+
+  Unmarked cells lie within the A/A arm's range, lowest and highest dropped. `dbt12_ea1141` 1×: the A/A range is
+  0.987–1.009, `cabi`'s median 1.009 just past it; `ffdm_a` 4×: 0.944–1.023 against 1.025.
+
+**Verdict** (scope: Chromium 141 on one 4-vCPU runner, these six sets, 10 rounds; no phone, no other engine). Exact, the
+glue under 6 KB gz and the open 13.9 KB gz lighter: those predictions hold. The decode-time prediction is **refuted as
+pre-registered**: two of twelve cells are slower beyond the A/A range, by 0.9 % and 2.5 %, and one is faster by 0.6 %.
+By this page's table the change is **not adopted as is**. *Derived, not measured:* each of the 12 cells is a test whose
+band drops only the extremes of ten A/A ratios, so a few cells resolved by chance on either side are expected; nothing
+in the change touches OpenJPH's code or the wrapper's loops, only the call into them, which is microseconds a frame
+against the 2.6–179 ms here. A second run is not chosen here: it would be a new protocol, pre-registered.
+
+**Not changed, and why:** five lab tools call embind on the product's build directly
+(`lab/av1/profiles/decoders.js`, `lab/av1/delivery/residual/{pixel,apart}.js`, `lab/av1/audit/c_arm.js`,
+`lab/htj2k-tiles/improve/decode/worker.js`). Each measured the embind build at its own commit and stays valid there;
+run on this tree they would stop at `new M.HTJ2KDecoder()` (not a constructor) rather than measure anything wrong.
+
+## For the owner, in plain words
+
+The decoder's start-up script is now a third of its size, and a first visit to an HTJ2K series downloads about 14 KB
+(gzipped) less: 161 KB instead of 175 KB before the first picture. Every frame still decodes to exactly the same
+pixels. Decoding a frame took the same time within noise in ten of twelve measured cases, 0.6 % less in one and 0.9 %
+and 2.5 % more in two. The rule written before the run says that is enough not to adopt it as is. Whether those two
+cells are chance or real is a choice: take the 14 KB now, or have a second, pre-registered run on those two cells first.
