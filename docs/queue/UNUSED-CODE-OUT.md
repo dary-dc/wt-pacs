@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 16:31 UTC
+heartbeat: 2026-12-22 16:34 UTC
 by: H4emFuCQ
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ A piece that turns out reached is left and named in the Result.
 
 ## Resume
 
+2026-12-22 16:34 UTC: 16:55: plan pushed; branch claude/unused-code-out from release-v0 55da266aa (local). check-fastpath is reached by lab scripts (dockerread.py, workstation_run.sh, server_ab.sh): left, named. Next: receiver, carrier+sender, server pieces in parallel worktrees, then docs, gate, PR.
 2026-12-22 16:31 UTC: claimed. Next: the brief.
 
 ## Result
