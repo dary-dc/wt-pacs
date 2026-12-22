@@ -103,7 +103,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
   fix review found every blocker closed, ready to run at that commit; the run cites it):
   [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md). Its build is
-  in flight on `claude/htj2k-transports`: the fixture, nginx and the runner's setup in `lab/htj2k-transports/`.
+  in flight on `claude/htj2k-transports`: the fixture, nginx and the runner's setup in `lab/htj2k-transports/`; the H3
+  arm's `GET` path (`series-server --features lab-get`, `--lab-get-port P --lab-get-file F`, banner line `lab_get=`,
+  `server/README.md` §Lab only); the TUN plane's drop log (`link_impair.py --tun --drop-log`, checked by
+  `lab/scripts/tun_check.sh`). The driver is owed.
 
 ## Waits for the owner
 
