@@ -20,10 +20,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **Gathered** (12-22, draft #679): the unused AV1 shapes out (#643; `dav1d_wrap.c`'s two unused exports owed), the
+* **Gathered** (12-22, draft #679): lossless AV1 to the lab (#675), the unused AV1 shapes out (#643; `dav1d_wrap.c`'s two unused exports owed), the
   pin study (#657), the disk work a session costs, a far jump ×2 (#661: `bbr` overflows the relay's queue,
   `cubic-restart` not, [page](../client/evidence/far-jump-two-modes.md)).
-* **Lossless AV1 to the lab** (#675, gathered in #679): refused by name in the product; `lab/av1/tools/lossless.py` codes one.
 * **The emscripten pin** stays 3.1.74: 6.0.11 not adopted ([`../decode/evidence/emscripten-6-pin.md`](../decode/evidence/emscripten-6-pin.md));
   its 6.4 KB gz saved is the owner's call.
 * **Element playback, shelved** (the owner, 12-15): reverted (`fda592905`, `040f763a1`); its

@@ -88,9 +88,9 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 
 * **The reviewed fixes gathered** (2026-12-22): `claude/release-gather-fixes`, draft #679 into this branch: every PR
-  of the 12-22 queue whose last review said ready to merge, each at its reviewed commit, #644 first; studies as
-  documents and lab tools. Out, the owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders,
-  669's C ABI decoder; 663 not ready; 648 a plan. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
+  of the 12-22 queue whose last review said ready to merge by 23:50 UTC, each at its reviewed commit, #644 first; studies
+  as documents and lab tools. Out, the owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders,
+  669's C ABI decoder; 648 a plan; 682 until its fix's review. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
@@ -106,7 +106,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
-| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | draft 2026-12-22, its blind review next |
+| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | draft; its review's fixes pushed, their review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
