@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:09 UTC
-heartbeat: 2026-12-22 22:10 UTC
+heartbeat: 2026-12-22 22:15 UTC
 by: qohzMtpH
-outputs: (none yet)
+outputs: claude/apple-network-change
 
 ## Resume
 
+2026-12-22 22:15 UTC: page pre-registered fe9aa98e0; cell pushed (workflow apple-network-change); next: read the run (gh api actions/runs?branch=claude/apple-network-change), commit rows to lab/apple-network-change/rows/, write results
 2026-12-22 22:10 UTC: claimed; branch claude/apple-network-change from release-v0 524e57ed0; reading sources; next: page docs/transport/evidence/apple-network-change.md
 2026-12-22 22:09 UTC: claimed. Next: the brief.
 
