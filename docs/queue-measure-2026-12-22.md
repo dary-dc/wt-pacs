@@ -307,6 +307,30 @@ Closes 2026-12-29 23:59 UTC.
 | STALL-FROM-OLDEST-ASK-FIX-REVIEW | 12-22 21:12 | STALL-FROM-OLDEST-ASK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | START-UNDER-BLACKOUT (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:12) | 12-22 21:12 | — | `claude/start-under-blackout` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
 | START-UNDER-BLACKOUT-REVIEW | 12-22 21:12 | START-UNDER-BLACKOUT done | blind, §Reviews; not merged | 12-29 12:00 |
+| GATHER-FIXES | 12-22 22:05 | LAB-OUT-OF-PRODUCT-FIX done | `claude/release-gather-fixes` from `claude/release-v0`: the reviewed fixes, one draft PR, CI green | 12-24 12:00 |
+| GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
+| GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
+| GATE-LAB-ASIDE-REVIEW | 12-22 22:05 | GATE-LAB-ASIDE done | blind, §Reviews; not merged | 12-25 12:00 |
+| QUIC-PATCH-OUT | 12-22 22:05 | — | `claude/quic-patch-out`; draft PR | 12-24 12:00 |
+| QUIC-PATCH-OUT-REVIEW | 12-22 22:05 | QUIC-PATCH-OUT done | blind, §Reviews; not merged | 12-25 12:00 |
+| ONE-DOWNLOADER | 12-22 22:05 | — | `claude/one-downloader`: a page; nothing built; draft PR | 12-24 20:00 |
+| ONE-DOWNLOADER-REVIEW | 12-22 22:05 | ONE-DOWNLOADER done | blind, an advocate for each option; not merged | 12-25 20:00 |
+| SURFACE-CENSUS | 12-22 22:05 | — | `claude/surface-census`: a page and its lists; draft PR; a fix row for each removal it proposes | 12-25 12:00 |
+| SURFACE-CENSUS-REVIEW | 12-22 22:05 | SURFACE-CENSUS done | blind, §Reviews; not merged | 12-26 12:00 |
+| APP-FRAMEWORKS | 12-22 22:05 | — | `claude/app-frameworks`: a page; draft PR | 12-24 12:00 |
+| APP-FRAMEWORKS-REVIEW | 12-22 22:05 | APP-FRAMEWORKS done | blind, an advocate for each option; not merged | 12-25 12:00 |
+| FAST-LINK-RUN | 12-22 22:05 | — | `claude/fast-link-run` from `claude/fast-link-design`: its §4 on a CI runner; rows; draft PR | 12-25 12:00 |
+| FAST-LINK-RUN-REVIEW | 12-22 22:05 | FAST-LINK-RUN done | blind, §Reviews; not merged | 12-26 12:00 |
+| TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
+| TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
+| APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
+| APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
+| ELEMENT-BUFFER-CONTROL | 12-22 22:05 | — | `claude/element-buffer-control`: a page and a small cell; draft PR | 12-25 12:00 |
+| ELEMENT-BUFFER-CONTROL-REVIEW | 12-22 22:05 | ELEMENT-BUFFER-CONTROL done | blind, §Reviews; not merged | 12-26 12:00 |
+| NEXT-PATHS | 12-22 22:05 | — | `docs/queue/NEXT-PATHS/page.md` | 12-24 20:00 |
+| NEXT-PATHS-REVIEW | 12-22 22:05 | NEXT-PATHS done | blind, §Reviews; not merged | 12-25 20:00 |
+| DISK-FILLS-FIRST | 12-22 22:05 | — | `claude/disk-fills-first` from `claude/disk-readers`: a page; draft PR | 12-25 12:00 |
+| DISK-FILLS-FIRST-REVIEW | 12-22 22:05 | DISK-FILLS-FIRST done | blind, §Reviews; not merged | 12-26 12:00 |
 
 ## The phone: one sitting
 
@@ -2169,3 +2193,112 @@ product is not at fault, with the rows). Checked by: the reproduction's rows, in
 
 Blind, §Reviews: the reproduction rerun, the clause and its mutant redone, nothing outside the start path changed; ends
 "ready to merge: branch, commit" or fix rows.
+
+### GATHER-FIXES
+
+*Plan.* Every PR of this file whose last review says "ready to merge" and that proposes a change to keep, merged at its reviewed commit into one branch over `claude/release-v0`, in an order that keeps stacks whole; CI's gate green on the result. A list first: PR, commit, what it changes for a reader, for the
+server or for the code, in or out and why. **Out:** what its own page did not adopt; a change of default the owner has not chosen (`bbr-delivered` stays opt-in; which stop on a jump, the isolation headers, `idleDecoderMs`, the C ABI decoder); studies that need nothing from the release go in as documents only. A conflict is resolved and named.
+IMAGE-PUSH-RETRY goes first in the branch. The PR's body says each change in one plain line, for one reading.
+
+### GATHER-FIXES-REVIEW
+
+By §Reviews: every merge is at its reviewed commit, nothing left out silently, nothing in that the owner has still to choose.
+
+### GATE-LAB-ASIDE
+
+*The owner, 2026-12-22.* COMPLEXITY-SUMMARY item 5. *Plan.* Lab tools' own tests run when `lab/` or what they use changes, in their own job; the native client's when `client/native/` or its dependencies change; the nightly timing job's schedule goes, its script and manual trigger stay. **What guards the product stays in every gate**: the search for lab code in the product
+(`check_lab_absent.sh` and its like), the four deploy tests, the host-name guards. Before and after: what runs when, the minutes, and a mutant of each guard still caught. `scripts/gate.sh` run by hand still runs everything unless told otherwise.
+
+### GATE-LAB-ASIDE-REVIEW
+
+By §Reviews; look for a product change that no longer runs a check it needs.
+
+### QUIC-PATCH-OUT
+
+*The owner, 2026-12-22.* COMPLEXITY-SUMMARY item 7. *Plan.* `quinn-proto-0.11.19-reply-repeated-initial.patch`, its setting, flag and tests out; the other patches untouched, `a_lost_first_flight_is_repeated_whole` still green; its evidence kept in `docs/`. The default build's handshake shown unchanged.
+
+### QUIC-PATCH-OUT-REVIEW
+
+By §Reviews.
+
+### ONE-DOWNLOADER
+
+*The owner, 2026-12-22:* can there be one downloader instead of two, and what would it cost? *Start from* `client/view/view.js` (`dial`, `connectExact`), `docs/client/design.md`, `docs/WIRE.md` §Naming the series, `docs/ARCHITECTURE.md` on the exact series. *Plan.* First, why two exist: which reasons still hold (one series a session, two server addresses, a decoder and a cache each, an exact ask not waiting behind a fill), each traced to its document or shown to have none.
+Then the options at their best, simplest first: (a) one worker holding two sessions; (b) one session that names the series on each ask, a wire and server change; (c) one session while only one is used, the second opened on the first exact ask; (d) today. Per option: lines and message kinds gone or added, workers and memory, what the exact ask waits for (and whether the two series share or fight for the link, one congestion controller or two), survival of a drop, the cache, the WebSocket fallback.
+EXACT-PAUSES-FILL and EXACT-DECODER-ON-ASK touch the same ground: build on them. End: whether one is worth building, the smallest trial, and what would refute it.
+
+### ONE-DOWNLOADER-REVIEW
+
+By §Reviews.
+
+### SURFACE-CENSUS
+
+*The owner, 2026-12-22:* go through the messages, then every interface, and see what is truly used; a simpler set **without losing a capability**. *Plan.* Two lists that check each other. **By reading:** every message (the wire, page to view worker, view worker to downloader, downloader to decoder, to the paint worker), every field, URL parameter, start option, server flag, environment variable, compile feature, HTTP route and exported function: who sends, who receives, and whether the product, only the lab, only a test, or no one uses it.
+**By running:** the product's viewer through every gesture a reader has (open, scroll, jump, cine, exact, window and level, a drop, the WebSocket, a refusal), with the browser's coverage and the server's (`llvm-cov`), and a tap that counts each message kind and field. Unused by both is a candidate. Read but never run is looked at, not removed: a guard runs rarely. Then what could be **merged**, not only removed: two messages that always travel together, a field derivable from another, two names for one thing.
+Each candidate: lines and message kinds gone, what a reader loses (nothing, or it is not a candidate), its fix row. The rows already removing code (LAB-OUT-OF-PRODUCT, UNUSED-CODE-OUT, AV1-LOSSLESS-TO-LAB, ONE-DOWNLOADER) are not repeated.
+
+### SURFACE-CENSUS-REVIEW
+
+By §Reviews; try to find a use for each candidate, another application that embeds the page included.
+
+### APP-FRAMEWORKS
+
+*Asked, 2026-12-22:* WebKit in a native app, React Native, Compose Multiplatform and Flutter as routes. *Start from* `docs/native/evidence/native-parts.md` (`claude/native-parts-survey`), `candidate-discovery.md`, `app-shell-options.md`, `docs/native/README.md`; do not redo them. *Plan.* For each: (1) **used as a host for our page** in the system's web view, and what it adds over a thin native app or Tauri; (2) **used for the interface**, the page rewritten: what of ours survives (the Rust transport, the decoders, which JavaScript), who paints a 12-bit frame with window and level and how many copies that takes, workers or their like;
+(3) **the same code in a browser**, for the day WebTransport moves by itself: which of them has a web target, how it draws, how mature by its own word, and whether our transport, WASM decoders and WebGL2 painting can live inside it; (4) parts: what is ours to write and keep for each platform. WebKit apart: `WKWebView` is the first use of all four on Apple's side; say what of our page runs there, from WebKit's sources and our emulator and simulator rows. Official sources verbatim; no elimination but on a sourced hard constraint. End: one plain table and which single trial would tell most.
+
+### APP-FRAMEWORKS-REVIEW
+
+By §Reviews.
+
+### FAST-LINK-RUN
+
+*Plan.* `docs/transport/evidence/fast-link.md` §4 as written: four kernel-shaped cells on a CI runner, its five predictions and checks. Interleaved; a cell where the runner itself saturates claims nothing. It decides whether a WebSocket fills faster than WebTransport on a fast, clean, short link, and from what rate.
+
+### FAST-LINK-RUN-REVIEW
+
+By §Reviews.
+
+### TRANSPORT-BY-LINK
+
+*The owner, 2026-12-22:* perhaps a WebSocket from the start on a wired, clean link, QUIC with its fallback on a wireless one. *Plan.* Theory from what is measured, no run. (1) What each transport wins and loses by rate, round trip and loss: the fill, a jump, a scroll, the server's CPU; where the two part by more than the bar. (2) **What a page can know:** whether a link is wired (`navigator.connection.type` by browser and system, verbatim; a wired computer behind a lossy path; a wireless one that is clean), against what it can **measure**: the first frames' rate, the round trip, losses the server sees.
+(3) Rules, simplest first: always QUIC with fallback; by link type; by a measurement in the first second, remembered for the host; the server's choice. For each, the reader it harms and by how much, and what a change of link mid-session does. A computer on Wi-Fi that moves between access points is counted. End: is a rule worth its code, and the smallest test.
+
+### TRANSPORT-BY-LINK-REVIEW
+
+By §Reviews.
+
+### APPLE-NETWORK-CHANGE
+
+*To be verified, 2026-12-22:* "many readers use Apple devices; Safari does not migrate HTTP/3; so the web cannot serve them across a network change, and the product must be native". *Plan.* Take it apart; label each link of the chain. (1) What Safari does with an HTTP/3 `fetch`, a WebTransport session and a WebSocket when the network changes: from WebKit's source and Apple's documents (`connection-migration.md` §4 and §6.2 hold what was read), re-read at today's versions, each platform apart (iPhone, iPad, Mac; every iOS browser is WebKit, with the EU's and Japan's exception stated). (2) **By a run:** Safari on a macOS runner between two interfaces, if one can be built; a simulator shares the Mac's network and is said so if used.
+(3) What a reader on Safari then feels: a new dial's cost against a moved connection's, on the product's own numbers; what of it a better re-dial removes. (4) What a native app gains on Apple with each stack (`.handover`'s own rule: other interfaces only when the first is lost; our own QUIC). (5) The conclusion's strength: what must also be true for it to follow, and what would refute it. The share of readers on Apple devices is **not known here**: named as the missing number, with how to get it (the visit reports' browser and system).
+
+### APPLE-NETWORK-CHANGE-REVIEW
+
+Blind, §Reviews, an advocate for the web and one for native.
+
+### ELEMENT-BUFFER-CONTROL
+
+*The owner, 2026-12-22:* be sure whether we can control what the browser keeps for a `<video>`. *Start from* `docs/design/us-element-play.md`, `docs/transport/evidence/h3-fetch.md` and the element rows; do not repeat them. *Plan.* Two uses apart. **A plain `src` over HTTP/3:** who decides what is fetched ahead, kept and dropped; can the page read, fill, pin or clear it; ranges and the HTTP cache; a seek back. **Media Source:** what we append and remove; when the browser evicts by itself (its specification, verbatim, and each engine's quota); decoded frames, which no page controls. Then a small cell, headless, on `usb_cine`: buffered ranges against bytes on the wire for a seek ahead, a seek back, a forced quota, a reload.
+End: a table of what we control, what we can only influence, what we cannot; and whether that alone discards the element for a scrolled stack, for a cine, or for neither.
+
+### ELEMENT-BUFFER-CONTROL-REVIEW
+
+By §Reviews.
+
+### NEXT-PATHS
+
+*The owner, 2026-12-22:* explore the paths set aside for the next release now; some may be interesting, others need a firm no. *Plan.* Read every line document, survey and queue result that says "next release", "shelved", "not run" or "owed". One list: the path (an HTTP/3 server path for frames beside or instead of WebTransport, the video element, others found), what is already known and from what, **the one question that would decide it**, the cheapest thing that answers it, and what the product gains if yes. Ordered by gain over cost. Nothing re-run that has an answer; a path already refuted is listed with its refutation in one line.
+The first three that need no phone and no lab host get their rows and reviews appended here, in this file's form.
+
+### NEXT-PATHS-REVIEW
+
+By §Reviews; check that no refuted path was revived without a new fact.
+
+### DISK-FILLS-FIRST
+
+*The owner, 2026-12-22:* the disk may be full before the threads are; had not been weighed. *Start from* `docs/disk-access/evidence/asked-frame-readers.md` and `docs/adr/disk-access.md`, *Proposed: disk reading at scale*. *Plan.* Theory, then what a run would add. (1) What binds first as sessions grow (the disk's operations, its bandwidth, memory, the network card, CPU), for NVMe, a throttled cloud volume and a shared network volume, by frame size (16 KB to 2 MB), by miss share and link rate: one table, each number labelled. (2) **Four reads at once against one**, for asked frames only: what is gained and what memory is held, for how long, across those frame sizes and session counts; the crossing, if any.
+(3) **The fill's own depth**, a separate question: it holds the frame being sent and the next, with 4 MiB asked of the kernel ahead; is the second buffer needed when the kernel already reads ahead, and what is the least that keeps the disk from being waited for. (4) When memory past the page cache runs short, whether reading ahead for many sessions evicts what others need. End: what the three hosts' runs must include that DISK-READERS-PLAN does not, as a change to its script.
+
+### DISK-FILLS-FIRST-REVIEW
+
+By §Reviews.
