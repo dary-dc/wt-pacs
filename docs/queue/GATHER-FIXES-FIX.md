@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 23:48 UTC
-heartbeat: 2026-12-22 23:51 UTC
+heartbeat: 2026-12-22 23:57 UTC
 by: k97wsE8o
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 23:57 UTC: 2026-12-22 23:57 UTC: merges + composes + line docs at 80f87b81d pushed; list updated on ledger 9b32e3bde. Next: m2 (20+20 interleaved runs of an_ask_finishes_ahead_of_the_fill_queued_before_it, worktrees /tmp/m2-base 524e57ed0 and /tmp/m2-tip), n1 PR body, CI.
 2026-12-22 23:51 UTC: 2026-12-22 23:51 UTC: merged 944864579, 673, 672, 681, 663, 675 to 7875ea706 (pushed; 649x675 composed in av1.js init). Next: local checks, the list (cut 23:50; 682 Out), m1 PR 502, m2 20+20 runs, n1 body, CI.
 2026-12-22 23:50 UTC: 2026-12-22 23:50 UTC: B1, 673 (+m1 two lines), 672, 681 merged to 1f106a3cb, pushed. Next: 663 d9a2d3697, 675 bb2922223; then the list (cut 23:50, 682 Out), m1 PR 502, m2 test runs, n1 body.
 2026-12-22 23:50 UTC: 2026-12-22 23:50 UTC: B1 merged (89b53000d). Next: B2 merges (673 with m1 lines, 672, 681, 663 d9a2d3697, 675 bb2922223; 682 Out), list cut time, m1, m2, n1.
