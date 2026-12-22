@@ -76,3 +76,7 @@ is missing (none before the dial, or none with a new port after its ready) is co
 answer.
 
 Rows: `switch-event-order/2026-12-22/`.
+
+**A run not counted.** Run 51073121544 started on the push of the tools' commit (`0d33aaf0b`), before this study's
+workflow change, as the data-off cell; it was cancelled while installing the emulator, before any round. No row of it
+exists.
