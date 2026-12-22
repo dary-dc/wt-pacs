@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 01:59 UTC
 heartbeat: 2026-12-22 02:02 UTC
 by: TVrWC2Ra
-outputs: (none yet)
+outputs: findings in docs/queue/ROOTLESS-PUBLISH-DROPS-REVIEW/findings.md (claude/work-ledger 6a3e52d6c); PR 608 reviewed, not merged
 
 ## Plan
 
@@ -21,3 +21,12 @@ Findings go to docs/queue/ROOTLESS-PUBLISH-DROPS-REVIEW/findings.md on claude/wo
 2026-12-22 01:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+done 2026-12-22: blind review of claude/rootless-publish 110ba2809 (draft PR 608). Ready to merge: claude/rootless-publish, 110ba2809. No blocker.
+Checked: protocol 2c1f3589b and amendment 1fc1dd538 pushed before counted run 50935241662 (00:28); committed rows byte-identical to the run's artifact; every number on the page recomputed independently (recompute.py); CI rules of the queue file kept; nothing outside the brief changed, comment budget ok.
+M1 (procedure): the protocol was pre-registered by the session that ran it, against network-mode.md §6 and CLAUDE.md; not blocking, the deciding rule (A: any tap drop) is §6's own, from a7a6e2d02.
+M2 (scope): the verdict and design.md's Decided/T7 lines omit pasta 2024-02-20 and podman 4.9.3; the losing rootless arm was not re-checked on a current passt; not blocking, the decision keeps host networking.
+m1 wrong datagram range for bbr on wifi (16 275-16 305, not 19 073-19 081); m2 server.log is an error line; m3 --cpus/nofile never tried alone; m4 Gbit/s range unlabelled derived, top 2.98.
+Gate: --quick --no-browser stops at the WASM prerequisite here, as for the writer; no CI check on 110ba2809; no product code changed.
+Findings: docs/queue/ROOTLESS-PUBLISH-DROPS-REVIEW/findings.md on claude/work-ledger (6a3e52d6c). Not merged (the row's output says so).
+Owner: no decision needed.
