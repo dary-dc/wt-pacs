@@ -1,0 +1,18 @@
+lab/keep-ahead-depth/rows/rows.jsonl rows 240 kept 237 void [(1, 'NS', 'SCROLL'), (6, 'N', 'SIL30'), (6, 'N2', 'SIL30')] rounds [1, 2, 3, 4, 5, 6, 7, 8]
+  SCROLL N2:n8 4424ms 23.2MB | W:n8 3596ms 23.2MB | N:n8 4556ms 23.2MB | NS:n7 4179ms 23.2MB | K2S:n8 3710ms 23.2MB | WS:n8 4119ms 23.2MB
+  SIL17 N2:n8 2275ms 23.2MB | W:n8 1642ms 23.2MB | N:n8 2006ms 23.2MB | NS:n8 2068ms 23.2MB | K2S:n8 1538ms 23.2MB | WS:n8 1656ms 23.2MB
+  SIL30 N2:n7 2739ms 23.2MB | W:n8 1582ms 23.2MB | N:n7 2826ms 23.2MB | NS:n8 2894ms 23.2MB | K2S:n8 1574ms 23.2MB | WS:n8 1544ms 23.2MB
+  JUMP N2:n8 628ms 11.0MB slow3 fastmed596 | W:n8 694ms 12.4MB slow3 fastmed674 | N:n8 595ms 11.0MB slow1 fastmed594 | NS:n8 1076ms 11.9MB slow6 fastmed575 | K2S:n8 1032ms 13.8MB slow4 fastmed674 | WS:n8 1387ms 13.1MB slow5 fastmed684
+  RETURN N2:n8 906ms 18.7MB | W:n8 546ms 23.2MB | N:n8 888ms 18.7MB | NS:n8 830ms 18.7MB | K2S:n8 558ms 23.2MB | WS:n8 544ms 23.2MB
+  steps SCROLL [49]
+  steps SIL17 [49]
+  steps SIL30 [49]
+  steps JUMP [1]
+  steps RETURN [31]
+  JUMP all waits sorted: [563, 568, 586, 586, 587, 587, 589, 594, 596, 596, 607, 608, 611, 644, 652, 657, 661, 670, 672, 674, 676, 683, 684, 695, 704, 717, 1028, 1055, 1075, 1078, 1114, 1148, 1150, 1164, 1179, 1201, 1320, 1358, 1363, 1368, 1416, 1465, 1496, 1517, 1526, 1641, 1688, 1898]
+lab/keep-ahead-depth/rows/recheck.jsonl rows 96 kept 96 void [] rounds [11, 12, 13, 14, 15, 16, 17, 18]
+  JUMP WC:n8 1120ms 12.4MB slow5 fastmed653 | N:n8 817ms 11.5MB slow4 fastmed584 | K2C:n8 782ms 12.4MB slow3 fastmed671 | N2:n8 839ms 11.5MB slow4 fastmed601 | K2S:n8 1050ms 13.4MB slow4 fastmed682 | NS:n8 1120ms 11.9MB slow5 fastmed585
+  SCROLL WC:n8 3449ms 23.2MB | N:n8 3841ms 23.2MB | K2C:n8 3466ms 23.2MB | N2:n8 4140ms 23.2MB | K2S:n8 3292ms 23.2MB | NS:n8 3814ms 23.2MB
+  steps JUMP [1]
+  steps SCROLL [49]
+  JUMP all waits sorted: [570, 573, 574, 583, 585, 585, 591, 601, 611, 643, 643, 648, 648, 653, 659, 668, 671, 672, 687, 697, 701, 772, 877, 1033, 1035, 1067, 1074, 1107, 1108, 1119, 1122, 1131, 1139, 1158, 1165, 1165, 1174, 1181, 1194, 1199, 1252, 1400, 1446, 1466, 1591, 1669, 1672, 1771]

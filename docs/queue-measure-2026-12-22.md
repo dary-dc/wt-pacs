@@ -127,6 +127,10 @@ Closes 2026-12-29 23:59 UTC.
 | JUMP-SLOW-MODE-REVIEW | 12-22 18:40 | JUMP-SLOW-MODE done | blind, §Reviews; not merged | 12-28 20:00 |
 | STOP-KEEP-REACH (added 12-22 18:40 by KEEP-AHEAD-DEPTH) | 12-22 18:40 | — | `claude/stop-keep-reach` from `claude/jump-wait-scroll-cost` `c795c2248`; the stop's spare set, its test, rows on the viewer; draft PR into `claude/jump-wait` | 12-27 20:00 |
 | STOP-KEEP-REACH-REVIEW | 12-22 18:40 | STOP-KEEP-REACH done | blind, §Reviews; not merged | 12-28 20:00 |
+| KEEP-AHEAD-DEPTH-FIX (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22: B1; m1-m3, n1) | 12-22 18:45 | KEEP-AHEAD-DEPTH-REVIEW done | `claude/keep-ahead-depth`, pulled first; page corrected, the one-way K arm run once, rows; PR 656 updated | 12-27 20:00 |
+| KEEP-AHEAD-DEPTH-FIX-REVIEW (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22) | 12-22 18:45 | KEEP-AHEAD-DEPTH-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| RETURN-SEEN-WAIT (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22: B2) | 12-22 18:45 | — | `claude/return-seen-wait` from `claude/release-v0`; page, rows, the smallest fix behind its test; draft PR | 12-27 20:00 |
+| RETURN-SEEN-WAIT-REVIEW (appended by KEEP-AHEAD-DEPTH-REVIEW, 12-22) | 12-22 18:45 | RETURN-SEEN-WAIT done | blind, §Reviews; not merged | 12-28 20:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | GATHER-PRODUCT-REVIEW | 12-22 13:00 | GATHER-PRODUCT done | blind, §Reviews; not merged | 12-24 12:00 |
 | GATHER-STUDIES | 12-22 13:00 | GATHER-PRODUCT done | `claude/release-gather-studies` over `claude/release-gather-product`; draft PR | 12-24 12:00 |
@@ -890,6 +894,42 @@ than without it beyond the A/A gap. Coordinate with JUMP-SLOW-MODE: a shared cau
 ### STOP-KEEP-REACH-REVIEW
 
 Blind, §Reviews: the test fails on the parent and on a mutant, the page before the rows, the verdict recomputed. Ends
+"ready to merge: branch, commit" (not merged) or fix rows.
+
+### KEEP-AHEAD-DEPTH-FIX
+
+*Plan.* From `claude/work-ledger:docs/queue/KEEP-AHEAD-DEPTH-REVIEW/page.md`. *Decided:* the rig, rows and verdict of
+`keep-ahead-depth.md` §6 and §7.1 stand; no product change. (1) The page corrected in place: §3's one-way line (the JUMP
+cell's reader is still until the jump, B1); the jump's fast-mode cost named as the relay's standing queue (170 packets,
+100 ms at 20 Mbit/s) under BBR's overflow and scoped as the link's queue, not K's (m1); §7.1's fast-mode medians as
+medians with the 900 ms split named (m2); the pooled Fisher with and without K2C (m3); §4's amendment "pushed as round 1
+began" (n1). (2) The one-way K run once, as §7 was: a lab preset on the `cap` tree that keeps only after two steps the
+same way and drops the keep on a turn or a jump (the advocate's best form; simplest first, no new product preset), arms
+N, N2, K2C and it; cells JUMP, SIL17, SCROLL as written, and a new cell JUMPMOVE (frames 1 to 12 at 300 ms, then to 49);
+decision, outcomes and predictions pushed before its first counted visit; Williams order, 8 rounds. *Rule:* §1's, on all
+four cells. The verdict's line in `design.md` moves only if the outcome does. Fixtures and limits as §8.
+
+### KEEP-AHEAD-DEPTH-FIX-REVIEW
+
+Blind, §Reviews: each of B1, m1-m3, n1 closed or answered; the new arm's page before its rows, its summary recomputed,
+the arm below its best looked for. Ends "ready to merge: branch, commit" (not merged) or fix rows.
+
+### RETURN-SEEN-WAIT
+
+*Plan.* *Found:* `claude/keep-ahead-depth:docs/client/evidence/keep-ahead-depth.md` §6 (*measured*): on the product's
+viewer, `dbts_b1-q8-g8`, 20 Mbit/s and 40 ms, after frames 1 to 30 at 100 ms a step, a return to frame 3 waits 888 ms
+(median of 8) on today's default against 544 to 558 ms with any K; frame 3's coded bytes are in the device's cache in
+every arm (§5, *derived*). *Decided:* the rig, `lab/keep-ahead-depth/run.mjs` cell RETURN, arms N and N2. *Options,
+simplest first:* (1) where the 0.9 s goes, from the view worker's events and a net log (a fetch again, the cache's read,
+the decoders' queue still busy with frames ahead, the group's earlier frames decoded first, the paint); (2) the smallest
+change that removes it, behind a test that fails without it, mutated. *Rule:* proposed if RETURN's median falls by more
+than N2's gap and no median of the page's five cells worsens beyond its N2 gap, arms interleaved, page pushed before
+counted rows. A host cause (software decode on three cores) is a valid finding: the page says so and nothing is changed.
+Coordinate with JUMP-SLOW-MODE: a shared cause is named once.
+
+### RETURN-SEEN-WAIT-REVIEW
+
+Blind, §Reviews: the diagnosis from the logs, the page before the rows, the summary recomputed, the test mutated. Ends
 "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### GATHER-PRODUCT
