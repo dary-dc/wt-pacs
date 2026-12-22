@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:43 UTC
-heartbeat: 2026-12-22 19:05 UTC
+heartbeat: 2026-12-22 19:24 UTC
 by: mnWTpMo2
-outputs: claude/stop-keep-reach 819153f2f
+outputs: claude/stop-keep-reach 22a260c96
 
 ## Resume
 
+2026-12-22 19:24 UTC: Smoke pushed 22a260c96. Counted run rounds 1-16 started 19:24 (~40 min), rows lab/jump-stop-viewer/rows/rows.jsonl; if lost, rerun from FIRST=<next round> per README, rows appended. Next: summary.py, page §8 results, gate (wasm pkg needs client/transport/wasm/build.sh)
 2026-12-22 19:05 UTC: Page §8 pushed 819153f2f. Rig building: series-server built, dev cert made, demo-series.sh dbts_b1 fetching (1.3 GB so far), wasm-pack installing for the gate. Next: smoke round 0 then counted rounds 1-16 per lab/jump-stop-viewer/README.md
 2026-12-22 18:48 UTC: Page §8 pushed (protocol before counted visits): 819153f2f. Building rig: cargo build series-server, scripts/demo-series.sh dbts_b1 (pip meson), gen_dev_cert; trees /tmp/jsv/{nostop,stop}. Next: smoke round 0 then counted rounds 1-16 per lab/jump-stop-viewer/README.md
 2026-12-22 18:45 UTC: Option (1) pushed: claude/stop-keep-reach 1c52edcab (keepReach() caps the stop; test fails on parent c795c2248 and without wholeGroups). Next: set up the viewer rig (scripts/demo-series.sh, cargo build series-server) and write the page for option (2) before any counted run.
