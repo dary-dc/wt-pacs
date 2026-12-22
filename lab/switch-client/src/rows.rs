@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 pub struct Rows {
     pub start: Instant,
@@ -22,6 +22,27 @@ impl Rows {
         let note = if note.is_empty() { "-" } else { note };
         let _ = writeln!(self.out, "{t}\t{event}\t{}\t{}\t{note}", dash(frame.map(u64::from)), dash(bytes));
         let _ = self.out.flush();
+    }
+}
+
+/// The process's own CPU time, user and system over every thread (`getrusage(RUSAGE_SELF)`), since the last read.
+#[derive(Default)]
+pub struct Cpu {
+    last: Duration,
+}
+
+impl Cpu {
+    pub fn since_last(&mut self) -> Duration {
+        // SAFETY: `getrusage` only writes the `rusage` it is given, which outlives the call.
+        let used = unsafe {
+            let mut usage: libc::rusage = std::mem::zeroed();
+            libc::getrusage(libc::RUSAGE_SELF, &mut usage);
+            [usage.ru_utime, usage.ru_stime]
+        };
+        let now = used.iter().map(|t| Duration::new(t.tv_sec as u64, t.tv_usec as u32 * 1000)).sum();
+        let since = now - self.last;
+        self.last = now;
+        since
     }
 }
 
@@ -77,5 +98,20 @@ mod tests {
         f.broken(3, 9);
         assert_eq!(f.twice, 150);
         assert!(f.has(2) && !f.has(3));
+    }
+
+    /// The CPU time read grows by at least what this thread burned in user space, and each read starts from the last.
+    #[test]
+    fn cpu_time_counts_what_was_burned() {
+        let mut cpu = Cpu::default();
+        let total = cpu.since_last();
+        let burn = Instant::now();
+        let mut x = 0u64;
+        while burn.elapsed() < Duration::from_millis(300) {
+            x = std::hint::black_box(x.wrapping_mul(31).wrapping_add(7));
+        }
+        let burned = cpu.since_last();
+        assert!(burned >= Duration::from_millis(200), "{burned:?} after a 300 ms burn");
+        assert_eq!(cpu.last, total + burned);
     }
 }

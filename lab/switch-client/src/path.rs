@@ -77,7 +77,12 @@ fn marked(socket: &UdpSocket) -> io::Result<Option<NetId>> {
     if read != 0 {
         return Err(io::Error::last_os_error());
     }
-    Ok(Some(mark & 0xffff).filter(|&n| n != 0))
+    Ok(network_of(mark))
+}
+
+/// A mark's network: its low 16 bits (netd's `Fwmark`), none when they are 0.
+fn network_of(mark: u32) -> Option<NetId> {
+    Some(mark & 0xffff).filter(|&n| n != 0)
 }
 
 #[cfg(target_os = "android")]
@@ -177,6 +182,14 @@ mod tests {
             assert!(matches!(seen.try_recv(), Ok(SocketEvent::SendFailed { socket: 7, .. })));
         }
         assert!(seen.try_recv().is_err());
+    }
+
+    /// A mark's network is its low 16 bits alone, and a mark whose low 16 bits are 0 names none.
+    #[test]
+    fn a_marks_network_is_its_low_16_bits() {
+        assert_eq!(network_of(0x000f_0064), Some(100));
+        assert_eq!(network_of(0x0003_0000), None);
+        assert_eq!(network_of(0), None);
     }
 
     /// Off Android a probe carries no network: the route to loopback is loopback's address, unmarked, and asking

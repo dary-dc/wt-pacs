@@ -1,7 +1,7 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route, unspecified, Path, SocketEvent};
-use crate::rows::{Frames, Rows};
+use crate::path::{bind, route, unspecified, NetId, Path, SocketEvent};
+use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
 use crate::{Args, Ask, Mode, Switch, Trigger, When};
 use anyhow::{bail, Context, Result};
@@ -50,6 +50,8 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
     let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt)?;
     let path = route(server, args.network).context("no route to the server")?;
+    let (cpu_rows, mut cpu) = unbounded_channel();
+    tokio::spawn(cpu_each_second(rows.start, cpu_rows));
     let bound = if args.mode == Mode::None { Path { source: unspecified(server), network: None } } else { path };
     let (socket_events, mut sockets) = unbounded_channel();
     let (net, mut events) = unbounded_channel();
@@ -109,6 +111,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
                 run.send(FodMsg::RequestFrame { frame }).await;
             }
             Some((at, note)) = exits.recv() => run.rows.row(at, "switch_exit", None, None, &note),
+            Some((at, used)) = cpu.recv() => run.rows.row(at, "cpu", None, None, &format!("us={}", used.as_micros())),
             _ = tick.tick() => {
                 let since = run.rows.start.elapsed();
                 run.fire(|when| matches!(when, When::At(at) if *at <= since));
@@ -212,17 +215,13 @@ impl Run<'_> {
         }
     }
 
+    fn next(&self) -> std::io::Result<Path> {
+        destination(|n| route(self.server, n), self.args.standby)
+    }
+
     async fn change(&mut self, at: Instant, why: &str) {
         self.move_or_redial(at, why).await;
         self.quiet_since = Instant::now();
-    }
-
-    /// Where a change moves to: the default path, or while that has no route, the standby network's.
-    fn next(&self) -> std::io::Result<Path> {
-        match (route(self.server, None), self.args.standby) {
-            (Err(_), Some(standby)) => route(self.server, Some(standby)),
-            (default, _) => default,
-        }
     }
 
     /// Each switch `due` says is due, run once by `sh -c`; its exit comes back as a `switch_exit` row.
@@ -319,6 +318,28 @@ impl Run<'_> {
 fn cert_hash(hex: &str) -> Result<[u8; 32]> {
     let bytes = (0..32).map(|i| hex.get(2 * i..2 * i + 2).and_then(|b| u8::from_str_radix(b, 16).ok()));
     bytes.collect::<Option<Vec<u8>>>().and_then(|h| h.try_into().ok()).context("--cert-sha256 is not 64 hex digits")
+}
+
+/// From `start`'s first second on, the CPU time used since the last reading, read apart from the run so that a
+/// dial or a redial does not hold it back.
+async fn cpu_each_second(start: Instant, out: UnboundedSender<(Instant, Duration)>) {
+    let second = Duration::from_secs(1);
+    let mut tick = tokio::time::interval_at((start + second).into(), second);
+    let mut cpu = Cpu::default();
+    loop {
+        tick.tick().await;
+        if out.send((Instant::now(), cpu.since_last())).is_err() {
+            return;
+        }
+    }
+}
+
+/// Where a change moves to: the default path, or while that has no route, the standby network's.
+fn destination(route: impl Fn(Option<NetId>) -> std::io::Result<Path>, standby: Option<NetId>) -> std::io::Result<Path> {
+    match (route(None), standby) {
+        (Err(_), Some(standby)) => route(Some(standby)),
+        (default, _) => default,
+    }
 }
 
 #[cfg(test)]
@@ -533,6 +554,33 @@ mod tests {
         let rows = rows_of(8, 64 << 10, &flags, Then::Nothing).await;
         assert_eq!(count(&rows, "change", ""), 0);
         assert_eq!(count(&rows, "end", "done"), 1);
+    }
+
+    /// A run writes a `cpu` row each second on the rows' clock from its first second, the dial's included, each with
+    /// its CPU time in µs.
+    #[tokio::test]
+    async fn a_cpu_row_each_second() {
+        let flags = ["--mode", "none", "--ask", "pace", "--pace-ms", "500", "--frames", "0-5"];
+        let rows = rows_of(8, 1 << 10, &flags, Then::Nothing).await;
+        let cpu: Vec<&Row> = rows.iter().filter(|r| r.event == "cpu").collect();
+        assert!(cpu.len() >= 2, "{} cpu rows in a 2.5 s run", cpu.len());
+        for (n, row) in cpu.iter().enumerate() {
+            let second = (n as u128 + 1) * 1_000_000;
+            assert!((second..second + 200_000).contains(&row.t), "cpu row {n} at {} µs", row.t);
+            assert!(row.note.strip_prefix("us=").is_some_and(|us| us.parse::<u64>().is_ok()), "{}", row.note);
+        }
+    }
+
+    /// A change moves to the default path while it has a route, and to the standby network only while it has none.
+    #[test]
+    fn the_standby_only_while_the_default_has_no_route() {
+        let wifi = Path { source: [10, 0, 0, 2].into(), network: Some(100) };
+        let cell = Path { source: [10, 9, 0, 2].into(), network: Some(101) };
+        let up = |n: Option<NetId>| Ok(if n == Some(101) { cell } else { wifi });
+        let down = |n: Option<NetId>| if n == Some(101) { Ok(cell) } else { Err(std::io::ErrorKind::NetworkUnreachable.into()) };
+        assert_eq!(destination(up, Some(101)).unwrap(), wifi);
+        assert_eq!(destination(down, Some(101)).unwrap(), cell);
+        assert!(destination(down, None).is_err());
     }
 
     /// Under the OS trigger, an rtnetlink message after which the route still leaves from the same address moves
