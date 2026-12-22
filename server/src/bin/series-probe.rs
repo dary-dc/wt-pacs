@@ -23,9 +23,10 @@ struct Args {
     /// The certificate the server serves; the probe trusts that leaf and nothing else.
     #[arg(long)]
     cert_pem: PathBuf,
-    #[arg(long, default_value = "1500")]
-    timeout_ms: u64,
 }
+
+/// Under compose's 2 s healthcheck timeout. deploy/README.md §Health
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_millis(1500);
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> std::process::ExitCode {
@@ -62,9 +63,9 @@ async fn probe(args: Args) -> Result<()> {
         endpoint.wait_idle().await;
         Ok(())
     };
-    match tokio::time::timeout(Duration::from_millis(args.timeout_ms), answered).await {
+    match tokio::time::timeout(HANDSHAKE_TIMEOUT, answered).await {
         Ok(result) => result,
-        Err(_) => bail!("no handshake in {} ms", args.timeout_ms),
+        Err(_) => bail!("no handshake in {HANDSHAKE_TIMEOUT:?}"),
     }
 }
 
