@@ -41,12 +41,13 @@ emcmake cmake -S "$WORK/openjph-src" -B "$WORK/openjph" -DCMAKE_BUILD_TYPE=Relea
   -DCMAKE_CXX_FLAGS="$MAP" -DCMAKE_C_FLAGS="$MAP" >/dev/null
 cmake --build "$WORK/openjph" -j"$(nproc)" --target openjph >/dev/null
 # shellcheck disable=SC2086
-em++ -O3 -std=c++17 --bind "$ROOT/client/decode/wasm/openjph/htj2k_decoder.cpp" \
+em++ -O3 -std=c++17 "$ROOT/client/decode/wasm/openjph/htj2k_decoder.cpp" \
   -I"$WORK/openjph-src/src/core/common" -I"$WORK/openjph-src/src/core" \
   "$(find "$WORK/openjph" -name 'libopenjph*.a' | head -1)" \
   -msimd128 -fexceptions $MAP \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=$((4 * 1024 * 1024)) \
-  -sMODULARIZE=1 -sEXPORT_NAME=OpenJPHModule -sENVIRONMENT=web,worker,node -o "$OUT/openjph/openjph.js"
+  -sMODULARIZE=1 -sEXPORT_NAME=OpenJPHModule -sENVIRONMENT=web,worker,node -sEXPORTED_RUNTIME_METHODS=HEAPU8 \
+  -o "$OUT/openjph/openjph.js"
 cp "$CACHE/openjph/LICENSE" "$OUT/openjph/LICENSE"
 
 # dav1d's SIMD arm, as client/decode/wasm/dav1d/build.sh builds it.

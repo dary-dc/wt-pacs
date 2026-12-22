@@ -36,7 +36,7 @@ export const unranged = (info) => info.componentCount === 3 && info.bitsPerSampl
 export async function init(d) {
   // A threaded build starts its helpers from the glue, not from this worker. docs/decode/README.md §Threads
   M = await instantiate(d, `typeof Module !== "undefined" ? Module : OpenJPHModule`, { mainScriptUrlOrBlob: d.glue });
-  dec = new M.HTJ2KDecoder();
+  dec = openDecoder();
   levels = d.levels ?? null;
 }
 
@@ -44,22 +44,50 @@ export async function init(d) {
 export function decodeFrame(bytes, unit, avoid) {
   const level = levels && unit?.index < levels.frames ? levels.level : 0;
   if (!avoid) return decodeWith(dec, bytes, level);
-  const fresh = new M.HTJ2KDecoder();
+  const fresh = openDecoder();
   try {
     return decodeWith(fresh, bytes, level);
   } finally {
-    fresh.delete?.();
+    fresh.close();
   }
 }
 
+/** The product's build answers on a C ABI (wasm/openjph/htj2k_decoder.cpp); npm's package, which the contract rig also runs, in embind objects. */
+const openDecoder = () => (M.HTJ2KDecoder ? packaged(new M.HTJ2KDecoder()) : built(M._htj2k_new()));
+
+function packaged(d) {
+  return {
+    decode(bytes, level) {
+      // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
+      d.getEncodedBuffer(bytes.length).set(bytes);
+      d.readHeader();
+      if (level) d.decodeLevel(level);
+      else d.decode();
+      return { info: d.getFrameInfo(), out: d.getDecodedBuffer(), rangeOf: d.getRange && (() => d.getRange()) };
+    },
+    close: () => d.delete?.(),
+  };
+}
+
+function built(d) {
+  return {
+    decode(bytes, level) {
+      M.HEAPU8.set(bytes, M._htj2k_encoded(d, bytes.length));
+      if (M._htj2k_decode(d, level) !== 0) throw new Error("undecodable: OpenJPH refused the codestream");
+      // Views taken after the decode: a heap that grew has a new buffer.
+      const heap = M.HEAPU8.buffer;
+      const [width, height, bitsPerSample, componentCount, isSigned, isUsingColorTransform] = new Uint32Array(heap, M._htj2k_info(d), 6);
+      const info = { width, height, bitsPerSample, componentCount, isSigned: isSigned !== 0, isUsingColorTransform: isUsingColorTransform !== 0 };
+      const out = new Uint8Array(heap, M._htj2k_decoded(d), M._htj2k_decoded_size(d));
+      const [min, max] = new Int32Array(heap, M._htj2k_range(d), 2);
+      return { info, out, rangeOf: () => ({ min, max }) };
+    },
+    close: () => M._htj2k_delete(d),
+  };
+}
+
 function decodeWith(dec, bytes, level) {
-  // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
-  dec.getEncodedBuffer(bytes.length).set(bytes);
-  dec.readHeader();
-  if (level) dec.decodeLevel(level);
-  else dec.decode();
-  const info = dec.getFrameInfo();
-  const out = dec.getDecodedBuffer();
+  const { info, out, rangeOf } = dec.decode(bytes, level);
   const wide = info.bitsPerSample > 8;
   // The reused decoder leaves the previous frame's pixels here when a parse fails, so the header
   // is what says the frame is gone, not the length. docs/decode/README.md §A frame that did not decode
@@ -76,6 +104,6 @@ function decodeWith(dec, bytes, level) {
   // A build that takes the range as it packs has sign-extended already. docs/decode/README.md §The range in the pack
   const range = unranged(info)
     ? { min: 0, max: 255 }
-    : dec.getRange ? dec.getRange() : finish(view, info.bitsPerSample, info.isSigned);
+    : rangeOf ? rangeOf() : finish(view, info.bitsPerSample, info.isSigned);
   return { info, pixels, byteCount: out.length, range, route: level ? "htj2k-level" : "htj2k" };
 }
