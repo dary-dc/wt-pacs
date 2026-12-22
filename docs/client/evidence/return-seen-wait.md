@@ -62,3 +62,53 @@ its N2 gap.
 **Fixtures and limits**: one series, `dbts_b1-q8-g8` (50 frames, groups of 8, a memory window of 15); one link, a
 userspace relay on its own core; this 4-core cloud container, the browsers on three, headless Chromium decoding AV1 in
 software; no phone, no radio.
+
+## 4 · Diagnosis (M, 2026-12-22, rounds 1 to 6)
+
+Page pushed at `0f3f0baf4` before the smoke (round 0, `rows/smoke.jsonl`, not counted); rows
+`lab/return-seen-wait/rows/diag.jsonl`, 18 visits, none void or failed; split by `split.py` into `rows/diag-split.txt`.
+Medians of 6, ms:
+
+| arm | return wait | before dispatch | decode (0 to 3) | paint |
+| --- | --- | --- | --- | --- |
+| N | 462 | | | |
+| D (N, stamped) | 689 | 36 | 591 | 50 |
+| DW (*wider*, stamped) | 485 | 30 | 405 | 50 |
+
+* **H1 refuted**: frame 0 is dispatched 13 to 55 ms after the step in every visit; no decoder holds it back.
+* **H3, H4, H5 refuted**: frame 0's cache read 9 to 37 ms; none of 0 to 3 crossed the link; the paint 28 to 94 ms
+  in both arms.
+* **H2 found, with its client cause**: the return's wait is four serial decodes (frames 0 to 3, one chain). In DW
+  two decoders work through it, group 0 and the decode part's second group (8 to 15), at 104 to 191 ms a frame. In D
+  the old run's group 4 (frames 31 to 35) is still landing, outside the return's want, and the third decoder decodes
+  it beside them: three decoders on the browsers' three cores, and frames 0 to 3 take 218 to 377 ms each in the three
+  visits where group 4 decoded through the whole return (rounds 3, 4, 6: waits 993, 777, 909). In the other three it
+  decoded one frame or none in that time (waits 509 to 601).
+* N's median here, 462 ms (one visit of 6 over 600), is below the keep-ahead page's 888: this container's three
+  cores are not that run's; the slow mode is the same (D, 4 of 6 over 600).
+
+**The change** (`client/transport/downloader.js` `waitsForWant`, at `278ec340b`): a fill frame the want's decode part
+has left waits for a decoder while a frame of the decode part is with one; an ask never waits. The frame is still
+decoded and kept afterwards, as before. Test `aLeftFrameWaitsForTheWant` fails on the parent and on three mutants
+(no wait; no `decoded` mark; asks wait too).
+
+## 5 · The change against today's, pre-registered 2026-12-22 before its first counted visit
+
+**Arms** N, N2 (`claude/release-v0` `524e57ed0`, this branch's parent) and **F** (`278ec340b`); the five cells of
+the keep-ahead page (SCROLL, SIL17, SIL30, JUMP, RETURN) as written in `run.mjs`; `lab/order.mjs`'s order; rounds 1
+to 8 (round 0 a smoke, not counted). Rows `lab/return-seen-wait/rows/fix.jsonl`.
+
+**Predictions** (T):
+
+* **RETURN**: F removes the third decoder's work from the return, so F's median falls to the two-decoder time (DW's
+  485 ms here, ±50) and its slow mode (over 600 ms) all but goes. Against N the fall exceeds N2's gap only if N is in
+  its slow mode in a third of its visits or more; here it was 1 of 6, so **a tie is as likely as a win** on this
+  container. *Refuted* if F's median is above N's by more than the noise.
+* **JUMP**: the old run's frames landing after the jump also wait, so F's jump is **as fast as N's or faster**.
+  *Refuted* if F is later by more than the noise.
+* **SCROLL, SIL17, SIL30**: frames landing behind a reader moving one way are few; **a tie**. The risk: a waiting
+  group keeps its decoder from a keyframe of the want (`holdsAGroup`), which would show as F later on SCROLL.
+* **Bytes**: the change moves no byte: equal.
+
+**Rule** (the brief): F is proposed if RETURN's median falls by more than N2's gap to N, and no cell's median worsens
+beyond its N2 gap (the noise floor: the larger of 30 ms and that gap).
