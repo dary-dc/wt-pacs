@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 17:25 UTC
-heartbeat: 2026-12-22 18:25 UTC
+heartbeat: 2026-12-22 18:44 UTC
 by: 1ScFKrJC
 outputs: claude/sent-bytes-fix 7a3822edc
 
 ## Resume
 
+2026-12-22 18:44 UTC: Counted run 51128907800 visits still running. Next: rows -> fix-rows/counted, summary, §9.
 2026-12-22 18:25 UTC: Counted run 51128907800 visits still running (~18:35). Fix rows FILL-WRITTEN-ONCE(+REVIEW) drafted in /tmp/wt-ledger, pushed at the end. Next: rows -> fix-rows/counted, summary, §9.
 2026-12-22 18:05 UTC: Counted run 51128907800 at 7a3822edc: visits running. Then: artifacts -> lab/sent-bytes/fix-rows/counted/, summary.py OUT, aa_rule --confirm --bar 0.05, analyse.py; §9; design.md; line doc; PR; append fix rows FILL-WRITTEN-ONCE(+REVIEW) for the jump's re-written frames (cause: ended run forgotten when the ask lands, ranked streams since 12-11).
 2026-12-22 17:54 UTC: Pilot done (rows fix-rows/pilot, matches theory: WT-delivered B 1.24 c150, 1.04 q400/c40; jump unshown 0.24-0.29 unchanged with the stop in). Page amended ea82b86d3; counted run 51128907800 at 7a3822edc running (10 jobs x 100 visits). Next: on end, artifacts -> lab/sent-bytes/fix-rows/counted/, summary.py, aa_rule --confirm, analyse.py, §9; meanwhile look into the jump re-ask duplicates (client refill head).
