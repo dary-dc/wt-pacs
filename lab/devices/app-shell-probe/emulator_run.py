@@ -41,24 +41,32 @@ def rows(package):
     return set(adb("shell", f"ls /sdcard/Android/data/{package}/files/rows/ 2>/dev/null", check=False).split())
 
 
-def find(match):
+def screen():
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+    try:
+        return list(ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml")).iter("node"))
+    except ET.ParseError:
+        return []
+
+
+def tap(match):
     for _ in range(30):
-        adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
-        try:
-            root = ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml"))
-        except ET.ParseError:
-            root = ET.Element("hierarchy")
-        for node in root.iter("node"):
-            if match(node):
-                left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
-                return (left + right) // 2, (top + bottom) // 2
+        for node in filter(match, screen()):
+            left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
+            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+            return
         time.sleep(1)
     raise RuntimeError("not on screen")
 
 
-def tap(match):
-    x, y = find(match)
-    adb("shell", "input", "tap", str(x), str(y))
+def press(label):
+    """By focus, not a tap: from targetSdk 35 the action bar covers the first buttons (edge-to-edge)."""
+    for _ in range(12):
+        if any(n.get("text") == label and n.get("focused") == "true" for n in screen()):
+            adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+            return
+        adb("shell", "input", "keyevent", "KEYCODE_TAB")
+    raise RuntimeError(f"never focused: {label}")
 
 
 def wait_for_system():
@@ -67,6 +75,13 @@ def wait_for_system():
             return
         time.sleep(2)
     raise RuntimeError("the activity service is gone")
+
+
+def listening(port, path):
+    """The echo's listening sockets as /proc/net/tcp and tcp6 list them (local address, state 0A)."""
+    tables = {t: adb("shell", "cat", f"/proc/net/{t}", check=False).splitlines() for t in ("tcp", "tcp6")}
+    hits = [f"{t}: {line.strip()}" for t, lines in tables.items() for line in lines if f":{port:04X} " in line]
+    path.write_text("\n".join([f"echo port {port}"] + hits) + "\n")
 
 
 def run_load(name, package, button, typed_url, out):
@@ -81,13 +96,16 @@ def run_load(name, package, button, typed_url, out):
     if typed_url:
         tap(lambda n: n.get("class") == "android.widget.EditText")
         adb("shell", "input", "text", typed_url)
-    tap(lambda n: n.get("text") == button)
+    press(button)
     deadline = time.monotonic() + (LINKS_WAIT_S if name == "links" else INDEX_WAIT_S)
     while time.monotonic() < deadline:
         new = sorted(rows(package) - before)
         if new:
             time.sleep(2)
             adb("pull", f"/sdcard/Android/data/{package}/files/rows/{new[-1]}", str(out / f"{name}.json"))
+            port = (json.loads((out / f"{name}.json").read_text()).get("app") or {}).get("echoPort")
+            if port:
+                listening(port, out / f"{name}-echo-listen.txt")
             return "row"
         time.sleep(5)
     subprocess.run(f"adb exec-out screencap -p > {out / (name + '-timeout.png')}", shell=True, check=False)
