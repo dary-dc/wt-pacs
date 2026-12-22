@@ -1,0 +1,8 @@
+0 cold: host to first 36 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 122.1 of 202.0 KB
+0 warm: host to first 4 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 125.6 of 202.0 KB
+1 cold: host to first 36 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 122.1 of 202.0 KB
+1 warm: host to first 4 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 125.1 of 202.0 KB
+2 cold: host to first 36 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 118.5 of 202.0 KB
+2 warm: host to first 4 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 127.6 of 202.0 KB
+0 cold: host to first 36 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 123.0 of 202.0 KB
+0 warm: host to first 4 (visit-report inside: True), raw 541.2 KB, gz 174.1 KB (js 73.3, built 96.6, other 0.5, page 3.7), js ran 124.1 of 202.0 KB

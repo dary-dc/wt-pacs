@@ -29,6 +29,7 @@ image's base, the HTJ2K decoder's glue); everything else needed or already carri
 * **Images:** sizes are the registry's manifests of the release's last green image run (`aa8e4958e`, linux/amd64),
   compressed layer bytes; the base alternative's from Docker Hub's manifest. **Start not timed**: no Docker daemon in
   this container and a worker starts none (procedure step 6).
+* **Not counted** (corrected in place by WASTE-OPEN-REVIEW): the Plan's third variant, the list page first.
 * Rows: `claude/waste-open` `f70997681` `lab/page-open/rows/open-counts-2026-12-22.json`; script
   `lab/page-open/open-counts.mjs` (`NODE_PATH=$(npm root -g) node lab/page-open/open-counts.mjs OUT 3`).
 
@@ -36,13 +37,13 @@ image's base, the HTJ2K decoder's glue); everything else needed or already carri
 
 | resource | floor (theory) | counted | ratio | verdict |
 | --- | ---: | ---: | ---: | --- |
-| requests at the host, cold | 9: page, metadata, transport file, one script per realm (page, view, downloader, decoder, paint), decoder WASM | 36 | 4.0 | needed (1) |
+| requests at the host, cold | 10: page, metadata, transport file, one script per realm (page, view, downloader, decoder, paint), decoder WASM, hasher WASM | 35 (36 with the offer, after the picture) | 3.5 | needed (1), but see the open's depth there |
 | requests in the browser, cold | 36 | 74 | 2.1 | needed: the 38 more are realms importing shared modules from the HTTP cache, none on the wire |
 | files fetched twice on the wire | 0 | 0 | — | none (the worker preloads land; Chromium's "preloaded but not used" warnings are false for worker-consumed preloads) |
-| requests at the host, warm | 3: page (no-cache), metadata, transport file | 4 | 1.33 | needed (2) |
-| cold bytes, gz | ~135 KB: the JS run before the first picture, the decoder, the hasher, the page | 176.0 KB (541.2 KB raw) | 1.30 | needed (3), but for the glue: fix B |
+| requests at the host, warm | 3: page (no-cache), metadata, transport file | 3 (4 with the offer, after the picture) | 1.0 | needed (2) |
+| cold bytes, gz | ~135 KB: the JS run before the first picture, the decoder, the hasher, the page | 174.1 KB (541.2 KB raw) | 1.29 | needed (3), but for the glue: fix B |
 | decoder glue `openjph.js` | ~3.4 KB gz, the size of `dav1d.js`'s glue on a C ABI | 14.6 KB gz (55.6 KB raw), in 4 realms | 4.3 | **waste: fix B** |
-| JS run before the first picture | — | 122.1 of 202.0 KB raw (60 %) | 1.65 | needed (4) |
+| JS run before the first picture | — | 122.1 of 202.0 KB raw (60 %; 59–63 % over the visits) | 1.65 | needed (4) |
 | round trips, cold | — | not redone: `lab/page-open/README.md` §The count (measured) | — | cited |
 | web image, compressed | ~6.31 MB: nginx alpine-slim 5.74 MB + the product's layers 0.57 MB | 26.56 MB | 4.2 | **waste: fix A** |
 | server image, compressed | ~4.1 MB: the two binaries | 36.06 MB | 8.9 | needed for now (5) |
@@ -53,13 +54,16 @@ image's base, the HTJ2K decoder's glue); everything else needed or already carri
    `head.js`'s codec preloads. Measured: "a bundle or a blob alone moves nothing on HTTP/2" (`docs/ARCHITECTURE.md:1433`);
    the cost left is request headers on one connection. An HTTP/1.1 host pays more (`client/README.md` §The viewer,
    *Opening*); the image serves HTTP/2 when it holds a certificate (`deploy/nginx/entrypoint.sh:19`), HTTP/1.1 on its
-   plain port.
+   plain port. *Corrected in place by WASTE-OPEN-REVIEW:* the same line measures the page carrying the worker graph
+   and the consumer at −1.14 round trips to the first frame on HTTP/2 (−1.3 / −1.4 on HTTP/3; `lab/page-open/README.md`
+   §The worker graph's boot, the lab's downloader page), opt-in: the count is free, the open's depth is not, and taking
+   that row is the owner's open call (`docs/ARCHITECTURE.md` §Open).
 2. `GET /visit-report` (404 where the host keeps no reports): `telemetry.js` `offered()`, called by `viewer.js` `askOnce()`
    from the `shown` handler, so **after** the first picture, `cache: "no-store"`. One ~0.6 KB answer on the open
    connection, off the path; folding the offer into the transport file changes the host contract for less than one
    request. Nothing to do.
-3. Of the 176 KB: decoder and hasher 96.6 KB (`openjph.wasm` 78.6, `openjph.js` 14.6, `xxh3.wasm` 3.4), JS 75.7 KB, the
-   page 3.7 KB. The WASM is the decoder itself; whether its build is the fastest is DECODER-REPIN's.
+3. Of the 174.1 KB: decoder and hasher 96.6 KB (`openjph.wasm` 78.6, `openjph.js` 14.6, `xxh3.wasm` 3.4), JS 73.3 KB, the
+   manifest 0.5, the page 3.7 KB. The WASM is the decoder itself; whether its build is the fastest is DECODER-REPIN's.
 4. The 40 % not run before the first picture is the session's later code (step, cine, lossless, errors, the report).
    The lowest-use files on a desktop open with no pair and no dial: `dial-link.js` 1 346/4 358 B, `pair.js` 1 597/4 536,
    `touch.js` 2 174/5 245 (module top level only). Splitting them out (dynamic import) saves ~5.6 KB gz (3 % of the cold
@@ -73,6 +77,10 @@ image's base, the HTJ2K decoder's glue); everything else needed or already carri
 on every AV1 open; dav1d unused where WebCodecs decodes is DAV1D-ON-NEED's (queued), not repeated here.
 **The dial's name lookup** (+1.00 round trip, `docs/ARCHITECTURE.md:1467-1474`, measured) stays with
 FINDINGS-WITHOUT-ACTION's list; not repeated.
+
+**Corrected in place by WASTE-OPEN-REVIEW** (`docs/queue/WASTE-OPEN-REVIEW/findings.md`): cold bytes 174.1 KB gz, not
+176.0; `/visit-report` sits inside every "to the first picture" count, so 35 / 3 host requests to the picture; the
+request floor counts the hasher. No verdict moves but (1)'s, which now names the open's depth.
 
 ## The fixes
 
@@ -95,10 +103,11 @@ DECODER-REPIN, which rebuilds the same decoder. Row OPENJPH-C-ABI.
 
 ## For the owner, in plain words
 
-A first visit to the viewer makes 36 requests and downloads about 176 KB compressed before the first picture; a
-returning visit makes 4 small ones. Nothing is downloaded twice, and nothing downloaded goes unused, except a small
+A first visit to the viewer makes 35 requests and downloads about 174 KB compressed before the first picture; a
+returning visit makes 3 small ones. Nothing is downloaded twice, and nothing downloaded goes unused, except a small
 check for whether this host keeps visit reports, which comes after the picture. The many small requests are by design
-and were measured to cost nothing extra on HTTP/2. The two real wastes are off the reader's path or small: the web
+and were measured to cost nothing extra on HTTP/2; but putting the first scripts inside the page itself was
+measured to show the picture about one round trip sooner, and whether to do that is your open decision. The two real wastes are off the reader's path or small: the web
 server's container image carries 20 MB of nginx add-ons it never loads (a one-line change of base image), and the
 image decoder's JavaScript wrapper is four times the size it needs to be (about 11 KB per first visit). Both are queued
 as fix rows with reviews; neither makes the picture appear sooner by a measurable amount on a fast link.
