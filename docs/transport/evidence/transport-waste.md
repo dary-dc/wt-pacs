@@ -133,3 +133,22 @@ session that asks frame 0 (2.1 MB, exact series), then holds 3 s with nothing as
 a Williams square, plain visits only. Prediction: WT's ticks for such a session under 5 (50 ms) and within 3 of WS's;
 refuted by more. Also from here: the received-datagram count is read only on visits where the server lost none, since
 the host's `InDatagrams` leaves out what the browser's socket dropped.
+
+## Amendment 4 · 2026-12-22, memory held a session on a slow link, before its rows
+
+On loopback a session's memory is hidden: the allocator keeps what the first session took (§6), and the window drains at
+once. quinn lets a connection hold up to `send_window` bytes written and not yet acknowledged (*source*: `quinn-proto`
+0.11.19 `TransportConfig::send_window`, "Maximum number of bytes to transmit to a peer without acknowledgment", default
+`8 * STREAM_RWND`, 10 MB), and the pipeline writes each frame whole as soon as quinn takes it, so on a link slower than
+the reader a fill can sit in the server up to that bound (*theory*). Its floor is the path's bandwidth-delay product plus
+the frame being written: at 20 Mbit/s and 40 ms, 0.1 MB plus one frame.
+
+`rows/memory.jsonl`: a server started for each visit (`FRESH=1`), its peak RSS above its RSS before the visit; the UDP
+plane through `lab/scripts/link_impair.py --rate-kbit 20000 --delay-ms 20` (the relay's defaults otherwise, its queue
+included, so it drops: retransmissions are SENT-BYTES' subject, not counted here). Arms in a Williams square: **WT**;
+**L-on**, the lab-levers build as it is (the control for the build); **L-cwnd**, the same with
+`--send-window-follows-cwnd` (the window before each frame is cwnd plus the series' two largest frames,
+`docs/transport/link-conditions.md` §ASKAHEAD). 6 rounds on view, then 6 on exact. Predictions: WT and L-on hold 8–12 MB
+above their start on both series (*theory*: the 10 MB bound reached by a fill longer than it); L-cwnd under 6 MB on exact
+and under 4 MB on view. Refuted by WT under 5 MB, or L-cwnd within 25 % of L-on. The fill's time is recorded and not
+quoted (a relay on a shared container; `ms` beside each row only to say no arm was starved).

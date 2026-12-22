@@ -40,11 +40,19 @@ async function serve(series, bin, args) {
   });
   children.push(server);
   for (let i = 0; i < 100 && !/transport=/m.test(safeRead(log)); i++) await new Promise((r) => setTimeout(r, 100));
-  writeFileSync(`${T}/${port}.transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: certHash }));
+  // RELAY: the UDP plane through lab/scripts/link_impair.py with these arguments (amendment 4).
+  let dial = port, relay = null;
+  if (env.RELAY) {
+    dial = port + 1;
+    relay = spawn("python3", [`${ROOT}/lab/scripts/link_impair.py`, "--udp", `${dial}:${port}`, "--control-port", String(port + 2), ...env.RELAY.split(" ")]);
+    children.push(relay);
+    await until(relay, /READY/, "the relay");
+  }
+  writeFileSync(`${T}/${port}.transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${dial}/`, cert_sha256: certHash }));
   const host = spawn("python3", [`${ROOT}/server/dev-server.py`, "--port", "0", "--metadata", `${T}/${series}.metadata.json`, "--transport", `${T}/${port}.transport.json`]);
   children.push(host);
   const [, staticPort] = await until(host, /port=(\d+)/, "the static host");
-  return { pid: server.pid, log, base: `http://127.0.0.1:${staticPort}`, banner: safeRead(log).match(/transport=.*/)?.[0], stop: () => [server, host].forEach((c) => c.kill()) };
+  return { pid: server.pid, log, base: `http://127.0.0.1:${staticPort}`, banner: safeRead(log).match(/transport=.*/)?.[0], stop: () => [server, host, relay].forEach((c) => c?.kill()) };
 }
 
 const safeRead = (f) => {
@@ -125,24 +133,34 @@ async function visit(server, arm) {
 // WT and WS: the product's build. L-on and L-off: the lab-levers build (CARGO_TARGET_DIR=target/levers), GSO on and off,
 // a cause arm for what a sendmsg costs (amendment 2).
 const PRODUCT = `${ROOT}/target/release/series-server`, LEVERS = `${ROOT}/target/levers/release/series-server`;
-const BUILDS = { WT: [PRODUCT, ""], WS: [PRODUCT, ""], "L-on": [LEVERS, ""], "L-off": [LEVERS, "--segmentation-offload false"] };
+const BUILDS = {
+  WT: [PRODUCT, ""],
+  WS: [PRODUCT, ""],
+  "L-on": [LEVERS, ""],
+  "L-off": [LEVERS, "--segmentation-offload false"],
+  "L-cwnd": [LEVERS, "--send-window-follows-cwnd"],
+};
+// FRESH=1: a server started for each visit, so its peak RSS is that one session's (amendment 4).
+const FRESH = env.FRESH === "1";
 const ARMS = (env.ARMS || "WT,WS").split(",");
 const TRACED = (env.TRACED ?? "WT,WS").split(",").filter((a) => ARMS.includes(a));
 for (const series of (env.SERIES || "exact,view").split(",")) {
   const servers = {};
-  for (const arm of ARMS) {
+  for (const arm of FRESH ? [] : ARMS) {
     const key = BUILDS[arm].join(" ");
     servers[arm] = servers[Object.keys(servers).find((a) => BUILDS[a].join(" ") === key)] ?? (await serve(series, ...BUILDS[arm]));
   }
   for (let round = 0; round < ROUNDS; round++) {
     const runs = [...order(ARMS, round).map((arm) => ({ arm, mode: "plain" })), ...(TRACED.length ? order(TRACED, round) : []).map((arm) => ({ arm, mode: "traced" }))];
     for (const { arm, mode } of runs) {
-      const server = servers[arm];
+      const server = FRESH ? await serve(series, ...BUILDS[arm]) : servers[arm];
+      if (FRESH) await new Promise((r) => setTimeout(r, 500));
       const go = () => visit(server, arm);
       const row = mode === "traced" ? await traced(server.pid, go) : await go();
       const out = { t: new Date().toISOString(), commit, banner: server.banner, series, round, arm, mode, ...row };
       appendFileSync(OUT, JSON.stringify(out) + "\n");
-      console.log(series, round, arm, mode, JSON.stringify(row.session), "ticks", row.cpu_ticks, "dgrams", row.path?.datagrams_tx ?? "-");
+      console.log(series, round, arm, mode, JSON.stringify(row.session), "ticks", row.cpu_ticks, "dgrams", row.path?.datagrams_tx ?? "-", "hwm rise kB", row.hwm_rise_kb);
+      if (FRESH) server.stop();
     }
   }
   new Set(Object.values(servers)).forEach((s) => s.stop());
