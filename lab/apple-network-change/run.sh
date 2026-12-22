@@ -45,7 +45,7 @@ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keyc
 security verify-cert -c "$RUN/leaf.pem" -p ssl -s "$ADDR" | tee -a "$RUN/where.txt"
 
 echo "{\"wt_url\": \"https://$ADDR:4433/\"}" > "$RUN/transport.json"
-"$BIN/series-server" --port 4433 --bind 0.0.0.0 --websocket --series "$RUN/series.sbnd" \
+"$BIN/series-server" --port 4433 --bind 0.0.0.0 --allow-origin http://127.0.0.1:8765 --websocket --series "$RUN/series.sbnd" \
   --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
 SERVER=$!
 python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport.json" > "$RUN/page.log" 2>&1 &

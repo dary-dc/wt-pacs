@@ -194,6 +194,16 @@ reader nothing); a device reading where a better re-dial on Safari comes within 
 **What would strengthen it**: Safari ending a session late on a real Wi-Fi loss (a long `D` the page cannot shorten), a
 large Apple share in the visit reports, and a measured rate of Wi-Fi-lost changes during readings.
 
+## Runs
+
+Runs that fail before the first counted round (the build, the certificate, the server's checks) are setup, listed here,
+not counted. The first run on each runner that completes every round with dials that open is the counted run.
+
+* Setup, not counted: run `51183971548` at `b7322b869`, both runners through all 18 rounds, every dial refused: the server
+  answered `session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"` (its origin
+  check wants `--allow-origin` once the session's host is not the page's). Its `where.txt` is kept (below): the runner's
+  interfaces did not depend on the dial.
+
 ## Fixtures and limits
 
 Two GitHub-hosted macOS runners (`macos-15`, `macos-26`, arm64), the Safari each carries (its version in `where.txt`),
