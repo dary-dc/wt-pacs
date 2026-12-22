@@ -1,0 +1,52 @@
+# The phone sitting's server: the dev image of the page build's server, one runner per platform, saved with its checksum.
+# docs/queue/PHONE-SITTING-PLAN/page.md
+name: phone-sitting-server
+
+on:
+  push:
+    branches: [claude/phone-sitting-builds]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  SERVER_COMMIT: 0e3174c896317c770c3e8779ad699c26646902d0
+  COMPOSE_BAKE: "false"
+
+jobs:
+  server-dev-image:
+    strategy:
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, arch: amd64 }
+          - { runner: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.SERVER_COMMIT }}
+      - name: The path rows carry the client's address
+        run: grep -n 'pub remote' lab/server-telemetry/src/path.rs
+      - name: Build the dev server, as image.yml's dev set
+        run: SERVER_FEATURES="telemetry lab-levers lab-classify lab-frame-cache" docker compose -f deploy/compose.yml build server
+      - name: Save with checksums
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          commit=$(git rev-parse HEAD)
+          tag="wt-pacs-server:$commit-dev"
+          docker tag wt-pacs-server "$tag"
+          mkdir out
+          docker save "$tag" | gzip -n > "out/wt-pacs-server-dev-$ARCH.tar.gz"
+          { echo "commit $commit"; echo "tag $tag"; echo "arch $ARCH"; echo "image id $(docker image inspect -f '{{.Id}}' "$tag")"; } > out/build.txt
+          (cd out && sha256sum *.tar.gz | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-dev-image-${{ matrix.arch }}
+          path: out/
