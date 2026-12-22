@@ -3,8 +3,8 @@
 **Status:** proposed 2026-10-26. Steps 1–8, 11 (as a status file), 12, R and crash recovery are **built** in
 [`ingest/receiver/`](../../ingest/receiver/), behind no deployment, for layout 2 and its two kinds (*corrected
 2026-10-26:* this record first described layout 1, which no sender wrote and which is removed, §2; *corrected
-2026-12-22:* three kinds until `update`, which no sender writes, was refused, §2); steps 9 and 10 are interfaces with nothing behind
-them (§6). Nothing here is measured: the receiver's cost is §8's to measure.
+2026-12-22:* three kinds until `update`, which no sender writes, was refused, §2); steps 9 and 10 are not built (§6; *corrected
+2026-12-22:* they were interfaces with nothing behind them, now removed). Nothing here is measured: the receiver's cost is §8's to measure.
 
 **What it supersedes.** #119's §12 of `docs/ingest/design.md` ("The PACS receiver and builder", commit `a9c8e3a` on
 `claude/pacs-receiver-design`, not on this branch) is replaced whole by this record. What changes is listed in §9.
@@ -120,8 +120,8 @@ mutations in the crate's README (§8).
 | 6c place | a new study: its staged directory (bundle + a study DB with its schema) renamed into the root, the root `fsync`ed; a stored study: the bundle (an addition's: the merged one) renamed over its place, the replaced one kept as a hard link in the work directory, the study directory `fsync`ed | a rename is atomic for every reader at once; it survives a power cut only once the directory is flushed |
 | 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package writes its series' rows and replaces the exam group (*corrected 2026-12-22:* it replaced its series' rows whole, until a series package past revision 1 was refused); an addition inserts its instance and private groups; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
 | 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored) (*corrected 2026-12-22:* and every removed row absent, until no package removed one) | as 6b, for the metadata |
-| 9 derive | `Downstream::derive`, nothing behind it | Open (§6) |
-| 10 index | `Downstream::index`, nothing behind it; its failure never undoes 6–9 | Open (§6) |
+| 9 derive | not built | Open (§6) |
+| 10 index | not built; its failure must never undo 6–9 | Open (§6) |
 | 11 confirm | `incoming/status/<f>` written by `.partial`, `fsync`, rename, directory `fsync` | "stored" is a promise the PCS acts on by deleting its copy; it is made only after 8 |
 | 12 clean | the package deleted, any refused copy of it deleted, `incoming/` `fsync`ed | the hospital keeps the originals; the PACS keeps what it serves |
 
@@ -229,13 +229,14 @@ a removed instance's frames are rewritten out of the `.sbnd` or only hidden is n
 
 | step | interface | why not built |
 | --- | --- | --- |
-| 9 derive | `Downstream::derive(&Stored)` | what is derived and where (display metadata, a file per series or a query) is Open, design state §6 |
-| 10 index | `Downstream::index(&Stored)` | the study index (#146) is Open: its engine, on which host, its outbox (*corrected 2026-10-28:* this said MySQL, which was never chosen) |
+| 9 derive | none | what is derived and where (display metadata, a file per series or a query) is Open, design state §6 |
+| 10 index | none | the study index (#146) is Open: its engine, on which host, its outbox (*corrected 2026-10-28:* this said MySQL, which was never chosen) |
 | 11 relay | the status file | the carrier (#155) is another row: it maps `stored` / `refused` / `quarantined` to its replies and deletes the status file once relayed |
 
-`Stored` names the study, the unit, the revision, the kind, the groups written and the bundle placed. `Downstream`
-returns nothing: each implementation retries and reports its own failures (an outbox, design state §7), because a
-failure there must never undo what is stored.
+Whatever is built for 9 and 10 is called after step 8 and returns nothing: it retries and reports its own failures
+(an outbox, design state §7), because a failure there must never undo what is stored. *Corrected 2026-12-22:* a
+`Downstream` trait (`derive`, `index`) and a `Stored` record of what was written stood here with one implementation
+that did nothing, read only by a test; they are removed, and the call goes where step 9 is built.
 
 ## 7 · Questions only the owner can answer, each with the default built
 

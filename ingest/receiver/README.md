@@ -78,7 +78,6 @@ A mutation is the named check removed or inverted unless the row says otherwise.
 | `lib.rs` | a partial arrival picked up | `a_partial_arrival_is_not_picked_up` |
 | `lib.rs` | an unreadable header not taken last | `an_unreadable_arrival_is_taken_last` (2026-12-22) |
 | `lib.rs` | work dir left after a package | `a_crash_between_any_two_steps_leaves_the_serving_tree_whole, a_series_package_is_placed_recorded_confirmed_and_deleted` |
-| `lib.rs` | derive not called | `derive_then_index_are_told_what_was_stored` |
 | `lib.rs` | second refusal not quarantined | `the_same_content_refused_twice_is_quarantined` |
 | `lib.rs` | status not written | 4 tests, among them `a_crash_between_any_two_steps_leaves_the_serving_tree_whole` |
 | `lib.rs` | refused copy kept after store | `a_revision_out_of_order_is_refused_until_its_predecessor_is_stored, the_same_content_refused_twice_is_quarantined` |

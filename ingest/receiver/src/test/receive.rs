@@ -1,8 +1,6 @@
 use super::*;
-use crate::{Downstream, Kind, Level, Step, Stored};
-use std::cell::RefCell;
+use crate::{Level, Step};
 use std::fs;
-use std::rc::Rc;
 
 const I1: &str = "1.2.826.0.1.7.1.1";
 const I2: &str = "1.2.826.0.1.7.1.2";
@@ -721,46 +719,6 @@ fn incoming_on_another_filesystem_is_refused() {
     let got = Receiver::open(&site.root, &incoming);
     let _ = fs::remove_dir_all(&incoming);
     assert!(format!("{:#}", got.err().unwrap()).contains("EXDEV"));
-}
-
-struct Told(Rc<RefCell<Vec<(&'static str, Stored)>>>);
-
-impl Downstream for Told {
-    fn derive(&self, stored: &Stored) {
-        self.0.borrow_mut().push(("derive", stored.clone()));
-    }
-    fn index(&self, stored: &Stored) {
-        self.0.borrow_mut().push(("index", stored.clone()));
-    }
-}
-
-/// Steps 9 and 10 are told what was stored, derive first, and nothing of a refusal.
-#[test]
-fn derive_then_index_are_told_what_was_stored() {
-    let site = Site::new("downstream");
-    let told = Rc::new(RefCell::new(Vec::new()));
-    let mut p = first();
-    p.members.pop();
-    let bad = site.arrive(&p);
-    let good = site.arrive(&first());
-    let receiver = site
-        .receiver()
-        .with_downstream(Box::new(Told(told.clone())));
-    receiver.receive(&bad).unwrap();
-    assert!(told.borrow().is_empty());
-    receiver.receive(&good).unwrap();
-    let told = told.borrow();
-    assert_eq!(
-        told.iter().map(|t| t.0).collect::<Vec<_>>(),
-        ["derive", "index"]
-    );
-    let stored = &told[0].1;
-    assert_eq!(
-        (stored.kind, stored.bundle.as_deref()),
-        (Kind::Series, Some(c(SERIES).as_str()))
-    );
-    assert_eq!(stored.groups[0], (Level::Exam, c(STUDY)));
-    assert_eq!(stored.groups.len(), 4);
 }
 
 /// The latest stored revision sent again is answered "stored" (docs/adr/pacs-receiver.md §3

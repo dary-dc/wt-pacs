@@ -4,7 +4,7 @@ mod receive;
 mod signed;
 
 use crate::group::{coded, SERIES_UID, SOP_INSTANCE_UID, STUDY_UID};
-use crate::{study_db, Downstream, Outcome, Receiver};
+use crate::{study_db, Outcome, Receiver};
 use rusqlite::Connection;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
@@ -262,15 +262,6 @@ pub static FORK: RwLock<()> = RwLock::new(());
 pub struct Held {
     receiver: Receiver,
     _no_fork: RwLockReadGuard<'static, ()>,
-}
-
-impl Held {
-    pub fn with_downstream(self, downstream: Box<dyn Downstream>) -> Self {
-        Self {
-            receiver: self.receiver.with_downstream(downstream),
-            ..self
-        }
-    }
 }
 
 impl Deref for Held {
