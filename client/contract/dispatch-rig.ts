@@ -1356,19 +1356,22 @@ async function scalableThrough(
 
 const scalableUnits = (set: string, n: number) => Promise.all(range(0, n - 1).map((i) => unit(`${SCALABLE}/${set}`, i)));
 
-/** Through dav1d-WASM a unit with spatial layers fails by name, nothing of it on screen; the single-layer frames either side are exact. */
+/** Through dav1d-WASM a unit with spatial layers fails by name, nothing of it on screen; the single-layer keyframes either side are exact. */
 async function aScalableUnitFailsByNameThroughDav1d(
   DownloaderClient: DownloaderCtor,
   check: (c: boolean, w: string) => void,
   log: (line: string) => void,
 ) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 scalable — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const units = [await unit(G8, 0), await unit(`${SCALABLE}/l2g1`, 1), await unit(G8, 2)];
+  const key = await unit(G8, 0);
+  const units = [key, await unit(`${SCALABLE}/l2g1`, 1), key];
   const r = await scalableThrough(DownloaderClient, units, { mode: "none", ask: true });
   check(r.seen.filter((e) => e.endsWith("1")).join() === "x1" && !r.screen.has(1), `scalable: frame 1 fails, nothing shown for it (${r.seen.join()})`);
   check(/a unit with 2 spatial layers/.test(r.reasons.get(1) ?? ""), `scalable: by name (${r.reasons.get(1) ?? "no failure"})`);
-  check((await inexact(G8, r.frames, [0, 2])) === "none" && r.frames.length === 2,
-    `scalable: the frames either side are exact (${r.frames.map((f) => f.frameIndex).join()})`);
+  const want = await source(G8, 0);
+  const exact = await Promise.all(r.frames.map(async (f) => (await sha256(f.bytes)) === want));
+  check(r.frames.map((f) => f.frameIndex).sort().join() === "0,2" && exact.every(Boolean),
+    `scalable: the keyframes either side are exact (${r.frames.map((f) => f.frameIndex).join()})`);
 }
 
 /** Through WebCodecs, a ≤ 10-bit scalable series is exact: it returns the highest layer it is fed. docs/av1/adr-unit.md §6 */

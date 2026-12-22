@@ -125,8 +125,17 @@ jobs:
           )
           unlisted=$(sed -n '/^GATE OK/,$p' "$RUNNER_TEMP/gate.log" | grep SKIPPED | grep -vF -f <(printf '%s\n' "${allowed[@]}") || true)
           [[ -z "$unlisted" ]] || { echo "::error::the gate skipped what this workflow does not allow:"; echo "$unlisted"; exit 1; }
+      - name: A mutant, the scalable refusal dropped, fails the rig's scalable checks
+        run: |
+          sed -i 's/  if (top) throw/  if (false) throw/' client/decode/av1-dav1d.js
+          grep -q 'if (false) throw' client/decode/av1-dav1d.js
+          bash client/contract/run_browser.sh dispatch 2>&1 | tee "$RUNNER_TEMP/mutant.log" || true
+          grep 'FAIL: scalable' "$RUNNER_TEMP/mutant.log"
+          git checkout client/decode/av1-dav1d.js
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gate-log
-          path: ${{ runner.temp }}/gate.log
+          path: |
+            ${{ runner.temp }}/gate.log
+            ${{ runner.temp }}/mutant.log
