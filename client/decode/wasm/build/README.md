@@ -44,8 +44,8 @@ Every pin is in [`pins.sh`](pins.sh) and [`requirements.txt`](requirements.txt);
 | input | pin | checked by |
 | --- | --- | --- |
 | base image | Debian `bookworm-slim` by digest, apt from snapshot.debian.org `20261001T000000Z` | digest; apt versions named |
-| emscripten | 3.1.74, release `c2655005…`, `wasm-binaries.tar.xz` | sha256, and `emcc --version` in the container |
-| Node (emscripten's) | 18.20.3, the emsdk 3.1.74 pin | sha256 |
+| emscripten | 6.0.11, release `f6264d4a…`, `wasm-binaries.tar.xz`; `wasmBinary` and `mainScriptUrlOrBlob` added to its `INCOMING_MODULE_JS_API` | sha256, and `emcc --version` in the container |
+| Node (emscripten's) | 24.19.0, the emsdk 6.0.11 pin | sha256 |
 | cmake, meson, ninja | 3.31.6, 1.5.2, 1.11.1.4, wheels | `pip --require-hashes`, and `cmake --version` |
 | OpenJPH | 0.33.0, commit `345a8bcd…` | commit, and `ojph_version.h` in the container |
 | dav1d | 1.5.4, commit `54706fc6…` | commit, and `meson.build`'s version in the container |
