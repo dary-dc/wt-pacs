@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -32,7 +32,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
  Who orders: the client. The server serves asks in arrival order and never reorders; an ask ends the running fill,
  the asked frame goes next, and the client asks again for the rest. A frame is complete at its envelope's last byte.
  Each session: cubic-restart, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
- same envelopes over TCP is built and off (?client=ws). A session silent for 3 s while owed frames is re-dialled.
+ same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
 Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
@@ -111,7 +111,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
-| #622 | the WebSocket fallback: options and a recommendation, nothing built (`claude/websocket-fallback`) | draft, its review next |
+| #622 | the WebSocket fallback: options and a recommendation (`claude/websocket-fallback`) | reviewed, no blocker; merged into `claude/websocket-fallback-build` |
+| #650 | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft; fixed 12-22, fix review next |
 
 ## Owed runs
 
@@ -132,8 +133,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
-* The WebSocket fallback (T6): which of the four options, or none; the recommendation is the WebSocket after a failed dial,
-  remembered a day, and after a stalled session, the race removed ([`../transport/evidence/websocket-fallback.md`](../transport/evidence/websocket-fallback.md), 2026-12-22, nothing built).
+* The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
+  Chromium only ([`../transport/evidence/websocket-fallback.md`](../transport/evidence/websocket-fallback.md) §Built).
 
 ## Pointers
 

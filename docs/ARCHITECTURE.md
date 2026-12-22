@@ -1851,8 +1851,10 @@ open WebTransport session in the back/forward cache (read, not measured).
 ## The TCP fallback
 
 WebTransport needs UDP. Some networks impair it — Chrome's field data puts it near 5 % — and some
-browsers have no WebTransport. **A WebSocket carrying the same envelopes is built, off by default**, as
-completion of the implementation, not a performance claim.
+browsers have no WebTransport. **A WebSocket carrying the same envelopes takes over when WebTransport
+cannot carry the page** (2026-12-22, the owner's choice): after a dial that never reached the server, remembered
+for the host a day unless a WebTransport probe beside it reaches the server, and after a session proved silent, for the rest of the page
+([`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md) §Built).
 
 **How fast a client knows** (`lab/scripts/udp_reject_time.mjs`, headless Chromium, 6 rounds
 interleaved): a port answering ICMP unreachable rejects the dial in **2 ms**; a socket that swallows the
@@ -1870,11 +1872,12 @@ takes a 61 MB fill from ~25 s to 47–51 s, and recycling to 27–31 s (§Recycl
 for QUIC; `stream_frames` as the same protocol. A degraded viewer beats none, but the contract
 clauses about independent delivery are marked not applicable on it rather than green.
 
-### Race it
+### Race it — removed 2026-12-22
 
-**Open both and use whichever is ready first**, then drop the other: one extra connection attempt per
-open against the four seconds, paid otherwise by exactly the users the fallback is for. The rejection
-time above records the cost of not racing; no client should depend on it.
+*Corrected 2026-12-22, was "open both and use whichever is ready first":* the race was built (`race-session.ts`),
+reached by no page, and removed for the fallback above, which pays the four seconds once a day a host where the
+race paid a second handshake on every open and lost QUIC's streams on short links (the reasons:
+[`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md) §D). Its last commit is `524e57ed0`.
 
 ### What was built
 
@@ -1886,10 +1889,10 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   or telemetry rows. The opening ask rides the upgrade's URL (WSA, below), with the same flag.
 * **Client**: `client/transport/ts/frame-session.ts` is everything a session does whatever carries its
   bytes; `session.ts` and `ws-session.ts` are carriers over it, and the downloader takes either as
-  `transport`. `race-session.ts` (opt-in) races the two ([`CLIENTS.md`](CLIENTS.md) §The race).
+  `transport`, and the WebSocket's as `fallback` ([`CLIENTS.md`](CLIENTS.md) §The fallback).
 * **Contract**: every clause runs against the WebSocket client, with the per-frame halves of two
-  clauses and *a frame slow on its own stream holds no other* listed as not applicable; five race
-  clauses (QUIC first, TCP first, QUIC refused, the opening fill when either wins); `run_wire.sh` runs refusals and an
+  clauses and *a frame slow on its own stream holds no other* listed as not applicable (the race's five clauses
+  went with it, 2026-12-22); `run_wire.sh` runs refusals and an
   ask during a fill over the WebSocket, raw and through the downloader.
 * **The loopback smoke** ([`../lab/tcp-fallback/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/tcp-fallback/README.md)): every frame
   bit-exact over WebTransport, WebSocket and the race, 3 rounds interleaved. No performance claim
@@ -1901,16 +1904,16 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   the upgrade's URL and serves it right behind the 101; `ws-session.ts` puts an opening fill there.
   **−1.03 to −1.09 round trips to the first frame**, every paired round: −43.6 ms at 40 (7/7), −83.8
   at 80 (10/10), −164.3 at 160 (7/7), the fill's end the same. The opening ask taken from the upgrade, for
-  every WebSocket client. On by default, like the opening ask; the race puts it on the WebSocket's URL alone
+  every WebSocket client. On by default, like the opening ask
   ([`../lab/tcp-fallback/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/tcp-fallback/README.md) §The opening ask in the upgrade's URL).
 
 **Before it is enabled anywhere**: a device check of the iOS stall and of recycling. **What the shaped
 A/B on the workstation should measure**, variants interleaved: (1) a fill's wall time and per-frame
 inter-arrival p99, WebTransport against WebSocket, at 40 and 80 ms, clean and at 1 % / 3 % loss — the
 p99 is where head-of-line blocking shows; (2) an ask during a fill, which waits behind QUIC's send
-window or TCP's socket buffer, not the same size; (3) each dial's time to ready and which one the race
-keeps at each round trip — if TCP wins short links, QUIC wants a head start; (4) on a network that
-drops UDP, the race's time to ready against the four seconds.
+window or TCP's socket buffer, not the same size; (3) each carrier's time to ready at each round trip — if TCP
+wins short links, a head start for QUIC would; (4) on a network that drops UDP, the fallback's time to the first
+picture against the four seconds.
 
 ## Open
 

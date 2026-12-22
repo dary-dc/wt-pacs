@@ -63,7 +63,7 @@ function totalTime(post, origin, settle, opts, after, traced, tasks, spans) {
         frames: asked.length ? [] : frames.map(({ i, page, lastByte, exact, painted }) => ({ i, page, lastByte, exact, painted })),
         failures: errors.map((reason) => ({ reason })), sha, previews: [], previewSha: {},
         after: asked.map(({ i, at }) => ({ i, ms: arrived.get(i) - at, screen: byIndex.get(i).painted - byIndex.get(i).decoded, handoff: byIndex.get(i).decoded })),
-        tasks, spans, cine, resumes: stats.resumedAt.length, checked: stats.exact, boot,
+        tasks, spans, cine, resumes: stats.resumedAt.length, overWebSocket: stats.overWebSocket, checked: stats.exact, boot,
         ...(traced && { trace: waits(stepped, arrived), painted: waits(stepped, new Map(frames.filter((f) => f.painted).map((f) => [f.i, f.painted]))) }) }).catch(() => {});
     },
   };

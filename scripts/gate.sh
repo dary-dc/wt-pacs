@@ -190,7 +190,7 @@ run 1 bash client/scripts/check_worker_safe.sh
 step "client: the page's HTML preloads the TS client, ahead of the transport file (docs/CLIENTS.md §Choosing the client)"
 run 1 grep -F '<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>' client/viewer/index.html
 
-step "client: transport contract (every implementation, and the race)"
+step "client: transport contract (every implementation)"
 run 2 node client/contract/run.mjs
 
 if [[ $browser -eq 1 ]]; then
