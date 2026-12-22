@@ -91,9 +91,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   clean links; after a 5 s silence the TCP arms ×1.35–1.70; H3 and H2 `fetch` answer an ask during a fill faster than
   WebTransport's TS client (0.50–0.68) (**measured**, one 4-core container, the TUN relay ≤ 90 Mbit/s, `dbts_b1` HTJ2K,
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
-* **A goodbye ends the fill** (2026-12-22): `forward` turns a FIN or a Close into `EndSession` (#629); on the WebSocket
-  the stop cells read as many frames after the client's `close()` as before (0–61, **measured**, synthetic series, one
-  container): they are read before the server reads the Close. WEBSOCKET-CLOSE-LAG finds where that time goes.
+* **A goodbye ends the fill** (#629): no fewer frames read after a WebSocket `close()` (0–61, **measured**): they come
+  before the server reads the Close; WEBSOCKET-CLOSE-LAG.
 * **The lab host's results not yet read**: the `-stats` image's path rows (RTT, cwnd, loss per session; no session's
   rows read); `lab/host/arms.sh` (nothing run against the host). Its minor open point: a deploy key's body printed
   without its armour lines passes the scrub's second pass (LAB-HOST-DEPLOY-KEY-REVIEW).
@@ -108,7 +107,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #589 | a port-only change keeps the window on the dual-stack socket: quinn-proto patch and two tests (`claude/server-port-change-window`, into the release; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md); raw rows and the upstream draft: `claude/work-ledger:docs/queue/SERVER-PORT-CHANGE-WINDOW/` and its status file) | reviewed blind 2026-12-21, no blocker; gathered with #609 into #623 (`claude/release-gather-product`), the owner's word owed |
 | #609 | the port-only change on a real `[::]` socket, IPv4 and IPv6 clients: four tests ignored without IPv6, their one-run CI workflow at `4a427f523`, not carried into the release (`claude/port-change-ipv6`, over #589's review branch; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md) §IPv6; raw rows: `claude/work-ledger:docs/queue/PORT-CHANGE-IPV6/rows/`) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
 | #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623; the dev image's build still owed |
-| #629 | a goodbye (FIN or Close) ends the session at the next frame, a fill too (`claude/goodbye-ends-fill`; counts: `claude/work-ledger:docs/queue/GOODBYE-ENDS-FILL/page.md`) | draft, its blind review next |
+| #629 | a goodbye ends the session at the next frame (`claude/goodbye-ends-fill`; `claude/work-ledger:docs/queue/GOODBYE-ENDS-FILL/page.md`) | draft, review next |
 | #619 | tests where planted faults passed the gate: the cache's series identity, the server's goodbye grace, the digest check (`claude/test-gaps`; survivors listed in `claude/work-ledger:docs/queue/TEST-GAPS/page.md`, 2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
 
 ## Owed runs
