@@ -30,8 +30,10 @@ only where it beats the browser on a measurement.
   and the do-nothing control (`--mode reconnect|migrate|none`), rtnetlink or stall trigger, paced or fill asks, a row per
   event; Linux x86_64 and Android aarch64; an emulated switch in network namespaces ran here (it works, no time claimed;
   README). Owed: a run on a device by `docs/native/evidence/native-migration.md`'s protocol (another row's). Its phone
-  harness (2026-12-22, `claude/native-switch-harness`, draft PR 615 into `claude/lab-tools`, unreviewed): `phone.py`, the
-  setting, the Wi-Fi command, binding by `android_setsocknetwork`, the seeded blocks; fake adb and aarch64 build only.
+  harness (2026-12-22, `claude/native-switch-harness`, draft PR 615 into `claude/lab-tools`; reviewed, its blocker and
+  minors fixed the same day, the fix's review owed): `phone.py`, the setting, the Wi-Fi command, binding by
+  `android_setsocknetwork`, the seeded blocks, Wi-Fi on after every cycle and a cycle without it skipped; the client's
+  `cpu` row each second for §5.3's saturation rule; fake adb and aarch64 build only.
 
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
