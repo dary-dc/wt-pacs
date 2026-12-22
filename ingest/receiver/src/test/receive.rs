@@ -833,3 +833,17 @@ fn derive_then_index_are_told_what_was_stored() {
     assert_eq!(stored.groups[0], (Level::Exam, c(STUDY)));
     assert_eq!(stored.groups.len(), 4);
 }
+
+/// The latest stored revision sent again is answered "stored" (docs/adr/pacs-receiver.md §3
+/// Idempotent), even when a study-level update has since replaced its exam group: the resend's
+/// rows are not the ones to verify, the stored ones are.
+#[test]
+#[ignore = "defect: a resend after a study-level update fails step 8 and is refused, then quarantined"]
+fn defect_resend_after_study_update_is_refused() {
+    let site = Site::new("resend-after-update");
+    assert_eq!(site.receive(&first()), Outcome::Stored);
+    assert_eq!(site.receive(&exam_update(1, "ROE^JOHN")), Outcome::Stored);
+    let rows = site.rows();
+    assert_eq!(site.receive(&first()), Outcome::Stored);
+    assert_eq!(site.rows(), rows);
+}
