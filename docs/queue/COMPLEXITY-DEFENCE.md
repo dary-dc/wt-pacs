@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 03:02 UTC
-heartbeat: 2026-12-22 03:11 UTC
+heartbeat: 2026-12-22 03:12 UTC
 by: EhQbPeUz
-outputs: (none yet)
+outputs: claude/work-ledger 4c4ae1103, docs/queue/COMPLEXITY-DEFENCE/page.md, no PR
 
 ## Plan
 
@@ -28,3 +28,15 @@ Checked by: every mark cites a commit or a doc path at `aa8e4958e`; a spot-check
 2026-12-22 03:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/queue/COMPLEXITY-DEFENCE/page.md` (work-ledger 4c4ae1103), with one page per area beside it; read at `claude/release-v0` `aa8e4958e`, full history; nothing built, run or edited.
+88 doubted mechanisms marked: the skeptic holds 28, the defence holds 38, only an experiment tells 22 (each experiment named with its arms).
+Defence's strongest: the 15 s per-ask waiter (the 3 s stall watch doubles and never resets: 24 s after three firings); the decode overlap
+(three decoders measured the fill -15/-12/-19 % at 1x, not the +3.5 % slower the skeptic quoted from a one-decoder run; missing from docs/).
+Skeptic holds on, among others: the repeated-Initial patch, bbr-bound, the planner's served set, the QUIC/WebSocket race, the nightly timing job.
+Numbers corrected in both directions, sources quoted; one at its source: disk-access.md:140's "56-75 % of a miss" is a CPU cut on the sandbox, a tie on the workstation.
+Experiments that settle most: P0 on the deploy target (server 6, build 2); one Wi-Fi bbr vs cubic-restart rerun; a phone on Wi-Fi, view vs level and HTJ2K vs AV1.
+Checked: five citations spot-checked against the tree, all as written.
+Limits: no number measured on a phone over cellular; one home Wi-Fi evening; containers and the relay otherwise; defect counts from commit messages are floors.
+No line doc changed: the output is on the ledger, with no output branch.
+Owner: COMPLEXITY-SUMMARY is next; the 22 experiment marks wait on runs you choose.
