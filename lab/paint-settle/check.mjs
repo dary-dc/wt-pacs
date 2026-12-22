@@ -2,14 +2,14 @@
  * Proves the paint's settle waits for its draw: a draw heavy enough to take hundreds of ms on a software renderer,
  * then each settle timed against the read; and the paint module's own reads and fences under each settle. README §When a paint has executed
  *
- *   NODE_PATH=$(npm root -g) node client/paint/settle-check.mjs [--n 150] [--trials 5]        # Chromium, SwiftShader
- *   FIREFOX_PATH=… xvfb-run -a node client/paint/settle-check.mjs --browser firefox            # Firefox, llvmpipe
- *   … settle-check.mjs mutants                                                                 # each mutant of settle.js
+ *   NODE_PATH=$(npm root -g) node lab/paint-settle/check.mjs [--n 150] [--trials 5]        # Chromium, SwiftShader
+ *   FIREFOX_PATH=… xvfb-run -a node lab/paint-settle/check.mjs --browser firefox            # Firefox, llvmpipe
+ *   … check.mjs mutants                                                                     # each mutant of fence.js and of the paint's settle
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { firefoxAt, staticHost } from "../../lab/opfs-cache/browser.mjs";
+import { firefoxAt, staticHost } from "../opfs-cache/browser.mjs";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const argv = process.argv.slice(2);
@@ -27,8 +27,8 @@ const LEFT = 0.2;
 
 const median = (v) => [...v].sort((a, b) => a - b)[v.length >> 1];
 
-async function visit(origin, page = `settle-check.html?${new URLSearchParams({ n: N, trials: TRIALS, settles: SETTLES.join(",") })}`) {
-  const url = `${origin}/client/paint/${page}`;
+async function visit(origin, page = `check.html?${new URLSearchParams({ n: N, trials: TRIALS, settles: SETTLES.join(",") })}`) {
+  const url = `${origin}/lab/paint-settle/${page}`;
   if (engine === "firefox") {
     const profile = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "settle-check-"));
     const ff = await firefoxAt(profile, { "webgl.force-enabled": true });
@@ -72,8 +72,8 @@ function counted({ out, error }) {
 }
 
 const PAINT_MUTANTS = {
-  "the read when no settle is named": ['if (!read && settle === "read")', 'if (!read && settle !== "fence")'],
-  "the fence settling by the read": ['if (!read && settle === "fence") await settled(gl);', 'if (!read && settle === "fence") gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));'],
+  "a read when no settle is named": ["if (!read && settle) await settle(gl);", "if (!read) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)), await settle?.(gl);"],
+  "the settle not called": ["if (!read && settle) await settle(gl);", ""],
 };
 const MUTANTS = {
   "one turn, no poll": ["  do await turn();\n  while (gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED);", "  await turn();"],
@@ -83,23 +83,23 @@ const MUTANTS = {
 
 const origin = await staticHost();
 if (argv.includes("mutants")) {
-  const file = path.join(HERE, "settle.js");
+  const file = path.join(HERE, "fence.js");
   const original = fs.readFileSync(file, "utf8");
   process.on("exit", () => fs.writeFileSync(file, original));
   let survived = 0;
-  const paintFile = path.join(HERE, "paint-worker.js");
+  const paintFile = path.join(HERE, "../../client/paint/paint-worker.js");
   const paintOriginal = fs.readFileSync(paintFile, "utf8");
   process.on("exit", () => fs.writeFileSync(paintFile, paintOriginal));
   for (const [name, [from, to]] of Object.entries(PAINT_MUTANTS)) {
     if (!paintOriginal.includes(from)) throw new Error(`mutant ${name}: paint-worker.js has no ${from.slice(0, 40)}`);
     fs.writeFileSync(paintFile, paintOriginal.replace(from, to));
-    const r = counted(await visit(origin, "settle-count.html"));
+    const r = counted(await visit(origin, "count.html"));
     fs.writeFileSync(paintFile, paintOriginal);
     if (r.ok) survived += 1;
     console.log(`mutant ${name}: ${r.ok ? "SURVIVED" : "caught"}\n${r.lines.join("\n")}`);
   }
   for (const [name, [from, to]] of Object.entries(MUTANTS)) {
-    if (!original.includes(from)) throw new Error(`mutant ${name}: settle.js has no ${from.slice(0, 40)}`);
+    if (!original.includes(from)) throw new Error(`mutant ${name}: fence.js has no ${from.slice(0, 40)}`);
     fs.writeFileSync(file, original.replace(from, to));
     const r = judge(await visit(origin));
     fs.writeFileSync(file, original);
@@ -109,6 +109,6 @@ if (argv.includes("mutants")) {
   process.exit(survived ? 1 : 0);
 }
 const r = judge(await visit(origin));
-const c = counted(await visit(origin, "settle-count.html"));
+const c = counted(await visit(origin, "count.html"));
 console.log([...r.lines, ...c.lines].join("\n"));
 process.exit(r.ok && c.ok ? 0 : 1);

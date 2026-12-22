@@ -99,7 +99,8 @@ page sends intents and hears events, never a frame (`client/view/view.js`, `view
 by name. The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
 series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
 worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
-the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources are a lab's.
+the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources (`raf`, `channel`,
+`wait`) were deleted 2026-12-22, never run since 2026-11-19; the last commit holding them is `b1c7a996f`.
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
 once by the decoder into an `ArrayBuffer` it transfers, decoder → view worker, on a port the downloader handed out, so
@@ -981,8 +982,8 @@ the dwell: a constant that matches the estimator ships, the rule [`adr/client-wi
 * **Pixels written once, into an `ArrayBuffer` the decoder transfers** to the consumer: one owner at a
   time, counted by the collector (*corrected 2026-12-03*: a `SharedArrayBuffer` until then;
   [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Nothing the product
-  runs needs cross-origin isolation; the lab's `wait` clock and `pixels: "shared"` do
-  ([`client/evidence/isolation-need.md`](client/evidence/isolation-need.md)).
+  runs needs cross-origin isolation; the lab's `pixels: "shared"` does, and the `wait` clock that did was deleted
+  2026-12-22 (last at `b1c7a996f`) ([`client/evidence/isolation-need.md`](client/evidence/isolation-need.md)).
 * **Sign extension and the sample range in one pass**, or in the decoder's own pack where the build
   provides it ([`decode/README.md`](decode/README.md) §The range in the pack).
 * `frame` goes to the consumer; `done` goes to the downloader, carrying the wire buffer back to the

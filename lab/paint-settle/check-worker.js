@@ -1,5 +1,5 @@
-/** The settle check's worker: a heavy draw, then each settle timed, then a read timed after it. settle-check.mjs */
-import { settled } from "./settle.js";
+/** The settle check's worker: a heavy draw, then each settle timed, then a read timed after it. check.mjs */
+import { settle as fence } from "./fence.js";
 
 const VERT = `#version 300 es
 void main() {
@@ -20,7 +20,7 @@ void main() {
 const now = () => performance.now();
 const pixel = new Uint8Array(4);
 const read = (gl) => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-const SETTLES = { read, fence: settled, finish: (gl) => gl.finish(), none: (gl) => gl.flush() };
+const SETTLES = { read, fence, finish: (gl) => gl.finish(), none: (gl) => gl.flush() };
 
 function heavy(canvas, n) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });

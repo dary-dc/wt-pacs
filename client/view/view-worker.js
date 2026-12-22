@@ -17,8 +17,9 @@ let downloader = null;
 let lastPainted = null;
 let progress = null;
 let latest = null;
-/** A lab's settle (client/paint/paint-worker.js) and the viewer check's module; none in the product. */
+/** A lab's settle (client/paint/paint-worker.js), loaded before the first paint, and the viewer check's module; none in the product. */
 let settle;
+let settling;
 let checks;
 let cine = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
@@ -51,12 +52,13 @@ function paint(frame, display, { read = false } = {}) {
 function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, decode, keepMs, paint, emit, size });
-  settle = lab.settle;
+  settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
   gl.canvas = canvas;
 }
 
-function startPainter(canvas) {
+async function startPainter(canvas) {
+  if (settling) await settling;
   try {
     emit("renderer", { renderer: painter.start(canvas, (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` })) });
   } catch (e) {

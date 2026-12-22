@@ -89,11 +89,11 @@ test("a downloader that does not load fails connect", async () => {
 /** A lab's cine reaches the view worker as intents: its clock and schedule, the page's ticks, the pause. */
 test("a lab's play, tick and pause are the view worker's intents", () => {
   const { view, worker } = rig();
-  view.play(30, 1234.5, "raf");
+  view.play(30, 1234.5, "posted");
   view.tick(1240, 1239);
   view.pause();
   assert.deepEqual(worker.sent.slice(-3), [
-    { kind: "play", fps: 30, t0: 1234.5, source: "raf" },
+    { kind: "play", fps: 30, t0: 1234.5, source: "posted" },
     { kind: "tick", t: 1240, vsync: 1239 },
     { kind: "pause" },
   ]);
