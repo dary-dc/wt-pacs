@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 19:33 UTC
-heartbeat: 2026-12-22 21:24 UTC
+heartbeat: 2026-12-22 21:25 UTC
 by: bW9GnCB6
-outputs: claude/fill-written-once, 3b74cda4d, PR 667
+outputs: claude/fill-written-once, de4f1f7bc, PR 667
 
 ## Resume
 
@@ -21,3 +21,14 @@ outputs: claude/fill-written-once, 3b74cda4d, PR 667
 2026-12-22 19:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: `claude/fill-written-once` de4f1f7bc, draft PR 667 into `claude/sent-bytes-fix`; not merged.
+Proposal first: docs/WIRE.md §Proposed: the server names what an ended fill did not write (2c7b60de0, before code). Option (1), client only, ruled out (an unwritten frame and one in flight look the same); (2) as briefed ruled out (a skip-set stalls a re-wanted evicted frame and a page loaded before the change); built (b): `fill_ended {next,to}` on control, the downloader keeps the ended run owed until it lands and asks only what is named.
+Cause corrected (read, then shown by smoke 1): the rig's jump is an ask, re-issued on its head; the want path's forgetting is the second path. Both fixed.
+Tests: planner 4 failed without the change + 2 new; downloader 3 new, 5 updated, mutants killed; TS session 1 new (mutated); window test stand-in; contract dispatch clauses (3 fail on the old downloader); run_browser ts 52/52, 735/735; run_wire ts/ws/downloader pass. WASM built nowhere here (no wasm-pack; cargo check passes); gate.sh stops at its WASM prerequisite (log on the ledger).
+Measured (page docs/transport/evidence/a-jump-writes-each-frame-once.md at 92cdcfbb1, run 51159746210, 240 visits, 0 VOID/TIMEOUT/failed): jump unshown share 0.000 on every WT visit vs 0.235-0.294; JF better 0.77/0.82 (3.6-4.5 s sooner); BJ 1.34->1.04 (c40), 2.61->2.13 (c150); server CPU on a jump 0.78-0.79; F tie; J not conclusive both forms (medians within 0.5 %).
+F0 at c150 worse once (unpredicted); pre-registered re-check (run 51167148428, 120 visits) not conclusive: nothing to do.
+Verdict: none of the page's outcomes by the letter (J not conclusive); proposed for review.
+Fixtures: GitHub ubuntu-24.04 runners, headless Chrome, dbts_b1 HTJ2K frames 0-15 and 40, userspace relay 20 Mbit/s at 40/150 ms tail drop, server bbr; busiest core <= 0.18 per visit. One server build for all arms (today's never sent fill_ended). Not a phone, no deep queue, loss or kernel qdisc.
+Known limit (theory, for the review): a fill_ended arriving after a later run was issued would mark that run's later frames unwritten: duplicates, no stall; not seen in any row.
+For the owner, plainly: on a jump mid-download the server was resending the images already on their way (about a quarter of the bytes); it now tells the client where it stopped, so nothing is sent twice and the download after a jump finishes about 4 s (a fifth) sooner on the runners. Recommended; by the letter of your rule the jumped-to image's time is "not conclusive" (same within 0.5 %), so the call is yours.
