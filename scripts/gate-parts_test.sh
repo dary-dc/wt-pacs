@@ -38,6 +38,11 @@ expect '["product","lab","native"]' patched/quinn/x.rs
 expect '["product","lab","native"]' Cargo.lock
 expect '["product","lab","native"]' scripts/gate.sh
 expect '["product","lab","native"]' .github/workflows/gate.yml
+expect '["product","lab","native"]' client/contract/x.bin
+expect '["product","lab","native"]' fixtures/us_cine_smoke/x.sbnd
+expect '["product","lab","native"]' lab/fixtures/window_grey16/x.json
+expect '["product","lab","native"]' lab/scripts/gen_frame_pnm.py
+expect '["product","lab","native"]' lab/av1/requirements.txt
 for base in "" 0000000000000000000000000000000000000000 deadbeef; do
   got=$("$parts" "$base")
   [[ $got == '["product","lab","native"]' ]] || { echo "FAIL base '$base': $got"; fail=1; }
