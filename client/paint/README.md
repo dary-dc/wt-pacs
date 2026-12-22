@@ -177,9 +177,10 @@ it waits on Firefox's llvmpipe. `lab/paint-settle/check.mjs` proves the fence wa
 ms, the draw alone returning in 0.1 ms with the whole draw left to a read after it, and the fence returning at ≥ 0.8 ×
 the read's time with a read after it under 0.2 × (2 ms). Its mutants no wait and `gl.finish()` in place of the fence
 are caught on SwiftShader; on llvmpipe the `finish` mutant survives, as it should, since `finish` waits there.
-*Corrected 2026-12-22:* the mutant one poll and no loop **survives** on SwiftShader, at `822bfd511` before the move and
-after it (*measured*, Chromium's SwiftShader in a 4-core container, one run each): one 1 ms turn already outlasts a draw
-SwiftShader defers to the next sync, so the check cannot tell a fence polled once from one polled until signalled.
+*Corrected 2026-12-22:* the mutant one poll and no loop **survives most runs** on SwiftShader, so the check cannot be relied
+on to catch it (*measured*, Chromium's SwiftShader in a 4-core container: survived one run each at `822bfd511` and after the
+move; at `b1c7a996f` survived 2 runs of 3, caught once): one 1 ms turn usually outlasts a draw SwiftShader defers to the next
+sync, so the check rarely tells a fence polled once from one polled until signalled.
 It also counts the paint module's own calls (`count-worker.js`): unsettled, no `readPixels` and no `fenceSync`; one
 fence under `fence`, one read under `read`. Its two mutants (a read when no settle is named, the settle not called)
 are caught:
