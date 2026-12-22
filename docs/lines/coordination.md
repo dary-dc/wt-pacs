@@ -66,6 +66,16 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-22, 13:10 UTC (the night's queue done; six follow-ups queued)
+
+**Start here; it replaces §00:30 below where they differ.**
+* **Done and reviewed overnight:** every row of `docs/queue-measure-2026-12-22.md` opened at 00:05; read each status file's Result.
+  Nothing merged. GATHER-PRODUCT and GATHER-STUDIES put what is ready on two branches for one word each.
+* **Queued 13:10:** JUMP-WAIT, then KEEP-AHEAD-DEPTH (the owner's question on *nearby*'s K); the two gathers; PHONE-SHORT-SITTING (the owner: 5 h
+  is too long; at most 90 min now); EMULATOR-DATA-OFF; WEBSOCKET-FALLBACK-DESIGN.
+* **The owner's, on the phone:** installing the test apps and clearing the two sites' data in Chrome are allowed.
+* **Waits for the owner:** the word for each gather when its review passes; COMPLEXITY-SUMMARY's twelve items and its bar.
+
 ## Resume 2026-12-22, 00:30 UTC (measurements, skeptics and the telemetry move queued)
 
 **Start here; §22:45 below still holds where this says nothing.**
@@ -413,6 +423,11 @@ not repeated here.
   answered by a later row or brought to the owner.
 * Otherwise, pace usage: the weekly allowance resets on Tuesday; spread a window's work across it rather than burning it in a
   few hours, and compress queued work before the reset.
+
+**Branch removal** (the owner, 2026-12-22). Merged branches are removed once a week, never at once. `python3 -I docs/queue/remove_branches.py`
+rewrites `docs/queue/remove-branches.md`: a branch in full in the release's or `main`'s history, with no open PR on it, waits there at least seven days
+from its date; a branch a document names a file on waits until the document points at the commit. The coordinator runs it on Tuesdays, removes only
+what is due and still at its listed tip, and commits the list. First removal: 2026-12-29. Workers never remove a branch.
 
 **Decisions.**
 

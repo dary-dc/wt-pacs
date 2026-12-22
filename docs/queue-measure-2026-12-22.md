@@ -109,6 +109,20 @@ Closes 2026-12-29 23:59 UTC.
 | CLIENT-DEFECTS-FIX-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | CLIENT-DEFECTS-FIX-2 | 12-22 03:00 | — | `claude/client-defects-fix`; PR 621 updated | 12-27 12:00 |
 | CLIENT-DEFECTS-FIX-2-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
+| JUMP-WAIT (from here: added 12-22 13:10) | 12-22 13:00 | — | `claude/jump-wait`; page, rows, the smallest fix behind its test; draft PR | 12-24 12:00 |
+| JUMP-WAIT-REVIEW | 12-22 13:00 | JUMP-WAIT done | blind, §Reviews; not merged | 12-25 12:00 |
+| KEEP-AHEAD-DEPTH | 12-22 13:00 | JUMP-WAIT-REVIEW done | `claude/keep-ahead-depth`; page, rows, proposal; draft PR | 12-26 12:00 |
+| KEEP-AHEAD-DEPTH-REVIEW | 12-22 13:00 | KEEP-AHEAD-DEPTH done | blind, §Reviews, an advocate for each K; not merged | 12-27 12:00 |
+| GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
+| GATHER-PRODUCT-REVIEW | 12-22 13:00 | GATHER-PRODUCT done | blind, §Reviews; not merged | 12-24 12:00 |
+| GATHER-STUDIES | 12-22 13:00 | GATHER-PRODUCT done | `claude/release-gather-studies` over `claude/release-gather-product`; draft PR | 12-24 12:00 |
+| GATHER-STUDIES-REVIEW | 12-22 13:00 | GATHER-STUDIES done | blind, §Reviews; not merged | 12-24 20:00 |
+| PHONE-SHORT-SITTING | 12-22 13:00 | GATHER-STUDIES done | `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-short-sitting`; draft PR | 12-25 12:00 |
+| PHONE-SHORT-SITTING-REVIEW | 12-22 13:00 | PHONE-SHORT-SITTING done | blind, §Reviews; not merged | 12-26 12:00 |
+| EMULATOR-DATA-OFF | 12-22 13:00 | — | `claude/emulator-data-off` over `claude/emulator-pilot`; rows; draft PR | 12-24 12:00 |
+| EMULATOR-DATA-OFF-REVIEW | 12-22 13:00 | EMULATOR-DATA-OFF done | blind, §Reviews; not merged | 12-25 12:00 |
+| WEBSOCKET-FALLBACK-DESIGN | 12-22 13:00 | — | `claude/websocket-fallback`: a design page, nothing built; draft PR | 12-24 12:00 |
+| WEBSOCKET-FALLBACK-DESIGN-REVIEW | 12-22 13:00 | WEBSOCKET-FALLBACK-DESIGN done | blind, an advocate for each option; not merged | 12-25 12:00 |
 
 ## The phone: one sitting
 
@@ -623,6 +637,76 @@ Checked by: the new test fails on `29f66f1fc` and on its reverted fix; the clien
 
 Blind, §Reviews: B1 and m1 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
 branch, commit" or, a second round past, `blocked` for the owner.
+
+### JUMP-WAIT
+
+*Found:* `docs/transport/evidence/exact-frames-under-loss.md` §11 (PR 603, *measured*): a jump to a far frame during a download shows in 1.8 to
+3.9 s on our client and in 0.95 to 1.35 s on HTTP/2 and HTTP/3, clean links included. *Lead (theory):* on a jump the HTTP arms abort
+the old requests; our client leaves up to `askDepth` and the fill's frames being sent, and the ask waits behind them. The server already ends one frame
+when its stream is stopped (`docs/WIRE.md`, *A stop on a media stream ends that stream only*, 2026-12-12); the client never does it for a frame no longer
+wanted. `docs/adr/reject-server-cancel.md` refused another thing, a cancel message, on a sweep its own note calls weak.
+*Plan.* (1) Where the wait goes, from the net log, on the same rig, `dbts_b1` at 20 Mbit/s, 40 and 150 ms: frames being sent, the send window, the queue, the
+ask's rank. (2) The simplest change first: on a jump the client stops the media streams of frames outside the new want; then others only if
+it does not close the gap. (3) Interleaved: today, the change, H2, H3; a jump, a jump back to a stopped frame (it is asked again: count
+the bytes sent twice), a steady scroll and a plain fill, which must tie. *Rule, fixed now:* it is proposed for the product if the jump is at least 100 ms
+sooner on every form, and neither the fill nor the scroll worsens beyond the noise. The TypeScript and WASM clients alike or
+the difference named; the ADR corrected in place. No server change without saying why the client's is not enough.
+
+### KEEP-AHEAD-DEPTH
+
+*The owner's question, 2026-12-22:* is K = 0, *nearby*'s, the best default; downloading everything is not, for a large series. *Decides:* the default
+preset's K, and whether it depends on the series. *Start from:* `client/view/presets.js`, `docs/client/evidence/ask-model.md` §12 to §15; the swap to
+K > 0 was refused on 12-02 because a jump waited ×3.5 to ×4.6, before asks were ranked and before JUMP-WAIT: take its change as an arm.
+*Theory first, one table:* per series kind (a cine that fits the memory window: K moves nothing, say it; a tomosynthesis volume of about 27
+frames held; a series of several GB) and per reader's pace (reading, scroll, cine): how long a silence D alone hides, how
+long until D is full at 5, 20 and 100 Mbit/s, what each K adds, in seconds hidden and in MB. *Candidates:* K = 0; a fixed number of seconds of link; a
+fixed number of frames or MB; the rest of the series when the rest is under a size; K only while the reader moves in one
+direction. *Then run,* viewer against viewer, interleaved, at most three survivors: a scroll past the memory window, a silence of 1.7 and 3 s (the phone's, cut at the relay), a jump
+while keeping, a return to a seen frame. Reported: waits the reader sees, bytes fetched and never shown. *Rule:* a new default must remove a wait of
+100 ms or more in a case a reader meets, cost no jump more than 50 ms, and its extra MB are shown beside it for the owner to
+judge, because a phone pays for them. No product change here.
+
+### GATHER-PRODUCT
+
+*Plan.* What changes product code, merged `--no-ff` at each reviewed commit, so the owner reads one PR: PR 609 `517c43bc9` (it
+holds PR 589), PR 604 `401704b4d` (it holds PR 592 with its fixes), PR 620 `b5f351dd9`, PR 621 `a2efac65e`, PR 619 `1a0b0fecf`. Verify each against its
+review's status file. Leave out workflow files that ran once on a branch of their own, and point their document at the commit. The body lists, per PR, one plain line: what a reader or an operator
+gains. *Checked by:* CI's gate green on the tip; every new test run, not ignored; the dev image's build tried by hand (PR 604 owes it).
+
+### GATHER-STUDIES
+
+*Plan.* Over GATHER-PRODUCT, documents and lab tools at their reviewed commits: PR 601 `0e3174c89` with 614 `5b917b0dc`, 602, 615, 617; 606; 600 `ce543bdca`; 599; 597 `f491dead8`;
+595 `720399b03`; 598; 603 `3f1c108eb`; 607 `f9b459403`; 608; 610 `112f620d0`; 611 `d487a748b`; 612 `df3eadc59`; 613 `176e71c2c`; 616; 618 `4818f8abb`. A commit not given is read from
+its last review; one that did not pass is left out, named. Not PR 605 (its tests came with the fixes). Both sides kept in documents; line docs under their size
+limit; the same rule for one-run workflows. The build of the phone's page is this branch's tip. *Checked by:* CI's gate; no file of `server/src`, `client/` or `ingest/` changes
+over GATHER-PRODUCT but PR 583's and 602's lab options, named.
+
+### PHONE-SHORT-SITTING
+
+*Decided by the owner, 2026-12-22:* the plan of about 8 h is too long; one short sitting now, **at most 90 minutes and 1 GB of mobile data**.
+*Plan.* From `docs/queue/PHONE-SITTING-PLAN/page.md`, cut, not rewritten. In this order: (0) checks, 15 min: `mobile_data_always_on` as the phone
+has it, and whether the mobile network stays up when Wi-Fi returns (`dumpsys connectivity`): it explains the emulator's difference. (1) **new, first because
+it decides what the rest is worth**, 20 min: the product's own viewer on *nearby*, scrolling at reading pace, Wi-Fi lost and back: does the reader see any wait at all, and
+how many frames were held; `on demand` as the other arm, interleaved. (2) the browser's switch, `network-change.md` §7, its smallest form that still supports a verdict, or
+said to be provisional. (3) if time is left, the local links, 25 min, no data. *Out, with what each waits for:* the native arms (the app's design; and
+`claude/native-switch-harness` still closes before it dials, NATIVE-SWITCH-EMULATED-FIX's last line), the viewer cells on two hosts, decode and memory, HTTP/3.
+*Build what is missing:* the driver for (1); the HTTPS origin of the page (PHONE-SITTING-PLAN's G1), simplest form, tried on a machine that is not the phone.
+A local session must be able to follow the page without deciding anything. The PHONE-SITTING-PLAN page stays for later.
+
+### EMULATOR-DATA-OFF
+
+*Decides:* whether the emulator can stand in for the phone after all. The pilot kept its session when Wi-Fi came back where the phone's died; its mobile
+network was never torn down (`mobile_data_always_on` read 1). *Plan.* The pilot's re-check once more with the setting at 0, read before and after, everything else unchanged, 10
+rounds, pre-registered. If every session dies on the return, as on the phone, the emulator is usable **with that setting** and EMULATOR-SWITCH-ORDER's three
+questions run at once on the same branch, by its brief; if not, the emulator is closed for switches.
+
+### WEBSOCKET-FALLBACK-DESIGN
+
+*Why now:* three findings meet. On macOS 15 Safari's WebTransport stops after 7 frames a session (PR 607, *measured*, one Safari version); a network that
+swallows UDP leaves the viewer blank for 4 s and then failing; the client's race of both transports is unused (COMPLEXITY-SUMMARY item 8).
+*Plan.* First, what the product does today in each case, by running or reading it. Then the options, simplest first: a fixed rule by browser; the WebSocket after a failed or late dial,
+remembered for the host; after a stalled session; the race. Per option: what a reader waits, what is lost (independent
+streams), who is sent to the WebSocket for no reason, code added and removed. One recommendation. Nothing is built: the owner chooses.
 
 ### Reviews
 
