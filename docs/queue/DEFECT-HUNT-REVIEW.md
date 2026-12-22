@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 03:13 UTC
-heartbeat: 2026-12-22 03:19 UTC
+heartbeat: 2026-12-22 03:20 UTC
 by: rAZSFkB8
-outputs: (none yet)
+outputs: docs/queue/DEFECT-HUNT-REVIEW/findings.md; fix rows in docs/queue-measure-2026-12-22.md (10a3d4da1); nothing merged
 
 ## Plan
 
@@ -21,3 +21,9 @@ Blind review of DEFECT-HUNT (by RN7hRQ3d; this session wrote none of it), §Revi
 2026-12-22 03:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. `claude/defect-hunt` `928f7183e` (PR 605) changes tests and one line doc only; all eleven defect tests fail at it with the page's messages, and every smallest fix, written again here, makes its test pass with the suites green (server 170, receiver 55, sender 12, controller 79, downloader). Not merged, as the row says.
+M1: S3's stated fix (ignore the recycle wait's error) is unsafe on the ring path, where the slot's read can still be in flight; the safe form is written down. m1 (C3 also needs the failed-check mark), m2 (C2's form), n1 (an unchecked digest count, still a suspicion): `docs/queue/DEFECT-HUNT-REVIEW/findings.md`.
+Fix rows appended: INGEST-DEFECTS-FIX (I4, I2, I1, I3) and CLIENT-DEFECTS-FIX (C2, C3), each with its review. S1, S2, S3, C1, C4 are left without a row, as the page ranks them.
+Fixtures: unit and module tests only, as the hunt's own; the io_uring path not built or run. No line doc changed: this row has no output branch.
+For the owner: the eleven bugs are real and their proposed fixes work, but one server fix needs the safer form. Two fix rows are queued. No decision is asked.
