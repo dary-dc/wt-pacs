@@ -1,4 +1,4 @@
-//! Server telemetry, lab builds only (series-server's `telemetry`): the Tap, its sink and report, path sampling,
+//! Server telemetry, series-server's `telemetry` feature, off by default: the Tap, its sink and report, path sampling,
 //! and the controller trace.
 
 mod report;

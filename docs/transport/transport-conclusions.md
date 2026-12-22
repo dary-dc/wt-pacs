@@ -177,7 +177,7 @@ behind every BBR win below may describe an edge rather than the median. Wi-Fi wa
 
 **The server's half of the question is already logged.** Once per session, from quinn's counters:
 `session path mtu=… rtt_us=… cwnd=… sent=… lost=… congestion_events=… datagrams_tx=…`
-(`lab/server-telemetry/src/path.rs`). `lost` against `congestion_events` and the round trip is the
+(`server/telemetry/src/path.rs`). `lost` against `congestion_events` and the round trip is the
 server-side reading; the client half — the round-trip trend in the second before each loss — is
 not built.
 
@@ -2619,7 +2619,7 @@ loss at 0.1–8 % and 10–200 ms. On a real Starlink link it took a lossy 50 kB
 430 of 20 150 uploads lossy. It needs a receiver that decodes, which no browser has.
 
 **Switched on only where loss is seen.** The session's `lost_packets` and `sent` are already read once a session
-(`lab/server-telemetry/src/path.rs`). A per-connection flag, raised once the running loss exceeds 0.5 % over the last
+(`server/telemetry/src/path.rs`). A per-connection flag, raised once the running loss exceeds 0.5 % over the last
 1 000 packets, would keep the copy off clean sessions. That is zero cost there, and the first loss takes ~1/*p*
 packets to show, one or two frames. This meets the owner's third criterion (costs little elsewhere). It does not meet
 the first or the second.
@@ -2928,7 +2928,7 @@ window   cubic / cubic-restart          bbr                    cubic-classify
 
 **Which build runs which.** The default build runs `cubic-restart` at quinn's 12 000 B initial window and 333 ms
 initial RTT, quinn's pacer and send window, every flow-control window at quinn's default (*The tree as it builds*).
-`cubic-classify` exists only with `--features lab-classify`; the controller trace (`lab/server-telemetry/src/cc_trace.rs`,
+`cubic-classify` exists only with `--features lab-classify`; the controller trace (`server/telemetry/src/cc_trace.rs`,
 the window per batch of ACKs and every congestion event) only with `--features telemetry`. **Why `cubic-restart`:**
 it is Cubic, the safer error when the loss mix is unknown (63 % worse if wrong against 48 %, §1), plus −4.6 to −6.6 s
 a fill after a dropped blink and a tie elsewhere (row W3, *After a blink*). BBR is not the default because it

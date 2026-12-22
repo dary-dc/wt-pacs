@@ -69,6 +69,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
+  Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
+  ([`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6), what a move keeps
+  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change costs
+  ([`../transport/evidence/network-change.md`](../transport/evidence/network-change.md)); the handover cell's tool,
+  `lab/session-survival/handover.py`, on the server's path rows (the client's address in each). Owed: the cell's phone run
+  (§5 there; found there: at a reading pace the downloader's 3 s stall never fires, not queued); §6's five measurements,
+  the owner's choice; before §7's first round, a switch offset per round in PR 590's driver, an advocate per option, the
+  lab host serving the page for measurement 2 and the page's build named; the cell's re-dial-over-move test case at
+  3 800, not 4 000.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
@@ -95,6 +104,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589 | a port-only change keeps the window on the dual-stack socket: quinn-proto patch and two tests (`claude/server-port-change-window`, into the release; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md); raw rows and the upstream draft: `claude/work-ledger:docs/queue/SERVER-PORT-CHANGE-WINDOW/` and its status file) | reviewed blind 2026-12-21, no blocker; the merge commit `7ace2abb4` waits on `claude/server-port-change-window-review`, its push to the release refused here (2026-12-21) |
 | (draft) | the port-only change on a real `[::]` socket, IPv4 and IPv6 clients: four tests ignored without IPv6, their CI workflow (`claude/port-change-ipv6`, over #589's review branch; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md) §IPv6; raw rows: `claude/work-ledger:docs/queue/PORT-CHANGE-IPV6/rows/`) | draft 2026-12-22, its review next |
+| #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | draft, its review owed; the dev image's build owed at the merge |
 
 ## Owed runs
 

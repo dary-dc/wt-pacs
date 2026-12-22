@@ -2,7 +2,7 @@
 name = "server-telemetry"
 version = "0.1.0"
 edition = "2021"
-description = "Lab only: the server's per-frame rows, path samples and controller trace. series-server's telemetry feature"
+description = "The server's per-frame rows, path samples and controller trace: series-server's telemetry feature, off by default"
 
 [dependencies]
 libc = "0.2"

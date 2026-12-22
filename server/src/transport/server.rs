@@ -1971,6 +1971,57 @@ mod tests {
         );
     }
 
+    /// **The server's path rows follow the client's address**: a client whose port changes mid-session leaves rows at
+    /// its first port, then rows at its new one, in one session, under one address number and with no address written.
+    #[cfg(feature = "telemetry")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn path_rows_carry_the_address_the_client_moved_to() {
+        use crate::record::path::{sample_until_closed, PathSampler};
+        let fx = Fixture::new(1);
+        let config = ServeConfig { raw_quic: true, ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move {
+            let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+            (endpoint, server)
+        });
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, SocketAddr::from(([127, 0, 0, 1], port))).await.expect("raw QUIC");
+        let (_endpoint, server) = accepted.await.expect("accept task");
+        let rows_path = fx.series.with_extension("path.jsonl");
+        let path = rows_path.to_string_lossy().into_owned();
+        let quic = server.clone();
+        let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), Duration::from_millis(50), &path).await });
+        tokio::time::sleep(Duration::from_millis(200)).await;
+
+        let first = server.remote_address();
+        client.rebind(std::net::UdpSocket::bind("127.0.0.1:0").expect("new port")).expect("rebind");
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while server.remote_address() == first {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the server never saw the new port");
+        let moved = server.remote_address();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        connection.close(0u32.into(), b"done");
+        tokio::time::timeout(Duration::from_secs(10), sampler).await.expect("the sampler never ended").expect("sampler");
+
+        let text = std::fs::read_to_string(&rows_path).expect("no rows written");
+        assert!(!text.contains("127.0.0.1"), "a row holds the client's address: {text}");
+        let clients: Vec<(u64, u64, u64)> = text
+            .lines()
+            .map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON"))
+            .map(|r| (r["client_address"].as_u64().unwrap(), r["client_port"].as_u64().unwrap(), r["client_family"].as_u64().unwrap()))
+            .collect();
+        let (address, _, family) = clients[0];
+        assert!(clients.iter().all(|c| (c.0, c.2) == (address, family)), "the address's number changed: {clients:?}");
+        assert_eq!(clients.first().map(|c| c.1), Some(first.port() as u64), "the first row is not at the first port: {clients:?}");
+        assert_eq!(clients.last().map(|c| c.1), Some(moved.port() as u64), "the last row is not at the new port: {clients:?}");
+    }
+
     /// The path sampler, on a session shorter than its interval: one row still, taken at the close, holding the
     /// connection's final totals but for the close packet this side sends itself, which may leave after the row.
     #[cfg(feature = "telemetry")]

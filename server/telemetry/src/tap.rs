@@ -1,4 +1,4 @@
-//! The telemetry hot path, lab builds only: a `Copy` row into a per-session batch, one `try_send`
+//! The telemetry hot path: a `Copy` row into a per-session batch, one `try_send`
 //! a [`BATCH`]. `docs/adr/telemetry-server-pipeline.md`.
 
 use std::collections::HashMap;

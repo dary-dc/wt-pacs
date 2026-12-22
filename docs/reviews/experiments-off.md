@@ -54,7 +54,7 @@ item comes back from history when a line resumes it (`git log --diff-filter=D --
 ## 3. Kept as product or as `main`'s own lab
 
 * `lab/av1/tools/ingest_coded.py` (+29 −8): `scripts/demo-series.sh` and `ingest/coded-frames/README.md` make the
-  demo's series with it. `lab/server-telemetry/src/path.rs` (+3 −3): the `telemetry` feature's path line, which
+  demo's series with it. `lab/server-telemetry/src/path.rs` (+3 −3; in `server/telemetry/` since `30328a36f`): the `telemetry` feature's path line, which
   PHONE-AMEND's controller arm reads. `lab/av1/delivery/total-time/` (+132 −21) and `scripts/perf_campaign.mjs`:
   the nightly (`scripts/perf_nightly.mjs`, `.github/workflows/perf-nightly.yml`) runs them.
   `lab/av1/bytes/*/README.md`, `lab/container-bench/run.py`: edits to `main`'s own lab, one line to a study's text.
