@@ -61,3 +61,40 @@ diff made against nothing: 8 of 8 caught.
 One runner gate's step times; the 27 red gates of 12-16 to 12-22 (none stopped on a `lab:` step) are COMPLEXITY-DEFENCE's
 count, and a gate stops at its first failure, so a later lab step's catch could be masked there. A broken lab tool now
 turns `gate (lab)` red and the workflow run red, `gate (product)` green.
+
+## 2026-12-22: the review's fixes (GATE-LAB-ASIDE-FIX, `63a540e0b` and `b2a2d6637`)
+
+**B1, the native part's data.** `native` now also matches `client/contract/`, `fixtures/`, `lab/fixtures/window_grey16/`,
+`lab/scripts/gen_frame_pnm.py` and `lab/av1/requirements.txt`, one `gate-parts_test.sh` case each. *Measured*: the five
+cases fail on `3e1ccc0fc` ([`b1-tests-on-3e1ccc0fc.txt`](../GATE-LAB-ASIDE-FIX/b1-tests-on-3e1ccc0fc.txt)) and pass
+after; each of the five entries removed in turn, one case fails (5 of 5 caught).
+
+**B2, a push run cancelled or replaced.** GitHub's workflow syntax (quoted verbatim, read 2026-12-22): "you can specify
+`cancel-in-progress` as an expression with any of the allowed expression contexts"; "The expression can only use
+github, inputs and vars contexts." So option (a) is allowed and is in: `cancel-in-progress: ${{ github.event_name ==
+'pull_request' }}`. It alone does not close B2: "By default, any existing `pending` job or workflow in the same
+concurrency group will be canceled" and "the new queued job or workflow will take its place", so with three quick
+pushes the middle one's pending run is replaced and its diff never checked. `queue: max` would keep pending runs, but
+"The combination of `queue: max` and `cancel-in-progress: true` is not allowed", and pull requests keep cancelling. The
+group therefore carries the commit for a push (`gate-<ref>-<sha>`) and a fixed word for a pull request: each push run
+sits alone in its group, never cancelled or replaced; a pull request's runs still cancel each other, which loses
+nothing since each diffs against the PR's base. *Derived* from the quoted rules; no CI run of the new workflow fires on
+this branch, the first push to `claude/release-*` after the merge is the check.
+
+**What B2 costs in runs.** *Measured* from the repository's run list (`gh api .../workflows/gate.yml/runs?event=push`,
+276 finished push runs, 2026-10-14 to 2026-12-22): 94 cancelled (34%; 72 of 192 on `claude/release-*`), median 0.8 min
+before the cancel; successes median 16.8 min. *Derived*: those 94 would now run to their end, at most about
+94 × 16.8 − 280 ≈ 1300 runner-minutes over the ten weeks, about +40% on the 3030 minutes the push runs used. An upper
+bound: the old figures are the whole gate, and a docs-only push now runs the product part alone. Runs on the same branch
+now overlap instead of replacing each other.
+
+**m1** README step 5 reads "--parts product skips the lab tools' and the native client's". **m2** README and here: each
+extra job pays a runner's setup again (165 s in run 50850980975), so a push that runs all three parts costs about
+2 × 165 s more runner time than one job did; not removed (not asked). **m3** named in README: a red lab or native job
+stays on its own push, and a later docs-only push can leave a green run at the tip; the branch's last run alone no longer
+says the branch is whole.
+
+Gate here (4-core cloud container): `--parts lab,native` green in 276 s, five skips by name
+([`gate-lab-native.log`](../GATE-LAB-ASIDE-FIX/gate-lab-native.log)); the product part stops at its prerequisites (no
+WASM client, as before, [`gate.log`](../GATE-LAB-ASIDE-FIX/gate.log)); its steps this change touches run by hand:
+`gate-parts_test.sh` green, comment budget ok, `check_links.py` the same 3 unresolved as on `3e1ccc0fc`.

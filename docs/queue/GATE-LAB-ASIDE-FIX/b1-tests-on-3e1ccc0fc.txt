@@ -1,0 +1,5 @@
+FAIL client/contract/x.bin: ["product","lab"], want ["product","lab","native"]
+FAIL fixtures/us_cine_smoke/x.sbnd: ["product","lab"], want ["product","lab","native"]
+FAIL lab/fixtures/window_grey16/x.json: ["product","lab"], want ["product","lab","native"]
+FAIL lab/scripts/gen_frame_pnm.py: ["product","lab"], want ["product","lab","native"]
+FAIL lab/av1/requirements.txt: ["product","lab"], want ["product","lab","native"]
