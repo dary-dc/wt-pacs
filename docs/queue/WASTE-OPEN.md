@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 15:42 UTC
-heartbeat: 2026-12-22 15:48 UTC
+heartbeat: 2026-12-22 16:22 UTC
 by: sFsi7nbX
-outputs: claude/waste-open
+outputs: claude/waste-open f70997681
 
 ## Plan
 
@@ -23,6 +23,7 @@ Checked by: the counts' raw rows on claude/waste-open, the script that made them
 
 ## Resume
 
+2026-12-22 16:22 UTC: 16:45 counts done: 3 rounds cold/warm, rows at claude/waste-open f70997681 lab/page-open/rows/open-counts-2026-12-22.json; images read from the registry manifests. Next: the page docs/queue/WASTE-OPEN/page.md, fix rows (web image on nginx alpine-slim; openjph glue without embind), line doc, done
 2026-12-22 15:48 UTC: 16:15 counting script pushed on claude/waste-open (4dd7c4877); next: run it (NODE_PATH=$(npm root -g) node lab/page-open/open-counts.mjs OUT 3), the floor, the page
 2026-12-22 15:42 UTC: claimed. Next: the brief.
 
