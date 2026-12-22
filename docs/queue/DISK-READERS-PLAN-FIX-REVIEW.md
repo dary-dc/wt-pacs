@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:29 UTC
-heartbeat: 2026-12-22 21:35 UTC
+heartbeat: 2026-12-22 21:38 UTC
 by: 1runfkjd
-outputs: (none yet)
+outputs: claude/disk-readers f77f6cc58 (reviewed ead8c7e55), PR 648; findings on ledger
 
 ## Plan
 
@@ -18,3 +18,10 @@ Ends "ready to merge: claude/disk-readers, <commit>" or fix rows.
 2026-12-22 21:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-22. Blind review of PR 648, `claude/disk-readers` at `ead8c7e55`: B1, M1–M5 and m1–m3 are closed as the findings file states them, and nothing outside them changed (6 files; the server only gains a test).
+Mutants redone: `onto` dropping `ask_slots` is killed by the new test. A reader handed `TILE_SLOTS` passes every test but is caught at run time (`--quick`, untimed: `named 4 past 1 slots`). Each `summary.py` fix was reverted alone on its synthetic case: 5 killed, 2 with no case (m4), both checked by hand and correct.
+New, M6 (major): prediction 4 is refuted by construction. Past RAM, a fill session reads 16 frames and misses its first 1–2 before any advice, which gives 6.3–12.5 % against ≤ 1.1 % (D, from the code). The fix's own synthetic `b1` prints `REFUTED`. m4: two rules have no failing case. m5: the forced `--plan` names a fill it does not run.
+Fix rows appended: DISK-READERS-PLAN-FIX-2, DISK-READERS-PLAN-FIX-2-REVIEW. Not "ready to merge" until they are done. M6 touches only the past-RAM fill line, so the forced-misses run can start from `ead8c7e55`.
+Fixture: one 4-vCPU cloud container. Code, tests and synthetic rows only; nothing timed. Gate `--quick` stops at its prerequisites (no WASM client). Its runnable steps were run by hand and passed: links 3 unresolved, as on the release. Files: `docs/queue/DISK-READERS-PLAN-FIX-REVIEW/`. Line doc at `f77f6cc58`.
+In plain words: the fixes work, and each was checked by breaking it on purpose. One check is still wrong. The fill test expects almost no disk misses, but every short test session always misses its first frame or two. So the check would report a problem that is not there. A small fix is due before the large-disk run. The quick run that forces misses can go now.
