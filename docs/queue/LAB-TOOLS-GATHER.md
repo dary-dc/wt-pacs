@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:08 UTC
-heartbeat: 2026-12-22 00:37 UTC
+heartbeat: 2026-12-22 00:56 UTC
 by: 4nQ4zr6V
 outputs: claude/lab-tools 20fbb0c42 (also claude/release-lab-tools), draft PR 601
 
 ## Resume
 
+2026-12-22 00:56 UTC: Waiting on CI gate run 50936764426 on 20fbb0c42 (past the repo checks, still running).
 2026-12-22 00:37 UTC: CI gate 50935053771 failed at check_links (PR 584's README named two other-branch paths bare); fixed, pushed 20fbb0c42 to both branches; waiting on its gate run.
 2026-12-22 00:26 UTC: CI gate 50933155926 failed at the line-doc size check (native.md 13686, transport.md 12942 B after the merges); trimmed, pushed 3e309a124 to claude/lab-tools and claude/release-lab-tools; waiting on its gate run.
 2026-12-22 00:16 UTC: Draft PR 601 (claude/lab-tools f67b8a9c2 into claude/release-v0). Waiting on CI gate run 50933155926; then done.
