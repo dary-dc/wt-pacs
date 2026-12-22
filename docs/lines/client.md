@@ -25,7 +25,8 @@ its last commit `23367a270`, tag `view/page-last`.
 ## In flight
 
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`. Queued
+12-22 by WASTE-DECODE: PAINT-REUSE-FIX, IDLE-DECODERS-FIX.
 
 **Known, not carried by a row:**
 
