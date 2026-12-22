@@ -153,6 +153,7 @@ WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=
 # the laptop: the page over USB, so it is localhost (a secure context); the session goes over the air to the host
 echo '{"wt_url": "https://<host>:4433/", "cert_sha256": "<the host's cert_sha256>"}' > client/dev-transport.json
 python3 server/dev-server.py --port 8792 &
+# corrected 2026-12-22: at the release the server also wants --allow-origin http://localhost:8792 (its origin check)
 adb reverse tcp:8792 tcp:8792
 # the clocks: the phone's and the host's, printed together, should agree within a few hundred ms (2 s at most)
 adb shell date +%s%3N; ssh <host> date +%s%3N

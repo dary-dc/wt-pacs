@@ -40,6 +40,12 @@ each: the metadata proxied from the deployed server over HTTPS (`wt-pacs/1` carr
 `head.js` honours), every response with the isolation headers (§2). Those fetches go over HTTP, not over the relay's
 connection, so they do not migrate. **The client's code still does not change** (derived): every one of these is a
 fetch the page already makes, answered by a different server.
+*Corrected 2026-12-22, re-read at `claude/release-v0` `aa8e4958e`:* the list also holds the level, exact and pair series'
+fetches (the same `/series/<id>/…` and `/wt/<id>/…` paths, `client/viewer/viewer.js`, `pair.js`) and the visit report
+(`/visit-report`, `client/viewer/telemetry.js`, offered only when a GET of it is answered 204). A dialling link (`?port=…`,
+`client/viewer/dial-link.js`, which the listing makes for AV1 series) dials WebTransport to the page's own hostname before
+the transport file lands and refuses a file naming another `wt_url` or client (`checkDial`); so the client is unchanged for
+plain links, and the shell opens a dialling link without its dialling fields.
 
 **Recommendation, provisional on the trial (§8): Tauri 2 with a loopback WebSocket relay.** It is the only shell found
 whose official pages name both phones and computers (Capacitor's name iOS, Android and the web, S8, S24, and no desktop), its app is Rust, so
@@ -92,8 +98,8 @@ from 26 (S17).
 
 **What needs `SharedArrayBuffer`, and could it do without (derived from the code):** the cine clock's `wait` source
 (`client/view/clock.js`, `Atomics.wait` on a 4-byte cell), the lab's `pixels: "shared"` (`client/decode/frame-buffer.js`,
-not the product's), and the guard in `configOf` (`client/transport/consumer.js`). The clock has three sources that need
-none (`raf`, a timer, a `MessageChannel` loop); which is best had **no verdict** in the one run made
+not the product's), and the guard in `configOf` (`client/transport/consumer.js`). The clock has four sources that need
+none (`raf`, a timer, a `MessageChannel` loop, and `posted` ticks from the page; *corrected 2026-12-22*, it said three); which is best had **no verdict** in the one run made
 ([`../../client/evidence/frame-clock-in-a-worker.md`](../../client/evidence/frame-clock-in-a-worker.md)). So the
 product can run without isolation by choosing another clock source and relaxing the guard: a small code change whose
 cost to cine is unmeasured. *Corrected 2026-12-21 (§9.1): the product's cine already uses the `timeout` source; only the

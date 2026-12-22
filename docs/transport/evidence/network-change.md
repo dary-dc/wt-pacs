@@ -54,7 +54,7 @@ login, if one is added to the URL (§2).
 | owed asks | asked again, one RTT after the session is ready | stay on the wire; the server's answers resume on the new path | `downloader.js` |
 | the server's place for the old session | held to the idle timeout, 30 s (*source* above; *measured* 28.7–29.0 s on the phone) | none: one connection | quinn default; rows |
 | several server processes | any process can take the new connection | the moved packets must reach the process that holds the connection: with per-core endpoints "12 of 16 rebinds killed it at four endpoints, 0 of 6 at one" (*measured*); nginx needs `quic_bpf` (h3-fetch.md) | [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Session survival |
-| a new network without UDP | the WebTransport re-dials fail (a swallowed dial costs 4 004 ms, *measured*, ARCHITECTURE §The TCP fallback), the viewer does not switch to its WebSocket on its own (the transport is fixed at page load, `viewer.js`); `fetch()` over HTTP/3 reached by `Alt-Svc` is retried by Chromium over HTTP/2 (h3-fetch.md, *source*) | impossible: QUIC needs UDP on the new path too | ARCHITECTURE; h3-fetch.md |
+| a new network without UDP | the WebTransport re-dials fail (a swallowed dial costs 4 004 ms, *measured*, ARCHITECTURE §The TCP fallback), the viewer does not switch to its WebSocket on its own (the transport is fixed at page load, `client/viewer/head.js` `CLIENTS`; *corrected 2026-12-22*, it said `viewer.js`); `fetch()` over HTTP/3 reached by `Alt-Svc` is retried by Chromium over HTTP/2 (h3-fetch.md, *source*) | impossible: QUIC needs UDP on the new path too | ARCHITECTURE; h3-fetch.md |
 | a login per session | repeated at each dial, if one is added: a single-use or short-lived credential in the URL would refuse the re-dial (*theory*; ARCHITECTURE §Resumption and 0-RTT: "safe until the URL carries a credential") | presented once | ARCHITECTURE |
 | the series' identity | re-checked (`?digest=`) | not re-checked | §1 |
 | a restarted server | followed (transport file) | the connection dies with the server: a re-dial anyway | `downloader.js` |
@@ -159,7 +159,7 @@ does set are `migrate_sessions_early_v2 = false` (moves on a poor path, off) and
 (`net/quic/quic_context.h`, sha256 `a6efb8f6292c`, *source*).
 
 **A half-received large frame** (*derived*): reconnecting costs `X(F) − X(f)` more than migrating. For a 1 MB frame at
-`R` = 60 ms, half received, with quinn's 12 000 B initial window, the link's rate ignored, `X(F)` is about
+`R` = 60 ms, half received, with `cubic-restart`'s 12 000 B initial window (the server of 2026-12-10; *corrected 2026-12-22*: the release's default `bbr` starts at 240 000 B, [`../../adr/stream-shape.md`](../../adr/stream-shape.md) §Adopted, and takes about 3 `R` and 2 `R`, still one round trip apart), the link's rate ignored, `X(F)` is about
 7 `R` and `X(F/2)` about 6 `R` (doubling rounds, RFC 9002 §7.3.1): one round trip, 60 ms. Slow start makes the second
 half cost almost as much as the whole; the window reset, not the resend, is the larger term, and both kinds of change
 pay it (RFC 9000 §9.4).
@@ -168,7 +168,9 @@ pay it (RFC 9000 §9.4).
 unless marked). Each other stack takes the same term change in its Wi-Fi-lost row above; their bands exist for Wi-Fi
 lost only, as upper bounds. `L`: the old path's life after the switch when it is still alive. A "half a large frame"
 band takes the frame at most 262 144 B, `usb_cine`'s decoded size (512² × 8 bits): five slow-start rounds from 12 000 B, at most three past the
-measured first frame's 2.2–3.3 (§5).
+measured first frame's 2.2–3.3 (§5). *Corrected 2026-12-22:* 12 000 B is `cubic-restart`'s; under the release's default `bbr`
+(240 000 B) the frame takes about two rounds, so the "+ up to 3R" terms below are the old server's bound and about +1R at the
+release; a run against the release names its `--congestion`.
 
 | switch | formula | reading pace | nothing asked | half a large frame received | a download running |
 | --- | --- | --- | --- | --- | --- |
@@ -375,7 +377,7 @@ reading. `t_change`: the first `change` row after `t_end` whose `type` differs f
 fires on its rtt and downlink estimates, the WICG draft's "change in effective downlink or rtt estimates"); `t_change+`: the
 first such row to a type other than `none`, the first at which a dial has a network; `t_closed`: the first `closed` after
 `t_end`. Other `change` rows are counted per switch, and so are `online` rows (PR 583's `networkChanged()` runs on both,
-`downloader.js:905-907`), each with the dials they start and the `dial-failed` rows those dials end in. The dial: the first `dial` after `t_end` to its `dial-ready`; in `C` at Wi-Fi back, the dial started at the
+`downloader.js:906-908` there, `:905-907` on PR 590; the release has none, its `change` and `online` only re-check the stall), each with the dials they start and the `dial-failed` rows those dials end in. The dial: the first `dial` after `t_end` to its `dial-ready`; in `C` at Wi-Fi back, the dial started at the
 type-changing `change`, placed against `t_default`. `R`: the new session's first RTT sample at the server (host clock; a
 duration needs no offset). The reader's longest wait: as `handover.py`'s summary takes it. `T`: a `fetch` row's end row's
 (`fetch-done` or `fetch-failed`, the next with its `url`) `at` minus the `fetch` row's `at`. The fill's silence (the fill cell): the longest gap between frames' arrivals spanning the switch; `D = t_closed −
@@ -442,7 +444,8 @@ Sources: RFC 9000, RFC 9002, RFC 9308 (rfc-editor.org text, fetched 2026-12-20);
 `connection-migration.md` read; `net/quic/quic_session_pool.cc` `1ea765b9c160` and
 `net/quic/quic_chromium_client_session.cc` `829f8af76ce4`, added by the fix of 2026-12-20); Android's
 `ConnectivityManager.NetworkCallback` and `Network.bindSocket` references and the WICG Network Information draft
-(fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`. The
+(fetched 2026-12-20). The code read is this branch's, `claude/migration-official` at `265ba3a7b`; re-read at `claude/release-v0` `aa8e4958e` with PR 592 on
+2026-12-22, each difference corrected in place and dated (the list: `claude/work-ledger:docs/queue/OLD-BASE-AUDIT/audit.md`). The
 phone's rows are one phone, one Chrome, one carrier at one place, one host, reading pace only; RTTs are the server's first
 samples. Nothing was run; every band past §5's table is derived or theory. Safari and Firefox are not covered.
 
