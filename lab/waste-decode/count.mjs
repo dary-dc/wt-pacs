@@ -121,9 +121,9 @@ cdp.on(async (m) => {
   targets.set(sessionId, targetInfo);
   log("attached", targetInfo.type, targetInfo.url);
   if (targetInfo.type === "page") {
-    page = sessionId;
     await cdp.send("Page.enable", {}, sessionId);
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: COUNTERS }, sessionId);
+    page = sessionId;
   }
   await cdp.send("Target.setAutoAttach", AUTO, sessionId);
   await cdp.send("Runtime.runIfWaitingForDebugger", {}, sessionId);
