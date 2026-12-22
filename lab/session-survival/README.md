@@ -68,7 +68,9 @@ server and relay, Williams-ordered, every frame hashed against its source, runs 
 **The handover cell** ([`handover.py`](handover.py), `docs/transport/evidence/connection-migration.md` §5): Chrome on
 a phone, Wi-Fi off and back under paced asks (`?pace=MS`), the downloader as built; its verdicts, an outcome a switch,
 join the page's rows with the server's path rows. [`handover_dry.sh`](handover_dry.sh) checks the tool on one host, the
-relay's `rebind` standing for a move and its `cut` for a death.
+relay's `rebind` standing for a move and its `cut` for a death. [`emulator_switch.sh`](emulator_switch.sh) runs the cell on an Android
+emulator on a CI runner (workflow `android-emulator-switch`), its networks read by
+[`emulator_networks.py`](emulator_networks.py): `docs/transport/evidence/emulator-network-switch.md`.
 
 ## The worker's rows
 

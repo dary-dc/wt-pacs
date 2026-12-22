@@ -100,8 +100,8 @@ mobile data torn down, or Chrome closing it, is **not read here**.
 22 sessions, one remote each. It cannot tell which network a session came over, nor a guest-side change that keeps its
 socket; a move would still have shown as a new port, and there was none.
 
-**Limits.** One runner, one image, one Chrome; the times in the rows are the runner's and are not quoted. The page
-loaded once for its console before the rounds stayed open in its tab: its re-dial falls in round 0 (3 sessions there, 2
+**Limits.** One runner, one image, one Chrome; the times in the rows are the runner's and are not quoted. The page's
+one diagnosis load, before the rounds, stayed open in its tab: its re-dial falls in round 0 (3 sessions there, 2
 in every other round); it adds no move and changes no outcome.
 
 **Verdict, with its scope.** The pilot **fails at check 3**: Chrome 133 in this emulator dies at Wi-Fi lost as the

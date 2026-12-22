@@ -5,6 +5,7 @@ name: android-emulator-switch
 on:
   push:
     branches: [claude/emulator-pilot]
+    paths-ignore: ['docs/**']
 
 permissions:
   contents: read
