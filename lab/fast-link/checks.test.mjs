@@ -43,12 +43,15 @@ test("thread cpu", () => {
   assert.equal(c.busiestOther[0].share, 0.6);
 });
 
-/** Check 1 passes only when all four blasts reach 0.95 of the cell's rate as the shaper counts it. */
+/** Check 1 passes when the UDP blast each way reaches 0.95 of the cell's rate as the shaper counts it; a short TCP blast is recorded, not failed. */
 test("check 1", () => {
   const row = (test, mbps) => ({ test, [test.endsWith("down") ? "client_received" : "host_received"]: { mbps_steady_median: mbps } });
-  const ok = [row("tcp_down", 910), row("tcp_up", 910), row("udp_down", 920), row("udp_up", 920), { test: "echo" }];
-  assert.equal(blastVerdict(ok, 1000).ok, true);
+  const ok = [row("tcp_down", 860), row("tcp_up", 910), row("udp_down", 920), row("udp_up", 920), { test: "echo" }];
+  const v = blastVerdict(ok, 1000);
+  assert.equal(v.ok, true);
+  assert.deepEqual(v.blasts.map((b) => b.ok), [false, true, true, true]);
   assert.equal(blastVerdict([...ok.slice(0, 3), row("udp_up", 910)], 1000).ok, false);
+  assert.equal(blastVerdict([...ok.slice(0, 2), row("udp_down", 910), ok[3]], 1000).ok, false);
   assert.equal(blastVerdict(ok.slice(0, 3), 1000).ok, false);
 });
 

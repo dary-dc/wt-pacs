@@ -157,6 +157,29 @@ userspace relay is not used: its ceiling is 100 Mbit/s.
   for the transports page; P3 refuted: the windows are not what binds there, reported. P4 holds: the stand-in's E-over-V crossover stands, and the phone's waits on a phone. P1 refuted:
   the rig, not the arms, is measured; nothing else from it counts.
 
+**Stage A as built, fixed before any counted row** (2026-12-22, the session that runs it; `lab/fast-link/`, its README).
+The build's readings of the text above, each one a choice the text left open:
+
+* **Seed `fast-link-2026-12-22`.** A round's order is the arms sorted by SHA-256 of `seed|cell|round|arm`; each arm's plain
+  and jump visits back to back, the plain first in even rounds and the jump first in odd ones. A fresh server and
+  browser a visit, 5 s idle between visits, a visit limit of 30 s (over ×10 every floor of §2); no pilot.
+* **The shaper.** On each veth end's egress, `netem delay` (half the round trip) with a child `tbf` (the rate; a burst of
+  1 ms at the rate, 64 KiB at least; a tail-drop limit of 100 ms at the rate, in bytes). TSO, GSO and GRO off on both
+  ends, so the qdiscs see every packet. The server and the shaper's far side on cores 0–1, the browser on 2–3.
+* **Check 1** sends UDP 40 datagrams a call (UDP GSO), as quinn does (11.6 datagrams a send on the WT arm in the smoke,
+  measured), for 25 s a blast, and reads each rate as the shaper counts it, Ethernet frames: UDP payload × 1 242/1 200,
+  TCP × 1 514/1 448. One datagram a call, ceiling.py reached 864 Mbit/s of 1 000 offered on the runner (smoke, run
+  51184786982): the tool's limit, not the shaper's. ceiling.py's cap is raised from 200 to 1 000 Mbit/s. **It passes on
+  the UDP blast each way; the TCP blasts are recorded, not judged**: at 1000 · 150 the server's TCP (`bbr`,
+  `tcp_notsent_lowat` 16384, §5's settings) reached 898 Mbit/s in 25 s while the client's (`cubic`) reached 1 000 through
+  the same qdiscs and UDP 1 000 each way (smoke, run 51188386517): the sender's controller, not the shaper.
+* **Check 2** is read per thread: no thread but the network service's IO thread above 0.8 of a core over the visit,
+  and no core's softirq above 0.8; the busiest core is recorded beside them.
+* **Check 4** also records the server's UDP datagrams and each direction's qdisc packets, bytes and drops, per visit.
+* **WT′** is predicted as WT. A prediction's band is applied to each arm's range over its round trips to the first byte.
+* **P4 is not in this build**: it needs the product's viewer filling `dbts_b1` as V and as E behind this shaper, and
+  no harness here does that yet. It is owed, apart from the four transport cells.
+
 **Stage B, a real path to a host of 1 Gbit/s or more**, only for a prediction stage A confirmed: the same arms and visits
 from a runner to the host the owner names at the run (nothing here names, reaches or changes one). First the path's
 ceiling each way (`ceiling.py`); then, beside every visit, a UDP echo every 10 ms: the path's own queue is the loaded

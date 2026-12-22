@@ -49,7 +49,10 @@ export function threadCpu(before, after, spanMs) {
   return { ioMs, ioShare: ioMs / spanMs, busiestOther: others.slice(0, 3) };
 }
 
-/** Check 1 from ceiling.py's rows: each blast's steady rate, counted as the shaper counts it, ≥ BLAST_BAR of the cell's. */
+/**
+ * Check 1 from ceiling.py's rows: each blast's steady rate as the shaper counts it. It passes on the UDP blast each way at
+ * ≥ BLAST_BAR of the cell's rate; the TCP blasts are recorded, their controller's ramp being the sender's (fast-link.md §4, as built).
+ */
 export function blastVerdict(rows, mbps) {
   const out = [];
   for (const r of rows) {
@@ -58,8 +61,7 @@ export function blastVerdict(rows, mbps) {
     const onWire = (got?.mbps_steady_median ?? 0) * ON_WIRE[r.test.slice(0, 3)];
     out.push({ test: r.test, payloadMbps: got?.mbps_steady_median ?? null, onWireMbps: onWire, ok: onWire >= BLAST_BAR * mbps });
   }
-  const want = ["tcp_down", "tcp_up", "udp_down", "udp_up"];
-  const ok = want.every((t) => out.some((o) => o.test === t)) && out.every((o) => o.ok);
+  const ok = ["udp_down", "udp_up"].every((t) => out.some((o) => o.test === t && o.ok));
   return { ok, blasts: out };
 }
 
