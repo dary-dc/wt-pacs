@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:04 UTC
-heartbeat: 2026-12-22 23:25 UTC
+heartbeat: 2026-12-22 23:54 UTC
 by: BiA9UnZo
-outputs: claude/exact-pauses-fill f47af3977
+outputs: claude/exact-pauses-fill ed13ec533
 
 ## Resume
 
+2026-12-22 23:54 UTC: 23:54 UTC: 632 counted visits pushed of 1120; run continues; next: results once it ends
 2026-12-22 23:25 UTC: 23:25 UTC: 408 counted visits pushed of 1120; run continues; next: results once it ends
 2026-12-22 22:57 UTC: 22:56 UTC: 189 counted visits pushed (round 1 of 10, ~15 min a round, end ~01:15); run continues in background; next: commit rows each wait, then summary.py, REF=P, results
 2026-12-22 22:31 UTC: counted run restarted 22:30 UTC (the first start hit a pilot still holding the ports; no counted row lost); tree /tmp/claude-0/ep-tree = 684b8fc87 + log.patch, lab-levers build; rows lab/exact-pauses/rows-1222.jsonl; next: commit rows every 30 min, then summary.py and REF=P, results in the page. Stalled: the committed rows count; resume FIRST=<next round> in a tree built as lab/exact-pauses/README.md says
