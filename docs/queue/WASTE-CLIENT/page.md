@@ -86,5 +86,10 @@ page; the predictions are from the code and that smoke, and are said so.
 
 ## Results
 
+**Harness change before the counted run (17:05 UTC).** A first counted start at 16:46 UTC on `c17bfbb2e` was stopped
+inside its first visit, no row kept, because its CPU samples were self-only; a second uncounted smoke then checked
+the change. The counted run is on `94178ce35`: the same probe, coverage and session, the samples also inclusive and
+each target named by its CDP session. Nothing above changed.
+
 Not yet run. The rows will be at `lab/waste-client/rows/` on `claude/waste-client`, the table recomputed from them by
 `lab/waste-client/table.py`.
