@@ -76,7 +76,7 @@ const prefixes = new Map();
 const parked = new Map();
 /** Fills put on the wire. */
 let runs = 0;
-/** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
+/** A run the want's head left: each frame owed until it lands or the server names it unwritten. docs/WIRE.md §Proposed: the server names what an ended fill did not write */
 const ended = new Set();
 /** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
 let cache = null;
@@ -255,6 +255,7 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
+  ended.delete(index);
   watch();
   sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
@@ -290,12 +291,11 @@ function joined(i, rest) {
 
 function landed(index, frame, since) {
   const rec = records.get(index);
-  // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
+  // A late frame of a run whose record was forgotten is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
   if (rec?.state !== "wire") return;
   if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
   order.delete(index);
-  if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
   rec.stamps.mediaReads = session?.stats().mediaReads;
@@ -349,7 +349,7 @@ function setWant(indices, decodeFirst = indices.length) {
 
 /** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as goodput × `cfg.keepMs` bytes. */
 function serveKeep() {
-  if (keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
+  if (keepStopped || !keepOrder.length || wanted.size || ended.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
   const frameBytes = arrivals.bytes / arrivals.frames;
   if (cache.room() < groupLength() * frameBytes) return;
   const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
@@ -441,7 +441,6 @@ function serveWant() {
   const [head] = wire;
   if (head === undefined) return void serveKeep();
   const owed = owedAsks().length;
-  if (owed === 0) forgetEnded();
   if (wanted.size) {
     // The run's next frame is waited for: docs/client/evidence/ask-order-during-fill.md §Experiment 2.
     if (head === Math.min(...wanted)) return;
@@ -449,10 +448,10 @@ function serveWant() {
     for (const i of wanted) ended.add(i);
     wanted.clear();
     // What it has in flight that the want dropped stops there, so the ask waits behind none of it. docs/transport/evidence/a-jump-during-a-fill.md
-    session?.stopFrames?.((i) => order.has(i) || keepOrder.includes(i) || waitedOn(i));
+    for (const i of session?.stopFrames?.((i) => order.has(i) || keepOrder.includes(i) || waitedOn(i)) ?? []) forget(i);
+    // The head is asked at once, so a head the ended run had in flight crosses twice.
+    if (ended.delete(head)) records.delete(head);
   }
-  // The head is asked at once, so a head the ended run had in flight crosses twice.
-  if (ended.delete(head)) records.delete(head);
   const unsent = wire.filter((i) => !records.has(i));
   let inRun = 1;
   runEnd(head, (i) => i === unsent[inRun] && ++inRun);
@@ -475,15 +474,19 @@ const waitedOn = (index) => {
   return false;
 };
 
+/** The server wrote none of `next..=to`: an ended frame among them is asked again. */
+function unwritten(next, to) {
+  for (const i of ended) if (i >= next && i <= to) forget(i);
+  serveWant();
+}
+
 /** A frame waited on stays, owed as an ask, so a resumed or recycled session asks it again. */
-function forgetEnded() {
-  for (const i of ended) {
-    const rec = records.get(i);
-    if (rec?.state !== "wire") continue;
-    if (waitedOn(i)) rec.priority = "ask";
-    else records.delete(i);
-  }
-  ended.clear();
+function forget(i) {
+  ended.delete(i);
+  const rec = records.get(i);
+  if (rec?.state !== "wire") return;
+  if (waitedOn(i)) rec.priority = "ask";
+  else records.delete(i);
 }
 
 /** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
@@ -570,6 +573,7 @@ function fillHandlers(from, to) {
       // A second fill of the same run would end the first on the server and send its head again.
       if (frame.frameIndex === to && runs === issued) issueFill();
     },
+    onEnded: (next, last) => ep === epoch && unwritten(next, last),
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {
       if (ep !== epoch || lost()) return;
@@ -584,8 +588,8 @@ function issueFill() {
   if (asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
-  const { onFrame, onError } = fillHandlers(run.from, run.to);
-  session.fillFrames(run.from, run.to, onFrame, onError);
+  const { onFrame, onError, onEnded } = fillHandlers(run.from, run.to);
+  session.fillFrames(run.from, run.to, onFrame, onError, onEnded);
   runs += 1;
   issuedAt = performance.now();
   watch();
@@ -597,7 +601,7 @@ function issueFill() {
 function watch() {
   clearTimeout(stall);
   stall = null;
-  if (!cfg.survival || !session || (wanted.size === 0 && owedAsks().length === 0)) return;
+  if (!cfg.survival || !session || (wanted.size === 0 && ended.size === 0 && owedAsks().length === 0)) return;
   const quiet = performance.now() - Math.max(session.stats().lastByteAt ?? 0, issuedAt);
   if (quiet < quietMs) return void (stall = setTimeout(watch, quietMs - quiet));
   quietMs *= 2;
@@ -619,6 +623,7 @@ const owedAsks = () =>
 const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
 
 function retire() {
+  for (const i of ended) forget(i);
   epoch += 1;
   asksInFlight = 0;
   session.close();
@@ -634,6 +639,7 @@ async function recycle() {
   adopt(next);
   reaskOwed();
   issueFill();
+  serveWant();
   toConsumer({ kind: "recycled" });
 }
 
@@ -644,11 +650,12 @@ async function resume() {
   session = null;
   dialling = null;
   while (redials < deadlines.tries) {
-    if (closed || (wanted.size === 0 && owedAsks().length === 0)) return;
+    if (closed || (wanted.size === 0 && owedAsks().length === 0 && order.size === 0)) return;
     redials += 1;
     try {
       await connect();
       reaskOwed();
+      serveWant();
       return void toConsumer({ kind: "resumed" });
     } catch {
       await sleep(deadlines.redialMs);

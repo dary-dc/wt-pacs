@@ -23,6 +23,8 @@ pub enum Step {
     Serve { frame: u32, next: Next },
     /// The only source of refusal text.
     Refuse { frame: u32, reason: String },
+    /// A message ended the fill with `next..=to` unwritten; the message is served after this.
+    FillEnded { next: u32, to: u32 },
     Wait,
     End,
 }
@@ -95,7 +97,11 @@ impl Planner {
             }
             let Some(ask) = self.in_hand.pop_front() else { return Ok(Step::Wait) };
             if !(self.fill_resumes && matches!(ask, Command::Frame(_))) {
-                self.fill = None;
+                let left = self.fill.take().and_then(|f| f.unserved_from(f.frame).map(|next| (next, f.to)));
+                if let Some((next, to)) = left.filter(|_| !matches!(ask, Command::EndSession | Command::Failed(_))) {
+                    self.in_hand.push_front(ask);
+                    return Ok(Step::FillEnded { next, to });
+                }
             }
             match ask {
                 Command::EndSession => return Ok(Step::End),
@@ -220,24 +226,50 @@ mod tests {
         );
     }
 
-    /// `EndStream` found between two frames of a fill stops it; the session goes on.
+    /// `EndStream` found between two frames of a fill stops it, naming what it left unwritten; the session goes on.
     #[test]
     fn end_stream_stops_a_fill_before_the_next_frame() {
         let mut plan = Planner::new(10);
         plan.push(Command::Fill { from: Some(3), to: Some(7) });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 3, .. }));
         let mut arrived = Some(Command::EndStream);
-        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Wait));
+        assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::FillEnded { next: 4, to: 7 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Wait));
     }
 
-    /// A data request found mid-fill ends the fill and is then served.
+    /// A data request found mid-fill ends the fill, which names the frames it did not write before the request is
+    /// served. `docs/WIRE.md` §Proposed: the server names what an ended fill did not write
     #[test]
     fn a_data_request_during_a_fill_ends_it_and_is_served_next() {
         let mut plan = Planner::new(10);
         plan.push(Command::Fill { from: Some(0), to: Some(5) });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
         let mut arrived = Some(Command::Frame(9));
-        assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 9, next: tiles(&[]) });
+        assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::FillEnded { next: 1, to: 5 });
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 9, next: tiles(&[]) });
+    }
+
+    /// A fill that wrote its last frame has nothing left to name: the message after it is served at once.
+    #[test]
+    fn a_fill_run_to_its_end_names_nothing() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Fill { from: Some(4), to: Some(5) });
+        assert_eq!(frames_of(&served(&mut plan)), vec![4, 5]);
+        plan.push(Command::Frame(9));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 9, .. }));
+    }
+
+    /// A new fill ending one names what the old one left, then runs; a refused one is refused after the name.
+    #[test]
+    fn a_new_or_refused_fill_ending_one_names_what_it_left() {
+        for (from, to) in [(Some(7), Some(8)), (Some(8), Some(99))] {
+            let mut plan = Planner::new(10);
+            plan.push(Command::Fill { from: Some(0), to: Some(5) });
+            assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+            let mut arrived = Some(Command::Fill { from, to });
+            assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::FillEnded { next: 1, to: 5 });
+            assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 7, .. } | Step::Refuse { frame: 8, .. }));
+        }
     }
 
     /// `EndSession` mid-fill: nothing more is served.
@@ -433,7 +465,8 @@ mod tests {
     fn with_fill_resumes_a_new_fill_replaces_the_running_one() {
         let mut plan = resuming_fill(10, 0, 5);
         let mut arrived = Some(Command::Fill { from: Some(7), to: Some(8) });
-        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 7, .. }));
+        assert_eq!(plan.next(|| arrived.take()).unwrap(), Step::FillEnded { next: 1, to: 5 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 7, .. }));
         assert_eq!(frames_of(&served(&mut plan)), vec![8]);
     }
 
@@ -445,7 +478,7 @@ mod tests {
             let mut plan = resuming_fill(10, 0, 5);
             let mut arrived = vec![Command::Frame(8), end()].into_iter();
             assert!(matches!(plan.next(|| arrived.next()).unwrap(), Step::Serve { frame: 8, .. }));
-            assert!(matches!(plan.next(|| None).unwrap(), Step::Wait | Step::End));
+            assert!(matches!(plan.next(|| None).unwrap(), Step::FillEnded { next: 1, to: 5 } | Step::End));
             assert!(served(&mut plan).is_empty(), "the fill outlived {:?}", end());
         }
     }

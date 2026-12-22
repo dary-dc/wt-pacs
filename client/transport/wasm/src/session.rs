@@ -42,6 +42,8 @@ extern "C" {
     fn on_frame(this: &OpeningFill) -> js_sys::Function;
     #[wasm_bindgen(method, getter, js_name = onError)]
     fn on_error(this: &OpeningFill) -> Option<js_sys::Function>;
+    #[wasm_bindgen(method, getter, js_name = onEnded)]
+    fn on_ended(this: &OpeningFill) -> Option<js_sys::Function>;
 }
 
 thread_local! {
@@ -405,6 +407,8 @@ struct Fill {
     ask_ms: f64,
     on_frame: js_sys::Function,
     on_error: Option<js_sys::Function>,
+    /// Called `(next, to)` when the server ends the fill having written none of `next..=to`.
+    on_ended: Option<js_sys::Function>,
 }
 
 struct Waiter {
@@ -432,10 +436,11 @@ fn arm_fill(
     to: u32,
     on_frame: js_sys::Function,
     on_error: Option<js_sys::Function>,
+    on_ended: Option<js_sys::Function>,
 ) -> f64 {
     let ask_ms = perf_now_ms();
     let pending = (from..=to).collect();
-    st.borrow_mut().fill = Some(Fill { pending, ask_ms, on_frame, on_error });
+    st.borrow_mut().fill = Some(Fill { pending, ask_ms, on_frame, on_error, on_ended });
     ask_ms
 }
 
@@ -505,13 +510,19 @@ fn pump_uni(transport: &WebTransport, st: Rc<RefCell<SessionState>>) -> Result<(
     Ok(())
 }
 
-/// The server's control messages are refusals alone.
+/// The server's control messages: refusals, and the ends of fills.
 fn pump_control(reader: ReadableStreamDefaultReader, st: Rc<RefCell<SessionState>>) {
     spawn_local(async move {
         let mut buf = RecvBuf::new();
         loop {
             match read_fod_msg(&reader, &mut buf, &st).await {
                 Ok(FodMsg::FrameError { frame_index, reason }) => fail_waiter(&st, frame_index, &reason),
+                Ok(FodMsg::FillEnded { next, to }) => {
+                    let on_ended = st.borrow().fill.as_ref().and_then(|f| f.on_ended.clone());
+                    if let Some(on_ended) = on_ended {
+                        let _ = on_ended.call2(&JsValue::NULL, &JsValue::from(next), &JsValue::from(to));
+                    }
+                }
                 Ok(_) => continue,
                 Err(_) => break,
             }
@@ -569,7 +580,7 @@ impl TransportSession {
         }));
         // The server is already pushing it, so the run is armed and never asked for.
         if let Some(f) = fill {
-            arm_fill(&state, f.from(), f.to(), f.on_frame(), f.on_error());
+            arm_fill(&state, f.from(), f.to(), f.on_frame(), f.on_error(), f.on_ended());
         }
 
         watch_closed(&transport, Rc::clone(&state));
@@ -633,6 +644,7 @@ impl TransportSession {
         to: u32,
         on_frame: js_sys::Function,
         on_error: Option<js_sys::Function>,
+        on_ended: Option<js_sys::Function>,
     ) -> Result<f64, String> {
         if to < from {
             return Err("fillFrames: to < from".into());
@@ -640,7 +652,7 @@ impl TransportSession {
         if let Some(reason) = self.state.borrow().closed.clone() {
             return Err(format!("session unavailable: {reason}"));
         }
-        let ask_ms = arm_fill(&self.state, from, to, on_frame, on_error);
+        let ask_ms = arm_fill(&self.state, from, to, on_frame, on_error, on_ended);
         let payload = encode_fod_msg(&FodMsg::StreamFrames {
             from: Some(from),
             to: Some(to),

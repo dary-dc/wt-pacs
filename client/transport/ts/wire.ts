@@ -4,7 +4,8 @@ export type FodMsg =
   | { op: "request_frame"; frame: number }
   | { op: "stream_frames"; from?: number; to?: number }
   | { op: "end_stream" }
-  | { op: "frame_error"; frame_index: number; reason?: string };
+  | { op: "frame_error"; frame_index: number; reason?: string }
+  | { op: "fill_ended"; next: number; to: number };
 
 const utf8Encoder = new TextEncoder();
 const utf8Decoder = new TextDecoder();

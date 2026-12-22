@@ -101,10 +101,17 @@ impl Link {
 
     pub(crate) async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         warn!(frame, %reason, "frame refused");
-        let msg = FodMsg::FrameError { frame_index: frame, reason };
+        self.control(&FodMsg::FrameError { frame_index: frame, reason }).await
+    }
+
+    pub(crate) async fn fill_ended(&mut self, next: u32, to: u32) -> Result<()> {
+        self.control(&FodMsg::FillEnded { next, to }).await
+    }
+
+    async fn control(&mut self, msg: &FodMsg) -> Result<()> {
         match self {
-            Self::Quic { control, .. } => control.write(&msg).await,
-            Self::WebSocket(ws) => ws.send_fod(&msg).await,
+            Self::Quic { control, .. } => control.write(msg).await,
+            Self::WebSocket(ws) => ws.send_fod(msg).await,
             #[cfg(test)]
             Self::Detached => Ok(()),
         }

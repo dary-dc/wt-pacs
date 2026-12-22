@@ -125,6 +125,7 @@ var FrameSession = class {
   }
   onControl(msg) {
     if (msg.op === "frame_error") this.failWaiter(msg.frame_index, msg.reason ?? "frame error");
+    if (msg.op === "fill_ended") this.fill?.onEnded?.(msg.next, msg.to);
   }
   newAccumulator() {
     return new ByteAccumulator(() => this.lastByteAt = performance.now());
@@ -216,19 +217,19 @@ var FrameSession = class {
    * so `endStream()` or a later fill simply drops what is still owed. docs/CLIENTS.md#fills-are-pushed
    */
   fillFrames(from, to, onFrame, onError = () => {
-  }) {
+  }, onEnded) {
     if (to < from) throw new Error("fillFrames: to < from");
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
-    const askMs = this.armFill(from, to, onFrame, onError);
+    const askMs = this.armFill(from, to, onFrame, onError, onEnded);
     this.sendFod({ op: "stream_frames", from, to }).catch(() => {
     });
     return askMs;
   }
-  armFill(from, to, onFrame, onError) {
+  armFill(from, to, onFrame, onError, onEnded) {
     const askMs = performance.now();
     const pending = /* @__PURE__ */ new Set();
     for (let i = from; i <= to; i++) pending.add(i);
-    this.fill = { pending, askMs, onFrame, onError };
+    this.fill = { pending, askMs, onFrame, onError, onEnded };
     return askMs;
   }
   async endStream() {
@@ -368,7 +369,7 @@ var TransportSession = class _TransportSession extends FrameSession {
     });
     const controlWriter = bi.writable.getWriter();
     const session = new _TransportSession(transport, controlWriter, options);
-    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError, fill.onEnded);
     session.watchClosed();
     session.pumpUni(transport.incomingUnidirectionalStreams);
     session.pumpControl(bi.readable);

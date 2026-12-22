@@ -27,6 +27,10 @@ pub enum FodMsg {
         #[serde(default)]
         reason: String,
     },
+    FillEnded {
+        next: u32,
+        to: u32,
+    },
 }
 
 /// Largest FoD message either side will read; a client's longest is 56 B. `docs/WIRE.md` §FoD messages
@@ -100,6 +104,12 @@ mod tests {
     }
 
     #[test]
+    fn fill_ended_names_its_range() {
+        let enc = encode_fod_msg(&FodMsg::FillEnded { next: 5, to: 9 }).unwrap();
+        assert_eq!(&enc[4..], br#"{"op":"fill_ended","next":5,"to":9}"#);
+    }
+
+    #[test]
     fn stream_frames_empty_is_the_whole_series() {
         let msg = FodMsg::StreamFrames {
             from: None,
@@ -142,6 +152,7 @@ mod tests {
                 frame_index: 9,
                 reason: "out of range".into(),
             },
+            FodMsg::FillEnded { next: 5, to: 9 },
         ];
         for msg in msgs {
             let enc = encode_fod_msg(&msg).unwrap();

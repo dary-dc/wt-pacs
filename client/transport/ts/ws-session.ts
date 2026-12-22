@@ -37,7 +37,7 @@ export class TransportSession extends FrameSession {
     const session = new TransportSession(socket, options);
     session.pump();
     // The server pushes it behind the 101, so the run is armed and never asked for.
-    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError, fill.onEnded);
     return session;
   }
 

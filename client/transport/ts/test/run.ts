@@ -109,7 +109,18 @@ async function aFailedAskWriteDisarmsItsWaiter() {
   assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter]) {
+/** A `fill_ended` on the control stream reaches the running fill's `onEnded` with the range the server left unwritten. */
+async function aFillEndedReachesTheFill() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const ended: number[][] = [];
+  session.fillFrames(0, 9, () => {}, () => {}, (next, to) => void ended.push([next, to]));
+  StubTransport.last!.control({ op: "fill_ended", next: 3, to: 9 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(JSON.stringify(ended) === "[[3,9]]", `fill_ended: the fill hears 3..=9 unwritten (${JSON.stringify(ended)})`);
+}
+
+for (const t of [aFillEndedReachesTheFill, everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

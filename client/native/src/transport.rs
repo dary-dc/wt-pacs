@@ -130,11 +130,12 @@ async fn media(connection: quinn::Connection, tx: mpsc::Sender<Result<Event>>) {
     }
 }
 
-/// The server's `frame_error`s; it sends nothing else on the control stream.
+/// The server's `frame_error`s; its `fill_ended`s this client does not act on.
 async fn refusals(mut recv: quinn::RecvStream, tx: mpsc::Sender<Result<Event>>) {
     loop {
         let event = match read_fod(&mut recv).await {
             Ok(Some(FodMsg::FrameError { frame_index, reason })) => Ok(Event::Refused { frame: frame_index, reason }),
+            Ok(Some(FodMsg::FillEnded { .. })) => continue,
             Ok(Some(msg)) => Err(anyhow!("the server sent {msg:?} on the control stream")),
             Ok(None) => return,
             Err(err) => Err(err),

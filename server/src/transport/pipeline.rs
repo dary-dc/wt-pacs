@@ -33,6 +33,8 @@ pub(crate) trait FramePipeline: Send {
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()>;
 
+    async fn fill_ended(&mut self, next: u32, to: u32) -> Result<()>;
+
     /// However the session ended. `Link::finish`.
     async fn finish(&mut self);
 }
@@ -110,6 +112,10 @@ impl FramePipeline for ProductPipeline {
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         self.link.refuse(frame, reason).await
+    }
+
+    async fn fill_ended(&mut self, next: u32, to: u32) -> Result<()> {
+        self.link.fill_ended(next, to).await
     }
 
     async fn finish(&mut self) {
@@ -217,6 +223,10 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
         self.inner.refuse(frame, reason).await
     }
 
+    async fn fill_ended(&mut self, next: u32, to: u32) -> Result<()> {
+        self.inner.fill_ended(next, to).await
+    }
+
     async fn finish(&mut self) {
         self.inner.finish().await;
     }
@@ -262,6 +272,10 @@ mod tests {
         }
 
         async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
+            Ok(())
+        }
+
+        async fn fill_ended(&mut self, _next: u32, _to: u32) -> Result<()> {
             Ok(())
         }
 
