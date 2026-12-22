@@ -61,7 +61,14 @@ jobs:
           echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
           unzip -q "$GRADLE-bin.zip" -d /tmp
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          "/tmp/$GRADLE/bin/gradle" -q assembleDebug testCleartextAllowedDebugUnitTest
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleDebug testCleartextAllowedDebugUnitTest
       - name: The Chromium snapshot's WebView
         run: |
           curl -sSL "$SNAPSHOT/REVISIONS" -o webview-revisions.json

@@ -84,6 +84,7 @@ counted one; a later run is not substituted for it. No check above changes after
 | run | head | what it showed, what changed |
 | --- | --- | --- |
 | 50951250440 | `0d6a44552` | without the timed links; both APKs built and the unit tests passed; the first install met `Can't find service: package` after `sys.boot_completed` (boot 82 s): the boot wait also waits for the package service |
+| 50953118124 | `bfe319943` | Maven Central answered 429 to Gradle (as README's Build met in a cloud session): the build takes README's mirror init script |
 
 ## Results
 
