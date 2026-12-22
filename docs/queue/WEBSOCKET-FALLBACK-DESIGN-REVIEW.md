@@ -13,6 +13,7 @@ Decides: whether PR 622's page (`claude/websocket-fallback` 79b19c1a4) can stand
 
 ## Resume
 
+2026-12-22 13:21 UTC: 2026-12-22 13:21 UTC: plan pushed; the four advocacies and the code recheck running in a subagent (read only). Next: findings.md in docs/queue/WEBSOCKET-FALLBACK-DESIGN-REVIEW/, then ledger.py done.
 2026-12-22 13:21 UTC: claimed. Next: the brief.
 
 ## Result
