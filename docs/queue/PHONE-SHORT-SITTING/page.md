@@ -21,9 +21,12 @@ outside the repository, one per sitting.
 | 4. The fill across a switch (measurement 4); decode and memory (cells E, M); the probe's typed URL (W3) | 100 | 1.8 | a fill's longest silence at a switch; which links bind the exact series on the wire and which on the phone's decode; whether the shared frame path is removed |
 | 5. The viewer cells on both hosts (T, D, J) | 105 typical, up to 6 h | 5.0 | which delivery is the default on a mobile network; whether an ask during the fill needs its own lane there |
 | 6. HTTP/3 fetch across a switch, only if HTTP3-SWITCH-EMULATED keeps it | 60 | 0.3 | whether HTTP/3's `fetch` survives a switch on a phone |
-| **all six** | **about 9.3 h** | **10.4** | |
+| C. The server's congestion controller, Wi-Fi then mobile (added 2026-12-22, §Sitting C) | 90 | 3.5 | which controller the server ships as its default: `bbr`, `cubic-restart` or `bbr-bound` |
+| **all seven** | **about 10.8 h** | **13.9** | |
 
-**The 25 GB, derived.** The six sittings' upper ends sum to 10.4 GB. One rerun of each sitting but 5 adds 5.4 GB; sitting 5
+**The 25 GB, derived.** *Corrected 2026-12-22 (PHONE-CONTROLLER-CELL):* with sitting C the seven sum to 13.9 GB; its
+own rerun opens only what has no passing row, inside its `--most-mb`; with the reruns below, about 19.3 GB, under the 25.
+As first written: the six sittings' upper ends sum to 10.4 GB. One rerun of each sitting but 5 adds 5.4 GB; sitting 5
 reruns only what has no passing row, inside its own `--most-mb`. That is about 16 GB, 9 GB under the allowance, which also
 holds STAND-IN-AUDIT's case 1 (`bbr` against `cubic-restart` on the phone, about 0.8 GB of mobile by its review's m1) if the
 owner adds it. Each sitting's figure counts its page loads; the viewer cells' budget undercounts them (the driver's README),
@@ -35,6 +38,9 @@ sheet §Order, and why): the browser's switch before the native arms; decode and
 since Chromium marks a broken alternative service and carries it (the run sheet quotes it). The local links and the
 probe moved into sitting 1: they need no host and no Wi-Fi state (the run sheet's step 6 and 7), and fill its time. The fill
 (measurement 4) moved to sitting 4, beside the other cell that needs the lab page's HTTPS origin and `dbts_a1`.
+
+**Sitting C** (added 2026-12-22) runs second, after sitting 1 and before 2, by importance (its section): it needs no
+reading of sitting 1, holds the host as sitting 2 does, and its Wi-Fi half spends no mobile data.
 
 **Each sitting is complete by itself**: its own checks, its own hold of the lab host if it needs one, freed at its end,
 the deploy put back, the phone's settings restored. A sitting cut short keeps its rows and is rerun whole; sitting 5's
@@ -87,6 +93,8 @@ E-os − E-err; the verdict says so. G5 of the run sheet stands: I5–I8 have no
 | B8 | The probe APKs (the run sheet's §Builds) | built | the probe and links do not run |
 | B9 | `claude/phone-decode-memory` `23048eb7b` (PR 606, ready to merge by its review) | ready | E and M wait |
 | B10 | HTTP3-SWITCH-EMULATED done, saying *yes* | running | sitting 6 does not run |
+| B11 | Cell C and `lab/phone/controllers.py` on `claude/phone-controller-cell` (PHONE-CONTROLLER-CELL's draft PR), at the commit its review passes | built, tested, not reviewed | sitting C waits |
+| B12 | The lab host's TCP and UDP ports 4435 and 4436 reachable from the phone's networks, as 4434 is | not known; sitting C's checks read it | sitting C waits on the owner opening them |
 
 Fetch, check, and install exactly as the run sheet §Builds says (`gh run download ... && sha256sum -c SHA256SUMS`), and for
 B6 `gh run download 51086969229 -R dary-dc/wt-pacs -D $OUT/builds` with `sha256sum` of the binary compared with B6's line.
@@ -178,6 +186,113 @@ mobile per open, 20 opens 0.46 GB; the warm-ups and page loads are on Wi-Fi; ste
 the steps' clock to within one DevTools round trip over USB (the driver's README); battery temperature at each cell's start
 only (the run sheet's G4).
 
+## Sitting C: the server's congestion controller on the phone (about 90 min, at most 3.5 GB)
+
+*Added 2026-12-22 by PHONE-CONTROLLER-CELL, from STAND-IN-AUDIT's case 1; this section is its pre-registration, pushed
+before any of its rows, its commit cited by them. Placed second by importance: the controller is under every reader's
+every fill on every link, where sittings 2 to 6 decide what happens at a switch or in one cell.*
+
+**The decision.** Which controller the server ships as its default: `bbr` (the default since 2026-12-11), `cubic-restart`
+(the default before it) or `bbr-bound` (the option SENT-BYTES measured halving the bytes sent). `bbr` was chosen on the
+relay's five forms, whose loss is random or a shallow tail-drop (STAND-IN-AUDIT case 1); the one real link said the other.
+
+**What is already known.**
+* *Source*, `docs/transport/transport-conclusions.md` §1: "**Congestive** (queue overflow is the only loss) — Cubic wins,
+  and the margin is at high RTT"; "BBR also drops 30–100× more packets at the bottleneck"; "**Exogenous** (1 % radio loss,
+  queue never drops) — BBR wins by roughly half at both RTTs"; "5G, satellite and WiFi have both kinds."
+* *Measured*, one phone, one evening, AV1 view series, server on the laptop wired to the home router, before ranked
+  streams (`docs/phone-rows/README.md`): on Wi-Fi "**`cubic-restart` faster**: 9 of 10 above 1, median 1.084"; on the
+  tether "no difference shown at n = 11"; both Wi-Fi failures under `bbr`.
+* *Measured*, GitHub runners, headless Chrome, `dbts_b1` HTJ2K, 20 Mbit/s, 150 ms, tail-drop 100 ms, no random loss
+  (`docs/transport/evidence/sent-bytes.md` §9 on `claude/sent-bytes`, PR 633): through a kernel qdisc, `bbr` (WT) sent
+  2.05 × the bytes needed, `bbr-bound` 1.12; fill 15.25 s against 15.53 s; the jump's wait 2.66 s against 2.01 s. At 40 ms,
+  4–6 of 20 visits overflowed. Not a phone, not a radio.
+* *Stand-in*, LTE-good with CoDel: "16 of 21 visits `VOID`, every `bbr` and `bbr-bound` visit" (`transport-conclusions.md`,
+  Cell 1): the risk this cell may see `bbr` fail, which is read as a result, not interference.
+
+**The cell.** The product's viewer (`lab/phone/viewer_cells.py` cell C, README §Cell C, on `claude/phone-controller-cell`)
+on `dbts_a1`'s exact series (56 frames, ≈ 69 MB, 1.23 MB a frame: `docs/htj2k-tiles.md`), each open asking slice 40 the
+moment the first picture shows, then filling. Three servers on the lab host, one image (B5), one series, alone on the host,
+each started with its own `--congestion`, each with its own page origin; one open of each a pair, 12 pairs, each block of six
+pairs every order of the three once, the block's orders drawn from the seed. **Wi-Fi first** (`--wifi`, seed 20261222, no
+mobile data), **then mobile** (Wi-Fi off by hand, seed 20261223). Three warm-ups a half, one a server, not counted.
+
+**Measures** (`lab/phone/controllers.py`): per open F, the fill from the session's start (`report.fillMs`); J, slice 40's
+wait to paint; R, the server's IP bytes sent (its path rows) over the page's bytes received (`report.view.bytes`); lost ÷
+sent. Each candidate against `bbr` within each pair: *lower* or *higher* when 10 of 12 pairs agree (one-sided sign test,
+2.5 %), else *no difference shown*. `viewer_cells.py --read` gives each open's goodput beside them.
+
+**Predictions** (*theory*, written before any row):
+* P1, Wi-Fi, F: `cubic-restart` *lower* than `bbr` (the 2026-11-11 reading; the path to the lab host is longer than that
+  run's LAN, and §1 puts Cubic's margin at high RTT). Refuted by *higher*, or by *no difference* with a median ratio ≥ 1.
+* P2, R: `bbr`'s median above 1.10 and `bbr-bound`'s *lower* on each link (sent-bytes §9). Refuted on a link where `bbr`'s
+  median R is under 1.05: no overflow there, and `bbr-bound`'s case rests on server CPU alone.
+* P3, J: `bbr-bound` *lower* than `bbr` (sent-bytes §9); `cubic-restart` *higher* where the queue is deep (a Wi-Fi access
+  point's or a cell's buffer: Cubic fills it, and slice 40 waits behind what is queued). Refuted by `cubic-restart` *lower*.
+* P4, mobile, F: *not derived*; a cell's scheduler and its link-layer retransmission hide most radio loss, so neither
+  regime of §1 is predicted. Reported as found.
+* P5, lost ÷ sent: `bbr`'s at least ten times `cubic-restart`'s on a link whose loss is congestive (§1's 30–100×).
+  Whether a link's loss is congestive is T1's reading of the same path rows (`rtt_us`, `min_rtt_us` before each loss),
+  not this cell's.
+
+**Decision rule, fixed now.** The rule the owner set, in sent-bytes.md's words to the owner: "a change must not be slower on any of
+the times". A candidate is **proposed as the default** when, on both links, neither F nor J is *higher* than `bbr`'s, its
+failed opens are no more than `bbr`'s plus one, and at least one of F, J or R is *lower* on at least one link.
+* Only `cubic-restart` proposed: the default goes back to it; a fix row changes it and `transport/design.md` §Decided.
+* Only `bbr-bound` proposed: the default becomes it, the same way.
+* Both: the one with more *lower* verdicts over the six readings (F, J, R on two links); a tie is the owner's, with both
+  tables.
+* A candidate *lower* on one time and *higher* on another (P1 and P3 together predict this for `cubic-restart`): not
+  proposed; the trade, with its medians, is put to the owner.
+* Neither: `bbr` stays, and STAND-IN-AUDIT's case 1 is closed for this phone's links: the stand-in's choice holds.
+A failed open is rerun by rerunning the command; a pair with a failed open is left out of the sign counts and the misses
+are reported per controller. Fewer than 10 complete pairs on a link: that link's verdicts read "not decided", and the
+rule is applied to the other link alone, marked **provisional**.
+
+**On the host** (holds it; the deploy down as sitting 2's; the run sheet's §The lab host for `$img`, `$studies`,
+`$LAB_NAME` and the seccomp file; `$ADDR` the page server's bind address as §The page server writes it):
+
+```bash
+upc() {  # upc <port> <controller>
+  docker run -d --name srv-$1 --network host --security-opt seccomp=$HOME/sitting/seccomp-uring.json \
+    --ulimit memlock=8388608:8388608 --ulimit nofile=65535:65535 -e SERIES=dbts_a1 -e WT_URL="https://$LAB_NAME:$1/" \
+    -e WTPACS_LOSS_TRACE=/run/wt-pacs/loss.jsonl -e WTPACS_PATH_TELEMETRY=1 -e WTPACS_PATH_TELEMETRY_MS=250 \
+    -e WTPACS_PATH_TELEMETRY_PATH=/run/wt-pacs/path.jsonl -v "$studies:/studies:ro" $img --port $1 --congestion $2
+  until docker exec srv-$1 test -s /run/wt-pacs/dev-transport.json; do sleep 1; done
+  docker exec srv-$1 cat /run/wt-pacs/dev-transport.json > ~/sitting/transport-$1.json
+}
+upc 4434 bbr; upc 4435 cubic-restart; upc 4436 bbr-bound
+docker inspect -f '{{.Name}} {{.Args}}' srv-4434 srv-4435 srv-4436 > ~/sitting/servers.txt
+for p in 4434 4435 4436; do
+  python3 server/dev-server.py --bind "$ADDR" --port $p --cert ~/sitting/fullchain.pem --key ~/sitting/privkey.pem \
+    --transport ~/sitting/transport-$p.json &
+done
+```
+
+*Checks*, from the laptop, each stopping the cell: each `curl -s https://$LAB:<port>/wt/dev-transport.json` equals its
+`transport-<port>.json` (the three TCP ports reachable); `servers.txt` names each controller once; the warm-ups pass on
+each server (its UDP port reachable). **Then**, from `claude/phone-controller-cell` at its reviewed commit:
+
+```bash
+O="--origin bbr=https://$LAB:4434 --origin cubic-restart=https://$LAB:4435 --origin bbr-bound=https://$LAB:4436"
+python3 lab/phone/viewer_cells.py $O --out $OUT/controller-wifi.jsonl --cells C --pairs 12 --series dbts_a1 --seed 20261222 --wifi --adb "$ADB"
+# Wi-Fi off by hand
+python3 lab/phone/viewer_cells.py $O --out $OUT/controller-mobile.jsonl --cells C --pairs 12 --series dbts_a1 --seed 20261223 --most-mb 3200 --adb "$ADB"
+```
+
+The servers stop (`docker stop srv-443{4,5,6}`), each `path.jsonl` and `loss.jsonl` copied out with its log as `down` does
+it, as `<controller>.jsonl`; the page servers stopped; the deploy back; the host freed; the end. Read, one half at a time:
+`python3 lab/phone/controllers.py $OUT/controller-wifi.jsonl --path bbr=… --path cubic-restart=… --path bbr-bound=…`.
+The path rows' `client_address` is replaced by a label before any row is committed.
+
+*Time, derived:* 39 opens a half at about 30–40 s each (the page, a 69 MB fill at 20–50 Mbit/s, the tab, the 5 s gap),
+20–26 min a half; with the hold, servers, checks and the end, about 90 min. *Mobile data, derived, upper:* 39 opens ×
+(69 MB + the jump's 29 % written twice, sent-bytes §9) = 3.5 GB; the viewer's window may fill less than the whole series.
+`--most-mb 3200` stops it short of that (it undercounts: README §The data budget). *Limits:* one phone, one home Wi-Fi,
+one carrier, one evening; one series, its exact delivery; three servers on one host, one serving at a time; the open's
+`at` on the laptop's clock against the path rows' on the host's (a session is given to an open from 2 s before it to
+10 s after it); a controller's verdict on this phone's two links only.
+
 ## Sitting 2: the browser's switch, measurements 1–3 (about 105 min, at most 0.3 GB)
 
 Hold the host; the deploy down; `up usb_cine` (the run sheet's §The lab host, 1–2); the page server (above). Then the run
@@ -242,3 +357,8 @@ the form.
 4. The native test is cut from three hours to about one, keeping the only comparisons its rule decides with; it waits on a
    fix just made to the test program and on its review.
 5. The second and fourth sittings need the page served securely from the lab host: built in this row, reviewed next.
+6. *Added 2026-12-22.* A seventh sitting, second in order, about an hour and a half and at most 3.5 GB: whether the
+   server's way of pacing its sending (its "congestion controller") should change. It was chosen on a simulated link; the
+   one evening on your own Wi-Fi pointed the other way. Three copies of the server, one setting each, are opened in turn
+   from your phone, first on Wi-Fi, then on mobile data; the time to fill, the wait for a far slice and the bytes sent
+   decide it by a rule fixed before any run.
