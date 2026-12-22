@@ -161,6 +161,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-LINE-DOC-TRIM-REVIEW | 12-22 18:15 | WASTE-TRANSPORT-LINE-DOC-TRIM done | blind, §Reviews; not merged | 12-28 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX | 12-22 16:30 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| WINDOW-HELD-CAUSE | 12-22 18:00 | — | `docs/transport/evidence/send-window-held.md`, a dated section; `claude/window-held-cause` from `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-28 12:00 |
+| WINDOW-HELD-CAUSE-REVIEW | 12-22 18:30 | WINDOW-HELD-CAUSE done | blind, §Reviews; not merged | 12-29 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
 | WASTE-DISK-REVIEW | 12-22 15:20 | WASTE-DISK done | blind, §Reviews; not merged | 12-26 12:00 |
 | GOODBYE-ENDS-FILL | 12-22 15:50 | — | `claude/goodbye-ends-fill` from `claude/release-v0`, draft PR into it; its status file; not merged | 12-25 12:00 |
@@ -1382,6 +1384,25 @@ T3 (`docs/transport/design.md`). Not adopted: the page says why, and nothing cha
 *Added by WASTE-TRANSPORT-REVIEW (12-22 16:17):* the default's rise is the same on a fresh server's first loopback session (15.3–16.3 MB exact, 8.8–10.9 view) as through the relay, and that relay dropped 46–77 % of what was sent at MTU 1 200; so add a fast form (loopback, or 1 Gbit/s at 1 ms, no loss) to the three, and name each form's loss and MTU.
 
 ### WINDOW-FOLLOWS-CWND-FIX-REVIEW
+
+By §Reviews.
+
+### WINDOW-HELD-CAUSE
+
+Appended by WINDOW-FOLLOWS-CWND-FIX (`claude/window-follows-cwnd:docs/transport/evidence/send-window-held.md`
+§Results, PR 651): the window that follows cwnd was not adopted. It cut a session's memory 3–9 MB on seven of eight
+cells, but a far ask during the fill waited +58 % on 20M exact (cwnd 0.42–0.48 MB in both arms), the fill took +13 % on
+5M-loss view, and on 100M-deep view it saved nothing (W's cwnd at the end 1.2–23.5 MB; the lever has no upper bound).
+*Plan.* Decides: whether a bounded, finer-grained window that follows cwnd is worth a rerun of that page's protocol, or
+the memory stays quinn's default with the reason written. Options, simplest first: (1) the causes are the lever's build
+(a window above 10 MB; a window re-set once a 2.1 MB frame, four cwnds): a variant `min(cwnd + ahead, 10 MB)` re-set
+as quinn takes each chunk, rerun on the same four forms by the same page's §1 rule; (2) the cause is the far ask itself
+(it waits behind the frames the re-asked fill puts first, not the window): then no window fixes it, and the page says
+so. Checked by: the server's `ask written` debug line (cwnd, rtt a frame) and per-frame write and arrival times on
+20M exact, 5M-loss view and 100M-deep view, D and W interleaved, 3 rounds each, a cause section pushed before its
+rows with what each option predicts; no product default changes here.
+
+### WINDOW-HELD-CAUSE-REVIEW
 
 By §Reviews.
 
