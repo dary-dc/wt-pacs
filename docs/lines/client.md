@@ -27,6 +27,9 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+2026-12-22: #684 (`claude/page-messages-trim`, draft into `claude/release-v0`) takes out the page messages and fields the
+surface census found unread. Its blind review comes next. It overlaps #637 on `paint-worker.js` and `web-files.sh`.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
