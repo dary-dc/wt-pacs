@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 16:56 UTC
+heartbeat: 2026-12-22 17:06 UTC
 by: UXVsbntf
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 17:06 UTC: 17:06 counted run at 88/162 rows, pushed; ends ~17:35
 2026-12-22 16:56 UTC: 16:56 counted run at 47/162 rows, pushed; ends ~18:00; then summary.py, verdict, docs, gate, draft PR
 2026-12-22 16:45 UTC: 16:45 counted run started 16:41 (lab/dav1d-fetch/run.sh, 162 loads, ~27 s each, ends ~18:00); rows pushed as they land to lab/dav1d-fetch/rows/2026-12-22.jsonl; on resume: rerun run.sh OUT FIRST_ROUND for the rounds missing, then summary.py, verdict into the evidence page, README/design lines, gate, draft PR into claude/release-v0
 2026-12-22 16:41 UTC: 17:45 protocol pushed c4d370904 (docs/client/evidence/dav1d-fetched-on-need.md §2026-12-22); waiting for demo-series dbts_b1-q8-g8; next: DIR=$PWD/demo-series ARMS=/tmp/arms CARGO_TARGET_DIR=$PWD/target lab/dav1d-fetch/run.sh docs/client/evidence/rows/dav1d-fetch-2026-12-22.jsonl
