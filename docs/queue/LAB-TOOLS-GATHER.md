@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:08 UTC
-heartbeat: 2026-12-22 00:09 UTC
+heartbeat: 2026-12-22 00:11 UTC
 by: 4nQ4zr6V
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 00:11 UTC: Merged 592, 583, 590, 591 on claude/lab-tools (pushed). PR 586 (8e88798cf) is on an older base (h3-outage line, 52 commits not in release): its merge conflicts in 52 files; resolving as release's version for every file the line's own commits never touched, by hand for the rest. Next: finish 586, then 585, 584.
 2026-12-22 00:09 UTC: Claimed; all seven commits match their reviews (H3: reviewed 5ef59f0dc + reviewer's line-doc commit 8e88798cf). Next: claude/lab-tools from release-v0 aa8e4958e, merge --no-ff in brief order, push after each, then also as claude/release-lab-tools.
 2026-12-22 00:08 UTC: claimed. Next: the brief.
 
