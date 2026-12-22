@@ -61,9 +61,7 @@ pub fn create(path: &Path) -> Result<()> {
 
 pub fn open(path: &Path) -> Result<Connection> {
     let db = Connection::open(path).with_context(|| format!("open {}", path.display()))?;
-    db.pragma_update(None, "journal_mode", "WAL")?;
     db.pragma_update(None, "synchronous", "FULL")?;
-    db.busy_timeout(std::time::Duration::from_secs(5))?;
     Ok(db)
 }
 
@@ -234,16 +232,8 @@ pub fn restore(path: &Path, change: &Change) -> Result<()> {
 }
 
 pub fn drop_db_cache(path: &Path) -> Result<()> {
-    let mut wal = path.as_os_str().to_owned();
-    wal.push("-wal");
-    for file in [path.as_os_str(), wal.as_os_str()] {
-        match File::open(file) {
-            Ok(f) => from_disk::drop_cached(&f).context("drop the study DB's pages")?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e).context("open the study DB to drop its pages"),
-        }
-    }
-    Ok(())
+    let file = File::open(path).context("open the study DB to drop its pages")?;
+    from_disk::drop_cached(&file).context("drop the study DB's pages")
 }
 
 pub fn current(db: &Connection, level: Level, uid: &str) -> Result<Option<Row>> {

@@ -53,13 +53,7 @@ fn served(site: &Site) -> Served {
     let mut extra = Site::files(&site.root);
     extra.retain(|f| {
         let f = f.strip_prefix(&format!("{}/", c(STUDY))).unwrap_or(f);
-        ![
-            study_db::FILE_NAME,
-            "study.db-wal",
-            "study.db-shm",
-            &format!("{}.sbnd", c(SERIES)),
-        ]
-        .contains(&f)
+        ![study_db::FILE_NAME, &format!("{}.sbnd", c(SERIES))].contains(&f)
     });
     assert!(extra.is_empty(), "the serving tree holds {extra:?}");
     Served {

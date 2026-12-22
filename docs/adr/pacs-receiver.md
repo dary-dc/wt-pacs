@@ -118,8 +118,8 @@ mutations in the crate's README (§8).
 | 6 stage | every group and the bundle written under `incoming/<f>.work/`, each file `fsync`ed | never the serving tree; `fsync` because the read-back that follows must find the bytes on the device, not dirty pages (`DONTNEED` keeps those) |
 | 6b verify | each staged file read back from the device ([`common/from-disk`](../../common/from-disk/): `fdatasync`, `posix_fadvise(DONTNEED)`, then the read): the groups re-hashed, the bundle re-hashed against its hash as extracted, opened as v1, its `frameCount` against its index and against the instance groups' Number of Frames, its codec known. An addition then: its exam and series groups against the stored ones, its instances new to the study, and the merge (§5): a new bundle written in the work directory, read back from disk whole and checked as above against every instance of the series | proves what will be served, not what the page cache holds: our write bugs and media errors at write time; a merged bundle is read back whole because every old frame was copied. v1 carries no coded-frame hash, so the per-frame check is the version's to add; a v2 bundle is refused by the reader until it is |
 | 6c place | a new study: its staged directory (bundle + a study DB with its schema) renamed into the root, the root `fsync`ed; a stored study: the bundle (an addition's: the merged one) renamed over its place, the replaced one kept as a hard link in the work directory, the study directory `fsync`ed | a rename is atomic for every reader at once; it survives a power cut only once the directory is flushed |
-| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package writes its series' rows and replaces the exam group (*corrected 2026-12-22:* it replaced its series' rows whole, until a series package past revision 1 was refused); an addition inserts its instance and private groups; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
-| 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored) (*corrected 2026-12-22:* and every removed row absent, until no package removed one) | as 6b, for the metadata |
+| 7 record | one transaction into the study DB (SQLite's default rollback journal, `synchronous=FULL`; *corrected 2026-12-22:* WAL until then, §4): a series package writes its series' rows and replaces the exam group (*corrected 2026-12-22:* it replaced its series' rows whole, until a series package past revision 1 was refused); an addition inserts its instance and private groups; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
+| 8 verify | the study DB's pages dropped (the file, by `common/from-disk`; and its WAL, until WAL was dropped on 2026-12-22), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored) (*corrected 2026-12-22:* and every removed row absent, until no package removed one) | as 6b, for the metadata |
 | 9 derive | not built | Open (§6) |
 | 10 index | not built; its failure must never undo 6–9 | Open (§6) |
 | 11 confirm | `incoming/status/<f>` written by `.partial`, `fsync`, rename, directory `fsync` | "stored" is a promise the PCS acts on by deleting its copy; it is made only after 8 |
@@ -157,8 +157,10 @@ for the exam group), `xxh3` (16 hex), `bytes` (the group as the parser wrote it)
 coded UID does not carry it. `audit`: when, the package's name, kind, unit, revision and hash, and one line per row
 changed (`<level> <uid> <old hash or -> <new hash>`; *corrected 2026-12-22:* a new hash of `-`, a row removed, came
 only from a series package past revision 1, now refused); (unit, revision) is unique, which is what step 4 reads.
-Engine: rusqlite 0.41 with SQLite bundled, as the design state's §4 chose (#147, #151); WAL so a reader never waits on
-the writer, until #157 reports how two processes collide (Open).
+Engine: rusqlite 0.41 with SQLite bundled, as the design state's §4 chose (#147, #151); SQLite's default rollback
+journal and `synchronous=FULL`, no busy timeout. *Corrected 2026-12-22:* this said "WAL so a reader never waits on the
+writer, until #157 reports how two processes collide", with a 5 s busy timeout; there is one writer, under the lock of
+`incoming/`, and no reader in the product, so both are dropped. A reader that is built brings the question back (§10.4).
 
 **Prior values are not kept** (Decided 10-24/25: an update replaces the row, no history); the audit names the hashes,
 not the bytes. A refused package leaves no audit row: a new study's refusal has no study DB to hold one, so refusals are
@@ -408,7 +410,9 @@ directory lets them be created, or the connection is `immutable` (SQLite, *Write
 *Inference, to test under #157:* the receiver closes its connection after each package, and SQLite then normally
 removes the `-wal` and `-shm` files, so a viewer on a read-only mount could fail to open a study DB at rest; `immutable`
 is wrong for a file that changes. Either the receiver keeps those files (a persistent WAL) or the viewer's mount gives
-it write access to the study directories. The process map does not change this; the mount does.
+it write access to the study directories. The process map does not change this; the mount does. *2026-12-22:* the study
+DB no longer uses WAL (§4); with the rollback journal a reader on a read-only mount needs no `-wal` file, and waits on
+the writer instead (not measured).
 
 ```text
  PCS ─mTLS─▶ carrier   (user A, network; writes incoming/, uploads/; reads status/)

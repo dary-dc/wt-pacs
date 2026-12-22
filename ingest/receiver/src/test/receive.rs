@@ -466,9 +466,6 @@ fn the_read_back_of_the_study_db_is_from_the_device() {
 /// Flips one byte of a stored group's bytes in the study DB file, past SQLite's own checks.
 fn corrupt_row(site: &Site, needle: &[u8]) {
     let path = site.study().join(study_db::FILE_NAME);
-    site.db()
-        .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))
-        .unwrap();
     let mut bytes = fs::read(&path).unwrap();
     let at = bytes
         .windows(needle.len())
@@ -526,8 +523,6 @@ fn a_study_db_failing_its_integrity_check_is_refused() {
     let outcome = site.receiver().receive_at(&name, &mut |s| {
         if s == Step::Recorded {
             let db = site.db();
-            db.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))
-                .unwrap();
             let page: i64 = db
                 .query_row(
                     "SELECT rootpage FROM sqlite_schema WHERE name = 'instance_series'",
