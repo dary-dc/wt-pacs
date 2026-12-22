@@ -193,7 +193,7 @@ same kind (two GitHub-hosted `ubuntu-24.04` runners, or two cloud containers; on
 job on one machine, so its arms are always interleaved on one machine; no time is compared across machines.
 
 **Amendment, 2026-12-22, from the pilot, before any counted row** (by the run's session; pilot rows
-`lab/htj2k-transports/rows/pilot-1/` from runner run 50973892182 at `18561f4c3`, and `pilot-2/` for `b3-150` and `b3-40`
+`lab/htj2k-transports/rows/pilot-1/` (at `3f1c108eb`) from runner run 50973892182 at `18561f4c3`, and `pilot-2/` for `b3-150` and `b3-40`
 from run 50976195540 at `a76b78393`; not counted). *Visit timeouts*, plain / jump in s, 3× the slowest arm's pilot
 median (the lower of its two visits; a visit's time is the whole visit, dial to its end; `lab/htj2k-transports/timeouts.json`):
 `b3-150` 49.6 / 61.2 · `r3-150` 51.0 / 58.7 · `b1-150` 47.8 / 59.0 · `r1-150` 48.7 / 61.2 · `c150` 47.4 / 58.3 ·
@@ -273,7 +273,7 @@ Run by a session that wrote neither the page nor its reviews, as amended in §8 
 `ubuntu-24.04` runner (4 vCPU, 15 GB, kernels `7.0.0-*-azure` and `-aws` seen), headless Chrome 158.0.8127.88, the
 relay's model only (20 Mbit/s, a 100 ms tail-drop queue each way). The 20 jobs ran at once on 20 runners, not in §8's
 order of forms: a form is one machine and nothing is compared across machines. Ten counted rounds a form and run, 2 000
-visits, runner run 50978390648 at `c05f6be2d`. Rows: `lab/htj2k-transports/rows/counted/` (`FORM-run-N.jsonl`;
+visits, runner run 50978390648 at `c05f6be2d`. Rows: `lab/htj2k-transports/rows/counted/` at `3f1c108eb` (they name the runner's checkout path, which the release's personal-path check refuses) (`FORM-run-N.jsonl`;
 `summary.md` and `aa/` are `summary.py`'s output and `aa_rule.py`'s inputs, recomputable: `python3
 lab/htj2k-transports/summary.py OUT rows/counted/*.jsonl`). Pilot rows in `rows/pilot-1/`, `rows/pilot-2/`, not counted.
 The pilot's amendment set more than the visit timeout §8 allows it: three readings too (a failed visit counts at the

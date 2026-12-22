@@ -28,7 +28,7 @@ WebTransport only). It stays open, owed to a row of its own.
 
 ## Protocol
 
-The data-off cell as run (`android-emulator-data-off.yml`, `emulator_switch.sh` with `MOBILE_DATA_ALWAYS_ON=0`,
+The data-off cell as run (`android-emulator-data-off.yml` at `f16f7a738`, a one-run workflow, `emulator_switch.sh` with `MOBILE_DATA_ALWAYS_ON=0`,
 `--fill 60 --pace 1000`, Wi-Fi off at 8 s and on at 20 s of each round), with three additions:
 
 * **Two arms, interleaved.** `built` (the client as it is) and `built&change=recycle` (on `change` or `online` the

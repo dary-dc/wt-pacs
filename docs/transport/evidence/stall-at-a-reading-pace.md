@@ -95,7 +95,7 @@ Rows in [`../../../lab/session-survival/rows/stall-pace-2026-12-22/`](../../../l
 
 *Misses.* In `dark`, `release` delivered nothing in 3 of 7 rounds and the page reported nothing in 600 s (no error, no
 failure); `built` started 7 of 7. Not investigated: the hang is in the start of the code this change replaces, or in
-the page under blackouts; the review is asked to look. `dark`'s first run (`dark-first.txt`, 12 fills printed, then
+the page under blackouts; the review is asked to look. `dark`'s first run (`dark-first.txt`, at `cbf18c58d`: it names a checkout path the release's personal-path check refuses; 12 fills printed, then
 stopped by its own 50-minute timeout before writing rows) agrees: `built` 65.5–71.3 s, 10–11 re-dials in its 4
 started pairs, `release` 143.6–215.0 s, 8–13; there a blackout poked at a page's end outlived it into the next page's
 first dial (one `built` and two `release` starts failed), which `run.mjs` now waits out.

@@ -229,7 +229,7 @@ the emulator can stand in for the phone at a switch after all. *Rules out:* any 
 setting and `persist.netmon.linger` are read before the change, after it and after the rounds (`always-on.txt`), and
 `watch.jsonl` reads the setting and both networks' ids every 2 s through the rounds, as before. Check 2 therefore runs
 with the setting at 0; its 3 cycles each way are its result under this setting. The workflow is a new file
-(`android-emulator-data-off.yml`, this branch only); the pilot's is unchanged. Rows:
+(`android-emulator-data-off.yml` at `f16f7a738`, a one-run workflow); the pilot's is unchanged. Rows:
 `emulator-network-switch/2026-12-22-data-off/`.
 
 **Predictions** (*theory*; *source code*, `packages/modules/Connectivity` at `2519a787`,

@@ -14,7 +14,7 @@ brought down while the time stays or improves. Two things are decided here:
 * **(b) Whose the excess is at 150 ms, and its fix.** Through the relay at `c150` (no loss set), quinn's sender offers
   about 2.0 packets for each one that crosses (WT 2.02, WT′ 1.99, H3 2.08), the kernel's `bbr` 1.03; at `c40` every
   arm 1.00 (*measured*: medians of (sent + lost + overflowed) ÷ sent at the relay over the 20 plain visits per arm of
-  [`exact-frames-under-loss.md`](exact-frames-under-loss.md) §11's counted rows, `lab/htj2k-transports/rows/counted/c150-run-*.jsonl`).
+  [`exact-frames-under-loss.md`](exact-frames-under-loss.md) §11's counted rows, `lab/htj2k-transports/rows/counted/c150-run-*.jsonl` at `3f1c108eb`).
 
 | outcome | what it leads to |
 | --- | --- |
@@ -154,7 +154,7 @@ and after each visit. If the runner refuses a qdisc or a namespace, the form is 
   core exceeds 0.95 over a visit claims nothing about time.
 * Raw rows are committed under `lab/sent-bytes/rows/` as they land.
 * **Amended 2026-12-22, after the pilot and before any counted row:** the visit timeouts, 3 × the slowest arm's pilot
-  median (`lab/sent-bytes/timeouts.json`; pilot rows `lab/sent-bytes/rows/pilot/`, run 51088944865, 72 visits, none
+  median (`lab/sent-bytes/timeouts.json`; pilot rows `lab/sent-bytes/rows/pilot/` at `ff95d10b7`, run 51088944865, 72 visits, none
   VOID): `c150` plain 96 905 ms, jump 63 439; `c150-q400` 47 364, 58 571; `c150-kernel` 54 949, 74 033. Nothing else
   changes. The smoke (`rows/smoke/`, one round a form) and the pilot are not counted and no claim rests on them.
 
@@ -172,7 +172,7 @@ times are the telemetry build's, the same for every quinn arm.
 **Run.** Run 51092858650 on `ubuntu-24.04` runners (kernel 7.0), at `4ca20cf5b`, every row naming the protocol's commit
 `81fd58b36` (this page with the pilot's timeouts, pushed before the run was started). Six jobs (three forms × two
 runs), 10 rounds each, six arms × plain and jump: **720 visits, none VOID, none TIMEOUT, every frame exact.** Rows:
-`lab/sent-bytes/rows/counted/`; verdicts `summary.md` there (`lab/htj2k-transports/summary.py`, `aa_rule.py --bar
+`lab/sent-bytes/rows/counted/` at `ff95d10b7` (they name the runner's checkout path, which the release's personal-path check refuses); verdicts `summary.md` there (`lab/htj2k-transports/summary.py`, `aa_rule.py --bar
 0.05`, run 1 confirmed by run 2); per-arm medians `medians.md` (`lab/sent-bytes/analyse.py`). **The count check held on
 every visit**: the server's sent bytes equal the link's offered bytes to 0.0 % (median and every visit within 1 %).
 Saturation: the busiest core over a visit, median 0.06–0.12 per form, at most 0.16; over any second at most 0.50. No
@@ -270,7 +270,7 @@ costs bytes on any link, also where nothing overflows.
 
 * **40 ms.** §1's "at `c40` every arm 1.00", §3's "At `c40` … no overflow, as measured" and the scope's "where the
   transports page saw 1.00" read a median. *Measured*, from the transports page's clean `c40` rows
-  (`lab/htj2k-transports/rows/counted/c40-run-*.jsonl`, 20 plain visits an arm, offered ÷ crossed at the relay toward
+  (`lab/htj2k-transports/rows/counted/c40-run-*.jsonl` at `3f1c108eb`, 20 plain visits an arm, offered ÷ crossed at the relay toward
   the client): WT 6 visits of 20 over 1.001, the largest 2.00; WT′ 5 of 20, 2.09; H3 4 of 20, 2.06; WS and H2 0 of
   20. So about a quarter to a third of quinn's visits at 40 ms send about twice what crosses, as
   [`exact-frames-under-loss.md`](exact-frames-under-loss.md) §11 reads for its 40 ms forms (15–60 % of visits). §3's

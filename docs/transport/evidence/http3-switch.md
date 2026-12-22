@@ -89,7 +89,7 @@ lived only because that network lived), or more than one connection in a round (
 A void round (not started on Wi-Fi, or no result in its budget) is reported and not rerun. A run before this page's
 commit, or one that fails in setup before round 0, is not counted.
 
-**Fixtures and limits.** One GitHub `ubuntu-24.04` runner; `android-36` x86_64 emulator, its NAT (the server sees one
+**Fixtures and limits.** One GitHub `ubuntu-24.04` runner (the one-run workflow `android-emulator-http3.yml`, at `77730d9ae`); `android-36` x86_64 emulator, its NAT (the server sees one
 address for both networks; a move shows as a new port); Chromium 162 from the snapshot builder (revision `1779747`), not
 Google Chrome and not the phone's 158; a build that is not official may apply Chromium's field-trial testing config,
 whose QUIC entries at this revision (`testing/variations/fieldtrial_testing_config.json`: `QUIC` with "`client_connection_options":
