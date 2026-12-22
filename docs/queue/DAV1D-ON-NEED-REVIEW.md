@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 18:28 UTC
-heartbeat: 2026-12-22 18:28 UTC
+heartbeat: 2026-12-22 18:30 UTC
 by: uorArHNc
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Blind review (§Reviews) of DAV1D-ON-NEED: `claude/dav1d-on-need` 9bc229895, PR 
 
 ## Resume
 
+2026-12-22 18:30 UTC: 18:45 protocol pushed 16:41:27 before first row (push activity); every quoted number recomputed from rows (my own script) and matches; code read; finding in draft: list.js warmup of dav1d dropped for every AV1 series, unmeasured. Next: worktree /tmp/rv of claude/dav1d-on-need, client tests, mutants, findings.md
 2026-12-22 18:28 UTC: claimed. Next: the brief.
 
 ## Result
