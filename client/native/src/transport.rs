@@ -131,7 +131,7 @@ async fn media(connection: quinn::Connection, tx: mpsc::Sender<Result<Event>>) {
 }
 
 /// The server's `frame_error`s; its `fill_ended`s this client does not act on.
-async fn refusals(mut recv: quinn::RecvStream, tx: mpsc::Sender<Result<Event>>) {
+async fn refusals(mut recv: impl AsyncRead + Unpin, tx: mpsc::Sender<Result<Event>>) {
     loop {
         let event = match read_fod(&mut recv).await {
             Ok(Some(FodMsg::FrameError { frame_index, reason })) => Ok(Event::Refused { frame: frame_index, reason }),
@@ -165,7 +165,7 @@ async fn read_envelope(stream: &mut (impl AsyncRead + Unpin)) -> Result<Option<(
     Ok(Some((index, body.into())))
 }
 
-async fn read_fod(recv: &mut quinn::RecvStream) -> Result<Option<FodMsg>> {
+async fn read_fod(recv: &mut (impl AsyncRead + Unpin)) -> Result<Option<FodMsg>> {
     let mut len = [0u8; 4];
     match read_up_to(recv, &mut len).await? {
         0 => return Ok(None),
@@ -220,6 +220,17 @@ pub(crate) mod tests {
         let cut = read_envelope(&mut &wire[..FRAME_HEAD_LEN + 3]).await.expect_err("a cut codestream was taken");
         assert!(cut.to_string().contains("frame 7 truncated"), "{cut}");
         assert!(read_envelope(&mut &wire[..5]).await.is_err(), "a cut head was taken");
+    }
+
+    /// A `fill_ended` on the control stream leaves the session up: the refusal after it is heard and no error is.
+    #[tokio::test]
+    async fn a_fill_ended_leaves_the_session_up() {
+        let msgs = [FodMsg::FillEnded { next: 3, to: 9 }, FodMsg::FrameError { frame_index: 4, reason: "gone".into() }];
+        let wire: Vec<u8> = msgs.iter().flat_map(|m| encode_fod_msg(m).unwrap()).collect();
+        let (tx, mut rx) = mpsc::channel(4);
+        refusals(&wire[..], tx).await;
+        assert!(matches!(rx.recv().await, Some(Ok(Event::Refused { frame: 4, .. }))), "the refusal after a fill_ended was not heard");
+        assert!(rx.recv().await.is_none(), "the control stream's end was taken as an error");
     }
 
     #[derive(Parser)]
