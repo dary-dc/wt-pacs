@@ -226,14 +226,15 @@ const { parsePayload } = await import("./av1-payload.js");
   delete globalThis.VideoDecoder;
 }
 
-/** Only a `mono_chrome` stream's chroma goes unchecked, whatever a config's retired `onePass` says: a 4:2:0 stream with `mono_chrome` 0 and chroma is refused. */
+/** A one-plane frame is read only from a `mono_chrome` stream, its chroma unchecked; a 4:2:0 stream without `mono_chrome` is refused by name, its planes never copied. */
 {
   const { PROBES } = await import("./av1-probe.js");
   const { sequence } = await import("./av1-payload.js");
-  const unit = (layout) => Uint8Array.from(atob(PROBES[layout].unit), (c) => c.charCodeAt(0));
-  check(sequence(unit("g8")).mono === 1 && sequence(unit("g8f")).mono === 0, "chroma: the g8 probe is mono_chrome, g8f is not");
+  const mono = Uint8Array.from(atob(PROBES.g8.unit), (c) => c.charCodeAt(0));
+  const colour = Uint8Array.from("0a1a008707038181c04060e030301808041c0206010102aff78a3401".match(/../g), (x) => parseInt(x, 16));
+  check(sequence(mono).mono === 1 && sequence(colour).mono === 0, "chroma: the g8 probe is mono_chrome, the 4:2:0 header is not");
   const [w, h] = [4, 2];
-  let tint = 128;
+  let copies = 0;
   globalThis.EncodedVideoChunk = class { constructor(c) { Object.assign(this, c); } };
   globalThis.VideoDecoder = class {
     constructor({ output }) { this.output = output; this.state = "unconfigured"; }
@@ -245,25 +246,21 @@ const { parsePayload } = await import("./av1-payload.js");
       this.output({ format: "I420", timestamp: chunk.timestamp, visibleRect: { width: w, height: h }, close() {},
         allocationSize: () => w * h + 2 * c,
         copyTo: async (buf) => {
+          copies++;
           const px = new Uint8Array(buf);
           for (let i = 0; i < w * h; i++) px[i] = i;
-          px.fill(128, w * h);
-          px[w * h + c] = tint;
+          px.fill(129, w * h);
           return [{ offset: 0, stride: w }, { offset: w * h, stride: w >> 1 }, { offset: w * h + c, stride: w >> 1 }];
         } });
     }
   };
-  for (const onePass of [false, true, undefined]) {
-    const wc = await import(`./av1-webcodecs.js?chroma-${onePass}`);
-    await wc.init({ onePass });
-    const read = (layout) => wc.picture(unit(layout), { key: true, index: 0 }).then((p) => `grey ${p.planes[0].heap[w + 1]}`, (e) => e.message);
-    tint = 128;
-    for (const layout of ["g8", "g8f"]) check((await read(layout)) === "grey 5", `chroma: onePass ${onePass}, ${layout} with mid-grey chroma decodes`);
-    tint = 129;
-    check(/4:2:0 with chroma/.test(await read("g8f")), `chroma: onePass ${onePass}, mono_chrome 0 with a tinted chroma sample is refused`);
-    const mono = await read("g8");
-    check(mono === "grey 5", `chroma: onePass ${onePass}, mono_chrome 1 with a tinted chroma sample is not checked (${mono})`);
-  }
+  const wc = await import("./av1-webcodecs.js?chroma");
+  await wc.init({});
+  const read = (unit) => wc.picture(unit, { key: true, index: 0 }).then((p) => `grey ${p.planes[0].heap[w + 1]}`, (e) => e.message);
+  const got = await read(mono);
+  check(got === "grey 5" && copies === 1, `chroma: mono_chrome with a tinted chroma sample is read, its chroma unchecked (${got})`);
+  const refused = await read(colour);
+  check(/4:2:0 without mono_chrome/.test(refused) && copies === 1, `chroma: a 4:2:0 stream without mono_chrome is refused by name, nothing copied (${refused})`);
   delete globalThis.VideoDecoder;
   delete globalThis.EncodedVideoChunk;
 }
@@ -353,7 +350,6 @@ const { parsePayload } = await import("./av1-payload.js");
   await take("a split payload's two streams are both probed", "optimized", "g12", 10, 1, "probe g10,probe g8,webcodecs,webcodecs");
   await take("an rct payload probes 4:4:4 10-bit", "optimized", "c8", 10, 3, "probe c10,webcodecs");
   await take("a plain colour payload is told from grey by its profile", "plain", "c8", 8, 3, "probe c8,webcodecs");
-  await take("8-bit grey coded 4:2:0 probes its own layout", "grey420", "g8", 8, 1, "probe g8f,webcodecs");
   // The second decode after a digest mismatch takes another route, or none: docs/adr/exactness-in-production.md §2
   const again = async (what, name, d, avoid, want, outcome, unit = { key: true }) => {
     [depth, planes] = [d, 1];
@@ -473,12 +469,12 @@ const { parsePayload } = await import("./av1-payload.js");
   check(asked.join() === "./av1-dav1d.js", `warm: without VideoDecoder only dav1d is imported (${asked.join()})`);
 }
 
-/** Golden payloads from the writer decode to their sources' samples; decoded-stream refusals by name. */
+/** Golden payloads from the writer decode to their sources' samples; decoded-stream refusals, a scalable unit's among them, by name. */
 if (!existsSync(`${OUT}/dav1d.js`)) console.log(`SKIPPED: golden payloads — no ${OUT} (client/decode/wasm/build/build.sh)`);
 else {
   const av1 = await import("./av1.js?golden");
   await av1.init({ glue: `${OUT}/dav1d.js`, wasm: `${OUT}/dav1d.wasm`, dir: OUT });
-  for (const rep of ["plain", "optimized", "grey420"]) {
+  for (const rep of ["plain", "optimized"]) {
     for (const file of readdirSync(`${PAYLOADS}/${rep}`).filter((f) => f.endsWith(".av1"))) {
       const name = file.slice(0, -4);
       const want = readFileSync(`${PAYLOADS}/${rep}/${name}.sha256`, "utf8").trim();
@@ -515,6 +511,9 @@ else {
     const got = await refusal(decode, bytes);
     check(want.test(got), `stream: ${what} is refused by name (${got})`);
   }
+  const scalable = readFileSync(`${ROOT}client/contract/av1/scalable/l2g1/001.av1`);
+  const layered = await refusal(decode, Uint8Array.from([...u32(golden("plain", "g10").subarray(0, 20), 16, scalable.length), ...scalable]));
+  check(/a unit with 2 spatial layers/.test(layered), `stream: a unit with spatial layers is refused by name, its base never returned (${layered})`);
   const g12 = golden("optimized", "g12");
   const low16 = Uint8Array.from(g12);
   // The low unit replaced by a 10-bit unit: the low stream must be 8-bit.
@@ -533,7 +532,7 @@ else {
 
 /**
  * An 8-bit RGB frame, as Firefox returns an identity stream, is read back as the G, B, R planes it was coded in; a
- * full-range 4:2:0 grey stream returned as RGB is read back as its grey only where R = G = B; limited-range grey never.
+ * subsampled stream returned as RGB is refused by name.
  */
 {
   const { PROBES } = await import("./av1-probe.js");
@@ -567,14 +566,9 @@ else {
     check(pic.bits === 8 && pic.planes.length === 3 && same(pic.planes[0], g) && same(pic.planes[1], b) && same(pic.planes[2], r),
       `rgb: ${f} read back as the G, B, R planes`);
   }
-  const got = await wc.picture(unit("g8"), { key: true, index: 0 }).then(() => "decoded", (e) => e.message);
-  check(/limited range/.test(got), `rgb: a limited-range grey stream returned as RGB is refused (${got})`);
   [b, r] = [g, g];
-  const grey = await wc.picture(unit("g8f"), { key: true, index: 0 });
-  check(grey.planes.length === 1 && g.every((v, i) => grey.planes[0].heap[i] === v), "rgb: full-range 4:2:0 grey with R = G = B read back as its grey");
-  r = plane(2);
-  const tinted = await wc.picture(unit("g8f"), { key: true, index: 0 }).then(() => "decoded", (e) => e.message);
-  check(/chroma/.test(tinted), `rgb: and refused where R, G and B differ (${tinted})`);
+  const got = await wc.picture(unit("g8"), { key: true, index: 0 }).then(() => "decoded", (e) => e.message);
+  check(/a subsampled stream returned as RGBX/.test(got), `rgb: a grey stream returned as RGB is refused, even where R = G = B (${got})`);
   delete globalThis.VideoDecoder;
   delete globalThis.EncodedVideoChunk;
 }
@@ -682,7 +676,7 @@ const overlapWorld = () => {
   const { PROBES } = globalThis.__probes;
   const unit = (layout) => Uint8Array.from(atob(PROBES[layout].unit), (c) => c.charCodeAt(0));
   const [w, h] = [2, 2];
-  const w0 = { decoded: [], gates: [], tint: new Set() };
+  const w0 = { decoded: [], gates: [], fail: new Set() };
   globalThis.EncodedVideoChunk = class { constructor(c) { Object.assign(this, c); } };
   globalThis.VideoDecoder = class {
     constructor({ output }) { this.output = output; this.state = "unconfigured"; }
@@ -699,14 +693,15 @@ const overlapWorld = () => {
         allocationSize: () => w * h + 2,
         copyTo: async (buf) => {
           await w0.gates[k];
+          if (w0.fail.has(k)) throw new Error(`copy ${k} failed`);
           const px = new Uint8Array(buf);
           px.fill(k, 0, w * h);
-          px.fill(w0.tint.has(k) ? 129 : 128, w * h);
+          px.fill(128, w * h);
           return [{ offset: 0, stride: w }, { offset: w * h, stride: 1 }, { offset: w * h + 1, stride: 1 }];
         } }), 1);
     }
   };
-  return { ...w0, key: unit("g8f"), delta: new Uint8Array(8) };
+  return { ...w0, key: unit("g8"), delta: new Uint8Array(8) };
 };
 const watchdog = setTimeout(() => {
   console.error("FAIL overlap: a unit never settled");
@@ -763,7 +758,7 @@ const watchdog = setTimeout(() => {
   const world = overlapWorld();
   const wc = await import("./av1-webcodecs.js?overlap-fail");
   await wc.init({ groupLength: 4 });
-  world.tint.add(1);
+  world.fail.add(1);
   const why = (i) => wc.picture(i % 4 ? world.delta : world.key, { key: i % 4 === 0, index: i }).then((p) => `frame ${p.planes[0].heap[0]}`, (e) => e.message);
   const got = [0, 1, 2, 3, 4].map(why);
   for (let k = 0; k < 6; k++) {
@@ -771,7 +766,7 @@ const watchdog = setTimeout(() => {
     world.gates.forEach((g) => g.open());
   }
   const [f0, f1, f2, f3, f4] = await Promise.all(got);
-  check(f0 === "frame 0" && /4:2:0 with chroma/.test(f1), `overlap: frame 1 fails its own read (${f0}; ${f1})`);
+  check(f0 === "frame 0" && /copy 1 failed/.test(f1), `overlap: frame 1 fails its own read (${f0}; ${f1})`);
   check(world.decoded.length === 4, `overlap: unit 2 had been sent before frame 1 failed, unit 3 never (${world.decoded.length} sent)`);
   check(f2 === "undecodable: frame 1 was not decoded before it here" && f3 === "undecodable: frame 2 was not decoded before it here",
     `overlap: the frames after it in its group fail by name (${f2}; ${f3})`);

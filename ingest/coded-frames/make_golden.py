@@ -4,7 +4,6 @@
   client/contract/av1/payloads/{plain,optimized}/NAME.av1   one payload each, through lab/av1/tools/ingest_coded.py
   client/contract/av1/payloads/{plain,optimized}/NAME.sha256 the source samples' checksum
   client/contract/av1/payloads/*/NAME.xxh3                  its frame digest (docs/FIXTURES.md §Frame digests)
-  client/contract/av1/payloads/grey420/g8.av1                 8-bit grey coded 4:2:0 at full range
   client/contract/av1/payloads/matrix/b{B}k{K}{u,s}.av1       every (bits, split, sign) a rule could pick
   client/contract/av1/payloads/depth-cut/NNN.av1            a 12-bit series' depth cut, Q 8, G 4; NNN.sha256 of its codes
   client/decode/av1-probe.js                              a 16×16 unit per layout WebCodecs may take
@@ -90,10 +89,6 @@ def payloads(build, work):
             subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, src, out,
                             "--representation", rep, "--jobs", "1"], check=True)
             keep(out, PAYLOADS / rep, name)
-    out, dst = work / "g8.grey420", PAYLOADS / "grey420"
-    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, work / "g8", out, "--grey8", "420", "--jobs", "1"],
-                   check=True)
-    keep(out, dst, "g8")
 
 
 def matrix(build, work):
@@ -149,7 +144,7 @@ def fnv(planes):
 def probes(build, work):
     """name: (depth, ingest's stream layout); colour as 4:4:4 identity, the first plane coded as luma."""
     out = {}
-    names = {"g8": (8, "400"), "g10": (10, "400"), "c8": (8, "444"), "c10": (10, "444"), "g8f": (8, "420")}
+    names = {"g8": (8, "400"), "g10": (10, "400"), "c8": (8, "444"), "c10": (10, "444")}
     for seed, (name, (depth, layout)) in enumerate(names.items()):
         ch = 3 if layout == "444" else 1
         px = content(ch, 0, (1 << depth) - 1, 100 + seed, 16, 16)

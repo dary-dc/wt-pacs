@@ -887,7 +887,7 @@ async function anAv1ItemDecodesToItsSource(DownloaderClient: DownloaderCtor, che
 async function anAv1ItemTakesWebCodecsOnlyWhereItIsExact(DownloaderClient: DownloaderCtor, check: Check, log: Log) {
   if (typeof VideoDecoder !== "function") return void log("  SKIPPED: WebCodecs — this browser has no VideoDecoder");
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: WebCodecs — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const shallow = [...["g8", "g9", "g10", "c8"].map((n) => golden("plain", n)), ...["g8", "g9", "g10", "g12", "s11", "s13", "c8"].map((n) => golden("optimized", n)), golden("grey420", "g8")];
+  const shallow = [...["g8", "g9", "g10", "c8"].map((n) => golden("plain", n)), ...["g8", "g9", "g10", "g12", "s11", "s13", "c8"].map((n) => golden("optimized", n))];
   const deep = [...["g12", "s11", "s13", "g14"].map((n) => golden("plain", n)), ...["g14"].map((n) => golden("optimized", n))];
   const shape = (bases: string[]) => (i: number) => `64x48 ${GOLDEN_SHAPE[bases[i].split("/").pop()!]}`;
   const wc = await av1Through(DownloaderClient, shallow.map((b) => `${b}.av1`), "spy");
@@ -1087,7 +1087,7 @@ async function anUnknownCodecIsRefusedBeforeTheDial(DownloaderClient: Downloader
 
 const G8 = `${AV1_SET}/g8x20`;
 /** The older fixtures' depth per set: each unit goes to the downloader as a payload of one frame. */
-const DEPTH: Record<string, number> = { g8x20: 8, whole12: 12, l2g1: 10, l2g8x20: 12 };
+const DEPTH: Record<string, number> = { g8x20: 8, whole12: 12, l2g1: 10 };
 const unit = async (set: string, i: number) => asPayload(await fetched(`${set}/${String(i).padStart(3, "0")}.av1`), DEPTH[set.split("/").pop()!]);
 const source = async (set: string, i: number) => (await (await fetch(`${set}/${String(i).padStart(3, "0")}.sha256`)).text()).trim();
 /** A promise that may never settle, settled anyway: a hung ask fails its check by name. */
@@ -1356,46 +1356,22 @@ async function scalableThrough(
 
 const scalableUnits = (set: string, n: number) => Promise.all(range(0, n - 1).map((i) => unit(`${SCALABLE}/${set}`, i)));
 
-/**
- * A scalable frame — a lossy half-size base under a lossless top — reaches the page once through dav1d-WASM:
- * its exact frame at the series' size, the base decoded and passed over. At G = 1 and in groups, asked or
- * filled; a single-layer series alike. docs/av1/adr-unit.md §6
- */
-async function aScalableFrameReachesThePageExactOnly(
+/** Through dav1d-WASM a unit with spatial layers fails by name, nothing of it on screen; the single-layer keyframes either side are exact. */
+async function aScalableUnitFailsByNameThroughDav1d(
   DownloaderClient: DownloaderCtor,
   check: (c: boolean, w: string) => void,
   log: (line: string) => void,
 ) {
   if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 scalable — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const sets = [["l2g1", 4, undefined, true], ["l2g8x20", 20, 8, false]] as const;
-  for (const [set, n, groupLength, ask] of sets) {
-    const what = `scalable ${set}, ${ask ? "asked" : "filled"}`;
-    const r = await scalableThrough(DownloaderClient, await scalableUnits(set, n), { groupLength, mode: "none", ask });
-    const all = range(0, n - 1);
-    check((await inexact(`${SCALABLE}/${set}`, r.frames, all)) === "none",
-      `${what}: every exact frame its source's (inexact: ${await inexact(`${SCALABLE}/${set}`, r.frames, all)})`);
-    check(r.frames.length === n && r.frames.every((f) => f.info.width === 64 && f.info.height === 48),
-      `${what}: one frame each, at the series' size (${r.frames.map((f) => `${f.frameIndex}:${f.info.width}x${f.info.height}`).join() || "none"})`);
-  }
-  const single = await scalableThrough(DownloaderClient, await Promise.all(range(0, 19).map((i) => unit(G8, i))), { groupLength: 8, mode: "none", ask: false });
-  check(single.frames.length === 20 && (await inexact(G8, single.frames, range(0, 19))) === "none",
-    `scalable: a single-layer series stays exact (${single.frames.length} frames)`);
-}
-
-/** A scalable unit whose top layer is missing fails by name, nothing of it on screen; the frames either side are exact. docs/av1/adr-unit.md §6 */
-async function aScalableFrameWithoutItsTopFailsByName(
-  DownloaderClient: DownloaderCtor,
-  check: (c: boolean, w: string) => void,
-  log: (line: string) => void,
-) {
-  if (!(await served(AV1.glue))) return void log(`  SKIPPED: AV1 scalable, no top — no ${AV1_DIR} (client/decode/wasm/build/build.sh)`);
-  const units = await scalableUnits("l2g1", 3);
-  units[1] = asPayload(await fetched(`${SCALABLE}/notop.av1`), 10);
+  const key = await unit(G8, 0);
+  const units = [key, await unit(`${SCALABLE}/l2g1`, 1), key];
   const r = await scalableThrough(DownloaderClient, units, { mode: "none", ask: true });
-  check(r.seen.filter((e) => e.endsWith("1")).join() === "x1" && !r.screen.has(1), `scalable, no top: frame 1 fails, nothing shown for it (${r.seen.join()})`);
-  check(/spatial layer 0 of 1 is the unit's last/.test(r.reasons.get(1) ?? ""), `scalable, no top: by name (${r.reasons.get(1) ?? "no failure"})`);
-  check((await inexact(`${SCALABLE}/l2g1`, r.frames, [0, 2])) === "none" && r.frames.length === 2,
-    `scalable, no top: the frames either side are exact (${r.frames.map((f) => f.frameIndex).join()})`);
+  check(r.seen.filter((e) => e.endsWith("1")).join() === "x1" && !r.screen.has(1), `scalable: frame 1 fails, nothing shown for it (${r.seen.join()})`);
+  check(/a unit with 2 spatial layers/.test(r.reasons.get(1) ?? ""), `scalable: by name (${r.reasons.get(1) ?? "no failure"})`);
+  const want = await source(G8, 0);
+  const exact = await Promise.all(r.frames.map(async (f) => (await sha256(f.bytes)) === want));
+  check(r.frames.map((f) => f.frameIndex).sort().join() === "0,2" && exact.every(Boolean),
+    `scalable: the keyframes either side are exact (${r.frames.map((f) => f.frameIndex).join()})`);
 }
 
 /** Through WebCodecs, a ≤ 10-bit scalable series is exact: it returns the highest layer it is fed. docs/av1/adr-unit.md §6 */
@@ -2103,8 +2079,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aFailedFrameFailsTheRestOfItsGroup,
     aDecoderRefusesAFrameWhosePredecessorItDidNotDecode,
     aGroupWithoutItsSeriesLengthIsRefused,
-    aScalableFrameReachesThePageExactOnly,
-    aScalableFrameWithoutItsTopFailsByName,
+    aScalableUnitFailsByNameThroughDav1d,
     aScalableFrameThroughWebCodecsIsExact,
     aClosedClientEndsEveryWorkerItStarted,
     aDownloaderThatNeverAnswersIsEndedAnyway,

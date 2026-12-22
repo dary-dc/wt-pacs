@@ -109,7 +109,7 @@ the frame.
 The writer is [`ingest/coded-frames/ingest.py`](../../ingest/coded-frames/README.md), `pack-series` bundles its payloads when the metadata
 says `"codec": "av1"`, and the reader is `client/decode/av1.js` with `av1-payload.js` (the header and its refusals) and
 `av1-frame.js` (the merge) — [`client/README.md`](../../client/README.md) §An AV1 series. The
-per-layout probes are 16×16 units (grey 8/10, 4:4:4 8/10, and 8-bit grey as 4:2:0 since the grey-as-4:2:0 measurement, queue row GREY420) in `av1-probe.js`, checked by an FNV-1a of their planes. On
+per-layout probes are 16×16 units (grey 8/10, 4:4:4 8/10; 8-bit grey as 4:2:0 from the grey-as-4:2:0 measurement, queue row GREY420, until 2026-12-22: §8-bit grey as 4:2:0) in `av1-probe.js`, checked by an FNV-1a of their planes. On
 the first 8 frames of the fluoroscopy, CT, MR and ultrasound series, both representations, all 96 payloads were written and
 decoded by the reader to their sources; optimized over plain matches the AV1-alone bytes measurement to the third digit
 ([`lab/av1/exact/coded-frame`](../../lab/av1/exact/coded-frame/README.md) §Checked). The lab harnesses of the earlier measurements (queue rows 9–38) that hand the client bare temporal units, or import the decoder modules
@@ -282,7 +282,8 @@ source's range, 2026-10-31) and cases 1–3 are exact with every mutation caught
 Measured in [`lab/av1/delivery/grey-420`](../../lab/av1/delivery/grey-420/README.md) on the two 8-bit grey series. Coded as full-range
 4:2:0 with every chroma sample mid-grey (`ingest.py --grey8 420`), 8-bit grey is exact through Firefox's
 WebCodecs, which refuses 4:0:0 (the cross-engine exactness study, queue row XENGINE). The header does not change: the stream's own sequence header says
-4:2:0, and every reader path takes it as grey only when it is, so a series coded either way decodes everywhere.
+4:2:0, and every reader path took it as grey only when it was, so a series coded either way decoded everywhere (*until
+2026-12-22*, below).
 
 | | Chromium | Firefox |
 | --- | --- | --- |
@@ -291,9 +292,15 @@ WebCodecs, which refuses 4:0:0 (the cross-engine exactness study, queue row XENG
 | a whole fill | +0.2–0.5 % where the wire is the clock; +3.4 % on the cine at 4× on LTE and 50 Mbit | 0.74–0.87 at 4× on LTE and 50 Mbit; ±3 % elsewhere |
 
 **Not adopted**: Chromium's total time is not unchanged — it is slower by the bytes on every cell and by 3.4 % where
-its decode is the clock — and the round's rule takes 4:2:0 only if it is. The ingest keeps 4:0:0; the readers keep
-taking 4:2:0 grey (`g8f` probe), so serving it is an ingest flag, should Firefox on slow devices outweigh that cost
-([`README.md`](README.md) §Open questions).
+its decode is the clock — and the round's rule takes 4:2:0 only if it is. The ingest keeps 4:0:0.
+
+*Corrected 2026-12-22:* the readers no longer take 4:2:0 grey, so serving it is no longer an ingest flag alone. The
+mid-grey chroma check (`neutral()`), Firefox's RGB read of a subsampled stream, the `g8f` probe and the `grey420`
+golden payload were removed on the owner's decision on the complexity review (no ingest the product runs writes it): a
+one-plane frame of a stream without `mono_chrome` is refused by name in WebCodecs (`4:2:0 without mono_chrome`) and in
+dav1d-WASM (`layout 1 … neither grey nor 4:4:4`). `ingest.py --grey8 420` stays for the lab's tools; a series written
+with it no longer decodes in the client. Serving it again means restoring those paths from `claude/release-v0` at
+`55da266aa`.
 
 ## For the PCS team: coding AV1 for this PACS
 

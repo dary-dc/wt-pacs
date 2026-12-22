@@ -20,6 +20,8 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **AV1 4:2:0 grey and spatial-layer walk out** (12-22): `claude/av1-unused-out`, draft PR into `claude/release-v0`;
+  `dav1d_wrap.c`'s two unused exports owed.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
