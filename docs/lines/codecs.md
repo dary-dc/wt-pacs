@@ -20,6 +20,9 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The readers of asked frames** (2026-12-22, `claude/disk-readers`, draft PR into `claude/release-v0`): theory,
+  protocol and the arms behind lab levers (`--force-misses`, `--ask-slots`), one command a host,
+  [`../disk-access/evidence/asked-frame-readers.md`](../disk-access/evidence/asked-frame-readers.md); nothing timed.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
@@ -50,6 +53,8 @@ measured, and every result names its fixtures.
 
 ## Owed runs
 
+* **The readers of asked frames**: `lab/disk-readers/run.sh` and `--past-ram` on a workstation with NVMe, the lab
+  host and an ARM cloud host with its network volume; the coordinator schedules them.
 * **G at equal quality** (`claude/av1-groups`): shard 2 (`dbts_a1`, `dbts_c1`, TRUS; about 4.3 h on one 4-core host)
   and the collect without `--partial`; the settings shard S2 (A, C cut); a structure-only source with no coding error
   of its own; a finer ladder at Q 8–12. Decode time in order matters more than jumps. No G is decided for DBT.
