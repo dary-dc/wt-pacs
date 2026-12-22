@@ -1,0 +1,56 @@
+# Safari itself against the product's server on one macOS runner: docs/transport/evidence/safari-session.md.
+# A push to this row's branch alone; no secret; rows leave as an artifact.
+name: safari-session
+
+on:
+  push:
+    branches: [claude/safari-session]
+    paths: [lab/safari-session/**, .github/workflows/safari-session.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-session-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  safari:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The server and the packer, built for macOS
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          python3 lab/safari-session/macos_build.py
+          cargo build --release -p pack-series
+          cargo build --release --no-default-features -p series-server
+      - name: The page's transports
+        run: bash client/transport/ts/build.sh --product
+      - name: Safari's rounds and the viewer
+        run: lab/safari-session/run.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: safari-session-${{ matrix.runner }}
+          path: |
+            lab/safari-session/run/*.jsonl
+            lab/safari-session/run/*.txt
+            lab/safari-session/run/*.log
+            lab/safari-session/run/*.png
+          if-no-files-found: warn
