@@ -82,6 +82,8 @@ Closes 2026-12-29 23:59 UTC.
 | PHONE-SITTING-PLAN-REVIEW | 12-22 00:00 | PHONE-SITTING-PLAN done | blind, §Reviews | 12-29 12:00 |
 | PHONE-SITTING-PLAN-FIX | 12-22 03:45 | PHONE-SITTING-PLAN-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md` corrected in place | 12-27 12:00 |
 | PHONE-SITTING-PLAN-FIX-REVIEW | 12-22 03:45 | PHONE-SITTING-PLAN-FIX done | blind, §Reviews | 12-28 12:00 |
+| PHONE-SITTING-PLAN-FIX-2 | 12-22 03:55 | PHONE-SITTING-PLAN-FIX-REVIEW done | `docs/queue/PHONE-SITTING-PLAN/page.md` corrected in place | 12-27 12:00 |
+| PHONE-SITTING-PLAN-FIX-2-REVIEW | 12-22 03:55 | PHONE-SITTING-PLAN-FIX-2 done | blind, §Reviews | 12-28 12:00 |
 | TELEMETRY-INTO-PRODUCT | 12-22 00:00 | MIGRATION-DOCS-INTO-RELEASE-FIX-REVIEW done | `claude/telemetry-into-product`; draft PR | 12-24 12:00 |
 | TELEMETRY-INTO-PRODUCT-REVIEW | 12-22 00:00 | TELEMETRY-INTO-PRODUCT done | blind, §Reviews; not merged | 12-25 12:00 |
 | PRODUCT-LAB-BOUNDARY-FIX | 12-22 00:00 | — | `claude/product-lab-boundary` | 12-23 12:00 |
@@ -430,6 +432,21 @@ Checked by: each command's flags read at the cited commit; the data recomputed b
 ### PHONE-SITTING-PLAN-FIX-REVIEW
 
 Blind, §Reviews: B1 and B2 closed, the minors as worded, nothing else changed.
+
+### PHONE-SITTING-PLAN-FIX-2
+
+*Plan.* Decides: which server image steps 1–3 run, one whose path rows carry `remote`. From
+`docs/queue/PHONE-SITTING-PLAN-FIX-REVIEW/findings.md`, on the run sheet only, corrected in place:
+* **B1**: options simplest first: (a) the registry's dev image of the `claude/release-v0` commit that holds `9d1c98fe4`,
+  named with its image run, a precondition of steps 1–3 in the table until that merge exists; (b) the dev image of P1's
+  server built on `claude/phone-sitting-builds`'s CI under this file's CI rules, saved as an artifact with its SHA-256,
+  `docker load`ed on the host. The "adds only server tests" sentence corrected. Ruled out: `aa8e4958e-dev` (no `remote`).
+* **m1, m2, n1** as the findings word them; nothing else.
+Checked by: the chosen image's server commit has `pub remote` in `lab/server-telemetry/src/path.rs`; the `up` line names it.
+
+### PHONE-SITTING-PLAN-FIX-2-REVIEW
+
+Blind, §Reviews: B1 closed, the minors as worded, nothing else changed; a second round past, `blocked` for the owner.
 
 ### TELEMETRY-INTO-PRODUCT
 
