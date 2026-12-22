@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 17:06 UTC
+heartbeat: 2026-12-22 17:30 UTC
 by: UXVsbntf
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 17:30 UTC: 17:30 run done, all three rules hold; result+docs pushed 9bc229895; gate running; next: gate log to ledger, draft PR into claude/release-v0, ledger.py done
 2026-12-22 17:06 UTC: 17:06 counted run at 88/162 rows, pushed; ends ~17:35
 2026-12-22 16:56 UTC: 16:56 counted run at 47/162 rows, pushed; ends ~18:00; then summary.py, verdict, docs, gate, draft PR
 2026-12-22 16:45 UTC: 16:45 counted run started 16:41 (lab/dav1d-fetch/run.sh, 162 loads, ~27 s each, ends ~18:00); rows pushed as they land to lab/dav1d-fetch/rows/2026-12-22.jsonl; on resume: rerun run.sh OUT FIRST_ROUND for the rounds missing, then summary.py, verdict into the evidence page, README/design lines, gate, draft PR into claude/release-v0
