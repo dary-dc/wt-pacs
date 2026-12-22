@@ -88,7 +88,7 @@ ARG VIEWS=view
 RUN client/transport/ts/build.sh --product && deploy/web-files.sh /web
 
 # ---------------------------------------------------------------- web
-FROM ${REGISTRY}/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS web
+FROM ${REGISTRY}/nginx:1.29-alpine-slim@sha256:c9366b8c560169b101ca0e5422ed063b20779e6454c2326b9c9704225c9b0c08 AS web
 COPY deploy/nginx/wt-pacs.conf.template deploy/nginx/visit-report.conf deploy/nginx/websocket.conf /etc/nginx/templates/
 COPY deploy/nginx/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --from=bundles /web/ /srv/wt-pacs/
