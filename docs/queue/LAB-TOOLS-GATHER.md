@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-22 00:08 UTC
-heartbeat: 2026-12-22 00:56 UTC
+heartbeat: 2026-12-22 01:05 UTC
 by: 4nQ4zr6V
 outputs: claude/lab-tools 20fbb0c42 (also claude/release-lab-tools), draft PR 601
 
@@ -19,3 +19,12 @@ outputs: claude/lab-tools 20fbb0c42 (also claude/release-lab-tools), draft PR 60
 2026-12-22 00:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: `claude/lab-tools` `20fbb0c42` (also `claude/release-lab-tools`), draft PR 601 into `claude/release-v0`, not merged.
+From the release's tip `aa8e4958e`, merged `--no-ff` at each reviewed commit, each checked against its review's status file, all matching: PR 592 `45954012a`, 583 `41066cd87`, 590 `c31d7bc7e`, 591 `a684cfa5a`, 586 `8e88798cf` (reviewed at `5ef59f0dc`; `8e88798cf` adds only the reviewer's line-doc note), 585 `3687932f5`, 584 `349dd3fed`. PR 590's page runs `downloader.js` identical to `56f32614f`'s.
+Conflicts kept both sides. PR 586 carries `claude/h3-outage`'s lab line on an older base: 52 conflicting files; every file its 62 new commits never touch is the release's version, the rest merged by hand (merge commit `8a059af28` says how).
+Two fixes of this branch, from CI's gate on the merged tree: two line docs over 12 288 B after the merges (trimmed, `3e309a124`); PR 584's README named two other-branch paths bare (`20fbb0c42`).
+Checked here: 12 node/python suites of the seven PRs pass; `cargo test -p switch-client` 16 passed. The container's gate stops at prerequisites (no WASM build); CI gate run 50936764426 at `20fbb0c42`: green, deploy green.
+Not run: switch-client's `cells.sh`/`emulate.sh` (root), the probe's Android build. `switches_test.py` passes but is not in the gate (PR 590 as reviewed).
+Outside `lab/`, `docs/`, `scripts/gate.sh`: `server/src/transport/server.rs` (PR 592's) and `client/transport/{consumer,downloader}.js`, `downloader.test.mjs` (PR 583's re-dial options, which the brief requires).
+For the owner: every reviewed lab tool now sits on one branch that passes the full gate, so later runs can name one build; its blind review (LAB-TOOLS-GATHER-REVIEW) is next. The tools from PR 583 change two client transport files (options that are off unless a lab page asks for them).
