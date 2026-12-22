@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:45 UTC
-heartbeat: 2026-12-22 17:45 UTC
+heartbeat: 2026-12-22 17:47 UTC
 by: ZkHVsvPN
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-22 17:47 UTC: checks rerun green at a32dd6c38 (voi 15/15, settle, check --zoom1); 3 mutants caught; own mutant 'size by width only' NOT caught; timing medians and counts recomputed, equal; next: merge onto release-v0 tip, rerun, result
 2026-12-22 17:45 UTC: claimed. Next: the brief.
 
 ## Result
