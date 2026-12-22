@@ -95,6 +95,8 @@ const unkept = new Set();
 /** Set once the cache did not keep a kept frame: the keep part asks nothing more. ask-model.md §12.12 R2 */
 let keepStopped = false;
 const refetched = new Set();
+/** Keyframes of the groups decoded again from the keyframe: a decode failing inside one again fails, so a frame that never decodes ends. */
+const regrouped = new Set();
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
@@ -724,11 +726,31 @@ function replace(d, reason) {
 }
 
 /** Its coded bytes went with the decoder: dispatched again from their copy or the cache, else asked of the wire again. */
-async function again(index, rec, reason) {
+function again(index, rec, reason) {
   rec.attempts += 1;
   if (rec.attempts >= ATTEMPTS) return fail(index, `${reason} (lost ${rec.attempts} times)`);
   rec.decoder = null;
   rec.priority = "ask";
+  fromKeyframe(index, reason);
+  bytesAgain(index, rec, reason);
+}
+
+/** The new decoder holds none of the group: its frames before `index` that no record holds are decoded again, and the page given them twice. */
+function fromKeyframe(index, reason) {
+  if (isKey(index)) return;
+  const key = index - (index % groupLength());
+  regrouped.add(key);
+  for (let j = key; j < index; j++) {
+    if (records.has(j)) continue;
+    record(j, "ask", now());
+    bytesAgain(j, records.get(j), reason);
+  }
+}
+
+/** Asked again since its decoder was lost, and a later frame of its group waits on it. */
+const isReference = (index) => records.get(index)?.decoder === null && !isKey(index + 1) && records.has(index + 1);
+
+function bytesAgain(index, rec, reason) {
   const copy = copies.get(index);
   copies.delete(index);
   if (copy) return inHand(index, rec, copy);
@@ -794,6 +816,8 @@ function spawn() {
     }
     else if (e.data.kind === "init-failed") lose(d, e.data.reason);
     else if (e.data.kind === "failed") {
+      // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
+      if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
       copies.delete(e.data.index);
       if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
       onDone(d);
@@ -1011,8 +1035,8 @@ async function command(e) {
     }
     if (m.kind === "check") return void watch();
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
-    // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
-    if (m.kind === "ack") return void records.delete(m.index);
+    // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
+    if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {
       const d = decoders.find((x) => x.id === m.decoder);
       return void (d && replace(d, `a frame from decoder ${d.id} could not be read on the page`));

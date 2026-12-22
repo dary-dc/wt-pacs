@@ -61,7 +61,7 @@ export class DownloaderClient {
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
   #ending = null;
-  /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
+  /** Per route, frames delivered `exact` true, false and unchecked; a frame its group decoded again counts again. docs/adr/exactness-in-production.md */
   #exact = {};
   /** Frames delivered since last filled: a failure of one is a decoder lost before the ack, dropped. docs/ARCHITECTURE.md §The downloader */
   #delivered = new Set();

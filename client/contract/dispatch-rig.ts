@@ -125,6 +125,21 @@ const wireOf = (msgs: Wire[]) =>
     m.op === "stream_frames" ? `stream_frames ${m.from}-${m.to}` : m.op === "request_frame" ? `request_frame ${m.frame}` : m.op,
   );
 
+/** Answers every `request_frame` sent from now on until stopped: a group decoded again from its keyframe asks the wire. */
+function answeringAsks(fake: WorkerFake, bytesOf: (i: number) => Uint8Array | Promise<Uint8Array>) {
+  let stopped = false;
+  void (async () => {
+    let seen = (await fake.controlMessages()).length;
+    while (!stopped) {
+      const msgs = (await fake.controlMessages()) as Wire[];
+      for (const m of msgs.slice(seen)) if (m.op === "request_frame") await fake.pushFrame(m.frame!, await bytesOf(m.frame!));
+      seen = msgs.length;
+      await settle(10);
+    }
+  })();
+  return () => void (stopped = true);
+}
+
 /** Before the first dial the fake refuses `controlMessages`: nothing is on the wire yet. */
 const onTheWire = (fake: WorkerFake, needle: string) =>
   until(async () => wireOf((await fake.controlMessages().catch(() => [])) as Wire[]).includes(needle));
@@ -817,9 +832,11 @@ async function av1Through(
   });
   c.want(payloads.map((_, i) => i));
   const frames = await Promise.all(payloads.map((n) => (typeof n === "string" ? fetched(n) : n)));
+  const stop = answeringAsks(fake, (i) => frames[i]);
   // All at once, so a decoder holds `perDecoder` of them together.
   await Promise.all(frames.map((b, i) => fake.pushFrame(i, b)));
-  await until(() => got.length + failures.length >= payloads.length, 8000);
+  await until(() => new Set([...got, ...failures].map((f) => f.frameIndex)).size >= payloads.length, 8000);
+  stop();
   c.close();
   await settle(50);
   spy.close();
@@ -1133,8 +1150,9 @@ async function aGroupDecodesOnOneDecoderInOrder(
 /**
  * A group decodes through WebCodecs as through dav1d-WASM: an 8-bit G = 8 series reaches WebCodecs
  * unit by unit, every frame its source's; a unit mid-group that gives neither a frame nor an error
- * fails by name, the rest of its group with it, and the next group is exact; a keyframe that is not
- * one is refused even by a decoder whose group was cut short. lab/av1/decode/latency
+ * has its group decoded again from the keyframe once, then fails by name, the rest of its group with
+ * it, and the next group is exact; a keyframe that is not one is refused even by a decoder whose
+ * group was cut short. lab/av1/decode/latency
  */
 async function aGroupDecodesThroughEitherDecoder(
   DownloaderClient: DownloaderCtor,
@@ -1156,6 +1174,8 @@ async function aGroupDecodesThroughEitherDecoder(
     const stalled = await av1Through(DownloaderClient, names.map((n, i) => (i === 3 ? asPayload(new Uint8Array([0x12, 0]), 8) : n)), mode, group);
     const refused = stalled.failures.map((f) => f.frameIndex).sort((a, b) => a - b).join() || "none";
     check(refused === "3,4,5,6,7", `${what}: a unit mid-group with no frame fails, and its group's rest (${refused})`);
+    const zeros = stalled.got.filter((f) => f.frameIndex === 0).length;
+    check(zeros === 2, `${what}: first its group is decoded again from the keyframe, once (frame 0 ${zeros} times)`);
     check((await inexact(G8, stalled.got, range(8, 19))) === "none", `${what}: the next group is still exact (inexact: ${await inexact(G8, stalled.got, range(8, 19))})`);
     // Group 0 left at frame 4 still holds its references: frame 9's bytes sent as a keyframe must not decode against them.
     const module = `/client/decode/${mode === "spy" ? "av1-webcodecs.js" : "av1-dav1d.js"}`;
@@ -1246,7 +1266,8 @@ async function askMidFill(DownloaderClient: DownloaderCtor, check: (c: boolean, 
 
 /**
  * A frame of a group that fails takes the rest of its group with it, each named, never decoded
- * against a broken reference; the next group decodes exactly. docs/av1/adr-unit.md §3 invariant 4
+ * against a broken reference, once a decode failing is tried again from the keyframe; the next group
+ * decodes exactly. docs/av1/adr-unit.md §3 invariant 4
  */
 async function aFailedFrameFailsTheRestOfItsGroup(
   DownloaderClient: DownloaderCtor,
@@ -1265,6 +1286,7 @@ async function aFailedFrameFailsTheRestOfItsGroup(
     const asks = range(0, 15).map((i) =>
       c.requestFrame(i).then((f) => void got.push(f), (e) => void rejected.push([i, String(e?.message ?? e)])));
     await until(async () => (await fake.controlMessages()).length >= 16);
+    const stop = answeringAsks(fake, (i) => (i === 3 ? new Uint8Array(0) : unit(G8, i)));
     // Refused last, on a quiet wire: 4..7 wait on 3, so its failure itself has to reach them.
     const order = how === "undecodable" ? range(0, 15) : [0, 1, 2, ...range(4, 15), 3];
     for (const i of order) {
@@ -1273,9 +1295,13 @@ async function aFailedFrameFailsTheRestOfItsGroup(
       else await until(() => got.length >= 11).then(() => fake.pushRefusal(i, "gone"));
     }
     await within(Promise.all(asks));
+    stop();
     const failed = new Set(failures.map((f) => f.frameIndex));
-    const decoded = got.map((f) => f.frameIndex).sort((a, b) => a - b).join();
+    const decoded = [...new Set(got.map((f) => f.frameIndex))].sort((a, b) => a - b).join();
     check(decoded === "0,1,2,8,9,10,11,12,13,14,15", `group: frame 3 ${how}, 4..7 never reach the page as frames (${decoded})`);
+    // Frame 0 was acknowledged long before: only the group decoded again from its keyframe brings it twice.
+    const zeros = got.filter((f) => f.frameIndex === 0).length;
+    check(zeros === (how === "undecodable" ? 2 : 1), `group: frame 3 ${how}, its group decoded again from the keyframe only where 3 failed its decode, once (frame 0 ${zeros} times)`);
     const named = rejected.sort((a, b) => a[0] - b[0]).filter(([i, why]) => i === 3 || /frame \d+ (of its group did not decode|was not decoded before it here)/.test(why));
     check(named.map(([i]) => i).join() === "3,4,5,6,7", `group: frame 3 ${how}, 3..7 each fail by name (${named.map(([i]) => i).join() || "none"} of ${rejected.length})`);
     check((await inexact(G8, got, [0, 1, 2, ...range(8, 15)])) === "none", `group: frame 3 ${how}, the frames that arrived are their sources'`);

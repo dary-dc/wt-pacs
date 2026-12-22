@@ -98,8 +98,9 @@ the frame.
   any depth: ≤ 10 bits as above; over 10 bits, where no probe is made, each frame is tried until WebCodecs refuses
   one, and that refusal sends the worker's later frames to dav1d. Every dav1d frame of it carries the refusal
   (`refusal` beside `path`), which the overlay shows. The owner's decision of 2026-11-09; §Depth cut. A WebCodecs
-  failure on a frame inside a group (G > 1) after its keyframe decoded there is not recovered: dav1d never saw the
-  keyframe, so that frame and the rest of its group fail by name, up to the next keyframe (read from the code, not run).
+  failure on a frame inside a group (G > 1) after its keyframe decoded there: dav1d never saw the keyframe, so the
+  frame fails, and the downloader decodes the group again from its keyframe on a new decoder, once a group a visit; failing again,
+  it and the rest of its group fail by name (*changed 2026-12-22*, `claude/replaced-decoder-group`: [`adr-unit.md`](adr-unit.md) §3).
 * **dav1d-WASM** (dav1d 1.5.4, emscripten 3.1.74, SIMD build) otherwise — an exact series' 12-bit top streams, no
   `VideoDecoder`, a failed probe, or a frame WebCodecs refused.
 * Both imported, and dav1d's glue and WASM fetched, when an AV1 series' decoder starts; each initialised on first use, memoised; an HTJ2K page fetches no AV1 code ([`lab/page-open/README.md`](../../lab/page-open/README.md) §Cold round trips by codec).
