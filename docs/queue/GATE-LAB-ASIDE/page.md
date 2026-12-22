@@ -52,7 +52,7 @@ deploying any commit; `renew.sh` installing the key world-readable; `server-star
 `host-setup.sh` without its compose check; `lab/cc-classify` added to the default workspace (`check_lab_absent.sh`).
 The two telemetry absence checks are unchanged in place and not mutated here (the client's needs the WASM client).
 
-`scripts/gate-parts_test.sh` (in the product part): 24 cases, each path set's entries for `server/`, `client/`, `deploy/`,
+`scripts/gate-parts_test.sh` (in the product part): 23 cases, each path set's entries for `server/`, `client/`, `deploy/`,
 `ingest/tools.sh`, `ingest/requirements.txt` and `scripts/gate.sh` removed in turn, the unknown-base fallback removed, the
 diff made against nothing: 8 of 8 caught.
 
