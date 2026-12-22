@@ -20,8 +20,10 @@ expect() {
 }
 expect '["product"]' docs/x.md
 expect '["product"]' README.md
-expect '["product"]' deploy/x.sh
 expect '["product"]' carrier/src/x.rs
+expect '["product"]' ingest/coded-frames/x.py
+expect '["product","lab"]' deploy/compose.yml
+expect '["product","lab"]' ingest/requirements.txt
 expect '["product","lab"]' lab/x.py
 expect '["product","lab"]' client/viewer/x.js
 expect '["product","lab"]' scripts/perf_campaign.mjs

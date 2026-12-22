@@ -4,7 +4,7 @@
 set -euo pipefail
 base=${1:-}
 head=${2:-HEAD}
-lab='^(lab|server|client|common|patched|patches|fixtures|scripts)/|^Cargo\.(toml|lock)$|^\.github/workflows/(gate|image)\.yml$'
+lab='^(lab|server|client|common|deploy|patched|patches|fixtures|scripts)/|^ingest/requirements\.txt$|^Cargo\.(toml|lock)$|^\.github/workflows/(gate|image)\.yml$'
 native='^(client/native|client/paint|common|server|lab/cc-classify|patched|patches)/|^ingest/tools\.sh$|^scripts/gate\.sh$|^Cargo\.(toml|lock)$|^\.github/workflows/gate\.yml$'
 if [[ -z $base ]] || ! changed=$(git diff --name-only "$base...$head" 2>/dev/null); then
   echo '["product","lab","native"]'
