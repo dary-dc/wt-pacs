@@ -34,8 +34,8 @@ Blind: this session wrote none of the work. Read against the row's brief and the
    answer. No time is quoted.
 8. **Gate.** Local `scripts/gate.sh --quick` stops at its prerequisite (no `client/transport/wasm/pkg`; the row's
    own result says the same); log beside this file. `gate.yml` does not run on `claude/local-link-ios`, so this
-   review pushed the same commit to `claude/release-local-link-ios` (§Merges of the network-change queue) and reads
-   CI's gate run `50947910482` there.
+   review pushed the same commit to `claude/release-local-link-ios` (§Merges of the network-change queue); CI's
+   gate run `50947910482` there at 8d6648d3d: **success**.
 
 ## Blockers
 
