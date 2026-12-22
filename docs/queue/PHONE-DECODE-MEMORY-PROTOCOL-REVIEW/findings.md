@@ -67,6 +67,7 @@ interval between samples so the limit can be checked against the rows.
 ## Note
 
 * The README's dry run uses a 90 × 70 frame held whole, so M's main case (decodes past the memory window) never ran off a
-  phone; the page and README say so. The rerun of the dry run in this container: see the result.
+  phone; the page and README say so. The dry run was not rerun here: `ingest/tools.sh` needs `meson`, not installed in
+  this container, to build OpenJPH's `ojph_compress` (the procedure forbids installing it); the fix row's dry run reruns it.
 * `scripts/gate.sh --quick` cannot run in this container: `client/transport/wasm/pkg/transport_wasm_bg.wasm` is missing and its
   toolchain is not installed (the procedure forbids installing it). No CI gate runs on this branch (§Merges: only `claude/release-*`).
