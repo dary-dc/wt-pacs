@@ -100,7 +100,7 @@ async function visit(server, arm) {
   const logAt = safeRead(server.log).length;
   writeFileSync(`/proc/${server.pid}/clear_refs`, "5");
   const before = proc(server.pid);
-  await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}`);
+  await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}${env.IDLE ? `&idle=${env.IDLE}` : ""}`);
   await tab.waitForFunction(() => globalThis.__session, null, { timeout: 180_000 });
   const session = await tab.evaluate(() => globalThis.__session);
   await context.close();

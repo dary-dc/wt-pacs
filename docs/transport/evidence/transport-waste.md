@@ -124,3 +124,12 @@ Predictions: L-off's CPU a MB above L-on's by at least 15 % (the GSO ceiling's �
 
 A limit of the first run: a compile ran beside it for about 20 s, over the exact series' round 4 (its four rows end
 15:37:00–15:37:14 UTC); §6 gives the exact medians with and without that round.
+
+## Amendment 3 · 2026-12-22, after the split run, before its rows
+
+Both runs fit CPU = *a* + *b* × MB across the two series with *a*, a session's fixed cost, 29–47 ms on WT against about
+5 ms on WS (*derived*, §6). To see whether a session costs CPU while nothing is asked, `rows/idle.jsonl`: WT and WS, a
+session that asks frame 0 (2.1 MB, exact series), then holds 3 s with nothing asked, then stops (`IDLE=3000`), 6 rounds in
+a Williams square, plain visits only. Prediction: WT's ticks for such a session under 5 (50 ms) and within 3 of WS's;
+refuted by more. Also from here: the received-datagram count is read only on visits where the server lost none, since
+the host's `InDatagrams` leaves out what the browser's socket dropped.

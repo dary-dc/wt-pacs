@@ -2,7 +2,10 @@
 // docs/transport/evidence/transport-waste.md §3. ?transport=ts|ws; the result is window.__session.
 import { DownloaderClient } from "/client/transport/consumer.js";
 
-const transport = new URLSearchParams(location.search).get("transport") || "ts";
+const query = new URLSearchParams(location.search);
+const transport = query.get("transport") || "ts";
+// idle=<ms>: open frame 0, hold the session that long with nothing asked, stop (amendment 3).
+const idle = Number(query.get("idle") || 0);
 const MODULES = { ts: undefined, ws: "/client/transport/ts/dist/ws-session.js" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -34,6 +37,12 @@ async function run() {
   };
   const t0 = performance.now();
   await ask(0);
+  if (idle) {
+    await sleep(idle);
+    client.close();
+    await sleep(1200);
+    return { frames: got.frames, unique: got.each.size, bytes: got.bytes, failed: got.failed, ms: Math.round(performance.now() - t0) };
+  }
   for (let i = 1; i <= 15; i++) {
     const at = performance.now();
     await ask(i);

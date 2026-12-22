@@ -22,7 +22,9 @@ def plain(rows):
         out.setdefault("cpu ms/MB (schedstat)", []).append(per_mb(r["run_ns"] / 1e6, r))
         out.setdefault("switches/MB", []).append(per_mb(r["voluntary"] + r["involuntary"], r))
         out.setdefault("HWM rise MB", []).append(r["hwm_rise_kb"] / 1024)
-        out.setdefault("datagrams in/MB", []).append(per_mb(acks, r))
+        # The host's InDatagrams misses what the browser's socket dropped: read only where the server lost none.
+        if not p or p["lost"] == 0:
+            out.setdefault("datagrams in/MB", []).append(per_mb(acks, r))
         out.setdefault("frames", []).append(r["session"]["frames"])
         out.setdefault("MB delivered", []).append(r["session"]["bytes"] / 1e6)
         if p:
@@ -45,21 +47,23 @@ def traced(rows):
 
 def main(path):
     rows = [json.loads(line) for line in open(path)]
-    misses = [r for r in rows if r["session"].get("failed") or r["session"].get("unique") != 50 or "error" in r["session"]]
+    misses = [r for r in rows if r["session"].get("failed") or r["session"].get("unique") not in (1, 50) or "error" in r["session"]]
     rows = [r for r in rows if r not in misses]
     print(f"rows {len(rows)}, misses {len(misses)}: {[(m['series'], m['round'], m['arm'], m['mode']) for m in misses]}")
     for series in dict.fromkeys(r["series"] for r in rows):
         table = {}
-        for arm in ("WT", "WS"):
+        arms_here = list(dict.fromkeys(r["arm"] for r in rows))
+        for arm in arms_here:
             mine = [r for r in rows if r["series"] == series and r["arm"] == arm]
             for mode, fn in (("plain", plain), ("traced", traced)):
                 for k, v in fn([r for r in mine if r["mode"] == mode]).items():
                     table.setdefault(k, {})[arm] = (statistics.median(v), min(v), max(v), len(v))
-        print(f"\n{series}\n| count | WT median (min–max, n) | WS median (min–max, n) | WT ÷ WS |\n| --- | --- | --- | --- |")
+        head = " | ".join(f"{a} median (min–max, n)" for a in arms_here)
+        print(f"\n{series}\n| count | {head} | WT ÷ WS |\n| --- |{' --- |' * len(arms_here)} --- |")
         for k, arms in table.items():
             cell = lambda a: "—" if a not in arms else f"{arms[a][0]:.4g} ({arms[a][1]:.4g}–{arms[a][2]:.4g}, {arms[a][3]})"
             ratio = f"{arms['WT'][0] / arms['WS'][0]:.3g}" if "WT" in arms and "WS" in arms and arms["WS"][0] else "—"
-            print(f"| {k} | {cell('WT')} | {cell('WS')} | {ratio} |")
+            print(f"| {k} | {' | '.join(cell(a) for a in arms_here)} | {ratio} |")
 
 
 if __name__ == "__main__":
