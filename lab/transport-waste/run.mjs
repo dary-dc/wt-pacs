@@ -68,7 +68,7 @@ function harvest(server) {
   const report = JSON.parse(safeRead(`${T}/${server.port}.telemetry.json`) || "{}");
   const frames = (report.server_frames ?? []).map((r) => [r.frame_index, r.t_serve_us, r.read_us, r.write_us]);
   const path = lines(`${T}/${server.port}.path.jsonl`)
-    .map((r) => [r.unix_ms, r.cwnd, r.rtt_us, r.lost_packets, r.sent_packets, r.closed]);
+    .map((r) => [r.unix_ms, r.cwnd, r.rtt_us, r.lost_packets, r.sent_packets, r.closed, r.sent_bytes, r.lost_bytes]);
   const asks = safeRead(server.log).split("\n").filter((l) => l.includes("ask written")).map((l) => [
     Date.parse(l.split(/\s+/)[0]), Number(l.match(/frame=(\d+)/)[1]), Number(l.match(/cwnd=(\d+)/)[1]), Number(l.match(/rtt_us=(\d+)/)[1]),
   ]);
