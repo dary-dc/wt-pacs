@@ -1,0 +1,48 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+chromium 159.0.8154.112
+round 0 built: 40/40 frames, 0 re-dials, 0 retried GETs
+round 0 release: 40/40 frames, 0 re-dials, 0 retried GETs
+round 1 release: 40/40 frames, 0 re-dials, 0 retried GETs
+round 1 built: 40/40 frames, 0 re-dials, 0 retried GETs
+round 2 built: 40/40 frames, 0 re-dials, 0 retried GETs
+round 2 release: 40/40 frames, 0 re-dials, 0 retried GETs
+chromium 159.0.8154.112
+round 0 built: 40/40 frames, 1 re-dials, 0 retried GETs
+round 0 release: 40/40 frames, 1 re-dials, 0 retried GETs
+round 1 release: 40/40 frames, 1 re-dials, 0 retried GETs
+round 1 built: 40/40 frames, 1 re-dials, 0 retried GETs
+round 2 built: 40/40 frames, 1 re-dials, 0 retried GETs
+round 2 release: 40/40 frames, 1 re-dials, 0 retried GETs
+chromium 159.0.8154.112
+round 0 built: 40/40 frames, 1 re-dials, 0 retried GETs
+round 0 release: 40/40 frames, 1 re-dials, 0 retried GETs
+round 1 release: 40/40 frames, 1 re-dials, 0 retried GETs
+round 1 built: 40/40 frames, 1 re-dials, 0 retried GETs
+round 2 built: 40/40 frames, 1 re-dials, 0 retried GETs
+round 2 release: 40/40 frames, 1 re-dials, 0 retried GETs
+{"round": 0, "arm": "built", "outcomes": ["moved", "moved"], "sessions": 1, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [0], "redials": 0, "longest_wait_ms": 46}, {"to": "rebind", "outcome": "moved", "moved_sessions": [0], "redials": 0, "longest_wait_ms": 47}]}
+{"round": 0, "arm": "release", "outcomes": ["moved", "moved"], "sessions": 1, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [1], "redials": 0, "longest_wait_ms": 46}, {"to": "rebind", "outcome": "moved", "moved_sessions": [1], "redials": 0, "longest_wait_ms": 46}]}
+{"round": 1, "arm": "release", "outcomes": ["moved", "moved"], "sessions": 1, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [2], "redials": 0, "longest_wait_ms": 47}, {"to": "rebind", "outcome": "moved", "moved_sessions": [2], "redials": 0, "longest_wait_ms": 46}]}
+{"round": 1, "arm": "built", "outcomes": ["moved", "moved"], "sessions": 1, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [3], "redials": 0, "longest_wait_ms": 45}, {"to": "rebind", "outcome": "moved", "moved_sessions": [3], "redials": 0, "longest_wait_ms": 46}]}
+{"round": 2, "arm": "built", "outcomes": ["moved", "moved"], "sessions": 1, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [4], "redials": 0, "longest_wait_ms": 46}, {"to": "rebind", "outcome": "moved", "moved_sessions": [4], "redials": 0, "longest_wait_ms": 45}]}
+{"round": 2, "arm": "release", "outcomes": ["moved", "moved"], "sessions": 1, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [5], "redials": 0, "longest_wait_ms": 46}, {"to": "rebind", "outcome": "moved", "moved_sessions": [5], "redials": 0, "longest_wait_ms": 46}]}
+{"round": 0, "arm": "built", "outcomes": ["died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 3070}]}
+{"round": 0, "arm": "release", "outcomes": ["died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 6471}]}
+{"round": 1, "arm": "release", "outcomes": ["died"], "sessions": 2, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 6471}]}
+{"round": 1, "arm": "built", "outcomes": ["died"], "sessions": 2, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 3058}]}
+{"round": 2, "arm": "built", "outcomes": ["died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 3057}]}
+{"round": 2, "arm": "release", "outcomes": ["died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 6493}]}
+{"round": 0, "arm": "built", "outcomes": ["moved", "died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [18], "redials": 0, "longest_wait_ms": 46}, {"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 3058}]}
+{"round": 0, "arm": "release", "outcomes": ["moved", "died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [20], "redials": 0, "longest_wait_ms": 47}, {"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 6478}]}
+{"round": 1, "arm": "release", "outcomes": ["moved", "died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [22], "redials": 0, "longest_wait_ms": 46}, {"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 6473}]}
+{"round": 1, "arm": "built", "outcomes": ["moved", "died"], "sessions": 2, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [24], "redials": 0, "longest_wait_ms": 47}, {"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 3054}]}
+{"round": 2, "arm": "built", "outcomes": ["moved", "died"], "sessions": 2, "failed": 0, "wait_before_ms": 46, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [26], "redials": 0, "longest_wait_ms": 47}, {"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 3058}]}
+{"round": 2, "arm": "release", "outcomes": ["moved", "died"], "sessions": 2, "failed": 0, "wait_before_ms": 45, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "moved", "moved_sessions": [28], "redials": 0, "longest_wait_ms": 46}, {"to": "cut", "outcome": "died", "moved_sessions": [], "redials": 1, "longest_wait_ms": 6471}]}
+rows in /tmp/claude-0/dry
