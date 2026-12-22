@@ -94,3 +94,64 @@ than its wire bytes, because the page stopped collecting the worker's reads when
 can reach it later. The page now collects for 300 ms after the frame, and a frame whole before the cut is voided as
 that and not as "no frame". The run starts again from its first try, same seed, nothing else changed; the stopped
 run's rows are kept, void, beside the counted ones.
+
+## Results, 2026-12-22 (*measured*; `savedMs` *derived*)
+
+Run as registered from `aaf86b43e` (page first pushed at `90cc3f746`), 180 tries, 00:44–00:58 UTC; rows
+`claude/work-ledger:docs/queue/FILL-CUT-COST/rows-2026-12-22.jsonl.gz`, the log beside them, the table by
+`python3 lab/fill-cut/summary.py`. Median [min … max] over the kept tries of each arm:
+
+| cell | bytes | n | voids | received twice, B | re-dial → frame, ms | saved by an offset, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10M-40 | 30000 | 15 | 0 | 14299 [7149 … 28583] | 155.1 [153.6 … 197.8] | 10.7 [5.4 … 21.9] |
+| 10M-40 | 262144 | 13 | 2 whole before the cut | 100534 [52859 … 234182] | 449.1 [370.2 … 482.3] | **106.3** [47.2 … 292.8] |
+| 10M-40 | 1000000 | 15 | 0 | 422613 [171377 … 882568] | 1061.8 [994 … 1123.4] | **248.6** [7.8 … 743] |
+| 10M-80 | 30000 | 15 | 0 | 11439 [7143 … 27155] | 276 [273.9 … 358.8] | 8.6 [5.2 … 21.1] |
+| 10M-80 | 262144 | 15 | 0 | 162808 [30011 … 234173] | 553.1 [543.4 … 566.3] | **215.9** [24.3 … 283.1] |
+| 10M-80 | 1000000 | 15 | 0 | 647939 [152813 … 954600] | 1213.1 [1137.3 … 1290.9] | **551.1** [0 … 910] |
+| 50M-40 | 30000 | 13 | 2 whole before the cut | 21437 [14299 … 28583] | 132 [131.2 … 174.1] | 3.5 [2.4 … 4.2] |
+| 50M-40 | 262144 | 15 | 0 | 112835 [44291 … 228468] | 197.2 [182.8 … 238.8] | 33.9 [7.2 … 61.1] |
+| 50M-40 | 1000000 | 15 | 0 | 278414 [112829 … 695091] | 363.3 [324.7 … 454.2] | 59.8 [24.1 … 197.3] |
+| 50M-80 | 30000 | 9 | 3 relay, 3 whole before the cut | 18587 [15729 … 27155] | 335.4 [252.9 … 336.4] | 5 [3.6 … 6.4] |
+| 50M-80 | 262144 | 15 | 0 | 179951 [57143 … 237030] | 382.9 [368.2 … 459.9] | **100.5** [52.5 … 124.2] |
+| 50M-80 | 1000000 | 15 | 0 | 626601 [165671 … 897713] | 634.1 [529.6 … 752.2] | **129.1** [53.1 … 417.2] |
+
+Every kept try re-dialled once (by the 3 s stall) and got its frame whole; the stall itself is not in these
+columns. "Received twice" runs above `u` × the frame because the cut lands a read or more after the threshold.
+
+**Against the theory.** Not refuted by its own tests (no 30 kB arm over 100 ms; the 1 MB arms at 10 Mbit/s well
+over), but §4's slow-start arithmetic under-predicted every 80 ms cell: 262 kB at 10M-80 saved 216 ms against
+~65, 1 MB at 50M-80 129 against ~40. The rows show why in shape (*derived*, from the reads of the first 10M-80
+262 kB try): the new session runs at the link's rate within about a round trip of its handshake, then stalls about a
+round trip on a loss before the frame's tail, and a shorter transfer finishes before that stall. *Theory, not
+tested:* the server's default controller is BBR (`server/src/main.rs`'s default), whose startup ramps faster than
+the doubling from 12 000 B the arithmetic assumed, and overshoots a one-round-trip queue.
+
+**Fixture checks.** Stream goodput from the new session's handshake to the frame's last byte, 1 MB arms, median
+[min … max] Mbit/s: 10M-40 8.2 [8.1 … 8.8], 10M-80 7.8 [7.6 … 8.3], 50M-40 30.4 [24.5 … 36.3], 50M-80 17.8
+[14.7 … 22.8] (*derived*): at 50 Mbit/s the transfer is still ramping when a 1 MB frame ends, so those cells test
+the start of a session, not its rate. Three tries were void on the relay's own timing (p99 1.02–1.48 ms), all
+30 kB at 50M-80.
+
+### Verdict, by the registered rule
+
+**Over 100 ms**, so the candidate goes to *Open* for a design, in **four of the twelve arms clearly** — 1 MB at
+10M-40, 10M-80 and 50M-80, 262 kB at 10M-80 — and **two at the line** (262 kB at 10M-40, 106 ms; at 50M-80,
+100.5 ms). Never on 30 kB frames (≤ 11 ms median in every cell), and not at 50M-40 for any size (≤ 60 ms).
+
+*Scope:* one 4-core cloud container, headless Chromium, loopback through the single-threaded userspace relay (no
+radio, no netem, no random loss: every loss is the relay's tail drop), random-byte frames of three sizes, one frame
+asked at a time (not a fill), the cut at a byte fraction uniform on [0.1, 0.9], 9–15 kept tries an arm. The saving
+is a counterfactual on the same try, not a built resume: a real offset re-ask would add its own bytes and code and
+might meet different losses. Nothing here is a phone's time.
+
+## For the owner, in plain words
+
+When the network drops in the middle of a frame, the client today throws away the part of that frame it already
+had and downloads the whole frame again. We measured how much time that wastes after the reconnect. For small
+frames (about 30 kB, a CT slice) it is about 10 ms: not worth anything. For frames of a quarter to one megabyte it
+is 0.1 to 0.55 s on slow (10 Mbit/s) or far (80 ms) links, and under 0.1 s on a fast, near one. That clears the
+bar this question set (100 ms), so "continue a frame from where it stopped" stays on the list for a design. Two
+things keep it small in practice: the client first needs about 3 seconds to notice the drop, which dwarfs this
+saving, and it only matters for large frames on slow or distant links. If the 3-second notice gets shorter, this
+saving becomes a larger share of the wait.

@@ -67,6 +67,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   (the cellular sitting's cell T). Off the host its fill was no slower on clean datacenter paths (a reading, not a rate).
 * **T7** host networking in the deploy: rootful publish ties host networking off the host (one matched pair, 2 768
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
+* **Fill cut cost** (2026-12-22): what re-asking a cut frame whole costs against resuming it by offset;
+  over 100 ms on 262 kB–1 MB frames at 10 Mbit/s or 80 ms, so open for a design. `claude/fill-cut-cost`, draft PR;
+  [`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); the tool `lab/fill-cut/`.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
