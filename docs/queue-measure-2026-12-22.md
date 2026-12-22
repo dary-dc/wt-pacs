@@ -207,6 +207,8 @@ Closes 2026-12-29 23:59 UTC.
 | WANT-ORDER-ONCE-REVIEW | 12-22 15:50 | WANT-ORDER-ONCE done | blind, §Reviews; not merged | 12-28 12:00 |
 | KEPT-PASS-ON-NEED | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/kept-pass-on-need` from `claude/release-v0`; tests that fail first; an interleaved run; draft PR | 12-27 12:00 |
 | KEPT-PASS-ON-NEED-REVIEW | 12-22 15:50 | KEPT-PASS-ON-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
+| KEEP-SET-BESIDE-ORDER | 12-22 17:40 | KEPT-PASS-ON-NEED-REVIEW done | `claude/keep-set-beside-order` from `claude/kept-pass-on-need` (its review's fixes in); tests that fail first; an interleaved run; draft PR into `claude/release-v0` | 12-28 12:00 |
+| KEEP-SET-BESIDE-ORDER-REVIEW | 12-22 17:40 | KEEP-SET-BESIDE-ORDER done | blind, §Reviews; not merged | 12-29 12:00 |
 | CACHE-WRITE-NO-COPY | 12-22 15:50 | WASTE-CLIENT-REVIEW done | `claude/cache-write-no-copy` from `claude/release-v0`; a test that fails first; an interleaved run; draft PR | 12-27 12:00 |
 | CACHE-WRITE-NO-COPY-REVIEW | 12-22 15:50 | CACHE-WRITE-NO-COPY done | blind, §Reviews; not merged | 12-28 12:00 |
 | WEBSOCKET-CLOSE-LAG (from here: appended by GOODBYE-ENDS-FILL, 12-22 16:05) | 12-22 16:05 | — | `claude/websocket-close-lag` from `claude/release-v0`; page pushed before its run; rows; the fix behind a test that fails first; draft PR | 12-27 12:00 |
@@ -1187,6 +1189,18 @@ want's next frames read in its order, at most as many as the decoders take). Che
 the order of reads unchanged on a scripted reopen and a jump; a test counting passes, failing on the parent.
 *WASTE-CLIENT-REVIEW M1 (12-22):* `serveKept` is also the only re-rank of the queued frames by a new want
 (`downloader.js` `queued.sort`): (a) keeps it on a want change, and a test checks the decode queue's order after a cold jump.
+
+### KEEP-SET-BESIDE-ORDER
+
+Appended by KEPT-PASS-ON-NEED (12-22 17:40): its (a) removed the cold pass (`owed` 810 776 → 600, `serveKept` 16.6 % → 0 %
+of the downloader's busy samples) and left the reopen's unchanged, 22.7 % (`claude/work-ledger:docs/queue/KEPT-PASS-ON-NEED/read.txt`;
+`docs/client/evidence/cache-plan.md` §11.17 on `claude/kept-pass-on-need`). *Plan.* On a reopen every frame of the want is kept
+until read, so `keptForWant` stays set and each event filters the whole decode order. Simplest first: (a) the pass walks
+`order` (the want's frames not in hand, in its order once `unqueue` re-inserts at its place, not at the end) plus the queued
+and reading frames, not `decodeAt`; (b) only if (a) still shows: the want's kept, unread frames kept as a set beside the
+order, updated where `order`, a read and a cache write change it. Rules kept: cache-plan.md §11.16 and §11.17. Checks: the
+downloader's tests (S1–S14 unchanged); a test counting `owed` on a reopen of 200 kept frames, failing on the parent; the read
+order on a scripted reopen and a jump unchanged. Expected: reopen `serveKept` below 5 % of the downloader's busy samples.
 
 ### CACHE-WRITE-NO-COPY
 

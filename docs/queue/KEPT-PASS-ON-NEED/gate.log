@@ -1,0 +1,31 @@
+== gate.sh --quick stopped at its prerequisites: client/transport/wasm/pkg/transport_wasm_bg.wasm is not built in this container (no install made); the client-side steps run by hand:
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 441 files, 4862 links, 5545 backticked paths (378 named beside their commit or removal); 3 unresolved
+exit 1
+== scripts/check_personal_paths.sh
+no personal path
+exit 0
+== node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+exit 0
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+exit 0
+== node client/view/controller.test.mjs
+controller: 79/79 passed
+exit 0
+== node client/view/window.test.mjs
+ok a group in flight when the want moves is not asked again from its keyframe
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+exit 0
+== check_links: the same 3 unresolved on the parent 55da266aa (pre-existing)
+== line docs: docs/lines/client.md 12285 bytes (limit 12 288) at 170fe89bb
