@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:27 UTC
-heartbeat: 2026-12-22 16:27 UTC
+heartbeat: 2026-12-22 16:30 UTC
 by: SEQwHX7G
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Verdict: "ready to merge: branch, commit" or fix rows appended to the queue file
 
 ## Resume
 
+2026-12-22 16:30 UTC: findings pushed (docs/queue/WASTE-TRANSPORT-FIX-REVIEW/findings.md): blockers closed, n1-n4 minor; next: append WASTE-TRANSPORT-UNITS(+REVIEW) to queue-measure-2026-12-22.md, line doc on claude/waste-transport, ledger.py done
 2026-12-22 16:27 UTC: claimed. Next: the brief.
 
 ## Result
