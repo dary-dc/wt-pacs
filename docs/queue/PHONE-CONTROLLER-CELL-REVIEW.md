@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:07 UTC
-heartbeat: 2026-12-22 18:10 UTC
+heartbeat: 2026-12-22 18:11 UTC
 by: eZg8q8fv
-outputs: (none yet)
+outputs: findings docs/queue/PHONE-CONTROLLER-CELL-REVIEW/findings.md; fix rows ledger 4de4e4100; PR 653 not ready
 
 ## Plan
 
@@ -22,3 +22,11 @@ Checked by: commands' output quoted in `docs/queue/PHONE-CONTROLLER-CELL-REVIEW/
 2026-12-22 18:07 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22, blind review: **not ready to merge**; PHONE-CONTROLLER-CELL-FIX and its review appended (ledger 4de4e4100). Findings: `docs/queue/PHONE-CONTROLLER-CELL-REVIEW/findings.md`.
+Read: §Sitting C (ledger 7e71ee8c4, da2c5ecc5), PR 653 at `claude/phone-controller-cell` daec7367f. Sources checked verbatim; B5 (`0e3174c89`) has all three controllers and telemetry, arms at the product's flags; 39 opens, 3.5 GB, 13.9 / 19.3 GB and the 10-of-12 sign threshold recomputed; scope inside the brief.
+B1: the rule's "neither F nor J higher" passes a candidate slower in 9 of 12 pairs by any margin, so `bbr-bound` could be proposed on R while slower; fix: bound the median ratio too, re-push the rule before any row.
+B2: README and page say a wait asked between a switch's `issued` and return counts after it; `across_switch()` splits at the return and never reads `issued` (shown: a 2 400 ms wait lands in "before the switch").
+Minor: m1 `EARLY_S` and the min start untested (3 of 17 mutants survive); m2 28 B headers on IPv6 (48 B); m3 no clock-offset check for the join; m4 `--most-mb 3200` under the derived 3.5 GB.
+Tests rerun: viewer_cells 48, controllers 5, phone_test 35 pass; comment budget ok. Not run: gate past its WASM prerequisite (no wasm32 target; log here); no CI on the branch. Fixtures: one cloud container, fakes only; nothing on a phone or the lab host. Line doc not touched: the branch is the work's, the fix row updates it.
+For the owner: the evening's plan is sound, but its rule could adopt a setting slightly slower for readers, and a promised Wi-Fi-switch correction is not yet in the code; both are queued as one small fix with its review.
