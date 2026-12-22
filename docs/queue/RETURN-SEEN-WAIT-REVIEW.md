@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:11 UTC
-heartbeat: 2026-12-22 20:12 UTC
+heartbeat: 2026-12-22 20:14 UTC
 by: J9EsndNw
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: each step's commands and outputs in `docs/queue/RETURN-SEEN-WAIT-REV
 
 ## Resume
 
+2026-12-22 20:14 UTC: test passes on 7183d705a, fails on parent; mutants M1-M3 redone + 2 own (no left check, no promote pump) all killed; diag split recomputed from raw stamps: round 2 D had 31-33 decoding 429 ms of its 559 ms return, page §4 says one or none (m1); next: gate --quick, findings.md, fix rows
 2026-12-22 20:12 UTC: page before rows confirmed by GitHub push times (page 18:52:35 < smoke 19:10; §5 19:22:17 < fix-smoke 19:22:32); split.py and summary.py outputs reproduce; independent recompute matches; next: test + mutants on branch review-rsw (node client/transport/downloader.test.mjs)
 2026-12-22 20:11 UTC: claimed. Next: the brief.
 
