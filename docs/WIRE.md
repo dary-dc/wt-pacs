@@ -242,6 +242,68 @@ the window alone gave the same asks, so the gain is the window's. A rerun beside
 queue with the window as the candidate, its one fill cost +31 ms at 103/92 CoDel, the strict reading undecided on that
 host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.md`](client/evidence/ask-during-a-fill.md).
 
+### Proposed: the server names what an ended fill did not write (2026-12-22)
+
+*Proposed 2026-12-22, a wire change; built behind its tests on `claude/fill-written-once` once this text is pushed.*
+
+**The defect (measured).** On a jump during a fill the server writes the frames in flight at the ask twice: frames
+written ÷ needed 1.24–1.29 on every QUIC arm and form, 1.00 over the WebSocket
+([`transport/evidence/the-window-from-the-delivered-rate.md`](transport/evidence/the-window-from-the-delivered-rate.md) §9).
+**The cause (read):** the downloader re-issues the rest of the run on the asked frame's envelope head, and on a want
+that moves it forgets the ended run's frames when the ask lands, "what the run wrote is here by then". Both held on the
+shared stream; with the asked frame's stream ranked above the fill's (§Media streams) the ask comes first, the re-ask
+names frames the run already wrote, and the server writes them again.
+
+**Why the client cannot fix it alone (read).** The client must tell a frame the ended fill wrote, still on its way, from
+one it never wrote. With one stream a frame, an unwritten frame and an unarrived one look the same: no stream, no
+bytes. Waiting for quiet costs a round trip or more on every jump; re-asking costs the duplicate. So the server says.
+
+**The options.**
+
+* **(a) The server skips frames it already wrote** in the session and was not asked to stop; an ask is always served.
+  Ruled out: the view's store trims to a budget (`client/view/controller.js`), so a frame received, evicted and
+  wanted again rides a fill the server would skip, and the client waits for it until its stall; a page loaded before
+  the change forgets the ended run's frames, drops their late copies, re-asks them and is skipped the same way. The
+  server would also keep a set per session.
+* **(b) The server names where it ended the fill. Proposed.** A message that ends a running fill with frames left
+  (a `request_frame`, a `stream_frames`, an `end_stream`) is answered on the control stream, before the next frame is
+  written, by `{"op":"fill_ended","next":N,"to":B}`: the fill wrote what it wrote before `N`, and wrote none of
+  `N..=B` but the frames an ask had served (`fill_resumes`, lab only). No state is kept past the message; a fill that
+  ran to its end, or ended with nothing left, sends none.
+
+**The client under (b).** An ask during a fill re-issues nothing on the asked frame's head: the run's frames stay owed
+until each lands or a `fill_ended` names it unwritten, which asks it again at once; a run whose every frame landed, or
+whose last frame an ask took, has ended without one. A run the want's head left is kept the same way. A frame the want dropped is forgotten as today
+(its stream stopped if its head is in, its late copy dropped otherwise). The session's loss forgets every ended frame,
+as the replacement wrote none.
+
+**Against the other clauses.**
+
+* **A refusal.** A `stream_frames` outside the series is refused with one `frame_error`; the fill it ended, if one ran,
+  gets its `fill_ended` first. A refused range starts no fill, so none follows.
+* **A resumed or recycled session.** A new session wrote nothing; the client forgets the ended frames on the old one's
+  retirement and asks them on the new, as it asks its owed asks.
+* **A stopped stream.** A stopped frame counts served on the server (§FoD messages), so it lies before `N`; the client
+  stopped it itself and no longer owes it, or the want still holds it and the client asks it again as today.
+* **The WebSocket.** The same message; the socket is ordered, so it arrives after every frame the fill wrote.
+* **A late `fill_ended`** (theory, not seen in any row): one that reaches the client after it issued a later run, every
+  frame of the ended one having landed or been asked meanwhile. The session hands it to the running fill, which acts
+  on its run only when the message names it (`to` the run's last frame, `next` within the run); otherwise it asks
+  again only the frames of an ended run it names unwritten, and the later run goes on. An earlier version of this
+  clause had the later run end, its frames in flight written twice; corrected 2026-12-22 by review.
+* **A client built before the change.** The TypeScript client ignores an op it does not know and pays the duplicate, as
+  today. The WASM client's control reader fails to decode the op and stops: after its first jump mid-fill it reads no
+  `frame_error`, so a refused ask waits for its timeout. The native client ends its session on it. All three read it
+  from this change on. An earlier version of this clause said every page loaded before the change ignores the message;
+  that holds for the TypeScript client only (corrected 2026-12-22 by review). Whether a server sending it may meet the
+  older WASM and native clients is open for the owner.
+
+**Checked by:** a planner test (an ask mid-fill yields the ended range before the ask is served) and a downloader
+test (a late frame of an ended run is kept, and only the frames named unwritten are asked again), each failing
+without the change; the contract suites; the sent-bytes rig's jump kind, today against the change, interleaved,
+`c40` and `c150`: the jump's unshown share from 0.24–0.29 to under 0.02, J and F `tie` or `better`
+(`aa_rule.py --bar 0.05`).
+
 ## The opening ask
 
 On by default; `series-server --opening-ask false` turns it off. The session URL may carry

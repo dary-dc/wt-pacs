@@ -44,7 +44,7 @@ export class TransportSession extends FrameSession {
     const controlWriter = bi.writable.getWriter();
     const session = new TransportSession(transport, controlWriter, options);
     // The server is already pushing it, so the run is armed and never asked for.
-    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError, fill.onEnded);
 
     session.watchClosed();
     session.pumpUni(transport.incomingUnidirectionalStreams);

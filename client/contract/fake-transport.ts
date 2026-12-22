@@ -119,6 +119,11 @@ export class FakeTransport {
     this.control?.enqueue(encodeFodMsg({ op: "frame_error", frame_index: index, reason }));
   }
 
+  /** The server ending a fill having written none of `next..=to`: one `fill_ended` on control. */
+  pushFillEnded(next: number, to: number) {
+    this.control?.enqueue(encodeFodMsg({ op: "fill_ended", next, to }));
+  }
+
   /** One frame on its own uni stream — the per-frame mode. */
   pushFrame(index: number, codestream: Uint8Array) {
     this.pushOnOneStream([[index, codestream]]);

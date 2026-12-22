@@ -34,7 +34,7 @@ export class TransportSession {
     }
     for (const dial of dials) dial.then((s) => s !== winner && s.close(), () => {});
     overTcpWon = winner instanceof OverTcp;
-    if (fill && !overTcpWon) winner.fillFrames(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (fill && !overTcpWon) winner.fillFrames(fill.from, fill.to, fill.onFrame, fill.onError, fill.onEnded);
     return winner;
   }
 }

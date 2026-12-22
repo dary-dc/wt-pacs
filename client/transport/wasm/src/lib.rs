@@ -42,9 +42,10 @@ impl TransportSessionHandle {
         to: u32,
         on_frame: js_sys::Function,
         on_error: Option<js_sys::Function>,
+        on_ended: Option<js_sys::Function>,
     ) -> Result<f64, JsValue> {
         self.inner
-            .fill_frames(from, to, on_frame, on_error)
+            .fill_frames(from, to, on_frame, on_error, on_ended)
             .map_err(|e| JsValue::from_str(&e))
     }
 

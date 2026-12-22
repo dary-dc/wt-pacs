@@ -27,6 +27,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | media streams | how the server lays frames on QUIC: one uni stream a frame, asks ranked above the fill ([`WIRE.md`](WIRE.md) §Media streams); *stream mode* named the choice while there was one, to 2026-12-02 |
 | ask | a request for one frame, `request_frame`, served next |
 | fill | frames the server pushes in index order, `stream_frames`; on the wire one contiguous **run** at a time |
+| ended fill | a fill a later message stopped between two frames; the server names the frames it did not write, `fill_ended` (*proposed* 2026-12-22, [`WIRE.md`](WIRE.md) §An ask during a fill) |
 | the opening ask | an ask or a fill carried in the session URL, served behind the accept |
 | early SETTINGS | the server's SETTINGS in its handshake flight, at 0.5 RTT (a crate patch, `settings-in-handshake`) |
 | tile | the server's read of one asked frame (`TileReader`); not a codec's tile, which is said in full ("AV1 tile", "HTJ2K tile") |

@@ -24,6 +24,7 @@ export class StubTransport {
   private inFlight = 0;
   private serverFreeAt = 0;
   private media!: ReadableByteStreamController;
+  private toClient!: ReadableStreamDefaultController<Uint8Array>;
   private readonly link: StubLink;
 
   constructor(url: string, opts: unknown) {
@@ -42,7 +43,7 @@ export class StubTransport {
   }
 
   async createBidirectionalStream() {
-    const readable = new ReadableStream<Uint8Array>();
+    const readable = new ReadableStream<Uint8Array>({ start: (c) => void (this.toClient = c) });
     const writable = new WritableStream<Uint8Array>({
       write: (chunk) => {
         if (this.link.failWrites) throw new Error("the control stream was reset");
@@ -53,6 +54,15 @@ export class StubTransport {
   }
 
   close() {}
+
+  /** A server message on the control stream, framed as the server frames it. */
+  control(msg: object) {
+    const body = new TextEncoder().encode(JSON.stringify(msg));
+    const out = new Uint8Array(4 + body.length);
+    new DataView(out.buffer).setUint32(0, body.length, true);
+    out.set(body, 4);
+    this.toClient.enqueue(out);
+  }
 
   private onAsk(chunk: Uint8Array) {
     const len = new DataView(chunk.buffer, chunk.byteOffset, 4).getUint32(0, true);

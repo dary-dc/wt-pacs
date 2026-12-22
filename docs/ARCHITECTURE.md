@@ -567,9 +567,11 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
   which left the wire on 2026-10-03 (`202644d`): the server served it as one ask per index in order,
   so an ask behind a 200-frame batch waited for all 200, where a `stream_frames` fill is dropped the
   moment an ask is in hand. **An ask ends a
-  running fill with no saved position** ([`WIRE.md`](WIRE.md) §An ask during a fill), so once the asked
-  frame's 8-byte envelope head lands the downloader re-issues what is not yet delivered as a new run
-  ([`transport/link-conditions.md`](transport/link-conditions.md) §Re-measured, *ASKTHENFILL*). That is a patch, not the
+  running fill with no saved position** ([`WIRE.md`](WIRE.md) §An ask during a fill). *Proposed 2026-12-22
+  (`claude/fill-written-once`), replacing the re-issue on the asked frame's envelope head
+  ([`transport/link-conditions.md`](transport/link-conditions.md) §Re-measured, *ASKTHENFILL*), which named frames
+  already written once asks overtook the fill:* the server names what the ended fill did not write (`fill_ended`), the
+  downloader keeps the rest owed until it lands and asks only those. That is a patch, not the
   design: an ask and a fill compete for one stream, and the client rebuilds the fill the server dropped. The
   candidate that removes the competition, one server queue where an ask moves its frame to the front, is queue
   row 249. An ask for a frame the fill still owes goes to the wire, where the

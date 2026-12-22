@@ -3,7 +3,9 @@
 --bar 0.05 (run 1 confirmed by run 2 when both are given), and each arm's median ratio to WT, TIMEOUT and VOID counts;
 G99 beside G; the busiest core per form. A form over 25 % VOID is read strict and round-paired.
 
-    python3 lab/htj2k-transports/summary.py OUTDIR ROWS.jsonl [ROWS.jsonl ...]
+    python3 lab/htj2k-transports/summary.py OUTDIR ROWS.jsonl [ROWS.jsonl ...] [--ref WT0]
+
+`--ref` names the reference arm (WT unless given); its A/A arm is the same name primed.
 """
 import json
 import statistics
@@ -11,6 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+REF = "WT"
 METRICS = {"F": "plain", "G": "plain", "J": "jump", "JF": "jump", "F0": "plain", "B": "plain", "BJ": "jump"}
 AA_RULE = Path(__file__).resolve().parent.parent / "scripts" / "aa_rule.py"
 
@@ -22,15 +25,15 @@ def by_round(rows, arm, metric, rounds, strict):
 
 
 def arms_of(rows):
-    """WT, WT', then every other arm as the rows first name it."""
-    return ["WT", "WT'"] + [a for a in dict.fromkeys(r["arm"] for r in rows) if a not in ("WT", "WT'")]
+    """The reference, its A/A arm, then every other arm as the rows first name it."""
+    return [REF, REF + "'"] + [a for a in dict.fromkeys(r["arm"] for r in rows) if a not in (REF, REF + "'")]
 
 
 def cells(rows, form, metric, strict, arms):
     kind = METRICS[metric]
     rows = [r for r in rows if r["kind"] == kind]
     rounds = max((r["round"] for r in rows), default=-1) + 1
-    return {f"{form}/{metric}/{a}": {"ref": by_round(rows, "WT", metric, rounds, strict), "aa": by_round(rows, "WT'", metric, rounds, strict),
+    return {f"{form}/{metric}/{a}": {"ref": by_round(rows, REF, metric, rounds, strict), "aa": by_round(rows, REF + "'", metric, rounds, strict),
                                      "arm": by_round(rows, a, metric, rounds, strict)} for a in arms[2:]}
 
 
@@ -42,7 +45,7 @@ def verdicts(paths):
 
 def ratio(rows, metric, arm, strict):
     rounds = max((r["round"] for r in rows), default=-1) + 1
-    pairs = zip(by_round(rows, "WT", metric, rounds, strict), by_round(rows, arm, metric, rounds, strict))
+    pairs = zip(by_round(rows, REF, metric, rounds, strict), by_round(rows, arm, metric, rounds, strict))
     r = [v / ref for ref, v in pairs if ref and v is not None]
     return f"{statistics.median(r):.3f}" if r else "—"
 
@@ -74,7 +77,7 @@ def main(out_dir, files):
                     paths.append(path)
                 said = verdicts(paths)
                 label = "" if len(readings) == 1 else (" — strict" if strict else " — round-paired")
-                print(f"{metric}{label}\n\n| arm | median ratio to WT, by run | TIMEOUT | VOID | aa_rule |{' G99 ms |' if metric == 'G' else ''}\n"
+                print(f"{metric}{label}\n\n| arm | median ratio to {REF}, by run | TIMEOUT | VOID | aa_rule |{' G99 ms |' if metric == 'G' else ''}\n"
                       f"| --- | --- | --- | --- | --- |{' --- |' if metric == 'G' else ''}")
                 of_kind = [r for r in fr if r["kind"] == METRICS[metric]]
                 for arm in arms:
@@ -85,9 +88,14 @@ def main(out_dir, files):
                         g99 = " " + " / ".join(f"{p99([g for r in mine if r['run'] == run and not r.get('crash') for g in r.get('gaps', [])]) or 0:.0f}"
                                                for run in runs) + " |"
                     print(f"| {arm} | {ratios} | {sum(1 for r in mine if r.get('timedOut'))} | "
-                          f"{sum(1 for r in mine if r.get('void') or r.get('crash'))} | {said.get(arm, 'reference' if arm == 'WT' else 'A/A')} |{g99}")
+                          f"{sum(1 for r in mine if r.get('void') or r.get('crash'))} | {said.get(arm, 'reference' if arm == REF else 'A/A')} |{g99}")
                 print()
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2:])
+    argv = sys.argv[1:]
+    if "--ref" in argv:
+        at = argv.index("--ref")
+        REF = argv[at + 1]
+        del argv[at : at + 2]
+    main(Path(argv[0]), argv[1:])

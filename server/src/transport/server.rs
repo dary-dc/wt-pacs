@@ -514,6 +514,7 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
         match plan.next(|| asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
+            Step::FillEnded { next, to } => pipeline.fill_ended(next, to).await?,
             Step::Wait => match asks.recv().await {
                 Some(ask) => plan.push(ask),
                 None => return Ok(()),
@@ -535,7 +536,7 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
         Ok(Some(FodMsg::EndSession)) => Command::EndSession,
-        Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
+        Ok(Some(FodMsg::FrameError { .. } | FodMsg::FillEnded { .. })) => return ControlFlow::Continue(()),
         Ok(None) => return ControlFlow::Break(()),
         Err(err) => Command::Failed(err),
     };
@@ -666,6 +667,9 @@ mod tests {
             Ok(())
         }
         async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
+            Ok(())
+        }
+        async fn fill_ended(&mut self, _next: u32, _to: u32) -> Result<()> {
             Ok(())
         }
         async fn finish(&mut self) {

@@ -28,7 +28,11 @@ export type OpeningFill = {
   to: number;
   onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
+  onEnded?: EndedHandler;
 };
+
+/** The server ended a fill having written none of `next..=to`. docs/WIRE.md §Proposed: the server names what an ended fill did not write */
+export type EndedHandler = (next: number, to: number) => void;
 
 /** Times are `performance.now()` milliseconds; `lastChunkMs` is when the whole envelope was parsed. */
 export type FrameResult = {
@@ -70,6 +74,7 @@ type Fill = {
   askMs: number;
   onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
+  onEnded?: EndedHandler;
 };
 
 /**
@@ -175,6 +180,7 @@ export abstract class FrameSession {
 
   protected onControl(msg: FodMsg) {
     if (msg.op === "frame_error") this.failWaiter(msg.frame_index, msg.reason ?? "frame error");
+    if (msg.op === "fill_ended") this.fill?.onEnded?.(msg.next, msg.to);
   }
 
   protected newAccumulator(): ByteAccumulator {
@@ -276,10 +282,11 @@ export abstract class FrameSession {
     to: number,
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void = () => {},
+    onEnded?: EndedHandler,
   ): number {
     if (to < from) throw new Error("fillFrames: to < from");
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
-    const askMs = this.armFill(from, to, onFrame, onError);
+    const askMs = this.armFill(from, to, onFrame, onError, onEnded);
     // A write that fails means the session is going, and its closure names what the fill owed.
     this.sendFod({ op: "stream_frames", from, to }).catch(() => {});
     return askMs;
@@ -290,11 +297,12 @@ export abstract class FrameSession {
     to: number,
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void,
+    onEnded?: EndedHandler,
   ): number {
     const askMs = performance.now();
     const pending = new Set<number>();
     for (let i = from; i <= to; i++) pending.add(i);
-    this.fill = { pending, askMs, onFrame, onError };
+    this.fill = { pending, askMs, onFrame, onError, onEnded };
     return askMs;
   }
 
