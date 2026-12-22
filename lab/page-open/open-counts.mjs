@@ -3,7 +3,7 @@
  * every request in every realm (page and workers) with its bytes and whether it came off the wire, the JavaScript each
  * realm ran before the first picture (V8's precise coverage), and the series server's datagrams (strace). The page is the
  * product's, unmodified and with no lab parameter; the first picture and the fill's end are read off its own status line.
- * docs/client/evidence/what-an-open-fetches.md
+ * The page: claude/work-ledger:docs/queue/WASTE-OPEN/page.md; rows: lab/page-open/rows/open-counts-2026-12-22.json
  *
  *   NODE_PATH=$(npm root -g) node lab/page-open/open-counts.mjs OUT_DIR [ROUNDS]
  */
@@ -21,6 +21,7 @@ const ROUNDS = Number(process.argv[3] ?? 3);
 const N = 24;
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "open-counts-"));
 const kids = [];
+const hostLog = [];
 process.on("exit", () => { for (const k of kids) k.kill("SIGKILL"); fs.rmSync(T, { recursive: true, force: true }); });
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -55,9 +56,11 @@ async function serve(sbnd, straceOut) {
   kids.push(server);
   await lines(server, /transport=/);
   fs.writeFileSync(`${T}/transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts" }));
-  const http = spawn("python3", [`${ROOT}/server/dev-server.py`, "--port", "0", "--series", sbnd, "--transport", `${T}/transport.json`], { stdio: ["ignore", "pipe", "inherit"], cwd: ROOT });
+  const http = spawn("python3", [`${ROOT}/server/dev-server.py`, "--port", "0", "--metadata", `${T}/metadata.json`, "--transport", `${T}/transport.json`, "--log-requests"], { stdio: ["ignore", "pipe", "inherit"], cwd: ROOT });
   kids.push(http);
   const [, p] = await lines(http, /port=(\d+)/);
+  let partial = "";
+  http.stdout.on("data", (d) => { const l = (partial + d).split("\n"); partial = l.pop(); hostLog.push(...l.filter((x) => /^(GET|POST|HEAD) /.test(x))); });
   return `http://127.0.0.1:${p}/`;
 }
 
@@ -67,6 +70,7 @@ async function browser(profile) {
   const b = spawn(chrome, ["--headless=new", "--no-sandbox", "--no-first-run", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--window-size=1024,768", "--enable-unsafe-swiftshader", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   kids.push(b);
+  const exited = new Promise((r) => b.once("exit", r));
   const [, ws] = await new Promise((resolve) => { let e = ""; b.stderr.on("data", (d) => { e += d; const m = /DevTools listening on (\S+)/.exec(e); if (m) resolve(m); }); });
   const sock = new WebSocket(ws);
   await new Promise((r) => sock.addEventListener("open", r));
@@ -82,7 +86,7 @@ async function browser(profile) {
     pending.set(++id, [res, rej]);
     sock.send(JSON.stringify({ id, method, params, ...(sessionId && { sessionId }) }));
   });
-  return { send, on: (h) => handlers.push(h), close: async () => { send("Browser.close").catch(() => {}); await new Promise((r) => b.once("exit", r)); } };
+  return { send, on: (h) => handlers.push(h), close: async () => { send("Browser.close").catch(() => {}); await exited; } };
 }
 
 async function visit(url, profile, straceOut) {
@@ -109,7 +113,7 @@ async function visit(url, profile, straceOut) {
       if (requests.has(key)) requests.get(key).wire = false;
     } else if (m.method === "Network.responseReceived") {
       const r = requests.get(key);
-      if (r) Object.assign(r, { status: p.response.status, wire: r.wire && !p.response.fromDiskCache && !p.response.fromPrefetchCache && !p.response.fromServiceWorker, protocol: p.response.protocol });
+      if (r) Object.assign(r, { status: p.response.status, at: p.timestamp, wire: r.wire && !p.response.fromDiskCache && !p.response.fromPrefetchCache && !p.response.fromServiceWorker, protocol: p.response.protocol });
     } else if (m.method === "Network.loadingFinished") {
       const r = requests.get(key);
       if (r) r.bytes = p.encodedDataLength;
@@ -122,6 +126,7 @@ async function visit(url, profile, straceOut) {
   await prepare(page, "page");
   await cdp.send("Log.enable", {}, page);
   const sent0 = datagrams(straceOut);
+  const host0 = hostLog.length;
   await cdp.send("Page.navigate", { url }, page);
   const status = async () => (await cdp.send("Runtime.evaluate", { expression: "document.getElementById('status')?.textContent ?? ''", returnByValue: true }, page)).result.value;
   const until = async (re, ms) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 20))) { const s = await status(); if (re.test(s) || /error:/.test(s)) return s; } return status(); };
@@ -132,7 +137,7 @@ async function visit(url, profile, straceOut) {
       const c = await cdp.send("Profiler.takePreciseCoverage", {}, s).catch(() => null);
       if (c) for (const sc of c.result) if (sc.url) coverage.push({ realm: type, url: sc.url, ranges: sc.functions.flatMap((f) => f.ranges) });
     }
-    return { requests: [...requests.values()].map((r) => ({ ...r })), coverage, datagrams: datagrams(straceOut).minus(sent0) };
+    return { requests: [...requests.values()].map((r) => ({ ...r })), coverage, datagrams: datagrams(straceOut).minus(sent0), host: hostLog.slice(host0) };
   };
   const atFirst = await snapshot();
   const fill = await until(/fill \d+ ms/, 60000);
@@ -186,6 +191,10 @@ function summary(snap, url) {
   return rows.sort((a, b) => a.path.localeCompare(b.path));
 }
 
+for (const f of execFileSync("git", ["ls-files", "client", "lab"], { cwd: ROOT }).toString().split("\n").filter(Boolean)) {
+  const hourAgo = new Date(Date.now() - 2 * 3600e3);
+  if (fs.existsSync(`${ROOT}/${f}`) && fs.statSync(`${ROOT}/${f}`).mtime > hourAgo) fs.utimesSync(`${ROOT}/${f}`, hourAgo, hourAgo);
+}
 const sbnd = series();
 const straceOut = `${T}/strace.txt`;
 const url = await serve(sbnd, straceOut);
@@ -195,11 +204,11 @@ for (let round = 0; round < ROUNDS; round++) {
   for (const variant of ["cold", "warm"]) {
     const v = await visit(url, profile, straceOut);
     const row = { round, variant, first: v.first, fill: v.fill, datagramsToFirst: v.atFirst.datagrams, datagramsToFill: v.atFill.datagrams,
-      toFirst: summary(v.atFirst, url), toFill: summary(v.atFill, url), logs: v.logs };
+      toFirst: summary(v.atFirst, url), toFill: summary(v.atFill, url), logs: v.logs, requestsToFill: v.atFill.requests, hostToFirst: v.atFirst.host, hostToFill: v.atFill.host };
     results.push(row);
-    const w = row.toFirst.filter((r) => r.wire);
-    console.log(`${variant} r${round}: to first picture ${row.toFirst.reduce((a, r) => a + r.asks, 0)} requests, ${w.length} files on the wire, ` +
-      `${w.reduce((a, r) => a + (r.bytes ?? 0), 0)} B raw; server ${JSON.stringify(row.datagramsToFirst)}; ${/first picture \d+ ms/.exec(v.first)?.[0] ?? v.first}`);
+    console.log(`${variant} r${round}: to first picture ${row.toFirst.reduce((a, r) => a + r.asks, 0)} requests in the browser, ${row.hostToFirst.length} at the host, ` +
+      `server ${JSON.stringify(row.datagramsToFirst)}; ${/first picture \d+ ms/.exec(v.first)?.[0] ?? v.first}`);
   }
 }
 fs.writeFileSync(`${OUT}/rows.json`, JSON.stringify(results, null, 1));
+process.exit(0);
