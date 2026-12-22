@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:23 UTC
-heartbeat: 2026-12-22 03:14 UTC
+heartbeat: 2026-12-22 03:15 UTC
 by: d1Vd17Qn
-outputs: claude/native-switch-emulated fc68c784d, draft PR 613
+outputs: claude/native-switch-emulated 45d4b9475, draft PR 613
 
 ## Resume
 
@@ -23,3 +23,11 @@ outputs: claude/native-switch-emulated fc68c784d, draft PR 613
 2026-12-22 00:23 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-22: native-migration.md §5.1 I1–I4 and §5.2 run as written on GitHub's ubuntu-24.04 runner (netem; this container has no sch_netem and no IPv6), switch client at 3687932f5. Page: docs/native/evidence/migration-arms-emulated.md (pre-registered at 07621f4bc, before any counted run); rows under lab/switch-client/rows/2026-12-22-emulated/.
+I1–I4 as predicted, twice: C0 survives Wi-Fi lost and the server resets RTT (333 ms) and window; dual-stack port-only change resets, IPv4 bind keeps; 0-RTT unavailable, the reconnect is a PSK resumption (ServerHello decrypted); E-err sees ENETUNREACH at its next send. D0 does not run.
+Rounds: 12 cells x 20 rounds x 4 arms, 960 runs, no core above 15 %. D1, E-os, E-err move or re-dial every time; no bound arm moved passively (0/720). C0 dies during a fill (78/80): nothing of its own to send, no probe. Pace waits inside §4's bands 462/480.
+Corrections: the server's initial window is BBR's 240,000 bytes, not 12,000 (page corrected in place); ARP on the emulated link added one R (fixed before the rounds). On Wi-Fi appears the in-flight frame still lands over the old path, cheaper than §4's row; the tool's D1 is not make-before-break.
+Not run here: scripts/gate.sh (the container lacks the WASM build prerequisites); check_links and the comment budget pass (one unresolved path carried from PR 585's README).
+Outputs: claude/native-switch-emulated 45d4b9475, draft PR 613 into claude/release-v0. NATIVE-SWITCH-EMULATED-REVIEW next.
+For the owner: three of the four switch methods behave as predicted; "do nothing" gets stuck when a whole series is downloading as Wi-Fi drops. No time here is a phone's; the phone run can go ahead as planned.
