@@ -243,9 +243,25 @@ sent. Each candidate against `bbr` within each pair: *lower* or *higher* when 10
   Whether a link's loss is congestive is T1's reading of the same path rows (`rtt_us`, `min_rtt_us` before each loss),
   not this cell's.
 
-**Decision rule, fixed now.** The rule the owner set, in sent-bytes.md's words to the owner: "a change must not be slower on any of
-the times". A candidate is **proposed as the default** when, on both links, neither F nor J is *higher* than `bbr`'s, its
-failed opens are no more than `bbr`'s plus one, and at least one of F, J or R is *lower* on at least one link.
+**Decision rule, fixed now** (bound re-fixed 2026-12-22 by PHONE-CONTROLLER-CELL-FIX, before any row, from
+PHONE-CONTROLLER-CELL-REVIEW's B1). The rule the owner set, in sent-bytes.md's words to the owner: "a change must not be
+slower on any of the times". A sign test that fails to show *higher* is not evidence of *not slower*: 12 pairs rarely
+show a small slowdown. So the times are bounded as well as tested. A candidate is **proposed as the default** when, on
+both links, for each of F and J its median ratio against `bbr` is at most **1 + δ, δ = 0.05**, and neither is *higher*;
+its failed opens are no more than `bbr`'s plus one; and at least one of F, J or R is *lower* on at least one link.
+* *Why δ = 0.05* (*derived*): it is the median's own noise. On 2026-11-11 the per-pair `bbr` / `cubic-restart` fill
+  ratios spread with a standard deviation of 0.10 (Wi-Fi) to 0.12 (tether) in log (`lab/phone/rows.py` on that night's
+  rows, `4e492c92`), so a median of 12 pairs moves by about 0.04 from noise alone (1.25 σ ⁄ √12). δ is above that, and
+  below the one real link's measured difference (median 1.084), the size this cell exists to see.
+* *On a true tie* (*derived*, a simulation of 12 log-normal pairs at σ = 0.11; J's spread on a phone is not measured,
+  and at σ = 0.2 the figures move to those in brackets): one reading passes the bound 90 % of the time (76 %); F and J
+  on two links together, about two times in three (one in three). A candidate truly 5 % slower passes one reading half
+  the time; 8 % slower, 22 % (34 %). With δ = 0 a tie would pass each reading half the time, all four about 6 %.
+* *Not adopted:* also refusing a candidate slower in more than half the pairs on F or J. On a true tie that refuses
+  39 % of readings (P(7 or more of 12 above 1)), about 86 % over the four: a candidate that ties on time and halves the
+  bytes (P2's `bbr-bound`) would almost never be proposed, which is a loss to the reader's data without a gain in time.
+* `controllers.py` reports what the rule reads: per reading the pairs above and below 1, the median ratio, whether it is
+  within 1 + δ, the sign test's verdict, and each controller's failed opens.
 * Only `cubic-restart` proposed: the default goes back to it; a fix row changes it and `transport/design.md` §Decided.
 * Only `bbr-bound` proposed: the default becomes it, the same way.
 * Both: the one with more *lower* verdicts over the six readings (F, J, R on two links); a tie is the owner's, with both
@@ -279,24 +295,30 @@ done
 
 *Checks*, from the laptop, each stopping the cell: each `curl -s https://$LAB:<port>/wt/dev-transport.json` equals its
 `transport-<port>.json` (the three TCP ports reachable); `servers.txt` names each controller once; the warm-ups pass on
-each server (its UDP port reachable). **Then**, from `claude/phone-controller-cell` at its reviewed commit:
+each server (its UDP port reachable). The clocks: the host's `date +%s.%N` and the laptop's, read within one second of each
+other, written to `$OUT/clocks.txt` with their difference (the host's minus the laptop's); over 1 s, it is given to
+`controllers.py` as `--offset` (without it, a skew past the 2 s allowance puts every session outside every open).
+**Then**, from `claude/phone-controller-cell` at its reviewed commit:
 
 ```bash
 O="--origin bbr=https://$LAB:4434 --origin cubic-restart=https://$LAB:4435 --origin bbr-bound=https://$LAB:4436"
 python3 lab/phone/viewer_cells.py $O --out $OUT/controller-wifi.jsonl --cells C --pairs 12 --series dbts_a1 --seed 20261222 --wifi --adb "$ADB"
 # Wi-Fi off by hand
-python3 lab/phone/viewer_cells.py $O --out $OUT/controller-mobile.jsonl --cells C --pairs 12 --series dbts_a1 --seed 20261223 --most-mb 3200 --adb "$ADB"
+python3 lab/phone/viewer_cells.py $O --out $OUT/controller-mobile.jsonl --cells C --pairs 12 --series dbts_a1 --seed 20261223 --most-mb 3500 --adb "$ADB"
 ```
 
 The servers stop (`docker stop srv-443{4,5,6}`), each `path.jsonl` and `loss.jsonl` copied out with its log as `down` does
 it, as `<controller>.jsonl`; the page servers stopped; the deploy back; the host freed; the end. Read, one half at a time:
-`python3 lab/phone/controllers.py $OUT/controller-wifi.jsonl --path bbr=… --path cubic-restart=… --path bbr-bound=…`.
+`python3 lab/phone/controllers.py $OUT/controller-wifi.jsonl --path bbr=… --path cubic-restart=… --path bbr-bound=… [--offset S]`.
 The path rows' `client_address` is replaced by a label before any row is committed.
 
 *Time, derived:* 39 opens a half at about 30–40 s each (the page, a 69 MB fill at 20–50 Mbit/s, the tab, the 5 s gap),
 20–26 min a half; with the hold, servers, checks and the end, about 90 min. *Mobile data, derived, upper:* 39 opens ×
 (69 MB + the jump's 29 % written twice, sent-bytes §9) = 3.5 GB; the viewer's window may fill less than the whole series.
-`--most-mb 3200` stops it short of that (it undercounts: README §The data budget). *Limits:* one phone, one home Wi-Fi,
+The derived 3.5 GB binds:
+`--most-mb 3500` starts no open past it, so if `report.view.bytes` counts the rewritten 29 % (≈ 89 MB an open) the 39th
+open still starts (at ≈ 3.4 GB) and the half ends near 3.5 GB; the counter misses the pages and any failed open (README
+§The data budget), inside the margin from 13.9 GB to the 25 GB. *Limits:* one phone, one home Wi-Fi,
 one carrier, one evening; one series, its exact delivery; three servers on one host, one serving at a time; the open's
 `at` on the laptop's clock against the path rows' on the host's (a session is given to an open from 2 s before it to
 10 s after it); a controller's verdict on this phone's two links only.
