@@ -137,6 +137,8 @@ Closes 2026-12-29 23:59 UTC.
 | FAST-LINK-DESIGN-FIX-REVIEW | 12-22 14:45 | FAST-LINK-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | HTTP3-SWITCH-EMULATED | 12-22 14:20 | EMULATOR-DATA-OFF done | `claude/http3-switch-emulated` over `claude/emulator-data-off`; rows; draft PR | 12-25 12:00 |
 | HTTP3-SWITCH-EMULATED-REVIEW | 12-22 14:20 | HTTP3-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
+| HTTP3-SWITCH-EMULATED-FIX | 12-22 16:00 | HTTP3-SWITCH-EMULATED-REVIEW done | `claude/http3-switch-emulated`; a dated section, rows; PR 628 updated | 12-26 12:00 |
+| HTTP3-SWITCH-EMULATED-FIX-REVIEW | 12-22 16:00 | HTTP3-SWITCH-EMULATED-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-HARNESS-CLOSE-FIX | 12-22 14:20 | — | on `claude/native-switch-harness` (PR 615), a test that fails first | 12-23 20:00 |
 | NATIVE-HARNESS-CLOSE-FIX-REVIEW | 12-22 14:20 | NATIVE-HARNESS-CLOSE-FIX done | blind, §Reviews; not merged | 12-24 12:00 |
 | STAND-IN-AUDIT | 12-22 14:20 | — | `docs/queue/STAND-IN-AUDIT/page.md` | 12-24 12:00 |
@@ -830,6 +832,20 @@ Blind, §Reviews: each finding closed or argued, the mutants redone, nothing els
 *Owed by* `switch-event-order.md` question (3): does a page's HTTP/3 `fetch` in progress survive a switch, on a server that accepts a moved connection.
 *Plan.* Chromium's source first (which sessions migrate, on which signal, behind which flags and defaults), then the emulator with `mobile_data_always_on` at 0: the rig's HTTP/3 `GET` path
 in our server, 20 switches each way, WebTransport beside it. *No* closes HTTP/3's phone cell; *yes* keeps it, with its smallest form.
+
+### HTTP3-SWITCH-EMULATED-FIX
+
+*Decides:* whether a page's HTTP/3 `fetch` survives a Wi-Fi drop that finds **no** cellular network up, the phone's case
+(`docs/queue/HTTP3-SWITCH-EMULATED-REVIEW/findings.md` M1). *Plan.* The cell of `http3-switch.md` unchanged but one step: before round 0, every
+package holding a `REQUEST` for `CELLULAR` in `dumpsys connectivity` disabled (`pm disable-user --user 0`; the first run's was the search
+app), listed in the rows; cellular read down while Wi-Fi is default before each drop, a round whose drop finds it up is void and
+reported. Pre-registered as a dated section of `http3-switch.md` pushed before the first counted run, its predictions from
+`OnNoNewNetwork`'s 10 s wait (*carried* when cellular is up within it, *failed* past it), 20 rounds. *Then* m1 of the findings (label
+or read the one inference), the verdict and the design line by the result. A workflow push refused ends the row `blocked`.
+
+### HTTP3-SWITCH-EMULATED-FIX-REVIEW
+
+Blind, §Reviews: M1 and m1 closed or argued, the rows recomputed, nothing else changed; "ready to merge: branch, commit" or the fix rows.
 
 ### NATIVE-HARNESS-CLOSE-FIX
 
