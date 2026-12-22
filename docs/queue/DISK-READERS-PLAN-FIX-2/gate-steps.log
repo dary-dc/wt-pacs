@@ -1,0 +1,11 @@
+== Tue Dec 22 21:53:51 UTC 2026 claude/disk-readers 461b927e0
+comment budget ok
+line docs within 12 288 bytes
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 442 files, 4866 links, 5546 backticked paths (377 named beside their commit or removal); 3 unresolved
+OK
+no personal path
+run.sh parses
+summary.py compiles
