@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 00:17 UTC
-heartbeat: 2026-12-22 00:17 UTC
+heartbeat: 2026-12-22 00:19 UTC
 by: imCYtsTH
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Rules out: changing code or the gate; merging.
 
 ## Resume
 
+2026-12-22 00:19 UTC: findings re-verified in full history (M1, m1, m2, n1-n3 reproduce; m3's first quote is in the ADR at line 899, not §13); grep evidence pushed; next: edit docs/paths-inventory.md §Product and lab on claude/product-lab-boundary
 2026-12-22 00:17 UTC: claimed. Next: the brief.
 
 ## Result
