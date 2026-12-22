@@ -1,0 +1,224 @@
+// The view's fill paused while an exact frame is owed: docs/design/exact-behind-fill.md §5, run as written. lab/exact-pauses/README.md
+//
+//   TREE=tree DIR=demo-series FORMS=LOSS,DEEP18,LTE,CLEAN RUNS=10 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
+// TREE's server is built with --features lab-levers and lab/ranked-deep-cause/log.patch; its client carries the lab key `pause`.
+import { spawn } from "node:child_process";
+import dgram from "node:dgram";
+import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+const env = process.env;
+const TREE = env.TREE, DIR = env.DIR, ID = env.ID || "dbts_b1-q8-g8";
+const FORMS_ASKED = (env.FORMS || "LOSS,DEEP18,LTE,CLEAN").split(",");
+const RUNS = Number(env.RUNS || 10), FIRST = Number(env.FIRST || 0);
+const OUT = env.OUT || "rows.jsonl";
+const RELAY_CPU = env.RELAY_CPU || "3";
+const ge = (mean) => { const r = 100 / 3.5, m = mean / 100; return ["--loss-model", "ge", "--ge-p", (m * r / (1 - m)).toFixed(5), "--ge-r", r.toFixed(4)]; };
+// lab/read-ahead/run.mjs's forms, as LINK-CEILING and READ-AHEAD-O1 ran them.
+const FORMS = {
+  CLEAN: ["--delay-ms", "1", "--rate-kbit", "90000", "--queue-pkts", "300"],
+  LTE: ["--delay-ms", "19", "--rate-kbit", "50000", "--queue-pkts", "3300", "--loss", "0.1"],
+  LOSS: ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "200", ...ge(1)],
+  DEEP18: ["--delay-ms", "23", "--rate-kbit", "18000", "--queue-ms", "800"],
+};
+// An arm: the client's `pause` key, and whether the view server's send window follows cwnd (B).
+const ARMS = {
+  REL: { pause: null, cwnd: false },
+  P: { pause: "fill", cwnd: false },
+  B: { pause: null, cwnd: true },
+  PB: { pause: "fill", cwnd: true },
+  PR: { pause: "stop", cwnd: false },
+  PK: { pause: "keep", cwnd: false },
+};
+// The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
+const K1_MS = { CLEAN: 1700, LTE: 2000, LOSS: 3700, DEEP18: 3600 };
+const CELLS = [
+  { preset: "nearby", cell: "X", arms: ["REL", "P", "B", "PB", "PR"] },
+  { preset: "nearby", cell: "XJ", arms: ["REL", "P", "B", "PB", "PR"] },
+  { preset: "wider", cell: "X", arms: ["REL", "P", "B", "PB", "PR", "PK"] },
+  { preset: "wider", cell: "XK", arms: ["REL", "P", "B", "PB", "PR", "PK"] },
+  { preset: "wider", cell: "XJ", arms: ["REL", "P", "B", "PB", "PR", "PK"] },
+].filter((c) => !env.CELLS || env.CELLS.split(",").includes(`${c.preset}:${c.cell}`));
+const JUMP_AFTER_MS = 100;
+// The refill has ended once the view's port forwarded no data packet for this long; a visit waits at most REFILL_CAP_MS.
+const QUIET_MS = 2500, REFILL_CAP_MS = 45000;
+const { order } = await import(path.join(TREE, "lab/order.mjs"));
+const { readSession } = await import(path.join(TREE, "lab/ranked-deep-cause/session.mjs"));
+const { chromium } = createRequire(import.meta.url)("playwright");
+
+const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
+const EXACT = meta.exactSeries, N = meta.frameCount;
+const RUN = path.join(TREE, "target/exact-pauses");
+mkdirSync(RUN, { recursive: true });
+const kids = [];
+const run = (cmd, args, cwd, log, extraEnv) => {
+  const c = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, ...extraEnv } });
+  if (log) { c.stdout.on("data", (d) => appendFileSync(log, d)); c.stderr.on("data", (d) => appendFileSync(log, d)); }
+  kids.push(c);
+  return c;
+};
+const stopAll = () => { for (const c of kids) try { process.kill(-c.pid, "SIGKILL"); } catch {} };
+process.on("exit", stopAll);
+const ready = (c, re) => new Promise((ok, no) => {
+  let out = "";
+  const read = (d) => { out += d; if (re.test(out)) ok(); };
+  c.stdout.on("data", read);
+  c.stderr.on("data", read);
+  c.once("exit", (code) => no(new Error(`exited ${code}: ${out}`)));
+});
+
+const cert = JSON.parse(readFileSync(path.join(TREE, "client/dev-transport.json"))).cert_sha256;
+for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
+  writeFileSync(path.join(RUN, `${name}-transport.json`), JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: cert }));
+}
+const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
+// One binary for every arm; B's view server is the same with its send window following cwnd.
+const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log") };
+const PORT = { lossy: 4433, cwnd: 4435 };
+const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []]].map(([port, id, name, extra]) =>
+  run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra],
+    TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug" }));
+const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
+  "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
+  "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
+  TREE, path.join(RUN, "host.log"));
+await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/)]);
+
+/** The view worker's events as the page hears them, on the page's clock. */
+function watch() {
+  globalThis.__events = [];
+  const d = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
+  Object.defineProperty(Worker.prototype, "onmessage", {
+    get() { return d.get.call(this); },
+    set(fn) {
+      d.set.call(this, fn && function (e) {
+        const m = e.data;
+        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, total: m.total, scope: m.scope, reason: m.reason });
+        return fn.call(this, e);
+      });
+    },
+  });
+}
+
+/** The relay's tally on asking, and the view port's last data packet in it (wall clock, ms). */
+async function lastFull(relayOut, ctrl) {
+  const before = relayOut().length;
+  const sock = dgram.createSocket("udp4");
+  await new Promise((ok) => sock.send("stats", ctrl, "127.0.0.1", ok));
+  sock.close();
+  for (let n = 0; n < 50; n++) {
+    const m = relayOut().slice(before).match(/udp :5433 [^\n]*last_full ([\d.]+)/);
+    if (m) return Number(m[1]) * 1000;
+    await new Promise((ok) => setTimeout(ok, 10));
+  }
+  return null;
+}
+
+const size = (f) => { try { return statSync(f).size; } catch { return 0; } };
+async function sessionOf(log, from) {
+  for (let waited = 0; waited < 20000; waited += 200) {
+    const text = readFileSync(log).subarray(from).toString();
+    if (/session path/.test(text)) return readSession(text);
+    await new Promise((ok) => setTimeout(ok, 200));
+  }
+  return { ...readSession(readFileSync(log).subarray(from).toString()), ended: false };
+}
+
+let ctrlPort = 9800;
+async function visit(label, form, { preset, cell }) {
+  const arm = ARMS[label];
+  const view = arm.cwnd ? "cwnd" : "lossy";
+  const from = { view: size(LOG[view]) };
+  const ctrl = ctrlPort++;
+  const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
+    "--udp", `5433:${PORT[view]}`, "--udp", "5434:4434", "--tcp", "9700:8765", "--control-port", String(ctrl), ...FORMS[form]], TREE);
+  let tally = "";
+  relay.stdout.on("data", (d) => (tally += d));
+  relay.stderr.on("data", (d) => (tally += d));
+  await ready(relay, /READY/);
+  const browser = await chromium.launch();
+  const row = { label, preset, form, cell, id: ID };
+  try {
+    const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    await page.addInitScript(watch);
+    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause } : {}));
+    await page.goto(`http://127.0.0.1:9700/?view=worker&preset=${preset}&opts=${opts}`, { waitUntil: "commit" });
+    const first = await page.waitForFunction(() => {
+      const e = globalThis.__events ?? [];
+      const bad = e.find((x) => x.type === "failed");
+      if (bad) return { error: `${bad.scope}: ${bad.reason}` };
+      const s = e.find((x) => x.type === "shown" && x.i === 0);
+      return s && { t: s.t, origin: performance.timeOrigin };
+    }, null, { timeout: 180000, polling: 10 }).then((h) => h.jsonValue());
+    if (first.error) throw new Error(first.error);
+    row.firstShown = Math.round(first.t);
+    const start = first.t + (cell === "XK" ? K1_MS[form] : 1000);
+    const r = await page.evaluate(async ({ start, jumpTo, jumpAfter }) => {
+      const el = document.getElementById("lossless");
+      await new Promise((ok) => setTimeout(ok, Math.max(0, start - performance.now())));
+      while (el.hidden && performance.now() - start < 30000) await new Promise((ok) => setTimeout(ok, 5));
+      if (el.hidden) return { error: "lossless button hidden 30 s after the press was due" };
+      const press = performance.now();
+      el.click();
+      let jumpAt = null;
+      if (jumpTo !== null) {
+        await new Promise((ok) => setTimeout(ok, jumpAfter));
+        const slice = document.getElementById("slice");
+        jumpAt = performance.now();
+        slice.value = String(jumpTo);
+        slice.dispatchEvent(new Event("input"));
+      }
+      for (;;) {
+        const e = globalThis.__events;
+        const x = e.find((v) => v.type === "shown" && v.exact === true && v.t >= press);
+        const j = jumpAt === null || e.find((v) => v.type === "shown" && v.i === jumpTo && v.t >= jumpAt);
+        if (x && j) return { pressDelay: Math.round(press - start), press, xMs: x.t - press, xFrame: x.i, ...(jumpAt !== null && { jumpMs: j.t - jumpAt }) };
+        const bad = e.find((v) => v.type === "failed" && v.t >= press);
+        if (bad) return { error: `${bad.scope}: ${bad.reason}` };
+        if (performance.now() - press > 60000) return { error: `no ${x ? "jump" : "exact"} paint in 60 s` };
+        await new Promise((ok) => setTimeout(ok, 2));
+      }
+    }, { start, jumpTo: cell === "XJ" ? N - 1 : null, jumpAfter: JUMP_AFTER_MS });
+    if (r.error) throw new Error(r.error);
+    const { press, ...readings } = r;
+    Object.assign(row, readings);
+    if (cell !== "XJ") {
+      // The refill: the view port's last data packet once QUIET_MS pass with none, from the press.
+      const pressWall = first.origin + press;
+      for (const t0 = Date.now(); ; ) {
+        await new Promise((ok) => setTimeout(ok, 500));
+        const last = await lastFull(() => tally, ctrl);
+        if (last !== null && Date.now() - last > QUIET_MS) { row.refillMs = Math.round(last - pressWall); break; }
+        if (Date.now() - t0 > REFILL_CAP_MS) { row.refillCapped = true; row.refillMs = last && Math.round(last - pressWall); break; }
+      }
+      row.fillDone = await page.evaluate(() => { const p = globalThis.__events.filter((v) => v.type === "progress"); return p.at(-1) ? p.at(-1).have === p.at(-1).total : null; });
+    }
+  } catch (e) {
+    row.error = e.message.split("\n")[0];
+  } finally {
+    await browser.contexts()[0]?.pages()[0]?.goto("about:blank").catch(() => {});
+    await new Promise((ok) => setTimeout(ok, 300));
+    await browser.close();
+  }
+  await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
+  const { written, ...server } = await sessionOf(LOG[view], from.view);
+  row.server = server;
+  row.void = /VOID/.test(tally);
+  row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);
+  return row;
+}
+
+for (let k = FIRST; k < FIRST + RUNS; k++) {
+  for (const form of FORMS_ASKED) for (const c of CELLS) {
+    let prev = null;
+    for (const label of order(c.arms, k)) {
+      const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(label, form, c)) };
+      appendFileSync(OUT, JSON.stringify(row) + "\n");
+      process.stderr.write(`${k} ${form} ${c.preset} ${c.cell} ${label}: x ${row.xMs?.toFixed(0)} j ${row.jumpMs?.toFixed(0) ?? "-"} refill ${row.refillMs ?? "-"} twice ${row.server?.twiceBytes ?? "-"} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
+      prev = label;
+    }
+  }
+}
+stopAll();
+process.exit(0);
