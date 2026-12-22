@@ -197,8 +197,8 @@ Closes 2026-12-29 23:59 UTC.
 | SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FILL-WRITTEN-ONCE (appended by SENT-BYTES-FIX, 12-22) | 12-22 19:30 | SENT-BYTES-FIX done | `claude/fill-written-once` from `claude/sent-bytes-fix`: the proposal, then the change behind its tests, an interleaved run's rows; draft PR, not merged | 12-28 12:00 |
 | FILL-WRITTEN-ONCE-REVIEW | 12-22 19:30 | FILL-WRITTEN-ONCE done | blind, §Reviews; not merged | 12-29 12:00 |
-| SENT-BYTES-FIX-TEST (appended by SENT-BYTES-FIX-REVIEW, 12-22) | 12-22 19:50 | — | `claude/sent-bytes-fix`: the test only, and m3–m5's wording; PR 658 updated | 12-26 12:00 |
-| SENT-BYTES-FIX-TEST-REVIEW | 12-22 19:50 | SENT-BYTES-FIX-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
+| SENT-BYTES-FIX-TEST (appended by SENT-BYTES-FIX-REVIEW, 12-22) | 12-22 19:15 | — | `claude/sent-bytes-fix`: the test only, and m3–m5's wording; PR 658 updated | 12-26 12:00 |
+| SENT-BYTES-FIX-TEST-REVIEW | 12-22 19:15 | SENT-BYTES-FIX-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
 | SENT-BYTES-PAGE-FIX (added 12-22 17:08 by SENT-BYTES-REVIEW) | 12-22 17:05 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
 | SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:05 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
 | PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
