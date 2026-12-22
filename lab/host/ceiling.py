@@ -13,7 +13,7 @@ import threading
 import time
 
 MAX_SECS = 30
-MAX_MBPS = 200
+MAX_MBPS = 1000
 PAYLOAD = 1200  # bytes of a UDP datagram, a QUIC packet's usual size
 HEAD = struct.Struct("!8sIQ")  # token, sequence, sender's monotonic ns
 BIN_S = 0.5
