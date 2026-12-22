@@ -20,7 +20,7 @@ behaves as the phone did where both can be seen.
 > Pre-registered pass, all of: (1) the emulator has Wi-Fi and mobile data as two networks with two addresses, read from
 > `dumpsys connectivity`; (2) Wi-Fi off by `svc wifi disable` moves the default to mobile, and back; (3) the lab page's
 > WebTransport session **dies and is re-dialled once at every switch**, as the phone's did in 8 of 8 rounds on
-> 2026-12-21 (`docs/phone-rows/raw/2026-12-21/phone-network/a-migration/`), in at least 10 switches each way; (4) the
+> 2026-12-21 (`docs/phone-rows/raw/2026-12-21/phone-network/a-migration/` [on `claude/work-ledger` at `89eb0a301`]), in at least 10 switches each way; (4) the
 > browser's version and the certificate route it needed are recorded. Fail any: say which, stop, and the two rows that
 > need it end "not run". A server on the runner may see one address for both networks (the emulator's NAT): find out and
 > say what that hides. *Rules out:* any claim on time.
