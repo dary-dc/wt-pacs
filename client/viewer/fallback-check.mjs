@@ -2,7 +2,8 @@
  * The viewer on the WebSocket when WebTransport cannot carry it, in headless Chromium: a series served behind a UDP relay
  * (WebTransport) and a TCP relay (the WebSocket) that the check opens, closes or silences. Each case fills complete and
  * exact, or fails by name, on the carrier it names: UDP swallowed, no `WebTransport`, a session gone silent, both down,
- * and both down for a while mid-fill (an outage, the stand-in for a network change: no new address, no `change` event).
+ * both down as the page opens, and both down for a while mid-fill (an outage: no new address, no `change` event).
+ * "Down" drops UDP and holds TCP unanswered, as a network down does; a server down would refuse TCP.
  * The relays add no delay; Chromium's own handshake timeout is the wait. docs/transport/evidence/websocket-fallback.md §Built
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/fallback-check.mjs
@@ -63,24 +64,24 @@ async function udpRelay(port) {
   return Object.assign(relay, { port: front.address().port });
 }
 
-/** TCP to `port`: `pass` false refuses a connection and cuts the open ones. */
+/** TCP to `port`: while `pass` is false a connection is held unanswered (a dropped SYN's stand-in) and joined once it passes. */
 async function tcpRelay(port) {
-  const open = new Set();
+  const waiting = [];
   const relay = {
     get pass() { return this._pass; },
-    set pass(v) { this._pass = v; if (!v) for (const s of open) s.destroy(); },
+    set pass(v) { this._pass = v; if (v) while (waiting.length) join(waiting.shift()); },
     _pass: true,
   };
-  const server = createServer((page) => {
-    if (!relay.pass) return void page.destroy();
+  function join(page) {
+    if (page.destroyed) return;
     const up = connect(port, "127.0.0.1");
     for (const [a, b] of [[page, up], [up, page]]) {
-      open.add(a);
-      a.on("close", () => { open.delete(a); b.destroy(); });
+      a.on("close", () => b.destroy());
       a.on("error", () => {});
       a.pipe(b);
     }
-  });
+  }
+  const server = createServer((page) => { page.pause(); page.on("error", () => {}); relay.pass ? join(page) : waiting.push(page); });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   return Object.assign(relay, { port: server.address().port });
 }
@@ -162,9 +163,13 @@ try {
   say(whole(first) && first.overWebSocket, `the first open fills over the WebSocket (${line(first)})`);
   const again = await open(swallowed);
   say(whole(again) && again.overWebSocket && again.firstMs < first.firstMs - 2000, `a reopen dials the WebSocket first, without WebTransport's wait (${line(again)})`);
+  // The reopen's probe would otherwise reach the server once UDP passes, and forget the host a page early.
+  await new Promise((r) => setTimeout(r, 6000));
   udp.pass = true;
   const passing = await open(swallowed);
-  say(whole(passing) && passing.overWebSocket, `remembered for the day even once UDP passes (${line(passing)})`);
+  say(whole(passing) && passing.overWebSocket, `once UDP passes, the page still opens over the WebSocket (${line(passing)})`);
+  const probed = await open(swallowed);
+  say(whole(probed) && !probed.overWebSocket, `and its probe forgets the host: the next page dials WebTransport (${line(probed)})`);
 
   console.log("a session gone silent");
   relays(true);
@@ -185,6 +190,16 @@ try {
   relays(true);
   const back = await open(down);
   say(whole(back) && !back.overWebSocket, `nothing remembered: the next page dials WebTransport (${line(back)})`);
+
+  for (const downMs of [1000, 3000, 5000]) {
+    console.log(`both down for ${downMs / 1000} s as the page opens`);
+    const blip = await browser.newContext();
+    relays(false);
+    const opened = await open(blip, async () => { await new Promise((r) => setTimeout(r, downMs)); relays(true); });
+    say(whole(opened), `the page fills once the network is back (${line(opened)})`);
+    const next = await open(blip);
+    say(whole(next) && !next.overWebSocket, `not remembered: the next page dials WebTransport (${line(next)})`);
+  }
 
   console.log("both down for 5 s mid-fill (an outage)");
   const outage = await browser.newContext();
