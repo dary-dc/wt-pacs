@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 13:55 UTC
-heartbeat: 2026-12-22 14:26 UTC
+heartbeat: 2026-12-22 14:45 UTC
 by: XHh2uu2J
-outputs: claude/release-gather-studies 55da266aa, draft PR 624
+outputs: claude/release-gather-studies 55da266aa, draft PR 624 into claude/release-gather-product
 
 ## Resume
 
@@ -17,3 +17,12 @@ outputs: claude/release-gather-studies 55da266aa, draft PR 624
 2026-12-22 13:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/release-gather-studies` `55da266aa` is over `claude/release-gather-product` `822bfd511`, as draft PR 624. CI's gate run 51079709247 is green. The local gate could not run: this container has no built WASM transport client.
+Merged `--no-ff`, each at its reviewed commit: 601, 614, 602 (`ecd39bce5`, its review's code commit), 615, 617, 606, 600, 599, 597, 595, 598, 607, 608, 610, 611, 612, 613, 616 and 618.
+Left out: PR 603 (`3f1c108eb`, reviewed, no blocker). It adds a lab-only HTTP/3 GET path to `server/src` (`lab_get.rs` and three optional dependencies), which the brief does not allow here. Also left out, as the brief says: PR 605.
+Kept only at their reviewed commits, with each document pointing there: six one-run workflows, and the rootless run's two `env.txt` files (they name the runner's checkout path, which the gate's personal-path check refuses).
+Conflicts: both sides were kept in documents. `migration-mechanics.md` §5's note takes 599's redo and carries 600's pin correction. `lab/switch-client/` was merged three-way from 585's `3687932f5` (the harness's Path plus make-before-break); `cargo test -p switch-client` passes 24 of 24.
+Changes to `client/` over #623: only the lab options of 583 and 602, plus four stale doc lines that 595 corrected in `client/README.md`. `server/src` and `ingest/` are unchanged.
+The line docs (transport, native, client, release) are rewritten under 12 288 bytes; the longer text stays at `f09556301`.
+For the owner: this PR holds every study and lab tool reviewed on 12-22, ready for one reading after #623. The one thing missing is the HTJ2K-under-loss protocol (PR 603), because it changes server code. Decide whether it joins the product's gather or waits.
