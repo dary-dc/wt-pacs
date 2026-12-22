@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 22:57 UTC
-heartbeat: 2026-12-22 22:57 UTC
+heartbeat: 2026-12-22 23:00 UTC
 by: zP99Yhra
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Findings in `docs/queue/ONE-DOWNLOADER-REVIEW/findings.md`.
 
 ## Resume
 
+2026-12-22 23:00 UTC: sources traced at 524e57ed0/050087d5b/6941f78f6/823a5b45f/ecc286040; advocates (a)-(d) done; next: findings.md in docs/queue/ONE-DOWNLOADER-REVIEW, judge blocker, fix rows if any
 2026-12-22 22:57 UTC: claimed. Next: the brief.
 
 ## Result
