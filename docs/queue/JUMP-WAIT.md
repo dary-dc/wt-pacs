@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 13:26 UTC
+heartbeat: 2026-12-22 13:29 UTC
 by: kzdXMMru
 outputs: claude/jump-wait
 
 ## Resume
 
+2026-12-22 13:29 UTC: pilot run 51069583218 (c40, c150, 5 arms x 5 kinds x 2 rounds, net logs) in flight; jump_wait_summary.py committed locally (push waits: a push re-runs the workflow). Next: read the pilot, set mode counted with its timeouts
 2026-12-22 13:26 UTC: e558cdbeb: page pushed (decision, sources, predictions) before any counted run. Pilot run 51068530014 (c40, c150, net logs) in flight; 51069050698 cancelled (a page push re-ran the pilot). Next: read the pilot, set jump-wait.json to counted with WT0' and its timeouts
 2026-12-22 13:23 UTC: 621365e0d: rig (WT0 arm, kinds move/back/scroll, net logs); pilot run 51068530014 on c40,c150 in flight. Next: the page with the decision and predictions pushed before counted; read the pilot's net logs (gh api runs/51068530014/artifacts)
 2026-12-22 13:21 UTC: 4bb4789f9: the client change (stopFrames on a want leaving its run) behind a contract clause and a downloader test, mutated. Measured from §11's rows: WT's frames 5 (40 ms) and 5-7 (150 ms) land before 40. Next: the rig's kinds move/back/scroll, arm WT0 (base client), a net-log pilot, then the page and the counted run
