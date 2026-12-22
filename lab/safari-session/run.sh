@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The whole run on a macOS runner: fixture, a trusted certificate, the server and the page, Safari. Writes run/.
-# docs/transport/evidence/safari-session.md §Protocol
+# docs/transport/evidence/safari-session.md §Protocol; as set, its §Rerun 2026-12-22 (128 KiB frames, arms alternating).
 set -euo pipefail
+export FRAME_KIB=128
 cd "$(dirname "$0")/../.."
 RUN=lab/safari-session/run
 BIN=target/release
@@ -41,4 +42,4 @@ for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8765/lab/safari-se
 curl -sf --cacert "$RUN/ca.pem" -o /dev/null -w 'the WebSocket port answers TLS: %{http_code}\n' https://127.0.0.1:4433/ || echo "the WebSocket port: curl $?"
 
 sudo safaridriver --enable
-python3 lab/safari-session/drive.py --out "$RUN"
+python3 lab/safari-session/drive.py --out "$RUN" --alternate

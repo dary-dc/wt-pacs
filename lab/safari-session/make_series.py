@@ -1,10 +1,11 @@
-"""The fixture: 40 frames of 1 MiB, frame i SHAKE-256 of `safari-session/<i>`, with their SHA-256 for the page."""
+"""The fixture: 40 frames of FRAME_KIB KiB (1024 unless set), frame i SHAKE-256 of `safari-session/<i>`, with their SHA-256 for the page."""
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
-FRAMES, SIZE = 40, 1 << 20
+FRAMES, SIZE = 40, int(os.environ.get("FRAME_KIB", "1024")) << 10
 
 run = Path(sys.argv[1])
 (run / "frames").mkdir(parents=True, exist_ok=True)

@@ -71,10 +71,12 @@ def main():
     p.add_argument("--base", default="http://127.0.0.1:8765")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--rounds", type=int, default=3)
-    p.add_argument("--seed", type=int, default=22)
+    p.add_argument("--seed", type=int, default=22, help="shuffle the rounds with this seed; omitted by --alternate")
+    p.add_argument("--alternate", action="store_true", help="wt ws wt ws ..., and no viewer")
     a = p.parse_args()
     order = [(arm, r) for r in range(a.rounds) for arm in ("wt", "ws")]
-    random.Random(a.seed).shuffle(order)
+    if not a.alternate:
+        random.Random(a.seed).shuffle(order)
     driver = subprocess.Popen(["safaridriver", "-p", "4444"])
     try:
         time.sleep(3)
@@ -87,7 +89,7 @@ def main():
                 rows.write(json.dumps({"at": now(), "order": k, "round": r, **row}) + "\n")
                 rows.flush()
                 print(f"round {k}: {arm} {row.get('dial')} frames={len(row.get('frames', []))} {row.get('error', '')}", flush=True)
-            for client in (None, "ws"):
+            for client in () if a.alternate else (None, "ws"):
                 try:
                     row = viewer(a.base, client, a.out)
                 except Exception as e:
