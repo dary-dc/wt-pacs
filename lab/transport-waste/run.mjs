@@ -69,7 +69,7 @@ function proc(pid) {
   const kb = (k) => Number(status.match(new RegExp(`^${k}:\\s+(\\d+)`, "m"))[1]);
   const udp = readFileSync("/proc/net/snmp", "utf8").split("\n").filter((l) => l.startsWith("Udp:"));
   const in_datagrams = Number(udp[1].split(/\s+/)[udp[0].split(/\s+/).indexOf("InDatagrams")]);
-  return { ticks: Number(stat[11]) + Number(stat[12]), run_ns, in_datagrams, voluntary, involuntary, hwm_kb: kb("VmHWM"), rss_kb: kb("VmRSS") };
+  return { ticks: Number(stat[11]) + Number(stat[12]), user_ticks: Number(stat[11]), run_ns, in_datagrams, voluntary, involuntary, hwm_kb: kb("VmHWM"), rss_kb: kb("VmRSS") };
 }
 
 /** strace's summary table, attached to every thread for the visit only: name → calls. */
@@ -111,6 +111,7 @@ async function visit(server, arm) {
   return {
     session,
     cpu_ticks: after.ticks - before.ticks,
+    user_ticks: after.user_ticks - before.user_ticks,
     run_ns: after.run_ns - before.run_ns,
     // Every UDP datagram delivered on the host: the browser's receipt of the server's, and the server's of the browser's.
     udp_in: after.in_datagrams - before.in_datagrams,
