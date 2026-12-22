@@ -37,7 +37,7 @@ keyframe 0 to a decoder `decoderFor` finds free.
 
 ## 3 · Protocol
 
-**Rig** `lab/return-seen-wait/run.mjs`: `lab/keep-ahead-depth/run.mjs` (§4 there) unchanged in its link, relay,
+**Rig** `lab/return-seen-wait/run.mjs`: `claude/keep-ahead-depth:lab/keep-ahead-depth/run.mjs` (§4 there) unchanged in its link, relay,
 series, pinning and cell RETURN, with one more tree, **D** = `claude/release-v0` with `stamps.patch` (a lab call that
 returns, for every frame the view took, the downloader's stamps: ask, cache read, last byte, dispatch, decoder,
 decode start and end, and the view's take), read 1 s after the return is shown. **DW** is D under *wider*.

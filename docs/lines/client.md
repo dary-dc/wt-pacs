@@ -24,8 +24,8 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+Waiting for the owner: the APIs' (§Waits), §PRs', `claude/device-round-3`, `claude/phone-run`; 12-22
+`claude/return-seen-wait`, [its page](../client/evidence/return-seen-wait.md) §7.
 
 **Known, not carried by a row:**
 

@@ -1,7 +1,7 @@
 # The return's rig
 
 [`docs/client/evidence/return-seen-wait.md`](../../docs/client/evidence/return-seen-wait.md) §3. `run.mjs` is
-`claude/keep-ahead-depth`'s `lab/keep-ahead-depth/run.mjs` with tree D (`stamps.patch`, lab only) and the fix's tree F.
+`claude/keep-ahead-depth:lab/keep-ahead-depth/run.mjs` with tree D (`stamps.patch`, lab only) and the fix's tree F.
 
 ```bash
 git worktree add --detach /tmp/rsw/stamps HEAD && git -C /tmp/rsw/stamps apply "$PWD/lab/return-seen-wait/stamps.patch"
