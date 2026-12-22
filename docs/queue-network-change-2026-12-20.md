@@ -88,6 +88,8 @@ Closes 2026-12-27 23:59 UTC. What merges, and by whom: §Merges.
 | IN-FLIGHT-ON-RELEASE-REVIEW | 12-21 19:00 | IN-FLIGHT-ON-RELEASE done | a review for `claude/release-v0` (§Merges); every code claim re-read at the release's commit | 12-25 12:00 |
 | OLD-BASE-AUDIT (added 12-21 19:00) | 12-21 19:00 | MIGRATION-DOCS-INTO-RELEASE-REVIEW done | `claude/old-base-audit` from `claude/release-v0`, or from `claude/migration-docs` while that is reviewed and not yet merged: every claim of this queue's studies read from code at an old base, checked against the release, corrected in place; the stale stream-shape lines corrected; its status file; draft PR | 12-24 20:00 |
 | OLD-BASE-AUDIT-REVIEW | 12-21 19:00 | OLD-BASE-AUDIT done | a review for `claude/release-v0` (§Merges); each correction re-read against the release's code | 12-25 20:00 |
+| OLD-BASE-AUDIT-FIX (appended by OLD-BASE-AUDIT-REVIEW, 12-22: blocker B1; m1, n1) | 12-22 01:00 | OLD-BASE-AUDIT-REVIEW done | `claude/old-base-audit`, pulled first; PR 600 updated; its status file; documents only, not merged | 12-24 20:00 |
+| OLD-BASE-AUDIT-FIX-REVIEW (appended by OLD-BASE-AUDIT-REVIEW, 12-22) | 12-22 01:00 | OLD-BASE-AUDIT-FIX done | a review for `claude/release-v0` (§Merges); each closure re-read against the release's code; nothing else changed | 12-25 20:00 |
 | LOCAL-LINK-COST (added 12-21 19:30, the owner) | 12-21 19:30 | — | `claude/local-link-cost` from `claude/release-v0`: `docs/native/evidence/local-link-cost.md`; its status file; draft PR | 12-23 20:00 |
 | LOCAL-LINK-COST-REVIEW | 12-21 19:30 | LOCAL-LINK-COST done | blind; every derivation redone, every quote re-fetched; not merged | 12-24 20:00 |
 | LOCAL-LINK-COST-FIX (appended by LOCAL-LINK-COST-REVIEW, 12-21: blocker B1; m1-m4, n1-n3) | 12-21 21:00 | LOCAL-LINK-COST-REVIEW done | `claude/local-link-cost` (PR 593), pulled first: the findings closed in `docs/native/evidence/local-link-cost.md` and `local_link_cost.py`; its status file; documents only, not merged | 12-24 20:00 |
@@ -758,6 +760,21 @@ listed with old commit, new reading and verdict; `scripts/check_links.py`. *Rule
 ### OLD-BASE-AUDIT-REVIEW (added 2026-12-21)
 
 A merging review: each correction re-read against the release's code; nothing else changed; merges into `claude/release-v0`.
+
+### OLD-BASE-AUDIT-FIX (appended by OLD-BASE-AUDIT-REVIEW, 2026-12-22)
+
+*Plan.* Decided: the findings are `docs/queue/OLD-BASE-AUDIT-REVIEW/findings.md` on `claude/work-ledger`. B1: correct in place,
+dated, each present-tense claim of a shared stream or of stream modes it lists (`docs/decode/README.md:619,632-633`,
+`docs/native/quic-compared.md:80,84`, `docs/av1/adr-unit.md:185`, `docs/native/README.md:504,595,601`, `docs/WIRE.md:459`), saying
+where a conclusion moves (decode/README.md's bound of one stream's window), then grep `docs/` again for `shared`, `stream mode`,
+`per-frame` and list each remaining hit as dated history or corrected. m1: CLIENTS.md's two 12-02 dates to the release's
+2026-12-11. n1: the `--allow-origin` note on the server command. *Checked by:* the grep's list in the status file;
+`scripts/check_links.py`; CI's gate on `claude/release-old-base-audit`. *Rules out:* anything past the findings.
+
+### OLD-BASE-AUDIT-FIX-REVIEW (appended by OLD-BASE-AUDIT-REVIEW, 2026-12-22)
+
+A review for `claude/release-v0` (§Merges): each finding's closure re-read against the release's code, the grep redone;
+nothing else changed; no blocker ends `done` with "ready to merge: branch, commit".
 
 ### LOCAL-LINK-COST (added 2026-12-21, the owner)
 
