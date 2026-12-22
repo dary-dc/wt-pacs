@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 17:25 UTC
-heartbeat: 2026-12-22 17:28 UTC
+heartbeat: 2026-12-22 17:29 UTC
 by: 8DnWxNCP
-outputs: (none yet)
+outputs: claude/work-ledger 7d492bac4, docs/queue/AV1-UNUSED-OUT-REVIEW/findings.md; ready to merge claude/av1-unused-out db1f0cf5e (PR 643)
 
 ## Plan
 
@@ -22,3 +22,13 @@ Ends "ready to merge: claude/av1-unused-out, <commit>" or fix rows appended to t
 2026-12-22 17:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. **Ready to merge: `claude/av1-unused-out`, `db1f0cf5e`** (PR 643). Not merged here. It merges cleanly into `claude/release-v0` at `524e57ed0`. Findings: `docs/queue/AV1-UNUSED-OUT-REVIEW/findings.md`.
+Scope: only COMPLEXITY-SUMMARY item 4's two pieces (4:2:0 grey, the spatial-layer walk). No product ingest writes either (grepped). The one-off workflow is gone at the tip.
+Reran, measured here: `av1.test.mjs` "706 ok" (golden payloads through the committed WASM); `decoder.test.mjs` passes; the absence shown by `git grep` in `client/`. CI run 51114471114 read: GATE OK, only the allowed skip, the rig's layer mutant caught.
+Mutants redone: the layer, `mono_chrome` and RGB refusals dropped each fail a test. One survives (m1): dav1d taking layout 1 as grey passes every node test, on the base too.
+m2: the native client still reads 4:2:0 grey through `decode.cpp`, and its only test (the grey420 digest) is gone. m3: `lab/av1/decode/grey-path/products.mjs` fails on start.
+Action: m1 to m3 are appended to AV1-LOSSLESS-TO-LAB's brief as inputs, since they sit inside its scope. No reader pays for any of them today.
+Not run here: `scripts/gate.sh` (no wasm-pack, and a worker installs nothing). Deploy job not run on the branch.
+Fixtures: the committed 16×16 probes, the 64×48 golden payloads and the l2g1 scalable set. Node 22 here; the CI rig in headless Chromium. Nothing timed.
+For the owner: the removal does what it says and breaks nothing the product serves. Three small loose ends (one missing test, the native client still reading the removed shape, one old lab script) go to the next AV1 row.
