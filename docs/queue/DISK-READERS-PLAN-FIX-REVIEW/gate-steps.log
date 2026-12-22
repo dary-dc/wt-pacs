@@ -1,0 +1,42 @@
+== runnable steps by hand at ead8c7e55
+comment budget ok
+rc 0
+line docs checked
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 442 files, 4866 links, 5546 backticked paths (376 named beside their commit or removal); 3 unresolved
+
+OK
+no personal path
+test result: ok. 172 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.32s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 181 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.28s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+132 |                 AsyncFd::with_interest(RingFd(ring.as_raw_fd()), Interest::READABLE)
+    |                          ^^^^^^^^^^^^^
+
+lab build rc 0
+run.sh parses
+disk-readers forced misses · out /home/user/wt-pacs/.local/disk-readers/20261222T2137Z
+rounds 6 · sessions 1 16 64 256 · asks a session 256 32 32 32 at depth 8, a fill's 32 · frames of 164000 B, step 1
+series 2048 frames, 320 MiB
+disk: the series, ~3 GiB of build under target/, rows under /home/user/wt-pacs/.local/disk-readers/20261222T2137Z · reads ~92550 MiB over the run
+time: ~20 min (two release builds ~5 min the first time, then ~2 s a cell and the bytes at 200 MiB/s: a guess; timing.txt has the real one)
+server on cpus 0-0, client on 1-1, both at nice 10; nothing runs as root
+mountpoint: : No such file or directory
+disk-readers past RAM: /tmp/claude-0/x/past.sbnd · out /home/user/wt-pacs/.local/disk-readers/20261222T2137Z
+rounds 6 · sessions 1 16 64 256 · asks a session 256 16 16 16 at depth 8, a fill's 16 · frames of 164000 B, step 2
+series 673032 frames, 105263 MiB (≥ 1.25 × RAM 16087 MiB and the 673032 frames the rounds read once each)
+disk: the series, ~3 GiB of build under target/, rows under /home/user/wt-pacs/.local/disk-readers/20261222T2137Z · reads ~47115 MiB over the run
+time: ~17 min (two release builds ~5 min the first time, then ~2 s a cell and the bytes at 200 MiB/s: a guess; timing.txt has the real one)
+server on cpus 0-0, client on 1-1, both at nice 10; nothing runs as root
+a machine in use: nice limits CPU only; the run fills the device's queue and evicts its page cache

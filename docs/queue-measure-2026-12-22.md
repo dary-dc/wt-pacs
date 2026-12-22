@@ -287,6 +287,8 @@ Closes 2026-12-29 23:59 UTC.
 | DISK-READERS-PLAN-REVIEW | 12-22 17:20 | DISK-READERS-PLAN done | blind, an advocate for each arm; not merged | 12-26 12:00 |
 | DISK-READERS-PLAN-FIX (appended by DISK-READERS-PLAN-REVIEW, 12-22 21:10) | 12-22 21:10 | — | `claude/disk-readers`, PR 648 updated | 12-27 12:00 |
 | DISK-READERS-PLAN-FIX-REVIEW | 12-22 21:10 | DISK-READERS-PLAN-FIX done | blind, an advocate for each arm; not merged | 12-28 12:00 |
+| DISK-READERS-PLAN-FIX-2 (appended by DISK-READERS-PLAN-FIX-REVIEW, 12-22 21:45: M6; m4, m5) | 12-22 21:45 | — | `claude/disk-readers`, PR 648 updated | 12-28 12:00 |
+| DISK-READERS-PLAN-FIX-2-REVIEW (appended by DISK-READERS-PLAN-FIX-REVIEW, 12-22) | 12-22 21:45 | DISK-READERS-PLAN-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | IMAGE-PUSH-RETRY | 12-22 17:20 | — | `claude/image-push-retry` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
 | EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
@@ -1988,6 +1990,20 @@ have failed B1, M1 and M5; `run.sh --plan` and one `--quick` smoke (untimed); th
 
 By §Reviews, an advocate for each arm: B1, M1–M5 and m1–m3 closed as the findings file states them, the mutants redone, nothing
 else changed. Ends "ready to merge: branch, commit" (not merged: this file's rows do not merge).
+
+### DISK-READERS-PLAN-FIX-2 (appended by DISK-READERS-PLAN-FIX-REVIEW, 12-22)
+
+*Plan.* `docs/queue/DISK-READERS-PLAN-FIX-REVIEW/findings.md`; on `claude/disk-readers`, PR 648; nothing timed, no run but `--quick`.
+M6: prediction 4 made decidable at 16-frame fill sessions, simplest first: (a) the page says they cannot test the ADR's 1.1 % and
+`summary.py` prints the fill's miss share without a verdict; or (b) it judges misses past each session's opening two, the assumption
+labelled (D). m4: synthetic cases that fail without `A2`'s gate on its cell's `A1` and without the larger of two resolutions.
+m5: "a fill's N" on the plan past RAM only. Checked: each new case fails with its rule reverted; `--plan` both regimes; the gate's
+runnable steps. `docs/lines/codecs.md` within its 12 288 bytes.
+
+### DISK-READERS-PLAN-FIX-2-REVIEW
+
+By §Reviews: M6, m4, m5 closed as the findings file states them, the reverts redone, nothing else changed. Ends "ready to merge:
+branch, commit" (not merged: this file's rows do not merge).
 
 ### IMAGE-PUSH-RETRY
 
