@@ -77,7 +77,7 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
 * **Queued 12:59:** JUMP-WAIT, then KEEP-AHEAD-DEPTH (the owner's question on *nearby*'s K); the two gathers; PHONE-SHORT-SITTING; EMULATOR-DATA-OFF; WEBSOCKET-FALLBACK-DESIGN.
 * **Queued 14:40 (the owner's reading of the night's results):** SENT-BYTES, FAST-LINK-DESIGN, HTTP3-SWITCH-EMULATED, NATIVE-HARNESS-CLOSE-FIX, STAND-IN-AUDIT.
   PHONE-SHORT-SITTING corrected: several sittings by importance, 25 GB in all, native, decode and HTTP/3 kept.
-* **15:23: PR 623 merged by the owner's word** (`claude/release-v0` = `822bfd511`). PR 624 (studies and lab tools, `55da266aa`) and PR 627 (the phone sittings' tools, over it) are reviewed and wait for the word.
+* **PR 623 (15:23) and PR 624 (16:29) merged by the owner's word**: `claude/release-v0` = `55da266aa`. PR 627 (`524e57ed0`) has the owner's word and is merged once CI's gate is green on `claude/release-phone-short-sitting`. The image run at `822bfd511` failed pushing to the registry (the product image built; the dev image never finished): read the run at `55da266aa`.
 * **Decided by the owner 12-22:** COMPLEXITY-SUMMARY items 3, 4 and 12 as recommended; the **Rust** ingest is to be the product's one, later (item 1: nothing removed now, ingest is not a priority).
 * **Queued 15:30:** FINDINGS-WITHOUT-ACTION, five WASTE rows, SENT-BYTES-FIX, PHONE-CONTROLLER-CELL, NATIVE-PARTS-SURVEY, the three removals, MINOR-DEFECTS-FIX.
 * **The owner's, on the phone:** installing the test apps and clearing the two sites' data in Chrome are allowed.

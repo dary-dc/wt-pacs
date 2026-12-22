@@ -151,7 +151,7 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-REVIEW | 12-22 15:20 | WASTE-TRANSPORT done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-TRANSPORT-FIX | 12-22 16:15 | — | on `claude/waste-transport` (PR 631): the page, `design.md` and the line doc corrected in place | 12-24 20:00 |
 | WASTE-TRANSPORT-FIX-REVIEW | 12-22 16:15 | WASTE-TRANSPORT-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
-| WINDOW-FOLLOWS-CWND-FIX | 12-22 17:00 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
+| WINDOW-FOLLOWS-CWND-FIX | 12-22 16:30 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
 | WASTE-DISK-REVIEW | 12-22 15:20 | WASTE-DISK done | blind, §Reviews; not merged | 12-26 12:00 |
@@ -1007,6 +1007,9 @@ By §The waste brief of this file (read it whole); area OPEN.
 
 *Plan.* What SENT-BYTES's result says, by its rule: the smallest change that passes it, behind a test that fails without it; if the excess is the relay's, the relay is corrected and the transport pages' verdicts that rested on it are named and
 re-run. `bbr-bound` is an arm there: COMPLEXITY-SUMMARY item 6's removal waits for this. A change of default is proposed, not made.
+*Added 12-22 16:35, from SENT-BYTES's result:* the excess is ours (2.11 through the relay, 2.05 through a kernel qdisc, the kernel's `bbr` 1.07). Arms: today; `bbr-bound` (half the bytes and CPU, jump and gap better, the whole fill 1.5 to 1.8 % slower on the kernel link); and **the cause itself**, the pacer
+following BBR's own rate and not 1.25 × window ÷ round trip. `transport-conclusions.md` set "a pacer patch alone" aside before this was measured: say from its text whether that reason still holds, before building. Theory first on 40 and 150 ms, shallow and deep queues, random loss. The trade between a slower whole fill and half the bytes is shown to the owner, not decided.
+Also here: a jump makes the server write about 29 % more frame bytes, because frames asked again are written twice; with JUMP-WAIT-FIX's change in, count it again, and fix what is left.
 
 ### PHONE-CONTROLLER-CELL
 
