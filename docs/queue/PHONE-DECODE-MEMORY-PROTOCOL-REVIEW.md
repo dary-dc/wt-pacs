@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 02:39 UTC
-heartbeat: 2026-12-22 02:44 UTC
+heartbeat: 2026-12-22 02:45 UTC
 by: hUsGy6c6
-outputs: (none yet)
+outputs: findings: docs/queue/PHONE-DECODE-MEMORY-PROTOCOL-REVIEW/findings.md on claude/work-ledger; fix rows PHONE-DECODE-MEMORY-PROTOCOL-FIX, -FIX-REVIEW; PR 606 at f1177f383 reviewed, not merged
 
 ## Plan
 
@@ -22,3 +22,11 @@ Ends "ready to merge: branch, commit" or fix rows (-FIX, -FIX-REVIEW) appended t
 2026-12-22 02:39 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 606 (`claude/phone-decode-memory` f1177f383): the page was pushed (008750ca1) before any counted run, its numbers recompute from their sources, C9's rule is read and coded as `docs/paths-inventory.md` proposes; one blocker, so fix rows appended (PHONE-DECODE-MEMORY-PROTOCOL-FIX, -FIX-REVIEW). Findings: `docs/queue/PHONE-DECODE-MEMORY-PROTOCOL-REVIEW/findings.md`.
+B1: the phone's renderer memory sums every process named `sandboxed_process`, so other apps' WebView renderers too, not Chrome's alone as the page says; under memory pressure Android kills those first, biasing toward shared (theory).
+M1: the page's battery pause (over 40 °C) is not in the driver. M2: six mutants of the new rule and read survive the 33 tests (the fill clause's bound among them); the code is right, the tests do not hold it. m1-m3: `--read` lacks Q1's refutation checks, the crossover's frame count, the achieved sampling interval.
+Checks run: 33 tests OK, comment budget OK, 18 mutants redone. Not run here, named: `gate.sh --quick` (no WASM client build) and the desktop dry run (OpenJPH needs `meson`); no CI gate on this branch.
+The sitting's decode and memory cells now wait on the fix's review (queue table updated). Not merged.
+
+For the owner: the protocol is sound and pre-registered properly; before the phone runs it, the memory sampler must count only Chrome's own renderer processes, since it now also counts other apps' web views, which Android kills first when memory runs short and so could make shared frames look cheaper than they are. The fix is a one-line filter plus tests; nothing in the page's predictions or rule changes.
