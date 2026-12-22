@@ -1768,3 +1768,41 @@ round) and what it starts, unattributed between the scans over every record and 
 the cache reads it begins; locating it is owed. Limits as §11.17: one series shape (600 frames, 512 × 512 12-bit
 lossless HTJ2K, CT-like), the loopback, a 4-core cloud container, headless Chromium, the default preset; counts and
 shares between arms on one machine, never a phone's time.
+
+### 11.19 · What is left of the reopen's pass, located (2026-12-22)
+
+**Located** (*measured*, one reopen of §11.17's harness on §11.18's pass, the downloader's raw profile split by line and
+callee: `claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER-FIX/finding.md`). Of `serveKept`'s 223 inclusive samples
+(14.5 % of the downloader's busy 1 539), 103 are the cache reads it starts (`fromCache`; 95 of them on the first line of
+`cache.read` that awaits OPFS, `getFileHandle`), 120 its own work, of which the merge's walk over every record is the
+largest line (36 self, plus most of `owed`'s 21). The reads are the read's cost wherever it is started, so the 5 % §11.18
+set for the whole pass cannot be met by any change to the pass; the pass's own part, `serveKept` less the reads under it,
+is the quantity judged below.
+
+**Tried** (option (a) of the brief): the merge, and `keptForWant`'s scan, walk the queues and a set of the reads in
+flight instead of every record. Tested at `c2b5899b1` (a reopen of 200 kept frames with no acknowledgement: 61 097 looks on §11.18's
+pass, under 2 000 with the bound; the bound's two terms each killed by a test of a read or a lost decode for a want the
+reader left); every mutant of it failed a test.
+
+**Measured** (protocol pushed before the run: `claude/work-ledger:docs/queue/KEEP-SET-BESIDE-ORDER-FIX/page.md`,
+`808802da3`; rows, profiles and `read.txt` beside it). §11.18's pass `d7fcae08b` against the bound `c2b5899b1`,
+interleaved in the seeded order, 5 count and 7 time rounds an arm. Reopen medians (range):
+
+| | §11.18's pass | the bound |
+| --- | --- | --- |
+| `owed` calls | 128 415 (124 253–162 781) | 20 504 (20 475–20 514) |
+| `serveKept`, share of busy samples | 17.0 % (15.4–17.5) | 13.2 % (12.3–14.7) |
+| its own part | 9.1 % (8.8–9.4) | 5.8 % (4.8–6.1) |
+| the reads it starts | 7.9 % (6.0–8.5) | 7.5 % (7.0–8.9) |
+
+Wire frames, decodes (600), cache reads (1 200) and `serveKept` calls (1 798) equal; cold unchanged (`owed` 600, share
+below 0.2 %). First picture and fill a tie by the protocol's rule (cold fill 1.0997× the parent's, slower in 5 of 7, just
+under its 10 %; the cold visit runs no pass worth a sample, so *theory* reads it as the container's spread).
+
+**Verdict, with its scope.** The bound cuts the looks by 84 % but the pass's own part by a third, short of the half the
+protocol asked: **not adopted**, §11.18's pass kept. What is left of the own part has no single home (the change's
+profile: the sort, the merge, the queues' rebuild and `keptForWant`, each a few samples of a pass run 1 798 times), and
+neither §11.18's cut nor this one moved first picture or fill. Nothing further is cut in the pass: its whole cost, about
+65 ms of samples over a 1.5 s reopen fill, never showed in the reader's wait (*measured* tie, twice). The test the
+review owed for the kept, unread frames' term of `keptForWant` (S16: frames read for the want, pushed out by frames from
+the wire, still read in their turn) is in. Limits as §11.17.
