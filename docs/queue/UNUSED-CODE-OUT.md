@@ -4,6 +4,21 @@ heartbeat: 2026-12-22 16:31 UTC
 by: H4emFuCQ
 outputs: (none yet)
 
+## Plan
+
+Decided (the owner, 12-22, §The removals brief): COMPLEXITY-SUMMARY item 12, as recommended there. Pieces, each a commit:
+1. receiver: `update` kind and whole-series revisions above 1 refused by name; the older-revision refusal kept.
+2. receiver: the empty `Downstream` hook out.
+3. carrier: DELETE cancel and the one-shot POST refused; sender: the `transport` key out.
+4. study DB: WAL and `busy_timeout` out (rollback journal, one writer).
+5. `tools/check-fastpath` out (the server's banner already says `read_fast_path=`).
+6. plain metadata: zstd only, sender and receiver.
+7. server: a `?digest=` refused at once, no reopen.
+8. server: one store a series (`SeriesTree` map) replaced by an open per session, the inode check kept.
+Each first: grep that nothing outside the piece and its tests reaches it (lab/ included); anything the Rust ingest needs stays, named.
+Checked by: each piece's tests updated or removed (named), the refusals tested and mutated, absence grep shown, `scripts/gate.sh` green, CI's gate read.
+A piece that turns out reached is left and named in the Result.
+
 ## Resume
 
 2026-12-22 16:31 UTC: claimed. Next: the brief.
