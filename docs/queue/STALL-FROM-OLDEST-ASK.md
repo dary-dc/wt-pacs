@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:18 UTC
-heartbeat: 2026-12-22 20:18 UTC
+heartbeat: 2026-12-22 20:38 UTC
 by: 7faAaVG5
 outputs: claude/stall-from-oldest-ask fef24e0f2
 
 ## Resume
 
+2026-12-22 20:38 UTC: dark rerun 9 of 14 fills; release failed to start (0 frames, nothing reported, 600 s) in rounds 1 and 3; next as before
 2026-12-22 20:18 UTC: dark rerun 6 of 14 fills (byxplfkam); next as before
 2026-12-22 20:08 UTC: dark rerun 2 of 14 fills (byxplfkam), rows land in dark-rows.jsonl as they come; next as before
 2026-12-22 19:58 UTC: dark's first run pushed fef24e0f2 (dark-first.txt: 4 clean pairs, built 65.5-71.3 s 10-11 re-dials, release 143.6-215.0 s 8-13; 3 start failures from a blackout outliving its page, fixed in run.mjs). Rerunning dark 7, timeout 2 h, rows to lab/session-survival/rows/stall-pace-2026-12-22/dark-rows.jsonl; then R11, results, line doc, PR
