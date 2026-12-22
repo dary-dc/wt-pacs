@@ -1,0 +1,16 @@
+diff --git a/client/view/view-worker.js b/client/view/view-worker.js
+index cb86d5a86..a827ccec3 100644
+--- a/client/view/view-worker.js
++++ b/client/view/view-worker.js
+@@ -134,6 +134,11 @@ const CALLS = {
+     return { ...l, boot: { ...boot, ...l.boot } };
+   },
+   cine: () => cine?.log ?? [],
++  stamps: () => [...controller.store.keys()].map((i) => {
++    const f = controller.store.get(i);
++    const { boot, ...s } = f.info.stamps ?? {};
++    return { i, arrived: f.arrived, painted: f.painted, route: f.info.route, ...s };
++  }),
+   telemetry: () => controller.telemetry(),
+   strip: () => controller.strip(),
+   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
