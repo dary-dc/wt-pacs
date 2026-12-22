@@ -1,7 +1,6 @@
 /**
  * A dialling link whose port went stale, in headless Chromium: the page must refuse it by name once the series' transport file
- * lands, whatever its dial did; a link to the served port with nothing listening still fails its connect, as does a page opened from the list.
- * Each way its downloader stops. No series server:
+ * lands, whatever its dial did; a link to the served port, or a page from the list, with nothing listening fails its connect. Its downloader stops. No series server:
  * an HTTPS host of this tree's client, one AV1 view's metadata and its transport file. docs/client/evidence/open-dial-first.md §1
  *
  *   NODE_PATH=$(npm root -g) node lab/page-open/stale-port.mjs [CLIENT_ROOT]
