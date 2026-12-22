@@ -66,6 +66,14 @@ Harness: `lab/network-mode/` (`setup.sh`, `run.py`, `ask.json`), run by `.github
 `ask.json` to `claude/rootless-publish`. Smoke runs (`ask.json` at 1 round, 1 load) precede the counted run to
 make the harness work; their rows are kept and never counted.
 
+*Amended 2026-12-22 after the first smoke run, before the counted run, the rules and predictions unchanged:* two readings
+added, the `netem` queue's drops on the veth (`tc -s qdisc`) and the host namespace's UDP `SndbufErrors`, because the
+smoke run's one rootless `cubic-restart` load on `wifi` lost 2 829 packets with no tap drop, and the loss must be placed.
+`SndbufErrors` also counts a server's send that met a full buffer and was retried, so it places a loss only with the
+other counters. The smoke rows: [`lab/network-mode/rows/smoke-1/`](../../../lab/network-mode/rows/smoke-1/) (its `arm`
+field is overwritten by the client's and reads `webtransport`; the order is round 0's: host bbr, host cubic-restart,
+rootless cubic-restart, rootless bbr).
+
 ## Results
 
 Not yet run.

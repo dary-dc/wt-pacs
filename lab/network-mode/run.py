@@ -78,6 +78,17 @@ def path_line(seen):
     return seen, None
 
 
+def qdisc_drops():
+    m = re.search(r"dropped (\d+)", sh("tc", "-s", "qdisc", "show", "dev", HOST_VETH))
+    return int(m.group(1)) if m else 0
+
+
+def host_udp():
+    """The host namespace's UDP send-buffer errors (a full socket on send: pasta's or the server's)."""
+    names, values = [l.split() for l in open("/proc/net/snmp") if l.startswith("Udp:")]
+    return int(values[names.index("SndbufErrors")])
+
+
 def link(name):
     sh("sudo", "tc", "qdisc", "del", "dev", HOST_VETH, "root", check=False)
     if LINKS[name]:
@@ -85,20 +96,22 @@ def link(name):
 
 
 def load(cold_fill, studies, series, cert, seen):
-    i0, t0, d0, p0, c0 = interfaces(), time.time(), client_rcvbuf_errors(), pasta_ticks(), cpu_idle()
+    i0, t0, d0, p0, c0, q0, u0 = interfaces(), time.time(), client_rcvbuf_errors(), pasta_ticks(), cpu_idle(), qdisc_drops(), host_udp()
     r = subprocess.run(["sudo", "ip", "netns", "exec", "client", cold_fill, "--arm", "webtransport",
                         "--url", f"https://{SERVER_ADDR}:4433/", "--cert-sha256", cert,
                         "--bundle", f"{studies}/{series}.sbnd"], capture_output=True, text=True)
     wall = time.time() - t0
-    i1, d1, p1, c1 = interfaces(), client_rcvbuf_errors(), pasta_ticks(), cpu_idle()
+    i1, d1, p1, c1, q1, u1 = interfaces(), client_rcvbuf_errors(), pasta_ticks(), cpu_idle(), qdisc_drops(), host_udp()
     seen, path = path_line(seen)
-    row = json.loads(r.stdout) if r.returncode == 0 else {"error": r.stderr.strip()[-400:]}
+    row = {"fill": json.loads(r.stdout)} if r.returncode == 0 else {"error": r.stderr.strip()[-400:]}
     row.update(
         wall_s=round(wall, 3),
         interfaces={n: {k: i1[n][k] - i0[n][k] for k in i1[n]} for n in i1 if n in i0},
         pasta_ticks=None if p0 is None else p1 - p0,
         host_idle=round((c1[0] - c0[0]) / max(1, c1[1] - c0[1]), 3),
         client_rcvbuf_errors=d1 - d0,
+        qdisc_dropped=q1 - q0,
+        host_sndbuf_errors=u1 - u0,
         path=path,
     )
     return seen, row

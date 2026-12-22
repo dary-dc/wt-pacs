@@ -15,5 +15,5 @@ OUT_ROOT=$studies NAME=$series BYTES=$bytes FRAMES=$frames "$(dirname "$0")/../s
 mv "$studies/$series/$series.sbnd" "$studies/"
 echo "env kernel $(uname -r)"
 echo "env podman $(podman --version)"
-echo "env pasta $(pasta --version 2>&1 | head -1)"
+echo "env passt $(dpkg-query -W passt 2>&1)"
 echo "env cpus $(nproc) $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
