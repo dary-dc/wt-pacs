@@ -165,8 +165,8 @@ Closes 2026-12-29 23:59 UTC.
 | PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
 | NATIVE-PARTS-SURVEY-REVIEW | 12-22 15:20 | NATIVE-PARTS-SURVEY done | blind, §Reviews; not merged | 12-25 20:00 |
-| NATIVE-PARTS-SURVEY-FIX | 12-22 16:40 | — | `claude/native-parts-survey`; page lines; PR 630 updated | 12-25 20:00 |
-| NATIVE-PARTS-SURVEY-FIX-REVIEW | 12-22 16:40 | NATIVE-PARTS-SURVEY-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| NATIVE-PARTS-SURVEY-FIX | 12-22 16:20 | — | `claude/native-parts-survey`; page lines; PR 630 updated | 12-25 20:00 |
+| NATIVE-PARTS-SURVEY-FIX-REVIEW | 12-22 16:20 | NATIVE-PARTS-SURVEY-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | LAB-OUT-OF-PRODUCT | 12-22 15:20 | — | `claude/lab-out-of-product`; draft PR | 12-24 20:00 |
 | LAB-OUT-OF-PRODUCT-REVIEW | 12-22 15:20 | LAB-OUT-OF-PRODUCT done | blind, §Reviews; not merged | 12-25 20:00 |
 | AV1-UNUSED-OUT | 12-22 15:20 | — | `claude/av1-unused-out`; draft PR | 12-24 12:00 |
