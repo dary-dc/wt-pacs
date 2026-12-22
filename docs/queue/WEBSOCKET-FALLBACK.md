@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 17:24 UTC
-heartbeat: 2026-12-22 17:25 UTC
+heartbeat: 2026-12-22 17:32 UTC
 by: XCLBkKSK
-outputs: (none yet)
+outputs: claude/websocket-fallback-build 0620ec59d
 
 ## Resume
 
+2026-12-22 17:32 UTC: 18:05 B pushed: claude/websocket-fallback-build 0620ec59d (downloader fallback + IndexedDB memory, contract clause, 6 unit tests failed-first and mutated). Next: C (lost(proved) sets overWebSocket), then race removal, then viewer check (client/viewer/fallback-check.mjs), docs.
 2026-12-22 17:25 UTC: 17:35 read brief, design (claude/websocket-fallback 79b19c1a4) and review m1-m5; branch claude/websocket-fallback-build from release-v0 524e57ed0 (local). Next: B (dial-failure fallback + IndexedDB memory in the downloader worker), then C, then race removal, tests, viewer checks.
 2026-12-22 17:24 UTC: claimed. Next: the brief.
 
