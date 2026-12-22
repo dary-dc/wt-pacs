@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:52 UTC
-heartbeat: 2026-12-22 01:52 UTC
+heartbeat: 2026-12-22 01:57 UTC
 by: exb7SmQy
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Output: findings in docs/queue/SHORT-TRANSFER-GAP-REVIEW/findings.md here; "read
 
 ## Resume
 
+2026-12-22 01:57 UTC: findings pushed 11c055bcb (B1 warm S connection; m1, m2; FIX rows appended). Next: done.
 2026-12-22 01:52 UTC: claimed. Next: the brief.
 
 ## Result
