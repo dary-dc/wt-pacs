@@ -96,8 +96,8 @@ Rows in [`../../../lab/session-survival/rows/stall-pace-2026-12-22/`](../../../l
 *Misses.* In `dark`, `release` did not finish in 3 of 7 rounds (`done: false`, ended by the 600 s timeout, no error);
 `built` finished 7 of 7. *Corrected 2026-12-22, in place:* this said those pages delivered nothing. Their "0/80
 delivered, 0 resumes" is `run.mjs` reading an unfinished page's missing result as an empty one, so how many frames
-they had is not recorded; where it was, in [`start-under-a-blackout.md`](start-under-a-blackout.md) on
-`claude/start-under-blackout` (#681), two such `release` pages had 56 and 72 of 80 frames at 300 s. `dark`'s first run
+they had is not recorded; where it was, in `docs/transport/evidence/start-under-a-blackout.md` on
+`claude/start-under-blackout` at `b8436ca0f` (#681), two such `release` pages had 56 and 72 of 80 frames at 300 s. `dark`'s first run
 (`dark-first.txt`, 12 fills printed, then stopped by its own 50-minute timeout before writing rows) agrees: `built`
 65.5–71.3 s, 10–11 re-dials in its 4 started pairs, `release` 143.6–215.0 s, 8–13; there one `built` page failed to
 start ("Opening handshake failed.", a blackout poked at a page's end outlived it into the next page's first dial,
@@ -126,7 +126,7 @@ telemetry polls in every round (`?telemetry=1`, by design). Rows: `r11-timers.js
   release's 4 of 7 as the release's own, then said the `release` arm "hung silently at the start in 5 of 13 starts".
   It did not hang: counting both runs (`dark-first.txt`, `dark.txt`), 5 of 13 `release` pages were unfinished, with no
   error, when the 600 s timeout ended them (`built`: none but the one below that failed to start), and `run.mjs` printed each as "0/80 delivered" because an
-  unfinished page publishes no result ([`start-under-a-blackout.md`](start-under-a-blackout.md), #681, where two such
+  unfinished page publishes no result (that page, #681, where two such
   pages had 56 and 72 frames). The release's slow fill under repeated blackouts is the wait that (b) resets. `built`
   failed to start in 1 of 13 ("Opening handshake failed."): a first dial the blackout ended was never tried again, the
   product's in both revisions, fixed by #681, not by this change. A link whose silences are long and whose session would have come back by itself without
