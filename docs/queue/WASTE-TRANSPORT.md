@@ -4,6 +4,22 @@ heartbeat: 2026-12-22 15:27 UTC
 by: vM8xuBoG
 outputs: (none yet)
 
+## Plan
+
+Decides: which of the transport's costs above their floor get a fix row (at most three), and why a WebTransport MB costs
+the server 5 to 7 times a stock HTTP/2 MB of CPU (session-cost.md §5).
+1. Theory first, from the code and the RFCs: the floor of one reading session on the wire and in the process (bytes,
+   packets, ACKs, sendmsg/recvmsg, AEAD seals, copies, wake-ups, memory held a session), each derived, on the page.
+2. The page (decision, outcomes, predictions, what refutes each) at docs/transport/evidence/transport-waste.md, pushed
+   before the first counted run.
+3. Counted on the product: release server + the product's viewer in headless Chromium on loopback, one scripted session
+   (open, scroll, jump, fill, stop) on a synthetic DBT-sized series; per session the server's own path row (datagrams,
+   sendmsg), strace -c -f (syscalls), /proc ticks and VmHWM. Arms WT and WS (?client=ws: the same server over TCP+TLS,
+   the stand-in for HTTP/2's transport class: its page says what it lacks), seeded interleaved order.
+4. One table: resource, floor, counted, ratio; every ratio over 1.2 explained to its function: needed or waste.
+5. Waste with a clear fix: a fix row and its review each (at most three), appended to the queue file.
+No perf in the container: CPU per function by code reading and syscall counts only, said so.
+
 ## Resume
 
 2026-12-22 15:27 UTC: claimed. Next: the brief.
