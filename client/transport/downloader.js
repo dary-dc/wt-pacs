@@ -860,21 +860,31 @@ async function openSession(opening) {
   return next;
 }
 
-/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
+/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial sets the host's memory, by a probe. */
 async function dialEither(options, first) {
   const host = new URL(dial.url).hostname;
   if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
-  const [primary, other] = overWebSocket ? [cfg.fallback, cfg.transport ?? DEFAULT_TRANSPORT] : [cfg.transport ?? DEFAULT_TRANSPORT, cfg.fallback];
+  const webTransport = cfg.transport ?? DEFAULT_TRANSPORT;
+  const remembered = overWebSocket;
+  const [primary, other] = remembered ? [cfg.fallback, webTransport] : [webTransport, cfg.fallback];
+  let next;
   try {
-    return await (await carrier(primary)).connect(dial.url, dial.certHash, options);
+    next = await (await carrier(primary)).connect(dial.url, dial.certHash, options);
   } catch (e) {
     if (!cfg.fallback || !(overWebSocket || e?.unreached)) throw e;
     // Both failing is a server down: the first error stands and nothing is remembered.
-    const next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
+    next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
     overWebSocket = !overWebSocket;
-    if (first) void remember(host, overWebSocket);
-    return next;
+    if (first && !overWebSocket) void remember(host, false);
   }
+  if (first && overWebSocket) void probe(host, webTransport, remembered);
+  return next;
+}
+
+/** One WebTransport dial beside the WebSocket session, closed at once: a network down at open reaches the server by now. docs/transport/evidence/websocket-fallback.md §Built */
+async function probe(host, webTransport, remembered) {
+  const unreached = await (await carrier(webTransport)).connect(dial.url, dial.certHash, { dialMs }).then((s) => (s.close(), false), (e) => !!e?.unreached);
+  if (unreached !== remembered) await remember(host, unreached);
 }
 
 const DAY_MS = 86_400_000;
