@@ -1,0 +1,27 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== steps run by hand (the gate stops at its prerequisite above), 2026-12-22T21:05:49Z, at d7fcae08b
+$ scripts/comment_budget.sh
+comment budget ok
+exit 0
+$ python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 441 files, 4862 links, 5547 backticked paths (378 named beside their commit or removal); 3 unresolved
+exit 1
+$ scripts/check_personal_paths.sh
+no personal path
+exit 0
+$ node client/transport/downloader.test.mjs
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of
+exit 0
+$ node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+exit 0
+$ node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+exit 0
+
+(the 3 unresolved links: the same 3 on the parent 170fe89bb)
