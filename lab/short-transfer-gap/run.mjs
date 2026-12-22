@@ -3,6 +3,7 @@
 // docs/transport/evidence/short-transfers-against-http3.md.
 //
 //   node run.mjs <rounds> <rows.jsonl> <series.sbnd> <series.mp4>     ARMS='[{"arm":"W","port":5533},{"arm":"S","port":5534}]'
+//   S0 loads its page from COLD_PAGE_PORT, another origin; NETLOG=<file> writes Chromium's net log (the traced pass only).
 import { appendFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { order } from "../order.mjs";
@@ -12,6 +13,7 @@ const [rounds, out, sbnd, mp4] = [Number(process.argv[2]), process.argv[3], proc
 const ARMS = JSON.parse(process.env.ARMS);
 const SPORT = ARMS.find((a) => a.arm === "S").port;
 const PAGE = `https://127.0.0.1:${SPORT}/h3/`;
+const COLD_PAGE = `https://127.0.0.1:${process.env.COLD_PAGE_PORT}/h3/`;
 const MP4_URL = `data/${mp4.split("/").pop().replace(/\.mp4$/, "")}/${mp4.split("/").pop()}`;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
@@ -39,19 +41,26 @@ const ends = mdatEnds(mp4Bytes);
 if (ends.length !== want.length) throw new Error(`${ends.length} mdat against ${want.length} frames`);
 
 const browser = await chromium.launch({
-  args: [`--origin-to-force-quic-on=127.0.0.1:${SPORT}`, `--ignore-certificate-errors-spki-list=${process.env.SPKI}`],
+  args: [`--origin-to-force-quic-on=127.0.0.1:${SPORT}`, `--ignore-certificate-errors-spki-list=${process.env.SPKI}`,
+    ...(process.env.NETLOG ? [`--log-net-log=${process.env.NETLOG}`] : [])],
 });
 
 async function check(arm) {
   const context = await browser.newContext();
   try {
     const page = await context.newPage();
-    await page.goto(PAGE);
+    await page.goto(arm.arm === "S0" ? COLD_PAGE : PAGE);
     await page.waitForFunction(() => globalThis.__ready, null, { timeout: 30_000 });
     if (arm.arm === "S") {
       const r = await page.evaluate(([u, e]) => sGet(u, e), [MP4_URL, ends]);
       const ok = r.sha256 === sha(mp4Bytes) && r.stamps.length === ends.length;
       return { frame0: r.stamps[0] - r.ask, last: r.stamps.at(-1) - r.ask, bytes: r.bytes, protocol: r.protocol, void: ok ? null : "bytes differ" };
+    }
+    if (arm.arm === "S0") {
+      const r = await page.evaluate(([u, e]) => s0Get(u, e), [new URL(MP4_URL, PAGE).href, ends]);
+      const ok = r.sha256 === sha(mp4Bytes) && r.stamps.length === ends.length;
+      return { handshakeMs: r.ready - r.ask, frame0: r.stamps[0] - r.ready, last: r.stamps.at(-1) - r.ready, bytes: r.bytes, protocol: r.protocol,
+        void: !ok ? "bytes differ" : r.connectMs > 0 ? null : "not a fresh connection" };
     }
     const dial = await page.evaluate(([u]) => wOpen(u), [`https://127.0.0.1:${arm.port}/`]);
     const r = await page.evaluate(([n]) => wFill(0, n, 60_000), [want.length - 1]);

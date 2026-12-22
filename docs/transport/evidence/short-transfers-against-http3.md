@@ -88,6 +88,40 @@ before stage 1:
 * Predictions: WIP finishes in five bursts and ties S, S ÷ WIP − 1 inside −5 % to +5 %; WI between W and WIP,
   WI ÷ W − 1 between −15 % and −5 %. Refuted if WIP keeps S ÷ WIP − 1 below −5 %.
 
+### Stage 4, a cold S, pre-registered 2026-12-22 before its first row (a later session, after the blind review)
+
+The review found S's 16 kB first flight to be its connection warmed by the page, not nginx's setting. *Source read*,
+nginx 1.29.8, `src/event/quic/ngx_event_quic.c:315-317`, verbatim:
+
+```
+    qc->congestion.window = ngx_min(10 * NGX_QUIC_MIN_INITIAL_SIZE,
+                                    ngx_max(2 * NGX_QUIC_MIN_INITIAL_SIZE,
+                                            14720));
+```
+
+with `NGX_QUIC_MIN_INITIAL_SIZE` 1200: 12 000 B, W's own start. `ngx_event_quic_ack.c:388-397` grows it only when the
+sender is not idle (`if (cg->idle) { ... goto done; }`, then `cg->window += f->plen`).
+
+* **S0**: S's GET as the **first request of a fresh connection**: each check a fresh context whose page comes from
+  another origin (the same nginx on TCP 4439, a server block with no `Alt-Svc`), then the MP4 fetched from S's origin
+  over QUIC. Chromium opened no QUIC connection for a `preconnect` here (two pilot checks), so the handshake is in the
+  fetch: S0's clock starts at the handshake's end (Resource Timing's `connectEnd`, the server sending `Timing-Allow-Origin`),
+  as W's starts with its session ready; the handshake is recorded beside it. A check whose `connectEnd − connectStart`
+  is 0 (a reused connection) is void. Mutant: pointing S0's page at S's origin voided it ("not a fresh connection").
+* Arms: W, S, S0, WP, WIP, the binaries and settings of stages 2 and 3 (WIP: 19 200 B, unpaced), the page's rig rebuilt
+  in a new container (nginx 1.29.8 from nginx.org on OpenSSL 3.0.13, the relay at 60 ms each way, 50 Mbit/s, 500 datagrams).
+  **21 rounds** (five arms: a Williams period of 10, so 20 counted after round 0); the same rule and `read.py`. Then a
+  traced pass, three checks each of S and S0 with Chromium's net log, after the counted rounds, read by `bursts.py`.
+* **Pilot, not counted**, taken before this section to see the arm work: three cold checks finished 745-754 ms after
+  the handshake (124 ms), frame 0 at 244; the cold connection's net log arrived in bursts of 12, 23, 49, 98, 184 kB and a
+  tail. The predictions below are therefore not blind.
+* **Predictions** (theory, the source above with the pilot): S0's first flight about 12 kB, so six round trips as W's;
+  **S0 ties WP**, S0 ÷ WP − 1 inside ±3 %; S0 ÷ W − 1 between −8 % and −2 %; WIP ÷ S0 − 1 between −20 % and −10 %;
+  S0's frame 0 within 10 ms of S's. Refuted: S0 ÷ WP − 1's interval wholly outside ±3 %, or S0 ÷ W − 1's wholly
+  below −10 % (a cold nginx still well ahead of W).
+* What it decides: what W loses against a **cold** nginx (S0 ÷ W − 1), and so how much of the gap is our server's;
+  the verdict and the plain words are corrected in place on it.
+
 ## Results (2026-12-22, **measured** unless labelled)
 
 The protocol above was pushed at `6d2538a4a`, stage 3's addendum at `64db478f5`, each before its first counted row.

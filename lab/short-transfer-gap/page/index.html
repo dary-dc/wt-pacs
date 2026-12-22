@@ -60,6 +60,13 @@
       return { ask, stamps, end: now(), bytes: have, sha256: await sha256(body), protocol };
     };
 
+    /** S0: the same GET as the first request of a fresh connection; `ready` is the handshake's end, where its clock starts. */
+    globalThis.s0Get = async (url, ends) => {
+      const r = await sGet(url, ends);
+      const t = performance.getEntriesByName(url).at(-1);
+      return { ...r, ready: epoch(t.connectEnd), connectMs: t.connectEnd - t.connectStart };
+    };
+
     globalThis.__ready = true;
   </script>
 </body>
