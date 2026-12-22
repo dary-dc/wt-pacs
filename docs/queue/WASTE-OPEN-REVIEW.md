@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 16:28 UTC
-heartbeat: 2026-12-22 16:33 UTC
+heartbeat: 2026-12-22 16:44 UTC
 by: t7sovzWM
-outputs: (none yet)
+outputs: claude/work-ledger 3b5950c6e; docs/queue/WASTE-OPEN-REVIEW/findings.md; no PR
 
 ## Plan
 
@@ -24,3 +24,17 @@ Checked by: the recompute script and its output pushed beside the findings.
 2026-12-22 16:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind; not merged (the row's rule). Findings `docs/queue/WASTE-OPEN-REVIEW/findings.md` at `3b5950c6e`, with
+`recompute.py`, its output, and one rerun's rows (identical host request sets, cold 36 and warm 4).
+Confirmed: raw 541.2 KB; JS run before the picture 122.1 of 202.0 KB (59-63 % over visits); nothing twice on the wire;
+fix A's sizes from Docker Hub (alpine 25.99 / 25.81 MB amd64/arm64, alpine-slim 5.74 / 6.10, index = 1.29.8) and fix
+B's glue (55 574 B against dav1d's 10 779). WEB-IMAGE-SLIM and OPENJPH-C-ABI stand as written.
+Corrected in place on WASTE-OPEN's page: cold bytes 174.1 KB gz, not 176.0; the visit-report offer sits inside every
+"to the first picture" count (35 cold, 3 warm = the floor); the request floor counts the hasher (10); the planned
+list-first variant was not counted. Process: predictions were not pushed before the first count (counts deterministic,
+no number moves).
+Fixtures: TS client, one HTJ2K grey-16 series x24, headless Chromium on a dev host over HTTP/1.0, counted not timed.
+No fix row. Owner: the page called the many requests free on HTTP/2; the same measured line says carrying the
+first scripts in the page took about one round trip off the first frame (lab page, HTTP/2 and HTTP/3), opt-in. Whether
+to take it is already your open decision (docs/ARCHITECTURE.md §Open, the opt-in rows of the session open).
