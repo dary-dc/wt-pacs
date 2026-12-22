@@ -42,8 +42,8 @@ PR 602's line-doc row within the limit (m3).
 * **m2** (theory) A move that keeps the type (Wi-Fi to another Wi-Fi without a `none` between) or a loss seen only as `offline` /
   `online` with no `change` is no longer acted on. Outside the cell's Wi-Fi ↔ cellular switch, so not a fault for the round; the
   result should not generalise past that switch.
-* **m3** (run) The line-doc commit `90e692e50` conflicts with `claude/lab-tools` and the merged `transport.md` would be 13 981 bytes
-  with both sides kept, over the gate's 12 288. The code commit merges cleanly.
+* **m3** (run) The line-doc commit `90e692e50` conflicts with `claude/lab-tools` and the conflicted `transport.md` is 13 981 bytes
+  as it stands with both sides, over the gate's 12 288. The code commit merges cleanly.
 * **m4** (source) The new comment in `networkChanged()` points at `docs/queue/SWITCH-ARMS-ADVOCATES/page.md` on `claude/work-ledger`,
   a queue row's name in client code (`CLAUDE.md` §Names, §Comments: the pointer belongs in `docs/`). Move it to
   `network-change.md` §7 when that evidence records the advocates' reading; not worth a row before the phone sitting.
