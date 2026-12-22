@@ -197,6 +197,8 @@ Closes 2026-12-29 23:59 UTC.
 | SENT-BYTES-FIX-REVIEW | 12-22 15:20 | SENT-BYTES-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FILL-WRITTEN-ONCE (appended by SENT-BYTES-FIX, 12-22) | 12-22 19:30 | SENT-BYTES-FIX done | `claude/fill-written-once` from `claude/sent-bytes-fix`: the proposal, then the change behind its tests, an interleaved run's rows; draft PR, not merged | 12-28 12:00 |
 | FILL-WRITTEN-ONCE-REVIEW | 12-22 19:30 | FILL-WRITTEN-ONCE done | blind, §Reviews; not merged | 12-29 12:00 |
+| SENT-BYTES-FIX-TEST (appended by SENT-BYTES-FIX-REVIEW, 12-22) | 12-22 19:50 | — | `claude/sent-bytes-fix`: the test only, and m3–m5's wording; PR 658 updated | 12-26 12:00 |
+| SENT-BYTES-FIX-TEST-REVIEW | 12-22 19:50 | SENT-BYTES-FIX-TEST done | blind, §Reviews; not merged | 12-27 12:00 |
 | SENT-BYTES-PAGE-FIX (added 12-22 17:08 by SENT-BYTES-REVIEW) | 12-22 17:05 | — | `claude/sent-bytes`, the page and `design.md` only; PR 633 updated | 12-24 12:00 |
 | SENT-BYTES-PAGE-FIX-REVIEW | 12-22 17:05 | SENT-BYTES-PAGE-FIX done | blind, §Reviews; not merged | 12-24 20:00 |
 | PHONE-CONTROLLER-CELL | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done, PHONE-SHORT-SITTING-REVIEW done | a cell on `docs/queue/PHONE-SHORT-SITTING/page.md`; tools on `claude/phone-controller-cell` | 12-26 12:00 |
@@ -1787,3 +1789,18 @@ the sent-bytes rig's jump kind, today against the change, interleaved, `c40` and
 
 By §Reviews: the proposal against WIRE.md's other clauses (a refusal, a resumed session, a stopped stream), the tests mutated,
 the run's rows recomputed; ends "ready to merge: branch, commit" or fix rows.
+
+### SENT-BYTES-FIX-TEST
+
+Appended by SENT-BYTES-FIX-REVIEW (`docs/queue/SENT-BYTES-FIX-REVIEW/findings.md`). *Plan.* Decided: the code stays; only
+its tests and three wordings change, on `claude/sent-bytes-fix` (PR 658). **B1:** in `server/src/transport/delivered_window.rs`'s
+tests, a round delivering fewer packets than an earlier one within the last ten leaves the window at the earlier round's
+2 × BDP (extend `the_best_of_ten_rounds_not_app_limited` or add one test); **m1:** a round delivering one packet gives the
+4-packet floor, or the Result says why not. **m3–m5:** the wording the findings name, in `docs/transport/design.md`'s bbr
+item and the page's §9, corrected in place. Nothing else. Checked by: the new assertions fail under the two surviving
+mutants (`f64::max` → `f64::min`; the last round instead of the best) and under the floor's removal, each named in the
+Result; `cargo test -p series-server` green; `comment_budget.sh` ok.
+
+### SENT-BYTES-FIX-TEST-REVIEW
+
+Blind, §Reviews: B1 and m1, m3–m5 closed, the mutants redone, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
