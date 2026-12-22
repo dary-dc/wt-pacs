@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 The product route carries one `series.sbnd` a package; **nothing on it makes the AV1 view series** (the receiver's
-`Downstream::derive` is not built), so today the view series and its exact series come from `from-parser
+step 9, deriving it, is not built), so today the view series and its exact series come from `from-parser
 --optimal-quality Q --group G` (`ingest/from-parser/src/main.rs`). A bundle is `SBND`, a 12-byte index entry a frame,
 the metadata JSON, then the coded frames (`common/series-bundle`). The frame digest is the XXH3-64 of the decoded
 samples, written by the ingest into the exact series' metadata. `from-parser` checks the source's samples against it
@@ -157,7 +157,7 @@ lossless button, not the first paint: a failed check leaves the view and offers 
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
 URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
-no digest, so any `?digest=` is refused, code 3, `series_tree.rs` `pairs`); `?ask=fill:A-B`
+no digest, so any `?digest=` is refused, code 3, before any open, `series_tree.rs` `find`); `?ask=fill:A-B`
 is served at once, behind the accept; then the client's control stream feeds the planner. On SIGTERM the server
 closes its QUIC endpoint (`STOPPING`, every WebTransport session; WebSocket sessions are not closed by it) and
 waits up to 250 ms; it keeps no session state, so a restarted server is followed by

@@ -53,13 +53,7 @@ fn served(site: &Site) -> Served {
     let mut extra = Site::files(&site.root);
     extra.retain(|f| {
         let f = f.strip_prefix(&format!("{}/", c(STUDY))).unwrap_or(f);
-        ![
-            study_db::FILE_NAME,
-            "study.db-wal",
-            "study.db-shm",
-            &format!("{}.sbnd", c(SERIES)),
-        ]
-        .contains(&f)
+        ![study_db::FILE_NAME, &format!("{}.sbnd", c(SERIES))].contains(&f)
     });
     assert!(extra.is_empty(), "the serving tree holds {extra:?}");
     Served {
@@ -80,16 +74,13 @@ fn scenarios() -> Vec<(&'static str, Vec<Package>, Package)> {
         &[("1.2.826.0.1.7.1.1", 2), ("1.2.826.0.1.7.1.2", 1)],
         10,
     );
-    let mut update = Package::new("update", &c(STUDY), 1);
-    update.group("--".into(), exam_group("ROE^JOHN"));
     vec![
         ("a new study", vec![], first.clone()),
         (
-            "a series' next revision",
+            "an addition at the end",
             vec![first.clone()],
-            Package::series(SERIES, 2, "DOE^JANE", &[("1.2.826.0.1.7.1.3", 2)], 40),
+            Package::addition(SERIES, 2, &[("1.2.826.0.1.7.1.3", 2)], 40),
         ),
-        ("an update", vec![first], update),
         (
             "an addition in the middle",
             vec![Package::series(

@@ -147,7 +147,7 @@ slowest's bytes").
 | header cap | 4 KiB | `ingest/receiver/src/package.rs:14` | stated in `pacs-receiver.md`; **derived**: the header is "exactly five lines" (`pacs-receiver.md`), so 4 KiB is far above any valid one and bounds the read before it is parsed | none |
 | group cap | 64 MiB | `package.rs:15` | stated in `pacs-receiver.md`: "a group past 64 MiB is refused before it is read"; **code**: it bounds the memory one group can take; **untested**: not checked against the largest instance a PCS sends | none |
 | metadata cap | 1 GiB | `package.rs:17` | `pacs-receiver.md`: "a placeholder until the largest series is measured" | none |
-| study database | WAL, `synchronous=FULL` | `ingest/receiver/src/study_db.rs:65–66` | `pacs-receiver.md`: "the rows change together or not at all" | theory |
+| study database | SQLite's default rollback journal, `synchronous=FULL` (*corrected 2026-12-22:* WAL and a 5 s `busy_timeout` until then, dropped: one writer under the lock, no reader in the product) | `ingest/receiver/src/study_db.rs:64` | `pacs-receiver.md`: "the rows change together or not at all" | theory |
 | codec when the metadata names none | HTJ2K | `lib.rs:474` | **code**: the client's rule too (`client/transport/consumer.js`: "absent is HTJ2K", `docs/av1/adr-unit.md` §1), so a bundle without `codec` reads the same on both sides | none |
 | frame alignment | none, frames back to back | `common/series-bundle/src/writer.rs:51–56` | `docs/disk-layout/README.md`: "nothing pads a frame to a sector or a page" | none |
 | writer buffer | 8 KiB | `writer.rs:37` | `disk-layout/README.md`: "(b) is a tie. `pack-series` keeps its 8 KiB `BufWriter`." | measured (a tie) |

@@ -265,7 +265,7 @@ named series rather than DICOM ones (fixtures) lays each under the study segment
 of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
 The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
-and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
+and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed" before the series is opened. Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
 
 ## Which pages may dial
@@ -330,7 +330,7 @@ answered with an HTTP status, which a page cannot read:
 | ---: | --- | --- | --- |
 | 1 | `bad series name` | a segment is not a coded UID, or the path is not two segments | not retry |
 | 2 | `series not found` | no file at the name, or no study folder; a `.partial` is never opened | not retry |
-| 3 | `series changed` | `?digest=` is not the bundle's, after one reopen; any digest against a v1 bundle | refetch the metadata, dial again |
+| 3 | `series changed` | any `?digest=`: every bundle is v1 and carries none, so it is refused before the series is opened | refetch the metadata, dial again |
 | 4 | `series unreadable` | the file is not a bundle this server reads, or open fails otherwise | not retry |
 | 5 | `server busy` | out of descriptors or memory at open | retry with a backoff |
 
