@@ -522,8 +522,8 @@ async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &m
     forward(read_fod_msg(control_recv).await, tx).await
 }
 
-/// One FoD message as the loop's asks; `Break` once the reader should stop. `None`, the peer's
-/// goodbye, stops it with no ask, so the loop ends when it next waits.
+/// One FoD message as the loop's asks; `Break` once the reader should stop. `None` is the peer's
+/// goodbye: the session ends at the next frame, a fill too.
 pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
     let ask = match msg {
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
@@ -531,11 +531,11 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
         Ok(Some(FodMsg::EndSession)) => Command::EndSession,
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
-        Ok(None) => return ControlFlow::Break(()),
+        Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),
     };
-    let failed = matches!(ask, Command::Failed(_));
-    if tx.send(ask).await.is_err() || failed {
+    let last = matches!(ask, Command::Failed(_) | Command::EndSession);
+    if tx.send(ask).await.is_err() || last {
         return ControlFlow::Break(());
     }
     ControlFlow::Continue(())
@@ -754,6 +754,23 @@ mod tests {
         tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
         assert!(drive(&mut rec, &mut rx, false).await.is_err(), "the failure was swallowed");
         assert!(rec.drained, "a session that ended in error skipped the finishes' grace");
+    }
+
+    /// A goodbye that reaches the loop behind a fill ends the session before the fill's next frame.
+    /// `docs/WIRE.md` §A goodbye is not an error.
+    #[tokio::test]
+    async fn a_goodbye_behind_a_fill_ends_it_before_its_next_frame() {
+        let fx = Fixture::new(4);
+        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
+        let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
+        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        tx.try_send(Command::Fill { from: None, to: None }).expect("queue fill");
+        assert!(forward(Ok(None), &tx).await.is_break(), "the reader read on after the goodbye");
+        tokio::time::timeout(Duration::from_secs(5), drive(&mut rec, &mut rx, false))
+            .await
+            .expect("the goodbye did not end the loop")
+            .expect("drive");
+        assert!(rec.seen.is_empty(), "the fill served {:?} after the goodbye", rec.seen);
     }
 
     /// One session served by `handle_incoming` itself, so the test sees what the session ended
@@ -2741,14 +2758,15 @@ mod tests {
         server.abort();
     }
 
-    /// A client that asks the whole series and says goodbye at once still gets every frame:
+    /// A client that asks every frame and says goodbye at once still gets every frame:
     /// the session's end waits for its frames' streams to be acknowledged.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_goodbye_right_after_the_asks_still_gets_every_frame() {
         let frames = 24u32;
         wire_test(frames, |mut control, mut media| async move {
-            let ask = fod::encode_fod_msg(&FodMsg::StreamFrames { from: None, to: None }).unwrap();
-            control.write_all(&ask).await.expect("ask");
+            for frame in 0..frames {
+                control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap()).await.expect("ask");
+            }
             control.finish().await.expect("finish");
             assert_eq!(media.whole(frames).await, (0..frames).collect::<Vec<_>>(), "a frame was lost at the goodbye");
         })
@@ -2836,6 +2854,28 @@ mod tests {
                 got < frames,
                 "EndStream let the fill run to the end ({got}/{frames})"
             );
+        })
+        .await;
+    }
+
+    /// A FIN on the control stream mid-fill ends the fill at its next frame: what the fill had let
+    /// onto the wire arrives, nothing after. `docs/WIRE.md` §A goodbye is not an error.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_fin_mid_fill_ends_the_fill_at_its_next_frame() {
+        // Past the client's 100 concurrent streams, so the fill waits on the client while the FIN lands.
+        let frames = 200u32;
+        wire_test(frames, |mut control, mut media| async move {
+            let ask = fod::encode_fod_msg(&FodMsg::StreamFrames { from: None, to: None }).unwrap();
+            control.write_all(&ask).await.expect("ask");
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            control.finish().await.expect("finish");
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            let mut got = 0u32;
+            while let Ok(Ok(mut uni)) = tokio::time::timeout(Duration::from_millis(400), media.0.accept_uni()).await {
+                read_envelope(&mut uni).await;
+                got += 1;
+            }
+            assert!(got <= 100 + 1, "the fill ran on after the FIN: {got} of {frames} frames");
         })
         .await;
     }
