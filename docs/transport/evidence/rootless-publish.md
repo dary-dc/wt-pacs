@@ -74,6 +74,63 @@ other counters. The smoke rows: [`lab/network-mode/rows/smoke-1/`](../../../lab/
 field is overwritten by the client's and reads `webtransport`; the order is round 0's: host bbr, host cubic-restart,
 rootless cubic-restart, rootless bbr).
 
-## Results
+## Results (run 2026-12-22, workflow run `50935241662` on `1fc1dd538`)
 
-Not yet run.
+**Fixtures and limits**: one GitHub-hosted `ubuntu-24.04` runner, 4 vCPU Intel Xeon 6975P-C, kernel `7.0.0-1018-aws`;
+podman 4.9.3, rootless; pasta from Ubuntu's `passt 0.0~git20240220.1e6f92b-1`, preinstalled (nothing installed); the image
+built from `1fc1dd538`; run flags: the production seccomp profile only (`--cpus 2` and the `memlock`/`nofile` limits were
+refused by rootless podman on the runner, so neither arm had them); the series and the client as pre-registered. 168 loads,
+144 counted, every one 92 of 92 frames byte-identical. Raw rows, the run's environment and the last server's log:
+[`lab/network-mode/rows/counted/`](../../../lab/network-mode/rows/counted/); the table is `lab/network-mode/summary.py` on
+`rows.jsonl`. No load was saturated by the pre-registered rule (pasta at most 0.67 of a core, runner idle at least 0.57).
+
+| link | controller | arm | fill ms, median [range] | loads with a tap drop | tap drops | server's lost packets | netem queue drops | pasta, share of a core |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| open | bbr | host | 200 [190–204] | 0 of 18 | 0 | 0 | 0 | — |
+| open | bbr | rootless | 231 [206–235] | **8 of 18** | 1 980 | 6 801 | 0 | 0.40 |
+| open | cubic-restart | host | 29 [27–32] | 0 of 18 | 0 | 13 048 | 0 | — |
+| open | cubic-restart | rootless | 64 [60–108] | **6 of 18** | 3 062 | 13 638 | 0 | 0.57 |
+| wifi | bbr | host | 988 [914–1 038] | 0 of 18 | 0 | 0 | 0 | — |
+| wifi | bbr | rootless | 962 [913–998] | 0 of 18 | 0 | 0 | 0 | 0.20 |
+| wifi | cubic-restart | host | 956 [953–958] | 0 of 18 | 0 | 0 | 0 | — |
+| wifi | cubic-restart | rootless | 955 [952–959] | 0 of 18 | 0 | 50 923 | 50 923 | 0.20 |
+
+Matched loads (**measured**): on `wifi`, rootless slower in 7 of 18 under `bbr` (median ratio 0.974) and 7 of 18 under
+`cubic-restart` (0.999); on `open`, 18 of 18 under both (1.157, 2.206). Every rootless load's tap counted 19 073–19 081
+datagrams on `wifi` and about 16 200 on `open`, so the splice bypass was not taken. The pasta share is over the load's wall
+time, which includes the client's start; over the fill alone it is about a fifth higher (**derived**).
+
+**Where the losses were (measured, placed by the counters)**: on `open`, each rootless load's server-counted loss is its tap
+drops plus the client's receive-buffer drops (`RcvbufErrors`), exactly, load by load (e.g. 1 770 = 222 + 1 548). The host
+arm lost only under `cubic-restart`, 13 048 packets against 545 receive-buffer drops: 23.9 a drop, near the 24-segment GSO
+cap, so each drop is most likely one coalesced batch (**derived**: the host arm's batches reach the client whole, pasta's
+arrive one datagram each). Both are the client's socket on the same machine overrun, a rig limit, not the server's host. On `wifi`, rootless `cubic-restart`
+lost 2 828–2 831 packets in every load, each one a drop at the `netem` queue on the runner's own veth and a `SndbufErrors`
+on the host (pasta's send refused), and the server counted about 1 490 congestion events a fill against host's 0; host's
+loads lost nothing but sat in the queue (RTT 340 ms against rootless's 102 ms). Why (**derived**): the host arm hands the
+veth GSO packets of about 20 datagrams (about 800 a fill on the veth's counter), so the queue's 2 000-packet limit holds
+about 40 000 datagrams and the socket's send buffer holds the server back first; pasta hands it single datagrams from a
+socket that does not hold the server back, so the same limit overflows. That is host-side loss read as congestion, as §2
+argues, but at a queue the rig put on the sending host; a deploy whose bottleneck is in the network, not on the host, has
+no such queue, and this run does not show it there.
+
+**Against the predictions**: P1 refuted in part: pasta peaked at 0.67 of a core, never 0.9; the fill cost held under
+`cubic-restart` (+121 %), not under `bbr` (+16 %). P2 held for `cubic-restart` (drops in 6 of 18); its "fewer or none under
+`bbr`" refuted (8 of 18 loads, 1 980 drops). P3 held: no tap drop on `wifi`, pasta at 0.20 of a core, fills within 3 %; the
+`netem`-queue loss under `cubic-restart` was not predicted.
+
+**Verdict, with its scope.** Outcome **A** on `open`: rootless publish dropped the server's datagrams at the tap in 14 of 36
+counted loads, under both controllers, at 0.8–2.9 Gbit/s of fill on one veth with the runner unsaturated, and the server
+read them as loss. Outcome **C** on `wifi` (218 Mbit/s, 10 ms): no tap drop, fill times tie. So host networking is required
+for a rootless deploy whose clients can take a fill faster than a home Wi-Fi median, and costs nothing measurable at that
+median; the deploy keeps host networking (the owner's 2026-12-01 choice), now with a measured reason. Scope: one runner,
+one veth, a native client on the same machine, quinn on both ends, one 23 MB series; not a NIC, a radio, a browser or a
+phone; the rate at which drops begin between 218 Mbit/s and 0.8 Gbit/s is not measured.
+
+**For the owner, in plain words.** The containers can reach the network two ways: share the machine's network directly
+(host networking, what the deploy uses) or go through a small helper program that forwards each packet (rootless podman's
+default). We ran both side by side on a rented test machine with a client in a separate network compartment. At a typical
+home Wi-Fi speed the helper made no difference: same time, nothing lost. At full speed on the machine (about 1 to 3
+gigabits a second) the helper threw packets away in about four loads of ten, and the server took that as a congested
+network and slowed down. So keeping host networking in the deploy is right, and now measured rather than argued. No
+decision is needed from you.
