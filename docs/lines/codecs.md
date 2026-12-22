@@ -22,7 +22,7 @@ measured, and every result names its fixtures.
 
 * **AV1 4:2:0 grey and spatial-layer walk out** (12-22): `claude/av1-unused-out`, draft PR 643 into `claude/release-v0`;
   `dav1d_wrap.c`'s 2 unused exports owed.
-* **Lossless AV1 to the lab** (12-22): `claude/av1-lossless-to-lab` (with PR 643's branch), draft PR; refused by name in
+* **Lossless AV1 to the lab** (12-22): `claude/av1-lossless-to-lab` (with PR 643's branch), draft PR 675; refused by name in
   the product; `lab/av1/tools/lossless.py` codes one.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
