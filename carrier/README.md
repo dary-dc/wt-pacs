@@ -6,7 +6,7 @@ tests and every reason are [`docs/ingest/link.md`](../docs/ingest/link.md) §12;
 
 ```text
 main.rs        flags; the allow list; one Carrier; the TCP listener
-upload.rs      Carrier::handle — the one handler: create, HEAD, PATCH, DELETE, the poll
+upload.rs      Carrier::handle — the one handler: create, HEAD, PATCH, the poll
 handoff.rs     the files shared with the receiver: incoming/, status/, uploads/
 tls.rs         TLS 1.3, each PCS's certificate pinned by its SHA-256, per site
 tcp.rs         HTTP/1.1 on hyper over TLS

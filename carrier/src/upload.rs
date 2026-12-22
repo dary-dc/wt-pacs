@@ -123,7 +123,6 @@ impl Carrier {
             (&Method::PATCH, ["uploads", name, token]) => {
                 self.append(site, name, token, headers, content).await
             }
-            (&Method::DELETE, ["uploads", name, token]) => self.cancel(site, name, token).await,
             (_, ["packages", _] | ["uploads", _, _]) => {
                 Ok(plain(StatusCode::METHOD_NOT_ALLOWED, ""))
             }
@@ -311,18 +310,6 @@ impl Carrier {
             State::Judged(verdict) => Ok(answer(StatusCode::OK, &verdict.to_string())),
             State::Gone => Ok(plain(StatusCode::NOT_FOUND, "")),
         }
-    }
-
-    async fn cancel(&self, site: &str, name: &str, token: &str) -> io::Result<Response<String>> {
-        let Some((name, _)) = self.find_upload(site, name, token)? else {
-            return Ok(plain(StatusCode::NOT_FOUND, ""));
-        };
-        let _turn = self.turn(&name).await;
-        if !matches!(self.state(&name)?, State::Uploading(_)) {
-            return Ok(answer(StatusCode::CONFLICT, "complete"));
-        }
-        self.deactivate(&name)?;
-        Ok(plain(StatusCode::NO_CONTENT, ""))
     }
 
     /// Appends the content at `offset`, which must be the partial file's length; `created` is

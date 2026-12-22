@@ -373,7 +373,8 @@ same endpoint takes a one-shot upload (`Upload-Complete: ?1` on the `POST`), so 
 Pinned to interop version 10, since we own both ends. **HTTP/3 is not built**; when §11.5 and the ADR's M5 call for it,
 it is the same handler behind a second listener on its own UDP port. (*2026-10-26:* built, following the owner's
 direction of one handler with its listeners chosen by configuration at start; the cargo feature and the experimental
-label are this build's choices, §12.4. *2026-12-01:* removed, §12.4.)
+label are this build's choices, §12.4. *2026-12-01:* removed, §12.4. *2026-12-22:* `DELETE` removed, no client
+sending it, §12.1.)
 
 **The deciding reason.** In HTTP the reply and the resume are the application's, not the transport's: written once,
 they work the same over TCP and QUIC (RFC 9110 defines the semantics "shared by all versions"; tus 1.0 "does not depend
@@ -860,7 +861,6 @@ draft-ietf-httpbis-resumable-upload-14 (the file §11.8 pins), interop version 1
 | `POST /packages/<name>`, `Upload-Complete: ?1` or none, the whole package: the one-shot upload (§17.1.1) | `202 received` |
 | `HEAD /uploads/<name>/<token>` (§7) | `204`, `Upload-Offset`, `Upload-Complete`, `Upload-Length`, `Upload-Limit`, `Cache-Control: no-store` |
 | `PATCH /uploads/<name>/<token>`, `application/partial-upload`, `Upload-Offset`, `Upload-Complete` (§8) | `204` with `?0`; `202 received` with `?1`; `409` with the right `Upload-Offset` and the mismatching-upload-offset problem (§14.1); `400` inconsistent-upload-length, the upload deactivated (§8.2) |
-| `DELETE /uploads/<name>/<token>` (§9) | `204`, the upload deactivated; `409` once complete |
 | `GET /packages/<name>`: the poll | `200` and one line: `uploading <offset>`, `received`, `committed`, `refused retry <reason>` or `refused final <reason>`; `404` for a package this site does not hold |
 
 Every answer about the package rather than its upload carries `Upload-Complete: ?1` (§4.2.1) and that same line as
@@ -875,13 +875,15 @@ its body, so the PCS reads one format everywhere. The choices the draft leaves t
   needs none and is bounded by `max-size` (default 8 GiB, §11.6 question 5).
 * **The address carries a random 128-bit token** (§20.1: "hard to guess"), so a resend after a refusal gets a new
   address and the old one answers `404` (§4: reuse of a URI "SHOULD be avoided").
-* **Concurrency, the draft's recommended approach (§10):** a newer `HEAD`, `PATCH`, `DELETE` or creation on a
+* **Concurrency, the draft's recommended approach (§10):** a newer `HEAD`, `PATCH` or creation on a
   revision ends the request still open on it at once, so a PCS resuming after a stall never waits for the carrier to
   notice the dead connection. A request whose content sends nothing for `--stall-secs` (default 60) is ended as well.
 * **The offset is the partial file's length on disk**, so a restarted carrier keeps every upload. Completion fsyncs
   the file, renames `incoming/<name>.partial` to `incoming/<name>` and fsyncs the directory, then answers `received`.
-* **Nothing expires.** `Upload-Limit` says `max-size` only; an abandoned `.partial` stays until an operator or a
-  later creation of the same revision removes it (§12.8 question 2).
+* **Nothing expires, and nothing cancels.** `Upload-Limit` says `max-size` only; an abandoned `.partial` stays until
+  an operator's `rm incoming/<name>.partial` or a later creation of the same revision removes it (§12.8 question 2).
+  The draft's `DELETE` (§9) was built and removed 2026-12-22, since no client sent it (`send-package.sh` never did);
+  a `DELETE` now gets the `405` of any other method the carrier does not take.
 
 ### 12.2 The hand-off to the receiver
 
