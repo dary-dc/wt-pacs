@@ -120,6 +120,17 @@ What each row holds, and where it comes from:
 * `pageBytes` — the page's own transfer, navigation and resources; `device`, `deviceAfter` — battery, thermal
   status, available memory, Wi-Fi on or off, the data SIM's technology and signal (no operator, cell or place).
 
+**Cells E and M** ([`docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md`](../../docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md)
+§3) pass the lab's `?opts=`, so they run only on an origin that serves `lab/` and is cross-origin isolated
+(`server/dev-server.py`); the web image refuses them by name. `--series a1,c1,b1` makes every series a place of each pair,
+taking turns as the origins do. **E** opens each series `cold` (wiped) and at once `cached` (nothing wiped: the open fails
+unless every frame came from the downloader's cache, `report.view.fromCache`), the two side by side. **M** opens
+`transferred` (`?opts={}`) and `shared` (`?opts={"pixels":"shared"}`), each the fill, then the cine by the page's own
+button for 30 s (`c30`), paused, 5 s; its row's `pss` is `[seconds, KiB]` of Chrome's renderers summed, sampled about once
+a second from before the navigation: `dumpsys meminfo` of each `sandboxed_process` on the phone, `smaps_rollup` of each
+`--type=renderer` on the desktop. `--read` adds E's crossover (the cold opens' bits a frame over the cached opens'
+decode a frame ÷ the decoders) and C9's rule on M, as the page states them.
+
 Not exposed by the product, so not in the rows: where a pressed exact frame or a painted step came from (wire or
 cache), which the 2026-12-10 kit's `source` and `paints` read. No cell's read-out needs them.
 
@@ -141,3 +152,6 @@ refused. Both hosts offer visit reports (`--visit-reports`), and the run fails i
 and its rows and times nothing: on so small a frame `delivery=level` falls back to the exact series, which the row's
 `report.series.delivery` says, and on loopback the fill ends before J's *filling* press lands, so that arm is not
 exercised as itself (its `presses[].filled` says so); no phone, `am start`, radio or deploy image was run.
+`viewer_cells_dry.sh OUT --cells E,M --pairs 2` (2026-12-22) ran every E and M open on both hosts and their `--read`; a
+frame so small is held whole and decodes in about 2 ms, so the cine decodes nothing again and no PSS or time is a
+phone's. Its `websocket` warm-up failed once on the several-series host ("Uncaught (in promise)"), not E's or M's.

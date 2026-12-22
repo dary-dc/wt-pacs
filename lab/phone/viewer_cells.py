@@ -527,7 +527,7 @@ def crossover(opens):
         bits = [coded_bytes(r) * 8 for r in own if r["arm"] == "cold" and coded_bytes(r)]
         if d and bits:
             lines.append(f"E {s} on {o}: {statistics.median(d):.1f} ms a frame over the decoders ({len(d)} cached opens), "
-                         f"{statistics.median(bits) / 8e6:.2f} MB a frame, crossover {statistics.median(bits) / statistics.median(d) / 1e3:.0f} Mbit/s")
+                         f"{statistics.median(bits) / 8e6:.3g} MB a frame, crossover {statistics.median(bits) / statistics.median(d) / 1e3:.0f} Mbit/s")
     return lines
 
 
