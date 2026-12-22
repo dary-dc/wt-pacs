@@ -4,6 +4,18 @@ heartbeat: 2026-12-22 01:06 UTC
 by: 3fTqC4SZ
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 612 (`claude/fill-cut-cost`) is ready to merge, or which fix rows it needs.
+Checks, simplest first, each by §Reviews: (1) the page commit `90cc3f746` precedes the first counted row (git log times vs
+row timestamps; the void run included); (2) the rows hold the fields and cells the page names (count, arms, seeds,
+interleaving, misses reported); (3) recompute every median in the result from the raw rows with my own script, not the
+row's `summary.py`; (4) the claim stays inside the fixtures (relay not netem, one container, random bytes, rule's 100 ms on
+served sizes); (5) is any arm below its best (relay pacing, the cut placement, warm-up, the counterfactual's derivation);
+(6) code: nothing outside the brief changed (no product file in the diff), tool simple, tests/mutation where it claims them.
+Blocker = a number that does not recompute, a page after the run, a product change, or a verdict past the fixtures.
+Ends "ready to merge: branch, commit" or appends FILL-CUT-COST-FIX and -FIX-REVIEW.
+
 ## Resume
 
 2026-12-22 01:06 UTC: claimed. Next: the brief.
