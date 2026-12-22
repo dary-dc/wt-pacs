@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 14:59 UTC
-heartbeat: 2026-12-22 14:59 UTC
+heartbeat: 2026-12-22 15:01 UTC
 by: d71MVvng
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of `claude/fast-link-design` 568ff31cb (PR 625) against `docs/queue
 
 ## Resume
 
+2026-12-22 15:01 UTC: floors.txt and the page's §2 table regenerate exactly; 15 tests pass; the 20 listed mutants and 8 more killed, one new survivor (ramp stop ×2); m4 off by 0.01 at two ends; next: ARCHITECTURE quotes, gate --quick --no-browser, findings
 2026-12-22 14:59 UTC: claimed. Next: the brief.
 
 ## Result
