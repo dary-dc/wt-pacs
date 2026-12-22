@@ -30,6 +30,11 @@ OPEN_S = 240
 GAP_S = 5
 FAILED_IN_A_ROW = 4
 UNAVAILABLE = 2147483647
+CHROME = "com.android.chrome"
+HOT_C, COOL_C, COOL_POLL_S = 40, 38, 30
+# docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md: §3's frame sizes by the fixtures' names; §2's refutation bounds.
+MEGAPIXELS = {"dbts_a1": 1142 * 1785 / 1e6, "dbts_c1": 976 * 2513 / 1e6, "dbts_b1": 2560 * 3328 / 1e6}
+PREDICTED_B1_DECODE_MS, MOST_MEGAPIXEL_SPREAD, MOST_FLOOR_OF_FILL = (78, 109), 0.25, 0.8
 
 
 def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=True, memory=False):
@@ -239,8 +244,9 @@ def total_pss_kib(dumps):
     return sum(found) if found else None
 
 
-# Chrome's renderers on Android are its `sandboxed_process` services.
-RENDERERS_PSS_SH = "for p in $(ps -A -o PID,NAME | awk '/sandboxed_process/ {print $1}'); do echo \"pid $p\"; dumpsys meminfo $p; done"
+# Chrome's own renderers, its `sandboxed_process` services by the NAME column: another app's WebView renderers are not counted.
+RENDERERS_PSS_SH = ("for p in $(ps -A -o PID,NAME | awk '$2 ~ /^com[.]android[.]chrome:sandboxed_process/ {print $1}'); "
+                    "do echo \"pid $p\"; dumpsys meminfo $p; done")
 
 
 def sampling(pss, every_s=1.0):
@@ -282,7 +288,7 @@ class Phone:
         return subprocess.run(self.adb + ["shell", shlex.join(args)], capture_output=True, text=True, timeout=60).stdout
 
     def open(self, url):
-        self.shell("am", "start", "-a", "android.intent.action.VIEW", "-d", url, "com.android.chrome")
+        self.shell("am", "start", "-a", "android.intent.action.VIEW", "-d", url, CHROME)
 
     def state(self):
         battery = number(r"temperature: (\d+)", self.shell("dumpsys", "battery"))
@@ -292,7 +298,7 @@ class Phone:
                 "wifi": "Wifi is enabled" in self.shell("cmd", "wifi", "status"), **radio(self.shell("dumpsys", "telephony.registry"))}
 
     def version(self):
-        m = re.search(r"versionName=([\d.]+)", self.shell("dumpsys", "package", "com.android.chrome"))
+        m = re.search(r"versionName=([\d.]+)", self.shell("dumpsys", "package", CHROME))
         return m and m[1]
 
     def pss(self):
@@ -410,6 +416,18 @@ def named(row, origins):
     return json.loads(text)
 
 
+def cool_down(browser, write, sleep=time.sleep):
+    """The page's stop rule at a pair's start: a battery over HOT_C waits until under COOL_C, the pause written as a row."""
+    hot = browser.state().get("batteryC")
+    if hot is None or hot <= HOT_C:
+        return
+    t0, now = time.time(), hot
+    while now is not None and now >= COOL_C:
+        sleep(COOL_POLL_S)
+        now = browser.state().get("batteryC")
+    write({"kind": "pause", "at": t0, "seconds": round(time.time() - t0), "batteryC": [hot, now]})
+
+
 def wire_mb(rows):
     return sum((r.get("report") or {}).get("view", {}).get("bytes") or 0 for r in rows if r.get("kind") == "open") / 1e6
 
@@ -436,10 +454,13 @@ def drive(a):
     series = a.series.split(",") if a.series else [None]
     write({"kind": "start", "at": time.time(), "chrome": browser.version(), "origins": sorted(origins), "series": series,
            "cells": a.cells, "pairs": a.pairs, "seed": seed})
-    failed = 0
+    failed, pair = 0, None
     for o in plan(a.cells.split(","), a.pairs, sorted(origins), seed, series):
         if key(o) in done:
             continue
+        if (o["cell"], o["pair"]) != pair:
+            pair = (o["cell"], o["pair"])
+            cool_down(browser, write)
         if wire_mb(rows) > a.most_mb:
             print(f"stopped: {wire_mb(rows):.0f} MB on the wire, over --most-mb {a.most_mb}", flush=True)
             break
@@ -478,7 +499,10 @@ def measures(row):
     if row.get("cell") == "E":
         m.update({"decode a frame, ms": decode_ms(row), "decoders": decoders(row), "coded kB a frame": coded_bytes(row) and coded_bytes(row) / 1e3})
     if row.get("cell") == "M":
-        m.update({"renderer peak, MiB": peak_kib(row) and peak_kib(row) / 1024, "fill from the session, ms": rep.get("fillMs")})
+        at = [t for t, _ in row.get("pss") or []]
+        gaps = [b - a for a, b in zip(at, at[1:])]
+        m.update({"renderer peak, MiB": peak_kib(row) and peak_kib(row) / 1024, "fill from the session, ms": rep.get("fillMs"),
+                  "PSS samples: median gap, s": gaps and statistics.median(gaps), "PSS samples: longest gap, s": gaps and max(gaps)})
     return m
 
 
@@ -492,9 +516,16 @@ def decoders(row):
 
 
 def coded_bytes(row):
-    """A frame's bytes on the wire, over the open's frames: a cold open's; a cached one reads none."""
-    got, n = (row["report"].get("view") or {}).get("bytes"), (row["report"].get("frames") or {}).get("received")
+    """A frame's bytes on the wire, over the frames those bytes brought: a cold open's; a cached one reads none."""
+    view = row["report"].get("view") or {}
+    got, n = view.get("bytes"), view.get("linkFrames")
     return got / n if got and n else None
+
+
+def decode_floor(row):
+    """The decode's share of the fill had the decoders never waited on the wire: the mean × the frames ÷ the decoders ÷ the fill."""
+    d, n, fill = decode_ms(row), (row["report"].get("frames") or {}).get("received"), row["report"].get("fillMs")
+    return d * n / decoders(row) / fill if d and n and fill else None
 
 
 def peak_kib(row):
@@ -528,6 +559,36 @@ def crossover(opens):
         if d and bits:
             lines.append(f"E {s} on {o}: {statistics.median(d):.1f} ms a frame over the decoders ({len(d)} cached opens), "
                          f"{statistics.median(bits) / 8e6:.3g} MB a frame, crossover {statistics.median(bits) / statistics.median(d) / 1e3:.0f} Mbit/s")
+    return lines
+
+
+def decode_predictions(opens):
+    """Cell E against the page's §2 Q1, per origin: dbts_b1's cached decode a frame, the decode a megapixel across the
+    three volumes, and the cold opens' decode floor over their fill."""
+    lines = []
+    for o in sorted({r["origin"] for r in opens if r["cell"] == "E"}):
+        own = [r for r in opens if r["cell"] == "E" and r["ok"] and r["origin"] == o]
+        cached = {}
+        for s in MEGAPIXELS:
+            d = [decode_ms(r) for r in own if r["arm"] == "cached" and r.get("series") == s and decode_ms(r)]
+            if d:
+                cached[s] = statistics.median(d)
+        if "dbts_b1" in cached:
+            lo, hi = PREDICTED_B1_DECODE_MS
+            inside = lo <= cached["dbts_b1"] <= hi
+            lines.append(f"E dbts_b1 on {o}: cached decode a frame, median {cached['dbts_b1']:.0f} ms, "
+                         f"{'inside' if inside else 'outside'} {lo}–{hi}: {'holds' if inside else 'refuted'}")
+        if len(cached) == len(MEGAPIXELS):
+            per = {s: cached[s] / MEGAPIXELS[s] for s in cached}
+            spread = max(per.values()) / min(per.values()) - 1
+            lines.append(f"E on {o}: cached decode a megapixel, ms: {', '.join(f'{s} {x:.1f}' for s, x in per.items())}; "
+                         f"most over least {spread:.0%}: {'refuted as constant' if spread > MOST_MEGAPIXEL_SPREAD else 'holds'}")
+        for s in sorted({r.get("series") or "" for r in own if r["arm"] == "cold"}):
+            f = [x for r in own if r["arm"] == "cold" and (r.get("series") or "") == s and (x := decode_floor(r)) is not None]
+            if f:
+                over = sum(x > MOST_FLOOR_OF_FILL for x in f)
+                lines.append(f"E {s} on {o}: cold decode floor ÷ fill, median {statistics.median(f):.2f}, most {max(f):.2f}, "
+                             f"over {MOST_FLOOR_OF_FILL} in {over} of {len(f)}" + (f": {'refuted' if over else 'holds'}" if s == "dbts_b1" else ""))
     return lines
 
 
@@ -581,7 +642,7 @@ def read(path):
         for label in ms[0]:
             values = [x[label] for x in ms if x.get(label) not in (None, [])]
             lines.append(f"  {label}: median {figure(statistics.median(values))}, {figure(min(values))} to {figure(max(values))}" if values else f"  {label}: none")
-    return "\n".join(lines + crossover(opens) + frame_memory_rule(opens))
+    return "\n".join(lines + crossover(opens) + decode_predictions(opens) + frame_memory_rule(opens))
 
 
 def main(argv=None):

@@ -186,12 +186,79 @@ class Rows(unittest.TestCase):
         self.assertTrue(verdict(rows([800] * 6, kill=(0, "transferred"))).endswith("under 6 pairs with both fills, rules nothing"))
 
     def test_crossover_is_the_cold_bits_over_the_cached_decode(self):
-        """2 MB a frame cold, 90 ms a frame cached at three decoders: 16 Mbit over 30 ms, 533 Mbit/s."""
+        """2 MB a frame cold (the link's 15 frames, not the page's 20), 90 ms a frame cached at three decoders: 16 Mbit over
+        30 ms, 533 Mbit/s."""
         opens = [{"cell": "E", "origin": "lab", "series": "b1", "arm": "cold", "ok": True,
-                  "report": {"view": {"bytes": 30e6, "decodeMs": {"exact": 50}}, "frames": {"received": 15}, "device": {"cores": 8}}},
+                  "report": {"view": {"bytes": 30e6, "linkFrames": 15, "decodeMs": {"exact": 50}}, "frames": {"received": 20},
+                             "device": {"cores": 8}}},
                  {"cell": "E", "origin": "lab", "series": "b1", "arm": "cached", "ok": True,
                   "report": {"view": {"bytes": 0, "decodeMs": {"exact": 90}}, "frames": {"received": 15}, "device": {"cores": 8}}}]
         self.assertIn("crossover 533 Mbit/s", v.crossover(opens)[0])
+
+    def test_frame_memory_rule_reads_each_pairs_first_counted_open_and_the_fill_by_its_lower_bound(self):
+        """A pair's arm is its first open that passed or was killed: a later open, or an earlier failed one not killed,
+        does not move it. A pair with both renderers killed is void, not a loss. A fill interval straddling zero keeps
+        shared."""
+        def m(pair, arm, mib, fill=1000, ok=True, failure=None):
+            return {"kind": "open", "cell": "M", "pair": pair, "origin": "lab", "series": "b1", "arm": arm, "ok": ok, "failure": failure,
+                    "pss": [[0, 100 * 1024], [1, mib * 1024]], "report": {"fillMs": fill}}
+        six = [r for p in range(6) for r in (m(p, "transferred", 900), m(p, "shared", 800))]
+        verdict = lambda opens: v.frame_memory_rule(opens)[0]
+        self.assertTrue(verdict(six + [m(0, "shared", 950)]).endswith("shared stays"))
+        self.assertTrue(verdict([m(0, "shared", 950, ok=False, failure="x")] + six).endswith("shared stays"))
+        killed = [m(6, a, 0, ok=False, failure="Target crashed") for a in ("transferred", "shared")]
+        self.assertRegex(verdict(six + killed), r"^M b1 on lab: 6 pairs \(1 void.*shared stays$")
+        straddling = [r for p, d in enumerate((-50, 10, 20, 30, 40, 50)) for r in (m(p, "transferred", 900), m(p, "shared", 800, 1000 + d))]
+        self.assertTrue(verdict(straddling).endswith("interval -50 to 50; shared stays"))
+
+    def test_decoders_are_the_cores_up_to_three(self):
+        """client/transport/downloader.js's count: two cores, two decoders; eight, three; none given, three."""
+        row = lambda cores: {"report": {"device": {"cores": cores} if cores else {}}}
+        self.assertEqual([v.decoders(row(c)) for c in (2, 8, None)], [2, 3, 3])
+
+    def test_decode_predictions_test_the_pages_three_refutations(self):
+        """dbts_b1's cached decode inside 78–109 ms holds and outside refutes; the volumes' decode a megapixel over 25 %
+        apart refutes it as constant; a cold dbts_b1 open's decode floor over 0.8 of its fill refutes, another series' is
+        only counted."""
+        def e(series, arm, ms, fill=1000, frames=10, cores=8):
+            return {"cell": "E", "origin": "lab", "series": series, "arm": arm, "ok": True,
+                    "report": {"view": {"decodeMs": {"exact": ms}}, "frames": {"received": frames}, "fillMs": fill, "device": {"cores": cores}}}
+        per_mpix = 9.0
+        same = [e(s, "cached", per_mpix * v.MEGAPIXELS[s]) for s in v.MEGAPIXELS]
+        lines = v.decode_predictions(same + [e("dbts_b1", "cold", 90, fill=1000), e("dbts_a1", "cold", 90, fill=100)])
+        self.assertEqual(lines[0], "E dbts_b1 on lab: cached decode a frame, median 77 ms, outside 78–109: refuted")
+        self.assertTrue(lines[1].endswith("most over least 0%: holds"))
+        self.assertEqual(lines[2], "E dbts_a1 on lab: cold decode floor ÷ fill, median 3.00, most 3.00, over 0.8 in 1 of 1")
+        self.assertEqual(lines[3], "E dbts_b1 on lab: cold decode floor ÷ fill, median 0.30, most 0.30, over 0.8 in 0 of 1: holds")
+        apart = [e("dbts_b1", "cached", 90), e("dbts_a1", "cached", 1.26 * 90 / v.MEGAPIXELS["dbts_b1"] * v.MEGAPIXELS["dbts_a1"]),
+                 e("dbts_c1", "cached", 90 / v.MEGAPIXELS["dbts_b1"] * v.MEGAPIXELS["dbts_c1"]), e("dbts_b1", "cold", 90, fill=300)]
+        lines = v.decode_predictions(apart)
+        self.assertTrue(lines[0].endswith("inside 78–109: holds"))
+        self.assertTrue(lines[1].endswith("most over least 26%: refuted as constant"))
+        self.assertTrue(lines[2].endswith("over 0.8 in 1 of 1: refuted"))
+
+    def test_memory_measures_carry_the_sampling_gaps(self):
+        """The renderers' PSS sampled at 0, 1.2, 2.2 and 4.2 s: a median gap of 1 s, the longest 2 s."""
+        row = {"cell": "M", "firstPictureMs": 1, "fillMs": 2, "phases": [], "report": {"fillMs": 2},
+               "pss": [[0, 1], [1.2, 2], [2.2, None], [4.2, 3]]}
+        m = v.measures(row)
+        self.assertAlmostEqual(m["PSS samples: median gap, s"], 1.2)
+        self.assertAlmostEqual(m["PSS samples: longest gap, s"], 2.0)
+
+    def test_the_phone_sums_chromes_renderers_and_no_other_apps(self):
+        """Run on a `ps` listing holding Chrome's renderer, its GPU process and another app's WebView renderer, the
+        phone's command reads only Chrome's renderer."""
+        bin_ = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, bin_)
+        listing = ("  PID NAME\n 101 com.android.chrome\n 102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
+                   " 103 com.android.chrome:privileged_process0\n 104 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
+                   " 105 com.example.app:sandboxed_process0\n")
+        for name, body in (("ps", f"cat <<'EOF'\n{listing}EOF"), ("dumpsys", 'echo "TOTAL PSS: $2"')):
+            with open(os.path.join(bin_, name), "w") as f:
+                f.write(f"#!/bin/sh\n{body}\n")
+            os.chmod(os.path.join(bin_, name), 0o755)
+        out = subprocess.run(["sh", "-c", v.RENDERERS_PSS_SH], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
+        self.assertEqual(v.total_pss_kib(out), 102)
 
     def test_wire_counts_the_opens_own_bytes(self):
         rows = [{"kind": "open", "report": {"view": {"bytes": 3e6}}}, {"kind": "open", "failure": "x"}, {"kind": "start"}]
@@ -347,6 +414,28 @@ class Drive(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.drive(lambda k: {"ok": False, "failure": f"{v.NOT_THE_VIEWER}: \"wt-pacs series\" at /"})
         self.assertIn("--series", str(e.exception))
+
+    def test_a_hot_battery_pauses_the_pair_until_cool_and_says_so(self):
+        """Over 40 °C at a pair's start: no open until under 38 °C, and the pause is a row; at 40 °C or none read, no pause."""
+        temps = iter([41, 39, 37.5])
+        hot = FakeBrowser()
+        hot.state = lambda: {"batteryC": next(temps)}
+        rows, slept = [], []
+        v.cool_down(hot, rows.append, slept.append)
+        self.assertEqual(len(slept), 2)
+        self.assertEqual((rows[0]["kind"], rows[0]["batteryC"]), ("pause", [41, 37.5]))
+        for c in (40, None):
+            calm, rows, read = FakeBrowser(), [], iter([c, 30])
+            calm.state = lambda: {"batteryC": next(read)}
+            v.cool_down(calm, rows.append, slept.append)
+            self.assertEqual(rows, [])
+
+    def test_the_battery_is_read_at_each_pairs_start(self):
+        """One check a pair (the warm-ups are pair 0 of their own cell), none between a pair's opens."""
+        checks = []
+        with mock.patch.object(v, "cool_down", lambda browser, write: checks.append(1)):
+            opens = self.drive(lambda k: {"ok": True, "failure": None}, pairs=3)
+        self.assertEqual((len(checks), len(opens)), (4, 8))
 
     def test_wifi_on_refuses_the_run(self):
         """The cells are cellular: a phone with Wi-Fi on is refused unless --wifi says so."""
