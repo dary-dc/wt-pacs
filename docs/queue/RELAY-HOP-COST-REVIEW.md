@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:42 UTC
-heartbeat: 2026-12-22 01:42 UTC
+heartbeat: 2026-12-22 01:45 UTC
 by: sGr2EmxM
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends: "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-22 01:45 UTC: 02:05 UTC: protocol-first, rows, recompute all checked (agree); B1 found (first frame: wt arm lacks the product's opening ask); CI gate red at 269a3f1e5, reading why; next: findings.md, fix rows
 2026-12-22 01:42 UTC: claimed. Next: the brief.
 
 ## Result
