@@ -24,7 +24,7 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-2026-12-22: PR 659, a group lost mid-way decoded again from its keyframe (the rig's group pins changed: the owner's). Outside `claude/release-v0`, for the owner: the two APIs' (§Waits),
+2026-12-22: PR 659, a broken group re-decoded from its keyframe, review fixes in (the rig's group pins changed: the owner's). Outside `claude/release-v0`, for the owner: the two APIs' (§Waits),
 §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **Known, not carried by a row:**
