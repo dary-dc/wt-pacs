@@ -1,1 +1,1 @@
-{"mode": "smoke", "forms": ["c150", "c150-q400", "c150-kernel"], "runs": ["1", "2"], "page": "cb774ec28", "timeouts": "lab/sent-bytes/timeouts.json", "args": ["--arms", "WT,WT',WT-window,WT-bound,WT-burst,WS"]}
+{"mode": "off", "forms": ["c150", "c150-q400", "c150-kernel"], "runs": ["1", "2"], "page": "cb774ec28", "timeouts": "lab/sent-bytes/timeouts.json", "args": ["--arms", "WT,WT',WT-window,WT-bound,WT-burst,WS"]}
