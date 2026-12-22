@@ -1,0 +1,13 @@
+# openjph.test.mjs against the review's mutants A and D (mutants.diff), rebuilt with emscripten 3.1.74 and OpenJPH 345a8bc in a scratch tree; the unmutated source gives openjph.js 747cde54…, the committed glue
+== mutant A
+ok grey-16's range 1310..59289 is its samples' 1310..59289
+FAIL an empty codestream after a decoded frame is undecodable
+FAIL a sixteenth of a codestream after a decoded frame is undecodable
+2 failed
+exit 0
+== mutant D
+FAIL grey-16's range 59289..1310 is its samples' 1310..59289
+ok an empty codestream after a decoded frame is undecodable
+ok a sixteenth of a codestream after a decoded frame is undecodable
+1 failed
+exit 0
