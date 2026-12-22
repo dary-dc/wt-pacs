@@ -124,10 +124,13 @@ sender is not idle (`if (cg->idle) { ... goto done; }`, then `cg->window += f->p
 
 ## Results (2026-12-22, **measured** unless labelled)
 
-The protocol above was pushed at `6d2538a4a`, stage 3's addendum at `64db478f5`, each before its first counted row.
+The protocol above was pushed at `6d2538a4a`, stage 3's addendum at `64db478f5`, stage 4's section at `19b26a075`, each
+before its first counted row.
 The W arms ran the binary `lab/short-transfer-gap/build.sh` made from `dee89ed29` (the server's code is
-`claude/release-v0`'s `aa8e4958e`). Rows: [`lab/short-transfer-gap/rows/`](../../../lab/short-transfer-gap/rows/),
-read by `read.py`; 16 rounds each after round 0, no void check in any stage. Medians of the time from the ask to
+`claude/release-v0`'s `aa8e4958e`); stage 4's, in a new container, from `3f531a58c` (the same server code), nginx
+rebuilt from the same tarball, a new self-signed certificate. Rows: [`lab/short-transfer-gap/rows/`](../../../lab/short-transfer-gap/rows/),
+read by `read.py`; 16 rounds each after round 0 in stages 1-3, 20 in stage 4; no void check in stages 1-3, one in
+stage 4 (S0, round 19: the page found no Resource Timing entry for the GET; its transfer completed). Medians of the time from the ask to
 the last frame in hand, ms; X ÷ Y − 1 with its 95 % interval.
 
 | stage | arms (median ms) | the rule's statistics |
@@ -135,12 +138,23 @@ the last frame in hand, ms; X ÷ Y − 1 with its 95 % interval.
 | 1 | W 788, W′ 788, S 648 | S ÷ W − 1 **−17.9 % [−18.0, −17.7]**; W′ ÷ W − 1 +0.2 % [−0.2, +0.4], so m = 0.5 % |
 | 2 | W 788, S 648, WP 750, WB 466 | WP ÷ W − 1 **−4.8 % [−4.9, −4.6]**; S ÷ WP − 1 −13.6 % [−13.7, −13.5]; WB ÷ W − 1 −41.1 % [−50.9, −33.7] |
 | 3 | W 790, S 648, WI 712, WIP 642 | WI ÷ W − 1 **−9.9 % [−10.1, −9.6]**; WIP ÷ W − 1 −18.7 % [−18.9, −18.7]; S ÷ WIP − 1 **+1.1 % [+1.0, +1.1]** |
+| 4 | W 789, S 647, S0 746, WP 749, WIP 641 | S0 ÷ W − 1 **−5.4 % [−5.7, −5.2]**; S0 ÷ WP − 1 **−0.5 % [−0.5, −0.3]**; S ÷ S0 − 1 −13.2 % [−13.3, −13.2]; WIP ÷ S0 − 1 −14.0 % [−14.1, −14.0]; S ÷ W − 1 −17.9 % [−18.1, −17.8]; WP ÷ W − 1 −5.0 % [−5.2, −4.9] |
 
-* **The gap appears** in the namespace, at the real path's size: −17.9 % against −18.8 % and −20.8 % there.
-* **Pacing is part of it, not all**: WP closes 38 of the 140 ms (by the rule, *partly*). The prediction (−20 % to
+* **The gap appears** in the namespace, at the real path's size, not its shape: −17.9 % against −18.8 % and −20.8 %
+  there, but here W's frame 0 trails S's by 266 ms where the real path's tied (*Frame 0* below), and stage 4 shows the
+  size made mostly by S's connection warmed by its page.
+* **Against a cold nginx the gap is pacing** (stage 4): S0, the GET on a fresh connection timed from its handshake's
+  end (124 ms), finished 5.4 % sooner than W and tied WP (−0.5 %, inside stage 1's floor m = 0.5 %: by the rule, the
+  pacer closes it). Every prediction of stage 4 held. Its net log (`rows/traced/bursts-cold.txt`, three checks) arrives
+  in six round-trip bursts, 12, 23, 49, 98, 184 kB and 105 kB over the last, as unpaced W's 10, 22, 45, 92, 177 and 112.
+  Of the 142 ms between W and the warm S, 43 are our pacer and 99 the page's warming of S's connection (*derived*,
+  differences of stage 4's medians).
+* **Pacing is part of the gap to the warm S, not all**: WP closes 38 of the 140 ms (by the rule, *partly*). The prediction (−20 % to
   −8 %) is refuted.
-* **The first flight and pacing together close it**: WIP is 1.1 % *ahead* of S. WI alone closes 78 ms. Stage 3 was
-  added after stages 1 and 2 were read (its addendum), so it is a test of a reading, not of a prediction made blind.
+* **A larger first window with no pacer beats both nginx arms**: WIP is 1.1 % ahead of the page-warmed S and 14.0 %
+  ahead of the cold S0; WI alone closes 78 ms of W's time. *Corrected 2026-12-22 (stage 4)*: this was read as W given
+  nginx's setting; it is W given a start larger than nginx's own 12 000 B. Stage 3 was added after stages 1 and 2 were
+  read (its addendum), so it is a test of a reading, not of a prediction made blind.
 * **The slow-start exit is not it**: no congestion event in any traced W or WP fill, and the relay dropped or
   overflowed nothing in any stage (its tally: 0 lost, 0 overflowed on every port).
 * **Acknowledgement handling is not it, as far as the client shows**: Chromium sent 77 acknowledgements over each S
@@ -149,39 +163,48 @@ the last frame in hand, ms; X ÷ Y − 1 with its 95 % interval.
   five round-trip bursts, 16, 32, 63, 126 and 233 kB; unpaced W's in six, 10, 22, 45, 92, 177 and 112 kB. Both double;
   S starts from 16 kB and W from 10 kB (*derived*: 12 000 B of window less the packets' and 64 streams' framing),
   so W needs a sixth round trip for its last 112 kB. Paced, W spreads each round over the next, and the bursts merge.
+  *Corrected 2026-12-22*: S's 16 kB follows its page on the same connection (that session's earlier bursts, 3, 11 and
+  4 kB; how nginx's window grew from them is *derived*, its debug log not read); nginx's own start is 12 000 B (*source
+  read*, stage 4's section), and a cold S0 starts at 12 kB and takes six round trips, as W does.
 * **WB** (`--congestion bbr`, the product's default) finished in 466 ms, 39 % ahead of S. *Source read*: quinn's
   `BbrConfig` starts at 200 × 1 200 = 240 000 B (`congestion/bbr/mod.rs`, `K_MAX_INITIAL_CONGESTION_WINDOW`), so half
   the series leaves in the first flight; the arm informs and decides nothing.
-* **Frame 0** (informs): W's first frame took 511 ms against S's 245, in every stage and unchanged by WP. The net log
+* **Frame 0** (informs): W's first frame took 511 ms against S's 245 in every stage, and the cold S0's 244 (stage 4):
+  the warm-up does not move nginx's frame 0 here. The prediction that WP and WB would not change W's is refuted for
+  WB (168 ms, ahead of S) and nearly for WP (490 ms, 21 ms sooner); WI took 435 and WIP 373 (stage 3). The net log
   shows the first packet of every one of the 64 frames' streams before frame 0 ends. *Theory, from quinn's source*:
   a stream joins the send queue at priority 0 when wtransport writes its header, and the server's `set_priority`
   acts only once that entry is sent, so each frame's first packet goes round-robin before the ranks hold. On the
   real path W's frame 0 tied S's (243 / 246 ms), so either that build did not do this or the path hid it; not tested
-  here.
+  here. Since S0's frame 0 equals S's, the real path's tie says nothing on whether nginx's connection was warm there.
 
 **Verdict, with its scope.** On this rig (one namespace, the userspace relay at 120 ms and 50 Mbit/s with no loss,
-headless Chromium, the 467 kB AV1 series), the short-transfer gap is **two costs of our server, measured**: a first
-flight of 10 kB against nginx's 16 kB, which costs one round trip on a 467 kB transfer (−9.9 % when removed), and
-quinn's pacer, which spreads each slow-start round into the next (−4.8 % alone; with the larger window, the two
-together remove the whole gap). Neither is a protocol cost. Not shown: that the real path's gap has the same cause
-(the arithmetic of five against six doublings holds there in theory; its frame-0 tie is consistent with it, since a
-16 kB frame needs two flights from 10 kB or 16 kB alike), that nginx's 16 kB comes from its own window rather than
-the page that warmed its connection (no cold S arm), or anything at another size, path or loss.
+headless Chromium, the 467 kB AV1 series), against a **cold** nginx our server's cost is **quinn's pacer, measured**:
+S0 ÷ W − 1 −5.4 %, and with the pacer off W ties S0 (−0.5 %). Both start at 12 000 B and need six round trips. The
+rest of the gap the first stages measured, 13.2 % of S0's time, is nginx's connection warmed by the page it served
+first, which a WebTransport session dialled for its series does not have. *Corrected 2026-12-22 (stage 4, after the
+blind review)*: this verdict first read the gap as two costs of our server, a first flight of 10 kB against nginx's
+16 kB and the pacer; the 16 kB is the warm connection's, not nginx's setting. A start above 12 000 B with no pacer
+(WIP) beats both nginx arms; that is a setting nginx does not use, not a cost of ours. Not shown: that the real path's
+gap has this cause (its frame-0 tie decides nothing on a warm start, since S0's frame 0 equals S's here; whether its
+S was warm is not measured), or anything at another size, path or loss.
 
 **Where the host saturates.** Load average 0.3-0.5 on 4 cores through every stage; the fastest arm's last round
 (233 kB) crosses the 50 Mbit/s link in about 37 ms (*derived*); relay sojourn p99 17-19 ms for the unpaced arms,
-3 ms for the paced; nothing claimed above 50 Mbit/s.
+3 ms for the paced; nothing claimed above 50 Mbit/s. Stage 4: load average 0.3-0.7; the relay lost and overflowed
+nothing on any port, sojourn p99 at most 20 ms.
 
 **Instrument note.** A first stage 2 ran with the pacing patch silently not applied (`git apply` skips a git-style
 patch inside a work tree): WP tied W, 0.0 % [−0.3, +0.5]. Found by checking the built source for the patch; its rows
 are kept as `stage2-pacer-not-patched-2026-12-22.jsonl`, read as two W arms; `build.sh` now fails when the patch is
 missing; stage 2 was rerun whole.
 
-**What it means for the owner.** Our server is a round trip slower than an ordinary HTTP/3 server on a transfer of
-half a megabyte because it starts by sending 10 kB where nginx sends 16 kB: both then double every round trip, so we
-need six round trips where it needs five. Our sending is also spread evenly over time (paced), which on top costs
-about 40 ms more. Starting with a 19 200-byte window and not pacing made our server 1 % faster than nginx here. These
-are settings and a library behaviour, not the protocol, and a product change (the initial window is the owner's open
-question T2; pacing is inside quinn) is a separate decision: pacing protects shallow-buffered links (*theory*), which this rig,
-with a 500-packet queue and no loss, does not test. Under BBR, the current default, our server already beats nginx
-here by 39 %, because quinn's BBR starts with a 240 kB window.
+**What it means for the owner.** Against an ordinary HTTP/3 server meeting a client for the first time, our server
+is about 5 % slower on half a megabyte (40 ms here), and all of that is that our sending is spread evenly over time
+(paced); with that off we tie it. Both servers start with the same 12 kB window and double it every round trip. The
+larger gap seen first, 18 %, was nginx sending the series on a connection the page had already warmed up; a browser
+loading a page and then its images from the same server gets that for free. *Corrected 2026-12-22*: this paragraph
+first said we start with 10 kB where nginx starts with 16 kB; nginx starts with 12 kB, the same as ours. Changing the
+start (the owner's open question T2) or pacing (inside quinn) is a separate decision: pacing protects shallow-buffered
+links (*theory*), which this rig, with a 500-packet queue and no loss, does not test. Under BBR, the current default,
+our server already beats the warm nginx here by 39 %, because quinn's BBR starts with a 240 kB window.

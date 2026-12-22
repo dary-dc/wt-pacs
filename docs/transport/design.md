@@ -105,12 +105,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   interleaved, tap drops counted. *Measured 2026-12-08, from off the host:* rootful publish ties host networking at one
   region and 114 ms on a small series; rootless publish unmeasured (the lab host runs rootful only). *Evidence:*
   [`network-mode.md`](network-mode.md) §1, §2, §5, §6, §7.
-* **Short transfers against a stock HTTP/3 server.** On a namespace rig (relay, 120 ms, 50 Mbit/s, no loss) nginx
-  finished the 467 kB AV1 series 17.9 % sooner than `cubic-restart`; a 19 200 B initial window with quinn's pacer off
-  closed all of it (−9.9 % the window alone, −4.8 % the pacer alone), and `bbr`'s 240 kB start beat nginx by 39 %; the
-  slow-start exit and the client's acknowledgements ruled out (**measured**, 2026-12-22). W's frame 0 waits behind every
-  frame's first packet there (511 against 245 ms; the cause *theory*). *Decides:* the owner, with T2; the real path
-  not rerun. [`evidence/short-transfers-against-http3.md`](evidence/short-transfers-against-http3.md).
+* **Short transfers against a stock HTTP/3 server.** On a namespace rig (relay, 120 ms, 50 Mbit/s, no loss) a cold
+  nginx (the series the first request of a fresh connection) finished the 467 kB AV1 series 5.4 % sooner than
+  `cubic-restart`, and quinn's pacer is all of it: unpaced, W tied it (−0.5 %); both start at 12 000 B. The 17.9 % first
+  measured was nginx's connection warmed by its page (*corrected 2026-12-22*: first read as a 16 kB start of nginx's).
+  A 19 200 B start unpaced beat both, and `bbr`'s 240 kB start beat the warm nginx by 39 % (**measured**, 2026-12-22).
+  W's frame 0 waits behind every frame's first packet there (511 against 245 ms; the cause *theory*). *Decides:* the
+  owner, with T2 and pacing; the real path not rerun. [`evidence/short-transfers-against-http3.md`](evidence/short-transfers-against-http3.md).
 * **The first ask's window and `--initial-rtt-ms`** at the target's real round trip: 32 packets is −28 to −33 % on a
   fresh session's first ask and does not stack with the opening ask; under BBR on the exact server it read slower,
   unexplained. *Decides:* the owner; a run at the real RTT. [`transport-conclusions.md`](transport-conclusions.md) §3
