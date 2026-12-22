@@ -4,7 +4,8 @@ Written 2026-12-22 by PHONE-SITTING-PLAN from the protocols as they stand on the
 A local session follows it top to bottom. Every choice is made below; where a precondition is missing, the sheet says which
 step is skipped and what the protocol already says happens then. Labels: *stated* (the protocol's own words, cited),
 *derived* (computed here from what is stated), *theory*. Corrected in place 2026-12-22 by PHONE-SITTING-PLAN-FIX from the
-review's findings (`docs/queue/PHONE-SITTING-PLAN-REVIEW/findings.md`: B1, B2, m1–m6, n1).
+review's findings (`docs/queue/PHONE-SITTING-PLAN-REVIEW/findings.md`: B1, B2, m1–m6, n1), and again by PHONE-SITTING-PLAN-FIX-2
+from its review's (`docs/queue/PHONE-SITTING-PLAN-FIX-REVIEW/findings.md`: B1, m1, m2, n1).
 
 Placeholders, set only in the local shell, never written to the repository: `$LAB` the lab host's DNS name, `$SECOND` the
 second viewer host's, `$ADB` = `adb -s <serial>`, `$OUT` a fresh directory outside the repository.
@@ -79,7 +80,7 @@ Why this order:
   them has touched the setting.
 * **The fill straight after the reading cell**: the same build, driver, page and server image; only the series changes.
 * **The native arms last on 4434**: the same dev image with `--raw-quic` (a run-time flag of the product server at
-  `aa8e4958e`, `server/src/transport/server.rs:63-65`) serves them and writes the path rows §5.3 asks for, so the host
+  `0e3174c89`, `server/src/transport/server.rs:63-65`) serves them and writes the path rows §5.3 asks for, so the host
   changes one flag, not the server (derived). Their harness restores the setting and Wi-Fi on every exit (`phone.py`).
 * **The cut after step 3**: everything before it needs the host's 4434 and the lock, the switch drivers and Wi-Fi; nothing
   after it does. At that point the lock is freed, the deploy is started again, the phone's settings are restored, and both halves
@@ -99,20 +100,28 @@ One hold covers steps 0–3: `host.py hold PHONE-SITTING` before step 0's host c
 (`host.py hold PHONE-SITTING` again), `host.py free PHONE-SITTING "<what ran>"` at the cut. No runner job between the
 first and last try of a cell (§7).
 
-**The server of steps 1–3: the registry's dev image of `claude/release-v0` `aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a`**,
-`ghcr.io/dary-dc/wt-pacs-server:aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a-dev` (image workflow run 50850980886, all four
-jobs green; its features `telemetry lab-levers lab-classify lab-frame-cache`, `image.yml` line 57). The host cannot build
-(`docs/design/lab-host.md`), so it runs the image under docker, as `lab/host/deploy.sh` does. The product server's code is
-the page build's (P1): `claude/lab-tools` adds only server tests over `aa8e4958e` (`c6766faef`). One `docker run` does what
+**The server of steps 1–3: the dev image of P1's server, `claude/lab-tools` `0e3174c896317c770c3e8779ad699c26646902d0`,
+built on CI** (§Builds, `wt-pacs-server:0e3174c896317c770c3e8779ad699c26646902d0-dev`), with `image.yml`'s dev features
+`telemetry lab-levers lab-classify lab-frame-cache`. P1's server is needed, not the release's: over `aa8e4958e`,
+`claude/lab-tools` adds `9d1c98fe4` (the client's address and wall clock in each path row) and its test `29ed6b663`, then
+the server test `c6766faef`; `lab/server-telemetry/src/path.rs` has `pub remote: String` at `0e3174c89` (line 39) and no
+`remote` at `aa8e4958e`, so the registry's `aa8e4958e-dev` would leave C5, measurement 3's address clause and §5.3's I1
+and I2 unscored (read). PRs 614 and 602 touch no `server/`, `lab/server-telemetry/`, `deploy/` or Cargo file, so P1's
+server is `0e3174c89`'s (read, `git diff --stat`). A registry image of a `claude/release-v0` commit holding `9d1c98fe4`
+was the other way; no row pushes to that branch, so the sitting would wait on a merge nobody is scheduled to make. The
+host cannot build (`docs/design/lab-host.md`), so it loads the image and runs it under docker, as `lab/host/deploy.sh`
+runs the registry's. One `docker run` does what
 `docs/phone-rows/run-env.sh`'s `serve` does on the laptop: the host's network, the loss and path row variables, `--port 4434
 --congestion bbr`, and the same seccomp profile and limits; its entrypoint (`deploy/server-start.sh`) mints a hash-pinned
 certificate and writes the transport file. On the host, `$LAB_NAME` and `$LAB_SRC` as `deploy.sh` has them:
 
 ```bash
-img=ghcr.io/dary-dc/wt-pacs-server:aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a-dev
-mkdir -p ~/sitting && docker pull -q $img
-git -C "$LAB_SRC" fetch -q origin claude/release-v0
-git -C "$LAB_SRC" show aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a:deploy/seccomp-uring.json > ~/sitting/seccomp-uring.json
+# first, from the laptop: scp $OUT/builds/server-dev-image-<arch>/* "$LAB_SSH:sitting/" (<arch> the host's, by uname -m)
+img=wt-pacs-server:0e3174c896317c770c3e8779ad699c26646902d0-dev
+mkdir -p ~/sitting && (cd ~/sitting && sha256sum -c SHA256SUMS) && gunzip -c ~/sitting/wt-pacs-server-dev-<arch>.tar.gz | docker load
+docker image inspect -f '{{.Id}}' $img   # equals build.txt's image id
+git -C "$LAB_SRC" fetch -q origin claude/lab-tools
+git -C "$LAB_SRC" show 0e3174c896317c770c3e8779ad699c26646902d0:deploy/seccomp-uring.json > ~/sitting/seccomp-uring.json
 studies=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/studies"}}{{.Source}}{{end}}{{end}}' wt-pacs-server-1)
 ls "$studies"/usb_cine.sbnd "$studies"/dbts_a1.sbnd
 up() {  # up <series> [--raw-quic]
@@ -120,7 +129,8 @@ up() {  # up <series> [--raw-quic]
     --ulimit memlock=8388608:8388608 --ulimit nofile=65535:65535 -e SERIES="$1" -e WT_URL="https://$LAB_NAME:4434/" \
     -e WTPACS_LOSS_TRACE=/run/wt-pacs/loss.jsonl -e WTPACS_PATH_TELEMETRY=1 -e WTPACS_PATH_TELEMETRY_MS=250 \
     -e WTPACS_PATH_TELEMETRY_PATH=/run/wt-pacs/path.jsonl -v "$studies:/studies:ro" $img --port 4434 --congestion bbr "${@:2}"
-  sleep 3; docker exec srv-4434 cat /run/wt-pacs/dev-transport.json > ~/sitting/transport.json
+  until docker exec srv-4434 test -s /run/wt-pacs/dev-transport.json; do sleep 1; done
+  docker exec srv-4434 cat /run/wt-pacs/dev-transport.json > ~/sitting/transport.json
 }
 down() {  # down <step>: the rows out of the container, then it goes
   docker stop srv-4434 && docker cp srv-4434:/run/wt-pacs/. ~/sitting/step$1/ &&
@@ -201,27 +211,31 @@ here). `viewer_cells.py` applies it per pair itself; `switches.py` and `phone.py
    hash and clean status written to `$OUT/page-build.txt` (P1); `curl -sI https://$LAB:4434/wt/dev-transport.json` from the
    laptop returns 200 and the file equals `--transport` (P2; the driver also checks it).
 5. §7's setup checks C1–C9 (`network-change.md` §7), each with the stop it names there, by the lines below. `$SW` stands
-   for step 1's command up to `--adb "$ADB"`, without its `--out`; each check's rows go to `$OUT/checks/` and are not counted.
+   for step 1's command up to `--adb "$ADB"`, without its `--out` and its `--net-log`; each check gives its own of both
+   under `$OUT/checks/`, so a check's rows, net rows included, are not counted.
    The drivers start their own `phone_net.py` (`switches.py --net-log`, `phone.py`'s `DIR/phone-net.jsonl`); none is
    started by hand for steps 1–3.
    * C1: `python3 lab/devices/phone_net.py --out $OUT/checks/c1-net.jsonl --adb "$ADB"` running, no page open; `$ADB shell
      svc wifi disable`, 20 s, `$ADB shell svc wifi enable`, 20 s; stopped. `grep -c 'Switching to new default network for:'`
      on its rows is at least 2, and its `ip monitor` rows show the Wi-Fi address removed and added.
-   * C2: `$SW --out $OUT/checks/c2.jsonl --arm O= --order O` (the driver's default switches, off at 8 s, on at 20 s,
+   * C2: `$SW --out $OUT/checks/c2.jsonl --net-log $OUT/checks/c2-net.jsonl --arm O= --order O` (the driver's default switches, off at 8 s, on at 20 s,
      `switches.py` line 339): its rows hold a `change` whose `type` differs from the one before within 5 s of each OS line.
    * C3: on the host, `sha256sum client/dev-transport.json` in the page tree before the page server starts and after step 2;
      the two equal. The page loads and dials from `https://$LAB:4434` (item 4 and C7).
    * C4: `curl -s localhost:9222/json/list` (the driver's forward) lists no tab before step 1 and after each cell; the driver
      refuses a stale tab at its start (`switches.py` line 270) and takes only its own tab by nonce (line 173).
-   * C5: `$SW --out $OUT/checks/c5-wifi.jsonl --arm O= --order O --switch wifi-on@1`; `$ADB shell svc wifi disable`;
-     `$SW --out $OUT/checks/c5-mobile.jsonl --arm O= --order O --switch wifi-off@1`; `$ADB shell svc wifi enable`. On the
+   * C5: `$SW --out $OUT/checks/c5-wifi.jsonl --net-log $OUT/checks/c5-wifi-net.jsonl --arm O= --order O --switch wifi-on@1`;
+     `$ADB shell svc wifi disable`; `$SW --out $OUT/checks/c5-mobile.jsonl --net-log $OUT/checks/c5-mobile-net.jsonl --arm O=
+     --order O --switch wifi-off@1`; `$ADB shell svc wifi enable`. On the
      host, `docker exec srv-4434 cat /run/wt-pacs/path.jsonl | jq -r .remote | sort -u | wc -l` is at least 2 (no address leaves the host).
    * C6: the first and last `clock` rows of each cell's net log (`grep clock <net log> | sed -n '1p;$p'`): phone minus host
      within 2 s, spread under 0.1 s.
-   * C7: before step 1, `$SW --out $OUT/checks/c7-reading.jsonl --arm O= --order O --switch wifi-on@1` (a no-op switch: Wi-Fi
-     is on; with no `--switch` the driver switches at 8 s and 20 s); every frame arrives. Step 2's warm-up is its own C7.
+   * C7: before step 1, `$SW --out $OUT/checks/c7-reading.jsonl --net-log $OUT/checks/c7-net.jsonl --arm O= --order O --pace
+     937 --switch wifi-on@1` (a no-op switch: Wi-Fi is on; with no `--switch` the driver switches at 8 s and 20 s); every
+     frame arrives. `--pace 937` because `$SW` carries none and the driver's default is 0, a fill (`switches.py` line 316):
+     the warm-up asks as the cell does. Step 2's warm-up is its own C7.
    * C8: step 2's warm-up.
-   * C9: `$ADB shell svc data disable`, then `$SW --out $OUT/checks/c9.jsonl --arm A=follow=always --order A --switch
+   * C9: `$ADB shell svc data disable`, then `$SW --out $OUT/checks/c9.jsonl --net-log $OUT/checks/c9-net.jsonl --arm A=follow=always --order A --switch
      wifi-off@8 --switch wifi-on@20`, then `$ADB shell svc data enable`: its `fetch` row after the switch ends in
      `fetch-failed`, not `fetch-done`.
 
