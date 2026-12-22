@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:43 UTC
-heartbeat: 2026-12-22 19:53 UTC
+heartbeat: 2026-12-22 20:03 UTC
 by: mnWTpMo2
-outputs: claude/stop-keep-reach 38e3c3737
+outputs: claude/stop-keep-reach 21fedf091
 
 ## Resume
 
+2026-12-22 20:03 UTC: Results pushed 21fedf091: DROP by the letter, no effect shown pooled (22/48 vs 24/48); cap lands. Next: wasm build for the gate, gate --brief log to ledger, draft PR into claude/jump-wait, done
 2026-12-22 19:53 UTC: Counted run in progress, 151 of 192 rows pushed at 38e3c3737. Next: summary.py, page §8 results, gate
 2026-12-22 19:44 UTC: Counted run in progress, 103 of 192 rows pushed at 91c285460. Next: summary.py, page §8 results, gate
 2026-12-22 19:35 UTC: Counted run in progress, 54 of 192 rows pushed at af48c9f2c. Next: summary.py, page §8 results, gate
