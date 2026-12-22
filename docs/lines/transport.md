@@ -100,8 +100,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
-* **A goodbye ends the fill** (#629): no fewer frames read after a WebSocket `close()` (0–61, **measured**): they come
-  before the server reads the Close; WEBSOCKET-CLOSE-LAG.
+* **WebSocket Close read late** (#641): [fixed](../transport/evidence/websocket-close-mid-fill.md).
 
 ## PRs
 
