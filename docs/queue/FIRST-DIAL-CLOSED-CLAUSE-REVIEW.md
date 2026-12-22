@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:46 UTC
-heartbeat: 2026-12-22 23:46 UTC
+heartbeat: 2026-12-22 23:47 UTC
 by: vg2d77HT
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ its review; else "ready to merge: branch, commit". Gate where the container runs
 
 ## Resume
 
+2026-12-22 23:47 UTC: diff read at 2078a05de: dispatch-rig.ts + line doc only; next: client/transport/ts/build.sh, run_browser.sh dispatch on tip, then mutants
 2026-12-22 23:46 UTC: claimed. Next: the brief.
 
 ## Result
