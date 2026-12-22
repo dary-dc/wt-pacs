@@ -128,7 +128,11 @@ through the run, released and registered again every few minutes; `mobile_data_a
 * Wi-Fi lost found cellular already up, and the fetch took `MigrateNetworkImmediately`'s path. The path where no
   alternate network exists yet (`OnNoNewNetwork`, 10 s) was not exercised.
 * WebTransport was `kept` at every return, not killed at the cellular network's teardown 30 s later: there was no
-  teardown. The same app's request explains the one return of 20 that `switch-event-order.md` saw not closed.
+  teardown. The same app's request covers the one return of 20 that `switch-event-order.md` saw not closed (*measured*,
+  read after this run): that run's `connectivity-after.txt` logs its `REQUEST` for `CELLULAR` (id 233) registered at
+  13:55:58.8 and released at 14:00:11.6 UTC, the emulator's clock; round 2 of `built` ran 13:58:42 to 13:59:44 by the
+  host's (1.1 s ahead, its `clocks.txt`), inside it; `watch.jsonl` shows that cellular network (110) up from the reading
+  after the request (13:55:59) to 14:00:57, gone at 14:01:00. The log names no other `REQUEST` for `CELLULAR` in between.
 * HTTP/3's move at the return does not depend on that teardown: by source it is `OnNetworkMadeDefault`'s probe of the
   new default, and each return here had a move while cellular still lived.
 
@@ -144,3 +148,47 @@ For the owner: on the Android emulator, a download over HTTP/3 kept going throug
 40; the browser moved the connection itself and the server accepted it. The WebTransport session beside it died at
 every Wi-Fi drop, as before. So HTTP/3 downloads have a real advantage at a network switch and are worth trying on your
 phone, where the one thing this test could not show is a drop with mobile data not yet connected.
+
+## No cellular network up at the drop (pre-registered 2026-12-22)
+
+*Pre-registered 2026-12-22 by the queue row that owns the review's M1, before any run of it. Behaviour only.*
+
+**The decision.** The run above never met the drop the phone meets: cellular was up at every Wi-Fi loss, so the fetch
+took `MigrateNetworkImmediately`'s path. With the setting at 0 the phone keeps no cellular network while Wi-Fi is default
+(*theory*, `switch-event-order.md`), so its drop finds no alternate network and takes `OnNoNewNetwork`'s 10 s wait.
+This section decides whether the fetch survives that drop.
+
+| outcome | what it leads to |
+| --- | --- |
+| **Carried**: 20 of 20 counted drops `carried`, each with one move | the verdict above holds for the phone's drop on this fixture; "cellular up throughout" leaves its scope |
+| **Failed**: `failed` in most counted drops | HTTP/3's cell keeps only the return; the design line says the drop is lost when cellular is not yet up |
+| anything else, or under 10 counted drops | each drop reported as it fell, the cause read from the rows; the design line unchanged, the question open |
+
+**Protocol.** The cell above unchanged but one step, `CELLULAR_HOLDERS_OFF=1` (`emulator_switch.sh`): before the default's
+probes and round 0, every package that `dumpsys connectivity` shows holding, or logged holding, a `REQUEST` for
+`CELLULAR` alone (`emulator_networks.py holders`: not a `LISTEN`, not the system's `BACKGROUND_REQUEST`) is disabled with
+`pm disable-user --user 0`, each with its answer in `cellular-holders.txt`; then about 2 minutes at most waiting for cellular to go,
+its state logged before round 0. A drop is **void** unless the last `watch.jsonl` reading before it (page time less
+`clocks.txt`'s offset) has Wi-Fi the default and no cellular network (`rounds.jsonl` `at_drop`, `drop_void`). A void
+drop is reported and not counted; its round's return is still read. The return is counted as before. 20 rounds.
+
+**Predictions** (*theory*, from §Chromium's source above):
+
+* Wi-Fi lost: no alternate network, so `OnNoNewNetwork` blocks the writer and waits up to 10 s. The emulator brought its
+  cellular network up and made it default 0.6 to 1.8 s after Wi-Fi went in every earlier probe (`default-switch.jsonl`
+  of the four earlier runs; whether cellular was down before those probes is not read), inside the wait: the fetch is
+  `carried` with one move at the server, later after the drop than above. *Failed* if cellular takes longer than 10 s.
+  WebTransport `died`.
+* Wi-Fi back: `carried` with one move, as above. WebTransport `died` at the cellular network's teardown, about 30 s
+  later, now that nothing holds it.
+* Every counted round's body whole, 6 144 000 bytes.
+
+**What refutes them:** a counted drop `failed`, or `carried` with no move; a return `failed`. The verdict reads
+`summary-h3.txt` as above, over the drops `rounds.jsonl` does not void.
+
+**Fixtures and limits.** As above. Disabling an app is not the phone's state: the phone's apps may hold cellular
+requests of their own, which the phone's own reading would show. A reading is taken about every 2 s, so a cellular
+network brought up in the 2 s before a drop is missed by the check. The time cellular takes to come up is the
+emulator's, not a carrier's.
+
+Rows: `http3-switch/2026-12-22-no-cellular/`.
