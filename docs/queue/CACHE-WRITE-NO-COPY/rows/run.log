@@ -1,0 +1,68 @@
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/waste-client-hHvttH/profile-a4YrvA/Default'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/tmp/waste-client-hHvttH/profile-a4YrvA/Default'
+}
+
+Node.js v22.24.0
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/waste-client-I5QGuF/profile-AIPWaB/Default'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/tmp/waste-client-I5QGuF/profile-AIPWaB/Default'
+}
+
+Node.js v22.24.0
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
+round 0 cold: shown true filled true
+round 0 reopen: shown true filled true
