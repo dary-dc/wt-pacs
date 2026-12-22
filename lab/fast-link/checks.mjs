@@ -49,10 +49,7 @@ export function threadCpu(before, after, spanMs) {
   return { ioMs, ioShare: ioMs / spanMs, busiestOther: others.slice(0, 3) };
 }
 
-/**
- * Check 1 from ceiling.py's rows: each blast's steady rate as the shaper counts it. It passes on the UDP blast each way at
- * ≥ BLAST_BAR of the cell's rate; the TCP blasts are recorded, their controller's ramp being the sender's (fast-link.md §4, as built).
- */
+/** Check 1 from ceiling.py's rows, each rate as the shaper counts it: passes on UDP each way; TCP recorded (fast-link.md §4, as built). */
 export function blastVerdict(rows, mbps) {
   const out = [];
   for (const r of rows) {
@@ -65,11 +62,7 @@ export function blastVerdict(rows, mbps) {
   return { ok, blasts: out };
 }
 
-/**
- * §4's checks on a visit: VOID reasons (a crash, check 2's core, the server's controller) and why the run stops
- * (a frame not exact, a frame not delivered, a fetch arm's jump behind the fill), or null.
- * `arm`: `{ quic }` an arm whose banner must read bbr, `{ tcp }` one whose sockets must, `{ proto }` its fetches' protocol.
- */
+/** A visit's VOID reasons into `row.void`; returns why the run stops, or null. `arm`'s `quic`, `tcp`, `proto`, `ws` as in run.mjs. */
 export function judge(row, arm) {
   const voids = [];
   if (row.crash) voids.push(`crash: ${row.crash}`);
