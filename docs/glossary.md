@@ -141,6 +141,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | rig | the harness that drives one client, or the downloader, through the contract suite's clauses |
 | golden payload | an AV1 payload the writer made from a synthetic source with a known checksum, kept in `client/contract/av1/payloads/` |
 | cell | one configuration a lab run measures: a link, a CPU throttle, a series, a schedule |
+| sent-bytes ratio | the bytes a server puts on the wire toward one reader during a visit, IP headers included, ÷ the bytes of the frames that reader needed (their envelopes); split into headers, resent and unshown; its floor is about 1.04 ([`transport/evidence/sent-bytes.md`](transport/evidence/sent-bytes.md) §2) |
 | variant | one condition of a timed comparison, interleaved with the others in every round (`CLAUDE.md` §Measurement) |
 | busy-UI loop | the lab's block of the UI thread: it spins for a set time on a fixed schedule, so what waits on that thread slips (`client/native/src/clock.rs`; [`native/README.md`](native/README.md) §The comparison, pre-registered, metric 4) |
 | hop | one message between two threads; its **hop stamp** is its send → receive time (`client/native/src/count.rs`) |
