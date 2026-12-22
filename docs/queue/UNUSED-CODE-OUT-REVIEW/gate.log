@@ -1,0 +1,76 @@
+== by hand, the gate's reachable steps on e4d3a579d (4d87ce1ff merged with claude/release-v0 524e57ed0), 18:12 UTC
+$ scripts/comment_budget.sh
+comment budget ok
+exit 0
+$ for f in docs/lines/*.md; do n=$(wc -c <"$f"); (( n > 12288 )) && echo "$f $n"; done; echo line docs checked
+line docs checked
+exit 0
+$ python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 441 files, 4862 links, 5544 backticked paths (377 named beside their commit or removal); 3 unresolved
+exit 1
+$ scripts/check_personal_paths.sh
+no personal path
+exit 0
+$ cargo test --offline -p series-server --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo test --offline -p series-server --features telemetry --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo check --offline -p series-server --no-default-features --all-targets --quiet
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+exit 0
+$ cargo check --offline -p series-server --features cert-compression --all-targets --quiet
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+exit 0
+$ cargo test --offline -p carrier --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo test --offline -p sender --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo test --offline -p fod -p frame-envelope -p from-disk -p series-bundle -p study-db -p pack-series -p check-fastpath -p pacs-verify --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo test --offline -p pacs-receiver --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo check --offline -p series-server --features lab-frame-cache --all-targets --quiet
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+exit 0
+$ cargo test --offline -p series-server --features lab-levers --quiet
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+$ cargo clippy --offline -p pacs-receiver -p carrier -p sender -p series-server --all-targets --quiet -- -D warnings
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: could not compile `frame-envelope` (lib) due to 1 previous error
+exit 101
+$ cargo fmt --check -p pacs-receiver -p carrier -p sender -p series-server
+[m[32m+    );
+[m }
+ 
+exit 1
+note: fmt and clippy are not gate steps; clippy fails in frame-envelope (unchanged), fmt differs across unchanged server files; check_links' 3 unresolved are the same on claude/release-v0 524e57ed0
