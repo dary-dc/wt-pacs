@@ -14,17 +14,21 @@ modes (`docs/native/evidence/native-migration.md` §4–§5 on `claude/native-mi
 ```bash
 cd lab && cargo build --release -p switch-client        # ../target/release/switch-client
 switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect|none [--zero-rtt] \
-  --trigger os|stall [--silence-ms 300] --ask pace|fill [--pace-ms 100] --frames 0-63 [--rows FILE] [--timeout-s 120]
+  --trigger os|stall [--silence-ms 300] --ask pace|fill [--pace-ms 100] --frames 0-63 [--rows FILE] [--timeout-s 120] \
+  [--network NETID] [--standby NETID] [--switch MS=CMD | --switch first_byte:F=CMD ...]
 ```
 
 | knob | what it sets |
 | --- | --- |
 | `--mode` | `reconnect`, `migrate`, or `none`: an unbound socket, and on a change only the `change` row |
 | `--zero-rtt` | reconnect only: the new connection's first ask in 0-RTT when the session ticket allows it |
-| `--trigger os` | an rtnetlink message (links, addresses, routes) after which the route to the server leaves from another address |
+| `--trigger os` | an rtnetlink message (links, addresses, routes, policy rules) after which the route to the server leaves from another address |
 | `--trigger stall` | `--silence-ms` with a frame owed and no media byte since the oldest owed ask was written; the connection closed; a failed write on the control stream; or a failed send on the current socket |
 | `--ask pace` | one `request_frame` every `--pace-ms`, each frame of `--frames` once, in order: the viewer's one-at-a-time ask |
 | `--ask fill` | one `stream_frames` of `--frames` |
+| `--network` | Android: the first socket bound to that `netId` by `android_setsocknetwork`; absent, to the default network's (§The phone) |
+| `--standby` | Android: a network up beside the default (mobile kept up); a change moves to it while the default has no route |
+| `--switch` | `sh -c CMD` once, at `MS` on the rows' clock (from the client's start, its dial included) or right after frame `F`'s first byte; repeatable |
 
 A reconnect asks again what it is still owed: a fill from its first frame not yet whole, a pace each frame asked and not
 yet whole. A refused frame is owed no more (a refused fill, its whole range). Exit 0 when every frame asked is whole or
@@ -46,7 +50,7 @@ stamp): sort by `t_us`.
 | `dial` | a connection's dial starts | `conn=0 socket=0 src=` (the route's source) `bound=` (the socket's), or `conn=N socket=N` |
 | `handshake` | it is established | `1rtt`, `0rtt_accepted`, `0rtt_rejected`, `0rtt_unavailable` (no ticket allowing early data) |
 | `answered` | a socket's first datagram in: on the new path, the first packet the server answered | `socket=N` |
-| `netlink` | an rtnetlink message arrived, logged under either trigger | its kind |
+| `netlink` | an rtnetlink message arrived, logged under either trigger | its kind (`new_rule`, `del_rule` among them) |
 | `change` | the change was seen | the trigger, the old and new source |
 | `move` | migrate: the session was moved to the new socket | `socket=N` |
 | `ask`, `fill` | an ask was written, stamped at the write | the connection; `fill` carries its first frame |
@@ -54,6 +58,7 @@ stamp): sort by `t_us`.
 | `again` | a frame already whole arrived whole again | its bytes |
 | `broken` | a media stream ended inside a frame | the bytes read of it, why |
 | `send_error` | a datagram's send failed on a socket | `socket=N`, the OS's error |
+| `switch`, `switch_exit` | a `--switch` command started (its frame for `first_byte:F`), and ended | the command; its exit status and output |
 | `refused`, `closed`, `write_error`, `error` | as named | the reason |
 | `end` | the run ended | `twice=` bytes received twice (frames `again`, and a `broken` part once its frame is whole), `udp_rx=` UDP bytes in over every connection, `conns=` |
 
@@ -116,7 +121,8 @@ one per frame. One run each; nothing here is a time.
 
 ## Android (aarch64)
 
-Built here 2026-12-21 with NDK r27c (`ring` needs its clang):
+Built here 2026-12-21, and again 2026-12-22 with `--network` (it links `libandroid.so` for `android_setsocknetwork`), with
+NDK r27c (`ring` needs its clang):
 
 ```bash
 rustup target add aarch64-linux-android
@@ -130,3 +136,55 @@ adb shell /data/local/tmp/switch-client --url ... --rows /data/local/tmp/rows.ts
 
 Not run on a device. Run from `adb shell` it is the shell user, not an app: whether an app may open the rtnetlink watch
 is not checked here (`--trigger stall` needs none).
+
+## The phone (`phone.py`)
+
+`phone.py` runs `docs/native/evidence/native-migration.md` §5.3 over adb: it reads `mobile_data_always_on` and
+`wifi_on`, runs the four conditions (pace or fill, the setting 1 or 0) in blocks that hold each once, each round's
+arms (C0 `--mode none`; D1 `reconnect --trigger os`; E-os `migrate --trigger os`; E-err `migrate --trigger stall`) in
+a fresh order, both orders from `--seed`, one arm per Wi-Fi off/on cycle. After each change of the setting it waits until
+`dumpsys connectivity` shows the cellular network present (1) or absent (0) while Wi-Fi is the default, at most 60 s, then
+10 s more. Before each cycle it waits for Wi-Fi to be the default again (at most 60 s) and reads the default and cellular
+`netId`s: the bound arms get `--network` the default's and, while cellular is up, `--standby` its. The client sends the
+Wi-Fi command itself, so the switch is on its clock: pace `--switch 8000='svc wifi disable' --switch 20000='svc wifi
+enable'`; fill `--switch first_byte:M='svc wifi disable'`, `M` the middle of `--fill-frames`, and Wi-Fi turned on by the
+harness after the client ends. A fill cycle whose rows show no frame with its first byte before the switch and its last
+after is run once more; both are rows. The setting and Wi-Fi are put back as they were on every exit (an error, a hung
+adb, SIGTERM, SIGHUP, ctrl-C). `phone_net.py` runs beside it (logcat's `ConnectivityService`, `ip monitor`, clock checks).
+
+```bash
+python3 lab/switch-client/phone.py --out DIR --url https://HOST:4433/ --cert-sha256 HEX --seed N \
+  --pace-frames 0-35 --fill-frames 0-63 [--adb "adb -s SERIAL"] [--rounds 12]
+```
+
+Out: `DIR/rounds.jsonl` (the plan, each settle, each cycle: arm, condition, `netId`s, cellular present before it, flags,
+exit, the switches the rows show, whether a fill straddled), `DIR/rows/NNN-ask-setting-arm.tsv` (the client's rows),
+`DIR/phone-net.jsonl`. `--pace-frames` must outlast the 20 s switch at 937 ms a frame (at least 0-31 with the dial).
+
+**How the client binds to a network** (sources fetched 2026-12-22, AOSP `main`, Linux v6.12):
+
+* The handle: `android_setsocknetwork` takes `net_handle_t`; `libandroid` reads it back as `*netid = ((handle >>
+  (CHAR_BIT * sizeof(k32BitMask))) & k32BitMask);` once `(handle & k32BitMask) != kHandleMagic` is false
+  (`frameworks/base/native/android/net.c`, sha256 `82fef095bdd5`), and `Network.java` builds it as `(((long)
+  getNetIdForResolv()) << HANDLE_MAGIC_SIZE) | HANDLE_MAGIC` with `HANDLE_MAGIC = 0xcafed00dL` (sha256 `3f6201ad0c05`).
+* The default network's number, with no app API: bionic's `connect` asks netd first (`netdClientConnect`, `FwmarkCommand::ON_CONNECT`,
+  `system/netd/client/NetdClient.cpp`, sha256 `3da33c109034`), and netd, "Called before a socket connect() happens. Set an
+  appropriate NetId into the fwmark so that the socket routes consistently over that network.", sets `fwmark.netId =
+  mNetworkController->getNetworkForConnect(client->getUid());` when the socket was not explicitly bound
+  (`server/FwmarkServer.cpp`, sha256 `d00d799bf991`). The mark's low bits are the number: `unsigned netId : 16;`
+  (`include/Fwmark.h`, sha256 `a1f53b84d4a9`). Reading a mark needs no capability: `case SO_MARK: v.val =
+  READ_ONCE(sk->sk_mark);` in `sk_getsockopt` (`net/core/sock.c`, sha256 `8493cd7cc690`), where setting it checks
+  `CAP_NET_RAW` or `CAP_NET_ADMIN`. So the client connects a probe, reads its mark, and binds the new socket to that
+  network (*theory*: not run on a phone; a mark of 0 leaves the socket unmarked, and the `change` row shows `@netN` only
+  when a number was read).
+* The `dumpsys connectivity` lines read: `Active default network: N` (`ConnectivityService.java`, sha256 `2cca74235bee`) and
+  `NetworkAgentInfo{network{N} ... nc{[ Transports: WIFI|CELLULAR ...` (`NetworkAgentInfo.toString`, sha256
+  `de9bfa980eaf`; `NetworkCapabilities.toString`, sha256 `f4556447b751`). `main`, not the phone's build: a format that
+  differs shows as cycles with no `netId`, which the rows carry.
+
+**What it does not do.** The Wi-Fi network that comes back has a new `netId` the harness cannot know before the cycle;
+the client reads it from the probe's mark (above), so a run where the mark reads 0 binds the move on Wi-Fi appears by
+address only. The protocol's `adb logcat -b events` lines and the CLI's CPU time per second are not collected (no
+source here names the events buffer's connectivity tags). Cellular presence is read before each cycle, up to 8 s before a pace's
+switch and a fill's first frames before its switch, not at the switch itself. Checked here only against a fake adb
+(`phone_test.py`) and by the aarch64 build; not run on an emulator or a phone.
