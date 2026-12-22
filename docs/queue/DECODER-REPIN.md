@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:29 UTC
-heartbeat: 2026-12-22 19:46 UTC
+heartbeat: 2026-12-22 19:59 UTC
 by: 1WhujNCY
-outputs: claude/decoder-repin, 2f634178d, draft PR 657
+outputs: claude/decoder-repin, 0f9e7e204, draft PR 657
 
 ## Resume
 
@@ -19,3 +19,14 @@ outputs: claude/decoder-repin, 2f634178d, draft PR 657
 2026-12-22 18:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+Not adopted: emscripten 6.0.11 fails P-EMSDK's rule as written, so the decoders stay on 3.1.74. claude/decoder-repin 0f9e7e204, draft PR 657 into claude/release-v0, not to be merged as the pin.
+Built: pins.sh at 6.0.11 with its Node 24.19.0, plus wasmBinary and mainScriptUrlOrBlob in INCOMING_MODULE_JS_API for both glues. CI built it (run 51137388750) and a second CI build of the committed recipe produced identical bytes. New test: each glue reads exactly one .wasm, the one checked against the manifest. It fails when wasmBinary is dropped (mutated) and passes on 6.0.11.
+Protocol docs/decode/evidence/emscripten-6-pin.md was pushed at 366e1eb0e, before the first counted run. Arms: del, delA (an A/A copy of del) and em6, interleaved within each job on GitHub ubuntu-24.04 runners (4 vCPU), Chromium 141, 10 rounds.
+Sets: g512, dbt12_ea1141, dbt12_c, dbtproj_ge, syn2d_d, and ffdm_a for full-field (ffdm_d can no longer be fetched, as stated on the page).
+Counted run: 51143006908. Every frame was exact (12 060 timed, 24 623 through the relay); the --mutate sample run failed 201 of 201. Misses: 9 of 1 440 visits (cgroup EBUSY at 4×) and 79 voided by the relay (78 of them g512 fills). Two earlier runs broke on the harness before any round was counted; both are reported on the page.
+Frame: 0.940–1.012, best 7 of 10 rounds at or under 0.97. Cold ask: 0.963–1.053. Fill: 0.987–1.007. Nothing is worse beyond A/A. The projections' earlier gain does not show up here (1.008 at 1×, 0.971 at 4×). The page names the three things that changed since the earlier run.
+Harness fix on the branch: total-time/page.js no longer passes onPreview, which the release's client refuses.
+Not run: scripts/gate.sh. This container has no wasm-pack and no wasm32 target, and gate.yml does not run on PRs into claude/release-*. The decode tests and depth-cut.browser.mjs pass on the 6.0.11 build.
+Nothing else needs fixing: the pin stays where it was, so nothing shipped changes.
+Owner: 6.0.11 is not slower beyond the spread anywhere, and its five decoder files are 6.4 KB smaller gzipped. Adopting it for size alone is your call; EMSDKNET's "cells for the owner" now has a second host's cells beside it.
