@@ -4,6 +4,15 @@ heartbeat: 2026-12-22 01:08 UTC
 by: Wv5v26qe
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of `claude/lab-tools` `20fbb0c42` (PR 601) against LAB-TOOLS-GATHER's brief and §Reviews; nothing merged.
+1. Parents: each merge's second parent is the reviewed commit the brief names, first-parent chain from the release tip; each commit checked against its review's status file.
+2. Conflicts: `git show --remerge-diff` of every merge; each hand resolution read for "both sides kept"; PR 586's 52 files checked by the rule its merge states (release's side where the line's own commits never touch the file).
+3. Scope: `git diff` release tip..20fbb0c42 outside `lab/`, `docs/`, `scripts/gate.sh`, against the PRs' own files.
+4. Claims rerun: the tools' node/python suites, `cargo test -p switch-client`, PR 590's page against `56f32614f`'s re-dial budget, CI's gate run at `20fbb0c42`; mutate one test per tool where the merge touched it.
+5. The simpler form looked for; end "ready to merge: claude/lab-tools, <commit>" or fix rows appended.
+
 ## Resume
 
 2026-12-22 01:08 UTC: claimed. Next: the brief.
