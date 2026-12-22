@@ -30,6 +30,8 @@ done
 for arm in "" "--window v0" "--fill 0"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
 # The folded bar at a phone's width, 320 and 412 px, strip off and on: client/README.md §The viewer.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --phones
+# A page left gives its session's place back within 1 s: client/README.md §The viewer.
+node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --leave
 # The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
 # The resolution preview, a level series beside the exact one: client/README.md §Deliveries.

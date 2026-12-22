@@ -480,26 +480,33 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
   return runs;
 }
 
-/** With one place for the address, a page left by either way gives it back within 1 s: the next page fills, exact. */
-async function onLeaving(name, url, codec, decoder) {
-  const { browser, context } = await chromium();
-  const runs = [];
+/**
+ * With one place for the address, a page left by either way gives it back within 1 s: the next page fills. The pages
+ * are a reader's, without `?check=1`, whose end closes the view; each in a profile of its own, its frames off the wire;
+ * each way on a server of its own.
+ */
+async function onLeaving(name, sbnd) {
+  const { browser } = await chromium();
+  const filled = async (at, url) => {
+    const tab = await (await browser.newContext({ viewport: { width: 1024, height: 768 } })).newPage();
+    tab.on("pageerror", (e) => fail(`${at}: page error: ${e.message}`));
+    await tab.goto(url);
+    const fill = /received (\d+).*fill \d+ ms/;
+    const status = () => tab.textContent("#status");
+    await tab.waitForFunction((re) => new RegExp(re).test(document.getElementById("status").textContent), fill.source, { timeout: 15000 })
+      .catch(async () => fail(`${at}: no fill in 15 s, the status line reads ${JSON.stringify(await status())}`));
+    return tab;
+  };
   try {
-    for (const [way, leave] of [["left for another page", (tab) => tab.goto("about:blank")], ["its tab closed", (tab) => tab.close()]]) {
-      const before = await tabOf(context, url);
-      judge(`${name}, before ${way}`, before.r, null, codec, decoder);
-      await leave(before.tab);
+    for (const [i, [way, leave]] of [["left for another page", (tab) => tab.goto("about:blank")], ["its tab closed", (tab) => tab.close()]].entries()) {
+      const { url } = await host(sbnd, `leave-${i}`, 1);
+      await leave(await filled(`${name}, before a page ${way}`, url));
       await new Promise((r) => setTimeout(r, 1000));
-      const after = await tabOf(context, url);
-      judge(`${name}, 1 s after a page ${way}`, after.r, null, codec, decoder);
-      await after.tab.close();
-      await new Promise((r) => setTimeout(r, 1000));
-      runs.push([`${name}, 1 s after a page ${way}`, after.r]);
+      await filled(`${name}, 1 s after a page ${way}`, url);
     }
   } finally {
     await browser.close();
   }
-  return runs;
 }
 
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
@@ -591,8 +598,7 @@ if (process.argv.includes("--tabs")) {
 } else if (process.argv.includes("--leave")) {
   const sbnd = path.resolve(arg("--series"));
   const codec = metadataOf(sbnd).codec ?? "htj2k";
-  const { url } = await host(sbnd, "series", 1);
-  runs.push(...(await onLeaving(`series (${codec})`, url, codec, arg("--decoder"))));
+  await onLeaving(`series (${codec})`, sbnd);
 } else if (arg("--restart")) {
   await acrossARestart(arg("--url"), arg("--restart"));
 } else if (arg("--url")) {
