@@ -115,8 +115,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * A jump during a fill (2026-12-22, `claude/jump-wait`, draft PR 632 into `claude/htj2k-transports`): the client stops the
   fill frames in flight a new want dropped; measured on runners, c40 and c150, J 0.70–0.92 s sooner, fill and scroll
   a tie (the scroll decided by a rerun, 12-22, 20 rounds a run); outcome P, proposed: [`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md).
-  Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test). Owed: their blind
-  review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
+  Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test); their review: no
+  blocker. The stop's 0.28 s on a 40 ms scroll traced 12-22 (`claude/jump-wait-scroll-cost`, draft PR into
+  `claude/jump-wait`, PR 654, page §7, net-log visits, behaviour only): no stop on a wanted frame; an asked frame crosses
+  twice in `WT1` and, less, in `d6959ad1c`'s visits, so why `d6959ad1c`'s scroll ties is not found (its review's B1 and
+  m1–m3 fixed 12-22, words only). Owed: that fix's blind review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
   stopped too); the WASM client's stop.
 
 ## Waits for the owner
