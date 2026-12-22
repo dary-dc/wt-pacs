@@ -1238,6 +1238,37 @@ mod tests {
         assert!(ended.is_ok(), "a WebSocket Close ended its session as {ended:?}");
     }
 
+    /// A Close that lands mid-fill is read within a frame's write: the fill's writer leaves the
+    /// split socket's reader a turn between frames, so no more than two frames start after it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_websocket_close_mid_fill_is_read_within_a_frame() {
+        use futures_util::{SinkExt, StreamExt};
+        use tokio_tungstenite::tungstenite::Message;
+
+        const FRAMES: u32 = 120;
+        const HEAD: usize = 8;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let after_close = Arc::new(AtomicUsize::new(0));
+        let counted = Arc::clone(&after_close);
+        let ended = ws_session_over(FRAMES, |mut ws| async move {
+            let fill = FodMsg::StreamFrames { from: Some(0), to: Some(FRAMES - 1) };
+            ws.send(Message::text(serde_json::to_string(&fill).unwrap())).await.expect("ask");
+            let mut started = 0;
+            while started < 4 {
+                let msg = ws.next().await.expect("socket ended").expect("read");
+                started += usize::from(msg.len() == HEAD);
+            }
+            ws.close(None).await.expect("close");
+            while let Ok(Some(Ok(msg))) = tokio::time::timeout(Duration::from_secs(10), ws.next()).await {
+                counted.fetch_add(usize::from(msg.is_binary() && msg.len() == HEAD), Ordering::Relaxed);
+            }
+        })
+        .await;
+        assert!(ended.is_ok(), "the Close ended its session as {ended:?}");
+        let started_after_close = after_close.load(Ordering::Relaxed);
+        assert!(started_after_close <= 2, "{started_after_close} of {FRAMES} frames started after the Close");
+    }
+
     /// A session the server ends sends the client a Close frame, not a bare TCP teardown, so a
     /// client can tell an end from a broken link. `docs/WIRE.md` §The WebSocket mapping.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1289,7 +1320,15 @@ mod tests {
         F: FnOnce(Ws) -> Fut,
         Fut: Future<Output = ()>,
     {
-        let fx = Fixture::new(2);
+        ws_session_over(2, client).await
+    }
+
+    async fn ws_session_over<F, Fut>(frames: u32, client: F) -> Result<()>
+    where
+        F: FnOnce(Ws) -> Fut,
+        Fut: Future<Output = ()>,
+    {
+        let fx = Fixture::new(frames);
         let sessions = plain_sessions(&fx.series);
         let localhost = Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
         let (listener, tls) =
