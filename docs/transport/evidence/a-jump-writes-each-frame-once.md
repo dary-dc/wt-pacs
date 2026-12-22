@@ -139,22 +139,30 @@ WT's share is 0.000 on every one of its 40 jump visits; WT0's and WT0′'s run 0
 
 **Not predicted:** the first frame of a plain visit, F0, `worse` at `c150` (1.044 / 1.117; medians 2 406 against
 2 197 ms; WT0′ 0.893 / 1.025) and `not conclusive` at `c40`. A plain visit takes the same path in both clients by
-reading (no fill ends, no `fill_ended` is sent); what differs is where the page loads the client from. Its cause is not
-read here; the review is asked to.
+reading (no fill ends, no `fill_ended` is sent); what differs is where the page loads the client from. Re-checked in
+§8.1: `not conclusive`.
 
 **The verdict.** None of §1's outcomes by the letter: the share is 0.000 and nothing in F, J or JF is `worse`, but J is
 `not conclusive` rather than `tie` or `better` on both forms. **What is measured, scoped to these fixtures:** the server
 naming what an ended fill did not write removes the second copy of every frame in flight at a jump's ask — 0.24–0.29
 of the needed bytes on these two links — and the fill's end on a jump comes 3.6–4.5 s (18–23 %) sooner, with the
 server's CPU on a jump 0.78–0.79 of today's and the plain fill unchanged. **Proposed for review, not merged:** the wire
-change and the client as built; J's `not conclusive` on both forms and F0's `worse` at `c150` named as the cells the
-review weighs.
+change and the client as built; J's `not conclusive` on both forms named as the cell the review weighs, F0's `worse` at
+`c150` not reproduced (§8.1).
 
 **F0's re-check (pre-registered 2026-12-22, before its run).** The same three arms, plain visits only, on `c150`, 20
 rounds a run, runs 3 and 4, interleaved as above (`once-plan.json` at the commit after this one); F0 and F by
 `aa_rule.py --bar 0.05`, run 3 confirmed by run 4. *Theory:* `tie` (the same path). *Outcomes:* F0 `worse` again →
 a fix row reads the cause before the change merges; anything else → the first run's `worse` is read as its spread and
 nothing is to be done. Results: §8.1.
+
+### 8.1 · F0's re-check, 2026-12-22 (measured)
+
+Run 51167148428 at `aa195ec14`, rows naming this page at `cea4541e3`: `c150`, plain visits, 20 rounds × runs 3 and 4,
+**120 visits, none VOID, none TIMEOUT, no frame failed**; busiest core over a visit median 0.14, at most 0.17. Rows and
+`summary-f0.md` in [`once-rows/counted/`](../../../lab/sent-bytes/once-rows/counted/). F0 against WT0: WT **0.994 / 0.972
+`not conclusive`** (medians 2 213 against 2 316 ms), WT0′ 0.889 / 1.025; F `tie` (1.000 / 1.001). By the outcome
+pre-registered above, the first run's F0 `worse` is read as its spread: **nothing is to be done.**
 
 **For the owner, in plain words.** When the reader jumps while the series is still downloading, our server was sending
 the few images already on their way a second time — about a quarter of all the bytes on such a visit — because the
@@ -163,5 +171,6 @@ now tells the client exactly where it stopped, so the client asks again only for
 runners at 40 and 150 ms that removed the duplicates entirely and finished the download after a jump about 4 seconds
 (about a fifth) sooner; a download without a jump is unchanged. Two readings did not come back as clean as the rule
 asks: the time to the jumped-to image is the same to within half a percent but reads "not conclusive" statistically,
-and the first image of a plain visit at 150 ms came back slower (about 0.2 s), which the code paths do not explain; I
-recommend the change, with that one reading checked by the review before it merges.
+and the first image of a plain visit at 150 ms came back slower (about 0.2 s) in the first run; a second run of twice
+the size, set up in advance to check exactly that, found no difference. I recommend the change; by the letter of the
+rule the jumped-to image's "not conclusive" makes the call yours.
