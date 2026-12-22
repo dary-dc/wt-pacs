@@ -20,6 +20,10 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **The decoders' emscripten pin** (2026-12-22): 6.0.11 with `wasmBinary` restored, built by CI, run against 3.1.74 with an A/A
+  arm on GitHub runners: not adopted by P-EMSDK's rule, nothing worse beyond A/A ([`../decode/evidence/emscripten-6-pin.md`](../decode/evidence/emscripten-6-pin.md));
+  `claude/decoder-repin`, draft PR 657, not to be merged as the pin. Its blind review is next; the 6.4 KB gz the newer build
+  saves is the owner's call.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
