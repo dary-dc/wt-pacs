@@ -4,6 +4,15 @@ heartbeat: 2026-12-22 01:48 UTC
 by: AqdFBXrW
 outputs: (none yet)
 
+## Plan
+
+Decides: whether the pre-registered page (claude/htj2k-transports ff685faad, PR 603) can be run as written, or which fixes come first.
+1. Read the page against its brief (queue-measure-2026-12-22.md §HTJ2K-TRANSPORTS-PROTOCOL) and §Reviews' measurement checks that apply before a run: decision and outcomes, predictions and refutations, metric, noise rule, rounds, verdict rule, controller, "published result that makes a cell needless", fixtures and limits, saturation.
+2. An advocate per transport (WT, WS, H2, H3 fetch), each in a subagent that wrote none of it: is the arm below its best; what would they change.
+3. Check every cited source and repository path the page leans on (stacks.md, h3-fetch.md, aa_rule.py, relay) exists and says what is quoted.
+4. Findings: blockers (the run would answer wrongly or an arm is below its best) become a fix row and its review appended to the queue file; minors listed. Not merged (row says so).
+Checked by: each finding cites page line and source.
+
 ## Resume
 
 2026-12-22 01:48 UTC: claimed. Next: the brief.
