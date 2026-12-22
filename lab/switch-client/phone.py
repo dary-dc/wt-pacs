@@ -103,8 +103,8 @@ class Run:
         """The setting, then wait for the cellular network to show (1) or go (0) while Wi-Fi is the default."""
         self.phone.sh("settings", "put", "global", "mobile_data_always_on", str(value))
         held, waited, seen = self.phone.wait(lambda n: n["wifi_default"] and (n["cellular"] is not None) == bool(value), SETTLE_MAX_S)
+        self.row(event="settle", always_on=value, held=held, settle_s=waited, extra_s=SETTLE_EXTRA_S, networks=seen)
         time.sleep(SETTLE_EXTRA_S)
-        self.row(event="settle", always_on=value, held=held, settle_s=waited, networks=seen)
 
     def cycle(self, entry: dict, arm: str, attempt: int) -> dict:
         back, waited, seen = self.phone.wait(lambda n: n["wifi_default"], WIFI_BACK_MAX_S)

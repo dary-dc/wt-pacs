@@ -149,7 +149,9 @@ def a_whole_run():
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
         adb = fake(tmp, no_straddle=1)
+        phone.SETTLE_EXTRA_S = 0.3
         code = phone.main(args(tmp, adb))
+        phone.SETTLE_EXTRA_S = 0.0
         out, after, clients = rows(tmp), state(tmp), [c for c in calls(tmp) if c[0].endswith("switch-client")]
     cycles = [r for r in out if r["event"] == "cycle"]
     check(code == 0 and len(clients) == 17 and len(cycles) == 17, f"16 cycles and one rerun ({len(clients)} client runs)")
@@ -167,6 +169,8 @@ def a_whole_run():
     settles = [r for r in out if r["event"] == "settle"]
     changes = sum(1 for a, b in zip([None] + [e["always_on"] for e in phone.schedule(7, 1)], [e["always_on"] for e in phone.schedule(7, 1)]) if a != b)
     check(len(settles) == changes and all(r["held"] for r in settles), f"one settle per setting change, each held ({len(settles)} of {changes})")
+    gaps = [out[out.index(r) + 1]["host_ms"] - r["host_ms"] for r in settles]
+    check(all(g >= 300 for g in gaps), f"each settle waits its extra time before the next cycle ({gaps} ms)")
     check(all(r["wifi_default_before"] for r in cycles), "each cycle starts with Wi-Fi the default")
     check("mobile_data_always_on" not in after and after["wifi_on"] == "1", f"the setting unset again, Wi-Fi on ({after})")
     check(out[-1]["event"] == "restored", "the restore is the last row")
