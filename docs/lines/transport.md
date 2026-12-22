@@ -123,6 +123,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #650 | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft; fixed 12-22, fix review next |
 | #629 | a goodbye ends the session at the next frame (`claude/goodbye-ends-fill`; `claude/work-ledger:docs/queue/GOODBYE-ENDS-FILL/page.md`) | draft, review next |
 | #631 | what the transport spends above a session's floor: CPU a MB 4–5× a WebSocket's, needed; memory held a session up to the 10 MB send window and more, on loopback and the relay alike, its fix queued for both links (`claude/waste-transport`, 2026-12-22; corrected in place 2026-12-22 after its blind review: the memory not the slow link's, the relay's loss named, a source quoted verbatim) | draft; the correction reviewed blind 2026-12-22: ready to merge at `3574a5314`; a unit (KiB quoted as MB), the loopback ratio, the plain words and one rounding corrected in place 2026-12-22 at `055d20e08`, reviewed blind 2026-12-22: ready to merge at `65855e8c4`; two roundings (17.0 for 16.9, 16.0 for 15.9) corrected in place 2026-12-22 at `2a81b3626`, reviewed blind 2026-12-22: right, but this file was over the gate's 12 288 bytes; trimmed 2026-12-22 at `dab7b1743`, reviewed blind 2026-12-22: ready to merge |
+| #633 | the sent-bytes ratio defined and measured: at 150 ms the QUIC overflow is quinn's `bbr`, not the relay; `bbr-bound` halves the bytes, misses the rule on one link's fill (`claude/sent-bytes`, 2026-12-22; carries #603's and #604's branches) | draft, reviewed; its correction's review owed |
 
 ## Owed runs
 
@@ -140,6 +141,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `3d48a6e8f`) and the tools carry its fixes; their review next. Owed: the lab host's ports 4435–4436 open; not run.
 * The exact frames under loss (#603): run and reviewed, outcome C on every form, [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md);
   its documents and lab files are in the release, its server `lab-get` path stays on `claude/htj2k-transports` `3f1c108eb`.
+* Run 2026-12-22 on runners: the sent-bytes ratio (bytes on the wire ÷ frame bytes needed) at 150 ms through the relay
+  (queues 100 and 400 ms) and through a kernel qdisc, six arms, 720 visits:
+  [`../transport/evidence/sent-bytes.md`](../transport/evidence/sent-bytes.md) §9; outcome S, the design's *Open*
+  item now `bbr` or `bbr-bound`, the owner's. Reviewed, corrected, reviewed again: no blocker (#633). Owed: the same on a phone.
 
 ## Waits for the owner
 
