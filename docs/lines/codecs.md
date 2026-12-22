@@ -9,7 +9,7 @@ branches, the harvest and the owner's decisions: [`../av1/README.md`](../av1/REA
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: it comes from the owner's design session (worker-usage.md N2).
 
 ## Goal
 
@@ -20,24 +20,25 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **AV1 4:2:0 grey and spatial-layer walk out** (12-22): `claude/av1-unused-out`, draft PR into `claude/release-v0`;
-  `dav1d_wrap.c`'s two unused exports owed.
+* **AV1 4:2:0 grey and spatial-layer walk out** (12-22): `claude/av1-unused-out`, draft PR 643 into `claude/release-v0`;
+  `dav1d_wrap.c`'s 2 unused exports owed.
+* **Lossless AV1 to the lab** (12-22): `claude/av1-lossless-to-lab` (with PR 643's branch), draft PR; refused by name in
+  the product; `lab/av1/tools/lossless.py` codes one.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
-  design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 (US-ELEMENT-BENCH) is still an
-  open draft into `claude/release-v0`. Next: a theory analysis of the element and the next approaches, not queued.
-* **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
+  design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 is an open draft into
+  `claude/release-v0`. Next: a theory analysis of the element, not queued.
+* **HTJ2K A1**, the attribution of D+T3's Lossless gain: run and reviewed 2026-11-21
   ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
-  (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
+  (PR 405, "do not merge"); its branch is outside the release (PR 408).
 * **An 8-bit depth cut for hardware** ([`../av1/depth-cut-8.md`](../av1/depth-cut-8.md), measured 2026-11-15 on all
-  19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times today's bytes and buys a checked
-  hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU (§Owed
+  19 volumes): it meets the noise rule at Q 3–11 at 1.14–1.86 times the bytes; its hardware path (4:2:0 grey) left
+  the client 12-22. Open: its exactness and speed on a desktop GPU (§Owed
   runs), whether it is acceptable (§Waits).
 * **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
   recipe key and a pin file; release assets on this repository lead. Who uploads waits for the owner.
-* The review nits of NOISE-AND-QUALITY: the glossary's *speckle* to quote its dependence on the scanner's settings;
-  the raw rows copied into `lab/av1/`.
+* The noise review's nits: the glossary's *speckle* to quote the scanner's settings; raw rows into `lab/av1/`.
 
 ## PRs
 
