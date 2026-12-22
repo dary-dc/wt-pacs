@@ -1,0 +1,59 @@
+gate.sh --quick stops at its prerequisites in this container: wasm-pack is absent (client/transport/wasm/build.sh). The steps below are the gate's runnable ones this change touches, run by hand at 23f870592, 2026-12-22T21:23:48Z.
+== scripts/comment_budget.sh
+      1 comment budget ok
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); (( n > 12288 )) && echo over $f; done; echo line docs checked'
+      1 over docs/lines/codecs.md
+exit 0
+== python3 scripts/check_links.py
+      1 LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+      1 LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+      1 LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+      1 checked 442 files, 4866 links, 5547 backticked paths (376 named beside their commit or removal); 3 unresolved
+exit 1
+== scripts/check_personal_paths.sh
+exit 0
+== cargo test -p series-server --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+      1 test result: ok. 172 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.87s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+      1 test result: ok. 178 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 13.02s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.74s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+exit 0
+== cargo check -p series-server --no-default-features --all-targets --quiet
+exit 0
+== cargo test -p series-server --features lab-levers --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+      1 test result: ok. 181 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.36s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+exit 0
+== cargo test -p series-server --features "telemetry lab-levers lab-classify lab-frame-cache" --quiet -- lab_lever
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+      1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 197 filtered out; finished in 0.12s
+      1 warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+exit 0
+== bash -c 'cd lab && cargo test --locked -p disk-access-bench --quiet'
+      6 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+      1 warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::new`: unsound due to lack of I/O safety; use `AsyncFd::register` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+      2 warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+exit 0
+
+== rerun at ead8c7e55: line docs
+line docs within 12 288 bytes
+== check_links: the 3 unresolved are in docs/av1/queue.md and docs/cloud-queue.md, which this branch does not touch (same on claude/release-v0)

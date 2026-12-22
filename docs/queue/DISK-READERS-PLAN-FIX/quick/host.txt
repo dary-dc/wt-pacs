@@ -1,0 +1,7 @@
+host vm 2026-12-22T21:21:25Z · commit ba408e6ef
+kernel 6.18.44-fc-v4990 · x86_64 · cpus 4 ·  Intel(R) Xeon(R) Processor @ 2.10GHz
+mem 16473156 kB · fs ext4   /dev/vda rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+device  · scheduler ? · nr_requests ? · rotational ?
+read_ahead_kb 128
+ulimit -l 8192 -n 20000 · io_uring_disabled 0 · load 1.47 1.13 0.55
+series /tmp/claude-0/-home-user-wt-pacs/bb92a6cd-d390-5848-9163-b273ce8006cf/scratchpad/quick/series/asked_readers/asked_readers.sbnd: 2048 frames, 321M
