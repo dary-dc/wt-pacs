@@ -78,6 +78,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   lab host serving the page for measurement 2 and the page's build named; the cell's re-dial-over-move test case at
   3 800, not 4 000. Emulator pilot (`claude/emulator-pilot`,
   [`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md)): failed 12-22 (Wi-Fi back), twice.
+  The studies' code claims re-read at the release 2026-12-22 (`claude/old-base-audit`, draft PR, review
+  owed): the initial window under `bbr` shortens network-change.md's slow-start bands; a run against the release names its
+  `--congestion`; the stale shared-stream lines in this subject's design.md and conclusions corrected. Its review's
+  search found more; corrected 2026-12-22 on the same branch (PR 600), among them a pause's bound in
+  `../decode/README.md`, now the connection's 15 MiB window (theory); its fix review owed.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.

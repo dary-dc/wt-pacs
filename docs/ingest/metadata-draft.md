@@ -206,7 +206,7 @@ media stream:  [len][FF FF FF FF][codec 4 B · frame count u32 · the page view]
 
 * Why the media stream and not the control stream: the client opens the control stream, and with the opening ask it
   writes nothing on it until a later ask, so the server has nowhere to answer before then. A server-opened stream
-  exists from the accept. Both clients already read every uni stream as envelopes, in every stream mode, and the
+  exists from the accept. Both clients already read every uni stream as envelopes, whatever frames each stream carries, and the
   WebSocket mapping carries the same bytes, so one reserved index covers all of them.
 * **Round trips to the metadata: none after the session, inferred.** It leaves behind the accept in the opening ask's
   flight, so it lands with frame 0, at ~7.0 rt (COLDRTT's session) instead of ~4 (A0's). **Not measured.**

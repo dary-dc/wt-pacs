@@ -4,7 +4,7 @@ One record per decision, corrected in place when a claim in it is wrong ([`disk-
 
 | ADR | decision | status |
 | --- | --- | --- |
-| [`stream-shape.md`](stream-shape.md) | one shared stream carries a session's frames | accepted, default since 2026-09-11 |
+| [`stream-shape.md`](stream-shape.md) | one uni stream a frame, every ask ranked above the fill (*corrected 2026-12-22*: one shared stream from 2026-09-11 to 2026-12-11) | adopted 2026-12-11 |
 | [`frame-framing-and-loop-shape.md`](frame-framing-and-loop-shape.md) | the session loop: an ask-reader task feeding a planner, a server-driven fill, read-ahead from asks in hand | built: §6b–6d 2026-09-09, §6 closed by `stream-shape.md` |
 | [`client-window-depth.md`](client-window-depth.md) | the client keeps the minimum ask depth that saturates the link | accepted; the browser client's window removed 2026-10-03 |
 | [`stride-is-bandwidth-conservation.md`](stride-is-bandwidth-conservation.md) | skipping frames under a fast scroll conserves bandwidth, not fidelity | accepted |

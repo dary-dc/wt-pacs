@@ -4,7 +4,7 @@
 **Supersedes:** §4 and §5 of [`reject-server-cancel.md`](reject-server-cancel.md)
 
 > **Stream architecture, added 2026-08-26.** The measurements behind this ADR were taken on a server
-> opening **one uni stream per frame**; the viewer integration target uses **one shared stream**. The
+> opening **one uni stream per frame**; the viewer integration target used **one shared stream** (*corrected 2026-12-22*: one stream a frame since 2026-12-11, [`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted). The
 > load-bearing argument here is analytic — the saving is bounded by `(D−1)·Tf` regardless of how the
 > bytes are framed — so it carries to both. And as with cancel, a shared stream makes ordering **less**
 > useful, not more: frames commit to one stream strictly in order, so less work remains reorderable in

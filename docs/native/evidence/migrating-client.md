@@ -40,7 +40,7 @@ gains only a half-received frame's resend (*NM* §4, *derived*).
 | --- | --- | --- | --- | --- |
 | Android | system WebView, the page bundled, a Rust QUIC part on quinn speaking `wt-pacs/1`, reached by a loopback WebSocket | the page's own HTTP/3 `fetch` in the WebView (or Chrome), a request held open: Chromium's stack, migrating on the OS's signal; a frame door on HTTP/3 needed | the Rust core (`client/native`) under a shape of [`../README.md`](../README.md) §4 (one UI codebase, or Kotlin per platform) | Chrome as today, plus a dial on `change` and a make-before-break dial |
 | iOS | WKWebView, the page **on the app's scheme**, the same QUIC part (quinn untested on iOS) | WKWebView, a Swift part on Network.framework raw QUIC (`wt-pacs/1`) with `.handover` | the Rust core, the same UI as on Android in a one-codebase shape or a Swift UI (quinn untested on iOS) | Safari 27 as today; no `change` event, so no early dial |
-| kept of the browser client | **all of it**; the client unchanged (*AS* §3, §9.2, derived) | Android: the page, a new HTTP fetch path for frames; iOS: the page and a new local link | the core's modules (built), not the page: every screen again, once in a one-codebase shape (§2 C) | all of it |
+| kept of the browser client | **all of it**; the client unchanged for plain links, a dialling link opened without its dialling fields (*AS* §3, §9.2, §The answer, derived; corrected 2026-12-22) | Android: the page, a new HTTP fetch path for frames; iOS: the page and a new local link | the core's modules (built), not the page: every screen again, once in a one-codebase shape (§2 C) | all of it |
 | eliminated | Electron on phones (*AS* S1) | WebTransport and raw QUIC on Android's own stack (*quic.md* §1, *CM* §6.2); WebTransport on Apple's (*CM* §6.2, not found) | nothing | nothing |
 
 ## 1. The survey, and what is eliminated
@@ -245,6 +245,9 @@ socket (*AS* §9.4 I0–W3; iOS i1–i5, no device); the loopback hop's cost; Ne
 default; desktop's OS signals (not read).
 
 ## 4. The owed runs, and the decision each settles
+
+*Checked 2026-12-22:* none of the tools below but `lab/session-survival/` is in `claude/release-v0` (`aa8e4958e`), and that
+one without its `arm=fetch`; each is on the branch named.
 
 | run | protocol, pre-registered | the tool | settles | for |
 | --- | --- | --- | --- | --- |

@@ -591,7 +591,7 @@ The server is the sender, so its stack decides four things. Each is set against 
 * **The session code.** `server/src/transport/server.rs` (1 912 lines) and the stream code (`wire.rs`, `frame_out.rs`,
   `pipeline.rs`) are written against wtransport's API. The quinn GSO patch (`patches/`, checked by the gate) goes away
   or is replaced.
-* **The contract.** [`../WIRE.md`](../WIRE.md)'s messages need not change, but every claim about them (stream mode,
+* **The contract.** [`../WIRE.md`](../WIRE.md)'s messages need not change, but every claim about them (stream shape,
   framing, exactness) would be re-proved on the new stack.
 * **The gate.** Its server tests run against wtransport's client; a C stack adds a C build to the gate.
 
