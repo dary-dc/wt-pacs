@@ -22,7 +22,7 @@ measured, and every result names its fixtures.
 
 * **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): 2nd fix reviewed 12-22,
   ready: fill misses printed unjudged; 3 hosts' runs next.
-* **What binds first as sessions grow** ([page](../disk-access/evidence/what-binds-first.md), 2026-12-22, theory):
+* **What binds first as sessions grow** (PR 678, [page](../disk-access/evidence/what-binds-first.md), 2026-12-22, theory):
   the device wherever cold, a shared volume's card; the fill's second buffer predicted redundant; `run.sh --fills`
   adds paced fills, a warm asker, the send window's arms and device and page-cache counters for the 3 hosts' runs;
   the lever for a one-buffer fill is queued with its review.
