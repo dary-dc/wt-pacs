@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:08 UTC
-heartbeat: 2026-12-22 03:22 UTC
+heartbeat: 2026-12-22 03:47 UTC
 by: BjVnCZyY
 outputs: claude/htj2k-transports 5d1d78fbf, PR 603
 
@@ -19,6 +19,7 @@ Checked by: the mutants firing; check 2's tallies; the page's commit cited in ev
 
 ## Resume
 
+2026-12-22 03:47 UTC: driver + mode-driven workflow in build (lab/htj2k-transports/). Next: pilot on runners, timeouts amended into the page, then two counted runs.
 2026-12-22 03:22 UTC: GET path (8b550fc82) and TUN drop log (ad5b4bf69) pushed with mutants. Driver + mode-driven workflow being built (lab/htj2k-transports/, plan.json off|smoke|pilot|mutants|counted). Next: pilot on runners, timeouts amended into the page, then two counted runs.
 2026-12-22 02:56 UTC: container restarted 02:5x; GET path and TUN drop log committed (8b550fc82, ad5b4bf69, unpushed), finishing gate and push. Next: the driver.
 2026-12-22 02:38 UTC: build in flight: server lab-get H3 with Range + TUN drop log (fixture, nginx, runner setup pushed). Next: the driver.
