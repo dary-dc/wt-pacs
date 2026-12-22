@@ -36,7 +36,7 @@ case "$CELL" in
           RUN=(--fill 80 --no-cut --blink-every 6000 --blink-ms 3500) ;;
   # One blackout, from before the page opens, over its first dial.
   dark-start) RELAY=(--delay-ms 40 --rate-kbit 20000 --queue-pkts 200)
-          RUN=(--fill 80 --no-cut --blink-at 0 --blink-ms 3500 --timeout 120000) ;;
+          RUN=(--fill 80 --no-cut --blink-at 0 --blink-ms 3500 --timeout 60000) ;;
   # 700 kbit: a 428 KB frame is 4.9 s on the wire. 50 packets queue 0.9 s, 240 queue 4.1 s.
   slow)   RELAY=(--delay-ms 40 --rate-kbit 700 --queue-pkts 50); RUN=(--fill 8 --no-cut) ;;
   deep)   RELAY=(--delay-ms 40 --rate-kbit 700 --queue-pkts 240); RUN=(--fill 8 --no-cut) ;;
