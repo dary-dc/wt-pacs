@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 22:34 UTC
-heartbeat: 2026-12-22 22:34 UTC
+heartbeat: 2026-12-22 22:36 UTC
 by: ZbnCywuw
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or the fix rows appended. Not merged (Rows
 
 ## Resume
 
+2026-12-22 22:36 UTC: 22:50 plan pushed; worktrees /tmp/rv/{base=d8dffb3f0,tip=bb2922223}; ingest tools building into /tmp/rv/ibuild; next: same-bytes script over lossy fixtures, base vs tip, JS and native
 2026-12-22 22:34 UTC: claimed. Next: the brief.
 
 ## Result
