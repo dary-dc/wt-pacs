@@ -132,6 +132,10 @@ export function pooledLoss(form, visits) {
     const lines = rows.reduce((n, r) => n + r.relay.log[dir].lines, 0);
     const runs = rows.reduce((n, r) => n + r.relay.log[dir].runs, 0);
     out[dir] = { offered, percent, meanRun: runs ? lines / runs : null };
+    if (!offered) {
+      fails.push(`${dir}: no visit to pool`);
+      continue;
+    }
     if (Math.abs(percent - f.percent) > 0.2 * f.percent) fails.push(`${dir} loss ${percent.toFixed(3)} %, the form's ${f.percent} %`);
     if (f.bursty && !(out[dir].meanRun >= 3 && out[dir].meanRun <= 5)) fails.push(`${dir} mean run ${out[dir].meanRun?.toFixed(2)} packets, not 3–5`);
   }

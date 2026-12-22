@@ -47,9 +47,9 @@ test("J and JF from a jump visit", () => {
 /** Drops at consecutive arrival indices in one direction are one run; the other direction's lines are not mixed in. */
 test("the drop log's runs, each way", () => {
   const log = ["1 server->client 10 loss 1200", "2 server->client 11 loss 1200", "3 client->server 12 loss 80",
-    "4 server->client 12 loss 1200", "5 server->client 40 loss 1200", ""].join("\n");
+    "4 server->client 12 loss 1200", "5 server->client 14 loss 1200", "6 server->client 40 loss 1200", ""].join("\n");
   const r = dropRuns(log);
-  assert.deepEqual(r["server->client"], { lines: 4, runs: 2, meanRun: 2, maxRun: 3 });
+  assert.deepEqual(r["server->client"], { lines: 5, runs: 3, meanRun: 5 / 3, maxRun: 3 });
   assert.deepEqual(r["client->server"], { lines: 1, runs: 1, meanRun: 1, maxRun: 1 });
 });
 

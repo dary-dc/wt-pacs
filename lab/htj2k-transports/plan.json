@@ -1,5 +1,5 @@
 {
-  "mode": "mutants",
+  "mode": "off",
   "forms": ["b3-150", "c40"],
   "runs": ["1", "2"],
   "page": "97962bda9",
