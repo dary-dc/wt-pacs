@@ -80,6 +80,58 @@ re-dial is a false one. Prediction for `dark` (theory): `release` re-dials at th
 fill time is not predicted (a re-dial during a blackout opens when the light returns, and re-sends the frame in
 flight). Written before `dark`'s first run.
 
-## Results
+## Results (2026-12-22, *measured*; Chromium 159.0.8154.112 headless, the 4-core container, nothing else running)
 
-*Pending: the counted runs follow this page's push.*
+Rows in [`../../../lab/session-survival/rows/stall-pace-2026-12-22/`](../../../lab/session-survival/rows/stall-pace-2026-12-22/).
+
+| cell | `built` (the change) | `release` | prediction |
+| --- | --- | --- | --- |
+| dry, a cut at 3 s, a reader asking every 250 ms | re-dial **3 010–3 019 ms** after the cut, 6 of 6 (cut; rebind then cut), 40/40 frames | **6 418–6 435 ms**, 6 of 6, 40/40 | held |
+| dry, two rebinds | `moved`, `moved`, no re-dial, 3 of 3 | the same | held |
+| radio, 7 fills | **0** re-dials, 7 of 7 completed, 14.9 s [14.8–14.9] | **0**, 7 of 7, 14.9 s [14.8–15.0] | refuted for both arms: no false re-dial at all |
+| slow, 7 fills | 0 re-dials, 7 of 7, 42.1 s | 0, 7 of 7, 42.1 s | held |
+| deep, 7 fills (outside the rule) | 0 re-dials, 7 of 7, 41.5 s | 0, 7 of 7, 41.9 s | not predicted; `ARCHITECTURE.md` had one re-dial a fill |
+| dark, 7 fills (outside the rule) | 9–11 re-dials a fill, **7 of 7**, **66.1 s** [59.9–71.7] | 10–12 a fill where completed, **4 of 7**, 155.7–198.1 s | held for `built` (a re-dial a blackout); `release` re-dialled about as often, not once |
+
+*Misses.* In `dark`, `release` delivered nothing in 3 of 7 rounds and the page reported nothing in 600 s (no error, no
+failure); `built` started 7 of 7. Not investigated: the hang is in the start of the code this change replaces, or in
+the page under blackouts; the review is asked to look. `dark`'s first run (`dark-first.txt`, 12 fills printed, then
+stopped by its own 50-minute timeout before writing rows) agrees: `built` 65.5–71.3 s, 10–11 re-dials in its 4
+started pairs, `release` 143.6–215.0 s, 8–13; there a blackout poked at a page's end outlived it into the next page's
+first dial (one `built` and two `release` starts failed), which `run.mjs` now waits out.
+
+*How the release spends `dark`* (*measured*, the re-dial times; the cause not traced). Its re-dials come 13, 18, 18,
+10, 20 and 40 s apart in round 0, against about 6 s for `built`: once its wait has doubled past a blackout, a session
+that the blackout left silent is kept far longer than the blackout itself. Why the session stays silent after the
+light returns (the transport's own recovery after a long loss, or Chromium's close with data owed, `ARCHITECTURE.md`
+§Detection by the bytes) is *theory* here.
+
+*The stall watch after a fill* (`lab/waste-client/count.mjs` from `claude/waste-client` `0acec6f46`, the viewer on its
+600-frame 512² CT-like lossless series, one round an arm, `built`, `release`, `built`): timers fired in the 5 s after
+the fill, cold, **`built` 0 from the downloader** in both rounds; `release` 1 (`downloader.js` `watch`); the page's 5
+telemetry polls in every round (`?telemetry=1`, by design). Rows: `r11-timers.jsonl`.
+
+## Verdict, with its scope
+
+* **(a) holds:** at a reading pace a dead path is re-dialled ≈3.0 s after the cut, not at Chromium's close 6.4 s after
+  it (loopback, a cut, the dry run's 100 KiB frames; not a phone).
+* **(b) is kept by the rule as written:** in `radio` and `slow` neither arm re-dialled and both completed 7 of 7, so
+  (b) is not worse there. **The rule had nothing to compare**: neither cell made a false re-dial on this container,
+  unlike the 3 of 7 `ARCHITECTURE.md` measured in `radio` on its own day. Where silences longer than the stall were
+  forced (`dark`), (b) re-dialled once a blackout and finished every fill in about a third of the release's time, the
+  release finishing 4 of 7. A link whose silences are long and whose session would have come back by itself without
+  the transport's backoff is not among these cells.
+* The stall watch no longer fires after a fill (R11 = 0 from the downloader, one series, loopback).
+
+## For the owner, in plain words
+
+When a reader steps through a study one image at a time and the network dies, the viewer used to notice only after
+about six and a half seconds, because every new request it made reset its "how long has it been quiet" clock. It now
+counts from the oldest request still unanswered, so it notices at three seconds and reconnects. Separately, after each
+reconnection the viewer used to wait twice as long before calling the next silence a death, and never shortened that
+wait again, so a page that lost its network three times waited 3, then 6, then 12 seconds; now the wait goes back to
+three seconds once the new connection delivers anything. The worry was that this would make the viewer reconnect too
+eagerly on a flaky but alive link. On the two flaky links the rule named, neither version reconnected at all, so that
+worry was not tested by them; on a link that goes dark for 3.5 seconds every 6 seconds, the new version reconnected
+once per blackout and finished loading in about a minute, while the old one took about three minutes and failed to
+start in 3 of 7 tries.
