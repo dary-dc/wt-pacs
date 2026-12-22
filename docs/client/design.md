@@ -345,6 +345,11 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 contract ([`../lines/codecs.md`](../lines/codecs.md)); the reviews' and proposals' open items in
 [`../lines/client.md`](../lines/client.md).
 
+**A return to a seen frame under *nearby*.** The old run's frames, landing outside the want, decode beside the return's
+own and double its decode on three cores (*measured*, [`return-seen-wait.md`](evidence/return-seen-wait.md) §4). A
+change that holds them back while the want decodes removed the return's slow mode but failed its rule on a bimodal
+silence cell (§6 there): *open*, what decides it is a run that counts modes.
+
 **What series that are not cine-like get.** Not stated yet. *So far (2026-11-22), theory and sources only*
 ([`non-cine-series.md`](evidence/non-cine-series.md)): three classes, not one. A large single frame at 12 bits or
 under (the synthesized 2D picture of each DBT view, a 2D mammogram) is half the pictures of a DBT exam: proposed, its

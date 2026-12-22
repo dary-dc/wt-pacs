@@ -112,3 +112,44 @@ to 8 (round 0 a smoke, not counted). Rows `lab/return-seen-wait/rows/fix.jsonl`.
 
 **Rule** (the brief): F is proposed if RETURN's median falls by more than N2's gap to N, and no cell's median worsens
 beyond its N2 gap (the noise floor: the larger of 30 ms and that gap).
+
+## 6 · Results (M, 2026-12-22, rounds 1 to 8)
+
+Run from `c68934fb1` (§5 pushed before round 0, the smoke, `rows/fix-smoke.jsonl`, not counted); trees `524e57ed0`
+(N, N2) and `278ec340b` (F); rows `lab/return-seen-wait/rows/fix.jsonl`, 120 visits, 119 kept (one N2 RETURN void by
+the relay's self-timing, none failed); `rows/fix-summary.txt` by `summary.py`. Medians of 8, ms; noise the larger of
+30 and N2's gap to N.
+
+| cell | N | N2 | F | F − N | noise | prediction (§5) |
+| --- | --- | --- | --- | --- | --- | --- |
+| SCROLL | 2 920 | 2 956 | 2 959 | +38 | 35 | a tie: **met** in size (F − N2 +3), **past the noise by 3 ms** |
+| SIL17 | 1 663 | 1 658 | 1 648 | −15 | 30 | a tie: **met** |
+| SIL30 | 1 990 | 2 138 | 2 329 | **+338** | 148 | a tie: **refuted by the median** (below) |
+| JUMP | 554 | 1 070 | 548 | −6 | 517 | as fast or faster: **met** (N2's slow-mode jumps make the noise wide) |
+| RETURN | 554 | 510 | **476** | **−78** | 44 | DW's time ±50 and no slow mode: **met** (0 of 8 over 600 ms; N 2 of 8, N2 0 of 7) |
+
+Bytes equal but RETURN's (N 18.7, F 16.8 MB: F's last visit closed before the old run's tail landed; the change moves
+no ask).
+
+**SIL30 is bimodal in every arm** (M): the silence's wait falls at step 17, about 0.7 s, or at step 15, about 1.4 s,
+and the median of 8 sits on the edge between them: the slow mode in N 2 of 8, N2 3 of 8, F 4 of 8 (Fisher two-sided,
+N against F, p = 0.61). Not diagnosed here; what sends the silence to step 15 is the same in all three arms.
+
+**By the rule** (§5): RETURN falls beyond the noise (−78 against 44), but SIL30's median is worse beyond its noise
+(+338 against 148) and SCROLL's by 3 ms past it: **not proposed**. The return's slow mode is the one this page found,
+and the change removes it on this container (0 of 8); but here N met it in 2 of 8 visits, so the median gain is small,
+and the rule's medians of 8 cannot tell a bimodal cell's mode count from a change.
+
+## 7 · Verdict, with its scope
+
+* **The cause** (M, §4): a return to a seen frame waits on four serial decodes; under K = 0 the old run's frames,
+  landing outside the want, decode on the third decoder beside them and about double each decode on three cores. A
+  client cause, not the link and not the cache; the cores are the host's, the work is the client's choice.
+* **The change** (`278ec340b`): removes that slow mode on the return (F 0 of 8, N 2 of 8) and costs no jump; **not
+  proposed by the brief's rule**, which SIL30's mode count fails (4 of 8 against 2, p 0.61) and SCROLL's +38 fails by 3
+  ms. What would decide it: SIL30 and RETURN re-run under a protocol that counts modes (pre-registered, by a session
+  that did not run this one).
+* **Scope:** one series (`dbts_b1-q8-g8`, groups of 8, a memory window of 15), one link (20 Mbit/s, 40 ms, a
+  userspace relay), this 4-core container with the browsers on three and AV1 in software, headless Chromium; no
+  phone. A host with more cores than decoders, or decoding in hardware, would see less of the contention; a phone's
+  cores are slower. The keep-ahead page's 888 ms was another container's: here N's median was 462 to 554.
