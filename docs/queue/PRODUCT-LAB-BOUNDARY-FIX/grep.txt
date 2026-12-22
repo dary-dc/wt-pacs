@@ -1,0 +1,169 @@
+# at e4c90544a, pattern: (^|[^A-Za-z0-9_.-])lab/|["']lab["']
+# outside lab/ docs/ scripts/gate.sh .github/ *.md, comment lines dropped
+.containerignore:9:lab/
+.containerignore:10:!lab/cc-classify/Cargo.toml
+.containerignore:11:!lab/cc-classify/src
+.containerignore:12:!lab/server-telemetry/Cargo.toml
+.containerignore:13:!lab/server-telemetry/src
+.containerignore:14:!lab/viewer/levers.js
+.containerignore:15:!lab/viewer/hooks.js
+.containerignore:16:!lab/viewer/trace.js
+.containerignore:17:!lab/viewer/check-page.js
+.containerignore:18:!lab/viewer/check-view.js
+.containerignore:19:!lab/frame-clock/busy.js
+.containerignore:20:!lab/frame-clock/phase.js
+.containerignore:21:!lab/noise-ingest/Cargo.toml
+.containerignore:22:!lab/noise-ingest/src
+.containerignore:23:!lab/disk-access-bench/src/frame_cache.rs
+.gitignore:6:lab/other-clients/h3/target/
+.gitignore:7:lab/metadata-store/update-link/target/
+.gitignore:8:lab/target/
+.gitignore:30:lab/client-telemetry/dist/
+.gitignore:31:lab/client-telemetry/test/*.mjs
+.gitignore:39:lab/fixtures/frames_32k/*.sbnd
+.gitignore:40:lab/fixtures/frames_250k/*.sbnd
+.gitignore:41:lab/fixtures/frames_250k_live/*.sbnd
+.gitignore:43:lab/fixtures/frames_16k_rung/*.sbnd
+.gitignore:44:lab/fixtures/frames_16k_big/*.sbnd
+.gitignore:45:lab/fixtures/frames_250k_deep/*.sbnd
+.gitignore:46:lab/fixtures/frames_16k_deep/*.sbnd
+.gitignore:47:lab/fixtures/frames_16k_seq/*.sbnd
+.gitignore:48:lab/fixtures/frames_250k_big/*.sbnd
+.gitignore:49:lab/fixtures/frames_tiny/*.sbnd
+.gitignore:50:lab/fixtures/frames_32k_big/*.sbnd
+.gitignore:54:lab/.av1-build/
+.gitignore:56:lab/fixtures/decode_*/*.j2c
+.gitignore:57:lab/fixtures/decode_*/*.sha256
+.gitignore:59:lab/paint-floor/frames/
+.gitignore:63:lab/page-open/metadata.json
+.gitignore:64:lab/page-open/meta-first.html
+.gitignore:66:lab/page-open/boot/
+.gitignore:68:lab/page-open/.coldrtt/
+.gitignore:74:lab/av1/data/
+.gitignore:76:lab/.av1-work/
+.gitignore:77:lab/.askjump/
+.gitignore:79:lab/.traces/
+.gitignore:80:lab/frame-clock/runs/
+.gitignore:81:lab/.perf-nightly-*/
+Cargo.toml:18:    "lab/cc-classify",
+Cargo.toml:19:    "lab/server-telemetry",
+Cargo.toml:20:    "lab/noise-ingest",
+client/decode/wasm/dav1d/build.sh:13:BUILD="${BUILD:-$ROOT/lab/.av1-build}"
+client/decode/wasm/dav1d/exact.mjs:14:const BUILD = process.env.BUILD ?? join(dirname(fileURLToPath(import.meta.url)), "../../../../lab/.av1-build");
+client/decode/wasm/dav1d/make_client_frames.sh:15:BUILD="${BUILD:-$ROOT/lab/.av1-build}"
+client/decode/wasm/dav1d/make_client_frames.sh:52:    "$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" "$w" "$h" "$ch" "$maxval" $i "$n" "$mode"
+client/decode/wasm/dav1d/make_client_frames.sh:72:  "$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" 90 70 1 "$maxval" 0 1 ct
+client/decode/wasm/dav1d/make_client_frames.sh:84:"$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" 90 70 3 255 0 1 field
+client/decode/wasm/dav1d/make_client_frames.sh:89:"$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" 90 70 3 255 0 1 field
+client/decode/wasm/dav1d/make_client_frames.sh:104:    "$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" "$w" "$h" "$ch" "$maxval" $i "$n" "$mode"
+client/decode/wasm/dav1d/make_streams.sh:10:BUILD="${BUILD:-$ROOT/lab/.av1-build}"
+client/decode/wasm/dav1d/make_streams.sh:27:    "$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$d/f.pnm" $W $H "$ch" "$maxval" $i $N "$mode"
+client/decode/wasm/dav1d/rct_planes.py:3:+ 256, R − G + 256 — lab/av1/bytes/represented's rct, which an identity-matrix stream codes as Y, U, V."""
+client/native/src/view.rs:298:        let metadata = std::fs::read_to_string(root.join("lab/fixtures/window_grey16/metadata.json")).unwrap();
+client/paint/cells.mjs:21:const PY = process.env.PYTHON ?? (fs.existsSync(path.join(ROOT, "lab/av1/.venv/bin/python")) ? path.join(ROOT, "lab/av1/.venv/bin/python") : "python3");
+client/paint/cells.mjs:33:  execFileSync(PY, [path.join(ROOT, "lab/scripts/gen_frame_pnm.py"), pnm, s.width, s.height, s.components, s.maxval, 0, 1, s.mode].map(String));
+client/paint/check.mjs:15:import { order } from "../../lab/order.mjs";
+client/paint/settle-check.mjs:12:import { firefoxAt, staticHost } from "../../lab/opfs-cache/browser.mjs";
+client/paint/window.mjs:137:    const fixture = path.join(ROOT, "lab/fixtures", name);
+client/paint/window.mjs:193:    run(`${BIN}/pack-series`, ["--metadata", path.join(ROOT, "lab/fixtures", name, "metadata.json"), "--frames", frames, "--output", `${frames}/series.sbnd`]);
+client/paint/window.mjs:199:  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, "lab/fixtures/window_grey16/metadata.json"), "utf8"));
+client/view/presets.test.mjs:5:import { SERIES, trace } from "../../lab/view-dk/trace.mjs";
+client/viewer/check.mjs:105:  if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
+client/viewer/crafted.mjs:62:  else if (url.startsWith("/client/") || (serveLab && url.startsWith("/lab/")) || url === "/") {
+client/viewer/crafted.mjs:160:  console.log(`${ok ? "ok  " : "FAIL"} ?${name} on a host serving lab/, honoured: ${JSON.stringify(r)}`);
+client/viewer/crafted.mjs:161:  if (!ok) failures.push(`?${name} was not honoured where lab/ is served`);
+client/viewer/crafted.mjs:170:console.log(failures.length ? `crafted links: ${failures.length} failing` : `crafted links: ${Object.keys(LINKS).length} refused on the product's host, honoured where lab
+client/viewer/demo-check.mjs:64:  const link = LINK && run("python3", ["lab/scripts/link_impair.py", "--udp", "5433:4433", "--udp", "5434:4434", ...LINK.split(/\s+/)]);
+client/viewer/demo-check.mjs:70:  const relay = children.find((c) => c.spawnargs.includes("lab/scripts/link_impair.py"));
+client/viewer/head.js:12:    : !asked.length ? Promise.resolve({ opts: {} }) : import("/lab/viewer/levers.js").then((m) => m.levers(q), () => {
+deploy/Containerfile:27:COPY lab/cc-classify/Cargo.toml ./lab/cc-classify/
+deploy/Containerfile:28:COPY lab/cc-classify/src ./lab/cc-classify/src
+deploy/Containerfile:29:COPY lab/server-telemetry/Cargo.toml ./lab/server-telemetry/
+deploy/Containerfile:30:COPY lab/server-telemetry/src ./lab/server-telemetry/src
+deploy/Containerfile:31:COPY lab/noise-ingest/Cargo.toml ./lab/noise-ingest/
+deploy/Containerfile:32:COPY lab/noise-ingest/src ./lab/noise-ingest/src
+deploy/Containerfile:34:COPY lab/disk-access-bench/src/frame_cache.rs ./lab/disk-access-bench/src/
+deploy/Containerfile:85:COPY lab/viewer ./lab/viewer
+deploy/Containerfile:86:COPY lab/frame-clock ./lab/frame-clock
+deploy/Containerfile.dockerignore:9:lab/
+deploy/Containerfile.dockerignore:10:!lab/cc-classify/Cargo.toml
+deploy/Containerfile.dockerignore:11:!lab/cc-classify/src
+deploy/Containerfile.dockerignore:12:!lab/server-telemetry/Cargo.toml
+deploy/Containerfile.dockerignore:13:!lab/server-telemetry/src
+deploy/Containerfile.dockerignore:14:!lab/viewer/levers.js
+deploy/Containerfile.dockerignore:15:!lab/viewer/hooks.js
+deploy/Containerfile.dockerignore:16:!lab/viewer/trace.js
+deploy/Containerfile.dockerignore:17:!lab/viewer/check-page.js
+deploy/Containerfile.dockerignore:18:!lab/viewer/check-view.js
+deploy/Containerfile.dockerignore:19:!lab/frame-clock/busy.js
+deploy/Containerfile.dockerignore:20:!lab/frame-clock/phase.js
+deploy/Containerfile.dockerignore:21:!lab/noise-ingest/Cargo.toml
+deploy/Containerfile.dockerignore:22:!lab/noise-ingest/src
+deploy/Containerfile.dockerignore:23:!lab/disk-access-bench/src/frame_cache.rs
+deploy/agent.py:14:sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lab" / "host"))
+deploy/check_equivalence.sh:77:HIDDEN=(/harness/ /lab/order.mjs /lab/viewer/levers.js /fixtures/us_cine_smoke/metadata.json /server/dev-cert/key.pem /deploy/compose.yml
+deploy/check_equivalence.sh:79:        /client/viewer/check.mjs /lab/client-telemetry/tap.ts /client/transport/ts/session.ts /client/decode/av1.test.mjs
+deploy/nginx/wt-pacs.conf.template:79:    location /lab/ { try_files $uri =404; }
+deploy/web-files.sh:28:  dev) FILES+=(lab/viewer/levers.js lab/viewer/hooks.js lab/viewer/trace.js lab/viewer/check-page.js lab/viewer/check-view.js lab/frame-clock/busy.js lab/frame-clock/phase.js) ;
+deploy/web-files_test.sh:24:[ ! -e "$web/product/lab" ] || { echo "prod carries lab/: $(cd "$web/product" && find lab -type f)"; fail=1; }
+deploy/web-files_test.sh:26:want="lab/frame-clock/busy.js lab/frame-clock/phase.js lab/viewer/check-page.js lab/viewer/check-view.js lab/viewer/hooks.js lab/viewer/levers.js lab/viewer/trace.js "
+deploy/web-files_test.sh:27:[ "$dev_lab" = "$want" ] || { echo "dev's lab/ is not head.js's seven: $dev_lab"; fail=1; }
+deploy/web-files_test.sh:30:[ -z "$extra" ] || { echo "dev carries more than client/ and lab/: $extra"; fail=1; }
+deploy/web-files_test.sh:40:echo "every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the seven"
+ingest/coded-frames/ingest.py:5:`coded()` is the entry: ingest/from-dicom codes through it; the lab's command is lab/av1/tools/ingest_coded.py.
+ingest/coded-frames/ingest.py:207:    so a run of several would make a frame's bytes depend on --jobs (lab/av1/exact/coded-frame/README.md §One pipeline)."""
+ingest/coded-frames/ingest.py:238:    marked signed (lab/scripts/sign_htj2k.py says why), and the codestream as written checked."""
+ingest/coded-frames/ingest.py:261:    """The AV1 lab's settings (lab/av1/profiles/bytes.py's aomenc_args, without alt-ref) at cq-level q, g frames a group."""
+ingest/coded-frames/lossy_test.py:58:    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, set_dir, out, "--lossy", str(q), str(g),
+ingest/coded-frames/lossy_test.py:70:    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, set_dir, out, "--codec", "htj2k",
+ingest/coded-frames/lossy_test.py:145:    r = subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, signed, tmp / "bad-signed",
+ingest/coded-frames/lossy_test.py:181:            r = subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, tmp / "s12", tmp / f"bad-q{q}",
+ingest/coded-frames/lossy_test.py:184:        r = subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, tmp / "s12", tmp / "bad-split",
+ingest/coded-frames/lossy_test.py:187:        r = subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, tmp / "s12", tmp / "bad-codec",
+ingest/coded-frames/make_golden.py:4:  client/contract/av1/payloads/{plain,optimized}/NAME.av1   one payload each, through lab/av1/tools/ingest_coded.py
+ingest/coded-frames/make_golden.py:90:            subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, src, out,
+ingest/coded-frames/make_golden.py:94:    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, work / "g8", out, "--grey8", "420", "--jobs", "1"],
+ingest/coded-frames/make_golden.py:112:                subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, src, out, "--split", str(k),
+ingest/coded-frames/make_golden.py:127:    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, src, out, "--lossy", "8", "4",
+ingest/from-dicom/stack_fixture.py:2:"""A fetched set (lab/av1/fetch_data.py's OUT/<set>/NNN.raw, docs/FIXTURES.md §AV1 data) as the ingest's input, and a
+ingest/from-parser/same.py:22:sys.path.insert(0, str(ROOT / "lab/av1"))
+ingest/from-parser/same_test.py:35:    """A set as lab/av1/fetch_data.py writes one: NNN.raw, NNN.sha256, metadata.json."""
+scripts/check_lab_absent.sh:13:[[ -z "$copies" ]] || breach "a deploy image copies lab/:"$'\n'"$copies"
+scripts/check_lab_absent.sh:15:members=$(sed -n '/^default-members/,/]/p' Cargo.toml | grep -oE '"lab/[^"]*"' || true)
+scripts/check_lab_absent.sh:20:sources=$(tr ' ' '\n' <"$target_dir/release/series-server.d" | grep / | xargs realpath -m | grep -E "^$PWD/lab/" || true)
+scripts/check_lab_absent.sh:26:shipped=$(cd "$web" && find . -type f \( -name 'check*.js' -o -path '*/lab/*' \) | sort)
+scripts/check_lab_absent.sh:28:named=$(cd "$web" && grep -rlE "[\"'\`]([./]*)/?lab/[A-Za-z0-9_./-]+\.m?js[\"'\`]" . | grep -vx ./client/viewer/head.js | sort || true)
+scripts/check_lab_absent.sh:29:[[ -z "$named" ]] || breach "a web image module other than head.js names a lab/ module: $(echo $named)"
+scripts/check_lab_absent.sh:32:echo "OK: no lab crate, source or module in the images or the default build; lab/ only through head.js's gate"
+scripts/check_links.py:11:REPO_DIRS = ("carrier/", "client/", "common/", "deploy/", "docs/", "fixtures/", "ingest/", "lab/", "patched/", "patches/", "scripts/", "server/", "tools/")
+scripts/demo-series.sh:13:DATA="${DATA:-$ROOT/lab/av1/data}"
+scripts/demo-series.sh:14:PY="${PYTHON:-${VENV:-$ROOT/lab/av1/.venv}/bin/python}"
+scripts/demo-series.sh:26:  PYTHONPATH="$ROOT/ingest/coded-frames:$ROOT/lab/av1" "$PY" - "$DATA/$1" "$Q" $(groups "$1") <<'PY' |
+scripts/demo-series.sh:51:OUT="$DATA" "$ROOT/lab/av1/fetch_data.sh" "${SETS[@]}"
+scripts/demo-series.sh:62:  "$PY" "$ROOT/lab/av1/tools/ingest_coded.py" "$BUILD" "$DATA/$set" "$OUT/$id" --jobs "$(nproc)" "$@" >/dev/null
+scripts/dep_audit.py:11:LAB_LOCKS = ["lab/Cargo.lock", "lab/metadata-store/update-link/Cargo.lock", "lab/other-clients/h3/Cargo.lock"]
+scripts/dep_audit.py:51:    """(name, "v"+version) of every package a root workspace crate outside lab/ reaches, every feature on but those
+scripts/dep_audit.py:54:    lab = {p["name"] for p in meta["packages"] if Path(p["manifest_path"]).is_relative_to(ROOT / "lab")}
+scripts/dep_audit.py:82:    """Every lab/Cargo.lock package the root lock also names is at a version and source the root lock holds."""
+scripts/dep_audit.py:85:    root, lab = entries("Cargo.lock"), entries("lab/Cargo.lock")
+scripts/dep_audit.py:108:            print(line("lab", lock, v))
+scripts/dep_audit.py:118:        print(f"DRIFT lab/Cargo.lock: {name} {version} {source} is not in Cargo.lock")
+scripts/dep_audit.py:121:    print("no known vulnerability in a shipped dependency; lab/Cargo.lock follows Cargo.lock")
+scripts/perf_nightly.mjs:11:import { order } from "../lab/order.mjs";
+scripts/perf_nightly.mjs:33:const SET = VIEW ? path.join("lab", `.perf-nightly-${process.pid}`) : path.relative(ROOT, path.join(T, "frames"));
+scripts/perf_nightly.mjs:92:          execFileSync("node", ["lab/av1/delivery/total-time/run.mjs", "--rounds", "1", "--first-round", String(round), "--links", LINK,
+scripts/perf_nightly.mjs:127:const verdicts = execFileSync("python3", ["lab/scripts/aa_rule.py", path.join(T, "first.json"), "--confirm", path.join(T, "confirm.json")],
+scripts/pgo_build.sh:17:[[ -f lab/fixtures/frames_32k/frames_32k.sbnd ]] || FRAMES=80 bash lab/scripts/gen_tf_fixtures.sh >/dev/null
+scripts/pgo_build.sh:18:[[ -f lab/fixtures/frames_tiny/frames_tiny.sbnd ]] || NAME=frames_tiny BYTES=100 FRAMES=80 bash lab/scripts/gen_live_cell_fixture.sh >/dev/null
+scripts/pgo_build.sh:39:train lab/fixtures/frames_250k/frames_250k.sbnd
+scripts/pgo_build.sh:40:train lab/fixtures/frames_32k/frames_32k.sbnd
+scripts/pgo_build.sh:41:train lab/fixtures/frames_tiny/frames_tiny.sbnd
+scripts/stacks_end_to_end.sh:12:DATA="${DATA:-$ROOT/lab/av1/data}"
+scripts/stacks_end_to_end.sh:15:MANIFEST=lab/av1/data.json
+server/Cargo.toml:60:cc-classify = { path = "../lab/cc-classify", optional = true }
+server/Cargo.toml:61:server-telemetry = { path = "../lab/server-telemetry", optional = true }
+server/dev-server.py:18:SERVED = {"client", "fixtures", "lab"}
+server/dev-server.py:74:            return super().translate_path("/lab/harness/" + rel)
+server/dev-server.test.py:34:            "lab/bench.html": "<p>bench",
+server/dev-server.test.py:67:        for path in ["/client/page.html", "/client/module.js", "/lab/bench.html", "/series/metadata"]:
+server/dev-server.test.py:230:        self.assertIsNone(self.get("/lab/bench.html")[1].get("Content-Security-Policy"))
