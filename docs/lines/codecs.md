@@ -23,6 +23,10 @@ measured, and every result names its fixtures.
 * **The readers of asked frames** (2026-12-22, `claude/disk-readers`, draft PR into `claude/release-v0`): theory,
   protocol and the arms behind lab levers (`--force-misses`, `--ask-slots`), one command a host,
   [`../disk-access/evidence/asked-frame-readers.md`](../disk-access/evidence/asked-frame-readers.md); nothing timed.
+  PR 648. Its blind review (12-22): one blocker, the summary dropped `A2` and the fills past RAM, five majors (one
+  A/A, saturation unchecked, too few waits at 1 session, the NVMe thread count, `--ask-slots` unchecked), three minors;
+  all fixed 12-22 (a pool A/A `A1aa`, `SATURATED`, 256 waits a cell and 6 rounds, the peak `named` checked, a test
+  of the lever); its fix review is next. The past-RAM series is now ~100 GiB on 16 GiB of RAM.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
