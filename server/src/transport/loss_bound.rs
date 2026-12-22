@@ -258,4 +258,17 @@ mod tests {
         round(&mut b, now, 100, 0, 50);
         assert_eq!(b.inflight_hi.unwrap() - hi, PKT, "a lossy round did not restart the growth");
     }
+
+    /// **A long clean run after one lossy round leaves the window capped, not the server
+    /// panicking**: the growth doubles each clean round, and 64 rounds (seconds on a short path)
+    /// take `growth × mtu` past `u64`.
+    #[test]
+    fn a_long_clean_run_after_a_loss_does_not_overflow() {
+        let mut b = bound();
+        let mut now = round(&mut b, Instant::now(), 97, 3, 80);
+        for _ in 0..64 {
+            now = round(&mut b, now, 100, 0, 80);
+        }
+        assert!(b.cap().is_some(), "the cap was lost");
+    }
 }
