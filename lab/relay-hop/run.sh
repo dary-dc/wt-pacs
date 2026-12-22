@@ -35,9 +35,9 @@ for cell in "${CELLS[@]}"; do
   IFS=: read -r rate delay loss <<<"$cell"
   LPORT=$((40000 + RANDOM % 10000)) CPORT=$((50000 + RANDOM % 10000))
   python3 lab/scripts/link_impair.py --udp "$LPORT:$SPORT" --rate-kbit "$rate" --delay-ms "$delay" --loss "$loss" \
-    --queue-ms $((2 * delay)) --self-timing --control-port "$CPORT" > "$OUT_DIR/link-$cell.log" 2>&1 &
+    --queue-ms $((2 * delay)) --self-timing --control-port "$CPORT" > "$OUT_DIR/link-${cell//:/-}.log" 2>&1 &
   LINK=$!
-  until grep -q READY "$OUT_DIR/link-$cell.log"; do sleep 0.1; done
+  until grep -q READY "$OUT_DIR/link-${cell//:/-}.log"; do sleep 0.1; done
   "$BIN/relay-hop" --server "https://127.0.0.1:$LPORT/" --cert-sha256 "$CERT_HASH" > "$T/relay.out" 2> "$OUT_DIR/relay-$cell.log" &
   RELAY=$!
   until grep -q ws_url= "$T/relay.out"; do sleep 0.1; done

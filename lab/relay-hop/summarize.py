@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The verdict table of docs/native/evidence/relay-hop-cost.md from run.sh's rows.
-usage: summarize.py ROWS.jsonl [LINK_LOG_DIR]"""
+usage: summarize.py ROWS.jsonl [MORE_ROWS.jsonl ...], the link logs beside the first"""
 import json
 import math
 import statistics
@@ -23,15 +23,15 @@ def verdict(lo, hi, bound):
 
 
 def main():
-    rows = [json.loads(line) for line in open(sys.argv[1])]
-    logs = Path(sys.argv[2] if len(sys.argv) > 2 else Path(sys.argv[1]).parent)
+    rows = [dict(json.loads(line), run=n) for n, path in enumerate(sys.argv[1:]) for line in open(path)]
+    logs = Path(sys.argv[1]).parent
     by = defaultdict(dict)
     for r in rows:
-        by[(r["cell"], r["round"])][(r["unit"], r["load"])] = r
+        by[(r["cell"], r["run"], r["round"])][(r["unit"], r["load"])] = r
     cells = sorted({r["cell"] for r in rows}, key=lambda c: [float(x) for x in c.split(":")])
     for cell in cells:
         fill, ask, first, bad = [], [], [], 0
-        for (c, _), arm in sorted(by.items()):
+        for (c, *_), arm in sorted(by.items()):
             if c != cell or len(arm) < 4:
                 continue
             if any(r.get("error") for r in arm.values()) or any(
@@ -44,7 +44,7 @@ def main():
             first.append(arm[("ws", "fill")]["first_frame_ms"] - arm[("wt", "fill")]["first_frame_ms"])
         med = lambda unit, load, key: statistics.median(
             (statistics.median(r[key]) if isinstance(r[key], list) else r[key])
-            for (c, _), arm in by.items() if c == cell and (unit, load) in arm and not arm[(unit, load)].get("error")
+            for (c, *_), arm in by.items() if c == cell and (unit, load) in arm and not arm[(unit, load)].get("error")
             for r in [arm[(unit, load)]]
         )
         log = logs / f"link-{cell.replace(':', '-')}.log"

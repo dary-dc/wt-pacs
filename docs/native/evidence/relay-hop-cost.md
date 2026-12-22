@@ -89,3 +89,67 @@ at 50 Mbit 0 % 5.70 s against 5.65 s.
   a phone's loopback would give it.
 * The link is a userspace relay on one core; its own ceiling is where `--self-timing` fails.
 * Times are quoted only between the arms interleaved on this machine (the queue's rule).
+
+## Results, 2026-12-22 (measured)
+
+Protocol pushed at `fc9ea8a30` before the first counted round. Rows:
+[`lab/relay-hop/rows/2026-12-22/`](../../../lab/relay-hop/rows/2026-12-22/) (`rows.jsonl`, the four cells, 20 rounds each;
+`rows-more-200000-20-0.jsonl`, the 20 rounds the rule asked for on the one undecided cell; each link's tally and the
+relay's CPU time). Summary: `lab/relay-hop/summarize.py rows.jsonl rows-more-200000-20-0.jsonl`. No round dropped: every
+load delivered every frame and the arms' checksums agreed in every round. Arms interleaved as `lab/order.mjs` gives, wt
+first in round 0.
+
+| cell (rate · one way · loss) | rounds | fill wt · ws, ms | fill ws/wt [95 %] | ask wt · ws, ms | ask ws−wt [95 %] | first frame ws−wt [95 %] | verdict |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| 50 Mbit · 20 ms · 0 % | 20 | 5 602 · 5 680 | 1.016 [1.012, 1.021] | 84.7 · 87.0 | +2.4 [+2.2, +2.8] | −46 [−50, −39] | **ties** |
+| 50 Mbit · 20 ms · 1 % | 20 | 5 630 · 5 689 | 1.012 [1.007, 1.018] | 112.6 · 120.0 | +7.5 [+0.8, +9.5] | −49 [−73, −41] | **ties** |
+| 200 Mbit · 20 ms · 0 % | 20 + 20 | 1 650 · 1 649 | 1.000 [0.968, 1.045] | 52.5 · 54.7 | +2.2 [+2.1, +2.3] | −44 [−50, −40] | **ties** (undecided at 20: [0.950, 1.053]) |
+| 200 Mbit · 20 ms · 1 % | 20 | 1 759 · 1 665 | 0.955 [0.917, 1.020] | 89.7 · 92.0 | +2.3 [+1.5, +3.0] | −55 [−71, −26] | **ties** |
+
+Medians over rounds; an ask's figure is the median of medians of each load's 20.
+
+* **The relay ties on every cell; both predictions on the rule's terms hold.** The fill costs at most 1.6 % (its
+  interval's top 2.1 %), the ask 2.2–2.4 ms on a clean link and 7.5 ms at 50 Mbit and 1 % loss, inside the 10 ms bound
+  but with an interval reaching 9.5.
+* **The hop's own cost is about 2.2 ms an ask (measured, this host):** the clean cells' ask difference, tight at both
+  rates, is the same 2.2–2.4 ms at 50 and 200 Mbit, so it does not scale with the wire time: a fixed cost a 256 KiB
+  frame, the relay's whole-envelope wait plus the page's WebSocket path. Inside `local-link-cost.md` §3's 0.1–7 ms band
+  for a phone (theory), at its desktop end.
+* **First frame: ws earlier by 44–55 ms, as predicted** (about the 40 ms round trip): the relay's raw QUIC session
+  opens without the HTTP/3 CONNECT. Not judged by the rule; in an app the native part may hold its session before the
+  page asks, which this does not model.
+* **Seen, not judged: a longer ask tail under loss on ws.** Asks' p90 over all loads, wt · ws: 136.8 · 157.4 ms at
+  50 Mbit 1 %, 112.2 · 128.8 at 200 Mbit 1 %; the clean cells' p90s tie or favour ws. The arms differ there in more
+  than the hop: the relay's QUIC stack is quinn, the page's is Chromium's, so their acknowledgements, and the server's
+  recovery from a loss, differ. Not split here.
+* **The relay's CPU (measured, coarse):** 13–14 s at 50 Mbit and 7 s at 200 Mbit for each cell's 775 MB (20 rounds of
+  a fill and 20 asks, both bytes), so 17–18 and 9 ms of one desktop core a MB, by `ps` to the second. At the
+  2026-12-10 LTE goodput of 32.5–39.4 Mbit/s that is about 9 % of a desktop core (derived). It includes QUIC's
+  receive and decryption, which in candidate A the native part does in place of the page's network service; the hop's
+  share of it is not split.
+* **Where this host saturates:** every counted cell's link held its own timing (p99 0.22–0.70 ms late, under the 1 ms
+  guard); the pilot at 200 Mbit 1 % did not (1.44 ms, `VOID`), so 200 Mbit is this link's edge, and nothing is claimed
+  above it.
+
+**Verdict, scoped (measured):** on one desktop-class container, in headless Chromium on Linux, through a userspace link
+of 50 and 200 Mbit/s with a 40 ms round trip and 0 or 1 % loss, a page relayed through a native part over a loopback
+WebSocket loses nothing the rule counts against the page's own WebTransport session: the fill ties within 2 %, an ask
+costs about 2 ms more (7.5 under loss, its interval below 10), and the first frame comes a round trip sooner.
+
+**What this machine cannot show.** A phone's CPU is slower and its WebView is not this Chromium: the 2.2 ms an ask and
+the relay's 9–18 ms a MB grow with the core's slowness, by a factor this run does not measure. At 50 Mbit and 1 % loss
+the ask already sits at 7.5 ms of the 10 ms bound, so a phone core much more than a few tenths slower could cross it
+there (theory, from these numbers); `local-link-cost.md` §5's W1t on the Android probe is the run that decides it.
+
+## In plain words, for the owner
+
+The question was whether putting the viewer page inside an app, with the app's own network part fetching the pictures
+and handing them to the page through a local socket, slows the viewer compared with the page fetching for itself. I
+built the simplest such go-between (it takes each picture from the server and passes it on unchanged) and timed the
+real viewer code both ways, alternating, 20 to 40 times each, over a simulated network at 50 and 200 Mbit/s with a
+40 ms round trip, with and without 1 % packet loss. A whole 34 MB series took the same time both ways, within 2 %.
+Asking for one picture took about 2 ms longer through the go-between, and 7.5 ms longer on the lossy 50 Mbit network,
+under the 10 ms the test allowed. The first picture arrived about 45 ms sooner through it, because its connection
+to the server opens in one fewer round trip. So on this computer the extra hop costs nothing that matters. A phone is
+slower than this machine, so the 2 ms grows there; the timed check on the Android test app would show by how much.
+**Owner's decision:** none.
