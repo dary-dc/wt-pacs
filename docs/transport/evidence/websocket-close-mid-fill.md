@@ -93,3 +93,49 @@ reported, not rerun.
 **Fixtures and limits, named before the run.** Synthetic series, one 4-vCPU cloud container, loopback, one session at a
 time; node's WebSocket (undici) as the client, not a browser; counts, not time. Saturation is not reached and not
 measured.
+
+## Result (2026-12-22, counted after this page's push at `9e7e65b52`)
+
+Rows [`websocket-close-mid-fill/rows.jsonl`](websocket-close-mid-fill/rows.jsonl): 48, 6 rounds × 8 units in
+`lab/order.mjs` order, none failed or rerun. Built: parent `55da266aa`, fix `4260d5b27` (the binaries differ). Fixtures
+and host as named above.
+
+`frames_read_after_close`, rounds 0–5, and its median (**measured**):
+
+| cell | parent | fix |
+| --- | --- | --- |
+| s164k warm | 13, 31, 3, 6, 37, 8 (10.5) | 4, 3, 3, 4, 2, 3 (3) |
+| s164k miss | 22, 1, 10, 24, 45, 11 (16.5) | 6, 4, 3, 3, 3, 3 (3) |
+| s2500k warm | 0, 0, 4, 0, 2, 4 (1) | 1, 1, 1, 1, 1, 2 (1) |
+| s2500k miss | 3, 0, 0, 0, 3, 1 (0.5) | 1, 1, 1, 1, 2, 1 (1) |
+
+* **P1 refuted**, by one frame: the fix's median is 3 in both s164k cells. Its spread is 2–6 where the parent's is 1–45.
+* **P2 holds**: the parent's s164k medians are 10.5 and 16.5.
+* **P3 holds**: `frames_sent` medians 51 and 51 (warm), 52.5 and 54.5 (miss), 6 and 6 (s2500k). Frame bytes read ÷ sent,
+  s164k: parent 1.47–2.12, fix 1.29–1.51.
+
+**The remaining frames, traced** (*added after the count, as the page's outcome table asks*: 6 fix sessions, s164k stop,
+warm and miss alternating, as in §Traced; [`websocket-close-mid-fill/split.txt`](websocket-close-mid-fill/split.txt) by
+`split.py`, rows `traced-fix-rows.jsonl`). The Close left the client 0.96–1.50 ms after `close()` and the server read it
+0.15–0.53 ms later. Of the 1–4 frames read after `close()`, 0–3 were read before the Close left the client, 0–1 while it
+crossed, 0–1 after the server read it (the frame in hand). On the parent's three late sessions the same split is 1–3,
+18–22 and 0–1. So the count's floor is the client's own millisecond between `close()` and its write, about 2 frames at
+loopback pace, which no server change can see; the prediction left it out.
+
+**Verdict, in its scope** (synthetic series, one 4-vCPU container, loopback, one idle session at a time, node's
+WebSocket client): the yield ends the wait the trace found. The fill now stops within a frame of the server's read of
+the Close, and that read comes 0.15–0.53 ms after the Close is on the wire instead of up to 12 ms. What is still counted
+after `close()` is spent before the server could know, so no further fix row: on a real link that share is what the
+link carries in the Close's one-way trip, which only an earlier goodbye could save. Not measured: a browser's
+`close()`, a loaded server, a real link.
+
+## In plain words
+
+When a reader leaves halfway through a fill over the WebSocket, its goodbye reached the server within a millisecond or
+two, but the server sometimes did not look at it for another 10 ms: the part of the server that sends frames kept the
+part that listens from getting a turn, and went on reading and sending up to 45 frames nobody would see. The server
+now pauses for a moment after each frame so the listener can run. Counted 6 times in each of 4 cells against the
+unchanged server, the frames read after the reader left fell from medians of 10.5 and 16.5 to 3 on the smaller frames,
+and the worst case from 45 to 6; on large frames both were already about 1. The last 2 or 3 are read before the
+goodbye has even left the reader's machine, so nothing on the server can save them. Everything here is counted, not
+timed, on synthetic series in one cloud container, over loopback, with one reader at a time.

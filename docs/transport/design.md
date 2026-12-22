@@ -40,6 +40,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * Past half of either bound, a dial whose address is not proved is asked to retry before it takes a place.
 * A client's goodbye (close, a stop or FIN on the control stream, WebSocket Close) is a normal end, never a WARN.
 * A stop on a media stream ends that stream only: the server drops the rest of that frame and the session serves on.
+* The WebSocket's writer yields once a frame, so a Close mid-fill is read before the next frame ([`evidence/websocket-close-mid-fill.md`](evidence/websocket-close-mid-fill.md)).
 * One endpoint serves WebTransport and raw QUIC from the same code below the first FoD message.
 * Every option still under investigation is a flag whose default is the tip's behaviour, until its rule decides it.
 
