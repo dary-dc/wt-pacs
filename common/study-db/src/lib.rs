@@ -9,7 +9,7 @@ pub const FILE_NAME: &str = "study.db";
 pub const LEVELS: [&str; 4] = ["exam", "series", "instance", "private"];
 
 /// `series` is the group's series: NULL for the exam group, its own UID for a series group.
-pub const SCHEMA: &str = "
+const SCHEMA: &str = "
 CREATE TABLE exam (uid TEXT PRIMARY KEY, series TEXT, xxh3 TEXT NOT NULL, bytes BLOB NOT NULL) STRICT;
 CREATE TABLE series (uid TEXT PRIMARY KEY, series TEXT, xxh3 TEXT NOT NULL, bytes BLOB NOT NULL) STRICT;
 CREATE TABLE instance (uid TEXT PRIMARY KEY, series TEXT, xxh3 TEXT NOT NULL, bytes BLOB NOT NULL) STRICT;
