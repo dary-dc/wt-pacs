@@ -6,6 +6,7 @@ outputs: claude/stall-from-oldest-ask fef24e0f2
 
 ## Resume
 
+2026-12-22 19:58 UTC: dark's first run pushed fef24e0f2 (dark-first.txt: 4 clean pairs, built 65.5-71.3 s 10-11 re-dials, release 143.6-215.0 s 8-13; 3 start failures from a blackout outliving its page, fixed in run.mjs). Rerunning dark 7, timeout 2 h, rows to lab/session-survival/rows/stall-pace-2026-12-22/dark-rows.jsonl; then R11, results, line doc, PR
 2026-12-22 19:58 UTC: dark's first run pushed fef24e0f2 (dark-first.txt: 4 clean pairs, built 65.5-71.3 s 10-11 re-dials, release 143.6-215.0 s 8-13; 3 start failures from a blackout outliving its page, fixed in run.mjs). Rerunning dark 7, timeout 2 h, rows to $R/dark-rows.jsonl; then R11, results, line doc, PR
 2026-12-22 19:29 UTC: dark at 5 of 14 fills (bph8o2kdo; built ~66 s 10 re-dials, release ~200 s 12-13 re-dials); doc edits staged uncommitted (ARCHITECTURE §Detection rule corrected in place, connection-migration finding marked fixed); next: dark rows, R11 count, page results, line doc, PR
 2026-12-22 19:09 UTC: dark running (bph8o2kdo, ~30 min): round 0 built 10 re-dials 66.1 s, release 13 re-dials 198.0 s, both 80/80; rows to lab/session-survival/rows/stall-pace-2026-12-22/dark*.; next: R11 count with lab/waste-client (copied from claude/waste-client 0acec6f46, untracked), page results, ARCHITECTURE rule, line doc, draft PR
