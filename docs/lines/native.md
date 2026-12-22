@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-21 (the app shell, the migrating client, `lab/switch-client/`, the app shell probe), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-22 (the phone harness, its reconnect's make-before-break), 2026-12-21 (the app shell, the migrating client, `lab/switch-client/`, the app shell probe), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -29,7 +29,13 @@ only where it beats the browser on a measurement.
 * **`lab/switch-client/`** (2026-12-21, draft PR 585, reviewed, no blocker): native reconnect against native migration
   and the do-nothing control (`--mode reconnect|migrate|none`), rtnetlink or stall trigger, paced or fill asks, a row per
   event; Linux x86_64 and Android aarch64; an emulated switch in network namespaces ran here (it works, no time claimed;
-  README). Owed: a run on a device by `docs/native/evidence/native-migration.md`'s protocol (another row's).
+  README). Owed: a run on a device by `docs/native/evidence/native-migration.md`'s protocol (another row's). Its phone
+  harness (2026-12-22, `claude/native-switch-harness`, draft PR 615 into `claude/lab-tools`; reviewed, its blocker and
+  minors fixed the same day, the fix's review owed): `phone.py`, the setting, the Wi-Fi command, binding by
+  `android_setsocknetwork`, the seeded blocks, Wi-Fi on after every cycle and a cycle without it skipped; the client's
+  `cpu` row each second for §5.3's saturation rule; fake adb and aarch64 build only. Its reconnect beside a live old address now
+  makes before it breaks, as on `claude/native-switch-emulated` (`6b7c7a89a`, a test that failed first, its review owed); the
+  aarch64 client is built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.

@@ -1,13 +1,14 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route_source, unspecified, SocketEvent};
-use crate::rows::{Frames, Rows};
+use crate::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
+use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
-use crate::{Args, Ask, Mode, Trigger};
+use crate::{Args, Ask, Mode, Switch, Trigger, When};
 use anyhow::{bail, Context, Result};
 use fod::FodMsg;
 use std::collections::HashSet;
-use std::net::{IpAddr, SocketAddr};
+use std::net::SocketAddr;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 use wtransport::quinn;
@@ -17,8 +18,18 @@ pub enum Signal {
     /// A change whatever the routes say, so a test can move a session on loopback.
     #[cfg(test)]
     Force(Instant),
+    /// A forced change whose old address stays, as when Wi-Fi appears beside mobile data.
+    #[cfg(test)]
+    Appears(Instant),
     #[cfg(test)]
     Socket(SocketEvent),
+}
+
+/// The connection a make-before-break reconnect left, until the answers it owes are whole or it fails.
+struct Old {
+    session: Session,
+    conn: u32,
+    owed: Vec<u32>,
 }
 
 struct Run<'a> {
@@ -28,18 +39,22 @@ struct Run<'a> {
     host: String,
     config: quinn::ClientConfig,
     endpoint: quinn::Endpoint,
-    source: IpAddr,
+    path: Path,
     sockets: u32,
     socket_events: UnboundedSender<SocketEvent>,
     net: UnboundedSender<Net>,
     conn: u32,
     session: Session,
+    old: Option<Old>,
     frames: Frames,
+    started: HashSet<u32>,
     asked: Vec<u32>,
     refused: HashSet<u32>,
     /// The later of the last media read and the write of the oldest owed ask; the silence counts from it.
     quiet_since: Instant,
     udp_rx: u64,
+    switches: Vec<Switch>,
+    switched: UnboundedSender<(Instant, String)>,
 }
 
 pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Signal>) -> Result<()> {
@@ -47,8 +62,10 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
     let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt)?;
-    let source = route_source(server).context("no route to the server")?;
-    let bound = if args.mode == Mode::None { unspecified(server) } else { source };
+    let path = route(server, args.network).context("no route to the server")?;
+    let (cpu_rows, mut cpu) = unbounded_channel();
+    tokio::spawn(cpu_each_second(rows.start, cpu_rows));
+    let bound = if args.mode == Mode::None { Path { source: unspecified(server), network: None } } else { path };
     let (socket_events, mut sockets) = unbounded_channel();
     let (net, mut events) = unbounded_channel();
     let runtime = quinn::default_runtime().context("no async runtime")?;
@@ -58,8 +75,9 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
         bind(bound, 0, socket_events.clone())?,
         runtime,
     )?;
-    let bound = endpoint.local_addr()?.ip();
-    rows.row(Instant::now(), "dial", None, None, &format!("conn=0 socket=0 src={source} bound={bound}"));
+    let bound = Path { source: endpoint.local_addr()?.ip(), ..bound };
+    rows.row(Instant::now(), "dial", None, None, &format!("conn=0 socket=0 src={path} bound={bound}"));
+    let (switched, mut exits) = unbounded_channel();
     let session = wire::open(endpoint.connect_with(config.clone(), server, &host)?, false, 0, net.clone()).await?;
     let mut run = Run {
         args,
@@ -68,17 +86,21 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
         host,
         config,
         endpoint,
-        source,
+        path,
         sockets: 0,
         socket_events,
         net,
         conn: 0,
         session,
+        old: None,
         frames: Frames::default(),
+        started: HashSet::new(),
         asked: Vec::new(),
         refused: HashSet::new(),
         quiet_since: Instant::now(),
         udp_rx: 0,
+        switches: args.switch.clone(),
+        switched,
     };
     let (first, last) = args.frames;
     if args.ask == Ask::Fill {
@@ -87,7 +109,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     }
     let mut pace = tokio::time::interval(Duration::from_millis(args.pace_ms));
     pace.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-    let mut silence = tokio::time::interval(Duration::from_millis(10));
+    let mut tick = tokio::time::interval(Duration::from_millis(10));
     let deadline = tokio::time::sleep(Duration::from_secs(args.timeout_s));
     tokio::pin!(deadline);
     loop {
@@ -103,9 +125,14 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
                 run.asked.push(frame);
                 run.send(FodMsg::RequestFrame { frame }).await;
             }
-            _ = silence.tick(), if args.trigger == Trigger::Stall => {
-                if run.owed() && run.quiet_since.elapsed() > Duration::from_millis(args.silence_ms) {
-                    run.change(Instant::now(), "silence").await;
+            Some((at, note)) = exits.recv() => run.rows.row(at, "switch_exit", None, None, &note),
+            Some((at, used)) = cpu.recv() => run.rows.row(at, "cpu", None, None, &format!("us={}", used.as_micros())),
+            _ = tick.tick() => {
+                let since = run.rows.start.elapsed();
+                run.fire(|when| matches!(when, When::At(at) if *at <= since));
+                let silent = run.quiet_since.elapsed() > Duration::from_millis(args.silence_ms);
+                if args.trigger == Trigger::Stall && run.owed() && silent {
+                    run.change(Instant::now(), "silence", false).await;
                 }
             }
             _ = &mut deadline => {
@@ -139,7 +166,7 @@ impl Run<'_> {
         if let Err(err) = self.session.send(&msg).await {
             self.rows.row(Instant::now(), "write_error", frame, None, &format!("{err:#}"));
             if self.args.trigger == Trigger::Stall {
-                Box::pin(self.change(Instant::now(), "write_error")).await;
+                Box::pin(self.change(Instant::now(), "write_error", false)).await;
             }
         }
     }
@@ -148,7 +175,11 @@ impl Run<'_> {
         match event {
             Net::Read { at } => self.quiet_since = self.quiet_since.max(at),
             Net::Handshake { conn, at, note } => self.rows.row(at, "handshake", None, None, &format!("conn={conn} {note}")),
-            Net::FirstByte { frame, at } => self.rows.row(at, "first_byte", Some(frame), None, ""),
+            Net::FirstByte { frame, at } => {
+                self.started.insert(frame);
+                self.rows.row(at, "first_byte", Some(frame), None, "");
+                self.fire(|when| *when == When::FirstByte(frame));
+            }
             Net::Whole { frame, bytes, at } => {
                 let event = if self.frames.whole(frame, bytes) { "again" } else { "last_byte" };
                 self.rows.row(at, event, Some(frame), Some(bytes), "");
@@ -166,10 +197,34 @@ impl Run<'_> {
             }
             Net::Closed { conn, at, why } => {
                 self.rows.row(at, "closed", None, None, &format!("conn={conn} {why}"));
+                if self.old.as_ref().is_some_and(|old| old.conn == conn) {
+                    self.retire_old().await;
+                }
                 if conn == self.conn && self.args.trigger == Trigger::Stall {
-                    self.change(at, "closed").await;
+                    self.change(at, "closed", false).await;
                 }
             }
+        }
+        self.close_old_once_paid().await;
+    }
+
+    async fn close_old_once_paid(&mut self) {
+        let paid = |old: &Old| old.owed.iter().all(|f| self.frames.has(*f) || self.refused.contains(f));
+        if self.old.as_ref().is_some_and(paid) {
+            self.retire_old().await;
+        }
+    }
+
+    /// Closes the old connection, if any, and asks on the current one what it still owed.
+    async fn retire_old(&mut self) {
+        let Some(old) = self.old.take() else { return };
+        self.rows.row(Instant::now(), "close", None, None, &format!("conn={}", old.conn));
+        old.session.connection.close(0u32.into(), b"moved");
+        self.udp_rx += old.session.connection.stats().udp_rx.bytes;
+        let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
+        let owed: Vec<u32> = old.owed.into_iter().filter(|f| !paid(f)).collect();
+        for frame in owed {
+            self.send(FodMsg::RequestFrame { frame }).await;
         }
     }
 
@@ -179,7 +234,7 @@ impl Run<'_> {
             SocketEvent::SendFailed { socket, at, err } => {
                 self.rows.row(at, "send_error", None, None, &format!("socket={socket} {err}"));
                 if socket == self.sockets && self.args.trigger == Trigger::Stall {
-                    self.change(at, "send_error").await;
+                    self.change(at, "send_error", false).await;
                 }
             }
         }
@@ -189,39 +244,72 @@ impl Run<'_> {
         match signal {
             Signal::Netlink(at, kind) => {
                 self.rows.row(at, "netlink", None, None, kind);
-                if self.args.trigger == Trigger::Os && route_source(self.server).is_ok_and(|s| s != self.source) {
-                    self.change(at, "os").await;
+                if self.args.trigger == Trigger::Os && self.next().is_ok_and(|p| p.source != self.path.source) {
+                    self.change(at, "os", still_assigned(self.path.source)).await;
                 }
             }
             #[cfg(test)]
-            Signal::Force(at) => self.change(at, "forced").await,
+            Signal::Force(at) => self.change(at, "forced", false).await,
+            #[cfg(test)]
+            Signal::Appears(at) => self.change(at, "appears", true).await,
             #[cfg(test)]
             Signal::Socket(event) => self.on_socket(event).await,
         }
     }
 
-    async fn change(&mut self, at: Instant, why: &str) {
-        self.move_or_redial(at, why).await;
+    fn next(&self) -> std::io::Result<Path> {
+        destination(|n| route(self.server, n), self.args.standby)
+    }
+
+    async fn change(&mut self, at: Instant, why: &str, old_stays: bool) {
+        self.move_or_redial(at, why, old_stays).await;
         self.quiet_since = Instant::now();
     }
 
-    /// `self.source` moves only once the session is on the new socket, so a failed dial is retried on the next
+    /// Each switch `due` says is due, run once by `sh -c`; its exit comes back as a `switch_exit` row.
+    fn fire(&mut self, due: impl Fn(&When) -> bool) {
+        let (now, later): (Vec<Switch>, _) = std::mem::take(&mut self.switches).into_iter().partition(|s| due(&s.when));
+        self.switches = later;
+        for switch in now {
+            let frame = match switch.when {
+                When::FirstByte(frame) => Some(frame),
+                When::At(_) => None,
+            };
+            self.rows.row(Instant::now(), "switch", frame, None, &switch.command);
+            let exited = self.switched.clone();
+            let mut command = tokio::process::Command::new("sh");
+            command.arg("-c").arg(&switch.command).stdin(std::process::Stdio::null());
+            tokio::spawn(async move {
+                let note = match command.output().await {
+                    Ok(out) => format!("{} {}{}", out.status, String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)),
+                    Err(err) => err.to_string(),
+                };
+                let _ = exited.send((Instant::now(), note.split_whitespace().collect::<Vec<_>>().join(" ")));
+            });
+        }
+    }
+
+    /// `self.path` moves only once the session is on the new socket, so a failed dial is retried on the next
     /// message.
-    async fn move_or_redial(&mut self, at: Instant, why: &str) {
-        let source = match route_source(self.server) {
-            Ok(source) => source,
+    async fn move_or_redial(&mut self, at: Instant, why: &str, old_stays: bool) {
+        let next = match self.next() {
+            Ok(next) => next,
             Err(err) => return self.rows.row(at, "change", None, None, &format!("{why} no route: {err}")),
         };
-        self.rows.row(at, "change", None, None, &format!("{why} src={}->{source}", self.source));
+        self.rows.row(at, "change", None, None, &format!("{why} src={}->{next}", self.path));
         if self.args.mode == Mode::None {
-            self.source = source;
+            self.path = next;
             return;
         }
         self.sockets += 1;
-        let socket = match bind(source, self.sockets, self.socket_events.clone()) {
+        let socket = match bind(next, self.sockets, self.socket_events.clone()) {
             Ok(socket) => socket,
-            Err(err) => return self.rows.row(Instant::now(), "error", None, None, &format!("bind {source}: {err}")),
+            Err(err) => return self.rows.row(Instant::now(), "error", None, None, &format!("bind {next}: {err}")),
         };
+        self.retire_old().await;
+        if self.args.mode == Mode::Reconnect && old_stays {
+            return self.make_before_break(next, socket).await;
+        }
         if self.args.mode == Mode::Reconnect {
             self.session.connection.close(0u32.into(), b"moved");
         }
@@ -230,40 +318,73 @@ impl Run<'_> {
             return self.rows.row(started, "error", None, None, &format!("rebind: {err}"));
         }
         if self.args.mode == Mode::Migrate {
-            self.source = source;
+            self.path = next;
             return self.rows.row(started, "move", None, None, &format!("socket={}", self.sockets));
         }
-        if self.redial(started).await {
-            self.source = source;
+        if let Some(old) = self.redial(started).await {
+            self.udp_rx += old.connection.stats().udp_rx.bytes;
+            let owed: Vec<u32> = self.owed_frames().collect();
+            self.ask_again(owed).await;
+            self.path = next;
         }
     }
 
-    async fn redial(&mut self, started: Instant) -> bool {
+    /// The new connection dials from its own endpoint, so the old one stays on the old socket: it keeps what it
+    /// owes now (a pace's asks, a fill's frames begun), and every other owed frame is asked on the new one.
+    async fn make_before_break(&mut self, next: Path, socket: Arc<dyn quinn::AsyncUdpSocket>) {
+        let started = Instant::now();
+        let runtime = quinn::default_runtime().expect("the run's runtime");
+        let config = quinn::EndpointConfig::default();
+        let endpoint = match quinn::Endpoint::new_with_abstract_socket(config, None, socket, runtime) {
+            Ok(endpoint) => endpoint,
+            Err(err) => return self.rows.row(started, "error", None, None, &format!("endpoint: {err}")),
+        };
+        let old_endpoint = std::mem::replace(&mut self.endpoint, endpoint);
+        let Some(session) = self.redial(started).await else {
+            self.endpoint = old_endpoint;
+            return;
+        };
+        self.path = next;
+        let kept: Vec<u32> = match self.args.ask {
+            Ask::Pace => self.owed_frames().collect(),
+            Ask::Fill => self.owed_frames().filter(|f| self.started.contains(f)).collect(),
+        };
+        let note = format!("conn={} frames={kept:?}", self.conn - 1);
+        self.rows.row(Instant::now(), "keep", None, None, &note);
+        let rest: Vec<u32> = self.owed_frames().filter(|f| !kept.contains(f)).collect();
+        self.old = Some(Old { session, conn: self.conn - 1, owed: kept });
+        self.ask_again(rest).await;
+        self.close_old_once_paid().await;
+    }
+
+    /// The old session once the new one is open; `None`, with an error row, when the dial fails.
+    async fn redial(&mut self, started: Instant) -> Option<Session> {
         self.conn += 1;
         self.rows.row(started, "dial", None, None, &format!("conn={} socket={}", self.conn, self.sockets));
         let opened = match self.endpoint.connect_with(self.config.clone(), self.server, &self.host) {
             Ok(connecting) => wire::open(connecting, self.args.zero_rtt, self.conn, self.net.clone()).await,
             Err(err) => Err(err.into()),
         };
-        let old = match opened {
-            Ok(session) => std::mem::replace(&mut self.session, session),
+        match opened {
+            Ok(session) => Some(std::mem::replace(&mut self.session, session)),
             Err(err) => {
                 self.rows.row(Instant::now(), "error", None, None, &format!("dial: {err:#}"));
-                return false;
+                None
             }
-        };
-        self.udp_rx += old.connection.stats().udp_rx.bytes;
-        let owed: Vec<u32> = self.owed_frames().collect();
-        match (self.args.ask, owed.first()) {
+        }
+    }
+
+    /// Asks `frames` on the current session: a fill from the first to the range's end, a pace one by one.
+    async fn ask_again(&mut self, frames: Vec<u32>) {
+        match (self.args.ask, frames.first()) {
             (_, None) => {}
             (Ask::Fill, Some(&from)) => self.send(FodMsg::StreamFrames { from: Some(from), to: Some(self.args.frames.1) }).await,
             (Ask::Pace, _) => {
-                for frame in owed {
+                for frame in frames {
                     self.send(FodMsg::RequestFrame { frame }).await;
                 }
             }
         }
-        true
     }
 
     fn end(&mut self, why: &str) {
@@ -278,12 +399,34 @@ fn cert_hash(hex: &str) -> Result<[u8; 32]> {
     bytes.collect::<Option<Vec<u8>>>().and_then(|h| h.try_into().ok()).context("--cert-sha256 is not 64 hex digits")
 }
 
+/// From `start`'s first second on, the CPU time used since the last reading, read apart from the run so that a
+/// dial or a redial does not hold it back.
+async fn cpu_each_second(start: Instant, out: UnboundedSender<(Instant, Duration)>) {
+    let second = Duration::from_secs(1);
+    let mut tick = tokio::time::interval_at((start + second).into(), second);
+    let mut cpu = Cpu::default();
+    loop {
+        tick.tick().await;
+        if out.send((Instant::now(), cpu.since_last())).is_err() {
+            return;
+        }
+    }
+}
+
+/// Where a change moves to: the default path, or while that has no route, the standby network's.
+fn destination(route: impl Fn(Option<NetId>) -> std::io::Result<Path>, standby: Option<NetId>) -> std::io::Result<Path> {
+    match (route(None), standby) {
+        (Err(_), Some(standby)) => route(Some(standby)),
+        (default, _) => default,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use clap::Parser;
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-    use std::sync::{Arc, Mutex};
+    use std::sync::Mutex;
 
     #[derive(Parser)]
     struct Server {
@@ -365,6 +508,7 @@ mod tests {
     enum Then {
         Nothing,
         Force,
+        Appears,
         Netlink,
         Dark(Duration),
         Slow,
@@ -407,6 +551,7 @@ mod tests {
                     }
                 }
                 Then::Force => signals.send(Signal::Force(Instant::now())).unwrap(),
+                Then::Appears => signals.send(Signal::Appears(Instant::now())).unwrap(),
                 Then::Netlink => signals.send(Signal::Netlink(Instant::now(), "addr")).unwrap(),
                 Then::Dark(d) => {
                     dark.store(true, Ordering::Relaxed);
@@ -468,6 +613,35 @@ mod tests {
         assert_eq!(count(&rows, "end", "conns=2"), 1);
     }
 
+    /// Reconnecting while the old address stays is make-before-break: each answer the old connection owes at the
+    /// dial (a pace's asks, a fill's frames begun) finishes on it after the dial and is not asked again, and the old
+    /// connection closes after the last of them (the client's `close` row, or the `closed` one if that comes first).
+    #[tokio::test]
+    async fn a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish() {
+        let pace = ["--ask", "pace", "--frames", "0-39", "--pace-ms", "20"];
+        for ask in [&pace[..], &FILL[..]] {
+            let rows = rows_of(40, 1 << 20, &[ask, &["--mode", "reconnect"]].concat(), Then::Appears).await;
+            let dial = rows[the(&rows, "dial", "conn=1")].t;
+            let whole_at = |f: u32| rows.iter().find(|r| r.event == "last_byte" && r.frame == Some(f)).map(|r| r.t);
+            let frames = |keep: &dyn Fn(&Row) -> bool| rows.iter().filter(|r| keep(r)).filter_map(|r| r.frame).collect();
+            let started: HashSet<u32> = frames(&|r| r.event == "first_byte" && r.t < dial);
+            let asked_old: HashSet<u32> = frames(&|r| r.event == "ask" && r.note == "conn=0");
+            let in_flight = if asked_old.is_empty() { started } else { asked_old };
+            let owed: Vec<u32> = in_flight.into_iter().filter(|f| whole_at(*f).is_none_or(|t| t > dial)).collect();
+            assert!(!owed.is_empty(), "nothing owed at the dial");
+            let closes = |r: &&Row| (r.event == "close" || r.event == "closed") && r.note.starts_with("conn=0");
+            let closed = rows.iter().find(closes).expect("conn=0 never closed").t;
+            for f in &owed {
+                assert!(whole_at(*f).is_some_and(|t| t > dial && t < closed), "frame {f}: dial {dial} closed {closed}");
+                let again = rows.iter().any(|r| r.event == "ask" && r.frame == Some(*f) && r.note == "conn=1");
+                assert!(!again, "frame {f} asked again");
+            }
+            assert_eq!(count(&rows, "last_byte", ""), 40);
+            assert_eq!(count(&rows, "end", "done"), 1);
+            assert_eq!(count(&rows, "end", "conns=2"), 1);
+        }
+    }
+
     /// Reconnecting a paced run asks again, on the new connection, each frame asked and not yet whole, and every
     /// ask on it is stamped after its handshake, including those the pace owed while the dial held the loop.
     #[tokio::test]
@@ -490,6 +664,33 @@ mod tests {
         let rows = rows_of(8, 64 << 10, &flags, Then::Nothing).await;
         assert_eq!(count(&rows, "change", ""), 0);
         assert_eq!(count(&rows, "end", "done"), 1);
+    }
+
+    /// A run writes a `cpu` row each second on the rows' clock from its first second, the dial's included, each with
+    /// its CPU time in µs.
+    #[tokio::test]
+    async fn a_cpu_row_each_second() {
+        let flags = ["--mode", "none", "--ask", "pace", "--pace-ms", "500", "--frames", "0-5"];
+        let rows = rows_of(8, 1 << 10, &flags, Then::Nothing).await;
+        let cpu: Vec<&Row> = rows.iter().filter(|r| r.event == "cpu").collect();
+        assert!(cpu.len() >= 2, "{} cpu rows in a 2.5 s run", cpu.len());
+        for (n, row) in cpu.iter().enumerate() {
+            let second = (n as u128 + 1) * 1_000_000;
+            assert!((second..second + 200_000).contains(&row.t), "cpu row {n} at {} µs", row.t);
+            assert!(row.note.strip_prefix("us=").is_some_and(|us| us.parse::<u64>().is_ok()), "{}", row.note);
+        }
+    }
+
+    /// A change moves to the default path while it has a route, and to the standby network only while it has none.
+    #[test]
+    fn the_standby_only_while_the_default_has_no_route() {
+        let wifi = Path { source: [10, 0, 0, 2].into(), network: Some(100) };
+        let cell = Path { source: [10, 9, 0, 2].into(), network: Some(101) };
+        let up = |n: Option<NetId>| Ok(if n == Some(101) { cell } else { wifi });
+        let down = |n: Option<NetId>| if n == Some(101) { Ok(cell) } else { Err(std::io::ErrorKind::NetworkUnreachable.into()) };
+        assert_eq!(destination(up, Some(101)).unwrap(), wifi);
+        assert_eq!(destination(down, Some(101)).unwrap(), cell);
+        assert!(destination(down, None).is_err());
     }
 
     /// Under the OS trigger, an rtnetlink message after which the route still leaves from the same address moves
@@ -595,5 +796,22 @@ mod tests {
         assert_eq!(count(&rows, "change", "send_error"), 1);
         assert_eq!(count(&rows, "move", "socket=2"), 1);
         assert_eq!(count(&rows, "end", "done"), 1);
+    }
+
+    /// A switch runs once, at its time on the rows' clock or right after its frame's first byte, and its exit
+    /// status and output come back as a row of their own.
+    #[tokio::test]
+    async fn each_switch_runs_once_at_its_time_or_frame() {
+        let flags = ["--ask", "pace", "--frames", "0-59", "--pace-ms", "50", "--mode", "migrate"];
+        let switches = ["--switch", "2000=echo at", "--switch", "first_byte:5=echo frame; exit 3"];
+        let rows = rows_of(60, 1 << 10, &[&flags[..], &switches[..]].concat(), Then::Nothing).await;
+        assert_eq!(count(&rows, "switch", "echo at"), 1);
+        assert!(rows[the(&rows, "switch", "echo at")].t >= 2_000_000);
+        let on_frame = the(&rows, "switch", "echo frame");
+        assert_eq!(rows[on_frame].frame, Some(5));
+        assert_eq!((rows[on_frame - 1].event.as_str(), rows[on_frame - 1].frame), ("first_byte", Some(5)));
+        assert_eq!(count(&rows, "switch", ""), 2);
+        assert_eq!(count(&rows, "switch_exit", "exit status: 0 at"), 1);
+        assert_eq!(count(&rows, "switch_exit", "exit status: 3 frame"), 1);
     }
 }
