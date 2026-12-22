@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 01:50 UTC
+heartbeat: 2026-12-22 01:51 UTC
 by: fG1cbFx1
-outputs: claude/emulator-pilot b326582f8
+outputs: claude/emulator-pilot c2578c37b, draft PR 617 into claude/lab-tools
 
 ## Resume
 
@@ -24,3 +24,12 @@ outputs: claude/emulator-pilot b326582f8
 2026-12-22 00:10 UTC: claimed. Next: the brief.
 
 ## Result
+
+Pilot fails at check 3. Counted run: workflow run 12 at fbf355003 (page pre-registered at 2bfdad4ae); android-36 image, Chrome 133.0.6943.137, 10 rounds, none void.
+(1) two networks, WIFI/wlan0 and CELLULAR/eth0, two addresses: pass. (2) svc wifi off/on moves the default to CELLULAR and back, 3 of 3 each way: pass.
+(3) Wi-Fi to mobile: 10 of 10 died, one re-dial each, as the phone (8 of 8). Mobile to Wi-Fi: 10 of 10 kept, no re-dial, no move; the phone's died. Measured: the emulator's cellular network keeps one id through all 13 switches and is never torn down, so the re-dialled session rides it through Wi-Fi's return (derived). What ended the phone's session at the return is not read.
+(4) Chrome 133, serverCertificateHashes, no certificate flag; the server needed --allow-origin for the page over adb reverse; android-34's Chrome 113 cannot open a session with this server (11 setup runs listed on the page).
+NAT: the server sees every session from the runner's loopback, one port each (22 sessions, one remote each): it hides which network, not a move.
+So EMULATOR-SWITCH-ORDER ends "not run, the pilot failed"; LOCAL-LINK-ANDROID-EMULATOR (checks 1 and 4 only) may run, on android-36 / Chrome 133.
+Gate: --quick --no-browser stops at prerequisites here (no WASM build); touched tests, comment budget and check_links run by hand.
+For the owner: we wanted to know if a free emulator on GitHub's machines could stand in for your phone when testing what happens to a live connection when Wi-Fi drops and comes back. When Wi-Fi drops it behaves like your phone: the connection breaks and the page reconnects once over mobile data, 10 times out of 10. When Wi-Fi comes back it does not: your phone's mobile-data connection ended, the emulator's never does, so the page keeps using mobile data. So the emulator can't be trusted for the Wi-Fi-returns half, and the study that needed both halves won't use it.
