@@ -1,0 +1,28 @@
+{
+ "input": 345,
+ "read": 30251719,
+ "w5m": 0,
+ "w1h": 232275,
+ "out": 81357,
+ "requests": 179,
+ "side_requests": 0,
+ "start_load": 47999,
+ "peak_context": 266745,
+ "idle_over_5m": 17,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 9.5371,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T00:10:57.794Z",
+ "through": "2026-12-22T03:18:19.405Z",
+ "session_id": "85bd9177-0488-5a21-80c8-eaab34fda6a9",
+ "line": "usage: 179 requests (0 subagent), read 30252k, write 0 5m + 232k 1h, input 345, output 81k, start load 48k, peak context 267k, 0 misses (0 rewritten), 17 waits over 5 min, 0 compactions, ~$9.54 at list price, claude-opus-5-5, through 2026-12-22 03:18 UTC",
+ "branch": "claude/test-gaps",
+ "remote_session": "cse_01BSzJmyg4KUynQeFcUsSZFG",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
