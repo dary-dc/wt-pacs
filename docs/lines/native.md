@@ -2,6 +2,7 @@
 
 Last verified 2026-12-22 (the phone harness), 2026-12-21 (the app shell, the migrating client, `lab/switch-client/`, the app shell probe), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 Last verified 2026-12-22 for the emulated switch run and its fix (§In flight), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-22 for the iOS shell entry; 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -73,6 +74,10 @@ only where it beats the browser on a measurement.
   findings folded in. Owed: its line in
   [the native design](https://github.com/dary-dc/wt-pacs/blob/claude/lab-tools/docs/native/design.md)'s §Open 4 (on `claude/lab-tools`, PR 601, not on this branch); the gate's run on
   CI (this container lacks `wasm-pack`).
+* **The app shell on iOS, on a simulator** (2026-12-22, `claude/local-link-ios`, draft PR into `claude/release-v0`):
+  the iOS checks of the app-shell probe run on a macOS runner's simulator, iOS 18.6 and 26.2;
+  [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md). Owed: its blind review; a device to confirm;
+  the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 * **A client that keeps its connection across a network change** (2026-12-21, documents only): four candidates, each at
