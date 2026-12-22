@@ -39,6 +39,8 @@ measured, and every result names its fixtures.
 * **Disk work a session costs**, counted 2026-12-22 (`lab/waste-disk/`): at the floor but a fill read on after its reader left.
 * The review nits of NOISE-AND-QUALITY: the glossary's *speckle* to quote its dependence on the scanner's settings;
   the raw rows copied into `lab/av1/`.
+* **A far jump ×2** (12-22): `bbr` overflows the relay's queue, `cubic-restart` not; for T1
+  ([page](../client/evidence/far-jump-two-modes.md)), `claude/jump-slow-mode`.
 
 ## PRs
 
