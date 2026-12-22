@@ -102,7 +102,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
   fix review found every blocker closed, ready to run at that commit; the run cites it):
-  [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md).
+  [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md). Its build is
+  in flight on `claude/htj2k-transports`: the fixture, nginx and the runner's setup in `lab/htj2k-transports/`.
 
 ## Waits for the owner
 
