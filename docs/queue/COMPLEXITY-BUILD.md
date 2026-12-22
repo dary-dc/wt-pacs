@@ -4,6 +4,19 @@ heartbeat: 2026-12-22 00:11 UTC
 by: DoKASMTQ
 outputs: (none yet)
 
+## Plan
+
+Decides: which mechanisms in `deploy/`, `scripts/`, `.github/`, the gate and the image builds at `claude/release-v0`
+`aa8e4958e` earn their cost. Reading only; no code edited, nothing deleted.
+1. List every mechanism in the four areas (file by file at that tip), skipping what `docs/paths-inventory.md`,
+   the product-and-lab page, `docs/queue/COMPLEXITY-AUDIT-report.md` and `docs/reviews/` already say, and citing them.
+2. Per mechanism: what it does; cost (lines incl. tests, states, options, defects from `git log --grep` and fix commits);
+   benefit (the failure it stops or the number, labelled measured/derived/theory/source, with its condition);
+   simplest replacement and what is lost; the cheapest experiment where evidence is missing.
+3. Correctness, data-loss and security guards judged by the failure they stop, never by speed.
+4. Order by cost over benefit; at most 15 rows in full, the rest one line each; push the page
+   `docs/queue/COMPLEXITY-BUILD/page.md` here as it grows. Checked by: every cost line recomputable by a command in the page.
+
 ## Resume
 
 2026-12-22 00:11 UTC: claimed. Next: the brief.
