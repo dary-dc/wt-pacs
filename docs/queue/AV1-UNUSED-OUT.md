@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 16:31 UTC
-heartbeat: 2026-12-22 17:09 UTC
+heartbeat: 2026-12-22 17:19 UTC
 by: EskavAsX
-outputs: claude/av1-unused-out 29c728e8a
+outputs: claude/av1-unused-out db1f0cf5e, PR 643
 
 ## Plan
 
@@ -28,3 +28,14 @@ Decided by the brief: COMPLEXITY-SUMMARY item 4's two pieces go now, nothing els
 2026-12-22 16:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/av1-unused-out` at `db1f0cf5e` (draft PR 643 into `claude/release-v0`). The two pieces of COMPLEXITY-SUMMARY item 4 are out, and nothing else.
+4:2:0 grey, client only: `neutral()`, Firefox's RGB read of a subsampled stream, the `g8f` probe and layout, and the `grey420` golden payload. A one-plane frame of a non-`mono_chrome` stream is now refused by name, in WebCodecs and in dav1d.
+`ingest.py --grey8 420` stays: the lab's tools use it, and `from_dicom.py` never passes it. `payload-format.md` now says that the client no longer decodes a series written with it.
+Spatial-layer walk: the JS loop goes. A unit with spatial layers is refused by name, so its base layer is never shown as the frame. The rig's G = 8 scalable set and its top-less unit go with the loop.
+Lines: product JS +11 −45; tests rewritten (av1.test.mjs +28 −33, dispatch-rig −28 net; native digest test 109 → 108); 64 fixture files removed.
+Tests: av1.test.mjs 706 ok (node, the committed WASM). Three mutants, each caught: the layer refusal dropped (node test and the browser rig), the mono_chrome refusal dropped, the RGB refusal dropped. Absence shown by `git grep`.
+Gate: it cannot run here (no wasm-pack, and a worker installs nothing), and gate.yml does not run on PRs into release-v0. A one-off workflow on the branch ran gate.yml's job: GATE OK at `29c728e8a`, the decoders rebuilt to the committed bytes. The workflow was then removed. Logs: docs/queue/AV1-UNUSED-OUT/.
+Nothing to do now: `av1_next` and `av1_layer` in dav1d_wrap.c (9 lines) are unused exports, left in place. Removing them means rebuilding the WASM in docker, and nothing calls them, so no reader, server or network pays for them. They go with the next decoder rebuild.
+Fixtures and limits: synthetic 16×16 probes, the 64×48 golden payloads and the l2g1 scalable set, headless Chromium on a GitHub runner. Nothing timed.
+For the owner: the decoders no longer read two shapes of AV1 that no series of ours uses. If one arrives, it fails with a name instead of showing a wrong picture.
