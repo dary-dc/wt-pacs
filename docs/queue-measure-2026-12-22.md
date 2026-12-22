@@ -281,6 +281,8 @@ Closes 2026-12-29 23:59 UTC.
 | AV1-LOSSLESS-TO-LAB-REVIEW | 12-22 17:20 | AV1-LOSSLESS-TO-LAB done | blind, §Reviews; not merged | 12-27 12:00 |
 | DISK-READERS-PLAN | 12-22 17:20 | — | `claude/disk-readers`: a page and the arms behind lab levers, nothing timed for a verdict; draft PR | 12-25 12:00 |
 | DISK-READERS-PLAN-REVIEW | 12-22 17:20 | DISK-READERS-PLAN done | blind, an advocate for each arm; not merged | 12-26 12:00 |
+| DISK-READERS-PLAN-FIX (appended by DISK-READERS-PLAN-REVIEW, 12-22 21:10) | 12-22 21:10 | — | `claude/disk-readers`, PR 648 updated | 12-27 12:00 |
+| DISK-READERS-PLAN-FIX-REVIEW | 12-22 21:10 | DISK-READERS-PLAN-FIX done | blind, an advocate for each arm; not merged | 12-28 12:00 |
 | IMAGE-PUSH-RETRY | 12-22 17:20 | — | `claude/image-push-retry` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
 | EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
@@ -1919,6 +1921,24 @@ for a workstation with NVMe, the lab host, and an ARM cloud host. The runs are n
 ### DISK-READERS-PLAN-REVIEW
 
 By §Reviews, an advocate for each arm: is any arm below its best, can the protocol tell the arms apart on each host, does the page keep the two questions apart.
+
+### DISK-READERS-PLAN-FIX (appended by DISK-READERS-PLAN-REVIEW, 12-22)
+
+*Plan.* `docs/queue/DISK-READERS-PLAN-REVIEW/findings.md`; on `claude/disk-readers`, PR 648; nothing timed, no run but `--quick`.
+B1: `summary.py` applies the cold floor only to A1, A3, A4, A5 and the A/As; an A2 row counts only where its cell's A1 row passed;
+miss share printed as a result column for A2 and the fill; prediction 4 read from it. M1: a pool A/A `A1aa`, each contrast's
+resolution from its own path's A/A (the larger where they differ), pool contrasts judged on a host with no ring. M2: server and
+client utilisation per cell (client from its rusage in `server_ab`), `SATURATED` at ≥ 0.9 of the pinned cores, no wait contrast
+judged there, the rule on the page. M3: asks scaled to ≥ 256 waits a cell (256 at 1 session, 16 at 16), 6 rounds past RAM, budget
+updated. M4: the NVMe threads column restated by Little's law at Q, the 840 MB/s row's read size named. M5: a mutated test on
+`LabLevers::onto` for `ask_slots`; `run.sh` takes the session's peak `named=`; `checks` leaves out a row whose named passes its
+arm's slots. m1–m3 as the file says, the simpler option. Checked: each new test mutated; `summary.py` on synthetic rows that would
+have failed B1, M1 and M5; `run.sh --plan` and one `--quick` smoke (untimed); the gate's runnable steps. `docs/lines/codecs.md` gains the review's verdict and this fix.
+
+### DISK-READERS-PLAN-FIX-REVIEW
+
+By §Reviews, an advocate for each arm: B1, M1–M5 and m1–m3 closed as the findings file states them, the mutants redone, nothing
+else changed. Ends "ready to merge: branch, commit" (not merged: this file's rows do not merge).
 
 ### IMAGE-PUSH-RETRY
 
