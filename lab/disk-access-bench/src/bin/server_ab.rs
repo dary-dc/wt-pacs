@@ -175,9 +175,10 @@ async fn run(args: Args) -> Result<()> {
     Ok(())
 }
 
-/// Where a pass starts: the clock, and the server's CPU and RSS.
+/// Where a pass starts: the clock, the client's CPU, and the server's CPU and RSS.
 struct Mark {
     wall: Instant,
+    client_cpu: u128,
     server: Option<(u32, u128, u64)>,
 }
 
@@ -188,7 +189,7 @@ impl Mark {
             None => None,
         };
         peak.store(server.map_or(0, |(_, _, rss0)| rss0), Ordering::Relaxed);
-        Ok(Self { wall: Instant::now(), server })
+        Ok(Self { wall: Instant::now(), client_cpu: proc_cpu(std::process::id())?, server })
     }
 }
 
@@ -203,6 +204,8 @@ fn print_row(args: &Args, header: bool, mark: &Mark, peak: &AtomicU64, mut lats:
         None => ("-".to_string(), "-".to_string()),
     };
     let asks_per_s = n as f64 * 1e9 / wall_ns.max(1) as f64;
+    // On stderr so the row keeps the columns the other scripts rewrite by position.
+    eprintln!("client_cpu_ns={}", proc_cpu(std::process::id())?.saturating_sub(mark.client_cpu));
     lats.sort_unstable();
     if header && !args.no_header {
         println!(
@@ -243,12 +246,11 @@ async fn idle(args: &Args, digests: &Option<Arc<Vec<u64>>>) -> Result<()> {
         let endpoint = client_endpoint(Some(Duration::from_secs(3)))?;
         let connection = connect(&endpoint, &args.url).await?;
         let (mut control, recv) = connection.open_bi().await.context("open bi")?.await.context("bi ready")?;
-        let mut media = connection.accept_uni().await.context("accept media uni")?;
         let (depth, step, start) = (args.depth.max(1), args.step.max(1), args.start.unwrap_or(0));
-        served += on_demand(&mut control, &mut media, depth, args.asks, frames, step, start, None, digests).await?.len();
+        served += on_demand(&mut control, &connection, depth, args.asks, frames, step, start, None, digests).await?.len();
         let gap = Duration::from_micros(args.gap_us);
-        served += fill(&mut control, &mut media, args.fill.min(frames as usize), Some(0), gap, digests).await?.len();
-        held.push((endpoint, connection, control, recv, media));
+        served += fill(&mut control, &connection, args.fill.min(frames as usize), Some(0), gap, digests).await?.len();
+        held.push((endpoint, connection, control, recv));
     }
     let cpu_ns_per_frame = proc_cpu(pid)?.saturating_sub(cpu0) / served.max(1) as u128;
     tokio::time::sleep(Duration::from_millis(args.hold_ms)).await;
@@ -307,10 +309,9 @@ async fn connect(
 }
 
 struct Session {
-    _connection: Connection,
+    connection: Connection,
     control: SendStream,
     _reply: RecvStream,
-    media: RecvStream,
     k: usize,
 }
 
@@ -322,13 +323,12 @@ impl Session {
             .context("open bi")?
             .await
             .context("bi ready")?;
-        let media = connection.accept_uni().await.context("accept media uni")?;
-        Ok(Self { _connection: connection, control, _reply: reply, media, k })
+        Ok(Self { connection, control, _reply: reply, k })
     }
 
     /// Each value timed, and the asks it covers.
     async fn ask(&mut self, args: &Args, digests: &Option<Arc<Vec<u64>>>) -> Result<(Vec<u64>, usize)> {
-        let (control, media, frames, step) = (&mut self.control, &mut self.media, args.frames.max(1), args.step.max(1));
+        let (control, media, frames, step) = (&mut self.control, &self.connection, args.frames.max(1), args.step.max(1));
         let start = match args.disjoint {
             true => Some(args.start.unwrap_or(0) + (self.k * args.asks) as u32 * step),
             false => args.start,
@@ -352,7 +352,7 @@ impl Session {
 
 async fn on_demand(
     control: &mut SendStream,
-    media: &mut RecvStream,
+    media: &Connection,
     depth: u32,
     asks: usize,
     frames: u32,
@@ -365,6 +365,7 @@ async fn on_demand(
     let mut sent = Vec::with_capacity(asks);
     let mut lats = Vec::with_capacity(asks);
     let mut walls = Vec::new();
+    let mut early: Vec<(u32, Instant)> = Vec::new();
     let size = burst.unwrap_or(asks).max(1);
     let mut next_send = 0usize;
     let mut next_recv = 0usize;
@@ -379,19 +380,24 @@ async fn on_demand(
             sent.push(Instant::now());
             next_send += 1;
         }
-        // Pairing envelope n with ask n is the whole timing model; check it rather than assume.
-        let (idx, data) = read_envelope(media).await?;
-        check(digests, idx, &data)?;
-        anyhow::ensure!(
-            idx == plan(next_recv),
-            "envelope {idx} answered ask {} ({})",
-            next_recv,
-            plan(next_recv)
-        );
-        lats.push(sent[next_recv].elapsed().as_nanos() as u64);
+        // A frame a stream: they can land out of ask order, so each is timed when it lands and paired by index.
+        let want = plan(next_recv);
+        let landed = loop {
+            if let Some(at) = early.iter().position(|&(idx, _)| idx == want) {
+                break early.swap_remove(at).1;
+            }
+            let (idx, data) = read_envelope(media).await?;
+            check(digests, idx, &data)?;
+            anyhow::ensure!(
+                (next_recv..next_send).any(|k| plan(k) == idx),
+                "envelope {idx} answered no outstanding ask"
+            );
+            early.push((idx, Instant::now()));
+        };
+        lats.push(landed.duration_since(sent[next_recv]).as_nanos() as u64);
         next_recv += 1;
         if burst.is_some() && (next_recv % size == 0 || next_recv == asks) {
-            walls.push(sent[(next_recv - 1) / size * size].elapsed().as_nanos() as u64);
+            walls.push(landed.duration_since(sent[(next_recv - 1) / size * size]).as_nanos() as u64);
         }
     }
     Ok(if burst.is_some() { walls } else { lats })
@@ -399,7 +405,7 @@ async fn on_demand(
 
 async fn fill(
     control: &mut SendStream,
-    media: &mut RecvStream,
+    media: &Connection,
     asks: usize,
     start: Option<u32>,
     gap: Duration,
@@ -427,7 +433,10 @@ async fn fill(
     Ok(lats)
 }
 
-async fn read_envelope(recv: &mut RecvStream) -> Result<(u32, Vec<u8>)> {
+/// The next media stream holds one frame (docs/WIRE.md §Media streams); streams are accepted in the order opened.
+async fn read_envelope(media: &Connection) -> Result<(u32, Vec<u8>)> {
+    let mut recv = media.accept_uni().await.context("accept media uni")?;
+    let recv = &mut recv;
     let mut head = [0u8; 4];
     read_exact(recv, &mut head).await?;
     let mut body = vec![0u8; u32::from_be_bytes(head) as usize];

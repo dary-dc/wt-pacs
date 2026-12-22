@@ -2140,6 +2140,12 @@ page-cache eviction.
 S1 is ~1 h and needs free disk of ~1.25 × RAM (#88 sized its series at ≥ 67 GB for 12 rounds). It reuses `exec_gap.sh`'s
 co-tenant and `server_ab --spread`; the stepping and pacing are new lab code (~+60, D).
 
+### The readers of asked frames (2026-12-22)
+
+How many reads at once and ring or pool, kept apart, with the pool's 512 threads against each device and the session
+count where a run can tell the arms apart: theory and a protocol, not run,
+[`../disk-access/evidence/asked-frame-readers.md`](../disk-access/evidence/asked-frame-readers.md).
+
 ### The questions
 
 1. **Order.** Run S1, the ladder, before any further lever A/B, and A/B only what binds at its saturation point?

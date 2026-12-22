@@ -20,6 +20,8 @@ measured, and every result names its fixtures.
 
 ## In flight
 
+* **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): 2nd fix reviewed 12-22,
+  ready: fill misses printed unjudged; 3 hosts' runs next.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The

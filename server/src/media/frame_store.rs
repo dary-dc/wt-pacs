@@ -28,6 +28,8 @@ pub struct FrameStore {
     file: File,
     index: Vec<(u64, u32)>,
     nowait: bool,
+    /// Every probe returns nothing while `nowait` stays as probed, so a ring is still built.
+    miss_every_probe: bool,
     /// Test-only ceiling on one `read_at_nowait`, for forcing a partial hit.
     #[cfg(test)]
     nowait_cap: Option<usize>,
@@ -53,6 +55,7 @@ impl FrameStore {
     pub fn with_index(file: File, index: Vec<(u64, u32)>, probe_at: u64) -> Self {
         Self {
             nowait: probe_nowait(&file, probe_at),
+            miss_every_probe: false,
             file,
             index,
             #[cfg(test)]
@@ -90,7 +93,7 @@ impl FrameStore {
     /// Never waits, which is what makes it safe on the executor. A short return means the
     /// rest must be read where blocking is allowed; `0` also means the flag was refused.
     pub fn read_at_nowait(&self, buf: &mut [u8], offset: u64) -> Result<usize> {
-        if !self.nowait {
+        if !self.nowait || self.miss_every_probe {
             return Ok(0);
         }
         #[cfg(test)]
@@ -165,6 +168,12 @@ impl FrameStore {
     /// a lab run can rely on — CLAUDE.md#measurement. Reachable in a build for `--force-pool-reads`.
     pub fn force_pool_reads(&mut self) {
         self.nowait = false;
+    }
+
+    /// Force a miss as `force_pool_reads` does, but a tile miss still takes the ring where one is
+    /// allowed, so ring and pool arms both read every frame cold. `docs/disk-access/evidence/asked-frame-readers.md`.
+    pub fn force_misses(&mut self) {
+        self.miss_every_probe = true;
     }
 
     #[cfg(test)]

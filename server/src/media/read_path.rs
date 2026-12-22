@@ -1294,6 +1294,41 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// `force_misses` reads every frame cold through the path each arm takes: the ring at one slot
+    /// and at four where `RWF_NOWAIT` is honoured, the pool under `ReadMode::Pool`, every frame
+    /// whole and every read a miss. docs/disk-access/evidence/asked-frame-readers.md
+    #[test]
+    #[cfg(feature = "uring")]
+    fn forced_misses_reach_the_ring_and_the_pool_alike() {
+        let dir = scratch("force-misses");
+        let path = write_bundle(&dir, 12, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        if !store.nowait_supported() {
+            eprintln!("SKIPPED: this filesystem refuses RWF_NOWAIT, so no ring is ever wanted");
+            std::fs::remove_dir_all(&dir).ok();
+            return;
+        }
+        store.force_misses();
+        let store = Arc::new(store);
+        let plan: Vec<u32> = (0..12).map(|i| i * 5 % 12).collect();
+        for (mode, slots, ring) in [(ReadMode::Auto, 1, true), (ReadMode::Auto, 4, true), (ReadMode::Pool, 1, false), (ReadMode::Pool, 4, false)] {
+            store.reset_pool_starts();
+            let mut tile = TileReader::new(mode, Arc::clone(&store), slots);
+            let rt = rt();
+            for (i, &frame) in plan.iter().enumerate() {
+                let upcoming = spans(&store, &plan[i + 1..plan.len().min(i + 4)]);
+                let out = rt.block_on(tile.read(store.frame_span(frame), &upcoming)).expect("read");
+                assert_eq!(&out[..], &frame_pattern(frame, LEN)[..], "{mode:?}/{slots}: frame {frame} came back wrong");
+            }
+            let stats = tile.stats();
+            assert_eq!((stats.hits, stats.misses), (0, 12), "{mode:?}/{slots}: a forced miss was served as a hit");
+            assert_eq!(tile.ring_built(), ring, "{mode:?}/{slots}: the ring was not the path taken");
+            assert_eq!(store.pool_starts(), if ring { 0 } else { 12 }, "{mode:?}/{slots}: pool reads");
+            assert_eq!(stats.peak_named as usize, slots, "{mode:?}/{slots}: frames named at once");
+        }
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     /// **The container trap**: where `RWF_NOWAIT` is refused every read reports a miss, so
     /// a ring keyed on the shortfall alone would then serve every *warm* read.
     #[test]

@@ -2,7 +2,7 @@
 //! override steps, never the story. `docs/adr/telemetry-server-pipeline.md`.
 
 use crate::media::frame_store::{FrameSpan, FrameStore};
-use crate::media::read_path::{FillReader, ReadMode, ReadStats, TileReader, TILE_SLOTS};
+use crate::media::read_path::{FillReader, ReadMode, ReadStats, TileReader};
 use crate::transport::link::Link;
 use crate::transport::planner::Next;
 use anyhow::Result;
@@ -45,6 +45,8 @@ pub(crate) struct ProductPipeline {
     fill: Option<FillReader>,
     tile: Option<TileReader>,
     mode: ReadMode,
+    /// `TILE_SLOTS` but under `--ask-slots`.
+    slots: usize,
     /// Row 259's lab arm T1: `--advise-tile-names`.
     advise_past_slots: bool,
     fills: u64,
@@ -53,13 +55,14 @@ pub(crate) struct ProductPipeline {
 }
 
 impl ProductPipeline {
-    pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode, advise_past_slots: bool) -> Self {
+    pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode, slots: usize, advise_past_slots: bool) -> Self {
         Self {
             store,
             link,
             fill: None,
             tile: None,
             mode,
+            slots,
             advise_past_slots,
             fills: 0,
             #[cfg(feature = "lab-frame-cache")]
@@ -119,7 +122,7 @@ impl FramePipeline for ProductPipeline {
 
 impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        let Self { store, fill, tile, mode: read_mode, advise_past_slots, fills, .. } = self;
+        let Self { store, fill, tile, mode: read_mode, slots, advise_past_slots, fills, .. } = self;
         let span = store.frame_span(frame);
         let ahead = ahead(store, next);
         match next {
@@ -131,7 +134,7 @@ impl ProductPipeline {
             }
             Next::Tiles(_) => {
                 tile.get_or_insert_with(|| {
-                    let reader = TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS);
+                    let reader = TileReader::new(*read_mode, Arc::clone(store), *slots);
                     if *advise_past_slots { reader.advising_past_slots() } else { reader }
                 })
                 .read(span, &ahead)
@@ -225,6 +228,7 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::media::read_path::TILE_SLOTS;
 
     /// A series of `frames` frames, each a different length, so a span cannot match by luck.
     fn series(path: &std::path::Path, frames: u32) {
@@ -368,9 +372,29 @@ mod tests {
             .map(|s| (s.offset, u64::from(s.len)))
             .collect();
         for (flag, want) in [(false, vec![]), (true, past)] {
-            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, flag);
+            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, TILE_SLOTS, flag);
             rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect()))).expect("read");
             assert_eq!(store.take_advice(), want, "advise_tile_names={flag}");
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// `--ask-slots` reaches the tile reader, and at one slot `--advise-tile-names` advises every
+    /// name the planner gives: the asked-frame readers' arm 2. docs/disk-access/evidence/asked-frame-readers.md
+    #[test]
+    fn the_ask_slots_lever_sets_where_tile_advice_starts() {
+        let path = std::env::temp_dir().join(format!("wtpacs-ask-slots-{}.sbnd", std::process::id()));
+        series(&path, 8);
+        let store = Arc::new(FrameStore::open(&path).expect("open store"));
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
+        for slots in [1usize, 2, TILE_SLOTS] {
+            let want: Vec<(u64, u64)> = (slots as u32..8)
+                .map(|f| store.frame_span(f))
+                .map(|s| (s.offset, u64::from(s.len)))
+                .collect();
+            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Pool, slots, true);
+            rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect()))).expect("read");
+            assert_eq!(store.take_advice(), want, "ask_slots={slots}");
         }
         let _ = std::fs::remove_file(&path);
     }
@@ -386,7 +410,7 @@ mod tests {
 
         let sessions = 8;
         let pipelines: Vec<ProductPipeline> = (0..sessions)
-            .map(|_| ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, false))
+            .map(|_| ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, TILE_SLOTS, false))
             .collect();
 
         for (n, pipeline) in pipelines.iter().enumerate() {

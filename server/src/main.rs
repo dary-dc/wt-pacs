@@ -163,10 +163,12 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial",
-            "--advise-tile-names", "--fill-resumes-after-asks",
+            "--advise-tile-names", "--fill-resumes-after-asks", "--ask-slots", "1",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
+            force_misses: false,
+            ask_slots: Some(1),
             hold_sessions: true,
             stall_after_bytes: Some(7),
             segmentation_offload: false,
@@ -177,5 +179,7 @@ mod tests {
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
+        let misses = LabLevers { force_misses: true, ..LabLevers::default() };
+        assert_eq!(parse(&["--force-misses"]).lab, misses);
     }
 }
