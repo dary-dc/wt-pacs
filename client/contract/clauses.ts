@@ -659,8 +659,8 @@ async function anUnreadableEnvelopeStopsItsStreamAlone(rig: SessionRig, check: C
   s.close();
 }
 
-/** **A frame the want dropped stops its own stream**, in flight or arriving before the next fill: the fill's other
- *  frames, an ask in flight and the session go on, and the stopped frame fails nothing. docs/WIRE.md §A stop on a media stream ends that stream only */
+/** **A frame the want dropped stops its own stream**: the fill's other frames, an ask in flight and the session go on,
+ *  and the stopped frame fails nothing. docs/WIRE.md §A stop on a media stream ends that stream only */
 async function aFrameStoppedOnPurposeEndsItsStreamAlone(rig: SessionRig, check: Check) {
   if (rig.oneStream) return rig.oneStream(`${rig.name}: a frame stopped on purpose ends its own stream`);
   const s = await rig.open();
@@ -676,20 +676,13 @@ async function aFrameStoppedOnPurposeEndsItsStreamAlone(rig: SessionRig, check: 
   const body = enc.encode("in-flight".repeat(20));
   const [four, five, nine] = [4, 5, 9].map((i) => rig.pushFrameInFlight(i, body));
   await settle();
-  const stopped = s.stopFrames((i) => i === 3 || i === 5);
+  const stopped = s.stopFrames((i) => i === 5);
   await settle();
   check(stopped.join() === "4", `${rig.name}: only the refused frame with no ask on it is stopped (${stopped})`);
   check(four() && !five() && !nine(), `${rig.name}: its stream alone is cancelled (4 ${four()}, 5 ${five()}, 9 ${nine()})`);
   await rig.fake().pushFrame(3, enc.encode("three"));
   await settle();
   check(got.join() === "3" && named.length === 0, `${rig.name}: the fill goes on and the stopped frame fails nothing (got ${got}, failed ${named})`);
-  const [late, wanted] = [6, 5].map((i) => rig.pushFrameInFlight(i, body));
-  await settle();
-  check(late() && !wanted(), `${rig.name}: a refused frame arriving later is stopped at its head (6 ${late()}, 5 again ${wanted()})`);
-  s.fillFrames(6, 7, () => {});
-  const next = rig.pushFrameInFlight(6, body);
-  await settle();
-  check(!next(), `${rig.name}: a new fill ends the refusal`);
   check(!(await rig.fake().didClose()), `${rig.name}: the session stays open`);
   asked.catch(() => {});
   s.close();

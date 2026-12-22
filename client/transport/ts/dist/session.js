@@ -62,8 +62,6 @@ var FrameSession = class {
   reads = 0;
   /** A WebTransport media stream's stop, by the frame its envelope head named; none over a WebSocket. */
   carrying = /* @__PURE__ */ new Map();
-  /** The last `stopFrames`' want, until the next fill: a frame it refuses is stopped at its head when it arrives later. */
-  keep = null;
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   closedReason = null;
   wire;
@@ -142,7 +140,6 @@ var FrameSession = class {
     const release = () => this.carrying.get(carried) === stop && this.carrying.delete(carried);
     const onHead = (index) => {
       if (stoppable) this.carrying.set(carried = index, stop);
-      if (stoppable && this.refuses(index)) return this.stopOne(index);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -183,25 +180,20 @@ var FrameSession = class {
     });
   }
   /**
-   * Stops the media stream of every frame in flight that `keep` refuses and no ask waits on, and of each such frame
-   * arriving before the next fill, owed by nothing so its cut fails nothing; the server drops its rest and serves on.
-   * Returns the frames stopped now. docs/WIRE.md §A stop on a media stream ends that stream only
+   * Stops the media stream of every frame in flight that `keep` refuses and no ask waits on, owed by nothing so its cut
+   * fails nothing; the server drops its rest and serves on. Returns the frames stopped. docs/WIRE.md §A stop on a media stream ends that stream only
    */
   stopFrames(keep) {
-    this.keep = keep;
-    const stopped = [...this.carrying.keys()].filter((i) => this.refuses(i));
-    for (const i of stopped) this.stopOne(i);
+    const stopped = [];
+    for (const [index, stop] of this.carrying) {
+      if (keep(index) || this.waiters.has(index)) continue;
+      this.carrying.delete(index);
+      this.fill?.pending.delete(index);
+      stopped.push(index);
+      void stop().catch(() => {
+      });
+    }
     return stopped;
-  }
-  refuses(frameIndex) {
-    return this.keep !== null && !this.keep(frameIndex) && !this.waiters.has(frameIndex);
-  }
-  stopOne(frameIndex) {
-    const stop = this.carrying.get(frameIndex);
-    this.carrying.delete(frameIndex);
-    this.fill?.pending.delete(frameIndex);
-    void stop?.().catch(() => {
-    });
   }
   /** `onHead` runs once the frame's envelope head is read, before its body. */
   async requestFrame(frameIndex, onHead) {
@@ -237,7 +229,6 @@ var FrameSession = class {
     const pending = /* @__PURE__ */ new Set();
     for (let i = from; i <= to; i++) pending.add(i);
     this.fill = { pending, askMs, onFrame, onError };
-    this.keep = null;
     return askMs;
   }
   async endStream() {
