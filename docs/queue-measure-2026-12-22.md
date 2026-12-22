@@ -225,6 +225,14 @@ Closes 2026-12-29 23:59 UTC.
 | FILL-STOPS-SHORT-REVIEW | 12-22 16:30 | FILL-STOPS-SHORT done | blind, §Reviews; not merged | 12-28 12:00 |
 | ISOLATION-NEED (appended by LAB-OUT-OF-PRODUCT, 12-22 19:45) | 12-22 19:45 | LAB-OUT-OF-PRODUCT-REVIEW done | `claude/isolation-need` from `claude/release-v0`; a page; a draft PR only if a change is proposed | 12-27 12:00 |
 | ISOLATION-NEED-REVIEW | 12-22 19:45 | ISOLATION-NEED done | blind, §Reviews; not merged | 12-28 12:00 |
+| WEBSOCKET-FALLBACK (from here: added by the owner's word) | 12-22 17:20 | WEBSOCKET-FALLBACK-DESIGN-REVIEW done | `claude/websocket-fallback-build` from `claude/release-v0`; draft PR | 12-26 12:00 |
+| WEBSOCKET-FALLBACK-REVIEW | 12-22 17:20 | WEBSOCKET-FALLBACK done | blind, §Reviews; not merged | 12-27 12:00 |
+| AV1-LOSSLESS-TO-LAB | 12-22 17:20 | AV1-UNUSED-OUT-REVIEW done | `claude/av1-lossless-to-lab` from `claude/release-v0`, `claude/av1-unused-out` merged in; draft PR | 12-26 12:00 |
+| AV1-LOSSLESS-TO-LAB-REVIEW | 12-22 17:20 | AV1-LOSSLESS-TO-LAB done | blind, §Reviews; not merged | 12-27 12:00 |
+| DISK-READERS-PLAN | 12-22 17:20 | — | `claude/disk-readers`: a page and the arms behind lab levers, nothing timed for a verdict; draft PR | 12-25 12:00 |
+| DISK-READERS-PLAN-REVIEW | 12-22 17:20 | DISK-READERS-PLAN done | blind, an advocate for each arm; not merged | 12-26 12:00 |
+| IMAGE-PUSH-RETRY | 12-22 17:20 | — | `claude/image-push-retry` from `claude/release-v0`; draft PR | 12-23 20:00 |
+| IMAGE-PUSH-RETRY-REVIEW | 12-22 17:20 | IMAGE-PUSH-RETRY done | blind, §Reviews; not merged | 12-24 20:00 |
 
 ## The phone: one sitting
 
@@ -1411,3 +1419,45 @@ change of default made without the owner's word. Nothing run on a phone or the l
 Blind, §Reviews: each need traced to the code and its source, the test mutated, nothing outside the brief changed; ends
 "ready to merge: branch, commit" or fix rows.
 
+### WEBSOCKET-FALLBACK
+
+*The owner, 2026-12-22:* the automatic fallback in place of the race. *Plan.* `websocket-fallback.md`'s recommendation (`claude/websocket-fallback`): **B**, the WebSocket after a failed WebTransport dial, remembered for that host for a day; then **C**, the WebSocket after a stalled
+session; the race and its checks removed. The review's m1 to m5 closed (the memory kept where the downloader's worker can reach it, not `localStorage`). Smallest form; B and C in separate commits, so C can be dropped alone. A refused series and a server that is down never count as a failed
+dial, and nothing is remembered then. The product's own viewer shows each case: UDP swallowed, no `WebTransport`, a session gone silent, both down, a network change (it must not move a healthy reader to the WebSocket for a day). Tests fail first and are mutated. Report lines added and removed.
+
+### WEBSOCKET-FALLBACK-REVIEW
+
+By §Reviews; look for a reader who is moved to the WebSocket for no reason, and for how they come back.
+
+### AV1-LOSSLESS-TO-LAB
+
+*The owner, 2026-12-22:* no phone run for lossless AV1; its code goes to the lab. *Plan.* COMPLEXITY-SUMMARY item 4, what AV1-UNUSED-OUT left: the ingest's lossless AV1 options and the decoder's paths only they need, into `lab/`. First list each path and who uses it: **the lossy AV1 view stays whole**,
+and any path it shares (the split high and low payload, the colour transforms, the 12-bit decode) stays and is named. A lossless AV1 payload then fails by name in the product. The lab can still encode and decode one. Lines removed, the absence shown, CI's gate green. Any phone plan that still lists the run drops it.
+
+### AV1-LOSSLESS-TO-LAB-REVIEW
+
+By §Reviews; show that every lossy AV1 series still decodes to the same bytes.
+
+### DISK-READERS-PLAN
+
+*The owner, 2026-12-22:* more data on the disk readers, on more machines, against simpler ones; perhaps the reader of asked frames can be simpler, or the fill's better. *Decides:* COMPLEXITY-SUMMARY items 2 (io_uring) and 9 (four reads at once), and with them the planner's list of coming frames.
+*Start from* `docs/adr/disk-access.md` (§2, §6 P0, §11, *Proposed: disk reading at scale*) and `docs/queue/WASTE-DISK/page.md`; repeat nothing settled there. *Plan.* Theory first, then a protocol, then the arms ready to run; **no verdict from a cloud container**.
+Arms, simplest first: (1) one reader for both uses: the inline probe, then the pool, one read at a time; (2) the same with the kernel told of the coming asked frames (`WILLNEED`) and no slots, whether that alone fills the device's queue without a ring or a thread each (row 259's advice was past the slots, another question);
+(3) the pool with four slots; (4) the ring with one slot; (5) today. For the fill: today's, and only what theory says can beat it. Two questions kept apart, since today's design mixes them: *how many reads at once*, and *ring or pool*.
+*Scale, in theory first:* when do blocked reads reach the pool's 512 threads, by device (its queue, its IOPS, a network volume's latency), miss share and sessions, against where the device itself is full; what raising or bounding the pool costs. Say at which session count a run could tell the arms apart.
+*Measured for each arm:* the reader's wait at the client (p50, p99), server CPU a frame, threads, memory a session, at 1, 16, 64 and 256 cold sessions; interleaved, the miss forced as `CLAUDE.md` §Measurement says or on a series larger than memory. One command a host, a time and disk budget printed first, `nice` and pinned, safe on a machine in use;
+for a workstation with NVMe, the lab host, and an ARM cloud host. The runs are not this row's: the coordinator schedules them. *Also:* the planner and the ask channel each hold up to 8 asks; say whether one is enough under each arm, and what breaks with a channel of one.
+*Names:* `tile` in `TileReader` and `TILE_SLOTS` is a word HTJ2K and AV1 use for something else (`CLAUDE.md` §Names). Propose one name from the glossary's own words (an *asked frame* beside a *fill*); the rename waits for the decision, which may delete the type.
+
+### DISK-READERS-PLAN-REVIEW
+
+By §Reviews, an advocate for each arm: is any arm below its best, can the protocol tell the arms apart on each host, does the page keep the two questions apart.
+
+### IMAGE-PUSH-RETRY
+
+*From* the coordinator: `image.yml` failed at `822bfd511` and `55da266aa` at the step that pushes the prod images. The images built; the registry took some and not others (at `55da266aa` the amd64 server's went, the amd64 web's did not; at `822bfd511` the amd64 server's did not), and the other platform was cancelled each time, so the dev images were never built. *A third time at `524e57ed0` (17:19), on arm64.* No image of the release's tip is published until this is fixed, so it comes before the rest.
+*Plan.* The cause first, from the run's log if it can be read, else from what the registry holds: a registry error that passes, or ours. If it passes: each push tried again a few times with a pause, one platform's failure not cancelling the other, nothing else. No new permission or secret. Then say whether the dev images build after the telemetry move; if a worker cannot run them, build the dev set by its recipe and say what was not run.
+
+### IMAGE-PUSH-RETRY-REVIEW
+
+By §Reviews; a push that always fails must still end red.
