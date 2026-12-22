@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 02:08 UTC
-heartbeat: 2026-12-22 02:38 UTC
+heartbeat: 2026-12-22 02:56 UTC
 by: BjVnCZyY
 outputs: claude/htj2k-transports 1758071e0+ (probe workflow), PR 603
 
@@ -19,6 +19,7 @@ Checked by: the mutants firing; check 2's tallies; the page's commit cited in ev
 
 ## Resume
 
+2026-12-22 02:56 UTC: container restarted 02:5x; GET path and TUN drop log committed (8b550fc82, ad5b4bf69, unpushed), finishing gate and push. Next: the driver.
 2026-12-22 02:38 UTC: build in flight: server lab-get H3 with Range + TUN drop log (fixture, nginx, runner setup pushed). Next: the driver.
 2026-12-22 02:30 UTC: fixture (dbts_b1 HTJ2K, series.bin envelopes + index, §9 sizes matched as codestream bytes), nginx 1.29.8 from the web image's digest, runner setup green (runs 50952981093, 50954050624) at 3e1e24442/a32b4fb55. In flight: server lab-get H3 with Range + TUN drop log. Next: the driver.
 2026-12-22 02:12 UTC: probe on ubuntu-24.04 runners (1758071e0, then the modprobe fix): user netns, /dev/net/tun, bbr (after modprobe tcp_bbr) and tcp_notsent_lowat 16384 writable in the netns; nginx 1.24 stock there, product ships 1.29. Next: the build owed by §8 (server lab-get H3 with Range + TUN drop log; fixture + nginx; driver), then the pilot workflow.
