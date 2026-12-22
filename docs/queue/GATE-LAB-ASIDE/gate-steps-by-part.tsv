@@ -1,0 +1,136 @@
+# gate-steps.tsv (gate run 50850980975, aa8e4958e, 2026-12-21, ubuntu-24.04, caches warm) with each run() call's part in scripts/gate.sh at claude/gate-lab-aside; client/telemetry and the type-check were lab/client-telemetry at aa8e4958e, product since
+seconds	part	run
+1	product	run 1 scripts/comment_budget.sh
+0	product	run 1 bash -c 'over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (
+2	product	run 1 python3 scripts/check_links.py
+0	product	run 1 python3 scripts/check_links_test.py
+2	product	run 1 scripts/check_personal_paths.sh
+0	product	run 1 scripts/patch_crate.sh quinn --check
+0	lab	run 1 bash -c 'for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done; echo "arms apply"'
+0	product	run 1 bash deploy/seccomp-uring.sh --check
+1	product	run 1 "$PYTHON" deploy/server_notices.py --check
+5	product	run 40 "$PYTHON" scripts/dep_audit.py
+1	product	run 1 sh deploy/web-files_test.sh
+0	product	run 1 sh deploy/entrypoint_test.sh
+0	product	run 1 "$PYTHON" deploy/visit_kept_test.py
+47	product	run 1 bash scripts/demo-pair_test.sh
+1	product	run 1 bash scripts/start-worker_test.sh
+1	product	run 1 "$PYTHON" scripts/start-worker-ready_test.py
+0	product	run 1 "$PYTHON" scripts/start-worker_guard_test.py
+2	product	run 1 env PYTHON="$PYTHON" bash scripts/demo-series_test.sh
+2	product	run 1 bash client/transport/ts/build.sh
+0	product	run 1 bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 && echo "session.js rebuilt to its pin" \
+1	product	run 1 node client/transport/ts/test/run.mjs
+0	product	run 1 bash client/transport/ts/product_test.sh
+0	product	run 1 bash lab/client-telemetry/build.sh
+0	product	run 1 node lab/client-telemetry/test/run.mjs
+0	product	run 1 node lab/client-telemetry/test/session.mjs
+0	product	run 1 node client/decode/htj2k.test.mjs
+0	product	run 1 node client/decode/decoder.test.mjs
+1	product	run 1 node client/decode/wasm-glue.test.mjs
+0	product	run 1 node client/decode/xxh3.test.mjs
+5	product	run 1 node client/transport/downloader.test.mjs
+0	product	run 1 node client/transport/consumer.test.mjs
+0	product	run 1 node client/transport/cache.test.mjs
+1	product	run 2 node client/decode/av1.test.mjs
+1	product	run 1 python3 server/dev-server.test.py
+0	product	run 1 bash server/scripts/gen_dev_cert_test.sh
+0	product	run 1 node client/paint/voi.test.mjs
+1	product	run 1 node client/view/controller.test.mjs
+60	product	run 1 node client/view/window.test.mjs
+0	product	run 1 node client/viewer/list.test.mjs
+0	product	run 1 node client/viewer/dial-link.test.mjs
+0	product	run 1 node client/viewer/pair.test.mjs
+0	product	run 1 node client/viewer/pair-source.test.mjs
+0	product	run 1 node client/viewer/fullscreen.test.mjs
+1	product	run 1 node scripts/pair-check.test.mjs
+0	product	run 1 node client/viewer/screen.test.mjs
+0	product	run 1 node client/viewer/strip.test.mjs
+0	product	run 1 node client/viewer/slider.test.mjs
+0	product	run 1 node client/viewer/touch.test.mjs
+0	product	run 1 node client/viewer/telemetry.test.mjs
+0	product	run 1 node client/viewer/viewer-names.test.mjs
+0	product	run 1 node client/view/depth-cut.test.mjs
+0	product	run 1 node client/view/view.test.mjs
+0	product	run 1 node client/view/view-worker.test.mjs
+0	product	run 1 node client/view/presets.test.mjs
+1	product	run 1 node client/view/clock.test.mjs
+0	product	run 1 node lab/frame-clock/measure.test.mjs
+0	product	run 1 node lab/viewer/start-summary.test.mjs
+0	product	run 1 bash client/scripts/check_worker_safe.sh
+0	product	run 1 grep -F '<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>' client/viewer/index.html
+19	product	run 2 node client/contract/run.mjs
+51	product	run 12 bash client/contract/run_browser.sh
+133	product	run 20 bash client/viewer/run_check.sh
+1	product	run 1 node client/decode/depth-cut.browser.mjs
+3	product	run 1 bash scripts/av1-webcodecs-check_test.sh
+29	product	run 1 node client/viewer/crafted.mjs
+3	product	run 2 node lab/page-open/stale-port.mjs
+7	product	run 6 node client/paint/settle-check.mjs
+4	product	run 1 env PYTHON="$PYTHON" node client/paint/check.mjs --zoom1
+6	product	run 1 bash -c "cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../lab/client-telemetry/tsconfig.json && npx tsc -p ../../
+0	product	run 1 "$PYTHON" ingest/coded-frames/merge_test.py
+1	product	run 1 "$PYTHON" ingest/from-dicom/from_dicom_test.py
+11	product	run 1 cargo build --release --quiet -p from-parser -p pack-series
+1	product	run 2 cargo test -p from-parser --quiet
+1	product	run 1 "$PYTHON" ingest/from-parser/same_test.py
+7	product	run 1 cargo build --release --quiet -p pack-series
+2	product	run 1 "$PYTHON" ingest/from-dicom/end_to_end_test.py "$INGEST_BUILD"
+13	product	run 1 env DATA="$data" PYTHON="$PYTHON" bash scripts/stacks_end_to_end.sh
+4	product	run 1 "$PYTHON" ingest/coded-frames/lossy_test.py "$INGEST_BUILD"
+1	product	run 1 "$PYTHON" ingest/coded-frames/pair_contract_test.py "$INGEST_BUILD"
+4	native	run 1 cargo test -p native-client --features decode --quiet -- decode:: view::
+0	lab	run 1 node lab/order.test.mjs
+0	lab	run 1 node scripts/perf_campaign.test.mjs
+0	lab	run 1 node lab/viewer/levers.test.mjs
+0	lab	run 1 node lab/phone/beacon.test.mjs
+0	lab	run 1 sh lab/phone/read-path_test.sh
+0	lab	run 1 "$PYTHON" lab/phone/link_test.py
+0	lab	run 1 "$PYTHON" lab/phone/fill_test.py
+0	lab	run 1 node lab/viewer/trace.test.mjs
+1	product	run 1 python3 lab/net-client/scrub_test.py
+0	lab	run 1 python3 lab/net-client/assign_test.py
+3	product	run 1 python3 lab/host/runner_test.py
+7	lab	run 1 python3 lab/host/arms_test.py
+24	lab	run 1 python3 lab/host/ceiling_test.py
+26	lab	run 1 "${as[@]}" bash lab/host/egress-profile_test.sh
+0	lab	run 1 node lab/devices/plan.test.mjs
+0	lab	run 1 python3 lab/devices/collector_test.py
+0	product	run 1 sh deploy/server_start_test.sh
+0	product	run 1 sh deploy/renew_test.sh
+2	product	run 1 sh deploy/deploy_test.sh
+0	product	run 1 sh deploy/host-setup_test.sh
+3	product	run 1 python3 deploy/agent_test.py
+1	lab	run 1 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
+0	lab	run 1 python3 lab/av1/provenance_test.py
+1	lab	run 1 "$PYTHON" lab/av1/fetch_data_test.py
+0	lab	run 1 python3 lab/scripts/exec_gap_summary_test.py
+18	product	run 1 cargo test -p series-server --quiet -- --nocapture
+20	product	run 1 cargo test -p series-server --features telemetry --quiet -- --nocapture
+3	native	run 1 cargo test -p native-client --quiet
+4	native	run 1 env VK_ICD_FILENAMES="$lvp" cargo test -p native-client --features paint --lib --quiet paint::
+2	native	run 1 env PYTHON="$PYTHON" VK_ICD_FILENAMES="$lvp" node client/paint/native.mjs --zoom1
+55	native	run 1 env VK_ICD_FILENAMES="$lvp" node client/paint/window.mjs
+2	product	run 1 cargo check -p series-server --no-default-features --all-targets --quiet
+1	product	run 1 cargo check -p series-server --features cert-compression --all-targets --quiet
+11	product	run 1 cargo test -p carrier --quiet
+4	product	run 1 cargo test -p sender --quiet
+2	product	run 1 cargo test -p fod -p frame-envelope -p from-disk -p series-bundle -p study-db -p pack-series -p check-fastpath -p pacs-verify --quiet
+6	product	run 1 cargo test -p pacs-receiver --quiet -- --nocapture
+0	product	run 1 bash -c 'd="$(mktemp -d)" && trap "rm -rf $d" EXIT && cargo run --quiet -p pack-series -- --metadata fixtures/us_cine_smoke/metadata.json \
+3	lab	run 1 cargo test -p cc-classify -p server-telemetry --quiet
+7	lab	run 1 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store --quiet'
+2	lab	run 1 bash -c "(cd lab/other-clients/go && go build -o /dev/null .) && (cd lab/page-open/h3-host && go build -o /dev/null .)"
+0	lab	run 1 cargo check --locked --quiet --manifest-path lab/other-clients/h3/Cargo.toml
+1	lab	run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
+3	lab	run 1 cargo test -p series-server --features lab-classify --quiet -- classify
+20	lab	run 1 cargo test -p series-server --features lab-levers --quiet
+4	lab	run 1 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever
+40	product	run 1 node scripts/perf_counts.mjs
+16	product	run 10 bash client/contract/run_wire.sh
+2	product	run 1 bash deploy/check_equivalence.sh --local
+200	product	run 1 bash -c 'out=client/decode/wasm/build/.rebuilt && rm -rf "$out" && OUT="$PWD/$out" bash client/decode/wasm/build/build.sh \
+0	product	run 1 bash client/scripts/check_telemetry_absent.sh
+1	product	run 1 bash server/scripts/check_telemetry_absent.sh
+0	product	run 1 bash scripts/check_lab_absent.sh
+# totals: product 766 s, lab 99 s, native 68 s

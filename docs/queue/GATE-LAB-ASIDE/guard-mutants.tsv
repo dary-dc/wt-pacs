@@ -1,0 +1,8 @@
+scrub	lab/net-client/scrub.py	unmutated exit 0	mutant exit 1	CAUGHT
+runner	lab/host/runner.py	unmutated exit 0	mutant exit 1	CAUGHT
+agent	deploy/agent.py	unmutated exit 0	mutant exit 1	CAUGHT
+deploy	deploy/deploy.sh	unmutated exit 0	mutant exit 1	CAUGHT
+renew	deploy/renew.sh	unmutated exit 0	mutant exit 1	CAUGHT
+server-start	deploy/server-start.sh	unmutated exit 0	mutant exit 1	CAUGHT
+host-setup	deploy/host-setup.sh	unmutated exit 0	mutant exit 1	CAUGHT
+lab-absent	Cargo.toml	unmutated exit 0	mutant exit 1	CAUGHT
