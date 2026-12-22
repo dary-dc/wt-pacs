@@ -62,6 +62,8 @@ Closes 2026-12-29 23:59 UTC.
 | HTJ2K-TRANSPORTS-RUN-REVIEW | 12-22 00:00 | HTJ2K-TRANSPORTS-RUN done | blind, §Reviews; not merged | 12-28 12:00 |
 | SHORT-TRANSFER-GAP | 12-22 00:00 | — | `claude/short-transfer-gap`; page, rows; draft PR | 12-25 12:00 |
 | SHORT-TRANSFER-GAP-REVIEW | 12-22 00:00 | SHORT-TRANSFER-GAP done | blind, §Reviews; not merged | 12-26 12:00 |
+| SHORT-TRANSFER-GAP-FIX | 12-22 02:00 | SHORT-TRANSFER-GAP-REVIEW done | `claude/short-transfer-gap`; page, rows; PR 610 updated | 12-27 12:00 |
+| SHORT-TRANSFER-GAP-FIX-REVIEW | 12-22 02:00 | SHORT-TRANSFER-GAP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-SESSION | 12-22 00:00 | — | `claude/safari-session`; workflow, rows; draft PR | 12-25 12:00 |
 | SAFARI-SESSION-REVIEW | 12-22 00:00 | SAFARI-SESSION done | blind, §Reviews; not merged | 12-26 12:00 |
 | ROOTLESS-PUBLISH-DROPS | 12-22 00:00 | — | `claude/rootless-publish`; rows, results; draft PR | 12-25 12:00 |
@@ -409,6 +411,23 @@ tests for the worst ones only (at most 10), each shown failing on its mutant. Eq
 painted for the wrong place, a session that never ends, arithmetic at the limits of a series. A finding counts only with a
 failing test or a reproduced run; the rest is listed apart as suspicion. No fix here: each confirmed defect says its smallest fix, and the review
 appends the fix rows for the serious ones. *Read first:* `docs/reviews/` and the known open defects in the line docs, to repeat none.
+
+### SHORT-TRANSFER-GAP-FIX
+
+*Plan.* Decides: how much of the short-transfer gap is our server's against a cold nginx. From
+`docs/queue/SHORT-TRANSFER-GAP-REVIEW/findings.md`, on `claude/short-transfer-gap`:
+* **B1**: nginx 1.29.8 starts at 12 000 B, as W does (source quoted there); S's 16 kB first flight is its page-warmed
+  connection. Simplest first: a dated, pre-registered section adding **S0**, the MP4 as the first request of a fresh
+  connection (its page from another origin), interleaved with W, S, WP, WIP by the page's rule, on the page's rig rebuilt.
+  Predictions written before the first counted row. Then correct in place the verdict, the plain words, the frame-0
+  sentence, `docs/transport/design.md`'s line and `docs/lines/transport.md` on its result.
+* **m1, m2** as the findings word them; nothing else.
+Checked by: rows recompute with `read.py`; the diff touches only the page, its rows and those lines.
+
+### SHORT-TRANSFER-GAP-FIX-REVIEW
+
+Blind, §Reviews: B1, m1 and m2 closed, the new section pushed before its rows, nothing else changed; ends "ready to merge:
+branch, commit" or fix rows.
 
 ### Reviews
 
