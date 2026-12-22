@@ -98,6 +98,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab's tools on one branch** (2026-12-22): `claude/lab-tools` from `claude/release-v0` `aa8e4958e` holds PRs 592,
   583, 590, 591, 586, 585 and 584, each merged at its reviewed commit; later runs name that build. Also pushed as
   `claude/release-lab-tools` for CI's gate. Its blind review is next; not merged into the release.
+* **The phone driver timed from ready** (2026-12-22): PR 614, `claude/switch-driver-from-ready` over `claude/lab-tools`.
+  Its review's blocker closed: `switches.py --offsets` gives each round's offset, so a void try runs again at its round's
+  `o_r` (§7's void paragraph names the command); a phone run now needs `--mobile-data-always-on`. Its fix's blind review
+  is next; not merged.
 
 ## PRs
 
@@ -118,7 +122,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * A network change split on a phone (`claude/network-change-theory:docs/transport/evidence/network-change.md` §6,
   measurements 1–3), with PR 583's tools: the worker's rows beside `phone_net.py`'s log, then `follow=` and
   `change=recycle`, driven by `switches.py`, timed from ready with §7's offsets since 2026-12-22
-  (`claude/switch-driver-from-ready`). Not run: logcat's line and `ip monitor` unseen on a phone.
+  (`claude/switch-driver-from-ready`), a void re-run with `--offsets`. Not run: logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer of two hosts on one phone, carrier and hour (2026-12-21):
   `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR 591 into
   `claude/release-v0`, not merged. Its review's blocker and findings closed 2026-12-21 (each open's view bytes at the
