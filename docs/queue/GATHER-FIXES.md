@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:11 UTC
-heartbeat: 2026-12-22 22:13 UTC
+heartbeat: 2026-12-22 22:18 UTC
 by: LEAW3y64
-outputs: claude/release-gather-fixes a5427fdc3
+outputs: claude/release-gather-fixes fcb29dc54
 
 ## Resume
 
+2026-12-22 22:18 UTC: List pushed (ledger 059925fc3). Merged on claude/release-gather-fixes to fcb29dc54: 644 622 650 629 waste-decode 652 645 643 639 636 659 649 634 662 660 (conflicts named in each merge's message). Next: 640, 642/666/670, 638, 641, 647 (drop web-base-check.yml), 665, 635, 668; then the studies; then line docs, gate, draft PR into claude/release-v0.
 2026-12-22 22:13 UTC: claude/release-gather-fixes from claude/release-v0 524e57ed0, PR 644 merged first (a5427fdc3). Classifying 46 candidates (scratch list); next: the list in docs/queue/GATHER-FIXES/list.md, then merges in stack order.
 2026-12-22 22:12 UTC: Claimed 22:12. Next: the list of candidate PRs (reviews ending ready to merge, not in claude/release-v0) to docs/queue/GATHER-FIXES/list.md, then claude/release-gather-fixes from claude/release-v0, IMAGE-PUSH-RETRY first.
 2026-12-22 22:11 UTC: claimed. Next: the brief.
