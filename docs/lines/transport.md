@@ -112,7 +112,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 | #622 | the WebSocket fallback: options and a recommendation (`claude/websocket-fallback`) | reviewed, no blocker; merged into `claude/websocket-fallback-build` |
-| (this) | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft, its review next |
+| #650 | the WebSocket fallback built: after a failed dial, remembered a day; after a silent session; the race removed (`claude/websocket-fallback-build`) | draft, its review next |
 
 ## Owed runs
 
