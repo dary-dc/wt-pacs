@@ -16,6 +16,7 @@ Ends "ready to merge: claude/list-connect-worker, <commit>" or fix rows with the
 
 ## Resume
 
+2026-12-22 19:28 UTC: plan pushed; diff read (4 files, in brief). Next: rerun lab/page-open/stale-port.mjs at cf6b51270 and ca89b2c07, mutants, unit tests
 2026-12-22 19:28 UTC: claimed. Next: the brief.
 
 ## Result
