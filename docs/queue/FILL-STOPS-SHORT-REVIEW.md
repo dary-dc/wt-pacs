@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:28 UTC
-heartbeat: 2026-12-22 20:32 UTC
+heartbeat: 2026-12-22 20:39 UTC
 by: voVZxrWE
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows + their reviews appended to th
 
 ## Resume
 
+2026-12-22 20:39 UTC: perf_counts: 9 as in the baseline on the fix (TS bundles built first). Next: scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/FILL-STOPS-SHORT-REVIEW/gate.log on 819aec0d5, then findings + done.
 2026-12-22 20:32 UTC: S1b rerun: fails on parent 3c77dbb6b, passes on fix; mutants: wrong-state killed, 'decoding' equivalent passes, theirs killed, only-head-held survives (test covers one held frame; minor). Next: perf_counts, gate --brief, findings.
 2026-12-22 20:30 UTC: page 8d22d7e72 before first counted row (17:41:45); seeds and interleave order checked; every window and decode count on the page recomputed from both rows files, all match. Next: rerun S1b on parent/fix, mutants, perf_counts, gate.
 2026-12-22 20:28 UTC: claimed. Next: the brief.
