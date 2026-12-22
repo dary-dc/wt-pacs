@@ -1,0 +1,10 @@
+## cold
+parent: n 5; serveKept calls 1803 (1802–1804); owed 810776 (810264–903662); dispatch 600 (600–600); read 0 (0–0); arrived 600 (600–637); busy 3220 (2939–3578); serveKept incl 536 (368–562); share % 16.6 (10.3–18.5)
+change: n 5; serveKept calls 1803 (1801–1803); owed 600 (600–600); dispatch 600 (600–600); read 0 (0–0); arrived 600 (600–600); busy 2670 (2636–3154); serveKept incl 1 (0–2); share % 0 (0–0.1)
+## reopen
+parent: n 5; serveKept calls 1798 (1798–1798); owed 808216 (808216–808216); dispatch 600 (600–600); read 1200 (1200–1200); arrived 0 (0–0); busy 1413 (1276–1479); serveKept incl 306 (295–322); share % 22.2 (20.7–23.1)
+change: n 5; serveKept calls 1798 (1798–1798); owed 808216 (808216–808216); dispatch 600 (600–600); read 1200 (1200–1200); arrived 0 (0–0); busy 1406 (1372–1707); serveKept incl 320 (296–387); share % 22.7 (21.6–22.9)
+cold firstPictureMs: parent 151 (109–180), change 135 (108–201); change slower in 3 of 7; ratio 0.894
+cold fillMs: parent 1287 (1047–1461), change 1213 (1082–1380); change slower in 3 of 7; ratio 0.943
+reopen firstPictureMs: parent 163 (130–198), change 180 (125–188); change slower in 4 of 7; ratio 1.104
+reopen fillMs: parent 977 (817–1265), change 1003 (833–1225); change slower in 5 of 7; ratio 1.027

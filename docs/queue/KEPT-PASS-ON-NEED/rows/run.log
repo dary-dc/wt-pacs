@@ -1,0 +1,93 @@
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/waste-client-fBe1CT/profile-tx8n2k/Default'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/tmp/waste-client-fBe1CT/profile-tx8n2k/Default'
+}
+
+Node.js v22.24.0
+count 0 parent round 0 cold: shown true filled true
+count 0 parent round 0 reopen: shown true filled true
+count 0 change round 0 cold: shown true filled true
+count 0 change round 0 reopen: shown true filled true
+count 1 change round 0 cold: shown true filled true
+count 1 change round 0 reopen: shown true filled true
+node:fs:1193
+  binding.rmdir(path);
+          ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/waste-client-ORG3HU/profile-YyWQOT/Default'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at node:internal/fs/rimraf:254:9
+    at Array.forEach (<anonymous>)
+    at _rmdirSync (node:internal/fs/rimraf:251:7) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/tmp/waste-client-ORG3HU/profile-YyWQOT/Default'
+}
+
+Node.js v22.24.0
+count 1 parent round 0 cold: shown true filled true
+count 1 parent round 0 reopen: shown true filled true
+count 2 change round 0 cold: shown true filled true
+count 2 change round 0 reopen: shown true filled true
+count 2 parent round 0 cold: shown true filled true
+count 2 parent round 0 reopen: shown true filled true
+count 3 parent round 0 cold: shown true filled true
+count 3 parent round 0 reopen: shown true filled true
+count 3 change round 0 cold: shown true filled true
+count 3 change round 0 reopen: shown true filled true
+count 4 change round 0 cold: shown true filled true
+count 4 change round 0 reopen: shown true filled true
+count 4 parent round 0 cold: shown true filled true
+count 4 parent round 0 reopen: shown true filled true
+time 0 change {"arm":"change","round":0,"label":"cold","firstPictureMs":165,"fillMs":1347}
+time 0 change {"arm":"change","round":0,"label":"reopen","firstPictureMs":132,"fillMs":915}
+time 0 parent {"arm":"parent","round":0,"label":"cold","firstPictureMs":109,"fillMs":1047}
+time 0 parent {"arm":"parent","round":0,"label":"reopen","firstPictureMs":153,"fillMs":910}
+time 1 change {"arm":"change","round":1,"label":"cold","firstPictureMs":135,"fillMs":1103}
+time 1 change {"arm":"change","round":1,"label":"reopen","firstPictureMs":125,"fillMs":833}
+time 1 parent {"arm":"parent","round":1,"label":"cold","firstPictureMs":180,"fillMs":1287}
+time 1 parent {"arm":"parent","round":1,"label":"reopen","firstPictureMs":172,"fillMs":817}
+time 2 change {"arm":"change","round":2,"label":"cold","firstPictureMs":118,"fillMs":1082}
+time 2 change {"arm":"change","round":2,"label":"reopen","firstPictureMs":145,"fillMs":896}
+time 2 parent {"arm":"parent","round":2,"label":"cold","firstPictureMs":146,"fillMs":1385}
+time 2 parent {"arm":"parent","round":2,"label":"reopen","firstPictureMs":136,"fillMs":824}
+time 3 parent {"arm":"parent","round":3,"label":"cold","firstPictureMs":151,"fillMs":1209}
+time 3 parent {"arm":"parent","round":3,"label":"reopen","firstPictureMs":167,"fillMs":1035}
+time 3 change {"arm":"change","round":3,"label":"cold","firstPictureMs":123,"fillMs":1213}
+time 3 change {"arm":"change","round":3,"label":"reopen","firstPictureMs":182,"fillMs":1003}
+time 4 change {"arm":"change","round":4,"label":"cold","firstPictureMs":169,"fillMs":1267}
+time 4 change {"arm":"change","round":4,"label":"reopen","firstPictureMs":181,"fillMs":1136}
+time 4 parent {"arm":"parent","round":4,"label":"cold","firstPictureMs":152,"fillMs":1461}
+time 4 parent {"arm":"parent","round":4,"label":"reopen","firstPictureMs":198,"fillMs":1265}
+time 5 parent {"arm":"parent","round":5,"label":"cold","firstPictureMs":154,"fillMs":1317}
+time 5 parent {"arm":"parent","round":5,"label":"reopen","firstPictureMs":163,"fillMs":1116}
+time 5 change {"arm":"change","round":5,"label":"cold","firstPictureMs":201,"fillMs":1380}
+time 5 change {"arm":"change","round":5,"label":"reopen","firstPictureMs":180,"fillMs":1225}
+time 6 change {"arm":"change","round":6,"label":"cold","firstPictureMs":108,"fillMs":1157}
+time 6 change {"arm":"change","round":6,"label":"reopen","firstPictureMs":188,"fillMs":1193}
+time 6 parent {"arm":"parent","round":6,"label":"cold","firstPictureMs":142,"fillMs":1269}
+time 6 parent {"arm":"parent","round":6,"label":"reopen","firstPictureMs":130,"fillMs":977}
+exit 0
