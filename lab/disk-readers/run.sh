@@ -95,8 +95,9 @@ mkdir -p "$OUT"
 if [[ -n "$PAST_RAM" && ! -f "$PAST_RAM" ]]; then
   free_kib=$(df -Pk "$(dirname "$PAST_RAM")" | awk 'NR == 2 {print $4}')
   ((free_kib * 1024 > SERIES_BYTES * 11 / 10)) || { echo "disk-readers: $((SERIES_BYTES >> 30)) GiB will not fit beside $PAST_RAM" >&2; exit 1; }
-  OUT_ROOT=$(dirname "$(dirname "$PAST_RAM")") NAME=$(basename "$PAST_RAM" .sbnd) BYTES=$FRAME_BYTES FRAMES=$FRAMES \
-    nice -n "$NICE" "$ROOT/lab/scripts/gen_live_cell_fixture.sh" >/dev/null
+  stage=$(dirname "$PAST_RAM")/.disk-readers-series name=$(basename "$PAST_RAM" .sbnd)
+  OUT_ROOT=$stage NAME=$name BYTES=$FRAME_BYTES FRAMES=$FRAMES nice -n "$NICE" "$ROOT/lab/scripts/gen_live_cell_fixture.sh" >/dev/null
+  mv "$stage/$name/$name.sbnd" "$PAST_RAM" && rm -r "$stage"
 fi
 SERIES=${PAST_RAM:-$OUT/series/asked_readers/asked_readers.sbnd}
 [[ -f "$SERIES" ]] || OUT_ROOT="$OUT/series" NAME=asked_readers BYTES=$FRAME_BYTES FRAMES=$FRAMES \
