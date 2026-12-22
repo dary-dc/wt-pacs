@@ -366,6 +366,7 @@ async function connectExact(pair) {
     wsUrl: pair.transport.ws_url,
     decoders: 1,
     decoder: await builds.openjph,
+    ...levers.exactOpts,
   };
   try {
     await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);

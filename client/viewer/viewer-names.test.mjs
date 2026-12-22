@@ -41,4 +41,7 @@ assert.deepEqual(bound("{ refuseWebCodecs, ...levers }"), ["refuseWebCodecs", "l
 assert.deepEqual(bound("[levers, headTransport]"), ["levers", "headTransport"]);
 assert.deepEqual(bound("{ a: hooks, b = 1 }"), ["hooks", "b"]);
 assert.deepEqual(bound("{ a: { options } }"), ["options"]);
-console.log("viewer names: levers, options and headTransport bound once each");
+/** Claim: `connectExact` spreads `levers.exactOpts` last into the exact downloader's options, so `?exactOpts` reaches it over the page's own. */
+const exactOpts = source.match(/async function connectExact\([^)]*\)\s*\{\s*const opts = \{([^{}]*)\};/)?.[1] ?? "";
+assert.match(exactOpts, /\.\.\.levers\.exactOpts,?\s*$/, `connectExact's options: ${exactOpts}`);
+console.log("viewer names: levers, options and headTransport bound once each; exactOpts spread last into connectExact's options");

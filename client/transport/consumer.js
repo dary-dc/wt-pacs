@@ -34,6 +34,8 @@ export const LAB_KEYS = {
   survival: "false, or deadlines in ms and a re-dial count",
   readMin: "bytes",
   startOnNeed: "boolean",
+  decodersAtStart: "false: no decoder until a frame is queued",
+  idleDecoderMs: "ms with nothing owed before the decoders end; the next frame queued starts them again",
   recycleAtBytes: "bytes",
   networkChange: '"redial" or "recycle": a session dialled at a network change',
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
@@ -232,7 +234,7 @@ export class DownloaderClient {
 
 /** `opts` as the downloader's configuration; throws what no downloader can start with, before anything starts. */
 export function configOf(opts) {
-  const unknown = Object.keys(opts).find((k) => !(k in PRODUCT_KEYS) && !(k in LAB_KEYS));
+  const unknown = Object.keys(opts).find((k) => !Object.hasOwn(PRODUCT_KEYS, k) && !Object.hasOwn(LAB_KEYS, k));
   if (unknown !== undefined) throw new Error(`unknown option "${unknown}"`);
   // A frame handed to the wrong decoder can decode to something.
   const codec = opts.decoder?.codec ?? "htj2k";

@@ -102,5 +102,22 @@ function theRigsSettle() {
 }
 theRigsSettle();
 
+/** The exact downloader's options from `?exactOpts`: a lab key passes, any other key is refused (an `Object.prototype` name too), none is `{}`. */
+function theExactDownloadersLabKeys() {
+  check(JSON.stringify(levers(new URLSearchParams({})).exactOpts) === "{}", "no exactOpts, none");
+  const passed = levers(new URLSearchParams({ exactOpts: JSON.stringify({ decodersAtStart: false }) })).exactOpts;
+  check(passed.decodersAtStart === false, `decodersAtStart passed: ${JSON.stringify(passed)}`);
+  for (const key of ["decoders", "groupLength", "nonsense", "toString", "__proto__"]) {
+    let said = null;
+    try {
+      levers(new URLSearchParams({ exactOpts: JSON.stringify({ [key]: 1 }) }));
+    } catch (e) {
+      said = e.message;
+    }
+    check(said === `refused: exactOpts.${key} — the exact downloader's lab keys only`, `exactOpts.${key}: ${said}`);
+  }
+}
+theExactDownloadersLabKeys();
+
 console.log(failed ? `${failed} failed` : "levers: a fill's time and reads, steps on demand, the refusals, the settle: ok");
 process.exit(failed ? 1 : 0);

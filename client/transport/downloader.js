@@ -62,6 +62,9 @@ let closed = false;
 const decoders = [];
 /** Lab flag `startOnNeed`: the decoder coming up. */
 let growing = null;
+/** Lab settings `decodersAtStart: false` and `idleDecoderMs`: the pool empty on purpose, started again by the next frame queued. */
+let poolEnded = false;
+let idleTimer = null;
 /** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
 const records = new Map();
 const queue = { ask: [], fill: [] };
@@ -159,7 +162,7 @@ const orphaned = (index) => !isKey(index) && !records.has(index - 1) && !decoder
 /** Never leave a decoder idle: up to `perDecoder` outstanding each. docs/decode/README.md §Dispatch */
 function pump() {
   if (!decodersUp) return;
-  if (decoders.length === 0) return failQueued();
+  if (decoders.length === 0) return poolEnded ? startPool() : failQueued();
   for (const q of [queue.ask, queue.fill]) {
     for (let at = 0; at < q.length && decoders.some((d) => d.outstanding < cfg.perDecoder); ) {
       const index = q[at];
@@ -199,6 +202,30 @@ function grow() {
     pump();
   });
 }
+
+/** A pool ended on purpose starts as `start` would have started it, once a frame is queued; `ready` pumps. */
+function startPool() {
+  if (queue.ask.length + queue.fill.length === 0) return;
+  poolEnded = false;
+  const count = cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
+  for (let i = 0; i < count; i++) decoders.push(spawn());
+}
+
+/** Lab setting `idleDecoderMs`: the pool ended once nothing is queued, decoding, unacknowledged or owed to a group for that long. docs/client/evidence/idle-decoders.md */
+function endPoolWhenIdle() {
+  clearTimeout(idleTimer);
+  if (cfg.idleDecoderMs === undefined || !idle()) return;
+  idleTimer = setTimeout(() => {
+    if (!idle()) return;
+    for (const d of decoders.splice(0)) {
+      d.gone = true;
+      clearTimeout(d.deadline);
+      d.worker.terminate();
+    }
+    poolEnded = true;
+  }, cfg.idleDecoderMs);
+}
+const idle = () => decoders.length > 0 && !growing && decoders.every((d) => d.live && d.outstanding === 0 && !holdsAGroup(d)) && queue.ask.length + queue.fill.length === 0 && ![...records.values()].some((r) => r.state === "decoding");
 
 function dispatch(d, index, rec) {
   rec.state = "decoding";
@@ -681,6 +708,7 @@ function onDone(d) {
   d.outstanding -= 1;
   arm(d);
   pump();
+  endPoolWhenIdle();
   if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
 }
 
@@ -799,7 +827,8 @@ async function start(m) {
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
   opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
-  const count = !cfg.decode ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
+  const count = !cfg.decode || cfg.decodersAtStart === false ? 0 : cfg.startOnNeed ? Math.min(1, cfg.decoders) : cfg.decoders;
+  poolEnded = cfg.decode && cfg.decodersAtStart === false && cfg.decoders > 0;
   for (let i = 0; i < count; i++) decoders.push(spawn());
   const ready = decoders.map((d) => d.up);
   if (cfg.survival && cfg.survival !== true) Object.assign(deadlines, cfg.survival);
@@ -942,7 +971,7 @@ async function command(e) {
     if (m.kind === "check") return void watch();
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
-    if (m.kind === "ack") return void records.delete(m.index);
+    if (m.kind === "ack") return void (records.delete(m.index), endPoolWhenIdle());
     if (m.kind === "undelivered") {
       const d = decoders.find((x) => x.id === m.decoder);
       return void (d && replace(d, `a frame from decoder ${d.id} could not be read on the page`));

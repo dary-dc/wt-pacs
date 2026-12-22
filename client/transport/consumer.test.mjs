@@ -19,8 +19,8 @@ for (const g of [0, 2.5, -1]) check(/groupLength/.test(await refusal({ groupLeng
 // Above one, the series' frame count is needed to cut its last group.
 check(/frameCount/.test(await refusal({ groupLength: 4 })), "groupLength 4 without frameCount is refused");
 
-// A key neither list names, a mistyped one or a function a structured clone would refuse, is refused by name.
-for (const key of ["askdepth", "onPreview"]) check((await refusal({ [key]: 1 })) === `unknown option "${key}"`, `${key} is refused by name`);
+// A key neither list names, a mistyped one, a function a structured clone would refuse or an `Object.prototype` name, is refused by name.
+for (const key of ["askdepth", "onPreview", "toString"]) check((await refusal({ [key]: 1 })) === `unknown option "${key}"`, `${key} is refused by name`);
 // Every listed key, product's or lab's, reaches the start.
 for (const key of Object.keys({ ...PRODUCT_KEYS, ...LAB_KEYS })) check((await refusal({ [key]: null })) === "start posted", `${key} is taken`);
 
