@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 14:28 UTC
-heartbeat: 2026-12-22 16:04 UTC
+heartbeat: 2026-12-22 16:22 UTC
 by: XfcQ81dr
-outputs: claude/sent-bytes 613655ef1
+outputs: claude/sent-bytes 16bc8410d
 
 ## Resume
 
+2026-12-22 16:22 UTC: counted rows committed 16bc8410d (720 visits, none VOID/TIMEOUT). Next: summary.py + analyse.py into lab/sent-bytes/rows/counted/, §9, design.md, line doc, PR
 2026-12-22 16:04 UTC: counted run 51092858650 in progress at 16:04 (started 15:16). Next: artifacts -> lab/sent-bytes/rows/counted/, summaries, §9
 2026-12-22 15:44 UTC: counted run 51092858650 in progress (6 jobs, ~half done at 15:45). Next: artifacts -> lab/sent-bytes/rows/counted/, summaries, §9
 2026-12-22 15:25 UTC: counted run 51092858650 in progress (6 jobs started 15:16). Next: artifacts -> lab/sent-bytes/rows/counted/, summaries, §9
