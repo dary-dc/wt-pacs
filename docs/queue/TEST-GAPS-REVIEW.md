@@ -4,6 +4,15 @@ heartbeat: 2026-12-22 03:19 UTC
 by: QzWWoGyS
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 619 (claude/test-gaps 1a0b0fecf) and its page may merge into claude/release-v0, or which fix rows.
+Checks, cheapest first: (1) the diff touches only tests and the line doc (nothing outside the brief); (2) each new test
+passes on the product and fails on its mutant (C01-C04, C11, C12, S22), rerun here; (3) the survivors' rows recomputed
+from rows.tsv/rows-stage2.tsv and the page's counts (70, 17, 9) match; (4) a sample of killed mutants redone (one per
+area) and the equivalence claims (C35, S21) read; (5) the simpler form looked for in each test; comment budget.
+Ends "ready to merge: claude/test-gaps, <commit>" or fix rows appended to the queue file.
+
 ## Resume
 
 2026-12-22 03:19 UTC: claimed. Next: the brief.
