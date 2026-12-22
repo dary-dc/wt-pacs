@@ -1748,8 +1748,8 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
 /** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change`, and a worker scope `online` and `offline`, on demand. */
-async function changeWorld(name, config, answer) {
-  const network = new EventTarget();
+async function changeWorld(name, config, answer, type) {
+  const network = Object.assign(new EventTarget(), { type });
   const scope = new EventTarget();
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
   const w = { dials: [], closedAt: [] };
@@ -1899,12 +1899,48 @@ async function aChangeAloneDialsNothing() {
 }
 await aChangeAloneDialsNothing();
 
+const pause = () => new Promise((r) => setTimeout(r, 30));
+
+/** A change option acts only when the connection's type moves to a network: not on a new estimate (the same type), not on `none`, not on an `online` that brings no new type. Mutants: every event acts; `none` counted as a network. */
+async function onlyANewNetworkRedials() {
+  const w = await changeWorld("change-type", { networkChange: "redial" }, async () => alive(true), "wifi");
+  const network = navigator.connection;
+  w.change();
+  await pause();
+  check(w.dials.length === 1, `a change that keeps the type dials nothing (${w.dials.length} dials)`);
+  network.type = "none";
+  w.change();
+  w.fire("online");
+  await pause();
+  check(w.dials.length === 1, `a change to none, and online with it, dial nothing (${w.dials.length} dials)`);
+  network.type = "cellular";
+  w.change();
+  await pause();
+  w.fire("online");
+  await pause();
+  check(w.dials.length === 2, `the change to a new network dials once, its online nothing more (${w.dials.length} dials)`);
+}
+await onlyANewNetworkRedials();
+
+/** `recycle` has the same gate: a change that keeps the type recycles nothing, a new type recycles. Mutant: the gate on the redial branch only. */
+async function onlyANewNetworkRecycles() {
+  const w = await changeWorld("recycle-type", { networkChange: "recycle" }, async () => alive(true), "cellular");
+  w.change();
+  await pause();
+  check(w.dials.length === 1, `a change that keeps the type recycles nothing (${w.dials.length} dials)`);
+  navigator.connection.type = "wifi";
+  w.change();
+  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await pause();
+  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the change to Wi-Fi recycles (${JSON.stringify(w.closedAt)})`);
+}
+await onlyANewNetworkRecycles();
+
 /** A session lost to a timed-out ask, then re-dials as `answer` says, with a transport file that names `fresh`: the URLs dialled and the reads. */
-async function transportFileWorld(name, config, answer) {
+async function transportFileWorld(name, config, answer, read = async () => new Response(JSON.stringify({ wt_url: "https://fresh.invalid/", cert_sha256: "cd" }))) {
   let reads = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = () => {
     reads++;
-    return new Response(JSON.stringify({ wt_url: "https://fresh.invalid/", cert_sha256: "cd" }));
+    return read();
   };
   const w = await changeWorld(name, { transportFile: "https://x.invalid/wt/dev-transport.json", ...config }, async (n) => {
     if (n === 1) return { ...alive(false), requestFrame: (i) => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })) };
@@ -1929,5 +1965,15 @@ async function theTransportFileIsReadAfterAFailedDial() {
 }
 await theTransportFileIsReadAfterAFailedDial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, the transport file read after a failed dial: ok");
+/** With `transportFileOnFailure`, a read that hangs on the dead path does not hold the next re-dial, which takes the pair in hand. Mutant: the read awaited before the failure is thrown. */
+async function aHungReadHoldsNoRedial() {
+  const w = await transportFileWorld("file-hung", { transportFileOnFailure: true }, async (n) => {
+    if (n === 2) throw new Error("no network");
+    return alive(true);
+  }, () => new Promise(() => {}));
+  check(w.reads() === 1 && w.dials.join() === "https://x.invalid/,https://x.invalid/,https://x.invalid/" && posted.some((m) => m.kind === "frame"), `the next re-dial went ahead of the hung read (${w.reads()} reads, ${w.dials})`);
+}
+await aHungReadHoldsNoRedial();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on: ok");
 process.exit(failed ? 1 : 0);
