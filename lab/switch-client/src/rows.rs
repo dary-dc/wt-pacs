@@ -6,7 +6,7 @@ use std::io::Write;
 use std::time::Instant;
 
 pub struct Rows {
-    start: Instant,
+    pub start: Instant,
     out: Box<dyn Write + Send>,
 }
 

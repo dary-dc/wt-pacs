@@ -1,12 +1,12 @@
-//! The OS's word that links, addresses or routes changed: an rtnetlink multicast watch, Linux and Android.
+//! The OS's word that links, addresses, routes or policy rules changed: an rtnetlink multicast watch, Linux and Android.
 
 use std::io;
 use std::time::Instant;
 use tokio::sync::mpsc::UnboundedSender;
 
-/// `RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV4_ROUTE | RTMGRP_IPV6_IFADDR | RTMGRP_IPV6_ROUTE` from
-/// `linux/rtnetlink.h`, which the `libc` crate does not carry for Android.
-const GROUPS: u32 = 0x1 | 0x10 | 0x40 | 0x100 | 0x400;
+/// `RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV4_ROUTE | RTMGRP_IPV4_RULE | RTMGRP_IPV6_IFADDR | RTMGRP_IPV6_ROUTE`
+/// and `RTNLGRP_IPV6_RULE`'s bit from `linux/rtnetlink.h`, which the `libc` crate does not carry for Android.
+const GROUPS: u32 = 0x1 | 0x10 | 0x40 | 0x80 | 0x100 | 0x400 | 1 << (19 - 1);
 
 /// Sends each message's kind and arrival time on `seen` from a thread of its own, until the receiver is dropped.
 pub fn watch(seen: UnboundedSender<(Instant, &'static str)>) -> io::Result<()> {
@@ -71,6 +71,8 @@ fn name(kind: u16) -> &'static str {
         libc::RTM_DELADDR => "del_addr",
         libc::RTM_NEWROUTE => "new_route",
         libc::RTM_DELROUTE => "del_route",
+        libc::RTM_NEWRULE => "new_rule",
+        libc::RTM_DELRULE => "del_rule",
         _ => "other",
     }
 }
@@ -91,8 +93,8 @@ mod tests {
     /// to be one ends the walk.
     #[test]
     fn each_message_in_a_datagram_is_named() {
-        let datagram = [message(libc::RTM_DELADDR, 5), message(libc::RTM_NEWROUTE, 8), message(3, 0)].concat();
-        assert_eq!(kinds(&datagram).collect::<Vec<_>>(), ["del_addr", "new_route", "other"]);
+        let datagram = [message(libc::RTM_DELADDR, 5), message(libc::RTM_NEWROUTE, 8), message(libc::RTM_DELRULE, 12), message(3, 0)];
+        assert_eq!(kinds(&datagram.concat()).collect::<Vec<_>>(), ["del_addr", "new_route", "del_rule", "other"]);
         let mut short = message(libc::RTM_NEWLINK, 0);
         short[..4].copy_from_slice(&8u32.to_ne_bytes());
         assert_eq!(kinds(&short).count(), 0);
