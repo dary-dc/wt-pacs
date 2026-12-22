@@ -1,0 +1,34 @@
+8 opens, 0 failed
+E cached on local, 2 opens, delivered exact
+  first picture, ms: median 179, 172 to 185
+  fill of the window, ms: median 181, 175 to 186
+  goodput to the fill, Mbit/s: none
+  decode a frame, ms: median 2.05, 1.86 to 2.23
+  decoders: median 3, 3 to 3
+  coded kB a frame: none
+E cold on local, 2 opens, delivered exact
+  first picture, ms: median 165, 150 to 180
+  fill of the window, ms: median 172, 157 to 188
+  goodput to the fill, Mbit/s: median 1.75, 1.58 to 1.91
+  decode a frame, ms: median 1.71, 1.63 to 1.79
+  decoders: median 3, 3 to 3
+  coded kB a frame: median 1.21, 1.21 to 1.21
+M shared on local, 2 opens, delivered view
+  first picture, ms: median 204, 200 to 208
+  fill of the window, ms: median 244, 203 to 284
+  goodput to the fill, Mbit/s: median 0.162, 0.125 to 0.199
+  renderer peak, MiB: median 192, 191 to 192
+  fill from the session, ms: median 176, 136 to 216
+  PSS samples: median gap, s: median 1, 1 to 1
+  PSS samples: longest gap, s: median 1.01, 1.01 to 1.01
+M transferred on local, 2 opens, delivered view
+  first picture, ms: median 192, 182 to 202
+  fill of the window, ms: median 276, 261 to 290
+  goodput to the fill, Mbit/s: median 0.132, 0.123 to 0.141
+  renderer peak, MiB: median 209, 192 to 226
+  fill from the session, ms: median 206, 192 to 220
+  PSS samples: median gap, s: median 1, 1 to 1
+  PSS samples: longest gap, s: median 1.01, 1.01 to 1.01
+E  on local: 0.7 ms a frame over the decoders (2 cached opens), 0.00121 MB a frame, crossover 14 Mbit/s
+E  on local: cold decode floor ÷ fill, median 0.10, most 0.11, over 0.8 in 0 of 2
+M  on local: 2 pairs (0 void, both renderers killed): under 6 pairs, rules nothing

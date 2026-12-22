@@ -1,0 +1,19 @@
+killed   B1 any sandboxed_process 
+killed   M1 no check in drive 
+killed   M1 hot at 40 
+killed   M1 none read 
+killed   M1 no pause row 
+killed   M1 no wait 
+killed   fill bound 
+killed   void removal 
+killed   setdefault 
+killed   ok or killed 
+killed   decoders 3 
+SURVIVED mem >= 
+killed   linkFrames 
+killed   b1 range 
+killed   spread 
+killed   floor 
+killed   floor decoders 
+killed   gap median 
+killed   gap max 
