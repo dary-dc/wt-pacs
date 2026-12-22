@@ -986,6 +986,62 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// **A fill that seeks is not failed by the read it left behind**: the frame the fill named
+    /// next and then did not ask for fails on the device, and the frame asked for instead still
+    /// arrives whole. As it is, the abandoned read's error is the new frame's, and ends the session.
+    #[test]
+    #[ignore = "defect: an abandoned fill read's error fails the frame asked after a seek"]
+    fn defect_a_seek_is_not_failed_by_the_read_it_abandoned() {
+        let dir = scratch("fillseek");
+        let path = write_bundle(&dir, 4, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2, f3] = spans(&store, &[0, 1, 2, 3])[..] else { unreachable!("four frames") };
+
+        let mut fill = FillReader::new(Arc::clone(&store));
+        rt.block_on(fill.read(f0, Some(f1))).expect("frame 0");
+        while matches!(&fill.ahead, Ahead::Named(_, Fetch::Pooled(read)) if !read.is_finished()) {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        store.fail_blocking_reads(1);
+        rt.block_on(fill.read(f1, Some(f2))).expect("frame 1, read ahead");
+        let out = rt.block_on(fill.read(f3, None)).expect("frame 3 failed for frame 2's read");
+        assert_eq!(&out[..], &frame_pattern(3, LEN)[..], "frame 3 came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **A tile read is not failed by a read it abandoned**: a frame named ahead and then not
+    /// asked for fails on the device, and the next frames asked for, which recycle its slot,
+    /// still arrive whole. As it is, the abandoned read's error is theirs, and ends the session.
+    #[test]
+    #[ignore = "defect: an abandoned tile read's error fails the frames that recycle its slot"]
+    fn defect_a_tile_read_is_not_failed_by_a_read_it_abandoned() {
+        let dir = scratch("tileabandon");
+        let path = write_bundle(&dir, 5, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2, f3, f4] = spans(&store, &[0, 1, 2, 3, 4])[..] else { unreachable!("five frames") };
+        let landed = |tile: &TileReader| {
+            while tile.slots.iter().any(|s| matches!(&s.read, Some(InFlight::Pool(read)) if !read.is_finished())) {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+        };
+
+        let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), 2);
+        rt.block_on(tile.read(f0, &[f1])).expect("frame 0");
+        landed(&tile);
+        store.fail_blocking_reads(1);
+        rt.block_on(tile.read(f1, &[f2])).expect("frame 1, frame 2 named");
+        landed(&tile);
+        let out = rt.block_on(tile.read(f3, &[f4])).expect("frame 3 failed for frame 2's read");
+        assert_eq!(&out[..], &frame_pattern(3, LEN)[..], "frame 3 came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     /// A slot whose next probe fails no longer claims the frame it held, whose bytes the probe
     /// may already have overwritten. The probe fails on a write-only fd put in the store's place.
     #[test]
