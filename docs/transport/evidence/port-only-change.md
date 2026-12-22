@@ -80,8 +80,8 @@ real `[::]` socket (no IPv6 here), a real NAT, any timing (the brief rules it ou
 on a link: a NAT-rebound phone on a cell link resumes at its old rate rather than from 12 000 B (*theory*, from
 RFC 9000 above; unmeasured).
 
-Owed: the two tests on a host with IPv6 against a real `[::]` socket (`cargo test -p series-server --lib
-_congestion_window` with `DualStackView` replaced by `bind: None`), found by this measurement.
+Owed: the two tests on a host with IPv6 against a real `[::]` socket, found by this measurement; run 2026-12-22
+(§IPv6 below).
 
 ## IPv6: a real `[::]` socket (protocol 2026-12-22, written and run by the same session)
 
@@ -108,6 +108,29 @@ Each arm (with the fix, without it) is built once and run 5 times, the 10 runs i
 Refuted by any cell off its prediction, each reported. Two mutants of the fix, run once: comparing addresses without
 the IPv4 condition must fail the third test; keeping the window always must fail the second, third and fourth.
 
+### Results (measured, 2026-12-22; one GitHub `ubuntu-24.04` runner, loopback)
+
+Run 50935843171 of `ipv6-port-change` at `4a427f523`; the raw rows (order, per-run logs) are on the work ledger,
+linked from [`../../lines/transport.md`](../../lines/transport.md) §PRs. The server's peer was `[::ffff:127.0.0.1]`
+for the IPv4 client and `[::1]` for the IPv6 one in every run, so the socket was the kernel's dual-stack `[::]`.
+
+| test | with the fix: cwnd before → after (5 runs) | without it (5 runs) |
+| --- | --- | --- |
+| IPv4 client, port only | kept 5 of 5 (3 694 272 to 7 132 980 B, unchanged) | reset to 12 000 B, 5 of 5 |
+| IPv4 client, 127.0.0.1 → 127.0.0.2 | reset to 12 000 B, 5 of 5 | reset, 5 of 5 |
+| IPv6 client, port only | reset to 12 000 B, 5 of 5 | reset, 5 of 5 |
+| IPv6 client, ::1 → fd00::2 | reset to 12 000 B, 5 of 5 | reset, 5 of 5 |
+
+Every cell on its prediction; no miss. Mutants: without the IPv4 condition the IPv6 port-only test failed (window
+kept, 3 906 518 B) and nothing else; keeping the window always failed the other three as predicted.
+
+**Verdict and scope**: on a real `[::]` socket the fix does what the emulation showed: an IPv4 client's port-only
+change keeps the window, every new address resets it, and an IPv6 client's port-only change resets it, as quinn
+chooses upstream. The fix is complete as scoped. Not shown: a real NAT or carrier, a phone, any time, and what a kept
+window is worth on a link (*theory*, as above). Whether an IPv6 client's port-only change should keep its window too
+is a choice RFC 9000 §9.4 leaves open; nothing here measures how often an IPv6 client's port changes alone (*theory*:
+IPv6 paths are seldom NATed, so it is rarer than for IPv4), so it is left as quinn has it.
+
 ## For the owner, in plain words
 
 When a phone's carrier quietly changes the port its traffic leaves from, the server is allowed to keep sending at
@@ -115,3 +138,9 @@ the speed it had learned. Ours did not: because the server listens for both IPv4
 phone looked like an IPv6 one to the QUIC library, which then threw the learned speed away and started over from
 12 kB. A one-line change to the library's copy we already patch fixes it, and a test now holds it. The library's own
 authors should get the same fix; the text is drafted, not sent.
+
+The fix was first checked on a machine without IPv6, by imitating the dual-listening socket. On a machine that has
+IPv6 it held exactly: an IPv4 client whose port changes keeps its speed, any client that really moves to a new
+address starts over, as the standard requires. An IPv6 client whose port alone changes still starts over; the
+standard allows either, the library chose that, and such changes are rarer on IPv6 since it seldom goes through NAT.
+Keeping its speed too would be a one-line change to the same patch, if you ever want it.
