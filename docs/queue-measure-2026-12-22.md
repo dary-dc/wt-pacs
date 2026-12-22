@@ -225,6 +225,8 @@ Closes 2026-12-29 23:59 UTC.
 | EXACT-PAUSES-FILL-REVIEW | 12-22 16:00 | EXACT-PAUSES-FILL done | blind, §Reviews; not merged | 12-27 12:00 |
 | REPLACED-DECODER-GROUP | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/replaced-decoder-group` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | REPLACED-DECODER-GROUP-REVIEW | 12-22 16:00 | REPLACED-DECODER-GROUP done | blind, §Reviews; not merged | 12-27 12:00 |
+| REPLACED-DECODER-GROUP-FIX | 12-22 19:45 | REPLACED-DECODER-GROUP-REVIEW done | `claude/replaced-decoder-group`, PR 659 updated; a test that fails first | 12-27 12:00 |
+| REPLACED-DECODER-GROUP-FIX-REVIEW | 12-22 19:45 | REPLACED-DECODER-GROUP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | DAV1D-ON-NEED | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/dav1d-on-need` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DAV1D-ON-NEED-REVIEW | 12-22 16:00 | DAV1D-ON-NEED done | blind, §Reviews; not merged | 12-27 12:00 |
 | DAV1D-ON-NEED-FIX | 12-22 19:00 | DAV1D-ON-NEED-REVIEW done | `claude/dav1d-on-need`, PR 649 updated | 12-27 12:00 |
@@ -1341,6 +1343,22 @@ works" (proposed, not built); at 4× CPU "six slices stayed on their previews fo
 `STALL_MS = 2000`, the race at `:100`. The row covers both with one mechanism, the group asked again from its keyframe on the decoder that decodes next,
 and one test each that fails first: (i) a decoder replaced mid-group, as above; (ii) a group flushed mid-way by the stall bound: its later frames arrive,
 not withheld. Neither path is allowed to re-ask a group more than once a failure (no loop on a frame that never decodes).
+
+### REPLACED-DECODER-GROUP-FIX (appended by REPLACED-DECODER-GROUP-REVIEW, 12-22: blocker B1; m1-m5)
+
+*Plan.* From `docs/queue/REPLACED-DECODER-GROUP-REVIEW/findings.md`, on `claude/replaced-decoder-group` (PR 659), pulled first.
+* **B1** first, test first: a group whose keyframe alone was on a lost decoder is not marked decoded-again, so a later mid-group
+  failure in it is still decoded again from the keyframe. The test is `b1-probe.test.mjs`'s probe turned into a check (fails on
+  `574f52385`); the fix the findings checked is `if (isKey(index)) return;` first in `fromKeyframe`. Mutate it.
+* **m1**: a test pinning `isReference`'s two side conditions, or the simpler form; **m2**: the doc lines say once a group a visit;
+  **m3**: `design.md`'s rule one line, the invariant only; **m4**: the retracted sentence marked in place, "a draft" dropped;
+  **m5**: one line where the exact counters are defined.
+Checked by: the node suite and the dispatch rig (ts) green, the new test failing on `574f52385`; nothing else changed; PR 659's body updated.
+
+### REPLACED-DECODER-GROUP-FIX-REVIEW
+
+Blind, §Reviews: B1 closed by a test that fails first and its mutant killed, m1 to m5 as worded, nothing else changed.
+Ends "ready to merge: branch, commit" or fix rows.
 
 ### DAV1D-ON-NEED
 
