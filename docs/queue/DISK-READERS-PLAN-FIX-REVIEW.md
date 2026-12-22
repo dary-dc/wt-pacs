@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:29 UTC
-heartbeat: 2026-12-22 21:32 UTC
+heartbeat: 2026-12-22 21:35 UTC
 by: 1runfkjd
 outputs: (none yet)
 
@@ -12,6 +12,7 @@ Ends "ready to merge: claude/disk-readers, <commit>" or fix rows.
 
 ## Resume
 
+2026-12-22 21:35 UTC: Mutants redone (M5 killed; Sessions->pipeline mutant caught at run time by named in --quick); summary.py reverts: B1a/b, M1, M2, M5 killed, B1c/M1b no synthetic case (checked by hand). Found: prediction 4 refuted by construction (fill 16 frames, first frames miss). Next: gate, page, findings.
 2026-12-22 21:32 UTC: Tests rerun 7 pass; M5 mutant (onto drops ask_slots) killed. Next: --quick with Sessions->pipeline TILE_SLOTS mutant to see named check, then summary.py synthetic + reverts.
 2026-12-22 21:30 UTC: Plan pushed; reviewing claude/disk-readers ead8c7e55. Next: tests+mutants, summary.py synthetic, page read.
 2026-12-22 21:29 UTC: claimed. Next: the brief.
