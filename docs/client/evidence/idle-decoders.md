@@ -147,3 +147,35 @@ per arm checked the harness before this was written (`today` 1 decoder, 4.3 MB; 
 **Fixtures and limits**: §Protocol's host, browser and screen; one DBT volume, its first slice asked once per session,
 cold (a new browser profile each session, so no cached exact frame). Times are quoted only between the two arms
 interleaved on this machine.
+
+### Option 1's results (measured, 2026-12-22)
+
+Rows: `lab/idle-decoders/exact-rows.jsonl`, 12 sessions (6 rounds × 2 arms, seed 20261222), run on `172ffda4b`, this
+section's protocol pushed before them at that commit; recomputed by `python3 lab/idle-decoders/summary.py
+lab/idle-decoders/exact-rows.jsonl`. **Misses: none.** Slice 0 asked in every session. Median (range); MB = 10⁶ bytes.
+
+| | `today` | `on-ask` |
+| --- | --: | --: |
+| exact series' decoders before the ask, their WASM bytes | 1, 4.3 MB | **0, 0** |
+| the ask to its exact frame shown | 263.9 (243.4–288.3) ms | 278.2 (204.3–359.8) ms |
+| exact series' decoders after the ask, their WASM bytes | 1, 10.4 MB | 1, 10.4 MB |
+
+`on-ask` − `today` by round: +68, +4, −83, +87, +9, +4 ms (median +6.5, `on-ask` slower in 5 of 6, half `today`'s range
+22.5 ms).
+
+* **E1 held**: no `on-ask` session started the exact decoder before the ask; every `today` session held one, 4 325 376
+  bytes.
+* **E2 refuted as registered**: the start's cost is not beyond noise by the page's rule — slower in 5 of 6 pairs, but
+  the median difference (+6.5 ms) under half `today`'s range, and `on-ask`'s own waits spread twice as wide. The
+  direction agrees with theory; the size is not resolved here.
+* **E3 held**: after the ask both arms hold one exact decoder of 10 354 688 bytes.
+
+**Verdict, inside its scope.** Starting the exact series' decoder on its first ask frees its 4.3 MB for every session
+that never asks a lossless frame, at no wait beyond this rig's noise on the first one. By this section's outcomes,
+`decodersAtStart: false` on the exact series' downloader is **proposed as the default, not made**; as for option 2, a
+decoder's start is slower on a phone's compile, so the proposal carries the same check on one.
+
+Scope: one DBT volume (`dbts_a1`, its AV1 view `-q8-g8-cut`), slice 0 asked once per session after an 8 s idle, cold;
+one container (4 cores, SwiftShader, software decode, loopback), headless Chromium. Not run: a phone, Firefox, WebKit, a
+real link, an ask during the view's fill, a second ask, `dbts_b1` (whose larger frame grows a larger heap; the start's
+cost does not depend on it by theory).

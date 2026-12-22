@@ -196,8 +196,9 @@ The profiles and each arm's regime on them, from sources: [`../transport/link-pr
 95.2 MB on `dbts_b1`), and the exact series' decoder starts at the dial. *Options:* end them after T idle
 (`idleDecoderMs`), start the exact one on its first ask (`decodersAtStart: false`), nothing; both lab settings, off.
 *So far* (measured, one container, two DBT volumes): T = 5 s frees all of it with no jump wait beyond the rig's noise
-(+89 ms paired median on `dbts_b1`); proposed as the default, not made. *Decides:* the owner, after the same session
-on a phone; the exact decoder's first-ask wait, not run. [`idle-decoders.md`](evidence/idle-decoders.md)
+(+89 ms paired median on `dbts_b1`); the exact decoder started on its first ask frees its 4.3 MB with no first-ask wait
+beyond noise (+6.5 ms paired median, `dbts_a1`); both proposed as the default, not made. *Decides:* the owner, after the
+same sessions on a phone. [`idle-decoders.md`](evidence/idle-decoders.md)
 
 **The copy out of the browser's decoder, on a phone.** The native pack is decided on a cloud host (row in *Decided*); whether it
 gains as much on a phone's memory bandwidth and collector is open. *Decides:* the phone's cell,

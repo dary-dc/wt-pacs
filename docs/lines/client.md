@@ -29,7 +29,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 **Decoders held once nothing is owed** (2026-12-22): `claude/idle-decoders`, draft PR into `claude/release-v0`, waits for
 its review; lab settings `idleDecoderMs` and `decodersAtStart`, off; ending idle decoders proposed as the default, not made
-([`idle-decoders.md`](../client/evidence/idle-decoders.md)). Owed: the exact decoder's first-ask run; the same session on a phone.
+([`idle-decoders.md`](../client/evidence/idle-decoders.md)); the exact decoder on its first ask run 2026-12-22 (lab `?exactOpts`),
+proposed as the default too, not made. Owed: the same sessions on a phone.
 
 **Known, not carried by a row:**
 
