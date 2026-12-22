@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 00:11 UTC
-heartbeat: 2026-12-22 00:13 UTC
+heartbeat: 2026-12-22 00:16 UTC
 by: xqGDxYWt
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: every number traced to a file:line, a commit or an evidence file; ev
 
 ## Resume
 
+2026-12-22 00:16 UTC: 00:50 transport-core read back (19 mechanisms); scheduling and media readers still running. Next: compose page.md
 2026-12-22 00:13 UTC: 00:35 patches read (four, evidence found); three subagents reading server/ transport core, scheduling, media+common. Next: compose page.md under docs/queue/COMPLEXITY-SERVER/ on claude/work-ledger
 2026-12-22 00:12 UTC: 00:20 plan pushed; tree claude/release-v0 aa8e4958e; reading server/ in three parts by subagent, patches myself. Next: compose docs/queue/COMPLEXITY-SERVER/page.md on claude/work-ledger
 2026-12-22 00:11 UTC: claimed. Next: the brief.
