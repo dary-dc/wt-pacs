@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-22 for the iOS shell entry; 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -29,6 +29,10 @@ only where it beats the browser on a measurement.
 * **Off the default paths** (2026-12-05, `claude/native-off`, draft #496 into `claude/release-2026-12-04`, for the release after, unreviewed): the server offers
   `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
   does). The image still copies the crate, which the workspace needs to resolve.
+* **The app shell on iOS, on a simulator** (2026-12-22, `claude/local-link-ios`, draft PR into `claude/release-v0`):
+  the iOS checks of the app-shell probe run on a macOS runner's simulator, iOS 18.6 and 26.2;
+  [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md). Owed: its blind review; a device to confirm;
+  the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 

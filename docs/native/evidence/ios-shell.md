@@ -122,4 +122,55 @@ Raw rows of both pilots: [`ios-shell/`](ios-shell/).
 
 ## Results
 
-None yet.
+**Measured, behaviour only**, counted run `50941651719` at commit `d5f5e1215` (this page's protocol, pushed before it),
+2026-12-22, 54 rows, no timeout and no miss: [`ios-shell/rows-d5f5e1215.jsonl`](ios-shell/rows-d5f5e1215.jsonl);
+`python3 lab/devices/ios-shell-probe/verdict.py` on it gives the table. Every check gave **one outcome in all three rounds
+on both runtimes**; the two runtimes agree on every check. Fixtures as above: iPhone 16 simulator, runtimes iOS 18.6 and
+iOS 26.2, the app built against the iOS 18.5 SDK (Xcode 16.4) on a `macos-15` runner. The iOS 26.2 runtime's user agent
+reads "iPhone OS 18_7", so the WebKit version is not read from it.
+
+| check | outcome on both runtimes, 3 of 3 | verdict |
+| --- | --- | --- |
+| i1 | `isSecureContext` true, COOP `same-origin` and COEP `require-corp` read back from the page's own URL, yet `crossOriginIsolated` **false**; `typeof SharedArrayBuffer` `"undefined"`; the shared `WebAssembly.Memory` is made (its buffer tags as `SharedArrayBuffer`) but posting it to a worker throws "DataCloneError: The object can not be cloned." | **R** |
+| i1b | `crossOriginIsolated` true, `SharedArrayBuffer` `"function"`, the buffer arrives shared (each side sees the other's write), `Atomics.wait` `"ok"`, one waiter woken | E |
+| i2 | `crossOriginIsolated` false (and the post throws `DataCloneError`) | E |
+| i1c, no global | no thread starts, but not by the predicted path: the glue's four pool workers each throw `DataCloneError` on the memory's post, the module never becomes ready (20 s), `av1_open` is never reached | **R** by the rule (it reads `av1_open`); "no thread starts" holds |
+| i1c, global defined | `typeof SharedArrayBuffer` `"function"` after the definition; the same four `DataCloneError`s, module never ready: **no thread starts** | **R** |
+| i3 | opens from the scheme page without `NSAllowsLocalNetworking`; binary echoes of 64 KiB and 4 MiB come back exact | E |
+| i3 with the key | the same | E |
+| i4 | from an https page (trust `ok`, so the page loaded): no exception, the socket fires `error` before `open` | E |
+| i5 | the page reads the 8 pieces one by one; the handler sent each only after the page had read the previous one; no wait timed out | E |
+
+**What this changes (derived from the rows and §9.4's outcome table).** On these runtimes a page the app serves on its
+own scheme is a secure context and can reach the in-app relay over `ws://127.0.0.1` (i3) with no ATS key, and the
+scheme can stream (i5), but it is **not cross-origin isolated** and cannot share memory with a worker at all, not even
+through `WebAssembly.Memory` (i1). The https page is isolated (i1b) but cannot open the loopback WebSocket (i4). So the
+iOS shell gets **either the relay or shared memory, not both**: the design as §8 draws it runs on the app-served page
+with the client's start-up guard relaxed (the `"timeout"` cine needs no shared memory, §9.1) and single-threaded
+decoders only (the shipped builds are). A threaded decoder in the iOS shell is not available by the route §9.1 proposed
+(defining the global, i1c), since the memory itself cannot be posted. The ATS reading of A4 did not bite: the loopback
+WebSocket opened without the key on both runtimes.
+
+**Why i1 differs from §9.1's reading** (theory, not traced): §9.1 read `crossOriginIsolated` as following from a
+trustworthy page with COOP and COEP; the rows show the scheme page has both and is still not isolated, so isolation in
+WKWebView depends on something a scheme-handler response does not give, plausibly the network process's handling of the
+navigation response (§9.1 already placed the `SharedArrayBuffer` global there). Which line decides it: not read.
+
+**Scope.** Two simulator runtimes on one Mac, one device type; the "network" page served by the runner itself; no
+speed, memory, background or network-change claim. By A1 a device must confirm before the design is built; what a
+device could change is the engine build it carries (not found to differ) and ATS (not found).
+
+## In plain words, for the owner
+
+We built the smallest possible iPhone app that shows a web page, and ran it on Apple's iPhone simulator (two iOS
+versions) on a rented Mac in GitHub's CI, three times over. Three things work as hoped: the page the app serves itself
+can connect to the app's own network piece through a local WebSocket, without any special permission; the app can also
+feed the page data piece by piece; and a page loaded from a real web server gets the "isolated" status with shared
+memory. One thing does not work as the paper reading predicted: the page the app serves itself is never "isolated", even
+with the right headers, and cannot share memory with its helper threads at all, not even by the WebAssembly route.
+So on iPhone the app-served page can reach the QUIC part but cannot use shared memory, and the web-served page can use
+shared memory but cannot reach the QUIC part. The viewer does not need shared memory today (its cine uses a timer and
+its decoders are single-threaded), so the plan still works on iPhone if the start-up check stops requiring isolation;
+what we lose there is any future multi-threaded decoder. This is a simulator, not a phone: a real iPhone should confirm
+it before anything is built. **Owner's decision:** whether the client's start-up check may drop its isolation
+requirement inside an iOS app, accepting single-threaded decoding there.
