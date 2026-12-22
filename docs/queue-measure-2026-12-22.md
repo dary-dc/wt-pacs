@@ -259,8 +259,8 @@ Closes 2026-12-29 23:59 UTC.
 | EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
 | LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 17:35) | 12-22 17:35 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
 | LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 17:35 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
-| WINDOW-HELD-CAUSE-FIX (appended by WINDOW-HELD-CAUSE-REVIEW, 12-22 18:50: B1, B2) | 12-22 18:50 | — | `claude/window-held-cause`, PR 655 updated; no new run | 12-27 12:00 |
-| WINDOW-HELD-CAUSE-FIX-REVIEW | 12-22 18:50 | WINDOW-HELD-CAUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| WINDOW-HELD-CAUSE-FIX (appended by WINDOW-HELD-CAUSE-REVIEW, 12-22 18:38: B1, B2) | 12-22 18:38 | — | `claude/window-held-cause`, PR 655 updated; no new run | 12-27 12:00 |
+| WINDOW-HELD-CAUSE-FIX-REVIEW | 12-22 18:38 | WINDOW-HELD-CAUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
