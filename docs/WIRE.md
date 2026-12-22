@@ -428,6 +428,17 @@ once (`a_failing_websocket_accept_is_retried_at_a_pace`). *Shown 2026-10-16, row
 pause, 462 816–475 514 without it (before this change), 457 474–533 246 with the pause removed;
 three interleaved rounds each, release builds, 4-core host.
 
+**A Close is read between two frames.** The session's reader and its writer share the socket through
+`futures_util`'s split lock, on two tasks, and a writer the kernel never makes wait does not leave the runtime's
+thread; so the writer yields once a frame (`send_frame`). *Measured 2026-12-22,* loopback: a reader's `close()` was on
+the client's socket within 1.6 ms in each of 7 traced sessions, and in the 3 where the fill ran on, the server's first
+read of it came 10–13 ms later, its writes running meanwhile. Why the woken reader waits that long is theory: behind
+the lock, then in the writer's thread's next-task slot, until the socket is full or tokio's budget of 128 socket
+writes is spent ([`transport/evidence/websocket-close-mid-fill.md`](transport/evidence/websocket-close-mid-fill.md),
+with the counts before and after). Test: `a_websocket_close_mid_fill_is_read_within_a_frame` (41 of 120 frames
+started after the Close without the yield, 4 of 4 runs; 1–5, once 13, in 71 runs with it: what the socket buffers
+held).
+
 One ordered byte stream gives up what QUIC's streams give: a slow or lost frame holds every frame
 behind it, and a retransmit stalls everything. The contract suite reports the independent-
 delivery clauses as not applicable rather than passing
