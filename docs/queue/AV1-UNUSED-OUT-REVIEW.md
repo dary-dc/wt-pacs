@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:25 UTC
-heartbeat: 2026-12-22 17:26 UTC
+heartbeat: 2026-12-22 17:28 UTC
 by: 8DnWxNCP
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/av1-unused-out, <commit>" or fix rows appended to t
 
 ## Resume
 
+2026-12-22 17:28 UTC: 17:55 UTC: node tests 706 ok, 3 mutants caught + 1 survives (dav1d layout<=1, also on base), CI run 51114471114 read (GATE OK, rig mutant caught), merges clean with release-v0 tip. Next: gate here if it can run; findings; append m-notes to AV1-LOSSLESS-TO-LAB brief; done.
 2026-12-22 17:26 UTC: 17:40 UTC: diff read (product JS, C left, ingest/lab callers grepped) in /tmp/rv at db1f0cf5e. Next: node tests, mutants, dispatch-rig + docs diff, CI run, merge check with release-v0, findings.
 2026-12-22 17:25 UTC: claimed. Next: the brief.
 
