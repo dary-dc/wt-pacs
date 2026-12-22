@@ -25,6 +25,7 @@ phone ── https://PUBLIC_NAME:8443/?t=TOKEN ── the runner page, D0 → D1
 | `arms.json` | D2's four arms: name, UDP port, the server's flags |
 | `deploy.sh` | `up`, `fetch DIR`, `down` on the Oracle machine, from the local machine |
 | `make_bundles.sh` | each set as `SET.htj2k.sbnd` and `SET.av1.sbnd` through `lab/av1/tools/ingest_coded.py` |
+| `phone_net.py` | the phone's own network events over adb beside the rows (below); `collector.py --phone-net "adb -s SERIAL"` runs it where the phone is plugged in |
 | `dry_run.mjs` | the page through a deployed kit in headless Chromium, quick mode: exits 0 when every visit is exact |
 
 **Quick and full.** Quick is 3 rounds of D1 on `dbt10_ea1141` alone (the largest frames, all three decoders) and
@@ -54,6 +55,22 @@ the gate, each failing under its mutations; the whole loop — `deploy.sh up` ov
 image, the four arms, the collector over TLS, `dry_run.mjs` in quick mode, `fetch`, `down` — as
 [`../../docs/devices.md`](../../docs/devices.md) §6 records. Not tested: a phone, the Oracle machine, its security
 list, WebKit, Firefox.
+
+## The phone's network log
+
+`phone_net.py --out FILE [--adb "adb -s SERIAL"]` appends one JSON row a line, each with `host_ms`, this host's receipt
+time: `logcat -v epoch -s ConnectivityService` (`--tag` for others), `phone_ms` the phone's wall clock;
+`ip -timestamp monitor link address route`, its own timestamps left in the line; and a `clock` row at start, every
+`--every` s and at the end, the phone's `date +%s.%N` between two host reads, so the phone-to-host offset is known to
+half their spread. The page's rows are on the phone's shared monotonic clock; its `clock` pairs (`at`, `wall`) put them
+on the phone's wall clock, which logcat's epoch is ([`../session-survival/README.md`](../session-survival/README.md)
+§The worker's rows). A command that ends, a refused `ip monitor` among them, leaves a row with its exit and stderr; a missing `adb`, or a
+clock check past 10 s, leaves its row too and stops nothing.
+
+*Theory, not yet seen on a phone*: the default network's switch is the line `Switching to new default network for:`,
+`ConnectivityService.makeDefault`, logged at debug under the tag `ConnectivityService` (AOSP
+`packages/modules/Connectivity` at `2519a7873`, `service/src/com/android/server/ConnectivityService.java`; a phone's
+module may be older). Whether `ip monitor` is allowed to `adb shell` is the phone's policy: the log says.
 
 ## The hardware-decode probe
 

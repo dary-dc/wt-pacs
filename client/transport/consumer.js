@@ -35,6 +35,8 @@ export const LAB_KEYS = {
   readMin: "bytes",
   startOnNeed: "boolean",
   recycleAtBytes: "bytes",
+  networkChange: '"redial" or "recycle": a session dialled at a network change',
+  transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",
   pixels: '"shared"',
 };

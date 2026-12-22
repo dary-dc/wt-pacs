@@ -95,6 +95,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   rows read); `lab/host/arms.sh` (nothing run against the host). Its minor open point: a deploy key's body printed
   without its armour lines passes the scrub's second pass (LAB-HOST-DEPLOY-KEY-REVIEW).
 
+* **The lab's tools on one branch** (2026-12-22): `claude/lab-tools` from `claude/release-v0` `aa8e4958e` holds PRs 592,
+  583, 590, 591, 586, 585 and 584, each merged at its reviewed commit; later runs name that build. Also pushed as
+  `claude/release-lab-tools` for CI's gate. Blind-reviewed 2026-12-22, no blocker; not merged into the release.
+
 ## PRs
 
 | PR | what | state |
@@ -106,12 +110,23 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #609 | the port-only change on a real `[::]` socket, IPv4 and IPv6 clients: four tests ignored without IPv6, their one-run CI workflow at `4a427f523`, not carried into the release (`claude/port-change-ipv6`, over #589's review branch; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md) §IPv6; raw rows: `claude/work-ledger:docs/queue/PORT-CHANGE-IPV6/rows/`) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
 | #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623; the dev image's build still owed |
 | #619 | tests where planted faults passed the gate: the cache's series identity, the server's goodbye grace, the digest check (`claude/test-gaps`; survivors listed in `claude/work-ledger:docs/queue/TEST-GAPS/page.md`, 2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
+| #583 | a network change's split: the lab page's worker rows, the phone's network log (`lab/devices/phone_net.py`), `change=redial|recycle`, `follow=always|failure` off unless asked (`claude/network-change-split-tools`) | draft; reviewed twice, no blocker; in `claude/lab-tools` |
+| #590 | the phone driver for the split page: `lab/session-survival/switches.py`, the page's `pace=`, a dry run on desktop Chromium (`claude/phone-split-driver`, into `claude/network-change-split-tools`) | draft; fix reviewed, no blocker; in `claude/lab-tools` |
+| #586 | the phone's cells with S: the fetch arm `?arm=fetch`, `h3.sh phone`, `handover.py fetch-summary`, with `claude/h3-outage`'s lab line (`claude/h3-phone-cell`) | draft; fix reviewed, no blocker; M1 the owner's; in `claude/lab-tools` |
 
 ## Owed runs
 
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
+* A network change split on a phone (`claude/network-change-theory:docs/transport/evidence/network-change.md` §6,
+  measurements 1–3), with PR 583's tools: the worker's rows beside `phone_net.py`'s log, then `follow=` and
+  `change=recycle`, driven by PR 590's `switches.py`. Not yet run: the logcat line and `ip monitor` are unseen on a phone.
+* T6's cell T, with cells D and J, on the deployed viewer of two hosts on one phone, carrier and hour (2026-12-21):
+  `lab/phone/viewer_cells.py` (README §The viewer's cells), the phone session's; dry run only so far, draft PR 591 into
+  `claude/release-v0`, not merged. Its review's blocker and findings closed 2026-12-21 (each open's view bytes at the
+  fill, for its goodput); the fix's review is owed before the phone runs it.
+* The phone's migration and H1-H3 cells with S (the sitting; tools from PR 586).
 
 ## Waits for the owner
 

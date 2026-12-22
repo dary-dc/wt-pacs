@@ -1,0 +1,36 @@
+nginx version: nginx/1.29.8
+2026-12-21T17:45:04Z S started, worker_processes 1
+chromium 158.0.8127.88
+round 0 fetch: 40/40 frames, 0 re-dials, 0 retried GETs
+round 1 fetch: 40/40 frames, 0 re-dials, 1 retried GETs
+chromium 158.0.8127.88
+round 0 fetch: 40/40 frames, 0 re-dials, 0 retried GETs
+round 1 fetch: 40/40 frames, 0 re-dials, 0 retried GETs
+chromium 158.0.8127.88
+round 0 fetch: 40/40 frames, 0 re-dials, 1 retried GETs
+round 1 fetch: 40/40 frames, 0 re-dials, 1 retried GETs
+chromium 158.0.8127.88
+round 0 fetch: 30/30 frames, 0 re-dials, 1 retried GETs
+round 1 fetch: 30/30 frames, 0 re-dials, 1 retried GETs
+chromium 158.0.8127.88
+round 0 fetch: 40/40 frames, 0 re-dials, 0 retried GETs
+round 1 fetch: 40/40 frames, 0 re-dials, 0 retried GETs
+2026-12-21T17:48:19Z S stopped
+2026-12-21T17:48:20Z S started, worker_processes 2
+chromium 158.0.8127.88
+round 0 fetch: 40/40 frames, 0 re-dials, 1 retried GETs
+round 1 fetch: 40/40 frames, 0 re-dials, 0 retried GETs
+2026-12-21T17:48:56Z S stopped
+{"round": 0, "tag": "r0-1797875104652", "arm": "fetch", "outcomes": ["died", "kept"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 77, "new_addresses": ["remote-1:50313"], "retried": 0, "protocols": [], "longest_wait_ms": 10307, "longest_silence_ms": 6549}, {"to": "rebind", "outcome": "kept", "moved_to": [], "refused_paths": 21, "new_addresses": [], "retried": 0, "protocols": [], "longest_wait_ms": 10021, "longest_silence_ms": 6549}]}
+{"round": 1, "tag": "r1-1797875121947", "arm": "fetch", "outcomes": ["died", "died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 43, "new_addresses": ["remote-1:51865"], "retried": 0, "protocols": [], "longest_wait_ms": 11174, "longest_silence_ms": 6813}, {"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 22, "new_addresses": [], "retried": 1, "protocols": [], "longest_wait_ms": 9331, "longest_silence_ms": 6813}]}
+{"round": 0, "tag": "r0-1797875139762", "arm": "fetch", "outcomes": ["died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_to": [], "refused_paths": 3, "new_addresses": ["remote-1:47496"], "retried": 0, "protocols": [], "longest_wait_ms": 11200, "longest_silence_ms": 6752}]}
+{"round": 1, "tag": "r1-1797875157189", "arm": "fetch", "outcomes": ["died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "cut", "outcome": "died", "moved_to": [], "refused_paths": 3, "new_addresses": ["remote-1:38968"], "retried": 0, "protocols": [], "longest_wait_ms": 11207, "longest_silence_ms": 6756}]}
+{"round": 0, "tag": "r0-1797875175004", "arm": "fetch", "outcomes": ["died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 206, "new_addresses": ["remote-1:51269"], "retried": 1, "protocols": [], "longest_wait_ms": null, "longest_silence_ms": 22320}]}
+{"round": 1, "tag": "r1-1797875207092", "arm": "fetch", "outcomes": ["died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 198, "new_addresses": ["remote-1:51921"], "retried": 1, "protocols": [], "longest_wait_ms": null, "longest_silence_ms": 22921}]}
+{"round": 0, "tag": "r0-1797875240177", "arm": "fetch", "outcomes": ["died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 50, "new_addresses": ["remote-1:39473"], "retried": 1, "protocols": [], "longest_wait_ms": null, "longest_silence_ms": 7808}]}
+{"round": 1, "tag": "r1-1797875256067", "arm": "fetch", "outcomes": ["died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 46, "new_addresses": ["remote-1:38285"], "retried": 1, "protocols": [], "longest_wait_ms": null, "longest_silence_ms": 7822}]}
+{"round": 0, "tag": "r0-1797875272255", "arm": "fetch", "outcomes": ["void"], "why": "a GET before the first switch over h2"}
+{"round": 1, "tag": "r1-1797875285464", "arm": "fetch", "outcomes": ["void"], "why": "a GET before the first switch over h2"}
+{"round": 0, "tag": "r0-1797875301034", "arm": "fetch", "outcomes": ["died", "died"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 3, "new_addresses": ["remote-1:60918"], "retried": 0, "protocols": [], "longest_wait_ms": 10334, "longest_silence_ms": 6790}, {"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 15, "new_addresses": [], "retried": 1, "protocols": [], "longest_wait_ms": 9595, "longest_silence_ms": 6790}]}
+{"round": 1, "tag": "r1-1797875318403", "arm": "fetch", "outcomes": ["died", "kept"], "failed": 0, "bad_frames": 0, "unclaimed_moves": [], "switches": [{"to": "rebind", "outcome": "died", "moved_to": [], "refused_paths": 83, "new_addresses": ["remote-1:35770"], "retried": 0, "protocols": [], "longest_wait_ms": 10793, "longest_silence_ms": 6558}, {"to": "rebind", "outcome": "kept", "moved_to": [], "refused_paths": 4, "new_addresses": [], "retried": 0, "protocols": [], "longest_wait_ms": 9080, "longest_silence_ms": 6558}]}
+rows in lab/session-survival/rows/fetch-dry-2026-12-21b
