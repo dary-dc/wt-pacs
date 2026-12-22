@@ -1,0 +1,28 @@
+{
+ "input": 123,
+ "read": 6589673,
+ "w5m": 0,
+ "w1h": 110072,
+ "out": 38251,
+ "requests": 65,
+ "side_requests": 0,
+ "start_load": 47996,
+ "peak_context": 144541,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.964,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T02:14:41.296Z",
+ "through": "2026-12-22T02:26:51.673Z",
+ "session_id": "be24d2ed-eeef-50bb-940b-8b73ea98fb91",
+ "line": "usage: 65 requests (0 subagent), read 6590k, write 0 5m + 110k 1h, input 123, output 38k, start load 48k, peak context 145k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$2.96 at list price, claude-opus-5-5, through 2026-12-22 02:26 UTC",
+ "branch": "claude/short-transfer-gap",
+ "remote_session": "cse_01BSzJmy71E51C79sXXv4XXd",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
