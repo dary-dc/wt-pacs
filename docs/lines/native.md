@@ -1,6 +1,7 @@
 # Native
 
 Last verified 2026-12-22 (the phone harness), 2026-12-21 (the app shell, the migrating client, `lab/switch-client/`, the app shell probe), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-22 for the emulated switch run and its fix (§In flight), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -39,6 +40,15 @@ only where it beats the browser on a measurement.
   [`../native/evidence/local-link-cost.md`](../native/evidence/local-link-cost.md), theory only; none of the three links
   binds on the 2026-12-10 LTE rows; reviewed blind 2026-12-21 (PR 593), its findings closed the same day (the Android
   WebSocket's reads after a gap, the checks W1t and W1r restated), the fix reviewed with no blocker and its minors closed; owed: the timed probe checks of its §5.
+* **The switch arms on an emulated switch** (2026-12-22, `claude/native-switch-emulated`, draft PR 613 into
+  `claude/release-v0`): `native-migration.md` §5.1 I1–I4 and §5.2 run with `lab/switch-client/` at `3687932f5`, netem on
+  GitHub's Linux runner, 960 runs: I1–I4 as predicted, every bound arm moves or re-dials and none is moved passively, C0
+  dies during a fill (78 of 80); the page, the rows and the verdict:
+  [`../native/evidence/migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md). Its blind review
+  found D1 not make-before-break on Wi-Fi appears; fixed in `lab/switch-client/` (`3cf8ed38b`) and the four
+  Wi-Fi-appears cells rerun (run 50964160084, 320 runs, captures kept), C0's fill scoped and struck for the phone's
+  fill, the page corrected in place. Owed: the fix's blind review; the phone harness (`claude/native-switch-harness`)
+  carries the earlier D1 and needs the same fix; the phone run (§5.3), another row's.
 * **`client/native/`** rides `claude/unified-client` to `main` through #367 then #250 (the owner's word). It is not
   served by the image nor used by the page. Fresh cloud sessions skip the gate's lavapipe and Xvfb steps by name.
 * **Lab settings inside the product window**: `window.rs` carries `--cine-hz`, `--busy-ui-ms`, `--steps`,
