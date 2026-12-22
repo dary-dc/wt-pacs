@@ -94,3 +94,17 @@ frame it asked is a miss, reported, and kept out of the medians.
 | frames delivered | every frame asked, both arms, every visit | a miss |
 
 Every ratio above 1.2 that lands is explained from the code in §6, to the function: needed, or waste with its fix.
+
+## Amendment 1 · 2026-12-22, from the smoke, before any counted row
+
+The smoke (`lab/transport-waste/rows/smoke.jsonl`, one round a series, not counted) showed:
+
+* `want(0–49)` after the scroll re-sent the 18 frames already delivered (68 frames for 50, view): the fill now wants the
+  frames not yet delivered, as a viewer holding them would. Whether the viewer's want re-asks what it holds is the client's
+  question (WASTE-CLIENT), not this row's.
+* The jump to 12, a frame the scroll delivered, is asked again and served again: 51 frames for 50. Kept as written (the
+  asking trace jumps to ⌊n/4⌋ = 12 too); bytes are read against the 51 frames asked as well as the 50 unique, and the
+  bytes prediction of §5 stands as written: it will miss by this one frame (1.02), as the smoke already shows.
+* Added to every visit: the threads' time on CPU from `task/*/schedstat` (ns, beside the 10 ms ticks), and the host's UDP
+  `InDatagrams` from `/proc/net/snmp`, whose rise less the server's `datagrams_tx` is the datagrams the server received
+  (the browser's ACKs: no other UDP runs on the container's loopback; the WS arm's rise is the check, 0 in the smoke).
