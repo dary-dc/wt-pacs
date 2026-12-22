@@ -3,7 +3,8 @@
 Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
-71550b59b:docs/lines/transport.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The design is
+71550b59b:docs/lines/transport.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). PRs 589, 604, 609 and 619 left
+the file 2026-12-22, in the release by #623 at `822bfd511`: `git show 5fde34b7a:docs/lines/transport.md`. The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
@@ -102,11 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #589 | a port-only change keeps the window on the dual-stack socket: quinn-proto patch and two tests (`claude/server-port-change-window`, into the release; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md); raw rows and the upstream draft: `claude/work-ledger:docs/queue/SERVER-PORT-CHANGE-WINDOW/` and its status file) | reviewed blind 2026-12-21, no blocker; gathered with #609 into #623 (`claude/release-gather-product`), the owner's word owed |
-| #609 | the port-only change on a real `[::]` socket, IPv4 and IPv6 clients: four tests ignored without IPv6, their one-run CI workflow at `4a427f523`, not carried into the release (`claude/port-change-ipv6`, over #589's review branch; [`../transport/evidence/port-only-change.md`](../transport/evidence/port-only-change.md) §IPv6; raw rows: `claude/work-ledger:docs/queue/PORT-CHANGE-IPV6/rows/`) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
-| #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623; the dev image's build still owed |
-| #619 | tests where planted faults passed the gate: the cache's series identity, the server's goodbye grace, the digest check (`claude/test-gaps`; survivors listed in `claude/work-ledger:docs/queue/TEST-GAPS/page.md`, 2026-12-22) | reviewed blind 2026-12-22, no blocker; gathered into #623 |
-| #631 | what the transport spends above a session's floor: CPU a MB 4–5× a WebSocket's, needed; memory held a session up to the 10 MB send window and more, on loopback and the relay alike, its fix queued for both links (`claude/waste-transport`, 2026-12-22; corrected in place 2026-12-22 after its blind review: the memory not the slow link's, the relay's loss named, a source quoted verbatim) | draft; the correction reviewed blind 2026-12-22: ready to merge at `3574a5314`; a unit (KiB quoted as MB), the loopback ratio, the plain words and one rounding corrected in place 2026-12-22 at `055d20e08`, reviewed blind 2026-12-22: ready to merge at `65855e8c4`; two roundings (17.0 for 16.9, 16.0 for 15.9) corrected in place 2026-12-22 at `2a81b3626`; their blind review next |
+| #631 | what the transport spends above a session's floor: CPU a MB 4–5× a WebSocket's, needed; memory held a session up to the 10 MB send window and more, on loopback and the relay alike, its fix queued for both links (`claude/waste-transport`, 2026-12-22; corrected in place 2026-12-22 after its blind review: the memory not the slow link's, the relay's loss named, a source quoted verbatim) | draft; the correction reviewed blind 2026-12-22: ready to merge at `3574a5314`; a unit (KiB quoted as MB), the loopback ratio, the plain words and one rounding corrected in place 2026-12-22 at `055d20e08`, reviewed blind 2026-12-22: ready to merge at `65855e8c4`; two roundings (17.0 for 16.9, 16.0 for 15.9) corrected in place 2026-12-22 at `2a81b3626`, reviewed blind 2026-12-22: right, but this file was over the gate's 12 288 bytes; trimmed 2026-12-22, its review next |
 
 ## Owed runs
 
