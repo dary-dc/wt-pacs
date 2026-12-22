@@ -1,0 +1,15 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== by hand 2026-12-22T00:43:22Z at 517c43bc9
+quinn-proto 0.11.19: probe-every-space reply-repeated-initial port-only-mapped applies
+patch quinn-proto ok
+comment budget ok
+run.sh syntax ok
+test result: ok. 169 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.15s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+links: 3 unresolved, the same 3 as on the base (scripts/check_links.py)
