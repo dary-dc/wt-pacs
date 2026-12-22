@@ -1,0 +1,100 @@
+# Does a page's HTTP/3 `fetch` in progress survive a Wi-Fi switch, on a server that accepts a moved connection?
+
+*Pre-registered 2026-12-22 by the queue row that owns question (3) of [`switch-event-order.md`](switch-event-order.md),
+before any run of this study. Behaviour only: no time here is a phone's.*
+
+## The decision
+
+The transport design keeps a phone cell for HTTP/3 only if HTTP/3 could carry a reader's bytes across a network change
+where WebTransport cannot ([`switch-event-order.md`](switch-event-order.md) question (3), quoted there).
+
+| outcome | what it leads to |
+| --- | --- |
+| **No**: the fetch fails at a switch in most rounds, or lives only by never moving | HTTP/3's phone cell is closed: it has no advantage at a switch |
+| **Yes**: the fetch carries on through both switches, its connection moved at the server | the cell stays, in its smallest form: a body fetched over HTTP/3, nothing more |
+| a mix | the count per direction, and the cause read from the rows; the cell stays only for the direction that carried |
+
+## Chromium's source (*theory*)
+
+At `c3980b7950b4`, the snapshot's `got_revision`, as in [`switch-event-order.md`](switch-event-order.md).
+
+* **On, on Android, by default.** `net/base/features.cc`: "`// Network-change migration requires NetworkHandle support,
+  which are currently only supported on Android`" and, under `#if BUILDFLAG(IS_ANDROID)`, "`kMigrateSessionsOnNetworkChangeV2Default
+  = base::FEATURE_ENABLED_BY_DEFAULT;`". `net/quic/quic_context.h` reads it: "`bool migrate_sessions_on_network_change_v2 =
+  base::FeatureList::IsEnabled(features::kMigrateSessionsOnNetworkChangeV2);`". The other knobs are off by default there:
+  "`bool migrate_sessions_early_v2 = false;`", "`bool migrate_idle_sessions = false;`".
+* **Which sessions.** The pooled HTTP sessions: `QuicSessionPool::OnNetworkDisconnected` calls
+  "`session->OnNetworkDisconnectedV2(/*disconnected_network*/ network);`" and `OnNetworkMadeDefault` calls
+  "`session->OnNetworkMadeDefault(network);`", each behind "`if (params_.migrate_sessions_on_network_change_v2)`"
+  (`net/quic/quic_session_pool.cc`). WebTransport's session is not one of them: it has its own connected socket and no
+  network observer ([`switch-event-order.md`](switch-event-order.md) §Protocol, Predictions).
+* **Wi-Fi lost.** `QuicChromiumClientSession::OnNetworkDisconnectedV2` finds "`session_pool_->FindAlternateNetwork(disconnected_network)`"
+  and then "`MigrateNetworkImmediately(QuicMigrationAttemptCause::kOnNetworkDisconnected, new_network);`"; with none it
+  calls `OnNoNewNetwork`, which blocks the writer and starts a timer of `kQuicWaitForNewNetworkTimeoutParam`,
+  "`base::Seconds(10)`" (`net/base/features.cc`).
+* **Wi-Fi back.** `OnNetworkMadeDefault`: "`// Stay on the current network. Try to migrate back to default network
+  without any delay, which will start probing the new default network and migrate to the new network immediately on
+  success.`"
+* **What refuses a move.** In `MigrateNetworkImmediately`: "`if (!migrate_idle_session_ && !HasActiveRequestStreams())`"
+  closes with `QUIC_CONNECTION_MIGRATION_NO_MIGRATABLE_STREAMS`, and "`if (connection_migration_disabled_)`", set from
+  "`config()->DisableConnectionMigration()`", closes with `QUIC_CONNECTION_MIGRATION_DISABLED_BY_CONFIG`. A fetch whose
+  body is still arriving is an active request stream. The server here does not disable migration: quinn-proto 0.11.19
+  sends "`disable_active_migration: server_config.is_some_and(|c| !c.migration)`", and the server sets `migration(true)`.
+
+## The server, and what it lacks
+
+The product has no HTTP/3 `GET` path: its server takes WebTransport's `CONNECT` only (wtransport-proto 0.7.2's
+"`':method' is not CONNECT`"). So `lab/http3-get` is a stand-in for isolating the question: the workspace's patched quinn,
+the QUIC stack series-server runs, with `migration(true)` as series-server sets it, h3 0.0.8 over h3-quinn 0.0.10 for
+HTTP/3, quinn's transport defaults (not series-server's tuning). It answers every `GET` with one body of 60 parts of
+100 KB, one a second (`access-control-allow-origin: *`), and prints each connection's peer address at its start, at every
+change (read every 200 ms) and at its close. It lacks the product's series, envelopes, asks and controller: it shows
+whether the connection moves, not what a reader would wait.
+
+## Protocol
+
+The data-off cell as run for [`switch-event-order.md`](switch-event-order.md) (`emulator_switch.sh`, `MOBILE_DATA_ALWAYS_ON=0`,
+`SOCKETS=1`, `--fill 60 --pace 1000`, Wi-Fi off at 8 s and on at 20 s of each round, arm `built`), with `H3=1`:
+
+* `http3-get` on the host's loopback, port 4443, the WebTransport server's test certificate; its rows `h3-path.jsonl`.
+* Chromium told QUIC for that origin and that key by its command line: `--origin-to-force-quic-on=10.0.2.2:4443
+  --ignore-certificate-errors-spki-list=<the key's SHA-256>`. The first also admits the unknown root
+  (`quic_session_pool.cc`: "`hostnames_to_allow_unknown_roots = HostsFromSchemeHostPorts(params_.origins_to_force_quic_on);`").
+  No TCP listens on 4443: a fetch that left QUIC would fail, not fall back.
+* The page fetches `https://10.0.2.2:4443/body` beside the WebTransport fill as soon as it loads (`page.js` `readBeside`),
+  records when each part of the body landed and how the fetch ended, and aborts it at 150 s.
+* 20 rounds: 20 switches each way. Per switch (`handover.py summary` with the third file, `h3_verdict`): `carried` (no error
+  before the next switch), `failed` (an error before it), `ended` (the body was done before the switch), the parts that
+  landed after it, and the server's peer-address changes in its span (`moves`, with the 2 s clock slack the WebTransport
+  verdict uses). WebTransport's outcome per switch is read beside it as before (`moved`, `died`, `kept`).
+
+**Predictions** (*theory*, from the source above):
+
+* Wi-Fi lost: the fetch is `carried` with one move at the server, unless the cellular network takes longer than 10 s to
+  come up after Wi-Fi goes (with the setting at 0 it is not kept up while Wi-Fi is default); then `failed`. WebTransport
+  `died`, as in every earlier run.
+* Wi-Fi back: `carried`, with one move at the server (the probe of Wi-Fi, then the move). WebTransport `died` at the
+  cellular network's teardown, about 30 s later.
+* Every round's body whole: 6 144 000 bytes, one connection a round.
+
+**What refutes them:** a `failed` switch, a `carried` one with no move (the fetch never left its first network: then it
+lived only because that network lived), or more than one connection in a round (a new connection, not a moved one).
+
+| result | verdict |
+| --- | --- |
+| 20 of 20 `carried` with a move, each way | **yes**, on this fixture |
+| `failed` in most switches of a direction, or `carried` only without moves | **no** for that direction |
+| anything else | each switch reported as it fell; the decision says which direction, with the count |
+
+A void round (not started on Wi-Fi, or no result in its budget) is reported and not rerun. A run before this page's
+commit, or one that fails in setup before round 0, is not counted.
+
+**Fixtures and limits.** One GitHub `ubuntu-24.04` runner; `android-36` x86_64 emulator, its NAT (the server sees one
+address for both networks; a move shows as a new port); Chromium 162 from the snapshot builder (revision `1779747`), not
+Google Chrome and not the phone's 158; a build that is not official may apply Chromium's field-trial testing config,
+whose QUIC entries at this revision (`testing/variations/fieldtrial_testing_config.json`: `QUIC` with "`client_connection_options":
+"5CID"`, `QuicEnablePortMigration` disabled, `EnableQuicV6ToV4Migration`) touch none of the switches above. The emulator's cellular linger is 30 s;
+the phone's is unread. A body paced at one part a second keeps the stream active at every switch; a reader's idle
+connection would close on any switch (above), and is not tested.
+
+Rows: `http3-switch/2026-12-22/`.
