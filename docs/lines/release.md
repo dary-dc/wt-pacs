@@ -90,6 +90,10 @@ load. *Never run*: Firefox, WebKit.
   reports' reviews (the steps' cap tested, a step left for cine keeps no wait, the visit-report lab check current, a hide
   before the host's answer still sends): PR 580, merged here 2026-12-21 (at `bdf9ac275`, fast-forward).
 
+* **The `exact` server's WebSocket under `compose.yml` alone** (2026-12-22): `exact` started without `--websocket` while its
+  TCP 4434 was published; fixed with a check of the resolved compose files that failed first, and the README's
+  `check-fastpath` line corrected; PR 682, draft into this branch, its blind review next.
+
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
 
@@ -107,6 +111,7 @@ load. *Never run*: Firefox, WebKit.
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #592 | the network-change studies (`claude/migration-docs`), all eight | reviewed with its fixes; gathered with #604 into #623 (2026-12-22) |
 | #623 | the 12-22 product changes gathered (`claude/release-gather-product`): #609 with #589, #604 with #592, #620, #621, #619, each at its reviewed commit | draft into this branch 2026-12-22, its blind review next, then the owner's word |
+| #682 | the `exact` server's WebSocket under `compose.yml` alone (`claude/deploy-exact-websocket`) | draft into this branch 2026-12-22, its blind review next |
 | #624 | the 12-22 lab tools and studies gathered (`claude/release-gather-studies`) over #623; #603 left out | draft, its blind review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
