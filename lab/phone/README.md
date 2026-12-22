@@ -176,5 +176,5 @@ python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.js
 Each row adds `switches` (each command's seconds after the steps' start, when it returned) and the step's `startMs`
 (the report's `openMs` as the steps began), so the switches sit on the steps' own clock to within one DevTools round
 trip. `--read` gives per arm: the longest wait before Wi-Fi off; the longest wait, the steps over 100 ms and those
-passed by unpainted from Wi-Fi off to 10 s after it is back; **frames held**, the steps after Wi-Fi off before the first
+passed by unpainted from Wi-Fi off to the walk's end (26 s after Wi-Fi is back on a 50-frame series); **frames held**, the steps after Wi-Fi off before the first
 that waited over 100 ms or went unpainted; and the report's error count.

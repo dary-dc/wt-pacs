@@ -412,7 +412,7 @@ class Switch(unittest.TestCase):
         self.assertIn("preset=on-demand", url)
         self.assertIn("preset=nearby", v.page_url("https://h", v.CELLS["S"][0], None, "n"))
 
-    def test_across_the_switch_reads_the_steps_between_wifi_off_and_ten_seconds_after_it_is_back(self):
+    def test_across_the_switch_reads_the_steps_from_wifi_off_to_the_walks_end(self):
         """Waits before Wi-Fi off are the baseline; the frames held are the steps after it until one waits over 100 ms or goes unpainted."""
         steps = [[1000 + 937 * k, k + 1, 20] for k in range(40)]
         steps[10][2], steps[12][2], steps[30][2], steps[38][2] = 60, 2400, None, 900
@@ -421,7 +421,7 @@ class Switch(unittest.TestCase):
         m = v.across_switch(row)
         self.assertEqual(m["S: longest wait before the switch, ms"], 20)
         self.assertEqual(m["S: longest wait across it, ms"], 2400)
-        self.assertEqual(m["S: steps across it over 100 ms"], 1)
+        self.assertEqual(m["S: steps across it over 100 ms"], 2)
         self.assertEqual(m["S: steps across it passed by unpainted"], 1)
         self.assertEqual(m["S: frames held at Wi-Fi off"], 3)
         self.assertEqual(m["S: errors"], 1)

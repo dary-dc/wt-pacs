@@ -44,8 +44,6 @@ def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=Tr
 
 # Seconds into the steps, the phone's Wi-Fi off then on: network-change §7's schedule.
 WIFI_SWITCH = ((8, "disable"), (20, "enable"))
-# What the reader sees around a switch: from Wi-Fi off to this long after it is back.
-AFTER_SWITCH_MS = 10_000
 
 
 # The cells of docs/phone-rows/round-3-mobile.md; a step of 106 ms is a reader's 9.4 slices a second.
@@ -562,15 +560,15 @@ def measures(row):
 
 
 def across_switch(row):
-    """Cell S: the reader's steps from Wi-Fi off to AFTER_SWITCH_MS past Wi-Fi back, on the steps' clock, against the
-    steps before the switch; frames held, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
+    """Cell S: the reader's steps from Wi-Fi off to the walk's end, on the steps' clock, against the steps before it;
+    frames held, the steps after Wi-Fi off before the first that waited over 100 ms or passed unpainted."""
     phase = next(ph for ph in row["phases"] if ph["step"][0] == "f")
     times = {s["what"]: phase["startMs"] + s["s"] * 1000 for s in row.get("switches") or []}
     if not {"disable", "enable"} <= times.keys():
         return {"S: switches done": len(times)}
     steps = row["report"]["steps"][phase["from"]:phase["to"]]
     before = [w for at, _, w in steps if at < times["disable"] and w is not None]
-    during = [w for at, _, w in steps if times["disable"] <= at <= times["enable"] + AFTER_SWITCH_MS]
+    during = [w for at, _, w in steps if at >= times["disable"]]
     painted = [w for w in during if w is not None]
     held = next((k for k, w in enumerate(during) if w is None or w > 100), len(during))
     return {"S: longest wait before the switch, ms": before and max(before), "S: longest wait across it, ms": painted and max(painted),
