@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 15:27 UTC
-heartbeat: 2026-12-22 15:50 UTC
+heartbeat: 2026-12-22 15:55 UTC
 by: vM8xuBoG
 outputs: claude/waste-transport b2f0a814f
 
@@ -22,6 +22,7 @@ No perf in the container: CPU per function by code reading and syscall counts on
 
 ## Resume
 
+2026-12-22 15:55 UTC: 15:55 memory run: view done, exact running (rows land in lab/transport-waste/rows/memory.jsonl, unpushed until done). Next: §6 results, design.md Open line + T3, line doc, fix row WINDOW-FOLLOWS-CWND-FIX + review into queue-measure, PR
 2026-12-22 15:50 UTC: 15:50 amendment 4 at b2f0a814f; memory run: ROUNDS=6 SERIES=view,exact ARMS=WT,L-on,L-cwnd TRACED= FRESH=1 RELAY='--rate-kbit 20000 --delay-ms 20' OUT=lab/transport-waste/rows/memory.jsonl node lab/transport-waste/run.mjs. Next: §6, fix rows
 2026-12-22 15:46 UTC: 15:46 split rows + amendment 3 at 5bcd5d601; idle run: ROUNDS=6 SERIES=exact ARMS=WT,WS TRACED= IDLE=3000 OUT=lab/transport-waste/rows/idle.jsonl node lab/transport-waste/run.mjs. Next: §6 results
 2026-12-22 15:42 UTC: 15:42 amendment 2 at 508389a3f; split run going: ROUNDS=6 SERIES=exact,view ARMS=WT,WS,L-on,L-off TRACED= OUT=lab/transport-waste/rows/split.jsonl node lab/transport-waste/run.mjs (needs target/levers build). Next: §6
