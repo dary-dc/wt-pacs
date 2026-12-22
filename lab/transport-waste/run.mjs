@@ -108,7 +108,7 @@ async function visit(server, arm) {
   const logAt = safeRead(server.log).length;
   writeFileSync(`/proc/${server.pid}/clear_refs`, "5");
   const before = proc(server.pid);
-  await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}${env.IDLE ? `&idle=${env.IDLE}` : ""}`);
+  await tab.goto(`${server.base}/lab/transport-waste/session.html?transport=${arm === "WS" ? "ws" : "ts"}${env.IDLE ? `&idle=${env.IDLE}` : ""}${env.FILL_ASKS ? `&fillAsks=${env.FILL_ASKS}` : ""}`);
   await tab.waitForFunction(() => globalThis.__session, null, { timeout: 180_000 });
   const session = await tab.evaluate(() => globalThis.__session);
   await context.close();
@@ -126,7 +126,7 @@ async function visit(server, arm) {
     voluntary: after.voluntary - before.voluntary,
     involuntary: after.involuntary - before.involuntary,
     hwm_rise_kb: after.hwm_kb - before.rss_kb,
-    path: path_ && { mtu: field("mtu"), sent: field("sent"), lost: field("lost"), datagrams_tx: field("datagrams_tx"), sendmsg: field("sendmsg") },
+    path: path_ && { mtu: field("mtu"), rtt_us: field("rtt_us"), cwnd: field("cwnd"), sent: field("sent"), lost: field("lost"), datagrams_tx: field("datagrams_tx"), sendmsg: field("sendmsg") },
   };
 }
 
@@ -157,7 +157,7 @@ for (const series of (env.SERIES || "exact,view").split(",")) {
       if (FRESH) await new Promise((r) => setTimeout(r, 500));
       const go = () => visit(server, arm);
       const row = mode === "traced" ? await traced(server.pid, go) : await go();
-      const out = { t: new Date().toISOString(), commit, banner: server.banner, series, round, arm, mode, ...row };
+      const out = { t: new Date().toISOString(), commit, banner: server.banner, series, round, arm, mode, form: env.FORM ?? null, relay: env.RELAY ?? null, ...row };
       appendFileSync(OUT, JSON.stringify(out) + "\n");
       console.log(series, round, arm, mode, JSON.stringify(row.session), "ticks", row.cpu_ticks, "dgrams", row.path?.datagrams_tx ?? "-", "hwm rise kB", row.hwm_rise_kb);
       if (FRESH) server.stop();
