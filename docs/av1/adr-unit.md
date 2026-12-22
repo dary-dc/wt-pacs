@@ -350,7 +350,15 @@ exact frame is late by that share.
 
 ## 6 · A scalable frame: its base as a preview, then the exact frame, from the same bytes
 
-*Built (the scalable-payload decoder build, queue row SVCDEC), not timed.* A scalable temporal unit (the two-layer
+*Removed 2026-12-22, the owner's decision on the complexity review (no ingest writes spatial layers; no series is
+served so).* dav1d-WASM now refuses a unit whose operating point 0 has spatial layers, by name (`a unit with 2 spatial
+layers`), before any picture of it is returned: at dav1d's default `all_layers` 1 the first picture is the base, which
+would otherwise be shown as the frame. `av1-dav1d.js`'s walk below is gone; WebCodecs still returns the top it is fed,
+as **Not covered** says. The preview went on 2026-12-01 (`9cc11ddfe`). Checked: `av1.test.mjs` (a scalable unit
+refused by name through the built WASM) and the dispatch rig (the frame fails by name between two exact single-layer
+frames). What follows is the design as it was built.
+
+*Built (the scalable-payload decoder build, queue row SVCDEC), not timed; removed, as above.* A scalable temporal unit (the two-layer
 scalable measurement, queue row SVCQ: a lossy base layer, a lossless
 top predicted from it) reaches the page twice through dav1d-WASM: its base as a **preview**, then
 its exact frame. One entry, one decode, no wire, store or server change.
