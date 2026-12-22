@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:01 UTC
-heartbeat: 2026-12-22 21:01 UTC
+heartbeat: 2026-12-22 21:03 UTC
 by: FCB7VCDn
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: each finding cites file:line and how it fails.
 
 ## Resume
 
+2026-12-22 21:03 UTC: 2026-12-22 21:03 UTC: read the page, levers, run.sh, summary.py (PR 648 at b178be614). Found: the cold filter drops A2's and every fill row past RAM; theory's NVMe thread count. Next: rerun the lever tests and mutants, then findings.md
 2026-12-22 21:01 UTC: claimed. Next: the brief.
 
 ## Result
