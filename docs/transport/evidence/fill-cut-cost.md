@@ -87,3 +87,10 @@ below 100 ms.
 
 **Where the host saturates.** The relay is single-threaded Python on a 4-core container; `--self-timing` voids a
 try where it fell behind. Nothing is claimed above 50 Mbit/s.
+
+**A run stopped and voided, 2026-12-22, before any result was read.** The first counted run (started 00:39 UTC) was
+stopped after 53 of 180 tries: in 2 of them the frame was whole in the page but the new session's reads summed to less
+than its wire bytes, because the page stopped collecting the worker's reads when the frame arrived and the last reads
+can reach it later. The page now collects for 300 ms after the frame, and a frame whole before the cut is voided as
+that and not as "no frame". The run starts again from its first try, same seed, nothing else changed; the stopped
+run's rows are kept, void, beside the counted ones.

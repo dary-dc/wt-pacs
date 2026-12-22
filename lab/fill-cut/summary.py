@@ -10,10 +10,10 @@ SIZES = [30_000, 262_144, 1_000_000]
 def void(r):
     if r.get("relayVoid"):
         return "relay"
-    if r.get("failed") or r.get("redialToFrameMs") is None:
-        return "no frame"
     if r.get("wholeBeforeCut"):
         return "whole before the cut"
+    if r.get("failed") or r.get("redialToFrameMs") is None:
+        return "no frame"
     return None
 
 

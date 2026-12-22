@@ -41,6 +41,8 @@ const askedAt = at();
 let failed = null;
 await client.requestFrame(FRAME).catch((e) => { failed = String(e?.message ?? e); });
 const arrivedAt = at();
+// The worker's last reads can reach this channel after the frame reached the page.
+await new Promise((ok) => setTimeout(ok, 300));
 measuring = false;
 globalThis.__fillCut = { askedAt, cutAt, arrivedAt, failed, wireBytes: WIRE_BYTES, events, resumedAt: client.stats().resumedAt };
 client.close();
