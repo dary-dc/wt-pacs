@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:50 UTC
-heartbeat: 2026-12-22 21:50 UTC
+heartbeat: 2026-12-22 21:53 UTC
 by: t5EbAj9Z
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews of queue-measure-2026-12-22.md) of PR 670, `claude/keep-
 
 ## Resume
 
+2026-12-22 21:53 UTC: 2026-12-22 21:53 UTC: code done: downloader/consumer/cache tests green at 3a2d7d7e5; mutants A (keptForWant order term), B (left not added), C (ask queue not scanned), D (left not put back) each killed; parent's downloader.js passes S16 (m3 equivalent on the tests). Next: measurement recompute (page 808802da3 vs rows af474e9c6), locate split, docs, gate, findings.md.
 2026-12-22 21:50 UTC: claimed. Next: the brief.
 
 ## Result
