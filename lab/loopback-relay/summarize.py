@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The verdict table of docs/native/evidence/relay-hop-cost.md from run.sh's rows.
+"""The verdict table of docs/native/evidence/relayed-page-cost.md from run.sh's rows.
 usage: summarize.py ROWS.jsonl [MORE_ROWS.jsonl ...], the link logs beside the first"""
 import json
 import math

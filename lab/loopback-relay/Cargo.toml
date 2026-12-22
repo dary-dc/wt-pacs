@@ -1,5 +1,5 @@
 [package]
-name = "relay-hop"
+name = "loopback-relay"
 version = "0.1.0"
 edition = "2021"
 description = "A loopback WebSocket in front of a raw QUIC session: the page-in-an-app's hop, copied bytes, no cache"

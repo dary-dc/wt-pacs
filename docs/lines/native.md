@@ -29,6 +29,12 @@ only where it beats the browser on a measurement.
 * **Off the default paths** (2026-12-05, `claude/native-off`, draft #496 into `claude/release-2026-12-04`, for the release after, unreviewed): the server offers
   `wt-pacs/1` only under `--raw-quic`; the crate is out of `default-members` (`-p native-client` builds it, as the gate
   does). The image still copies the crate, which the workspace needs to resolve.
+* **The page in an app, its local link timed** (2026-12-22, `claude/relay-hop-cost`, draft PR into `claude/release-v0`):
+  `lab/loopback-relay` relays the page's WebSocket onto raw QUIC; the product's page over it against its own session
+  in headless Chromium, four emulated links. Results and limits:
+  [`../native/evidence/relayed-page-cost.md`](../native/evidence/relayed-page-cost.md). Owed: its line in
+  `docs/native/design.md` §Open 4 (that page is on `claude/lab-tools`, PR 601, not on this branch); the gate's run on
+  CI (this container lacks `wasm-pack`).
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 

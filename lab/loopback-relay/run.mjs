@@ -13,9 +13,9 @@ async function load(transport, kind, round) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const q = new URLSearchParams({ transport, load: kind, wt_url: WT_URL, cert: CERT_SHA256, ws_url: WS_URL, frames, asks, seed: round + 1 });
-  await page.goto(`${BASE}/lab/relay-hop/page.html?${q}`);
-  await page.waitForFunction(() => globalThis.__relayHop?.done, null, { timeout: 600_000 });
-  const r = await page.evaluate(() => globalThis.__relayHop);
+  await page.goto(`${BASE}/lab/loopback-relay/page.html?${q}`);
+  await page.waitForFunction(() => globalThis.__loopbackRelay?.done, null, { timeout: 600_000 });
+  const r = await page.evaluate(() => globalThis.__loopbackRelay);
   await context.close();
   return r;
 }

@@ -25,7 +25,7 @@ its own WebTransport session.
   `ws://127.0.0.1` on the relay; the relay holds one raw QUIC session (`docs/WIRE.md` §The raw QUIC mapping) to the
   server per page, opened when the page's WebSocket arrives.
 
-The relay, `lab/relay-hop/`, is the simplest that could work: it copies FoD messages both ways unparsed, reads each
+The relay, `lab/loopback-relay/`, is the simplest that could work: it copies FoD messages both ways unparsed, reads each
 media stream's envelopes whole and writes each as 64 KiB binary messages (the server's own split), and caches
 nothing. An envelope is forwarded only once whole, so a frame's last bytes reach the page one loopback copy of the frame
 later than they reach the relay (theory: under a millisecond for 256 KiB here). Its receive windows are the native
@@ -49,7 +49,7 @@ first in half the rounds), each arm as two page loads in fresh browser contexts:
 Each load checks its bytes: a sum of per-frame checksums that must be equal across the arms of a round.
 
 **Cells**: 50 and 200 Mbit/s, 20 ms each way (a 40 ms round trip), loss 0 and 1 %. 20 rounds a cell. Run:
-`lab/relay-hop/run.sh OUT_DIR 20`, summarised by `lab/relay-hop/summarize.py OUT_DIR/rows.jsonl`.
+`lab/loopback-relay/run.sh OUT_DIR 20`, summarised by `lab/loopback-relay/summarize.py OUT_DIR/rows.jsonl`.
 
 ## The rule, fixed before the runs (the brief's)
 
@@ -93,9 +93,9 @@ at 50 Mbit 0 % 5.70 s against 5.65 s.
 ## Results, 2026-12-22 (measured)
 
 Protocol pushed at `fc9ea8a30` before the first counted round. Rows:
-[`lab/relay-hop/rows/2026-12-22/`](../../../lab/relay-hop/rows/2026-12-22/) (`rows.jsonl`, the four cells, 20 rounds each;
+[`lab/loopback-relay/rows/2026-12-22/`](../../../lab/loopback-relay/rows/2026-12-22/) (`rows.jsonl`, the four cells, 20 rounds each;
 `rows-more-200000-20-0.jsonl`, the 20 rounds the rule asked for on the one undecided cell; each link's tally and the
-relay's CPU time). Summary: `lab/relay-hop/summarize.py rows.jsonl rows-more-200000-20-0.jsonl`. No round dropped: every
+relay's CPU time). Summary: `lab/loopback-relay/summarize.py rows.jsonl rows-more-200000-20-0.jsonl`. No round dropped: every
 load delivered every frame and the arms' checksums agreed in every round. Arms interleaved as `lab/order.mjs` gives, wt
 first in round 0.
 
@@ -138,8 +138,8 @@ costs about 2 ms more (7.5 under loss, its interval below 10), and the first fra
 
 **What this machine cannot show.** A phone's CPU is slower and its WebView is not this Chromium: the 2.2 ms an ask and
 the relay's 9–18 ms a MB grow with the core's slowness, by a factor this run does not measure. At 50 Mbit and 1 % loss
-the ask already sits at 7.5 ms of the 10 ms bound, so a phone core much more than a few tenths slower could cross it
-there (theory, from these numbers); `local-link-cost.md` §5's W1t on the Android probe is the run that decides it.
+the ask already sits at 7.5 ms of the 10 ms bound: if the hop's 2.2 ms scales with the core, a core twice as slow adds
+about 2 ms and reaches the bound there (derived). `local-link-cost.md` §5's W1t on the Android probe is the run that decides it.
 
 ## In plain words, for the owner
 

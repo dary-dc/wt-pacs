@@ -1,6 +1,6 @@
 //! The page's WebSocket on loopback, each one relayed onto its own raw QUIC session to the server.
 //! The WebSocket side is `docs/WIRE.md` §The WebSocket mapping; the QUIC side §The raw QUIC mapping.
-//! Why it exists: `docs/native/evidence/relay-hop-cost.md`.
+//! Why it exists: `docs/native/evidence/relayed-page-cost.md`.
 
 use anyhow::{Context, Result};
 use clap::Parser;

@@ -1,10 +1,10 @@
 // One load over the product's downloader: a whole series, or asks one at a time. Query: transport=wt|ws,
-// wt_url, cert, ws_url, load=fill|asks, frames, asks, seed. The result is window.__relayHop.
+// wt_url, cert, ws_url, load=fill|asks, frames, asks, seed. The result is window.__loopbackRelay.
 import { DownloaderClient } from "/client/transport/consumer.js";
 
 const q = new URLSearchParams(location.search);
 const frames = Number(q.get("frames"));
-const result = (globalThis.__relayHop = { load: q.get("load"), transport: q.get("transport") });
+const result = (globalThis.__loopbackRelay = { load: q.get("load"), transport: q.get("transport") });
 const ms = (t) => Math.round(t * 10) / 10;
 
 let checksum = 0;
