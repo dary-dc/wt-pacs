@@ -168,7 +168,7 @@ const orphaned = (index) => !isKey(index) && !records.has(index - 1) && !decoder
 
 /** A fill frame the decode part has left waits while one of its frames decodes: docs/client/evidence/return-seen-wait.md */
 const waitsForWant = (index, rec) =>
-  rec.priority === "fill" && !decodeOrder.includes(index) && decodeOrder.some((i) => records.get(i)?.state === "decoding" && !records.get(i).decoded);
+  rec.priority === "fill" && !decodeAt.has(index) && [...decodeAt.keys()].some((i) => records.get(i)?.state === "decoding" && !records.get(i).decoded);
 
 /** Never leave a decoder idle: up to `perDecoder` outstanding each. docs/decode/README.md §Dispatch */
 function pump() {
