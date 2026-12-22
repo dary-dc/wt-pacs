@@ -170,6 +170,7 @@ export class Controller {
     }
     const k = f.frameIndex;
     const i = k % this.#n;
+    if (this.#failedChecks.has(k)) return void (this.#count(f.info), f.ack?.());
     if (this.store.exactSlices.has(k)) return void (this.#count(f.info), f.ack?.());
     if (f.info.exact === false) return this.#failedCheck(k, f);
     const whole = this.#whole(i);
