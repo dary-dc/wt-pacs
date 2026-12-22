@@ -36,6 +36,7 @@ The workers read these in order, each until its closing time, and take the first
 8. `docs/queue-deploy-2026-12-18.md`, closes 2026-12-23 23:59 UTC: fixes from the first deploy (the owner, 12-18), kept by the deploy session; merges into `claude/release-v0`, one at a time with file 7's; nothing on the lab host.
 9. `docs/queue-network-change-2026-12-20.md`, closes 2026-12-27 23:59 UTC: what a network change costs and what connection migration is worth; the browser client inside an app; from 12-21 the mechanisms, a theory and a lab tool for each empirical arm, the tools that split a switch's wait, and the design of a client that migrates. Three rows build lab tools; nothing runs on a device, nothing merges; nothing on the lab host.
 10. `docs/queue-measure-2026-12-22.md`, closes 2026-12-29 23:59 UTC: measurements that decide something the theory leaves open (network change, the local link, transports), telemetry as product code, and skeptics on what each piece of complexity earns; emulators and CI runners for behaviour, never for a phone's times; nothing on the lab host or a phone.
+   COMPLEXITY-BUILD done 12-22: `docs/queue/COMPLEXITY-BUILD/page.md`, 9 full rows, nothing edited; the nightly timing job has timed nothing since 11-04 (its branch stopped), io_uring's deploy surface waits on P0, the dev image's arm64 push is 4 of the last 5 red image runs.
 
 A new queue file is added here, not to the workers' prompts.
 
