@@ -1,0 +1,93 @@
+# The phone sitting's two native builds, each from its reviewed commit, with its checksum. docs/queue/PHONE-SITTING-PLAN/page.md
+name: phone-sitting-builds
+
+on:
+  push:
+    branches: [claude/phone-sitting-builds]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PROBE_COMMIT: 349dd3fed3900af025013217a9c58ff3f943e495
+  SWITCH_COMMIT: 33756f7ccc0bce1d690518cf63afd43d29e3d6ac
+  RUST_VERSION: 1.97.0
+  NDK_PACKAGE: ndk;27.2.12479018
+  GRADLE: gradle-8.14.3
+
+jobs:
+  probe-apks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.PROBE_COMMIT }}
+      - name: SDK platform
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+      - name: Build both APKs and the unit tests
+        working-directory: lab/devices/app-shell-probe
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleDebug testCleartextAllowedDebugUnitTest
+      - name: Collect with checksums
+        run: |
+          mkdir out
+          cp lab/devices/app-shell-probe/app/build/outputs/apk/*/debug/*.apk out/
+          { echo "commit $(git rev-parse HEAD)"; echo "jdk $("$JAVA_HOME_17_X64/bin/java" -version 2>&1 | head -1)"; echo "$GRADLE"; } > out/build.txt
+          (cd out && sha256sum *.apk | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probe-apks
+          path: out/
+
+  switch-client-aarch64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.SWITCH_COMMIT }}
+      - name: Rust and the NDK
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-linux-android
+          rustup default "$RUST_VERSION"
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install "$NDK_PACKAGE" > /dev/null
+      - name: Build
+        working-directory: lab
+        run: |
+          NDK="$ANDROID_HOME/ndk/${NDK_PACKAGE#ndk;}/toolchains/llvm/prebuilt/linux-x86_64"
+          CC_aarch64_linux_android=$NDK/bin/aarch64-linux-android24-clang AR_aarch64_linux_android=$NDK/bin/llvm-ar \
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/bin/aarch64-linux-android24-clang \
+            cargo build --release --locked -p switch-client --target aarch64-linux-android
+      - name: Collect with checksum
+        run: |
+          mkdir out && cp target/aarch64-linux-android/release/switch-client out/
+          file out/switch-client > out/build.txt
+          { echo "commit $(git rev-parse HEAD)"; rustc --version; echo "$NDK_PACKAGE"; } >> out/build.txt
+          (cd out && sha256sum switch-client | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: switch-client-aarch64
+          path: out/
