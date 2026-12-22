@@ -331,6 +331,12 @@ Closes 2026-12-29 23:59 UTC.
 | NEXT-PATHS-REVIEW | 12-22 22:05 | NEXT-PATHS done | blind, §Reviews; not merged | 12-25 20:00 |
 | DISK-FILLS-FIRST | 12-22 22:05 | — | `claude/disk-fills-first` from `claude/disk-readers`: a page; draft PR | 12-25 12:00 |
 | DISK-FILLS-FIRST-REVIEW | 12-22 22:05 | DISK-FILLS-FIRST done | blind, §Reviews; not merged | 12-26 12:00 |
+| FRAMES-OVER-HTTP3-DESIGN (from here: appended by NEXT-PATHS, 12-22 22:20) | 12-22 22:20 | NEXT-PATHS-REVIEW done | `claude/frames-over-http3-design` from `claude/release-v0`: a page and its pre-registered emulator cell; nothing built in the product; draft PR | 12-26 20:00 |
+| FRAMES-OVER-HTTP3-DESIGN-REVIEW | 12-22 22:20 | FRAMES-OVER-HTTP3-DESIGN done | blind, an advocate for WebTransport alone; not merged | 12-27 20:00 |
+| FIRST-VISIT-ROUND-TRIPS | 12-22 22:20 | — | `claude/first-visit-round-trips` from `claude/release-v0`: a page, its pre-registered cell in a container or on a CI runner, rows; draft PR | 12-26 12:00 |
+| FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-22 22:20 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
+| ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
+| ON-DEMAND-FROM-KEPT-REVIEW | 12-22 22:20 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
 
 ## The phone: one sitting
 
@@ -2302,3 +2308,64 @@ By §Reviews; check that no refuted path was revived without a new fact.
 ### DISK-FILLS-FIRST-REVIEW
 
 By §Reviews.
+
+### FRAMES-OVER-HTTP3-DESIGN (appended by NEXT-PATHS, 12-22 22:20)
+
+*From* `docs/queue/NEXT-PATHS/page.md` §1 path 1. *Decides:* whether a GET path on the product's own server, at its smallest, is
+worth building beside WebTransport: does it keep a reader's fill and exact ask going through a network change, and for how much
+code. *Start from, repeat nothing:* `claude/http3-switch-emulated:docs/transport/evidence/http3-switch.md` (the fetch moved 20 of 20
+switches on a quinn stand-in; behaviour only), `docs/transport/evidence/h3-fetch.md`, `docs/queue/SMALL-XFER-CAUSE.md` (the lead now
+single frames), `claude/migrating-client-design:docs/native/evidence/migrating-client.md` (option B, "a frame door on HTTP/3"), and
+the loss cells of HTJ2K-TRANSPORTS-RUN, which time "H3 (the quinn GET path)": cite them, do not rerun them.
+*Plan.* (1) Options, simplest first: (a) today, WebTransport alone with the WebSocket fallback; (b) a frame `GET` with ranges on the
+server's own quinn endpoint, used only for the fill; (c) (b) for the exact frame too; (d) the GET path in place of WebTransport. For
+each: lines and message kinds added or gone, the server's state per reader, the cache, the fallback, the ask during a fill (one
+connection's streams against two connections), and what a reader on Safari or Firefox gets (no HTTP/3 migration outside Chromium on
+Android, MIGRATING-CLIENT-DESIGN). (2) What a handover costs the reader under each, from measured parts only, the rest labelled
+theory: the re-dial's round trips, the noticing, a half-received frame (`fill-cut-cost.md`; with (b) a `Range` resumes it by offset).
+(3) One emulator cell on a CI runner, pre-registered and pushed before its first counted round, on the **product's** server and
+viewer, not the stand-in: the order of events at a Wi-Fi drop and return (the GET body's last byte before and first after, WT's
+failure and re-dial), behaviour only, no time quoted as a phone's; the smallest server change it needs is built on the row's branch
+only, behind a flag, and named as lab code. End: build or not, which option, the smallest trial, and what would refute it.
+
+### FRAMES-OVER-HTTP3-DESIGN-REVIEW
+
+Blind, §Reviews, with an advocate for WebTransport alone (option a) who argues its best case before reading the verdict: the
+handover's parts recomputed from their sources, the cell's rule pushed before its rows, the stand-in's limits kept out of any claim.
+
+### FIRST-VISIT-ROUND-TRIPS (appended by NEXT-PATHS, 12-22 22:20)
+
+*From* `docs/queue/NEXT-PATHS/page.md` §1 path 2. *Decides:* whether the next release serves the page over HTTP/3 with an HTTPS DNS
+record and moves the transport off a port of its own. *Known:* `docs/ARCHITECTURE.md` §The static plane (S40, measured on a stub
+resolver rig: an HTTPS record with `alpn=h3` "takes one round trip off every milestone"; the transport on its own port "+1.00 round
+trip on the dial"), blocked then by nginx 1.24; the release ships nginx 1.29.8 (`deploy/Containerfile`) listening on TCP only; the
+transport on UDP 443 "is the release after V0's" (`docs/queue/UDP-PORT-REACH-FIX.md`, which found published mode needs no server or
+client change). *Plan.* (1) What each step needs, read from the release's `deploy/` and sourced: nginx's `listen … quic` and
+`Alt-Svc`, an HTTPS record's fields, whether nginx's HTTP/3 and the transport can share UDP 443 on one address (they cannot bind the
+same port: a second address or name, or the server answering the page), the cost of each. (2) A cell pre-registered and pushed
+before its first counted visit: S40's rig re-pointed at the release's containers in one container or on a CI runner, cold first
+visits at 40, 80 and 160 ms, arms (today; HTTP/3 page; plus the record; plus the transport on the page's name or on 443) interleaved
+in a seeded order, the milestones as S40 reads them, misses reported. No deployment host is touched or named. End: which steps to
+take, their deploy change as a diff on the row's branch (not applied), and what the reader gains in round trips.
+
+### FIRST-VISIT-ROUND-TRIPS-REVIEW
+
+By §Reviews.
+
+### ON-DEMAND-FROM-KEPT (appended by NEXT-PATHS, 12-22 22:20)
+
+*From* `docs/queue/NEXT-PATHS/page.md` §1 path 3; `docs/client/design.md` *Open*, "On demand past the decoder's rate" (the owner,
+2026-12-18: "documented now, designed later"). *Decides:* which of (a) a late frame painted when nearer the reader, (b) the passed
+frames let go, (c) the frames around the reader decoded from the device's kept copies (the owner's idea, the first candidate) makes a
+fast scroll on the on-demand preset show its path, and whether any is worth its code. *Plan.* A best-effort design per option on the
+release's code (lines, memory held, decoder work, what *nearby* already does that (c) reuses), each fixed before any run. Then the
+decision's own measurement, pre-registered and pushed before its first counted run: the **product's viewer**, headless Chromium,
+series already kept on the device (the miss forced through the store's levers, not page-cache eviction), scrolls at three or more
+speeds; per step its wait and the frames painted against the steps; today and each option built on the row's branch only,
+interleaved in a seeded order on one machine, the A/A spread first, where the machine saturates stated. Times are quoted only between
+arms on that machine, never as a phone's. End: the option to build, or none, with the bar it cleared; a defect found appends its fix
+row and review.
+
+### ON-DEMAND-FROM-KEPT-REVIEW
+
+Blind, §Reviews, with an advocate for each option before the verdict is read.
