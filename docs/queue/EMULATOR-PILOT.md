@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 00:34 UTC
+heartbeat: 2026-12-22 00:48 UTC
 by: fG1cbFx1
 outputs: claude/emulator-pilot 36328bf2f
 
 ## Resume
 
+2026-12-22 00:48 UTC: run 3 setup failure (AVD not found by emulator), ANDROID_AVD_HOME set. Next: bash /tmp/claude-0/waitrun.sh
 2026-12-22 00:34 UTC: run 2 setup failure (emulator never reached adb), diagnostics added. Next: bash /tmp/claude-0/waitrun.sh
 2026-12-22 00:19 UTC: run 1 setup failure (no libpulse0), fixed 36328bf2f, counts nothing. Next: bash /tmp/claude-0/waitrun.sh on the new run
 2026-12-22 00:14 UTC: workflow pushed f9b178485 (page 2bfdad4ae first). Next: read run of android-emulator-switch on claude/emulator-pilot via gh api; fix setup failures (count nothing); counted run = first reaching round 0
