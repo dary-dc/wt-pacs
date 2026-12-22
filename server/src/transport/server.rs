@@ -1046,14 +1046,14 @@ mod tests {
     /// **On the real `[::]` socket the server binds by default, an IPv4 client's port-only change keeps the window**:
     /// the emulation's claim, held against the kernel's IPv4-mapped addresses.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    #[ignore = "needs IPv6: .github/workflows/ipv6-port-change.yml"]
+    #[ignore = "needs IPv6: docs/transport/evidence/port-only-change.md"]
     async fn on_a_real_dual_stack_socket_an_ipv4_clients_port_change_keeps_the_window() {
         assert_kept(Listener::DualStack, paths_across_a_move(Listener::DualStack, LOOPBACK_V4, LOOPBACK_V4).await);
     }
 
     /// **On the real `[::]` socket, an IPv4 client's move to a new address resets the window.**
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    #[ignore = "needs IPv6: .github/workflows/ipv6-port-change.yml"]
+    #[ignore = "needs IPv6: docs/transport/evidence/port-only-change.md"]
     async fn on_a_real_dual_stack_socket_an_ipv4_clients_new_address_resets_the_window() {
         assert_reset(Listener::DualStack, paths_across_a_move(Listener::DualStack, LOOPBACK_V4, SECOND_V4).await);
     }
@@ -1061,14 +1061,14 @@ mod tests {
     /// **An IPv6 client's port-only change resets the window**: quinn keeps path state across a port-only change
     /// for IPv4 peers alone, which RFC 9000 §9.4 allows. `docs/transport/evidence/port-only-change.md` §IPv6.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    #[ignore = "needs IPv6: .github/workflows/ipv6-port-change.yml"]
+    #[ignore = "needs IPv6: docs/transport/evidence/port-only-change.md"]
     async fn an_ipv6_clients_port_change_resets_the_window() {
         assert_reset(Listener::DualStack, paths_across_a_move(Listener::DualStack, LOOPBACK_V6, LOOPBACK_V6).await);
     }
 
     /// **An IPv6 client that moves to a new IPv6 address gets a fresh window.**
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    #[ignore = "needs IPv6 and SECOND_V6 on lo: .github/workflows/ipv6-port-change.yml"]
+    #[ignore = "needs IPv6 and SECOND_V6 on lo: docs/transport/evidence/port-only-change.md"]
     async fn an_ipv6_clients_new_address_resets_the_window() {
         assert_reset(Listener::DualStack, paths_across_a_move(Listener::DualStack, LOOPBACK_V6, SECOND_V6).await);
     }

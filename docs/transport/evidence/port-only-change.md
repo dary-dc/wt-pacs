@@ -92,7 +92,7 @@ change resets with the fix, or a new address keeps the window: the fix is incomp
 first; (c) the tests cannot run (no IPv6 on the runner): owed again, scope unchanged.
 
 **Fixture**: a GitHub-hosted `ubuntu-24.04` runner (IPv6 on loopback; `fd00::2/128` added to `lo`), the workflow
-`.github/workflows/ipv6-port-change.yml` driving `lab/port-change/run.sh`; loopback only, no NAT, no timing quoted.
+`.github/workflows/ipv6-port-change.yml` at `4a427f523` (on its own branch, not carried into the release) driving `lab/port-change/run.sh`; loopback only, no NAT, no timing quoted.
 The server is `build_endpoint` with no `--bind` (the default `[::]`, `IPV6_V6ONLY` off), raw QUIC, Cubic; the move
 is the one above (8 MiB, then the client's endpoint rebinds with nothing in flight). Four tests in
 `server/src/transport/server.rs`, ignored where IPv6 is missing:
