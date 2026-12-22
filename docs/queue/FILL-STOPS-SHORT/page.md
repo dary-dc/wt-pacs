@@ -65,7 +65,7 @@ the downloader's `order` named the same frames.
 
 **The fix** (`50eb37444`): a frame awaiting its ack is not owed (`&& !held(i)`). Test S1b (`downloader.test.mjs`: a want led
 by a decoded, unacknowledged frame still decodes its kept rest) fails on the parent (nothing decoded) and passes on the
-fix; a second mutant of the clause is killed by S10. Every `client/transport` and `client/view` suite passes;
+fix; a second mutant of the clause (`!records.has(i + 1)`) fails another test of the file. Every `client/transport` and `client/view` suite passes;
 `scripts/perf_counts.mjs` 9 counts as in the baseline (unchanged).
 
 **Interleaved, 6 rounds each** (seed 20261225, `rows-fill-fix.jsonl`, `d5e87304b`; the driver run was a copy of
