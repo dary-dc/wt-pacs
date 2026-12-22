@@ -106,7 +106,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   in flight on `claude/htj2k-transports`: the fixture, nginx and the runner's setup in `lab/htj2k-transports/`; the H3
   arm's `GET` path (`series-server --features lab-get`, `--lab-get-port P --lab-get-file F`, banner line `lab_get=`,
   `server/README.md` §Lab only); the TUN plane's drop log (`link_impair.py --tun --drop-log`, checked by
-  `lab/scripts/tun_check.sh`). The driver is owed.
+  `lab/scripts/tun_check.sh`); the driver (`lab/htj2k-transports/run.mjs`, its checks' mutants, the workflow run by
+  `plan.json`'s mode, `lab/htj2k-transports/README.md`). Owed: the pilot, then the counted runs, by the row's owner.
 
 ## Waits for the owner
 
