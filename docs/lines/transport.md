@@ -101,6 +101,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
 
+* **The stall at a reading pace** (2026-12-22): silence counted from the oldest work owed, the doubled wait given
+  back once a session delivers, the watch not left armed after a fill; `claude/stall-from-oldest-ask`, draft #668,
+  blind review next. Evidence: [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md);
+  its owed check: the release arm's 3 silent starts of 7 in `dark`.
+
 ## PRs
 
 | PR | what | state |
@@ -110,6 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
+| #668 | the stall at a reading pace (`claude/stall-from-oldest-ask`, into the release) | draft, review next |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 
 ## Owed runs
