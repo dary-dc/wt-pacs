@@ -71,6 +71,15 @@ half: the worker imported the product's downloader whatever `client=` named, so 
 table in `ARCHITECTURE.md` is of 2026-10-02, before the worker). With it, one smoke round: `release` re-dialled 6 426 ms
 after the cut, `built` 3 016 ms.
 
+*Added after the rule's cells ran (2026-12-22, outside the rule, which they do not change).* `radio` and `slow` gave
+no re-dial in either arm, so (b)'s named risk was not provoked. Two more cells, same arms and interleaving: `deep`
+(700 kbit behind a 4.1 s standing queue; `ARCHITECTURE.md` measured one re-dial a fill there) and a new `dark`: a
+3.5 s blackout every 6 s on a 20 Mbit, 80 ms path, silences longer than the stall on a path that comes back, so every
+re-dial is a false one. Prediction for `dark` (theory): `release` re-dials at the first blackout only, its wait then
+6 s; `built` at every blackout after its session has delivered, so about one a blackout; whether that costs or saves
+fill time is not predicted (a re-dial during a blackout opens when the light returns, and re-sends the frame in
+flight). Written before `dark`'s first run.
+
 ## Results
 
 *Pending: the counted runs follow this page's push.*
