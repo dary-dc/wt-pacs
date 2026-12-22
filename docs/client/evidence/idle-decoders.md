@@ -1,8 +1,8 @@
 # Decoders with nothing owed: end them, and start the exact series' decoder on its first ask?
 
-Opened 2026-12-22 by the queue row that builds the settings (`claude/idle-decoders`, from `claude/release-v0` `55da266aa`).
-The waste was counted by the decode area's waste count (`claude/work-ledger` `docs/queue/WASTE-DECODE/page.md` §Results,
-*Idle decoders*): after the fill, 3 decoders hold 38.7 MB (`dbts_a1`) to 95.2 MB (`dbts_b1`) of WASM heap that never
+Opened 2026-12-22 with the settings it measures (`claude/idle-decoders`, from `claude/release-v0` `55da266aa`).
+The waste was counted by the decode area's waste count (its rows `claude/waste-decode:lab/waste-decode/rows.jsonl`,
+its page on `claude/work-ledger`): after the fill, 3 decoders hold 38.7 MB (`dbts_a1`) to 95.2 MB (`dbts_b1`) of WASM heap that never
 shrinks, and the exact series' downloader starts its decoder at the dial though no exact frame may be asked (4.3 MB).
 The pool's resizing was measured for pace and not adopted ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §The
 decoders, *Follow the queue, measured*); memory after the fill was not counted there.
@@ -35,7 +35,7 @@ killed (the pool not marked ended, an unacknowledged frame ignored, `decodersAtS
 
 ## Predictions (theory), and what refutes each
 
-The floor of decoders alive once nothing is owed is 0 (WASTE-DECODE's page, §Floor). A decoder's start is a module
+The floor of decoders alive once nothing is owed is 0 (the waste count's floor). A decoder's start is a module
 worker (`decoder.js`, `htj2k.js`, `wasm-glue.js` from the HTTP cache), `openjph.wasm` (260 KB) compiled and
 instantiated, and its heap grown again by its first frame.
 

@@ -998,6 +998,10 @@ default is measured at two and four cores only. *Built since as a lab flag and m
 (*Follow the queue, measured*, below); the default is unchanged. Removed since (row 224, REJECTEDPATHS), not
 adopted; it is at `ba408823`.*
 
+**Ended when idle** (lab setting `idleDecoderMs`, off): the pool ended once nothing is owed for T, started again by
+the next frame queued; frees the decoders' heaps, proposed as the default, not made
+([`client/evidence/idle-decoders.md`](client/evidence/idle-decoders.md)).
+
 **Follow the queue, measured** (queue row DECODEPACE, protocol L5 of the decode levers' protocol on
 `claude/av1`). `followQueue` on the downloader, off by default: one decoder at the start, one more when frames
 stay queued after a dispatch, up to `decoders`; a decoder that finishes with nothing queued leaves the pool
