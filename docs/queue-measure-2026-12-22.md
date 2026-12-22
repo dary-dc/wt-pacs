@@ -157,6 +157,8 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-TRANSPORT-UNITS-REVIEW | 12-22 16:30 | WASTE-TRANSPORT-UNITS done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-TRANSPORT-ROUNDING | 12-22 17:30 | — | on `claude/waste-transport` (PR 631): two roundings corrected in place | 12-26 12:00 |
 | WASTE-TRANSPORT-ROUNDING-REVIEW | 12-22 17:30 | WASTE-TRANSPORT-ROUNDING done | blind, §Reviews; not merged | 12-27 12:00 |
+| WASTE-TRANSPORT-LINE-DOC-TRIM | 12-22 18:15 | WASTE-TRANSPORT-ROUNDING-REVIEW done | `claude/waste-transport`, PR 631 updated | 12-27 12:00 |
+| WASTE-TRANSPORT-LINE-DOC-TRIM-REVIEW | 12-22 18:15 | WASTE-TRANSPORT-LINE-DOC-TRIM done | blind, §Reviews; not merged | 12-28 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX | 12-22 16:30 | — | `docs/transport/evidence/send-window-held.md`, §WINDOW-FOLLOWS-CWND-FIX; `claude/window-follows-cwnd`, draft PR into `claude/release-v0` | 12-27 12:00 |
 | WINDOW-FOLLOWS-CWND-FIX-REVIEW | 12-22 17:00 | WINDOW-FOLLOWS-CWND-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-DISK | 12-22 15:20 | — | `docs/queue/WASTE-DISK/page.md`, §The waste brief; counts on `claude/waste-disk` | 12-25 12:00 |
@@ -1324,6 +1326,20 @@ two places it is quoted; m2, WT's exact range on the relay is 15.9–16.4 MiB (s
 Checked by: both recomputed from `lab/transport-waste/rows/memory.jsonl`; no other text moved.
 
 ### WASTE-TRANSPORT-ROUNDING-REVIEW
+
+By §Reviews.
+
+### WASTE-TRANSPORT-LINE-DOC-TRIM
+
+Appended by WASTE-TRANSPORT-ROUNDING-REVIEW (`claude/work-ledger:docs/queue/WASTE-TRANSPORT-ROUNDING-REVIEW/findings.md`
+B1). *Plan.* Decides nothing; no run. `docs/lines/transport.md` on `claude/waste-transport` is 12 643 bytes, over the
+gate's 12 288 (`docs/lines/README.md`); it crossed at `3574a5314`. Simplest first: finished entries leave the file (git
+keeps them, the README's rule), the oldest finished first, until it is under 12 288 with room for the line's next
+entries; ruled out only if every entry left is unfinished: then shorten the longest entries' clauses, no fact dropped
+that is not in git or a linked doc. Checked by: the gate's line-doc step passes (`wc -c`); `check_links.py` resolves as
+before; every entry removed is finished and findable in git (its commit named in the file's head); no other file moved.
+
+### WASTE-TRANSPORT-LINE-DOC-TRIM-REVIEW
 
 By §Reviews.
 
