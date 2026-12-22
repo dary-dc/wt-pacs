@@ -36,7 +36,7 @@ becomes frame 40: J), `back` (then, once 40 lands, frames 5–15: B, to the last
 one up a second from the dial: S, to frame 15). `--netlog DIR`: each visit's Chrome net log and the server's
 `series_server::transport::link` debug lines into `DIR`.
 
-Flags: `--rounds N`, `--arms A,B` (also `WT-window`, `WT-bound`, `WT-burst`: [`sent-bytes.md`](../../docs/transport/evidence/sent-bytes.md) §4), `--kinds plain,jump`, `--limit-ms` (the visit timeout without `--timeouts`, 180 000),
+Flags: `--rounds N`, `--arms A,B` (also `WT-window`, `WT-bound`, `WT-burst`: [`sent-bytes.md`](../../docs/transport/evidence/sent-bytes.md) §4; `WT-delivered`: [`the-window-from-the-delivered-rate.md`](../../docs/transport/evidence/the-window-from-the-delivered-rate.md)), `--kinds plain,jump`, `--limit-ms` (the visit timeout without `--timeouts`, 180 000),
 `--idle-ms`, `--series DIR`, `--server PATH`, `--chrome PATH` (default Playwright's Chromium), `--page COMMIT`
 (default `97962bda9`), `--out FILE`. Mutants (`--mutate`), each with the check it must fire: `cubic` (the kernel's
 default controller left; check 1; on a runner, where it is cubic), `ge-r-100` (check 2's run length), `one-direction-log`

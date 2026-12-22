@@ -64,6 +64,7 @@ mod tests {
         assert_eq!(parse(&["--congestion", "cubic-restart"]).tuning.congestion, Congestion::CubicRestart);
         assert_eq!(parse(&["--congestion", "cubic"]).tuning.congestion, Congestion::Cubic);
         assert_eq!(parse(&["--congestion", "bbr-bound"]).tuning.congestion, Congestion::BbrBound);
+        assert_eq!(parse(&["--congestion", "bbr-delivered"]).tuning.congestion, Congestion::BbrDelivered);
     }
 
     /// `cubic-classify` is the lab's: a build without `lab-classify` refuses the flag.

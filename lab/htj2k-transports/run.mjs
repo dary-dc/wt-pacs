@@ -74,6 +74,7 @@ const ARMS = {
   // docs/transport/evidence/sent-bytes.md §4: WT with one server setting changed each.
   "WT-window": { ...WT, serverArgs: ["--send-window-bytes", "625000"] },
   "WT-bound": { ...WT, serverArgs: ["--congestion", "bbr-bound"], cc: "bbr-bound" },
+  "WT-delivered": { ...WT, serverArgs: ["--congestion", "bbr-delivered"], cc: "bbr-delivered" },
   "WT-burst": { ...WT, serverArgs: ["--segmentation-offload", "false"] },
 };
 const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
