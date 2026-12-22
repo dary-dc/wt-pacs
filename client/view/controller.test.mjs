@@ -1328,6 +1328,23 @@ test("the strip reads each frame's state from the store, the want and the cache"
   assert.deepEqual([...level.strip().states], [1, 2, 3], "frame 0's whole asked: on the way");
 });
 
+/**
+ * On a level series a whole frame whose check read false clears its slice as on any delivery (docs/client/design.md §Rules):
+ * the withheld event says why, and its level picture is not painted in its place under a preview mark.
+ */
+test("a level series' whole checked false clears its slice", async () => {
+  const { c, painted, events } = rig({ frames: 3, level: 1 });
+  c.take(levelPicture(0));
+  await c.repaint();
+  const bad = frame(3);
+  bad.info.exact = false;
+  bad.info.reason = "htj2k gave 1, not 2";
+  c.take(bad);
+  await c.repaint();
+  assert.equal(painted.at(-1).f, null, `the slice clears (painted: ${painted.at(-1).f?.info.route})`);
+  assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)?.[1], { i: 0, reason: "htj2k gave 1, not 2", exact: false });
+});
+
 for (const [name, fn] of tests) {
   try {
     await fn();
