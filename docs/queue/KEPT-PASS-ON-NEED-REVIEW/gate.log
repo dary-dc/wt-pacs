@@ -1,0 +1,18 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== by hand on review-642 at 170fe89bb, 2026-12-22T19:50Z
+scripts/comment_budget.sh -> rc=0 | comment budget ok
+python3 scripts/check_links.py -> rc=1 | checked 441 files, 4862 links, 5545 backticked paths (378 named beside their commit or removal); 3 unresolved
+scripts/check_personal_paths.sh -> rc=0 | no personal path
+node client/decode/htj2k.test.mjs -> rc=0 | decoder range pass: ok
+node client/decode/decoder.test.mjs -> rc=0 | decoder frame buffer: ok
+node client/decode/xxh3.test.mjs -> rc=0 | SKIPPED: the frame check's hasher — no /home/user/wt-pacs/client/decode/wasm/built/xxh3/xxh3.wasm or /home/user/wt-pacs/client/decode/wasm/vendor/hash-wasm/xx
+node client/transport/downloader.test.mjs -> rc=0 | downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes
+node client/transport/consumer.test.mjs -> rc=0 | consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follo
+node client/transport/cache.test.mjs -> rc=0 | the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+node client/paint/voi.test.mjs -> rc=0 | voi: 15/15 passed
+node client/view/controller.test.mjs -> rc=0 | controller: 79/79 passed
+node client/view/window.test.mjs -> rc=0 | ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+node client/viewer/list.test.mjs -> rc=0 | list: ok
