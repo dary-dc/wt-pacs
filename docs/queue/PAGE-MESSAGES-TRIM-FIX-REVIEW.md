@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:50 UTC
-heartbeat: 2026-12-22 23:50 UTC
+heartbeat: 2026-12-22 23:53 UTC
 by: RXHV47KP
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ End: "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-22 23:53 UTC: 2026-12-22 23:53 UTC: rerun green (41 node tests, tsc typed, budget, paint check); 9 of 9 mutants killed, new tests fail on parent; no CI run on 4c5e9fe92. Found: api-v0.md §3 still lists resumed/recycled (12 out, now 10). Next: findings.md, append FIX-2 + review, done.
 2026-12-22 23:50 UTC: claimed. Next: the brief.
 
 ## Result
