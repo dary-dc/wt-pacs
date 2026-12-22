@@ -220,6 +220,10 @@ dropped a visit) while no fast-mode jump overflowed more than 730 (M): a lead fo
 
 ## 8 · Verdict, with its scope
 
+*Updated 2026-12-22 by §9.2.1:* with the far jump's slow mode removed (`--congestion cubic-restart`) and no stop in
+the K arms, the one-way K passes the rule (−800 ms on the scroll, no cost on either jump) and is **proposed to the owner
+as the default (outcome K)**, scoped to that controller; under today's `bbr` the reading below stands.
+
 **Outcome Z, provisional**: K = 0 stays the default. On `dbts_b1-q8-g8` at 20 Mbit/s and 40 ms, on this host, every K
 tried removes waits a reader meets, 0.35 to 1.3 s on a scroll past the memory window, a 1.7 s or 3 s silence while
 scrolling and a return to a seen frame, at no extra byte where the reader goes on to see the series and 1 to 4.5 MB where
@@ -258,6 +262,10 @@ today's included, and the "stop what is no longer wanted" fix waiting in PR 632 
 real viewer. Both are queued to be fixed. If you would trade a tenth of a second on such a jump for a second less waiting
 on scrolls and drops, the setting to choose is *wider*, at up to 4.5 MB more on a volume like this one when the reader
 does not look at all of it.
+*Added 2026-12-22 (§9.2.1):* with the server's earlier sending pace (`cubic-restart`) the slow far jump never happened,
+and the setting that downloads ahead only once the reader moves one way then cost no jump anything while still saving
+0.8 s on the scroll; it is proposed as the default if the server's pace is switched, at up to 3.7 MB more when the reader
+jumps away mid-move.
 
 ## 9 · The one-way K, run once (pre-registered 2026-12-22, before its counted visits)
 
@@ -371,6 +379,43 @@ as not removed by the fix on this rig.
 So the prediction, overall: K2O ties N on JUMP and loses JUMPMOVE by more than 50 ms if the link keeps a queue standing
 under `cubic-restart`; then **Z stands, no longer provisional**, with the one-way K's price scoped to a jump made while
 the reader moves. If `cubic-restart` keeps no standing queue, K2O passes both and outcome **K** follows.
+
+#### 9.2.1 · Results (M, 2026-12-22, rounds 31 to 38)
+
+From `42e39aa23` (§9.2 pushed 20:12:07 UTC; the first counted visit began 20:16:18); trees `55da266aa` (N, N2), with
+`stop-arm.patch`, `cap-arm.patch` and `no-stop-arm.patch` (K2C) and `one-way-arm.patch` on top (K2O); every server
+`--congestion cubic-restart`; rows `rows/one-way-rerun.jsonl`, 128 visits, **all kept** (none void, none failed; the
+smoke's 16 as well); summary `rows/one-way-rerun-summary.txt`. Medians of 8.
+
+| cell | N | N2 (A/A) | K2C | K2O | noise floor |
+| --- | --- | --- | --- | --- | --- |
+| SCROLL, ms | 2 930 | 2 926 | 1 905 (−1 026) | **2 130 (−800)** | 30 |
+| SIL17, ms | 1 400 | 1 348 | 1 358 (−43) | 1 326 (−75) | 53 |
+| JUMP, ms | 554 | 554 | 633 (**+78**) | **554 (−0)** | 30 |
+| JUMPMOVE, the jump, ms | 553 | 550 | 633 (**+80**) | **550 (−2)** | 30 |
+| JUMP and JUMPMOVE in the slow mode | 0 of 8, 0 of 8 | 0, 0 | 0, 0 | 0, 0 | |
+| MB, SCROLL and SIL17 / JUMP / JUMPMOVE | 23.2 / 11.0 / 15.3 | the same | 23.2 / 12.4 / 22.3 | 23.2 / 11.0 / 19.0 | |
+
+The slow mode is gone: no jump of the 64 at 900 ms or more, and no session overflowed the relay's queue by 1 000
+datagrams (the most 815, the median 366 in every arm; §9.1 had 4 707 to 31 146 in each slow jump).
+
+Against §9.2's predictions: no slow mode in any arm **met**; JUMP, K2O within the floor of N **met** (−0), K2C later
+by about 80 ms **met** (+78: `cubic-restart` keeps a queue standing too); JUMPMOVE, K2O later than N with K2C
+**refuted** (−2, against K2C's +80); SCROLL, both K arms 100 ms or more below N **met**; SIL17, both 100 ms or more
+below N **refuted** (−43 and −75: under `cubic-restart` N rides out the 1.7 s silence nearly as well, 1 400 ms against
+§9.1's 2 566); bytes **met**.
+
+**By the rule** (§1, the median): K2O removes 800 ms on SCROLL and costs neither jump anything (−0, −2 against a
+30 ms floor): **outcome K for K2O**. K2C removes 1 026 ms on SCROLL and costs both jumps about 80 ms: it fails, as in
+§6, by the standing queue its keep part fills. Why K2O's jump made while moving finds no such queue is not measured
+here; theory (T): by step 12 the keep reach (2 s of link, about 10 frames) lies mostly inside the decode part the
+steps already fetched, so little of K2O's keep part is still in flight when the jump drops it, while K2C keeps the whole
+reach from the open.
+
+**Its scope.** The pass holds under `cubic-restart`, which is not the server's default today (`bbr`, the transport's
+open question T1); under `bbr` the same arm failed by the slow mode (§9.1). It holds on this series, this lossless
+link and these paces; the silence's gain, large under `bbr`, is within 100 ms here. Its MB: none where the reader goes
+on to see the series, none on the still jump, 3.7 MB more than N on the jump made while moving (19.0 against 15.3).
 
 ## Where it holds
 

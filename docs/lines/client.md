@@ -30,8 +30,9 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 **The default's keep depth** (2026-12-22): `claude/keep-ahead-depth`, page [`keep-ahead-depth.md`](../client/evidence/keep-ahead-depth.md),
 rows `lab/keep-ahead-depth/rows/`; draft PR 656 into `claude/release-v0`, no product change; outcome Z provisional. Reviewed
 blind 12-22 (not merged); its fixes done 12-22: the page corrected in place, the one-way K run once (§9, it fails by one
-slow jump); the fix's review found no blocker (12-22). In flight: the one-way K re-run (§9.2) under `cubic-restart` with
-no stop in the K arms, after the slow mode's page (PR 661) and the stop's (PR 664); its blind review is next. The return's
+slow jump); the fix's review found no blocker (12-22). The one-way K re-run (§9.2) under `cubic-restart` with no stop in
+the K arms, after the slow mode's page (PR 661) and the stop's (PR 664), 12-22: outcome K for it, proposed to the owner,
+scoped to that controller (T1); its blind review is next. The return's
 wait is queued as a row.
 
 **Known, not carried by a row:**
