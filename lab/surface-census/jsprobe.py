@@ -1,6 +1,6 @@
 # Count at a source line: the innermost covered range holding the line's first non-blank character, summed over dumps.
-import json, glob, sys, urllib.parse
-ROOT = "/home/user/wt-pacs"
+import json, glob, os, sys, urllib.parse
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 acc = {}
 for f in glob.glob(sys.argv[1] + "/*.json"):
     for url, ranges in json.load(open(f)).items():

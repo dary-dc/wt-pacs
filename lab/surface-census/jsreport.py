@@ -1,6 +1,6 @@
 # Sum the CDP precise-coverage dumps; print, per repository file the page served, each function never run and its line.
 import json, glob, sys, os, urllib.parse
-ROOT = "/home/user/wt-pacs"
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 acc = {}
 for f in glob.glob(sys.argv[1] + "/*.json"):
     for url, ranges in json.load(open(f)).items():
