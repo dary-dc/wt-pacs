@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 21:01 UTC
-heartbeat: 2026-12-22 21:03 UTC
+heartbeat: 2026-12-22 21:09 UTC
 by: FCB7VCDn
-outputs: (none yet)
+outputs: findings docs/queue/DISK-READERS-PLAN-REVIEW/findings.md on claude/work-ledger; PR 648 reviewed at b178be614; fix rows appended
 
 ## Plan
 
@@ -20,3 +20,18 @@ Checked by: each finding cites file:line and how it fails.
 2026-12-22 21:01 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of PR 648 (`claude/disk-readers` at `b178be614`), an advocate for each arm. Findings: `docs/queue/DISK-READERS-PLAN-REVIEW/findings.md`. Not merged.
+Blocker B1: `summary.py` applies its cold floor to every row. Past RAM it drops each A2 row where the advice worked (the probe then hits) and every fill row (~1 % misses by design). The names-advised question and prediction 4 cannot be answered. Shown on synthetic rows.
+M1: only the ring has an A/A. On a host that refuses io_uring every contrast becomes "too few rounds".
+M2: saturation is claimed but never computed. Each side is pinned to a quarter of the cores, one core on a 4-vCPU host.
+M3: the cells where theory says the arms separate (1 session, and 16 on NVMe) get 16 asks × 4 rounds.
+M4: the NVMe "~2–3 threads" contradicts the page's own Q ≈ 64. The conclusion, 512 never binds first, holds.
+M5: a mutant that drops `--ask-slots` in `LabLevers::onto` passes every test, and no row records `named`.
+Minors: m1, outcome 1's diagonal is not a computed contrast. m2, "sessions disjoint" is false past 64 forced sessions. m3, "safe on a machine in use" evicts the page cache.
+The arms are at their best in code, and the 2 × 2 keeps the two questions apart.
+Rerun here (4-vCPU cloud container): the levers' 3 tests pass. Two of the three mutants are caught (M5 is the third).
+Appended: DISK-READERS-PLAN-FIX (needs —) and DISK-READERS-PLAN-FIX-REVIEW. The line doc's update is the fix's, on its branch.
+Fixtures and limits: code reading and synthetic rows only, nothing timed.
+In plain words: the test plan is fair to every reader design, but its scoring would throw away the rows where "tell the kernel what is coming" works. It also cannot see when the test machine is the bottleneck. One fix round makes it ready to run.
+Owner decision: none.
