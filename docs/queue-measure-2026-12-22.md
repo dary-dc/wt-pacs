@@ -321,6 +321,8 @@ Closes 2026-12-29 23:59 UTC.
 | QUIC-PATCH-OUT-REVIEW | 12-22 22:05 | QUIC-PATCH-OUT done | blind, §Reviews; not merged | 12-25 12:00 |
 | ONE-DOWNLOADER | 12-22 22:05 | — | `claude/one-downloader`: a page; nothing built; draft PR | 12-24 20:00 |
 | ONE-DOWNLOADER-REVIEW | 12-22 22:05 | ONE-DOWNLOADER done | blind, an advocate for each option; not merged | 12-25 20:00 |
+| ONE-DOWNLOADER-FIX | 12-22 23:00 | ONE-DOWNLOADER-REVIEW done | `claude/one-downloader`: the page corrected in place; draft PR 672 updated | 12-25 20:00 |
+| ONE-DOWNLOADER-FIX-REVIEW | 12-22 23:00 | ONE-DOWNLOADER-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | SURFACE-CENSUS | 12-22 22:05 | — | `claude/surface-census`: a page and its lists; draft PR; a fix row for each removal it proposes | 12-25 12:00 |
 | SURFACE-CENSUS-REVIEW | 12-22 22:05 | SURFACE-CENSUS done | blind, §Reviews; not merged | 12-26 12:00 |
 | PAGE-MESSAGES-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done, LAB-OUT-OF-PRODUCT-FIX done | `claude/page-messages-trim` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
@@ -2287,6 +2289,23 @@ EXACT-PAUSES-FILL and EXACT-DECODER-ON-ASK touch the same ground: build on them.
 ### ONE-DOWNLOADER-REVIEW
 
 By §Reviews.
+
+### ONE-DOWNLOADER-FIX
+
+*Appended by ONE-DOWNLOADER-REVIEW, 2026-12-22.* *Plan.* From `docs/queue/ONE-DOWNLOADER-REVIEW/findings.md`. Decided: B1
+first, then m1 to m5; on `claude/one-downloader`, corrected in place and dated, docs only. B1: the exact decoder is not lazy
+in `claude/release-v0` (`decodersAtStart` is a lab setting on `claude/idle-decoders`, "proposed as the default, not made"):
+rewrite §2's (c) memory cell and §4's first sentence to say what (c) saves today (the worker, its decoder, the session) and
+what the lazy decoder would take of it if made the default; recheck the `design.md` line's "give the reader nothing". m1: name
+(c)'s variant (opened at the earlier of the fill's end and the first press) and keep or drop it. m2: J's closing source
+(`docs/transport/evidence/connection-migration.md`). m3: S6's scope, not S5, for "across sessions". m4: (b)'s WebSocket
+row with a socket a series, or why one socket is forced. m5: the trial names the port onto the pause's tree and the relay's
+`--congestion bbr`. Checked by: each change traced to its source at the commit named; the verdict restated if B1 or m1
+moves it; nothing else changed.
+
+### ONE-DOWNLOADER-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1 to m5 closed, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### SURFACE-CENSUS
 
