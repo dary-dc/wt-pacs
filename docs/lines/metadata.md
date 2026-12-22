@@ -26,7 +26,7 @@ No row runs on this line (2026-11-20).
   `kind update`, a `series` past revision 1 and plain metadata by name, its `Downstream` hook and the study DB's WAL are
   gone; the carrier refuses the one-shot POST and has no DELETE; the sender has no `transport` or `metadata` setting;
   the server refuses a `?digest=` before any open. Kept and named: `check-fastpath` (lab scripts run it) and one store
-  a series (`docs/adr/disk-access.md` §7). Its overlap with `claude/ingest-defects-fix` (the update paths) is the merge's.
+  a series (`docs/adr/disk-access.md` §7).
 
 * **Built, draft**: the sender at the PCS, the receiver, `pacs-verify` and `common/from-disk`, serve-by-UID, the
   carrier; metadata, SQLite and study-index labs; ADRs. No resend-identity logic anywhere, on purpose. Its branch,
