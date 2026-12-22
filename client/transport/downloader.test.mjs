@@ -266,6 +266,11 @@ function handDecoders() {
       this.onmessage({ data: { kind: "done", index: m.index } });
       return m;
     }
+    fail() {
+      const m = this.decoding.shift();
+      this.onmessage({ data: { kind: "failed", index: m.index, reason: "undecodable: no frame" } });
+      return m;
+    }
     crash() {
       this.onerror({ message: "the stand-in crashed", preventDefault() {} });
     }
@@ -329,12 +334,12 @@ async function pixelsReachTheDecoders() {
 await pixelsReachTheDecoders();
 
 /** A downloader on hand-fed transport and decoders, filling frames 0–3, one decoder taking two frames at a time. */
-async function lossWorld(name, survival = false) {
+async function lossWorld(name, survival = false, more = {}) {
   const fed = handFed();
   const made = handDecoders();
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
   await import(`./downloader.js?${name}`);
-  await onmessage({ data: { kind: "start", config: { decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival } } });
+  await onmessage({ data: { kind: "start", config: { decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival, ...more } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   posted.length = 0;
@@ -438,6 +443,72 @@ async function lostTwiceFailsLoudly() {
   check(fed.asks.size === asked, `and is not asked again (${fed.asks.size} asks, not ${asked})`);
 }
 await lostTwiceFailsLoudly();
+
+const inGroups = { groupLength: 4, frameCount: 8 };
+const indicesOf = (d) => d.decoding.map((m) => m.index).join();
+
+/** A decoder lost mid-group, its keyframe already acknowledged: the new decoder is given the group from its keyframe, and the frame it held arrives. */
+async function aGroupLostWithItsDecoderIsDecodedAgain() {
+  const { fed, made, failed } = await lossWorld("group-crash", false, inGroups);
+  fed.fill(frame(0));
+  fed.fill(frame(1));
+  await settle();
+  made[0].finish();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  made[0].crash();
+  await settle();
+  check(fed.asks.has(0) && fed.asks.has(1), `the keyframe is asked again with the frame the lost decoder held (${[...fed.asks.keys()]})`);
+  fed.asks.get(0)?.(frame(0));
+  fed.asks.get(1)?.(frame(1));
+  await settle();
+  check(indicesOf(made[1]) === "0,1", `the new decoder takes the group from its keyframe (${indicesOf(made[1])})`);
+  check(failed().length === 0, `frame 1 is not withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+await aGroupLostWithItsDecoderIsDecodedAgain();
+
+/**
+ * A decode failing mid-group, as one the stall bound flushed: the group is decoded again from its keyframe on a new
+ * decoder, once, so its later frames arrive; failing again, it and the rest of its group fail by name and nothing is asked a third time.
+ */
+async function aGroupBrokenMidwayIsDecodedAgainOnce() {
+  const broken = async (name) => {
+    const world = await lossWorld(name, false, inGroups);
+    for (const i of [0, 1, 2, 3]) world.fed.fill(frame(i));
+    await settle();
+    for (const i of [0, 1]) {
+      world.made[0].finish();
+      await onmessage({ data: { kind: "ack", index: i } });
+    }
+    await settle();
+    world.made[0].fail();
+    await settle();
+    for (const i of [0, 1, 2, 3]) world.fed.asks.get(i)?.(frame(i));
+    await settle();
+    return world;
+  };
+  const { fed, made, failed } = await broken("group-broken");
+  check(made[0].terminated && made.length === 2, `the decoder whose group broke is replaced (${made.length} made)`);
+  check([0, 1, 2, 3].every((i) => fed.asks.has(i)), `the group is asked again from its keyframe (${[...fed.asks.keys()]})`);
+  const took = [];
+  for (let k = 0; k < 4 && made[1]?.decoding.length; k++) took.push(made[1].finish().index);
+  await settle();
+  for (let k = 0; k < 4 && made[1]?.decoding.length; k++) took.push(made[1].finish().index);
+  check(took.join() === "0,1,2,3", `the new decoder decodes it through, its later frames with it (${took})`);
+  check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+
+  const again = await broken("group-broken-twice");
+  for (const i of [0, 1]) again.made[1].finish();
+  await settle();
+  again.fed.asks.clear();
+  again.made[1].fail();
+  await settle();
+  again.made[1].fail();
+  await settle();
+  const names = again.failed().map((m) => m.index).join();
+  check(again.made.length === 2 && again.fed.asks.size === 0, `failing again, the group is not asked a third time (${again.made.length} made, asks ${[...again.fed.asks.keys()]})`);
+  check(names === "2,3", `and its failed frame and the rest of its group fail by name (${names})`);
+}
+await aGroupBrokenMidwayIsDecodedAgainOnce();
 
 /**
  * A frame the page has is never failed: handed to the page, its decoder lost before the page's ack is back and the
@@ -1160,7 +1231,8 @@ if (built) await aGroupRestartedReadsItsKeptFrames();
 
 /**
  * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
- * predecessor was acknowledged fails by name and is not asked. Mutant: `again()` always asks.
+ * predecessor was acknowledged is re-dispatched after its keyframe, both from the cache, still with no ask; a keyframe lost with
+ * it is taken from its copy, not asked. Mutants: `again()` always asks; the keyframe re-recorded over its record.
  */
 async function aLostDecoderRedispatchesItsCopy() {
   const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2, askDepth: 1 });
@@ -1171,6 +1243,14 @@ async function aLostDecoderRedispatchesItsCopy() {
   one.made[0].crash();
   await tick();
   check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
+  const both = await cacheWorld("lost-group", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  both.w.onFill(frame(0));
+  both.w.onFill(frame(1));
+  await tick();
+  both.made[0].crash();
+  await tick();
+  check(both.w.asks.length === 0 && both.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: a keyframe lost with its group is taken from its copy once (asks ${both.w.asks}, ${both.made[1]?.decoding.map((m) => m.index)})`);
   const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0] } });
   g.w.onFill(frame(0));
@@ -1179,7 +1259,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   await g.ack(g.made[0].finish());
   g.made[0].crash();
   await tick();
-  check(g.failed().some((m) => m.index === 1 && /frame 0 of its group/.test(m.reason)) && g.w.asks.length === 0, `G = 8: frame 1 fails by name, not asked (asks ${g.w.asks}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  check(g.failed().length === 0 && g.w.asks.length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe, not asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
 }
 if (built) await aLostDecoderRedispatchesItsCopy();
 
@@ -1496,8 +1576,8 @@ async function aFrameWhoseWriteFailsIsAskedOnce() {
 if (built) await aFrameWhoseWriteFailsIsAskedOnce();
 
 /**
- * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails fails at once with its decode's
- * reason: a copy asked again could not reach the decoder past it. Mutant: it is asked of the wire.
+ * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails is decoded again once from its
+ * keyframe, both read from the cache, and failing again fails with its decode's reason. Mutant: it is asked of the wire.
  */
 async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   const { w, made, failed } = await keepAheadWorld("keep-group-fails", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
@@ -1508,6 +1588,10 @@ async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   await tick();
   made[0].finish();
   made[0].fail();
+  await tick();
+  check(/(^|,)8,9$/.test(made[1]?.decoding.map((m) => m.index).join()) && !failed().length, `9 decoded again after its keyframe on a new decoder (${made[1]?.decoding.map((m) => m.index)})`);
+  while (made[1]?.decoding.length && made[1].decoding[0].index !== 9) made[1].finish();
+  made[1]?.fail();
   await tick();
   const nine = failed().find((m) => m.index === 9);
   check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
