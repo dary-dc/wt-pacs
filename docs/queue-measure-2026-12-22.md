@@ -313,6 +313,8 @@ Closes 2026-12-29 23:59 UTC.
 | STALL-PAGE-HANG-FIX-REVIEW | 12-22 22:59 | STALL-PAGE-HANG-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | STALL-PAGE-HANG-FIX-2 (appended by STALL-PAGE-HANG-FIX-REVIEW, 12-22 23:15: B1; m1, m2) | 12-22 23:15 | — | `claude/stall-from-oldest-ask`, PR 668 updated; docs only | 12-28 12:00 |
 | STALL-PAGE-HANG-FIX-2-REVIEW | 12-22 23:15 | STALL-PAGE-HANG-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| FIRST-DIAL-CLOSED-CLAUSE (appended by START-UNDER-BLACKOUT-REVIEW, 12-22 23:45: m1) | 12-22 23:45 | — | `claude/first-dial-closed-clause` from `claude/start-under-blackout` `b8436ca0f`; a test that fails first; draft PR into `claude/release-v0` | 12-28 12:00 |
+| FIRST-DIAL-CLOSED-CLAUSE-REVIEW | 12-22 23:45 | FIRST-DIAL-CLOSED-CLAUSE done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-FIXES | 12-22 22:05 | LAB-OUT-OF-PRODUCT-FIX done | `claude/release-gather-fixes` from `claude/release-v0`: the reviewed fixes, one draft PR, CI green | 12-24 12:00 |
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
@@ -2564,3 +2566,17 @@ were not run; (5) m5: the row and arm names replaced by what each is, and `docs/
 
 Blind, §Reviews: each finding of `docs/queue/SURFACE-CENSUS-REVIEW/findings.md` the fix names is closed in place,
 nothing else changed; ends "ready to merge: branch, commit" or fix rows (the census itself is not merged by any row).
+
+### FIRST-DIAL-CLOSED-CLAUSE
+
+Appended by START-UNDER-BLACKOUT-REVIEW (m1, `docs/queue/START-UNDER-BLACKOUT-REVIEW/findings.md`). *Plan.* Decided: PR #681's
+`firstDial` stops dialling once the client is closed (`closed ||`), and no clause sees it: dropping it passes the dispatch rig
+756/756. Simplest: one clause in `client/contract/dispatch-rig.ts` beside `aFailedFirstDialIsTriedAsARedialIs`: a first dial
+refused (`refuseDials`), `close()` before the next try, then no further dial reaches the fake transport within `redialMs`
+and a little more. No product change. Ruled out if the fake transport cannot count dials after close: then the clause counts
+them by what it can see, and says so. Checked by: the clause fails with `closed ||` dropped and passes on the tip; the
+dispatch rig whole over TS; the full gate where the container can run it, else named.
+
+### FIRST-DIAL-CLOSED-CLAUSE-REVIEW
+
+Blind, §Reviews: the clause's mutant redone, nothing but the rig changed; ends "ready to merge: branch, commit" or fix rows.

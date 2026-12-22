@@ -1,0 +1,14 @@
+cell dark-start: relay --delay-ms 40 --rate-kbit 20000 --queue-pkts 200
+round 0 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered and unfinished, 0 failed, 0 resumes, 60085 ms)  page error: the downloader failed to start: Opening handshake failed.
+round 0 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 0 resumes, 19929 ms)
+round 1 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 0 resumes, 20126 ms)
+round 1 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered and unfinished, 0 failed, 0 resumes, 60102 ms)  page error: the downloader failed to start: Opening handshake failed.
+round 2 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered and unfinished, 0 failed, 0 resumes, 60069 ms)  page error: the downloader failed to start: Opening handshake failed.
+round 2 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 0 resumes, 19916 ms)
+round 3 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 0 resumes, 19817 ms)
+round 3 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered and unfinished, 0 failed, 0 resumes, 60067 ms)  page error: the downloader failed to start: Opening handshake failed.
+round 4 release noticed  never ms  first frame after the cut  never ms  (0 before, 0/80 delivered and unfinished, 0 failed, 0 resumes, 60094 ms)  page error: the downloader failed to start: Opening handshake failed.
+round 4 built noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 0 resumes, 19813 ms)
+ms from the cut, 5 rounds, interleaved
+  release noticed never                  first frame never                  took 60085 [60067 … 60102]      resumes 0,0,0,0,0 failed 0,0,0,0,0 n=5, completed 0/5
+  built noticed never                  first frame never                  took 19916 [19813 … 20126]      resumes 0,0,0,0,0 failed 0,0,0,0,0 n=5, completed 5/5
