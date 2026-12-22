@@ -92,7 +92,8 @@ load. *Never run*: Firefox, WebKit.
 
 * **The images' pushes** (2026-12-22): `image.yml` failed at its pushes on the registry's `unknown blob`, a refusal that
   passes on a later try (`deploy/README.md` §Dev and prod images); each push tried again, neither platform cancelling the
-  other: draft PR 644, in review. Owed: its first run on this branch after the merge.
+  other: draft PR 644, reviewed ready to merge at `5a67c7180` (2026-12-22), its README counts corrected after. Owed:
+  its first run on this branch after the merge.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
