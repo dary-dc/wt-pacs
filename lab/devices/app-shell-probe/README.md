@@ -153,8 +153,8 @@ reaches the phone.
 `/dip/` with `serve.py`'s echo, then `/dip/` with no WebSocket whose page-side echoes change one byte, then
 `/dip/links.html` shortened to 2 rounds of 3 frames and a fill of 8, every ask answered by `serve.py` or a page-side
 stand-in, with a stand-in `probeApp` whose clock runs an hour ahead and which leaves each link a minute-old stamp; it must
-visit every link every round in the rotated order, see the held body end after its pause, and map every stand-in-stamped
-frame to a time within -1 ms and 1 s. The page-side
+visit every link every round in the rotated order, see the held body end after its pause, count a stamp for every frame
+asked, and map every stand-in-stamped paced frame to a time within -1 ms and half the pace. The page-side
 echoes answer only an `ArrayBuffer`, as the app's two carriers do. It exits 0 when every load is isolated, the
 stream's first chunk reaches the reader before half its end time, every size of every carrier comes back exact in the
 first two loads, and none does in the third. It binds ports 8461 and 8462: rerun within a minute in a cloud container

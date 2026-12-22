@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const PORT = 8461, ECHO = 8462;
 const STREAM_BYTES = 16 * (64 << 10);
-const LINKS = { rounds: 2, frames: 3, fill: 8 };
+const LINKS = { rounds: 2, frames: 3, fill: 8, pace: 20 };
 const STAMPED = ["replyProxy", "replyProxyBusy", "messagePort", "sharedBuffer"];
 
 /** Answers a text ask as the app does (Ask.kt): frames as ArrayBuffers; the shared buffer once, then "frame" a frame. */
@@ -72,7 +72,7 @@ const loads = [
   { path: "coop/index.html", ws: true, corrupt: false },
   { path: "dip/index.html", ws: true, corrupt: false },
   { path: "dip/index.html", ws: false, corrupt: true },
-  { path: `dip/links.html?rounds=${LINKS.rounds}&frames=${LINKS.frames}&pace=20&fill=${LINKS.fill}`, ws: false, corrupt: false, app: true },
+  { path: `dip/links.html?rounds=${LINKS.rounds}&frames=${LINKS.frames}&pace=${LINKS.pace}&fill=${LINKS.fill}`, ws: false, corrupt: false, app: true },
 ];
 const rows = [];
 try {
@@ -91,7 +91,8 @@ try {
 }
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(rows, null, 1));
 /** Every link visited every round, each round starting one link later, each paced frame and the fill answered, the held body
- * whole and ended after its pause, and every stand-in-stamped frame mapped from the app's clock to a time within -1 ms and 1 s. */
+ * whole and ended after its pause, and every stand-in-stamped visit holding a stamp per frame asked, each paced frame mapped from
+ * the app's clock to a time within -1 ms and half the pace. */
 function linksOk(row) {
   const visits = row.visits.filter((v) => !v.error && v.askToLastMs.length === LINKS.frames && v.fillMs > 0);
   const held = row.held.every((h) => h.bytes === 100 << 10 && h.endMs >= 2000);
@@ -101,7 +102,8 @@ function linksOk(row) {
   const n = row.links.length;
   const rotated = row.visits.every((v, k) => v.link === row.links[(Math.floor(k / n) + k) % n]);
   const stamped = visits.filter((v) => STAMPED.includes(v.link));
-  const mapped = stamped.length === STAMPED.length * LINKS.rounds && stamped.every((v) => v.frameMs.every((ms) => ms > -1 && ms < 1000));
+  const mapped = stamped.length === STAMPED.length * LINKS.rounds && stamped.every((v) =>
+    v.stamps === LINKS.frames + LINKS.fill && v.frameMs.every((ms) => typeof ms === "number" && ms > -1 && ms < LINKS.pace / 2));
   console.log("  stand-in frame times", stamped.map((v) => `${v.link} ${Math.min(...v.frameMs).toFixed(1)}-${Math.max(...v.frameMs).toFixed(1)} ms`).join(", "));
   return row.crossOriginIsolated && n === 6 && visits.length === 6 * LINKS.rounds && rotated && held && mapped;
 }
