@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:10 UTC
-heartbeat: 2026-12-22 01:27 UTC
+heartbeat: 2026-12-22 01:34 UTC
 by: fG1cbFx1
 outputs: claude/emulator-pilot 36328bf2f
 
 ## Resume
 
+2026-12-22 01:34 UTC: run 11 setup failure: origin admitted but Chrome 113 closes control stream; android-36 (Chrome 133) + --allow-origin pushed. Next: waitrun = counted if it reaches round 0
 2026-12-22 01:27 UTC: run 9/10: ERR_METHOD_NOT_SUPPORTED was the server's origin rule; --allow-origin added, android-34 restored. Next: waitrun = counted run if it reaches round 0
 2026-12-22 01:26 UTC: run 9 setup failure: android-36 Chrome 133 also ERR_METHOD_NOT_SUPPORTED; checks 1,2 passed again (not counted). Trying android-37.2 with service wait. Next: waitrun
 2026-12-22 01:20 UTC: run 8 setup failure: android-37.2 had no connectivity/wifi service; now android-36 + service wait. Next: waitrun
