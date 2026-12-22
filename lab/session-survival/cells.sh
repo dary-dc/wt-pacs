@@ -3,7 +3,7 @@
 # a radio, a slow link, a standing queue, blinks, a burst of asks. Variants interleaved, order rotated
 # each round. docs/ARCHITECTURE.md §Detection by the bytes
 #
-#   lab/session-survival/cells.sh cut|radio|slow|deep|blinks|asks [rounds]   [VARIANTS=built,quick]
+#   lab/session-survival/cells.sh cut|radio|slow|deep|blinks|dark|asks [rounds]   [VARIANTS=built,quick]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -28,6 +28,9 @@ case "$CELL" in
                  --loss-model ge); RUN=(--fill 80 --no-cut) ;;
   blinks) RELAY=(--delay-ms 40 --rate-kbit 20000 --queue-pkts 200)
           RUN=(--fill 80 --no-cut --blink-every 5000 --blink-ms 1000) ;;
+  # Blackouts longer than the 3 s stall on a path that comes back: every re-dial is a false one.
+  dark)   RELAY=(--delay-ms 40 --rate-kbit 20000 --queue-pkts 200)
+          RUN=(--fill 80 --no-cut --blink-every 6000 --blink-ms 3500) ;;
   # 700 kbit: a 428 KB frame is 4.9 s on the wire. 50 packets queue 0.9 s, 240 queue 4.1 s.
   slow)   RELAY=(--delay-ms 40 --rate-kbit 700 --queue-pkts 50); RUN=(--fill 8 --no-cut) ;;
   deep)   RELAY=(--delay-ms 40 --rate-kbit 700 --queue-pkts 240); RUN=(--fill 8 --no-cut) ;;
