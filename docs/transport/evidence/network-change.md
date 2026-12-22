@@ -267,8 +267,11 @@ The options are PR 583's lab keys (`change=redial|recycle`, `follow=always|failu
 **What the tools owe before the run.** PR 590's driver timed switches from the tab's opening, one list for every round; this
 protocol times them from the page's ready (below) and shifts them per round. Paid 2026-12-22 on
 `claude/switch-driver-from-ready` (from `claude/lab-tools`): `switches.py --seed 20261221 --pace 937` takes each switch at its
-time from the first true `--ready` (polled every 50 ms) plus the round's `o_r`, and writes `time_base`, `offset_ms` and each
-switch's `from_ready_s` in every row. CLAUDE.md §Measurement wants an advocate per candidate from a session
+time from the page's own ready stamp (`__wtpacsReadyAt`, set in the tick of the first ask) plus the round's `o_r`, and writes
+`time_base`, `offset_ms`, `ready_at` and each switch's `from_ready_s` in every row. In the dry run (headless Chromium, each
+switch simulated, `--pace 200`) the page was ready 0.25–0.27 s before the driver found its tab, so timing from the driver's
+first sight of ready put the switches that much late; from the stamp each switch's `at` minus the first ask was 1–4 ms
+past its plan (*measured*, 6 tries, a desktop's clock, behaviour only). CLAUDE.md §Measurement wants an advocate per candidate from a session
 that wrote none of them: `change=redial`, `change=recycle` and `follow=failure` are candidate designs, and before any round
 each gets one, a session that wrote neither PR 583 nor PR 590, that reads the option's code and fixes its best form; the run
 waits on them, and each fix is a page query or a change to that option alone.

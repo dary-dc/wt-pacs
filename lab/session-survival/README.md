@@ -119,13 +119,15 @@ from the migration study's page on `claude/migration-official`.
 
 [`switches.py`](switches.py) runs this page on the phone's Chrome over adb and DevTools, round by round: each round opens
 its own tab with `am start`, switches Wi-Fi off and on with `cmd wifi` at the times given (s from the page's ready, the
-first true `--ready`, polled every 50 ms, plus the round's offset: `--seed N` draws round r's as the r-th
-`random.Random(N).randrange(--pace)`, shared by the round's arms; no seed, no offset), waits for the page's result, puts Wi-Fi back and closes its tab. `--net-log` runs `lab/devices/phone_net.py` for the
-whole run, so the OS's network rows sit beside the page's: the page's `events` and switch `at` are on the page's clock,
+page's own stamp `--ready-at`, `__wtpacsReadyAt`, set in the first ask's tick, or else when the driver first sees `--ready`
+true, plus the round's offset: `--seed N` draws round r's as the r-th `random.Random(N).randrange(--pace)`, shared by
+the round's arms; no seed, no offset), waits for the page's result, puts Wi-Fi back and closes its tab. `--net-log` runs
+`lab/devices/phone_net.py` for the whole run, so the OS's network rows sit beside the page's: the page's `events` and switch `at` are on the page's clock,
 its `clock` pairs that with the phone's wall clock, and every switch carries the host's clock before and after its adb
 command, so a switch's place in the page's timeline is its `at`, not its `planned_s`. A switch planned after the page is
 done is still taken and carries `after_done: true`. One JSON row a round: `arm`, `query`, `url`, `began`, `ended`,
-`network`, `ready_after_ms`, `ready_seen_at` (the page's clock), `time_base`, `offset_ms`, `switches` (each with its
+`network`, `ready_after_ms` (negative when the page was ready before its tab was found), `ready_at` and `ready_seen_at`
+(the page's clock), `ready_from` (`page` or `seen`), `time_base`, `offset_ms`, `switches` (each with its
 `planned_s` and `from_ready_s`), `result` (null with a `why` when it never finished, or when the round raised: the
 next round still runs, so the interleave holds).
 
