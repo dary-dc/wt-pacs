@@ -93,3 +93,70 @@ controller the server runs is the transport's open question T1 ([`../../transpor
 **Predictions** (T): C has no overflow episode and no slow jump (its loss-based window drains the queue), its JUMP
 median near N's fast mode; on the silences C may be later than N after the relay's drop (Cubic's cut); SCROLL and RETURN
 within the noise. B between N and C.
+
+*Amended 2026-12-22, after round 21's first visits and before any summary:* the relay voids a visit whose own timing ran
+late, and its load is the datagrams it handles, so a void falls more often on a session that overflows. The medians are
+given kept and over every finished visit; the verdict reads both.
+
+### 4.1 · Results (M, 2026-12-22, rounds 21 to 28)
+
+From `103f4dd65`, the base tree `524e57ed0`, servers `--congestion bbr` (N, N2), `cubic-restart` (C), `bbr-bound` (B);
+rows `lab/far-jump/rows/arms.jsonl`, 160 visits, none failed, 10 void (N2 4, B 3, N 1, C 1, plus N2's one JUMP);
+summary `rows/arms-summary.txt` (`summary.py arms`). Medians of 8 (6 or 7 where void), kept visits; every finished
+visit's in the summary, the same in sign and within the noise in every cell.
+
+| cell | N | N2 (A/A) | C | B |
+| --- | --- | --- | --- | --- |
+| SCROLL, ms | 3 588 | 3 921 | **3 117 (−471)** | 3 313 (−275) |
+| SIL17, ms | 2 380 | 1 917 | **1 568 (−812)** | 1 729 (−652) |
+| SIL30, ms | 2 542 | 2 404 | 2 288 (−254) | 2 322 (−220) |
+| JUMP, ms | 1 148 | 587 | **581 (−566)** | 595 (−552) |
+| JUMP in the slow mode | 5 of 8 | 3 of 7 | **0 of 8** | **0 of 8** |
+| JUMP, the fast mode's median | 595 | 575 | 581 | 595 |
+| RETURN, ms | 776 | 857 | 744 (−32) | 792 (+16) |
+| sessions overflowing 1 000+ datagrams, of 40 | 29 | 27 | **0** (most 797) | 10 (most 2 108) |
+
+Bytes are the same in every arm (23.2 MB on the paths that show the series, 11.0 to 11.9 on JUMP, 18.7 on RETURN).
+The noise floor, N2's gap to N: 333 ms (SCROLL), 464 (SIL17), 138 (SIL30), 560 (JUMP: BBR's two modes), 81 (RETURN).
+
+Against §4's predictions: C no overflow and no slow jump, its JUMP at N's fast mode: **met**; C later than N on the
+silences: **refuted**, it is sooner on both; SCROLL and RETURN within the noise: RETURN **met**, SCROLL **refuted** (C
+lower by 471 ms, past the 333 ms floor); B between N and C: **met** in every cell.
+
+**By the rule** (§4): both C and B take the slow share to none and worsen no cell. Both are proposed; C is the one
+that never overflows.
+
+## 5 · Verdict, with its scope
+
+**Outcome L** (M): the far jump's slow mode is the link's. A session under the server's default controller (`bbr`)
+either crosses its first second without overflowing the relay's 170-packet queue, or overflows it from 0.8 s after the
+dial to its end, dropping a third to a half of the server's datagrams (29 and 27 of 40 sessions here); in such a
+session the four frames a jump asks finish together, 0.78 to 0.97 s after the input instead of 0.41 s, and the decoders
+and the paint add nothing that matters (+87 and +6 ms). Nothing on the client is in the way; no client change is made.
+
+**The change that removes it exists as a flag**: `--congestion cubic-restart` (the server's default 2026-10-02 to
+2026-12-11) took the slow mode to none on this link and made every cell the same or sooner, by 0.25 to 0.8 s on the
+scroll and the silences; `bbr-bound` did as well on the jump, a little less elsewhere. **Not changed here**: the
+default controller is the transport's open question T1, chosen for BBR's 12× faster fill under 1 % random loss
+(`transport-conclusions.md` §1), which these cells, with no random loss, do not test. This page adds a cost to T1's
+BBR side: on a lossless 20 Mbit/s link with a 100 ms queue, a far jump twice as slow in about half the sessions.
+
+**For the keep-ahead page** (D): its jumps' slow mode is decided in the session's first second, before any jump, so
+the comparison of the K arms on JUMP counted sessions, not keep parts; under `cubic-restart` its JUMP cell would read
+the keep part's cost alone (its fast mode's +80 ms). The stop's higher share of slow jumps (keep-ahead §7.1) can only
+come from what the stop changes in that first second, not at the jump.
+
+**Scope.** One series, `dbts_b1-q8-g8` (50 frames of 2560×3328, W 15, groups of 8, 23.2 MB); one link through the
+relay (20 Mbit/s, 40 ms round trip, a 170-packet tail-drop queue, no random loss; silences as the relay's drop of both
+directions); one 4-vCPU cloud container, browsers on three cores and the relay on the fourth, software AV1 decode,
+headless Chromium, a fresh browser and empty cache each visit; 12 rounds of the jump, 8 of the five cells. No phone, no
+radio, no random loss, no other queue depth. Why some sessions overflow and others never do is not diagnosed (the
+controller's start, theory only).
+
+**In plain words, for the owner.** A jump to a far frame sometimes took twice as long (about 1.1 s instead of 0.6 s).
+The viewer is not the cause: the server's way of pacing what it sends (BBR, chosen in December because it copes far
+better with a lossy radio) sometimes floods this test link from the first second of a connection, about half the
+packets get dropped, and the jump's frames then arrive late. With the previous setting (`cubic-restart`) it never
+happened here, and scrolling and riding out a network drop were also smoother. That setting is one server flag away;
+switching back is your decision, because BBR's advantage is on lossy links this test does not have. Nothing in the
+viewer was changed.
