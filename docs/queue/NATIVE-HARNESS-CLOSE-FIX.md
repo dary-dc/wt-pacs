@@ -4,6 +4,14 @@ heartbeat: 2026-12-22 14:31 UTC
 by: 4ZQrZsWy
 outputs: (none yet)
 
+## Plan
+Decides: nothing new; ports a known fix. On `claude/native-switch-harness`, `--mode reconnect` closes the old connection before it dials (run.rs:267), so a switch whose old address stays (Wi-Fi appears beside mobile) breaks before it makes.
+1. Test first: port NATIVE-SWITCH-EMULATED's test (`a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish`, `Signal::Appears`) to this branch; run it on 33756f7cc and record that it fails.
+2. Fix: port 3cf8ed38b's make-before-break (old connection kept on its own endpoint while it owes answers, closed once paid; `still_assigned` decides "old stays" on the OS trigger), adapted to this branch's `Path`/`NetId` binding and cpu rows. Simplest form: same shape as the emulated branch, nothing more.
+3. Check: `cargo test -p switch-client` green; the new test fails on two named mutants (close-before-dial restored; old closed at once).
+4. CI: a new workflow on this branch only (push to it, contents: read, actions pinned as gate.yml) builds `aarch64-linux-android` with the NDK and prints the binary's sha256; the checksum and run id go in PR 615 and the Result.
+5. Line doc, PR 615 body, ledger done.
+
 ## Resume
 
 2026-12-22 14:31 UTC: claimed. Next: the brief.
