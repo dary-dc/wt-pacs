@@ -15,7 +15,7 @@ Blind review (this session wrote none of the work) of `claude/isolation-need` `7
 | 100 µs timer moves no product decision | Theory, labelled so on the page. Not contested. |
 | Deploy sends and checks the headers | `deploy/nginx/wt-pacs.conf.template` (three headers kept, only the comment changed), `deploy/check_equivalence.sh:121-153`, `deploy/deploy.sh:28`. Holds. |
 
-MDN quotes: not re-fetched; they match the wording of MDN's pages as known to the reviewer. Embedding costs are derived and labelled so.
+MDN quotes: not re-fetched in this review (unchecked here). Embedding costs are derived and labelled so.
 
 ## Tests mutated (run, node 22.24.0)
 
