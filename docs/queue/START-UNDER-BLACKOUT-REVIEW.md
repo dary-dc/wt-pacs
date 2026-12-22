@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 23:02 UTC
-heartbeat: 2026-12-22 23:07 UTC
+heartbeat: 2026-12-22 23:08 UTC
 by: Ebgo6QB7
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: a blind review of PR #681 (`claude/start-under-blackout`, b8436ca0f) ag
 
 ## Resume
 
+2026-12-22 23:08 UTC: 23:16 mutants: parent, one-too-many, one-too-few caught; no-closed mutant (drop 'closed ||' in firstDial) survives 756/756: the close guard is untested (minor). Running: cargo build --release series-server, then PAST='release=524e57ed0' VARIANTS=release,built cells.sh dark-start 5.
 2026-12-22 23:07 UTC: 23:10 clause rerun on b8436ca0f: dispatch ts 756/756; parent firstDial, one-too-many, one-too-few mutants each caught. Next: no-closed mutant, then dark-start reproduction (lab/session-survival/cells.sh dark-start, release vs fix), page recount.
 2026-12-22 23:02 UTC: claimed. Next: the brief.
 
