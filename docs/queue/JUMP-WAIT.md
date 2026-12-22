@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 13:11 UTC
-heartbeat: 2026-12-22 15:51 UTC
+heartbeat: 2026-12-22 16:08 UTC
 by: kzdXMMru
 outputs: claude/jump-wait e1b08c51a
 
 ## Resume
 
+2026-12-22 16:08 UTC: c40 counted rows committed (WT and WT1 J x0.59-0.64, about 0.7 s sooner; F tie; S not conclusive); c150 jobs still running. Next: c150 rows, summary, page §6
 2026-12-22 15:51 UTC: counted run 51080786196 still running (~95 min); waiting
 2026-12-22 15:25 UTC: counted run 51080786196 ~75 min in; waiting (background poll). Next as before
 2026-12-22 14:56 UTC: counted run 51080786196 ~35 of ~90 min. Local gate stops at check_links on 3 links unresolved on the base too (docs/av1/queue.md:180, docs/cloud-queue.md:9,230); contract 259/259 (wasm built), type-check, downloader and checks tests pass by hand
