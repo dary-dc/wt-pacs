@@ -157,7 +157,7 @@ impl Receiver {
             .collect()
     }
 
-    /// Step 2: complete arrivals only, updates first, then by name.
+    /// Step 2: complete arrivals only, by name, a header that does not read last.
     pub fn pending(&self) -> Result<Vec<String>> {
         let mut names = Vec::new();
         for entry in fs::read_dir(&self.incoming)? {
@@ -165,12 +165,7 @@ impl Receiver {
             let name = entry.file_name().to_string_lossy().into_owned();
             if entry.file_type()?.is_file() && !name.starts_with('.') && !name.ends_with(".partial")
             {
-                let rank = match package::read_header(&entry.path()) {
-                    Ok(h) if h.kind == Kind::Update => 0,
-                    Ok(_) => 1,
-                    Err(_) => 2,
-                };
-                names.push((rank, name));
+                names.push((package::read_header(&entry.path()).is_err(), name));
             }
         }
         names.sort();

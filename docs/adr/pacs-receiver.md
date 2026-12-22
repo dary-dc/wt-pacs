@@ -1,8 +1,9 @@
 # ADR: the PACS receiver — one package in, stored or refused
 
 **Status:** proposed 2026-10-26. Steps 1–8, 11 (as a status file), 12, R and crash recovery are **built** in
-[`ingest/receiver/`](../../ingest/receiver/), behind no deployment, for layout 2 and its three kinds (*corrected
-2026-10-26:* this record first described layout 1, which no sender wrote and which is removed, §2); steps 9 and 10 are interfaces with nothing behind
+[`ingest/receiver/`](../../ingest/receiver/), behind no deployment, for layout 2 and its two kinds (*corrected
+2026-10-26:* this record first described layout 1, which no sender wrote and which is removed, §2; *corrected
+2026-12-22:* three kinds until `update`, which no sender writes, was refused, §2); steps 9 and 10 are interfaces with nothing behind
 them (§6). Nothing here is measured: the receiver's cost is §8's to measure.
 
 **What it supersedes.** #119's §12 of `docs/ingest/design.md` ("The PACS receiver and builder", commit `a9c8e3a` on
@@ -19,7 +20,7 @@ format is #149's (`docs/adr/pcs-transfer.md`, commit `a197b23` on `claude/pcs-tr
 
 | | what | standing |
 | --- | --- | --- |
-| unit | one package per series, and small packages for updates; its XXH3-64 in its name | Decided 10-25; reopened 10-28 (§1) |
+| unit | one package per series, and one per addition of late instances (*corrected 2026-12-22:* and small packages for updates, which no sender writes and which are refused, §2); its XXH3-64 in its name | Decided 10-25; reopened 10-28 (§1) |
 | format | a pax tar of three members: a five-line header, `metadata` (an inner tar of the group files), the bundle; layout 2 (§2) | Proposed (#149 §15), narrowed here |
 | compression | the `metadata` member may be one zstd frame, told by its magic number; frames never; the switch is the sender's | Decided 10-26; default on or off Open |
 | late instance | an `addition` package, merged into the series' one bundle by a rewrite in staging, read back from disk, renamed over (§5) | Decided 10-26 |
@@ -69,13 +70,13 @@ anything is placed):
 | --- | --- |
 | `package` | the header, at most 4 KiB, exactly five lines (below) |
 | `metadata` | a pax tar of the group files, as it is or as one zstd frame (magic `28 B5 2F FD`) |
-| `<S>/series.sbnd` | the series' bundle; a series package and an addition only, never an update |
+| `<S>/series.sbnd` | the series' bundle, in a series package and in an addition |
 
 ```text
 layout 2
-kind series            (or: addition, update)
+kind series            (or: addition)
 study <coded study UID>
-unit <coded series UID, or the study's for a study-level update>
+unit <coded series UID>
 revision <n>
 ```
 
@@ -97,8 +98,9 @@ the parser's of 2026-10-11 with XXH3 in place of BLAKE3; whether they stay or th
 
 **A series package** holds one exam group, one series group of its unit, at least one instance group, private groups
 only beside their instance group, and one bundle of its unit. **An addition** holds the same set, its instance groups
-those of the late instances only and its bundle their frames only (§5). **An update** holds groups and no bundle: a
-study-level update any group of the study, a series-level update only groups of its series and no exam group.
+those of the late instances only and its bundle their frames only (§5). *Corrected 2026-12-22:* a third kind,
+`update` (groups and no bundle), was built and no sender writes it: the sender writes `series` at revision 1 and
+`addition` (`carrier/sender/src/package.rs`). A header of kind `update` is now refused by name, and its code is removed (§5).
 
 ## 3 · The steps, and why each exists
 
@@ -108,14 +110,14 @@ mutations in the crate's README (§8).
 | step | what the receiver does | why it exists |
 | --- | --- | --- |
 | 1 arrive | nothing: the carrier writes `<f>.partial` and renames it to `<f>`; a `.partial` is never taken | the package's existence declares it complete (#149); a reader never sees half a file |
-| 2 pick up | every complete file in `incoming/`, updates first, then by name | an update is kilobytes and a viewer may be waiting on it; a series is minutes of link |
+| 2 pick up | every complete file in `incoming/`, by name, a file whose header does not read after every one that does (*corrected 2026-12-22:* updates first, until the kind was refused) | a package that can be stored is not held behind one that will be refused |
 | 3 check | the file's XXH3-64 against its name | the one check over the bytes as sent: a bad resume splice, a disk fault on either side |
 | 4 open | the header, first; its unit and revision against the name; the revision against the study DB; an addition only to a stored study and a stored unit | identity before work: a conflict (another package for a stored revision) or a gap is answered without staging |
 | 5 check | the three members in order; every group's path in the layout, its XXH3 against its name and its UID against its path; the set the kind needs | the groups name the objects the pixels belong to; a member outside the layout is untrusted input |
 | 6 stage | every group and the bundle written under `incoming/<f>.work/`, each file `fsync`ed | never the serving tree; `fsync` because the read-back that follows must find the bytes on the device, not dirty pages (`DONTNEED` keeps those) |
 | 6b verify | each staged file read back from the device ([`common/from-disk`](../../common/from-disk/): `fdatasync`, `posix_fadvise(DONTNEED)`, then the read): the groups re-hashed, the bundle re-hashed against its hash as extracted, opened as v1, its `frameCount` against its index and against the instance groups' Number of Frames, its codec known. An addition then: its exam and series groups against the stored ones, its instances new to the study, and the merge (§5): a new bundle written in the work directory, read back from disk whole and checked as above against every instance of the series | proves what will be served, not what the page cache holds: our write bugs and media errors at write time; a merged bundle is read back whole because every old frame was copied. v1 carries no coded-frame hash, so the per-frame check is the version's to add; a v2 bundle is refused by the reader until it is |
 | 6c place | a new study: its staged directory (bundle + a study DB with its schema) renamed into the root, the root `fsync`ed; a stored study: the bundle (an addition's: the merged one) renamed over its place, the replaced one kept as a hard link in the work directory, the study directory `fsync`ed | a rename is atomic for every reader at once; it survives a power cut only once the directory is flushed |
-| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package replaces its series' rows whole and upserts the exam group; an addition inserts its instance and private groups; an update replaces rows that exist, and is refused if it changes an instance's Number of Frames or Instance Number; one audit row | the rows change together or not at all; the served bundle's frames follow the stored instances' counts and display order, which an update does not rewrite; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
+| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package replaces its series' rows whole and upserts the exam group; an addition inserts its instance and private groups; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
 | 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored), every removed row absent | as 6b, for the metadata |
 | 9 derive | `Downstream::derive`, nothing behind it | Open (§6) |
 | 10 index | `Downstream::index`, nothing behind it; its failure never undoes 6–9 | Open (§6) |
@@ -130,7 +132,7 @@ name, it goes to `incoming/quarantine/` and the status says `quarantined <why>` 
 for an operator. A conflict (another package for a stored (unit, revision)) goes straight to quarantine (#149 §4).
 
 **Idempotent.** The latest stored revision sent again is run again whole, its transaction a no-op, its group rows verified
-as currently stored (a later update may have replaced them), and answered `stored`: a crash after step 7 but before 8 is then verified on the restart. An older stored revision is answered
+as currently stored (a later series of the study may have replaced the exam group), and answered `stored`: a crash after step 7 but before 8 is then verified on the restart. An older stored revision is answered
 `stored` without being staged, so it never puts old pixels over newer ones. A revision is accepted only as the next
 of its unit (1 for a unit not seen); a later one is refused until its predecessor is stored.
 
@@ -163,7 +165,8 @@ the status files' and the operator's.
 
 ### Updates
 
-Built: **whole group replacement at the level that changed** (#149 §8) — an update package carries the new group files,
+*Corrected 2026-12-22:* built until then, and removed: no sender writes an update (§2), so a header of kind `update`
+is refused. What was built: **whole group replacement at the level that changed** (#149 §8) — an update package carries the new group files,
 each replacing a row that exists, in one transaction with its audit row; a row that does not exist, or that belongs to
 another series than the path says, refuses the package. Revision order per unit catches a lost or reordered update.
 **Not built:** #148's attribute-level differences (`set`/`remove` by DECK key) and per-group base hashes (`If-Match`):

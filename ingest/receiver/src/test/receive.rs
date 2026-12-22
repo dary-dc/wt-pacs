@@ -19,12 +19,6 @@ fn refused(outcome: &Outcome, says: &str) {
     }
 }
 
-fn exam_update(revision: u32, patient: &str) -> Package {
-    let mut p = Package::new("update", &c(STUDY), revision);
-    p.group("--".into(), exam_group(patient));
-    p
-}
-
 /// A series package is stored whole: its bundle placed byte for byte, a row per group in its
 /// level's table with the group's own bytes and hash, one audit record; then the status says
 /// "stored" and nothing of the package is left in `incoming/`.
@@ -80,17 +74,17 @@ fn a_partial_arrival_is_not_picked_up() {
     assert_eq!(receiver.pending().unwrap(), [name]);
 }
 
-/// Step 2: an update jumps the series packages ahead of it, whatever their names.
+/// Step 2: a file whose header does not read is taken after every package that does, whatever its name.
 #[test]
-fn an_update_is_taken_before_series_packages() {
+fn an_unreadable_arrival_is_taken_last() {
     let site = Site::new("order");
-    let series = site.arrive(&Package::series("0.9", 1, "DOE^JANE", &[(I1, 1)], 10));
-    let update = site.arrive(&exam_update(1, "DOE^J"));
+    let junk = site.arrive_bytes("0.1.0000000000000000.tar", b"not a tar");
+    let package = site.arrive(&first());
     assert!(
-        series < update,
-        "the test needs the update to sort last by name"
+        junk < package,
+        "the test needs the junk to sort first by name"
     );
-    assert_eq!(site.receiver().pending().unwrap(), [update, series]);
+    assert_eq!(site.receiver().pending().unwrap(), [package, junk]);
 }
 
 /// Step 3: a package whose bytes are not its name's hash is refused, written nowhere, and kept in
@@ -167,6 +161,21 @@ fn a_header_the_name_or_layout_disagrees_with_is_refused() {
     ]);
     let name = site.arrive_bytes(&not_first.name_of(&bytes), &bytes);
     refused(&site.receiver().receive(&name).unwrap(), "first member");
+}
+
+/// A header of kind `update`, which no sender writes, is refused by name; the study stays as stored.
+#[test]
+fn a_package_of_kind_update_is_refused() {
+    let site = Site::new("kind-update");
+    assert_eq!(site.receive(&first()), Outcome::Stored);
+    let rows = site.rows();
+    let mut update = Package::addition(SERIES, 2, &[(I3, 1)], 50);
+    update.header = update.header.replace("kind addition", "kind update");
+    refused(
+        &site.receive(&update),
+        "kind \"update\": no sender writes it",
+    );
+    assert_eq!((site.rows(), site.audit().len()), (rows, 1));
 }
 
 /// Groups outside layout 2 are refused before anything is placed: a parent directory, an absolute
@@ -316,7 +325,7 @@ fn a_group_holding_another_uid_than_its_path_is_refused() {
 }
 
 /// Step 5: a series package must carry one exam group, one series group of its unit, instance
-/// groups and one bundle, of its unit; an update carries groups of its unit and no bundle.
+/// groups and one bundle, of its unit.
 #[test]
 fn a_package_missing_what_its_kind_needs_is_refused() {
     let site = Site::new("set");
@@ -349,20 +358,6 @@ fn a_package_missing_what_its_kind_needs_is_refused() {
     other_series.header = other_series.header.replace(&c(SERIES_B), &c(SERIES));
     other_series.unit = c(SERIES);
     refused(&site.receive(&other_series), "outside the unit");
-    assert_eq!(site.receive(&first()), Outcome::Stored);
-    let mut with_bundle = exam_update(1, "X");
-    with_bundle.members.push(first().members.pop().unwrap());
-    refused(&site.receive(&with_bundle), "carries no bundle");
-    refused(
-        &site.receive(&Package::new("update", &c(STUDY), 1)),
-        "an update with no group",
-    );
-    let mut exam_in_series = Package::new("update", &c(SERIES), 2);
-    exam_in_series.group("--".into(), exam_group("X"));
-    refused(
-        &site.receive(&exam_in_series),
-        "an exam group in an update of series",
-    );
 }
 
 /// Step 6b: the bundle's frames must be the instance groups' frames, and it must open as v1.
@@ -513,8 +508,8 @@ fn a_study_db_reading_back_wrong_is_undone() {
     type Harm<'a> = &'a dyn Fn(&Site);
     let cases: [(Package, Harm, &str); 3] = [
         (
-            exam_update(1, "ROE^JOHN"),
-            &|site| corrupt_row(site, b"ROE^JOHN"),
+            Package::addition(SERIES, 2, &[(I3, 1)], 50),
+            &|site| corrupt_row(site, I3.as_bytes()),
             "reads back as",
         ),
         (
@@ -599,46 +594,15 @@ fn a_failed_read_back_of_a_resend_keeps_the_stored_rows() {
     assert_eq!((count, site.audit().len()), (2, 1));
 }
 
-/// An update replaces the row at its level and nothing deeper; the audit says what it replaced
-/// with what; the bundle is not touched.
+/// An instance stored in one series, sent again in another series' package, is refused; the rows stay.
 #[test]
-fn an_update_replaces_its_rows_and_audits_them() {
-    let site = Site::new("update");
-    assert_eq!(site.receive(&first()), Outcome::Stored);
-    let bundle = fs::read(site.bundle_path(SERIES)).unwrap();
-    let before = site.rows();
-    assert_eq!(site.receive(&exam_update(1, "ROE^JOHN")), Outcome::Stored);
-    let after = site.rows();
-    assert_eq!(after[0].2, exam_group("ROE^JOHN"));
-    assert_eq!(after[1..], before[1..]);
-    assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), bundle);
-    let (unit, revision, changes) = site.audit().pop().unwrap();
-    assert_eq!((unit, revision), (c(STUDY), 1));
-    let old = format!("{:016x}", xxh3_64(&exam_group("DOE^JANE")));
-    let new = format!("{:016x}", xxh3_64(&exam_group("ROE^JOHN")));
-    assert_eq!(changes, format!("exam {} {old} {new}", c(STUDY)));
-}
-
-/// An update to a row that is not stored, or to a study that is not, is refused; the rows stay.
-#[test]
-fn an_update_to_nothing_stored_is_refused() {
-    let site = Site::new("update-none");
-    refused(&site.receive(&exam_update(1, "X")), "which is not stored");
+fn an_instance_of_another_series_is_refused() {
+    let site = Site::new("moved");
     assert_eq!(site.receive(&first()), Outcome::Stored);
     let rows = site.rows();
-    let mut p = Package::new("update", &c(SERIES), 2);
-    p.group(
-        format!("{}/{}/----", c(SERIES), c(I3)),
-        instance_group(I3, 1),
-    );
-    refused(&site.receive(&p), "no current instance");
-    let mut moved = Package::new("update", &c(SERIES_B), 1);
-    moved.group(
-        format!("{}/{}/----", c(SERIES_B), c(I1)),
-        instance_group(I1, 2),
-    );
+    let moved = Package::series(SERIES_B, 1, "DOE^JANE", &[(I1, 2)], 10);
     refused(&site.receive(&moved), "belongs to series");
-    assert_eq!(site.rows(), rows);
+    assert_eq!((site.rows(), site.audit().len()), (rows, 1));
 }
 
 /// A private group is stored beside its instance, in its own table, under the instance's UID.
@@ -835,13 +799,14 @@ fn derive_then_index_are_told_what_was_stored() {
 }
 
 /// The latest stored revision sent again is answered "stored" (docs/adr/pacs-receiver.md §3
-/// Idempotent), even when a study-level update has since replaced its exam group: the resend's
+/// Idempotent), even when another series' package has since replaced its exam group: the resend's
 /// rows are not the ones to verify, the stored ones are.
 #[test]
-fn a_resend_after_a_study_update_is_stored() {
-    let site = Site::new("resend-after-update");
+fn a_resend_after_another_series_replaced_the_exam_group_is_stored() {
+    let site = Site::new("resend-after-exam");
     assert_eq!(site.receive(&first()), Outcome::Stored);
-    assert_eq!(site.receive(&exam_update(1, "ROE^JOHN")), Outcome::Stored);
+    let other = Package::series(SERIES_B, 1, "ROE^JOHN", &[(I3, 1)], 50);
+    assert_eq!(site.receive(&other), Outcome::Stored);
     let rows = site.rows();
     assert_eq!(site.receive(&first()), Outcome::Stored);
     assert_eq!(site.rows(), rows);
