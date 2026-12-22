@@ -1,0 +1,28 @@
+{
+ "input": 232,
+ "read": 15909980,
+ "w5m": 0,
+ "w1h": 156834,
+ "out": 52896,
+ "requests": 121,
+ "side_requests": 0,
+ "start_load": 48043,
+ "peak_context": 191340,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.4955,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T17:23:16.288Z",
+ "through": "2026-12-22T18:04:16.654Z",
+ "session_id": "1229a679-d4a4-52ff-be16-7ef96d6e07de",
+ "line": "usage: 121 requests (0 subagent), read 15910k, write 0 5m + 157k 1h, input 232, output 53k, start load 48k, peak context 191k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$5.50 at list price, claude-opus-5-5, through 2026-12-22 18:04 UTC",
+ "branch": "claude/fill-stops-short",
+ "remote_session": "cse_01BSzJmyQ9Mua7CMHEcirUmL",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
