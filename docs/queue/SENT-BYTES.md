@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 14:28 UTC
-heartbeat: 2026-12-22 14:35 UTC
+heartbeat: 2026-12-22 14:43 UTC
 by: XfcQ81dr
-outputs: claude/sent-bytes cb774ec28
+outputs: claude/sent-bytes eb02c3046
 
 ## Resume
 
+2026-12-22 14:43 UTC: rig code pushed (eb02c3046): tests 23 pass, 10 mutants killed. Next: plan.py args, workflow sent-bytes.yml, runner-setup modprobe netem/tbf/bridge, smoke on runners
 2026-12-22 14:35 UTC: page pushed at cb774ec28 (protocol, not run). Building the rig: relay byte tally, server counters+cc trace per visit, forms c150-q400 and c150-kernel, arms WT-window/WT-bound/WT-burst, workflow sent-bytes.yml
 2026-12-22 14:34 UTC: 14:55 branch claude/sent-bytes pushed (release-v0 + htj2k-transports 3f1c108eb + telemetry-into-product 401704b4d merged). Next: page docs/transport/evidence/sent-bytes.md (decision, definition, theory, protocol) pushed before any counted run; then rig: relay bytes, quinn counters, cc trace summary, queue form, arms WT-window/WT-bound/WT-burst, a kernel-qdisc link; workflow sent-bytes.yml
 2026-12-22 14:28 UTC: claimed 14:29; next: claude/sent-bytes from release-v0 + merge htj2k-transports 3f1c108eb (rig) and telemetry-into-product 401704b4d (both reviewed ready); then theory+definition page
