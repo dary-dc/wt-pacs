@@ -19,7 +19,7 @@ defaults:
     shell: bash
 
 env:
-  IMAGE: system-images;android-37.2;google_apis;x86_64
+  IMAGE: system-images;android-36;google_apis;x86_64
   GRADLE: gradle-8.14.3
   SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
   TYPED_URL: https://10.0.2.2:8460/dip/index.html

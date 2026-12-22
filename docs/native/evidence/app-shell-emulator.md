@@ -35,7 +35,8 @@ The isolation and carrier checks, quoted from `app-shell-options.md` §9.4 (`cla
 
 I2 has no load (the probe sends the header on every `/dip/` page) and M2 is not probed: the shared-buffer link signals
 each frame by a message, so it shows the buffer offered and written, not a write seen without a message. Here the image
-is Android 17 (API 37), so W2's E is *opens*. Where a WebView lacks the allowlist (I0 false), I1's E becomes
+is Android 16 (API 36), so W2's E is *refused* (*corrected in setup, before any counted run*: this said Android 17,
+*opens*; the Android 17 image restarted its system server every 15 to 35 s on this runner, setup run 50957892609). Where a WebView lacks the allowlist (I0 false), I1's E becomes
 `crossOriginIsolated` false: a WebView below 153 has no route to isolation (derived from I0's row).
 
 The local links, functional only (`docs/queue/LOCAL-LINK-PROBE.md` §Protocol, `links.html` under `/dip/`, five rounds,
@@ -47,8 +48,8 @@ only where the page is isolated and `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is true, *
 
 ## Protocol
 
-Fixture: GitHub's `ubuntu-24.04` runner, KVM, the emulator from the SDK, `system-images;android-37.2;google_apis;x86_64`,
-a Pixel 6 profile, software GPU (`swiftshader_indirect`). Both probe builds at this branch (`349dd3fed` and the smoke's
+Fixture: GitHub's `ubuntu-24.04` runner, KVM, the emulator from the SDK, `system-images;android-36;google_apis;x86_64` (the emulator pilot's),
+a Pixel 6 profile, 4 GiB, an 8 GiB data partition, software GPU (`swiftshader_indirect`). Both probe builds at this branch (`349dd3fed` and the smoke's
 fix, no app change), built on the runner with JDK 17 and Gradle 8.14.3, the unit tests run once.
 
 Two arms, in this order, on one booted emulator:
@@ -87,6 +88,7 @@ counted one; a later run is not substituted for it. No check above changes after
 | 50953118124 | `bfe319943` | Maven Central answered 429 to Gradle (as README's Build met in a cloud session): the build takes README's mirror init script |
 | 50954681063 | `e8cbd5833` | built; the install refused, `Requested internal only, but not enough space`: the emulator boots with an 8 GiB data partition |
 | 50956252876 | `aaef67d1b` | installed; the image's WebView is `com.google.android.webview` 149.0.7827.5; the first `am start` found no activity service and the keyboard died on `Failed to initialize display event receiver`, no row: 4 GiB of guest memory, the driver waits for the activity service before each load, the crash and full logs kept |
+| 50957892609 | `d61a7673f` | the snapshot's WebView 162.0.8232.0 became the provider; on both arms every `am start` failed: the Android 17 image's system server restarted six times in 130 s from boot, each after the launcher's `Couldn't removeRegionSamplingListener`: the image is the pilot's Android 16 |
 
 ## Results
 
