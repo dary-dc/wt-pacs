@@ -1,0 +1,10 @@
+lab/viewer/levers.js [!Object.hasOwn(LAB_KEYS, k) -> !(k in LAB_KEYS)] lab/viewer/levers.test.mjs exit 1 : ok: no exactOpts, none
+client/transport/consumer.js [!Object.hasOwn(PRODUCT_KEYS, k) && !Object.hasOwn(LAB_KEYS, k) -> !(k in PRODUCT_KEYS) && !(k in LAB_KEYS)] client/transport/consumer.test.mjs exit 1 : FAIL toString is refused by name
+client/transport/consumer.js [!Object.hasOwn(PRODUCT_KEYS, k) -> !(k in PRODUCT_KEYS)] client/transport/consumer.test.mjs exit 1 : FAIL toString is refused by name
+client/transport/consumer.js [!Object.hasOwn(LAB_KEYS, k) -> !(k in LAB_KEYS)] client/transport/consumer.test.mjs exit 1 : FAIL toString is refused by name
+client/viewer/viewer.js [    ...levers.exactOpts,
+ -> ] client/viewer/viewer-names.test.mjs exit 1 : AssertionError [ERR_ASSERTION]: connectExact's options: 
+client/viewer/viewer.js [    ...levers.exactOpts,
+ ->     ...levers.exactOpts,
+    decoders: 1,
+] client/viewer/viewer-names.test.mjs exit 1 : AssertionError [ERR_ASSERTION]: connectExact's options: 
