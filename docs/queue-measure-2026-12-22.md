@@ -123,6 +123,10 @@ Closes 2026-12-29 23:59 UTC.
 | JUMP-WAIT-SCROLL-COST-FIX-REVIEW | 12-22 18:20 | JUMP-WAIT-SCROLL-COST-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | KEEP-AHEAD-DEPTH | 12-22 13:00 | JUMP-WAIT-REVIEW done | `claude/keep-ahead-depth`; page, rows, proposal; draft PR | 12-26 12:00 |
 | KEEP-AHEAD-DEPTH-REVIEW | 12-22 13:00 | KEEP-AHEAD-DEPTH done | blind, §Reviews, an advocate for each K; not merged | 12-27 12:00 |
+| JUMP-SLOW-MODE (added 12-22 18:40 by KEEP-AHEAD-DEPTH) | 12-22 18:40 | — | `claude/jump-slow-mode` from `claude/release-v0`; page, rows, the smallest fix behind its test; draft PR | 12-27 20:00 |
+| JUMP-SLOW-MODE-REVIEW | 12-22 18:40 | JUMP-SLOW-MODE done | blind, §Reviews; not merged | 12-28 20:00 |
+| STOP-KEEP-REACH (added 12-22 18:40 by KEEP-AHEAD-DEPTH) | 12-22 18:40 | — | `claude/stop-keep-reach` from `claude/jump-wait-scroll-cost` `c795c2248`; the stop's spare set, its test, rows on the viewer; draft PR into `claude/jump-wait` | 12-27 20:00 |
+| STOP-KEEP-REACH-REVIEW | 12-22 18:40 | STOP-KEEP-REACH done | blind, §Reviews; not merged | 12-28 20:00 |
 | GATHER-PRODUCT | 12-22 13:00 | — | `claude/release-gather-product` from `claude/release-v0`; draft PR | 12-23 20:00 |
 | GATHER-PRODUCT-REVIEW | 12-22 13:00 | GATHER-PRODUCT done | blind, §Reviews; not merged | 12-24 12:00 |
 | GATHER-STUDIES | 12-22 13:00 | GATHER-PRODUCT done | `claude/release-gather-studies` over `claude/release-gather-product`; draft PR | 12-24 12:00 |
@@ -852,6 +856,39 @@ direction. *Then run,* viewer against viewer, interleaved, at most three survivo
 while keeping, a return to a seen frame. Reported: waits the reader sees, bytes fetched and never shown. *Rule:* a new default must remove a wait of
 100 ms or more in a case a reader meets, cost no jump more than 50 ms, and its extra MB are shown beside it for the owner to
 judge, because a phone pays for them. No product change here.
+
+### JUMP-SLOW-MODE
+
+*Plan.* *Found:* `claude/keep-ahead-depth:docs/client/evidence/keep-ahead-depth.md` §6 and §7.1 (*measured*): on the product's
+viewer, `dbts_b1-q8-g8`, 20 Mbit/s and 40 ms, a jump to frame 49 0.5 s after the decode part is held shows near 0.6 s or near
+1.1 to 1.9 s, in every preset, today's default 5 of 16 times; the slow jumps follow slower fills (3.97 against 3.67 s). *Decided:*
+the rig, `lab/keep-ahead-depth/run.mjs` cell JUMP, arms N and N2. *Options, simplest first:* (1) where the slow jump's time goes,
+from a net log and the view worker's events (the link, the decoders' queue, the ask's rank, the paint); (2) the smallest change
+that removes it, behind a test that fails without it, mutated. *Rule:* proposed if the slow mode's share falls and no
+median of the keep-ahead page's five cells worsens beyond its N2 gap, arms interleaved, page pushed before counted rows.
+A host cause (the decoders on three cores) is a valid finding: then the page says so and nothing is changed.
+
+### JUMP-SLOW-MODE-REVIEW
+
+Blind, §Reviews: the diagnosis from the logs, the page before the rows, the summary recomputed, the test mutated. Ends
+"ready to merge: branch, commit" (not merged) or fix rows.
+
+### STOP-KEEP-REACH
+
+*Plan.* *Found:* `claude/keep-ahead-depth:docs/client/evidence/keep-ahead-depth.md` §7 (*derived*): the stop in `serveWant`
+spares every frame of `keepOrder`, which under any K > 0 is the whole want past the decode part, so under *wider* it stops no
+keep frame; and on the product's viewer the jump went to its slow mode with the stop 29 of 48 times against 15 of 40
+without (§7.1, Fisher one-sided p 0.03). *Options, simplest first:* (1) the stop spares only the decode part, the whole groups
+of the keep reach and what an ask waits on (`claude/keep-ahead-depth:lab/keep-ahead-depth/cap-arm.patch`, `keepReach()`), behind
+a test that fails without it, mutated; (2) whether the stop belongs in the product at all on the viewer: JUMP and SCROLL on
+`lab/keep-ahead-depth/run.mjs`, arms the branch without the stop, with it, with (1), 16 rounds, page pushed first. *Rule:* (1)
+lands if its test holds; the stop stays proposed only if, on the viewer, JUMP's slow-mode share and median are no worse
+than without it beyond the A/A gap. Coordinate with JUMP-SLOW-MODE: a shared cause is named once.
+
+### STOP-KEEP-REACH-REVIEW
+
+Blind, §Reviews: the test fails on the parent and on a mutant, the page before the rows, the verdict recomputed. Ends
+"ready to merge: branch, commit" (not merged) or fix rows.
 
 ### GATHER-PRODUCT
 
