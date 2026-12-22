@@ -4,6 +4,16 @@ heartbeat: 2026-12-22 15:31 UTC
 by: fctiKcCw
 outputs: (none yet)
 
+## Plan
+
+Decided: for area DECODE (`client/decode`, `client/paint`, frame memory), which counted resources exceed their floor by more than 1.2, and which of those are waste with a fix row.
+1. Theory first, on the page before any counted run: the floor a reading session needs per frame shown or held (decodes, decoder wake-ups and idle decoders, copies of the samples from decoder to store to GPU, bytes uploaded, frame memory held), derived from the code's contract, labelled theory.
+2. Read the code to the function: every decode, every copy of a frame's samples, every texture upload, every decoder start and stop; cite earlier evidence (copying-a-frame-out-of-the-decoder, transferred-buffer-per-frame, frame-memory-ownership, hidden-page-decode) rather than redo it.
+3. The page `docs/queue/WASTE-DECODE/page.md` opens with the decision, outcomes, predictions and refutations; pushed before the first counted run.
+4. Count on the real product: the viewer page in headless Chromium against `series-server`, counters injected into the page and its workers (decode calls, transferred bytes, `tex(Sub)Image` calls and bytes, worker starts) plus the product's telemetry, over open, scroll, jump, fill, stop. Options, simplest first: a DBT fixture (`dbts_a1` fetched) if the container can fetch it; else a DBT-shaped synthetic series of the contract's codestream, its limits named.
+5. One table: resource, floor, counted, ratio; each ratio over 1.2 explained from the code as needed or waste; at most three fix rows with their reviews appended to the queue file.
+Checked by: rows committed raw on `claude/waste-decode`, the counts recomputable from them; each counter checked by a mutation (a doubled call shows doubled).
+
 ## Resume
 
 2026-12-22 15:31 UTC: claimed. Next: the brief.
