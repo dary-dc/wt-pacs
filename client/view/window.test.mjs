@@ -10,8 +10,8 @@ const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) 
 
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
- * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, as the server's does (docs/WIRE.md
- * §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`.
+ * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, naming what it did not write, as the
+ * server's does (docs/WIRE.md §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`.
  */
 async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   const wire = [];
@@ -21,21 +21,30 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   let fills = 0;
   let decodeMs = 0;
   const send = (index, cb) => (wire.push(index), cb({ frameIndex: index, bytes: new Uint8Array(4), timing: {} }));
-  const fillFrames = async (from, to, onFrame) => {
+  let running = null;
+  const endFill = () => {
+    if (running && running.next <= running.to) running.onEnded?.(running.next, running.to);
+    running = null;
+  };
+  const fillFrames = async (from, to, onFrame, onError, onEnded) => {
+    endFill();
     const fill = ++fills;
+    running = { next: from, to, onEnded };
     for (let i = from; i <= to && fill === fills; i++) {
       if (i === pauseAt) await new Promise((r) => (paused = r));
       if (fill !== fills) return;
+      running.next = i + 1;
       await null;
       send(i, onFrame);
     }
+    if (fill === fills) running = null;
   };
   globalThis.fakeTransport = {
     connect: async (url, certHash, { fill }) => {
       // The opening run rides the session URL and is served behind the accept.
-      if (fill) setTimeout(() => fillFrames(fill.from, fill.to, fill.onFrame));
+      if (fill) setTimeout(() => fillFrames(fill.from, fill.to, fill.onFrame, fill.onError, fill.onEnded));
       return {
-        requestFrame: async (i) => (fills++, wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
+        requestFrame: async (i) => (endFill(), fills++, wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
         fillFrames,
         stats: () => ({ closed: null, lastByteAt: performance.now() }),
         endStream: async () => {},
