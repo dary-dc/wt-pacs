@@ -165,6 +165,8 @@ Closes 2026-12-29 23:59 UTC.
 | PHONE-CONTROLLER-CELL-REVIEW | 12-22 15:20 | PHONE-CONTROLLER-CELL done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-PARTS-SURVEY | 12-22 15:20 | — | `claude/native-parts-survey`; a page; draft PR | 12-24 20:00 |
 | NATIVE-PARTS-SURVEY-REVIEW | 12-22 15:20 | NATIVE-PARTS-SURVEY done | blind, §Reviews; not merged | 12-25 20:00 |
+| NATIVE-PARTS-SURVEY-FIX | 12-22 16:40 | — | `claude/native-parts-survey`; page lines; PR 630 updated | 12-25 20:00 |
+| NATIVE-PARTS-SURVEY-FIX-REVIEW | 12-22 16:40 | NATIVE-PARTS-SURVEY-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | LAB-OUT-OF-PRODUCT | 12-22 15:20 | — | `claude/lab-out-of-product`; draft PR | 12-24 20:00 |
 | LAB-OUT-OF-PRODUCT-REVIEW | 12-22 15:20 | LAB-OUT-OF-PRODUCT done | blind, §Reviews; not merged | 12-25 20:00 |
 | AV1-UNUSED-OUT | 12-22 15:20 | — | `claude/av1-unused-out`; draft PR | 12-24 12:00 |
@@ -1116,6 +1118,17 @@ prediction (frames read after the close at the median ≤ 2 on the fix).
 
 Blind, §Reviews: the cause's trace reread, the test mutated again, the counts recomputed from the rows, the page pushed
 before its rows; ends "ready to merge: branch, commit" or fix rows.
+
+### NATIVE-PARTS-SURVEY-FIX
+
+*Plan.* Decides nothing new: corrects the survey in place. From `docs/queue/NATIVE-PARTS-SURVEY-REVIEW/findings.md`, on `claude/native-parts-survey` (PR 630):
+* **B1**: add the app's scheme (`WKURLSchemeHandler`, Android's `shouldInterceptRequest`) as a WebView's own binary route, from `local-link-cost.md` §2.2 and §2.1 (copies, times, the main-thread hop), in §2 (or in §1 beside the loopback socket, saying which); correct §7's iOS cells and the plain-words "iOS sends only text" sentence, in place (`docs/adr/disk-access.md` §2's model). The Android-only copy-free claim stays.
+* **m1 to m4** as the findings word them; nothing else.
+Checked by: the diff touches only those lines; each new number equals `local-link-cost.md`'s; the N36 quote matches the page.
+
+### NATIVE-PARTS-SURVEY-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1–m4 closed, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### Reviews
 
