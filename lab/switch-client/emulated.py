@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""The emulated switch of docs/native/evidence/migration-arms-emulated.md: three network namespaces, the arms in a
+seeded order, one directory of rows per run.
+
+  emulated.py OUT --sizes sizes.tsv round --cell lost-0|lost-500|appears --loss 0|1 --ask pace|fill --rounds 20 --seed N
+  emulated.py OUT --sizes sizes.tsv once --cell lost-0 --arm C0 [--bind 10.9.0.1] [--zero-rtt] [--port-change]
+  --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
+
+Root, iproute2, nftables, tcpdump and openssl; series-server, pack-series and switch-client built in --bin first.
+"""
+import argparse
+import os
+import random
+import subprocess
+import threading
+import time
+from pathlib import Path
+
+SERVER = "10.9.0.1"
+WIFI, CELL = "10.1.0.2", "10.2.0.2"
+WIFI_GW, CELL_GW = "10.1.0.1", "10.2.0.1"
+WIFI_TABLE, CELL_TABLE = 101, 102
+OLD_PATH_KEPT_S = 5.0
+WARM_FRAMES = 8
+PACE_MS = 937
+FRAMES = "0-55"
+ARMS = {
+    "C0": ["--mode", "none", "--trigger", "os"],
+    "D1": ["--mode", "reconnect", "--trigger", "os"],
+    "E-os": ["--mode", "migrate", "--trigger", "os"],
+    "E-err": ["--mode", "migrate", "--trigger", "stall"],
+}
+SERVER_LOG = "migration initiated|new path validated|path validation failed|ask written|cert_sha256|ERROR|WARN"
+
+
+def sh(*args, check=True):
+    return subprocess.run(args, check=check, capture_output=True, text=True).stdout
+
+
+def ip(ns, script):
+    """Runs `script`, one `ip` command per line, in namespace `ns`; a failed line is ignored (a route already gone)."""
+    subprocess.run(["ip", "-n", ns, "-force", "-batch", "-"], input=script, capture_output=True, text=True)
+
+
+def topology(loss, netem):
+    for ns in ("sw-cli", "sw-rt", "sw-srv"):
+        subprocess.run(["ip", "netns", "del", ns], capture_output=True)
+        sh("ip", "netns", "add", ns)
+    sh("ip", "link", "add", "wifi", "netns", "sw-cli", "type", "veth", "peer", "name", "r-wifi", "netns", "sw-rt")
+    sh("ip", "link", "add", "cell", "netns", "sw-cli", "type", "veth", "peer", "name", "r-cell", "netns", "sw-rt")
+    sh("ip", "link", "add", "r-srv", "netns", "sw-rt", "type", "veth", "peer", "name", "s-rt", "netns", "sw-srv")
+    ip("sw-rt", f"""addr add {WIFI_GW}/24 dev r-wifi
+addr add {CELL_GW}/24 dev r-cell
+addr add 10.9.1.1/24 dev r-srv
+link set lo up
+link set r-wifi up
+link set r-cell up
+link set r-srv up
+route add {SERVER}/32 via 10.9.1.2""")
+    sh("ip", "netns", "exec", "sw-rt", "sysctl", "-qw", "net.ipv4.ip_forward=1")
+    ip("sw-srv", f"""addr add {SERVER}/32 dev lo
+addr add 10.9.1.2/24 dev s-rt
+link set lo up
+link set s-rt up
+route add default via 10.9.1.1""")
+    # A source rule per network and an unreachable rule after it: a socket bound to a network's address never falls
+    # through to another network's route (Android's netd: RULE_PRIORITY_UNREACHABLE, migration-arms-emulated.md).
+    ip("sw-cli", f"""link set lo up
+link set wifi up
+link set cell up
+rule add pref 1000 from {WIFI} lookup {WIFI_TABLE}
+rule add pref 1001 from {CELL} lookup {CELL_TABLE}
+rule add pref 32000 from {WIFI} unreachable
+rule add pref 32001 from {CELL} unreachable""")
+    if netem:
+        for ns, dev, ms, lossy in (("sw-rt", "r-wifi", 20, False), ("sw-cli", "wifi", 20, False),
+                                   ("sw-rt", "r-cell", 40, True), ("sw-cli", "cell", 40, True)):
+            extra = ["loss", f"{loss}%"] if lossy and loss else []
+            sh("ip", "netns", "exec", ns, "tc", "qdisc", "add", "dev", dev, "root", "netem",
+               "delay", f"{ms}ms", "rate", "50mbit", "limit", "10000", *extra)
+
+
+def before(cell):
+    """The client's networks before the switch: Wi-Fi the default with mobile up beside it, or mobile alone."""
+    ip("sw-cli", f"""addr flush dev wifi
+route flush table {WIFI_TABLE}
+route flush table {CELL_TABLE}
+route del default
+addr replace {CELL}/24 dev cell
+route add default via {CELL_GW} dev cell table {CELL_TABLE}""")
+    if cell.startswith("lost"):
+        ip("sw-cli", f"""addr add {WIFI}/24 dev wifi
+route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
+route add default via {WIFI_GW} dev wifi""")
+    else:
+        ip("sw-cli", f"route add default via {CELL_GW} dev cell")
+
+
+def switch(cell, log):
+    """The scripted switch; each step's CLOCK_MONOTONIC and CLOCK_REALTIME in ns into `log`."""
+    def step(name, script):
+        log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\t{name}\n")
+        log.flush()
+        ip("sw-cli", script)
+
+    if cell.startswith("lost"):
+        s_emul = int(cell.split("-")[1]) / 1000
+        step("wifi_lost", f"addr flush dev wifi\nroute flush table {WIFI_TABLE}\nroute del default")
+        time.sleep(s_emul)
+        step("default_cell", f"route add default via {CELL_GW} dev cell")
+    else:
+        step("wifi_appears", f"""addr add {WIFI}/24 dev wifi
+route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
+route replace default via {WIFI_GW} dev wifi""")
+        time.sleep(OLD_PATH_KEPT_S)
+        step("cell_default_removed", f"route flush table {CELL_TABLE}")
+    log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tswitched\n")
+
+
+def port_change(log):
+    """A NAT rebinding seen by the server: the client's one socket's port rewritten in the router, both ways."""
+    port = next(line.split()[3].rsplit(":", 1)[1] for line in
+                sh("ip", "netns", "exec", "sw-cli", "ss", "-uanH").splitlines() if ":4433" in line.split()[4])
+    new = str(40000 + (int(port) % 20000))
+    log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tport_change {port}->{new}\n")
+    rules = f"""table ip rebind {{
+  chain pre {{ type filter hook prerouting priority -300;
+    ip daddr {SERVER} udp sport {port} udp sport set {new}
+    ip saddr {SERVER} udp dport {new} udp dport set {port} }}
+}}"""
+    subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "-f", "-"], input=rules, check=True, text=True)
+
+
+def cpu_sampler(out, stop):
+    """Each core's busy share per second, from /proc/stat, until `stop` is set."""
+    def read():
+        rows = [line.split() for line in open("/proc/stat") if line.startswith("cpu") and line[3] != " "]
+        return {r[0]: (sum(map(int, r[1:])), int(r[4]) + int(r[5])) for r in rows}
+
+    with open(out, "a") as f:
+        last = read()
+        while not stop.wait(1.0):
+            now = read()
+            busy = [1 - (now[c][1] - last[c][1]) / max(1, now[c][0] - last[c][0]) for c in sorted(now)]
+            f.write(f"{time.monotonic_ns()}\t" + "\t".join(f"{b:.3f}" for b in busy) + "\n")
+            f.flush()
+            last = now
+
+
+class Bench:
+    def __init__(self, out, bin_dir, sizes):
+        self.out, self.bin = out, bin_dir
+        self.series = out / "series"
+        if not (self.series / "s.sbnd").exists():
+            self.make_series(sizes)
+        self.server = None
+
+    def make_series(self, sizes):
+        """Frames of the fixture's sizes, of random bytes: the transport reads lengths, never content."""
+        frames = self.series / "frames"
+        frames.mkdir(parents=True, exist_ok=True)
+        lengths = [int(line.split()[1]) for line in open(sizes) if line[0].isdigit()]
+        for i, n in enumerate(lengths):
+            (frames / f"{i:03d}.htj2k").write_bytes(os.urandom(n))
+        (self.series / "metadata.json").write_text(f'{{"frameCount": {len(lengths)}}}')
+        sh(str(self.bin / "pack-series"), "--metadata", str(self.series / "metadata.json"), "--frames", str(frames),
+           "--output", str(self.series / "s.sbnd"))
+        sh("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+           "-keyout", str(self.out / "key.pem"), "-out", str(self.out / "cert.pem"), "-days", "10", "-nodes",
+           "-subj", "/CN=localhost", "-addext", f"subjectAltName=IP:{SERVER}")
+
+    def cert_hash(self):
+        der = subprocess.run(["openssl", "x509", "-in", str(self.out / "cert.pem"), "-outform", "DER"],
+                             capture_output=True, check=True).stdout
+        return subprocess.run(["openssl", "dgst", "-sha256"], input=der, capture_output=True,
+                              check=True).stdout.split()[-1].decode()
+
+    def start_server(self, log, bind=None):
+        """The product with its defaults (the dual-stack bind unless `bind`); its path rows filtered into `log`."""
+        self.stop_server()
+        cmd = (f"RUST_LOG=series_server=debug,quinn_proto=trace exec ip netns exec sw-srv {self.bin}/series-server "
+               f"--series {self.series}/s.sbnd --raw-quic --cert-pem {self.out}/cert.pem --key-pem {self.out}/key.pem"
+               + (f" --bind {bind}" if bind else ""))
+        self.server = subprocess.Popen(
+            f"({cmd}) 2>&1 | grep --line-buffered -E '{SERVER_LOG}' >{log}", shell=True, start_new_session=True)
+        deadline = time.monotonic() + 30
+        while "cert_sha256" not in (log.read_text() if log.exists() else ""):
+            if time.monotonic() > deadline:
+                raise SystemExit(f"the server did not start: {log}")
+            time.sleep(0.1)
+
+    def stop_server(self):
+        if self.server:
+            os.killpg(self.server.pid, 15)
+            self.server.wait()
+            self.server = None
+
+    def run(self, run_dir, cell, arm, ask, extra=(), port_change_only=False):
+        """One arm across one switch: a fresh connection, warmed by WARM_FRAMES frames, then the switch."""
+        run_dir.mkdir(parents=True, exist_ok=True)
+        before(cell)
+        rows = run_dir / "rows.tsv"
+        capture = subprocess.Popen(["ip", "netns", "exec", "sw-rt", "tcpdump", "-i", "any", "-s", "96", "-n",
+                                    "-w", str(run_dir / "router.pcap"), "udp", "port", "4433"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.3)
+        ask_args = ["--ask", "pace", "--pace-ms", str(PACE_MS)] if ask == "pace" else ["--ask", "fill"]
+        client = subprocess.Popen(
+            ["ip", "netns", "exec", "sw-cli", str(self.bin / "switch-client"), "--url", f"https://{SERVER}:4433/",
+             "--cert-sha256", self.cert_hash(), "--rows", str(rows), "--frames", FRAMES, "--timeout-s", "120",
+             *ARMS[arm], *ask_args, *extra],
+            stdout=subprocess.DEVNULL, stderr=open(run_dir / "client.log", "w"))
+        with open(run_dir / "switch.tsv", "w") as log:
+            while client.poll() is None and sum(
+                    1 for line in (rows.read_text().splitlines() if rows.exists() else []) if "\tlast_byte\t" in line
+            ) < WARM_FRAMES:
+                time.sleep(0.005)
+            if client.poll() is None:
+                port_change(log) if port_change_only else switch(cell, log)
+            client.wait()
+        time.sleep(0.3)
+        capture.terminate()
+        capture.wait()
+        subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "rebind"], capture_output=True)
+        return client.returncode
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("out", type=Path)
+    p.add_argument("--sizes", type=Path, required=True)
+    p.add_argument("--bin", type=Path, default=Path(__file__).resolve().parents[2] / "target/release")
+    p.add_argument("--no-netem", action="store_true")
+    sub = p.add_subparsers(dest="what", required=True)
+    r = sub.add_parser("round")
+    r.add_argument("--cell", required=True, choices=["lost-0", "lost-500", "appears"])
+    r.add_argument("--loss", type=int, default=0)
+    r.add_argument("--ask", default="pace", choices=["pace", "fill"])
+    r.add_argument("--rounds", type=int, default=20)
+    r.add_argument("--seed", type=int, required=True)
+    o = sub.add_parser("once")
+    o.add_argument("--cell", default="lost-0", choices=["lost-0", "lost-500", "appears"])
+    o.add_argument("--arm", required=True, choices=list(ARMS))
+    o.add_argument("--loss", type=int, default=0)
+    o.add_argument("--ask", default="pace", choices=["pace", "fill"])
+    o.add_argument("--bind")
+    o.add_argument("--zero-rtt", action="store_true")
+    o.add_argument("--port-change", action="store_true")
+    o.add_argument("--name", required=True)
+    a = p.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    bench = Bench(a.out.resolve(), a.bin.resolve(), a.sizes)
+    topology(a.loss, not a.no_netem)
+    stop = threading.Event()
+    threading.Thread(target=cpu_sampler, args=(a.out / "cpu.tsv", stop), daemon=True).start()
+    failed = 0
+    try:
+        if a.what == "once":
+            d = a.out / a.name
+            d.mkdir(parents=True, exist_ok=True)
+            bench.start_server(d / "server.log", a.bind)
+            failed = bench.run(d, a.cell, a.arm, a.ask, ["--zero-rtt"] if a.zero_rtt else [], a.port_change) != 0
+        else:
+            cell = f"{a.cell}-loss{a.loss}-{a.ask}"
+            d = a.out / cell
+            d.mkdir(parents=True, exist_ok=True)
+            bench.start_server(d / "server.log")
+            rng = random.Random(a.seed)
+            with open(d / "order.tsv", "a") as order:
+                order.write(f"# seed {a.seed}\n")
+                for n in range(a.rounds):
+                    arms = list(ARMS)
+                    rng.shuffle(arms)
+                    for arm in arms:
+                        code = bench.run(d / f"{n:02d}-{arm}", a.cell, arm, a.ask)
+                        order.write(f"{n}\t{arm}\t{code}\t{time.monotonic_ns()}\n")
+                        order.flush()
+                        failed += code != 0
+    finally:
+        stop.set()
+        bench.stop_server()
+    raise SystemExit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
