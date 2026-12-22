@@ -46,8 +46,8 @@ let resuming = null;
 /** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
 let stall = null;
-/** When the owed work last went on the wire, and the silence after it that condemns the session. */
-let issuedAt = 0;
+/** Since when this session has owed work, 0 when it owes none; and the silence after it that condemns the session. */
+let owedSince = 0;
 let quietMs = 0;
 /** ms a dial may take, doubled by each dial it ends: the browser holds dials back after failed ones. docs/ARCHITECTURE.md §Re-dial and re-issue */
 let dialMs = 0;
@@ -106,6 +106,7 @@ function fail(index, reason, lost = false) {
   order.delete(index);
   toConsumer({ kind: "failed", index, reason, lost });
   serveWant();
+  watch();
 }
 
 /** Asks come before fill frames; a frame already in hand moves up rather than being re-asked. */
@@ -255,14 +256,18 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redials = 0;
   wanted.delete(index);
-  watch();
   sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
-  if (!cfg.levels) return landed(index, frame, since);
+  if (!cfg.levels) landed(index, frame, since);
+  else layered(index, frame, since);
+  watch();
+}
+
+function layered(index, frame, since) {
   const F = cfg.levels.frames;
   if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
   const prefix = frame.bytes.slice();
@@ -496,7 +501,6 @@ async function ask(index, s) {
     issueFill();
   };
   asksInFlight += 1;
-  issuedAt = performance.now();
   watch();
   const promise = requestOnce(s, index, release);
   try {
@@ -585,18 +589,21 @@ function issueFill() {
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
   runs += 1;
-  issuedAt = performance.now();
   watch();
 }
 
 
-/** No byte for `quietMs` while frames are owed is a dead path; each re-dial it causes doubles the
- *  wait. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
+/** No byte for `quietMs` since the oldest work still owed is a dead path; each re-dial it causes doubles the
+ *  wait until a session delivers. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
 function watch() {
   clearTimeout(stall);
   stall = null;
-  if (!cfg.survival || !session || (wanted.size === 0 && owedAsks().length === 0)) return;
-  const quiet = performance.now() - Math.max(session.stats().lastByteAt ?? 0, issuedAt);
+  if (!cfg.survival || !session) return;
+  if (wanted.size === 0 && owedAsks().length === 0) return void (owedSince = 0);
+  owedSince ||= performance.now();
+  const heardAt = session.stats().lastByteAt ?? 0;
+  if (heardAt) quietMs = deadlines.stallMs;
+  const quiet = performance.now() - Math.max(heardAt, owedSince);
   if (quiet < quietMs) return void (stall = setTimeout(watch, quietMs - quiet));
   quietMs *= 2;
   lost(true);
@@ -857,7 +864,7 @@ function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
   sessionBytes = 0;
-  issuedAt = performance.now();
+  owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
 }
