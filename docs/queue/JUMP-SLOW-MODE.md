@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:42 UTC
-heartbeat: 2026-12-22 19:48 UTC
+heartbeat: 2026-12-22 19:50 UTC
 by: 4A5fo37t
-outputs: claude/jump-slow-mode d139e7dcf
+outputs: claude/jump-slow-mode, 9e9b5ee4e, PR 661
 
 ## Resume
 
@@ -16,3 +16,12 @@ outputs: claude/jump-slow-mode d139e7dcf
 2026-12-22 18:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Page `docs/client/evidence/far-jump-two-modes.md` (pushed at `103f4dd65` before any visit); rig and rows `lab/far-jump/`; draft PR 661 into `claude/release-v0` at `9e9b5ee4e`. No product change.
+Diagnosis (M, 24 visits, frame stamps and the relay's drop log): the link's. Under the server's default `bbr`, a session either never overflows the relay's 170-packet queue or overflows it from 0.8 s after the dial to its end. Only those sessions have slow jumps. In them frame 49's last byte comes 780–970 ms after the input (413 ms in the fast mode), and decode and paint add 87 and 6 ms. The four frames a jump asks finish together.
+Arms (M, 160 visits, five cells, interleaved): `cubic-restart` and `bbr-bound` cut the slow jumps from 5 of 8 to 0 of 8, and no cell got slower beyond the A/A gap. `cubic-restart` never overflowed and was 0.25–0.8 s sooner on the scroll and the silences. Both pass the brief's rule. The default is not changed because it is the transport's T1, now citing the page.
+Shared cause for STOP-KEEP-REACH: the slow mode is set in the session's first second, before any jump, so a stop can change it only through the fill's start.
+Fixtures: one series `dbts_b1-q8-g8`, one link through the relay (20 Mbit/s, 40 ms, 100 ms queue, no random loss), one 4-vCPU container with Chromium on three cores. 10 of 160 arm visits were void by the relay's self-timing; the page gives medians with and without them.
+Gate: `--quick` stops at its prerequisites (the WASM client is not built here; log in `docs/queue/JUMP-SLOW-MODE/gate.log`). The docs and lab checks were run by hand: budget ok, the base's 3 unresolved links and no new one.
+In plain words: a far jump sometimes waited twice as long because the server's sending pace (BBR) floods this test link from the first second of some connections. The viewer is not at fault, and the earlier setting (`cubic-restart`) never did it here.
+Owner: whether to switch the server's default back to `cubic-restart` (or `bbr-bound`). BBR's advantage is under random loss, which this link does not have (T1).
