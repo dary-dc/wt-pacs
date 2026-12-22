@@ -222,7 +222,9 @@ class FqCodel:
             self.new.append(f)
         while limit and self.packets > limit or limit_bytes and self.bytes > limit_bytes:
             fattest = max(self.flows.values(), key=lambda x: x.bytes)
-            self._pop(fattest)[2].overflowed += 1
+            item = self._pop(fattest)
+            item[2].overflowed += 1
+            item[2].bytes[2] += item[1]
 
     def _pop(self, f):
         item = f.q.popleft()
@@ -237,6 +239,7 @@ class FqCodel:
             if not f.codel.drop(now, now - item[0], f.bytes):
                 return item
             item[2].managed += 1
+            item[2].bytes[3] += item[1]
         return None
 
     def dequeue(self, now):
@@ -306,12 +309,21 @@ class Pipe:
         self.hold = 0.0
         self.pending = []
         self.seq = 0
-        self.sent = self.lost = self.overflowed = self.managed = 0
+        self.sent = self.lost = self.overflowed = self.managed = self.arrived = 0
+        # IP bytes each way, for the tun plane's `bytes` line: sent, lost, overflowed, codel.
+        self.bytes = [0, 0, 0, 0]
         self.drop_log = None
+        # Set on the tun plane's pipes: the log then holds the model's drops, by arrival index.
+        self.direction = None
 
     def _dropped(self, now, cause, size):
-        if self.drop_log:
+        if not self.drop_log:
+            return
+        if self.direction is None:
             self.drop_log.write("%d %s %d\n" % (round(now * 1e9), cause, size))
+        elif cause in ("loss", "blackout"):
+            self.drop_log.write("%d %s %d %s %d\n"
+                                % (round(now * 1e9), self.direction, self.arrived - 1, cause, size))
 
     def _drop(self):
         if self.ge:
@@ -321,8 +333,10 @@ class Pipe:
         return self.loss > 0 and self.rng.random() < self.loss
 
     def offer(self, now, payload, blacked_out, to=None, flow=None):
+        self.arrived += 1
         if self.lossy and (blacked_out or self._drop()):
             self.lost += 1
+            self.bytes[1] += len(payload)
             self._dropped(now, "blackout" if blacked_out else "loss", len(payload))
             return
         link = self.link
@@ -337,11 +351,13 @@ class Pipe:
         if (self.limit and len(link.tx) >= self.limit
                 or self.limit_bytes and link.queued + size > self.limit_bytes):
             self.overflowed += 1
+            self.bytes[2] += size
             self._dropped(now, "overflow", size)
             return
         dequeue = max(now, link.next_free)
         if self.lossy and link.codel and link.codel.drop(dequeue, dequeue - now, link.queued):
             self.managed += 1
+            self.bytes[3] += size
             self._dropped(now, "codel", size)
             return
         link.count(flow, size, dequeue - now)
@@ -372,6 +388,7 @@ class Pipe:
             due, _, payload, to = heapq.heappop(self.pending)
             out.append((due, payload, to))
         self.sent += len(out)
+        self.bytes[0] += sum(len(p) for _, p, _ in out)
         return out
 
 
@@ -716,7 +733,9 @@ class TunPlane:
                 "sent %d lost %d overflowed %d codel %d promoted %d not-ipv4 %d | unread %d %d"
                 % (a.sent, a.lost, a.overflowed, a.managed, b.sent, b.lost, b.overflowed,
                    b.managed, self.promoted, self.not_ipv4, self._unread([], "wtc"),
-                   self._unread(["nsenter", "--net=" + self.netns], "wts")))
+                   self._unread(["nsenter", "--net=" + self.netns], "wts"))
+                + "\ntun bytes client->server sent %d lost %d overflowed %d codel %d | server->client sent %d lost %d overflowed %d codel %d"
+                % (*a.bytes, *b.bytes))
 
 
 def parse_pair(s):
@@ -770,7 +789,9 @@ def main():
     ap.add_argument("--self-timing", action="store_true",
                     help="tally how late each packet left; VOID when p99 is over 1 ms")
     ap.add_argument("--drop-log", help="udp: one line per server->client datagram dropped, "
-                    "`<CLOCK_MONOTONIC ns> loss|blackout|overflow|codel <bytes>`; not with --fq-codel")
+                    "`<CLOCK_MONOTONIC ns> loss|blackout|overflow|codel <bytes>`; not with --fq-codel. "
+                    "tun: one line per packet the loss model or a blackout dropped, either way, "
+                    "`<ns> client->server|server->client <arrival index that way, from 0> loss|blackout <bytes>`")
     ap.add_argument("--rebind-ip", default="127.0.0.1",
                     help="the address a rebind moves the server's side to; another one is a new path")
     ap.add_argument("--control-port", type=int)
@@ -789,8 +810,8 @@ def main():
     up_bps = (args.rate_kbit if args.rate_up_kbit is None else args.rate_up_kbit) * 1000.0
     trace = Trace(args.trace, time.monotonic()) if args.trace else None
 
-    if args.drop_log and (args.fq_codel or not args.udp):
-        ap.error("--drop-log logs the udp plane's FIFO: --udp, without --fq-codel")
+    if args.drop_log and not args.tun and (args.fq_codel or not args.udp):
+        ap.error("--drop-log logs the udp plane's FIFO (--udp, without --fq-codel) or the tun plane")
     if args.fq_codel and not args.codel:
         args.codel = (5, 100)
 
@@ -813,6 +834,9 @@ def main():
         plane.to_client.drop_log = drop_log
     tcp = TcpPlane(sel, *args.tcp, args, rng, links, lateness) if args.tcp else None
     tun = TunPlane(sel, args, rng, radio.get, lateness) if args.tun else None
+    if tun:
+        for pipe, direction in ((tun.to_server, "client->server"), (tun.to_client, "server->client")):
+            pipe.drop_log, pipe.direction = drop_log, direction
     planes = udps + ([tcp] if tcp else []) + ([tun] if tun else [])
 
     ctrl = None

@@ -1,0 +1,137 @@
+# The exact frames under loss on GitHub's runners: docs/transport/evidence/exact-frames-under-loss.md §8.
+# What runs is lab/htj2k-transports/plan.json's mode: off, smoke, pilot, mutants or counted (lab/htj2k-transports/README.md).
+name: htj2k-transports
+
+on:
+  push:
+    branches: [claude/htj2k-transports]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python3 lab/htj2k-transports/plan.py | tee -a "$GITHUB_OUTPUT"
+
+  setup:
+    needs: plan
+    if: needs.plan.outputs.mode != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      SERIES: ${{ github.workspace }}/lab/htj2k-transports/.series
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust and Playwright (no browser of its own; the runner's Chrome is used)
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+      - id: series
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.series
+          key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
+      - if: steps.series.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ingest/.build/aom-3.15.1
+            ingest/.build/dav1d
+            ingest/.build/openjph
+          key: coders-${{ hashFiles('ingest/tools.sh') }}
+      - if: steps.series.outputs.cache-hit != 'true'
+        name: The series, coded through the ingest
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nasm meson
+          lab/htj2k-transports/fixture.sh "$SERIES"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.nginx
+          key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
+      - run: lab/htj2k-transports/runner-setup.sh "$SERIES"
+      - run: ls -l "$SERIES"; playwright --version
+
+  visits:
+    needs: [plan, setup]
+    if: needs.plan.outputs.mode != 'off'
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      SERIES: ${{ github.workspace }}/lab/htj2k-transports/.series
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust and Playwright (no browser of its own; the runner's Chrome is used)
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.series
+          key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.nginx
+          key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
+      - run: lab/htj2k-transports/runner-setup.sh "$SERIES"
+      - name: The server with the GET path, the clients' bundles
+        run: |
+          cargo build -q --release -p series-server --features lab-get
+          bash lab/htj2k-transports/build.sh
+      - name: The visits
+        env:
+          ARGS: ${{ matrix.args }}
+          NAME: ${{ matrix.name }}
+        run: |
+          # shellcheck disable=SC2086
+          NODE_PATH="$(npm root -g)" node lab/htj2k-transports/run.mjs $ARGS --chrome /opt/google/chrome/chrome \
+            --out "lab/htj2k-transports/rows/$NAME.jsonl"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rows ${{ matrix.name }}
+          path: lab/htj2k-transports/rows/
+          if-no-files-found: ignore
