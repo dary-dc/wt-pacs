@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-22 00:12 UTC
-heartbeat: 2026-12-22 02:57 UTC
+heartbeat: 2026-12-22 03:18 UTC
 by: FcUsSZFG
 outputs: claude/test-gaps 1a0b0fecf, draft PR 619; docs/queue/TEST-GAPS/page.md
 
@@ -18,3 +18,10 @@ outputs: claude/test-gaps 1a0b0fecf, draft PR 619; docs/queue/TEST-GAPS/page.md
 2026-12-22 00:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+70 hand-planted mutants (22 server and wire, 35 client, 13 ingest) at release-v0 aa8e4958e, each against its own suites, the 17 stage-1 survivors again against the browser contract, native-client and the telemetry feature: 9 survive the gate. Page pushed before the run (ledger 519fac662): docs/queue/TEST-GAPS/page.md, raw rows beside it.
+Survivors, worst first: C11, C12 (a re-ingested or re-coded lossy series painted from stale kept frames: the cache identity untested), S22 (a client's goodbye right after its asks loses unacknowledged frames), C18, C19 (stale-record guards, reach not shown), C07 (double cache write), C16 (lab only), C35 and S21 (equivalent, said why). No ingest mutant survived; of 19 integrity mutants one, equivalent.
+Tests on claude/test-gaps (draft PR 619 into claude/release-v0), each failing on its mutant and passing on the product: dial-link identity (C11, C12), server goodbye (S22, 3/3 fail, 10/10 pass), decoder digest and index (C01-C04, which only the browser contract killed; held now under --no-browser).
+Two runner faults found and rerun, faulty rows kept apart (hung test binaries starving the host; a restored file's mtime making the WASM build stale).
+Gate on the branch: green through the browser steps; stops at merge_test.py for want of xxhash here; server tests run apart, 168 pass.
+For the owner: we broke the product 70 times on purpose where a wrong answer would reach a reader silently; 61 breaks were caught. The ones that matter were the viewer's cache keeping an old lossy series after re-ingest or re-coding, and the server cutting a hanging-up client's last frames; each now has a test. No product code changed.
