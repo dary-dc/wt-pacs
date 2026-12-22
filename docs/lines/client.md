@@ -46,7 +46,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 | PR | what |
 | --- | --- |
-| #642, #666 | the kept pass, cache-plan.md §11.17–18 |
+| #642, #666, #670 | kept pass, cache-plan.md §11.17-19 |
 | #367 | the demo tip into `claude/core` |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
