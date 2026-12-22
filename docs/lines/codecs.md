@@ -25,6 +25,9 @@ measured, and every result names its fixtures.
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
   design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 (US-ELEMENT-BENCH) is still an
   open draft into `claude/release-v0`. Next: a theory analysis of the element and the next approaches, not queued.
+  What the page controls of the element's buffer (2026-12-22, PR on `claude/element-buffer-control`):
+  [`../client/evidence/what-the-browser-keeps-for-a-video.md`](../client/evidence/what-the-browser-keeps-for-a-video.md);
+  buffer control alone discards the element for neither a cine nor a stack.
 * **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
   ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
   (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
