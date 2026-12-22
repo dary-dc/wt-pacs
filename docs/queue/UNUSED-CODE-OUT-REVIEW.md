@@ -4,6 +4,16 @@ heartbeat: 2026-12-22 17:55 UTC
 by: AbuAatc8
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews, code) of PR 639, `claude/unused-code-out` 4d87ce1ff, against UNUSED-CODE-OUT's brief and plan:
+1. Each removal: rerun the "nothing reaches it" grep across the repository, lab/ included; each kept piece's reason checked.
+2. Crate suites rerun (pacs-receiver, carrier, sender, series-server, pacs-verify).
+3. The six refusal tests: each refusal mutated back, the named test seen to fail.
+4. Nothing outside the brief changed (diff read file by file); the simpler form looked for; the docs' claims match the code.
+5. The gate's reachable steps; the merge with today's `claude/release-v0` tip tried.
+Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
+
 ## Resume
 
 2026-12-22 17:55 UTC: claimed. Next: the brief.
