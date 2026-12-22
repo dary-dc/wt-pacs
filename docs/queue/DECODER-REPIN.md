@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:29 UTC
-heartbeat: 2026-12-22 18:49 UTC
+heartbeat: 2026-12-22 18:59 UTC
 by: 1WhujNCY
-outputs: claude/decoder-repin, fa92dd013, draft PR 657
+outputs: claude/decoder-repin, 314de397d, draft PR 657
 
 ## Resume
 
+2026-12-22 18:59 UTC: 314de397d: page.js onPreview dropped (client refuses it), venv for g512; counted = first run with every job complete. Waiting on decoder-repin run for this commit
 2026-12-22 18:49 UTC: fa92dd013: harness fixes (root in delegated scope; congestion bbr). Waiting on the decoder-repin workflow run for this commit; then download rows-* artifacts into lab/decode-bench/emsdk/raw/repin and summarise (summary.mjs --ref del/ojph-del-3.1.74 --arms delA,em6 --bar 0.97)
 2026-12-22 18:40 UTC: Draft PR 657 into claude/release-v0. Waiting on workflow run 51138057982 (decoder-repin) on bb9b87f78
 2026-12-22 18:36 UTC: 8fb40eb8f: built/ + manifest from CI run 51137388750 (6.0.11; both glues read one .wasm; local decode tests ok; ~6 KB gz smaller). bb9b87f78: repin.sh + bench matrix (frame 1 job, ask 2 jobs, fill 6 jobs). Next: read the decoder-repin workflow run on bb9b87f78 (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/decoder-repin), fix harness failures, download rows-* artifacts into lab/decode-bench/emsdk/raw/repin, summarise with summary.mjs
