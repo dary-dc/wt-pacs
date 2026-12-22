@@ -1,0 +1,21 @@
+192 visits, 171 kept, 21 void or failed; permutation, 200000 draws, seed 1
+
+| cell | arm | visits | median | range |
+| --- | --- | --- | --- | --- |
+| RETURN | N | 29 | 610 | 395 to 961 |
+| RETURN | N2 | 27 | 581 | 437 to 1081 |
+| RETURN | F | 28 | 528.5 | 423 to 887 |
+| JUMP | N | 28 | 951 | 546 to 1161 |
+| JUMP | N2 | 30 | 595 | 529 to 1208 |
+| JUMP | F | 29 | 572 | 532 to 1156 |
+
+| test | P(first faster) | one-sided p |
+| --- | --- | --- |
+| RETURN: F faster than N + N2 | 0.642 | 0.0166 |
+| JUMP: N + N2 faster than F | 0.394 | 0.9459 |
+| RETURN noise: N faster than N2 | 0.524 | 0.3837 |
+| RETURN noise: N2 faster than N | 0.476 | 0.6200 |
+| JUMP noise: N faster than N2 | 0.418 | 0.8589 |
+| JUMP noise: N2 faster than N | 0.582 | 0.1421 |
+
+The rule: RETURN falls: True | JUMP rises: False -> proposed

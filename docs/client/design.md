@@ -347,10 +347,9 @@ contract ([`../lines/codecs.md`](../lines/codecs.md)); the reviews' and proposal
 
 **A return to a seen frame under *nearby*.** The old run's frames, landing outside the want, decode beside the return's
 own and double its decode on three cores (*measured*, [`return-seen-wait.md`](evidence/return-seen-wait.md) §4). A
-change that holds them back while the want decodes is **not proposed** (2026-12-22): it leans the return its way and
-costs no other cell, but neither its median rule nor a run counting slow modes shows the gain past its pre-registered
-bar on a 4-core container (§9 to §10 there). *Open*: a host where the return's slow mode separates, or the old run's
-decode time during the return measured directly.
+change that holds them back while the want decodes is **proposed** (2026-12-22, a pre-registered rank test, §11 to §12
+there): F's returns faster than today's (P 0.64, p 0.017) with no cost on the jump or the scroll cells, on one series,
+one link and a 4-core container; its gain on a phone is not measured.
 
 **What series that are not cine-like get.** Not stated yet. *So far (2026-11-22), theory and sources only*
 ([`non-cine-series.md`](evidence/non-cine-series.md)): three classes, not one. A large single frame at 12 bits or

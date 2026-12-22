@@ -152,7 +152,8 @@ and the rule's medians of 8 cannot tell a bimodal cell's mode count from a chang
 * **The change** (`278ec340b`): removes that slow mode on the return (F 0 of 8, N 2 of 8) and costs no jump; **not
   proposed by the brief's rule**, which SIL30's mode count fails (4 of 8 against 2, p 0.61) and SCROLL's +38 fails by 3
   ms. What would decide it: SIL30 and RETURN re-run under a protocol that counts modes (pre-registered, by a session
-  that did not run this one). *Run 2026-12-22, §8 to §10: it did not decide it either; not proposed.*
+  that did not run this one). *Run 2026-12-22, §8 to §10: it did not decide it either; not proposed. Decided by §11's
+  rank test, §12: proposed.*
 * **Scope:** one series (`dbts_b1-q8-g8`, groups of 8, a memory window of 15), one link (20 Mbit/s, 40 ms, a
   userspace relay), this 4-core container with the browsers on three and AV1 in software, headless Chromium; no
   phone. A host with more cores than decoders, or decoding in hardware, would see less of the contention; a phone's
@@ -232,7 +233,8 @@ controls', so §8's stamped visits were not run.
 
 ## 10 · Verdict of the two runs, with its scope
 
-* **Not proposed** by either pre-registered rule (§5 on medians, §8 on mode counts). The change costs nothing that
+* **Not proposed** by either pre-registered rule (§5 on medians, §8 on mode counts). *Superseded 2026-12-22 by §12:
+  proposed by §11's rank test.* The change costs nothing that
   either run could see (SCROLL, SIL17, SIL30, JUMP: no worsening beyond the gap between two copies of today's tree),
   and both runs lean the return its way (§6: 0 of 8 slow against 2 of 15; §9: 4 of 16 against 15 of 32), but neither
   shows the return's gain past its pre-registered bar on this container.
@@ -274,4 +276,38 @@ faster) is 0.5 or less, or JUMP rises.
 
 **What each outcome leads to**: F proposed, the branch is ready to merge at its tip with the change; not proposed,
 `278ec340b`'s change and its test are reverted on the branch by a revert commit and the evidence merges alone.
+
+## 12 · Results of §11 and the verdict (M, 2026-12-22, rounds 1 to 32)
+
+Run from `d87c6ca7d` (§11 and `ranks.py` pushed at `39f4b0a3c`, before round 0, the smoke, `rows/ranks-smoke.jsonl`,
+not counted); trees `524e57ed0` (N, N2) and `278ec340b` (F); rows `lab/return-seen-wait/rows/ranks.jsonl`, 192 visits,
+**171 kept, 21 void** by the relay's self-timing (its p99 over 1 ms: RETURN N 3, N2 5, F 4; JUMP N 4, N2 2, F 3), none
+failed; `rows/ranks-summary.txt` by `ranks.py`. This container's relay voided far more than §6's or §9's (1 of 264),
+spread over every arm; the rule counts kept visits only, so each arm has 27 to 30, not §11's 32.
+
+| cell | N | N2 | F | test | P(first faster) | one-sided p | moves |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RETURN, median (range), ms | 610 (395 to 961) | 581 (437 to 1 081) | **528.5** (423 to 887) | F faster than N + N2 | 0.642 | **0.0166** | **falls** |
+| JUMP, median (range), ms | 951 (546 to 1 161) | 595 (529 to 1 208) | 572 (532 to 1 156) | N + N2 faster than F | 0.394 | 0.946 | no |
+
+Noise, N against N2 (same tree): RETURN P(N faster) 0.524, p 0.38 one way and 0.62 the other; JUMP 0.418, p 0.86 and
+0.14.
+
+**By the rule** (§11): RETURN falls (p 0.017 against 0.05) and JUMP does not rise: **F is proposed.**
+
+* **The predictions** (§11): P(F faster) 0.64 against §9's 0.66, as predicted; JUMP a tie, F's median the lowest of
+  three. JUMP is bimodal in every arm, a fast mode near 0.55 s and a slow one near 1.0 to 1.2 s (N 15 of 28 slow, N2
+  12 of 30, F 10 of 29, *derived* with a 900 ms line read after the run); not diagnosed here, and not this change's: it
+  is as common in today's tree.
+* *Not the rule, for the reader* (D, read after the run): the 21 void visits counted too give RETURN P(F faster) 0.661,
+  p 0.005, and JUMP p 0.93; the verdict does not hang on the voids.
+* **What changes on the branch**: nothing; `278ec340b` stays, and the branch is ready for its review.
+
+**Verdict of the three runs, with its scope.** §5's medians and §8's mode counts could not tell the change from noise
+on a return whose waits are continuous on this container; §11's rank test, pre-registered with twice the visits, shows
+F's returns faster than today's (P 0.64, p 0.017) with no cost on the jump, and §6 and §9 showed none on SCROLL, SIL17
+or SIL30. **Proposed** for the return under *nearby*. Scope as §7: one series (`dbts_b1-q8-g8`), one link (20 Mbit/s,
+40 ms, a userspace relay), a 4-core cloud container with the browsers on three and AV1 in software (§12's container
+is neither §6's nor §9's, and its relay voided 11 %), headless Chromium; no phone. A host with more cores than
+decoders would gain less; the size of the gain on a phone is not measured.
 
