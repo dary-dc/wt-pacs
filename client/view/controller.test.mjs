@@ -1328,6 +1328,32 @@ test("the strip reads each frame's state from the store, the want and the cache"
   assert.deepEqual([...level.strip().states], [1, 2, 3], "frame 0's whole asked: on the way");
 });
 
+// Defect demonstrations: each fails on the code as it stands, its doc comment the claim the code breaks.
+
+/**
+ * defect: on a level series a whole frame whose check read false clears its slice as on any delivery (docs/client/design.md
+ * §Rules): the withheld event says why, and its level picture is not painted in its place under a preview mark.
+ */
+test("defect: a level series' whole checked false clears its slice", async () => {
+  const { c, painted, events } = rig({ frames: 3, level: 1 });
+  c.take(levelPicture(0));
+  await c.repaint();
+  const bad = frame(3);
+  bad.info.exact = false;
+  bad.info.reason = "htj2k gave 1, not 2";
+  c.take(bad);
+  await c.repaint();
+  assert.equal(painted.at(-1).f, null, `the slice clears (painted: ${painted.at(-1).f?.info.route})`);
+  assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)?.[1], { i: 0, reason: "htj2k gave 1, not 2", exact: false });
+});
+
+/** defect: a lost frame is named by its slice, as a refused one is: a level series' whole of frame 1 of 3 is frame 1, not 4. */
+test("defect: a lost whole is named by its slice", () => {
+  const { c, events } = rig({ frames: 3, level: 1, retryMs: 1 });
+  c.refused(4, "the session was lost and could not be re-dialled", true);
+  assert.equal(events.filter(([t]) => t === "failed").at(-1)[1].i, 1);
+});
+
 for (const [name, fn] of tests) {
   try {
     await fn();
