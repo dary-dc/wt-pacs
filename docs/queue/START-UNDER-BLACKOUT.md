@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 21:46 UTC
-heartbeat: 2026-12-22 22:26 UTC
+heartbeat: 2026-12-22 22:37 UTC
 by: NkjNTtuT
 outputs: claude/start-under-blackout
 
 ## Resume
 
+2026-12-22 22:37 UTC: cell 2 done (e5bfdf08f): release 3/3 completed 132-150 s, stall 3/3 65-72 s; no unfinished page. Running 4 more dark rounds (outside the protocol, labelled) → dark-more*. Then results, line doc, PR.
 2026-12-22 22:26 UTC: cell 1 done and pushed (7e0885f13): release 0/7, stall 0/7 'Opening handshake failed.', built 7/7 in 2 dials. Running cell 2: dark 3 rounds release,stall --timeout 300000 → rows/start-blackout-2026-12-22/dark*. Next: results into the evidence page, ARCHITECTURE.md §A dial that never settles, line doc, draft PR into claude/release-v0.
 2026-12-22 22:07 UTC: protocol pushed at d37c621ef (docs/transport/evidence/start-under-a-blackout.md). Running cell 1: PAST="release=524e57ed0 stall=1b9e2b0a3" VARIANTS=release,stall,built cells.sh dark-start 7 → lab/session-survival/rows/start-blackout-2026-12-22/. Next: cell 2 (dark 3, --timeout 300000, release,stall), results, ARCHITECTURE.md rule, line doc, PR.
 2026-12-22 22:07 UTC: fix at ac49f77db: firstDial retries every failure (clause aFailedFirstDialIsTriedAsARedialIs failed first, 2 mutants caught; dispatch 756/756, downloader 52/52 ts; wasm rigs not run here: no wasm-pack). Release 'hang' = rig misreport: unfinished page counted 0 delivered (run.mjs fixed). Next: pre-register protocol page in docs/transport/evidence, push, then counted dark-start (release,stall,fixed) and dark (release,stall) runs.
