@@ -2197,6 +2197,19 @@ mod tests {
         }
     }
 
+    /// `--ask-slots N` reaches every session's reader; without it a session keeps `TILE_SLOTS`.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_ask_slots_reaches_the_sessions() {
+        let fx = Fixture::new(1);
+        for (lever, want) in [(None, TILE_SLOTS), (Some(1), 1), (Some(7), 7)] {
+            let lab = LabLevers { ask_slots: lever, ..LabLevers::default() };
+            let store = Arc::new(FrameStore::open(&fx.series).expect("open"));
+            let sessions = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(store));
+            assert_eq!(sessions.ask_slots, want, "--ask-slots {lever:?}");
+        }
+    }
+
     /// `--force-misses` reads every frame as a miss but leaves the store's `RWF_NOWAIT` support as probed,
     /// so a tile miss still takes the ring; `--force-pool-reads` turns it off.
     #[cfg(feature = "lab-levers")]

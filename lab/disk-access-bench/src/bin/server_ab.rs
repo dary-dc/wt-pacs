@@ -175,9 +175,10 @@ async fn run(args: Args) -> Result<()> {
     Ok(())
 }
 
-/// Where a pass starts: the clock, and the server's CPU and RSS.
+/// Where a pass starts: the clock, the client's CPU, and the server's CPU and RSS.
 struct Mark {
     wall: Instant,
+    client_cpu: u128,
     server: Option<(u32, u128, u64)>,
 }
 
@@ -188,7 +189,7 @@ impl Mark {
             None => None,
         };
         peak.store(server.map_or(0, |(_, _, rss0)| rss0), Ordering::Relaxed);
-        Ok(Self { wall: Instant::now(), server })
+        Ok(Self { wall: Instant::now(), client_cpu: proc_cpu(std::process::id())?, server })
     }
 }
 
@@ -203,6 +204,8 @@ fn print_row(args: &Args, header: bool, mark: &Mark, peak: &AtomicU64, mut lats:
         None => ("-".to_string(), "-".to_string()),
     };
     let asks_per_s = n as f64 * 1e9 / wall_ns.max(1) as f64;
+    // On stderr so the row keeps the columns the other scripts rewrite by position.
+    eprintln!("client_cpu_ns={}", proc_cpu(std::process::id())?.saturating_sub(mark.client_cpu));
     lats.sort_unstable();
     if header && !args.no_header {
         println!(
