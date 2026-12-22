@@ -39,6 +39,7 @@ export const LAB_KEYS = {
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",
   pixels: '"shared"',
+  pause: '"fill", "keep" or "stop": the fill, the keep part only, or the fill and its streams, paused while an exact frame is owed',
 };
 
 export class DownloaderClient {
@@ -227,6 +228,10 @@ export class DownloaderClient {
 
   check() {
     this.#worker.postMessage({ kind: "check" });
+  }
+
+  pause(on) {
+    this.#worker.postMessage({ kind: "pause", on });
   }
 }
 

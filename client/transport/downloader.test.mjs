@@ -673,6 +673,52 @@ async function aReplacedWantKeepsWhatIsOwed() {
 }
 await aReplacedWantKeepsWhatIsOwed();
 
+/** `wantWorld` under the lab key `pause`, each `end_stream` recorded with its `stop`. */
+async function pauseWorld(name, pause) {
+  const w = servedInOrder();
+  const connect = globalThis.fakeTransport.connect;
+  w.ends = [];
+  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), endStream: async ({ stop = false } = {}) => w.ends.push(stop) });
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+  await import(`./downloader.js?${name}`);
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decode: false, decoders: 0, ...(pause && { pause }) } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  posted.length = 0;
+  return w;
+}
+
+/**
+ * Under `pause` an exact frame owed ends the running run and asks nothing more of the fill; a step meanwhile is asked,
+ * never held; the resume serves the want again; `stop` stops the run's streams too. `keep` leaves the decode
+ * part's run going. Without the key a pause does nothing. Mutants: the run left running; the step held, or run; nothing at the resume; `stop` not passed.
+ */
+async function aPauseHoldsTheFillNotAStep() {
+  for (const mode of ["fill", "stop"]) {
+    const w = await pauseWorld(`pause-${mode}`, mode);
+    await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
+    w.onFill(frame(0));
+    await onmessage({ data: { kind: "pause", on: true } });
+    check(w.ends.join() === String(mode === "stop"), `${mode}: the pause ends the run (${w.ends})`);
+    await onmessage({ data: { kind: "want", indices: [1, 2, 3, 4, 5, 6, 7, 8, 9] } });
+    check(w.asks.length === 0 && w.fills.length === 1, `${mode}: the fill asks nothing while paused (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+    await onmessage({ data: { kind: "want", indices: [6, 7, 8, 9, 5, 4, 3, 2, 1] } });
+    check(w.asks.join() === "6,7,8,9" && w.fills.length === 1, `${mode}: a step's head is asked, no run (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+    while (w.owed.length) await w.serveOne();
+    check(w.asks.length === 4, `${mode}: the step's asks landing ask no more of the fill (${w.asks})`);
+    await onmessage({ data: { kind: "pause", on: false } });
+    check(w.asks.join() === "6,7,8,9,5,4,3,2", `${mode}: the resume serves the want again (${w.asks})`);
+  }
+  const keep = await pauseWorld("pause-keep", "keep");
+  await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
+  await onmessage({ data: { kind: "pause", on: true } });
+  check(keep.ends.length === 0, `keep: the decode part's run goes on (${keep.ends})`);
+  const off = await pauseWorld("pause-off");
+  await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
+  await onmessage({ data: { kind: "pause", on: true } });
+  check(off.ends.length === 0, `without the key a pause ends nothing (${off.ends})`);
+}
+await aPauseHoldsTheFillNotAStep();
+
 /** The misses around held frames are asks, not one run: a run never crosses a frame the consumer holds. */
 async function heldFramesEndARun() {
   const w = await wantWorld("held", { decode: false, decoders: 0 });

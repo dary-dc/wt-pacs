@@ -60,6 +60,10 @@ var FrameSession = class {
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   lastByteAt = 0;
   reads = 0;
+  /** A fill's frames `endStream({ stop: true })` stopped: a stream whose head names one is stopped, until the next fill. */
+  stopping = null;
+  /** The stop of each stream being read, by the frame its head named. */
+  reading = /* @__PURE__ */ new Map();
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   closedReason = null;
   wire;
@@ -133,7 +137,13 @@ var FrameSession = class {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
+    let head = -1;
+    const stop = () => void cancel().catch(() => {
+    });
     const onHead = (index) => {
+      head = index;
+      this.reading.set(index, stop);
+      if (this.stopping?.has(index) && !this.waiters.has(index)) return stop();
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -168,6 +178,7 @@ var FrameSession = class {
       }
     } catch {
     }
+    if (this.reading.get(head) === stop) this.reading.delete(head);
     await cancel().catch(() => {
     });
   }
@@ -205,11 +216,17 @@ var FrameSession = class {
     const pending = /* @__PURE__ */ new Set();
     for (let i = from; i <= to; i++) pending.add(i);
     this.fill = { pending, askMs, onFrame, onError };
+    this.stopping = null;
     return askMs;
   }
-  async endStream() {
+  /** `stop`: each of the fill's streams still owed is stopped too, which ends that stream only. docs/WIRE.md#fod-messages */
+  async endStream({ stop = false } = {}) {
+    const owed = this.fill?.pending;
     this.fill = null;
     await this.sendFod({ op: "end_stream" });
+    if (!stop || !owed) return;
+    this.stopping = owed;
+    for (const [index, cancel] of this.reading) if (owed.has(index) && !this.waiters.has(index)) cancel();
   }
   stats() {
     return {

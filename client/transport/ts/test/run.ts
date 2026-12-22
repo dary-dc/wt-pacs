@@ -109,7 +109,42 @@ async function aFailedAskWriteDisarmsItsWaiter() {
   assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter]) {
+/**
+ * `endStream({ stop: true })` sends `end_stream` and stops each stream of the fill still owed: one being read at once,
+ * one whose head comes later when it comes; never a stream an ask waits on, nothing after the next fill, and nothing
+ * under a plain `endStream()`.
+ */
+async function aStoppedFillStopsItsStreams() {
+  StubTransport.link = { rttMs: 60_000, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const stub = StubTransport.last!;
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+  session.fillFrames(0, 4, () => {});
+  void session.requestFrame(3).catch(() => {});
+  stub.openStream(0, 10);
+  await tick();
+  await session.endStream({ stop: true });
+  await tick();
+  const atStop = stub.stopped.join();
+  stub.openStream(1, 10);
+  stub.openStream(3, 10);
+  await tick();
+  const later = stub.stopped.join();
+  session.fillFrames(2, 2, () => {});
+  stub.openStream(2, 10);
+  session.fillFrames(5, 6, () => {});
+  stub.openStream(5, 10);
+  await tick();
+  await session.endStream();
+  stub.openStream(6, 10);
+  await tick();
+  assert(stub.ops.filter((op) => op === "end_stream").length === 2, `a stopped fill: end_stream sent each time (${stub.ops})`);
+  assert(atStop === "0", `a stopped fill: the stream being read is stopped at once (${atStop})`);
+  assert(later === "0,1", `a stopped fill: a later head of it is stopped, an asked frame's is not (${later})`);
+  assert(stub.stopped.join() === "0,1", `a stopped fill: the next fill's streams and a plain end's are read (${stub.stopped})`);
+}
+
+for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aStoppedFillStopsItsStreams]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

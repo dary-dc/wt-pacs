@@ -97,6 +97,10 @@ export abstract class FrameSession {
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   private lastByteAt = 0;
   private reads = 0;
+  /** A fill's frames `endStream({ stop: true })` stopped: a stream whose head names one is stopped, until the next fill. */
+  private stopping: Set<number> | null = null;
+  /** The stop of each stream being read, by the frame its head named. */
+  private readonly reading = new Map<number, () => void>();
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   private closedReason: string | null = null;
   private readonly wire: WireBuffers;
@@ -185,7 +189,12 @@ export abstract class FrameSession {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
+    let head = -1;
+    const stop = () => void cancel().catch(() => {});
     const onHead = (index: number) => {
+      head = index;
+      this.reading.set(index, stop);
+      if (this.stopping?.has(index) && !this.waiters.has(index)) return stop();
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -223,6 +232,7 @@ export abstract class FrameSession {
     } catch {
       /* stream ended */
     }
+    if (this.reading.get(head) === stop) this.reading.delete(head);
     // The stop on a stream left unread, so the server drops its rest; the session goes on. docs/WIRE.md#fod-messages
     await cancel().catch(() => {});
   }
@@ -271,12 +281,18 @@ export abstract class FrameSession {
     const pending = new Set<number>();
     for (let i = from; i <= to; i++) pending.add(i);
     this.fill = { pending, askMs, onFrame, onError };
+    this.stopping = null;
     return askMs;
   }
 
-  async endStream() {
+  /** `stop`: each of the fill's streams still owed is stopped too, which ends that stream only. docs/WIRE.md#fod-messages */
+  async endStream({ stop = false } = {}) {
+    const owed = this.fill?.pending;
     this.fill = null;
     await this.sendFod({ op: "end_stream" });
+    if (!stop || !owed) return;
+    this.stopping = owed;
+    for (const [index, cancel] of this.reading) if (owed.has(index) && !this.waiters.has(index)) cancel();
   }
 
   stats() {

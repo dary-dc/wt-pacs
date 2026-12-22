@@ -92,6 +92,9 @@ const unkept = new Set();
 /** Set once the cache did not keep a kept frame: the keep part asks nothing more. ask-model.md §12.12 R2 */
 let keepStopped = false;
 const refetched = new Set();
+/** Lab key `pause`: set while an exact frame is owed; `stepped` once a want moves its head meanwhile. docs/design/exact-behind-fill.md §5 */
+let paused = false;
+let stepped = false;
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
@@ -341,7 +344,9 @@ async function read(index, rec) {
 
 /** A want replaces the order and nothing else: what is owed stays owed. */
 function setWant(indices, decodeFirst = indices.length) {
+  const head = [...order][0];
   order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
+  stepped ||= paused && [...order][0] !== head;
   decodeOrder = [...order];
   keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
@@ -349,7 +354,7 @@ function setWant(indices, decodeFirst = indices.length) {
 
 /** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as goodput × `cfg.keepMs` bytes. */
 function serveKeep() {
-  if (keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
+  if (paused || keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
   const frameBytes = arrivals.bytes / arrivals.frames;
   if (cache.room() < groupLength() * frameBytes) return;
   const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
@@ -440,6 +445,11 @@ function serveWant() {
   const wire = [...order].filter((i) => !cache?.has(i));
   const [head] = wire;
   if (head === undefined) return void serveKeep();
+  if (fillPaused()) {
+    // A step's head is asked, never held; the fill behind it waits for the resume.
+    if (!stepped) return;
+    stepped = false;
+  }
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
   if (wanted.size) {
@@ -456,7 +466,7 @@ function serveWant() {
   runEnd(head, (i) => i === unsent[inRun] && ++inRun);
   // Before the session opens, a want the run covers whole rides the dial however short: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*
   const whole = !session && inRun === unsent.length;
-  if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
+  if (!fillPaused() && owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
     addToFill(unsent.slice(0, inRun), now());
     return void issueFill();
   }
@@ -576,6 +586,20 @@ function fillHandlers(from, to) {
       if (runs === issued) issueFill();
     },
   };
+}
+
+const fillPaused = () => paused && cfg.pause !== "keep";
+
+/** The running run ends at the pause, its frames owed again; `keep` ends a keep part's run only, `stop` also stops its streams. */
+function pause(on) {
+  paused = on;
+  stepped = false;
+  if (!on) return void serveWant();
+  const keepRun = [...wanted].every((i) => records.get(i)?.priority === "keep");
+  if (!wanted.size || !session || (cfg.pause === "keep" && !keepRun)) return;
+  for (const i of wanted) records.delete(i);
+  wanted.clear();
+  session.endStream({ stop: cfg.pause === "stop" }).catch(() => {});
 }
 
 function issueFill() {
@@ -940,6 +964,7 @@ async function command(e) {
       return void setWant(m.indices, m.decodeFirst);
     }
     if (m.kind === "check") return void watch();
+    if (m.kind === "pause") return void (cfg.pause && pause(m.on));
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void records.delete(m.index);

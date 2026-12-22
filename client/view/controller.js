@@ -133,6 +133,9 @@ export class Controller {
   #exactFrames = new WeakSet();
   /** Slices whose exact frame is being asked, a lost ask's wait included. */
   #fetching = new Set();
+  /** Lab key `pause`: the view's downloader told while an exact frame is owed. docs/design/exact-behind-fill.md §5 */
+  pauseForExact = false;
+  #paused = false;
   /** The last slice asked unpressed, under the hand or ahead: while it is in flight, only a press joins it. No ask can be withdrawn. */
   #askedAhead = null;
   #retryMs;
@@ -414,6 +417,7 @@ export class Controller {
   async #fetchExact(i) {
     const slice = this.#asked.get(i);
     this.#fetching.add(i);
+    this.#pauseFill();
     let failed;
     try {
       const { info } = await this.exactClient.requestFrame(i);
@@ -428,6 +432,7 @@ export class Controller {
       failed = err.message;
     }
     this.#fetching.delete(i);
+    this.#pauseFill();
     if (this.#askedAhead === i) this.#askedAhead = null;
     delete slice.waiting;
     if (failed && this.#asked.get(i) === slice) {
@@ -443,10 +448,18 @@ export class Controller {
   /** A slice asked exact, its ask lost: the last picture stays, the slice named not ready, asked again after a pause if still near. */
   #wait(i, slice, reason) {
     this.#fetching.delete(i);
+    this.#pauseFill();
     if (!slice.waiting) this.#emit("failed", { scope: "frame", i, reason: `lossless: ${reason}; asked again` });
     slice.waiting = true;
     if (i === this.current) this.#emit("waiting", { i });
     setTimeout(() => this.#askExactAhead(), this.#retryMs);
+  }
+
+  #pauseFill() {
+    const on = this.#fetching.size > 0;
+    if (!this.pauseForExact || on === this.#paused) return;
+    this.#paused = on;
+    this.client?.pause(on);
   }
 
   #hold(i, frame) {
