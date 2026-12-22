@@ -359,6 +359,20 @@ client make the server allocate 4 GB. *2026-10-16:* the cap is now 64 KiB, and t
 ([`../WIRE.md`](../WIRE.md) §FoD messages). **Not measured:** `write_us` (v2's `send_us`) under real flow
 control on a shaped link.
 
+## Read as product code, 2026-12-22
+
+The crate moved from `lab/` to `server/telemetry/`, still behind the off-by-default `telemetry` feature (the owner,
+2026-12-22). Read once against `CLAUDE.md`: what each output's last user is, from `git grep` of its switch and its
+fields at the move. Nothing was removed; each proposal waits on the owner.
+
+| output | switch | its users at the move | proposal |
+| --- | --- | --- | --- |
+| controller trace, a row per batch of ACKs (`cc_trace.rs`, `Row`) | `WTPACS_CC_TRACE` | only the AV1 delivery runs, `lab/av1/delivery/total-time/run.mjs` and `top-first/run.mjs` (their `pacing`, `delivered`); unset on phones ([`../devices.md`](../devices.md)) | the only output a closed experiment alone uses: remove `Row` and its switch once the AV1 line owes no rerun of either |
+| congestion events (`cc_trace.rs`, `Loss`) | `WTPACS_LOSS_TRACE` | phone runs (`lab/phone/losses.py`: `rtt_latest_us`; [`../transport/network-mode.md`](../transport/network-mode.md) §3) and the loss classifier's rig (`lab/loss-class/run.py`: `now_ns`, `sent_ns`, `persistent`) | keep; `now_ns` and `sent_ns`, the `CLOCK_MONOTONIC` join with `link_impair.py --drop-log`, have only the classifier's rig as user: drop them with that rig |
+| path rows (`path.rs`) | `WTPACS_PATH_TELEMETRY` | the network-change tools (`handover.py`, `losses.py`), `lab/host/compose.stats.yml`, `deep_queue_cells.sh` | keep: the product's view of a migration, now with no client address (§Turning it on) |
+| frame and session rows, the row file, the report (`tap.rs`, `rows.rs`, `report.rs`, `sink.rs`) | `WTPACS_TELEMETRY` | the downloader's cells (`lab/harness/`), `verify_e2e.py`, `telemetry_e2e_baseline.sh`, the window harness's join on `ask_ordinal` | keep |
+| timer summary | `WTPACS_TELEMETRY_SUMMARY_MS` | `lab/scripts/telemetry_kill_test.sh` only, the hard-kill check, which neither the gate nor CI runs | keep (what a `SIGKILL` leaves); run that check in the gate or say it is not owed |
+
 ## Consequences
 
 * The session loop has zero telemetry tokens and no enum match per call.
