@@ -135,7 +135,7 @@ async function visit(cdp, url, label) {
     const rows = [];
     for (const [sid, info] of targets) {
       const probe = await ev("globalThis.__waste && JSON.parse(JSON.stringify(globalThis.__waste))", sid).catch(() => null);
-      rows.push({ target: info.type, url: info.url, probe });
+      rows.push({ target: info.type, session: sid, url: info.url, probe });
     }
     phases[name] = rows;
   };
@@ -157,12 +157,21 @@ async function visit(cdp, url, label) {
   const samples = [];
   for (const [sid, info] of targets) {
     const { profile } = (await cdp.send("Profiler.stop", {}, sid).catch(() => ({}))) ?? {};
+    // Self hits by function, and inclusive: each sample counted once for every function on its stack.
+    const nodes = new Map((profile?.nodes ?? []).map((n) => [n.id, n]));
+    const parent = new Map();
+    for (const n of nodes.values()) for (const c of n.children ?? []) parent.set(c, n.id);
+    const keyOf = (n) => `${n.callFrame.url.replace(/^.*?\/client\//, "client/")}|${n.callFrame.functionName}`;
     const self = new Map();
-    for (const n of profile?.nodes ?? []) {
-      const k = `${n.callFrame.url.replace(/^.*?\/client\//, "client/")}|${n.callFrame.functionName}`;
-      self.set(k, (self.get(k) ?? 0) + n.hitCount);
+    const inclusive = new Map();
+    for (const n of nodes.values()) {
+      if (!n.hitCount) continue;
+      self.set(keyOf(n), (self.get(keyOf(n)) ?? 0) + n.hitCount);
+      const onStack = new Set();
+      for (let id = n.id; id !== undefined; id = parent.get(id)) onStack.add(keyOf(nodes.get(id)));
+      for (const k of onStack) inclusive.set(k, (inclusive.get(k) ?? 0) + n.hitCount);
     }
-    for (const [k, hits] of self) if (hits) samples.push({ target: info.type, url: info.url, fn: k, hits });
+    for (const [k, hits] of inclusive) samples.push({ target: info.type, session: sid, url: info.url, fn: k, self: self.get(k) ?? 0, inclusive: hits });
     const r = await cdp.send("Profiler.takePreciseCoverage", {}, sid).catch(() => null);
     for (const s of r?.result ?? []) {
       if (!/\/client\//.test(s.url)) continue;
