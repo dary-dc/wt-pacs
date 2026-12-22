@@ -69,8 +69,9 @@ All drafts; merging or closing each is the owner's.
 
 * **Shared against transferred frames on a phone** (C9; 2026-12-22): pre-registered,
   [`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2,
-  cell M of `lab/phone/viewer_cells.py` on `claude/phone-decode-memory` (draft, stacked on PR 591); runs in the phone sitting
-  after its blind review.
+  cell M of `lab/phone/viewer_cells.py` on `claude/phone-decode-memory` (draft, stacked on PR 591); its blind review's findings
+  closed 12-22 (Chrome's renderers only, the battery pause in the driver, `--read`'s refutation tests); the fix's review is
+  owed, then the phone sitting runs it.
 * **The next phone round** (amendment by a session that will not run it, [`devices.md`](../devices.md) §7): records
   the decoder route and per-frame arrivals, varies the decoder count; decides the target view and what bounds a fill.
   Its cells: the device model's prediction ([`device-model.md`](../decode/mobile/device-model.md)), G-scroll

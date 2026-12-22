@@ -4,6 +4,11 @@
 *theory* or *derived* from files on record unless it says *measured*. The page is pushed before the first counted
 open, and the result cites this commit.
 
+**Changed 2026-12-22, before any run**, after the protocol's blind review; the predictions and C9's rule are not
+changed. §3: the phone's PSS counts Chrome's own renderers only (another app's WebView renderers were matched too, and
+the low-memory killer would have moved their sum between arms); the battery pause is the driver's, written as a row; the
+crossover's frames are the ones the bytes brought; `--read` prints §2's three refutation tests and the sampling gaps.
+
 ## 1. What it decides
 
 **Q1, the exact frame's decode on a phone.** Which links bind the exact series' fill by the wire, and which by the
@@ -87,14 +92,18 @@ rows' first line. Two warm-ups lead, as the driver's other cells.
   queue); `report.device.cores`, so the decoders are min(3, cores) (`client/transport/downloader.js`);
   `report.view.fromCache` (a `cached` open with fewer cached frames than its fill is a failed open);
   `report.fillMs`; the frames received. *Derived:* the effective decode *d* = the mean ÷ the decoders; the crossover =
-  8 × (the exact series' bytes ÷ its frames) ÷ *d*; a cold open's **decode floor** = the mean × the frames ÷ the
+  8 × (the cold open's bytes ÷ the frames they brought, `view.linkFrames`) ÷ *d*; a cold open's **decode floor** = the mean × the frames ÷ the
   decoders, over its `fillMs`.
 * M: `pss`, the summed PSS of Chrome's renderer processes (`adb shell dumpsys meminfo <pid>` for each
-  `sandboxed_process`; on the desktop dry run `/proc/<pid>/smaps_rollup` of each `--type=renderer`) about once a
-  second from before the navigation to the open's end; its **peak**; `report.fillMs`; whether the renderer survived.
+  `com.android.chrome:sandboxed_process`, by the process name, so no other app's WebView renderer; on the desktop dry run `/proc/<pid>/smaps_rollup` of each `--type=renderer`) about once a
+  second from before the navigation to the open's end; its **peak**; `report.fillMs`; whether the renderer survived;
+  the gaps between samples, whose median and longest `--read` prints for checking §4's limit.
+
+`--read` prints the crossover, §2's three refutation tests for Q1 and C9's rule for Q2. The series run under the fixtures'
+names (`--series dbts_a1,dbts_c1,dbts_b1`), which the Q1 tests read the frame sizes by.
 
 **Stop rules.** The driver's own: 4 failed opens in a row; the data budget (`--most-mb`). Battery over 40 °C at a pair's
-start: pause until under 38 °C, noted in the rows. A run cut short reports the pairs it has; M rules nothing on a series with
+start: pause until under 38 °C; the driver does it and writes the pause as a row (`"kind": "pause"`). A run cut short reports the pairs it has; M rules nothing on a series with
 fewer than 6 whole pairs.
 
 **Time and data** (*derived*, not run): E 4 pairs × 3 series × 2 opens of ~20 s, ~8 min, and the cold opens' windows
