@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:59 UTC
-heartbeat: 2026-12-22 01:59 UTC
+heartbeat: 2026-12-22 02:02 UTC
 by: TVrWC2Ra
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Findings go to docs/queue/ROOTLESS-PUBLISH-DROPS-REVIEW/findings.md on claude/wo
 
 ## Resume
 
+2026-12-22 02:02 UTC: 2026-12-22 02:25 UTC: checks 1-7 done (rows = artifact byte for byte, every number recomputed, gate --quick stops at the WASM prerequisite here). Next: findings.md in docs/queue/ROOTLESS-PUBLISH-DROPS-REVIEW/, then ledger done.
 2026-12-22 01:59 UTC: claimed. Next: the brief.
 
 ## Result
