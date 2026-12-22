@@ -76,10 +76,7 @@ export class View {
   /** The view worker joins a downloader `View.dial` started, dialling here unless given one; after this the page never talks to it, and a failed connect stops it. */
   connect(url, certHash, opts, issuedAt, dialled = View.dial(url, certHash, opts)) {
     watchPage(() => this.#worker.postMessage({ kind: "trigger" }), this.#triggers.signal);
-    return this.#join("connect", dialled, issuedAt).catch((e) => {
-      dialled.downloader.terminate();
-      throw e;
-    });
+    return this.#join("connect", dialled, issuedAt);
   }
 
   /** An optimal-quality series' exact series, on a second downloader linked the same way, which the view worker dials. */
@@ -97,7 +94,10 @@ export class View {
     unstarted.catch((e) => this.#emit("failed", { scope: "series", reason: e.message }));
     if (this.#watch) downloader.onmessage = ({ data }) => this.#watch(data, "downloader");
     // The view worker's consumer hears nothing from a downloader that never ran, so the page ends the wait.
-    return Promise.race([this.#call(kind, { port, url, certHash, opts: config, issuedAt, sent }, [port]), unstarted]);
+    return Promise.race([this.#call(kind, { port, url, certHash, opts: config, issuedAt, sent }, [port]), unstarted]).catch((e) => {
+      downloader.terminate();
+      throw e;
+    });
   }
 
   /** Fatal: the view is gone, said once, and every call still waiting fails with it. */
