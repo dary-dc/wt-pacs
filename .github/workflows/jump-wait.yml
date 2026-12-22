@@ -5,6 +5,7 @@ name: jump-wait
 on:
   push:
     branches: [claude/jump-wait]
+    paths: [lab/htj2k-transports/jump-wait.json]
 
 permissions:
   contents: read
