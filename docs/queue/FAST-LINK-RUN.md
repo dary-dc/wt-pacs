@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:13 UTC
-heartbeat: 2026-12-22 22:45 UTC
+heartbeat: 2026-12-22 22:55 UTC
 by: qVNMZA5R
-outputs: claude/fast-link-run, 5d04828ef
+outputs: claude/fast-link-run, 169db3816
 
 ## Resume
 
+2026-12-22 22:55 UTC: 169db3816: counted run (run 51191549660) of four cells, ten rounds, page 5d04828ef. Next: when done, download artifacts into lab/fast-link/rows/, summary.py, results section in fast-link.md, design.md line, line doc, PR.
 2026-12-22 22:45 UTC: 5d04828ef: the page's §4 as built (seed fast-link-2026-12-22) pushed before any counted row; smoke at 1000-150 again. Next: plan.json counted (seed, page 5d04828ef), push, wait for the four cells, summary.py, results into fast-link.md.
 2026-12-22 22:39 UTC: 67db70303: smoke 2 passed check 1 at 300-40, 1000-5, 1000-40 and ran every arm; 1000-150's TCP blasts short of 0.95 in 10 s (UDP 1000), smoke at 25 s running. Next: the seed and the build's readings into fast-link.md §4, push, counted run of the four cells.
 2026-12-22 22:30 UTC: 27dba9f24: smoke 2 on the runners (check 1's UDP blast now GSO, 10 s). 300-40 smoke 1 ran every arm clean. Next: read smoke 2's check 1 at 1 Gbit/s; then fix the seed in fast-link.md §4 and run counted.
