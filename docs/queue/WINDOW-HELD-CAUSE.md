@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 18:05 UTC
-heartbeat: 2026-12-22 18:26 UTC
+heartbeat: 2026-12-22 18:28 UTC
 by: g48fBiQW
-outputs: claude/window-held-cause, a5b09458d, PR none yet
+outputs: claude/window-held-cause, 31811238f, PR 655
 
 ## Resume
 
@@ -14,3 +14,12 @@ outputs: claude/window-held-cause, a5b09458d, PR none yet
 2026-12-22 18:05 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/window-held-cause` 31811238f, draft PR 655 into `claude/release-v0`; `send-window-held.md` §The cause (pre-registered at 89f3f8ca7 before its first row) and its results; rows `lab/transport-waste/rows/cause-*.jsonl`, `cause-summary.txt`.
+Measured, 3 rounds a cell, D/W interleaved, the lab build with telemetry; all three failures reproduced:
+- 100M-deep view memory: option (1), no ceiling: W's cwnd peaked 12.1 MB in the visits that saved nothing (7.8 in the one that saved).
+- 5M-loss view fill (+3 s): neither option. W put 1.78 MB more non-lost bytes on the wire, which is 3.2 s at the link's rate. These are frames the server writes twice: D wrote more of them (22 against 5–7) but sent fewer. The same count explains W's 2.6 s faster fill on 20M exact. That waste is already in SENT-BYTES-FIX's brief, so no new row.
+- 20M exact far ask (2.88 against 1.68 s): (1) refuted by its pre-registered test (W's queue + admit within D's range; cwnd flat, so no re-set held it). Fill bytes share the link with the ask (1.5–3 MB more delivered during W's wait). Not attributed further.
+Verdict: a bounded, finer-grained cwnd window is not worth a rerun until the frames written twice are gone. The memory stays at quinn's default; nothing in server/ changed.
+Gate: `--quick` stops at prerequisites (no wasm-pack here, not installed). CI's gate does not run on PRs into claude/release-v0. Lab JS/Python pass node --check and the comment budget.
+Limits: synthetic series, Python relay, 4-core container, segments ±0.1 s alignment; the stop-cancels-the-second-copy reading is theory. No owner decision is asked.
