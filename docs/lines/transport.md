@@ -95,6 +95,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   rows read); `lab/host/arms.sh` (nothing run against the host). Its minor open point: a deploy key's body printed
   without its armour lines passes the scrub's second pass (LAB-HOST-DEPLOY-KEY-REVIEW).
 
+* **The lab's tools on one branch** (2026-12-22): `claude/lab-tools` from `claude/release-v0` `aa8e4958e` holds PRs 592,
+  583, 590, 591, 586, 585 and 584, each merged at its reviewed commit; later runs name that build. Also pushed as
+  `claude/release-lab-tools` for CI's gate. Its blind review is next; not merged into the release.
+
 ## PRs
 
 | PR | what | state |
