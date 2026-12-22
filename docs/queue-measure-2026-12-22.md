@@ -231,7 +231,7 @@ Closes 2026-12-29 23:59 UTC.
 | STAND-IN-AUDIT-FIX-REVIEW | 12-22 14:45 | STAND-IN-AUDIT-FIX done | blind, §Reviews | 12-26 12:00 |
 | STALL-FROM-OLDEST-ASK (from here: appended by FINDINGS-WITHOUT-ACTION, 12-22 16:15) | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/stall-from-oldest-ask` from `claude/release-v0`; tests that fail first; draft PR | 12-26 12:00 |
 | STALL-FROM-OLDEST-ASK-REVIEW | 12-22 16:00 | STALL-FROM-OLDEST-ASK done | blind, §Reviews; not merged | 12-27 12:00 |
-| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done, EXACT-PAUSES-PREDICT-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
+| EXACT-PAUSES-FILL | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done, EXACT-PAUSES-PREDICT-FIX-REVIEW done | `claude/exact-pauses-fill` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | EXACT-PAUSES-FILL-REVIEW | 12-22 16:00 | EXACT-PAUSES-FILL done | blind, §Reviews; not merged | 12-27 12:00 |
 | REPLACED-DECODER-GROUP | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/replaced-decoder-group` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
 | REPLACED-DECODER-GROUP-REVIEW | 12-22 16:00 | REPLACED-DECODER-GROUP done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -297,6 +297,8 @@ Closes 2026-12-29 23:59 UTC.
 | IMAGE-PUSH-RETRY-FIX-REVIEW | 12-22 22:00 | IMAGE-PUSH-RETRY-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | EXACT-PAUSES-PREDICT (appended by FINDINGS-WITHOUT-ACTION-FIX-REVIEW, 12-22 17:35: B1) | 12-22 17:30 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` on `claude/work-ledger`; EXACT-PAUSES-FILL's brief corrected in place | 12-24 12:00 |
 | EXACT-PAUSES-PREDICT-REVIEW | 12-22 17:30 | EXACT-PAUSES-PREDICT done | blind, §Reviews; not merged | 12-25 12:00 |
+| EXACT-PAUSES-PREDICT-FIX (appended by EXACT-PAUSES-PREDICT-REVIEW, 12-22 21:50: B1, B2) | 12-22 21:50 | — | `docs/queue/EXACT-PAUSES-FILL/predictions.md` corrected in place on `claude/work-ledger`; EXACT-PAUSES-FILL's brief cites the new commit | 12-24 20:00 |
+| EXACT-PAUSES-PREDICT-FIX-REVIEW | 12-22 21:50 | EXACT-PAUSES-PREDICT-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | LAB-OUT-OF-PRODUCT-FIX (appended by LAB-OUT-OF-PRODUCT-REVIEW, 12-22 17:35) | 12-22 17:35 | — | `claude/lab-out-of-product`, PR 637 updated (or a new branch from `claude/release-v0` if 637 is merged); draft PR | 12-26 12:00 |
 | LAB-OUT-OF-PRODUCT-FIX-REVIEW | 12-22 17:35 | LAB-OUT-OF-PRODUCT-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | WINDOW-HELD-CAUSE-FIX (appended by WINDOW-HELD-CAUSE-REVIEW, 12-22 18:38: B1, B2) | 12-22 18:38 | — | `claude/window-held-cause`, PR 655 updated; no new run | 12-27 12:00 |
@@ -2046,6 +2048,20 @@ Checked: each number traced to its source line; no prediction written after a co
 ### EXACT-PAUSES-PREDICT-REVIEW
 
 By §Reviews: every cell and arm of §5 has a prediction and a refutation, each traced to its source; the brief's sentence corrected; nothing else changed.
+
+### EXACT-PAUSES-PREDICT-FIX
+
+*Plan.* Appended by EXACT-PAUSES-PREDICT-REVIEW (`docs/queue/EXACT-PAUSES-PREDICT-REVIEW/findings.md`, B1, B2, m1 to m3). A session that
+will not run EXACT-PAUSES-FILL; nothing built or run. Decided, each corrected in place in `predictions.md` with its first wording quoted:
+(B1) DEEP18's bytes sent twice under P with R by the page's own formula, 0.33-4.2 MB plus at most one frame in progress (derived; recompute);
+(B2) one refill-end row for P with B, labelled, sourced (D:95, D:41-42 as the other rows) and with what refutes it; (m1) E called the page's
+derived bound, tighter than D:113's; (m2) W's cap by one rule, the arithmetic shown, any moved number recomputed; (m3) "about 1.9 MB".
+Then EXACT-PAUSES-FILL's brief cites the fix's commit in place of `0a45b742e`. Checked by: each changed number recomputed from its cited line;
+no EXACT-PAUSES-FILL run, status file or branch exists at the push (else the fix says so and the run's page names it as a limit).
+
+### EXACT-PAUSES-PREDICT-FIX-REVIEW
+
+By §Reviews: B1 and B2 closed, m1 to m3 taken or declined with a reason, every changed number recomputed, nothing else changed.
 
 ### LAB-OUT-OF-PRODUCT-FIX
 
