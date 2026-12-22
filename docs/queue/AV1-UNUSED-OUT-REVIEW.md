@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 17:25 UTC
-heartbeat: 2026-12-22 17:25 UTC
+heartbeat: 2026-12-22 17:26 UTC
 by: 8DnWxNCP
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/av1-unused-out, <commit>" or fix rows appended to t
 
 ## Resume
 
+2026-12-22 17:26 UTC: 17:40 UTC: diff read (product JS, C left, ingest/lab callers grepped) in /tmp/rv at db1f0cf5e. Next: node tests, mutants, dispatch-rig + docs diff, CI run, merge check with release-v0, findings.
 2026-12-22 17:25 UTC: claimed. Next: the brief.
 
 ## Result
