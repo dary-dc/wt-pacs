@@ -187,6 +187,9 @@ the ultrasound decode and draw paths (W, A, C, D) included, are [`codecs.md`](co
    | C, HTTP/3 fetch | `claude/h3-outage:docs/transport/evidence/h3-fetch.md` §The rule for the phone's cells with S | `claude/h3-phone-cell` `8e88798cf` (PR 586; reviewed at `5ef59f0dc`, then one line-doc commit) | tools ready; **the owner's decision first** (H3-PHONE-CELL-BUILD-REVIEW M1): stock nginx refuses Chromium's move (*source*), so S is expected to read `died` at every switch; run it as written, or not |
    | 1, 2, 3, 4 (B is 1's `change=redial`) | `claude/network-change-theory:docs/transport/evidence/network-change.md` §7 at `059adb62b` (PR 576; its review, no blocker, closes 3's M1) | `claude/phone-split-driver` `c31d7bc7e` (PR 590; reviewed, no blocker): `lab/session-survival/switches.py` with `lab/devices/phone_net.py` | **not ready**, the three gaps below |
 
+   **Held (2026-12-22): no phone cell runs alone.** They wait for one complete sitting; its list, and the rows that close the
+   gaps below, are in `docs/queue-measure-2026-12-22.md` §The phone: one sitting.
+
    **Gaps for 1 to 4**, §7's own conditions, for the coordinating session:
    (a) §7 times each switch from the page's ready, with an offset a round, "or the reading cell does not run";
    `switches.py` at `c31d7bc7e` times from finding the tab (`one_round`, `opened`) with one `--switch` list for every round.

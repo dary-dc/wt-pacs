@@ -25,10 +25,10 @@ bit-exact; mobile on lossy wireless.
 
 0. **The phone's network-change arms D, E, P** (2026-12-21, beside the client's: `client.md` §Open 0, its notes apply; the
    tools read against their protocols 2026-12-21 23:52 UTC, *source*, nothing run):
-   * **P: ready**, from `claude/app-shell-probe` at its reviewed `a5d2568b9` (PR 584; the coordinating session's answer,
-     `coordination.md` §Resume 22:45), by `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md` §9.4.
+   * **P: ready, held for the one sitting** (`docs/queue-measure-2026-12-22.md` §The phone: one sitting), from
+     `claude/app-shell-probe` `349dd3fed` (PR 584; the coordinating session, 2026-12-22, in place of `a5d2568b9`), by `claude/app-shell-probe-theory:docs/native/evidence/app-shell-options.md` §9.4.
      Its README maps no load to I2, and M2 is not probed: those two checks stay unanswered.
-   * **D native reconnect, E native migrate: not ready.** `claude/native-migration-theory:docs/native/evidence/native-migration.md`
+   * **D native reconnect, E native migrate: not ready** (row NATIVE-SWITCH-PHONE-HARNESS builds what is missing). `claude/native-migration-theory:docs/native/evidence/native-migration.md`
      §5.3 needs a phone harness (four conditions in seeded blocks of four, 192 Wi-Fi cycles, `mobile_data_always_on` set and
      checked, the fill's switch sent at the middle frame's first byte) and D1 and E bound by `android_setsocknetwork`.
      `claude/native-migration-cli` `3687932f5` (PR 585) has the client and its loopback cells only: nothing under `lab/`
