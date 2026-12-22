@@ -48,6 +48,37 @@ ones, and the relay drops server datagrams between the input and that last byte;
 decode end within 100 ms of the fast ones'. *Refuted* if a slow jump's frame 49 lands within 200 ms of the fast ones'
 median (then Q or H, read from the decode and paint stamps).
 
+### 3.1 · Results (M, 2026-12-22, rounds 1 to 12)
+
+From `103f4dd65` (this page before its first visit) on `claude/release-v0` `524e57ed0`, the tree with and without
+`stamps.patch`; rows `lab/far-jump/rows/diag.jsonl`, drop logs `rows/drops/`, 24 visits, one void (N, round 6), none
+failed; the table per visit is `rows/diag-summary.txt` (`summary.py diag`). A smoke of two visits before them (round
+0) is not counted.
+
+| mode | visits (N, D) | 49's last byte | decode end − last byte | paint − decode end | drops in the visit |
+| --- | --- | --- | --- | --- | --- |
+| fast (< 900 ms) | 4, 4 | 414 | 137 | 32 | **none**, in every fast visit |
+| slow (≥ 900 ms) | 6, 8 | **911** | 224 | 38 | 1 100 to 9 700, in every slow visit |
+
+Medians of D's visits, ms from the input. The slow mode took 6 of 11 N visits and 8 of 12 D visits here (5 of 16 in
+the keep-ahead page's N): D is N's code until the cell is over, and its share is within N's.
+
+**Outcome L, the prediction met.** In every slow jump frame 49's last byte comes 780 to 970 ms after the input, against
+413 ms in every fast one; decode and paint add 87 and 6 ms to the median, frame 49 waiting on frame 48's decode where
+48 landed late too (rounds 2, 5, 9). Where the time goes:
+
+* **The connection, not the jump, is in the slow mode** (M). Every slow visit's first drop falls 0.79 to 0.85 s after
+  the dial, inside the fill, and the drops go on to the end of the visit, 1.6 to 1.8 s after the jump; every fast
+  visit has no drop at all. So a session either crosses its start without overflowing the relay's queue or overflows
+  it from then on, whatever the jump does. It is the fills' slowness too: 3.71 to 4.10 s in the slow mode, 3.63 to 3.74 s in the fast.
+* **The asked frames finish together** (M): in the slow mode frames 40 and 41, asked with 48 and 49 at the input,
+  end within 40 ms of 49 (768 to 1 003 ms); in the fast mode they end one frame time apart (48 at 230, 49 at 413, 40 at
+  600). The four asks' 1.84 MB at 20 Mbit/s take 0.74 s; with a round trip, 0.78 s, the slow mode's floor.
+* **Why** (T, not measured here): the server ranks the asked streams and sends 48, then 49; a datagram the relay drops
+  is sent again later, and with half of them dropped (`transport-conclusions.md` §1: BBR "sends about twice the fill's
+  bytes and the bottleneck drops half") each frame's last byte waits on a resend that rides behind the other streams'
+  data, so the rank stops holding and the four frames arrive as one.
+
 ## 4 · The arms (protocol, written before §3's first visit; run only under outcome L)
 
 The base tree under three servers, one each controller: **N** (`bbr`, the default), **N2** (the same, A/A), **C**
