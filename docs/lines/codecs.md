@@ -47,6 +47,7 @@ measured, and every result names its fixtures.
 | #332 | the noise ratio (`claude/av1-noise-ratio`) | draft; branch in the release |
 | #405 | the decision pages, "do not merge" (`claude/reviews-2026-11-28`, outside the release) | draft |
 | #526, #536 | the element bench; the element shelved | drafts into `claude/release-v0` |
+| #669 | HTJ2K decoder on a C ABI ([evidence](../decode/evidence/htj2k-binding.md)), not adopted as is | draft into `claude/release-v0` |
 
 ## Owed runs
 
