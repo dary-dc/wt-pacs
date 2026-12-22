@@ -154,4 +154,4 @@ fill after `End` was given the 10 s timeout, not its end, and `rows.jsonl` r2 no
 the counters' read 4 of 6 `dbts_b1` runs had 11 (10) of the window's 15 held and no decode for 4.3–4.7 s, so their
 decode counts are lower bounds and "once the fill has ended nothing is owed" does not hold for them; the run whose fill
 completed decoded 62 (1.24). The verdicts stand (the decodes needed, the 95.2 MB unchanged: a WASM memory only grows).
-Whether the fill stops short is FILL-STOPS-SHORT's question.
+Whether the fill stops short is FILL-STOPS-SHORT's question. *Answered 2026-12-22*: it did, in 11 of 12 sessions of today's code on `dbts_b1`, from the downloader's read bound; fixed and measured in `docs/queue/FILL-STOPS-SHORT/page.md`.
