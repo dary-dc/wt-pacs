@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 21:29 UTC
-heartbeat: 2026-12-22 21:30 UTC
+heartbeat: 2026-12-22 21:32 UTC
 by: 1runfkjd
 outputs: (none yet)
 
@@ -12,6 +12,7 @@ Ends "ready to merge: claude/disk-readers, <commit>" or fix rows.
 
 ## Resume
 
+2026-12-22 21:32 UTC: Tests rerun 7 pass; M5 mutant (onto drops ask_slots) killed. Next: --quick with Sessions->pipeline TILE_SLOTS mutant to see named check, then summary.py synthetic + reverts.
 2026-12-22 21:30 UTC: Plan pushed; reviewing claude/disk-readers ead8c7e55. Next: tests+mutants, summary.py synthetic, page read.
 2026-12-22 21:29 UTC: claimed. Next: the brief.
 
