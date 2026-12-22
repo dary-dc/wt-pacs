@@ -31,8 +31,9 @@ assertion held the list to every decoder file `head.js` preloaded, and `head.js`
 row stopped that preload, and this fix's `!dav1d.includes(f)` exception leaves only the import graph check, which sees
 `av1-dav1d.js` and not the two fetched files. So the 243 KB (gz) that the review's B1 was about can leave the list again with every
 test green. The evidence page's last sentence, "the list fetches dav1d's three files (fails with them removed)", is true only when
-all three go. Fix (simplest): one assertion in `list.test.mjs` that `codeOf([view(8)])` and `codeOf([exact])` include each of the
-three `dav1d` paths; the page's sentence then holds as written. Checked by this mutant and its module-only twin both failing.
+all three go. Fix (simplest): one line in `list.test.mjs`, `assert.deepEqual(dav1d.filter((f) => !codeOf([view(8)]).includes(f)), [])`
+(`exact` there is an HTJ2K series); the page's sentence then holds as written. Tried here, not pushed: it passes at `757e379c4`
+and kills the glue-and-WASM mutant, the WASM-only one and the module-only one.
 
 ## n1
 

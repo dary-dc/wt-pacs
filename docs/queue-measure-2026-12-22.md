@@ -231,6 +231,8 @@ Closes 2026-12-29 23:59 UTC.
 | DAV1D-ON-NEED-REVIEW | 12-22 16:00 | DAV1D-ON-NEED done | blind, §Reviews; not merged | 12-27 12:00 |
 | DAV1D-ON-NEED-FIX | 12-22 19:00 | DAV1D-ON-NEED-REVIEW done | `claude/dav1d-on-need`, PR 649 updated | 12-27 12:00 |
 | DAV1D-ON-NEED-FIX-REVIEW | 12-22 19:00 | DAV1D-ON-NEED-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| DAV1D-ON-NEED-FIX-2 (appended by DAV1D-ON-NEED-FIX-REVIEW, 12-22 19:50) | 12-22 19:50 | — | `claude/dav1d-on-need`, PR 649 updated | 12-27 12:00 |
+| DAV1D-ON-NEED-FIX-2-REVIEW | 12-22 19:50 | DAV1D-ON-NEED-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | DECODER-REPIN | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-FIX-REVIEW done | `claude/decoder-repin` from `claude/release-v0`; page pushed before its run; rows; draft PR | 12-26 12:00 |
 | DECODER-REPIN-REVIEW | 12-22 16:00 | DECODER-REPIN done | blind, §Reviews; not merged | 12-27 12:00 |
 | LIST-CONNECT-WORKER | 12-22 16:00 | FINDINGS-WITHOUT-ACTION-REVIEW done | `claude/list-connect-worker` from `claude/release-v0`; a test that fails first; draft PR | 12-26 12:00 |
@@ -1380,6 +1382,19 @@ view's cold path is unchanged by the fix.
 
 By §Reviews: B1, m1, m2 closed as the findings file states them, the mutant redone, nothing else changed. Ends "ready to merge:
 branch, commit" (not merged: this file's rows do not merge).
+
+### DAV1D-ON-NEED-FIX-2 (appended by DAV1D-ON-NEED-FIX-REVIEW, 12-22)
+
+*Plan.* `docs/queue/DAV1D-ON-NEED-FIX-REVIEW/findings.md` B1: `client/viewer/list.test.mjs` gets one line after the `dav1d` constant,
+`assert.deepEqual(dav1d.filter((f) => !codeOf([view(8)]).includes(f)), [])`, with a one-line doc comment (the list warms dav1d's three
+files for an AV1 view); no product code changes. n1, optional: one clause in the evidence page's 12-22 section (a depth with no probe
+fetches dav1d once `av1-webcodecs.js` has loaded). Checked: the test passes; it fails with the list's glue and WASM removed, the WASM
+alone, and the module alone (mutants); the gate's runnable steps. Second round: a blocker found by its review ends `blocked` for the owner.
+
+### DAV1D-ON-NEED-FIX-2-REVIEW
+
+By §Reviews: B1 closed as the findings file states it, the three mutants redone, nothing else changed. Ends "ready to merge: branch,
+commit" or, a second round past, `blocked` for the owner.
 
 ### DECODER-REPIN
 
