@@ -3,7 +3,8 @@
 Written 2026-12-22 by PHONE-SITTING-PLAN from the protocols as they stand on their branches; nothing here was run on a phone.
 A local session follows it top to bottom. Every choice is made below; where a precondition is missing, the sheet says which
 step is skipped and what the protocol already says happens then. Labels: *stated* (the protocol's own words, cited),
-*derived* (computed here from what is stated), *theory*.
+*derived* (computed here from what is stated), *theory*. Corrected in place 2026-12-22 by PHONE-SITTING-PLAN-FIX from the
+review's findings (`docs/queue/PHONE-SITTING-PLAN-REVIEW/findings.md`: B1, B2, m1–m6, n1).
 
 Placeholders, set only in the local shell, never written to the repository: `$LAB` the lab host's DNS name, `$SECOND` the
 second viewer host's, `$ADB` = `adb -s <serial>`, `$OUT` a fresh directory outside the repository.
@@ -33,21 +34,43 @@ is uninstalled first (Android refuses an update signed by another key: *theory*,
 
 ## Order, and why
 
-| step | cell | phone network | host's UDP 4434 | time (derived unless cited) |
-| --- | --- | --- | --- | --- |
-| 0 | checks | Wi-Fi on, mobile on | taken (HOST-LOCK) | 20 min |
-| 1 | browser switch, measurements 1–3 (reading cell) | switched by the driver | telemetry server, `usb_cine` | 80 min (50 tries × ~95 s); 57 min in the three-arm form |
-| 2 | the fill, measurement 4 | switched by the driver | telemetry server, `dbts_a1` | 25 min (warm-up + 20 tries; the queue's "about 20") |
-| 3 | native reconnect against migration (`native-migration.md` §5.3) | switched by the harness | the same server, `--raw-quic` added | about 3 h (*stated*, §5.3, theory) |
-| — | **the one cut point** | | freed, the deploy put back | |
-| 4 | the viewer cells on both hosts | **Wi-Fi off from here to step 7** | the deploy's own | up to 95 min (88 opens, 240 s cap each) |
-| 5 | decode and memory (if P2, P3) | Wi-Fi off | — | 45 min (*stated*, the protocol §4) |
-| 6 | the app-shell probe (I1, I3, I4, W2, W3) | Wi-Fi off | — | 10 min |
-| 7 | the local links, timed | Wi-Fi off | — | 25 min (*stated*, probe README) |
-| 8 | restore | as saved | — | 10 min |
-| 9 | HTTP/3 fetch across a switch (if P4) | switched | nginx via `h3.sh`, under a new hold | not stated anywhere |
+| step | cell | phone network | host's UDP 4434 | time (derived unless cited) | mobile data (derived, below) |
+| --- | --- | --- | --- | --- | --- |
+| 0 | checks | Wi-Fi on, mobile on | taken (HOST-LOCK) | 20 min | under 0.05 GB |
+| 1 | browser switch, measurements 1–3 (reading cell) | switched by the driver | the dev server, `usb_cine` | 80 min (50 tries × ~95 s); 57 min in the three-arm form | 0.05–0.22 GB |
+| 2 | the fill, measurement 4 | switched by the driver | the dev server, `dbts_a1` | 25 min (warm-up + 20 tries; the queue's "about 20") | about 0.8 GB, + 41 MB a rerun |
+| 3 | native reconnect against migration (`native-migration.md` §5.3) | switched by the harness | the same server, `--raw-quic` added | about 3 h (*stated*, §5.3, theory) | 4.8–6.5 GB, + 34 MB a fill rerun |
+| — | **the one cut point** | | freed, the deploy put back | | |
+| 4 | the viewer cells on both hosts | **Wi-Fi off from here to step 7** | the deploy's own | about 95 min typical; at most 5.9 h (88 opens × the 240 s cap) | 4.2–4.5 GB |
+| 5 | decode and memory (if P2, P3) | Wi-Fi off | — | 45 min (*stated*, the protocol §4) | about 0.9 GB (*stated*, the protocol §4) |
+| 6 | the app-shell probe (I1, I3, I4, W2, W3) | Wi-Fi off | — | 10 min | about 0 (W3 ran at the cut, on Wi-Fi) |
+| 7 | the local links, timed | Wi-Fi off | — | 25 min (*stated*, probe README) | about 0: on the phone (*theory*) |
+| 8 | restore | as saved | — | 10 min | — |
+| 9 | HTTP/3 fetch across a switch (if P4) | switched | nginx via `h3.sh`, under a new hold | not stated anywhere | not derived |
 
-About 5 h for steps 0–3 and 3 h for 4–8 (derived), before reruns.
+About 5 h for steps 0–3; steps 4–8 typically 3 h, at most about 7.5 h (the viewer cells' cap), before reruns (derived).
+Mobile data about 5.6–7.5 GB in the first half and 5.1–5.4 GB in the second: **about 11–13 GB in all** (derived).
+
+**Mobile data, derived from the series' sizes.** Bytes over the radio are those asked after Wi-Fi goes off; the upper end
+counts every later frame on mobile, the lower end only those asked before Wi-Fi is back. Sizes: `usb_cine` 64 frames,
+4 992 262 B HTJ2K, 78 kB a frame (`docs/av1/groups.md`); `dbts_a1` 56 frames, ≈ 69 MB, 1.23 MB a frame
+(`docs/htj2k-tiles.md`).
+* Step 1: Wi-Fi off at 8 s + `o_r` of a 60 s try at 937 ms an ask: 13 (back at 20 s) to 56 of 64 frames, 1.0–4.4 MB a try;
+  50 tries 0.05–0.22 GB (36 in the three-arm form, 0.04–0.16).
+* Step 2: off at 0.4 W of a fill, about 60 % of `dbts_a1` after it, 41 MB a try; 20 tries 0.83 GB; the warm-up on Wi-Fi.
+* Step 3: 192 cycles, half pace, half fill (§5.3). A pace cycle (frames 0–35, off at 8 s, on at 20 s) carries 13 to 27
+  frames, 16–33 MB; a fill cycle (switch at its middle frame) 28 frames, 34 MB: 96 × 16–33 + 96 × 34 = 4.8–6.5 GB.
+* Step 4: D 238 + T 46 + J 51 MB a pair a host (`round-3-mobile.md` at `5c98c4978`) × 6 pairs × 2 hosts = 4.0 GB, and four
+  warm-ups of about 46 MB; `--most-mb 4500` stops it at 4.5 GB, page loads and failed opens included only by margin.
+* Step 5: cell E ~0.6 GB, cell M ~0.3 GB (the protocol's own), and its two warm-ups.
+
+**Where a smaller allowance cuts**, in this order; the reading cell (step 1, at most 0.22 GB) is never cut, its rows are
+the decision the sitting exists for:
+1. Under about 13 GB: step 3 with `--rounds 6`, §5.3's floor (6 rounds a cell): 96 cycles, 2.4–3.3 GB, the total about
+   8–10 GB. Its decision counts are written for 12 rounds ("9 of 12"), so that verdict is reported **provisional**.
+2. Under about 10 GB: step 4's `--most-mb` set to what is left; the cell stops at its budget and a later run with the same
+   `--out` opens only what has no passing row, so it finishes on the next allowance.
+3. Under about 6 GB: step 5 (0.9 GB) waits for the next allowance; it runs only with P2 and P3 in any case.
 
 Why this order:
 * **Checks first**: a failed check stops a cell before it has spent the phone's battery or the mobile data.
@@ -55,11 +78,11 @@ Why this order:
   0, written and read back by its driver, and its rows are the decision the sitting exists for. Run first, nothing before
   them has touched the setting.
 * **The fill straight after the reading cell**: the same build, driver, page and server image; only the series changes.
-* **The native arms last on 4434**: the same telemetry image with `--raw-quic` (a run-time flag of the product server at
-  `0e3174c89`, `server/src/transport/server.rs:63-65`) serves them and writes the path rows §5.3 asks for, so the host
+* **The native arms last on 4434**: the same dev image with `--raw-quic` (a run-time flag of the product server at
+  `aa8e4958e`, `server/src/transport/server.rs:63-65`) serves them and writes the path rows §5.3 asks for, so the host
   changes one flag, not the server (derived). Their harness restores the setting and Wi-Fi on every exit (`phone.py`).
 * **The cut after step 3**: everything before it needs the host's 4434 and the lock, the switch drivers and Wi-Fi; nothing
-  after it does. At that point the lock is freed, the deploy is back, the phone's settings are restored, and both halves
+  after it does. At that point the lock is freed, the deploy is started again, the phone's settings are restored, and both halves
   start from the same saved state. A cut anywhere else splits a cell or holds the host overnight.
 * **Wi-Fi off from 4 to 7**: the viewer cells refuse Wi-Fi (`viewer_cells.py`, unless `--wifi`), decode and memory use the
   radio by design; the probe and the links do not care, so they ride on the same state and Wi-Fi is turned once.
@@ -74,33 +97,75 @@ Why this order:
 
 One hold covers steps 0–3: `host.py hold PHONE-SITTING` before step 0's host check, beaten at least every 30 minutes
 (`host.py hold PHONE-SITTING` again), `host.py free PHONE-SITTING "<what ran>"` at the cut. No runner job between the
-first and last try of a cell (§7). In order:
+first and last try of a cell (§7).
 
-1. Record the deploy's commit and mode; then `lab/host/deploy.sh <that commit> host` (a non-pair deploy removes the exact
-   server from 4434, `deploy.sh` line 40), so 4434 is free. The deployed viewer keeps 4433.
-2. Step 1: `serve 4434 bbr usb_cine` from `docs/phone-rows/run-env.sh` (the telemetry image, `--network host`, path and
-   loss rows into `$RUN/srv-4434`). No `--websocket`, so TCP 4434 stays free for the page (G1).
-3. Step 2: `stop srv-4434`, `serve 4434 bbr dbts_a1`. If the image's `demo-series` has no `dbts_a1`, keep `usb_cine` and
-   scope measurement 4 to frames of at most 262 144 B (§7's own rule).
-4. Step 3: `stop srv-4434`, then the same `serve` line with `--raw-quic` appended to the server's arguments (one edit to
-   the `podman run` line's tail, `--port 4434 --congestion bbr --raw-quic`), series `dbts_a1`. Its banner's
-   `cert_sha256=` is the harness's `--cert-sha256`.
-5. At the cut: `stop srv-4434`; `lab/host/deploy.sh <recorded commit> <recorded mode ...>` puts the pair back on 4434.
+**The server of steps 1–3: the registry's dev image of `claude/release-v0` `aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a`**,
+`ghcr.io/dary-dc/wt-pacs-server:aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a-dev` (image workflow run 50850980886, all four
+jobs green; its features `telemetry lab-levers lab-classify lab-frame-cache`, `image.yml` line 57). The host cannot build
+(`docs/design/lab-host.md`), so it runs the image under docker, as `lab/host/deploy.sh` does. The product server's code is
+the page build's (P1): `claude/lab-tools` adds only server tests over `aa8e4958e` (`c6766faef`). One `docker run` does what
+`docs/phone-rows/run-env.sh`'s `serve` does on the laptop: the host's network, the loss and path row variables, `--port 4434
+--congestion bbr`, and the same seccomp profile and limits; its entrypoint (`deploy/server-start.sh`) mints a hash-pinned
+certificate and writes the transport file. On the host, `$LAB_NAME` and `$LAB_SRC` as `deploy.sh` has them:
 
-Each start and stop is logged with its UTC time beside the rows. Step 9, if it runs, takes its own hold and swaps the
-deploy off 4434 the same way for `h3.sh` (which refuses a taken 4434).
+```bash
+img=ghcr.io/dary-dc/wt-pacs-server:aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a-dev
+mkdir -p ~/sitting && docker pull -q $img
+git -C "$LAB_SRC" fetch -q origin claude/release-v0
+git -C "$LAB_SRC" show aa8e4958ec56e4aa4960fb6f1bfab4c195d9895a:deploy/seccomp-uring.json > ~/sitting/seccomp-uring.json
+studies=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/studies"}}{{.Source}}{{end}}{{end}}' wt-pacs-server-1)
+ls "$studies"/usb_cine.sbnd "$studies"/dbts_a1.sbnd
+up() {  # up <series> [--raw-quic]
+  docker run -d --name srv-4434 --network host --security-opt seccomp=$HOME/sitting/seccomp-uring.json \
+    --ulimit memlock=8388608:8388608 --ulimit nofile=65535:65535 -e SERIES="$1" -e WT_URL="https://$LAB_NAME:4434/" \
+    -e WTPACS_LOSS_TRACE=/run/wt-pacs/loss.jsonl -e WTPACS_PATH_TELEMETRY=1 -e WTPACS_PATH_TELEMETRY_MS=250 \
+    -e WTPACS_PATH_TELEMETRY_PATH=/run/wt-pacs/path.jsonl -v "$studies:/studies:ro" $img --port 4434 --congestion bbr "${@:2}"
+  sleep 3; docker exec srv-4434 cat /run/wt-pacs/dev-transport.json > ~/sitting/transport.json
+}
+down() {  # down <step>: the rows out of the container, then it goes
+  docker stop srv-4434 && docker cp srv-4434:/run/wt-pacs/. ~/sitting/step$1/ &&
+    docker logs srv-4434 > ~/sitting/step$1/server.log 2>&1 && docker rm srv-4434
+}
+```
+
+**Where the rows land and how they leave.** The loss and path rows are written inside the container, in `/run/wt-pacs`
+(owned by the image's user, so nothing on the host is chowned); `down` copies them with the server's log and transport
+file to `~/sitting/step<N>/` on the host before removing the container. At the cut, from the laptop, `scp -r
+"$LAB_SSH:sitting/step*" $OUT/server/` (`$LAB_SSH` the operator's ssh destination, set only in the local shell), the
+files' `sha256sum` compared on both ends, then `rm -r ~/sitting` on the host. The path rows' `remote` addresses are
+replaced by labels before any row is committed (step 8). A missing `.sbnd` in `$studies` is copied from the laptop's
+`demo-series/` (the file `serve` mounts) into `~/sitting/studies/` with the other one, and `studies` set to that directory.
+
+Each start mints a new certificate, so each swap writes a new `~/sitting/transport.json`: the page server (G1) is
+restarted with it, and it is copied to the laptop as `$OUT/transport.json` before the cell's first try. In order:
+
+1. The deploy taken down for the hold (§7: the server alone on the host): `docker ps --filter
+   label=com.docker.compose.project=wt-pacs --format '{{.Names}} {{.Image}} {{.Status}}' > ~/sitting/deploy-before.txt`, then
+   `docker stop $(docker ps -q --filter label=com.docker.compose.project=wt-pacs)`. Its containers are kept, stopped, as they were.
+2. Step 1: `up usb_cine`. No `--websocket`, so TCP 4434 stays free for the page (G1).
+3. Step 2: `down 1; up dbts_a1`. If `dbts_a1.sbnd` cannot be had, `up usb_cine` and measurement 4 is scoped to frames of at
+   most 262 144 B (§7's own rule).
+4. Step 3: `down 2; up dbts_a1 --raw-quic`. The transport file's `cert_sha256` is the harness's `--cert-sha256`.
+5. At the cut: `down 3`; W3's `serve.py` on 4434 (below); then `docker start $(docker ps -aq --filter
+   label=com.docker.compose.project=wt-pacs)` puts back the containers stopped at 1, and `docker ps` is compared with
+   `~/sitting/deploy-before.txt`.
+
+Each start and stop is logged with its UTC time beside the rows. The `docker stop` and `docker start` of the compose
+project's containers by its label are *theory*, not tried on the host: Docker's `unless-stopped` keeps a stopped container
+stopped until started. Step 9, if it runs, takes its own hold and stops the deploy the same way for `h3.sh` (which refuses
+a taken 4434).
 
 **Serving the lab page from the host's own HTTPS origin (G1).** §7 asks for the page and its transport file from the lab
 host's HTTPS origin, not over `adb reverse` (which crosses USB, so measurement 2 would read the fixture). Decided: the tree
 of P1 checked out on the host, clean (`git status --porcelain` empty, its hash written beside the rows), served on **TCP
-4434** (open in the host's firewall, free while the transport server runs without `--websocket`) with the host's
+4434** (a port the host already serves, free while the transport server runs without `--websocket`) with the host's
 public-authority certificate, the one its deploy uses (`$LAB` resolves to the host, so Chrome trusts it with no flag). The
-transport file `{"wt_url":"https://$LAB:4434/","cert_sha256":"<banner's>"}` is written outside `client/` and passed as
-`--transport`. `dev-server.py` has no TLS option, so this needs either a `--cert/--key` on it (the probe's `serve.py`
+server's own transport file, `~/sitting/transport.json` (above: `wt_url` `https://$LAB:4434/` and the certificate's
+`cert_sha256`), is outside `client/` and passed as `--transport`. `dev-server.py` has no TLS option, so this needs either a `--cert/--key` on it (the probe's `serve.py`
 has the same ten lines) or a terminator; until one is reviewed P2 is open, and §7's own fallback applies.
 
 **The probe's `serve.py` under a trusted name.** Step 6's typed URL (W3) needs a name the phone trusts and a port the
-host's firewall opens; 8460 is not open, and 4434 is free only between `stop srv-4434` and the redeploy. Decided: W3 runs
+host already serves; 8460 is not one, and 4434 is free only between `down 3` and the deploy's restart. Decided: W3 runs
 at the cut, in that gap: `python3 lab/devices/app-shell-probe/serve.py --bind 0.0.0.0 --port 4434 --cert <the deploy's
 fullchain> --key <its key>` on the host (the probe's tree, `349dd3fed`), `https://$LAB:4434/dip/index.html` typed into
 *App shell probe* → "Page from this URL" (one load, about a minute), then `serve.py` stopped. The probe APKs are therefore
@@ -115,8 +180,10 @@ for k in mobile_data_always_on stay_on_while_plugged_in wifi_on mobile_data; do
 $ADB shell dumpsys battery | grep -E 'level|temperature' >> $OUT/settings-before.txt
 ```
 Then `$ADB shell settings put global stay_on_while_plugged_in 7` and read it back (`next-round.md`'s way; a `put` that
-does not read back stops step 0). Restored at the cut and at step 8: each key put back as read, `settings delete global
-<k>` where it read `null`, each read back. `switches.py` writes `mobile_data_always_on` but never puts it back (its
+does not read back stops step 0). Restored at the cut and at step 8: `mobile_data_always_on` and `stay_on_while_plugged_in` put back as read, `settings delete global
+<k>` where it read `null`, each read back. `wifi_on` and `mobile_data` record the radios' state and are not put: the radios
+are restored by command, `$ADB shell svc wifi enable|disable` and `$ADB shell svc data enable|disable` as each key read at
+step 0, and the two keys then read back against `settings-before.txt` (*theory*, not tried). `switches.py` writes `mobile_data_always_on` but never puts it back (its
 code at `5b917b0dc`); `phone.py` puts it back on every exit; the sheet's restore covers both.
 
 **Battery temperature at each cell's start**: `$ADB shell dumpsys battery | grep temperature` (tenths of °C), appended
@@ -130,13 +197,35 @@ here). `viewer_cells.py` applies it per pair itself; `switches.py` and `phone.py
 1. Phone on USB and on the charger, Chrome open once with no other tab, Wi-Fi on, mobile data on, nothing else running.
 2. Settings saved (above); battery logged.
 3. Builds fetched and `sha256sum -c` passes (P5).
-4. Host: `host.py hold PHONE-SITTING`; the deploy recorded and moved off 4434; `serve 4434 bbr usb_cine`; the page tree's
+4. Host: `host.py hold PHONE-SITTING`; the deploy taken down (§The lab host, 1); `up usb_cine`; the page tree's
    hash and clean status written to `$OUT/page-build.txt` (P1); `curl -sI https://$LAB:4434/wt/dev-transport.json` from the
    laptop returns 200 and the file equals `--transport` (P2; the driver also checks it).
-5. §7's setup checks C1–C9 (`network-change.md` §7), each with the stop it names there. C9 is the operator's: mobile data
-   and Wi-Fi turned off by hand once, the logcat line seen.
-6. `python3 lab/devices/phone_net.py` left running into `$OUT/phone-net.jsonl` for steps 1–3 (both drivers take
-   `--net-log`/run it themselves; one copy only).
+5. §7's setup checks C1–C9 (`network-change.md` §7), each with the stop it names there, by the lines below. `$SW` stands
+   for step 1's command up to `--adb "$ADB"`, without its `--out`; each check's rows go to `$OUT/checks/` and are not counted.
+   The drivers start their own `phone_net.py` (`switches.py --net-log`, `phone.py`'s `DIR/phone-net.jsonl`); none is
+   started by hand for steps 1–3.
+   * C1: `python3 lab/devices/phone_net.py --out $OUT/checks/c1-net.jsonl --adb "$ADB"` running, no page open; `$ADB shell
+     svc wifi disable`, 20 s, `$ADB shell svc wifi enable`, 20 s; stopped. `grep -c 'Switching to new default network for:'`
+     on its rows is at least 2, and its `ip monitor` rows show the Wi-Fi address removed and added.
+   * C2: `$SW --out $OUT/checks/c2.jsonl --arm O= --order O` (the driver's default switches, off at 8 s, on at 20 s,
+     `switches.py` line 339): its rows hold a `change` whose `type` differs from the one before within 5 s of each OS line.
+   * C3: on the host, `sha256sum client/dev-transport.json` in the page tree before the page server starts and after step 2;
+     the two equal. The page loads and dials from `https://$LAB:4434` (item 4 and C7).
+   * C4: `curl -s localhost:9222/json/list` (the driver's forward) lists no tab before step 1 and after each cell; the driver
+     refuses a stale tab at its start (`switches.py` line 270) and takes only its own tab by nonce (line 173).
+   * C5: `$SW --out $OUT/checks/c5-wifi.jsonl --arm O= --order O --switch wifi-on@1`; `$ADB shell svc wifi disable`;
+     `$SW --out $OUT/checks/c5-mobile.jsonl --arm O= --order O --switch wifi-off@1`; `$ADB shell svc wifi enable`. On the
+     host, `docker exec srv-4434 cat /run/wt-pacs/path.jsonl | jq -r .remote | sort -u | wc -l` is at least 2 (no address leaves the host).
+   * C6: the first and last `clock` rows of each cell's net log (`grep clock <net log> | sed -n '1p;$p'`): phone minus host
+     within 2 s, spread under 0.1 s.
+   * C7: before step 1, `$SW --out $OUT/checks/c7-reading.jsonl --arm O= --order O --switch wifi-on@1` (a no-op switch: Wi-Fi
+     is on; with no `--switch` the driver switches at 8 s and 20 s); every frame arrives. Step 2's warm-up is its own C7.
+   * C8: step 2's warm-up.
+   * C9: `$ADB shell svc data disable`, then `$SW --out $OUT/checks/c9.jsonl --arm A=follow=always --order A --switch
+     wifi-off@8 --switch wifi-on@20`, then `$ADB shell svc data enable`: its `fetch` row after the switch ends in
+     `fetch-failed`, not `fetch-done`.
+
+   These lines are the sheet's reading of §7's interventions (*theory*, not tried).
 
 ### 1. The reading cell, measurements 1–3 (build P1; server `usb_cine`)
 ```bash
@@ -172,7 +261,7 @@ The driver switches Wi-Fi on at a fixed 20 s even after the fill is done and mar
 ```bash
 $ADB push $OUT/builds/switch-client-aarch64/switch-client /data/local/tmp/switch-client
 $ADB shell chmod 755 /data/local/tmp/switch-client
-python3 lab/switch-client/phone.py --out $OUT/native --url https://$LAB:4434/ --cert-sha256 <banner's> \
+python3 lab/switch-client/phone.py --out $OUT/native --url https://$LAB:4434/ --cert-sha256 <cert_sha256 of $OUT/transport.json> \
   --seed 20261222 --pace-frames 0-35 --fill-frames 0-55 --adb "$ADB" --rounds 12
 ```
 Run from `claude/native-switch-harness` `33756f7cc` (the binary's commit). Seed 20261222 is fixed here, before any run.
@@ -183,8 +272,8 @@ the switch is not in its `cpu` rows and competes for the phone's CPU in the swit
 reading of the switch's second names it. I5–I8 have no mode in `phone.py` (G5).
 
 ### The cut
-`stop srv-4434`; the probe APKs installed (step 6's first line); W3 served and loaded (above); `serve.py` stopped; the deploy put back on 4434;
-`host.py free PHONE-SITTING "<cells run>"`; settings restored and read back; `$ADB shell rm /data/local/tmp/switch-client`.
+`down 3` and the server rows copied off the host (§The lab host); the probe APKs installed (step 6's first line); W3 served and
+loaded (above); `serve.py` stopped; the deploy's containers started again; `host.py free PHONE-SITTING "<cells run>"`; settings restored and read back; `$ADB shell rm /data/local/tmp/switch-client`.
 Resuming later starts at step 0's items 1–3, then step 4.
 
 ### 4. The viewer cells on both hosts (`claude/phone-viewer-driver` `a684cfa5a`)
@@ -202,9 +291,9 @@ opens only what has no passing row.
 ### 5. Decode and memory (only if P2 and P3; `claude/phone-decode-memory` at the commit its fix review passes)
 The protocol's own commands and counts, as written (`docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md`
 §3–§4): cell E 4 pairs, cell M 6 pairs, two warm-ups; `--pairs` is one value per run, so E and M are two invocations
-(E with `--pairs 4`, then M with `--pairs 6`, each by the cell name its driver uses at that commit, both with
-`--seed 20261222`). The T1 loss mix has no cell: it is read
-from the telemetry server's loss rows of steps 1–3.
+(E with `--pairs 4`, then M with `--pairs 6`, each by the cell name its driver uses at that commit). No `--seed`: the
+protocol draws its seed at the start and writes it in the rows' first line. The T1 loss mix has no cell: it is read
+from the dev server's loss rows of steps 1–3.
 
 ### 6. The app-shell probe (APKs above)
 `$ADB uninstall net.wtpacs.appshellprobe; $ADB uninstall net.wtpacs.appshellprobe.cleartextdefault` (no error if absent),
@@ -254,8 +343,8 @@ path.
 
 ## For the owner, in five lines
 
-1. Time: about 8 hours with the phone on USB and the charger, in two halves of about 5 h and 3 h; the break between them may be a night.
-2. Mobile data: about 7 GB at most (derived: the viewer cells about 4.5 GB, the fill and decode cells about 2 GB, the switches the rest); the phone switches between Wi-Fi and mobile hundreds of times in the first half and stays on mobile in the second.
+1. Time: about 8 hours with the phone on USB and the charger, in two halves of about 5 h and typically 3 h (up to about 7.5 h if the viewer pages load slowly); the break between them may be a night.
+2. Mobile data: about 11–13 GB (derived: the native switches 4.8–6.5 GB, the viewer cells 4.2–4.5, the fill and decode cells about 1.7, the browser switches 0.2); with less, the native rounds are halved first (to about 8–10 GB in all), then the viewer cells finish on a later allowance; the phone switches between Wi-Fi and mobile hundreds of times in the first half and stays on mobile in the second.
 3. Installed, then removed at the end: the two probe test apps and one test program in the phone's temporary folder; nothing from a store.
 4. Cleared: the viewer sites' saved data in Chrome before each open, and the two test apps' data when they are removed; nothing else of yours.
 5. Changed and put back: the "mobile data always active" and "stay awake while charging" settings, and Wi-Fi; the sitting waits on two code reviews and one fix (the page's secure serving) before its first half can run in full.
