@@ -115,8 +115,8 @@ mutations in the crate's README (§8).
 | 6 stage | every group and the bundle written under `incoming/<f>.work/`, each file `fsync`ed | never the serving tree; `fsync` because the read-back that follows must find the bytes on the device, not dirty pages (`DONTNEED` keeps those) |
 | 6b verify | each staged file read back from the device ([`common/from-disk`](../../common/from-disk/): `fdatasync`, `posix_fadvise(DONTNEED)`, then the read): the groups re-hashed, the bundle re-hashed against its hash as extracted, opened as v1, its `frameCount` against its index and against the instance groups' Number of Frames, its codec known. An addition then: its exam and series groups against the stored ones, its instances new to the study, and the merge (§5): a new bundle written in the work directory, read back from disk whole and checked as above against every instance of the series | proves what will be served, not what the page cache holds: our write bugs and media errors at write time; a merged bundle is read back whole because every old frame was copied. v1 carries no coded-frame hash, so the per-frame check is the version's to add; a v2 bundle is refused by the reader until it is |
 | 6c place | a new study: its staged directory (bundle + a study DB with its schema) renamed into the root, the root `fsync`ed; a stored study: the bundle (an addition's: the merged one) renamed over its place, the replaced one kept as a hard link in the work directory, the study directory `fsync`ed | a rename is atomic for every reader at once; it survives a power cut only once the directory is flushed |
-| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package replaces its series' rows whole and upserts the exam group; an addition inserts its instance and private groups; an update replaces rows that exist; one audit row | the rows change together or not at all; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
-| 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed, every removed row absent | as 6b, for the metadata |
+| 7 record | one transaction into the study DB (WAL, `synchronous=FULL`): a series package replaces its series' rows whole and upserts the exam group; an addition inserts its instance and private groups; an update replaces rows that exist, and is refused if it changes an instance's Number of Frames or Instance Number; one audit row | the rows change together or not at all; the served bundle's frames follow the stored instances' counts and display order, which an update does not rewrite; pixels are placed before the rows that describe them, so no row describes a bundle that is not there |
+| 8 verify | the study DB's pages dropped (the file and its WAL, by `common/from-disk`), a new connection, `PRAGMA integrity_check`, every written row re-read and re-hashed (a resend's: the rows as stored), every removed row absent | as 6b, for the metadata |
 | 9 derive | `Downstream::derive`, nothing behind it | Open (§6) |
 | 10 index | `Downstream::index`, nothing behind it; its failure never undoes 6–9 | Open (§6) |
 | 11 confirm | `incoming/status/<f>` written by `.partial`, `fsync`, rename, directory `fsync` | "stored" is a promise the PCS acts on by deleting its copy; it is made only after 8 |
@@ -129,8 +129,8 @@ new study's directory removed; the work directory deleted. The status says `refu
 name, it goes to `incoming/quarantine/` and the status says `quarantined <why>` — a bug or a fault, not the network,
 for an operator. A conflict (another package for a stored (unit, revision)) goes straight to quarantine (#149 §4).
 
-**Idempotent.** The latest stored revision sent again is run again whole, its transaction a no-op, and answered
-`stored`: a crash after step 7 but before 8 is then verified on the restart. An older stored revision is answered
+**Idempotent.** The latest stored revision sent again is run again whole, its transaction a no-op, its group rows verified
+as currently stored (a later update may have replaced them), and answered `stored`: a crash after step 7 but before 8 is then verified on the restart. An older stored revision is answered
 `stored` without being staged, so it never puts old pixels over newer ones. A revision is accepted only as the next
 of its unit (1 for a unit not seen); a later one is refused until its predecessor is stored.
 
@@ -179,8 +179,8 @@ merged into the series' one `.sbnd`; the format is unchanged (`docs/disk-layout/
 
 * **What it must be.** The next revision of a stored unit; its exam and series groups the stored ones, byte for byte
   (a change to either is an update's); every instance new to the study; its bundle the added instances' frames, in
-  their display order, with the series' frame attributes (every key of the bundle's metadata but `frameCount`, `min`,
-  `max` and `digests` equal to the served bundle's).
+  their display order, with the series' frame attributes (every key of either bundle's metadata but `frameCount`, `min`,
+  `max` and `digests` in both and equal: a key one leaves out, such as `codec`, differs).
 * **The merge**, inside step 6b: every instance of the series, stored and added, in **display order: Instance Number
   (0020,0013), then the coded UID**, an instance without a number after every numbered one; each instance's frames
   taken as a run from the bundle that holds them, the served bundle's runs in the same order. A new `.sbnd` is written in

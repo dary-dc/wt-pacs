@@ -14,10 +14,13 @@ layout is our input contract. Depth over breadth; theory and a pre-registered me
 
 No row runs on this line (2026-11-20).
 
-* **Defects found, not fixed** (2026-12-22): four in the ingest, two of them must-fix (an update to Number
-  of Frames makes the next merge drop a served frame; an addition omitting a key such as `codec` is merged), each held by
-  an ignored failing test on `claude/defect-hunt`; the server's three and the client's four with them. The list:
-  `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`; its review appends the fix rows.
+* **Defects found** (2026-12-22): the ingest's four are fixed on `claude/ingest-defects-fix` (draft PR into
+  `claude/release-v0`, under review), each held by a test that failed before its fix: an update changing an instance's
+  Number of Frames or Instance Number is refused (it made the next merge drop a served frame); an addition's metadata is
+  compared over both bundles' keys (one omitting `codec` was merged); a resend of the latest revision verifies the rows as
+  stored (after a study-level update it was refused); the sender builds nothing for a series without instances (its
+  revision 1 was never storable). The server's three and the client's four stay open, held by tests on
+  `claude/defect-hunt`. The list: `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
 
 * **Built, draft**: the sender at the PCS, the receiver, `pacs-verify` and `common/from-disk`, serve-by-UID, the
   carrier; metadata, SQLite and study-index labs; ADRs. No resend-identity logic anywhere, on purpose. Its branch,
